@@ -61,6 +61,16 @@ export function markIfInputError<E extends Error>(err: E, stderr: string): E {
 export const ENGINE_CRASHED_MESSAGE =
   "The media engine (ffmpeg) crashed while processing this file.";
 
+// A static ffmpeg build can omit a filter. That is the server's engine missing
+// a capability, not the caller's file, so it answers 503 ENGINE_UNAVAILABLE.
+// Left unmarked, the worker reads it as a bad file and answers a generic 422.
+const MISSING_FILTER_PATTERNS = [/no such filter:/i, /filter not found/i];
+
+export function markIfMissingFilter<E extends Error>(err: E, stderr: string): E {
+  if (!MISSING_FILTER_PATTERNS.some((re) => re.test(stderr))) return err;
+  return Object.assign(err, { statusCode: 503, code: "ENGINE_UNAVAILABLE" });
+}
+
 function ffmpegSpawnFailure(
   bin: string,
   code: null | 126 | 127,
@@ -176,7 +186,8 @@ export async function runFfmpeg(args: string[], opts: RunFfmpegOptions = {}): Pr
       // A full disk wins over an input-error shape: it can truncate the
       // output ffmpeg then fails to read back, and it is never the upload's fault.
       reject(
-        storageFullError(message, stderrTail) ?? markIfInputError(new Error(message), stderrTail),
+        storageFullError(message, stderrTail) ??
+          markIfMissingFilter(markIfInputError(new Error(message), stderrTail), stderrTail),
       );
     });
   });
