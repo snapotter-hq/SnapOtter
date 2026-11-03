@@ -38,10 +38,14 @@ async function runTool(settings: Record<string, unknown>) {
   });
 }
 
-describe.skipIf(!ffmpegAvailable() || !ffmpegHasFilter("drawtext"))(
-  "watermark-video (requires ffmpeg with drawtext)",
-  () => {
-    it("watermarks a video and returns 200 with video content type", async () => {
+// Tests that run the ffmpeg pipeline need the drawtext filter. Validation tests
+// do not, so they stay ungated and run on every host.
+const canRenderVideo = ffmpegAvailable() && ffmpegHasFilter("drawtext");
+
+describe("watermark-video", () => {
+  it.skipIf(!canRenderVideo)(
+    "watermarks a video and returns 200 with video content type",
+    async () => {
       const res = await runTool({ text: "CONFIDENTIAL" });
       expect(res.statusCode).toBe(200);
       const envelope = JSON.parse(res.body);
@@ -59,9 +63,13 @@ describe.skipIf(!ffmpegAvailable() || !ffmpegHasFilter("drawtext"))(
       writeFileSync(probeFile, dl.rawPayload);
       const info = await probeMedia(probeFile);
       expect(info.streams.some((s) => s.type === "video")).toBe(true);
-    }, 60_000);
+    },
+    60_000,
+  );
 
-    it("handles special characters and literal percent sequences in text", async () => {
+  it.skipIf(!canRenderVideo)(
+    "handles special characters and literal percent sequences in text",
+    async () => {
       const res = await runTool({ text: "a:b'c\\d,e %{pts} %{bad}" });
       expect(res.statusCode).toBe(200);
       const envelope = JSON.parse(res.body);
@@ -78,11 +86,12 @@ describe.skipIf(!ffmpegAvailable() || !ffmpegHasFilter("drawtext"))(
       writeFileSync(probeFile, dl.rawPayload);
       const info = await probeMedia(probeFile);
       expect(info.streams.some((s) => s.type === "video")).toBe(true);
-    }, 60_000);
+    },
+    60_000,
+  );
 
-    it("rejects empty text with 400", async () => {
-      const res = await runTool({ text: "" });
-      expect(res.statusCode).toBe(400);
-    });
-  },
-);
+  it("rejects empty text with 400", async () => {
+    const res = await runTool({ text: "" });
+    expect(res.statusCode).toBe(400);
+  });
+});
