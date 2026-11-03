@@ -284,6 +284,21 @@ describe("asDecoderOutOfMemory", () => {
     expect(err.name).toBe("DecoderOutOfMemoryError");
   });
 
+  it("answers V8's oversized-buffer RangeErrors as running out of memory", () => {
+    for (const message of [
+      "Invalid array buffer length",
+      "Invalid typed array length: 1099511627776",
+    ]) {
+      const err = asDecoderOutOfMemory(new RangeError(message)) as Error;
+      expect(err.name, message).toBe("DecoderOutOfMemoryError");
+    }
+  });
+
+  it("leaves unrelated RangeErrors as they are", () => {
+    const err = new RangeError("Invalid count value: -1");
+    expect(asDecoderOutOfMemory(err)).toBe(err);
+  });
+
   it("reads Buffer stderr from buffer-mode execFile calls and passes existing DecoderOutOfMemoryError through", () => {
     const err = asDecoderOutOfMemory(
       failure({ code: 1, signal: null, stderr: Buffer.from(LIBGOMP, "utf8") }),

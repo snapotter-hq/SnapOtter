@@ -198,6 +198,13 @@ export function lacksFormatSupport(err: unknown): boolean {
  * (#3837).
  */
 const LIBHEIF_ALLOCATION_FAILED = /\bAllocating \d+ bytes failed\b/;
+
+// V8 raises a RangeError for a buffer it cannot allocate. The wording varies
+// by the path: "Array buffer allocation failed" for a fill, "Invalid array
+// buffer length" and "Invalid typed array length" when the requested size is
+// past the engine limit. All three mean the server could not hold the data.
+const BUFFER_ALLOCATION_FAILED =
+  /^(?:Array buffer allocation failed|Invalid array buffer length|Invalid typed array length)/;
 const THREAD_START_ABORTED =
   /instance of 'std::system_error'\s+what\(\):\s+Resource temporarily unavailable/;
 const OPENMP_THREAD_FAILED = /libgomp: Thread creation failed: Resource temporarily unavailable/;
@@ -228,7 +235,7 @@ export function asDecoderOutOfMemory(err: unknown): unknown {
       ? err.message
       : "";
   const outOfMemory =
-    (err instanceof RangeError && err.message.startsWith("Array buffer allocation failed")) ||
+    (err instanceof RangeError && BUFFER_ALLOCATION_FAILED.test(err.message)) ||
     signal === "SIGKILL" ||
     LIBHEIF_ALLOCATION_FAILED.test(decoderOutput) ||
     LIBHEIF_ALLOCATION_FAILED.test(inProcessMessage);
