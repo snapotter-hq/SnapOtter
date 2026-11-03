@@ -8,7 +8,7 @@
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
-import { expectOutcome } from "../../../helpers/response-oracle.js";
+import { expectOutcome, expectOutcomeOrSkip } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -37,7 +37,7 @@ afterAll(async () => {
 describe("blur-faces", () => {
   // ── Processing (sidecar-dependent) ────────────────────────────────
 
-  it("responds to the route (202 or 501)", async () => {
+  it("responds to the route (202 or 501)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       { name: "settings", content: JSON.stringify({}) },
@@ -50,10 +50,10 @@ describe("blur-faces", () => {
       body,
     });
 
-    expectOutcome(res, [202, 501]);
+    expectOutcomeOrSkip(res, [202, 501], context);
   }, 60_000);
 
-  it("processes with default settings (202 or 501)", async () => {
+  it("processes with default settings (202 or 501)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
     ]);
@@ -65,7 +65,7 @@ describe("blur-faces", () => {
       body,
     });
 
-    expectOutcome(res, [202, 501]);
+    expectOutcomeOrSkip(res, [202, 501], context);
     if (res.statusCode === 202) {
       const result = JSON.parse(res.body);
       expect(result.jobId).toBeDefined();
@@ -73,7 +73,7 @@ describe("blur-faces", () => {
     }
   }, 60_000);
 
-  it("accepts explicit blurRadius and sensitivity (202 or 501)", async () => {
+  it("accepts explicit blurRadius and sensitivity (202 or 501)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -89,10 +89,10 @@ describe("blur-faces", () => {
       body,
     });
 
-    expectOutcome(res, [202, 501]);
+    expectOutcomeOrSkip(res, [202, 501], context);
   }, 60_000);
 
-  it("accepts minimum settings values (202 or 501)", async () => {
+  it("accepts minimum settings values (202 or 501)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -108,10 +108,10 @@ describe("blur-faces", () => {
       body,
     });
 
-    expectOutcome(res, [202, 501]);
+    expectOutcomeOrSkip(res, [202, 501], context);
   }, 60_000);
 
-  it("handles HEIC input (202 or 501)", { timeout: 120_000 }, async () => {
+  it("handles HEIC input (202 or 501)", { timeout: 120_000 }, async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "photo.heic", contentType: "image/heic", content: HEIC },
       { name: "settings", content: JSON.stringify({}) },
@@ -124,10 +124,10 @@ describe("blur-faces", () => {
       body,
     });
 
-    expectOutcome(res, [202, 501]);
+    expectOutcomeOrSkip(res, [202, 501], context);
   });
 
-  it("handles 1x1 pixel input (200, 422, or 501)", async () => {
+  it("handles 1x1 pixel input (200, 422, or 501)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "tiny.png", contentType: "image/png", content: TINY },
       { name: "settings", content: JSON.stringify({}) },
@@ -141,12 +141,12 @@ describe("blur-faces", () => {
     });
 
     // 200 = processed, 422 = processing error, 501 = sidecar not installed
-    expectOutcome(res, [202, 422, 501]);
+    expectOutcomeOrSkip(res, [202, 422, 501], context);
   }, 60_000);
 
   // ── Validation (always testable) ──────────────────────────────────
 
-  it("rejects requests without a file (400)", async () => {
+  it("rejects requests without a file (400)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "settings", content: JSON.stringify({ blurRadius: 30 }) },
     ]);
@@ -159,14 +159,14 @@ describe("blur-faces", () => {
     });
 
     // 400 when sidecar is available, 501 when not (isToolInstalled check fires first)
-    expectOutcome(res, [400, 501]);
+    expectOutcomeOrSkip(res, [400, 501], context);
     if (res.statusCode === 400) {
       const json = JSON.parse(res.body);
       expect(json.error).toMatch(/no image/i);
     }
   });
 
-  it("rejects invalid settings JSON (400)", async () => {
+  it("rejects invalid settings JSON (400)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       { name: "settings", content: "not-json{{{" },
@@ -180,10 +180,10 @@ describe("blur-faces", () => {
     });
 
     // Either 400 (invalid JSON) or 501 (sidecar not installed, checked first)
-    expectOutcome(res, [400, 501]);
+    expectOutcomeOrSkip(res, [400, 501], context);
   });
 
-  it("rejects blurRadius above 100 (400)", async () => {
+  it("rejects blurRadius above 100 (400)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -199,10 +199,10 @@ describe("blur-faces", () => {
       body,
     });
 
-    expectOutcome(res, [400, 501]);
+    expectOutcomeOrSkip(res, [400, 501], context);
   });
 
-  it("rejects sensitivity above 1 (400)", async () => {
+  it("rejects sensitivity above 1 (400)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -218,10 +218,10 @@ describe("blur-faces", () => {
       body,
     });
 
-    expectOutcome(res, [400, 501]);
+    expectOutcomeOrSkip(res, [400, 501], context);
   });
 
-  it("rejects blurRadius below 1 (400)", async () => {
+  it("rejects blurRadius below 1 (400)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -237,7 +237,7 @@ describe("blur-faces", () => {
       body,
     });
 
-    expectOutcome(res, [400, 501]);
+    expectOutcomeOrSkip(res, [400, 501], context);
   });
 
   it("rejects unauthenticated requests (401)", async () => {
@@ -256,7 +256,7 @@ describe("blur-faces", () => {
     expect(res.statusCode).toBe(401);
   });
 
-  it("rejects sensitivity below 0 (400)", async () => {
+  it("rejects sensitivity below 0 (400)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -272,6 +272,6 @@ describe("blur-faces", () => {
       body,
     });
 
-    expectOutcome(res, [400, 501]);
+    expectOutcomeOrSkip(res, [400, 501], context);
   });
 });

@@ -9,7 +9,7 @@
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
-import { expectOutcome } from "../../../helpers/response-oracle.js";
+import { expectOutcome, expectOutcomeOrSkip } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -2025,7 +2025,7 @@ describe("Collage", () => {
 
   // ── JXL output format ─────────────────────────────────────────────
 
-  it("accepts jxl output format (succeeds if the cjxl/ImageMagick encoder is present)", async () => {
+  it("accepts jxl output format (succeeds if the cjxl/ImageMagick encoder is present)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "f1", filename: "a.png", contentType: "image/png", content: PNG },
       { name: "f2", filename: "b.jpg", contentType: "image/jpeg", content: JPG },
@@ -2053,7 +2053,7 @@ describe("Collage", () => {
     // (200), or the encoder is missing and encodeJxl raises DecoderUnavailableError,
     // which reaches the caller as 503 ENGINE_UNAVAILABLE: an engine fault, not a
     // bad input (#740).
-    expectOutcome(res, [200, 503]);
+    expectOutcomeOrSkip(res, [200, 503], context);
     if (res.statusCode === 200) {
       const result = JSON.parse(res.body);
       expect(result.processedSize).toBeGreaterThan(0);

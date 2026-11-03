@@ -17,7 +17,8 @@ export interface OutcomeResponse {
   rawPayload: Buffer | Uint8Array | string;
 }
 
-const ACTIVE_CONTENT = /<script|<foreignobject|javascript:/i;
+const ACTIVE_CONTENT =
+  /<script|<foreignobject|<iframe|<embed|<object|\son[a-z]+\s*=|javascript:|vbscript:|data:text\/html/i;
 
 function bodyOf(res: OutcomeResponse): Buffer {
   const payload = res.rawPayload;
@@ -58,6 +59,11 @@ export function expectOutcome(res: OutcomeResponse, allowed: readonly number[]):
     expectDeclaredCode(res, ["ENGINE_UNAVAILABLE"]);
     return;
   }
+  if (res.statusCode === 202) {
+    // An accepted job answers with its id, so a 202 must say which job it queued.
+    const json = parseJson(bodyOf(res), 202);
+    expect(json.jobId, "202 must carry the queued job id").toEqual(expect.any(String));
+  }
   if (res.statusCode === 200 || res.statusCode === 202) {
     const body = bodyOf(res);
     expect(body.length, `${res.statusCode} response must carry a body`).toBeGreaterThan(0);
@@ -75,4 +81,42 @@ export function expectOutcome(res: OutcomeResponse, allowed: readonly number[]):
     return;
   }
   throw new Error(`unexpected status ${res.statusCode}: a server fault is not an allowed outcome`);
+}
+
+/** The part of Vitest's test context this helper needs. */
+export interface SkipContext {
+  skip: (note?: string) => void;
+}
+
+const ABSENCE_CODES = new Set([
+  "FEATURE_NOT_INSTALLED",
+  "FEATURE_INCOMPATIBLE",
+  "ENGINE_UNAVAILABLE",
+]);
+
+/**
+ * expectOutcome for a test whose processing path needs a feature or engine. When
+ * the response says that absence is declared (501 or 503 with an absence code),
+ * the test is reported as skipped with that code as the reason, not as passed.
+ * Vitest's context.skip() throws, so the assertions after this call never run
+ * against an absent feature.
+ */
+export function expectOutcomeOrSkip(
+  res: OutcomeResponse,
+  allowed: readonly number[],
+  context: SkipContext,
+): void {
+  if ((res.statusCode === 501 || res.statusCode === 503) && allowed.includes(res.statusCode)) {
+    const payload = bodyOf(res).toString("utf8");
+    let code: unknown;
+    try {
+      code = (JSON.parse(payload) as { code?: unknown }).code;
+    } catch {
+      code = undefined;
+    }
+    if (typeof code === "string" && ABSENCE_CODES.has(code)) {
+      context.skip(`${res.statusCode} ${code}: this host lacks the feature or engine`);
+    }
+  }
+  expectOutcome(res, allowed);
 }

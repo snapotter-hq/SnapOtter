@@ -18,7 +18,8 @@ export interface HandledResponse {
   rawPayload: Buffer | Uint8Array | string;
 }
 
-const ACTIVE_CONTENT = /<script|<foreignobject|javascript:/i;
+const ACTIVE_CONTENT =
+  /<script|<foreignobject|<iframe|<embed|<object|\son[a-z]+\s*=|javascript:|vbscript:|data:text\/html/i;
 
 function asBuffer(payload: HandledResponse["rawPayload"]): Buffer {
   if (typeof payload === "string") return Buffer.from(payload, "utf8");

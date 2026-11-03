@@ -9,7 +9,7 @@
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
-import { expectOutcome } from "../../../helpers/response-oracle.js";
+import { expectOutcome, expectOutcomeOrSkip } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -39,7 +39,7 @@ afterAll(async () => {
 describe("Red Eye Removal", () => {
   // ── Processing (AI-dependent) ────────────────────────────────────
 
-  it("route exists and responds to POST", async () => {
+  it("route exists and responds to POST", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       { name: "settings", content: JSON.stringify({}) },
@@ -55,10 +55,10 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    expectOutcome(res, [202, 501]);
+    expectOutcomeOrSkip(res, [202, 501], context);
   }, 60_000);
 
-  it("accepts default settings", async () => {
+  it("accepts default settings", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       { name: "settings", content: JSON.stringify({}) },
@@ -74,7 +74,7 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    expectOutcome(res, [202, 501]);
+    expectOutcomeOrSkip(res, [202, 501], context);
 
     if (res.statusCode === 202) {
       const result = JSON.parse(res.body);
@@ -88,7 +88,7 @@ describe("Red Eye Removal", () => {
     }
   }, 60_000);
 
-  it("accepts explicit sensitivity and strength", async () => {
+  it("accepts explicit sensitivity and strength", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -107,10 +107,10 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    expectOutcome(res, [202, 501]);
+    expectOutcomeOrSkip(res, [202, 501], context);
   }, 60_000);
 
-  it("accepts explicit format and quality", async () => {
+  it("accepts explicit format and quality", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -129,10 +129,10 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    expectOutcome(res, [202, 501]);
+    expectOutcomeOrSkip(res, [202, 501], context);
   }, 60_000);
 
-  it("processes JPEG input", async () => {
+  it("processes JPEG input", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "photo.jpg", contentType: "image/jpeg", content: JPG },
       { name: "settings", content: JSON.stringify({}) },
@@ -148,10 +148,10 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    expectOutcome(res, [202, 501]);
+    expectOutcomeOrSkip(res, [202, 501], context);
   }, 60_000);
 
-  it("handles HEIC input", { timeout: 120_000 }, async () => {
+  it("handles HEIC input", { timeout: 120_000 }, async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "photo.heic", contentType: "image/heic", content: HEIC },
       { name: "settings", content: JSON.stringify({}) },
@@ -167,10 +167,10 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    expectOutcome(res, [202, 501]);
+    expectOutcomeOrSkip(res, [202, 501], context);
   });
 
-  it("handles 1x1 pixel input", async () => {
+  it("handles 1x1 pixel input", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "tiny.png", contentType: "image/png", content: TINY },
       { name: "settings", content: JSON.stringify({}) },
@@ -187,12 +187,12 @@ describe("Red Eye Removal", () => {
     });
 
     // AI tool may return 200, 501 (not installed), or 422 (processing error on tiny image)
-    expectOutcome(res, [202, 422, 501]);
+    expectOutcomeOrSkip(res, [202, 422, 501], context);
   }, 60_000);
 
   // ── Validation (always testable) ─────────────────────────────────
 
-  it("rejects requests without a file", async () => {
+  it("rejects requests without a file", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "settings", content: JSON.stringify({ sensitivity: 50 }) },
     ]);
@@ -208,14 +208,14 @@ describe("Red Eye Removal", () => {
     });
 
     // 400 (file check runs before tool-installed check) or 501 (tool-installed check first)
-    expectOutcome(res, [400, 501]);
+    expectOutcomeOrSkip(res, [400, 501], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/no image/i);
     }
   });
 
-  it("rejects invalid settings JSON", async () => {
+  it("rejects invalid settings JSON", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       { name: "settings", content: "not valid json{{{" },
@@ -231,14 +231,14 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    expectOutcome(res, [400, 501]);
+    expectOutcomeOrSkip(res, [400, 501], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/json/i);
     }
   });
 
-  it("rejects sensitivity out of range", async () => {
+  it("rejects sensitivity out of range", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -257,14 +257,14 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    expectOutcome(res, [400, 501]);
+    expectOutcomeOrSkip(res, [400, 501], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);
     }
   });
 
-  it("rejects strength out of range", async () => {
+  it("rejects strength out of range", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -283,14 +283,14 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    expectOutcome(res, [400, 501]);
+    expectOutcomeOrSkip(res, [400, 501], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);
     }
   });
 
-  it("rejects quality out of range", async () => {
+  it("rejects quality out of range", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -309,7 +309,7 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    expectOutcome(res, [400, 501]);
+    expectOutcomeOrSkip(res, [400, 501], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);

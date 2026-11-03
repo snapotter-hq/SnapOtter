@@ -49,6 +49,30 @@ describe("expectOutcome control cases", () => {
     ).toThrow(/JSON/);
   });
 
+  it("rejects a 202 that does not name the queued job", () => {
+    expect(() =>
+      expectOutcome({ statusCode: 202, rawPayload: json({ error: "Internal" }) }, [202]),
+    ).toThrow();
+    expect(() =>
+      expectOutcome({ statusCode: 202, rawPayload: json({ jobId: "j-1" }) }, [202]),
+    ).not.toThrow();
+  });
+
+  it("rejects active content that uses an event handler, iframe, or object", () => {
+    for (const payload of [
+      '<svg onload="alert(1)"/>',
+      "<img src=x onerror=alert(1)>",
+      '<iframe src="x"></iframe>',
+      "<embed src=x>",
+      "<object data=x></object>",
+      "data:text/html,<b>x</b>",
+    ]) {
+      expect(() => expectOutcome({ statusCode: 200, rawPayload: payload }, [200]), payload).toThrow(
+        /active content/,
+      );
+    }
+  });
+
   it("rejects a 200 with an empty body or active content", () => {
     expect(() => expectOutcome({ statusCode: 200, rawPayload: "" }, [200])).toThrow();
     expect(() =>

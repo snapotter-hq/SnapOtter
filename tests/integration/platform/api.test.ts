@@ -13,7 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db, schema } from "../../../apps/api/src/db/index.js";
 import { decideExpiry } from "../../../apps/api/src/jobs/system-jobs.js";
 import { fixtures, readFixture } from "../../fixtures/index.js";
-import { expectOutcome } from "../../helpers/response-oracle.js";
+import { expectOutcome, expectOutcomeOrSkip } from "../../helpers/response-oracle.js";
 import { cancelAcceptedJobAndWait, waitForAcceptedJobOrCancel } from "../settle-job.js";
 import {
   buildTestApp,
@@ -3007,7 +3007,7 @@ describe("OCR API", () => {
       }
     });
 
-    it("accepts language auto and enhance params", async () => {
+    it("accepts language auto and enhance params", async (context) => {
       const { body: payload, contentType } = createMultipartPayload([
         { name: "file", filename: "ocr-lang.png", contentType: "image/png", content: PNG_200x150 },
         {
@@ -3028,7 +3028,7 @@ describe("OCR API", () => {
 
       // All three params should be accepted without validation errors
       expect(res.statusCode).not.toBe(400);
-      expectOutcome(res, [202, 501]);
+      expectOutcomeOrSkip(res, [202, 501], context);
       if (res.statusCode === 202) {
         await cancelAcceptedJobAndWait(JSON.parse(res.body).jobId, "ai");
       }
@@ -4186,7 +4186,7 @@ describe("Image Enhancement", () => {
 // NOISE REMOVAL
 // ═══════════════════════════════════════════════════════════════════════════
 describe("Noise Removal", () => {
-  it("POST /api/v1/tools/image/noise-removal processes with quick tier", async () => {
+  it("POST /api/v1/tools/image/noise-removal processes with quick tier", async (context) => {
     const { body: payload, contentType } = createMultipartPayload([
       { name: "file", filename: "noisy.png", contentType: "image/png", content: PNG_200x150 },
       {
@@ -4205,14 +4205,14 @@ describe("Noise Removal", () => {
     });
     // Either succeeds, Python sidecar unavailable, or feature not installed
     expect(res.statusCode).not.toBe(400);
-    expectOutcome(res, [200, 422, 501]);
+    expectOutcomeOrSkip(res, [200, 422, 501], context);
     if (res.statusCode === 200) {
       expect(res.headers["content-type"]).toMatch(/^image\//);
       expect(res.headers["content-disposition"]).toMatch(/attachment/);
     }
   });
 
-  it("returns 400 when no file is provided", async () => {
+  it("returns 400 when no file is provided", async (context) => {
     const { body: payload, contentType } = createMultipartPayload([
       {
         name: "settings",
@@ -4229,10 +4229,10 @@ describe("Noise Removal", () => {
       payload,
     });
     // 400 when feature is installed, 501 when feature bundle is missing
-    expectOutcome(res, [400, 501]);
+    expectOutcomeOrSkip(res, [400, 501], context);
   });
 
-  it("returns 400 for empty file", async () => {
+  it("returns 400 for empty file", async (context) => {
     const { body: payload, contentType } = createMultipartPayload([
       { name: "file", filename: "empty.png", contentType: "image/png", content: Buffer.alloc(0) },
       {
@@ -4250,10 +4250,10 @@ describe("Noise Removal", () => {
       payload,
     });
     // 400 when feature is installed, 501 when feature bundle is missing
-    expectOutcome(res, [400, 501]);
+    expectOutcomeOrSkip(res, [400, 501], context);
   });
 
-  it("accepts JPEG input", async () => {
+  it("accepts JPEG input", async (context) => {
     const { body: payload, contentType } = createMultipartPayload([
       { name: "file", filename: "noisy.jpg", contentType: "image/jpeg", content: JPG_100x100 },
       {
@@ -4271,10 +4271,10 @@ describe("Noise Removal", () => {
       payload,
     });
     expect(res.statusCode).not.toBe(400);
-    expectOutcome(res, [200, 422, 501]);
+    expectOutcomeOrSkip(res, [200, 422, 501], context);
   });
 
-  it("uses default settings when none provided", async () => {
+  it("uses default settings when none provided", async (context) => {
     const { body: payload, contentType } = createMultipartPayload([
       { name: "file", filename: "noisy.png", contentType: "image/png", content: PNG_200x150 },
     ]);
@@ -4289,6 +4289,6 @@ describe("Noise Removal", () => {
     });
     // Defaults should be accepted without validation errors
     expect(res.statusCode).not.toBe(400);
-    expectOutcome(res, [200, 422, 501]);
+    expectOutcomeOrSkip(res, [200, 422, 501], context);
   });
 });

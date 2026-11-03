@@ -9,7 +9,7 @@
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
-import { expectOutcome } from "../../../helpers/response-oracle.js";
+import { expectOutcome, expectOutcomeOrSkip } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -36,7 +36,7 @@ afterAll(async () => {
 describe("AI Canvas Expand", () => {
   // -- Processing (sidecar-dependent) ------------------------------------
 
-  it("returns 501 when AI sidecar is not installed", async () => {
+  it("returns 501 when AI sidecar is not installed", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -60,7 +60,7 @@ describe("AI Canvas Expand", () => {
       body,
     });
 
-    expectOutcome(res, [202, 501]);
+    expectOutcomeOrSkip(res, [202, 501], context);
     if (res.statusCode === 501) {
       const json = JSON.parse(res.body);
       expect(json.code).toBe("FEATURE_NOT_INSTALLED");
@@ -69,7 +69,7 @@ describe("AI Canvas Expand", () => {
 
   // -- Validation (always testable) --------------------------------------
 
-  it("returns 400 when no image is provided", async () => {
+  it("returns 400 when no image is provided", async (context) => {
     const { body, contentType } = createMultipartPayload([
       {
         name: "settings",
@@ -88,14 +88,14 @@ describe("AI Canvas Expand", () => {
     });
 
     // 400 when sidecar is available (validation runs), 501 when not (isToolInstalled check fires first)
-    expectOutcome(res, [400, 501]);
+    expectOutcomeOrSkip(res, [400, 501], context);
     if (res.statusCode === 400) {
       const json = JSON.parse(res.body);
       expect(json.error).toMatch(/no image/i);
     }
   });
 
-  it("returns 400 when no settings are provided", async () => {
+  it("returns 400 when no settings are provided", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
     ]);
@@ -112,14 +112,14 @@ describe("AI Canvas Expand", () => {
 
     // Without settings, defaults apply: all extends = 0 => "at least one direction" error
     // But 501 fires first if sidecar is not installed
-    expectOutcome(res, [400, 501]);
+    expectOutcomeOrSkip(res, [400, 501], context);
     if (res.statusCode === 400) {
       const json = JSON.parse(res.body);
       expect(json.error).toMatch(/at least one extend direction/i);
     }
   });
 
-  it("returns 400 when all extensions are zero", async () => {
+  it("returns 400 when all extensions are zero", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -138,14 +138,14 @@ describe("AI Canvas Expand", () => {
       body,
     });
 
-    expectOutcome(res, [400, 501]);
+    expectOutcomeOrSkip(res, [400, 501], context);
     if (res.statusCode === 400) {
       const json = JSON.parse(res.body);
       expect(json.error).toMatch(/at least one extend direction/i);
     }
   });
 
-  it("returns 400 with negative extension values", async () => {
+  it("returns 400 with negative extension values", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -169,14 +169,14 @@ describe("AI Canvas Expand", () => {
       body,
     });
 
-    expectOutcome(res, [400, 501]);
+    expectOutcomeOrSkip(res, [400, 501], context);
     if (res.statusCode === 400) {
       const json = JSON.parse(res.body);
       expect(json.error).toMatch(/invalid settings/i);
     }
   });
 
-  it("accepts valid request format (202 or 501)", async () => {
+  it("accepts valid request format (202 or 501)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -200,7 +200,7 @@ describe("AI Canvas Expand", () => {
       body,
     });
 
-    expectOutcome(res, [202, 501]);
+    expectOutcomeOrSkip(res, [202, 501], context);
     if (res.statusCode === 202) {
       const json = JSON.parse(res.body);
       expect(json.jobId).toBeDefined();
@@ -234,7 +234,7 @@ describe("AI Canvas Expand", () => {
 
   // -- Tier parameter validation --------------------------------------------
 
-  it("accepts valid tier values in settings", async () => {
+  it("accepts valid tier values in settings", async (context) => {
     for (const tier of ["fast", "balanced", "high"]) {
       const { body, contentType } = createMultipartPayload([
         { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
@@ -260,11 +260,11 @@ describe("AI Canvas Expand", () => {
         body,
       });
 
-      expectOutcome(res, [202, 501]);
+      expectOutcomeOrSkip(res, [202, 501], context);
     }
   }, 60_000);
 
-  it("returns 400 with invalid tier value", async () => {
+  it("returns 400 with invalid tier value", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -289,14 +289,14 @@ describe("AI Canvas Expand", () => {
       body,
     });
 
-    expectOutcome(res, [400, 501]);
+    expectOutcomeOrSkip(res, [400, 501], context);
     if (res.statusCode === 400) {
       const json = JSON.parse(res.body);
       expect(json.error).toMatch(/invalid settings/i);
     }
   });
 
-  it("defaults to balanced tier when tier is omitted", async () => {
+  it("defaults to balanced tier when tier is omitted", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -320,6 +320,6 @@ describe("AI Canvas Expand", () => {
       body,
     });
 
-    expectOutcome(res, [202, 501]);
+    expectOutcomeOrSkip(res, [202, 501], context);
   }, 60_000);
 });

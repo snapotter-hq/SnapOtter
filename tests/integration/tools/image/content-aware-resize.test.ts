@@ -15,7 +15,7 @@ import { MAX_RESIZE_OUTPUT_DIMENSION } from "@snapotter/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
 import { settleAcceptedResponse as settle } from "../../settle-job.js";
-import { expectOutcome } from "../../../helpers/response-oracle.js";
+import { expectOutcome, expectOutcomeOrSkip } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -42,7 +42,7 @@ afterAll(async () => {
 });
 
 describe("Content-Aware Resize", () => {
-  it("answers 202 with a job id, then settles on the queue (#4338)", async () => {
+  it("answers 202 with a job id, then settles on the queue (#4338)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG_200x150 },
       {
@@ -68,7 +68,7 @@ describe("Content-Aware Resize", () => {
     const res = await settle(accepted);
 
     // 200 = caire available, 503 = caire not found (ENGINE_UNAVAILABLE)
-    expectOutcome(res, [200, 503]);
+    expectOutcomeOrSkip(res, [200, 503], context);
     if (res.statusCode === 503) {
       expect(JSON.parse(res.body).code).toBe("ENGINE_UNAVAILABLE");
     }
@@ -135,7 +135,7 @@ describe("Content-Aware Resize", () => {
     expect(resBody.details).toContain("width, height, or square");
   });
 
-  it("processes with only width specified", async () => {
+  it("processes with only width specified", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG_200x150 },
       { name: "settings", content: JSON.stringify({ width: 150, protectFaces: false }) },
@@ -154,7 +154,7 @@ describe("Content-Aware Resize", () => {
     );
 
     // Accept 200 (caire available) or 503 (caire not available)
-    expectOutcome(res, [200, 503]);
+    expectOutcomeOrSkip(res, [200, 503], context);
 
     if (res.statusCode === 200) {
       const resBody = JSON.parse(res.body);
@@ -165,7 +165,7 @@ describe("Content-Aware Resize", () => {
     }
   }, 60_000);
 
-  it("processes with only height specified", async () => {
+  it("processes with only height specified", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG_200x150 },
       { name: "settings", content: JSON.stringify({ height: 120, protectFaces: false }) },
@@ -183,7 +183,7 @@ describe("Content-Aware Resize", () => {
       }),
     );
 
-    expectOutcome(res, [200, 503]);
+    expectOutcomeOrSkip(res, [200, 503], context);
 
     if (res.statusCode === 200) {
       const resBody = JSON.parse(res.body);
@@ -194,7 +194,7 @@ describe("Content-Aware Resize", () => {
     }
   }, 60_000);
 
-  it("supports enlargement via seam insertion", async () => {
+  it("supports enlargement via seam insertion", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG_200x150 },
       { name: "settings", content: JSON.stringify({ width: 300, protectFaces: false }) },
@@ -213,7 +213,7 @@ describe("Content-Aware Resize", () => {
     );
 
     // 200 = caire enlarged successfully, 503 = caire not available
-    expectOutcome(res, [200, 503]);
+    expectOutcomeOrSkip(res, [200, 503], context);
 
     if (res.statusCode === 200) {
       const resBody = JSON.parse(res.body);
@@ -224,7 +224,7 @@ describe("Content-Aware Resize", () => {
     }
   }, 60_000);
 
-  it("accepts blurRadius and sobelThreshold options", async () => {
+  it("accepts blurRadius and sobelThreshold options", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG_200x150 },
       {
@@ -250,7 +250,7 @@ describe("Content-Aware Resize", () => {
       }),
     );
 
-    expectOutcome(res, [200, 503]);
+    expectOutcomeOrSkip(res, [200, 503], context);
 
     if (res.statusCode === 200) {
       const resBody = JSON.parse(res.body);
@@ -261,7 +261,7 @@ describe("Content-Aware Resize", () => {
     }
   }, 60_000);
 
-  it("supports square mode", async () => {
+  it("supports square mode", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG_200x150 },
       { name: "settings", content: JSON.stringify({ square: true, protectFaces: false }) },
@@ -279,7 +279,7 @@ describe("Content-Aware Resize", () => {
       }),
     );
 
-    expectOutcome(res, [200, 503]);
+    expectOutcomeOrSkip(res, [200, 503], context);
 
     if (res.statusCode === 200) {
       const resBody = JSON.parse(res.body);
@@ -382,7 +382,7 @@ describe("Content-Aware Resize", () => {
     expect(result.error).toMatch(/invalid image/i);
   });
 
-  it("handles HEIC input (decodes before processing)", { timeout: 120_000 }, async () => {
+  it("handles HEIC input (decodes before processing)", { timeout: 120_000 }, async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.heic", contentType: "image/heic", content: HEIC },
       { name: "settings", content: JSON.stringify({ width: 150, protectFaces: false }) },
@@ -401,7 +401,7 @@ describe("Content-Aware Resize", () => {
     );
 
     // HEIC decode or caire may not be available (503 ENGINE_UNAVAILABLE)
-    expectOutcome(res, [200, 503]);
+    expectOutcomeOrSkip(res, [200, 503], context);
 
     if (res.statusCode === 200) {
       const resBody = JSON.parse(res.body);
@@ -411,7 +411,7 @@ describe("Content-Aware Resize", () => {
     }
   });
 
-  it("processes both width and height simultaneously", async () => {
+  it("processes both width and height simultaneously", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG_200x150 },
       {
@@ -432,7 +432,7 @@ describe("Content-Aware Resize", () => {
       }),
     );
 
-    expectOutcome(res, [200, 503]);
+    expectOutcomeOrSkip(res, [200, 503], context);
 
     if (res.statusCode === 200) {
       const resBody = JSON.parse(res.body);
@@ -444,7 +444,7 @@ describe("Content-Aware Resize", () => {
     }
   }, 60_000);
 
-  it("returns expected response fields on success", async () => {
+  it("returns expected response fields on success", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG_200x150 },
       { name: "settings", content: JSON.stringify({ width: 150, protectFaces: false }) },
@@ -462,7 +462,7 @@ describe("Content-Aware Resize", () => {
       }),
     );
 
-    expectOutcome(res, [200, 503]);
+    expectOutcomeOrSkip(res, [200, 503], context);
 
     if (res.statusCode === 200) {
       const resBody = JSON.parse(res.body);
@@ -500,7 +500,7 @@ describe("Content-Aware Resize", () => {
     expect(result.error).toMatch(/file is empty/i);
   });
 
-  it("processes JPEG input", async () => {
+  it("processes JPEG input", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.jpg", contentType: "image/jpeg", content: JPG },
       { name: "settings", content: JSON.stringify({ width: 80, protectFaces: false }) },
@@ -518,7 +518,7 @@ describe("Content-Aware Resize", () => {
       }),
     );
 
-    expectOutcome(res, [200, 503]);
+    expectOutcomeOrSkip(res, [200, 503], context);
 
     if (res.statusCode === 200) {
       const resBody = JSON.parse(res.body);
@@ -528,7 +528,7 @@ describe("Content-Aware Resize", () => {
     }
   }, 60_000);
 
-  it("downloads output and verifies it is a valid image", async () => {
+  it("downloads output and verifies it is a valid image", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG_200x150 },
       { name: "settings", content: JSON.stringify({ width: 180, protectFaces: false }) },
@@ -546,7 +546,7 @@ describe("Content-Aware Resize", () => {
       }),
     );
 
-    expectOutcome(res, [200, 503]);
+    expectOutcomeOrSkip(res, [200, 503], context);
 
     if (res.statusCode === 200) {
       const resBody = JSON.parse(res.body);
@@ -562,7 +562,7 @@ describe("Content-Aware Resize", () => {
     }
   }, 60_000);
 
-  it("processes with default blurRadius and sobelThreshold", async () => {
+  it("processes with default blurRadius and sobelThreshold", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG_200x150 },
       { name: "settings", content: JSON.stringify({ width: 160 }) },
@@ -580,13 +580,13 @@ describe("Content-Aware Resize", () => {
       }),
     );
 
-    expectOutcome(res, [200, 503]);
+    expectOutcomeOrSkip(res, [200, 503], context);
     if (res.statusCode === 503) {
       expect(JSON.parse(res.body).code).toBe("ENGINE_UNAVAILABLE");
     }
   }, 60_000);
 
-  it("processes a 1x1 pixel image", async () => {
+  it("processes a 1x1 pixel image", async (context) => {
     const { readFileSync } = await import("node:fs");
     const { join } = await import("node:path");
     const TINY = readFixture(fixtures.image.edge.px1);
@@ -608,13 +608,13 @@ describe("Content-Aware Resize", () => {
     );
 
     // 1x1 may fail with 422 if caire can't shrink further, 503 if caire is absent, or 200
-    expectOutcome(res, [200, 422, 503]);
+    expectOutcomeOrSkip(res, [200, 422, 503], context);
     if (res.statusCode === 503) {
       expect(JSON.parse(res.body).code).toBe("ENGINE_UNAVAILABLE");
     }
   }, 60_000);
 
-  it("processes a large stress image", async () => {
+  it("processes a large stress image", async (context) => {
     const { readFileSync } = await import("node:fs");
     const { join } = await import("node:path");
     const LARGE = readFixture(fixtures.image.stressLarge);
@@ -640,13 +640,13 @@ describe("Content-Aware Resize", () => {
       90_000,
     );
 
-    expectOutcome(res, [200, 503]);
+    expectOutcomeOrSkip(res, [200, 503], context);
     if (res.statusCode === 503) {
       expect(JSON.parse(res.body).code).toBe("ENGINE_UNAVAILABLE");
     }
   }, 180_000);
 
-  it("processes WebP input", async () => {
+  it("processes WebP input", async (context) => {
     const { readFileSync } = await import("node:fs");
     const { join } = await import("node:path");
     const WEBP = readFixture(fixtures.image.base.webp50);
@@ -667,7 +667,7 @@ describe("Content-Aware Resize", () => {
       }),
     );
 
-    expectOutcome(res, [200, 503]);
+    expectOutcomeOrSkip(res, [200, 503], context);
     if (res.statusCode === 503) {
       expect(JSON.parse(res.body).code).toBe("ENGINE_UNAVAILABLE");
     }
@@ -746,7 +746,7 @@ describe("Content-Aware Resize", () => {
     expect(JSON.parse(res.body).error).toMatch(/invalid settings/i);
   });
 
-  it("handles square mode with width also specified", async () => {
+  it("handles square mode with width also specified", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG_200x150 },
       {
@@ -767,7 +767,7 @@ describe("Content-Aware Resize", () => {
       }),
     );
 
-    expectOutcome(res, [200, 503]);
+    expectOutcomeOrSkip(res, [200, 503], context);
     if (res.statusCode === 503) {
       expect(JSON.parse(res.body).code).toBe("ENGINE_UNAVAILABLE");
     }
