@@ -66,9 +66,16 @@ export const ENGINE_CRASHED_MESSAGE =
 // Left unmarked, the worker reads it as a bad file and answers a generic 422.
 const MISSING_FILTER_PATTERNS = [/no such filter:/i, /filter not found/i];
 
-export function markIfMissingFilter<E extends Error>(err: E, stderr: string): E {
+export function markIfMissingFilter(err: Error, stderr: string): Error {
   if (!MISSING_FILTER_PATTERNS.some((re) => re.test(stderr))) return err;
-  return Object.assign(err, { statusCode: 503, code: "ENGINE_UNAVAILABLE" });
+  // A SafeError, the shape the worker reads a code from. A plain Error with a
+  // code property loses the code on the way to the client.
+  return new SafeError("This server's ffmpeg is missing a filter the operation needs", {
+    kind: "operational",
+    code: "ENGINE_UNAVAILABLE",
+    statusCode: 503,
+    cause: err,
+  });
 }
 
 function ffmpegSpawnFailure(
