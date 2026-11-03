@@ -1,7 +1,7 @@
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ffmpegAvailable, probeMedia } from "@snapotter/media-engine";
+import { ffmpegAvailable, ffmpegHasFilter, probeMedia } from "@snapotter/media-engine";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
 import {
@@ -38,48 +38,51 @@ async function runTool(settings: Record<string, unknown>) {
   });
 }
 
-describe.skipIf(!ffmpegAvailable())("watermark-video (requires ffmpeg)", () => {
-  it("watermarks a video and returns 200 with video content type", async () => {
-    const res = await runTool({ text: "CONFIDENTIAL" });
-    expect(res.statusCode).toBe(200);
-    const envelope = JSON.parse(res.body);
-    expect(envelope.downloadUrl).toBeDefined();
+describe.skipIf(!ffmpegAvailable() || !ffmpegHasFilter("drawtext"))(
+  "watermark-video (requires ffmpeg with drawtext)",
+  () => {
+    it("watermarks a video and returns 200 with video content type", async () => {
+      const res = await runTool({ text: "CONFIDENTIAL" });
+      expect(res.statusCode).toBe(200);
+      const envelope = JSON.parse(res.body);
+      expect(envelope.downloadUrl).toBeDefined();
 
-    const dl = await testApp.app.inject({
-      method: "GET",
-      url: envelope.downloadUrl,
+      const dl = await testApp.app.inject({
+        method: "GET",
+        url: envelope.downloadUrl,
+      });
+      expect(dl.statusCode).toBe(200);
+      expect(dl.rawPayload.length).toBeGreaterThan(100);
+
+      const tmpDir = mkdtempSync(join(tmpdir(), "wm-test-"));
+      const probeFile = join(tmpDir, "watermarked.mp4");
+      writeFileSync(probeFile, dl.rawPayload);
+      const info = await probeMedia(probeFile);
+      expect(info.streams.some((s) => s.type === "video")).toBe(true);
+    }, 60_000);
+
+    it("handles special characters and literal percent sequences in text", async () => {
+      const res = await runTool({ text: "a:b'c\\d,e %{pts} %{bad}" });
+      expect(res.statusCode).toBe(200);
+      const envelope = JSON.parse(res.body);
+      expect(envelope.downloadUrl).toBeDefined();
+
+      const dl = await testApp.app.inject({
+        method: "GET",
+        url: envelope.downloadUrl,
+      });
+      expect(dl.statusCode).toBe(200);
+
+      const tmpDir = mkdtempSync(join(tmpdir(), "wm-special-"));
+      const probeFile = join(tmpDir, "watermarked.mp4");
+      writeFileSync(probeFile, dl.rawPayload);
+      const info = await probeMedia(probeFile);
+      expect(info.streams.some((s) => s.type === "video")).toBe(true);
+    }, 60_000);
+
+    it("rejects empty text with 400", async () => {
+      const res = await runTool({ text: "" });
+      expect(res.statusCode).toBe(400);
     });
-    expect(dl.statusCode).toBe(200);
-    expect(dl.rawPayload.length).toBeGreaterThan(100);
-
-    const tmpDir = mkdtempSync(join(tmpdir(), "wm-test-"));
-    const probeFile = join(tmpDir, "watermarked.mp4");
-    writeFileSync(probeFile, dl.rawPayload);
-    const info = await probeMedia(probeFile);
-    expect(info.streams.some((s) => s.type === "video")).toBe(true);
-  }, 60_000);
-
-  it("handles special characters and literal percent sequences in text", async () => {
-    const res = await runTool({ text: "a:b'c\\d,e %{pts} %{bad}" });
-    expect(res.statusCode).toBe(200);
-    const envelope = JSON.parse(res.body);
-    expect(envelope.downloadUrl).toBeDefined();
-
-    const dl = await testApp.app.inject({
-      method: "GET",
-      url: envelope.downloadUrl,
-    });
-    expect(dl.statusCode).toBe(200);
-
-    const tmpDir = mkdtempSync(join(tmpdir(), "wm-special-"));
-    const probeFile = join(tmpDir, "watermarked.mp4");
-    writeFileSync(probeFile, dl.rawPayload);
-    const info = await probeMedia(probeFile);
-    expect(info.streams.some((s) => s.type === "video")).toBe(true);
-  }, 60_000);
-
-  it("rejects empty text with 400", async () => {
-    const res = await runTool({ text: "" });
-    expect(res.statusCode).toBe(400);
-  });
-});
+  },
+);
