@@ -81,6 +81,15 @@ const PAYLOADS = [
     content: readFixture(fixtures.security.svgDoctypeFirst),
     mustNotMatch: [/<script/i, /alert\(/],
   },
+  {
+    label: "a leading comment longer than the 4 KiB sniff window",
+    filename: "comment-padded.svg",
+    content: Buffer.from(
+      `<!-- ${"x".repeat(4500)} --><svg xmlns="http://www.w3.org/2000/svg" width="25" height="25"><script>alert(1)</script><rect width="25" height="25" fill="red"/></svg>`,
+      "utf-8",
+    ),
+    mustNotMatch: [/<script/i, /alert\(/],
+  },
 ];
 
 beforeAll(async () => {
