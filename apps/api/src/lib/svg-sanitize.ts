@@ -612,18 +612,33 @@ export const SVG_SNIFF_BYTES = 4096;
  * substring instead would both miss a payload SVG whose first construct is a
  * DOCTYPE and misfire on an HTML document that merely embeds an inline `<svg>`.
  */
+function isXmlWhitespaceByte(byte: number): boolean {
+  return byte === 0x20 || byte === 0x09 || byte === 0x0a || byte === 0x0d || byte === 0x0c;
+}
+
+/**
+ * Skips leading comments by byte search. The 4 KiB window cannot hold a long
+ * comment, so a comment-padded SVG would otherwise hide its root element.
+ */
+function skipLeadingComments(buffer: Buffer, start: number): number {
+  const open = Buffer.from("<!--");
+  const close = Buffer.from("-->");
+  let pos = start;
+  while (buffer.subarray(pos, pos + open.length).equals(open)) {
+    const end = buffer.indexOf(close, pos + open.length);
+    if (end === -1) break;
+    pos = end + close.length;
+    while (pos < buffer.length && isXmlWhitespaceByte(buffer[pos])) pos++;
+  }
+  return pos;
+}
+
 export function isSvgBuffer(buffer: Buffer): boolean {
   let start = 0;
-  while (
-    start < buffer.length &&
-    (buffer[start] === 0x20 ||
-      buffer[start] === 0x09 ||
-      buffer[start] === 0x0a ||
-      buffer[start] === 0x0d ||
-      buffer[start] === 0x0c)
-  ) {
+  while (start < buffer.length && isXmlWhitespaceByte(buffer[start])) {
     start++;
   }
+  start = skipLeadingComments(buffer, start);
   let head = buffer
     .subarray(start, start + SVG_SNIFF_BYTES)
     .toString("utf-8")

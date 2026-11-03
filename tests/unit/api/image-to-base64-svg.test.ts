@@ -170,11 +170,7 @@ describe("image-to-base64 SVG and SVGZ sanitization in original mode (#2594)", (
     }
   });
 
-  it("rejects SVGs that fail validateImageBuffer (such as >4KB leading comment or gzipped .svg) in errors", async () => {
-    const longComment = `<!-- ${"x".repeat(4500)} -->`;
-    const commentPaddedSvg = Buffer.from(
-      `${longComment}<svg xmlns="http://www.w3.org/2000/svg" width="25" height="25"><script>alert(4)</script><rect width="25" height="25"/></svg>`,
-    );
+  it("rejects a gzipped .svg that fails validateImageBuffer in errors", async () => {
     const gzippedWithSvgExt = gzipSync(
       Buffer.from(
         '<svg xmlns="http://www.w3.org/2000/svg" width="25" height="25"><script>alert(5)</script><rect width="25" height="25"/></svg>',
@@ -182,22 +178,18 @@ describe("image-to-base64 SVG and SVGZ sanitization in original mode (#2594)", (
     );
 
     const { statusCode, json } = await invokeRoute(
-      [
-        { filename: "long-comment.svg", content: commentPaddedSvg },
-        { filename: "gzipped-as-svg.svg", content: gzippedWithSvgExt },
-      ],
+      [{ filename: "gzipped-as-svg.svg", content: gzippedWithSvgExt }],
       { outputFormat: "original", maxWidth: 0, maxHeight: 0 },
     );
 
     expect(statusCode).toBe(400);
     expect(json.results).toEqual([]);
     expect(json.errors).toEqual([
-      { filename: "long-comment.svg", error: "Unrecognized image format" },
       { filename: "gzipped-as-svg.svg", error: "Unrecognized image format" },
     ]);
   });
 
-  it("sanitizes comment-padded SVGs that pass validateImageBuffer via .apng or .tga extension fallback", async () => {
+  it("sanitizes comment-padded SVGs that pass validateImageBuffer via .svg, .apng, or .tga", async () => {
     const longComment = `<!-- ${"x".repeat(4500)} -->`;
     const commentPaddedSvg = Buffer.from(
       `${longComment}<svg xmlns="http://www.w3.org/2000/svg" width="25" height="25"><script>alert(4)</script><rect width="25" height="25"/></svg>`,
@@ -205,6 +197,7 @@ describe("image-to-base64 SVG and SVGZ sanitization in original mode (#2594)", (
 
     const { statusCode, json } = await invokeRoute(
       [
+        { filename: "long-comment.svg", content: commentPaddedSvg },
         { filename: "long-comment.apng", content: commentPaddedSvg },
         { filename: "long-comment.tga", content: commentPaddedSvg },
         { filename: "empty.png", content: Buffer.alloc(0) },
@@ -214,7 +207,7 @@ describe("image-to-base64 SVG and SVGZ sanitization in original mode (#2594)", (
     );
 
     expect(statusCode).toBe(200);
-    expect(json.results).toHaveLength(2);
+    expect(json.results).toHaveLength(3);
     for (const result of json.results) {
       expect(result.mimeType).toBe("image/svg+xml");
       const decodedXml = Buffer.from(result.base64, "base64").toString("utf-8");

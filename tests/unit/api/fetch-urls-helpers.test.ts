@@ -1840,21 +1840,9 @@ describe("registerFetchUrlsRoute nameOnly image validations (#3263)", () => {
         ["decompressSvgz on .svgz", "decompressSvgz", "/target.svgz", cleanSvgz],
         ["sanitizeSvg on .svg", "sanitizeSvg", "/target.svg", cleanSvg],
         [
-          "decompressSvgz on disguised .apng SVG",
-          "decompressSvgz",
-          "/padded.apng",
-          commentPaddedDirtySvg,
-        ],
-        [
           "sanitizeSvg on disguised .apng SVG",
           "sanitizeSvg",
           "/padded.apng",
-          commentPaddedDirtySvg,
-        ],
-        [
-          "decompressSvgz on disguised .tga SVG",
-          "decompressSvgz",
-          "/padded.tga",
           commentPaddedDirtySvg,
         ],
         ["sanitizeSvg on disguised .tga SVG", "sanitizeSvg", "/padded.tga", commentPaddedDirtySvg],

@@ -3057,12 +3057,6 @@ describe("user files route logic", () => {
             ["decompressSvgz on .svgz", "decompressSvgz", "icon.svgz", dirtySvgz],
             ["sanitizeSvg on .svg", "sanitizeSvg", "icon.svg", dirtySvg],
             [
-              "decompressSvgz on disguised .apng SVG",
-              "decompressSvgz",
-              "padded.apng",
-              commentPaddedDirtySvg,
-            ],
-            [
               "sanitizeSvg on disguised .apng SVG",
               "sanitizeSvg",
               "padded.apng",

@@ -1625,15 +1625,6 @@ describe("files route logic", () => {
           cleanSvg,
         ],
         [
-          "decompressSvgz on disguised .apng SVG",
-          () =>
-            mocks.decompressSvgz.mockImplementationOnce(() => {
-              throw oom();
-            }),
-          "padded.apng",
-          commentPaddedSvg,
-        ],
-        [
           "sanitizeSvg on disguised .apng SVG",
           () =>
             mocks.sanitizeSvg.mockImplementationOnce(() => {
