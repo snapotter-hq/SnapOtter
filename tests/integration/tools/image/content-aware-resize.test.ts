@@ -15,6 +15,7 @@ import { MAX_RESIZE_OUTPUT_DIMENSION } from "@snapotter/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
 import { settleAcceptedResponse as settle } from "../../settle-job.js";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -67,7 +68,7 @@ describe("Content-Aware Resize", () => {
     const res = await settle(accepted);
 
     // 200 = caire available, 503 = caire not found (ENGINE_UNAVAILABLE)
-    expect([200, 503]).toContain(res.statusCode);
+    expectOutcome(res, [200, 503]);
     if (res.statusCode === 503) {
       expect(JSON.parse(res.body).code).toBe("ENGINE_UNAVAILABLE");
     }
@@ -153,7 +154,7 @@ describe("Content-Aware Resize", () => {
     );
 
     // Accept 200 (caire available) or 503 (caire not available)
-    expect([200, 503]).toContain(res.statusCode);
+    expectOutcome(res, [200, 503]);
 
     if (res.statusCode === 200) {
       const resBody = JSON.parse(res.body);
@@ -182,7 +183,7 @@ describe("Content-Aware Resize", () => {
       }),
     );
 
-    expect([200, 503]).toContain(res.statusCode);
+    expectOutcome(res, [200, 503]);
 
     if (res.statusCode === 200) {
       const resBody = JSON.parse(res.body);
@@ -212,7 +213,7 @@ describe("Content-Aware Resize", () => {
     );
 
     // 200 = caire enlarged successfully, 503 = caire not available
-    expect([200, 503]).toContain(res.statusCode);
+    expectOutcome(res, [200, 503]);
 
     if (res.statusCode === 200) {
       const resBody = JSON.parse(res.body);
@@ -249,7 +250,7 @@ describe("Content-Aware Resize", () => {
       }),
     );
 
-    expect([200, 503]).toContain(res.statusCode);
+    expectOutcome(res, [200, 503]);
 
     if (res.statusCode === 200) {
       const resBody = JSON.parse(res.body);
@@ -278,7 +279,7 @@ describe("Content-Aware Resize", () => {
       }),
     );
 
-    expect([200, 503]).toContain(res.statusCode);
+    expectOutcome(res, [200, 503]);
 
     if (res.statusCode === 200) {
       const resBody = JSON.parse(res.body);
@@ -400,7 +401,7 @@ describe("Content-Aware Resize", () => {
     );
 
     // HEIC decode or caire may not be available (503 ENGINE_UNAVAILABLE)
-    expect([200, 503]).toContain(res.statusCode);
+    expectOutcome(res, [200, 503]);
 
     if (res.statusCode === 200) {
       const resBody = JSON.parse(res.body);
@@ -431,7 +432,7 @@ describe("Content-Aware Resize", () => {
       }),
     );
 
-    expect([200, 503]).toContain(res.statusCode);
+    expectOutcome(res, [200, 503]);
 
     if (res.statusCode === 200) {
       const resBody = JSON.parse(res.body);
@@ -461,7 +462,7 @@ describe("Content-Aware Resize", () => {
       }),
     );
 
-    expect([200, 503]).toContain(res.statusCode);
+    expectOutcome(res, [200, 503]);
 
     if (res.statusCode === 200) {
       const resBody = JSON.parse(res.body);
@@ -517,7 +518,7 @@ describe("Content-Aware Resize", () => {
       }),
     );
 
-    expect([200, 503]).toContain(res.statusCode);
+    expectOutcome(res, [200, 503]);
 
     if (res.statusCode === 200) {
       const resBody = JSON.parse(res.body);
@@ -545,7 +546,7 @@ describe("Content-Aware Resize", () => {
       }),
     );
 
-    expect([200, 503]).toContain(res.statusCode);
+    expectOutcome(res, [200, 503]);
 
     if (res.statusCode === 200) {
       const resBody = JSON.parse(res.body);
@@ -579,7 +580,7 @@ describe("Content-Aware Resize", () => {
       }),
     );
 
-    expect([200, 503]).toContain(res.statusCode);
+    expectOutcome(res, [200, 503]);
     if (res.statusCode === 503) {
       expect(JSON.parse(res.body).code).toBe("ENGINE_UNAVAILABLE");
     }
@@ -607,7 +608,7 @@ describe("Content-Aware Resize", () => {
     );
 
     // 1x1 may fail with 422 if caire can't shrink further, 503 if caire is absent, or 200
-    expect([200, 422, 503]).toContain(res.statusCode);
+    expectOutcome(res, [200, 422, 503]);
     if (res.statusCode === 503) {
       expect(JSON.parse(res.body).code).toBe("ENGINE_UNAVAILABLE");
     }
@@ -639,7 +640,7 @@ describe("Content-Aware Resize", () => {
       90_000,
     );
 
-    expect([200, 503]).toContain(res.statusCode);
+    expectOutcome(res, [200, 503]);
     if (res.statusCode === 503) {
       expect(JSON.parse(res.body).code).toBe("ENGINE_UNAVAILABLE");
     }
@@ -666,7 +667,7 @@ describe("Content-Aware Resize", () => {
       }),
     );
 
-    expect([200, 503]).toContain(res.statusCode);
+    expectOutcome(res, [200, 503]);
     if (res.statusCode === 503) {
       expect(JSON.parse(res.body).code).toBe("ENGINE_UNAVAILABLE");
     }
@@ -766,7 +767,7 @@ describe("Content-Aware Resize", () => {
       }),
     );
 
-    expect([200, 503]).toContain(res.statusCode);
+    expectOutcome(res, [200, 503]);
     if (res.statusCode === 503) {
       expect(JSON.parse(res.body).code).toBe("ENGINE_UNAVAILABLE");
     }

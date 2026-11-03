@@ -10,6 +10,7 @@ import AdmZip from "adm-zip";
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -1626,7 +1627,7 @@ describe("Split", () => {
     });
 
     // Split hijacks the reply, so error may come as 422 or fail to stream
-    expect([400, 422]).toContain(res.statusCode);
+    expectOutcome(res, [400, 422]);
   });
 
   // ── Quality at boundary values ────────────────────────────────────

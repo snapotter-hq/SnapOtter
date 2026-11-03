@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../fixtures/index.js";
+import { expectOutcome } from "../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -32,7 +33,7 @@ describe("conversion preset smoke", () => {
       headers: { authorization: `Bearer ${token}`, "content-type": contentType },
       body,
     });
-    expect([200, 202]).toContain(res.statusCode);
+    expectOutcome(res, [200, 202]);
     if (res.statusCode === 200) {
       const json = JSON.parse(res.body);
       expect(json.downloadUrl).toMatch(/\.png$/);

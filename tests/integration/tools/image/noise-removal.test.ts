@@ -8,6 +8,7 @@
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -49,7 +50,7 @@ describe("noise-removal", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
   }, 60_000);
 
   it("processes with default settings (202 or 501)", async () => {
@@ -64,7 +65,7 @@ describe("noise-removal", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
     if (res.statusCode === 202) {
       const result = JSON.parse(res.body);
       expect(result.jobId).toBeDefined();
@@ -88,7 +89,7 @@ describe("noise-removal", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
   }, 60_000);
 
   it("accepts tier=quality with explicit strength (202 or 501)", async () => {
@@ -107,7 +108,7 @@ describe("noise-removal", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
   }, 60_000);
 
   it("accepts tier=maximum (202 or 501)", async () => {
@@ -126,7 +127,7 @@ describe("noise-removal", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
   }, 60_000);
 
   it("accepts all explicit settings (202 or 501)", async () => {
@@ -152,7 +153,7 @@ describe("noise-removal", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
   }, 60_000);
 
   it("handles HEIC input (202 or 501)", { timeout: 120_000 }, async () => {
@@ -168,7 +169,7 @@ describe("noise-removal", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
   });
 
   it("handles 1x1 pixel input (200, 422, or 501)", async () => {
@@ -184,7 +185,7 @@ describe("noise-removal", () => {
       body,
     });
 
-    expect([202, 422, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 422, 501]);
   }, 60_000);
 
   // ── Validation (always testable) ──────────────────────────────────
@@ -202,7 +203,7 @@ describe("noise-removal", () => {
     });
 
     // 400 when sidecar is available, 501 when not (isToolInstalled check fires first)
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
     if (res.statusCode === 400) {
       const json = JSON.parse(res.body);
       expect(json.error).toMatch(/no image/i);
@@ -222,7 +223,7 @@ describe("noise-removal", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
   });
 
   it("rejects invalid tier value (400)", async () => {
@@ -241,7 +242,7 @@ describe("noise-removal", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
   });
 
   it("rejects invalid format value (400)", async () => {
@@ -260,7 +261,7 @@ describe("noise-removal", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
   });
 
   it("rejects unauthenticated requests (401)", async () => {

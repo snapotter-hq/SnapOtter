@@ -15,6 +15,7 @@ import { db, schema } from "../../../apps/api/src/db/index.js";
 import * as objectStorage from "../../../apps/api/src/lib/object-storage.js";
 import { fixtures, readFixture } from "../../fixtures/index.js";
 import { batchJobIdFor } from "../batch-alias.js";
+import { expectOutcome } from "../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -1224,7 +1225,7 @@ describe("Pipeline execute ingress preprocessing", () => {
     // 400 means the HEIC was decoded and validation reached unknown step 2;
     // 422 means this environment has no heif decoder binary. Both are the
     // route's real contract for this input.
-    expect([400, 422]).toContain(res.statusCode);
+    expectOutcome(res, [400, 422]);
     const json = JSON.parse(res.body);
     if (res.statusCode === 400) {
       expect(json.error).toMatch(/step 2/i);
@@ -1241,7 +1242,7 @@ describe("Pipeline execute ingress preprocessing", () => {
       ],
     });
 
-    expect([400, 422]).toContain(res.statusCode);
+    expectOutcome(res, [400, 422]);
     const json = JSON.parse(res.body);
     if (res.statusCode === 400) {
       expect(json.error).toMatch(/step 2/i);

@@ -26,6 +26,7 @@ import { objectExists } from "../../../apps/api/src/lib/object-storage.js";
 import { fixtureDir, fixtures, readFixture } from "../../fixtures/index.js";
 import { waitForTerminalFrame } from "../../helpers/terminal-frame.js";
 import { batchJobIdFor, resolveBatchJobId } from "../batch-alias.js";
+import { expectOutcome } from "../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -747,7 +748,7 @@ describe("Exotic format batch processing", () => {
   for (const { ext, mime } of formatsNeedingDelegates) {
     it(`processes ${ext.toUpperCase()} through batch compress (needs ImageMagick delegate)`, async () => {
       const res = await batchCompress(ext, mime);
-      expect([200, 422]).toContain(res.statusCode);
+      expectOutcome(res, [200, 422]);
     });
   }
 

@@ -10,6 +10,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getToolConfig } from "../../../../apps/api/src/routes/tool-factory.js";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -55,7 +56,7 @@ describe("Upscale", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
   }, 60_000);
 
   it("accepts default settings (2x scale)", async () => {
@@ -74,7 +75,7 @@ describe("Upscale", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
 
     if (res.statusCode === 202) {
       const result = JSON.parse(res.body);
@@ -107,7 +108,7 @@ describe("Upscale", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
   }, 60_000);
 
   it("accepts model and faceEnhance options", async () => {
@@ -133,7 +134,7 @@ describe("Upscale", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
   }, 60_000);
 
   it("accepts denoise and format options", async () => {
@@ -160,7 +161,7 @@ describe("Upscale", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
   }, 60_000);
 
   it("accepts scale as a string (coerced to number)", async () => {
@@ -182,7 +183,7 @@ describe("Upscale", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
   }, 60_000);
 
   it("processes JPEG input", async () => {
@@ -201,7 +202,7 @@ describe("Upscale", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
   }, 60_000);
 
   it("handles HEIC input", { timeout: 120_000 }, async () => {
@@ -220,7 +221,7 @@ describe("Upscale", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
   });
 
   it("handles 1x1 pixel input", async () => {
@@ -239,7 +240,7 @@ describe("Upscale", () => {
       body,
     });
 
-    expect([202, 422, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 422, 501]);
   }, 60_000);
 
   // ── Validation (always testable) ─────────────────────────────────
@@ -259,7 +260,7 @@ describe("Upscale", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/no image/i);
@@ -282,7 +283,7 @@ describe("Upscale", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/json/i);

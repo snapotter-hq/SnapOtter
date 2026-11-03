@@ -19,6 +19,7 @@ import { env } from "../../../../apps/api/src/config.js";
 import { db, schema } from "../../../../apps/api/src/db/index.js";
 import { listObjects, putObject } from "../../../../apps/api/src/lib/object-storage.js";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -65,7 +66,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
   }, 60_000);
 
   it("accepts default settings", async () => {
@@ -84,7 +85,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
 
     if (res.statusCode === 202) {
       const result = JSON.parse(res.body);
@@ -117,7 +118,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
   }, 60_000);
 
   it.each([
@@ -161,7 +162,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);
@@ -185,7 +186,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
   }, 60_000);
 
   it("handles HEIC input", { timeout: 120_000 }, async () => {
@@ -204,7 +205,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
   });
 
   it("handles 1x1 pixel input", async () => {
@@ -223,7 +224,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expect([202, 422, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 422, 501]);
   }, 60_000);
 
   // ── Phase 2: Effects sub-route ───────────────────────────────────
@@ -518,7 +519,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/no image/i);
@@ -541,7 +542,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/json/i);
@@ -567,7 +568,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);
@@ -593,7 +594,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
     if (res.statusCode === 400) {
       expect(JSON.parse(res.body).error).toMatch(/invalid settings/i);
     }
@@ -618,7 +619,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);
@@ -644,7 +645,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
   }, 60_000);
 
   it("rejects outputFormat on Phase 1 and points to /effects (#2281)", async () => {
@@ -666,7 +667,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);
@@ -693,7 +694,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);
@@ -719,7 +720,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);

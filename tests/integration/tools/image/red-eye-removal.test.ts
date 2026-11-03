@@ -9,6 +9,7 @@
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -54,7 +55,7 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
   }, 60_000);
 
   it("accepts default settings", async () => {
@@ -73,7 +74,7 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
 
     if (res.statusCode === 202) {
       const result = JSON.parse(res.body);
@@ -106,7 +107,7 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
   }, 60_000);
 
   it("accepts explicit format and quality", async () => {
@@ -128,7 +129,7 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
   }, 60_000);
 
   it("processes JPEG input", async () => {
@@ -147,7 +148,7 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
   }, 60_000);
 
   it("handles HEIC input", { timeout: 120_000 }, async () => {
@@ -166,7 +167,7 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
   });
 
   it("handles 1x1 pixel input", async () => {
@@ -186,7 +187,7 @@ describe("Red Eye Removal", () => {
     });
 
     // AI tool may return 200, 501 (not installed), or 422 (processing error on tiny image)
-    expect([202, 422, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 422, 501]);
   }, 60_000);
 
   // ── Validation (always testable) ─────────────────────────────────
@@ -207,7 +208,7 @@ describe("Red Eye Removal", () => {
     });
 
     // 400 (file check runs before tool-installed check) or 501 (tool-installed check first)
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/no image/i);
@@ -230,7 +231,7 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/json/i);
@@ -256,7 +257,7 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);
@@ -282,7 +283,7 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);
@@ -308,7 +309,7 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);

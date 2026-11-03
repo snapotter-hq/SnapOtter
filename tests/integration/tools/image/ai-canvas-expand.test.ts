@@ -9,6 +9,7 @@
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -59,7 +60,7 @@ describe("AI Canvas Expand", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
     if (res.statusCode === 501) {
       const json = JSON.parse(res.body);
       expect(json.code).toBe("FEATURE_NOT_INSTALLED");
@@ -87,7 +88,7 @@ describe("AI Canvas Expand", () => {
     });
 
     // 400 when sidecar is available (validation runs), 501 when not (isToolInstalled check fires first)
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
     if (res.statusCode === 400) {
       const json = JSON.parse(res.body);
       expect(json.error).toMatch(/no image/i);
@@ -111,7 +112,7 @@ describe("AI Canvas Expand", () => {
 
     // Without settings, defaults apply: all extends = 0 => "at least one direction" error
     // But 501 fires first if sidecar is not installed
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
     if (res.statusCode === 400) {
       const json = JSON.parse(res.body);
       expect(json.error).toMatch(/at least one extend direction/i);
@@ -137,7 +138,7 @@ describe("AI Canvas Expand", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
     if (res.statusCode === 400) {
       const json = JSON.parse(res.body);
       expect(json.error).toMatch(/at least one extend direction/i);
@@ -168,7 +169,7 @@ describe("AI Canvas Expand", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
     if (res.statusCode === 400) {
       const json = JSON.parse(res.body);
       expect(json.error).toMatch(/invalid settings/i);
@@ -199,7 +200,7 @@ describe("AI Canvas Expand", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
     if (res.statusCode === 202) {
       const json = JSON.parse(res.body);
       expect(json.jobId).toBeDefined();
@@ -259,7 +260,7 @@ describe("AI Canvas Expand", () => {
         body,
       });
 
-      expect([202, 501]).toContain(res.statusCode);
+      expectOutcome(res, [202, 501]);
     }
   }, 60_000);
 
@@ -288,7 +289,7 @@ describe("AI Canvas Expand", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
     if (res.statusCode === 400) {
       const json = JSON.parse(res.body);
       expect(json.error).toMatch(/invalid settings/i);
@@ -319,6 +320,6 @@ describe("AI Canvas Expand", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
   }, 60_000);
 });

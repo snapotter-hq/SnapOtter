@@ -24,6 +24,7 @@ import {
   putObject,
 } from "../../../../apps/api/src/lib/object-storage.js";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -66,7 +67,7 @@ describe("passport-photo/analyze", () => {
     });
 
     // 200 = success with face, 422 = no face detected or processing error, 501 = sidecar not installed
-    expect([200, 422, 501]).toContain(res.statusCode);
+    expectOutcome(res, [200, 422, 501]);
   }, 60_000);
 
   it("returns landmarks and preview on success", async () => {
@@ -81,7 +82,7 @@ describe("passport-photo/analyze", () => {
       body,
     });
 
-    expect([200, 422, 501]).toContain(res.statusCode);
+    expectOutcome(res, [200, 422, 501]);
     if (res.statusCode === 200) {
       const json = JSON.parse(res.body);
       expect(json.jobId).toBeDefined();
@@ -104,7 +105,7 @@ describe("passport-photo/analyze", () => {
       body,
     });
 
-    expect([200, 422, 501]).toContain(res.statusCode);
+    expectOutcome(res, [200, 422, 501]);
   });
 
   it("handles 1x1 pixel input (200, 422, or 501)", async () => {
@@ -119,7 +120,7 @@ describe("passport-photo/analyze", () => {
       body,
     });
 
-    expect([200, 422, 501]).toContain(res.statusCode);
+    expectOutcome(res, [200, 422, 501]);
   }, 60_000);
 
   // ── Validation (always testable) ──────────────────────────────────
@@ -137,7 +138,7 @@ describe("passport-photo/analyze", () => {
     });
 
     // 400 when sidecar is available, 501 when not (isToolInstalled check fires first)
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
     if (res.statusCode === 400) {
       const json = JSON.parse(res.body);
       expect(json.error).toMatch(/no image/i);
@@ -207,7 +208,7 @@ describe("passport-photo/generate", () => {
     });
 
     // 400 for unknown country code or 422 for missing workspace
-    expect([400, 422]).toContain(res.statusCode);
+    expectOutcome(res, [400, 422]);
   });
 
   it("rejects invalid dpi value (400)", async () => {

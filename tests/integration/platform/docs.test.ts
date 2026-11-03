@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { apiToolPath, TOOLS, toolSection } from "@snapotter/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { expectOutcome } from "../../helpers/response-oracle.js";
 import { buildTestApp, type TestApp } from "../test-server";
 
 describe("API docs", () => {

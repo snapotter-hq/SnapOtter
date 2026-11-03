@@ -39,6 +39,7 @@ import {
   featureUnavailableDisposition,
   isEngineUnavailableResponse,
 } from "../../helpers/generated-case-accounting.js";
+import { expectOutcome } from "../../helpers/response-oracle.js";
 import { settleAsyncFallback } from "../settle-job.js";
 import {
   buildTestApp,

@@ -7,6 +7,7 @@
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 import { AcceptedJobTimeoutError, waitForAcceptedJobOrCancel } from "../../settle-job.js";
 import {
   buildTestApp,
@@ -129,7 +130,7 @@ describe("ocr", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
     await awaitOcrResult(res);
   }, 60_000);
 
@@ -245,7 +246,7 @@ describe("ocr", () => {
     });
 
     // 400 when sidecar is available, 501 when not (isToolInstalled check fires first)
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
     if (res.statusCode === 400) {
       const json = JSON.parse(res.body);
       expect(json.error).toMatch(/no image/i);
@@ -265,7 +266,7 @@ describe("ocr", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
   });
 
   it("rejects invalid quality value (400)", async () => {
@@ -284,7 +285,7 @@ describe("ocr", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
   });
 
   it("rejects invalid language value (400)", async () => {
@@ -303,7 +304,7 @@ describe("ocr", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
   });
 
   it("rejects unauthenticated requests (401)", async () => {

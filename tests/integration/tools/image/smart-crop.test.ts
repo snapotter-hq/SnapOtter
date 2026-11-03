@@ -14,6 +14,7 @@
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -59,7 +60,7 @@ describe("Smart Crop", () => {
       body,
     });
 
-    expect([200, 202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [200, 202, 501]);
   }, 60_000);
 
   it("accepts default settings (subject mode)", async () => {
@@ -78,7 +79,7 @@ describe("Smart Crop", () => {
       body,
     });
 
-    expect([200, 202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [200, 202, 501]);
 
     if (res.statusCode === 200) {
       const result = JSON.parse(res.body);
@@ -111,7 +112,7 @@ describe("Smart Crop", () => {
       body,
     });
 
-    expect([200, 202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [200, 202, 501]);
 
     if (res.statusCode === 200) {
       const result = JSON.parse(res.body);
@@ -150,7 +151,7 @@ describe("Smart Crop", () => {
       body,
     });
 
-    expect([200, 202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [200, 202, 501]);
   }, 60_000);
 
   it("subject mode with padding", async () => {
@@ -172,7 +173,7 @@ describe("Smart Crop", () => {
       body,
     });
 
-    expect([200, 202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [200, 202, 501]);
 
     if (res.statusCode === 200) {
       const result = JSON.parse(res.body);
@@ -211,7 +212,7 @@ describe("Smart Crop", () => {
       body,
     });
 
-    expect([200, 202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [200, 202, 501]);
   }, 60_000);
 
   it("trim mode removes whitespace", async () => {
@@ -235,7 +236,7 @@ describe("Smart Crop", () => {
     });
 
     // trim on a blank image may 422 or succeed with a tiny result
-    expect([200, 202, 422, 501]).toContain(res.statusCode);
+    expectOutcome(res, [200, 202, 422, 501]);
   }, 60_000);
 
   it("trim mode with padToSquare and targetSize", async () => {
@@ -262,7 +263,7 @@ describe("Smart Crop", () => {
       body,
     });
 
-    expect([200, 202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [200, 202, 501]);
 
     if (res.statusCode === 200) {
       const result = JSON.parse(res.body);
@@ -343,7 +344,7 @@ describe("Smart Crop", () => {
       body,
     });
 
-    expect([200, 202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [200, 202, 501]);
   });
 
   it("handles 1x1 pixel input", async () => {
@@ -362,7 +363,7 @@ describe("Smart Crop", () => {
       body,
     });
 
-    expect([200, 202, 422, 501]).toContain(res.statusCode);
+    expectOutcome(res, [200, 202, 422, 501]);
   }, 60_000);
 
   // ── Validation (always testable) ─────────────────────────────────

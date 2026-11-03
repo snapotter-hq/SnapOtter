@@ -8,6 +8,7 @@
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -49,7 +50,7 @@ describe("blur-faces", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
   }, 60_000);
 
   it("processes with default settings (202 or 501)", async () => {
@@ -64,7 +65,7 @@ describe("blur-faces", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
     if (res.statusCode === 202) {
       const result = JSON.parse(res.body);
       expect(result.jobId).toBeDefined();
@@ -88,7 +89,7 @@ describe("blur-faces", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
   }, 60_000);
 
   it("accepts minimum settings values (202 or 501)", async () => {
@@ -107,7 +108,7 @@ describe("blur-faces", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
   }, 60_000);
 
   it("handles HEIC input (202 or 501)", { timeout: 120_000 }, async () => {
@@ -123,7 +124,7 @@ describe("blur-faces", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 501]);
   });
 
   it("handles 1x1 pixel input (200, 422, or 501)", async () => {
@@ -140,7 +141,7 @@ describe("blur-faces", () => {
     });
 
     // 200 = processed, 422 = processing error, 501 = sidecar not installed
-    expect([202, 422, 501]).toContain(res.statusCode);
+    expectOutcome(res, [202, 422, 501]);
   }, 60_000);
 
   // ── Validation (always testable) ──────────────────────────────────
@@ -158,7 +159,7 @@ describe("blur-faces", () => {
     });
 
     // 400 when sidecar is available, 501 when not (isToolInstalled check fires first)
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
     if (res.statusCode === 400) {
       const json = JSON.parse(res.body);
       expect(json.error).toMatch(/no image/i);
@@ -179,7 +180,7 @@ describe("blur-faces", () => {
     });
 
     // Either 400 (invalid JSON) or 501 (sidecar not installed, checked first)
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
   });
 
   it("rejects blurRadius above 100 (400)", async () => {
@@ -198,7 +199,7 @@ describe("blur-faces", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
   });
 
   it("rejects sensitivity above 1 (400)", async () => {
@@ -217,7 +218,7 @@ describe("blur-faces", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
   });
 
   it("rejects blurRadius below 1 (400)", async () => {
@@ -236,7 +237,7 @@ describe("blur-faces", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
   });
 
   it("rejects unauthenticated requests (401)", async () => {
@@ -271,6 +272,6 @@ describe("blur-faces", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcome(res, [400, 501]);
   });
 });
