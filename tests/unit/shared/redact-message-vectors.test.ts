@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 // checked against the same expectations.
 const root = path.resolve(import.meta.dirname, "../../..");
 const vectors = JSON.parse(
-  readFileSync(path.join(root, "tests/fixtures/redact-message-vectors.json"), "utf8"),
+  readFileSync(path.join(root, "tests/fixtures/redact/redact-message-vectors.json"), "utf8"),
 ) as Array<{ input: string; expected: string }>;
 
 describe("redactMessage shared vectors", () => {

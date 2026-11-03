@@ -4,7 +4,7 @@ Python failure reaches Sentry with its type, a redacted message, and our own
 stack frames (basename only) instead of a bare "Error: Error".
 
 redact() is a port of packages/shared/src/analytics/redact-message.ts. Both
-sides run the same vectors in tests/fixtures/redact-message-vectors.json, so
+sides run the same vectors in tests/fixtures/redact/redact-message-vectors.json, so
 a change on one side that the other does not make fails a test. The port keeps
 the JavaScript meanings the Node patterns rely on: \\s is the JS whitespace set,
 \\b and \\w are ASCII, and lengths count UTF-16 code units.
@@ -289,8 +289,17 @@ def _redact_filename_with_spaces(match):
     return preceding[:split_index] + "<file>"
 
 
+def _js_string(message):
+    """String(message) as JavaScript renders it: booleans are lowercase."""
+    if message is None:
+        return ""
+    if isinstance(message, bool):
+        return "true" if message else "false"
+    return str(message)
+
+
 def redact(message):
-    s = _CTRL.sub(" ", "" if message is None else str(message))
+    s = _CTRL.sub(" ", _js_string(message))
     s = _BLOB.sub("<blob>", s)
     s = _DATA.sub("<data>", s)
     s = _URL.sub("<url>", s)

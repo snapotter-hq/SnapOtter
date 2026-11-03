@@ -6,7 +6,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from sidecar_errors import build_error_envelope, describe_exception, redact  # noqa: E402
 
-VECTORS = os.path.join(HERE, "..", "..", "..", "tests", "fixtures", "redact-message-vectors.json")
+VECTORS = os.path.join(HERE, "..", "..", "..", "tests", "fixtures", "redact", "redact-message-vectors.json")
 
 
 def test_redact_masks_paths_and_files():
@@ -45,6 +45,11 @@ def test_redact_matches_the_node_vectors():
         if redact(v["input"]) != v["expected"]
     ]
     assert not mismatches, mismatches[:3]
+
+
+def test_redact_renders_booleans_like_the_node_redactor():
+    assert redact(False) == "false"
+    assert redact(True) == "true"
 
 
 def test_redact_masks_a_spaced_path_in_full():
@@ -94,6 +99,7 @@ if __name__ == "__main__":
     test_redact_masks_the_formats_the_node_redactor_masks()
     test_redact_matches_the_node_vectors()
     test_redact_masks_a_spaced_path_in_full()
+    test_redact_renders_booleans_like_the_node_redactor()
     test_envelope_shape_and_frames()
     test_envelope_falls_back_to_exception_type_when_message_is_empty()
     test_lookup_errors_keep_their_type_in_the_message()
