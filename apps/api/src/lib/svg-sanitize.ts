@@ -620,17 +620,45 @@ function isXmlWhitespaceByte(byte: number): boolean {
  * Skips leading comments by byte search. The 4 KiB window cannot hold a long
  * comment, so a comment-padded SVG would otherwise hide its root element.
  */
-function skipLeadingComments(buffer: Buffer, start: number): number {
-  const open = Buffer.from("<!--");
-  const close = Buffer.from("-->");
+const COMMENT_OPEN = Buffer.from("<!--");
+const COMMENT_CLOSE = Buffer.from("-->");
+const PI_OPEN = Buffer.from("<?");
+const PI_CLOSE = Buffer.from("?>");
+const DOCTYPE_OPEN = Buffer.from("<!DOCTYPE", "latin1");
+const DOCTYPE_AT_START = new RegExp(`^${DOCTYPE_SOURCE}`, "i");
+
+/**
+ * Skips the prolog items that may sit before the root element: comments,
+ * processing instructions, DOCTYPE declarations, and whitespace, in any order
+ * and any number. A run of comments alone is not enough, since a DOCTYPE
+ * between two long comments would otherwise hide the root from the sniff.
+ */
+function skipProlog(buffer: Buffer, start: number): number {
   let pos = start;
-  while (buffer.subarray(pos, pos + open.length).equals(open)) {
-    const end = buffer.indexOf(close, pos + open.length);
-    if (end === -1) break;
-    pos = end + close.length;
+  for (;;) {
+    const before = pos;
+    if (buffer.subarray(pos, pos + COMMENT_OPEN.length).equals(COMMENT_OPEN)) {
+      const end = buffer.indexOf(COMMENT_CLOSE, pos + COMMENT_OPEN.length);
+      if (end === -1) return pos;
+      pos = end + COMMENT_CLOSE.length;
+    } else if (buffer.subarray(pos, pos + PI_OPEN.length).equals(PI_OPEN)) {
+      const end = buffer.indexOf(PI_CLOSE, pos + PI_OPEN.length);
+      if (end === -1) return pos;
+      pos = end + PI_CLOSE.length;
+    } else if (
+      buffer
+        .subarray(pos, pos + DOCTYPE_OPEN.length)
+        .toString("latin1")
+        .toUpperCase() === "<!DOCTYPE"
+    ) {
+      // latin1 maps one byte to one character, so a match length is a byte count.
+      const match = DOCTYPE_AT_START.exec(buffer.subarray(pos).toString("latin1"));
+      if (!match) return pos;
+      pos += match[0].length;
+    }
     while (pos < buffer.length && isXmlWhitespaceByte(buffer[pos])) pos++;
+    if (pos === before) return pos;
   }
-  return pos;
 }
 
 export function isSvgBuffer(buffer: Buffer): boolean {
@@ -638,7 +666,7 @@ export function isSvgBuffer(buffer: Buffer): boolean {
   while (start < buffer.length && isXmlWhitespaceByte(buffer[start])) {
     start++;
   }
-  start = skipLeadingComments(buffer, start);
+  start = skipProlog(buffer, start);
   let head = buffer
     .subarray(start, start + SVG_SNIFF_BYTES)
     .toString("utf-8")
