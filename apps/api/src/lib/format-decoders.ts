@@ -199,12 +199,21 @@ export function lacksFormatSupport(err: unknown): boolean {
  */
 const LIBHEIF_ALLOCATION_FAILED = /\bAllocating \d+ bytes failed\b/;
 
-// V8 raises a RangeError for a buffer it cannot allocate. The wording varies
-// by the path: "Array buffer allocation failed" for a fill, "Invalid array
-// buffer length" and "Invalid typed array length" when the requested size is
-// past the engine limit. All three mean the server could not hold the data.
-const BUFFER_ALLOCATION_FAILED =
-  /^(?:Array buffer allocation failed|Invalid array buffer length|Invalid typed array length)/;
+// V8 raises a RangeError for a buffer it cannot allocate. "Array buffer
+// allocation failed" is the out-of-memory wording. "Invalid typed array length:
+// N" carries the requested size, so only a size past 2^31 is an allocation the
+// server could not hold. A negative or small N is a caller bug, and the bare
+// "Invalid array buffer length" is raised for both a negative and an oversized
+// length, so it cannot be told apart and is left as an ordinary error.
+const BUFFER_ALLOCATION_FAILED = /^Array buffer allocation failed/;
+const TYPED_ARRAY_TOO_LARGE = /^Invalid typed array length: (\d+)$/;
+const MIN_OUT_OF_MEMORY_LENGTH = 2 ** 31;
+
+function isBufferAllocationFailure(message: string): boolean {
+  if (BUFFER_ALLOCATION_FAILED.test(message)) return true;
+  const size = TYPED_ARRAY_TOO_LARGE.exec(message)?.[1];
+  return size !== undefined && Number(size) >= MIN_OUT_OF_MEMORY_LENGTH;
+}
 const THREAD_START_ABORTED =
   /instance of 'std::system_error'\s+what\(\):\s+Resource temporarily unavailable/;
 const OPENMP_THREAD_FAILED = /libgomp: Thread creation failed: Resource temporarily unavailable/;
@@ -235,7 +244,7 @@ export function asDecoderOutOfMemory(err: unknown): unknown {
       ? err.message
       : "";
   const outOfMemory =
-    (err instanceof RangeError && BUFFER_ALLOCATION_FAILED.test(err.message)) ||
+    (err instanceof RangeError && isBufferAllocationFailure(err.message)) ||
     signal === "SIGKILL" ||
     LIBHEIF_ALLOCATION_FAILED.test(decoderOutput) ||
     LIBHEIF_ALLOCATION_FAILED.test(inProcessMessage);
