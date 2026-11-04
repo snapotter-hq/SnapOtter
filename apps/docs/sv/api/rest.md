@@ -1,7 +1,7 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
-i18n_output_hash: 6e4a08ac8619
-i18n_source_hash: 257573503eba
+i18n_output_hash: e1597d282b6a
+i18n_source_hash: 6c06af2e5547
 i18n_provenance: human
 ---
 
@@ -471,7 +471,7 @@ Applicera ett generiskt batchaktiverat verktyg på flera filer samtidigt. Return
 
 Verktyget `ocr-pdf` stöder den här generiska `/batch`-rutten.
 
-```bash
+```bash example
 curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
@@ -486,7 +486,7 @@ Samtidighet styrs av `CONCURRENT_JOBS` (standard: automatiskt identifierad från
 
 ### Kör en pipeline {#execute-a-pipeline}
 
-```bash
+```bash example
 # Single file
 curl -X POST http://localhost:1349/api/v1/pipeline/execute \
   -H "Authorization: Bearer <token>" \

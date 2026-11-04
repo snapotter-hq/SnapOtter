@@ -1,7 +1,7 @@
 ---
 description: "전체 REST API 레퍼런스. 도구 엔드포인트, 배치 처리, 파이프라인, 파일 라이브러리, 인증, 팀, 관리 작업."
-i18n_output_hash: 447b59f235fa
-i18n_source_hash: 257573503eba
+i18n_output_hash: 94fe5c2bfa3e
+i18n_source_hash: 6c06af2e5547
 i18n_provenance: human
 ---
 
@@ -471,7 +471,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/html-to-image \
 
 `ocr-pdf` 도구는 이 제네릭 `/batch` 경로를 지원합니다.
 
-```bash
+```bash example
 curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
@@ -486,7 +486,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
 
 ### 파이프라인 실행 {#execute-a-pipeline}
 
-```bash
+```bash example
 # Single file
 curl -X POST http://localhost:1349/api/v1/pipeline/execute \
   -H "Authorization: Bearer <token>" \

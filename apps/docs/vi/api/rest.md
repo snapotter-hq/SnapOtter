@@ -1,7 +1,7 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_output_hash: baf7a91b9a10
-i18n_source_hash: 257573503eba
+i18n_output_hash: 108de18a5ae3
+i18n_source_hash: 6c06af2e5547
 i18n_provenance: human
 ---
 
@@ -471,7 +471,7 @@ Một số công cụ cung cấp thêm endpoint ngoài `POST /api/v1/tools/<sect
 
 Công cụ `ocr-pdf` hỗ trợ route `/batch` tổng quát này.
 
-```bash
+```bash example
 curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
@@ -486,7 +486,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
 
 ### Thực thi một pipeline {#execute-a-pipeline}
 
-```bash
+```bash example
 # Single file
 curl -X POST http://localhost:1349/api/v1/pipeline/execute \
   -H "Authorization: Bearer <token>" \

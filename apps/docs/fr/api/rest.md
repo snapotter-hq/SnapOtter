@@ -1,7 +1,7 @@
 ---
 description: "Référence complète de l'API REST. Points de terminaison des outils, traitement par lots, pipelines, bibliothèque de fichiers, authentification, équipes et opérations d'administration."
-i18n_output_hash: 414cf0afb8a4
-i18n_source_hash: 257573503eba
+i18n_output_hash: 8160c035f8c1
+i18n_source_hash: 6c06af2e5547
 i18n_provenance: human
 ---
 
@@ -471,7 +471,7 @@ Appliquez un outil générique compatible avec le traitement par lots à plusieu
 
 L'outil `ocr-pdf` prend en charge cette route générique `/batch`.
 
-```bash
+```bash example
 curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
@@ -486,7 +486,7 @@ La concurrence est contrôlée par `CONCURRENT_JOBS` (par défaut : détecté au
 
 ### Exécuter un pipeline {#execute-a-pipeline}
 
-```bash
+```bash example
 # Single file
 curl -X POST http://localhost:1349/api/v1/pipeline/execute \
   -H "Authorization: Bearer <token>" \

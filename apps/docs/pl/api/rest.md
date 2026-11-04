@@ -1,8 +1,8 @@
 ---
 description: "Kompletna dokumentacja API REST. Punkty końcowe narzędzi, przetwarzanie wsadowe, potoki, biblioteka plików, uwierzytelnianie, zespoły i operacje administracyjne."
-i18n_output_hash: 2393d070dfaa
+i18n_output_hash: 08aa0b33adc4
 i18n_hash_version: 2
-i18n_source_hash: 257573503eba
+i18n_source_hash: 6c06af2e5547
 i18n_provenance: human
 ---
 
@@ -472,7 +472,7 @@ Zastosuj ogólne narzędzie obsługujące tryb wsadowy do wielu plików jednocze
 
 Narzędzie `ocr-pdf` obsługuje tę ogólną trasę `/batch`.
 
-```bash
+```bash example
 curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
@@ -487,7 +487,7 @@ Współbieżnością steruje `CONCURRENT_JOBS` (domyślnie: automatycznie wykryw
 
 ### Wykonaj potok {#execute-a-pipeline}
 
-```bash
+```bash example
 # Single file
 curl -X POST http://localhost:1349/api/v1/pipeline/execute \
   -H "Authorization: Bearer <token>" \

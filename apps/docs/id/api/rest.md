@@ -1,7 +1,7 @@
 ---
 description: "Referensi REST API lengkap. Endpoint tool, pemrosesan batch, pipeline, pustaka file, autentikasi, tim, dan operasi admin."
-i18n_output_hash: d896f482d816
-i18n_source_hash: 257573503eba
+i18n_output_hash: 6eaf42b9107c
+i18n_source_hash: 6c06af2e5547
 i18n_provenance: human
 ---
 
@@ -471,7 +471,7 @@ Terapkan tool generik yang mendukung batch ke beberapa file sekaligus. Mengembal
 
 Tool `ocr-pdf` mendukung rute `/batch` generik ini.
 
-```bash
+```bash example
 curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
@@ -486,7 +486,7 @@ Konkurensi dikendalikan oleh `CONCURRENT_JOBS` (default: dideteksi otomatis dari
 
 ### Menjalankan pipeline {#execute-a-pipeline}
 
-```bash
+```bash example
 # Single file
 curl -X POST http://localhost:1349/api/v1/pipeline/execute \
   -H "Authorization: Bearer <token>" \
