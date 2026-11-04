@@ -1590,6 +1590,38 @@ describe("files route logic", () => {
       expect(mocks.deletePrefix).toHaveBeenCalledTimes(1);
     });
 
+    it("skips decompressSvgz for a comment-padded SVG disguised as .apng and still strips the script (#3910)", async () => {
+      const commentPaddedDirtySvg = Buffer.from(
+        `<!-- ${"x".repeat(4500)} --><svg xmlns="http://www.w3.org/2000/svg" width="25" height="25"><script>alert(1)</script><rect width="25" height="25" fill="red"/></svg>`,
+        "utf-8",
+      );
+      const dirtySvgz = gzipSync(
+        Buffer.from(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="25" height="25"><script>alert(1)</script><rect width="25" height="25"/></svg>',
+          "utf-8",
+        ),
+      );
+
+      mocks.decompressSvgz.mockClear();
+      const paddedReply = makeReply();
+      await uploadHandler(
+        makeRequest([filePart("padded.apng", commentPaddedDirtySvg)]),
+        paddedReply,
+      );
+      expect(paddedReply.statusCode).toBe(200);
+      expect(mocks.decompressSvgz).not.toHaveBeenCalled();
+      const storedXml = (mocks.putObject.mock.calls[0] as unknown as [string, Buffer])[1].toString(
+        "utf-8",
+      );
+      expect(storedXml).toContain("<svg");
+      expect(storedXml).not.toContain("<script");
+
+      // Control: a real .svgz upload does reach decompressSvgz, so the assertion above is not vacuous
+      vi.clearAllMocks();
+      await uploadHandler(makeRequest([filePart("icon.svgz", dirtySvgz)]), makeReply());
+      expect(mocks.decompressSvgz).toHaveBeenCalledTimes(1);
+    });
+
     it("rethrows DecoderOutOfMemoryError after discarding earlier parts when decompressSvgz or sanitizeSvg throws V8 RangeError on POST /api/v1/upload (#3910)", async () => {
       const { DecoderOutOfMemoryError } = await import(
         "../../../apps/api/src/lib/format-decoders.js"
