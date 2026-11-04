@@ -177,7 +177,19 @@
   },
   {
     "input": "open /Users/a/a b and then retry",
-    "expected": "open <path> b and then retry"
+    "expected": "open <path>"
+  },
+  {
+    "input": "open /Users/a/a b failed",
+    "expected": "open <path> failed"
+  },
+  {
+    "input": "read Jane Smith resume.md failed",
+    "expected": "read <file> failed"
+  },
+  {
+    "input": "failed to read README.md",
+    "expected": "failed to read <file>"
   },
   {
     "input": "open /Users/a/a b. failed",

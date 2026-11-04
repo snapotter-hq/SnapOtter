@@ -130,6 +130,15 @@ describe("redactMessage custom roots and media extensions (#4086)", () => {
     expect(redactMessage("cannot read in-0-Q3_Layoffs_v2.wma")).toBe("cannot read <file>");
   });
 
+  it("masks a spaced markdown filename, the extension users write most", () => {
+    expect(redactMessage("read Jane Smith resume.md failed")).toBe("read <file> failed");
+  });
+
+  it("masks a one-character path tail instead of leaking it", () => {
+    expect(redactMessage("open /Users/a/a b failed")).toBe("open <path> failed");
+    expect(redactMessage("open /Users/a/a b and then retry")).toBe("open <path>");
+  });
+
   it("masks the image formats the old extension list typo missed", () => {
     expect(redactMessage("cannot read scan.heic")).toBe("cannot read <file>");
     expect(redactMessage("cannot read scan.jxl")).toBe("cannot read <file>");

@@ -59,6 +59,12 @@ _FILE = re.compile(
     r"((?:[\w-]+" + _WS + r"+){0,5})([\w-]+\.(?:" + _USER_FILE_EXT + r"))(?a:\b)",
     re.IGNORECASE,
 )
+# .md is not in _USER_FILE_EXT (see redact-message.ts): a spaced name with a word
+# in front of it is masked, a bare README.md or /docs/guide.md route is not.
+_SPACED_MD = re.compile(
+    r"((?:[\w-]+" + _WS + r"+){1,5})([\w-]+\.md)(?a:\b)",
+    re.IGNORECASE,
+)
 _ROUTE_PREFIXES = ("/api/", "/assets/", "/static/", "/docs/")
 _ROUTE_EXACT = ("/health", "/metrics", "/openapi")
 _REL_KEY_PREFIX = re.compile(r"(?:uploads|outputs|previews)/")
@@ -191,10 +197,8 @@ def _is_path_continuation(token):
     t = _strip_lead(token)
     if len(t) == 0:
         return False
-    # A single letter or digit after a complete path is prose. Symbols such as
-    # & and + can be directory names. Flags are never path segments.
-    if _u16len(t) == 1:
-        return not re.search(r"[A-Za-z0-9]", t) and t != "-"
+    # Flags are never path segments. A one-character segment is a real directory
+    # name, so it continues the span, the same as the Node port.
     return not t.startswith("-")
 
 
@@ -319,6 +323,7 @@ def redact(message):
     s = _QUOTED.sub(lambda m: m.group(1) + "<value>" + m.group(1), s)
     s = _HEX.sub("<hex>", s)
     s = _FILE.sub(_redact_filename_with_spaces, s)
+    s = _SPACED_MD.sub(_redact_filename_with_spaces, s)
     s = re.sub(_WS + "+", " ", s).strip(_WS_CHARS)
     if _u16len(s) > _MAX_LEN:
         return _truncate_u16(s, _MAX_LEN) + "…"
