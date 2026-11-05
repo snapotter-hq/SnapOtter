@@ -866,3 +866,41 @@ describe("loadEnv instance and analytics seeds", () => {
     ]);
   });
 });
+
+describe("loadEnv desktop mode", () => {
+  afterEach(() => {
+    restoreEnv();
+  });
+
+  it("needs no token outside desktop mode", () => {
+    restoreEnv();
+    delete process.env.SNAPOTTER_DESKTOP;
+    delete process.env.SNAPOTTER_DESKTOP_TOKEN;
+    expect(loadEnv().SNAPOTTER_DESKTOP).toBe("0");
+  });
+
+  it.each([
+    ["no", undefined],
+    ["a short", "short"],
+    ["a non-URL-safe", `${"a".repeat(42)}=`],
+    ["a newline-terminated", `${"a".repeat(64)}\n`],
+    ["a 129-character", "a".repeat(129)],
+  ])("refuses desktop mode with %s token", (_label, token) => {
+    expectLoadEnvError(
+      { SNAPOTTER_DESKTOP: "1", SNAPOTTER_DESKTOP_TOKEN: token },
+      "SNAPOTTER_DESKTOP_TOKEN must be 43 to 128 URL-safe characters",
+      ["SNAPOTTER_DESKTOP_TOKEN"],
+    );
+  });
+
+  it.each([43, 64, 128])("accepts a %i-character token", (length) => {
+    restoreEnv();
+    process.env.SNAPOTTER_DESKTOP = "1";
+    process.env.SNAPOTTER_DESKTOP_TOKEN = "ab".repeat(64).slice(0, length);
+    expect(loadEnv().SNAPOTTER_DESKTOP_TOKEN).toHaveLength(length);
+  });
+
+  it("fails boot on a typo rather than starting without the guard", () => {
+    expectLoadEnvError({ SNAPOTTER_DESKTOP: "true" }, "Invalid enum value", ["SNAPOTTER_DESKTOP"]);
+  });
+});

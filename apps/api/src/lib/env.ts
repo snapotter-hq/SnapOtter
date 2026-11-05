@@ -101,6 +101,10 @@ const envSchema = z
     // deployment that wants opt-in. It only seeds a missing setting, so an
     // admin's later choice always stands.
     SNAPOTTER_ANALYTICS_DEFAULT: z.enum(["on", "off"]).default("on"),
+    // Desktop app only. The shell sets both on every launch; see
+    // lib/desktop-mode.ts.
+    SNAPOTTER_DESKTOP: z.enum(["0", "1"]).default("0"),
+    SNAPOTTER_DESKTOP_TOKEN: z.string().default(""),
     BASE_PATH: z
       .string()
       .default("")
@@ -465,6 +469,19 @@ const envSchema = z
           message: "DATA_ENCRYPTION_KEY_PREVIOUS must be a 64-character hex string (32 bytes)",
         });
       }
+    }
+    // The token is the only thing between other local programs and an admin
+    // API, so desktop mode refuses to boot with a weak or missing one.
+    if (
+      data.SNAPOTTER_DESKTOP === "1" &&
+      !/^[A-Za-z0-9_-]{43,128}$/.test(data.SNAPOTTER_DESKTOP_TOKEN)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["SNAPOTTER_DESKTOP_TOKEN"],
+        message:
+          "SNAPOTTER_DESKTOP_TOKEN must be 43 to 128 URL-safe characters when SNAPOTTER_DESKTOP=1",
+      });
     }
     // Reject a hop-count TRUST_PROXY here, before anything connects, rather
     // than letting it throw out of Fastify() after migrations and Redis are
