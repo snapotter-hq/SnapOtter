@@ -6,6 +6,7 @@ import {
   telemetryEnvKilled,
 } from "./lib/analytics-gate.js";
 import { deployMode } from "./lib/deploy-mode.js";
+import { desktopSentryTags } from "./lib/desktop-host-info.js";
 import { buildSentryIntegrations } from "./lib/sentry-integrations.js";
 import { buildBeforeSend, buildBeforeSendTransaction } from "./lib/sentry-scrub.js";
 import { buildTracesSampler } from "./lib/sentry-tracing.js";
@@ -59,7 +60,7 @@ if (dsn && !telemetryEnvKilled()) {
       sendClientReports: false,
       // Capture the breadcrumb trail (default 100). beforeSend (sentry-scrub.ts)
       // sanitizes each breadcrumb before send: urls/paths redacted, data dropped.
-      initialScope: { tags: { deploy_mode: deployMode() } },
+      initialScope: { tags: { deploy_mode: deployMode(), ...desktopSentryTags() } },
       beforeSend: buildBeforeSend(
         sentryActive,
         sentryDiagnostic(),

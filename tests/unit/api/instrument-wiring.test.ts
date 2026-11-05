@@ -31,6 +31,7 @@ type InitOptions = {
   beforeSend: unknown;
   beforeSendTransaction: unknown;
   tracesSampler?: unknown;
+  initialScope?: { tags?: Record<string, string> };
   transport?: (options: unknown) => {
     send(envelope: unknown): PromiseLike<unknown>;
     flush(timeout?: number): PromiseLike<boolean>;
@@ -202,5 +203,32 @@ describe("instrument.ts Sentry wiring (#1880)", () => {
     } finally {
       gate.__resetGateForTests();
     }
+  });
+
+  it("adds the desktop host tags to the initial scope in the desktop app", async () => {
+    const options = await loadInstrument({
+      SENTRY_TRACES_SAMPLE_RATE: "0",
+      SNAPOTTER_DESKTOP: "1",
+      SNAPOTTER_HOST_OS: "darwin",
+      SNAPOTTER_INSTALL_FORMAT: "dmg",
+      SNAPOTTER_RUNTIME_BACKEND: "vz-vfkit",
+    });
+    expect(options.initialScope).toEqual({
+      tags: {
+        deploy_mode: "desktop",
+        host_os: "darwin",
+        install_format: "dmg",
+        runtime_backend: "vz-vfkit",
+      },
+    });
+  });
+
+  it("tags only deploy_mode anywhere else, even if the host variables leak in", async () => {
+    const options = await loadInstrument({
+      SENTRY_TRACES_SAMPLE_RATE: "0",
+      SNAPOTTER_DESKTOP: "",
+      SNAPOTTER_HOST_OS: "darwin",
+    });
+    expect(Object.keys(options.initialScope?.tags ?? {})).toEqual(["deploy_mode"]);
   });
 });

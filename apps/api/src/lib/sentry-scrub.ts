@@ -25,6 +25,10 @@ const TAG_ALLOWLIST = new Set([
   "input_format",
   "job_id",
   "instance_id",
+  // Desktop app only, from the fixed vocabularies in lib/desktop-host-info.ts.
+  "host_os",
+  "install_format",
+  "runtime_backend",
 ]);
 
 // Sentry event/hint are typed loosely on purpose: this module must not import

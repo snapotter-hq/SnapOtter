@@ -71,6 +71,25 @@ describe("sanitizeEventProperties", () => {
     });
     expect(out).not.toHaveProperty("hostname");
   });
+
+  it("keeps the desktop host facts on instance_started and nothing else new", () => {
+    const desktop = {
+      arch: "amd64",
+      os_platform: "linux",
+      deploy_mode: "desktop",
+      gpu_present: true,
+      app_version: "2.4.0",
+      host_os: "win32",
+      install_format: "exe-nsis",
+      runtime_backend: "wsl2",
+      host_ram_gb: 16,
+      host_cpus: 8,
+      host_free_disk_gb: 212,
+    };
+    expect(
+      sanitizeEventProperties("instance_started", { ...desktop, hostname: "alice-laptop" }),
+    ).toEqual(desktop);
+  });
 });
 
 describe("app_version (#4215)", () => {

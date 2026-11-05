@@ -83,10 +83,18 @@ export interface AiBundleActionProperties {
 export interface InstanceStartedProperties {
   arch: "arm64" | "amd64";
   os_platform: string;
-  deploy_mode: "embedded" | "external" | "native";
+  deploy_mode: "embedded" | "external" | "native" | "desktop";
   gpu_present: boolean;
   /** APP_VERSION at boot. trackEvent stamps the same property on every allow-listed server event (#4215). */
   app_version: string;
+  // Desktop app only (deploy_mode "desktop"): the machine the runtime runs on,
+  // which os_platform and arch can't see from inside WSL, the VM or the sandbox.
+  host_os?: "win32" | "darwin" | "linux";
+  install_format?: "exe-nsis" | "dmg" | "appimage" | "deb";
+  runtime_backend?: "wsl2" | "vz-vfkit" | "bwrap";
+  host_ram_gb?: number;
+  host_cpus?: number;
+  host_free_disk_gb?: number;
 }
 
 export interface EditorToolUsedProperties {

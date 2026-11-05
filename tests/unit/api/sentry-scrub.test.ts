@@ -129,6 +129,16 @@ describe("buildBeforeSend (api)", () => {
     expect(out.tags.instance_id).toBe("i1");
     expect(out.tags.secret_tag).toBeUndefined();
   });
+  it("keeps the desktop app's host tags, which instrument.ts sets from validated values", () => {
+    const tags = {
+      deploy_mode: "desktop",
+      host_os: "win32",
+      install_format: "exe-nsis",
+      runtime_backend: "wsl2",
+    };
+    const out = send(evt({ tags: { ...tags, secret_tag: "x" } }), {})!;
+    expect(out.tags).toEqual(tags);
+  });
   it("keeps a vetted tool context (primitives) and drops non-primitive fields", () => {
     const out = send(
       evt({

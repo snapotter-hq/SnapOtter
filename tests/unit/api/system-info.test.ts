@@ -17,6 +17,7 @@ describe("gatherSystemProperties", () => {
   const origArch = process.arch;
 
   afterEach(() => {
+    vi.unstubAllEnvs();
     Object.defineProperty(process, "arch", { value: origArch, configurable: true });
     mockExistsSync.mockReset();
     mockDeployMode.mockReset();
@@ -69,5 +70,35 @@ describe("gatherSystemProperties", () => {
     const props = gatherSystemProperties();
     expect(props.deploy_mode).toBe("embedded");
     expect(props.os_platform).toBe(process.platform);
+  });
+
+  it("adds the desktop host facts when running in the desktop app", () => {
+    vi.stubEnv("SNAPOTTER_DESKTOP", "1");
+    vi.stubEnv("SNAPOTTER_HOST_OS", "darwin");
+    vi.stubEnv("SNAPOTTER_INSTALL_FORMAT", "dmg");
+    vi.stubEnv("SNAPOTTER_RUNTIME_BACKEND", "vz-vfkit");
+    mockDeployMode.mockReturnValue("desktop");
+    mockExistsSync.mockReturnValue(false);
+    expect(gatherSystemProperties()).toMatchObject({
+      deploy_mode: "desktop",
+      host_os: "darwin",
+      install_format: "dmg",
+      runtime_backend: "vz-vfkit",
+    });
+  });
+
+  it("adds no desktop keys anywhere else, even if the host variables leak in", () => {
+    vi.stubEnv("SNAPOTTER_DESKTOP", undefined);
+    vi.stubEnv("SNAPOTTER_HOST_OS", "darwin");
+    vi.stubEnv("SNAPOTTER_HOST_RAM_GB", "16");
+    mockDeployMode.mockReturnValue("external");
+    mockExistsSync.mockReturnValue(false);
+    expect(Object.keys(gatherSystemProperties()).sort()).toEqual([
+      "app_version",
+      "arch",
+      "deploy_mode",
+      "gpu_present",
+      "os_platform",
+    ]);
   });
 });

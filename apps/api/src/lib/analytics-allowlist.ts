@@ -28,7 +28,20 @@ const ALLOWED: Record<string, ReadonlySet<string>> = {
     "app_version",
   ]),
   ai_bundle_action: new Set(["bundle_id", "action", "duration_ms", "app_version"]),
-  instance_started: new Set(["arch", "os_platform", "deploy_mode", "gpu_present", "app_version"]),
+  instance_started: new Set([
+    "arch",
+    "os_platform",
+    "deploy_mode",
+    "gpu_present",
+    "app_version",
+    // Desktop app only; see lib/desktop-host-info.ts.
+    "host_os",
+    "install_format",
+    "runtime_backend",
+    "host_ram_gb",
+    "host_cpus",
+    "host_free_disk_gb",
+  ]),
   auth_login: new Set(["method", "app_version"]),
   auth_login_failed: new Set(["method", "app_version"]),
 };
