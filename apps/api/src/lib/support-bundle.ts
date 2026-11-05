@@ -20,7 +20,7 @@ import { db, schema } from "../db/index.js";
 import { redactUrl } from "./redact-url.js";
 
 // Keys whose values are fully replaced with "<redacted>"
-const REDACT_PATTERN = /PASSWORD|SECRET|KEY|DSN/i;
+const REDACT_PATTERN = /PASSWORD|SECRET|KEY|DSN|TOKEN/i;
 
 // Keys that get userinfo-only redaction
 const URL_REDACT_KEYS = new Set(["DATABASE_URL", "DATABASE_MIGRATION_URL", "REDIS_URL"]);
