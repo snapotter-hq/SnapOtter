@@ -52,7 +52,8 @@ export async function adminOpsRoutes(app: FastifyInstance): Promise<void> {
   });
 
   // GET /api/v1/admin/latest-release -- drives the admin update notice.
-  // Answers { latest: null } when analytics is off or nothing newer exists.
+  // Answers { latest: null } when analytics is off, in the desktop app, or
+  // when nothing newer exists.
   app.get("/api/v1/admin/latest-release", async (request: FastifyRequest, reply: FastifyReply) => {
     const admin = await requirePermission("settings:write")(request, reply);
     if (!admin) return;

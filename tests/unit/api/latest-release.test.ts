@@ -31,6 +31,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllEnvs();
 });
 
 describe("getNewerRelease", () => {
@@ -85,5 +86,18 @@ describe("getNewerRelease", () => {
     gate.enabled = true;
     await getNewerRelease();
     expect(getFlagPayload).toHaveBeenCalledTimes(2);
+  });
+
+  it("stays quiet in the desktop app, whose shell handles updates", async () => {
+    vi.stubEnv("SNAPOTTER_DESKTOP", "1");
+    getFlagPayload.mockResolvedValue({ version: NEWER, url: URL_OK });
+    expect(await getNewerRelease()).toBeNull();
+    expect(getFlagPayload).not.toHaveBeenCalled();
+  });
+
+  it("still looks up releases when SNAPOTTER_DESKTOP is anything but 1", async () => {
+    vi.stubEnv("SNAPOTTER_DESKTOP", "0");
+    getFlagPayload.mockResolvedValue({ version: NEWER, url: URL_OK });
+    expect(await getNewerRelease()).toEqual({ version: NEWER, url: URL_OK });
   });
 });

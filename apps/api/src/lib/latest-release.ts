@@ -7,6 +7,7 @@ import {
 } from "@snapotter/shared";
 import { getFlagPayload } from "./analytics.js";
 import { analyticsEnabled } from "./analytics-gate.js";
+import { isDesktopMode } from "./desktop-mode.js";
 
 // Releases come out weeks apart, so one PostHog lookup per instance every few
 // hours is plenty. A failed lookup is retried sooner, but not on every page load.
@@ -32,6 +33,10 @@ async function lookup(): Promise<LatestRelease | null> {
  * opt-out takes effect right away.
  */
 export async function getNewerRelease(): Promise<LatestRelease | null> {
+  // The desktop shell pins its runtime and offers "Restart to finish updating"
+  // itself. This notice tracks Docker image releases, which can ship before
+  // the matching desktop runtime, and links to Docker upgrade notes.
+  if (isDesktopMode()) return null;
   if (!analyticsEnabled()) {
     cached = null;
     return null;
