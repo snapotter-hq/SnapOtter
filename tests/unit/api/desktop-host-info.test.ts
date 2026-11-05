@@ -55,6 +55,21 @@ describe("desktopHostProperties", () => {
     ).toEqual({});
   });
 
+  it("validates each fact on its own, so one bad value never drops the others", () => {
+    expect(
+      desktopHostProperties({
+        ...DESKTOP,
+        SNAPOTTER_INSTALL_FORMAT: "msi",
+        SNAPOTTER_HOST_RAM_GB: "lots",
+      }),
+    ).toEqual({
+      host_os: "win32",
+      runtime_backend: "wsl2",
+      host_cpus: 8,
+      host_free_disk_gb: 212,
+    });
+  });
+
   it("rounds the numbers to whole units and caps outliers", () => {
     expect(
       desktopHostProperties({
