@@ -68,6 +68,7 @@ import {
   ensureDefaultTeam,
   getAuthUser,
 } from "./plugins/auth.js";
+import { registerDesktopGuard } from "./plugins/desktop-guard.js";
 import { registerErrorHandler } from "./plugins/error-handler.js";
 import { registerMfa } from "./plugins/mfa.js";
 import { oidcRoutes } from "./plugins/oidc.js";
@@ -457,6 +458,15 @@ await registerUpload(app);
 await app.register(cookie, {
   secret: env.COOKIE_SECRET,
   hook: "onRequest",
+});
+
+// Desktop app only (inert unless SNAPOTTER_DESKTOP=1): the Host allowlist and
+// the per-launch token. It goes after the cookie plugin, whose onRequest hook
+// parses the cookie this hook reads.
+await registerDesktopGuard(app, {
+  enabled: env.SNAPOTTER_DESKTOP === "1",
+  token: env.SNAPOTTER_DESKTOP_TOKEN,
+  port: env.PORT,
 });
 
 // IP allowlist (enterprise -- must run before auth to reject early)

@@ -182,6 +182,16 @@ For `VALIDATION_ERROR` on a setting, `details` holds the schema issues.
 
 GDPR purge routes return a plain `CONFLICT` with status 409 when a user or team is under legal hold.
 
+## Desktop app {#desktop-codes}
+
+Only the desktop app's runtime raises these. It serves its own window, so any other client gets one of them for everything but the health checks.
+
+| `code` | Status | Meaning | What to do |
+|--------|--------|---------|------------|
+| `DESKTOP_HOST_REJECTED` | 403 | The `Host` header isn't the window's own origin, `127.0.0.1` or `localhost` on the app's port. A DNS rebinding page gets this. | Use the app's window. |
+| `DESKTOP_TOKEN_REQUIRED` | 401 | The request has no session cookie for this launch. Each launch has a new token, so a cookie from an earlier one fails too. | Use the app's window, which signs in again on every launch. |
+| `DESKTOP_TOKEN_INVALID` | 403 | The window's sign-in link carried a wrong or missing token. | Restart the app. |
+
 ## Codes that clients do not receive {#internal-codes}
 
 These codes exist in the server source for logs, telemetry, or Fastify's own errors. A client does not get them in a response body or job row, so do not write client logic against them.
