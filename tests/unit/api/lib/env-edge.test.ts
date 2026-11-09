@@ -903,4 +903,29 @@ describe("loadEnv desktop mode", () => {
   it("fails boot on a typo rather than starting without the guard", () => {
     expectLoadEnvError({ SNAPOTTER_DESKTOP: "true" }, "Invalid enum value", ["SNAPOTTER_DESKTOP"]);
   });
+
+  it("keeps a rejected token out of the boot error", () => {
+    const canary = "canary-value-that-must-not-leak";
+    let caught: unknown;
+    try {
+      loadEnv({ ...process.env, SNAPOTTER_DESKTOP: "1", SNAPOTTER_DESKTOP_TOKEN: canary });
+    } catch (err) {
+      caught = err;
+    }
+    expect(caught).toBeInstanceOf(Error);
+    const { message, issues } = caught as Error & { issues?: unknown };
+    // Not vacuous: this is the token's own error.
+    expect(JSON.stringify(issues)).toContain("SNAPOTTER_DESKTOP_TOKEN");
+    expect(JSON.stringify(issues)).not.toContain(canary);
+    expect(message).not.toContain(canary);
+  });
+
+  it("ignores a stray token outside desktop mode", () => {
+    const parsed = loadEnv({
+      ...process.env,
+      SNAPOTTER_DESKTOP: "0",
+      SNAPOTTER_DESKTOP_TOKEN: "short",
+    });
+    expect(parsed.SNAPOTTER_DESKTOP).toBe("0");
+  });
 });

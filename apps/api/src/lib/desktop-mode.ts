@@ -27,6 +27,9 @@ export function isDesktopMode(env: NodeJS.ProcessEnv = process.env): boolean {
 /**
  * The window only ever uses these two spellings of its own origin. A DNS
  * rebinding page sends its own hostname here, so this check alone stops it.
+ * The input must be the raw Host header, never Fastify's request.host, which
+ * returns X-Forwarded-Host for a trusted peer, and the default TRUST_PROXY
+ * trusts loopback.
  */
 export function isAllowedDesktopHost(host: string | undefined, port: number): boolean {
   const normalized = host?.toLowerCase();

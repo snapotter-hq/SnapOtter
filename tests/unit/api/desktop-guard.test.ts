@@ -8,6 +8,7 @@ import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 // registerStatic reads BASE_PATH from config.js, as in base-path.test.ts.
 vi.mock("../../../apps/api/src/config.js", () => ({ env: { BASE_PATH: "" } }));
 
+import { DEFAULT_TRUST_PROXY, parseTrustProxy } from "../../../apps/api/src/lib/trust-proxy.js";
 import { registerDesktopGuard } from "../../../apps/api/src/plugins/desktop-guard.js";
 import { registerStatic } from "../../../apps/api/src/plugins/static.js";
 
@@ -30,14 +31,22 @@ afterEach(async () => {
   app = undefined;
 });
 
+// What index.ts passes with the default TRUST_PROXY. It trusts loopback, and
+// inject() sends from 127.0.0.1, so request.host returns X-Forwarded-Host.
+const trustProxy = parseTrustProxy(DEFAULT_TRUST_PROXY);
+
 async function build(enabled = true, logLines?: string[]): Promise<FastifyInstance> {
   const instance = logLines
-    ? Fastify({ logger: { level: "info", stream: { write: (line) => logLines.push(line) } } })
-    : Fastify();
+    ? Fastify({
+        trustProxy,
+        logger: { level: "info", stream: { write: (line) => logLines.push(line) } },
+      })
+    : Fastify({ trustProxy });
   await instance.register(cookie, { hook: "onRequest" });
   await registerDesktopGuard(instance, { enabled, token: TOKEN, port: PORT });
   instance.get("/api/v1/health", async () => ({ status: "healthy" }));
   instance.get("/api/v1/settings", async () => ({ ok: true }));
+  instance.get("/api/v1/request-host", async (request) => ({ host: request.host }));
   // An encapsulated plugin, like the PostHog proxy's scope in index.ts.
   await instance.register(async (scope) => {
     scope.get("/api/v1/scoped", async () => ({ ok: true }));
@@ -77,6 +86,24 @@ describe("desktop guard", () => {
     });
     expect(res.statusCode).toBe(403);
     expect(res.json().code).toBe("DESKTOP_HOST_REJECTED");
+  });
+
+  it("reads the raw Host header, not X-Forwarded-Host from a trusted peer", async () => {
+    const a = await build();
+    const res = await a.inject({
+      method: "GET",
+      url: "/api/v1/settings",
+      headers: { host: `evil.example:${PORT}`, "x-forwarded-host": HOST, cookie: COOKIE },
+    });
+    expect(res.statusCode).toBe(403);
+    expect(res.json().code).toBe("DESKTOP_HOST_REJECTED");
+    // Not vacuous: in this app request.host does follow the forwarded header.
+    const echoed = await a.inject({
+      method: "GET",
+      url: "/api/v1/request-host",
+      headers: { host: HOST, "x-forwarded-host": `evil.example:${PORT}`, cookie: COOKIE },
+    });
+    expect(echoed.json().host).toBe(`evil.example:${PORT}`);
   });
 
   it("refuses a request without the token cookie", async () => {
