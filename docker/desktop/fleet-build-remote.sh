@@ -34,6 +34,8 @@ ssh -o ServerAliveInterval=60 "$host" bash -l -s -- "$job" "$sha" "$root" "$revi
 set -euo pipefail
 job=$1 sha=$2 root=$3 revision=$4 skip_repeat=$5
 trap 'rm -rf "$job"' EXIT
+# The host's umask is 002; a checkout under it would ship group-writable files.
+umask 022
 git clone -q --no-checkout "$job/src.bundle" "$job/src"
 git -C "$job/src" -c advice.detachedHead=false checkout -q --detach "$sha"
 status=0

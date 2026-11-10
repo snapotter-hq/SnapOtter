@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Builds a desktop test image: the published 2.3.0 image with this tree's boot
 # scripts and server sources copied over it (Plan 1's B10 recipe). COPY only,
-# so the arm64 image builds on an amd64 host without emulation, and git's
-# 0755 modes on the boot scripts carry through. Fleet tests only: a release
+# so the arm64 image builds on an amd64 host without emulation. The boot
+# scripts get 0755 explicitly, because a checkout under umask 002 makes them
+# group-writable and COPY keeps that. Fleet tests only: a release
 # runtime always exports a published image by digest. Valid while the tree
 # adds no runtime dependency since 2.3.0 (Task L8 checks before running it).
 #   build-test-image.sh <amd64|arm64> <tag>   (run from the tree root)
@@ -16,11 +17,11 @@ case $arch in
 esac
 docker build -q --platform "linux/$arch" -t "$tag" -f - . > /dev/null << EOF
 FROM $base
-COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
-COPY docker/entrypoint-lib.sh /usr/local/bin/entrypoint-lib.sh
-COPY docker/embedded-lib.sh /usr/local/bin/embedded-lib.sh
-COPY docker/embedded/postgres-bootstrap.sh /usr/local/bin/embedded-postgres-bootstrap.sh
-COPY docker/snapotter-admin /usr/local/bin/snapotter-admin
+COPY --chmod=0755 docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY --chmod=0755 docker/entrypoint-lib.sh /usr/local/bin/entrypoint-lib.sh
+COPY --chmod=0755 docker/embedded-lib.sh /usr/local/bin/embedded-lib.sh
+COPY --chmod=0755 docker/embedded/postgres-bootstrap.sh /usr/local/bin/embedded-postgres-bootstrap.sh
+COPY --chmod=0755 docker/snapotter-admin /usr/local/bin/snapotter-admin
 COPY docker/s6/s6-rc.d /etc/s6-overlay/s6-rc.d
 COPY apps/api/src /app/apps/api/src
 COPY apps/api/drizzle /app/apps/api/drizzle

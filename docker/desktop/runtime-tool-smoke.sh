@@ -45,7 +45,7 @@ run() {
   printf '%-14s http=%s output_bytes=%s\n' "$name" "$code" "$bytes"
   if [ "$bytes" = 0 ]; then
     FAILED=1
-    head -c 400 "$OUT/$name.json"
+    head -c 400 "$OUT/$name.json" 2> /dev/null
     echo
   fi
 }

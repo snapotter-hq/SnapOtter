@@ -25,6 +25,10 @@ head=$(git -C "$repo" rev-parse HEAD)
 # Untracked files count too: they would land in the test images' build context.
 dirty=$(git -C "$repo" status --porcelain)
 [ -z "$dirty" ] || { printf '%s has changes the commit does not:\n%s\n' "$repo" "$dirty" >&2; exit 1; }
+# Fail now rather than after the test images and the amd64 export.
+for f in Image initrd.img; do
+  [ -f "$root/$rv/kernel/$f" ] || { echo "missing $root/$rv/kernel/$f: copy build-kernel.sh's output there first" >&2; exit 1; }
+done
 cd "$repo"
 bash docker/desktop/build-test-image.sh amd64 snapotter-desktop-test:amd64
 bash docker/desktop/build-test-image.sh arm64 snapotter-desktop-test:arm64
