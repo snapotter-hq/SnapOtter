@@ -110,7 +110,9 @@ describe("desktop runtime overlay", () => {
       "import signal",
       "print(json.dumps([int(signal.SIGUSR1), [[r, s is not None and int(s)] for r, s in (m.handle('ping'), m.handle('stop'), m.handle('diag'))]]))",
     ].join("\n");
-    const res = spawnSync("python3", ["-I", "-c", probe, `${GUEST}/stop_listener.py`], {
+    // -B: importing the listener must not leave a __pycache__ in the overlay,
+    // which would ship (and build-runtime.sh refuses a dirty overlay).
+    const res = spawnSync("python3", ["-I", "-B", "-c", probe, `${GUEST}/stop_listener.py`], {
       encoding: "utf8",
     });
     const [sigusr1, replies] = JSON.parse(res.stdout);

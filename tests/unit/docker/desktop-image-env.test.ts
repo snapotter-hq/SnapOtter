@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 const root = process.cwd();
 const IMAGE_ENV = path.join(root, "docker/desktop/image-env.py");
 const CHECK_TAR = path.join(root, "docker/desktop/check-runtime-tar.py");
+const ASSEMBLE = path.join(root, "docker/desktop/assemble-rootfs.sh");
 const made: string[] = [];
 afterEach(() => {
   for (const dir of made.splice(0)) rmSync(dir, { recursive: true, force: true });
@@ -46,6 +47,10 @@ with tarfile.open(fileobj=sys.stdout.buffer, mode="w|", format=tarfile.PAX_FORMA
     add(tar, "./package/admin/s6-overlay-helpers-0.1.1.0/command/s6-overlay-suexec", b"x", mode=0o4755)
     add(tar, "./usr/lib/gst-ptp-helper", b"x", mode=0o755, pax={"SCHILY.xattr.security.capability": "cap"})
     add(tar, "./usr/local/bin/entrypoint.sh", b"#!/bin/sh\\n", mode=0o755)
+    fix = b"set -eu\\ninstall -d -o postgres -g postgres -m 2775 /run/postgresql\\n"
+    add(tar, "./usr/local/bin/embedded-postgres-bootstrap.sh", b"set -eu\\n" if mutate == "no-fix" else fix, mode=0o755)
+    if mutate != "no-guard":
+        add(tar, "./app/apps/api/src/plugins/desktop-guard.ts", b"export {};\\n")
     if mutate == "dockerenv":
         add(tar, "./.dockerenv")
 `;
@@ -121,5 +126,50 @@ describe("export scripts", () => {
     expect(owner.stdout).toContain(
       "FAIL opt/snapotter-desktop/shim/s6-setuidgid must be a root-owned 0755 file",
     );
+    const noFix = checkTar("no-fix");
+    expect(noFix.status).toBe(1);
+    expect(noFix.stdout).toContain("FAIL the image predates the /run/postgresql fix (#4504)");
+    const noGuard = checkTar("no-guard");
+    expect(noGuard.status).toBe(1);
+    expect(noGuard.stdout).toContain("FAIL the image has no desktop guard");
+  });
+
+  // A stub export with no xattrs, so it unpacks without root.
+  const STUB_EXPORT = `
+import io, sys, tarfile
+fix, guard = sys.argv[1] == "1", sys.argv[2] == "1"
+def add(tar, name, data):
+    info = tarfile.TarInfo(name)
+    info.size = len(data)
+    tar.addfile(info, io.BytesIO(data))
+with tarfile.open(fileobj=sys.stdout.buffer, mode="w|", format=tarfile.PAX_FORMAT) as tar:
+    line = b"install -d -o postgres -g postgres -m 2775 /run/postgresql\\n" if fix else b""
+    add(tar, "./usr/local/bin/embedded-postgres-bootstrap.sh", b"set -eu\\n" + line)
+    if guard:
+        add(tar, "./app/apps/api/src/plugins/desktop-guard.ts", b"export {};\\n")
+`;
+
+  function assemble(fix: boolean, guard: boolean) {
+    const work = scratch();
+    const stub = spawnSync("python3", [
+      "-I",
+      "-c",
+      STUB_EXPORT,
+      fix ? "1" : "0",
+      guard ? "1" : "0",
+    ]);
+    return spawnSync("sh", [ASSEMBLE, "linux-amd64", "0.0.0-r1", work], {
+      input: stub.stdout,
+      encoding: "utf8",
+    });
+  }
+
+  it("assemble-rootfs.sh refuses an image without the #4504 fix or the desktop guard", () => {
+    const noFix = assemble(false, true);
+    expect(noFix.status).toBe(1);
+    expect(noFix.stderr).toContain("this image predates the /run/postgresql fix (#4504)");
+    const noGuard = assemble(true, false);
+    expect(noGuard.status).toBe(1);
+    expect(noGuard.stderr).toContain("this image has no desktop guard");
   });
 });

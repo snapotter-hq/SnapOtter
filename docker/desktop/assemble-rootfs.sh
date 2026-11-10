@@ -1,13 +1,16 @@
 #!/bin/sh
 # Runs as root in the export helper (build-runtime.sh): unpacks a docker
-# export stream from stdin into /w/rootfs, keeping owners, set-id bits and
+# export stream from stdin into <work>/rootfs, keeping owners, set-id bits and
 # file capabilities, applies the desktop export changes (spec 4.1 items 1 and
 # 2), copies the platform overlay, and records facts for the manifest.
-#   assemble-rootfs.sh <platform> <runtime-version>
+#   assemble-rootfs.sh <platform> <runtime-version> [<work>, default /w]
+# The work directory is only an argument so the image checks can be tested
+# without root; the helper always uses /w.
 set -eu
 platform=$1
 rv=$2
-R=/w/rootfs
+W=${3:-/w}
+R=$W/rootfs
 mkdir "$R"
 tar -xpf - -C "$R" --numeric-owner --xattrs --xattrs-include='*'
 
@@ -45,16 +48,18 @@ case $platform in
 esac
 chmod 644 "$R/etc/hosts" "$R/etc/hostname" "$R/etc/resolv.conf"
 install -d -m 755 "$R/etc/snapotter"
-install -m 644 /w/image-env "$R/etc/snapotter/image-env"
+install -m 644 "$W/image-env" "$R/etc/snapotter/image-env"
 printf '%s\n' "$rv" > "$R/etc/snapotter/runtime-version"
 chmod 644 "$R/etc/snapotter/runtime-version"
 
 # The platform's overlay, owned by root whatever the checkout's owner, without
 # touching the modes of directories the image already has. git records only
 # 0755 or 0644, but a checkout made under umask 002 or 077 widens or narrows
-# them, so --mode puts every overlay entry back to 0755 or 0644.
+# them, so --mode puts every overlay entry back to 0755 or 0644. The excludes
+# are a second line behind build-runtime.sh's clean-overlay check.
 if [ -d "/overlay/$platform" ]; then
-  tar -C "/overlay/$platform" --owner=0 --group=0 --numeric-owner --mode='u+rw,go-w,go+rX' -cf - . |
+  tar -C "/overlay/$platform" --exclude=__pycache__ --exclude=.DS_Store \
+    --owner=0 --group=0 --numeric-owner --mode='u+rw,go-w,go+rX' -cf - . |
     tar -C "$R" -xpf - --no-overwrite-dir
 fi
 
@@ -66,5 +71,5 @@ case $majors in
     exit 1
     ;;
 esac
-printf '%s\n' "$majors" > /w/pg-major
-du -sB1 "$R" | cut -f 1 > /w/installed-bytes
+printf '%s\n' "$majors" > "$W/pg-major"
+du -sB1 "$R" | cut -f 1 > "$W/installed-bytes"

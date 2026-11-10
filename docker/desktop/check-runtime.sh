@@ -26,7 +26,7 @@ case $platform in
     zstd -q -d "$dir/$(name initrd)" -o "$tmp/initrd.img"
     echo "$INITRD_SHA256  $tmp/initrd.img" | shasum -a 256 -c - > /dev/null
     echo "kernel and initrd ok"
-    docker run --rm --network none -v "$tmp:/c:ro" -v "$here/check-runtime-ext4.sh:/check.sh:ro" \
+    docker run --rm --pull never --network none -v "$tmp:/c:ro" -v "$here/check-runtime-ext4.sh:/check.sh:ro" \
       snapotter-runtime-helper:bookworm sh /check.sh "$rv"
     ;;
   *)

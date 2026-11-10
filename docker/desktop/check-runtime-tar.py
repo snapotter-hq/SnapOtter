@@ -16,7 +16,10 @@ want_text = {
 shims = {f"opt/snapotter-desktop/shim/{n}" for n in ("s6-setuidgid", "chown", "install", "halt")}
 seen_text, names, failures = {}, set(), []
 entries = setid = caps = 0
-image_env = ""
+image_env = bootstrap = ""
+BOOTSTRAP = "usr/local/bin/embedded-postgres-bootstrap.sh"
+RUN_DIR_FIX = "install -d -o postgres -g postgres -m 2775 /run/postgresql"
+GUARD = "app/apps/api/src/plugins/desktop-guard.ts"
 suexec_setuid = False
 with tarfile.open(fileobj=sys.stdin.buffer, mode="r|") as tar:
     for member in tar:
@@ -27,7 +30,7 @@ with tarfile.open(fileobj=sys.stdin.buffer, mode="r|") as tar:
             failures.append(f"special file {name}")
         if member.isreg() and member.mode & (stat.S_ISUID | stat.S_ISGID):
             setid += 1
-            if name.endswith("/command/s6-overlay-suexec") and member.mode & stat.S_ISUID:
+            if name.endswith("/command/s6-overlay-suexec") and member.mode & stat.S_ISUID and member.uid == 0:
                 suexec_setuid = True
         if "SCHILY.xattr.security.capability" in member.pax_headers:
             caps += 1
@@ -35,10 +38,12 @@ with tarfile.open(fileobj=sys.stdin.buffer, mode="r|") as tar:
             not member.isreg() or member.mode & 0o7777 != 0o755 or member.uid != 0 or member.gid != 0
         ):
             failures.append(f"{name} must be a root-owned 0755 file")
-        if member.isreg() and (name in want_text or name == "etc/snapotter/image-env"):
+        if member.isreg() and (name in want_text or name in ("etc/snapotter/image-env", BOOTSTRAP)):
             text = tar.extractfile(member).read().decode()
             if name == "etc/snapotter/image-env":
                 image_env = text
+            elif name == BOOTSTRAP:
+                bootstrap = text
             else:
                 seen_text[name] = text
 for name, text in want_text.items():
@@ -53,6 +58,12 @@ if "export SNAPOTTER_OFFICIAL_CONTAINER=1" not in lines:
     failures.append("image-env lacks SNAPOTTER_OFFICIAL_CONTAINER=1")
 if not lines or not lines[-1].startswith("cd "):
     failures.append("image-env does not end with the WORKDIR cd")
+# assemble-rootfs.sh refuses images without these; checked again here so a
+# tar built some other way can't slip through.
+if RUN_DIR_FIX not in bootstrap.splitlines():
+    failures.append("the image predates the /run/postgresql fix (#4504)")
+if GUARD not in names:
+    failures.append("the image has no desktop guard")
 if not suexec_setuid:
     failures.append("s6-overlay-suexec lost its setuid bit")
 if caps == 0:
