@@ -34,8 +34,10 @@ free_gb=$(($(df --output=avail -k "$out" | tail -n 1) / 1024 / 1024))
 [ "$free_gb" -ge "$need_gb" ] || { echo "need $need_gb GB free under $out, have $free_gb" >&2; exit 1; }
 manifest_tool() { node "$repo/scripts/desktop/runtime-manifest.mjs" "$@"; }
 name() { manifest_tool name --runtime-version "$rv" --platform "$platform" --role "$1"; }
+# --log-driver none: the tar step streams the whole rootfs on stdout, and the
+# default json-file driver would also log it, about 4x its size on disk.
 helper() {
-  docker run --rm -i --pull never --network none -v "$work:/w" -v "$here/overlay:/overlay:ro" \
+  docker run --rm -i --log-driver none --pull never --network none -v "$work:/w" -v "$here/overlay:/overlay:ro" \
     -v "$here/assemble-rootfs.sh:/assemble-rootfs.sh:ro" "$HELPER" "$@"
 }
 cid=
