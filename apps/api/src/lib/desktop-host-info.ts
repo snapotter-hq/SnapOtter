@@ -21,6 +21,11 @@ const MAX_RAM_GB = 4096;
 const MAX_CPUS = 1024;
 const MAX_FREE_DISK_GB = 100_000;
 
+// Free disk moves on every launch, so an exact figure would work as a weak
+// fingerprint across launches. Report the lower edge of a coarse bucket. The
+// shell sends decimal GB (bytes / 1e9) on every platform.
+const FREE_DISK_BUCKETS_GB = [0, 10, 25, 50, 100, 250, 500, 1000, 2000] as const;
+
 function oneOf<T extends string>(allowed: readonly T[], value: string | undefined): T | undefined {
   return allowed.find((candidate) => candidate === value);
 }
@@ -33,6 +38,12 @@ function oneOf<T extends string>(allowed: readonly T[], value: string | undefine
 function wholeNumber(value: string | undefined, max: number): number | undefined {
   if (value === undefined || !/^\d+(\.\d+)?$/.test(value)) return undefined;
   return Math.min(Math.round(Number(value)), max);
+}
+
+function freeDiskBucket(gb: number): number {
+  let bucket = 0;
+  for (const edge of FREE_DISK_BUCKETS_GB) if (gb >= edge) bucket = edge;
+  return bucket;
 }
 
 /**
@@ -56,7 +67,7 @@ export function desktopHostProperties(env: NodeJS.ProcessEnv = process.env): Des
   const cpus = wholeNumber(env.SNAPOTTER_HOST_CPUS, MAX_CPUS);
   if (cpus !== undefined) props.host_cpus = cpus;
   const disk = wholeNumber(env.SNAPOTTER_HOST_FREE_DISK_GB, MAX_FREE_DISK_GB);
-  if (disk !== undefined) props.host_free_disk_gb = disk;
+  if (disk !== undefined) props.host_free_disk_gb = freeDiskBucket(disk);
   return props;
 }
 

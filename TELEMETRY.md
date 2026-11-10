@@ -33,7 +33,7 @@ Emitted from `apps/api` through `trackEvent()`; properties are filtered by `anal
 
 | Event | Fires when | Key properties |
 | --- | --- | --- |
-| `instance_started` | Once per boot | `arch`, `os_platform`, `deploy_mode` (`embedded`, `external`, `native` or `desktop`), `gpu_present`, `app_version`. The desktop app adds what its shell reports about the computer, because `os_platform` there is always the runtime's `linux`: `host_os` (`win32`, `darwin` or `linux`), `install_format` (`exe-nsis`, `dmg`, `appimage` or `deb`), `runtime_backend` (`wsl2`, `vz-vfkit` or `bwrap`), and `host_ram_gb`, `host_cpus` and `host_free_disk_gb` as whole numbers |
+| `instance_started` | Once per boot | `arch`, `os_platform`, `deploy_mode` (`embedded`, `external`, `native` or `desktop`), `gpu_present`, `app_version`. The desktop app adds what its shell reports about the computer, because `os_platform` there is always the runtime's `linux`: `host_os` (`win32`, `darwin` or `linux`), `install_format` (`exe-nsis`, `dmg`, `appimage` or `deb`), `runtime_backend` (`wsl2`, `vz-vfkit` or `bwrap`), `host_ram_gb` and `host_cpus` as whole numbers, and `host_free_disk_gb` as the lower edge of a bucket (0, 10, 25, 50, 100, 250, 500, 1000 or 2000 GB) |
 | `auth_login` | A login succeeds | `method` (`password` or `oidc`) |
 | `auth_login_failed` | A login attempt fails | `method` (`password` or `oidc`) |
 | `tool_used` | A tool job finishes | `tool_id`, `status`, `duration_ms`, `category`, `is_ai_tool`, `is_batch`, `input_format`, `output_format`, `bytes_in`, `bytes_out`, `execution_hint`, `error_code`, `error_kind` |

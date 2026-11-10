@@ -26,7 +26,7 @@ describe("desktopHostProperties", () => {
       runtime_backend: "wsl2",
       host_ram_gb: 16,
       host_cpus: 8,
-      host_free_disk_gb: 212,
+      host_free_disk_gb: 100,
     });
   });
 
@@ -66,7 +66,7 @@ describe("desktopHostProperties", () => {
       host_os: "win32",
       runtime_backend: "wsl2",
       host_cpus: 8,
-      host_free_disk_gb: 212,
+      host_free_disk_gb: 100,
     });
   });
 
@@ -78,7 +78,20 @@ describe("desktopHostProperties", () => {
         SNAPOTTER_HOST_CPUS: "99999",
         SNAPOTTER_HOST_FREE_DISK_GB: "212.5",
       }),
-    ).toEqual({ host_ram_gb: 16, host_cpus: 1024, host_free_disk_gb: 213 });
+    ).toEqual({ host_ram_gb: 16, host_cpus: 1024, host_free_disk_gb: 100 });
+  });
+
+  it("reports free disk as the lower edge of a coarse bucket", () => {
+    const disk = (gb: string) =>
+      desktopHostProperties({ SNAPOTTER_DESKTOP: "1", SNAPOTTER_HOST_FREE_DISK_GB: gb })
+        .host_free_disk_gb;
+    expect(disk("0")).toBe(0);
+    expect(disk("9.4")).toBe(0);
+    expect(disk("10")).toBe(10);
+    expect(disk("249")).toBe(100);
+    expect(disk("250")).toBe(250);
+    expect(disk("1999")).toBe(1000);
+    expect(disk("100000000")).toBe(2000);
   });
 });
 
