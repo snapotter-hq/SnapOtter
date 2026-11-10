@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -13,6 +13,7 @@ const SH_FILES = [
   `${SHIMS}/install`,
   `${SHIMS}/halt`,
   `${GUEST}/vm-init.sh`,
+  `${GUEST}/launch-env.sh`,
   "docker/desktop/kernel/pins.sh",
   "docker/desktop/kernel/build-initrd.sh",
 ];
@@ -106,15 +107,79 @@ describe("desktop runtime overlay", () => {
       "import importlib.util, json, sys",
       "spec = importlib.util.spec_from_file_location('l', sys.argv[1])",
       "m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)",
-      "print(json.dumps([[r, s is not None and int(s)] for r, s in (m.handle('ping'), m.handle('stop'), m.handle('diag'))]))",
+      "import signal",
+      "print(json.dumps([int(signal.SIGUSR1), [[r, s is not None and int(s)] for r, s in (m.handle('ping'), m.handle('stop'), m.handle('diag'))]]))",
     ].join("\n");
     const res = spawnSync("python3", ["-I", "-c", probe, `${GUEST}/stop_listener.py`], {
       encoding: "utf8",
     });
-    expect(JSON.parse(res.stdout)).toEqual([
+    const [sigusr1, replies] = JSON.parse(res.stdout);
+    expect(replies).toEqual([
       ["pong\n", false],
-      ["ok\n", 10],
+      ["ok\n", sigusr1],
       ["unknown command 'diag'\n", false],
     ]);
+  });
+
+  // The pid file is absolute, so never run this where a real launcher left one.
+  it.skipIf(existsSync("/run/snapotter-launcher.pid"))(
+    "halt shim refuses without a launcher pid",
+    () => {
+      const res = spawnSync("sh", [`${SHIMS}/halt`], { encoding: "utf8" });
+      expect(res.status).toBe(1);
+      expect(res.stderr).toContain("no launcher pid");
+    },
+  );
+});
+
+describe("vm-init launch env", () => {
+  // launch-env.sh with stand-ins for vm-init's fail (power off) and say.
+  const LOAD = [
+    'fail() { echo "FATAL: $*"; exit 1; }',
+    'say() { echo "$*"; }',
+    `. "${GUEST}/launch-env.sh"`,
+    'load_launch_env "$1"',
+    'printf "desktop=%s token=%s\n" "$SNAPOTTER_DESKTOP" "$SNAPOTTER_DESKTOP_TOKEN"',
+  ].join("\n");
+  function load(content: string | null) {
+    const dir = mkdtempSync(path.join(tmpdir(), "so-desktop-env-"));
+    made.push(dir);
+    const file = path.join(dir, "env.img");
+    if (content !== null)
+      writeFileSync(file, Buffer.concat([Buffer.from(content), Buffer.alloc(4096)]));
+    return spawnSync("sh", ["-c", LOAD, "sh", file], {
+      encoding: "utf8",
+      env: { PATH: process.env.PATH },
+    });
+  }
+
+  it("exports NUL-padded KEY=VALUE lines verbatim", () => {
+    const res = load("SNAPOTTER_DESKTOP=1\nSNAPOTTER_DESKTOP_TOKEN=a b$(id)`id`*\n");
+    expect(res.status, res.stdout).toBe(0);
+    expect(res.stdout).toBe("launch env: 2 variables\ndesktop=1 token=a b$(id)`id`*\n");
+  });
+
+  it("fails closed when the disk can't be read", () => {
+    const res = load(null);
+    expect(res.status).toBe(1);
+    expect(res.stdout).toContain("FATAL: read launch env disk");
+  });
+
+  it("fails closed when the disk holds no variables", () => {
+    const res = load("");
+    expect(res.status).toBe(1);
+    expect(res.stdout).toContain("FATAL: launch env disk is empty");
+  });
+
+  it.each(["PATH", "IFS", "LD_PRELOAD", "LD_LIBRARY_PATH"])("refuses to set %s", (key) => {
+    const res = load(`SNAPOTTER_DESKTOP=1\n${key}=/tmp/x\n`);
+    expect(res.status).toBe(1);
+    expect(res.stdout).toContain(`FATAL: launch env may not set ${key}`);
+  });
+
+  it("refuses a line that isn't KEY=VALUE", () => {
+    const res = load("snapotter_desktop=1\n");
+    expect(res.status).toBe(1);
+    expect(res.stdout).toContain("is not KEY=VALUE");
   });
 });

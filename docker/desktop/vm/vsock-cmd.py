@@ -12,8 +12,8 @@ path, command = sys.argv[1], sys.argv[2]
 chunks = []
 with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
     s.settimeout(15)
-    s.connect(path)
     try:
+        s.connect(path)
         s.sendall(command.encode() + b"\n")
         while True:
             chunk = s.recv(65536)

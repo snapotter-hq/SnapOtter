@@ -70,7 +70,11 @@ fi
 # data.img on the Mac with zeros its holes already read back as.
 mount -t ext4 -o rw,noatime,nosuid,nodev,noinit_itable "$data" /data || fail "mount $data on /data"
 if [ ! -f /data/.swapfile ]; then
-  { fallocate -l 2G /data/.swapfile && chmod 600 /data/.swapfile && mkswap /data/.swapfile > /dev/null; } || fail "swap file"
+  # A half-made swap file would pass the -f test on every later boot.
+  { fallocate -l 2G /data/.swapfile && chmod 600 /data/.swapfile && mkswap /data/.swapfile > /dev/null; } || {
+    rm -f /data/.swapfile
+    fail "swap file"
+  }
 fi
 swapon /data/.swapfile 2> /dev/null || say "WARNING: swapon failed"
 
@@ -80,31 +84,15 @@ python3 -I "$VM/vm-net.py" 192.168.127.2/24 192.168.127.1 || fail "network setup
 hostname snapotter
 
 # 4. Environment: the image's ENV and WORKDIR, which docker export drops, then
-# the launch environment from the read-only disk with serial snapotter-env:
-# KEY=VALUE lines padded with NUL bytes. Values go through export untouched, so
-# nothing in them is expanded or run, and no line is ever printed: one holds
-# the session token.
+# the launch environment from the read-only disk with serial snapotter-env
+# (launch-env.sh has the format and the rules).
 [ -r /etc/snapotter/image-env ] || fail "no /etc/snapotter/image-env"
 # shellcheck source=/dev/null
 . /etc/snapotter/image-env
+# shellcheck source=launch-env.sh
+. "$VM/launch-env.sh"
 if envdisk=$(disk_by_serial snapotter-env); then
-  count=0
-  while IFS= read -r line; do
-    case $line in
-      '') continue ;;
-      [A-Z_]*=*) ;;
-      *) fail "launch env line $((count + 1)) is not KEY=VALUE" ;;
-    esac
-    key=${line%%=*}
-    case $key in
-      *[!A-Z0-9_]*) fail "launch env key on line $((count + 1)) is not [A-Z0-9_]" ;;
-    esac
-    export "$line"
-    count=$((count + 1))
-  done << EOF
-$(tr -d '\000' < "$envdisk")
-EOF
-  say "launch env: $count variables"
+  load_launch_env "$envdisk"
 else
   say "no launch env disk"
 fi
@@ -114,4 +102,5 @@ export S6_SYNC_DISKS=1
 # 5. Control channel on vsock port 6, then hand PID 1 over.
 python3 -I "$VM/stop_listener.py" &
 say "control listener pid $!"
+command -v entrypoint.sh > /dev/null || fail "no entrypoint.sh on PATH"
 exec entrypoint.sh

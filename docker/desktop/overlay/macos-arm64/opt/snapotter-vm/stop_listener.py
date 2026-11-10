@@ -36,7 +36,10 @@ def read_command(conn):
 
 def serve(server):
     while True:
-        conn, _ = server.accept()
+        try:
+            conn, _ = server.accept()
+        except OSError:  # a failed accept must not take the stop channel down either
+            continue
         sig = None
         with conn:
             conn.settimeout(10)
