@@ -1,0 +1,6 @@
+#!/bin/sh
+# Single-UID shim for the Linux sandbox (spike A6), set as S6_HALT_BIN.
+# snapotter_finish (docker/embedded-lib.sh) runs it when the API exits non-zero
+# before its first healthy boot, expecting s6-overlay's halt. Here it asks the
+# launcher to stop the whole graph.
+kill -TERM "$(cat /run/snapotter-launcher.pid)"

@@ -1,0 +1,20 @@
+#!/bin/sh
+# Single-UID shim for the Linux sandbox (spike A6). Drops install's owner and
+# group options (-o, -g, --owner, --group), which need privileges the one
+# sandbox UID lacks, and passes the rest to the real install. Usage matches
+# install(1).
+n=$#
+while [ "$n" -gt 0 ]; do
+  a=$1
+  shift
+  n=$((n - 1))
+  case "$a" in
+    -o | -g | --owner | --group)
+      shift
+      n=$((n - 1))
+      ;;
+    --owner=* | --group=* | -o?* | -g?*) ;;
+    *) set -- "$@" "$a" ;;
+  esac
+done
+exec /usr/bin/install "$@"

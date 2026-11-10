@@ -1,0 +1,7 @@
+#!/bin/sh
+# Single-UID shim for the Linux sandbox (spike A6). The sandbox maps exactly
+# one UID, so "run PROG as ACCOUNT" can only mean "run PROG". Only used when
+# the launcher puts this directory first on PATH.
+# Usage matches s6-setuidgid: ACCOUNT PROG [ARGS...]
+shift
+exec "$@"
