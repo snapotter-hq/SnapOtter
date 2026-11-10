@@ -19,11 +19,11 @@ export function makeTestKey(): TestKey {
 export function signTauri(
   message: Buffer,
   key: TestKey,
-  { legacy = false, comment = "timestamp:1762743600\tfile:runtime-manifest.json" } = {},
+  { comment = "timestamp:1762743600\tfile:runtime-manifest.json" } = {},
 ): string {
-  const signed = legacy ? message : createHash("blake2b512").update(message).digest();
+  const signed = createHash("blake2b512").update(message).digest();
   const signature = sign(null, signed, key.privateKey);
-  const blob = Buffer.concat([Buffer.from(legacy ? "Ed" : "ED"), key.keyId, signature]);
+  const blob = Buffer.concat([Buffer.from("ED"), key.keyId, signature]);
   const global = sign(null, Buffer.concat([signature, Buffer.from(comment)]), key.privateKey);
   const file = `untrusted comment: signature from tauri secret key\n${blob.toString("base64")}\ntrusted comment: ${comment}\n${global.toString("base64")}\n`;
   return Buffer.from(file).toString("base64");

@@ -20,24 +20,37 @@ import {
   statSync,
 } from "node:fs";
 import path from "node:path";
-import { finished } from "node:stream/promises";
+import { Readable, Transform } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { artifactFile, MANIFEST_FILE, sha256File, validateManifest } from "./runtime-manifest.mjs";
 
-function unwrap(tauriB64) {
-  return Buffer.from(tauriB64.trim(), "base64")
+// Node's base64 decoder skips junk, so anything that doesn't re-encode to the
+// same text is refused rather than read loosely.
+function strictBase64(text, what) {
+  const bytes = Buffer.from(text, "base64");
+  if (text.length === 0 || bytes.toString("base64") !== text) {
+    throw new Error(`${what} is not valid base64`);
+  }
+  return bytes;
+}
+
+function unwrap(tauriB64, lines, what) {
+  const found = strictBase64(tauriB64.trim(), what)
     .toString("utf8")
     .replace(/\r/g, "")
     .split("\n")
     .filter((line) => line !== "");
+  if (found.length !== lines || !found[0].startsWith("untrusted comment:")) {
+    throw new Error(`not a minisign ${what}`);
+  }
+  return found;
 }
 
 export function parsePublicKey(tauriB64) {
-  const [comment, body] = unwrap(tauriB64);
-  if (!comment?.startsWith("untrusted comment:") || !body)
-    throw new Error("not a minisign public key");
-  const raw = Buffer.from(body, "base64");
+  const [, body] = unwrap(tauriB64, 2, "public key");
+  const raw = strictBase64(body, "public key");
   if (raw.length !== 42 || raw.subarray(0, 2).toString("latin1") !== "Ed") {
     throw new Error("not an Ed25519 minisign public key");
   }
@@ -51,26 +64,25 @@ export function parsePublicKey(tauriB64) {
 }
 
 export function verifySignature(message, tauriSigB64, publicKeys) {
-  const [, body, trusted, global] = unwrap(tauriSigB64);
-  if (!body || !trusted?.startsWith("trusted comment: ") || !global) {
-    throw new Error("not a minisign signature");
-  }
-  const blob = Buffer.from(body, "base64");
-  const algorithm = blob.subarray(0, 2).toString("latin1");
-  if (blob.length !== 74 || (algorithm !== "ED" && algorithm !== "Ed")) {
+  const [, body, trusted, global] = unwrap(tauriSigB64, 4, "signature");
+  if (!trusted.startsWith("trusted comment: ")) throw new Error("not a minisign signature");
+  const blob = strictBase64(body, "signature");
+  // Only "ED" (Ed25519 over BLAKE2b-512 of the file). Accepting legacy "Ed"
+  // too would let anyone relabel an ED signature so that it verifies a file
+  // whose bytes are the 64-byte digest it signed.
+  if (blob.length !== 74 || blob.subarray(0, 2).toString("latin1") !== "ED") {
     throw new Error("unsupported minisign signature");
   }
   const keyId = blob.subarray(2, 10).toString("hex");
   const signer = publicKeys.find((candidate) => candidate.keyId === keyId);
   if (!signer) throw new Error(`signed by unknown key ${keyId}`);
   const signature = blob.subarray(10);
-  // "ED" signs the BLAKE2b-512 of the file, the legacy "Ed" the file itself.
-  const signed = algorithm === "ED" ? createHash("blake2b512").update(message).digest() : message;
+  const signed = createHash("blake2b512").update(message).digest();
   if (!verify(null, signed, signer.key, signature)) {
     throw new Error("the signature does not match the manifest");
   }
   const comment = trusted.slice("trusted comment: ".length);
-  const globalSignature = Buffer.from(global, "base64");
+  const globalSignature = strictBase64(global, "signature");
   const commentSigned = Buffer.concat([signature, Buffer.from(comment, "utf8")]);
   if (globalSignature.length !== 64 || !verify(null, commentSigned, signer.key, globalSignature)) {
     throw new Error("the trusted comment's signature does not match");
@@ -90,53 +102,101 @@ export function compareSemver(a, b) {
 
 const isUrl = (base) => /^https?:\/\//.test(base);
 
+// The manifest and its signature are small; a bigger body is refused before
+// it's read into memory.
+export const MAX_SMALL_FILE = 1024 * 1024;
+
 async function readSource(base, rv, name) {
-  if (!isUrl(base)) return readFileSync(path.join(base, rv, name));
-  const res = await fetch(`${base}/${rv}/${name}`);
+  const tooBig = () => new Error(`${name} is larger than ${MAX_SMALL_FILE} bytes`);
+  if (!isUrl(base)) {
+    const file = path.join(base, rv, name);
+    if (statSync(file).size > MAX_SMALL_FILE) throw tooBig();
+    return readFileSync(file);
+  }
+  const res = await fetch(`${base}/${rv}/${name}`, { headers: { "Accept-Encoding": "identity" } });
   if (!res.ok) throw new Error(`GET ${rv}/${name}: HTTP ${res.status}`);
-  return Buffer.from(await res.arrayBuffer());
+  if (Number(res.headers.get("content-length") ?? 0) > MAX_SMALL_FILE) throw tooBig();
+  const chunks = [];
+  let total = 0;
+  for await (const chunk of res.body ?? []) {
+    total += chunk.length;
+    if (total > MAX_SMALL_FILE) {
+      await res.body.cancel().catch(() => {});
+      throw tooBig();
+    }
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks);
 }
 
-// One attempt: append to <dest>.part from where it stops. A server that
-// ignores the range answers 200, and the part file starts over.
-async function fetchInto(url, part, log) {
+// An error no retry can fix: a local write failure or a server that sends
+// more than the manifest's size.
+function fatal(error) {
+  error.fatal = true;
+  return error;
+}
+
+// One attempt: append to <dest>.part from where it stops, never past size. A
+// server that ignores the range answers 200, and the part file starts over.
+async function fetchInto(url, part, size, log) {
   const have = existsSync(part) ? statSync(part).size : 0;
-  const res = await fetch(url, { headers: have > 0 ? { Range: `bytes=${have}-` } : {} });
+  const headers = { "Accept-Encoding": "identity" };
+  if (have > 0) headers.Range = `bytes=${have}-`;
+  const res = await fetch(url, { headers });
+  let offset = 0;
   if (res.status === 206) {
-    if (!res.headers.get("content-range")?.startsWith(`bytes ${have}-`)) {
+    const range = /^bytes (\d+)-(\d+)\/(\d+)$/.exec(res.headers.get("content-range") ?? "");
+    if (!range || Number(range[1]) !== have) {
       throw new Error("the server answered a different range");
     }
+    if (Number(range[3]) !== size) {
+      throw fatal(new Error(`the server's file is ${range[3]} bytes, the manifest says ${size}`));
+    }
+    offset = have;
     log(`${path.basename(part, ".part")}: resumed at ${have}`);
   } else if (res.status !== 200) {
     throw new Error(`HTTP ${res.status}`);
   }
-  const out = createWriteStream(part, { flags: res.status === 206 ? "a" : "w" });
+  if (!res.body) throw new Error("the server sent no body");
+  let written = offset;
+  const limiter = new Transform({
+    transform(chunk, _encoding, callback) {
+      written += chunk.length;
+      if (written > size) callback(fatal(new Error(`the server sent more than ${size} bytes`)));
+      else callback(null, chunk);
+    },
+  });
+  const out = createWriteStream(part, { flags: offset > 0 ? "a" : "w" });
   try {
-    for await (const chunk of res.body) {
-      if (!out.write(chunk)) await new Promise((resolve) => out.once("drain", resolve));
-    }
-  } finally {
-    out.end();
-    await finished(out).catch(() => {});
+    await pipeline(Readable.fromWeb(res.body), limiter, out);
+  } catch (error) {
+    // Only filesystem errors (ENOSPC, EACCES) carry a syscall; a dropped
+    // connection is a TypeError without one and is worth a retry.
+    throw error.syscall ? fatal(error) : error;
   }
 }
 
 export async function download(url, dest, size, sha256, log = console.log) {
+  const name = path.basename(dest);
   const part = `${dest}.part`;
   for (let attempt = 1; attempt <= 5; attempt++) {
     if (existsSync(part) && statSync(part).size > size) rmSync(part);
     if (existsSync(part) && statSync(part).size === size) break;
     try {
-      await fetchInto(url, part, log);
+      await fetchInto(url, part, size, log);
     } catch (error) {
-      log(`${path.basename(dest)}: attempt ${attempt} stopped: ${error.message}`);
+      if (error.fatal) {
+        rmSync(part, { force: true });
+        throw new Error(`${name}: ${error.message}`);
+      }
+      log(`${name}: attempt ${attempt} stopped: ${error.message}`);
     }
   }
   const got = existsSync(part) ? statSync(part).size : 0;
-  if (got !== size) throw new Error(`${path.basename(dest)}: got ${got} of ${size} bytes`);
+  if (got !== size) throw new Error(`${name}: got ${got} of ${size} bytes`);
   if ((await sha256File(part)) !== sha256) {
     rmSync(part);
-    throw new Error(`${path.basename(dest)} does not match its sha256`);
+    throw new Error(`${name} does not match its sha256`);
   }
   renameSync(part, dest);
 }
@@ -182,7 +242,13 @@ async function main(argv) {
   }
   if (errors.length > 0) throw new Error(errors.join("\n"));
   console.log(`manifest ok: ${rv}, ${manifest.artifacts.length} artifacts`);
-  if (!values.platform) return;
+  if (!values.platform) {
+    console.log("artifacts not checked: give --platform (and --download for an http(s) --base)");
+    return;
+  }
+  if (isUrl(base) && !values.download) {
+    throw new Error("--platform with an http(s) --base needs --download to check the artifacts");
+  }
   const artifacts = manifest.artifacts.filter((artifact) => artifact.platform === values.platform);
   if (artifacts.length === 0) throw new Error(`no ${values.platform} artifacts`);
   for (const artifact of artifacts) {
@@ -196,8 +262,6 @@ async function main(argv) {
         artifact.size,
         artifact.sha256,
       );
-    } else if (isUrl(base)) {
-      continue;
     } else {
       const full = path.join(base, rv, file);
       if (statSync(full).size !== artifact.size || (await sha256File(full)) !== artifact.sha256) {

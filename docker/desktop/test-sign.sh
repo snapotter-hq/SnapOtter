@@ -9,7 +9,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)
 keys=$(mktemp -d)
 trap 'rm -rf "$keys"' EXIT
-chmod 700 "$keys"
+trap 'exit 1' INT TERM HUP
 CI=true npx --yes @tauri-apps/cli@2.12.4 signer generate --ci --force --write-keys "$keys/test.key" > /dev/null
 cp "$keys/test.key.pub" "$dir/test-public-key.txt"
 TAURI_SIGNING_PRIVATE_KEY="$keys/test.key" TAURI_SIGNING_PRIVATE_KEY_PASSWORD="" sh "$here/sign-manifest.sh" "$dir"
