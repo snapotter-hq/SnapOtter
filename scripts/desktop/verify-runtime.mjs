@@ -19,8 +19,10 @@ import {
   rmSync,
   statSync,
 } from "node:fs";
+import http from "node:http";
+import https from "node:https";
 import path from "node:path";
-import { Readable, Transform } from "node:stream";
+import { Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
@@ -136,16 +138,29 @@ function fatal(error) {
   return error;
 }
 
+// Artifact bodies use node:http, not fetch: on Node 22 a connection that drops
+// while undici's parser is paused by backpressure throws an assertion from a
+// socket handler (assert(!this.paused)), which no try/catch can reach and which
+// kills the process instead of letting the resume path run.
+const NETWORK_CODES = new Set(["ECONNRESET", "ECONNABORTED", "EPIPE", "ETIMEDOUT"]);
+
+function openBody(url, headers) {
+  const client = new URL(url).protocol === "https:" ? https : http;
+  return new Promise((resolve, reject) => {
+    client.get(url, { headers }, resolve).on("error", reject);
+  });
+}
+
 // One attempt: append to <dest>.part from where it stops, never past size. A
 // server that ignores the range answers 200, and the part file starts over.
 async function fetchInto(url, part, size, log) {
   const have = existsSync(part) ? statSync(part).size : 0;
   const headers = { "Accept-Encoding": "identity" };
   if (have > 0) headers.Range = `bytes=${have}-`;
-  const res = await fetch(url, { headers });
+  const res = await openBody(url, headers);
   let offset = 0;
-  if (res.status === 206) {
-    const range = /^bytes (\d+)-(\d+)\/(\d+)$/.exec(res.headers.get("content-range") ?? "");
+  if (res.statusCode === 206) {
+    const range = /^bytes (\d+)-(\d+)\/(\d+)$/.exec(res.headers["content-range"] ?? "");
     if (!range || Number(range[1]) !== have) {
       throw new Error("the server answered a different range");
     }
@@ -154,10 +169,10 @@ async function fetchInto(url, part, size, log) {
     }
     offset = have;
     log(`${path.basename(part, ".part")}: resumed at ${have}`);
-  } else if (res.status !== 200) {
-    throw new Error(`HTTP ${res.status}`);
+  } else if (res.statusCode !== 200) {
+    res.resume();
+    throw new Error(`HTTP ${res.statusCode}`);
   }
-  if (!res.body) throw new Error("the server sent no body");
   let written = offset;
   const limiter = new Transform({
     transform(chunk, _encoding, callback) {
@@ -168,11 +183,11 @@ async function fetchInto(url, part, size, log) {
   });
   const out = createWriteStream(part, { flags: offset > 0 ? "a" : "w" });
   try {
-    await pipeline(Readable.fromWeb(res.body), limiter, out);
+    await pipeline(res, limiter, out);
   } catch (error) {
-    // Only filesystem errors (ENOSPC, EACCES) carry a syscall; a dropped
-    // connection is a TypeError without one and is worth a retry.
-    throw error.syscall ? fatal(error) : error;
+    // Filesystem errors (ENOSPC, EACCES) carry a syscall and stop the run; a
+    // dropped connection (premature close, reset) is worth a retry.
+    throw error.syscall && !NETWORK_CODES.has(error.code) ? fatal(error) : error;
   }
 }
 
