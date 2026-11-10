@@ -29,7 +29,10 @@ class Handler(BaseHTTPRequestHandler):
     lock = threading.Lock()
 
     def resolve(self):
-        parts = [p for p in unquote(urlsplit(self.path).path).split("/") if p]
+        decoded = unquote(urlsplit(self.path).path)
+        if "\x00" in decoded:
+            return None
+        parts = [p for p in decoded.split("/") if p]
         if not parts or any(p in (".", "..") for p in parts):
             return None
         real = os.path.realpath(os.path.join(self.root, *parts))

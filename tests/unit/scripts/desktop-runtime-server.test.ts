@@ -89,11 +89,18 @@ describe.skipIf(!hasPython)("desktop runtime test server", () => {
     expect((await fetch(`${base}/0.0.0-r1/missing.zst`)).status).toBe(404);
   });
 
+  it("answers 404 for a path with a NUL byte", async () => {
+    const { root } = fixture();
+    const base = await serve(root);
+    expect((await fetch(`${base}/0.0.0-r1/artifact.zst%00`)).status).toBe(404);
+  });
+
   it("answers HEAD with the length and no body", async () => {
     const { root, data } = fixture();
     const res = await fetch(`${await serve(root)}/0.0.0-r1/artifact.zst`, { method: "HEAD" });
     expect(res.status).toBe(200);
     expect(res.headers.get("content-length")).toBe(String(data.length));
+    expect((await res.arrayBuffer()).byteLength).toBe(0);
   });
 
   it("cuts the first full download short when asked, then serves it whole", async () => {
