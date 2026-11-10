@@ -43,6 +43,13 @@ const ARTIFACT_KEYS = [
   "installed_bytes",
   "image_digest",
 ];
+// Own-property lookup: a platform named "constructor" must be unknown, not a TypeError.
+const rolesFor = (platform) =>
+  Object.hasOwn(PLATFORM_ROLES, platform) ? PLATFORM_ROLES[platform] : undefined;
+const isRealTime = (value) =>
+  Number.isFinite(Date.parse(value)) &&
+  new Date(value).toISOString() === value.replace("Z", ".000Z");
+const IMAGE_REF = /^[a-z0-9][a-z0-9._/:@-]*$/;
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const RUNTIME_VERSION = /^((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*))-r([1-9]\d*)$/;
 const DIGEST = /^sha256:[0-9a-f]{64}$/;
@@ -62,7 +69,7 @@ export function runtimeVersion(imageVersion, revision) {
 
 export function artifactFile(rv, platform, role) {
   if (!RUNTIME_VERSION.test(rv)) throw new Error(`not a runtime version: ${rv}`);
-  if (!PLATFORM_ROLES[platform]?.includes(role)) {
+  if (!rolesFor(platform)?.includes(role)) {
     throw new Error(`${platform} has no ${role} artifact`);
   }
   return `snapotter-runtime-${rv}-${platform}${ROLE_SUFFIX[role]}`;
@@ -78,7 +85,7 @@ function keyErrors(object, keys, where) {
     if (!keys.includes(key)) errors.push(`${where}: unknown key ${key}`);
   }
   for (const key of keys) {
-    if (!(key in object)) errors.push(`${where}: missing ${key}`);
+    if (!Object.hasOwn(object, key)) errors.push(`${where}: missing ${key}`);
   }
   return errors;
 }
@@ -87,7 +94,7 @@ function artifactErrors(artifact, index, runtime, seen) {
   const where = `artifacts[${index}]`;
   if (!isObject(artifact)) return [`${where} is not an object`];
   const errors = keyErrors(artifact, ARTIFACT_KEYS, where);
-  const roles = PLATFORM_ROLES[artifact.platform];
+  const roles = rolesFor(artifact.platform);
   if (!roles) return [...errors, `${where}: unknown platform ${artifact.platform}`];
   if (!roles.includes(artifact.role)) {
     return [...errors, `${where}: ${artifact.platform} has no ${artifact.role} artifact`];
@@ -122,8 +129,8 @@ export function validateManifest(manifest, { requireAllPlatforms = false } = {})
   }
   if (!isString(manifest.image_version, SEMVER))
     errors.push("image_version must be MAJOR.MINOR.PATCH");
-  if (typeof manifest.image !== "string" || manifest.image === "") {
-    errors.push("image must be a non-empty string");
+  if (!isString(manifest.image, IMAGE_REF)) {
+    errors.push("image must be a lowercase image reference");
   }
   if (!isString(manifest.image_index_digest, DIGEST)) {
     errors.push("image_index_digest must be sha256:<64 hex>");
@@ -134,7 +141,7 @@ export function validateManifest(manifest, { requireAllPlatforms = false } = {})
   if (!isString(manifest.min_shell_version, SEMVER)) {
     errors.push("min_shell_version must be MAJOR.MINOR.PATCH");
   }
-  if (!isString(manifest.built_at, UTC_SECONDS))
+  if (!isString(manifest.built_at, UTC_SECONDS) || !isRealTime(manifest.built_at))
     errors.push("built_at must be YYYY-MM-DDTHH:MM:SSZ");
   if (!isString(manifest.source_revision, GIT_SHA)) {
     errors.push("source_revision must be a 40-character git sha");
@@ -238,6 +245,10 @@ export async function artifactEntry(
 export async function fileErrors(dir, manifest) {
   const errors = [];
   for (const artifact of manifest.artifacts) {
+    if (typeof artifact.file !== "string" || path.basename(artifact.file) !== artifact.file) {
+      errors.push(`${artifact.file} is not a bare file name`);
+      continue;
+    }
     const full = path.join(dir, artifact.file);
     let size;
     try {
@@ -293,7 +304,8 @@ async function writePart(values, need) {
       ),
     );
   }
-  const want = [...(PLATFORM_ROLES[platform] ?? [])].sort();
+  if (!rolesFor(platform)) throw new Error(`unknown platform ${platform}`);
+  const want = [...rolesFor(platform)].sort();
   const got = artifacts.map((artifact) => artifact.role).sort();
   if (want.length === 0 || JSON.stringify(got) !== JSON.stringify(want)) {
     throw new Error(`${platform} needs entries for ${want.join(", ")}`);

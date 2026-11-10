@@ -199,4 +199,105 @@ describe("desktop runtime manifest", () => {
     expect(missing.status).toBe(1);
     expect(missing.stderr).toContain("macos-arm64 needs entries for initrd, kernel, rootfs-ext4");
   });
+
+  it("treats prototype property names as unknown platforms", async () => {
+    const manifest = await fullManifest(versionDir());
+    for (const platform of ["constructor", "__proto__", "toString"]) {
+      const bad = structuredClone(manifest);
+      bad.artifacts[0].platform = platform;
+      expect(lib.validateManifest(bad).join("\n")).toContain("unknown platform");
+      expect(() => lib.artifactFile(RV, platform, "kernel")).toThrow(/has no kernel/);
+    }
+  });
+
+  it("rejects file names that leave the directory", async () => {
+    const dir = versionDir();
+    const manifest = await fullManifest(dir);
+    const bad = structuredClone(manifest);
+    bad.artifacts[0].file = "../x";
+    expect(lib.validateManifest(bad).join("\n")).toMatch(/file must be/);
+    expect(await lib.fileErrors(dir, bad)).toEqual(["../x is not a bare file name"]);
+  });
+
+  it("rejects bad digests, sizes, timestamps and image references", async () => {
+    const manifest = await fullManifest(versionDir());
+    const mutate = (fn: (m: typeof manifest) => void) => {
+      const copy = structuredClone(manifest);
+      fn(copy);
+      return lib.validateManifest(copy);
+    };
+    expect(
+      mutate((m) => {
+        m.artifacts[0].sha256 = "A".repeat(64);
+      }).join("\n"),
+    ).toMatch(/sha256/);
+    expect(
+      mutate((m) => {
+        m.artifacts[0].sha256 = "a".repeat(63);
+      }).join("\n"),
+    ).toMatch(/sha256/);
+    for (const bad of [0, -1, 1.5, "5"]) {
+      expect(
+        mutate((m) => {
+          m.artifacts[0].size = bad;
+        }).join("\n"),
+      ).toMatch(/size must be/);
+    }
+    expect(
+      mutate((m) => {
+        m.built_at = "2026-13-45T99:00:00Z";
+      }).join("\n"),
+    ).toMatch(/built_at/);
+    expect(
+      mutate((m) => {
+        m.image = "docker.io/x\ny";
+      }).join("\n"),
+    ).toMatch(/image must be/);
+    expect(
+      mutate((m) => {
+        m.artifacts[2].image_digest = `sha256:${"c".repeat(64)}`;
+      }).join("\n"),
+    ).toContain("macos-arm64 artifacts come from different images");
+  });
+
+  it("reports a missing file and a size mismatch", async () => {
+    const dir = versionDir();
+    const manifest = await fullManifest(dir);
+    const file = manifest.artifacts[0].file;
+    writeFileSync(path.join(dir, file), randomBytes(10));
+    rmSync(path.join(dir, manifest.artifacts[1].file));
+    expect(await lib.fileErrors(dir, manifest)).toEqual([
+      `${file} is 10 bytes, the manifest says 1024`,
+      `${manifest.artifacts[1].file} is missing`,
+    ]);
+  });
+
+  it("serializes to exact bytes", () => {
+    const text = lib.serializeManifest({ schema: 1, artifacts: [] });
+    expect(text).toBe('{\n  "schema": 1,\n  "artifacts": []\n}\n');
+  });
+
+  it("names an unknown platform on the command line", () => {
+    const dir = versionDir();
+    const run = spawnSync(
+      "node",
+      [
+        CLI,
+        "part",
+        "--dir",
+        dir,
+        "--platform",
+        "nope",
+        "--runtime-version",
+        RV,
+        "--image-digest",
+        DIGEST,
+        "--pg-major",
+        "17",
+      ],
+      { encoding: "utf8" },
+    );
+    expect(run.status).toBe(1);
+    expect(run.stderr).toContain("unknown platform nope");
+  });
 });
