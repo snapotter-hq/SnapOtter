@@ -3,7 +3,8 @@
 # runtime-manifest.json.sig in the updater's format. The key comes from
 # TAURI_SIGNING_PRIVATE_KEY (a path or the key file's content) and its
 # password from TAURI_SIGNING_PRIVATE_KEY_PASSWORD, which may be empty for a
-# throwaway test key. Nothing the signer prints is kept.
+# throwaway test key, and TAURI_CLI optionally names the signer to run.
+# Nothing the signer prints is kept.
 #   sign-manifest.sh <dir>
 set -eu
 dir=${1:?usage: sign-manifest.sh <dir>}
@@ -20,6 +21,13 @@ else
   unset TAURI_SIGNING_PRIVATE_KEY_PATH
 fi
 rm -f "$dir/runtime-manifest.json.sig"
-CI=true npx --yes @tauri-apps/cli@2.12.4 signer sign "$dir/runtime-manifest.json" > /dev/null
+# TAURI_CLI is the signer the release job installed from
+# docker/desktop/signer's lockfile, integrity-checked, because it handles the
+# release key. Throwaway test keys can take npx's unchecked fetch.
+if [ -n "${TAURI_CLI:-}" ]; then
+  CI=true "$TAURI_CLI" signer sign "$dir/runtime-manifest.json" > /dev/null
+else
+  CI=true npx --yes @tauri-apps/cli@2.12.4 signer sign "$dir/runtime-manifest.json" > /dev/null
+fi
 [ -s "$dir/runtime-manifest.json.sig" ] || { echo "the signer wrote no signature" >&2; exit 1; }
 echo "signed $dir/runtime-manifest.json"
