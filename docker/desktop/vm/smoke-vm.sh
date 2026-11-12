@@ -208,9 +208,11 @@ stop_vm() {
   stop_children
   port_free || check "$1: port $PORT is free after the stop" busy free
 }
+# Read from the settings row, not /config/analytics: that route blanks the id
+# whenever analytics is off, and the launch env turns it off.
 instance_id() {
-  curl -s -H "@$RUN/auth.header" "http://127.0.0.1:$PORT/api/v1/config/analytics" |
-    python3 -I -c 'import json, sys; print(json.load(sys.stdin)["instanceId"])'
+  curl -s -H "@$RUN/auth.header" "http://127.0.0.1:$PORT/api/v1/settings/instance_id" |
+    python3 -I -c 'import json, sys; print(json.load(sys.stdin)["value"])'
 }
 
 trap stop_all EXIT
