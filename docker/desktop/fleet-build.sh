@@ -40,12 +40,15 @@ tar_file=$(node scripts/desktop/runtime-manifest.mjs name --runtime-version "$rv
 if [ "${SKIP_REPEAT_EXPORT:-}" != 1 ]; then
   # A second export of the same image must give the same bytes, or the
   # release workflow could never rebuild what it signed.
-  again=$(dirname "$root")/repeat-export
+  # Per sha, so two builds at once never share or delete each other's copy.
+  again=$(dirname "$root")/repeat-export-$source_sha
   rm -rf "$again"
+  trap 'rm -rf "$again"' EXIT
   SNAPOTTER_NO_PULL=1 bash docker/desktop/build-runtime.sh linux-amd64 snapotter-desktop-test:amd64 "$rv" "$again"
   first=$(sha256sum "$root/$rv/$tar_file" | cut -d ' ' -f 1)
   second=$(sha256sum "$again/$rv/$tar_file" | cut -d ' ' -f 1)
   rm -rf "$again"
+  trap - EXIT
   if [ "$first" != "$second" ]; then
     echo "FAIL two exports of one image differ: $first and $second" >&2
     exit 1

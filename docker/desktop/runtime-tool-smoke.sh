@@ -2,18 +2,22 @@
 # Runs spike A3's six tools (covering sharp, qpdf, LibreOffice, FFmpeg, the
 # Python document sidecar and Chromium) against a running runtime, and fails
 # unless each hands back a non-empty file. Runs on Linux and on macOS's bash 3.2.
-#   runtime-tool-smoke.sh <base-url> <repo-root> [desktop-token]
+#   SO_DESKTOP_TOKEN=<token> runtime-tool-smoke.sh <base-url> <repo-root>
+# The desktop token comes from the environment and reaches curl through a
+# 0600 header file, because argv is readable by every user on the machine.
 set -uo pipefail
 BASE=${1:?base url}
 REPO=${2:?repo root}
-TOKEN=${3:-}
 T=$BASE/api/v1/tools
 F=$REPO/tests/fixtures
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
 FAILED=0
 AUTH=()
-[ -n "$TOKEN" ] && AUTH=(-H "Cookie: snapotter-desktop=$TOKEN")
+if [ -n "${SO_DESKTOP_TOKEN:-}" ]; then
+  (umask 077 && printf 'Cookie: snapotter-desktop=%s\n' "$SO_DESKTOP_TOKEN" > "$OUT/auth.header")
+  AUTH=(-H "@$OUT/auth.header")
+fi
 req() { curl -s ${AUTH[@]+"${AUTH[@]}"} "$@"; }
 field() { python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1])).get(sys.argv[2]) or "")' "$1" "$2" 2> /dev/null; }
 complete_url() {

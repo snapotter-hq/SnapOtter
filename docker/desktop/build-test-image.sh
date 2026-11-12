@@ -15,6 +15,8 @@ case $arch in
   arm64) base=docker.io/snapotter/snapotter@sha256:67806e61a78818504bcce08971a8788ec2910d1f583feb798c5ad9172ff3d830 ;;
   *) echo "arch must be amd64 or arm64" >&2; exit 2 ;;
 esac
+# COPY --chmod needs BuildKit.
+export DOCKER_BUILDKIT=1
 docker build -q --platform "linux/$arch" -t "$tag" -f - . > /dev/null << EOF
 FROM $base
 COPY --chmod=0755 docker/entrypoint.sh /usr/local/bin/entrypoint.sh

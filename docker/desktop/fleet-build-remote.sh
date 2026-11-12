@@ -23,7 +23,15 @@ dirty=$(git -C "$repo" status --porcelain --untracked-files=no)
 [ -z "$dirty" ] || { printf 'commit or drop these first:\n%s\n' "$dirty" >&2; exit 1; }
 job=$(dirname "$root")/fleet-src-$sha
 tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
+# Best effort: if scp or the build's ssh fails, don't leave the checkout on
+# the host. The remote script removes it itself when it gets to run.
+cleanup() {
+  status=$?
+  rm -rf "$tmp"
+  if [ "$status" != 0 ]; then ssh "$host" "rm -rf $job" > /dev/null 2>&1 || true; fi
+  return "$status"
+}
+trap cleanup EXIT
 git -C "$repo" bundle create -q "$tmp/src.bundle" HEAD
 ssh "$host" "rm -rf $job && mkdir -p $job"
 scp -q "$tmp/src.bundle" "$host:$job/src.bundle"

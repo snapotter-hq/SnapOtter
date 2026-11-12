@@ -43,7 +43,9 @@ wait_ready
 check "the first boot reaches readyz" "$(code "http://127.0.0.1:$PORT/api/v1/readyz")" 200
 check "the runtime knows its version" "$(docker exec "$NAME" cat /etc/snapotter/runtime-version)" "$rv"
 bash "$repo/docker/desktop/runtime-tool-smoke.sh" "http://127.0.0.1:$PORT" "$repo" || FAILED=1
-check "nothing was written to the read-only root" "$(docker diff "$NAME" | wc -l | tr -d ' ')" 0
+diff_out=$(docker diff "$NAME")
+check "nothing was written to the read-only root" "$(printf '%s' "$diff_out" | grep -c .)" 0
+[ -z "$diff_out" ] || printf '%s\n' "$diff_out" | head -n 40
 docker restart "$NAME" > /dev/null
 wait_ready
 check "the second boot reaches readyz" "$(code "http://127.0.0.1:$PORT/api/v1/readyz")" 200
