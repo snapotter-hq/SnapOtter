@@ -13,6 +13,9 @@
 //   first             first run, Host/token, IPC denial, tools, close
 //   relaunch          outputs kept (sha256), de-duplicated names, close
 //   crash             kill the shell; the runtime must stop on its own
+//   hold              warm launch, then leave the app running (run-acceptance.sh
+//                     inspects the distro and runs OCR while it's up)
+//   quit              close the held app with its close button and check the quit
 //   uninstall-keep    silent uninstall: program gone, distro and data kept
 //   uninstall-delete  the uninstaller's UI with "Delete the application data"
 //
@@ -746,6 +749,25 @@ async function crash() {
   cleanupTasks();
 }
 
+async function hold() {
+  const ctx = await attach();
+  await openApp(ctx.page);
+  await shot(ctx.page, `${PHASE}-app`);
+  check(
+    "a warm launch shows no setup",
+    (await ctx.page.locator("[data-testid=setup-start]").count()) === 0,
+  );
+  const { port, token } = session();
+  check("the session file names the port and token", Boolean(port && token), String(port));
+  // Only the DevTools connection goes; the app keeps running for the caller.
+  await ctx.close();
+  check("the app is still running", laptopState({ noWsl: true }).app_running === true);
+}
+
+async function quit() {
+  await quitWithClose(null);
+}
+
 async function uninstallKeep() {
   const r = interactive("uninstall-silent.ps1", { timeout: 300 });
   note(r.out.split("\n").at(-1));
@@ -789,6 +811,8 @@ const phases = {
   first,
   relaunch,
   crash,
+  hold,
+  quit,
   "uninstall-keep": uninstallKeep,
   "uninstall-delete": uninstallDelete,
 };
