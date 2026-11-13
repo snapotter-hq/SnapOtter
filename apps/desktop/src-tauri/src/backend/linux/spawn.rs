@@ -307,14 +307,17 @@ pub(crate) mod tests_support {
             .into_owned()
     }
 
-    /// The sandbox's PID namespace, from the bwrap PID in `pid_file`: with
+    /// The sandbox's init, from the bwrap PID in `pid_file`: with
     /// --as-pid-1, bwrap's one child is the init.
-    pub fn pid_namespace_of_child(pid_file: &Path) -> String {
+    pub fn init_pid(pid_file: &Path) -> u32 {
         let text = fs::read_to_string(pid_file).unwrap();
         let bwrap: u32 = text.split_whitespace().next().unwrap().parse().unwrap();
         let children = fs::read_to_string(format!("/proc/{bwrap}/task/{bwrap}/children")).unwrap();
-        let init: u32 = children.split_whitespace().next().unwrap().parse().unwrap();
-        pid_namespace(init)
+        children.split_whitespace().next().unwrap().parse().unwrap()
+    }
+
+    pub fn pid_namespace_of_child(pid_file: &Path) -> String {
+        pid_namespace(init_pid(pid_file))
     }
 
     /// Every PID whose PID namespace is `ns`.

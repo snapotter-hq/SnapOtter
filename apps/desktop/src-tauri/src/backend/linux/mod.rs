@@ -564,7 +564,9 @@ mod tests {
     /// for the unpacked runtime (several GB).
     #[test]
     fn a_real_runtime_boots_and_stops_without_leftovers() {
-        use crate::backend::linux::spawn::tests_support::{pid_namespace_of_child, pids_in};
+        use crate::backend::linux::spawn::tests_support::{
+            init_pid, pid_namespace_of_child, pids_in,
+        };
         use crate::launch_env::{self, LaunchInputs};
         use crate::ports::{loopback_port_free, Ports};
         use crate::readiness::ReadyProbe;
@@ -665,6 +667,22 @@ mod tests {
                 std::thread::sleep(Duration::from_millis(250));
             }
             eprintln!("boot {boot}: ready in {:?}", started.elapsed());
+            // mark_snapotter_ready (embedded-lib.sh) polls /api/v1/health once
+            // a second. A stop before it writes the file reads as the API
+            // failing its first boot, and the init then exits with the API's
+            // 143 instead of 0. Wait for it, through the sandbox's own /run.
+            let marker = format!(
+                "/proc/{}/root/run/s6/snapotter-ready",
+                init_pid(&dir.path().join("root/runtime.pid"))
+            );
+            let marked = Instant::now();
+            while !Path::new(&marker).exists() {
+                assert!(
+                    marked.elapsed() < Duration::from_secs(15),
+                    "boot {boot}: no {marker}"
+                );
+                std::thread::sleep(Duration::from_millis(100));
+            }
             assert!(!pids_in(&ns).is_empty());
             let out = h.stop(Duration::from_secs(15)).unwrap();
             eprintln!(
