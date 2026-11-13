@@ -5,8 +5,9 @@
 
 use socket2::{Domain, Socket, Type};
 use std::io;
-use std::net::{Ipv4Addr, Ipv6Addr, SocketAddr};
+use std::net::{Ipv4Addr, Ipv6Addr, SocketAddr, TcpStream};
 use std::ops::RangeInclusive;
+use std::time::Duration;
 
 pub const PREFERRED_APP_PORT: u16 = 1349;
 pub const RANDOM_RANGE: RangeInclusive<u16> = 20000..=60999;
@@ -22,12 +23,18 @@ pub const RANDOM_RANGE: RangeInclusive<u16> = 20000..=60999;
 /// stacks, so any IPv6 listener, and a wildcard one where the default
 /// sharing rules allow the specific bind.
 ///
+/// Windows lets a plain bind succeed next to another process's wildcard
+/// listener (Docker Desktop's [::]:1349 and 0.0.0.0:1349 on the fleet
+/// laptop), so each probe socket there asks for SO_EXCLUSIVEADDRUSE, which
+/// fails while anything holds the port. A short connect to 127.0.0.1 and
+/// ::1 backs that up on every OS: an answer means a listener is there.
+///
 /// The sockets are bound and dropped, never listened on, so the wildcard
 /// tries don't raise a firewall prompt.
 pub fn loopback_port_free(port: u16) -> bool {
     let v4 = |ip: Ipv4Addr| SocketAddr::from((ip, port));
     let v6 = |ip: Ipv6Addr| SocketAddr::from((ip, port));
-    [
+    let binds = [
         v4(Ipv4Addr::LOCALHOST),
         v4(Ipv4Addr::UNSPECIFIED),
         v6(Ipv6Addr::LOCALHOST),
@@ -37,8 +44,24 @@ pub fn loopback_port_free(port: u16) -> bool {
     .all(|addr| match try_bind(*addr) {
         Ok(()) => true,
         Err(e) => !holds_port(&e, addr.is_ipv6()),
-    })
+    });
+    binds && !something_answers(port)
 }
+
+/// Whether a listener on 127.0.0.1 or ::1 accepts a connection on `port`.
+fn something_answers(port: u16) -> bool {
+    [
+        SocketAddr::from((Ipv4Addr::LOCALHOST, port)),
+        SocketAddr::from((Ipv6Addr::LOCALHOST, port)),
+    ]
+    .iter()
+    .any(|addr| TcpStream::connect_timeout(addr, CONNECT_PROBE).is_ok())
+}
+
+/// Long enough for a loopback listener to answer, short enough that a
+/// Windows connect to a closed port (which retries for about 2 s) doesn't
+/// slow the launch.
+const CONNECT_PROBE: Duration = Duration::from_millis(150);
 
 fn try_bind(addr: SocketAddr) -> io::Result<()> {
     let socket = Socket::new(Domain::for_address(addr), Type::STREAM, None)?;
@@ -49,7 +72,33 @@ fn try_bind(addr: SocketAddr) -> io::Result<()> {
     // mustn't read as busy. On Windows the option means "share the port".
     #[cfg(unix)]
     socket.set_reuse_address(true)?;
+    #[cfg(windows)]
+    exclusive_address_use(&socket)?;
     socket.bind(&addr.into())
+}
+
+/// socket2 has no setter for SO_EXCLUSIVEADDRUSE.
+#[cfg(windows)]
+fn exclusive_address_use(socket: &Socket) -> io::Result<()> {
+    use std::os::windows::io::AsRawSocket;
+    use windows_sys::Win32::Networking::WinSock::{setsockopt, SOL_SOCKET, SO_EXCLUSIVEADDRUSE};
+    let on: i32 = 1;
+    // SAFETY: the socket is open for the call, and optval points at an i32
+    // that outlives it, with its size as optlen.
+    let rc = unsafe {
+        setsockopt(
+            socket.as_raw_socket() as usize,
+            SOL_SOCKET,
+            SO_EXCLUSIVEADDRUSE,
+            (&on as *const i32).cast(),
+            std::mem::size_of::<i32>() as i32,
+        )
+    };
+    if rc == 0 {
+        Ok(())
+    } else {
+        Err(io::Error::last_os_error())
+    }
 }
 
 /// A failed IPv4 bind means busy, as before. A host without IPv6 (no ::1,
@@ -297,6 +346,20 @@ mod tests {
                 "a listener on {addr} went unseen"
             );
         }
+    }
+
+    #[test]
+    fn the_connect_probe_sees_a_listener_a_bind_might_miss() {
+        let (_held, port) = listen_on(SocketAddr::from((Ipv4Addr::LOCALHOST, 0))).unwrap();
+        assert!(something_answers(port));
+        if ipv6_loopback() {
+            let (_held6, port6) = listen_on(SocketAddr::from((Ipv6Addr::UNSPECIFIED, 0))).unwrap();
+            assert!(something_answers(port6));
+        }
+        let free = listen_on(SocketAddr::from((Ipv4Addr::LOCALHOST, 0)))
+            .unwrap()
+            .1;
+        assert!(!something_answers(free));
     }
 
     #[test]
