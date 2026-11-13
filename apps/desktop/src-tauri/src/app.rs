@@ -207,7 +207,14 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     let root = paths::default_root(&app.path().data_dir()?, &app.path().local_data_dir()?);
     let layout = Layout::new(root.clone());
     layout.ensure()?;
-    let log = Arc::new(ShellLog::open(&layout.shell_log()));
+    // A .deb and an AppImage share this root. The single-instance plugin
+    // covers one identifier on one session bus; this lock covers the rest.
+    let Some((lock, log)) = lock_and_open_log(&layout)? else {
+        eprintln!("another SnapOtter is already running on this root");
+        app.exit(0);
+        return Ok(());
+    };
+    let log = Arc::new(log);
     log.line(&format!(
         "SnapOtter desktop {} starting",
         env!("CARGO_PKG_VERSION")
@@ -216,15 +223,6 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     // it in the binary for check-release-binary.sh (plan §1.5).
     if let Some(marker) = keys::FLEET_MARKER {
         log.line(marker);
-    }
-
-    // A .deb and an AppImage share this root. The single-instance plugin
-    // covers one identifier on one session bus; this lock covers the rest.
-    let lock = File::create(layout.shell_lock())?;
-    if lock.try_lock().is_err() {
-        log.line("another SnapOtter is already running on this root");
-        app.exit(0);
-        return Ok(());
     }
 
     let backend = backend::create(BackendContext {
@@ -378,6 +376,17 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         .name("supervisor".into())
         .spawn(move || Supervisor::new(parts).run())?;
     Ok(())
+}
+
+/// Takes the root's lock, then opens (and rotates) the shell log. None when
+/// another shell holds the lock: rotating first would move the running
+/// shell's log out from under it.
+fn lock_and_open_log(layout: &Layout) -> std::io::Result<Option<(File, ShellLog)>> {
+    let lock = File::create(layout.shell_lock())?;
+    if lock.try_lock().is_err() {
+        return Ok(None);
+    }
+    Ok(Some((lock, ShellLog::open(&layout.shell_log()))))
 }
 
 fn build_window(app: &AppHandle, log: Arc<ShellLog>) -> tauri::Result<()> {
@@ -664,5 +673,19 @@ mod tests {
         port.store(1349, Ordering::SeqCst);
         forget_port_unless_ready(&ShellState::Starting { cold: false }, &port);
         assert_eq!(port.load(Ordering::SeqCst), 0);
+    }
+    #[test]
+    fn a_second_shell_leaves_the_running_one_s_log_alone() {
+        let dir = tempfile::tempdir().unwrap();
+        let layout = Layout::new(dir.path().to_path_buf());
+        layout.ensure().unwrap();
+        let (_lock, log) = lock_and_open_log(&layout).unwrap().unwrap();
+        log.line("first shell");
+        assert!(lock_and_open_log(&layout).unwrap().is_none());
+        let rotated = layout.shell_log().with_extension("log.1");
+        assert!(!rotated.exists());
+        assert!(std::fs::read_to_string(layout.shell_log())
+            .unwrap()
+            .contains("first shell"));
     }
 }
