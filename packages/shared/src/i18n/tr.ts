@@ -6030,7 +6030,12 @@ export const tr: TranslationKeys = {
         "Dosya adları, dosya içerikleri veya kişisel bilgiler gönderilmez. Bunu daha sonra Ayarlar'dan değiştirebilirsiniz.",
       start: "Kurulumu başlat",
     },
-    notes: {},
+    notes: {
+      aiOnCpu:
+        "Mac'te yapay zekâ araçları işlemcide çalışır, bu yüzden ekran kartına göre daha yavaştır.",
+      timeMachine:
+        "SnapOtter'ın VM klasörü Time Machine'den hariç tutulur, bu yüzden kitaplığınız da yedeklenmez. Saklamak istediğiniz her şeyi indirin.",
+    },
     steps: {
       check: "Sistem denetimi",
       download: "İndirme",

@@ -6053,7 +6053,12 @@ export const nl: TranslationKeys = {
         "Er worden geen bestandsnamen, bestandsinhoud of persoonlijke gegevens verzonden. Je kunt dit later wijzigen in Instellingen.",
       start: "Installatie starten",
     },
-    notes: {},
+    notes: {
+      aiOnCpu:
+        "Op een Mac draaien AI-tools op de processor, dus ze zijn trager dan op een grafische kaart.",
+      timeMachine:
+        "De VM-map van SnapOtter is uitgesloten van Time Machine, dus ook je bibliotheek wordt niet geback-upt. Download alles wat je wilt bewaren.",
+    },
     steps: {
       check: "Systeemcontrole",
       download: "Downloaden",

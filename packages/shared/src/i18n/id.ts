@@ -6023,7 +6023,11 @@ export const id: TranslationKeys = {
         "Tidak ada nama file, isi file, atau data pribadi yang dikirim. Anda dapat mengubahnya nanti di Pengaturan.",
       start: "Mulai penyiapan",
     },
-    notes: {},
+    notes: {
+      aiOnCpu: "Di Mac, alat AI berjalan di prosesor, jadi lebih lambat daripada di kartu grafis.",
+      timeMachine:
+        "Folder VM SnapOtter dikecualikan dari Time Machine, jadi pustaka Anda juga tidak dicadangkan. Unduh apa pun yang ingin Anda simpan.",
+    },
     steps: {
       check: "Pemeriksaan sistem",
       download: "Unduh",

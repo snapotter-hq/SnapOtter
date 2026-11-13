@@ -5690,7 +5690,11 @@ export const zhCN: TranslationKeys = {
       analyticsHint: "不会发送文件名、文件内容或个人信息。你可以稍后在设置中更改。",
       start: "开始设置",
     },
-    notes: {},
+    notes: {
+      aiOnCpu: "在 Mac 上，AI 工具在处理器上运行，因此比在显卡上慢。",
+      timeMachine:
+        "SnapOtter 的 VM 文件夹已从 Time Machine 中排除，因此你的资料库也不会被备份。请下载你想保留的内容。",
+    },
     steps: {
       check: "系统检查",
       download: "下载",

@@ -5928,7 +5928,11 @@ export const ko: TranslationKeys = {
         "파일 이름, 파일 내용, 개인 정보는 전송되지 않습니다. 나중에 설정에서 변경할 수 있습니다.",
       start: "설정 시작",
     },
-    notes: {},
+    notes: {
+      aiOnCpu: "Mac에서는 AI 도구가 프로세서에서 실행되므로 그래픽 카드보다 느립니다.",
+      timeMachine:
+        "SnapOtter의 VM 폴더는 Time Machine에서 제외되므로 라이브러리도 백업되지 않습니다. 보관하려는 항목은 다운로드하세요.",
+    },
     steps: {
       check: "시스템 점검",
       download: "다운로드",

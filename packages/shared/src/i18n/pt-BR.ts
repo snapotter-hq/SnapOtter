@@ -6047,7 +6047,12 @@ export const ptBR: TranslationKeys = {
         "Nenhum nome de arquivo, conteúdo de arquivo ou dado pessoal é enviado. Você pode mudar isso depois em Configurações.",
       start: "Iniciar configuração",
     },
-    notes: {},
+    notes: {
+      aiOnCpu:
+        "No Mac, as ferramentas de IA rodam no processador, por isso são mais lentas do que em uma placa de vídeo.",
+      timeMachine:
+        "A pasta da VM do SnapOtter fica fora do Time Machine, então sua biblioteca também não entra no backup. Baixe tudo o que quiser guardar.",
+    },
     steps: {
       check: "Verificação do sistema",
       download: "Download",

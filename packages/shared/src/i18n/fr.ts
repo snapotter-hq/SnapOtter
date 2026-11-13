@@ -6072,7 +6072,12 @@ export const fr: TranslationKeys = {
         "Aucun nom de fichier, contenu de fichier ni donnée personnelle n'est envoyé. Vous pouvez modifier ce choix plus tard dans les Paramètres.",
       start: "Lancer la configuration",
     },
-    notes: {},
+    notes: {
+      aiOnCpu:
+        "Sur un Mac, les outils d'IA s'exécutent sur le processeur, ils sont donc plus lents que sur une carte graphique.",
+      timeMachine:
+        "Le dossier de la machine virtuelle de SnapOtter est exclu de Time Machine, donc votre bibliothèque n'est pas sauvegardée non plus. Téléchargez tout ce que vous voulez garder.",
+    },
     steps: {
       check: "Vérification du système",
       download: "Téléchargement",

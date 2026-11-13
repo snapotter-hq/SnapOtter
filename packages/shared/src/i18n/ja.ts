@@ -5976,7 +5976,12 @@ export const ja: TranslationKeys = {
         "ファイル名、ファイルの内容、個人情報は送信されません。この設定は後から設定画面で変更できます。",
       start: "セットアップを開始",
     },
-    notes: {},
+    notes: {
+      aiOnCpu:
+        "Mac では AI ツールはプロセッサーで動作するため、グラフィックカードより処理が遅くなります。",
+      timeMachine:
+        "SnapOtter の VM フォルダーは Time Machine の対象から除外されているため、ライブラリもバックアップされません。残しておきたいものはダウンロードしてください。",
+    },
     steps: {
       check: "システムチェック",
       download: "ダウンロード",

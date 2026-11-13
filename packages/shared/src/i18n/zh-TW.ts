@@ -5692,7 +5692,11 @@ export const zhTW: TranslationKeys = {
       analyticsHint: "不會傳送檔名、檔案內容或個人資料。您可以稍後在設定中變更。",
       start: "開始設定",
     },
-    notes: {},
+    notes: {
+      aiOnCpu: "在 Mac 上，AI 工具會在處理器上執行，因此比在顯示卡上慢。",
+      timeMachine:
+        "SnapOtter 的 VM 資料夾已從 Time Machine 排除，因此您的資料庫也不會備份。請下載您想保留的內容。",
+    },
     steps: {
       check: "系統檢查",
       download: "下載",

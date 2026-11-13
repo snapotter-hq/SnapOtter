@@ -6022,7 +6022,12 @@ export const sv: TranslationKeys = {
         "Inga filnamn, filinnehåll eller personuppgifter skickas. Du kan ändra detta senare i Inställningar.",
       start: "Starta installationen",
     },
-    notes: {},
+    notes: {
+      aiOnCpu:
+        "På en Mac körs AI-verktygen på processorn, så de är långsammare än på ett grafikkort.",
+      timeMachine:
+        "SnapOtters VM-mapp är undantagen från Time Machine, så ditt bibliotek säkerhetskopieras inte heller. Ladda ner allt du vill behålla.",
+    },
     steps: {
       check: "Systemkontroll",
       download: "Nedladdning",

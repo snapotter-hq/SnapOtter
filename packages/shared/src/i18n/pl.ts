@@ -6051,7 +6051,12 @@ export const pl: TranslationKeys = {
         "Nie są wysyłane nazwy plików, zawartość plików ani dane osobowe. Możesz to zmienić później w Ustawieniach.",
       start: "Rozpocznij konfigurację",
     },
-    notes: {},
+    notes: {
+      aiOnCpu:
+        "Na Macu narzędzia AI działają na procesorze, więc są wolniejsze niż na karcie graficznej.",
+      timeMachine:
+        "Folder maszyny wirtualnej SnapOtter jest wykluczony z Time Machine, więc biblioteka też nie jest archiwizowana. Pobierz wszystko, co chcesz zachować.",
+    },
     steps: {
       check: "Kontrola systemu",
       download: "Pobieranie",

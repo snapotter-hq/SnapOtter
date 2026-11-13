@@ -6002,7 +6002,12 @@ export const vi: TranslationKeys = {
         "Không gửi tên tệp, nội dung tệp hay thông tin cá nhân. Bạn có thể thay đổi điều này sau trong Cài đặt.",
       start: "Bắt đầu thiết lập",
     },
-    notes: {},
+    notes: {
+      aiOnCpu:
+        "Trên máy Mac, các công cụ AI chạy trên bộ xử lý nên chậm hơn so với chạy trên card đồ họa.",
+      timeMachine:
+        "Thư mục VM của SnapOtter bị loại khỏi Time Machine nên thư viện của bạn cũng không được sao lưu. Hãy tải xuống mọi thứ bạn muốn giữ lại.",
+    },
     steps: {
       check: "Kiểm tra hệ thống",
       download: "Tải xuống",

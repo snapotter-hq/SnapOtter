@@ -6051,7 +6051,12 @@ export const it: TranslationKeys = {
         "Non vengono inviati nomi di file, contenuti dei file o dati personali. Puoi cambiare questa scelta più tardi nelle Impostazioni.",
       start: "Avvia la configurazione",
     },
-    notes: {},
+    notes: {
+      aiOnCpu:
+        "Su un Mac gli strumenti di IA girano sul processore, quindi sono più lenti che su una scheda grafica.",
+      timeMachine:
+        "La cartella della VM di SnapOtter è esclusa da Time Machine, quindi nemmeno la tua libreria viene salvata nel backup. Scarica tutto ciò che vuoi conservare.",
+    },
     steps: {
       check: "Controllo del sistema",
       download: "Download",

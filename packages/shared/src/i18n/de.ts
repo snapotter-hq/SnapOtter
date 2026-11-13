@@ -6092,7 +6092,12 @@ export const de: TranslationKeys = {
         "Es werden keine Dateinamen, Dateiinhalte oder persönlichen Daten gesendet. Sie können das später in den Einstellungen ändern.",
       start: "Einrichtung starten",
     },
-    notes: {},
+    notes: {
+      aiOnCpu:
+        "Auf einem Mac laufen KI-Werkzeuge auf dem Prozessor und sind daher langsamer als auf einer Grafikkarte.",
+      timeMachine:
+        "Der VM-Ordner von SnapOtter ist von Time Machine ausgeschlossen, daher wird auch Ihre Bibliothek nicht gesichert. Laden Sie alles herunter, was Sie behalten möchten.",
+    },
     steps: {
       check: "Systemprüfung",
       download: "Herunterladen",
