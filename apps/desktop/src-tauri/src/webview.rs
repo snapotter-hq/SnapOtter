@@ -28,6 +28,14 @@ pub fn is_bundled_page(url: &Url) -> bool {
     }
 }
 
+/// The bundled page, or in a dev build (`dev_url` set) the Vite server it
+/// comes from. The one test for "is this our own page", used by navigation
+/// and by the command guard.
+pub fn is_bundled(url: &Url, dev_url: Option<&Url>) -> bool {
+    is_bundled_page(url)
+        || dev_url.is_some_and(|dev| dev.origin() == url.origin() && dev.origin().is_tuple())
+}
+
 fn is_app_origin(url: &Url, app_port: Option<u16>) -> bool {
     url.scheme() == "http"
         && matches!(url.host_str(), Some("127.0.0.1") | Some("localhost"))

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-repair-runtime"
+description = "Enables the repair_runtime command without any pre-configured scope."
+commands.allow = ["repair_runtime"]
+
+[[permission]]
+identifier = "deny-repair-runtime"
+description = "Denies the repair_runtime command without any pre-configured scope."
+commands.deny = ["repair_runtime"]

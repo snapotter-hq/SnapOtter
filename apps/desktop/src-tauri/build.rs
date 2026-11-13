@@ -18,10 +18,13 @@ const KEYS: &str = "../../../docker/desktop/release-keys.json";
 const HOSTING: &str = "../../../docker/desktop/runtime-hosting.json";
 const TARGET: &str = "runtime-target.json";
 
+include!("src/command_names.rs");
+
 fn main() {
     println!("cargo:rerun-if-changed={KEYS}");
     println!("cargo:rerun-if-changed={HOSTING}");
     println!("cargo:rerun-if-changed={TARGET}");
+    println!("cargo:rerun-if-changed=src/command_names.rs");
     println!("cargo:rerun-if-env-changed=SNAPOTTER_RELEASE_BUILD");
 
     let release = match env::var("SNAPOTTER_RELEASE_BUILD").as_deref() {
@@ -72,7 +75,13 @@ fn main() {
     )
     .unwrap();
 
-    tauri_build::build();
+    // Declaring the app's commands makes Tauri check the ACL for every call,
+    // local ones included, so only the capability's allow-* grants reach them.
+    tauri_build::try_build(
+        tauri_build::Attributes::new()
+            .app_manifest(tauri_build::AppManifest::new().commands(COMMANDS)),
+    )
+    .expect("tauri-build failed");
 }
 
 /// None when the file doesn't exist; a file that exists must be JSON.

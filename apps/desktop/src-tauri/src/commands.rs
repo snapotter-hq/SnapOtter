@@ -1,7 +1,9 @@
-//! Commands the bundled setup page calls. The runtime's origin gets no
-//! capability, so these are reachable only from the bundled page (spec §3.2
-//! control 6): Tauri checks the ACL for every IPC call from a non-local
-//! origin, and capabilities/default.json grants nothing remote.
+//! Commands the bundled setup page calls (spec §3.2 control 6). Two layers
+//! keep the runtime's origin away from them: the ACL (build.rs declares the
+//! app's commands and capabilities/default.json grants them to the local
+//! origin only, with no `remote` entry), and `guard`, which every command
+//! runs first and which refuses unless the calling webview is on the
+//! bundled page.
 
 use std::fs::File;
 use std::sync::atomic::AtomicBool;
@@ -9,13 +11,14 @@ use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex};
 
 use serde::Deserialize;
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, Manager, State, Url, Webview};
 
 use crate::app::{MenuItems, ShellLog};
 use crate::diagnostics::{render_report, ReportInput, Scrubber};
 use crate::paths::Layout;
 use crate::state::ShellState;
 use crate::supervisor::Command;
+use crate::webview;
 
 /// Labels and messages the Rust side shows, sent by the page in the user's
 /// language (all text lives in packages/shared/src/i18n, desktop.*).
@@ -70,49 +73,87 @@ fn send(state: &AppState, cmd: Command) {
     }
 }
 
-#[tauri::command]
-pub fn get_state(state: State<'_, AppState>) -> ShellState {
-    state.state.lock().unwrap().clone()
+/// Whether a command may run for a webview showing `url` (None when the URL
+/// can't be read).
+fn caller_allowed(url: Option<&Url>, dev_url: Option<&Url>) -> bool {
+    url.is_some_and(|u| webview::is_bundled(u, dev_url))
+}
+
+/// Refuses a command unless the caller is the bundled page. The URL is not
+/// logged: the runtime's session URL holds the token.
+fn guard(webview: &Webview) -> Result<(), String> {
+    if caller_allowed(webview.url().ok().as_ref(), crate::app::dev_url()) {
+        return Ok(());
+    }
+    if let Some(state) = webview.try_state::<AppState>() {
+        state
+            .log
+            .line("refused a command from a page that isn't the bundled one");
+    }
+    Err("not allowed from this page".into())
 }
 
 #[tauri::command]
-pub fn start_setup(analytics: bool, state: State<'_, AppState>) {
+pub fn get_state(webview: Webview, state: State<'_, AppState>) -> Result<ShellState, String> {
+    guard(&webview)?;
+    Ok(state.state.lock().unwrap().clone())
+}
+
+#[tauri::command]
+pub fn start_setup(
+    analytics: bool,
+    webview: Webview,
+    state: State<'_, AppState>,
+) -> Result<(), String> {
+    guard(&webview)?;
     send(&state, Command::StartSetup { analytics });
+    Ok(())
 }
 
 #[tauri::command]
-pub fn retry(state: State<'_, AppState>) {
+pub fn retry(webview: Webview, state: State<'_, AppState>) -> Result<(), String> {
+    guard(&webview)?;
     send(&state, Command::Retry);
+    Ok(())
 }
 
 #[tauri::command]
-pub fn repair_runtime(state: State<'_, AppState>) {
+pub fn repair_runtime(webview: Webview, state: State<'_, AppState>) -> Result<(), String> {
+    guard(&webview)?;
     send(&state, Command::Repair);
+    Ok(())
 }
 
 #[tauri::command]
-pub fn run_prereq(state: State<'_, AppState>) {
+pub fn run_prereq(webview: Webview, state: State<'_, AppState>) -> Result<(), String> {
+    guard(&webview)?;
     send(&state, Command::RunPrereq);
+    Ok(())
 }
 
 #[tauri::command]
-pub fn use_new_port(state: State<'_, AppState>) {
+pub fn use_new_port(webview: Webview, state: State<'_, AppState>) -> Result<(), String> {
+    guard(&webview)?;
     send(&state, Command::UseNewPort);
+    Ok(())
 }
 
 #[tauri::command]
-pub fn open_app(state: State<'_, AppState>) {
+pub fn open_app(webview: Webview, state: State<'_, AppState>) -> Result<(), String> {
+    guard(&webview)?;
     send(&state, Command::OpenApp);
+    Ok(())
 }
 
 #[tauri::command]
-pub fn copy_diagnostics(state: State<'_, AppState>) -> String {
+pub fn copy_diagnostics(webview: Webview, state: State<'_, AppState>) -> Result<String, String> {
+    guard(&webview)?;
     let summary = state.state.lock().unwrap().summary();
     let mut scrubber = Scrubber::from_env();
     if let Some(session) = state.session.lock().unwrap().as_deref() {
         scrubber = scrubber.with_secret(session);
     }
-    render_report(
+    Ok(render_report(
         &ReportInput {
             shell_version: env!("CARGO_PKG_VERSION"),
             runtime_version: Some(state.facts.runtime_version.as_str()),
@@ -123,19 +164,89 @@ pub fn copy_diagnostics(state: State<'_, AppState>) -> String {
             shell_log: &state.layout.shell_log(),
         },
         &scrubber,
-    )
+    ))
 }
 
 #[tauri::command]
-pub fn set_native_strings(strings: NativeStrings, app: AppHandle, state: State<'_, AppState>) {
+pub fn set_native_strings(
+    strings: NativeStrings,
+    app: AppHandle,
+    webview: Webview,
+    state: State<'_, AppState>,
+) -> Result<(), String> {
+    guard(&webview)?;
     if let Some(items) = app.try_state::<MenuItems>() {
         let _ = items.quit.set_text(&strings.quit);
         let _ = items.diagnostics.set_text(&strings.diagnostics);
     }
     *state.native.lock().unwrap() = strings;
+    Ok(())
 }
 
 #[tauri::command]
-pub fn quit_app(app: AppHandle) {
+pub fn quit_app(app: AppHandle, webview: Webview) -> Result<(), String> {
+    guard(&webview)?;
     crate::app::begin_quit(&app);
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    include!("command_names.rs");
+
+    fn u(s: &str) -> Url {
+        Url::parse(s).unwrap()
+    }
+
+    #[test]
+    fn only_the_bundled_page_may_call_a_command() {
+        assert!(caller_allowed(
+            Some(&u("tauri://localhost/index.html")),
+            None
+        ));
+        let runtime = u("http://127.0.0.1:1349/__desktop/session?t=x");
+        assert!(!caller_allowed(Some(&runtime), None));
+        assert!(!caller_allowed(Some(&u("http://localhost:1349/")), None));
+        assert!(!caller_allowed(Some(&u("https://evil.example/")), None));
+        assert!(!caller_allowed(Some(&u("tauri://evil.example/")), None));
+        assert!(!caller_allowed(Some(&u("about:blank")), None));
+        // A webview whose URL can't be read is refused.
+        assert!(!caller_allowed(None, None));
+    }
+
+    #[test]
+    fn the_dev_server_may_call_commands_only_in_a_dev_build() {
+        let dev = u("http://localhost:5174");
+        let page = u("http://localhost:5174/index.html");
+        assert!(caller_allowed(Some(&page), Some(&dev)));
+        assert!(!caller_allowed(Some(&page), None));
+        assert!(!caller_allowed(
+            Some(&u("http://localhost:1349/")),
+            Some(&dev)
+        ));
+    }
+
+    #[test]
+    fn the_capability_grants_every_command_to_the_bundled_page_only() {
+        let cap: serde_json::Value =
+            serde_json::from_str(include_str!("../capabilities/default.json")).unwrap();
+        assert!(
+            cap.get("remote").is_none(),
+            "no remote origin gets a capability"
+        );
+        let granted: Vec<&str> = cap["permissions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|p| p.as_str())
+            .filter(|p| p.starts_with("allow-"))
+            .collect();
+        let wanted: Vec<String> = COMMANDS
+            .iter()
+            .map(|c| format!("allow-{}", c.replace('_', "-")))
+            .collect();
+        assert_eq!(granted, wanted);
+    }
 }

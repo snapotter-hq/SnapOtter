@@ -1,0 +1,22 @@
+{
+  "mainBinaryName": "snapotter",
+  "bundle": {
+    "resources": {
+      "linux/bwrap": "linux/bwrap",
+      "linux/install-sandbox.sh": "linux/install-sandbox.sh"
+    },
+    "linux": {
+      "deb": {
+        "depends": ["libselinux1", "libcap2"],
+        "files": {
+          "/usr/lib/snapotter/bwrap": "linux/bwrap",
+          "/etc/apparmor.d/snapotter-bwrap": "linux/snapotter-bwrap.apparmor"
+        },
+        "postInstallScript": "linux/deb-postinst.sh",
+        "preRemoveScript": "linux/deb-prerm.sh",
+        "desktopTemplate": "linux/snapotter.desktop"
+      },
+      "appimage": { "bundleMediaFramework": false }
+    }
+  }
+}

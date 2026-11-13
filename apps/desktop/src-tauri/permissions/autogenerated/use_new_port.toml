@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-use-new-port"
+description = "Enables the use_new_port command without any pre-configured scope."
+commands.allow = ["use_new_port"]
+
+[[permission]]
+identifier = "deny-use-new-port"
+description = "Denies the use_new_port command without any pre-configured scope."
+commands.deny = ["use_new_port"]

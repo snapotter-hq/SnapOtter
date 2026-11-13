@@ -24,6 +24,10 @@ const CHILD_PID_TIMEOUT: Duration = Duration::from_secs(20);
 /// killed too (--die-with-parent then takes the init down).
 const KILL_WAIT: Duration = Duration::from_secs(5);
 const POLL: Duration = Duration::from_millis(50);
+/// launch.env is written whole into a pipe before bwrap starts, so it must
+/// fit the pipe's buffer (64 KiB by default, less under a tight
+/// pipe-user-pages-soft) or the write blocks forever. A real one is a few KiB.
+const MAX_ENV_BYTES: usize = 32 * 1024;
 
 fn os_err(code: &'static str, e: io::Error) -> BackendError {
     BackendError::new(code, e.to_string())
@@ -49,6 +53,49 @@ fn high_copy(fd: &OwnedFd) -> io::Result<OwnedFd> {
     }
     // SAFETY: `n` is a fresh descriptor that nothing else owns.
     Ok(unsafe { OwnedFd::from_raw_fd(n) })
+}
+
+/// Descriptors from here up are neither stdio nor the two pipes.
+const FIRST_STRAY_FD: libc::c_uint = 5;
+
+/// The soft RLIMIT_NOFILE, read before fork for cloexec_from's fallback.
+fn open_fd_limit() -> libc::c_uint {
+    let mut lim = libc::rlimit {
+        rlim_cur: 0,
+        rlim_max: 0,
+    };
+    // SAFETY: getrlimit fills `lim` when it returns 0.
+    if unsafe { libc::getrlimit(libc::RLIMIT_NOFILE, &mut lim) } != 0 {
+        return 65_536;
+    }
+    // RLIM_INFINITY would make the fallback loop run for hours; no kernel
+    // default allows more than 2^20 descriptors.
+    libc::c_uint::try_from(lim.rlim_cur.min(1 << 20)).unwrap_or(1 << 20)
+}
+
+/// Marks every descriptor from `first` up close-on-exec, so a stray one a
+/// library left inheritable never reaches the sandbox. Close-on-exec rather
+/// than close: std's own exec-error pipe must stay open until exec, or a
+/// failed exec would look like a successful one. Runs between fork and exec,
+/// so only async-signal-safe calls.
+fn cloexec_from(first: libc::c_uint, limit: libc::c_uint) {
+    // SAFETY: close_range(2) with CLOSE_RANGE_CLOEXEC only sets flags.
+    let done = unsafe {
+        libc::syscall(
+            libc::SYS_close_range,
+            first,
+            libc::c_uint::MAX,
+            libc::CLOSE_RANGE_CLOEXEC,
+        )
+    } == 0;
+    if done {
+        return;
+    }
+    // Kernels before 5.11 lack the flag (ENOSYS or EINVAL): set it one by one.
+    for fd in first..limit {
+        // SAFETY: F_SETFD on a descriptor that may not exist just fails.
+        unsafe { libc::fcntl(fd as RawFd, libc::F_SETFD, libc::FD_CLOEXEC) };
+    }
 }
 
 /// Field 22 of /proc/<pid>/stat, so a recycled PID isn't mistaken for ours.
@@ -109,10 +156,19 @@ pub fn spawn(
     pid_file: &Path,
 ) -> Result<LinuxHandle, BackendError> {
     let start_err = |e| os_err("sandbox_start_failed", e);
+    if env_sh.len() > MAX_ENV_BYTES {
+        return Err(BackendError::new(
+            "sandbox_start_failed",
+            format!(
+                "the launch environment is {} bytes, over the 32 KiB limit",
+                env_sh.len()
+            ),
+        ));
+    }
     let (status_r, status_w) = cloexec_pipe().map_err(start_err)?;
     let (env_r, env_w) = cloexec_pipe().map_err(start_err)?;
-    // A few KiB, far under a pipe's 64 KiB buffer, so this can't block before
-    // bwrap reads it. Dropping the File closes the write end.
+    // At most MAX_ENV_BYTES, so this can't block before bwrap reads it.
+    // Dropping the File closes the write end.
     File::from(env_w)
         .write_all(env_sh.as_bytes())
         .map_err(start_err)?;
@@ -143,13 +199,16 @@ pub fn spawn(
         .stdout(out)
         .stderr(err)
         .process_group(0);
-    // SAFETY: only dup2, which is async-signal-safe, runs between fork and
-    // exec. dup2 clears close-on-exec on the new descriptor.
+    let fd_limit = open_fd_limit();
+    // SAFETY: only dup2, close_range and fcntl, which are async-signal-safe,
+    // run between fork and exec. dup2 clears close-on-exec on the new
+    // descriptor.
     unsafe {
         cmd.pre_exec(move || {
             if libc::dup2(sw, STATUS_FD) < 0 || libc::dup2(er, ENV_FD) < 0 {
                 return Err(io::Error::last_os_error());
             }
+            cloexec_from(FIRST_STRAY_FD, fd_limit);
             Ok(())
         });
     }
@@ -307,14 +366,17 @@ pub(crate) mod tests_support {
             .into_owned()
     }
 
-    /// The sandbox's PID namespace, from the bwrap PID in `pid_file`: with
+    /// The sandbox's init, from the bwrap PID in `pid_file`: with
     /// --as-pid-1, bwrap's one child is the init.
-    pub fn pid_namespace_of_child(pid_file: &Path) -> String {
+    pub fn init_pid(pid_file: &Path) -> u32 {
         let text = fs::read_to_string(pid_file).unwrap();
         let bwrap: u32 = text.split_whitespace().next().unwrap().parse().unwrap();
         let children = fs::read_to_string(format!("/proc/{bwrap}/task/{bwrap}/children")).unwrap();
-        let init: u32 = children.split_whitespace().next().unwrap().parse().unwrap();
-        pid_namespace(init)
+        children.split_whitespace().next().unwrap().parse().unwrap()
+    }
+
+    pub fn pid_namespace_of_child(pid_file: &Path) -> String {
+        pid_namespace(init_pid(pid_file))
     }
 
     /// Every PID whose PID namespace is `ns`.
@@ -342,9 +404,18 @@ mod tests {
 
     /// A bwrap that can make user namespaces here: on ubuntu_gpu, the .deb's
     /// /usr/lib/snapotter/bwrap or the AppImage helper's
-    /// /usr/local/lib/snapotter/bwrap.
+    /// /usr/local/lib/snapotter/bwrap. Under CI the real-sandbox tests must
+    /// run, so a missing SNAPOTTER_TEST_BWRAP fails them instead of passing.
     fn test_bwrap() -> Option<PathBuf> {
-        let p = PathBuf::from(std::env::var_os("SNAPOTTER_TEST_BWRAP")?);
+        let Some(p) = std::env::var_os("SNAPOTTER_TEST_BWRAP") else {
+            let ci = std::env::var("CI").unwrap_or_default();
+            assert!(
+                matches!(ci.as_str(), "" | "0" | "false"),
+                "CI={ci} but SNAPOTTER_TEST_BWRAP is unset: the real-sandbox tests would pass without running"
+            );
+            return None;
+        };
+        let p = PathBuf::from(p);
         assert!(
             select::probe(&p),
             "SNAPOTTER_TEST_BWRAP={} can't build a sandbox",
@@ -552,5 +623,95 @@ mod tests {
         assert!(sleeper.try_wait().unwrap().is_none());
         sleeper.kill().unwrap();
         let _ = sleeper.wait();
+    }
+    /// The descriptors `/usr/bin/ls /proc/$$/fd` printed: the shell's own,
+    /// since ls is a separate process and `; :` stops sh from exec'ing it.
+    fn listed_fds(log: &Path) -> Vec<String> {
+        fs::read_to_string(log)
+            .unwrap_or_default()
+            .lines()
+            .take_while(|l| *l != "started")
+            .filter(|l| !l.is_empty() && l.bytes().all(|b| b.is_ascii_digit()))
+            .map(str::to_string)
+            .collect()
+    }
+
+    #[test]
+    fn only_stdio_and_the_two_pipes_reach_bwrap() {
+        let dir = tempfile::tempdir().unwrap();
+        // A stray descriptor without close-on-exec, as a library might leave.
+        let stray = File::open("/dev/null").unwrap();
+        // SAFETY: clears FD_CLOEXEC on a descriptor this test owns.
+        assert_eq!(
+            unsafe { libc::fcntl(stray.as_raw_fd(), libc::F_SETFD, 0) },
+            0
+        );
+        let log = dir.path().join("runtime.log");
+        let _ = spawn(
+            Path::new("/bin/sh"),
+            &["-c".into(), "/usr/bin/ls /proc/$$/fd; :".into()],
+            "",
+            &log,
+            &dir.path().join("runtime.pid"),
+        );
+        drop(stray);
+        assert_eq!(listed_fds(&log), ["0", "1", "2", "3", "4"]);
+    }
+
+    #[test]
+    fn the_sandbox_gets_no_stray_descriptors() {
+        let Some(bwrap) = test_bwrap() else {
+            return eprintln!("skipped: SNAPOTTER_TEST_BWRAP unset");
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let stray = File::open("/dev/null").unwrap();
+        // SAFETY: clears FD_CLOEXEC on a descriptor this test owns.
+        assert_eq!(
+            unsafe { libc::fcntl(stray.as_raw_fd(), libc::F_SETFD, 0) },
+            0
+        );
+        let (mut h, log) = start(
+            dir.path(),
+            &bwrap,
+            "/usr/bin/ls /proc/$$/fd; echo started; while :; do /usr/bin/sleep 0.1; done",
+        );
+        drop(stray);
+        wait_for_log(&log, "started");
+        let fds = listed_fds(&log);
+        assert!(fds.len() >= 3 && fds[..3] == ["0", "1", "2"], "{fds:?}");
+        assert!(
+            fds[3..].iter().all(|f| f == "3" || f == "4"),
+            "only 0-2 (and bwrap's 3/4) belong in the sandbox: {fds:?}"
+        );
+        h.stop(Duration::from_secs(5)).unwrap();
+    }
+
+    #[test]
+    fn a_launch_env_over_32_kib_is_refused_before_bwrap_starts() {
+        let dir = tempfile::tempdir().unwrap();
+        let log = dir.path().join("runtime.log");
+        let e = spawn(
+            Path::new("/bin/sh"),
+            &["-c".into(), "echo ran".into()],
+            &"x".repeat(32 * 1024 + 1),
+            &log,
+            &dir.path().join("runtime.pid"),
+        )
+        .err()
+        .unwrap();
+        assert_eq!(e.code, "sandbox_start_failed");
+        assert!(e.detail.contains("32 KiB"), "{}", e.detail);
+        assert!(!fs::read_to_string(&log).unwrap_or_default().contains("ran"));
+        // At the limit it goes ahead (and /bin/true then reports no child).
+        let e = spawn(
+            Path::new("/bin/true"),
+            &[],
+            &"x".repeat(32 * 1024),
+            &log,
+            &dir.path().join("runtime.pid"),
+        )
+        .err()
+        .unwrap();
+        assert!(!e.detail.contains("32 KiB"), "{}", e.detail);
     }
 }

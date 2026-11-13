@@ -1,0 +1,62 @@
+import { readFileSync, statSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const D = resolve(import.meta.dirname, "../../../apps/desktop");
+const read = (p: string) => readFileSync(resolve(D, p), "utf8");
+const linuxConf = JSON.parse(read("src-tauri/tauri.linux.conf.json"));
+const baseConf = JSON.parse(read("src-tauri/tauri.conf.json"));
+
+describe("Linux packaging", () => {
+  it("installs bwrap and its profile at the paths the profile and the shell name", () => {
+    expect(linuxConf.bundle.linux.deb.files).toEqual({
+      "/usr/lib/snapotter/bwrap": "linux/bwrap",
+      "/etc/apparmor.d/snapotter-bwrap": "linux/snapotter-bwrap.apparmor",
+    });
+    expect(read("src-tauri/linux/snapotter-bwrap.apparmor")).toContain(
+      "profile snapotter-bwrap /usr/lib/snapotter/bwrap ",
+    );
+    expect(read("src-tauri/src/backend/linux/select.rs")).toContain('"/usr/lib/snapotter/bwrap"');
+  });
+
+  it("loads the profile on install and unloads it on removal", () => {
+    expect(read("src-tauri/linux/deb-postinst.sh")).toContain(
+      "apparmor_parser -r -W /etc/apparmor.d/snapotter-bwrap",
+    );
+    expect(read("src-tauri/linux/deb-prerm.sh")).toContain(
+      "apparmor_parser -R /etc/apparmor.d/snapotter-bwrap",
+    );
+  });
+
+  it("ships the AppImage helper and its bwrap as resources", () => {
+    expect(linuxConf.bundle.resources).toEqual({
+      "linux/bwrap": "linux/bwrap",
+      "linux/install-sandbox.sh": "linux/install-sandbox.sh",
+    });
+  });
+
+  it("names the binary and window class snapotter (spec §7.2)", () => {
+    expect(linuxConf.mainBinaryName).toBe("snapotter");
+    expect(read("src-tauri/linux/snapotter.desktop")).toMatch(/^StartupWMClass=snapotter$/mu);
+  });
+
+  it("keeps OS-specific bundle settings out of the shared config", () => {
+    expect(baseConf.bundle.linux).toBeUndefined();
+    expect(baseConf.bundle.macOS).toBeUndefined();
+    expect(baseConf.bundle.windows).toBeUndefined();
+    expect(baseConf.app.windows).toEqual([]);
+  });
+
+  it("fails a build whose AppImage runtime isn't static, and checks release bundles for test hooks", () => {
+    const build = read("scripts/build-linux.sh");
+    expect(build).toContain("grep -c INTERP");
+    expect(build).toContain("check-release-binary.sh");
+    for (const s of [
+      "scripts/build-linux.sh",
+      "scripts/stage-bwrap.sh",
+      "scripts/check-release-binary.sh",
+    ]) {
+      expect(statSync(resolve(D, s)).mode & 0o111, s).not.toBe(0);
+    }
+  });
+});
