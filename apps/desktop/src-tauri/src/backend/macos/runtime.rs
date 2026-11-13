@@ -603,8 +603,8 @@ while True:
     }
 
     impl Rig {
-        /// A data root with a space in it, as in "Application Support", and
-        /// the two fake sidecars.
+        /// A data root whose run dir stays under it (no byte that needs URL
+        /// escaping, see layout::url_path_safe), and the two fake sidecars.
         fn new(name: &str) -> Rig {
             let base = scratch_dir(name);
             let sidecars = base.join("bin");
@@ -614,7 +614,7 @@ while True:
                 fs::write(&path, text).unwrap();
                 fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).unwrap();
             }
-            let vm = MacVm::new(&base.join("A B"), sidecars.clone());
+            let vm = MacVm::new(&base.join("A_B"), sidecars.clone());
             assert!(
                 vm.layout().run.starts_with(&base),
                 "the test's run dir must not fall back to the shared /tmp one"

@@ -261,7 +261,7 @@ mod tests {
     const PORT: u16 = 41359;
 
     /// A backend over the fake vfkit and gvproxy from runtime.rs's tests, with
-    /// a space in the data root as in "Application Support".
+    /// a data root whose run dir stays under it (layout::url_path_safe).
     fn rig(name: &str) -> (PathBuf, MacBackend) {
         let base = scratch_dir(name);
         let sidecars = base.join("bin");
@@ -271,7 +271,7 @@ mod tests {
             fs::write(&path, text).unwrap();
             fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).unwrap();
         }
-        let backend = MacBackend::with_parts(base.join("A B"), sidecars, None);
+        let backend = MacBackend::with_parts(base.join("A_B"), sidecars, None);
         assert!(backend.vm.layout().run.starts_with(&base));
         (base, backend)
     }

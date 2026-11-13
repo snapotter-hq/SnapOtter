@@ -21,11 +21,13 @@ impl VmLayout {
     pub fn new(data_root: &Path, uid: u32) -> Self {
         let root = data_root.join("vm");
         let preferred = root.join("run");
-        let run = if longest_socket_path(&preferred) <= SOCKET_PATH_MAX {
+        let run = if longest_socket_path(&preferred) <= SOCKET_PATH_MAX && url_path_safe(&preferred)
+        {
             preferred
         } else {
-            // Short enough for any socket name. ensure_private_dir refuses it
-            // unless this user owns it, so another account can't plant it first.
+            // Short enough for any socket name and needs no escaping.
+            // ensure_private_dir refuses it unless this user owns it, so
+            // another account can't plant it first.
             PathBuf::from(format!("/tmp/snapotter-{uid}"))
         };
         Self { root, run }
@@ -112,6 +114,16 @@ pub fn longest_socket_path(run: &Path) -> usize {
         .unwrap_or(0)
 }
 
+/// True when Go's url.URL.EscapedPath() returns `path` unchanged. vfkit v0.6.4
+/// binds its vsock socket at the escaped form of socketURL (pkg/vf/vsock.go,
+/// connectVsock), so under "Application Support" it binds ".../Application%20Support/..."
+/// and fails; the socket dir must need no escaping at all (Task 13, 2026-11-13).
+pub fn url_path_safe(path: &Path) -> bool {
+    path.to_string_lossy()
+        .bytes()
+        .all(|b| b.is_ascii_alphanumeric() || b"-_.~$&+,/:;=@".contains(&b))
+}
+
 /// A unix:// URL for gvproxy and vfkit, which parse it with Go's url.Parse and
 /// open its unescaped path. "Application Support" has a space.
 pub fn unix_url(scheme: &str, path: &Path) -> String {
@@ -171,7 +183,7 @@ mod tests {
     }
 
     #[test]
-    fn a_normal_home_keeps_everything_under_vm() {
+    fn a_normal_home_keeps_the_disks_under_vm_and_the_run_dir_in_tmp() {
         let l = VmLayout::new(
             Path::new("/Users/sam/Library/Application Support/SnapOtter"),
             501,
@@ -180,15 +192,43 @@ mod tests {
             l.root,
             PathBuf::from("/Users/sam/Library/Application Support/SnapOtter/vm")
         );
-        assert_eq!(l.run, l.root.join("run"));
+        // The space in "Application Support" would break vfkit's vsock socket.
+        assert_eq!(l.run, PathBuf::from("/tmp/snapotter-501"));
         assert_eq!(
             l.rootfs("2.3.0-r1"),
             l.root.join("runtimes/2.3.0-r1/rootfs.img")
         );
         assert_eq!(l.data_img(), l.root.join("data.img"));
         assert_eq!(l.swap_img(), l.root.join("swap.img"));
+        assert_eq!(
+            l.socket("control.sock"),
+            PathBuf::from("/tmp/snapotter-501/control.sock")
+        );
+        assert_eq!(l.env_img(), PathBuf::from("/tmp/snapotter-501/env.img"));
+    }
+
+    #[test]
+    fn a_root_without_escapable_bytes_keeps_run_under_vm() {
+        let l = VmLayout::new(Path::new("/Users/sam/SnapOtter"), 501);
+        assert_eq!(l.run, PathBuf::from("/Users/sam/SnapOtter/vm/run"));
         assert_eq!(l.socket("control.sock"), l.root.join("run/control.sock"));
-        assert_eq!(l.env_img(), l.root.join("run/env.img"));
+    }
+
+    #[test]
+    fn url_path_safe_matches_go_escaped_path() {
+        assert!(url_path_safe(Path::new("/Users/sam/x-y_z.~$&+,:;=@/a")));
+        for bad in [
+            "/a b",
+            "/a%b",
+            "/a#b",
+            "/a?b",
+            "/a(b",
+            "/a!b",
+            "/a'b",
+            "/caf\u{e9}",
+        ] {
+            assert!(!url_path_safe(Path::new(bad)), "{bad}");
+        }
     }
 
     #[test]
