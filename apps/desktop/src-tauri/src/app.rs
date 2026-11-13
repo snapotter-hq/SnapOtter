@@ -144,8 +144,8 @@ pub fn run() {
             }
             // Windows' RunOnce resume after a WSL install (Plan 5) found
             // this shell already open: check the prerequisites again, as
-            // Retry does. A first launch needs nothing, since every launch
-            // starts with cleanup_stale and the checks.
+            // Retry does. A first launch from that entry is setup()'s
+            // (resume_setup).
             if wants_resume(&args) {
                 if let Some(st) = app.try_state::<AppState>() {
                     commands::send(&st, supervisor::Command::Retry);
@@ -376,6 +376,10 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
             Box::new(move |line| log.line(line))
         },
     };
+    let resume_with = resume_setup(
+        &std::env::args().collect::<Vec<_>>(),
+        cfg.analytics_first_boot,
+    );
     let parts = Parts {
         backend,
         source: Box::new(RemoteSource::new(source.clone())),
@@ -394,6 +398,15 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     std::thread::Builder::new()
         .name("supervisor".into())
         .spawn(move || Supervisor::new(parts).run())?;
+    if let Some(analytics) = resume_with {
+        // Queued before the supervisor reads its channel, and run() has
+        // reached NeedsSetup by then (StartSetup is ignored in any other
+        // state, so an installed runtime still just boots).
+        commands::send(
+            &app.state::<AppState>(),
+            supervisor::Command::StartSetup { analytics },
+        );
+    }
     Ok(())
 }
 
@@ -522,6 +535,14 @@ const WRY_DEFAULT_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartSc
 /// Whether a second launch came from the RunOnce resume entry.
 fn wants_resume(args: &[String]) -> bool {
     args.iter().skip(1).any(|a| a == "--resume-setup")
+}
+
+/// A first launch from the RunOnce entry (Windows' restart after a WSL
+/// install, Plan 5) carries on with the setup the user already started,
+/// with the analytics choice they made, instead of showing setup's first
+/// card again. None when there's nothing to carry on with.
+fn resume_setup(args: &[String], analytics_first_boot: Option<bool>) -> Option<bool> {
+    analytics_first_boot.filter(|_| wants_resume(args))
 }
 
 /// Navigates from outside the webview callback that asked for it, so the
@@ -708,6 +729,17 @@ mod tests {
         assert!(!wants_resume(&args(&["snapotter.exe"])));
         assert!(!wants_resume(&args(&["--resume-setup"])));
         assert!(!wants_resume(&args(&["snapotter.exe", "--resume-setup=1"])));
+    }
+
+    #[test]
+    fn the_resume_launch_carries_on_only_with_a_started_setup() {
+        let args = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        let resume = args(&["snapotter.exe", "--resume-setup"]);
+        assert_eq!(resume_setup(&resume, Some(false)), Some(false));
+        assert_eq!(resume_setup(&resume, Some(true)), Some(true));
+        // Setup never started: the analytics choice is still to be made.
+        assert_eq!(resume_setup(&resume, None), None);
+        assert_eq!(resume_setup(&args(&["snapotter.exe"]), Some(true)), None);
     }
 
     #[test]
