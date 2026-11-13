@@ -40,15 +40,6 @@ mod tests {
 
     #[test]
     fn instance_ids_pass_the_config_check() {
-        // Task 6's config::valid_instance_id is not on this branch yet; this
-        // pins the same lowercase hyphenated UUIDv4 shape.
-        let id = new_instance_id();
-        let parts: Vec<&str> = id.split('-').collect();
-        let lens: Vec<usize> = parts.iter().map(|p| p.len()).collect();
-        assert_eq!(lens, [8, 4, 4, 4, 12]);
-        assert!(id
-            .chars()
-            .all(|c| c == '-' || c.is_ascii_digit() || ('a'..='f').contains(&c)));
-        assert!(parts[2].starts_with('4'));
+        assert!(crate::config::valid_instance_id(&new_instance_id()));
     }
 }

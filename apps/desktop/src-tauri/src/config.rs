@@ -1,1 +1,175 @@
-//! shell.json.
+//! shell.json: what the shell keeps between launches (plan §1.4). Saved
+//! atomically. Keys this version doesn't know are kept, so a newer shell's
+//! fields survive a downgrade and Plans 4 to 6 can add their own.
+
+use std::fs;
+use std::io::{self, Write};
+use std::path::Path;
+
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum GpuMode {
+    #[default]
+    Auto,
+    Off,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct ShellConfig {
+    pub schema: u32,
+    pub instance_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub port: Option<u16>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pg_port: Option<u16>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub redis_port: Option<u16>,
+    /// The first-run checkbox. Absent until the user pressed Start; after the
+    /// first boot the runtime's own setting is the source of truth (§6.4).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub analytics_first_boot: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub installed_runtime: Option<String>,
+    #[serde(default)]
+    pub gpu: GpuMode,
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ConfigError {
+    pub code: &'static str,
+    pub detail: String,
+}
+
+impl ShellConfig {
+    pub fn fresh() -> Self {
+        Self {
+            schema: 1,
+            instance_id: crate::token::new_instance_id(),
+            port: None,
+            pg_port: None,
+            redis_port: None,
+            analytics_first_boot: None,
+            installed_runtime: None,
+            gpu: GpuMode::Auto,
+            extra: serde_json::Map::new(),
+        }
+    }
+}
+
+/// The API accepts only a lowercase UUIDv4 for SNAPOTTER_INSTANCE_ID (B6).
+pub fn valid_instance_id(id: &str) -> bool {
+    match uuid::Uuid::parse_str(id) {
+        Ok(u) => u.get_version_num() == 4 && u.hyphenated().to_string() == id,
+        Err(_) => false,
+    }
+}
+
+pub fn load_or_create(path: &Path) -> Result<ShellConfig, ConfigError> {
+    let text = match fs::read_to_string(path) {
+        Ok(t) => t,
+        Err(e) if e.kind() == io::ErrorKind::NotFound => {
+            let cfg = ShellConfig::fresh();
+            save(path, &cfg).map_err(|e| ConfigError {
+                code: "config_unwritable",
+                detail: e.to_string(),
+            })?;
+            return Ok(cfg);
+        }
+        Err(e) => {
+            return Err(ConfigError {
+                code: "config_unreadable",
+                detail: e.to_string(),
+            })
+        }
+    };
+    let cfg: ShellConfig = serde_json::from_str(&text).map_err(|e| ConfigError {
+        code: "config_invalid",
+        detail: e.to_string(),
+    })?;
+    if cfg.schema != 1 {
+        return Err(ConfigError {
+            code: "config_invalid",
+            detail: format!("schema {}", cfg.schema),
+        });
+    }
+    if !valid_instance_id(&cfg.instance_id) {
+        return Err(ConfigError {
+            code: "config_invalid",
+            detail: "instance_id".into(),
+        });
+    }
+    Ok(cfg)
+}
+
+pub fn save(path: &Path, cfg: &ShellConfig) -> io::Result<()> {
+    if let Some(dir) = path.parent() {
+        fs::create_dir_all(dir)?;
+    }
+    let mut tmp = path.as_os_str().to_owned();
+    tmp.push(".tmp");
+    let tmp = std::path::PathBuf::from(tmp);
+    {
+        let mut f = fs::File::create(&tmp)?;
+        f.write_all(serde_json::to_string_pretty(cfg)?.as_bytes())?;
+        f.write_all(b"\n")?;
+        f.sync_all()?;
+    }
+    fs::rename(&tmp, path)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_missing_file_creates_a_fresh_config_with_a_v4_id() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("shell.json");
+        let cfg = load_or_create(&path).unwrap();
+        assert!(valid_instance_id(&cfg.instance_id));
+        assert_eq!(cfg.gpu, GpuMode::Auto);
+        assert_eq!(load_or_create(&path).unwrap(), cfg);
+    }
+
+    #[test]
+    fn unknown_keys_survive_a_round_trip() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("shell.json");
+        fs::write(
+            &path,
+            r#"{"schema":1,"instance_id":"3f1c7a52-9a4e-4b8e-8f1d-2c6b9e0a7d41","port":1349,"wsl":{"distro":"SnapOtter"}}"#,
+        )
+        .unwrap();
+        let mut cfg = load_or_create(&path).unwrap();
+        assert_eq!(cfg.port, Some(1349));
+        cfg.pg_port = Some(23456);
+        save(&path, &cfg).unwrap();
+        let back: serde_json::Value =
+            serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+        assert_eq!(back["wsl"]["distro"], "SnapOtter");
+        assert_eq!(back["pg_port"], 23456);
+    }
+
+    #[test]
+    fn a_bad_instance_id_is_refused_rather_than_replaced() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("shell.json");
+        fs::write(
+            &path,
+            r#"{"schema":1,"instance_id":"3F1C7A52-9A4E-4B8E-8F1D-2C6B9E0A7D41"}"#,
+        )
+        .unwrap();
+        assert_eq!(load_or_create(&path).unwrap_err().code, "config_invalid");
+    }
+
+    #[test]
+    fn instance_ids_must_be_lowercase_v4() {
+        assert!(valid_instance_id("3f1c7a52-9a4e-4b8e-8f1d-2c6b9e0a7d41"));
+        assert!(!valid_instance_id("3f1c7a52-9a4e-1b8e-8f1d-2c6b9e0a7d41"));
+        assert!(!valid_instance_id("not-a-uuid"));
+    }
+}
