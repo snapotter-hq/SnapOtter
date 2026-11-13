@@ -1,1 +1,720 @@
-//! Managing the SnapOtter distro: import, sparse, status, stop, unregister (Task W9).
+//! The SnapOtter distro, through wsl.exe. Every call that changes anything
+//! names this distro and no other (the user's own distros are never touched).
+
+use super::cli::{WslCallError, WslCli};
+use super::errors::WslErrorKind;
+use super::meminfo;
+use super::setup_state::SparseState;
+use super::DISTRO;
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use std::time::Duration;
+
+/// Where the distro's VHD lives: `%LOCALAPPDATA%\SnapOtter\wsl` (Plan 5 spec
+/// change 1). The uninstall hook deletes this folder by name.
+pub fn install_dir(root: &Path) -> PathBuf {
+    root.join("wsl")
+}
+
+/// The launcher tar the NSIS installer bundles. It sits under its own
+/// resource folder, not `wsl\`, so the uninstaller never touches the live
+/// distro's folder when it removes resources (W13).
+pub fn launcher_tar(resource_dir: &Path) -> PathBuf {
+    resource_dir
+        .join("wsl-launcher")
+        .join("launcher-rootfs.tar")
+}
+
+/// Throwaway distros for the Windows integration tests start with this.
+pub const TEST_DISTRO_PREFIX: &str = "SoPlan5";
+
+/// Exit status of a launcher script that couldn't take its lock (lib.sh).
+pub const LOCK_BUSY: i32 = 75;
+
+#[derive(Debug)]
+pub enum DistroError {
+    Wsl(WslErrorKind),
+    Call(String),
+    /// A launcher script exited non-zero; `message` is its last stderr line.
+    Launcher {
+        status: Option<i32>,
+        message: String,
+    },
+}
+
+impl std::fmt::Display for DistroError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Wsl(kind) => write!(f, "wsl.exe: {}", kind.code()),
+            Self::Call(e) => write!(f, "{e}"),
+            Self::Launcher { status, message } => {
+                write!(f, "launcher exited {status:?}: {message}")
+            }
+        }
+    }
+}
+
+impl std::error::Error for DistroError {}
+
+impl From<WslCallError> for DistroError {
+    fn from(e: WslCallError) -> Self {
+        match e {
+            WslCallError::NotInstalled => DistroError::Wsl(WslErrorKind::WslNotInstalled),
+            other => DistroError::Call(other.to_string()),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LauncherStatus {
+    pub launcher: String,
+    pub running: bool,
+    pub installed: Vec<String>,
+}
+
+/// status.sh's `key=value` lines. All three keys must be there.
+pub fn parse_status(text: &str) -> Option<LauncherStatus> {
+    let mut launcher = None;
+    let mut running = None;
+    let mut installed = None;
+    for line in text.lines() {
+        match line.split_once('=') {
+            Some(("launcher", v)) => launcher = Some(v.trim().to_string()),
+            Some(("running", v)) => running = Some(v.trim() == "yes"),
+            Some(("installed", v)) => {
+                installed = Some(v.split_whitespace().map(String::from).collect())
+            }
+            _ => {}
+        }
+    }
+    Some(LauncherStatus {
+        launcher: launcher?,
+        running: running?,
+        installed: installed?,
+    })
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum SparseAttempt {
+    Done,
+    InUse,
+    Unsupported,
+}
+
+pub struct Distro<'a> {
+    cli: &'a dyn WslCli,
+    name: &'a str,
+}
+
+const SHORT: Duration = Duration::from_secs(60);
+
+impl<'a> Distro<'a> {
+    pub fn new(cli: &'a dyn WslCli) -> Self {
+        Self { cli, name: DISTRO }
+    }
+
+    /// For the Windows integration tests, which use a throwaway name. Any
+    /// other name is a bug that could unregister the user's own distro.
+    pub fn named(cli: &'a dyn WslCli, name: &'a str) -> Self {
+        assert!(
+            name == DISTRO || name.starts_with(TEST_DISTRO_PREFIX),
+            "refusing to manage the distro {name:?}"
+        );
+        Self { cli, name }
+    }
+
+    pub fn name(&self) -> &str {
+        self.name
+    }
+
+    fn in_distro(&self, cmd: &[&str], timeout: Duration) -> Result<String, DistroError> {
+        let mut args = vec!["-d", self.name, "-u", "root", "--"];
+        args.extend_from_slice(cmd);
+        let out = self.cli.run(&args, None, timeout)?;
+        if out.success() {
+            return Ok(out.stdout);
+        }
+        match out.error_kind() {
+            WslErrorKind::Unrecognized => Err(DistroError::Launcher {
+                status: out.exit_code,
+                message: out.stderr.lines().last().unwrap_or("").to_string(),
+            }),
+            kind => Err(DistroError::Wsl(kind)),
+        }
+    }
+
+    pub fn exists(&self) -> Result<bool, DistroError> {
+        let out = self.cli.run(&["--list", "--quiet"], None, SHORT)?;
+        if out.success() {
+            return Ok(out.stdout.lines().any(|l| l.trim() == self.name));
+        }
+        match out.error_kind() {
+            // No distros at all (W21 confirms the symbol on a clean PC).
+            WslErrorKind::Other(code) if code == "WSL_E_DEFAULT_DISTRO_NOT_FOUND" => Ok(false),
+            kind => Err(DistroError::Wsl(kind)),
+        }
+    }
+
+    pub fn import(&self, install_dir: &Path, launcher_tar: &Path) -> Result<(), DistroError> {
+        let dir = install_dir.to_string_lossy();
+        let tar = launcher_tar.to_string_lossy();
+        let out = self.cli.run(
+            &["--import", self.name, &dir, &tar, "--version", "2"],
+            None,
+            Duration::from_secs(600),
+        )?;
+        if out.success() {
+            Ok(())
+        } else {
+            Err(DistroError::Wsl(out.error_kind()))
+        }
+    }
+
+    pub fn try_sparse(&self) -> SparseAttempt {
+        match self.cli.run(
+            &["--manage", self.name, "--set-sparse", "true"],
+            None,
+            SHORT,
+        ) {
+            Ok(out) if out.success() => SparseAttempt::Done,
+            Ok(out) if out.error_kind() == WslErrorKind::VhdInUse => SparseAttempt::InUse,
+            Ok(_) => SparseAttempt::Unsupported,
+            Err(WslCallError::TimedOut(_)) => SparseAttempt::InUse,
+            Err(_) => SparseAttempt::Unsupported,
+        }
+    }
+
+    pub fn terminate(&self) -> Result<(), DistroError> {
+        let out = self.cli.run(&["--terminate", self.name], None, SHORT)?;
+        match (out.success(), out.error_kind()) {
+            (true, _) | (false, WslErrorKind::DistroNotFound) => Ok(()),
+            (false, kind) => Err(DistroError::Wsl(kind)),
+        }
+    }
+
+    pub fn unregister(&self) -> Result<(), DistroError> {
+        let out = self
+            .cli
+            .run(&["--unregister", self.name], None, Duration::from_secs(300))?;
+        match (out.success(), out.error_kind()) {
+            (true, _) | (false, WslErrorKind::DistroNotFound) => Ok(()),
+            (false, kind) => Err(DistroError::Wsl(kind)),
+        }
+    }
+
+    pub fn status(&self) -> Result<LauncherStatus, DistroError> {
+        let text = self.in_distro(&["/opt/launcher/status.sh"], SHORT)?;
+        parse_status(&text).ok_or_else(|| DistroError::Call(format!("unreadable status: {text:?}")))
+    }
+
+    pub fn ports_busy(&self, ports: &[u16]) -> Result<Vec<u16>, DistroError> {
+        let owned: Vec<String> = ports.iter().map(u16::to_string).collect();
+        let mut cmd = vec!["/opt/launcher/ports-busy.sh"];
+        cmd.extend(owned.iter().map(String::as_str));
+        let text = self.in_distro(&cmd, SHORT)?;
+        Ok(text.lines().filter_map(|l| l.trim().parse().ok()).collect())
+    }
+
+    pub fn mem_total_kib(&self) -> Result<Option<u64>, DistroError> {
+        Ok(meminfo::mem_total_kib(
+            &self.in_distro(&["cat", "/proc/meminfo"], SHORT)?,
+        ))
+    }
+
+    /// SIGTERM, then SIGKILL at `deadline_s`. True when it stopped on its own.
+    pub fn stop_runtime(&self, deadline_s: u64) -> Result<bool, DistroError> {
+        let secs = deadline_s.to_string();
+        match self.in_distro(
+            &["/opt/launcher/stop.sh", &secs],
+            Duration::from_secs(deadline_s + 30),
+        ) {
+            Ok(_) => Ok(true),
+            Err(DistroError::Launcher {
+                status: Some(1), ..
+            }) => Ok(false),
+            Err(e) => Err(e),
+        }
+    }
+
+    pub fn remove_runtime(&self, version: &str) -> Result<(), DistroError> {
+        self.in_distro(
+            &["/opt/launcher/remove.sh", version],
+            Duration::from_secs(600),
+        )
+        .map(|_| ())
+    }
+
+    /// Deletes what a cancelled or failed install left of `version`: its
+    /// partial tree, or a tree that a cut-short tar let through. remove.sh
+    /// takes extract.sh's lock, so while the Linux side of an abandoned
+    /// extract is still winding down it exits 75; wait for it, `tries` times.
+    pub fn discard_install(
+        &self,
+        version: &str,
+        tries: u32,
+        wait: Duration,
+        sleep: &dyn Fn(Duration),
+    ) -> Result<(), DistroError> {
+        let mut attempt = 0;
+        loop {
+            attempt += 1;
+            match self.remove_runtime(version) {
+                Err(DistroError::Launcher {
+                    status: Some(LOCK_BUSY),
+                    ..
+                }) if attempt < tries => sleep(wait),
+                other => return other,
+            }
+        }
+    }
+}
+
+/// Set the sparse flag, waiting for WSL to let go of the VHD (measured: about
+/// 60 s after an import with nothing else running). Never forces it with
+/// `wsl --shutdown`, which would stop the user's other distros. `lock` keeps
+/// an attempt from racing a start of the distro; `stop` ends the retries
+/// early, for example when the runtime is about to be unpacked.
+pub fn sparse_with_retry(
+    d: &Distro,
+    tries: u32,
+    wait: Duration,
+    sleep: &dyn Fn(Duration),
+    lock: &Mutex<()>,
+    stop: &dyn Fn() -> bool,
+) -> SparseState {
+    for attempt in 0..tries {
+        if stop() {
+            return SparseState::Pending;
+        }
+        let result = {
+            let _guard = lock.lock().unwrap_or_else(|e| e.into_inner());
+            d.try_sparse()
+        };
+        match result {
+            SparseAttempt::Done => return SparseState::Done,
+            SparseAttempt::Unsupported => return SparseState::Unsupported,
+            SparseAttempt::InUse if attempt + 1 < tries => sleep(wait),
+            SparseAttempt::InUse => {}
+        }
+    }
+    SparseState::Pending
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::backend::windows::cli::fake::{FakeResponse, FakeWsl};
+    use crate::backend::windows::cli::WslOutput;
+    use std::time::Duration;
+
+    fn exit(code: i32, stderr: &str) -> FakeResponse {
+        FakeResponse::Out(WslOutput {
+            exit_code: Some(code),
+            stdout: String::new(),
+            stderr: stderr.into(),
+        })
+    }
+
+    const SPARSE: [&str; 4] = ["--manage", "SnapOtter", "--set-sparse", "true"];
+
+    #[test]
+    fn paths_under_the_root_and_the_resources() {
+        assert_eq!(
+            install_dir(Path::new("/r/SnapOtter")),
+            Path::new("/r/SnapOtter/wsl")
+        );
+        assert_eq!(
+            launcher_tar(Path::new("/res")),
+            Path::new("/res/wsl-launcher/launcher-rootfs.tar")
+        );
+    }
+
+    #[test]
+    fn exists_reads_the_quiet_list() {
+        let fake = FakeWsl::new(vec![(
+            vec!["--list", "--quiet"],
+            FakeWsl::ok("Ubuntu\r\ndocker-desktop\r\nSnapOtter\r\n"),
+        )]);
+        assert!(Distro::new(&fake).exists().unwrap());
+        let fake = FakeWsl::new(vec![(
+            vec!["--list", "--quiet"],
+            FakeWsl::ok("Ubuntu\r\nSnapOtterOld\r\n"),
+        )]);
+        assert!(!Distro::new(&fake).exists().unwrap());
+        let none = FakeWsl::new(vec![(
+            vec!["--list", "--quiet"],
+            FakeWsl::fail("Error code: Wsl/WSL_E_DEFAULT_DISTRO_NOT_FOUND"),
+        )]);
+        assert!(!Distro::new(&none).exists().unwrap());
+        let missing = FakeWsl::new(vec![(
+            vec!["--list", "--quiet"],
+            FakeResponse::NotInstalled,
+        )]);
+        assert!(matches!(
+            Distro::new(&missing).exists(),
+            Err(DistroError::Wsl(WslErrorKind::WslNotInstalled))
+        ));
+    }
+
+    #[test]
+    fn import_maps_virtualization_off() {
+        let fake = FakeWsl::new(vec![(
+            vec![
+                "--import",
+                "SnapOtter",
+                r"C:\d\wsl",
+                r"C:\r\launcher-rootfs.tar",
+                "--version",
+                "2",
+            ],
+            FakeWsl::fail(
+                "Error code: Wsl/Service/CreateInstance/CreateVm/HCS/HCS_E_HYPERV_NOT_INSTALLED",
+            ),
+        )]);
+        let err = Distro::new(&fake)
+            .import(
+                Path::new(r"C:\d\wsl"),
+                Path::new(r"C:\r\launcher-rootfs.tar"),
+            )
+            .unwrap_err();
+        assert!(matches!(
+            err,
+            DistroError::Wsl(WslErrorKind::VirtualizationDisabled)
+        ));
+    }
+
+    #[test]
+    fn sparse_retries_while_the_vhd_is_in_use() {
+        let in_use = "Error code: Wsl/Service/ERROR_SHARING_VIOLATION";
+        let fake = FakeWsl::new(vec![
+            (SPARSE.to_vec(), FakeWsl::fail(in_use)),
+            (SPARSE.to_vec(), FakeResponse::TimedOut),
+            (
+                SPARSE.to_vec(),
+                FakeWsl::ok("wsl: Sparse VHDs are currently experimental."),
+            ),
+        ]);
+        let lock = Mutex::new(());
+        let slept = Mutex::new(0);
+        let state = sparse_with_retry(
+            &Distro::new(&fake),
+            18,
+            Duration::from_secs(10),
+            &|_| *slept.lock().unwrap() += 1,
+            &lock,
+            &|| false,
+        );
+        assert_eq!(state, SparseState::Done);
+        assert_eq!(*slept.lock().unwrap(), 2);
+        fake.assert_done();
+    }
+
+    #[test]
+    fn sparse_stays_pending_when_the_tries_run_out() {
+        let in_use = "Error code: Wsl/Service/ERROR_SHARING_VIOLATION";
+        let fake = FakeWsl::new(vec![
+            (SPARSE.to_vec(), FakeWsl::fail(in_use)),
+            (SPARSE.to_vec(), FakeWsl::fail(in_use)),
+        ]);
+        let lock = Mutex::new(());
+        let slept = Mutex::new(0);
+        let state = sparse_with_retry(
+            &Distro::new(&fake),
+            2,
+            Duration::ZERO,
+            &|_| *slept.lock().unwrap() += 1,
+            &lock,
+            &|| false,
+        );
+        assert_eq!(state, SparseState::Pending);
+        // No pointless sleep after the last try.
+        assert_eq!(*slept.lock().unwrap(), 1);
+        fake.assert_done();
+    }
+
+    #[test]
+    fn sparse_gives_up_on_an_unknown_option_and_on_stop() {
+        let fake = FakeWsl::new(vec![(
+            SPARSE.to_vec(),
+            FakeWsl::fail("Invalid command line option: --manage"),
+        )]);
+        let lock = Mutex::new(());
+        assert_eq!(
+            sparse_with_retry(
+                &Distro::new(&fake),
+                18,
+                Duration::ZERO,
+                &|_| {},
+                &lock,
+                &|| false
+            ),
+            SparseState::Unsupported
+        );
+        let fake = FakeWsl::new(vec![]);
+        assert_eq!(
+            sparse_with_retry(
+                &Distro::new(&fake),
+                18,
+                Duration::ZERO,
+                &|_| {},
+                &lock,
+                &|| true
+            ),
+            SparseState::Pending
+        );
+    }
+
+    #[test]
+    fn status_and_ports() {
+        let fake = FakeWsl::new(vec![
+            (
+                vec![
+                    "-d",
+                    "SnapOtter",
+                    "-u",
+                    "root",
+                    "--",
+                    "/opt/launcher/status.sh",
+                ],
+                FakeWsl::ok("launcher=1\nrunning=no\ninstalled=2.3.0-r1 2.3.0-r2\n"),
+            ),
+            (
+                vec![
+                    "-d",
+                    "SnapOtter",
+                    "-u",
+                    "root",
+                    "--",
+                    "/opt/launcher/ports-busy.sh",
+                    "1349",
+                    "5432",
+                ],
+                FakeWsl::ok("5432\n"),
+            ),
+        ]);
+        let d = Distro::new(&fake);
+        let s = d.status().unwrap();
+        assert_eq!(
+            s,
+            LauncherStatus {
+                launcher: "1".into(),
+                running: false,
+                installed: vec!["2.3.0-r1".into(), "2.3.0-r2".into()]
+            }
+        );
+        assert_eq!(d.ports_busy(&[1349, 5432]).unwrap(), vec![5432]);
+    }
+
+    #[test]
+    fn status_with_nothing_installed_and_a_broken_one() {
+        let s = parse_status("launcher=1\nrunning=yes\ninstalled=\n").unwrap();
+        assert!(s.running);
+        assert!(s.installed.is_empty());
+        assert_eq!(parse_status("launcher=1\nrunning=no\n"), None);
+        let fake = FakeWsl::new(vec![(
+            vec![
+                "-d",
+                "SnapOtter",
+                "-u",
+                "root",
+                "--",
+                "/opt/launcher/status.sh",
+            ],
+            FakeWsl::ok("garbage"),
+        )]);
+        assert!(matches!(
+            Distro::new(&fake).status(),
+            Err(DistroError::Call(_))
+        ));
+    }
+
+    #[test]
+    fn a_failing_script_reports_its_status_and_last_line() {
+        let fake = FakeWsl::new(vec![(
+            vec![
+                "-d",
+                "SnapOtter",
+                "-u",
+                "root",
+                "--",
+                "/opt/launcher/remove.sh",
+                "2.3.0-r1",
+            ],
+            exit(75, "noise\nremove.sh: a runtime is running\n"),
+        )]);
+        match Distro::new(&fake).remove_runtime("2.3.0-r1") {
+            Err(DistroError::Launcher { status, message }) => {
+                assert_eq!(status, Some(75));
+                assert_eq!(message, "remove.sh: a runtime is running");
+            }
+            other => panic!("{other:?}"),
+        }
+    }
+
+    #[test]
+    fn a_wsl_failure_inside_the_distro_is_a_wsl_error() {
+        let fake = FakeWsl::new(vec![(
+            vec![
+                "-d",
+                "SnapOtter",
+                "-u",
+                "root",
+                "--",
+                "/opt/launcher/status.sh",
+            ],
+            FakeWsl::fail("Error code: Wsl/Service/WSL_E_DISTRO_NOT_FOUND"),
+        )]);
+        assert!(matches!(
+            Distro::new(&fake).status(),
+            Err(DistroError::Wsl(WslErrorKind::DistroNotFound))
+        ));
+    }
+
+    #[test]
+    fn terminate_and_unregister_only_name_snapotter() {
+        let fake = FakeWsl::new(vec![
+            (vec!["--terminate", "SnapOtter"], FakeWsl::ok("")),
+            (
+                vec!["--unregister", "SnapOtter"],
+                FakeWsl::fail("Error code: Wsl/Service/WSL_E_DISTRO_NOT_FOUND"),
+            ),
+            (
+                vec!["--terminate", "SnapOtter"],
+                FakeWsl::fail("Error code: Wsl/Service/WSL_E_SOMETHING"),
+            ),
+        ]);
+        let d = Distro::new(&fake);
+        d.terminate().unwrap();
+        d.unregister().unwrap();
+        assert!(d.terminate().is_err());
+        fake.assert_done();
+    }
+
+    #[test]
+    #[should_panic(expected = "refusing to manage")]
+    fn named_refuses_a_user_distro() {
+        let fake = FakeWsl::new(vec![]);
+        let _ = Distro::named(&fake, "Ubuntu");
+    }
+
+    #[test]
+    fn named_takes_test_distros() {
+        let fake = FakeWsl::new(vec![(vec!["--terminate", "SoPlan5It"], FakeWsl::ok(""))]);
+        let d = Distro::named(&fake, "SoPlan5It");
+        assert_eq!(d.name(), "SoPlan5It");
+        d.terminate().unwrap();
+    }
+
+    #[test]
+    fn meminfo_through_the_distro() {
+        let fake = FakeWsl::new(vec![(
+            vec![
+                "-d",
+                "SnapOtter",
+                "-u",
+                "root",
+                "--",
+                "cat",
+                "/proc/meminfo",
+            ],
+            FakeWsl::ok("MemTotal:       12250780 kB\n"),
+        )]);
+        assert_eq!(
+            Distro::new(&fake).mem_total_kib().unwrap(),
+            Some(12_250_780)
+        );
+    }
+
+    #[test]
+    fn stop_runtime_tells_clean_from_killed() {
+        let stop = vec![
+            "-d",
+            "SnapOtter",
+            "-u",
+            "root",
+            "--",
+            "/opt/launcher/stop.sh",
+            "15",
+        ];
+        let fake = FakeWsl::new(vec![
+            (stop.clone(), FakeWsl::ok("")),
+            (
+                stop.clone(),
+                exit(1, "stop: runtime still up after 15s, killing it\n"),
+            ),
+            (stop, exit(64, "stop.sh: bad deadline\n")),
+        ]);
+        let d = Distro::new(&fake);
+        assert!(d.stop_runtime(15).unwrap());
+        assert!(!d.stop_runtime(15).unwrap());
+        assert!(d.stop_runtime(15).is_err());
+    }
+
+    fn remove_call() -> Vec<&'static str> {
+        vec![
+            "-d",
+            "SnapOtter",
+            "-u",
+            "root",
+            "--",
+            "/opt/launcher/remove.sh",
+            "2.3.0-r1",
+        ]
+    }
+
+    #[test]
+    fn discard_waits_for_the_extract_lock() {
+        let fake = FakeWsl::new(vec![
+            (
+                remove_call(),
+                exit(75, "remove.sh: an install is running\n"),
+            ),
+            (
+                remove_call(),
+                exit(75, "remove.sh: an install is running\n"),
+            ),
+            (remove_call(), FakeWsl::ok("")),
+        ]);
+        let slept = Mutex::new(0);
+        Distro::new(&fake)
+            .discard_install("2.3.0-r1", 10, Duration::from_secs(1), &|_| {
+                *slept.lock().unwrap() += 1
+            })
+            .unwrap();
+        assert_eq!(*slept.lock().unwrap(), 2);
+        fake.assert_done();
+    }
+
+    #[test]
+    fn discard_gives_up_after_its_tries_and_on_other_errors() {
+        let fake = FakeWsl::new(vec![
+            (
+                remove_call(),
+                exit(75, "remove.sh: an install is running\n"),
+            ),
+            (
+                remove_call(),
+                exit(75, "remove.sh: an install is running\n"),
+            ),
+        ]);
+        let err = Distro::new(&fake)
+            .discard_install("2.3.0-r1", 2, Duration::ZERO, &|_| {})
+            .unwrap_err();
+        assert!(matches!(
+            err,
+            DistroError::Launcher {
+                status: Some(75),
+                ..
+            }
+        ));
+        fake.assert_done();
+        let fake = FakeWsl::new(vec![(
+            remove_call(),
+            exit(64, "remove.sh: bad runtime version\n"),
+        )]);
+        assert!(Distro::new(&fake)
+            .discard_install("2.3.0-r1", 5, Duration::ZERO, &|_| panic!("no retry"))
+            .is_err());
+        fake.assert_done();
+    }
+}
