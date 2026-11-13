@@ -54,9 +54,12 @@ pub fn session_url(port: u16, session: &str) -> String {
 
 /// Every code the runtime source can fail with (download.rs, manifest.rs,
 /// keys.rs, and this file's own `io`), and the failure card it lands on.
-/// Anything that means "these bytes aren't what the release signed" is
-/// `verify_sig`; anything that means "we couldn't get the bytes" is
-/// `download`. `http_<status>` is matched by prefix in `source_stage`.
+/// Only a signature or integrity failure is `verify_sig` ("couldn't be
+/// verified"). A manifest that verified but can't be used (wrong version,
+/// newer schema, needs a newer shell) is `download`, like any other reason
+/// we couldn't get a usable runtime. `http_<status>` is matched by prefix in
+/// `source_stage`. `disk_full` while downloading becomes the DiskLow card
+/// instead (see `install_and_boot`).
 pub const SOURCE_STAGES: &[(&str, FailedStage)] = &[
     ("network", FailedStage::Download),
     ("insecure_url", FailedStage::Download),
@@ -69,10 +72,10 @@ pub const SOURCE_STAGES: &[(&str, FailedStage)] = &[
     ("no_runtime_source", FailedStage::Download),
     ("sig_no_keys", FailedStage::VerifySig),
     ("sig_invalid", FailedStage::VerifySig),
-    ("schema_unsupported", FailedStage::VerifySig),
-    ("manifest_invalid", FailedStage::VerifySig),
-    ("version_mismatch", FailedStage::VerifySig),
-    ("shell_too_old", FailedStage::VerifySig),
+    ("schema_unsupported", FailedStage::Download),
+    ("manifest_invalid", FailedStage::Download),
+    ("version_mismatch", FailedStage::Download),
+    ("shell_too_old", FailedStage::Download),
     ("size_mismatch", FailedStage::VerifySig),
     ("sha256_mismatch", FailedStage::VerifySig),
 ];
@@ -365,6 +368,22 @@ impl Supervisor {
         self.fail(e.stage, &e.code, &e.detail);
     }
 
+    /// The disk filled up mid-download: the same card as the preflight, with
+    /// the `.part` kept so Retry resumes once space is freed.
+    fn download_disk_full(&mut self, refs: &[&Artifact], e: &SourceError) {
+        if self.quitting() {
+            return;
+        }
+        self.log(&format!("download stopped, disk full: {}", e.detail));
+        let need = preflight::needed_bytes(refs, partial_bytes(&self.layout.downloads(), refs));
+        let free = self.backend.free_disk_bytes().unwrap_or(0);
+        self.set(ShellState::DiskLow {
+            free_bytes: free,
+            needed_bytes: need,
+            stopped: false,
+        });
+    }
+
     fn runtime_installed(&self) -> bool {
         self.cfg.installed_runtime.as_deref() == Some(self.target.as_str())
             && self
@@ -465,7 +484,7 @@ impl Supervisor {
             let arts = m.artifacts_for(self.backend.platform());
             if arts.is_empty() {
                 return self.fail(
-                    FailedStage::VerifySig,
+                    FailedStage::Download,
                     "manifest_invalid",
                     "no artifacts for this platform",
                 );
@@ -553,6 +572,7 @@ impl Supervisor {
             };
             let file = match self.source.download(a, &dir, &mut progress) {
                 Ok(f) => f,
+                Err(e) if e.code == "disk_full" => return self.download_disk_full(&refs, &e),
                 Err(e) => return self.fail_source(e),
             };
             self.set(ShellState::Verifying);
@@ -770,6 +790,8 @@ mod tests {
 
     struct FakeSource {
         manifest: Result<Manifest, SourceError>,
+        /// When set, `download` writes part of the file and fails with it.
+        download_error: Arc<Mutex<Option<String>>>,
     }
 
     impl Source for FakeSource {
@@ -785,6 +807,9 @@ mod tests {
             std::fs::create_dir_all(dir).unwrap();
             let p = part_path(dir, a);
             std::fs::write(&p, b"x").unwrap();
+            if let Some(code) = self.download_error.lock().unwrap().clone() {
+                return Err(SourceError::new(code, "fake"));
+            }
             if !progress(a.size) {
                 return Err(SourceError::new("cancelled", ""));
             }
@@ -805,6 +830,8 @@ mod tests {
         die: Arc<Mutex<Option<ExitStatus>>>,
         free_disk: Arc<Mutex<u64>>,
         warned: Arc<Mutex<Vec<u64>>>,
+        download_error: Arc<Mutex<Option<String>>>,
+        downloads: PathBuf,
         cfg_path: PathBuf,
         _dir: tempfile::TempDir,
     }
@@ -834,6 +861,7 @@ mod tests {
         let opened = Arc::new(Mutex::new(Vec::new()));
         let warned = Arc::new(Mutex::new(Vec::new()));
         let (s, o, w) = (states.clone(), opened.clone(), warned.clone());
+        let download_error = Arc::new(Mutex::new(None));
         let rig = Rig {
             tx,
             states,
@@ -842,13 +870,18 @@ mod tests {
             die: backend.die.clone(),
             free_disk: backend.free_disk.clone(),
             warned,
+            download_error: download_error.clone(),
+            downloads: layout.downloads(),
             cfg_path: layout.shell_config(),
             _dir: dir,
         };
         let mut n = 0u16;
         let sup = Supervisor::new(Parts {
             backend: Box::new(backend),
-            source: Box::new(FakeSource { manifest }),
+            source: Box::new(FakeSource {
+                manifest,
+                download_error,
+            }),
             layout,
             cfg,
             target_version: V.to_string(),
@@ -1096,6 +1129,37 @@ mod tests {
     }
 
     #[test]
+    fn a_full_disk_mid_download_shows_disk_low_and_resumes_on_retry() {
+        let r = rig(|_| {}, |_| {}, true);
+        *r.download_error.lock().unwrap() = Some("disk_full".into());
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        let low = wait_for(&r, "disk low", |s| matches!(s, ShellState::DiskLow { .. }));
+        // The one byte already written counts against what is still needed.
+        assert_eq!(
+            low,
+            ShellState::DiskLow {
+                free_bytes: 100_000_000_000,
+                needed_bytes: 14_118_284_560 - 1,
+                stopped: false
+            }
+        );
+        assert!(!r
+            .states
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|s| matches!(s, ShellState::Failed { .. })));
+        let m = manifest::parse(crate::manifest::tests::sample(V).as_bytes(), V, "0.1.0").unwrap();
+        let a = m.artifacts_for(crate::manifest::Platform::LinuxAmd64)[0].clone();
+        assert!(part_path(&r.downloads, &a).exists(), "the part is kept");
+        *r.download_error.lock().unwrap() = None;
+        r.tx.send(Command::Retry).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        quit(&r);
+    }
+
+    #[test]
     fn a_runtime_that_dies_later_is_noticed() {
         let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), true);
         wait_for(&r, "ready", |s| *s == ShellState::Ready);
@@ -1177,14 +1241,14 @@ mod tests {
             "disk_full",
             "cancelled",
             "io",
-        ];
-        let checks = [
-            "sig_no_keys",
-            "sig_invalid",
             "schema_unsupported",
             "manifest_invalid",
             "version_mismatch",
             "shell_too_old",
+        ];
+        let checks = [
+            "sig_no_keys",
+            "sig_invalid",
             "size_mismatch",
             "sha256_mismatch",
         ];
