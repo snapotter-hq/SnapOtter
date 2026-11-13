@@ -70,7 +70,10 @@ boot() {
   # boot LOG: start boot.sh with the env on a FIFO held open on fd 7.
   rm -f "$WORK/in"
   mkfifo "$WORK/in"
-  docker exec -i "$C" /opt/launcher/boot.sh "$RV" <"$WORK/in" >"$1" 2>&1 &
+  # A wsl.exe session hands boot.sh WSL's own environment, LANG included,
+  # which names a locale the runtime doesn't have.
+  docker exec -i -e LANG=en_US.UTF-8 -e WSL_DISTRO_NAME=SnapOtter -e WAYLAND_DISPLAY=wayland-0 \
+    "$C" /opt/launcher/boot.sh "$RV" <"$WORK/in" >"$1" 2>&1 &
   BOOT=$!
   exec 7>"$WORK/in"
   env_lines >&7
@@ -136,6 +139,7 @@ if [ "$MODE" = fake ]; then
   check "LD_LIBRARY_PATH starts with /usr/lib/wsl/lib" yes "$(grep -q '^LD_LIBRARY_PATH=/usr/lib/wsl/lib' <<<"$ENV" && echo yes)"
   check "S6_SYNC_DISKS set" S6_SYNC_DISKS=1 "$(grep '^S6_SYNC_DISKS=' <<<"$ENV")"
   check "no PUID" 0 "$(grep -c '^PUID=' <<<"$ENV")"
+  check "the WSL session's environment stays out of the runtime" 0 "$(grep -c -E '^(LANG|WSL_DISTRO_NAME|WAYLAND_DISPLAY)=' <<<"$ENV")"
   MI=$(docker exec "$C" cat /data/fake/mountinfo.txt)
   # fstype MOUNTPOINT: the filesystem type of the top mount there (mountinfo
   # puts it after the "-" that ends the optional fields).

@@ -45,8 +45,11 @@ rm -f "$STATE/desktop.env"
 
 # Docker's default umask, not boot.sh's.
 umask 022
+# A clean environment, as Docker gives the image. wsl.exe hands boot.sh
+# WSL's own (LANG=en_US.UTF-8, which the runtime has no locale for and
+# Redis 8 refuses to start under, WSL_DISTRO_NAME, WAYLAND_DISPLAY and more).
 # shellcheck disable=SC2016
-exec chroot "$RT" /bin/sh -c '
+exec env -i HOME=/root /usr/sbin/chroot "$RT" /bin/sh -c '
   . /etc/snapotter/image-env
   [ -r /run/snapotter-desktop.env ] || {
     echo "enter: no launch environment" >&2
