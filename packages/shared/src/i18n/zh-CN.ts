@@ -5682,9 +5682,9 @@ export const zhCN: TranslationKeys = {
     setup: {
       heading: "设置 SnapOtter",
       intro:
-        "SnapOtter 完全在这台电脑上运行。首先会下载运行时,约 {download}。设置需要 {disk} 的可用磁盘空间。",
+        "SnapOtter 完全在这台电脑上运行。首先会下载运行时，约 {download}。设置需要 {disk} 的可用磁盘空间。",
       upgradeHeading: "更新 SnapOtter",
-      upgradeIntro: "此版本的 SnapOtter 需要新的运行时,约 {download}。你的文件和设置会保留。",
+      upgradeIntro: "此版本的 SnapOtter 需要新的运行时，约 {download}。你的文件和设置会保留。",
       ramShort: "这台电脑的内存少于部分工具所需。文字识别(OCR)和较大的 AI 工具可能无法运行。",
       analytics: "分享匿名使用情况和崩溃报告",
       analyticsHint: "不会发送文件名、文件内容或个人信息。你可以稍后在设置中更改。",
@@ -5710,43 +5710,43 @@ export const zhCN: TranslationKeys = {
     },
     features: {
       privateTitle: "你的文件留在这里",
-      privateBody: "一切都在这台电脑上运行,不会上传到任何服务器。",
-      toolsTitle: "一个应用,200 多种工具",
-      toolsBody: "图片、PDF、视频、音频和文档,无需再安装其他软件。",
+      privateBody: "一切都在这台电脑上运行，不会上传到任何服务器。",
+      toolsTitle: "一个应用，200 多种工具",
+      toolsBody: "图片、PDF、视频、音频和文档，无需再安装其他软件。",
       batchTitle: "批量处理与流水线",
-      batchBody: "对多个文件运行同一个工具,或把多个工具串成流水线。",
+      batchBody: "对多个文件运行同一个工具，或把多个工具串成流水线。",
       aiTitle: "需要时再用的 AI 工具",
       aiBody: "可在设置中添加背景移除、放大等功能。",
     },
     prereq: {
       sandboxTitle: "需要一次性授权",
       sandboxBody:
-        "Ubuntu 限制了沙盒,而沙盒负责把 SnapOtter 的文件处理与电脑其余部分隔离开。SnapOtter 可以为此添加一项小的权限。系统会要求你输入一次密码。",
+        "Ubuntu 限制了沙盒，而沙盒负责把 SnapOtter 的文件处理与电脑其余部分隔离开。SnapOtter 可以为此添加一项小的权限。系统会要求你输入一次密码。",
       sandboxAction: "添加权限",
       sandboxWaiting: "正在等待你输入密码",
-      sandboxDeclined: "未添加权限,因此 SnapOtter 暂时无法启动。",
+      sandboxDeclined: "未添加权限，因此 SnapOtter 暂时无法启动。",
       policyMissingTitle: "缺少沙盒权限",
       policyMissingBody:
-        "SnapOtter 安装包会安装该权限,但它尚未生效。请重新安装安装包,或在终端中运行:",
+        "SnapOtter 安装包会安装该权限，但它尚未生效。请重新安装安装包，或在终端中运行：",
       unsupportedArchTitle: "暂不支持这台电脑",
       unsupportedArchBody: "Linux 版 SnapOtter 需要 64 位 Intel 或 AMD 处理器。",
       rebootTitle: "重启以完成",
-      rebootBody: "请重启电脑,然后再次打开 SnapOtter 以继续设置。",
+      rebootBody: "请重启电脑，然后再次打开 SnapOtter 以继续设置。",
     },
     disk: {
       lowTitle: "磁盘空间不足",
-      lowBody: "SnapOtter 需要此磁盘有 {needed} 可用空间,目前只有 {free}。请释放一些空间后重试。",
-      stoppedBody: "为保护你的文件,SnapOtter 已停止:此磁盘仅剩 {free}。请释放一些空间后重试。",
+      lowBody: "SnapOtter 需要此磁盘有 {needed} 可用空间，目前只有 {free}。请释放一些空间后重试。",
+      stoppedBody: "为保护你的文件，SnapOtter 已停止：此磁盘仅剩 {free}。请释放一些空间后重试。",
       warnTitle: "磁盘空间即将用尽",
-      warnBody: "此磁盘仅剩 {free}。为保护你的文件,可用空间不足 2 GB 时 SnapOtter 会停止运行。",
+      warnBody: "此磁盘仅剩 {free}。为保护你的文件，可用空间不足 2 GB 时 SnapOtter 会停止运行。",
     },
     port: {
       busyTitle: "端口 {port} 已被占用",
       busyBody:
-        "另一个程序正在使用 SnapOtter 所需的端口。请关闭它后重试,或将 SnapOtter 改用其他端口。",
+        "另一个程序正在使用 SnapOtter 所需的端口。请关闭它后重试，或将 SnapOtter 改用其他端口。",
       useNew: "改用其他端口",
       useNewWarning:
-        "更换端口会重置保存在此窗口中的偏好设置,例如主题、语言、已保存的签名和编辑器的自动保存。",
+        "更换端口会重置保存在此窗口中的偏好设置，例如主题、语言、已保存的签名和编辑器的自动保存。",
     },
     failure: {
       title: "SnapOtter 无法启动",
@@ -5757,12 +5757,12 @@ export const zhCN: TranslationKeys = {
       prereqTitle: "无法添加权限",
       shellTooOldTitle: "请更新 SnapOtter 以继续",
       shellTooOldBody:
-        "此版本的 SnapOtter 太旧,无法使用它的运行时。请安装最新版本的 SnapOtter,然后重新打开。你的文件和设置会保留。",
-      body: "请重试。如果问题持续出现,请复制诊断信息并发送给我们。",
+        "此版本的 SnapOtter 太旧，无法使用它的运行时。请安装最新版本的 SnapOtter，然后重新打开。你的文件和设置会保留。",
+      body: "请重试。如果问题持续出现，请复制诊断信息并发送给我们。",
       relaunchTitle: "请退出并重新打开 SnapOtter",
       relaunchBody:
         "SnapOtter 无法启动，从这里重试也无济于事。请退出 SnapOtter，然后重新打开。如果问题持续出现，请把下方的错误代码发给我们。",
-      code: "错误代码:{code}",
+      code: "错误代码：{code}",
       retry: "重试",
     },
     diagnostics: {
