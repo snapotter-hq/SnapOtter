@@ -1,0 +1,10 @@
+# SnapOtter: lets this root-owned copy of bwrap create the user namespaces the
+# desktop runtime's sandbox needs on Ubuntu 24.04 and later. Nothing else
+# gains the permission; /usr/bin/bwrap stays restricted.
+abi <abi/4.0>,
+include <tunables/global>
+
+profile snapotter-bwrap /usr/lib/snapotter/bwrap flags=(unconfined) {
+  userns,
+  include if exists <local/snapotter-bwrap>
+}
