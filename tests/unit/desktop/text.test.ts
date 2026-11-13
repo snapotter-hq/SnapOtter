@@ -63,6 +63,16 @@ describe("setup page text helpers", () => {
     expect(en.desktop.failure[copy.body]).toBe(en.desktop.failure.shellTooOldBody);
   });
 
+  it("asks to quit and reopen when the shell failed before the supervisor started", () => {
+    for (const stage of ["prereq", "download", "vm_boot"]) {
+      const copy = failureCopy(stage, "unsupported_os", true);
+      expect(copy).toEqual({ title: "relaunchTitle", body: "relaunchBody" });
+      expect(en.desktop.failure[copy.title]).toBeTruthy();
+      expect(en.desktop.failure[copy.body]).toBeTruthy();
+    }
+    expect(failureCopy("vm_boot", "unsupported_os", false).title).toBe("title");
+  });
+
   it("only names failure strings that exist", () => {
     for (const stage of [
       "prereq",

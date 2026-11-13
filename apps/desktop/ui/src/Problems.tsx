@@ -174,7 +174,25 @@ export function Problem({
         </Card>
       );
     case "failed": {
-      const copy = failureCopy(state.stage, state.code);
+      const copy = failureCopy(state.stage, state.code, state.relaunch);
+      if (state.relaunch) {
+        // The supervisor never started, so Retry and Repair have no one to
+        // talk to; only a fresh launch gets past this.
+        return (
+          <Card title={t.failure[copy.title]} error>
+            <p>{t.failure[copy.body]}</p>
+            <p className="mono muted">{fill(t.failure.code, { code: state.code })}</p>
+            <button
+              type="button"
+              className="primary"
+              data-testid="quit"
+              onClick={() => shell.quit()}
+            >
+              {t.menu.quit}
+            </button>
+          </Card>
+        );
+      }
       return (
         <Card title={t.failure[copy.title]} error>
           <p>{t.failure[copy.body]}</p>

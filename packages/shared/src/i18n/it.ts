@@ -6125,6 +6125,9 @@ export const it: TranslationKeys = {
       shellTooOldBody:
         "Questa versione di SnapOtter è troppo vecchia per il suo ambiente di esecuzione. Installa l'ultima versione di SnapOtter, poi aprilo di nuovo. I tuoi file e le impostazioni vengono conservati.",
       body: "Riprova. Se il problema continua, copia la diagnostica e inviacela.",
+      relaunchTitle: "Chiudi e riapri SnapOtter",
+      relaunchBody:
+        "SnapOtter non è riuscito ad avviarsi e riprovare da qui non servirebbe. Chiudi SnapOtter e riaprilo. Se succede ancora, mandaci il codice di errore qui sotto.",
       code: "Codice errore: {code}",
       retry: "Riprova",
     },

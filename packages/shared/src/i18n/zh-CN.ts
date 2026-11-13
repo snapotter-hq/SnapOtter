@@ -5759,6 +5759,9 @@ export const zhCN: TranslationKeys = {
       shellTooOldBody:
         "此版本的 SnapOtter 太旧,无法使用它的运行时。请安装最新版本的 SnapOtter,然后重新打开。你的文件和设置会保留。",
       body: "请重试。如果问题持续出现,请复制诊断信息并发送给我们。",
+      relaunchTitle: "请退出并重新打开 SnapOtter",
+      relaunchBody:
+        "SnapOtter 无法启动，从这里重试也无济于事。请退出 SnapOtter，然后重新打开。如果问题持续出现，请把下方的错误代码发给我们。",
       code: "错误代码:{code}",
       retry: "重试",
     },

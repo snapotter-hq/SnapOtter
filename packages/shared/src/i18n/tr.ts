@@ -6104,6 +6104,9 @@ export const tr: TranslationKeys = {
       shellTooOldBody:
         "SnapOtter'ın bu sürümü çalışma ortamı için çok eski. SnapOtter'ın en son sürümünü yükleyin, ardından yeniden açın. Dosyalarınız ve ayarlarınız korunur.",
       body: "Tekrar deneyin. Sorun sürerse tanılama bilgilerini kopyalayıp bize gönderin.",
+      relaunchTitle: "SnapOtter'ı kapatıp yeniden açın",
+      relaunchBody:
+        "SnapOtter başlatılamadı ve buradan yeniden denemek işe yaramaz. SnapOtter'ı kapatıp tekrar açın. Sorun sürerse aşağıdaki hata kodunu bize gönderin.",
       code: "Hata kodu: {code}",
       retry: "Tekrar dene",
     },

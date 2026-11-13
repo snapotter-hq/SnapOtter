@@ -5762,6 +5762,9 @@ export const zhTW: TranslationKeys = {
       shellTooOldBody:
         "此版本的 SnapOtter 太舊,無法使用它的執行階段。請安裝最新版本的 SnapOtter,然後重新開啟。您的檔案和設定會保留。",
       body: "請再試一次。如果問題持續發生,請複製診斷資訊並傳送給我們。",
+      relaunchTitle: "請結束並重新開啟 SnapOtter",
+      relaunchBody:
+        "SnapOtter 無法啟動，從這裡重試也沒有用。請結束 SnapOtter，然後重新開啟。如果問題持續發生，請把下方的錯誤代碼傳給我們。",
       code: "錯誤代碼:{code}",
       retry: "重試",
     },

@@ -54,8 +54,9 @@ export type FailureTitleKey =
   | "extractTitle"
   | "healthTitle"
   | "prereqTitle"
-  | "shellTooOldTitle";
-export type FailureBodyKey = "body" | "shellTooOldBody";
+  | "shellTooOldTitle"
+  | "relaunchTitle";
+export type FailureBodyKey = "body" | "shellTooOldBody" | "relaunchBody";
 
 const STAGE_TITLES: Record<string, FailureTitleKey> = {
   download: "downloadTitle",
@@ -68,13 +69,17 @@ const STAGE_TITLES: Record<string, FailureTitleKey> = {
 /**
  * Which desktop.failure strings a failed state shows. The code wins where it
  * needs its own words (a shell too old for the runtime can't be fixed by
- * trying again); otherwise the stage picks the title (state.rs FailedStage),
+ * trying again). A `relaunch` failure happened before the supervisor
+ * started, so Retry does nothing and the card asks to quit and reopen.
+ * Otherwise the stage picks the title (state.rs FailedStage),
  * and the code is shown below it.
  */
 export function failureCopy(
   stage: string,
   code: string,
+  relaunch = false,
 ): { title: FailureTitleKey; body: FailureBodyKey } {
+  if (relaunch) return { title: "relaunchTitle", body: "relaunchBody" };
   if (code === "shell_too_old") return { title: "shellTooOldTitle", body: "shellTooOldBody" };
   return { title: STAGE_TITLES[stage] ?? "title", body: "body" };
 }

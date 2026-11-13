@@ -391,6 +391,7 @@ impl Supervisor {
             stage,
             code: code.to_string(),
             log_tail,
+            relaunch: false,
         });
     }
 

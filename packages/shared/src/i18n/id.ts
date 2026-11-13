@@ -6098,6 +6098,9 @@ export const id: TranslationKeys = {
       shellTooOldBody:
         "Versi SnapOtter ini terlalu lama untuk runtime-nya. Instal versi SnapOtter terbaru, lalu buka lagi. File dan pengaturan Anda tetap aman.",
       body: "Coba lagi. Jika terus terjadi, salin diagnostik dan kirimkan kepada kami.",
+      relaunchTitle: "Tutup dan buka kembali SnapOtter",
+      relaunchBody:
+        "SnapOtter tidak bisa dimulai, dan mencoba lagi dari sini tidak akan membantu. Tutup SnapOtter lalu buka lagi. Jika terus terjadi, kirimkan kode kesalahan di bawah ini kepada kami.",
       code: "Kode kesalahan: {code}",
       retry: "Coba lagi",
     },

@@ -6095,6 +6095,9 @@ export const sv: TranslationKeys = {
       shellTooOldBody:
         "Den här versionen av SnapOtter är för gammal för sin körmiljö. Installera den senaste versionen av SnapOtter och öppna den sedan igen. Dina filer och inställningar finns kvar.",
       body: "Försök igen. Om det fortsätter, kopiera diagnostiken och skicka den till oss.",
+      relaunchTitle: "Avsluta och öppna SnapOtter igen",
+      relaunchBody:
+        "SnapOtter kunde inte starta, och att försöka igen härifrån hjälper inte. Avsluta SnapOtter och öppna det på nytt. Om det fortsätter, skicka felkoden nedan till oss.",
       code: "Felkod: {code}",
       retry: "Försök igen",
     },
