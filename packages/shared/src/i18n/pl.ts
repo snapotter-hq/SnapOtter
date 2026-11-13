@@ -6122,6 +6122,9 @@ export const pl: TranslationKeys = {
       extractTitle: "Nie udało się rozpakować środowiska uruchomieniowego",
       healthTitle: "SnapOtter uruchamia się zbyt długo",
       prereqTitle: "Nie udało się dodać uprawnienia",
+      shellTooOldTitle: "Zaktualizuj SnapOtter, aby kontynuować",
+      shellTooOldBody:
+        "Ta wersja SnapOtter jest zbyt stara dla swojego środowiska uruchomieniowego. Zainstaluj najnowszą wersję SnapOtter, a potem otwórz go ponownie. Twoje pliki i ustawienia zostają.",
       body: "Spróbuj ponownie. Jeśli problem się powtarza, skopiuj diagnostykę i wyślij ją do nas.",
       code: "Kod błędu: {code}",
       retry: "Spróbuj ponownie",

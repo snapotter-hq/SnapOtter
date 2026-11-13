@@ -1,0 +1,190 @@
+import { type ReactNode, useEffect, useState } from "react";
+import type { DesktopStrings } from "./i18n.js";
+import { type ShellState, shell } from "./tauri.js";
+import { failureCopy, fill, formatSize } from "./text.js";
+
+export function Diagnostics({ t, onBack }: { t: DesktopStrings; onBack?: () => void }) {
+  const [report, setReport] = useState("");
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    shell.diagnostics().then(setReport, () => setReport(""));
+  }, []);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(report || (await shell.diagnostics()));
+      setCopied(true);
+    } catch {
+      // The report stays on screen to select by hand.
+      setCopied(false);
+    }
+  };
+  return (
+    <details className="drawer" open>
+      <summary>{t.diagnostics.title}</summary>
+      <h3>{t.diagnostics.log}</h3>
+      <pre className="log">{report || t.diagnostics.empty}</pre>
+      <div className="row">
+        <button type="button" className="secondary" data-testid="diagnostics-copy" onClick={copy}>
+          {copied ? t.diagnostics.copied : t.diagnostics.copy}
+        </button>
+        <button
+          type="button"
+          className="secondary"
+          data-testid="diagnostics-repair"
+          onClick={() => shell.repair()}
+        >
+          {t.diagnostics.repair}
+        </button>
+        {onBack && (
+          <button type="button" className="primary" data-testid="diagnostics-back" onClick={onBack}>
+            {t.diagnostics.back}
+          </button>
+        )}
+      </div>
+      <p className="muted">{t.diagnostics.repairHint}</p>
+    </details>
+  );
+}
+
+function Card({
+  title,
+  children,
+  error = false,
+}: {
+  title: string;
+  children: ReactNode;
+  error?: boolean;
+}) {
+  return (
+    <main className="screen">
+      <section className="card" data-testid={error ? "setup-error" : undefined} aria-live="polite">
+        <h1>{title}</h1>
+        {children}
+      </section>
+    </main>
+  );
+}
+
+const Retry = ({ t }: { t: DesktopStrings }) => (
+  <button type="button" className="primary" data-testid="retry" onClick={() => shell.retry()}>
+    {t.failure.retry}
+  </button>
+);
+
+export function Problem({
+  state,
+  t,
+  locale,
+}: {
+  state: ShellState;
+  t: DesktopStrings;
+  locale: string;
+}) {
+  switch (state.phase) {
+    case "needs_prereq":
+    case "prereq_running": {
+      const p = state.prereq;
+      if (p.kind === "apparmor_policy") {
+        const waiting = state.phase === "prereq_running";
+        return (
+          <Card title={t.prereq.sandboxTitle}>
+            <p>{t.prereq.sandboxBody}</p>
+            {state.phase === "needs_prereq" && state.declined && (
+              <p className="note">{t.prereq.sandboxDeclined}</p>
+            )}
+            <button
+              type="button"
+              className="primary"
+              data-testid="prereq-action"
+              disabled={waiting}
+              onClick={() => shell.runPrereq()}
+            >
+              {waiting ? t.prereq.sandboxWaiting : t.prereq.sandboxAction}
+            </button>
+          </Card>
+        );
+      }
+      if (p.kind === "blocked" && p.code === "sandbox_policy_missing") {
+        return (
+          <Card title={t.prereq.policyMissingTitle}>
+            <p>{t.prereq.policyMissingBody}</p>
+            <p>
+              <code dir="ltr">sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap</code>
+            </p>
+            <Retry t={t} />
+          </Card>
+        );
+      }
+      if (p.kind === "blocked" && p.code === "unsupported_arch") {
+        return (
+          <Card title={t.prereq.unsupportedArchTitle}>
+            <p>{t.prereq.unsupportedArchBody}</p>
+          </Card>
+        );
+      }
+      // Prerequisites other backends define (Plan 5's WSL cards) render here
+      // until those plans add their own branches.
+      return (
+        <Card title={t.failure.title} error>
+          <p className="mono">
+            {fill(t.failure.code, { code: p.kind === "blocked" ? p.code : p.kind })}
+          </p>
+          <Retry t={t} />
+        </Card>
+      );
+    }
+    case "reboot_required":
+      return (
+        <Card title={t.prereq.rebootTitle}>
+          <p>{t.prereq.rebootBody}</p>
+        </Card>
+      );
+    case "port_busy":
+      return (
+        <Card title={fill(t.port.busyTitle, { port: state.port })}>
+          <p>{t.port.busyBody}</p>
+          <div className="row">
+            <Retry t={t} />
+            <button
+              type="button"
+              className="secondary"
+              data-testid="port-use-new"
+              onClick={() => shell.switchPort()}
+            >
+              {t.port.useNew}
+            </button>
+          </div>
+          <p className="note">{t.port.useNewWarning}</p>
+        </Card>
+      );
+    case "disk_low":
+      // stopped: false is the preflight, or a download the disk filled up;
+      // the supervisor keeps the partial file, so Retry resumes it.
+      return (
+        <Card title={t.disk.lowTitle} error>
+          <p>
+            {state.stopped
+              ? fill(t.disk.stoppedBody, { free: formatSize(state.free_bytes, t.units, locale) })
+              : fill(t.disk.lowBody, {
+                  needed: formatSize(state.needed_bytes, t.units, locale),
+                  free: formatSize(state.free_bytes, t.units, locale),
+                })}
+          </p>
+          <Retry t={t} />
+        </Card>
+      );
+    case "failed": {
+      const copy = failureCopy(state.stage, state.code);
+      return (
+        <Card title={t.failure[copy.title]} error>
+          <p>{t.failure[copy.body]}</p>
+          <p className="mono muted">{fill(t.failure.code, { code: state.code })}</p>
+          <Retry t={t} />
+          <Diagnostics t={t} />
+        </Card>
+      );
+    }
+    default:
+      return null;
+  }
+}

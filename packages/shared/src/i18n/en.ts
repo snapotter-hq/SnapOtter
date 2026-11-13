@@ -6011,6 +6011,9 @@ export const en = {
       extractTitle: "The runtime couldn't be unpacked",
       healthTitle: "SnapOtter is taking too long to start",
       prereqTitle: "The permission couldn't be added",
+      shellTooOldTitle: "Update SnapOtter to continue",
+      shellTooOldBody:
+        "This version of SnapOtter is too old for its runtime. Install the latest version of SnapOtter, then open it again. Your files and settings stay.",
       body: "Try again. If it keeps happening, copy the diagnostics and send them to us.",
       code: "Error code: {code}",
       retry: "Try again",

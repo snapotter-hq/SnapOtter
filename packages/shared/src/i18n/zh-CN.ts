@@ -5755,6 +5755,9 @@ export const zhCN: TranslationKeys = {
       extractTitle: "无法解压运行时",
       healthTitle: "SnapOtter 启动时间过长",
       prereqTitle: "无法添加权限",
+      shellTooOldTitle: "请更新 SnapOtter 以继续",
+      shellTooOldBody:
+        "此版本的 SnapOtter 太旧,无法使用它的运行时。请安装最新版本的 SnapOtter,然后重新打开。你的文件和设置会保留。",
       body: "请重试。如果问题持续出现,请复制诊断信息并发送给我们。",
       code: "错误代码:{code}",
       retry: "重试",

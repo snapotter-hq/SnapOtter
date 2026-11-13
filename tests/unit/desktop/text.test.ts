@@ -1,0 +1,83 @@
+import { describe, expect, it } from "vitest";
+import {
+  estimate,
+  failureCopy,
+  fill,
+  formatEta,
+  formatSize,
+  pickLocale,
+} from "../../../apps/desktop/ui/src/text.js";
+import { en } from "../../../packages/shared/src/i18n/index.js";
+
+const units = { mb: "{n} MB", gb: "{n} GB" };
+const time = { seconds: "{n} s", minutes: "{n} min" };
+const codes = ["en", "zh-CN", "zh-TW", "pt-BR", "de", "ar"];
+
+describe("setup page text helpers", () => {
+  it("fills placeholders and leaves unknown ones alone", () => {
+    expect(fill("{done} of {total} {x}", { done: 1, total: "2" })).toBe("1 of 2 {x}");
+  });
+
+  it("rounds manifest sizes up to the next 0.5 GB, as A5 did", () => {
+    expect(estimate(2_072_341_264, units, "en")).toBe("2.5 GB");
+    expect(estimate(14_118_284_560, units, "en")).toBe("14.5 GB");
+    expect(estimate(2_000_000_000, units, "en")).toBe("2.0 GB");
+  });
+
+  it("shows live sizes in MB below 1 GB and GB with one decimal above", () => {
+    expect(formatSize(512_400_000, units, "en")).toBe("512 MB");
+    expect(formatSize(1_960_000_000, units, "en")).toBe("1.9 GB");
+    expect(formatSize(1_960_000_000, units, "de")).toBe("1,9 GB");
+  });
+
+  it("says seconds under 90 s and whole minutes after", () => {
+    expect(formatEta(41.2, time)).toBe("42 s");
+    expect(formatEta(600, time)).toBe("10 min");
+    expect(formatEta(Number.POSITIVE_INFINITY, time)).toBe("");
+    expect(formatEta(0, time)).toBe("");
+  });
+
+  it("picks the closest supported locale, English last", () => {
+    expect(pickLocale(["de-AT", "en"], codes)).toBe("de");
+    expect(pickLocale(["zh-HK"], codes)).toBe("zh-TW");
+    expect(pickLocale(["zh"], codes)).toBe("zh-CN");
+    expect(pickLocale(["pt-PT"], codes)).toBe("pt-BR");
+    expect(pickLocale(["xx-YY"], codes)).toBe("en");
+  });
+
+  it("titles a failure by its stage and keeps the generic body", () => {
+    expect(failureCopy("verify_sig", "sha256_mismatch")).toEqual({
+      title: "verifyTitle",
+      body: "body",
+    });
+    expect(failureCopy("vm_boot", "unsupported_os")).toEqual({ title: "title", body: "body" });
+    // A refused or looping redirect is a download that didn't finish.
+    for (const code of ["too_many_redirects", "insecure_url", "http_404"]) {
+      expect(failureCopy("download", code).title).toBe("downloadTitle");
+    }
+  });
+
+  it("asks for a newer app when the shell is too old for the runtime", () => {
+    const copy = failureCopy("download", "shell_too_old");
+    expect(en.desktop.failure[copy.title]).toBe(en.desktop.failure.shellTooOldTitle);
+    expect(en.desktop.failure[copy.body]).toBe(en.desktop.failure.shellTooOldBody);
+  });
+
+  it("only names failure strings that exist", () => {
+    for (const stage of [
+      "prereq",
+      "download",
+      "verify_sig",
+      "extract",
+      "vm_boot",
+      "health_timeout",
+      "disk_low",
+    ]) {
+      for (const code of ["network", "shell_too_old"]) {
+        const copy = failureCopy(stage, code);
+        expect(en.desktop.failure[copy.title], `${stage} ${code}`).toBeTruthy();
+        expect(en.desktop.failure[copy.body], `${stage} ${code}`).toBeTruthy();
+      }
+    }
+  });
+});

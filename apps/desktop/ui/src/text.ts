@@ -1,0 +1,80 @@
+// Pure text helpers for the setup page. No imports, so tests/unit/desktop
+// can load them without React or Vite.
+
+export type Units = { mb: string; gb: string };
+export type TimeUnits = { seconds: string; minutes: string };
+
+export function fill(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/gu, (match, key: string) =>
+    key in values ? String(values[key]) : match,
+  );
+}
+
+function number(locale: string, value: number, digits: number): string {
+  return new Intl.NumberFormat(locale, {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(value);
+}
+
+/** Setup copy: decimal GB rounded up to the next 0.5 (spike A5's rule). */
+export function estimate(bytes: number, units: Units, locale: string): string {
+  return fill(units.gb, { n: number(locale, Math.ceil(bytes / 5e8) * 0.5, 1) });
+}
+
+/** Live progress: MB below 1 GB, GB with one decimal (rounded down) above. */
+export function formatSize(bytes: number, units: Units, locale: string): string {
+  if (bytes >= 1e9) return fill(units.gb, { n: number(locale, Math.floor(bytes / 1e8) / 10, 1) });
+  return fill(units.mb, { n: number(locale, Math.round(bytes / 1e6), 0) });
+}
+
+export function formatEta(seconds: number, time: TimeUnits): string {
+  if (!Number.isFinite(seconds) || seconds <= 0) return "";
+  if (seconds < 90) return fill(time.seconds, { n: Math.ceil(seconds) });
+  return fill(time.minutes, { n: Math.ceil(seconds / 60) });
+}
+
+export function pickLocale(preferred: readonly string[], supported: readonly string[]): string {
+  for (const pref of preferred) {
+    const exact = supported.find((s) => s.toLowerCase() === pref.toLowerCase());
+    if (exact) return exact;
+    const lang = pref.split("-")[0].toLowerCase();
+    if (lang === "zh") return /-(tw|hk|mo|hant)/iu.test(pref) ? "zh-TW" : "zh-CN";
+    if (lang === "pt" && supported.includes("pt-BR")) return "pt-BR";
+    const base = supported.find((s) => s.toLowerCase() === lang);
+    if (base) return base;
+  }
+  return "en";
+}
+
+export type FailureTitleKey =
+  | "title"
+  | "downloadTitle"
+  | "verifyTitle"
+  | "extractTitle"
+  | "healthTitle"
+  | "prereqTitle"
+  | "shellTooOldTitle";
+export type FailureBodyKey = "body" | "shellTooOldBody";
+
+const STAGE_TITLES: Record<string, FailureTitleKey> = {
+  download: "downloadTitle",
+  verify_sig: "verifyTitle",
+  extract: "extractTitle",
+  health_timeout: "healthTitle",
+  prereq: "prereqTitle",
+};
+
+/**
+ * Which desktop.failure strings a failed state shows. The code wins where it
+ * needs its own words (a shell too old for the runtime can't be fixed by
+ * trying again); otherwise the stage picks the title (state.rs FailedStage),
+ * and the code is shown below it.
+ */
+export function failureCopy(
+  stage: string,
+  code: string,
+): { title: FailureTitleKey; body: FailureBodyKey } {
+  if (code === "shell_too_old") return { title: "shellTooOldTitle", body: "shellTooOldBody" };
+  return { title: STAGE_TITLES[stage] ?? "title", body: "body" };
+}
