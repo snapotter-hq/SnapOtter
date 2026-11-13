@@ -5965,7 +5965,7 @@ export const ko: TranslationKeys = {
       sandboxDeclined: "권한이 추가되지 않아 SnapOtter를 아직 시작할 수 없습니다.",
       policyMissingTitle: "샌드박스 권한이 없습니다",
       policyMissingBody:
-        "SnapOtter 패키지가 이 권한을 설치하지만 활성화되지 않았습니다. 패키지를 다시 설치하거나 터미널에서 다음을 실행하세요.",
+        "SnapOtter 패키지가 이 권한을 설치하지만 활성화되지 않았습니다. 패키지를 다시 설치하거나 터미널에서 다음을 실행하세요:",
       unsupportedArchTitle: "이 컴퓨터는 아직 지원되지 않습니다",
       unsupportedArchBody: "Linux용 SnapOtter에는 64비트 Intel 또는 AMD 프로세서가 필요합니다.",
       rebootTitle: "다시 시작하여 완료",
