@@ -1,0 +1,262 @@
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../../../landing/public/fonts/bricolage-grotesque-var.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("../../../landing/public/fonts/instrument-sans-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../../../landing/public/fonts/jetbrains-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* Brand tokens from apps/landing/src/styles/globals.css (spec §7.1). Orange is
+   for fills only; text on it is --text; small orange text is --ink. */
+:root {
+  --bg: #fafaf7;
+  --bg-alt: #f3eee6;
+  --surface: #ffffff;
+  --text: #1a1814;
+  --muted: #6b6560;
+  --fill: #e07832;
+  --fill-light: #f09550;
+  --ink: #a85518;
+  --done: #1e7b5c;
+  --border: #ddd6cc;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 "Instrument Sans", system-ui, sans-serif;
+}
+h1,
+h2 {
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  line-height: 1.2;
+  margin: 12px 0;
+}
+h1 {
+  font-size: 26px;
+}
+h2 {
+  font-size: 17px;
+}
+.screen {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 32px 16px;
+}
+.card {
+  width: min(560px, 100%);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+}
+.primary {
+  background: var(--fill);
+  color: var(--text);
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-weight: 600;
+}
+.primary:hover {
+  background: var(--fill-light);
+}
+.primary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.secondary {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 16px;
+}
+.check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 20px 0;
+}
+.check small {
+  display: block;
+  color: var(--muted);
+}
+.note,
+.muted {
+  color: var(--muted);
+}
+.steps {
+  display: flex;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+}
+.steps li {
+  flex: 1;
+  font-size: 13px;
+  color: var(--muted);
+}
+.steps li::before {
+  content: "";
+  display: block;
+  height: 3px;
+  border-radius: 2px;
+  margin-bottom: 6px;
+  background: var(--border);
+}
+.steps li[data-state="current"] {
+  color: var(--text);
+}
+.steps li[data-state="current"]::before {
+  background: var(--fill);
+}
+.steps li[data-state="done"] {
+  color: var(--done);
+}
+.steps li[data-state="done"]::before {
+  background: var(--done);
+}
+.bar {
+  height: 8px;
+  background: var(--bg-alt);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.fill {
+  height: 100%;
+  background: var(--fill);
+  transform-origin: left;
+  transition: transform 200ms linear;
+}
+[dir="rtl"] .fill {
+  transform-origin: right;
+}
+.fill.indeterminate {
+  width: 40%;
+  animation: shimmer 1.2s ease-in-out infinite;
+}
+@keyframes shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+[dir="rtl"] .fill.indeterminate {
+  animation-name: shimmer-rtl;
+}
+@keyframes shimmer-rtl {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(-250%);
+  }
+}
+.mono {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.feature {
+  width: min(560px, 100%);
+  background: var(--bg-alt);
+  border-radius: 12px;
+  padding: 16px 20px;
+  animation: fade 400ms ease;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.splash {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 12px;
+  background: var(--bg);
+  animation: fade 200ms ease;
+}
+.splash img {
+  width: 128px;
+  height: 128px;
+}
+.emblem-small {
+  width: 48px;
+  height: 48px;
+}
+.drawer {
+  margin-top: 20px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.log {
+  max-height: 260px;
+  overflow: auto;
+  background: var(--bg-alt);
+  padding: 12px;
+  border-radius: 8px;
+  font: 12px/1.4 "JetBrains Mono", ui-monospace, monospace;
+  white-space: pre-wrap;
+}
+.row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+code {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  background: var(--bg-alt);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fill,
+  .feature,
+  .splash {
+    transition: none;
+    animation: none;
+  }
+  .fill.indeterminate {
+    animation: none;
+    width: 100%;
+    opacity: 0.4;
+  }
+}

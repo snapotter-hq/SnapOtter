@@ -6123,7 +6123,13 @@ export const nl: TranslationKeys = {
       extractTitle: "De runtime kon niet worden uitgepakt",
       healthTitle: "SnapOtter doet er te lang over om te starten",
       prereqTitle: "De toestemming kon niet worden toegevoegd",
+      shellTooOldTitle: "Werk SnapOtter bij om verder te gaan",
+      shellTooOldBody:
+        "Deze versie van SnapOtter is te oud voor de runtime. Installeer de nieuwste versie van SnapOtter en open het daarna opnieuw. Je bestanden en instellingen blijven behouden.",
       body: "Probeer het opnieuw. Blijft het gebeuren, kopieer dan de diagnose en stuur die naar ons.",
+      relaunchTitle: "Sluit SnapOtter af en open het opnieuw",
+      relaunchBody:
+        "SnapOtter kon niet starten en opnieuw proberen helpt vanaf hier niet. Sluit SnapOtter af en open het opnieuw. Gebeurt het vaker, stuur ons dan de foutcode hieronder.",
       code: "Foutcode: {code}",
       retry: "Opnieuw proberen",
     },

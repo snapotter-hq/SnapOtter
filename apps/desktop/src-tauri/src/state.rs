@@ -76,15 +76,29 @@ pub enum ShellState {
     Ready,
     Stopping,
     /// `code` is a fixed snake_case string (never a path or a name): the
-    /// card's "Error code" line and telemetry's `error_code`.
+    /// card's "Error code" line and telemetry's `error_code`. `relaunch` is
+    /// true when the shell failed before the supervisor existed: Retry has
+    /// nothing to talk to, so the card asks the user to quit and reopen.
     Failed {
         stage: FailedStage,
         code: String,
         log_tail: Vec<String>,
+        relaunch: bool,
     },
 }
 
 impl ShellState {
+    /// A failure before the supervisor exists (no backend, no runtime source,
+    /// bad config): the card offers Quit instead of Try again.
+    pub fn failed_early(stage: FailedStage, code: &str) -> Self {
+        ShellState::Failed {
+            stage,
+            code: code.to_string(),
+            log_tail: Vec::new(),
+            relaunch: true,
+        }
+    }
+
     /// One line for Copy Diagnostics and the tests.
     pub fn summary(&self) -> String {
         match self {
@@ -124,10 +138,24 @@ mod tests {
             stage: FailedStage::VerifySig,
             code: "sig_invalid".into(),
             log_tail: vec![],
+            relaunch: false,
         })
         .unwrap();
         assert_eq!(f["stage"], "verify_sig");
+        assert_eq!(f["relaunch"], false);
         assert_eq!(ShellState::Ready.summary(), "ready");
+    }
+
+    #[test]
+    fn an_early_failure_asks_for_a_relaunch_and_a_supervised_one_does_not() {
+        let early = serde_json::to_value(ShellState::failed_early(
+            FailedStage::Prereq,
+            "unsupported_os",
+        ))
+        .unwrap();
+        assert_eq!(early["relaunch"], true);
+        assert_eq!(early["code"], "unsupported_os");
+        assert_eq!(early["log_tail"], serde_json::json!([]));
     }
 
     #[test]

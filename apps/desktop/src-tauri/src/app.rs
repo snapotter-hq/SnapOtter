@@ -265,11 +265,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     // and relaunching is the way out (the cards for these codes say so).
     let early = |stage: FailedStage, code: &str, detail: &str| {
         log.line(&format!("cannot start: {code}: {detail}"));
-        let failed = ShellState::Failed {
-            stage,
-            code: code.to_string(),
-            log_tail: Vec::new(),
-        };
+        let failed = ShellState::failed_early(stage, code);
         *state.lock().unwrap() = failed.clone();
         let _ = app.emit("shell://state", &failed);
     };

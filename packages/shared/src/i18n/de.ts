@@ -6166,7 +6166,13 @@ export const de: TranslationKeys = {
       extractTitle: "Die Laufzeitumgebung konnte nicht entpackt werden",
       healthTitle: "SnapOtter braucht zu lange zum Starten",
       prereqTitle: "Die Berechtigung konnte nicht hinzugefügt werden",
+      shellTooOldTitle: "Aktualisieren Sie SnapOtter, um fortzufahren",
+      shellTooOldBody:
+        "Diese Version von SnapOtter ist zu alt für ihre Laufzeitumgebung. Installieren Sie die neueste Version von SnapOtter und öffnen Sie es dann erneut. Ihre Dateien und Einstellungen bleiben erhalten.",
       body: "Versuchen Sie es erneut. Falls das Problem bestehen bleibt, kopieren Sie die Diagnose und senden Sie sie uns.",
+      relaunchTitle: "SnapOtter beenden und neu öffnen",
+      relaunchBody:
+        "SnapOtter konnte nicht starten, und ein erneuter Versuch hilft an dieser Stelle nicht. Beenden Sie SnapOtter und öffnen Sie es wieder. Wenn das öfter passiert, schicken Sie uns den Fehlercode unten.",
       code: "Fehlercode: {code}",
       retry: "Erneut versuchen",
     },

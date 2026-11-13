@@ -1,0 +1,65 @@
+// Mirrors src-tauri/src/state.rs (ShellState, FailedStage), backend/mod.rs
+// (Prereq) and commands.rs (the commands and NativeStrings).
+import { invoke } from "@tauri-apps/api/core";
+import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+
+export type Prereq =
+  | { kind: "apparmor_policy" }
+  | { kind: "wsl_install" }
+  | { kind: "wsl_memory"; current_bytes: number; wanted_bytes: number }
+  | { kind: "blocked"; code: string };
+
+export type FailedStage =
+  | "prereq"
+  | "download"
+  | "verify_sig"
+  | "extract"
+  | "vm_boot"
+  | "health_timeout"
+  | "disk_low";
+
+export type ShellState =
+  | { phase: "checking" }
+  | {
+      phase: "needs_setup";
+      download_bytes: number;
+      disk_bytes: number;
+      ram_short: boolean;
+      is_upgrade: boolean;
+      notes: string[];
+    }
+  | { phase: "needs_prereq"; prereq: Prereq; declined: boolean }
+  | { phase: "prereq_running"; prereq: Prereq }
+  | { phase: "reboot_required" }
+  | { phase: "downloading"; done: number; total: number; bytes_per_sec: number }
+  | { phase: "verifying" }
+  | { phase: "unpacking"; done: number; total: number }
+  | { phase: "starting"; cold: boolean }
+  | { phase: "port_busy"; port: number }
+  | { phase: "disk_low"; free_bytes: number; needed_bytes: number; stopped: boolean }
+  | { phase: "ready" }
+  | { phase: "stopping" }
+  | { phase: "failed"; stage: FailedStage; code: string; log_tail: string[]; relaunch: boolean };
+
+export interface NativeStrings {
+  quit: string;
+  diagnostics: string;
+  diskWarnTitle: string;
+  /** Holds `{free}`. */
+  diskWarnBody: string;
+}
+
+export const shell = {
+  getState: () => invoke<ShellState>("get_state"),
+  startSetup: (analytics: boolean) => invoke<void>("start_setup", { analytics }),
+  retry: () => invoke<void>("retry"),
+  repair: () => invoke<void>("repair_runtime"),
+  runPrereq: () => invoke<void>("run_prereq"),
+  switchPort: () => invoke<void>("use_new_port"),
+  openApp: () => invoke<void>("open_app"),
+  diagnostics: () => invoke<string>("copy_diagnostics"),
+  setNativeStrings: (strings: NativeStrings) => invoke<void>("set_native_strings", { strings }),
+  quit: () => invoke<void>("quit_app"),
+  onState: (cb: (s: ShellState) => void): Promise<UnlistenFn> =>
+    listen<ShellState>("shell://state", (event) => cb(event.payload)),
+};

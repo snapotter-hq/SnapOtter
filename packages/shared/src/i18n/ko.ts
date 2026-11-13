@@ -5996,7 +5996,13 @@ export const ko: TranslationKeys = {
       extractTitle: "런타임의 압축을 풀지 못했습니다",
       healthTitle: "SnapOtter 시작이 너무 오래 걸립니다",
       prereqTitle: "권한을 추가하지 못했습니다",
+      shellTooOldTitle: "계속하려면 SnapOtter를 업데이트하세요",
+      shellTooOldBody:
+        "이 SnapOtter 버전은 런타임에 비해 너무 오래되었습니다. 최신 SnapOtter를 설치한 다음 다시 여세요. 파일과 설정은 그대로 유지됩니다.",
       body: "다시 시도하세요. 계속 발생하면 진단 정보를 복사해서 보내 주세요.",
+      relaunchTitle: "SnapOtter를 종료한 뒤 다시 여세요",
+      relaunchBody:
+        "SnapOtter를 시작하지 못했습니다. 여기서 다시 시도해도 해결되지 않습니다. SnapOtter를 종료하고 다시 여세요. 같은 문제가 계속되면 아래 오류 코드를 보내 주세요.",
       code: "오류 코드: {code}",
       retry: "다시 시도",
     },

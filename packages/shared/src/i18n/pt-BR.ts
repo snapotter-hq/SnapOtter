@@ -6119,7 +6119,13 @@ export const ptBR: TranslationKeys = {
       extractTitle: "Não foi possível descompactar o ambiente de execução",
       healthTitle: "O SnapOtter está demorando demais para iniciar",
       prereqTitle: "Não foi possível adicionar a permissão",
+      shellTooOldTitle: "Atualize o SnapOtter para continuar",
+      shellTooOldBody:
+        "Esta versão do SnapOtter é antiga demais para o seu ambiente de execução. Instale a versão mais recente do SnapOtter e abra-o novamente. Seus arquivos e configurações são mantidos.",
       body: "Tente novamente. Se continuar acontecendo, copie o diagnóstico e envie para nós.",
+      relaunchTitle: "Feche e abra o SnapOtter de novo",
+      relaunchBody:
+        "O SnapOtter não conseguiu iniciar, e tentar de novo daqui não vai resolver. Feche o SnapOtter e abra outra vez. Se continuar acontecendo, envie para nós o código de erro abaixo.",
       code: "Código de erro: {code}",
       retry: "Tentar novamente",
     },
