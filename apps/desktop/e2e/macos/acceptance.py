@@ -521,6 +521,23 @@ def smoke():
     quit_before_runtime("cmd+q")
 
 
+def upload(path, names, every=False):
+    """Uploads through the real open panel. The panel reopens on the last
+    file it opened, already selected, and a Return while it is still
+    re-navigating there closes it with nothing chosen; so a pick the page
+    never shows is tried once more."""
+    for attempt in (1, 2):
+        press(E["LABEL_UPLOAD"])
+        ax("choose", APP_ID, path, *(["all"] if every else []), secs=60)
+        try:
+            ax("present", APP_ID, "|".join(names), "15", secs=15)
+            return
+        except Fatal:
+            if attempt == 2:
+                raise Fatal(f"the page never showed {', '.join(names)} after two picks")
+            note(f"the open panel closed without {', '.join(names)}; picking again")
+
+
 def check_resumed(serve, rv):
     """serve-runtime.py logs a 200 for the transfer it cut and a 206 for the resume."""
     if not E.get("DROP_AFTER"):
@@ -594,8 +611,7 @@ def first():
     logged = len(logged_downloads())
     ax("type-into", APP_ID, E["LABEL_SEARCH"], E["LABEL_TOOL"], "30", secs=30)
     press(E["LABEL_TOOL"])
-    press(E["LABEL_UPLOAD"])
-    ax("choose", APP_ID, os.path.join(FX, "image/formats/sample.png"), secs=60)
+    upload(os.path.join(FX, "image/formats/sample.png"), ["sample.png"])
     press(E["LABEL_SUBMIT"], 60)
     press(E["LABEL_DOWNLOAD"], 180)
     image = new_download(before, "the image result")
@@ -614,8 +630,7 @@ def first():
     shutil.copy(os.path.join(FX, "image/formats/sample.png"), os.path.join(pair, "a.png"))
     shutil.copy(os.path.join(FX, "image/formats/sample.jpg"), os.path.join(pair, "b.jpg"))
     before = downloads_now()
-    press(E["LABEL_UPLOAD"])
-    ax("choose", APP_ID, pair, "all", secs=60)
+    upload(pair, ["a.png", "b.jpg"], every=True)
     press(E["LABEL_SUBMIT"], 60)
     press(E["LABEL_ZIP"], 300)
     z = new_download(before, "the batch ZIP", ".zip")
