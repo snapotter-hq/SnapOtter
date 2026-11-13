@@ -16,7 +16,7 @@
         "preRemoveScript": "linux/deb-prerm.sh",
         "desktopTemplate": "linux/snapotter.desktop"
       },
-      "appimage": { "bundleMediaFramework": false }
+      "appimage": { "bundleMediaFramework": true }
     }
   }
 }

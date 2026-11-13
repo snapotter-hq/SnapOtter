@@ -35,6 +35,11 @@ describe("Linux packaging", () => {
     });
   });
 
+  it("bundles GStreamer's plugins into the AppImage", () => {
+    // WebKit's web process needs them, and the AppImage's AppRun points GST_PLUGIN_SYSTEM_PATH_1_0 inside the bundle.
+    expect(linuxConf.bundle.linux.appimage.bundleMediaFramework).toBe(true);
+  });
+
   it("names the binary and window class snapotter (spec §7.2)", () => {
     expect(linuxConf.mainBinaryName).toBe("snapotter");
     expect(read("src-tauri/linux/snapotter.desktop")).toMatch(/^StartupWMClass=snapotter$/mu);
