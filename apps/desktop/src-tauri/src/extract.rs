@@ -11,7 +11,7 @@ use std::path::{Component, Path, PathBuf};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ExtractError {
-    /// unsupported_entry, extract_failed, disk_full.
+    /// unsupported_entry, extract_failed, disk_full, cancelled.
     pub code: &'static str,
     pub detail: String,
 }
@@ -46,8 +46,8 @@ pub fn zstd_reader<R: Read>(
 
 /// Counts decompressed bytes and fails the read once they pass `limit`, so a
 /// stream that decompresses past the manifest's size stops there instead of
-/// filling the disk.
-struct Counting<R, F: FnMut(u64)> {
+/// filling the disk. `report` returning false fails the read too (a quit).
+struct Counting<R, F: FnMut(u64) -> bool> {
     inner: R,
     done: u64,
     limit: u64,
@@ -55,7 +55,7 @@ struct Counting<R, F: FnMut(u64)> {
     report: F,
 }
 
-impl<R: Read, F: FnMut(u64)> Read for Counting<R, F> {
+impl<R: Read, F: FnMut(u64) -> bool> Read for Counting<R, F> {
     fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
         let n = self.inner.read(buf)?;
         let done = self.done + n as u64;
@@ -68,7 +68,9 @@ impl<R: Read, F: FnMut(u64)> Read for Counting<R, F> {
         self.done = done;
         if n == 0 || self.done - self.last_report >= 8 * 1024 * 1024 {
             self.last_report = self.done;
-            (self.report)(self.done);
+            if !(self.report)(self.done) {
+                return Err(io::Error::other("cancelled"));
+            }
         }
         Ok(n)
     }
@@ -102,7 +104,8 @@ fn allowed(kind: tar::EntryType) -> bool {
 
 /// Unpacks a verified `tar.zst` into `dest`, which must not exist yet.
 /// `progress(done, total)` counts decompressed bytes against `total` (the
-/// manifest's `unpacked_size`, the exact length of the decompressed stream).
+/// manifest's `unpacked_size`, the exact length of the decompressed stream);
+/// returning false stops the extraction with `cancelled`.
 /// Owners and set-id and sticky bits are dropped, directories always get
 /// `u+rwx`, and device nodes, FIFOs and paths or links that leave `dest` are
 /// refused. On error the caller removes the partial tree.
@@ -110,7 +113,25 @@ pub fn extract_rootfs_tar_zst(
     archive: &Path,
     dest: &Path,
     total: u64,
-    progress: &mut dyn FnMut(u64, u64),
+    progress: &mut dyn FnMut(u64, u64) -> bool,
+) -> Result<(), ExtractError> {
+    let cancelled = std::cell::Cell::new(false);
+    let result = extract_inner(archive, dest, total, &mut |d, t| {
+        let go_on = progress(d, t);
+        cancelled.set(!go_on);
+        go_on
+    });
+    match result {
+        Err(_) if cancelled.get() => Err(xerr("cancelled", "the shell is quitting")),
+        other => other,
+    }
+}
+
+fn extract_inner(
+    archive: &Path,
+    dest: &Path,
+    total: u64,
+    progress: &mut dyn FnMut(u64, u64) -> bool,
 ) -> Result<(), ExtractError> {
     if fs::symlink_metadata(dest).is_ok() {
         return Err(xerr(
@@ -275,7 +296,7 @@ mod tests {
     }
 
     fn extract(path: &Path, dest: &Path, total: u64) -> Result<(), ExtractError> {
-        extract_rootfs_tar_zst(path, dest, total, &mut |_, _| {})
+        extract_rootfs_tar_zst(path, dest, total, &mut |_, _| true)
     }
 
     #[test]
@@ -304,7 +325,11 @@ mod tests {
         });
         let dest = dir.path().join("rt");
         let mut last = (0, 0);
-        extract_rootfs_tar_zst(&path, &dest, total, &mut |d, t| last = (d, t)).unwrap();
+        extract_rootfs_tar_zst(&path, &dest, total, &mut |d, t| {
+            last = (d, t);
+            true
+        })
+        .unwrap();
         let su = fs::metadata(dest.join("usr/bin/su")).unwrap();
         assert_eq!(su.permissions().mode() & 0o7777, 0o755);
         assert!(fs::metadata(dest.join("usr")).unwrap().permissions().mode() & 0o700 == 0o700);
@@ -635,10 +660,38 @@ mod tests {
         let e = extract_rootfs_tar_zst(&path, &dir.path().join("rt"), total - 2048, &mut |d, t| {
             assert!(d <= t);
             most = most.max(d);
+            true
         })
         .unwrap_err();
         assert_eq!(e.code, "extract_failed");
         assert!(most <= total - 2048);
+    }
+
+    #[test]
+    fn a_progress_callback_that_says_stop_cancels_mid_stream() {
+        // 20 MiB of zeros: reports come every 8 MiB, so the stop lands well
+        // before the end of the stream.
+        const SIZE: u64 = 20 * 1024 * 1024;
+        let (dir, path, total) = archive(|b| {
+            b.append(
+                &header("big", tar::EntryType::Regular, 0o644, SIZE),
+                io::repeat(0).take(SIZE),
+            )
+            .unwrap();
+        });
+        let dest = dir.path().join("rt");
+        let mut calls = 0;
+        let e = extract_rootfs_tar_zst(&path, &dest, total, &mut |d, _| {
+            calls += 1;
+            assert!(d < total, "stopped before the end");
+            false
+        })
+        .unwrap_err();
+        assert_eq!(e.code, "cancelled");
+        assert_eq!(calls, 1, "nothing is read after the stop");
+        assert!(fs::metadata(dest.join("big"))
+            .map(|m| m.len() < SIZE)
+            .unwrap_or(true));
     }
 
     #[test]

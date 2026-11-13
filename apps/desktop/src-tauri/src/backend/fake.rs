@@ -37,6 +37,11 @@ pub struct FakeBackend {
     pub busy_ports: Arc<Mutex<Vec<u16>>>,
     /// Set it to make a running handle report that the runtime died.
     pub die: Arc<Mutex<Option<ExitStatus>>>,
+    /// `install_runtime` writes a partial tree and keeps reporting progress
+    /// until told to stop, then removes the tree.
+    pub install_hangs: bool,
+    /// `run_prereq` waits until cancelled, like an unanswered password prompt.
+    pub prereq_hangs: bool,
 }
 
 impl FakeBackend {
@@ -51,6 +56,8 @@ impl FakeBackend {
             start: StartBehavior::Healthy,
             busy_ports: Arc::default(),
             die: Arc::default(),
+            install_hangs: false,
+            prereq_hangs: false,
         }
     }
 
@@ -113,8 +120,21 @@ impl Backend for FakeBackend {
     fn check_prereqs(&self) -> Result<PrereqStatus, BackendError> {
         Ok(self.prereq.lock().unwrap().clone())
     }
-    fn run_prereq(&self, prereq: &Prereq) -> Result<PrereqOutcome, BackendError> {
+    fn run_prereq(
+        &self,
+        prereq: &Prereq,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<PrereqOutcome, BackendError> {
         self.note(format!("run_prereq {prereq:?}"));
+        if self.prereq_hangs {
+            while !cancelled() {
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            self.note("run_prereq cancelled".into());
+            return Ok(PrereqOutcome::Failed {
+                error_code: "cancelled".into(),
+            });
+        }
         if self.prereq_outcome == PrereqOutcome::Completed {
             *self.prereq.lock().unwrap() = PrereqStatus::Ready;
         }
@@ -127,13 +147,26 @@ impl Backend for FakeBackend {
         &self,
         version: &str,
         files: &[VerifiedArtifact<'_>],
-        progress: &mut dyn FnMut(u64, u64),
+        progress: &mut dyn FnMut(u64, u64) -> bool,
     ) -> Result<(), BackendError> {
         for f in files {
             assert!(f.path.exists(), "the core hands over files that exist");
         }
         self.note(format!("install {version} files={}", files.len()));
-        progress(1, 1);
+        if self.install_hangs {
+            let tree = self.root.join("runtimes").join(version);
+            std::fs::create_dir_all(&tree).unwrap();
+            std::fs::write(tree.join("partial"), b"half").unwrap();
+            while progress(0, 1) {
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            std::fs::remove_dir_all(&tree).unwrap();
+            self.note("install cancelled".into());
+            return Err(BackendError::new("cancelled", "the shell is quitting"));
+        }
+        if !progress(1, 1) {
+            return Err(BackendError::new("cancelled", "the shell is quitting"));
+        }
         self.installed.lock().unwrap().push(version.to_string());
         Ok(())
     }

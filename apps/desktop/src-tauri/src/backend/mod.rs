@@ -208,18 +208,26 @@ pub trait Backend: Send {
     }
     fn check_prereqs(&self) -> Result<PrereqStatus, BackendError>;
     /// Runs the consented fix for `prereq`. May block for a long time (a
-    /// password prompt, a UAC dialog).
-    fn run_prereq(&self, prereq: &Prereq) -> Result<PrereqOutcome, BackendError>;
+    /// password prompt, a UAC dialog), so it polls `cancelled` (the shell is
+    /// quitting) and then gives up within a second, killing what it started
+    /// where it still can, with `Failed { error_code: "cancelled" }`.
+    fn run_prereq(
+        &self,
+        prereq: &Prereq,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<PrereqOutcome, BackendError>;
     /// Runtime versions installed completely (a crashed install isn't one).
     fn installed_runtimes(&self) -> Result<Vec<String>, BackendError>;
     /// Install `version` from the verified files. `progress(done, total)` is
     /// in decompressed bytes; `total` is the sum of the artifacts'
-    /// `unpacked_size`. Must leave no half-installed version behind on error.
+    /// `unpacked_size`. When it returns false (the shell is quitting), stop
+    /// with code `cancelled`. Must leave no half-installed version behind on
+    /// any error, a cancel included.
     fn install_runtime(
         &self,
         version: &str,
         files: &[VerifiedArtifact<'_>],
-        progress: &mut dyn FnMut(u64, u64),
+        progress: &mut dyn FnMut(u64, u64) -> bool,
     ) -> Result<(), BackendError>;
     fn remove_runtime(&self, version: &str) -> Result<(), BackendError>;
     /// Kill whatever a previous shell left running (a crash, a SIGKILL).

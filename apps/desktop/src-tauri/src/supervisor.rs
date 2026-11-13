@@ -7,7 +7,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -31,6 +31,9 @@ pub const STOP_GRACE: Duration = Duration::from_secs(15);
 pub const DISK_CHECK_EVERY: Duration = Duration::from_secs(60);
 pub const TICK: Duration = Duration::from_millis(500);
 const PROGRESS_EVERY: Duration = Duration::from_millis(200);
+/// How long the app waits for Quit to be answered: the runtime's stop grace,
+/// plus room for a download, an unpack or a prereq to notice the cancel flag.
+pub const QUIT_WAIT: Duration = Duration::from_secs(STOP_GRACE.as_secs() + 10);
 
 pub enum Command {
     StartSetup {
@@ -45,6 +48,19 @@ pub enum Command {
     Quit {
         done: Sender<()>,
     },
+}
+
+/// Quits the way every exit path should: set the cancel flag first, so a
+/// download, an unpack, a prereq or a readiness wait ends within one poll,
+/// then ask for the clean stop and wait at most `wait` for it. False when the
+/// supervisor didn't answer in time or is already gone.
+pub fn request_quit(tx: &Sender<Command>, cancel: &AtomicBool, wait: Duration) -> bool {
+    cancel.store(true, Ordering::SeqCst);
+    let (done_tx, done_rx) = mpsc::channel();
+    if tx.send(Command::Quit { done: done_tx }).is_err() {
+        return false;
+    }
+    done_rx.recv_timeout(wait).is_ok()
 }
 
 /// The exact URL the window opens (no trailing slash: Plan 1 Part C).
@@ -447,7 +463,15 @@ impl Supervisor {
                 self.set(ShellState::PrereqRunning {
                     prereq: prereq.clone(),
                 });
-                match self.backend.run_prereq(&prereq) {
+                let outcome = {
+                    let cancel = &self.cancel;
+                    self.backend
+                        .run_prereq(&prereq, &|| cancel.load(Ordering::SeqCst))
+                };
+                if self.quitting() {
+                    return;
+                }
+                match outcome {
                     Ok(PrereqOutcome::Completed) => self.install_and_boot(),
                     Ok(PrereqOutcome::Declined) => self.set(ShellState::NeedsPrereq {
                         prereq,
@@ -525,6 +549,9 @@ impl Supervisor {
     }
 
     fn install_and_boot(&mut self) {
+        if self.quitting() {
+            return;
+        }
         let Some(m) = self.manifest.clone() else {
             return self.check_manifest(false);
         };
@@ -612,12 +639,14 @@ impl Supervisor {
             .collect();
         let result = {
             let emit = &self.hooks.emit;
+            let cancel = &self.cancel;
             let mut last: Option<Instant> = None;
-            let mut progress = |done: u64, total: u64| {
+            let mut progress = |done: u64, total: u64| -> bool {
                 if last.is_none_or(|t| t.elapsed() >= PROGRESS_EVERY) {
                     last = Some(Instant::now());
                     emit(&ShellState::Unpacking { done, total });
                 }
+                !cancel.load(Ordering::SeqCst)
             };
             self.backend
                 .install_runtime(&self.target, &verified, &mut progress)
@@ -629,6 +658,9 @@ impl Supervisor {
         self.save_cfg();
         for f in &files {
             let _ = fs::remove_file(f);
+        }
+        if self.quitting() {
+            return;
         }
         self.boot(true);
     }
@@ -798,7 +830,7 @@ mod tests {
     use super::*;
     use crate::backend::fake::{Calls, FakeBackend, StartBehavior};
     use crate::backend::{ExitStatus, Prereq, PrereqOutcome, PrereqStatus};
-    use std::sync::mpsc::{self, channel};
+    use std::sync::mpsc::channel;
     use std::sync::Mutex;
 
     const V: &str = "2.3.0-r1";
@@ -848,7 +880,8 @@ mod tests {
         download_error: Arc<Mutex<Option<String>>>,
         downloads: PathBuf,
         cfg_path: PathBuf,
-        _dir: tempfile::TempDir,
+        cancel: Arc<AtomicBool>,
+        dir: tempfile::TempDir,
     }
 
     fn rig(
@@ -877,6 +910,7 @@ mod tests {
         let warned = Arc::new(Mutex::new(Vec::new()));
         let (s, o, w) = (states.clone(), opened.clone(), warned.clone());
         let download_error = Arc::new(Mutex::new(None));
+        let cancel = Arc::new(AtomicBool::new(false));
         let rig = Rig {
             tx,
             states,
@@ -888,7 +922,8 @@ mod tests {
             download_error: download_error.clone(),
             downloads: layout.downloads(),
             cfg_path: layout.shell_config(),
-            _dir: dir,
+            cancel: cancel.clone(),
+            dir,
         };
         let mut n = 0u16;
         let sup = Supervisor::new(Parts {
@@ -908,7 +943,7 @@ mod tests {
                 log: Box::new(|_| {}),
             },
             rx,
-            cancel: Arc::new(AtomicBool::new(false)),
+            cancel,
             tick: Duration::from_millis(20),
             disk_check_every: Duration::from_millis(40),
             random: Box::new(move || {
@@ -935,10 +970,69 @@ mod tests {
         }
     }
 
-    fn quit(r: &Rig) {
-        let (done_tx, done_rx) = mpsc::channel();
-        r.tx.send(Command::Quit { done: done_tx }).unwrap();
-        done_rx.recv_timeout(Duration::from_secs(10)).unwrap();
+    /// Quits the way the app does. Returns how long the supervisor took.
+    fn quit(r: &Rig) -> Duration {
+        let started = Instant::now();
+        assert!(
+            request_quit(&r.tx, &r.cancel, Duration::from_secs(10)),
+            "the supervisor never answered Quit"
+        );
+        started.elapsed()
+    }
+
+    #[test]
+    fn quit_while_unpacking_stops_the_install_in_time_and_never_boots() {
+        let r = rig(|b| b.install_hangs = true, |_| {}, true);
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        wait_for(&r, "unpacking", |s| {
+            matches!(s, ShellState::Unpacking { .. })
+        });
+        assert!(quit(&r) < Duration::from_secs(2));
+        let log = r.calls.lock().unwrap().log.clone();
+        assert!(log.iter().any(|l| l == "install cancelled"), "{log:?}");
+        assert!(!log.iter().any(|l| l.starts_with("start ")), "{log:?}");
+        assert!(!r.dir.path().join("runtimes").join(V).exists());
+        assert_eq!(
+            config::load_or_create(&r.cfg_path)
+                .unwrap()
+                .installed_runtime,
+            None
+        );
+        assert!(!r
+            .states
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|s| matches!(s, ShellState::Failed { .. })));
+    }
+
+    #[test]
+    fn quit_during_an_unanswered_password_prompt_answers_in_time() {
+        let r = rig(
+            |b| {
+                *b.prereq.lock().unwrap() = PrereqStatus::Needs(Prereq::ApparmorPolicy);
+                b.prereq_hangs = true;
+            },
+            |_| {},
+            true,
+        );
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        wait_for(&r, "prereq", |s| {
+            matches!(s, ShellState::NeedsPrereq { .. })
+        });
+        r.tx.send(Command::RunPrereq).unwrap();
+        wait_for(&r, "prereq running", |s| {
+            matches!(s, ShellState::PrereqRunning { .. })
+        });
+        assert!(quit(&r) < Duration::from_secs(2));
+        let log = r.calls.lock().unwrap().log.clone();
+        assert!(log.iter().any(|l| l == "run_prereq cancelled"), "{log:?}");
+        assert!(!r.states.lock().unwrap().iter().any(|s| matches!(
+            s,
+            ShellState::Failed { .. } | ShellState::Downloading { .. }
+        )));
     }
 
     #[test]

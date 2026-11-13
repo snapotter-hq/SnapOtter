@@ -10,7 +10,8 @@ use std::fs;
 use std::io::{self, Write};
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{Child, Command, ExitStatus, Stdio};
+use std::time::Duration;
 
 use crate::backend::PrereqOutcome;
 
@@ -76,7 +77,28 @@ pub fn command(args: &[&OsStr]) -> Command {
     c
 }
 
-fn pkexec(args: &[&OsStr]) -> PrereqOutcome {
+/// Waits for `child`, polling `cancelled`. On a cancel it kills the child
+/// and returns None. pkexec's real uid is still ours while its password
+/// dialog is up, so the kill lands there; once it has become root the kill
+/// fails and the short script finishes on its own.
+pub fn wait_cancellable(
+    child: &mut Child,
+    cancelled: &dyn Fn() -> bool,
+) -> io::Result<Option<ExitStatus>> {
+    loop {
+        if let Some(status) = child.try_wait()? {
+            return Ok(Some(status));
+        }
+        if cancelled() {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Ok(None);
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+}
+
+fn pkexec(args: &[&OsStr], cancelled: &dyn Fn() -> bool) -> PrereqOutcome {
     let mut child = match command(args).spawn() {
         Ok(c) => c,
         Err(e) if e.kind() == io::ErrorKind::NotFound => {
@@ -95,15 +117,19 @@ fn pkexec(args: &[&OsStr]) -> PrereqOutcome {
     if let Some(mut stdin) = child.stdin.take() {
         let _ = stdin.write_all(SCRIPT.as_bytes());
     }
-    match child.wait() {
-        Ok(s) => map_exit(s.code()),
+    match wait_cancellable(&mut child, cancelled) {
+        Ok(Some(s)) => map_exit(s.code()),
+        Ok(None) => PrereqOutcome::Failed {
+            error_code: "cancelled".into(),
+        },
         Err(_) => PrereqOutcome::Failed {
             error_code: "pkexec_failed".into(),
         },
     }
 }
 
-pub fn install(bundled_bwrap: &Path) -> PrereqOutcome {
+/// `cancelled` is the shell quitting while the password dialog is up.
+pub fn install(bundled_bwrap: &Path, cancelled: &dyn Fn() -> bool) -> PrereqOutcome {
     let staged = match stage(bundled_bwrap, &staging_base()) {
         Ok(s) => s,
         Err(_) => {
@@ -112,17 +138,21 @@ pub fn install(bundled_bwrap: &Path) -> PrereqOutcome {
             }
         }
     };
-    let outcome = pkexec(&[
-        "install".as_ref(),
-        staged.bwrap.as_os_str(),
-        staged.sha256.as_ref(),
-    ]);
+    let outcome = pkexec(
+        &[
+            "install".as_ref(),
+            staged.bwrap.as_os_str(),
+            staged.sha256.as_ref(),
+        ],
+        cancelled,
+    );
     let _ = fs::remove_dir_all(&staged.dir);
     outcome
 }
 
+/// `--remove-sandbox-helper`: run from a terminal, nothing to cancel it.
 pub fn remove() -> PrereqOutcome {
-    pkexec(&["remove".as_ref()])
+    pkexec(&["remove".as_ref()], &|| false)
 }
 
 #[cfg(test)]
@@ -172,6 +202,29 @@ mod tests {
         assert_eq!(std::fs::read(&staged.bwrap).unwrap(), b"not really bwrap");
         assert_eq!(std::fs::read_dir(&staged.dir).unwrap().count(), 1);
         assert_eq!(staged.sha256, crate::download::sha256_file(&fake).unwrap());
+    }
+
+    #[test]
+    fn a_cancel_kills_a_helper_still_waiting_for_its_password() {
+        let mut child = Command::new("sleep").arg("30").spawn().unwrap();
+        let started = std::time::Instant::now();
+        let flag = std::sync::atomic::AtomicBool::new(false);
+        std::thread::scope(|s| {
+            s.spawn(|| {
+                std::thread::sleep(Duration::from_millis(200));
+                flag.store(true, std::sync::atomic::Ordering::SeqCst);
+            });
+            let got = wait_cancellable(&mut child, &|| {
+                flag.load(std::sync::atomic::Ordering::SeqCst)
+            })
+            .unwrap();
+            assert_eq!(got, None);
+        });
+        assert!(started.elapsed() < Duration::from_secs(5));
+        assert!(child.try_wait().unwrap().is_some(), "the child is reaped");
+        let mut quick = Command::new("sh").args(["-c", "exit 7"]).spawn().unwrap();
+        let got = wait_cancellable(&mut quick, &|| false).unwrap().unwrap();
+        assert_eq!(got.code(), Some(7));
     }
 
     #[test]
