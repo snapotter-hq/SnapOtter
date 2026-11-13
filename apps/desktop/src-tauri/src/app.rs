@@ -1,15 +1,650 @@
-//! Tauri wiring.
+//! Tauri wiring: the window and its handlers, the menu, quit and signals,
+//! and the supervisor thread.
+//!
+//! The session token reaches only the window's URL (supervisor::session_url),
+//! the fleet session file and Copy Diagnostics' scrubber. It never goes into
+//! the shell log, the window title or a command line.
 
-use tauri::{WebviewUrl, WebviewWindowBuilder};
+use std::collections::HashMap;
+use std::fs::{File, OpenOptions};
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, AtomicU16, Ordering};
+use std::sync::mpsc;
+use std::sync::{Arc, Mutex, OnceLock};
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use tauri::menu::{MenuBuilder, MenuItem, SubmenuBuilder};
+use tauri::webview::{DownloadEvent, NewWindowResponse, PageLoadEvent};
+use tauri::{
+    AppHandle, Emitter, Manager, RunEvent, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
+    Wry,
+};
+use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
+use tauri_plugin_opener::OpenerExt;
+
+use crate::backend::{self, BackendContext};
+use crate::commands::{self, AppState, DiagFacts, NativeStrings};
+use crate::config;
+use crate::keys;
+use crate::paths::{self, Layout};
+use crate::readiness::ReadyProbe;
+use crate::state::{FailedStage, ShellState};
+use crate::supervisor::{self, Hooks, Parts, RemoteSource, Supervisor};
+use crate::token;
+use crate::webview::{self, DownloadNamer, NavDecision};
+
+/// The bundled page's URL, learned from its first load (it differs per OS).
+static BUNDLED_URL: OnceLock<Url> = OnceLock::new();
+
+/// `devUrl` in a dev build (`cargo run`, `tauri dev`), where the bundled page
+/// is served from Vite instead of the tauri:// protocol. None in a bundle.
+static DEV_URL: OnceLock<Option<Url>> = OnceLock::new();
+
+/// The runtime's port once readiness has passed, 0 before. Navigation
+/// handlers read it; the open_app hook sets it before it navigates.
+static APP_PORT: AtomicU16 = AtomicU16::new(0);
+
+/// Appends timestamped lines to logs/shell.log. Never holds a token or a
+/// file name.
+pub struct ShellLog(Mutex<Option<File>>);
+
+impl ShellLog {
+    pub fn open(path: &Path) -> Self {
+        let _ = paths::rotate_log(path);
+        Self(Mutex::new(
+            OpenOptions::new().create(true).append(true).open(path).ok(),
+        ))
+    }
+
+    pub fn line(&self, msg: &str) {
+        let secs = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
+        if let Some(f) = self.0.lock().unwrap().as_mut() {
+            let _ = writeln!(f, "{secs} {msg}");
+        }
+    }
+}
+
+pub struct MenuItems {
+    pub quit: MenuItem<Wry>,
+    pub diagnostics: MenuItem<Wry>,
+}
+
+/// The bundled page, or in a dev build the Vite server it comes from.
+fn is_bundled(url: &Url, dev_url: Option<&Url>) -> bool {
+    webview::is_bundled_page(url)
+        || dev_url.is_some_and(|dev| dev.origin() == url.origin() && dev.origin().is_tuple())
+}
+
+fn is_bundled_now(url: &Url) -> bool {
+    is_bundled(url, DEV_URL.get().and_then(Option::as_ref))
+}
+
+fn app_port() -> Option<u16> {
+    match APP_PORT.load(Ordering::SeqCst) {
+        0 => None,
+        p => Some(p),
+    }
+}
+
+/// webview.rs's policy, plus the dev server in a dev build.
+fn decide_navigation(url: &Url, port: Option<u16>, dev_url: Option<&Url>) -> NavDecision {
+    if is_bundled(url, dev_url) {
+        return NavDecision::Allow;
+    }
+    webview::classify_navigation(url, port)
+}
+
+#[derive(Debug, PartialEq, Eq)]
+enum NewWindowAction {
+    /// A target=_blank link to the app itself: load it in the one window.
+    /// A download link this way still downloads without leaving the page.
+    LoadInWindow,
+    OpenExternally,
+    Ignore,
+}
+
+fn decide_new_window(url: &Url, port: Option<u16>, dev_url: Option<&Url>) -> NewWindowAction {
+    match decide_navigation(url, port, dev_url) {
+        // Only the app's own http pages: a blob: or about: page would replace
+        // the app and lose what the user was doing, and the bundled page has
+        // no reason to open windows.
+        NavDecision::Allow
+            if matches!(url.scheme(), "http" | "https") && !is_bundled(url, dev_url) =>
+        {
+            NewWindowAction::LoadInWindow
+        }
+        NavDecision::Allow | NavDecision::Deny => NewWindowAction::Ignore,
+        NavDecision::OpenExternally => NewWindowAction::OpenExternally,
+    }
+}
 
 pub fn run() {
-    tauri::Builder::default()
+    linux_env_defaults();
+    let app = tauri::Builder::default()
+        // Must be first, so a second launch hands over before anything else
+        // starts. Its arguments are not logged: they could hold anything.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.unminimize();
+                let _ = w.show();
+                let _ = w.set_focus();
+            }
+        }))
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
+        .invoke_handler(tauri::generate_handler![
+            commands::get_state,
+            commands::start_setup,
+            commands::retry,
+            commands::repair_runtime,
+            commands::run_prereq,
+            commands::use_new_port,
+            commands::open_app,
+            commands::copy_diagnostics,
+            commands::set_native_strings,
+            commands::quit_app,
+        ])
         .setup(|app| {
-            WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
-                .title("SnapOtter")
-                .build()?;
+            setup(app.handle())?;
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("the Tauri runtime failed");
+        .build(tauri::generate_context!())
+        .expect("the Tauri runtime failed to start");
+    app.run(|handle, event| match event {
+        // `code` is None when the user or the OS asked; Some when begin_quit's
+        // own exit(0) is under way.
+        RunEvent::ExitRequested {
+            code: None, api, ..
+        } => {
+            api.prevent_exit();
+            begin_quit(handle);
+        }
+        RunEvent::WindowEvent {
+            event: tauri::WindowEvent::CloseRequested { api, .. },
+            ..
+        } => {
+            api.prevent_close();
+            begin_quit(handle);
+        }
+        _ => {}
+    });
+}
+
+#[cfg(target_os = "linux")]
+fn linux_env_defaults() {
+    // WebKitGTK's DMA-BUF renderer gives a blank window on some NVIDIA drivers
+    // and under Xvfb (spikes A1 and A4 ran with it off). Runs before GTK and
+    // before any other thread exists.
+    if std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
+        std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
+    }
+}
+
+#[cfg(not(target_os = "linux"))]
+fn linux_env_defaults() {}
+
+fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
+    let dev_url = if tauri::is_dev() {
+        app.config().build.dev_url.clone()
+    } else {
+        None
+    };
+    let _ = DEV_URL.set(dev_url);
+
+    let root = paths::default_root(&app.path().data_dir()?, &app.path().local_data_dir()?);
+    let layout = Layout::new(root.clone());
+    layout.ensure()?;
+    let log = Arc::new(ShellLog::open(&layout.shell_log()));
+    log.line(&format!(
+        "SnapOtter desktop {} starting",
+        env!("CARGO_PKG_VERSION")
+    ));
+    // A fleet-test build says so in its log, and logging the marker keeps
+    // it in the binary for check-release-binary.sh (plan §1.5).
+    if let Some(marker) = keys::FLEET_MARKER {
+        log.line(marker);
+    }
+
+    // A .deb and an AppImage share this root. The single-instance plugin
+    // covers one identifier on one session bus; this lock covers the rest.
+    let lock = File::create(layout.shell_lock())?;
+    if lock.try_lock().is_err() {
+        log.line("another SnapOtter is already running on this root");
+        app.exit(0);
+        return Ok(());
+    }
+
+    let backend = backend::create(BackendContext {
+        root: root.clone(),
+        resource_dir: app.path().resource_dir().ok(),
+    });
+    let source = keys::runtime_source();
+    let cfg = config::load_or_create(&layout.shell_config());
+
+    let state = Arc::new(Mutex::new(ShellState::Checking));
+    let session: Arc<Mutex<Option<String>>> = Arc::default();
+    let (tx, rx) = mpsc::channel();
+    let cancel = Arc::new(AtomicBool::new(false));
+    let facts = DiagFacts {
+        backend: backend
+            .as_ref()
+            .map(|b| b.kind().as_env())
+            .unwrap_or("none"),
+        install_format: backend
+            .as_ref()
+            .ok()
+            .and_then(|b| b.install_format())
+            .map(|f| f.as_env()),
+        runtime_version: source
+            .as_ref()
+            .map(|s| s.version.clone())
+            .unwrap_or_default(),
+    };
+    app.manage(AppState {
+        tx: Mutex::new(tx),
+        state: state.clone(),
+        native: Arc::new(Mutex::new(NativeStrings::english())),
+        session: session.clone(),
+        layout: layout.clone(),
+        cancel: cancel.clone(),
+        quitting: AtomicBool::new(false),
+        log: log.clone(),
+        facts,
+        _lock: lock,
+    });
+
+    build_window(app, log.clone())?;
+    watch_signals(app.clone());
+
+    // Fails before the supervisor exists. The page reads this state with
+    // get_state when it loads; Retry has nothing to talk to, so quitting
+    // and relaunching is the way out (the cards for these codes say so).
+    let early = |stage: FailedStage, code: &str, detail: &str| {
+        log.line(&format!("cannot start: {code}: {detail}"));
+        let failed = ShellState::Failed {
+            stage,
+            code: code.to_string(),
+            log_tail: Vec::new(),
+        };
+        *state.lock().unwrap() = failed.clone();
+        let _ = app.emit("shell://state", &failed);
+    };
+    let backend = match backend {
+        Ok(b) => b,
+        Err(e) => {
+            early(FailedStage::Prereq, e.code, &e.detail);
+            return Ok(());
+        }
+    };
+    let source = match source {
+        Ok(s) => s,
+        Err(e) => {
+            early(supervisor::source_stage(e.code), e.code, &e.detail);
+            return Ok(());
+        }
+    };
+    let cfg = match cfg {
+        Ok(c) => c,
+        Err(e) => {
+            early(FailedStage::VmBoot, e.code, &e.detail);
+            return Ok(());
+        }
+    };
+
+    let hooks = Hooks {
+        emit: {
+            let app = app.clone();
+            let state = state.clone();
+            Box::new(move |s| {
+                *state.lock().unwrap() = s.clone();
+                let _ = app.emit("shell://state", s);
+                if !matches!(s, ShellState::Ready) {
+                    show_bundled_page(&app, None);
+                }
+            })
+        },
+        open_app: {
+            let app = app.clone();
+            let session = session.clone();
+            Box::new(move |port, token| {
+                // Before navigating: the navigation handler allows the app's
+                // origin only once it knows the port.
+                APP_PORT.store(port, Ordering::SeqCst);
+                *session.lock().unwrap() = Some(token.to_string());
+                write_session_file(port, token);
+                let Some(w) = app.get_webview_window("main") else {
+                    return;
+                };
+                match supervisor::session_url(port, token).parse::<Url>() {
+                    Ok(url) => {
+                        let _ = w.navigate(url);
+                    }
+                    Err(_) => app
+                        .state::<AppState>()
+                        .log
+                        .line("the session URL did not parse"),
+                }
+            })
+        },
+        disk_warning: {
+            let app = app.clone();
+            Box::new(move |free| {
+                let n = app.state::<AppState>().native.lock().unwrap().clone();
+                let body = n
+                    .disk_warn_body
+                    .replace("{free}", &format!("{:.1} GB", free as f64 / 1e9));
+                app.dialog()
+                    .message(body)
+                    .title(n.disk_warn_title)
+                    .kind(MessageDialogKind::Warning)
+                    .show(|_| {});
+            })
+        },
+        probe: {
+            let probe = ReadyProbe::new();
+            Box::new(move |port| probe.ready(port))
+        },
+        log: {
+            let log = log.clone();
+            Box::new(move |line| log.line(line))
+        },
+    };
+    let parts = Parts {
+        backend,
+        source: Box::new(RemoteSource::new(source.clone())),
+        layout,
+        cfg,
+        target_version: source.version,
+        hooks,
+        rx,
+        cancel,
+        tick: supervisor::TICK,
+        disk_check_every: supervisor::DISK_CHECK_EVERY,
+        random: Box::new(token::random_u16),
+    };
+    // The supervisor thread lives until shutdown has finished: Linux's
+    // --die-with-parent is tied to the thread that spawned bwrap.
+    std::thread::Builder::new()
+        .name("supervisor".into())
+        .spawn(move || Supervisor::new(parts).run())?;
+    Ok(())
+}
+
+fn build_window(app: &AppHandle, log: Arc<ShellLog>) -> tauri::Result<()> {
+    let quit = MenuItem::with_id(app, "quit", "Quit SnapOtter", true, Some("CmdOrCtrl+Q"))?;
+    let diagnostics = MenuItem::with_id(app, "diagnostics", "Diagnostics", true, None::<&str>)?;
+    let submenu = SubmenuBuilder::new(app, "SnapOtter")
+        .item(&diagnostics)
+        .separator()
+        .item(&quit)
+        .build()?;
+    let menu = MenuBuilder::new(app).item(&submenu).build()?;
+    // App-wide: macOS has only an app menu, and on Linux and Windows this
+    // puts the same menu on the window.
+    app.set_menu(menu)?;
+    app.manage(MenuItems { quit, diagnostics });
+    app.on_menu_event(|app, event| match event.id().as_ref() {
+        "quit" => begin_quit(app),
+        "diagnostics" => show_bundled_page(app, Some("diagnostics")),
+        _ => {}
+    });
+
+    let nav_app = app.clone();
+    let new_window_app = app.clone();
+    let namer = Arc::new(DownloadNamer::default());
+    let pending: Arc<Mutex<HashMap<String, PathBuf>>> = Arc::default();
+    WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+        .title(keys::window_title())
+        .inner_size(1280.0, 840.0)
+        .min_inner_size(900.0, 600.0)
+        // Needed for HTML5 drops into the dropzones and the editor (§4.6).
+        .disable_drag_drop_handler()
+        .on_navigation(move |url| {
+            let dev_url = DEV_URL.get().and_then(Option::as_ref);
+            match decide_navigation(url, app_port(), dev_url) {
+                NavDecision::Allow => true,
+                NavDecision::OpenExternally => {
+                    let _ = nav_app.opener().open_url(url.as_str(), None::<&str>);
+                    false
+                }
+                NavDecision::Deny => false,
+            }
+        })
+        .on_new_window(move |url, _features| {
+            let dev_url = DEV_URL.get().and_then(Option::as_ref);
+            match decide_new_window(&url, app_port(), dev_url) {
+                NewWindowAction::LoadInWindow => {
+                    if let Some(w) = new_window_app.get_webview_window("main") {
+                        load_later(w, url);
+                    }
+                }
+                NewWindowAction::OpenExternally => {
+                    let _ = new_window_app.opener().open_url(url.as_str(), None::<&str>);
+                }
+                NewWindowAction::Ignore => {}
+            }
+            NewWindowResponse::Deny
+        })
+        .on_page_load(|_w, payload| {
+            if payload.event() == PageLoadEvent::Finished && is_bundled_now(payload.url()) {
+                let mut url = payload.url().clone();
+                url.set_fragment(None);
+                url.set_query(None);
+                let _ = BUNDLED_URL.set(url);
+            }
+        })
+        .on_download(move |w, event| {
+            match event {
+                DownloadEvent::Requested { url, destination } => {
+                    let dir = w
+                        .path()
+                        .download_dir()
+                        .unwrap_or_else(|_| std::env::temp_dir());
+                    let suggested = destination
+                        .file_name()
+                        .map(|n| n.to_string_lossy().into_owned())
+                        .unwrap_or_default();
+                    let dest = namer.reserve(&dir, &suggested);
+                    pending
+                        .lock()
+                        .unwrap()
+                        .insert(url.to_string(), dest.clone());
+                    *destination = dest;
+                    log.line("download started");
+                }
+                DownloadEvent::Finished { url, success, .. } => {
+                    // macOS reports no path here (§4.6), so use the one set above.
+                    if let Some(dest) = pending.lock().unwrap().remove(url.as_str()) {
+                        namer.release(&dest);
+                    }
+                    log.line(&format!("download finished, success={success}"));
+                }
+                _ => {}
+            }
+            true
+        })
+        .build()?;
+    Ok(())
+}
+
+/// Navigates from outside the webview callback that asked for it, so the
+/// load goes through the event loop instead of re-entering the webview.
+/// The navigation handler checks the URL again when it starts.
+fn load_later(w: WebviewWindow, url: Url) {
+    std::thread::spawn(move || {
+        let _ = w.navigate(url);
+    });
+}
+
+/// Shows the bundled page when the window is on the runtime's page, for
+/// example when the runtime stopped. `view` becomes the page's #fragment.
+fn show_bundled_page(app: &AppHandle, view: Option<&str>) {
+    let Some(w) = app.get_webview_window("main") else {
+        return;
+    };
+    let on_bundled = w.url().map(|u| is_bundled_now(&u)).unwrap_or(true);
+    if on_bundled && view.is_none() {
+        return;
+    }
+    if let Some(base) = BUNDLED_URL.get() {
+        let mut url = base.clone();
+        url.set_fragment(view);
+        let _ = w.navigate(url);
+    }
+}
+
+/// Quits through the supervisor's clean stop, once, waiting at most
+/// supervisor::QUIT_WAIT (the runtime's grace plus slack) before exiting
+/// regardless.
+pub fn begin_quit(app: &AppHandle) {
+    let Some(st) = app.try_state::<AppState>() else {
+        app.exit(0);
+        return;
+    };
+    if st.quitting.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    st.log.line("quitting");
+    let tx = st.tx.lock().unwrap().clone();
+    let cancel = st.cancel.clone();
+    let log = st.log.clone();
+    let app = app.clone();
+    std::thread::spawn(move || {
+        if !supervisor::request_quit(&tx, &cancel, supervisor::QUIT_WAIT) {
+            log.line(
+                "no clean stop confirmed (the supervisor timed out or never started); exiting",
+            );
+        }
+        app.exit(0);
+    });
+}
+
+#[cfg(unix)]
+fn watch_signals(app: AppHandle) {
+    use signal_hook::consts::{SIGHUP, SIGINT, SIGTERM};
+    // A logout sends SIGTERM; without this the sandbox would get SIGKILL from
+    // --die-with-parent instead of a clean stop.
+    if let Ok(mut signals) = signal_hook::iterator::Signals::new([SIGTERM, SIGINT, SIGHUP]) {
+        std::thread::spawn(move || {
+            if signals.forever().next().is_some() {
+                begin_quit(&app);
+            }
+        });
+    }
+}
+
+#[cfg(not(unix))]
+fn watch_signals(_app: AppHandle) {}
+
+/// Fleet builds only (plan §1.5): where a harness reads the port and token.
+/// Owner-only, also when the file was already there with a wider mode.
+fn write_session_file(port: u16, token: &str) {
+    let Some(path) = keys::session_file() else {
+        return;
+    };
+    let mut opts = OpenOptions::new();
+    opts.create(true).write(true).truncate(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        opts.mode(0o600);
+    }
+    if let Ok(mut f) = opts.open(path) {
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let _ = f.set_permissions(std::fs::Permissions::from_mode(0o600));
+        }
+        let _ = writeln!(f, "{}", serde_json::json!({ "port": port, "token": token }));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn u(s: &str) -> Url {
+        Url::parse(s).unwrap()
+    }
+
+    #[test]
+    fn the_dev_server_counts_as_the_bundled_page_only_in_a_dev_build() {
+        let dev = u("http://localhost:5174");
+        let page = u("http://localhost:5174/index.html#diagnostics");
+        assert!(is_bundled(&page, Some(&dev)));
+        assert_eq!(
+            decide_navigation(&page, None, Some(&dev)),
+            NavDecision::Allow
+        );
+        // Without a dev server it is just another web page.
+        assert!(!is_bundled(&page, None));
+        assert_eq!(
+            decide_navigation(&page, None, None),
+            NavDecision::OpenExternally
+        );
+        // Another port on the same host is not the dev server.
+        assert!(!is_bundled(&u("http://localhost:5175/"), Some(&dev)));
+    }
+
+    #[test]
+    fn navigation_follows_the_webview_policy() {
+        let session = u(&supervisor::session_url(1349, &"a".repeat(64)));
+        assert_eq!(
+            decide_navigation(&session, Some(1349), None),
+            NavDecision::Allow
+        );
+        // Before readiness the runtime's origin is not trusted.
+        assert_eq!(
+            decide_navigation(&session, None, None),
+            NavDecision::OpenExternally
+        );
+        assert_eq!(
+            decide_navigation(&u("file:///etc/passwd"), Some(1349), None),
+            NavDecision::Deny
+        );
+        assert_eq!(
+            decide_navigation(&u("tauri://localhost/index.html"), None, None),
+            NavDecision::Allow
+        );
+    }
+
+    #[test]
+    fn new_windows_never_open_and_only_app_pages_load_in_the_window() {
+        assert_eq!(
+            decide_new_window(&u("http://127.0.0.1:1349/files"), Some(1349), None),
+            NewWindowAction::LoadInWindow
+        );
+        assert_eq!(
+            decide_new_window(&u("https://snapotter.com/docs"), Some(1349), None),
+            NewWindowAction::OpenExternally
+        );
+        // The runtime's origin before readiness, or on another port, is a
+        // web page like any other.
+        assert_eq!(
+            decide_new_window(&u("http://127.0.0.1:1349/files"), None, None),
+            NewWindowAction::OpenExternally
+        );
+        for ignored in [
+            "blob:http://127.0.0.1:1349/2f1c",
+            "about:blank",
+            "tauri://localhost/index.html",
+            "file:///etc/passwd",
+            "javascript:alert(1)",
+        ] {
+            assert_eq!(
+                decide_new_window(&u(ignored), Some(1349), None),
+                NewWindowAction::Ignore,
+                "{ignored}"
+            );
+        }
+        let dev = u("http://localhost:5174");
+        assert_eq!(
+            decide_new_window(&u("http://localhost:5174/"), None, Some(&dev)),
+            NewWindowAction::Ignore
+        );
+    }
 }
