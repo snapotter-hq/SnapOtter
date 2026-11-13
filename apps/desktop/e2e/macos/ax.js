@@ -220,21 +220,23 @@ function run(argv) {
         };
         if (!until(10, inPanel)) throw new Error("the open panel never took keyboard focus");
       }
-      se.keystroke("g", { using: ["command down", "shift down"] });
-      if (!until(5, () => focusedValue() !== null))
-        throw new Error("go-to-folder field never took focus");
-      // The field remembers the last path, selected, so typing replaces it.
-      se.keystroke(path);
-      if (!until(5, () => focusedValue() === path))
-        throw new Error(`go-to-folder field doesn't hold ${path}`);
-      // A Return while the field is still filling its suggestion list can be
-      // dropped, so press again until the field closes.
-      let closed = false;
-      for (let i = 0; i < 3 && !closed; i++) {
-        se.keyCode(36);
-        closed = Boolean(until(3, () => focusedValue() === null));
-      }
-      if (!closed) throw new Error("go-to-folder didn't close");
+      const goTo = (target) => {
+        se.keystroke("g", { using: ["command down", "shift down"] });
+        if (!until(5, () => focusedValue() !== null))
+          throw new Error("go-to-folder field never took focus");
+        // The field remembers the last path, selected, so typing replaces it.
+        se.keystroke(target);
+        if (!until(5, () => focusedValue() === target))
+          throw new Error(`go-to-folder field doesn't hold ${target}`);
+        // A Return while the field is still filling its suggestion list can
+        // be dropped, so press again until the field closes.
+        for (let i = 0; i < 3; i++) {
+          se.keyCode(36);
+          if (until(3, () => focusedValue() === null)) return;
+        }
+        throw new Error("go-to-folder didn't close");
+      };
+      goTo(path);
       // Focus is now on the panel's file list; its selected rows hold the
       // names. (Walking the whole panel is slow: column view lists every
       // folder up the path.)

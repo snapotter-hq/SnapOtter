@@ -522,10 +522,10 @@ def smoke():
 
 
 def upload(path, names, every=False):
-    """Uploads through the real open panel. The panel reopens on the last
-    file it opened, already selected, and a Return while it is still
-    re-navigating there closes it with nothing chosen; so a pick the page
-    never shows is tried once more."""
+    """Uploads through the real open panel, then waits for the page to show
+    the files. The panel can hand WebKit the files (it logs a sandbox
+    extension for them) while the page never sees a change event, so one
+    more pick follows a miss; the second miss fails the step."""
     for attempt in (1, 2):
         press(E["LABEL_UPLOAD"])
         ax("choose", APP_ID, path, *(["all"] if every else []), secs=60)
@@ -552,6 +552,39 @@ def check_resumed(serve, rv):
         resumed,
         f"{len(lines)} request(s) for the rootfs",
     )
+
+
+def ui_image(port, token):
+    """Real input: one image through the tool page, then its download."""
+    before = downloads_now()
+    logged = len(logged_downloads())
+    ax("type-into", APP_ID, E["LABEL_SEARCH"], E["LABEL_TOOL"], "30", secs=30)
+    press(E["LABEL_TOOL"])
+    upload(os.path.join(FX, "image/formats/sample.png"), ["sample.png"])
+    press(E["LABEL_SUBMIT"], 60)
+    press(E["LABEL_DOWNLOAD"], 180)
+    image = new_download(before, "the image result")
+    check("the UI download is a PNG", magic(image) == b"\x89PNG\r\n\x1a\n", image)
+    urls = wait_for("the download request in the runtime log", lambda: logged_downloads()[logged:], 30)
+    code, body = http(urls[-1], port, token)
+    kept = code == 200 and hashlib.sha256(body).hexdigest() == sha_file(image)
+    check("the download is the output the runtime kept", kept, urls[-1])
+    save_state(image=image, image_sha=sha_file(image))
+    return [[urls[-1], sha_file(image)]] if kept else []
+
+
+def ui_zip(pair):
+    """Real input: two files in one pick, one ZIP."""
+    before = downloads_now()
+    upload(pair, ["a.png", "b.jpg"], every=True)
+    press(E["LABEL_SUBMIT"], 60)
+    press(E["LABEL_ZIP"], 300)
+    z = new_download(before, "the batch ZIP", ".zip")
+    with zipfile.ZipFile(z) as zf:
+        n = len(zf.namelist())
+    check("the multi-file result is one ZIP with both files", n >= 2, f"{z} {n}")
+    with open(os.path.join(EV, "ax-after-zip.txt"), "w") as f:
+        f.write(ax("dump", APP_ID, secs=120))
 
 
 def first():
@@ -606,39 +639,24 @@ def first():
     addrs = sorted({line.split()[8] for line in listen.splitlines()[1:]})
     check("gvproxy listens only on the app's loopback port", addrs == [f"127.0.0.1:{port}"], " ".join(addrs))
 
-    # Real input: one image through the tool page, then its download.
-    before = downloads_now()
-    logged = len(logged_downloads())
-    ax("type-into", APP_ID, E["LABEL_SEARCH"], E["LABEL_TOOL"], "30", secs=30)
-    press(E["LABEL_TOOL"])
-    upload(os.path.join(FX, "image/formats/sample.png"), ["sample.png"])
-    press(E["LABEL_SUBMIT"], 60)
-    press(E["LABEL_DOWNLOAD"], 180)
-    image = new_download(before, "the image result")
-    check("the UI download is a PNG", magic(image) == b"\x89PNG\r\n\x1a\n", image)
-    urls = wait_for("the download request in the runtime log", lambda: logged_downloads()[logged:], 30)
-    code, body = http(urls[-1], port, token)
-    kept = code == 200 and hashlib.sha256(body).hexdigest() == sha_file(image)
-    check("the download is the output the runtime kept", kept, urls[-1])
-    kept_outputs = [[urls[-1], sha_file(image)]] if kept else []
-    save_state(image=image, image_sha=sha_file(image))
-
-    # Real input: two files in one pick, one ZIP.
     # Under the evidence folder, not $TMPDIR: the open panel lists the parent
     # folder too, and thousands of temp files make every AX lookup crawl.
     pair = tempfile.mkdtemp(prefix="pair-", dir=EV)
     shutil.copy(os.path.join(FX, "image/formats/sample.png"), os.path.join(pair, "a.png"))
     shutil.copy(os.path.join(FX, "image/formats/sample.jpg"), os.path.join(pair, "b.jpg"))
-    before = downloads_now()
-    upload(pair, ["a.png", "b.jpg"], every=True)
-    press(E["LABEL_SUBMIT"], 60)
-    press(E["LABEL_ZIP"], 300)
-    z = new_download(before, "the batch ZIP", ".zip")
-    with zipfile.ZipFile(z) as zf:
-        n = len(zf.namelist())
-    check("the multi-file result is one ZIP with both files", n >= 2, f"{z} {n}")
-    with open(os.path.join(EV, "ax-after-zip.txt"), "w") as f:
-        f.write(ax("dump", APP_ID, secs=120))
+    # A failed real-input step is a FAIL, not the end of the phase: the API
+    # runs and the quit below still get checked.
+    kept_outputs = []
+    try:
+        kept_outputs += ui_image(port, token)
+        ui_zip(pair)
+    except Fatal as e:
+        check("the real-input upload and download ran to the end", False, str(e))
+        try:
+            with open(os.path.join(EV, "ax-first-upload-failure.txt"), "w") as f:
+                f.write(ax("dump", APP_ID, secs=120))
+        except Fatal:
+            pass
 
     # The same tools a user would reach, through the session cookie.
     runs = [
