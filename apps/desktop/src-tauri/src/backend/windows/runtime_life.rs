@@ -3,11 +3,12 @@
 //! left, the stop order, and what boot.sh's exit statuses mean. It builds on
 //! every OS so its tests run anywhere; win/lifetime.rs supplies the process.
 //!
-//! Measured on `windows` (W4 P7, P8): when wsl.exe dies, WSL kills boot.sh
-//! within a second or two but the runtime keeps running, still holding the
-//! boot lock, so the next boot.sh exits 75. With nothing attached, WSL then
-//! stops the idle distro about 15 s later without a SIGTERM. So a crashed
-//! shell leaves a runtime behind, and every start clears one first.
+//! Measured on `windows` (W4 P7, P8): when wsl.exe dies, boot.sh gets EOF
+//! and SIGHUP and its later writes fail. It survives that and stops the
+//! runtime within a few seconds, before WSL stops the idle distro (about
+//! 15 s later, with no SIGTERM). A boot.sh killed inside the distro still
+//! leaves the runtime running and holding the boot lock, so the next
+//! boot.sh would exit 75; every start clears such a runtime first.
 
 use super::cli::{WslCli, WslOutput};
 use super::distro::{Distro, DistroError, LauncherStatus, LOCK_BUSY};
@@ -445,7 +446,7 @@ mod tests {
 
     #[test]
     fn a_runtime_left_running_is_stopped_before_the_boot() {
-        // W4 P7: wsl.exe killed, boot.sh gone, the runtime still up.
+        // boot.sh killed inside the distro, the runtime still up.
         let fake = FakeWsl::new(vec![status(true), stop_sh("15", true), lock(false)]);
         let events = Events::default();
         let rt = start(&fake, D, "0.0.9-r1", &env(), fast(), &no_sleep, || {

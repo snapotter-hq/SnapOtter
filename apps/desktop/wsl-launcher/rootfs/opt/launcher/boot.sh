@@ -7,6 +7,13 @@
 # runtime stopped, and boot.sh stops it. SIGTERM, SIGINT and SIGHUP stop it
 # the same way. That keeps the session token off every command line, Windows
 # and Linux.
+#
+# When wsl.exe is killed (a crashed shell), boot.sh gets EOF and SIGHUP
+# within about 0.15 s, and every later write to its stdout or stderr fails
+# (W4 P8). So once the runtime runs, boot.sh ignores SIGPIPE and no write of
+# its may stop it. The runtime runs in its own session, out of reach of the
+# hangup, and writes to RUNLOG on the distro's disk, so a dead pipe never
+# reaches s6. boot.sh relays RUNLOG to its stdout while it lives.
 set -eu
 umask 077
 # shellcheck source-path=SCRIPTDIR source=lib.sh
@@ -67,12 +74,20 @@ mkdir -p /var/lib/snapotter/tmp
 chmod 1777 /var/lib/snapotter/tmp
 
 rm -f "$STATE/init.pid"
+RUNLOG=/var/lib/snapotter/runtime.log
+: >"$RUNLOG" || die 1 "cannot write the runtime log"
 # From here a signal asks for a stop, which the loop below carries out. The
 # trap only sets a flag, so a second signal can't cut a stop short.
 stop_requested=no
 trap 'stop_requested=yes' TERM INT HUP
-unshare --mount --pid --fork --propagation private "$LIB/enter.sh" "$VER" </dev/null &
+# setsid execs unshare here (a background job is no process group leader),
+# so $! is the runtime; -w covers the case where it has to fork.
+setsid -w unshare --mount --pid --fork --propagation private "$LIB/enter.sh" "$VER" \
+  </dev/null >>"$RUNLOG" 2>&1 &
 NS=$!
+# Fd 4 reads RUNLOG; each relay carries on from where the last one stopped.
+exec 4<"$RUNLOG"
+relay() { cat <&4 || true; }
 
 # A background job's stdin is /dev/null unless redirected, so hand the
 # lifetime pipe to the watcher through fd 3.
@@ -80,13 +95,16 @@ exec 3<&0
 (exec cat >/dev/null 2>&1) <&3 &
 WATCH=$!
 exec 3<&- 0</dev/null
+# Set after the runtime and the watcher start, so neither inherits it.
+trap '' PIPE
 
 stopping=no
 while alive "$NS"; do
+  relay
   if [ "$stopping" = no ]; then
     if [ "$stop_requested" = yes ] || ! alive "$WATCH"; then
       stopping=yes
-      printf 'boot: stopping the runtime\n' >&2
+      printf 'boot: stopping the runtime\n' >&2 || true
     fi
   fi
   # Again on every pass until the runtime is gone: a stop that came before
@@ -95,7 +113,8 @@ while alive "$NS"; do
   if [ "$stopping" = yes ]; then
     "$LIB/stop.sh" 15 || true
   fi
-  sleep 1
+  # The hangup that kills wsl.exe can land on this sleep too.
+  sleep 1 || true
 done
 
 set +e
@@ -108,5 +127,6 @@ while :; do
 done
 kill "$WATCH" 2>/dev/null
 rm -f "$STATE/init.pid"
+relay
 printf 'boot: runtime exited with status %s\n' "$rc" >&2
 exit "$rc"

@@ -4,9 +4,10 @@
 //! The shell keeps the wsl.exe child and its stdin open while the runtime
 //! runs: WSL stops idle distros within seconds otherwise. A normal quit asks
 //! first with stop.sh, then closes that stdin. Dropping the handle closes
-//! stdin too and starts a stop.sh of its own, because killing wsl.exe kills
-//! boot.sh but not the runtime (W4 P7). If the shell dies, the Job Object
-//! kills wsl.exe, and the next start stops what was left.
+//! stdin too and starts a stop.sh of its own, in case the job kills wsl.exe
+//! before boot.sh is done. If the shell dies, the Job Object kills wsl.exe
+//! and boot.sh stops the runtime; the next start stops whatever a boot.sh
+//! killed inside the distro left.
 
 use super::job::Job;
 use crate::backend::windows::cli::RealWsl;
@@ -331,23 +332,22 @@ mod it {
         assert_eq!(sh("cat /data/fake/stopped.txt"), "clean");
 
         // 3. The shell crashes: the job kills wsl.exe, nothing else runs.
+        // boot.sh gets EOF and SIGHUP, survives its dead output pipes, and
+        // stops the runtime itself, so the next start finds nothing to clear.
         sh(reset);
         let rt = start(NAME, FAKE, &fake_env(), &log).unwrap();
         wait_until(Duration::from_secs(30), readyz).expect("never ready");
         rt.crash();
-        std::thread::sleep(Duration::from_secs(5));
-        let left = running(&d);
-        say(&format!(
-            "3 after a crash: runtime running={left} lock={}",
+        let lock_free = || {
             sh("flock -n /run/snapotter-launcher/boot.lock true && echo free || echo held")
-        ));
-        // The next launch clears it and boots.
+                == "free"
+        };
+        let t = wait_until(Duration::from_secs(5), || !running(&d) && lock_free());
+        say(&format!("3 runtime down and lock free {t:?} after a crash"));
+        assert!(t.is_some(), "the runtime outlived the crash by 5 s");
+        assert_eq!(sh("cat /data/fake/stopped.txt"), "clean");
         let rt = start(NAME, FAKE, &fake_env(), &log).unwrap();
-        say(&format!("3 next start recovered {:?}", rt.recovered()));
-        if left {
-            assert_eq!(rt.recovered(), Recovery::Stopped { clean: true });
-            assert_eq!(sh("cat /data/fake/stopped.txt"), "clean");
-        }
+        assert_eq!(rt.recovered(), Recovery::Nothing);
         wait_until(Duration::from_secs(30), readyz).expect("no boot after a crash");
         let out = rt.stop(&cli, Duration::from_secs(15));
         assert!(out.clean_exit, "{out:?}");

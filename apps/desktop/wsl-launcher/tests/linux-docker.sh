@@ -176,8 +176,12 @@ check "boot.sh exit status after a clean stop" 0 "$(boot_status)"
 check "init.pid removed" gone "$(docker exec "$C" sh -c '[ -e /run/snapotter-launcher/init.pid ] && echo there || echo gone')"
 check "no runtime processes left" 0 "$(docker exec "$C" sh -c 'ps -o comm | grep -v -E "^(COMMAND|sleep|ps|sh|grep|wc)$" | wc -l' | tr -d ' ')"
 check "status says not running" running=no "$(docker exec "$C" /opt/launcher/status.sh | grep '^running=')"
+check "runtime log is root-only" 600 "$(docker exec "$C" stat -c %a /var/lib/snapotter/runtime.log)"
+check "token never reached the runtime log" 0 "$(docker exec "$C" grep -c "$TOKEN" /var/lib/snapotter/runtime.log)"
 if [ "$MODE" = fake ]; then
   check "fake runtime saw SIGTERM" clean "$(docker exec "$C" cat /data/fake/stopped.txt)"
+  check "the runtime's output is relayed" 1 "$(grep -c "^fake: serving on 127.0.0.1:$PORT$" "$WORK/boot1.log")"
+  check "the runtime's last line is relayed before boot.sh exits" 1 "$(grep -c '^fake: stopped cleanly$' "$WORK/boot1.log")"
 else
   check "Postgres shut down cleanly" yes "$(grep -q 'database system is shut down' "$WORK/boot1.log" && echo yes)"
 fi
@@ -212,6 +216,49 @@ if [ "$MODE" = fake ]; then
   check "no runtime processes left after SIGTERM" 0 "$(docker exec "$C" sh -c 'ps -o comm | grep -v -E "^(COMMAND|sleep|ps|sh|grep|wc)$" | wc -l' | tr -d ' ')"
   docker exec "$C" rm -f /data/fake/slow-stop
   exec 7>&-
+
+  echo "--- boot 4, wsl.exe killed (a crashed shell): EOF, SIGHUP and dead output pipes at once"
+  # W4 P8 measured what boot.sh sees: stdin EOF and SIGHUP to its process
+  # group within about 0.15 s, and every later write to stdout or stderr
+  # fails. Inside the container, a FIFO writer stands in for wsl.exe's stdin,
+  # a reader for its output pipe, and a setsid wrapper for the session the
+  # hangup goes to.
+  env_lines | docker exec -i "$C" sh -c 'umask 077; cat >/tmp/crash-input'
+  docker exec "$C" rm -f /data/fake/stopped.txt /tmp/crash-output
+  # shellcheck disable=SC2016
+  docker exec -d "$C" setsid sh -c '
+    echo $$ >/tmp/crash-pgid
+    rm -f /tmp/crash-fifo
+    mkfifo /tmp/crash-fifo
+    sh -c "echo \$\$ >/tmp/crash-writer; cat /tmp/crash-input; exec sleep 2147483647" >/tmp/crash-fifo &
+    /opt/launcher/boot.sh "$1" </tmp/crash-fifo 2>&1 | sh -c "echo \$\$ >/tmp/crash-reader; exec cat >/tmp/crash-output"
+  ' crash "$RV"
+  wait_ready 20
+  check "fourth boot answers readyz" 0 "$?"
+  docker exec "$C" rm -f /tmp/crash-input
+  # Output pipe first, so boot.sh's first write after the hangup hits it.
+  # shellcheck disable=SC2016
+  docker exec "$C" sh -c 'kill -KILL "$(cat /tmp/crash-reader)" "$(cat /tmp/crash-writer)"; kill -s HUP "-$(cat /tmp/crash-pgid)"'
+  # shellcheck disable=SC2016
+  CRASH_MS=$(docker exec "$C" sh -c '
+    i=0
+    while [ "$i" -lt 100 ]; do
+      if ! pgrep -f "^/bin/sh /opt/launcher/boot.sh" >/dev/null && flock -n /run/snapotter-launcher/boot.lock true; then
+        echo $((i * 100))
+        exit 0
+      fi
+      sleep 0.1
+      i=$((i + 1))
+    done
+    echo timeout')
+  echo "runtime down and lock free ${CRASH_MS} ms after the kill"
+  check "the runtime stops and frees the boot lock within 5 s" yes "$([ "$CRASH_MS" != timeout ] && [ "$CRASH_MS" -le 5000 ] && echo yes)"
+  check "the runtime stopped cleanly after the kill" clean "$(docker exec "$C" cat /data/fake/stopped.txt)"
+  # The container's PID 1 is sleep, which reaps nothing, so the wrapper and
+  # boot.sh stay as zombies there; WSL's init reaps them.
+  check "no runtime processes left after the kill" 0 "$(docker exec "$C" sh -c 'ps -o stat,comm | awk "\$1 !~ /^Z/ { print \$2 }" | grep -v -E "^(COMMAND|sleep|ps|sh|grep|wc|awk)$" | wc -l' | tr -d ' ')"
+  check "init.pid removed after the kill" gone "$(docker exec "$C" sh -c '[ -e /run/snapotter-launcher/init.pid ] && echo there || echo gone')"
+  check "the runtime log kept its output after the pipe died" 1 "$(docker exec "$C" grep -c '^fake: stopped cleanly$' /var/lib/snapotter/runtime.log)"
 fi
 
 echo "--- bad environment"
