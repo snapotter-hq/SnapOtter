@@ -404,9 +404,18 @@ mod tests {
 
     /// A bwrap that can make user namespaces here: on ubuntu_gpu, the .deb's
     /// /usr/lib/snapotter/bwrap or the AppImage helper's
-    /// /usr/local/lib/snapotter/bwrap.
+    /// /usr/local/lib/snapotter/bwrap. Under CI the real-sandbox tests must
+    /// run, so a missing SNAPOTTER_TEST_BWRAP fails them instead of passing.
     fn test_bwrap() -> Option<PathBuf> {
-        let p = PathBuf::from(std::env::var_os("SNAPOTTER_TEST_BWRAP")?);
+        let Some(p) = std::env::var_os("SNAPOTTER_TEST_BWRAP") else {
+            let ci = std::env::var("CI").unwrap_or_default();
+            assert!(
+                matches!(ci.as_str(), "" | "0" | "false"),
+                "CI={ci} but SNAPOTTER_TEST_BWRAP is unset: the real-sandbox tests would pass without running"
+            );
+            return None;
+        };
+        let p = PathBuf::from(p);
         assert!(
             select::probe(&p),
             "SNAPOTTER_TEST_BWRAP={} can't build a sandbox",
