@@ -6002,7 +6002,10 @@ export const vi: TranslationKeys = {
         "Không gửi tên tệp, nội dung tệp hay thông tin cá nhân. Bạn có thể thay đổi điều này sau trong Cài đặt.",
       start: "Bắt đầu thiết lập",
     },
-    notes: {},
+    notes: {
+      wslDistro:
+        "SnapOtter xuất hiện dưới dạng một bản phân phối Linux tên là SnapOtter trong Windows Terminal và File Explorer. Điều này là bình thường. Hãy giữ nguyên: nó chứa các tệp của bạn.",
+    },
     steps: {
       check: "Kiểm tra hệ thống",
       download: "Tải xuống",
@@ -6044,6 +6047,50 @@ export const vi: TranslationKeys = {
       unsupportedArchBody: "SnapOtter cho Linux cần bộ xử lý Intel hoặc AMD 64 bit.",
       rebootTitle: "Khởi động lại để hoàn tất",
       rebootBody: "Hãy khởi động lại máy tính, sau đó mở lại SnapOtter để tiếp tục thiết lập.",
+    },
+    windows: {
+      armTitle: "SnapOtter chưa chạy được trên Windows on Arm",
+      armBody:
+        "Ứng dụng Windows cần một máy tính x64. WSL trên máy tính Arm chạy Linux cho Arm, nên không thể chạy môi trường chạy của SnapOtter. Bạn vẫn có thể chạy SnapOtter bằng Docker trên một máy tính khác.",
+      oldWindowsTitle: "Hãy cập nhật Windows để chạy SnapOtter",
+      oldWindowsBody:
+        "SnapOtter cần Windows 10 phiên bản 2004 (bản dựng 19041) trở lên, hoặc Windows 11. Hãy cài các bản cập nhật Windows mới nhất, sau đó mở lại SnapOtter.",
+      wslMissingTitle: "SnapOtter cần Hệ thống con Windows dành cho Linux",
+      wslMissingBody:
+        "SnapOtter chạy các công cụ bên trong WSL 2, một phần của Windows. Việc cài đặt mất vài phút, cần quyền quản trị viên và phải khởi động lại. Tệp của bạn vẫn ở trên máy tính này.",
+      wslInstallAction: "Cài đặt WSL",
+      wslDeclined: "Không có gì thay đổi vì hộp thoại cấp quyền đã bị đóng. Bạn có thể thử lại.",
+      wslUpdateTitle: "WSL cần được cập nhật",
+      wslUpdateBody:
+        "Máy tính này có phiên bản WSL cũ mà SnapOtter không dùng được. Việc cập nhật mất khoảng một phút và cần quyền quản trị viên.",
+      wslUpdateAction: "Cập nhật WSL",
+      working: "Đang xử lý. Việc này có thể mất vài phút.",
+      rebootTitle: "Khởi động lại để hoàn tất cài đặt WSL",
+      rebootBody:
+        "Windows cần khởi động lại thì WSL mới hoạt động. SnapOtter sẽ mở lại sau khi bạn đăng nhập và tiếp tục từ chỗ đã dừng.",
+      rebootAction: "Khởi động lại ngay",
+      rebootLater: "Để sau",
+      incompleteTitle: "WSL vẫn chưa sẵn sàng",
+      incompleteBody:
+        "Windows đã khởi động lại nhưng WSL vẫn chưa hoạt động. Hãy mở PowerShell với quyền quản trị viên và chạy lệnh bên dưới. Khởi động lại nếu Windows yêu cầu, sau đó mở lại SnapOtter hoặc chọn Kiểm tra lại.",
+      virtTitle: "Hãy bật ảo hóa để chạy SnapOtter",
+      virtBody:
+        "WSL 2 cần ảo hóa phần cứng, và tính năng này đang tắt trên máy tính này. Hãy khởi động lại vào phần cài đặt firmware của máy (thường là F2, F10, Del hoặc Esc ngay sau khi bật máy) và bật Intel Virtualization Technology (VT-x), AMD-V hoặc SVM Mode. Sau đó mở lại SnapOtter.",
+      virtFeatureHint:
+        'Nếu ảo hóa đã bật, hãy mở "Bật hoặc tắt tính năng Windows" và chọn Nền tảng Máy Ảo.',
+      forwardingTitle: "Chuyển tiếp localhost của WSL đang tắt",
+      forwardingBody:
+        "Tệp .wslconfig của bạn đặt localhostForwarding=false, nên cửa sổ này không kết nối được với SnapOtter bên trong WSL. Trong {path}, hãy sửa thiết lập đó cho khớp với các dòng bên dưới, chạy wsl --shutdown, rồi chọn Kiểm tra lại.",
+      memoryTitle: "WSL có ít bộ nhớ hơn mức các công cụ OCR và AI cần",
+      memoryBody:
+        "WSL có thể dùng {available} GB trên máy tính này. Các công cụ OCR và AI cần ít nhất {needed} GB, nên chúng sẽ không chạy. Mọi thứ khác vẫn hoạt động.",
+      memoryAction: "Cho phép WSL dùng {suggested} GB",
+      memoryConsent:
+        "Tôi hiểu việc này sẽ khởi động lại WSL, làm các bản phân phối Linux khác của tôi và Docker Desktop dừng trong chốc lát.",
+      memoryManual:
+        "Để tự thay đổi, hãy đặt memory= trong mục [wsl2] của {path}, sau đó chạy wsl --shutdown.",
+      memoryContinue: "Tiếp tục mà không có OCR và AI",
+      checkAgain: "Kiểm tra lại",
     },
     disk: {
       lowTitle: "Không đủ dung lượng đĩa",

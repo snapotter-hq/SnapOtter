@@ -5976,7 +5976,10 @@ export const ja: TranslationKeys = {
         "ファイル名、ファイルの内容、個人情報は送信されません。この設定は後から設定画面で変更できます。",
       start: "セットアップを開始",
     },
-    notes: {},
+    notes: {
+      wslDistro:
+        "SnapOtter は Windows Terminal とエクスプローラーに SnapOtter という名前の Linux ディストリビューションとして表示されます。これは想定どおりです。ファイルが保存されているので、削除しないでください。",
+    },
     steps: {
       check: "システムチェック",
       download: "ダウンロード",
@@ -6022,6 +6025,51 @@ export const ja: TranslationKeys = {
       rebootTitle: "再起動して完了",
       rebootBody:
         "コンピューターを再起動し、もう一度 SnapOtter を開いてセットアップを続けてください。",
+    },
+    windows: {
+      armTitle: "SnapOtter は Windows on Arm にはまだ対応していません",
+      armBody:
+        "Windows アプリには x64 PC が必要です。Arm PC の WSL は Arm 版 Linux を実行するため、SnapOtter のランタイムを動かせません。別のコンピューターで Docker を使えば SnapOtter を利用できます。",
+      oldWindowsTitle: "SnapOtter を使うには Windows を更新してください",
+      oldWindowsBody:
+        "SnapOtter には Windows 10 バージョン 2004（ビルド 19041）以降、または Windows 11 が必要です。最新の Windows 更新プログラムをインストールしてから、もう一度 SnapOtter を開いてください。",
+      wslMissingTitle: "SnapOtter には Linux 用 Windows サブシステムが必要です",
+      wslMissingBody:
+        "SnapOtter は Windows の一部である WSL 2 の中でツールを実行します。インストールには数分かかり、管理者の許可と再起動が必要です。ファイルはこの PC に残ります。",
+      wslInstallAction: "WSL をインストール",
+      wslDeclined:
+        "許可の確認画面が閉じられたため、何も変更されていません。もう一度お試しください。",
+      wslUpdateTitle: "WSL の更新が必要です",
+      wslUpdateBody:
+        "この PC には SnapOtter が使えない古い WSL が入っています。更新は 1 分ほどで終わり、管理者の許可が必要です。",
+      wslUpdateAction: "WSL を更新",
+      working: "処理中です。数分かかることがあります。",
+      rebootTitle: "再起動して WSL のインストールを完了してください",
+      rebootBody:
+        "WSL を使うには Windows の再起動が必要です。サインイン後に SnapOtter がもう一度開き、続きから再開します。",
+      rebootAction: "今すぐ再起動",
+      rebootLater: "後で",
+      incompleteTitle: "WSL の準備がまだできていません",
+      incompleteBody:
+        "Windows は再起動しましたが、WSL はまだ動作していません。PowerShell を管理者として開き、下のコマンドを実行してください。Windows から求められたら再起動し、もう一度 SnapOtter を開くか「再確認」を選んでください。",
+      virtTitle: "SnapOtter を使うには仮想化をオンにしてください",
+      virtBody:
+        "WSL 2 にはハードウェア仮想化が必要ですが、この PC ではオフになっています。PC を再起動してファームウェア設定を開き（電源を入れた直後に F2、F10、Del、Esc を押すことが多いです）、Intel Virtualization Technology (VT-x)、AMD-V または SVM Mode をオンにしてください。その後、もう一度 SnapOtter を開いてください。",
+      virtFeatureHint:
+        "仮想化がすでにオンの場合は、「Windows の機能の有効化または無効化」を開き、「仮想マシン プラットフォーム」にチェックを入れてください。",
+      forwardingTitle: "WSL の localhost 転送がオフになっています",
+      forwardingBody:
+        ".wslconfig で localhostForwarding=false が設定されているため、このウィンドウから WSL 内の SnapOtter に接続できません。{path} のこの設定を下の行と同じ内容に変更し、wsl --shutdown を実行してから「再確認」を選んでください。",
+      memoryTitle: "WSL のメモリが OCR と AI ツールに必要な量より少なくなっています",
+      memoryBody:
+        "この PC で WSL が使えるメモリは {available} GB です。OCR と AI ツールには {needed} GB 以上必要なため、これらは動作しません。それ以外はすべて使えます。",
+      memoryAction: "WSL に {suggested} GB を割り当てる",
+      memoryConsent:
+        "WSL が再起動され、他の Linux ディストリビューションと Docker Desktop が一時的に停止することを理解しました。",
+      memoryManual:
+        "自分で変更するには、{path} の [wsl2] に memory= を設定してから、wsl --shutdown を実行してください。",
+      memoryContinue: "OCR と AI なしで続ける",
+      checkAgain: "再確認",
     },
     disk: {
       lowTitle: "ディスクの空き容量が足りません",

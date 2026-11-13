@@ -6030,7 +6030,10 @@ export const tr: TranslationKeys = {
         "Dosya adları, dosya içerikleri veya kişisel bilgiler gönderilmez. Bunu daha sonra Ayarlar'dan değiştirebilirsiniz.",
       start: "Kurulumu başlat",
     },
-    notes: {},
+    notes: {
+      wslDistro:
+        "SnapOtter, Windows Terminal'de ve Dosya Gezgini'nde SnapOtter adlı bir Linux dağıtımı olarak görünür. Bu beklenen bir durumdur. Kaldırmayın: dosyalarınızı tutar.",
+    },
     steps: {
       check: "Sistem denetimi",
       download: "İndirme",
@@ -6074,6 +6077,50 @@ export const tr: TranslationKeys = {
       rebootTitle: "Tamamlamak için yeniden başlatın",
       rebootBody:
         "Bilgisayarınızı yeniden başlatın, ardından kuruluma devam etmek için SnapOtter'ı tekrar açın.",
+    },
+    windows: {
+      armTitle: "SnapOtter henüz Windows on Arm'da çalışmıyor",
+      armBody:
+        "Windows uygulaması x64 bir bilgisayar gerektirir. Arm bilgisayarlarda WSL, Arm Linux çalıştırır ve SnapOtter'ın çalışma ortamı bunun üzerinde çalışamaz. SnapOtter'ı yine de başka bir bilgisayarda Docker ile kullanabilirsiniz.",
+      oldWindowsTitle: "SnapOtter için Windows'u güncelleyin",
+      oldWindowsBody:
+        "SnapOtter, Windows 10 sürüm 2004 (derleme 19041) veya üstünü ya da Windows 11'i gerektirir. En son Windows güncelleştirmelerini yükleyin, ardından SnapOtter'ı tekrar açın.",
+      wslMissingTitle: "SnapOtter, Linux için Windows Alt Sistemi'ne ihtiyaç duyuyor",
+      wslMissingBody:
+        "SnapOtter araçlarını Windows'un bir parçası olan WSL 2 içinde çalıştırır. Kurulum birkaç dakika sürer, yönetici izni ister ve yeniden başlatma gerektirir. Dosyalarınız bu bilgisayarda kalır.",
+      wslInstallAction: "WSL'yi yükle",
+      wslDeclined: "İzin penceresi kapatıldığı için hiçbir şey değişmedi. Tekrar deneyebilirsiniz.",
+      wslUpdateTitle: "WSL'nin güncellenmesi gerekiyor",
+      wslUpdateBody:
+        "Bu bilgisayarda SnapOtter'ın kullanamadığı eski bir WSL sürümü var. Güncelleme bir dakika sürer ve yönetici izni ister.",
+      wslUpdateAction: "WSL'yi güncelle",
+      working: "İşlem sürüyor. Bu birkaç dakika sürebilir.",
+      rebootTitle: "WSL kurulumunu bitirmek için yeniden başlatın",
+      rebootBody:
+        "WSL'nin çalışması için Windows'un yeniden başlatılması gerekiyor. SnapOtter oturum açtıktan sonra yeniden açılır ve kaldığı yerden devam eder.",
+      rebootAction: "Şimdi yeniden başlat",
+      rebootLater: "Daha sonra",
+      incompleteTitle: "WSL hâlâ hazır değil",
+      incompleteBody:
+        "Windows yeniden başladı ama WSL hâlâ çalışmıyor. PowerShell'i yönetici olarak açın ve aşağıdaki komutu çalıştırın. Windows isterse yeniden başlatın, ardından SnapOtter'ı tekrar açın veya Tekrar kontrol et'i seçin.",
+      virtTitle: "SnapOtter için sanallaştırmayı açın",
+      virtBody:
+        "WSL 2 donanım sanallaştırması gerektirir ve bu bilgisayarda kapalı. Bilgisayarınızın üretici yazılımı ayarlarına girerek yeniden başlatın (genellikle açılıştan hemen sonra F2, F10, Del veya Esc) ve Intel Virtualization Technology (VT-x), AMD-V veya SVM Mode'u açın. Ardından SnapOtter'ı tekrar açın.",
+      virtFeatureHint:
+        'Sanallaştırma zaten açıksa "Windows özelliklerini aç veya kapat" penceresini açın ve Sanal Makine Platformu\'nu işaretleyin.',
+      forwardingTitle: "WSL localhost yönlendirmesi kapalı",
+      forwardingBody:
+        ".wslconfig dosyanız localhostForwarding=false olarak ayarlı, bu yüzden bu pencere WSL içindeki SnapOtter'a ulaşamıyor. {path} dosyasında bu ayarı aşağıdaki satırlarla aynı olacak şekilde değiştirin, wsl --shutdown komutunu çalıştırın, ardından Tekrar kontrol et'i seçin.",
+      memoryTitle: "WSL'nin belleği OCR ve yapay zeka araçlarının ihtiyacından az",
+      memoryBody:
+        "WSL bu bilgisayarda {available} GB kullanabiliyor. OCR ve yapay zeka araçları en az {needed} GB gerektirdiği için çalışmayacak. Geri kalan her şey çalışır.",
+      memoryAction: "WSL'nin {suggested} GB kullanmasına izin ver",
+      memoryConsent:
+        "Bunun WSL'yi yeniden başlatacağını ve diğer Linux dağıtımlarımla Docker Desktop'ı kısa bir süre durduracağını anlıyorum.",
+      memoryManual:
+        "Kendiniz değiştirmek için {path} dosyasında [wsl2] altında memory= değerini ayarlayın, ardından wsl --shutdown komutunu çalıştırın.",
+      memoryContinue: "OCR ve yapay zeka olmadan devam et",
+      checkAgain: "Tekrar kontrol et",
     },
     disk: {
       lowTitle: "Yeterli disk alanı yok",

@@ -6022,7 +6022,10 @@ export const sv: TranslationKeys = {
         "Inga filnamn, filinnehåll eller personuppgifter skickas. Du kan ändra detta senare i Inställningar.",
       start: "Starta installationen",
     },
-    notes: {},
+    notes: {
+      wslDistro:
+        "SnapOtter visas som en Linux-distribution med namnet SnapOtter i Windows Terminal och Utforskaren. Det är väntat. Låt den vara kvar: den innehåller dina filer.",
+    },
     steps: {
       check: "Systemkontroll",
       download: "Nedladdning",
@@ -6065,6 +6068,50 @@ export const sv: TranslationKeys = {
       rebootTitle: "Starta om för att slutföra",
       rebootBody:
         "Starta om datorn och öppna sedan SnapOtter igen för att fortsätta installationen.",
+    },
+    windows: {
+      armTitle: "SnapOtter fungerar inte på Windows on Arm än",
+      armBody:
+        "Windows-appen kräver en x64-dator. WSL på Arm-datorer kör Arm-Linux, som inte kan köra SnapOtters körmiljö. Du kan fortfarande köra SnapOtter med Docker på en annan dator.",
+      oldWindowsTitle: "Uppdatera Windows för att köra SnapOtter",
+      oldWindowsBody:
+        "SnapOtter kräver Windows 10 version 2004 (version 19041) eller senare, eller Windows 11. Installera de senaste Windows-uppdateringarna och öppna sedan SnapOtter igen.",
+      wslMissingTitle: "SnapOtter behöver Windows-undersystem för Linux",
+      wslMissingBody:
+        "SnapOtter kör sina verktyg i WSL 2, som är en del av Windows. Installationen tar några minuter, ber om administratörsbehörighet och kräver en omstart. Dina filer stannar på den här datorn.",
+      wslInstallAction: "Installera WSL",
+      wslDeclined: "Inget ändrades eftersom behörighetsfrågan stängdes. Du kan försöka igen.",
+      wslUpdateTitle: "WSL behöver uppdateras",
+      wslUpdateBody:
+        "Den här datorn har en äldre version av WSL som SnapOtter inte kan använda. Uppdateringen tar en minut och ber om administratörsbehörighet.",
+      wslUpdateAction: "Uppdatera WSL",
+      working: "Arbetar. Det kan ta några minuter.",
+      rebootTitle: "Starta om för att slutföra installationen av WSL",
+      rebootBody:
+        "Windows behöver startas om innan WSL fungerar. SnapOtter öppnas igen när du har loggat in och fortsätter där det slutade.",
+      rebootAction: "Starta om nu",
+      rebootLater: "Senare",
+      incompleteTitle: "WSL är fortfarande inte klart",
+      incompleteBody:
+        "Windows har startats om, men WSL fungerar fortfarande inte. Öppna PowerShell som administratör och kör kommandot nedan. Starta om om Windows ber dig, och öppna sedan SnapOtter igen eller välj Kontrollera igen.",
+      virtTitle: "Slå på virtualisering för att köra SnapOtter",
+      virtBody:
+        "WSL 2 kräver hårdvaruvirtualisering, och den är avstängd på den här datorn. Starta om till datorns firmwareinställningar (ofta F2, F10, Del eller Esc direkt efter start) och slå på Intel Virtualization Technology (VT-x), AMD-V eller SVM Mode. Öppna sedan SnapOtter igen.",
+      virtFeatureHint:
+        'Om virtualisering redan är på öppnar du "Aktivera eller inaktivera Windows-funktioner" och markerar Plattform för virtuella datorer.',
+      forwardingTitle: "Vidarebefordran av localhost i WSL är avstängd",
+      forwardingBody:
+        "Din .wslconfig anger localhostForwarding=false, så det här fönstret når inte SnapOtter i WSL. Ändra inställningen i {path} så att den matchar raderna nedan, kör wsl --shutdown och välj sedan Kontrollera igen.",
+      memoryTitle: "WSL har mindre minne än OCR- och AI-verktygen behöver",
+      memoryBody:
+        "WSL kan använda {available} GB på den här datorn. OCR- och AI-verktygen behöver minst {needed} GB, så de kommer inte att fungera. Allt annat fungerar.",
+      memoryAction: "Låt WSL använda {suggested} GB",
+      memoryConsent:
+        "Jag förstår att detta startar om WSL, vilket stoppar mina andra Linux-distributioner och Docker Desktop en kort stund.",
+      memoryManual:
+        "Om du vill ändra det själv anger du memory= under [wsl2] i {path} och kör sedan wsl --shutdown.",
+      memoryContinue: "Fortsätt utan OCR och AI",
+      checkAgain: "Kontrollera igen",
     },
     disk: {
       lowTitle: "Inte tillräckligt med diskutrymme",

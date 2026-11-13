@@ -5791,7 +5791,10 @@ export const hi: TranslationKeys = {
         "कोई फ़ाइल नाम, फ़ाइल सामग्री या व्यक्तिगत जानकारी नहीं भेजी जाती। आप इसे बाद में सेटिंग्स में बदल सकते हैं।",
       start: "सेटअप शुरू करें",
     },
-    notes: {},
+    notes: {
+      wslDistro:
+        "SnapOtter, Windows Terminal और फ़ाइल एक्सप्लोरर में SnapOtter नाम के Linux डिस्ट्रीब्यूशन के रूप में दिखता है। ऐसा होना सामान्य है। इसे न हटाएँ: इसमें आपकी फ़ाइलें रहती हैं।",
+    },
     steps: {
       check: "सिस्टम जाँच",
       download: "डाउनलोड",
@@ -5833,6 +5836,50 @@ export const hi: TranslationKeys = {
       unsupportedArchBody: "Linux के लिए SnapOtter को 64-बिट Intel या AMD प्रोसेसर चाहिए।",
       rebootTitle: "पूरा करने के लिए रीस्टार्ट करें",
       rebootBody: "अपना कंप्यूटर रीस्टार्ट करें, फिर सेटअप जारी रखने के लिए SnapOtter दोबारा खोलें।",
+    },
+    windows: {
+      armTitle: "SnapOtter अभी Windows on Arm पर नहीं चलता",
+      armBody:
+        "Windows ऐप के लिए x64 PC चाहिए। Arm PC पर WSL, Arm Linux चलाता है, जिस पर SnapOtter का रनटाइम नहीं चल सकता। आप फिर भी किसी दूसरे कंप्यूटर पर Docker के साथ SnapOtter चला सकते हैं।",
+      oldWindowsTitle: "SnapOtter चलाने के लिए Windows अपडेट करें",
+      oldWindowsBody:
+        "SnapOtter के लिए Windows 10 वर्शन 2004 (बिल्ड 19041) या उसके बाद का वर्शन, या Windows 11 चाहिए। Windows के नए अपडेट इंस्टॉल करें, फिर SnapOtter दोबारा खोलें।",
+      wslMissingTitle: "SnapOtter को Linux के लिए Windows सबसिस्टम चाहिए",
+      wslMissingBody:
+        "SnapOtter अपने टूल WSL 2 के अंदर चलाता है, जो Windows का हिस्सा है। इसे इंस्टॉल करने में कुछ मिनट लगते हैं, यह एडमिनिस्ट्रेटर की अनुमति माँगता है और रीस्टार्ट ज़रूरी होता है। आपकी फ़ाइलें इसी PC पर रहती हैं।",
+      wslInstallAction: "WSL इंस्टॉल करें",
+      wslDeclined: "अनुमति वाली विंडो बंद कर दी गई, इसलिए कुछ नहीं बदला। आप दोबारा कोशिश कर सकते हैं।",
+      wslUpdateTitle: "WSL को अपडेट करना ज़रूरी है",
+      wslUpdateBody:
+        "इस PC पर WSL का पुराना वर्शन है, जिसे SnapOtter इस्तेमाल नहीं कर सकता। अपडेट में करीब एक मिनट लगता है और यह एडमिनिस्ट्रेटर की अनुमति माँगता है।",
+      wslUpdateAction: "WSL अपडेट करें",
+      working: "काम चल रहा है। इसमें कुछ मिनट लग सकते हैं।",
+      rebootTitle: "WSL इंस्टॉल पूरा करने के लिए रीस्टार्ट करें",
+      rebootBody:
+        "WSL काम करे, इसके लिए Windows को रीस्टार्ट करना होगा। साइन इन करने के बाद SnapOtter फिर से खुलेगा और वहीं से आगे बढ़ेगा जहाँ रुका था।",
+      rebootAction: "अभी रीस्टार्ट करें",
+      rebootLater: "बाद में",
+      incompleteTitle: "WSL अभी भी तैयार नहीं है",
+      incompleteBody:
+        "Windows रीस्टार्ट हो गया, लेकिन WSL अब भी काम नहीं कर रहा। PowerShell को एडमिनिस्ट्रेटर के रूप में खोलें और नीचे दी गई कमांड चलाएँ। अगर Windows कहे तो रीस्टार्ट करें, फिर SnapOtter दोबारा खोलें या फिर से जाँचें चुनें।",
+      virtTitle: "SnapOtter चलाने के लिए वर्चुअलाइज़ेशन चालू करें",
+      virtBody:
+        "WSL 2 को हार्डवेयर वर्चुअलाइज़ेशन चाहिए, और यह इस PC पर बंद है। PC को रीस्टार्ट करके उसकी फ़र्मवेयर सेटिंग्स खोलें (अक्सर चालू करते ही F2, F10, Del या Esc दबाकर) और Intel Virtualization Technology (VT-x), AMD-V या SVM Mode चालू करें। फिर SnapOtter दोबारा खोलें।",
+      virtFeatureHint:
+        'अगर वर्चुअलाइज़ेशन पहले से चालू है, तो "Windows सुविधाएँ चालू या बंद करें" खोलें और वर्चुअल मशीन प्लेटफ़ॉर्म चुनें।',
+      forwardingTitle: "WSL का localhost फ़ॉरवर्डिंग बंद है",
+      forwardingBody:
+        "आपकी .wslconfig में localhostForwarding=false सेट है, इसलिए यह विंडो WSL के अंदर SnapOtter तक नहीं पहुँच पाती। {path} में इस सेटिंग को नीचे दी गई लाइनों जैसा करें, wsl --shutdown चलाएँ, फिर फिर से जाँचें चुनें।",
+      memoryTitle: "WSL के पास OCR और AI टूल्स की ज़रूरत से कम मेमोरी है",
+      memoryBody:
+        "इस PC पर WSL {available} GB इस्तेमाल कर सकता है। OCR और AI टूल्स को कम से कम {needed} GB चाहिए, इसलिए वे नहीं चलेंगे। बाकी सब काम करता है।",
+      memoryAction: "WSL को {suggested} GB इस्तेमाल करने दें",
+      memoryConsent:
+        "मैं समझता हूँ कि इससे WSL रीस्टार्ट होगा, जिससे मेरे दूसरे Linux डिस्ट्रीब्यूशन और Docker Desktop कुछ देर के लिए रुक जाएँगे।",
+      memoryManual:
+        "इसे खुद बदलने के लिए {path} में [wsl2] के नीचे memory= सेट करें, फिर wsl --shutdown चलाएँ।",
+      memoryContinue: "OCR और AI के बिना जारी रखें",
+      checkAgain: "फिर से जाँचें",
     },
     disk: {
       lowTitle: "डिस्क में पर्याप्त जगह नहीं है",
