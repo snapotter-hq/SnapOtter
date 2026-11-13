@@ -6070,6 +6070,9 @@ export const ja: TranslationKeys = {
         "自分で変更するには、{path} の [wsl2] に memory= を設定してから、wsl --shutdown を実行してください。",
       memoryContinue: "OCR と AI なしで続ける",
       checkAgain: "再確認",
+      failedTitle: "WSL のセットアップが完了しませんでした",
+      failedBody:
+        "SnapOtter は WSL のセットアップを完了できませんでした。もう一度お試しください。繰り返し発生する場合は、診断情報をコピーして私たちに送ってください。",
     },
     disk: {
       lowTitle: "ディスクの空き容量が足りません",

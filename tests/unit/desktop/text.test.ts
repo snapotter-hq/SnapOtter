@@ -7,6 +7,7 @@ import {
   fill,
   formatEta,
   formatSize,
+  isWslSetupFailure,
   pickLocale,
 } from "../../../apps/desktop/ui/src/text.js";
 import { en } from "../../../packages/shared/src/i18n/index.js";
@@ -110,5 +111,17 @@ describe("native disk warning fields", () => {
       diskUnitGb: "{n} Go",
       decimalSeparator: ",",
     });
+  });
+
+  it("gives a failed WSL step of Windows setup its own copy", () => {
+    for (const code of ["wsl_error", "wsl_timeout", "wsl_install_exit_1", "wslconfig_write"]) {
+      expect(isWslSetupFailure("prereq", code), code).toBe(true);
+    }
+    // Linux's sandbox permission and other stages keep failure.prereqTitle.
+    expect(isWslSetupFailure("prereq", "sandbox_still_unavailable")).toBe(false);
+    expect(isWslSetupFailure("vm_boot", "wsl_start_failed")).toBe(false);
+    // Before the supervisor starts, only quitting helps.
+    expect(isWslSetupFailure("prereq", "wsl_error", true)).toBe(false);
+    expect(en.desktop.windows.failedTitle).not.toBe(en.desktop.failure.prereqTitle);
   });
 });

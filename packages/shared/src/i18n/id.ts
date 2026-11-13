@@ -6116,6 +6116,9 @@ export const id: TranslationKeys = {
         "Untuk mengubahnya sendiri, atur memory= di bawah [wsl2] dalam {path}, lalu jalankan wsl --shutdown.",
       memoryContinue: "Lanjutkan tanpa OCR dan AI",
       checkAgain: "Periksa lagi",
+      failedTitle: "Penyiapan WSL tidak selesai",
+      failedBody:
+        "SnapOtter tidak bisa menyelesaikan penyiapan WSL. Coba lagi. Jika terus terjadi, salin diagnostik dan kirimkan kepada kami.",
     },
     disk: {
       lowTitle: "Ruang disk tidak cukup",

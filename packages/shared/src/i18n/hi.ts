@@ -5880,6 +5880,9 @@ export const hi: TranslationKeys = {
         "इसे खुद बदलने के लिए {path} में [wsl2] के नीचे memory= सेट करें, फिर wsl --shutdown चलाएँ।",
       memoryContinue: "OCR और AI के बिना जारी रखें",
       checkAgain: "फिर से जाँचें",
+      failedTitle: "WSL सेटअप पूरा नहीं हुआ",
+      failedBody:
+        "SnapOtter WSL का सेटअप पूरा नहीं कर सका। दोबारा कोशिश करें। अगर यह बार-बार हो, तो डायग्नोस्टिक्स कॉपी करके हमें भेजें।",
     },
     disk: {
       lowTitle: "डिस्क में पर्याप्त जगह नहीं है",

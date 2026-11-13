@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useState } from "react";
 import type { DesktopStrings } from "./i18n.js";
 import { type ShellState, shell } from "./tauri.js";
-import { failureCopy, fill, formatSize } from "./text.js";
+import { failureCopy, fill, formatSize, isWslSetupFailure } from "./text.js";
 import { windowsPrereqView } from "./windows/prereq-view.js";
 import { WindowsPrereqCard } from "./windows/WindowsPrereqCard.js";
 
@@ -189,6 +189,16 @@ export function Problem({
         </Card>
       );
     case "failed": {
+      if (isWslSetupFailure(state.stage, state.code, state.relaunch)) {
+        return (
+          <Card title={t.windows.failedTitle} error>
+            <p>{t.windows.failedBody}</p>
+            <p className="mono muted">{fill(t.failure.code, { code: state.code })}</p>
+            <Retry t={t} />
+            <Diagnostics t={t} />
+          </Card>
+        );
+      }
       const copy = failureCopy(state.stage, state.code, state.relaunch);
       if (state.relaunch) {
         // The supervisor never started, so Retry and Repair have no one to
