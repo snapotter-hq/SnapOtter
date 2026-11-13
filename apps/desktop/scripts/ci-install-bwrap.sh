@@ -10,5 +10,5 @@ install -m 0644 "$here/src-tauri/linux/snapotter-bwrap.apparmor" /etc/apparmor.d
 if [ -d /sys/kernel/security/apparmor ]; then
   apparmor_parser -r -W /etc/apparmor.d/snapotter-bwrap
 fi
-/usr/lib/snapotter/bwrap --unshare-user --uid 1000 --gid 1000 --disable-userns --as-pid-1 --ro-bind / / /bin/true
+/usr/lib/snapotter/bwrap --unshare-user --uid 1000 --gid 1000 --disable-userns --unshare-pid --as-pid-1 --ro-bind / / /bin/true
 echo "ci-install-bwrap: /usr/lib/snapotter/bwrap can make user namespaces"
