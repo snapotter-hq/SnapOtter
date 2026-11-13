@@ -1,5 +1,14 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,6 +30,15 @@ function runFns(snippet: string, env: Record<string, string> = {}) {
     timeout: 15_000,
   });
   return { status: res.status ?? 1, stdout: (res.stdout ?? "").trim(), stderr: res.stderr ?? "" };
+}
+
+// The image's /bin/sh is dash, and stop() runs as PID 1 under it.
+const DASH = ["/usr/bin/dash", "/bin/dash"].find((p) => existsSync(p));
+
+function stub(binDir: string, name: string, body: string) {
+  const p = join(binDir, name);
+  writeFileSync(p, `#!/bin/sh\n${body}\n`);
+  chmodSync(p, 0o755);
 }
 
 describe("desktop-linux-init.sh", () => {
@@ -97,5 +115,80 @@ describe("desktop-linux-init.sh", () => {
 
   it("never sets PUID or PGID (A3)", () => {
     expect(source).not.toMatch(/\bPUID=|\bPGID=/u);
+  });
+
+  // stop() against stubbed s6 tools. The svscanctl stub sends the launcher a
+  // second TERM while stop() waits for s6-svscan, then lets s6-svscan exit a
+  // moment later. A stop() that gives up on the interrupted wait exits while
+  // s6-svscan still runs, which as PID 1 would SIGKILL every service.
+  describe.skipIf(!DASH)("stop() under dash", () => {
+    function runStop(exitCode: string | null) {
+      const bin = join(dir, "bin");
+      mkdirSync(bin);
+      mkdirSync(join(dir, "live"));
+      const log = join(dir, "log");
+      stub(bin, "s6-rc", `printf 's6-rc %s\\n' "$*" >>"${log}"`);
+      stub(
+        bin,
+        "s6-svscanctl",
+        [
+          `printf 's6-svscanctl %s\\n' "$*" >>"${log}"`,
+          `(sleep 0.3; kill -TERM "$PPID"; sleep 0.3; : >"${join(dir, "stop")}") </dev/null >/dev/null 2>&1 &`,
+        ].join("\n"),
+      );
+      stub(
+        bin,
+        "fake-svscan",
+        `while [ ! -e "${join(dir, "stop")}" ]; do sleep 0.02; done\nprintf 'svscan exited\\n' >>"${log}"`,
+      );
+      if (exitCode !== null) writeFileSync(join(dir, "exitcode"), exitCode);
+      const snippet = [
+        `. "${INIT}"`,
+        `SCAN="${join(dir, "scan")}"`,
+        `LIVE="${join(dir, "live")}"`,
+        `S6_EXITCODE_FILE="${join(dir, "exitcode")}"`,
+        "fake-svscan </dev/null >/dev/null 2>&1 &",
+        "SVSCAN_PID=$!",
+        "trap 'stop 0' TERM INT HUP",
+        'kill -TERM "$$"',
+        "echo fell through",
+        "exit 99",
+      ].join("\n");
+      const res = spawnSync(DASH as string, ["-c", snippet], {
+        encoding: "utf-8",
+        env: {
+          PATH: `${bin}:${process.env.PATH ?? ""}`,
+          DESKTOP_LINUX_INIT_FUNCTIONS_ONLY: "1",
+        },
+        timeout: 15_000,
+      });
+      // Read at once: a stop() that left early returns before s6-svscan exits.
+      const lines = existsSync(log) ? readFileSync(log, "utf8").trim().split("\n") : [];
+      return { status: res.status, stdout: res.stdout ?? "", stderr: res.stderr ?? "", lines };
+    }
+
+    it("brings the graph down, then waits for s6-svscan through a second TERM", () => {
+      const r = runStop(null);
+      expect(r.stdout).not.toContain("fell through");
+      expect(r.lines).toEqual([
+        `s6-rc -l ${join(dir, "live")} -v2 -bda change`,
+        `s6-svscanctl -t ${join(dir, "scan")}`,
+        "svscan exited",
+      ]);
+      expect(r.status).toBe(0);
+      expect(r.stderr).toContain("desktop-linux-init: stopped, exit 0");
+    });
+
+    it("exits with the code snapotter_finish left in S6_EXITCODE_FILE", () => {
+      const r = runStop("3\n");
+      expect(r.lines.at(-1)).toBe("svscan exited");
+      expect(r.status).toBe(3);
+      expect(r.stderr).toContain("desktop-linux-init: stopped, exit 3");
+    });
+  });
+
+  it("refuses to boot without the launch env", () => {
+    expect(source).toContain('echo "desktop-linux-init: no launch env" >&2');
+    expect(source).not.toMatch(/if \[ -r \/run\/snapotter\/launch\.env \]/u);
   });
 });

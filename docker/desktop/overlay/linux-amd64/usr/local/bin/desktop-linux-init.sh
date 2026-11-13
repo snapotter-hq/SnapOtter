@@ -51,17 +51,23 @@ stop() {
   STOPPING=1
   _code="$1"
   # A start-up still running holds the live database's lock, which the
-  # s6-rc -b below would wait for (A6 Finding 2).
+  # s6-rc -b below would wait for (A6 Finding 2). Each wait loops because a
+  # second signal interrupts it, and returning early would let this PID 1
+  # exit while services still run, which SIGKILLs the namespace.
   if [ -n "$UP_PID" ] && kill -0 "$UP_PID" 2>/dev/null; then
     kill -TERM "$UP_PID" 2>/dev/null
-    wait "$UP_PID" 2>/dev/null
+    while kill -0 "$UP_PID" 2>/dev/null; do
+      wait "$UP_PID" 2>/dev/null
+    done
   fi
   if [ -d "$LIVE" ]; then
     s6-rc -l "$LIVE" -v2 -bda change
   fi
   if [ -n "$SVSCAN_PID" ]; then
     s6-svscanctl -t "$SCAN"
-    wait "$SVSCAN_PID"
+    while kill -0 "$SVSCAN_PID" 2>/dev/null; do
+      wait "$SVSCAN_PID"
+    done
   fi
   # snapotter_finish (embedded-lib.sh) writes the API's exit code here when the
   # API fails before its first healthy boot, then runs S6_HALT_BIN.
@@ -82,11 +88,14 @@ fi
 trap 'stop 0' TERM INT HUP
 
 # The image's ENV, which docker export drops (spec §4.1 item 1). Then the
-# values the shell picked for this launch, which win.
+# values the shell picked for this launch, which win. Without them the API
+# would start with no desktop token and no per-install ports, so refuse.
 . /etc/snapotter/image-env
-if [ -r /run/snapotter/launch.env ]; then
-  . /run/snapotter/launch.env
-fi
+[ -r /run/snapotter/launch.env ] || {
+  echo "desktop-linux-init: no launch env" >&2
+  exit 1
+}
+. /run/snapotter/launch.env
 export_host_gpu_env /run/host-gpu
 
 # The shims replace s6-setuidgid, chown and install -o, which need root or a
@@ -132,13 +141,13 @@ bootstrap_ai_venv /opt/venv /data/ai /usr/local/bin/reseed-ai-venv.sh || exit 1
 # start without /run/postgresql (#4504, spike A3). /run/s6 is where
 # mark_snapotter_ready writes.
 mkdir -p /run/postgresql /run/s6 "$SCAN"
-printf '%s\n' "$$" >/run/snapotter-launcher.pid
+printf '%s\n' "$$" >/run/snapotter-launcher.pid || exit 1
 
 # s6-svscan writes a newline to fd 3 once it accepts commands. A background job
 # of a non-interactive shell starts with SIGINT and SIGQUIT ignored, and s6
 # passes that on to every service, so a service whose down-signal is SIGINT
 # would never stop. env --default-signal undoes it.
-mkfifo /run/s6-svscan-ready
+mkfifo /run/s6-svscan-ready || exit 1
 (exec env --default-signal=INT,QUIT s6-svscan -d 3 "$SCAN" 3>/run/s6-svscan-ready) &
 SVSCAN_PID=$!
 if ! read -r _ready </run/s6-svscan-ready; then
