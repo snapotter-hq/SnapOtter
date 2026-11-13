@@ -5928,6 +5928,116 @@ export const en = {
       body: "Because SnapOtter is self-hosted, the instance operator has full control over all data. You can delete your data at any time by removing files from the server or deleting the database. No data exists outside of your infrastructure.",
     },
   },
+  desktop: {
+    setup: {
+      heading: "Set up SnapOtter",
+      intro:
+        "SnapOtter runs entirely on this computer. First it downloads its runtime, about {download}. Setup needs {disk} of free disk space.",
+      upgradeHeading: "Update SnapOtter",
+      upgradeIntro:
+        "This version of SnapOtter needs a new runtime, about {download}. Your files and settings stay.",
+      ramShort:
+        "This computer has less memory than some tools need. Text recognition (OCR) and the larger AI tools may not run.",
+      analytics: "Share anonymous usage and crash reports",
+      analyticsHint:
+        "No file names, file contents or personal details are sent. You can change this later in Settings.",
+      start: "Start setup",
+    },
+    notes: {},
+    steps: {
+      check: "System check",
+      download: "Download",
+      unpack: "Unpack",
+      start: "Start",
+    },
+    progress: {
+      checking: "Checking this computer",
+      downloaded: "{done} of {total}",
+      speed: "{speed}/s",
+      remaining: "About {time} left",
+      verifying: "Checking the download",
+      unpacking: "Unpacking",
+      starting: "Starting SnapOtter",
+      firstStart: "The first start takes a little longer.",
+      stopping: "Stopping SnapOtter",
+    },
+    features: {
+      privateTitle: "Your files stay here",
+      privateBody: "Everything runs on this computer. Nothing is uploaded to a server.",
+      toolsTitle: "200+ tools in one app",
+      toolsBody: "Images, PDFs, video, audio and documents, with nothing else to install.",
+      batchTitle: "Batches and pipelines",
+      batchBody: "Run one tool on many files, or chain tools into a pipeline.",
+      aiTitle: "AI tools when you want them",
+      aiBody: "Add background removal, upscaling and more from Settings.",
+    },
+    prereq: {
+      sandboxTitle: "One-time permission needed",
+      sandboxBody:
+        "Ubuntu limits the sandbox that keeps SnapOtter's file processing apart from the rest of your computer. SnapOtter can add a small permission for it. You'll be asked for your password once.",
+      sandboxAction: "Add the permission",
+      sandboxWaiting: "Waiting for your password",
+      sandboxDeclined: "The permission wasn't added, so SnapOtter can't start yet.",
+      policyMissingTitle: "The sandbox permission is missing",
+      policyMissingBody:
+        "The SnapOtter package installs it, but it isn't active. Reinstall the package, or run this in a terminal:",
+      unsupportedArchTitle: "This computer isn't supported yet",
+      unsupportedArchBody: "SnapOtter for Linux needs a 64-bit Intel or AMD processor.",
+      rebootTitle: "Restart to finish",
+      rebootBody: "Restart your computer, then open SnapOtter again to continue setup.",
+    },
+    disk: {
+      lowTitle: "Not enough disk space",
+      lowBody:
+        "SnapOtter needs {needed} free on this disk and has {free}. Free up some space, then try again.",
+      stoppedBody:
+        "SnapOtter stopped to protect your files: only {free} is left on this disk. Free up some space, then try again.",
+      warnTitle: "Disk almost full",
+      warnBody:
+        "Only {free} is left on this disk. SnapOtter stops when less than 2 GB is free, to protect your files.",
+    },
+    port: {
+      busyTitle: "Port {port} is in use",
+      busyBody:
+        "Another program is using the port SnapOtter needs. Close it and try again, or move SnapOtter to a different port.",
+      useNew: "Use a different port",
+      useNewWarning:
+        "A new port resets preferences kept in this window, such as theme, language, saved signatures and the editor's autosave.",
+    },
+    failure: {
+      title: "SnapOtter couldn't start",
+      downloadTitle: "The download didn't finish",
+      verifyTitle: "The download couldn't be verified",
+      extractTitle: "The runtime couldn't be unpacked",
+      healthTitle: "SnapOtter is taking too long to start",
+      prereqTitle: "The permission couldn't be added",
+      body: "Try again. If it keeps happening, copy the diagnostics and send them to us.",
+      code: "Error code: {code}",
+      retry: "Try again",
+    },
+    diagnostics: {
+      title: "Diagnostics",
+      log: "Last lines of the runtime log",
+      empty: "The runtime hasn't written anything yet.",
+      copy: "Copy diagnostics",
+      copied: "Copied",
+      repair: "Repair runtime",
+      repairHint: "Downloads the runtime again. Your files and settings stay.",
+      back: "Back to SnapOtter",
+    },
+    menu: {
+      quit: "Quit SnapOtter",
+      diagnostics: "Diagnostics",
+    },
+    units: {
+      mb: "{n} MB",
+      gb: "{n} GB",
+    },
+    time: {
+      seconds: "{n} s",
+      minutes: "{n} min",
+    },
+  },
 } as const;
 
 type DeepStringRecord<T> = {
