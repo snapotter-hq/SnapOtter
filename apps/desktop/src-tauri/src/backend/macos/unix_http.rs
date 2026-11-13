@@ -86,6 +86,29 @@ mod tests {
         assert_eq!(parse_status(b"pong\n"), None);
     }
 
+    /// The whole request: `request` writes the head and the body separately,
+    /// so one read can return only the head.
+    fn read_request(conn: &mut UnixStream) -> String {
+        let mut seen = Vec::new();
+        let mut chunk = [0u8; 1024];
+        loop {
+            let text = String::from_utf8_lossy(&seen).into_owned();
+            if let Some(head_end) = text.find("\r\n\r\n") {
+                let body_len = text[..head_end]
+                    .lines()
+                    .find_map(|l| l.strip_prefix("Content-Length: "))
+                    .and_then(|n| n.trim().parse::<usize>().ok())
+                    .unwrap_or(0);
+                if seen.len() >= head_end + 4 + body_len {
+                    return text;
+                }
+            }
+            let n = conn.read(&mut chunk).unwrap();
+            assert!(n > 0, "the client hung up mid-request: {text:?}");
+            seen.extend_from_slice(&chunk[..n]);
+        }
+    }
+
     #[test]
     fn sends_the_request_and_reads_the_status() {
         let dir = scratch_dir("unix-http");
@@ -93,11 +116,10 @@ mod tests {
         let listener = UnixListener::bind(&sock).unwrap();
         let server = thread::spawn(move || {
             let (mut conn, _) = listener.accept().unwrap();
-            let mut buf = [0u8; 1024];
-            let n = conn.read(&mut buf).unwrap();
+            let seen = read_request(&mut conn);
             conn.write_all(b"HTTP/1.1 202 Accepted\r\nContent-Length: 0\r\n\r\n")
                 .unwrap();
-            String::from_utf8_lossy(&buf[..n]).into_owned()
+            seen
         });
         let status = request(
             &sock,
