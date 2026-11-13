@@ -9,6 +9,8 @@ use std::os::unix::fs::OpenOptionsExt;
 use std::path::Path;
 
 pub const GUEST_IP: &str = "192.168.127.2";
+/// vfkit gives the guest's virtio-net device this MAC, and the static lease in
+/// CONFIG_YAML hands it GUEST_IP.
 pub const GUEST_MAC: &str = "5a:94:ef:e4:0c:ee";
 
 /// gvproxy v0.9.0 maps 192.168.127.254 to the Mac's 127.0.0.1 unless a config
@@ -98,6 +100,11 @@ mod tests {
         assert!(!CONFIG_YAML.contains("127.0.0.1"));
         assert!(!CONFIG_YAML.contains("forwards:"));
         assert!(!CONFIG_YAML.contains("dns:"));
+    }
+
+    #[test]
+    fn the_static_lease_names_the_guest_vfkit_starts() {
+        assert!(CONFIG_YAML.contains(&format!("    {GUEST_IP}: {GUEST_MAC}\n")));
     }
 
     #[test]

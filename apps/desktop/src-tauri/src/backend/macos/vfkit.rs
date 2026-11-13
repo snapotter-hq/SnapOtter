@@ -1,6 +1,7 @@
 //! vfkit runs the VM (spec 4.3). These builders follow Plan 2's smoke-vm.sh,
 //! which boots the runtime under vfkit v0.6.4, with this plan's sizing and the
 //! guest's disk contract (disks.sh, vm-init.sh).
+use super::gvproxy::GUEST_MAC;
 use super::layout::{unix_url, VmLayout};
 use super::unix_http;
 use std::ffi::OsString;
@@ -23,11 +24,6 @@ pub const SERIALS: [&str; 4] = [
     "snapotter-swap",
     "snapotter-env",
 ];
-
-/// The guest's MAC, which gvproxy's static DHCP lease hands 192.168.127.2.
-/// Plan 4 Task 4 defines the same value as gvproxy::GUEST_MAC; this should
-/// import that once both modules sit on one branch.
-const GUEST_MAC: &str = "5a:94:ef:e4:0c:ee";
 
 /// The vsock port stop_listener.py listens on.
 const CONTROL_VSOCK_PORT: u32 = 6;
