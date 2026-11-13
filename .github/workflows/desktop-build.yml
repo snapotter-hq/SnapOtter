@@ -1,11 +1,11 @@
 name: Desktop build
 
-# Unsigned Linux builds and the shell's Rust tests on PRs that touch the
-# desktop app or the boot scripts it runs, and a nightly boot smoke of an
-# exported runtime under the .deb's AppArmor profile (spec §8.2).
+# Unsigned Linux and Windows builds and the shell's Rust tests on PRs that
+# touch the desktop app or the boot scripts it runs, and a nightly boot smoke
+# of an exported runtime under the .deb's AppArmor profile (spec §8.2).
 #
 # This repository is public, so no job uploads anything: an artifact holding
-# a .deb, AppImage or the smoke binary would publish an app that hasn't been
+# a .deb, AppImage, installer or the smoke binary would publish an app that hasn't been
 # announced. No job reads a secret either, and plain pull_request (never
 # pull_request_target) gives fork PRs a read-only token and no secrets.
 
@@ -175,3 +175,57 @@ jobs:
         run: |
           bash apps/desktop/scripts/bwrap-boot-smoke.sh \
             "$RUNNER_TEMP/rt/0.0.0-r1/snapotter-runtime-0.0.0-r1-linux-amd64.tar.zst" 0.0.0-r1 "$GITHUB_WORKSPACE"
+
+  windows-shell:
+    name: Windows shell (Rust tests, unsigned NSIS build)
+    runs-on: windows-2022
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Rust toolchain (from rust-toolchain.toml)
+        working-directory: apps/desktop/src-tauri
+        run: rustup toolchain install && rustc --version
+      - name: Cargo cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            apps/desktop/src-tauri/target
+          key: desktop-cargo-${{ runner.os }}-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock', 'apps/desktop/src-tauri/rust-toolchain.toml') }}
+          restore-keys: desktop-cargo-${{ runner.os }}-
+      - name: Build the setup page
+        run: pnpm --filter @snapotter/desktop build
+      # The real launcher tar is a Docker export, and a Windows runner has no
+      # Linux containers. Nothing here reads its contents: tauri-build and the
+      # NSIS bundler only need the file to exist, and the shell's tests use
+      # fake paths. An empty tar stands in; the real one is built and
+      # exercised on the fleet.
+      - name: Stand-in launcher tar (the bundler wants the resource to exist)
+        run: |
+          mkdir -p apps/desktop/wsl-launcher/dist
+          tar -cf apps/desktop/wsl-launcher/dist/launcher-rootfs.tar -T /dev/null
+      - name: Format and lint (with and without the fleet hooks)
+        working-directory: apps/desktop/src-tauri
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+          cargo clippy --all-targets --features fleet-test -- -D warnings
+      - name: Rust tests (with and without the fleet hooks)
+        working-directory: apps/desktop/src-tauri
+        run: |
+          cargo test backend::windows
+          cargo test --features fleet-test backend::windows
+      - name: Unsigned NSIS installer (release-shaped, no fleet hooks)
+        working-directory: apps/desktop
+        run: pnpm tauri build
+      - name: No test hooks in the shell binary, and the installer exists
+        run: |
+          bash apps/desktop/scripts/check-release-binary.sh apps/desktop/src-tauri/target/release/snapotter-desktop.exe
+          ls apps/desktop/src-tauri/target/release/bundle/nsis/*-setup.exe
