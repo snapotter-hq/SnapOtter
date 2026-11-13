@@ -41,8 +41,9 @@ static BUNDLED_URL: OnceLock<Url> = OnceLock::new();
 /// is served from Vite instead of the tauri:// protocol. None in a bundle.
 static DEV_URL: OnceLock<Option<Url>> = OnceLock::new();
 
-/// The runtime's port once readiness has passed, 0 before. Navigation
-/// handlers read it; the open_app hook sets it before it navigates.
+/// The runtime's port while it is Ready, 0 otherwise. Navigation handlers
+/// read it; the open_app hook sets it before it navigates, and the emit hook
+/// clears it on any other state.
 static APP_PORT: AtomicU16 = AtomicU16::new(0);
 
 /// Appends timestamped lines to logs/shell.log. Never holds a token or a
@@ -80,6 +81,15 @@ pub(crate) fn dev_url() -> Option<&'static Url> {
 
 fn is_bundled_now(url: &Url) -> bool {
     is_bundled(url, dev_url())
+}
+
+/// Called for every state the supervisor emits: once the runtime is no
+/// longer Ready its old origin stops being trusted, so Back can't return to
+/// it. open_app stores the new port just before Ready is emitted.
+fn forget_port_unless_ready(s: &ShellState, port: &AtomicU16) {
+    if !matches!(s, ShellState::Ready) {
+        port.store(0, Ordering::SeqCst);
+    }
 }
 
 fn app_port() -> Option<u16> {
@@ -295,6 +305,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
             let app = app.clone();
             let state = state.clone();
             Box::new(move |s| {
+                forget_port_unless_ready(s, &APP_PORT);
                 *state.lock().unwrap() = s.clone();
                 let _ = app.emit("shell://state", s);
                 if !matches!(s, ShellState::Ready) {
@@ -641,5 +652,17 @@ mod tests {
             decide_new_window(&u("http://localhost:5174/"), None, Some(&dev)),
             NewWindowAction::Ignore
         );
+    }
+
+    #[test]
+    fn any_state_but_ready_forgets_the_app_port() {
+        let port = AtomicU16::new(1349);
+        forget_port_unless_ready(&ShellState::Ready, &port);
+        assert_eq!(port.load(Ordering::SeqCst), 1349);
+        forget_port_unless_ready(&ShellState::Stopping, &port);
+        assert_eq!(port.load(Ordering::SeqCst), 0);
+        port.store(1349, Ordering::SeqCst);
+        forget_port_unless_ready(&ShellState::Starting { cold: false }, &port);
+        assert_eq!(port.load(Ordering::SeqCst), 0);
     }
 }
