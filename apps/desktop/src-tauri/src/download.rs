@@ -130,9 +130,13 @@ pub struct Fetcher {
     backoff: Duration,
 }
 
-/// Attempts per artifact, with backoff doubling from `Fetcher::backoff`
-/// (1, 2, 4, 8 s in the shell).
+/// Failed attempts in a row that wrote nothing, with backoff doubling from
+/// `Fetcher::backoff` (1, 2, 4, 8 s in the shell). An attempt that wrote
+/// bytes starts the count again.
 const MAX_ATTEMPTS: u32 = 5;
+/// Attempts per artifact in all, so a connection that always drops after a
+/// little progress can't retry forever.
+const MAX_TOTAL_ATTEMPTS: u32 = 50;
 const CHUNK: usize = 256 * 1024;
 /// How long one read (or the wait for response headers) may stall before the
 /// attempt counts as a dropped connection and resumes.
@@ -234,6 +238,7 @@ impl Fetcher {
         self.check_url(url)?;
         let mut stats = DownloadStats::default();
         let mut failures = 0;
+        let mut attempts = 0;
         loop {
             let have = fs::metadata(part).map(|m| m.len()).unwrap_or(0);
             if have > expected {
@@ -246,6 +251,8 @@ impl Fetcher {
             if have > 0 {
                 stats.resumed_count += 1;
             }
+            let written_before = stats.bytes_downloaded;
+            attempts += 1;
             match self.fetch_from(url, part, have, expected, progress, &mut stats) {
                 Ok(()) => {}
                 Err(e) if e.code == "size_mismatch" => {
@@ -254,8 +261,11 @@ impl Fetcher {
                 }
                 Err(e) if !retryable(&e.code) => return Err(e),
                 Err(e) => {
+                    if stats.bytes_downloaded > written_before {
+                        failures = 0;
+                    }
                     failures += 1;
-                    if failures >= MAX_ATTEMPTS {
+                    if failures >= MAX_ATTEMPTS || attempts >= MAX_TOTAL_ATTEMPTS {
                         return Err(e);
                     }
                     std::thread::sleep(self.backoff * (1 << (failures - 1)));
@@ -411,6 +421,11 @@ mod tests {
         /// Sends more bytes than the manifest's size.
         Oversize,
         NotFound,
+        /// The first this-many requests each send the next 1,000 bytes of
+        /// the range they asked for, then close the connection.
+        DropEachAfterProgress(usize),
+        /// Every request sends its headers and no body, then closes.
+        DropWithoutProgress,
         /// The first request is a 302 to this Location; later ones are served.
         RedirectFirst(&'static str),
         /// Every request is a 302 to this Location.
@@ -496,6 +511,22 @@ mod tests {
             (Mode::RedirectAlways(to), _) => redirect(to),
             (Mode::RedirectFirst(to), _) if n == 0 => redirect(to),
             _ if first_half => ok(&body[..len / 2], len),
+            (Mode::DropEachAfterProgress(k), from) if n < k => {
+                let from = from.unwrap_or(0);
+                let mut r = if from > 0 {
+                    partial(from, from, len)
+                } else {
+                    ok(body, len)
+                };
+                let headers_end = r.len() - (len - from);
+                r.truncate(headers_end + 1_000.min(len - from));
+                r
+            }
+            (Mode::DropWithoutProgress, Some(from)) => {
+                let mut r = partial(from, from, len);
+                r.truncate(r.len() - (len - from));
+                r
+            }
             (Mode::WrongStart, Some(from)) => partial(from, from + 1, len),
             (Mode::WrongTotal, Some(from)) => partial(from, from, len + 1),
             (Mode::NoRanges, _) | (_, None) => ok(body, len),
@@ -687,6 +718,65 @@ mod tests {
         assert_eq!(std::fs::read(&part).unwrap(), data);
         assert_eq!(s.count.load(Ordering::SeqCst), 2);
         assert_eq!(stats.resumed_count, 1);
+    }
+
+    #[test]
+    fn drops_that_each_make_progress_do_not_use_up_the_attempts() {
+        let data = body();
+        let s = serve(data.clone(), Mode::DropEachAfterProgress(7));
+        let dir = tempfile::tempdir().unwrap();
+        let part = dir.path().join("a.part");
+        fetcher()
+            .get_resumable(
+                &format!("{}/a", s.base),
+                &part,
+                data.len() as u64,
+                &mut |_| true,
+            )
+            .unwrap();
+        assert_eq!(std::fs::read(&part).unwrap(), data);
+        assert_eq!(s.count.load(Ordering::SeqCst), 8);
+    }
+
+    #[test]
+    fn drops_without_progress_fail_after_the_attempt_limit() {
+        let data = body();
+        let s = serve(data.clone(), Mode::DropWithoutProgress);
+        let dir = tempfile::tempdir().unwrap();
+        let part = dir.path().join("a.part");
+        std::fs::write(&part, &data[..100_000]).unwrap();
+        let e = fetcher()
+            .get_resumable(
+                &format!("{}/a", s.base),
+                &part,
+                data.len() as u64,
+                &mut |_| true,
+            )
+            .unwrap_err();
+        assert_eq!(e.code, "network");
+        assert_eq!(s.count.load(Ordering::SeqCst), MAX_ATTEMPTS as usize);
+    }
+
+    #[test]
+    fn a_trickle_that_never_finishes_stops_at_the_overall_cap() {
+        let data = body();
+        let s = serve(data.clone(), Mode::DropEachAfterProgress(usize::MAX));
+        let dir = tempfile::tempdir().unwrap();
+        let part = dir.path().join("a.part");
+        let e = fetcher()
+            .get_resumable(
+                &format!("{}/a", s.base),
+                &part,
+                data.len() as u64,
+                &mut |_| true,
+            )
+            .unwrap_err();
+        assert_eq!(e.code, "network");
+        assert_eq!(s.count.load(Ordering::SeqCst), MAX_TOTAL_ATTEMPTS as usize);
+        assert_eq!(
+            std::fs::read(&part).unwrap(),
+            &data[..MAX_TOTAL_ATTEMPTS as usize * 1_000]
+        );
     }
 
     #[test]
