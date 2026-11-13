@@ -30,7 +30,8 @@ pub const INSTALLED_MARKER: &str = ".installed";
 const BLOCK: usize = 64 * 1024;
 /// How often install progress is reported (and a stop noticed), in bytes.
 const REPORT_EVERY: u64 = 8 * 1024 * 1024;
-/// Keys launch-env.sh refuses outright.
+/// Keys launch-env.sh refuses outright (its `PATH | IFS | LD_PRELOAD |
+/// LD_LIBRARY_PATH` case).
 const GUEST_REFUSED_KEYS: [&str; 4] = ["PATH", "IFS", "LD_PRELOAD", "LD_LIBRARY_PATH"];
 
 fn err(code: &'static str, detail: impl Into<String>) -> ExtractError {
@@ -128,15 +129,15 @@ fn valid_env_key(key: &str) -> bool {
             .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || *c == b'_')
 }
 
-/// The bytes of env.img: sorted KEY=VALUE lines, then NUL to 1 MiB. Refuses
-/// anything launch-env.sh would refuse (it fails the boot closed), so the
-/// mistake shows on the Mac. Errors name keys, never values: one is the token.
-pub fn env_disk_image(env: &BTreeMap<String, String>) -> Result<Vec<u8>, ExtractError> {
+/// Refuses anything launch-env.sh would refuse (it fails the boot closed), so
+/// the mistake shows on the Mac. This is the one copy of the guest's rules;
+/// control::guest_env checks through it too. Errors name keys, never values:
+/// one is the token.
+pub fn check_launch_env(env: &BTreeMap<String, String>) -> Result<(), ExtractError> {
     let invalid = |detail: String| err("launch_env_invalid", detail);
     if env.is_empty() {
         return Err(invalid("the launch environment is empty".into()));
     }
-    let mut image = Vec::with_capacity(ENV_DISK_BYTES);
     for (key, value) in env {
         if !valid_env_key(key) || GUEST_REFUSED_KEYS.contains(&key.as_str()) {
             return Err(invalid(format!("the VM refuses the variable '{key}'")));
@@ -144,15 +145,25 @@ pub fn env_disk_image(env: &BTreeMap<String, String>) -> Result<Vec<u8>, Extract
         if value.contains(['\n', '\r', '\0']) {
             return Err(invalid(format!("{key} holds a newline or a NUL")));
         }
+    }
+    Ok(())
+}
+
+/// The bytes of env.img: sorted KEY=VALUE lines, then NUL to 1 MiB.
+pub fn env_disk_image(env: &BTreeMap<String, String>) -> Result<Vec<u8>, ExtractError> {
+    check_launch_env(env)?;
+    let mut image = Vec::with_capacity(ENV_DISK_BYTES);
+    for (key, value) in env {
         image.extend_from_slice(key.as_bytes());
         image.push(b'=');
         image.extend_from_slice(value.as_bytes());
         image.push(b'\n');
     }
     if image.len() >= ENV_DISK_BYTES {
-        return Err(invalid(format!(
-            "the launch environment is larger than its {ENV_DISK_BYTES}-byte disk"
-        )));
+        return Err(err(
+            "launch_env_invalid",
+            format!("the launch environment is larger than its {ENV_DISK_BYTES}-byte disk"),
+        ));
     }
     image.resize(ENV_DISK_BYTES, 0);
     Ok(image)
@@ -564,6 +575,24 @@ EOT
 load_launch_env "$1"
 printf '%s|%s|%s|%s' "$count" "$PORT" "$SNAPOTTER_DESKTOP_TOKEN" "$WORKSPACE_PATH"
 "#;
+
+    #[test]
+    fn the_refused_keys_are_the_guests() {
+        // The fixture above stands in for launch-env.sh; check it against the
+        // real file whenever this tree carries the guest overlay (it lands on
+        // feat/desktop-runtime first).
+        let refused = format!("      {}) fail", GUEST_REFUSED_KEYS.join(" | "));
+        assert!(GUEST_LOAD_LAUNCH_ENV.contains(&refused));
+        let real = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../docker/desktop/overlay/macos-arm64/opt/snapotter-vm/launch-env.sh");
+        match fs::read_to_string(&real) {
+            Ok(text) => assert!(
+                text.contains(&refused),
+                "launch-env.sh changed its refused keys"
+            ),
+            Err(_) => eprintln!("skipped: {} is not in this tree", real.display()),
+        }
+    }
 
     #[test]
     fn the_guests_loader_reads_back_what_was_written() {

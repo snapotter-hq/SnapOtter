@@ -1,34 +1,26 @@
 //! The Mac's side of the guest's two inputs. The launch environment goes on
 //! a read-only disk with serial snapotter-env (Plan 2's guest contract), never
-//! on vfkit's command line, which every user on the Mac can read in ps. The
-//! control channel is the guest's vsock port 6 (stop_listener.py), which vfkit
-//! maps to <run>/control.sock: one line out, one reply back, per connection.
-use anyhow::{bail, Result};
+//! on vfkit's command line, which every user on the Mac can read in ps:
+//! `guest_env` decides what goes on it and disks::write_env_disk writes it.
+//! The control channel is the guest's vsock port 6 (stop_listener.py), which
+//! vfkit maps to <run>/control.sock: one line out, one reply back, per
+//! connection.
+use super::disks;
+use anyhow::{anyhow, bail, Result};
 use std::collections::BTreeMap;
 use std::io::{self, Read, Write};
 use std::os::unix::net::UnixStream;
 use std::path::Path;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-pub const ENV_DISK_BYTES: usize = 1 << 20;
-/// Would change how PID 1 finds or loads programs, or s6-overlay's own settings.
-pub const DENIED: [&str; 5] = ["PATH", "HOME", "SHELL", "IFS", "ENV"];
-pub const DENIED_PREFIXES: [&str; 3] = ["LD_", "S6_", "PYTHON"];
 /// Plan 3 sets HOST only where bind_loopback() is true, which isn't macOS; the
 /// guest must leave it unset (Plan 1 Part C). PUID and PGID would make
 /// entrypoint.sh edit /etc/passwd on the read-only root (A3).
 const DROPPED: [&str; 3] = ["HOST", "PUID", "PGID"];
 
-fn valid_key(key: &str) -> bool {
-    let b = key.as_bytes();
-    !b.is_empty()
-        && b.len() <= 64
-        && (b[0].is_ascii_uppercase() || b[0] == b'_')
-        && b.iter()
-            .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || *c == b'_')
-}
-
-/// The environment the guest gets. Errors name keys, never values.
+/// The environment the guest gets: the shell's, minus DROPPED, checked
+/// against the guest's own key rules (disks::check_launch_env) and against
+/// what the desktop runtime can't boot without. Errors name keys, never values.
 pub fn guest_env(
     shell_env: &BTreeMap<String, String>,
     port: u16,
@@ -40,17 +32,7 @@ pub fn guest_env(
     for key in DROPPED {
         env.remove(key);
     }
-    for (key, value) in &env {
-        if !valid_key(key)
-            || DENIED.contains(&key.as_str())
-            || DENIED_PREFIXES.iter().any(|p| key.starts_with(p))
-        {
-            bail!("the VM refuses the variable {key}");
-        }
-        if value.contains(['\n', '\r', '\0']) {
-            bail!("{key} holds a newline or a NUL");
-        }
-    }
+    disks::check_launch_env(&env).map_err(|e| anyhow!(e.detail))?;
     // gvproxy forwards the same port on both sides and the guard pins PORT (spec 3.2).
     if env.get("PORT").map(String::as_str) != Some(port.to_string().as_str()) {
         bail!("PORT in the launch environment isn't the forwarded port {port}");
@@ -62,22 +44,6 @@ pub fn guest_env(
         bail!("the launch environment lacks the session token");
     }
     Ok(env)
-}
-
-/// The bytes of env.img: sorted KEY=VALUE lines, then NUL to 1 MiB.
-pub fn env_disk_image(env: &BTreeMap<String, String>) -> Result<Vec<u8>> {
-    let mut image = Vec::with_capacity(ENV_DISK_BYTES);
-    for (key, value) in env {
-        image.extend_from_slice(key.as_bytes());
-        image.push(b'=');
-        image.extend_from_slice(value.as_bytes());
-        image.push(b'\n');
-    }
-    if image.len() >= ENV_DISK_BYTES {
-        bail!("the launch environment is larger than its {ENV_DISK_BYTES}-byte disk");
-    }
-    image.resize(ENV_DISK_BYTES, 0);
-    Ok(image)
 }
 
 /// The guest reads at most 64 bytes of command (stop_listener.py read_command).
@@ -149,8 +115,8 @@ mod tests {
     }
 
     #[test]
-    fn refuses_what_would_move_pid_1_or_a_mismatched_port() {
-        for key in ["LD_PRELOAD", "S6_KEEP_ENV", "PATH", "PYTHONPATH", "lower"] {
+    fn refuses_what_the_guest_refuses_or_a_mismatched_port() {
+        for key in ["LD_PRELOAD", "LD_LIBRARY_PATH", "PATH", "IFS", "lower"] {
             let mut env = shell_env();
             env.insert(key.into(), "x".into());
             let err = guest_env(&env, 1349).unwrap_err().to_string();
@@ -167,6 +133,33 @@ mod tests {
     }
 
     #[test]
+    fn the_key_rules_are_the_env_disks() {
+        // One definition: whatever the disk (and so the guest) takes, guest_env
+        // takes, and the other way round.
+        for key in [
+            "S6_KEEP_ENV",
+            "PYTHONPATH",
+            "HOME",
+            "LD_AUDIT",
+            "_X",
+            "PATH",
+            "IFS",
+            "LD_PRELOAD",
+            "1X",
+            "A-B",
+            "lower",
+        ] {
+            let mut env = shell_env();
+            env.insert(key.into(), "x".into());
+            assert_eq!(
+                guest_env(&env, 1349).is_ok(),
+                disks::check_launch_env(&env).is_ok(),
+                "{key}"
+            );
+        }
+    }
+
+    #[test]
     fn errors_never_carry_a_value() {
         let mut env = shell_env();
         env.insert("AUTH_ENABLED".into(), "secret\nvalue".into());
@@ -175,51 +168,9 @@ mod tests {
     }
 
     #[test]
-    fn the_env_disk_is_one_mib_of_lines_then_nul() {
-        let image = env_disk_image(&guest_env(&shell_env(), 1349).unwrap()).unwrap();
-        assert_eq!(image.len(), ENV_DISK_BYTES);
-        let text_end = image.iter().position(|b| *b == 0).unwrap();
-        let text = std::str::from_utf8(&image[..text_end]).unwrap();
-        assert!(text.starts_with("AUTH_ENABLED=false\nPORT=1349\n"));
-        assert!(text.ends_with("WORKSPACE_PATH=/data/workspace\n"));
-        assert!(image[text_end..].iter().all(|b| *b == 0));
-    }
-
-    #[test]
-    fn an_env_too_big_for_the_disk_is_refused() {
-        let mut env = shell_env();
-        env.insert("BIG".into(), "x".repeat(ENV_DISK_BYTES));
-        assert!(env_disk_image(&env).is_err());
-    }
-
-    #[test]
-    fn plan_2s_guest_reads_back_what_was_written() {
-        // The loop from Plan 2's vm-init.sh, run here under sh on a real file.
-        let dir = scratch_dir("envdisk");
-        let img = dir.join("env.img");
-        std::fs::write(
-            &img,
-            env_disk_image(&guest_env(&shell_env(), 1349).unwrap()).unwrap(),
-        )
-        .unwrap();
-        let script = r#"while IFS= read -r line; do
-  case $line in '') continue ;; [A-Z_]*=*) ;; *) exit 3 ;; esac
-  export "$line"
-done << EOF
-$(tr -d '\000' < "$1")
-EOF
-printf '%s|%s|%s' "$PORT" "$SNAPOTTER_DESKTOP_TOKEN" "$WORKSPACE_PATH""#;
-        let out = std::process::Command::new("sh")
-            .arg("-c")
-            .arg(script)
-            .arg("sh")
-            .arg(&img)
-            .output()
-            .unwrap();
-        assert_eq!(
-            String::from_utf8_lossy(&out.stdout),
-            "1349|t0ken|/data/workspace"
-        );
+    fn what_guest_env_returns_goes_on_the_disk() {
+        let guest = guest_env(&shell_env(), 1349).unwrap();
+        assert!(disks::env_disk_image(&guest).is_ok());
     }
 
     #[test]
