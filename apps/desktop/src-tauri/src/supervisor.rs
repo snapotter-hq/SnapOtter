@@ -1,1 +1,1274 @@
-//! The setup and boot state machine.
+//! The setup and boot state machine (plan §1.2, spec §4.5, §5.1). One
+//! long-lived thread owns the backend and the runtime handle; the app talks
+//! to it with `Command`s and hears back through `Hooks`. Quitting sets the
+//! shared cancel flag before it sends `Quit`, so a download or a readiness
+//! wait in progress ends within one poll.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender};
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+use crate::backend::{
+    Backend, BootRequest, PrereqOutcome, PrereqStatus, RuntimeHandle, VerifiedArtifact,
+};
+use crate::config::{self, ShellConfig};
+use crate::diagnostics::{tail_lines, Scrubber};
+use crate::download::{self, artifact_url, Fetcher};
+use crate::keys::RuntimeSource;
+use crate::launch_env::{self, LaunchInputs};
+use crate::manifest::{self, Artifact, Manifest, MAX_SMALL_FILE};
+use crate::paths::{self, Layout};
+use crate::ports::{self, PortPlan, Ports};
+use crate::preflight::{self, DiskLevel};
+use crate::readiness::{self, ReadyError};
+use crate::state::{FailedStage, ShellState};
+use crate::token;
+
+pub const STOP_GRACE: Duration = Duration::from_secs(15);
+pub const DISK_CHECK_EVERY: Duration = Duration::from_secs(60);
+pub const TICK: Duration = Duration::from_millis(500);
+const PROGRESS_EVERY: Duration = Duration::from_millis(200);
+
+pub enum Command {
+    StartSetup {
+        analytics: bool,
+    },
+    Retry,
+    Repair,
+    RunPrereq,
+    UseNewPort,
+    /// Navigate the window back to the app (from the diagnostics page).
+    OpenApp,
+    Quit {
+        done: Sender<()>,
+    },
+}
+
+/// The exact URL the window opens (no trailing slash: Plan 1 Part C).
+pub fn session_url(port: u16, session: &str) -> String {
+    format!("http://127.0.0.1:{port}/__desktop/session?t={session}")
+}
+
+/// Every code the runtime source can fail with (download.rs, manifest.rs,
+/// keys.rs, and this file's own `io`), and the failure card it lands on.
+/// Anything that means "these bytes aren't what the release signed" is
+/// `verify_sig`; anything that means "we couldn't get the bytes" is
+/// `download`. `http_<status>` is matched by prefix in `source_stage`.
+pub const SOURCE_STAGES: &[(&str, FailedStage)] = &[
+    ("network", FailedStage::Download),
+    ("insecure_url", FailedStage::Download),
+    ("too_many_redirects", FailedStage::Download),
+    ("response_too_large", FailedStage::Download),
+    ("disk_full", FailedStage::Download),
+    ("cancelled", FailedStage::Download),
+    ("io", FailedStage::Download),
+    ("fleet_env_missing", FailedStage::Download),
+    ("no_runtime_source", FailedStage::Download),
+    ("sig_no_keys", FailedStage::VerifySig),
+    ("sig_invalid", FailedStage::VerifySig),
+    ("schema_unsupported", FailedStage::VerifySig),
+    ("manifest_invalid", FailedStage::VerifySig),
+    ("version_mismatch", FailedStage::VerifySig),
+    ("shell_too_old", FailedStage::VerifySig),
+    ("size_mismatch", FailedStage::VerifySig),
+    ("sha256_mismatch", FailedStage::VerifySig),
+];
+
+/// The stage for a source error code. A code nobody listed is still a
+/// failure to fetch, so it lands on the download card with its code shown.
+pub fn source_stage(code: &str) -> FailedStage {
+    if code.starts_with("http_") {
+        return FailedStage::Download;
+    }
+    SOURCE_STAGES
+        .iter()
+        .find(|(c, _)| *c == code)
+        .map(|(_, stage)| *stage)
+        .unwrap_or(FailedStage::Download)
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SourceError {
+    pub stage: FailedStage,
+    pub code: String,
+    pub detail: String,
+}
+
+impl SourceError {
+    pub fn new(code: impl Into<String>, detail: impl Into<String>) -> Self {
+        let code = code.into();
+        Self {
+            stage: source_stage(&code),
+            code,
+            detail: detail.into(),
+        }
+    }
+}
+
+/// Where the runtime's manifest and artifacts come from.
+pub trait Source: Send {
+    fn manifest(&self) -> Result<Manifest, SourceError>;
+    /// Downloads (or resumes) one artifact into `dir`; returns the file to
+    /// verify. `progress(done)` returns false to cancel.
+    fn download(
+        &self,
+        a: &Artifact,
+        dir: &Path,
+        progress: &mut dyn FnMut(u64) -> bool,
+    ) -> Result<PathBuf, SourceError>;
+    /// Checks size and sha256, deleting the file on a mismatch, and returns
+    /// the verified file under its final name.
+    fn verify(&self, a: &Artifact, file: &Path, dir: &Path) -> Result<PathBuf, SourceError>;
+}
+
+/// `a.file` is always the name rebuilt from the artifact's version, platform
+/// and role (manifest::parse refuses any other), so joining it is safe.
+pub fn part_path(dir: &Path, a: &Artifact) -> PathBuf {
+    dir.join(format!("{}.part", a.file))
+}
+
+pub fn final_path(dir: &Path, a: &Artifact) -> PathBuf {
+    dir.join(&a.file)
+}
+
+/// Bytes already on disk for these artifacts, partial or complete.
+pub fn partial_bytes(dir: &Path, artifacts: &[&Artifact]) -> u64 {
+    let len = |p: PathBuf| fs::metadata(p).map(|m| m.len()).unwrap_or(0);
+    artifacts
+        .iter()
+        .map(|a| len(part_path(dir, a)).max(len(final_path(dir, a))))
+        .sum()
+}
+
+pub struct RemoteSource {
+    src: RuntimeSource,
+    fetcher: Fetcher,
+}
+
+impl RemoteSource {
+    pub fn new(src: RuntimeSource) -> Self {
+        let fetcher = Fetcher::new(src.allow_http);
+        Self { src, fetcher }
+    }
+}
+
+fn download_error(e: download::DownloadError) -> SourceError {
+    SourceError::new(e.code, e.detail)
+}
+
+fn io_error(e: std::io::Error) -> SourceError {
+    SourceError::new("io", e.to_string())
+}
+
+impl Source for RemoteSource {
+    fn manifest(&self) -> Result<Manifest, SourceError> {
+        let url = artifact_url(&self.src.base, &self.src.version, "runtime-manifest.json");
+        let data = self
+            .fetcher
+            .get_small(&url, MAX_SMALL_FILE)
+            .map_err(download_error)?;
+        let sig = self
+            .fetcher
+            .get_small(&format!("{url}.sig"), MAX_SMALL_FILE)
+            .map_err(download_error)?;
+        let sig = String::from_utf8(sig)
+            .map_err(|_| SourceError::new("sig_invalid", "the signature is not UTF-8"))?;
+        manifest::verify_and_parse(
+            &data,
+            &sig,
+            &self.src.pubkeys,
+            &self.src.version,
+            env!("CARGO_PKG_VERSION"),
+        )
+        .map_err(|e| SourceError::new(e.code, e.detail))
+    }
+
+    fn download(
+        &self,
+        a: &Artifact,
+        dir: &Path,
+        progress: &mut dyn FnMut(u64) -> bool,
+    ) -> Result<PathBuf, SourceError> {
+        fs::create_dir_all(dir).map_err(io_error)?;
+        // A file under its final name passed `verify` before (a crash between
+        // the rename and the install); `verify` checks it again.
+        let done = final_path(dir, a);
+        if fs::metadata(&done)
+            .map(|m| m.len() == a.size)
+            .unwrap_or(false)
+        {
+            return Ok(done);
+        }
+        let part = part_path(dir, a);
+        let url = artifact_url(&self.src.base, &self.src.version, &a.file);
+        self.fetcher
+            .get_resumable(&url, &part, a.size, progress)
+            .map_err(download_error)?;
+        Ok(part)
+    }
+
+    fn verify(&self, a: &Artifact, file: &Path, dir: &Path) -> Result<PathBuf, SourceError> {
+        // verify_file deletes the file on either mismatch.
+        download::verify_file(file, a.size, &a.sha256).map_err(download_error)?;
+        let done = final_path(dir, a);
+        if file != done {
+            fs::rename(file, &done).map_err(io_error)?;
+        }
+        Ok(done)
+    }
+}
+
+/// `(port, session token)`.
+pub type OpenApp = dyn Fn(u16, &str) + Send;
+
+pub struct Hooks {
+    pub emit: Box<dyn Fn(&ShellState) + Send>,
+    /// Readiness passed: point the window at `session_url(port, session)`.
+    pub open_app: Box<OpenApp>,
+    /// Free space fell under 5 GB (once, until it recovers).
+    pub disk_warning: Box<dyn Fn(u64) + Send>,
+    /// One readiness check (readiness::ReadyProbe in the app).
+    pub probe: Box<dyn Fn(u16) -> bool + Send>,
+    pub log: Box<dyn Fn(&str) + Send>,
+}
+
+pub struct Parts {
+    pub backend: Box<dyn Backend>,
+    pub source: Box<dyn Source>,
+    pub layout: Layout,
+    pub cfg: ShellConfig,
+    pub target_version: String,
+    pub hooks: Hooks,
+    pub rx: Receiver<Command>,
+    /// Set by the app before it sends Quit, so long waits end early.
+    pub cancel: Arc<AtomicBool>,
+    pub tick: Duration,
+    pub disk_check_every: Duration,
+    pub random: Box<dyn FnMut() -> u16 + Send>,
+}
+
+pub struct Supervisor {
+    backend: Box<dyn Backend>,
+    source: Box<dyn Source>,
+    layout: Layout,
+    cfg: ShellConfig,
+    target: String,
+    hooks: Hooks,
+    rx: Receiver<Command>,
+    cancel: Arc<AtomicBool>,
+    tick: Duration,
+    disk_check_every: Duration,
+    random: Box<dyn FnMut() -> u16 + Send>,
+    state: ShellState,
+    manifest: Option<Manifest>,
+    handle: Option<Box<dyn RuntimeHandle>>,
+    ports: Option<Ports>,
+    session: Option<String>,
+    last_disk_check: Instant,
+    disk_warned: bool,
+}
+
+impl Supervisor {
+    pub fn new(p: Parts) -> Self {
+        Self {
+            backend: p.backend,
+            source: p.source,
+            layout: p.layout,
+            cfg: p.cfg,
+            target: p.target_version,
+            hooks: p.hooks,
+            rx: p.rx,
+            cancel: p.cancel,
+            tick: p.tick,
+            disk_check_every: p.disk_check_every,
+            random: p.random,
+            state: ShellState::Checking,
+            manifest: None,
+            handle: None,
+            ports: None,
+            session: None,
+            last_disk_check: Instant::now(),
+            disk_warned: false,
+        }
+    }
+
+    /// Runs until `Quit` (or until every sender is gone), and stops the
+    /// runtime on the way out. Call it on the thread that should own the
+    /// runtime for its whole life (backend/mod.rs explains why).
+    pub fn run(mut self) {
+        if let Err(e) = self.backend.cleanup_stale() {
+            self.log(&format!("cleanup_stale: {e}"));
+        }
+        if self.runtime_installed() {
+            self.boot(false);
+        } else {
+            self.check_manifest(false);
+        }
+        loop {
+            match self.rx.recv_timeout(self.tick) {
+                Ok(Command::Quit { done }) => {
+                    self.stop_runtime();
+                    let _ = done.send(());
+                    return;
+                }
+                Ok(cmd) => self.handle(cmd),
+                Err(RecvTimeoutError::Timeout) => self.watch(),
+                Err(RecvTimeoutError::Disconnected) => {
+                    self.stop_runtime();
+                    return;
+                }
+            }
+        }
+    }
+
+    fn set(&mut self, s: ShellState) {
+        (self.hooks.emit)(&s);
+        self.state = s;
+    }
+
+    fn log(&self, line: &str) {
+        (self.hooks.log)(line);
+    }
+
+    fn save_cfg(&self) {
+        if let Err(e) = config::save(&self.layout.shell_config(), &self.cfg) {
+            self.log(&format!("saving shell.json failed: {e}"));
+        }
+    }
+
+    fn quitting(&self) -> bool {
+        self.cancel.load(Ordering::SeqCst)
+    }
+
+    /// A failure while quitting is the quit's doing, so it shows nothing.
+    fn fail(&mut self, stage: FailedStage, code: &str, detail: &str) {
+        if self.quitting() {
+            return;
+        }
+        self.log(&format!("failed {} {code}: {detail}", stage.as_str()));
+        let scrubber = Scrubber::from_env();
+        let log_tail = tail_lines(&self.layout.runtime_log(), 30)
+            .iter()
+            .map(|l| scrubber.scrub(l))
+            .collect();
+        self.set(ShellState::Failed {
+            stage,
+            code: code.to_string(),
+            log_tail,
+        });
+    }
+
+    fn fail_source(&mut self, e: SourceError) {
+        self.fail(e.stage, &e.code, &e.detail);
+    }
+
+    fn runtime_installed(&self) -> bool {
+        self.cfg.installed_runtime.as_deref() == Some(self.target.as_str())
+            && self
+                .backend
+                .installed_runtimes()
+                .map(|v| v.contains(&self.target))
+                .unwrap_or(false)
+    }
+
+    fn handle(&mut self, cmd: Command) {
+        match cmd {
+            Command::StartSetup { analytics } => {
+                if matches!(self.state, ShellState::NeedsSetup { .. }) {
+                    if self.cfg.analytics_first_boot.is_none() {
+                        self.cfg.analytics_first_boot = Some(analytics);
+                        self.save_cfg();
+                    }
+                    self.install_and_boot();
+                }
+            }
+            Command::Retry => {
+                if matches!(
+                    self.state,
+                    ShellState::Failed { .. }
+                        | ShellState::DiskLow { .. }
+                        | ShellState::PortBusy { .. }
+                        | ShellState::NeedsPrereq { .. }
+                ) {
+                    self.resume();
+                }
+            }
+            Command::Repair => {
+                self.stop_runtime();
+                if let Err(e) = self.backend.remove_runtime(&self.target) {
+                    self.log(&format!("remove_runtime: {e}"));
+                }
+                self.cfg.installed_runtime = None;
+                self.save_cfg();
+                let _ = fs::remove_dir_all(self.layout.downloads());
+                let _ = fs::create_dir_all(self.layout.downloads());
+                self.check_manifest(true);
+            }
+            Command::RunPrereq => {
+                let ShellState::NeedsPrereq { prereq, .. } = self.state.clone() else {
+                    return;
+                };
+                self.set(ShellState::PrereqRunning {
+                    prereq: prereq.clone(),
+                });
+                match self.backend.run_prereq(&prereq) {
+                    Ok(PrereqOutcome::Completed) => self.install_and_boot(),
+                    Ok(PrereqOutcome::Declined) => self.set(ShellState::NeedsPrereq {
+                        prereq,
+                        declined: true,
+                    }),
+                    Ok(PrereqOutcome::RebootRequired) => self.set(ShellState::RebootRequired),
+                    Ok(PrereqOutcome::Failed { error_code }) => {
+                        self.fail(FailedStage::Prereq, &error_code, "")
+                    }
+                    Err(e) => self.fail(FailedStage::Prereq, e.code, &e.detail),
+                }
+            }
+            Command::UseNewPort => {
+                if matches!(self.state, ShellState::PortBusy { .. }) {
+                    self.cfg.port = None;
+                    self.save_cfg();
+                    self.boot(false);
+                }
+            }
+            Command::OpenApp => {
+                if let (ShellState::Ready, Some(p), Some(s)) =
+                    (&self.state, self.ports, &self.session)
+                {
+                    (self.hooks.open_app)(p.app, s);
+                }
+            }
+            Command::Quit { .. } => {}
+        }
+    }
+
+    fn resume(&mut self) {
+        if self.runtime_installed() {
+            self.boot(false);
+        } else if self.manifest.is_some() && self.cfg.analytics_first_boot.is_some() {
+            self.install_and_boot();
+        } else {
+            self.check_manifest(false);
+        }
+    }
+
+    fn check_manifest(&mut self, auto_install: bool) {
+        self.set(ShellState::Checking);
+        let m = match self.source.manifest() {
+            Ok(m) => m,
+            Err(e) => return self.fail_source(e),
+        };
+        let needs = {
+            let arts = m.artifacts_for(self.backend.platform());
+            if arts.is_empty() {
+                return self.fail(
+                    FailedStage::VerifySig,
+                    "manifest_invalid",
+                    "no artifacts for this platform",
+                );
+            }
+            ShellState::NeedsSetup {
+                download_bytes: preflight::download_bytes(&arts),
+                disk_bytes: preflight::needed_bytes(&arts, 0),
+                ram_short: preflight::ram_short(self.backend.host_facts().ram_bytes),
+                is_upgrade: self.cfg.installed_runtime.is_some(),
+                notes: self
+                    .backend
+                    .setup_notes()
+                    .into_iter()
+                    .map(String::from)
+                    .collect(),
+            }
+        };
+        self.manifest = Some(m);
+        if auto_install {
+            self.install_and_boot();
+        } else {
+            self.set(needs);
+        }
+    }
+
+    fn install_and_boot(&mut self) {
+        let Some(m) = self.manifest.clone() else {
+            return self.check_manifest(false);
+        };
+        let arts: Vec<Artifact> = m
+            .artifacts_for(self.backend.platform())
+            .into_iter()
+            .cloned()
+            .collect();
+        let refs: Vec<&Artifact> = arts.iter().collect();
+        let dir = self.layout.downloads();
+
+        self.set(ShellState::Checking);
+        let need = preflight::needed_bytes(&refs, partial_bytes(&dir, &refs));
+        match self.backend.free_disk_bytes() {
+            Ok(free) if free < need => {
+                return self.set(ShellState::DiskLow {
+                    free_bytes: free,
+                    needed_bytes: need,
+                    stopped: false,
+                })
+            }
+            Ok(_) => {}
+            Err(e) => self.log(&format!("free disk unknown: {e}")),
+        }
+        match self.backend.check_prereqs() {
+            Ok(PrereqStatus::Ready) => {}
+            Ok(PrereqStatus::Needs(prereq)) => {
+                return self.set(ShellState::NeedsPrereq {
+                    prereq,
+                    declined: false,
+                })
+            }
+            Err(e) => return self.fail(FailedStage::Prereq, e.code, &e.detail),
+        }
+
+        let total: u64 = refs.iter().map(|a| a.size).sum();
+        let mut files: Vec<PathBuf> = Vec::new();
+        let mut before = 0u64;
+        for a in &refs {
+            let start_bytes = fs::metadata(part_path(&dir, a))
+                .map(|m| m.len())
+                .unwrap_or(0);
+            let started = Instant::now();
+            let mut last: Option<Instant> = None;
+            let emit = &self.hooks.emit;
+            let cancel = &self.cancel;
+            let mut progress = |done: u64| -> bool {
+                if last.is_none_or(|t| t.elapsed() >= PROGRESS_EVERY) {
+                    last = Some(Instant::now());
+                    let secs = started.elapsed().as_secs_f64().max(0.001);
+                    let rate = (done.saturating_sub(start_bytes) as f64 / secs) as u64;
+                    emit(&ShellState::Downloading {
+                        done: before + done,
+                        total,
+                        bytes_per_sec: rate,
+                    });
+                }
+                !cancel.load(Ordering::SeqCst)
+            };
+            let file = match self.source.download(a, &dir, &mut progress) {
+                Ok(f) => f,
+                Err(e) => return self.fail_source(e),
+            };
+            self.set(ShellState::Verifying);
+            match self.source.verify(a, &file, &dir) {
+                Ok(f) => files.push(f),
+                Err(e) => return self.fail_source(e),
+            }
+            before += a.size;
+        }
+
+        let unpacked: u64 = refs.iter().map(|a| a.unpacked_size).sum();
+        self.set(ShellState::Unpacking {
+            done: 0,
+            total: unpacked,
+        });
+        let verified: Vec<VerifiedArtifact<'_>> = refs
+            .iter()
+            .zip(&files)
+            .map(|(a, p)| VerifiedArtifact {
+                artifact: a,
+                path: p.as_path(),
+            })
+            .collect();
+        let result = {
+            let emit = &self.hooks.emit;
+            let mut last: Option<Instant> = None;
+            let mut progress = |done: u64, total: u64| {
+                if last.is_none_or(|t| t.elapsed() >= PROGRESS_EVERY) {
+                    last = Some(Instant::now());
+                    emit(&ShellState::Unpacking { done, total });
+                }
+            };
+            self.backend
+                .install_runtime(&self.target, &verified, &mut progress)
+        };
+        if let Err(e) = result {
+            return self.fail(FailedStage::Extract, e.code, &e.detail);
+        }
+        self.cfg.installed_runtime = Some(self.target.clone());
+        self.save_cfg();
+        for f in &files {
+            let _ = fs::remove_file(f);
+        }
+        self.boot(true);
+    }
+
+    fn boot(&mut self, cold: bool) {
+        self.stop_runtime();
+        if let Ok(free) = self.backend.free_disk_bytes() {
+            if preflight::disk_level(free) == DiskLevel::Stop {
+                return self.set(ShellState::DiskLow {
+                    free_bytes: free,
+                    needed_bytes: preflight::WARN_BELOW_BYTES,
+                    stopped: false,
+                });
+            }
+        }
+        let plan = {
+            let backend = &self.backend;
+            ports::plan(
+                (self.cfg.port, self.cfg.pg_port, self.cfg.redis_port),
+                &|p| backend.port_available(p),
+                &mut *self.random,
+            )
+        };
+        let ports = match plan {
+            PortPlan::Ready(p) => p,
+            PortPlan::AppPortBusy(port) => return self.set(ShellState::PortBusy { port }),
+            PortPlan::Exhausted => return self.fail(FailedStage::VmBoot, "no_free_port", ""),
+        };
+        if (self.cfg.port, self.cfg.pg_port, self.cfg.redis_port)
+            != (Some(ports.app), Some(ports.pg), Some(ports.redis))
+        {
+            self.cfg.port = Some(ports.app);
+            self.cfg.pg_port = Some(ports.pg);
+            self.cfg.redis_port = Some(ports.redis);
+            self.save_cfg();
+        }
+
+        let session = token::new_session_token();
+        let env = launch_env::build(&LaunchInputs {
+            ports: &ports,
+            token: &session,
+            instance_id: &self.cfg.instance_id,
+            analytics_off: self.cfg.analytics_first_boot == Some(false),
+            bind_loopback: self.backend.bind_loopback(),
+            facts: self.backend.host_facts(),
+            free_disk_bytes: self.backend.free_disk_bytes().unwrap_or(0),
+            kind: self.backend.kind(),
+            format: self.backend.install_format(),
+        });
+        self.set(ShellState::Starting { cold });
+        let log_path = self.layout.runtime_log();
+        if let Err(e) = paths::rotate_log(&log_path) {
+            self.log(&format!("rotating runtime.log failed: {e}"));
+        }
+        let started = self.backend.start(&BootRequest {
+            runtime_version: &self.target,
+            port: ports.app,
+            env: &env,
+            log_path: &log_path,
+            gpu: self.cfg.gpu,
+        });
+        let mut handle = match started {
+            Ok(h) => h,
+            Err(e) => return self.fail(FailedStage::VmBoot, e.code, &e.detail),
+        };
+        let deadline = self.backend.boot_timeout();
+        let result = {
+            let probe = &self.hooks.probe;
+            let cancel = &self.cancel;
+            readiness::wait_ready(
+                &|| probe(ports.app),
+                &mut || handle.try_wait().ok().flatten(),
+                &|| cancel.load(Ordering::SeqCst),
+                deadline,
+            )
+        };
+        match result {
+            Ok(took) => {
+                self.log(&format!("runtime ready in {} ms", took.as_millis()));
+                (self.hooks.open_app)(ports.app, &session);
+                self.handle = Some(handle);
+                self.ports = Some(ports);
+                self.session = Some(session);
+                self.disk_warned = false;
+                self.last_disk_check = Instant::now();
+                self.set(ShellState::Ready);
+            }
+            Err(ReadyError::Exited(status)) => self.fail(
+                FailedStage::VmBoot,
+                "runtime_exited",
+                &format!("{status:?}"),
+            ),
+            Err(ReadyError::Timeout) => {
+                let _ = handle.stop(STOP_GRACE);
+                self.fail(FailedStage::HealthTimeout, "readyz_timeout", "");
+            }
+            Err(ReadyError::Cancelled) => {
+                let _ = handle.stop(STOP_GRACE);
+            }
+        }
+    }
+
+    /// While Ready: notice a runtime that died, and guard the host's disk.
+    fn watch(&mut self) {
+        let Some(handle) = self.handle.as_mut() else {
+            return;
+        };
+        match handle.try_wait() {
+            Ok(Some(status)) => {
+                self.handle = None;
+                self.session = None;
+                return self.fail(
+                    FailedStage::VmBoot,
+                    "runtime_exited",
+                    &format!("{status:?}"),
+                );
+            }
+            Ok(None) => {}
+            Err(e) => self.log(&format!("try_wait: {e}")),
+        }
+        if self.last_disk_check.elapsed() < self.disk_check_every {
+            return;
+        }
+        self.last_disk_check = Instant::now();
+        let Ok(free) = self.backend.free_disk_bytes() else {
+            return;
+        };
+        match preflight::disk_level(free) {
+            DiskLevel::Ok => self.disk_warned = false,
+            DiskLevel::Warn => {
+                if !self.disk_warned {
+                    self.disk_warned = true;
+                    (self.hooks.disk_warning)(free);
+                }
+            }
+            DiskLevel::Stop => {
+                self.stop_runtime();
+                self.set(ShellState::DiskLow {
+                    free_bytes: free,
+                    needed_bytes: preflight::WARN_BELOW_BYTES,
+                    stopped: true,
+                });
+            }
+        }
+    }
+
+    fn stop_runtime(&mut self) {
+        let Some(mut handle) = self.handle.take() else {
+            return;
+        };
+        self.session = None;
+        self.set(ShellState::Stopping);
+        match handle.stop(STOP_GRACE) {
+            Ok(o) => self.log(&format!(
+                "runtime stopped in {} ms, clean={}",
+                o.took.as_millis(),
+                o.clean
+            )),
+            Err(e) => self.log(&format!("stopping the runtime failed: {e}")),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::backend::fake::{Calls, FakeBackend, StartBehavior};
+    use crate::backend::{ExitStatus, Prereq, PrereqOutcome, PrereqStatus};
+    use std::sync::mpsc::{self, channel};
+    use std::sync::Mutex;
+
+    const V: &str = "2.3.0-r1";
+
+    struct FakeSource {
+        manifest: Result<Manifest, SourceError>,
+    }
+
+    impl Source for FakeSource {
+        fn manifest(&self) -> Result<Manifest, SourceError> {
+            self.manifest.clone()
+        }
+        fn download(
+            &self,
+            a: &Artifact,
+            dir: &Path,
+            progress: &mut dyn FnMut(u64) -> bool,
+        ) -> Result<PathBuf, SourceError> {
+            std::fs::create_dir_all(dir).unwrap();
+            let p = part_path(dir, a);
+            std::fs::write(&p, b"x").unwrap();
+            if !progress(a.size) {
+                return Err(SourceError::new("cancelled", ""));
+            }
+            Ok(p)
+        }
+        fn verify(&self, a: &Artifact, part: &Path, dir: &Path) -> Result<PathBuf, SourceError> {
+            let f = final_path(dir, a);
+            std::fs::rename(part, &f).unwrap();
+            Ok(f)
+        }
+    }
+
+    struct Rig {
+        tx: Sender<Command>,
+        states: Arc<Mutex<Vec<ShellState>>>,
+        opened: Arc<Mutex<Vec<(u16, String)>>>,
+        calls: Arc<Mutex<Calls>>,
+        die: Arc<Mutex<Option<ExitStatus>>>,
+        free_disk: Arc<Mutex<u64>>,
+        warned: Arc<Mutex<Vec<u64>>>,
+        cfg_path: PathBuf,
+        _dir: tempfile::TempDir,
+    }
+
+    fn rig(
+        edit_backend: impl FnOnce(&mut FakeBackend),
+        edit_cfg: impl FnOnce(&mut ShellConfig),
+        manifest_ok: bool,
+    ) -> Rig {
+        let dir = tempfile::tempdir().unwrap();
+        let layout = Layout::new(dir.path().to_path_buf());
+        layout.ensure().unwrap();
+        let mut backend = FakeBackend::new(dir.path().to_path_buf());
+        edit_backend(&mut backend);
+        let mut cfg = ShellConfig::fresh();
+        edit_cfg(&mut cfg);
+        if cfg.installed_runtime.is_some() {
+            backend.installed.lock().unwrap().push(V.to_string());
+        }
+        let manifest = if manifest_ok {
+            Ok(manifest::parse(crate::manifest::tests::sample(V).as_bytes(), V, "0.1.0").unwrap())
+        } else {
+            Err(SourceError::new("network", "fake"))
+        };
+        let (tx, rx) = channel();
+        let states = Arc::new(Mutex::new(Vec::new()));
+        let opened = Arc::new(Mutex::new(Vec::new()));
+        let warned = Arc::new(Mutex::new(Vec::new()));
+        let (s, o, w) = (states.clone(), opened.clone(), warned.clone());
+        let rig = Rig {
+            tx,
+            states,
+            opened,
+            calls: backend.calls.clone(),
+            die: backend.die.clone(),
+            free_disk: backend.free_disk.clone(),
+            warned,
+            cfg_path: layout.shell_config(),
+            _dir: dir,
+        };
+        let mut n = 0u16;
+        let sup = Supervisor::new(Parts {
+            backend: Box::new(backend),
+            source: Box::new(FakeSource { manifest }),
+            layout,
+            cfg,
+            target_version: V.to_string(),
+            hooks: Hooks {
+                emit: Box::new(move |st| s.lock().unwrap().push(st.clone())),
+                open_app: Box::new(move |port, t| o.lock().unwrap().push((port, t.to_string()))),
+                disk_warning: Box::new(move |free| w.lock().unwrap().push(free)),
+                probe: Box::new(|_| true),
+                log: Box::new(|_| {}),
+            },
+            rx,
+            cancel: Arc::new(AtomicBool::new(false)),
+            tick: Duration::from_millis(20),
+            disk_check_every: Duration::from_millis(40),
+            random: Box::new(move || {
+                n = n.wrapping_add(1);
+                n
+            }),
+        });
+        std::thread::spawn(move || sup.run());
+        rig
+    }
+
+    fn wait_for(r: &Rig, what: &str, pred: impl Fn(&ShellState) -> bool) -> ShellState {
+        let deadline = Instant::now() + Duration::from_secs(10);
+        loop {
+            if let Some(s) = r.states.lock().unwrap().iter().rev().find(|s| pred(s)) {
+                return s.clone();
+            }
+            assert!(
+                Instant::now() < deadline,
+                "never reached {what}: {:?}",
+                r.states.lock().unwrap()
+            );
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    }
+
+    fn quit(r: &Rig) {
+        let (done_tx, done_rx) = mpsc::channel();
+        r.tx.send(Command::Quit { done: done_tx }).unwrap();
+        done_rx.recv_timeout(Duration::from_secs(10)).unwrap();
+    }
+
+    #[test]
+    fn a_first_run_goes_from_setup_to_the_session() {
+        let r = rig(|_| {}, |_| {}, true);
+        let setup = wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        let ShellState::NeedsSetup {
+            download_bytes,
+            disk_bytes,
+            is_upgrade,
+            ..
+        } = setup
+        else {
+            unreachable!()
+        };
+        assert_eq!(download_bytes, 2_072_341_264);
+        assert_eq!(disk_bytes, 14_118_284_560);
+        assert!(!is_upgrade);
+        r.tx.send(Command::StartSetup { analytics: false }).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        let phases: Vec<String> = r
+            .states
+            .lock()
+            .unwrap()
+            .iter()
+            .map(ShellState::summary)
+            .collect();
+        for p in ["downloading", "verifying", "unpacking", "starting"] {
+            assert!(phases.iter().any(|x| x == p), "{p} missing from {phases:?}");
+        }
+        let (port, session) = r.opened.lock().unwrap()[0].clone();
+        assert_eq!(port, 1349);
+        assert_eq!(
+            session_url(port, &session),
+            format!("http://127.0.0.1:1349/__desktop/session?t={session}")
+        );
+        let env = r.calls.lock().unwrap().last_env.clone().unwrap();
+        assert_eq!(env.get("SNAPOTTER_ANALYTICS_DEFAULT"), Some("off"));
+        assert_eq!(env.get("SNAPOTTER_DESKTOP_TOKEN"), Some(session.as_str()));
+        let saved = config::load_or_create(&r.cfg_path).unwrap();
+        assert_eq!(saved.installed_runtime.as_deref(), Some(V));
+        assert_eq!(saved.analytics_first_boot, Some(false));
+        assert_eq!(saved.port, Some(1349));
+        quit(&r);
+    }
+
+    #[test]
+    fn a_warm_launch_boots_without_the_network() {
+        let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), false);
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        assert!(!r
+            .states
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|s| matches!(s, ShellState::NeedsSetup { .. })));
+        quit(&r);
+    }
+
+    #[test]
+    fn a_manifest_that_cant_be_fetched_is_a_download_failure() {
+        let r = rig(|_| {}, |_| {}, false);
+        let f = wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
+        assert!(
+            matches!(f, ShellState::Failed { stage: FailedStage::Download, ref code, .. } if code == "network")
+        );
+        quit(&r);
+    }
+
+    #[test]
+    fn a_busy_saved_port_waits_for_the_user() {
+        let r = rig(
+            |b| b.busy_ports.lock().unwrap().push(1349),
+            |c| {
+                c.installed_runtime = Some(V.into());
+                c.port = Some(1349);
+            },
+            true,
+        );
+        assert_eq!(
+            wait_for(&r, "port busy", |s| matches!(
+                s,
+                ShellState::PortBusy { .. }
+            )),
+            ShellState::PortBusy { port: 1349 }
+        );
+        r.tx.send(Command::UseNewPort).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        let new_port = r.opened.lock().unwrap()[0].0;
+        assert_ne!(new_port, 1349);
+        assert_eq!(
+            config::load_or_create(&r.cfg_path).unwrap().port,
+            Some(new_port)
+        );
+        quit(&r);
+    }
+
+    #[test]
+    fn a_runtime_that_exits_during_boot_is_a_vm_boot_failure() {
+        let r = rig(
+            |b| b.start = StartBehavior::ExitsEarly(1),
+            |c| c.installed_runtime = Some(V.into()),
+            true,
+        );
+        let f = wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
+        assert!(
+            matches!(f, ShellState::Failed { stage: FailedStage::VmBoot, ref code, .. } if code == "runtime_exited")
+        );
+        quit(&r);
+    }
+
+    #[test]
+    fn a_backend_that_cant_start_reports_its_own_code() {
+        let r = rig(
+            |b| b.start = StartBehavior::Refuses,
+            |c| c.installed_runtime = Some(V.into()),
+            true,
+        );
+        let f = wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
+        assert!(
+            matches!(f, ShellState::Failed { stage: FailedStage::VmBoot, ref code, .. } if code == "sandbox_unavailable")
+        );
+        quit(&r);
+    }
+
+    #[test]
+    fn a_prerequisite_runs_only_on_consent() {
+        let r = rig(
+            |b| *b.prereq.lock().unwrap() = PrereqStatus::Needs(Prereq::ApparmorPolicy),
+            |_| {},
+            true,
+        );
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        wait_for(&r, "prereq", |s| {
+            matches!(
+                s,
+                ShellState::NeedsPrereq {
+                    declined: false,
+                    ..
+                }
+            )
+        });
+        assert!(!r
+            .calls
+            .lock()
+            .unwrap()
+            .log
+            .iter()
+            .any(|l| l.starts_with("run_prereq")));
+        r.tx.send(Command::RunPrereq).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        quit(&r);
+    }
+
+    #[test]
+    fn a_declined_prerequisite_asks_again() {
+        let r = rig(
+            |b| {
+                *b.prereq.lock().unwrap() = PrereqStatus::Needs(Prereq::ApparmorPolicy);
+                b.prereq_outcome = PrereqOutcome::Declined;
+            },
+            |_| {},
+            true,
+        );
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        wait_for(&r, "prereq", |s| {
+            matches!(s, ShellState::NeedsPrereq { .. })
+        });
+        r.tx.send(Command::RunPrereq).unwrap();
+        wait_for(&r, "declined", |s| {
+            matches!(s, ShellState::NeedsPrereq { declined: true, .. })
+        });
+        assert!(!r
+            .states
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|s| matches!(s, ShellState::Downloading { .. })));
+        quit(&r);
+    }
+
+    #[test]
+    fn too_little_disk_stops_before_any_download() {
+        let r = rig(
+            |b| *b.free_disk.lock().unwrap() = 1_000_000_000,
+            |_| {},
+            true,
+        );
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        wait_for(&r, "disk low", |s| {
+            matches!(s, ShellState::DiskLow { stopped: false, .. })
+        });
+        assert!(!r
+            .states
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|s| matches!(s, ShellState::Downloading { .. })));
+        quit(&r);
+    }
+
+    #[test]
+    fn a_runtime_that_dies_later_is_noticed() {
+        let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), true);
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        *r.die.lock().unwrap() = Some(ExitStatus::Code(137));
+        wait_for(&r, "failed", |s| {
+            matches!(
+                s,
+                ShellState::Failed {
+                    stage: FailedStage::VmBoot,
+                    ..
+                }
+            )
+        });
+        quit(&r);
+    }
+
+    #[test]
+    fn the_host_guard_warns_once_then_stops_the_runtime() {
+        let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), true);
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        *r.free_disk.lock().unwrap() = 4_000_000_000;
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while r.warned.lock().unwrap().is_empty() {
+            assert!(Instant::now() < deadline, "no disk warning");
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        *r.free_disk.lock().unwrap() = 1_000_000_000;
+        wait_for(&r, "disk low", |s| {
+            matches!(s, ShellState::DiskLow { stopped: true, .. })
+        });
+        assert_eq!(r.warned.lock().unwrap().len(), 1);
+        assert_eq!(r.calls.lock().unwrap().stops, 1);
+        quit(&r);
+    }
+
+    #[test]
+    fn repair_removes_the_runtime_and_installs_it_again() {
+        let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), true);
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        r.states.lock().unwrap().clear();
+        r.tx.send(Command::Repair).unwrap();
+        wait_for(&r, "ready again", |s| *s == ShellState::Ready);
+        let log = r.calls.lock().unwrap().log.clone();
+        let removed = log
+            .iter()
+            .position(|l| l == &format!("remove {V}"))
+            .unwrap();
+        let installed = log.iter().position(|l| l.starts_with("install ")).unwrap();
+        assert!(removed < installed, "{log:?}");
+        assert!(!r
+            .states
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|s| matches!(s, ShellState::NeedsSetup { .. })));
+        quit(&r);
+    }
+
+    #[test]
+    fn quit_stops_a_running_runtime_and_answers() {
+        let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), true);
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        quit(&r);
+        assert_eq!(r.calls.lock().unwrap().stops, 1);
+        assert!(r.states.lock().unwrap().contains(&ShellState::Stopping));
+    }
+
+    /// Every code download.rs, manifest.rs and keys.rs can return, and the
+    /// card it lands on.
+    #[test]
+    fn every_source_code_has_a_stage() {
+        let download = [
+            "network",
+            "http_404",
+            "http_503",
+            "insecure_url",
+            "too_many_redirects",
+            "response_too_large",
+            "disk_full",
+            "cancelled",
+            "io",
+        ];
+        let checks = [
+            "sig_no_keys",
+            "sig_invalid",
+            "schema_unsupported",
+            "manifest_invalid",
+            "version_mismatch",
+            "shell_too_old",
+            "size_mismatch",
+            "sha256_mismatch",
+        ];
+        let config = ["fleet_env_missing", "no_runtime_source"];
+        for code in download.iter().chain(&config) {
+            assert_eq!(source_stage(code), FailedStage::Download, "{code}");
+        }
+        for code in checks {
+            assert_eq!(source_stage(code), FailedStage::VerifySig, "{code}");
+        }
+        for (code, _) in SOURCE_STAGES {
+            assert!(
+                download.contains(code) || checks.contains(code) || config.contains(code),
+                "{code} has no test"
+            );
+        }
+    }
+
+    fn remote(base: &str, allow_http: bool) -> RemoteSource {
+        RemoteSource::new(RuntimeSource {
+            base: base.into(),
+            version: V.into(),
+            pubkeys: vec![],
+            allow_http,
+        })
+    }
+
+    #[test]
+    fn the_remote_source_refuses_plain_http_in_a_release_build() {
+        let e = remote("http://127.0.0.1:9", false).manifest().unwrap_err();
+        assert_eq!(
+            (e.stage, e.code.as_str()),
+            (FailedStage::Download, "insecure_url")
+        );
+    }
+
+    #[test]
+    fn the_remote_source_reports_an_unreachable_server_as_network() {
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = l.local_addr().unwrap().port();
+        drop(l);
+        let e = remote(&format!("http://127.0.0.1:{port}"), true)
+            .manifest()
+            .unwrap_err();
+        assert_eq!(
+            (e.stage, e.code.as_str()),
+            (FailedStage::Download, "network")
+        );
+    }
+
+    #[test]
+    fn a_file_that_fails_its_check_is_deleted_and_never_renamed() {
+        let dir = tempfile::tempdir().unwrap();
+        let m = manifest::parse(crate::manifest::tests::sample(V).as_bytes(), V, "0.1.0").unwrap();
+        let a = m.artifacts_for(crate::manifest::Platform::LinuxAmd64)[0].clone();
+        let part = part_path(dir.path(), &a);
+        fs::write(&part, b"not the runtime").unwrap();
+        let e = remote("https://example.invalid", false)
+            .verify(&a, &part, dir.path())
+            .unwrap_err();
+        assert_eq!(
+            (e.stage, e.code.as_str()),
+            (FailedStage::VerifySig, "size_mismatch")
+        );
+        assert!(!part.exists());
+        assert!(!final_path(dir.path(), &a).exists());
+    }
+
+    #[test]
+    fn a_verified_part_is_renamed_to_its_final_name() {
+        let dir = tempfile::tempdir().unwrap();
+        let body = b"runtime";
+        let sha = hex::encode(<sha2::Sha256 as sha2::Digest>::digest(body));
+        let m = manifest::parse(crate::manifest::tests::sample(V).as_bytes(), V, "0.1.0").unwrap();
+        let mut a = m.artifacts_for(crate::manifest::Platform::LinuxAmd64)[0].clone();
+        a.size = body.len() as u64;
+        a.sha256 = sha;
+        let part = part_path(dir.path(), &a);
+        fs::write(&part, body).unwrap();
+        let done = remote("https://example.invalid", false)
+            .verify(&a, &part, dir.path())
+            .unwrap();
+        assert_eq!(done, final_path(dir.path(), &a));
+        assert!(!part.exists());
+        assert_eq!(fs::read(done).unwrap(), body);
+    }
+}
