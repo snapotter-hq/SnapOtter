@@ -19,6 +19,9 @@ use crate::manifest::{Artifact, Platform};
 #[cfg(target_os = "linux")]
 pub mod linux;
 
+#[cfg(target_os = "macos")]
+pub mod macos;
+
 #[cfg(test)]
 pub mod fake;
 
