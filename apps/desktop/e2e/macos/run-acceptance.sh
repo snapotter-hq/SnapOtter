@@ -83,6 +83,24 @@ automation_meaning() {
   esac
 }
 
+# The VM run dirs this data root can use (layout.rs): vm/run, then
+# snapotter-<key> in the per-user temp dir, then /tmp/snapotter-<uid>-<key>,
+# where key is the first 12 hex of sha256(canonical data root).
+run_dirs() {
+  local key
+  key=$(python3 -I -c '
+import hashlib, os, sys
+p = sys.argv[1]
+tail = []
+while not os.path.exists(p) and os.path.dirname(p) != p:
+    tail.insert(0, os.path.basename(p))
+    p = os.path.dirname(p)
+print(hashlib.sha256(os.path.join(os.path.realpath(p), *tail).encode()).hexdigest()[:12])
+' "$DATA_ROOT")
+  echo "$(getconf DARWIN_USER_TEMP_DIR)snapotter-$key"
+  echo "/tmp/snapotter-$(id -u)-$key"
+}
+
 GUI=0
 preflight() {
   local missing=0 t host grants ax se finder
@@ -204,7 +222,8 @@ if [ "${FRESH:-0}" = 1 ]; then
   fi
   exe=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Contents/Info.plist" 2>/dev/null || echo snapotter-desktop)
   rm -rf "$DATA_ROOT" "$HOME/Library/WebKit/$APP_ID" "$HOME/Library/WebKit/$exe" \
-    "$HOME/Library/Caches/$APP_ID" "$HOME/Library/Caches/$exe" "/tmp/snapotter-$(id -u)"
+    "$HOME/Library/Caches/$APP_ID" "$HOME/Library/Caches/$exe"
+  run_dirs | while IFS= read -r d; do rm -rf "$d"; done
   echo "FRESH: wiped SnapOtter's data, WebKit and cache folders"
 fi
 
@@ -253,7 +272,8 @@ for phase in "$@"; do
 done
 if [ "${KEEP_DATA:-0}" != 1 ] && [[ " $* " == *" uninstall "* ]] && [ $status = 0 ]; then
   cp -R "$DATA_ROOT/vm/logs" "$EV/vm-logs" 2>/dev/null
-  rm -rf "$DATA_ROOT" "/tmp/snapotter-$(id -u)"
+  rm -rf "$DATA_ROOT"
+  run_dirs | while IFS= read -r d; do rm -rf "$d"; done
   echo "removed $DATA_ROOT after uninstall (KEEP_DATA=1 keeps it)"
 fi
 [ -n "$skipped" ] && echo "skipped (no GUI scripting):$skipped"

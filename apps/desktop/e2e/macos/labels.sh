@@ -10,7 +10,7 @@ const { en } = await import(process.argv[1]);
 const keys = {
   LABEL_ANALYTICS: ["desktop", "setup", "analytics"],
   LABEL_START: ["desktop", "setup", "start"],
-  LABEL_SEARCH: ["common", "search"],
+  LABEL_SEARCH: ["homePage", "searchPlaceholder"],
   LABEL_UPLOAD: ["common", "upload"],
   LABEL_DOWNLOAD: ["common", "download"],
   LABEL_TOOL: ["tools", "strip-metadata", "name"],

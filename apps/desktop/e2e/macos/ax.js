@@ -14,6 +14,7 @@
 // A label matches an element's name, description, title, value or placeholder
 // exactly, or as the start of it (a checkbox's name runs on into its hint).
 ObjC.import("ApplicationServices");
+ObjC.import("AppKit");
 ObjC.import("Foundation");
 
 // Never prompts: askUserIfNeeded is false. 0 granted, -1743 denied,
@@ -53,32 +54,70 @@ function run(argv) {
       delay(0.25);
     }
   };
-  const labels = (el) => {
-    const out = [];
-    for (const k of ["name", "description", "title", "value"]) {
-      try {
-        const v = el[k]();
-        if (typeof v === "string" && v.trim()) out.push(v.trim());
-      } catch (_) {}
-    }
-    try {
-      const p = el.attributes.byName("AXPlaceholderValue").value();
-      if (p) out.push(String(p).trim());
-    } catch (_) {}
-    return out;
+  // The element tree comes from the AX API in this process, not from System
+  // Events: a loaded tool page has hundreds of elements, and one Apple event
+  // per attribute made a single lookup take minutes.
+  const axAttr = (el, name) => {
+    const ref = Ref();
+    if ($.AXUIElementCopyAttributeValue(el, $(name), ref) !== 0) return null;
+    return ref[0];
   };
-  const role = (el) => {
+  const text = (v) => {
+    if (v === null || v === undefined) return "";
     try {
-      return el.role();
+      const u = ObjC.unwrap(ObjC.castRefToObject(v));
+      return typeof u === "string" || typeof u === "number" || typeof u === "boolean"
+        ? String(u)
+        : "";
     } catch (_) {
       return "";
     }
   };
-  const all = () => proc().windows[0].entireContents();
+  const list = (v) => {
+    if (!v) return [];
+    const arr = ObjC.castRefToObject(v);
+    const out = [];
+    for (let i = 0; i < arr.count; i++) out.push(arr.objectAtIndex(i));
+    return out;
+  };
+  const appElement = () => {
+    const apps = $.NSRunningApplication.runningApplicationsWithBundleIdentifier(bundleId);
+    if (apps.count === 0) throw new Error(`${bundleId} isn't running`);
+    return $.AXUIElementCreateApplication(apps.objectAtIndex(0).processIdentifier);
+  };
+  const role = (el) => text(axAttr(el, "AXRole"));
+  const labels = (el) =>
+    ["AXTitle", "AXDescription", "AXValue", "AXPlaceholderValue"]
+      .map((k) => text(axAttr(el, k)).trim())
+      .filter(Boolean);
+  const all = () => {
+    const win = list(axAttr(appElement(), "AXWindows"))[0];
+    if (!win) throw new Error(`no window for ${bundleId}`);
+    const out = [];
+    const walk = (el) => {
+      out.push(el);
+      for (const kid of list(axAttr(el, "AXChildren"))) walk(kid);
+    };
+    walk(win);
+    return out;
+  };
+  // A wanted label may hold a {placeholder} from en.ts (the home page's
+  // "Search {count} tools..."); it matches any text there.
+  const matcher = (w) => {
+    if (!w.includes("{")) return (l) => l === w;
+    const parts = w.split(/\{[^}]*\}/).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    const re = new RegExp(`^${parts.join(".*")}`);
+    return (l) => re.test(l);
+  };
   const find = (roles, wanted) => {
     const els = all().filter((el) => roles.test(role(el)));
-    const exact = els.find((el) => labels(el).some((l) => wanted.includes(l)));
-    return exact ?? els.find((el) => labels(el).some((l) => wanted.some((w) => l.startsWith(w))));
+    const exact = wanted.map(matcher);
+    const hit = els.find((el) => labels(el).some((l) => exact.some((m) => m(l))));
+    return hit ?? els.find((el) => labels(el).some((l) => wanted.some((w) => l.startsWith(w))));
+  };
+  const pressEl = (el) => {
+    const err = $.AXUIElementPerformAction(el, $("AXPress"));
+    if (err !== 0) throw new Error(`AXPress failed (${err})`);
   };
   const CONTROLS = /AXButton|AXLink|AXCheckBox|AXMenuItem|AXRadioButton/;
   const FIELDS = /AXTextField|AXSearchField|AXComboBox/;
@@ -100,40 +139,84 @@ function run(argv) {
     case "press": {
       const el = until(Number(rest[1]), () => find(CONTROLS, rest[0].split("|")));
       if (!el) throw new Error(`no control labelled ${rest[0]}`);
-      el.actions.byName("AXPress").perform();
+      pressEl(el);
       return `${role(el)} ${labels(el)[0]}`;
     }
     case "value": {
       const el = until(Number(rest[1]), () => find(CONTROLS, rest[0].split("|")));
       if (!el) throw new Error(`no control labelled ${rest[0]}`);
-      return String(el.value());
+      return text(axAttr(el, "AXValue"));
     }
     case "type-into": {
       const el = until(Number(rest[2]), () => find(FIELDS, [rest[0]]));
       if (!el) throw new Error(`no field labelled ${rest[0]}`);
       proc().frontmost = true;
-      el.focused = true;
+      $.AXUIElementSetAttributeValue(el, $("AXFocused"), $.kCFBooleanTrue);
+      // Replace whatever the field held, so a stale query can't ride along.
+      se.keystroke("a", { using: ["command down"] });
       se.keystroke(rest[1]);
       return "typed";
     }
     case "choose": {
       // NSOpenPanel: a sheet on the window or a window of its own. Go-to-folder
       // (Cmd+Shift+G) takes a path; Return goes there, then Return opens. With
-      // "all", the path is a folder and Cmd+A selects everything in it.
+      // "all", the path is a folder and Cmd+A selects everything in it. The
+      // panel selects asynchronously, and a Return before it has the file
+      // opens nothing, so each step waits for the panel to show its result.
       const p = proc();
       p.frontmost = true;
       const panelUp = () => p.windows[0].sheets.length > 0 || p.windows.length > 1;
       if (!until(15, panelUp)) throw new Error("no open panel");
-      se.keystroke("g", { using: ["command down", "shift down"] });
-      const focusedField = () => {
+      let path = rest[0].replace(/\/+$/, "");
+      // With "all", go to the folder's first file instead: going to the
+      // folder leaves focus on its parent's column, where Cmd+A would select
+      // the folder's siblings.
+      let want = [path.split("/").pop()];
+      if (rest[1] === "all") {
+        const items =
+          ObjC.deepUnwrap(
+            $.NSFileManager.defaultManager.contentsOfDirectoryAtPathError(path, null),
+          ) || [];
+        want = items.filter((n) => !n.startsWith(".")).sort();
+        if (want.length === 0) throw new Error(`${path} is empty`);
+        path = `${path}/${want[0]}`;
+      }
+      const focusedValue = () => {
         const f = p.attributes.byName("AXFocusedUIElement").value();
-        return f && FIELDS.test(f.role());
+        return f && FIELDS.test(f.role()) ? String(f.value()) : null;
       };
-      if (!until(5, focusedField)) throw new Error("go-to-folder field never took focus");
-      se.keystroke(rest[0]);
+      se.keystroke("g", { using: ["command down", "shift down"] });
+      if (!until(5, () => focusedValue() !== null))
+        throw new Error("go-to-folder field never took focus");
+      // The field remembers the last path, selected, so typing replaces it.
+      se.keystroke(path);
+      if (!until(5, () => focusedValue() === path))
+        throw new Error(`go-to-folder field doesn't hold ${path}`);
       se.keyCode(36);
-      if (!until(5, () => !focusedField())) throw new Error("go-to-folder didn't close");
+      if (!until(5, () => focusedValue() === null)) throw new Error("go-to-folder didn't close");
+      // The panel's file browser lists names as text fields and marks the
+      // chosen ones selected.
+      const selectedNames = () => {
+        const names = new Set();
+        for (const win of list(axAttr(appElement(), "AXWindows"))) {
+          // The app's own window is hundreds of web elements; only the panel counts.
+          if (text(axAttr(win, "AXTitle")).startsWith("SnapOtter")) continue;
+          const walk = (el) => {
+            if (role(el) === "AXTextField" && text(axAttr(el, "AXSelected")) === "true") {
+              names.add(text(axAttr(el, "AXValue")));
+            }
+            for (const kid of list(axAttr(el, "AXChildren"))) walk(kid);
+          };
+          walk(win);
+        }
+        return names;
+      };
+      if (!until(15, () => selectedNames().has(want[0])))
+        throw new Error(`the open panel never selected ${want[0]}`);
       if (rest[1] === "all") se.keystroke("a", { using: ["command down"] });
+      if (!until(15, () => want.every((n) => selectedNames().has(n)))) {
+        throw new Error(`the open panel never selected ${want.join(", ")}`);
+      }
       se.keyCode(36);
       if (!until(15, () => !panelUp())) throw new Error("the open panel didn't close");
       return "chosen";

@@ -177,8 +177,11 @@ def shell_pids():
 
 
 def vm_procs():
-    run_dirs = (os.path.join(VM, "run") + "/", f"/tmp/snapotter-{UID}/")
-    return [f"{pid} {args[:120]}" for pid, _, args in ps_rows() if any(d in args for d in run_dirs)]
+    """vfkit and gvproxy from the installed bundle. Their run dir moves
+    (vm/run, the per-user temp dir or /tmp, Task 13's fix), so the binary's
+    path is the stable way to find them."""
+    helpers = tuple(f"{APP}/Contents/MacOS/{h} " for h in ("vfkit", "gvproxy"))
+    return [f"{pid} {args[:120]}" for pid, _, args in ps_rows() if args.startswith(helpers)]
 
 
 def vfkit_count():
@@ -535,8 +538,10 @@ def check_resumed(serve, rv):
 
 
 def first():
-    if os.path.exists(os.path.join(DATA, "shell.json")):
-        raise Fatal("the first phase needs a fresh data folder (FRESH=1)")
+    # The smoke phase leaves shell.json behind (opened and quit before Start),
+    # so "first" means no runtime and no data disk yet, not an empty folder.
+    if os.path.exists(os.path.join(VM, "runtimes")) or os.path.exists(os.path.join(VM, "data.img")) or not nothing_downloaded():
+        raise Fatal("the first phase needs no installed runtime yet (FRESH=1)")
     baseline_vz = vz_count()
     t0 = time.time()
     launch()
@@ -601,7 +606,9 @@ def first():
     save_state(image=image, image_sha=sha_file(image))
 
     # Real input: two files in one pick, one ZIP.
-    pair = tempfile.mkdtemp(prefix="snapotter-pair-")
+    # Under the evidence folder, not $TMPDIR: the open panel lists the parent
+    # folder too, and thousands of temp files make every AX lookup crawl.
+    pair = tempfile.mkdtemp(prefix="pair-", dir=EV)
     shutil.copy(os.path.join(FX, "image/formats/sample.png"), os.path.join(pair, "a.png"))
     shutil.copy(os.path.join(FX, "image/formats/sample.jpg"), os.path.join(pair, "b.jpg"))
     before = downloads_now()
