@@ -16,6 +16,9 @@ use crate::config::GpuMode;
 use crate::launch_env::LaunchEnv;
 use crate::manifest::{Artifact, Platform};
 
+#[cfg(target_os = "linux")]
+pub mod linux;
+
 #[cfg(test)]
 pub mod fake;
 
