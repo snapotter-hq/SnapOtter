@@ -19,6 +19,9 @@ use crate::manifest::{Artifact, Platform};
 #[cfg(target_os = "linux")]
 pub mod linux;
 
+// Not gated on Windows: its pure modules and their tests build everywhere.
+pub mod windows;
+
 #[cfg(test)]
 pub mod fake;
 
