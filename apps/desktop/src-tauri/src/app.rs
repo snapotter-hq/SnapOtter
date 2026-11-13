@@ -32,7 +32,7 @@ use crate::readiness::ReadyProbe;
 use crate::state::{FailedStage, ShellState};
 use crate::supervisor::{self, Hooks, Parts, RemoteSource, Supervisor};
 use crate::token;
-use crate::webview::{self, DownloadNamer, NavDecision};
+use crate::webview::{self, is_bundled, DownloadNamer, NavDecision};
 
 /// The bundled page's URL, learned from its first load (it differs per OS).
 static BUNDLED_URL: OnceLock<Url> = OnceLock::new();
@@ -41,8 +41,9 @@ static BUNDLED_URL: OnceLock<Url> = OnceLock::new();
 /// is served from Vite instead of the tauri:// protocol. None in a bundle.
 static DEV_URL: OnceLock<Option<Url>> = OnceLock::new();
 
-/// The runtime's port once readiness has passed, 0 before. Navigation
-/// handlers read it; the open_app hook sets it before it navigates.
+/// The runtime's port while it is Ready, 0 otherwise. Navigation handlers
+/// read it; the open_app hook sets it before it navigates, and the emit hook
+/// clears it on any other state.
 static APP_PORT: AtomicU16 = AtomicU16::new(0);
 
 /// Appends timestamped lines to logs/shell.log. Never holds a token or a
@@ -73,14 +74,22 @@ pub struct MenuItems {
     pub diagnostics: MenuItem<Wry>,
 }
 
-/// The bundled page, or in a dev build the Vite server it comes from.
-fn is_bundled(url: &Url, dev_url: Option<&Url>) -> bool {
-    webview::is_bundled_page(url)
-        || dev_url.is_some_and(|dev| dev.origin() == url.origin() && dev.origin().is_tuple())
+/// The dev server's URL in a dev build, None in a bundle.
+pub(crate) fn dev_url() -> Option<&'static Url> {
+    DEV_URL.get().and_then(Option::as_ref)
 }
 
 fn is_bundled_now(url: &Url) -> bool {
-    is_bundled(url, DEV_URL.get().and_then(Option::as_ref))
+    is_bundled(url, dev_url())
+}
+
+/// Called for every state the supervisor emits: once the runtime is no
+/// longer Ready its old origin stops being trusted, so Back can't return to
+/// it. open_app stores the new port just before Ready is emitted.
+fn forget_port_unless_ready(s: &ShellState, port: &AtomicU16) {
+    if !matches!(s, ShellState::Ready) {
+        port.store(0, Ordering::SeqCst);
+    }
 }
 
 fn app_port() -> Option<u16> {
@@ -198,7 +207,14 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     let root = paths::default_root(&app.path().data_dir()?, &app.path().local_data_dir()?);
     let layout = Layout::new(root.clone());
     layout.ensure()?;
-    let log = Arc::new(ShellLog::open(&layout.shell_log()));
+    // A .deb and an AppImage share this root. The single-instance plugin
+    // covers one identifier on one session bus; this lock covers the rest.
+    let Some((lock, log)) = lock_and_open_log(&layout)? else {
+        eprintln!("another SnapOtter is already running on this root");
+        app.exit(0);
+        return Ok(());
+    };
+    let log = Arc::new(log);
     log.line(&format!(
         "SnapOtter desktop {} starting",
         env!("CARGO_PKG_VERSION")
@@ -207,15 +223,6 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     // it in the binary for check-release-binary.sh (plan §1.5).
     if let Some(marker) = keys::FLEET_MARKER {
         log.line(marker);
-    }
-
-    // A .deb and an AppImage share this root. The single-instance plugin
-    // covers one identifier on one session bus; this lock covers the rest.
-    let lock = File::create(layout.shell_lock())?;
-    if lock.try_lock().is_err() {
-        log.line("another SnapOtter is already running on this root");
-        app.exit(0);
-        return Ok(());
     }
 
     let backend = backend::create(BackendContext {
@@ -296,6 +303,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
             let app = app.clone();
             let state = state.clone();
             Box::new(move |s| {
+                forget_port_unless_ready(s, &APP_PORT);
                 *state.lock().unwrap() = s.clone();
                 let _ = app.emit("shell://state", s);
                 if !matches!(s, ShellState::Ready) {
@@ -330,9 +338,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
             let app = app.clone();
             Box::new(move |free| {
                 let n = app.state::<AppState>().native.lock().unwrap().clone();
-                let body = n
-                    .disk_warn_body
-                    .replace("{free}", &format!("{:.1} GB", free as f64 / 1e9));
+                let body = n.disk_warn_body.replace("{free}", &n.format_free(free));
                 app.dialog()
                     .message(body)
                     .title(n.disk_warn_title)
@@ -370,6 +376,17 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+/// Takes the root's lock, then opens (and rotates) the shell log. None when
+/// another shell holds the lock: rotating first would move the running
+/// shell's log out from under it.
+fn lock_and_open_log(layout: &Layout) -> std::io::Result<Option<(File, ShellLog)>> {
+    let lock = File::create(layout.shell_lock())?;
+    if lock.try_lock().is_err() {
+        return Ok(None);
+    }
+    Ok(Some((lock, ShellLog::open(&layout.shell_log()))))
+}
+
 fn build_window(app: &AppHandle, log: Arc<ShellLog>) -> tauri::Result<()> {
     let quit = MenuItem::with_id(app, "quit", "Quit SnapOtter", true, Some("CmdOrCtrl+Q"))?;
     let diagnostics = MenuItem::with_id(app, "diagnostics", "Diagnostics", true, None::<&str>)?;
@@ -400,7 +417,7 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>) -> tauri::Result<()> {
         // Needed for HTML5 drops into the dropzones and the editor (§4.6).
         .disable_drag_drop_handler()
         .on_navigation(move |url| {
-            let dev_url = DEV_URL.get().and_then(Option::as_ref);
+            let dev_url = dev_url();
             match decide_navigation(url, app_port(), dev_url) {
                 NavDecision::Allow => true,
                 NavDecision::OpenExternally => {
@@ -411,7 +428,7 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>) -> tauri::Result<()> {
             }
         })
         .on_new_window(move |url, _features| {
-            let dev_url = DEV_URL.get().and_then(Option::as_ref);
+            let dev_url = dev_url();
             match decide_new_window(&url, app_port(), dev_url) {
                 NewWindowAction::LoadInWindow => {
                     if let Some(w) = new_window_app.get_webview_window("main") {
@@ -642,5 +659,31 @@ mod tests {
             decide_new_window(&u("http://localhost:5174/"), None, Some(&dev)),
             NewWindowAction::Ignore
         );
+    }
+
+    #[test]
+    fn any_state_but_ready_forgets_the_app_port() {
+        let port = AtomicU16::new(1349);
+        forget_port_unless_ready(&ShellState::Ready, &port);
+        assert_eq!(port.load(Ordering::SeqCst), 1349);
+        forget_port_unless_ready(&ShellState::Stopping, &port);
+        assert_eq!(port.load(Ordering::SeqCst), 0);
+        port.store(1349, Ordering::SeqCst);
+        forget_port_unless_ready(&ShellState::Starting { cold: false }, &port);
+        assert_eq!(port.load(Ordering::SeqCst), 0);
+    }
+    #[test]
+    fn a_second_shell_leaves_the_running_one_s_log_alone() {
+        let dir = tempfile::tempdir().unwrap();
+        let layout = Layout::new(dir.path().to_path_buf());
+        layout.ensure().unwrap();
+        let (_lock, log) = lock_and_open_log(&layout).unwrap().unwrap();
+        log.line("first shell");
+        assert!(lock_and_open_log(&layout).unwrap().is_none());
+        let rotated = layout.shell_log().with_extension("log.1");
+        assert!(!rotated.exists());
+        assert!(std::fs::read_to_string(layout.shell_log())
+            .unwrap()
+            .contains("first shell"));
     }
 }

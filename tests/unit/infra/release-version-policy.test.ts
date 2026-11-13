@@ -166,6 +166,29 @@ describe("release version domains", () => {
     }
   });
 
+  it("keeps the desktop shell manifests on the root release version and synced", () => {
+    const tauriDir = "apps/desktop/src-tauri";
+    const read = (file: string) => readFileSync(path.resolve(root, tauriDir, file), "utf8");
+    const conf = JSON.parse(read("tauri.conf.json"));
+    expect(conf.version).toBe(rootPackage.version);
+    expect(read("Cargo.toml")).toMatch(
+      new RegExp(`\\[package\\][^\\[]*\\nversion = "${rootPackage.version}"`),
+    );
+    expect(read("Cargo.lock")).toContain(
+      `name = "snapotter-desktop"\nversion = "${rootPackage.version}"`,
+    );
+
+    const syncScript = readFileSync(path.resolve(root, "scripts/sync-version.sh"), "utf8");
+    const releaseConfig = JSON.parse(readFileSync(path.resolve(root, ".releaserc.json"), "utf8"));
+    const gitPlugin = releaseConfig.plugins.find(
+      (plugin: unknown) => Array.isArray(plugin) && plugin[0] === "@semantic-release/git",
+    );
+    for (const file of ["tauri.conf.json", "Cargo.toml", "Cargo.lock"]) {
+      expect(syncScript, `${file} is missing from sync-version.sh`).toContain(file);
+      expect(gitPlugin[1].assets).toContain(`${tauriDir}/${file}`);
+    }
+  });
+
   it("rejects non-semver input before mutating release metadata", () => {
     const syncScript = readFileSync(path.resolve(root, "scripts/sync-version.sh"), "utf8");
     const validation = syncScript.indexOf('if [[ ! "$VERSION" =~');

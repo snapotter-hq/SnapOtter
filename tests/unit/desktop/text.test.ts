@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  decimalSeparator,
+  diskUnitFields,
   estimate,
   failureCopy,
   fill,
@@ -89,5 +91,24 @@ describe("setup page text helpers", () => {
         expect(en.desktop.failure[copy.body], `${stage} ${code}`).toBeTruthy();
       }
     }
+  });
+});
+
+describe("native disk warning fields", () => {
+  it("sends the locale's decimal separator", () => {
+    expect(decimalSeparator("en")).toBe(".");
+    expect(decimalSeparator("fr")).toBe(",");
+    expect(decimalSeparator("de")).toBe(",");
+  });
+
+  it("sends the gb template and separator App.tsx hands to the shell", () => {
+    expect(diskUnitFields(en.desktop.units, "en")).toEqual({
+      diskUnitGb: "{n} GB",
+      decimalSeparator: ".",
+    });
+    expect(diskUnitFields({ mb: "{n} Mo", gb: "{n} Go" }, "fr")).toEqual({
+      diskUnitGb: "{n} Go",
+      decimalSeparator: ",",
+    });
   });
 });
