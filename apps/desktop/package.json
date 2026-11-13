@@ -7,7 +7,7 @@
     "dev": "vite --config ui/vite.config.ts",
     "build": "vite build --config ui/vite.config.ts",
     "typecheck": "tsc -p ui/tsconfig.json --noEmit",
-    "lint": "biome check ui/src ui/vite.config.ts",
+    "lint": "biome check ui/src ui/vite.config.ts e2e",
     "tauri": "tauri"
   },
   "dependencies": {

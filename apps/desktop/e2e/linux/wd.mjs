@@ -1,0 +1,100 @@
+// A minimal W3C WebDriver client for tauri-driver, so the fleet harness needs
+// no npm packages. Only the commands acceptance.mjs uses.
+const ELEMENT = "element-6066-11e4-a07f-4d43d0f0bf6e";
+
+export class Session {
+  constructor(base, id) {
+    this.base = base;
+    this.id = id;
+  }
+
+  static async create(base, application) {
+    const res = await fetch(`${base}/session`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ capabilities: { alwaysMatch: { "tauri:options": { application } } } }),
+    });
+    const json = await res.json();
+    if (!json.value?.sessionId) throw new Error(`no session: ${JSON.stringify(json)}`);
+    const s = new Session(base, json.value.sessionId);
+    await s.cmd("POST", "/timeouts", { script: 180_000, pageLoad: 120_000, implicit: 0 });
+    return s;
+  }
+
+  async cmd(method, path, body) {
+    const res = await fetch(`${this.base}/session/${this.id}${path}`, {
+      method,
+      headers: { "content-type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (json.value?.error) {
+      throw new Error(`${method} ${path}: ${json.value.error}: ${json.value.message}`);
+    }
+    return json.value;
+  }
+
+  url() {
+    return this.cmd("GET", "/url");
+  }
+  go(url) {
+    return this.cmd("POST", "/url", { url });
+  }
+  async find(css) {
+    const v = await this.cmd("POST", "/element", { using: "css selector", value: css });
+    return v[ELEMENT];
+  }
+  async findOrNull(css) {
+    try {
+      return await this.find(css);
+    } catch {
+      return null;
+    }
+  }
+  click(el) {
+    return this.cmd("POST", `/element/${el}/click`, {});
+  }
+  sendKeys(el, text) {
+    return this.cmd("POST", `/element/${el}/value`, { text });
+  }
+  exec(script, args = []) {
+    return this.cmd("POST", "/execute/sync", { script, args });
+  }
+  /** `script` calls `done(value)`; it's wrapped so `done` is the callback. */
+  execAsync(script, args = []) {
+    return this.cmd("POST", "/execute/async", {
+      script: `const done = arguments[arguments.length - 1]; ${script}`,
+      args,
+    });
+  }
+  async screenshot() {
+    return Buffer.from(await this.cmd("GET", "/screenshot"), "base64");
+  }
+  async delete() {
+    try {
+      await this.cmd("DELETE", "");
+    } catch {
+      // The app may already be gone (it quit, which ends the session).
+    }
+  }
+}
+
+/** Polls `fn` until it returns something truthy, every `everyMs`, up to `timeoutMs`. */
+export async function waitFor(what, fn, timeoutMs, everyMs = 250) {
+  const deadline = Date.now() + timeoutMs;
+  let last;
+  while (Date.now() < deadline) {
+    try {
+      const v = await fn();
+      if (v) return v;
+    } catch (e) {
+      if (e instanceof Fatal) throw e;
+      last = e;
+    }
+    await new Promise((r) => setTimeout(r, everyMs));
+  }
+  throw new Error(`timed out waiting for ${what}${last ? `: ${last.message}` : ""}`);
+}
+
+/** Thrown from a `waitFor` callback to stop waiting at once (a failure card showed). */
+export class Fatal extends Error {}
