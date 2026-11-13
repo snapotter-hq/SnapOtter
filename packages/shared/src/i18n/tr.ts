@@ -6015,4 +6015,116 @@ export const tr: TranslationKeys = {
       body: "SnapOtter kendi sunucunuzda barındırıldığı için tüm veriler üzerindeki tam denetim, örneği işleten kişidedir. Sunucudaki dosyaları kaldırarak veya veritabanını silerek verilerinizi istediğiniz zaman silebilirsiniz. Altyapınızın dışında hiçbir veri bulunmaz.",
     },
   },
+  desktop: {
+    setup: {
+      heading: "SnapOtter'ı kur",
+      intro:
+        "SnapOtter tamamen bu bilgisayarda çalışır. Önce çalışma ortamını indirir, yaklaşık {download}. Kurulum için {disk} boş disk alanı gerekir.",
+      upgradeHeading: "SnapOtter'ı güncelle",
+      upgradeIntro:
+        "SnapOtter'ın bu sürümü yeni bir çalışma ortamı gerektiriyor, yaklaşık {download}. Dosyalarınız ve ayarlarınız korunur.",
+      ramShort:
+        "Bu bilgisayarın belleği, bazı araçların gerektirdiğinden az. Metin tanıma (OCR) ve daha büyük yapay zeka araçları çalışmayabilir.",
+      analytics: "Anonim kullanım ve çökme raporlarını paylaş",
+      analyticsHint:
+        "Dosya adları, dosya içerikleri veya kişisel bilgiler gönderilmez. Bunu daha sonra Ayarlar'dan değiştirebilirsiniz.",
+      start: "Kurulumu başlat",
+    },
+    notes: {},
+    steps: {
+      check: "Sistem denetimi",
+      download: "İndirme",
+      unpack: "Açma",
+      start: "Başlatma",
+    },
+    progress: {
+      checking: "Bu bilgisayar denetleniyor",
+      downloaded: "{done} / {total}",
+      speed: "{speed}/sn",
+      remaining: "Yaklaşık {time} kaldı",
+      verifying: "İndirme doğrulanıyor",
+      unpacking: "Açılıyor",
+      starting: "SnapOtter başlatılıyor",
+      firstStart: "İlk başlatma biraz daha uzun sürer.",
+      stopping: "SnapOtter durduruluyor",
+    },
+    features: {
+      privateTitle: "Dosyalarınız burada kalır",
+      privateBody: "Her şey bu bilgisayarda çalışır. Hiçbir şey sunucuya yüklenmez.",
+      toolsTitle: "Tek uygulamada 200'den fazla araç",
+      toolsBody: "Görseller, PDF'ler, video, ses ve belgeler; başka bir şey kurmanıza gerek yok.",
+      batchTitle: "Toplu işlemler ve işlem hatları",
+      batchBody:
+        "Bir aracı birçok dosyada çalıştırın ya da araçları bir işlem hattında zincirleyin.",
+      aiTitle: "İstediğinizde yapay zeka araçları",
+      aiBody: "Arka plan kaldırma, büyütme ve daha fazlasını Ayarlar'dan ekleyin.",
+    },
+    prereq: {
+      sandboxTitle: "Bir defalık izin gerekiyor",
+      sandboxBody:
+        "Ubuntu, SnapOtter'ın dosya işlemesini bilgisayarınızın geri kalanından ayıran korumalı alanı kısıtlar. SnapOtter bunun için küçük bir izin ekleyebilir. Parolanız bir kez istenecek.",
+      sandboxAction: "İzni ekle",
+      sandboxWaiting: "Parolanız bekleniyor",
+      sandboxDeclined: "İzin eklenmedi, bu yüzden SnapOtter henüz başlayamıyor.",
+      policyMissingTitle: "Korumalı alan izni eksik",
+      policyMissingBody:
+        "SnapOtter paketi bunu kurar ancak etkin değil. Paketi yeniden kurun veya bir terminalde şunu çalıştırın:",
+      unsupportedArchTitle: "Bu bilgisayar henüz desteklenmiyor",
+      unsupportedArchBody: "Linux için SnapOtter, 64 bit Intel veya AMD işlemci gerektirir.",
+      rebootTitle: "Tamamlamak için yeniden başlatın",
+      rebootBody:
+        "Bilgisayarınızı yeniden başlatın, ardından kuruluma devam etmek için SnapOtter'ı tekrar açın.",
+    },
+    disk: {
+      lowTitle: "Yeterli disk alanı yok",
+      lowBody:
+        "SnapOtter'ın bu diskte {needed} boş alana ihtiyacı var, mevcut alan {free}. Biraz yer açıp tekrar deneyin.",
+      stoppedBody:
+        "SnapOtter dosyalarınızı korumak için durdu: bu diskte yalnızca {free} kaldı. Biraz yer açıp tekrar deneyin.",
+      warnTitle: "Disk neredeyse dolu",
+      warnBody:
+        "Bu diskte yalnızca {free} kaldı. SnapOtter, dosyalarınızı korumak için 2 GB'tan az boş alan kaldığında durur.",
+    },
+    port: {
+      busyTitle: "{port} numaralı bağlantı noktası kullanımda",
+      busyBody:
+        "Başka bir program SnapOtter'ın ihtiyaç duyduğu bağlantı noktasını kullanıyor. Programı kapatıp tekrar deneyin veya SnapOtter'ı farklı bir bağlantı noktasına taşıyın.",
+      useNew: "Farklı bir bağlantı noktası kullan",
+      useNewWarning:
+        "Yeni bir bağlantı noktası, bu pencerede tutulan tercihleri sıfırlar; örneğin tema, dil, kayıtlı imzalar ve düzenleyicinin otomatik kaydı.",
+    },
+    failure: {
+      title: "SnapOtter başlatılamadı",
+      downloadTitle: "İndirme tamamlanmadı",
+      verifyTitle: "İndirme doğrulanamadı",
+      extractTitle: "Çalışma ortamı açılamadı",
+      healthTitle: "SnapOtter'ın başlaması çok uzun sürüyor",
+      prereqTitle: "İzin eklenemedi",
+      body: "Tekrar deneyin. Sorun sürerse tanılama bilgilerini kopyalayıp bize gönderin.",
+      code: "Hata kodu: {code}",
+      retry: "Tekrar dene",
+    },
+    diagnostics: {
+      title: "Tanılama",
+      log: "Çalışma ortamı günlüğünün son satırları",
+      empty: "Çalışma ortamı henüz bir şey yazmadı.",
+      copy: "Tanılama bilgilerini kopyala",
+      copied: "Kopyalandı",
+      repair: "Çalışma ortamını onar",
+      repairHint: "Çalışma ortamını yeniden indirir. Dosyalarınız ve ayarlarınız korunur.",
+      back: "SnapOtter'a dön",
+    },
+    menu: {
+      quit: "SnapOtter'dan çık",
+      diagnostics: "Tanılama",
+    },
+    units: {
+      mb: "{n} MB",
+      gb: "{n} GB",
+    },
+    time: {
+      seconds: "{n} sn",
+      minutes: "{n} dk",
+    },
+  },
 } as const;

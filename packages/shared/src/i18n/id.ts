@@ -6008,4 +6008,117 @@ export const id: TranslationKeys = {
       body: "Karena SnapOtter di-host sendiri, operator instance memegang kendali penuh atas semua data. Anda dapat menghapus data kapan saja dengan menghapus file dari server atau menghapus database. Tidak ada data yang berada di luar infrastruktur Anda.",
     },
   },
+  desktop: {
+    setup: {
+      heading: "Siapkan SnapOtter",
+      intro:
+        "SnapOtter berjalan sepenuhnya di komputer ini. Pertama, aplikasi mengunduh runtime-nya, sekitar {download}. Penyiapan membutuhkan ruang disk kosong {disk}.",
+      upgradeHeading: "Perbarui SnapOtter",
+      upgradeIntro:
+        "SnapOtter versi ini membutuhkan runtime baru, sekitar {download}. File dan pengaturan Anda tetap aman.",
+      ramShort:
+        "Komputer ini memiliki memori lebih sedikit daripada yang dibutuhkan beberapa alat. Pengenalan teks (OCR) dan alat AI yang lebih besar mungkin tidak bisa berjalan.",
+      analytics: "Bagikan laporan penggunaan dan crash secara anonim",
+      analyticsHint:
+        "Tidak ada nama file, isi file, atau data pribadi yang dikirim. Anda dapat mengubahnya nanti di Pengaturan.",
+      start: "Mulai penyiapan",
+    },
+    notes: {},
+    steps: {
+      check: "Pemeriksaan sistem",
+      download: "Unduh",
+      unpack: "Ekstrak",
+      start: "Mulai",
+    },
+    progress: {
+      checking: "Memeriksa komputer ini",
+      downloaded: "{done} dari {total}",
+      speed: "{speed}/dtk",
+      remaining: "Sekitar {time} lagi",
+      verifying: "Memeriksa unduhan",
+      unpacking: "Mengekstrak",
+      starting: "Memulai SnapOtter",
+      firstStart: "Awal pertama membutuhkan waktu sedikit lebih lama.",
+      stopping: "Menghentikan SnapOtter",
+    },
+    features: {
+      privateTitle: "File Anda tetap di sini",
+      privateBody: "Semuanya berjalan di komputer ini. Tidak ada yang diunggah ke server.",
+      toolsTitle: "Lebih dari 200 alat dalam satu aplikasi",
+      toolsBody: "Gambar, PDF, video, audio, dan dokumen, tanpa perlu memasang apa pun lagi.",
+      batchTitle: "Batch dan pipeline",
+      batchBody:
+        "Jalankan satu alat pada banyak file, atau rangkai beberapa alat menjadi pipeline.",
+      aiTitle: "Alat AI saat Anda membutuhkannya",
+      aiBody:
+        "Tambahkan penghapus latar belakang, peningkat resolusi, dan lainnya dari Pengaturan.",
+    },
+    prereq: {
+      sandboxTitle: "Perlu izin satu kali",
+      sandboxBody:
+        "Ubuntu membatasi sandbox yang memisahkan pemrosesan file SnapOtter dari bagian komputer lainnya. SnapOtter dapat menambahkan izin kecil untuk itu. Anda akan diminta memasukkan kata sandi satu kali.",
+      sandboxAction: "Tambahkan izin",
+      sandboxWaiting: "Menunggu kata sandi Anda",
+      sandboxDeclined: "Izin tidak ditambahkan, jadi SnapOtter belum bisa dimulai.",
+      policyMissingTitle: "Izin sandbox tidak ada",
+      policyMissingBody:
+        "Paket SnapOtter memasangnya, tetapi izin itu belum aktif. Pasang ulang paket, atau jalankan perintah ini di terminal:",
+      unsupportedArchTitle: "Komputer ini belum didukung",
+      unsupportedArchBody: "SnapOtter untuk Linux membutuhkan prosesor Intel atau AMD 64-bit.",
+      rebootTitle: "Mulai ulang untuk menyelesaikan",
+      rebootBody:
+        "Mulai ulang komputer Anda, lalu buka SnapOtter lagi untuk melanjutkan penyiapan.",
+    },
+    disk: {
+      lowTitle: "Ruang disk tidak cukup",
+      lowBody:
+        "SnapOtter membutuhkan {needed} kosong di disk ini, sedangkan tersedia {free}. Kosongkan sebagian ruang, lalu coba lagi.",
+      stoppedBody:
+        "SnapOtter berhenti untuk melindungi file Anda: hanya tersisa {free} di disk ini. Kosongkan sebagian ruang, lalu coba lagi.",
+      warnTitle: "Disk hampir penuh",
+      warnBody:
+        "Hanya tersisa {free} di disk ini. SnapOtter berhenti saat ruang kosong kurang dari 2 GB, untuk melindungi file Anda.",
+    },
+    port: {
+      busyTitle: "Port {port} sedang digunakan",
+      busyBody:
+        "Program lain menggunakan port yang dibutuhkan SnapOtter. Tutup program itu lalu coba lagi, atau pindahkan SnapOtter ke port lain.",
+      useNew: "Gunakan port lain",
+      useNewWarning:
+        "Port baru akan mengatur ulang preferensi yang tersimpan di jendela ini, seperti tema, bahasa, tanda tangan tersimpan, dan simpan otomatis editor.",
+    },
+    failure: {
+      title: "SnapOtter tidak bisa dimulai",
+      downloadTitle: "Unduhan tidak selesai",
+      verifyTitle: "Unduhan tidak dapat diverifikasi",
+      extractTitle: "Runtime tidak dapat diekstrak",
+      healthTitle: "SnapOtter terlalu lama untuk dimulai",
+      prereqTitle: "Izin tidak dapat ditambahkan",
+      body: "Coba lagi. Jika terus terjadi, salin diagnostik dan kirimkan kepada kami.",
+      code: "Kode kesalahan: {code}",
+      retry: "Coba lagi",
+    },
+    diagnostics: {
+      title: "Diagnostik",
+      log: "Baris terakhir log runtime",
+      empty: "Runtime belum menulis apa pun.",
+      copy: "Salin diagnostik",
+      copied: "Disalin",
+      repair: "Perbaiki runtime",
+      repairHint: "Mengunduh ulang runtime. File dan pengaturan Anda tetap aman.",
+      back: "Kembali ke SnapOtter",
+    },
+    menu: {
+      quit: "Keluar dari SnapOtter",
+      diagnostics: "Diagnostik",
+    },
+    units: {
+      mb: "{n} MB",
+      gb: "{n} GB",
+    },
+    time: {
+      seconds: "{n} dtk",
+      minutes: "{n} mnt",
+    },
+  },
 } as const;

@@ -6036,4 +6036,117 @@ export const pl: TranslationKeys = {
       body: "Ponieważ SnapOtter jest hostowany samodzielnie, operator instancji ma pełną kontrolę nad wszystkimi danymi. Możesz w dowolnej chwili usunąć swoje dane, kasując pliki z serwera lub usuwając bazę danych. Żadne dane nie istnieją poza Twoją infrastrukturą.",
     },
   },
+  desktop: {
+    setup: {
+      heading: "Konfiguracja SnapOtter",
+      intro:
+        "SnapOtter działa w całości na tym komputerze. Najpierw pobiera środowisko uruchomieniowe, około {download}. Konfiguracja wymaga {disk} wolnego miejsca na dysku.",
+      upgradeHeading: "Aktualizacja SnapOtter",
+      upgradeIntro:
+        "Ta wersja SnapOtter wymaga nowego środowiska uruchomieniowego, około {download}. Twoje pliki i ustawienia zostają.",
+      ramShort:
+        "Ten komputer ma mniej pamięci, niż wymagają niektóre narzędzia. Rozpoznawanie tekstu (OCR) i większe narzędzia AI mogą nie działać.",
+      analytics: "Udostępniaj anonimowe raporty o użyciu i awariach",
+      analyticsHint:
+        "Nie są wysyłane nazwy plików, zawartość plików ani dane osobowe. Możesz to zmienić później w Ustawieniach.",
+      start: "Rozpocznij konfigurację",
+    },
+    notes: {},
+    steps: {
+      check: "Kontrola systemu",
+      download: "Pobieranie",
+      unpack: "Rozpakowywanie",
+      start: "Uruchamianie",
+    },
+    progress: {
+      checking: "Sprawdzanie tego komputera",
+      downloaded: "{done} z {total}",
+      speed: "{speed}/s",
+      remaining: "Pozostało około {time}",
+      verifying: "Sprawdzanie pobranego pliku",
+      unpacking: "Rozpakowywanie",
+      starting: "Uruchamianie SnapOtter",
+      firstStart: "Pierwsze uruchomienie trwa trochę dłużej.",
+      stopping: "Zatrzymywanie SnapOtter",
+    },
+    features: {
+      privateTitle: "Twoje pliki zostają tutaj",
+      privateBody: "Wszystko działa na tym komputerze. Nic nie jest wysyłane na serwer.",
+      toolsTitle: "Ponad 200 narzędzi w jednej aplikacji",
+      toolsBody:
+        "Obrazy, pliki PDF, wideo, dźwięk i dokumenty, bez instalowania czegokolwiek więcej.",
+      batchTitle: "Wsady i potoki",
+      batchBody: "Uruchom jedno narzędzie na wielu plikach lub połącz narzędzia w potok.",
+      aiTitle: "Narzędzia AI, gdy ich potrzebujesz",
+      aiBody: "Dodaj usuwanie tła, powiększanie i więcej w Ustawieniach.",
+    },
+    prereq: {
+      sandboxTitle: "Wymagane jednorazowe uprawnienie",
+      sandboxBody:
+        "Ubuntu ogranicza piaskownicę, która oddziela przetwarzanie plików przez SnapOtter od reszty komputera. SnapOtter może w tym celu dodać niewielkie uprawnienie. Hasło zostanie zapytane jeden raz.",
+      sandboxAction: "Dodaj uprawnienie",
+      sandboxWaiting: "Oczekiwanie na hasło",
+      sandboxDeclined:
+        "Uprawnienie nie zostało dodane, więc SnapOtter nie może jeszcze się uruchomić.",
+      policyMissingTitle: "Brak uprawnienia piaskownicy",
+      policyMissingBody:
+        "Pakiet SnapOtter je instaluje, ale nie jest aktywne. Zainstaluj pakiet ponownie lub uruchom to w terminalu:",
+      unsupportedArchTitle: "Ten komputer nie jest jeszcze obsługiwany",
+      unsupportedArchBody: "SnapOtter dla Linuksa wymaga 64-bitowego procesora Intel lub AMD.",
+      rebootTitle: "Uruchom ponownie, aby dokończyć",
+      rebootBody:
+        "Uruchom komputer ponownie, a potem otwórz SnapOtter jeszcze raz, aby kontynuować konfigurację.",
+    },
+    disk: {
+      lowTitle: "Za mało miejsca na dysku",
+      lowBody:
+        "SnapOtter potrzebuje {needed} wolnego miejsca na tym dysku, a dostępne jest {free}. Zwolnij trochę miejsca i spróbuj ponownie.",
+      stoppedBody:
+        "SnapOtter zatrzymał się, aby chronić Twoje pliki: na tym dysku zostało tylko {free}. Zwolnij trochę miejsca i spróbuj ponownie.",
+      warnTitle: "Dysk prawie pełny",
+      warnBody:
+        "Na tym dysku zostało tylko {free}. SnapOtter zatrzymuje się, gdy wolne jest mniej niż 2 GB, aby chronić Twoje pliki.",
+    },
+    port: {
+      busyTitle: "Port {port} jest zajęty",
+      busyBody:
+        "Inny program używa portu potrzebnego SnapOtter. Zamknij go i spróbuj ponownie lub przenieś SnapOtter na inny port.",
+      useNew: "Użyj innego portu",
+      useNewWarning:
+        "Nowy port resetuje preferencje przechowywane w tym oknie, takie jak motyw, język, zapisane podpisy i autozapis edytora.",
+    },
+    failure: {
+      title: "SnapOtter nie mógł się uruchomić",
+      downloadTitle: "Pobieranie nie zostało ukończone",
+      verifyTitle: "Nie udało się zweryfikować pobranego pliku",
+      extractTitle: "Nie udało się rozpakować środowiska uruchomieniowego",
+      healthTitle: "SnapOtter uruchamia się zbyt długo",
+      prereqTitle: "Nie udało się dodać uprawnienia",
+      body: "Spróbuj ponownie. Jeśli problem się powtarza, skopiuj diagnostykę i wyślij ją do nas.",
+      code: "Kod błędu: {code}",
+      retry: "Spróbuj ponownie",
+    },
+    diagnostics: {
+      title: "Diagnostyka",
+      log: "Ostatnie wiersze dziennika środowiska uruchomieniowego",
+      empty: "Środowisko uruchomieniowe nic jeszcze nie zapisało.",
+      copy: "Kopiuj diagnostykę",
+      copied: "Skopiowano",
+      repair: "Napraw środowisko uruchomieniowe",
+      repairHint: "Pobiera środowisko uruchomieniowe ponownie. Twoje pliki i ustawienia zostają.",
+      back: "Wróć do SnapOtter",
+    },
+    menu: {
+      quit: "Zakończ SnapOtter",
+      diagnostics: "Diagnostyka",
+    },
+    units: {
+      mb: "{n} MB",
+      gb: "{n} GB",
+    },
+    time: {
+      seconds: "{n} s",
+      minutes: "{n} min",
+    },
+  },
 } as const;

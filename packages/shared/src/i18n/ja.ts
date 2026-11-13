@@ -5961,6 +5961,120 @@ export const ja: TranslationKeys = {
       body: "SnapOtter はセルフホスト型のため、インスタンスの運用者がすべてのデータを完全に管理できます。サーバーからファイルを削除するか、データベースを削除すれば、いつでもデータを消去できます。あなたのインフラの外にデータが存在することはありません。",
     },
   },
+  desktop: {
+    setup: {
+      heading: "SnapOtter をセットアップ",
+      intro:
+        "SnapOtter はすべてこのコンピューター上で動作します。まずランタイムをダウンロードします(約 {download})。セットアップには {disk} の空きディスク容量が必要です。",
+      upgradeHeading: "SnapOtter を更新",
+      upgradeIntro:
+        "このバージョンの SnapOtter には新しいランタイムが必要です(約 {download})。ファイルと設定はそのまま残ります。",
+      ramShort:
+        "このコンピューターのメモリは、一部のツールが必要とする量より少ないです。文字認識(OCR)や大きめの AI ツールは動作しない場合があります。",
+      analytics: "匿名の使用状況とクラッシュレポートを共有する",
+      analyticsHint:
+        "ファイル名、ファイルの内容、個人情報は送信されません。この設定は後から設定画面で変更できます。",
+      start: "セットアップを開始",
+    },
+    notes: {},
+    steps: {
+      check: "システムチェック",
+      download: "ダウンロード",
+      unpack: "展開",
+      start: "起動",
+    },
+    progress: {
+      checking: "このコンピューターを確認しています",
+      downloaded: "{total} 中 {done}",
+      speed: "{speed}/秒",
+      remaining: "残り約 {time}",
+      verifying: "ダウンロードを確認しています",
+      unpacking: "展開しています",
+      starting: "SnapOtter を起動しています",
+      firstStart: "初回の起動には少し時間がかかります。",
+      stopping: "SnapOtter を停止しています",
+    },
+    features: {
+      privateTitle: "ファイルはこのコンピューターに残ります",
+      privateBody:
+        "すべてこのコンピューター上で実行されます。サーバーには何もアップロードされません。",
+      toolsTitle: "1 つのアプリに 200 以上のツール",
+      toolsBody: "画像、PDF、動画、音声、ドキュメントを、追加のインストールなしで扱えます。",
+      batchTitle: "バッチとパイプライン",
+      batchBody:
+        "1 つのツールを多数のファイルに実行したり、ツールをつなげてパイプラインにしたりできます。",
+      aiTitle: "必要なときに使える AI ツール",
+      aiBody: "背景除去やアップスケールなどを設定から追加できます。",
+    },
+    prereq: {
+      sandboxTitle: "一度だけ許可が必要です",
+      sandboxBody:
+        "Ubuntu は、SnapOtter のファイル処理をコンピューターの他の部分から切り離すサンドボックスを制限しています。SnapOtter はそのための小さな許可を追加できます。パスワードの入力を一度だけ求められます。",
+      sandboxAction: "許可を追加",
+      sandboxWaiting: "パスワードを待っています",
+      sandboxDeclined: "許可が追加されなかったため、SnapOtter はまだ起動できません。",
+      policyMissingTitle: "サンドボックスの許可がありません",
+      policyMissingBody:
+        "SnapOtter のパッケージはこれをインストールしますが、有効になっていません。パッケージを再インストールするか、ターミナルで次を実行してください:",
+      unsupportedArchTitle: "このコンピューターはまだサポートされていません",
+      unsupportedArchBody:
+        "Linux 版 SnapOtter には 64 ビットの Intel または AMD プロセッサーが必要です。",
+      rebootTitle: "再起動して完了",
+      rebootBody:
+        "コンピューターを再起動し、もう一度 SnapOtter を開いてセットアップを続けてください。",
+    },
+    disk: {
+      lowTitle: "ディスクの空き容量が足りません",
+      lowBody:
+        "SnapOtter にはこのディスクに {needed} の空きが必要ですが、{free} しかありません。容量を空けてからもう一度お試しください。",
+      stoppedBody:
+        "ファイルを保護するため SnapOtter を停止しました。このディスクの残りは {free} だけです。容量を空けてからもう一度お試しください。",
+      warnTitle: "ディスクの空きがほとんどありません",
+      warnBody:
+        "このディスクの残りは {free} だけです。ファイルを保護するため、空きが 2 GB を下回ると SnapOtter は停止します。",
+    },
+    port: {
+      busyTitle: "ポート {port} は使用中です",
+      busyBody:
+        "別のプログラムが SnapOtter に必要なポートを使用しています。そのプログラムを閉じてもう一度お試しいただくか、SnapOtter を別のポートに変更してください。",
+      useNew: "別のポートを使う",
+      useNewWarning:
+        "新しいポートにすると、このウィンドウに保存されている設定(テーマ、言語、保存した署名、エディターの自動保存など)がリセットされます。",
+    },
+    failure: {
+      title: "SnapOtter を起動できませんでした",
+      downloadTitle: "ダウンロードが完了しませんでした",
+      verifyTitle: "ダウンロードを検証できませんでした",
+      extractTitle: "ランタイムを展開できませんでした",
+      healthTitle: "SnapOtter の起動に時間がかかりすぎています",
+      prereqTitle: "許可を追加できませんでした",
+      body: "もう一度お試しください。繰り返し発生する場合は、診断情報をコピーして私たちに送ってください。",
+      code: "エラーコード: {code}",
+      retry: "再試行",
+    },
+    diagnostics: {
+      title: "診断",
+      log: "ランタイムログの最終行",
+      empty: "ランタイムはまだ何も書き込んでいません。",
+      copy: "診断情報をコピー",
+      copied: "コピーしました",
+      repair: "ランタイムを修復",
+      repairHint: "ランタイムを再ダウンロードします。ファイルと設定はそのまま残ります。",
+      back: "SnapOtter に戻る",
+    },
+    menu: {
+      quit: "SnapOtter を終了",
+      diagnostics: "診断",
+    },
+    units: {
+      mb: "{n} MB",
+      gb: "{n} GB",
+    },
+    time: {
+      seconds: "{n} 秒",
+      minutes: "{n} 分",
+    },
+  },
 } as const;
 
 export default ja;

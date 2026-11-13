@@ -6038,4 +6038,116 @@ export const nl: TranslationKeys = {
       body: "Omdat SnapOtter zelfgehost is, heeft de beheerder van de instantie volledige controle over alle gegevens. Je kunt je gegevens op elk moment verwijderen door bestanden van de server te halen of de database te wissen. Er staan geen gegevens buiten je eigen infrastructuur.",
     },
   },
+  desktop: {
+    setup: {
+      heading: "SnapOtter instellen",
+      intro:
+        "SnapOtter draait volledig op deze computer. Eerst wordt de runtime gedownload, ongeveer {download}. Voor de installatie is {disk} vrije schijfruimte nodig.",
+      upgradeHeading: "SnapOtter bijwerken",
+      upgradeIntro:
+        "Deze versie van SnapOtter heeft een nieuwe runtime nodig, ongeveer {download}. Je bestanden en instellingen blijven behouden.",
+      ramShort:
+        "Deze computer heeft minder geheugen dan sommige tools nodig hebben. Tekstherkenning (OCR) en de grotere AI-tools werken mogelijk niet.",
+      analytics: "Anonieme gebruiks- en crashrapporten delen",
+      analyticsHint:
+        "Er worden geen bestandsnamen, bestandsinhoud of persoonlijke gegevens verzonden. Je kunt dit later wijzigen in Instellingen.",
+      start: "Installatie starten",
+    },
+    notes: {},
+    steps: {
+      check: "Systeemcontrole",
+      download: "Downloaden",
+      unpack: "Uitpakken",
+      start: "Starten",
+    },
+    progress: {
+      checking: "Deze computer wordt gecontroleerd",
+      downloaded: "{done} van {total}",
+      speed: "{speed}/s",
+      remaining: "Nog ongeveer {time}",
+      verifying: "Download wordt gecontroleerd",
+      unpacking: "Uitpakken",
+      starting: "SnapOtter wordt gestart",
+      firstStart: "De eerste keer starten duurt iets langer.",
+      stopping: "SnapOtter wordt gestopt",
+    },
+    features: {
+      privateTitle: "Je bestanden blijven hier",
+      privateBody: "Alles draait op deze computer. Er wordt niets naar een server geüpload.",
+      toolsTitle: "Meer dan 200 tools in één app",
+      toolsBody:
+        "Afbeeldingen, pdf's, video, audio en documenten, zonder dat je iets anders hoeft te installeren.",
+      batchTitle: "Batches en pipelines",
+      batchBody: "Voer één tool uit op veel bestanden, of koppel tools aan elkaar in een pipeline.",
+      aiTitle: "AI-tools wanneer je ze wilt",
+      aiBody: "Voeg achtergrondverwijdering, opschaling en meer toe via Instellingen.",
+    },
+    prereq: {
+      sandboxTitle: "Eenmalige toestemming nodig",
+      sandboxBody:
+        "Ubuntu beperkt de sandbox die de bestandsverwerking van SnapOtter gescheiden houdt van de rest van je computer. SnapOtter kan hiervoor een kleine toestemming toevoegen. Je wordt één keer om je wachtwoord gevraagd.",
+      sandboxAction: "Toestemming toevoegen",
+      sandboxWaiting: "Wachten op je wachtwoord",
+      sandboxDeclined: "De toestemming is niet toegevoegd, dus SnapOtter kan nog niet starten.",
+      policyMissingTitle: "De sandbox-toestemming ontbreekt",
+      policyMissingBody:
+        "Het SnapOtter-pakket installeert deze, maar ze is niet actief. Installeer het pakket opnieuw, of voer dit uit in een terminal:",
+      unsupportedArchTitle: "Deze computer wordt nog niet ondersteund",
+      unsupportedArchBody: "SnapOtter voor Linux heeft een 64-bits Intel- of AMD-processor nodig.",
+      rebootTitle: "Herstart om af te ronden",
+      rebootBody:
+        "Herstart je computer en open SnapOtter daarna opnieuw om de installatie voort te zetten.",
+    },
+    disk: {
+      lowTitle: "Onvoldoende schijfruimte",
+      lowBody:
+        "SnapOtter heeft {needed} vrij nodig op deze schijf en er is {free}. Maak ruimte vrij en probeer het opnieuw.",
+      stoppedBody:
+        "SnapOtter is gestopt om je bestanden te beschermen: er is nog maar {free} over op deze schijf. Maak ruimte vrij en probeer het opnieuw.",
+      warnTitle: "Schijf bijna vol",
+      warnBody:
+        "Er is nog maar {free} over op deze schijf. SnapOtter stopt wanneer er minder dan 2 GB vrij is, om je bestanden te beschermen.",
+    },
+    port: {
+      busyTitle: "Poort {port} is in gebruik",
+      busyBody:
+        "Een ander programma gebruikt de poort die SnapOtter nodig heeft. Sluit het af en probeer het opnieuw, of verplaats SnapOtter naar een andere poort.",
+      useNew: "Andere poort gebruiken",
+      useNewWarning:
+        "Een nieuwe poort zet voorkeuren die in dit venster zijn opgeslagen terug, zoals thema, taal, opgeslagen handtekeningen en het automatisch opslaan van de editor.",
+    },
+    failure: {
+      title: "SnapOtter kon niet starten",
+      downloadTitle: "De download is niet voltooid",
+      verifyTitle: "De download kon niet worden geverifieerd",
+      extractTitle: "De runtime kon niet worden uitgepakt",
+      healthTitle: "SnapOtter doet er te lang over om te starten",
+      prereqTitle: "De toestemming kon niet worden toegevoegd",
+      body: "Probeer het opnieuw. Blijft het gebeuren, kopieer dan de diagnose en stuur die naar ons.",
+      code: "Foutcode: {code}",
+      retry: "Opnieuw proberen",
+    },
+    diagnostics: {
+      title: "Diagnose",
+      log: "Laatste regels van het runtime-logboek",
+      empty: "De runtime heeft nog niets geschreven.",
+      copy: "Diagnose kopiëren",
+      copied: "Gekopieerd",
+      repair: "Runtime herstellen",
+      repairHint: "Downloadt de runtime opnieuw. Je bestanden en instellingen blijven behouden.",
+      back: "Terug naar SnapOtter",
+    },
+    menu: {
+      quit: "SnapOtter afsluiten",
+      diagnostics: "Diagnose",
+    },
+    units: {
+      mb: "{n} MB",
+      gb: "{n} GB",
+    },
+    time: {
+      seconds: "{n} s",
+      minutes: "{n} min",
+    },
+  },
 } as const;

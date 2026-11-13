@@ -5987,4 +5987,114 @@ export const vi: TranslationKeys = {
       body: "Vì SnapOtter là phần mềm tự lưu trữ nên người vận hành phiên bản có toàn quyền kiểm soát mọi dữ liệu. Bạn có thể xóa dữ liệu của mình bất cứ lúc nào bằng cách xóa tệp khỏi máy chủ hoặc xóa cơ sở dữ liệu. Không có dữ liệu nào tồn tại bên ngoài hạ tầng của bạn.",
     },
   },
+  desktop: {
+    setup: {
+      heading: "Thiết lập SnapOtter",
+      intro:
+        "SnapOtter chạy hoàn toàn trên máy tính này. Trước tiên, nó tải môi trường chạy, khoảng {download}. Việc thiết lập cần {disk} dung lượng đĩa trống.",
+      upgradeHeading: "Cập nhật SnapOtter",
+      upgradeIntro:
+        "Phiên bản SnapOtter này cần môi trường chạy mới, khoảng {download}. Tệp và cài đặt của bạn vẫn được giữ nguyên.",
+      ramShort:
+        "Máy tính này có ít bộ nhớ hơn mức một số công cụ cần. Nhận dạng văn bản (OCR) và các công cụ AI lớn hơn có thể không chạy được.",
+      analytics: "Chia sẻ báo cáo sử dụng và sự cố ẩn danh",
+      analyticsHint:
+        "Không gửi tên tệp, nội dung tệp hay thông tin cá nhân. Bạn có thể thay đổi điều này sau trong Cài đặt.",
+      start: "Bắt đầu thiết lập",
+    },
+    notes: {},
+    steps: {
+      check: "Kiểm tra hệ thống",
+      download: "Tải xuống",
+      unpack: "Giải nén",
+      start: "Khởi động",
+    },
+    progress: {
+      checking: "Đang kiểm tra máy tính này",
+      downloaded: "{done} trên {total}",
+      speed: "{speed}/giây",
+      remaining: "Còn khoảng {time}",
+      verifying: "Đang kiểm tra bản tải xuống",
+      unpacking: "Đang giải nén",
+      starting: "Đang khởi động SnapOtter",
+      firstStart: "Lần khởi động đầu tiên sẽ lâu hơn một chút.",
+      stopping: "Đang dừng SnapOtter",
+    },
+    features: {
+      privateTitle: "Tệp của bạn ở lại đây",
+      privateBody: "Mọi thứ chạy trên máy tính này. Không có gì được tải lên máy chủ.",
+      toolsTitle: "Hơn 200 công cụ trong một ứng dụng",
+      toolsBody: "Ảnh, PDF, video, âm thanh và tài liệu, không cần cài thêm gì khác.",
+      batchTitle: "Xử lý hàng loạt và pipeline",
+      batchBody: "Chạy một công cụ trên nhiều tệp, hoặc nối các công cụ thành một pipeline.",
+      aiTitle: "Công cụ AI khi bạn cần",
+      aiBody: "Thêm công cụ xóa nền, phóng to ảnh và nhiều hơn nữa từ Cài đặt.",
+    },
+    prereq: {
+      sandboxTitle: "Cần cấp quyền một lần",
+      sandboxBody:
+        "Ubuntu giới hạn sandbox giúp tách việc xử lý tệp của SnapOtter khỏi phần còn lại của máy tính. SnapOtter có thể thêm một quyền nhỏ cho việc này. Bạn sẽ được hỏi mật khẩu một lần.",
+      sandboxAction: "Thêm quyền",
+      sandboxWaiting: "Đang chờ mật khẩu của bạn",
+      sandboxDeclined: "Quyền chưa được thêm nên SnapOtter chưa thể khởi động.",
+      policyMissingTitle: "Thiếu quyền cho sandbox",
+      policyMissingBody:
+        "Gói SnapOtter có cài quyền này nhưng nó chưa hoạt động. Hãy cài lại gói hoặc chạy lệnh sau trong terminal:",
+      unsupportedArchTitle: "Máy tính này chưa được hỗ trợ",
+      unsupportedArchBody: "SnapOtter cho Linux cần bộ xử lý Intel hoặc AMD 64 bit.",
+      rebootTitle: "Khởi động lại để hoàn tất",
+      rebootBody: "Hãy khởi động lại máy tính, sau đó mở lại SnapOtter để tiếp tục thiết lập.",
+    },
+    disk: {
+      lowTitle: "Không đủ dung lượng đĩa",
+      lowBody:
+        "SnapOtter cần {needed} trống trên đĩa này nhưng chỉ có {free}. Hãy giải phóng bớt dung lượng rồi thử lại.",
+      stoppedBody:
+        "SnapOtter đã dừng để bảo vệ tệp của bạn: đĩa này chỉ còn {free}. Hãy giải phóng bớt dung lượng rồi thử lại.",
+      warnTitle: "Đĩa gần đầy",
+      warnBody:
+        "Đĩa này chỉ còn {free}. SnapOtter sẽ dừng khi dung lượng trống dưới 2 GB để bảo vệ tệp của bạn.",
+    },
+    port: {
+      busyTitle: "Cổng {port} đang được sử dụng",
+      busyBody:
+        "Một chương trình khác đang dùng cổng mà SnapOtter cần. Hãy đóng nó rồi thử lại, hoặc chuyển SnapOtter sang cổng khác.",
+      useNew: "Dùng cổng khác",
+      useNewWarning:
+        "Đổi cổng sẽ đặt lại các tùy chọn lưu trong cửa sổ này, như giao diện, ngôn ngữ, chữ ký đã lưu và tự động lưu của trình chỉnh sửa.",
+    },
+    failure: {
+      title: "SnapOtter không thể khởi động",
+      downloadTitle: "Quá trình tải xuống chưa hoàn tất",
+      verifyTitle: "Không thể xác minh bản tải xuống",
+      extractTitle: "Không thể giải nén môi trường chạy",
+      healthTitle: "SnapOtter khởi động quá lâu",
+      prereqTitle: "Không thể thêm quyền",
+      body: "Hãy thử lại. Nếu vẫn lặp lại, hãy sao chép thông tin chẩn đoán và gửi cho chúng tôi.",
+      code: "Mã lỗi: {code}",
+      retry: "Thử lại",
+    },
+    diagnostics: {
+      title: "Chẩn đoán",
+      log: "Các dòng cuối của nhật ký môi trường chạy",
+      empty: "Môi trường chạy chưa ghi gì.",
+      copy: "Sao chép thông tin chẩn đoán",
+      copied: "Đã sao chép",
+      repair: "Sửa môi trường chạy",
+      repairHint: "Tải lại môi trường chạy. Tệp và cài đặt của bạn vẫn được giữ nguyên.",
+      back: "Quay lại SnapOtter",
+    },
+    menu: {
+      quit: "Thoát SnapOtter",
+      diagnostics: "Chẩn đoán",
+    },
+    units: {
+      mb: "{n} MB",
+      gb: "{n} GB",
+    },
+    time: {
+      seconds: "{n} giây",
+      minutes: "{n} phút",
+    },
+  },
 } as const;

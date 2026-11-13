@@ -6077,4 +6077,121 @@ export const de: TranslationKeys = {
       body: "Da SnapOtter selbst gehostet wird, hat der Instanzbetreiber die volle Kontrolle über alle Daten. Sie können Ihre Daten jederzeit löschen, indem Sie Dateien vom Server entfernen oder die Datenbank löschen. Außerhalb Ihrer eigenen Infrastruktur existieren keine Daten.",
     },
   },
+  desktop: {
+    setup: {
+      heading: "SnapOtter einrichten",
+      intro:
+        "SnapOtter läuft komplett auf diesem Computer. Zuerst wird die Laufzeitumgebung heruntergeladen, etwa {download}. Für die Einrichtung werden {disk} freier Speicherplatz benötigt.",
+      upgradeHeading: "SnapOtter aktualisieren",
+      upgradeIntro:
+        "Diese Version von SnapOtter benötigt eine neue Laufzeitumgebung, etwa {download}. Ihre Dateien und Einstellungen bleiben erhalten.",
+      ramShort:
+        "Dieser Computer hat weniger Arbeitsspeicher, als manche Werkzeuge benötigen. Texterkennung (OCR) und die größeren KI-Werkzeuge laufen eventuell nicht.",
+      analytics: "Anonyme Nutzungs- und Absturzberichte teilen",
+      analyticsHint:
+        "Es werden keine Dateinamen, Dateiinhalte oder persönlichen Daten gesendet. Sie können das später in den Einstellungen ändern.",
+      start: "Einrichtung starten",
+    },
+    notes: {},
+    steps: {
+      check: "Systemprüfung",
+      download: "Herunterladen",
+      unpack: "Entpacken",
+      start: "Starten",
+    },
+    progress: {
+      checking: "Computer wird geprüft",
+      downloaded: "{done} von {total}",
+      speed: "{speed}/s",
+      remaining: "Noch etwa {time}",
+      verifying: "Download wird geprüft",
+      unpacking: "Wird entpackt",
+      starting: "SnapOtter wird gestartet",
+      firstStart: "Der erste Start dauert etwas länger.",
+      stopping: "SnapOtter wird beendet",
+    },
+    features: {
+      privateTitle: "Ihre Dateien bleiben hier",
+      privateBody: "Alles läuft auf diesem Computer. Nichts wird auf einen Server hochgeladen.",
+      toolsTitle: "Über 200 Werkzeuge in einer App",
+      toolsBody:
+        "Bilder, PDFs, Videos, Audio und Dokumente, ohne dass etwas weiteres installiert werden muss.",
+      batchTitle: "Stapel und Pipelines",
+      batchBody:
+        "Wenden Sie ein Werkzeug auf viele Dateien an oder verketten Sie Werkzeuge zu einer Pipeline.",
+      aiTitle: "KI-Werkzeuge bei Bedarf",
+      aiBody:
+        "Fügen Sie in den Einstellungen Hintergrundentfernung, Hochskalierung und mehr hinzu.",
+    },
+    prereq: {
+      sandboxTitle: "Einmalige Berechtigung erforderlich",
+      sandboxBody:
+        "Ubuntu schränkt die Sandbox ein, die die Dateiverarbeitung von SnapOtter vom Rest Ihres Computers trennt. SnapOtter kann dafür eine kleine Berechtigung hinzufügen. Sie werden einmalig nach Ihrem Passwort gefragt.",
+      sandboxAction: "Berechtigung hinzufügen",
+      sandboxWaiting: "Warten auf Ihr Passwort",
+      sandboxDeclined:
+        "Die Berechtigung wurde nicht hinzugefügt, daher kann SnapOtter noch nicht starten.",
+      policyMissingTitle: "Die Sandbox-Berechtigung fehlt",
+      policyMissingBody:
+        "Das SnapOtter-Paket installiert sie, aber sie ist nicht aktiv. Installieren Sie das Paket neu oder führen Sie dies in einem Terminal aus:",
+      unsupportedArchTitle: "Dieser Computer wird noch nicht unterstützt",
+      unsupportedArchBody:
+        "SnapOtter für Linux benötigt einen 64-Bit-Prozessor von Intel oder AMD.",
+      rebootTitle: "Neustart zum Abschluss",
+      rebootBody:
+        "Starten Sie Ihren Computer neu und öffnen Sie SnapOtter dann erneut, um die Einrichtung fortzusetzen.",
+    },
+    disk: {
+      lowTitle: "Nicht genug Speicherplatz",
+      lowBody:
+        "SnapOtter benötigt {needed} freien Speicherplatz auf diesem Datenträger, verfügbar sind {free}. Schaffen Sie Platz und versuchen Sie es dann erneut.",
+      stoppedBody:
+        "SnapOtter wurde zum Schutz Ihrer Dateien angehalten: Auf diesem Datenträger sind nur noch {free} frei. Schaffen Sie Platz und versuchen Sie es dann erneut.",
+      warnTitle: "Datenträger fast voll",
+      warnBody:
+        "Auf diesem Datenträger sind nur noch {free} frei. SnapOtter hält an, wenn weniger als 2 GB frei sind, um Ihre Dateien zu schützen.",
+    },
+    port: {
+      busyTitle: "Port {port} wird verwendet",
+      busyBody:
+        "Ein anderes Programm verwendet den von SnapOtter benötigten Port. Schließen Sie es und versuchen Sie es erneut oder verlegen Sie SnapOtter auf einen anderen Port.",
+      useNew: "Anderen Port verwenden",
+      useNewWarning:
+        "Ein neuer Port setzt in diesem Fenster gespeicherte Einstellungen zurück, etwa Design, Sprache, gespeicherte Signaturen und die automatische Speicherung des Editors.",
+    },
+    failure: {
+      title: "SnapOtter konnte nicht gestartet werden",
+      downloadTitle: "Der Download wurde nicht abgeschlossen",
+      verifyTitle: "Der Download konnte nicht verifiziert werden",
+      extractTitle: "Die Laufzeitumgebung konnte nicht entpackt werden",
+      healthTitle: "SnapOtter braucht zu lange zum Starten",
+      prereqTitle: "Die Berechtigung konnte nicht hinzugefügt werden",
+      body: "Versuchen Sie es erneut. Falls das Problem bestehen bleibt, kopieren Sie die Diagnose und senden Sie sie uns.",
+      code: "Fehlercode: {code}",
+      retry: "Erneut versuchen",
+    },
+    diagnostics: {
+      title: "Diagnose",
+      log: "Letzte Zeilen des Laufzeitprotokolls",
+      empty: "Die Laufzeitumgebung hat noch nichts geschrieben.",
+      copy: "Diagnose kopieren",
+      copied: "Kopiert",
+      repair: "Laufzeitumgebung reparieren",
+      repairHint:
+        "Lädt die Laufzeitumgebung erneut herunter. Ihre Dateien und Einstellungen bleiben erhalten.",
+      back: "Zurück zu SnapOtter",
+    },
+    menu: {
+      quit: "SnapOtter beenden",
+      diagnostics: "Diagnose",
+    },
+    units: {
+      mb: "{n} MB",
+      gb: "{n} GB",
+    },
+    time: {
+      seconds: "{n} s",
+      minutes: "{n} Min.",
+    },
+  },
 } as const;

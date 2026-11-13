@@ -5913,6 +5913,116 @@ export const ko: TranslationKeys = {
       body: "SnapOtter는 자체 호스팅이므로 인스턴스 운영자가 모든 데이터를 완전히 통제합니다. 서버에서 파일을 지우거나 데이터베이스를 삭제하면 언제든 데이터를 없앨 수 있습니다. 여러분의 인프라 밖에는 어떤 데이터도 존재하지 않습니다.",
     },
   },
+  desktop: {
+    setup: {
+      heading: "SnapOtter 설정",
+      intro:
+        "SnapOtter는 이 컴퓨터에서 완전히 실행됩니다. 먼저 런타임을 다운로드하며, 약 {download}입니다. 설정에는 {disk}의 여유 디스크 공간이 필요합니다.",
+      upgradeHeading: "SnapOtter 업데이트",
+      upgradeIntro:
+        "이 버전의 SnapOtter에는 새 런타임이 필요합니다. 약 {download}입니다. 파일과 설정은 그대로 유지됩니다.",
+      ramShort:
+        "이 컴퓨터의 메모리가 일부 도구에 필요한 양보다 적습니다. 텍스트 인식(OCR)과 큰 AI 도구는 실행되지 않을 수 있습니다.",
+      analytics: "익명 사용 현황 및 충돌 보고서 공유",
+      analyticsHint:
+        "파일 이름, 파일 내용, 개인 정보는 전송되지 않습니다. 나중에 설정에서 변경할 수 있습니다.",
+      start: "설정 시작",
+    },
+    notes: {},
+    steps: {
+      check: "시스템 점검",
+      download: "다운로드",
+      unpack: "압축 해제",
+      start: "시작",
+    },
+    progress: {
+      checking: "이 컴퓨터를 점검하는 중",
+      downloaded: "{total} 중 {done}",
+      speed: "{speed}/초",
+      remaining: "약 {time} 남음",
+      verifying: "다운로드 확인 중",
+      unpacking: "압축 해제 중",
+      starting: "SnapOtter 시작 중",
+      firstStart: "처음 시작할 때는 시간이 조금 더 걸립니다.",
+      stopping: "SnapOtter 중지 중",
+    },
+    features: {
+      privateTitle: "파일은 이 컴퓨터에 그대로 있습니다",
+      privateBody: "모든 작업이 이 컴퓨터에서 실행됩니다. 서버로 업로드되는 것은 없습니다.",
+      toolsTitle: "하나의 앱에 200개 이상의 도구",
+      toolsBody: "이미지, PDF, 동영상, 오디오, 문서를 추가 설치 없이 처리합니다.",
+      batchTitle: "일괄 처리와 파이프라인",
+      batchBody: "하나의 도구를 여러 파일에 실행하거나 도구를 파이프라인으로 연결하세요.",
+      aiTitle: "필요할 때 쓰는 AI 도구",
+      aiBody: "설정에서 배경 제거, 업스케일링 등을 추가하세요.",
+    },
+    prereq: {
+      sandboxTitle: "한 번만 권한이 필요합니다",
+      sandboxBody:
+        "Ubuntu는 SnapOtter의 파일 처리를 컴퓨터의 나머지 부분과 분리해 주는 샌드박스를 제한합니다. SnapOtter가 이를 위해 작은 권한을 추가할 수 있습니다. 비밀번호를 한 번 묻습니다.",
+      sandboxAction: "권한 추가",
+      sandboxWaiting: "비밀번호를 기다리는 중",
+      sandboxDeclined: "권한이 추가되지 않아 SnapOtter를 아직 시작할 수 없습니다.",
+      policyMissingTitle: "샌드박스 권한이 없습니다",
+      policyMissingBody:
+        "SnapOtter 패키지가 이 권한을 설치하지만 활성화되지 않았습니다. 패키지를 다시 설치하거나 터미널에서 다음을 실행하세요.",
+      unsupportedArchTitle: "이 컴퓨터는 아직 지원되지 않습니다",
+      unsupportedArchBody: "Linux용 SnapOtter에는 64비트 Intel 또는 AMD 프로세서가 필요합니다.",
+      rebootTitle: "다시 시작하여 완료",
+      rebootBody: "컴퓨터를 다시 시작한 후 SnapOtter를 다시 열어 설정을 계속하세요.",
+    },
+    disk: {
+      lowTitle: "디스크 공간이 부족합니다",
+      lowBody:
+        "SnapOtter에는 이 디스크에 {needed}의 여유 공간이 필요한데 {free}만 있습니다. 공간을 확보한 후 다시 시도하세요.",
+      stoppedBody:
+        "파일을 보호하기 위해 SnapOtter가 중지되었습니다. 이 디스크에 {free}만 남았습니다. 공간을 확보한 후 다시 시도하세요.",
+      warnTitle: "디스크가 거의 가득 찼습니다",
+      warnBody:
+        "이 디스크에 {free}만 남았습니다. SnapOtter는 파일을 보호하기 위해 여유 공간이 2 GB 미만이면 중지됩니다.",
+    },
+    port: {
+      busyTitle: "포트 {port}을(를) 사용 중입니다",
+      busyBody:
+        "다른 프로그램이 SnapOtter에 필요한 포트를 사용하고 있습니다. 해당 프로그램을 닫고 다시 시도하거나 SnapOtter를 다른 포트로 옮기세요.",
+      useNew: "다른 포트 사용",
+      useNewWarning:
+        "새 포트를 사용하면 이 창에 저장된 환경설정이 초기화됩니다. 테마, 언어, 저장된 서명, 편집기 자동 저장 등이 해당됩니다.",
+    },
+    failure: {
+      title: "SnapOtter를 시작하지 못했습니다",
+      downloadTitle: "다운로드가 완료되지 않았습니다",
+      verifyTitle: "다운로드를 확인하지 못했습니다",
+      extractTitle: "런타임의 압축을 풀지 못했습니다",
+      healthTitle: "SnapOtter 시작이 너무 오래 걸립니다",
+      prereqTitle: "권한을 추가하지 못했습니다",
+      body: "다시 시도하세요. 계속 발생하면 진단 정보를 복사해서 보내 주세요.",
+      code: "오류 코드: {code}",
+      retry: "다시 시도",
+    },
+    diagnostics: {
+      title: "진단",
+      log: "런타임 로그의 마지막 줄",
+      empty: "런타임이 아직 아무것도 기록하지 않았습니다.",
+      copy: "진단 정보 복사",
+      copied: "복사됨",
+      repair: "런타임 복구",
+      repairHint: "런타임을 다시 다운로드합니다. 파일과 설정은 그대로 유지됩니다.",
+      back: "SnapOtter로 돌아가기",
+    },
+    menu: {
+      quit: "SnapOtter 종료",
+      diagnostics: "진단",
+    },
+    units: {
+      mb: "{n} MB",
+      gb: "{n} GB",
+    },
+    time: {
+      seconds: "{n}초",
+      minutes: "{n}분",
+    },
+  },
 } as const;
 
 export default ko;

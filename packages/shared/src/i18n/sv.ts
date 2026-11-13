@@ -6007,4 +6007,115 @@ export const sv: TranslationKeys = {
       body: "Eftersom SnapOtter är självhostat har den som driver instansen full kontroll över all data. Du kan radera dina data när du vill genom att ta bort filer från servern eller radera databasen. Ingen data finns utanför din egen infrastruktur.",
     },
   },
+  desktop: {
+    setup: {
+      heading: "Konfigurera SnapOtter",
+      intro:
+        "SnapOtter körs helt på den här datorn. Först laddas körmiljön ned, cirka {download}. Installationen kräver {disk} ledigt diskutrymme.",
+      upgradeHeading: "Uppdatera SnapOtter",
+      upgradeIntro:
+        "Den här versionen av SnapOtter behöver en ny körmiljö, cirka {download}. Dina filer och inställningar finns kvar.",
+      ramShort:
+        "Den här datorn har mindre minne än vissa verktyg behöver. Textigenkänning (OCR) och de större AI-verktygen kanske inte fungerar.",
+      analytics: "Dela anonyma användnings- och kraschrapporter",
+      analyticsHint:
+        "Inga filnamn, filinnehåll eller personuppgifter skickas. Du kan ändra detta senare i Inställningar.",
+      start: "Starta installationen",
+    },
+    notes: {},
+    steps: {
+      check: "Systemkontroll",
+      download: "Nedladdning",
+      unpack: "Uppackning",
+      start: "Start",
+    },
+    progress: {
+      checking: "Kontrollerar den här datorn",
+      downloaded: "{done} av {total}",
+      speed: "{speed}/s",
+      remaining: "Ungefär {time} kvar",
+      verifying: "Kontrollerar nedladdningen",
+      unpacking: "Packar upp",
+      starting: "Startar SnapOtter",
+      firstStart: "Första starten tar lite längre tid.",
+      stopping: "Stoppar SnapOtter",
+    },
+    features: {
+      privateTitle: "Dina filer stannar här",
+      privateBody: "Allt körs på den här datorn. Ingenting laddas upp till en server.",
+      toolsTitle: "Över 200 verktyg i en app",
+      toolsBody: "Bilder, PDF:er, video, ljud och dokument, utan något mer att installera.",
+      batchTitle: "Batchar och pipelines",
+      batchBody: "Kör ett verktyg på många filer eller koppla ihop verktyg i en pipeline.",
+      aiTitle: "AI-verktyg när du vill ha dem",
+      aiBody: "Lägg till bakgrundsborttagning, uppskalning och mer från Inställningar.",
+    },
+    prereq: {
+      sandboxTitle: "Engångsbehörighet krävs",
+      sandboxBody:
+        "Ubuntu begränsar sandlådan som håller SnapOtters filhantering åtskild från resten av datorn. SnapOtter kan lägga till en liten behörighet för den. Du får ange ditt lösenord en gång.",
+      sandboxAction: "Lägg till behörigheten",
+      sandboxWaiting: "Väntar på ditt lösenord",
+      sandboxDeclined: "Behörigheten lades inte till, så SnapOtter kan inte starta än.",
+      policyMissingTitle: "Sandlådebehörigheten saknas",
+      policyMissingBody:
+        "SnapOtter-paketet installerar den, men den är inte aktiv. Installera om paketet eller kör detta i en terminal:",
+      unsupportedArchTitle: "Den här datorn stöds inte än",
+      unsupportedArchBody: "SnapOtter för Linux kräver en 64-bitars Intel- eller AMD-processor.",
+      rebootTitle: "Starta om för att slutföra",
+      rebootBody:
+        "Starta om datorn och öppna sedan SnapOtter igen för att fortsätta installationen.",
+    },
+    disk: {
+      lowTitle: "Inte tillräckligt med diskutrymme",
+      lowBody:
+        "SnapOtter behöver {needed} ledigt på den här disken och det finns {free}. Frigör utrymme och försök igen.",
+      stoppedBody:
+        "SnapOtter stoppades för att skydda dina filer: bara {free} återstår på den här disken. Frigör utrymme och försök igen.",
+      warnTitle: "Disken nästan full",
+      warnBody:
+        "Bara {free} återstår på den här disken. SnapOtter stoppas när mindre än 2 GB är ledigt, för att skydda dina filer.",
+    },
+    port: {
+      busyTitle: "Port {port} används",
+      busyBody:
+        "Ett annat program använder porten som SnapOtter behöver. Stäng det och försök igen, eller flytta SnapOtter till en annan port.",
+      useNew: "Använd en annan port",
+      useNewWarning:
+        "En ny port återställer inställningar som sparas i det här fönstret, till exempel tema, språk, sparade signaturer och redigerarens automatiska sparning.",
+    },
+    failure: {
+      title: "SnapOtter kunde inte starta",
+      downloadTitle: "Nedladdningen slutfördes inte",
+      verifyTitle: "Nedladdningen kunde inte verifieras",
+      extractTitle: "Körmiljön kunde inte packas upp",
+      healthTitle: "SnapOtter tar för lång tid att starta",
+      prereqTitle: "Behörigheten kunde inte läggas till",
+      body: "Försök igen. Om det fortsätter, kopiera diagnostiken och skicka den till oss.",
+      code: "Felkod: {code}",
+      retry: "Försök igen",
+    },
+    diagnostics: {
+      title: "Diagnostik",
+      log: "Sista raderna i körmiljöns logg",
+      empty: "Körmiljön har inte skrivit något än.",
+      copy: "Kopiera diagnostik",
+      copied: "Kopierad",
+      repair: "Reparera körmiljön",
+      repairHint: "Laddar ned körmiljön igen. Dina filer och inställningar finns kvar.",
+      back: "Tillbaka till SnapOtter",
+    },
+    menu: {
+      quit: "Avsluta SnapOtter",
+      diagnostics: "Diagnostik",
+    },
+    units: {
+      mb: "{n} MB",
+      gb: "{n} GB",
+    },
+    time: {
+      seconds: "{n} s",
+      minutes: "{n} min",
+    },
+  },
 } as const;
