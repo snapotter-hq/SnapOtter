@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="440" viewBox="0 0 660 440">
+  <!-- The DMG window: the app's icon centres on x=180 and Applications on x=480
+       (tauri.macos.conf.json). The arrow runs between the two 128 px icons. -->
+  <rect width="660" height="440" fill="#FAFAF7"/>
+  <path d="M262 220 H390" stroke="#E07832" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <path d="M374 202 L396 220 L374 238" stroke="#E07832" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>
