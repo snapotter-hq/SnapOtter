@@ -839,6 +839,11 @@ mod tests {
         manifest: Result<Manifest, SourceError>,
         /// When set, `download` writes part of the file and fails with it.
         download_error: Arc<Mutex<Option<String>>>,
+        /// When set, `verify` deletes the file and fails with it.
+        verify_error: Arc<Mutex<Option<String>>>,
+        /// `download` keeps reporting progress until told to stop.
+        download_hangs: Arc<AtomicBool>,
+        downloads: Arc<Mutex<u32>>,
     }
 
     impl Source for FakeSource {
@@ -852,10 +857,17 @@ mod tests {
             progress: &mut dyn FnMut(u64) -> bool,
         ) -> Result<PathBuf, SourceError> {
             std::fs::create_dir_all(dir).unwrap();
+            *self.downloads.lock().unwrap() += 1;
             let p = part_path(dir, a);
             std::fs::write(&p, b"x").unwrap();
             if let Some(code) = self.download_error.lock().unwrap().clone() {
                 return Err(SourceError::new(code, "fake"));
+            }
+            if self.download_hangs.load(Ordering::SeqCst) {
+                while progress(1) {
+                    std::thread::sleep(Duration::from_millis(5));
+                }
+                return Err(SourceError::new("cancelled", ""));
             }
             if !progress(a.size) {
                 return Err(SourceError::new("cancelled", ""));
@@ -863,6 +875,10 @@ mod tests {
             Ok(p)
         }
         fn verify(&self, a: &Artifact, part: &Path, dir: &Path) -> Result<PathBuf, SourceError> {
+            if let Some(code) = self.verify_error.lock().unwrap().clone() {
+                std::fs::remove_file(part).unwrap();
+                return Err(SourceError::new(code, "fake"));
+            }
             let f = final_path(dir, a);
             std::fs::rename(part, &f).unwrap();
             Ok(f)
@@ -878,6 +894,10 @@ mod tests {
         free_disk: Arc<Mutex<u64>>,
         warned: Arc<Mutex<Vec<u64>>>,
         download_error: Arc<Mutex<Option<String>>>,
+        verify_error: Arc<Mutex<Option<String>>>,
+        download_hangs: Arc<AtomicBool>,
+        download_count: Arc<Mutex<u32>>,
+        ready: Arc<AtomicBool>,
         downloads: PathBuf,
         cfg_path: PathBuf,
         cancel: Arc<AtomicBool>,
@@ -911,6 +931,10 @@ mod tests {
         let (s, o, w) = (states.clone(), opened.clone(), warned.clone());
         let download_error = Arc::new(Mutex::new(None));
         let cancel = Arc::new(AtomicBool::new(false));
+        let verify_error = Arc::new(Mutex::new(None));
+        let download_hangs = Arc::new(AtomicBool::new(false));
+        let download_count = Arc::new(Mutex::new(0));
+        let ready = Arc::new(AtomicBool::new(true));
         let rig = Rig {
             tx,
             states,
@@ -920,6 +944,10 @@ mod tests {
             free_disk: backend.free_disk.clone(),
             warned,
             download_error: download_error.clone(),
+            verify_error: verify_error.clone(),
+            download_hangs: download_hangs.clone(),
+            download_count: download_count.clone(),
+            ready: ready.clone(),
             downloads: layout.downloads(),
             cfg_path: layout.shell_config(),
             cancel: cancel.clone(),
@@ -931,6 +959,9 @@ mod tests {
             source: Box::new(FakeSource {
                 manifest,
                 download_error,
+                verify_error,
+                download_hangs,
+                downloads: download_count,
             }),
             layout,
             cfg,
@@ -939,7 +970,7 @@ mod tests {
                 emit: Box::new(move |st| s.lock().unwrap().push(st.clone())),
                 open_app: Box::new(move |port, t| o.lock().unwrap().push((port, t.to_string()))),
                 disk_warning: Box::new(move |free| w.lock().unwrap().push(free)),
-                probe: Box::new(|_| true),
+                probe: Box::new(move |_| ready.load(Ordering::SeqCst)),
                 log: Box::new(|_| {}),
             },
             rx,
@@ -978,6 +1009,71 @@ mod tests {
             "the supervisor never answered Quit"
         );
         started.elapsed()
+    }
+
+    #[test]
+    fn a_checksum_mismatch_lands_on_the_verify_card_and_retry_downloads_again() {
+        let r = rig(|_| {}, |_| {}, true);
+        *r.verify_error.lock().unwrap() = Some("sha256_mismatch".into());
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        let f = wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
+        assert!(
+            matches!(f, ShellState::Failed { stage: FailedStage::VerifySig, ref code, .. } if code == "sha256_mismatch"),
+            "{f:?}"
+        );
+        assert!(!r
+            .calls
+            .lock()
+            .unwrap()
+            .log
+            .iter()
+            .any(|l| l.starts_with("install ")));
+        assert_eq!(*r.download_count.lock().unwrap(), 1);
+        *r.verify_error.lock().unwrap() = None;
+        r.tx.send(Command::Retry).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        assert!(
+            *r.download_count.lock().unwrap() > 1,
+            "retry downloads again"
+        );
+        quit(&r);
+    }
+
+    #[test]
+    fn quit_mid_download_answers_in_time_and_installs_nothing() {
+        let r = rig(|_| {}, |_| {}, true);
+        r.download_hangs.store(true, Ordering::SeqCst);
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        wait_for(&r, "downloading", |s| {
+            matches!(s, ShellState::Downloading { .. })
+        });
+        assert!(quit(&r) < Duration::from_secs(2));
+        let log = r.calls.lock().unwrap().log.clone();
+        assert!(!log.iter().any(|l| l.starts_with("install ")), "{log:?}");
+        assert!(!r
+            .states
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|s| matches!(s, ShellState::Failed { .. } | ShellState::Verifying)));
+    }
+
+    #[test]
+    fn quit_mid_readiness_stops_the_runtime_and_never_opens_the_app() {
+        let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), true);
+        r.ready.store(false, Ordering::SeqCst);
+        wait_for(&r, "starting", |s| matches!(s, ShellState::Starting { .. }));
+        assert!(quit(&r) < Duration::from_secs(2));
+        assert_eq!(r.calls.lock().unwrap().stops, 1);
+        assert!(r.opened.lock().unwrap().is_empty());
+        assert!(!r
+            .states
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|s| matches!(s, ShellState::Failed { .. } | ShellState::Ready)));
     }
 
     #[test]
