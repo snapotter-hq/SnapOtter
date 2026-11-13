@@ -1,11 +1,13 @@
 #!/bin/sh
-# Run as root through pkexec by the SnapOtter AppImage, once, on hosts that
-# restrict unprivileged user namespaces (Ubuntu 24.04 and later). Installs a
-# root-owned bwrap where an AppArmor profile can name it, and that profile.
-#   install-sandbox.sh install <bwrap> <sha256>
-#   install-sandbox.sh remove
+# Run as root by the SnapOtter AppImage, once, on hosts that restrict
+# unprivileged user namespaces (Ubuntu 24.04 and later). Installs a root-owned
+# bwrap where an AppArmor profile can name it, and that profile.
+#   pkexec /bin/sh -s -- install <bwrap> <sha256>   (this script on stdin)
+#   pkexec /bin/sh -s -- remove
+# The app pipes the script in rather than naming a file: a script file in a
+# directory the user owns could be swapped after polkit asked for consent.
 set -eu
-umask 022
+umask 077
 DEST_DIR=/usr/local/lib/snapotter
 PROFILE=/etc/apparmor.d/snapotter-bwrap-local
 
@@ -13,21 +15,44 @@ apparmor_on() {
   [ -d /sys/kernel/security/apparmor ] && command -v apparmor_parser >/dev/null 2>&1
 }
 
-case "${1:-}" in
-  install)
-    src=${2:?bwrap path}
-    want=${3:?sha256}
-    # The file came from a directory the user owns; install only the bytes
-    # the app asked for.
-    got=$(sha256sum "$src" | cut -d' ' -f1)
-    if [ "$got" != "$want" ]; then
-      echo "install-sandbox: checksum mismatch" >&2
-      exit 3
-    fi
-    install -d -o root -g root -m 0755 "$DEST_DIR"
-    install -o root -g root -m 0755 "$src" "$DEST_DIR/bwrap.new"
-    mv -f "$DEST_DIR/bwrap.new" "$DEST_DIR/bwrap"
-    cat >"$PROFILE.new" <<'PROFILE_EOF'
+not_regular() {
+  [ ! -f "$1" ] || [ -L "$1" ]
+}
+
+# Copies <src> once into the root-owned directory <into> and checks that copy.
+# The source sits in a directory the user owns, so it is read exactly once:
+# everything after this works on the copy, which nobody else can change.
+copy_verified() {
+  src=$1
+  want=$2
+  into=$3
+  if not_regular "$src"; then
+    echo "install-sandbox: the bwrap to install is not a regular file" >&2
+    exit 4
+  fi
+  # -P copies a symlink swapped in after the check as a symlink, which the
+  # second check then refuses, instead of reading whatever it points at.
+  cp -P -- "$src" "$into/bwrap"
+  if not_regular "$into/bwrap"; then
+    echo "install-sandbox: the bwrap to install is not a regular file" >&2
+    exit 4
+  fi
+  got=$(sha256sum "$into/bwrap" | cut -d' ' -f1)
+  if [ "$got" != "$want" ]; then
+    echo "install-sandbox: checksum mismatch" >&2
+    exit 3
+  fi
+}
+
+do_install() {
+  work=$(mktemp -d)
+  trap 'rm -rf "$work"' EXIT
+  copy_verified "$1" "$2" "$work"
+  umask 022
+  install -d -o root -g root -m 0755 "$DEST_DIR"
+  install -o root -g root -m 0755 "$work/bwrap" "$DEST_DIR/bwrap.new"
+  mv -f "$DEST_DIR/bwrap.new" "$DEST_DIR/bwrap"
+  cat >"$PROFILE.new" <<'PROFILE_EOF'
 # SnapOtter: lets this root-owned copy of bwrap create the user namespaces the
 # desktop runtime's sandbox needs on Ubuntu 24.04 and later. Nothing else
 # gains the permission; /usr/bin/bwrap stays restricted.
@@ -39,20 +64,31 @@ profile snapotter-bwrap-local /usr/local/lib/snapotter/bwrap flags=(unconfined) 
   include if exists <local/snapotter-bwrap-local>
 }
 PROFILE_EOF
-    mv -f "$PROFILE.new" "$PROFILE"
-    if apparmor_on; then
-      apparmor_parser -r -W "$PROFILE"
-    fi
-    ;;
-  remove)
-    if [ -f "$PROFILE" ] && apparmor_on; then
-      apparmor_parser -R "$PROFILE" 2>/dev/null || true
-    fi
-    rm -f "$PROFILE" "$DEST_DIR/bwrap"
-    rmdir "$DEST_DIR" 2>/dev/null || true
-    ;;
-  *)
-    echo "usage: install-sandbox.sh install <bwrap> <sha256> | remove" >&2
-    exit 2
-    ;;
-esac
+  mv -f "$PROFILE.new" "$PROFILE"
+  if apparmor_on; then
+    apparmor_parser -r -W "$PROFILE"
+  fi
+}
+
+do_remove() {
+  if [ -f "$PROFILE" ] && apparmor_on; then
+    apparmor_parser -R "$PROFILE" 2>/dev/null || true
+  fi
+  rm -f "$PROFILE" "$DEST_DIR/bwrap"
+  rmdir "$DEST_DIR" 2>/dev/null || true
+}
+
+main() {
+  case "${1:-}" in
+    install) do_install "${2:?bwrap path}" "${3:?sha256}" ;;
+    remove) do_remove ;;
+    *)
+      echo "usage: install-sandbox.sh install <bwrap> <sha256> | remove" >&2
+      exit 2
+      ;;
+  esac
+}
+
+# The shell reads this script from stdin; the whole of it has been parsed by
+# the time main runs, and nothing main starts can read the pipe.
+main "$@" </dev/null

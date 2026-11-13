@@ -1,21 +1,25 @@
 //! The AppImage's one-time sandbox permission (spec §4.4): pkexec runs
-//! linux/install-sandbox.sh as root. Root can't read the AppImage's FUSE
-//! mount, so the script and the bwrap are copied to a private directory
-//! first, and the script checks the bwrap's sha256 before installing it.
+//! linux/install-sandbox.sh as root. The script goes to `/bin/sh -s` on
+//! stdin, never as a file a user-owned process could swap after consent.
+//! Root can't read the AppImage's FUSE mount, so the bwrap is copied to a
+//! private directory first; the script copies it once more into a root-owned
+//! directory, checks that copy's sha256, and installs only that copy.
 
+use std::ffi::OsStr;
 use std::fs;
-use std::io;
+use std::io::{self, Write};
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
 
 use crate::backend::PrereqOutcome;
 
 pub const SCRIPT: &str = include_str!("../../../linux/install-sandbox.sh");
+/// By absolute path: a PATH entry the user controls must not pick it.
+pub const PKEXEC: &str = "/usr/bin/pkexec";
 
 pub struct Staged {
     pub dir: PathBuf,
-    pub script: PathBuf,
     pub bwrap: PathBuf,
     pub sha256: String,
 }
@@ -26,18 +30,11 @@ pub fn stage(bundled_bwrap: &Path, base: &Path) -> io::Result<Staged> {
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir(&dir)?;
     fs::set_permissions(&dir, fs::Permissions::from_mode(0o700))?;
-    let script = dir.join("install-sandbox.sh");
-    fs::write(&script, SCRIPT)?;
     let bwrap = dir.join("bwrap");
     fs::copy(bundled_bwrap, &bwrap)?;
     fs::set_permissions(&bwrap, fs::Permissions::from_mode(0o755))?;
     let sha256 = crate::download::sha256_file(&bwrap)?;
-    Ok(Staged {
-        dir,
-        script,
-        bwrap,
-        sha256,
-    })
+    Ok(Staged { dir, bwrap, sha256 })
 }
 
 pub fn map_exit(code: Option<i32>) -> PrereqOutcome {
@@ -51,6 +48,9 @@ pub fn map_exit(code: Option<i32>) -> PrereqOutcome {
         },
         Some(3) => PrereqOutcome::Failed {
             error_code: "helper_checksum".into(),
+        },
+        Some(4) => PrereqOutcome::Failed {
+            error_code: "helper_bad_source".into(),
         },
         Some(n) => PrereqOutcome::Failed {
             error_code: format!("helper_exit_{n}"),
@@ -67,12 +67,36 @@ fn staging_base() -> PathBuf {
         .unwrap_or_else(std::env::temp_dir)
 }
 
-fn pkexec(args: &[&std::ffi::OsStr]) -> PrereqOutcome {
-    match Command::new("pkexec").args(args).status() {
+/// `pkexec /bin/sh -s -- <args>`; the caller writes SCRIPT to its stdin.
+pub fn command(args: &[&OsStr]) -> Command {
+    let mut c = Command::new(PKEXEC);
+    c.args(["/bin/sh", "-s", "--"])
+        .args(args)
+        .stdin(Stdio::piped());
+    c
+}
+
+fn pkexec(args: &[&OsStr]) -> PrereqOutcome {
+    let mut child = match command(args).spawn() {
+        Ok(c) => c,
+        Err(e) if e.kind() == io::ErrorKind::NotFound => {
+            return PrereqOutcome::Failed {
+                error_code: "pkexec_missing".into(),
+            }
+        }
+        Err(_) => {
+            return PrereqOutcome::Failed {
+                error_code: "pkexec_failed".into(),
+            }
+        }
+    };
+    // A dismissed dialog closes the pipe before the shell reads it; the exit
+    // code still says what happened, so a failed write is not the error.
+    if let Some(mut stdin) = child.stdin.take() {
+        let _ = stdin.write_all(SCRIPT.as_bytes());
+    }
+    match child.wait() {
         Ok(s) => map_exit(s.code()),
-        Err(e) if e.kind() == io::ErrorKind::NotFound => PrereqOutcome::Failed {
-            error_code: "pkexec_missing".into(),
-        },
         Err(_) => PrereqOutcome::Failed {
             error_code: "pkexec_failed".into(),
         },
@@ -89,8 +113,6 @@ pub fn install(bundled_bwrap: &Path) -> PrereqOutcome {
         }
     };
     let outcome = pkexec(&[
-        "/bin/sh".as_ref(),
-        staged.script.as_os_str(),
         "install".as_ref(),
         staged.bwrap.as_os_str(),
         staged.sha256.as_ref(),
@@ -100,24 +122,7 @@ pub fn install(bundled_bwrap: &Path) -> PrereqOutcome {
 }
 
 pub fn remove() -> PrereqOutcome {
-    let base = staging_base();
-    let dir = base.join(format!("snapotter-helper-{}", std::process::id()));
-    if fs::create_dir_all(&dir).is_err()
-        || fs::set_permissions(&dir, fs::Permissions::from_mode(0o700)).is_err()
-    {
-        return PrereqOutcome::Failed {
-            error_code: "helper_stage_failed".into(),
-        };
-    }
-    let script = dir.join("install-sandbox.sh");
-    if fs::write(&script, SCRIPT).is_err() {
-        return PrereqOutcome::Failed {
-            error_code: "helper_stage_failed".into(),
-        };
-    }
-    let outcome = pkexec(&["/bin/sh".as_ref(), script.as_os_str(), "remove".as_ref()]);
-    let _ = fs::remove_dir_all(&dir);
-    outcome
+    pkexec(&["remove".as_ref()])
 }
 
 #[cfg(test)]
@@ -155,7 +160,7 @@ mod tests {
     }
 
     #[test]
-    fn staging_copies_the_script_and_bwrap_privately() {
+    fn staging_copies_only_the_bwrap_privately() {
         let dir = tempfile::tempdir().unwrap();
         let fake = dir.path().join("bwrap");
         std::fs::write(&fake, b"not really bwrap").unwrap();
@@ -165,9 +170,168 @@ mod tests {
             0o700
         );
         assert_eq!(std::fs::read(&staged.bwrap).unwrap(), b"not really bwrap");
-        assert!(std::fs::read_to_string(&staged.script)
-            .unwrap()
-            .starts_with("#!/bin/sh"));
+        assert_eq!(std::fs::read_dir(&staged.dir).unwrap().count(), 1);
         assert_eq!(staged.sha256, crate::download::sha256_file(&fake).unwrap());
+    }
+
+    #[test]
+    fn pkexec_runs_by_absolute_path_with_the_script_on_stdin() {
+        let c = command(&["install".as_ref(), "/run/x/bwrap".as_ref(), "ab12".as_ref()]);
+        assert_eq!(c.get_program(), PKEXEC);
+        assert_eq!(PKEXEC, "/usr/bin/pkexec");
+        let args: Vec<&OsStr> = c.get_args().collect();
+        let want: Vec<&OsStr> = ["/bin/sh", "-s", "--", "install", "/run/x/bwrap", "ab12"]
+            .iter()
+            .map(OsStr::new)
+            .collect();
+        assert_eq!(args, want);
+        assert!(!args.iter().any(|a| a.to_string_lossy().ends_with(".sh")));
+        let remove = command(&["remove".as_ref()]);
+        let args: Vec<&OsStr> = remove.get_args().collect();
+        assert_eq!(args, ["/bin/sh", "-s", "--", "remove"].map(OsStr::new));
+    }
+
+    /// Runs the helper's functions without its last line (`main "$@"`), then
+    /// `body`, under /bin/sh (dash on Ubuntu). Returns (exit code, stderr).
+    fn run_functions(dir: &Path, body: &str) -> (Option<i32>, String) {
+        let last = "main \"$@\" </dev/null\n";
+        assert!(
+            SCRIPT.ends_with(last),
+            "the script must end by calling main"
+        );
+        let script = dir.join("t.sh");
+        fs::write(
+            &script,
+            format!("{}{body}\n", &SCRIPT[..SCRIPT.len() - last.len()]),
+        )
+        .unwrap();
+        let out = Command::new("/bin/sh").arg(&script).output().unwrap();
+        (
+            out.status.code(),
+            String::from_utf8_lossy(&out.stderr).into_owned(),
+        )
+    }
+
+    fn sha_hex(b: &[u8]) -> String {
+        hex::encode(<sha2::Sha256 as sha2::Digest>::digest(b))
+    }
+
+    #[test]
+    fn the_script_read_from_stdin_runs_and_refuses_unknown_commands() {
+        let mut child = Command::new("/bin/sh")
+            .args(["-s", "--", "bogus"])
+            .stdin(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        child
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(SCRIPT.as_bytes())
+            .unwrap();
+        let out = child.wait_with_output().unwrap();
+        assert_eq!(out.status.code(), Some(2));
+        assert!(String::from_utf8_lossy(&out.stderr).contains("usage:"));
+    }
+
+    #[test]
+    fn a_symlinked_source_is_refused_before_anything_is_copied() {
+        let dir = tempfile::tempdir().unwrap();
+        let real = dir.path().join("real");
+        fs::write(&real, b"bwrap").unwrap();
+        let link = dir.path().join("link");
+        std::os::unix::fs::symlink(&real, &link).unwrap();
+        let into = dir.path().join("into");
+        fs::create_dir(&into).unwrap();
+        let (code, err) = run_functions(
+            dir.path(),
+            &format!(
+                "copy_verified '{}' '{}' '{}'",
+                link.display(),
+                sha_hex(b"bwrap"),
+                into.display()
+            ),
+        );
+        assert_eq!(code, Some(4), "{err}");
+        assert_eq!(
+            map_exit(code),
+            PrereqOutcome::Failed {
+                error_code: "helper_bad_source".into()
+            }
+        );
+        assert_eq!(fs::read_dir(&into).unwrap().count(), 0);
+        let (code, _) = run_functions(
+            dir.path(),
+            &format!(
+                "copy_verified '{}' x '{}'",
+                dir.path().display(),
+                into.display()
+            ),
+        );
+        assert_eq!(code, Some(4), "a directory is not a regular file");
+    }
+
+    #[test]
+    fn a_checksum_mismatch_installs_nothing() {
+        let dir = tempfile::tempdir().unwrap();
+        let src = dir.path().join("bwrap");
+        fs::write(&src, b"evil").unwrap();
+        let dest = dir.path().join("dest");
+        let (code, err) = run_functions(
+            dir.path(),
+            &format!(
+                "{}\ndo_install '{}' '{}'",
+                stubs(dir.path(), &dest),
+                src.display(),
+                sha_hex(b"bwrap")
+            ),
+        );
+        assert_eq!(code, Some(3), "{err}");
+        assert!(!dest.join("bwrap").exists());
+    }
+
+    /// Shell functions that stand in for root-only commands, and a dest dir
+    /// and profile path under `dir`.
+    fn stubs(dir: &Path, dest: &Path) -> String {
+        format!(
+            r#"DEST_DIR='{dest}'
+PROFILE='{profile}'
+apparmor_on() {{ false; }}
+install() {{
+  mkdir_only=
+  while :; do
+    case "$1" in
+      -d) mkdir_only=1; shift ;;
+      -o|-g|-m) shift 2 ;;
+      *) break ;;
+    esac
+  done
+  if [ -n "$mkdir_only" ]; then mkdir -p "$1"; else cp "$1" "$2"; fi
+}}"#,
+            dest = dest.display(),
+            profile = dir.join("profile").display()
+        )
+    }
+
+    #[test]
+    fn a_source_swapped_after_the_hash_is_never_installed() {
+        let dir = tempfile::tempdir().unwrap();
+        let src = dir.path().join("bwrap");
+        fs::write(&src, b"good bwrap").unwrap();
+        let dest = dir.path().join("dest");
+        // The hash runs, then the user-owned source is replaced before the
+        // install step: what lands must still be the bytes that were hashed.
+        let body = format!(
+            "{}\nsha256sum() {{ command sha256sum \"$@\"; printf evil > '{src}'; }}\ndo_install '{src}' '{sha}'",
+            stubs(dir.path(), &dest),
+            src = src.display(),
+            sha = sha_hex(b"good bwrap")
+        );
+        let (code, err) = run_functions(dir.path(), &body);
+        assert_eq!(code, Some(0), "{err}");
+        assert_eq!(fs::read(&src).unwrap(), b"evil", "the swap happened");
+        assert_eq!(fs::read(dest.join("bwrap")).unwrap(), b"good bwrap");
+        assert!(dir.path().join("profile").exists());
     }
 }
