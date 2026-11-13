@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Builds the Linux .deb and AppImage into apps/desktop/dist-linux/.
+#   build-linux.sh           release-shaped, no test hooks
+#   build-linux.sh --fleet   with the fleet-test feature (plan §1.5)
+# Run on Ubuntu 24.04 with the Tauri Linux build deps and bubblewrap.
+set -euo pipefail
+here=$(cd "$(dirname "$0")/.." && pwd)
+repo=$(cd "$here/../.." && pwd)
+features=()
+suffix=""
+if [ "${1:-}" = "--fleet" ]; then
+  features=(--features fleet-test)
+  suffix="-fleet"
+fi
+"$here/scripts/stage-bwrap.sh"
+(cd "$repo" && pnpm --filter @snapotter/desktop build)
+(cd "$here" && pnpm tauri build --bundles deb,appimage "${features[@]}")
+target=${CARGO_TARGET_DIR:-$here/src-tauri/target}
+version=$(node -p "require('$here/src-tauri/tauri.conf.json').version")
+deb=$(ls -t "$target"/release/bundle/deb/*_"$version"_amd64.deb | head -n 1)
+appimage=$(ls -t "$target"/release/bundle/appimage/*_"$version"_amd64.AppImage | head -n 1)
+# The static type2 runtime needs only fusermount3 (A4). If the bundler ever
+# falls back to the classic runtime, users would need libfuse2: fail instead.
+if [ "$(readelf -lW "$appimage" | grep -c INTERP || true)" != 0 ]; then
+  echo "build-linux: the AppImage embeds a dynamically linked runtime" >&2
+  exit 1
+fi
+out="$here/dist-linux"
+mkdir -p "$out"
+deb_out="$out/snapotter_${version}${suffix}_amd64.deb"
+app_out="$out/SnapOtter-${version}${suffix}-amd64.AppImage"
+cp "$deb" "$deb_out"
+cp "$appimage" "$app_out"
+chmod 0755 "$app_out"
+if [ -z "$suffix" ]; then
+  "$here/scripts/check-release-binary.sh" "$deb_out"
+  "$here/scripts/check-release-binary.sh" "$app_out"
+fi
+(cd "$out" && sha256sum "$(basename "$deb_out")" "$(basename "$app_out")" > "SHA256SUMS${suffix}")
+ls -l "$out"

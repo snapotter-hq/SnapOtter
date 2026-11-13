@@ -24,11 +24,13 @@
       "icons/64x64.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
+      "icons/256x256.png",
+      "icons/512x512.png",
       "icons/icon.png",
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "category": "Graphics",
+    "category": "GraphicsAndDesign",
     "shortDescription": "File tools that run on your own computer",
     "license": "AGPL-3.0-only",
     "copyright": "SnapOtter"
