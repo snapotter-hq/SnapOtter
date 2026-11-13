@@ -3,14 +3,65 @@
 //! never 80: browsers drop :80 from Host, and the desktop guard would answer
 //! 403 to every request (Plan 1 B3 review).
 
-use std::net::{Ipv4Addr, TcpListener};
+use socket2::{Domain, Socket, Type};
+use std::io;
+use std::net::{Ipv4Addr, Ipv6Addr, SocketAddr};
 use std::ops::RangeInclusive;
 
 pub const PREFERRED_APP_PORT: u16 = 1349;
 pub const RANDOM_RANGE: RangeInclusive<u16> = 20000..=60999;
 
+/// Free only when nothing holds the port on any address `localhost` can
+/// reach. Testing 127.0.0.1 alone accepted 1349 while Docker listened on
+/// [::]:1349, so a browser resolving localhost to ::1 reached Docker.
+///
+/// Each OS lets a 127.0.0.1 bind succeed past a different holder, so all
+/// four are tried. Linux: a v6-only [::] or [::1] listener. macOS: with
+/// SO_REUSEADDR, also a 0.0.0.0 or [::] listener (BSD lets a specific
+/// address bind over a wildcard). Windows: IPv4 and IPv6 are separate
+/// stacks, so any IPv6 listener, and a wildcard one where the default
+/// sharing rules allow the specific bind.
+///
+/// The sockets are bound and dropped, never listened on, so the wildcard
+/// tries don't raise a firewall prompt.
 pub fn loopback_port_free(port: u16) -> bool {
-    TcpListener::bind((Ipv4Addr::LOCALHOST, port)).is_ok()
+    let v4 = |ip: Ipv4Addr| SocketAddr::from((ip, port));
+    let v6 = |ip: Ipv6Addr| SocketAddr::from((ip, port));
+    [
+        v4(Ipv4Addr::LOCALHOST),
+        v4(Ipv4Addr::UNSPECIFIED),
+        v6(Ipv6Addr::LOCALHOST),
+        v6(Ipv6Addr::UNSPECIFIED),
+    ]
+    .iter()
+    .all(|addr| match try_bind(*addr) {
+        Ok(()) => true,
+        Err(e) => !holds_port(&e, addr.is_ipv6()),
+    })
+}
+
+fn try_bind(addr: SocketAddr) -> io::Result<()> {
+    let socket = Socket::new(Domain::for_address(addr), Type::STREAM, None)?;
+    if addr.is_ipv6() {
+        socket.set_only_v6(true)?;
+    }
+    // What std's TcpListener does on Unix: a TIME_WAIT left by our last run
+    // mustn't read as busy. On Windows the option means "share the port".
+    #[cfg(unix)]
+    socket.set_reuse_address(true)?;
+    socket.bind(&addr.into())
+}
+
+/// A failed IPv4 bind means busy, as before. A host without IPv6 (no ::1,
+/// or no IPv6 sockets at all) can't have a listener there, so only "in use"
+/// and Windows' "access denied" (an exclusive holder, or a port range WSL or
+/// Hyper-V reserved) count.
+fn holds_port(err: &io::Error, ipv6: bool) -> bool {
+    !ipv6
+        || matches!(
+            err.kind(),
+            io::ErrorKind::AddrInUse | io::ErrorKind::PermissionDenied
+        )
 }
 
 /// The Fetch standard's "bad ports": WebKit and Chromium refuse to load a
@@ -208,9 +259,63 @@ mod tests {
         );
     }
 
+    use std::net::TcpListener;
+
+    /// A listener on `addr` with a kernel-chosen port. [::] is v6-only, the
+    /// way Docker's proxy and most dual-socket servers bind it.
+    fn listen_on(addr: SocketAddr) -> Option<(Socket, u16)> {
+        let socket = Socket::new(Domain::for_address(addr), Type::STREAM, None).ok()?;
+        if addr.is_ipv6() {
+            socket.set_only_v6(true).ok()?;
+        }
+        socket.bind(&addr.into()).ok()?;
+        socket.listen(1).ok()?;
+        let port = socket.local_addr().ok()?.as_socket()?.port();
+        Some((socket, port))
+    }
+
+    fn ipv6_loopback() -> bool {
+        TcpListener::bind((Ipv6Addr::LOCALHOST, 0)).is_ok()
+    }
+
     #[test]
-    fn a_bound_port_is_seen_as_taken() {
-        let l = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
-        assert!(!loopback_port_free(l.local_addr().unwrap().port()));
+    fn a_listener_on_any_localhost_address_makes_the_port_taken() {
+        let mut addrs = vec![
+            SocketAddr::from((Ipv4Addr::LOCALHOST, 0)),
+            SocketAddr::from((Ipv4Addr::UNSPECIFIED, 0)),
+        ];
+        if ipv6_loopback() {
+            addrs.push(SocketAddr::from((Ipv6Addr::LOCALHOST, 0)));
+            addrs.push(SocketAddr::from((Ipv6Addr::UNSPECIFIED, 0)));
+        } else {
+            eprintln!("no IPv6 loopback here: the ::1 and [::] cases are skipped");
+        }
+        for addr in addrs {
+            let (_held, port) = listen_on(addr).unwrap();
+            assert!(
+                !loopback_port_free(port),
+                "a listener on {addr} went unseen"
+            );
+        }
+    }
+
+    #[test]
+    fn a_port_nobody_holds_is_free() {
+        let port = listen_on(SocketAddr::from((Ipv4Addr::LOCALHOST, 0)))
+            .unwrap()
+            .1;
+        assert!(loopback_port_free(port));
+    }
+
+    #[test]
+    fn a_host_without_ipv6_still_has_free_ports() {
+        let unavailable = io::Error::from(io::ErrorKind::AddrNotAvailable);
+        assert!(!holds_port(&unavailable, true));
+        assert!(holds_port(&unavailable, false));
+        assert!(holds_port(&io::Error::from(io::ErrorKind::AddrInUse), true));
+        assert!(holds_port(
+            &io::Error::from(io::ErrorKind::PermissionDenied),
+            true
+        ));
     }
 }
