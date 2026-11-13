@@ -1,0 +1,57 @@
+[package]
+name = "snapotter-desktop"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.90"
+license = "AGPL-3.0-only"
+publish = false
+default-run = "snapotter-desktop"
+
+[lib]
+name = "snapotter_desktop_lib"
+path = "src/lib.rs"
+
+[[bin]]
+name = "snapotter-desktop"
+path = "src/main.rs"
+
+[features]
+default = []
+# Fleet-only overrides (plan §1.5). Release builds never enable it: build.rs
+# refuses it under SNAPOTTER_RELEASE_BUILD=1 and check-release-binary.sh looks
+# for its marker.
+fleet-test = []
+
+[build-dependencies]
+tauri-build = { version = "2.7", features = [] }
+serde_json = "1"
+
+[dependencies]
+tauri = { version = "2.12", features = [] }
+tauri-plugin-opener = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls"] }
+minisign-verify = "0.2"
+base64 = "0.22"
+sha2 = "0.10"
+hex = "0.4"
+zstd = "0.13"
+tar = "0.4"
+semver = "1"
+uuid = { version = "1", features = ["v4"] }
+getrandom = "0.2"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+signal-hook = "0.3"
+
+[dev-dependencies]
+tempfile = "3"
+minisign = "0.7"
+
+[profile.release]
+codegen-units = 1
+lto = true

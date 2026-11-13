@@ -1,0 +1,24 @@
+//! SnapOtter's desktop shell. `backend/mod.rs` is the OS boundary and
+//! `supervisor.rs` the setup and boot state machine; `app.rs` wires both into
+//! Tauri.
+
+pub mod app;
+pub mod backend;
+pub mod commands;
+pub mod config;
+pub mod diagnostics;
+pub mod download;
+pub mod extract;
+pub mod keys;
+pub mod launch_env;
+pub mod manifest;
+pub mod paths;
+pub mod ports;
+pub mod preflight;
+pub mod readiness;
+pub mod state;
+pub mod supervisor;
+pub mod token;
+pub mod webview;
+
+pub use app::run;

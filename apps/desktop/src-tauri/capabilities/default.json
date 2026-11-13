@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The bundled setup page only. The runtime's origin gets no capability (spec §3.2 control 6, A1 decision).",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}
