@@ -19,6 +19,7 @@ PACKAGES=(
   "apps/web/package.json"
   "apps/api/package.json"
   "apps/demo/package.json"
+  "apps/desktop/package.json"
   "apps/docs/package.json"
   "apps/landing/package.json"
   "packages/shared/package.json"

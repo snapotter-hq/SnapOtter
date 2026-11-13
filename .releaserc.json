@@ -34,6 +34,7 @@
           "apps/web/package.json",
           "apps/api/package.json",
           "apps/demo/package.json",
+          "apps/desktop/package.json",
           "apps/docs/package.json",
           "apps/landing/package.json",
           "apps/docs/**/guide/getting-started.md",
