@@ -24,6 +24,10 @@ const CHILD_PID_TIMEOUT: Duration = Duration::from_secs(20);
 /// killed too (--die-with-parent then takes the init down).
 const KILL_WAIT: Duration = Duration::from_secs(5);
 const POLL: Duration = Duration::from_millis(50);
+/// launch.env is written whole into a pipe before bwrap starts, so it must
+/// fit the pipe's buffer (64 KiB by default, less under a tight
+/// pipe-user-pages-soft) or the write blocks forever. A real one is a few KiB.
+const MAX_ENV_BYTES: usize = 32 * 1024;
 
 fn os_err(code: &'static str, e: io::Error) -> BackendError {
     BackendError::new(code, e.to_string())
@@ -152,10 +156,19 @@ pub fn spawn(
     pid_file: &Path,
 ) -> Result<LinuxHandle, BackendError> {
     let start_err = |e| os_err("sandbox_start_failed", e);
+    if env_sh.len() > MAX_ENV_BYTES {
+        return Err(BackendError::new(
+            "sandbox_start_failed",
+            format!(
+                "the launch environment is {} bytes, over the 32 KiB limit",
+                env_sh.len()
+            ),
+        ));
+    }
     let (status_r, status_w) = cloexec_pipe().map_err(start_err)?;
     let (env_r, env_w) = cloexec_pipe().map_err(start_err)?;
-    // A few KiB, far under a pipe's 64 KiB buffer, so this can't block before
-    // bwrap reads it. Dropping the File closes the write end.
+    // At most MAX_ENV_BYTES, so this can't block before bwrap reads it.
+    // Dropping the File closes the write end.
     File::from(env_w)
         .write_all(env_sh.as_bytes())
         .map_err(start_err)?;
@@ -662,5 +675,34 @@ mod tests {
             "only 0-2 (and bwrap's 3/4) belong in the sandbox: {fds:?}"
         );
         h.stop(Duration::from_secs(5)).unwrap();
+    }
+
+    #[test]
+    fn a_launch_env_over_32_kib_is_refused_before_bwrap_starts() {
+        let dir = tempfile::tempdir().unwrap();
+        let log = dir.path().join("runtime.log");
+        let e = spawn(
+            Path::new("/bin/sh"),
+            &["-c".into(), "echo ran".into()],
+            &"x".repeat(32 * 1024 + 1),
+            &log,
+            &dir.path().join("runtime.pid"),
+        )
+        .err()
+        .unwrap();
+        assert_eq!(e.code, "sandbox_start_failed");
+        assert!(e.detail.contains("32 KiB"), "{}", e.detail);
+        assert!(!fs::read_to_string(&log).unwrap_or_default().contains("ran"));
+        // At the limit it goes ahead (and /bin/true then reports no child).
+        let e = spawn(
+            Path::new("/bin/true"),
+            &[],
+            &"x".repeat(32 * 1024),
+            &log,
+            &dir.path().join("runtime.pid"),
+        )
+        .err()
+        .unwrap();
+        assert!(!e.detail.contains("32 KiB"), "{}", e.detail);
     }
 }
