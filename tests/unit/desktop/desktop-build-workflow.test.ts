@@ -15,6 +15,8 @@ interface Step {
 }
 
 interface Job {
+  "runs-on": string;
+  env?: Record<string, string>;
   permissions?: unknown;
   environment?: unknown;
   steps: Step[];
@@ -104,8 +106,9 @@ describe("desktop-build.yml", () => {
 
   // tauri-build refuses to compile while a bundle resource is missing, and
   // linux/bwrap is staged, not committed.
-  it("stages bwrap before any cargo step", () => {
+  it("stages bwrap before any cargo step on Linux", () => {
     for (const [name, job] of Object.entries(wf.jobs)) {
+      if (!job["runs-on"].startsWith("ubuntu-")) continue;
       const firstCargo = job.steps.findIndex((s) =>
         /\bcargo (clippy|test|build)\b/u.test(s.run ?? ""),
       );
@@ -148,5 +151,35 @@ describe("desktop-build.yml", () => {
     );
     const smoke = stepIndex(job, (s) => (s.run ?? "").includes("bwrap-boot-smoke.sh"));
     expect(install).toBeLessThan(smoke);
+  });
+
+  it("builds and checks the macOS .dmg on Apple Silicon", () => {
+    const job = wf.jobs.macos;
+    expect(job["runs-on"]).toMatch(/^macos-\d+$/u);
+    const page = stepIndex(job, (s) => s.run === "pnpm --filter @snapotter/desktop build");
+    const sidecars = stepIndex(job, (s) =>
+      (s.run ?? "").includes("apps/desktop/scripts/fetch-macos-sidecars.sh"),
+    );
+    const firstCargo = stepIndex(job, (s) => /\bcargo (clippy|test|build)\b/u.test(s.run ?? ""));
+    const tests = stepIndex(job, (s) => s.run === "cargo test --lib backend::macos");
+    const build = stepIndex(job, (s) =>
+      (s.run ?? "").includes("apps/desktop/scripts/build-macos.sh"),
+    );
+    // tauri-build refuses to compile while an externalBin or frontendDist is missing.
+    expect(page).toBeLessThan(firstCargo);
+    expect(sidecars).toBeLessThan(firstCargo);
+    expect(tests).toBeLessThan(build);
+  });
+
+  // Developer ID signing and notarization are the release workflow's, behind
+  // the owner's approval. Here the .dmg must stay ad hoc signed.
+  it("signs the macOS build ad hoc only", () => {
+    const job = wf.jobs.macos;
+    const envs = [job.env ?? {}, ...job.steps.map((s) => s.env ?? {})];
+    for (const env of envs) {
+      expect(Object.keys(env).filter((k) => /^(APPLE_|RELEASE$)/u.test(k))).toEqual([]);
+    }
+    const jobRuns = job.steps.map((s) => s.run ?? "").join("\n");
+    expect(jobRuns).not.toMatch(/\bRELEASE=1\b|notarytool|stapler|APPLE_SIGNING_IDENTITY/u);
   });
 });

@@ -1,13 +1,15 @@
 name: Desktop build
 
-# Unsigned Linux builds and the shell's Rust tests on PRs that touch the
-# desktop app or the boot scripts it runs, and a nightly boot smoke of an
-# exported runtime under the .deb's AppArmor profile (spec §8.2).
+# Unsigned Linux builds, an ad hoc signed macOS .dmg and the shell's Rust
+# tests on PRs that touch the desktop app or the boot scripts it runs, and a
+# nightly boot smoke of an exported runtime under the .deb's AppArmor profile
+# (spec §8.2).
 #
 # This repository is public, so no job uploads anything: an artifact holding
-# a .deb, AppImage or the smoke binary would publish an app that hasn't been
-# announced. No job reads a secret either, and plain pull_request (never
-# pull_request_target) gives fork PRs a read-only token and no secrets.
+# a .deb, AppImage, .dmg or the smoke binary would publish an app that
+# hasn't been announced. No job reads a secret either, and plain
+# pull_request (never pull_request_target) gives fork PRs a read-only token
+# and no secrets.
 
 on:
   pull_request:
@@ -175,3 +177,39 @@ jobs:
         run: |
           bash apps/desktop/scripts/bwrap-boot-smoke.sh \
             "$RUNNER_TEMP/rt/0.0.0-r1/snapotter-runtime-0.0.0-r1-linux-amd64.tar.zst" 0.0.0-r1 "$GITHUB_WORKSPACE"
+
+  macos:
+    name: macOS app (arm64, ad hoc signed .dmg)
+    # Apple Silicon. The .dmg is ad hoc signed and stays on the runner;
+    # Developer ID signing and notarization belong to the release workflow.
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Rust toolchain (from rust-toolchain.toml)
+        working-directory: apps/desktop/src-tauri
+        run: rustup toolchain install && rustc --version
+      - name: Cargo cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            apps/desktop/src-tauri/target
+          key: desktop-cargo-${{ runner.os }}-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock', 'apps/desktop/src-tauri/rust-toolchain.toml') }}
+          restore-keys: desktop-cargo-${{ runner.os }}-
+      - name: Build the setup page
+        run: pnpm --filter @snapotter/desktop build
+      - name: Fetch vfkit and gvproxy (tauri-build wants every external binary to exist)
+        run: sh apps/desktop/scripts/fetch-macos-sidecars.sh
+      - name: Lint the macOS-only code
+        working-directory: apps/desktop/src-tauri
+        run: cargo clippy --all-targets -- -D warnings
+      - name: macOS backend unit tests
+        working-directory: apps/desktop/src-tauri
+        run: cargo test --lib backend::macos
+      - name: Build and check the test .dmg (fails on test hooks, a missing entitlement or backdrop)
+        run: bash apps/desktop/scripts/build-macos.sh "$RUNNER_TEMP/dist-macos"
