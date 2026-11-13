@@ -565,7 +565,9 @@ def first():
     check("the runtime came from the loopback server", f"/{rv}/runtime-manifest.json.sig" in serve)
     check_resumed(serve, rv)
     rlog = runtime_log()
-    check("the guest served the session exchange", "/__desktop/session" in rlog)
+    # The session route logs nothing by design (desktop-guard.ts keeps the
+    # token out of the log), so the page load it redirects to stands in.
+    check("the window loaded the app from the guest", '"url":"/"' in rlog)
     check("the window called the API with its cookie", '"url":"/api/v1/' in rlog)
     cfg = shell_cfg()
     check("the session file names the saved port", cfg.get("port") == port, f"{cfg.get('port')} vs {port}")

@@ -160,17 +160,25 @@ function run(argv) {
     case "choose": {
       // NSOpenPanel: a sheet on the window or a window of its own. Go-to-folder
       // (Cmd+Shift+G) takes a path; Return goes there, then Return opens. With
-      // "all", the path is a folder and Cmd+A selects everything in it. The
+      // "all", the path is a folder and every file in it is selected. The
       // panel selects asynchronously, and a Return before it has the file
       // opens nothing, so each step waits for the panel to show its result.
-      const p = proc();
-      p.frontmost = true;
-      const panelUp = () => p.windows[0].sheets.length > 0 || p.windows.length > 1;
+      // State comes from the AX API: System Events took seconds per query
+      // here, long enough to miss the go-to field entirely.
+      proc().frontmost = true;
+      const windows = () => list(axAttr(appElement(), "AXWindows"));
+      const panelUp = () => {
+        const wins = windows();
+        return (
+          wins.length > 1 ||
+          wins.some((w) => list(axAttr(w, "AXChildren")).some((c) => role(c) === "AXSheet"))
+        );
+      };
       if (!until(15, panelUp)) throw new Error("no open panel");
       let path = rest[0].replace(/\/+$/, "");
       // With "all", go to the folder's first file instead: going to the
-      // folder leaves focus on its parent's column, where Cmd+A would select
-      // the folder's siblings.
+      // folder leaves focus on its parent's column, among the folder's
+      // siblings.
       let want = [path.split("/").pop()];
       if (rest[1] === "all") {
         const items =
@@ -182,8 +190,11 @@ function run(argv) {
         path = `${path}/${want[0]}`;
       }
       const focusedValue = () => {
-        const f = p.attributes.byName("AXFocusedUIElement").value();
-        return f && FIELDS.test(f.role()) ? String(f.value()) : null;
+        const ref = axAttr(appElement(), "AXFocusedUIElement");
+        if (!ref) return null;
+        // A lone element ref has to pass through an NSArray to be usable.
+        const f = $.NSArray.arrayWithObject(ObjC.castRefToObject(ref)).objectAtIndex(0);
+        return FIELDS.test(role(f)) ? text(axAttr(f, "AXValue")) : null;
       };
       se.keystroke("g", { using: ["command down", "shift down"] });
       if (!until(5, () => focusedValue() !== null))
@@ -192,28 +203,34 @@ function run(argv) {
       se.keystroke(path);
       if (!until(5, () => focusedValue() === path))
         throw new Error(`go-to-folder field doesn't hold ${path}`);
-      se.keyCode(36);
-      if (!until(5, () => focusedValue() === null)) throw new Error("go-to-folder didn't close");
-      // The panel's file browser lists names as text fields and marks the
-      // chosen ones selected.
+      // A Return while the field is still filling its suggestion list can be
+      // dropped, so press again until the field closes.
+      let closed = false;
+      for (let i = 0; i < 3 && !closed; i++) {
+        se.keyCode(36);
+        closed = Boolean(until(3, () => focusedValue() === null));
+      }
+      if (!closed) throw new Error("go-to-folder didn't close");
+      // Focus is now on the panel's file list; its selected rows hold the
+      // names. (Walking the whole panel is slow: column view lists every
+      // folder up the path.)
       const selectedNames = () => {
         const names = new Set();
-        for (const win of list(axAttr(appElement(), "AXWindows"))) {
-          // The app's own window is hundreds of web elements; only the panel counts.
-          if (text(axAttr(win, "AXTitle")).startsWith("SnapOtter")) continue;
-          const walk = (el) => {
-            if (role(el) === "AXTextField" && text(axAttr(el, "AXSelected")) === "true") {
-              names.add(text(axAttr(el, "AXValue")));
-            }
-            for (const kid of list(axAttr(el, "AXChildren"))) walk(kid);
-          };
-          walk(win);
+        const ref = axAttr(appElement(), "AXFocusedUIElement");
+        if (!ref) return names;
+        const focused = $.NSArray.arrayWithObject(ObjC.castRefToObject(ref)).objectAtIndex(0);
+        for (const row of list(axAttr(focused, "AXSelectedChildren"))) {
+          for (const kid of list(axAttr(row, "AXChildren"))) {
+            if (role(kid) === "AXTextField") names.add(text(axAttr(kid, "AXValue")));
+          }
         }
         return names;
       };
       if (!until(15, () => selectedNames().has(want[0])))
         throw new Error(`the open panel never selected ${want[0]}`);
-      if (rest[1] === "all") se.keystroke("a", { using: ["command down"] });
+      // Cmd+A does nothing in the panel's list; Shift+Down extends the
+      // selection one row at a time (the list is sorted by name, like want).
+      for (let i = 1; i < want.length; i++) se.keyCode(125, { using: ["shift down"] });
       if (!until(15, () => want.every((n) => selectedNames().has(n)))) {
         throw new Error(`the open panel never selected ${want.join(", ")}`);
       }
