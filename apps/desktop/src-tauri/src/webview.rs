@@ -3,6 +3,7 @@
 //! origin; any other web page opens in the system browser.
 
 use std::collections::HashSet;
+use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
@@ -16,10 +17,15 @@ pub enum NavDecision {
 }
 
 /// The bundled page's origin: tauri://localhost on Linux and macOS,
-/// http://tauri.localhost on Windows.
+/// http://tauri.localhost on Windows. Each OS trusts only its own, so on
+/// Linux and macOS a page at http://tauri.localhost (which DNS could point
+/// anywhere) is just another web page.
 pub fn is_bundled_page(url: &Url) -> bool {
-    url.scheme() == "tauri"
-        || (matches!(url.scheme(), "http" | "https") && url.host_str() == Some("tauri.localhost"))
+    match url.scheme() {
+        "tauri" => url.host_str() == Some("localhost"),
+        "http" | "https" => cfg!(windows) && url.host_str() == Some("tauri.localhost"),
+        _ => false,
+    }
 }
 
 fn is_app_origin(url: &Url, app_port: Option<u16>) -> bool {
@@ -47,25 +53,96 @@ pub fn classify_navigation(url: &Url, app_port: Option<u16>) -> NavDecision {
     }
 }
 
+/// Stem bytes kept from a long name. With an extension of at most
+/// `MAX_EXTENSION_BYTES` the result stays inside the 255-byte name limit of
+/// ext4, APFS and NTFS, with room for a " (n)" suffix.
+const MAX_STEM_BYTES: usize = 200;
+const MAX_EXTENSION_BYTES: usize = 40;
+
+/// Unicode format characters (category Cf) that render as nothing: a
+/// right-to-left override makes `invoice\u{202E}gpj.exe` display as
+/// `invoiceexe.jpg`.
+fn is_invisible_format(c: char) -> bool {
+    matches!(
+        c,
+        '\u{00AD}'
+            | '\u{061C}'
+            | '\u{180E}'
+            | '\u{200B}'..='\u{200F}'
+            | '\u{202A}'..='\u{202E}'
+            | '\u{2060}'..='\u{2064}'
+            | '\u{2066}'..='\u{206F}'
+            | '\u{FEFF}'
+            | '\u{FFF9}'..='\u{FFFB}'
+    )
+}
+
+/// Windows opens a device instead of a file for these names, with or without
+/// an extension, in any case.
+fn is_reserved_windows_name(name: &str) -> bool {
+    let base = name.split('.').next().unwrap_or("").trim_end();
+    let upper = base.to_ascii_uppercase();
+    match upper.as_str() {
+        "CON" | "PRN" | "AUX" | "NUL" => true,
+        _ => {
+            let b = upper.as_bytes();
+            b.len() == 4
+                && (upper.starts_with("COM") || upper.starts_with("LPT"))
+                && (b'1'..=b'9').contains(&b[3])
+        }
+    }
+}
+
+fn trim_dots_and_spaces(s: &str) -> &str {
+    s.trim_matches(|c: char| c == '.' || c.is_whitespace())
+}
+
+/// The longest prefix of `s` of at most `max` bytes that ends on a char
+/// boundary.
+fn cut_to_bytes(s: &str, max: usize) -> &str {
+    if s.len() <= max {
+        return s;
+    }
+    let mut end = max;
+    while !s.is_char_boundary(end) {
+        end -= 1;
+    }
+    &s[..end]
+}
+
 /// The last path component of a server-suggested name, with characters no
-/// desktop file system accepts replaced, and at most 200 characters.
+/// desktop file system accepts (and invisible ones that disguise a name)
+/// replaced, Windows device names defused, and a stem of at most 200 bytes.
 pub fn sanitize_file_name(suggested: &str) -> String {
     let last = suggested.rsplit(['/', '\\']).next().unwrap_or("");
     let cleaned: String = last
         .chars()
         .map(|c| {
-            if c.is_control() || matches!(c, ':' | '*' | '?' | '"' | '<' | '>' | '|') {
+            if c.is_control()
+                || is_invisible_format(c)
+                || matches!(c, ':' | '*' | '?' | '"' | '<' | '>' | '|')
+            {
                 '_'
             } else {
                 c
             }
         })
         .collect();
-    let trimmed = cleaned.trim_matches(|c: char| c == '.' || c.is_whitespace());
+    let trimmed = trim_dots_and_spaces(&cleaned);
     if trimmed.is_empty() {
         return "download".to_string();
     }
-    trimmed.chars().take(200).collect()
+    let (stem, ext) = match trimmed.rfind('.') {
+        Some(dot) if trimmed.len() - dot <= MAX_EXTENSION_BYTES => trimmed.split_at(dot),
+        _ => (trimmed, ""),
+    };
+    let stem = trim_dots_and_spaces(cut_to_bytes(stem, MAX_STEM_BYTES));
+    let name = format!("{stem}{ext}");
+    if is_reserved_windows_name(&name) {
+        format!("_{name}")
+    } else {
+        name
+    }
 }
 
 fn numbered(name: &str, n: u32) -> String {
@@ -88,7 +165,9 @@ impl DownloadNamer {
         let mut reserved = self.reserved.lock().unwrap();
         let mut candidate = dir.join(&name);
         let mut n = 1;
-        while candidate.exists() || reserved.contains(&candidate) {
+        // symlink_metadata, so a dangling link (which exists() reports as
+        // absent) still counts as taken.
+        while fs::symlink_metadata(&candidate).is_ok() || reserved.contains(&candidate) {
             candidate = dir.join(numbered(&name, n));
             n += 1;
         }
@@ -116,10 +195,6 @@ mod tests {
             NavDecision::Allow
         );
         assert_eq!(
-            classify_navigation(&u("http://tauri.localhost/index.html"), None),
-            NavDecision::Allow
-        );
-        assert_eq!(
             classify_navigation(
                 &u("http://127.0.0.1:1349/__desktop/session?t=x"),
                 Some(1349)
@@ -137,6 +212,31 @@ mod tests {
         assert_eq!(
             classify_navigation(&u("blob:http://127.0.0.1:1349/2f1c"), Some(1349)),
             NavDecision::Allow
+        );
+    }
+
+    #[test]
+    fn the_windows_bundled_origin_is_only_trusted_on_windows() {
+        let expected = if cfg!(windows) {
+            NavDecision::Allow
+        } else {
+            NavDecision::OpenExternally
+        };
+        assert_eq!(
+            classify_navigation(&u("http://tauri.localhost/index.html"), None),
+            expected
+        );
+        assert_eq!(
+            classify_navigation(&u("https://tauri.localhost/index.html"), None),
+            expected
+        );
+    }
+
+    #[test]
+    fn a_tauri_url_on_another_host_is_refused() {
+        assert_eq!(
+            classify_navigation(&u("tauri://evil.example/index.html"), Some(1349)),
+            NavDecision::Deny
         );
     }
 
@@ -189,7 +289,56 @@ mod tests {
         assert_eq!(sanitize_file_name(".."), "download");
         assert_eq!(sanitize_file_name("  .hidden. "), "hidden");
         assert_eq!(sanitize_file_name(""), "download");
-        assert_eq!(sanitize_file_name(&"x".repeat(300)).chars().count(), 200);
+        assert_eq!(sanitize_file_name(&"x".repeat(300)).len(), 200);
+    }
+
+    #[test]
+    fn long_multibyte_names_fit_in_255_bytes_and_keep_the_extension() {
+        for unit in ["\u{6F22}", "\u{1F600}", "a\u{1F600}"] {
+            let name = sanitize_file_name(&format!("{}.png", unit.repeat(300)));
+            assert!(name.len() <= 255, "{} bytes", name.len());
+            assert!(name.ends_with(".png"), "{name}");
+            assert!(name.len() > 150, "{} bytes", name.len());
+        }
+    }
+
+    #[test]
+    fn truncation_never_leaves_a_trailing_dot_or_space() {
+        let name = sanitize_file_name(&format!("{}{}.png", "x".repeat(199), ". ".repeat(20)));
+        assert_eq!(name, format!("{}.png", "x".repeat(199)));
+    }
+
+    #[test]
+    fn invisible_format_characters_are_replaced() {
+        assert_eq!(
+            sanitize_file_name("invoice\u{202E}gpj.exe"),
+            "invoice_gpj.exe"
+        );
+        for c in [
+            '\u{200B}', '\u{200F}', '\u{202A}', '\u{2060}', '\u{2064}', '\u{2066}', '\u{2069}',
+            '\u{FEFF}',
+        ] {
+            assert_eq!(
+                sanitize_file_name(&format!("a{c}b.txt")),
+                "a_b.txt",
+                "{:X}",
+                c as u32
+            );
+        }
+    }
+
+    #[test]
+    fn reserved_windows_device_names_are_prefixed() {
+        for name in [
+            "CON", "con", "PRN", "AUX", "NUL", "COM1", "com9", "LPT1", "LPT9",
+        ] {
+            assert_eq!(sanitize_file_name(name), format!("_{name}"));
+        }
+        assert_eq!(sanitize_file_name("CON.txt"), "_CON.txt");
+        assert_eq!(sanitize_file_name("nul.tar.gz"), "_nul.tar.gz");
+        assert_eq!(sanitize_file_name("console.txt"), "console.txt");
+        assert_eq!(sanitize_file_name("COM0"), "COM0");
+        assert_eq!(sanitize_file_name("COM10"), "COM10");
     }
 
     #[test]
@@ -209,6 +358,18 @@ mod tests {
         assert_eq!(
             namer.reserve(dir.path(), "archive"),
             dir.path().join("archive")
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_dangling_symlink_counts_as_taken() {
+        let dir = tempfile::tempdir().unwrap();
+        std::os::unix::fs::symlink(dir.path().join("missing"), dir.path().join("out.png")).unwrap();
+        let namer = DownloadNamer::default();
+        assert_eq!(
+            namer.reserve(dir.path(), "out.png"),
+            dir.path().join("out (1).png")
         );
     }
 }
