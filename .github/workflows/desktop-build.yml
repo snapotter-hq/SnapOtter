@@ -1,0 +1,177 @@
+name: Desktop build
+
+# Unsigned Linux builds and the shell's Rust tests on PRs that touch the
+# desktop app or the boot scripts it runs, and a nightly boot smoke of an
+# exported runtime under the .deb's AppArmor profile (spec §8.2).
+#
+# This repository is public, so no job uploads anything: an artifact holding
+# a .deb, AppImage or the smoke binary would publish an app that hasn't been
+# announced. No job reads a secret either, and plain pull_request (never
+# pull_request_target) gives fork PRs a read-only token and no secrets.
+
+on:
+  pull_request:
+    paths:
+      - "apps/desktop/**"
+      - "docker/desktop/**"
+      - "docker/embedded-lib.sh"
+      - "docker/entrypoint-lib.sh"
+      - "docker/s6/**"
+      - "packages/shared/src/i18n/**"
+      - "scripts/desktop/**"
+      - ".github/workflows/desktop-build.yml"
+  schedule:
+    - cron: "41 4 * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  linux-shell:
+    name: Linux shell (Rust tests, .deb, AppImage)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tauri's Linux build dependencies and bubblewrap
+        uses: ./.github/actions/apt-install
+        with:
+          packages: libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev bubblewrap
+      - uses: ./.github/actions/setup
+      - name: Rust toolchain (from rust-toolchain.toml)
+        working-directory: apps/desktop/src-tauri
+        # With no argument, rustup installs the toolchain the file names.
+        run: rustup toolchain install && rustc --version
+      - name: Cargo cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            apps/desktop/src-tauri/target
+          key: desktop-cargo-${{ runner.os }}-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock', 'apps/desktop/src-tauri/rust-toolchain.toml') }}
+          restore-keys: desktop-cargo-${{ runner.os }}-
+      - name: Build the setup page
+        run: pnpm --filter @snapotter/desktop build
+      - name: Stage bwrap (tauri-build wants every bundle resource to exist)
+        run: bash apps/desktop/scripts/stage-bwrap.sh
+      - name: Format and lint
+        working-directory: apps/desktop/src-tauri
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+      - name: The .deb's bwrap and AppArmor profile
+        run: sudo bash apps/desktop/scripts/ci-install-bwrap.sh
+      - name: Rust tests
+        working-directory: apps/desktop/src-tauri
+        # Under CI the real-sandbox tests fail instead of skipping when this
+        # is unset, so they can't pass without running.
+        env:
+          SNAPOTTER_TEST_BWRAP: /usr/lib/snapotter/bwrap
+        run: cargo test
+      - name: Bundles (static AppImage runtime and no test hooks are checked inside)
+        run: bash apps/desktop/scripts/build-linux.sh
+
+  manifest-cross-check:
+    name: Manifest check agrees with the reference verifier
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tauri's Linux build dependencies and bubblewrap
+        uses: ./.github/actions/apt-install
+        with:
+          packages: libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev bubblewrap
+      - uses: ./.github/actions/setup
+      - name: Rust toolchain (from rust-toolchain.toml)
+        working-directory: apps/desktop/src-tauri
+        run: rustup toolchain install && rustc --version
+      - name: Cargo cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            apps/desktop/src-tauri/target
+          key: desktop-cargo-${{ runner.os }}-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock', 'apps/desktop/src-tauri/rust-toolchain.toml') }}
+          restore-keys: desktop-cargo-${{ runner.os }}-
+      - name: Build the setup page
+        run: pnpm --filter @snapotter/desktop build
+      - name: Stage bwrap (tauri-build wants every bundle resource to exist)
+        run: bash apps/desktop/scripts/stage-bwrap.sh
+      - name: The signer from its lockfile
+        run: npm ci --prefix docker/desktop/signer --ignore-scripts --no-audit --no-fund
+      - name: Signed cases and the reference verdicts (throwaway key, made and deleted here)
+        run: node apps/desktop/scripts/manifest-cross-check.mjs "$RUNNER_TEMP/manifest-cross-check"
+      - name: The shell's verdicts
+        working-directory: apps/desktop/src-tauri
+        run: |
+          SNAPOTTER_MANIFEST_CROSS_CHECK_DIR="$RUNNER_TEMP/manifest-cross-check" \
+            cargo test --lib manifest::tests::agrees_with_the_reference_verifier -- --ignored --exact
+
+  linux-boot-smoke:
+    name: Linux runtime boot smoke (bwrap)
+    needs: linux-shell
+    # Every night, on demand, and on PRs (the path filter above already
+    # limits PRs to desktop and boot-script changes). The smoke binary is
+    # built here rather than passed from linux-shell, since an artifact
+    # would be public.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Free runner disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo docker image prune -af || true
+          df -h /
+      - name: Tauri's Linux build dependencies, bubblewrap and zstd
+        uses: ./.github/actions/apt-install
+        with:
+          packages: libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev bubblewrap zstd
+      - uses: ./.github/actions/setup
+      - name: Rust toolchain (from rust-toolchain.toml)
+        working-directory: apps/desktop/src-tauri
+        run: rustup toolchain install && rustc --version
+      - name: Cargo cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            apps/desktop/src-tauri/target
+          key: desktop-cargo-${{ runner.os }}-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock', 'apps/desktop/src-tauri/rust-toolchain.toml') }}
+          restore-keys: desktop-cargo-${{ runner.os }}-
+      - name: Build the setup page
+        run: pnpm --filter @snapotter/desktop build
+      - name: Stage bwrap (tauri-build wants every bundle resource to exist)
+        run: bash apps/desktop/scripts/stage-bwrap.sh
+      - name: The boot-smoke binary
+        working-directory: apps/desktop/src-tauri
+        run: cargo build --release --example runtime-smoke
+      - name: The .deb's bwrap and AppArmor profile
+        run: sudo bash apps/desktop/scripts/ci-install-bwrap.sh
+      - name: A test runtime from this tree (Plan 2's fleet method)
+        run: |
+          bash docker/desktop/build-test-image.sh amd64 snapotter-desktop-test:amd64
+          SNAPOTTER_NO_PULL=1 bash docker/desktop/build-runtime.sh linux-amd64 snapotter-desktop-test:amd64 0.0.0-r1 "$RUNNER_TEMP/rt"
+          docker image rm snapotter-desktop-test:amd64
+          df -h /
+      - name: Boot smoke
+        env:
+          SMOKE_BIN: ${{ github.workspace }}/apps/desktop/src-tauri/target/release/examples/runtime-smoke
+        run: |
+          bash apps/desktop/scripts/bwrap-boot-smoke.sh \
+            "$RUNNER_TEMP/rt/0.0.0-r1/snapotter-runtime-0.0.0-r1-linux-amd64.tar.zst" 0.0.0-r1 "$GITHUB_WORKSPACE"

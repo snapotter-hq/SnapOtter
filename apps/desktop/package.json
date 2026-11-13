@@ -1,13 +1,13 @@
 {
   "name": "@snapotter/desktop",
-  "version": "0.1.0",
+  "version": "2.3.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --config ui/vite.config.ts",
     "build": "vite build --config ui/vite.config.ts",
     "typecheck": "tsc -p ui/tsconfig.json --noEmit",
-    "lint": "biome check ui/src ui/vite.config.ts",
+    "lint": "biome check ui/src ui/vite.config.ts e2e",
     "tauri": "tauri"
   },
   "dependencies": {
