@@ -14,6 +14,7 @@ const SH_FILES = [
   `${SHIMS}/halt`,
   `${GUEST}/vm-init.sh`,
   `${GUEST}/launch-env.sh`,
+  `${GUEST}/disks.sh`,
   "docker/desktop/kernel/pins.sh",
   "docker/desktop/kernel/build-initrd.sh",
 ];

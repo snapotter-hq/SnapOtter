@@ -30,9 +30,11 @@ debugfs -R "stat /dev/console" "$img" 2> /dev/null | grep -q 'Type: character sp
 for f in vm-init.sh vm-net.py stop_listener.py; do
   [ "$(mode_of "/opt/snapotter-vm/$f")" = "Mode: 0755" ] || fail "/opt/snapotter-vm/$f is not 0755"
 done
-# Sourced by vm-init.sh, never run, so it stays 0644.
-[ "$(mode_of /opt/snapotter-vm/launch-env.sh)" = "Mode: 0644" ] || fail "/opt/snapotter-vm/launch-env.sh is not 0644"
-for f in vm-init.sh vm-net.py stop_listener.py launch-env.sh; do
+# Sourced by vm-init.sh, never run, so they stay 0644.
+for f in launch-env.sh disks.sh; do
+  [ "$(mode_of "/opt/snapotter-vm/$f")" = "Mode: 0644" ] || fail "/opt/snapotter-vm/$f is not 0644"
+done
+for f in vm-init.sh vm-net.py stop_listener.py launch-env.sh disks.sh; do
   root_owned "/opt/snapotter-vm/$f" || fail "/opt/snapotter-vm/$f is not owned by root"
 done
 helpers=$(debugfs -R "ls -p /package/admin" "$img" 2> /dev/null | awk -F/ '$6 ~ /^s6-overlay-helpers-/ { print $6 }')

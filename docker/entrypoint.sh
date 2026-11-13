@@ -242,13 +242,13 @@ if [ "$(id -u)" = "0" ]; then
   # (Postgres refuses a foreign-owned PGDATA), so exclude it from the snapotter
   # sweep and chown it separately when it already exists.
   if [ -n "${EMBEDDED_MODE:-}" ]; then
-    find /data -mindepth 1 -maxdepth 1 ! -name postgres ! -path "$EMBEDDED_DB_SECRETS_DIR" -exec chown -R snapotter:snapotter {} + 2>&1 || \
+    chown_data_entries /data ! -name postgres ! -path "$EMBEDDED_DB_SECRETS_DIR" 2>&1 || \
       echo "WARNING: Could not fix /data permissions. Use named volumes to avoid this. See docs." >&2
     chown snapotter:snapotter /data 2>/dev/null || true
     chown -R snapotter:snapotter /tmp/workspace 2>&1 || true
     [ -d /data/postgres ] && chown -R postgres:postgres /data/postgres 2>/dev/null || true
   else
-    chown -R snapotter:snapotter /data /tmp/workspace 2>&1 || \
+    { chown snapotter:snapotter /data && chown_data_entries /data && chown -R snapotter:snapotter /tmp/workspace; } 2>&1 || \
       echo "WARNING: Could not fix volume permissions. Use named volumes (not Windows bind mounts) to avoid this. See docs for details." >&2
   fi
 

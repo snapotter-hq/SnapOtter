@@ -24,15 +24,8 @@ fail() {
   sleep 30
   exit 1
 }
-# vfkit's deviceId= is the virtio serial, so disks never depend on vda/vdb order.
-disk_by_serial() {
-  for b in /sys/block/vd*; do
-    [ "$(cat "$b/serial" 2> /dev/null)" = "$1" ] || continue
-    printf '/dev/%s\n' "${b##*/}"
-    return 0
-  done
-  return 1
-}
+# shellcheck source=disks.sh
+. "$VM/disks.sh"
 
 # 1. Pseudo filesystems. initramfs-tools already moved /proc, /sys, /dev and
 # /run onto the new root, so most of these are no-ops.
@@ -77,10 +70,10 @@ mount -t ext4 -o rw,noatime,nosuid,nodev,noinit_itable,discard "$data" /data || 
 
 # Swap on its own disk (swap.img), never a file in /data: entrypoint.sh's
 # ownership sweep would hand a swap file to the snapotter user. The size check
-# keeps a mixed-up serial from ever pointing mkswap at the library.
+# keeps a mixed-up serial from ever pointing mkswap at the library
+# (swap_disk_ok, disks.sh).
 if swap=$(disk_by_serial snapotter-swap); then
-  b=/sys/block/${swap#/dev/}
-  if [ "$(cat "$b/ro")" = 0 ] && [ "$(cat "$b/size")" -le 8388608 ]; then
+  if swap_disk_ok "$swap"; then
     if mkswap "$swap" > /dev/null && swapon --discard "$swap"; then
       say "swap on $swap"
     else
