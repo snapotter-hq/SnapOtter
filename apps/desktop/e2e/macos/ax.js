@@ -189,13 +189,37 @@ function run(argv) {
         if (want.length === 0) throw new Error(`${path} is empty`);
         path = `${path}/${want[0]}`;
       }
-      const focusedValue = () => {
+      // A lone element ref has to pass through an NSArray to be usable.
+      const element = (ref) =>
+        $.NSArray.arrayWithObject(ObjC.castRefToObject(ref)).objectAtIndex(0);
+      const focused = () => {
         const ref = axAttr(appElement(), "AXFocusedUIElement");
-        if (!ref) return null;
-        // A lone element ref has to pass through an NSArray to be usable.
-        const f = $.NSArray.arrayWithObject(ObjC.castRefToObject(ref)).objectAtIndex(0);
-        return FIELDS.test(role(f)) ? text(axAttr(f, "AXValue")) : null;
+        return ref ? element(ref) : null;
       };
+      const focusedValue = () => {
+        const f = focused();
+        return f && FIELDS.test(role(f)) ? text(axAttr(f, "AXValue")) : null;
+      };
+      // The panel can come up without keyboard focus, which stays on the
+      // page's upload button: keys would press that again. Raise the panel
+      // and wait for focus to move into it before typing anything.
+      const isPanel = (win) => !text(axAttr(win, "AXTitle")).startsWith("SnapOtter");
+      const panel = windows().find(isPanel);
+      if (panel) {
+        // AXRaise through System Events makes the panel key; the same action
+        // through the AX API raises it but leaves focus on the page.
+        for (const w of proc().windows()) {
+          if (!w.name().startsWith("SnapOtter")) w.actions.byName("AXRaise").perform();
+        }
+        // The panel's own elements report no AXWindow.
+        const inPanel = () => {
+          const f = focused();
+          if (!f) return false;
+          const win = axAttr(f, "AXWindow");
+          return !win || isPanel(element(win));
+        };
+        if (!until(10, inPanel)) throw new Error("the open panel never took keyboard focus");
+      }
       se.keystroke("g", { using: ["command down", "shift down"] });
       if (!until(5, () => focusedValue() !== null))
         throw new Error("go-to-folder field never took focus");
@@ -234,7 +258,23 @@ function run(argv) {
       if (!until(15, () => want.every((n) => selectedNames().has(n)))) {
         throw new Error(`the open panel never selected ${want.join(", ")}`);
       }
-      se.keyCode(36);
+      // Press the panel's OK button (AXIdentifier OKButton, "Open") rather
+      // than Return: a Return can land on the page's upload button instead.
+      const okButton = () => {
+        let hit = null;
+        const walk = (el) => {
+          if (hit) return;
+          const r = role(el);
+          if (/AXBrowser|AXOutline|AXList|AXTable/.test(r)) return;
+          if (r === "AXButton" && text(axAttr(el, "AXIdentifier")) === "OKButton") hit = el;
+          for (const kid of list(axAttr(el, "AXChildren"))) walk(kid);
+        };
+        for (const win of windows().filter(isPanel)) walk(win);
+        return hit && text(axAttr(hit, "AXEnabled")) === "true" ? hit : null;
+      };
+      const ok = until(15, okButton);
+      if (!ok) throw new Error("the open panel's Open button never enabled");
+      pressEl(ok);
       if (!until(15, () => !panelUp())) throw new Error("the open panel didn't close");
       return "chosen";
     }
