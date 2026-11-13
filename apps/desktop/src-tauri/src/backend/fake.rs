@@ -149,6 +149,16 @@ impl Backend for FakeBackend {
     fn start(&self, req: &BootRequest<'_>) -> Result<Box<dyn RuntimeHandle>, BackendError> {
         self.note(format!("start {} port={}", req.runtime_version, req.port));
         self.calls.lock().unwrap().last_env = Some(req.env.clone());
+        // A runtime that echoes its token, so tests can prove it's scrubbed.
+        if let Some(token) = req.env.get("SNAPOTTER_DESKTOP_TOKEN") {
+            use std::io::Write;
+            let mut log = std::fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(req.log_path)
+                .unwrap();
+            writeln!(log, "boot with token {token}").unwrap();
+        }
         let exit = match self.start {
             StartBehavior::Refuses => return Err(BackendError::new("sandbox_unavailable", "fake")),
             StartBehavior::Healthy => None,

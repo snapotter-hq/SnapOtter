@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type { FastifyBaseLogger } from "fastify";
 import pino from "pino";
 import { env } from "../config.js";
+import { logSerializers } from "./log-serializers.js";
 import { traceMixin } from "./log-trace-mixin.js";
 
 let instance: pino.Logger | undefined;
@@ -131,8 +132,10 @@ function forward(method: LogMethod): pino.LogFn {
  * (which installs spies with `defineProperty`) intercepts calls and restores
  * cleanly. Fastify only needs the seven methods to be functions; it builds its
  * own child from this and every request logger descends from that child.
+ * It reads `serializers` from here and merges them over its own, which is
+ * how the desktop session token stays out of request logs.
  */
-export const logger: FastifyBaseLogger = {
+const processLogger = {
   get level() {
     return real().level;
   },
@@ -147,4 +150,7 @@ export const logger: FastifyBaseLogger = {
   trace: forward("trace"),
   silent: forward("silent"),
   child: (bindings, options) => real().child(bindings, options),
-};
+  serializers: logSerializers,
+} satisfies FastifyBaseLogger & { serializers: typeof logSerializers };
+
+export const logger: FastifyBaseLogger = processLogger;

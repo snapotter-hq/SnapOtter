@@ -65,7 +65,7 @@ impl Scrubber {
     }
 
     pub fn scrub(&self, line: &str) -> String {
-        let mut out = line.to_string();
+        let mut out = mask_query_tokens(line);
         for s in &self.secrets {
             out = out.replace(s.as_str(), "<secret>");
         }
@@ -77,6 +77,36 @@ impl Scrubber {
         }
         out
     }
+}
+
+/// Replaces the hex value of every `?t=` or `&t=` with `<secret>`: the
+/// session URL carries the launch token, and a line logged under an earlier
+/// token than the one `with_secret` knows still has to lose it.
+fn mask_query_tokens(line: &str) -> String {
+    let b = line.as_bytes();
+    let mut out = String::with_capacity(line.len());
+    let mut copied = 0;
+    let mut i = 0;
+    while i + 3 < b.len() {
+        if (b[i] == b'?' || b[i] == b'&') && b[i + 1] == b't' && b[i + 2] == b'=' {
+            let start = i + 3;
+            let end = start
+                + b[start..]
+                    .iter()
+                    .take_while(|c| c.is_ascii_hexdigit())
+                    .count();
+            if end > start {
+                out.push_str(&line[copied..start]);
+                out.push_str("<secret>");
+                copied = end;
+                i = end;
+                continue;
+            }
+        }
+        i += 1;
+    }
+    out.push_str(&line[copied..]);
+    out
 }
 
 pub struct ReportInput<'a> {
@@ -151,6 +181,24 @@ mod tests {
         assert_eq!(
             Scrubber::new(None, Some("al".into())).scrub("all well"),
             "all well"
+        );
+    }
+
+    #[test]
+    fn session_urls_lose_their_token_even_without_the_secret() {
+        let s = Scrubber::new(None, None);
+        assert_eq!(
+            s.scrub("GET /__desktop/session?t=abcdef0123456789 200"),
+            "GET /__desktop/session?t=<secret> 200"
+        );
+        assert_eq!(
+            s.scrub("http://127.0.0.1:1349/x?a=1&t=00ff&t=9a"),
+            "http://127.0.0.1:1349/x?a=1&t=<secret>&t=<secret>"
+        );
+        // Only hex after ?t= or &t=; other words stay.
+        assert_eq!(
+            s.scrub("start t=abc ?t= &t=xyz at=ff"),
+            "start t=abc ?t= &t=xyz at=ff"
         );
     }
 

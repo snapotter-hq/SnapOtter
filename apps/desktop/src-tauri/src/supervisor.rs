@@ -270,6 +270,9 @@ pub struct Supervisor {
     handle: Option<Box<dyn RuntimeHandle>>,
     ports: Option<Ports>,
     session: Option<String>,
+    /// The token of the most recent boot, kept after the runtime stops so
+    /// its log lines can still be scrubbed of it.
+    last_session: Option<String>,
     last_disk_check: Instant,
     disk_warned: bool,
 }
@@ -293,6 +296,7 @@ impl Supervisor {
             handle: None,
             ports: None,
             session: None,
+            last_session: None,
             last_disk_check: Instant::now(),
             disk_warned: false,
         }
@@ -346,13 +350,23 @@ impl Supervisor {
         self.cancel.load(Ordering::SeqCst)
     }
 
+    /// What every log tail shown to the user goes through: home, user name,
+    /// and the last session token.
+    fn scrubber(&self) -> Scrubber {
+        let s = Scrubber::from_env();
+        match &self.last_session {
+            Some(t) => s.with_secret(t),
+            None => s,
+        }
+    }
+
     /// A failure while quitting is the quit's doing, so it shows nothing.
     fn fail(&mut self, stage: FailedStage, code: &str, detail: &str) {
         if self.quitting() {
             return;
         }
         self.log(&format!("failed {} {code}: {detail}", stage.as_str()));
-        let scrubber = Scrubber::from_env();
+        let scrubber = self.scrubber();
         let log_tail = tail_lines(&self.layout.runtime_log(), 30)
             .iter()
             .map(|l| scrubber.scrub(l))
@@ -653,6 +667,7 @@ impl Supervisor {
         }
 
         let session = token::new_session_token();
+        self.last_session = Some(session.clone());
         let env = launch_env::build(&LaunchInputs {
             ports: &ports,
             token: &session,
@@ -1032,6 +1047,42 @@ mod tests {
         assert!(
             matches!(f, ShellState::Failed { stage: FailedStage::VmBoot, ref code, .. } if code == "runtime_exited")
         );
+        quit(&r);
+    }
+
+    #[test]
+    fn a_failure_card_never_shows_the_session_token() {
+        let r = rig(
+            |b| b.start = StartBehavior::ExitsEarly(1),
+            |c| c.installed_runtime = Some(V.into()),
+            true,
+        );
+        let f = wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
+        let ShellState::Failed { log_tail, .. } = f else {
+            unreachable!()
+        };
+        let token = r.calls.lock().unwrap().last_env.clone().unwrap();
+        let token = token.get("SNAPOTTER_DESKTOP_TOKEN").unwrap().to_string();
+        assert!(
+            log_tail.iter().any(|l| l == "boot with token <secret>"),
+            "{log_tail:?}"
+        );
+        assert!(!log_tail.iter().any(|l| l.contains(&token)));
+        quit(&r);
+    }
+
+    #[test]
+    fn a_runtime_that_dies_later_keeps_its_token_off_the_card() {
+        let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), true);
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        *r.die.lock().unwrap() = Some(ExitStatus::Code(137));
+        let f = wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
+        let ShellState::Failed { log_tail, .. } = f else {
+            unreachable!()
+        };
+        let token = r.opened.lock().unwrap()[0].1.clone();
+        assert!(!log_tail.is_empty());
+        assert!(!log_tail.iter().any(|l| l.contains(&token)), "{log_tail:?}");
         quit(&r);
     }
 
