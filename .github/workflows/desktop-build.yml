@@ -40,10 +40,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Tauri's Linux build dependencies and bubblewrap
+      - name: Tauri's Linux build dependencies, bubblewrap and the GStreamer plugins the AppImage bundles
         uses: ./.github/actions/apt-install
         with:
-          packages: libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev bubblewrap
+          packages: libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev bubblewrap patchelf gstreamer1.0-plugins-base gstreamer1.0-plugins-good
       - uses: ./.github/actions/setup
       - name: Rust toolchain (from rust-toolchain.toml)
         working-directory: apps/desktop/src-tauri
