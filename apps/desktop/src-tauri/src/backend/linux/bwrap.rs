@@ -1,7 +1,8 @@
 //! The bubblewrap command line (spec §4.4 as spike A6 ran it, plus this
-//! plan's /tmp, --disable-userns and resolv.conf changes). Everything the
-//! shell picks per launch goes in the launch env through --ro-bind-data,
-//! never on this command line, which any local user can read in /proc.
+//! plan's /tmp, --disable-userns, --new-session and resolv.conf changes).
+//! Everything the shell picks per launch goes in the launch env through
+//! --ro-bind-data, never on this command line, which any local user can read
+//! in /proc.
 
 use std::ffi::OsString;
 use std::path::PathBuf;
@@ -100,6 +101,8 @@ pub fn bwrap_args(spec: &SandboxSpec) -> Vec<OsString> {
             dst.clone().into(),
         ]);
     }
+    // --new-session: setsid, so nothing in the sandbox can push input into
+    // the launching terminal with TIOCSTI (CVE-2017-5226).
     // --as-pid-1: the child-pid bwrap reports is then the init, which handles
     // SIGTERM. Without it the signal reaches bwrap's reaper and is dropped (A6).
     a.extend(os(&[
@@ -107,6 +110,7 @@ pub fn bwrap_args(spec: &SandboxSpec) -> Vec<OsString> {
         "--chdir",
         "/",
         "--die-with-parent",
+        "--new-session",
         "--as-pid-1",
     ]));
     a.extend([OsString::from("--json-status-fd"), fd(STATUS_FD)]);
@@ -185,12 +189,21 @@ mod tests {
             "--chdir",
             "/",
             "--die-with-parent",
+            "--new-session",
             "--as-pid-1",
             "--json-status-fd",
             "3",
             "/usr/local/bin/desktop-linux-init.sh",
         ];
         assert_eq!(got, want);
+    }
+
+    /// TIOCSTI (CVE-2017-5226): without a new session, the sandbox can push
+    /// keystrokes into the terminal that launched the shell.
+    #[test]
+    fn the_sandbox_gets_its_own_session() {
+        let got = strings(&bwrap_args(&spec(vec![], vec![])));
+        assert!(got.iter().any(|a| a == "--new-session"));
     }
 
     #[test]
