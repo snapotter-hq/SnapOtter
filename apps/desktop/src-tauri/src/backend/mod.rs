@@ -293,7 +293,11 @@ pub fn create(ctx: BackendContext) -> Result<Box<dyn Backend>, BackendError> {
     {
         Ok(Box::new(linux::LinuxBackend::new(ctx)))
     }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(target_os = "macos")]
+    {
+        Ok(Box::new(macos::adapter::MacBackend::new(ctx)?))
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
     {
         let _ = ctx;
         Err(BackendError::new(

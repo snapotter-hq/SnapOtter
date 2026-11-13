@@ -490,7 +490,7 @@ fn backend_log(layout: &VmLayout, line: &str) {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::backend::macos::scratch_dir;
     use crate::manifest::{Artifact, Platform, Role};
@@ -504,7 +504,7 @@ mod tests {
     /// Stands in for gvproxy: records what it was given, opens both sockets
     /// and answers the forward request (500 when gvproxy.mode says "refuse").
     /// Everything goes beside the script: the sidecars get no environment.
-    const FAKE_GVPROXY: &str = r#"#!/usr/bin/python3 -I
+    pub(crate) const FAKE_GVPROXY: &str = r#"#!/usr/bin/python3 -I
 import json, os, socket, sys, urllib.parse
 here = os.path.dirname(os.path.abspath(sys.argv[0]))
 a = sys.argv[1:]
@@ -552,7 +552,7 @@ while True:
     /// Stands in for vfkit: records its arguments and the env disk, answers
     /// control lines on control.sock (exiting on "stop" unless vfkit.mode says
     /// "ignore-stop"), and exits on any request to its REST socket (HardStop).
-    const FAKE_VFKIT: &str = r#"#!/usr/bin/python3 -I
+    pub(crate) const FAKE_VFKIT: &str = r#"#!/usr/bin/python3 -I
 import json, os, socket, sys, threading, urllib.parse
 here = os.path.dirname(os.path.abspath(sys.argv[0]))
 a = sys.argv[1:]
