@@ -50,8 +50,11 @@ if mountpoint -q /run; then
 else
   mount -t tmpfs -o nosuid,nodev,mode=0755 run /run || fail "/run mount"
 fi
-mount -t tmpfs -o nosuid,nodev,mode=1777 tmp /tmp || fail "/tmp mount"
-say "root $(awk '$2 == "/" { print $1, $4 }' /proc/mounts)"
+# The root is attached read-only (spec 3.2 control 8). Check it's the disk the
+# Mac said, and that the attachment really is read-only.
+root=$(disk_by_serial snapotter-root) || fail "no disk with serial snapotter-root"
+[ "$(cat "/sys/block/${root#/dev/}/ro")" = 1 ] || fail "the root disk is attached read-write"
+say "root $root $(awk '$2 == "/" { print $4 }' /proc/mounts)"
 
 # 2. Data disk. Formatting needs the cmdline flag AND a disk with no
 # signature at all (blkid -p exit 2), so a stale flag can't wipe a library.
@@ -68,15 +71,33 @@ if on_cmdline snapotter.format_data=1; then
 fi
 # noinit_itable: zeroing inode tables in the background would fill the sparse
 # data.img on the Mac with zeros its holes already read back as.
-mount -t ext4 -o rw,noatime,nosuid,nodev,noinit_itable "$data" /data || fail "mount $data on /data"
-if [ ! -f /data/.swapfile ]; then
-  # A half-made swap file would pass the -f test on every later boot.
-  { fallocate -l 2G /data/.swapfile && chmod 600 /data/.swapfile && mkswap /data/.swapfile > /dev/null; } || {
-    rm -f /data/.swapfile
-    fail "swap file"
-  }
+# discard: deletes in the guest give space back to the Mac (A2 measured
+# discard_max_bytes > 0 on this disk; plan Task 13 checks the holes appear).
+mount -t ext4 -o rw,noatime,nosuid,nodev,noinit_itable,discard "$data" /data || fail "mount $data on /data"
+
+# Swap on its own disk (swap.img), never a file in /data: entrypoint.sh's
+# ownership sweep would hand a swap file to the snapotter user. The size check
+# keeps a mixed-up serial from ever pointing mkswap at the library.
+if swap=$(disk_by_serial snapotter-swap); then
+  b=/sys/block/${swap#/dev/}
+  if [ "$(cat "$b/ro")" = 0 ] && [ "$(cat "$b/size")" -le 8388608 ]; then
+    if mkswap "$swap" > /dev/null && swapon --discard "$swap"; then
+      say "swap on $swap"
+    else
+      say "WARNING: swap on $swap failed"
+    fi
+  else
+    say "WARNING: $swap isn't a small writable disk; no swap"
+  fi
+else
+  say "WARNING: no swap disk"
 fi
-swapon /data/.swapfile 2> /dev/null || say "WARNING: swapon failed"
+
+# /tmp on the data disk, emptied at every boot. A tmpfs would take tool
+# scratch space out of the VM's memory (spec 9, the /tmp item).
+rm -rf /data/.vm-tmp
+mkdir -m 1777 /data/.vm-tmp || fail "/data/.vm-tmp"
+mount --bind /data/.vm-tmp /tmp || fail "/tmp bind"
 
 # 3. Network for gvproxy: lo up, eth0 192.168.127.2/24, gateway and DNS .1.
 # The image has no ip, busybox or DHCP client, so the image's Python does it.
@@ -103,4 +124,9 @@ export S6_SYNC_DISKS=1
 python3 -I "$VM/stop_listener.py" &
 say "control listener pid $!"
 command -v entrypoint.sh > /dev/null || fail "no entrypoint.sh on PATH"
+# The kernel default (4096) made Redis cut maxclients to 4064 (A2); Docker
+# gives the same image 1048576.
+# shellcheck disable=SC3045 # dash, the image's sh, has ulimit -n
+ulimit -n 1048576 || say "WARNING: couldn't raise the open-file limit"
+say "exec entrypoint.sh"
 exec entrypoint.sh

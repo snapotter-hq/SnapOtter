@@ -153,6 +153,7 @@ boot() {
     --bootloader "linux,kernel=$VM/Image,initrd=$VM/initrd.img,cmdline=\"$CMDLINE $*\"" \
     --device "virtio-blk,path=$VM/rootfs.img,readonly,deviceId=snapotter-root" \
     --device "virtio-blk,path=$VM/data.img,deviceId=snapotter-data" \
+    --device "virtio-blk,path=$VM/swap.img,deviceId=snapotter-swap" \
     --device "virtio-blk,path=$VM/env.img,readonly,deviceId=snapotter-env" \
     --device "virtio-net,unixSocketPath=$RUN/net.sock,mac=5a:94:ef:e4:0c:ee" \
     --device "virtio-serial,logFilePath=$log/console.log" \
@@ -233,6 +234,7 @@ unpack "$dir/snapotter-runtime-$rv-macos-arm64-kernel.zst" -o "$VM/Image"
 unpack "$dir/snapotter-runtime-$rv-macos-arm64-initrd.zst" -o "$VM/initrd.img"
 root_sha=$(shasum -a 256 "$VM/rootfs.img" | cut -d ' ' -f 1)
 mkfile -n 256g "$VM/data.img" || { echo "could not create the data disk" >&2; exit 1; }
+mkfile -n 2g "$VM/swap.img" || { echo "could not create the swap disk" >&2; exit 1; }
 TOKEN=$(openssl rand -hex 32)
 [ ${#TOKEN} = 64 ] || { echo "could not make a token" >&2; exit 1; }
 (umask 077 && printf 'Cookie: snapotter-desktop=%s\n' "$TOKEN" > "$RUN/auth.header") || exit 1
