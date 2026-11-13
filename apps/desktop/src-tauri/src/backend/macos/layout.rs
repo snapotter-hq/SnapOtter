@@ -1,8 +1,11 @@
 //! Every path the macOS backend uses (spec 4.3). Everything lives under
 //! `<data root>/vm/`, which Time Machine skips as one folder. The core's own
 //! files (shell.json, logs/runtime.log, downloads/) sit beside it (Plan 3 §1.4).
+use sha2::{Digest, Sha256};
+use std::ffi::OsString;
 use std::fs;
 use std::io;
+use std::os::unix::ffi::{OsStrExt, OsStringExt};
 use std::os::unix::fs::{DirBuilderExt, MetadataExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 
@@ -19,17 +22,29 @@ pub struct VmLayout {
 
 impl VmLayout {
     pub fn new(data_root: &Path, uid: u32) -> Self {
+        Self::with_user_temp(data_root, uid, user_temp_dir().as_deref())
+    }
+
+    /// The run dir is `<root>/vm/run` when its sockets fit sun_path and need no
+    /// URL escaping. Otherwise it moves out, named by `root_key` so two data
+    /// roots (the app's and a fleet vmctl's) never share one and can't stop
+    /// each other's VM. The per-user temp dir comes first: it is 0700 and
+    /// owned by this user, so nobody else can plant the run dir, and the
+    /// 3-day /tmp cleaner doesn't sweep it. /tmp is the last resort;
+    /// ensure_private_dir refuses a run dir there unless it is a real
+    /// directory this user owns.
+    pub fn with_user_temp(data_root: &Path, uid: u32, user_temp: Option<&Path>) -> Self {
         let root = data_root.join("vm");
-        let preferred = root.join("run");
-        let run = if longest_socket_path(&preferred) <= SOCKET_PATH_MAX && url_path_safe(&preferred)
-        {
-            preferred
-        } else {
-            // Short enough for any socket name and needs no escaping.
-            // ensure_private_dir refuses it unless this user owns it, so
-            // another account can't plant it first.
-            PathBuf::from(format!("/tmp/snapotter-{uid}"))
-        };
+        let usable = |run: &Path| longest_socket_path(run) <= SOCKET_PATH_MAX && url_path_safe(run);
+        let key = root_key(data_root);
+        let run = [
+            Some(root.join("run")),
+            user_temp.map(|temp| temp.join(format!("snapotter-{key}"))),
+        ]
+        .into_iter()
+        .flatten()
+        .find(|run| usable(run))
+        .unwrap_or_else(|| PathBuf::from(format!("/tmp/snapotter-{uid}-{key}")));
         Self { root, run }
     }
 
@@ -104,6 +119,52 @@ impl VmLayout {
         }
         Ok(())
     }
+}
+
+/// The first 12 hex digits of the SHA-256 of the canonical data root. A root
+/// that doesn't exist yet is resolved through its deepest existing ancestor,
+/// so it keys the same before and after it is created.
+pub fn root_key(data_root: &Path) -> String {
+    let mut existing = data_root;
+    let mut tail = Vec::new();
+    let canonical = loop {
+        if let Ok(path) = fs::canonicalize(existing) {
+            break tail
+                .iter()
+                .rev()
+                .fold(path, |acc: PathBuf, part| acc.join(part));
+        }
+        match (existing.parent(), existing.file_name()) {
+            (Some(parent), Some(name)) => {
+                tail.push(name.to_owned());
+                existing = parent;
+            }
+            _ => break data_root.to_path_buf(),
+        }
+    };
+    let digest = Sha256::digest(canonical.as_os_str().as_bytes());
+    hex::encode(digest)[..12].to_string()
+}
+
+/// This user's private temp dir (/var/folders/.../T/), from
+/// confstr(_CS_DARWIN_USER_TEMP_DIR). None when it can't be read.
+pub fn user_temp_dir() -> Option<PathBuf> {
+    let mut buf = vec![0u8; 1024];
+    // SAFETY: the buffer is writable for its full length, and confstr writes at
+    // most that many bytes, NUL included.
+    let needed = unsafe {
+        libc::confstr(
+            libc::_CS_DARWIN_USER_TEMP_DIR,
+            buf.as_mut_ptr().cast(),
+            buf.len(),
+        )
+    };
+    if needed == 0 || needed > buf.len() {
+        return None;
+    }
+    buf.truncate(needed - 1);
+    let path = PathBuf::from(OsString::from_vec(buf));
+    path.is_absolute().then_some(path)
 }
 
 pub fn longest_socket_path(run: &Path) -> usize {
@@ -182,34 +243,89 @@ mod tests {
         unsafe { libc::getuid() }
     }
 
+    const TEMP: &str = "/var/folders/r_/fn3qxrwd0051rxs17c7cldp80000gn/T/";
+    const HOME_ROOT: &str = "/Users/sam/Library/Application Support/SnapOtter";
+
+    fn layout_in(root: &str, temp: Option<&str>) -> VmLayout {
+        VmLayout::with_user_temp(Path::new(root), 501, temp.map(Path::new))
+    }
+
     #[test]
-    fn a_normal_home_keeps_the_disks_under_vm_and_the_run_dir_in_tmp() {
-        let l = VmLayout::new(
-            Path::new("/Users/sam/Library/Application Support/SnapOtter"),
-            501,
-        );
-        assert_eq!(
-            l.root,
-            PathBuf::from("/Users/sam/Library/Application Support/SnapOtter/vm")
-        );
+    fn a_normal_home_keeps_the_disks_under_vm_and_the_run_dir_in_the_user_temp_dir() {
+        let l = layout_in(HOME_ROOT, Some(TEMP));
+        assert_eq!(l.root, PathBuf::from(format!("{HOME_ROOT}/vm")));
         // The space in "Application Support" would break vfkit's vsock socket.
-        assert_eq!(l.run, PathBuf::from("/tmp/snapotter-501"));
+        let key = root_key(Path::new(HOME_ROOT));
+        let run = PathBuf::from(format!("{TEMP}snapotter-{key}"));
+        assert_eq!(l.run, run);
         assert_eq!(
             l.rootfs("2.3.0-r1"),
             l.root.join("runtimes/2.3.0-r1/rootfs.img")
         );
         assert_eq!(l.data_img(), l.root.join("data.img"));
         assert_eq!(l.swap_img(), l.root.join("swap.img"));
-        assert_eq!(
-            l.socket("control.sock"),
-            PathBuf::from("/tmp/snapotter-501/control.sock")
+        assert_eq!(l.socket("control.sock"), run.join("control.sock"));
+        assert_eq!(l.env_img(), run.join("env.img"));
+    }
+
+    #[test]
+    fn the_root_key_is_12_hex_of_the_root_and_differs_per_root() {
+        let a = root_key(Path::new(HOME_ROOT));
+        assert_eq!(a.len(), 12);
+        assert!(a
+            .bytes()
+            .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase()));
+        assert_eq!(a, root_key(Path::new(HOME_ROOT)));
+        assert_ne!(a, root_key(Path::new("/Users/sam/Other SnapOtter")));
+        assert_ne!(
+            layout_in(HOME_ROOT, Some(TEMP)).run,
+            layout_in("/Users/sam/Other SnapOtter", Some(TEMP)).run
         );
-        assert_eq!(l.env_img(), PathBuf::from("/tmp/snapotter-501/env.img"));
+    }
+
+    #[test]
+    fn the_root_key_follows_symlinks_and_missing_tails() {
+        let base = scratch_dir("root-key");
+        fs::create_dir(base.join("real")).unwrap();
+        symlink(base.join("real"), base.join("link")).unwrap();
+        assert_eq!(
+            root_key(&base.join("link/Some Data")),
+            root_key(&base.join("real/Some Data"))
+        );
+        // A root that doesn't exist yet keys the same once it does.
+        let before = root_key(&base.join("real/later/deeper"));
+        fs::create_dir_all(base.join("real/later/deeper")).unwrap();
+        assert_eq!(before, root_key(&base.join("real/later/deeper")));
+    }
+
+    #[test]
+    fn without_a_usable_user_temp_dir_the_run_dir_is_per_root_in_tmp() {
+        let key = root_key(Path::new(HOME_ROOT));
+        let tmp = PathBuf::from(format!("/tmp/snapotter-501-{key}"));
+        assert_eq!(layout_in(HOME_ROOT, None).run, tmp);
+        // A temp dir Go would escape, or one too long for sun_path.
+        assert_eq!(layout_in(HOME_ROOT, Some("/var/fold ers/T/")).run, tmp);
+        let long = format!("/{}/", "t".repeat(70));
+        assert_eq!(layout_in(HOME_ROOT, Some(&long)).run, tmp);
+        assert_ne!(
+            layout_in("/Users/sam/Other SnapOtter", None).run,
+            tmp,
+            "two roots never share a /tmp run dir"
+        );
+    }
+
+    #[test]
+    fn this_macs_user_temp_dir_is_private_and_absolute() {
+        let temp = user_temp_dir().expect("confstr(_CS_DARWIN_USER_TEMP_DIR)");
+        assert!(temp.is_absolute(), "{}", temp.display());
+        let meta = fs::metadata(&temp).unwrap();
+        assert_eq!(meta.uid(), uid());
+        assert_eq!(meta.mode() & 0o077, 0);
     }
 
     #[test]
     fn a_root_without_escapable_bytes_keeps_run_under_vm() {
-        let l = VmLayout::new(Path::new("/Users/sam/SnapOtter"), 501);
+        let l = layout_in("/Users/sam/SnapOtter", Some(TEMP));
         assert_eq!(l.run, PathBuf::from("/Users/sam/SnapOtter/vm/run"));
         assert_eq!(l.socket("control.sock"), l.root.join("run/control.sock"));
     }
@@ -232,18 +348,19 @@ mod tests {
     }
 
     #[test]
-    fn sockets_move_to_tmp_exactly_when_they_would_not_fit() {
+    fn sockets_leave_vm_run_exactly_when_they_would_not_fit() {
         // The longest socket name is 12 bytes and run adds "/vm/run/" (8), so a
         // data root of 83 bytes gives a 103-byte path, the most sun_path takes.
         let fits = format!("/{}", "a".repeat(82));
         assert_eq!(
-            VmLayout::new(Path::new(&fits), 501).run,
+            layout_in(&fits, Some(TEMP)).run,
             PathBuf::from(format!("{fits}/vm/run"))
         );
         let too_long = format!("/{}", "a".repeat(83));
+        let key = root_key(Path::new(&too_long));
         assert_eq!(
-            VmLayout::new(Path::new(&too_long), 501).run,
-            PathBuf::from("/tmp/snapotter-501")
+            layout_in(&too_long, Some(TEMP)).run,
+            PathBuf::from(format!("{TEMP}snapotter-{key}"))
         );
     }
 

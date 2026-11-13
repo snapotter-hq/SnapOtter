@@ -9,7 +9,7 @@ use super::stop::{self, Pid, StopTimings, Stopped};
 use anyhow::{bail, Result};
 use std::fs;
 use std::io;
-use std::os::unix::fs::OpenOptionsExt;
+use std::os::unix::fs::{FileTypeExt, MetadataExt, OpenOptionsExt};
 use std::os::unix::io::AsRawFd;
 use std::path::Path;
 use std::process::Command;
@@ -175,19 +175,38 @@ pub fn end_pid(target: &Pid) {
     target.signal(libc::SIGKILL);
 }
 
-/// gvproxy refuses to start while net.sock exists; the token and env.img (which
-/// holds the session token) belong to one launch.
+/// gvproxy refuses to start while net.sock exists; the token, config, vmctl
+/// session and env.img (which holds the session token) belong to one launch,
+/// and vfkit leaves a vfkit-*.sock client socket per network device. Only
+/// regular files and sockets this user owns go: a symlink, a directory or
+/// someone else's file stays, so a planted link never redirects a removal.
 pub fn remove_run_files(layout: &VmLayout) {
-    for name in SOCKETS {
-        let _ = fs::remove_file(layout.socket(name));
-    }
-    for path in [
+    let mut paths: Vec<_> = SOCKETS.iter().map(|name| layout.socket(name)).collect();
+    paths.extend([
         layout.gvproxy_token(),
+        layout.gvproxy_config(),
         layout.env_img(),
         layout.vfkit_pidfile(),
         layout.gvproxy_pidfile(),
-    ] {
-        let _ = fs::remove_file(path);
+        layout.run.join("vmctl-session.json"),
+    ]);
+    if let Ok(entries) = fs::read_dir(&layout.run) {
+        paths.extend(entries.flatten().map(|e| e.path()).filter(|path| {
+            path.file_name()
+                .and_then(|name| name.to_str())
+                .is_some_and(|name| name.starts_with("vfkit-") && name.ends_with(".sock"))
+        }));
+    }
+    // SAFETY: getuid has no preconditions and can't fail.
+    let uid = unsafe { libc::getuid() };
+    for path in paths {
+        let Ok(meta) = fs::symlink_metadata(&path) else {
+            continue;
+        };
+        let kind = meta.file_type();
+        if (kind.is_file() || kind.is_socket()) && meta.uid() == uid {
+            let _ = fs::remove_file(path);
+        }
     }
 }
 
@@ -374,6 +393,62 @@ mod tests {
         ] {
             assert!(!path.exists(), "{} is still there", path.display());
         }
+    }
+
+    #[test]
+    fn remove_run_files_clears_every_launch_file_but_follows_no_link() {
+        let l = scratch_layout("stale-run-files");
+        let outside = scratch_dir("stale-run-files-outside");
+        fs::write(outside.join("precious"), "keep").unwrap();
+        fs::write(l.gvproxy_config(), "c").unwrap();
+        fs::write(l.run.join("vmctl-session.json"), "{}").unwrap();
+        fs::write(l.env_img(), "e").unwrap();
+        let _client =
+            std::os::unix::net::UnixDatagram::bind(l.run.join("vfkit-812-net.sock")).unwrap();
+        fs::write(l.run.join("vfkit-old.sock"), "").unwrap();
+        fs::create_dir(l.run.join("vfkit-dir.sock")).unwrap();
+        std::os::unix::fs::symlink(outside.join("precious"), l.run.join("vfkit-link.sock"))
+            .unwrap();
+        fs::write(l.run.join("keep.txt"), "k").unwrap();
+
+        remove_run_files(&l);
+
+        for name in [
+            "gvproxy.yaml",
+            "vmctl-session.json",
+            "env.img",
+            "vfkit-812-net.sock",
+            "vfkit-old.sock",
+        ] {
+            assert!(
+                fs::symlink_metadata(l.run.join(name)).is_err(),
+                "{name} is still there"
+            );
+        }
+        assert!(l.run.join("vfkit-dir.sock").is_dir());
+        assert!(fs::symlink_metadata(l.run.join("vfkit-link.sock"))
+            .unwrap()
+            .file_type()
+            .is_symlink());
+        assert_eq!(
+            fs::read_to_string(outside.join("precious")).unwrap(),
+            "keep"
+        );
+        assert!(l.run.join("keep.txt").exists());
+    }
+
+    #[test]
+    fn remove_run_files_leaves_a_symlinked_launch_file() {
+        let l = scratch_layout("stale-run-link");
+        let outside = scratch_dir("stale-run-link-outside");
+        fs::write(outside.join("precious"), "keep").unwrap();
+        std::os::unix::fs::symlink(outside.join("precious"), l.gvproxy_config()).unwrap();
+        remove_run_files(&l);
+        assert!(fs::symlink_metadata(l.gvproxy_config()).is_ok());
+        assert_eq!(
+            fs::read_to_string(outside.join("precious")).unwrap(),
+            "keep"
+        );
     }
 
     #[test]
