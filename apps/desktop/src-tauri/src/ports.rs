@@ -13,9 +13,21 @@ pub fn loopback_port_free(port: u16) -> bool {
     TcpListener::bind((Ipv4Addr::LOCALHOST, port)).is_ok()
 }
 
-/// A saved port we may reuse: unprivileged, so never 80.
+/// The Fetch standard's "bad ports": WebKit and Chromium refuse to load a
+/// page from any of them, so an app port here would show an error page.
+/// https://fetch.spec.whatwg.org/#port-blocking
+const FETCH_BAD_PORTS: &[u16] = &[
+    0, 1, 7, 9, 11, 13, 15, 17, 19, 20, 21, 22, 23, 25, 37, 42, 43, 53, 69, 77, 79, 87, 95, 101,
+    102, 103, 104, 109, 110, 111, 113, 115, 117, 119, 123, 135, 137, 139, 143, 161, 179, 389, 427,
+    465, 512, 513, 514, 515, 526, 530, 531, 532, 540, 548, 554, 556, 563, 587, 601, 636, 989, 990,
+    993, 995, 1719, 1720, 1723, 2049, 3659, 4045, 4190, 5060, 5061, 6000, 6566, 6665, 6666, 6667,
+    6668, 6669, 6679, 6697, 10080,
+];
+
+/// A saved port we may reuse: unprivileged (so never 80) and not one the
+/// browser blocks. The random range holds no blocked port.
 pub fn usable(port: u16) -> bool {
-    port >= 1024
+    port >= 1024 && !FETCH_BAD_PORTS.contains(&port)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -171,6 +183,20 @@ mod tests {
             panic!()
         };
         assert_eq!(p.app, 1349);
+    }
+
+    #[test]
+    fn ports_the_browser_refuses_to_load_are_never_reused() {
+        for port in [1719, 2049, 5060, 6000, 6666, 6697, 10080] {
+            assert!(!usable(port), "{port}");
+        }
+        assert!(usable(1349) && usable(6001) && usable(10081));
+        let mut r = seq(&[1, 2]);
+        let PortPlan::Ready(p) = plan((Some(6000), Some(10080), None), &|_| true, &mut r) else {
+            panic!()
+        };
+        assert_eq!(p.app, 1349);
+        assert_ne!(p.pg, 10080);
     }
 
     #[test]
