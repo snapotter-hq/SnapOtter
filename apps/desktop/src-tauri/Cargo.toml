@@ -25,6 +25,7 @@ fleet-test = []
 [build-dependencies]
 tauri-build = { version = "2.7", features = [] }
 serde_json = "1"
+base64 = "0.22"
 
 [dependencies]
 tauri = { version = "2.12", features = [] }

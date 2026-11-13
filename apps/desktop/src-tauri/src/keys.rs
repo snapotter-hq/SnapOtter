@@ -1,1 +1,241 @@
-//! Where the runtime comes from and which keys sign it.
+//! Where the runtime comes from and which keys sign it (plan §1.2 step 1).
+//! build.rs bakes the release values; a `fleet-test` build reads its own
+//! base, version and extra key at launch (plan §1.5). Code that reads a
+//! `SNAPOTTER_TEST_*` variable exists only in `fleet-test` items.
+
+include!(concat!(env!("OUT_DIR"), "/runtime_source.rs"));
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RuntimeSource {
+    pub base: String,
+    pub version: String,
+    /// Tauri-format public keys: current, next, then a fleet test key.
+    /// manifest::verify_signature picks the signer by key id.
+    pub pubkeys: Vec<String>,
+    pub allow_http: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SourceConfigError {
+    pub code: &'static str,
+    pub detail: String,
+}
+
+/// Compiled into fleet-test builds only; check-release-binary.sh fails a
+/// release bundle that contains it.
+#[cfg(feature = "fleet-test")]
+pub const FLEET_MARKER: Option<&str> = Some("snapotter-fleet-test-build");
+#[cfg(not(feature = "fleet-test"))]
+pub const FLEET_MARKER: Option<&str> = None;
+
+pub fn window_title() -> String {
+    match FLEET_MARKER {
+        Some(marker) => {
+            // Keeps the marker's bytes in any binary that sets the title, so
+            // check-release-binary.sh can find them even if nothing logs it.
+            std::hint::black_box(marker);
+            "SnapOtter (fleet test)".to_string()
+        }
+        None => "SnapOtter".to_string(),
+    }
+}
+
+fn release_source() -> RuntimeSource {
+    RuntimeSource {
+        base: RELEASE_BASE.to_string(),
+        version: RELEASE_VERSION.to_string(),
+        pubkeys: RELEASE_KEYS.iter().map(|k| k.to_string()).collect(),
+        allow_http: false,
+    }
+}
+
+/// The overrides of plan §1.5, from any lookup (the process environment in
+/// the app, a map in tests).
+#[cfg(feature = "fleet-test")]
+pub fn fleet_source(
+    get: &dyn Fn(&str) -> Option<String>,
+) -> Result<RuntimeSource, SourceConfigError> {
+    let need = |name: &'static str| {
+        get(name)
+            .map(|v| v.trim().to_string())
+            .filter(|v| !v.is_empty())
+            .ok_or(SourceConfigError {
+                code: "fleet_env_missing",
+                detail: name.to_string(),
+            })
+    };
+    let mut src = release_source();
+    src.base = need("SNAPOTTER_TEST_RUNTIME_BASE")?;
+    src.version = need("SNAPOTTER_TEST_RUNTIME_VERSION")?;
+    src.pubkeys.push(need("SNAPOTTER_TEST_PUBKEY")?);
+    src.allow_http = true;
+    Ok(src)
+}
+
+pub fn runtime_source() -> Result<RuntimeSource, SourceConfigError> {
+    #[cfg(feature = "fleet-test")]
+    {
+        fleet_source(&|name| std::env::var(name).ok())
+    }
+    #[cfg(not(feature = "fleet-test"))]
+    {
+        let src = release_source();
+        if src.base.is_empty() {
+            return Err(SourceConfigError {
+                code: "no_runtime_source",
+                detail: "docker/desktop/runtime-hosting.json was missing at build time".into(),
+            });
+        }
+        Ok(src)
+    }
+}
+
+/// Where Copy Diagnostics and the fleet harness can find the session.
+#[cfg(feature = "fleet-test")]
+pub fn session_file() -> Option<std::path::PathBuf> {
+    std::env::var_os("SNAPOTTER_TEST_SESSION_FILE").map(std::path::PathBuf::from)
+}
+
+#[cfg(not(feature = "fleet-test"))]
+pub fn session_file() -> Option<std::path::PathBuf> {
+    None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[cfg(feature = "fleet-test")]
+    use base64::{engine::general_purpose::STANDARD, Engine};
+
+    #[cfg(not(feature = "fleet-test"))]
+    #[test]
+    fn a_normal_build_has_no_fleet_marker_and_never_allows_http() {
+        assert_eq!(FLEET_MARKER, None);
+        assert_eq!(window_title(), "SnapOtter");
+        assert!(session_file().is_none());
+        match runtime_source() {
+            Ok(src) => {
+                assert!(!src.allow_http);
+                assert!(src.base.starts_with("https://huggingface.co/"));
+                assert_eq!(src.pubkeys.len(), 2);
+            }
+            Err(e) => assert_eq!(e.code, "no_runtime_source"),
+        }
+    }
+
+    #[test]
+    fn the_release_keys_are_current_then_next() {
+        // build.rs only bakes a complete, valid pair, or nothing.
+        assert!(RELEASE_KEYS.is_empty() || RELEASE_KEYS.len() == 2);
+        assert_eq!(release_source().pubkeys, RELEASE_KEYS);
+        assert!(!release_source().allow_http);
+    }
+
+    #[cfg(feature = "fleet-test")]
+    fn keypair() -> (String, minisign::SecretKey) {
+        let kp = minisign::KeyPair::generate_unencrypted_keypair().unwrap();
+        (STANDARD.encode(kp.pk.to_box().unwrap().to_string()), kp.sk)
+    }
+
+    #[cfg(feature = "fleet-test")]
+    fn lookup(
+        base: Option<&'static str>,
+        version: Option<&'static str>,
+        key: Option<String>,
+    ) -> impl Fn(&str) -> Option<String> {
+        move |name: &str| match name {
+            "SNAPOTTER_TEST_RUNTIME_BASE" => base.map(str::to_string),
+            "SNAPOTTER_TEST_RUNTIME_VERSION" => version.map(str::to_string),
+            "SNAPOTTER_TEST_PUBKEY" => key.clone(),
+            _ => None,
+        }
+    }
+
+    #[cfg(feature = "fleet-test")]
+    #[test]
+    fn a_fleet_build_needs_all_three_overrides() {
+        let base = Some("http://127.0.0.1:18400");
+        let version = Some("0.0.0-r1");
+        let key = Some("a2V5".to_string());
+        let src = fleet_source(&lookup(base, version, key.clone())).unwrap();
+        assert!(src.allow_http);
+        assert_eq!(src.base, "http://127.0.0.1:18400");
+        assert_eq!(src.version, "0.0.0-r1");
+        assert_eq!(src.pubkeys.last().unwrap(), "a2V5");
+        // The release keys stay trusted, ahead of the test key.
+        assert_eq!(&src.pubkeys[..src.pubkeys.len() - 1], RELEASE_KEYS);
+
+        for (b, v, k, missing) in [
+            (None, version, key.clone(), "SNAPOTTER_TEST_RUNTIME_BASE"),
+            (base, None, key.clone(), "SNAPOTTER_TEST_RUNTIME_VERSION"),
+            (base, version, None, "SNAPOTTER_TEST_PUBKEY"),
+            (
+                base,
+                version,
+                Some("  \n".to_string()),
+                "SNAPOTTER_TEST_PUBKEY",
+            ),
+        ] {
+            let e = fleet_source(&lookup(b, v, k)).unwrap_err();
+            assert_eq!(e.code, "fleet_env_missing");
+            assert_eq!(e.detail, missing);
+        }
+        assert_eq!(window_title(), "SnapOtter (fleet test)");
+        assert_eq!(FLEET_MARKER, Some("snapotter-fleet-test-build"));
+    }
+
+    #[cfg(feature = "fleet-test")]
+    #[test]
+    fn a_fleet_build_trims_what_it_reads() {
+        let key = format!("{}\n", keypair().0);
+        let src = fleet_source(&lookup(
+            Some(" http://192.168.0.248:18400 \n"),
+            Some("0.0.0-r1\n"),
+            Some(key.clone()),
+        ))
+        .unwrap();
+        assert_eq!(src.base, "http://192.168.0.248:18400");
+        assert_eq!(src.version, "0.0.0-r1");
+        assert_eq!(src.pubkeys.last().unwrap(), key.trim());
+    }
+
+    /// A throwaway key made here, as test-sign.sh does for the fleet: the
+    /// manifest it signs verifies against the fleet source's key list, which
+    /// picks the signer by key id.
+    #[cfg(feature = "fleet-test")]
+    #[test]
+    fn a_manifest_signed_by_the_fleet_key_verifies() {
+        let (pk, sk) = keypair();
+        let rv = "0.0.0-r1";
+        let src =
+            fleet_source(&lookup(Some("http://127.0.0.1:18400"), Some(rv), Some(pk))).unwrap();
+        let data = crate::manifest::tests::sample(rv).replace("2.3.0", "0.0.0");
+        let data = data.replace(
+            "\"min_shell_version\": \"0.1.0\"",
+            "\"min_shell_version\": \"0.0.0\"",
+        );
+        let sig =
+            minisign::sign(None, &sk, std::io::Cursor::new(data.as_bytes()), None, None).unwrap();
+        let sig = STANDARD.encode(sig.to_string());
+        let m = crate::manifest::verify_and_parse(
+            data.as_bytes(),
+            &sig,
+            &src.pubkeys,
+            &src.version,
+            env!("CARGO_PKG_VERSION"),
+        )
+        .unwrap();
+        assert_eq!(m.runtime_version, rv);
+
+        let (other, _) = keypair();
+        let wrong = fleet_source(&lookup(
+            Some("http://127.0.0.1:18400"),
+            Some(rv),
+            Some(other),
+        ))
+        .unwrap();
+        let e =
+            crate::manifest::verify_signature(data.as_bytes(), &sig, &wrong.pubkeys).unwrap_err();
+        assert!(e.detail.contains("signed by unknown key"), "{}", e.detail);
+    }
+}
