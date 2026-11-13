@@ -32,7 +32,7 @@ use crate::readiness::ReadyProbe;
 use crate::state::{FailedStage, ShellState};
 use crate::supervisor::{self, Hooks, Parts, RemoteSource, Supervisor};
 use crate::token;
-use crate::webview::{self, DownloadNamer, NavDecision};
+use crate::webview::{self, is_bundled, DownloadNamer, NavDecision};
 
 /// The bundled page's URL, learned from its first load (it differs per OS).
 static BUNDLED_URL: OnceLock<Url> = OnceLock::new();
@@ -73,14 +73,13 @@ pub struct MenuItems {
     pub diagnostics: MenuItem<Wry>,
 }
 
-/// The bundled page, or in a dev build the Vite server it comes from.
-fn is_bundled(url: &Url, dev_url: Option<&Url>) -> bool {
-    webview::is_bundled_page(url)
-        || dev_url.is_some_and(|dev| dev.origin() == url.origin() && dev.origin().is_tuple())
+/// The dev server's URL in a dev build, None in a bundle.
+pub(crate) fn dev_url() -> Option<&'static Url> {
+    DEV_URL.get().and_then(Option::as_ref)
 }
 
 fn is_bundled_now(url: &Url) -> bool {
-    is_bundled(url, DEV_URL.get().and_then(Option::as_ref))
+    is_bundled(url, dev_url())
 }
 
 fn app_port() -> Option<u16> {
@@ -400,7 +399,7 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>) -> tauri::Result<()> {
         // Needed for HTML5 drops into the dropzones and the editor (§4.6).
         .disable_drag_drop_handler()
         .on_navigation(move |url| {
-            let dev_url = DEV_URL.get().and_then(Option::as_ref);
+            let dev_url = dev_url();
             match decide_navigation(url, app_port(), dev_url) {
                 NavDecision::Allow => true,
                 NavDecision::OpenExternally => {
@@ -411,7 +410,7 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>) -> tauri::Result<()> {
             }
         })
         .on_new_window(move |url, _features| {
-            let dev_url = DEV_URL.get().and_then(Option::as_ref);
+            let dev_url = dev_url();
             match decide_new_window(&url, app_port(), dev_url) {
                 NewWindowAction::LoadInWindow => {
                     if let Some(w) = new_window_app.get_webview_window("main") {

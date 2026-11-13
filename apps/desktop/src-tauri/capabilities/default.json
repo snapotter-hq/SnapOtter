@@ -1,7 +1,19 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The bundled setup page only. The runtime's origin gets no capability (spec §3.2 control 6, A1 decision).",
+  "description": "The bundled setup page only. The runtime's origin gets no capability (spec §3.2 control 6, A1 decision): no remote entry, so these apply to the local origin alone.",
   "windows": ["main"],
-  "permissions": ["core:default"]
+  "permissions": [
+    "core:default",
+    "allow-get-state",
+    "allow-start-setup",
+    "allow-retry",
+    "allow-repair-runtime",
+    "allow-run-prereq",
+    "allow-use-new-port",
+    "allow-open-app",
+    "allow-copy-diagnostics",
+    "allow-set-native-strings",
+    "allow-quit-app"
+  ]
 }
