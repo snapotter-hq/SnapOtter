@@ -286,9 +286,16 @@ pub struct BackendContext {
 
 /// The one backend for this build's OS. Plans 4 and 5 add their arm.
 pub fn create(ctx: BackendContext) -> Result<Box<dyn Backend>, BackendError> {
-    let _ = ctx;
-    Err(BackendError::new(
-        "unsupported_os",
-        "no desktop backend for this OS yet",
-    ))
+    #[cfg(target_os = "linux")]
+    {
+        Ok(Box::new(linux::LinuxBackend::new(ctx)))
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = ctx;
+        Err(BackendError::new(
+            "unsupported_os",
+            "no desktop backend for this OS yet",
+        ))
+    }
 }
