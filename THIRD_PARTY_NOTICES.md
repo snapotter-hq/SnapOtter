@@ -138,6 +138,10 @@ Package authors retain all rights granted by their respective licenses.
 - [tunnel-agent@0.6.0](https://github.com/mikeal/tunnel-agent#readme)
 - [web-vitals@6.2.1](https://github.com/GoogleChrome/web-vitals#readme)
 
+## Apache-2.0 OR MIT
+
+- [@tauri-apps/api@2.12.4](https://github.com/tauri-apps/tauri#readme)
+
 ## BSD-2-Clause
 
 - [css-select@6.0.0](https://github.com/fb55/css-select#readme)
