@@ -575,6 +575,10 @@ def ui_image(port, token):
 
 def ui_zip(pair):
     """Real input: two files in one pick, one ZIP."""
+    # After a result the page offers "+ Add more", not the upload button;
+    # clearing the list brings the upload button back and keeps the ZIP to
+    # the two files picked here.
+    press(E["LABEL_CLEAR"])
     before = downloads_now()
     upload(pair, ["a.png", "b.jpg"], every=True)
     press(E["LABEL_SUBMIT"], 60)

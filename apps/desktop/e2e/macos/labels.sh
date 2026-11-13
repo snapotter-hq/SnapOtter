@@ -16,6 +16,7 @@ const keys = {
   LABEL_TOOL: ["tools", "strip-metadata", "name"],
   LABEL_SUBMIT: ["toolSettings", "strip-metadata", "submit"],
   LABEL_ZIP: ["toolPage", "downloadAllZip"],
+  LABEL_CLEAR: ["toolPage", "clearAll"],
 };
 for (const [name, path] of Object.entries(keys)) {
   const value = path.reduce((o, k) => o?.[k], en);
