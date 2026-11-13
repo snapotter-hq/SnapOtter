@@ -32,14 +32,16 @@ describe("the desktop launch token after boot", () => {
   // The deletion is safe only while nothing parses the environment a second
   // time (it would fail desktop validation) and nothing starts a child that
   // needs the token from its environment.
-  it("has one loadEnv() call site and no worker threads or forks in the API", () => {
-    // Comments mention loadEnv() too (desktop-mode.ts does), so look at code lines only.
+  it("has one loadEnv call site and no worker threads or forks in the API", () => {
+    // The definition (`function loadEnv(`) is excluded. Comments mention loadEnv() too (desktop-mode.ts does), so look at code lines only.
     const codeLines = (f: string) =>
       readFileSync(f, "utf8")
         .split("\n")
         .filter((line) => !/^\s*(\/\/|\*|\/\*)/u.test(line));
     const files = sourceFiles(API_SRC);
-    const callers = files.filter((f) => codeLines(f).some((line) => /\bloadEnv\(\)/u.test(line)));
+    const callers = files.filter((f) =>
+      codeLines(f).some((line) => /(?<!function )\bloadEnv\(/u.test(line)),
+    );
     expect(callers.map((f) => f.slice(API_SRC.length + 1))).toEqual(["config.ts"]);
     for (const f of files) {
       for (const line of codeLines(f)) {

@@ -526,8 +526,8 @@ export function publishSidecarEnv(parsed: Env, target: NodeJS.ProcessEnv = proce
  */
 export function warnIfExternalUrlCanonicalized(
   log: { warn: (obj: Record<string, unknown>, msg: string) => void },
-  rawEnv: NodeJS.ProcessEnv = process.env,
-  parsedEnv: Pick<Env, "OIDC_ENABLED" | "SAML_ENABLED" | "EXTERNAL_URL"> = loadEnv(rawEnv),
+  rawEnv: NodeJS.ProcessEnv,
+  parsedEnv: Pick<Env, "OIDC_ENABLED" | "SAML_ENABLED" | "EXTERNAL_URL">,
 ): void {
   if (!parsedEnv.OIDC_ENABLED && !parsedEnv.SAML_ENABLED) return;
   const configured = (rawEnv.EXTERNAL_URL ?? "").trim().replace(/\/+$/, "");
