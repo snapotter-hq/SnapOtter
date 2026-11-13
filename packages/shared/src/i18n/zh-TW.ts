@@ -5692,7 +5692,10 @@ export const zhTW: TranslationKeys = {
       analyticsHint: "不會傳送檔名、檔案內容或個人資料。您可以稍後在設定中變更。",
       start: "開始設定",
     },
-    notes: {},
+    notes: {
+      wslDistro:
+        "SnapOtter 會在 Windows Terminal 和檔案總管中顯示為名為 SnapOtter 的 Linux 發行版。這是正常的。請保留它：它存放著您的檔案。",
+    },
     steps: {
       check: "系統檢查",
       download: "下載",
@@ -5734,6 +5737,48 @@ export const zhTW: TranslationKeys = {
       unsupportedArchBody: "Linux 版 SnapOtter 需要 64 位元 Intel 或 AMD 處理器。",
       rebootTitle: "重新啟動以完成",
       rebootBody: "請重新啟動電腦，然後再次開啟 SnapOtter 以繼續設定。",
+    },
+    windows: {
+      armTitle: "SnapOtter 尚不支援 Windows on Arm",
+      armBody:
+        "Windows 版需要 x64 電腦。Arm 電腦上的 WSL 執行的是 Arm 版 Linux，無法執行 SnapOtter 的執行環境。您仍可以在另一台電腦上透過 Docker 執行 SnapOtter。",
+      oldWindowsTitle: "請更新 Windows 以執行 SnapOtter",
+      oldWindowsBody:
+        "SnapOtter 需要 Windows 10 版本 2004（組建 19041）或更新版本，或 Windows 11。請安裝最新的 Windows 更新，然後再次開啟 SnapOtter。",
+      wslMissingTitle: "SnapOtter 需要 Windows 子系統 Linux 版",
+      wslMissingBody:
+        "SnapOtter 在 WSL 2 中執行其工具，WSL 2 是 Windows 的一部分。安裝需要幾分鐘，會要求系統管理員權限，並且需要重新啟動。您的檔案會保留在這台電腦上。",
+      wslInstallAction: "安裝 WSL",
+      wslDeclined: "權限提示已關閉，因此沒有做任何變更。您可以再試一次。",
+      wslUpdateTitle: "WSL 需要更新",
+      wslUpdateBody:
+        "這台電腦上的 WSL 版本較舊，SnapOtter 無法使用。更新大約需要一分鐘，會要求系統管理員權限。",
+      wslUpdateAction: "更新 WSL",
+      working: "處理中，可能需要幾分鐘。",
+      rebootTitle: "重新啟動以完成 WSL 安裝",
+      rebootBody:
+        "Windows 需要重新啟動，WSL 才能運作。登入後 SnapOtter 會再次開啟，並從中斷處繼續。",
+      rebootAction: "立即重新啟動",
+      rebootLater: "稍後",
+      incompleteTitle: "WSL 仍未就緒",
+      incompleteBody:
+        "Windows 已重新啟動，但 WSL 仍無法運作。請以系統管理員身分開啟 PowerShell，執行下方的命令。如果 Windows 要求重新啟動，請重新啟動，然後再次開啟 SnapOtter 或選擇「重新檢查」。",
+      virtTitle: "請開啟虛擬化以執行 SnapOtter",
+      virtBody:
+        "WSL 2 需要硬體虛擬化，而這台電腦上的虛擬化已關閉。請重新啟動並進入電腦的韌體設定（通常在開機後立即按 F2、F10、Del 或 Esc），開啟 Intel Virtualization Technology (VT-x)、AMD-V 或 SVM Mode。然後再次開啟 SnapOtter。",
+      virtFeatureHint:
+        "如果虛擬化已開啟，請開啟「開啟或關閉 Windows 功能」，並勾選「虛擬機器平台」。",
+      forwardingTitle: "WSL 的 localhost 轉送已關閉",
+      forwardingBody:
+        "您的 .wslconfig 設定了 localhostForwarding=false，因此這個視窗無法連到 WSL 中的 SnapOtter。請在 {path} 中將該設定改成與下方幾行相同，執行 wsl --shutdown，然後選擇「重新檢查」。",
+      memoryTitle: "WSL 的記憶體少於 OCR 和 AI 工具所需",
+      memoryBody:
+        "這台電腦上 WSL 可使用 {available} GB 記憶體。OCR 和 AI 工具至少需要 {needed} GB，因此無法執行。其他功能都能正常使用。",
+      memoryAction: "允許 WSL 使用 {suggested} GB",
+      memoryConsent: "我了解這會重新啟動 WSL，我的其他 Linux 發行版和 Docker Desktop 會短暫停止。",
+      memoryManual: "若要自行變更，請在 {path} 的 [wsl2] 下設定 memory=，然後執行 wsl --shutdown。",
+      memoryContinue: "不使用 OCR 和 AI，繼續",
+      checkAgain: "重新檢查",
     },
     disk: {
       lowTitle: "磁碟空間不足",

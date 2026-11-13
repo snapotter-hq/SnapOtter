@@ -5965,7 +5965,10 @@ export const ar: TranslationKeys = {
         "لا تُرسل أسماء الملفات أو محتواها أو أي بيانات شخصية. يمكنك تغيير ذلك لاحقًا من الإعدادات.",
       start: "بدء الإعداد",
     },
-    notes: {},
+    notes: {
+      wslDistro:
+        "يظهر SnapOtter كتوزيعة Linux باسم SnapOtter في Windows Terminal ومستكشف الملفات. هذا متوقع. اتركها في مكانها: فهي تحتوي على ملفاتك.",
+    },
     steps: {
       check: "فحص النظام",
       download: "التنزيل",
@@ -6007,6 +6010,49 @@ export const ar: TranslationKeys = {
       unsupportedArchBody: "يحتاج SnapOtter لنظام Linux إلى معالج Intel أو AMD بنظام 64 بت.",
       rebootTitle: "أعد التشغيل للإنهاء",
       rebootBody: "أعد تشغيل الكمبيوتر، ثم افتح SnapOtter مرة أخرى لمتابعة الإعداد.",
+    },
+    windows: {
+      armTitle: "لا يعمل SnapOtter على Windows on Arm بعد",
+      armBody:
+        "يحتاج تطبيق Windows إلى جهاز كمبيوتر x64. يشغّل WSL على أجهزة Arm نظام Linux لمعالجات Arm، ولا يمكنه تشغيل بيئة تشغيل SnapOtter. لا يزال بإمكانك تشغيل SnapOtter باستخدام Docker على جهاز كمبيوتر آخر.",
+      oldWindowsTitle: "حدّث Windows لتشغيل SnapOtter",
+      oldWindowsBody:
+        "يحتاج SnapOtter إلى Windows 10 الإصدار 2004 (البنية 19041) أو أحدث، أو Windows 11. ثبّت أحدث تحديثات Windows، ثم افتح SnapOtter مرة أخرى.",
+      wslMissingTitle: "يحتاج SnapOtter إلى نظام Windows الفرعي لـ Linux",
+      wslMissingBody:
+        "يشغّل SnapOtter أدواته داخل WSL 2، وهو جزء من Windows. يستغرق التثبيت بضع دقائق، ويطلب إذن المسؤول، ويحتاج إلى إعادة تشغيل. تبقى ملفاتك على هذا الكمبيوتر.",
+      wslInstallAction: "تثبيت WSL",
+      wslDeclined: "لم يتغير شيء لأن نافذة طلب الإذن أُغلقت. يمكنك المحاولة مرة أخرى.",
+      wslUpdateTitle: "يحتاج WSL إلى تحديث",
+      wslUpdateBody:
+        "يوجد على هذا الكمبيوتر إصدار قديم من WSL لا يستطيع SnapOtter استخدامه. يستغرق التحديث دقيقة تقريبًا ويطلب إذن المسؤول.",
+      wslUpdateAction: "تحديث WSL",
+      working: "جارٍ التنفيذ. قد يستغرق ذلك بضع دقائق.",
+      rebootTitle: "أعد التشغيل لإكمال تثبيت WSL",
+      rebootBody:
+        "يحتاج Windows إلى إعادة التشغيل قبل أن يعمل WSL. سيفتح SnapOtter مرة أخرى بعد تسجيل دخولك ويتابع من حيث توقف.",
+      rebootAction: "إعادة التشغيل الآن",
+      rebootLater: "لاحقًا",
+      incompleteTitle: "WSL ليس جاهزًا بعد",
+      incompleteBody:
+        "أُعيد تشغيل Windows، لكن WSL لا يزال لا يعمل. افتح PowerShell كمسؤول وشغّل الأمر أدناه. أعد التشغيل إذا طلب Windows ذلك، ثم افتح SnapOtter مرة أخرى أو اختر «التحقق مرة أخرى».",
+      virtTitle: "شغّل المحاكاة الافتراضية لتشغيل SnapOtter",
+      virtBody:
+        "يحتاج WSL 2 إلى المحاكاة الافتراضية للأجهزة، وهي متوقفة على هذا الكمبيوتر. أعد التشغيل وادخل إلى إعدادات البرنامج الثابت للكمبيوتر (غالبًا بالضغط على F2 أو F10 أو Del أو Esc فور التشغيل) وفعّل Intel Virtualization Technology (VT-x) أو AMD-V أو SVM Mode. ثم افتح SnapOtter مرة أخرى.",
+      virtFeatureHint:
+        "إذا كانت المحاكاة الافتراضية مفعّلة بالفعل، فافتح «تشغيل ميزات Windows أو إيقاف تشغيلها» وحدد «النظام الأساسي للجهاز الظاهري».",
+      forwardingTitle: "إعادة توجيه localhost في WSL متوقفة",
+      forwardingBody:
+        "يضبط ملف .wslconfig لديك localhostForwarding=false، لذلك لا تستطيع هذه النافذة الوصول إلى SnapOtter داخل WSL. في {path}، غيّر هذا الإعداد ليطابق الأسطر أدناه، وشغّل wsl --shutdown، ثم اختر «التحقق مرة أخرى».",
+      memoryTitle: "ذاكرة WSL أقل مما تحتاجه أدوات OCR والذكاء الاصطناعي",
+      memoryBody:
+        "يمكن لـ WSL استخدام {available} GB على هذا الكمبيوتر. تحتاج أدوات OCR والذكاء الاصطناعي إلى {needed} GB على الأقل، لذا لن تعمل. كل شيء آخر يعمل.",
+      memoryAction: "السماح لـ WSL باستخدام {suggested} GB",
+      memoryConsent:
+        "أفهم أن هذا يعيد تشغيل WSL، مما يوقف توزيعات Linux الأخرى لدي وDocker Desktop للحظات.",
+      memoryManual: "لتغييره بنفسك، اضبط memory= تحت [wsl2] في {path}، ثم شغّل wsl --shutdown.",
+      memoryContinue: "المتابعة بدون OCR والذكاء الاصطناعي",
+      checkAgain: "التحقق مرة أخرى",
     },
     disk: {
       lowTitle: "مساحة القرص غير كافية",

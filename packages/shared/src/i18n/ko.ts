@@ -5928,7 +5928,10 @@ export const ko: TranslationKeys = {
         "파일 이름, 파일 내용, 개인 정보는 전송되지 않습니다. 나중에 설정에서 변경할 수 있습니다.",
       start: "설정 시작",
     },
-    notes: {},
+    notes: {
+      wslDistro:
+        "SnapOtter는 Windows Terminal과 파일 탐색기에 SnapOtter라는 이름의 Linux 배포판으로 표시됩니다. 정상입니다. 파일이 들어 있으니 삭제하지 마세요.",
+    },
     steps: {
       check: "시스템 점검",
       download: "다운로드",
@@ -5970,6 +5973,50 @@ export const ko: TranslationKeys = {
       unsupportedArchBody: "Linux용 SnapOtter에는 64비트 Intel 또는 AMD 프로세서가 필요합니다.",
       rebootTitle: "다시 시작하여 완료",
       rebootBody: "컴퓨터를 다시 시작한 후 SnapOtter를 다시 열어 설정을 계속하세요.",
+    },
+    windows: {
+      armTitle: "SnapOtter는 아직 Windows on Arm에서 실행되지 않습니다",
+      armBody:
+        "Windows 앱에는 x64 PC가 필요합니다. Arm PC의 WSL은 Arm용 Linux를 실행하므로 SnapOtter 런타임을 실행할 수 없습니다. 다른 컴퓨터에서 Docker로 SnapOtter를 실행할 수는 있습니다.",
+      oldWindowsTitle: "SnapOtter를 실행하려면 Windows를 업데이트하세요",
+      oldWindowsBody:
+        "SnapOtter에는 Windows 10 버전 2004(빌드 19041) 이상 또는 Windows 11이 필요합니다. 최신 Windows 업데이트를 설치한 후 SnapOtter를 다시 여세요.",
+      wslMissingTitle: "SnapOtter에는 Linux용 Windows 하위 시스템이 필요합니다",
+      wslMissingBody:
+        "SnapOtter는 Windows에 포함된 WSL 2 안에서 도구를 실행합니다. 설치에는 몇 분이 걸리고, 관리자 권한을 요청하며, 다시 시작해야 합니다. 파일은 이 PC에 그대로 남습니다.",
+      wslInstallAction: "WSL 설치",
+      wslDeclined: "권한 요청 창이 닫혀서 아무것도 변경되지 않았습니다. 다시 시도할 수 있습니다.",
+      wslUpdateTitle: "WSL 업데이트가 필요합니다",
+      wslUpdateBody:
+        "이 PC에는 SnapOtter가 사용할 수 없는 오래된 WSL이 있습니다. 업데이트는 1분 정도 걸리며 관리자 권한을 요청합니다.",
+      wslUpdateAction: "WSL 업데이트",
+      working: "진행 중입니다. 몇 분 정도 걸릴 수 있습니다.",
+      rebootTitle: "WSL 설치를 마치려면 다시 시작하세요",
+      rebootBody:
+        "WSL이 작동하려면 Windows를 다시 시작해야 합니다. 로그인하면 SnapOtter가 다시 열리고 중단한 곳에서 이어서 진행합니다.",
+      rebootAction: "지금 다시 시작",
+      rebootLater: "나중에",
+      incompleteTitle: "WSL이 아직 준비되지 않았습니다",
+      incompleteBody:
+        "Windows가 다시 시작되었지만 WSL이 여전히 작동하지 않습니다. PowerShell을 관리자 권한으로 열고 아래 명령을 실행하세요. Windows에서 요청하면 다시 시작한 후 SnapOtter를 다시 열거나 다시 확인을 선택하세요.",
+      virtTitle: "SnapOtter를 실행하려면 가상화를 켜세요",
+      virtBody:
+        "WSL 2에는 하드웨어 가상화가 필요한데, 이 PC에서는 꺼져 있습니다. PC를 다시 시작해 펌웨어 설정으로 들어간 후(보통 전원을 켠 직후 F2, F10, Del 또는 Esc) Intel Virtualization Technology(VT-x), AMD-V 또는 SVM Mode를 켜세요. 그런 다음 SnapOtter를 다시 여세요.",
+      virtFeatureHint:
+        '가상화가 이미 켜져 있다면 "Windows 기능 켜기/끄기"를 열고 가상 머신 플랫폼을 선택하세요.',
+      forwardingTitle: "WSL localhost 전달이 꺼져 있습니다",
+      forwardingBody:
+        ".wslconfig에 localhostForwarding=false가 설정되어 있어 이 창에서 WSL 안의 SnapOtter에 연결할 수 없습니다. {path}에서 이 설정을 아래 줄과 같게 바꾸고 wsl --shutdown을 실행한 후 다시 확인을 선택하세요.",
+      memoryTitle: "WSL 메모리가 OCR 및 AI 도구에 필요한 양보다 적습니다",
+      memoryBody:
+        "이 PC에서 WSL이 사용할 수 있는 메모리는 {available} GB입니다. OCR 및 AI 도구에는 최소 {needed} GB가 필요하므로 실행되지 않습니다. 나머지 기능은 모두 작동합니다.",
+      memoryAction: "WSL에서 {suggested} GB 사용 허용",
+      memoryConsent:
+        "이 작업으로 WSL이 다시 시작되어 다른 Linux 배포판과 Docker Desktop이 잠시 중지된다는 것을 이해합니다.",
+      memoryManual:
+        "직접 바꾸려면 {path}의 [wsl2] 아래에 memory=를 설정한 후 wsl --shutdown을 실행하세요.",
+      memoryContinue: "OCR 및 AI 없이 계속",
+      checkAgain: "다시 확인",
     },
     disk: {
       lowTitle: "디스크 공간이 부족합니다",

@@ -6,6 +6,8 @@ import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 export type Prereq =
   | { kind: "apparmor_policy" }
   | { kind: "wsl_install" }
+  | { kind: "wsl_update" }
+  | { kind: "wsl_reboot" }
   | { kind: "wsl_memory"; current_bytes: number; wanted_bytes: number }
   | { kind: "blocked"; code: string };
 
@@ -64,6 +66,8 @@ export const shell = {
   diagnostics: () => invoke<string>("copy_diagnostics"),
   setNativeStrings: (strings: NativeStrings) => invoke<void>("set_native_strings", { strings }),
   quit: () => invoke<void>("quit_app"),
+  /** Windows only (Plan 5 W11): keep WSL's memory and run without OCR and AI. */
+  wslMemoryDecline: () => invoke<void>("wsl_memory_decline"),
   onState: (cb: (s: ShellState) => void): Promise<UnlistenFn> =>
     listen<ShellState>("shell://state", (event) => cb(event.payload)),
 };

@@ -6053,7 +6053,10 @@ export const nl: TranslationKeys = {
         "Er worden geen bestandsnamen, bestandsinhoud of persoonlijke gegevens verzonden. Je kunt dit later wijzigen in Instellingen.",
       start: "Installatie starten",
     },
-    notes: {},
+    notes: {
+      wslDistro:
+        "SnapOtter verschijnt in Windows Terminal en Verkenner als een Linux-distributie met de naam SnapOtter. Dat is de bedoeling. Laat hem staan: hij bevat je bestanden.",
+    },
     steps: {
       check: "Systeemcontrole",
       download: "Downloaden",
@@ -6097,6 +6100,51 @@ export const nl: TranslationKeys = {
       rebootTitle: "Herstart om af te ronden",
       rebootBody:
         "Herstart je computer en open SnapOtter daarna opnieuw om de installatie voort te zetten.",
+    },
+    windows: {
+      armTitle: "SnapOtter werkt nog niet op Windows on Arm",
+      armBody:
+        "De Windows-app heeft een x64-pc nodig. WSL op Arm-pc's draait Arm-Linux, en daarop werkt de runtime van SnapOtter niet. Je kunt SnapOtter wel met Docker op een andere computer gebruiken.",
+      oldWindowsTitle: "Werk Windows bij om SnapOtter te gebruiken",
+      oldWindowsBody:
+        "SnapOtter heeft Windows 10 versie 2004 (build 19041) of later nodig, of Windows 11. Installeer de nieuwste Windows-updates en open SnapOtter daarna opnieuw.",
+      wslMissingTitle: "SnapOtter heeft het Windows-subsysteem voor Linux nodig",
+      wslMissingBody:
+        "SnapOtter draait zijn tools in WSL 2, dat bij Windows hoort. Installeren duurt een paar minuten, vraagt om beheerdersrechten en vereist een herstart. Je bestanden blijven op deze pc.",
+      wslInstallAction: "WSL installeren",
+      wslDeclined:
+        "Er is niets veranderd, omdat de toestemmingsvraag is gesloten. Je kunt het opnieuw proberen.",
+      wslUpdateTitle: "WSL moet worden bijgewerkt",
+      wslUpdateBody:
+        "Deze pc heeft een oudere versie van WSL die SnapOtter niet kan gebruiken. Bijwerken duurt een minuut en vraagt om beheerdersrechten.",
+      wslUpdateAction: "WSL bijwerken",
+      working: "Bezig. Dit kan een paar minuten duren.",
+      rebootTitle: "Herstart om WSL af te ronden",
+      rebootBody:
+        "Windows moet herstarten voordat WSL werkt. SnapOtter opent weer nadat je je hebt aangemeld en gaat verder waar het was.",
+      rebootAction: "Nu herstarten",
+      rebootLater: "Later",
+      incompleteTitle: "WSL is nog steeds niet klaar",
+      incompleteBody:
+        "Windows is herstart, maar WSL werkt nog steeds niet. Open PowerShell als beheerder en voer de opdracht hieronder uit. Herstart als Windows daarom vraagt en open SnapOtter daarna opnieuw of kies Opnieuw controleren.",
+      virtTitle: "Zet virtualisatie aan om SnapOtter te gebruiken",
+      virtBody:
+        "WSL 2 heeft hardwarevirtualisatie nodig, en die staat uit op deze pc. Herstart naar de firmware-instellingen van je pc (vaak F2, F10, Del of Esc direct na het aanzetten) en zet Intel Virtualization Technology (VT-x), AMD-V of SVM Mode aan. Open SnapOtter daarna opnieuw.",
+      virtFeatureHint:
+        'Staat virtualisatie al aan? Open dan "Windows-onderdelen in- of uitschakelen" en vink Platform voor virtuele machines aan.',
+      forwardingTitle: "Localhost-doorsturing van WSL staat uit",
+      forwardingBody:
+        "Je .wslconfig zet localhostForwarding=false, waardoor dit venster SnapOtter in WSL niet kan bereiken. Pas het in {path} aan zodat het overeenkomt met de regels hieronder, voer wsl --shutdown uit en kies daarna Opnieuw controleren.",
+      memoryTitle: "WSL heeft minder geheugen dan OCR- en AI-tools nodig hebben",
+      memoryBody:
+        "WSL kan op deze pc {available} GB gebruiken. OCR- en AI-tools hebben minstens {needed} GB nodig en werken dus niet. Al het andere werkt wel.",
+      memoryAction: "WSL {suggested} GB laten gebruiken",
+      memoryConsent:
+        "Ik begrijp dat WSL hierdoor herstart, waardoor mijn andere Linux-distributies en Docker Desktop even stoppen.",
+      memoryManual:
+        "Wil je het zelf aanpassen? Stel memory= in onder [wsl2] in {path} en voer daarna wsl --shutdown uit.",
+      memoryContinue: "Doorgaan zonder OCR en AI",
+      checkAgain: "Opnieuw controleren",
     },
     disk: {
       lowTitle: "Onvoldoende schijfruimte",

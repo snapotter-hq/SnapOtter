@@ -5943,7 +5943,10 @@ export const en = {
         "No file names, file contents or personal details are sent. You can change this later in Settings.",
       start: "Start setup",
     },
-    notes: {},
+    notes: {
+      wslDistro:
+        "SnapOtter shows up as a Linux distribution named SnapOtter in Windows Terminal and File Explorer. That's expected. Leave it in place: it holds your files.",
+    },
     steps: {
       check: "System check",
       download: "Download",
@@ -5985,6 +5988,50 @@ export const en = {
       unsupportedArchBody: "SnapOtter for Linux needs a 64-bit Intel or AMD processor.",
       rebootTitle: "Restart to finish",
       rebootBody: "Restart your computer, then open SnapOtter again to continue setup.",
+    },
+    windows: {
+      armTitle: "SnapOtter doesn't run on Windows on Arm yet",
+      armBody:
+        "The Windows app needs an x64 PC. WSL on Arm PCs runs Arm Linux, which can't run SnapOtter's runtime. You can still run SnapOtter with Docker on another computer.",
+      oldWindowsTitle: "Update Windows to run SnapOtter",
+      oldWindowsBody:
+        "SnapOtter needs Windows 10 version 2004 (build 19041) or later, or Windows 11. Install the latest Windows updates, then open SnapOtter again.",
+      wslMissingTitle: "SnapOtter needs the Windows Subsystem for Linux",
+      wslMissingBody:
+        "SnapOtter runs its tools inside WSL 2, which is part of Windows. Installing it takes a few minutes, asks for administrator permission and needs a restart. Your files stay on this PC.",
+      wslInstallAction: "Install WSL",
+      wslDeclined: "Nothing changed because the permission prompt was closed. You can try again.",
+      wslUpdateTitle: "WSL needs an update",
+      wslUpdateBody:
+        "This PC has an older WSL that SnapOtter can't use. Updating takes a minute and asks for administrator permission.",
+      wslUpdateAction: "Update WSL",
+      working: "Working on it. This can take a few minutes.",
+      rebootTitle: "Restart to finish installing WSL",
+      rebootBody:
+        "Windows needs a restart before WSL works. SnapOtter opens again after you sign in and picks up where it left off.",
+      rebootAction: "Restart now",
+      rebootLater: "Later",
+      incompleteTitle: "WSL still isn't ready",
+      incompleteBody:
+        "Windows restarted, but WSL still doesn't work. Open PowerShell as administrator and run the command below. Restart if Windows asks you to, then open SnapOtter again or choose Check again.",
+      virtTitle: "Turn on virtualization to run SnapOtter",
+      virtBody:
+        "WSL 2 needs hardware virtualization, and it's off on this PC. Restart into your PC's firmware settings (often F2, F10, Del or Esc right after power on) and turn on Intel Virtualization Technology (VT-x), AMD-V or SVM Mode. Then open SnapOtter again.",
+      virtFeatureHint:
+        'If virtualization is already on, open "Turn Windows features on or off" and check Virtual Machine Platform.',
+      forwardingTitle: "WSL localhost forwarding is off",
+      forwardingBody:
+        "Your .wslconfig sets localhostForwarding=false, so this window can't reach SnapOtter inside WSL. In {path}, change it to match the lines below, run wsl --shutdown, then choose Check again.",
+      memoryTitle: "WSL has less memory than OCR and AI tools need",
+      memoryBody:
+        "WSL can use {available} GB on this PC. OCR and AI tools need at least {needed} GB, so they won't run. Everything else works.",
+      memoryAction: "Let WSL use {suggested} GB",
+      memoryConsent:
+        "I understand this restarts WSL, which stops my other Linux distributions and Docker Desktop for a moment.",
+      memoryManual:
+        "To change it yourself, set memory= under [wsl2] in {path}, then run wsl --shutdown.",
+      memoryContinue: "Continue without OCR and AI",
+      checkAgain: "Check again",
     },
     disk: {
       lowTitle: "Not enough disk space",

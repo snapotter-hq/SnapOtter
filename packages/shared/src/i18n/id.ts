@@ -6023,7 +6023,10 @@ export const id: TranslationKeys = {
         "Tidak ada nama file, isi file, atau data pribadi yang dikirim. Anda dapat mengubahnya nanti di Pengaturan.",
       start: "Mulai penyiapan",
     },
-    notes: {},
+    notes: {
+      wslDistro:
+        "SnapOtter muncul sebagai distribusi Linux bernama SnapOtter di Windows Terminal dan File Explorer. Itu memang seharusnya. Biarkan tetap ada: distribusi itu menyimpan file Anda.",
+    },
     steps: {
       check: "Pemeriksaan sistem",
       download: "Unduh",
@@ -6068,6 +6071,51 @@ export const id: TranslationKeys = {
       rebootTitle: "Mulai ulang untuk menyelesaikan",
       rebootBody:
         "Mulai ulang komputer Anda, lalu buka SnapOtter lagi untuk melanjutkan penyiapan.",
+    },
+    windows: {
+      armTitle: "SnapOtter belum berjalan di Windows on Arm",
+      armBody:
+        "Aplikasi Windows memerlukan PC x64. WSL di PC Arm menjalankan Linux untuk Arm, yang tidak dapat menjalankan runtime SnapOtter. Anda tetap dapat menjalankan SnapOtter dengan Docker di komputer lain.",
+      oldWindowsTitle: "Perbarui Windows untuk menjalankan SnapOtter",
+      oldWindowsBody:
+        "SnapOtter memerlukan Windows 10 versi 2004 (build 19041) atau yang lebih baru, atau Windows 11. Instal pembaruan Windows terbaru, lalu buka SnapOtter lagi.",
+      wslMissingTitle: "SnapOtter memerlukan Subsistem Windows untuk Linux",
+      wslMissingBody:
+        "SnapOtter menjalankan alatnya di dalam WSL 2, yang merupakan bagian dari Windows. Pemasangannya memakan waktu beberapa menit, meminta izin administrator, dan perlu mulai ulang. File Anda tetap ada di PC ini.",
+      wslInstallAction: "Pasang WSL",
+      wslDeclined:
+        "Tidak ada yang berubah karena jendela permintaan izin ditutup. Anda dapat mencoba lagi.",
+      wslUpdateTitle: "WSL perlu diperbarui",
+      wslUpdateBody:
+        "PC ini memiliki WSL versi lama yang tidak dapat digunakan SnapOtter. Pembaruan memakan waktu sekitar satu menit dan meminta izin administrator.",
+      wslUpdateAction: "Perbarui WSL",
+      working: "Sedang diproses. Ini bisa memakan waktu beberapa menit.",
+      rebootTitle: "Mulai ulang untuk menyelesaikan pemasangan WSL",
+      rebootBody:
+        "Windows perlu dimulai ulang sebelum WSL dapat berjalan. SnapOtter akan terbuka lagi setelah Anda masuk dan melanjutkan dari titik terakhir.",
+      rebootAction: "Mulai ulang sekarang",
+      rebootLater: "Nanti",
+      incompleteTitle: "WSL masih belum siap",
+      incompleteBody:
+        "Windows sudah dimulai ulang, tetapi WSL masih belum berfungsi. Buka PowerShell sebagai administrator dan jalankan perintah di bawah ini. Mulai ulang jika Windows memintanya, lalu buka SnapOtter lagi atau pilih Periksa lagi.",
+      virtTitle: "Aktifkan virtualisasi untuk menjalankan SnapOtter",
+      virtBody:
+        "WSL 2 memerlukan virtualisasi perangkat keras, dan fitur itu nonaktif di PC ini. Mulai ulang ke pengaturan firmware PC Anda (biasanya F2, F10, Del, atau Esc tepat setelah dinyalakan) dan aktifkan Intel Virtualization Technology (VT-x), AMD-V, atau SVM Mode. Setelah itu, buka SnapOtter lagi.",
+      virtFeatureHint:
+        'Jika virtualisasi sudah aktif, buka "Aktifkan atau nonaktifkan fitur Windows" dan centang Virtual Machine Platform.',
+      forwardingTitle: "Penerusan localhost WSL nonaktif",
+      forwardingBody:
+        ".wslconfig Anda mengatur localhostForwarding=false, sehingga jendela ini tidak dapat menjangkau SnapOtter di dalam WSL. Di {path}, ubah pengaturan itu agar sama dengan baris di bawah ini, jalankan wsl --shutdown, lalu pilih Periksa lagi.",
+      memoryTitle: "Memori WSL lebih kecil dari yang dibutuhkan alat OCR dan AI",
+      memoryBody:
+        "WSL dapat menggunakan {available} GB di PC ini. Alat OCR dan AI membutuhkan setidaknya {needed} GB, jadi alat tersebut tidak akan berjalan. Semua yang lain tetap berfungsi.",
+      memoryAction: "Izinkan WSL menggunakan {suggested} GB",
+      memoryConsent:
+        "Saya mengerti bahwa ini akan memulai ulang WSL, sehingga distribusi Linux saya yang lain dan Docker Desktop berhenti sebentar.",
+      memoryManual:
+        "Untuk mengubahnya sendiri, atur memory= di bawah [wsl2] dalam {path}, lalu jalankan wsl --shutdown.",
+      memoryContinue: "Lanjutkan tanpa OCR dan AI",
+      checkAgain: "Periksa lagi",
     },
     disk: {
       lowTitle: "Ruang disk tidak cukup",

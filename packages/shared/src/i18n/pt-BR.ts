@@ -6047,7 +6047,10 @@ export const ptBR: TranslationKeys = {
         "Nenhum nome de arquivo, conteúdo de arquivo ou dado pessoal é enviado. Você pode mudar isso depois em Configurações.",
       start: "Iniciar configuração",
     },
-    notes: {},
+    notes: {
+      wslDistro:
+        "O SnapOtter aparece como uma distribuição Linux chamada SnapOtter no Windows Terminal e no Explorador de Arquivos. Isso é esperado. Não a remova: ela guarda seus arquivos.",
+    },
     steps: {
       check: "Verificação do sistema",
       download: "Download",
@@ -6093,6 +6096,50 @@ export const ptBR: TranslationKeys = {
       rebootTitle: "Reinicie para concluir",
       rebootBody:
         "Reinicie o computador e abra o SnapOtter novamente para continuar a configuração.",
+    },
+    windows: {
+      armTitle: "O SnapOtter ainda não funciona no Windows on Arm",
+      armBody:
+        "O app para Windows precisa de um PC x64. O WSL em PCs Arm executa Linux para Arm, que não consegue rodar o runtime do SnapOtter. Você ainda pode usar o SnapOtter com Docker em outro computador.",
+      oldWindowsTitle: "Atualize o Windows para usar o SnapOtter",
+      oldWindowsBody:
+        "O SnapOtter precisa do Windows 10 versão 2004 (build 19041) ou posterior, ou do Windows 11. Instale as atualizações mais recentes do Windows e abra o SnapOtter novamente.",
+      wslMissingTitle: "O SnapOtter precisa do Subsistema do Windows para Linux",
+      wslMissingBody:
+        "O SnapOtter executa as ferramentas dentro do WSL 2, que faz parte do Windows. A instalação leva alguns minutos, pede permissão de administrador e exige reiniciar. Seus arquivos ficam neste PC.",
+      wslInstallAction: "Instalar o WSL",
+      wslDeclined: "Nada mudou porque a janela de permissão foi fechada. Você pode tentar de novo.",
+      wslUpdateTitle: "O WSL precisa de uma atualização",
+      wslUpdateBody:
+        "Este PC tem uma versão antiga do WSL que o SnapOtter não consegue usar. A atualização leva um minuto e pede permissão de administrador.",
+      wslUpdateAction: "Atualizar o WSL",
+      working: "Em andamento. Isso pode levar alguns minutos.",
+      rebootTitle: "Reinicie para concluir a instalação do WSL",
+      rebootBody:
+        "O Windows precisa reiniciar antes de o WSL funcionar. O SnapOtter abre de novo depois que você entrar e continua de onde parou.",
+      rebootAction: "Reiniciar agora",
+      rebootLater: "Mais tarde",
+      incompleteTitle: "O WSL ainda não está pronto",
+      incompleteBody:
+        "O Windows reiniciou, mas o WSL ainda não funciona. Abra o PowerShell como administrador e execute o comando abaixo. Reinicie se o Windows pedir e depois abra o SnapOtter novamente ou escolha Verificar de novo.",
+      virtTitle: "Ative a virtualização para usar o SnapOtter",
+      virtBody:
+        "O WSL 2 precisa de virtualização de hardware, e ela está desativada neste PC. Reinicie nas configurações de firmware do PC (geralmente F2, F10, Del ou Esc logo ao ligar) e ative Intel Virtualization Technology (VT-x), AMD-V ou SVM Mode. Depois abra o SnapOtter novamente.",
+      virtFeatureHint:
+        'Se a virtualização já estiver ativada, abra "Ativar ou desativar recursos do Windows" e marque Plataforma de Máquina Virtual.',
+      forwardingTitle: "O encaminhamento de localhost do WSL está desativado",
+      forwardingBody:
+        "Seu .wslconfig define localhostForwarding=false, então esta janela não consegue acessar o SnapOtter dentro do WSL. Em {path}, altere a configuração para ficar igual às linhas abaixo, execute wsl --shutdown e escolha Verificar de novo.",
+      memoryTitle: "O WSL tem menos memória do que as ferramentas de OCR e IA precisam",
+      memoryBody:
+        "O WSL pode usar {available} GB neste PC. As ferramentas de OCR e IA precisam de pelo menos {needed} GB, então não vão funcionar. Todo o resto funciona.",
+      memoryAction: "Deixar o WSL usar {suggested} GB",
+      memoryConsent:
+        "Entendo que isso reinicia o WSL, o que interrompe por um momento minhas outras distribuições Linux e o Docker Desktop.",
+      memoryManual:
+        "Para alterar você mesmo, defina memory= em [wsl2] no arquivo {path} e depois execute wsl --shutdown.",
+      memoryContinue: "Continuar sem OCR e IA",
+      checkAgain: "Verificar de novo",
     },
     disk: {
       lowTitle: "Espaço em disco insuficiente",

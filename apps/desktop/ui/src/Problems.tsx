@@ -2,6 +2,8 @@ import { type ReactNode, useEffect, useState } from "react";
 import type { DesktopStrings } from "./i18n.js";
 import { type ShellState, shell } from "./tauri.js";
 import { failureCopy, fill, formatSize } from "./text.js";
+import { windowsPrereqView } from "./windows/prereq-view.js";
+import { WindowsPrereqCard } from "./windows/WindowsPrereqCard.js";
 
 export function Diagnostics({ t, onBack }: { t: DesktopStrings; onBack?: () => void }) {
   const [report, setReport] = useState("");
@@ -84,6 +86,20 @@ export function Problem({
     case "needs_prereq":
     case "prereq_running": {
       const p = state.prereq;
+      const windows = windowsPrereqView(
+        p,
+        state.phase === "needs_prereq" && state.declined ? "declined" : undefined,
+      );
+      if (windows) {
+        return (
+          <WindowsPrereqCard
+            view={windows}
+            t={t}
+            locale={locale}
+            busy={state.phase === "prereq_running"}
+          />
+        );
+      }
       if (p.kind === "apparmor_policy") {
         const waiting = state.phase === "prereq_running";
         return (
@@ -122,8 +138,7 @@ export function Problem({
           </Card>
         );
       }
-      // Prerequisites other backends define (Plan 5's WSL cards) render here
-      // until those plans add their own branches.
+      // A prerequisite this UI has no card for yet (a newer backend's).
       return (
         <Card title={t.failure.title} error>
           <p className="mono">
