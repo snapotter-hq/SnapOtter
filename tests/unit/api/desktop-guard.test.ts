@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -8,6 +9,7 @@ import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 // registerStatic reads BASE_PATH from config.js, as in base-path.test.ts.
 vi.mock("../../../apps/api/src/config.js", () => ({ env: { BASE_PATH: "" } }));
 
+import { buildCsp } from "../../../apps/api/src/lib/csp.js";
 import { DEFAULT_TRUST_PROXY, parseTrustProxy } from "../../../apps/api/src/lib/trust-proxy.js";
 import { registerDesktopGuard } from "../../../apps/api/src/plugins/desktop-guard.js";
 import { registerStatic } from "../../../apps/api/src/plugins/static.js";
@@ -35,13 +37,24 @@ afterEach(async () => {
 // inject() sends from 127.0.0.1, so request.host returns X-Forwarded-Host.
 const trustProxy = parseTrustProxy(DEFAULT_TRUST_PROXY);
 
-async function build(enabled = true, logLines?: string[]): Promise<FastifyInstance> {
+async function build(
+  enabled = true,
+  logLines?: string[],
+  appWideHeaders = false,
+): Promise<FastifyInstance> {
   const instance = logLines
     ? Fastify({
         trustProxy,
         logger: { level: "info", stream: { write: (line) => logLines.push(line) } },
       })
     : Fastify({ trustProxy });
+  if (appWideHeaders) {
+    // The app-wide onSend hook from index.ts, registered before the guard as there.
+    instance.addHook("onSend", async (_request, reply) => {
+      reply.header("Referrer-Policy", "strict-origin-when-cross-origin");
+      reply.header("Content-Security-Policy", buildCsp(false));
+    });
+  }
   await instance.register(cookie, { hook: "onRequest" });
   await registerDesktopGuard(instance, { enabled, token: TOKEN, port: PORT });
   instance.get("/api/v1/health", async () => ({ status: "healthy" }));
@@ -186,17 +199,27 @@ describe("desktop guard", () => {
     expect(rebound.statusCode).toBe(403);
   });
 
-  it("exchanges the launch token for the cookie and redirects to the app", async () => {
+  it("exchanges the launch token for the cookie on a page that moves on to the app", async () => {
     const a = await build();
     const res = await a.inject({
       method: "GET",
-      // An extra parameter can't steer the redirect: it always goes to /.
+      // An extra parameter can't steer where the page goes: it always goes to /.
       url: `/__desktop/session?t=${TOKEN}&next=//evil.example`,
       headers: { host: HOST },
     });
-    expect(res.statusCode).toBe(302);
-    expect(res.headers.location).toBe("/");
+    // Not a redirect. The window's navigation starts at the bundled page, a
+    // cross-site origin, so WebKitGTK keeps the SameSite=Strict cookie off a
+    // redirected GET /. A page on the runtime's own origin makes the request
+    // for / a same-site navigation.
+    expect(res.statusCode).toBe(200);
+    expect(res.headers.location).toBeUndefined();
+    expect(res.headers["content-type"]).toBe("text/html; charset=utf-8");
     expect(res.headers["cache-control"]).toBe("no-store");
+    expect(res.headers["referrer-policy"]).toBe("no-referrer");
+    expect(res.body).toContain('location.replace("/")');
+    expect(res.body).toContain('<meta http-equiv="refresh" content="0;url=/">');
+    expect(res.body).not.toContain("evil.example");
+    expect(res.body).not.toContain(TOKEN);
     const setCookie = String(res.headers["set-cookie"]);
     expect(setCookie).toContain(`snapotter-desktop=${TOKEN}`);
     expect(setCookie).toContain("HttpOnly");
@@ -205,6 +228,40 @@ describe("desktop guard", () => {
     // Plain http on loopback, where a webview may drop a Secure cookie.
     expect(setCookie).not.toContain("Secure");
     expect(setCookie).not.toContain("Domain=");
+  });
+
+  it("lets the session page run only its own inline script", async () => {
+    const a = await build();
+    const res = await a.inject({
+      method: "GET",
+      url: `/__desktop/session?t=${TOKEN}`,
+      headers: { host: HOST },
+    });
+    const csp = String(res.headers["content-security-policy"]);
+    const script = /<script>([^<]*)<\/script>/u.exec(res.body)?.[1];
+    expect(script).toBe('location.replace("/")');
+    const hash = createHash("sha256").update(String(script)).digest("base64");
+    expect(csp).toContain(`script-src 'sha256-${hash}'`);
+    expect(csp).toContain("default-src 'none'");
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).not.toContain("unsafe-inline");
+    expect(csp).not.toContain("'self'");
+  });
+
+  it("keeps its own CSP and Referrer-Policy over the app-wide security headers", async () => {
+    const a = await build(true, undefined, true);
+    const res = await a.inject({
+      method: "GET",
+      url: `/__desktop/session?t=${TOKEN}`,
+      headers: { host: HOST },
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.headers["referrer-policy"]).toBe("no-referrer");
+    expect(String(res.headers["content-security-policy"])).toContain("default-src 'none'");
+    // Not vacuous: everything else does get the app-wide headers.
+    const other = await a.inject({ method: "GET", url: "/api/v1/health", headers: { host: HOST } });
+    expect(other.headers["content-security-policy"]).toBe(buildCsp(false));
+    expect(other.headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
   });
 
   it("refuses the exchange with a wrong token and sets no cookie", async () => {

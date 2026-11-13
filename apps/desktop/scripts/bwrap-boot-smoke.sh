@@ -88,7 +88,7 @@ listeners() {
 check "health answers without a token" "$(code "$B/api/v1/health")" 200
 check "a foreign Host is refused" "$(code -H "Host: evil.example:$PORT" "$B/api/v1/health")" 403
 check "the API refuses a request without the token" "$(code "$B/api/v1/settings")" 401
-check "the session exchange redirects" "$(code -K "$ROOT/session.curl")" 302
+check "the session exchange answers with its hand-off page" "$(code -K "$ROOT/session.curl")" 200
 check "a wrong session token is refused" "$(code "$B/__desktop/session?t=nope")" 403
 check "the token cookie opens the API" "$(code -K "$ROOT/cookie.curl" "$B/api/v1/settings")" 200
 LAN_IP=$(hostname -I | awk '{print $1}')

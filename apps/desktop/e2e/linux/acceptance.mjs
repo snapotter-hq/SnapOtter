@@ -180,6 +180,11 @@ async function openApp(s) {
     },
     60_000,
   );
+  // The session page replaces itself with /, so the token URL never stays in
+  // the window or its history.
+  const landed = new URL(await s.url());
+  if (landed.pathname === "/__desktop/session" || landed.searchParams.has("t"))
+    throw new Fatal(`the window stayed on the session URL: ${landed.pathname}`);
   return new URL(url).origin;
 }
 
