@@ -13,14 +13,15 @@ use std::time::Duration;
 
 use reqwest::blocking::{Client, Response};
 use reqwest::header::{ACCEPT_ENCODING, CONTENT_RANGE, RANGE};
+use reqwest::redirect::Policy;
 use reqwest::StatusCode;
 use sha2::{Digest, Sha256};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DownloadError {
     /// Fixed vocabulary (plan §1.2): network, http_<status>, insecure_url,
-    /// response_too_large, size_mismatch, sha256_mismatch, disk_full,
-    /// cancelled, io.
+    /// too_many_redirects, response_too_large, size_mismatch, sha256_mismatch,
+    /// disk_full, cancelled, io.
     pub code: String,
     pub detail: String,
 }
@@ -42,6 +43,71 @@ fn io_err(e: io::Error) -> DownloadError {
 
 fn network(e: impl ToString) -> DownloadError {
     derr("network", e.to_string())
+}
+
+/// Hops a download may follow (Hugging Face redirects `resolve` to its CDN).
+const MAX_REDIRECTS: usize = 10;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum RedirectDecision {
+    Follow,
+    /// The next hop's scheme isn't one this build may fetch.
+    Insecure,
+    TooMany,
+}
+
+/// `followed` is how many hops are already behind this one, counting the
+/// original request, as reqwest's `Attempt::previous` does.
+fn redirect_decision(allow_http: bool, scheme: &str, followed: usize) -> RedirectDecision {
+    if followed > MAX_REDIRECTS {
+        RedirectDecision::TooMany
+    } else if scheme == "https" || (allow_http && scheme == "http") {
+        RedirectDecision::Follow
+    } else {
+        RedirectDecision::Insecure
+    }
+}
+
+#[derive(Debug)]
+struct InsecureRedirect(String);
+
+impl std::fmt::Display for InsecureRedirect {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "refused a redirect to {}", self.0)
+    }
+}
+
+impl std::error::Error for InsecureRedirect {}
+
+/// reqwest hands back, unfollowed, a redirect to a scheme it can't fetch at
+/// all (file:// never reaches the policy), so any 3xx that arrives is refused
+/// the same way as one the policy stopped.
+fn unfollowed_redirect(resp: &Response) -> Option<DownloadError> {
+    if !resp.status().is_redirection() {
+        return None;
+    }
+    let to = resp
+        .headers()
+        .get(reqwest::header::LOCATION)
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("nowhere");
+    Some(derr("insecure_url", format!("refused a redirect to {to}")))
+}
+
+/// A refused redirect would be refused again, so neither redirect error is in
+/// `retryable`'s list.
+fn send_error(e: reqwest::Error) -> DownloadError {
+    if !e.is_redirect() {
+        return network(e);
+    }
+    let mut source = std::error::Error::source(&e);
+    while let Some(inner) = source {
+        if let Some(refused) = inner.downcast_ref::<InsecureRedirect>() {
+            return derr("insecure_url", refused.to_string());
+        }
+        source = inner.source();
+    }
+    derr("too_many_redirects", e.to_string())
 }
 
 /// Whether another attempt could succeed: anything on the wire (connection
@@ -97,7 +163,19 @@ impl Fetcher {
         // reqwest's blocking timeout bounds the wait for headers and each body
         // read separately, so it catches a stall without capping a long
         // download. No gzip feature: the bytes on disk are the manifest's.
+        let policy = Policy::custom(move |attempt| {
+            let followed = attempt.previous().len();
+            match redirect_decision(allow_http, attempt.url().scheme(), followed) {
+                RedirectDecision::Follow => attempt.follow(),
+                RedirectDecision::Insecure => {
+                    let to = attempt.url().to_string();
+                    attempt.error(InsecureRedirect(to))
+                }
+                RedirectDecision::TooMany => attempt.error("too many redirects"),
+            }
+        });
         let client = Client::builder()
+            .redirect(policy)
             .connect_timeout(Duration::from_secs(20))
             .timeout(stall_timeout)
             .user_agent(concat!("SnapOtter-Desktop/", env!("CARGO_PKG_VERSION")))
@@ -126,7 +204,10 @@ impl Fetcher {
             .get(url)
             .header(ACCEPT_ENCODING, "identity")
             .send()
-            .map_err(network)?;
+            .map_err(send_error)?;
+        if let Some(e) = unfollowed_redirect(&resp) {
+            return Err(e);
+        }
         if !resp.status().is_success() {
             return Err(derr(format!("http_{}", resp.status().as_u16()), url));
         }
@@ -196,7 +277,10 @@ impl Fetcher {
         if have > 0 {
             req = req.header(RANGE, format!("bytes={have}-"));
         }
-        let mut resp = req.send().map_err(network)?;
+        let mut resp = req.send().map_err(send_error)?;
+        if let Some(e) = unfollowed_redirect(&resp) {
+            return Err(e);
+        }
         let (mut file, mut done) = match resp.status() {
             StatusCode::PARTIAL_CONTENT if have > 0 => match content_range(&resp) {
                 Some((_, total)) if total != expected => {
@@ -327,6 +411,10 @@ mod tests {
         /// Sends more bytes than the manifest's size.
         Oversize,
         NotFound,
+        /// The first request is a 302 to this Location; later ones are served.
+        RedirectFirst(&'static str),
+        /// Every request is a 302 to this Location.
+        RedirectAlways(&'static str),
     }
 
     struct Server {
@@ -394,6 +482,10 @@ mod tests {
             r.extend_from_slice(&body[from..]);
             r
         };
+        let redirect = |to: &str| {
+            format!("HTTP/1.1 302 Found\r\nLocation: {to}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+                .into_bytes()
+        };
         let first_half =
             matches!(mode, Mode::DropFirst | Mode::ResetFirst | Mode::StallFirst) && n == 0;
         let reply = match (mode, range_from) {
@@ -401,6 +493,8 @@ mod tests {
                 b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_vec()
             }
             (Mode::Oversize, _) => ok(&[body, b"extra"].concat(), len + 5),
+            (Mode::RedirectAlways(to), _) => redirect(to),
+            (Mode::RedirectFirst(to), _) if n == 0 => redirect(to),
             _ if first_half => ok(&body[..len / 2], len),
             (Mode::WrongStart, Some(from)) => partial(from, from + 1, len),
             (Mode::WrongTotal, Some(from)) => partial(from, from, len + 1),
@@ -785,6 +879,74 @@ mod tests {
                 .len(),
             2048
         );
+    }
+
+    #[test]
+    fn redirects_stay_on_schemes_the_build_may_fetch() {
+        use RedirectDecision::*;
+        assert_eq!(redirect_decision(false, "https", 1), Follow);
+        assert_eq!(redirect_decision(false, "http", 1), Insecure);
+        assert_eq!(redirect_decision(false, "ftp", 1), Insecure);
+        assert_eq!(redirect_decision(true, "http", 1), Follow);
+        assert_eq!(redirect_decision(true, "https", 1), Follow);
+        assert_eq!(redirect_decision(true, "file", 1), Insecure);
+        assert_eq!(redirect_decision(true, "ftp", 1), Insecure);
+        assert_eq!(redirect_decision(false, "https", MAX_REDIRECTS), Follow);
+        assert_eq!(
+            redirect_decision(false, "https", MAX_REDIRECTS + 1),
+            TooMany
+        );
+    }
+
+    #[test]
+    fn a_redirect_to_another_scheme_is_refused_once() {
+        for to in ["ftp://127.0.0.1/x", "file:///etc/passwd"] {
+            let s = serve(body(), Mode::RedirectAlways(to));
+            let dir = tempfile::tempdir().unwrap();
+            let part = dir.path().join("a.part");
+            let url = format!("{}/a", s.base);
+            let e = fetcher()
+                .get_resumable(&url, &part, 10, &mut |_| true)
+                .unwrap_err();
+            assert_eq!(e.code, "insecure_url", "{to}: {}", e.detail);
+            assert_eq!(s.count.load(Ordering::SeqCst), 1, "{to}: not retried");
+            let e = fetcher().get_small(&url, 1024).unwrap_err();
+            assert_eq!(e.code, "insecure_url", "{to}: {}", e.detail);
+        }
+    }
+
+    #[test]
+    fn an_http_to_http_redirect_is_followed() {
+        let data = body();
+        let s = serve(data.clone(), Mode::RedirectFirst("/elsewhere"));
+        let dir = tempfile::tempdir().unwrap();
+        let part = dir.path().join("a.part");
+        fetcher()
+            .get_resumable(
+                &format!("{}/a", s.base),
+                &part,
+                data.len() as u64,
+                &mut |_| true,
+            )
+            .unwrap();
+        assert_eq!(std::fs::read(&part).unwrap(), data);
+        assert_eq!(s.count.load(Ordering::SeqCst), 2);
+    }
+
+    #[test]
+    fn a_redirect_loop_stops_without_retrying() {
+        let s = serve(body(), Mode::RedirectAlways("/loop"));
+        let dir = tempfile::tempdir().unwrap();
+        let e = fetcher()
+            .get_resumable(
+                &format!("{}/a", s.base),
+                &dir.path().join("a.part"),
+                10,
+                &mut |_| true,
+            )
+            .unwrap_err();
+        assert_eq!(e.code, "too_many_redirects");
+        assert_eq!(s.count.load(Ordering::SeqCst), MAX_REDIRECTS + 1);
     }
 
     #[test]
