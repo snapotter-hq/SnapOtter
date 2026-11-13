@@ -77,7 +77,7 @@ pub struct AppState {
     pub _lock: File,
 }
 
-fn send(state: &AppState, cmd: Command) {
+pub(crate) fn send(state: &AppState, cmd: Command) {
     if state.tx.lock().unwrap().send(cmd).is_err() {
         state
             .log
@@ -93,7 +93,7 @@ fn caller_allowed(url: Option<&Url>, dev_url: Option<&Url>) -> bool {
 
 /// Refuses a command unless the caller is the bundled page. The URL is not
 /// logged: the runtime's session URL holds the token.
-fn guard(webview: &Webview) -> Result<(), String> {
+pub(crate) fn guard(webview: &Webview) -> Result<(), String> {
     if caller_allowed(webview.url().ok().as_ref(), crate::app::dev_url()) {
         return Ok(());
     }
@@ -249,6 +249,17 @@ mod tests {
         assert!(!caller_allowed(
             Some(&u("http://localhost:1349/")),
             Some(&dev)
+        ));
+    }
+
+    #[test]
+    fn the_windows_memory_decline_is_declared_guarded_and_handled() {
+        assert!(COMMANDS.contains(&"wsl_memory_decline"));
+        let handler = include_str!("backend/windows/win/commands.rs");
+        assert!(handler.contains("guard(&webview)?;"));
+        let app = include_str!("app.rs");
+        assert!(app.contains(
+            "#[cfg(windows)]\n            crate::backend::windows::win::commands::wsl_memory_decline,"
         ));
     }
 

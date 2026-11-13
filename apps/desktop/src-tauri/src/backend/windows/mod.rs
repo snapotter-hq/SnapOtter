@@ -8,6 +8,7 @@ pub mod distro;
 pub mod env_protocol;
 pub mod errors;
 pub mod meminfo;
+pub mod prereq_flow;
 pub mod probe;
 pub mod runtime_life;
 pub mod setup_state;

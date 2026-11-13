@@ -293,13 +293,19 @@ pub struct BackendContext {
     pub resource_dir: Option<PathBuf>,
 }
 
-/// The one backend for this build's OS. Plans 4 and 5 add their arm.
+/// The one backend for this build's OS. Plans 4 and 5 add their arm. On
+/// Windows the app calls `windows::win::backend::create` itself, since its
+/// Windows-only command needs a handle to the same backend.
 pub fn create(ctx: BackendContext) -> Result<Box<dyn Backend>, BackendError> {
     #[cfg(target_os = "linux")]
     {
         Ok(Box::new(linux::LinuxBackend::new(ctx)))
     }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(windows)]
+    {
+        Ok(windows::win::backend::create(ctx).0)
+    }
+    #[cfg(not(any(target_os = "linux", windows)))]
     {
         let _ = ctx;
         Err(BackendError::new(

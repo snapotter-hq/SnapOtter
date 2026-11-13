@@ -136,11 +136,20 @@ pub fn run() {
     let app = tauri::Builder::default()
         // Must be first, so a second launch hands over before anything else
         // starts. Its arguments are not logged: they could hold anything.
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+        .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
             if let Some(w) = app.get_webview_window("main") {
                 let _ = w.unminimize();
                 let _ = w.show();
                 let _ = w.set_focus();
+            }
+            // Windows' RunOnce resume after a WSL install (Plan 5) found
+            // this shell already open: check the prerequisites again, as
+            // Retry does. A first launch needs nothing, since every launch
+            // starts with cleanup_stale and the checks.
+            if wants_resume(&args) {
+                if let Some(st) = app.try_state::<AppState>() {
+                    commands::send(&st, supervisor::Command::Retry);
+                }
             }
         }))
         .plugin(tauri_plugin_opener::init())
@@ -156,6 +165,8 @@ pub fn run() {
             commands::copy_diagnostics,
             commands::set_native_strings,
             commands::quit_app,
+            #[cfg(windows)]
+            crate::backend::windows::win::commands::wsl_memory_decline,
         ])
         .setup(|app| {
             setup(app.handle())?;
@@ -225,10 +236,20 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         log.line(marker);
     }
 
-    let backend = backend::create(BackendContext {
+    let ctx = BackendContext {
         root: root.clone(),
         resource_dir: app.path().resource_dir().ok(),
-    });
+    };
+    // Windows' own command (wsl_memory_decline) needs the same backend the
+    // supervisor drives.
+    #[cfg(windows)]
+    let backend: Result<_, backend::BackendError> = {
+        let (b, wsl) = backend::windows::win::backend::create(ctx);
+        app.manage(wsl);
+        Ok(b)
+    };
+    #[cfg(not(windows))]
+    let backend = backend::create(ctx);
     let source = keys::runtime_source();
     let cfg = config::load_or_create(&layout.shell_config());
 
@@ -410,7 +431,16 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>) -> tauri::Result<()> {
     let new_window_app = app.clone();
     let namer = Arc::new(DownloadNamer::default());
     let pending: Arc<Mutex<HashMap<String, PathBuf>>> = Arc::default();
-    WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+    let builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()));
+    #[cfg(all(windows, feature = "fleet-test"))]
+    let builder = match crate::backend::windows::test_hooks::webview_debug_port() {
+        // additional_browser_args replaces wry's defaults, so repeat them.
+        Some(port) => builder.additional_browser_args(&format!(
+            "{WRY_DEFAULT_ARGS} --remote-debugging-port={port}"
+        )),
+        None => builder,
+    };
+    builder
         .title(keys::window_title())
         .inner_size(1280.0, 840.0)
         .min_inner_size(900.0, 600.0)
@@ -482,6 +512,16 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>) -> tauri::Result<()> {
         })
         .build()?;
     Ok(())
+}
+
+/// wry 0.57's WebView2 arguments (webview2/mod.rs `default_args`), which
+/// additional_browser_args replaces.
+#[cfg(all(windows, feature = "fleet-test"))]
+const WRY_DEFAULT_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection";
+
+/// Whether a second launch came from the RunOnce resume entry.
+fn wants_resume(args: &[String]) -> bool {
+    args.iter().skip(1).any(|a| a == "--resume-setup")
 }
 
 /// Navigates from outside the webview callback that asked for it, so the
@@ -659,6 +699,15 @@ mod tests {
             decide_new_window(&u("http://localhost:5174/"), None, Some(&dev)),
             NewWindowAction::Ignore
         );
+    }
+
+    #[test]
+    fn only_the_resume_argument_asks_for_a_new_check() {
+        let args = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        assert!(wants_resume(&args(&["snapotter.exe", "--resume-setup"])));
+        assert!(!wants_resume(&args(&["snapotter.exe"])));
+        assert!(!wants_resume(&args(&["--resume-setup"])));
+        assert!(!wants_resume(&args(&["snapotter.exe", "--resume-setup=1"])));
     }
 
     #[test]

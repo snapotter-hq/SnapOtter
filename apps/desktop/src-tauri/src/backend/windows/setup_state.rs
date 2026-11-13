@@ -51,8 +51,17 @@ pub fn after_install(state: &WslSetupState, now_boot_epoch: u64, status: HostSta
 }
 
 impl WslSetupState {
+    /// Forget the install once it is resolved: WSL works, or the restart
+    /// came and went without it. The `wsl_install_incomplete` card shows
+    /// once; its "Check again" then probes afresh, so WSL repaired by hand
+    /// is found, and WSL still missing offers the install again.
     pub fn note_status(&mut self, status: &HostStatus) {
-        if matches!(status, HostStatus::Ready { .. }) {
+        let resolved = match status {
+            HostStatus::Ready { .. } => true,
+            HostStatus::Failed { code } => code == "wsl_install_incomplete",
+            _ => false,
+        };
+        if resolved {
             self.install_boot_epoch = None;
         }
     }
@@ -142,6 +151,35 @@ mod tests {
         assert_eq!(s.install_boot_epoch, Some(1_000_000));
         s.note_status(&ready);
         assert_eq!(s.install_boot_epoch, None);
+    }
+
+    #[test]
+    fn an_incomplete_install_is_reported_once_then_offered_again() {
+        let mut s = installed_at(1_000_000);
+        let later = 1_090_000;
+        let first = after_install(&s, later, HostStatus::MissingWsl);
+        assert_eq!(
+            first,
+            HostStatus::Failed {
+                code: "wsl_install_incomplete".into()
+            }
+        );
+        s.note_status(&first);
+        assert_eq!(s.install_boot_epoch, None);
+        // "Check again": still missing means the Install WSL card again.
+        assert_eq!(
+            after_install(&s, later, HostStatus::MissingWsl),
+            HostStatus::MissingWsl
+        );
+    }
+
+    #[test]
+    fn other_failures_keep_the_install_in_mind() {
+        let mut s = installed_at(1_000_000);
+        s.note_status(&HostStatus::Failed {
+            code: "wsl_timeout".into(),
+        });
+        assert_eq!(s.install_boot_epoch, Some(1_000_000));
     }
 
     #[test]

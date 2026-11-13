@@ -12,7 +12,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use crate::backend::{
-    Backend, BootRequest, PrereqOutcome, PrereqStatus, RuntimeHandle, VerifiedArtifact,
+    Backend, BootRequest, Prereq, PrereqOutcome, PrereqStatus, RuntimeHandle, VerifiedArtifact,
 };
 use crate::config::{self, ShellConfig};
 use crate::diagnostics::{tail_lines, Scrubber};
@@ -478,7 +478,7 @@ impl Supervisor {
                         prereq,
                         declined: true,
                     }),
-                    Ok(PrereqOutcome::RebootRequired) => self.set(ShellState::RebootRequired),
+                    Ok(PrereqOutcome::RebootRequired) => self.set(after_reboot_required(prereq)),
                     Ok(PrereqOutcome::Failed { error_code }) => {
                         self.fail(FailedStage::Prereq, &error_code, "")
                     }
@@ -823,6 +823,19 @@ impl Supervisor {
             )),
             Err(e) => self.log(&format!("stopping the runtime failed: {e}")),
         }
+    }
+}
+
+/// A WSL install or update that needs a restart shows Windows' restart card
+/// (with its "Restart now" button) straight away; any other prerequisite
+/// that wants a restart gets the generic restart screen.
+fn after_reboot_required(prereq: Prereq) -> ShellState {
+    match prereq {
+        Prereq::WslInstall | Prereq::WslUpdate => ShellState::NeedsPrereq {
+            prereq: Prereq::WslReboot,
+            declined: false,
+        },
+        _ => ShellState::RebootRequired,
     }
 }
 
@@ -1319,6 +1332,50 @@ mod tests {
         r.tx.send(Command::RunPrereq).unwrap();
         wait_for(&r, "ready", |s| *s == ShellState::Ready);
         quit(&r);
+    }
+
+    #[test]
+    fn a_wsl_install_that_needs_a_restart_shows_the_restart_card() {
+        for first in [Prereq::WslInstall, Prereq::WslUpdate] {
+            let r = rig(
+                |b| {
+                    *b.prereq.lock().unwrap() = PrereqStatus::Needs(first.clone());
+                    b.prereq_outcome = PrereqOutcome::RebootRequired;
+                },
+                |_| {},
+                true,
+            );
+            wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+            r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+            wait_for(&r, "prereq", |s| {
+                matches!(s, ShellState::NeedsPrereq { .. })
+            });
+            r.tx.send(Command::RunPrereq).unwrap();
+            wait_for(&r, "restart card", |s| {
+                *s == ShellState::NeedsPrereq {
+                    prereq: Prereq::WslReboot,
+                    declined: false,
+                }
+            });
+            assert!(!r
+                .states
+                .lock()
+                .unwrap()
+                .contains(&ShellState::RebootRequired));
+            quit(&r);
+        }
+    }
+
+    #[test]
+    fn other_restarts_get_the_generic_screen() {
+        assert_eq!(
+            after_reboot_required(Prereq::WslReboot),
+            ShellState::RebootRequired
+        );
+        assert_eq!(
+            after_reboot_required(Prereq::ApparmorPolicy),
+            ShellState::RebootRequired
+        );
     }
 
     #[test]
