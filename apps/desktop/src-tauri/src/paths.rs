@@ -43,10 +43,33 @@ impl Layout {
         self.root.join("downloads")
     }
 
+    /// Creates the root and logs/ readable by this user only on unix: the
+    /// root holds the runtime's data and the logs name the user's files.
     pub fn ensure(&self) -> io::Result<()> {
-        fs::create_dir_all(self.logs())?;
+        private_dir(&self.root)?;
+        private_dir(&self.logs())?;
         fs::create_dir_all(self.downloads())
     }
+}
+
+/// Creates `dir` (parents keep the default mode) and sets it to 0700, which
+/// also tightens a directory an earlier build left open.
+#[cfg(unix)]
+fn private_dir(dir: &Path) -> io::Result<()> {
+    use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
+    if let Some(parent) = dir.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    match fs::DirBuilder::new().mode(0o700).create(dir) {
+        Err(e) if e.kind() == io::ErrorKind::AlreadyExists && dir.is_dir() => {}
+        other => other?,
+    }
+    fs::set_permissions(dir, fs::Permissions::from_mode(0o700))
+}
+
+#[cfg(not(unix))]
+fn private_dir(dir: &Path) -> io::Result<()> {
+    fs::create_dir_all(dir)
 }
 
 /// The shell's root for this OS. `data_dir` and `local_data_dir` are Tauri's
@@ -95,6 +118,38 @@ mod tests {
         } else {
             assert_eq!(root, PathBuf::from("/data/SnapOtter"));
         }
+    }
+
+    #[cfg(unix)]
+    fn mode(path: &Path) -> u32 {
+        use std::os::unix::fs::PermissionsExt;
+        fs::metadata(path).unwrap().permissions().mode() & 0o777
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn the_root_and_logs_are_private_to_the_user() {
+        let dir = tempfile::tempdir().unwrap();
+        let l = Layout::new(dir.path().join("parent").join("snapotter"));
+        l.ensure().unwrap();
+        assert_eq!(mode(l.root()), 0o700);
+        assert_eq!(mode(&l.logs()), 0o700);
+        assert!(l.downloads().is_dir());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn an_existing_open_root_is_tightened() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("snapotter");
+        fs::create_dir_all(root.join("logs")).unwrap();
+        fs::set_permissions(&root, fs::Permissions::from_mode(0o755)).unwrap();
+        fs::set_permissions(root.join("logs"), fs::Permissions::from_mode(0o755)).unwrap();
+        let l = Layout::new(root);
+        l.ensure().unwrap();
+        assert_eq!(mode(l.root()), 0o700);
+        assert_eq!(mode(&l.logs()), 0o700);
     }
 
     #[test]
