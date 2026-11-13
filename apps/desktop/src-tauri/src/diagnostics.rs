@@ -1,1 +1,178 @@
-//! Log tails, scrubbing, Copy Diagnostics.
+//! Log tails, scrubbing, and the Copy Diagnostics text (spec §4.5, §6.4: no
+//! usernames or home paths, which become `<user>`).
+
+use std::fs::File;
+use std::io::{Read, Seek, SeekFrom};
+use std::path::Path;
+
+const TAIL_WINDOW: u64 = 128 * 1024;
+
+/// The last `n` lines of a log, read from its last 128 KiB.
+pub fn tail_lines(path: &Path, n: usize) -> Vec<String> {
+    let Ok(mut f) = File::open(path) else {
+        return Vec::new();
+    };
+    let len = f.metadata().map(|m| m.len()).unwrap_or(0);
+    let start = len.saturating_sub(TAIL_WINDOW);
+    if f.seek(SeekFrom::Start(start)).is_err() {
+        return Vec::new();
+    }
+    let mut buf = Vec::new();
+    if f.read_to_end(&mut buf).is_err() {
+        return Vec::new();
+    }
+    let text = String::from_utf8_lossy(&buf);
+    let mut lines: Vec<&str> = text.lines().collect();
+    if start > 0 && !lines.is_empty() {
+        lines.remove(0);
+    }
+    let from = lines.len().saturating_sub(n);
+    lines[from..].iter().map(|l| l.to_string()).collect()
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct Scrubber {
+    home: Option<String>,
+    user: Option<String>,
+    secrets: Vec<String>,
+}
+
+impl Scrubber {
+    pub fn new(home: Option<String>, user: Option<String>) -> Self {
+        Self {
+            home: home.filter(|h| h.len() > 1),
+            // A one or two letter name would mangle ordinary words.
+            user: user.filter(|u| u.len() >= 3),
+            secrets: Vec::new(),
+        }
+    }
+
+    pub fn from_env() -> Self {
+        let home = std::env::var("HOME")
+            .or_else(|_| std::env::var("USERPROFILE"))
+            .ok();
+        let user = std::env::var("USER")
+            .or_else(|_| std::env::var("USERNAME"))
+            .ok();
+        Self::new(home, user)
+    }
+
+    pub fn with_secret(mut self, secret: &str) -> Self {
+        if secret.len() >= 8 {
+            self.secrets.push(secret.to_string());
+        }
+        self
+    }
+
+    pub fn scrub(&self, line: &str) -> String {
+        let mut out = line.to_string();
+        for s in &self.secrets {
+            out = out.replace(s.as_str(), "<secret>");
+        }
+        if let Some(h) = &self.home {
+            out = out.replace(h.as_str(), "<user>");
+        }
+        if let Some(u) = &self.user {
+            out = out.replace(u.as_str(), "<user>");
+        }
+        out
+    }
+}
+
+pub struct ReportInput<'a> {
+    pub shell_version: &'a str,
+    pub runtime_version: Option<&'a str>,
+    pub backend: &'a str,
+    pub install_format: Option<&'a str>,
+    /// One line describing the current state, e.g. "failed vm_boot runtime_exited".
+    pub state_line: &'a str,
+    pub runtime_log: &'a Path,
+    pub shell_log: &'a Path,
+}
+
+pub fn render_report(input: &ReportInput<'_>, scrubber: &Scrubber) -> String {
+    let mut out = String::new();
+    out.push_str(&format!("SnapOtter desktop {}\n", input.shell_version));
+    out.push_str(&format!(
+        "runtime: {}\n",
+        input.runtime_version.unwrap_or("none")
+    ));
+    out.push_str(&format!(
+        "backend: {}, format: {}\n",
+        input.backend,
+        input.install_format.unwrap_or("dev")
+    ));
+    out.push_str(&format!(
+        "os: {} {}\n",
+        std::env::consts::OS,
+        std::env::consts::ARCH
+    ));
+    out.push_str(&format!("state: {}\n", input.state_line));
+    out.push_str("\n--- runtime.log (last 200 lines)\n");
+    for l in tail_lines(input.runtime_log, 200) {
+        out.push_str(&scrubber.scrub(&l));
+        out.push('\n');
+    }
+    out.push_str("\n--- shell.log (last 50 lines)\n");
+    for l in tail_lines(input.shell_log, 50) {
+        out.push_str(&scrubber.scrub(&l));
+        out.push('\n');
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    #[test]
+    fn tails_drop_a_partial_first_line_and_keep_the_last_n() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = dir.path().join("log");
+        let mut text = String::new();
+        for i in 0..20_000 {
+            text.push_str(&format!("line {i}\n"));
+        }
+        fs::write(&p, &text).unwrap();
+        let tail = tail_lines(&p, 3);
+        assert_eq!(tail, vec!["line 19997", "line 19998", "line 19999"]);
+        assert!(tail_lines(&dir.path().join("missing"), 3).is_empty());
+    }
+
+    #[test]
+    fn scrubbing_hides_home_user_and_secrets() {
+        let s = Scrubber::new(Some("/home/siddharth".into()), Some("siddharth".into()))
+            .with_secret("abcdef0123456789");
+        assert_eq!(
+            s.scrub("open /home/siddharth/x by siddharth with t=abcdef0123456789"),
+            "open <user>/x by <user> with t=<secret>"
+        );
+        assert_eq!(
+            Scrubber::new(None, Some("al".into())).scrub("all well"),
+            "all well"
+        );
+    }
+
+    #[test]
+    fn the_report_carries_versions_and_scrubbed_tails() {
+        let dir = tempfile::tempdir().unwrap();
+        let rt = dir.path().join("runtime.log");
+        fs::write(&rt, "boot by siddharth\n").unwrap();
+        let report = render_report(
+            &ReportInput {
+                shell_version: "0.1.0",
+                runtime_version: Some("2.3.0-r1"),
+                backend: "bwrap",
+                install_format: Some("deb"),
+                state_line: "failed vm_boot runtime_exited",
+                runtime_log: &rt,
+                shell_log: &dir.path().join("none"),
+            },
+            &Scrubber::new(None, Some("siddharth".into())),
+        );
+        assert!(report.contains("runtime: 2.3.0-r1"));
+        assert!(report.contains("boot by <user>"));
+        assert!(!report.contains("siddharth"));
+    }
+}
