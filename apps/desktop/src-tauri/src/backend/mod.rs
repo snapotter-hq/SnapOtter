@@ -121,9 +121,15 @@ pub enum Prereq {
         current_bytes: u64,
         wanted_bytes: u64,
     },
+    /// Windows with an inbox or older WSL that needs `wsl --update` (Plan 5).
+    WslUpdate,
+    /// WSL was installed and Windows must restart before it works (Plan 5).
+    WslReboot,
     /// Only fixable outside the app. The UI shows the card for `code`:
     /// "sandbox_policy_missing" (Linux .deb), "unsupported_arch" (Linux on a
-    /// non-x86_64 host), and Plan 5's "missing_virt" and "unsupported_arm".
+    /// non-x86_64 host), and Plan 5's "missing_virt", "unsupported_arm",
+    /// "windows_too_old", "localhost_forwarding_off" and
+    /// "wsl_install_incomplete".
     Blocked { code: String },
 }
 
