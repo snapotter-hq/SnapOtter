@@ -195,6 +195,9 @@ fake '{"status":"failed:WSL_E_FLEET_TEST"}'
 launch 3000
 sim start
 sim card setup-error
+# The laptop runs in English; the Linux permission title must not show here.
+check "B4: the card names WSL setup, not Linux's permission" "WSL setup didn't finish" \
+  "$(grep -a '^text setup-error' "$EVIDENCE/sim.log" | tail -n 1 | grep -o "WSL setup didn't finish\|The permission couldn't be added")"
 close_app
 
 echo "--- B5. localhost forwarding off for real, in a copy of .wslconfig"
