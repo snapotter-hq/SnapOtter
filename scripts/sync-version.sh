@@ -46,6 +46,35 @@ for pkg in "${PACKAGES[@]}"; do
   fi
 done
 
+# The desktop shell ships its own version: tauri.conf.json names the installers,
+# and Cargo.toml plus its lockfile entry must agree with it. Only the [package]
+# version line changes, never a dependency's.
+TAURI_DIR="$ROOT/apps/desktop/src-tauri"
+if [ -d "$TAURI_DIR" ]; then
+  node -e "
+    const fs = require('fs');
+    const conf = '$TAURI_DIR/tauri.conf.json';
+    const json = JSON.parse(fs.readFileSync(conf, 'utf8'));
+    json.version = '$VERSION';
+    fs.writeFileSync(conf, JSON.stringify(json, null, 2) + '\\n');
+    const bump = (file, header, nameLine) => {
+      const lines = fs.readFileSync(file, 'utf8').split('\\n');
+      let inScope = false;
+      for (let i = 0; i < lines.length; i++) {
+        if (header(lines[i], lines[i + 1])) inScope = true;
+        else if (inScope && /^version = /.test(lines[i])) {
+          lines[i] = 'version = \"$VERSION\"';
+          break;
+        }
+      }
+      fs.writeFileSync(file, lines.join('\\n'));
+    };
+    bump('$TAURI_DIR/Cargo.toml', (l) => l === '[package]');
+    bump('$TAURI_DIR/Cargo.lock', (l, n) => l === 'name = \"snapotter-desktop\"');
+  "
+  echo "  Updated apps/desktop/src-tauri (tauri.conf.json, Cargo.toml, Cargo.lock) -> $VERSION"
+fi
+
 # Update APP_VERSION in shared constants
 CONSTANTS="$ROOT/packages/shared/src/constants.ts"
 if [ -f "$CONSTANTS" ]; then
