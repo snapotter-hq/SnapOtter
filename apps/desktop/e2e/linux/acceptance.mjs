@@ -168,20 +168,44 @@ async function openApp(s) {
   );
   await waitFor(
     "the app to render",
-    () => s.exec("return document.querySelectorAll('#root *').length > 20"),
+    async () => {
+      const body = await s.exec(
+        "return document.body ? document.body.innerText.slice(0, 300) : ''",
+      );
+      // The guard's JSON instead of the app: the window's first load after
+      // the session exchange went out without the cookie.
+      if (/DESKTOP_(TOKEN|HOST)_/u.test(body))
+        throw new Fatal(`the window's first page was refused: ${body}`);
+      return s.exec("return document.querySelectorAll('#root *').length > 20");
+    },
     60_000,
   );
   return new URL(url).origin;
 }
 
-async function runTool(s, origin, path, files, submit, timeoutMs) {
+async function runTool(s, origin, path, files, submit, timeoutMs, prepare = async () => {}) {
   await s.go(`${origin}${path}`);
-  const input = await waitFor("a file input", () => s.findOrNull("input[type=file]"), 30_000);
-  // WebKitWebDriver refuses a hidden input; make it plain before typing paths.
+  // The dropzone keeps no file input in the page (Upload builds one on click
+  // and opens the native picker, which WebDriver can't drive). So the harness
+  // loads the files into an input of its own, then drops them on the zone the
+  // way a drag from the file manager does.
+  await waitFor("the dropzone", () => s.findOrNull("section.border-dashed"), 30_000);
   await s.exec(
-    "const i = document.querySelector('input[type=file]'); i.hidden = false; i.style.display = 'block'; i.style.opacity = '1';",
+    "const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.id = 'acceptance-files'; document.body.appendChild(i);",
   );
-  await s.sendKeys(input, files.join("\n"));
+  await s.sendKeys(await s.find("#acceptance-files"), files.join("\n"));
+  const dropped = await s.exec(
+    `const i = document.getElementById('acceptance-files');
+     const dt = new DataTransfer();
+     for (const f of i.files) dt.items.add(f);
+     i.remove();
+     document.querySelector('section.border-dashed')
+       .dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+     return dt.files.length;`,
+  );
+  if (dropped !== files.length)
+    throw new Error(`dropped ${dropped} of ${files.length} files on ${path}`);
+  await prepare();
   await waitFor(
     `${submit} enabled`,
     () => s.exec(`const b = document.querySelector('${submit}'); return !!b && !b.disabled;`),
@@ -196,15 +220,47 @@ async function runTool(s, origin, path, files, submit, timeoutMs) {
   );
 }
 
-/** Download through the result's button: a real Return key, or a WebDriver click. */
-async function downloadResult(s, how, what) {
+/** Compress opens on "target size" with no value, so Compress stays disabled until one is typed. */
+const compressTarget = (s) => async () => {
+  await s.sendKeys(
+    await waitFor("the target size box", () => s.findOrNull("#compress-target-size"), 30_000),
+    "50",
+  );
+};
+
+/** The batch's "Download All (ZIP)" button has no test id; it's found by its English label. */
+const DOWNLOAD_ALL_ZIP = "Download All (ZIP)";
+
+/**
+ * Download through a result button: a real Return key, or a WebDriver click.
+ * `label` picks a button by its exact text instead of [data-download-button].
+ */
+async function downloadResult(s, how, what, label = null) {
   const before = downloadsNow();
+  // Marks the button so both paths below address the same element. It can sit
+  // below the fold of the settings panel's own scroller, where
+  // WebKitWebDriver calls it not interactable, so it's scrolled into view.
+  const found = await s.exec(
+    `const label = arguments[0];
+     const b = label
+       ? [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === label)
+       : document.querySelector('[data-download-button]');
+     if (!b) return false;
+     b.setAttribute('data-acceptance-target', '');
+     b.scrollIntoView({ block: 'center' });
+     return true;`,
+    [label],
+  );
+  if (!found) throw new Error(`no ${label ?? "download"} button for ${what}`);
   if (how === "key") {
-    await s.exec("document.querySelector('[data-download-button]').focus()");
+    await s.exec("document.querySelector('[data-acceptance-target]').focus()");
     pressKey("Return");
   } else {
-    await s.click(await s.find("[data-download-button]"));
+    await s.click(await s.find("[data-acceptance-target]"));
   }
+  await s.exec(
+    "document.querySelector('[data-acceptance-target]')?.removeAttribute('data-acceptance-target')",
+  );
   return newDownload(before, what);
 }
 
@@ -453,6 +509,7 @@ async function first(s) {
     [join(FX, "image/valid/test-200x150.png")],
     "[data-testid=compress-submit]",
     120_000,
+    compressTarget(s),
   );
   const image = await downloadResult(s, "key", "the compressed image");
   check("the image result downloaded", statSync(image).size > 0, image);
@@ -468,8 +525,9 @@ async function first(s) {
     [join(FX, "image/valid/test-200x150.png"), join(FX, "image/valid/test-100x100.jpg")],
     "[data-testid=compress-submit]",
     180_000,
+    compressTarget(s),
   );
-  const zip = await downloadResult(s, "click", "the batch ZIP");
+  const zip = await downloadResult(s, "click", "the batch ZIP", DOWNLOAD_ALL_ZIP);
   const entries = shOk("python3", [
     "-I",
     "-c",
@@ -515,7 +573,8 @@ async function first(s) {
   check("the launch token stays out of the runtime log", !rlog.includes(token));
   check("the launch token stays out of the shell log", !shellLog().includes(token));
   if (existsSync("/dev/nvidiactl")) {
-    check("the API sees the bound GPU", rlog.includes("[INFO] GPU detected"));
+    // "GPU hardware detected" until an AI bundle brings torch or ONNX Runtime.
+    check("the API sees the bound GPU", /\[INFO\] GPU (hardware )?detected/u.test(rlog));
   } else {
     note("no /dev/nvidiactl on this host; the GPU check is skipped");
   }

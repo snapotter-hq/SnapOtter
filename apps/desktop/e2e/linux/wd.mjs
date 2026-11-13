@@ -1,6 +1,6 @@
 // A minimal W3C WebDriver client for tauri-driver, so the fleet harness needs
 // no npm packages. Only the commands acceptance.mjs uses.
-const ELEMENT = "element-6066-11e4-a07f-4d43d0f0bf6e";
+const ELEMENT = "element-6066-11e4-a52e-4f735466cecf";
 
 export class Session {
   constructor(base, id) {
