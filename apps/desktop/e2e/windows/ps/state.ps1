@@ -66,6 +66,15 @@ if ($Since) {
 $portList = @($Ports -split "," | Where-Object { $_ -match "^[0-9]+$" })
 if ($portList.Count -gt 0) {
   $state.listening_windows = @($portList | Where-Object { Get-NetTCPConnection -State Listen -LocalPort ([int]$_) -ErrorAction SilentlyContinue })
+  # Who listens: WSL's localhost relay and the app are ours; anything else
+  # (Docker Desktop publishing a container on 1349, say) was there on its own.
+  $ours = "wslrelay", "wslhost", "snapotter-desktop"
+  $state.listeners_windows = @(foreach ($port in $portList) {
+    Get-NetTCPConnection -State Listen -LocalPort ([int]$port) -ErrorAction SilentlyContinue | ForEach-Object {
+      $name = (Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue).Name
+      [ordered]@{ port = $port; address = $_.LocalAddress; owner = $name; ours = $ours -contains $name }
+    }
+  })
 }
 
 if ($NeedleFile -and (Test-Path $NeedleFile)) {

@@ -14,7 +14,8 @@ INIT=$(ns_init_pid) || {
 }
 RT=$RUNTIMES/$RV
 in_ns() { nsenter -t "$INIT" -m "$@"; }
-in_root() { nsenter -t "$INIT" -m -p --fork chroot "$RT" "$@"; }
+# util-linux nsenter forks by itself when it enters a PID namespace.
+in_root() { nsenter -t "$INIT" -m -p chroot "$RT" "$@"; }
 fstype() {
   # fstype MOUNTPOINT, as the runtime's mount namespace sees it.
   # shellcheck disable=SC2016
@@ -30,14 +31,18 @@ for ns in mnt pid; do
   fi
 done
 echo "pid1=$(in_ns cat "$RT/proc/1/comm")"
-if in_root sh -c 'touch /usr/.ro-probe' 2>/dev/null; then
-  in_root rm -f /usr/.ro-probe
-  echo "root=rw"
-else
-  echo "root=ro"
-fi
+# Only EROFS counts as read-only, so a probe that fails to start can't pass.
+PROBE=$(in_root sh -c 'touch /usr/.ro-probe && rm -f /usr/.ro-probe && echo writable' 2>&1)
+case "$PROBE" in
+  *Read-only*) echo "root=ro" ;;
+  writable) echo "root=rw" ;;
+  *) echo "root=unknown: $PROBE" ;;
+esac
 echo "root_fs=$(fstype "$RT")"
-echo "ld_library_path=$(in_ns cat "$RT/run/s6/container_environment/LD_LIBRARY_PATH" 2>/dev/null)"
+# INIT exec'd entrypoint.sh and then s6's /init, so its environ is the one
+# enter.sh built.
+echo "ld_library_path=$(tr '\0' '\n' <"/proc/$INIT/environ" | sed -n 's/^LD_LIBRARY_PATH=//p')"
+echo "wsl_lib=$([ -d /usr/lib/wsl/lib ] && echo yes || echo no)"
 echo "cgroup_in_chroot=$(in_root sh -c 'grep -c " /sys/fs/cgroup " /proc/self/mountinfo')"
 echo "cgroup_fs=$(fstype "$RT/sys/fs/cgroup")"
 echo "cgroup_memory_max=$(in_root cat /sys/fs/cgroup/memory.max 2>/dev/null || echo unreadable)"

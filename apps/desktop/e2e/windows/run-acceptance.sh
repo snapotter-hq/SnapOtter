@@ -30,7 +30,7 @@ FAILED=0
 SECRETS=$(mktemp -d)
 chmod 700 "$SECRETS"
 
-quiet() { grep -v -e 'post-quantum key exchange' -e 'store now, decrypt later' -e 'may need to be upgraded' -e 'openssh.com/pq.html' | tr -d '\r'; }
+quiet() { grep -v -e 'post-quantum key exchange' -e 'store now, decrypt later' -e 'may need to be upgraded' -e 'openssh.com/pq.html' | LC_ALL=C tr -d '\r'; }
 check() {
   if [ "$2" = "$3" ]; then
     printf 'PASS %s\n' "$1"
@@ -101,8 +101,14 @@ inspect() {
   check "inspect: the runtime has its own PID namespace" yes "$(get own_pid_ns)"
   check "inspect: s6-overlay is that PID 1" s6-svscan "$(get pid1)"
   check "inspect: the runtime root is read-only" ro "$(get root)"
-  check "inspect: WSL's GPU libraries lead LD_LIBRARY_PATH" yes \
-    "$(get ld_library_path | grep -q '^/usr/lib/wsl/lib' && echo yes || echo no)"
+  if [ "$(get wsl_lib)" = yes ]; then
+    check "inspect: WSL's GPU libraries lead LD_LIBRARY_PATH" yes \
+      "$(get ld_library_path | grep -q '^/usr/lib/wsl/lib' && echo yes || echo no)"
+  else
+    # No GPU passthrough on this machine: the prepend must not happen either.
+    check "inspect: no /usr/lib/wsl/lib, so LD_LIBRARY_PATH has no WSL entry" no \
+      "$(get ld_library_path | grep -q '/usr/lib/wsl' && echo yes || echo no)"
+  fi
   check "inspect: cgroup2 is mounted in the chroot (OCR's memory gate)" yes \
     "$(get cgroup_in_chroot | sed -e 's/^[1-9][0-9]*$/yes/')"
   check "inspect: that cgroup mount is cgroup2" cgroup2 "$(get cgroup_fs)"

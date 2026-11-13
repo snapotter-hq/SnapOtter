@@ -404,12 +404,15 @@ async function quitWithClose(ctx) {
   );
   check("quit by close: Postgres shut down", log.includes("database system is shut down"));
   if (ports.length === 0) check("quit by close: shell.json names the app port", false);
+  const listeners = full.listeners_windows ?? [];
+  for (const l of listeners.filter((x) => !x.ours))
+    note(`port ${l.port} has a listener that isn't the app's: ${l.owner} on ${l.address}`);
   for (const port of ports) {
+    const ours = listeners.filter((l) => l.ours && l.port === String(port));
     check(
       `quit by close: port ${port} is free on Windows and in WSL`,
-      !(full.listening_windows ?? []).includes(String(port)) &&
-        !(full.busy_wsl ?? []).includes(String(port)),
-      `windows ${JSON.stringify(full.listening_windows)} wsl ${JSON.stringify(full.busy_wsl)}`,
+      ours.length === 0 && !(full.busy_wsl ?? []).includes(String(port)),
+      `windows ${JSON.stringify(ours)} wsl ${JSON.stringify(full.busy_wsl)}`,
     );
   }
   check(
