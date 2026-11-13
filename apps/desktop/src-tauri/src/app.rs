@@ -338,9 +338,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
             let app = app.clone();
             Box::new(move |free| {
                 let n = app.state::<AppState>().native.lock().unwrap().clone();
-                let body = n
-                    .disk_warn_body
-                    .replace("{free}", &format!("{:.1} GB", free as f64 / 1e9));
+                let body = n.disk_warn_body.replace("{free}", &n.format_free(free));
                 app.dialog()
                     .message(body)
                     .title(n.disk_warn_title)

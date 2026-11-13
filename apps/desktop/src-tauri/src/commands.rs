@@ -30,6 +30,10 @@ pub struct NativeStrings {
     pub disk_warn_title: String,
     /// Holds `{free}`.
     pub disk_warn_body: String,
+    /// The locale's gigabyte template, holds `{n}`.
+    pub disk_unit_gb: String,
+    /// The locale's decimal separator.
+    pub decimal_separator: String,
 }
 
 impl NativeStrings {
@@ -40,7 +44,15 @@ impl NativeStrings {
             diagnostics: "Diagnostics".into(),
             disk_warn_title: "Disk almost full".into(),
             disk_warn_body: "Only {free} is left on this disk. SnapOtter stops when less than 2 GB is free, to protect your files.".into(),
+            disk_unit_gb: "{n} GB".into(),
+            decimal_separator: ".".into(),
         }
+    }
+
+    /// Decimal GB with one decimal, in the page's locale.
+    pub fn format_free(&self, bytes: u64) -> String {
+        let n = format!("{:.1}", bytes as f64 / 1e9).replace('.', &self.decimal_separator);
+        self.disk_unit_gb.replace("{n}", &n)
     }
 }
 
@@ -198,6 +210,18 @@ mod tests {
 
     fn u(s: &str) -> Url {
         Url::parse(s).unwrap()
+    }
+
+    #[test]
+    fn free_space_follows_the_locale() {
+        let en = NativeStrings::english();
+        assert_eq!(en.format_free(1_540_000_000), "1.5 GB");
+        let fr = NativeStrings {
+            disk_unit_gb: "{n} Go".into(),
+            decimal_separator: ",".into(),
+            ..NativeStrings::english()
+        };
+        assert_eq!(fr.format_free(1_540_000_000), "1,5 Go");
     }
 
     #[test]

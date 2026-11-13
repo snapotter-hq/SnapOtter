@@ -28,6 +28,17 @@ export function formatSize(bytes: number, units: Units, locale: string): string 
   return fill(units.mb, { n: number(locale, Math.round(bytes / 1e6), 0) });
 }
 
+/** The locale's decimal separator, for the native disk warning's free-space figure. */
+export function decimalSeparator(locale: string): string {
+  const part = new Intl.NumberFormat(locale).formatToParts(1.5).find((p) => p.type === "decimal");
+  return part?.value ?? ".";
+}
+
+/** What the Rust side needs to render "{n} GB" in the page's locale. */
+export function diskUnitFields(units: Units, locale: string) {
+  return { diskUnitGb: units.gb, decimalSeparator: decimalSeparator(locale) };
+}
+
 export function formatEta(seconds: number, time: TimeUnits): string {
   if (!Number.isFinite(seconds) || seconds <= 0) return "";
   if (seconds < 90) return fill(time.seconds, { n: Math.ceil(seconds) });

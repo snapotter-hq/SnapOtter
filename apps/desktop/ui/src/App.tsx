@@ -4,6 +4,7 @@ import { useStrings } from "./i18n.js";
 import { Diagnostics, Problem } from "./Problems.js";
 import { Setup } from "./Setup.js";
 import { type ShellState, shell } from "./tauri.js";
+import { diskUnitFields } from "./text.js";
 
 function useShellState(): ShellState | null {
   const [state, setState] = useState<ShellState | null>(null);
@@ -66,9 +67,10 @@ export function App() {
         diagnostics: t.menu.diagnostics,
         diskWarnTitle: t.disk.warnTitle,
         diskWarnBody: t.disk.warnBody,
+        ...diskUnitFields(t.units, locale),
       })
       .catch(() => undefined);
-  }, [t]);
+  }, [t, locale]);
 
   const backToApp = () => {
     window.location.hash = "";

@@ -47,6 +47,10 @@ export interface NativeStrings {
   diskWarnTitle: string;
   /** Holds `{free}`. */
   diskWarnBody: string;
+  /** The locale's gigabyte template, holds `{n}`. */
+  diskUnitGb: string;
+  /** The locale's decimal separator. */
+  decimalSeparator: string;
 }
 
 export const shell = {
