@@ -748,7 +748,10 @@ def uninstall():
     check("nothing of SnapOtter runs", not vm_procs() and not shell_pids())
     agents = os.path.expanduser("~/Library/LaunchAgents")
     names = os.listdir(agents) if os.path.isdir(agents) else []
-    check("no launch agent", not any("snapotter" in n.lower() for n in names))
+    # Match on what the plist runs, not its name: a developer Mac can carry
+    # unrelated com.snapotter.* agents (the local wiki's dev server).
+    ours = [n for n in names if APP in read(os.path.join(agents, n)) or APP_ID in n]
+    check("no launch agent", not ours, ", ".join(ours))
     note(f"data left behind as the spec says: {sh('du', '-sh', DATA).split()[:1]} in {DATA}")
 
 
