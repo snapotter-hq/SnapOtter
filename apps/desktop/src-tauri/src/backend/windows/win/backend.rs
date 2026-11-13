@@ -333,7 +333,12 @@ impl WindowsBackend {
         Ok(match prereq {
             Prereq::WslInstall => self.install_wsl(false, cancelled),
             Prereq::WslUpdate => self.install_wsl(true, cancelled),
-            Prereq::WslReboot => self.restart_windows(),
+            Prereq::WslReboot => {
+                // Opening SnapOtter again before the restart ran
+                // check_prereqs, which disarmed the entry install_wsl armed.
+                let _ = resume::arm(&self.exe);
+                self.restart_windows()
+            }
             Prereq::WslMemory { wanted_bytes, .. } => match prereq_flow::memory_gb(*wanted_bytes) {
                 Some(gb) => match memory::apply(gb) {
                     Ok(_) => PrereqOutcome::Completed,
