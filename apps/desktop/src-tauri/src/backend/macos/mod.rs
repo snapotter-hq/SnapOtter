@@ -22,10 +22,6 @@ pub mod timemachine;
 
 /// A fresh, empty directory for one test, short enough for unix sockets.
 #[cfg(test)]
-#[allow(
-    dead_code,
-    reason = "the module tests that call it land in later Plan 4 tasks, which must not edit this file"
-)]
 pub(crate) fn scratch_dir(name: &str) -> std::path::PathBuf {
     let dir = std::env::temp_dir().join(format!("so-p4-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
