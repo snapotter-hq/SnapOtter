@@ -2,7 +2,7 @@
 //! rest of the root (Linux: runtimes/, data/, tmp/, runtime.pid).
 
 use std::fs::{self, File, OpenOptions};
-use std::io::{self, Read, Seek, SeekFrom, Write};
+use std::io;
 use std::path::{Path, PathBuf};
 
 #[derive(Clone, Debug)]
@@ -110,71 +110,37 @@ fn sibling(path: &Path, suffix: &str) -> PathBuf {
 /// holds it open (a rename would leave it writing to the copy). `<log>.1`,
 /// the previous launch's log, is left alone so a crash's log survives.
 ///
+/// Every writer must hold the log open for append: one that keeps its offset
+/// across the truncate leaves a hole of zeros.
+///
 /// Copy-then-truncate can't be atomic: whatever the writer adds between the
 /// copy reaching the end and the truncate is lost. The window is one read.
 pub struct LogCap {
     max: u64,
-    /// Where the writer's bytes start since the last truncate. An appending
-    /// writer starts over at 0; one that keeps its offset (vfkit's console)
-    /// carries on past a hole.
-    start: u64,
 }
 
 impl LogCap {
     pub fn new(max: u64) -> Self {
-        Self { max, start: 0 }
+        Self { max }
     }
 
     /// Returns whether it moved the log aside.
     pub fn check(&mut self, path: &Path) -> io::Result<bool> {
         let len = match fs::metadata(path) {
             Ok(m) => m.len(),
-            Err(e) if e.kind() == io::ErrorKind::NotFound => {
-                self.start = 0;
-                return Ok(false);
-            }
+            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(false),
             Err(e) => return Err(e),
         };
-        // An empty log means the writer hasn't written since the truncate,
-        // which says nothing yet about where its next bytes land.
-        if len > 0 && len < self.start {
-            self.start = 0;
-        }
-        if len.saturating_sub(self.start) <= self.max {
+        if len <= self.max {
             return Ok(false);
         }
         // Everything is open before the copy so the truncate follows its last
         // read with no other syscall in between.
         let mut src = OpenOptions::new().read(true).write(true).open(path)?;
-        src.seek(SeekFrom::Start(self.start))?;
         let mut dst = File::create(sibling(path, ".earlier"))?;
-        let end = self.start + copy_skipping_hole(&mut src, &mut dst)?;
+        io::copy(&mut src, &mut dst)?;
         src.set_len(0)?;
-        self.start = end;
         Ok(true)
-    }
-}
-
-/// Copies `src` to its end, dropping leading NULs: an offset-keeping writer
-/// that wrote inside the last truncate's window resumes past `start`, and
-/// the gap reads back as zeros. Returns the bytes read, NULs included.
-fn copy_skipping_hole(src: &mut File, dst: &mut File) -> io::Result<u64> {
-    let mut buf = vec![0u8; 64 * 1024];
-    let mut read = 0u64;
-    let mut in_hole = true;
-    loop {
-        let n = src.read(&mut buf)?;
-        if n == 0 {
-            return Ok(read);
-        }
-        read += n as u64;
-        let mut chunk = &buf[..n];
-        if in_hole {
-            let data = chunk.iter().position(|&b| b != 0).unwrap_or(n);
-            chunk = &chunk[data..];
-            in_hole = chunk.is_empty();
-        }
-        dst.write_all(chunk)?;
     }
 }
 
@@ -297,45 +263,6 @@ mod tests {
         assert!(!dir.path().join("runtime.log.earlier").exists());
         let names = fs::read_dir(dir.path()).unwrap().count();
         assert_eq!(names, 1, "only runtime.log.1 is left");
-    }
-
-    #[test]
-    fn the_cap_copies_only_new_bytes_when_the_writer_keeps_its_offset() {
-        use std::io::{Seek, Write};
-        // vfkit's serial console file is not opened for append: after the
-        // truncate it writes at its old offset and leaves a hole before it.
-        let dir = tempfile::tempdir().unwrap();
-        let log = dir.path().join("runtime.log");
-        let mut writer = fs::File::create(&log).unwrap();
-        let mut cap = LogCap::new(10);
-        writer.write_all(b"0123456789ab").unwrap();
-        assert!(cap.check(&log).unwrap());
-        assert!(
-            !cap.check(&log).unwrap(),
-            "an empty log waits for the writer"
-        );
-        writer.write_all(b"cdef").unwrap();
-        assert_eq!(writer.stream_position().unwrap(), 16);
-        assert!(!cap.check(&log).unwrap());
-        writer.write_all(b"ghijklm").unwrap();
-        assert!(cap.check(&log).unwrap());
-        assert_eq!(earlier(dir.path()), "cdefghijklm");
-    }
-
-    #[test]
-    fn bytes_lost_in_the_truncate_window_never_come_back_as_nuls() {
-        use std::io::{Seek, SeekFrom, Write};
-        let dir = tempfile::tempdir().unwrap();
-        let log = dir.path().join("runtime.log");
-        let mut writer = fs::File::create(&log).unwrap();
-        let mut cap = LogCap::new(10);
-        writer.write_all(b"0123456789ab").unwrap();
-        assert!(cap.check(&log).unwrap());
-        // "lost" landed after the copy finished and before the truncate.
-        writer.seek(SeekFrom::Current(4)).unwrap();
-        writer.write_all(b"kept-after-gap").unwrap();
-        assert!(cap.check(&log).unwrap());
-        assert_eq!(earlier(dir.path()), "kept-after-gap");
     }
 
     #[test]
