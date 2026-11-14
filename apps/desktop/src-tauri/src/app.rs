@@ -480,6 +480,8 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>) -> tauri::Result<()> {
         |url| webview::is_app_origin(url, app_port()),
         log_for_drops,
     )?;
+    #[cfg(windows)]
+    menu::route_quit_shortcut(&window);
     #[cfg(not(target_os = "linux"))]
     let _ = (window, log_for_drops);
     Ok(())

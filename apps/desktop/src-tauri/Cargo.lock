@@ -3671,6 +3671,7 @@ dependencies = [
  "tempfile",
  "uuid",
  "webkit2gtk",
+ "webview2-com",
  "zstd",
 ]
 
