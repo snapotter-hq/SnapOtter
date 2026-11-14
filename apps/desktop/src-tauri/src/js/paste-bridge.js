@@ -4,11 +4,12 @@
 // during the paste. This re-fires the paste with the image as a File, so the
 // page's own paste handlers see what Chromium and Safari would give them.
 (() => {
-  const ours = new WeakSet();
   window.addEventListener(
     "paste",
     (event) => {
-      if (ours.has(event)) return;
+      // Only the user's own paste: never a page's synthetic one, and never
+      // the replay below.
+      if (!event.isTrusted) return;
       const data = event.clipboardData;
       if (!data || data.types.length > 0 || !navigator.clipboard?.read) return;
       const target = event.target;
@@ -30,7 +31,6 @@
             composed: true,
             clipboardData: dataTransfer,
           });
-          ours.add(replay);
           (target ?? document).dispatchEvent(replay);
         })
         .catch(() => {});

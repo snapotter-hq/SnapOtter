@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const JS = join(__dirname, "../../../apps/desktop/src-tauri/src/js");
 const dropBridge = readFileSync(join(JS, "drop-bridge.js"), "utf8");
@@ -31,10 +31,12 @@ class FakeClipboardEvent extends Event {
   }
 }
 
-/** Runs drop-bridge.js the way the shell does: the expression called with x, y. */
+const MARKER = "application/x-snapotter-drop-0123";
+
+/** Runs drop-bridge.js the way the shell does: the expression called with x, y and the marker. */
 function runDrop(x: number, y: number) {
   const fn = new Function(`return (${dropBridge.trim().replace(/;$/, "")});`)();
-  fn(x, y);
+  fn(x, y, MARKER);
 }
 
 describe("the Linux drop bridge", () => {
@@ -63,12 +65,12 @@ describe("the Linux drop bridge", () => {
     input.dispatchEvent(new Event("change"));
   }
 
-  it("opens one multi-file chooser and nothing else", () => {
+  it("opens one multi-file chooser that asks for the drop's marker", () => {
     runDrop(10, 20);
     expect(clicked).toHaveLength(1);
     expect(clicked[0].type).toBe("file");
     expect(clicked[0].multiple).toBe(true);
-    expect(clicked[0].accept).toBe("");
+    expect(clicked[0].accept).toBe(MARKER);
   });
 
   it("keeps the input attached until the chooser answers, so WebKit can't collect it", () => {
@@ -126,31 +128,39 @@ describe("the Linux drop bridge", () => {
 
 describe("the Linux paste bridge", () => {
   let read: ReturnType<typeof vi.fn>;
-  let installed = false;
+  let bridge: ((event: unknown) => void) | undefined;
+  beforeAll(() => {
+    // The script's own listener, so a test can hand it the trusted event
+    // jsdom can't make. A real dispatch is never trusted, like a page's.
+    const add = vi.spyOn(window, "addEventListener");
+    new Function(pasteBridge)();
+    bridge = add.mock.calls.find(([type]) => type === "paste")?.[1] as typeof bridge;
+    add.mockRestore();
+  });
   beforeEach(() => {
     vi.stubGlobal("DataTransfer", FakeDataTransfer);
     vi.stubGlobal("ClipboardEvent", FakeClipboardEvent);
     read = vi.fn();
     Object.defineProperty(navigator, "clipboard", { value: { read }, configurable: true });
-    // One install per document, as an initialization script runs once.
-    if (!installed) {
-      new Function(pasteBridge)();
-      installed = true;
-    }
     document.body.innerHTML = '<main id="m"></main>';
   });
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  function paste(target: EventTarget, data: FakeDataTransfer | null) {
-    target.dispatchEvent(new FakeClipboardEvent("paste", { bubbles: true, clipboardData: data }));
+  /** The user's paste, as the browser would report it to the bridge. */
+  function userPaste(target: EventTarget, data: FakeDataTransfer | null) {
+    bridge?.({ type: "paste", isTrusted: true, target, clipboardData: data });
   }
   const image = (type: string, body = "png-bytes") => ({
     types: ["text/html", type],
     getType: vi.fn(async () => new Blob([body], { type })),
   });
   const settle = () => new Promise((r) => setTimeout(r, 0));
+
+  it("installs one capturing paste listener on the window", () => {
+    expect(typeof bridge).toBe("function");
+  });
 
   it("re-fires an empty paste with the clipboard's image as a file", async () => {
     read.mockResolvedValue([image("image/png")]);
@@ -161,17 +171,18 @@ describe("the Linux paste bridge", () => {
       seen.push({ target: (e.target as HTMLElement).id, files: [...files] });
     };
     document.addEventListener("paste", onPaste);
-    paste(main, new FakeDataTransfer());
+    userPaste(main, new FakeDataTransfer());
     await settle();
     document.removeEventListener("paste", onPaste);
     expect(read).toHaveBeenCalledTimes(1);
-    expect(seen).toHaveLength(2);
-    expect(seen[0].files).toEqual([]);
-    expect(seen[1].target).toBe("m");
-    expect(seen[1].files).toHaveLength(1);
-    expect(seen[1].files[0].name).toBe("image.png");
-    expect(seen[1].files[0].type).toBe("image/png");
-    expect(await seen[1].files[0].text()).toBe("png-bytes");
+    expect(seen).toHaveLength(1);
+    expect(seen[0].target).toBe("m");
+    expect(seen[0].files).toHaveLength(1);
+    expect(seen[0].files[0].name).toBe("image.png");
+    expect(seen[0].files[0].type).toBe("image/png");
+    expect(await seen[0].files[0].text()).toBe("png-bytes");
+    // The replay went through the real dispatch and the bridge's listener,
+    // untrusted, so it read the clipboard only once.
   });
 
   it("names a JPEG by its type", async () => {
@@ -182,39 +193,54 @@ describe("the Linux paste bridge", () => {
       if (f) name = f.name;
     };
     document.addEventListener("paste", onPaste);
-    paste(document.body, new FakeDataTransfer());
+    userPaste(document.body, new FakeDataTransfer());
     await settle();
     document.removeEventListener("paste", onPaste);
     expect(name).toBe("image.jpeg");
   });
 
-  it("leaves a paste that already carries data alone", async () => {
-    const withText = new FakeDataTransfer();
-    Object.defineProperty(withText, "types", { value: ["text/plain"] });
-    paste(document.body, withText);
-    paste(document.body, null);
+  it("ignores a paste the page made up", async () => {
+    read.mockResolvedValue([image("image/png")]);
+    document.body.dispatchEvent(
+      new FakeClipboardEvent("paste", { bubbles: true, clipboardData: new FakeDataTransfer() }),
+    );
+    bridge?.({
+      type: "paste",
+      isTrusted: false,
+      target: document.body,
+      clipboardData: new FakeDataTransfer(),
+    });
     await settle();
     expect(read).not.toHaveBeenCalled();
   });
 
-  it("does not re-fire its own paste or one without an image", async () => {
+  it("leaves a paste that already carries data alone", async () => {
+    const withText = new FakeDataTransfer();
+    Object.defineProperty(withText, "types", { value: ["text/plain"] });
+    userPaste(document.body, withText);
+    userPaste(document.body, null);
+    await settle();
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it("re-fires nothing when the clipboard holds no image", async () => {
     read.mockResolvedValue([{ types: ["text/plain"], getType: vi.fn() }]);
     const pastes = vi.fn();
     document.addEventListener("paste", pastes);
-    paste(document.body, new FakeDataTransfer());
+    userPaste(document.body, new FakeDataTransfer());
     await settle();
     document.removeEventListener("paste", pastes);
     expect(read).toHaveBeenCalledTimes(1);
-    expect(pastes).toHaveBeenCalledTimes(1);
+    expect(pastes).not.toHaveBeenCalled();
   });
 
   it("swallows a refused clipboard read", async () => {
     read.mockRejectedValue(new DOMException("denied", "NotAllowedError"));
     const pastes = vi.fn();
     document.addEventListener("paste", pastes);
-    paste(document.body, new FakeDataTransfer());
+    userPaste(document.body, new FakeDataTransfer());
     await settle();
     document.removeEventListener("paste", pastes);
-    expect(pastes).toHaveBeenCalledTimes(1);
+    expect(pastes).not.toHaveBeenCalled();
   });
 });
