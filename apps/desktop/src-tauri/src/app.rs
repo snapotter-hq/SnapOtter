@@ -426,6 +426,7 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>) -> tauri::Result<()> {
     let new_window_app = app.clone();
     let namer = Arc::new(DownloadNamer::default());
     let pending: Arc<Mutex<HashMap<String, PathBuf>>> = Arc::default();
+    let log_for_drops = log.clone();
     let builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()));
     #[cfg(all(windows, feature = "fleet-test"))]
     let builder = match crate::backend::windows::test_hooks::webview_debug_port() {
@@ -435,15 +436,20 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>) -> tauri::Result<()> {
         )),
         None => builder,
     };
-    builder
+    let builder = builder
         .title(keys::window_title())
         .inner_size(1280.0, 840.0)
         .min_inner_size(900.0, 600.0)
         // Needed for HTML5 drops into the dropzones and the editor (§4.6).
+        // Linux drops go through webview_bridge instead: WebKitGTK gives an
+        // HTML5 drop no files.
         .disable_drag_drop_handler()
         // Sends target=_blank and window.open web links through
         // on_navigation below; see the script for why.
-        .initialization_script(include_str!("external_links.js"))
+        .initialization_script(include_str!("external_links.js"));
+    #[cfg(target_os = "linux")]
+    let builder = builder.initialization_script(crate::webview_bridge::PASTE_BRIDGE_SCRIPT);
+    let window = builder
         .on_navigation(move |url| {
             let dev_url = dev_url();
             match decide_navigation(url, app_port(), dev_url) {
@@ -509,6 +515,14 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>) -> tauri::Result<()> {
             true
         })
         .build()?;
+    #[cfg(target_os = "linux")]
+    crate::webview_bridge::attach(
+        &window,
+        |url| webview::is_app_origin(url, app_port()),
+        log_for_drops,
+    )?;
+    #[cfg(not(target_os = "linux"))]
+    let _ = (window, log_for_drops);
     Ok(())
 }
 

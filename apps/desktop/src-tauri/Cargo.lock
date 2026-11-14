@@ -3650,6 +3650,7 @@ version = "2.3.0"
 dependencies = [
  "base64 0.22.1",
  "getrandom 0.2.17",
+ "gtk",
  "hex",
  "libc",
  "minisign",
@@ -3669,6 +3670,7 @@ dependencies = [
  "tauri-plugin-single-instance",
  "tempfile",
  "uuid",
+ "webkit2gtk",
  "windows-sys 0.59.0",
  "winreg 0.55.0",
  "zstd",

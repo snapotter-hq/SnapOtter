@@ -36,7 +36,8 @@ pub fn is_bundled(url: &Url, dev_url: Option<&Url>) -> bool {
         || dev_url.is_some_and(|dev| dev.origin() == url.origin() && dev.origin().is_tuple())
 }
 
-fn is_app_origin(url: &Url, app_port: Option<u16>) -> bool {
+/// The runtime's own page: http on loopback at the port it is Ready on.
+pub fn is_app_origin(url: &Url, app_port: Option<u16>) -> bool {
     url.scheme() == "http"
         && matches!(url.host_str(), Some("127.0.0.1") | Some("localhost"))
         && app_port.is_some()
