@@ -9,10 +9,10 @@ use std::collections::HashMap;
 use std::fs::{File, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicU16, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU16, AtomicU64, Ordering};
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex, OnceLock};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use tauri::webview::{DownloadEvent, NewWindowResponse, PageLoadEvent};
 use tauri::{
@@ -544,16 +544,56 @@ fn resume_setup(args: &[String], analytics_first_boot: Option<bool>) -> Option<b
     analytics_first_boot.filter(|_| wants_resume(args))
 }
 
+/// How long leave_for_app's script gets to take the window off the setup
+/// page before the window navigates instead.
+const LEAVE_FALLBACK: Duration = Duration::from_secs(4);
+
+/// Counts leave_for_app calls, so a fallback only acts for the latest one.
+static LEAVE_ATTEMPT: AtomicU64 = AtomicU64::new(0);
+
 /// Opens the app's session URL. From the bundled page it replaces the page
 /// instead of adding to the history, so Back can't return to the setup
 /// screen; from anywhere else, or if the script can't be sent, it
 /// navigates. Either way the navigation handler checks the URL.
+///
+/// A sent script may still never run (the page was mid-load, or WebKit
+/// dropped it), so if the window is still on the setup page after
+/// LEAVE_FALLBACK, it navigates after all rather than stay stuck there.
 fn leave_for_app(w: &WebviewWindow, url: Url) {
+    let attempt = LEAVE_ATTEMPT.fetch_add(1, Ordering::SeqCst) + 1;
     let on_bundled = w.url().is_ok_and(|u| is_bundled_now(&u));
     if on_bundled && w.eval(webview::replace_location_script(&url)).is_ok() {
+        let w = w.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(LEAVE_FALLBACK);
+            let current = w.url().ok();
+            if should_fall_back(
+                current.as_ref(),
+                dev_url(),
+                LEAVE_ATTEMPT.load(Ordering::SeqCst) == attempt,
+                url.port().is_some() && url.port() == app_port(),
+            ) {
+                let _ = w.navigate(url);
+            }
+        });
         return;
     }
     let _ = w.navigate(url);
+}
+
+/// Whether leave_for_app's fallback should navigate: the window still shows
+/// the setup page itself (not a view of it the user opened since, like
+/// #diagnostics), no newer open has started, and the runtime is still Ready
+/// on the URL's port.
+fn should_fall_back(
+    current: Option<&Url>,
+    dev_url: Option<&Url>,
+    latest_attempt: bool,
+    still_ready: bool,
+) -> bool {
+    latest_attempt
+        && still_ready
+        && current.is_some_and(|u| is_bundled(u, dev_url) && u.fragment().is_none())
 }
 
 /// Navigates from outside the webview callback that asked for it, so the
@@ -689,6 +729,30 @@ mod tests {
         );
         // Another port on the same host is not the dev server.
         assert!(!is_bundled(&u("http://localhost:5175/"), Some(&dev)));
+    }
+
+    #[test]
+    fn a_script_exit_that_stalls_falls_back_only_while_still_on_setup() {
+        let setup = u("tauri://localhost/index.html");
+        let diag = u("tauri://localhost/index.html#diagnostics");
+        let app = u("http://127.0.0.1:1349/");
+        assert!(should_fall_back(Some(&setup), None, true, true));
+        assert!(!should_fall_back(Some(&app), None, true, true), "it left");
+        assert!(
+            !should_fall_back(Some(&diag), None, true, true),
+            "the user opened a view"
+        );
+        assert!(
+            !should_fall_back(Some(&setup), None, false, true),
+            "a newer open runs"
+        );
+        assert!(
+            !should_fall_back(Some(&setup), None, true, false),
+            "no longer Ready"
+        );
+        assert!(!should_fall_back(None, None, true, true), "no window URL");
+        let dev = u("http://localhost:5174/");
+        assert!(should_fall_back(Some(&dev), Some(&dev), true, true));
     }
 
     #[test]
