@@ -118,6 +118,7 @@ impl Backend for FakeBackend {
         !self.busy_ports.lock().unwrap().contains(&port)
     }
     fn check_prereqs(&self) -> Result<PrereqStatus, BackendError> {
+        self.note("check_prereqs".into());
         Ok(self.prereq.lock().unwrap().clone())
     }
     fn run_prereq(
