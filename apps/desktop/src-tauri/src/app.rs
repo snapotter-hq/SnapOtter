@@ -400,12 +400,15 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>) -> tauri::Result<()> {
         .min_inner_size(900.0, 600.0)
         // Needed for HTML5 drops into the dropzones and the editor (§4.6).
         .disable_drag_drop_handler()
+        // Sends target=_blank and window.open web links through
+        // on_navigation below; see the script for why.
+        .initialization_script(include_str!("external_links.js"))
         .on_navigation(move |url| {
             let dev_url = dev_url();
             match decide_navigation(url, app_port(), dev_url) {
                 NavDecision::Allow => true,
                 NavDecision::OpenExternally => {
-                    let _ = nav_app.opener().open_url(url.as_str(), None::<&str>);
+                    open_externally(&nav_app, url);
                     false
                 }
                 NavDecision::Deny => false,
@@ -420,7 +423,7 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>) -> tauri::Result<()> {
                     }
                 }
                 NewWindowAction::OpenExternally => {
-                    let _ = new_window_app.opener().open_url(url.as_str(), None::<&str>);
+                    open_externally(&new_window_app, &url);
                 }
                 NewWindowAction::Ignore => {}
             }
@@ -491,6 +494,22 @@ fn show_bundled_page(app: &AppHandle, view: Option<&str>) {
         let mut url = base.clone();
         url.set_fragment(view);
         let _ = w.navigate(url);
+    }
+}
+
+/// Hands a link the navigation policy sent outside to the system browser
+/// (or mail app). Logs a failure with the link's scheme and host only: a
+/// full URL could carry anything.
+fn open_externally(app: &AppHandle, url: &Url) {
+    if let Err(e) = app.opener().open_url(url.as_str(), None::<&str>) {
+        let Some(st) = app.try_state::<AppState>() else {
+            return;
+        };
+        st.log.line(&format!(
+            "could not open a {} link to {} outside the app: {e}",
+            url.scheme(),
+            url.host_str().unwrap_or("(no host)")
+        ));
     }
 }
 
