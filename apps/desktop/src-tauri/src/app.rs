@@ -339,9 +339,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
                     return;
                 };
                 match supervisor::session_url(port, token).parse::<Url>() {
-                    Ok(url) => {
-                        let _ = w.navigate(url);
-                    }
+                    Ok(url) => leave_for_app(&w, url),
                     Err(_) => app
                         .state::<AppState>()
                         .log
@@ -530,6 +528,18 @@ fn wants_resume(args: &[String]) -> bool {
 /// card again. None when there's nothing to carry on with.
 fn resume_setup(args: &[String], analytics_first_boot: Option<bool>) -> Option<bool> {
     analytics_first_boot.filter(|_| wants_resume(args))
+}
+
+/// Opens the app's session URL. From the bundled page it replaces the page
+/// instead of adding to the history, so Back can't return to the setup
+/// screen; from anywhere else, or if the script can't be sent, it
+/// navigates. Either way the navigation handler checks the URL.
+fn leave_for_app(w: &WebviewWindow, url: Url) {
+    let on_bundled = w.url().is_ok_and(|u| is_bundled_now(&u));
+    if on_bundled && w.eval(webview::replace_location_script(&url)).is_ok() {
+        return;
+    }
+    let _ = w.navigate(url);
 }
 
 /// Navigates from outside the webview callback that asked for it, so the
