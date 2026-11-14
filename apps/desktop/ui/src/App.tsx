@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import emblem from "../../../web/public/logo-512.png";
 import { useStrings } from "./i18n.js";
-import { CLOSED, NO_PHASE, nextOverlay, notePhase, type Overlay, type Phases } from "./overlay.js";
+import {
+  CLOSED,
+  clearView,
+  NO_PHASE,
+  nextOverlay,
+  notePhase,
+  type Overlay,
+  type Phases,
+} from "./overlay.js";
 import { Diagnostics, Problem } from "./Problems.js";
 import { Setup } from "./Setup.js";
 import { type ShellState, shell } from "./tauri.js";
@@ -69,7 +77,7 @@ export function App() {
   const overlay = nextOverlay(shown, view, seen ? seen.phases.changes : null);
   useEffect(() => {
     if (overlay !== shown) setShown(overlay);
-    if (overlay.kind === "dismissed") window.location.hash = "";
+    if (overlay.kind === "dismissed") clearView(window);
   }, [overlay, shown]);
 
   useEffect(() => {
@@ -102,7 +110,7 @@ export function App() {
   }, [t]);
 
   const backToApp = () => {
-    window.location.hash = "";
+    clearView(window);
     shell.openApp();
   };
 
