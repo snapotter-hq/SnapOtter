@@ -35,3 +35,14 @@ export function nextOverlay(prev: Overlay, view: string, changes: number | null)
   if (prev.kind === "closed") return { kind: "open", changes };
   return prev.changes === changes ? prev : { kind: "dismissed" };
 }
+
+/**
+ * Takes the view off the URL without adding a history entry. Setting
+ * `location.hash` would push one, and Back from the app would then land on
+ * the Diagnostics view. replaceState fires no hashchange, so this sends one.
+ */
+export function clearView(win: Window): void {
+  if (!win.location.hash) return;
+  win.history.replaceState(win.history.state, "", win.location.pathname + win.location.search);
+  win.dispatchEvent(new Event("hashchange"));
+}
