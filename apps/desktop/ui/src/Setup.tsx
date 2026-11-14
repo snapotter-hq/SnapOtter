@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import emblem from "../../../web/public/logo-512.png";
 import type { DesktopStrings } from "./i18n.js";
 import type { ShellState } from "./tauri.js";
-import { estimate, fill, formatEta, formatSize } from "./text.js";
+import { estimate, fill, formatEta, formatSize, setupAnalytics } from "./text.js";
 
 type Step = "check" | "download" | "unpack" | "start";
 const STEPS: Step[] = ["check", "download", "unpack", "start"];
@@ -117,7 +117,8 @@ export function Setup({
   locale: string;
   onStart: (analytics: boolean) => void;
 }) {
-  const [analytics, setAnalytics] = useState(true);
+  const saved = setupAnalytics(state.phase === "needs_setup" ? state.analytics_saved : null);
+  const [analytics, setAnalytics] = useState(saved.checked);
   const notes = t.notes as Record<string, string>;
   return (
     <main className="screen">
@@ -145,7 +146,8 @@ export function Setup({
                 <input
                   type="checkbox"
                   data-testid="setup-analytics-checkbox"
-                  checked={analytics}
+                  checked={saved.locked ? saved.checked : analytics}
+                  disabled={saved.locked}
                   onChange={(e) => setAnalytics(e.target.checked)}
                 />
                 <span>

@@ -1,12 +1,16 @@
 import { type ReactNode, useEffect, useState } from "react";
 import type { DesktopStrings } from "./i18n.js";
 import { type ShellState, shell } from "./tauri.js";
-import { failureCopy, fill, formatSize } from "./text.js";
+import { estimate, failureCopy, fill, formatSize } from "./text.js";
 
 export function Diagnostics({ t, onBack }: { t: DesktopStrings; onBack?: () => void }) {
+  const [tail, setTail] = useState("");
   const [report, setReport] = useState("");
   const [copied, setCopied] = useState(false);
   useEffect(() => {
+    shell.diagnostics(true).then(setTail, () => setTail(""));
+    // Fetched ahead so Copy writes inside the click: a clipboard write that
+    // waits on IPC first can lose the click's user activation.
     shell.diagnostics().then(setReport, () => setReport(""));
   }, []);
   const copy = async () => {
@@ -14,7 +18,7 @@ export function Diagnostics({ t, onBack }: { t: DesktopStrings; onBack?: () => v
       await navigator.clipboard.writeText(report || (await shell.diagnostics()));
       setCopied(true);
     } catch {
-      // The report stays on screen to select by hand.
+      // The drawer's lines stay on screen to select by hand.
       setCopied(false);
     }
   };
@@ -22,7 +26,10 @@ export function Diagnostics({ t, onBack }: { t: DesktopStrings; onBack?: () => v
     <details className="drawer" open>
       <summary>{t.diagnostics.title}</summary>
       <h3>{t.diagnostics.log}</h3>
-      <pre className="log">{report || t.diagnostics.empty}</pre>
+      {/* Log lines read left to right in every locale; RTL reorders them. */}
+      <pre className="log" dir="ltr">
+        {tail || t.diagnostics.empty}
+      </pre>
       <div className="row">
         <button type="button" className="secondary" data-testid="diagnostics-copy" onClick={copy}>
           {copied ? t.diagnostics.copied : t.diagnostics.copy}
@@ -166,7 +173,7 @@ export function Problem({
             {state.stopped
               ? fill(t.disk.stoppedBody, { free: formatSize(state.free_bytes, t.units, locale) })
               : fill(t.disk.lowBody, {
-                  needed: formatSize(state.needed_bytes, t.units, locale),
+                  needed: estimate(state.needed_bytes, t.units, locale),
                   free: formatSize(state.free_bytes, t.units, locale),
                 })}
           </p>

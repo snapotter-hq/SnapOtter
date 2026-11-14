@@ -27,6 +27,8 @@ export type ShellState =
       ram_short: boolean;
       is_upgrade: boolean;
       notes: string[];
+      /** The choice a first Start saved; the supervisor keeps it. */
+      analytics_saved: boolean | null;
     }
   | { phase: "needs_prereq"; prereq: Prereq; declined: boolean }
   | { phase: "prereq_running"; prereq: Prereq }
@@ -57,7 +59,8 @@ export const shell = {
   runPrereq: () => invoke<void>("run_prereq"),
   switchPort: () => invoke<void>("use_new_port"),
   openApp: () => invoke<void>("open_app"),
-  diagnostics: () => invoke<string>("copy_diagnostics"),
+  /** The full report to copy, or with `drawer` the runtime lines the drawer shows. */
+  diagnostics: (drawer = false) => invoke<string>("copy_diagnostics", { drawer }),
   setNativeStrings: (strings: NativeStrings) => invoke<void>("set_native_strings", { strings }),
   quit: () => invoke<void>("quit_app"),
   onState: (cb: (s: ShellState) => void): Promise<UnlistenFn> =>

@@ -17,7 +17,10 @@ function number(locale: string, value: number, digits: number): string {
   }).format(value);
 }
 
-/** Setup copy: decimal GB rounded up to the next 0.5 (spike A5's rule). */
+/**
+ * Setup copy and every "needed" figure: decimal GB rounded up to the next
+ * 0.5 (spike A5's rule), so the setup and disk cards quote the same number.
+ */
 export function estimate(bytes: number, units: Units, locale: string): string {
   return fill(units.gb, { n: number(locale, Math.ceil(bytes / 5e8) * 0.5, 1) });
 }
@@ -26,6 +29,15 @@ export function estimate(bytes: number, units: Units, locale: string): string {
 export function formatSize(bytes: number, units: Units, locale: string): string {
   if (bytes >= 1e9) return fill(units.gb, { n: number(locale, Math.floor(bytes / 1e8) / 10, 1) });
   return fill(units.mb, { n: number(locale, Math.round(bytes / 1e6), 0) });
+}
+
+/**
+ * The setup card's analytics box. Once a Start has saved a choice the
+ * supervisor keeps it, so the box shows that choice and can't be changed
+ * here (Settings can).
+ */
+export function setupAnalytics(saved: boolean | null): { checked: boolean; locked: boolean } {
+  return saved === null ? { checked: true, locked: false } : { checked: saved, locked: true };
 }
 
 export function formatEta(seconds: number, time: TimeUnits): string {
