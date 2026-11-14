@@ -6369,5 +6369,45 @@
     ],
     "executionHint": "fast",
     "isAI": false
+  },
+  {
+    "id": "compress-pdf-to-100kb",
+    "name": "Compress PDF to 100 KB",
+    "modality": "document",
+    "acceptedInputs": [".pdf"],
+    "executionHint": "long",
+    "isAI": false
+  },
+  {
+    "id": "compress-pdf-to-200kb",
+    "name": "Compress PDF to 200 KB",
+    "modality": "document",
+    "acceptedInputs": [".pdf"],
+    "executionHint": "long",
+    "isAI": false
+  },
+  {
+    "id": "compress-pdf-to-500kb",
+    "name": "Compress PDF to 500 KB",
+    "modality": "document",
+    "acceptedInputs": [".pdf"],
+    "executionHint": "long",
+    "isAI": false
+  },
+  {
+    "id": "compress-pdf-to-1mb",
+    "name": "Compress PDF to 1 MB",
+    "modality": "document",
+    "acceptedInputs": [".pdf"],
+    "executionHint": "long",
+    "isAI": false
+  },
+  {
+    "id": "compress-pdf-to-2mb",
+    "name": "Compress PDF to 2 MB",
+    "modality": "document",
+    "acceptedInputs": [".pdf"],
+    "executionHint": "long",
+    "isAI": false
   }
 ]
