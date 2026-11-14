@@ -478,7 +478,9 @@ impl Supervisor {
                     return;
                 }
                 match outcome {
-                    Ok(PrereqOutcome::Completed) => self.install_and_boot(),
+                    // Back to wherever the launch was: a warm one boots,
+                    // a first run carries on installing.
+                    Ok(PrereqOutcome::Completed) => self.resume(),
                     Ok(PrereqOutcome::Declined) => self.set(ShellState::NeedsPrereq {
                         prereq,
                         declined: true,
@@ -571,6 +573,9 @@ impl Supervisor {
         let dir = self.layout.downloads();
 
         self.set(ShellState::Checking);
+        if !self.prereqs_ready() {
+            return;
+        }
         let need = preflight::needed_bytes(&refs, partial_bytes(&dir, &refs));
         match self.backend.free_disk_bytes() {
             Ok(free) if free < need => {
@@ -583,17 +588,6 @@ impl Supervisor {
             Ok(_) => {}
             Err(e) => self.log(&format!("free disk unknown: {e}")),
         }
-        match self.backend.check_prereqs() {
-            Ok(PrereqStatus::Ready) => {}
-            Ok(PrereqStatus::Needs(prereq)) => {
-                return self.set(ShellState::NeedsPrereq {
-                    prereq,
-                    declined: false,
-                })
-            }
-            Err(e) => return self.fail(FailedStage::Prereq, e.code, &e.detail),
-        }
-
         let total: u64 = refs.iter().map(|a| a.size).sum();
         let mut files: Vec<PathBuf> = Vec::new();
         let mut before = 0u64;
@@ -672,8 +666,32 @@ impl Supervisor {
         self.boot(true);
     }
 
+    /// Asked on every launch, warm ones included, and before the disk check:
+    /// a sandbox helper can go missing after the runtime was installed (a
+    /// .deb user moving to the AppImage, or --remove-sandbox-helper), and
+    /// only the permission card can put it back.
+    fn prereqs_ready(&mut self) -> bool {
+        match self.backend.check_prereqs() {
+            Ok(PrereqStatus::Ready) => true,
+            Ok(PrereqStatus::Needs(prereq)) => {
+                self.set(ShellState::NeedsPrereq {
+                    prereq,
+                    declined: false,
+                });
+                false
+            }
+            Err(e) => {
+                self.fail(FailedStage::Prereq, e.code, &e.detail);
+                false
+            }
+        }
+    }
+
     fn boot(&mut self, cold: bool) {
         self.stop_runtime();
+        if !self.prereqs_ready() {
+            return;
+        }
         if let Ok(free) = self.backend.free_disk_bytes() {
             if preflight::disk_level(free) == DiskLevel::Stop {
                 return self.set(ShellState::DiskLow {
@@ -905,6 +923,7 @@ mod tests {
         calls: Arc<Mutex<Calls>>,
         die: Arc<Mutex<Option<ExitStatus>>>,
         free_disk: Arc<Mutex<u64>>,
+        prereq: Arc<Mutex<PrereqStatus>>,
         warned: Arc<Mutex<Vec<u64>>>,
         download_error: Arc<Mutex<Option<String>>>,
         verify_error: Arc<Mutex<Option<String>>>,
@@ -955,6 +974,7 @@ mod tests {
             calls: backend.calls.clone(),
             die: backend.die.clone(),
             free_disk: backend.free_disk.clone(),
+            prereq: backend.prereq.clone(),
             warned,
             download_error: download_error.clone(),
             verify_error: verify_error.clone(),
@@ -1383,6 +1403,85 @@ mod tests {
             .any(|l| l.starts_with("run_prereq")));
         r.tx.send(Command::RunPrereq).unwrap();
         wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        quit(&r);
+    }
+
+    /// A .deb user moving to the AppImage, or one who ran
+    /// --remove-sandbox-helper: the runtime is there, the helper isn't.
+    #[test]
+    fn a_warm_launch_without_its_prerequisite_asks_before_starting() {
+        let r = rig(
+            |b| *b.prereq.lock().unwrap() = PrereqStatus::Needs(Prereq::ApparmorPolicy),
+            |c| c.installed_runtime = Some(V.into()),
+            false,
+        );
+        wait_for(&r, "prereq", |s| {
+            matches!(
+                s,
+                ShellState::NeedsPrereq {
+                    declined: false,
+                    ..
+                }
+            )
+        });
+        assert!(!r
+            .calls
+            .lock()
+            .unwrap()
+            .log
+            .iter()
+            .any(|l| l.starts_with("start")));
+        r.tx.send(Command::RunPrereq).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        let states = r.states.lock().unwrap().clone();
+        assert!(
+            !states.iter().any(|s| matches!(
+                s,
+                ShellState::NeedsSetup { .. } | ShellState::Downloading { .. }
+            )),
+            "{states:?}"
+        );
+        quit(&r);
+    }
+
+    #[test]
+    fn a_warm_launch_retry_on_the_prerequisite_card_checks_again() {
+        let r = rig(
+            |b| *b.prereq.lock().unwrap() = PrereqStatus::Needs(Prereq::ApparmorPolicy),
+            |c| c.installed_runtime = Some(V.into()),
+            false,
+        );
+        wait_for(&r, "prereq", |s| {
+            matches!(s, ShellState::NeedsPrereq { .. })
+        });
+        let prereq = r.prereq.clone();
+        *prereq.lock().unwrap() = PrereqStatus::Ready;
+        r.tx.send(Command::Retry).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        quit(&r);
+    }
+
+    #[test]
+    fn a_missing_prerequisite_shows_before_a_low_disk() {
+        let r = rig(
+            |b| {
+                *b.prereq.lock().unwrap() = PrereqStatus::Needs(Prereq::ApparmorPolicy);
+                *b.free_disk.lock().unwrap() = 1_000_000_000;
+            },
+            |_| {},
+            true,
+        );
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        wait_for(&r, "prereq", |s| {
+            matches!(s, ShellState::NeedsPrereq { .. })
+        });
+        assert!(!r
+            .states
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|s| matches!(s, ShellState::DiskLow { .. })));
         quit(&r);
     }
 
