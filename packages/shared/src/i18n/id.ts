@@ -6142,6 +6142,7 @@ export const id: TranslationKeys = {
       extractTitle: "Runtime tidak dapat diekstrak",
       healthTitle: "SnapOtter terlalu lama untuk dimulai",
       prereqTitle: "Izin tidak dapat ditambahkan",
+      crashedTitle: "SnapOtter berhenti secara tak terduga",
       shellTooOldTitle: "Perbarui SnapOtter untuk melanjutkan",
       shellTooOldBody:
         "Versi SnapOtter ini terlalu lama untuk runtime-nya. Instal versi SnapOtter terbaru, lalu buka lagi. File dan pengaturan Anda tetap aman.",

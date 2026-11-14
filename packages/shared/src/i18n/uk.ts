@@ -6153,6 +6153,7 @@ export const uk: TranslationKeys = {
       extractTitle: "Не вдалося розпакувати середовище виконання",
       healthTitle: "SnapOtter запускається занадто довго",
       prereqTitle: "Не вдалося додати дозвіл",
+      crashedTitle: "Робота SnapOtter несподівано припинилася",
       shellTooOldTitle: "Оновіть SnapOtter, щоб продовжити",
       shellTooOldBody:
         "Ця версія SnapOtter застаріла для свого середовища виконання. Установіть останню версію SnapOtter і відкрийте його знову. Ваші файли та налаштування збережуться.",

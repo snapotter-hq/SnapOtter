@@ -6155,6 +6155,7 @@ export const ru: TranslationKeys = {
       extractTitle: "Не удалось распаковать среду выполнения",
       healthTitle: "SnapOtter запускается слишком долго",
       prereqTitle: "Не удалось добавить разрешение",
+      crashedTitle: "Работа SnapOtter неожиданно прервалась",
       shellTooOldTitle: "Обновите SnapOtter, чтобы продолжить",
       shellTooOldBody:
         "Эта версия SnapOtter слишком старая для своей среды выполнения. Установите последнюю версию SnapOtter и откройте его снова. Ваши файлы и настройки сохранятся.",

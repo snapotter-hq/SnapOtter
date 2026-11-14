@@ -6165,6 +6165,7 @@ export const es: TranslationKeys = {
       extractTitle: "No se pudo descomprimir el entorno de ejecución",
       healthTitle: "SnapOtter tarda demasiado en iniciarse",
       prereqTitle: "No se pudo añadir el permiso",
+      crashedTitle: "SnapOtter se detuvo inesperadamente",
       shellTooOldTitle: "Actualiza SnapOtter para continuar",
       shellTooOldBody:
         "Esta versión de SnapOtter es demasiado antigua para su entorno de ejecución. Instala la última versión de SnapOtter y vuelve a abrirlo. Tus archivos y ajustes se conservan.",

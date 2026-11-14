@@ -5906,6 +5906,7 @@ export const hi: TranslationKeys = {
       extractTitle: "रनटाइम अनपैक नहीं हो सका",
       healthTitle: "SnapOtter को शुरू होने में बहुत समय लग रहा है",
       prereqTitle: "अनुमति नहीं जोड़ी जा सकी",
+      crashedTitle: "SnapOtter अचानक बंद हो गया",
       shellTooOldTitle: "जारी रखने के लिए SnapOtter अपडेट करें",
       shellTooOldBody:
         "SnapOtter का यह वर्ज़न अपने रनटाइम के लिए बहुत पुराना है। SnapOtter का नया वर्ज़न इंस्टॉल करें, फिर इसे दोबारा खोलें। आपकी फ़ाइलें और सेटिंग्स सुरक्षित रहती हैं।",
