@@ -15,7 +15,6 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::thread::{self, JoinHandle};
-use std::time::Duration;
 
 /// The longest the pump waits for data before it looks at the quit flag.
 /// Data wakes it at once: a sleep here would cap the console at one pipe
@@ -116,7 +115,7 @@ mod tests {
     use super::*;
     use crate::backend::macos::scratch_dir;
     use crate::paths::LogCap;
-    use std::time::Instant;
+    use std::time::{Duration, Instant};
 
     fn until(what: &str, mut done: impl FnMut() -> bool) {
         let t = Instant::now();
