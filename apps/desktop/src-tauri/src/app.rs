@@ -14,11 +14,9 @@ use std::sync::mpsc;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use tauri::menu::{MenuBuilder, MenuItem, SubmenuBuilder};
 use tauri::webview::{DownloadEvent, NewWindowResponse, PageLoadEvent};
 use tauri::{
     AppHandle, Emitter, Manager, RunEvent, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
-    Wry,
 };
 use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
 use tauri_plugin_opener::OpenerExt;
@@ -27,6 +25,7 @@ use crate::backend::{self, BackendContext};
 use crate::commands::{self, AppState, DiagFacts, NativeStrings};
 use crate::config;
 use crate::keys;
+use crate::menu;
 use crate::paths::{self, Layout};
 use crate::readiness::ReadyProbe;
 use crate::state::{FailedStage, ShellState};
@@ -67,11 +66,6 @@ impl ShellLog {
             let _ = writeln!(f, "{secs} {msg}");
         }
     }
-}
-
-pub struct MenuItems {
-    pub quit: MenuItem<Wry>,
-    pub diagnostics: MenuItem<Wry>,
 }
 
 /// The dev server's URL in a dev build, None in a bundle.
@@ -388,18 +382,8 @@ fn lock_and_open_log(layout: &Layout) -> std::io::Result<Option<(File, ShellLog)
 }
 
 fn build_window(app: &AppHandle, log: Arc<ShellLog>) -> tauri::Result<()> {
-    let quit = MenuItem::with_id(app, "quit", "Quit SnapOtter", true, Some("CmdOrCtrl+Q"))?;
-    let diagnostics = MenuItem::with_id(app, "diagnostics", "Diagnostics", true, None::<&str>)?;
-    let submenu = SubmenuBuilder::new(app, "SnapOtter")
-        .item(&diagnostics)
-        .separator()
-        .item(&quit)
-        .build()?;
-    let menu = MenuBuilder::new(app).item(&submenu).build()?;
-    // App-wide: macOS has only an app menu, and on Linux and Windows this
-    // puts the same menu on the window.
-    app.set_menu(menu)?;
-    app.manage(MenuItems { quit, diagnostics });
+    let menus = menu::install(app, &NativeStrings::english())?;
+    app.manage(menus);
     app.on_menu_event(|app, event| match event.id().as_ref() {
         "quit" => begin_quit(app),
         "diagnostics" => show_bundled_page(app, Some("diagnostics")),
