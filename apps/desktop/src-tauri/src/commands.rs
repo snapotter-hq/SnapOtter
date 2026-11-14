@@ -14,7 +14,7 @@ use serde::Deserialize;
 use tauri::{AppHandle, Manager, State, Url, Webview};
 
 use crate::app::{MenuItems, ShellLog};
-use crate::diagnostics::{render_report, ReportInput, Scrubber};
+use crate::diagnostics::{drawer_tail, render_report, ReportInput, Scrubber};
 use crate::paths::Layout;
 use crate::state::ShellState;
 use crate::supervisor::Command;
@@ -157,14 +157,23 @@ pub fn open_app(webview: Webview, state: State<'_, AppState>) -> Result<(), Stri
     Ok(())
 }
 
+/// The full report to copy, or with `drawer` only the runtime lines the
+/// diagnostics drawer shows.
 #[tauri::command]
-pub fn copy_diagnostics(webview: Webview, state: State<'_, AppState>) -> Result<String, String> {
+pub fn copy_diagnostics(
+    webview: Webview,
+    state: State<'_, AppState>,
+    drawer: Option<bool>,
+) -> Result<String, String> {
     guard(&webview)?;
-    let summary = state.state.lock().unwrap().summary();
     let mut scrubber = Scrubber::from_env();
     if let Some(session) = state.session.lock().unwrap().as_deref() {
         scrubber = scrubber.with_secret(session);
     }
+    if drawer == Some(true) {
+        return Ok(drawer_tail(&state.layout.runtime_log(), &scrubber));
+    }
+    let summary = state.state.lock().unwrap().summary();
     Ok(render_report(
         &ReportInput {
             shell_version: env!("CARGO_PKG_VERSION"),

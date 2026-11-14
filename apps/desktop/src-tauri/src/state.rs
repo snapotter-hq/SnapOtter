@@ -43,6 +43,9 @@ pub enum ShellState {
         ram_short: bool,
         is_upgrade: bool,
         notes: Vec<String>,
+        /// The analytics choice already saved in shell.json, which a later
+        /// Start can't change; None until the first Start.
+        analytics_saved: Option<bool>,
     },
     NeedsPrereq {
         prereq: Prereq,

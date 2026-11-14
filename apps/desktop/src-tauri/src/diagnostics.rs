@@ -6,6 +6,10 @@ use std::io::{Read, Seek, SeekFrom};
 use std::path::Path;
 
 const TAIL_WINDOW: u64 = 128 * 1024;
+/// The diagnostics drawer and the failure card show this many runtime lines
+/// (spec §4.5); the copied report carries REPORT_LINES.
+pub const DRAWER_LINES: usize = 30;
+const REPORT_LINES: usize = 200;
 
 /// The last `n` lines of a log, read from its last 128 KiB.
 pub fn tail_lines(path: &Path, n: usize) -> Vec<String> {
@@ -138,8 +142,8 @@ pub fn render_report(input: &ReportInput<'_>, scrubber: &Scrubber) -> String {
         std::env::consts::ARCH
     ));
     out.push_str(&format!("state: {}\n", input.state_line));
-    out.push_str("\n--- runtime.log (last 200 lines)\n");
-    for l in tail_lines(input.runtime_log, 200) {
+    out.push_str(&format!("\n--- runtime.log (last {REPORT_LINES} lines)\n"));
+    for l in tail_lines(input.runtime_log, REPORT_LINES) {
         out.push_str(&scrubber.scrub(&l));
         out.push('\n');
     }
@@ -149,6 +153,14 @@ pub fn render_report(input: &ReportInput<'_>, scrubber: &Scrubber) -> String {
         out.push('\n');
     }
     out
+}
+
+/// What the diagnostics drawer shows: the runtime log's last DRAWER_LINES lines.
+pub fn drawer_tail(runtime_log: &Path, scrubber: &Scrubber) -> String {
+    tail_lines(runtime_log, DRAWER_LINES)
+        .iter()
+        .map(|l| scrubber.scrub(l) + "\n")
+        .collect()
 }
 
 #[cfg(test)]
@@ -222,5 +234,45 @@ mod tests {
         assert!(report.contains("runtime: 2.3.0-r1"));
         assert!(report.contains("boot by <user>"));
         assert!(!report.contains("siddharth"));
+    }
+
+    fn numbered_log(dir: &Path, n: usize) -> std::path::PathBuf {
+        let rt = dir.join("runtime.log");
+        let body: String = (1..=n)
+            .map(|i| format!("line {i} by siddharth\n"))
+            .collect();
+        fs::write(&rt, body).unwrap();
+        rt
+    }
+
+    #[test]
+    fn the_copied_report_keeps_200_runtime_lines() {
+        let dir = tempfile::tempdir().unwrap();
+        let rt = numbered_log(dir.path(), 250);
+        let report = render_report(
+            &ReportInput {
+                shell_version: "0.1.0",
+                runtime_version: None,
+                backend: "bwrap",
+                install_format: None,
+                state_line: "ready",
+                runtime_log: &rt,
+                shell_log: &dir.path().join("none"),
+            },
+            &Scrubber::new(None, Some("siddharth".into())),
+        );
+        assert!(report.contains("--- runtime.log (last 200 lines)\nline 51 by <user>\n"));
+        assert!(!report.contains("line 50 "));
+    }
+
+    #[test]
+    fn the_drawer_shows_the_last_30_runtime_lines_only() {
+        let dir = tempfile::tempdir().unwrap();
+        let rt = numbered_log(dir.path(), 250);
+        let tail = drawer_tail(&rt, &Scrubber::new(None, Some("siddharth".into())));
+        let lines: Vec<&str> = tail.lines().collect();
+        assert_eq!(lines.len(), DRAWER_LINES);
+        assert_eq!(lines[0], "line 221 by <user>");
+        assert_eq!(lines[29], "line 250 by <user>");
     }
 }

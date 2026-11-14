@@ -15,7 +15,7 @@ use crate::backend::{
     Backend, BootRequest, Prereq, PrereqOutcome, PrereqStatus, RuntimeHandle, VerifiedArtifact,
 };
 use crate::config::{self, ShellConfig};
-use crate::diagnostics::{tail_lines, Scrubber};
+use crate::diagnostics::{tail_lines, Scrubber, DRAWER_LINES};
 use crate::download::{self, artifact_url, Fetcher};
 use crate::keys::RuntimeSource;
 use crate::launch_env::{self, LaunchInputs};
@@ -383,7 +383,7 @@ impl Supervisor {
         }
         self.log(&format!("failed {} {code}: {detail}", stage.as_str()));
         let scrubber = self.scrubber();
-        let log_tail = tail_lines(&self.layout.runtime_log(), 30)
+        let log_tail = tail_lines(&self.layout.runtime_log(), DRAWER_LINES)
             .iter()
             .map(|l| scrubber.scrub(l))
             .collect();
@@ -539,6 +539,7 @@ impl Supervisor {
                     .into_iter()
                     .map(String::from)
                     .collect(),
+                analytics_saved: self.cfg.analytics_first_boot,
             }
         };
         self.manifest = Some(m);
@@ -1187,6 +1188,42 @@ mod tests {
         assert_eq!(saved.analytics_first_boot, Some(false));
         assert_eq!(saved.port, Some(1349));
         quit(&r);
+    }
+
+    #[test]
+    fn the_setup_card_carries_the_saved_analytics_choice() {
+        let fresh = rig(|_| {}, |_| {}, true);
+        let setup = wait_for(&fresh, "setup", |s| {
+            matches!(s, ShellState::NeedsSetup { .. })
+        });
+        assert!(
+            matches!(
+                setup,
+                ShellState::NeedsSetup {
+                    analytics_saved: None,
+                    ..
+                }
+            ),
+            "{setup:?}"
+        );
+        quit(&fresh);
+        // A launch after a download that failed: the choice is on disk but
+        // nothing is installed, so the card comes back and must show it.
+        let again = rig(|_| {}, |c| c.analytics_first_boot = Some(false), true);
+        let setup = wait_for(&again, "setup", |s| {
+            matches!(s, ShellState::NeedsSetup { .. })
+        });
+        assert!(
+            matches!(
+                setup,
+                ShellState::NeedsSetup {
+                    analytics_saved: Some(false),
+                    ..
+                }
+            ),
+            "{setup:?}"
+        );
+        quit(&again);
     }
 
     #[test]
