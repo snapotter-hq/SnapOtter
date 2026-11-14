@@ -46,6 +46,21 @@ export type ShellState =
 export interface NativeStrings {
   quit: string;
   diagnostics: string;
+  /** The rest of the menu labels show on macOS only (menu.rs). */
+  about: string;
+  hide: string;
+  hideOthers: string;
+  showAll: string;
+  editMenu: string;
+  undo: string;
+  redo: string;
+  cut: string;
+  copy: string;
+  paste: string;
+  selectAll: string;
+  windowMenu: string;
+  minimize: string;
+  zoom: string;
   diskWarnTitle: string;
   /** Holds `{free}`. */
   diskWarnBody: string;
