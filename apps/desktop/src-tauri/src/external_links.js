@@ -17,17 +17,32 @@
   const opensNewWindow = (target) =>
     target !== "" && !["_self", "_top", "_parent"].includes(target.toLowerCase());
 
+  // A target=_blank click, or a Cmd-, Ctrl- or middle-click (the browser's
+  // own new-window gestures) on another site's web link. A modified click on
+  // one of the app's own pages is left to the webview.
+  const route = (event, newWindowGesture) => {
+    if (event.defaultPrevented) return;
+    const start = event.target;
+    const a = start && typeof start.closest === "function" ? start.closest("a[href]") : null;
+    if (!a || a.hasAttribute("download")) return;
+    const url = resolve(a.href);
+    if (!url || !isWeb(url)) return;
+    if (newWindowGesture) {
+      if (url.origin === window.location.origin) return;
+    } else if (!opensNewWindow(a.target)) {
+      return;
+    }
+    event.preventDefault();
+    window.location.assign(url.href);
+  };
+
   // Bubble phase on the document, so the page's own handlers run first and
   // a link they cancel stays cancelled.
   document.addEventListener("click", (event) => {
-    if (event.defaultPrevented || event.button !== 0) return;
-    const start = event.target;
-    const a = start && typeof start.closest === "function" ? start.closest("a[href]") : null;
-    if (!a || !opensNewWindow(a.target) || a.hasAttribute("download")) return;
-    const url = resolve(a.href);
-    if (!url || !isWeb(url)) return;
-    event.preventDefault();
-    window.location.assign(url.href);
+    if (event.button === 0) route(event, event.metaKey || event.ctrlKey);
+  });
+  document.addEventListener("auxclick", (event) => {
+    if (event.button === 1) route(event, true);
   });
 
   const open = window.open;
