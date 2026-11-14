@@ -42,6 +42,8 @@ pub struct FakeBackend {
     pub install_hangs: bool,
     /// `run_prereq` waits until cancelled, like an unanswered password prompt.
     pub prereq_hangs: bool,
+    /// Handles say their own writer caps runtime.log, like Windows'.
+    pub caps_its_own_log: bool,
 }
 
 impl FakeBackend {
@@ -58,6 +60,7 @@ impl FakeBackend {
             die: Arc::default(),
             install_hangs: false,
             prereq_hangs: false,
+            caps_its_own_log: false,
         }
     }
 
@@ -70,6 +73,7 @@ pub struct FakeHandle {
     exit: Option<ExitStatus>,
     die: Arc<Mutex<Option<ExitStatus>>>,
     calls: Arc<Mutex<Calls>>,
+    caps_its_own_log: bool,
 }
 
 impl RuntimeHandle for FakeHandle {
@@ -84,6 +88,10 @@ impl RuntimeHandle for FakeHandle {
             clean: true,
             took: Duration::ZERO,
         })
+    }
+
+    fn caps_its_own_log(&self) -> bool {
+        self.caps_its_own_log
     }
 }
 
@@ -202,6 +210,7 @@ impl Backend for FakeBackend {
             exit,
             die: self.die.clone(),
             calls: self.calls.clone(),
+            caps_its_own_log: self.caps_its_own_log,
         }))
     }
 }

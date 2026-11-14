@@ -12,6 +12,7 @@
 use super::job::Job;
 use crate::backend::windows::cli::RealWsl;
 use crate::backend::windows::runtime_life::{self, BootProcess, Recovery, Runtime, Timing};
+use crate::backend::windows::runtime_log::CappedLog;
 use std::io::{BufRead, BufReader, Write};
 use std::process::{Child, ChildStdin, Stdio};
 use std::sync::{Arc, Mutex};
@@ -19,7 +20,7 @@ use std::time::{Duration, Instant};
 
 pub use crate::backend::windows::runtime_life::StopOutcome;
 
-type Log = Arc<Mutex<Box<dyn Write + Send>>>;
+type Log = Arc<Mutex<CappedLog>>;
 
 /// How long a dropped handle's wsl.exe may keep running while boot.sh stops
 /// the runtime and logs it; then the job kills it.
@@ -109,7 +110,7 @@ fn pump(reader: impl std::io::Read + Send + 'static, log: Log) {
     std::thread::spawn(move || {
         for line in BufReader::new(reader).lines().map_while(Result::ok) {
             let mut log = log.lock().unwrap_or_else(|e| e.into_inner());
-            let _ = writeln!(log, "{line}");
+            let _ = log.line(&line);
         }
     });
 }
@@ -150,19 +151,18 @@ fn spawn(distro: &str, version: &str, log: Log) -> Result<WslBoot, String> {
 
 /// Start `version` in `distro`. `log_path` is Plan 3's `BootRequest.log_path`:
 /// boot.sh's and the runtime's stdout and stderr are appended to it line by
-/// line. The environment goes over stdin only, never into the log.
+/// line, capped at `log_max` bytes (runtime_log says why the shell caps it
+/// here). The environment goes over stdin only, never into the log.
 pub fn start(
     distro: &str,
     version: &str,
     env: &[(String, String)],
     log_path: &std::path::Path,
+    log_max: u64,
 ) -> Result<WslRuntime, String> {
-    let file = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(log_path)
-        .map_err(|e| format!("opening the runtime log: {e}"))?;
-    let log: Log = Arc::new(Mutex::new(Box::new(file)));
+    let file =
+        CappedLog::open(log_path, log_max).map_err(|e| format!("opening the runtime log: {e}"))?;
+    let log: Log = Arc::new(Mutex::new(file));
     let rt = runtime_life::start(
         &RealWsl,
         distro,
@@ -184,7 +184,7 @@ pub fn start(
     };
     if let Some(note) = note {
         let mut log = log.lock().unwrap_or_else(|e| e.into_inner());
-        let _ = writeln!(log, "shell: {note}");
+        let _ = log.line(&format!("shell: {note}"));
     }
     Ok(rt)
 }
@@ -200,6 +200,7 @@ mod it {
     use crate::backend::windows::cli::WslCli;
     use crate::backend::windows::distro::Distro;
     use crate::backend::windows::win::stream;
+    use crate::supervisor::RUNTIME_LOG_MAX;
     use std::io::Read;
     use std::net::TcpStream;
 
@@ -304,7 +305,7 @@ mod it {
 
         // 1. Quit: stop.sh, then EOF, clean.
         sh(reset);
-        let rt = start(NAME, FAKE, &fake_env(), &log).unwrap();
+        let rt = start(NAME, FAKE, &fake_env(), &log, RUNTIME_LOG_MAX).unwrap();
         assert_eq!(rt.recovered(), Recovery::Nothing);
         let t = wait_until(Duration::from_secs(30), readyz).expect("never ready");
         say(&format!("1 ready in {t:?}"));
@@ -320,7 +321,7 @@ mod it {
         // 2. Drop with the runtime up: returns at once, the runtime still
         // gets its SIGTERM (the detached stop.sh).
         sh(reset);
-        let rt = start(NAME, FAKE, &fake_env(), &log).unwrap();
+        let rt = start(NAME, FAKE, &fake_env(), &log, RUNTIME_LOG_MAX).unwrap();
         wait_until(Duration::from_secs(30), readyz).expect("never ready");
         let t0 = Instant::now();
         drop(rt);
@@ -335,7 +336,7 @@ mod it {
         // boot.sh gets EOF and SIGHUP, survives its dead output pipes, and
         // stops the runtime itself, so the next start finds nothing to clear.
         sh(reset);
-        let rt = start(NAME, FAKE, &fake_env(), &log).unwrap();
+        let rt = start(NAME, FAKE, &fake_env(), &log, RUNTIME_LOG_MAX).unwrap();
         wait_until(Duration::from_secs(30), readyz).expect("never ready");
         rt.crash();
         let lock_free = || {
@@ -346,7 +347,7 @@ mod it {
         say(&format!("3 runtime down and lock free {t:?} after a crash"));
         assert!(t.is_some(), "the runtime outlived the crash by 5 s");
         assert_eq!(sh("cat /data/fake/stopped.txt"), "clean");
-        let rt = start(NAME, FAKE, &fake_env(), &log).unwrap();
+        let rt = start(NAME, FAKE, &fake_env(), &log, RUNTIME_LOG_MAX).unwrap();
         assert_eq!(rt.recovered(), Recovery::Nothing);
         wait_until(Duration::from_secs(30), readyz).expect("no boot after a crash");
         let out = rt.stop(&cli, Duration::from_secs(15));
@@ -355,7 +356,7 @@ mod it {
         // 4. boot.sh SIGKILLed inside the distro: wsl.exe exits, the runtime
         // keeps the boot lock, the next start must still boot.
         sh(reset);
-        let mut rt = start(NAME, FAKE, &fake_env(), &log).unwrap();
+        let mut rt = start(NAME, FAKE, &fake_env(), &log, RUNTIME_LOG_MAX).unwrap();
         wait_until(Duration::from_secs(30), readyz).expect("never ready");
         sh("pkill -KILL -f /opt/launcher/boot.sh");
         let t = wait_until(Duration::from_secs(10), || rt.exited().is_some());
@@ -367,7 +368,7 @@ mod it {
         // Whatever wsl.exe still does, no stop from this handle.
         rt.crash();
         assert!(left, "runtime died with boot.sh");
-        let rt = start(NAME, FAKE, &fake_env(), &log).unwrap();
+        let rt = start(NAME, FAKE, &fake_env(), &log, RUNTIME_LOG_MAX).unwrap();
         say(&format!("4 next start recovered {:?}", rt.recovered()));
         assert_ne!(rt.recovered(), Recovery::Nothing);
         wait_until(Duration::from_secs(30), readyz).expect("no boot after a killed boot.sh");
@@ -375,7 +376,9 @@ mod it {
         assert!(out.clean_exit, "{out:?}");
 
         // 5. A refused boot comes back as an error, not a hung start.
-        let err = start(NAME, "9.9.9-r1", &fake_env(), &log).err().unwrap();
+        let err = start(NAME, "9.9.9-r1", &fake_env(), &log, RUNTIME_LOG_MAX)
+            .err()
+            .unwrap();
         say(&format!("5 {err}"));
         assert!(err.contains("not installed"), "{err}");
 
@@ -423,7 +426,7 @@ mod it {
         let shut_down = |text: &str| text.matches("database system is shut down").count();
 
         // First boot, then quit: Postgres must checkpoint and shut down.
-        let mut rt = start(NAME, &version, &env, &log).unwrap();
+        let mut rt = start(NAME, &version, &env, &log, RUNTIME_LOG_MAX).unwrap();
         let t = wait_until(Duration::from_secs(300), || {
             readyz() || rt.exited().is_some()
         });
@@ -444,7 +447,7 @@ mod it {
 
         // Second boot finds a cleanly shut down cluster, then a drop stops it
         // cleanly too.
-        let rt = start(NAME, &version, &env, &log).unwrap();
+        let rt = start(NAME, &version, &env, &log, RUNTIME_LOG_MAX).unwrap();
         let t = wait_until(Duration::from_secs(300), readyz).expect("never ready again");
         say(&format!("second boot ready in {t:?}"));
         drop(rt);

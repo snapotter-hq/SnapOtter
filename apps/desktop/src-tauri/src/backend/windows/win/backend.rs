@@ -461,8 +461,14 @@ impl WindowsBackend {
             .map(|(k, v)| (k.to_string(), v.to_string()))
             .collect();
         let _guard = lock(&self.distro_lock);
-        let inner = lifetime::start(DISTRO, req.runtime_version, &env, req.log_path)
-            .map_err(|e| BackendError::new("wsl_start_failed", e))?;
+        let inner = lifetime::start(
+            DISTRO,
+            req.runtime_version,
+            &env,
+            req.log_path,
+            crate::supervisor::RUNTIME_LOG_MAX,
+        )
+        .map_err(|e| BackendError::new("wsl_start_failed", e))?;
         Ok(Box::new(Handle {
             inner: Some(inner),
             cli: self.cli.clone(),
@@ -476,6 +482,10 @@ struct Handle {
 }
 
 impl RuntimeHandle for Handle {
+    fn caps_its_own_log(&self) -> bool {
+        true
+    }
+
     fn try_wait(&mut self) -> Result<Option<ExitStatus>, BackendError> {
         Ok(match self.inner.as_mut() {
             None => Some(ExitStatus::Unknown),

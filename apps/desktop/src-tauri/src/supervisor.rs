@@ -815,10 +815,13 @@ impl Supervisor {
             Ok(None) => {}
             Err(e) => self.log(&format!("try_wait: {e}")),
         }
-        match self.log_cap.check(&self.layout.runtime_log()) {
-            Ok(true) => self.log("runtime.log reached its cap; moved to runtime.log.earlier"),
-            Ok(false) => {}
-            Err(e) => self.log(&format!("capping runtime.log failed: {e}")),
+        let capped_by_backend = self.handle.as_ref().is_some_and(|h| h.caps_its_own_log());
+        if !capped_by_backend {
+            match self.log_cap.check(&self.layout.runtime_log()) {
+                Ok(true) => self.log("runtime.log reached its cap; moved to runtime.log.earlier"),
+                Ok(false) => {}
+                Err(e) => self.log(&format!("capping runtime.log failed: {e}")),
+            }
         }
         if self.last_disk_check.elapsed() < self.disk_check_every {
             return;
@@ -1248,6 +1251,29 @@ mod tests {
             std::thread::sleep(Duration::from_millis(10));
         }
         assert!(fs::metadata(&log).unwrap().len() < RUNTIME_LOG_MAX);
+        quit(&r);
+    }
+
+    #[test]
+    fn a_backend_that_caps_its_own_log_is_left_to_it() {
+        let r = rig(
+            |b| b.caps_its_own_log = true,
+            |c| c.installed_runtime = Some(V.into()),
+            false,
+        );
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        let log = Layout::new(r.dir.path().to_path_buf()).runtime_log();
+        let mut f = fs::OpenOptions::new().append(true).open(&log).unwrap();
+        std::io::Write::write_all(&mut f, &vec![b'x'; RUNTIME_LOG_MAX as usize + 1]).unwrap();
+        // A disk warning comes from a watch pass after the cap's turn in it.
+        *r.free_disk.lock().unwrap() = 4_000_000_000;
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while r.warned.lock().unwrap().is_empty() {
+            assert!(Instant::now() < deadline, "no watch pass ran");
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        assert!(!log.with_file_name("runtime.log.earlier").exists());
+        assert!(fs::metadata(&log).unwrap().len() > RUNTIME_LOG_MAX);
         quit(&r);
     }
 

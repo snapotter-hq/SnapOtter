@@ -193,6 +193,11 @@ pub trait RuntimeHandle: Send {
     fn try_wait(&mut self) -> Result<Option<ExitStatus>, BackendError>;
     /// Ask the runtime to stop cleanly; force it after `grace`. Blocks.
     fn stop(&mut self, grace: Duration) -> Result<StopOutcome, BackendError>;
+    /// True when the backend's own writer caps runtime.log between lines, so
+    /// the supervisor's copy-then-truncate (LogCap) must stay out of it.
+    fn caps_its_own_log(&self) -> bool {
+        false
+    }
 }
 
 pub trait Backend: Send {

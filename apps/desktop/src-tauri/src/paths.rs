@@ -265,6 +265,10 @@ mod tests {
         assert_eq!(names, 1, "only runtime.log.1 is left");
     }
 
+    // Windows caps runtime.log inside its only writer instead
+    // (backend::windows::runtime_log), because a loaded Windows host can
+    // stall the capping thread inside this window for hundreds of ms.
+    #[cfg(not(windows))]
     #[test]
     fn a_concurrent_appending_writer_loses_nothing_outside_the_window_and_gains_no_nuls() {
         use std::io::Write;
