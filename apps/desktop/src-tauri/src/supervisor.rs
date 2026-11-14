@@ -791,7 +791,7 @@ impl Supervisor {
             Err(e) => self.log(&format!("try_wait: {e}")),
         }
         match self.log_cap.check(&self.layout.runtime_log()) {
-            Ok(true) => self.log("runtime.log reached its cap; moved to runtime.log.1"),
+            Ok(true) => self.log("runtime.log reached its cap; moved to runtime.log.earlier"),
             Ok(false) => {}
             Err(e) => self.log(&format!("capping runtime.log failed: {e}")),
         }
@@ -1195,7 +1195,7 @@ mod tests {
         let log = Layout::new(r.dir.path().to_path_buf()).runtime_log();
         let mut f = fs::OpenOptions::new().append(true).open(&log).unwrap();
         std::io::Write::write_all(&mut f, &vec![b'x'; RUNTIME_LOG_MAX as usize + 1]).unwrap();
-        let old = log.with_file_name("runtime.log.1");
+        let old = log.with_file_name("runtime.log.earlier");
         let deadline = Instant::now() + Duration::from_secs(10);
         while fs::metadata(&old).map(|m| m.len()).unwrap_or(0) <= RUNTIME_LOG_MAX {
             assert!(Instant::now() < deadline, "the log was never capped");

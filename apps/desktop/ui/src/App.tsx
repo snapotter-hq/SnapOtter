@@ -1,20 +1,29 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import emblem from "../../../web/public/logo-512.png";
 import { useStrings } from "./i18n.js";
-import { CLOSED, nextOverlay, type Overlay } from "./overlay.js";
+import { CLOSED, NO_PHASE, nextOverlay, notePhase, type Overlay, type Phases } from "./overlay.js";
 import { Diagnostics, Problem } from "./Problems.js";
 import { Setup } from "./Setup.js";
 import { type ShellState, shell } from "./tauri.js";
 import { diskUnitFields } from "./text.js";
 
-function useShellState(): ShellState | null {
-  const [state, setState] = useState<ShellState | null>(null);
+type Seen = { state: ShellState; phases: Phases };
+
+/** The shell state, and how many phase changes have arrived so far. */
+function useShellState(): Seen | null {
+  const [seen, setSeen] = useState<Seen | null>(null);
+  // Counted per event, outside React, so batched events all count.
+  const phases = useRef<Phases>(NO_PHASE);
   useEffect(() => {
     let live = true;
     let unlisten: (() => void) | undefined;
+    const take = (s: ShellState) => {
+      phases.current = notePhase(phases.current, s.phase);
+      setSeen({ state: s, phases: phases.current });
+    };
     shell
       .onState((s) => {
-        if (live) setState(s);
+        if (live) take(s);
       })
       .then((u) => {
         if (live) unlisten = u;
@@ -22,14 +31,14 @@ function useShellState(): ShellState | null {
       });
     // An event can arrive before this answers; keep whichever came first.
     shell.getState().then((s) => {
-      if (live) setState((current) => current ?? s);
+      if (live && phases.current.phase === null) take(s);
     });
     return () => {
       live = false;
       unlisten?.();
     };
   }, []);
-  return state;
+  return seen;
 }
 
 function useHashView(): string {
@@ -53,11 +62,12 @@ function Splash({ label }: { label?: string }) {
 
 export function App() {
   const { t, locale, dir } = useStrings();
-  const state = useShellState();
+  const seen = useShellState();
+  const state = seen?.state ?? null;
   const view = useHashView();
   const [started, setStarted] = useState(false);
   const [shown, setShown] = useState<Overlay>(CLOSED);
-  const overlay = nextOverlay(shown, view, state?.phase ?? null);
+  const overlay = nextOverlay(shown, view, seen ? seen.phases.changes : null);
   useEffect(() => {
     if (overlay !== shown) setShown(overlay);
     if (overlay.kind === "dismissed") window.location.hash = "";

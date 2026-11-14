@@ -1,34 +1,54 @@
 import { describe, expect, it } from "vitest";
-import { CLOSED, nextOverlay, type Overlay } from "../../../apps/desktop/ui/src/overlay.js";
+import {
+  CLOSED,
+  NO_PHASE,
+  nextOverlay,
+  notePhase,
+  type Overlay,
+  type Phases,
+} from "../../../apps/desktop/ui/src/overlay.js";
 
-function run(steps: [view: string, phase: string | null][]): Overlay[] {
+/** Feeds shell events in order; `render` marks where React renders. */
+function run(steps: (string | { view: string; render: true })[]): Overlay[] {
   const out: Overlay[] = [];
+  let phases: Phases = NO_PHASE;
   let o = CLOSED;
-  for (const [view, phase] of steps) {
-    o = nextOverlay(o, view, phase);
-    out.push(o);
+  for (const step of steps) {
+    if (typeof step === "string") {
+      phases = notePhase(phases, step);
+    } else {
+      o = nextOverlay(o, step.view, phases.phase === null ? null : phases.changes);
+      out.push(o);
+    }
   }
   return out;
 }
 
+const diag = { view: "diagnostics", render: true } as const;
+const app = { view: "", render: true } as const;
+
+describe("phase changes", () => {
+  it("count only a new phase, not progress within one", () => {
+    let p = notePhase(NO_PHASE, "downloading");
+    p = notePhase(p, "downloading");
+    expect(p.changes).toBe(1);
+    expect(notePhase(p, "verifying").changes).toBe(2);
+  });
+});
+
 describe("diagnostics overlay", () => {
-  it("opens over the current state and stays while that state holds", () => {
-    const seen = run([
-      ["diagnostics", null],
-      ["diagnostics", "ready"],
-      ["diagnostics", "ready"],
-    ]);
+  it("waits for the first state, then opens and stays while the phase holds", () => {
+    const seen = run([diag, "ready", diag, "ready", diag]);
     expect(seen.map((o) => o.kind)).toEqual(["closed", "open", "open"]);
   });
 
+  it("stays open through progress events of the same phase", () => {
+    const seen = run(["downloading", diag, "downloading", "downloading", diag]);
+    expect(seen.map((o) => o.kind)).toEqual(["open", "open"]);
+  });
+
   it("is dismissed by Repair moving the shell on, and stays dismissed until the hash clears", () => {
-    const seen = run([
-      ["diagnostics", "ready"],
-      ["diagnostics", "stopping"],
-      ["diagnostics", "checking"],
-      ["diagnostics", "downloading"],
-      ["", "downloading"],
-    ]);
+    const seen = run(["ready", diag, "stopping", diag, "checking", diag, "downloading", diag, app]);
     expect(seen.map((o) => o.kind)).toEqual([
       "open",
       "dismissed",
@@ -38,26 +58,13 @@ describe("diagnostics overlay", () => {
     ]);
   });
 
-  it("is dismissed when a failure card replaces the state it opened over", () => {
-    const seen = run([
-      ["diagnostics", "downloading"],
-      ["diagnostics", "downloading"],
-      ["diagnostics", "failed"],
-    ]);
-    expect(seen.map((o) => o.kind)).toEqual(["open", "open", "dismissed"]);
+  it("is dismissed when events batched into one render come back to the same phase", () => {
+    const seen = run(["failed", diag, "checking", "failed", diag]);
+    expect(seen.map((o) => o.kind)).toEqual(["open", "dismissed"]);
   });
 
   it("opens again from the menu after a dismissal", () => {
-    const seen = run([
-      ["diagnostics", "ready"],
-      ["diagnostics", "failed"],
-      ["", "failed"],
-      ["diagnostics", "failed"],
-    ]);
-    expect(seen.at(-1)).toEqual({ kind: "open", phase: "failed" });
-  });
-
-  it("closes as soon as the hash leaves diagnostics", () => {
-    expect(nextOverlay({ kind: "open", phase: "ready" }, "", "ready")).toEqual(CLOSED);
+    const seen = run(["ready", diag, "failed", diag, app, diag]);
+    expect(seen.at(-1)?.kind).toBe("open");
   });
 });

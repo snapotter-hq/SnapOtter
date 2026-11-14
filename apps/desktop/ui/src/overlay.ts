@@ -2,20 +2,36 @@
 // can load it without React or Vite.
 
 /**
- * The Diagnostics menu item puts `#diagnostics` on the page, over whatever
- * the shell state shows. A state change (Repair, Retry, a runtime that dies)
- * dismisses it so the new state's card shows. `dismissed` holds until the
- * hash is gone, so the overlay can't reopen over the new state before the
- * hashchange arrives.
+ * Counts phase changes as the shell's events arrive. React can batch several
+ * events into one render (failed, checking, failed), so comparing the phase
+ * at render time would miss a change; the count can't.
  */
-export type Overlay = { kind: "closed" } | { kind: "open"; phase: string } | { kind: "dismissed" };
+export type Phases = { phase: string | null; changes: number };
+
+export const NO_PHASE: Phases = { phase: null, changes: 0 };
+
+export function notePhase(prev: Phases, phase: string): Phases {
+  return prev.phase === phase ? prev : { phase, changes: prev.changes + 1 };
+}
+
+/**
+ * The Diagnostics menu item puts `#diagnostics` on the page, over whatever
+ * the shell state shows. A phase change after it opened (Repair, Retry, a
+ * runtime that dies) dismisses it so the new state's card shows. Progress
+ * within a phase doesn't. `dismissed` holds until the hash is gone, so the
+ * overlay can't reopen over the new state before the hashchange arrives.
+ */
+export type Overlay =
+  | { kind: "closed" }
+  | { kind: "open"; changes: number }
+  | { kind: "dismissed" };
 
 export const CLOSED: Overlay = { kind: "closed" };
 
-/** `phase` is null until the first shell state arrives. */
-export function nextOverlay(prev: Overlay, view: string, phase: string | null): Overlay {
+/** `changes` is null until the first shell state arrives. */
+export function nextOverlay(prev: Overlay, view: string, changes: number | null): Overlay {
   if (view !== "diagnostics") return CLOSED;
-  if (phase === null || prev.kind === "dismissed") return prev;
-  if (prev.kind === "closed") return { kind: "open", phase };
-  return prev.phase === phase ? prev : { kind: "dismissed" };
+  if (changes === null || prev.kind === "dismissed") return prev;
+  if (prev.kind === "closed") return { kind: "open", changes };
+  return prev.changes === changes ? prev : { kind: "dismissed" };
 }
