@@ -150,6 +150,17 @@ if [ "$MODE" = fake ]; then
   check "/dev/shm is a tmpfs" tmpfs "$(fstype /dev/shm)"
   check "/usr/lib/wsl is mounted" yes "$(grep -q ' /usr/lib/wsl ' <<<"$MI" && echo yes)"
   check "env file removed from /run" gone "$(docker exec "$C" sh -c "$NSROOT test -e /runtimes/$RV/run/snapotter-desktop.env && echo there || echo gone")"
+  # Output past the cap, appended the way the runtime writes: the log
+  # rotates once and the relay carries on from the restarted log.
+  RUNLOG=/var/lib/snapotter/runtime.log
+  docker exec "$C" sh -c "head -c 11000000 /dev/zero | tr '\\0' x >>$RUNLOG; printf '\\nfake: past the cap\\n' >>$RUNLOG"
+  for _ in $(seq 1 10); do docker exec "$C" test -e "$RUNLOG.1" && break; sleep 1; done
+  docker exec "$C" sh -c "printf 'fake: after the cap\\n' >>$RUNLOG"
+  for _ in $(seq 1 10); do grep -q '^fake: after the cap$' "$WORK/boot1.log" && break; sleep 1; done
+  check "the runtime log rotated past its cap" yes "$(docker exec "$C" sh -c "[ \$(stat -c %s $RUNLOG.1) -gt 10485760 ] && [ \$(stat -c %s $RUNLOG) -lt 10485760 ] && echo yes")"
+  check "the rotated log is root-only" 600 "$(docker exec "$C" stat -c %a "$RUNLOG.1")"
+  check "the relay passed the line at the cap" 1 "$(grep -c '^fake: past the cap$' "$WORK/boot1.log")"
+  check "the relay carries on after the rotation" 1 "$(grep -c '^fake: after the cap$' "$WORK/boot1.log")"
 else
   wait_marked
   check "runtime wrote its ready marker" 0 "$?"

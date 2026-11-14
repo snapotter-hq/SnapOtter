@@ -13,7 +13,8 @@
 # (W4 P8). So once the runtime runs, boot.sh ignores SIGPIPE and no write of
 # its may stop it. The runtime runs in its own session, out of reach of the
 # hangup, and writes to RUNLOG on the distro's disk, so a dead pipe never
-# reaches s6. boot.sh relays RUNLOG to its stdout while it lives.
+# reaches s6. boot.sh relays RUNLOG to its stdout while it lives, and caps
+# it at RUNLOG_MAX with one rotated copy.
 set -eu
 umask 077
 # shellcheck source-path=SCRIPTDIR source=lib.sh
@@ -87,7 +88,7 @@ setsid -w unshare --mount --pid --fork --propagation private "$LIB/enter.sh" "$V
 NS=$!
 # Fd 4 reads RUNLOG; each relay carries on from where the last one stopped.
 exec 4<"$RUNLOG"
-relay() { cat <&4 || true; }
+relay() { relay_log "$RUNLOG" "$RUNLOG_MAX"; }
 
 # A background job's stdin is /dev/null unless redirected, so hand the
 # lifetime pipe to the watcher through fd 3.

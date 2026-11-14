@@ -51,3 +51,24 @@ ns_init_pid() {
   [ "$(awk '/^NSpid:/ { print NF, $NF }' "/proc/$_pid/status" 2>/dev/null)" = "3 1" ] || return 1
   printf '%s\n' "$_pid"
 }
+
+# The cap on the distro's copy of the runtime log, the same as the shell's
+# copy: past it the log moves to runtime.log.1 and starts again.
+# shellcheck disable=SC2034
+RUNLOG_MAX=10485760
+
+# relay_log FILE MAX: write what's new in FILE, read through fd 4, to
+# stdout. Once FILE is over MAX bytes, copy it to FILE.1, empty it and
+# reopen fd 4 at its start. The runtime appends to FILE, so it carries on at
+# the new end. Lines it writes between the last read and the truncation are
+# lost, a window of a few syscalls once per MAX bytes.
+relay_log() {
+  cat <&4 || true
+  _size=$(stat -c %s "$1" 2>/dev/null) || return 0
+  [ "$_size" -gt "$2" ] || return 0
+  # A failed copy still truncates: a full disk is when the space matters.
+  cp "$1" "$1.1" 2>/dev/null || true
+  cat <&4 || true
+  : >"$1" || return 0
+  exec 4<"$1"
+}

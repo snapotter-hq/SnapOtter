@@ -49,4 +49,24 @@ printf 'x1\n' >"$STATE/init.pid"
 check "init pid not a number" reject "$(result ns_init_pid)"
 rm -rf "$STATE"
 
+# relay_log passes new lines on, and past the cap rotates the log once and
+# keeps reading what the writer appends after.
+D=$(mktemp -d)
+LOG=$D/runtime.log
+: >"$LOG"
+exec 4<"$LOG"
+printf 'one\n' >>"$LOG"
+check "relay under the cap" one "$(relay_log "$LOG" 100)"
+check "under the cap nothing rotates" absent "$([ -e "$LOG.1" ] && echo present || echo absent)"
+head -c 200 /dev/zero | tr '\0' x >>"$LOG"
+printf '\n' >>"$LOG"
+relay_log "$LOG" 100 >"$D/out"
+check "relay over the cap passes the new bytes" 201 "$(wc -c <"$D/out" | tr -d ' ')"
+check "the rotated copy holds the whole log" 205 "$(wc -c <"$LOG.1" | tr -d ' ')"
+check "the log starts again empty" 0 "$(wc -c <"$LOG" | tr -d ' ')"
+printf 'two\n' >>"$LOG"
+check "relay reads the restarted log from its start" two "$(relay_log "$LOG" 100)"
+exec 4<&-
+rm -rf "$D"
+
 exit "$failed"
