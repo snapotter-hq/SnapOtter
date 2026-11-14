@@ -115,19 +115,34 @@ describe("desktop external link routing", () => {
     }
   });
 
-  it("leaves modified and middle-clicks on the app's own pages and non-web links alone", () => {
+  it("loads Cmd-, Ctrl- and middle-clicked links to the app's own pages in the window", () => {
+    const plain = { target: "" };
+    const cases: [MouseEventInit, string][] = [
+      [{ metaKey: true }, "click"],
+      [{ ctrlKey: true }, "click"],
+      [{ button: 1 }, "auxclick"],
+    ];
+    for (const [init, type] of cases) {
+      win.location.assign.mockClear();
+      const a = link("http://127.0.0.1:1349/image/compress", plain);
+      expect(click(a, init, type).defaultPrevented).toBe(true);
+      expect(win.location.assign).toHaveBeenCalledWith("http://127.0.0.1:1349/image/compress");
+    }
+  });
+
+  it("leaves modified and middle-clicks on non-web and download links alone", () => {
     const plain = { target: "" };
     for (const [init, type] of [
       [{ metaKey: true }, "click"],
       [{ ctrlKey: true }, "click"],
       [{ button: 1 }, "auxclick"],
     ] as [MouseEventInit, string][]) {
-      for (const href of [
-        "http://127.0.0.1:1349/image/resize",
-        "mailto:contact@snapotter.com",
-        "file:///etc/passwd",
+      for (const a of [
+        link("mailto:contact@snapotter.com", plain),
+        link("file:///etc/passwd", plain),
+        link("http://127.0.0.1:1349/api/v1/files/a.png", { download: "" }),
       ]) {
-        expect(click(link(href, plain), init, type).defaultPrevented).toBe(false);
+        expect(click(a, init, type).defaultPrevented).toBe(false);
       }
     }
     // A right-click (auxclick button 2) is never a navigation.
