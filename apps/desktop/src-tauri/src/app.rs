@@ -609,6 +609,8 @@ fn load_later(w: WebviewWindow, url: Url) {
 
 /// Shows the bundled page when the window is on the runtime's page, for
 /// example when the runtime stopped. `view` becomes the page's #fragment.
+/// On the bundled page itself the view replaces the current history entry
+/// instead of adding one, so Back never returns to it.
 fn show_bundled_page(app: &AppHandle, view: Option<&str>) {
     let Some(w) = app.get_webview_window("main") else {
         return;
@@ -620,6 +622,9 @@ fn show_bundled_page(app: &AppHandle, view: Option<&str>) {
     if let Some(base) = BUNDLED_URL.get() {
         let mut url = base.clone();
         url.set_fragment(view);
+        if on_bundled && w.eval(webview::replace_location_script(&url)).is_ok() {
+            return;
+        }
         let _ = w.navigate(url);
     }
 }
