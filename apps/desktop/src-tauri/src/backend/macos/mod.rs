@@ -3,6 +3,7 @@
 //! modules that touch macOS APIs or spawn the VM are marked macOS-only below.
 //! The whole module is declared only on macOS (backend/mod.rs).
 
+pub mod console;
 pub mod control;
 pub mod disks;
 pub mod gvproxy;

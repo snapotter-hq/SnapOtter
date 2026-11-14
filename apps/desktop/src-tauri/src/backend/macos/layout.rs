@@ -87,6 +87,10 @@ impl VmLayout {
     pub fn socket(&self, name: &str) -> PathBuf {
         self.run.join(name)
     }
+    /// Where vfkit writes the guest console; the shell copies it into the runtime log.
+    pub fn console_fifo(&self) -> PathBuf {
+        self.run.join("console.fifo")
+    }
     pub fn gvproxy_token(&self) -> PathBuf {
         self.run.join("gvproxy.token")
     }

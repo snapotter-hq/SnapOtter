@@ -3,6 +3,7 @@
 //! the decisions in plan 4. `MacVm` installs, removes and launches; the
 //! `RunningVm` it returns watches vfkit, carries control commands, keeps the
 //! guest clock right and stops the VM in order.
+use super::console::ConsolePump;
 use super::control;
 use super::disks::{self, DATA_IMG_BYTES};
 use super::gvproxy;
@@ -199,7 +200,7 @@ impl MacVm {
             backend_log(l, &line);
         }
         match self.boot(version, port, &env, console_log, test) {
-            Ok((vfkit, gvproxy, size)) => {
+            Ok((vfkit, gvproxy, size, console)) => {
                 let (clock_quit, quit) = mpsc::channel();
                 let socket = l.socket("control.sock");
                 let clock = thread::spawn(move || clock_loop(&socket, CLOCK_EVERY, &quit));
@@ -209,6 +210,7 @@ impl MacVm {
                     gvproxy,
                     lock: Some(lock),
                     clock: Some((clock_quit, clock)),
+                    console: Some(console),
                     stopped: false,
                     size,
                 })
@@ -231,7 +233,7 @@ impl MacVm {
         env: &BTreeMap<String, String>,
         console_log: &Path,
         test: TestOptions,
-    ) -> Result<(Child, Child, VmSize)> {
+    ) -> Result<(Child, Child, VmSize, ConsolePump)> {
         let l = &self.layout;
         self.exclude_from_time_machine();
         for log in [l.vfkit_log(), l.gvproxy_log(), l.logs().join("gvproxy.out")] {
@@ -279,12 +281,21 @@ impl MacVm {
             end_child(&mut gv);
             return Err(e);
         }
+        // vfkit would open a serial log file without O_APPEND and write holes
+        // after the cap truncates it, so it gets a FIFO the pump appends from.
+        let pump = match ConsolePump::start(&l.console_fifo(), console_log) {
+            Ok(p) => p,
+            Err(e) => {
+                end_child(&mut gv);
+                return Err(e).context("creating the console pipe");
+            }
+        };
         match spawn(
             &self.sidecars.join("vfkit"),
-            vfkit::args(l, version, size, flags, console_log),
+            vfkit::args(l, version, size, flags, pump.path()),
             &l.vfkit_log(),
         ) {
-            Ok(vf) => Ok((vf, gv, size)),
+            Ok(vf) => Ok((vf, gv, size, pump)),
             Err(e) => {
                 end_child(&mut gv);
                 Err(e)
@@ -313,6 +324,8 @@ pub struct RunningVm {
     lock: Option<fs::File>,
     /// Dropping the sender ends the clock thread at once.
     clock: Option<(Sender<()>, JoinHandle<()>)>,
+    /// Copies the guest console into the runtime log until the VM has stopped.
+    console: Option<ConsolePump>,
     stopped: bool,
     pub size: VmSize,
 }
@@ -359,6 +372,8 @@ impl RunningVm {
         if let Some(handle) = clock {
             let _ = handle.join();
         }
+        // After vfkit exited, so its last console bytes are copied first.
+        self.console = None;
         stale::remove_run_files(&self.layout);
         self.lock = None;
         backend_log(

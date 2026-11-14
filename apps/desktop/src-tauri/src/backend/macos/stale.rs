@@ -185,6 +185,7 @@ pub fn remove_run_files(layout: &VmLayout) {
     paths.extend([
         layout.gvproxy_token(),
         layout.gvproxy_config(),
+        layout.console_fifo(),
         layout.env_img(),
         layout.vfkit_pidfile(),
         layout.gvproxy_pidfile(),
@@ -204,7 +205,7 @@ pub fn remove_run_files(layout: &VmLayout) {
             continue;
         };
         let kind = meta.file_type();
-        if (kind.is_file() || kind.is_socket()) && meta.uid() == uid {
+        if (kind.is_file() || kind.is_socket() || kind.is_fifo()) && meta.uid() == uid {
             let _ = fs::remove_file(path);
         }
     }
