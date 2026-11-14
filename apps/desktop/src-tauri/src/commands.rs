@@ -13,8 +13,9 @@ use std::sync::{Arc, Mutex};
 use serde::Deserialize;
 use tauri::{AppHandle, Manager, State, Url, Webview};
 
-use crate::app::{MenuItems, ShellLog};
+use crate::app::ShellLog;
 use crate::diagnostics::{drawer_tail, render_report, ReportInput, Scrubber};
+use crate::menu::Menus;
 use crate::paths::Layout;
 use crate::state::ShellState;
 use crate::supervisor::Command;
@@ -27,6 +28,21 @@ use crate::webview;
 pub struct NativeStrings {
     pub quit: String,
     pub diagnostics: String,
+    /// The rest of the menu labels are used on macOS only (menu.rs).
+    pub about: String,
+    pub hide: String,
+    pub hide_others: String,
+    pub show_all: String,
+    pub edit_menu: String,
+    pub undo: String,
+    pub redo: String,
+    pub cut: String,
+    pub copy: String,
+    pub paste: String,
+    pub select_all: String,
+    pub window_menu: String,
+    pub minimize: String,
+    pub zoom: String,
     pub disk_warn_title: String,
     /// Holds `{free}`.
     pub disk_warn_body: String,
@@ -42,6 +58,20 @@ impl NativeStrings {
         Self {
             quit: "Quit SnapOtter".into(),
             diagnostics: "Diagnostics".into(),
+            about: "About SnapOtter".into(),
+            hide: "Hide SnapOtter".into(),
+            hide_others: "Hide Others".into(),
+            show_all: "Show All".into(),
+            edit_menu: "Edit".into(),
+            undo: "Undo".into(),
+            redo: "Redo".into(),
+            cut: "Cut".into(),
+            copy: "Copy".into(),
+            paste: "Paste".into(),
+            select_all: "Select All".into(),
+            window_menu: "Window".into(),
+            minimize: "Minimize".into(),
+            zoom: "Zoom".into(),
             disk_warn_title: "Disk almost full".into(),
             disk_warn_body: "Only {free} is left on this disk. SnapOtter stops when less than 2 GB is free, to protect your files.".into(),
             disk_unit_gb: "{n} GB".into(),
@@ -196,9 +226,8 @@ pub fn set_native_strings(
     state: State<'_, AppState>,
 ) -> Result<(), String> {
     guard(&webview)?;
-    if let Some(items) = app.try_state::<MenuItems>() {
-        let _ = items.quit.set_text(&strings.quit);
-        let _ = items.diagnostics.set_text(&strings.diagnostics);
+    if let Some(menus) = app.try_state::<Menus>() {
+        menus.relabel(&strings);
     }
     *state.native.lock().unwrap() = strings;
     Ok(())
@@ -292,5 +321,23 @@ mod tests {
             .map(|c| format!("allow-{}", c.replace('_', "-")))
             .collect();
         assert_eq!(granted, wanted);
+    }
+
+    #[test]
+    fn native_strings_take_the_page_s_camel_case_names() {
+        let json = r#"{"quit":"q","diagnostics":"d","about":"a","hide":"h",
+            "hideOthers":"ho","showAll":"sa","editMenu":"e","undo":"u","redo":"r",
+            "cut":"c","copy":"co","paste":"p","selectAll":"sel","windowMenu":"w",
+            "minimize":"m","zoom":"z","diskWarnTitle":"t","diskWarnBody":"b",
+            "diskUnitGb":"{n} GB","decimalSeparator":"."}"#;
+        let n: NativeStrings = serde_json::from_str(json).unwrap();
+        assert_eq!(
+            (
+                n.hide_others.as_str(),
+                n.edit_menu.as_str(),
+                n.select_all.as_str()
+            ),
+            ("ho", "e", "sel")
+        );
     }
 }
