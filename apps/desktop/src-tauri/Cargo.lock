@@ -3671,6 +3671,7 @@ dependencies = [
  "tempfile",
  "uuid",
  "webkit2gtk",
+ "webview2-com",
  "windows-sys 0.59.0",
  "winreg 0.55.0",
  "zstd",
