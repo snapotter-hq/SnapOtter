@@ -2,7 +2,7 @@
 //! rest of the root (Linux: runtimes/, data/, tmp/, runtime.pid).
 
 use std::fs::{self, File, OpenOptions};
-use std::io::{self, Read, Seek, SeekFrom};
+use std::io::{self, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 
 #[derive(Clone, Debug)]
@@ -85,24 +85,33 @@ pub fn default_root(data_dir: &Path, local_data_dir: &Path) -> PathBuf {
     }
 }
 
-/// Keeps one previous log: `runtime.log` becomes `runtime.log.1`.
+/// Keeps one previous launch's log: `runtime.log` becomes `runtime.log.1`.
+/// The last launch's capped-off lines (`runtime.log.earlier`) go, so a
+/// session leaves at most three files.
 pub fn rotate_log(path: &Path) -> io::Result<()> {
+    match fs::remove_file(sibling(path, ".earlier")) {
+        Err(e) if e.kind() != io::ErrorKind::NotFound => return Err(e),
+        _ => {}
+    }
     if !path.exists() {
         return Ok(());
     }
-    fs::rename(path, old_log_path(path))
+    fs::rename(path, sibling(path, ".1"))
 }
 
-fn old_log_path(path: &Path) -> PathBuf {
-    let mut old = path.as_os_str().to_owned();
-    old.push(".1");
-    PathBuf::from(old)
+fn sibling(path: &Path, suffix: &str) -> PathBuf {
+    let mut name = path.as_os_str().to_owned();
+    name.push(suffix);
+    PathBuf::from(name)
 }
 
 /// Keeps a log that a running process writes under `max` bytes: past it, the
-/// log is copied to `<log>.1` and emptied in place, because the writer holds
-/// it open (a rename would leave it writing to `.1`). With rotate_log at each
-/// launch, that is still one previous file.
+/// log is copied to `<log>.earlier` and emptied in place, because the writer
+/// holds it open (a rename would leave it writing to the copy). `<log>.1`,
+/// the previous launch's log, is left alone so a crash's log survives.
+///
+/// Copy-then-truncate can't be atomic: whatever the writer adds between the
+/// copy reaching the end and the truncate is lost. The window is one read.
 pub struct LogCap {
     max: u64,
     /// Where the writer's bytes start since the last truncate. An appending
@@ -131,17 +140,41 @@ impl LogCap {
         if len > 0 && len < self.start {
             self.start = 0;
         }
-        let held = len.saturating_sub(self.start);
-        if held <= self.max {
+        if len.saturating_sub(self.start) <= self.max {
             return Ok(false);
         }
-        let mut src = File::open(path)?;
+        // Everything is open before the copy so the truncate follows its last
+        // read with no other syscall in between.
+        let mut src = OpenOptions::new().read(true).write(true).open(path)?;
         src.seek(SeekFrom::Start(self.start))?;
-        let mut dst = File::create(old_log_path(path))?;
-        io::copy(&mut src.take(held), &mut dst)?;
-        OpenOptions::new().write(true).open(path)?.set_len(0)?;
-        self.start = len;
+        let mut dst = File::create(sibling(path, ".earlier"))?;
+        let end = self.start + copy_skipping_hole(&mut src, &mut dst)?;
+        src.set_len(0)?;
+        self.start = end;
         Ok(true)
+    }
+}
+
+/// Copies `src` to its end, dropping leading NULs: an offset-keeping writer
+/// that wrote inside the last truncate's window resumes past `start`, and
+/// the gap reads back as zeros. Returns the bytes read, NULs included.
+fn copy_skipping_hole(src: &mut File, dst: &mut File) -> io::Result<u64> {
+    let mut buf = vec![0u8; 64 * 1024];
+    let mut read = 0u64;
+    let mut in_hole = true;
+    loop {
+        let n = src.read(&mut buf)?;
+        if n == 0 {
+            return Ok(read);
+        }
+        read += n as u64;
+        let mut chunk = &buf[..n];
+        if in_hole {
+            let data = chunk.iter().position(|&b| b != 0).unwrap_or(n);
+            chunk = &chunk[data..];
+            in_hole = chunk.is_empty();
+        }
+        dst.write_all(chunk)?;
     }
 }
 
@@ -218,8 +251,8 @@ mod tests {
         rotate_log(&log).unwrap();
     }
 
-    fn old_log(dir: &Path) -> String {
-        fs::read_to_string(dir.join("runtime.log.1")).unwrap()
+    fn earlier(dir: &Path) -> String {
+        fs::read_to_string(dir.join("runtime.log.earlier")).unwrap()
     }
 
     #[test]
@@ -237,15 +270,33 @@ mod tests {
         assert!(!cap.check(&log).unwrap(), "at the cap is still fine");
         writer.write_all(b"ab").unwrap();
         assert!(cap.check(&log).unwrap());
-        assert_eq!(old_log(dir.path()), "0123456789ab");
+        assert_eq!(earlier(dir.path()), "0123456789ab");
         assert_eq!(fs::metadata(&log).unwrap().len(), 0);
         writer.write_all(b"next").unwrap();
         assert_eq!(fs::read_to_string(&log).unwrap(), "next");
         assert!(!cap.check(&log).unwrap());
         writer.write_all(b"-more-lines").unwrap();
         assert!(cap.check(&log).unwrap());
-        assert_eq!(old_log(dir.path()), "next-more-lines");
-        assert!(!dir.path().join("runtime.log.2").exists());
+        assert_eq!(earlier(dir.path()), "next-more-lines");
+    }
+
+    #[test]
+    fn the_cap_leaves_the_previous_launch_log_and_launch_clears_its_copy() {
+        let dir = tempfile::tempdir().unwrap();
+        let log = dir.path().join("runtime.log");
+        fs::write(&log, "crashed launch").unwrap();
+        rotate_log(&log).unwrap();
+        fs::write(&log, "0123456789ab").unwrap();
+        assert!(LogCap::new(10).check(&log).unwrap());
+        assert_eq!(
+            fs::read_to_string(dir.path().join("runtime.log.1")).unwrap(),
+            "crashed launch"
+        );
+        assert_eq!(earlier(dir.path()), "0123456789ab");
+        rotate_log(&log).unwrap();
+        assert!(!dir.path().join("runtime.log.earlier").exists());
+        let names = fs::read_dir(dir.path()).unwrap().count();
+        assert_eq!(names, 1, "only runtime.log.1 is left");
     }
 
     #[test]
@@ -268,7 +319,74 @@ mod tests {
         assert!(!cap.check(&log).unwrap());
         writer.write_all(b"ghijklm").unwrap();
         assert!(cap.check(&log).unwrap());
-        assert_eq!(old_log(dir.path()), "cdefghijklm");
+        assert_eq!(earlier(dir.path()), "cdefghijklm");
+    }
+
+    #[test]
+    fn bytes_lost_in_the_truncate_window_never_come_back_as_nuls() {
+        use std::io::{Seek, SeekFrom, Write};
+        let dir = tempfile::tempdir().unwrap();
+        let log = dir.path().join("runtime.log");
+        let mut writer = fs::File::create(&log).unwrap();
+        let mut cap = LogCap::new(10);
+        writer.write_all(b"0123456789ab").unwrap();
+        assert!(cap.check(&log).unwrap());
+        // "lost" landed after the copy finished and before the truncate.
+        writer.seek(SeekFrom::Current(4)).unwrap();
+        writer.write_all(b"kept-after-gap").unwrap();
+        assert!(cap.check(&log).unwrap());
+        assert_eq!(earlier(dir.path()), "kept-after-gap");
+    }
+
+    #[test]
+    fn a_concurrent_appending_writer_loses_nothing_outside_the_window_and_gains_no_nuls() {
+        use std::io::Write;
+        use std::sync::atomic::{AtomicBool, Ordering};
+        use std::sync::Arc;
+        let dir = tempfile::tempdir().unwrap();
+        let log = dir.path().join("runtime.log");
+        let mut writer = OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&log)
+            .unwrap();
+        let done = Arc::new(AtomicBool::new(false));
+        let stop = done.clone();
+        const LINES: u32 = 20_000;
+        let t = std::thread::spawn(move || {
+            for i in 0..LINES {
+                writer
+                    .write_all(format!("line {i:06}\n").as_bytes())
+                    .unwrap();
+            }
+            stop.store(true, Ordering::SeqCst);
+        });
+        let mut cap = LogCap::new(4096);
+        let mut seen = Vec::new();
+        let mut rotations = 0u32;
+        while !done.load(Ordering::SeqCst) {
+            if cap.check(&log).unwrap() {
+                rotations += 1;
+                seen.extend(fs::read(dir.path().join("runtime.log.earlier")).unwrap());
+            }
+        }
+        t.join().unwrap();
+        seen.extend(fs::read(&log).unwrap());
+        assert!(rotations > 0, "the cap never fired");
+        assert!(!seen.contains(&0), "a NUL reached the copy");
+        let text = String::from_utf8(seen).unwrap();
+        let numbers: Vec<u32> = text
+            .lines()
+            .filter_map(|l| l.strip_prefix("line ")?.parse().ok())
+            .collect();
+        assert!(numbers.windows(2).all(|w| w[0] < w[1]), "out of order");
+        // Only what lands between a copy's last read and its truncate can go:
+        // under one line per cap here, so 64 leaves room for a loaded runner.
+        let lost = LINES - numbers.len() as u32;
+        assert!(
+            lost <= rotations * 64,
+            "lost {lost} lines over {rotations} caps"
+        );
     }
 
     #[test]
