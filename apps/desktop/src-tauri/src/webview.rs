@@ -61,6 +61,16 @@ pub fn classify_navigation(url: &Url, app_port: Option<u16>) -> NavDecision {
     }
 }
 
+/// Loads `url` in place of the current page, so the page doesn't stay in
+/// the back list. The window uses it to leave the bundled page for the
+/// app: otherwise Back, or the mouse's back button, returns to the setup
+/// screen. The URL holds the session token; it goes only into
+/// this script, never a log.
+pub fn replace_location_script(url: &Url) -> String {
+    let quoted = serde_json::to_string(url.as_str()).expect("a string always serializes");
+    format!("window.location.replace({quoted})")
+}
+
 /// Stem bytes kept from a long name. With an extension of at most
 /// `MAX_EXTENSION_BYTES` the result stays inside the 255-byte name limit of
 /// ext4, APFS and NTFS, with room for a " (n)" suffix.
@@ -367,6 +377,24 @@ mod tests {
             namer.reserve(dir.path(), "archive"),
             dir.path().join("archive")
         );
+    }
+
+    #[test]
+    fn the_replace_script_carries_the_url_as_one_string_literal() {
+        let url = u("http://127.0.0.1:1349/__desktop/session?t=ab12");
+        assert_eq!(
+            replace_location_script(&url),
+            r#"window.location.replace("http://127.0.0.1:1349/__desktop/session?t=ab12")"#
+        );
+        // A URL can't hold a raw quote or backslash, and the literal stays
+        // closed whatever it holds.
+        let odd = u("http://127.0.0.1:1349/a\\b?q=\"x\"");
+        let js = replace_location_script(&odd);
+        assert!(
+            js.starts_with("window.location.replace(\"") && js.ends_with("\")"),
+            "{js}"
+        );
+        assert_eq!(js.matches('"').count(), 2, "{js}");
     }
 
     #[cfg(unix)]
