@@ -18,8 +18,9 @@
     target !== "" && !["_self", "_top", "_parent"].includes(target.toLowerCase());
 
   // A target=_blank click, or a Cmd-, Ctrl- or middle-click (the browser's
-  // own new-window gestures) on another site's web link. A modified click on
-  // one of the app's own pages is left to the webview.
+  // own new-window gestures) on a web link, including one to the app's own
+  // pages: a Ctrl-click on Windows goes down the new-window path and never
+  // reaches the shell, so the gesture loads the page in this window instead.
   const route = (event, newWindowGesture) => {
     if (event.defaultPrevented) return;
     const start = event.target;
@@ -27,11 +28,7 @@
     if (!a || a.hasAttribute("download")) return;
     const url = resolve(a.href);
     if (!url || !isWeb(url)) return;
-    if (newWindowGesture) {
-      if (url.origin === window.location.origin) return;
-    } else if (!opensNewWindow(a.target)) {
-      return;
-    }
+    if (!newWindowGesture && !opensNewWindow(a.target)) return;
     event.preventDefault();
     window.location.assign(url.href);
   };
