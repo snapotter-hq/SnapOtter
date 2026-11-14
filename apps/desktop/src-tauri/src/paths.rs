@@ -1,8 +1,8 @@
 //! The shell's directories and file names (plan §1.4). The backend owns the
 //! rest of the root (Linux: runtimes/, data/, tmp/, runtime.pid).
 
-use std::fs;
-use std::io;
+use std::fs::{self, File, OpenOptions};
+use std::io::{self, Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 
 #[derive(Clone, Debug)]
@@ -90,9 +90,59 @@ pub fn rotate_log(path: &Path) -> io::Result<()> {
     if !path.exists() {
         return Ok(());
     }
+    fs::rename(path, old_log_path(path))
+}
+
+fn old_log_path(path: &Path) -> PathBuf {
     let mut old = path.as_os_str().to_owned();
     old.push(".1");
-    fs::rename(path, PathBuf::from(old))
+    PathBuf::from(old)
+}
+
+/// Keeps a log that a running process writes under `max` bytes: past it, the
+/// log is copied to `<log>.1` and emptied in place, because the writer holds
+/// it open (a rename would leave it writing to `.1`). With rotate_log at each
+/// launch, that is still one previous file.
+pub struct LogCap {
+    max: u64,
+    /// Where the writer's bytes start since the last truncate. An appending
+    /// writer starts over at 0; one that keeps its offset (vfkit's console)
+    /// carries on past a hole.
+    start: u64,
+}
+
+impl LogCap {
+    pub fn new(max: u64) -> Self {
+        Self { max, start: 0 }
+    }
+
+    /// Returns whether it moved the log aside.
+    pub fn check(&mut self, path: &Path) -> io::Result<bool> {
+        let len = match fs::metadata(path) {
+            Ok(m) => m.len(),
+            Err(e) if e.kind() == io::ErrorKind::NotFound => {
+                self.start = 0;
+                return Ok(false);
+            }
+            Err(e) => return Err(e),
+        };
+        // An empty log means the writer hasn't written since the truncate,
+        // which says nothing yet about where its next bytes land.
+        if len > 0 && len < self.start {
+            self.start = 0;
+        }
+        let held = len.saturating_sub(self.start);
+        if held <= self.max {
+            return Ok(false);
+        }
+        let mut src = File::open(path)?;
+        src.seek(SeekFrom::Start(self.start))?;
+        let mut dst = File::create(old_log_path(path))?;
+        io::copy(&mut src.take(held), &mut dst)?;
+        OpenOptions::new().write(true).open(path)?.set_len(0)?;
+        self.start = len;
+        Ok(true)
+    }
 }
 
 #[cfg(test)]
@@ -166,5 +216,66 @@ mod tests {
             "second"
         );
         rotate_log(&log).unwrap();
+    }
+
+    fn old_log(dir: &Path) -> String {
+        fs::read_to_string(dir.join("runtime.log.1")).unwrap()
+    }
+
+    #[test]
+    fn the_cap_moves_a_full_log_aside_while_an_appending_writer_keeps_going() {
+        use std::io::Write;
+        let dir = tempfile::tempdir().unwrap();
+        let log = dir.path().join("runtime.log");
+        let mut writer = OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&log)
+            .unwrap();
+        let mut cap = LogCap::new(10);
+        writer.write_all(b"0123456789").unwrap();
+        assert!(!cap.check(&log).unwrap(), "at the cap is still fine");
+        writer.write_all(b"ab").unwrap();
+        assert!(cap.check(&log).unwrap());
+        assert_eq!(old_log(dir.path()), "0123456789ab");
+        assert_eq!(fs::metadata(&log).unwrap().len(), 0);
+        writer.write_all(b"next").unwrap();
+        assert_eq!(fs::read_to_string(&log).unwrap(), "next");
+        assert!(!cap.check(&log).unwrap());
+        writer.write_all(b"-more-lines").unwrap();
+        assert!(cap.check(&log).unwrap());
+        assert_eq!(old_log(dir.path()), "next-more-lines");
+        assert!(!dir.path().join("runtime.log.2").exists());
+    }
+
+    #[test]
+    fn the_cap_copies_only_new_bytes_when_the_writer_keeps_its_offset() {
+        use std::io::{Seek, Write};
+        // vfkit's serial console file is not opened for append: after the
+        // truncate it writes at its old offset and leaves a hole before it.
+        let dir = tempfile::tempdir().unwrap();
+        let log = dir.path().join("runtime.log");
+        let mut writer = fs::File::create(&log).unwrap();
+        let mut cap = LogCap::new(10);
+        writer.write_all(b"0123456789ab").unwrap();
+        assert!(cap.check(&log).unwrap());
+        assert!(
+            !cap.check(&log).unwrap(),
+            "an empty log waits for the writer"
+        );
+        writer.write_all(b"cdef").unwrap();
+        assert_eq!(writer.stream_position().unwrap(), 16);
+        assert!(!cap.check(&log).unwrap());
+        writer.write_all(b"ghijklm").unwrap();
+        assert!(cap.check(&log).unwrap());
+        assert_eq!(old_log(dir.path()), "cdefghijklm");
+    }
+
+    #[test]
+    fn the_cap_ignores_a_missing_log() {
+        let dir = tempfile::tempdir().unwrap();
+        assert!(!LogCap::new(10)
+            .check(&dir.path().join("runtime.log"))
+            .unwrap());
     }
 }
