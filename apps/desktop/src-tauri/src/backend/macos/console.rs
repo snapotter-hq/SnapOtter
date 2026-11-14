@@ -142,7 +142,12 @@ mod tests {
                 writeln!(vfkit, "round {round} line {i:03}").unwrap();
             }
             vfkit.flush().unwrap();
-            until("the pump to copy the burst", || size(&log) > 100);
+            // The whole burst, not just past the cap: a tail the pump copies
+            // after the cap would leave the log over it at the end.
+            let last = format!("round {round} line 029");
+            until("the pump to copy the burst", || {
+                fs::read_to_string(&log).is_ok_and(|s| s.contains(&last))
+            });
             if cap.check(&log).unwrap() {
                 capped += 1;
             }
