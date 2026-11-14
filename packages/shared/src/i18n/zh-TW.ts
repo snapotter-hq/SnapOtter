@@ -5763,6 +5763,7 @@ export const zhTW: TranslationKeys = {
       extractTitle: "無法解壓縮執行階段",
       healthTitle: "SnapOtter 啟動時間過長",
       prereqTitle: "無法新增權限",
+      crashedTitle: "SnapOtter 意外停止運作",
       shellTooOldTitle: "請更新 SnapOtter 以繼續",
       shellTooOldBody:
         "此版本的 SnapOtter 太舊，無法使用它的執行階段。請安裝最新版本的 SnapOtter，然後重新開啟。您的檔案和設定會保留。",

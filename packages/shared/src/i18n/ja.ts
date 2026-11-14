@@ -6053,6 +6053,7 @@ export const ja: TranslationKeys = {
       extractTitle: "ランタイムを展開できませんでした",
       healthTitle: "SnapOtter の起動に時間がかかりすぎています",
       prereqTitle: "許可を追加できませんでした",
+      crashedTitle: "SnapOtter が予期せず停止しました",
       shellTooOldTitle: "続けるには SnapOtter を更新してください",
       shellTooOldBody:
         "この SnapOtter はランタイムに対してバージョンが古すぎます。最新の SnapOtter をインストールしてから、もう一度開いてください。ファイルと設定はそのまま残ります。",

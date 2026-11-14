@@ -6096,6 +6096,7 @@ export const sv: TranslationKeys = {
       extractTitle: "Körmiljön kunde inte packas upp",
       healthTitle: "SnapOtter tar för lång tid att starta",
       prereqTitle: "Behörigheten kunde inte läggas till",
+      crashedTitle: "SnapOtter stoppades oväntat",
       shellTooOldTitle: "Uppdatera SnapOtter för att fortsätta",
       shellTooOldBody:
         "Den här versionen av SnapOtter är för gammal för sin körmiljö. Installera den senaste versionen av SnapOtter och öppna den sedan igen. Dina filer och inställningar finns kvar.",
