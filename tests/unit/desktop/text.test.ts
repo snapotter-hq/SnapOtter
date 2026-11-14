@@ -78,6 +78,14 @@ describe("setup page text helpers", () => {
     expect(en.desktop.failure[copy.body]).toBe(en.desktop.failure.shellTooOldBody);
   });
 
+  it("says a runtime that died after it was ready stopped, not that it couldn't start", () => {
+    const crashed = failureCopy("vm_boot", "runtime_crashed");
+    expect(crashed).toEqual({ title: "crashedTitle", body: "body" });
+    expect(en.desktop.failure[crashed.title]).toBe("SnapOtter stopped unexpectedly");
+    // An exit during boot still couldn't start.
+    expect(failureCopy("vm_boot", "runtime_exited").title).toBe("title");
+  });
+
   it("asks to quit and reopen when the shell failed before the supervisor started", () => {
     for (const stage of ["prereq", "download", "vm_boot"]) {
       const copy = failureCopy(stage, "unsupported_os", true);

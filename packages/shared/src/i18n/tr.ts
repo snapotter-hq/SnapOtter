@@ -6150,6 +6150,7 @@ export const tr: TranslationKeys = {
       extractTitle: "Çalışma ortamı açılamadı",
       healthTitle: "SnapOtter'ın başlaması çok uzun sürüyor",
       prereqTitle: "İzin eklenemedi",
+      crashedTitle: "SnapOtter beklenmedik şekilde durdu",
       shellTooOldTitle: "Devam etmek için SnapOtter'ı güncelleyin",
       shellTooOldBody:
         "SnapOtter'ın bu sürümü çalışma ortamı için çok eski. SnapOtter'ın en son sürümünü yükleyin, ardından yeniden açın. Dosyalarınız ve ayarlarınız korunur.",

@@ -806,9 +806,11 @@ impl Supervisor {
             Ok(Some(status)) => {
                 self.handle = None;
                 self.session = None;
+                // Its own code: the card says it stopped, not that it
+                // couldn't start.
                 return self.fail(
                     FailedStage::VmBoot,
-                    "runtime_exited",
+                    "runtime_crashed",
                     &format!("{status:?}"),
                 );
             }
@@ -1721,15 +1723,11 @@ mod tests {
         let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), true);
         wait_for(&r, "ready", |s| *s == ShellState::Ready);
         *r.die.lock().unwrap() = Some(ExitStatus::Code(137));
-        wait_for(&r, "failed", |s| {
-            matches!(
-                s,
-                ShellState::Failed {
-                    stage: FailedStage::VmBoot,
-                    ..
-                }
-            )
-        });
+        let f = wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
+        assert!(
+            matches!(f, ShellState::Failed { stage: FailedStage::VmBoot, ref code, .. } if code == "runtime_crashed"),
+            "{f:?}"
+        );
         quit(&r);
     }
 

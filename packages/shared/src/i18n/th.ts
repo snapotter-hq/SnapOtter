@@ -6032,6 +6032,7 @@ export const th: TranslationKeys = {
       extractTitle: "แตกไฟล์รันไทม์ไม่ได้",
       healthTitle: "SnapOtter ใช้เวลาเริ่มทำงานนานเกินไป",
       prereqTitle: "เพิ่มสิทธิ์ไม่ได้",
+      crashedTitle: "SnapOtter หยุดทำงานโดยไม่คาดคิด",
       shellTooOldTitle: "อัปเดต SnapOtter เพื่อดำเนินการต่อ",
       shellTooOldBody:
         "SnapOtter เวอร์ชันนี้เก่าเกินไปสำหรับรันไทม์ของตัวเอง ติดตั้ง SnapOtter เวอร์ชันล่าสุด แล้วเปิดอีกครั้ง ไฟล์และการตั้งค่าของคุณจะยังอยู่ครบ",

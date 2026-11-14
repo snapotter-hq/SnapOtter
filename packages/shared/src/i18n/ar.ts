@@ -6082,6 +6082,7 @@ export const ar: TranslationKeys = {
       extractTitle: "تعذّر فك ضغط بيئة التشغيل",
       healthTitle: "يستغرق SnapOtter وقتًا طويلًا جدًا للتشغيل",
       prereqTitle: "تعذّرت إضافة الإذن",
+      crashedTitle: "توقّف SnapOtter بشكل غير متوقّع",
       shellTooOldTitle: "حدّث SnapOtter للمتابعة",
       shellTooOldBody:
         "هذا الإصدار من SnapOtter أقدم من بيئة التشغيل التي يحتاجها. ثبّت أحدث إصدار من SnapOtter، ثم افتحه مرة أخرى. تبقى ملفاتك وإعداداتك كما هي.",

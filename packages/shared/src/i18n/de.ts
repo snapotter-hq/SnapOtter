@@ -6217,6 +6217,7 @@ export const de: TranslationKeys = {
       extractTitle: "Die Laufzeitumgebung konnte nicht entpackt werden",
       healthTitle: "SnapOtter braucht zu lange zum Starten",
       prereqTitle: "Die Berechtigung konnte nicht hinzugefügt werden",
+      crashedTitle: "SnapOtter wurde unerwartet beendet",
       shellTooOldTitle: "Aktualisieren Sie SnapOtter, um fortzufahren",
       shellTooOldBody:
         "Diese Version von SnapOtter ist zu alt für ihre Laufzeitumgebung. Installieren Sie die neueste Version von SnapOtter und öffnen Sie es dann erneut. Ihre Dateien und Einstellungen bleiben erhalten.",
