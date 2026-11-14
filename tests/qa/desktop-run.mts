@@ -236,12 +236,7 @@ async function main(): Promise<void> {
         : `skipped ${LIFECYCLE_SQL_CASES.join(", ")} (need QA_PG_URL) and restart (container-only)`;
     } else if (lane === "pipeline-api") {
       code = await runLogged(TSX, tsxArgs("pipeline-api-test.mts", []), env, log);
-      const written = join(REPO, "docs", "qa", "pipeline-api-results.json");
-      if (existsSync(written)) {
-        const copy = join(outDir, "pipeline-api-results.json");
-        writeFileSync(copy, readFileSync(written));
-        artifacts = [copy];
-      }
+      artifacts = [join(outDir, "pipeline-api-results.json")];
     } else if (lane === "ai-matrix") {
       const bundles = await bundleStates(base);
       if (bundles.error) {
