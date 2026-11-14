@@ -510,13 +510,18 @@ impl Supervisor {
         }
     }
 
+    /// A saved analytics choice means the user already pressed Start (now or
+    /// on an earlier launch), so Retry carries on with it instead of showing
+    /// the setup card again, also when the manifest never arrived.
     fn resume(&mut self) {
         if self.runtime_installed() {
             self.boot(false);
-        } else if self.manifest.is_some() && self.cfg.analytics_first_boot.is_some() {
+        } else if self.cfg.analytics_first_boot.is_none() {
+            self.check_manifest(false);
+        } else if self.manifest.is_some() {
             self.install_and_boot();
         } else {
-            self.check_manifest(false);
+            self.check_manifest(true);
         }
     }
 
@@ -869,7 +874,9 @@ mod tests {
     const V: &str = "2.3.0-r1";
 
     struct FakeSource {
-        manifest: Result<Manifest, SourceError>,
+        manifest: Manifest,
+        /// While set, fetching the manifest fails as a network error.
+        manifest_down: Arc<AtomicBool>,
         /// When set, `download` writes part of the file and fails with it.
         download_error: Arc<Mutex<Option<String>>>,
         /// When set, `verify` deletes the file and fails with it.
@@ -881,7 +888,10 @@ mod tests {
 
     impl Source for FakeSource {
         fn manifest(&self) -> Result<Manifest, SourceError> {
-            self.manifest.clone()
+            if self.manifest_down.load(Ordering::SeqCst) {
+                return Err(SourceError::new("network", "fake"));
+            }
+            Ok(self.manifest.clone())
         }
         fn download(
             &self,
@@ -931,6 +941,7 @@ mod tests {
         verify_error: Arc<Mutex<Option<String>>>,
         download_hangs: Arc<AtomicBool>,
         download_count: Arc<Mutex<u32>>,
+        manifest_down: Arc<AtomicBool>,
         ready: Arc<AtomicBool>,
         downloads: PathBuf,
         cfg_path: PathBuf,
@@ -953,11 +964,9 @@ mod tests {
         if cfg.installed_runtime.is_some() {
             backend.installed.lock().unwrap().push(V.to_string());
         }
-        let manifest = if manifest_ok {
-            Ok(manifest::parse(crate::manifest::tests::sample(V).as_bytes(), V, "0.1.0").unwrap())
-        } else {
-            Err(SourceError::new("network", "fake"))
-        };
+        let manifest =
+            manifest::parse(crate::manifest::tests::sample(V).as_bytes(), V, "0.1.0").unwrap();
+        let manifest_down = Arc::new(AtomicBool::new(!manifest_ok));
         let (tx, rx) = channel();
         let states = Arc::new(Mutex::new(Vec::new()));
         let opened = Arc::new(Mutex::new(Vec::new()));
@@ -982,6 +991,7 @@ mod tests {
             verify_error: verify_error.clone(),
             download_hangs: download_hangs.clone(),
             download_count: download_count.clone(),
+            manifest_down: manifest_down.clone(),
             ready: ready.clone(),
             downloads: layout.downloads(),
             cfg_path: layout.shell_config(),
@@ -993,6 +1003,7 @@ mod tests {
             backend: Box::new(backend),
             source: Box::new(FakeSource {
                 manifest,
+                manifest_down,
                 download_error,
                 verify_error,
                 download_hangs,
@@ -1283,6 +1294,39 @@ mod tests {
         assert!(
             matches!(f, ShellState::Failed { stage: FailedStage::Download, ref code, .. } if code == "network")
         );
+        quit(&r);
+    }
+
+    #[test]
+    fn retry_after_a_failed_manifest_fetch_installs_with_the_saved_choice() {
+        let r = rig(|_| {}, |c| c.analytics_first_boot = Some(false), false);
+        wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
+        r.manifest_down.store(false, Ordering::SeqCst);
+        r.tx.send(Command::Retry).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        assert!(!r
+            .states
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|s| matches!(s, ShellState::NeedsSetup { .. })));
+        assert_eq!(
+            config::load_or_create(&r.cfg_path)
+                .unwrap()
+                .analytics_first_boot,
+            Some(false)
+        );
+        quit(&r);
+    }
+
+    #[test]
+    fn retry_before_any_choice_still_asks_on_the_setup_card() {
+        let r = rig(|_| {}, |_| {}, false);
+        wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
+        r.manifest_down.store(false, Ordering::SeqCst);
+        r.tx.send(Command::Retry).unwrap();
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        assert_eq!(*r.download_count.lock().unwrap(), 0);
         quit(&r);
     }
 
