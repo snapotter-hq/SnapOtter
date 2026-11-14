@@ -20,7 +20,7 @@ use crate::download::{self, artifact_url, Fetcher};
 use crate::keys::RuntimeSource;
 use crate::launch_env::{self, LaunchInputs};
 use crate::manifest::{self, Artifact, Manifest, MAX_SMALL_FILE};
-use crate::paths::{self, Layout};
+use crate::paths::{self, Layout, LogCap};
 use crate::ports::{self, PortPlan, Ports};
 use crate::preflight::{self, DiskLevel};
 use crate::readiness::{self, ReadyError};
@@ -31,6 +31,9 @@ pub const STOP_GRACE: Duration = Duration::from_secs(15);
 pub const DISK_CHECK_EVERY: Duration = Duration::from_secs(60);
 pub const TICK: Duration = Duration::from_millis(500);
 const PROGRESS_EVERY: Duration = Duration::from_millis(200);
+/// runtime.log's size cap while the runtime runs; one full copy is kept
+/// aside, so the logs stay under about twice this.
+pub const RUNTIME_LOG_MAX: u64 = 10 * 1024 * 1024;
 /// How long the app waits for Quit to be answered: the runtime's stop grace,
 /// plus room for a download, an unpack or a prereq to notice the cancel flag.
 pub const QUIT_WAIT: Duration = Duration::from_secs(STOP_GRACE.as_secs() + 10);
@@ -291,6 +294,7 @@ pub struct Supervisor {
     last_session: Option<String>,
     last_disk_check: Instant,
     disk_warned: bool,
+    log_cap: LogCap,
 }
 
 impl Supervisor {
@@ -315,6 +319,7 @@ impl Supervisor {
             last_session: None,
             last_disk_check: Instant::now(),
             disk_warned: false,
+            log_cap: LogCap::new(RUNTIME_LOG_MAX),
         }
     }
 
@@ -718,6 +723,7 @@ impl Supervisor {
         if let Err(e) = paths::rotate_log(&log_path) {
             self.log(&format!("rotating runtime.log failed: {e}"));
         }
+        self.log_cap = LogCap::new(RUNTIME_LOG_MAX);
         let started = self.backend.start(&BootRequest {
             runtime_version: &self.target,
             port: ports.app,
@@ -783,6 +789,11 @@ impl Supervisor {
             }
             Ok(None) => {}
             Err(e) => self.log(&format!("try_wait: {e}")),
+        }
+        match self.log_cap.check(&self.layout.runtime_log()) {
+            Ok(true) => self.log("runtime.log reached its cap; moved to runtime.log.1"),
+            Ok(false) => {}
+            Err(e) => self.log(&format!("capping runtime.log failed: {e}")),
         }
         if self.last_disk_check.elapsed() < self.disk_check_every {
             return;
@@ -1174,6 +1185,23 @@ mod tests {
         assert_eq!(saved.installed_runtime.as_deref(), Some(V));
         assert_eq!(saved.analytics_first_boot, Some(false));
         assert_eq!(saved.port, Some(1349));
+        quit(&r);
+    }
+
+    #[test]
+    fn a_runtime_log_past_its_cap_is_moved_aside_while_ready() {
+        let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), false);
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        let log = Layout::new(r.dir.path().to_path_buf()).runtime_log();
+        let mut f = fs::OpenOptions::new().append(true).open(&log).unwrap();
+        std::io::Write::write_all(&mut f, &vec![b'x'; RUNTIME_LOG_MAX as usize + 1]).unwrap();
+        let old = log.with_file_name("runtime.log.1");
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while fs::metadata(&old).map(|m| m.len()).unwrap_or(0) <= RUNTIME_LOG_MAX {
+            assert!(Instant::now() < deadline, "the log was never capped");
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        assert!(fs::metadata(&log).unwrap().len() < RUNTIME_LOG_MAX);
         quit(&r);
     }
 
