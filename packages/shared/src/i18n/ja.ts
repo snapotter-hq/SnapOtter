@@ -4780,7 +4780,7 @@ export const ja: TranslationKeys = {
       apiKeys: "APIキー",
       aiFeatures: "AI機能",
       tools: "ツール",
-      about: "SnapOtter について",
+      about: "SnapOtterについて",
     },
     general: {
       heading: "一般",

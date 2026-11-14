@@ -13,12 +13,15 @@ const source = readFileSync(
 );
 
 type FakeWindow = {
-  location: { assign: ReturnType<typeof vi.fn> };
+  location: { assign: ReturnType<typeof vi.fn>; origin: string };
   open: ReturnType<typeof vi.fn>;
 };
 
 function install(): FakeWindow {
-  const win: FakeWindow = { location: { assign: vi.fn() }, open: vi.fn(() => "opened") };
+  const win: FakeWindow = {
+    location: { assign: vi.fn(), origin: "http://127.0.0.1:1349" },
+    open: vi.fn(() => "opened"),
+  };
   new Function("window", "document", source)(win, document);
   return win;
 }
@@ -32,8 +35,8 @@ function link(href: string, attrs: Record<string, string> = { target: "_blank" }
   return a;
 }
 
-function click(el: Element) {
-  const event = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
+function click(el: Element, init: MouseEventInit = {}, type = "click") {
+  const event = new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, ...init });
   el.dispatchEvent(event);
   return event;
 }
@@ -94,6 +97,43 @@ describe("desktop external link routing", () => {
     expect(open("blob:http://127.0.0.1:1349/2f1c")).toBe("opened");
     expect(open("https://example.com/", "_self")).toBe("opened");
     expect(open()).toBe("opened");
+    expect(win.location.assign).not.toHaveBeenCalled();
+  });
+
+  it("sends Cmd-, Ctrl- and middle-clicks on other sites' web links to the policy", () => {
+    const plain = { target: "" };
+    const cases: [MouseEventInit, string][] = [
+      [{ metaKey: true }, "click"],
+      [{ ctrlKey: true }, "click"],
+      [{ button: 1 }, "auxclick"],
+    ];
+    for (const [init, type] of cases) {
+      win.location.assign.mockClear();
+      const a = link("https://docs.snapotter.com/guide", plain);
+      expect(click(a, init, type).defaultPrevented).toBe(true);
+      expect(win.location.assign).toHaveBeenCalledWith("https://docs.snapotter.com/guide");
+    }
+  });
+
+  it("leaves modified and middle-clicks on the app's own pages and non-web links alone", () => {
+    const plain = { target: "" };
+    for (const [init, type] of [
+      [{ metaKey: true }, "click"],
+      [{ ctrlKey: true }, "click"],
+      [{ button: 1 }, "auxclick"],
+    ] as [MouseEventInit, string][]) {
+      for (const href of [
+        "http://127.0.0.1:1349/image/resize",
+        "mailto:contact@snapotter.com",
+        "file:///etc/passwd",
+      ]) {
+        expect(click(link(href, plain), init, type).defaultPrevented).toBe(false);
+      }
+    }
+    // A right-click (auxclick button 2) is never a navigation.
+    expect(
+      click(link("https://example.com/", plain), { button: 2 }, "auxclick").defaultPrevented,
+    ).toBe(false);
     expect(win.location.assign).not.toHaveBeenCalled();
   });
 });
