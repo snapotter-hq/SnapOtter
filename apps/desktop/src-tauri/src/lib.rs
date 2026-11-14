@@ -21,5 +21,6 @@ pub mod state;
 pub mod supervisor;
 pub mod token;
 pub mod webview;
+pub mod webview_bridge;
 
 pub use app::run;

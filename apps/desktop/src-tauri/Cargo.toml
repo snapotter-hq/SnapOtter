@@ -50,6 +50,11 @@ socket2 = "0.6"
 libc = "0.2"
 signal-hook = "0.3"
 
+# The same versions Tauri's webview uses, for webview_bridge's drop handling.
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.18"
+webkit2gtk = "=2.0.2"
+
 [dev-dependencies]
 tempfile = "3"
 minisign = "0.7"
