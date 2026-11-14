@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import emblem from "../../../web/public/logo-512.png";
 import { useStrings } from "./i18n.js";
+import { CLOSED, nextOverlay, type Overlay } from "./overlay.js";
 import { Diagnostics, Problem } from "./Problems.js";
 import { Setup } from "./Setup.js";
 import { type ShellState, shell } from "./tauri.js";
@@ -55,6 +56,12 @@ export function App() {
   const state = useShellState();
   const view = useHashView();
   const [started, setStarted] = useState(false);
+  const [shown, setShown] = useState<Overlay>(CLOSED);
+  const overlay = nextOverlay(shown, view, state?.phase ?? null);
+  useEffect(() => {
+    if (overlay !== shown) setShown(overlay);
+    if (overlay.kind === "dismissed") window.location.hash = "";
+  }, [overlay, shown]);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -78,7 +85,7 @@ export function App() {
   };
 
   if (!state) return <Splash />;
-  if (view === "diagnostics") {
+  if (overlay.kind === "open") {
     return (
       <main className="screen">
         <section className="card">

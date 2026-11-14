@@ -8,6 +8,7 @@ import {
   formatEta,
   formatSize,
   pickLocale,
+  setupAnalytics,
 } from "../../../apps/desktop/ui/src/text.js";
 import { en } from "../../../packages/shared/src/i18n/index.js";
 
@@ -16,6 +17,17 @@ const time = { seconds: "{n} s", minutes: "{n} min" };
 const codes = ["en", "zh-CN", "zh-TW", "pt-BR", "de", "ar"];
 
 describe("setup page text helpers", () => {
+  it("ticks analytics by default and shows a saved choice locked", () => {
+    expect(setupAnalytics(null)).toEqual({ checked: true, locked: false });
+    expect(setupAnalytics(false)).toEqual({ checked: false, locked: true });
+    expect(setupAnalytics(true)).toEqual({ checked: true, locked: true });
+  });
+
+  it("rounds a needed size the way the setup card does, so the disk card agrees", () => {
+    // 11.2 GB needed: both cards say 11.5 GB, never 11.2 on one and 11.5 on the other.
+    expect(estimate(11_234_567_890, units, "en")).toBe("11.5 GB");
+  });
+
   it("fills placeholders and leaves unknown ones alone", () => {
     expect(fill("{done} of {total} {x}", { done: 1, total: "2" })).toBe("1 of 2 {x}");
   });
