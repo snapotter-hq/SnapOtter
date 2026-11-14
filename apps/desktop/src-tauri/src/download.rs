@@ -4,7 +4,10 @@
 //! resume a `.part` with `Range`, append a 206 only when its Content-Range
 //! starts where the part ends and names the manifest's size, start over on a
 //! 200, never write past the size, and treat a dropped, reset or stalled
-//! connection as worth another attempt.
+//! connection as worth another attempt. A server that names a length other
+//! than the manifest's (Content-Length, a Content-Range total, or a 416 for a
+//! resume short of the size) fails at once as a size mismatch: retrying would
+//! only fetch the same short file again.
 
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read, Write};
@@ -115,7 +118,7 @@ fn send_error(e: reqwest::Error) -> DownloadError {
 /// means "try later". A local write failure, a cancel, or a server whose file
 /// isn't the manifest's will fail the same way again.
 fn retryable(code: &str) -> bool {
-    matches!(code, "network" | "http_408" | "http_416" | "http_429") || code.starts_with("http_5")
+    matches!(code, "network" | "http_408" | "http_429") || code.starts_with("http_5")
 }
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
@@ -137,6 +140,9 @@ const MAX_ATTEMPTS: u32 = 5;
 /// Attempts per artifact in all, so a connection that always drops after a
 /// little progress can't retry forever.
 const MAX_TOTAL_ATTEMPTS: u32 = 50;
+/// Bytes fetched per artifact in all, as a multiple of its size, so a server
+/// that ignores Range and drops late can't make every retry refetch the lot.
+const MAX_BYTES_FACTOR: u64 = 3;
 const CHUNK: usize = 256 * 1024;
 /// How long one read (or the wait for response headers) may stall before the
 /// attempt counts as a dropped connection and resumes.
@@ -146,16 +152,33 @@ pub fn artifact_url(base: &str, version: &str, file: &str) -> String {
     format!("{}/{version}/{file}", base.trim_end_matches('/'))
 }
 
+fn digits(s: &str) -> bool {
+    !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit())
+}
+
 /// Parses `bytes <start>-<end>/<total>` into (start, total).
 fn content_range(resp: &Response) -> Option<(u64, u64)> {
     let value = resp.headers().get(CONTENT_RANGE)?.to_str().ok()?;
     let (span, total) = value.strip_prefix("bytes ")?.split_once('/')?;
     let (start, end) = span.split_once('-')?;
-    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
     if !digits(start) || !digits(end) || !digits(total) {
         return None;
     }
     Some((start.parse().ok()?, total.parse().ok()?))
+}
+
+/// The total in a 416's `bytes */<total>`, the length of the server's file.
+fn unsatisfied_total(resp: &Response) -> Option<u64> {
+    let value = resp.headers().get(CONTENT_RANGE)?.to_str().ok()?;
+    let total = value.strip_prefix("bytes */")?;
+    digits(total).then(|| total.parse().ok()).flatten()
+}
+
+fn wrong_total(total: u64, expected: u64) -> DownloadError {
+    derr(
+        "size_mismatch",
+        format!("the server's file is {total} bytes, the manifest says {expected}"),
+    )
 }
 
 impl Fetcher {
@@ -227,7 +250,8 @@ impl Fetcher {
 
     /// Downloads `url` into `part` until it holds `expected` bytes, resuming
     /// whatever is already there. `progress(done)` returns false to cancel,
-    /// which keeps the part for the next launch. A size mismatch deletes it.
+    /// which keeps the part for the next launch. A size mismatch deletes it,
+    /// and so does any failure that leaves it empty.
     pub fn get_resumable(
         &self,
         url: &str,
@@ -236,6 +260,20 @@ impl Fetcher {
         progress: &mut dyn FnMut(u64) -> bool,
     ) -> Result<DownloadStats, DownloadError> {
         self.check_url(url)?;
+        let result = self.resume_until_done(url, part, expected, progress);
+        if result.is_err() && fs::metadata(part).is_ok_and(|m| m.len() == 0) {
+            let _ = fs::remove_file(part);
+        }
+        result
+    }
+
+    fn resume_until_done(
+        &self,
+        url: &str,
+        part: &Path,
+        expected: u64,
+        progress: &mut dyn FnMut(u64) -> bool,
+    ) -> Result<DownloadStats, DownloadError> {
         let mut stats = DownloadStats::default();
         let mut failures = 0;
         let mut attempts = 0;
@@ -265,7 +303,10 @@ impl Fetcher {
                         failures = 0;
                     }
                     failures += 1;
-                    if failures >= MAX_ATTEMPTS || attempts >= MAX_TOTAL_ATTEMPTS {
+                    if failures >= MAX_ATTEMPTS
+                        || attempts >= MAX_TOTAL_ATTEMPTS
+                        || stats.bytes_downloaded >= expected.saturating_mul(MAX_BYTES_FACTOR)
+                    {
                         return Err(e);
                     }
                     std::thread::sleep(self.backoff * (1 << (failures - 1)));
@@ -293,12 +334,7 @@ impl Fetcher {
         }
         let (mut file, mut done) = match resp.status() {
             StatusCode::PARTIAL_CONTENT if have > 0 => match content_range(&resp) {
-                Some((_, total)) if total != expected => {
-                    return Err(derr(
-                        "size_mismatch",
-                        format!("the server's file is {total} bytes, the manifest says {expected}"),
-                    ));
-                }
+                Some((_, total)) if total != expected => return Err(wrong_total(total, expected)),
                 Some((start, _)) if start == have => (
                     OpenOptions::new().append(true).open(part).map_err(io_err)?,
                     have,
@@ -309,10 +345,23 @@ impl Fetcher {
                     )))
                 }
             },
-            StatusCode::OK => (File::create(part).map_err(io_err)?, 0),
+            StatusCode::OK => match resp.content_length() {
+                Some(total) if total != expected => return Err(wrong_total(total, expected)),
+                _ => (File::create(part).map_err(io_err)?, 0),
+            },
+            // Only a resume sends a Range, and `have` is short of the size, so
+            // the server's file ends before the manifest's does. Resuming
+            // again would get the same answer.
             StatusCode::RANGE_NOT_SATISFIABLE => {
-                File::create(part).map_err(io_err)?;
-                return Err(derr("http_416", url));
+                return Err(match unsatisfied_total(&resp) {
+                    Some(total) => wrong_total(total, expected),
+                    None => derr(
+                        "size_mismatch",
+                        format!(
+                            "the server has no bytes past {have}, the manifest says {expected}"
+                        ),
+                    ),
+                });
             }
             s => return Err(derr(format!("http_{}", s.as_u16()), url)),
         };
@@ -430,6 +479,18 @@ mod tests {
         RedirectFirst(&'static str),
         /// Every request is a 302 to this Location.
         RedirectAlways(&'static str),
+        /// The server's copy is only the first this-many bytes, served
+        /// honestly: Content-Length and Content-Range name the short size, and
+        /// a range past its end is a 416.
+        Truncated(usize),
+        /// The same short copy sent as a 200 with no Content-Length, so the
+        /// client can't know the size until the connection closes; a range
+        /// past its end is a 416 naming the short total.
+        TruncatedUnsized(usize),
+        /// A 416 with no Content-Range for any range request.
+        RangeRefused,
+        /// Ignores Range, names the full size, and closes after 90% of it.
+        NoRangesShort,
     }
 
     struct Server {
@@ -503,7 +564,36 @@ mod tests {
         };
         let first_half =
             matches!(mode, Mode::DropFirst | Mode::ResetFirst | Mode::StallFirst) && n == 0;
+        let unsatisfiable = |total: Option<usize>| {
+            let range = total.map_or(String::new(), |t| format!("Content-Range: bytes */{t}\r\n"));
+            format!("HTTP/1.1 416 Range Not Satisfiable\r\n{range}Content-Length: 0\r\nConnection: close\r\n\r\n")
+                .into_bytes()
+        };
         let reply = match (mode, range_from) {
+            (Mode::Truncated(k), Some(from)) if from >= k => unsatisfiable(Some(k)),
+            (Mode::Truncated(k), Some(from)) => {
+                let mut r = format!(
+                    "HTTP/1.1 206 Partial Content\r\nContent-Length: {}\r\nContent-Range: bytes {from}-{}/{k}\r\nConnection: close\r\n\r\n",
+                    k - from,
+                    k - 1
+                )
+                .into_bytes();
+                r.extend_from_slice(&body[from..k]);
+                r
+            }
+            (Mode::Truncated(k), None) => ok(&body[..k], k),
+            (Mode::TruncatedUnsized(k), Some(_)) => unsatisfiable(Some(k)),
+            (Mode::TruncatedUnsized(k), None) => {
+                let mut r = b"HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n".to_vec();
+                r.extend_from_slice(&body[..k]);
+                r
+            }
+            (Mode::RangeRefused, Some(_)) => unsatisfiable(None),
+            (Mode::NoRangesShort, _) => {
+                let mut r = ok(body, len);
+                r.truncate(r.len() - len / 10);
+                r
+            }
             (Mode::NotFound, _) => {
                 b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_vec()
             }
@@ -525,6 +615,11 @@ mod tests {
             (Mode::DropWithoutProgress, Some(from)) => {
                 let mut r = partial(from, from, len);
                 r.truncate(r.len() - (len - from));
+                r
+            }
+            (Mode::DropWithoutProgress, None) => {
+                let mut r = ok(body, len);
+                r.truncate(r.len() - len);
                 r
             }
             (Mode::WrongStart, Some(from)) => partial(from, from + 1, len),
@@ -1037,6 +1132,145 @@ mod tests {
             .unwrap_err();
         assert_eq!(e.code, "too_many_redirects");
         assert_eq!(s.count.load(Ordering::SeqCst), MAX_REDIRECTS + 1);
+    }
+
+    #[test]
+    fn a_short_copy_named_by_content_length_fails_at_once() {
+        let data = body();
+        let s = serve(data.clone(), Mode::Truncated(50_000));
+        let dir = tempfile::tempdir().unwrap();
+        let part = dir.path().join("a.part");
+        let e = fetcher()
+            .get_resumable(
+                &format!("{}/a", s.base),
+                &part,
+                data.len() as u64,
+                &mut |_| true,
+            )
+            .unwrap_err();
+        assert_eq!(e.code, "size_mismatch", "{}", e.detail);
+        assert_eq!(s.count.load(Ordering::SeqCst), 1);
+        assert!(!part.exists());
+    }
+
+    #[test]
+    fn a_short_copy_named_by_content_range_fails_at_once() {
+        let data = body();
+        let s = serve(data.clone(), Mode::Truncated(150_000));
+        let dir = tempfile::tempdir().unwrap();
+        let part = dir.path().join("a.part");
+        std::fs::write(&part, &data[..100_000]).unwrap();
+        let e = fetcher()
+            .get_resumable(
+                &format!("{}/a", s.base),
+                &part,
+                data.len() as u64,
+                &mut |_| true,
+            )
+            .unwrap_err();
+        assert_eq!(e.code, "size_mismatch", "{}", e.detail);
+        assert_eq!(s.count.load(Ordering::SeqCst), 1);
+        assert!(!part.exists());
+    }
+
+    #[test]
+    fn a_resume_past_the_end_of_a_short_copy_is_a_size_mismatch() {
+        let data = body();
+        let s = serve(data.clone(), Mode::Truncated(100_000));
+        let dir = tempfile::tempdir().unwrap();
+        let part = dir.path().join("a.part");
+        std::fs::write(&part, &data[..100_000]).unwrap();
+        let e = fetcher()
+            .get_resumable(
+                &format!("{}/a", s.base),
+                &part,
+                data.len() as u64,
+                &mut |_| true,
+            )
+            .unwrap_err();
+        assert_eq!(e.code, "size_mismatch", "{}", e.detail);
+        assert_eq!(s.count.load(Ordering::SeqCst), 1);
+        assert!(!part.exists());
+    }
+
+    #[test]
+    fn an_unsized_short_copy_fails_on_the_resume() {
+        let data = body();
+        let s = serve(data.clone(), Mode::TruncatedUnsized(50_000));
+        let dir = tempfile::tempdir().unwrap();
+        let part = dir.path().join("a.part");
+        let e = fetcher()
+            .get_resumable(
+                &format!("{}/a", s.base),
+                &part,
+                data.len() as u64,
+                &mut |_| true,
+            )
+            .unwrap_err();
+        assert_eq!(e.code, "size_mismatch", "{}", e.detail);
+        assert_eq!(s.count.load(Ordering::SeqCst), 2);
+        assert!(!part.exists());
+    }
+
+    #[test]
+    fn a_bare_416_is_a_size_mismatch_and_drops_the_part() {
+        let data = body();
+        let s = serve(data.clone(), Mode::RangeRefused);
+        let dir = tempfile::tempdir().unwrap();
+        let part = dir.path().join("a.part");
+        std::fs::write(&part, &data[..100_000]).unwrap();
+        let e = fetcher()
+            .get_resumable(
+                &format!("{}/a", s.base),
+                &part,
+                data.len() as u64,
+                &mut |_| true,
+            )
+            .unwrap_err();
+        assert_eq!(e.code, "size_mismatch", "{}", e.detail);
+        assert_eq!(s.count.load(Ordering::SeqCst), 1);
+        assert!(!part.exists());
+    }
+
+    #[test]
+    fn restarts_from_zero_stop_at_the_byte_budget() {
+        let data = body();
+        let s = serve(data.clone(), Mode::NoRangesShort);
+        let dir = tempfile::tempdir().unwrap();
+        let part = dir.path().join("a.part");
+        let e = fetcher()
+            .get_resumable(
+                &format!("{}/a", s.base),
+                &part,
+                data.len() as u64,
+                &mut |_| true,
+            )
+            .unwrap_err();
+        assert_eq!(e.code, "network");
+        let fetched = s.count.load(Ordering::SeqCst) as u64 * (data.len() as u64 * 9 / 10);
+        assert!(
+            fetched <= (MAX_BYTES_FACTOR + 1) * data.len() as u64,
+            "{} requests",
+            s.count.load(Ordering::SeqCst)
+        );
+    }
+
+    #[test]
+    fn a_failed_download_never_leaves_an_empty_part() {
+        let data = body();
+        let s = serve(data.clone(), Mode::DropWithoutProgress);
+        let dir = tempfile::tempdir().unwrap();
+        let part = dir.path().join("a.part");
+        let e = fetcher()
+            .get_resumable(
+                &format!("{}/a", s.base),
+                &part,
+                data.len() as u64,
+                &mut |_| true,
+            )
+            .unwrap_err();
+        assert_eq!(e.code, "network");
+        assert!(!part.exists());
     }
 
     #[test]
