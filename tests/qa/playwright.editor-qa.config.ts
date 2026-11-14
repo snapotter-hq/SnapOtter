@@ -1,6 +1,7 @@
 import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 import { resolvePlaywrightRun } from "../playwright-run.js";
+import { desktopSession, desktopStorageState } from "./lib/desktop-session.js";
 
 // Editor QA config: drives the isolated QA Docker container (auth off).
 // The editor is mostly client-side Konva, so it is light on the container.
@@ -10,6 +11,10 @@ import { resolvePlaywrightRun } from "../playwright-run.js";
 
 const QA_BASE_URL = process.env.QA_BASE_URL || "http://localhost:13499";
 const repoRoot = path.join(__dirname, "..", "..");
+// Against a desktop app (tests/qa/desktop-run.sh): the window's session cookie.
+const desktop = desktopSession();
+// The fleet hosts without Google Chrome set QA_BROWSER_CHANNEL= to use the bundled Chromium.
+const channel = process.env.QA_BROWSER_CHANNEL ?? "chrome";
 const { runRoot } = resolvePlaywrightRun(repoRoot, "production-editor-qa");
 
 export default defineConfig({
@@ -33,6 +38,7 @@ export default defineConfig({
   outputDir: path.join(runRoot, "playwright-output"),
   use: {
     baseURL: QA_BASE_URL,
+    ...(desktop && { storageState: desktopStorageState(QA_BASE_URL, desktop) }),
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     viewport: { width: 1440, height: 900 },
@@ -42,7 +48,7 @@ export default defineConfig({
   projects: [
     {
       name: "qa-editor-chrome",
-      use: { ...devices["Desktop Chrome"], channel: "chrome" },
+      use: { ...devices["Desktop Chrome"], ...(channel && { channel }) },
     },
   ],
 });

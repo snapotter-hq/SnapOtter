@@ -31,6 +31,9 @@ const BASE = process.env.QA_BASE_URL ?? "http://localhost:13492";
 const USERNAME = process.env.QA_USERNAME ?? "admin";
 const PASSWORD = process.env.QA_PASSWORD ?? "";
 const PROJECT = process.env.QA_COMPOSE_PROJECT ?? "snapotter-qa-f4c2bde9";
+// A desktop app has no container to docker exec into; on Linux its embedded
+// Postgres listens on the host's loopback, so desktop-run.sh passes its URL.
+const PG_URL = process.env.QA_PG_URL;
 const OUT_DIR_OVERRIDE = process.env.QA_OUT_DIR;
 /* biome-ignore-end lint/suspicious/noUndeclaredEnvVars: QA harness runs outside Turbo. */
 
@@ -63,8 +66,32 @@ function report(id: string, verdict: Check["verdict"], detail: string, evidence?
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
+interface PgClient {
+  query(text: string): Promise<{ rows: Record<string, unknown>[] }>;
+}
+let pgClient: Promise<PgClient> | undefined;
+
+/** Same output as psql -tAc: one row per line, columns joined by "|". */
+async function sqlOverUrl(url: string, query: string): Promise<string> {
+  pgClient ??= (async () => {
+    const pg = await import(join(REPO, "apps", "api", "node_modules", "pg", "lib", "index.js"));
+    const client = new pg.default.Client({ connectionString: url });
+    await client.connect();
+    return client as PgClient;
+  })();
+  const { rows } = await (await pgClient).query(query);
+  return rows
+    .map((row) =>
+      Object.values(row)
+        .map((value) => String(value ?? ""))
+        .join("|"),
+    )
+    .join("\n");
+}
+
 /** Reads job rows straight out of the container's Postgres. */
 async function sql(query: string): Promise<string> {
+  if (PG_URL) return sqlOverUrl(PG_URL, query);
   const { stdout } = await run("docker", [
     "exec",
     PG,
