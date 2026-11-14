@@ -55,6 +55,10 @@ signal-hook = "0.3"
 gtk = "0.18"
 webkit2gtk = "=2.0.2"
 
+# The version Tauri's webview uses, for menu.rs's Ctrl+Q route.
+[target.'cfg(target_os = "windows")'.dependencies]
+webview2-com = "0.39"
+
 [dev-dependencies]
 tempfile = "3"
 minisign = "0.7"

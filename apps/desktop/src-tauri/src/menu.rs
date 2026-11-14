@@ -7,6 +7,10 @@
 //! Quit and Diagnostics are the shell's own items ("quit", "diagnostics");
 //! the rest are the OS's predefined ones. Quit stays a custom item so it
 //! always goes through the shell's clean stop.
+//!
+//! On Windows the window's accelerator table never sees Ctrl+Q while the page
+//! has focus: WebView2 runs the page in its own process and keeps its keys.
+//! `route_quit_shortcut` catches the chord where WebView2 reports it instead.
 
 use tauri::menu::{
     IsMenuItem, Menu, MenuItem, MenuItemKind, PredefinedMenuItem, Submenu, SubmenuBuilder,
@@ -192,9 +196,82 @@ pub fn install(app: &AppHandle, n: &NativeStrings) -> tauri::Result<Menus> {
     Ok(Menus { groups, items })
 }
 
+/// Ctrl+Q with no Alt. AltGr arrives as Ctrl+Alt, and AltGr+Q types a
+/// character on some layouts (@ on German), so that one reaches the page.
+#[cfg(any(windows, test))]
+fn is_quit_chord(virtual_key: u32, ctrl: bool, alt: bool) -> bool {
+    const VK_Q: u32 = 0x51;
+    virtual_key == VK_Q && ctrl && !alt
+}
+
+#[cfg(windows)]
+fn key_held(virtual_key: i32) -> bool {
+    #[link(name = "user32")]
+    extern "system" {
+        fn GetKeyState(virtual_key: i32) -> i16;
+    }
+    // SAFETY: GetKeyState takes any virtual-key code and only reads the
+    // calling thread's keyboard state; the high bit means "down".
+    unsafe { GetKeyState(virtual_key) < 0 }
+}
+
+/// Sends Ctrl+Q from a focused page to the same clean stop as the Quit item,
+/// and keeps it from the page. The handler runs on the UI thread, which owns
+/// the keyboard state GetKeyState reads.
+#[cfg(windows)]
+pub fn route_quit_shortcut(window: &tauri::WebviewWindow) {
+    use tauri::Manager;
+    use webview2_com::AcceleratorKeyPressedEventHandler;
+    use webview2_com::Microsoft::Web::WebView2::Win32::{
+        COREWEBVIEW2_KEY_EVENT_KIND, COREWEBVIEW2_KEY_EVENT_KIND_KEY_DOWN,
+    };
+    const VK_CONTROL: i32 = 0x11;
+    const VK_MENU: i32 = 0x12;
+
+    let app = window.app_handle().clone();
+    let _ = window.with_webview(move |platform| {
+        let handler = AcceleratorKeyPressedEventHandler::create(Box::new(move |_, args| {
+            let Some(args) = args else { return Ok(()) };
+            let mut kind = COREWEBVIEW2_KEY_EVENT_KIND::default();
+            let mut key = 0u32;
+            // SAFETY: both out-pointers are live locals of the types the
+            // getters write.
+            unsafe {
+                args.KeyEventKind(&mut kind)?;
+                args.VirtualKey(&mut key)?;
+            }
+            if kind == COREWEBVIEW2_KEY_EVENT_KIND_KEY_DOWN
+                && is_quit_chord(key, key_held(VK_CONTROL), key_held(VK_MENU))
+            {
+                // SAFETY: args is the live event argument WebView2 passed in.
+                unsafe { args.SetHandled(true)? };
+                crate::app::begin_quit(&app);
+            }
+            Ok(())
+        }));
+        let mut token = 0i64;
+        // SAFETY: the controller is the window's live one, and the token is
+        // a local the call writes; the handler stays registered for the
+        // window's life.
+        unsafe {
+            let _ = platform
+                .controller()
+                .add_AcceleratorKeyPressed(&handler, &mut token);
+        }
+    });
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn ctrl_q_quits_but_altgr_q_still_types() {
+        assert!(is_quit_chord(0x51, true, false));
+        assert!(!is_quit_chord(0x51, true, true), "AltGr+Q");
+        assert!(!is_quit_chord(0x51, false, false), "plain q");
+        assert!(!is_quit_chord(0x57, true, false), "Ctrl+W");
+    }
 
     fn entries(macos: bool, group: Group) -> Vec<Entry> {
         layout(macos)
