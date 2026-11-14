@@ -689,7 +689,9 @@ impl Supervisor {
 
     fn boot(&mut self, cold: bool) {
         self.stop_runtime();
-        if !self.prereqs_ready() {
+        // A cold boot comes straight from install_and_boot, which already
+        // asked. Asking twice costs Windows two more starts of its distro.
+        if !cold && !self.prereqs_ready() {
             return;
         }
         if let Ok(free) = self.backend.free_disk_bytes() {
@@ -1403,6 +1405,28 @@ mod tests {
             .any(|l| l.starts_with("run_prereq")));
         r.tx.send(Command::RunPrereq).unwrap();
         wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        quit(&r);
+    }
+
+    #[test]
+    fn a_first_run_checks_its_prerequisites_once() {
+        let r = rig(|_| {}, |_| {}, true);
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.tx.send(Command::StartSetup { analytics: false }).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        let log = r.calls.lock().unwrap().log.clone();
+        let checks = log.iter().filter(|l| *l == "check_prereqs").count();
+        assert_eq!(checks, 1, "{log:?}");
+        quit(&r);
+    }
+
+    #[test]
+    fn a_warm_launch_checks_its_prerequisites_once() {
+        let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), false);
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        let log = r.calls.lock().unwrap().log.clone();
+        let checks = log.iter().filter(|l| *l == "check_prereqs").count();
+        assert_eq!(checks, 1, "{log:?}");
         quit(&r);
     }
 
