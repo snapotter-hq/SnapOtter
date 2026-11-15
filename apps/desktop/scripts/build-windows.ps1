@@ -37,7 +37,14 @@ $setup = Get-ChildItem (Join-Path $env:CARGO_TARGET_DIR "release\bundle\nsis") -
   Sort-Object LastWriteTime -Descending | Select-Object -First 1
 if (-not $setup) { Write-Output "no NSIS installer under $env:CARGO_TARGET_DIR\release\bundle\nsis"; exit 1 }
 $out = Join-Path $base $Label
-$installer = Join-Path $out "SnapOtter-setup.exe"
+# Release-shaped builds carry the public name; the fleet scripts keep finding
+# -Fleet installers at SnapOtter-setup.exe.
+$installerName = "SnapOtter-setup.exe"
+if (-not $Fleet) {
+  $version = (Get-Content (Join-Path $src "apps\desktop\src-tauri\tauri.conf.json") -Raw | ConvertFrom-Json).version
+  $installerName = "SnapOtter-Setup-$version.exe"
+}
+$installer = Join-Path $out $installerName
 Copy-Item $setup.FullName $installer -Force
 Copy-Item (Join-Path $env:CARGO_TARGET_DIR "release\snapotter-desktop.exe") (Join-Path $out "snapotter-desktop.exe") -Force
 "installer: $installer ($([math]::Round($setup.Length / 1MB, 1)) MB, $($setup.Length) bytes)"

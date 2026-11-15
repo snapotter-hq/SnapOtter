@@ -56,6 +56,9 @@ describe("Linux packaging", () => {
     const build = read("scripts/build-linux.sh");
     expect(build).toContain("grep -c INTERP");
     expect(build).toContain("check-release-binary.sh");
+    // Public names: SnapOtter-<ver>.AppImage, no arch suffix (owner decision 2026-11-16).
+    expect(build).toContain('app_out="$out/SnapOtter-${version}${suffix}.AppImage"');
+    expect(build).toContain('deb_out="$out/snapotter_${version}${suffix}_amd64.deb"');
     for (const s of [
       "scripts/build-linux.sh",
       "scripts/stage-bwrap.sh",
@@ -63,5 +66,11 @@ describe("Linux packaging", () => {
     ]) {
       expect(statSync(resolve(D, s)).mode & 0o111, s).not.toBe(0);
     }
+  });
+
+  it("names the release NSIS installer SnapOtter-Setup-<ver>.exe and keeps the fleet name", () => {
+    const win = read("scripts/build-windows.ps1");
+    expect(win).toContain('"SnapOtter-Setup-$version.exe"');
+    expect(win).toContain('"SnapOtter-setup.exe"');
   });
 });
