@@ -28,7 +28,7 @@ fi
 out="$here/dist-linux"
 mkdir -p "$out"
 deb_out="$out/snapotter_${version}${suffix}_amd64.deb"
-app_out="$out/SnapOtter-${version}${suffix}-amd64.AppImage"
+app_out="$out/SnapOtter-${version}${suffix}.AppImage"
 cp "$deb" "$deb_out"
 cp "$appimage" "$app_out"
 chmod 0755 "$app_out"
