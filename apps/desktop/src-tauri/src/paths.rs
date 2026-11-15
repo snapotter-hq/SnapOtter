@@ -2,7 +2,7 @@
 //! rest of the root (Linux: runtimes/, data/, tmp/, runtime.pid).
 
 use std::fs::{self, File, OpenOptions};
-use std::io;
+use std::io::{self, Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 
 #[derive(Clone, Debug)]
@@ -113,6 +113,9 @@ fn sibling(path: &Path, suffix: &str) -> PathBuf {
 /// Every writer must hold the log open for append: one that keeps its offset
 /// across the truncate leaves a hole of zeros.
 ///
+/// A late tick can find the log well past `max`; `.earlier` still gets only
+/// the newest `max` bytes, starting on a line boundary, so it can't overshoot.
+///
 /// Copy-then-truncate can't be atomic: whatever the writer adds between the
 /// copy reaching the end and the truncate is lost. The window is one read.
 pub struct LogCap {
@@ -138,10 +141,33 @@ impl LogCap {
         // read with no other syscall in between.
         let mut src = OpenOptions::new().read(true).write(true).open(path)?;
         let mut dst = File::create(sibling(path, ".earlier"))?;
+        let len = src.metadata()?.len();
+        let start = newest_window_start(&mut src, len, self.max)?;
+        src.seek(SeekFrom::Start(start))?;
         io::copy(&mut src, &mut dst)?;
         src.set_len(0)?;
         Ok(true)
     }
+}
+
+/// Where to start copying so at most `max` bytes of the `len` remain and the
+/// first one begins a line. A log with no newline in the window keeps it all.
+fn newest_window_start(src: &mut File, len: u64, max: u64) -> io::Result<u64> {
+    let start = len.saturating_sub(max);
+    if start == 0 {
+        return Ok(0);
+    }
+    // One byte before the window says whether it already begins a line.
+    src.seek(SeekFrom::Start(start - 1))?;
+    let mut window = Vec::new();
+    src.by_ref().take(max + 1).read_to_end(&mut window)?;
+    if window[0] == b'\n' {
+        return Ok(start);
+    }
+    Ok(match window.iter().position(|&b| b == b'\n') {
+        Some(i) => start - 1 + i as u64 + 1,
+        None => start,
+    })
 }
 
 #[cfg(test)]
@@ -236,14 +262,15 @@ mod tests {
         assert!(!cap.check(&log).unwrap(), "at the cap is still fine");
         writer.write_all(b"ab").unwrap();
         assert!(cap.check(&log).unwrap());
-        assert_eq!(earlier(dir.path()), "0123456789ab");
+        // 12 bytes against a cap of 10, and no newline: the newest 10.
+        assert_eq!(earlier(dir.path()), "23456789ab");
         assert_eq!(fs::metadata(&log).unwrap().len(), 0);
         writer.write_all(b"next").unwrap();
         assert_eq!(fs::read_to_string(&log).unwrap(), "next");
         assert!(!cap.check(&log).unwrap());
         writer.write_all(b"-more-lines").unwrap();
         assert!(cap.check(&log).unwrap());
-        assert_eq!(earlier(dir.path()), "next-more-lines");
+        assert_eq!(earlier(dir.path()), "more-lines");
     }
 
     #[test]
@@ -258,7 +285,7 @@ mod tests {
             fs::read_to_string(dir.path().join("runtime.log.1")).unwrap(),
             "crashed launch"
         );
-        assert_eq!(earlier(dir.path()), "0123456789ab");
+        assert_eq!(earlier(dir.path()), "23456789ab");
         rotate_log(&log).unwrap();
         assert!(!dir.path().join("runtime.log.earlier").exists());
         let names = fs::read_dir(dir.path()).unwrap().count();
@@ -272,7 +299,7 @@ mod tests {
     #[test]
     fn a_concurrent_appending_writer_loses_nothing_outside_the_window_and_gains_no_nuls() {
         use std::io::Write;
-        use std::sync::atomic::{AtomicBool, Ordering};
+        use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
         use std::sync::Arc;
         let dir = tempfile::tempdir().unwrap();
         let log = dir.path().join("runtime.log");
@@ -283,12 +310,24 @@ mod tests {
             .unwrap();
         let done = Arc::new(AtomicBool::new(false));
         let stop = done.clone();
+        // The writer waits for a check after every batch, so the log can't
+        // outrun the cap by more than a batch and the lines that a window
+        // drops stay few.
+        let checks = Arc::new(AtomicU32::new(0));
+        let checked = checks.clone();
         const LINES: u32 = 20_000;
+        const BATCH: u32 = 20;
         let t = std::thread::spawn(move || {
             for i in 0..LINES {
                 writer
                     .write_all(format!("line {i:06}\n").as_bytes())
                     .unwrap();
+                if i % BATCH == BATCH - 1 {
+                    let seen = checked.load(Ordering::SeqCst);
+                    while checked.load(Ordering::SeqCst) == seen {
+                        std::thread::yield_now();
+                    }
+                }
             }
             stop.store(true, Ordering::SeqCst);
         });
@@ -300,6 +339,7 @@ mod tests {
                 rotations += 1;
                 seen.extend(fs::read(dir.path().join("runtime.log.earlier")).unwrap());
             }
+            checks.fetch_add(1, Ordering::SeqCst);
         }
         t.join().unwrap();
         seen.extend(fs::read(&log).unwrap());
@@ -311,12 +351,39 @@ mod tests {
             .filter_map(|l| l.strip_prefix("line ")?.parse().ok())
             .collect();
         assert!(numbers.windows(2).all(|w| w[0] < w[1]), "out of order");
-        // Only what lands between a copy's last read and its truncate can go:
-        // under one line per cap here, so 64 leaves room for a loaded runner.
+        // What can go: the lines a copy's window drops past the cap (a batch
+        // at most) and what lands between its last read and its truncate. 64
+        // a cap leaves room for a loaded runner.
         let lost = LINES - numbers.len() as u32;
         assert!(
             lost <= rotations * 64,
             "lost {lost} lines over {rotations} caps"
+        );
+    }
+
+    #[test]
+    fn a_late_tick_copies_only_the_newest_lines_up_to_the_cap() {
+        let dir = tempfile::tempdir().unwrap();
+        let log = dir.path().join("runtime.log");
+        fs::write(&log, "aaaa\nbbbb\ncccc\ndddd\n").unwrap();
+        assert!(LogCap::new(12).check(&log).unwrap());
+        // 20 bytes against a cap of 12: the window starts mid-line, so the
+        // partial line goes and the rest is whole lines.
+        assert_eq!(earlier(dir.path()), "cccc\ndddd\n");
+        assert_eq!(fs::metadata(&log).unwrap().len(), 0);
+        fs::write(&log, "aaaa\nbbbb\ncccc\n").unwrap();
+        assert!(LogCap::new(10).check(&log).unwrap());
+        assert_eq!(
+            earlier(dir.path()),
+            "bbbb\ncccc\n",
+            "window starting on a line"
+        );
+        fs::write(&log, "x".repeat(30)).unwrap();
+        assert!(LogCap::new(10).check(&log).unwrap());
+        assert_eq!(
+            earlier(dir.path()),
+            "x".repeat(10),
+            "no newline keeps the window"
         );
     }
 

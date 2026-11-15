@@ -1248,7 +1248,7 @@ mod tests {
         std::io::Write::write_all(&mut f, &vec![b'x'; RUNTIME_LOG_MAX as usize + 1]).unwrap();
         let old = log.with_file_name("runtime.log.earlier");
         let deadline = Instant::now() + Duration::from_secs(10);
-        while fs::metadata(&old).map(|m| m.len()).unwrap_or(0) <= RUNTIME_LOG_MAX {
+        while fs::metadata(&old).map(|m| m.len()).unwrap_or(0) < RUNTIME_LOG_MAX {
             assert!(Instant::now() < deadline, "the log was never capped");
             std::thread::sleep(Duration::from_millis(10));
         }
