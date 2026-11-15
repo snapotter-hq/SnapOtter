@@ -88,8 +88,8 @@ fi
 detach
 
 mkdir -p "$OUT"
-NAME=SnapOtter-$VERSION-arm64.dmg
-[ "$FLEET" = 1 ] && NAME=SnapOtter-$VERSION-arm64-fleet.dmg
+NAME=SnapOtter-$VERSION.dmg
+[ "$FLEET" = 1 ] && NAME=SnapOtter-$VERSION-fleet.dmg
 cp "$DMG" "$OUT/$NAME"
 echo "== built $OUT/$NAME"
 echo "minimum macOS $MIN, $(stat -f %z "$OUT/$NAME") bytes, sha256 $(shasum -a 256 "$OUT/$NAME" | cut -d' ' -f1)"
