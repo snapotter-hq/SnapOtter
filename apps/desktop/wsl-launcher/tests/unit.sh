@@ -62,11 +62,37 @@ head -c 200 /dev/zero | tr '\0' x >>"$LOG"
 printf '\n' >>"$LOG"
 relay_log "$LOG" 100 >"$D/out"
 check "relay over the cap passes the new bytes" 201 "$(wc -c <"$D/out" | tr -d ' ')"
-check "the rotated copy holds the newest cap bytes" 100 "$(wc -c <"$LOG.1" | tr -d ' ')"
+check "a line longer than the cap leaves no torn copy" 0 "$(wc -c <"$LOG.1" | tr -d ' ')"
 check "the log starts again empty" 0 "$(wc -c <"$LOG" | tr -d ' ')"
 printf 'two\n' >>"$LOG"
 check "relay reads the restarted log from its start" two "$(relay_log "$LOG" 100)"
 exec 4<&-
+rm -rf "$D"
+
+# The rotated copy starts on a line boundary and stays within the cap,
+# whether the cut falls mid-line or exactly on a newline.
+rotate_lines() {
+  # rotate_lines [LINE]: 20 ten-byte lines then LINE, relayed with a 100 cap.
+  : >"$LOG"
+  exec 4<"$LOG"
+  _i=0
+  while [ "$_i" -lt 20 ]; do
+    printf '%09d\n' "$_i" >>"$LOG"
+    _i=$((_i + 1))
+  done
+  [ -z "$1" ] || printf '%s\n' "$1" >>"$LOG"
+  relay_log "$LOG" 100 >/dev/null
+  exec 4<&-
+}
+D=$(mktemp -d)
+LOG=$D/runtime.log
+rotate_lines ''
+check "a cut on a newline keeps the cap" 100 "$(wc -c <"$LOG.1" | tr -d ' ')"
+check "a cut on a newline starts at that line" 000000010 "$(head -n 1 "$LOG.1")"
+rotate_lines tail6
+check "a mid-line cut stays under the cap" 96 "$(wc -c <"$LOG.1" | tr -d ' ')"
+check "a mid-line cut drops the torn line" 000000011 "$(head -n 1 "$LOG.1")"
+check "a mid-line cut keeps the newest line" tail6 "$(tail -n 1 "$LOG.1")"
 rm -rf "$D"
 
 exit "$failed"
