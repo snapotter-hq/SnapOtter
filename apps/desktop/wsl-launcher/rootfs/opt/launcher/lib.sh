@@ -58,8 +58,9 @@ ns_init_pid() {
 RUNLOG_MAX=10485760
 
 # relay_log FILE MAX: write what's new in FILE, read through fd 4, to
-# stdout. Once FILE is over MAX bytes, copy it to FILE.1, empty it and
-# reopen fd 4 at its start. The runtime appends to FILE, so it carries on at
+# stdout. Once FILE is over MAX bytes, copy its newest MAX bytes to FILE.1
+# (a late check can find it well past MAX), empty it and reopen fd 4 at its
+# start. The runtime appends to FILE, so it carries on at
 # the new end. Lines it writes between the last read and the truncation are
 # lost, a window of a few syscalls once per MAX bytes.
 relay_log() {
@@ -67,7 +68,7 @@ relay_log() {
   _size=$(stat -c %s "$1" 2>/dev/null) || return 0
   [ "$_size" -gt "$2" ] || return 0
   # A failed copy still truncates: a full disk is when the space matters.
-  cp "$1" "$1.1" 2>/dev/null || true
+  tail -c "$2" "$1" >"$1.1" 2>/dev/null || true
   cat <&4 || true
   : >"$1" || return 0
   exec 4<"$1"
