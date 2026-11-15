@@ -30,7 +30,7 @@ impl CappedLog {
         Ok(Self {
             file,
             path: path.to_path_buf(),
-            cap: LogCap::new(max),
+            cap: LogCap::whole(max),
             max,
             len,
         })
