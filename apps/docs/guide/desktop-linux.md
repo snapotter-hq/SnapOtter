@@ -15,8 +15,8 @@ There are two downloads, and they're the same app.
 - **AppImage** for other distributions. Make it executable and run it:
 
   ```bash
-  chmod +x SnapOtter-<version>-amd64.AppImage
-  ./SnapOtter-<version>-amd64.AppImage
+  chmod +x SnapOtter-<version>.AppImage
+  ./SnapOtter-<version>.AppImage
   ```
 
   If it says `No suitable fusermount binary found`, install FUSE 3 (`sudo apt install fuse3` on Ubuntu). Or run it with `--appimage-extract-and-run`, which unpacks about 270 MB into `/tmp` every time you start it.
@@ -35,7 +35,7 @@ SnapOtter processes your files inside a sandbox (`bwrap`, from the bubblewrap pr
 - The AppImage can't install files system-wide by itself, so it asks once. Click **Add the permission** and enter your password. From a terminal you can do the same with:
 
   ```bash
-  ./SnapOtter-<version>-amd64.AppImage --install-sandbox-helper
+  ./SnapOtter-<version>.AppImage --install-sandbox-helper
   ```
 
   It uses `pkexec` to put a copy of `bwrap` at `/usr/local/lib/snapotter/bwrap` and a profile at `/etc/apparmor.d/snapotter-bwrap-local`. The profile names that one file, so `/usr/bin/bwrap` stays as restricted as it was.
@@ -84,5 +84,5 @@ Your files stay in `~/.local/share/snapotter/` after either route. Delete that f
 - **AppImage:** run it once with `--remove-sandbox-helper`. It asks for your password, then deletes `/usr/local/lib/snapotter/bwrap` and `/etc/apparmor.d/snapotter-bwrap-local`. After that, delete the AppImage file. Deleting the file first leaves both of those behind, because nothing else removes them.
 
   ```bash
-  ./SnapOtter-<version>-amd64.AppImage --remove-sandbox-helper
+  ./SnapOtter-<version>.AppImage --remove-sandbox-helper
   ```

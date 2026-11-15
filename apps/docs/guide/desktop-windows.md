@@ -12,7 +12,7 @@ SnapOtter's desktop app runs the same tools as the Docker image on your own PC, 
 
 ## Install {#install}
 
-1. Download `SnapOtter-<version>-setup.exe` and open it. It installs for your user only and doesn't ask for administrator rights.
+1. Download `SnapOtter-Setup-<version>.exe` and open it. It installs for your user only and doesn't ask for administrator rights.
 2. Open SnapOtter from the Start menu.
 
 ### Test builds and SmartScreen {#smartscreen}
