@@ -4,7 +4,7 @@ SnapOtter's desktop app runs the same tools as the Docker image on your own Mac,
 
 ## Install {#install}
 
-1. Open `SnapOtter-<version>-arm64.dmg` and drag SnapOtter to Applications.
+1. Open `SnapOtter-<version>.dmg` and drag SnapOtter to Applications.
 2. Open SnapOtter. The first launch downloads the runtime, checks its signature and checksum, and unpacks it. On our test Macs that unpacking took 24 seconds on an M2 Max and 39 seconds on an M4 MacBook Air, after the download. Have several GB of free disk space.
 
 The setup screen has a **Share anonymous usage and crash reports** checkbox. It sends no file names, file contents or personal details, and you can change it later in Settings.
