@@ -20,7 +20,12 @@ PART="$RUNTIMES/.partial-$VER"
 trap 'rm -rf "$PART"' EXIT
 rm -rf "$PART"
 mkdir -p "$PART"
-tar -x -p --numeric-owner --xattrs --xattrs-include='*' -f - -C "$PART" || die 74 "tar failed"
+# Every half GB of input, flush and drop the page cache: unpacking 7 GB
+# would otherwise leave the VM holding all of it (a 16 GB laptop with a 12 GB
+# WSL cap ends up with most of the cap as cache). tar counts records of
+# 10240 bytes (20 blocks), so 51200 of them are 500 MB.
+tar -x -p --numeric-owner --xattrs --xattrs-include='*' -f - -C "$PART" \
+  --checkpoint=51200 --checkpoint-action='exec=/opt/launcher/drop-cache.sh' || die 74 "tar failed"
 if [ ! -d "$PART/data" ] || [ ! -f "$PART/etc/snapotter/image-env" ]; then
   die 65 "not a SnapOtter runtime"
 fi
@@ -33,3 +38,6 @@ mv "$PART" "$RUNTIMES/$VER"
 sync
 : >"$RUNTIMES/$VER.complete" || die 74 "cannot write the install marker"
 du -sk "$RUNTIMES/$VER" | awk '{ print "extract: installed_kb=" $1 }'
+# The last of the cache is the tree just written, which nothing reads until
+# the runtime boots.
+"$LIB/drop-cache.sh" || true

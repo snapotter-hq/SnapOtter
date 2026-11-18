@@ -69,10 +69,19 @@ done
 rm -f /data/postgres/postmaster.pid
 
 # /tmp for the runtime: on the distro's disk, emptied every launch. A tmpfs
-# would hold uploads and intermediates in WSL's shared memory (spec 9).
-rm -rf /var/lib/snapotter/tmp
-mkdir -p /var/lib/snapotter/tmp
-chmod 1777 /var/lib/snapotter/tmp
+# would hold uploads and intermediates in WSL's shared memory (spec 9). The
+# one exception is tsx's transform cache (about 5 MB, keyed by file content):
+# rebuilding it costs 3 s of every start on a slow laptop. It stays only for
+# the runtime version that wrote it, so an update starts it afresh.
+RT_TMP=/var/lib/snapotter/tmp
+if [ "$(cat "$RT_TMP/.runtime-version" 2>/dev/null)" = "$VER" ]; then
+  find "$RT_TMP" -mindepth 1 -maxdepth 1 ! -name 'tsx-*' ! -name .runtime-version -exec rm -rf {} +
+else
+  rm -rf "$RT_TMP"
+fi
+mkdir -p "$RT_TMP"
+printf '%s\n' "$VER" >"$RT_TMP/.runtime-version"
+chmod 1777 "$RT_TMP"
 
 rm -f "$STATE/init.pid"
 RUNLOG=/var/lib/snapotter/runtime.log
@@ -99,9 +108,27 @@ exec 3<&- 0</dev/null
 # Set after the runtime and the watcher start, so neither inherits it.
 trap '' PIPE
 
+# The loop wakes on events instead of polling once a second: a stop signal,
+# the watcher or the runtime exiting (SIGCHLD) all interrupt the wait below,
+# so none of them waits for a timer. The timer only serves the log relay, and
+# it backs off while the log is quiet.
+trap ':' CHLD
+RELAY_MIN_S=1
+RELAY_MAX_S=10
+interval=$RELAY_MIN_S
+last_size=-1
+reclaim_init
+reclaim_at=$(date +%s)
 stopping=no
 while alive "$NS"; do
   relay
+  size=$(stat -c %s "$RUNLOG" 2>/dev/null) || size=0
+  if [ "$size" != "$last_size" ]; then
+    last_size=$size
+    interval=$RELAY_MIN_S
+  elif [ "$interval" -lt "$RELAY_MAX_S" ]; then
+    interval=$((interval * 2 > RELAY_MAX_S ? RELAY_MAX_S : interval * 2))
+  fi
   if [ "$stopping" = no ]; then
     if [ "$stop_requested" = yes ] || ! alive "$WATCH"; then
       stopping=yes
@@ -113,9 +140,22 @@ while alive "$NS"; do
   # with the runtime down.
   if [ "$stopping" = yes ]; then
     "$LIB/stop.sh" 15 || true
+    interval=$RELAY_MIN_S
+  else
+    now=$(date +%s)
+    if [ $((now - reclaim_at)) -ge "$RECLAIM_TICK_S" ]; then
+      reclaim_at=$now
+      reclaim_tick "$now" || true
+    fi
   fi
-  # The hangup that kills wsl.exe can land on this sleep too.
-  sleep 1 || true
+  # No fd 9 and no output for the timer, so it can't hold the boot lock or
+  # the pipe if it outlives an interrupted wait. It is never killed: its
+  # SIGCHLD would wake the next wait and the loop would spin.
+  (
+    exec 9>&-
+    exec sleep "$interval"
+  ) >/dev/null 2>&1 &
+  wait $! || true
 done
 
 set +e

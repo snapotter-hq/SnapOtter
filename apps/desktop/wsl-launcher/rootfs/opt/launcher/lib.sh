@@ -34,9 +34,22 @@ valid_env_value() {
 }
 
 # alive PID: the process exists and isn't a zombie. One read, so a process
-# that exits between two checks can't pass as alive.
+# that exits between two checks can't pass as alive. Builtins only: a child
+# process here (awk, say) would die to the same hangup that stops boot.sh, and
+# read as a dead runtime.
 alive() {
-  _state=$(awk '/^State:/ { print $2 }' "/proc/$1/status" 2>/dev/null)
+  _path=/proc/$1/status
+  _state=
+  while IFS= read -r _line; do
+    case $_line in
+      State:*)
+        # shellcheck disable=SC2086
+        set -- $_line
+        _state=${2:-}
+        break
+        ;;
+    esac
+  done 2>/dev/null <"$_path"
   [ -n "$_state" ] && [ "$_state" != Z ] && [ "$_state" != X ]
 }
 
@@ -76,4 +89,80 @@ relay_log() {
   cat <&4 || true
   : >"$1" || return 0
   exec 4<"$1"
+}
+
+# Page-cache reclaim. WSL2 hands guest memory back to Windows only once the
+# guest has freed it, and the page cache that unpacking a 7 GB runtime (or a
+# long job) leaves behind counts as used however idle the VM is. Writing to
+# drop_caches works whatever the user's autoMemoryReclaim says, and only
+# clean pages go: nothing the runtime holds in memory is touched.
+
+# The cache has to be at least this big (kB) before a drop is worth the
+# refaults of whatever the next request reads again.
+RECLAIM_MIN_KB=262144
+
+# cache_kb: page cache and buffers, in kB.
+cache_kb() {
+  awk '/^(Cached|Buffers):/ { s += $2 } END { print s + 0 }' /proc/meminfo
+}
+
+# drop_page_cache: flush dirty pages, then drop the clean ones (and with mode
+# 3 the dentries and inodes too).
+drop_page_cache() {
+  sync
+  echo "${RECLAIM_MODE:-3}" >/proc/sys/vm/drop_caches 2>/dev/null
+}
+
+# busy_ticks: CPU ticks every process of this distro has spent, children that
+# exited included. The distro holds nothing but the launcher and the runtime
+# (WSL gives each distro its own PID namespace), so a flat count means the
+# runtime is idle. Field 14 on is utime, stime, cutime, cstime; stripping the
+# "pid (comm) " prefix, whose name can hold spaces, makes them $12 to $15.
+busy_ticks() {
+  awk '{ sub(/^.*\) /, ""); s += $12 + $13 + $14 + $15 } END { print s + 0 }' /proc/[0-9]*/stat 2>/dev/null
+}
+
+# Reclaim policy, driven by reclaim_tick once every RECLAIM_TICK_S seconds.
+RECLAIM_TICK_S=30
+# More than this many ticks of CPU in one interval (1.5 s of a 30 s one)
+# counts as busy.
+RECLAIM_BUSY_TICKS=150
+# Quiet intervals in a row before a drop (3 minutes).
+RECLAIM_QUIET_TICKS=6
+# Never drop again sooner than this after a drop (seconds).
+RECLAIM_MIN_GAP_S=600
+
+# The reclaim state lives in these variables of the caller's shell.
+reclaim_init() {
+  reclaim_ticks=$(busy_ticks)
+  reclaim_quiet=0
+  # A fresh runtime has just read its files, so it owes one drop.
+  reclaim_dirty=yes
+  reclaim_last=-$RECLAIM_MIN_GAP_S
+}
+
+# reclaim_tick NOW: one interval has passed. Drops the cache once the runtime
+# has been quiet for RECLAIM_QUIET_TICKS intervals after some activity (the
+# start, or a job), so it never drops on a busy runtime, and never twice
+# within RECLAIM_MIN_GAP_S. Prints "reclaim: ..." when it drops.
+reclaim_tick() {
+  _now=$1
+  _ticks=$(busy_ticks)
+  _delta=$((_ticks - reclaim_ticks))
+  reclaim_ticks=$_ticks
+  if [ "$_delta" -gt "$RECLAIM_BUSY_TICKS" ] || [ "$_delta" -lt "-$RECLAIM_BUSY_TICKS" ]; then
+    reclaim_quiet=0
+    reclaim_dirty=yes
+    return 0
+  fi
+  reclaim_quiet=$((reclaim_quiet + 1))
+  [ "$reclaim_dirty" = yes ] || return 0
+  [ "$reclaim_quiet" -ge "$RECLAIM_QUIET_TICKS" ] || return 0
+  [ $((_now - reclaim_last)) -ge "$RECLAIM_MIN_GAP_S" ] || return 0
+  reclaim_dirty=no
+  _before=$(cache_kb)
+  [ "$_before" -ge "$RECLAIM_MIN_KB" ] || return 0
+  reclaim_last=$_now
+  drop_page_cache || return 0
+  printf 'reclaim: dropped the page cache, %s kB to %s kB\n' "$_before" "$(cache_kb)"
 }

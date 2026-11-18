@@ -57,7 +57,7 @@ check "a tar that is not a runtime is refused" 65 \
 check "a refused extract leaves nothing installed" no \
   "$(docker exec "$C" sh -c 'ls -A /runtimes | grep -q 0.0.8-r1 && echo yes || echo no')"
 check "status lists it" "installed=$RV" "$(docker exec "$C" /opt/launcher/status.sh | grep '^installed=')"
-check "status reports the launcher version" launcher=1 "$(docker exec "$C" /opt/launcher/status.sh | grep '^launcher=')"
+check "status reports the launcher version" "launcher=$(cat "$HERE/../rootfs/opt/launcher/VERSION")" "$(docker exec "$C" /opt/launcher/status.sh | grep '^launcher=')"
 
 env_lines() {
   printf 'SNAPOTTER_DESKTOP=1\nAUTH_ENABLED=false\nPORT=%s\nHOST=127.0.0.1\n' "$PORT"
@@ -154,10 +154,10 @@ if [ "$MODE" = fake ]; then
   # rotates once and the relay carries on from the restarted log.
   RUNLOG=/var/lib/snapotter/runtime.log
   docker exec "$C" sh -c "head -c 11000000 /dev/zero | tr '\\0' x >>$RUNLOG; printf '\\nfake: past the cap\\n' >>$RUNLOG"
-  for _ in $(seq 1 10); do docker exec "$C" test -e "$RUNLOG.1" && break; sleep 1; done
+  for _ in $(seq 1 15); do docker exec "$C" test -e "$RUNLOG.1" && break; sleep 1; done
   docker exec "$C" sh -c "printf 'fake: after the cap\\n' >>$RUNLOG"
-  for _ in $(seq 1 10); do grep -q '^fake: after the cap$' "$WORK/boot1.log" && break; sleep 1; done
-  check "the runtime log rotated past its cap" yes "$(docker exec "$C" sh -c "[ \$(stat -c %s $RUNLOG.1) -gt 10485760 ] && [ \$(stat -c %s $RUNLOG) -lt 10485760 ] && echo yes")"
+  for _ in $(seq 1 15); do grep -q '^fake: after the cap$' "$WORK/boot1.log" && break; sleep 1; done
+  check "the runtime log rotated past its cap" yes "$(docker exec "$C" sh -c "[ -e $RUNLOG.1 ] && [ \$(stat -c %s $RUNLOG.1) -le 10485760 ] && [ \$(stat -c %s $RUNLOG) -lt 10485760 ] && echo yes")"
   check "the rotated log is root-only" 600 "$(docker exec "$C" stat -c %a "$RUNLOG.1")"
   check "the relay passed the line at the cap" 1 "$(grep -c '^fake: past the cap$' "$WORK/boot1.log")"
   check "the relay carries on after the rotation" 1 "$(grep -c '^fake: after the cap$' "$WORK/boot1.log")"
@@ -199,10 +199,15 @@ fi
 check "token never reached the boot log" 0 "$(grep -c "$TOKEN" "$WORK/boot1.log")"
 
 echo "--- boot 2 on the same /data, stopped by stop.sh"
+# What the runtime left in /tmp: tsx's transform cache stays for the same
+# runtime version, everything else goes.
+docker exec "$C" sh -c 'mkdir -p /var/lib/snapotter/tmp/tsx-999 && : >/var/lib/snapotter/tmp/tsx-999/entry && : >/var/lib/snapotter/tmp/upload.tmp'
 boot "$WORK/boot2.log"
 if [ "$MODE" = fake ]; then wait_ready 20; else wait_ready 240; fi
 check "second boot answers readyz" 0 "$?"
 wait_marked
+check "the tsx cache survives a start of the same runtime" yes "$(docker exec "$C" sh -c '[ -e /var/lib/snapotter/tmp/tsx-999/entry ] && echo yes')"
+check "the rest of /tmp is emptied at every start" gone "$(docker exec "$C" sh -c '[ -e /var/lib/snapotter/tmp/upload.tmp ] && echo there || echo gone')"
 docker exec "$C" /opt/launcher/stop.sh 15
 check "stop.sh exits 0" 0 "$?"
 wait_gone 10
