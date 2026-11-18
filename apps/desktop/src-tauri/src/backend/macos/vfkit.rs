@@ -14,7 +14,11 @@ use std::time::Duration;
 /// /dev never moves, and run-init can't open the read-only root's /dev/console
 /// (A2's boot loop). panic=0 halts instead of rebooting: Virtualization.framework
 /// restarts a guest that resets, so panic=-1 loops forever.
-pub const BASE_CMDLINE: &str = "console=tty0 console=hvc0 root=LABEL=snapotter-root ro rootfstype=ext4 init=/opt/snapotter-vm/vm-init.sh net.ifnames=0 panic=0";
+/// arm64.nosve arm64.nosme: on an M4 the guest's 6.1 kernel advertises the
+/// sve2 hwcap without sve (the CPU has SME, not SVE), so libx264 picks its
+/// SVE code and dies on the first `ptrue` with SIGILL. Hiding both drops the
+/// SVE hwcaps; M1 to M3 have neither, so nothing changes there.
+pub const BASE_CMDLINE: &str = "console=tty0 console=hvc0 root=LABEL=snapotter-root ro rootfstype=ext4 init=/opt/snapotter-vm/vm-init.sh net.ifnames=0 panic=0 arm64.nosve arm64.nosme";
 
 /// The virtio serial (vfkit's deviceId) of the root, data, swap and env disks,
 /// in that order. vm-init.sh finds each disk by these, never by vda order.
@@ -177,7 +181,7 @@ mod tests {
         // Plan 2's macOS guest contract, word for word (smoke-vm.sh's CMDLINE).
         assert_eq!(
             BASE_CMDLINE,
-            "console=tty0 console=hvc0 root=LABEL=snapotter-root ro rootfstype=ext4 init=/opt/snapotter-vm/vm-init.sh net.ifnames=0 panic=0"
+            "console=tty0 console=hvc0 root=LABEL=snapotter-root ro rootfstype=ext4 init=/opt/snapotter-vm/vm-init.sh net.ifnames=0 panic=0 arm64.nosve arm64.nosme"
         );
     }
 
@@ -287,9 +291,10 @@ mod tests {
         .join("\n");
         for (key, value) in env.iter() {
             assert!(!argv.contains(key), "{key} reached vfkit's argv");
-            // Short values ("1", "off", "arm64") occur by chance; the ports,
-            // ids and the token are long enough to mean a leak.
-            if value.len() >= 5 {
+            // Short values ("1", "off") occur by chance and "arm64" is in the
+            // kernel's arm64.* options; the ports, ids and the token are long
+            // enough to mean a leak.
+            if value.len() >= 5 && value != "arm64" {
                 assert!(
                     !argv.contains(value),
                     "the value of {key} reached vfkit's argv"
