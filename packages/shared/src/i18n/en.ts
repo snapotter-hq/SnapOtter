@@ -6054,6 +6054,11 @@ export const en = {
       useNewWarning:
         "A new port resets preferences kept in this window, such as theme, language, saved signatures and the editor's autosave.",
     },
+    paused: {
+      title: "SnapOtter is paused",
+      body: "SnapOtter paused to save memory while you were away. It starts again when you come back to this window.",
+      resume: "Start SnapOtter",
+    },
     failure: {
       title: "SnapOtter couldn't start",
       downloadTitle: "The download didn't finish",

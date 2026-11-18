@@ -6039,6 +6039,11 @@ export const ko: TranslationKeys = {
       useNewWarning:
         "새 포트를 사용하면 이 창에 저장된 환경설정이 초기화됩니다. 테마, 언어, 저장된 서명, 편집기 자동 저장 등이 해당됩니다.",
     },
+    paused: {
+      title: "SnapOtter가 일시 중지됨",
+      body: "자리를 비운 동안 메모리를 절약하기 위해 SnapOtter가 일시 중지되었습니다. 이 창으로 돌아오면 다시 시작됩니다.",
+      resume: "SnapOtter 시작",
+    },
     failure: {
       title: "SnapOtter를 시작하지 못했습니다",
       downloadTitle: "다운로드가 완료되지 않았습니다",

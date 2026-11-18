@@ -6166,6 +6166,11 @@ export const pl: TranslationKeys = {
       useNewWarning:
         "Nowy port resetuje preferencje przechowywane w tym oknie, takie jak motyw, język, zapisane podpisy i autozapis edytora.",
     },
+    paused: {
+      title: "SnapOtter jest wstrzymany",
+      body: "SnapOtter został wstrzymany, aby oszczędzać pamięć podczas Twojej nieobecności. Uruchomi się ponownie, gdy wrócisz do tego okna.",
+      resume: "Uruchom SnapOtter",
+    },
     failure: {
       title: "SnapOtter nie mógł się uruchomić",
       downloadTitle: "Pobieranie nie zostało ukończone",

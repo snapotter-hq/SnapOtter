@@ -5795,6 +5795,11 @@ export const zhCN: TranslationKeys = {
       useNewWarning:
         "更换端口会重置保存在此窗口中的偏好设置，例如主题、语言、已保存的签名和编辑器的自动保存。",
     },
+    paused: {
+      title: "SnapOtter 已暂停",
+      body: "你离开期间，SnapOtter 已暂停以节省内存。回到此窗口时它会重新启动。",
+      resume: "启动 SnapOtter",
+    },
     failure: {
       title: "SnapOtter 无法启动",
       downloadTitle: "下载未完成",

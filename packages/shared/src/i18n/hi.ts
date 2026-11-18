@@ -5902,6 +5902,11 @@ export const hi: TranslationKeys = {
       useNewWarning:
         "नया पोर्ट इस विंडो में सहेजी गई प्राथमिकताओं को रीसेट कर देता है, जैसे थीम, भाषा, सहेजे हस्ताक्षर और एडिटर का ऑटोसेव।",
     },
+    paused: {
+      title: "SnapOtter रुका हुआ है",
+      body: "आपके दूर रहने के दौरान मेमोरी बचाने के लिए SnapOtter रुक गया। इस विंडो पर लौटते ही यह फिर से शुरू हो जाएगा।",
+      resume: "SnapOtter शुरू करें",
+    },
     failure: {
       title: "SnapOtter शुरू नहीं हो सका",
       downloadTitle: "डाउनलोड पूरा नहीं हुआ",

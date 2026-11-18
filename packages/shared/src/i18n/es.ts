@@ -6161,6 +6161,11 @@ export const es: TranslationKeys = {
       useNewWarning:
         "Un puerto nuevo restablece las preferencias guardadas en esta ventana, como el tema, el idioma, las firmas guardadas y el autoguardado del editor.",
     },
+    paused: {
+      title: "SnapOtter está en pausa",
+      body: "SnapOtter se pausó para ahorrar memoria mientras no estabas. Se inicia de nuevo cuando vuelves a esta ventana.",
+      resume: "Iniciar SnapOtter",
+    },
     failure: {
       title: "SnapOtter no pudo iniciarse",
       downloadTitle: "La descarga no terminó",

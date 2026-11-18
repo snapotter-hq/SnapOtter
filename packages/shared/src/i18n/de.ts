@@ -6210,6 +6210,11 @@ export const de: TranslationKeys = {
       useNewWarning:
         "Ein neuer Port setzt in diesem Fenster gespeicherte Einstellungen zurück, etwa Design, Sprache, gespeicherte Signaturen und die automatische Speicherung des Editors.",
     },
+    paused: {
+      title: "SnapOtter ist pausiert",
+      body: "SnapOtter wurde pausiert, um Arbeitsspeicher zu sparen, während Sie weg waren. Es startet wieder, sobald Sie zu diesem Fenster zurückkehren.",
+      resume: "SnapOtter starten",
+    },
     failure: {
       title: "SnapOtter konnte nicht gestartet werden",
       downloadTitle: "Der Download wurde nicht abgeschlossen",

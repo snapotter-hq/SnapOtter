@@ -5800,6 +5800,11 @@ export const zhTW: TranslationKeys = {
       useNewWarning:
         "更換連接埠會重設儲存在此視窗中的偏好設定，例如主題、語言、已儲存的簽名和編輯器的自動儲存。",
     },
+    paused: {
+      title: "SnapOtter 已暫停",
+      body: "你離開期間，SnapOtter 已暫停以節省記憶體。回到此視窗時它會重新啟動。",
+      resume: "啟動 SnapOtter",
+    },
     failure: {
       title: "SnapOtter 無法啟動",
       downloadTitle: "下載未完成",

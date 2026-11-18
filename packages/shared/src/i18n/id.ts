@@ -6138,6 +6138,11 @@ export const id: TranslationKeys = {
       useNewWarning:
         "Port baru akan mengatur ulang preferensi yang tersimpan di jendela ini, seperti tema, bahasa, tanda tangan tersimpan, dan simpan otomatis editor.",
     },
+    paused: {
+      title: "SnapOtter dijeda",
+      body: "SnapOtter dijeda untuk menghemat memori selama Anda pergi. SnapOtter mulai lagi saat Anda kembali ke jendela ini.",
+      resume: "Mulai SnapOtter",
+    },
     failure: {
       title: "SnapOtter tidak bisa dimulai",
       downloadTitle: "Unduhan tidak selesai",

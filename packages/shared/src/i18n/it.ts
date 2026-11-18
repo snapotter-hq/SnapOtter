@@ -6165,6 +6165,11 @@ export const it: TranslationKeys = {
       useNewWarning:
         "Una nuova porta reimposta le preferenze conservate in questa finestra, come tema, lingua, firme salvate e salvataggio automatico dell'editor.",
     },
+    paused: {
+      title: "SnapOtter è in pausa",
+      body: "SnapOtter si è messo in pausa per risparmiare memoria mentre eri via. Si riavvia quando torni a questa finestra.",
+      resume: "Avvia SnapOtter",
+    },
     failure: {
       title: "SnapOtter non è riuscito ad avviarsi",
       downloadTitle: "Il download non è stato completato",

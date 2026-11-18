@@ -17,6 +17,7 @@ use crate::backend::{
 use crate::config::{self, ShellConfig};
 use crate::diagnostics::{tail_lines, Scrubber, DRAWER_LINES};
 use crate::download::{self, artifact_url, Fetcher};
+use crate::idle::{IdleClock, IdleTiming};
 use crate::keys::RuntimeSource;
 use crate::launch_env::{self, LaunchInputs};
 use crate::manifest::{self, Artifact, Manifest, MAX_SMALL_FILE};
@@ -48,6 +49,9 @@ pub enum Command {
     UseNewPort,
     /// Navigate the window back to the app (from the diagnostics page).
     OpenApp,
+    /// The window gained (true) or lost (false) focus, minimizing and hiding
+    /// included. Drives the idle stop and the wake.
+    Focus(bool),
     Quit {
         done: Sender<()>,
     },
@@ -246,6 +250,9 @@ impl Source for RemoteSource {
 /// `(port, session token)`.
 pub type OpenApp = dyn Fn(u16, &str) + Send;
 
+/// `(port, session token)` to whether the runtime has work.
+pub type Activity = dyn Fn(u16, &str) -> Result<bool, String> + Send;
+
 pub struct Hooks {
     pub emit: Box<dyn Fn(&ShellState) + Send>,
     /// Readiness passed: point the window at `session_url(port, session)`.
@@ -255,6 +262,13 @@ pub struct Hooks {
     /// One readiness check (readiness::ReadyProbe in the app).
     pub probe: Box<dyn Fn(u16) -> bool + Send>,
     pub log: Box<dyn Fn(&str) + Send>,
+    /// One activity check (idle::ActivityProbe in the app): whether the
+    /// runtime on `(port, session token)` has work. An error counts as busy.
+    pub activity: Box<Activity>,
+    /// Before an idle stop: remember the window's page and take the window
+    /// off the app, so nothing new starts. Returns once the window has left
+    /// or gave up trying; the next open_app goes back to that page.
+    pub leave_app: Box<dyn Fn() + Send>,
 }
 
 pub struct Parts {
@@ -269,6 +283,7 @@ pub struct Parts {
     pub cancel: Arc<AtomicBool>,
     pub tick: Duration,
     pub disk_check_every: Duration,
+    pub idle: IdleTiming,
     pub random: Box<dyn FnMut() -> u16 + Send>,
 }
 
@@ -295,6 +310,9 @@ pub struct Supervisor {
     last_disk_check: Instant,
     disk_warned: bool,
     log_cap: LogCap,
+    idle: IdleClock,
+    /// Whether the last activity check failed, so a failure logs once.
+    idle_check_failing: bool,
 }
 
 impl Supervisor {
@@ -320,6 +338,8 @@ impl Supervisor {
             last_disk_check: Instant::now(),
             disk_warned: false,
             log_cap: LogCap::new(RUNTIME_LOG_MAX),
+            idle: IdleClock::new(p.idle),
+            idle_check_failing: false,
         }
     }
 
@@ -441,7 +461,9 @@ impl Supervisor {
                 }
             }
             Command::Retry => {
-                if matches!(
+                if self.state == ShellState::Paused {
+                    self.wake("the paused card's button");
+                } else if matches!(
                     self.state,
                     ShellState::Failed { .. }
                         | ShellState::DiskLow { .. }
@@ -506,8 +528,22 @@ impl Supervisor {
                     (self.hooks.open_app)(p.app, s);
                 }
             }
+            Command::Focus(focused) => {
+                self.idle.set_focused(focused, Instant::now());
+                if focused && self.state == ShellState::Paused {
+                    self.wake("the window is back");
+                }
+            }
             Command::Quit { .. } => {}
         }
+    }
+
+    /// Starts a paused runtime through the normal warm start. The window
+    /// shows the starting card, then open_app takes it back to the page it
+    /// was on.
+    fn wake(&mut self, why: &str) {
+        self.log(&format!("idle: waking the runtime ({why})"));
+        self.boot(false);
     }
 
     /// A saved analytics choice means the user already pressed Start (now or
@@ -780,6 +816,7 @@ impl Supervisor {
                 self.session = Some(session);
                 self.disk_warned = false;
                 self.last_disk_check = Instant::now();
+                self.idle.restart(Instant::now());
                 self.set(ShellState::Ready);
             }
             Err(ReadyError::Exited(status)) => self.fail(
@@ -825,6 +862,9 @@ impl Supervisor {
                 Err(e) => self.log(&format!("capping runtime.log failed: {e}")),
             }
         }
+        if self.watch_idle() {
+            return;
+        }
         if self.last_disk_check.elapsed() < self.disk_check_every {
             return;
         }
@@ -849,6 +889,56 @@ impl Supervisor {
                 });
             }
         }
+    }
+
+    /// Whether the runtime has work. A check that fails counts as busy, and
+    /// logs once until one succeeds again.
+    fn runtime_busy(&mut self) -> bool {
+        let (Some(ports), Some(session)) = (self.ports, self.session.as_deref()) else {
+            return true;
+        };
+        match (self.hooks.activity)(ports.app, session) {
+            Ok(busy) => {
+                self.idle_check_failing = false;
+                busy
+            }
+            Err(e) => {
+                if !self.idle_check_failing {
+                    self.idle_check_failing = true;
+                    self.log(&format!("idle: activity check failed, staying up: {e}"));
+                }
+                true
+            }
+        }
+    }
+
+    /// While Ready: check for activity when the idle clock says so, and
+    /// pause once the window has been away and the runtime quiet for the
+    /// whole delay. True when it paused.
+    fn watch_idle(&mut self) -> bool {
+        if !self.idle.poll_due(Instant::now()) {
+            return false;
+        }
+        let busy = self.runtime_busy();
+        if !self.idle.record(busy, Instant::now()) {
+            return false;
+        }
+        self.log("idle: nothing running and the window away; leaving the app page");
+        (self.hooks.leave_app)();
+        // A job or an upload that started just before the window left
+        // calls the stop off, and the window goes back to the app.
+        if self.runtime_busy() {
+            self.log("idle: the runtime got busy as the window left; staying up");
+            self.idle.restart(Instant::now());
+            if let (Some(ports), Some(session)) = (self.ports, self.session.as_deref()) {
+                (self.hooks.open_app)(ports.app, session);
+            }
+            return false;
+        }
+        self.stop_runtime();
+        self.log("idle: runtime stopped; paused until the window is back");
+        self.set(ShellState::Paused);
+        true
     }
 
     fn stop_runtime(&mut self) {
@@ -961,6 +1051,12 @@ mod tests {
         download_count: Arc<Mutex<u32>>,
         manifest_down: Arc<AtomicBool>,
         ready: Arc<AtomicBool>,
+        /// What every activity check answers.
+        activity_after: Arc<Mutex<Result<bool, String>>>,
+        checks: Arc<Mutex<u32>>,
+        left: Arc<Mutex<u32>>,
+        /// Once the window has left the app, every check answers busy.
+        busy_once_left: Arc<AtomicBool>,
         downloads: PathBuf,
         cfg_path: PathBuf,
         cancel: Arc<AtomicBool>,
@@ -996,6 +1092,17 @@ mod tests {
         let download_hangs = Arc::new(AtomicBool::new(false));
         let download_count = Arc::new(Mutex::new(0));
         let ready = Arc::new(AtomicBool::new(true));
+        let activity_after = Arc::new(Mutex::new(Ok(false)));
+        let checks = Arc::new(Mutex::new(0u32));
+        let left = Arc::new(Mutex::new(0u32));
+        let busy_once_left = Arc::new(AtomicBool::new(false));
+        let (act_after, ch, lf, lf2, bol) = (
+            activity_after.clone(),
+            checks.clone(),
+            left.clone(),
+            left.clone(),
+            busy_once_left.clone(),
+        );
         let rig = Rig {
             tx,
             states,
@@ -1011,6 +1118,10 @@ mod tests {
             download_count: download_count.clone(),
             manifest_down: manifest_down.clone(),
             ready: ready.clone(),
+            activity_after,
+            checks,
+            left,
+            busy_once_left,
             downloads: layout.downloads(),
             cfg_path: layout.shell_config(),
             cancel: cancel.clone(),
@@ -1036,11 +1147,23 @@ mod tests {
                 disk_warning: Box::new(move |free| w.lock().unwrap().push(free)),
                 probe: Box::new(move |_| ready.load(Ordering::SeqCst)),
                 log: Box::new(|_| {}),
+                activity: Box::new(move |_, _| {
+                    *ch.lock().unwrap() += 1;
+                    if bol.load(Ordering::SeqCst) && *lf2.lock().unwrap() > 0 {
+                        return Ok(true);
+                    }
+                    act_after.lock().unwrap().clone()
+                }),
+                leave_app: Box::new(move || *lf.lock().unwrap() += 1),
             },
             rx,
             cancel,
             tick: Duration::from_millis(20),
             disk_check_every: Duration::from_millis(40),
+            idle: IdleTiming {
+                stop_after: Duration::from_millis(60),
+                poll_every: Duration::from_millis(10),
+            },
             random: Box::new(move || {
                 n = n.wrapping_add(1);
                 n
@@ -1780,6 +1903,157 @@ mod tests {
         quit(&r);
         assert_eq!(r.calls.lock().unwrap().stops, 1);
         assert!(r.states.lock().unwrap().contains(&ShellState::Stopping));
+    }
+
+    /// Waits until the activity hook has been asked `n` times.
+    fn wait_checks(r: &Rig, n: u32) {
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while *r.checks.lock().unwrap() < n {
+            assert!(
+                Instant::now() < deadline,
+                "only {} checks",
+                r.checks.lock().unwrap()
+            );
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    }
+
+    fn paused_rig() -> Rig {
+        let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), true);
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        r.tx.send(Command::Focus(false)).unwrap();
+        wait_for(&r, "paused", |s| *s == ShellState::Paused);
+        r
+    }
+
+    #[test]
+    fn a_quiet_runtime_behind_an_unfocused_window_pauses() {
+        let r = paused_rig();
+        assert_eq!(r.calls.lock().unwrap().stops, 1);
+        assert_eq!(*r.left.lock().unwrap(), 1, "the window left the app first");
+        let states = r.states.lock().unwrap().clone();
+        let stopping = states.iter().position(|s| *s == ShellState::Stopping);
+        let paused = states.iter().position(|s| *s == ShellState::Paused);
+        assert!(stopping < paused, "{states:?}");
+        assert!(!states
+            .iter()
+            .any(|s| matches!(s, ShellState::Failed { .. })));
+        quit(&r);
+    }
+
+    #[test]
+    fn a_job_that_starts_as_the_window_leaves_calls_the_stop_off() {
+        let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), true);
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        // Quiet for the whole delay, then busy on the check made after the
+        // window left the app page.
+        r.busy_once_left.store(true, Ordering::SeqCst);
+        r.tx.send(Command::Focus(false)).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while *r.left.lock().unwrap() == 0 || r.opened.lock().unwrap().len() < 2 {
+            assert!(
+                Instant::now() < deadline,
+                "the window never went back to the app"
+            );
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        let checks = *r.checks.lock().unwrap();
+        wait_checks(&r, checks + 5);
+        assert_eq!(r.calls.lock().unwrap().stops, 0);
+        assert!(!r.states.lock().unwrap().contains(&ShellState::Paused));
+        let opened = r.opened.lock().unwrap().clone();
+        assert_eq!(opened[0], opened[1], "the same runtime and session");
+        quit(&r);
+    }
+
+    #[test]
+    fn a_busy_runtime_never_pauses() {
+        let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), true);
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        *r.activity_after.lock().unwrap() = Ok(true);
+        r.tx.send(Command::Focus(false)).unwrap();
+        wait_checks(&r, 12);
+        assert_eq!(r.calls.lock().unwrap().stops, 0);
+        assert_eq!(*r.left.lock().unwrap(), 0);
+        quit(&r);
+    }
+
+    #[test]
+    fn a_failed_activity_check_never_pauses() {
+        let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), true);
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        *r.activity_after.lock().unwrap() = Err("HTTP 401".into());
+        r.tx.send(Command::Focus(false)).unwrap();
+        wait_checks(&r, 12);
+        assert_eq!(r.calls.lock().unwrap().stops, 0);
+        assert!(!r.states.lock().unwrap().contains(&ShellState::Paused));
+        quit(&r);
+    }
+
+    #[test]
+    fn focus_wakes_a_paused_runtime_on_the_same_port() {
+        let r = paused_rig();
+        r.states.lock().unwrap().clear();
+        r.tx.send(Command::Focus(true)).unwrap();
+        wait_for(&r, "ready again", |s| *s == ShellState::Ready);
+        let states = r.states.lock().unwrap().clone();
+        assert!(
+            states.contains(&ShellState::Starting { cold: false }),
+            "the normal warm start: {states:?}"
+        );
+        let opened = r.opened.lock().unwrap().clone();
+        assert_eq!(opened.len(), 2);
+        // The same origin, so the page's own storage (the editor's
+        // autosave, theme, language) is still there after the wake.
+        assert_eq!(opened[0].0, opened[1].0);
+        assert_ne!(opened[0].1, opened[1].1, "a new session token");
+        quit(&r);
+    }
+
+    #[test]
+    fn the_paused_card_s_button_wakes_the_runtime() {
+        let r = paused_rig();
+        r.states.lock().unwrap().clear();
+        r.tx.send(Command::Retry).unwrap();
+        wait_for(&r, "ready again", |s| *s == ShellState::Ready);
+        quit(&r);
+    }
+
+    #[test]
+    fn quit_while_paused_answers_at_once_and_stops_nothing_more() {
+        let r = paused_rig();
+        assert!(quit(&r) < Duration::from_secs(1));
+        assert_eq!(r.calls.lock().unwrap().stops, 1);
+    }
+
+    #[test]
+    fn a_runtime_that_dies_after_a_wake_is_still_noticed() {
+        let r = paused_rig();
+        r.tx.send(Command::Focus(true)).unwrap();
+        r.states.lock().unwrap().clear();
+        wait_for(&r, "ready again", |s| *s == ShellState::Ready);
+        *r.die.lock().unwrap() = Some(ExitStatus::Code(137));
+        let f = wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
+        assert!(
+            matches!(f, ShellState::Failed { ref code, .. } if code == "runtime_crashed"),
+            "{f:?}"
+        );
+        quit(&r);
+    }
+
+    #[test]
+    fn a_wake_that_fails_lands_on_a_card_whose_retry_boots() {
+        let r = paused_rig();
+        r.ready.store(false, Ordering::SeqCst);
+        *r.die.lock().unwrap() = Some(ExitStatus::Code(1));
+        r.tx.send(Command::Focus(true)).unwrap();
+        wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
+        *r.die.lock().unwrap() = None;
+        r.ready.store(true, Ordering::SeqCst);
+        r.states.lock().unwrap().clear();
+        r.tx.send(Command::Retry).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        quit(&r);
     }
 
     /// Every code download.rs, manifest.rs and keys.rs can return, and the
