@@ -21,7 +21,9 @@ FAILED=0
 VFPID=
 GVPID=
 STOPPID=
-CMDLINE="console=tty0 console=hvc0 root=LABEL=snapotter-root ro rootfstype=ext4 init=/opt/snapotter-vm/vm-init.sh net.ifnames=0 panic=0"
+# arm64.nosve arm64.nosme: on an M4 the 6.1 kernel advertises sve2 without
+# sve, and libx264 dies with SIGILL in its SVE code (the shell's vfkit.rs).
+CMDLINE="console=tty0 console=hvc0 root=LABEL=snapotter-root ro rootfstype=ext4 init=/opt/snapotter-vm/vm-init.sh net.ifnames=0 panic=0 arm64.nosve arm64.nosme"
 check() {
   if [ "$2" = "$3" ]; then echo "PASS $1"; else echo "FAIL $1 (got '$2', want '$3')"; FAILED=1; fi
 }
