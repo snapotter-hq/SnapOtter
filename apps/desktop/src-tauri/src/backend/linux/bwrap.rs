@@ -262,10 +262,17 @@ mod tests {
                 "/run/host-gpu/bin/nvidia-smi".into(),
             )],
         )));
+        // The fd operands are small numbers that a numeric value such as
+        // CONCURRENT_JOBS can equal without anything leaking.
+        let fd_operand = |i: usize| {
+            i > 0 && matches!(got[i - 1].as_str(), "--ro-bind-data" | "--json-status-fd")
+        };
         for (key, value) in env.iter() {
-            for arg in &got {
+            for (i, arg) in got.iter().enumerate() {
                 assert!(!arg.contains(&format!("{key}=")), "{key} is in argv");
-                assert_ne!(arg, value, "{key}'s value is in argv");
+                if !fd_operand(i) {
+                    assert_ne!(arg, value, "{key}'s value is in argv");
+                }
                 // Short values ("1", "off") occur inside unrelated arguments;
                 // the token, the instance id and paths are all longer.
                 if value.len() >= 8 {
