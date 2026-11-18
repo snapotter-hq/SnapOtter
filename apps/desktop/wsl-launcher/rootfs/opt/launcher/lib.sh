@@ -23,7 +23,7 @@ valid_version() {
 # /etc/passwd on the read-only runtime and silently do nothing (spike A3).
 valid_env_key() {
   case "$1" in PUID | PGID) return 1 ;; esac
-  printf '%s\n' "$1" | grep -Eqx '(SNAPOTTER|EMBEDDED)_[A-Z0-9_]+|AUTH_ENABLED|PORT|HOST|NODE_ENV|WORKSPACE_PATH|CONCURRENT_JOBS|MAX_WORKER_THREADS|AI_SESSION_IDLE_TIMEOUT|REDIS_MAXMEMORY|MALLOC_ARENA_MAX|NODE_OPTIONS'
+  printf '%s\n' "$1" | grep -Eqx '(SNAPOTTER|EMBEDDED)_[A-Z0-9_]+|AUTH_ENABLED|PORT|HOST|NODE_ENV|WORKSPACE_PATH|CONCURRENT_JOBS|MAX_WORKER_THREADS|AI_SESSION_IDLE_TIMEOUT|AI_SIDECAR_IDLE_TIMEOUT|REDIS_MAXMEMORY|MALLOC_ARENA_MAX|NODE_OPTIONS'
 }
 
 # Values are tokens, numbers, enums, paths and addresses. No quotes, spaces

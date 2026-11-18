@@ -38,6 +38,7 @@ fn key_ok(key: &str) -> bool {
             | "CONCURRENT_JOBS"
             | "MAX_WORKER_THREADS"
             | "AI_SESSION_IDLE_TIMEOUT"
+            | "AI_SIDECAR_IDLE_TIMEOUT"
             | "REDIS_MAXMEMORY"
             | "MALLOC_ARENA_MAX"
             | "NODE_OPTIONS"
