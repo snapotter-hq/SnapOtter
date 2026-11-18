@@ -6131,6 +6131,11 @@ export const sv: TranslationKeys = {
       useNewWarning:
         "En ny port återställer inställningar som sparas i det här fönstret, till exempel tema, språk, sparade signaturer och redigerarens automatiska sparning.",
     },
+    paused: {
+      title: "SnapOtter är pausat",
+      body: "SnapOtter pausades för att spara minne medan du var borta. Det startar igen när du kommer tillbaka till det här fönstret.",
+      resume: "Starta SnapOtter",
+    },
     failure: {
       title: "SnapOtter kunde inte starta",
       downloadTitle: "Nedladdningen slutfördes inte",

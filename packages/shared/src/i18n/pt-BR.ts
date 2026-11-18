@@ -6159,6 +6159,11 @@ export const ptBR: TranslationKeys = {
       useNewWarning:
         "Uma nova porta redefine as preferências guardadas nesta janela, como tema, idioma, assinaturas salvas e o salvamento automático do editor.",
     },
+    paused: {
+      title: "O SnapOtter está pausado",
+      body: "O SnapOtter pausou para economizar memória enquanto você estava fora. Ele inicia de novo quando você volta para esta janela.",
+      resume: "Iniciar o SnapOtter",
+    },
     failure: {
       title: "Não foi possível iniciar o SnapOtter",
       downloadTitle: "O download não foi concluído",

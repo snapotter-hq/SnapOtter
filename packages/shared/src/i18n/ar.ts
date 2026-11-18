@@ -6072,6 +6072,11 @@ export const ar: TranslationKeys = {
       useNewWarning:
         "يؤدي المنفذ الجديد إلى إعادة ضبط التفضيلات المحفوظة في هذه النافذة، مثل المظهر واللغة والتوقيعات المحفوظة والحفظ التلقائي للمحرر.",
     },
+    paused: {
+      title: "SnapOtter متوقف مؤقتًا",
+      body: "أوقف SnapOtter نفسه مؤقتًا لتوفير الذاكرة أثناء غيابك. سيبدأ من جديد عند عودتك إلى هذه النافذة.",
+      resume: "تشغيل SnapOtter",
+    },
     failure: {
       title: "تعذّر تشغيل SnapOtter",
       downloadTitle: "لم يكتمل التنزيل",

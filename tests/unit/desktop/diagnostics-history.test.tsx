@@ -10,6 +10,7 @@ import type { ShellState } from "../../../apps/desktop/ui/src/tauri.js";
 const mocks = vi.hoisted(() => ({
   emit: null as ((s: ShellState) => void) | null,
   openApp: vi.fn(),
+  retry: vi.fn(),
 }));
 
 vi.mock("../../../apps/desktop/ui/src/tauri.js", () => ({
@@ -22,7 +23,7 @@ vi.mock("../../../apps/desktop/ui/src/tauri.js", () => ({
     setNativeStrings: () => Promise.resolve(),
     diagnostics: () => Promise.resolve(""),
     openApp: mocks.openApp,
-    retry: vi.fn(),
+    retry: mocks.retry,
     repair: vi.fn(),
     quit: vi.fn(),
   },
@@ -70,5 +71,15 @@ describe("the Diagnostics overlay and the history", () => {
     expect(await screen.findByTestId("setup-error")).toBeTruthy();
     expect(window.location.hash).toBe("");
     expect(window.history.length).toBe(before);
+  });
+
+  it("shows the paused card over the app, whose button wakes the runtime", async () => {
+    mocks.retry.mockClear();
+    render(<App />);
+    await screen.findByTestId("app-back");
+    act(() => mocks.emit?.({ phase: "paused" }));
+    fireEvent.click(await screen.findByTestId("paused-resume"));
+    expect(mocks.retry).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("heading").textContent).toBe("SnapOtter is paused");
   });
 });

@@ -6089,6 +6089,11 @@ export const ja: TranslationKeys = {
       useNewWarning:
         "新しいポートにすると、このウィンドウに保存されている設定(テーマ、言語、保存した署名、エディターの自動保存など)がリセットされます。",
     },
+    paused: {
+      title: "SnapOtter は一時停止中です",
+      body: "離れている間、メモリを節約するために SnapOtter を一時停止しました。このウィンドウに戻ると再び起動します。",
+      resume: "SnapOtter を起動",
+    },
     failure: {
       title: "SnapOtter を起動できませんでした",
       downloadTitle: "ダウンロードが完了しませんでした",

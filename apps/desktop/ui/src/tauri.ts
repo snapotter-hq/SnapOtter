@@ -43,6 +43,7 @@ export type ShellState =
   | { phase: "disk_low"; free_bytes: number; needed_bytes: number; stopped: boolean }
   | { phase: "ready" }
   | { phase: "stopping" }
+  | { phase: "paused" }
   | { phase: "failed"; stage: FailedStage; code: string; log_tail: string[]; relaunch: boolean };
 
 export interface NativeStrings {

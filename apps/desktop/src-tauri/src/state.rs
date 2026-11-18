@@ -78,6 +78,9 @@ pub enum ShellState {
     },
     Ready,
     Stopping,
+    /// Stopped because nobody was using it (idle.rs). The window coming
+    /// back, or the card's button, starts it again.
+    Paused,
     /// `code` is a fixed snake_case string (never a path or a name): the
     /// card's "Error code" line and telemetry's `error_code`. `relaunch` is
     /// true when the shell failed before the supervisor existed: Retry has
@@ -147,6 +150,10 @@ mod tests {
         assert_eq!(f["stage"], "verify_sig");
         assert_eq!(f["relaunch"], false);
         assert_eq!(ShellState::Ready.summary(), "ready");
+        assert_eq!(
+            serde_json::to_value(ShellState::Paused).unwrap(),
+            serde_json::json!({"phase": "paused"})
+        );
     }
 
     #[test]

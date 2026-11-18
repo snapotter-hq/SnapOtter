@@ -6140,6 +6140,11 @@ export const tr: TranslationKeys = {
       useNewWarning:
         "Yeni bir bağlantı noktası, bu pencerede tutulan tercihleri sıfırlar; örneğin tema, dil, kayıtlı imzalar ve düzenleyicinin otomatik kaydı.",
     },
+    paused: {
+      title: "SnapOtter duraklatıldı",
+      body: "SnapOtter, siz yokken bellekten tasarruf etmek için duraklatıldı. Bu pencereye döndüğünüzde yeniden başlar.",
+      resume: "SnapOtter'ı başlat",
+    },
     failure: {
       title: "SnapOtter başlatılamadı",
       downloadTitle: "İndirme tamamlanmadı",
