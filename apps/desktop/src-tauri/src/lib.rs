@@ -9,6 +9,7 @@ pub mod config;
 pub mod diagnostics;
 pub mod download;
 pub mod extract;
+pub mod idle;
 pub mod keys;
 pub mod launch_env;
 pub mod manifest;

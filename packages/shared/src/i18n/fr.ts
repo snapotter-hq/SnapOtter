@@ -6142,6 +6142,11 @@ export const fr: TranslationKeys = {
       useNewWarning:
         "Un nouveau port réinitialise les préférences conservées dans cette fenêtre, comme le thème, la langue, les signatures enregistrées et l'enregistrement automatique de l'éditeur.",
     },
+    paused: {
+      title: "SnapOtter est en pause",
+      body: "SnapOtter s'est mis en pause pour économiser de la mémoire pendant votre absence. Il redémarre dès que vous revenez dans cette fenêtre.",
+      resume: "Démarrer SnapOtter",
+    },
     failure: {
       title: "SnapOtter n'a pas pu démarrer",
       downloadTitle: "Le téléchargement ne s'est pas terminé",

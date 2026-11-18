@@ -6068,6 +6068,11 @@ export const vi: TranslationKeys = {
       useNewWarning:
         "Đổi cổng sẽ đặt lại các tùy chọn lưu trong cửa sổ này, như giao diện, ngôn ngữ, chữ ký đã lưu và tự động lưu của trình chỉnh sửa.",
     },
+    paused: {
+      title: "SnapOtter đang tạm dừng",
+      body: "SnapOtter đã tạm dừng để tiết kiệm bộ nhớ khi bạn không dùng. Ứng dụng sẽ khởi động lại khi bạn quay lại cửa sổ này.",
+      resume: "Khởi động SnapOtter",
+    },
     failure: {
       title: "SnapOtter không thể khởi động",
       downloadTitle: "Quá trình tải xuống chưa hoàn tất",

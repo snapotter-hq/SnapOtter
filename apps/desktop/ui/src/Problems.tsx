@@ -140,6 +140,22 @@ export function Problem({
         </Card>
       );
     }
+    case "paused":
+      // The runtime stopped to free memory while the window was away. The
+      // window coming back starts it too; the button is for when it doesn't.
+      return (
+        <Card title={t.paused.title}>
+          <p>{t.paused.body}</p>
+          <button
+            type="button"
+            className="primary"
+            data-testid="paused-resume"
+            onClick={() => shell.retry()}
+          >
+            {t.paused.resume}
+          </button>
+        </Card>
+      );
     case "reboot_required":
       return (
         <Card title={t.prereq.rebootTitle}>

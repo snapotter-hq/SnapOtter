@@ -6121,6 +6121,11 @@ export const nl: TranslationKeys = {
       useNewWarning:
         "Een nieuwe poort zet voorkeuren die in dit venster zijn opgeslagen terug, zoals thema, taal, opgeslagen handtekeningen en het automatisch opslaan van de editor.",
     },
+    paused: {
+      title: "SnapOtter is gepauzeerd",
+      body: "SnapOtter is gepauzeerd om geheugen te besparen terwijl je weg was. Het start weer zodra je terugkomt naar dit venster.",
+      resume: "SnapOtter starten",
+    },
     failure: {
       title: "SnapOtter kon niet starten",
       downloadTitle: "De download is niet voltooid",

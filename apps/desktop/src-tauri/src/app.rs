@@ -24,12 +24,13 @@ use tauri_plugin_opener::OpenerExt;
 use crate::backend::{self, BackendContext};
 use crate::commands::{self, AppState, DiagFacts, NativeStrings};
 use crate::config;
+use crate::idle::{self, ActivityProbe};
 use crate::keys;
 use crate::menu;
 use crate::paths::{self, Layout};
 use crate::readiness::ReadyProbe;
 use crate::state::{FailedStage, ShellState};
-use crate::supervisor::{self, Hooks, Parts, RemoteSource, Supervisor};
+use crate::supervisor::{self, Command, Hooks, Parts, RemoteSource, Supervisor};
 use crate::token;
 use crate::webview::{self, is_bundled, DownloadNamer, NavDecision};
 
@@ -44,6 +45,11 @@ static DEV_URL: OnceLock<Option<Url>> = OnceLock::new();
 /// read it; the open_app hook sets it before it navigates, and the emit hook
 /// clears it on any other state.
 static APP_PORT: AtomicU16 = AtomicU16::new(0);
+
+/// The app page the window was on when an idle stop took it away (path,
+/// query and fragment only). The first load of the app's root after the
+/// next open goes back there.
+static RETURN_TO: Mutex<Option<String>> = Mutex::new(None);
 
 /// Appends timestamped lines to logs/shell.log. Never holds a token or a
 /// file name.
@@ -172,6 +178,14 @@ pub fn run() {
         } => {
             api.prevent_close();
             begin_quit(handle);
+        }
+        RunEvent::WindowEvent {
+            event: tauri::WindowEvent::Focused(focused),
+            ..
+        } => {
+            if let Some(st) = handle.try_state::<AppState>() {
+                let _ = st.tx.lock().unwrap().send(Command::Focus(focused));
+            }
         }
         _ => {}
     });
@@ -348,7 +362,20 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
             let log = log.clone();
             Box::new(move |line| log.line(line))
         },
+        activity: {
+            let probe = ActivityProbe::new();
+            Box::new(move |port, token| probe.busy(port, token))
+        },
+        leave_app: {
+            let app = app.clone();
+            Box::new(move || leave_app_for_idle(&app))
+        },
     };
+    let idle = idle::timing();
+    log.line(&format!(
+        "idle stop after {} s out of focus",
+        idle.stop_after.as_secs()
+    ));
     let parts = Parts {
         backend,
         source: Box::new(RemoteSource::new(source.clone())),
@@ -360,6 +387,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         cancel,
         tick: supervisor::TICK,
         disk_check_every: supervisor::DISK_CHECK_EVERY,
+        idle,
         random: Box::new(token::random_u16),
     };
     // The supervisor thread lives until shutdown has finished: Linux's
@@ -435,12 +463,19 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>) -> tauri::Result<()> {
             }
             NewWindowResponse::Deny
         })
-        .on_page_load(|_w, payload| {
-            if payload.event() == PageLoadEvent::Finished && is_bundled_now(payload.url()) {
+        .on_page_load(|w, payload| {
+            if payload.event() != PageLoadEvent::Finished {
+                return;
+            }
+            if is_bundled_now(payload.url()) {
                 let mut url = payload.url().clone();
                 url.set_fragment(None);
                 url.set_query(None);
                 let _ = BUNDLED_URL.set(url);
+                return;
+            }
+            if let Some(target) = return_target(payload.url(), app_port(), &RETURN_TO) {
+                let _ = w.eval(webview::replace_location_script(&target));
             }
         })
         .on_download(move |w, event| {
@@ -537,6 +572,63 @@ fn should_fall_back(
     latest_attempt
         && still_ready
         && current.is_some_and(|u| is_bundled(u, dev_url) && u.fragment().is_none())
+}
+
+/// How long an idle stop waits for the window to leave the app page.
+const LEAVE_FOR_IDLE_WAIT: Duration = Duration::from_secs(3);
+
+/// The supervisor's leave_app hook: remembers the app page and replaces it
+/// with the bundled page (location.replace, so Back can't return to a page
+/// whose runtime is gone). Waits until the window shows the bundled page,
+/// navigating directly if the script didn't take.
+fn leave_app_for_idle(app: &AppHandle) {
+    let Some(w) = app.get_webview_window("main") else {
+        return;
+    };
+    *RETURN_TO.lock().unwrap() = w.url().ok().and_then(|u| return_path(&u, app_port()));
+    let Some(base) = BUNDLED_URL.get() else {
+        return;
+    };
+    if w.eval(webview::replace_location_script(base)).is_ok() {
+        let deadline = std::time::Instant::now() + LEAVE_FOR_IDLE_WAIT;
+        while std::time::Instant::now() < deadline {
+            if w.url().is_ok_and(|u| is_bundled_now(&u)) {
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
+    }
+    let _ = w.navigate(base.clone());
+}
+
+/// The part of an app page's URL to come back to after an idle stop. None
+/// for anything but the app's own origin, for its root (where every open
+/// lands anyway), and for the session route, whose query is the token.
+fn return_path(url: &Url, port: Option<u16>) -> Option<String> {
+    if !webview::is_app_origin(url, port) || url.path().starts_with("/__desktop/") {
+        return None;
+    }
+    let mut rest = url.path().to_string();
+    if let Some(q) = url.query() {
+        rest.push('?');
+        rest.push_str(q);
+    }
+    if let Some(f) = url.fragment() {
+        rest.push('#');
+        rest.push_str(f);
+    }
+    (rest != "/").then_some(rest)
+}
+
+/// On a load of the app's root: the remembered page to go back to, taken
+/// from `slot` so it is used once, on the same origin as `loaded`.
+fn return_target(loaded: &Url, port: Option<u16>, slot: &Mutex<Option<String>>) -> Option<Url> {
+    if !webview::is_app_origin(loaded, port) || loaded.path() != "/" {
+        return None;
+    }
+    let rest = slot.lock().unwrap().take()?;
+    let target = loaded.join(&rest).ok()?;
+    (target.origin() == loaded.origin()).then_some(target)
 }
 
 /// Navigates from outside the webview callback that asked for it, so the
@@ -759,6 +851,43 @@ mod tests {
             decide_new_window(&u("http://localhost:5174/"), None, Some(&dev)),
             NewWindowAction::Ignore
         );
+    }
+
+    #[test]
+    fn an_idle_stop_remembers_the_app_page_but_never_the_session_route() {
+        let p = Some(1349);
+        assert_eq!(
+            return_path(&u("http://127.0.0.1:1349/editor?x=1#layer"), p).as_deref(),
+            Some("/editor?x=1#layer")
+        );
+        assert_eq!(return_path(&u("http://127.0.0.1:1349/"), p), None);
+        assert_eq!(
+            return_path(&u("http://127.0.0.1:1349/__desktop/session?t=secret"), p),
+            None
+        );
+        assert_eq!(return_path(&u("tauri://localhost/index.html"), p), None);
+        assert_eq!(return_path(&u("http://127.0.0.1:1350/editor"), p), None);
+        assert_eq!(return_path(&u("http://127.0.0.1:1349/editor"), None), None);
+    }
+
+    #[test]
+    fn the_first_root_load_after_a_wake_goes_back_once() {
+        let slot = Mutex::new(Some("/editor#layer".to_string()));
+        let root = u("http://127.0.0.1:1349/");
+        assert_eq!(
+            return_target(&u("http://127.0.0.1:1349/files"), Some(1349), &slot),
+            None,
+            "only the root load the session hand-off ends on"
+        );
+        assert_eq!(
+            return_target(&root, Some(1349), &slot),
+            Some(u("http://127.0.0.1:1349/editor#layer"))
+        );
+        assert_eq!(return_target(&root, Some(1349), &slot), None, "used once");
+        let slot = Mutex::new(Some("//evil.example/x".to_string()));
+        assert_eq!(return_target(&root, Some(1349), &slot), None);
+        let slot = Mutex::new(Some("/editor".to_string()));
+        assert_eq!(return_target(&root, None, &slot), None, "not Ready");
     }
 
     #[test]
