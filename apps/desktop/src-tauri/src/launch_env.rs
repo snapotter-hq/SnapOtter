@@ -67,6 +67,15 @@ impl fmt::Debug for LaunchEnv {
     }
 }
 
+/// Job and worker-thread caps for a desktop host. The server's own default
+/// is cores-1 per pool, which on a 12-core machine means a dozen concurrent
+/// jobs each holding a decoded image; a desktop user runs one thing at a time.
+/// Hosts with 2 to 4 cores get fewer so the window stays responsive.
+fn desktop_limits(cpus: u32) -> (u32, u32) {
+    let spare = cpus.saturating_sub(1).max(1);
+    (spare.min(3), spare.clamp(2, 4))
+}
+
 pub fn build(i: &LaunchInputs<'_>) -> LaunchEnv {
     let mut env = LaunchEnv::default();
     let mut set = |k: &str, v: &str| {
@@ -104,6 +113,21 @@ pub fn build(i: &LaunchInputs<'_>) -> LaunchEnv {
         &((i.facts.ram_bytes as f64 / 1e9).round() as u64).to_string(),
     );
     set("SNAPOTTER_HOST_CPUS", &i.facts.cpus.to_string());
+    // Memory tuning (the desktop runs next to the user's own apps). Every
+    // backend passes the launch env on whole, so these reach the runtime
+    // the same way on Linux, macOS and Windows. The Windows launcher's
+    // allowlist (wsl-launcher lib.sh) has to name each key.
+    let (jobs, threads) = desktop_limits(i.facts.cpus);
+    set("CONCURRENT_JOBS", &jobs.to_string());
+    set("MAX_WORKER_THREADS", &threads.to_string());
+    // Drop loaded AI models after a minute idle (the server default is 600 s).
+    set("AI_SESSION_IDLE_TIMEOUT", "60");
+    set("REDIS_MAXMEMORY", "128mb");
+    // Fewer glibc arenas: node, Python and Postgres each fragment less.
+    set("MALLOC_ARENA_MAX", "2");
+    // The runtime sets no NODE_OPTIONS of its own (the API's --import flags
+    // are on the tsx command line), so there is nothing to append to.
+    set("NODE_OPTIONS", "--max-old-space-size=1024");
     set(
         "SNAPOTTER_HOST_FREE_DISK_GB",
         &(i.free_disk_bytes / 1_000_000_000).to_string(),
@@ -148,13 +172,19 @@ mod tests {
         assert_eq!(
             got,
             vec![
+                ("AI_SESSION_IDLE_TIMEOUT", "60"),
                 ("AUTH_ENABLED", "false"),
+                ("CONCURRENT_JOBS", "3"),
                 ("EMBEDDED_DB_PASSWORDS", "1"),
                 ("EMBEDDED_PG_PORT", "20100"),
                 ("EMBEDDED_REDIS_PORT", "20200"),
                 ("HOST", "127.0.0.1"),
+                ("MALLOC_ARENA_MAX", "2"),
+                ("MAX_WORKER_THREADS", "4"),
                 ("NODE_ENV", "production"),
+                ("NODE_OPTIONS", "--max-old-space-size=1024"),
                 ("PORT", "1349"),
+                ("REDIS_MAXMEMORY", "128mb"),
                 ("SNAPOTTER_ANALYTICS_DEFAULT", "off"),
                 ("SNAPOTTER_DESKTOP", "1"),
                 (
@@ -176,6 +206,31 @@ mod tests {
             ]
         );
         assert!(env.iter().all(|(k, _)| k != "PUID" && k != "PGID"));
+    }
+
+    #[test]
+    fn job_limits_shrink_on_small_hosts_and_cap_on_big_ones() {
+        assert_eq!(desktop_limits(1), (1, 2));
+        assert_eq!(desktop_limits(2), (1, 2));
+        assert_eq!(desktop_limits(3), (2, 2));
+        assert_eq!(desktop_limits(4), (3, 3));
+        assert_eq!(desktop_limits(8), (3, 4));
+        assert_eq!(desktop_limits(64), (3, 4));
+        assert_eq!(desktop_limits(0), (1, 2));
+    }
+
+    #[test]
+    fn a_four_core_host_gets_the_small_limits_in_the_env() {
+        let ports = Ports {
+            app: 1349,
+            pg: 20100,
+            redis: 20200,
+        };
+        let mut i = inputs(&ports);
+        i.facts.cpus = 4;
+        let env = build(&i);
+        assert_eq!(env.get("CONCURRENT_JOBS"), Some("3"));
+        assert_eq!(env.get("MAX_WORKER_THREADS"), Some("3"));
     }
 
     #[test]

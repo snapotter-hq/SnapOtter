@@ -1,6 +1,9 @@
 //! zstd and tar extraction for the runtime archive. The decoder allows the
-//! 2 GiB window `zstd -19 --long=31` needs (spike A5); without it every real
-//! archive fails with "Window size larger than maximum".
+//! 128 MiB window `zstd -19 --long=27` builds use (docker/desktop/build-runtime.sh).
+//! A frame that asks for more fails with "Frame requires too much memory"
+//! instead of reserving that much memory, so a bigger window has to be a
+//! deliberate change on both sides. Runtimes up to r6 used --long=31 (2 GiB)
+//! and no longer install.
 //!
 //! The archive is signature-checked before it gets here, but extraction still
 //! assumes a hostile tar: it runs as the user, next to the user's own files.
@@ -34,13 +37,18 @@ fn from_io(e: io::Error) -> ExtractError {
     )
 }
 
+/// log2 of the largest zstd window the shell will decode. The decoder holds a
+/// buffer this big for as long as it lives, so the cap is also the extractor's
+/// worst-case memory (2 GiB at 31, 128 MiB at 27).
+pub const MAX_WINDOW_LOG: u32 = 27;
+
 /// A zstd decoder for runtime artifacts. Windows (Plan 5) streams its output
 /// into wsl.exe; Linux feeds it to the tar reader below.
 pub fn zstd_reader<R: Read>(
     inner: R,
 ) -> io::Result<zstd::stream::read::Decoder<'static, BufReader<R>>> {
     let mut decoder = zstd::stream::read::Decoder::new(inner)?;
-    decoder.window_log_max(31)?;
+    decoder.window_log_max(MAX_WINDOW_LOG)?;
     Ok(decoder)
 }
 
@@ -777,5 +785,31 @@ mod tests {
             0o500
         );
         fs::set_permissions(&keep, fs::Permissions::from_mode(0o700)).unwrap();
+    }
+
+    fn frame_with_window_log(log: u32, data: &[u8]) -> Vec<u8> {
+        use std::io::Write;
+        let mut enc = zstd::stream::write::Encoder::new(Vec::new(), 3).unwrap();
+        enc.set_parameter(zstd::zstd_safe::CParameter::WindowLog(log))
+            .unwrap();
+        enc.write_all(data).unwrap();
+        enc.finish().unwrap()
+    }
+
+    #[test]
+    fn the_decoder_takes_the_build_window_and_refuses_a_bigger_one() {
+        let data = vec![7u8; 4096];
+        let mut out = Vec::new();
+        zstd_reader(&frame_with_window_log(MAX_WINDOW_LOG, &data)[..])
+            .unwrap()
+            .read_to_end(&mut out)
+            .unwrap();
+        assert_eq!(out, data);
+        // An r6-style --long=31 frame is refused instead of reserving 2 GiB.
+        let err = zstd_reader(&frame_with_window_log(MAX_WINDOW_LOG + 1, &data)[..])
+            .unwrap()
+            .read_to_end(&mut Vec::new())
+            .unwrap_err();
+        assert!(err.to_string().contains("too much memory"), "{err}");
     }
 }
