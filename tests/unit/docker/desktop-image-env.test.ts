@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -137,7 +137,7 @@ describe("export scripts", () => {
   // A stub export with no xattrs, so it unpacks without root.
   const STUB_EXPORT = `
 import io, sys, tarfile
-fix, guard = sys.argv[1] == "1", sys.argv[2] == "1"
+fix, guard, pg_run = sys.argv[1] == "1", sys.argv[2] == "1", sys.argv[3]
 def add(tar, name, data):
     info = tarfile.TarInfo(name)
     info.size = len(data)
@@ -147,21 +147,30 @@ with tarfile.open(fileobj=sys.stdout.buffer, mode="w|", format=tarfile.PAX_FORMA
     add(tar, "./usr/local/bin/embedded-postgres-bootstrap.sh", b"set -eu\\n" + line)
     if guard:
         add(tar, "./app/apps/api/src/plugins/desktop-guard.ts", b"export {};\\n")
+    if pg_run:
+        add(tar, "./etc/s6-overlay/s6-rc.d/postgres/run", open(pg_run, "rb").read())
+        info = tarfile.TarInfo("./usr/lib/postgresql/17")
+        info.type = tarfile.DIRTYPE
+        info.mode = 0o755
+        tar.addfile(info)
 `;
 
-  function assemble(fix: boolean, guard: boolean) {
+  function assemble(fix: boolean, guard: boolean, pgRun?: string) {
     const work = scratch();
+    writeFileSync(path.join(work, "image-env"), "");
     const stub = spawnSync("python3", [
       "-I",
       "-c",
       STUB_EXPORT,
       fix ? "1" : "0",
       guard ? "1" : "0",
+      pgRun ?? "",
     ]);
-    return spawnSync("sh", [ASSEMBLE, "linux-amd64", "0.0.0-r1", work], {
+    const res = spawnSync("sh", [ASSEMBLE, "linux-amd64", "0.0.0-r1", work], {
       input: stub.stdout,
       encoding: "utf8",
     });
+    return { ...res, work };
   }
 
   it("assemble-rootfs.sh refuses an image without the #4504 fix or the desktop guard", () => {
@@ -171,5 +180,25 @@ with tarfile.open(fileobj=sys.stdout.buffer, mode="w|", format=tarfile.PAX_FORMA
     const noGuard = assemble(true, false);
     expect(noGuard.status).toBe(1);
     expect(noGuard.stderr).toContain("this image has no desktop guard");
+  });
+
+  it("assemble-rootfs.sh adds the desktop Postgres settings to the postgres service script", () => {
+    const real = path.join(root, "docker/s6/s6-rc.d/postgres/run");
+    const ok = assemble(true, true, real);
+    expect(ok.status, ok.stderr).toBe(0);
+    const run = readFileSync(
+      path.join(ok.work, "rootfs/etc/s6-overlay/s6-rc.d/postgres/run"),
+      "utf8",
+    );
+    expect(run).toContain(
+      `  -p "\${EMBEDDED_PG_PORT:-5432}" \\\n  -c shared_buffers=64MB -c max_connections=30 -c work_mem=4MB\n`,
+    );
+    expect(run).toContain("exec_without_db_urls s6-setuidgid postgres");
+
+    const drifted = path.join(scratch(), "run");
+    writeFileSync(drifted, "#!/bin/sh\nexec postgres -D /data/postgres\n");
+    const bad = assemble(true, true, drifted);
+    expect(bad.status).toBe(1);
+    expect(bad.stderr).toContain("the postgres service script changed");
   });
 });

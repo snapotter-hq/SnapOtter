@@ -33,7 +33,7 @@ wait_ready() {
 }
 cleanup
 trap cleanup EXIT
-zstd -dc --long=31 "$file" | docker import - "$IMG" > /dev/null || exit 1
+zstd -dc --long=27 "$file" | docker import - "$IMG" > /dev/null || exit 1
 check "the import carries no image env" "$(docker image inspect "$IMG" --format '{{json .Config.Env}}' | sed 's/^\[\]$/null/')" null
 docker run -d --name "$NAME" -p "127.0.0.1:$PORT:1349" -v "$VOL:/data" \
   --read-only --tmpfs /run:rw,exec,size=64m --tmpfs /tmp:rw,exec,size=2g \

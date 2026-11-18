@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Checks a linux-amd64 runtime tar stream on stdin against the export rules.
-Usage: zstd -dc --long=31 <artifact> | check-runtime-tar.py <runtime-version>
+Usage: zstd -dc --long=27 <artifact> | check-runtime-tar.py <runtime-version>
 """
 import stat
 import sys

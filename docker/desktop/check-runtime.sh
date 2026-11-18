@@ -13,12 +13,12 @@ rv=$(basename "$dir")
 name() { node "$repo/scripts/desktop/runtime-manifest.mjs" name --runtime-version "$rv" --platform "$platform" --role "$1"; }
 case $platform in
   linux-amd64)
-    zstd -dc --long=31 "$dir/$(name rootfs-tar)" | python3 -I "$here/check-runtime-tar.py" "$rv"
+    zstd -dc --long=27 "$dir/$(name rootfs-tar)" | python3 -I "$here/check-runtime-tar.py" "$rv"
     ;;
   macos-arm64)
     tmp=$(mktemp -d "$dir/check.XXXXXX")
     trap 'rm -rf "$tmp"' EXIT
-    zstd -q -d --long=31 --sparse "$dir/$(name rootfs-ext4)" -o "$tmp/rootfs.img"
+    zstd -q -d --long=27 --sparse "$dir/$(name rootfs-ext4)" -o "$tmp/rootfs.img"
     zstd -q -d "$dir/$(name kernel)" -o "$tmp/Image"
     echo "$KERNEL_IMAGE_SHA256  $tmp/Image" | shasum -a 256 -c - > /dev/null
     [ "$(dd if="$tmp/Image" bs=1 skip=56 count=4 2> /dev/null)" = ARMd ] ||

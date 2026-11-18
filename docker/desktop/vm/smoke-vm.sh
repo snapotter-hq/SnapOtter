@@ -229,7 +229,7 @@ chmod 700 "$RUN" || exit 1
 rm -rf "$VM"
 mkdir -p "$VM" || exit 1
 unpack() { zstd -q -d "$@" || { echo "could not unpack $1" >&2; exit 1; }; }
-unpack "$dir/snapotter-runtime-$rv-macos-arm64-rootfs.img.zst" --long=31 --sparse -o "$VM/rootfs.img"
+unpack "$dir/snapotter-runtime-$rv-macos-arm64-rootfs.img.zst" --long=27 --sparse -o "$VM/rootfs.img"
 unpack "$dir/snapotter-runtime-$rv-macos-arm64-kernel.zst" -o "$VM/Image"
 unpack "$dir/snapotter-runtime-$rv-macos-arm64-initrd.zst" -o "$VM/initrd.img"
 root_sha=$(shasum -a 256 "$VM/rootfs.img" | cut -d ' ' -f 1)

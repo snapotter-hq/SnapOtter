@@ -88,6 +88,9 @@ pg_major=$(cat "$work/pg-major")
 epoch=$(date -u -d "$(docker image inspect "$image" --format '{{.Created}}')" +%s)
 installed=$(cat "$work/installed-bytes")
 
+# --long=27 caps the zstd window at 128 MiB. The shell's decoder (extract.rs
+# MAX_WINDOW_LOG) holds a buffer that size while it unpacks and refuses a bigger
+# window, so change both together. --long=31 cost ~2 GiB of RAM on every first run.
 if [ "$platform" = linux-amd64 ]; then
   file=$(name rootfs-tar)
   # exthdr.name drops the PID GNU tar puts in each PAX header name by default.
@@ -95,8 +98,8 @@ if [ "$platform" = linux-amd64 ]; then
     --mtime="@$epoch" --clamp-mtime \
     --pax-option=exthdr.name=%d/PaxHeaders/%f,delete=atime,delete=ctime \
     -C /w/rootfs -cf - . |
-    zstd -q -19 --long=31 -T0 -f -o "$out/$file"
-  unpacked=$(zstd -dc --long=31 "$out/$file" | wc -c | tr -d ' ')
+    zstd -q -19 --long=27 -T0 -f -o "$out/$file"
+  unpacked=$(zstd -dc --long=27 "$out/$file" | wc -c | tr -d ' ')
   manifest_tool part --dir "$out" --platform "$platform" --runtime-version "$rv" \
     --image-digest "$image_digest" --pg-major "$pg_major" --entry "rootfs-tar=$unpacked,$installed"
 else
@@ -119,7 +122,7 @@ else
       -U "$1" -E "hash_seed=$2" -d /w/rootfs /w/rootfs.img "${size}M"
     e2fsck -fn /w/rootfs.img > /dev/null' sh "$fs_uuid" "$hash_seed" "$epoch"
   rootfs=$(name rootfs-ext4)
-  zstd -q -19 --long=31 -T0 -f "$work/rootfs.img" -o "$out/$rootfs"
+  zstd -q -19 --long=27 -T0 -f "$work/rootfs.img" -o "$out/$rootfs"
   img_bytes=$(stat -c %s "$work/rootfs.img")
   zstd -q -19 -f "$out/kernel/Image" -o "$out/$(name kernel)"
   zstd -q -19 -f "$out/kernel/initrd.img" -o "$out/$(name initrd)"
