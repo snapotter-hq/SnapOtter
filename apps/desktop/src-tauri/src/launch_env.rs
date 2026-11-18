@@ -122,6 +122,9 @@ pub fn build(i: &LaunchInputs<'_>) -> LaunchEnv {
     set("MAX_WORKER_THREADS", &threads.to_string());
     // Drop loaded AI models after a minute idle (the server default is 600 s).
     set("AI_SESSION_IDLE_TIMEOUT", "60");
+    // Stop the Python AI sidecar and the OCR runtime after the same minute
+    // (seconds, 0 = never). A server without the setting ignores it.
+    set("AI_SIDECAR_IDLE_TIMEOUT", "60");
     set("REDIS_MAXMEMORY", "128mb");
     // Fewer glibc arenas: node, Python and Postgres each fragment less.
     set("MALLOC_ARENA_MAX", "2");
@@ -173,6 +176,7 @@ mod tests {
             got,
             vec![
                 ("AI_SESSION_IDLE_TIMEOUT", "60"),
+                ("AI_SIDECAR_IDLE_TIMEOUT", "60"),
                 ("AUTH_ENABLED", "false"),
                 ("CONCURRENT_JOBS", "3"),
                 ("EMBEDDED_DB_PASSWORDS", "1"),
