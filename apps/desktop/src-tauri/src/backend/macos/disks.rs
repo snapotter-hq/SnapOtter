@@ -218,8 +218,8 @@ fn read_block(reader: &mut impl Read, buf: &mut [u8]) -> io::Result<usize> {
     Ok(filled)
 }
 
-/// Decompresses one verified artifact (a zstd stream, possibly made with
-/// --long=31) to `dest`, read-only. With `sparse`, all-zero blocks become
+/// Decompresses one verified artifact (a zstd stream, made with
+/// --long=27) to `dest`, read-only. With `sparse`, all-zero blocks become
 /// holes: A2's rootfs is 5.26 GB apparent and 3.8 GiB allocated (APFS fills
 /// holes under 16 MiB, so only the long zero runs stay free). The size must
 /// match the manifest's `unpacked_size` exactly. `progress` gets the
@@ -652,12 +652,12 @@ printf '%s|%s|%s|%s' "$count" "$PORT" "$SNAPOTTER_DESKTOP_TOKEN" "$WORKSPACE_PAT
     }
 
     #[test]
-    fn decompresses_a_long_window_stream() {
+    fn decompresses_a_stream_at_the_largest_allowed_window() {
         let dir = scratch_dir("disks-long");
         let data = sample();
         let mut enc = zstd::stream::Encoder::new(Vec::new(), 3).unwrap();
         enc.long_distance_matching(true).unwrap();
-        enc.window_log(31).unwrap();
+        enc.window_log(crate::extract::MAX_WINDOW_LOG).unwrap();
         enc.write_all(&data).unwrap();
         let src = dir.join("kernel.zst");
         fs::write(&src, enc.finish().unwrap()).unwrap();
