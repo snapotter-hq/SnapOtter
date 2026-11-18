@@ -12,6 +12,12 @@ accept|PORT=1349
 accept|HOST=127.0.0.1
 accept|NODE_ENV=production
 accept|WORKSPACE_PATH=/data/workspace
+accept|CONCURRENT_JOBS=3
+accept|MAX_WORKER_THREADS=4
+accept|AI_SESSION_IDLE_TIMEOUT=60
+accept|REDIS_MAXMEMORY=128mb
+accept|MALLOC_ARENA_MAX=2
+accept|NODE_OPTIONS=--max-old-space-size=1024
 # PUID and PGID would make entrypoint.sh edit /etc/passwd on a read-only root (spike A3).
 reject|PUID=1000
 reject|PGID=1000
@@ -23,4 +29,8 @@ reject|SNAPOTTER_DESKTOP_TOKEN=abc'def
 reject|SNAPOTTER_DESKTOP_TOKEN=abc def
 reject|SNAPOTTER_DESKTOP_TOKEN=$(id)
 reject|HOST=127.0.0.1;id
+reject|NODE_OPTIONS=--require=/tmp/evil.js
+reject|NODE_OPTIONS=--max-old-space-size=
+reject|NODE_OPTIONS=--max-old-space-size=10;id
+reject|NODE_OPTIONS=--max-old-space-size=1024 --inspect
 reject|NOEQUALS

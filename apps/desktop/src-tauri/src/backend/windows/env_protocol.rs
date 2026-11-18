@@ -30,7 +30,17 @@ fn key_ok(key: &str) -> bool {
     }
     if matches!(
         key,
-        "AUTH_ENABLED" | "PORT" | "HOST" | "NODE_ENV" | "WORKSPACE_PATH"
+        "AUTH_ENABLED"
+            | "PORT"
+            | "HOST"
+            | "NODE_ENV"
+            | "WORKSPACE_PATH"
+            | "CONCURRENT_JOBS"
+            | "MAX_WORKER_THREADS"
+            | "AI_SESSION_IDLE_TIMEOUT"
+            | "REDIS_MAXMEMORY"
+            | "MALLOC_ARENA_MAX"
+            | "NODE_OPTIONS"
     ) {
         return true;
     }
@@ -45,6 +55,10 @@ fn key_ok(key: &str) -> bool {
 }
 
 fn value_ok(value: &str) -> bool {
+    // The one value with an `=`: the heap cap the shell puts in NODE_OPTIONS.
+    if let Some(mb) = value.strip_prefix("--max-old-space-size=") {
+        return !mb.is_empty() && mb.chars().all(|c| c.is_ascii_digit());
+    }
     value
         .chars()
         .all(|c| c.is_ascii_alphanumeric() || "._:/@+-".contains(c))

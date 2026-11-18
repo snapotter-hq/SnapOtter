@@ -23,13 +23,14 @@ valid_version() {
 # /etc/passwd on the read-only runtime and silently do nothing (spike A3).
 valid_env_key() {
   case "$1" in PUID | PGID) return 1 ;; esac
-  printf '%s\n' "$1" | grep -Eqx '(SNAPOTTER|EMBEDDED)_[A-Z0-9_]+|AUTH_ENABLED|PORT|HOST|NODE_ENV|WORKSPACE_PATH'
+  printf '%s\n' "$1" | grep -Eqx '(SNAPOTTER|EMBEDDED)_[A-Z0-9_]+|AUTH_ENABLED|PORT|HOST|NODE_ENV|WORKSPACE_PATH|CONCURRENT_JOBS|MAX_WORKER_THREADS|AI_SESSION_IDLE_TIMEOUT|REDIS_MAXMEMORY|MALLOC_ARENA_MAX|NODE_OPTIONS'
 }
 
 # Values are tokens, numbers, enums, paths and addresses. No quotes, spaces
-# or shell syntax, so boot.sh can single-quote them safely.
+# or shell syntax, so boot.sh can single-quote them safely. The one exception
+# is NODE_OPTIONS' heap cap, which has an `=` but nothing else a shell would act on.
 valid_env_value() {
-  printf '%s\n' "$1" | grep -Eqx '[A-Za-z0-9._:/@+-]*'
+  printf '%s\n' "$1" | grep -Eqx '[A-Za-z0-9._:/@+-]*|--max-old-space-size=[0-9]+'
 }
 
 # alive PID: the process exists and isn't a zombie. One read, so a process
