@@ -70,13 +70,21 @@ pub struct LauncherStatus {
     pub launcher: String,
     pub running: bool,
     pub installed: Vec<String>,
+    /// The distro's MemTotal, from launcher layout 5 on. Each wsl.exe call
+    /// costs about a second, so what status.sh can answer it answers.
+    pub mem_total_kib: Option<u64>,
+    /// Whether some process holds boot.sh's lock, from layout 5 on.
+    pub boot_lock_held: Option<bool>,
 }
 
-/// status.sh's `key=value` lines. All three keys must be there.
+/// status.sh's `key=value` lines. The first three keys must be there; the
+/// last two are missing from an older launcher.
 pub fn parse_status(text: &str) -> Option<LauncherStatus> {
     let mut launcher = None;
     let mut running = None;
     let mut installed = None;
+    let mut mem_total_kib = None;
+    let mut boot_lock_held = None;
     for line in text.lines() {
         match line.split_once('=') {
             Some(("launcher", v)) => launcher = Some(v.trim().to_string()),
@@ -84,6 +92,8 @@ pub fn parse_status(text: &str) -> Option<LauncherStatus> {
             Some(("installed", v)) => {
                 installed = Some(v.split_whitespace().map(String::from).collect())
             }
+            Some(("memtotal_kib", v)) => mem_total_kib = v.trim().parse().ok(),
+            Some(("boot_lock", v)) => boot_lock_held = Some(v.trim() == "held"),
             _ => {}
         }
     }
@@ -91,6 +101,8 @@ pub fn parse_status(text: &str) -> Option<LauncherStatus> {
         launcher: launcher?,
         running: running?,
         installed: installed?,
+        mem_total_kib,
+        boot_lock_held,
     })
 }
 
@@ -212,6 +224,12 @@ impl<'a> Distro<'a> {
         let mut cmd = vec!["/opt/launcher/ports-busy.sh"];
         cmd.extend(owned.iter().map(String::as_str));
         let text = self.in_distro(&cmd, SHORT)?;
+        Ok(text.lines().filter_map(|l| l.trim().parse().ok()).collect())
+    }
+
+    /// Every port something in WSL listens on, in one call.
+    pub fn ports_listening(&self) -> Result<Vec<u16>, DistroError> {
+        let text = self.in_distro(&["/opt/launcher/ports-busy.sh"], SHORT)?;
         Ok(text.lines().filter_map(|l| l.trim().parse().ok()).collect())
     }
 
@@ -499,10 +517,48 @@ mod tests {
             LauncherStatus {
                 launcher: "1".into(),
                 running: false,
-                installed: vec!["2.3.0-r1".into(), "2.3.0-r2".into()]
+                installed: vec!["2.3.0-r1".into(), "2.3.0-r2".into()],
+                mem_total_kib: None,
+                boot_lock_held: None,
             }
         );
         assert_eq!(d.ports_busy(&[1349, 5432]).unwrap(), vec![5432]);
+    }
+
+    #[test]
+    fn status_carries_the_memory_and_the_lock_from_layout_5() {
+        let s = parse_status(
+            "launcher=5\nrunning=no\ninstalled=2.3.0-r1\nmemtotal_kib=12250780\nboot_lock=free\n",
+        )
+        .unwrap();
+        assert_eq!(s.mem_total_kib, Some(12_250_780));
+        assert_eq!(s.boot_lock_held, Some(false));
+        let held = parse_status("launcher=5\nrunning=yes\ninstalled=\nboot_lock=held\n").unwrap();
+        assert_eq!(held.boot_lock_held, Some(true));
+        assert_eq!(held.mem_total_kib, None);
+        // An older launcher says nothing about either.
+        let old = parse_status("launcher=4\nrunning=no\ninstalled=\n").unwrap();
+        assert_eq!((old.mem_total_kib, old.boot_lock_held), (None, None));
+    }
+
+    #[test]
+    fn every_listening_port_comes_from_one_call() {
+        let fake = FakeWsl::new(vec![(
+            vec![
+                "-d",
+                "SnapOtter",
+                "-u",
+                "root",
+                "--",
+                "/opt/launcher/ports-busy.sh",
+            ],
+            FakeWsl::ok("22\n1349\n\n5432\n"),
+        )]);
+        assert_eq!(
+            Distro::new(&fake).ports_listening().unwrap(),
+            vec![22, 1349, 5432]
+        );
+        fake.assert_done();
     }
 
     #[test]

@@ -49,7 +49,8 @@ pub struct Timing {
     /// How long the boot lock may stay held, after stop.sh, before the
     /// distro is terminated. boot.sh's own stop gives s6 15 s.
     pub lock_wait: Duration,
-    /// boot.sh's exit after its stdin closes. Its loop checks every second.
+    /// boot.sh's exit after its stdin closes. Its watcher wakes it at once, so
+    /// this is the stop plus s6's shutdown, not a poll interval.
     pub exit_after_eof: Duration,
     /// How long a boot.sh that refused to start gets to report its status.
     pub refuse_wait: Duration,
@@ -135,6 +136,11 @@ pub fn recover_stale(
         recovery = Recovery::Stopped {
             clean: d.stop_runtime(STALE_STOP_S).unwrap_or(false),
         };
+    }
+    // status.sh already read the lock, a second ago: free with nothing running
+    // is the common start, and it needs no wsl.exe call of its own.
+    if !status.running && status.boot_lock_held == Some(false) {
+        return Ok(recovery);
     }
     let poll_ms = timing.poll.as_millis().max(1);
     let tries = (timing.lock_wait.as_millis() / poll_ms).max(1);
@@ -462,6 +468,8 @@ mod tests {
             launcher: "1".into(),
             running,
             installed: vec!["0.0.9-r1".into()],
+            mem_total_kib: None,
+            boot_lock_held: None,
         }
     }
 
@@ -511,6 +519,35 @@ mod tests {
         .unwrap();
         assert_eq!(got, Recovery::Terminated);
         assert_eq!(*slept.lock().unwrap(), 4);
+        fake.assert_done();
+    }
+
+    #[test]
+    fn a_free_lock_in_the_status_needs_no_call() {
+        let mut free = launcher(false);
+        free.boot_lock_held = Some(false);
+        let fake = FakeWsl::new(vec![]);
+        let got = recover_stale(&fake, D, &free, &fast(), &|_| {}).unwrap();
+        assert_eq!(got, Recovery::Nothing);
+        fake.assert_done();
+
+        // A held lock, or a status from a launcher that can't say, is checked.
+        let mut held = launcher(false);
+        held.boot_lock_held = Some(true);
+        let fake = FakeWsl::new(vec![lock(false)]);
+        let got = recover_stale(&fake, D, &held, &fast(), &|_| {}).unwrap();
+        assert_eq!(got, Recovery::Nothing);
+        fake.assert_done();
+        let fake = FakeWsl::new(vec![lock(false)]);
+        recover_stale(&fake, D, &launcher(false), &fast(), &|_| {}).unwrap();
+        fake.assert_done();
+
+        // A running runtime is stopped first, so the status's lock is stale.
+        let mut running = launcher(true);
+        running.boot_lock_held = Some(false);
+        let fake = FakeWsl::new(vec![stop_sh("15", true), lock(false)]);
+        let got = recover_stale(&fake, D, &running, &fast(), &|_| {}).unwrap();
+        assert_eq!(got, Recovery::Stopped { clean: true });
         fake.assert_done();
     }
 

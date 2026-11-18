@@ -10,7 +10,7 @@ use crate::backend::windows::distro::{self, sparse_with_retry, Distro, DistroErr
 use crate::backend::windows::errors::WslErrorKind;
 use crate::backend::windows::prereq_flow;
 use crate::backend::windows::probe::{probe_host, to_prereq, HostFacts, HostStatus};
-use crate::backend::windows::runtime_life::{self, Timing};
+use crate::backend::windows::runtime_life::{self, Recovery, Timing};
 use crate::backend::windows::setup_state::{after_install, SparseState, WslSetupState};
 use crate::backend::windows::{DISTRO, LAUNCHER_VERSION};
 use crate::backend::{
@@ -22,7 +22,12 @@ use crate::manifest::{Platform, Role};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
+
+/// How long one listing of the distro's listening ports answers the
+/// per-port questions of a start. A start asks a handful within
+/// milliseconds; a retry after the user freed a port asks again later.
+const PORTS_TTL: Duration = Duration::from_secs(3);
 
 pub struct WindowsBackend {
     cli: Arc<dyn WslCli>,
@@ -39,6 +44,11 @@ pub struct WindowsBackend {
     /// never races it.
     distro_lock: Arc<Mutex<()>>,
     stop_sparse: Arc<AtomicBool>,
+    /// The distro's MemTotal as the last status.sh reported it, so the
+    /// memory check needs no wsl.exe call of its own.
+    status_mem_kib: Mutex<Option<u64>>,
+    /// The distro's listening ports and when they were read.
+    listening: Mutex<Option<(Instant, Vec<u16>)>>,
 }
 
 /// The backend for the supervisor, and the same backend for the app's
@@ -70,6 +80,8 @@ impl WindowsBackend {
             exe: std::env::current_exe().unwrap_or_default(),
             distro_lock: Arc::new(Mutex::new(())),
             stop_sparse: Arc::new(AtomicBool::new(false)),
+            status_mem_kib: Mutex::new(None),
+            listening: Mutex::new(None),
         }
     }
 
@@ -208,6 +220,7 @@ impl WindowsBackend {
     fn ensure_distro(&self) -> Result<Option<PrereqStatus>, BackendError> {
         let _guard = lock(&self.distro_lock);
         let d = self.distro();
+        let mut changed = false;
         if !d.exists().map_err(distro_err("wsl_list_failed"))? {
             if !self.launcher_tar.is_file() {
                 return Err(BackendError::new(
@@ -230,6 +243,7 @@ impl WindowsBackend {
                 s.sparse = SparseState::Pending;
                 s.launcher_version = Some(LAUNCHER_VERSION.into());
             });
+            changed = true;
         }
         let status = d.status().map_err(distro_err("wsl_launcher_failed"))?;
         if status.launcher != LAUNCHER_VERSION {
@@ -238,11 +252,22 @@ impl WindowsBackend {
             stream::update_launcher(DISTRO, &mut tar)
                 .map_err(|e| BackendError::new("wsl_launcher_failed", e.to_string()))?;
             self.with_state(|s| s.launcher_version = Some(LAUNCHER_VERSION.into()));
+            changed = true;
         }
+        *self
+            .status_mem_kib
+            .lock()
+            .unwrap_or_else(|e| e.into_inner()) = status.mem_total_kib;
         // wsl.conf changes apply on the next start, and an idle distro is
         // what --set-sparse needs. A runtime still up from an earlier session
-        // is cleanup_stale's, which ran before this.
-        if !status.running {
+        // is cleanup_stale's, which ran before this. With neither pending,
+        // stopping the distro only makes the next call start it again.
+        let sparse_pending = self
+            .state
+            .lock()
+            .map(|s| s.sparse == SparseState::Pending)
+            .unwrap_or(false);
+        if !status.running && (changed || sparse_pending) {
             d.terminate().map_err(distro_err("wsl_terminate_failed"))?;
         }
         Ok(None)
@@ -289,6 +314,16 @@ impl WindowsBackend {
         {
             return Some(kib);
         }
+        // The status read in ensure_distro had it, unless the launcher was
+        // older than layout 5 and ensure_distro has just replaced it.
+        if let Some(kib) = self
+            .status_mem_kib
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .take()
+        {
+            return Some(kib);
+        }
         let _guard = lock(&self.distro_lock);
         let kib = self.distro().mem_total_kib().ok().flatten();
         let _ = self.distro().terminate();
@@ -298,6 +333,21 @@ impl WindowsBackend {
     /// Called by the memory card's "Continue without OCR and AI".
     pub fn decline_memory(&self) {
         self.with_state(|s| s.memory_declined = true);
+    }
+
+    /// The ports something in the distro listens on, one wsl.exe call for
+    /// all of a start's questions.
+    fn listening_in_distro(&self) -> Option<Vec<u16>> {
+        let _guard = lock(&self.distro_lock);
+        let mut cached = self.listening.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some((at, ports)) = cached.as_ref() {
+            if at.elapsed() < PORTS_TTL {
+                return Some(ports.clone());
+            }
+        }
+        let ports = self.distro().ports_listening().ok()?;
+        *cached = Some((Instant::now(), ports.clone()));
+        Some(ports)
     }
 
     fn check_prereqs(&self) -> Result<PrereqStatus, BackendError> {
@@ -441,7 +491,7 @@ impl WindowsBackend {
             return Ok(());
         }
         let status = d.status().map_err(distro_err("wsl_launcher_failed"))?;
-        runtime_life::recover_stale(
+        let recovery = runtime_life::recover_stale(
             self.cli.as_ref(),
             DISTRO,
             &status,
@@ -449,6 +499,11 @@ impl WindowsBackend {
             &std::thread::sleep,
         )
         .map_err(distro_err("wsl_cleanup_failed"))?;
+        // A distro that held nothing stale has nothing to shut down, and the
+        // start that follows would only boot it again.
+        if recovery == Recovery::Nothing {
+            return Ok(());
+        }
         d.terminate().map_err(distro_err("wsl_terminate_failed"))
     }
 
@@ -566,11 +621,10 @@ impl Backend for Shared {
         if !crate::ports::loopback_port_free(port) {
             return false;
         }
-        let _guard = lock(&self.0.distro_lock);
-        match self.0.distro().ports_busy(&[port]) {
-            Ok(busy) => !busy.contains(&port),
+        match self.0.listening_in_distro() {
+            Some(busy) => !busy.contains(&port),
             // No distro yet, or WSL can't answer: the host check stands.
-            Err(_) => true,
+            None => true,
         }
     }
 

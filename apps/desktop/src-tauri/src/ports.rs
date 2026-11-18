@@ -50,12 +50,19 @@ pub fn loopback_port_free(port: u16) -> bool {
 
 /// Whether a listener on 127.0.0.1 or ::1 accepts a connection on `port`.
 fn something_answers(port: u16) -> bool {
-    [
+    let addrs = [
         SocketAddr::from((Ipv4Addr::LOCALHOST, port)),
         SocketAddr::from((Ipv6Addr::LOCALHOST, port)),
-    ]
-    .iter()
-    .any(|addr| TcpStream::connect_timeout(addr, CONNECT_PROBE).is_ok())
+    ];
+    // Both at once: on a free port each one runs out its timeout, and a start
+    // asks about three ports, so in turn they cost 6 x CONNECT_PROBE.
+    std::thread::scope(|scope| {
+        let probes: Vec<_> = addrs
+            .iter()
+            .map(|addr| scope.spawn(|| TcpStream::connect_timeout(addr, CONNECT_PROBE).is_ok()))
+            .collect();
+        probes.into_iter().any(|p| p.join().unwrap_or(false))
+    })
 }
 
 /// Long enough for a loopback listener to answer, short enough that a
