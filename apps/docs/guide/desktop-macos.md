@@ -28,13 +28,12 @@ If the power cuts out or you force a restart, you can lose the last few seconds 
 
 ## Memory and AI tools {#memory-and-ai}
 
-SnapOtter gives its virtual machine half of your Mac's memory, at least 4.5 GB and at most 12 GB:
+SnapOtter gives its virtual machine half of your Mac's memory, at least 4.5 GB and at most 8 GB:
 
 | Your Mac | SnapOtter's VM |
 |---|---|
 | 8 GB | 4.5 GB |
-| 16 GB | 8 GB |
-| 24 GB or more | 12 GB |
+| 16 GB or more | 8 GB |
 
 Memory the VM has used stays with it until you quit SnapOtter. On an 8 GB Mac, quit SnapOtter when you're done with it.
 

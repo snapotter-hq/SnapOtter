@@ -4,7 +4,10 @@ pub const MIB: u64 = 1024 * 1024;
 /// OCR needs 4 GiB of total memory and the guest sees a little less than it's
 /// given: A2 measured 4,642,336,768 bytes at 4608 MiB, 331 MiB over the gate.
 pub const MIN_MEMORY_MIB: u64 = 4608;
-pub const MAX_MEMORY_MIB: u64 = 12288;
+/// Memory the guest has touched stays charged to the Mac until the VM stops
+/// (inflating Apple's virtio balloon doesn't give it back either),
+/// so the ceiling caps how much a long session can pin.
+pub const MAX_MEMORY_MIB: u64 = 8192;
 
 pub fn memory_mib(host_memory_bytes: u64) -> u64 {
     (host_memory_bytes / MIB / 2).clamp(MIN_MEMORY_MIB, MAX_MEMORY_MIB)
@@ -44,8 +47,8 @@ mod tests {
     fn memory_is_half_the_mac_within_the_floor_and_ceiling() {
         assert_eq!(memory_mib(8 * GIB), 4608); // 8 GB Macs get the OCR floor
         assert_eq!(memory_mib(16 * GIB), 8192);
-        assert_eq!(memory_mib(24 * GIB), 12288);
-        assert_eq!(memory_mib(64 * GIB), 12288);
+        assert_eq!(memory_mib(24 * GIB), 8192);
+        assert_eq!(memory_mib(64 * GIB), 8192);
     }
 
     #[test]
