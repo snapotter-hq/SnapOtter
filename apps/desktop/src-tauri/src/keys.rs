@@ -117,7 +117,9 @@ mod tests {
             Ok(src) => {
                 assert!(!src.allow_http);
                 assert!(src.base.starts_with("https://huggingface.co/"));
-                assert_eq!(src.pubkeys.len(), 2);
+                // A dev build may have the hosting file without release-keys.json;
+                // build.rs only bakes a complete pair, or nothing.
+                assert!(src.pubkeys.is_empty() || src.pubkeys.len() == 2);
             }
             Err(e) => assert_eq!(e.code, "no_runtime_source"),
         }
