@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter'ı Docker ile tek komutta kurun. Docker Compose kurulumunu, kaynak koddan derlemeyi ve özelliklere tam bir genel bakışı içerir."
-i18n_source_hash: aa8428189808
+i18n_source_hash: 2291f9ca0071
 i18n_provenance: machine
-i18n_output_hash: e4aafd013db2
+i18n_output_hash: 2b3adeca8c2d
 i18n_hash_version: 2
 ---
 
@@ -20,9 +20,11 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/sn
 
 Bu tek kapsayıcı ihtiyaç duyduğu her şeyi çalıştırır: `DATABASE_URL` ayarlanmadığında kendi PostgreSQL ve Redis'ini loopback arayüzünde başlatır (gömülü mod) ve tüm verileri `SnapOtter-data` biriminde tutar. SnapOtter'ı denemenin ya da bir homelab'da kendi sunucunuzda barındırmanın en hızlı yoludur. Üretim için PostgreSQL ve Redis'i kendi kapsayıcılarında tutan [kanonik Docker Compose yığınını](#docker-compose) kullanın. Gömülü mod root olarak çalışır (varsayılan) ve `DATABASE_URL` ayarlandığı anda otomatik olarak kapanır.
 
+İş sonuçları veri biriminde tutulmaz, bu yüzden kapsayıcı değiştirildiğinde (örneğin bir imaj yükseltmesinde) kaybolur ve indirme bağlantıları çalışmaz hale gelir. Dağıtım kılavuzunun Birimler bölümü bunları nasıl koruyacağınızı açıklar.
+
 Raspberry Pi, eski bir dizüstü bilgisayar veya küçük bir VPS üzerine mi kuruyorsunuz? Ayarlanmış bir adım adım kurulum ve kısıtlı donanımdan ne bekleyeceğiniz için [Düşük Kaynaklı Kurulumlar](/tr/guide/low-resource) sayfasına bakın.
 
-İlk girişte parolanızı değiştirmeniz istenir.
+[http://localhost:1349](http://localhost:1349) adresini açın ve `admin` / `admin` ile giriş yapın. İlk girişte parolanızı değiştirmeniz istenir.
 
 ::: tip Anonim Ürün Analitiği
 SnapOtter varsayılan olarak anonim ürün analitiği içerir. Kapatmak için **Ayarlar → Sistem → Gizlilik** bölümünü açın ve **Anonim Ürün Analitiği** seçeneğini kapatın. Tüm örnek için anında durur.
@@ -71,6 +73,8 @@ printf 'POSTGRES_PASSWORD=%s\nREDIS_PASSWORD=%s\n' \
 docker compose -f docker-compose.yml pull
 docker compose -f docker-compose.yml up -d --no-build
 ```
+
+[http://localhost:1349](http://localhost:1349) adresini açın ve `admin` / `admin` ile giriş yapın.
 
 Kanonik [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) dört çalışma zamanı biriminin tamamını, sağlık denetimlerini, kaynak sınırlarını, kalıcı Redis yapılandırmasını, sabitlenmiş veritabanı/önbellek imajlarını ve güncel kapsayıcı sıkılaştırmasını içerir. İlk girişten hemen sonra varsayılan yönetici parolasını değiştirin. Tekrarlanabilir bir dağıtım için `latest` etiketini izlemek yerine SnapOtter uygulama imajını doğruladığınız sürüm etiketine veya özetine (digest) sabitleyin.
 

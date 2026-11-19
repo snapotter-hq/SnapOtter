@@ -4,7 +4,7 @@ import cookie from "@fastify/cookie";
 import cors from "@fastify/cors";
 import rateLimit from "@fastify/rate-limit";
 import { trace } from "@opentelemetry/api";
-import { getDispatcherStatus, initDispatcher, isGpuAvailable } from "@snapotter/ai";
+import { enableLazyAiDispatcher, getDispatcherStatus, isGpuAvailable } from "@snapotter/ai";
 import { configureSharpConcurrency } from "@snapotter/image-engine";
 import { ANALYTICS_EVENTS, APP_VERSION, SafeError } from "@snapotter/shared";
 import { eq, sql } from "drizzle-orm";
@@ -47,12 +47,14 @@ import {
   stopInterruptedInstallRecovery,
 } from "./lib/feature-status.js";
 import { gpuBootLine } from "./lib/gpu-boot-line.js";
+import { HEALTH_PROBE_ROUTE } from "./lib/health-probe.js";
 import { ensureInstanceId } from "./lib/instance-id.js";
 import { logger } from "./lib/logger.js";
 import { requestDuration } from "./lib/metrics.js";
 import { purgeOcrRuntimeDownloads, runOcrRuntimeMaintenance } from "./lib/ocr-runtime-install.js";
 import { posthogProxyEnabled } from "./lib/posthog-proxy.js";
 import { redactUrl } from "./lib/redact-url.js";
+import { requestsInFlight, trackRequestsInFlight } from "./lib/requests-in-flight.js";
 import { ensureDefaultSettings } from "./lib/settings-helpers.js";
 import { assertStorageWritable } from "./lib/storage-writable.js";
 import { gatherSystemProperties } from "./lib/system-info.js";
@@ -375,6 +377,9 @@ const app = Fastify({
 app.server.requestTimeout = 30 * 60 * 1000;
 app.server.headersTimeout = 60 * 1000;
 
+// First, so a request refused by a later hook is counted and released too.
+trackRequestsInFlight(app);
+
 app.removeContentTypeParser("application/json");
 app.addContentTypeParser("application/json", { parseAs: "string" }, (_request, body, done) => {
   try {
@@ -593,7 +598,7 @@ async function checkDiskSpace(path: string, minBytes: number): Promise<boolean> 
 }
 
 // Public health check (checks core dependencies)
-app.get("/api/v1/health", async (_request, reply) => {
+app.get(HEALTH_PROBE_ROUTE, async (_request, reply) => {
   let dbOk = false;
   try {
     await db.select().from(schema.settings).limit(1);
@@ -613,7 +618,7 @@ app.get("/api/v1/health", async (_request, reply) => {
 // Admin health check (full diagnostics)
 app.get("/api/v1/admin/health", async (request, reply) => {
   const admin = await requirePermission("system:health")(request, reply);
-  if (!admin) return;
+  if (!admin) return reply;
 
   let dbOk = false;
   try {
@@ -622,11 +627,11 @@ app.get("/api/v1/admin/health", async (request, reply) => {
   } catch {
     /* db unreachable */
   }
-  let queueStats = { active: 0, pending: 0 };
+  let queueStats = { active: 0, pending: 0, delayed: 0 };
   let pools: Record<string, unknown> = {};
   try {
     const counts = await queueCounts();
-    queueStats = { active: counts.active, pending: counts.waiting };
+    queueStats = { active: counts.active, pending: counts.waiting, delayed: counts.delayed };
     pools = await perPoolHealth();
   } catch {
     /* redis unreachable */
@@ -665,6 +670,8 @@ app.get("/api/v1/admin/health", async (request, reply) => {
     storage: { mode: env.STORAGE_MODE, available: "N/A" },
     database: dbOk ? "ok" : "error",
     queue: queueStats,
+    // An upload has no job until its body has arrived; this counts it.
+    requestsInFlight: requestsInFlight(),
     pools,
     libraryStorage,
     lastBackup,
@@ -775,8 +782,10 @@ void warmQueueEvents().catch((err) => {
 try {
   await app.listen({ port: env.PORT, host: env.HOST });
 
-  const dispatcherResult = await initDispatcher();
-  const gpuLine = gpuBootLine(dispatcherResult, gatherSystemProperties().gpu_present);
+  // The AI sidecar is not started here: it spawns on the first AI request and
+  // exits after AI_SIDECAR_IDLE_TIMEOUT, so an idle server holds no Python process.
+  enableLazyAiDispatcher();
+  const gpuLine = gpuBootLine(gatherSystemProperties().gpu_present);
   // One entry per line: pino escapes newlines, so a joined banner would print
   // as a single unreadable JSON string.
   for (const line of [

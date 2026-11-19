@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import { SafeError } from "@snapotter/shared";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { waitForTerminalFrame } from "../../helpers/terminal-frame.js";
 
 // Injects a storage fault into the worker's output write for one job, standing
 // in for rotated S3 credentials or a full disk that hit after the deadline
@@ -95,9 +96,7 @@ const { db, schema } = await import("../../../apps/api/src/db/index.js");
 const { requestCancel, startCancelListener, stopCancelListener } = await import(
   "../../../apps/api/src/jobs/cancel.js"
 );
-const { sharedRedis } = await import("../../../apps/api/src/jobs/connection.js");
 const { enqueueToolJob } = await import("../../../apps/api/src/jobs/enqueue.js");
-const { bullPrefix } = await import("../../../apps/api/src/jobs/types.js");
 const { closeWorkers, startWorkers } = await import("../../../apps/api/src/jobs/worker.js");
 const { readStoredFile } = await import("../../../apps/api/src/lib/file-storage.js");
 const { logger } = await import("../../../apps/api/src/lib/logger.js");
@@ -274,19 +273,16 @@ describe("Worker timeout classification", () => {
       // Error message must mention timeout
       const error = finalRow?.error as { message: string };
       expect(error.message).toMatch(/timed out after 1s/i);
-      // Fail-fast message must include actionable guidance (issue #494)
-      expect(error.message).toMatch(
-        /model may still be downloading|too large for CPU|worker may be busy/i,
-      );
+      // Fail-fast message must include actionable guidance (issue #494). An
+      // image-pool job names its deadline setting, never GPUs or models (#4516).
+      expect(error.message).toMatch(/an admin can raise JOB_TIMEOUT_FAST_S/);
+      expect(error.message).not.toMatch(/GPU|model/i);
 
       // Both attempts ran (attempts column is set at the start of each attempt)
       expect(finalRow?.attempts).toBe(2);
 
       // Terminal SSE replay key must exist with the timeout message
-      const terminalKeyName = `${bullPrefix()}:terminal:${jobId}`;
-      const cached = await sharedRedis().get(terminalKeyName);
-      expect(cached).not.toBeNull();
-      const parsed = JSON.parse(cached ?? "{}");
+      const parsed = await waitForTerminalFrame(jobId);
       expect(parsed.phase).toBe("failed");
       expect(parsed.error).toMatch(/timed out after 1s/i);
       // Must NOT say "Canceled"
@@ -345,8 +341,7 @@ describe("Worker timeout classification", () => {
     expect(error.code).toBeUndefined();
     expect(error.httpStatus).toBeUndefined();
 
-    const cached = await sharedRedis().get(`${bullPrefix()}:terminal:${jobId}`);
-    const frame = JSON.parse(cached ?? "{}");
+    const frame = await waitForTerminalFrame(jobId);
     expect(frame.error).toMatch(/timed out after 1s/i);
     expect(frame.code).toBeUndefined();
     expect(frame.httpStatus).toBeUndefined();
@@ -572,8 +567,7 @@ describe("Worker timeout classification", () => {
       const error = finalRow?.error as { message: string };
       expect(error.message).toBe("injected storage outage");
 
-      const cached = await sharedRedis().get(`${bullPrefix()}:terminal:${jobId}`);
-      expect(JSON.parse(cached ?? "{}").error).toBe("injected storage outage");
+      expect((await waitForTerminalFrame(jobId)).error).toBe("injected storage outage");
 
       // The fault reached the error log under its own message, once per attempt.
       const logged = errorLog.mock.calls
@@ -622,8 +616,7 @@ describe("Worker timeout classification", () => {
       const error = finalRow?.error as { message: string };
       expect(error.message).toMatch(/timed out after 1s/i);
 
-      const cached = await sharedRedis().get(`${bullPrefix()}:terminal:${jobId}`);
-      expect(JSON.parse(cached ?? "{}").error).toMatch(/timed out after 1s/i);
+      expect((await waitForTerminalFrame(jobId)).error).toMatch(/timed out after 1s/i);
 
       const logged = errorLog.mock.calls.filter(
         ([ctx, msg]) => msg === "tool job failed" && (ctx as { jobId?: string }).jobId === jobId,
@@ -681,8 +674,7 @@ describe("Worker timeout classification", () => {
         expect(error.code).toBe("storage-write-failed");
         expect(error.httpStatus).toBe(503);
 
-        const cached = await sharedRedis().get(`${bullPrefix()}:terminal:${jobId}`);
-        const frame = JSON.parse(cached ?? "{}");
+        const frame = await waitForTerminalFrame(jobId);
         expect(frame.error).toBe(error.message);
 
         const logged = errorLog.mock.calls.filter(

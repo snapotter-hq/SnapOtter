@@ -35,12 +35,15 @@ export {
   qpdfSplitRanges,
 } from "./pdf-ops.js";
 export {
+  assertCropMarginFits,
   type BookletValue,
   type NupValue,
   type PdfcpuOptions,
+  type PdfPageSize,
   pdfcpuBooklet,
   pdfcpuCropMargin,
   pdfcpuNup,
+  pdfcpuPageSizes,
   pdfcpuTextStamp,
   type TextStampOptions,
 } from "./pdfcpu.js";
@@ -58,9 +61,11 @@ export {
   pdfToWordPy,
 } from "./python-docs.js";
 export {
+  type QpdfInputFault,
   type QpdfOptions,
   QpdfTimeoutError,
   qpdfCheck,
+  qpdfInputFault,
   qpdfPageCount,
   qpdfRequiresPassword,
 } from "./qpdf.js";

@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs";
-import type { InstanceStartedProperties } from "@snapotter/shared";
+import type { DeployMode } from "@snapotter/shared";
 import { isDesktopMode } from "./desktop-mode.js";
 
-export type DeployMode = InstanceStartedProperties["deploy_mode"];
+export type { DeployMode };
 
 // All-in-one detection: docker/entrypoint.sh exports EMBEDDED_MODE=1 before
 // exec'ing s6-overlay, and the snapotter service run script is with-contenv,

@@ -1181,7 +1181,7 @@ describe("gif-tools /info and preValidate (#3772, #3859)", () => {
       expect(corruptHeaderRes.json()).toEqual({
         error:
           "This image can't be decoded. The file may be corrupt or use an unsupported encoding.",
-        code: "BAD_REQUEST",
+        code: "IMAGE_UNDECODABLE",
         requestId: expect.any(String),
       });
 
@@ -1190,7 +1190,7 @@ describe("gif-tools /info and preValidate (#3772, #3859)", () => {
       expect(pixelLimitRes.statusCode).toBe(400);
       expect(pixelLimitRes.json()).toEqual({
         error: "This image is too large to process. Reduce its dimensions and try again.",
-        code: "BAD_REQUEST",
+        code: "IMAGE_TOO_LARGE",
         requestId: expect.any(String),
       });
 
@@ -2117,6 +2117,94 @@ describe("outer processing catches in compare, watermark-image, compose, vectori
       expect(carveEnospcRes.json()).toMatchObject({ code: "storage-full" });
     } finally {
       seamCarveSpy.mockRestore();
+      await app.close();
+    }
+  });
+});
+
+describe("compose programming errors (#4441)", () => {
+  const png = () =>
+    sharp({
+      create: { width: 8, height: 8, channels: 3, background: { r: 255, g: 0, b: 0 } },
+    })
+      .png()
+      .toBuffer();
+
+  const sendCompose = async (app: Awaited<ReturnType<typeof buildApp>>, data: Buffer) =>
+    app.inject({
+      method: "POST",
+      url: "/api/v1/tools/image/compose",
+      ...multipartBody([
+        { field: "file", name: "base.png", type: "image/png", data },
+        { field: "overlay", name: "over.png", type: "image/png", data },
+      ]),
+    });
+
+  beforeEach(() => {
+    putObject.mockReset();
+  });
+
+  for (const make of [
+    () => new TypeError("Cannot read properties of undefined (reading 'width')"),
+    () => new ReferenceError("overlayMeta is not defined"),
+  ]) {
+    it(`answers 500, not 422, when compositing throws a ${make().name}`, async () => {
+      const compositeSpy = vi.spyOn(sharp.prototype, "composite").mockImplementationOnce(() => {
+        throw make();
+      });
+      const app = await buildApp(registerCompose);
+      try {
+        const res = await sendCompose(app, await png());
+        expect(res.statusCode, res.body).toBe(500);
+        expect(res.json().error).toBe("Internal server error");
+      } finally {
+        compositeSpy.mockRestore();
+        await app.close();
+      }
+    });
+  }
+
+  it("keeps the 503 for a storage network failure that surfaces as a TypeError", async () => {
+    const refused = Object.assign(new Error("connect ECONNREFUSED 127.0.0.1:9000"), {
+      code: "ECONNREFUSED",
+    });
+    putObject.mockRejectedValue(new TypeError("fetch failed", { cause: refused }));
+    const app = await buildApp(registerCompose);
+    try {
+      const res = await sendCompose(app, await png());
+      expect(res.statusCode, res.body).toBe(503);
+      expect(res.json()).toMatchObject({ code: "storage-unavailable" });
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("still answers 422 when a decode step fails with an ordinary error", async () => {
+    const compositeSpy = vi.spyOn(sharp.prototype, "composite").mockImplementationOnce(() => {
+      throw new Error("Input buffer has corrupt header");
+    });
+    const app = await buildApp(registerCompose);
+    try {
+      const res = await sendCompose(app, await png());
+      expect(res.statusCode, res.body).toBe(422);
+      expect(res.json()).toMatchObject({
+        error: "Processing failed",
+        details: "Input buffer has corrupt header",
+      });
+    } finally {
+      compositeSpy.mockRestore();
+      await app.close();
+    }
+  });
+
+  it("answers 200 when compositing succeeds", async () => {
+    putObject.mockResolvedValue(undefined);
+    const app = await buildApp(registerCompose);
+    try {
+      const res = await sendCompose(app, await png());
+      expect(res.statusCode, res.body).toBe(200);
+      expect(res.json().processedSize).toBeGreaterThan(0);
+    } finally {
       await app.close();
     }
   });

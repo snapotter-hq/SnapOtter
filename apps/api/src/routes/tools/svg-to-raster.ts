@@ -26,6 +26,7 @@ import {
 } from "../../lib/format-decoders.js";
 import { encodeJxl } from "../../lib/format-encoders.js";
 import { decodeHeic, encodeHeic } from "../../lib/heic-converter.js";
+import { imageSizeLimitError } from "../../lib/image-error.js";
 import { multipartFailure } from "../../lib/multipart-parts.js";
 import { normalizeOperationalWriteError, putObject } from "../../lib/object-storage.js";
 import { isUniqueViolation } from "../../lib/pg-errors.js";
@@ -48,6 +49,9 @@ function matchesAccept(filename: string, accept: string[]): boolean {
   return accept.some((ext) => lower.endsWith(ext.toLowerCase()));
 }
 
+const TRANSPARENT_BACKGROUND = "#00000000";
+const FORMATS_WITHOUT_ALPHA = new Set(["jpg"]);
+
 const settingsSchema = z.object({
   width: z.number().min(1).max(65536).optional(),
   height: z.number().min(1).max(65536).optional(),
@@ -56,7 +60,7 @@ const settingsSchema = z.object({
   backgroundColor: z
     .string()
     .regex(/^#[0-9a-fA-F]{6,8}$/)
-    .default("#00000000"),
+    .default(TRANSPARENT_BACKGROUND),
   outputFormat: z.enum(["png", "jpg", "webp", "avif", "tiff", "gif", "heif", "jxl"]).default("png"),
 });
 
@@ -77,11 +81,15 @@ async function convertSvg(
     image = image.resize(settings.width, settings.height, { fit: "inside" });
   }
 
-  if (settings.backgroundColor !== "#00000000") {
+  if (settings.backgroundColor !== TRANSPARENT_BACKGROUND) {
     const bgR = parseInt(settings.backgroundColor.slice(1, 3), 16);
     const bgG = parseInt(settings.backgroundColor.slice(3, 5), 16);
     const bgB = parseInt(settings.backgroundColor.slice(5, 7), 16);
     image = image.flatten({ background: { r: bgR, g: bgG, b: bgB } });
+  } else if (FORMATS_WITHOUT_ALPHA.has(settings.outputFormat)) {
+    // Encoding a transparent render without flattening drops alpha and leaves
+    // the transparent pixels black, hiding dark artwork entirely (#4420).
+    image = image.flatten({ background: { r: 255, g: 255, b: 255 } });
   }
 
   let buffer: Buffer;
@@ -143,7 +151,7 @@ export function registerSvgToRasterRoute(
   // --- Batch endpoint (registered first for route priority) ---
   app.post(`${basePath}/batch`, async (request, reply) => {
     const authUser = await requireToolAccess(request, reply, opts.toolId);
-    if (!authUser) return;
+    if (!authUser) return reply;
 
     const files: ParsedSvgFile[] = [];
     let settingsRaw: string | null = null;
@@ -399,9 +407,9 @@ export function registerSvgToRasterRoute(
               { err, filename: file.filename, toolId: opts.toolId },
               "SVG batch file conversion failed",
             );
-            const error = stripInternalPaths(
-              err instanceof Error ? err.message : "Conversion failed",
-            );
+            const error =
+              imageSizeLimitError(err)?.message ??
+              stripInternalPaths(err instanceof Error ? err.message : "Conversion failed");
             faults.push({ filename: file.filename, error });
             errors.push({
               filename: file.filename,
@@ -798,6 +806,8 @@ export function registerSvgToRasterRoute(
     } catch (rawErr) {
       const err = normalizeOperationalWriteError(asDecoderOutOfMemory(rawErr));
       if (isDecoderUnavailable(err) || hasServerErrorStatus(err)) throw err;
+      const tooLarge = imageSizeLimitError(err);
+      if (tooLarge) return reply.status(400).send({ error: tooLarge.message });
       request.log?.warn({ err, toolId: opts.toolId }, "SVG conversion failed");
       return reply.status(422).send({
         error: "SVG conversion failed",

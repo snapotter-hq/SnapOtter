@@ -8,6 +8,7 @@ import { sendInputValidationError } from "../../lib/engine-unavailable.js";
 import { formatZodErrors, stripInternalPaths } from "../../lib/errors.js";
 import { sanitizeFilename } from "../../lib/filename.js";
 import { asDecoderOutOfMemory, isDecoderUnavailable } from "../../lib/format-decoders.js";
+import { imageSizeLimitError } from "../../lib/image-error.js";
 import { multipartFailure } from "../../lib/multipart-parts.js";
 import { normalizeOperationalWriteError, putObject } from "../../lib/object-storage.js";
 import { resolveOutputFormat } from "../../lib/output-format.js";
@@ -123,9 +124,15 @@ export function registerWatermarkImage(app: FastifyInstance) {
       const mainW = mainMeta.width ?? 800;
       const mainH = mainMeta.height ?? 600;
 
-      // Scale watermark
+      // Scale by width, but cap the height at the base's: sharp refuses to
+      // composite an overlay larger than the base, which a tall watermark on a
+      // landscape base would otherwise be (#4399).
       const wmWidth = Math.round((mainW * settings.scale) / 100);
-      let wmImage = sharp(watermarkBuffer).resize({ width: wmWidth });
+      let wmImage = sharp(watermarkBuffer).resize({
+        width: wmWidth,
+        height: mainH,
+        fit: "inside",
+      });
 
       // Apply opacity via ensureAlpha + modulate
       if (settings.opacity < 100) {
@@ -203,6 +210,8 @@ export function registerWatermarkImage(app: FastifyInstance) {
       }
       const err = normalizeOperationalWriteError(asDecoderOutOfMemory(rawErr));
       if (isDecoderUnavailable(err) || hasServerErrorStatus(err)) throw err;
+      const tooLarge = imageSizeLimitError(err);
+      if (tooLarge) return reply.status(400).send({ error: tooLarge.message });
       request.log?.warn({ err, toolId: "watermark-image" }, "Image watermarking failed");
       return reply.status(422).send({
         error: "Processing failed",

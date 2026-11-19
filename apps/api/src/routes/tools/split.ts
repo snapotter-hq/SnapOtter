@@ -1,11 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { extname } from "node:path";
 import type { Sharp, SharpFormat } from "@snapotter/image-engine";
-import { hasServerErrorStatus } from "@snapotter/shared";
+import { hasServerErrorStatus, isToolInputError, toolInputErrorCode } from "@snapotter/shared";
 import archiver from "archiver";
 import type { FastifyInstance } from "fastify";
 import sharp from "sharp";
 import { z } from "zod";
+import { openAnimated, readTiffPagesFor } from "../../lib/animated-image.js";
 import { autoOrient } from "../../lib/auto-orient.js";
 import { getSecurityHeaders } from "../../lib/csp.js";
 import { formatZodErrors, stripInternalPaths } from "../../lib/errors.js";
@@ -20,7 +21,11 @@ import {
 } from "../../lib/format-decoders.js";
 import { encodeJxl } from "../../lib/format-encoders.js";
 import { decodeHeic } from "../../lib/heic-converter.js";
-import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
+import {
+  asInputErrorIfUndecodable,
+  imageSizeLimitError,
+  withImageEncodeContext,
+} from "../../lib/image-error.js";
 import { multipartFailure } from "../../lib/multipart-parts.js";
 import { normalizeOperationalWriteError } from "../../lib/object-storage.js";
 import { decompressSvgz, isSvgClientError, sanitizeSvg } from "../../lib/svg-sanitize.js";
@@ -89,6 +94,21 @@ function applyTileFormat(
     formatOpts.reuse = false;
   }
   return pipeline.toFormat(targetFormat, formatOpts);
+}
+
+/**
+ * Open the tile source. `extract` is page-aware, so a multi-page TIFF whose
+ * tiles stay TIFF keeps every page in each tile instead of only page 1
+ * (#4419). Tiles in any other format take page 1, as converting the TIFF does.
+ */
+async function openTileSource(
+  buffer: Buffer,
+  sharpFormat: SharpFormat | null,
+  sourceFormat: string | undefined,
+): Promise<() => Sharp> {
+  const tileFormat = sharpFormat ?? sourceFormat ?? "";
+  const pages = await readTiffPagesFor(buffer, tileFormat);
+  return () => openAnimated(buffer, pages);
 }
 
 export function registerSplit(app: FastifyInstance) {
@@ -215,12 +235,28 @@ export function registerSplit(app: FastifyInstance) {
       const fullW = metadata.width ?? 0;
       const fullH = metadata.height ?? 0;
 
+      const originalExt = extname(filename) || ".png";
+      const { sharpFormat, ext: outputExt } = resolveOutputFormat(
+        settings.outputFormat,
+        originalExt,
+      );
+      let openTile: () => Sharp;
+      try {
+        openTile = await openTileSource(fileBuffer, sharpFormat, metadata.format);
+      } catch (err) {
+        if (!isToolInputError(err)) throw err;
+        const code = toolInputErrorCode(err);
+        return reply.status(400).send({ error: err.message, ...(code && { code }) });
+      }
+
       // Force a full pixel decode before streaming starts. Metadata alone
       // lets truncated files through, and a decode failure after
-      // reply.hijack() cannot become an error response anymore.
+      // reply.hijack() cannot become an error response anymore. This decodes
+      // the page stack the tiles come from, so a broken later page of a
+      // multi-page TIFF fails here too.
       if (!isSvg) {
         try {
-          await sharp(fileBuffer).stats();
+          await openTile().stats();
         } catch (err) {
           throw await asInputErrorIfUndecodable(fileBuffer, err);
         }
@@ -243,12 +279,7 @@ export function registerSplit(app: FastifyInstance) {
 
       const cellW = Math.floor(fullW / cols);
       const cellH = Math.floor(fullH / rows);
-      const originalExt = extname(filename) || ".png";
       const baseName = filename.replace(/\.[^.]+$/, "");
-      const { sharpFormat, ext: outputExt } = resolveOutputFormat(
-        settings.outputFormat,
-        originalExt,
-      );
       const jobId = randomUUID();
 
       reply.hijack();
@@ -284,7 +315,7 @@ export function registerSplit(app: FastifyInstance) {
           if (left >= fullW || top >= fullH || w <= 0 || h <= 0) continue;
 
           const pipeline = applyTileFormat(
-            sharp(fileBuffer).extract({ left, top, width: w, height: h }),
+            openTile().extract({ left, top, width: w, height: h }),
             sharpFormat,
             metadata.format,
             settings.quality,
@@ -312,6 +343,8 @@ export function registerSplit(app: FastifyInstance) {
       if (!reply.raw.headersSent) {
         // Once the ZIP is streaming, a rethrow would leave the client hanging.
         if (isDecoderUnavailable(err) || hasServerErrorStatus(err)) throw err;
+        const tooLarge = imageSizeLimitError(err);
+        if (tooLarge) return reply.status(400).send({ error: tooLarge.message });
         return reply.status(422).send({
           error: "Split failed",
           details: stripInternalPaths(err instanceof Error ? err.message : "Unknown error"),
@@ -367,6 +400,8 @@ export function registerSplit(app: FastifyInstance) {
           originalExt,
         );
 
+        const openTile = await openTileSource(inputBuffer, sharpFormat, sourceFormat);
+
         const archive = archiver("zip", { zlib: { level: 5 } });
         const chunks: Buffer[] = [];
         archive.on("data", (chunk: Buffer) => chunks.push(chunk));
@@ -397,7 +432,7 @@ export function registerSplit(app: FastifyInstance) {
             if (left >= fullW || top >= fullH || w <= 0 || h <= 0) continue;
 
             const pipeline = applyTileFormat(
-              sharp(inputBuffer).extract({ left, top, width: w, height: h }),
+              openTile().extract({ left, top, width: w, height: h }),
               sharpFormat,
               sourceFormat,
               settings.quality,

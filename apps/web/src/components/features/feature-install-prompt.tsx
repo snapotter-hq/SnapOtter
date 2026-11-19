@@ -84,6 +84,12 @@ export function FeatureInstallPrompt({
   const bundlesNeedingDownload = requiredBundles.filter(
     (candidate) => candidate.status !== "installed",
   );
+  // The server refuses these before any download (#4680), so don't offer the click.
+  const cpuUnsupported = bundlesNeedingDownload.some(
+    (candidate) =>
+      candidate.compatibility === "incompatible" && candidate.compatibilityReason === "cpu-no-avx",
+  );
+  const cpuReasonId = `feature-install-${bundle.id}-cpu-reason`;
   const downloadSizeLabel =
     bundlesNeedingDownload
       .map((candidate) =>
@@ -123,11 +129,15 @@ export function FeatureInstallPrompt({
     if (!isAdmin || bundle.status === "installed") return;
     // Install-prompt impression: the top of the AI-adoption funnel
     // (prompted -> ai_bundle_action install -> tool_used is_ai_tool). Non-admins
-    // see a different "not enabled" message, not this prompt.
+    // see a different "not enabled" message, not this prompt. tool_id splits a
+    // tool's opens into "stopped at the bundle gate" and the rest (#4819).
     withAnalytics(({ track }) => {
-      track(ANALYTICS_EVENTS.AI_BUNDLE_PROMPTED, { bundle_id: bundle.id });
+      track(ANALYTICS_EVENTS.AI_BUNDLE_PROMPTED, {
+        bundle_id: bundle.id,
+        ...(toolId && { tool_id: toolId }),
+      });
     });
-  }, [bundle.id, bundle.status, isAdmin]);
+  }, [bundle.id, bundle.status, isAdmin, toolId]);
 
   const eta = (() => {
     if (!progress || !startTime || progress.percent <= 2) return null;
@@ -221,11 +231,17 @@ export function FeatureInstallPrompt({
         </div>
       )}
 
+      {cpuUnsupported && (
+        <p id={cpuReasonId} className="text-sm text-muted-foreground max-w-md">
+          {t.errors.codes.FEATURE_CPU_UNSUPPORTED}
+        </p>
+      )}
+
       {(error || (isRepair && bundle.error)) && (
         <div className="flex items-center gap-2 bg-destructive/10 text-destructive rounded-lg px-4 py-3 max-w-md w-full">
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span className="text-sm flex-1 text-start">{error || bundle.error}</span>
-          {error && (
+          {error && !cpuUnsupported && (
             <button
               type="button"
               onClick={handleInstall}
@@ -267,7 +283,9 @@ export function FeatureInstallPrompt({
         <button
           type="button"
           onClick={handleInstall}
-          className="px-6 py-2.5 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 font-medium"
+          disabled={cpuUnsupported}
+          aria-describedby={cpuUnsupported ? cpuReasonId : undefined}
+          className="px-6 py-2.5 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 font-medium disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary"
         >
           {isRepair
             ? format(t.features.repairButton, { name: displayName })

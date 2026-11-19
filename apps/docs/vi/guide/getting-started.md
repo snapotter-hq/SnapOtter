@@ -1,8 +1,8 @@
 ---
 description: "Cài đặt SnapOtter bằng Docker chỉ với một lệnh. Bao gồm thiết lập Docker Compose, build từ mã nguồn và tổng quan đầy đủ các tính năng."
-i18n_source_hash: aa8428189808
+i18n_source_hash: 2291f9ca0071
 i18n_provenance: machine
-i18n_output_hash: 355c895f6050
+i18n_output_hash: 096343d42686
 i18n_hash_version: 2
 ---
 
@@ -20,9 +20,11 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/sn
 
 Container duy nhất này chạy mọi thứ cần thiết: khi không đặt `DATABASE_URL`, nó tự khởi động PostgreSQL và Redis riêng trên giao diện loopback (chế độ nhúng) và lưu toàn bộ dữ liệu trong volume `SnapOtter-data`. Đây là cách nhanh nhất để thử SnapOtter hoặc tự lưu trữ trên homelab. Với môi trường production, hãy dùng [stack Docker Compose chuẩn](#docker-compose), nơi PostgreSQL và Redis chạy trong các container riêng. Chế độ nhúng chạy với quyền root (mặc định) và tự động tắt ngay khi bạn đặt `DATABASE_URL`.
 
+Kết quả của các job không được lưu trong volume dữ liệu, nên chúng biến mất khi container được thay thế (ví dụ khi nâng cấp image) và liên kết tải xuống của chúng ngừng hoạt động. Phần Volume trong hướng dẫn Triển khai giải thích cách giữ lại chúng.
+
 Bạn cài đặt trên Raspberry Pi, laptop cũ hoặc VPS nhỏ? Xem [Thiết lập cho tài nguyên thấp](/vi/guide/low-resource) để có hướng dẫn đã tinh chỉnh và biết nên kỳ vọng gì ở phần cứng hạn chế.
 
-Bạn sẽ được yêu cầu đổi mật khẩu ở lần đăng nhập đầu tiên.
+Mở [http://localhost:1349](http://localhost:1349) và đăng nhập bằng `admin` / `admin`. Bạn sẽ được yêu cầu đổi mật khẩu ở lần đăng nhập đầu tiên.
 
 ::: tip Phân tích sử dụng sản phẩm ẩn danh
 SnapOtter mặc định có phân tích sử dụng sản phẩm ẩn danh. Để tắt, hãy mở **Settings → System → Privacy** và tắt **Anonymous Product Analytics**. Tính năng này dừng ngay lập tức cho toàn bộ instance.
@@ -71,6 +73,8 @@ printf 'POSTGRES_PASSWORD=%s\nREDIS_PASSWORD=%s\n' \
 docker compose -f docker-compose.yml pull
 docker compose -f docker-compose.yml up -d --no-build
 ```
+
+Mở [http://localhost:1349](http://localhost:1349) và đăng nhập bằng `admin` / `admin`.
 
 Tệp [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) chuẩn bao gồm đủ bốn volume runtime, health check, giới hạn tài nguyên, cấu hình Redis bền vững, các image cơ sở dữ liệu/cache đã cố định phiên bản và các biện pháp tăng cường bảo mật container hiện hành. Hãy đổi mật khẩu quản trị mặc định ngay sau lần đăng nhập đầu tiên. Để triển khai có thể tái lập, hãy cố định image ứng dụng SnapOtter theo tag hoặc digest bản phát hành mà bạn đã xác minh thay vì theo dõi `latest`.
 

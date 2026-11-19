@@ -94,13 +94,16 @@ Telemetry note: embedded mode inherits the image's analytics default like any ot
 | `MAX_MEGAPIXELS` | `0` (unlimited) | Maximum image resolution allowed in megapixels. Set to 0 for unlimited. |
 | `MAX_WORKER_THREADS` | `0` (auto) | Maximum worker threads for image processing. Set to 0 to auto-detect based on available CPU cores. |
 | `PROCESSING_TIMEOUT_S` | `0` (no limit) | Timeout for each call into the Python sidecar that runs the AI tools, in seconds. Set to 0 for no limit. It does not cap image, PDF, or media jobs; `JOB_TIMEOUT_FAST_S` and `JOB_TIMEOUT_LONG_S` do that. |
+| `AI_SIDECAR_IDLE_TIMEOUT` | `600` | Seconds the Python AI sidecar and the accurate OCR runtime sit idle before they exit and free their memory (about 1.3 GB and 0.7 GB once warm). Both start again on the next request, so the first AI call after an idle exit pays the library start-up cost, a few seconds. Set to 0 to keep them running. The default matches `AI_SESSION_IDLE_TIMEOUT`, so loaded models are not dropped earlier than that setting says. If you raise `AI_SESSION_IDLE_TIMEOUT`, raise this to match. |
 | `JOB_TIMEOUT_FAST_S` | `120` | Deadline for one job on the fast pools (image and document tools), in seconds. A job that runs longer fails with a timeout error. Set to 0 for no limit. |
-| `JOB_TIMEOUT_LONG_S` | `7200` | Deadline for one job on the long pools (AI and media tools, plus any tool marked as long-running), in seconds. Set to 0 for no limit. |
+| `JOB_TIMEOUT_LONG_S` | `7200` | Deadline for one job on the long pools (AI and media tools, plus any tool marked as long-running), in seconds. Set to 0 for no limit. Balanced and Best PDF OCR extend their own deadline by page count (2 and 5 minutes a page), up to 6 hours, so a large PDF doesn't need this raised. |
 | `SYNC_WAIT_MS` | `8000` | How long a tool request waits for its job before the API stops waiting and returns `202` with a job id to follow over SSE, in milliseconds. It does not stop the job. Set to 0 to wait for the job however long it takes. |
 | `MAX_PIPELINE_STEPS` | `20` | Maximum number of steps in a pipeline. Set to 0 for no limit. |
 | `MAX_CANVAS_PIXELS` | `0` (no limit) | Maximum canvas size in pixels for output images. Set to 0 for no limit. |
 | `MAX_SVG_SIZE_MB` | `50` | Largest SVG accepted before sanitizing, in megabytes. `0` behaves differently here than in the rows around it. It removes the pre-parse size cap entirely rather than raising it, so leave this one set. |
 | `MAX_PDF_PAGES` | `0` (unlimited) | Maximum number of PDF pages for PDF-to-image conversion. Set to 0 for unlimited. |
+| `MAX_SETTINGS_PAYLOAD_KB` | `64` | Largest `settings` field a tool request may carry, in kilobytes, counted in UTF-8 bytes. Requests over the limit get a `400`. Set to 0 for no limit. Real tool settings are far smaller than 64 KB, so raise this only if a client sends unusually large settings. |
+| `MAX_SUBTITLE_SIZE_MB` | `1` | Largest subtitle file (`.srt`, `.vtt`, `.ass`) Burn Subtitles and Embed Subtitles accept, in megabytes. Larger files get a `400` that names the file size and the limit. Set to 0 for no limit. A feature-length subtitle file is usually well under 1 MB. |
 
 ### Engines {#engines}
 

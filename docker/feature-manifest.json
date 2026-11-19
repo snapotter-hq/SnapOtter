@@ -19,7 +19,22 @@
     "pandas==2.2.2",
     "huggingface-hub==0.36.2",
     "tokenizers==0.20.3",
-    "onnxruntime==1.20.1"
+    "onnxruntime==1.20.1",
+    "absl-py==2.5.1",
+    "imageio==2.38.1",
+    "kiwisolver==1.5.1",
+    "lazy-loader==0.6",
+    "llvmlite==0.50.0",
+    "matplotlib==3.11.2",
+    "numba==0.68.1",
+    "platformdirs==4.14.5",
+    "protobuf==7.36.2",
+    "pyparsing==3.3.3",
+    "python-dateutil==4.0.0",
+    "sounddevice==0.5.6",
+    "av==18.0.0",
+    "ctranslate2==4.8.1",
+    "faster-whisper==1.2.1"
   ],
   "bundleRepo": "deepsafe/feature-bundles",
   "bundles": {
@@ -29,22 +44,22 @@
       "estimatedSize": "4-5 GB",
       "archives": {
         "amd64-gpu": {
-          "file": "v2.0.0/background-removal-amd64-gpu-r3.tar.gz",
-          "sha256": "18cbe7881abc0aec019824dcf6dacfc47608bc8bf55af3ca48c840735c77a714",
-          "compressedSize": 4833204151,
-          "extractedSize": 7197559452
+          "file": "v2.0.0/background-removal-amd64-gpu-r4.tar.gz",
+          "sha256": "2e895a42224ae379d204f0229c07b41111f9dd77a6b535e7f33b0d206e335c83",
+          "compressedSize": 4770951554,
+          "extractedSize": 7006805516
         },
         "arm64-cpu": {
-          "file": "v2.0.0/background-removal-arm64-cpu-r3.tar.gz",
-          "sha256": "a31f5f8677dde1da34dfde992f177e9315548b6c5afa95a0a53620f61ea52a10",
-          "compressedSize": 4541593265,
-          "extractedSize": 6393738831
+          "file": "v2.0.0/background-removal-arm64-cpu-r4.tar.gz",
+          "sha256": "75c52bf775f9f4240658e7d2dc7c4bfa653037518da32c7b850097cdf10491fd",
+          "compressedSize": 4510347021,
+          "extractedSize": 6309290105
         }
       },
       "packages": {
         "common": ["rembg==2.0.69"],
-        "amd64": ["onnxruntime-gpu==1.20.2", "mediapipe>=0.10.21"],
-        "arm64": ["onnxruntime==1.20.1", "mediapipe>=0.10.18"]
+        "amd64": ["onnxruntime-gpu==1.20.2", "mediapipe==0.10.35"],
+        "arm64": ["onnxruntime==1.20.1", "mediapipe==1.0.0"]
       },
       "pipFlags": {},
       "postInstall": [],
@@ -114,22 +129,22 @@
       "estimatedSize": "200-300 MB",
       "archives": {
         "amd64-gpu": {
-          "file": "v2.0.0/face-detection-amd64-gpu-r2.tar.gz",
-          "sha256": "ff242709bd03befe424fa5096a9d60c6b70f22fcef8af803a1c86838140832be",
-          "compressedSize": 88895081,
-          "extractedSize": 260502197
+          "file": "v2.0.0/face-detection-amd64-gpu-r3.tar.gz",
+          "sha256": "b56301ce675e3076bd12f75d5009fdd879a6679b16b23cef38df886413933d4d",
+          "compressedSize": 32953446,
+          "extractedSize": 88427148
         },
         "arm64-cpu": {
-          "file": "v2.0.0/face-detection-arm64-cpu-r2.tar.gz",
-          "sha256": "c66d494c03beb3988decb2eea528ba4dced95956f337855ee6efee9b95f03720",
-          "compressedSize": 81361023,
-          "extractedSize": 232238876
+          "file": "v2.0.0/face-detection-arm64-cpu-r3.tar.gz",
+          "sha256": "40e27fc28eb37016089199fa7494699db60c54f1d7ea5c6a68ddb6756dd54ee1",
+          "compressedSize": 55778843,
+          "extractedSize": 165385882
         }
       },
       "packages": {
         "common": [],
-        "amd64": ["mediapipe>=0.10.21"],
-        "arm64": ["mediapipe>=0.10.18"]
+        "amd64": ["mediapipe==0.10.35"],
+        "arm64": ["mediapipe==1.0.0"]
       },
       "pipFlags": {},
       "postInstall": [],
@@ -158,16 +173,16 @@
       "estimatedSize": "1-2 GB",
       "archives": {
         "amd64-gpu": {
-          "file": "v2.0.0/object-eraser-colorize-amd64-gpu-r2.tar.gz",
-          "sha256": "0d858f287b9ab57a60e9e3209eae1c14a6a0792687f7105d40b1f4c2a19ef102",
-          "compressedSize": 1532343662,
-          "extractedSize": 2204704276
+          "file": "v2.0.0/object-eraser-colorize-amd64-gpu-r3.tar.gz",
+          "sha256": "9a8c96eb2063d3529cd5049e8927fd2541cfd3d4068fad542ae733176d3642bb",
+          "compressedSize": 1532374252,
+          "extractedSize": 2204804554
         },
         "arm64-cpu": {
-          "file": "v2.0.0/object-eraser-colorize-arm64-cpu-r3.tar.gz",
-          "sha256": "18aaf0bc507e94e248296f3092e625ff6339365b6df7030439c4ec9465098bfa",
-          "compressedSize": 1253914457,
-          "extractedSize": 1437568952
+          "file": "v2.0.0/object-eraser-colorize-arm64-cpu-r4.tar.gz",
+          "sha256": "e420d63d30f942d66815ff0828d5731fd2a6abaf5568a2bd3b0a8d845063ce09",
+          "compressedSize": 1253948752,
+          "extractedSize": 1437677731
         }
       },
       "packages": {
@@ -230,10 +245,10 @@
       "estimatedSize": "5-7 GB",
       "archives": {
         "amd64-gpu": {
-          "file": "v2.0.0/inpaint-hq-amd64-gpu.tar.gz",
-          "sha256": "da65c2b7e678b50815c7c2d8ae4594ad7bbf4c1e84682bfc91b46948cdff71de",
-          "compressedSize": 7283076233,
-          "extractedSize": 10745029298
+          "file": "v2.0.0/inpaint-hq-amd64-gpu-r2.tar.gz",
+          "sha256": "6f1bf4832b059ee166a7909e9e7119663891271a19c82d412e267377cf2be1f4",
+          "compressedSize": 5843820883,
+          "extractedSize": 8555056786
         },
         "arm64-cpu": {
           "file": "v2.0.0/inpaint-hq-arm64-cpu.tar.gz",
@@ -246,15 +261,16 @@
         "common": [
           "diffusers==0.31.0",
           "transformers==4.46.3",
-          "accelerate==1.2.1",
           "safetensors==0.4.5",
           "huggingface-hub[hf_xet]==0.36.2"
         ],
         "amd64": [
-          "torch==2.7.0+cu126 torchvision==0.22.0+cu126 --index-url https://download.pytorch.org/whl/cu126"
+          "torch==2.7.0+cu126 torchvision==0.22.0+cu126 --index-url https://download.pytorch.org/whl/cu126",
+          "accelerate==1.2.1"
         ],
         "arm64": [
-          "torch==2.7.0 torchvision==0.22.0 --index-url https://download.pytorch.org/whl/cpu"
+          "torch==2.7.0 torchvision==0.22.0 --index-url https://download.pytorch.org/whl/cpu",
+          "accelerate==1.2.1"
         ]
       },
       "pipFlags": {},
@@ -279,16 +295,16 @@
       "estimatedSize": "5-6 GB",
       "archives": {
         "amd64-gpu": {
-          "file": "v2.0.0/upscale-enhance-amd64-gpu-r2.tar.gz",
-          "sha256": "81f0c688abcdd277fbcdd5501aa22a4fe789e08fe9822811ea326a3de1a8b15d",
-          "compressedSize": 5371590150,
-          "extractedSize": 8454624391
+          "file": "v2.0.0/upscale-enhance-amd64-gpu-r3.tar.gz",
+          "sha256": "421bccb1f3c037ab194957710bc9b8acc8b779bf02f400058fff8b6fa323b189",
+          "compressedSize": 5284648959,
+          "extractedSize": 8190357527
         },
         "arm64-cpu": {
-          "file": "v2.0.0/upscale-enhance-arm64-cpu-r2.tar.gz",
-          "sha256": "d2d9745d2ca1b546c4e5399d5bf8c024bad349135fdb1ad0e4da28b7ac19fc9e",
-          "compressedSize": 2209931629,
-          "extractedSize": 3246159800
+          "file": "v2.0.0/upscale-enhance-arm64-cpu-r3.tar.gz",
+          "sha256": "8e7ee7f6880a4cf779bd24a191afa157f54a03cc6edffe69a46cbb761cb330f4",
+          "compressedSize": 2159615465,
+          "extractedSize": 3114482268
         }
       },
       "packages": {
@@ -303,14 +319,14 @@
           "lpips",
           "basicsr==1.4.2",
           "realesrgan==0.3.0",
-          "mediapipe>=0.10.21"
+          "mediapipe==0.10.35"
         ],
         "arm64": [
           "torch==2.7.0 torchvision==0.22.0 --index-url https://download.pytorch.org/whl/cpu",
           "lpips",
           "basicsr==1.4.2",
           "realesrgan==0.3.0",
-          "mediapipe>=0.10.18"
+          "mediapipe==1.0.0"
         ]
       },
       "pipFlags": {
@@ -403,23 +419,23 @@
       "estimatedSize": "4-5 GB",
       "archives": {
         "amd64-gpu": {
-          "file": "v2.0.0/photo-restoration-amd64-gpu-r2.tar.gz",
-          "sha256": "38c82e61acf03980b97f6f2a4754dd7cdbc3d4d64f864bf2776168fc8fb91eea",
-          "compressedSize": 4693244387,
-          "extractedSize": 8220630756
+          "file": "v2.0.0/photo-restoration-amd64-gpu-r3.tar.gz",
+          "sha256": "9d528c3d7fe4eeb614ae1094cb0dfb7d97a7aef4c401cf58b4c6662ab2c4ae75",
+          "compressedSize": 4606287776,
+          "extractedSize": 7956363893
         },
         "arm64-cpu": {
-          "file": "v2.0.0/photo-restoration-arm64-cpu-r2.tar.gz",
-          "sha256": "86f1b261314f9f66146c02fddcbeff1880da0b52716e21126c75c7eee00e445d",
-          "compressedSize": 1252233816,
-          "extractedSize": 2238681871
+          "file": "v2.0.0/photo-restoration-arm64-cpu-r3.tar.gz",
+          "sha256": "4d0cc2848ca1899e089b3f1568cd979a9d9f91a892f54b5b8fc749edd137adbf",
+          "compressedSize": 1201919210,
+          "extractedSize": 2107004341
         }
       },
       "packages": {
         "common": ["codeformer-pip==0.0.4", "huggingface-hub[hf_xet]==0.36.2", "setuptools<75"],
         "amd64": [
           "onnxruntime-gpu==1.20.2",
-          "mediapipe>=0.10.21",
+          "mediapipe==0.10.35",
           "torch==2.7.0+cu126 torchvision==0.22.0+cu126 --index-url https://download.pytorch.org/whl/cu126",
           "lpips",
           "basicsr==1.4.2",
@@ -428,7 +444,7 @@
         "arm64": [
           "torch==2.7.0 torchvision==0.22.0 --index-url https://download.pytorch.org/whl/cpu",
           "onnxruntime==1.20.1",
-          "mediapipe>=0.10.18",
+          "mediapipe==1.0.0",
           "lpips",
           "basicsr==1.4.2",
           "realesrgan==0.3.0"
@@ -553,16 +569,16 @@
       "estimatedSize": "600 MB",
       "archives": {
         "amd64-gpu": {
-          "file": "v2.0.0/transcription-amd64-gpu-r2.tar.gz",
-          "sha256": "6229180f698d1ceb0866df4b1c091ed4a89f6324427d373dbbc13a763ae26ce2",
-          "compressedSize": 845757082,
-          "extractedSize": 1647328796
+          "file": "v2.0.0/transcription-amd64-gpu-r3.tar.gz",
+          "sha256": "40ee1f5e3cfdff0e675fcd67fedaf20999fdc435ab61a40d94d02ee594ad252a",
+          "compressedSize": 845792897,
+          "extractedSize": 1647429074
         },
         "arm64-cpu": {
-          "file": "v2.0.0/transcription-arm64-cpu-r3.tar.gz",
-          "sha256": "19938e1220bdcfdbdb0e6c5019971b38b4a519f818d9cd29b789bc19de661485",
-          "compressedSize": 536230905,
-          "extractedSize": 781074121
+          "file": "v2.0.0/transcription-arm64-cpu-r4.tar.gz",
+          "sha256": "67cd2828fa9f66f7a1f717523f7d8762b0dcddddf397e0eb85e69b81040f985a",
+          "compressedSize": 536279169,
+          "extractedSize": 781182903
         }
       },
       "packages": {

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { mkdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -6,8 +7,6 @@ import { context, propagation, ROOT_CONTEXT, SpanStatusCode, trace } from "@open
 import {
   ANALYTICS_EVENTS,
   extractErrorCode,
-  getBundleForTool,
-  getOptionalBundleForTool,
   isSafeMessageError,
   isToolInputError,
   ONBOARDING_FIRST_PROCESSED_KEY,
@@ -29,8 +28,9 @@ import { deletePrefix, putObject, putObjectStream } from "../lib/object-storage.
 import { SCRUB_PDF_PRODUCER_TOOLS, scrubPdfProducer } from "../lib/pdf-producer.js";
 import { resolveCanonicalToolId } from "../lib/pool.js";
 import { setSettingIfAbsent } from "../lib/settings-helpers.js";
-import { timeoutMessage } from "../lib/timeout.js";
+import { type TimeoutSetting, timeoutMessage } from "../lib/timeout.js";
 import { emitWorkerToolAudit } from "../lib/tool-audit.js";
+import { toolUsedDimensions } from "../lib/tool-used-telemetry.js";
 import {
   cancelSingleJobGuarded,
   publishEphemeral,
@@ -71,6 +71,8 @@ import {
 import { loadToolInputs } from "./worker-inputs.js";
 import {
   buildLegacyResultPayload,
+  createJobDeadline,
+  createJobProgressSink,
   failureStatus,
   jobAgeMs,
   validationErrorFields,
@@ -82,13 +84,20 @@ function scratchRoot(): string {
   return env.SCRATCH_PATH || join(tmpdir(), "snapotter-scratch");
 }
 
-export function timeoutMsFor(pool: Pool, toolId?: string): number {
+/** Which env setting sets a job's deadline; the timeout message names it too. */
+export function timeoutSettingFor(pool: Pool, toolId?: string): TimeoutSetting {
   const canonicalId = toolId ? resolveCanonicalToolId(toolId) : undefined;
   const tool = canonicalId ? TOOLS.find((t) => t.id === canonicalId) : undefined;
   if (pool === "ai" || pool === "media" || tool?.executionHint === "long") {
-    return env.JOB_TIMEOUT_LONG_S * 1000;
+    return "JOB_TIMEOUT_LONG_S";
   }
-  return env.JOB_TIMEOUT_FAST_S * 1000;
+  return "JOB_TIMEOUT_FAST_S";
+}
+
+export function timeoutMsFor(pool: Pool, toolId?: string): number {
+  return timeoutSettingFor(pool, toolId) === "JOB_TIMEOUT_LONG_S"
+    ? env.JOB_TIMEOUT_LONG_S * 1000
+    : env.JOB_TIMEOUT_FAST_S * 1000;
 }
 
 /**
@@ -112,26 +121,14 @@ export function selectJobDispatch(toolId: string, kind: ToolJobData["kind"]): Jo
 
 export type JobDispatch = "ai-path" | "ai-handler" | "registry";
 
-/**
- * Dimensions shared by both tool_used branches, kept in one place so the
- * success and failure events never drift. input_format is the safe extension
- * only (never the filename); is_batch flags a per-file batch child so batch
- * volume is distinguishable from single runs; execution_hint records the tool's
- * sync/async class.
- */
 function toolUsedBaseProps(data: ToolJobData, durationMs: number): Record<string, unknown> {
-  const canonicalId = resolveCanonicalToolId(data.toolId);
-  const tool = TOOLS.find((t) => t.id === canonicalId);
-  return {
-    tool_id: data.toolId,
-    duration_ms: durationMs,
-    category: tool?.category ?? "unknown",
-    is_ai_tool:
-      getBundleForTool(canonicalId) !== null || getOptionalBundleForTool(canonicalId) !== null,
-    is_batch: data.kind === "batch-child",
-    input_format: safeFormatTag(data.filename) ?? "unknown",
-    execution_hint: tool?.executionHint ?? "fast",
-  };
+  return toolUsedDimensions({
+    toolId: data.toolId,
+    canonicalId: resolveCanonicalToolId(data.toolId),
+    durationMs,
+    isBatch: data.kind === "batch-child",
+    filename: data.filename,
+  });
 }
 
 const ABORT_ERROR_MESSAGE =
@@ -201,12 +198,16 @@ export async function processToolJob(job: Job<ToolJobData>): Promise<ToolJobResu
     const userCancel = userCancelSignal(jobId);
 
     // Timeout guard (0 means unlimited; only arm when positive)
+    // A handler that knows how long its input needs can push this out through
+    // ctx.extendDeadline (accurate PDF OCR, #4719).
     const timeoutMs = timeoutMsFor(data.pool, data.toolId);
-    const timeoutHandle =
-      timeoutMs > 0 ? setTimeout(() => ac.abort("timeout"), timeoutMs) : undefined;
+    const deadline = createJobDeadline(timeoutMs, () => ac.abort("timeout"));
 
-    // Per-job scratch directory
-    const scratchDir = join(scratchRoot(), jobId);
+    // Per-attempt scratch directory. BullMQ re-runs a stalled job under the
+    // same id while the first attempt may still be running, so a dir keyed on
+    // the id alone was shared, and whichever attempt finished first removed it
+    // from under the other mid-sidecar (#4217).
+    const scratchDir = join(scratchRoot(), `${jobId}-${randomUUID()}`);
 
     // Read by the catch below (#2144): once the handler has returned, the
     // deadline can't be the cause of a later error.
@@ -269,6 +270,7 @@ export async function processToolJob(job: Job<ToolJobData>): Promise<ToolJobResu
       // ffmpeg run, or a sidecar with its own scale) cannot send the client's
       // progress bar backwards. One reporter per attempt, so retries restart.
       const progressJobId = data.clientJobId ?? jobId;
+      const writeJobProgress = createJobProgressSink(job, data.toolId);
       const report = createMonotonicReporter((percent: number, stage?: string) => {
         void updateSingleFileProgress({
           jobId: progressJobId,
@@ -277,14 +279,19 @@ export async function processToolJob(job: Job<ToolJobData>): Promise<ToolJobResu
           stage,
           ...(progressJobId !== jobId && { expectedArtifactJobId: jobId }),
         });
-        void job.updateProgress({ percent, stage });
+        writeJobProgress({ percent, stage });
       });
 
       // Check for cancellation before dispatching
       if (signal.aborted) throw new Error("Canceled");
 
       // Build the process context
-      const ctx: ToolProcessCtx = { signal, scratchDir, report };
+      const ctx: ToolProcessCtx = {
+        signal,
+        scratchDir,
+        report,
+        extendDeadline: deadline.extend,
+      };
 
       // Dispatch: AI handler or standard tool registry
       let resultBuffer: Buffer | null = null;
@@ -585,7 +592,7 @@ export async function processToolJob(job: Job<ToolJobData>): Promise<ToolJobResu
       // this line is what an operator tuning JOB_TIMEOUT_*_S has (#2144).
       if (signal.aborted && signal.reason === "timeout") {
         logger.warn(
-          { jobId, toolId: data.toolId, timeoutMs, durationMs },
+          { jobId, toolId: data.toolId, timeoutMs: deadline.timeoutMs(), durationMs },
           "handler returned after the job deadline; result kept",
         );
       }
@@ -672,7 +679,11 @@ export async function processToolJob(job: Job<ToolJobData>): Promise<ToolJobResu
       const finalError = isCanceled
         ? "Canceled"
         : isTimeout
-          ? timeoutMessage(timeoutMs)
+          ? timeoutMessage(
+              deadline.timeoutMs(),
+              data.pool,
+              timeoutSettingFor(data.pool, data.toolId),
+            )
           : errorMessage;
 
       // Log genuine processing faults at error level (clients only ever see
@@ -811,6 +822,7 @@ export async function processToolJob(job: Job<ToolJobData>): Promise<ToolJobResu
               void reportError(aliasErr, {
                 source: "worker",
                 pool: data.pool,
+                toolId: data.toolId,
                 jobId: progressJobId,
               });
             }
@@ -935,7 +947,7 @@ export async function processToolJob(job: Job<ToolJobData>): Promise<ToolJobResu
       throw thrownErr;
     } finally {
       if (span) span.end();
-      clearTimeout(timeoutHandle);
+      deadline.clear();
       unregisterCancelable(jobId);
       // Clean up scratch directory
       await rm(scratchDir, { recursive: true, force: true }).catch(() => {});
