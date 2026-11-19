@@ -594,8 +594,10 @@ const LEAVE_FOR_IDLE_WAIT: Duration = Duration::from_secs(3);
 
 /// The supervisor's leave_app hook: remembers the app page and replaces it
 /// with the bundled page (location.replace, so Back can't return to a page
-/// whose runtime is gone). Waits until the window shows the bundled page,
-/// navigating directly if the script didn't take.
+/// whose runtime is gone), without the page's leave prompt: unsaved editor
+/// work survives in the editor's recovery copy, and a prompt would hold the
+/// window on the old page while the runtime stops. Waits until the window
+/// shows the bundled page, navigating directly if the script didn't take.
 fn leave_app_for_idle(app: &AppHandle) {
     let Some(w) = app.get_webview_window("main") else {
         return;
@@ -604,7 +606,7 @@ fn leave_app_for_idle(app: &AppHandle) {
     let Some(base) = BUNDLED_URL.get() else {
         return;
     };
-    if w.eval(webview::replace_location_script(base)).is_ok() {
+    if w.eval(webview::leave_without_prompt_script(base)).is_ok() {
         let deadline = std::time::Instant::now() + LEAVE_FOR_IDLE_WAIT;
         while std::time::Instant::now() < deadline {
             if w.url().is_ok_and(|u| is_bundled_now(&u)) {
