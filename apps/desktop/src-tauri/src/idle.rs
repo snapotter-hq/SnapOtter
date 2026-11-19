@@ -66,11 +66,13 @@ pub struct IdleClock {
 }
 
 impl IdleClock {
-    /// The window starts out focused: it opens in front.
-    pub fn new(timing: IdleTiming) -> Self {
+    /// `focused` is the window's real state when the clock starts. A window
+    /// that opens behind another one, or never gets focus at all, sends no
+    /// focus event, so assuming it is in front would keep it up forever.
+    pub fn new(timing: IdleTiming, focused: bool) -> Self {
         Self {
             timing,
-            focused: true,
+            focused,
             next_poll: None,
             quiet_since: None,
         }
@@ -227,7 +229,7 @@ mod tests {
     #[test]
     fn a_focused_window_never_checks_and_never_stops() {
         let t0 = Instant::now();
-        let mut c = IdleClock::new(timing());
+        let mut c = IdleClock::new(timing(), true);
         assert!(!c.poll_due(t0 + 3600 * S));
         assert!(!c.record(false, t0 + 3600 * S));
     }
@@ -235,7 +237,7 @@ mod tests {
     #[test]
     fn losing_focus_checks_at_once_then_on_the_interval() {
         let t0 = Instant::now();
-        let mut c = IdleClock::new(timing());
+        let mut c = IdleClock::new(timing(), true);
         c.set_focused(false, t0);
         assert!(c.poll_due(t0));
         assert!(!c.record(false, t0));
@@ -246,7 +248,7 @@ mod tests {
     #[test]
     fn quiet_checks_for_the_whole_delay_stop_the_runtime() {
         let t0 = Instant::now();
-        let mut c = IdleClock::new(timing());
+        let mut c = IdleClock::new(timing(), true);
         c.set_focused(false, t0);
         for s in (0..10).step_by(2) {
             assert!(!c.record(false, t0 + s * S), "{s}");
@@ -257,7 +259,7 @@ mod tests {
     #[test]
     fn a_busy_check_starts_the_count_over() {
         let t0 = Instant::now();
-        let mut c = IdleClock::new(timing());
+        let mut c = IdleClock::new(timing(), true);
         c.set_focused(false, t0);
         c.record(false, t0);
         c.record(true, t0 + 8 * S);
@@ -269,7 +271,7 @@ mod tests {
     #[test]
     fn focus_coming_back_ends_the_checks_and_a_new_blur_starts_over() {
         let t0 = Instant::now();
-        let mut c = IdleClock::new(timing());
+        let mut c = IdleClock::new(timing(), true);
         c.set_focused(false, t0);
         c.record(false, t0);
         c.set_focused(true, t0 + 9 * S);
@@ -283,7 +285,7 @@ mod tests {
     #[test]
     fn a_second_blur_does_not_restart_the_count() {
         let t0 = Instant::now();
-        let mut c = IdleClock::new(timing());
+        let mut c = IdleClock::new(timing(), true);
         c.set_focused(false, t0);
         c.record(false, t0);
         c.set_focused(false, t0 + 5 * S);
@@ -293,12 +295,23 @@ mod tests {
     #[test]
     fn a_restart_while_out_of_focus_checks_again_at_once() {
         let t0 = Instant::now();
-        let mut c = IdleClock::new(timing());
+        let mut c = IdleClock::new(timing(), true);
         c.set_focused(false, t0);
         c.record(false, t0);
         c.restart(t0 + 9 * S);
         assert!(c.poll_due(t0 + 9 * S));
         assert!(!c.record(false, t0 + 10 * S));
+    }
+
+    #[test]
+    fn a_window_that_never_had_focus_checks_once_the_runtime_is_up() {
+        let t0 = Instant::now();
+        let mut c = IdleClock::new(timing(), false);
+        assert!(!c.focused());
+        c.restart(t0);
+        assert!(c.poll_due(t0));
+        assert!(!c.record(false, t0));
+        assert!(c.record(false, t0 + 10 * S));
     }
 
     fn health(active: u64, pending: u64) -> Value {

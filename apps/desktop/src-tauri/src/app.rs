@@ -368,6 +368,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
             let app = app.clone();
             Box::new(move || leave_app_for_idle(&app))
         },
+        focus_now: Box::new(window_focus_now),
     };
     let idle = idle::timing();
     log.line(&format!(
@@ -386,6 +387,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         tick: supervisor::TICK,
         disk_check_every: supervisor::DISK_CHECK_EVERY,
         idle,
+        focused: window_focused_at_start(app),
         random: Box::new(token::random_u16),
     };
     // The supervisor thread lives until shutdown has finished: Linux's
@@ -570,6 +572,21 @@ fn should_fall_back(
     latest_attempt
         && still_ready
         && current.is_some_and(|u| is_bundled(u, dev_url) && u.fragment().is_none())
+}
+
+/// Supervisor's Hooks::focus_now. The Focused events are the source here;
+/// the Windows shell overrides this, since WebView2 swallows them.
+fn window_focus_now() -> Option<bool> {
+    None
+}
+
+/// The window's real focus as the supervisor starts. Any later change
+/// arrives as a Focused event, so a window that never got focus starts the
+/// idle clock as away instead of waiting for a blur that never comes.
+fn window_focused_at_start(app: &AppHandle) -> bool {
+    app.get_webview_window("main")
+        .and_then(|w| w.is_focused().ok())
+        .unwrap_or(false)
 }
 
 /// How long an idle stop waits for the window to leave the app page.
