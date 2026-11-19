@@ -389,6 +389,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
             let app = app.clone();
             Box::new(move || leave_app_for_idle(&app))
         },
+        focus_now: Box::new(window_focus_now),
     };
     let resume_with = resume_setup(
         &std::env::args().collect::<Vec<_>>(),
@@ -411,6 +412,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         tick: supervisor::TICK,
         disk_check_every: supervisor::DISK_CHECK_EVERY,
         idle,
+        focused: window_focused_at_start(app),
         random: Box::new(token::random_u16),
     };
     // The supervisor thread lives until shutdown has finished: Linux's
@@ -631,6 +633,56 @@ fn should_fall_back(
     latest_attempt
         && still_ready
         && current.is_some_and(|u| is_bundled(u, dev_url) && u.fragment().is_none())
+}
+
+/// Windows: whether the foreground window is ours and not minimized. Only
+/// the top-level window can be foreground, never WebView2's child, so this
+/// holds while the page has focus too. A dialog the shell opened counts.
+#[cfg(windows)]
+fn window_in_front() -> bool {
+    use windows_sys::Win32::System::Threading::GetCurrentProcessId;
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        GetForegroundWindow, GetWindowThreadProcessId, IsIconic,
+    };
+    // SAFETY: plain Win32 queries; the HWND is only passed back to them.
+    unsafe {
+        let fg = GetForegroundWindow();
+        if fg.is_null() {
+            return false;
+        }
+        let mut pid = 0u32;
+        GetWindowThreadProcessId(fg, &mut pid);
+        pid == GetCurrentProcessId() && IsIconic(fg) == 0
+    }
+}
+
+/// Supervisor's Hooks::focus_now. Windows gets no reliable Focused event
+/// once WebView2 holds focus (tauri-runtime-wry drops the top-level
+/// window's own events and relies on WebView2's GotFocus, which doesn't
+/// fire on a restore or Alt+Tab back), so it asks the OS on every tick.
+#[cfg(windows)]
+fn window_focus_now() -> Option<bool> {
+    Some(window_in_front())
+}
+
+#[cfg(not(windows))]
+fn window_focus_now() -> Option<bool> {
+    None
+}
+
+#[cfg(windows)]
+fn window_focused_at_start(_app: &AppHandle) -> bool {
+    window_in_front()
+}
+
+/// The window's real focus as the supervisor starts. Any later change
+/// arrives as a Focused event, so a window that never got focus starts the
+/// idle clock as away instead of waiting for a blur that never comes.
+#[cfg(not(windows))]
+fn window_focused_at_start(app: &AppHandle) -> bool {
+    app.get_webview_window("main")
+        .and_then(|w| w.is_focused().ok())
+        .unwrap_or(false)
 }
 
 /// How long an idle stop waits for the window to leave the app page.

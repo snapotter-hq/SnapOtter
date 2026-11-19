@@ -269,6 +269,11 @@ pub struct Hooks {
     /// off the app, so nothing new starts. Returns once the window has left
     /// or gave up trying; the next open_app goes back to that page.
     pub leave_app: Box<dyn Fn() + Send>,
+    /// The window's real focus, asked on every tick, on a platform whose
+    /// focus events can't be trusted (Windows: WebView2 takes focus into
+    /// its own child window, and coming back to the window often sends no
+    /// Focused(true)). None where the Focused events are the source.
+    pub focus_now: Box<dyn Fn() -> Option<bool> + Send>,
 }
 
 pub struct Parts {
@@ -284,6 +289,8 @@ pub struct Parts {
     pub tick: Duration,
     pub disk_check_every: Duration,
     pub idle: IdleTiming,
+    /// Whether the window had focus when the shell started.
+    pub focused: bool,
     pub random: Box<dyn FnMut() -> u16 + Send>,
 }
 
@@ -338,7 +345,7 @@ impl Supervisor {
             last_disk_check: Instant::now(),
             disk_warned: false,
             log_cap: LogCap::new(RUNTIME_LOG_MAX),
-            idle: IdleClock::new(p.idle),
+            idle: IdleClock::new(p.idle, p.focused),
             idle_check_failing: false,
         }
     }
@@ -363,7 +370,10 @@ impl Supervisor {
                     return;
                 }
                 Ok(cmd) => self.handle(cmd),
-                Err(RecvTimeoutError::Timeout) => self.watch(),
+                Err(RecvTimeoutError::Timeout) => {
+                    self.poll_focus();
+                    self.watch();
+                }
                 Err(RecvTimeoutError::Disconnected) => {
                     self.stop_runtime();
                     return;
@@ -528,13 +538,26 @@ impl Supervisor {
                     (self.hooks.open_app)(p.app, s);
                 }
             }
-            Command::Focus(focused) => {
-                self.idle.set_focused(focused, Instant::now());
-                if focused && self.state == ShellState::Paused {
-                    self.wake("the window is back");
-                }
-            }
+            Command::Focus(focused) => self.focus_changed(focused),
             Command::Quit { .. } => {}
+        }
+    }
+
+    fn focus_changed(&mut self, focused: bool) {
+        self.idle.set_focused(focused, Instant::now());
+        if focused && self.state == ShellState::Paused {
+            self.wake("the window is back");
+        }
+    }
+
+    /// Feeds a change in the window's real focus to the idle clock, where
+    /// the platform can say (Hooks::focus_now). It runs while paused too,
+    /// so coming back to the window wakes the runtime.
+    fn poll_focus(&mut self) {
+        if let Some(focused) = (self.hooks.focus_now)() {
+            if focused != self.idle.focused() {
+                self.focus_changed(focused);
+            }
         }
     }
 
@@ -1057,6 +1080,8 @@ mod tests {
         left: Arc<Mutex<u32>>,
         /// Once the window has left the app, every check answers busy.
         busy_once_left: Arc<AtomicBool>,
+        /// What the focus_now hook answers on every tick.
+        window_focus: Arc<Mutex<Option<bool>>>,
         downloads: PathBuf,
         cfg_path: PathBuf,
         cancel: Arc<AtomicBool>,
@@ -1067,6 +1092,15 @@ mod tests {
         edit_backend: impl FnOnce(&mut FakeBackend),
         edit_cfg: impl FnOnce(&mut ShellConfig),
         manifest_ok: bool,
+    ) -> Rig {
+        rig_focused(edit_backend, edit_cfg, manifest_ok, true)
+    }
+
+    fn rig_focused(
+        edit_backend: impl FnOnce(&mut FakeBackend),
+        edit_cfg: impl FnOnce(&mut ShellConfig),
+        manifest_ok: bool,
+        focused: bool,
     ) -> Rig {
         let dir = tempfile::tempdir().unwrap();
         let layout = Layout::new(dir.path().to_path_buf());
@@ -1096,6 +1130,8 @@ mod tests {
         let checks = Arc::new(Mutex::new(0u32));
         let left = Arc::new(Mutex::new(0u32));
         let busy_once_left = Arc::new(AtomicBool::new(false));
+        let window_focus = Arc::new(Mutex::new(None));
+        let wf = window_focus.clone();
         let (act_after, ch, lf, lf2, bol) = (
             activity_after.clone(),
             checks.clone(),
@@ -1122,6 +1158,7 @@ mod tests {
             checks,
             left,
             busy_once_left,
+            window_focus,
             downloads: layout.downloads(),
             cfg_path: layout.shell_config(),
             cancel: cancel.clone(),
@@ -1155,6 +1192,7 @@ mod tests {
                     act_after.lock().unwrap().clone()
                 }),
                 leave_app: Box::new(move || *lf.lock().unwrap() += 1),
+                focus_now: Box::new(move || *wf.lock().unwrap()),
             },
             rx,
             cancel,
@@ -1164,6 +1202,7 @@ mod tests {
                 stop_after: Duration::from_millis(60),
                 poll_every: Duration::from_millis(10),
             },
+            focused,
             random: Box::new(move || {
                 n = n.wrapping_add(1);
                 n
@@ -2053,6 +2092,54 @@ mod tests {
         r.states.lock().unwrap().clear();
         r.tx.send(Command::Retry).unwrap();
         wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        quit(&r);
+    }
+
+    #[test]
+    fn a_window_that_never_had_focus_still_pauses() {
+        let r = rig_focused(
+            |_| {},
+            |c| c.installed_runtime = Some(V.into()),
+            true,
+            false,
+        );
+        wait_for(&r, "paused", |s| *s == ShellState::Paused);
+        quit(&r);
+    }
+
+    #[test]
+    fn polled_focus_loss_pauses_without_a_focus_event() {
+        let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), true);
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        *r.window_focus.lock().unwrap() = Some(false);
+        wait_for(&r, "paused", |s| *s == ShellState::Paused);
+        quit(&r);
+    }
+
+    #[test]
+    fn polled_focus_wakes_a_paused_runtime_without_a_focus_event() {
+        let r = paused_rig();
+        r.states.lock().unwrap().clear();
+        *r.window_focus.lock().unwrap() = Some(true);
+        wait_for(&r, "ready again", |s| *s == ShellState::Ready);
+        quit(&r);
+    }
+
+    #[test]
+    fn a_button_wake_with_the_window_in_front_stays_up() {
+        let r = paused_rig();
+        *r.window_focus.lock().unwrap() = Some(true);
+        r.states.lock().unwrap().clear();
+        r.tx.send(Command::Retry).unwrap();
+        wait_for(&r, "ready again", |s| *s == ShellState::Ready);
+        // Many stop delays (60 ms) with the window in front.
+        std::thread::sleep(Duration::from_millis(400));
+        assert_eq!(
+            r.calls.lock().unwrap().stops,
+            1,
+            "{:?}",
+            r.states.lock().unwrap()
+        );
         quit(&r);
     }
 
