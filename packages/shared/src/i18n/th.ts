@@ -6006,6 +6006,8 @@ export const th: TranslationKeys = {
       memoryManual: "หากต้องการเปลี่ยนเอง ให้ตั้งค่า memory= ใต้ [wsl2] ใน {path} แล้วรัน wsl --shutdown",
       memoryContinue: "ทำต่อโดยไม่ใช้ OCR และ AI",
       checkAgain: "ตรวจสอบอีกครั้ง",
+      failedTitle: "ตั้งค่า WSL ไม่สำเร็จ",
+      failedBody: "SnapOtter ตั้งค่า WSL ให้เสร็จไม่ได้ ลองอีกครั้ง หากยังเกิดซ้ำ ให้คัดลอกข้อมูลวินิจฉัยแล้วส่งมาให้เรา",
     },
     disk: {
       lowTitle: "พื้นที่ดิสก์ไม่พอ",

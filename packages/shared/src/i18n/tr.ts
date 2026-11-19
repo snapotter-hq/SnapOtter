@@ -6121,6 +6121,9 @@ export const tr: TranslationKeys = {
         "Kendiniz değiştirmek için {path} dosyasında [wsl2] altında memory= değerini ayarlayın, ardından wsl --shutdown komutunu çalıştırın.",
       memoryContinue: "OCR ve yapay zeka olmadan devam et",
       checkAgain: "Tekrar kontrol et",
+      failedTitle: "WSL kurulumu tamamlanmadı",
+      failedBody:
+        "SnapOtter, WSL kurulumunu tamamlayamadı. Tekrar deneyin. Sorun sürerse tanılama bilgilerini kopyalayıp bize gönderin.",
     },
     disk: {
       lowTitle: "Yeterli disk alanı yok",

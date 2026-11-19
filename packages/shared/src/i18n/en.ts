@@ -6032,6 +6032,9 @@ export const en = {
         "To change it yourself, set memory= under [wsl2] in {path}, then run wsl --shutdown.",
       memoryContinue: "Continue without OCR and AI",
       checkAgain: "Check again",
+      failedTitle: "WSL setup didn't finish",
+      failedBody:
+        "SnapOtter couldn't finish setting up WSL. Try again. If it keeps happening, copy the diagnostics and send them to us.",
     },
     disk: {
       lowTitle: "Not enough disk space",

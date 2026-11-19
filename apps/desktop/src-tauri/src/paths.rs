@@ -120,11 +120,19 @@ fn sibling(path: &Path, suffix: &str) -> PathBuf {
 /// copy reaching the end and the truncate is lost. The window is one read.
 pub struct LogCap {
     max: u64,
+    whole: bool,
 }
 
 impl LogCap {
     pub fn new(max: u64) -> Self {
-        Self { max }
+        Self { max, whole: false }
+    }
+
+    /// For a writer that checks after every line, so the log is never far
+    /// past `max`: `.earlier` gets all of it, because a window would drop
+    /// lines the writer has just confirmed.
+    pub fn whole(max: u64) -> Self {
+        Self { max, whole: true }
     }
 
     /// Returns whether it moved the log aside.
@@ -142,7 +150,11 @@ impl LogCap {
         let mut src = OpenOptions::new().read(true).write(true).open(path)?;
         let mut dst = File::create(sibling(path, ".earlier"))?;
         let len = src.metadata()?.len();
-        let start = newest_window_start(&mut src, len, self.max)?;
+        let start = if self.whole {
+            0
+        } else {
+            newest_window_start(&mut src, len, self.max)?
+        };
         src.seek(SeekFrom::Start(start))?;
         io::copy(&mut src, &mut dst)?;
         src.set_len(0)?;
@@ -292,6 +304,10 @@ mod tests {
         assert_eq!(names, 1, "only runtime.log.1 is left");
     }
 
+    // Windows caps runtime.log inside its only writer instead
+    // (backend::windows::runtime_log), because a loaded Windows host can
+    // stall the capping thread inside this window for hundreds of ms.
+    #[cfg(not(windows))]
     #[test]
     fn a_concurrent_appending_writer_loses_nothing_outside_the_window_and_gains_no_nuls() {
         use std::io::Write;

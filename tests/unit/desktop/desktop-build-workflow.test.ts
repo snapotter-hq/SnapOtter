@@ -12,11 +12,14 @@ interface Step {
   run?: string;
   with?: Record<string, unknown>;
   env?: Record<string, string>;
+  "working-directory"?: string;
 }
 
 interface Job {
   permissions?: unknown;
   environment?: unknown;
+  "runs-on"?: string;
+  defaults?: { run?: { shell?: string } };
   steps: Step[];
 }
 
@@ -106,6 +109,7 @@ describe("desktop-build.yml", () => {
   // linux/bwrap is staged, not committed.
   it("stages bwrap before any cargo step", () => {
     for (const [name, job] of Object.entries(wf.jobs)) {
+      if (name === "windows-shell") continue;
       const firstCargo = job.steps.findIndex((s) =>
         /\bcargo (clippy|test|build)\b/u.test(s.run ?? ""),
       );
@@ -118,9 +122,19 @@ describe("desktop-build.yml", () => {
     }
   });
 
-  it("builds nothing with the fleet-test hooks", () => {
+  // Only the Windows job's tests and clippy (never a bundle) turn the hooks
+  // on, and every other job and every bundling step stays hook-free.
+  it("builds no bundle with the fleet-test hooks", () => {
     expect(runs).not.toContain("--fleet");
-    expect(runs).not.toContain("fleet-test");
+    for (const [name, job] of Object.entries(wf.jobs)) {
+      for (const step of job.steps) {
+        const run = step.run ?? "";
+        if (name !== "windows-shell") expect(run, `${name}: ${run}`).not.toContain("fleet-test");
+        if (/\b(tauri build|build-linux\.sh|build-windows\.ps1)\b/u.test(run)) {
+          expect(run).not.toContain("fleet-test");
+        }
+      }
+    }
   });
 
   it("cross-checks the shell's manifest verdicts against the reference verifier", () => {
@@ -148,5 +162,48 @@ describe("desktop-build.yml", () => {
     );
     const smoke = stepIndex(job, (s) => (s.run ?? "").includes("bwrap-boot-smoke.sh"));
     expect(install).toBeLessThan(smoke);
+  });
+
+  describe("windows-shell", () => {
+    const job = wf.jobs["windows-shell"];
+    const run = (step: Step) => step.run ?? "";
+    const find = (needle: string) => stepIndex(job, (s) => run(s).includes(needle));
+
+    it("runs on a Windows runner, in bash", () => {
+      expect(job["runs-on"]).toMatch(/^windows-/u);
+      expect(job.defaults?.run?.shell).toBe("bash");
+    });
+
+    it("lints and tests both feature sets, including backend::windows", () => {
+      const lint = job.steps[find("cargo clippy")].run ?? "";
+      expect(lint).toContain("cargo fmt --check");
+      expect(lint).toMatch(/cargo clippy --all-targets -- -D warnings/u);
+      expect(lint).toMatch(/cargo clippy --all-targets --features fleet-test -- -D warnings/u);
+      const tests = job.steps[find("cargo test")].run ?? "";
+      expect(tests).toMatch(/cargo test backend::windows(\n|$)/u);
+      expect(tests).toMatch(/cargo test --features fleet-test backend::windows(\n|$)/u);
+    });
+
+    it("stands in a launcher tar before any cargo step", () => {
+      const stage = find("apps/desktop/wsl-launcher/dist/launcher-rootfs.tar");
+      expect(stage).toBeLessThan(find("cargo fmt"));
+      expect(stage).toBeLessThan(find("cargo test"));
+      expect(stage).toBeLessThan(find("tauri build"));
+    });
+
+    it("builds the setup page before the NSIS bundle", () => {
+      expect(find("@snapotter/desktop build")).toBeLessThan(find("tauri build"));
+    });
+
+    it("builds the installer release-shaped and checks the binary and installer after", () => {
+      const build = job.steps[find("tauri build")];
+      expect(run(build)).toBe("pnpm tauri build");
+      expect(build["working-directory"]).toBe("apps/desktop");
+      expect(build.env).toBeUndefined();
+      const check = find("check-release-binary.sh");
+      expect(check).toBeGreaterThan(find("tauri build"));
+      expect(run(job.steps[check])).toContain("target/release/snapotter-desktop.exe");
+      expect(run(job.steps[check])).toMatch(/ls [^\n]*bundle\/nsis\/\*-setup\.exe/u);
+    });
   });
 });

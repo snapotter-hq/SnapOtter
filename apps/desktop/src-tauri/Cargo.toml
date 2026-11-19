@@ -50,6 +50,21 @@ socket2 = "0.6"
 libc = "0.2"
 signal-hook = "0.3"
 
+[target.'cfg(windows)'.dependencies]
+# Plan 5 (backend/windows): every Windows API the WSL backend calls.
+windows-sys = { version = "0.59", features = [
+  "Win32_Foundation",
+  "Win32_Networking_WinSock",
+  "Win32_Security",
+  "Win32_Storage_FileSystem",
+  "Win32_System_JobObjects",
+  "Win32_System_SystemInformation",
+  "Win32_System_Threading",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+] }
+winreg = "0.55"
+
 # The same versions Tauri's webview uses, for webview_bridge's drop handling.
 [target.'cfg(target_os = "linux")'.dependencies]
 gtk = "0.18"

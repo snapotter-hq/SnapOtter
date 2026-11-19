@@ -5776,6 +5776,9 @@ export const zhCN: TranslationKeys = {
       memoryManual: "如需自行更改，请在 {path} 的 [wsl2] 下设置 memory=，然后运行 wsl --shutdown。",
       memoryContinue: "不使用 OCR 和 AI，继续",
       checkAgain: "重新检查",
+      failedTitle: "WSL 设置未完成",
+      failedBody:
+        "SnapOtter 无法完成 WSL 设置。请重试。如果问题持续出现，请复制诊断信息并发送给我们。",
     },
     disk: {
       lowTitle: "磁盘空间不足",

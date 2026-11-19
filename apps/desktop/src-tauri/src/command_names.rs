@@ -12,4 +12,7 @@ pub const COMMANDS: &[&str] = &[
     "copy_diagnostics",
     "set_native_strings",
     "quit_app",
+    // Windows only (backend/windows/win/commands.rs); other OSes register
+    // no handler for it.
+    "wsl_memory_decline",
 ];

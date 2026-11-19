@@ -67,4 +67,10 @@ describe("Linux packaging", () => {
       expect(statSync(resolve(D, s)).mode & 0o111, s).not.toBe(0);
     }
   });
+
+  it("names the release NSIS installer SnapOtter-Setup-<ver>.exe and keeps the fleet name", () => {
+    const win = read("scripts/build-windows.ps1");
+    expect(win).toContain('"SnapOtter-Setup-$version.exe"');
+    expect(win).toContain('"SnapOtter-setup.exe"');
+  });
 });

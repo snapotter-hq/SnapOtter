@@ -6091,6 +6091,9 @@ export const vi: TranslationKeys = {
         "Để tự thay đổi, hãy đặt memory= trong mục [wsl2] của {path}, sau đó chạy wsl --shutdown.",
       memoryContinue: "Tiếp tục mà không có OCR và AI",
       checkAgain: "Kiểm tra lại",
+      failedTitle: "Chưa thiết lập xong WSL",
+      failedBody:
+        "SnapOtter không thể hoàn tất việc thiết lập WSL. Hãy thử lại. Nếu vẫn lặp lại, hãy sao chép thông tin chẩn đoán và gửi cho chúng tôi.",
     },
     disk: {
       lowTitle: "Không đủ dung lượng đĩa",

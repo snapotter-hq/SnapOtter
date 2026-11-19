@@ -136,11 +136,20 @@ pub fn run() {
     let app = tauri::Builder::default()
         // Must be first, so a second launch hands over before anything else
         // starts. Its arguments are not logged: they could hold anything.
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+        .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
             if let Some(w) = app.get_webview_window("main") {
                 let _ = w.unminimize();
                 let _ = w.show();
                 let _ = w.set_focus();
+            }
+            // Windows' RunOnce resume after a WSL install (Plan 5) found
+            // this shell already open: check the prerequisites again, as
+            // Retry does. A first launch from that entry is setup()'s
+            // (resume_setup).
+            if wants_resume(&args) {
+                if let Some(st) = app.try_state::<AppState>() {
+                    commands::send(&st, supervisor::Command::Retry);
+                }
             }
         }))
         .plugin(tauri_plugin_opener::init())
@@ -156,6 +165,8 @@ pub fn run() {
             commands::copy_diagnostics,
             commands::set_native_strings,
             commands::quit_app,
+            #[cfg(windows)]
+            crate::backend::windows::win::commands::wsl_memory_decline,
         ])
         .setup(|app| {
             setup(app.handle())?;
@@ -233,10 +244,20 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         log.line(marker);
     }
 
-    let backend = backend::create(BackendContext {
+    let ctx = BackendContext {
         root: root.clone(),
         resource_dir: app.path().resource_dir().ok(),
-    });
+    };
+    // Windows' own command (wsl_memory_decline) needs the same backend the
+    // supervisor drives.
+    #[cfg(windows)]
+    let backend: Result<_, backend::BackendError> = {
+        let (b, wsl) = backend::windows::win::backend::create(ctx);
+        app.manage(wsl);
+        Ok(b)
+    };
+    #[cfg(not(windows))]
+    let backend = backend::create(ctx);
     let source = keys::runtime_source();
     let cfg = config::load_or_create(&layout.shell_config());
 
@@ -370,6 +391,10 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         },
         focus_now: Box::new(window_focus_now),
     };
+    let resume_with = resume_setup(
+        &std::env::args().collect::<Vec<_>>(),
+        cfg.analytics_first_boot,
+    );
     let idle = idle::timing();
     log.line(&format!(
         "idle stop after {} s out of focus",
@@ -395,6 +420,15 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     std::thread::Builder::new()
         .name("supervisor".into())
         .spawn(move || Supervisor::new(parts).run())?;
+    if let Some(analytics) = resume_with {
+        // Queued before the supervisor reads its channel, and run() has
+        // reached NeedsSetup by then (StartSetup is ignored in any other
+        // state, so an installed runtime still just boots).
+        commands::send(
+            &app.state::<AppState>(),
+            supervisor::Command::StartSetup { analytics },
+        );
+    }
     Ok(())
 }
 
@@ -423,7 +457,16 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>) -> tauri::Result<()> {
     let namer = Arc::new(DownloadNamer::default());
     let pending: Arc<Mutex<HashMap<String, PathBuf>>> = Arc::default();
     let log_for_drops = log.clone();
-    let builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+    let builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()));
+    #[cfg(all(windows, feature = "fleet-test"))]
+    let builder = match crate::backend::windows::test_hooks::webview_debug_port() {
+        // additional_browser_args replaces wry's defaults, so repeat them.
+        Some(port) => builder.additional_browser_args(&format!(
+            "{WRY_DEFAULT_ARGS} --remote-debugging-port={port}"
+        )),
+        None => builder,
+    };
+    let builder = builder
         .title(keys::window_title())
         .inner_size(1280.0, 840.0)
         .min_inner_size(900.0, 600.0)
@@ -522,6 +565,24 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>) -> tauri::Result<()> {
     Ok(())
 }
 
+/// wry 0.57's WebView2 arguments (webview2/mod.rs `default_args`), which
+/// additional_browser_args replaces.
+#[cfg(all(windows, feature = "fleet-test"))]
+const WRY_DEFAULT_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection";
+
+/// Whether a second launch came from the RunOnce resume entry.
+fn wants_resume(args: &[String]) -> bool {
+    args.iter().skip(1).any(|a| a == "--resume-setup")
+}
+
+/// A first launch from the RunOnce entry (Windows' restart after a WSL
+/// install, Plan 5) carries on with the setup the user already started,
+/// with the analytics choice they made, instead of showing setup's first
+/// card again. None when there's nothing to carry on with.
+fn resume_setup(args: &[String], analytics_first_boot: Option<bool>) -> Option<bool> {
+    analytics_first_boot.filter(|_| wants_resume(args))
+}
+
 /// How long leave_for_app's script gets to take the window off the setup
 /// page before the window navigates instead.
 const LEAVE_FALLBACK: Duration = Duration::from_secs(4);
@@ -574,15 +635,50 @@ fn should_fall_back(
         && current.is_some_and(|u| is_bundled(u, dev_url) && u.fragment().is_none())
 }
 
-/// Supervisor's Hooks::focus_now. The Focused events are the source here;
-/// the Windows shell overrides this, since WebView2 swallows them.
+/// Windows: whether the foreground window is ours and not minimized. Only
+/// the top-level window can be foreground, never WebView2's child, so this
+/// holds while the page has focus too. A dialog the shell opened counts.
+#[cfg(windows)]
+fn window_in_front() -> bool {
+    use windows_sys::Win32::System::Threading::GetCurrentProcessId;
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        GetForegroundWindow, GetWindowThreadProcessId, IsIconic,
+    };
+    // SAFETY: plain Win32 queries; the HWND is only passed back to them.
+    unsafe {
+        let fg = GetForegroundWindow();
+        if fg.is_null() {
+            return false;
+        }
+        let mut pid = 0u32;
+        GetWindowThreadProcessId(fg, &mut pid);
+        pid == GetCurrentProcessId() && IsIconic(fg) == 0
+    }
+}
+
+/// Supervisor's Hooks::focus_now. Windows gets no reliable Focused event
+/// once WebView2 holds focus (tauri-runtime-wry drops the top-level
+/// window's own events and relies on WebView2's GotFocus, which doesn't
+/// fire on a restore or Alt+Tab back), so it asks the OS on every tick.
+#[cfg(windows)]
+fn window_focus_now() -> Option<bool> {
+    Some(window_in_front())
+}
+
+#[cfg(not(windows))]
 fn window_focus_now() -> Option<bool> {
     None
+}
+
+#[cfg(windows)]
+fn window_focused_at_start(_app: &AppHandle) -> bool {
+    window_in_front()
 }
 
 /// The window's real focus as the supervisor starts. Any later change
 /// arrives as a Focused event, so a window that never got focus starts the
 /// idle clock as away instead of waiting for a blur that never comes.
+#[cfg(not(windows))]
 fn window_focused_at_start(app: &AppHandle) -> bool {
     app.get_webview_window("main")
         .and_then(|w| w.is_focused().ok())
@@ -868,6 +964,26 @@ mod tests {
             decide_new_window(&u("http://localhost:5174/"), None, Some(&dev)),
             NewWindowAction::Ignore
         );
+    }
+
+    #[test]
+    fn only_the_resume_argument_asks_for_a_new_check() {
+        let args = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        assert!(wants_resume(&args(&["snapotter.exe", "--resume-setup"])));
+        assert!(!wants_resume(&args(&["snapotter.exe"])));
+        assert!(!wants_resume(&args(&["--resume-setup"])));
+        assert!(!wants_resume(&args(&["snapotter.exe", "--resume-setup=1"])));
+    }
+
+    #[test]
+    fn the_resume_launch_carries_on_only_with_a_started_setup() {
+        let args = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        let resume = args(&["snapotter.exe", "--resume-setup"]);
+        assert_eq!(resume_setup(&resume, Some(false)), Some(false));
+        assert_eq!(resume_setup(&resume, Some(true)), Some(true));
+        // Setup never started: the analytics choice is still to be made.
+        assert_eq!(resume_setup(&resume, None), None);
+        assert_eq!(resume_setup(&args(&["snapotter.exe"]), Some(true)), None);
     }
 
     #[test]

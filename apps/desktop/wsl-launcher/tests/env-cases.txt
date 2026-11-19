@@ -1,0 +1,38 @@
+# Environment lines boot.sh accepts on stdin, and the shell's encoder too.
+accept|SNAPOTTER_DESKTOP=1
+accept|SNAPOTTER_DESKTOP_TOKEN=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+accept|SNAPOTTER_INSTANCE_ID=2f1c9a8e-3b4d-4c5e-8f60-718293a4b5c6
+accept|SNAPOTTER_ANALYTICS_DEFAULT=off
+accept|SNAPOTTER_ANALYTICS_DEFAULT=
+accept|SNAPOTTER_HOST_FREE_DISK_GB=118.8
+accept|EMBEDDED_PG_PORT=15432
+accept|EMBEDDED_DB_PASSWORDS=1
+accept|AUTH_ENABLED=false
+accept|PORT=1349
+accept|HOST=127.0.0.1
+accept|NODE_ENV=production
+accept|WORKSPACE_PATH=/data/workspace
+accept|CONCURRENT_JOBS=3
+accept|MAX_WORKER_THREADS=4
+accept|AI_SESSION_IDLE_TIMEOUT=60
+accept|AI_SIDECAR_IDLE_TIMEOUT=60
+accept|AI_SIDECAR_IDLE_TIMEOUT=0
+accept|REDIS_MAXMEMORY=128mb
+accept|MALLOC_ARENA_MAX=2
+accept|NODE_OPTIONS=--max-old-space-size=1024
+# PUID and PGID would make entrypoint.sh edit /etc/passwd on a read-only root (spike A3).
+reject|PUID=1000
+reject|PGID=1000
+reject|PATH=/tmp/evil
+reject|LD_PRELOAD=/tmp/evil.so
+reject|SNAPOTTER_=1
+reject|snapotter_desktop=1
+reject|SNAPOTTER_DESKTOP_TOKEN=abc'def
+reject|SNAPOTTER_DESKTOP_TOKEN=abc def
+reject|SNAPOTTER_DESKTOP_TOKEN=$(id)
+reject|HOST=127.0.0.1;id
+reject|NODE_OPTIONS=--require=/tmp/evil.js
+reject|NODE_OPTIONS=--max-old-space-size=
+reject|NODE_OPTIONS=--max-old-space-size=10;id
+reject|NODE_OPTIONS=--max-old-space-size=1024 --inspect
+reject|NOEQUALS

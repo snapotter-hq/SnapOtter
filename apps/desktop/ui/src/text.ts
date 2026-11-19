@@ -109,3 +109,13 @@ export function failureCopy(
   if (code === "runtime_crashed") return { title: "crashedTitle", body: "body" };
   return { title: STAGE_TITLES[stage] ?? "title", body: "body" };
 }
+
+/**
+ * A WSL step of Windows setup failed, so the card shows desktop.windows
+ * copy instead of failure.prereqTitle, which names Linux's sandbox
+ * permission. Every code the Windows backend fails a prerequisite with
+ * starts with "wsl" (wsl_error, wsl_install_exit_*, wslconfig_*, ...).
+ */
+export function isWslSetupFailure(stage: string, code: string, relaunch = false): boolean {
+  return !relaunch && stage === "prereq" && code.startsWith("wsl");
+}

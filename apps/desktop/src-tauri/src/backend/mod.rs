@@ -19,6 +19,9 @@ use crate::manifest::{Artifact, Platform};
 #[cfg(target_os = "linux")]
 pub mod linux;
 
+// Not gated on Windows: its pure modules and their tests build everywhere.
+pub mod windows;
+
 #[cfg(test)]
 pub mod fake;
 
@@ -118,9 +121,15 @@ pub enum Prereq {
         current_bytes: u64,
         wanted_bytes: u64,
     },
+    /// Windows with an inbox or older WSL that needs `wsl --update` (Plan 5).
+    WslUpdate,
+    /// WSL was installed and Windows must restart before it works (Plan 5).
+    WslReboot,
     /// Only fixable outside the app. The UI shows the card for `code`:
     /// "sandbox_policy_missing" (Linux .deb), "unsupported_arch" (Linux on a
-    /// non-x86_64 host), and Plan 5's "missing_virt" and "unsupported_arm".
+    /// non-x86_64 host), and Plan 5's "missing_virt", "unsupported_arm",
+    /// "windows_too_old", "localhost_forwarding_off" and
+    /// "wsl_install_incomplete".
     Blocked { code: String },
 }
 
@@ -184,6 +193,11 @@ pub trait RuntimeHandle: Send {
     fn try_wait(&mut self) -> Result<Option<ExitStatus>, BackendError>;
     /// Ask the runtime to stop cleanly; force it after `grace`. Blocks.
     fn stop(&mut self, grace: Duration) -> Result<StopOutcome, BackendError>;
+    /// True when the backend's own writer caps runtime.log between lines, so
+    /// the supervisor's copy-then-truncate (LogCap) must stay out of it.
+    fn caps_its_own_log(&self) -> bool {
+        false
+    }
 }
 
 pub trait Backend: Send {
@@ -284,13 +298,19 @@ pub struct BackendContext {
     pub resource_dir: Option<PathBuf>,
 }
 
-/// The one backend for this build's OS. Plans 4 and 5 add their arm.
+/// The one backend for this build's OS. Plans 4 and 5 add their arm. On
+/// Windows the app calls `windows::win::backend::create` itself, since its
+/// Windows-only command needs a handle to the same backend.
 pub fn create(ctx: BackendContext) -> Result<Box<dyn Backend>, BackendError> {
     #[cfg(target_os = "linux")]
     {
         Ok(Box::new(linux::LinuxBackend::new(ctx)))
     }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(windows)]
+    {
+        Ok(windows::win::backend::create(ctx).0)
+    }
+    #[cfg(not(any(target_os = "linux", windows)))]
     {
         let _ = ctx;
         Err(BackendError::new(

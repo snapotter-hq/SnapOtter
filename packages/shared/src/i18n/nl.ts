@@ -6145,6 +6145,9 @@ export const nl: TranslationKeys = {
         "Wil je het zelf aanpassen? Stel memory= in onder [wsl2] in {path} en voer daarna wsl --shutdown uit.",
       memoryContinue: "Doorgaan zonder OCR en AI",
       checkAgain: "Opnieuw controleren",
+      failedTitle: "Het instellen van WSL is niet afgerond",
+      failedBody:
+        "SnapOtter kon het instellen van WSL niet afronden. Probeer het opnieuw. Blijft het gebeuren, kopieer dan de diagnose en stuur die naar ons.",
     },
     disk: {
       lowTitle: "Onvoldoende schijfruimte",

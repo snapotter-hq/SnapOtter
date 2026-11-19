@@ -12,7 +12,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use crate::backend::{
-    Backend, BootRequest, PrereqOutcome, PrereqStatus, RuntimeHandle, VerifiedArtifact,
+    Backend, BootRequest, Prereq, PrereqOutcome, PrereqStatus, RuntimeHandle, VerifiedArtifact,
 };
 use crate::config::{self, ShellConfig};
 use crate::diagnostics::{tail_lines, Scrubber, DRAWER_LINES};
@@ -517,7 +517,7 @@ impl Supervisor {
                         prereq,
                         declined: true,
                     }),
-                    Ok(PrereqOutcome::RebootRequired) => self.set(ShellState::RebootRequired),
+                    Ok(PrereqOutcome::RebootRequired) => self.set(after_reboot_required(prereq)),
                     Ok(PrereqOutcome::Failed { error_code }) => {
                         self.fail(FailedStage::Prereq, &error_code, "")
                     }
@@ -884,10 +884,13 @@ impl Supervisor {
             Ok(None) => {}
             Err(e) => self.log(&format!("try_wait: {e}")),
         }
-        match self.log_cap.check(&self.layout.runtime_log()) {
-            Ok(true) => self.log("runtime.log reached its cap; moved to runtime.log.earlier"),
-            Ok(false) => {}
-            Err(e) => self.log(&format!("capping runtime.log failed: {e}")),
+        let capped_by_backend = self.handle.as_ref().is_some_and(|h| h.caps_its_own_log());
+        if !capped_by_backend {
+            match self.log_cap.check(&self.layout.runtime_log()) {
+                Ok(true) => self.log("runtime.log reached its cap; moved to runtime.log.earlier"),
+                Ok(false) => {}
+                Err(e) => self.log(&format!("capping runtime.log failed: {e}")),
+            }
         }
         if self.watch_idle() {
             return;
@@ -982,6 +985,19 @@ impl Supervisor {
             )),
             Err(e) => self.log(&format!("stopping the runtime failed: {e}")),
         }
+    }
+}
+
+/// A WSL install or update that needs a restart shows Windows' restart card
+/// (with its "Restart now" button) straight away; any other prerequisite
+/// that wants a restart gets the generic restart screen.
+fn after_reboot_required(prereq: Prereq) -> ShellState {
+    match prereq {
+        Prereq::WslInstall | Prereq::WslUpdate => ShellState::NeedsPrereq {
+            prereq: Prereq::WslReboot,
+            declined: false,
+        },
+        _ => ShellState::RebootRequired,
     }
 }
 
@@ -1410,6 +1426,29 @@ mod tests {
     }
 
     #[test]
+    fn a_backend_that_caps_its_own_log_is_left_to_it() {
+        let r = rig(
+            |b| b.caps_its_own_log = true,
+            |c| c.installed_runtime = Some(V.into()),
+            false,
+        );
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        let log = Layout::new(r.dir.path().to_path_buf()).runtime_log();
+        let mut f = fs::OpenOptions::new().append(true).open(&log).unwrap();
+        std::io::Write::write_all(&mut f, &vec![b'x'; RUNTIME_LOG_MAX as usize + 1]).unwrap();
+        // A disk warning comes from a watch pass after the cap's turn in it.
+        *r.free_disk.lock().unwrap() = 4_000_000_000;
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while r.warned.lock().unwrap().is_empty() {
+            assert!(Instant::now() < deadline, "no watch pass ran");
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        assert!(!log.with_file_name("runtime.log.earlier").exists());
+        assert!(fs::metadata(&log).unwrap().len() > RUNTIME_LOG_MAX);
+        quit(&r);
+    }
+
+    #[test]
     fn the_setup_card_carries_the_saved_analytics_choice() {
         let fresh = rig(|_| {}, |_| {}, true);
         let setup = wait_for(&fresh, "setup", |s| {
@@ -1722,6 +1761,50 @@ mod tests {
             .iter()
             .any(|s| matches!(s, ShellState::DiskLow { .. })));
         quit(&r);
+    }
+
+    #[test]
+    fn a_wsl_install_that_needs_a_restart_shows_the_restart_card() {
+        for first in [Prereq::WslInstall, Prereq::WslUpdate] {
+            let r = rig(
+                |b| {
+                    *b.prereq.lock().unwrap() = PrereqStatus::Needs(first.clone());
+                    b.prereq_outcome = PrereqOutcome::RebootRequired;
+                },
+                |_| {},
+                true,
+            );
+            wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+            r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+            wait_for(&r, "prereq", |s| {
+                matches!(s, ShellState::NeedsPrereq { .. })
+            });
+            r.tx.send(Command::RunPrereq).unwrap();
+            wait_for(&r, "restart card", |s| {
+                *s == ShellState::NeedsPrereq {
+                    prereq: Prereq::WslReboot,
+                    declined: false,
+                }
+            });
+            assert!(!r
+                .states
+                .lock()
+                .unwrap()
+                .contains(&ShellState::RebootRequired));
+            quit(&r);
+        }
+    }
+
+    #[test]
+    fn other_restarts_get_the_generic_screen() {
+        assert_eq!(
+            after_reboot_required(Prereq::WslReboot),
+            ShellState::RebootRequired
+        );
+        assert_eq!(
+            after_reboot_required(Prereq::ApparmorPolicy),
+            ShellState::RebootRequired
+        );
     }
 
     #[test]

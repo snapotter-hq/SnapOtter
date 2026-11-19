@@ -6112,6 +6112,9 @@ export const sv: TranslationKeys = {
         "Om du vill ändra det själv anger du memory= under [wsl2] i {path} och kör sedan wsl --shutdown.",
       memoryContinue: "Fortsätt utan OCR och AI",
       checkAgain: "Kontrollera igen",
+      failedTitle: "Konfigurationen av WSL blev inte klar",
+      failedBody:
+        "SnapOtter kunde inte slutföra konfigurationen av WSL. Försök igen. Om det fortsätter, kopiera diagnostiken och skicka den till oss.",
     },
     disk: {
       lowTitle: "Inte tillräckligt med diskutrymme",

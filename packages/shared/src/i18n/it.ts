@@ -6143,6 +6143,9 @@ export const it: TranslationKeys = {
         "Per cambiarlo da solo, imposta memory= sotto [wsl2] in {path}, poi esegui wsl --shutdown.",
       memoryContinue: "Continua senza OCR e IA",
       checkAgain: "Controlla di nuovo",
+      failedTitle: "La configurazione di WSL non è stata completata",
+      failedBody:
+        "SnapOtter non è riuscito a completare la configurazione di WSL. Riprova. Se il problema continua, copia la diagnostica e inviacela.",
     },
     disk: {
       lowTitle: "Spazio su disco insufficiente",

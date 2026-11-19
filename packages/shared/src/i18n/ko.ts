@@ -6017,6 +6017,9 @@ export const ko: TranslationKeys = {
         "직접 바꾸려면 {path}의 [wsl2] 아래에 memory=를 설정한 후 wsl --shutdown을 실행하세요.",
       memoryContinue: "OCR 및 AI 없이 계속",
       checkAgain: "다시 확인",
+      failedTitle: "WSL 설정이 완료되지 않았습니다",
+      failedBody:
+        "SnapOtter가 WSL 설정을 완료하지 못했습니다. 다시 시도하세요. 계속 발생하면 진단 정보를 복사해서 보내 주세요.",
     },
     disk: {
       lowTitle: "디스크 공간이 부족합니다",

@@ -6053,6 +6053,9 @@ export const ar: TranslationKeys = {
       memoryManual: "لتغييره بنفسك، اضبط memory= تحت [wsl2] في {path}، ثم شغّل wsl --shutdown.",
       memoryContinue: "المتابعة بدون OCR والذكاء الاصطناعي",
       checkAgain: "التحقق مرة أخرى",
+      failedTitle: "لم يكتمل إعداد WSL",
+      failedBody:
+        "تعذّر على SnapOtter إكمال إعداد WSL. حاول مرة أخرى. إذا تكرر ذلك، انسخ معلومات التشخيص وأرسلها إلينا.",
     },
     disk: {
       lowTitle: "مساحة القرص غير كافية",
