@@ -1,0 +1,212 @@
+name: Desktop Runtime
+
+# Builds the desktop runtime artifacts from a released image digest. Manual
+# only. With publish off (the default) it builds, checks, boots the Linux
+# artifact read-only, signs with a throwaway key, and keeps the results as
+# workflow artifacts. With publish on, the publish job waits for the
+# publish-images approval, signs the manifest with the release key, verifies
+# it against the keys the shells embed, and uploads that version to Hugging
+# Face. AGENTS.md: dispatching with publish on needs the owner's yes for the
+# named version.
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_version:
+        description: Released image version, without a v (2.4.0)
+        required: true
+        type: string
+      revision:
+        description: Runtime revision for this image version (1 for its first export)
+        required: true
+        default: "1"
+        type: string
+      min_shell_version:
+        description: Oldest desktop shell version that may install this runtime
+        required: true
+        type: string
+      publish:
+        description: Sign with the release key and upload (waits for the publish-images approval)
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-runtime-${{ inputs.image_version }}-r${{ inputs.revision }}
+  cancel-in-progress: false
+
+jobs:
+  resolve:
+    name: Resolve the image digests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      runtime_version: ${{ steps.resolve.outputs.runtime_version }}
+      index_digest: ${{ steps.resolve.outputs.index_digest }}
+      amd64_digest: ${{ steps.resolve.outputs.amd64_digest }}
+      arm64_digest: ${{ steps.resolve.outputs.arm64_digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Resolve
+        id: resolve
+        env:
+          IMAGE_VERSION: ${{ inputs.image_version }}
+          REVISION: ${{ inputs.revision }}
+        run: bash docker/desktop/resolve-image.sh "$IMAGE_VERSION" "$REVISION" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build (${{ matrix.platform }})
+    needs: resolve
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-amd64
+            runner: ubuntu-latest
+          - platform: macos-arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    env:
+      PLATFORM: ${{ matrix.platform }}
+      RUNTIME_VERSION: ${{ needs.resolve.outputs.runtime_version }}
+      DIGEST: ${{ matrix.platform == 'linux-amd64' && needs.resolve.outputs.amd64_digest || needs.resolve.outputs.arm64_digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+          df -h /
+      - name: Build the kernel and initrd
+        if: matrix.platform == 'macos-arm64'
+        run: bash docker/desktop/build-kernel.sh "dist/${RUNTIME_VERSION}/kernel"
+      - name: Build the runtime
+        run: bash docker/desktop/build-runtime.sh "$PLATFORM" "docker.io/snapotter/snapotter@${DIGEST}" "$RUNTIME_VERSION" dist
+      - name: Check the artifacts
+        run: bash docker/desktop/check-runtime.sh "$PLATFORM" "dist/${RUNTIME_VERSION}"
+      - name: Boot the Linux runtime read-only
+        if: matrix.platform == 'linux-amd64'
+        run: bash docker/desktop/smoke-import-boot.sh "dist/${RUNTIME_VERSION}" "$GITHUB_WORKSPACE"
+      - name: Keep the artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: runtime-${{ matrix.platform }}
+          path: |
+            dist/${{ needs.resolve.outputs.runtime_version }}/snapotter-runtime-*
+            dist/${{ needs.resolve.outputs.runtime_version }}/parts-*.json
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+
+  manifest:
+    name: Manifest and test signature
+    needs: [resolve, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      RUNTIME_VERSION: ${{ needs.resolve.outputs.runtime_version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Fetch the artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: runtime-*
+          merge-multiple: true
+          path: dist/${{ needs.resolve.outputs.runtime_version }}
+      - name: Build the manifest
+        env:
+          IMAGE_VERSION: ${{ inputs.image_version }}
+          REVISION: ${{ inputs.revision }}
+          INDEX_DIGEST: ${{ needs.resolve.outputs.index_digest }}
+          MIN_SHELL_VERSION: ${{ inputs.min_shell_version }}
+        run: |
+          node scripts/desktop/runtime-manifest.mjs build --dir "dist/${RUNTIME_VERSION}" \
+            --image-version "$IMAGE_VERSION" --revision "$REVISION" --image docker.io/snapotter/snapotter \
+            --index-digest "$INDEX_DIGEST" --min-shell-version "$MIN_SHELL_VERSION" --source-revision "$GITHUB_SHA"
+          node scripts/desktop/runtime-manifest.mjs check --dir "dist/${RUNTIME_VERSION}" --require-all-platforms
+      - name: Sign with a throwaway key and verify
+        run: sh docker/desktop/test-sign.sh "dist/${RUNTIME_VERSION}"
+      - name: Keep the manifest
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: runtime-manifest
+          path: dist/${{ needs.resolve.outputs.runtime_version }}/runtime-manifest.json
+          retention-days: 7
+          if-no-files-found: error
+
+  # The only job that holds the release key or the Hugging Face token.
+  # tests/unit/infra/release-publish-gate.test.ts pins its gate.
+  publish:
+    name: Sign and upload (owner approval)
+    needs: [resolve, manifest]
+    if: inputs.publish
+    environment: publish-images
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    concurrency:
+      group: snapotter-desktop-runtime-publish
+      cancel-in-progress: false
+    env:
+      RUNTIME_VERSION: ${{ needs.resolve.outputs.runtime_version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11.14"
+      - name: Fetch the artifacts and the manifest
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: runtime-*
+          merge-multiple: true
+          path: dist/${{ needs.resolve.outputs.runtime_version }}
+      # npm ci checks every tarball against the lockfile's integrity hash, so
+      # the code that reads the release key is the code that was reviewed.
+      - name: Install the lockfile's Tauri signer
+        run: npm ci --prefix docker/desktop/signer --ignore-scripts --no-audit --no-fund
+      - name: Sign with the release key
+        env:
+          TAURI_CLI: ${{ github.workspace }}/docker/desktop/signer/node_modules/.bin/tauri
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.DESKTOP_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.DESKTOP_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: sh docker/desktop/sign-manifest.sh "dist/${RUNTIME_VERSION}"
+      # The keys the shells embed, so a signature that passes here is one every
+      # installed shell accepts.
+      - name: Verify against the shipped release keys
+        run: |
+          current=$(jq -er .current docker/desktop/release-keys.json)
+          next=$(jq -er .next docker/desktop/release-keys.json)
+          for platform in linux-amd64 macos-arm64; do
+            node scripts/desktop/verify-runtime.mjs --base dist --runtime-version "$RUNTIME_VERSION" \
+              --pubkey "$current" --pubkey "$next" --platform "$platform"
+          done
+      - name: Install the hash-locked Hugging Face client
+        run: |
+          python -m venv /tmp/hf-release-venv
+          /tmp/hf-release-venv/bin/python -m pip install \
+            --disable-pip-version-check --require-hashes --no-deps --only-binary=:all: \
+            --requirement docker/hf-release-requirements.txt
+      - name: Upload, refusing to replace an existing version
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: /tmp/hf-release-venv/bin/python -I docker/desktop/upload-runtime.py "dist/${RUNTIME_VERSION}"

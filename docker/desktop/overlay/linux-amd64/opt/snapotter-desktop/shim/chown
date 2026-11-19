@@ -1,0 +1,5 @@
+#!/bin/sh
+# Single-UID shim for the Linux sandbox (spike A6). Every file in the sandbox
+# already belongs to its one mapped UID, and a real chown to another account
+# fails there, so do nothing.
+exit 0
