@@ -72,6 +72,19 @@ pub fn replace_location_script(url: &Url) -> String {
     format!("window.location.replace({quoted})")
 }
 
+/// Turns off the page's "Leave this page?" prompt for the rest of its life:
+/// a capturing listener stops every other beforeunload listener, and the
+/// event can no longer ask for the prompt even if one runs first. Only for
+/// a page the shell is taking away on purpose (an idle stop): the editor
+/// keeps its own recovery copy, and WebKitGTK and WebView2 would otherwise
+/// leave the window stuck on the prompt while the runtime stops under it.
+const NO_LEAVE_PROMPT: &str = r#"(()=>{try{window.onbeforeunload=null;window.addEventListener("beforeunload",e=>e.stopImmediatePropagation(),true);const p=window.BeforeUnloadEvent&&BeforeUnloadEvent.prototype;if(p){Object.defineProperty(p,"preventDefault",{value(){},configurable:true});Object.defineProperty(p,"returnValue",{get(){return ""},set(){},configurable:true});}}catch(_){}})();"#;
+
+/// replace_location_script without the page's leave prompt.
+pub fn leave_without_prompt_script(url: &Url) -> String {
+    format!("{NO_LEAVE_PROMPT}{}", replace_location_script(url))
+}
+
 /// Stem bytes kept from a long name. With an extension of at most
 /// `MAX_EXTENSION_BYTES` the result stays inside the 255-byte name limit of
 /// ext4, APFS and NTFS, with room for a " (n)" suffix.
@@ -378,6 +391,22 @@ mod tests {
             namer.reserve(dir.path(), "archive"),
             dir.path().join("archive")
         );
+    }
+
+    #[test]
+    fn the_idle_leave_script_drops_the_leave_prompt_before_it_navigates() {
+        let url = u("tauri://localhost/index.html");
+        let js = leave_without_prompt_script(&url);
+        assert!(js.ends_with(&replace_location_script(&url)), "{js}");
+        let (patch, _) = js.split_once("window.location.replace").unwrap();
+        for part in [
+            "onbeforeunload=null",
+            "stopImmediatePropagation(),true",
+            "\"preventDefault\"",
+            "\"returnValue\"",
+        ] {
+            assert!(patch.contains(part), "{part}: {patch}");
+        }
     }
 
     #[test]
