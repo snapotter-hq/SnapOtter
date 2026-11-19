@@ -5979,6 +5979,10 @@ export const ja: TranslationKeys = {
     notes: {
       wslDistro:
         "SnapOtter は Windows Terminal とエクスプローラーに SnapOtter という名前の Linux ディストリビューションとして表示されます。これは想定どおりです。ファイルが保存されているので、削除しないでください。",
+      aiOnCpu:
+        "Mac では AI ツールはプロセッサーで動作するため、グラフィックカードより処理が遅くなります。",
+      timeMachine:
+        "SnapOtter の VM フォルダーは Time Machine の対象から除外されているため、ライブラリもバックアップされません。残しておきたいものはダウンロードしてください。",
     },
     steps: {
       check: "システムチェック",

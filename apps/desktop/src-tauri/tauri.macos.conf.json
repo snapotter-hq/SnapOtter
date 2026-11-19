@@ -1,0 +1,24 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "targets": ["app", "dmg"],
+    "externalBin": ["binaries/vfkit", "binaries/gvproxy"],
+    "icon": ["icons/icon.icns", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.png"],
+    "resources": {
+      "licenses/vfkit-LICENSE": "licenses/vfkit-LICENSE",
+      "licenses/gvproxy-LICENSE": "licenses/gvproxy-LICENSE"
+    },
+    "macOS": {
+      "minimumSystemVersion": "14.0",
+      "signingIdentity": "-",
+      "hardenedRuntime": true,
+      "entitlements": "macos/Entitlements.plist",
+      "dmg": {
+        "background": "macos/dmg-background.tiff",
+        "windowSize": { "width": 660, "height": 440 },
+        "appPosition": { "x": 180, "y": 220 },
+        "applicationFolderPosition": { "x": 480, "y": 220 }
+      }
+    }
+  }
+}

@@ -5693,6 +5693,9 @@ export const zhCN: TranslationKeys = {
     notes: {
       wslDistro:
         "SnapOtter 会在 Windows Terminal 和文件资源管理器中显示为名为 SnapOtter 的 Linux 发行版。这是正常的。请保留它：它存放着你的文件。",
+      aiOnCpu: "在 Mac 上，AI 工具在处理器上运行，因此比在显卡上慢。",
+      timeMachine:
+        "SnapOtter 的 VM 文件夹已从 Time Machine 中排除，因此你的资料库也不会被备份。请下载你想保留的内容。",
     },
     steps: {
       check: "系统检查",

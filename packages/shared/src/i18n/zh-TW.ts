@@ -5695,6 +5695,9 @@ export const zhTW: TranslationKeys = {
     notes: {
       wslDistro:
         "SnapOtter 會在 Windows Terminal 和檔案總管中顯示為名為 SnapOtter 的 Linux 發行版。這是正常的。請保留它：它存放著您的檔案。",
+      aiOnCpu: "在 Mac 上，AI 工具會在處理器上執行，因此比在顯示卡上慢。",
+      timeMachine:
+        "SnapOtter 的 VM 資料夾已從 Time Machine 排除，因此您的資料庫也不會備份。請下載您想保留的內容。",
     },
     steps: {
       check: "系統檢查",

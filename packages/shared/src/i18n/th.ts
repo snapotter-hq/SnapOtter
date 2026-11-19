@@ -5921,6 +5921,9 @@ export const th: TranslationKeys = {
     notes: {
       wslDistro:
         "SnapOtter จะแสดงเป็น Linux ดิสทริบิวชันชื่อ SnapOtter ใน Windows Terminal และตัวสำรวจไฟล์ ซึ่งเป็นเรื่องปกติ อย่าลบออก เพราะเก็บไฟล์ของคุณไว้",
+      aiOnCpu: "บน Mac เครื่องมือ AI ทำงานบนโปรเซสเซอร์ จึงช้ากว่าการทำงานบนการ์ดจอ",
+      timeMachine:
+        "โฟลเดอร์ VM ของ SnapOtter ถูกยกเว้นจาก Time Machine คลังของคุณจึงไม่ถูกสำรองข้อมูลด้วย ดาวน์โหลดสิ่งที่คุณต้องการเก็บไว้",
     },
     steps: {
       check: "ตรวจสอบระบบ",

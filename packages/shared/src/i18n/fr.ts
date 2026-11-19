@@ -6075,6 +6075,10 @@ export const fr: TranslationKeys = {
     notes: {
       wslDistro:
         "SnapOtter apparaît comme une distribution Linux nommée SnapOtter dans Windows Terminal et dans l'Explorateur de fichiers. C'est normal. Laissez-la en place : elle contient vos fichiers.",
+      aiOnCpu:
+        "Sur un Mac, les outils d'IA s'exécutent sur le processeur, ils sont donc plus lents que sur une carte graphique.",
+      timeMachine:
+        "Le dossier de la machine virtuelle de SnapOtter est exclu de Time Machine, donc votre bibliothèque n'est pas sauvegardée non plus. Téléchargez tout ce que vous voulez garder.",
     },
     steps: {
       check: "Vérification du système",

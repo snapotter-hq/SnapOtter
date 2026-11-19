@@ -6025,6 +6025,10 @@ export const sv: TranslationKeys = {
     notes: {
       wslDistro:
         "SnapOtter visas som en Linux-distribution med namnet SnapOtter i Windows Terminal och Utforskaren. Det är väntat. Låt den vara kvar: den innehåller dina filer.",
+      aiOnCpu:
+        "På en Mac körs AI-verktygen på processorn, så de är långsammare än på ett grafikkort.",
+      timeMachine:
+        "SnapOtters VM-mapp är undantagen från Time Machine, så ditt bibliotek säkerhetskopieras inte heller. Ladda ner allt du vill behålla.",
     },
     steps: {
       check: "Systemkontroll",

@@ -6033,6 +6033,10 @@ export const tr: TranslationKeys = {
     notes: {
       wslDistro:
         "SnapOtter, Windows Terminal'de ve Dosya Gezgini'nde SnapOtter adlı bir Linux dağıtımı olarak görünür. Bu beklenen bir durumdur. Kaldırmayın: dosyalarınızı tutar.",
+      aiOnCpu:
+        "Mac'te yapay zekâ araçları işlemcide çalışır, bu yüzden ekran kartına göre daha yavaştır.",
+      timeMachine:
+        "SnapOtter'ın VM klasörü Time Machine'den hariç tutulur, bu yüzden kitaplığınız da yedeklenmez. Saklamak istediğiniz her şeyi indirin.",
     },
     steps: {
       check: "Sistem denetimi",

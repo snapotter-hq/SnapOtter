@@ -22,6 +22,9 @@ pub mod linux;
 // Not gated on Windows: its pure modules and their tests build everywhere.
 pub mod windows;
 
+#[cfg(target_os = "macos")]
+pub mod macos;
+
 #[cfg(test)]
 pub mod fake;
 
@@ -310,7 +313,11 @@ pub fn create(ctx: BackendContext) -> Result<Box<dyn Backend>, BackendError> {
     {
         Ok(windows::win::backend::create(ctx).0)
     }
-    #[cfg(not(any(target_os = "linux", windows)))]
+    #[cfg(target_os = "macos")]
+    {
+        Ok(Box::new(macos::adapter::MacBackend::new(ctx)?))
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
     {
         let _ = ctx;
         Err(BackendError::new(

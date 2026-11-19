@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- vfkit calls Virtualization.framework. Unrestricted: no provisioning profile.
+	     No com.apple.vm.networking (restricted, and gvproxy needs no bridge) and no
+	     com.apple.security.network.client (only meaningful in the App Sandbox). -->
+	<key>com.apple.security.virtualization</key>
+	<true/>
+</dict>
+</plist>

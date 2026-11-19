@@ -5931,6 +5931,9 @@ export const ko: TranslationKeys = {
     notes: {
       wslDistro:
         "SnapOtter는 Windows Terminal과 파일 탐색기에 SnapOtter라는 이름의 Linux 배포판으로 표시됩니다. 정상입니다. 파일이 들어 있으니 삭제하지 마세요.",
+      aiOnCpu: "Mac에서는 AI 도구가 프로세서에서 실행되므로 그래픽 카드보다 느립니다.",
+      timeMachine:
+        "SnapOtter의 VM 폴더는 Time Machine에서 제외되므로 라이브러리도 백업되지 않습니다. 보관하려는 항목은 다운로드하세요.",
     },
     steps: {
       check: "시스템 점검",

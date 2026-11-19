@@ -6026,6 +6026,9 @@ export const id: TranslationKeys = {
     notes: {
       wslDistro:
         "SnapOtter muncul sebagai distribusi Linux bernama SnapOtter di Windows Terminal dan File Explorer. Itu memang seharusnya. Biarkan tetap ada: distribusi itu menyimpan file Anda.",
+      aiOnCpu: "Di Mac, alat AI berjalan di prosesor, jadi lebih lambat daripada di kartu grafis.",
+      timeMachine:
+        "Folder VM SnapOtter dikecualikan dari Time Machine, jadi pustaka Anda juga tidak dicadangkan. Unduh apa pun yang ingin Anda simpan.",
     },
     steps: {
       check: "Pemeriksaan sistem",

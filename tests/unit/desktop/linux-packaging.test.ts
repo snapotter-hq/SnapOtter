@@ -73,4 +73,10 @@ describe("Linux packaging", () => {
     expect(win).toContain('"SnapOtter-Setup-$version.exe"');
     expect(win).toContain('"SnapOtter-setup.exe"');
   });
+
+  it("names the release .dmg SnapOtter-<ver>.dmg, with no arch suffix", () => {
+    const mac = read("scripts/build-macos.sh");
+    expect(mac).toContain("NAME=SnapOtter-$VERSION.dmg");
+    expect(mac).toContain("NAME=SnapOtter-$VERSION-fleet.dmg");
+  });
 });

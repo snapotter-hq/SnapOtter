@@ -3,3 +3,6 @@
 /src-tauri/gen/
 /src-tauri/linux/bwrap
 /dist-linux/
+/dist-macos/
+# vfkit and gvproxy, fetched by scripts/fetch-macos-sidecars.sh
+/src-tauri/binaries/

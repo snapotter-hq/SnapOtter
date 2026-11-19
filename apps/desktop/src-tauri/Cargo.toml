@@ -15,6 +15,12 @@ path = "src/lib.rs"
 name = "snapotter-desktop"
 path = "src/main.rs"
 
+# Fleet-test CLI for the macOS VM (Plan 4). Tauri never bundles it.
+[[bin]]
+name = "vmctl"
+path = "src/bin/vmctl.rs"
+required-features = ["fleet-test"]
+
 [features]
 default = []
 # Fleet-only overrides (plan §1.5). Release builds never enable it: build.rs
@@ -28,6 +34,7 @@ serde_json = "1"
 base64 = "0.22"
 
 [dependencies]
+anyhow = "1"
 tauri = { version = "2.12", features = [] }
 tauri-plugin-opener = "2"
 tauri-plugin-single-instance = "2"

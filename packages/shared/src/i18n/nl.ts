@@ -6056,6 +6056,10 @@ export const nl: TranslationKeys = {
     notes: {
       wslDistro:
         "SnapOtter verschijnt in Windows Terminal en Verkenner als een Linux-distributie met de naam SnapOtter. Dat is de bedoeling. Laat hem staan: hij bevat je bestanden.",
+      aiOnCpu:
+        "Op een Mac draaien AI-tools op de processor, dus ze zijn trager dan op een grafische kaart.",
+      timeMachine:
+        "De VM-map van SnapOtter is uitgesloten van Time Machine, dus ook je bibliotheek wordt niet geback-upt. Download alles wat je wilt bewaren.",
     },
     steps: {
       check: "Systeemcontrole",

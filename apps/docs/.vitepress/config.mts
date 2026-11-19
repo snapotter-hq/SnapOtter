@@ -392,6 +392,7 @@ function buildBaseTheme() {
           { text: "Deployment", link: "/guide/deployment" },
           { text: "SnapOtter for Linux", link: "/guide/desktop-linux" },
           { text: "SnapOtter for Windows", link: "/guide/desktop-windows" },
+          { text: "SnapOtter for Mac", link: "/guide/desktop-macos" },
           { text: "Security & Hardening", link: "/guide/security" },
           { text: "Account Recovery", link: "/guide/account-recovery" },
           { text: "What SnapOtter collects", link: "/guide/telemetry" },

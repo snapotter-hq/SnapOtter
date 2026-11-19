@@ -5946,6 +5946,10 @@ export const en = {
     notes: {
       wslDistro:
         "SnapOtter shows up as a Linux distribution named SnapOtter in Windows Terminal and File Explorer. That's expected. Leave it in place: it holds your files.",
+      aiOnCpu:
+        "On a Mac, AI tools run on the processor, so they're slower than on a graphics card.",
+      timeMachine:
+        "SnapOtter's VM folder is excluded from Time Machine, so your library isn't backed up either. Download anything you want to keep.",
     },
     steps: {
       check: "System check",

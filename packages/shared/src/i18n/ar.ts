@@ -5968,6 +5968,10 @@ export const ar: TranslationKeys = {
     notes: {
       wslDistro:
         "يظهر SnapOtter كتوزيعة Linux باسم SnapOtter في Windows Terminal ومستكشف الملفات. هذا متوقع. اتركها في مكانها: فهي تحتوي على ملفاتك.",
+      aiOnCpu:
+        "على جهاز Mac، تعمل أدوات الذكاء الاصطناعي على المعالج، لذا فهي أبطأ مما هي عليه على بطاقة الرسومات.",
+      timeMachine:
+        "مجلد الجهاز الافتراضي الخاص بـ SnapOtter مستثنى من Time Machine، لذا لا يتم نسخ مكتبتك احتياطيًا أيضًا. نزّل أي شيء تريد الاحتفاظ به.",
     },
     steps: {
       check: "فحص النظام",
