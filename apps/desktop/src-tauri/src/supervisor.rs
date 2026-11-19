@@ -538,7 +538,14 @@ impl Supervisor {
                     (self.hooks.open_app)(p.app, s);
                 }
             }
-            Command::Focus(focused) => self.focus_changed(focused),
+            // Where the OS can say (focus_now), an event only prompts a
+            // fresh look: WebView2 sends Focused(true) when the page takes
+            // focus inside a window that is still behind another one.
+            Command::Focus(focused) => match (self.hooks.focus_now)() {
+                Some(real) if real != self.idle.focused() => self.focus_changed(real),
+                Some(_) => {}
+                None => self.focus_changed(focused),
+            },
             Command::Quit { .. } => {}
         }
     }
@@ -2122,6 +2129,17 @@ mod tests {
         r.states.lock().unwrap().clear();
         *r.window_focus.lock().unwrap() = Some(true);
         wait_for(&r, "ready again", |s| *s == ShellState::Ready);
+        quit(&r);
+    }
+
+    #[test]
+    fn a_focus_event_the_os_contradicts_does_not_wake() {
+        let r = paused_rig();
+        *r.window_focus.lock().unwrap() = Some(false);
+        r.tx.send(Command::Focus(true)).unwrap();
+        std::thread::sleep(Duration::from_millis(300));
+        assert_eq!(r.states.lock().unwrap().last(), Some(&ShellState::Paused));
+        assert_eq!(r.calls.lock().unwrap().stops, 1);
         quit(&r);
     }
 
