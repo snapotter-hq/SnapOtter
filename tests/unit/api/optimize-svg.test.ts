@@ -157,6 +157,9 @@ describe("optimize-svg", () => {
   });
 
   it("keeps the event loop responsive while svgo runs", { timeout: 60_000 }, async () => {
+    // Build the input before the ticker starts: generating 3 MB of path data is
+    // main-thread work of the test's own and must not count as an svgo stall.
+    const input = bigSvg(3 * 1024 * 1024);
     let worstGapMs = 0;
     let last = performance.now();
     const ticker = setInterval(() => {
@@ -166,7 +169,7 @@ describe("optimize-svg", () => {
     }, 10);
     try {
       // Synchronous svgo on 3 MB of path data holds the loop for about a second.
-      await optimizeSvgBuffer(bigSvg(3 * 1024 * 1024), DEFAULTS, "big.svg");
+      await optimizeSvgBuffer(input, DEFAULTS, "big.svg");
       // Blocking work finishes before any timer runs, so let the ticker fire once
       // to record the stall; the 1 ms timeout is due after it.
       await new Promise((resolve) => setTimeout(resolve, 1));
