@@ -1,7 +1,7 @@
 ---
 description: "完整的 REST API 参考。工具端点、批处理、流水线、文件库、身份验证、团队以及管理操作。"
-i18n_output_hash: 427061b4f171
-i18n_source_hash: 641c3969deac
+i18n_output_hash: 5524682fe1a5
+i18n_source_hash: 6c06af2e5547
 i18n_provenance: human
 ---
 
@@ -149,7 +149,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 
 ### 转换预设 {#conversion-presets}
 
-共享目录包含 83 个专用的转换预设端点，例如 `jpg-to-png`、`mov-to-mp4`、`m4a-to-mp3`、`pdf-to-jpg` 和 `excel-to-csv`。预设是一等的工具路由：
+共享目录包含 121 个专用的转换预设端点，例如 `jpg-to-png`、`mov-to-mp4`、`m4a-to-mp3`、`pdf-to-jpg` 和 `excel-to-csv`。预设是一等的工具路由：
 
 `POST /api/v1/tools/<section>/<presetId>`
 
@@ -172,6 +172,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 | 工具 ID | 名称 | 主要设置 |
 |---------|------|-------------|
 | `optimize-for-web` | 网页优化 | `format`（webp/jpeg/avif/png）、`quality`、`maxWidth`、`maxHeight`、`progressive`、`stripMetadata` |
+| `optimize-svg` | SVG 优化 | `precision`（0-8）、`multipass`（bool）、`removeMetadata`（bool）、`pretty`（bool） |
 | `strip-metadata` | 去除元数据 | - |
 | `edit-metadata` | 编辑元数据 | `title`、`description`、`author`、`copyright`、`keywords`、`gps`（lat/lon）、`dateTime` |
 | `bulk-rename` | 批量重命名 | `pattern`（支持 `{n}`、`{date}`、`{original}`）、`startIndex`、`padding` |
@@ -342,7 +343,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 | `linearize-pdf` | 网页优化 PDF | -（线性化以便快速网页查看） |
 | `grayscale-pdf` | PDF 灰度化 | - |
 | `pdfa-convert` | PDF/A 转换 | -（归档级 PDF/A-2） |
-| `crop-pdf` | 裁剪 PDF | `margin`（0-2000 点） |
+| `crop-pdf` | 裁剪 PDF | `mode`（uniform/sides/region）, `margin`（0-2000 点）, `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | 调整 PDF 页面尺寸 | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
 | `nup-pdf` | N-up PDF | `perSheet`（2/3/4/8/9/12/16） |
 | `booklet-pdf` | 小册子 PDF | `perSheet`（2/4/6/8） |
@@ -391,6 +392,10 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 | `proportion-calculator` | 比例计算器 | `a`、`b`、`c`、`mode`（direct/inverse）。JSON 请求体，无需上传文件；返回缺失的值。 |
 | `base64` | Base64 编码 / 解码 | `text`、`mode`（encode/decode）、`urlSafe`（bool）。JSON 请求体，无需上传文件；返回转换后的文本。 |
 | `excel-to-csv` | Excel 转 CSV | 由 `convert-spreadsheet` 支撑的专用转换预设 |
+| `otf-to-ttf` | OTF 转 TTF | 由 `convert-font` 支撑的专用转换预设 |
+| `woff-to-ttf` | WOFF 转 TTF | 由 `convert-font` 支撑的专用转换预设 |
+| `woff2-to-ttf` | WOFF2 转 TTF | 由 `convert-font` 支撑的专用转换预设 |
+| `ttf-to-woff2` | TTF 转 WOFF2 | 由 `convert-font` 支撑的专用转换预设 |
 | `create-zip` | 创建 ZIP | -（多文件，2-50 个文件） |
 | `extract-zip` | 解压 ZIP | -（已做 ZIP 炸弹防护） |
 
@@ -466,7 +471,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/html-to-image \
 
 `ocr-pdf` 工具支持此通用 `/batch` 路由。
 
-```bash
+```bash example
 curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
@@ -481,7 +486,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
 
 ### 执行流水线 {#execute-a-pipeline}
 
-```bash
+```bash example
 # Single file
 curl -X POST http://localhost:1349/api/v1/pipeline/execute \
   -H "Authorization: Bearer <token>" \

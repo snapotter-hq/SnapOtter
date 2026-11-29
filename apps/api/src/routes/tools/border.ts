@@ -4,7 +4,11 @@ import sharp from "sharp";
 import { z } from "zod";
 import { isAnimated, isMultiPageTiff, runPerFrame } from "../../lib/animated-image.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
-import { outputFormatFor, resolveOutputFormat } from "../../lib/output-format.js";
+import {
+  inputOutputFormat,
+  outputFormatFor,
+  resolveOutputFormat,
+} from "../../lib/output-format.js";
 import { createToolRoute } from "../tool-factory.js";
 
 const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
@@ -35,6 +39,7 @@ export function registerBorder(app: FastifyInstance) {
   createToolRoute(app, {
     toolId: "border",
     settingsSchema,
+    outputFormat: inputOutputFormat,
     process: withImageEncodeContext<z.infer<typeof settingsSchema>>(
       "Image border failed",
       (s) => (s?.shadow ? "shadow" : "border"),
@@ -59,7 +64,7 @@ export function registerBorder(app: FastifyInstance) {
         // Rounded corners and shadows composite over the canvas, and a composite
         // lands on the first frame only, so animation is handled a frame at a
         // time (#1083, #3067).
-        const core = async (source: Buffer): Promise<Buffer> => {
+        const core = async (source: Buffer, format = useFormat): Promise<Buffer> => {
           let buf = source;
 
           // Both steps below name PNG so the colour they paint is not re-encoded in
@@ -178,7 +183,7 @@ export function registerBorder(app: FastifyInstance) {
               .toBuffer();
           }
 
-          return await sharp(buf).toFormat(useFormat.format, useFormat.encoderOptions).toBuffer();
+          return await sharp(buf).toFormat(format.format, format.encoderOptions).toBuffer();
         };
 
         let buffer: Buffer;

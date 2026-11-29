@@ -179,12 +179,6 @@ export const sv: TranslationKeys = {
     discoverySourceLabel: "Hur hörde du talas om oss?",
     optionalHint: "(valfritt)",
     continueLabel: "Fortsätt",
-    analyticsConsentTitle: "Skicka anonym användningsstatistik och kraschrapporter?",
-    analyticsConsentBody: "Dina filer skickas aldrig. Du kan ändra detta senare i Inställningar.",
-    analyticsConsentLearnMore: "Se vad som skickas",
-    analyticsConsentYes: "Skicka",
-    analyticsConsentNo: "Skicka inte",
-    analyticsConsentSaveFailed: "Det gick inte att spara ditt val. Försök igen.",
   },
   categories: {
     essentials: "Grundläggande",
@@ -675,9 +669,41 @@ export const sv: TranslationKeys = {
       name: "AIFF till M4A",
       description: "Konvertera AIFF till M4A online. Snabbt, gratis och privat.",
     },
+    "srt-to-vtt": {
+      name: "SRT till VTT",
+      description: "Konvertera SRT till VTT online. Snabbt, gratis och privat.",
+    },
+    "vtt-to-srt": {
+      name: "VTT till SRT",
+      description: "Konvertera VTT till SRT online. Snabbt, gratis och privat.",
+    },
+    "ass-to-srt": {
+      name: "ASS till SRT",
+      description: "Konvertera ASS till SRT online. Snabbt, gratis och privat.",
+    },
+    "srt-to-ass": {
+      name: "SRT till ASS",
+      description: "Konvertera SRT till ASS online. Snabbt, gratis och privat.",
+    },
     "excel-to-csv": {
       name: "Excel till CSV",
       description: "Konvertera Excel till CSV online. Snabbt, gratis och privat.",
+    },
+    "otf-to-ttf": {
+      name: "OTF till TTF",
+      description: "Konvertera OTF till TTF online. Snabbt, gratis och privat.",
+    },
+    "woff-to-ttf": {
+      name: "WOFF till TTF",
+      description: "Konvertera WOFF till TTF online. Snabbt, gratis och privat.",
+    },
+    "woff2-to-ttf": {
+      name: "WOFF2 till TTF",
+      description: "Konvertera WOFF2 till TTF online. Snabbt, gratis och privat.",
+    },
+    "ttf-to-woff2": {
+      name: "TTF till WOFF2",
+      description: "Konvertera TTF till WOFF2 online. Snabbt, gratis och privat.",
     },
     // END conversion-presets
     resize: {
@@ -724,6 +750,10 @@ export const sv: TranslationKeys = {
       name: "Optimera för webb",
       description:
         "Optimera bilder för webben med formatkonvertering, kvalitetskontroll och förhandsvisning",
+    },
+    "optimize-svg": {
+      name: "Optimera SVG",
+      description: "Minifiera SVG-kod med svgo och behåll resultatet som vektor-SVG",
     },
     "strip-metadata": {
       name: "Ta bort bildmetadata",
@@ -1092,7 +1122,7 @@ export const sv: TranslationKeys = {
     },
     "extract-subtitles": {
       name: "Extrahera undertexter",
-      description: "Hämta undertextspåret från en video som en SRT-fil",
+      description: "Hämta undertextspåret från en video som en SRT-, WebVTT- eller ASS-fil",
     },
     "convert-subtitles": {
       name: "Konvertera undertexter",
@@ -1275,7 +1305,7 @@ export const sv: TranslationKeys = {
     },
     "crop-pdf": {
       name: "Beskär PDF",
-      description: "Beskär alla sidor med en enhetlig marginal",
+      description: "Beskär sidor med marginaler eller till ett område",
     },
     "resize-pdf-pages": {
       name: "Ändra storlek på PDF-sidor",
@@ -1691,6 +1721,16 @@ export const sv: TranslationKeys = {
       larger: "{percent}% större",
       submit: "Bearbeta & Ladda ner",
       submitBatch: "Bearbeta & Ladda ner ({count} filer)",
+      progressLabel: "Optimerar",
+    },
+    "optimize-svg": {
+      precision: "Decimalprecision",
+      precisionHint: "Antal decimaler i koordinater. Färre decimaler ger en mindre fil.",
+      removeMetadata: "Ta bort kommentarer och metadata",
+      multipass: "Kör flera omgångar",
+      pretty: "Formatera utdata läsbart",
+      submit: "Optimera SVG",
+      submitBatch: "Optimera SVG ({count} filer)",
       progressLabel: "Optimerar",
     },
     "strip-metadata": {
@@ -2700,6 +2740,12 @@ export const sv: TranslationKeys = {
       progressLabel: "Lägger till textoverlay",
       download: "Ladda ner",
       defaultText: "Din text här",
+      previewImage: "Bildförhandsvisning",
+      boxLabel: "Textruta. Dra för att flytta den eller använd piltangenterna.",
+      dragHint:
+        "Dra rutan för att placera texten. Rutan är ungefärlig; nedladdningen skapas på servern.",
+      batchPositionHint:
+        "Topp och Botten tillämpas på varje fil för sig, så det finns ingen ruta att dra. Välj Anpassad för att få tillbaka den.",
     },
     compose: {
       screen: "Skärm",
@@ -3565,9 +3611,10 @@ export const sv: TranslationKeys = {
       endsHint: "Tar bort så mycket tid från början och slutet av varje fil.",
       timeFormatHint: "Ange sekunder, MM:SS eller HH:MM:SS.",
       nothingToCut: "Ange en tid att klippa för minst en ände",
+      windowTooShort: "Lämna minst 0,1 sekund mellan start och slut",
       start: "Start",
       end: "Slut",
-      precise: "Bildruteexakt (omkodas)",
+      precise: "Exakt slutbildruta (omkodar hela klippet)",
       submit: "Trimma",
       submitBatch: "Trimma ({count} filer)",
       progressLabel: "Trimmar",
@@ -3758,6 +3805,7 @@ export const sv: TranslationKeys = {
       progressLabel: "Bäddar in undertexter",
     },
     "extract-subtitles": {
+      format: "Utdataformat",
       submit: "Extrahera undertexter",
       submitBatch: "Extrahera undertexter ({count} filer)",
       progressLabel: "Extraherar undertexter",
@@ -3816,6 +3864,7 @@ export const sv: TranslationKeys = {
       endsHint: "Tar bort så mycket tid från början och slutet av varje fil.",
       timeFormatHint: "Ange sekunder, MM:SS eller HH:MM:SS.",
       nothingToCut: "Ange en tid att klippa för minst en ände",
+      windowTooShort: "Lämna minst 0,1 sekund mellan start och slut",
       start: "Start",
       end: "Slut",
       submit: "Trimma",
@@ -4100,6 +4149,20 @@ export const sv: TranslationKeys = {
     },
     "crop-pdf": {
       margin: "Marginal (punkter)",
+      mode: "Beskär efter",
+      modeUniform: "Samma marginal på alla kanter",
+      modeSides: "Marginal per kant",
+      modeRegion: "Område",
+      top: "Överkant (punkter)",
+      right: "Höger (punkter)",
+      bottom: "Nederkant (punkter)",
+      left: "Vänster (punkter)",
+      x: "Från vänster (punkter)",
+      y: "Från toppen (punkter)",
+      width: "Bredd (punkter)",
+      height: "Höjd (punkter)",
+      regionHint:
+        "Mäts från varje sidas övre vänstra hörn. En etikett på 4x6 tum är 288 x 432 punkter.",
       submit: "Beskär",
       submitBatch: "Beskär ({count} filer)",
       progressLabel: "Beskär",
@@ -4227,6 +4290,8 @@ export const sv: TranslationKeys = {
       runOcr: "Kör OCR på den här PDF:en",
       unreadablePages:
         "{count} av {total} sidor saknar ett läsbart textlager, så deras del av .txt-filen kan bli oläslig. OCR kan läsa de sidorna.",
+      partlyUnreadablePages:
+        "På {count} av {total} sidor står en del av texten i ett typsnitt som inte motsvarar läsbara tecken, så de raderna kan bli oläsliga i .txt-filen. OCR kan läsa dem.",
     },
     "pdf-to-markdown": {
       submit: "Konvertera till Markdown",
@@ -4249,6 +4314,9 @@ export const sv: TranslationKeys = {
       stripAll: "Ta bort dokumentets metadata",
       stripAllHint:
         "Rensar datum, Creator, Producer, egna fält och XMP innan fälten nedan skrivs. PDF/A-filer förlorar sin överensstämmelse.",
+      removeAttachments: "Ta även bort bifogade filer",
+      removeAttachmentsHint:
+        "Tar bort inbäddade filer och filbilagekommentarer. E-fakturor (ZUGFeRD, Factur-X) och PDF/A-3-filer förlorar sina bifogade data.",
       title: "Titel",
       author: "Författare",
       subject: "Ämne",
@@ -4455,6 +4523,7 @@ export const sv: TranslationKeys = {
     applyAndDownload: "Tillämpa och ladda ner",
     andMore: "och {count} till",
     importFromFiles: "Importera från Filer",
+    installedReady: "{tool} är redo. Släpp en fil för att börja.",
     saveToFiles: "Spara till Filer",
     savedToFiles: "Sparad till Filer",
     resultExpired: "Resultatet har gått ut. Kör verktyget igen.",
@@ -5248,7 +5317,7 @@ export const sv: TranslationKeys = {
     privacy: {
       title: "Integritet",
       description:
-        "Anonym produktanalys hjälper till att förbättra SnapOtter. En administratör ställer in den för hela instansen.",
+        "Anonym produktanalys hjälper till att förbättra SnapOtter. Den är på som standard och ställs in för hela instansen av en administratör.",
       analyticsLabel: "Anonym produktanalys",
       analyticsDescription:
         "Dela anonyma användningsdata (vilka verktyg som körs, tidsåtgång, felkoder) och kraschrapporter. Ingen IP-adress, ingen kontoidentitet. Vi samlar aldrig in dina filnamn, filinnehåll, OCR-utdata, bildmetadata eller dokumenttext. Stäng av det här för att stoppa allt.",
@@ -5587,6 +5656,7 @@ export const sv: TranslationKeys = {
       description: "Hantera AI-modellpaket för avancerad filbehandling.",
       installAll: "Installera alla",
       diskUsage: "Diskanvändning: {size}",
+      readyTools: "Redo att prova:",
       statusStale: "Det gick inte att uppdatera paketstatusen. Listan nedan kan vara inaktuell.",
       sizeOnDisk: "{size} på disk",
       installed: "Installerad",
@@ -5646,6 +5716,10 @@ export const sv: TranslationKeys = {
     password: "Lösenord",
     loginButton: "Logga in",
     loggingIn: "Loggar in...",
+    forgotPassword: "Glömt lösenordet?",
+    forgotPasswordHelp:
+      "Be en administratör återställa det under Inställningar > Personer. Om du är den enda administratören kör du detta på servern:",
+    forgotPasswordGuide: "Guide för kontoåterställning",
     invalidCredentials: "Ogiltigt användarnamn eller lösenord",
     connectionError: "Anslutningsfel",
     signInWith: "Logga in med {provider}",
@@ -5737,6 +5811,13 @@ export const sv: TranslationKeys = {
     currentPasswordPlaceholder: "Ange nuvarande lösenord",
     newPasswordLabel: "Nytt lösenord",
     generateButton: "Generera starkt lösenord",
+    generateForMeButton: "Generera ett starkt lösenord åt mig",
+    generateHint: "Rekommenderas. Webbläsaren kan spara det åt dig.",
+    generatedTitle: "Starkt lösenord klart",
+    regenerateButton: "Generera ett nytt",
+    generatedHint:
+      "Det är ifyllt nedan. Kopiera det till en säker plats eller låt webbläsaren spara det.",
+    savedConfirm: "Jag har sparat lösenordet på ett säkert ställe",
     newPasswordPlaceholder: "Ange nytt lösenord",
     confirmPasswordLabel: "Bekräfta nytt lösenord",
     confirmPasswordPlaceholder: "Upprepa nytt lösenord",
@@ -6071,6 +6152,9 @@ export const sv: TranslationKeys = {
         "Installationen uppdaterar AI-miljön och kan inte stoppas just nu. Den blir klar snart.",
       MULTI_FRAME_UNSUPPORTED:
         "Det här verktyget redigerar en bild åt gången. Dela först upp sidorna eller bildrutorna i separata bilder.",
+      SVG_TOO_LARGE: "Den här SVG-filen är för stor eller komplex för att bearbetas.",
+      SVG_ENCODING_UNSUPPORTED:
+        "Den här SVG-filen måste vara kodad som UTF-8. Spara den som UTF-8 och försök igen.",
       CANCELED: "Åtgärden avbröts.",
       PAGE_OUT_OF_RANGE: "Sidintervallet innehåller en sida som den här PDF-filen inte har.",
       INVALID_PAGE_RANGE: "Sidintervallet är ogiltigt. Använd sidnummer som 1-3,5.",
@@ -6082,6 +6166,8 @@ export const sv: TranslationKeys = {
         "Den här PDF-filen är skadad. Kör den genom verktyget Reparera PDF och försök sedan igen.",
       PDF_PASSWORD_PROTECTED:
         "Den här PDF-filen är lösenordsskyddad. Lås upp den med verktyget Lås upp PDF och försök sedan igen.",
+      SVG_TOO_COMPLEX:
+        "Den här SVG-filen tar för lång tid att rendera. Förenkla dess filter eller upprepade former och försök igen.",
       IMAGE_TOO_LARGE:
         "Bilden är för stor för att bearbetas. Minska dess dimensioner och försök igen.",
       RESULT_TOO_LARGE:

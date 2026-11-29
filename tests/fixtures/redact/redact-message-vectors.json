@@ -1,0 +1,302 @@
+[
+  {
+    "input": "open /Volumes/My Passport/vacation photo.jpg failed",
+    "expected": "open <path> failed"
+  },
+  {
+    "input": "open \\\\fileserver\\media\\My Photo.jpg failed",
+    "expected": "open <path> failed"
+  },
+  {
+    "input": "open \\\\fileserver\\share\\plain.txt failed",
+    "expected": "open <path> failed"
+  },
+  {
+    "input": "open /tank/My Holiday Video.mp4 failed",
+    "expected": "open <path> failed"
+  },
+  {
+    "input": "open /tmp/a/b/c.txt: no such file",
+    "expected": "open <path>: no such file"
+  },
+  {
+    "input": "open /data/in. failed",
+    "expected": "open <path>. failed"
+  },
+  {
+    "input": "read /var/log/app.log with 3 retries",
+    "expected": "read <path> with 3 retries"
+  },
+  {
+    "input": "cannot read /data/uploads/9f/in.bin",
+    "expected": "cannot read <path>"
+  },
+  {
+    "input": "open /data/uploads/9f/in.bin",
+    "expected": "open <path>"
+  },
+  {
+    "input": "open /api/v1/tools now",
+    "expected": "open /api/v1/tools now"
+  },
+  {
+    "input": "fetch /docs/guide.md failed",
+    "expected": "fetch /docs/guide.md failed"
+  },
+  {
+    "input": "GET /health failed",
+    "expected": "GET /health failed"
+  },
+  {
+    "input": "outputs/abc/My Photo 2.jpg is missing",
+    "expected": "<path> is missing"
+  },
+  {
+    "input": "uploads/abc/Holiday Trip.heic not found",
+    "expected": "<path> not found"
+  },
+  {
+    "input": "file: C:\\Users\\me\\Pictures\\pic one.png",
+    "expected": "file: <path>"
+  },
+  {
+    "input": "C:/Users/me/My Docs/report final.pdf is locked",
+    "expected": "<path> is locked"
+  },
+  {
+    "input": "torch 2.2.0 ok",
+    "expected": "torch 2.2.0 ok"
+  },
+  {
+    "input": "std::bad_alloc in core::result",
+    "expected": "std::bad_alloc in core::result"
+  },
+  {
+    "input": "at 12:30 ok",
+    "expected": "at 12:30 ok"
+  },
+  {
+    "input": "connect to 10.0.0.1 failed",
+    "expected": "connect to <ip> failed"
+  },
+  {
+    "input": "::1 refused",
+    "expected": "<ip> refused"
+  },
+  {
+    "input": "fe80::1%eth0 bad",
+    "expected": "<ip>%eth0 bad"
+  },
+  {
+    "input": "mail user@example.com now",
+    "expected": "mail <email> now"
+  },
+  {
+    "input": "token 0123456789abcdef0123 x",
+    "expected": "token <hex> x"
+  },
+  {
+    "input": "open '/data/uploads/one two/three.jpg' failed",
+    "expected": "open '<path>' failed"
+  },
+  {
+    "input": "open \"/Users/alice/Desktop/notes.txt\" failed",
+    "expected": "open \"<path>\" failed"
+  },
+  {
+    "input": "Photos and Videos /Users/x/Photos and Videos/file.png",
+    "expected": "Photos and Videos <path>"
+  },
+  {
+    "input": "读取 /Users/我/照片 文件.jpg 失败",
+    "expected": "读取 <path> 失败"
+  },
+  {
+    "input": "فتح صورة-عربية.png فشل",
+    "expected": "فتح <file> فشل"
+  },
+  {
+    "input": "💥 /tmp/bomb 😀.jpg failed",
+    "expected": "💥 <path> failed"
+  },
+  {
+    "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "expected": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+  },
+  {
+    "input": "error: 'a very long quoted value that exceeds the threshold here' happened",
+    "expected": "error: '<value>' happened"
+  },
+  {
+    "input": "a\u0000b\u001fc",
+    "expected": "a b c"
+  },
+  {
+    "input": "open /Users/x/a b.png failed",
+    "expected": "open <path> failed"
+  },
+  {
+    "input": "open /Users/alice/Desktop/Personal/project notes.pdf and /Users/alice/x.pdf",
+    "expected": "open <path> and <path>"
+  },
+  {
+    "input": "error in report.json at line 4",
+    "expected": "error in report.json at line 4"
+  },
+  {
+    "input": "failed to parse rounded-crop.ts",
+    "expected": "failed to parse rounded-crop.ts"
+  },
+  {
+    "input": "sharp failed: Input file is missing: /tmp/photo one.jpeg",
+    "expected": "sharp failed: Input file is missing: <path>"
+  },
+  {
+    "input": "open /Users/a/b.png: permission denied",
+    "expected": "open <path>: permission denied"
+  },
+  {
+    "input": "open /Users/a/b.png, retry later",
+    "expected": "open <path>, retry later"
+  },
+  {
+    "input": "open /Users/a/My Photos/ (not found)",
+    "expected": "open <path> (not found)"
+  },
+  {
+    "input": "open /Users/a/My Photos/ failed",
+    "expected": "open <path> failed"
+  },
+  {
+    "input": "open /home/u/x y/z.webp read failed",
+    "expected": "open <path> read failed"
+  },
+  {
+    "input": "upload /data/in one.png processing for user 1",
+    "expected": "upload <path> processing for user 1"
+  },
+  {
+    "input": "open /Users/a/a b and then retry",
+    "expected": "open <path>"
+  },
+  {
+    "input": "open /Users/a/a b failed",
+    "expected": "open <path> failed"
+  },
+  {
+    "input": "read Jane Smith resume.md failed",
+    "expected": "read <file> failed"
+  },
+  {
+    "input": "failed to read README.md",
+    "expected": "failed to read <file>"
+  },
+  {
+    "input": "open /Users/a/a b. failed",
+    "expected": "open <path>. failed"
+  },
+  {
+    "input": "open /Users/a/a b: reason here",
+    "expected": "open <path>: reason here"
+  },
+  {
+    "input": "open /Users/a/x:10:5 failed",
+    "expected": "open <path>:10:5 failed"
+  },
+  {
+    "input": "Trips to Japan /Users/t/Trips to Japan/IMG 1.HEIC done",
+    "expected": "Trips to Japan <path> done"
+  },
+  {
+    "input": "IMG_0001.JPG cannot be read",
+    "expected": "<file> cannot be read"
+  },
+  {
+    "input": "img 日本語 写真.jpeg broke",
+    "expected": "img 日本語 <file> broke"
+  },
+  {
+    "input": "Ünïcödé-名前.png exists",
+    "expected": "<file> exists"
+  },
+  {
+    "input": "open /Users/a/café menu.pdf failed",
+    "expected": "open <path> failed"
+  },
+  {
+    "input": "data:image/png;base64,AAAA blob:https://x/y https://secret.example/path?q=1",
+    "expected": "<data> <blob> <url>"
+  },
+  {
+    "input": "keep 1.2.3.4.5 and 256.1.1.1 numbers",
+    "expected": "keep <ip>.5 and <ip> numbers"
+  },
+  {
+    "input": "hex deadbeefdeadbeefdeadbeef and short abc",
+    "expected": "hex <hex> and short abc"
+  },
+  {
+    "input": "mixed /Users/a/x.png and C:\\Temp\\y z.jpg and uploads/u/q r.gif",
+    "expected": "mixed <path> and <path> and <path>"
+  },
+  {
+    "input": "EPERM open /private/var/folders/x y/z.mov",
+    "expected": "EPERM open <path>"
+  },
+  {
+    "input": "ENOENT: no such file or directory, open '/data/uploads/a/one two.png'",
+    "expected": "ENOENT: no such file or directory, open '<path>'"
+  },
+  {
+    "input": "trailing slash /Users/a/dir/ ended",
+    "expected": "trailing slash <path> ended"
+  },
+  {
+    "input": "bare /Users",
+    "expected": "bare <path>"
+  },
+  {
+    "input": "/ a",
+    "expected": "/ a"
+  },
+  {
+    "input": "",
+    "expected": ""
+  },
+  {
+    "input": "   ",
+    "expected": ""
+  },
+  {
+    "input": "Open /storage/emulated/0/DCIM/Camera/IMG 9.jpg now",
+    "expected": "Open <path> now"
+  },
+  {
+    "input": "open /scratch/x/Final Cut.mov.",
+    "expected": "open <path>."
+  },
+  {
+    "input": "a ‘smart quoted’ phrase here",
+    "expected": "a ‘smart quoted’ phrase here"
+  },
+  {
+    "input": "mojibake â quote",
+    "expected": "mojibake â quote"
+  },
+  {
+    "input": "open /Users/a/b\u0007c.png failed",
+    "expected": "open <path> failed"
+  },
+  {
+    "input": "IPv6 2001:db8::8a2e:370:7334 seen",
+    "expected": "IPv6 <ip> seen"
+  },
+  {
+    "input": "time 12:34:56 and ratio 3:4",
+    "expected": "time 12:34:56 and ratio 3:4"
+  },
+  {
+    "input": "scope std::vector and foo::bar::baz",
+    "expected": "scope std::vector and foo::bar::baz"
+  }
+]

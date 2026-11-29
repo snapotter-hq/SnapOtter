@@ -69,7 +69,7 @@ export function registerContentAwareResize(app: FastifyInstance) {
               ? "svg"
               : "png";
         const prepared = await prepareRouteImage(inputBuffer, filename, format, {
-          rasterizeSvg: true,
+          signal: ctx?.signal,
         });
         const orientedBuffer = prepared.buffer;
         const scratchDir = ctx?.scratchDir ?? join(tmpdir(), "snapotter-scratch", randomUUID());

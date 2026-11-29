@@ -17,7 +17,9 @@ import {
   FEATURE_BUNDLES,
   hasServerErrorStatus,
   isSafeMessageError,
+  isToolInputError,
   TOOLS,
+  toolInputErrorCode,
   toolSection,
 } from "@snapotter/shared";
 import type { FlowJob } from "bullmq";
@@ -44,6 +46,7 @@ import {
 } from "../jobs/types.js";
 import { autoOrient } from "../lib/auto-orient.js";
 import { type BatchFileNotes, compactFileNotes } from "../lib/batch-file-notes.js";
+import { clientDisconnectSignal } from "../lib/client-disconnect-signal.js";
 import { getSecurityHeaders } from "../lib/csp.js";
 import {
   type BatchFault,
@@ -94,14 +97,23 @@ import { resolveCanonicalToolId, resolveToolPool } from "../lib/pool.js";
 import { withRouteScratch } from "../lib/route-scratch.js";
 import { settledFailureResponse } from "../lib/settled-failure.js";
 import { toStorableJson } from "../lib/storable-json.js";
-import { decompressSvgz, isSvgClientError, sanitizeSvg } from "../lib/svg-sanitize.js";
+import {
+  decompressSvgz,
+  isSvgClientError,
+  sanitizeSvg,
+  svgClientErrorFields,
+} from "../lib/svg-sanitize.js";
 import { InputValidationError } from "../modality/contract.js";
-import { engineUnavailable } from "../modality/image-input.js";
-import { inputHandlerFor } from "../modality/input-handler.js";
+import {
+  engineUnavailable,
+  rasterizeSvgInput,
+  replaceExtWithPng,
+} from "../modality/image-input.js";
+import { inputHandlerForInput } from "../modality/input-handler.js";
 import { requireToolAccess } from "../permissions.js";
 import { buildAsyncAcceptedPayload } from "./async-response.js";
 import { failBatchJob, updateJobProgress } from "./progress.js";
-import { getToolConfig } from "./tool-factory.js";
+import { getToolConfig, orientOutputFormat } from "./tool-factory.js";
 
 const formatMb = (bytes: number): string => `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 
@@ -181,8 +193,7 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
       }
 
       return withRouteScratch("batch", async (scratchDir) => {
-        const ingressAbort = new AbortController();
-        const abortIngress = () => ingressAbort.abort();
+        const ingressSignal = clientDisconnectSignal(reply);
         // Every key stored for this batch until the flow is enqueued. An
         // ingress failure after some files were stored (the workspace cap
         // tripping on a later file) must not leave them behind: they are
@@ -198,8 +209,6 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
           childIds: string[];
           preFailures: Array<{ filename: string; error: string }>;
         } | null = null;
-        request.raw.once("aborted", abortIngress);
-        if (request.raw.aborted) ingressAbort.abort();
         try {
           // Parse multipart: spool all files to scratch and collect the settings field
           const files: SpooledMultipartFile[] = [];
@@ -235,7 +244,7 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
                 try {
                   file = await spoolMultipartFile(part, scratchDir, filePartIndex, {
                     maxBytes: partMaxBytes,
-                    signal: ingressAbort.signal,
+                    signal: ingressSignal,
                   });
                 } catch (spoolErr) {
                   if (
@@ -494,7 +503,7 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
               try {
                 await storeValidatedOcrPdf(file, key, {
                   maxBytes: ocrUploadLimits?.fileBytes ?? file.size,
-                  signal: ingressAbort.signal,
+                  signal: ingressSignal,
                   beforeStore: async () => {
                     await insertChildRow(key);
                   },
@@ -679,6 +688,7 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
                         originalIndex: i,
                         filename: file.filename,
                         error: err instanceof Error ? err.message : "Invalid SVG",
+                        ...svgClientErrorFields(err),
                       });
                       continue;
                     }
@@ -696,10 +706,46 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
                     }
                     throw err;
                   }
+                  try {
+                    if (!toolConfig.keepSvgVector) {
+                      processBuffer = await rasterizeSvgInput(processBuffer, {
+                        density: toolConfig.svgDensity,
+                        signal: ingressSignal,
+                      });
+                      processFilename = replaceExtWithPng(processFilename);
+                    }
+                  } catch (err) {
+                    if (!(err instanceof InputValidationError)) throw err;
+                    reportEngineUnavailable(err, toolId, request.log);
+                    preFailures.push({
+                      originalIndex: i,
+                      filename: file.filename,
+                      error: err.message,
+                      ...preFailureFaultFields(err),
+                    });
+                    continue;
+                  }
                 } else if (!skipPreprocess) {
                   try {
-                    processBuffer = await autoOrient(processBuffer);
+                    processBuffer = await autoOrient(processBuffer, undefined, {
+                      outputFormat: orientOutputFormat(
+                        toolId,
+                        () => requestedSettingsList[i],
+                        processFilename,
+                      ),
+                    });
                   } catch (rawErr) {
+                    if (isToolInputError(rawErr)) {
+                      const code = toolInputErrorCode(rawErr);
+                      preFailures.push({
+                        originalIndex: i,
+                        filename: file.filename,
+                        error: rawErr.message,
+                        statusCode: 400,
+                        ...(code && { code }),
+                      });
+                      continue;
+                    }
                     const err = asDecoderOutOfMemory(rawErr);
                     if (isDecoderUnavailable(err) || hasServerErrorStatus(err)) {
                       const unavailable = engineUnavailable(err);
@@ -718,14 +764,14 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
               } else {
                 // Non-image modalities (audio/video/document/file) keep their buffered contract.
                 try {
-                  const prepared = await inputHandlerFor(modality).prepare(
-                    processBuffer,
-                    processFilename,
-                    {
-                      scratchDir,
-                      lenient: getToolConfig(toolId)?.skipStructuralValidation,
-                    },
-                  );
+                  const toolConfig = getToolConfig(toolId);
+                  const prepared = await inputHandlerForInput(
+                    modality,
+                    toolConfig?.inputKinds,
+                  ).prepare(processBuffer, processFilename, {
+                    scratchDir,
+                    lenient: toolConfig?.skipStructuralValidation,
+                  });
                   processBuffer = prepared.buffer;
                   processFilename = prepared.filename;
                 } catch (err) {
@@ -1111,7 +1157,6 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
           }
           throw err;
         } finally {
-          request.raw.removeListener("aborted", abortIngress);
           await Promise.all(
             [...uncommittedKeys].map((key) =>
               deleteObject(key).catch((cleanupErr) => {

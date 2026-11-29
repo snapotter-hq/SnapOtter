@@ -8,6 +8,7 @@ import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db, schema } from "../../../apps/api/src/db/index.js";
+import { expectOutcome } from "../../helpers/response-oracle.js";
 import { buildTestApp, loginAsAdmin, type TestApp } from "../test-server.js";
 
 let testApp: TestApp;
@@ -73,7 +74,7 @@ describe("GET /api/v1/admin/usage", () => {
       method: "GET",
       url: "/api/v1/admin/usage",
     });
-    expect([401, 403]).toContain(res.statusCode);
+    expectOutcome(res, [401, 403]);
   });
 
   it("rejects non-admin users with 403", async () => {

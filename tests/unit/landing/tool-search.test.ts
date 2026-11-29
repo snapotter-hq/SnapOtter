@@ -354,6 +354,41 @@ describe("landing searchTools with real catalog metadata", () => {
     }
   });
 
+  // #5191: "change" and "format" counted as words the tool had to contain, so
+  // these phrases found nothing while "convert" found the converter. A bare
+  // format word ranks that format's presets above the generic converter (as
+  // "convert png" does), so the ttf rows expect the top ttf preset (#5282).
+  it.each([
+    ["change format yaml", "convert yaml", "yaml-json"],
+    ["convert ttf", "convert ttf", "ttf-to-woff2"],
+    ["change format ttf", "convert ttf", "ttf-to-woff2"],
+    ["change file type xml", "convert xml", "json-xml"],
+    ["format converter ttf", "convert ttf", "ttf-to-woff2"],
+    ["Change File Type png to jpg", "convert png to jpg", "png-to-jpg"],
+    ["change-format jpg -> png", "convert jpg -> png", "jpg-to-png"],
+    ["change format", "convert", "convert"],
+    ["format converter", "convert", "convert"],
+  ])("ranks %j like %j", (query, convertQuery, id) => {
+    const ids = (q: string) =>
+      searchTools(realTools, { query: q, modality: "all", limit: 5 }).results.map(
+        (entry) => entry.item.id,
+      );
+    const result = searchTools(realTools, { query, modality: "all", limit: 5 });
+
+    expect(result.results[0]?.item.id).toBe(id);
+    expect(result.hasConfidentMatch).toBe(true);
+    expect(ids(query)).toEqual(ids(convertQuery));
+  });
+
+  it("does not read a bare format json as a conversion", () => {
+    const ids = (q: string) =>
+      searchTools(realTools, { query: q, modality: "all", limit: 5 }).results.map(
+        (entry) => entry.item.id,
+      );
+
+    expect(ids("format json")).not.toEqual(ids("convert json"));
+  });
+
   // #1326: the five compress-image-to-N-kb presets repeat "compress" across
   // name, keywords and description, and every repeat added to the score, so a
   // bare "compress" ranked all five above the tool people mean.
@@ -749,6 +784,59 @@ describe("landing searchTools with real catalog metadata", () => {
       ["shrink pdf", "compress-pdf"],
     ])("still finds an alias match: %j keeps %s", (query, id) => {
       expect(ids(search(query).results)).toContain(id);
+    });
+
+    // #5190: "files" was a required word no tool has, and a reordered query
+    // ("pdf merge") only earned token points.
+    it.each([
+      ["merge pdf", "merge-pdf"],
+      ["merge pdf files", "merge-pdf"],
+      ["merge pdfs", "merge-pdf"],
+      ["pdf merge", "merge-pdf"],
+      ["pdf files merge", "merge-pdf"],
+      ["pdf compress", "compress-pdf"],
+      ["videos merge", "merge-videos"],
+      ["csv merge", "merge-csvs"],
+    ])("ranks the named tool first in any word order: %j leads with %s", (query, id) => {
+      const result = search(query);
+      expect(ids(result.results)[0]).toBe(id);
+      expect(result.hasConfidentMatch).toBe(true);
+    });
+
+    // #5028: an alias only kept the tool in the list; it has to rank it too, or
+    // ToolGrid shows the request prompt instead of the tool.
+    it.each([
+      ["combine pdf", "merge-pdf"],
+      ["join pdf", "merge-pdf"],
+      ["join pdf files", "merge-pdf"],
+      ["pdf join", "merge-pdf"],
+      ["merge pdf", "merge-pdf"],
+      ["shrink pdf", "compress-pdf"],
+      ["black out pdf", "redact-pdf"],
+    ])("ranks the alias target first: %j leads with %s", (query, id) => {
+      const result = search(query);
+      expect(ids(result.results)[0]).toBe(id);
+      expect(result.hasConfidentMatch).toBe(true);
+    });
+
+    it("scores a tool's id in typed order above the same words reordered", () => {
+      const mergePdf = realTools.find((tool) => tool.id === "merge-pdf");
+      if (!mergePdf) throw new Error("Missing merge-pdf");
+      expect(scoreTool("merge pdf", mergePdf).score).toBeGreaterThan(
+        scoreTool("pdf merge", mergePdf).score,
+      );
+    });
+
+    it("does not lift a conversion preset for the reverse direction", () => {
+      expect(ids(search("png to jpg").results)).not.toContain("jpg-to-png");
+    });
+
+    it("does not swap aliases into a conversion query", () => {
+      // "batch convert log" as "multiple files convert log" pulled in every
+      // merge tool, none of which converts anything.
+      const result = search("batch convert log");
+      expect(ids(result.results)).toEqual([]);
+      expect(ids(result.related)).toEqual([]);
     });
 
     it("keeps a converter that names the format only in acceptedInputs", () => {

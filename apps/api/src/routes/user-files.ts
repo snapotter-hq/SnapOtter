@@ -13,12 +13,7 @@ import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { extname } from "node:path";
 import { PassThrough, type Readable } from "node:stream";
-import {
-  hasServerErrorStatus,
-  IMAGE_EXT_TO_MIME,
-  isSafeMessageError,
-  SafeError,
-} from "@snapotter/shared";
+import { hasServerErrorStatus, isSafeMessageError, mimeForExt, SafeError } from "@snapotter/shared";
 import archiver from "archiver";
 import { and, desc, eq, inArray, like, sql } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
@@ -51,6 +46,7 @@ import {
   needsCliDecode,
 } from "../lib/format-decoders.js";
 import { decodeHeic } from "../lib/heic-converter.js";
+import { rasterizeSanitizedSvg } from "../lib/image-input-prep.js";
 import { deleteLibraryFileStorage } from "../lib/library-cleanup.js";
 import { readFilePart } from "../lib/multipart-parts.js";
 import {
@@ -65,6 +61,7 @@ import {
   isSvgClientError,
   isSvgzClientError,
   sanitizeSvg,
+  svgClientErrorFields,
 } from "../lib/svg-sanitize.js";
 import { engineUnavailable } from "../modality/image-input.js";
 import {
@@ -86,58 +83,7 @@ export const downloadFilesSchema = z.object({
 
 export function extToMime(ext: string): string {
   const clean = ext.toLowerCase().replace(/^\./, "");
-  const map: Record<string, string> = {
-    pdf: "application/pdf",
-    epub: "application/epub+zip",
-    docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    odt: "application/vnd.oasis.opendocument.text",
-    rtf: "application/rtf",
-    pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-    odp: "application/vnd.oasis.opendocument.presentation",
-    xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    ods: "application/vnd.oasis.opendocument.spreadsheet",
-    html: "text/html",
-    htm: "text/html",
-    md: "text/markdown",
-    markdown: "text/markdown",
-    txt: "text/plain",
-    csv: "text/csv",
-    tsv: "text/tab-separated-values",
-    json: "application/json",
-    xml: "application/xml",
-    yaml: "application/yaml",
-    yml: "application/yaml",
-    zip: "application/zip",
-    srt: "application/x-subrip",
-    vtt: "text/vtt",
-    mp4: "video/mp4",
-    m4v: "video/mp4",
-    webm: "video/webm",
-    mov: "video/quicktime",
-    mkv: "video/x-matroska",
-    avi: "video/x-msvideo",
-    "3gp": "video/3gpp",
-    flv: "video/x-flv",
-    wmv: "video/x-ms-wmv",
-    mpg: "video/mpeg",
-    mpeg: "video/mpeg",
-    ts: "video/mp2t",
-    mts: "video/mp2t",
-    m2ts: "video/mp2t",
-    ogv: "video/ogg",
-    mp3: "audio/mpeg",
-    wav: "audio/wav",
-    ogg: "audio/ogg",
-    flac: "audio/flac",
-    m4a: "audio/mp4",
-    aac: "audio/aac",
-    opus: "audio/opus",
-    wma: "audio/x-ms-wma",
-    aiff: "audio/aiff",
-    amr: "audio/amr",
-    ac3: "audio/ac3",
-  };
-  return map[clean] ?? IMAGE_EXT_TO_MIME[clean] ?? "application/octet-stream";
+  return mimeForExt(clean);
 }
 
 /**
@@ -402,7 +348,9 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
               } else if (isSvgzClientError(err)) {
                 request.log.warn({ err, filename: part.filename }, "SVGZ decompression failed");
                 await discardStaged();
-                return reply.status(400).send({ error: (err as Error).message });
+                return reply
+                  .status(400)
+                  .send({ error: (err as Error).message, ...svgClientErrorFields(err) });
               } else {
                 const oom = asDecoderOutOfMemory(err);
                 if (oom instanceof DecoderOutOfMemoryError) throw oom;
@@ -451,7 +399,9 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
               if (isSvgClientError(err)) {
                 request.log.warn({ err, filename: part.filename }, "SVGZ decompression failed");
                 await discardStaged();
-                return reply.status(400).send({ error: (err as Error).message });
+                return reply
+                  .status(400)
+                  .send({ error: (err as Error).message, ...svgClientErrorFields(err) });
               }
               const oom = asDecoderOutOfMemory(err);
               if (oom instanceof DecoderOutOfMemoryError) throw oom;
@@ -1000,7 +950,10 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
           }
         }
         if (validation.format === "svg" || fallbackFormat === "svg") {
-          decoded = Buffer.from(sanitizeSvg(decompressSvgz(decoded)));
+          // The deadline-bound render; a too-slow SVG lands in the 422 below.
+          decoded = Buffer.from(
+            await rasterizeSanitizedSvg(Buffer.from(sanitizeSvg(decompressSvgz(decoded)))),
+          );
         }
         const fileBuffer = decoded;
 
@@ -1249,7 +1202,9 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
           safeResultBuffer = fileBuffer;
         } else if (isSvgzClientError(err)) {
           request.log.warn({ err, filename }, "SVGZ decompression failed");
-          return reply.status(400).send({ error: (err as Error).message });
+          return reply
+            .status(400)
+            .send({ error: (err as Error).message, ...svgClientErrorFields(err) });
         } else {
           const oom = asDecoderOutOfMemory(err);
           if (oom instanceof DecoderOutOfMemoryError) throw oom;
@@ -1287,7 +1242,9 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
       } catch (err) {
         if (isSvgClientError(err)) {
           request.log.warn({ err, filename }, "SVGZ decompression failed");
-          return reply.status(400).send({ error: (err as Error).message });
+          return reply
+            .status(400)
+            .send({ error: (err as Error).message, ...svgClientErrorFields(err) });
         }
         const oom = asDecoderOutOfMemory(err);
         if (oom instanceof DecoderOutOfMemoryError) throw oom;

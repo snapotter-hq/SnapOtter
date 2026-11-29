@@ -3,6 +3,7 @@ import { promisify } from "node:util";
 import {
   ANALYTICS_EVENTS,
   type AuthLoginFailureReason,
+  DEFAULT_PASSWORD_MIN_LENGTH,
   isPasswordRuleEnabled,
   PASSWORD_MAX_CODE_UNITS,
   PASSWORD_MAX_LENGTH,
@@ -35,6 +36,7 @@ import {
 } from "../lib/login-throttle.js";
 import { authAttempts } from "../lib/metrics.js";
 import { normalizePassword, passwordCandidates } from "../lib/password-form.js";
+import { rateLimitMax } from "../lib/rate-limit-max.js";
 import {
   evictExcessUserSessions,
   readMaxSessionsPerUser,
@@ -237,7 +239,7 @@ export async function validatePasswordStrength(typed: string): Promise<PasswordR
   const minLength = parseNumericSettingValue(
     "passwordMinLength",
     await getSettingStrict("passwordMinLength"),
-    8,
+    DEFAULT_PASSWORD_MIN_LENGTH,
   );
   const requireUpper = isPasswordRuleEnabled(
     "passwordRequireUppercase",
@@ -262,9 +264,8 @@ export async function validatePasswordStrength(typed: string): Promise<PasswordR
   // allowlist of those three classes rather than "not a letter or number", which
   // would also pass invisible and control characters (a zero-width space, a tab,
   // NUL) that nobody can see or that the login page can't send.
-  // The three default-on rules are off only when stored as "false", which is
-  // how the Security tab reads them via isPasswordRuleEnabled (#2026, #2036).
-  // Special defaults off and is on only for "true".
+  // Every rule is on only when stored as "true", which is how the Security tab
+  // reads them via isPasswordRuleEnabled (#2026, #2036).
   const broken: { rule: PasswordRule; message: string }[] = [];
   // Characters, not UTF-16 code units: an astral character is two units, so four
   // of them used to meet a minimum of 8 (#2057). Code points are what NIST SP
@@ -277,7 +278,7 @@ export async function validatePasswordStrength(typed: string): Promise<PasswordR
   if (length < minLength)
     broken.push({
       rule: "minLength",
-      message: `Password must be at least ${minLength} characters`,
+      message: `Password must be at least ${minLength} character${minLength === 1 ? "" : "s"}`,
     });
   if (requireUpper && !/\p{Lu}/u.test(password))
     broken.push({ rule: "uppercase", message: "Password must contain an uppercase letter" });
@@ -597,7 +598,7 @@ async function getLoginAttemptLimit(): Promise<number> {
     const parsed = parseInt(row.value, 10);
     if (!Number.isNaN(parsed) && parsed > 0) return parsed;
   }
-  return env.LOGIN_ATTEMPT_LIMIT;
+  return rateLimitMax(env.LOGIN_ATTEMPT_LIMIT);
 }
 
 // ── Per-username failed-login throttle (issue #820) ──────────────

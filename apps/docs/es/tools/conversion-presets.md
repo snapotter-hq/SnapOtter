@@ -1,14 +1,14 @@
 ---
 description: "Endpoints de preajustes de conversión dedicados generados a partir del catálogo de herramientas de SnapOtter."
-i18n_source_hash: a9dcab4c4e81
+i18n_source_hash: 0dcd6c6c61d5
 i18n_provenance: human
-i18n_output_hash: 81d897ae8e09
+i18n_output_hash: 86812b46ab95
 i18n_hash_version: 2
 ---
 
 # Preajustes de conversión {#conversion-presets}
 
-SnapOtter expone 113 endpoints de preajustes de conversión dedicados además de las herramientas convertidoras base. Cada preajuste fija el formato de salida y delega en su canalización de procesamiento base, por lo que el comportamiento, la validación y el contrato de salida coinciden con la herramienta base indicada a continuación.
+SnapOtter expone 121 endpoints de preajustes de conversión dedicados además de las herramientas convertidoras base. Cada preajuste fija el formato de salida y delega en su canalización de procesamiento base, por lo que el comportamiento, la validación y el contrato de salida coinciden con la herramienta base indicada a continuación.
 
 ## Patrón del API Endpoint {#api-endpoint-pattern}
 
@@ -29,9 +29,9 @@ Envía `multipart/form-data` con una parte `file` y una cadena JSON `settings` o
 | `jpg-to-avif` | JPG a AVIF | `/api/v1/tools/image/jpg-to-avif` | `convert` | `.jpg`, `.jpeg` | quality |
 | `png-to-avif` | PNG a AVIF | `/api/v1/tools/image/png-to-avif` | `convert` | `.png` | quality |
 | `webp-to-avif` | WebP a AVIF | `/api/v1/tools/image/webp-to-avif` | `convert` | `.webp` | quality |
-| `heic-to-jpg` | HEIC a JPG | `/api/v1/tools/image/heic-to-jpg` | `convert` | `.heic`, `.heif` | quality |
-| `heic-to-png` | HEIC a PNG | `/api/v1/tools/image/heic-to-png` | `convert` | `.heic`, `.heif` | quality |
-| `heic-to-avif` | HEIC a AVIF | `/api/v1/tools/image/heic-to-avif` | `convert` | `.heic`, `.heif` | quality |
+| `heic-to-jpg` | HEIC a JPG | `/api/v1/tools/image/heic-to-jpg` | `convert` | `.heic`, `.heif`, `.hif` | quality |
+| `heic-to-png` | HEIC a PNG | `/api/v1/tools/image/heic-to-png` | `convert` | `.heic`, `.heif`, `.hif` | quality |
+| `heic-to-avif` | HEIC a AVIF | `/api/v1/tools/image/heic-to-avif` | `convert` | `.heic`, `.heif`, `.hif` | quality |
 | `jpg-to-gif` | JPG a GIF | `/api/v1/tools/image/jpg-to-gif` | `convert` | `.jpg`, `.jpeg` | quality |
 | `png-to-gif` | PNG a GIF | `/api/v1/tools/image/png-to-gif` | `convert` | `.png` | quality |
 | `gif-to-jpg` | GIF a JPG | `/api/v1/tools/image/gif-to-jpg` | `convert` | `.gif` | quality |
@@ -56,7 +56,7 @@ Envía `multipart/form-data` con una parte `file` y una cadena JSON `settings` o
 | `svg-to-jpg` | SVG a JPG | `/api/v1/tools/image/svg-to-jpg` | `svg-to-raster` | `.svg`, `.svgz` | quality, width, height, dpi, backgroundColor |
 | `jpg-to-pdf` | JPG a PDF | `/api/v1/tools/image/jpg-to-pdf` | `image-to-pdf` | `.jpg`, `.jpeg` | pageSize, orientation, margin, targetSize, collate |
 | `png-to-pdf` | PNG a PDF | `/api/v1/tools/image/png-to-pdf` | `image-to-pdf` | `.png` | pageSize, orientation, margin, targetSize, collate |
-| `heic-to-pdf` | HEIC a PDF | `/api/v1/tools/image/heic-to-pdf` | `image-to-pdf` | `.heic`, `.heif` | pageSize, orientation, margin, targetSize, collate |
+| `heic-to-pdf` | HEIC a PDF | `/api/v1/tools/image/heic-to-pdf` | `image-to-pdf` | `.heic`, `.heif`, `.hif` | pageSize, orientation, margin, targetSize, collate |
 | `tiff-to-pdf` | TIFF a PDF | `/api/v1/tools/image/tiff-to-pdf` | `image-to-pdf` | `.tiff`, `.tif` | pageSize, orientation, margin, targetSize, collate |
 | `webp-to-pdf` | WebP a PDF | `/api/v1/tools/image/webp-to-pdf` | `image-to-pdf` | `.webp` | pageSize, orientation, margin, targetSize, collate |
 | `gif-to-pdf` | GIF a PDF | `/api/v1/tools/image/gif-to-pdf` | `image-to-pdf` | `.gif` | pageSize, orientation, margin, targetSize, collate |
@@ -94,6 +94,10 @@ Envía `multipart/form-data` con una parte `file` y una cadena JSON `settings` o
 | `mp4-to-wav` | MP4 a WAV | `/api/v1/tools/video/mp4-to-wav` | `extract-audio` | `.mp4` | ninguno |
 | `mov-to-wav` | MOV a WAV | `/api/v1/tools/video/mov-to-wav` | `extract-audio` | `.mov` | ninguno |
 | `mp4-to-ogg` | MP4 a OGG | `/api/v1/tools/video/mp4-to-ogg` | `extract-audio` | `.mp4` | ninguno |
+| `srt-to-vtt` | SRT a VTT | `/api/v1/tools/video/srt-to-vtt` | `convert-subtitles` | `.srt` | ninguno |
+| `vtt-to-srt` | VTT a SRT | `/api/v1/tools/video/vtt-to-srt` | `convert-subtitles` | `.vtt` | ninguno |
+| `ass-to-srt` | ASS a SRT | `/api/v1/tools/video/ass-to-srt` | `convert-subtitles` | `.ass` | ninguno |
+| `srt-to-ass` | SRT a ASS | `/api/v1/tools/video/srt-to-ass` | `convert-subtitles` | `.srt` | ninguno |
 
 ## Preajustes de audio {#audio-presets}
 
@@ -153,6 +157,10 @@ Envía `multipart/form-data` con una parte `file` y una cadena JSON `settings` o
 | ID de preajuste | Convierte | Ruta | Herramienta base | Entradas aceptadas | Ajustes opcionales |
 |-----------|----------|-------|-----------|-----------------|-------------------|
 | `excel-to-csv` | Excel a CSV | `/api/v1/tools/files/excel-to-csv` | `convert-spreadsheet` | `.xlsx`, `.xls` | ninguno |
+| `otf-to-ttf` | OTF a TTF | `/api/v1/tools/files/otf-to-ttf` | `convert-font` | `.otf` | ninguno |
+| `woff-to-ttf` | WOFF a TTF | `/api/v1/tools/files/woff-to-ttf` | `convert-font` | `.woff` | ninguno |
+| `woff2-to-ttf` | WOFF2 a TTF | `/api/v1/tools/files/woff2-to-ttf` | `convert-font` | `.woff2` | ninguno |
+| `ttf-to-woff2` | TTF a WOFF2 | `/api/v1/tools/files/ttf-to-woff2` | `convert-font` | `.ttf`, `.otf` | ninguno |
 
 ## Notas {#notes}
 

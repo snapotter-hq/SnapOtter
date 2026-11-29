@@ -2,6 +2,7 @@ import {
   APP_VERSION,
   CATEGORIES,
   CORE_AUDIT_EVENTS,
+  DEFAULT_PASSWORD_MIN_LENGTH,
   isPasswordRuleEnabled,
   isToolDisabled,
   isValidRoleName,
@@ -277,7 +278,7 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
           {activeSection === "audit-log" && <AuditLogSection />}
           {activeSection === "usage" && <UsageSection />}
           {activeSection === "api-keys" && <ApiKeysSection />}
-          {activeSection === "ai-features" && <AiFeaturesSection />}
+          {activeSection === "ai-features" && <AiFeaturesSection onNavigate={onClose} />}
           {activeSection === "tools" && <ToolsSection />}
 
           {activeSection === "about" && <AboutSection />}
@@ -348,7 +349,7 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
           {activeSection === "audit-log" && <AuditLogSection />}
           {activeSection === "usage" && <UsageSection />}
           {activeSection === "api-keys" && <ApiKeysSection />}
-          {activeSection === "ai-features" && <AiFeaturesSection />}
+          {activeSection === "ai-features" && <AiFeaturesSection onNavigate={onClose} />}
           {activeSection === "tools" && <ToolsSection />}
 
           {activeSection === "about" && <AboutSection />}
@@ -669,13 +670,6 @@ export function SystemSection() {
   const analyticsConfig = useAnalyticsStore((s) => s.config);
   const analyticsConfigLoaded = useAnalyticsStore((s) => s.configLoaded);
   const [settings, setSettings] = useState<Record<string, string>>({});
-  // With no stored value the instance is either an upgrade (on) or a fresh
-  // install waiting for the first-run answer (off). Only the loaded config can
-  // tell them apart, so read off until it says nothing is pending (#4910).
-  const analyticsOn =
-    settings.analyticsEnabled !== undefined
-      ? settings.analyticsEnabled !== "false"
-      : analyticsConfigLoaded && analyticsConfig?.consentPending === false;
   // Snapshot of the last server state, so a save sends only the fields this tab
   // changed (never a stale value that could clobber another admin's concurrent edit).
   const originalSettingsRef = useRef<Record<string, string>>({});
@@ -971,18 +965,23 @@ export function SystemSection() {
         <button
           type="button"
           role="switch"
-          aria-checked={analyticsOn}
+          aria-checked={settings.analyticsEnabled !== "false"}
           aria-label={t.settings.privacy.analyticsLabel}
-          onClick={() => updateSetting("analyticsEnabled", analyticsOn ? "false" : "true")}
+          onClick={() =>
+            updateSetting(
+              "analyticsEnabled",
+              settings.analyticsEnabled === "false" ? "true" : "false",
+            )
+          }
           className={cn(
             "w-11 h-6 rounded-full transition-colors relative",
-            analyticsOn ? "bg-primary" : "bg-muted-foreground/30",
+            settings.analyticsEnabled !== "false" ? "bg-primary" : "bg-muted-foreground/30",
           )}
         >
           <span
             className={cn(
               "block w-4 h-4 rounded-full bg-white absolute top-1 transition-transform",
-              analyticsOn ? "translate-x-6" : "translate-x-1",
+              settings.analyticsEnabled !== "false" ? "translate-x-6" : "translate-x-1",
             )}
           />
         </button>
@@ -1551,7 +1550,7 @@ export function AdminSecuritySettings() {
       >
         <SettingNumberInput
           value={settings.passwordMinLength}
-          fallback="8"
+          fallback={String(DEFAULT_PASSWORD_MIN_LENGTH)}
           onChange={(v) => updateSetting("passwordMinLength", v)}
           aria-label={t.settings.security.passwordMinLength}
           className="px-3 py-1.5 rounded-lg border border-border bg-background text-sm text-foreground w-24"

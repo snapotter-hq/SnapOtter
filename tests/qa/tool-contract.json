@@ -778,6 +778,66 @@
     ]
   },
   {
+    "id": "optimize-svg",
+    "name": "Optimize SVG",
+    "modality": "image",
+    "section": "image",
+    "acceptedInputs": [".svg", ".svgz"],
+    "executionHint": "fast",
+    "isAI": false,
+    "registered": true,
+    "axes": [
+      {
+        "key": "precision",
+        "values": [0, 4, 8, null]
+      },
+      {
+        "key": "multipass",
+        "values": [true, false, null]
+      },
+      {
+        "key": "removeMetadata",
+        "values": [true, false, null]
+      },
+      {
+        "key": "pretty",
+        "values": [true, false, null]
+      }
+    ],
+    "invalidProbes": [
+      {
+        "key": "precision",
+        "value": -1,
+        "why": "below declared min"
+      },
+      {
+        "key": "precision",
+        "value": 9,
+        "why": "above declared max"
+      },
+      {
+        "key": "precision",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "multipass",
+        "value": "yes-please",
+        "why": "wrong type"
+      },
+      {
+        "key": "removeMetadata",
+        "value": "yes-please",
+        "why": "wrong type"
+      },
+      {
+        "key": "pretty",
+        "value": "yes-please",
+        "why": "wrong type"
+      }
+    ]
+  },
+  {
     "id": "strip-metadata",
     "name": "Remove Image Metadata",
     "modality": "image",
@@ -4208,6 +4268,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -9954,6 +10015,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -10078,8 +10140,24 @@
     "outputModality": "file",
     "isAI": false,
     "registered": true,
-    "axes": [],
-    "invalidProbes": []
+    "axes": [
+      {
+        "key": "format",
+        "values": ["srt", "vtt", "ass", null]
+      }
+    ],
+    "invalidProbes": [
+      {
+        "key": "format",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "format",
+        "value": 12345,
+        "why": "wrong type"
+      }
+    ]
   },
   {
     "id": "convert-subtitles",
@@ -10356,6 +10434,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -10439,6 +10518,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -10580,6 +10660,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -10625,6 +10706,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -10649,6 +10731,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -10713,6 +10796,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -10737,6 +10821,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -10782,6 +10867,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -10827,6 +10913,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -10867,6 +10954,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -10931,6 +11019,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -10971,6 +11060,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -11012,6 +11102,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -11128,6 +11219,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -11187,6 +11279,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -11252,6 +11345,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -11672,11 +11766,57 @@
     "registered": true,
     "axes": [
       {
+        "key": "mode",
+        "values": ["uniform", "sides", "region", null]
+      },
+      {
         "key": "margin",
         "values": [0, 1000, 2000, null]
+      },
+      {
+        "key": "top",
+        "values": [0, 1000, 2000, null]
+      },
+      {
+        "key": "right",
+        "values": [0, 1000, 2000, null]
+      },
+      {
+        "key": "bottom",
+        "values": [0, 1000, 2000, null]
+      },
+      {
+        "key": "left",
+        "values": [0, 1000, 2000, null]
+      },
+      {
+        "key": "x",
+        "values": [0, 7200, 14400, null]
+      },
+      {
+        "key": "y",
+        "values": [0, 7200, 14400, null]
+      },
+      {
+        "key": "width",
+        "values": [1, 7200.5, 14400, null]
+      },
+      {
+        "key": "height",
+        "values": [1, 7200.5, 14400, null]
       }
     ],
     "invalidProbes": [
+      {
+        "key": "mode",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "mode",
+        "value": 12345,
+        "why": "wrong type"
+      },
       {
         "key": "margin",
         "value": -1,
@@ -11689,6 +11829,126 @@
       },
       {
         "key": "margin",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "top",
+        "value": -1,
+        "why": "below declared min"
+      },
+      {
+        "key": "top",
+        "value": 2001,
+        "why": "above declared max"
+      },
+      {
+        "key": "top",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "right",
+        "value": -1,
+        "why": "below declared min"
+      },
+      {
+        "key": "right",
+        "value": 2001,
+        "why": "above declared max"
+      },
+      {
+        "key": "right",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "bottom",
+        "value": -1,
+        "why": "below declared min"
+      },
+      {
+        "key": "bottom",
+        "value": 2001,
+        "why": "above declared max"
+      },
+      {
+        "key": "bottom",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "left",
+        "value": -1,
+        "why": "below declared min"
+      },
+      {
+        "key": "left",
+        "value": 2001,
+        "why": "above declared max"
+      },
+      {
+        "key": "left",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "x",
+        "value": -1,
+        "why": "below declared min"
+      },
+      {
+        "key": "x",
+        "value": 14401,
+        "why": "above declared max"
+      },
+      {
+        "key": "x",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "y",
+        "value": -1,
+        "why": "below declared min"
+      },
+      {
+        "key": "y",
+        "value": 14401,
+        "why": "above declared max"
+      },
+      {
+        "key": "y",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "width",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "width",
+        "value": 14401,
+        "why": "above declared max"
+      },
+      {
+        "key": "width",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "height",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "height",
+        "value": 14401,
+        "why": "above declared max"
+      },
+      {
+        "key": "height",
         "value": "not-a-number",
         "why": "wrong type"
       }
@@ -12069,11 +12329,20 @@
       {
         "key": "stripAll",
         "values": [true, false, null]
+      },
+      {
+        "key": "removeAttachments",
+        "values": [true, false, null]
       }
     ],
     "invalidProbes": [
       {
         "key": "stripAll",
+        "value": "yes-please",
+        "why": "wrong type"
+      },
+      {
+        "key": "removeAttachments",
         "value": "yes-please",
         "why": "wrong type"
       }
@@ -14603,7 +14872,7 @@
     "name": "AIFF to MP3",
     "modality": "audio",
     "section": "audio",
-    "acceptedInputs": [".aiff"],
+    "acceptedInputs": [".aiff", ".aif"],
     "executionHint": "fast",
     "isAI": false,
     "registered": true,
@@ -14615,7 +14884,7 @@
     "name": "AIFF to WAV",
     "modality": "audio",
     "section": "audio",
-    "acceptedInputs": [".aiff"],
+    "acceptedInputs": [".aiff", ".aif"],
     "executionHint": "fast",
     "isAI": false,
     "registered": true,
@@ -14627,7 +14896,7 @@
     "name": "AIFF to FLAC",
     "modality": "audio",
     "section": "audio",
-    "acceptedInputs": [".aiff"],
+    "acceptedInputs": [".aiff", ".aif"],
     "executionHint": "fast",
     "isAI": false,
     "registered": true,
@@ -14639,7 +14908,7 @@
     "name": "AIFF to OGG",
     "modality": "audio",
     "section": "audio",
-    "acceptedInputs": [".aiff"],
+    "acceptedInputs": [".aiff", ".aif"],
     "executionHint": "fast",
     "isAI": false,
     "registered": true,
@@ -14651,10 +14920,66 @@
     "name": "AIFF to M4A",
     "modality": "audio",
     "section": "audio",
-    "acceptedInputs": [".aiff"],
+    "acceptedInputs": [".aiff", ".aif"],
     "executionHint": "fast",
     "isAI": false,
     "registered": true,
+    "axes": [],
+    "invalidProbes": []
+  },
+  {
+    "id": "srt-to-vtt",
+    "name": "SRT to VTT",
+    "modality": "video",
+    "section": "video",
+    "acceptedInputs": [".srt"],
+    "executionHint": "fast",
+    "outputModality": "file",
+    "isAI": false,
+    "registered": true,
+    "inputKinds": ["subtitle"],
+    "axes": [],
+    "invalidProbes": []
+  },
+  {
+    "id": "vtt-to-srt",
+    "name": "VTT to SRT",
+    "modality": "video",
+    "section": "video",
+    "acceptedInputs": [".vtt"],
+    "executionHint": "fast",
+    "outputModality": "file",
+    "isAI": false,
+    "registered": true,
+    "inputKinds": ["subtitle"],
+    "axes": [],
+    "invalidProbes": []
+  },
+  {
+    "id": "ass-to-srt",
+    "name": "ASS to SRT",
+    "modality": "video",
+    "section": "video",
+    "acceptedInputs": [".ass"],
+    "executionHint": "fast",
+    "outputModality": "file",
+    "isAI": false,
+    "registered": true,
+    "inputKinds": ["subtitle"],
+    "axes": [],
+    "invalidProbes": []
+  },
+  {
+    "id": "srt-to-ass",
+    "name": "SRT to ASS",
+    "modality": "video",
+    "section": "video",
+    "acceptedInputs": [".srt"],
+    "executionHint": "fast",
+    "outputModality": "file",
+    "isAI": false,
+    "registered": true,
+    "inputKinds": ["subtitle"],
     "axes": [],
     "invalidProbes": []
   },
@@ -14665,6 +14990,54 @@
     "section": "files",
     "acceptedInputs": [".xlsx", ".xls"],
     "executionHint": "long",
+    "isAI": false,
+    "registered": true,
+    "axes": [],
+    "invalidProbes": []
+  },
+  {
+    "id": "otf-to-ttf",
+    "name": "OTF to TTF",
+    "modality": "file",
+    "section": "files",
+    "acceptedInputs": [".otf"],
+    "executionHint": "fast",
+    "isAI": false,
+    "registered": true,
+    "axes": [],
+    "invalidProbes": []
+  },
+  {
+    "id": "woff-to-ttf",
+    "name": "WOFF to TTF",
+    "modality": "file",
+    "section": "files",
+    "acceptedInputs": [".woff"],
+    "executionHint": "fast",
+    "isAI": false,
+    "registered": true,
+    "axes": [],
+    "invalidProbes": []
+  },
+  {
+    "id": "woff2-to-ttf",
+    "name": "WOFF2 to TTF",
+    "modality": "file",
+    "section": "files",
+    "acceptedInputs": [".woff2"],
+    "executionHint": "fast",
+    "isAI": false,
+    "registered": true,
+    "axes": [],
+    "invalidProbes": []
+  },
+  {
+    "id": "ttf-to-woff2",
+    "name": "TTF to WOFF2",
+    "modality": "file",
+    "section": "files",
+    "acceptedInputs": [".ttf", ".otf"],
+    "executionHint": "fast",
     "isAI": false,
     "registered": true,
     "axes": [],

@@ -173,12 +173,6 @@ export const zhCN: TranslationKeys = {
     discoverySourceLabel: "您是如何了解到我们的?",
     optionalHint: "(可选)",
     continueLabel: "继续",
-    analyticsConsentTitle: "发送匿名使用统计和崩溃报告吗?",
-    analyticsConsentBody: "您的文件永远不会被发送。您之后可以在设置中更改此选项。",
-    analyticsConsentLearnMore: "查看发送哪些内容",
-    analyticsConsentYes: "发送",
-    analyticsConsentNo: "不发送",
-    analyticsConsentSaveFailed: "无法保存您的选择。请重试。",
   },
   categories: {
     essentials: "基础工具",
@@ -468,9 +462,26 @@ export const zhCN: TranslationKeys = {
       name: "AIFF 转 M4A",
       description: "在线将 AIFF 转换为 M4A。快速、免费、私密。",
     },
+    "srt-to-vtt": { name: "SRT 转 VTT", description: "在线将 SRT 转换为 VTT。快速、免费、私密。" },
+    "vtt-to-srt": { name: "VTT 转 SRT", description: "在线将 VTT 转换为 SRT。快速、免费、私密。" },
+    "ass-to-srt": { name: "ASS 转 SRT", description: "在线将 ASS 转换为 SRT。快速、免费、私密。" },
+    "srt-to-ass": { name: "SRT 转 ASS", description: "在线将 SRT 转换为 ASS。快速、免费、私密。" },
     "excel-to-csv": {
       name: "Excel 转 CSV",
       description: "在线将 Excel 转换为 CSV。快速、免费、私密。",
+    },
+    "otf-to-ttf": { name: "OTF 转 TTF", description: "在线将 OTF 转换为 TTF。快速、免费、私密。" },
+    "woff-to-ttf": {
+      name: "WOFF 转 TTF",
+      description: "在线将 WOFF 转换为 TTF。快速、免费、私密。",
+    },
+    "woff2-to-ttf": {
+      name: "WOFF2 转 TTF",
+      description: "在线将 WOFF2 转换为 TTF。快速、免费、私密。",
+    },
+    "ttf-to-woff2": {
+      name: "TTF 转 WOFF2",
+      description: "在线将 TTF 转换为 WOFF2。快速、免费、私密。",
     },
     // END conversion-presets
     resize: {
@@ -504,6 +515,10 @@ export const zhCN: TranslationKeys = {
     "optimize-for-web": {
       name: "网页优化",
       description: "通过格式转换、质量控制和实时预览优化网页图片",
+    },
+    "optimize-svg": {
+      name: "SVG 优化",
+      description: "使用 svgo 压缩 SVG 代码，结果仍保留为矢量 SVG",
     },
     "strip-metadata": {
       name: "移除图片元数据",
@@ -837,7 +852,7 @@ export const zhCN: TranslationKeys = {
     },
     "extract-subtitles": {
       name: "提取字幕",
-      description: "从视频中提取字幕轨道为 SRT 文件",
+      description: "从视频中提取字幕轨道为 SRT、WebVTT 或 ASS 文件",
     },
     "convert-subtitles": {
       name: "转换字幕",
@@ -1018,7 +1033,7 @@ export const zhCN: TranslationKeys = {
     },
     "crop-pdf": {
       name: "裁剪 PDF",
-      description: "按统一边距裁剪所有页面",
+      description: "按边距或区域裁剪页面",
     },
     "resize-pdf-pages": {
       name: "调整 PDF 页面尺寸",
@@ -1419,6 +1434,16 @@ export const zhCN: TranslationKeys = {
       larger: "增大 {percent}%",
       submit: "处理并下载",
       submitBatch: "处理并下载（{count} 个文件）",
+      progressLabel: "优化中",
+    },
+    "optimize-svg": {
+      precision: "小数精度",
+      precisionHint: "坐标中保留的小数位数。位数越少，文件越小。",
+      removeMetadata: "移除注释和元数据",
+      multipass: "执行多轮优化",
+      pretty: "格式化输出",
+      submit: "优化 SVG",
+      submitBatch: "优化 SVG（{count} 个文件）",
       progressLabel: "优化中",
     },
     "strip-metadata": {
@@ -2400,6 +2425,11 @@ export const zhCN: TranslationKeys = {
       progressLabel: "正在添加文字叠加",
       download: "下载",
       defaultText: "在此输入文字",
+      previewImage: "图片预览",
+      boxLabel: "文本框。拖动即可移动，也可以使用方向键。",
+      dragHint: "拖动方框来放置文字。方框只是大致位置，下载的文件由服务器渲染。",
+      batchPositionHint:
+        "“顶部”和“底部”会分别应用到每个文件，所以不会显示可拖动的方框。选择“自定义”即可让方框重新出现。",
     },
     compose: {
       screen: "屏幕",
@@ -3260,9 +3290,10 @@ export const zhCN: TranslationKeys = {
       endsHint: "从每个文件的开头和结尾删除指定时长。",
       timeFormatHint: "输入秒数、MM:SS 或 HH:MM:SS。",
       nothingToCut: "请至少为一端设置要裁掉的时长",
+      windowTooShort: "开始和结束之间至少要留 0.1 秒",
       start: "开始",
       end: "结束",
-      precise: "逐帧精确（重新编码）",
+      precise: "精确结束帧（重新编码整个片段）",
       submit: "裁剪",
       submitBatch: "裁剪（{count} 个文件）",
       progressLabel: "正在裁剪",
@@ -3453,6 +3484,7 @@ export const zhCN: TranslationKeys = {
       progressLabel: "正在嵌入字幕",
     },
     "extract-subtitles": {
+      format: "输出格式",
       submit: "提取字幕",
       submitBatch: "提取字幕（{count} 个文件）",
       progressLabel: "正在提取字幕",
@@ -3510,6 +3542,7 @@ export const zhCN: TranslationKeys = {
       endsHint: "从每个文件的开头和结尾删除指定时长。",
       timeFormatHint: "输入秒数、MM:SS 或 HH:MM:SS。",
       nothingToCut: "请至少为一端设置要裁掉的时长",
+      windowTooShort: "开始和结束之间至少要留 0.1 秒",
       start: "开始",
       end: "结束",
       submit: "裁剪",
@@ -3791,6 +3824,19 @@ export const zhCN: TranslationKeys = {
     },
     "crop-pdf": {
       margin: "边距（点）",
+      mode: "裁剪方式",
+      modeUniform: "四边相同边距",
+      modeSides: "每边单独边距",
+      modeRegion: "区域",
+      top: "上（点）",
+      right: "右（点）",
+      bottom: "下（点）",
+      left: "左（点）",
+      x: "距左侧（点）",
+      y: "距顶部（点）",
+      width: "宽度（点）",
+      height: "高度（点）",
+      regionHint: "从每页左上角开始测量。4x6 英寸标签为 288 x 432 点。",
       submit: "裁剪",
       submitBatch: "裁剪（{count} 个文件）",
       progressLabel: "正在裁剪",
@@ -3915,6 +3961,8 @@ export const zhCN: TranslationKeys = {
       runOcr: "对此 PDF 运行 OCR",
       unreadablePages:
         "{total} 页中有 {count} 页没有可读的文本层，因此 .txt 中对应的部分可能是乱码。OCR 可以识别这些页面。",
+      partlyUnreadablePages:
+        "{total} 页中有 {count} 页的部分文本使用了无法映射为可读字符的字体，因此 .txt 中的这些行可能是乱码。OCR 可以识别它们。",
     },
     "pdf-to-markdown": {
       submit: "转换为 Markdown",
@@ -3937,6 +3985,9 @@ export const zhCN: TranslationKeys = {
       stripAll: "清除文档元数据",
       stripAllHint:
         "在写入下方字段之前，清除日期、Creator、Producer、自定义字段和 XMP。PDF/A 文件将不再符合规范。",
+      removeAttachments: "同时移除附件",
+      removeAttachmentsHint:
+        "删除嵌入文件和文件附件注释。电子发票（ZUGFeRD、Factur-X）和 PDF/A-3 文件将丢失其附加数据。",
       title: "标题",
       author: "作者",
       subject: "主题",
@@ -4141,6 +4192,7 @@ export const zhCN: TranslationKeys = {
     applyAndDownload: "应用并下载",
     andMore: "及其他 {count} 个",
     importFromFiles: "从文件库导入",
+    installedReady: "{tool} 已就绪。拖放文件即可开始。",
     saveToFiles: "保存到文件库",
     savedToFiles: "已保存到文件库",
     resultExpired: "此结果已过期。请重新运行该工具。",
@@ -4924,7 +4976,8 @@ export const zhCN: TranslationKeys = {
     },
     privacy: {
       title: "隐私",
-      description: "匿名产品分析有助于改进 SnapOtter。该功能由管理员为整个实例统一设置。",
+      description:
+        "匿名产品分析有助于改进 SnapOtter。该功能默认开启，并由管理员为整个实例统一设置。",
       analyticsLabel: "匿名产品分析",
       analyticsDescription:
         "共享匿名使用数据（运行了哪些工具、时长、错误代码）和崩溃报告。不含 IP 地址，不含账户身份。我们绝不收集您的文件名、文件内容、OCR 输出、图像元数据或文档文本。关闭此项即可停止所有这些收集。",
@@ -5244,6 +5297,7 @@ export const zhCN: TranslationKeys = {
       description: "管理用于高级文件处理的 AI 模型包。",
       installAll: "全部安装",
       diskUsage: "磁盘使用量：{size}",
+      readyTools: "立即试用：",
       statusStale: "无法刷新功能包状态，下方列表可能已过时。",
       sizeOnDisk: "占用磁盘 {size}",
       installed: "已安装",
@@ -5301,6 +5355,9 @@ export const zhCN: TranslationKeys = {
     password: "密码",
     loginButton: "登录",
     loggingIn: "正在登录...",
+    forgotPassword: "忘记密码？",
+    forgotPasswordHelp: "请管理员在 设置 > 成员 中重置。如果你是唯一的管理员，请在服务器上运行：",
+    forgotPasswordGuide: "账户恢复指南",
     invalidCredentials: "用户名或密码错误",
     connectionError: "连接错误",
     signInWith: "使用 {provider} 登录",
@@ -5387,6 +5444,12 @@ export const zhCN: TranslationKeys = {
     currentPasswordPlaceholder: "输入当前密码",
     newPasswordLabel: "新密码",
     generateButton: "生成强密码",
+    generateForMeButton: "帮我生成一个强密码",
+    generateHint: "推荐。浏览器可以帮你保存。",
+    generatedTitle: "强密码已生成",
+    regenerateButton: "再生成一个",
+    generatedHint: "已填入下方。请复制到安全的地方，或让浏览器帮你保存。",
+    savedConfirm: "我已将此密码保存在安全的地方",
     newPasswordPlaceholder: "输入新密码",
     confirmPasswordLabel: "确认新密码",
     confirmPasswordPlaceholder: "再次输入新密码",
@@ -5704,6 +5767,8 @@ export const zhCN: TranslationKeys = {
       TOO_MANY_FRAMES: "此文件的帧数过多，无法处理。",
       FEATURE_INSTALL_BUSY: "安装正在更新 AI 环境，现在无法停止。很快就会完成。",
       MULTI_FRAME_UNSUPPORTED: "此工具一次只能编辑一张图片。请先将各页或各帧拆分为单独的图片。",
+      SVG_TOO_LARGE: "此 SVG 过大或过于复杂，无法处理。",
+      SVG_ENCODING_UNSUPPORTED: "此 SVG 必须使用 UTF-8 编码。请另存为 UTF-8 后重试。",
       CANCELED: "操作已取消。",
       PAGE_OUT_OF_RANGE: "该页码范围包含此 PDF 中不存在的页面。",
       INVALID_PAGE_RANGE: "该页码范围无效。请使用类似 1-3,5 的页码。",
@@ -5713,6 +5778,7 @@ export const zhCN: TranslationKeys = {
         "无法打开此文档。它可能已损坏、受密码保护，或者不是其扩展名所表示的格式。",
       PDF_DAMAGED: "此 PDF 已损坏。请先用修复 PDF 工具处理，然后重试。",
       PDF_PASSWORD_PROTECTED: "此 PDF 受密码保护。请先用解锁 PDF 工具解锁，然后重试。",
+      SVG_TOO_COMPLEX: "此 SVG 渲染时间过长。请简化其滤镜或重复的图形后重试。",
       IMAGE_TOO_LARGE: "此图片太大，无法处理。请缩小尺寸后重试。",
       RESULT_TOO_LARGE: "这些设置生成的结果太大。请使用更小的图片，或使用能生成更小结果的设置。",
       NO_AUDIO_TRACK: "此文件没有音轨。请选择包含音频的文件后重试。",

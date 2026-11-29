@@ -178,13 +178,6 @@ export const ru: TranslationKeys = {
     discoverySourceLabel: "Как вы о нас узнали?",
     optionalHint: "(необязательно)",
     continueLabel: "Продолжить",
-    analyticsConsentTitle: "Отправлять анонимную статистику использования и отчёты о сбоях?",
-    analyticsConsentBody:
-      "Ваши файлы никогда не отправляются. Это можно изменить позже в настройках.",
-    analyticsConsentLearnMore: "Что отправляется",
-    analyticsConsentYes: "Отправлять",
-    analyticsConsentNo: "Не отправлять",
-    analyticsConsentSaveFailed: "Не удалось сохранить ваш выбор. Попробуйте ещё раз.",
   },
   categories: {
     essentials: "Основные",
@@ -675,9 +668,41 @@ export const ru: TranslationKeys = {
       name: "AIFF в M4A",
       description: "Конвертируйте AIFF в M4A онлайн. Быстро, бесплатно и приватно.",
     },
+    "srt-to-vtt": {
+      name: "SRT в VTT",
+      description: "Конвертируйте SRT в VTT онлайн. Быстро, бесплатно и приватно.",
+    },
+    "vtt-to-srt": {
+      name: "VTT в SRT",
+      description: "Конвертируйте VTT в SRT онлайн. Быстро, бесплатно и приватно.",
+    },
+    "ass-to-srt": {
+      name: "ASS в SRT",
+      description: "Конвертируйте ASS в SRT онлайн. Быстро, бесплатно и приватно.",
+    },
+    "srt-to-ass": {
+      name: "SRT в ASS",
+      description: "Конвертируйте SRT в ASS онлайн. Быстро, бесплатно и приватно.",
+    },
     "excel-to-csv": {
       name: "Excel в CSV",
       description: "Конвертируйте Excel в CSV онлайн. Быстро, бесплатно и приватно.",
+    },
+    "otf-to-ttf": {
+      name: "OTF в TTF",
+      description: "Конвертируйте OTF в TTF онлайн. Быстро, бесплатно и приватно.",
+    },
+    "woff-to-ttf": {
+      name: "WOFF в TTF",
+      description: "Конвертируйте WOFF в TTF онлайн. Быстро, бесплатно и приватно.",
+    },
+    "woff2-to-ttf": {
+      name: "WOFF2 в TTF",
+      description: "Конвертируйте WOFF2 в TTF онлайн. Быстро, бесплатно и приватно.",
+    },
+    "ttf-to-woff2": {
+      name: "TTF в WOFF2",
+      description: "Конвертируйте TTF в WOFF2 онлайн. Быстро, бесплатно и приватно.",
     },
     // END conversion-presets
     resize: {
@@ -724,6 +749,10 @@ export const ru: TranslationKeys = {
       name: "Оптимизация для веба",
       description:
         "Оптимизация изображений для веба с конвертацией формата, контролем качества и предпросмотром",
+    },
+    "optimize-svg": {
+      name: "Оптимизация SVG",
+      description: "Сжимает код SVG с помощью svgo и сохраняет результат в векторном SVG",
     },
     "strip-metadata": {
       name: "Удаление метаданных изображения",
@@ -1094,7 +1123,7 @@ export const ru: TranslationKeys = {
     },
     "extract-subtitles": {
       name: "Извлечь субтитры",
-      description: "Извлечение дорожки субтитров из видео в файл SRT",
+      description: "Извлечение дорожки субтитров из видео в файл SRT, WebVTT или ASS",
     },
     "convert-subtitles": {
       name: "Конвертировать субтитры",
@@ -1277,7 +1306,7 @@ export const ru: TranslationKeys = {
     },
     "crop-pdf": {
       name: "Обрезка PDF",
-      description: "Обрезка всех страниц с одинаковым отступом",
+      description: "Обрезка страниц по полям или до области",
     },
     "resize-pdf-pages": {
       name: "Изменить размер страниц PDF",
@@ -1695,6 +1724,17 @@ export const ru: TranslationKeys = {
       larger: "На {percent}% больше",
       submit: "Обработать и скачать",
       submitBatch: "Обработать и скачать ({count} файлов)",
+      progressLabel: "Оптимизация",
+    },
+    "optimize-svg": {
+      precision: "Точность",
+      precisionHint:
+        "Число знаков после запятой в координатах. Чем меньше знаков, тем меньше файл.",
+      removeMetadata: "Удалить комментарии и метаданные",
+      multipass: "Выполнить несколько проходов",
+      pretty: "Форматировать вывод",
+      submit: "Оптимизировать SVG",
+      submitBatch: "Оптимизировать SVG ({count} файлов)",
       progressLabel: "Оптимизация",
     },
     "strip-metadata": {
@@ -2709,6 +2749,12 @@ export const ru: TranslationKeys = {
       progressLabel: "Добавление текста",
       download: "Скачать",
       defaultText: "Ваш текст",
+      previewImage: "Предпросмотр изображения",
+      boxLabel: "Текстовое поле. Перетащите его или используйте клавиши со стрелками.",
+      dragHint:
+        "Перетащите рамку, чтобы разместить текст. Рамка приблизительная; скачиваемый файл создаётся на сервере.",
+      batchPositionHint:
+        "Положения «Сверху» и «Снизу» применяются к каждому файлу отдельно, поэтому рамки для перетаскивания нет. Выберите «Своя», чтобы вернуть её.",
     },
     compose: {
       screen: "Экран",
@@ -3577,9 +3623,10 @@ export const ru: TranslationKeys = {
       endsHint: "Удаляет указанное время из начала и конца каждого файла.",
       timeFormatHint: "Введите секунды, ММ:СС или ЧЧ:ММ:СС.",
       nothingToCut: "Укажите время обрезки хотя бы для одного края",
+      windowTooShort: "Между началом и концом должно быть не меньше 0,1 секунды",
       start: "Начало",
       end: "Конец",
-      precise: "Покадровая точность (перекодировка)",
+      precise: "Точный конечный кадр (перекодирует весь клип)",
       submit: "Обрезать",
       submitBatch: "Обрезать ({count} файлов)",
       progressLabel: "Обрезка",
@@ -3770,6 +3817,7 @@ export const ru: TranslationKeys = {
       progressLabel: "Встраивание субтитров",
     },
     "extract-subtitles": {
+      format: "Выходной формат",
       submit: "Извлечь субтитры",
       submitBatch: "Извлечь субтитры ({count} файлов)",
       progressLabel: "Извлечение субтитров",
@@ -3828,6 +3876,7 @@ export const ru: TranslationKeys = {
       endsHint: "Удаляет указанное время из начала и конца каждого файла.",
       timeFormatHint: "Введите секунды, ММ:СС или ЧЧ:ММ:СС.",
       nothingToCut: "Укажите время обрезки хотя бы для одного края",
+      windowTooShort: "Между началом и концом должно быть не меньше 0,1 секунды",
       start: "Начало",
       end: "Конец",
       submit: "Обрезать",
@@ -4111,6 +4160,20 @@ export const ru: TranslationKeys = {
     },
     "crop-pdf": {
       margin: "Поля (пункты)",
+      mode: "Способ обрезки",
+      modeUniform: "Одинаковые поля со всех сторон",
+      modeSides: "Поля для каждой стороны",
+      modeRegion: "Область",
+      top: "Сверху (пункты)",
+      right: "Справа (пункты)",
+      bottom: "Снизу (пункты)",
+      left: "Слева (пункты)",
+      x: "От левого края (пункты)",
+      y: "От верхнего края (пункты)",
+      width: "Ширина (пункты)",
+      height: "Высота (пункты)",
+      regionHint:
+        "Отсчитывается от левого верхнего угла каждой страницы. Этикетка 4x6 дюйма занимает 288 x 432 пункта.",
       submit: "Обрезать",
       submitBatch: "Обрезать ({count} файлов)",
       progressLabel: "Обрезка",
@@ -4238,6 +4301,8 @@ export const ru: TranslationKeys = {
       runOcr: "Запустить OCR для этого PDF",
       unreadablePages:
         "На {count} из {total} страниц нет читаемого текстового слоя, поэтому их часть в .txt может оказаться нечитаемой. OCR может прочитать эти страницы.",
+      partlyUnreadablePages:
+        "На {count} из {total} страниц часть текста набрана шрифтом, который не сопоставляется с читаемыми символами, поэтому эти строки в .txt могут оказаться нечитаемыми. OCR может их прочитать.",
     },
     "pdf-to-markdown": {
       submit: "Конвертировать в Markdown",
@@ -4260,6 +4325,9 @@ export const ru: TranslationKeys = {
       stripAll: "Удалить метаданные документа",
       stripAllHint:
         "Удаляет даты, Creator, Producer, пользовательские поля и XMP перед записью полей ниже. Файлы PDF/A теряют соответствие стандарту.",
+      removeAttachments: "Также удалить вложенные файлы",
+      removeAttachmentsHint:
+        "Удаляет встроенные файлы и аннотации с вложениями. Электронные счета (ZUGFeRD, Factur-X) и файлы PDF/A-3 теряют вложенные данные.",
       title: "Название",
       author: "Автор",
       subject: "Тема",
@@ -4466,6 +4534,7 @@ export const ru: TranslationKeys = {
     applyAndDownload: "Применить и скачать",
     andMore: "и ещё {count}",
     importFromFiles: "Импорт из Файлов",
+    installedReady: "Инструмент «{tool}» готов. Перетащите файл, чтобы начать.",
     saveToFiles: "Сохранить в Файлы",
     savedToFiles: "Сохранено в Файлы",
     resultExpired: "Срок действия этого результата истёк. Запустите инструмент снова.",
@@ -5259,7 +5328,7 @@ export const ru: TranslationKeys = {
     privacy: {
       title: "Конфиденциальность",
       description:
-        "Анонимная продуктовая аналитика помогает улучшать SnapOtter. Её настраивает администратор для всего экземпляра.",
+        "Анонимная продуктовая аналитика помогает улучшать SnapOtter. Она включена по умолчанию и настраивается для всего экземпляра администратором.",
       analyticsLabel: "Анонимная продуктовая аналитика",
       analyticsDescription:
         "Делитесь анонимными данными об использовании (какие инструменты запускаются, длительность, коды ошибок) и отчётами о сбоях. Без IP-адреса и без идентификации аккаунта. Мы никогда не собираем имена ваших файлов, их содержимое, результаты OCR, метаданные изображений или текст документов. Отключите это, чтобы остановить всё.",
@@ -5600,6 +5669,7 @@ export const ru: TranslationKeys = {
       description: "Управление пакетами AI-моделей для расширенной обработки файлов.",
       installAll: "Установить все",
       diskUsage: "Использование диска: {size}",
+      readyTools: "Можно попробовать:",
       statusStale: "Не удалось обновить состояние пакетов. Список ниже может быть устаревшим.",
       sizeOnDisk: "{size} на диске",
       installed: "Установлено",
@@ -5660,6 +5730,10 @@ export const ru: TranslationKeys = {
     password: "Пароль",
     loginButton: "Войти",
     loggingIn: "Вход...",
+    forgotPassword: "Забыли пароль?",
+    forgotPasswordHelp:
+      "Попросите администратора сбросить его в разделе Настройки > Пользователи. Если вы единственный администратор, выполните на сервере:",
+    forgotPasswordGuide: "Руководство по восстановлению доступа",
     invalidCredentials: "Неверное имя пользователя или пароль",
     connectionError: "Ошибка подключения",
     signInWith: "Войти через {provider}",
@@ -5751,6 +5825,13 @@ export const ru: TranslationKeys = {
     currentPasswordPlaceholder: "Введите текущий пароль",
     newPasswordLabel: "Новый пароль",
     generateButton: "Сгенерировать надёжный пароль",
+    generateForMeButton: "Сгенерировать надёжный пароль за меня",
+    generateHint: "Рекомендуется. Браузер может сохранить его за вас.",
+    generatedTitle: "Надёжный пароль готов",
+    regenerateButton: "Сгенерировать другой",
+    generatedHint:
+      "Он уже вписан ниже. Скопируйте его в надёжное место или позвольте браузеру его сохранить.",
+    savedConfirm: "Этот пароль сохранён в надёжном месте",
     newPasswordPlaceholder: "Введите новый пароль",
     confirmPasswordLabel: "Подтвердите новый пароль",
     confirmPasswordPlaceholder: "Повторите новый пароль",
@@ -6084,6 +6165,9 @@ export const ru: TranslationKeys = {
         "Установка обновляет среду AI, и её сейчас нельзя остановить. Она скоро завершится.",
       MULTI_FRAME_UNSUPPORTED:
         "Этот инструмент редактирует только одно изображение за раз. Сначала разделите страницы или кадры на отдельные изображения.",
+      SVG_TOO_LARGE: "Этот SVG слишком большой или сложный для обработки.",
+      SVG_ENCODING_UNSUPPORTED:
+        "Этот SVG должен быть в кодировке UTF-8. Сохраните его в UTF-8 и повторите попытку.",
       CANCELED: "Операция отменена.",
       PAGE_OUT_OF_RANGE: "В этом диапазоне есть страница, которой нет в этом PDF.",
       INVALID_PAGE_RANGE:
@@ -6096,6 +6180,8 @@ export const ru: TranslationKeys = {
         "Этот PDF повреждён. Обработайте его инструментом «Восстановление PDF» и попробуйте снова.",
       PDF_PASSWORD_PROTECTED:
         "Этот PDF защищён паролем. Снимите защиту инструментом «Снятие защиты PDF» и попробуйте снова.",
+      SVG_TOO_COMPLEX:
+        "Этот SVG слишком долго отрисовывается. Упростите его фильтры или повторяющиеся фигуры и попробуйте снова.",
       IMAGE_TOO_LARGE:
         "Это изображение слишком большое для обработки. Уменьшите его размеры и попробуйте снова.",
       RESULT_TOO_LARGE:

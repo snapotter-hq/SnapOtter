@@ -567,6 +567,7 @@ async function invokePipelineExecuteRoute(
   };
   const reply = {
     statusCode: 200,
+    raw: { destroyed: false, writableFinished: false, once: vi.fn() },
     sent: false,
     payload: undefined as unknown,
     status(code: number) {
@@ -640,6 +641,7 @@ async function invokePipelineBatchRoute(
   };
   const reply = {
     statusCode: 200,
+    raw: { destroyed: false, writableFinished: false, once: vi.fn() },
     sent: false,
     payload: undefined as unknown,
     log: request.log,
@@ -2233,7 +2235,7 @@ describe("POST /api/v1/pipeline/batch ingress (#2684, #2685, #2879)", () => {
       const firstStored = (firstCall ? (firstCall[1] as Buffer) : Buffer.alloc(0)).toString(
         "utf-8",
       );
-      expect(firstStored).toContain("<svg");
+      expect(firstStored.slice(1, 4)).toBe("PNG");
       expect(firstStored).not.toContain("<script");
       expect(secondCall ? String(secondCall[0]) : "").toBe(
         `uploads/${lastBatchParentId()}-f1-s0/good.png`,
@@ -2265,6 +2267,7 @@ describe("POST /api/v1/pipeline/batch ingress (#2684, #2685, #2879)", () => {
                 {
                   filename: "too-many.svg",
                   error: "SVG exceeds maximum element count of 5000",
+                  code: "SVG_TOO_LARGE",
                 },
               ],
             }),
@@ -2281,6 +2284,60 @@ describe("POST /api/v1/pipeline/batch ingress (#2684, #2685, #2879)", () => {
       });
     }
   });
+
+  it.each([
+    { steps: 1, stored: "<svg" },
+    { steps: 2, stored: "PNG" },
+  ])(
+    "keeps SVG source for a keepSvgVector first step only when it is the sole step on /api/v1/pipeline/batch ($steps steps)",
+    async ({ steps, stored }) => {
+      vi.clearAllMocks();
+      vi.mocked(validateImageBuffer).mockResolvedValueOnce({
+        valid: true,
+        format: "svg",
+        width: 0,
+        height: 0,
+      });
+      const baseConfig = getToolConfig(batchTestToolId);
+      getToolConfigSpy.mockImplementation((toolId: string) =>
+        toolId === batchTestToolId ? { ...baseConfig, keepSvgVector: true } : baseConfig,
+      );
+      try {
+        const reply = await invokePipelineBatchRoute([
+          {
+            type: "file",
+            filename: "icon.svg",
+            content: Buffer.from(
+              '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><script>alert(1)</script><rect width="10" height="10"/></svg>',
+              "utf-8",
+            ),
+          },
+          {
+            type: "field",
+            fieldname: "pipeline",
+            value: JSON.stringify({
+              steps: Array.from({ length: steps }, () => ({
+                toolId: batchTestToolId,
+                settings: {},
+              })),
+            }),
+          },
+          { type: "field", fieldname: "clientJobId", value: `pipeline-batch-keep-svg-${steps}` },
+        ]);
+
+        expect(reply.statusCode).toBe(202);
+        const call = putObjectMock.mock.calls[0] as unknown[] | undefined;
+        const body = (call ? (call[1] as Buffer) : Buffer.alloc(0)).toString("utf-8");
+        expect(stored === "PNG" ? body.slice(1, 4) : body).toContain(stored);
+        expect(body).not.toContain("<script");
+        expect(String(call?.[0])).toBe(
+          `uploads/${lastBatchParentId()}-f0-s0/${stored === "PNG" ? "icon.png" : "icon.svg"}`,
+        );
+      } finally {
+        getToolConfigSpy.mockReset();
+      }
+    },
+  );
 
   it("rethrows unexpected faults from decompressSvgz or sanitizeSvg and settles failBatchJob on /api/v1/pipeline/batch (#3580)", async () => {
     vi.clearAllMocks();
@@ -3687,11 +3744,61 @@ describe("POST /api/v1/pipeline/execute upload faults (#1642, #2860)", () => {
     const firstCall = putObjectMock.mock.calls[0] as unknown[] | undefined;
     const storedBuf = firstCall ? (firstCall[1] as Buffer) : Buffer.alloc(0);
     const storedSvg = storedBuf.toString("utf-8");
-    expect(storedSvg).toContain("<svg");
+    expect(storedSvg.slice(1, 4)).toBe("PNG");
     expect(storedSvg).not.toContain("<script");
     expect(storedSvg).not.toContain("alert(1)");
     expect(autoOrient).not.toHaveBeenCalled();
   });
+
+  it.each([
+    { steps: 1, stored: "<svg" },
+    { steps: 2, stored: "PNG" },
+  ])(
+    "keeps SVG source for a keepSvgVector first step only when it is the sole step ($steps steps)",
+    async ({ steps, stored }) => {
+      vi.clearAllMocks();
+      vi.mocked(validateImageBuffer).mockResolvedValueOnce({
+        valid: true,
+        format: "svg",
+        width: 0,
+        height: 0,
+      });
+      const baseConfig = getToolConfig(executeTestToolId);
+      getToolConfigSpy.mockImplementation((toolId: string) =>
+        toolId === executeTestToolId ? { ...baseConfig, keepSvgVector: true } : baseConfig,
+      );
+      try {
+        const reply = await invokePipelineExecuteRoute([
+          {
+            type: "file",
+            filename: "icon.svg",
+            content: Buffer.from(
+              '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><script>alert(1)</script><rect width="10" height="10"/></svg>',
+              "utf-8",
+            ),
+          },
+          {
+            type: "field",
+            fieldname: "pipeline",
+            value: JSON.stringify({
+              steps: Array.from({ length: steps }, () => ({
+                toolId: executeTestToolId,
+                settings: {},
+              })),
+            }),
+          },
+        ]);
+
+        expect(reply.statusCode).toBe(202);
+        const call = putObjectMock.mock.calls[0] as unknown[] | undefined;
+        const body = (call ? (call[1] as Buffer) : Buffer.alloc(0)).toString("utf-8");
+        expect(stored === "PNG" ? body.slice(1, 4) : body).toContain(stored);
+        expect(body).not.toContain("<script");
+      } finally {
+        getToolConfigSpy.mockReset();
+      }
+    },
+  );
 
   it("skips the 1x1 pixel probe, sanitizes disguised SVGs (.tga / .dng), and skips autoOrient on /api/v1/pipeline/execute and /api/v1/pipeline/batch (#3749)", async () => {
     vi.clearAllMocks();
@@ -3738,7 +3845,7 @@ describe("POST /api/v1/pipeline/execute upload faults (#1642, #2860)", () => {
       expect(putObjectMock).toHaveBeenCalledTimes(1);
       const execCall = putObjectMock.mock.calls[0] as unknown[] | undefined;
       const execStored = (execCall ? (execCall[1] as Buffer) : Buffer.alloc(0)).toString("utf-8");
-      expect(execStored).toContain("<svg");
+      expect(execStored.slice(1, 4)).toBe("PNG");
       expect(execStored).not.toContain("<script");
       expect(execStored).not.toContain("169.254.169.254");
 
@@ -3768,6 +3875,7 @@ describe("POST /api/v1/pipeline/execute upload faults (#1642, #2860)", () => {
       expect(execOverCapReply.statusCode).toBe(400);
       expect(execOverCapReply.payload).toEqual({
         error: "SVG exceeds maximum element count of 5000",
+        code: "SVG_TOO_LARGE",
       });
       expect(putObjectMock).not.toHaveBeenCalled();
       expect(insertValuesMock).not.toHaveBeenCalled();
@@ -3804,7 +3912,7 @@ describe("POST /api/v1/pipeline/execute upload faults (#1642, #2860)", () => {
       const batchStored = (batchCall ? (batchCall[1] as Buffer) : Buffer.alloc(0)).toString(
         "utf-8",
       );
-      expect(batchStored).toContain("<svg");
+      expect(batchStored.slice(1, 4)).toBe("PNG");
       expect(batchStored).not.toContain("<script");
       expect(batchStored).not.toContain("169.254.169.254");
     } finally {
@@ -3856,6 +3964,7 @@ describe("POST /api/v1/pipeline/execute upload faults (#1642, #2860)", () => {
       expect(overCapReply.statusCode).toBe(400);
       expect(overCapReply.payload).toEqual({
         error: "SVG exceeds maximum element count of 5000",
+        code: "SVG_TOO_LARGE",
       });
       expect(putObjectMock).not.toHaveBeenCalled();
       expect(insertValuesMock).not.toHaveBeenCalled();
@@ -4978,5 +5087,58 @@ describe("pipeline step modality compatibility (#4343)", () => {
       await app.close();
       getToolConfigSpy.mockReset();
     }
+  });
+});
+
+describe("pipeline input validation honours the first step's inputKinds (#5165)", () => {
+  // convert-subtitles is a video-modality tool that only takes subtitles. The
+  // video handler would ffprobe the .srt and reject it as having no video track.
+  registerToolProcessFn({
+    toolId: "convert-subtitles",
+    settingsSchema: z.record(z.unknown()),
+    inputKinds: ["subtitle"],
+    process: async (buf: Buffer) => ({
+      buffer: buf,
+      filename: "out.vtt",
+      contentType: "text/vtt",
+    }),
+  });
+  const srt = Buffer.from("1\n00:00:00,000 --> 00:00:01,000\nHello\n");
+  const pipeline = JSON.stringify({
+    steps: [{ toolId: "convert-subtitles", settings: { format: "vtt" } }],
+  });
+
+  it("/execute accepts a subtitle upload", async () => {
+    vi.clearAllMocks();
+
+    const reply = await invokePipelineExecuteRoute([
+      { type: "file", filename: "a.srt", content: srt },
+      { type: "field", fieldname: "pipeline", value: pipeline },
+    ]);
+
+    expect(reply.statusCode).toBe(202);
+    expect(putObjectMock).toHaveBeenCalledTimes(1);
+    expect(flowAddMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("/batch accepts every subtitle upload", async () => {
+    vi.clearAllMocks();
+
+    const reply = await invokePipelineBatchRoute([
+      { type: "file", filename: "a.srt", content: srt },
+      { type: "file", filename: "b.srt", content: srt },
+      { type: "field", fieldname: "pipeline", value: pipeline },
+    ]);
+
+    expect(reply.statusCode).toBe(202);
+    expect(recordChildOutcomeMock).not.toHaveBeenCalled();
+    expect(flowAddMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          totalFiles: 2,
+          settings: expect.objectContaining({ flowChildCount: 2, fileIndexMap: [0, 1] }),
+        }),
+      }),
+    );
   });
 });

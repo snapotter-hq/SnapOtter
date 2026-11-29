@@ -1,14 +1,14 @@
 ---
 description: "نقاط نهاية إعدادات تحويل مخصّصة مُولَّدة من كتالوج أدوات SnapOtter."
-i18n_source_hash: a9dcab4c4e81
+i18n_source_hash: 0dcd6c6c61d5
 i18n_provenance: human
-i18n_output_hash: c2bdc61847c2
+i18n_output_hash: e72a57e1aff6
 i18n_hash_version: 2
 ---
 
 # إعدادات التحويل المسبقة {#conversion-presets}
 
-يوفّر SnapOtter 113 نقطة نهاية إعداد تحويل مخصّصة إلى جانب أدوات المحوِّل الأساسية. يقفل كل إعداد مسبق تنسيق الخرج ويفوّض المعالجة إلى مسار المعالجة الأساسي الخاص به، لذا تطابق السلوك والتحقق وعقد الخرج الأداة الأساسية المدرجة أدناه.
+يوفّر SnapOtter 121 نقطة نهاية إعداد تحويل مخصّصة إلى جانب أدوات المحوِّل الأساسية. يقفل كل إعداد مسبق تنسيق الخرج ويفوّض المعالجة إلى مسار المعالجة الأساسي الخاص به، لذا تطابق السلوك والتحقق وعقد الخرج الأداة الأساسية المدرجة أدناه.
 
 ## نمط نقطة نهاية API {#api-endpoint-pattern}
 
@@ -29,9 +29,9 @@ i18n_hash_version: 2
 | `jpg-to-avif` | JPG إلى AVIF | `/api/v1/tools/image/jpg-to-avif` | `convert` | `.jpg`، `.jpeg` | quality |
 | `png-to-avif` | PNG إلى AVIF | `/api/v1/tools/image/png-to-avif` | `convert` | `.png` | quality |
 | `webp-to-avif` | WebP إلى AVIF | `/api/v1/tools/image/webp-to-avif` | `convert` | `.webp` | quality |
-| `heic-to-jpg` | HEIC إلى JPG | `/api/v1/tools/image/heic-to-jpg` | `convert` | `.heic`، `.heif` | quality |
-| `heic-to-png` | HEIC إلى PNG | `/api/v1/tools/image/heic-to-png` | `convert` | `.heic`، `.heif` | quality |
-| `heic-to-avif` | HEIC إلى AVIF | `/api/v1/tools/image/heic-to-avif` | `convert` | `.heic`، `.heif` | quality |
+| `heic-to-jpg` | HEIC إلى JPG | `/api/v1/tools/image/heic-to-jpg` | `convert` | `.heic`، `.heif`، `.hif` | quality |
+| `heic-to-png` | HEIC إلى PNG | `/api/v1/tools/image/heic-to-png` | `convert` | `.heic`، `.heif`، `.hif` | quality |
+| `heic-to-avif` | HEIC إلى AVIF | `/api/v1/tools/image/heic-to-avif` | `convert` | `.heic`، `.heif`، `.hif` | quality |
 | `jpg-to-gif` | JPG إلى GIF | `/api/v1/tools/image/jpg-to-gif` | `convert` | `.jpg`، `.jpeg` | quality |
 | `png-to-gif` | PNG إلى GIF | `/api/v1/tools/image/png-to-gif` | `convert` | `.png` | quality |
 | `gif-to-jpg` | GIF إلى JPG | `/api/v1/tools/image/gif-to-jpg` | `convert` | `.gif` | quality |
@@ -56,7 +56,7 @@ i18n_hash_version: 2
 | `svg-to-jpg` | SVG إلى JPG | `/api/v1/tools/image/svg-to-jpg` | `svg-to-raster` | `.svg`، `.svgz` | quality، width، height، dpi، backgroundColor |
 | `jpg-to-pdf` | JPG إلى PDF | `/api/v1/tools/image/jpg-to-pdf` | `image-to-pdf` | `.jpg`، `.jpeg` | pageSize، orientation، margin، targetSize، collate |
 | `png-to-pdf` | PNG إلى PDF | `/api/v1/tools/image/png-to-pdf` | `image-to-pdf` | `.png` | pageSize، orientation، margin، targetSize، collate |
-| `heic-to-pdf` | HEIC إلى PDF | `/api/v1/tools/image/heic-to-pdf` | `image-to-pdf` | `.heic`، `.heif` | pageSize، orientation، margin، targetSize، collate |
+| `heic-to-pdf` | HEIC إلى PDF | `/api/v1/tools/image/heic-to-pdf` | `image-to-pdf` | `.heic`، `.heif`، `.hif` | pageSize، orientation، margin، targetSize، collate |
 | `tiff-to-pdf` | TIFF إلى PDF | `/api/v1/tools/image/tiff-to-pdf` | `image-to-pdf` | `.tiff`، `.tif` | pageSize، orientation، margin، targetSize، collate |
 | `webp-to-pdf` | WebP إلى PDF | `/api/v1/tools/image/webp-to-pdf` | `image-to-pdf` | `.webp` | pageSize، orientation، margin، targetSize، collate |
 | `gif-to-pdf` | GIF إلى PDF | `/api/v1/tools/image/gif-to-pdf` | `image-to-pdf` | `.gif` | pageSize، orientation، margin، targetSize، collate |
@@ -94,6 +94,10 @@ i18n_hash_version: 2
 | `mp4-to-wav` | MP4 إلى WAV | `/api/v1/tools/video/mp4-to-wav` | `extract-audio` | `.mp4` | لا شيء |
 | `mov-to-wav` | MOV إلى WAV | `/api/v1/tools/video/mov-to-wav` | `extract-audio` | `.mov` | لا شيء |
 | `mp4-to-ogg` | MP4 إلى OGG | `/api/v1/tools/video/mp4-to-ogg` | `extract-audio` | `.mp4` | لا شيء |
+| `srt-to-vtt` | SRT إلى VTT | `/api/v1/tools/video/srt-to-vtt` | `convert-subtitles` | `.srt` | لا شيء |
+| `vtt-to-srt` | VTT إلى SRT | `/api/v1/tools/video/vtt-to-srt` | `convert-subtitles` | `.vtt` | لا شيء |
+| `ass-to-srt` | ASS إلى SRT | `/api/v1/tools/video/ass-to-srt` | `convert-subtitles` | `.ass` | لا شيء |
+| `srt-to-ass` | SRT إلى ASS | `/api/v1/tools/video/srt-to-ass` | `convert-subtitles` | `.srt` | لا شيء |
 
 ## إعدادات الصوت المسبقة {#audio-presets}
 
@@ -153,6 +157,10 @@ i18n_hash_version: 2
 | معرّف الإعداد | يحوِّل | المسار | الأداة الأساسية | المدخلات المقبولة | إعدادات اختيارية |
 |-----------|----------|-------|-----------|-----------------|-------------------|
 | `excel-to-csv` | Excel إلى CSV | `/api/v1/tools/files/excel-to-csv` | `convert-spreadsheet` | `.xlsx`، `.xls` | لا شيء |
+| `otf-to-ttf` | OTF إلى TTF | `/api/v1/tools/files/otf-to-ttf` | `convert-font` | `.otf` | لا شيء |
+| `woff-to-ttf` | WOFF إلى TTF | `/api/v1/tools/files/woff-to-ttf` | `convert-font` | `.woff` | لا شيء |
+| `woff2-to-ttf` | WOFF2 إلى TTF | `/api/v1/tools/files/woff2-to-ttf` | `convert-font` | `.woff2` | لا شيء |
+| `ttf-to-woff2` | TTF إلى WOFF2 | `/api/v1/tools/files/ttf-to-woff2` | `convert-font` | `.ttf`، `.otf` | لا شيء |
 
 ## ملاحظات {#notes}
 

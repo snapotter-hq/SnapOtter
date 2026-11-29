@@ -56,10 +56,46 @@ ensure_writable() {
   return "$_ew_failed"
 }
 
+# remap_user_ids <user> <puid> <pgid>
+# Moves <user> to <puid>:<pgid>. The ids may already belong to accounts baked
+# into the image (uid/gid 1000 is "ubuntu" on the CUDA base and "node" on the
+# arm64 base), and usermod/groupmod refuse to take an id that is in use. So
+# evict the holder first. A group cannot be deleted while it is still some
+# user's primary group, so the users on the target gid go before the group.
+# Failures are left to verify_user_remap, which compares the end state.
+remap_user_ids() {
+  _ru_user="$1"
+  _ru_puid="$2"
+  _ru_pgid="$3"
+  _ru_cur_uid="$(id -u "$_ru_user")"
+  _ru_cur_gid="$(id -g "$_ru_user")"
+
+  if [ "$_ru_cur_uid" != "$_ru_puid" ]; then
+    _ru_holder=$(getent passwd "$_ru_puid" 2>/dev/null | cut -d: -f1 || true)
+    if [ -n "$_ru_holder" ] && [ "$_ru_holder" != "$_ru_user" ]; then
+      deluser "$_ru_holder" 2>/dev/null || userdel "$_ru_holder" 2>/dev/null || true
+    fi
+  fi
+  if [ "$_ru_cur_gid" != "$_ru_pgid" ]; then
+    _ru_group=$(getent group "$_ru_pgid" 2>/dev/null | cut -d: -f1 || true)
+    if [ -n "$_ru_group" ] && [ "$_ru_group" != "$_ru_user" ]; then
+      for _ru_member in $(getent passwd 2>/dev/null | awk -F: -v gid="$_ru_pgid" '$4 == gid { print $1 }'); do
+        [ "$_ru_member" = "$_ru_user" ] && continue
+        deluser "$_ru_member" 2>/dev/null || userdel "$_ru_member" 2>/dev/null || true
+      done
+      delgroup "$_ru_group" 2>/dev/null || groupdel "$_ru_group" 2>/dev/null || true
+    fi
+    groupmod -g "$_ru_pgid" "$_ru_user" || true
+  fi
+  if [ "$_ru_cur_uid" != "$_ru_puid" ]; then
+    usermod -u "$_ru_puid" "$_ru_user" || true
+  fi
+}
+
 # verify_user_remap <user> <uid> <gid>
 # Checks that <user> resolves to <uid>:<gid> after the PUID/PGID remap. The
 # remap edits /etc/passwd and /etc/group, so on a read-only root (or with a
-# held passwd lock, or a uid the eviction couldn't free) it fails and the user
+# held passwd lock, or an id the eviction couldn't free) it fails and the user
 # keeps its old ids. Comparing the end state catches every one of those, where
 # trusting each command's exit status would not. Returns 1 with guidance so the
 # entrypoint can stop before chowning /data to the wrong owner.
@@ -76,9 +112,11 @@ verify_user_remap() {
   fi
   {
     echo "FATAL: PUID=$_vr_uid PGID=$_vr_gid could not be applied; $_vr_user is still $_vr_cur_uid:$_vr_cur_gid."
-    echo "  The remap edits /etc/passwd and /etc/group, which a read-only root filesystem does not allow."
-    echo "  Remove read_only, or unset PUID/PGID and run the container as that user instead"
-    echo "  (docker run --user $_vr_uid:$_vr_gid, Compose user: \"$_vr_uid:$_vr_gid\", Kubernetes runAsUser)."
+    echo "  The remap edits /etc/passwd and /etc/group. It fails when the root filesystem is read-only,"
+    echo "  or when the uid or gid is still held by another account in the image that could not be removed."
+    echo "  Remove read_only, pick a PUID/PGID that no image account uses, or unset PUID/PGID and run the"
+    echo "  container as that user instead (docker run --user $_vr_uid:$_vr_gid, Compose user: \"$_vr_uid:$_vr_gid\","
+    echo "  Kubernetes runAsUser)."
     echo "  Stopped before chowning /data, so existing files keep their owner."
     echo "  See https://docs.snapotter.com/guide/security#why-read-only-is-not-set"
   } >&2

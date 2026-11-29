@@ -1,7 +1,7 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
-i18n_output_hash: a523c10de4a3
-i18n_source_hash: 641c3969deac
+i18n_output_hash: e1597d282b6a
+i18n_source_hash: 6c06af2e5547
 i18n_provenance: human
 ---
 
@@ -149,7 +149,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 
 ### Konverteringsförinställningar {#conversion-presets}
 
-Den delade katalogen innehåller 83 dedikerade slutpunkter för konverteringsförinställningar såsom `jpg-to-png`, `mov-to-mp4`, `m4a-to-mp3`, `pdf-to-jpg` och `excel-to-csv`. Förinställningar är förstklassiga verktygsrutter:
+Den delade katalogen innehåller 121 dedikerade slutpunkter för konverteringsförinställningar såsom `jpg-to-png`, `mov-to-mp4`, `m4a-to-mp3`, `pdf-to-jpg` och `excel-to-csv`. Förinställningar är förstklassiga verktygsrutter:
 
 `POST /api/v1/tools/<section>/<presetId>`
 
@@ -172,6 +172,7 @@ Komprimeringsförinställningar fungerar på samma sätt. `compress-image-to-20k
 | Verktygs-ID | Namn | Nyckelinställningar |
 |---------|------|-------------|
 | `optimize-for-web` | Optimera för webben | `format` (webp/jpeg/avif/png), `quality`, `maxWidth`, `maxHeight`, `progressive`, `stripMetadata` |
+| `optimize-svg` | Optimera SVG | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | Ta bort metadata | - |
 | `edit-metadata` | Redigera metadata | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
 | `bulk-rename` | Massomdöp | `pattern` (stöder `{n}`, `{date}`, `{original}`), `startIndex`, `padding` |
@@ -342,7 +343,7 @@ Alla AI-verktyg körs på din hårdvara: CPU som standard, eller NVIDIA CUDA nä
 | `linearize-pdf` | Webboptimera PDF | - (linjärisera för snabb webbvisning) |
 | `grayscale-pdf` | Gråskala-PDF | - |
 | `pdfa-convert` | Konvertera till PDF/A | - (arkiverings-PDF/A-2) |
-| `crop-pdf` | Beskär PDF | `margin` (0-2000 punkter) |
+| `crop-pdf` | Beskär PDF | `mode` (uniform/sides/region), `margin` (0-2000 punkter), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | Ändra storlek på PDF-sidor | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
 | `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16) |
 | `booklet-pdf` | Häftes-PDF | `perSheet` (2/4/6/8) |
@@ -391,6 +392,10 @@ Alla AI-verktyg körs på din hårdvara: CPU som standard, eller NVIDIA CUDA nä
 | `proportion-calculator` | Proportionsräknare | `a`, `b`, `c`, `mode` (direct/inverse). JSON-kropp, ingen filuppladdning; ger det saknade värdet. |
 | `base64` | Base64-koda / avkoda | `text`, `mode` (encode/decode), `urlSafe` (bool). JSON-kropp, ingen filuppladdning; ger den konverterade texten. |
 | `excel-to-csv` | Excel till CSV | dedikerad konverteringsförinställning som backas upp av `convert-spreadsheet` |
+| `otf-to-ttf` | OTF till TTF | dedikerad konverteringsförinställning som backas upp av `convert-font` |
+| `woff-to-ttf` | WOFF till TTF | dedikerad konverteringsförinställning som backas upp av `convert-font` |
+| `woff2-to-ttf` | WOFF2 till TTF | dedikerad konverteringsförinställning som backas upp av `convert-font` |
+| `ttf-to-woff2` | TTF till WOFF2 | dedikerad konverteringsförinställning som backas upp av `convert-font` |
 | `create-zip` | Skapa ZIP | - (flerfil, 2-50 filer) |
 | `extract-zip` | Extrahera ZIP | - (bombskyddad) |
 
@@ -466,7 +471,7 @@ Applicera ett generiskt batchaktiverat verktyg på flera filer samtidigt. Return
 
 Verktyget `ocr-pdf` stöder den här generiska `/batch`-rutten.
 
-```bash
+```bash example
 curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
@@ -481,7 +486,7 @@ Samtidighet styrs av `CONCURRENT_JOBS` (standard: automatiskt identifierad från
 
 ### Kör en pipeline {#execute-a-pipeline}
 
-```bash
+```bash example
 # Single file
 curl -X POST http://localhost:1349/api/v1/pipeline/execute \
   -H "Authorization: Bearer <token>" \

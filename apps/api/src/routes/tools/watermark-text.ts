@@ -3,7 +3,7 @@ import sharp from "sharp";
 import { z } from "zod";
 import { runPerFrame } from "../../lib/animated-image.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
-import { resolveOutputFormat } from "../../lib/output-format.js";
+import { inputOutputFormat, resolveOutputFormat } from "../../lib/output-format.js";
 import { createToolRoute } from "../tool-factory.js";
 
 const settingsSchema = z.object({
@@ -40,6 +40,7 @@ export function registerWatermarkText(app: FastifyInstance) {
   createToolRoute(app, {
     toolId: "watermark-text",
     settingsSchema,
+    outputFormat: inputOutputFormat,
     process: withImageEncodeContext<z.infer<typeof settingsSchema>>(
       "Text watermark failed",
       (s) => s?.position ?? "center",
@@ -47,7 +48,7 @@ export function registerWatermarkText(app: FastifyInstance) {
         const outputFormat = await resolveOutputFormat(inputBuffer, filename);
         // The watermark is composited, and a composite lands on the first frame
         // only, so animation is handled a frame at a time (#1083).
-        const core = async (source: Buffer): Promise<Buffer> => {
+        const core = async (source: Buffer, format = outputFormat): Promise<Buffer> => {
           const image = sharp(source);
           const metadata = await image.metadata();
           const width = metadata.width ?? 800;
@@ -113,7 +114,7 @@ export function registerWatermarkText(app: FastifyInstance) {
 
           const svgBuffer = Buffer.from(svgOverlay);
           const result = image.composite([{ input: svgBuffer, top: 0, left: 0 }]);
-          return await result.toFormat(outputFormat.format, outputFormat.encoderOptions).toBuffer();
+          return await result.toFormat(format.format, format.encoderOptions).toBuffer();
         };
 
         let buffer: Buffer;

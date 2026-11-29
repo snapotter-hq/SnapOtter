@@ -1,8 +1,8 @@
 ---
 description: "모든 모달리티에 걸친 지원 파일 형식 - 55개 이상의 이미지 입력 형식, 비디오, 오디오, PDF, 파일 형식."
-i18n_source_hash: 35e91e8aceff
+i18n_source_hash: 501f5c3c6159
 i18n_provenance: human
-i18n_output_hash: efecd9f818d0
+i18n_output_hash: 91ca3b4530f4
 ---
 
 # 지원 형식 {#supported-formats}
@@ -75,7 +75,7 @@ SnapOtter는 입력에 55개 이상, 출력에 17개 이미지 형식을 지원�
 |--------|-----------|---------|-------|
 | JPEG 2000 | .jp2, .j2k, .j2c, .jpc, .jpf, .jpx | opj_decompress / ImageMagick | 디지털 시네마, 의료 영상 |
 | QOI | .qoi | 인라인 TypeScript 코덱 | 게임 개발, 임베디드 시스템 |
-| HEIC/HEIF | .heic, .heif | heif-convert / heif-dec | iPhone 사진 |
+| HEIC/HEIF | .heic, .heif, .hif | heif-convert / heif-dec | iPhone 및 Sony 카메라 사진 |
 
 ### 레거시/시스템 (4) {#legacy-system-4}
 
@@ -183,7 +183,7 @@ SnapOtter는 입력에 55개 이상, 출력에 17개 이미지 형식을 지원�
 | Ogg Vorbis | .ogg | 손실 | 오픈 형식 |
 | Opus | .opus | 손실 | 최신, 저지연 |
 | WMA | .wma | 손실 | Windows Media Audio |
-| AIFF | .aiff | 무압축 (PCM) | Apple 무압축 |
+| AIFF | .aiff, .aif | 무압축 (PCM) | Apple 무압축 |
 | AMR | .amr | 손실 | 음성 / 모바일 |
 | AC-3 | .ac3 | 손실 | Dolby Digital |
 

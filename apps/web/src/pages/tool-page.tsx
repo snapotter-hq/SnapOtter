@@ -44,6 +44,7 @@ import type { EraserCanvasRef } from "@/components/tools/eraser-canvas";
 import { EraserCanvas } from "@/components/tools/eraser-canvas";
 import type { PreviewTransform } from "@/components/tools/rotate-settings";
 import { SignCanvas, type SignCanvasRef } from "@/components/tools/sign-canvas";
+import { TextOverlayCanvas } from "@/components/tools/text-overlay-canvas";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useAuth } from "@/hooks/use-auth";
 import { useIntakeGuard } from "@/hooks/use-intake-guard";
@@ -51,6 +52,7 @@ import { useMobile } from "@/hooks/use-mobile";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { recordRecentTool } from "@/hooks/use-recent-tools";
 import { track } from "@/lib/analytics";
+import { useJustInstalled } from "@/lib/bundle-install-handoff";
 import { downloadBlob, formatFileSize } from "@/lib/download";
 import { classifyFeedbackError } from "@/lib/feedback";
 import { format } from "@/lib/format";
@@ -61,6 +63,7 @@ import { openFileInput } from "@/lib/open-file-input";
 import { playerDownloadClaim, shouldShowConversionCard, videoAreaView } from "@/lib/result-display";
 import { reportRunEndFailure } from "@/lib/run-end-report";
 import { runEndWrites } from "@/lib/run-teardown";
+import { placementVariesByFile, type TextOverlayLayout } from "@/lib/text-overlay-placement";
 import {
   DOC_CANVAS_TOOLS,
   LIVE_PREVIEW_INPUT_OVERLAY_TOOLS,
@@ -428,6 +431,7 @@ function ToolPageContent({
   const showSizeComparison =
     toolId === "compress" ||
     toolId === "optimize-for-web" ||
+    toolId === "optimize-svg" ||
     (toolId !== undefined && COMPRESS_PRESET_BY_ID[toolId]?.base === "compress");
   usePageTitle(tool ? getToolName(t, tool.id, tool.name) : undefined);
   const { hasPermission } = useAuth();
@@ -614,6 +618,13 @@ function ToolPageContent({
   const [eraserMaskedCount, setEraserMaskedCount] = useState(0);
   // Center of the painted mask as a 0-100 percentage, used to init the slider at the erased spot
   const [eraserSliderInitPos, setEraserSliderInitPos] = useState<number | null>(null);
+
+  // Text overlay: the settings own x/y/position; the canvas gets the layout and reports drops.
+  const [textOverlayLayout, setTextOverlayLayout] = useState<TextOverlayLayout | null>(null);
+  const [textOverlayPlacement, setTextOverlayPlacement] = useState<{
+    x: number;
+    y: number;
+  } | null>(null);
 
   // Sign state
   const signCanvasRef = useRef<SignCanvasRef | null>(null);
@@ -829,6 +840,14 @@ function ToolPageContent({
     ],
   );
 
+  const showInstallPrompt = isAiTool && featuresLoaded && !toolInstalled && !!featureBundle;
+  const justInstalled = useJustInstalled(
+    toolId,
+    showInstallPrompt,
+    isAiTool && toolInstalled,
+    files.length > 0,
+  );
+
   // Document-level paste handler (only when an active, installed tool workspace with a dropzone is rendered)
   const disabledByAdmin = Boolean(tool && isToolDisabled(tool.id, disabledTools));
   const canAcceptPaste = Boolean(
@@ -931,7 +950,7 @@ function ToolPageContent({
     );
   }
 
-  if (isAiTool && !toolInstalled && featureBundle) {
+  if (showInstallPrompt && featureBundle) {
     return (
       <AppLayout breadcrumb={breadcrumb}>
         {/* min-h-full (not flex-1): AppLayout's <main> is a block scroll
@@ -1032,6 +1051,10 @@ function ToolPageContent({
             onMaskCenter: setEraserSliderInitPos,
             maskedFileCount: eraserMaskedCount,
           }
+        : undefined,
+    textOverlayProps:
+      displayMode === "interactive-text"
+        ? { onLayoutChange: setTextOverlayLayout, placement: textOverlayPlacement }
         : undefined,
     signProps:
       displayMode === "interactive-sign"
@@ -1330,6 +1353,22 @@ function ToolPageContent({
           beforeSize={showSizeComparison ? (originalSize ?? undefined) : undefined}
           afterSize={showSizeComparison ? (processedSize ?? undefined) : undefined}
           initialPosition={eraserSliderInitPos ?? 50}
+        />
+      );
+    }
+
+    if (
+      displayMode === "interactive-text" &&
+      hasFile &&
+      !hasProcessed &&
+      originalBlobUrl &&
+      !(textOverlayLayout && placementVariesByFile(textOverlayLayout.position, files.length))
+    ) {
+      return (
+        <TextOverlayCanvas
+          imageSrc={originalBlobUrl}
+          layout={textOverlayLayout}
+          onPlace={setTextOverlayPlacement}
         />
       );
     }
@@ -1711,6 +1750,7 @@ function ToolPageContent({
                 onUrlImport={handleUrlImport}
                 bulkModalOpen={bulkModalOpen}
                 onBulkModalOpenChange={handleBulkModalOpenChange}
+                justInstalled={justInstalled}
               />
             </div>
           </div>
@@ -1850,6 +1890,7 @@ function ToolPageContent({
               onUrlImport={handleUrlImport}
               bulkModalOpen={bulkModalOpen}
               onBulkModalOpenChange={handleBulkModalOpenChange}
+              justInstalled={justInstalled}
             />
           </div>
         </div>

@@ -19,9 +19,15 @@ import {
 import { encodeJxl } from "../../lib/format-encoders.js";
 import { decodeHeic } from "../../lib/heic-converter.js";
 import { asInputErrorIfUndecodable, imageSizeLimitError } from "../../lib/image-error.js";
+import { renderSanitizedSvgOrReply } from "../../lib/image-input-prep.js";
 import { multipartFailure } from "../../lib/multipart-parts.js";
 import { normalizeOperationalWriteError, putObject } from "../../lib/object-storage.js";
-import { decompressSvgz, isSvgClientError, sanitizeSvg } from "../../lib/svg-sanitize.js";
+import {
+  decompressSvgz,
+  isSvgClientError,
+  sanitizeSvg,
+  svgClientErrorFields,
+} from "../../lib/svg-sanitize.js";
 import { InputValidationError } from "../../modality/contract.js";
 
 // ── Template definitions (mirrors the frontend) ─────────────────────
@@ -538,10 +544,14 @@ export function registerCollage(app: FastifyInstance) {
           if (isSvgClientError(err)) {
             return reply.status(400).send({
               error: `Invalid SVG "${file.filename}": ${err instanceof Error ? err.message : "Unknown error"}`,
+              ...svgClientErrorFields(err),
             });
           }
           throw asDecoderOutOfMemory(err);
         }
+        const rendered = await renderSanitizedSvgOrReply(file.buffer, reply);
+        if (!rendered) return reply;
+        file.buffer = rendered;
       } else {
         file.buffer = await autoOrient(file.buffer);
       }

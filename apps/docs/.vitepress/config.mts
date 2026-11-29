@@ -4,9 +4,11 @@ import { pagefindPlugin } from "vitepress-plugin-pagefind";
 import pkg from "../../../package.json";
 import { publicSiteAnalyticsScript } from "../../../packages/shared/src/analytics/public-site.ts";
 import { SUPPORTED_LOCALES } from "../../../packages/shared/src/i18n/index.ts";
+import { envAnchors } from "./env-anchors.mts";
 import { t } from "./i18n/ui.mjs";
 import { buildJsonLd } from "./jsonld.mts";
 import {
+  llmsIgnoreFiles,
   llmsIgnorePatterns,
   llmsSidebar,
   stripHeadingIdsFromLlmsOutputs,
@@ -168,6 +170,9 @@ export default defineConfig({
   // with shiki already. Dark mode was never the failing side.
   markdown: {
     theme: { light: "github-light-high-contrast", dark: "github-dark" },
+    config: (md) => {
+      envAnchors(md);
+    },
   },
 
   head: [
@@ -301,6 +306,7 @@ export default defineConfig({
       llmstxt({
         domain: "https://docs.snapotter.com",
         sidebar: llmsSidebar,
+        ignoreFiles: llmsIgnoreFiles(NON_EN.map((l) => l.code)),
         ignoreFilesPerOutput: llmsIgnorePatterns(NON_EN.map((l) => l.code)),
         customLLMsTxtTemplate: `# {title}
 
@@ -436,6 +442,7 @@ function buildBaseTheme() {
                 text: "Optimization",
                 items: [
                   { text: "Optimize for Web", link: "/tools/image/optimize-for-web" },
+                  { text: "Optimize SVG", link: "/tools/image/optimize-svg" },
                   { text: "Remove Image Metadata", link: "/tools/image/strip-metadata" },
                   { text: "Edit Image Metadata", link: "/tools/image/edit-metadata" },
                   { text: "Bulk Rename", link: "/tools/image/bulk-rename" },
@@ -479,6 +486,7 @@ function buildBaseTheme() {
                   { text: "Histogram", link: "/tools/image/histogram" },
                   { text: "LQIP Placeholder", link: "/tools/image/lqip-placeholder" },
                   { text: "Barcode Generator", link: "/tools/image/barcode-generate" },
+                  { text: "Aspect Ratio Calculator", link: "/tools/image/aspect-ratio-calculator" },
                 ],
               },
               {

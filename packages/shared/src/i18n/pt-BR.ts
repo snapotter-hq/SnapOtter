@@ -179,13 +179,6 @@ export const ptBR: TranslationKeys = {
     discoverySourceLabel: "Como você ficou sabendo da gente?",
     optionalHint: "(opcional)",
     continueLabel: "Continuar",
-    analyticsConsentTitle: "Enviar estatísticas de uso anônimas e relatórios de falhas?",
-    analyticsConsentBody:
-      "Seus arquivos nunca são enviados. Você pode mudar isso depois em Configurações.",
-    analyticsConsentLearnMore: "Ver o que é enviado",
-    analyticsConsentYes: "Enviar",
-    analyticsConsentNo: "Não enviar",
-    analyticsConsentSaveFailed: "Não foi possível salvar sua escolha. Tente novamente.",
   },
   categories: {
     essentials: "Essenciais",
@@ -676,9 +669,41 @@ export const ptBR: TranslationKeys = {
       name: "AIFF para M4A",
       description: "Converta AIFF para M4A online. Rápido, grátis e privado.",
     },
+    "srt-to-vtt": {
+      name: "SRT para VTT",
+      description: "Converta SRT para VTT online. Rápido, grátis e privado.",
+    },
+    "vtt-to-srt": {
+      name: "VTT para SRT",
+      description: "Converta VTT para SRT online. Rápido, grátis e privado.",
+    },
+    "ass-to-srt": {
+      name: "ASS para SRT",
+      description: "Converta ASS para SRT online. Rápido, grátis e privado.",
+    },
+    "srt-to-ass": {
+      name: "SRT para ASS",
+      description: "Converta SRT para ASS online. Rápido, grátis e privado.",
+    },
     "excel-to-csv": {
       name: "Excel para CSV",
       description: "Converta Excel para CSV online. Rápido, grátis e privado.",
+    },
+    "otf-to-ttf": {
+      name: "OTF para TTF",
+      description: "Converta OTF para TTF online. Rápido, grátis e privado.",
+    },
+    "woff-to-ttf": {
+      name: "WOFF para TTF",
+      description: "Converta WOFF para TTF online. Rápido, grátis e privado.",
+    },
+    "woff2-to-ttf": {
+      name: "WOFF2 para TTF",
+      description: "Converta WOFF2 para TTF online. Rápido, grátis e privado.",
+    },
+    "ttf-to-woff2": {
+      name: "TTF para WOFF2",
+      description: "Converta TTF para WOFF2 online. Rápido, grátis e privado.",
     },
     // END conversion-presets
     resize: {
@@ -722,6 +747,10 @@ export const ptBR: TranslationKeys = {
       name: "Otimizar para web",
       description:
         "Otimize imagens para web com conversão de formato, controle de qualidade e visualização ao vivo",
+    },
+    "optimize-svg": {
+      name: "Otimizar SVG",
+      description: "Reduz o código SVG com svgo e mantém o resultado como SVG vetorial",
     },
     "strip-metadata": {
       name: "Remover Metadados da Imagem",
@@ -1092,7 +1121,7 @@ export const ptBR: TranslationKeys = {
     },
     "extract-subtitles": {
       name: "Extrair Legendas",
-      description: "Extraia a faixa de legendas de um vídeo como arquivo SRT",
+      description: "Extraia a faixa de legendas de um vídeo como arquivo SRT, WebVTT ou ASS",
     },
     "convert-subtitles": {
       name: "Converter Legendas",
@@ -1276,7 +1305,7 @@ export const ptBR: TranslationKeys = {
     },
     "crop-pdf": {
       name: "Recortar PDF",
-      description: "Recorte todas as páginas com uma margem uniforme",
+      description: "Recorte as páginas por margens ou para uma região",
     },
     "resize-pdf-pages": {
       name: "Redimensionar páginas PDF",
@@ -1694,6 +1723,16 @@ export const ptBR: TranslationKeys = {
       larger: "{percent}% maior",
       submit: "Processar e baixar",
       submitBatch: "Processar e baixar ({count} arquivos)",
+      progressLabel: "Otimizando",
+    },
+    "optimize-svg": {
+      precision: "Precisão decimal",
+      precisionHint: "Casas decimais mantidas nas coordenadas. Menos casas geram um arquivo menor.",
+      removeMetadata: "Remover comentários e metadados",
+      multipass: "Executar várias passagens",
+      pretty: "Formatar a saída para leitura",
+      submit: "Otimizar SVG",
+      submitBatch: "Otimizar SVG ({count} arquivos)",
       progressLabel: "Otimizando",
     },
     "strip-metadata": {
@@ -2708,6 +2747,12 @@ export const ptBR: TranslationKeys = {
       progressLabel: "Adicionando texto sobreposto",
       download: "Baixar",
       defaultText: "Seu Texto Aqui",
+      previewImage: "Pré-visualização da imagem",
+      boxLabel: "Caixa de texto. Arraste para mover ou use as teclas de seta.",
+      dragHint:
+        "Arraste a caixa para posicionar o texto. A caixa é aproximada; o arquivo baixado é gerado no servidor.",
+      batchPositionHint:
+        "Topo e Baixo são aplicados a cada arquivo separadamente, então não há caixa para arrastar. Escolha Personalizada para trazê-la de volta.",
     },
     compose: {
       screen: "Tela",
@@ -3575,9 +3620,10 @@ export const ptBR: TranslationKeys = {
       endsHint: "Remove esse tempo do começo e do fim de cada arquivo.",
       timeFormatHint: "Digite segundos, MM:SS ou HH:MM:SS.",
       nothingToCut: "Defina um tempo de corte para pelo menos uma das pontas",
+      windowTooShort: "Deixe pelo menos 0,1 segundo entre o início e o fim",
       start: "Início",
       end: "Fim",
-      precise: "Preciso por quadro (recodifica)",
+      precise: "Quadro final exato (recodifica o clipe inteiro)",
       submit: "Cortar",
       submitBatch: "Cortar ({count} arquivos)",
       progressLabel: "Cortando",
@@ -3768,6 +3814,7 @@ export const ptBR: TranslationKeys = {
       progressLabel: "Embutindo legendas",
     },
     "extract-subtitles": {
+      format: "Formato de saída",
       submit: "Extrair legendas",
       submitBatch: "Extrair legendas ({count} arquivos)",
       progressLabel: "Extraindo legendas",
@@ -3827,6 +3874,7 @@ export const ptBR: TranslationKeys = {
       endsHint: "Remove esse tempo do começo e do fim de cada arquivo.",
       timeFormatHint: "Digite segundos, MM:SS ou HH:MM:SS.",
       nothingToCut: "Defina um tempo de corte para pelo menos uma das pontas",
+      windowTooShort: "Deixe pelo menos 0,1 segundo entre o início e o fim",
       start: "Início",
       end: "Fim",
       submit: "Cortar",
@@ -4111,6 +4159,20 @@ export const ptBR: TranslationKeys = {
     },
     "crop-pdf": {
       margin: "Margem (pontos)",
+      mode: "Recortar por",
+      modeUniform: "Mesma margem em todas as bordas",
+      modeSides: "Margem por borda",
+      modeRegion: "Região",
+      top: "Topo (pontos)",
+      right: "Direita (pontos)",
+      bottom: "Base (pontos)",
+      left: "Esquerda (pontos)",
+      x: "Da esquerda (pontos)",
+      y: "Do topo (pontos)",
+      width: "Largura (pontos)",
+      height: "Altura (pontos)",
+      regionHint:
+        "Medido a partir do canto superior esquerdo de cada página. Uma etiqueta de 4x6 pol. tem 288 x 432 pontos.",
       submit: "Recortar",
       submitBatch: "Recortar ({count} arquivos)",
       progressLabel: "Recortando",
@@ -4237,6 +4299,8 @@ export const ptBR: TranslationKeys = {
       runOcr: "Executar OCR neste PDF",
       unreadablePages:
         "{count} de {total} páginas não têm uma camada de texto legível, então a parte delas no .txt pode sair ilegível. O OCR consegue ler essas páginas.",
+      partlyUnreadablePages:
+        "Em {count} de {total} páginas, parte do texto usa uma fonte que não corresponde a caracteres legíveis, então essas linhas podem sair ilegíveis no .txt. O OCR consegue lê-las.",
     },
     "pdf-to-markdown": {
       submit: "Converter para Markdown",
@@ -4259,6 +4323,9 @@ export const ptBR: TranslationKeys = {
       stripAll: "Remover os metadados do documento",
       stripAllHint:
         "Apaga datas, Creator, Producer, campos personalizados e XMP antes de gravar os campos abaixo. Arquivos PDF/A perdem a conformidade.",
+      removeAttachments: "Remover também os arquivos anexados",
+      removeAttachmentsHint:
+        "Apaga arquivos incorporados e anotações de anexo. Faturas eletrônicas (ZUGFeRD, Factur-X) e arquivos PDF/A-3 perdem os dados anexados.",
       title: "Título",
       author: "Autor",
       subject: "Assunto",
@@ -4465,6 +4532,7 @@ export const ptBR: TranslationKeys = {
     applyAndDownload: "Aplicar e baixar",
     andMore: "e mais {count}",
     importFromFiles: "Importar de Arquivos",
+    installedReady: "{tool} está pronto. Solte um arquivo para começar.",
     saveToFiles: "Salvar em Arquivos",
     savedToFiles: "Salvo em Arquivos",
     resultExpired: "Este resultado expirou. Execute a ferramenta novamente.",
@@ -5262,7 +5330,7 @@ export const ptBR: TranslationKeys = {
     privacy: {
       title: "Privacidade",
       description:
-        "As análises de produto anônimas ajudam a melhorar o SnapOtter. Um administrador as configura para toda a instância.",
+        "As análises de produto anônimas ajudam a melhorar o SnapOtter. Elas ficam ativadas por padrão e são configuradas para toda a instância por um administrador.",
       analyticsLabel: "Análises de produto anônimas",
       analyticsDescription:
         "Compartilhe dados de uso anônimos (quais ferramentas são executadas, durações, códigos de erro) e relatórios de falha. Sem endereço IP, sem identidade de conta. Nunca coletamos os nomes dos seus arquivos, o conteúdo dos arquivos, a saída de OCR, os metadados de imagem ou o texto de documentos. Desative isso para interromper tudo.",
@@ -5603,6 +5671,7 @@ export const ptBR: TranslationKeys = {
       description: "Gerencie pacotes de modelos de IA para processamento avançado de arquivos.",
       installAll: "Instalar tudo",
       diskUsage: "Uso do disco: {size}",
+      readyTools: "Pronto para testar:",
       statusStale:
         "Não foi possível atualizar o status dos pacotes. A lista abaixo pode estar desatualizada.",
       sizeOnDisk: "{size} em disco",
@@ -5664,6 +5733,10 @@ export const ptBR: TranslationKeys = {
     password: "Senha",
     loginButton: "Entrar",
     loggingIn: "Entrando...",
+    forgotPassword: "Esqueceu a senha?",
+    forgotPasswordHelp:
+      "Peça a um administrador para redefini-la em Configurações > Pessoas. Se você for o único administrador, execute isto no servidor:",
+    forgotPasswordGuide: "Guia de recuperação de conta",
     invalidCredentials: "Nome de usuário ou senha inválidos",
     connectionError: "Erro de conexão",
     signInWith: "Entrar com {provider}",
@@ -5757,6 +5830,13 @@ export const ptBR: TranslationKeys = {
     currentPasswordPlaceholder: "Digite a senha atual",
     newPasswordLabel: "Nova senha",
     generateButton: "Gerar senha forte",
+    generateForMeButton: "Gerar uma senha forte para mim",
+    generateHint: "Recomendado. Seu navegador pode salvá-la para você.",
+    generatedTitle: "Senha forte pronta",
+    regenerateButton: "Gerar outra",
+    generatedHint:
+      "Ela já está preenchida abaixo. Copie para um lugar seguro ou deixe o navegador salvá-la.",
+    savedConfirm: "Salvei esta senha em um lugar seguro",
     newPasswordPlaceholder: "Digite a nova senha",
     confirmPasswordLabel: "Confirmar nova senha",
     confirmPasswordPlaceholder: "Repita a nova senha",
@@ -6093,6 +6173,9 @@ export const ptBR: TranslationKeys = {
         "A instalação está atualizando o ambiente de IA e não pode ser interrompida agora. Ela terminará em breve.",
       MULTI_FRAME_UNSUPPORTED:
         "Esta ferramenta edita uma imagem por vez. Divida primeiro as páginas ou quadros em imagens separadas.",
+      SVG_TOO_LARGE: "Este SVG é grande ou complexo demais para processar.",
+      SVG_ENCODING_UNSUPPORTED:
+        "Este SVG precisa estar codificado em UTF-8. Salve-o como UTF-8 e tente novamente.",
       CANCELED: "A operação foi cancelada.",
       PAGE_OUT_OF_RANGE: "Esse intervalo inclui uma página que este PDF não tem.",
       INVALID_PAGE_RANGE:
@@ -6105,6 +6188,8 @@ export const ptBR: TranslationKeys = {
         "Este PDF está danificado. Passe-o pela ferramenta Reparar PDF e tente novamente.",
       PDF_PASSWORD_PROTECTED:
         "Este PDF está protegido por senha. Desbloqueie-o com a ferramenta Desbloquear PDF e tente novamente.",
+      SVG_TOO_COMPLEX:
+        "Este SVG demora demais para ser renderizado. Simplifique os filtros ou as formas repetidas e tente novamente.",
       IMAGE_TOO_LARGE:
         "Esta imagem é grande demais para ser processada. Reduza as dimensões e tente novamente.",
       RESULT_TOO_LARGE:

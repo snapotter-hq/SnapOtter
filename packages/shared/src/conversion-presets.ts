@@ -112,6 +112,21 @@ export const BASE_CONFIG: Record<string, BaseConfig> = {
     settingsKind: "none",
     displayBase: "convert-spreadsheet",
   },
+  "convert-subtitles": {
+    group: "registry",
+    modality: "video",
+    outputModality: "file",
+    category: "video-subtitles",
+    settingsKind: "none",
+    displayBase: "convert-subtitles",
+  },
+  "convert-font": {
+    group: "registry",
+    modality: "file",
+    category: "data",
+    settingsKind: "none",
+    displayBase: "convert-font",
+  },
 };
 
 const JPG = [".jpg", ".jpeg"];
@@ -132,7 +147,7 @@ const M4A = [".m4a"];
 const OGG = [".ogg"];
 const OPUS = [".opus"];
 const WMA = [".wma"];
-const AIFF = [".aiff"];
+const AIFF = [".aiff", ".aif"];
 
 /** image raster pairs on `convert` */
 function img(
@@ -540,6 +555,40 @@ export const CONVERSION_PRESETS: ConversionPreset[] = [
   aud("aiff-to-ogg", "AIFF", "OGG", "ogg", AIFF),
   aud("aiff-to-m4a", "AIFF", "M4A", "m4a", AIFF),
 
+  // Subtitles (base: convert-subtitles)
+  {
+    id: "srt-to-vtt",
+    from: "SRT",
+    to: "VTT",
+    base: "convert-subtitles",
+    locked: { format: "vtt" },
+    sourceInputs: [".srt"],
+  },
+  {
+    id: "vtt-to-srt",
+    from: "VTT",
+    to: "SRT",
+    base: "convert-subtitles",
+    locked: { format: "srt" },
+    sourceInputs: [".vtt"],
+  },
+  {
+    id: "ass-to-srt",
+    from: "ASS",
+    to: "SRT",
+    base: "convert-subtitles",
+    locked: { format: "srt" },
+    sourceInputs: [".ass"],
+  },
+  {
+    id: "srt-to-ass",
+    from: "SRT",
+    to: "ASS",
+    base: "convert-subtitles",
+    locked: { format: "ass" },
+    sourceInputs: [".srt"],
+  },
+
   // Data (base: convert-spreadsheet)
   {
     id: "excel-to-csv",
@@ -548,6 +597,41 @@ export const CONVERSION_PRESETS: ConversionPreset[] = [
     base: "convert-spreadsheet",
     locked: { format: "csv" },
     sourceInputs: [".xlsx", ".xls"],
+  },
+
+  // Fonts (base: convert-font)
+  {
+    id: "otf-to-ttf",
+    from: "OTF",
+    to: "TTF",
+    base: "convert-font",
+    locked: { format: "ttf" },
+    sourceInputs: [".otf"],
+  },
+  {
+    id: "woff-to-ttf",
+    from: "WOFF",
+    to: "TTF",
+    base: "convert-font",
+    locked: { format: "ttf" },
+    sourceInputs: [".woff"],
+  },
+  {
+    id: "woff2-to-ttf",
+    from: "WOFF2",
+    to: "TTF",
+    base: "convert-font",
+    locked: { format: "ttf" },
+    sourceInputs: [".woff2"],
+  },
+  // WOFF2 wraps either outline flavour, so this one takes OTF as well.
+  {
+    id: "ttf-to-woff2",
+    from: "TTF",
+    to: "WOFF2",
+    base: "convert-font",
+    locked: { format: "woff2" },
+    sourceInputs: [".ttf", ".otf"],
   },
 ];
 

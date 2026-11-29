@@ -178,13 +178,6 @@ export const tr: TranslationKeys = {
     discoverySourceLabel: "Bizi nereden duydunuz?",
     optionalHint: "(isteğe bağlı)",
     continueLabel: "Devam et",
-    analyticsConsentTitle: "Anonim kullanım istatistikleri ve çökme raporları gönderilsin mi?",
-    analyticsConsentBody:
-      "Dosyalarınız asla gönderilmez. Bunu daha sonra Ayarlar'dan değiştirebilirsiniz.",
-    analyticsConsentLearnMore: "Neyin gönderildiğini görün",
-    analyticsConsentYes: "Gönder",
-    analyticsConsentNo: "Gönderme",
-    analyticsConsentSaveFailed: "Seçiminiz kaydedilemedi. Lütfen tekrar deneyin.",
   },
   categories: {
     essentials: "Temel Araçlar",
@@ -675,9 +668,41 @@ export const tr: TranslationKeys = {
       name: "AIFF - M4A",
       description: "AIFF dosyasını çevrimiçi M4A biçimine dönüştürün. Hızlı, ücretsiz ve gizli.",
     },
+    "srt-to-vtt": {
+      name: "SRT - VTT",
+      description: "SRT dosyasını çevrimiçi VTT biçimine dönüştürün. Hızlı, ücretsiz ve gizli.",
+    },
+    "vtt-to-srt": {
+      name: "VTT - SRT",
+      description: "VTT dosyasını çevrimiçi SRT biçimine dönüştürün. Hızlı, ücretsiz ve gizli.",
+    },
+    "ass-to-srt": {
+      name: "ASS - SRT",
+      description: "ASS dosyasını çevrimiçi SRT biçimine dönüştürün. Hızlı, ücretsiz ve gizli.",
+    },
+    "srt-to-ass": {
+      name: "SRT - ASS",
+      description: "SRT dosyasını çevrimiçi ASS biçimine dönüştürün. Hızlı, ücretsiz ve gizli.",
+    },
     "excel-to-csv": {
       name: "Excel - CSV",
       description: "Excel dosyasını çevrimiçi CSV biçimine dönüştürün. Hızlı, ücretsiz ve gizli.",
+    },
+    "otf-to-ttf": {
+      name: "OTF - TTF",
+      description: "OTF dosyasını çevrimiçi TTF biçimine dönüştürün. Hızlı, ücretsiz ve gizli.",
+    },
+    "woff-to-ttf": {
+      name: "WOFF - TTF",
+      description: "WOFF dosyasını çevrimiçi TTF biçimine dönüştürün. Hızlı, ücretsiz ve gizli.",
+    },
+    "woff2-to-ttf": {
+      name: "WOFF2 - TTF",
+      description: "WOFF2 dosyasını çevrimiçi TTF biçimine dönüştürün. Hızlı, ücretsiz ve gizli.",
+    },
+    "ttf-to-woff2": {
+      name: "TTF - WOFF2",
+      description: "TTF dosyasını çevrimiçi WOFF2 biçimine dönüştürün. Hızlı, ücretsiz ve gizli.",
     },
     // END conversion-presets
     resize: {
@@ -724,6 +749,10 @@ export const tr: TranslationKeys = {
       name: "Web İçin Optimize Et",
       description:
         "Biçim dönüştürme, kalite kontrolü ve canlı önizleme ile web için görüntü optimizasyonu",
+    },
+    "optimize-svg": {
+      name: "SVG Optimize Et",
+      description: "SVG kodunu svgo ile küçültür ve sonucu vektör SVG olarak korur",
     },
     "strip-metadata": {
       name: "Görüntü Meta Verisi Kaldır",
@@ -1095,7 +1124,7 @@ export const tr: TranslationKeys = {
     },
     "extract-subtitles": {
       name: "Altyazı Çıkar",
-      description: "Videodan altyazı parçasını SRT dosyası olarak çıkar",
+      description: "Videodan altyazı parçasını SRT, WebVTT veya ASS dosyası olarak çıkar",
     },
     "convert-subtitles": {
       name: "Altyazı Dönüştür",
@@ -1279,7 +1308,7 @@ export const tr: TranslationKeys = {
     },
     "crop-pdf": {
       name: "PDF Kırp",
-      description: "Tüm sayfaları tek tip kenar boşluğuyla kırp",
+      description: "Sayfaları kenar boşluklarına göre veya bir alana kırp",
     },
     "resize-pdf-pages": {
       name: "PDF Sayfalarını Yeniden Boyutlandır",
@@ -1696,6 +1725,17 @@ export const tr: TranslationKeys = {
       larger: "%{percent} daha büyük",
       submit: "İşle ve İndir",
       submitBatch: "İşle ve İndir ({count} dosya)",
+      progressLabel: "Optimize ediliyor",
+    },
+    "optimize-svg": {
+      precision: "Ondalık Hassasiyet",
+      precisionHint:
+        "Koordinatlarda tutulan ondalık basamak sayısı. Daha az basamak daha küçük dosya demektir.",
+      removeMetadata: "Yorumları ve meta verileri kaldır",
+      multipass: "Birden fazla geçiş çalıştır",
+      pretty: "Çıktıyı okunaklı biçimlendir",
+      submit: "SVG'yi Optimize Et",
+      submitBatch: "SVG'yi Optimize Et ({count} dosya)",
       progressLabel: "Optimize ediliyor",
     },
     "strip-metadata": {
@@ -2708,6 +2748,12 @@ export const tr: TranslationKeys = {
       progressLabel: "Metin kaplaması ekleniyor",
       download: "İndir",
       defaultText: "Metninizi Buraya Yazın",
+      previewImage: "Görsel önizlemesi",
+      boxLabel: "Metin kutusu. Taşımak için sürükleyin veya ok tuşlarını kullanın.",
+      dragHint:
+        "Metni yerleştirmek için kutuyu sürükleyin. Kutu yaklaşıktır; indirilen dosya sunucuda oluşturulur.",
+      batchPositionHint:
+        "Üst ve Alt her dosyaya ayrı ayrı uygulanır, bu yüzden sürüklenecek kutu görünmez. Kutuyu geri getirmek için Özel'i seçin.",
     },
     compose: {
       screen: "Ekran",
@@ -3575,9 +3621,10 @@ export const tr: TranslationKeys = {
       endsHint: "Her dosyanın başından ve sonundan bu kadar süre siler.",
       timeFormatHint: "Saniye, MM:SS veya HH:MM:SS girin.",
       nothingToCut: "En az bir uç için kırpılacak süre girin",
+      windowTooShort: "Başlangıç ile bitiş arasında en az 0,1 saniye bırakın",
       start: "Başlangıç",
       end: "Bitiş",
-      precise: "Kare hassasiyetinde (yeniden kodlar)",
+      precise: "Tam bitiş karesi (tüm klibi yeniden kodlar)",
       submit: "Kırp",
       submitBatch: "Kırp ({count} dosya)",
       progressLabel: "Kırpılıyor",
@@ -3768,6 +3815,7 @@ export const tr: TranslationKeys = {
       progressLabel: "Altyazı gömülüyor",
     },
     "extract-subtitles": {
+      format: "Çıktı Formatı",
       submit: "Altyazı Çıkar",
       submitBatch: "Altyazı Çıkar ({count} dosya)",
       progressLabel: "Altyazı çıkarılıyor",
@@ -3827,6 +3875,7 @@ export const tr: TranslationKeys = {
       endsHint: "Her dosyanın başından ve sonundan bu kadar süre siler.",
       timeFormatHint: "Saniye, MM:SS veya HH:MM:SS girin.",
       nothingToCut: "En az bir uç için kırpılacak süre girin",
+      windowTooShort: "Başlangıç ile bitiş arasında en az 0,1 saniye bırakın",
       start: "Başlangıç",
       end: "Bitiş",
       submit: "Kırp",
@@ -4110,6 +4159,19 @@ export const tr: TranslationKeys = {
     },
     "crop-pdf": {
       margin: "Kenar boşluğu (punto)",
+      mode: "Kırpma yöntemi",
+      modeUniform: "Her kenarda aynı boşluk",
+      modeSides: "Kenar başına boşluk",
+      modeRegion: "Alan",
+      top: "Üst (punto)",
+      right: "Sağ (punto)",
+      bottom: "Alt (punto)",
+      left: "Sol (punto)",
+      x: "Soldan (punto)",
+      y: "Üstten (punto)",
+      width: "Genişlik (punto)",
+      height: "Yükseklik (punto)",
+      regionHint: "Her sayfanın sol üst köşesinden ölçülür. 4x6 inç bir etiket 288 x 432 puntodur.",
       submit: "Kırp",
       submitBatch: "Kırp ({count} dosya)",
       progressLabel: "Kırpılıyor",
@@ -4236,6 +4298,8 @@ export const tr: TranslationKeys = {
       runOcr: "Bu PDF'de OCR çalıştır",
       unreadablePages:
         "{total} sayfanın {count} tanesinde okunabilir bir metin katmanı yok, bu yüzden .txt dosyasındaki bu kısım bozuk çıkabilir. OCR bu sayfaları okuyabilir.",
+      partlyUnreadablePages:
+        "{total} sayfanın {count} tanesinde metnin bir kısmı okunabilir karakterlere eşlenmeyen bir yazı tipinde, bu yüzden bu satırlar .txt dosyasında bozuk çıkabilir. OCR bunları okuyabilir.",
     },
     "pdf-to-markdown": {
       submit: "Markdown'a Dönüştür",
@@ -4258,6 +4322,9 @@ export const tr: TranslationKeys = {
       stripAll: "Belge meta verilerini kaldır",
       stripAllHint:
         "Aşağıdaki alanları yazmadan önce tarihleri, Creator, Producer, özel alanları ve XMP'yi temizler. PDF/A dosyaları uyumluluğunu kaybeder.",
+      removeAttachments: "Ekli dosyaları da kaldır",
+      removeAttachmentsHint:
+        "Gömülü dosyaları ve dosya eki açıklamalarını siler. E-faturalar (ZUGFeRD, Factur-X) ve PDF/A-3 dosyaları ekli verilerini kaybeder.",
       title: "Başlık",
       author: "Yazar",
       subject: "Konu",
@@ -4464,6 +4531,7 @@ export const tr: TranslationKeys = {
     applyAndDownload: "Uygula ve indir",
     andMore: "ve {count} tane daha",
     importFromFiles: "Dosyalardan İçe Aktar",
+    installedReady: "{tool} hazır. Başlamak için bir dosya bırakın.",
     saveToFiles: "Dosyalara Kaydet",
     savedToFiles: "Dosyalara Kaydedildi",
     resultExpired: "Bu sonucun süresi doldu. Aracı yeniden çalıştırın.",
@@ -5258,7 +5326,7 @@ export const tr: TranslationKeys = {
     privacy: {
       title: "Gizlilik",
       description:
-        "Anonim Ürün Analitiği, SnapOtter'ı geliştirmeye yardımcı olur. Tüm örnek için bir yönetici tarafından ayarlanır.",
+        "Anonim Ürün Analitiği, SnapOtter'ı geliştirmeye yardımcı olur. Varsayılan olarak açıktır ve tüm örnek için bir yönetici tarafından ayarlanır.",
       analyticsLabel: "Anonim Ürün Analitiği",
       analyticsDescription:
         "Anonim kullanım verilerini (hangi araçların çalıştığı, süreler, hata kodları) ve çökme raporlarını paylaşın. IP adresi yok, hesap kimliği yok. Dosya adlarınızı, dosya içeriklerinizi, OCR çıktısını, görüntü meta verilerini veya belge metnini asla toplamayız. Hepsini durdurmak için bunu kapatın.",
@@ -5599,6 +5667,7 @@ export const tr: TranslationKeys = {
       description: "Gelişmiş dosya işleme için AI model paketlerini yönetin.",
       installAll: "Tümünü Kur",
       diskUsage: "Disk kullanımı: {size}",
+      readyTools: "Denemeye hazır:",
       statusStale: "Paket durumu yenilenemedi. Aşağıdaki liste güncel olmayabilir.",
       sizeOnDisk: "diskte {size}",
       installed: "Kurulu",
@@ -5658,6 +5727,10 @@ export const tr: TranslationKeys = {
     password: "Parola",
     loginButton: "Giriş Yap",
     loggingIn: "Giriş yapılıyor...",
+    forgotPassword: "Parolanızı mı unuttunuz?",
+    forgotPasswordHelp:
+      "Bir yöneticiden Ayarlar > Kişiler bölümünden sıfırlamasını isteyin. Tek yönetici sizseniz sunucuda şunu çalıştırın:",
+    forgotPasswordGuide: "Hesap kurtarma kılavuzu",
     invalidCredentials: "Geçersiz kullanıcı adı veya parola",
     connectionError: "Bağlantı hatası",
     signInWith: "{provider} ile giriş yap",
@@ -5749,6 +5822,13 @@ export const tr: TranslationKeys = {
     currentPasswordPlaceholder: "Mevcut parolayı girin",
     newPasswordLabel: "Yeni parola",
     generateButton: "Güçlü parola oluştur",
+    generateForMeButton: "Benim için güçlü bir parola oluştur",
+    generateHint: "Önerilir. Tarayıcınız sizin için kaydedebilir.",
+    generatedTitle: "Güçlü parola hazır",
+    regenerateButton: "Başka bir tane oluştur",
+    generatedHint:
+      "Aşağıya girildi. Güvenli bir yere kopyalayın ya da tarayıcınızın kaydetmesine izin verin.",
+    savedConfirm: "Bu parolayı güvenli bir yere kaydettim",
     newPasswordPlaceholder: "Yeni parolayı girin",
     confirmPasswordLabel: "Yeni parolayı onaylayın",
     confirmPasswordPlaceholder: "Yeni parolayı tekrarlayın",
@@ -6082,6 +6162,9 @@ export const tr: TranslationKeys = {
         "Kurulum AI ortamını güncelliyor ve şu anda durdurulamaz. Kısa süre içinde tamamlanacak.",
       MULTI_FRAME_UNSUPPORTED:
         "Bu araç aynı anda tek bir görseli düzenler. Önce sayfaları veya kareleri ayrı görsellere bölün.",
+      SVG_TOO_LARGE: "Bu SVG işlenemeyecek kadar büyük veya karmaşık.",
+      SVG_ENCODING_UNSUPPORTED:
+        "Bu SVG UTF-8 olarak kodlanmış olmalı. UTF-8 olarak kaydedip tekrar deneyin.",
       CANCELED: "İşlem iptal edildi.",
       PAGE_OUT_OF_RANGE: "Bu sayfa aralığı, bu PDF'de olmayan bir sayfa içeriyor.",
       INVALID_PAGE_RANGE: "Bu sayfa aralığı geçersiz. 1-3,5 gibi sayfa numaraları kullanın.",
@@ -6092,6 +6175,8 @@ export const tr: TranslationKeys = {
       PDF_DAMAGED: "Bu PDF hasarlı. PDF Onar aracından geçirip tekrar deneyin.",
       PDF_PASSWORD_PROTECTED:
         "Bu PDF parola korumalı. PDF Kilidini Aç aracıyla kilidini açıp tekrar deneyin.",
+      SVG_TOO_COMPLEX:
+        "Bu SVG'nin işlenmesi çok uzun sürüyor. Filtrelerini veya tekrarlanan şekillerini sadeleştirip tekrar deneyin.",
       IMAGE_TOO_LARGE: "Bu görüntü işlenemeyecek kadar büyük. Boyutlarını küçültüp tekrar deneyin.",
       RESULT_TOO_LARGE:
         "Bu ayarların üreteceği sonuç çok büyük. Daha küçük bir görüntü veya daha küçük sonuç veren ayarlar kullanın.",

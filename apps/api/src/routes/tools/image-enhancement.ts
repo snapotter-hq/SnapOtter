@@ -10,6 +10,7 @@ import sharp from "sharp";
 import { z } from "zod";
 import { runPerFrame } from "../../lib/animated-image.js";
 import type { DeepEnhanceSkipReason } from "../../lib/batch-file-notes.js";
+import { clientDisconnectSignal, dropIfClientGone } from "../../lib/client-disconnect-signal.js";
 import { sendInputValidationError } from "../../lib/engine-unavailable.js";
 import { reportError } from "../../lib/error-report.js";
 import { stripInternalPaths } from "../../lib/errors.js";
@@ -22,7 +23,11 @@ import { prepareRouteImage } from "../../lib/image-input-prep.js";
 import { logger } from "../../lib/logger.js";
 import { multipartFailure } from "../../lib/multipart-parts.js";
 import { normalizeOperationalWriteError } from "../../lib/object-storage.js";
-import { outputFormatFor, resolveOutputFormat } from "../../lib/output-format.js";
+import {
+  inputOutputFormat,
+  outputFormatFor,
+  resolveOutputFormat,
+} from "../../lib/output-format.js";
 import { InputValidationError } from "../../modality/contract.js";
 import { engineUnavailable } from "../../modality/image-input.js";
 import { createToolRoute } from "../tool-factory.js";
@@ -79,7 +84,11 @@ export async function processImageEnhancement(
   // The alpha channel is split out and rejoined through separate pipelines, and
   // a rejoin re-opens the buffer as a still, so animation is handled a frame at
   // a time (#1083).
-  const core = async (frameBuffer: Buffer, allowDeep: boolean): Promise<Buffer> => {
+  const core = async (
+    frameBuffer: Buffer,
+    allowDeep: boolean,
+    format = outputFormat,
+  ): Promise<Buffer> => {
     let inputBuffer = frameBuffer;
     const inputMeta = await sharp(inputBuffer).metadata();
     if (inputMeta.depth && inputMeta.depth !== "uchar") {
@@ -116,7 +125,7 @@ export async function processImageEnhancement(
     // the end. Encoding to JPEG first would quantize twice (#1302).
     const runDeep = settings.deepEnhance && allowDeep && isToolInstalled("noise-removal");
     if (settings.deepEnhance && allowDeep && !runDeep) deepEnhanceSkipped = "unavailable";
-    const passFormat = runDeep ? outputFormatFor("png") : outputFormat;
+    const passFormat = runDeep ? outputFormatFor("png") : format;
 
     let buffer: Buffer;
     if (alphaBuffer) {
@@ -197,7 +206,9 @@ export async function processImageEnhancement(
   // and a reason the client can show.
   let finalBuffer: Buffer;
   try {
-    const perFrame = await runPerFrame(rawBuffer, outputFormat, (frame) => core(frame, false));
+    const perFrame = await runPerFrame(rawBuffer, outputFormat, (frame, frameFormat) =>
+      core(frame, false, frameFormat),
+    );
     if (perFrame && settings.deepEnhance) deepEnhanceSkipped = "animated";
     finalBuffer = perFrame ?? (await core(rawBuffer, true));
   } catch (err) {
@@ -216,6 +227,7 @@ export function registerImageEnhancement(app: FastifyInstance) {
   createToolRoute(app, {
     toolId: "image-enhancement",
     settingsSchema,
+    outputFormat: inputOutputFormat,
     process: withImageEncodeContext<EnhancementSettings>(
       "Image enhancement failed",
       (s) => s.mode,
@@ -273,9 +285,11 @@ export function registerImageEnhancement(app: FastifyInstance) {
       try {
         const prepared = await prepareRouteImage(fileBuffer, filename, validation.format, {
           log: request.log,
+          signal: clientDisconnectSignal(reply),
         });
         fileBuffer = prepared.buffer;
       } catch (rawErr) {
+        if (dropIfClientGone(request, reply, rawErr, "image-enhancement")) return reply;
         const err = normalizeOperationalWriteError(rawErr);
         if (err instanceof InputValidationError) {
           return reply.status(400).send({ error: err.message });

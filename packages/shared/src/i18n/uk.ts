@@ -178,13 +178,6 @@ export const uk: TranslationKeys = {
     discoverySourceLabel: "Як ви про нас дізналися?",
     optionalHint: "(необовʼязково)",
     continueLabel: "Продовжити",
-    analyticsConsentTitle: "Надсилати анонімну статистику використання та звіти про збої?",
-    analyticsConsentBody:
-      "Ваші файли ніколи не надсилаються. Це можна змінити пізніше в налаштуваннях.",
-    analyticsConsentLearnMore: "Що надсилається",
-    analyticsConsentYes: "Надсилати",
-    analyticsConsentNo: "Не надсилати",
-    analyticsConsentSaveFailed: "Не вдалося зберегти ваш вибір. Спробуйте ще раз.",
   },
   categories: {
     essentials: "Основні",
@@ -675,9 +668,41 @@ export const uk: TranslationKeys = {
       name: "AIFF у M4A",
       description: "Конвертуйте AIFF у M4A онлайн. Швидко, безкоштовно та приватно.",
     },
+    "srt-to-vtt": {
+      name: "SRT у VTT",
+      description: "Конвертуйте SRT у VTT онлайн. Швидко, безкоштовно та приватно.",
+    },
+    "vtt-to-srt": {
+      name: "VTT у SRT",
+      description: "Конвертуйте VTT у SRT онлайн. Швидко, безкоштовно та приватно.",
+    },
+    "ass-to-srt": {
+      name: "ASS у SRT",
+      description: "Конвертуйте ASS у SRT онлайн. Швидко, безкоштовно та приватно.",
+    },
+    "srt-to-ass": {
+      name: "SRT у ASS",
+      description: "Конвертуйте SRT у ASS онлайн. Швидко, безкоштовно та приватно.",
+    },
     "excel-to-csv": {
       name: "Excel у CSV",
       description: "Конвертуйте Excel у CSV онлайн. Швидко, безкоштовно та приватно.",
+    },
+    "otf-to-ttf": {
+      name: "OTF у TTF",
+      description: "Конвертуйте OTF у TTF онлайн. Швидко, безкоштовно та приватно.",
+    },
+    "woff-to-ttf": {
+      name: "WOFF у TTF",
+      description: "Конвертуйте WOFF у TTF онлайн. Швидко, безкоштовно та приватно.",
+    },
+    "woff2-to-ttf": {
+      name: "WOFF2 у TTF",
+      description: "Конвертуйте WOFF2 у TTF онлайн. Швидко, безкоштовно та приватно.",
+    },
+    "ttf-to-woff2": {
+      name: "TTF у WOFF2",
+      description: "Конвертуйте TTF у WOFF2 онлайн. Швидко, безкоштовно та приватно.",
     },
     // END conversion-presets
     resize: {
@@ -721,6 +746,10 @@ export const uk: TranslationKeys = {
       name: "Оптимізація для вебу",
       description:
         "Оптимізація зображень для вебу з конвертацією формату, контролем якості та попереднім переглядом",
+    },
+    "optimize-svg": {
+      name: "Оптимізація SVG",
+      description: "Стискає код SVG за допомогою svgo і зберігає результат у векторному SVG",
     },
     "strip-metadata": {
       name: "Видалення метаданих зображення",
@@ -1093,7 +1122,7 @@ export const uk: TranslationKeys = {
     },
     "extract-subtitles": {
       name: "Витягнення субтитрів",
-      description: "Витягти доріжку субтитрів з відео як файл SRT",
+      description: "Витягти доріжку субтитрів з відео як файл SRT, WebVTT або ASS",
     },
     "convert-subtitles": {
       name: "Конвертування субтитрів",
@@ -1277,7 +1306,7 @@ export const uk: TranslationKeys = {
     },
     "crop-pdf": {
       name: "Обрізання PDF",
-      description: "Обрізати всі сторінки з однаковими полями",
+      description: "Обрізати сторінки за полями або до області",
     },
     "resize-pdf-pages": {
       name: "Змінити розмір сторінок PDF",
@@ -1693,6 +1722,16 @@ export const uk: TranslationKeys = {
       larger: "На {percent}% більше",
       submit: "Обробити й завантажити",
       submitBatch: "Обробити й завантажити ({count} файлів)",
+      progressLabel: "Оптимізація",
+    },
+    "optimize-svg": {
+      precision: "Точність",
+      precisionHint: "Кількість знаків після коми в координатах. Менше знаків дає менший файл.",
+      removeMetadata: "Видалити коментарі та метадані",
+      multipass: "Виконати кілька проходів",
+      pretty: "Форматувати вивід",
+      submit: "Оптимізувати SVG",
+      submitBatch: "Оптимізувати SVG ({count} файлів)",
       progressLabel: "Оптимізація",
     },
     "strip-metadata": {
@@ -2710,6 +2749,12 @@ export const uk: TranslationKeys = {
       progressLabel: "Додавання тексту",
       download: "Завантажити",
       defaultText: "Ваш текст тут",
+      previewImage: "Попередній перегляд зображення",
+      boxLabel: "Текстове поле. Перетягніть його або скористайтеся клавішами зі стрілками.",
+      dragHint:
+        "Перетягніть рамку, щоб розмістити текст. Рамка наближена; завантажений файл створюється на сервері.",
+      batchPositionHint:
+        "Положення «Зверху» і «Знизу» застосовуються до кожного файлу окремо, тому рамки для перетягування немає. Виберіть «Власна», щоб повернути її.",
     },
     compose: {
       screen: "Екран",
@@ -3577,9 +3622,10 @@ export const uk: TranslationKeys = {
       endsHint: "Видаляє вказаний час із початку й кінця кожного файлу.",
       timeFormatHint: "Введіть секунди, ХХ:СС або ГГ:ХХ:СС.",
       nothingToCut: "Вкажіть час обрізання хоча б для одного краю",
+      windowTooShort: "Між початком і кінцем має бути щонайменше 0,1 секунди",
       start: "Початок",
       end: "Кінець",
-      precise: "Покадрова точність (перекодування)",
+      precise: "Точний кінцевий кадр (перекодовує весь кліп)",
       submit: "Обрізати",
       submitBatch: "Обрізати ({count} файлів)",
       progressLabel: "Обрізання",
@@ -3770,6 +3816,7 @@ export const uk: TranslationKeys = {
       progressLabel: "Вбудовування субтитрів",
     },
     "extract-subtitles": {
+      format: "Вихідний формат",
       submit: "Видобути субтитри",
       submitBatch: "Видобути субтитри ({count} файлів)",
       progressLabel: "Видобування субтитрів",
@@ -3828,6 +3875,7 @@ export const uk: TranslationKeys = {
       endsHint: "Видаляє вказаний час із початку й кінця кожного файлу.",
       timeFormatHint: "Введіть секунди, ХХ:СС або ГГ:ХХ:СС.",
       nothingToCut: "Вкажіть час обрізання хоча б для одного краю",
+      windowTooShort: "Між початком і кінцем має бути щонайменше 0,1 секунди",
       start: "Початок",
       end: "Кінець",
       submit: "Обрізати",
@@ -4111,6 +4159,20 @@ export const uk: TranslationKeys = {
     },
     "crop-pdf": {
       margin: "Поля (пункти)",
+      mode: "Спосіб обрізання",
+      modeUniform: "Однакові поля з усіх боків",
+      modeSides: "Поля для кожного боку",
+      modeRegion: "Область",
+      top: "Згори (пункти)",
+      right: "Справа (пункти)",
+      bottom: "Знизу (пункти)",
+      left: "Зліва (пункти)",
+      x: "Від лівого краю (пункти)",
+      y: "Від верхнього краю (пункти)",
+      width: "Ширина (пункти)",
+      height: "Висота (пункти)",
+      regionHint:
+        "Відраховується від лівого верхнього кута кожної сторінки. Етикетка 4x6 дюйма має 288 x 432 пункти.",
       submit: "Обрізати",
       submitBatch: "Обрізати ({count} файлів)",
       progressLabel: "Обрізання",
@@ -4237,6 +4299,8 @@ export const uk: TranslationKeys = {
       runOcr: "Запустити OCR для цього PDF",
       unreadablePages:
         "На {count} з {total} сторінок немає читабельного текстового шару, тож їхня частина в .txt може бути нечитабельною. OCR може прочитати ці сторінки.",
+      partlyUnreadablePages:
+        "На {count} з {total} сторінок частину тексту набрано шрифтом, який не зіставляється з читабельними символами, тож ці рядки в .txt можуть бути нечитабельними. OCR може їх прочитати.",
     },
     "pdf-to-markdown": {
       submit: "Конвертувати у Markdown",
@@ -4259,6 +4323,9 @@ export const uk: TranslationKeys = {
       stripAll: "Видалити метадані документа",
       stripAllHint:
         "Видаляє дати, Creator, Producer, користувацькі поля та XMP перед записом полів нижче. Файли PDF/A втрачають відповідність стандарту.",
+      removeAttachments: "Також видалити вкладені файли",
+      removeAttachmentsHint:
+        "Видаляє вбудовані файли та анотації з вкладеннями. Електронні рахунки (ZUGFeRD, Factur-X) і файли PDF/A-3 втрачають вкладені дані.",
       title: "Назва",
       author: "Автор",
       subject: "Тема",
@@ -4465,6 +4532,7 @@ export const uk: TranslationKeys = {
     applyAndDownload: "Застосувати та завантажити",
     andMore: "та ще {count}",
     importFromFiles: "Імпортувати з файлів",
+    installedReady: "Інструмент «{tool}» готовий. Перетягніть файл, щоб почати.",
     saveToFiles: "Зберегти у файли",
     savedToFiles: "Збережено у файли",
     resultExpired: "Термін дії цього результату минув. Запустіть інструмент ще раз.",
@@ -5259,7 +5327,7 @@ export const uk: TranslationKeys = {
     privacy: {
       title: "Конфіденційність",
       description:
-        "Анонімна продуктова аналітика допомагає покращувати SnapOtter. Її налаштовує адміністратор для всього екземпляра.",
+        "Анонімна продуктова аналітика допомагає покращувати SnapOtter. Вона ввімкнена за замовчуванням і налаштовується для всього екземпляра адміністратором.",
       analyticsLabel: "Анонімна продуктова аналітика",
       analyticsDescription:
         "Діліться анонімними даними про використання (які інструменти запускаються, тривалість, коди помилок) та звітами про збої. Без IP-адреси та без ідентифікації облікового запису. Ми ніколи не збираємо назви ваших файлів, вміст файлів, результати OCR, метадані зображень чи текст документів. Вимкніть це, щоб зупинити все.",
@@ -5597,6 +5665,7 @@ export const uk: TranslationKeys = {
       description: "Керування пакетами AI-моделей для розширеної обробки файлів.",
       installAll: "Встановити все",
       diskUsage: "Використання диска: {size}",
+      readyTools: "Можна спробувати:",
       statusStale: "Не вдалося оновити стан пакетів. Список нижче може бути застарілим.",
       sizeOnDisk: "{size} на диску",
       installed: "Встановлено",
@@ -5657,6 +5726,10 @@ export const uk: TranslationKeys = {
     password: "Пароль",
     loginButton: "Увійти",
     loggingIn: "Вхід...",
+    forgotPassword: "Забули пароль?",
+    forgotPasswordHelp:
+      "Попросіть адміністратора скинути його в розділі Налаштування > Користувачі. Якщо ви єдиний адміністратор, виконайте на сервері:",
+    forgotPasswordGuide: "Посібник із відновлення доступу",
     invalidCredentials: "Невірне ім'я користувача або пароль",
     connectionError: "Помилка з'єднання",
     signInWith: "Увійти через {provider}",
@@ -5748,6 +5821,13 @@ export const uk: TranslationKeys = {
     currentPasswordPlaceholder: "Введіть поточний пароль",
     newPasswordLabel: "Новий пароль",
     generateButton: "Згенерувати надійний пароль",
+    generateForMeButton: "Згенерувати надійний пароль за мене",
+    generateHint: "Рекомендовано. Браузер може зберегти його за вас.",
+    generatedTitle: "Надійний пароль готовий",
+    regenerateButton: "Згенерувати інший",
+    generatedHint:
+      "Його вже вписано нижче. Скопіюйте його в надійне місце або дозвольте браузеру його зберегти.",
+    savedConfirm: "Цей пароль збережено в надійному місці",
     newPasswordPlaceholder: "Введіть новий пароль",
     confirmPasswordLabel: "Підтвердіть новий пароль",
     confirmPasswordPlaceholder: "Повторіть новий пароль",
@@ -6082,6 +6162,9 @@ export const uk: TranslationKeys = {
         "Встановлення оновлює середовище AI, і його зараз не можна зупинити. Воно скоро завершиться.",
       MULTI_FRAME_UNSUPPORTED:
         "Цей інструмент редагує лише одне зображення за раз. Спершу розділіть сторінки або кадри на окремі зображення.",
+      SVG_TOO_LARGE: "Цей SVG завеликий або заскладний для обробки.",
+      SVG_ENCODING_UNSUPPORTED:
+        "Цей SVG має бути в кодуванні UTF-8. Збережіть його як UTF-8 і спробуйте ще раз.",
       CANCELED: "Операцію скасовано.",
       PAGE_OUT_OF_RANGE: "У цьому діапазоні є сторінка, якої немає в цьому PDF.",
       INVALID_PAGE_RANGE:
@@ -6094,6 +6177,8 @@ export const uk: TranslationKeys = {
         "Цей PDF пошкоджений. Обробіть його інструментом «Відновлення PDF» і спробуйте ще раз.",
       PDF_PASSWORD_PROTECTED:
         "Цей PDF захищений паролем. Зніміть захист інструментом «Розблокування PDF» і спробуйте ще раз.",
+      SVG_TOO_COMPLEX:
+        "Цей SVG надто довго рендериться. Спростіть його фільтри або повторювані фігури й спробуйте ще раз.",
       IMAGE_TOO_LARGE:
         "Це зображення завелике для обробки. Зменште його розміри й спробуйте ще раз.",
       RESULT_TOO_LARGE:

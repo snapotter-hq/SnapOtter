@@ -1,7 +1,7 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_output_hash: c42e7b3c57de
-i18n_source_hash: 641c3969deac
+i18n_output_hash: 8e52e9c728cc
+i18n_source_hash: 6c06af2e5547
 i18n_provenance: human
 ---
 
@@ -149,7 +149,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 
 ### Conversiepresets {#conversion-presets}
 
-De gedeelde catalogus bevat 83 speciale conversiepreset-endpoints zoals `jpg-to-png`, `mov-to-mp4`, `m4a-to-mp3`, `pdf-to-jpg` en `excel-to-csv`. Presets zijn eersteklas tool-routes:
+De gedeelde catalogus bevat 121 speciale conversiepreset-endpoints zoals `jpg-to-png`, `mov-to-mp4`, `m4a-to-mp3`, `pdf-to-jpg` en `excel-to-csv`. Presets zijn eersteklas tool-routes:
 
 `POST /api/v1/tools/<section>/<presetId>`
 
@@ -172,6 +172,7 @@ Compressiepresets werken op dezelfde manier. `compress-image-to-20kb`, `compress
 | Tool-ID | Naam | Belangrijkste instellingen |
 |---------|------|-------------|
 | `optimize-for-web` | Optimaliseren voor web | `format` (webp/jpeg/avif/png), `quality`, `maxWidth`, `maxHeight`, `progressive`, `stripMetadata` |
+| `optimize-svg` | SVG optimaliseren | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | Metadata verwijderen | - |
 | `edit-metadata` | Metadata bewerken | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
 | `bulk-rename` | Bulk hernoemen | `pattern` (ondersteunt `{n}`, `{date}`, `{original}`), `startIndex`, `padding` |
@@ -342,7 +343,7 @@ Alle AI-tools draaien op je eigen hardware: standaard op CPU, of op NVIDIA CUDA 
 | `linearize-pdf` | PDF web-optimaliseren | - (lineariseren voor snelle weergave op het web) |
 | `grayscale-pdf` | PDF grijswaarden | - |
 | `pdfa-convert` | PDF/A-conversie | - (archief-PDF/A-2) |
-| `crop-pdf` | PDF bijsnijden | `margin` (0-2000 punten) |
+| `crop-pdf` | PDF bijsnijden | `mode` (uniform/sides/region), `margin` (0-2000 punten), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | PDF-paginaformaat wijzigen | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
 | `nup-pdf` | N-up-PDF | `perSheet` (2/3/4/8/9/12/16) |
 | `booklet-pdf` | Boekje-PDF | `perSheet` (2/4/6/8) |
@@ -391,6 +392,10 @@ Alle AI-tools draaien op je eigen hardware: standaard op CPU, of op NVIDIA CUDA 
 | `proportion-calculator` | Verhoudingscalculator | `a`, `b`, `c`, `mode` (direct/inverse). JSON-body, geen bestandsupload; levert de ontbrekende waarde. |
 | `base64` | Base64 coderen / decoderen | `text`, `mode` (encode/decode), `urlSafe` (bool). JSON-body, geen bestandsupload; levert de geconverteerde tekst. |
 | `excel-to-csv` | Excel naar CSV | speciale conversiepreset ondersteund door `convert-spreadsheet` |
+| `otf-to-ttf` | OTF naar TTF | speciale conversiepreset ondersteund door `convert-font` |
+| `woff-to-ttf` | WOFF naar TTF | speciale conversiepreset ondersteund door `convert-font` |
+| `woff2-to-ttf` | WOFF2 naar TTF | speciale conversiepreset ondersteund door `convert-font` |
+| `ttf-to-woff2` | TTF naar WOFF2 | speciale conversiepreset ondersteund door `convert-font` |
 | `create-zip` | ZIP maken | - (meerdere bestanden, 2-50 bestanden) |
 | `extract-zip` | ZIP uitpakken | - (beschermd tegen zip-bommen) |
 
@@ -466,7 +471,7 @@ Pas een generieke batch-geschikte tool tegelijk toe op meerdere bestanden. Retou
 
 De tool `ocr-pdf` ondersteunt deze generieke `/batch`-route.
 
-```bash
+```bash example
 curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
@@ -481,7 +486,7 @@ Concurrency wordt bepaald door `CONCURRENT_JOBS` (standaard: automatisch gedetec
 
 ### Een pipeline uitvoeren {#execute-a-pipeline}
 
-```bash
+```bash example
 # Single file
 curl -X POST http://localhost:1349/api/v1/pipeline/execute \
   -H "Authorization: Bearer <token>" \

@@ -15,12 +15,11 @@ import {
   FEATURE_BUNDLES,
   hasServerErrorStatus,
   isSafeMessageError,
+  isToolInputError,
   MODALITY_POOL,
-  type Modality,
-  modalityForExtension,
+  pipelineStepMismatch,
   TOOLS,
-  toolInputModality,
-  toolOutputModality,
+  toolInputErrorCode,
 } from "@snapotter/shared";
 import type { FlowJob } from "bullmq";
 import { and, eq, inArray, sql } from "drizzle-orm";
@@ -47,6 +46,7 @@ import {
 } from "../jobs/types.js";
 import { autoOrient } from "../lib/auto-orient.js";
 import { type BatchFileNotes, compactFileNotes } from "../lib/batch-file-notes.js";
+import { clientDisconnectSignal } from "../lib/client-disconnect-signal.js";
 import { getSecurityHeaders } from "../lib/csp.js";
 import {
   type BatchFault,
@@ -98,10 +98,19 @@ import { resolveToolPool } from "../lib/pool.js";
 import { withRouteScratch } from "../lib/route-scratch.js";
 import { settledFailureResponse } from "../lib/settled-failure.js";
 import { isStorableJson, toStorableJson } from "../lib/storable-json.js";
-import { decompressSvgz, isSvgClientError, sanitizeSvg } from "../lib/svg-sanitize.js";
+import {
+  decompressSvgz,
+  isSvgClientError,
+  sanitizeSvg,
+  svgClientErrorFields,
+} from "../lib/svg-sanitize.js";
 import { InputValidationError } from "../modality/contract.js";
-import { engineUnavailable } from "../modality/image-input.js";
-import { inputHandlerFor } from "../modality/input-handler.js";
+import {
+  engineUnavailable,
+  rasterizeSvgInput,
+  replaceExtWithPng,
+} from "../modality/image-input.js";
+import { inputHandlerForInput } from "../modality/input-handler.js";
 import { hasEffectivePermission, hasEffectiveToolAccess } from "../permissions.js";
 import { type AuthUser, requireAuth } from "../plugins/auth.js";
 import { buildAsyncAcceptedPayload } from "./async-response.js";
@@ -111,7 +120,7 @@ import {
   updateJobProgress,
   updateSingleFileProgress,
 } from "./progress.js";
-import { getRegisteredToolIds, getToolConfig } from "./tool-factory.js";
+import { getRegisteredToolIds, getToolConfig, orientOutputFormat } from "./tool-factory.js";
 
 /**
  * Gate the saved-pipeline routes on the pipeline permissions.
@@ -194,11 +203,7 @@ function resolvePipelineSteps(
  * Reject a step that can't read what the previous step produces, before any
  * step runs. Without this an image-to-audio chain ran the image step and then
  * failed with a misleading duration error (#4343). Steps whose tool has no
- * shared metadata, or that accept any extension, are not judged here.
- *
- * Document and file tools count as one family: their output format follows
- * their settings (csv-excel writes .xlsx, excel-to-csv writes .csv, ocr writes
- * .txt), so the declared modality can't tell a valid chain from a broken one.
+ * shared metadata are not judged here; the rule itself is pipelineStepMismatch.
  */
 export function pipelineStepModalityError(
   steps: Array<{ toolId: string; resolvedToolId: string }>,
@@ -207,13 +212,10 @@ export function pipelineStepModalityError(
   if (index === 0) return null;
   const prev = TOOLS.find((t) => t.id === steps[index - 1].resolvedToolId);
   const tool = TOOLS.find((t) => t.id === steps[index].resolvedToolId);
-  if (!prev || !tool || tool.acceptedInputs.length === 0) return null;
-  const receives = toolOutputModality(prev);
-  const family = (m: Modality | null) => (m === "file" ? "document" : m);
-  if (tool.acceptedInputs.some((ext) => family(modalityForExtension(ext)) === family(receives))) {
-    return null;
-  }
-  return `Step ${index + 1} (${steps[index].toolId}): expects ${toolInputModality(tool)} input, but step ${index} (${steps[index - 1].toolId}) outputs ${receives}`;
+  if (!prev || !tool) return null;
+  const mismatch = pipelineStepMismatch(prev, tool);
+  if (!mismatch) return null;
+  return `Step ${index + 1} (${steps[index].toolId}): expects ${mismatch.expects} input, but step ${index} (${steps[index - 1].toolId}) outputs ${mismatch.receives}`;
 }
 
 // ── Helpers ────────────────────────────────────────────────────
@@ -225,12 +227,43 @@ interface ParsedStep {
   pool: Pool;
 }
 
+function pipelineStepCount(raw: string | null): number {
+  try {
+    return (JSON.parse(raw ?? "{}") as { steps?: unknown[] }).steps?.length ?? 0;
+  } catch {
+    return 0;
+  }
+}
+
 function firstPipelineToolId(raw: string | null): string | undefined {
   try {
     return (JSON.parse(raw ?? "{}") as { steps?: Array<{ toolId?: string }> }).steps?.[0]?.toolId;
   } catch {
     return undefined;
   }
+}
+
+/**
+ * The first step's output format for autoOrient, read from the raw pipeline
+ * field because orientation runs before the pipeline is validated (#5133).
+ */
+function firstStepOutputFormat(raw: string | null, filename: string) {
+  let step: { toolId?: unknown; settings?: unknown } | undefined;
+  try {
+    step = (JSON.parse(raw ?? "{}") as { steps?: Array<typeof step> }).steps?.[0];
+  } catch {
+    return undefined;
+  }
+  if (typeof step?.toolId !== "string") return undefined;
+  const settings =
+    step.settings && typeof step.settings === "object"
+      ? (step.settings as Record<string, unknown>)
+      : undefined;
+  return orientOutputFormat(
+    resolvePipelineStepToolId({ toolId: step.toolId, settings }),
+    () => step?.settings ?? {},
+    filename,
+  );
 }
 
 /**
@@ -405,11 +438,8 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
       if (!authUser) return reply;
 
       return withRouteScratch("pipeline", async (scratchDir) => {
-        const ingressAbort = new AbortController();
-        const abortIngress = () => ingressAbort.abort();
+        const ingressSignal = clientDisconnectSignal(reply);
         let uncommittedUploadKey: string | undefined;
-        request.raw.once("aborted", abortIngress);
-        if (request.raw.aborted) ingressAbort.abort();
         try {
           let file: SpooledMultipartFile | null = null;
           let filename = "file";
@@ -439,7 +469,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                     configuredUploadLimit(env.MAX_UPLOAD_SIZE_MB) ?? Number.MAX_SAFE_INTEGER,
                     ingressLimits?.fileBytes ?? Number.MAX_SAFE_INTEGER,
                   ),
-                  signal: ingressAbort.signal,
+                  signal: ingressSignal,
                 });
                 filename = file.filename;
               } else if (part.fieldname === "pipeline") {
@@ -601,6 +631,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                   if (isSvgClientError(err)) {
                     return reply.status(400).send({
                       error: err instanceof Error ? err.message : "Invalid SVG",
+                      ...svgClientErrorFields(err),
                     });
                   }
                   const oom = asDecoderOutOfMemory(err);
@@ -614,10 +645,35 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                   }
                   throw err;
                 }
+                try {
+                  const firstConfig = getToolConfig(firstToolId ?? "");
+                  // Later steps would hand the kept SVG to sharp in-process, so
+                  // only a single-step pipeline may skip the deadline render.
+                  if (!(firstConfig?.keepSvgVector && pipelineStepCount(pipelineRaw) === 1)) {
+                    processBuffer = await rasterizeSvgInput(processBuffer, {
+                      density: firstConfig?.svgDensity,
+                      signal: ingressSignal,
+                    });
+                    filename = replaceExtWithPng(filename);
+                  }
+                } catch (err) {
+                  if (!(err instanceof InputValidationError)) throw err;
+                  reportEngineUnavailable(err, firstToolId ?? "pipeline", request.log);
+                  const body: Record<string, string> = { error: err.message };
+                  if (err.details) body.details = err.details;
+                  if (err.code) body.code = err.code;
+                  return reply.status(err.statusCode).send(body);
+                }
               } else {
                 try {
-                  processBuffer = await autoOrient(processBuffer);
+                  processBuffer = await autoOrient(processBuffer, undefined, {
+                    outputFormat: firstStepOutputFormat(pipelineRaw, filename),
+                  });
                 } catch (rawErr) {
+                  if (isToolInputError(rawErr)) {
+                    const code = toolInputErrorCode(rawErr);
+                    return reply.status(400).send({ error: rawErr.message, ...(code && { code }) });
+                  }
                   const err = asDecoderOutOfMemory(rawErr);
                   if (isDecoderUnavailable(err) || hasServerErrorStatus(err)) {
                     const unavailable = engineUnavailable(err);
@@ -633,14 +689,14 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
             } else {
               // Non-image input: validate/decode via the tool's modality handler.
               try {
-                const prepared = await inputHandlerFor(inputModality).prepare(
-                  processBuffer,
-                  filename,
-                  {
-                    scratchDir,
-                    lenient: getToolConfig(firstToolId ?? "")?.skipStructuralValidation,
-                  },
-                );
+                const firstConfig = getToolConfig(firstToolId ?? "");
+                const prepared = await inputHandlerForInput(
+                  inputModality,
+                  firstConfig?.inputKinds,
+                ).prepare(processBuffer, filename, {
+                  scratchDir,
+                  lenient: firstConfig?.skipStructuralValidation,
+                });
                 processBuffer = prepared.buffer;
                 filename = prepared.filename;
               } catch (err) {
@@ -784,7 +840,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
             try {
               await storeValidatedOcrPdf(file, uploadKey, {
                 maxBytes: resolveOcrEncodedInputLimit(env.MAX_UPLOAD_SIZE_MB),
-                signal: ingressAbort.signal,
+                signal: ingressSignal,
               });
               uncommittedUploadKey = uploadKey;
             } catch (err) {
@@ -1067,7 +1123,6 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
             steps: result.resultPayload?.steps ?? [],
           });
         } finally {
-          request.raw.removeListener("aborted", abortIngress);
           if (uncommittedUploadKey) {
             const key = uncommittedUploadKey;
             await deleteObject(key).catch((cleanupErr) => {
@@ -1269,8 +1324,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
       if (!authUser) return reply;
 
       return withRouteScratch("pipeline-batch", async (scratchDir) => {
-        const ingressAbort = new AbortController();
-        const abortIngress = () => ingressAbort.abort();
+        const ingressSignal = clientDisconnectSignal(reply);
         const uncommittedOcrKeys = new Set<string>();
         let stagedBatch: {
           parentId: string;
@@ -1278,8 +1332,6 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
           childIds: string[];
           preFailures: Array<{ filename: string; error: string }>;
         } | null = null;
-        request.raw.once("aborted", abortIngress);
-        if (request.raw.aborted) ingressAbort.abort();
         try {
           // ── Parse multipart ──────────────────────────────────────────────
           const files: SpooledMultipartFile[] = [];
@@ -1321,7 +1373,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                 try {
                   file = await spoolMultipartFile(part, scratchDir, filePartIndex, {
                     maxBytes: partMaxBytes,
-                    signal: ingressAbort.signal,
+                    signal: ingressSignal,
                   });
                 } catch (spoolErr) {
                   if (
@@ -1668,7 +1720,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
               try {
                 await storeValidatedOcrPdf(file, uploadKey, {
                   maxBytes: resolveOcrEncodedInputLimit(env.MAX_UPLOAD_SIZE_MB),
-                  signal: ingressAbort.signal,
+                  signal: ingressSignal,
                   beforeStore: async () => {
                     await insertFileRows(uploadKey, processFilename);
                   },
@@ -1878,6 +1930,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                         originalIndex: fi,
                         filename: file.filename,
                         error: err instanceof Error ? err.message : "Invalid SVG",
+                        ...svgClientErrorFields(err),
                       });
                       continue;
                     }
@@ -1899,10 +1952,48 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                     }
                     throw err;
                   }
+                  const firstStepToolId = parsedSteps[0]?.resolvedToolId;
+                  try {
+                    const firstConfig = getToolConfig(firstStepToolId ?? "");
+                    if (!(firstConfig?.keepSvgVector && parsedSteps.length === 1)) {
+                      processBuffer = await rasterizeSvgInput(processBuffer, {
+                        density: firstConfig?.svgDensity,
+                        signal: ingressSignal,
+                      });
+                      processFilename = replaceExtWithPng(processFilename);
+                    }
+                  } catch (err) {
+                    if (!(err instanceof InputValidationError)) throw err;
+                    reportEngineUnavailable(err, firstStepToolId ?? "pipeline", request.log);
+                    preFailures.push({
+                      originalIndex: fi,
+                      filename: file.filename,
+                      error: err.message,
+                      ...preFailureFaultFields(err),
+                    });
+                    continue;
+                  }
                 } else {
                   try {
-                    processBuffer = await autoOrient(processBuffer);
+                    processBuffer = await autoOrient(processBuffer, undefined, {
+                      outputFormat: orientOutputFormat(
+                        parsedSteps[0]?.resolvedToolId,
+                        () => pipeline.steps[0]?.settings ?? {},
+                        processFilename,
+                      ),
+                    });
                   } catch (rawErr) {
+                    if (isToolInputError(rawErr)) {
+                      const code = toolInputErrorCode(rawErr);
+                      preFailures.push({
+                        originalIndex: fi,
+                        filename: file.filename,
+                        error: rawErr.message,
+                        statusCode: 400,
+                        ...(code && { code }),
+                      });
+                      continue;
+                    }
                     const err = asDecoderOutOfMemory(rawErr);
                     if (isDecoderUnavailable(err) || hasServerErrorStatus(err)) {
                       const unavailable = engineUnavailable(err);
@@ -1924,15 +2015,14 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                 }
               } else {
                 try {
-                  const prepared = await inputHandlerFor(batchModality).prepare(
-                    processBuffer,
-                    processFilename,
-                    {
-                      scratchDir,
-                      lenient: getToolConfig(parsedSteps[0]?.resolvedToolId ?? "")
-                        ?.skipStructuralValidation,
-                    },
-                  );
+                  const firstConfig = getToolConfig(parsedSteps[0]?.resolvedToolId ?? "");
+                  const prepared = await inputHandlerForInput(
+                    batchModality,
+                    firstConfig?.inputKinds,
+                  ).prepare(processBuffer, processFilename, {
+                    scratchDir,
+                    lenient: firstConfig?.skipStructuralValidation,
+                  });
                   processBuffer = prepared.buffer;
                   processFilename = prepared.filename;
                 } catch (err) {
@@ -2274,7 +2364,6 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
           }
           throw err;
         } finally {
-          request.raw.removeListener("aborted", abortIngress);
           await Promise.all(
             [...uncommittedOcrKeys].map((key) =>
               deleteObject(key).catch((cleanupErr) => {

@@ -1572,6 +1572,68 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/tools/image/optimize-svg:
+    post:
+      operationId: optimizeSvg
+      tags:
+        - Image
+      summary: เพิ่มประสิทธิภาพ SVG
+      description: |
+        ย่อมาร์กอัป SVG ด้วย svgo และส่งกลับเป็น SVG ไม่ใช่ภาพแรสเตอร์ อินพุตจะถูกทำความสะอาดทั้งก่อนและหลังการเพิ่มประสิทธิภาพ อินพุต `.svgz` จะถูกคลายการบีบอัดก่อน และผลลัพธ์จะถูกเขียนเป็น `.svg` ธรรมดา viewBox และ `<title>` จะถูกเก็บไว้เสมอ อินพุตที่ใหญ่กว่า 2 MB หลังคลายการบีบอัดจะถูกปฏิเสธด้วย 400 `SVG_TOO_LARGE`
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: ไฟล์ SVG หรือ SVGZ ที่จะเพิ่มประสิทธิภาพ
+                settings:
+                  type: string
+                  description: |
+                    สตริง JSON พร้อมตัวเลือก:
+                    - `precision` (จำนวนเต็ม 0-8, ค่าเริ่มต้น 3) - จำนวนตำแหน่งทศนิยมที่เก็บไว้ในพิกัดและตัวเลข
+                    - `multipass` (บูลีน, ค่าเริ่มต้น true) - ทำการเพิ่มประสิทธิภาพซ้ำจนกว่าผลลัพธ์จะไม่เล็กลงอีก
+                    - `removeMetadata` (บูลีน, ค่าเริ่มต้น true) - ลบความคิดเห็น `<metadata>` `<desc>` และเนมสเปซของโปรแกรมแก้ไข
+                    - `pretty` (บูลีน, ค่าเริ่มต้น false) - เยื้องผลลัพธ์แทนการย่อให้อยู่ในบรรทัดเดียว
+            example:
+              file: logo.svg
+              settings: '{}'
+      responses:
+        '200':
+          description: SVG ที่เพิ่มประสิทธิภาพแล้ว
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/logo.svg
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: อินพุตไม่ถูกต้อง รวมถึงไฟล์ที่ไม่ใช่ SVG
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: ต้องยืนยันตัวตน
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
   /api/v1/tools/image/image-enhancement:
     post:
       operationId: enhanceImage
@@ -2160,7 +2222,7 @@ paths:
         - Image
       summary: รูปถ่ายหนังสือเดินทาง - สร้าง
       description: |
-        เฟส 2 ของการสร้างรูปถ่ายหนังสือเดินทาง ใช้ jobId และจุดสังเกตจากเฟสวิเคราะห์เพื่อครอบตัด ปรับขนาด และเรียงภาพให้ตรงตามข้อกำหนดของประเทศ/เอกสารที่ระบุ ตอบกลับเร็ว (ไม่รัน AI ซ้ำ)
+        เฟส 2 ของการสร้างรูปถ่ายหนังสือเดินทาง ใช้ jobId และจุดสังเกตจากเฟสวิเคราะห์เพื่อครอบตัด ปรับขนาด และเรียงภาพให้ตรงตามข้อกำหนดของประเทศ/เอกสารที่ระบุ (ไม่รัน AI ซ้ำ) การครอบตัดทำงานเป็นงานในคิว งานที่เสร็จภายในช่วงรอแบบซิงค์จะตอบกลับด้วย 200 พร้อมผลลัพธ์ ส่วนงานที่ช้ากว่าจะตอบกลับด้วย 202 พร้อมรหัสงาน และผลลัพธ์จะส่งมาทางสตรีมความคืบหน้าของงานที่ /api/v1/jobs/{jobId}/progress รุ่นถึง 2.3.0 จะเปิดคำขอค้างไว้เสมอและตอบกลับด้วย 200
       security:
         - bearerAuth: []
       requestBody:
@@ -2749,14 +2811,18 @@ paths:
                 settings:
                   type: string
                   description: |
-                    สตริง JSON พร้อมตัวเลือก:
-                    - `text` (สตริง 1-500, จำเป็น) - ข้อความที่ซ้อนทับ
-                    - `fontSize` (ตัวเลข 8-200, ค่าเริ่มต้น 48) - ขนาดตัวอักษรเป็นพิกเซล
-                    - `color` (สตริงเลขฐานสิบหก, ค่าเริ่มต้น "#FFFFFF") - สีของข้อความ
-                    - `position` (สตริง, ค่าเริ่มต้น "bottom") - หนึ่งใน: top, center, bottom
-                    - `backgroundBox` (boolean, ค่าเริ่มต้น false) - แสดงกล่องพื้นหลังหลังข้อความ
-                    - `backgroundColor` (สตริงเลขฐานสิบหก, ค่าเริ่มต้น "#000000") - สีของกล่องพื้นหลัง
-                    - `shadow` (boolean, ค่าเริ่มต้น true) - เพิ่มเงาให้ข้อความ
+                    สตริง JSON ที่มีตัวเลือก:
+                    - `text` (สตริง 1-500, จำเป็น) - ข้อความที่วางทับ
+                    - `fontSize` (ตัวเลข 8-200, ค่าเริ่มต้น 48) - ขนาดฟอนต์เป็นพิกเซล
+                    - `color` (สตริงเลขฐานสิบหก, ค่าเริ่มต้น "#FFFFFF") - สีข้อความ
+                    - `position` (สตริง, ค่าเริ่มต้น "bottom") - ค่าใดค่าหนึ่งจาก: top, center, bottom, custom
+                    - `x` (ตัวเลข 0-100, ค่าเริ่มต้น 50) - ศูนย์กลางแนวนอนของข้อความเป็นเปอร์เซ็นต์ของความกว้างภาพ ใช้เมื่อตำแหน่งเป็น custom
+                    - `y` (ตัวเลข 0-100, ค่าเริ่มต้น 50) - ศูนย์กลางแนวตั้งของข้อความเป็นเปอร์เซ็นต์ของความสูงภาพ ใช้เมื่อตำแหน่งเป็น custom
+                    - `wrap` (บูลีน, ค่าเริ่มต้น true) - ตัดข้อความยาวขึ้นบรรทัดใหม่หลายบรรทัด
+                    - `maxWidth` (ตัวเลข 10-100, ค่าเริ่มต้น 90) - ความกว้างสูงสุดของบรรทัดที่ตัดขึ้นบรรทัดใหม่ เป็นเปอร์เซ็นต์ของความกว้างภาพ
+                    - `backgroundBox` (บูลีน, ค่าเริ่มต้น false) - แสดงกล่องพื้นหลังหลังข้อความ
+                    - `backgroundColor` (สตริงเลขฐานสิบหก, ค่าเริ่มต้น "#000000") - สีกล่องพื้นหลัง
+                    - `shadow` (บูลีน, ค่าเริ่มต้น true) - เพิ่มเงาให้ข้อความ
             example:
               file: photo.png
               settings: '{}'
@@ -3124,7 +3190,10 @@ paths:
       tags:
         - Image
       summary: ภาพเป็น SVG
-      description: แปลงภาพแรสเตอร์เป็นรูปแบบเวกเตอร์ SVG ด้วย potrace (ขาวดำ) หรือ VTracer (สี)
+      description: |
+        แปลงภาพแรสเตอร์เป็นรูปแบบเวกเตอร์ SVG ด้วย potrace (ขาวดำ) หรือ VTracer (สี)
+
+        ทำงานเป็นงานในคิว การติดตามเส้นที่เสร็จภายในช่วงรอแบบซิงโครนัสจะตอบกลับด้วย 200 พร้อมผลลัพธ์ ส่วนงานที่นานกว่า (ภาพสีขนาดใหญ่หรือมีรายละเอียดมาก) จะตอบกลับด้วย 202 พร้อมรหัสงาน ติดตามความคืบหน้าผ่าน SSE แล้วจึงดึงไฟล์ SVG
       security:
         - bearerAuth: []
       requestBody:
@@ -5860,7 +5929,7 @@ paths:
       tags:
         - Image
       summary: จับภาพหน้าเว็บเป็นรูปภาพ
-      description: จับภาพหน้าเว็บเป็นภาพหน้าจอคุณภาพสูง รับ JSON body ที่มี URL และตัวเลือกการจับภาพ
+      description: จับภาพหน้าเว็บเป็นภาพหน้าจอคุณภาพสูง รับ JSON body ที่มี URL และตัวเลือกการจับภาพ การจับภาพทำงานเป็นงานในคิว การจับภาพที่เสร็จภายในช่วงรอแบบซิงค์จะตอบกลับด้วย 200 พร้อมผลลัพธ์ ส่วนที่ช้ากว่าจะตอบกลับด้วย 202 พร้อมรหัสงาน และผลลัพธ์จะส่งมาทางสตรีมความคืบหน้าของงานที่ /api/v1/jobs/{jobId}/progress รุ่นถึง 2.3.0 จะเปิดคำขอค้างไว้เสมอและตอบกลับด้วย 200
       security:
         - bearerAuth: []
       requestBody:
@@ -8883,12 +8952,10 @@ paths:
                             - string
                             - 'null'
                   upscaleCpuMaxMp:
-                    type: [number, "null"]
-                    description: >-
-                      Largest input in megapixels this host upscales without a
-                      GPU before reducing it first (0 means no cap). Null when a
-                      GPU may run the upscale. Boot-time guess until the AI
-                      sidecar reports; the upscale result stays authoritative.
+                    type:
+                      - number
+                      - 'null'
+                    description: อินพุตที่ใหญ่ที่สุดเป็นเมกะพิกเซลที่โฮสต์นี้อัปสเกลได้โดยไม่ใช้ GPU ก่อนจะย่อภาพลงก่อน (0 หมายถึงไม่จำกัด) เป็น null เมื่อ GPU อาจรันการอัปสเกล เป็นค่าประมาณตอนบูตจนกว่า AI sidecar จะรายงาน ผลลัพธ์จริงของการอัปสเกลยังคงเป็นค่าที่เชื่อถือได้
               example:
                 bundles:
                   - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
@@ -9760,7 +9827,7 @@ paths:
                     type: boolean
                   reassignedUsers:
                     type: array
-                    description: Users moved off the deleted role onto "user" (disabled members onto "disabled:user").
+                    description: ผู้ใช้ที่ถูกย้ายจากบทบาทที่ถูกลบไปเป็น "user" (สมาชิกที่ถูกปิดใช้งานย้ายไปเป็น "disabled:user")
                     items:
                       type: object
                       properties:
@@ -9994,10 +10061,10 @@ paths:
                 settings:
                   type: string
                   description: |
-                    สตริง JSON พร้อมตัวเลือก:
+                    สตริง JSON ที่มีตัวเลือก:
                     - `startS` (ตัวเลข >= 0, ค่าเริ่มต้น 0) - เวลาเริ่มต้นเป็นวินาที
-                    - `endS` (ตัวเลข, จำเป็น) - เวลาสิ้นสุดเป็นวินาที (ต้องมากกว่า startS)
-                    - `precise` (boolean, ค่าเริ่มต้น false) - เข้ารหัสใหม่เพื่อตัดให้แม่นยำระดับเฟรม แทนการค้นหาจากคีย์เฟรม
+                    - `endS` (ตัวเลข, จำเป็น) - เวลาสิ้นสุดเป็นวินาที (ต้องอยู่หลัง startS)
+                    - `precise` (บูลีน, ค่าเริ่มต้น false) - เข้ารหัสช่วงทั้งหมดใหม่เพื่อให้เฟรมเริ่มต้นและสิ้นสุดตรงเป๊ะ แทนการคัดลอกจากคีย์เฟรมถัดไป
             example:
               file: photo.png
               settings: '{}'
@@ -11458,7 +11525,7 @@ paths:
       tags:
         - Video
       summary: สกัดคำบรรยาย
-      description: ดึงแทร็กคำบรรยายออกจากวิดีโอเป็นไฟล์ SRT
+      description: ดึงแทร็กคำบรรยายออกจากวิดีโอเป็นไฟล์ SRT, WebVTT หรือ ASS
       security:
         - bearerAuth: []
       requestBody:
@@ -11474,6 +11541,11 @@ paths:
                   type: string
                   format: binary
                   description: ไฟล์วิดีโอที่มีแทร็กคำบรรยายฝังอยู่
+                settings:
+                  type: string
+                  description: |
+                    สตริง JSON พร้อมตัวเลือก:
+                    - `format` (สตริง, ค่าเริ่มต้น "srt") - รูปแบบเอาต์พุต หนึ่งใน: srt, vtt, ass
             example:
               file: photo.png
       responses:
@@ -11507,12 +11579,11 @@ paths:
   /api/v1/tools/video/convert-subtitles:
     post:
       operationId: convertSubtitles
-      tags: [Video]
-      summary: Convert Subtitles
+      tags:
+        - Video
+      summary: แปลงคำบรรยาย
       description: |
-        Convert a subtitle file between SRT, WebVTT and ASS. Converting from
-        ASS drops its positioning and effects. Input is capped by
-        MAX_SUBTITLE_SIZE_MB (1 MB by default).
+        แปลงไฟล์คำบรรยายระหว่าง SRT, WebVTT และ ASS การแปลงจาก ASS จะทิ้งข้อมูลตำแหน่งและเอฟเฟกต์ ขนาดอินพุตถูกจำกัดโดย MAX_SUBTITLE_SIZE_MB (ค่าเริ่มต้น 1 MB)
       security:
         - bearerAuth: []
       requestBody:
@@ -11521,53 +11592,54 @@ paths:
           multipart/form-data:
             schema:
               type: object
-              required: [file]
+              required:
+                - file
               properties:
                 file:
                   type: string
                   format: binary
-                  description: Subtitle file (.srt, .vtt or .ass)
+                  description: ไฟล์คำบรรยาย (.srt, .vtt หรือ .ass)
                 settings:
                   type: string
                   description: |
-                    JSON string with options:
-                    - `format` (string, default "srt") - Output format. One of: srt, vtt, ass
-                    - `encoding` (string, default "auto") - Text encoding of the input. One of: auto, utf-8, windows-1252, windows-1250, windows-1251, windows-1256, iso-8859-2, gb18030, big5, shift_jis, euc-kr. "auto" reads valid UTF-8 as is and otherwise assumes Windows-1252
+                    สตริง JSON ที่มีตัวเลือก:
+                    - `format` (สตริง, ค่าเริ่มต้น "srt") - รูปแบบเอาต์พุต ค่าใดค่าหนึ่งจาก: srt, vtt, ass
+                    - `encoding` (สตริง, ค่าเริ่มต้น "auto") - การเข้ารหัสข้อความของอินพุต ค่าใดค่าหนึ่งจาก: auto, utf-8, windows-1252, windows-1250, windows-1251, windows-1256, iso-8859-2, gb18030, big5, shift_jis, euc-kr "auto" จะอ่าน UTF-8 ที่ถูกต้องตามที่เป็น มิฉะนั้นจะสมมติเป็น Windows-1252
                 clientJobId:
                   type: string
-                  pattern: '^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$'
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
                   maxLength: 128
-                  description: Client-provided job ID for SSE progress tracking
+                  description: รหัสงานที่ไคลเอนต์กำหนดเองสำหรับติดตามความคืบหน้า SSE
             example:
               file: subtitles.ass
               settings: '{"format":"srt"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
-        "200":
-          description: Converted subtitle file
+        '200':
+          description: ไฟล์คำบรรยายที่แปลงแล้ว
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ToolResponse"
+                $ref: '#/components/schemas/ToolResponse'
               example:
                 jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
                 downloadUrl: /api/v1/download/abc123/subtitles.srt
                 originalSize: 2048
                 processedSize: 1536
-        "400":
-          description: Invalid input
+        '400':
+          description: อินพุตไม่ถูกต้อง
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication required
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: ต้องยืนยันตัวตน
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/UnauthorizedError"
-        "413":
-          $ref: "#/components/responses/PayloadTooLarge"
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
   /api/v1/tools/video/images-to-video:
     post:
       operationId: imagesToVideo
@@ -11595,10 +11667,13 @@ paths:
                 settings:
                   type: string
                   description: |
-                    สตริง JSON พร้อมตัวเลือก:
-                    - `secondsPerImage` (ตัวเลข 0.5-10, ค่าเริ่มต้น 2) - ระยะเวลาแสดงของแต่ละภาพเป็นวินาที
-                    - `resolution` (สตริง, ค่าเริ่มต้น "720p") - หนึ่งใน: 1080p, 720p, square
-                    - `fps` (จำนวนเต็ม 10-60, ค่าเริ่มต้น 30) - อัตราเฟรมของผลลัพธ์
+                    สตริง JSON ที่มีตัวเลือก:
+                    - `outputFormat` (สตริง, ค่าเริ่มต้น "mp4") - ค่าใดค่าหนึ่งจาก: mp4, gif, webp
+                    - `secondsPerImage` (ตัวเลข 0.5-10, ค่าเริ่มต้น 2) - เฉพาะ MP4 ระยะเวลาแสดงต่อภาพเป็นวินาที
+                    - `resolution` (สตริง, ค่าเริ่มต้น "720p") - เฉพาะ MP4 ค่าใดค่าหนึ่งจาก: 1080p, 720p, square
+                    - `fps` (จำนวนเต็ม 10-60, ค่าเริ่มต้น 30) - เฉพาะ MP4 อัตราเฟรมของเอาต์พุต
+                    - `frameDelayMs` (จำนวนเต็ม 20-10000, ค่าเริ่มต้น 500) - เฉพาะ GIF และ WebP เวลาที่แสดงแต่ละภาพเป็นมิลลิวินาที
+                    - `loop` (จำนวนเต็ม 0-100, ค่าเริ่มต้น 0) - เฉพาะ GIF และ WebP จำนวนครั้งที่แอนิเมชันเล่น 0 หมายถึงวนซ้ำไม่สิ้นสุด
             example:
               file:
                 - photo.png
@@ -14080,7 +14155,7 @@ paths:
       tags:
         - PDF
       summary: ครอบตัด PDF
-      description: ครอบตัดทุกหน้าด้วยระยะขอบที่เท่ากัน
+      description: ครอบตัดทุกหน้าตามระยะขอบหรือเป็นพื้นที่ที่กำหนด
       security:
         - bearerAuth: []
       requestBody:
@@ -14099,8 +14174,12 @@ paths:
                 settings:
                   type: string
                   description: |
-                    สตริง JSON พร้อมตัวเลือก:
-                    - `margin` (ตัวเลข 0-2000, ค่าเริ่มต้น 20) - ระยะขอบการครอปเท่ากันทุกด้านเป็นพอยต์
+                    สตริง JSON พร้อมตัวเลือก (ทุกค่าเป็นพอยต์):
+                    - `mode` ("uniform" | "sides" | "region", ค่าเริ่มต้น "uniform") - วิธีครอบตัด แต่ละโหมดอ่านเฉพาะฟิลด์ของตัวเอง
+                    - `margin` (ตัวเลข 0-2000, ค่าเริ่มต้น 20) - `uniform`: ระยะขอบที่ครอบตัดของทุกขอบ
+                    - `top`, `right`, `bottom`, `left` (ตัวเลข 0-2000, ค่าเริ่มต้น 0) - `sides`: ระยะขอบที่ครอบตัดของแต่ละขอบ
+                    - `x`, `y` (ตัวเลข 0-14400, ค่าเริ่มต้น 0) - `region`: ระยะห่างจากขอบซ้ายและขอบบนของแต่ละหน้า
+                    - `width`, `height` (ตัวเลข 1-14400, ค่าเริ่มต้น 288 และ 432) - `region`: ขนาดของพื้นที่ ซึ่งต้องพอดีกับทุกหน้า
             example:
               file: photo.png
               settings: '{}'
@@ -14137,8 +14216,8 @@ paths:
       operationId: resizePdfPages
       tags:
         - PDF
-      summary: Resize PDF Pages
-      description: Resize every page to a preset or custom size, such as a 4x6 in shipping label. Content is scaled to fit and centered without rasterizing.
+      summary: ปรับขนาดหน้า PDF
+      description: ปรับขนาดทุกหน้าเป็นขนาดสำเร็จรูปหรือขนาดกำหนดเอง เช่น ฉลากจัดส่งขนาด 4x6 นิ้ว เนื้อหาจะถูกย่อขยายให้พอดีและจัดกึ่งกลางโดยไม่แปลงเป็นภาพแรสเตอร์
       security:
         - bearerAuth: []
       requestBody:
@@ -14153,22 +14232,22 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: PDF file to resize
+                  description: ไฟล์ PDF ที่ต้องการปรับขนาด
                 settings:
                   type: string
                   description: |
-                    JSON string with options:
-                    - `pageSize` (string, default "4x6in") - One of: 4x6in, 100x150mm, a4, a5, a6, letter, legal, custom
-                    - `width` (number, default 4) - Custom page width, used when pageSize is custom
-                    - `height` (number, default 6) - Custom page height, used when pageSize is custom
-                    - `unit` (string, default "in") - Unit for the custom size: in or mm. Each custom side must be 0.5-200 in (12.7-5080 mm)
-                    - `keepOrientation` (boolean, default false) - Turn the target size to match each page's orientation instead of forcing width x height
+                    สตริง JSON พร้อมตัวเลือก:
+                    - `pageSize` (สตริง, ค่าเริ่มต้น "4x6in") - หนึ่งใน: 4x6in, 100x150mm, a4, a5, a6, letter, legal, custom
+                    - `width` (ตัวเลข, ค่าเริ่มต้น 4) - ความกว้างหน้าแบบกำหนดเอง ใช้เมื่อ pageSize เป็น custom
+                    - `height` (ตัวเลข, ค่าเริ่มต้น 6) - ความสูงหน้าแบบกำหนดเอง ใช้เมื่อ pageSize เป็น custom
+                    - `unit` (สตริง, ค่าเริ่มต้น "in") - หน่วยของขนาดกำหนดเอง: in หรือ mm แต่ละด้านของขนาดกำหนดเองต้องอยู่ในช่วง 0.5-200 in (12.7-5080 mm)
+                    - `keepOrientation` (boolean, ค่าเริ่มต้น false) - หมุนขนาดเป้าหมายให้ตรงกับแนวของแต่ละหน้า แทนการบังคับให้เป็นความกว้าง x ความสูง
             example:
               file: photo.png
               settings: '{}'
       responses:
         '200':
-          description: Resized PDF
+          description: PDF ที่ปรับขนาดแล้ว
           content:
             application/json:
               schema:
@@ -14181,13 +14260,13 @@ paths:
                 previewUrl: example
                 savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
         '400':
-          description: Invalid input
+          description: อินพุตไม่ถูกต้อง
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
         '401':
-          description: Authentication required
+          description: ต้องยืนยันตัวตน
           content:
             application/json:
               schema:
@@ -15454,6 +15533,16 @@ paths:
                           total:
                             type: integer
                             description: จำนวนหน้าใน PDF
+                      partlyUnreadablePages:
+                        type: object
+                        description: มีเฉพาะเมื่อบางหน้าอ่านเป็นข้อความได้ แต่ยังมีข้อความในฟอนต์ที่ไม่มีแผนที่ ToUnicode ที่ใช้ได้ด้วย บรรทัดเหล่านั้นยังคงอยู่ในไฟล์ .txt ตามที่ดึงออกมา
+                        properties:
+                          count:
+                            type: integer
+                            description: หน้าที่อ่านเป็นข้อความได้แต่ยังมีข้อความที่อ่านไม่ได้ด้วย
+                          total:
+                            type: integer
+                            description: จำนวนหน้าใน PDF
               example:
                 jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
                 downloadUrl: /api/v1/download/abc123/output.png
@@ -16361,6 +16450,86 @@ paths:
                 $ref: '#/components/schemas/UnauthorizedError'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
+  /api/v1/tools/files/proportion-calculator:
+    post:
+      operationId: proportionCalculator
+      tags:
+        - Files
+      summary: เครื่องคิดเลขสัดส่วน
+      description: |
+        แก้โจทย์บัญญัติไตรยางศ์: หาค่าที่สี่จากค่าที่รู้สามค่า รับ body แบบ JSON ไม่ใช่ multipart และตอบกลับเป็นตัวเลขแทนไฟล์
+
+        `direct`: A ต่อ B เท่ากับ C ต่อ X ดังนั้น X = B * C / A `inverse`: A * B = C * X ดังนั้น X = A * B / C ผลลัพธ์ปัดเป็นเลขนัยสำคัญ 15 หลัก
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - a
+                - b
+                - c
+              properties:
+                a:
+                  type: number
+                  description: ค่าที่รู้ค่าแรก เป็น 0 ไม่ได้ในโหมด direct
+                b:
+                  type: number
+                  description: ค่าที่คู่กับ a
+                c:
+                  type: number
+                  description: ค่าที่รู้ค่าที่สาม เป็น 0 ไม่ได้ในโหมด inverse
+                mode:
+                  type: string
+                  enum:
+                    - direct
+                    - inverse
+                  default: direct
+                  description: แปรผันตรงหรือแปรผกผัน
+            example:
+              a: 3
+              b: 6
+              c: 10
+              mode: direct
+      responses:
+        '200':
+          description: ค่าที่หายไป
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - mode
+                  - x
+                properties:
+                  mode:
+                    type: string
+                    enum:
+                      - direct
+                      - inverse
+                  x:
+                    type: number
+                    description: ค่าที่คู่กับ c
+              example:
+                mode: direct
+                x: 20
+        '400':
+          description: ข้อมูลไม่ถูกต้อง ตัวหารเป็นศูนย์ หรือผลลัพธ์อยู่นอกช่วง
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: ต้องยืนยันตัวตน
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
   /api/v1/tools/files/convert-font:
     post:
       operationId: convertFont
@@ -16513,102 +16682,16 @@ paths:
                 $ref: '#/components/schemas/UnauthorizedError'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
-  /api/v1/tools/files/proportion-calculator:
-    post:
-      operationId: proportionCalculator
-      tags:
-        - Files
-      summary: เครื่องคิดเลขสัดส่วน
-      description: |
-        แก้โจทย์บัญญัติไตรยางศ์: หาค่าที่สี่จากค่าที่รู้สามค่า รับ body แบบ JSON ไม่ใช่ multipart และตอบกลับเป็นตัวเลขแทนไฟล์
-
-        `direct`: A ต่อ B เท่ากับ C ต่อ X ดังนั้น, X = B * C / A. `inverse`: A * B = C * X, ดังนั้น X = A * B / C. ผลลัพธ์ปัดเป็นเลขนัยสำคัญ 15 หลัก
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - a
-                - b
-                - c
-              properties:
-                a:
-                  type: number
-                  description: ค่าที่รู้ค่าแรก เป็น 0 ไม่ได้ในโหมด direct
-                b:
-                  type: number
-                  description: ค่าที่คู่กับ a
-                c:
-                  type: number
-                  description: ค่าที่รู้ค่าที่สาม เป็น 0 ไม่ได้ในโหมด inverse
-                mode:
-                  type: string
-                  enum:
-                    - direct
-                    - inverse
-                  default: direct
-                  description: แปรผันตรงหรือแปรผกผัน
-            example:
-              a: 3
-              b: 6
-              c: 10
-              mode: direct
-      responses:
-        '200':
-          description: ค่าที่หายไป
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                  - mode
-                  - x
-                properties:
-                  mode:
-                    type: string
-                    enum:
-                      - direct
-                      - inverse
-                  x:
-                    type: number
-                    description: ค่าที่คู่กับ c
-              example:
-                mode: direct
-                x: 20
-        '400':
-          description: ข้อมูลไม่ถูกต้อง ตัวหารเป็นศูนย์ หรือผลลัพธ์อยู่นอกช่วง
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '401':
-          description: ต้องยืนยันตัวตน
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UnauthorizedError'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
   /api/v1/tools/files/base64:
     post:
       operationId: base64Text
       tags:
         - Files
-      summary: Base64 Encode / Decode
+      summary: เข้ารหัส / ถอดรหัส Base64
       description: |
-        Encode UTF-8 text to Base64, or decode Base64 back to UTF-8 text. This tool
-        accepts a JSON body, not multipart, and answers with the converted text
-        instead of a file to download.
+        เข้ารหัสข้อความ UTF-8 เป็น Base64 หรือถอดรหัส Base64 กลับเป็นข้อความ UTF-8 เครื่องมือนี้รับ body แบบ JSON ไม่ใช่ multipart และตอบกลับด้วยข้อความที่แปลงแล้วแทนไฟล์สำหรับดาวน์โหลด
 
-        Decoding ignores whitespace and line breaks, accepts input with or without
-        padding, and takes both the standard (`+`, `/`) and URL-safe (`-`, `_`)
-        alphabets. Input that is not Base64 fails with `ENCODED_TEXT_INVALID`;
-        Base64 that decodes to binary data rather than UTF-8 text fails with
-        `DECODED_DATA_NOT_TEXT`.
+        การถอดรหัสจะข้ามช่องว่างและการขึ้นบรรทัดใหม่ รับอินพุตที่มีหรือไม่มีส่วนเติม (padding) และรองรับทั้งชุดอักขระมาตรฐาน (`+`, `/`) และชุดที่ปลอดภัยสำหรับ URL (`-`, `_`) อินพุตที่ไม่ใช่ Base64 จะล้มเหลวด้วย `ENCODED_TEXT_INVALID` ส่วน Base64 ที่ถอดรหัสแล้วเป็นข้อมูลไบนารีแทนที่จะเป็นข้อความ UTF-8 จะล้มเหลวด้วย `DECODED_DATA_NOT_TEXT`
       security:
         - bearerAuth: []
       requestBody:
@@ -16625,24 +16708,24 @@ paths:
                   type: string
                   minLength: 1
                   maxLength: 1000000
-                  description: Text to encode, or Base64 to decode
+                  description: ข้อความที่จะเข้ารหัส หรือ Base64 ที่จะถอดรหัส
                 mode:
                   type: string
                   enum:
                     - encode
                     - decode
-                  description: Conversion direction
+                  description: ทิศทางการแปลง
                 urlSafe:
                   type: boolean
                   default: false
-                  description: When encoding, use the URL-safe alphabet (`-` and `_`) without padding. Ignored when decoding.
+                  description: เมื่อเข้ารหัส ให้ใช้ชุดอักขระที่ปลอดภัยสำหรับ URL (`-` และ `_`) โดยไม่มีส่วนเติม (padding) จะถูกละเว้นเมื่อถอดรหัส
             example:
               text: Hello, World!
               mode: encode
               urlSafe: false
       responses:
         '200':
-          description: Converted text
+          description: ข้อความที่แปลงแล้ว
           content:
             application/json:
               schema:
@@ -16658,25 +16741,24 @@ paths:
                       - decode
                   result:
                     type: string
-                    description: The Base64 output when encoding, or the decoded text when decoding
+                    description: ผลลัพธ์ Base64 เมื่อเข้ารหัส หรือข้อความที่ถอดรหัสแล้วเมื่อถอดรหัส
               example:
                 mode: encode
                 result: SGVsbG8sIFdvcmxkIQ==
         '400':
-          description: Invalid input, input that is not Base64, or Base64 that does not decode to text
+          description: อินพุตไม่ถูกต้อง อินพุตที่ไม่ใช่ Base64 หรือ Base64 ที่ถอดรหัสเป็นข้อความไม่ได้
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
         '401':
-          description: Authentication required
+          description: ต้องยืนยันตัวตน
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
-
   /api/v1/tools/files/create-zip:
     post:
       operationId: createZip
@@ -18783,7 +18865,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: ไฟล์อินพุต HEIC เป็น JPG (.heic, .heif)
+                  description: ไฟล์อินพุต HEIC สำหรับแปลงเป็น JPG (.heic, .heif, .hif)
                 settings:
                   type: string
                   description: |
@@ -18855,7 +18937,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: ไฟล์อินพุต HEIC เป็น PNG (.heic, .heif)
+                  description: ไฟล์อินพุต HEIC สำหรับแปลงเป็น PNG (.heic, .heif, .hif)
                 settings:
                   type: string
                   description: |
@@ -18927,7 +19009,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: ไฟล์อินพุต HEIC เป็น AVIF (.heic, .heif)
+                  description: ไฟล์อินพุต HEIC สำหรับแปลงเป็น AVIF (.heic, .heif, .hif)
                 settings:
                   type: string
                   description: |
@@ -20711,7 +20793,7 @@ paths:
                   items:
                     type: string
                     format: binary
-                  description: ไฟล์อินพุตหลายไฟล์ HEIC เป็น PDF (.heic, .heif)
+                  description: ไฟล์อินพุต HEIC สำหรับแปลงเป็น PDF (.heic, .heif, .hif)
                 settings:
                   type: string
                   description: |
@@ -23456,6 +23538,294 @@ paths:
                   type: string
                   description: |
                     ตัวแปลง MP4 เป็น OGG โดยเฉพาะ ใช้ pipeline extract-audio
+                    endpoint ล็อกรูปแบบผลลัพธ์
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: รหัสงานที่ไคลเอนต์กำหนดเองสำหรับติดตามความคืบหน้า SSE
+            example:
+              file: photo.png
+              settings: example
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: ไฟล์ที่ประมวลผลแล้ว
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: อินพุตหรือการตั้งค่าไม่ถูกต้อง
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: ต้องยืนยันตัวตน
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: ประมวลผลไม่สำเร็จ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/tools/video/srt-to-vtt:
+    post:
+      operationId: srtToVttTool
+      tags:
+        - Video
+      summary: SRT เป็น VTT
+      description: |
+        แปลง SRT เป็น VTT
+        นี่คือเอนด์พอยต์ค่าตั้งล่วงหน้าสำหรับการแปลงโดยเฉพาะที่รองรับด้วย `convert-subtitles`
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: ไฟล์อินพุต SRT เป็น VTT (.srt)
+                settings:
+                  type: string
+                  description: |
+                    ตัวแปลง SRT เป็น VTT โดยเฉพาะ ใช้ pipeline convert-subtitles
+                    endpoint ล็อกรูปแบบผลลัพธ์
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: รหัสงานที่ไคลเอนต์กำหนดเองสำหรับติดตามความคืบหน้า SSE
+            example:
+              file: photo.png
+              settings: example
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: ไฟล์ที่ประมวลผลแล้ว
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: อินพุตหรือการตั้งค่าไม่ถูกต้อง
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: ต้องยืนยันตัวตน
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: ประมวลผลไม่สำเร็จ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/tools/video/vtt-to-srt:
+    post:
+      operationId: vttToSrtTool
+      tags:
+        - Video
+      summary: VTT เป็น SRT
+      description: |
+        แปลง VTT เป็น SRT
+        นี่คือเอนด์พอยต์ค่าตั้งล่วงหน้าสำหรับการแปลงโดยเฉพาะที่รองรับด้วย `convert-subtitles`
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: ไฟล์อินพุต VTT เป็น SRT (.vtt)
+                settings:
+                  type: string
+                  description: |
+                    ตัวแปลง VTT เป็น SRT โดยเฉพาะ ใช้ pipeline convert-subtitles
+                    endpoint ล็อกรูปแบบผลลัพธ์
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: รหัสงานที่ไคลเอนต์กำหนดเองสำหรับติดตามความคืบหน้า SSE
+            example:
+              file: photo.png
+              settings: example
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: ไฟล์ที่ประมวลผลแล้ว
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: อินพุตหรือการตั้งค่าไม่ถูกต้อง
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: ต้องยืนยันตัวตน
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: ประมวลผลไม่สำเร็จ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/tools/video/ass-to-srt:
+    post:
+      operationId: assToSrtTool
+      tags:
+        - Video
+      summary: ASS เป็น SRT
+      description: |
+        แปลง ASS เป็น SRT
+        นี่คือเอนด์พอยต์ค่าตั้งล่วงหน้าสำหรับการแปลงโดยเฉพาะที่รองรับด้วย `convert-subtitles`
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: ไฟล์อินพุต ASS เป็น SRT (.ass)
+                settings:
+                  type: string
+                  description: |
+                    ตัวแปลง ASS เป็น SRT โดยเฉพาะ ใช้ pipeline convert-subtitles
+                    endpoint ล็อกรูปแบบผลลัพธ์
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: รหัสงานที่ไคลเอนต์กำหนดเองสำหรับติดตามความคืบหน้า SSE
+            example:
+              file: photo.png
+              settings: example
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: ไฟล์ที่ประมวลผลแล้ว
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: อินพุตหรือการตั้งค่าไม่ถูกต้อง
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: ต้องยืนยันตัวตน
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: ประมวลผลไม่สำเร็จ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/tools/video/srt-to-ass:
+    post:
+      operationId: srtToAssTool
+      tags:
+        - Video
+      summary: SRT เป็น ASS
+      description: |
+        แปลง SRT เป็น ASS
+        นี่คือเอนด์พอยต์ค่าตั้งล่วงหน้าสำหรับการแปลงโดยเฉพาะที่รองรับด้วย `convert-subtitles`
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: ไฟล์อินพุต SRT เป็น ASS (.srt)
+                settings:
+                  type: string
+                  description: |
+                    ตัวแปลง SRT เป็น ASS โดยเฉพาะ ใช้ pipeline convert-subtitles
                     endpoint ล็อกรูปแบบผลลัพธ์
                 clientJobId:
                   type: string
@@ -26467,6 +26837,294 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/tools/files/otf-to-ttf:
+    post:
+      operationId: otfToTtfTool
+      tags:
+        - Files
+      summary: OTF เป็น TTF
+      description: |
+        แปลง OTF เป็น TTF
+        นี่คือเอนด์พอยต์ค่าตั้งล่วงหน้าสำหรับการแปลงโดยเฉพาะที่รองรับด้วย `convert-font`
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: ไฟล์อินพุต OTF เป็น TTF (.otf)
+                settings:
+                  type: string
+                  description: |
+                    ตัวแปลง OTF เป็น TTF โดยเฉพาะ ใช้ pipeline convert-font
+                    endpoint ล็อกรูปแบบผลลัพธ์
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: รหัสงานที่ไคลเอนต์กำหนดเองสำหรับติดตามความคืบหน้า SSE
+            example:
+              file: photo.png
+              settings: example
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: ไฟล์ที่ประมวลผลแล้ว
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: อินพุตหรือการตั้งค่าไม่ถูกต้อง
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: ต้องยืนยันตัวตน
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: ประมวลผลไม่สำเร็จ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/tools/files/woff-to-ttf:
+    post:
+      operationId: woffToTtfTool
+      tags:
+        - Files
+      summary: WOFF เป็น TTF
+      description: |
+        แปลง WOFF เป็น TTF
+        นี่คือเอนด์พอยต์ค่าตั้งล่วงหน้าสำหรับการแปลงโดยเฉพาะที่รองรับด้วย `convert-font`
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: ไฟล์อินพุต WOFF เป็น TTF (.woff)
+                settings:
+                  type: string
+                  description: |
+                    ตัวแปลง WOFF เป็น TTF โดยเฉพาะ ใช้ pipeline convert-font
+                    endpoint ล็อกรูปแบบผลลัพธ์
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: รหัสงานที่ไคลเอนต์กำหนดเองสำหรับติดตามความคืบหน้า SSE
+            example:
+              file: photo.png
+              settings: example
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: ไฟล์ที่ประมวลผลแล้ว
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: อินพุตหรือการตั้งค่าไม่ถูกต้อง
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: ต้องยืนยันตัวตน
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: ประมวลผลไม่สำเร็จ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/tools/files/woff2-to-ttf:
+    post:
+      operationId: woff2ToTtfTool
+      tags:
+        - Files
+      summary: WOFF2 เป็น TTF
+      description: |
+        แปลง WOFF2 เป็น TTF
+        นี่คือเอนด์พอยต์ค่าตั้งล่วงหน้าสำหรับการแปลงโดยเฉพาะที่รองรับด้วย `convert-font`
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: ไฟล์อินพุต WOFF2 เป็น TTF (.woff2)
+                settings:
+                  type: string
+                  description: |
+                    ตัวแปลง WOFF2 เป็น TTF โดยเฉพาะ ใช้ pipeline convert-font
+                    endpoint ล็อกรูปแบบผลลัพธ์
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: รหัสงานที่ไคลเอนต์กำหนดเองสำหรับติดตามความคืบหน้า SSE
+            example:
+              file: photo.png
+              settings: example
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: ไฟล์ที่ประมวลผลแล้ว
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: อินพุตหรือการตั้งค่าไม่ถูกต้อง
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: ต้องยืนยันตัวตน
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: ประมวลผลไม่สำเร็จ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/tools/files/ttf-to-woff2:
+    post:
+      operationId: ttfToWoff2Tool
+      tags:
+        - Files
+      summary: TTF เป็น WOFF2
+      description: |
+        แปลง TTF เป็น WOFF2
+        นี่คือเอนด์พอยต์ค่าตั้งล่วงหน้าสำหรับการแปลงโดยเฉพาะที่รองรับด้วย `convert-font`
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: ไฟล์อินพุต TTF เป็น WOFF2 (.ttf, .otf)
+                settings:
+                  type: string
+                  description: |
+                    ตัวแปลง TTF เป็น WOFF2 โดยเฉพาะ ใช้ pipeline convert-font
+                    endpoint ล็อกรูปแบบผลลัพธ์
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: รหัสงานที่ไคลเอนต์กำหนดเองสำหรับติดตามความคืบหน้า SSE
+            example:
+              file: photo.png
+              settings: example
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: ไฟล์ที่ประมวลผลแล้ว
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: อินพุตหรือการตั้งค่าไม่ถูกต้อง
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: ต้องยืนยันตัวตน
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: ประมวลผลไม่สำเร็จ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/v1/readyz:
     get:
       operationId: readinessCheck
@@ -28122,6 +28780,14 @@ x-i18n:
       sourceHash: 10a427197f6e
       provenance: machine
       outputHash: ce49f2380d9f
+    paths./api/v1/tools/image/optimize-svg.post.summary:
+      sourceHash: 61636a7785ef
+      provenance: machine
+      outputHash: 774f102510b6
+    paths./api/v1/tools/image/optimize-svg.post.description:
+      sourceHash: e068976135dd
+      provenance: machine
+      outputHash: 0365c711c9b2
     paths./api/v1/tools/image/image-enhancement.post.summary:
       sourceHash: 246a536c8207
       provenance: machine
@@ -28175,9 +28841,9 @@ x-i18n:
       provenance: machine
       outputHash: 9d359e574c33
     paths./api/v1/tools/image/passport-photo/generate.post.description:
-      sourceHash: d0edd7c634d9
+      sourceHash: 42fe1798fc61
       provenance: machine
-      outputHash: 39dd9e7518d2
+      outputHash: 55ffd4c602da
     paths./api/v1/tools/image/colorize.post.summary:
       sourceHash: 34df56e96234
       provenance: machine
@@ -28263,9 +28929,9 @@ x-i18n:
       provenance: machine
       outputHash: cd3cb2fb34a3
     paths./api/v1/tools/image/vectorize.post.description:
-      sourceHash: 3d5de38dc3f3
+      sourceHash: f635a39e1679
       provenance: machine
-      outputHash: a0ff78ad7ec0
+      outputHash: add457bd3671
     paths./api/v1/tools/image/svg-to-raster.post.summary:
       sourceHash: bccef23ad06b
       provenance: machine
@@ -28535,9 +29201,9 @@ x-i18n:
       provenance: machine
       outputHash: 4368c97926b3
     paths./api/v1/tools/image/html-to-image.post.description:
-      sourceHash: adb3e27eb0e6
+      sourceHash: 9f644fb184e8
       provenance: machine
-      outputHash: 71ccb97a4fb1
+      outputHash: 672774c0e15c
     paths./api/v1/tools/image/strip-metadata/inspect.post.summary:
       sourceHash: 26c48e56ad62
       provenance: machine
@@ -29223,9 +29889,17 @@ x-i18n:
       provenance: machine
       outputHash: f320490615e3
     paths./api/v1/tools/video/extract-subtitles.post.description:
-      sourceHash: 4daf70632777
+      sourceHash: 2482d033e3bf
       provenance: machine
-      outputHash: 41be3c4b093d
+      outputHash: 51bd41987287
+    paths./api/v1/tools/video/convert-subtitles.post.summary:
+      sourceHash: 74ebb11bf0e2
+      provenance: machine
+      outputHash: 32ee349ef525
+    paths./api/v1/tools/video/convert-subtitles.post.description:
+      sourceHash: 099f157d28e7
+      provenance: machine
+      outputHash: 0e4a0642c451
     paths./api/v1/tools/video/images-to-video.post.summary:
       sourceHash: feb4b6d19902
       provenance: machine
@@ -29551,9 +30225,17 @@ x-i18n:
       provenance: machine
       outputHash: af8168049331
     paths./api/v1/tools/pdf/crop-pdf.post.description:
-      sourceHash: 94eb9575aecc
+      sourceHash: bf41f42bcf80
       provenance: machine
-      outputHash: 03cba19565d1
+      outputHash: 998aaeb0172d
+    paths./api/v1/tools/pdf/resize-pdf-pages.post.summary:
+      sourceHash: f039f9dab0da
+      provenance: machine
+      outputHash: 3031ab417393
+    paths./api/v1/tools/pdf/resize-pdf-pages.post.description:
+      sourceHash: 9e7561e87b60
+      provenance: machine
+      outputHash: 10d984ba4dea
     paths./api/v1/tools/pdf/nup-pdf.post.summary:
       sourceHash: dac1b895452a
       provenance: machine
@@ -29810,6 +30492,14 @@ x-i18n:
       sourceHash: 156ea77c8a62
       provenance: machine
       outputHash: 2892d1283440
+    paths./api/v1/tools/files/proportion-calculator.post.summary:
+      sourceHash: 90b715b4351f
+      provenance: machine
+      outputHash: e43f2f316688
+    paths./api/v1/tools/files/proportion-calculator.post.description:
+      sourceHash: 5890f7b8ad27
+      provenance: machine
+      outputHash: a65dc42edf4c
     paths./api/v1/tools/files/convert-font.post.summary:
       sourceHash: d07a89cf190e
       provenance: machine
@@ -29826,14 +30516,14 @@ x-i18n:
       sourceHash: 01451dcad982
       provenance: machine
       outputHash: e321d3ec4eb4
-    paths./api/v1/tools/files/proportion-calculator.post.summary:
-      sourceHash: 90b715b4351f
+    paths./api/v1/tools/files/base64.post.summary:
+      sourceHash: 0d7c51bc1de8
       provenance: machine
-      outputHash: e43f2f316688
-    paths./api/v1/tools/files/proportion-calculator.post.description:
-      sourceHash: 761348b12560
+      outputHash: 8ff40c463420
+    paths./api/v1/tools/files/base64.post.description:
+      sourceHash: 0be716bf8e64
       provenance: machine
-      outputHash: bea90dbc8d18
+      outputHash: 8829dbe6754e
     paths./api/v1/tools/files/create-zip.post.summary:
       sourceHash: 8463eb4799ce
       provenance: machine
@@ -30554,6 +31244,38 @@ x-i18n:
       sourceHash: d8be42b38707
       provenance: machine
       outputHash: e8ba9a3f5b64
+    paths./api/v1/tools/video/srt-to-vtt.post.summary:
+      sourceHash: 9fbd231f0f3f
+      provenance: machine
+      outputHash: 216d0b0c3efa
+    paths./api/v1/tools/video/srt-to-vtt.post.description:
+      sourceHash: 083ea8c9dc08
+      provenance: machine
+      outputHash: 602e4d24db5d
+    paths./api/v1/tools/video/vtt-to-srt.post.summary:
+      sourceHash: aaac20d0be9e
+      provenance: machine
+      outputHash: 5603ec5c6fcb
+    paths./api/v1/tools/video/vtt-to-srt.post.description:
+      sourceHash: ae0d4c40b051
+      provenance: machine
+      outputHash: 27f2cc31e32f
+    paths./api/v1/tools/video/ass-to-srt.post.summary:
+      sourceHash: 689e49b51b5a
+      provenance: machine
+      outputHash: 0c86b296776e
+    paths./api/v1/tools/video/ass-to-srt.post.description:
+      sourceHash: 1019a9a69b11
+      provenance: machine
+      outputHash: 804f9b39197d
+    paths./api/v1/tools/video/srt-to-ass.post.summary:
+      sourceHash: 3a3c9c9c142a
+      provenance: machine
+      outputHash: ba5ad47d08ce
+    paths./api/v1/tools/video/srt-to-ass.post.description:
+      sourceHash: bee671d84c4e
+      provenance: machine
+      outputHash: af24f3b732f7
     paths./api/v1/tools/audio/m4a-to-mp3.post.summary:
       sourceHash: e4f86f589bd4
       provenance: machine
@@ -30882,6 +31604,38 @@ x-i18n:
       sourceHash: c5b6027afaa5
       provenance: machine
       outputHash: b6ff9aaed9e3
+    paths./api/v1/tools/files/otf-to-ttf.post.summary:
+      sourceHash: fba0b8a6e035
+      provenance: machine
+      outputHash: cbfa823715e9
+    paths./api/v1/tools/files/otf-to-ttf.post.description:
+      sourceHash: b742c9393bb4
+      provenance: machine
+      outputHash: 115b49750fb1
+    paths./api/v1/tools/files/woff-to-ttf.post.summary:
+      sourceHash: 9a45a95e999f
+      provenance: machine
+      outputHash: ae86bbdfd38f
+    paths./api/v1/tools/files/woff-to-ttf.post.description:
+      sourceHash: 438ad32a4b4b
+      provenance: machine
+      outputHash: 985aac35a393
+    paths./api/v1/tools/files/woff2-to-ttf.post.summary:
+      sourceHash: e94eaac47cf9
+      provenance: machine
+      outputHash: 10794be697f1
+    paths./api/v1/tools/files/woff2-to-ttf.post.description:
+      sourceHash: 4c810ef8c002
+      provenance: machine
+      outputHash: 6214c8934476
+    paths./api/v1/tools/files/ttf-to-woff2.post.summary:
+      sourceHash: 11d7b371918a
+      provenance: machine
+      outputHash: 1ccfb418fdff
+    paths./api/v1/tools/files/ttf-to-woff2.post.description:
+      sourceHash: 4edc284a778e
+      provenance: machine
+      outputHash: da8eb70707cb
     paths./api/v1/readyz.get.summary:
       sourceHash: 2f70aef72373
       provenance: machine
@@ -31950,6 +32704,26 @@ x-i18n:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: ab2a1e6d6b71
+    ptr:/paths/~1api~1v1~1tools~1image~1optimize-svg/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 17bd2131158d
+      provenance: machine
+      outputHash: 37ffc3031789
+    ptr:/paths/~1api~1v1~1tools~1image~1optimize-svg/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 8d0ddfcfb67f
+      provenance: machine
+      outputHash: 18a8881eb158
+    ptr:/paths/~1api~1v1~1tools~1image~1optimize-svg/post/responses/200/description:
+      sourceHash: c2b0c7c8aeac
+      provenance: machine
+      outputHash: e78ec0f00739
+    ptr:/paths/~1api~1v1~1tools~1image~1optimize-svg/post/responses/400/description:
+      sourceHash: 8776a8c77ab9
+      provenance: machine
+      outputHash: 6dde2acae2ce
+    ptr:/paths/~1api~1v1~1tools~1image~1optimize-svg/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: bcf955e0b1c9
     ptr:/paths/~1api~1v1~1tools~1image~1image-enhancement/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 98a38389e6c1
       provenance: machine
@@ -32206,6 +32980,10 @@ x-i18n:
       sourceHash: 9849b9a35e8f
       provenance: machine
       outputHash: af27d25c66ed
+    ptr:/paths/~1api~1v1~1tools~1image~1passport-photo~1generate/post/requestBody/content/application~1json/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 7bc6257fbc19
     ptr:/paths/~1api~1v1~1tools~1image~1passport-photo~1generate/post/responses/200/description:
       sourceHash: 81db5ca8ffad
       provenance: machine
@@ -32214,6 +32992,14 @@ x-i18n:
       sourceHash: a0f958a73724
       provenance: machine
       outputHash: ca80491ea20e
+    ptr:/paths/~1api~1v1~1tools~1image~1passport-photo~1generate/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: 85626e419376
+    ptr:/paths/~1api~1v1~1tools~1image~1passport-photo~1generate/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: 671573d01f3e
     ptr:/paths/~1api~1v1~1tools~1image~1passport-photo~1generate/post/responses/400/description:
       sourceHash: 650f58c39756
       provenance: machine
@@ -32363,9 +33149,9 @@ x-i18n:
       provenance: machine
       outputHash: 16c57a5cdff7
     ptr:/paths/~1api~1v1~1tools~1image~1text-overlay/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: af099804064e
+      sourceHash: 65bb5c60d917
       provenance: machine
-      outputHash: 82892fa41667
+      outputHash: 0e4d124e188f
     ptr:/paths/~1api~1v1~1tools~1image~1text-overlay/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -32494,10 +33280,22 @@ x-i18n:
       sourceHash: 8a4a9af45322
       provenance: machine
       outputHash: 2ff288ba971d
+    ptr:/paths/~1api~1v1~1tools~1image~1vectorize/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 7bc6257fbc19
     ptr:/paths/~1api~1v1~1tools~1image~1vectorize/post/responses/200/description:
       sourceHash: 9200ee06d1a0
       provenance: machine
       outputHash: 3453a370a139
+    ptr:/paths/~1api~1v1~1tools~1image~1vectorize/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: 85626e419376
+    ptr:/paths/~1api~1v1~1tools~1image~1vectorize/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: 671573d01f3e
     ptr:/paths/~1api~1v1~1tools~1image~1vectorize/post/responses/400/description:
       sourceHash: c9bbbe834722
       provenance: machine
@@ -32506,6 +33304,10 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: bcf955e0b1c9
+    ptr:/paths/~1api~1v1~1tools~1image~1vectorize/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: ab2a1e6d6b71
     ptr:/paths/~1api~1v1~1tools~1image~1svg-to-raster/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 2102f0a65ada
       provenance: machine
@@ -33370,10 +34172,22 @@ x-i18n:
       sourceHash: ed5f19739f2a
       provenance: machine
       outputHash: 6f90d0646ee4
+    ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 7bc6257fbc19
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/200/description:
       sourceHash: 382acb4bc3f0
       provenance: machine
       outputHash: 4a39b97ba55a
+    ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: 85626e419376
+    ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: 671573d01f3e
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/400/description:
       sourceHash: 9dd0bcae39c3
       provenance: machine
@@ -34322,6 +35136,10 @@ x-i18n:
       sourceHash: 76cd840cf4fc
       provenance: machine
       outputHash: c7fecb10e31a
+    ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/upscaleCpuMaxMp/description:
+      sourceHash: 1d8f94521fa4
+      provenance: machine
+      outputHash: 4a8347d3ddfd
     ptr:/paths/~1api~1v1~1features/get/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
@@ -34602,6 +35420,10 @@ x-i18n:
       sourceHash: 980f6f779005
       provenance: machine
       outputHash: 67d753bbfd2c
+    ptr:/paths/~1api~1v1~1roles~1{id}/delete/responses/200/content/application~1json/schema/properties/reassignedUsers/description:
+      sourceHash: 7fe4cdb333d7
+      provenance: machine
+      outputHash: ae1cc8c7c16a
     ptr:/paths/~1api~1v1~1roles~1{id}/delete/responses/400/description:
       sourceHash: 0e00463e3f60
       provenance: machine
@@ -34687,9 +35509,9 @@ x-i18n:
       provenance: machine
       outputHash: 1ebf6c25faf0
     ptr:/paths/~1api~1v1~1tools~1video~1trim-video/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 4e849a9855fc
+      sourceHash: 6a7312703b1d
       provenance: machine
-      outputHash: fd067b242d26
+      outputHash: 3a9daa47f0d2
     ptr:/paths/~1api~1v1~1tools~1video~1trim-video/post/responses/200/description:
       sourceHash: fb43034e42ed
       provenance: machine
@@ -35186,6 +36008,10 @@ x-i18n:
       sourceHash: 98f537341452
       provenance: machine
       outputHash: 8fb37782d3f2
+    ptr:/paths/~1api~1v1~1tools~1video~1extract-subtitles/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 0ba56c1724ad
+      provenance: machine
+      outputHash: 115b0c9abadd
     ptr:/paths/~1api~1v1~1tools~1video~1extract-subtitles/post/responses/200/description:
       sourceHash: 508b50a41540
       provenance: machine
@@ -35198,14 +36024,38 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: bcf955e0b1c9
+    ptr:/paths/~1api~1v1~1tools~1video~1convert-subtitles/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 6ce9ca0849aa
+      provenance: machine
+      outputHash: 95a7afe6edd5
+    ptr:/paths/~1api~1v1~1tools~1video~1convert-subtitles/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 3a470308c78e
+      provenance: machine
+      outputHash: 14b8c91cfd1e
+    ptr:/paths/~1api~1v1~1tools~1video~1convert-subtitles/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 7bc6257fbc19
+    ptr:/paths/~1api~1v1~1tools~1video~1convert-subtitles/post/responses/200/description:
+      sourceHash: 6fc833ddd67d
+      provenance: machine
+      outputHash: 61a5a11844d4
+    ptr:/paths/~1api~1v1~1tools~1video~1convert-subtitles/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 5b68926d4897
+    ptr:/paths/~1api~1v1~1tools~1video~1convert-subtitles/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: bcf955e0b1c9
     ptr:/paths/~1api~1v1~1tools~1video~1images-to-video/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: bf55ebafd4a9
       provenance: machine
       outputHash: 6129cd77ecbe
     ptr:/paths/~1api~1v1~1tools~1video~1images-to-video/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 0b0823ec3508
+      sourceHash: 7ff9dba07184
       provenance: machine
-      outputHash: cc9dc4660f89
+      outputHash: d61eb2429839
     ptr:/paths/~1api~1v1~1tools~1video~1images-to-video/post/responses/200/description:
       sourceHash: cc49dd03c792
       provenance: machine
@@ -36043,9 +36893,9 @@ x-i18n:
       provenance: machine
       outputHash: c8139384953d
     ptr:/paths/~1api~1v1~1tools~1pdf~1crop-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 01bbd4284711
+      sourceHash: 3b5b767028c5
       provenance: machine
-      outputHash: 8b3227242385
+      outputHash: 80520bb4e049
     ptr:/paths/~1api~1v1~1tools~1pdf~1crop-pdf/post/responses/200/description:
       sourceHash: 706685797cf2
       provenance: machine
@@ -36055,6 +36905,26 @@ x-i18n:
       provenance: machine
       outputHash: 5b68926d4897
     ptr:/paths/~1api~1v1~1tools~1pdf~1crop-pdf/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: bcf955e0b1c9
+    ptr:/paths/~1api~1v1~1tools~1pdf~1resize-pdf-pages/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: fb92ed6305d1
+      provenance: machine
+      outputHash: 23d425ac88a5
+    ptr:/paths/~1api~1v1~1tools~1pdf~1resize-pdf-pages/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 476b98ec148d
+      provenance: machine
+      outputHash: c049241ab1e3
+    ptr:/paths/~1api~1v1~1tools~1pdf~1resize-pdf-pages/post/responses/200/description:
+      sourceHash: d5564f0f993b
+      provenance: machine
+      outputHash: b48061ff8983
+    ptr:/paths/~1api~1v1~1tools~1pdf~1resize-pdf-pages/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 5b68926d4897
+    ptr:/paths/~1api~1v1~1tools~1pdf~1resize-pdf-pages/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: bcf955e0b1c9
@@ -36490,6 +37360,18 @@ x-i18n:
       sourceHash: 6acab2454785
       provenance: machine
       outputHash: af957dde8485
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-text/post/responses/200/content/application~1json/schema/allOf/1/properties/partlyUnreadablePages/description:
+      sourceHash: 685f4b80846c
+      provenance: machine
+      outputHash: f14ef299d581
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-text/post/responses/200/content/application~1json/schema/allOf/1/properties/partlyUnreadablePages/properties/count/description:
+      sourceHash: 9e3b96a91363
+      provenance: machine
+      outputHash: b11dfb1ba821
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-text/post/responses/200/content/application~1json/schema/allOf/1/properties/partlyUnreadablePages/properties/total/description:
+      sourceHash: 6acab2454785
+      provenance: machine
+      outputHash: af957dde8485
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-text/post/responses/400/description:
       sourceHash: c9bbbe834722
       provenance: machine
@@ -36806,6 +37688,38 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: bcf955e0b1c9
+    ptr:/paths/~1api~1v1~1tools~1files~1proportion-calculator/post/requestBody/content/application~1json/schema/properties/a/description:
+      sourceHash: 2990905e14d9
+      provenance: machine
+      outputHash: eab1cf12556c
+    ptr:/paths/~1api~1v1~1tools~1files~1proportion-calculator/post/requestBody/content/application~1json/schema/properties/b/description:
+      sourceHash: af681c11c64e
+      provenance: machine
+      outputHash: 071378fff4a9
+    ptr:/paths/~1api~1v1~1tools~1files~1proportion-calculator/post/requestBody/content/application~1json/schema/properties/c/description:
+      sourceHash: 2ded3c6e5910
+      provenance: machine
+      outputHash: d1e302159237
+    ptr:/paths/~1api~1v1~1tools~1files~1proportion-calculator/post/requestBody/content/application~1json/schema/properties/mode/description:
+      sourceHash: 055edc0f915a
+      provenance: machine
+      outputHash: 7e9453491e67
+    ptr:/paths/~1api~1v1~1tools~1files~1proportion-calculator/post/responses/200/description:
+      sourceHash: 7aef4dcae7e5
+      provenance: machine
+      outputHash: 515b6773249e
+    ptr:/paths/~1api~1v1~1tools~1files~1proportion-calculator/post/responses/200/content/application~1json/schema/properties/x/description:
+      sourceHash: 3ac0dcdcdc98
+      provenance: machine
+      outputHash: 3d232b7d7f77
+    ptr:/paths/~1api~1v1~1tools~1files~1proportion-calculator/post/responses/400/description:
+      sourceHash: ddad6ca13b12
+      provenance: machine
+      outputHash: be499fcc3e57
+    ptr:/paths/~1api~1v1~1tools~1files~1proportion-calculator/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: bcf955e0b1c9
     ptr:/paths/~1api~1v1~1tools~1files~1convert-font/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: b7c599f9918f
       provenance: machine
@@ -36854,35 +37768,31 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: bcf955e0b1c9
-    ptr:/paths/~1api~1v1~1tools~1files~1proportion-calculator/post/requestBody/content/application~1json/schema/properties/a/description:
-      sourceHash: 2990905e14d9
+    ptr:/paths/~1api~1v1~1tools~1files~1base64/post/requestBody/content/application~1json/schema/properties/text/description:
+      sourceHash: a95823232a1a
       provenance: machine
-      outputHash: eab1cf12556c
-    ptr:/paths/~1api~1v1~1tools~1files~1proportion-calculator/post/requestBody/content/application~1json/schema/properties/b/description:
-      sourceHash: af681c11c64e
+      outputHash: 33317899a410
+    ptr:/paths/~1api~1v1~1tools~1files~1base64/post/requestBody/content/application~1json/schema/properties/mode/description:
+      sourceHash: 4528d49dd1e3
       provenance: machine
-      outputHash: 071378fff4a9
-    ptr:/paths/~1api~1v1~1tools~1files~1proportion-calculator/post/requestBody/content/application~1json/schema/properties/c/description:
-      sourceHash: 2ded3c6e5910
+      outputHash: bc19859402a8
+    ptr:/paths/~1api~1v1~1tools~1files~1base64/post/requestBody/content/application~1json/schema/properties/urlSafe/description:
+      sourceHash: bd4e171838f6
       provenance: machine
-      outputHash: d1e302159237
-    ptr:/paths/~1api~1v1~1tools~1files~1proportion-calculator/post/requestBody/content/application~1json/schema/properties/mode/description:
-      sourceHash: 055edc0f915a
+      outputHash: 987dead17ed8
+    ptr:/paths/~1api~1v1~1tools~1files~1base64/post/responses/200/description:
+      sourceHash: 637c8f6233f5
       provenance: machine
-      outputHash: 7e9453491e67
-    ptr:/paths/~1api~1v1~1tools~1files~1proportion-calculator/post/responses/200/description:
-      sourceHash: 7aef4dcae7e5
+      outputHash: 9eb284cf2598
+    ptr:/paths/~1api~1v1~1tools~1files~1base64/post/responses/200/content/application~1json/schema/properties/result/description:
+      sourceHash: f374ef93bd72
       provenance: machine
-      outputHash: 515b6773249e
-    ptr:/paths/~1api~1v1~1tools~1files~1proportion-calculator/post/responses/200/content/application~1json/schema/properties/x/description:
-      sourceHash: 3ac0dcdcdc98
+      outputHash: 82f1f7a8b39e
+    ptr:/paths/~1api~1v1~1tools~1files~1base64/post/responses/400/description:
+      sourceHash: e9bddd3c347a
       provenance: machine
-      outputHash: 3d232b7d7f77
-    ptr:/paths/~1api~1v1~1tools~1files~1proportion-calculator/post/responses/400/description:
-      sourceHash: ddad6ca13b12
-      provenance: machine
-      outputHash: be499fcc3e57
-    ptr:/paths/~1api~1v1~1tools~1files~1proportion-calculator/post/responses/401/description:
+      outputHash: 643eb9c42d72
+    ptr:/paths/~1api~1v1~1tools~1files~1base64/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: bcf955e0b1c9
@@ -37639,9 +38549,9 @@ x-i18n:
       provenance: machine
       outputHash: ab2a1e6d6b71
     ptr:/paths/~1api~1v1~1tools~1image~1heic-to-jpg/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: 2e305e3608d4
+      sourceHash: 48f80dc5725d
       provenance: machine
-      outputHash: 669282a363bd
+      outputHash: 1c17939c07e4
     ptr:/paths/~1api~1v1~1tools~1image~1heic-to-jpg/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 04b8b8e4c7e9
       provenance: machine
@@ -37667,9 +38577,9 @@ x-i18n:
       provenance: machine
       outputHash: ab2a1e6d6b71
     ptr:/paths/~1api~1v1~1tools~1image~1heic-to-png/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: 50e6c7a12dca
+      sourceHash: a456114817ff
       provenance: machine
-      outputHash: 9e8c1ee81c75
+      outputHash: 41b6ad958ad4
     ptr:/paths/~1api~1v1~1tools~1image~1heic-to-png/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: a8c98441ad56
       provenance: machine
@@ -37695,9 +38605,9 @@ x-i18n:
       provenance: machine
       outputHash: ab2a1e6d6b71
     ptr:/paths/~1api~1v1~1tools~1image~1heic-to-avif/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: cbcbddf67c11
+      sourceHash: 902b85926375
       provenance: machine
-      outputHash: a178e2892321
+      outputHash: 8b5687093864
     ptr:/paths/~1api~1v1~1tools~1image~1heic-to-avif/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 01c8e2d1c3c2
       provenance: machine
@@ -38379,9 +39289,9 @@ x-i18n:
       provenance: machine
       outputHash: ab2a1e6d6b71
     ptr:/paths/~1api~1v1~1tools~1image~1heic-to-pdf/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: 1cb08777d71f
+      sourceHash: c5a18377bee8
       provenance: machine
-      outputHash: ac35c5b5f61d
+      outputHash: 66a35e00d346
     ptr:/paths/~1api~1v1~1tools~1image~1heic-to-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 0b6d9b3332b0
       provenance: machine
@@ -39419,6 +40329,118 @@ x-i18n:
       provenance: machine
       outputHash: bcf955e0b1c9
     ptr:/paths/~1api~1v1~1tools~1video~1mp4-to-ogg/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: ab2a1e6d6b71
+    ptr:/paths/~1api~1v1~1tools~1video~1srt-to-vtt/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 864d02d1c62b
+      provenance: machine
+      outputHash: eba2f2ce2921
+    ptr:/paths/~1api~1v1~1tools~1video~1srt-to-vtt/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: ce5490124d15
+      provenance: machine
+      outputHash: a40cc6ac1957
+    ptr:/paths/~1api~1v1~1tools~1video~1srt-to-vtt/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 7bc6257fbc19
+    ptr:/paths/~1api~1v1~1tools~1video~1srt-to-vtt/post/responses/200/description:
+      sourceHash: 5e05e3e16ddd
+      provenance: machine
+      outputHash: 5023c45a39a1
+    ptr:/paths/~1api~1v1~1tools~1video~1srt-to-vtt/post/responses/400/description:
+      sourceHash: 40c7209ea5c6
+      provenance: machine
+      outputHash: f3abdc5b633c
+    ptr:/paths/~1api~1v1~1tools~1video~1srt-to-vtt/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: bcf955e0b1c9
+    ptr:/paths/~1api~1v1~1tools~1video~1srt-to-vtt/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: ab2a1e6d6b71
+    ptr:/paths/~1api~1v1~1tools~1video~1vtt-to-srt/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 042d3d12e4d3
+      provenance: machine
+      outputHash: a7afc5825feb
+    ptr:/paths/~1api~1v1~1tools~1video~1vtt-to-srt/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 40e24c0ac1ab
+      provenance: machine
+      outputHash: a156545eccdb
+    ptr:/paths/~1api~1v1~1tools~1video~1vtt-to-srt/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 7bc6257fbc19
+    ptr:/paths/~1api~1v1~1tools~1video~1vtt-to-srt/post/responses/200/description:
+      sourceHash: 5e05e3e16ddd
+      provenance: machine
+      outputHash: 5023c45a39a1
+    ptr:/paths/~1api~1v1~1tools~1video~1vtt-to-srt/post/responses/400/description:
+      sourceHash: 40c7209ea5c6
+      provenance: machine
+      outputHash: f3abdc5b633c
+    ptr:/paths/~1api~1v1~1tools~1video~1vtt-to-srt/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: bcf955e0b1c9
+    ptr:/paths/~1api~1v1~1tools~1video~1vtt-to-srt/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: ab2a1e6d6b71
+    ptr:/paths/~1api~1v1~1tools~1video~1ass-to-srt/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: c842243836d9
+      provenance: machine
+      outputHash: b7cc31a5129e
+    ptr:/paths/~1api~1v1~1tools~1video~1ass-to-srt/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: cf3faf1c014d
+      provenance: machine
+      outputHash: 91987c513c7e
+    ptr:/paths/~1api~1v1~1tools~1video~1ass-to-srt/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 7bc6257fbc19
+    ptr:/paths/~1api~1v1~1tools~1video~1ass-to-srt/post/responses/200/description:
+      sourceHash: 5e05e3e16ddd
+      provenance: machine
+      outputHash: 5023c45a39a1
+    ptr:/paths/~1api~1v1~1tools~1video~1ass-to-srt/post/responses/400/description:
+      sourceHash: 40c7209ea5c6
+      provenance: machine
+      outputHash: f3abdc5b633c
+    ptr:/paths/~1api~1v1~1tools~1video~1ass-to-srt/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: bcf955e0b1c9
+    ptr:/paths/~1api~1v1~1tools~1video~1ass-to-srt/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: ab2a1e6d6b71
+    ptr:/paths/~1api~1v1~1tools~1video~1srt-to-ass/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 4b309b19a1f1
+      provenance: machine
+      outputHash: 8f1470734c90
+    ptr:/paths/~1api~1v1~1tools~1video~1srt-to-ass/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: b9bd0a97b0f3
+      provenance: machine
+      outputHash: 8b15cbcdea4c
+    ptr:/paths/~1api~1v1~1tools~1video~1srt-to-ass/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 7bc6257fbc19
+    ptr:/paths/~1api~1v1~1tools~1video~1srt-to-ass/post/responses/200/description:
+      sourceHash: 5e05e3e16ddd
+      provenance: machine
+      outputHash: 5023c45a39a1
+    ptr:/paths/~1api~1v1~1tools~1video~1srt-to-ass/post/responses/400/description:
+      sourceHash: 40c7209ea5c6
+      provenance: machine
+      outputHash: f3abdc5b633c
+    ptr:/paths/~1api~1v1~1tools~1video~1srt-to-ass/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: bcf955e0b1c9
+    ptr:/paths/~1api~1v1~1tools~1video~1srt-to-ass/post/responses/422/description:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: ab2a1e6d6b71
@@ -40571,6 +41593,118 @@ x-i18n:
       provenance: machine
       outputHash: bcf955e0b1c9
     ptr:/paths/~1api~1v1~1tools~1files~1excel-to-csv/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: ab2a1e6d6b71
+    ptr:/paths/~1api~1v1~1tools~1files~1otf-to-ttf/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 132360f9a828
+      provenance: machine
+      outputHash: 82e5d439de82
+    ptr:/paths/~1api~1v1~1tools~1files~1otf-to-ttf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: c0fa280a6f6f
+      provenance: machine
+      outputHash: d8e7feb43ff8
+    ptr:/paths/~1api~1v1~1tools~1files~1otf-to-ttf/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 7bc6257fbc19
+    ptr:/paths/~1api~1v1~1tools~1files~1otf-to-ttf/post/responses/200/description:
+      sourceHash: 5e05e3e16ddd
+      provenance: machine
+      outputHash: 5023c45a39a1
+    ptr:/paths/~1api~1v1~1tools~1files~1otf-to-ttf/post/responses/400/description:
+      sourceHash: 40c7209ea5c6
+      provenance: machine
+      outputHash: f3abdc5b633c
+    ptr:/paths/~1api~1v1~1tools~1files~1otf-to-ttf/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: bcf955e0b1c9
+    ptr:/paths/~1api~1v1~1tools~1files~1otf-to-ttf/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: ab2a1e6d6b71
+    ptr:/paths/~1api~1v1~1tools~1files~1woff-to-ttf/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 5d4cdb855a26
+      provenance: machine
+      outputHash: 2f57954c55b1
+    ptr:/paths/~1api~1v1~1tools~1files~1woff-to-ttf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 392d176747cb
+      provenance: machine
+      outputHash: f2517b690972
+    ptr:/paths/~1api~1v1~1tools~1files~1woff-to-ttf/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 7bc6257fbc19
+    ptr:/paths/~1api~1v1~1tools~1files~1woff-to-ttf/post/responses/200/description:
+      sourceHash: 5e05e3e16ddd
+      provenance: machine
+      outputHash: 5023c45a39a1
+    ptr:/paths/~1api~1v1~1tools~1files~1woff-to-ttf/post/responses/400/description:
+      sourceHash: 40c7209ea5c6
+      provenance: machine
+      outputHash: f3abdc5b633c
+    ptr:/paths/~1api~1v1~1tools~1files~1woff-to-ttf/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: bcf955e0b1c9
+    ptr:/paths/~1api~1v1~1tools~1files~1woff-to-ttf/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: ab2a1e6d6b71
+    ptr:/paths/~1api~1v1~1tools~1files~1woff2-to-ttf/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 9af18ae085bb
+      provenance: machine
+      outputHash: c771e3a51896
+    ptr:/paths/~1api~1v1~1tools~1files~1woff2-to-ttf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 96a9e4dc0af9
+      provenance: machine
+      outputHash: 7351a615ec57
+    ptr:/paths/~1api~1v1~1tools~1files~1woff2-to-ttf/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 7bc6257fbc19
+    ptr:/paths/~1api~1v1~1tools~1files~1woff2-to-ttf/post/responses/200/description:
+      sourceHash: 5e05e3e16ddd
+      provenance: machine
+      outputHash: 5023c45a39a1
+    ptr:/paths/~1api~1v1~1tools~1files~1woff2-to-ttf/post/responses/400/description:
+      sourceHash: 40c7209ea5c6
+      provenance: machine
+      outputHash: f3abdc5b633c
+    ptr:/paths/~1api~1v1~1tools~1files~1woff2-to-ttf/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: bcf955e0b1c9
+    ptr:/paths/~1api~1v1~1tools~1files~1woff2-to-ttf/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: ab2a1e6d6b71
+    ptr:/paths/~1api~1v1~1tools~1files~1ttf-to-woff2/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 2b24bf1ee296
+      provenance: machine
+      outputHash: 9f5e5f3106fc
+    ptr:/paths/~1api~1v1~1tools~1files~1ttf-to-woff2/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 9ebe88dc57ef
+      provenance: machine
+      outputHash: 11d68cb4d312
+    ptr:/paths/~1api~1v1~1tools~1files~1ttf-to-woff2/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 7bc6257fbc19
+    ptr:/paths/~1api~1v1~1tools~1files~1ttf-to-woff2/post/responses/200/description:
+      sourceHash: 5e05e3e16ddd
+      provenance: machine
+      outputHash: 5023c45a39a1
+    ptr:/paths/~1api~1v1~1tools~1files~1ttf-to-woff2/post/responses/400/description:
+      sourceHash: 40c7209ea5c6
+      provenance: machine
+      outputHash: f3abdc5b633c
+    ptr:/paths/~1api~1v1~1tools~1files~1ttf-to-woff2/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: bcf955e0b1c9
+    ptr:/paths/~1api~1v1~1tools~1files~1ttf-to-woff2/post/responses/422/description:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: ab2a1e6d6b71

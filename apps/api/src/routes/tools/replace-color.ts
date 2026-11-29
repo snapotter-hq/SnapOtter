@@ -4,7 +4,11 @@ import sharp from "sharp";
 import { z } from "zod";
 import { isAnimated, isMultiPageTiff, runPerFrame } from "../../lib/animated-image.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
-import { outputFormatFor, resolveOutputFormat } from "../../lib/output-format.js";
+import {
+  inputOutputFormat,
+  outputFormatFor,
+  resolveOutputFormat,
+} from "../../lib/output-format.js";
 import { createToolRoute } from "../tool-factory.js";
 
 const settingsSchema = z.object({
@@ -43,6 +47,7 @@ export function registerReplaceColor(app: FastifyInstance) {
   createToolRoute(app, {
     toolId: "replace-color",
     settingsSchema,
+    outputFormat: inputOutputFormat,
     process: withImageEncodeContext<z.infer<typeof settingsSchema>>(
       "Color replacement failed",
       (s) => (s?.makeTransparent ? "transparent" : "replace"),
@@ -71,7 +76,7 @@ export function registerReplaceColor(app: FastifyInstance) {
 
         // The result is rebuilt from a raw buffer, which Sharp always reads as a
         // single page, so animation is handled a frame at a time (#1083).
-        const core = async (frame: Buffer): Promise<Buffer> => {
+        const core = async (frame: Buffer, format = useFormat): Promise<Buffer> => {
           // Get raw RGBA pixels
           const image = sharp(frame).ensureAlpha();
           const { data, info } = await image.raw().toBuffer({ resolveWithObject: true });
@@ -105,7 +110,7 @@ export function registerReplaceColor(app: FastifyInstance) {
           return await sharp(pixels, {
             raw: { width: info.width, height: info.height, channels: 4 },
           })
-            .toFormat(useFormat.format, useFormat.encoderOptions)
+            .toFormat(format.format, format.encoderOptions)
             .toBuffer();
         };
 

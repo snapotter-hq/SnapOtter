@@ -12,6 +12,7 @@
  */
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -81,6 +82,6 @@ describe.each([
     expect(failed.body).not.toContain("libheif");
 
     const next = await post(toolId, settings);
-    expect([200, 202]).toContain(next.statusCode);
+    expectOutcome(next, [200, 202]);
   }, 120_000);
 });

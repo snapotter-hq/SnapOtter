@@ -1,8 +1,8 @@
 ---
 description: "Các định dạng tệp được hỗ trợ trên tất cả các modality - hơn 55 định dạng đầu vào hình ảnh, video, audio, PDF, và các định dạng tệp."
-i18n_source_hash: 35e91e8aceff
+i18n_source_hash: 501f5c3c6159
 i18n_provenance: human
-i18n_output_hash: 5b1dbbf657f1
+i18n_output_hash: 9341bef3b810
 ---
 
 # Các định dạng được hỗ trợ {#supported-formats}
@@ -75,7 +75,7 @@ SnapOtter hỗ trợ hơn 55 định dạng hình ảnh đầu vào và 17 đị
 |--------|-----------|---------|-------|
 | JPEG 2000 | .jp2, .j2k, .j2c, .jpc, .jpf, .jpx | opj_decompress / ImageMagick | Điện ảnh số, chẩn đoán hình ảnh y tế |
 | QOI | .qoi | Codec TypeScript nội tuyến | Phát triển game, hệ thống nhúng |
-| HEIC/HEIF | .heic, .heif | heif-convert / heif-dec | Ảnh iPhone |
+| HEIC/HEIF | .heic, .heif, .hif | heif-convert / heif-dec | Ảnh từ iPhone và máy ảnh Sony |
 
 ### Cũ/Hệ thống (4) {#legacy-system-4}
 
@@ -183,7 +183,7 @@ Audio cũng được xử lý bởi FFmpeg.
 | Ogg Vorbis | .ogg | Có mất dữ liệu | Định dạng mở |
 | Opus | .opus | Có mất dữ liệu | Hiện đại, độ trễ thấp |
 | WMA | .wma | Có mất dữ liệu | Windows Media Audio |
-| AIFF | .aiff | Không nén (PCM) | Không nén của Apple |
+| AIFF | .aiff, .aif | Không nén (PCM) | Không nén của Apple |
 | AMR | .amr | Có mất dữ liệu | Giọng nói / di động |
 | AC-3 | .ac3 | Có mất dữ liệu | Dolby Digital |
 

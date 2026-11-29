@@ -5,7 +5,11 @@ import sharp, { type Metadata } from "sharp";
 import { z } from "zod";
 import { isAnimated, isMultiPageTiff, runPerFrame } from "../../lib/animated-image.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
-import { outputFormatFor, resolveOutputFormat } from "../../lib/output-format.js";
+import {
+  inputOutputFormat,
+  outputFormatFor,
+  resolveOutputFormat,
+} from "../../lib/output-format.js";
 import { createToolRoute } from "../tool-factory.js";
 
 const settingsSchema = z.object({
@@ -86,6 +90,7 @@ export function registerImagePad(app: FastifyInstance) {
   createToolRoute(app, {
     toolId: "image-pad",
     settingsSchema,
+    outputFormat: inputOutputFormat,
     // Rejects an oversized canvas at submit time. The same check runs per frame
     // in the job, which also covers pipeline and batch runs that skip this hook.
     preValidate: async ({ inputs, settings }) => {
@@ -122,7 +127,7 @@ export function registerImagePad(app: FastifyInstance) {
         // The blur background composites the original over a blurred canvas, and
         // a composite lands on the first frame only, so animation is handled a
         // frame at a time (#1083).
-        const core = async (source: Buffer): Promise<Buffer> => {
+        const core = async (source: Buffer, format = outputFormat): Promise<Buffer> => {
           const meta = await sharp(source).metadata();
           const w = meta.width ?? 1;
           const h = meta.height ?? 1;
@@ -177,9 +182,7 @@ export function registerImagePad(app: FastifyInstance) {
               .toBuffer();
           }
 
-          return await sharp(buf)
-            .toFormat(outputFormat.format, outputFormat.encoderOptions)
-            .toBuffer();
+          return await sharp(buf).toFormat(format.format, format.encoderOptions).toBuffer();
         };
 
         let buffer: Buffer;

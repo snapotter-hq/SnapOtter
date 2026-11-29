@@ -22,6 +22,7 @@ import {
   parseSaveModeField,
   type ToolJobData,
 } from "../../jobs/types.js";
+import { clientDisconnectSignal, dropIfClientGone } from "../../lib/client-disconnect-signal.js";
 import { formatZodErrors, stripInternalPaths } from "../../lib/errors.js";
 import { isToolInstalled } from "../../lib/feature-status.js";
 import { validateImageBuffer } from "../../lib/file-validation.js";
@@ -246,12 +247,13 @@ export function registerRedEyeRemoval(app: FastifyInstance) {
         try {
           const prepared = await prepareRouteImage(fileBuffer, filename, validation.format, {
             log: request.log,
+            signal: clientDisconnectSignal(reply),
             rewriteFilenameToPng: true,
-            rasterizeSvg: true,
           });
           fileBuffer = prepared.buffer;
           filename = prepared.filename;
         } catch (rawErr) {
+          if (dropIfClientGone(request, reply, rawErr, "red-eye-removal")) return reply;
           const err = normalizeOperationalWriteError(rawErr);
           if (err instanceof InputValidationError) {
             return reply.status(400).send({ error: err.message });
@@ -327,7 +329,7 @@ export function registerRedEyeRemoval(app: FastifyInstance) {
               ? "svg"
               : "png";
         const prepared = await prepareRouteImage(inputBuffer, filename, format, {
-          rasterizeSvg: true,
+          signal: ctx?.signal,
         });
         const orientedBuffer = prepared.buffer;
         const outFormat = await resolveRedEyeFormat(orientedBuffer, s.format);

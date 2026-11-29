@@ -1,8 +1,8 @@
 ---
 description: "Installera SnapOtter med Docker med ett enda kommando, logga in och öppna ditt första verktyg. Omfattar GPU-acceleration, små maskiner, Docker Compose och bygge från källkod."
-i18n_source_hash: c2aae540add0
+i18n_source_hash: c3c096b45015
 i18n_provenance: machine
-i18n_output_hash: 481bc5e0c995
+i18n_output_hash: 8bff0a601d5a
 i18n_hash_version: 2
 ---
 
@@ -24,7 +24,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/sn
 
 Öppna nu ett verktyg. Välj ett i sidofältet, eller gå direkt till [Ändra storlek](http://localhost:1349/image/resize), släpp in en bild och ladda ner resultatet.
 
-Det är hela installationen. Den här enda containern kör allt den behöver: utan `DATABASE_URL` startar den sin egen PostgreSQL och Redis på loopback-gränssnittet (inbäddat läge) och lagrar all data i volymen `SnapOtter-data`. Det är det snabbaste sättet att testa SnapOtter eller drifta det själv på ett hemmalabb. Inbäddat läge körs som root (standard) och stängs av automatiskt så snart du anger `DATABASE_URL`. I produktion använder du [Docker Compose-stacken](#docker-compose), som håller PostgreSQL och Redis i egna containrar.
+Det är hela installationen. Den här enda containern kör allt den behöver: utan [`DATABASE_URL`](/sv/guide/configuration#env-database-url) startar den sin egen PostgreSQL och Redis på loopback-gränssnittet (inbäddat läge) och lagrar all data i volymen `SnapOtter-data`. Det är det snabbaste sättet att testa SnapOtter eller drifta det själv på ett hemmalabb. Inbäddat läge körs som root (standard) och stängs av automatiskt så snart du anger `DATABASE_URL`. I produktion använder du [Docker Compose-stacken](#docker-compose), som håller PostgreSQL och Redis i egna containrar.
 
 Jobbresultat sparas inte i datavolymen, så de försvinner när containern byts ut (vid en avbildsuppgradering, till exempel) och deras nedladdningslänkar slutar fungera. [Behålla jobbresultat](/sv/guide/deployment#keeping-job-output) i driftsättningsguiden visar hur du behåller dem.
 
@@ -86,6 +86,8 @@ volumes:
 
 Precis som kommandot `docker run` är detta tänkt för att testa SnapOtter och för små installationer. Varje inställning i [Konfiguration](/sv/guide/configuration) hamnar under `environment`.
 
+På Podman med SELinux, se [Podman och SELinux](/sv/guide/deployment#podman-selinux).
+
 ### Docker Compose (produktion) {#docker-compose}
 
 Använd produktionsfilen som underhålls och testas för varje utgåva i stället för att kopiera ett förkortat Compose-exempel från den här sidan:
@@ -141,11 +143,11 @@ pnpm dev
 
 | Modalitet | Antal | Exempelverktyg |
 |----------|-------|---------------|
-| **Bild** | 112 | Ändra storlek, Beskär, Komprimera, Konvertera, Ta bort bakgrund, Skala upp, OCR, Vattenstämpel, Collage, Färglägg, GIF-verktyg, formatförinställningar |
-| **Video** | 59 | Klipp, Beskär, Komprimera, Konvertera, Slå ihop, Extrahera ljud, Automatiska undertexter, Video till GIF, Ändra storlek, Stabilisera, formatförinställningar |
+| **Bild** | 114 | Ändra storlek, Beskär, Komprimera, Konvertera, Ta bort bakgrund, Skala upp, OCR, Vattenstämpel, Collage, Färglägg, GIF-verktyg, formatförinställningar |
+| **Video** | 63 | Klipp, Beskär, Komprimera, Konvertera, Slå ihop, Extrahera ljud, Automatiska undertexter, Video till GIF, Ändra storlek, Stabilisera, formatförinställningar |
 | **Ljud** | 57 | Klipp, Slå ihop, Konvertera, Normalisera, Brusreducering, Transkribera, Tonhöjdsförskjutning, Tona, Ringsignalsskapare, formatförinställningar |
 | **PDF / Dokument** | 37 | Slå ihop, Dela, Komprimera, OCR, Vattenstämpel, Maskera, Word till PDF, Excel till PDF, Rotera, Skydda, Reparera |
-| **Filer** | 25 | CSV till JSON, JSON till XML, Slå ihop CSV, Dela CSV, Skapa ZIP, Extrahera ZIP, Diagramskapare, YAML/JSON |
+| **Filer** | 32 | CSV till JSON, JSON till XML, Slå ihop CSV, Dela CSV, Skapa ZIP, Extrahera ZIP, Diagramskapare, YAML/JSON, Konvertera typsnitt, Proportionskalkylator, Base64, formatförinställningar |
 
 ### Pipelines {#pipelines}
 
@@ -156,13 +158,13 @@ Kedja ihop verktyg till arbetsflöden i flera steg och tillämpa dem på en bild
 3. Kör på en enskild fil eller på en hel batch på en gång.
 4. Spara pipelinen för att återanvända den senare.
 
-Pipelines tillåter 20 steg som standard. Ange `MAX_PIPELINE_STEPS=0` för att göra gränsen obegränsad.
+Pipelines tillåter 20 steg som standard. Ange [`MAX_PIPELINE_STEPS=0`](/sv/guide/configuration#env-max-pipeline-steps) för att göra gränsen obegränsad.
 
 ### Filbibliotek {#file-library}
 
 Varje fil du bearbetar kan sparas i ditt **Files**-bibliotek. SnapOtter håller reda på hela versionshistoriken så att du kan följa varje bearbetningssteg från den ursprungliga uppladdningen till det slutliga resultatet.
 
-Sparandet är uttryckligt: resultat som du sparar i biblioteket behålls tills du raderar dem, medan resultat som du bearbetar och lämnar osparade rensas automatiskt efter 72 timmar (kan konfigureras via `FILE_MAX_AGE_HOURS`).
+Sparandet är uttryckligt: resultat som du sparar i biblioteket behålls tills du raderar dem, medan resultat som du bearbetar och lämnar osparade rensas automatiskt efter 72 timmar (kan konfigureras via [`FILE_MAX_AGE_HOURS`](/sv/guide/configuration#env-file-max-age-hours)).
 
 ### REST API och API-nycklar {#rest-api-api-keys}
 
@@ -186,7 +188,7 @@ Aktivera flera användare med rollbaserad åtkomstkontroll:
 
 Skapa team under **Settings → Teams** för att gruppera användare.
 
-Ange `AUTH_ENABLED=true` (eller `false` för en enskild användare/eget bruk utan inloggning).
+Ange [`AUTH_ENABLED=true`](/sv/guide/configuration#env-auth-enabled) (eller `false` för en enskild användare/eget bruk utan inloggning).
 
 ## Använd det från mobilen {#use-it-from-your-phone}
 

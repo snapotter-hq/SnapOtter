@@ -180,14 +180,6 @@ export const fr: TranslationKeys = {
     discoverySourceLabel: "Comment avez-vous entendu parler de nous ?",
     optionalHint: "(facultatif)",
     continueLabel: "Continuer",
-    analyticsConsentTitle:
-      "Envoyer des statistiques d'utilisation anonymes et des rapports de plantage ?",
-    analyticsConsentBody:
-      "Vos fichiers ne sont jamais envoyés. Vous pourrez modifier ce choix plus tard dans les Paramètres.",
-    analyticsConsentLearnMore: "Voir ce qui est envoyé",
-    analyticsConsentYes: "Envoyer",
-    analyticsConsentNo: "Ne pas envoyer",
-    analyticsConsentSaveFailed: "Votre choix n'a pas pu être enregistré. Veuillez réessayer.",
   },
   categories: {
     essentials: "Essentiels",
@@ -678,9 +670,41 @@ export const fr: TranslationKeys = {
       name: "AIFF en M4A",
       description: "Convertir AIFF en M4A en ligne. Rapide, gratuit et privé.",
     },
+    "srt-to-vtt": {
+      name: "SRT en VTT",
+      description: "Convertir SRT en VTT en ligne. Rapide, gratuit et privé.",
+    },
+    "vtt-to-srt": {
+      name: "VTT en SRT",
+      description: "Convertir VTT en SRT en ligne. Rapide, gratuit et privé.",
+    },
+    "ass-to-srt": {
+      name: "ASS en SRT",
+      description: "Convertir ASS en SRT en ligne. Rapide, gratuit et privé.",
+    },
+    "srt-to-ass": {
+      name: "SRT en ASS",
+      description: "Convertir SRT en ASS en ligne. Rapide, gratuit et privé.",
+    },
     "excel-to-csv": {
       name: "Excel en CSV",
       description: "Convertir Excel en CSV en ligne. Rapide, gratuit et privé.",
+    },
+    "otf-to-ttf": {
+      name: "OTF en TTF",
+      description: "Convertir OTF en TTF en ligne. Rapide, gratuit et privé.",
+    },
+    "woff-to-ttf": {
+      name: "WOFF en TTF",
+      description: "Convertir WOFF en TTF en ligne. Rapide, gratuit et privé.",
+    },
+    "woff2-to-ttf": {
+      name: "WOFF2 en TTF",
+      description: "Convertir WOFF2 en TTF en ligne. Rapide, gratuit et privé.",
+    },
+    "ttf-to-woff2": {
+      name: "TTF en WOFF2",
+      description: "Convertir TTF en WOFF2 en ligne. Rapide, gratuit et privé.",
     },
     // END conversion-presets
     resize: {
@@ -724,6 +748,10 @@ export const fr: TranslationKeys = {
       name: "Optimiser pour le web",
       description:
         "Optimisez les images pour le web avec conversion de format, contrôle de qualité et aperçu en direct",
+    },
+    "optimize-svg": {
+      name: "Optimiser un SVG",
+      description: "Minifie le code SVG avec svgo et garde le résultat au format SVG vectoriel",
     },
     "strip-metadata": {
       name: "Supprimer les métadonnées d'une image",
@@ -1099,7 +1127,7 @@ export const fr: TranslationKeys = {
     },
     "extract-subtitles": {
       name: "Extraire les sous-titres",
-      description: "Extrayez la piste de sous-titres d’une vidéo au format SRT",
+      description: "Extrayez la piste de sous-titres d’une vidéo au format SRT, WebVTT ou ASS",
     },
     "convert-subtitles": {
       name: "Convertir les sous-titres",
@@ -1283,7 +1311,7 @@ export const fr: TranslationKeys = {
     },
     "crop-pdf": {
       name: "Recadrer un PDF",
-      description: "Recadrez toutes les pages avec une marge uniforme",
+      description: "Recadrez les pages par marges ou sur une zone",
     },
     "resize-pdf-pages": {
       name: "Redimensionner les pages PDF",
@@ -1702,6 +1730,17 @@ export const fr: TranslationKeys = {
       larger: "{percent}% plus grand",
       submit: "Traiter et télécharger",
       submitBatch: "Traiter et télécharger ({count} fichiers)",
+      progressLabel: "Optimisation en cours",
+    },
+    "optimize-svg": {
+      precision: "Précision décimale",
+      precisionHint:
+        "Nombre de décimales conservées dans les coordonnées. Moins de décimales donnent un fichier plus léger.",
+      removeMetadata: "Supprimer les commentaires et les métadonnées",
+      multipass: "Effectuer plusieurs passes",
+      pretty: "Indenter la sortie",
+      submit: "Optimiser le SVG",
+      submitBatch: "Optimiser le SVG ({count} fichiers)",
       progressLabel: "Optimisation en cours",
     },
     "strip-metadata": {
@@ -2720,6 +2759,13 @@ export const fr: TranslationKeys = {
       progressLabel: "Ajout du texte en superposition",
       download: "Télécharger",
       defaultText: "Votre texte ici",
+      previewImage: "Aperçu de l'image",
+      boxLabel:
+        "Zone de texte. Faites-la glisser pour la déplacer, ou utilisez les touches fléchées.",
+      dragHint:
+        "Faites glisser la zone pour placer le texte. La zone est approximative ; le fichier téléchargé est généré sur le serveur.",
+      batchPositionHint:
+        "Haut et Bas s'appliquent à chaque fichier, il n'y a donc pas de zone à faire glisser. Choisissez Personnalisée pour la faire réapparaître.",
     },
     compose: {
       screen: "Écran",
@@ -3588,9 +3634,10 @@ export const fr: TranslationKeys = {
       endsHint: "Supprime cette durée au début et à la fin de chaque fichier.",
       timeFormatHint: "Saisissez des secondes, MM:SS ou HH:MM:SS.",
       nothingToCut: "Indiquez une durée à couper pour au moins une extrémité",
+      windowTooShort: "Laissez au moins 0,1 seconde entre le début et la fin",
       start: "Début",
       end: "Fin",
-      precise: "Coupe précise (réencodage)",
+      precise: "Image de fin exacte (réencode tout le clip)",
       submit: "Découper",
       submitBatch: "Découper ({count} fichiers)",
       progressLabel: "Découpage",
@@ -3781,6 +3828,7 @@ export const fr: TranslationKeys = {
       progressLabel: "Intégration des sous-titres",
     },
     "extract-subtitles": {
+      format: "Format de sortie",
       submit: "Extraire les sous-titres",
       submitBatch: "Extraire les sous-titres ({count} fichiers)",
       progressLabel: "Extraction des sous-titres",
@@ -3840,6 +3888,7 @@ export const fr: TranslationKeys = {
       endsHint: "Supprime cette durée au début et à la fin de chaque fichier.",
       timeFormatHint: "Saisissez des secondes, MM:SS ou HH:MM:SS.",
       nothingToCut: "Indiquez une durée à couper pour au moins une extrémité",
+      windowTooShort: "Laissez au moins 0,1 seconde entre le début et la fin",
       start: "Début",
       end: "Fin",
       submit: "Couper",
@@ -4124,6 +4173,20 @@ export const fr: TranslationKeys = {
     },
     "crop-pdf": {
       margin: "Marge (points)",
+      mode: "Recadrer par",
+      modeUniform: "Même marge sur chaque bord",
+      modeSides: "Marge par bord",
+      modeRegion: "Zone",
+      top: "Haut (points)",
+      right: "Droite (points)",
+      bottom: "Bas (points)",
+      left: "Gauche (points)",
+      x: "Depuis la gauche (points)",
+      y: "Depuis le haut (points)",
+      width: "Largeur (points)",
+      height: "Hauteur (points)",
+      regionHint:
+        "Mesuré depuis le coin supérieur gauche de chaque page. Une étiquette de 4x6 po mesure 288 x 432 points.",
       submit: "Recadrer",
       submitBatch: "Recadrer ({count} fichiers)",
       progressLabel: "Recadrage",
@@ -4251,6 +4314,8 @@ export const fr: TranslationKeys = {
       runOcr: "Lancer l'OCR sur ce PDF",
       unreadablePages:
         "{count} pages sur {total} n'ont pas de couche de texte lisible, leur partie du .txt risque donc d'être illisible. L'OCR peut lire ces pages.",
+      partlyUnreadablePages:
+        "Sur {count} pages sur {total}, une partie du texte utilise une police qui ne correspond à aucun caractère lisible, ces lignes risquent donc d'être illisibles dans le .txt. L'OCR peut les lire.",
     },
     "pdf-to-markdown": {
       submit: "Convertir en Markdown",
@@ -4273,6 +4338,9 @@ export const fr: TranslationKeys = {
       stripAll: "Supprimer les métadonnées du document",
       stripAllHint:
         "Efface les dates, Creator, Producer, les champs personnalisés et le XMP avant d'écrire les champs ci-dessous. Les fichiers PDF/A perdent leur conformité.",
+      removeAttachments: "Supprimer aussi les fichiers joints",
+      removeAttachmentsHint:
+        "Supprime les fichiers incorporés et les annotations de pièce jointe. Les factures électroniques (ZUGFeRD, Factur-X) et les fichiers PDF/A-3 perdent leurs données jointes.",
       title: "Titre",
       author: "Auteur",
       subject: "Sujet",
@@ -4479,6 +4547,7 @@ export const fr: TranslationKeys = {
     applyAndDownload: "Appliquer et télécharger",
     andMore: "et {count} de plus",
     importFromFiles: "Importer depuis Fichiers",
+    installedReady: "{tool} est prêt. Déposez un fichier pour commencer.",
     saveToFiles: "Enregistrer dans Fichiers",
     savedToFiles: "Enregistré dans Fichiers",
     resultExpired: "Ce résultat a expiré. Relancez l'outil.",
@@ -5276,7 +5345,7 @@ export const fr: TranslationKeys = {
     privacy: {
       title: "Confidentialité",
       description:
-        "Les statistiques produit anonymes aident à améliorer SnapOtter. Un administrateur les configure pour toute l'instance.",
+        "Les statistiques produit anonymes aident à améliorer SnapOtter. Elles sont activées par défaut et configurées pour toute l'instance par un administrateur.",
       analyticsLabel: "Statistiques produit anonymes",
       analyticsDescription:
         "Partagez des données d'usage anonymes (quels outils sont exécutés, durées, codes d'erreur) et des rapports de plantage. Aucune adresse IP, aucune identité de compte. Nous ne collectons jamais vos noms de fichiers, le contenu des fichiers, les résultats d'OCR, les métadonnées d'images ni le texte des documents. Désactivez cette option pour tout arrêter.",
@@ -5621,6 +5690,7 @@ export const fr: TranslationKeys = {
       description: "Gérez les paquets de modèles AI pour le traitement avancé de fichiers.",
       installAll: "Tout installer",
       diskUsage: "Utilisation du disque : {size}",
+      readyTools: "Prêt à essayer :",
       statusStale:
         "Impossible d’actualiser l’état des bundles. La liste ci-dessous est peut-être obsolète.",
       sizeOnDisk: "{size} sur le disque",
@@ -5681,6 +5751,10 @@ export const fr: TranslationKeys = {
     password: "Mot de passe",
     loginButton: "Se connecter",
     loggingIn: "Connexion en cours...",
+    forgotPassword: "Mot de passe oublié ?",
+    forgotPasswordHelp:
+      "Demandez à un administrateur de le réinitialiser dans Paramètres > Personnes. Si vous êtes le seul administrateur, exécutez ceci sur le serveur :",
+    forgotPasswordGuide: "Guide de récupération du compte",
     invalidCredentials: "Nom d'utilisateur ou mot de passe invalide",
     connectionError: "Erreur de connexion",
     signInWith: "Se connecter avec {provider}",
@@ -5777,6 +5851,13 @@ export const fr: TranslationKeys = {
     currentPasswordPlaceholder: "Saisissez le mot de passe actuel",
     newPasswordLabel: "Nouveau mot de passe",
     generateButton: "Générer un mot de passe fort",
+    generateForMeButton: "Générer un mot de passe fort pour moi",
+    generateHint: "Recommandé. Votre navigateur peut l'enregistrer pour vous.",
+    generatedTitle: "Mot de passe fort prêt",
+    regenerateButton: "En générer un autre",
+    generatedHint:
+      "Il est saisi ci-dessous. Copiez-le en lieu sûr ou laissez votre navigateur l'enregistrer.",
+    savedConfirm: "J'ai enregistré ce mot de passe en lieu sûr",
     newPasswordPlaceholder: "Saisissez le nouveau mot de passe",
     confirmPasswordLabel: "Confirmer le nouveau mot de passe",
     confirmPasswordPlaceholder: "Répétez le nouveau mot de passe",
@@ -6119,6 +6200,9 @@ export const fr: TranslationKeys = {
         "L'installation met à jour l'environnement AI et ne peut pas être arrêtée maintenant. Elle se terminera sous peu.",
       MULTI_FRAME_UNSUPPORTED:
         "Cet outil modifie une seule image à la fois. Séparez d'abord les pages ou les images en fichiers distincts.",
+      SVG_TOO_LARGE: "Ce SVG est trop volumineux ou trop complexe pour être traité.",
+      SVG_ENCODING_UNSUPPORTED:
+        "Ce SVG doit être encodé en UTF-8. Enregistrez-le en UTF-8 et réessayez.",
       CANCELED: "L'opération a été annulée.",
       PAGE_OUT_OF_RANGE: "Cette plage contient une page que ce PDF n'a pas.",
       INVALID_PAGE_RANGE:
@@ -6131,6 +6215,8 @@ export const fr: TranslationKeys = {
       PDF_DAMAGED: "Ce PDF est endommagé. Passez-le dans l'outil Réparer un PDF, puis réessayez.",
       PDF_PASSWORD_PROTECTED:
         "Ce PDF est protégé par mot de passe. Déverrouillez-le avec l'outil Déverrouiller un PDF, puis réessayez.",
+      SVG_TOO_COMPLEX:
+        "Le rendu de ce SVG prend trop de temps. Simplifiez ses filtres ou ses formes répétées et réessayez.",
       IMAGE_TOO_LARGE:
         "Cette image est trop grande pour être traitée. Réduisez ses dimensions et réessayez.",
       RESULT_TOO_LARGE:

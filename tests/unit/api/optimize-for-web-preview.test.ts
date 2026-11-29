@@ -1,3 +1,4 @@
+import { EventEmitter } from "node:events";
 import { Readable } from "node:stream";
 import { gzipSync } from "node:zlib";
 import { ToolInputError } from "@snapotter/shared";
@@ -102,6 +103,7 @@ describe("POST /api/v1/tools/image/optimize-for-web/preview SVG/SVGZ handling (#
       },
     };
     const reply = {
+      raw: new EventEmitter(),
       statusCode: 200,
       headers,
       payload: undefined as unknown,
@@ -142,7 +144,7 @@ describe("POST /api/v1/tools/image/optimize-for-web/preview SVG/SVGZ handling (#
     expect((reply.payload as Buffer).length).toBeGreaterThan(0);
     expect(openAnimated).toHaveBeenCalledTimes(1);
     const passedSvg = vi.mocked(openAnimated).mock.calls[0]?.[0]?.toString("utf-8") ?? "";
-    expect(passedSvg).toContain("<svg");
+    expect(passedSvg.slice(1, 4)).toBe("PNG");
     expect(passedSvg).not.toContain("<script");
     expect(passedSvg).not.toContain("alert(1)");
   });

@@ -8,6 +8,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db, schema } from "../../../apps/api/src/db/index.js";
 import { logger } from "../../../apps/api/src/lib/logger.js";
+import { expectOutcome } from "../../helpers/response-oracle.js";
 import { buildTestApp, loginAsAdmin, type TestApp } from "../test-server.js";
 
 let testApp: TestApp;
@@ -32,7 +33,7 @@ describe("GET /api/v1/metrics", () => {
       method: "GET",
       url: "/api/v1/metrics",
     });
-    expect([401, 403]).toContain(res.statusCode);
+    expectOutcome(res, [401, 403]);
   });
 
   it("returns 200 with Prometheus text for admin", async () => {
@@ -66,7 +67,7 @@ describe("GET/POST /api/v1/admin/log-level", () => {
       method: "GET",
       url: "/api/v1/admin/log-level",
     });
-    expect([401, 403]).toContain(res.statusCode);
+    expectOutcome(res, [401, 403]);
   });
 
   it("POST changes level and GET reflects it", async () => {
@@ -130,7 +131,7 @@ describe("GET/POST /api/v1/admin/backup-status (#3039)", () => {
       method: "GET",
       url: "/api/v1/admin/backup-status",
     });
-    expect([401, 403]).toContain(getRes.statusCode);
+    expectOutcome(getRes, [401, 403]);
 
     const postRes = await app.inject({
       method: "POST",
@@ -138,7 +139,7 @@ describe("GET/POST /api/v1/admin/backup-status (#3039)", () => {
       headers: { "content-type": "application/json" },
       payload: { type: "full" },
     });
-    expect([401, 403]).toContain(postRes.statusCode);
+    expectOutcome(postRes, [401, 403]);
   });
 
   it("returns 400 when POST payload is missing a non-empty type", async () => {

@@ -180,13 +180,6 @@ export const ja: TranslationKeys = {
     discoverySourceLabel: "SnapOtterをどこで知りましたか?",
     optionalHint: "(任意)",
     continueLabel: "続ける",
-    analyticsConsentTitle: "匿名の利用統計とクラッシュレポートを送信しますか?",
-    analyticsConsentBody:
-      "ファイルが送信されることはありません。この設定は後から設定画面で変更できます。",
-    analyticsConsentLearnMore: "送信される内容を見る",
-    analyticsConsentYes: "送信する",
-    analyticsConsentNo: "送信しない",
-    analyticsConsentSaveFailed: "選択内容を保存できませんでした。もう一度お試しください。",
   },
   categories: {
     essentials: "基本ツール",
@@ -677,9 +670,41 @@ export const ja: TranslationKeys = {
       name: "AIFFをM4Aに変換",
       description: "AIFFをM4Aにオンラインで変換。高速、無料、プライベート。",
     },
+    "srt-to-vtt": {
+      name: "SRTをVTTに変換",
+      description: "SRTをVTTにオンラインで変換。高速、無料、プライベート。",
+    },
+    "vtt-to-srt": {
+      name: "VTTをSRTに変換",
+      description: "VTTをSRTにオンラインで変換。高速、無料、プライベート。",
+    },
+    "ass-to-srt": {
+      name: "ASSをSRTに変換",
+      description: "ASSをSRTにオンラインで変換。高速、無料、プライベート。",
+    },
+    "srt-to-ass": {
+      name: "SRTをASSに変換",
+      description: "SRTをASSにオンラインで変換。高速、無料、プライベート。",
+    },
     "excel-to-csv": {
       name: "ExcelをCSVに変換",
       description: "ExcelをCSVにオンラインで変換。高速、無料、プライベート。",
+    },
+    "otf-to-ttf": {
+      name: "OTFをTTFに変換",
+      description: "OTFをTTFにオンラインで変換。高速、無料、プライベート。",
+    },
+    "woff-to-ttf": {
+      name: "WOFFをTTFに変換",
+      description: "WOFFをTTFにオンラインで変換。高速、無料、プライベート。",
+    },
+    "woff2-to-ttf": {
+      name: "WOFF2をTTFに変換",
+      description: "WOFF2をTTFにオンラインで変換。高速、無料、プライベート。",
+    },
+    "ttf-to-woff2": {
+      name: "TTFをWOFF2に変換",
+      description: "TTFをWOFF2にオンラインで変換。高速、無料、プライベート。",
     },
     // END conversion-presets
     resize: {
@@ -716,6 +741,10 @@ export const ja: TranslationKeys = {
     "optimize-for-web": {
       name: "Web最適化",
       description: "フォーマット変換、品質調整、ライブプレビューでWeb向けに画像を最適化",
+    },
+    "optimize-svg": {
+      name: "SVG最適化",
+      description: "svgoでSVGコードを圧縮し、結果をベクターSVGのまま保持",
     },
     "strip-metadata": {
       name: "画像メタデータ削除",
@@ -1058,7 +1087,7 @@ export const ja: TranslationKeys = {
     },
     "extract-subtitles": {
       name: "字幕抽出",
-      description: "動画から字幕トラックを SRT ファイルとして抽出",
+      description: "動画から字幕トラックを SRT、WebVTT、ASS ファイルとして抽出",
     },
     "convert-subtitles": {
       name: "字幕変換",
@@ -1241,7 +1270,7 @@ export const ja: TranslationKeys = {
     },
     "crop-pdf": {
       name: "PDF クロップ",
-      description: "全ページを均一な余白でクロップ",
+      description: "余白または領域でページをクロップ",
     },
     "resize-pdf-pages": {
       name: "PDF ページサイズ変更",
@@ -1652,6 +1681,16 @@ export const ja: TranslationKeys = {
       larger: "{percent}%増加",
       submit: "処理してダウンロード",
       submitBatch: "処理してダウンロード（{count}ファイル）",
+      progressLabel: "最適化中",
+    },
+    "optimize-svg": {
+      precision: "小数点精度",
+      precisionHint: "座標に残す小数点以下の桁数。桁数が少ないほどファイルが小さくなります。",
+      removeMetadata: "コメントとメタデータを削除",
+      multipass: "複数回パスを実行",
+      pretty: "出力を整形",
+      submit: "SVGを最適化",
+      submitBatch: "SVGを最適化（{count}ファイル）",
       progressLabel: "最適化中",
     },
     "strip-metadata": {
@@ -2659,6 +2698,12 @@ export const ja: TranslationKeys = {
       progressLabel: "テキストオーバーレイを追加中",
       download: "ダウンロード",
       defaultText: "ここにテキストを入力",
+      previewImage: "画像プレビュー",
+      boxLabel: "テキストボックス。ドラッグして移動するか、矢印キーを使います。",
+      dragHint:
+        "ボックスをドラッグしてテキストの位置を決めます。ボックスはおおよその目安で、ダウンロードされるファイルはサーバーで生成されます。",
+      batchPositionHint:
+        "「上」と「下」はファイルごとに適用されるため、ドラッグできるボックスは表示されません。ボックスを戻すには「カスタム」を選びます。",
     },
     compose: {
       screen: "スクリーン",
@@ -3524,9 +3569,10 @@ export const ja: TranslationKeys = {
       endsHint: "各ファイルの先頭と末尾から指定した長さを削除します。",
       timeFormatHint: "秒数、MM:SS、または HH:MM:SS で入力してください。",
       nothingToCut: "少なくとも一方の端にカットする時間を指定してください",
+      windowTooShort: "開始と終了の間は 0.1 秒以上空けてください",
       start: "開始",
       end: "終了",
-      precise: "フレーム単位 (再エンコード)",
+      precise: "終了フレームを正確に (クリップ全体を再エンコード)",
       submit: "トリミング",
       submitBatch: "トリミング ({count} ファイル)",
       progressLabel: "トリミング中",
@@ -3717,6 +3763,7 @@ export const ja: TranslationKeys = {
       progressLabel: "字幕を埋め込み中",
     },
     "extract-subtitles": {
+      format: "出力形式",
       submit: "字幕を抽出",
       submitBatch: "字幕を抽出 ({count} ファイル)",
       progressLabel: "字幕を抽出中",
@@ -3775,6 +3822,7 @@ export const ja: TranslationKeys = {
       endsHint: "各ファイルの先頭と末尾から指定した長さを削除します。",
       timeFormatHint: "秒数、MM:SS、または HH:MM:SS で入力してください。",
       nothingToCut: "少なくとも一方の端にカットする時間を指定してください",
+      windowTooShort: "開始と終了の間は 0.1 秒以上空けてください",
       start: "開始",
       end: "終了",
       submit: "トリミング",
@@ -4058,6 +4106,19 @@ export const ja: TranslationKeys = {
     },
     "crop-pdf": {
       margin: "余白（ポイント）",
+      mode: "クロップ方法",
+      modeUniform: "全辺に同じ余白",
+      modeSides: "辺ごとの余白",
+      modeRegion: "領域",
+      top: "上（ポイント）",
+      right: "右（ポイント）",
+      bottom: "下（ポイント）",
+      left: "左（ポイント）",
+      x: "左から（ポイント）",
+      y: "上から（ポイント）",
+      width: "幅（ポイント）",
+      height: "高さ（ポイント）",
+      regionHint: "各ページの左上隅から測ります。4x6 インチのラベルは 288 x 432 ポイントです。",
       submit: "切り抜き",
       submitBatch: "切り抜き ({count}ファイル)",
       progressLabel: "切り抜き中",
@@ -4183,6 +4244,8 @@ export const ja: TranslationKeys = {
       runOcr: "このPDFでOCRを実行",
       unreadablePages:
         "{total}ページ中{count}ページに読み取れるテキストレイヤーがないため、.txtのその部分は文字化けしている可能性があります。OCRならそれらのページを読み取れます。",
+      partlyUnreadablePages:
+        "{total}ページ中{count}ページで、一部のテキストが読み取れる文字に対応しないフォントで書かれているため、.txtのその行は文字化けしている可能性があります。OCRなら読み取れます。",
     },
     "pdf-to-markdown": {
       submit: "Markdownに変換",
@@ -4205,6 +4268,9 @@ export const ja: TranslationKeys = {
       stripAll: "文書のメタデータを削除",
       stripAllHint:
         "下の項目を書き込む前に、日付、Creator、Producer、カスタム項目、XMP を削除します。PDF/A ファイルは準拠性を失います。",
+      removeAttachments: "添付ファイルも削除",
+      removeAttachmentsHint:
+        "埋め込みファイルとファイル添付注釈を削除します。電子請求書 (ZUGFeRD、Factur-X) や PDF/A-3 ファイルは添付データを失います。",
       title: "タイトル",
       author: "著者",
       subject: "件名",
@@ -4411,6 +4477,7 @@ export const ja: TranslationKeys = {
     applyAndDownload: "適用してダウンロード",
     andMore: "他 {count} 件",
     importFromFiles: "ファイルからインポート",
+    installedReady: "{tool} の準備ができました。ファイルをドロップして開始してください。",
     saveToFiles: "ファイルに保存",
     savedToFiles: "ファイルに保存しました",
     resultExpired: "この結果は有効期限が切れています。ツールをもう一度実行してください。",
@@ -5206,7 +5273,7 @@ export const ja: TranslationKeys = {
     privacy: {
       title: "プライバシー",
       description:
-        "匿名のプロダクト分析は SnapOtter の改善に役立ちます。インスタンス全体に対して管理者が設定します。",
+        "匿名のプロダクト分析は SnapOtter の改善に役立ちます。既定で有効になっており、インスタンス全体に対して管理者が設定します。",
       analyticsLabel: "匿名のプロダクト分析",
       analyticsDescription:
         "匿名の使用状況データ（実行されたツール、処理時間、エラーコード）とクラッシュレポートを共有します。IP アドレスやアカウント情報は含まれません。ファイル名、ファイルの内容、OCR の出力、画像のメタデータ、ドキュメントのテキストを収集することは一切ありません。これをオフにすると、すべて停止します。",
@@ -5537,6 +5604,7 @@ export const ja: TranslationKeys = {
       description: "高度なファイル処理のためのAIモデルバンドルを管理します。",
       installAll: "すべてインストール",
       diskUsage: "ディスク使用量: {size}",
+      readyTools: "すぐに試せます:",
       statusStale: "バンドルの状態を更新できませんでした。下の一覧は最新でない可能性があります。",
       sizeOnDisk: "ディスク上 {size}",
       installed: "インストール済み",
@@ -5598,6 +5666,10 @@ export const ja: TranslationKeys = {
     password: "パスワード",
     loginButton: "ログイン",
     loggingIn: "ログイン中...",
+    forgotPassword: "パスワードをお忘れですか？",
+    forgotPasswordHelp:
+      "管理者に 設定 > メンバー からリセットを依頼してください。管理者があなただけの場合は、サーバーで次を実行してください:",
+    forgotPasswordGuide: "アカウント復旧ガイド",
     invalidCredentials: "ユーザー名またはパスワードが無効です",
     connectionError: "接続エラー",
     signInWith: "{provider}でサインイン",
@@ -5691,6 +5763,12 @@ export const ja: TranslationKeys = {
     currentPasswordPlaceholder: "現在のパスワードを入力",
     newPasswordLabel: "新しいパスワード",
     generateButton: "強力なパスワードを生成",
+    generateForMeButton: "強力なパスワードを自動で作成",
+    generateHint: "おすすめ。ブラウザーに保存できます。",
+    generatedTitle: "強力なパスワードを用意しました",
+    regenerateButton: "別のパスワードを生成",
+    generatedHint: "下の欄に入力済みです。安全な場所にコピーするか、ブラウザーに保存してください。",
+    savedConfirm: "このパスワードを安全な場所に保存しました",
     newPasswordPlaceholder: "新しいパスワードを入力",
     confirmPasswordLabel: "新しいパスワードの確認",
     confirmPasswordPlaceholder: "新しいパスワードを再入力",
@@ -6028,6 +6106,9 @@ export const ja: TranslationKeys = {
         "インストールが AI 環境を更新中のため、今は停止できません。まもなく完了します。",
       MULTI_FRAME_UNSUPPORTED:
         "このツールは一度に1枚の画像のみ編集できます。先にページやフレームを個別の画像に分割してください。",
+      SVG_TOO_LARGE: "このSVGは大きすぎるか複雑すぎるため処理できません。",
+      SVG_ENCODING_UNSUPPORTED:
+        "このSVGはUTF-8でエンコードされている必要があります。UTF-8で保存してからもう一度お試しください。",
       CANCELED: "操作はキャンセルされました。",
       PAGE_OUT_OF_RANGE: "このページ範囲には、このPDFにないページが含まれています。",
       INVALID_PAGE_RANGE: "このページ範囲は無効です。1-3,5 のようにページ番号を指定してください。",
@@ -6040,6 +6121,8 @@ export const ja: TranslationKeys = {
         "このPDFは破損しています。PDF 修復ツールで修復してから、もう一度お試しください。",
       PDF_PASSWORD_PROTECTED:
         "このPDFはパスワードで保護されています。PDF ロック解除ツールでロックを解除してから、もう一度お試しください。",
+      SVG_TOO_COMPLEX:
+        "このSVGはレンダリングに時間がかかりすぎます。フィルターや繰り返し図形を簡略化して、もう一度お試しください。",
       IMAGE_TOO_LARGE:
         "この画像は大きすぎて処理できません。サイズを小さくしてもう一度お試しください。",
       RESULT_TOO_LARGE:

@@ -1,8 +1,8 @@
 ---
 description: "Installez SnapOtter avec Docker en une seule commande, connectez-vous et ouvrez votre premier outil. Couvre l'accélération GPU, les petites machines, Docker Compose et la compilation depuis les sources."
-i18n_source_hash: c2aae540add0
+i18n_source_hash: c3c096b45015
 i18n_provenance: machine
-i18n_output_hash: 1ef4ca1dc082
+i18n_output_hash: 174cfd1f909a
 i18n_hash_version: 2
 ---
 
@@ -24,7 +24,7 @@ Ouvrez ensuite [http://localhost:1349](http://localhost:1349) et connectez-vous 
 
 Ouvrez maintenant un outil. Choisissez-en un dans la barre latérale, ou allez directement à [Redimensionner](http://localhost:1349/image/resize), déposez une image et téléchargez le résultat.
 
-Voilà toute l'installation. Ce conteneur unique exécute tout ce dont il a besoin : sans `DATABASE_URL` défini, il démarre son propre PostgreSQL et son propre Redis sur l'interface de bouclage (mode embarqué) et conserve toutes les données dans le volume `SnapOtter-data`. C'est le moyen le plus rapide d'essayer SnapOtter ou de l'auto-héberger sur un homelab. Le mode embarqué s'exécute en tant que root (comportement par défaut) et se désactive automatiquement dès que vous définissez `DATABASE_URL`. Pour la production, utilisez la [pile Docker Compose](#docker-compose), qui garde PostgreSQL et Redis dans leurs propres conteneurs.
+Voilà toute l'installation. Ce conteneur unique exécute tout ce dont il a besoin : sans [`DATABASE_URL`](/fr/guide/configuration#env-database-url) défini, il démarre son propre PostgreSQL et son propre Redis sur l'interface de bouclage (mode embarqué) et conserve toutes les données dans le volume `SnapOtter-data`. C'est le moyen le plus rapide d'essayer SnapOtter ou de l'auto-héberger sur un homelab. Le mode embarqué s'exécute en tant que root (comportement par défaut) et se désactive automatiquement dès que vous définissez `DATABASE_URL`. Pour la production, utilisez la [pile Docker Compose](#docker-compose), qui garde PostgreSQL et Redis dans leurs propres conteneurs.
 
 Les résultats des tâches ne sont pas conservés dans le volume de données : ils disparaissent quand le conteneur est remplacé (lors d'une mise à jour de l'image, par exemple) et leurs liens de téléchargement cessent de fonctionner. [Conserver les résultats des tâches](/fr/guide/deployment#keeping-job-output) dans le guide de déploiement explique comment les garder.
 
@@ -33,7 +33,7 @@ Sur un Raspberry Pi, un vieil ordinateur portable ou un petit VPS, exécutez une
 :::
 
 ::: tip Analyses de produit anonymes
-SnapOtter inclut par défaut des analyses de produit anonymes. Pour les désactiver, ouvrez **Paramètres → Système → Confidentialité** et désactivez **Analyses de produit anonymes**. Elles s'arrêtent immédiatement pour toute l'instance.
+SnapOtter inclut des analyses de produit anonymes par défaut. Pour les désactiver, ouvrez **Paramètres → Système → Confidentialité** et désactivez **Analyses de produit anonymes**. Elles s'arrêtent immédiatement pour toute l'instance.
 
 Vous pouvez aussi définir la variable d'environnement `SNAPOTTER_TELEMETRY=0` (`false` et `off` fonctionnent également) pour désactiver toute la télémétrie de l'instance sans reconstruction.
 
@@ -85,6 +85,8 @@ volumes:
 ```
 
 Comme la commande `docker run`, ceci sert à essayer SnapOtter et aux petites installations. Chaque paramètre de [Configuration](/fr/guide/configuration) se place sous `environment`.
+
+Sous Podman avec SELinux, consultez [Podman et SELinux](/fr/guide/deployment#podman-selinux).
 
 ### Docker Compose (production) {#docker-compose}
 
@@ -141,11 +143,11 @@ pnpm dev
 
 | Modalité | Nombre | Exemples d'outils |
 |----------|-------|---------------|
-| **Image** | 112 | Redimensionner, Recadrer, Compresser, Convertir, Supprimer l'arrière-plan, Agrandir, OCR, Filigrane, Collage, Coloriser, Outils GIF, préréglages de format |
-| **Vidéo** | 59 | Couper, Recadrer, Compresser, Convertir, Fusionner, Extraire l'audio, Sous-titres automatiques, Vidéo vers GIF, Redimensionner, Stabiliser, préréglages de format |
+| **Image** | 114 | Redimensionner, Recadrer, Compresser, Convertir, Supprimer l'arrière-plan, Agrandir, OCR, Filigrane, Collage, Coloriser, Outils GIF, préréglages de format |
+| **Vidéo** | 63 | Couper, Recadrer, Compresser, Convertir, Fusionner, Extraire l'audio, Sous-titres automatiques, Vidéo vers GIF, Redimensionner, Stabiliser, préréglages de format |
 | **Audio** | 57 | Couper, Fusionner, Convertir, Normaliser, Réduction du bruit, Transcrire, Changement de hauteur, Fondu, Créateur de sonneries, préréglages de format |
 | **PDF / Document** | 37 | Fusionner, Diviser, Compresser, OCR, Filigrane, Caviarder, Word vers PDF, Excel vers PDF, Pivoter, Protéger, Réparer |
-| **Fichiers** | 25 | CSV vers JSON, JSON vers XML, Fusionner des CSV, Diviser un CSV, Créer un ZIP, Extraire un ZIP, Créateur de graphiques, YAML/JSON |
+| **Fichiers** | 32 | CSV vers JSON, JSON vers XML, Fusionner des CSV, Diviser un CSV, Créer un ZIP, Extraire un ZIP, Créateur de graphiques, YAML/JSON, Convertir une police, Calculatrice de proportions, Base64, préréglages de format |
 
 ### Pipelines {#pipelines}
 
@@ -156,13 +158,13 @@ Enchaînez des outils en flux de travail à plusieurs étapes et appliquez-les �
 3. Exécutez sur un seul fichier, ou sur un lot entier d'un coup.
 4. Enregistrez le pipeline pour le réutiliser plus tard.
 
-Les pipelines acceptent 20 étapes par défaut. Définissez `MAX_PIPELINE_STEPS=0` pour rendre la limite illimitée.
+Les pipelines acceptent 20 étapes par défaut. Définissez [`MAX_PIPELINE_STEPS=0`](/fr/guide/configuration#env-max-pipeline-steps) pour rendre la limite illimitée.
 
 ### Bibliothèque de fichiers {#file-library}
 
 Chaque fichier que vous traitez peut être enregistré dans votre bibliothèque **Fichiers**. SnapOtter conserve l'historique complet des versions afin que vous puissiez retracer chaque étape de traitement, du téléversement d'origine au résultat final.
 
-L'enregistrement est explicite : les résultats que vous enregistrez dans la bibliothèque sont conservés jusqu'à ce que vous les supprimiez, tandis que les résultats traités et non enregistrés sont effacés automatiquement après 72 heures (configurable via `FILE_MAX_AGE_HOURS`).
+L'enregistrement est explicite : les résultats que vous enregistrez dans la bibliothèque sont conservés jusqu'à ce que vous les supprimiez, tandis que les résultats traités et non enregistrés sont effacés automatiquement après 72 heures (configurable via [`FILE_MAX_AGE_HOURS`](/fr/guide/configuration#env-file-max-age-hours)).
 
 ### API REST et clés d'API {#rest-api-api-keys}
 
@@ -186,7 +188,7 @@ Activez plusieurs utilisateurs avec un contrôle d'accès basé sur les rôles :
 
 Créez des équipes dans **Paramètres → Équipes** pour regrouper les utilisateurs.
 
-Définissez `AUTH_ENABLED=true` (ou `false` pour un usage personnel ou mono-utilisateur sans connexion).
+Définissez [`AUTH_ENABLED=true`](/fr/guide/configuration#env-auth-enabled) (ou `false` pour un usage personnel ou mono-utilisateur sans connexion).
 
 ## L'utiliser depuis votre téléphone {#use-it-from-your-phone}
 

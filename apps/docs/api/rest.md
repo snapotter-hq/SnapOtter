@@ -146,7 +146,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 
 ### Conversion Presets {#conversion-presets}
 
-The shared catalog includes 83 dedicated conversion preset endpoints such as `jpg-to-png`, `mov-to-mp4`, `m4a-to-mp3`, `pdf-to-jpg`, and `excel-to-csv`. Presets are first-class tool routes:
+The shared catalog includes 121 dedicated conversion preset endpoints such as `jpg-to-png`, `mov-to-mp4`, `m4a-to-mp3`, `pdf-to-jpg`, and `excel-to-csv`. Presets are first-class tool routes:
 
 `POST /api/v1/tools/<section>/<presetId>`
 
@@ -169,6 +169,7 @@ Compression presets work the same way. `compress-image-to-20kb`, `compress-image
 | Tool ID | Name | Key settings |
 |---------|------|-------------|
 | `optimize-for-web` | Optimize for Web | `format` (webp/jpeg/avif/png), `quality`, `maxWidth`, `maxHeight`, `progressive`, `stripMetadata` |
+| `optimize-svg` | Optimize SVG | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | Strip Metadata | - |
 | `edit-metadata` | Edit Metadata | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
 | `bulk-rename` | Bulk Rename | `pattern` (supports `{n}`, `{date}`, `{original}`), `startIndex`, `padding` |
@@ -339,7 +340,7 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 | `linearize-pdf` | Web-Optimize PDF | - (linearize for fast web viewing) |
 | `grayscale-pdf` | Grayscale PDF | - |
 | `pdfa-convert` | PDF/A Convert | - (archival PDF/A-2) |
-| `crop-pdf` | Crop PDF | `margin` (0-2000 points) |
+| `crop-pdf` | Crop PDF | `mode` (uniform/sides/region), `margin` (0-2000 points), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | Resize PDF Pages | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
 | `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16) |
 | `booklet-pdf` | Booklet PDF | `perSheet` (2/4/6/8) |
@@ -388,6 +389,10 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 | `proportion-calculator` | Proportion Calculator | `a`, `b`, `c`, `mode` (direct/inverse). JSON body, no file upload; returns the missing value. |
 | `base64` | Base64 Encode / Decode | `text`, `mode` (encode/decode), `urlSafe` (bool). JSON body, no file upload; returns the converted text. |
 | `excel-to-csv` | Excel to CSV | dedicated conversion preset backed by `convert-spreadsheet` |
+| `otf-to-ttf` | OTF to TTF | dedicated conversion preset backed by `convert-font` |
+| `woff-to-ttf` | WOFF to TTF | dedicated conversion preset backed by `convert-font` |
+| `woff2-to-ttf` | WOFF2 to TTF | dedicated conversion preset backed by `convert-font` |
+| `ttf-to-woff2` | TTF to WOFF2 | dedicated conversion preset backed by `convert-font` |
 | `create-zip` | Create ZIP | - (multi-file, 2-50 files) |
 | `extract-zip` | Extract ZIP | - (bomb-protected) |
 
@@ -463,7 +468,7 @@ Apply a generic batch-enabled tool to multiple files at once. Returns a ZIP arch
 
 The `ocr-pdf` tool supports this generic `/batch` route.
 
-```bash
+```bash example
 curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
@@ -478,7 +483,7 @@ Concurrency is controlled by `CONCURRENT_JOBS` (default: auto-detected from CPU 
 
 ### Execute a pipeline {#execute-a-pipeline}
 
-```bash
+```bash example
 # Single file
 curl -X POST http://localhost:1349/api/v1/pipeline/execute \
   -H "Authorization: Bearer <token>" \

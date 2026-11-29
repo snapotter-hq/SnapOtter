@@ -3,7 +3,7 @@ import sharp, { type Sharp } from "sharp";
 import { z } from "zod";
 import { runPerFrame } from "../../lib/animated-image.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
-import { resolveOutputFormat } from "../../lib/output-format.js";
+import { inputOutputFormat, resolveOutputFormat } from "../../lib/output-format.js";
 import { InputValidationError } from "../../modality/contract.js";
 import { createToolRoute } from "../tool-factory.js";
 
@@ -62,6 +62,7 @@ export function registerPixelate(app: FastifyInstance) {
   createToolRoute(app, {
     toolId: "pixelate",
     settingsSchema,
+    outputFormat: inputOutputFormat,
     process: withImageEncodeContext<z.infer<typeof settingsSchema>>(
       "Image pixelation failed",
       (s) => (s?.region ? "region" : "full"),
@@ -69,7 +70,7 @@ export function registerPixelate(app: FastifyInstance) {
         const outputFormat = await resolveOutputFormat(inputBuffer, filename);
         // mosaic() re-encodes to PNG between its two resizes, and the region path
         // composites, so animation is handled a frame at a time (#1083).
-        const core = async (source: Buffer): Promise<Buffer> => {
+        const core = async (source: Buffer, format = outputFormat): Promise<Buffer> => {
           const meta = await sharp(source).metadata();
           if (!meta.width || !meta.height) {
             // Defaulting to 1x1 here would hand back a one-pixel image with a 200.
@@ -119,9 +120,7 @@ export function registerPixelate(app: FastifyInstance) {
 
           // resolveOutputFormat leaves quality undefined for PNG, which keeps the
           // flat blocks free of palette dithering (#710).
-          return await pixelated
-            .toFormat(outputFormat.format, outputFormat.encoderOptions)
-            .toBuffer();
+          return await pixelated.toFormat(format.format, format.encoderOptions).toBuffer();
         };
 
         let buffer: Buffer;

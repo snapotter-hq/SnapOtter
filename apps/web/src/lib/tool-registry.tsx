@@ -19,6 +19,7 @@ import type { BgPreviewState } from "@/components/common/image-viewer";
 import type { EraserCanvasRef } from "@/components/tools/eraser-canvas";
 import type { PreviewTransform } from "@/components/tools/rotate-settings";
 import type { SignProps } from "@/components/tools/sign-pdf-settings";
+import type { TextOverlayProps } from "@/components/tools/text-overlay-settings";
 import { TOOL_DISPLAY_MODES } from "./tool-display-modes";
 
 // ── Display modes ──────────────────────────────────────────────────
@@ -84,6 +85,7 @@ export interface ToolRegistryEntry {
     cropProps?: CropProps;
     eraserProps?: EraserProps;
     signProps?: SignProps;
+    textOverlayProps?: TextOverlayProps;
   }>;
   /** Optional panel for tools that render custom content in the main area. */
   ResultsPanel?: React.ComponentType;
@@ -125,6 +127,11 @@ const CompressPresetSettings = lazy(() =>
 const OptimizeForWebSettings = lazy(() =>
   import("@/components/tools/optimize-for-web-settings").then((m) => ({
     default: m.OptimizeForWebSettings,
+  })),
+);
+const OptimizeSvgSettings = lazy(() =>
+  import("@/components/tools/optimize-svg-settings").then((m) => ({
+    default: m.OptimizeSvgSettings,
   })),
 );
 const StripMetadataSettings = lazy(() =>
@@ -1087,6 +1094,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["favicon", { Settings: FaviconSettings }],
   ["image-to-pdf", { Settings: ImageToPdfSettings }],
   ["optimize-for-web", { Settings: OptimizeForWebSettings }],
+  ["optimize-svg", { accept: ".svg,.svgz", Settings: OptimizeSvgSettings }],
   [
     "pdf-to-image",
     { accept: ".pdf", Settings: PdfToImageSettings, ResultsPanel: PdfToImagePreview },

@@ -1,8 +1,8 @@
 ---
 description: "ติดตั้ง SnapOtter ในระบบจริงด้วย Docker ครอบคลุมความต้องการด้านฮาร์ดแวร์ การตั้งค่า GPU และการกำหนดค่า reverse proxy สำหรับ Nginx, Traefik และ Cloudflare"
-i18n_source_hash: 524ec02adde3
+i18n_source_hash: b4fd8a101a4c
 i18n_provenance: machine
-i18n_output_hash: a55184e665f6
+i18n_output_hash: b0fc301a1762
 i18n_hash_version: 2
 ---
 
@@ -251,6 +251,16 @@ docker logs SnapOtter 2>&1 | head -20
 
 หากเครื่องมือ AI ยังทำงานบน CPU ทั้งที่ตั้งค่า `--gpus all` และ NVIDIA Container Toolkit ถูกต้องแล้ว ให้ติดตั้งชุดที่เกี่ยวข้องใหม่ (เช่น การลบพื้นหลัง) จาก **การตั้งค่า → ฟีเจอร์ AI** ตัวติดตั้งจะคืนค่า ONNX Runtime รุ่นสำหรับ GPU ซึ่งอาจถูกรุ่น CPU เท่านั้นที่ชุดอื่น (เช่น การถอดเสียง) ดึงเข้ามาบดบังในสภาพแวดล้อม AI ที่ใช้ร่วมกัน หากการติดตั้งใหม่จาก UI ไม่คืนค่า GPU บนอิมเมจรุ่นเก่า ให้ดูขั้นตอนซ่อมแซมด้วยตนเองใน [issue #490](https://github.com/snapotter-hq/SnapOtter/issues/490)
 
+## Proxmox LXC {#proxmox-lxc}
+
+โปรแกรมติดตั้ง Proxmox LXC ดูแลอยู่ในโปรเจกต์ [community-scripts](https://community-scripts.org) ไม่ใช่ในที่เก็บนี้ โดยไม่ใช้ค่าเริ่มต้น `admin` / `admin` จากตัวอย่าง Docker การติดตั้งจะสร้างรหัสผ่านแบบสุ่มยาว 20 ตัวอักษรสำหรับผู้ใช้ `admin` และบันทึกไว้ภายในคอนเทนเนอร์ เปิดเชลล์ในคอนเทนเนอร์แล้วรัน:
+
+```bash
+cat ~/snapotter.creds
+```
+
+ค่าเดียวกันนี้อยู่ใน `DEFAULT_PASSWORD` ภายใน `/opt/snapotter_data/.env` ตัวแปรนี้ใช้สร้างบัญชีในการรันครั้งแรกเท่านั้น ดังนั้นหากคุณเปลี่ยนรหัสผ่านในแอปไปแล้ว ไฟล์นี้จะไม่ตรงกับรหัสผ่านปัจจุบัน
+
 ## ความต้องการด้านฮาร์ดแวร์ {#hardware-requirements}
 
 ตัวเลขเหล่านี้มาจากการทดสอบประสิทธิภาพบนระบบหลายแบบ ตั้งแต่เวิร์กสเตชัน amd64 รุ่นใหม่ที่ใช้ NVIDIA RTX 4070 ไปจนถึง Raspberry Pi โดยรันเครื่องมือทั้งแค็ตตาล็อกบนแต่ละเครื่อง และปรับขีดจำกัดทรัพยากรของ Docker เพื่อหาค่าต่ำสุดที่ใช้งานได้จริง
@@ -406,7 +416,7 @@ SnapOtter รองรับ **รูปแบบอินพุตมากก�
 
 - **การปรับขนาดแบบรับรู้เนื้อหา** ขัดข้องกับภาพขนาดใหญ่ (>5 MP) เนื่องจากข้อจำกัดของไบนารี caire ใช้งานได้ปกติกับภาพที่เล็กกว่า
 - **การถอดรหัส HEIF** ใช้เวลา 13-23 วินาที ส่วน HEIC (รุ่นของ Apple) เร็วกว่ามากที่ 0.3-0.9 วินาที
-- **การขยายภาพ** หมดเวลาบน CPU สำหรับภาพที่ใหญ่กว่าขนาดเล็ก ต้องใช้ GPU จึงจะใช้งานได้จริง
+- **การขยายภาพ** โดยไม่มี GPU จะย่อภาพนำเข้าที่เกินเพดานของ CPU (ค่าเริ่มต้น 4 MP และต่ำลงเมื่อใช้ตัวคูณการขยายสูง) ก่อนขยาย และทำงานช้ากว่าบน GPU มาก [`MAX_CPU_UPSCALE_MP`](/th/guide/configuration#processing-limits) ใช้เพิ่มหรือยกเลิกเพดานนี้ได้หากโฮสต์มี RAM เพียงพอ
 - **CodeFormer** สำหรับปรับปรุงใบหน้าช้ากว่า GFPGAN อย่างมาก (53 วินาทีเทียบกับ 2 วินาทีบน GPU) แนะนำ GFPGAN สำหรับกรณีใช้งานส่วนใหญ่
 
 ### การติดตั้งชุด AI เมื่อมีหลายเรพลิกา {#ai-bundle-installs-with-several-replicas}
@@ -434,13 +444,13 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data -v SnapOtter
 
 ### Bind mount เทียบกับ named volume {#bind-mounts-vs-named-volumes}
 
-**Named volume** (แนะนำ) - Docker จัดการสิทธิ์ให้อัตโนมัติ:
+
 ```yaml
 volumes:
   - SnapOtter-data:/data
 ```
 
-**Bind mount** - คุณต้องจัดการสิทธิ์เอง ตั้งค่า `PUID`/`PGID` ให้ตรงกับผู้ใช้ของโฮสต์:
+**Bind mount**: คุณต้องจัดการสิทธิ์เอง ตั้งค่า [`PUID`](/th/guide/configuration#env-puid)/[`PGID`](/th/guide/configuration#env-pgid) ให้ตรงกับผู้ใช้ของโฮสต์:
 ```yaml
 volumes:
   - ./SnapOtter-data:/data
@@ -481,24 +491,69 @@ securityContext:
 
 ข้อผิดพลาดตอนเริ่มต้นจะระบุ UID ที่ต้องใช้อย่างชัดเจน วิธีที่เร็วที่สุดคือเริ่มแอปหนึ่งครั้ง อ่านข้อความ แล้ว `chown` (หรือปรับผู้ใช้) ตามนั้น
 
+### Podman และ SELinux {#podman-selinux}
+
+ขั้นตอนเหล่านี้ทดสอบกับ Podman 6.1 แบบ rootless และ podman-compose 1.6 บน Fedora 45 ที่เปิด SELinux ในโหมด enforcing
+
+ไฟล์ Compose ในเอกสารเหล่านี้ใช้งานได้ทันทีกับ `podman compose up -d` (หรือ `podman-compose up -d`) ให้เขียนชื่ออิมเมจพร้อมรีจิสทรี `docker.io/snapotter/snapotter:latest` เพื่อให้ Podman ไม่ต้องหาชื่อแบบสั้น
+
+**Named volume** ไม่ต้องแก้ไขอะไร Podman ติดป้ายกำกับ SELinux ให้เอง
+
+**Bind mount** ต้องใส่ `:Z` ที่ทุกรายการ หากไม่ใส่ SELinux จะไม่ให้คอนเทนเนอร์เขียนลงไดเรกทอรี และคอนเทนเนอร์จะรีสตาร์ทวนซ้ำพร้อมบันทึก `mkdir: cannot create directory '/data/ai': Permission denied` `:Z` จะเปลี่ยนป้ายกำกับของไดเรกทอรีให้ใช้กับคอนเทนเนอร์นี้เท่านั้น หากมีคอนเทนเนอร์อื่นต้องใช้ไดเรกทอรีเดียวกันร่วมกัน ให้ใช้ `:z` ตัวพิมพ์เล็กแทน ให้ชี้ทั้งสองตัวเลือกไปยังไดเรกทอรีที่สร้างไว้สำหรับ SnapOtter เท่านั้น ห้ามชี้ไปที่โฮมไดเรกทอรีหรือพาธของระบบ เพราะ Podman จะเปลี่ยนป้ายกำกับ SELinux ของไดเรกทอรีนั้น
+
+```yaml
+services:
+  snapotter:
+    image: docker.io/snapotter/snapotter:latest
+    container_name: SnapOtter
+    ports:
+      - "1349:1349"
+    volumes:
+      - ./data:/data:Z
+      - ./workspace:/tmp/workspace:Z
+    environment:
+      - DEFAULT_USERNAME=admin
+      - DEFAULT_PASSWORD=admin
+    restart: unless-stopped
+```
+
+**ความเป็นเจ้าของไฟล์** Podman แบบ rootless จะแมปผู้ใช้ของคอนเทนเนอร์เข้ากับช่วง ID ย่อยของคุณ ไฟล์ที่ SnapOtter เขียนลงใน bind mount จึงแสดงบนโฮสต์ว่าเป็นของ ID ตัวเลขสูง เช่น `525286` ไม่ใช่ของคุณ การตั้งค่า `PUID`/`PGID` เพียงอย่างเดียวไม่เปลี่ยนสิ่งนี้ คุณยังดูรายการหรือลบไฟล์เหล่านั้นได้ผ่านการแมปเดียวกัน
+
+```bash
+podman unshare ls -l data
+podman unshare rm -rf data
+```
+
+หากต้องการให้ไฟล์เป็นของผู้ใช้ของคุณเอง ให้แมป UID ของคุณเข้าไปในคอนเทนเนอร์ ปล่อยให้ entrypoint เริ่มด้วย root เพื่อตั้งค่าวอลุ่มได้ แล้วส่ง ID ของคุณเข้าไป
+
+```yaml
+    userns_mode: keep-id
+    user: "0:0"
+    environment:
+      - PUID=1000    # your UID (run: id -u)
+      - PGID=1000    # your GID (run: id -g)
+```
+
+หาก UID ของคุณไม่ใช่ 1000 แต่ GID เป็น 1000 `PGID` จะยังไม่มีผล ([#5392](https://github.com/snapotter-hq/SnapOtter/issues/5392))
+
 ## ตัวแปรสภาพแวดล้อม {#environment-variables}
 
 | ตัวแปร | ค่าเริ่มต้น | คำอธิบาย |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | เปิด/ปิดข้อกำหนดการเข้าสู่ระบบ |
-| `DEFAULT_USERNAME` | `admin` | ชื่อผู้ใช้ผู้ดูแลระบบเริ่มต้น |
-| `DEFAULT_PASSWORD` | `admin` | รหัสผ่านผู้ดูแลระบบเริ่มต้น (บังคับเปลี่ยนเมื่อเข้าสู่ระบบครั้งแรก) |
-| `MAX_UPLOAD_SIZE_MB` | `0` (ไม่จำกัด) | ขีดจำกัดการอัปโหลดต่อไฟล์เป็น MB อิมเมจมาพร้อม `0` ส่วนการสร้างจากซอร์สเริ่มต้นที่ 100 |
-| `MAX_BATCH_SIZE` | `0` (ไม่จำกัด) | จำนวนไฟล์สูงสุดต่อคำขอแบบชุด อิมเมจมาพร้อม `0` ส่วนการสร้างจากซอร์สเริ่มต้นที่ 100 |
-| `RATE_LIMIT_PER_MIN` | `1000` | คำขอ API ต่อนาทีต่อ IP (ตั้งเป็น 0 เพื่อปิด) |
-| `MAX_USERS` | `0` (ไม่จำกัด) | จำนวนบัญชีผู้ใช้สูงสุด |
-| `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | เพียร์ใดบ้างที่กำหนด IP ของไคลเอนต์ผ่าน `X-Forwarded-For` ได้ ค่าเริ่มต้นคือเครือข่ายส่วนตัวเท่านั้น |
-| `PUID` | `999` | รันด้วย UID นี้ (สำหรับสิทธิ์ของ bind mount) |
-| `PGID` | `999` | รันด้วย GID นี้ (สำหรับสิทธิ์ของ bind mount) |
-| `LOG_LEVEL` | `info` | ระดับความละเอียดของบันทึก: fatal, error, warn, info, debug, trace |
-| `CONCURRENT_JOBS` | `0` (อัตโนมัติ) | จำนวนงานประมวลผล AI แบบขนานสูงสุด |
-| `SESSION_DURATION_HOURS` | `168` | อายุเซสชันการเข้าสู่ระบบ (7 วัน) |
-| `CORS_ORIGIN` | (ว่าง) | รายการ origin ที่อนุญาต คั่นด้วยจุลภาค หรือเว้นว่างสำหรับ origin เดียวกัน |
+| [`AUTH_ENABLED`](/th/guide/configuration#env-auth-enabled) | `true` | เปิด/ปิดข้อกำหนดการเข้าสู่ระบบ |
+| [`DEFAULT_USERNAME`](/th/guide/configuration#env-default-username) | `admin` | ชื่อผู้ใช้ผู้ดูแลระบบเริ่มต้น |
+| [`DEFAULT_PASSWORD`](/th/guide/configuration#env-default-password) | `admin` | รหัสผ่านผู้ดูแลระบบเริ่มต้น (บังคับเปลี่ยนเมื่อเข้าสู่ระบบครั้งแรก) |
+| [`MAX_UPLOAD_SIZE_MB`](/th/guide/configuration#env-max-upload-size-mb) | `0` (ไม่จำกัด) | ขีดจำกัดการอัปโหลดต่อไฟล์เป็น MB อิมเมจมาพร้อม `0` ส่วนการสร้างจากซอร์สเริ่มต้นที่ 100 |
+| [`MAX_BATCH_SIZE`](/th/guide/configuration#env-max-batch-size) | `0` (ไม่จำกัด) | จำนวนไฟล์สูงสุดต่อคำขอแบบชุด อิมเมจมาพร้อม `0` ส่วนการสร้างจากซอร์สเริ่มต้นที่ 100 |
+| [`RATE_LIMIT_PER_MIN`](/th/guide/configuration#env-rate-limit-per-min) | `1000` | คำขอ API ต่อนาทีต่อ IP (ตั้งเป็น 0 เพื่อปิด) |
+| [`MAX_USERS`](/th/guide/configuration#env-max-users) | `0` (ไม่จำกัด) | จำนวนบัญชีผู้ใช้สูงสุด |
+| [`TRUST_PROXY`](/th/guide/configuration#env-trust-proxy) | `loopback,linklocal,uniquelocal` | เพียร์ใดบ้างที่กำหนด IP ของไคลเอนต์ผ่าน `X-Forwarded-For` ได้ ค่าเริ่มต้นคือเครือข่ายส่วนตัวเท่านั้น |
+| `PUID` | `999` | รันด้วย UID นี้ (สำหรับสิทธิ์ของ bind mount) ต้องใช้ระบบไฟล์รากที่เขียนได้ ดู [คู่มือความปลอดภัย](/th/guide/security#why-read-only-is-not-set) |
+| `PGID` | `999` | รันด้วย GID นี้ (สำหรับสิทธิ์ของ bind mount) ต้องใช้ระบบไฟล์รากที่เขียนได้ ดู [คู่มือความปลอดภัย](/th/guide/security#why-read-only-is-not-set) |
+| [`LOG_LEVEL`](/th/guide/configuration#env-log-level) | `info` | ระดับความละเอียดของบันทึก: fatal, error, warn, info, debug, trace |
+| [`CONCURRENT_JOBS`](/th/guide/configuration#env-concurrent-jobs) | `0` (อัตโนมัติ) | จำนวนงานประมวลผล AI แบบขนานสูงสุด |
+| [`SESSION_DURATION_HOURS`](/th/guide/configuration#env-session-duration-hours) | `168` | อายุเซสชันการเข้าสู่ระบบ (7 วัน) |
+| [`CORS_ORIGIN`](/th/guide/configuration#env-cors-origin) | (ว่าง) | รายการ origin ที่อนุญาต คั่นด้วยจุลภาค หรือเว้นว่างสำหรับ origin เดียวกัน |
 
 ### พร็อกซีขาออกและ CA ส่วนตัว {#outbound-proxy-and-private-ca}
 
@@ -519,6 +574,8 @@ services:
 ```
 
 เก็บข้อมูลรับรองของพร็อกซีไว้นอกไฟล์ Compose (เช่น ในไฟล์ `.env` ที่มีการป้องกันหรือ secret) อย่าปิดการตรวจสอบ TLS ดัชนี OCR ที่ลงนามไว้ใช้ยืนยันความถูกต้องของข้อมูลเมตาของรุ่น ขณะที่การตรวจสอบ TLS ตามปกติยังคงปกป้องการส่งข้อมูลและคำขอขาออกอื่นทั้งหมด
+
+หาก huggingface.co เองถูกบล็อกหรือถูกจำกัดความเร็ว และไม่ใช่กรณีที่ต้องใช้พร็อกซี ให้ชี้การดาวน์โหลด AI ไปยังมิเรอร์ของ Hugging Face ด้วย `HF_ENDPOINT` (ตัวอย่างเช่น `HF_ENDPOINT: https://hf-mirror.com`) ดู [การดาวน์โหลดผ่านมิเรอร์](/th/api/ai#downloading-through-a-mirror)
 
 ## การตรวจสอบสถานะ {#health-check}
 
@@ -578,7 +635,7 @@ server {
 
 ### การติดตั้งใต้ subpath {#subpath}
 
-หากต้องการให้บริการที่ `https://example.com/snapotter` ให้ตั้งค่า `BASE_PATH=/snapotter` ในสภาพแวดล้อมของคอนเทนเนอร์
+หากต้องการให้บริการที่ `https://example.com/snapotter` ให้ตั้งค่า [`BASE_PATH=/snapotter`](/th/guide/configuration#env-base-path) ในสภาพแวดล้อมของคอนเทนเนอร์
 SnapOtter แล้วรีสตาร์ท ไฟล์ Compose สำหรับ CPU และ GPU อย่างเป็นทางการ
 ยังรับ `BASE_PATH` จากเชลล์ของคุณหรือไฟล์ `.env` ของ Compose ได้ด้วย อิมเมจเดียวกัน
 ใช้ได้กับทุกเส้นทาง ไม่ต้องสร้างฟรอนต์เอนด์ใหม่
@@ -609,7 +666,7 @@ location /snapotter/ {
 ตัวอย่างนี้คงคำนำหน้าไว้ พร็อกซีที่ตัด `/snapotter` ก่อน
 ส่งต่อก็รองรับเช่นกัน การตรวจสอบสถานะภายในยังคงใช้
 `/api/v1/health` ได้ สำหรับ OIDC หรือ SAML ให้ตั้งค่า
-`EXTERNAL_URL=https://example.com/snapotter` และอัปเดต
+[`EXTERNAL_URL=https://example.com/snapotter`](/th/guide/oidc#env-external-url) และอัปเดต
 URL เรียกกลับของผู้ให้บริการระบุตัวตนให้มี `/snapotter/api/auth/oidc/callback` หรือ
 `/snapotter/api/auth/saml/callback` ตามลำดับ
 
@@ -720,7 +777,7 @@ Semantic-release กำหนดเวอร์ชันจากประวั
 
 ## การวิเคราะห์การใช้งาน {#analytics}
 
-SnapOtter มีการวิเคราะห์ผลิตภัณฑ์แบบไม่ระบุตัวตน (รูปแบบการใช้เครื่องมือ รายงานข้อผิดพลาด) เพื่อช่วยจับข้อบกพร่องและปรับปรุงฟีเจอร์ โดยเปิดไว้เป็นค่าเริ่มต้น ไฟล์ ชื่อไฟล์ และข้อมูลส่วนบุคคลของคุณจะไม่ถูกรวมอยู่ในนั้นเด็ดขาด SnapOtter ทำงานได้ตามปกติเมื่อปิดการวิเคราะห์
+SnapOtter มีการวิเคราะห์ผลิตภัณฑ์แบบไม่ระบุตัวตน (รูปแบบการใช้เครื่องมือ รายงานข้อผิดพลาด) เพื่อช่วยจับข้อบกพร่องและปรับปรุงฟีเจอร์ เปิดไว้โดยค่าเริ่มต้น และผู้ดูแลระบบปิดได้ในการตั้งค่า ไฟล์ ชื่อไฟล์ และข้อมูลส่วนบุคคลของคุณจะไม่ถูกรวมอยู่ในนั้นเด็ดขาด SnapOtter ทำงานได้ตามปกติเมื่อปิดการวิเคราะห์
 
 ### การปิดการวิเคราะห์ {#disabling-analytics}
 

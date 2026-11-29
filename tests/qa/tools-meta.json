@@ -384,6 +384,15 @@
     "isAI": false
   },
   {
+    "id": "optimize-svg",
+    "name": "Optimize SVG",
+    "modality": "image",
+    "route": "/image/optimize-svg",
+    "acceptedInputs": [".svg", ".svgz"],
+    "executionHint": "fast",
+    "isAI": false
+  },
+  {
     "id": "strip-metadata",
     "name": "Remove Image Metadata",
     "modality": "image",
@@ -1952,6 +1961,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -4750,6 +4760,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -4950,6 +4961,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -4971,6 +4983,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -5017,6 +5030,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -5038,6 +5052,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -5059,6 +5074,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -5080,6 +5096,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -5101,6 +5118,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -5122,6 +5140,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -5143,6 +5162,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -5164,6 +5184,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -5185,6 +5206,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -5206,6 +5228,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -5227,6 +5250,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -5248,6 +5272,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -5269,6 +5294,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -5290,6 +5316,7 @@
       ".opus",
       ".wma",
       ".aiff",
+      ".aif",
       ".amr",
       ".ac3"
     ],
@@ -5698,6 +5725,15 @@
     "modality": "file",
     "route": "/files/merge-csvs",
     "acceptedInputs": [".csv", ".tsv"],
+    "executionHint": "fast",
+    "isAI": false
+  },
+  {
+    "id": "merge-text",
+    "name": "Merge Text Files",
+    "modality": "file",
+    "route": "/files/merge-text",
+    "acceptedInputs": [".txt", ".md", ".markdown", ".csv", ".log"],
     "executionHint": "fast",
     "isAI": false
   },
@@ -6741,7 +6777,7 @@
     "name": "AIFF to MP3",
     "modality": "audio",
     "route": "/audio/aiff-to-mp3",
-    "acceptedInputs": [".aiff"],
+    "acceptedInputs": [".aiff", ".aif"],
     "executionHint": "fast",
     "isAI": false
   },
@@ -6750,7 +6786,7 @@
     "name": "AIFF to WAV",
     "modality": "audio",
     "route": "/audio/aiff-to-wav",
-    "acceptedInputs": [".aiff"],
+    "acceptedInputs": [".aiff", ".aif"],
     "executionHint": "fast",
     "isAI": false
   },
@@ -6759,7 +6795,7 @@
     "name": "AIFF to FLAC",
     "modality": "audio",
     "route": "/audio/aiff-to-flac",
-    "acceptedInputs": [".aiff"],
+    "acceptedInputs": [".aiff", ".aif"],
     "executionHint": "fast",
     "isAI": false
   },
@@ -6768,7 +6804,7 @@
     "name": "AIFF to OGG",
     "modality": "audio",
     "route": "/audio/aiff-to-ogg",
-    "acceptedInputs": [".aiff"],
+    "acceptedInputs": [".aiff", ".aif"],
     "executionHint": "fast",
     "isAI": false
   },
@@ -6777,7 +6813,43 @@
     "name": "AIFF to M4A",
     "modality": "audio",
     "route": "/audio/aiff-to-m4a",
-    "acceptedInputs": [".aiff"],
+    "acceptedInputs": [".aiff", ".aif"],
+    "executionHint": "fast",
+    "isAI": false
+  },
+  {
+    "id": "srt-to-vtt",
+    "name": "SRT to VTT",
+    "modality": "video",
+    "route": "/video/srt-to-vtt",
+    "acceptedInputs": [".srt"],
+    "executionHint": "fast",
+    "isAI": false
+  },
+  {
+    "id": "vtt-to-srt",
+    "name": "VTT to SRT",
+    "modality": "video",
+    "route": "/video/vtt-to-srt",
+    "acceptedInputs": [".vtt"],
+    "executionHint": "fast",
+    "isAI": false
+  },
+  {
+    "id": "ass-to-srt",
+    "name": "ASS to SRT",
+    "modality": "video",
+    "route": "/video/ass-to-srt",
+    "acceptedInputs": [".ass"],
+    "executionHint": "fast",
+    "isAI": false
+  },
+  {
+    "id": "srt-to-ass",
+    "name": "SRT to ASS",
+    "modality": "video",
+    "route": "/video/srt-to-ass",
+    "acceptedInputs": [".srt"],
     "executionHint": "fast",
     "isAI": false
   },
@@ -6788,6 +6860,42 @@
     "route": "/files/excel-to-csv",
     "acceptedInputs": [".xlsx", ".xls"],
     "executionHint": "long",
+    "isAI": false
+  },
+  {
+    "id": "otf-to-ttf",
+    "name": "OTF to TTF",
+    "modality": "file",
+    "route": "/files/otf-to-ttf",
+    "acceptedInputs": [".otf"],
+    "executionHint": "fast",
+    "isAI": false
+  },
+  {
+    "id": "woff-to-ttf",
+    "name": "WOFF to TTF",
+    "modality": "file",
+    "route": "/files/woff-to-ttf",
+    "acceptedInputs": [".woff"],
+    "executionHint": "fast",
+    "isAI": false
+  },
+  {
+    "id": "woff2-to-ttf",
+    "name": "WOFF2 to TTF",
+    "modality": "file",
+    "route": "/files/woff2-to-ttf",
+    "acceptedInputs": [".woff2"],
+    "executionHint": "fast",
+    "isAI": false
+  },
+  {
+    "id": "ttf-to-woff2",
+    "name": "TTF to WOFF2",
+    "modality": "file",
+    "route": "/files/ttf-to-woff2",
+    "acceptedInputs": [".ttf", ".otf"],
+    "executionHint": "fast",
     "isAI": false
   },
   {

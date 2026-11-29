@@ -1,8 +1,8 @@
 ---
 description: "Unterstützte Dateiformate über alle Modalitäten hinweg - 55+ Bild-Eingabeformate, Video, Audio, PDF und Dateiformate."
-i18n_source_hash: 35e91e8aceff
+i18n_source_hash: 501f5c3c6159
 i18n_provenance: human
-i18n_output_hash: 3b6d27434067
+i18n_output_hash: 9fea31cdf5be
 ---
 
 # Unterstützte Formate {#supported-formats}
@@ -75,7 +75,7 @@ SnapOtter unterstützt 55+ Bildformate für die Eingabe und 17 Formate für die 
 |--------|-----------|---------|-------|
 | JPEG 2000 | .jp2, .j2k, .j2c, .jpc, .jpf, .jpx | opj_decompress / ImageMagick | Digital Cinema, medizinische Bildgebung |
 | QOI | .qoi | Inline-TypeScript-Codec | Spieleentwicklung, eingebettete Systeme |
-| HEIC/HEIF | .heic, .heif | heif-convert / heif-dec | iPhone-Fotos |
+| HEIC/HEIF | .heic, .heif, .hif | heif-convert / heif-dec | Fotos von iPhone und Sony-Kameras |
 
 ### Legacy/System (4) {#legacy-system-4}
 
@@ -183,7 +183,7 @@ Audio wird ebenfalls von FFmpeg verarbeitet.
 | Ogg Vorbis | .ogg | Verlustbehaftet | Offenes Format |
 | Opus | .opus | Verlustbehaftet | Modern, geringe Latenz |
 | WMA | .wma | Verlustbehaftet | Windows Media Audio |
-| AIFF | .aiff | Unkomprimiert (PCM) | Apple unkomprimiert |
+| AIFF | .aiff, .aif | Unkomprimiert (PCM) | Apple unkomprimiert |
 | AMR | .amr | Verlustbehaftet | Sprache / Mobil |
 | AC-3 | .ac3 | Verlustbehaftet | Dolby Digital |
 

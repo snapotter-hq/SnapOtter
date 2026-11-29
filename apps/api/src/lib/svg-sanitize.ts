@@ -1,5 +1,16 @@
 import { gunzipSync } from "node:zlib";
+import {
+  MAX_RESIZE_OUTPUT_DIMENSION,
+  MAX_RESIZE_OUTPUT_PIXELS,
+  ToolInputError,
+  toolInputErrorCode,
+} from "@snapotter/shared";
 import { env } from "../config.js";
+import { type EmbeddedRasterType, readEmbeddedRasterSize } from "./embedded-raster.js";
+
+// Translated under errors.codes in every locale.
+const SVG_TOO_LARGE = "SVG_TOO_LARGE";
+const SVG_ENCODING_UNSUPPORTED = "SVG_ENCODING_UNSUPPORTED";
 
 /**
  * Characters that are XML syntax. A reference to one of them stays encoded:
@@ -49,7 +60,7 @@ function stripUntilStable(input: string, ...steps: Array<(s: string) => string>)
     for (const step of steps) out = step(out);
     if (out.length === before) return out;
   }
-  throw svgLimitError("SVG nesting is too deep to sanitize");
+  throw svgLimitError("SVG nesting is too deep to sanitize", SVG_TOO_LARGE);
 }
 
 /**
@@ -99,6 +110,229 @@ function stripTags(input: string, start: RegExp, when?: RegExp): string {
   return out + input.slice(pos);
 }
 
+const DANGEROUS_HREF = /((?:xlink:)?href)\s*=\s*(?:(["'])\s*)?(?:javascript|data|file|https?):/gi;
+const IMAGE_TAG = /^<(?:[A-Za-z_][\w.-]*:)?image[\t\n\f\r />]/;
+const ATTRIBUTE_SEPARATOR = /[\t\n\f\r ]/;
+// The whole attribute value, not a prefix: no MIME parameters, nothing after
+// the payload. `image/svg+xml` is left out because it can carry script.
+const RASTER_DATA_URI =
+  /^[\t\n\f\r ]*data:image\/(png|jpeg|gif|webp);base64,([A-Za-z0-9+/=\t\n\f\r ]*)$/i;
+
+/**
+ * True when the DANGEROUS_HREF match at `offset` in `tag` is a quoted `href`
+ * or `xlink:href` whose entire value is a base64 PNG, JPEG, GIF or WebP that
+ * really is that format and fits the remaining pixel budget, which it then
+ * spends. Each value scan stops at the next quote of the same kind, so scans
+ * for one quote kind never overlap.
+ */
+function keepRasterHref(
+  tag: string,
+  match: string,
+  offset: number,
+  quote: string | undefined,
+  budget: { pixels: number },
+): boolean {
+  if (!quote || !ATTRIBUTE_SEPARATOR.test(tag[offset - 1] ?? "")) return false;
+  const valueStart = offset + match.indexOf(quote) + 1;
+  const valueEnd = tag.indexOf(quote, valueStart);
+  if (valueEnd === -1) return false;
+  const raster = RASTER_DATA_URI.exec(tag.slice(valueStart, valueEnd));
+  if (!raster) return false;
+  const type = raster[1].toLowerCase() as EmbeddedRasterType;
+  const size = readEmbeddedRasterSize(type, Buffer.from(raster[2], "base64"));
+  if (!size || size.width < 1 || size.height < 1) return false;
+  if (size.width > MAX_RESIZE_OUTPUT_DIMENSION || size.height > MAX_RESIZE_OUTPUT_DIMENSION) {
+    return false;
+  }
+  const pixels = size.width * size.height;
+  if (pixels > budget.pixels) return false;
+  budget.pixels -= pixels;
+  return true;
+}
+
+function blockHrefSchemes(text: string, budget: { pixels: number } | null): string {
+  return text.replace(
+    DANGEROUS_HREF,
+    (match, name: string, quote: string | undefined, offset: number) =>
+      budget && keepRasterHref(text, match, offset, quote, budget)
+        ? match
+        : `${name}=${quote ?? ""}data:,`,
+  );
+}
+
+/**
+ * Index of the `>` that ends the tag opened at `lt`, or -1. Unlike stripTags
+ * this skips a `>` inside a quoted attribute value, the way XML and HTML
+ * parsers do, so `<a title=">" <image href=...>` reads as one <a> tag rather
+ * than an <a> followed by an <image>. A quote only opens a value right after
+ * `=`, as in HTML, where a stray quote elsewhere is a literal character.
+ */
+function tagEnd(input: string, lt: number): number {
+  if (input.startsWith("<!--", lt)) {
+    const close = input.indexOf("-->", lt + 4);
+    return close === -1 ? -1 : close + 2;
+  }
+  let afterEquals = false;
+  for (let i = lt + 1; i < input.length; i++) {
+    const ch = input[i];
+    if (ch === ">") return i;
+    if ((ch === '"' || ch === "'") && afterEquals) {
+      i = input.indexOf(ch, i + 1);
+      if (i === -1) return -1;
+      afterEquals = false;
+    } else if (ch === "=") {
+      afterEquals = true;
+    } else if (!ATTRIBUTE_SEPARATOR.test(ch)) {
+      afterEquals = false;
+    }
+  }
+  return -1;
+}
+
+/**
+ * Neutralize javascript:, data:, file: and http(s): in href / xlink:href,
+ * except a base64 raster on an <image> tag. Logos exported from design tools
+ * embed bitmaps that way, and blanking them left a hole in the render (#5101).
+ * Segments always start at a `<` and end at a `>`, and a DANGEROUS_HREF match
+ * never contains either, so splitting there finds exactly the matches a
+ * whole-document replace would; it only adds knowing which tag each sits in.
+ */
+function neutralizeHrefSchemes(input: string): string {
+  // Total pixels the embedded rasters of one SVG may declare. librsvg decodes
+  // every one at full size and keeps it for the render, so without a budget a
+  // couple of MB of small, highly compressed PNGs cost GBs of memory. Read here
+  // rather than at module load, where a partial mock of @snapotter/shared in a
+  // test that only imports this module transitively would throw.
+  const budget = { pixels: MAX_RESIZE_OUTPUT_PIXELS };
+  let out = "";
+  let pos = 0;
+  for (;;) {
+    const lt = input.indexOf("<", pos);
+    if (lt === -1) break;
+    const gt = tagEnd(input, lt);
+    if (gt === -1) break;
+    const tag = input.slice(lt, gt + 1);
+    out += blockHrefSchemes(input.slice(pos, lt), null);
+    out += blockHrefSchemes(tag, IMAGE_TAG.test(tag) ? budget : null);
+    pos = gt + 1;
+  }
+  return out + blockHrefSchemes(input.slice(pos), null);
+}
+
+/**
+ * The legacy handler pass: every `on*=` anywhere, whatever surrounds it. It
+ * has no tag boundaries to count markers against, and a marker per handler
+ * repeats the attribute name (#5332). A space stands in for each handler
+ * instead: dropping it outright could join a `<` before it to the text after
+ * it and make a new tag name.
+ */
+function stripHandlersEverywhere(input: string): string {
+  return input.replace(/\bon\w+\s*=\s*["'][^"']*["']/gi, " ").replace(/\bon\w+\s*=\s*\S+/gi, " ");
+}
+
+// The patterns below follow the HTML tokenizer's tag states rather than XML's,
+// because HTML is the more lenient reader: an output an HTML parser could see
+// a handler in must not keep one. Whitespace is HTML's set, not `\s`, so a
+// character like U+00A0 that HTML reads as part of a name is read that way here.
+const TAG_START = /^<\/?[A-Za-z_:]/;
+const TAG_NAME = /<\/?[^\t\n\f\r />]*/y;
+const TAG_SEPARATORS = /[\t\n\f\r /]*/y;
+// The first character of an attribute name may be `=` or a quote, as in HTML.
+const ATTR_NAME = /[^\t\n\f\r />][^\t\n\f\r />=]*/y;
+const ATTR_EQUALS = /[\t\n\f\r ]*=[\t\n\f\r ]*/y;
+const UNQUOTED_VALUE = /[^\t\n\f\r >]*/y;
+const HANDLER_NAME = /\bon\w+$/i;
+
+function matchAt(pattern: RegExp, input: string, pos: number): string {
+  pattern.lastIndex = pos;
+  return pattern.exec(input)?.[0] ?? "";
+}
+
+/**
+ * Replace the event-handler attributes of one tag. `seg` runs from a `<`
+ * that opens a tag to just before the next `<`, so a quoted value or a tag
+ * that does not end inside it is one the readers may disagree about: that
+ * returns null and the caller falls back to the legacy pass. What follows
+ * the tag's `>` is text and is kept as is.
+ */
+function stripTagHandlers(seg: string): string | null {
+  let pos = matchAt(TAG_NAME, seg, 0).length;
+  const parts = [seg.slice(0, pos)];
+  let markerSlot = -1;
+  let markerSep = "";
+  let nameTaken = false;
+  for (;;) {
+    const sep = matchAt(TAG_SEPARATORS, seg, pos);
+    pos += sep.length;
+    if (pos >= seg.length) return null;
+    if (seg[pos] === ">") {
+      // A tag that already has a data-removed attribute gets no marker: a
+      // repeated attribute is not well-formed XML (#5326).
+      if (markerSlot !== -1 && !nameTaken) parts[markerSlot] = markerSep + 'data-removed=""';
+      return parts.join("") + sep + seg.slice(pos);
+    }
+
+    const start = pos;
+    const name = matchAt(ATTR_NAME, seg, pos);
+    pos += name.length;
+    const equals = matchAt(ATTR_EQUALS, seg, pos);
+    if (equals) {
+      pos += equals.length;
+      const quote = seg[pos];
+      if (quote === '"' || quote === "'") {
+        const close = seg.indexOf(quote, pos + 1);
+        if (close === -1) return null;
+        pos = close + 1;
+      } else {
+        pos += matchAt(UNQUOTED_VALUE, seg, pos).length;
+      }
+    }
+    if (equals && HANDLER_NAME.test(name)) {
+      // One marker per tag: a repeated attribute is not well-formed XML (#5162).
+      // A handler after the first goes with the separator in front of it.
+      if (markerSlot !== -1) continue;
+      markerSlot = parts.length;
+      markerSep = sep;
+      parts.push("");
+    } else {
+      if (name.toLowerCase() === "data-removed") nameTaken = true;
+      parts.push(sep + seg.slice(start, pos));
+    }
+  }
+}
+
+/**
+ * Neutralize event-handler attributes (onload, onclick, ...), name and value
+ * both, so no residual payload survives. Only attribute positions inside a
+ * tag count: `on*=` in a quoted value or in text is content, and rewriting it
+ * broke well-formed files (#5122). Anything that isn't plainly a tag (a
+ * comment, a processing instruction, a non-ASCII element name) gets the
+ * legacy pass. XML can't carry a raw `<` inside a tag and HTML reads these
+ * as text or comments, so the scan picks up again at the next `<`. The rest
+ * of the file gets the legacy pass once a tag or value runs past the next
+ * `<`, since from there an HTML and an XML reader can disagree about what is
+ * a value.
+ */
+function stripEventHandlers(input: string): string {
+  let pos = input.indexOf("<");
+  if (pos === -1) return input;
+  let out = input.slice(0, pos);
+  while (pos < input.length) {
+    const next = input.indexOf("<", pos + 1);
+    const end = next === -1 ? input.length : next;
+    const seg = input.slice(pos, end);
+    if (TAG_START.test(seg)) {
+      const stripped = stripTagHandlers(seg);
+      if (stripped === null) return out + stripHandlersEverywhere(input.slice(pos));
+      out += stripped;
+    } else {
+      out += stripHandlersEverywhere(seg);
+    }
+    pos = end;
+  }
+  return out;
+}
+
 /** Count matches of a `g` regex, stopping once the count passes `limit`. */
 function countMatches(input: string, pattern: RegExp, limit: number): number {
   pattern.lastIndex = 0;
@@ -127,25 +361,60 @@ const DOCTYPE_PATTERN = new RegExp(DOCTYPE_SOURCE, "gi");
 const MAX_SVG_ELEMENTS = 5_000;
 
 /**
- * A rejection of an SVG that is too large or too complex to sanitize. It
- * carries statusCode 400 so the HTTP error handler returns the reason as a
- * 4xx (not a generic 500) and skips Sentry. The BullMQ worker classifies by
- * error name, not statusCode, so its handling of a rejected tool input is
- * unchanged. Callers therefore let sanitizeSvg throw and get a clean 400 with
- * a message the user can act on, rather than a swallowed generic error.
+ * A rejection of an SVG that is too large or too complex to sanitize. It is a
+ * ToolInputError (statusCode 400), so the HTTP error handler returns the reason
+ * as a 4xx (not a generic 500) and skips Sentry, and the BullMQ worker keeps
+ * its `code` on the failed job. The message stays English for API clients; the
+ * `code` is what the web app translates from `errors.codes`.
  */
-function svgLimitError(message: string): Error & { statusCode: number } {
-  const err = new Error(message) as Error & { statusCode: number };
-  err.statusCode = 400;
-  return err;
+function svgLimitError(message: string, code: string): ToolInputError {
+  return new ToolInputError(message, { code });
 }
+
+/** The `code` field of a client SVG rejection, or nothing for gzip faults that have none. */
+export function svgClientErrorFields(err: unknown): { code?: string } {
+  const code = toolInputErrorCode(err);
+  return code ? { code } : {};
+}
+
+const XML_DECLARATION = /<\?xml([^?>]*)/gi;
+const ENCODING_KEYWORD = /encoding/gi;
+const UTF8_ENCODING = /encoding\s*=\s*(["'])(?:utf-?8|us-ascii|ascii)\1/iy;
+const EBCDIC_XML_START = Buffer.from([0x4c, 0x6f, 0xa7, 0x94]);
+
+/**
+ * True unless `bytes` (and `text`, the same bytes read as UTF-8) is UTF-8 by
+ * every signal an XML parser uses to pick an encoding: a byte order mark, the
+ * first four bytes (a NUL there means UTF-16 or UTF-32), and the `encoding`
+ * of an XML declaration. This module reads everything as UTF-8, so under any
+ * other encoding the text it checks is not the text a renderer reads. Every
+ * `encoding` inside every `<?xml` counts, not just a well-formed declaration
+ * at the start, which is more than any parser honours. Each declaration scan
+ * stops at the next `?` or `>`, so the scans never overlap.
+ */
+function declaresOtherEncoding(bytes: Buffer, text: string): boolean {
+  const head = bytes.subarray(0, 4);
+  if ((head[0] === 0xfe && head[1] === 0xff) || (head[0] === 0xff && head[1] === 0xfe)) return true;
+  if (head.includes(0) || head.equals(EBCDIC_XML_START)) return true;
+  for (const [, declaration] of text.matchAll(XML_DECLARATION)) {
+    for (const { index } of declaration.matchAll(ENCODING_KEYWORD)) {
+      UTF8_ENCODING.lastIndex = index;
+      if (!UTF8_ENCODING.test(declaration)) return true;
+    }
+  }
+  return false;
+}
+
+const ENCODING_MESSAGE = "SVG must be encoded as UTF-8. Save it as UTF-8 and try again.";
 
 export function sanitizeSvg(buffer: Buffer): Buffer {
   const maxSvgSize = env.MAX_SVG_SIZE_MB > 0 ? env.MAX_SVG_SIZE_MB * 1024 * 1024 : Infinity;
   if (buffer.length > maxSvgSize) {
-    throw svgLimitError(`SVG exceeds maximum size of ${env.MAX_SVG_SIZE_MB}MB`);
+    throw svgLimitError(`SVG exceeds maximum size of ${env.MAX_SVG_SIZE_MB}MB`, SVG_TOO_LARGE);
   }
   let svg = buffer.toString("utf-8");
+  if (declaresOtherEncoding(buffer, svg))
+    throw svgLimitError(ENCODING_MESSAGE, SVG_ENCODING_UNSUPPORTED);
 
   // ── Pre-processing: strip CDATA sections and decode numeric entities ──
   // CDATA sections can hide script content from regex-based checks.
@@ -161,7 +430,7 @@ export function sanitizeSvg(buffer: Buffer): Buffer {
   // An opening counts whether or not a `>` ever closes it: unterminated
   // openings are exactly what makes the later passes expensive.
   if (countMatches(svg, /<[A-Za-z_]/g, MAX_SVG_ELEMENTS) > MAX_SVG_ELEMENTS) {
-    throw svgLimitError(`SVG exceeds maximum element count of ${MAX_SVG_ELEMENTS}`);
+    throw svgLimitError(`SVG exceeds maximum element count of ${MAX_SVG_ELEMENTS}`, SVG_TOO_LARGE);
   }
 
   // ── Pre-processing: normalize whitespace/null bytes inside href values ──
@@ -182,7 +451,7 @@ export function sanitizeSvg(buffer: Buffer): Buffer {
   // the input), and repeating until stable stops a DOCTYPE that only forms once
   // an inner one is removed (`<!DOC<!DOCTYPE x>TYPE ...>`).
   if (countMatches(svg, /<!DOCTYPE\b/gi, 1) > 1) {
-    throw svgLimitError("SVG contains more than one DOCTYPE");
+    throw svgLimitError("SVG contains more than one DOCTYPE", SVG_TOO_LARGE);
   }
   svg = stripUntilStable(svg, (s) => s.replace(DOCTYPE_PATTERN, ""));
   // Remove XML processing instructions except <?xml version...?>
@@ -229,17 +498,17 @@ export function sanitizeSvg(buffer: Buffer): Buffer {
     );
   }
 
-  // Remove event handlers (onload, onclick, onerror, etc.)
-  // Replace both the attribute name and its value to prevent residual payloads.
-  svg = svg.replace(/\bon\w+\s*=\s*["'][^"']*["']/gi, 'data-removed=""');
-  svg = svg.replace(/\bon\w+\s*=\s*\S+/gi, 'data-removed=""');
-
   // ── Block <use> with external href (before generic href blocking) ──
   // `href` also matches the tail of `xlink:href`.
   svg = stripTags(svg, /<use\b/i, /href\s*=\s*["']https?:\/\//i);
 
   // ── Block <feImage> with external href (SSRF via SVG filter) ──
   svg = stripTags(svg, /<feImage\b/i, /href\s*=\s*["'](?:https?:\/\/|file:|data:)/i);
+
+  // After every pass that removes markup: cutting a tag out can join the
+  // text on either side into one tag, and what the handler pass left as
+  // text must stay text.
+  svg = stripEventHandlers(svg);
 
   // ── Block dangerous URI schemes in href / xlink:href ──
   // One pass covers javascript:, data:, file:, and http(s): on both `href` and
@@ -249,11 +518,8 @@ export function sanitizeSvg(buffer: Buffer): Buffer {
   // so the neutralized attribute stays well-formed: writing a fixed `"` here
   // left `href='...` unbalanced (#5056). Durable follow-up: replace this regex
   // sanitizer with an XML parse + allowlist, which is the real fix for regex
-  // whack-a-mole.
-  svg = svg.replace(
-    /((?:xlink:)?href)\s*=\s*(?:(["'])\s*)?(?:javascript|data|file|https?):/gi,
-    "$1=$2data:,",
-  );
+  // whack-a-mole. The one exception is a base64 raster on <image> (#5101).
+  svg = neutralizeHrefSchemes(svg);
 
   // ── Block dangerous schemes in url() values ──
   // Keep the url()'s own quote, if any. Inserting one broke the enclosing
@@ -269,7 +535,12 @@ export function sanitizeSvg(buffer: Buffer): Buffer {
     "url($1data:,",
   );
 
-  return Buffer.from(svg, "utf-8");
+  // Removing markup can join a declaration together or move other bytes to
+  // the front, so the output gets the same check as the input.
+  const out = Buffer.from(svg, "utf-8");
+  if (declaresOtherEncoding(out, svg))
+    throw svgLimitError(ENCODING_MESSAGE, SVG_ENCODING_UNSUPPORTED);
+  return out;
 }
 
 const MAX_SVGZ_DECOMPRESSED_SIZE = 50 * 1024 * 1024;
@@ -341,18 +612,61 @@ export const SVG_SNIFF_BYTES = 4096;
  * substring instead would both miss a payload SVG whose first construct is a
  * DOCTYPE and misfire on an HTML document that merely embeds an inline `<svg>`.
  */
+function isXmlWhitespaceByte(byte: number): boolean {
+  return byte === 0x20 || byte === 0x09 || byte === 0x0a || byte === 0x0d || byte === 0x0c;
+}
+
+/**
+ * Skips leading comments by byte search. The 4 KiB window cannot hold a long
+ * comment, so a comment-padded SVG would otherwise hide its root element.
+ */
+const COMMENT_OPEN = Buffer.from("<!--");
+const COMMENT_CLOSE = Buffer.from("-->");
+const PI_OPEN = Buffer.from("<?");
+const PI_CLOSE = Buffer.from("?>");
+const DOCTYPE_OPEN = Buffer.from("<!DOCTYPE", "latin1");
+const DOCTYPE_AT_START = new RegExp(`^${DOCTYPE_SOURCE}`, "i");
+
+/**
+ * Skips the prolog items that may sit before the root element: comments,
+ * processing instructions, DOCTYPE declarations, and whitespace, in any order
+ * and any number. A run of comments alone is not enough, since a DOCTYPE
+ * between two long comments would otherwise hide the root from the sniff.
+ */
+function skipProlog(buffer: Buffer, start: number): number {
+  let pos = start;
+  for (;;) {
+    const before = pos;
+    if (buffer.subarray(pos, pos + COMMENT_OPEN.length).equals(COMMENT_OPEN)) {
+      const end = buffer.indexOf(COMMENT_CLOSE, pos + COMMENT_OPEN.length);
+      if (end === -1) return pos;
+      pos = end + COMMENT_CLOSE.length;
+    } else if (buffer.subarray(pos, pos + PI_OPEN.length).equals(PI_OPEN)) {
+      const end = buffer.indexOf(PI_CLOSE, pos + PI_OPEN.length);
+      if (end === -1) return pos;
+      pos = end + PI_CLOSE.length;
+    } else if (
+      buffer
+        .subarray(pos, pos + DOCTYPE_OPEN.length)
+        .toString("latin1")
+        .toUpperCase() === "<!DOCTYPE"
+    ) {
+      // latin1 maps one byte to one character, so a match length is a byte count.
+      const match = DOCTYPE_AT_START.exec(buffer.subarray(pos).toString("latin1"));
+      if (!match) return pos;
+      pos += match[0].length;
+    }
+    while (pos < buffer.length && isXmlWhitespaceByte(buffer[pos])) pos++;
+    if (pos === before) return pos;
+  }
+}
+
 export function isSvgBuffer(buffer: Buffer): boolean {
   let start = 0;
-  while (
-    start < buffer.length &&
-    (buffer[start] === 0x20 ||
-      buffer[start] === 0x09 ||
-      buffer[start] === 0x0a ||
-      buffer[start] === 0x0d ||
-      buffer[start] === 0x0c)
-  ) {
+  while (start < buffer.length && isXmlWhitespaceByte(buffer[start])) {
     start++;
   }
+  start = skipProlog(buffer, start);
   let head = buffer
     .subarray(start, start + SVG_SNIFF_BYTES)
     .toString("utf-8")

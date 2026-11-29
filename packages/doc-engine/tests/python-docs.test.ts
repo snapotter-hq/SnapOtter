@@ -323,6 +323,31 @@ describe("pdfTextPy", () => {
     ).resolves.toEqual({ chars: 52, hasText: true, pages: 3, emptyPages: 1, unreadablePages: 1 });
   });
 
+  it("passes the partly unreadable page count through (#4947)", async () => {
+    runDocsScript.mockResolvedValueOnce(
+      '{"chars": 52, "hasText": true, "pages": 3, "emptyPages": 0, "unreadablePages": 0, "partlyUnreadablePages": 2}',
+    );
+    await expect(
+      import("../src/python-docs.js").then((m) => m.pdfTextPy("/in.pdf", "/out.txt")),
+    ).resolves.toEqual({
+      chars: 52,
+      hasText: true,
+      pages: 3,
+      emptyPages: 0,
+      unreadablePages: 0,
+      partlyUnreadablePages: 2,
+    });
+  });
+
+  it("keeps the page counts when a #954-era sidecar sends no partly unreadable count", async () => {
+    runDocsScript.mockResolvedValueOnce(
+      '{"chars": 52, "hasText": true, "pages": 3, "emptyPages": 0, "unreadablePages": 1, "partlyUnreadablePages": "2"}',
+    );
+    await expect(
+      import("../src/python-docs.js").then((m) => m.pdfTextPy("/in.pdf", "/out.txt")),
+    ).resolves.toEqual({ chars: 52, hasText: true, pages: 3, emptyPages: 0, unreadablePages: 1 });
+  });
+
   it("leaves the per-page counts off when an older sidecar omits or garbles them", async () => {
     runDocsScript.mockResolvedValueOnce('{"chars": 9, "hasText": true, "pages": "3"}');
     await expect(
@@ -556,12 +581,19 @@ describe("pdfMetadataSetPy", () => {
 describe("pdfMetadataStripPy", () => {
   it("calls doc_metadata mode:strip and returns what was removed", async () => {
     runDocsScript.mockResolvedValueOnce(
-      '{"ok": true, "removed": ["Author", "Creator"], "xmpRemoved": true, "pdfa": "2B"}',
+      '{"ok": true, "removed": ["Author", "Creator"], "xmpRemoved": true, "pdfa": "2B", "objectXmpRemoved": 3, "pieceInfoRemoved": 1, "attachmentsRemoved": 2}',
     );
     const result = await import("../src/python-docs.js").then((m) =>
       m.pdfMetadataStripPy("/in.pdf", "/out.pdf", { Title: "Public" }),
     );
-    expect(result).toEqual({ removed: ["Author", "Creator"], xmpRemoved: true, pdfa: "2B" });
+    expect(result).toEqual({
+      removed: ["Author", "Creator"],
+      xmpRemoved: true,
+      pdfa: "2B",
+      objectXmpRemoved: 3,
+      pieceInfoRemoved: 1,
+      attachmentsRemoved: 2,
+    });
     expect(firstCall()).toEqual([
       "doc_metadata",
       { path: "/in.pdf", out: "/out.pdf", mode: "strip", metadata: { Title: "Public" } },
@@ -569,12 +601,19 @@ describe("pdfMetadataStripPy", () => {
     ]);
   });
 
-  it("normalizes a missing PDF/A level and XMP flag", async () => {
+  it("normalizes a missing PDF/A level, XMP flag and object and attachment counts", async () => {
     runDocsScript.mockResolvedValueOnce('{"ok": true, "removed": [], "pdfa": ""}');
     const result = await import("../src/python-docs.js").then((m) =>
       m.pdfMetadataStripPy("/in.pdf", "/out.pdf", {}),
     );
-    expect(result).toEqual({ removed: [], xmpRemoved: false, pdfa: null });
+    expect(result).toEqual({
+      removed: [],
+      xmpRemoved: false,
+      pdfa: null,
+      objectXmpRemoved: 0,
+      pieceInfoRemoved: 0,
+      attachmentsRemoved: 0,
+    });
   });
 
   it("throws the reported error", async () => {
@@ -589,6 +628,18 @@ describe("pdfMetadataStripPy", () => {
     await expect(
       import("../src/python-docs.js").then((m) => m.pdfMetadataStripPy("/in.pdf", "/out.pdf", {})),
     ).rejects.toThrow("doc_metadata strip failed:");
+  });
+
+  it("passes removeAttachments to the script only when set", async () => {
+    runDocsScript.mockResolvedValueOnce('{"ok": true, "removed": []}');
+    await import("../src/python-docs.js").then((m) =>
+      m.pdfMetadataStripPy("/in.pdf", "/out.pdf", {}, { removeAttachments: true }),
+    );
+    expect(firstCall()).toEqual([
+      "doc_metadata",
+      { path: "/in.pdf", out: "/out.pdf", mode: "strip", metadata: {}, removeAttachments: true },
+      undefined,
+    ]);
   });
 
   it("forwards signal and timeoutMs to runDocsScript when provided", async () => {

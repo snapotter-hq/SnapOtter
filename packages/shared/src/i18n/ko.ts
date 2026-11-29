@@ -178,12 +178,6 @@ export const ko: TranslationKeys = {
     discoverySourceLabel: "SnapOtter를 어떻게 알게 되셨나요?",
     optionalHint: "(선택 사항)",
     continueLabel: "계속",
-    analyticsConsentTitle: "익명 사용 통계와 오류 보고서를 보낼까요?",
-    analyticsConsentBody: "파일은 절대 전송되지 않습니다. 나중에 설정에서 변경할 수 있습니다.",
-    analyticsConsentLearnMore: "전송되는 정보 보기",
-    analyticsConsentYes: "보내기",
-    analyticsConsentNo: "보내지 않기",
-    analyticsConsentSaveFailed: "선택을 저장하지 못했습니다. 다시 시도해 주세요.",
   },
   categories: {
     essentials: "기본 도구",
@@ -674,9 +668,41 @@ export const ko: TranslationKeys = {
       name: "AIFF을(를) M4A(으)로",
       description: "AIFF을(를) M4A(으)로 온라인 변환. 빠르고 무료이며 비공개입니다.",
     },
+    "srt-to-vtt": {
+      name: "SRT을(를) VTT(으)로",
+      description: "SRT을(를) VTT(으)로 온라인 변환. 빠르고 무료이며 비공개입니다.",
+    },
+    "vtt-to-srt": {
+      name: "VTT을(를) SRT(으)로",
+      description: "VTT을(를) SRT(으)로 온라인 변환. 빠르고 무료이며 비공개입니다.",
+    },
+    "ass-to-srt": {
+      name: "ASS을(를) SRT(으)로",
+      description: "ASS을(를) SRT(으)로 온라인 변환. 빠르고 무료이며 비공개입니다.",
+    },
+    "srt-to-ass": {
+      name: "SRT을(를) ASS(으)로",
+      description: "SRT을(를) ASS(으)로 온라인 변환. 빠르고 무료이며 비공개입니다.",
+    },
     "excel-to-csv": {
       name: "Excel을(를) CSV(으)로",
       description: "Excel을(를) CSV(으)로 온라인 변환. 빠르고 무료이며 비공개입니다.",
+    },
+    "otf-to-ttf": {
+      name: "OTF을(를) TTF(으)로",
+      description: "OTF을(를) TTF(으)로 온라인 변환. 빠르고 무료이며 비공개입니다.",
+    },
+    "woff-to-ttf": {
+      name: "WOFF을(를) TTF(으)로",
+      description: "WOFF을(를) TTF(으)로 온라인 변환. 빠르고 무료이며 비공개입니다.",
+    },
+    "woff2-to-ttf": {
+      name: "WOFF2을(를) TTF(으)로",
+      description: "WOFF2을(를) TTF(으)로 온라인 변환. 빠르고 무료이며 비공개입니다.",
+    },
+    "ttf-to-woff2": {
+      name: "TTF을(를) WOFF2(으)로",
+      description: "TTF을(를) WOFF2(으)로 온라인 변환. 빠르고 무료이며 비공개입니다.",
     },
     // END conversion-presets
     resize: {
@@ -710,6 +736,10 @@ export const ko: TranslationKeys = {
     "optimize-for-web": {
       name: "웹 최적화",
       description: "포맷 변환, 품질 조절, 실시간 미리보기로 웹용 이미지 최적화",
+    },
+    "optimize-svg": {
+      name: "SVG 최적화",
+      description: "svgo로 SVG 코드를 축소하고 결과를 벡터 SVG로 유지",
     },
     "strip-metadata": {
       name: "이미지 메타데이터 제거",
@@ -1043,7 +1073,7 @@ export const ko: TranslationKeys = {
     },
     "extract-subtitles": {
       name: "자막 추출",
-      description: "동영상에서 자막 트랙을 SRT 파일로 추출",
+      description: "동영상에서 자막 트랙을 SRT, WebVTT 또는 ASS 파일로 추출",
     },
     "convert-subtitles": {
       name: "자막 변환",
@@ -1224,7 +1254,7 @@ export const ko: TranslationKeys = {
     },
     "crop-pdf": {
       name: "PDF 크롭",
-      description: "균일한 여백으로 모든 페이지 크롭",
+      description: "여백 또는 영역으로 페이지 크롭",
     },
     "resize-pdf-pages": {
       name: "PDF 페이지 크기 조정",
@@ -1631,6 +1661,16 @@ export const ko: TranslationKeys = {
       larger: "{percent}% 증가",
       submit: "처리 후 다운로드",
       submitBatch: "처리 후 다운로드 ({count}개 파일)",
+      progressLabel: "최적화 중",
+    },
+    "optimize-svg": {
+      precision: "소수점 정밀도",
+      precisionHint: "좌표에 남길 소수점 자릿수입니다. 자릿수가 적을수록 파일이 작아집니다.",
+      removeMetadata: "주석 및 메타데이터 제거",
+      multipass: "여러 번 패스 실행",
+      pretty: "출력 보기 좋게 정렬",
+      submit: "SVG 최적화",
+      submitBatch: "SVG 최적화 ({count}개 파일)",
       progressLabel: "최적화 중",
     },
     "strip-metadata": {
@@ -2634,6 +2674,12 @@ export const ko: TranslationKeys = {
       progressLabel: "텍스트 오버레이 추가 중",
       download: "다운로드",
       defaultText: "여기에 텍스트 입력",
+      previewImage: "이미지 미리보기",
+      boxLabel: "텍스트 상자입니다. 드래그하여 이동하거나 화살표 키를 사용하세요.",
+      dragHint:
+        "상자를 드래그하여 텍스트 위치를 정하세요. 상자는 대략적인 위치이며, 다운로드 파일은 서버에서 생성됩니다.",
+      batchPositionHint:
+        "위와 아래는 파일마다 따로 적용되므로 드래그할 상자가 표시되지 않습니다. 상자를 다시 표시하려면 사용자 지정을 선택하세요.",
     },
     compose: {
       screen: "화면용",
@@ -3498,9 +3544,10 @@ export const ko: TranslationKeys = {
       endsHint: "각 파일의 앞과 뒤에서 지정한 만큼 삭제합니다.",
       timeFormatHint: "초, MM:SS 또는 HH:MM:SS 형식으로 입력하세요.",
       nothingToCut: "적어도 한쪽 끝에 자를 시간을 입력하세요",
+      windowTooShort: "시작과 끝 사이를 0.1초 이상으로 두세요",
       start: "시작",
       end: "끝",
-      precise: "프레임 정밀 (재인코딩)",
+      precise: "정확한 끝 프레임 (클립 전체 재인코딩)",
       submit: "트리밍",
       submitBatch: "트리밍 ({count}개 파일)",
       progressLabel: "트리밍 중",
@@ -3691,6 +3738,7 @@ export const ko: TranslationKeys = {
       progressLabel: "자막 삽입 중",
     },
     "extract-subtitles": {
+      format: "출력 형식",
       submit: "자막 추출",
       submitBatch: "자막 추출 ({count}개 파일)",
       progressLabel: "자막 추출 중",
@@ -3749,6 +3797,7 @@ export const ko: TranslationKeys = {
       endsHint: "각 파일의 앞과 뒤에서 지정한 만큼 삭제합니다.",
       timeFormatHint: "초, MM:SS 또는 HH:MM:SS 형식으로 입력하세요.",
       nothingToCut: "적어도 한쪽 끝에 자를 시간을 입력하세요",
+      windowTooShort: "시작과 끝 사이를 0.1초 이상으로 두세요",
       start: "시작",
       end: "끝",
       submit: "트리밍",
@@ -4033,6 +4082,20 @@ export const ko: TranslationKeys = {
     },
     "crop-pdf": {
       margin: "여백(포인트)",
+      mode: "크롭 방식",
+      modeUniform: "모든 가장자리에 같은 여백",
+      modeSides: "가장자리별 여백",
+      modeRegion: "영역",
+      top: "위(포인트)",
+      right: "오른쪽(포인트)",
+      bottom: "아래(포인트)",
+      left: "왼쪽(포인트)",
+      x: "왼쪽에서(포인트)",
+      y: "위에서(포인트)",
+      width: "너비(포인트)",
+      height: "높이(포인트)",
+      regionHint:
+        "각 페이지의 왼쪽 위 모서리부터 측정합니다. 4x6인치 라벨은 288 x 432포인트입니다.",
       submit: "자르기",
       submitBatch: "자르기 ({count}개 파일)",
       progressLabel: "자르는 중",
@@ -4158,6 +4221,8 @@ export const ko: TranslationKeys = {
       runOcr: "이 PDF에 OCR 실행",
       unreadablePages:
         "{total}페이지 중 {count}페이지에 읽을 수 있는 텍스트 레이어가 없어 .txt의 해당 부분이 깨져 보일 수 있습니다. OCR로 이 페이지들을 읽을 수 있습니다.",
+      partlyUnreadablePages:
+        "{total}페이지 중 {count}페이지에서 일부 텍스트가 읽을 수 있는 문자로 매핑되지 않는 글꼴로 되어 있어 .txt에서 해당 줄이 깨져 보일 수 있습니다. OCR로 읽을 수 있습니다.",
     },
     "pdf-to-markdown": {
       submit: "Markdown으로 변환",
@@ -4180,6 +4245,9 @@ export const ko: TranslationKeys = {
       stripAll: "문서 메타데이터 제거",
       stripAllHint:
         "아래 항목을 쓰기 전에 날짜, Creator, Producer, 사용자 지정 필드, XMP를 지웁니다. PDF/A 파일은 규격 준수가 해제됩니다.",
+      removeAttachments: "첨부 파일도 제거",
+      removeAttachmentsHint:
+        "포함된 파일과 파일 첨부 주석을 삭제합니다. 전자 세금계산서(ZUGFeRD, Factur-X)와 PDF/A-3 파일은 첨부 데이터를 잃습니다.",
       title: "제목",
       author: "저자",
       subject: "주제",
@@ -4386,6 +4454,7 @@ export const ko: TranslationKeys = {
     applyAndDownload: "적용 및 다운로드",
     andMore: "외 {count}개",
     importFromFiles: "파일에서 가져오기",
+    installedReady: "{tool} 준비가 완료되었습니다. 파일을 놓아 시작하세요.",
     saveToFiles: "파일에 저장",
     savedToFiles: "파일에 저장됨",
     resultExpired: "이 결과는 만료되었습니다. 도구를 다시 실행하세요.",
@@ -5176,7 +5245,7 @@ export const ko: TranslationKeys = {
     privacy: {
       title: "개인정보",
       description:
-        "익명 제품 분석은 SnapOtter 개선에 도움이 됩니다. 관리자가 전체 인스턴스에 대해 설정합니다.",
+        "익명 제품 분석은 SnapOtter 개선에 도움이 됩니다. 기본적으로 켜져 있으며 관리자가 전체 인스턴스에 대해 설정합니다.",
       analyticsLabel: "익명 제품 분석",
       analyticsDescription:
         "익명 사용 데이터(실행된 도구, 소요 시간, 오류 코드)와 충돌 보고서를 공유합니다. IP 주소나 계정 정보는 포함되지 않습니다. 파일 이름, 파일 내용, OCR 결과, 이미지 메타데이터, 문서 텍스트는 절대 수집하지 않습니다. 모두 중단하려면 이 옵션을 끄세요.",
@@ -5504,6 +5573,7 @@ export const ko: TranslationKeys = {
       description: "고급 파일 처리를 위한 AI 모델 번들을 관리합니다.",
       installAll: "모두 설치",
       diskUsage: "디스크 사용량: {size}",
+      readyTools: "바로 사용해 보기:",
       statusStale: "번들 상태를 새로 고치지 못했습니다. 아래 목록이 최신이 아닐 수 있습니다.",
       sizeOnDisk: "디스크에 {size}",
       installed: "설치됨",
@@ -5562,6 +5632,10 @@ export const ko: TranslationKeys = {
     password: "비밀번호",
     loginButton: "로그인",
     loggingIn: "로그인 중...",
+    forgotPassword: "비밀번호를 잊으셨나요?",
+    forgotPasswordHelp:
+      "관리자에게 설정 > 멤버에서 재설정을 요청하세요. 관리자가 본인뿐이라면 서버에서 다음을 실행하세요:",
+    forgotPasswordGuide: "계정 복구 가이드",
     invalidCredentials: "사용자명 또는 비밀번호가 올바르지 않습니다",
     connectionError: "연결 오류",
     signInWith: "{provider}(으)로 로그인",
@@ -5649,6 +5723,12 @@ export const ko: TranslationKeys = {
     currentPasswordPlaceholder: "현재 비밀번호 입력",
     newPasswordLabel: "새 비밀번호",
     generateButton: "강력한 비밀번호 생성",
+    generateForMeButton: "강력한 비밀번호 만들어 주기",
+    generateHint: "권장. 브라우저에 저장할 수 있습니다.",
+    generatedTitle: "강력한 비밀번호가 준비되었습니다",
+    regenerateButton: "다시 생성",
+    generatedHint: "아래에 입력되었습니다. 안전한 곳에 복사하거나 브라우저에 저장하세요.",
+    savedConfirm: "이 비밀번호를 안전한 곳에 저장했습니다",
     newPasswordPlaceholder: "새 비밀번호 입력",
     confirmPasswordLabel: "새 비밀번호 확인",
     confirmPasswordPlaceholder: "새 비밀번호 다시 입력",
@@ -5979,6 +6059,9 @@ export const ko: TranslationKeys = {
         "설치가 AI 환경을 업데이트하는 중이라 지금은 중지할 수 없습니다. 곧 완료됩니다.",
       MULTI_FRAME_UNSUPPORTED:
         "이 도구는 한 번에 이미지 하나만 편집합니다. 먼저 페이지나 프레임을 개별 이미지로 나누세요.",
+      SVG_TOO_LARGE: "이 SVG는 너무 크거나 복잡해서 처리할 수 없습니다.",
+      SVG_ENCODING_UNSUPPORTED:
+        "이 SVG는 UTF-8로 인코딩되어야 합니다. UTF-8로 저장한 뒤 다시 시도하세요.",
       CANCELED: "작업이 취소되었습니다.",
       PAGE_OUT_OF_RANGE: "이 페이지 범위에 이 PDF에 없는 페이지가 포함되어 있습니다.",
       INVALID_PAGE_RANGE: "이 페이지 범위는 올바르지 않습니다. 1-3,5처럼 페이지 번호를 입력하세요.",
@@ -5989,6 +6072,8 @@ export const ko: TranslationKeys = {
       PDF_DAMAGED: "이 PDF가 손상되었습니다. PDF 복구 도구로 복구한 다음 다시 시도하세요.",
       PDF_PASSWORD_PROTECTED:
         "이 PDF는 비밀번호로 보호되어 있습니다. PDF 잠금 해제 도구로 잠금을 해제한 다음 다시 시도하세요.",
+      SVG_TOO_COMPLEX:
+        "이 SVG는 렌더링하는 데 시간이 너무 오래 걸립니다. 필터나 반복되는 도형을 단순하게 만든 뒤 다시 시도하세요.",
       IMAGE_TOO_LARGE: "이 이미지는 너무 커서 처리할 수 없습니다. 크기를 줄이고 다시 시도하세요.",
       RESULT_TOO_LARGE:
         "이 설정으로 만들어질 결과가 너무 큽니다. 더 작은 이미지나 더 작은 결과를 만드는 설정을 사용하세요.",

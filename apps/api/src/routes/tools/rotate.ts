@@ -4,7 +4,7 @@ import sharp from "sharp";
 import { z } from "zod";
 import { openAnimated, readAnimationFor, runPerFrame } from "../../lib/animated-image.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
-import { resolveOutputFormat } from "../../lib/output-format.js";
+import { inputOutputFormat, resolveOutputFormat } from "../../lib/output-format.js";
 import { createToolRoute } from "../tool-factory.js";
 
 const settingsSchema = z.object({
@@ -17,6 +17,7 @@ export function registerRotate(app: FastifyInstance) {
   createToolRoute(app, {
     toolId: "rotate",
     settingsSchema,
+    outputFormat: inputOutputFormat,
     process: withImageEncodeContext<z.infer<typeof settingsSchema>>(
       "Image rotation failed",
       (s) => `${s?.angle ?? 0}_${s?.horizontal ? "h" : ""}${s?.vertical ? "v" : ""}`,
@@ -29,7 +30,7 @@ export function registerRotate(app: FastifyInstance) {
          * reverses the frame order on top of flipping each frame. Both are avoided
          * by running one frame at a time (#1083).
          */
-        const core = async (buffer: Buffer): Promise<Buffer> => {
+        const core = async (buffer: Buffer, format = outputFormat): Promise<Buffer> => {
           let image = sharp(buffer);
 
           // Apply rotation first
@@ -46,7 +47,7 @@ export function registerRotate(app: FastifyInstance) {
             });
           }
 
-          return await image.toFormat(outputFormat.format, outputFormat.encoderOptions).toBuffer();
+          return await image.toFormat(format.format, format.encoderOptions).toBuffer();
         };
 
         // Nothing to turn means nothing to decompose. Re-encoding the animation

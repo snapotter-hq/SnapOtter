@@ -16,6 +16,7 @@ export type DisplayMode =
   | "interactive-crop"
   | "interactive-eraser"
   | "interactive-sign"
+  | "interactive-text"
   | "interactive-split"
   | "no-dropzone"
   | "custom-results"
@@ -39,7 +40,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   // Watermark & overlay
   "watermark-text": "before-after",
   "watermark-image": "before-after",
-  "text-overlay": "before-after",
+  "text-overlay": "interactive-text",
   compose: "before-after",
   "meme-generator": "no-dropzone",
 
@@ -83,6 +84,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   favicon: "before-after",
   "image-to-pdf": "no-comparison",
   "optimize-for-web": "before-after",
+  "optimize-svg": "before-after",
   "pdf-to-image": "custom-results",
 
   // Adjustments extra
@@ -223,7 +225,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
 };
 
 // Each conversion preset mirrors the display mode of its base tool (e.g.
-// jpg-to-png follows "convert"). Generated here so the 83 presets never drift
+// jpg-to-png follows "convert"). Generated here so the presets never drift
 // from the static map above. Every displayBase is one of the keys defined
 // statically, so the lookup always resolves.
 for (const preset of CONVERSION_PRESETS) {

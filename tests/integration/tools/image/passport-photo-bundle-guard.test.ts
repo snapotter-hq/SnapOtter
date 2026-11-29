@@ -15,7 +15,8 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 
 // ── Isolated DATA_DIR (must be set before any feature-status import) ──
 const testRoot = join(tmpdir(), `snapotter-passport-guard-${randomUUID()}`);
@@ -29,6 +30,7 @@ mkdirSync(join(aiDir, "models"), { recursive: true });
 writeFileSync(installedPath, JSON.stringify({ bundles: {} }), "utf-8");
 
 // ── Dynamic imports (after env is set) ───────────────────────────────
+const { initDispatcher, shutdownDispatcher } = await import("@snapotter/ai");
 const { invalidateCache } = await import("../../../../apps/api/src/lib/feature-status.js");
 const { fixtures, readFixture } = await import("../../../fixtures/index.js");
 const { buildTestApp, createMultipartPayload, loginAsAdmin } = await import("../../test-server.js");
@@ -63,6 +65,10 @@ async function postAnalyze() {
   });
 }
 
+// A missing Python reports through console.error, a started one through
+// console.log, so the pin below watches every method aiLog's default uses.
+const consoleSpies = (["log", "warn", "error"] as const).map((method) => vi.spyOn(console, method));
+
 beforeAll(async () => {
   testApp = await buildTestApp();
   app = testApp.app;
@@ -70,6 +76,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  shutdownDispatcher();
   await testApp.cleanup();
   rmSync(testRoot, { recursive: true, force: true });
 });
@@ -102,7 +109,15 @@ describe("passport-photo feature guard (#327)", () => {
     // With both bundles marked installed the guard passes; the request then
     // succeeds (200) or fails downstream in the sidecar (422), but never 501.
     expect(res.statusCode).not.toBe(501);
-    expect([200, 422]).toContain(res.statusCode);
+    expectOutcome(res, [200, 422]);
+
+    // Wait for the dispatcher to come up or fail so its startup lines have
+    // been logged, then check none of them went through the console.
+    await initDispatcher();
+    const aiConsoleLines = consoleSpies
+      .flatMap((spy) => spy.mock.calls)
+      .filter(([line]) => /^\[(bridge|python)\]/.test(String(line)));
+    expect(aiConsoleLines).toEqual([]);
   }, 60_000);
 
   it("base route also reports face-detection when only background-removal is installed", async () => {

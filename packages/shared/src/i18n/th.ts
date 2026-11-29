@@ -175,12 +175,6 @@ export const th: TranslationKeys = {
     discoverySourceLabel: "คุณรู้จักเราได้อย่างไร?",
     optionalHint: "(ไม่บังคับ)",
     continueLabel: "ดำเนินการต่อ",
-    analyticsConsentTitle: "ส่งสถิติการใช้งานแบบไม่ระบุตัวตนและรายงานข้อขัดข้องหรือไม่?",
-    analyticsConsentBody: "ไฟล์ของคุณจะไม่ถูกส่งออกไปเลย คุณเปลี่ยนตัวเลือกนี้ได้ภายหลังในหน้าตั้งค่า",
-    analyticsConsentLearnMore: "ดูว่ามีอะไรถูกส่งบ้าง",
-    analyticsConsentYes: "ส่ง",
-    analyticsConsentNo: "ไม่ส่ง",
-    analyticsConsentSaveFailed: "บันทึกตัวเลือกของคุณไม่สำเร็จ กรุณาลองอีกครั้ง",
   },
   categories: {
     essentials: "พื้นฐาน",
@@ -671,9 +665,41 @@ export const th: TranslationKeys = {
       name: "AIFF เป็น M4A",
       description: "แปลง AIFF เป็น M4A ออนไลน์ รวดเร็ว ฟรี และเป็นส่วนตัว",
     },
+    "srt-to-vtt": {
+      name: "SRT เป็น VTT",
+      description: "แปลง SRT เป็น VTT ออนไลน์ รวดเร็ว ฟรี และเป็นส่วนตัว",
+    },
+    "vtt-to-srt": {
+      name: "VTT เป็น SRT",
+      description: "แปลง VTT เป็น SRT ออนไลน์ รวดเร็ว ฟรี และเป็นส่วนตัว",
+    },
+    "ass-to-srt": {
+      name: "ASS เป็น SRT",
+      description: "แปลง ASS เป็น SRT ออนไลน์ รวดเร็ว ฟรี และเป็นส่วนตัว",
+    },
+    "srt-to-ass": {
+      name: "SRT เป็น ASS",
+      description: "แปลง SRT เป็น ASS ออนไลน์ รวดเร็ว ฟรี และเป็นส่วนตัว",
+    },
     "excel-to-csv": {
       name: "Excel เป็น CSV",
       description: "แปลง Excel เป็น CSV ออนไลน์ รวดเร็ว ฟรี และเป็นส่วนตัว",
+    },
+    "otf-to-ttf": {
+      name: "OTF เป็น TTF",
+      description: "แปลง OTF เป็น TTF ออนไลน์ รวดเร็ว ฟรี และเป็นส่วนตัว",
+    },
+    "woff-to-ttf": {
+      name: "WOFF เป็น TTF",
+      description: "แปลง WOFF เป็น TTF ออนไลน์ รวดเร็ว ฟรี และเป็นส่วนตัว",
+    },
+    "woff2-to-ttf": {
+      name: "WOFF2 เป็น TTF",
+      description: "แปลง WOFF2 เป็น TTF ออนไลน์ รวดเร็ว ฟรี และเป็นส่วนตัว",
+    },
+    "ttf-to-woff2": {
+      name: "TTF เป็น WOFF2",
+      description: "แปลง TTF เป็น WOFF2 ออนไลน์ รวดเร็ว ฟรี และเป็นส่วนตัว",
     },
     // END conversion-presets
     resize: {
@@ -719,6 +745,10 @@ export const th: TranslationKeys = {
     "optimize-for-web": {
       name: "เพิ่มประสิทธิภาพสำหรับเว็บ",
       description: "เพิ่มประสิทธิภาพภาพสำหรับเว็บด้วยการแปลงรูปแบบ ควบคุมคุณภาพ และแสดงตัวอย่างแบบสด",
+    },
+    "optimize-svg": {
+      name: "เพิ่มประสิทธิภาพ SVG",
+      description: "ย่อโค้ด SVG ด้วย svgo และคงผลลัพธ์เป็น SVG แบบเวกเตอร์",
     },
     "strip-metadata": {
       name: "ลบข้อมูลเมตาของภาพ",
@@ -1083,7 +1113,7 @@ export const th: TranslationKeys = {
     },
     "extract-subtitles": {
       name: "แยกคำบรรยาย",
-      description: "แยกแทร็กคำบรรยายจากวิดีโอเป็นไฟล์ SRT",
+      description: "แยกแทร็กคำบรรยายจากวิดีโอเป็นไฟล์ SRT, WebVTT หรือ ASS",
     },
     "convert-subtitles": {
       name: "แปลงคำบรรยาย",
@@ -1263,7 +1293,7 @@ export const th: TranslationKeys = {
     },
     "crop-pdf": {
       name: "ครอป PDF",
-      description: "ครอปทุกหน้าด้วยขอบเท่ากัน",
+      description: "ครอปหน้าตามระยะขอบหรือเฉพาะพื้นที่",
     },
     "resize-pdf-pages": {
       name: "ปรับขนาดหน้า PDF",
@@ -1668,6 +1698,16 @@ export const th: TranslationKeys = {
       larger: "ใหญ่ขึ้น {percent}%",
       submit: "ประมวลผลและดาวน์โหลด",
       submitBatch: "ประมวลผลและดาวน์โหลด ({count} ไฟล์)",
+      progressLabel: "กำลังเพิ่มประสิทธิภาพ",
+    },
+    "optimize-svg": {
+      precision: "ความละเอียดทศนิยม",
+      precisionHint: "จำนวนตำแหน่งทศนิยมที่เก็บไว้ในพิกัด ยิ่งน้อยไฟล์ยิ่งเล็ก",
+      removeMetadata: "ลบความคิดเห็นและข้อมูลเมตา",
+      multipass: "ทำงานหลายรอบ",
+      pretty: "จัดรูปแบบผลลัพธ์ให้อ่านง่าย",
+      submit: "เพิ่มประสิทธิภาพ SVG",
+      submitBatch: "เพิ่มประสิทธิภาพ SVG ({count} ไฟล์)",
       progressLabel: "กำลังเพิ่มประสิทธิภาพ",
     },
     "strip-metadata": {
@@ -2655,6 +2695,10 @@ export const th: TranslationKeys = {
       progressLabel: "กำลังเพิ่มข้อความซ้อนทับ",
       download: "ดาวน์โหลด",
       defaultText: "ข้อความของคุณ",
+      previewImage: "ตัวอย่างรูปภาพ",
+      boxLabel: "กล่องข้อความ ลากเพื่อย้าย หรือใช้ปุ่มลูกศร",
+      dragHint: "ลากกล่องเพื่อวางข้อความ กล่องนี้เป็นเพียงตำแหน่งโดยประมาณ ไฟล์ที่ดาวน์โหลดสร้างบนเซิร์ฟเวอร์",
+      batchPositionHint: "ตำแหน่งบนและล่างใช้กับแต่ละไฟล์แยกกัน จึงไม่มีกล่องให้ลาก เลือกกำหนดเองเพื่อให้กล่องกลับมา",
     },
     compose: {
       screen: "หน้าจอ",
@@ -3515,9 +3559,10 @@ export const th: TranslationKeys = {
       endsHint: "ลบเวลาตามที่กำหนดออกจากต้นและท้ายของแต่ละไฟล์",
       timeFormatHint: "ป้อนเป็นวินาที MM:SS หรือ HH:MM:SS",
       nothingToCut: "กำหนดเวลาที่จะตัดอย่างน้อยหนึ่งด้าน",
+      windowTooShort: "เว้นระยะระหว่างเวลาเริ่มต้นและสิ้นสุดอย่างน้อย 0.1 วินาที",
       start: "เริ่มต้น",
       end: "สิ้นสุด",
-      precise: "แม่นยำระดับเฟรม (เข้ารหัสใหม่)",
+      precise: "เฟรมสุดท้ายแม่นยำ (เข้ารหัสใหม่ทั้งคลิป)",
       submit: "ตัด",
       submitBatch: "ตัด ({count} ไฟล์)",
       progressLabel: "กำลังตัด",
@@ -3708,6 +3753,7 @@ export const th: TranslationKeys = {
       progressLabel: "กำลังฝังคำบรรยาย",
     },
     "extract-subtitles": {
+      format: "รูปแบบผลลัพธ์",
       submit: "แยกคำบรรยาย",
       submitBatch: "แยกคำบรรยาย ({count} ไฟล์)",
       progressLabel: "กำลังแยกคำบรรยาย",
@@ -3765,6 +3811,7 @@ export const th: TranslationKeys = {
       endsHint: "ลบเวลาตามที่กำหนดออกจากต้นและท้ายของแต่ละไฟล์",
       timeFormatHint: "ป้อนเป็นวินาที MM:SS หรือ HH:MM:SS",
       nothingToCut: "กำหนดเวลาที่จะตัดอย่างน้อยหนึ่งด้าน",
+      windowTooShort: "เว้นระยะระหว่างเวลาเริ่มต้นและสิ้นสุดอย่างน้อย 0.1 วินาที",
       start: "เริ่มต้น",
       end: "สิ้นสุด",
       submit: "ตัด",
@@ -4046,6 +4093,19 @@ export const th: TranslationKeys = {
     },
     "crop-pdf": {
       margin: "ระยะขอบ (พอยต์)",
+      mode: "ครอปตาม",
+      modeUniform: "ระยะขอบเท่ากันทุกด้าน",
+      modeSides: "ระยะขอบแต่ละด้าน",
+      modeRegion: "พื้นที่",
+      top: "บน (พอยต์)",
+      right: "ขวา (พอยต์)",
+      bottom: "ล่าง (พอยต์)",
+      left: "ซ้าย (พอยต์)",
+      x: "จากซ้าย (พอยต์)",
+      y: "จากบน (พอยต์)",
+      width: "ความกว้าง (พอยต์)",
+      height: "ความสูง (พอยต์)",
+      regionHint: "วัดจากมุมซ้ายบนของแต่ละหน้า ฉลากขนาด 4x6 นิ้วคือ 288 x 432 พอยต์",
       submit: "ครอป",
       submitBatch: "ครอป ({count} ไฟล์)",
       progressLabel: "กำลังครอป",
@@ -4170,6 +4230,8 @@ export const th: TranslationKeys = {
       runOcr: "เรียกใช้ OCR กับ PDF นี้",
       unreadablePages:
         "{count} จาก {total} หน้าไม่มีเลเยอร์ข้อความที่อ่านได้ ส่วนของหน้าเหล่านั้นในไฟล์ .txt จึงอาจอ่านไม่ออก OCR อ่านหน้าเหล่านั้นได้",
+      partlyUnreadablePages:
+        "ใน {count} จาก {total} หน้า ข้อความบางส่วนใช้ฟอนต์ที่จับคู่กับอักขระที่อ่านได้ไม่ได้ บรรทัดเหล่านั้นในไฟล์ .txt จึงอาจอ่านไม่ออก OCR อ่านบรรทัดเหล่านั้นได้",
     },
     "pdf-to-markdown": {
       submit: "แปลงเป็น Markdown",
@@ -4192,6 +4254,9 @@ export const th: TranslationKeys = {
       stripAll: "ลบข้อมูลเมตาของเอกสาร",
       stripAllHint:
         "ล้างวันที่ Creator Producer ฟิลด์ที่กำหนดเอง และ XMP ก่อนเขียนฟิลด์ด้านล่าง ไฟล์ PDF/A จะไม่เป็นไปตามมาตรฐานอีกต่อไป",
+      removeAttachments: "ลบไฟล์แนบด้วย",
+      removeAttachmentsHint:
+        "ลบไฟล์ที่ฝังไว้และคำอธิบายประกอบไฟล์แนบ ใบแจ้งหนี้อิเล็กทรอนิกส์ (ZUGFeRD, Factur-X) และไฟล์ PDF/A-3 จะสูญเสียข้อมูลที่แนบไว้",
       title: "ชื่อเรื่อง",
       author: "ผู้เขียน",
       subject: "หัวข้อ",
@@ -4397,6 +4462,7 @@ export const th: TranslationKeys = {
     applyAndDownload: "นำไปใช้และดาวน์โหลด",
     andMore: "และอีก {count} รายการ",
     importFromFiles: "นำเข้าจากไฟล์",
+    installedReady: "{tool} พร้อมใช้งานแล้ว วางไฟล์เพื่อเริ่ม",
     saveToFiles: "บันทึกไปยังไฟล์",
     savedToFiles: "บันทึกไปยังไฟล์แล้ว",
     resultExpired: "ผลลัพธ์นี้หมดอายุแล้ว กรุณาเรียกใช้เครื่องมืออีกครั้ง",
@@ -5183,7 +5249,7 @@ export const th: TranslationKeys = {
     privacy: {
       title: "ความเป็นส่วนตัว",
       description:
-        "การวิเคราะห์ผลิตภัณฑ์แบบไม่ระบุตัวตนช่วยพัฒนา SnapOtter ให้ดียิ่งขึ้น โดยผู้ดูแลระบบเป็นผู้ตั้งค่าสำหรับทั้งอินสแตนซ์",
+        "การวิเคราะห์ผลิตภัณฑ์แบบไม่ระบุตัวตนช่วยพัฒนา SnapOtter ให้ดียิ่งขึ้น โดยเปิดใช้งานเป็นค่าเริ่มต้นและผู้ดูแลระบบเป็นผู้ตั้งค่าสำหรับทั้งอินสแตนซ์",
       analyticsLabel: "การวิเคราะห์ผลิตภัณฑ์แบบไม่ระบุตัวตน",
       analyticsDescription:
         "แชร์ข้อมูลการใช้งานแบบไม่ระบุตัวตน (เครื่องมือที่ทำงาน ระยะเวลา รหัสข้อผิดพลาด) และรายงานข้อขัดข้อง ไม่มีที่อยู่ IP และไม่มีข้อมูลระบุตัวตนของบัญชี เราจะไม่เก็บชื่อไฟล์ เนื้อหาไฟล์ ผลลัพธ์ OCR ข้อมูลเมตาของรูปภาพ หรือข้อความในเอกสารของคุณเลย ปิดตัวเลือกนี้เพื่อหยุดทั้งหมด",
@@ -5503,6 +5569,7 @@ export const th: TranslationKeys = {
       description: "จัดการชุดโมเดล AI สำหรับการประมวลผลไฟล์ขั้นสูง",
       installAll: "ติดตั้งทั้งหมด",
       diskUsage: "การใช้พื้นที่ดิสก์: {size}",
+      readyTools: "พร้อมให้ลอง:",
       statusStale: "ไม่สามารถรีเฟรชสถานะแพ็กเกจได้ รายการด้านล่างอาจไม่เป็นปัจจุบัน",
       sizeOnDisk: "{size} บนดิสก์",
       installed: "ติดตั้งแล้ว",
@@ -5561,6 +5628,9 @@ export const th: TranslationKeys = {
     password: "รหัสผ่าน",
     loginButton: "เข้าสู่ระบบ",
     loggingIn: "กำลังเข้าสู่ระบบ...",
+    forgotPassword: "ลืมรหัสผ่าน?",
+    forgotPasswordHelp: "ขอให้ผู้ดูแลรีเซ็ตให้ที่ ตั้งค่า > สมาชิก หากคุณเป็นผู้ดูแลเพียงคนเดียว ให้รันคำสั่งนี้บนเซิร์ฟเวอร์:",
+    forgotPasswordGuide: "คู่มือกู้คืนบัญชี",
     invalidCredentials: "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง",
     connectionError: "ข้อผิดพลาดในการเชื่อมต่อ",
     signInWith: "เข้าสู่ระบบด้วย {provider}",
@@ -5647,6 +5717,12 @@ export const th: TranslationKeys = {
     currentPasswordPlaceholder: "กรอกรหัสผ่านปัจจุบัน",
     newPasswordLabel: "รหัสผ่านใหม่",
     generateButton: "สร้างรหัสผ่านที่แข็งแกร่ง",
+    generateForMeButton: "สร้างรหัสผ่านที่แข็งแกร่งให้ฉัน",
+    generateHint: "แนะนำ เบราว์เซอร์ของคุณบันทึกให้ได้",
+    generatedTitle: "รหัสผ่านที่แข็งแกร่งพร้อมแล้ว",
+    regenerateButton: "สร้างใหม่อีกครั้ง",
+    generatedHint: "กรอกไว้ด้านล่างแล้ว คัดลอกเก็บไว้ในที่ปลอดภัย หรือให้เบราว์เซอร์บันทึกไว้",
+    savedConfirm: "ฉันบันทึกรหัสผ่านนี้ไว้ในที่ปลอดภัยแล้ว",
     newPasswordPlaceholder: "กรอกรหัสผ่านใหม่",
     confirmPasswordLabel: "ยืนยันรหัสผ่านใหม่",
     confirmPasswordPlaceholder: "กรอกรหัสผ่านใหม่อีกครั้ง",
@@ -5965,6 +6041,8 @@ export const th: TranslationKeys = {
       TOO_MANY_FRAMES: "ไฟล์นี้มีเฟรมมากเกินไปที่จะประมวลผล",
       FEATURE_INSTALL_BUSY: "การติดตั้งกำลังอัปเดตสภาพแวดล้อม AI และหยุดตอนนี้ไม่ได้ จะเสร็จในอีกไม่นาน",
       MULTI_FRAME_UNSUPPORTED: "เครื่องมือนี้แก้ไขได้ครั้งละหนึ่งภาพ แยกหน้าหรือเฟรมออกเป็นภาพแยกกันก่อน",
+      SVG_TOO_LARGE: "SVG นี้มีขนาดใหญ่หรือซับซ้อนเกินกว่าจะประมวลผลได้",
+      SVG_ENCODING_UNSUPPORTED: "SVG นี้ต้องเข้ารหัสเป็น UTF-8 บันทึกเป็น UTF-8 แล้วลองอีกครั้ง",
       CANCELED: "ยกเลิกการดำเนินการแล้ว",
       PAGE_OUT_OF_RANGE: "ช่วงหน้านี้มีหน้าที่ไม่มีอยู่ใน PDF นี้",
       INVALID_PAGE_RANGE: "ช่วงหน้านี้ไม่ถูกต้อง ใช้หมายเลขหน้าเช่น 1-3,5",
@@ -5974,6 +6052,7 @@ export const th: TranslationKeys = {
         "เปิดเอกสารนี้ไม่ได้ เอกสารอาจเสียหาย มีรหัสผ่านป้องกัน หรือไม่ได้อยู่ในรูปแบบตามนามสกุลไฟล์",
       PDF_DAMAGED: "PDF นี้เสียหาย ใช้เครื่องมือซ่อม PDF แล้วลองอีกครั้ง",
       PDF_PASSWORD_PROTECTED: "PDF นี้มีรหัสผ่านป้องกัน ปลดล็อกด้วยเครื่องมือปลดล็อก PDF แล้วลองอีกครั้ง",
+      SVG_TOO_COMPLEX: "SVG นี้ใช้เวลาเรนเดอร์นานเกินไป ลดความซับซ้อนของฟิลเตอร์หรือรูปทรงที่ซ้ำกันแล้วลองอีกครั้ง",
       IMAGE_TOO_LARGE: "รูปภาพนี้ใหญ่เกินกว่าจะประมวลผลได้ ลดขนาดแล้วลองอีกครั้ง",
       RESULT_TOO_LARGE: "ผลลัพธ์จากการตั้งค่านี้จะใหญ่เกินไป ใช้รูปภาพที่เล็กลงหรือการตั้งค่าที่ให้ผลลัพธ์เล็กลง",
       NO_AUDIO_TRACK: "ไฟล์นี้ไม่มีแทร็กเสียง เลือกไฟล์ที่มีเสียงแล้วลองอีกครั้ง",

@@ -1,7 +1,7 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_output_hash: 85b433271124
-i18n_source_hash: 641c3969deac
+i18n_output_hash: 04e54fccc147
+i18n_source_hash: 6c06af2e5547
 i18n_provenance: human
 ---
 
@@ -149,7 +149,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 
 ### Dönüştürme Ön Ayarları {#conversion-presets}
 
-Paylaşılan katalog, `jpg-to-png`, `mov-to-mp4`, `m4a-to-mp3`, `pdf-to-jpg` ve `excel-to-csv` gibi 83 özel dönüştürme ön ayarı uç noktası içerir. Ön ayarlar birinci sınıf araç yollarıdır:
+Paylaşılan katalog, `jpg-to-png`, `mov-to-mp4`, `m4a-to-mp3`, `pdf-to-jpg` ve `excel-to-csv` gibi 121 özel dönüştürme ön ayarı uç noktası içerir. Ön ayarlar birinci sınıf araç yollarıdır:
 
 `POST /api/v1/tools/<section>/<presetId>`
 
@@ -172,6 +172,7 @@ Sıkıştırma ön ayarları da aynı şekilde çalışır. `compress-image-to-2
 | Araç Kimliği | Ad | Anahtar ayarlar |
 |---------|------|-------------|
 | `optimize-for-web` | Web İçin İyileştir | `format` (webp/jpeg/avif/png), `quality`, `maxWidth`, `maxHeight`, `progressive`, `stripMetadata` |
+| `optimize-svg` | SVG Optimize Et | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | Meta Verileri Kaldır | - |
 | `edit-metadata` | Meta Verileri Düzenle | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (enlem/boylam), `dateTime` |
 | `bulk-rename` | Toplu Yeniden Adlandır | `pattern` (`{n}`, `{date}`, `{original}` destekler), `startIndex`, `padding` |
@@ -342,7 +343,7 @@ Tüm yapay zeka araçları kendi donanımınızda çalışır: varsayılan olara
 | `linearize-pdf` | PDF'yi Web İçin İyileştir | - (hızlı web görüntüleme için doğrusallaştırır) |
 | `grayscale-pdf` | PDF'yi Gri Tonlamaya Çevir | - |
 | `pdfa-convert` | PDF/A Dönüştür | - (arşiv PDF/A-2) |
-| `crop-pdf` | PDF'yi Kırp | `margin` (0-2000 punto) |
+| `crop-pdf` | PDF'yi Kırp | `mode` (uniform/sides/region), `margin` (0-2000 punto), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | PDF Sayfalarını Yeniden Boyutlandır | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
 | `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16) |
 | `booklet-pdf` | Kitapçık PDF | `perSheet` (2/4/6/8) |
@@ -391,6 +392,10 @@ Tüm yapay zeka araçları kendi donanımınızda çalışır: varsayılan olara
 | `proportion-calculator` | Orantı Hesaplayıcı | `a`, `b`, `c`, `mode` (direct/inverse). JSON gövdesi, dosya yükleme yok; eksik değeri döndürür. |
 | `base64` | Base64 Kodla / Çöz | `text`, `mode` (encode/decode), `urlSafe` (bool). JSON gövdesi, dosya yükleme yok; dönüştürülen metni döndürür. |
 | `excel-to-csv` | Excel'den CSV'ye | `convert-spreadsheet` tarafından desteklenen özel dönüştürme ön ayarı |
+| `otf-to-ttf` | OTF'den TTF'ye | `convert-font` tarafından desteklenen özel dönüştürme ön ayarı |
+| `woff-to-ttf` | WOFF'den TTF'ye | `convert-font` tarafından desteklenen özel dönüştürme ön ayarı |
+| `woff2-to-ttf` | WOFF2'den TTF'ye | `convert-font` tarafından desteklenen özel dönüştürme ön ayarı |
+| `ttf-to-woff2` | TTF'den WOFF2'ye | `convert-font` tarafından desteklenen özel dönüştürme ön ayarı |
 | `create-zip` | ZIP Oluştur | - (çok dosyalı, 2-50 dosya) |
 | `extract-zip` | ZIP Ayıkla | - (bomba korumalı) |
 
@@ -466,7 +471,7 @@ Toplu işlem etkin genel bir aracı bir kerede birden çok dosyaya uygulayın. B
 
 `ocr-pdf` aracı bu genel `/batch` yolunu destekler.
 
-```bash
+```bash example
 curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
@@ -481,7 +486,7 @@ Eşzamanlılık `CONCURRENT_JOBS` tarafından kontrol edilir (varsayılan: CPU �
 
 ### Bir işlem hattı çalıştır {#execute-a-pipeline}
 
-```bash
+```bash example
 # Single file
 curl -X POST http://localhost:1349/api/v1/pipeline/execute \
   -H "Authorization: Bearer <token>" \

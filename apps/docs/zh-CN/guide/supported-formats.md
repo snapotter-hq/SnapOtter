@@ -1,8 +1,8 @@
 ---
 description: "跨所有模态支持的文件格式 - 55+ 种图像输入格式、视频、音频、PDF 和文件格式。"
-i18n_source_hash: 35e91e8aceff
+i18n_source_hash: 501f5c3c6159
 i18n_provenance: human
-i18n_output_hash: 9836bacf1cd8
+i18n_output_hash: 2b8791f09f68
 ---
 
 # 支持的格式 {#supported-formats}
@@ -75,7 +75,7 @@ SnapOtter 支持 55+ 种图像输入格式和 17 种输出格式。
 |--------|-----------|---------|-------|
 | JPEG 2000 | .jp2, .j2k, .j2c, .jpc, .jpf, .jpx | opj_decompress / ImageMagick | 数字电影、医学影像 |
 | QOI | .qoi | 内联 TypeScript 编解码器 | 游戏开发、嵌入式系统 |
-| HEIC/HEIF | .heic, .heif | heif-convert / heif-dec | iPhone 照片 |
+| HEIC/HEIF | .heic, .heif, .hif | heif-convert / heif-dec | iPhone 和 Sony 相机照片 |
 
 ### 旧版/系统（4） {#legacy-system-4}
 
@@ -183,7 +183,7 @@ SnapOtter 支持 55+ 种图像输入格式和 17 种输出格式。
 | Ogg Vorbis | .ogg | 有损 | 开放格式 |
 | Opus | .opus | 有损 | 现代、低延迟 |
 | WMA | .wma | 有损 | Windows Media Audio |
-| AIFF | .aiff | 无压缩 (PCM) | Apple 无压缩 |
+| AIFF | .aiff, .aif | 无压缩 (PCM) | Apple 无压缩 |
 | AMR | .amr | 有损 | 语音 / 移动设备 |
 | AC-3 | .ac3 | 有损 | Dolby Digital |
 

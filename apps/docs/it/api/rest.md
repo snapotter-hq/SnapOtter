@@ -1,7 +1,7 @@
 ---
 description: "Riferimento completo dell'API REST. Endpoint degli strumenti, elaborazione batch, pipeline, libreria file, autenticazione, team e operazioni di amministrazione."
-i18n_output_hash: 2ee894f7ddea
-i18n_source_hash: 641c3969deac
+i18n_output_hash: 59440a78b04c
+i18n_source_hash: 6c06af2e5547
 i18n_provenance: human
 ---
 
@@ -149,7 +149,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 
 ### Preset di conversione {#conversion-presets}
 
-Il catalogo condiviso include 83 endpoint dedicati ai preset di conversione, come `jpg-to-png`, `mov-to-mp4`, `m4a-to-mp3`, `pdf-to-jpg` e `excel-to-csv`. I preset sono route degli strumenti di prima classe:
+Il catalogo condiviso include 121 endpoint dedicati ai preset di conversione, come `jpg-to-png`, `mov-to-mp4`, `m4a-to-mp3`, `pdf-to-jpg` e `excel-to-csv`. I preset sono route degli strumenti di prima classe:
 
 `POST /api/v1/tools/<section>/<presetId>`
 
@@ -172,6 +172,7 @@ I preset di compressione funzionano allo stesso modo. `compress-image-to-20kb`, 
 | ID strumento | Nome | Impostazioni principali |
 |---------|------|-------------|
 | `optimize-for-web` | Ottimizza per il web | `format` (webp/jpeg/avif/png), `quality`, `maxWidth`, `maxHeight`, `progressive`, `stripMetadata` |
+| `optimize-svg` | Ottimizza SVG | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | Rimuovi metadati | - |
 | `edit-metadata` | Modifica metadati | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
 | `bulk-rename` | Rinomina in blocco | `pattern` (supporta `{n}`, `{date}`, `{original}`), `startIndex`, `padding` |
@@ -342,7 +343,7 @@ Tutti gli strumenti AI vengono eseguiti sul tuo hardware: CPU per impostazione p
 | `linearize-pdf` | Ottimizza PDF per il web | - (linearizza per una visualizzazione web veloce) |
 | `grayscale-pdf` | PDF in scala di grigi | - |
 | `pdfa-convert` | Converti in PDF/A | - (PDF/A-2 di archiviazione) |
-| `crop-pdf` | Ritaglia PDF | `margin` (0-2000 punti) |
+| `crop-pdf` | Ritaglia PDF | `mode` (uniform/sides/region), `margin` (0-2000 punti), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | Ridimensiona pagine PDF | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
 | `nup-pdf` | PDF N-up | `perSheet` (2/3/4/8/9/12/16) |
 | `booklet-pdf` | PDF opuscolo | `perSheet` (2/4/6/8) |
@@ -391,6 +392,10 @@ Tutti gli strumenti AI vengono eseguiti sul tuo hardware: CPU per impostazione p
 | `proportion-calculator` | Calcolatore di proporzioni | `a`, `b`, `c`, `mode` (direct/inverse). Corpo JSON, nessun caricamento di file; restituisce il valore mancante. |
 | `base64` | Codifica / decodifica Base64 | `text`, `mode` (encode/decode), `urlSafe` (bool). Corpo JSON, nessun caricamento di file; restituisce il testo convertito. |
 | `excel-to-csv` | Excel in CSV | preset di conversione dedicato supportato da `convert-spreadsheet` |
+| `otf-to-ttf` | OTF in TTF | preset di conversione dedicato supportato da `convert-font` |
+| `woff-to-ttf` | WOFF in TTF | preset di conversione dedicato supportato da `convert-font` |
+| `woff2-to-ttf` | WOFF2 in TTF | preset di conversione dedicato supportato da `convert-font` |
+| `ttf-to-woff2` | TTF in WOFF2 | preset di conversione dedicato supportato da `convert-font` |
 | `create-zip` | Crea ZIP | - (multi-file, 2-50 file) |
 | `extract-zip` | Estrai ZIP | - (protetto da zip bomb) |
 
@@ -466,7 +471,7 @@ Applica uno strumento generico abilitato al batch a più file contemporaneamente
 
 Lo strumento `ocr-pdf` supporta questa route generica `/batch`.
 
-```bash
+```bash example
 curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
@@ -481,7 +486,7 @@ La concorrenza è controllata da `CONCURRENT_JOBS` (predefinito: rilevato automa
 
 ### Esegui una pipeline {#execute-a-pipeline}
 
-```bash
+```bash example
 # Single file
 curl -X POST http://localhost:1349/api/v1/pipeline/execute \
   -H "Authorization: Bearer <token>" \

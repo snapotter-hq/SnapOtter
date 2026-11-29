@@ -1,8 +1,8 @@
 ---
 description: "التنسيقات المدعومة عبر جميع الوسائط - أكثر من 55 تنسيق إدخال للصور، والفيديو والصوت وPDF وتنسيقات الملفات."
-i18n_source_hash: 35e91e8aceff
+i18n_source_hash: 501f5c3c6159
 i18n_provenance: human
-i18n_output_hash: 2c294d200195
+i18n_output_hash: eb1c3f230446
 ---
 
 # التنسيقات المدعومة {#supported-formats}
@@ -75,7 +75,7 @@ i18n_output_hash: 2c294d200195
 |--------|-----------|---------|-------|
 | JPEG 2000 | .jp2, .j2k, .j2c, .jpc, .jpf, .jpx | opj_decompress / ImageMagick | السينما الرقمية والتصوير الطبي |
 | QOI | .qoi | برنامج ترميز TypeScript مضمّن | تطوير الألعاب والأنظمة المضمّنة |
-| HEIC/HEIF | .heic, .heif | heif-convert / heif-dec | صور iPhone |
+| HEIC/HEIF | .heic, .heif, .hif | heif-convert / heif-dec | صور iPhone وكاميرات Sony |
 
 ### قديم/نظام (4) {#legacy-system-4}
 
@@ -183,7 +183,7 @@ i18n_output_hash: 2c294d200195
 | Ogg Vorbis | .ogg | مع فقدان | تنسيق مفتوح |
 | Opus | .opus | مع فقدان | حديث ومنخفض الكمون |
 | WMA | .wma | مع فقدان | Windows Media Audio |
-| AIFF | .aiff | غير مضغوط (PCM) | غير مضغوط من Apple |
+| AIFF | .aiff, .aif | غير مضغوط (PCM) | غير مضغوط من Apple |
 | AMR | .amr | مع فقدان | كلام / محمول |
 | AC-3 | .ac3 | مع فقدان | Dolby Digital |
 

@@ -7,6 +7,7 @@
  */
 
 import { describe, expect, it, vi } from "vitest";
+import { expectOutcome } from "../../helpers/response-oracle.js";
 import { settleAsyncFallback } from "../settle-job.js";
 import { createMultipartPayload } from "../test-server.js";
 import {
@@ -211,7 +212,7 @@ describe("Exotic format error shape verification", () => {
           if (!res) return;
 
           expect(res.statusCode).not.toBe(500);
-          expect([200, 202, 400, 422]).toContain(res.statusCode);
+          expectOutcome(res, [200, 202, 400, 422]);
 
           // Response must be valid JSON (not HTML, not raw text)
           let body: Record<string, unknown>;
@@ -274,7 +275,7 @@ describe("HEIC/HEIF graceful handling", () => {
             expect(res.statusCode).not.toBe(500);
 
             // Accept success (200) or clean error (400/422)
-            expect([200, 202, 400, 422]).toContain(res.statusCode);
+            expectOutcome(res, [200, 202, 400, 422]);
 
             const body = JSON.parse(res.body);
             if (res.statusCode >= 400) {
@@ -325,7 +326,7 @@ describe("SVG through raster tools", () => {
 
       // SVG should either be rasterized and processed (200) or cleanly rejected
       expect(res.statusCode).not.toBe(500);
-      expect([200, 202, 400, 422]).toContain(res.statusCode);
+      expectOutcome(res, [200, 202, 400, 422]);
 
       const body = JSON.parse(res.body);
       if (await settleAsyncFallback(res)) return;

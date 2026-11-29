@@ -4,7 +4,12 @@ import cookie from "@fastify/cookie";
 import cors from "@fastify/cors";
 import rateLimit from "@fastify/rate-limit";
 import { trace } from "@opentelemetry/api";
-import { enableLazyAiDispatcher, getDispatcherStatus, isGpuAvailable } from "@snapotter/ai";
+import {
+  enableLazyAiDispatcher,
+  enableLazyDocsDispatcher,
+  getDispatcherStatus,
+  isGpuAvailable,
+} from "@snapotter/ai";
 import { configureSharpConcurrency } from "@snapotter/image-engine";
 import { APP_VERSION, SafeError } from "@snapotter/shared";
 import { eq, sql } from "drizzle-orm";
@@ -54,9 +59,10 @@ import { logger } from "./lib/logger.js";
 import { requestDuration } from "./lib/metrics.js";
 import { purgeOcrRuntimeDownloads, runOcrRuntimeMaintenance } from "./lib/ocr-runtime-install.js";
 import { posthogProxyEnabled } from "./lib/posthog-proxy.js";
+import { rateLimitMax } from "./lib/rate-limit-max.js";
 import { redactUrl } from "./lib/redact-url.js";
 import { requestsInFlight, trackRequestsInFlight } from "./lib/requests-in-flight.js";
-import { classifyAnalyticsConsentOrigin, ensureDefaultSettings } from "./lib/settings-helpers.js";
+import { ensureDefaultSettings } from "./lib/settings-helpers.js";
 import { assertStorageWritable } from "./lib/storage-writable.js";
 import { gatherSystemProperties } from "./lib/system-info.js";
 import { parseTrustProxy } from "./lib/trust-proxy.js";
@@ -227,22 +233,6 @@ try {
     DATA_DIR: env.DATA_DIR,
     FILES_STORAGE_PATH: env.FILES_STORAGE_PATH,
   });
-}
-
-// Decide, once, whether this database held an instance before the first-run
-// analytics consent prompt existed (#4910). It has to run after the 1.x import
-// (imported data counts as an upgrade) and before any other boot write, so the
-// rows it looks at can only have come from an earlier release. It must stay
-// fatal: carrying on without the marker would let this boot seed users and
-// settings, and the next boot would then read a fresh install as an upgrade.
-try {
-  await classifyAnalyticsConsentOrigin();
-} catch (err) {
-  console.error(
-    "FATAL: Could not record whether this is a new install, which decides whether analytics needs the admin's consent. Check the database connection.",
-  );
-  console.error(err);
-  process.exit(1);
 }
 
 // Seed built-in roles (admin, editor, user) that legacy SQLite migrations
@@ -453,9 +443,8 @@ app.addHook("onResponse", (request, reply, done) => {
 });
 
 // Always register rate-limit plugin so per-route limits (login brute-force protection) work.
-// max=0 means "unlimited" (50k/min) -- @fastify/rate-limit treats literal 0 as "block all".
 await app.register(rateLimit, {
-  max: env.RATE_LIMIT_PER_MIN > 0 ? env.RATE_LIMIT_PER_MIN : 50_000,
+  max: rateLimitMax(env.RATE_LIMIT_PER_MIN),
   timeWindow: "1 minute",
   allowList: (request) => !request.url.startsWith("/api/"),
 });
@@ -785,9 +774,11 @@ void warmQueueEvents().catch((err) => {
 try {
   await app.listen({ port: env.PORT, host: env.HOST });
 
-  // The AI sidecar is not started here: it spawns on the first AI request and
-  // exits after AI_SIDECAR_IDLE_TIMEOUT, so an idle server holds no Python process.
+  // The AI and docs sidecars are not started here: each spawns on its first
+  // request and exits after AI_SIDECAR_IDLE_TIMEOUT, so an idle server holds no
+  // Python process.
   enableLazyAiDispatcher();
+  enableLazyDocsDispatcher();
   const gpuLine = gpuBootLine(gatherSystemProperties().gpu_present);
   // One entry per line: pino escapes newlines, so a joined banner would print
   // as a single unreadable JSON string.

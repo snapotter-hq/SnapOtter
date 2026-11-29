@@ -23,6 +23,7 @@ import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtureDir, fixtures } from "../../fixtures/index.js";
 import { isEngineUnavailableResponse } from "../../helpers/generated-case-accounting.js";
+import { expectOutcome } from "../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -371,7 +372,7 @@ describe("Core format to extended output format matrix", () => {
         });
 
         // Extended encoders may not be available
-        expect([200, 202, 400, 422]).toContain(res.statusCode);
+        expectOutcome(res, [200, 202, 400, 422]);
 
         if (res.statusCode === 200) {
           const body = JSON.parse(res.body);
@@ -1182,7 +1183,7 @@ describe("Edge cases: corrupt and truncated files", () => {
     // Must not crash
     expect(res.statusCode).not.toBe(500);
     // Truncated file should be rejected
-    expect([400, 422]).toContain(res.statusCode);
+    expectOutcome(res, [400, 422]);
     const body = JSON.parse(res.body);
     expect(body.error).toBeDefined();
     expect(typeof body.error).toBe("string");
@@ -1197,7 +1198,7 @@ describe("Edge cases: corrupt and truncated files", () => {
     const res = await callToolWithFile("info", "truncated.png", "image/png", truncated, {});
 
     expect(res.statusCode).not.toBe(500);
-    expect([400, 422]).toContain(res.statusCode);
+    expectOutcome(res, [400, 422]);
     const body = JSON.parse(res.body);
     expect(body.error).toBeDefined();
   });
@@ -1214,7 +1215,7 @@ describe("Edge cases: corrupt and truncated files", () => {
     });
 
     expect(res.statusCode).not.toBe(500);
-    expect([400, 422]).toContain(res.statusCode);
+    expectOutcome(res, [400, 422]);
     const body = JSON.parse(res.body);
     expect(body.error).toBeDefined();
     expect(typeof body.error).toBe("string");
@@ -1226,7 +1227,7 @@ describe("Edge cases: corrupt and truncated files", () => {
     const res = await callToolWithFile("info", "empty.png", "image/png", emptyBuffer, {});
 
     expect(res.statusCode).not.toBe(500);
-    expect([400, 422]).toContain(res.statusCode);
+    expectOutcome(res, [400, 422]);
     const body = JSON.parse(res.body);
     expect(body.error).toBeDefined();
   });
@@ -1240,7 +1241,7 @@ describe("Edge cases: corrupt and truncated files", () => {
     });
 
     expect(res.statusCode).not.toBe(500);
-    expect([400, 422]).toContain(res.statusCode);
+    expectOutcome(res, [400, 422]);
     const body = JSON.parse(res.body);
     expect(body.error).toBeDefined();
   });

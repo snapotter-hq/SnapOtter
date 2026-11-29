@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { qpdfAvailable, qpdfPageCount } from "@snapotter/doc-engine";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -70,7 +71,7 @@ describe.skipIf(!qpdfAvailable())("repair-pdf (requires qpdf)", () => {
 
     // qpdf recovery either repairs (200) or rejects (422) depending on
     // where the truncation falls; both are acceptable outcomes.
-    expect([200, 422]).toContain(res.statusCode);
+    expectOutcome(res, [200, 422]);
 
     if (res.statusCode === 200) {
       const envelope = JSON.parse(res.body);

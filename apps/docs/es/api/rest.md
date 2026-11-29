@@ -1,7 +1,7 @@
 ---
 description: "Referencia completa de la API REST. Endpoints de herramientas, procesamiento por lotes, pipelines, biblioteca de archivos, autenticación, equipos y operaciones de administración."
-i18n_output_hash: ef4fdafec7b0
-i18n_source_hash: 641c3969deac
+i18n_output_hash: ed1cf248b0e4
+i18n_source_hash: 6c06af2e5547
 i18n_provenance: human
 ---
 
@@ -149,7 +149,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 
 ### Preajustes de conversión {#conversion-presets}
 
-El catálogo compartido incluye 83 endpoints de preajustes de conversión dedicados, como `jpg-to-png`, `mov-to-mp4`, `m4a-to-mp3`, `pdf-to-jpg` y `excel-to-csv`. Los preajustes son rutas de herramienta de primera clase:
+El catálogo compartido incluye 121 endpoints de preajustes de conversión dedicados, como `jpg-to-png`, `mov-to-mp4`, `m4a-to-mp3`, `pdf-to-jpg` y `excel-to-csv`. Los preajustes son rutas de herramienta de primera clase:
 
 `POST /api/v1/tools/<section>/<presetId>`
 
@@ -172,6 +172,7 @@ Los ajustes preestablecidos de compresión funcionan igual. `compress-image-to-2
 | ID de herramienta | Nombre | Ajustes clave |
 |---------|------|-------------|
 | `optimize-for-web` | Optimizar para web | `format` (webp/jpeg/avif/png), `quality`, `maxWidth`, `maxHeight`, `progressive`, `stripMetadata` |
+| `optimize-svg` | Optimizar SVG | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | Eliminar metadatos | - |
 | `edit-metadata` | Editar metadatos | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
 | `bulk-rename` | Renombrado masivo | `pattern` (admite `{n}`, `{date}`, `{original}`), `startIndex`, `padding` |
@@ -342,7 +343,7 @@ Todas las herramientas de IA se ejecutan en tu hardware: CPU por defecto, o NVID
 | `linearize-pdf` | Optimizar PDF para web | - (lineariza para una visualización web rápida) |
 | `grayscale-pdf` | PDF en escala de grises | - |
 | `pdfa-convert` | Convertir a PDF/A | - (PDF/A-2 de archivo) |
-| `crop-pdf` | Recortar PDF | `margin` (0-2000 puntos) |
+| `crop-pdf` | Recortar PDF | `mode` (uniform/sides/region), `margin` (0-2000 puntos), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | Cambiar tamaño de páginas PDF | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
 | `nup-pdf` | PDF N-up | `perSheet` (2/3/4/8/9/12/16) |
 | `booklet-pdf` | Folleto PDF | `perSheet` (2/4/6/8) |
@@ -391,6 +392,10 @@ Todas las herramientas de IA se ejecutan en tu hardware: CPU por defecto, o NVID
 | `proportion-calculator` | Calculadora de proporciones | `a`, `b`, `c`, `mode` (direct/inverse). Cuerpo JSON, sin subida de archivo; devuelve el valor que falta. |
 | `base64` | Codificar / decodificar Base64 | `text`, `mode` (encode/decode), `urlSafe` (bool). Cuerpo JSON, sin subida de archivo; devuelve el texto convertido. |
 | `excel-to-csv` | Excel a CSV | preajuste de conversión dedicado respaldado por `convert-spreadsheet` |
+| `otf-to-ttf` | OTF a TTF | preajuste de conversión dedicado respaldado por `convert-font` |
+| `woff-to-ttf` | WOFF a TTF | preajuste de conversión dedicado respaldado por `convert-font` |
+| `woff2-to-ttf` | WOFF2 a TTF | preajuste de conversión dedicado respaldado por `convert-font` |
+| `ttf-to-woff2` | TTF a WOFF2 | preajuste de conversión dedicado respaldado por `convert-font` |
 | `create-zip` | Crear ZIP | - (multiarchivo, 2-50 archivos) |
 | `extract-zip` | Extraer ZIP | - (protegido contra bombas) |
 
@@ -466,7 +471,7 @@ Aplica una herramienta genérica habilitada para lotes a varios archivos a la ve
 
 La herramienta `ocr-pdf` admite esta ruta genérica `/batch`.
 
-```bash
+```bash example
 curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
@@ -481,7 +486,7 @@ La concurrencia se controla mediante `CONCURRENT_JOBS` (por defecto: detectado a
 
 ### Ejecutar un pipeline {#execute-a-pipeline}
 
-```bash
+```bash example
 # Single file
 curl -X POST http://localhost:1349/api/v1/pipeline/execute \
   -H "Authorization: Bearer <token>" \

@@ -10,6 +10,7 @@ import {
   featureUnavailableDisposition,
   GeneratedCaseAccounting,
   isRecordedRejection,
+  PER_REQUEST_AI_GATED_TOOLS,
   requiredAiGate,
 } from "../../helpers/generated-case-accounting.js";
 import { formatMatrixPositiveControl } from "../../helpers/generated-fixtures.js";
@@ -21,7 +22,11 @@ import {
   pairwiseSettingsFor,
   TOOL_SETTINGS_OVERRIDES,
 } from "../../helpers/tool-default-settings.js";
-import { settledJobRow, waitForGeneratedJobArtifact } from "../settle-job.js";
+import {
+  AcceptedJobTimeoutError,
+  settledJobRow,
+  waitForGeneratedJobArtifact,
+} from "../settle-job.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -162,7 +167,10 @@ export function registerToolFormatMatrix(part: number): void {
         continue;
       }
       it(`${toolId} handles every input format cleanly`, async (context) => {
-        if ((PYTHON_SIDECAR_TOOLS as readonly string[]).includes(toolId)) {
+        if (
+          (PYTHON_SIDECAR_TOOLS as readonly string[]).includes(toolId) &&
+          !PER_REQUEST_AI_GATED_TOOLS.has(toolId)
+        ) {
           const aiGate = requiredAiGate(toolId, {
             requireAiFeatures: REQUIRE_AI_FEATURES,
             firstMissingBundle: getFirstMissingBundleForTool,
@@ -305,7 +313,10 @@ export function registerToolFormatMatrix(part: number): void {
               if (
                 !isRecordedRejection(await settledJobRow(payload.jobId as string), ALLOWED_STATUSES)
               ) {
-                throw error;
+                // One test loops over every fixture, so name the one that stalled.
+                throw error instanceof AcceptedJobTimeoutError
+                  ? new Error(`${toolId} x ${fixture}: ${error.message}`, { cause: error })
+                  : error;
               }
               accounting.reject();
               continue;

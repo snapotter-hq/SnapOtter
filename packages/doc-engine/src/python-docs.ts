@@ -203,7 +203,9 @@ export async function pdfRedactPy(
  * What doc_text reports. The page counts split the pages with no readable text
  * into ones that came back blank (a scan) and ones whose text failed the
  * readability test (fonts with no usable ToUnicode map), so the caller can say
- * which (#954). An older sidecar sends no counts.
+ * which (#954). partlyUnreadablePages counts pages that did read but also hold
+ * text in a font that didn't (#4947). An older sidecar sends no counts, and a
+ * #954-era one sends all but the last.
  */
 export interface PdfTextResult {
   chars: number;
@@ -211,6 +213,7 @@ export interface PdfTextResult {
   pages?: number;
   emptyPages?: number;
   unreadablePages?: number;
+  partlyUnreadablePages?: number;
 }
 
 /** Extract plain text from a PDF (PyMuPDF get_text). */
@@ -231,6 +234,7 @@ export async function pdfTextPy(
     pages?: unknown;
     emptyPages?: unknown;
     unreadablePages?: unknown;
+    partlyUnreadablePages?: unknown;
     error?: string;
   }>("doc_text", stdout);
   if ("error" in parsed) {
@@ -241,7 +245,7 @@ export async function pdfTextPy(
   }
   // Fall back to a chars>0 heuristic if an older sidecar omits hasText.
   const hasText = parsed.hasText ?? parsed.chars > 0;
-  const { pages, emptyPages, unreadablePages } = parsed;
+  const { pages, emptyPages, unreadablePages, partlyUnreadablePages } = parsed;
   if (
     typeof pages !== "number" ||
     typeof emptyPages !== "number" ||
@@ -249,7 +253,14 @@ export async function pdfTextPy(
   ) {
     return { chars: parsed.chars, hasText };
   }
-  return { chars: parsed.chars, hasText, pages, emptyPages, unreadablePages };
+  return {
+    chars: parsed.chars,
+    hasText,
+    pages,
+    emptyPages,
+    unreadablePages,
+    ...(typeof partlyUnreadablePages === "number" ? { partlyUnreadablePages } : {}),
+  };
 }
 
 /** PDF to Markdown with inferred headings, lists and tables (PyMuPDF). Long-running: 5 min timeout. */
@@ -344,28 +355,44 @@ export interface PdfMetadataStripResult {
   xmpRemoved: boolean;
   /** PDF/A level the input declared in XMP (e.g. "2B"), null when none. */
   pdfa: string | null;
+  /** XMP streams removed from pages, images and other objects besides the catalog. */
+  objectXmpRemoved: number;
+  /** PieceInfo (Illustrator, Acrobat private data) dictionaries removed. */
+  pieceInfoRemoved: number;
+  /** Embedded files removed; always 0 unless `removeAttachments` was set. */
+  attachmentsRemoved: number;
 }
 
 /**
- * Drop the whole Info dictionary and the catalog XMP stream, then write
- * `metadata` onto the clean document (pikepdf).
+ * Drop the whole Info dictionary, every XMP stream and every PieceInfo
+ * dictionary, then write `metadata` onto the clean document (pikepdf).
+ * Embedded files are kept unless `removeAttachments` is set.
  */
 export async function pdfMetadataStripPy(
   inPath: string,
   outPath: string,
   metadata: Record<string, string>,
-  opts?: DocsScriptOptions,
+  opts?: DocsScriptOptions & { removeAttachments?: boolean },
 ): Promise<PdfMetadataStripResult> {
   const runOpts = buildDocsRunOpts(opts);
   const stdout = await runDocsScript(
     "doc_metadata",
-    { path: inPath, out: outPath, mode: "strip", metadata },
+    {
+      path: inPath,
+      out: outPath,
+      mode: "strip",
+      metadata,
+      ...(opts?.removeAttachments ? { removeAttachments: true } : {}),
+    },
     ...(runOpts ? [runOpts] : []),
   ).catch(withDamageClassification);
   const parsed = parseDocsJson<{
     removed?: unknown;
     xmpRemoved?: unknown;
     pdfa?: unknown;
+    objectXmpRemoved?: unknown;
+    pieceInfoRemoved?: unknown;
+    attachmentsRemoved?: unknown;
     error?: string;
   }>("doc_metadata", stdout);
   if ("error" in parsed) {
@@ -378,6 +405,10 @@ export async function pdfMetadataStripPy(
     removed: parsed.removed.map(String),
     xmpRemoved: parsed.xmpRemoved === true,
     pdfa: typeof parsed.pdfa === "string" && parsed.pdfa ? parsed.pdfa : null,
+    objectXmpRemoved: typeof parsed.objectXmpRemoved === "number" ? parsed.objectXmpRemoved : 0,
+    pieceInfoRemoved: typeof parsed.pieceInfoRemoved === "number" ? parsed.pieceInfoRemoved : 0,
+    attachmentsRemoved:
+      typeof parsed.attachmentsRemoved === "number" ? parsed.attachmentsRemoved : 0,
   };
 }
 

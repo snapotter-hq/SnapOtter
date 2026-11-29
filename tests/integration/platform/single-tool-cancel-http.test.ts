@@ -19,6 +19,7 @@ import http from "node:http";
 import type { AddressInfo } from "node:net";
 import type { LightMyRequestResponse } from "fastify";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { expectOutcome } from "../../helpers/response-oracle.js";
 import { waitForTerminalFrame } from "../../helpers/terminal-frame.js";
 
 // Canned sync-wait failures, keyed by pool: lets the route's catch branch
@@ -122,7 +123,7 @@ async function runResize(clientJobId: string, token: string): Promise<void> {
     headers: { "content-type": contentType, authorization: `Bearer ${token}` },
     body,
   });
-  expect([200, 202]).toContain(res.statusCode);
+  expectOutcome(res, [200, 202]);
   await waitForTerminalFrame(clientJobId);
 }
 
@@ -369,7 +370,7 @@ describe("route-stamped alias metadata (#808)", () => {
       headers: { "content-type": contentType, authorization: `Bearer ${attacker.token}` },
       body,
     });
-    expect([200, 202]).toContain(res.statusCode);
+    expectOutcome(res, [200, 202]);
     const { jobId: attackerJobId } = JSON.parse(res.body) as { jobId: string };
     expect(attackerJobId).not.toBe(clientJobId);
     await waitForTerminalFrame(attackerJobId);
@@ -583,7 +584,7 @@ describe("concurrent-job limit with alias rows (#808)", () => {
         headers: { "content-type": contentType, authorization: `Bearer ${user.token}` },
         body,
       });
-      expect([200, 202]).toContain(res.statusCode);
+      expectOutcome(res, [200, 202]);
       await waitForTerminalFrame(clientJobId);
     } finally {
       await db

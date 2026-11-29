@@ -176,12 +176,6 @@ export const hi: TranslationKeys = {
     discoverySourceLabel: "आपको हमारे बारे में कैसे पता चला?",
     optionalHint: "(वैकल्पिक)",
     continueLabel: "जारी रखें",
-    analyticsConsentTitle: "क्या अनाम उपयोग आँकड़े और क्रैश रिपोर्ट भेजें?",
-    analyticsConsentBody: "आपकी फ़ाइलें कभी नहीं भेजी जातीं। आप इसे बाद में सेटिंग्स में बदल सकते हैं।",
-    analyticsConsentLearnMore: "देखें कि क्या भेजा जाता है",
-    analyticsConsentYes: "भेजें",
-    analyticsConsentNo: "न भेजें",
-    analyticsConsentSaveFailed: "आपकी पसंद सहेजी नहीं जा सकी। कृपया पुनः प्रयास करें।",
   },
   categories: {
     essentials: "आवश्यक टूल्स",
@@ -471,9 +465,26 @@ export const hi: TranslationKeys = {
       name: "AIFF से M4A",
       description: "AIFF को M4A में ऑनलाइन बदलें। तेज़, मुफ़्त और निजी।",
     },
+    "srt-to-vtt": { name: "SRT से VTT", description: "SRT को VTT में ऑनलाइन बदलें। तेज़, मुफ़्त और निजी।" },
+    "vtt-to-srt": { name: "VTT से SRT", description: "VTT को SRT में ऑनलाइन बदलें। तेज़, मुफ़्त और निजी।" },
+    "ass-to-srt": { name: "ASS से SRT", description: "ASS को SRT में ऑनलाइन बदलें। तेज़, मुफ़्त और निजी।" },
+    "srt-to-ass": { name: "SRT से ASS", description: "SRT को ASS में ऑनलाइन बदलें। तेज़, मुफ़्त और निजी।" },
     "excel-to-csv": {
       name: "Excel से CSV",
       description: "Excel को CSV में ऑनलाइन बदलें। तेज़, मुफ़्त और निजी।",
+    },
+    "otf-to-ttf": { name: "OTF से TTF", description: "OTF को TTF में ऑनलाइन बदलें। तेज़, मुफ़्त और निजी।" },
+    "woff-to-ttf": {
+      name: "WOFF से TTF",
+      description: "WOFF को TTF में ऑनलाइन बदलें। तेज़, मुफ़्त और निजी।",
+    },
+    "woff2-to-ttf": {
+      name: "WOFF2 से TTF",
+      description: "WOFF2 को TTF में ऑनलाइन बदलें। तेज़, मुफ़्त और निजी।",
+    },
+    "ttf-to-woff2": {
+      name: "TTF से WOFF2",
+      description: "TTF को WOFF2 में ऑनलाइन बदलें। तेज़, मुफ़्त और निजी।",
     },
     // END conversion-presets
     resize: {
@@ -519,6 +530,10 @@ export const hi: TranslationKeys = {
     "optimize-for-web": {
       name: "वेब के लिए ऑप्टिमाइज़",
       description: "फॉर्मेट कन्वर्शन, क्वालिटी कंट्रोल और लाइव प्रीव्यू के साथ वेब के लिए इमेज ऑप्टिमाइज़ करें",
+    },
+    "optimize-svg": {
+      name: "SVG ऑप्टिमाइज़",
+      description: "svgo से SVG कोड छोटा करें और नतीजा वेक्टर SVG ही रखें",
     },
     "strip-metadata": {
       name: "इमेज मेटाडेटा हटाएं",
@@ -882,7 +897,7 @@ export const hi: TranslationKeys = {
     },
     "extract-subtitles": {
       name: "सबटाइटल निकालें",
-      description: "वीडियो से सबटाइटल ट्रैक SRT फ़ाइल के रूप में निकालें",
+      description: "वीडियो से सबटाइटल ट्रैक SRT, WebVTT या ASS फ़ाइल के रूप में निकालें",
     },
     "convert-subtitles": {
       name: "सबटाइटल कन्वर्ट करें",
@@ -1064,7 +1079,7 @@ export const hi: TranslationKeys = {
     },
     "crop-pdf": {
       name: "PDF क्रॉप",
-      description: "एक समान मार्जिन से सभी पेज क्रॉप करें",
+      description: "मार्जिन से या किसी क्षेत्र तक पेज क्रॉप करें",
     },
     "resize-pdf-pages": {
       name: "PDF पेज का आकार बदलें",
@@ -1473,6 +1488,16 @@ export const hi: TranslationKeys = {
       larger: "{percent}% बड़ा",
       submit: "प्रोसेस और डाउनलोड",
       submitBatch: "प्रोसेस और डाउनलोड ({count} फाइलें)",
+      progressLabel: "ऑप्टिमाइज़ हो रहा है",
+    },
+    "optimize-svg": {
+      precision: "दशमलव सटीकता",
+      precisionHint: "कोऑर्डिनेट में रखे जाने वाले दशमलव स्थान। कम स्थान से फ़ाइल छोटी होती है।",
+      removeMetadata: "कमेंट और मेटाडेटा हटाएं",
+      multipass: "कई पास चलाएं",
+      pretty: "आउटपुट को पढ़ने लायक फॉर्मेट करें",
+      submit: "SVG ऑप्टिमाइज़ करें",
+      submitBatch: "SVG ऑप्टिमाइज़ करें ({count} फाइलें)",
       progressLabel: "ऑप्टिमाइज़ हो रहा है",
     },
     "strip-metadata": {
@@ -2473,6 +2498,12 @@ export const hi: TranslationKeys = {
       progressLabel: "टेक्स्ट ओवरले जोड़ा जा रहा है",
       download: "डाउनलोड",
       defaultText: "यहाँ अपना टेक्स्ट लिखें",
+      previewImage: "छवि पूर्वावलोकन",
+      boxLabel: "टेक्स्ट बॉक्स। इसे हिलाने के लिए खींचें या तीर कुंजियों का उपयोग करें।",
+      dragHint:
+        "टेक्स्ट की जगह तय करने के लिए बॉक्स को खींचें। बॉक्स अनुमानित है; डाउनलोड की गई फ़ाइल सर्वर पर बनती है।",
+      batchPositionHint:
+        "ऊपर और नीचे हर फ़ाइल पर अलग से लागू होते हैं, इसलिए खींचने के लिए बॉक्स नहीं दिखता। बॉक्स वापस लाने के लिए कस्टम चुनें।",
     },
     compose: {
       screen: "स्क्रीन",
@@ -3336,9 +3367,10 @@ export const hi: TranslationKeys = {
       endsHint: "हर फ़ाइल की शुरुआत और अंत से इतना समय हटाता है।",
       timeFormatHint: "सेकंड, MM:SS या HH:MM:SS दर्ज करें।",
       nothingToCut: "कम से कम एक सिरे से काटने का समय दर्ज करें",
+      windowTooShort: "शुरुआत और अंत के बीच कम से कम 0.1 सेकंड रखें",
       start: "शुरुआत",
       end: "अंत",
-      precise: "फ़्रेम-सटीक (री-एनकोड)",
+      precise: "सटीक अंतिम फ़्रेम (पूरी क्लिप री-एनकोड होती है)",
       submit: "ट्रिम करें",
       submitBatch: "ट्रिम करें ({count} फ़ाइलें)",
       progressLabel: "ट्रिम हो रहा है",
@@ -3529,6 +3561,7 @@ export const hi: TranslationKeys = {
       progressLabel: "सबटाइटल एम्बेड हो रहे हैं",
     },
     "extract-subtitles": {
+      format: "आउटपुट फ़ॉर्मेट",
       submit: "सबटाइटल एक्सट्रैक्ट करें",
       submitBatch: "सबटाइटल एक्सट्रैक्ट करें ({count} फ़ाइलें)",
       progressLabel: "सबटाइटल एक्सट्रैक्ट हो रहे हैं",
@@ -3587,6 +3620,7 @@ export const hi: TranslationKeys = {
       endsHint: "हर फ़ाइल की शुरुआत और अंत से इतना समय हटाता है।",
       timeFormatHint: "सेकंड, MM:SS या HH:MM:SS दर्ज करें।",
       nothingToCut: "कम से कम एक सिरे से काटने का समय दर्ज करें",
+      windowTooShort: "शुरुआत और अंत के बीच कम से कम 0.1 सेकंड रखें",
       start: "शुरुआत",
       end: "अंत",
       submit: "ट्रिम करें",
@@ -3868,6 +3902,19 @@ export const hi: TranslationKeys = {
     },
     "crop-pdf": {
       margin: "मार्जिन (पॉइंट)",
+      mode: "क्रॉप का तरीका",
+      modeUniform: "हर किनारे पर एक जैसा मार्जिन",
+      modeSides: "हर किनारे का अलग मार्जिन",
+      modeRegion: "क्षेत्र",
+      top: "ऊपर (पॉइंट)",
+      right: "दाएँ (पॉइंट)",
+      bottom: "नीचे (पॉइंट)",
+      left: "बाएँ (पॉइंट)",
+      x: "बाएँ से (पॉइंट)",
+      y: "ऊपर से (पॉइंट)",
+      width: "चौड़ाई (पॉइंट)",
+      height: "ऊँचाई (पॉइंट)",
+      regionHint: "हर पेज के ऊपरी बाएँ कोने से मापा जाता है। 4x6 इंच का लेबल 288 x 432 पॉइंट का होता है।",
       submit: "क्रॉप करें",
       submitBatch: "क्रॉप करें ({count} फ़ाइलें)",
       progressLabel: "क्रॉप हो रहा है",
@@ -3992,6 +4039,8 @@ export const hi: TranslationKeys = {
       runOcr: "इस PDF पर OCR चलाएँ",
       unreadablePages:
         "{total} में से {count} पेजों में पढ़ने लायक टेक्स्ट लेयर नहीं है, इसलिए .txt में उनका हिस्सा बिगड़ा हुआ दिख सकता है। OCR उन पेजों को पढ़ सकता है।",
+      partlyUnreadablePages:
+        "{total} में से {count} पेजों पर कुछ टेक्स्ट ऐसे फ़ॉन्ट में है जो पढ़ने लायक अक्षरों से मेल नहीं खाता, इसलिए .txt में वे लाइनें बिगड़ी हुई दिख सकती हैं। OCR उन्हें पढ़ सकता है।",
     },
     "pdf-to-markdown": {
       submit: "Markdown में रूपांतरित करें",
@@ -4014,6 +4063,9 @@ export const hi: TranslationKeys = {
       stripAll: "दस्तावेज़ का मेटाडेटा हटाएँ",
       stripAllHint:
         "नीचे के फ़ील्ड लिखने से पहले तारीखें, Creator, Producer, कस्टम फ़ील्ड और XMP हटा देता है। PDF/A फ़ाइलों की अनुरूपता खत्म हो जाती है।",
+      removeAttachments: "संलग्न फ़ाइलें भी हटाएँ",
+      removeAttachmentsHint:
+        "एम्बेड की गई फ़ाइलें और फ़ाइल अटैचमेंट एनोटेशन हटा देता है। ई-इनवॉइस (ZUGFeRD, Factur-X) और PDF/A-3 फ़ाइलों का संलग्न डेटा खो जाता है।",
       title: "शीर्षक",
       author: "लेखक",
       subject: "विषय",
@@ -4220,6 +4272,7 @@ export const hi: TranslationKeys = {
     applyAndDownload: "लागू करें और डाउनलोड करें",
     andMore: "और {count} अन्य",
     importFromFiles: "फ़ाइल्स से आयात करें",
+    installedReady: "{tool} तैयार है। शुरू करने के लिए एक फ़ाइल छोड़ें।",
     saveToFiles: "फ़ाइल्स में सहेजें",
     savedToFiles: "फ़ाइल्स में सहेजा गया",
     resultExpired: "यह परिणाम समाप्त हो चुका है। टूल को फिर से चलाएं।",
@@ -5010,7 +5063,7 @@ export const hi: TranslationKeys = {
     privacy: {
       title: "गोपनीयता",
       description:
-        "अनाम उत्पाद एनालिटिक्स SnapOtter को बेहतर बनाने में मदद करता है। पूरे इंस्टेंस के लिए इसे एक प्रशासक सेट करता है।",
+        "अनाम उत्पाद एनालिटिक्स SnapOtter को बेहतर बनाने में मदद करता है। यह डिफ़ॉल्ट रूप से चालू रहता है और पूरे इंस्टेंस के लिए इसे एक प्रशासक द्वारा सेट किया जाता है।",
       analyticsLabel: "अनाम उत्पाद एनालिटिक्स",
       analyticsDescription:
         "अनाम उपयोग डेटा (कौन-से टूल चलते हैं, अवधि, त्रुटि कोड) और क्रैश रिपोर्ट साझा करें। कोई IP पता नहीं, कोई खाता पहचान नहीं। हम आपकी फ़ाइलों के नाम, फ़ाइल सामग्री, OCR आउटपुट, छवि मेटाडेटा या दस्तावेज़ टेक्स्ट कभी एकत्र नहीं करते। यह सब रोकने के लिए इसे बंद कर दें।",
@@ -5336,6 +5389,7 @@ export const hi: TranslationKeys = {
       description: "उन्नत फ़ाइल प्रोसेसिंग के लिए AI मॉडल बंडल प्रबंधित करें।",
       installAll: "सभी इंस्टॉल करें",
       diskUsage: "डिस्क उपयोग: {size}",
+      readyTools: "आज़माने के लिए तैयार:",
       statusStale: "बंडल की स्थिति ताज़ा नहीं हो सकी। नीचे की सूची पुरानी हो सकती है।",
       sizeOnDisk: "डिस्क पर {size}",
       installed: "इंस्टॉल किया गया",
@@ -5394,6 +5448,10 @@ export const hi: TranslationKeys = {
     password: "पासवर्ड",
     loginButton: "लॉगिन",
     loggingIn: "लॉगिन हो रहा है...",
+    forgotPassword: "पासवर्ड भूल गए?",
+    forgotPasswordHelp:
+      "किसी एडमिन से सेटिंग्स > सदस्य में इसे रीसेट करने को कहें। अगर आप अकेले एडमिन हैं, तो सर्वर पर यह चलाएँ:",
+    forgotPasswordGuide: "खाता रिकवरी गाइड",
     invalidCredentials: "गलत यूज़रनेम या पासवर्ड",
     connectionError: "कनेक्शन त्रुटि",
     signInWith: "{provider} से साइन इन करें",
@@ -5482,6 +5540,12 @@ export const hi: TranslationKeys = {
     currentPasswordPlaceholder: "मौजूदा पासवर्ड दर्ज करें",
     newPasswordLabel: "नया पासवर्ड",
     generateButton: "मजबूत पासवर्ड जनरेट करें",
+    generateForMeButton: "मेरे लिए एक मजबूत पासवर्ड जनरेट करें",
+    generateHint: "अनुशंसित। आपका ब्राउज़र इसे आपके लिए सहेज सकता है।",
+    generatedTitle: "मजबूत पासवर्ड तैयार है",
+    regenerateButton: "दूसरा जनरेट करें",
+    generatedHint: "यह नीचे भर दिया गया है। इसे किसी सुरक्षित जगह कॉपी करें, या अपने ब्राउज़र को इसे सहेजने दें।",
+    savedConfirm: "मैंने यह पासवर्ड किसी सुरक्षित जगह सहेज लिया है",
     newPasswordPlaceholder: "नया पासवर्ड दर्ज करें",
     confirmPasswordLabel: "नए पासवर्ड की पुष्टि करें",
     confirmPasswordPlaceholder: "नया पासवर्ड दोहराएं",
@@ -5809,6 +5873,9 @@ export const hi: TranslationKeys = {
         "इंस्टॉलेशन AI वातावरण को अपडेट कर रहा है और इसे अभी रोका नहीं जा सकता। यह जल्द ही पूरा हो जाएगा।",
       MULTI_FRAME_UNSUPPORTED:
         "यह टूल एक बार में एक ही इमेज एडिट करता है। पहले पेजों या फ़्रेमों को अलग-अलग इमेज में बाँटें।",
+      SVG_TOO_LARGE: "यह SVG प्रोसेस करने के लिए बहुत बड़ा या जटिल है।",
+      SVG_ENCODING_UNSUPPORTED:
+        "इस SVG को UTF-8 में एन्कोड किया होना चाहिए। इसे UTF-8 में सेव करें और दोबारा कोशिश करें।",
       CANCELED: "ऑपरेशन रद्द कर दिया गया।",
       PAGE_OUT_OF_RANGE: "इस पेज रेंज में ऐसा पेज है जो इस PDF में नहीं है।",
       INVALID_PAGE_RANGE: "यह पेज रेंज मान्य नहीं है। 1-3,5 जैसे पेज नंबर इस्तेमाल करें।",
@@ -5819,6 +5886,8 @@ export const hi: TranslationKeys = {
       PDF_DAMAGED: "यह PDF खराब है। इसे PDF रिपेयर टूल से ठीक करें, फिर दोबारा कोशिश करें।",
       PDF_PASSWORD_PROTECTED:
         "यह PDF पासवर्ड से सुरक्षित है। इसे PDF अनलॉक टूल से अनलॉक करें, फिर दोबारा कोशिश करें।",
+      SVG_TOO_COMPLEX:
+        "इस SVG को रेंडर होने में बहुत समय लगता है। इसके फ़िल्टर या दोहराए गए आकार सरल करें और दोबारा कोशिश करें।",
       IMAGE_TOO_LARGE: "यह इमेज प्रोसेस करने के लिए बहुत बड़ी है। इसका आकार कम करें और दोबारा कोशिश करें।",
       RESULT_TOO_LARGE:
         "इन सेटिंग्स से बनने वाला नतीजा बहुत बड़ा होगा। छोटी इमेज या ऐसी सेटिंग्स इस्तेमाल करें जिनसे छोटा नतीजा बने।",
