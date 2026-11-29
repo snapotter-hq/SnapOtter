@@ -1,8 +1,8 @@
 ---
 description: "Docker を使って SnapOtter を本番環境にデプロイします。ハードウェア要件、GPU のセットアップ、Nginx、Traefik、Cloudflare のリバースプロキシ設定を扱います。"
-i18n_source_hash: 6191a6b1687f
+i18n_source_hash: b4fd8a101a4c
 i18n_provenance: machine
-i18n_output_hash: 6ef34a14c69b
+i18n_output_hash: 9b609ce7e583
 i18n_hash_version: 2
 ---
 
@@ -485,11 +485,56 @@ securityContext:
 - **ホストのデータセットを `chown` する**: TrueNAS のシェルから、コンテナが実行される UID に変更します。
 
   ```bash
-  # Use the UID from the startup error (or run `id` inside the container)
+  # 起動時のエラーに出た UID を使います (またはコンテナ内で `id` を実行します)
   chown -R 568:568 /mnt/<pool>/<dataset>
   ```
 
 起動時のエラーには使うべき UID が正確に示されるため、最も手早い方法は、一度アプリを起動してメッセージを読み、それに従って `chown` する (またはユーザーを調整する) ことです。
+
+### Podman と SELinux {#podman-selinux}
+
+この手順は、SELinux を enforcing にした Fedora 45 上で、rootless の Podman 6.1 と podman-compose 1.6 を使って検証しています。
+
+このドキュメントの Compose ファイルは、`podman compose up -d` (または `podman-compose up -d`) でそのまま動作します。Podman が短い名前を解決しなくて済むように、イメージはレジストリ付きの `docker.io/snapotter/snapotter:latest` の形で記述してください。
+
+**名前付きボリューム**は変更不要です。Podman が SELinux 用のラベルを自動で付けます。
+
+**バインドマウント**には、それぞれに `:Z` が必要です。これがないと、SELinux によってコンテナがディレクトリに書き込めなくなり、`mkdir: cannot create directory '/data/ai': Permission denied` をログに出力しながら再起動を繰り返します。`:Z` は、このコンテナ専用にディレクトリのラベルを付け替えます。別のコンテナも同じディレクトリを共有する必要がある場合は、代わりに小文字の `:z` を使ってください。どちらも、SnapOtter 専用に作成したディレクトリにだけ指定し、ホームディレクトリやシステムのパスには決して指定しないでください。Podman がその SELinux ラベルを変更するためです。
+
+```yaml
+services:
+  snapotter:
+    image: docker.io/snapotter/snapotter:latest
+    container_name: SnapOtter
+    ports:
+      - "1349:1349"
+    volumes:
+      - ./data:/data:Z
+      - ./workspace:/tmp/workspace:Z
+    environment:
+      - DEFAULT_USERNAME=admin
+      - DEFAULT_PASSWORD=admin
+    restart: unless-stopped
+```
+
+**ファイルの所有者。** rootless の Podman は、コンテナ内のユーザーを自分のサブ ID 範囲にマッピングするため、SnapOtter がバインドマウントに書き込んだファイルは、ホスト上では自分ではなく `525286` のような大きな番号が所有者として表示されます。`PUID`/`PGID` を設定するだけでは、これは変わりません。同じマッピングを通せば、一覧表示や削除は引き続きできます。
+
+```bash
+podman unshare ls -l data
+podman unshare rm -rf data
+```
+
+自分のユーザーがファイルを所有するようにするには、自分の UID をコンテナにマッピングし、ボリュームを準備できるようにエントリポイントは root で起動したままにして、自分の ID を渡します。
+
+```yaml
+    userns_mode: keep-id
+    user: "0:0"
+    environment:
+      - PUID=1000    # your UID (run: id -u)
+      - PGID=1000    # your GID (run: id -g)
+```
+
+UID が 1000 ではなく、GID が 1000 の場合は、`PGID` はまだ適用されません ([#5392](https://github.com/snapotter-hq/SnapOtter/issues/5392))。
 
 ## 環境変数 {#environment-variables}
 
@@ -619,10 +664,10 @@ API スクリプトはそのまま動作し続けます。ツールの `download
 
 UI はプレフィックス付きの URL (`https://example.com/snapotter`) で開いてください。プレフィックスなしでアクセスしたブラウザは自動的にそちらへ転送されます。プレフィックスなしでアプリに到達することが想定されているのは API リクエストだけです。ログに `Requests arrive under /snapotter/ but BASE_PATH is empty` と出る場合は、プロキシが `BASE_PATH` に宣言されていないプレフィックスを転送しています。`BASE_PATH` にそのプレフィックスを設定するか、プロキシ側でプレフィックスを取り除いてください。
 
-### Nginx Proxy Manager {#nginx-proxy-manager}
+### サブパスでのデプロイ {#nginx-proxy-manager}
 
+既存の Nginx の HTTPS server ブロックで、次のように設定します。
 1. 新しい Proxy Host を追加します
-2. Domain Name にドメインを設定します
 3. Scheme を `http`、Forward Hostname を `SnapOtter` (またはコンテナの IP)、Forward Port を `1349` に設定します
 4. WebSocket サポートを有効にします
 5. Advanced で、`client_max_body_size 500M;` と `proxy_buffering off;` を追加します

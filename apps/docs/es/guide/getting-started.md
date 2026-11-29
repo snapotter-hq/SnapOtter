@@ -1,8 +1,8 @@
 ---
 description: "Instale SnapOtter con Docker en un solo comando, inicie sesión y abra su primera herramienta. Cubre la aceleración por GPU, las máquinas pequeñas, Docker Compose y la compilación desde el código fuente."
-i18n_source_hash: b40014f9f1a3
+i18n_source_hash: c3c096b45015
 i18n_provenance: machine
-i18n_output_hash: ffdfac615402
+i18n_output_hash: 9a06c2001837
 i18n_hash_version: 2
 ---
 
@@ -33,7 +33,7 @@ En una Raspberry Pi, un portátil antiguo o un VPS pequeño, ejecute un trabajo 
 :::
 
 ::: tip Analítica de producto anónima
-SnapOtter incluye analítica de producto anónima por defecto. Para desactivarla, abra **Settings → System → Privacy** y desactive **Anonymous Product Analytics**. Se detiene de inmediato para toda la instancia.
+SnapOtter incluye analítica de producto anónima de forma predeterminada. Para desactivarla, abra **Settings → System → Privacy** y desactive **Anonymous Product Analytics**. Se detiene de inmediato para toda la instancia.
 
 También puede definir la variable de entorno `SNAPOTTER_TELEMETRY=0` (`false` y `off` también funcionan) para desactivar toda la telemetría de la instancia sin necesidad de recompilar.
 
@@ -85,6 +85,8 @@ volumes:
 ```
 
 Igual que el comando `docker run`, esto sirve para probar SnapOtter y para instalaciones pequeñas. Todos los ajustes de [Configuración](/es/guide/configuration) van bajo `environment`.
+
+En Podman con SELinux, consulte [Podman y SELinux](/es/guide/deployment#podman-selinux).
 
 ### Docker Compose (producción) {#docker-compose}
 

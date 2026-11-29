@@ -1,8 +1,8 @@
 ---
 description: "Docker で 1 つのコマンドから SnapOtter をインストールし、サインインして最初のツールを開きます。GPU アクセラレーション、小規模なマシン、Docker Compose、ソースからのビルドも扱います。"
-i18n_source_hash: b40014f9f1a3
+i18n_source_hash: c3c096b45015
 i18n_provenance: machine
-i18n_output_hash: bfc39903daa7
+i18n_output_hash: d6ff77236590
 i18n_hash_version: 2
 ---
 
@@ -85,6 +85,8 @@ volumes:
 ```
 
 `docker run` コマンドと同様に、これは SnapOtter を試す場合や小規模なインストール向けです。[設定](/ja/guide/configuration)のすべての項目は `environment` の下に記述します。
+
+SELinux が有効な Podman で使う場合は、[Podman と SELinux](/ja/guide/deployment#podman-selinux) を参照してください。
 
 ### Docker Compose（本番環境） {#docker-compose}
 

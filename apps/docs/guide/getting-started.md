@@ -82,6 +82,8 @@ volumes:
 
 Like the `docker run` command, this is meant for trying SnapOtter and small installs. Every setting in [Configuration](/guide/configuration) goes under `environment`.
 
+On Podman with SELinux, see [Podman and SELinux](/guide/deployment#podman-selinux).
+
 ### Docker Compose (production) {#docker-compose}
 
 Use the production file maintained and tested with each release instead of copying an abbreviated Compose example from this page:

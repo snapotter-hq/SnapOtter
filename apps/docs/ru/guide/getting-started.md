@@ -1,8 +1,8 @@
 ---
-description: "Установите SnapOtter через Docker одной командой, войдите и откройте первый инструмент. Описаны ускорение на GPU, слабые машины, Docker Compose и сборка из исходников."
-i18n_source_hash: b40014f9f1a3
+description: "Установите SnapOtter с Docker одной командой, войдите в систему и откройте свой первый инструмент. Описаны ускорение на GPU, небольшие машины, Docker Compose и сборка из исходников."
+i18n_source_hash: c3c096b45015
 i18n_provenance: machine
-i18n_output_hash: e53e6fc0b5f2
+i18n_output_hash: 6557a9f532ce
 i18n_hash_version: 2
 ---
 
@@ -85,6 +85,8 @@ volumes:
 ```
 
 Как и команда `docker run`, он подходит для знакомства с SnapOtter и небольших установок. Все параметры из раздела [Конфигурация](/ru/guide/configuration) задаются в `environment`.
+
+В Podman с SELinux см. [Podman и SELinux](/ru/guide/deployment#podman-selinux).
 
 ### Docker Compose (продакшен) {#docker-compose}
 

@@ -1,8 +1,8 @@
 ---
 description: "Deploy SnapOtter ke produksi dengan Docker. Kebutuhan perangkat keras, pengaturan GPU, dan konfigurasi reverse proxy untuk Nginx, Traefik, dan Cloudflare."
-i18n_source_hash: 6191a6b1687f
+i18n_source_hash: b4fd8a101a4c
 i18n_provenance: machine
-i18n_output_hash: 140a7eed8a62
+i18n_output_hash: 7a1f8bf73e4d
 i18n_hash_version: 2
 ---
 
@@ -129,9 +129,9 @@ docker compose up -d
 
 Aplikasi kemudian tersedia di `http://localhost:1349`.
 
-Stack di atas terhubung sebagai pemilik database. Mulai SnapOtter 2.3.0, Anda dapat melayani permintaan dengan role yang hanya membaca dan menulis baris; lihat [Role dengan hak akses minimum](./database#least-privilege-roles).
+Stack di atas terhubung sebagai pemilik database. Mulai SnapOtter 2.3.0, Anda dapat melayani permintaan dengan role yang hanya membaca dan menulis baris data; lihat [Role dengan hak akses minimum](./database#least-privilege-roles).
 
-> **Terkena batas laju Docker Hub?** Ganti `snapotter/snapotter:latest` dengan `ghcr.io/snapotter-hq/snapotter:latest` untuk mengunduh dari GitHub Container Registry. Kedua registry menerima image yang sama pada setiap rilis.
+> **Terkena batas laju Docker Hub?** Ganti `snapotter/snapotter:latest` dengan `ghcr.io/snapotter-hq/snapotter:latest` untuk menarik image dari GitHub Container Registry. Kedua registry menerima image yang sama pada setiap rilis.
 
 ## Mulai Cepat (NVIDIA CUDA) {#quick-start-nvidia-cuda}
 
@@ -249,7 +249,7 @@ docker logs SnapOtter 2>&1 | head -20
 # Look for: [gpu] CUDA available via torch
 ```
 
-Jika alat AI berjalan di CPU padahal `--gpus all` dan NVIDIA Container Toolkit sudah diatur dengan benar, instal ulang bundel yang terdampak (misalnya Background Removal) dari **Settings → AI Features**. Penginstal memulihkan build GPU dari ONNX Runtime, yang bisa tertutup oleh build khusus CPU yang dibawa bundel lain (seperti transkripsi) di lingkungan AI bersama. Jika instal ulang dari UI tidak memulihkan GPU pada image yang lebih lama, lihat perbaikan manual di [issue #490](https://github.com/snapotter-hq/SnapOtter/issues/490).
+Jika alat AI berjalan di CPU padahal `--gpus all` dan NVIDIA Container Toolkit sudah diatur dengan benar, instal ulang bundel yang terdampak (misalnya Background Removal) dari **Settings → AI Features**. Penginstal memulihkan build GPU dari ONNX Runtime, yang jika tidak bisa tertutup oleh build khusus CPU yang terbawa oleh bundel lain (seperti transkripsi) di lingkungan AI bersama. Jika menginstal ulang dari UI tidak memulihkan GPU pada image yang lebih lama, lihat perbaikan manual di [issue #490](https://github.com/snapotter-hq/SnapOtter/issues/490).
 
 ## Proxmox LXC {#proxmox-lxc}
 
@@ -298,7 +298,7 @@ deploy:
       memory: 2G
 ```
 
-**Satu-satunya pengecualian yang berat di CPU adalah encoding ulang video.** Operasi stream-copy (potong, bisukan, remux kontainer) berlangsung instan, tetapi transcoding ke codec lain bergantung pada CPU. Klip 1080p / 45 detik yang di-encode ulang ke VP9 (WebM) memakan waktu sekitar **~40 dtk** pada CPU modern yang cepat, ~45 dtk pada Apple Silicon, ~80 dtk pada 4-core mobile yang lebih lama, dan **~130 dtk** pada server 4-core yang lebih lama. Jika beban kerja Anda banyak melibatkan video, prioritaskan jumlah core dan kecepatan clock CPU, atau naikkan batas `cpus:` kontainer, karena compose bawaan membatasi aplikasi pada 4 core secara default (8 pada compose GPU).
+**Satu-satunya pengecualian yang berat di CPU adalah encoding ulang video.** Operasi stream-copy (potong, bisukan, remux kontainer) berlangsung instan, tetapi transcoding ke codec lain bergantung pada CPU. Klip 1080p / 45 detik yang di-encode ulang ke VP9 (WebM) memakan waktu sekitar **~40 dtk** pada CPU modern yang cepat, ~45 dtk pada Apple Silicon, ~80 dtk pada 4-core mobile yang lebih lama, dan **~130 dtk** pada server 4-core yang lebih lama. Jika beban kerja Anda banyak melibatkan video, prioritaskan jumlah core dan kecepatan clock CPU, atau naikkan batas `cpus:` kontainer. Compose bawaan membatasi aplikasi pada 4 core secara default (8 pada compose GPU).
 
 ### Direkomendasikan (alat AI di CPU) {#recommended-ai-tools-on-cpu}
 
@@ -490,6 +490,51 @@ Direktori yang dapat ditulis pada image dimiliki grup GID 0 dan dapat ditulis ol
   ```
 
 Error startup menyebutkan UID yang tepat untuk digunakan, jadi cara tercepat adalah menjalankan aplikasi sekali, membaca pesannya, lalu `chown` (atau menyesuaikan pengguna) sesuai kebutuhan.
+
+### Podman dan SELinux {#podman-selinux}
+
+Langkah-langkah ini diuji dengan Podman 6.1 rootless dan podman-compose 1.6 di Fedora 45 dengan SELinux dalam mode enforcing.
+
+File Compose di dokumentasi ini berjalan apa adanya dengan `podman compose up -d` (atau `podman-compose up -d`). Tulis image beserta registry-nya, `docker.io/snapotter/snapotter:latest`, agar Podman tidak perlu me-resolve nama pendek.
+
+**Named volume** tidak memerlukan perubahan. Podman memberi label SELinux pada volume tersebut dengan sendirinya.
+
+**Bind mount** memerlukan `:Z` pada masing-masing. Tanpa itu, SELinux menghentikan kontainer menulis ke direktori, dan kontainer restart berulang sambil mencatat `mkdir: cannot create directory '/data/ai': Permission denied`. `:Z` melabeli ulang direktori hanya untuk kontainer ini. Gunakan huruf kecil `:z` sebagai gantinya jika kontainer lain harus berbagi direktori yang sama. Arahkan salah satunya hanya ke direktori yang dibuat khusus untuk SnapOtter, jangan pernah ke direktori home atau path sistem Anda, karena Podman mengubah label SELinux-nya.
+
+```yaml
+services:
+  snapotter:
+    image: docker.io/snapotter/snapotter:latest
+    container_name: SnapOtter
+    ports:
+      - "1349:1349"
+    volumes:
+      - ./data:/data:Z
+      - ./workspace:/tmp/workspace:Z
+    environment:
+      - DEFAULT_USERNAME=admin
+      - DEFAULT_PASSWORD=admin
+    restart: unless-stopped
+```
+
+**Kepemilikan file.** Podman rootless memetakan pengguna kontainer ke rentang ID subordinat milik Anda, sehingga file yang ditulis SnapOtter ke bind mount tampil di host dimiliki oleh angka yang tinggi seperti `525286`, bukan oleh Anda. Mengatur `PUID`/`PGID` saja tidak mengubahnya. Anda tetap dapat menampilkan atau menghapusnya melalui pemetaan yang sama:
+
+```bash
+podman unshare ls -l data
+podman unshare rm -rf data
+```
+
+Agar file dimiliki oleh pengguna Anda sendiri, petakan UID Anda ke dalam kontainer, biarkan entrypoint tetap dimulai sebagai root agar dapat menyiapkan volume, lalu teruskan ID Anda:
+
+```yaml
+    userns_mode: keep-id
+    user: "0:0"
+    environment:
+      - PUID=1000    # your UID (run: id -u)
+      - PGID=1000    # your GID (run: id -g)
+```
+
+Jika UID Anda bukan 1000 tetapi GID Anda 1000, `PGID` belum diterapkan ([#5392](https://github.com/snapotter-hq/SnapOtter/issues/5392)).
 
 ## Variabel Lingkungan {#environment-variables}
 

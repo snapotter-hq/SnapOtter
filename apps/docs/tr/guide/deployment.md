@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter'ı Docker ile üretime dağıtın. Donanım gereksinimleri, GPU kurulumu ve Nginx, Traefik ile Cloudflare için ters proxy yapılandırmaları."
-i18n_source_hash: 6191a6b1687f
+i18n_source_hash: b4fd8a101a4c
 i18n_provenance: machine
-i18n_output_hash: 76e5786e7347
+i18n_output_hash: 25ebccde8481
 i18n_hash_version: 2
 ---
 
@@ -490,6 +490,51 @@ securityContext:
   ```
 
 Başlangıç hatası kullanılacak UID'yi tam olarak belirtir; bu yüzden en hızlı yol, uygulamayı bir kez başlatmak, mesajı okumak ve ardından `chown` komutunu (veya kullanıcıyı) buna göre ayarlamaktır.
+
+### Podman ve SELinux {#podman-selinux}
+
+Bu adımlar, SELinux'un enforcing modunda olduğu Fedora 45 üzerinde rootless Podman 6.1 ve podman-compose 1.6 ile test edildi.
+
+Bu dokümanlardaki Compose dosyaları `podman compose up -d` (veya `podman-compose up -d`) ile olduğu gibi çalışır. Podman'ın kısa bir adı çözümlemek zorunda kalmaması için imajı kayıt defteriyle birlikte yazın: `docker.io/snapotter/snapotter:latest`.
+
+**Adlandırılmış birimler** için değişiklik gerekmez. Podman bunları SELinux için kendisi etiketler.
+
+**Bind mount'larda** her birine `:Z` eklemek gerekir. Bu olmadan SELinux, kapsayıcının dizine yazmasını engeller ve kapsayıcı `mkdir: cannot create directory '/data/ai': Permission denied` günlüğünü yazarak döngü halinde yeniden başlar. `:Z` dizini yalnızca bu kapsayıcı için yeniden etiketler. Aynı dizini başka bir kapsayıcı da paylaşacaksa bunun yerine küçük harfli `:z` kullanın. İkisini de yalnızca SnapOtter için oluşturulmuş bir dizine uygulayın; ana dizininize ya da bir sistem yoluna asla uygulamayın, çünkü Podman o dizinin SELinux etiketini değiştirir.
+
+```yaml
+services:
+  snapotter:
+    image: docker.io/snapotter/snapotter:latest
+    container_name: SnapOtter
+    ports:
+      - "1349:1349"
+    volumes:
+      - ./data:/data:Z
+      - ./workspace:/tmp/workspace:Z
+    environment:
+      - DEFAULT_USERNAME=admin
+      - DEFAULT_PASSWORD=admin
+    restart: unless-stopped
+```
+
+**Dosya sahipliği.** Rootless Podman, kapsayıcıdaki kullanıcıları sizin alt kimlik (subordinate ID) aralığınıza eşler. Bu yüzden SnapOtter'ın bir bind mount'a yazdığı dosyalar ana makinede sizin değil, `525286` gibi yüksek bir numaranın sahipliğinde görünür. Yalnızca `PUID`/`PGID` ayarlamak bunu değiştirmez. Bu dosyaları yine de aynı eşleme üzerinden listeleyebilir veya silebilirsiniz:
+
+```bash
+podman unshare ls -l data
+podman unshare rm -rf data
+```
+
+Dosyaların kendi kullanıcınızın sahipliğinde olmasını istiyorsanız UID'nizi kapsayıcıya eşleyin, giriş noktasının birimleri hazırlayabilmesi için root olarak başlamasını sağlayın ve kimliklerinizi iletin:
+
+```yaml
+    userns_mode: keep-id
+    user: "0:0"
+    environment:
+      - PUID=1000    # your UID (run: id -u)
+      - PGID=1000    # your GID (run: id -g)
+```
+
+UID'niz 1000 değil ama GID'niz 1000 ise `PGID` henüz uygulanmaz ([#5392](https://github.com/snapotter-hq/SnapOtter/issues/5392)).
 
 ## Ortam Değişkenleri {#environment-variables}
 

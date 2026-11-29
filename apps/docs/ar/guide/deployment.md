@@ -1,8 +1,8 @@
 ---
 description: "انشر SnapOtter في بيئة الإنتاج باستخدام Docker. متطلبات العتاد، وإعداد GPU، وإعدادات الوكيل العكسي لكل من Nginx وTraefik وCloudflare."
-i18n_source_hash: 6191a6b1687f
+i18n_source_hash: b4fd8a101a4c
 i18n_provenance: machine
-i18n_output_hash: e95997c95921
+i18n_output_hash: 6124ae723888
 i18n_hash_version: 2
 ---
 
@@ -490,6 +490,51 @@ securityContext:
   ```
 
 يسمّي خطأ بدء التشغيل الـ UID المطلوب بدقة، لذا فأسرع طريق هو تشغيل التطبيق مرة واحدة، وقراءة الرسالة، ثم `chown` (أو تعديل المستخدم) وفقًا لذلك.
+
+### Podman وSELinux {#podman-selinux}
+
+اختُبرت هذه الخطوات مع Podman 6.1 بلا صلاحيات root وpodman-compose 1.6 على Fedora 45 مع SELinux في وضع enforcing.
+
+تعمل ملفات Compose في هذا التوثيق كما هي مع `podman compose up -d` (أو `podman-compose up -d`). اكتب الصورة مع السجل الخاص بها، `docker.io/snapotter/snapotter:latest`، حتى لا يضطر Podman إلى حلّ اسم مختصر.
+
+**وحدات التخزين المسماة** لا تحتاج إلى أي تغيير. يضع Podman عليها وسوم SELinux بنفسه.
+
+**نقاط الربط (Bind mounts)** تحتاج إلى `:Z` على كل واحدة منها. من دونه يمنع SELinux الحاوية من الكتابة في الدليل، فتُعاد تشغيلها في حلقة متكررة وتسجّل `mkdir: cannot create directory '/data/ai': Permission denied`. يعيد `:Z` وسم الدليل لهذه الحاوية وحدها. استخدم `:z` بحرف صغير بدلًا منه إذا كان على حاوية أخرى مشاركة الدليل نفسه. وجّه أيًّا منهما إلى دليل أُنشئ لـ SnapOtter فقط، لا إلى دليلك الرئيسي ولا إلى مسار نظام، لأن Podman يغيّر وسم SELinux الخاص به.
+
+```yaml
+services:
+  snapotter:
+    image: docker.io/snapotter/snapotter:latest
+    container_name: SnapOtter
+    ports:
+      - "1349:1349"
+    volumes:
+      - ./data:/data:Z
+      - ./workspace:/tmp/workspace:Z
+    environment:
+      - DEFAULT_USERNAME=admin
+      - DEFAULT_PASSWORD=admin
+    restart: unless-stopped
+```
+
+**ملكية الملفات.** يربط Podman بلا صلاحيات root مستخدمي الحاوية بنطاق المعرّفات الفرعية (subordinate ID range) لديك، لذا تظهر الملفات التي يكتبها SnapOtter في نقطة ربط على المضيف مملوكة لرقم كبير مثل `525286` لا لك. ولا يغيّر ضبط `PUID`/`PGID` وحده ذلك. ما زال بإمكانك سردها أو حذفها عبر الربط نفسه:
+
+```bash
+podman unshare ls -l data
+podman unshare rm -rf data
+```
+
+ولتكون الملفات مملوكة لمستخدمك أنت، اربط UID الخاص بك داخل الحاوية، وأبقِ نقطة الدخول تبدأ كـ root حتى تتمكن من إعداد وحدات التخزين، ومرّر معرّفاتك:
+
+```yaml
+    userns_mode: keep-id
+    user: "0:0"
+    environment:
+      - PUID=1000    # your UID (run: id -u)
+      - PGID=1000    # your GID (run: id -g)
+```
+
+إذا كان UID لديك غير 1000 بينما GID هو 1000، فإن `PGID` لم يُطبَّق بعد ([#5392](https://github.com/snapotter-hq/SnapOtter/issues/5392)).
 
 ## متغيرات البيئة {#environment-variables}
 

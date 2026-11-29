@@ -1,8 +1,8 @@
 ---
 description: "Wdrażanie SnapOtter w środowisku produkcyjnym z użyciem Docker. Wymagania sprzętowe, konfiguracja GPU i konfiguracje reverse proxy dla Nginx, Traefik i Cloudflare."
-i18n_source_hash: 6191a6b1687f
+i18n_source_hash: b4fd8a101a4c
 i18n_provenance: machine
-i18n_output_hash: 5e42e9222e1d
+i18n_output_hash: 886de85838b7
 i18n_hash_version: 2
 ---
 
@@ -275,7 +275,7 @@ Uruchamiasz na dolnym końcu tych poziomów (Pi, stary laptop, VPS z 2 GB)? [Kon
 | Zalecany | Wszystkie pięć modalności, w tym wideo, PDF i standardowe pakiety AI na CPU; partie; kilku użytkowników | 4 rdzenie | 4 GB (8 GB dla inpaintingu HQ) | Brak | ~25 GB |
 | Pełny | Wszystko w pełnej szybkości, w tym AI na GPU; duże partie; wielu użytkowników | 6-8 rdzeni | 8 GB | NVIDIA 8 GB+ VRAM (12 GB komfortowo) | ~35 GB |
 
-**Architektura: tylko 64-bitowa** (`linux/amd64` lub `linux/arm64`). SnapOtter działa natywnie na serwerach Intel/AMD, komputerach Mac z Apple Silicon i 64-bitowych płytkach ARM, w tym **Raspberry Pi 4 i 5** (4-8 GB). **Nie** działa na 32-bitowym ARM (`armv7`/`armhf`), ponieważ nie budujemy dla niego obrazu, ani na płytkach klasy 512 MB, takich jak Pi Zero, które są poniżej progu pamięci (patrz niżej).
+**Architektura: tylko 64-bitowa** (`linux/amd64` lub `linux/arm64`). SnapOtter działa natywnie na serwerach Intel/AMD, komputerach Mac z Apple Silicon i 64-bitowych płytkach ARM, w tym **Raspberry Pi 4 i 5** (4-8 GB). **Nie** działa na 32-bitowym ARM (`armv7`/`armhf`, ponieważ nie budujemy dla niego obrazu), ani na płytkach klasy 512 MB, takich jak Pi Zero, które są poniżej progu pamięci (patrz niżej).
 
 ### Minimalny (narzędzia do obrazów, plików i lekkich PDF; bez AI) {#minimum-image-files-and-light-pdf-tools-no-ai}
 
@@ -490,6 +490,51 @@ Zapisywalne katalogi obrazu mają grupę właściciela GID 0 i są zapisywalne d
   ```
 
 Błąd startowy wskazuje dokładny UID do użycia, więc najszybciej jest uruchomić aplikację raz, przeczytać komunikat, a następnie `chown` (lub dostosować użytkownika) odpowiednio.
+
+### Podman i SELinux {#podman-selinux}
+
+Te kroki przetestowano z Podman 6.1 w trybie rootless i podman-compose 1.6 w systemie Fedora 45 z SELinux w trybie enforcing.
+
+Pliki Compose z tej dokumentacji działają bez zmian z `podman compose up -d` (lub `podman-compose up -d`). Obraz należy podawać razem z rejestrem, `docker.io/snapotter/snapotter:latest`, aby Podman nie musiał rozwiązywać krótkiej nazwy.
+
+**Wolumeny nazwane** nie wymagają zmian. Podman sam nadaje im etykiety SELinux.
+
+**Bind mounty** wymagają `:Z` przy każdym z nich. Bez tego SELinux uniemożliwia kontenerowi zapis do katalogu, a kontener restartuje się w pętli, zapisując w logach `mkdir: cannot create directory '/data/ai': Permission denied`. `:Z` zmienia etykietę katalogu tylko na potrzeby tego kontenera. Należy użyć małej litery `:z`, jeśli ten sam katalog musi współdzielić inny kontener. Którąkolwiek z tych opcji należy stosować tylko dla katalogu utworzonego dla SnapOtter, nigdy dla katalogu domowego ani ścieżki systemowej, ponieważ Podman zmienia jego etykietę SELinux.
+
+```yaml
+services:
+  snapotter:
+    image: docker.io/snapotter/snapotter:latest
+    container_name: SnapOtter
+    ports:
+      - "1349:1349"
+    volumes:
+      - ./data:/data:Z
+      - ./workspace:/tmp/workspace:Z
+    environment:
+      - DEFAULT_USERNAME=admin
+      - DEFAULT_PASSWORD=admin
+    restart: unless-stopped
+```
+
+**Własność plików.** Podman w trybie rootless mapuje użytkowników kontenera na zakres podrzędnych identyfikatorów, więc pliki zapisywane przez SnapOtter w bind mouncie pojawiają się na hoście jako należące do wysokiego numeru, takiego jak `525286`, a nie do użytkownika. Samo ustawienie `PUID`/`PGID` tego nie zmienia. Nadal można je wyświetlić lub usunąć przez to samo mapowanie:
+
+```bash
+podman unshare ls -l data
+podman unshare rm -rf data
+```
+
+Aby pliki należały do własnego użytkownika, należy zmapować swój UID do kontenera, pozostawić start entrypointu jako root, aby mógł przygotować wolumeny, i przekazać swoje identyfikatory:
+
+```yaml
+    userns_mode: keep-id
+    user: "0:0"
+    environment:
+      - PUID=1000    # your UID (run: id -u)
+      - PGID=1000    # your GID (run: id -g)
+```
+
+Jeśli UID nie jest równy 1000, a GID jest, `PGID` nie jest jeszcze stosowane ([#5392](https://github.com/snapotter-hq/SnapOtter/issues/5392)).
 
 ## Zmienne środowiskowe {#environment-variables}
 

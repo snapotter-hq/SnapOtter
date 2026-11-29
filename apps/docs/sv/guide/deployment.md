@@ -1,8 +1,8 @@
 ---
 description: "Driftsätt SnapOtter i produktion med Docker. Maskinvarukrav, GPU-konfiguration och reverse proxy-konfigurationer för Nginx, Traefik och Cloudflare."
-i18n_source_hash: 6191a6b1687f
+i18n_source_hash: b4fd8a101a4c
 i18n_provenance: machine
-i18n_output_hash: f7152a319bcc
+i18n_output_hash: af6611aec95a
 i18n_hash_version: 2
 ---
 
@@ -444,13 +444,13 @@ Compose-stackarna monterar redan `SnapOtter-workspace`.
 
 ### Bind mounts jämfört med namngivna volymer {#bind-mounts-vs-named-volumes}
 
-**Namngivna volymer** (rekommenderas) - Docker hanterar behörigheter automatiskt:
+**Namngivna volymer** (rekommenderas): Docker hanterar behörigheter automatiskt:
 ```yaml
 volumes:
   - SnapOtter-data:/data
 ```
 
-**Bind mounts** - Du hanterar behörigheterna. Ange [`PUID`](/sv/guide/configuration#env-puid)/[`PGID`](/sv/guide/configuration#env-pgid) så att de motsvarar din värdanvändare:
+**Bind mounts**: du hanterar behörigheterna. Ange [`PUID`](/sv/guide/configuration#env-puid)/[`PGID`](/sv/guide/configuration#env-pgid) så att de motsvarar din värdanvändare:
 ```yaml
 volumes:
   - ./SnapOtter-data:/data
@@ -490,6 +490,51 @@ Avbildens skrivbara kataloger ägs av gruppen GID 0 och är gruppskrivbara, så 
   ```
 
 Startfelet anger exakt vilket UID som ska användas, så den snabbaste vägen är att starta appen en gång, läsa meddelandet och sedan `chown` (eller justera användaren) därefter.
+
+### Podman och SELinux {#podman-selinux}
+
+De här stegen testades med rootless Podman 6.1 och podman-compose 1.6 på Fedora 45 med SELinux i enforcing-läge.
+
+Compose-filerna i den här dokumentationen fungerar som de är med `podman compose up -d` (eller `podman-compose up -d`). Skriv avbildsnamnet med registret, `docker.io/snapotter/snapotter:latest`, så att Podman inte behöver lösa upp ett kort namn.
+
+**Namngivna volymer** behöver inga ändringar. Podman märker dem för SELinux själv.
+
+**Bind mounts** kräver `:Z` på var och en. Utan det hindrar SELinux containern från att skriva till katalogen, och den startar om i en loop och loggar `mkdir: cannot create directory '/data/ai': Permission denied`. `:Z` ommärker katalogen enbart för den här containern. Använd gemena `:z` i stället om en annan container måste dela samma katalog. Peka bara någon av dem mot en katalog som skapats för SnapOtter, aldrig din hemkatalog eller en systemsökväg, eftersom Podman ändrar dess SELinux-etikett.
+
+```yaml
+services:
+  snapotter:
+    image: docker.io/snapotter/snapotter:latest
+    container_name: SnapOtter
+    ports:
+      - "1349:1349"
+    volumes:
+      - ./data:/data:Z
+      - ./workspace:/tmp/workspace:Z
+    environment:
+      - DEFAULT_USERNAME=admin
+      - DEFAULT_PASSWORD=admin
+    restart: unless-stopped
+```
+
+**Filägarskap.** Rootless Podman mappar containerns användare till ditt underordnade ID-intervall, så filer som SnapOtter skriver till en bind mount visas på värden som ägda av ett högt nummer, till exempel `525286`, och inte av dig. Att bara ange `PUID`/`PGID` ändrar inte det. Du kan fortfarande lista eller ta bort dem via samma mappning:
+
+```bash
+podman unshare ls -l data
+podman unshare rm -rf data
+```
+
+För att filerna ska ägas av din egen användare, mappa ditt UID in i containern, låt startskriptet fortfarande starta som root så att det kan förbereda volymerna, och skicka in dina ID:n:
+
+```yaml
+    userns_mode: keep-id
+    user: "0:0"
+    environment:
+      - PUID=1000    # your UID (run: id -u)
+      - PGID=1000    # your GID (run: id -g)
+```
+
+Om ditt UID inte är 1000 men ditt GID är det, tillämpas `PGID` inte ännu ([#5392](https://github.com/snapotter-hq/SnapOtter/issues/5392)).
 
 ## Miljövariabler {#environment-variables}
 

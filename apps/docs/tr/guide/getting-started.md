@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter'ı Docker ile tek komutta kurun, giriş yapın ve ilk aracınızı açın. GPU hızlandırmayı, küçük makineleri, Docker Compose kurulumunu ve kaynak koddan derlemeyi kapsar."
-i18n_source_hash: b40014f9f1a3
+i18n_source_hash: c3c096b45015
 i18n_provenance: machine
-i18n_output_hash: 30668574b045
+i18n_output_hash: 3c40a737e4b7
 i18n_hash_version: 2
 ---
 
@@ -85,6 +85,8 @@ volumes:
 ```
 
 `docker run` komutu gibi bu da SnapOtter'ı denemek ve küçük kurulumlar içindir. [Yapılandırma](/tr/guide/configuration) sayfasındaki her ayar `environment` altına girer.
+
+SELinux'lu Podman için [Podman ve SELinux](/tr/guide/deployment#podman-selinux) bölümüne bakın.
 
 ### Docker Compose (üretim) {#docker-compose}
 

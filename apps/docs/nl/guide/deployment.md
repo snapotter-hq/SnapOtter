@@ -1,8 +1,8 @@
 ---
 description: "Implementeer SnapOtter in productie met Docker. Hardwarevereisten, GPU-installatie en reverse proxy-configuraties voor Nginx, Traefik en Cloudflare."
-i18n_source_hash: 6191a6b1687f
+i18n_source_hash: b4fd8a101a4c
 i18n_provenance: machine
-i18n_output_hash: a4bb6ee9ea43
+i18n_output_hash: f0d8fa946332
 i18n_hash_version: 2
 ---
 
@@ -485,11 +485,56 @@ De beschrijfbare mappen van de image zijn eigendom van groep GID 0 en groep-besc
 - **`chown` de host-dataset** naar de UID waaronder de container draait, vanuit de TrueNAS-shell:
 
   ```bash
-  # Use the UID from the startup error (or run `id` inside the container)
+  # Gebruik de UID uit de opstartfout (of voer `id` uit in de container)
   chown -R 568:568 /mnt/<pool>/<dataset>
   ```
 
 De opstartfout noemt de exacte te gebruiken UID, dus de snelste weg is de app één keer te starten, het bericht te lezen en daarna `chown` uit te voeren (of de gebruiker aan te passen).
+
+### Podman en SELinux {#podman-selinux}
+
+Deze stappen zijn getest met rootless Podman 6.1 en podman-compose 1.6 op Fedora 45 met SELinux in enforcing-modus.
+
+De Compose-bestanden in deze documentatie werken ongewijzigd met `podman compose up -d` (of `podman-compose up -d`). Schrijf de image met zijn registry, `docker.io/snapotter/snapotter:latest`, zodat Podman geen korte naam hoeft op te lossen.
+
+**Benoemde volumes** hebben geen aanpassingen nodig. Podman geeft ze zelf het juiste SELinux-label.
+
+**Bind mounts** hebben `:Z` nodig op elke mount. Zonder dit verhindert SELinux dat de container naar de map schrijft, en start hij steeds opnieuw op terwijl hij `mkdir: cannot create directory '/data/ai': Permission denied` logt. `:Z` geeft de map een nieuw label, alleen voor deze container. Gebruik in plaats daarvan het kleine `:z` als een andere container dezelfde map moet delen. Richt beide alleen op een map die voor SnapOtter is aangemaakt, nooit op uw homedirectory of een systeempad, want Podman wijzigt het SELinux-label ervan.
+
+```yaml
+services:
+  snapotter:
+    image: docker.io/snapotter/snapotter:latest
+    container_name: SnapOtter
+    ports:
+      - "1349:1349"
+    volumes:
+      - ./data:/data:Z
+      - ./workspace:/tmp/workspace:Z
+    environment:
+      - DEFAULT_USERNAME=admin
+      - DEFAULT_PASSWORD=admin
+    restart: unless-stopped
+```
+
+**Bestandseigendom.** Rootless Podman koppelt de gebruikers van de container aan uw reeks subordinate-ID's, dus bestanden die SnapOtter naar een bind mount schrijft, staan op de host op naam van een hoog nummer zoals `525286` en niet op de uwe. Het instellen van `PUID`/`PGID` alleen verandert dat niet. U kunt ze nog steeds weergeven of verwijderen via dezelfde koppeling:
+
+```bash
+podman unshare ls -l data
+podman unshare rm -rf data
+```
+
+Wilt u dat de bestanden van uw eigen gebruiker zijn, koppel dan uw UID aan de container, laat de entrypoint als root starten zodat hij de volumes kan inrichten, en geef uw ID's mee:
+
+```yaml
+    userns_mode: keep-id
+    user: "0:0"
+    environment:
+      - PUID=1000    # your UID (run: id -u)
+      - PGID=1000    # your GID (run: id -g)
+```
+
+Als uw UID niet 1000 is maar uw GID wel, wordt `PGID` nog niet toegepast ([#5392](https://github.com/snapotter-hq/SnapOtter/issues/5392)).
 
 ## Omgevingsvariabelen {#environment-variables}
 
