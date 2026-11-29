@@ -483,6 +483,29 @@ describe("GDPR purge role hierarchy", () => {
     expect(job).toBeUndefined();
   });
 
+  it("does not report the status of an export job filed under the synthetic anonymous row", async () => {
+    await ensureAnonymousUser();
+    const jobId = randomUUID();
+    await db.insert(schema.jobs).values({
+      id: jobId,
+      userId: "anonymous",
+      toolId: "gdpr-export",
+      pool: "system",
+      type: "system",
+      status: "completed",
+    });
+
+    const res = await licensedApp.app.inject({
+      method: "GET",
+      url: `/api/v1/enterprise/users/anonymous/export/${jobId}`,
+      headers: { authorization: `Bearer ${licensedAdminToken}` },
+    });
+
+    expect(res.statusCode).toBe(404);
+    expect(res.body).not.toContain(jobId);
+    await db.delete(schema.jobs).where(eq(schema.jobs.id, jobId));
+  });
+
   it("refuses to purge the synthetic anonymous row (#4047)", async () => {
     await ensureAnonymousUser();
 
