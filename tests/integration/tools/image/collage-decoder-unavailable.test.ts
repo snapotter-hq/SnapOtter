@@ -20,6 +20,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -110,7 +111,7 @@ describe("Collage decoder availability (#795)", () => {
       content: readFixture(fixtures.image.formats("dng")),
     });
 
-    expect([200, 202]).toContain(res.statusCode);
+    expectOutcome(res, [200, 202]);
   });
 
   it("decodes a CLI format normally when the decoder is installed", async () => {

@@ -12,6 +12,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db, schema } from "../../../../apps/api/src/db/index.js";
 import { encodeHeic } from "../../../../apps/api/src/lib/heic-converter.js";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -1107,7 +1108,7 @@ describe("svg-to-raster", () => {
     });
 
     // Either succeeds (Sharp handles unknown elements gracefully) or returns 422
-    expect([200, 422]).toContain(res.statusCode);
+    expectOutcome(res, [200, 422]);
   });
 
   // ── Branch coverage: width exceeding max rejects ───────────────────
@@ -1288,7 +1289,7 @@ describe("svg-to-raster", () => {
     });
 
     // JXL encoding requires cjxl or an ImageMagick JXL delegate
-    expect([200, 422]).toContain(res.statusCode);
+    expectOutcome(res, [200, 422]);
     if (res.statusCode === 200) {
       const json = JSON.parse(res.body);
       expect(json.downloadUrl).toBeDefined();
@@ -1327,7 +1328,7 @@ describe("svg-to-raster", () => {
     });
 
     // May succeed or fail depending on Sharp's SVG handling
-    expect([200, 422]).toContain(res.statusCode);
+    expectOutcome(res, [200, 422]);
   });
 
   // ── Branch coverage: heif + background color combination ───────────

@@ -8,6 +8,7 @@
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 import { waitForDownloadedJobArtifact } from "../../settle-job.js";
 import {
   buildTestApp,
@@ -424,7 +425,7 @@ describe("vectorize", () => {
     });
 
     // HEIC may fail if system decoder missing
-    expect([200, 422]).toContain(res.statusCode);
+    expectOutcome(res, [200, 422]);
     if (res.statusCode === 200) {
       const json = JSON.parse(res.body);
       expect(json.downloadUrl).toMatch(/\.svg$/);
@@ -734,7 +735,7 @@ describe("vectorize", () => {
     });
 
     // HEIF may fail if system decoder missing
-    expect([200, 422]).toContain(res.statusCode);
+    expectOutcome(res, [200, 422]);
     if (res.statusCode === 200) {
       const json = JSON.parse(res.body);
       expect(json.downloadUrl).toMatch(/\.svg$/);
@@ -758,7 +759,7 @@ describe("vectorize", () => {
     });
 
     // SVG may need rasterization first; accept success or processing error
-    expect([200, 422]).toContain(res.statusCode);
+    expectOutcome(res, [200, 422]);
     if (res.statusCode === 200) {
       const json = JSON.parse(res.body);
       expect(json.downloadUrl).toMatch(/\.svg$/);
@@ -1060,7 +1061,7 @@ describe("vectorize", () => {
     });
 
     // Should fail with either 400 or 422
-    expect([400, 422]).toContain(res.statusCode);
+    expectOutcome(res, [400, 422]);
   });
 
   // ── Large file in color mode ──────────────────────────────────

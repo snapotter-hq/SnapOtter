@@ -16,6 +16,7 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 
 // ── Isolated DATA_DIR (must be set before any feature-status import) ──
 const testRoot = join(tmpdir(), `snapotter-passport-guard-${randomUUID()}`);
@@ -108,7 +109,7 @@ describe("passport-photo feature guard (#327)", () => {
     // With both bundles marked installed the guard passes; the request then
     // succeeds (200) or fails downstream in the sidecar (422), but never 501.
     expect(res.statusCode).not.toBe(501);
-    expect([200, 422]).toContain(res.statusCode);
+    expectOutcome(res, [200, 422]);
 
     // Wait for the dispatcher to come up or fail so its startup lines have
     // been logged, then check none of them went through the console.

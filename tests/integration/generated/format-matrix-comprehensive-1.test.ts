@@ -10,6 +10,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { fixtureDir } from "../../fixtures/index.js";
+import { expectOutcome } from "../../helpers/response-oracle.js";
 import { settleAsyncFallback } from "../settle-job.js";
 import { createMultipartPayload } from "../test-server.js";
 import {
@@ -143,7 +144,7 @@ describe("Image enhancement across all 16 primary formats", () => {
           });
 
           if (needsFallback(fmt)) {
-            expect([200, 202, 400, 422]).toContain(res.statusCode);
+            expectOutcome(res, [200, 202, 400, 422]);
           } else {
             expect(res.statusCode).toBe(200);
           }

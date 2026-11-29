@@ -13,6 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db, schema } from "../../../apps/api/src/db/index.js";
 import { decideExpiry } from "../../../apps/api/src/jobs/system-jobs.js";
 import { fixtures, readFixture } from "../../fixtures/index.js";
+import { expectOutcome, expectOutcomeOrSkip } from "../../helpers/response-oracle.js";
 import { cancelAcceptedJobAndWait, waitForAcceptedJobOrCancel } from "../settle-job.js";
 import {
   buildTestApp,
@@ -830,7 +831,7 @@ describe("File upload/download", () => {
       });
       // Backslash may corrupt the URL path so the public-path check fails (401)
       // or the path-traversal guard catches it (400). Either way, blocked.
-      expect([400, 401]).toContain(res.statusCode);
+      expectOutcome(res, [400, 401]);
     });
 
     it("returns 400 for null bytes in filename", async () => {
@@ -2895,7 +2896,7 @@ describe("Pipeline", () => {
       // Native contributors without Tesseract get an actionable execution
       // error, but Fast must be registered and must never return the optional
       // accurate-pack 400/501 gate.
-      expect([200, 422]).toContain(res.statusCode);
+      expectOutcome(res, [200, 422]);
       if (res.statusCode === 200) {
         const body = JSON.parse(res.body);
         expect(body.stepsCompleted).toBe(1);
@@ -3006,7 +3007,7 @@ describe("OCR API", () => {
       }
     });
 
-    it("accepts language auto and enhance params", async () => {
+    it("accepts language auto and enhance params", async (context) => {
       const { body: payload, contentType } = createMultipartPayload([
         { name: "file", filename: "ocr-lang.png", contentType: "image/png", content: PNG_200x150 },
         {
@@ -3027,7 +3028,7 @@ describe("OCR API", () => {
 
       // All three params should be accepted without validation errors
       expect(res.statusCode).not.toBe(400);
-      expect([202, 501]).toContain(res.statusCode);
+      expectOutcomeOrSkip(res, [202, 501], context);
       if (res.statusCode === 202) {
         await cancelAcceptedJobAndWait(JSON.parse(res.body).jobId, "ai");
       }
@@ -3422,7 +3423,7 @@ describe("Batch processing", () => {
         },
         payload,
       });
-      expect([200, 422]).toContain(res.statusCode);
+      expectOutcome(res, [200, 422]);
       if (res.statusCode === 200) {
         expect(res.headers["content-type"]).toBe("application/zip");
         expect(res.headers["content-disposition"]).toContain("batch-ocr");
@@ -3849,7 +3850,7 @@ describe("Edge cases & adversarial inputs", () => {
     });
     // Zod schema only cares about the expected keys; extra nesting is ignored.
     // Sharp may fail (422) if no valid resize dimensions are derived.
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectOutcome(res, [200, 400, 422]);
   });
 
   it("handles NaN/Infinity in numeric settings", async () => {
@@ -3877,7 +3878,7 @@ describe("Edge cases & adversarial inputs", () => {
       url: "/api/v1/download/%252e%252e%252f%252e%252e%252fetc/passwd",
     });
     // Even after double decoding, path traversal should be blocked or 404
-    expect([400, 404]).toContain(res.statusCode);
+    expectOutcome(res, [400, 404]);
   });
 });
 
@@ -4185,7 +4186,7 @@ describe("Image Enhancement", () => {
 // NOISE REMOVAL
 // ═══════════════════════════════════════════════════════════════════════════
 describe("Noise Removal", () => {
-  it("POST /api/v1/tools/image/noise-removal processes with quick tier", async () => {
+  it("POST /api/v1/tools/image/noise-removal processes with quick tier", async (context) => {
     const { body: payload, contentType } = createMultipartPayload([
       { name: "file", filename: "noisy.png", contentType: "image/png", content: PNG_200x150 },
       {
@@ -4204,14 +4205,14 @@ describe("Noise Removal", () => {
     });
     // Either succeeds, Python sidecar unavailable, or feature not installed
     expect(res.statusCode).not.toBe(400);
-    expect([200, 422, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [200, 422, 501], context);
     if (res.statusCode === 200) {
       expect(res.headers["content-type"]).toMatch(/^image\//);
       expect(res.headers["content-disposition"]).toMatch(/attachment/);
     }
   });
 
-  it("returns 400 when no file is provided", async () => {
+  it("returns 400 when no file is provided", async (context) => {
     const { body: payload, contentType } = createMultipartPayload([
       {
         name: "settings",
@@ -4228,10 +4229,10 @@ describe("Noise Removal", () => {
       payload,
     });
     // 400 when feature is installed, 501 when feature bundle is missing
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [400, 501], context);
   });
 
-  it("returns 400 for empty file", async () => {
+  it("returns 400 for empty file", async (context) => {
     const { body: payload, contentType } = createMultipartPayload([
       { name: "file", filename: "empty.png", contentType: "image/png", content: Buffer.alloc(0) },
       {
@@ -4249,10 +4250,10 @@ describe("Noise Removal", () => {
       payload,
     });
     // 400 when feature is installed, 501 when feature bundle is missing
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [400, 501], context);
   });
 
-  it("accepts JPEG input", async () => {
+  it("accepts JPEG input", async (context) => {
     const { body: payload, contentType } = createMultipartPayload([
       { name: "file", filename: "noisy.jpg", contentType: "image/jpeg", content: JPG_100x100 },
       {
@@ -4270,10 +4271,10 @@ describe("Noise Removal", () => {
       payload,
     });
     expect(res.statusCode).not.toBe(400);
-    expect([200, 422, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [200, 422, 501], context);
   });
 
-  it("uses default settings when none provided", async () => {
+  it("uses default settings when none provided", async (context) => {
     const { body: payload, contentType } = createMultipartPayload([
       { name: "file", filename: "noisy.png", contentType: "image/png", content: PNG_200x150 },
     ]);
@@ -4288,6 +4289,6 @@ describe("Noise Removal", () => {
     });
     // Defaults should be accepted without validation errors
     expect(res.statusCode).not.toBe(400);
-    expect([200, 422, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [200, 422, 501], context);
   });
 });

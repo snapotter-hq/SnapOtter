@@ -7,6 +7,7 @@
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcomeOrSkip } from "../../../helpers/response-oracle.js";
 import { AcceptedJobTimeoutError, waitForAcceptedJobOrCancel } from "../../settle-job.js";
 import {
   buildTestApp,
@@ -113,7 +114,7 @@ describe("ocr", () => {
     await awaitOcrResult(res);
   }, 60_000);
 
-  it("accepts quality=best or reports the optional runtime unavailable", async () => {
+  it("accepts quality=best or reports the optional runtime unavailable", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -129,7 +130,7 @@ describe("ocr", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [202, 501], context);
     await awaitOcrResult(res);
   }, 60_000);
 
@@ -232,7 +233,7 @@ describe("ocr", () => {
 
   // ── Validation (always testable) ──────────────────────────────────
 
-  it("rejects requests without a file (400)", async () => {
+  it("rejects requests without a file (400)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "settings", content: JSON.stringify({ quality: "fast" }) },
     ]);
@@ -245,14 +246,14 @@ describe("ocr", () => {
     });
 
     // 400 when sidecar is available, 501 when not (isToolInstalled check fires first)
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [400, 501], context);
     if (res.statusCode === 400) {
       const json = JSON.parse(res.body);
       expect(json.error).toMatch(/no image/i);
     }
   });
 
-  it("rejects invalid settings JSON (400)", async () => {
+  it("rejects invalid settings JSON (400)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       { name: "settings", content: "{{bad json}}" },
@@ -265,10 +266,10 @@ describe("ocr", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [400, 501], context);
   });
 
-  it("rejects invalid quality value (400)", async () => {
+  it("rejects invalid quality value (400)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -284,10 +285,10 @@ describe("ocr", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [400, 501], context);
   });
 
-  it("rejects invalid language value (400)", async () => {
+  it("rejects invalid language value (400)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -303,7 +304,7 @@ describe("ocr", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [400, 501], context);
   });
 
   it("rejects unauthenticated requests (401)", async () => {

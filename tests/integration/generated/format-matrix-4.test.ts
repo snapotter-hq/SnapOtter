@@ -10,6 +10,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { fixtureDir, fixtures } from "../../fixtures/index.js";
+import { expectOutcome } from "../../helpers/response-oracle.js";
 import { settleAsyncFallback } from "../settle-job.js";
 import { createMultipartPayload } from "../test-server.js";
 import {
@@ -505,7 +506,7 @@ describe("Image-to-PDF cross-format matrix", () => {
         body: payload,
       });
 
-      expect([200, 202, 400, 422]).toContain(res.statusCode);
+      expectOutcome(res, [200, 202, 400, 422]);
 
       if (await settleAsyncFallback(res)) return;
       if (res.statusCode === 200) {
@@ -556,7 +557,7 @@ describe("Image-to-PDF cross-format matrix", () => {
         if (await settleAsyncFallback(res)) return;
         if (await settleAsyncFallback(res)) return;
         expect(res.statusCode).not.toBe(500);
-        expect([200, 202, 400, 422]).toContain(res.statusCode);
+        expectOutcome(res, [200, 202, 400, 422]);
 
         const body = JSON.parse(res.body);
         if (res.statusCode >= 400) {
@@ -615,7 +616,7 @@ describe("Watermark-image exotic format error resilience", () => {
         });
 
         expect(res.statusCode).not.toBe(500);
-        expect([200, 202, 400, 422]).toContain(res.statusCode);
+        expectOutcome(res, [200, 202, 400, 422]);
 
         const body = JSON.parse(res.body);
         if (res.statusCode >= 400) {
@@ -667,7 +668,7 @@ describe("Watermark-image exotic format error resilience", () => {
 
         if (await settleAsyncFallback(res)) return;
         expect(res.statusCode).not.toBe(500);
-        expect([200, 202, 400, 422]).toContain(res.statusCode);
+        expectOutcome(res, [200, 202, 400, 422]);
 
         const body = JSON.parse(res.body);
         if (res.statusCode >= 400) {
