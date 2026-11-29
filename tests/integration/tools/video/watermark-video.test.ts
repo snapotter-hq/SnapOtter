@@ -38,8 +38,9 @@ async function runTool(settings: Record<string, unknown>) {
   });
 }
 
-// Tests that run the ffmpeg pipeline need the drawtext filter. Validation tests
-// do not, so they stay ungated and run on every host.
+// Tests that run the ffmpeg pipeline need the drawtext filter. The route answers
+// 503 ENGINE_UNAVAILABLE before it validates settings when ffmpeg is absent, so
+// the validation case needs the binary but not the filter.
 const canRenderVideo = ffmpegAvailable() && ffmpegHasFilter("drawtext");
 
 describe("watermark-video", () => {
@@ -90,7 +91,7 @@ describe("watermark-video", () => {
     60_000,
   );
 
-  it("rejects empty text with 400", async () => {
+  it.skipIf(!ffmpegAvailable())("rejects empty text with 400", async () => {
     const res = await runTool({ text: "" });
     expect(res.statusCode).toBe(400);
   });
