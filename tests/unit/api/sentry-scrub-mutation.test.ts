@@ -87,11 +87,11 @@ describe("sentry-scrub redaction placeholders (scrubText)", () => {
       "scratch",
       "workspace",
     ]) {
-      expect(scrubMessage(send, `x /${root}/secret y`)).toBe("x <path> y");
+      expect(scrubMessage(send, `x /${root}/secret failed`)).toBe("x <path> failed");
     }
     // The numbered volume roots share one alternative.
     for (const root of ["volume1", "volume12"]) {
-      expect(scrubMessage(send, `x /${root}/secret y`)).toBe("x <path> y");
+      expect(scrubMessage(send, `x /${root}/secret failed`)).toBe("x <path> failed");
     }
   });
 

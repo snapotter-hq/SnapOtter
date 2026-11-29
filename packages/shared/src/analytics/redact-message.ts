@@ -108,9 +108,9 @@ function isSoftPathWord(token: string): boolean {
 function isPathContinuation(token: string): boolean {
   const t = token.replace(LEAD_PUNCT_RE, "");
   if (t.length === 0) return false;
-  // A single letter/digit after a complete path is prose; symbols such as &
-  // and + can be directory names. Flags are never path segments.
-  if (t.length === 1) return !/[A-Za-z0-9]/.test(t) && t !== "-";
+  // Flags are never path segments. A one-character segment ("/Users/a/a b")
+  // is a real directory name, so it continues the span; a definite end (an
+  // extension, a trailing slash, a boundary word) still stops it.
   return !t.startsWith("-");
 }
 
@@ -194,6 +194,11 @@ const FILE_RE = new RegExp(
   `((?:[\\p{L}\\p{N}_-]+\\s+){0,5})([\\p{L}\\p{N}_-]+\\.(?:${USER_FILE_EXT}))\\b`,
   "giu",
 );
+
+// .md stays out of USER_FILE_EXT, because a bare name (README.md, or the public
+// /docs/guide.md route) is code or docs. A name with a word in front of it ("read
+// Jane Smith resume.md") is a user filename, so this narrower pattern masks it.
+const SPACED_MD_RE = /((?:[\p{L}\p{N}_-]+\s+){1,5})([\p{L}\p{N}_-]+\.md)\b/giu;
 
 const BOUNDARY_WORDS = new Set([
   "read",
@@ -373,7 +378,8 @@ export function redactMessage(message: unknown, opts?: { raw?: boolean }): strin
       .replace(EMAIL_RE, "<email>")
       .replace(QUOTED_RE, (_m, q) => `${q}<value>${q}`)
       .replace(HEX_RE, "<hex>")
-      .replace(FILE_RE, redactFilenameWithSpaces);
+      .replace(FILE_RE, redactFilenameWithSpaces)
+      .replace(SPACED_MD_RE, redactFilenameWithSpaces);
   }
   s = s.replace(/\s+/g, " ").trim();
   return s.length > MAX_LEN ? `${s.slice(0, MAX_LEN)}…` : s;
