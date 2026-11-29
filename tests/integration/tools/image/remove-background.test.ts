@@ -43,7 +43,7 @@ beforeAll(async () => {
   adminToken = await loginAsAdmin(app);
 });
 
-afterAll(async (context) => {
+afterAll(async () => {
   await testApp.cleanup();
 });
 
