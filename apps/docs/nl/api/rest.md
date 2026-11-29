@@ -1,7 +1,7 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_output_hash: cb0c3955c394
-i18n_source_hash: 257573503eba
+i18n_output_hash: 8e52e9c728cc
+i18n_source_hash: 6c06af2e5547
 i18n_provenance: human
 ---
 
@@ -471,7 +471,7 @@ Pas een generieke batch-geschikte tool tegelijk toe op meerdere bestanden. Retou
 
 De tool `ocr-pdf` ondersteunt deze generieke `/batch`-route.
 
-```bash
+```bash example
 curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
@@ -486,7 +486,7 @@ Concurrency wordt bepaald door `CONCURRENT_JOBS` (standaard: automatisch gedetec
 
 ### Een pipeline uitvoeren {#execute-a-pipeline}
 
-```bash
+```bash example
 # Single file
 curl -X POST http://localhost:1349/api/v1/pipeline/execute \
   -H "Authorization: Bearer <token>" \

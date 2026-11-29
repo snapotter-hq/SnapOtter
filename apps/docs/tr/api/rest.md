@@ -1,7 +1,7 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_output_hash: f43ee9e21834
-i18n_source_hash: 257573503eba
+i18n_output_hash: 04e54fccc147
+i18n_source_hash: 6c06af2e5547
 i18n_provenance: human
 ---
 
@@ -471,7 +471,7 @@ Toplu işlem etkin genel bir aracı bir kerede birden çok dosyaya uygulayın. B
 
 `ocr-pdf` aracı bu genel `/batch` yolunu destekler.
 
-```bash
+```bash example
 curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
@@ -486,7 +486,7 @@ Eşzamanlılık `CONCURRENT_JOBS` tarafından kontrol edilir (varsayılan: CPU �
 
 ### Bir işlem hattı çalıştır {#execute-a-pipeline}
 
-```bash
+```bash example
 # Single file
 curl -X POST http://localhost:1349/api/v1/pipeline/execute \
   -H "Authorization: Bearer <token>" \

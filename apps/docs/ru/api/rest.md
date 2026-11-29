@@ -1,8 +1,8 @@
 ---
 description: "Полный справочник REST API. Эндпоинты инструментов, пакетная обработка, конвейеры, файловая библиотека, аутентификация, команды и административные операции."
-i18n_output_hash: 8e93e97221ef
+i18n_output_hash: 09984c1523b5
 i18n_hash_version: 2
-i18n_source_hash: 257573503eba
+i18n_source_hash: 6c06af2e5547
 i18n_provenance: human
 ---
 
@@ -472,7 +472,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/html-to-image \
 
 Инструмент `ocr-pdf` поддерживает этот общий маршрут `/batch`.
 
-```bash
+```bash example
 curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
@@ -487,7 +487,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
 
 ### Выполнение конвейера {#execute-a-pipeline}
 
-```bash
+```bash example
 # Single file
 curl -X POST http://localhost:1349/api/v1/pipeline/execute \
   -H "Authorization: Bearer <token>" \

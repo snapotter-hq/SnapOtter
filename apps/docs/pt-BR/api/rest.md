@@ -1,7 +1,7 @@
 ---
 description: "Referência completa da API REST. Endpoints de ferramentas, processamento em lote, pipelines, biblioteca de arquivos, autenticação, times e operações administrativas."
-i18n_output_hash: ab2652a163f2
-i18n_source_hash: 257573503eba
+i18n_output_hash: b056319221c1
+i18n_source_hash: 6c06af2e5547
 i18n_provenance: human
 ---
 
@@ -471,7 +471,7 @@ Aplica uma ferramenta genérica habilitada para lote a vários arquivos de uma v
 
 A ferramenta `ocr-pdf` oferece suporte a esta rota genérica `/batch`.
 
-```bash
+```bash example
 curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
@@ -486,7 +486,7 @@ A concorrência é controlada por `CONCURRENT_JOBS` (padrão: detectado automati
 
 ### Executar um pipeline {#execute-a-pipeline}
 
-```bash
+```bash example
 # Single file
 curl -X POST http://localhost:1349/api/v1/pipeline/execute \
   -H "Authorization: Bearer <token>" \

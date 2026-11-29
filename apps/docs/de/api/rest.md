@@ -1,7 +1,7 @@
 ---
 description: "Vollständige REST-API-Referenz. Tool-Endpunkte, Stapelverarbeitung, Pipelines, Dateibibliothek, Authentifizierung, Teams und Admin-Operationen."
-i18n_output_hash: 02231f22f753
-i18n_source_hash: 257573503eba
+i18n_output_hash: a31854b08548
+i18n_source_hash: 6c06af2e5547
 i18n_provenance: human
 ---
 
@@ -471,7 +471,7 @@ Wenden Sie ein generisches batch-fähiges Tool auf mehrere Dateien gleichzeitig 
 
 Das Tool `ocr-pdf` unterstützt diese generische `/batch`-Route.
 
-```bash
+```bash example
 curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
@@ -486,7 +486,7 @@ Die Nebenläufigkeit wird durch `CONCURRENT_JOBS` gesteuert (Standard: automatis
 
 ### Eine Pipeline ausführen {#execute-a-pipeline}
 
-```bash
+```bash example
 # Single file
 curl -X POST http://localhost:1349/api/v1/pipeline/execute \
   -H "Authorization: Bearer <token>" \
