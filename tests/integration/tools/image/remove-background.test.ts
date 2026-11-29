@@ -19,7 +19,7 @@ import { env } from "../../../../apps/api/src/config.js";
 import { db, schema } from "../../../../apps/api/src/db/index.js";
 import { listObjects, putObject } from "../../../../apps/api/src/lib/object-storage.js";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
-import { expectOutcome, expectOutcomeOrSkip } from "../../../helpers/response-oracle.js";
+import { expectOutcomeOrSkip } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,

@@ -8,8 +8,8 @@
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
-import { waitForDownloadedJobArtifact } from "../../settle-job.js";
 import { expectOutcome } from "../../../helpers/response-oracle.js";
+import { waitForDownloadedJobArtifact } from "../../settle-job.js";
 import {
   buildTestApp,
   createMultipartPayload,

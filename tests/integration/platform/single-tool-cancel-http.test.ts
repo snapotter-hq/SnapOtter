@@ -19,8 +19,8 @@ import http from "node:http";
 import type { AddressInfo } from "node:net";
 import type { LightMyRequestResponse } from "fastify";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { waitForTerminalFrame } from "../../helpers/terminal-frame.js";
 import { expectOutcome } from "../../helpers/response-oracle.js";
+import { waitForTerminalFrame } from "../../helpers/terminal-frame.js";
 
 // Canned sync-wait failures, keyed by pool: lets the route's catch branch
 // (the structural canceled 422) run deterministically. `markCanceled`

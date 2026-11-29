@@ -14,8 +14,8 @@
 import { MAX_RESIZE_OUTPUT_DIMENSION } from "@snapotter/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcomeOrSkip } from "../../../helpers/response-oracle.js";
 import { settleAcceptedResponse as settle } from "../../settle-job.js";
-import { expectOutcome, expectOutcomeOrSkip } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,

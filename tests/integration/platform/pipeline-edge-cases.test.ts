@@ -14,8 +14,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db, schema } from "../../../apps/api/src/db/index.js";
 import * as objectStorage from "../../../apps/api/src/lib/object-storage.js";
 import { fixtures, readFixture } from "../../fixtures/index.js";
-import { batchJobIdFor } from "../batch-alias.js";
 import { expectOutcome } from "../../helpers/response-oracle.js";
+import { batchJobIdFor } from "../batch-alias.js";
 import {
   buildTestApp,
   createMultipartPayload,

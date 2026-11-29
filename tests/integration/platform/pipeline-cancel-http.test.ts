@@ -18,8 +18,8 @@
 
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { waitForTerminalFrame } from "../../helpers/terminal-frame.js";
 import { expectOutcome } from "../../helpers/response-oracle.js";
+import { waitForTerminalFrame } from "../../helpers/terminal-frame.js";
 
 // Canned sync-wait results, keyed by pool: lets the route's post-wait
 // branches (the 422 canceled shapes) run deterministically. Null entries

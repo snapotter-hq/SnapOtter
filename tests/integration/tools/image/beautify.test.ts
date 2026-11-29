@@ -13,8 +13,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { env } from "../../../../apps/api/src/config.js";
 import { getToolConfig } from "../../../../apps/api/src/routes/tool-factory.js";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
-import { settleAcceptedResponse as settle } from "../../settle-job.js";
 import { expectOutcome } from "../../../helpers/response-oracle.js";
+import { settleAcceptedResponse as settle } from "../../settle-job.js";
 import {
   buildTestApp,
   createMultipartPayload,
