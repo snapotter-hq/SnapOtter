@@ -178,13 +178,6 @@ export const id: TranslationKeys = {
     discoverySourceLabel: "Dari mana Anda mengetahui kami?",
     optionalHint: "(opsional)",
     continueLabel: "Lanjutkan",
-    analyticsConsentTitle: "Kirim statistik penggunaan anonim dan laporan crash?",
-    analyticsConsentBody:
-      "File Anda tidak pernah dikirim. Anda dapat mengubahnya nanti di Pengaturan.",
-    analyticsConsentLearnMore: "Lihat apa yang dikirim",
-    analyticsConsentYes: "Kirim",
-    analyticsConsentNo: "Jangan kirim",
-    analyticsConsentSaveFailed: "Pilihan Anda tidak dapat disimpan. Silakan coba lagi.",
   },
   categories: {
     essentials: "Dasar",
@@ -757,6 +750,10 @@ export const id: TranslationKeys = {
       description:
         "Optimasi gambar untuk web dengan konversi format, kontrol kualitas, dan pratinjau langsung",
     },
+    "optimize-svg": {
+      name: "Optimasi SVG",
+      description: "Perkecil kode SVG dengan svgo dan tetap simpan hasilnya sebagai SVG vektor",
+    },
     "strip-metadata": {
       name: "Hapus Metadata Gambar",
       description: "Hapus EXIF, GPS, dan info kamera",
@@ -1308,7 +1305,7 @@ export const id: TranslationKeys = {
     },
     "crop-pdf": {
       name: "Potong PDF",
-      description: "Potong semua halaman dengan margin seragam",
+      description: "Potong halaman dengan margin atau ke suatu area",
     },
     "resize-pdf-pages": {
       name: "Ubah Ukuran Halaman PDF",
@@ -1724,6 +1721,17 @@ export const id: TranslationKeys = {
       larger: "{percent}% lebih besar",
       submit: "Proses & Unduh",
       submitBatch: "Proses & Unduh ({count} file)",
+      progressLabel: "Mengoptimasi",
+    },
+    "optimize-svg": {
+      precision: "Presisi Desimal",
+      precisionHint:
+        "Jumlah angka desimal pada koordinat. Lebih sedikit angka menghasilkan file lebih kecil.",
+      removeMetadata: "Hapus komentar dan metadata",
+      multipass: "Jalankan beberapa putaran",
+      pretty: "Rapikan format output",
+      submit: "Optimasi SVG",
+      submitBatch: "Optimasi SVG ({count} file)",
       progressLabel: "Mengoptimasi",
     },
     "strip-metadata": {
@@ -2736,6 +2744,12 @@ export const id: TranslationKeys = {
       progressLabel: "Menambahkan overlay teks",
       download: "Unduh",
       defaultText: "Teks Anda di Sini",
+      previewImage: "Pratinjau gambar",
+      boxLabel: "Kotak teks. Seret untuk memindahkan atau gunakan tombol panah.",
+      dragHint:
+        "Seret kotak untuk menempatkan teks. Kotak ini hanya perkiraan; file unduhan dibuat di server.",
+      batchPositionHint:
+        "Atas dan Bawah diterapkan ke setiap file secara terpisah, jadi tidak ada kotak untuk diseret. Pilih Kustom untuk menampilkannya lagi.",
     },
     compose: {
       screen: "Layar",
@@ -3605,7 +3619,7 @@ export const id: TranslationKeys = {
       windowTooShort: "Beri jarak minimal 0,1 detik antara mulai dan akhir",
       start: "Mulai",
       end: "Akhir",
-      precise: "Akurat per frame (encoding ulang)",
+      precise: "Frame akhir yang tepat (encoding ulang seluruh klip)",
       submit: "Potong",
       submitBatch: "Potong ({count} file)",
       progressLabel: "Memotong",
@@ -4140,6 +4154,20 @@ export const id: TranslationKeys = {
     },
     "crop-pdf": {
       margin: "Margin (poin)",
+      mode: "Potong berdasarkan",
+      modeUniform: "Margin sama di setiap tepi",
+      modeSides: "Margin per tepi",
+      modeRegion: "Area",
+      top: "Atas (poin)",
+      right: "Kanan (poin)",
+      bottom: "Bawah (poin)",
+      left: "Kiri (poin)",
+      x: "Dari kiri (poin)",
+      y: "Dari atas (poin)",
+      width: "Lebar (poin)",
+      height: "Tinggi (poin)",
+      regionHint:
+        "Diukur dari sudut kiri atas setiap halaman. Label 4x6 inci berukuran 288 x 432 poin.",
       submit: "Pangkas",
       submitBatch: "Pangkas ({count} file)",
       progressLabel: "Memangkas",
@@ -4291,6 +4319,9 @@ export const id: TranslationKeys = {
       stripAll: "Hapus metadata dokumen",
       stripAllHint:
         "Menghapus tanggal, Creator, Producer, kolom khusus, dan XMP sebelum menulis kolom di bawah. File PDF/A kehilangan kesesuaiannya.",
+      removeAttachments: "Hapus juga file lampiran",
+      removeAttachmentsHint:
+        "Menghapus file tersemat dan anotasi lampiran file. E-faktur (ZUGFeRD, Factur-X) dan file PDF/A-3 kehilangan data lampirannya.",
       title: "Judul",
       author: "Penulis",
       subject: "Subjek",
@@ -4497,6 +4528,7 @@ export const id: TranslationKeys = {
     applyAndDownload: "Terapkan & Unduh",
     andMore: "dan {count} lainnya",
     importFromFiles: "Impor dari File",
+    installedReady: "{tool} sudah siap. Letakkan file untuk memulai.",
     saveToFiles: "Simpan ke File",
     savedToFiles: "Tersimpan ke File",
     resultExpired: "Hasil ini sudah kedaluwarsa. Jalankan alat lagi.",
@@ -5288,7 +5320,7 @@ export const id: TranslationKeys = {
     privacy: {
       title: "Privasi",
       description:
-        "Analitik Produk Anonim membantu meningkatkan SnapOtter. Administrator mengaturnya untuk seluruh instance.",
+        "Analitik Produk Anonim membantu meningkatkan SnapOtter. Fitur ini aktif secara default dan diatur untuk seluruh instance oleh administrator.",
       analyticsLabel: "Analitik Produk Anonim",
       analyticsDescription:
         "Bagikan data penggunaan anonim (alat mana yang dijalankan, durasi, kode kesalahan) dan laporan kerusakan. Tanpa alamat IP, tanpa identitas akun. Kami tidak pernah mengumpulkan nama file, isi file, keluaran OCR, metadata gambar, atau teks dokumen Anda. Matikan ini untuk menghentikan semuanya.",
@@ -5627,6 +5659,7 @@ export const id: TranslationKeys = {
       description: "Kelola bundel model AI untuk pemrosesan file tingkat lanjut.",
       installAll: "Instal Semua",
       diskUsage: "Penggunaan disk: {size}",
+      readyTools: "Siap dicoba:",
       statusStale: "Gagal memperbarui status paket. Daftar di bawah mungkin sudah tidak terbaru.",
       sizeOnDisk: "{size} di disk",
       installed: "Terinstal",
@@ -6121,6 +6154,9 @@ export const id: TranslationKeys = {
         "Instalasi sedang memperbarui lingkungan AI dan tidak dapat dihentikan sekarang. Instalasi akan segera selesai.",
       MULTI_FRAME_UNSUPPORTED:
         "Alat ini mengedit satu gambar dalam satu waktu. Pisahkan halaman atau frame menjadi gambar terpisah terlebih dahulu.",
+      SVG_TOO_LARGE: "SVG ini terlalu besar atau rumit untuk diproses.",
+      SVG_ENCODING_UNSUPPORTED:
+        "SVG ini harus dienkode sebagai UTF-8. Simpan sebagai UTF-8 lalu coba lagi.",
       CANCELED: "Operasi dibatalkan.",
       PAGE_OUT_OF_RANGE: "Rentang halaman itu mencakup halaman yang tidak ada di PDF ini.",
       INVALID_PAGE_RANGE: "Rentang halaman itu tidak valid. Gunakan nomor halaman seperti 1-3,5.",
@@ -6131,6 +6167,8 @@ export const id: TranslationKeys = {
       PDF_DAMAGED: "PDF ini rusak. Proses dengan alat Perbaiki PDF, lalu coba lagi.",
       PDF_PASSWORD_PROTECTED:
         "PDF ini dilindungi kata sandi. Buka kuncinya dengan alat Buka Kunci PDF, lalu coba lagi.",
+      SVG_TOO_COMPLEX:
+        "SVG ini terlalu lama dirender. Sederhanakan filter atau bentuk berulangnya, lalu coba lagi.",
       IMAGE_TOO_LARGE: "Gambar ini terlalu besar untuk diproses. Kurangi dimensinya dan coba lagi.",
       RESULT_TOO_LARGE:
         "Hasil dari pengaturan ini akan terlalu besar. Gunakan gambar yang lebih kecil atau pengaturan yang menghasilkan hasil lebih kecil.",

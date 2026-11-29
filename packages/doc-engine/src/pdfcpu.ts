@@ -106,26 +106,123 @@ function runPdfcpu(args: string[], opts: PdfcpuOptions = {}): Promise<string> {
 }
 
 /**
- * Crop all pages using a uniform margin in points.
- *
- * Verified CLI shape (pdfcpu v0.13.0):
- *   pdfcpu crop '<margin>' inFile outFile
- * A single number sets all four margins (top, right, bottom, left) uniformly.
- *
- * Sanctioned simplification: the plan's four-sided margins object is replaced
- * by a single uniform margin in points, matching pdfcpu's native single-number
- * form. The route schema (Task 8) follows this shape.
+ * How to crop every page, in points, as the page is displayed. `sides` margins
+ * are measured inward from each edge. A `region` is measured from each page's
+ * top-left corner, so the same box lands on the same spot of every page
+ * whatever its size (#4988). A page with a `/Rotate` entry is measured in its
+ * rotated orientation (#5134).
  */
+export type PdfCropBox =
+  | { mode: "uniform"; margin: number }
+  | { mode: "sides"; top: number; right: number; bottom: number; left: number }
+  | { mode: "region"; x: number; y: number; width: number; height: number };
+
+/** The largest page side pdfcpu and the PDF spec accept, in points. */
+const MAX_PAGE_SIDE = 14_400;
+
+function isMargin(n: number): boolean {
+  return Number.isFinite(n) && n >= 0 && n <= 2000;
+}
+
+/** A page's `/Rotate` value, normalised to 0, 90, 180 or 270 degrees clockwise. */
+export type PageRotation = 0 | 90 | 180 | 270;
+
+/**
+ * The `pdfcpu crop` description for a crop box on a page with the given
+ * rotation. Verified CLI shapes (pdfcpu v0.13.0), all relative to the page's
+ * unrotated MediaBox:
+ *   '20'                                 uniform margin
+ *   '10 20 30 40'                        top right bottom left margins
+ *   'pos:tl, off:x -y, dim: w h abs'     region anchored to a corner
+ * The anchor offset is in PDF user space, where y grows upward, hence the
+ * sign flips. The box is given as displayed, so a rotated page anchors to the
+ * user-space corner that shows as top-left and swaps width and height (#5134):
+ *   90:  bl corner, off (y, x),    dim h w
+ *   180: br corner, off (-x, y),   dim w h
+ *   270: tr corner, off (-y, -x),  dim h w
+ */
+function cropDescription(box: PdfCropBox, rotation: PageRotation = 0): string {
+  switch (box.mode) {
+    case "uniform":
+      if (!isMargin(box.margin)) throw new Error("Crop margin must be 0-2000 points");
+      return String(box.margin);
+    case "sides": {
+      const { top, right, bottom, left } = box;
+      if (![top, right, bottom, left].every(isMargin)) {
+        throw new Error("Crop margins must be 0-2000 points");
+      }
+      // pdfcpu wants user-space top right bottom left; rotate the displayed edges into it.
+      const bySide: Record<PageRotation, number[]> = {
+        0: [top, right, bottom, left],
+        90: [right, bottom, left, top],
+        180: [bottom, left, top, right],
+        270: [left, top, right, bottom],
+      };
+      return bySide[rotation].join(" ");
+    }
+    case "region": {
+      const { x, y, width, height } = box;
+      const valid =
+        [x, y, width, height].every((n) => Number.isFinite(n) && n <= MAX_PAGE_SIDE) &&
+        x >= 0 &&
+        y >= 0 &&
+        width > 0 &&
+        height > 0;
+      if (!valid) {
+        throw new Error("Crop region must start inside the page and have a positive size");
+      }
+      const neg = (n: number) => (n === 0 ? 0 : -n);
+      switch (rotation) {
+        case 0:
+          return `pos:tl, off:${x} ${neg(y)}, dim: ${width} ${height} abs`;
+        case 90:
+          return `pos:bl, off:${y} ${x}, dim: ${height} ${width} abs`;
+        case 180:
+          return `pos:br, off:${neg(x)} ${y}, dim: ${width} ${height} abs`;
+        case 270:
+          return `pos:tr, off:${neg(y)} ${neg(x)}, dim: ${height} ${width} abs`;
+      }
+    }
+  }
+}
+
+/**
+ * Crop all pages to a crop box. Check it with assertCropFits first. pdfcpu
+ * takes one description per run, so a document whose pages carry different
+ * rotations is cropped in one pass per rotation (#5134).
+ */
+export async function pdfcpuCrop(
+  inputPath: string,
+  box: PdfCropBox,
+  outPath: string,
+  opts?: PdfcpuOptions,
+): Promise<void> {
+  if (box.mode === "uniform") {
+    await runPdfcpu(["crop", cropDescription(box), inputPath, outPath], opts);
+    return;
+  }
+  cropDescription(box); // validate before spawning anything
+  const byRotation = new Map<PageRotation, number[]>();
+  for (const { page, rotation } of await pdfcpuPages(inputPath, opts)) {
+    byRotation.set(rotation, [...(byRotation.get(rotation) ?? []), page]);
+  }
+  const passes = [...byRotation];
+  for (const [i, [rotation, pages]] of passes.entries()) {
+    const selection = passes.length > 1 ? ["-p", pages.join(",")] : [];
+    // Later passes edit the first pass's output in place.
+    const files = i === 0 ? [inputPath, outPath] : [outPath];
+    await runPdfcpu(["crop", ...selection, cropDescription(box, rotation), ...files], opts);
+  }
+}
+
+/** Crop all pages using a uniform margin in points. */
 export async function pdfcpuCropMargin(
   inputPath: string,
   marginPoints: number,
   outPath: string,
   opts?: PdfcpuOptions,
 ): Promise<void> {
-  if (!Number.isFinite(marginPoints) || marginPoints < 0 || marginPoints > 2000) {
-    throw new Error("Crop margin must be 0-2000 points");
-  }
-  await runPdfcpu(["crop", String(marginPoints), inputPath, outPath], opts);
+  await pdfcpuCrop(inputPath, { mode: "uniform", margin: marginPoints }, outPath, opts);
 }
 
 export interface PdfPageSize {
@@ -133,35 +230,84 @@ export interface PdfPageSize {
   height: number;
 }
 
+interface Point {
+  x: unknown;
+  y: unknown;
+}
+
+function coord(v: unknown): number {
+  return typeof v === "number" ? v : Number.NaN;
+}
+
+export interface PdfPage {
+  /** 1-based page number. */
+  page: number;
+  /** Unrotated MediaBox size, which is what `pdfcpu crop` measures from. */
+  width: number;
+  height: number;
+  rotation: PageRotation;
+}
+
+function normalizeRotation(rot: unknown): PageRotation {
+  const n = typeof rot === "number" && Number.isFinite(rot) ? ((rot % 360) + 360) % 360 : 0;
+  return (n === 90 || n === 180 || n === 270 ? n : 0) as PageRotation;
+}
+
 /**
- * The distinct page sizes of a PDF in points, from `pdfcpu info -j`. pdfcpu
- * reports MediaBox sizes, which is also the box `pdfcpu crop` measures its
- * margin from (a page that already has a CropBox is re-cropped from its
- * MediaBox), so these are the sizes a crop margin has to fit inside.
+ * Every page's unrotated MediaBox size and rotation, from
+ * `pdfcpu info -j -p 1-`. `pdfcpu crop` measures from the MediaBox (a page
+ * that already has a CropBox is re-cropped from its MediaBox). The size comes
+ * from the per-page boundaries rather than `pageSizes`, which swaps width and
+ * height on a rotated page while crop still works on the unrotated box
+ * (#4988).
+ */
+export async function pdfcpuPages(inputPath: string, opts?: PdfcpuOptions): Promise<PdfPage[]> {
+  const out = await runPdfcpu(["info", "-j", "-p", "1-", inputPath], opts);
+  let boundaries: unknown;
+  try {
+    boundaries = (JSON.parse(out) as { infos?: { pageBoundaries?: unknown }[] }).infos?.[0]
+      ?.pageBoundaries;
+  } catch {
+    boundaries = undefined;
+  }
+  const pages: PdfPage[] = [];
+  for (const [key, entry] of Object.entries(boundaries ?? {})) {
+    const info = entry as {
+      rot?: unknown;
+      mediaBox?: { rect?: { ll?: Point; ur?: Point } };
+    } | null;
+    const rect = info?.mediaBox?.rect;
+    const width = coord(rect?.ur?.x) - coord(rect?.ll?.x);
+    const height = coord(rect?.ur?.y) - coord(rect?.ll?.y);
+    const page = Number(key);
+    if (
+      !(width > 0 && height > 0 && Number.isFinite(width) && Number.isFinite(height)) ||
+      !Number.isInteger(page)
+    ) {
+      throw new Error("pdfcpu info reported no page sizes");
+    }
+    pages.push({ page, width, height, rotation: normalizeRotation(info?.rot) });
+  }
+  if (pages.length === 0) throw new Error("pdfcpu info reported no page sizes");
+  return pages.sort((a, b) => a.page - b.page);
+}
+
+/**
+ * The distinct page sizes of a PDF in points as displayed, so a 90 or 270
+ * degree page has its width and height swapped. These are the sizes a crop
+ * box, which is given as displayed, has to fit inside (#5134).
  */
 export async function pdfcpuPageSizes(
   inputPath: string,
   opts?: PdfcpuOptions,
 ): Promise<PdfPageSize[]> {
-  const out = await runPdfcpu(["info", "-j", inputPath], opts);
-  let sizes: unknown;
-  try {
-    sizes = (JSON.parse(out) as { infos?: { pageSizes?: unknown }[] }).infos?.[0]?.pageSizes;
-  } catch {
-    sizes = undefined;
+  const sizes = new Map<string, PdfPageSize>();
+  for (const { width, height, rotation } of await pdfcpuPages(inputPath, opts)) {
+    const sideways = rotation === 90 || rotation === 270;
+    const size = sideways ? { width: height, height: width } : { width, height };
+    sizes.set(`${size.width}x${size.height}`, size);
   }
-  const valid =
-    Array.isArray(sizes) &&
-    sizes.length > 0 &&
-    sizes.every(
-      (s) =>
-        typeof s?.width === "number" &&
-        typeof s?.height === "number" &&
-        Number.isFinite(s.width) &&
-        Number.isFinite(s.height),
-    );
-  if (!valid) throw new Error("pdfcpu info reported no page sizes");
-  return (sizes as PdfPageSize[]).map(({ width, height }) => ({ width, height }));
+  return [...sizes.values()];
 }
 
 /**
@@ -174,6 +320,37 @@ export function assertCropMarginFits(marginPoints: number, sizes: PdfPageSize[])
   const limit = Math.floor((shortestSide / 2) * 100) / 100;
   throw new ToolInputError(
     `Crop margin is too large for this PDF. It must be less than ${limit} points, half the shortest page side.`,
+    { code: "INVALID_SETTINGS" },
+  );
+}
+
+function floorPoints(n: number): number {
+  return Math.floor(n * 100) / 100;
+}
+
+/**
+ * A crop that leaves no area, or a region that runs off a page, makes pdfcpu
+ * write an inverted or oversized CropBox instead of failing, so check the box
+ * against every page size first. The narrowest width and shortest height can
+ * come from different pages; a box fits every page exactly when it fits both.
+ */
+export function assertCropFits(box: PdfCropBox, sizes: PdfPageSize[]): void {
+  if (box.mode === "uniform") {
+    assertCropMarginFits(box.margin, sizes);
+    return;
+  }
+  const minWidth = Math.min(...sizes.map((s) => s.width));
+  const minHeight = Math.min(...sizes.map((s) => s.height));
+  if (box.mode === "sides") {
+    if (box.left + box.right < minWidth && box.top + box.bottom < minHeight) return;
+    throw new ToolInputError(
+      `Crop margins are too large for this PDF. Left plus right must be less than ${floorPoints(minWidth)} points and top plus bottom less than ${floorPoints(minHeight)} points.`,
+      { code: "INVALID_SETTINGS" },
+    );
+  }
+  if (box.x + box.width <= minWidth && box.y + box.height <= minHeight) return;
+  throw new ToolInputError(
+    `Crop region doesn't fit on every page. It must stay within ${floorPoints(minWidth)} x ${floorPoints(minHeight)} points, the smallest page size.`,
     { code: "INVALID_SETTINGS" },
   );
 }

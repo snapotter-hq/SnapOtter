@@ -8,6 +8,7 @@ import {
   isEngineUnavailableFailure,
   isEngineUnavailableResponse,
   isRecordedRejection,
+  PER_REQUEST_AI_GATED_TOOLS,
   requiredAiGate,
 } from "../../helpers/generated-case-accounting.js";
 import { buildGeneratedMultipartFields } from "../../helpers/generated-multipart.js";
@@ -61,6 +62,7 @@ const TOOL_FIXTURE: Record<string, FixtureSpec> = {
   sharpening: IMAGE_FIX,
   "color-blindness": IMAGE_FIX,
   "image-enhancement": IMAGE_FIX,
+  beautify: IMAGE_FIX,
   "strip-metadata": IMAGE_FIX,
   pixelate: IMAGE_FIX,
   "image-pad": IMAGE_FIX,
@@ -362,6 +364,45 @@ const SETTINGS_VARIATIONS: Record<string, Variation[]> = {
         },
       },
     },
+    // Without the noise-removal bundle this falls back to the Sharp-only result.
+    { label: "deep enhance", settings: { deepEnhance: true } },
+  ],
+
+  beautify: [
+    { label: "defaults", settings: {} },
+    {
+      label: "background solid",
+      settings: { backgroundType: "solid", backgroundColor: "#ff0000" },
+    },
+    { label: "background radial", settings: { backgroundType: "radial-gradient" } },
+    { label: "background transparent", settings: { backgroundType: "transparent" } },
+    { label: "gradient angle max", settings: { gradientAngle: 360 } },
+    { label: "padding min", settings: { padding: 0 } },
+    { label: "padding max", settings: { padding: 256 } },
+    { label: "radius min", settings: { borderRadius: 0 } },
+    { label: "radius max", settings: { borderRadius: 64 } },
+    { label: "shadow none", settings: { shadowPreset: "none" } },
+    { label: "shadow dramatic", settings: { shadowPreset: "dramatic" } },
+    {
+      label: "shadow custom max",
+      settings: {
+        shadowPreset: "custom",
+        shadowBlur: 100,
+        shadowOffsetX: -50,
+        shadowOffsetY: 50,
+        shadowOpacity: 100,
+      },
+    },
+    { label: "frame macos dark", settings: { frame: "macos-dark", frameTitle: "Title" } },
+    { label: "frame iphone", settings: { frame: "iphone" } },
+    { label: "frame macbook", settings: { frame: "macbook" } },
+    { label: "social instagram story", settings: { socialPreset: "instagram-story" } },
+    {
+      label: "watermark center",
+      settings: { watermarkText: "SnapOtter", watermarkPosition: "center", watermarkOpacity: 100 },
+    },
+    { label: "output jpeg", settings: { outputFormat: "jpeg" } },
+    { label: "output webp", settings: { outputFormat: "webp", shadowPreset: "none" } },
   ],
 
   "strip-metadata": [
@@ -1011,6 +1052,14 @@ const SETTINGS_VARIATIONS: Record<string, Variation[]> = {
     { label: "margin 0", settings: { margin: 0 } },
     { label: "margin 20", settings: { margin: 20 } },
     { label: "margin max", settings: { margin: 2000 } },
+    {
+      label: "sides",
+      settings: { mode: "sides", top: 10, right: 20, bottom: 30, left: 40 },
+    },
+    {
+      label: "region",
+      settings: { mode: "region", x: 0, y: 0, width: 200, height: 300 },
+    },
   ],
 
   "resize-pdf-pages": [
@@ -1194,8 +1243,6 @@ const AI_GATED_TOOLS = new Set([
   "remove-background",
   "erase-object",
   "passport-photo",
-  "beautify",
-  "image-enhancement",
   "transparency-fixer",
   "blur-background",
   "background-replace",
@@ -1208,6 +1255,13 @@ const AI_GATED_TOOLS = new Set([
   "blur-faces",
   "smart-crop",
 ]);
+
+// OCR's Fast tier is the bundled Tesseract, and with no pack an omitted tier
+// resolves to Fast, so only Balanced and Best need the ocr pack (#5207). Unlike
+// PER_REQUEST_AI_GATED_TOOLS this stays local: the format matrix and fuzz
+// baseline send defaultSettingsFor's "balanced" for OCR on purpose, so they must
+// keep the whole-tool gate.
+const FAST_TIER_AI_GATED_TOOLS = new Set(["ocr", "ocr-pdf"]);
 
 // Accepted status codes: 200 = success, 202 = async, 400 = bad settings,
 // 422 = processing failure, 415 = wrong type
@@ -1239,13 +1293,16 @@ describe("settings variation matrix", () => {
     const missingPython = allPythonVariationsUnavailable
       ? findMissingGeneratedPythonPrerequisite(toolId, variations[0]?.settings)
       : undefined;
-    const aiGate = AI_GATED_TOOLS.has(toolId)
-      ? requiredAiGate(toolId, {
-          requireAiFeatures: REQUIRE_AI_FEATURES,
-          firstMissingBundle: getFirstMissingBundleForTool,
-          dataDir: process.env.DATA_DIR,
-        })
-      : undefined;
+    const aiGate =
+      AI_GATED_TOOLS.has(toolId) &&
+      !PER_REQUEST_AI_GATED_TOOLS.has(toolId) &&
+      !FAST_TIER_AI_GATED_TOOLS.has(toolId)
+        ? requiredAiGate(toolId, {
+            requireAiFeatures: REQUIRE_AI_FEATURES,
+            firstMissingBundle: getFirstMissingBundleForTool,
+            dataDir: process.env.DATA_DIR,
+          })
+        : undefined;
     if (aiGate?.kind === "fail") {
       it(`${toolId} -- required AI bundle installed`, () => {
         throw new Error(aiGate.reason);

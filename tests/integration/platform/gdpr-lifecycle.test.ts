@@ -8,6 +8,7 @@ import { env } from "../../../apps/api/src/config.js";
 import { db, schema } from "../../../apps/api/src/db/index.js";
 import { deletePrefix, objectExists, putObject } from "../../../apps/api/src/lib/object-storage.js";
 import { ensureAnonymousUser } from "../../../apps/api/src/plugins/auth.js";
+import { expectOutcome } from "../../helpers/response-oracle.js";
 import { buildTestApp, loginAsAdmin, type TestApp } from "../test-server.js";
 
 describe("GDPR lifecycle without enterprise license", () => {
@@ -138,7 +139,7 @@ describe("GDPR lifecycle without enterprise license", () => {
         payload: {},
       });
       // Should fail validation (400 or 403 depending on feature check order)
-      expect([400, 403]).toContain(res.statusCode);
+      expectOutcome(res, [400, 403]);
     });
 
     it("rejects purge with confirm: false", async () => {
@@ -148,7 +149,7 @@ describe("GDPR lifecycle without enterprise license", () => {
         headers: { authorization: `Bearer ${adminToken}` },
         payload: { confirm: false },
       });
-      expect([400, 403]).toContain(res.statusCode);
+      expectOutcome(res, [400, 403]);
     });
 
     it("returns 401 for user purge without auth", async () => {
@@ -198,7 +199,7 @@ describe("GDPR lifecycle without enterprise license", () => {
         headers: { authorization: `Bearer ${adminToken}` },
         payload: { confirm: "true" },
       });
-      expect([400, 403]).toContain(res.statusCode);
+      expectOutcome(res, [400, 403]);
     });
 
     it("rejects purge with confirm: null", async () => {
@@ -208,7 +209,7 @@ describe("GDPR lifecycle without enterprise license", () => {
         headers: { authorization: `Bearer ${adminToken}` },
         payload: { confirm: null },
       });
-      expect([400, 403]).toContain(res.statusCode);
+      expectOutcome(res, [400, 403]);
     });
 
     it("rejects purge with no body at all", async () => {
@@ -217,7 +218,7 @@ describe("GDPR lifecycle without enterprise license", () => {
         url: "/api/v1/enterprise/users/some-id/purge",
         headers: { authorization: `Bearer ${adminToken}` },
       });
-      expect([400, 403]).toContain(res.statusCode);
+      expectOutcome(res, [400, 403]);
     });
 
     it("returns 403 for non-existent user ID without enterprise license", async () => {
@@ -481,6 +482,29 @@ describe("GDPR purge role hierarchy", () => {
       .from(schema.jobs)
       .where(and(eq(schema.jobs.userId, "anonymous"), eq(schema.jobs.toolId, "gdpr-export")));
     expect(job).toBeUndefined();
+  });
+
+  it("does not report the status of an export job filed under the synthetic anonymous row", async () => {
+    await ensureAnonymousUser();
+    const jobId = randomUUID();
+    await db.insert(schema.jobs).values({
+      id: jobId,
+      userId: "anonymous",
+      toolId: "gdpr-export",
+      pool: "system",
+      type: "system",
+      status: "completed",
+    });
+
+    const res = await licensedApp.app.inject({
+      method: "GET",
+      url: `/api/v1/enterprise/users/anonymous/export/${jobId}`,
+      headers: { authorization: `Bearer ${licensedAdminToken}` },
+    });
+
+    expect(res.statusCode).toBe(404);
+    expect(res.body).not.toContain(jobId);
+    await db.delete(schema.jobs).where(eq(schema.jobs.id, jobId));
   });
 
   it("refuses to purge the synthetic anonymous row (#4047)", async () => {

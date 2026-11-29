@@ -179,13 +179,6 @@ export const it: TranslationKeys = {
     discoverySourceLabel: "Come hai saputo di noi?",
     optionalHint: "(facoltativo)",
     continueLabel: "Continua",
-    analyticsConsentTitle: "Inviare statistiche d'uso anonime e segnalazioni di arresto anomalo?",
-    analyticsConsentBody:
-      "I tuoi file non vengono mai inviati. Puoi cambiare idea più tardi nelle Impostazioni.",
-    analyticsConsentLearnMore: "Scopri cosa viene inviato",
-    analyticsConsentYes: "Invia",
-    analyticsConsentNo: "Non inviare",
-    analyticsConsentSaveFailed: "Impossibile salvare la tua scelta. Riprova.",
   },
   categories: {
     essentials: "Essenziali",
@@ -755,6 +748,10 @@ export const it: TranslationKeys = {
       description:
         "Ottimizza le immagini per il web con conversione del formato, controllo della qualità e anteprima in tempo reale",
     },
+    "optimize-svg": {
+      name: "Ottimizza SVG",
+      description: "Minimizza il codice SVG con svgo e mantiene il risultato come SVG vettoriale",
+    },
     "strip-metadata": {
       name: "Rimuovi metadati immagine",
       description: "Rimuovi EXIF, GPS e informazioni della fotocamera",
@@ -1313,7 +1310,7 @@ export const it: TranslationKeys = {
     },
     "crop-pdf": {
       name: "Ritaglia PDF",
-      description: "Ritaglia tutte le pagine con un margine uniforme",
+      description: "Ritaglia le pagine per margini o su un'area",
     },
     "resize-pdf-pages": {
       name: "Ridimensiona pagine PDF",
@@ -1728,6 +1725,17 @@ export const it: TranslationKeys = {
       larger: "{percent}% più grande",
       submit: "Elabora e scarica",
       submitBatch: "Elabora e scarica ({count} file)",
+      progressLabel: "Ottimizzazione in corso",
+    },
+    "optimize-svg": {
+      precision: "Precisione decimale",
+      precisionHint:
+        "Cifre decimali mantenute nelle coordinate. Meno cifre producono un file più piccolo.",
+      removeMetadata: "Rimuovi commenti e metadati",
+      multipass: "Esegui più passaggi",
+      pretty: "Formatta l'output in modo leggibile",
+      submit: "Ottimizza SVG",
+      submitBatch: "Ottimizza SVG ({count} file)",
       progressLabel: "Ottimizzazione in corso",
     },
     "strip-metadata": {
@@ -2742,6 +2750,12 @@ export const it: TranslationKeys = {
       progressLabel: "Aggiunta testo in sovrapposizione",
       download: "Scarica",
       defaultText: "Il tuo testo qui",
+      previewImage: "Anteprima dell'immagine",
+      boxLabel: "Casella di testo. Trascinala per spostarla o usa i tasti freccia.",
+      dragHint:
+        "Trascina la casella per posizionare il testo. La casella è approssimativa; il file scaricato viene generato sul server.",
+      batchPositionHint:
+        "Alto e Basso vengono applicati a ogni file singolarmente, quindi non c'è nessuna casella da trascinare. Scegli Personalizzata per riaverla.",
     },
     compose: {
       screen: "Schermo",
@@ -3613,7 +3627,7 @@ export const it: TranslationKeys = {
       windowTooShort: "Lascia almeno 0,1 secondi tra inizio e fine",
       start: "Inizio",
       end: "Fine",
-      precise: "Precisione al fotogramma (ricodifica)",
+      precise: "Fotogramma finale esatto (ricodifica l'intera clip)",
       submit: "Taglia",
       submitBatch: "Taglia ({count} file)",
       progressLabel: "Taglio in corso",
@@ -4148,6 +4162,20 @@ export const it: TranslationKeys = {
     },
     "crop-pdf": {
       margin: "Margine (punti)",
+      mode: "Ritaglia per",
+      modeUniform: "Stesso margine su ogni bordo",
+      modeSides: "Margine per bordo",
+      modeRegion: "Area",
+      top: "Alto (punti)",
+      right: "Destra (punti)",
+      bottom: "Basso (punti)",
+      left: "Sinistra (punti)",
+      x: "Da sinistra (punti)",
+      y: "Dall'alto (punti)",
+      width: "Larghezza (punti)",
+      height: "Altezza (punti)",
+      regionHint:
+        "Misurato dall'angolo in alto a sinistra di ogni pagina. Un'etichetta da 4x6 pollici misura 288 x 432 punti.",
       submit: "Ritaglia",
       submitBatch: "Ritaglia ({count} file)",
       progressLabel: "Ritaglio",
@@ -4299,6 +4327,9 @@ export const it: TranslationKeys = {
       stripAll: "Rimuovi i metadati del documento",
       stripAllHint:
         "Cancella date, Creator, Producer, campi personalizzati e XMP prima di scrivere i campi qui sotto. I file PDF/A perdono la conformità.",
+      removeAttachments: "Rimuovi anche i file allegati",
+      removeAttachmentsHint:
+        "Elimina i file incorporati e le annotazioni di allegato. Le fatture elettroniche (ZUGFeRD, Factur-X) e i file PDF/A-3 perdono i dati allegati.",
       title: "Titolo",
       author: "Autore",
       subject: "Oggetto",
@@ -4505,6 +4536,7 @@ export const it: TranslationKeys = {
     applyAndDownload: "Applica e scarica",
     andMore: "e altri {count}",
     importFromFiles: "Importa da File",
+    installedReady: "{tool} è pronto. Trascina un file per iniziare.",
     saveToFiles: "Salva su File",
     savedToFiles: "Salvato su File",
     resultExpired: "Questo risultato è scaduto. Esegui di nuovo lo strumento.",
@@ -5303,7 +5335,7 @@ export const it: TranslationKeys = {
     privacy: {
       title: "Privacy",
       description:
-        "Le analisi di prodotto anonime aiutano a migliorare SnapOtter. Un amministratore le configura per l'intera istanza.",
+        "Le analisi di prodotto anonime aiutano a migliorare SnapOtter. Sono attive per impostazione predefinita e vengono configurate per l'intera istanza da un amministratore.",
       analyticsLabel: "Analisi di prodotto anonime",
       analyticsDescription:
         "Condividi dati d'uso anonimi (quali strumenti vengono eseguiti, durate, codici di errore) e segnalazioni di arresto anomalo. Nessun indirizzo IP, nessuna identità dell'account. Non raccogliamo mai i nomi dei tuoi file, il contenuto dei file, l'output OCR, i metadati delle immagini o il testo dei documenti. Disattiva questa opzione per fermare tutto.",
@@ -5647,6 +5679,7 @@ export const it: TranslationKeys = {
       description: "Gestisci pacchetti di modelli di IA per l'elaborazione avanzata dei file.",
       installAll: "Installa tutto",
       diskUsage: "Utilizzo del disco: {size}",
+      readyTools: "Pronto da provare:",
       statusStale:
         "Impossibile aggiornare lo stato dei bundle. L’elenco qui sotto potrebbe non essere aggiornato.",
       sizeOnDisk: "{size} su disco",
@@ -6146,6 +6179,9 @@ export const it: TranslationKeys = {
         "L'installazione sta aggiornando l'ambiente IA e non può essere interrotta ora. Terminerà a breve.",
       MULTI_FRAME_UNSUPPORTED:
         "Questo strumento modifica un'immagine alla volta. Prima dividi le pagine o i fotogrammi in immagini separate.",
+      SVG_TOO_LARGE: "Questo SVG è troppo grande o complesso da elaborare.",
+      SVG_ENCODING_UNSUPPORTED:
+        "Questo SVG deve essere codificato in UTF-8. Salvalo come UTF-8 e riprova.",
       CANCELED: "L'operazione è stata annullata.",
       PAGE_OUT_OF_RANGE: "Questo intervallo include una pagina che questo PDF non ha.",
       INVALID_PAGE_RANGE:
@@ -6157,6 +6193,8 @@ export const it: TranslationKeys = {
       PDF_DAMAGED: "Questo PDF è danneggiato. Passalo nello strumento Ripara PDF, poi riprova.",
       PDF_PASSWORD_PROTECTED:
         "Questo PDF è protetto da password. Sbloccalo con lo strumento Sblocca PDF, poi riprova.",
+      SVG_TOO_COMPLEX:
+        "Il rendering di questo SVG richiede troppo tempo. Semplifica i suoi filtri o le forme ripetute e riprova.",
       IMAGE_TOO_LARGE:
         "Questa immagine è troppo grande da elaborare. Riduci le sue dimensioni e riprova.",
       RESULT_TOO_LARGE:

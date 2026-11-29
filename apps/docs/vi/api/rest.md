@@ -1,7 +1,7 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_output_hash: 5af4c4a0679d
-i18n_source_hash: 73d17e904bb2
+i18n_output_hash: 108de18a5ae3
+i18n_source_hash: 6c06af2e5547
 i18n_provenance: human
 ---
 
@@ -172,6 +172,7 @@ Các preset nén hoạt động theo cách tương tự. `compress-image-to-20kb
 | ID công cụ | Tên | Cài đặt chính |
 |---------|------|-------------|
 | `optimize-for-web` | Tối ưu cho Web | `format` (webp/jpeg/avif/png), `quality`, `maxWidth`, `maxHeight`, `progressive`, `stripMetadata` |
+| `optimize-svg` | Tối ưu SVG | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | Xóa Metadata | - |
 | `edit-metadata` | Sửa Metadata | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
 | `bulk-rename` | Đổi tên hàng loạt | `pattern` (hỗ trợ `{n}`, `{date}`, `{original}`), `startIndex`, `padding` |
@@ -342,7 +343,7 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `linearize-pdf` | Tối ưu PDF cho Web | - (tuyến tính hóa để xem web nhanh) |
 | `grayscale-pdf` | PDF thang xám | - |
 | `pdfa-convert` | Chuyển đổi PDF/A | - (PDF/A-2 lưu trữ) |
-| `crop-pdf` | Cắt PDF | `margin` (0-2000 điểm) |
+| `crop-pdf` | Cắt PDF | `mode` (uniform/sides/region), `margin` (0-2000 điểm), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | Đổi kích thước trang PDF | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
 | `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16) |
 | `booklet-pdf` | Booklet PDF | `perSheet` (2/4/6/8) |
@@ -470,7 +471,7 @@ Một số công cụ cung cấp thêm endpoint ngoài `POST /api/v1/tools/<sect
 
 Công cụ `ocr-pdf` hỗ trợ route `/batch` tổng quát này.
 
-```bash
+```bash example
 curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
@@ -485,7 +486,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
 
 ### Thực thi một pipeline {#execute-a-pipeline}
 
-```bash
+```bash example
 # Single file
 curl -X POST http://localhost:1349/api/v1/pipeline/execute \
   -H "Authorization: Bearer <token>" \

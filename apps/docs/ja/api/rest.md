@@ -1,7 +1,7 @@
 ---
 description: "完全な REST API リファレンス。ツールエンドポイント、バッチ処理、パイプライン、ファイルライブラリ、認証、チーム、管理者操作。"
-i18n_output_hash: 8cfaefef781a
-i18n_source_hash: 73d17e904bb2
+i18n_output_hash: 71ab2bceceda
+i18n_source_hash: 6c06af2e5547
 i18n_provenance: human
 ---
 
@@ -172,6 +172,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 | ツール ID | 名前 | 主な設定 |
 |---------|------|-------------|
 | `optimize-for-web` | Web 向け最適化 | `format`（webp/jpeg/avif/png）, `quality`, `maxWidth`, `maxHeight`, `progressive`, `stripMetadata` |
+| `optimize-svg` | SVG最適化 | `precision`（0-8）, `multipass`（bool）, `removeMetadata`（bool）, `pretty`（bool） |
 | `strip-metadata` | メタデータ削除 | - |
 | `edit-metadata` | メタデータ編集 | `title`, `description`, `author`, `copyright`, `keywords`, `gps`（lat/lon）, `dateTime` |
 | `bulk-rename` | 一括リネーム | `pattern`（`{n}`, `{date}`, `{original}` に対応）, `startIndex`, `padding` |
@@ -342,7 +343,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 | `linearize-pdf` | PDF の Web 最適化 | -（高速な Web 表示のためにリニアライズ） |
 | `grayscale-pdf` | PDF のグレースケール化 | - |
 | `pdfa-convert` | PDF/A 変換 | -（アーカイブ用 PDF/A-2） |
-| `crop-pdf` | PDF のクロップ | `margin`（0-2000 ポイント） |
+| `crop-pdf` | PDF のクロップ | `mode`（uniform/sides/region）, `margin`（0-2000 ポイント）, `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | PDF ページサイズ変更 | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
 | `nup-pdf` | N-up PDF | `perSheet`（2/3/4/8/9/12/16） |
 | `booklet-pdf` | ブックレット PDF | `perSheet`（2/4/6/8） |
@@ -470,7 +471,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/html-to-image \
 
 `ocr-pdf` ツールは、この汎用 `/batch` ルートをサポートします。
 
-```bash
+```bash example
 curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
@@ -485,7 +486,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
 
 ### パイプラインの実行 {#execute-a-pipeline}
 
-```bash
+```bash example
 # Single file
 curl -X POST http://localhost:1349/api/v1/pipeline/execute \
   -H "Authorization: Bearer <token>" \

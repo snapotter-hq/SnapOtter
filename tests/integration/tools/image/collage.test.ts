@@ -9,6 +9,7 @@
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcomeOrSkip } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -2024,7 +2025,7 @@ describe("Collage", () => {
 
   // ── JXL output format ─────────────────────────────────────────────
 
-  it("accepts jxl output format (succeeds if the cjxl/ImageMagick encoder is present)", async () => {
+  it("accepts jxl output format (succeeds if the cjxl/ImageMagick encoder is present)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "f1", filename: "a.png", contentType: "image/png", content: PNG },
       { name: "f2", filename: "b.jpg", contentType: "image/jpeg", content: JPG },
@@ -2049,9 +2050,10 @@ describe("Collage", () => {
     });
 
     // JXL support depends on cjxl / ImageMagick being present. Either it encodes
-    // (200), or the binary is missing and that infra failure now surfaces as a
-    // real 500 with telemetry, not a 422 masked as bad input (#740).
-    expect([200, 500]).toContain(res.statusCode);
+    // (200), or the encoder is missing and encodeJxl raises DecoderUnavailableError,
+    // which reaches the caller as 503 ENGINE_UNAVAILABLE: an engine fault, not a
+    // bad input (#740).
+    expectOutcomeOrSkip(res, [200, 503], context);
     if (res.statusCode === 200) {
       const result = JSON.parse(res.body);
       expect(result.processedSize).toBeGreaterThan(0);

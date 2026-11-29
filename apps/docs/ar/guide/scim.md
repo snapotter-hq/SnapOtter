@@ -1,8 +1,8 @@
 ---
 description: "إعداد توفير SCIM 2.0 لمزامنة المستخدمين والمجموعات من موفّر الهوية لديك إلى SnapOtter. يغطي Okta وAzure AD / Entra ID والتكاملات المخصّصة."
-i18n_source_hash: 77ea64b4082e
-i18n_provenance: human
-i18n_output_hash: 2c19bdc8e58c
+i18n_source_hash: 759181ef0fba
+i18n_provenance: machine
+i18n_output_hash: 2ebd2f512f95
 i18n_hash_version: 2
 ---
 
@@ -18,7 +18,7 @@ i18n_hash_version: 2
 
 - مثيل SnapOtter قيد التشغيل يمكن الوصول إليه عبر عنوان URL عام
 - مفتاح ترخيص enterprise مع ميزة `scim`
-- حساب SnapOtter `admin` مدمج مع مجموعة الأذونات الفعالة الكاملة الخاصة به. لا يمكن لدور مخصص مفوض أو مفتاح API للمشرف الذي يفتقد أي إذن مسؤول إنشاء أو إبطال الرمز المميز SCIM.
+- حساب SnapOtter `admin` مدمج مع مجموعة الأذونات الفعالة الكاملة الخاصة به. لا يمكن لدور مخصص مفوض أو مفتاح API للمشرف الذي يفتقد أي إذن مسؤول إنشاء أو إبطال الرمز المميز SCIM العام.
 - وصول المسؤول إلى إعدادات التوفير لدى موفّر الهوية
 
 ## بداية سريعة {#quick-start}
@@ -181,7 +181,7 @@ curl -X POST https://photos.example.com/api/v1/enterprise/scim/token \
 
 `GET /api/v1/scim/v2/Groups`
 
-تدعم التصفية `displayName eq "..."` فقط. مصفّحة بـ`startIndex` و`count` (بحدّ أقصى 200 نتيجة لكل صفحة).
+تدعم التصفية `displayName eq "..."` فقط. مصفّحة بـ `startIndex` و`count` (بحدّ أقصى 200 نتيجة لكل صفحة).
 
 ### جلب مجموعة {#get-group}
 
@@ -276,7 +276,7 @@ curl -X POST https://photos.example.com/api/v1/enterprise/scim/token \
 
 ### 403 "SCIM provisioning requires an enterprise license with the scim feature" {#_403-scim-provisioning-requires-an-enterprise-license-with-the-scim-feature}
 
-ترخيصك لا يتضمّن ميزة `scim`، أو لا يوجد ترخيص مضبوط. يتطلّب SCIM ترخيص خطة enterprise. تأكّد من ضبط `SNAPOTTER_LICENSE_KEY` ومن أن الترخيص يتضمّن ميزة `scim`.
+ترخيصك لا يتضمّن ميزة `scim`، أو لا يوجد ترخيص مضبوط. يتطلّب SCIM ترخيص خطة enterprise. تأكّد من ضبط [`SNAPOTTER_LICENSE_KEY`](/ar/guide/configuration#env-snapotter-license-key) ومن أن الترخيص يتضمّن ميزة `scim`.
 
 ### 401 "Bearer token required" {#_401-bearer-token-required}
 
@@ -296,7 +296,7 @@ curl -X POST https://photos.example.com/api/v1/enterprise/scim/token \
 
 ### 429 "SCIM rate limit exceeded" {#_429-scim-rate-limit-exceeded}
 
-يرسل موفّر الهوية أكثر من 1000 طلب في الدقيقة. يحدث هذا عادةً أثناء المزامنة الأولية الكبيرة. تعيد معظم موفّري الهوية المحاولة تلقائياً بعد إعادة ضبط نافذة تحديد المعدّل. إذا استمرّت المشكلة، فتحقّق من فاصل مزامنة التوفير لدى موفّر الهوية.
+يرسل موفّر الهوية أكثر من 1000 طلب في الدقيقة. يحدث هذا عادةً أثناء المزامنة الأولية الكبيرة. يعيد معظم موفّري الهوية المحاولة تلقائياً بعد إعادة ضبط نافذة تحديد المعدّل. إذا استمرّت المشكلة، فتحقّق من فاصل مزامنة التوفير لدى موفّر الهوية.
 
 ### أُلغي توفير المستخدمين لكن لم يُزالوا من الواجهة {#users-deprovisioned-but-not-removed-from-the-ui}
 

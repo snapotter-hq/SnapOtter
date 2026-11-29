@@ -180,13 +180,6 @@ export const vi: TranslationKeys = {
     discoverySourceLabel: "Bạn biết đến chúng tôi bằng cách nào?",
     optionalHint: "(tùy chọn)",
     continueLabel: "Tiếp tục",
-    analyticsConsentTitle: "Gửi thống kê sử dụng ẩn danh và báo cáo sự cố?",
-    analyticsConsentBody:
-      "Tệp của bạn không bao giờ được gửi đi. Bạn có thể thay đổi lựa chọn này sau trong Cài đặt.",
-    analyticsConsentLearnMore: "Xem những gì được gửi",
-    analyticsConsentYes: "Gửi",
-    analyticsConsentNo: "Không gửi",
-    analyticsConsentSaveFailed: "Không thể lưu lựa chọn của bạn. Vui lòng thử lại.",
   },
   categories: {
     essentials: "Cơ bản",
@@ -759,6 +752,10 @@ export const vi: TranslationKeys = {
       description:
         "Tối ưu hình ảnh cho web với chuyển đổi định dạng, kiểm soát chất lượng và xem trước trực tiếp",
     },
+    "optimize-svg": {
+      name: "Tối ưu SVG",
+      description: "Thu gọn mã SVG bằng svgo và giữ kết quả ở dạng SVG vector",
+    },
     "strip-metadata": {
       name: "Xóa siêu dữ liệu ảnh",
       description: "Xóa EXIF, GPS và thông tin máy ảnh",
@@ -1311,7 +1308,7 @@ export const vi: TranslationKeys = {
     },
     "crop-pdf": {
       name: "Cắt PDF",
-      description: "Cắt tất cả các trang với lề đồng nhất",
+      description: "Cắt trang theo lề hoặc theo một vùng",
     },
     "resize-pdf-pages": {
       name: "Đổi kích thước trang PDF",
@@ -1723,6 +1720,16 @@ export const vi: TranslationKeys = {
       larger: "Lớn hơn {percent}%",
       submit: "Xử lý & Tải xuống",
       submitBatch: "Xử lý & Tải xuống ({count} tệp)",
+      progressLabel: "Đang tối ưu",
+    },
+    "optimize-svg": {
+      precision: "Độ chính xác thập phân",
+      precisionHint: "Số chữ số thập phân giữ lại trong tọa độ. Ít chữ số hơn cho tệp nhỏ hơn.",
+      removeMetadata: "Xóa chú thích và siêu dữ liệu",
+      multipass: "Chạy nhiều lượt",
+      pretty: "Định dạng đầu ra dễ đọc",
+      submit: "Tối ưu SVG",
+      submitBatch: "Tối ưu SVG ({count} tệp)",
       progressLabel: "Đang tối ưu",
     },
     "strip-metadata": {
@@ -2732,6 +2739,12 @@ export const vi: TranslationKeys = {
       progressLabel: "Đang thêm lớp phủ văn bản",
       download: "Tải xuống",
       defaultText: "Nhập văn bản tại đây",
+      previewImage: "Xem trước ảnh",
+      boxLabel: "Khung văn bản. Kéo để di chuyển hoặc dùng phím mũi tên.",
+      dragHint:
+        "Kéo khung để đặt văn bản. Khung chỉ mang tính tương đối; tệp tải xuống được tạo trên máy chủ.",
+      batchPositionHint:
+        "Trên và Dưới được áp dụng cho từng tệp riêng, nên không có khung để kéo. Chọn Tùy chỉnh để hiện lại khung.",
     },
     compose: {
       screen: "Màn hình",
@@ -3600,7 +3613,7 @@ export const vi: TranslationKeys = {
       windowTooShort: "Để khoảng cách ít nhất 0,1 giây giữa thời điểm bắt đầu và kết thúc",
       start: "Bắt đầu",
       end: "Kết thúc",
-      precise: "Chính xác từng khung hình (mã hóa lại)",
+      precise: "Khung hình kết thúc chính xác (mã hóa lại toàn bộ clip)",
       submit: "Cắt",
       submitBatch: "Cắt ({count} tệp)",
       progressLabel: "Đang cắt",
@@ -4134,6 +4147,20 @@ export const vi: TranslationKeys = {
     },
     "crop-pdf": {
       margin: "Lề (điểm)",
+      mode: "Cắt theo",
+      modeUniform: "Cùng một lề cho mọi cạnh",
+      modeSides: "Lề cho từng cạnh",
+      modeRegion: "Vùng",
+      top: "Trên (điểm)",
+      right: "Phải (điểm)",
+      bottom: "Dưới (điểm)",
+      left: "Trái (điểm)",
+      x: "Từ trái (điểm)",
+      y: "Từ trên (điểm)",
+      width: "Chiều rộng (điểm)",
+      height: "Chiều cao (điểm)",
+      regionHint:
+        "Đo từ góc trên bên trái của mỗi trang. Nhãn 4x6 inch có kích thước 288 x 432 điểm.",
       submit: "Cắt",
       submitBatch: "Cắt ({count} tệp)",
       progressLabel: "Đang cắt",
@@ -4283,6 +4310,9 @@ export const vi: TranslationKeys = {
       stripAll: "Xóa siêu dữ liệu tài liệu",
       stripAllHint:
         "Xóa ngày tháng, Creator, Producer, các trường tùy chỉnh và XMP trước khi ghi các trường bên dưới. Tệp PDF/A sẽ mất tính tuân thủ.",
+      removeAttachments: "Xóa cả tệp đính kèm",
+      removeAttachmentsHint:
+        "Xóa các tệp nhúng và chú thích tệp đính kèm. Hóa đơn điện tử (ZUGFeRD, Factur-X) và tệp PDF/A-3 sẽ mất dữ liệu đính kèm.",
       title: "Tiêu đề",
       author: "Tác giả",
       subject: "Chủ đề",
@@ -4489,6 +4519,7 @@ export const vi: TranslationKeys = {
     applyAndDownload: "Áp dụng và tải xuống",
     andMore: "và {count} nữa",
     importFromFiles: "Nhập từ Tệp",
+    installedReady: "{tool} đã sẵn sàng. Thả tệp vào để bắt đầu.",
     saveToFiles: "Lưu vào Tệp",
     savedToFiles: "Đã lưu vào Tệp",
     resultExpired: "Kết quả này đã hết hạn. Hãy chạy lại công cụ.",
@@ -5279,7 +5310,7 @@ export const vi: TranslationKeys = {
     privacy: {
       title: "Quyền riêng tư",
       description:
-        "Phân tích sản phẩm ẩn danh giúp cải thiện SnapOtter. Quản trị viên thiết lập tính năng này cho toàn bộ phiên bản.",
+        "Phân tích sản phẩm ẩn danh giúp cải thiện SnapOtter. Tính năng này được bật theo mặc định và do quản trị viên thiết lập cho toàn bộ phiên bản.",
       analyticsLabel: "Phân tích sản phẩm ẩn danh",
       analyticsDescription:
         "Chia sẻ dữ liệu sử dụng ẩn danh (công cụ nào chạy, thời lượng, mã lỗi) và báo cáo sự cố. Không có địa chỉ IP, không có danh tính tài khoản. Chúng tôi không bao giờ thu thập tên tệp, nội dung tệp, kết quả OCR, siêu dữ liệu hình ảnh hay văn bản tài liệu của bạn. Tắt tùy chọn này để dừng tất cả.",
@@ -5613,6 +5644,7 @@ export const vi: TranslationKeys = {
       description: "Quản lý các gói mô hình AI cho xử lý tệp nâng cao.",
       installAll: "Cài đặt tất cả",
       diskUsage: "Dung lượng đĩa: {size}",
+      readyTools: "Sẵn sàng dùng thử:",
       statusStale: "Không thể làm mới trạng thái gói. Danh sách bên dưới có thể đã cũ.",
       sizeOnDisk: "{size} trên ổ đĩa",
       installed: "Đã cài đặt",
@@ -6101,6 +6133,9 @@ export const vi: TranslationKeys = {
         "Quá trình cài đặt đang cập nhật môi trường AI và không thể dừng lúc này. Sẽ sớm hoàn tất.",
       MULTI_FRAME_UNSUPPORTED:
         "Công cụ này chỉ chỉnh sửa từng ảnh một. Hãy tách các trang hoặc khung hình thành các ảnh riêng trước.",
+      SVG_TOO_LARGE: "SVG này quá lớn hoặc quá phức tạp để xử lý.",
+      SVG_ENCODING_UNSUPPORTED:
+        "SVG này phải được mã hóa UTF-8. Hãy lưu dưới dạng UTF-8 rồi thử lại.",
       CANCELED: "Thao tác đã bị hủy.",
       PAGE_OUT_OF_RANGE: "Phạm vi trang đó có một trang mà PDF này không có.",
       INVALID_PAGE_RANGE: "Phạm vi trang đó không hợp lệ. Hãy dùng số trang như 1-3,5.",
@@ -6111,6 +6146,8 @@ export const vi: TranslationKeys = {
       PDF_DAMAGED: "PDF này bị hỏng. Hãy xử lý nó bằng công cụ Sửa chữa PDF rồi thử lại.",
       PDF_PASSWORD_PROTECTED:
         "PDF này được bảo vệ bằng mật khẩu. Hãy mở khóa bằng công cụ Mở khóa PDF rồi thử lại.",
+      SVG_TOO_COMPLEX:
+        "SVG này mất quá nhiều thời gian để kết xuất. Hãy đơn giản hóa bộ lọc hoặc các hình lặp lại rồi thử lại.",
       IMAGE_TOO_LARGE: "Hình ảnh này quá lớn để xử lý. Hãy giảm kích thước rồi thử lại.",
       RESULT_TOO_LARGE:
         "Kết quả từ các cài đặt này sẽ quá lớn. Hãy dùng hình ảnh nhỏ hơn hoặc cài đặt cho kết quả nhỏ hơn.",

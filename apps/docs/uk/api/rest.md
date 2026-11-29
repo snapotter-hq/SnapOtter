@@ -1,8 +1,8 @@
 ---
 description: "Повний довідник REST API. Кінцеві точки інструментів, пакетна обробка, конвеєри, бібліотека файлів, автентифікація, команди й адміністративні операції."
-i18n_output_hash: 67126f5f3d61
+i18n_output_hash: 91bb6a48f701
 i18n_hash_version: 2
-i18n_source_hash: 73d17e904bb2
+i18n_source_hash: 6c06af2e5547
 i18n_provenance: human
 ---
 
@@ -173,6 +173,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 | ID інструмента | Назва | Ключові налаштування |
 |---------|------|-------------|
 | `optimize-for-web` | Оптимізація для вебу | `format` (webp/jpeg/avif/png), `quality`, `maxWidth`, `maxHeight`, `progressive`, `stripMetadata` |
+| `optimize-svg` | Оптимізація SVG | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | Видалення метаданих | - |
 | `edit-metadata` | Редагування метаданих | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
 | `bulk-rename` | Масове перейменування | `pattern` (підтримує `{n}`, `{date}`, `{original}`), `startIndex`, `padding` |
@@ -343,7 +344,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 | `linearize-pdf` | Веб-оптимізація PDF | - (лінеаризація для швидкого перегляду у вебі) |
 | `grayscale-pdf` | PDF у відтінках сірого | - |
 | `pdfa-convert` | Конвертація в PDF/A | - (архівний PDF/A-2) |
-| `crop-pdf` | Обрізання PDF | `margin` (0-2000 пунктів) |
+| `crop-pdf` | Обрізання PDF | `mode` (uniform/sides/region), `margin` (0-2000 пунктів), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | Змінити розмір сторінок PDF | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
 | `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16) |
 | `booklet-pdf` | Буклет PDF | `perSheet` (2/4/6/8) |
@@ -471,7 +472,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/html-to-image \
 
 Інструмент `ocr-pdf` підтримує цей загальний маршрут `/batch`.
 
-```bash
+```bash example
 curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
@@ -486,7 +487,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
 
 ### Виконання конвеєра {#execute-a-pipeline}
 
-```bash
+```bash example
 # Single file
 curl -X POST http://localhost:1349/api/v1/pipeline/execute \
   -H "Authorization: Bearer <token>" \

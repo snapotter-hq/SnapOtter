@@ -174,12 +174,6 @@ export const en = {
     discoverySourceLabel: "How did you hear about us?",
     optionalHint: "(optional)",
     continueLabel: "Continue",
-    analyticsConsentTitle: "Send anonymous usage stats and crash reports?",
-    analyticsConsentBody: "Your files are never sent. You can change this later in Settings.",
-    analyticsConsentLearnMore: "See what is sent",
-    analyticsConsentYes: "Send",
-    analyticsConsentNo: "Don't send",
-    analyticsConsentSaveFailed: "Couldn't save your choice. Please try again.",
   },
   categories: {
     // Image
@@ -745,6 +739,10 @@ export const en = {
       description:
         "Optimize images for web with format conversion, quality control, and live preview",
     },
+    "optimize-svg": {
+      name: "Optimize SVG",
+      description: "Minify SVG code with svgo and keep the result as a vector SVG",
+    },
     "strip-metadata": {
       name: "Remove Image Metadata",
       description: "Remove EXIF, GPS, and camera info",
@@ -1263,7 +1261,7 @@ export const en = {
     },
     "crop-pdf": {
       name: "Crop PDF",
-      description: "Crop all pages with a uniform margin",
+      description: "Crop pages by margins or to a region",
     },
     "resize-pdf-pages": {
       name: "Resize PDF Pages",
@@ -1671,6 +1669,16 @@ export const en = {
       larger: "{percent}% larger",
       submit: "Process & Download",
       submitBatch: "Process & Download ({count} files)",
+      progressLabel: "Optimizing",
+    },
+    "optimize-svg": {
+      precision: "Decimal Precision",
+      precisionHint: "Decimal places kept in coordinates. Fewer places give a smaller file.",
+      removeMetadata: "Remove comments and metadata",
+      multipass: "Run multiple passes",
+      pretty: "Pretty-print output",
+      submit: "Optimize SVG",
+      submitBatch: "Optimize SVG ({count} files)",
       progressLabel: "Optimizing",
     },
     "strip-metadata": {
@@ -2676,6 +2684,12 @@ export const en = {
       progressLabel: "Adding text overlay",
       download: "Download",
       defaultText: "Your Text Here",
+      previewImage: "Image preview",
+      boxLabel: "Text box. Drag to move it, or use the arrow keys.",
+      dragHint:
+        "Drag the box to place the text. The box is approximate; the download is rendered on the server.",
+      batchPositionHint:
+        "Top and Bottom are applied to each file, so there's no box to drag. Choose Custom to bring it back.",
     },
     compose: {
       processedKb: "Processed: {size} KB",
@@ -3543,7 +3557,7 @@ export const en = {
       windowTooShort: "Keep at least 0.1 seconds between start and end",
       start: "Start",
       end: "End",
-      precise: "Frame-accurate (re-encodes)",
+      precise: "Exact end frame (re-encodes the whole clip)",
       submit: "Trim",
       submitBatch: "Trim ({count} files)",
       progressLabel: "Trimming",
@@ -4075,6 +4089,19 @@ export const en = {
     },
     "crop-pdf": {
       margin: "Margin (points)",
+      mode: "Crop by",
+      modeUniform: "Same margin on every edge",
+      modeSides: "Margin per edge",
+      modeRegion: "Region",
+      top: "Top (points)",
+      right: "Right (points)",
+      bottom: "Bottom (points)",
+      left: "Left (points)",
+      x: "From left (points)",
+      y: "From top (points)",
+      width: "Width (points)",
+      height: "Height (points)",
+      regionHint: "Measured from each page's top-left corner. A 4x6 in label is 288 x 432 points.",
       submit: "Crop",
       submitBatch: "Crop ({count} files)",
       progressLabel: "Cropping",
@@ -4224,6 +4251,9 @@ export const en = {
       stripAll: "Remove document metadata",
       stripAllHint:
         "Clears dates, Creator, Producer, custom fields and XMP before writing the fields below. PDF/A files lose conformance.",
+      removeAttachments: "Also remove attached files",
+      removeAttachmentsHint:
+        "Deletes embedded files and file attachment annotations. E-invoices (ZUGFeRD, Factur-X) and PDF/A-3 files lose their attached data.",
       title: "Title",
       author: "Author",
       subject: "Subject",
@@ -4430,6 +4460,7 @@ export const en = {
     applyAndDownload: "Apply & Download",
     andMore: "and {count} more",
     importFromFiles: "Import from Files",
+    installedReady: "{tool} is ready. Drop a file to start.",
     saveToFiles: "Save to Files",
     savedToFiles: "Saved to Files",
     resultExpired: "This result has expired. Run the tool again.",
@@ -5220,7 +5251,7 @@ export const en = {
     privacy: {
       title: "Privacy",
       description:
-        "Anonymous Product Analytics helps improve SnapOtter. An administrator sets it for the whole instance.",
+        "Anonymous Product Analytics helps improve SnapOtter. It is on by default and set for the whole instance by an administrator.",
       analyticsLabel: "Anonymous Product Analytics",
       analyticsDescription:
         "Share anonymous usage data (which tools run, durations, error codes) and crash reports. No IP address, no account identity. We never collect your file names, file contents, OCR output, image metadata, or document text. Turn this off to stop all of it.",
@@ -5535,6 +5566,7 @@ export const en = {
       description: "Manage AI model bundles for advanced file processing.",
       installAll: "Install All",
       diskUsage: "Disk usage: {size}",
+      readyTools: "Ready to try:",
       statusStale: "Couldn't refresh the bundle status. The list below may be out of date.",
       sizeOnDisk: "{size} on disk",
       installed: "Installed",
@@ -6038,6 +6070,9 @@ export const en = {
         "The install is updating the AI environment and can't be stopped right now. It will finish shortly.",
       MULTI_FRAME_UNSUPPORTED:
         "This tool edits one image at a time. Split the pages or frames into separate images first.",
+      SVG_TOO_LARGE: "This SVG is too large or complex to process.",
+      SVG_ENCODING_UNSUPPORTED:
+        "This SVG must be encoded as UTF-8. Save it as UTF-8 and try again.",
       CANCELED: "The operation was canceled.",
       PAGE_OUT_OF_RANGE: "That page range includes a page this PDF doesn't have.",
       INVALID_PAGE_RANGE: "That page range isn't valid. Use page numbers like 1-3,5.",
@@ -6048,6 +6083,8 @@ export const en = {
       PDF_DAMAGED: "This PDF is damaged. Run it through the Repair PDF tool, then try again.",
       PDF_PASSWORD_PROTECTED:
         "This PDF is password-protected. Unlock it with the Unlock PDF tool, then try again.",
+      SVG_TOO_COMPLEX:
+        "This SVG takes too long to render. Simplify its filters or repeated shapes and try again.",
       IMAGE_TOO_LARGE: "This image is too large to process. Reduce its dimensions and try again.",
       RESULT_TOO_LARGE:
         "The result these settings would produce is too large. Use a smaller image or settings that make a smaller result.",

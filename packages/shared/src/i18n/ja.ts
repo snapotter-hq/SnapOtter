@@ -180,13 +180,6 @@ export const ja: TranslationKeys = {
     discoverySourceLabel: "SnapOtterをどこで知りましたか?",
     optionalHint: "(任意)",
     continueLabel: "続ける",
-    analyticsConsentTitle: "匿名の利用統計とクラッシュレポートを送信しますか?",
-    analyticsConsentBody:
-      "ファイルが送信されることはありません。この設定は後から設定画面で変更できます。",
-    analyticsConsentLearnMore: "送信される内容を見る",
-    analyticsConsentYes: "送信する",
-    analyticsConsentNo: "送信しない",
-    analyticsConsentSaveFailed: "選択内容を保存できませんでした。もう一度お試しください。",
   },
   categories: {
     essentials: "基本ツール",
@@ -749,6 +742,10 @@ export const ja: TranslationKeys = {
       name: "Web最適化",
       description: "フォーマット変換、品質調整、ライブプレビューでWeb向けに画像を最適化",
     },
+    "optimize-svg": {
+      name: "SVG最適化",
+      description: "svgoでSVGコードを圧縮し、結果をベクターSVGのまま保持",
+    },
     "strip-metadata": {
       name: "画像メタデータ削除",
       description: "EXIF、GPS、カメラ情報を削除",
@@ -1273,7 +1270,7 @@ export const ja: TranslationKeys = {
     },
     "crop-pdf": {
       name: "PDF クロップ",
-      description: "全ページを均一な余白でクロップ",
+      description: "余白または領域でページをクロップ",
     },
     "resize-pdf-pages": {
       name: "PDF ページサイズ変更",
@@ -1684,6 +1681,16 @@ export const ja: TranslationKeys = {
       larger: "{percent}%増加",
       submit: "処理してダウンロード",
       submitBatch: "処理してダウンロード（{count}ファイル）",
+      progressLabel: "最適化中",
+    },
+    "optimize-svg": {
+      precision: "小数点精度",
+      precisionHint: "座標に残す小数点以下の桁数。桁数が少ないほどファイルが小さくなります。",
+      removeMetadata: "コメントとメタデータを削除",
+      multipass: "複数回パスを実行",
+      pretty: "出力を整形",
+      submit: "SVGを最適化",
+      submitBatch: "SVGを最適化（{count}ファイル）",
       progressLabel: "最適化中",
     },
     "strip-metadata": {
@@ -2691,6 +2698,12 @@ export const ja: TranslationKeys = {
       progressLabel: "テキストオーバーレイを追加中",
       download: "ダウンロード",
       defaultText: "ここにテキストを入力",
+      previewImage: "画像プレビュー",
+      boxLabel: "テキストボックス。ドラッグして移動するか、矢印キーを使います。",
+      dragHint:
+        "ボックスをドラッグしてテキストの位置を決めます。ボックスはおおよその目安で、ダウンロードされるファイルはサーバーで生成されます。",
+      batchPositionHint:
+        "「上」と「下」はファイルごとに適用されるため、ドラッグできるボックスは表示されません。ボックスを戻すには「カスタム」を選びます。",
     },
     compose: {
       screen: "スクリーン",
@@ -3559,7 +3572,7 @@ export const ja: TranslationKeys = {
       windowTooShort: "開始と終了の間は 0.1 秒以上空けてください",
       start: "開始",
       end: "終了",
-      precise: "フレーム単位 (再エンコード)",
+      precise: "終了フレームを正確に (クリップ全体を再エンコード)",
       submit: "トリミング",
       submitBatch: "トリミング ({count} ファイル)",
       progressLabel: "トリミング中",
@@ -4093,6 +4106,19 @@ export const ja: TranslationKeys = {
     },
     "crop-pdf": {
       margin: "余白（ポイント）",
+      mode: "クロップ方法",
+      modeUniform: "全辺に同じ余白",
+      modeSides: "辺ごとの余白",
+      modeRegion: "領域",
+      top: "上（ポイント）",
+      right: "右（ポイント）",
+      bottom: "下（ポイント）",
+      left: "左（ポイント）",
+      x: "左から（ポイント）",
+      y: "上から（ポイント）",
+      width: "幅（ポイント）",
+      height: "高さ（ポイント）",
+      regionHint: "各ページの左上隅から測ります。4x6 インチのラベルは 288 x 432 ポイントです。",
       submit: "切り抜き",
       submitBatch: "切り抜き ({count}ファイル)",
       progressLabel: "切り抜き中",
@@ -4242,6 +4268,9 @@ export const ja: TranslationKeys = {
       stripAll: "文書のメタデータを削除",
       stripAllHint:
         "下の項目を書き込む前に、日付、Creator、Producer、カスタム項目、XMP を削除します。PDF/A ファイルは準拠性を失います。",
+      removeAttachments: "添付ファイルも削除",
+      removeAttachmentsHint:
+        "埋め込みファイルとファイル添付注釈を削除します。電子請求書 (ZUGFeRD、Factur-X) や PDF/A-3 ファイルは添付データを失います。",
       title: "タイトル",
       author: "著者",
       subject: "件名",
@@ -4448,6 +4477,7 @@ export const ja: TranslationKeys = {
     applyAndDownload: "適用してダウンロード",
     andMore: "他 {count} 件",
     importFromFiles: "ファイルからインポート",
+    installedReady: "{tool} の準備ができました。ファイルをドロップして開始してください。",
     saveToFiles: "ファイルに保存",
     savedToFiles: "ファイルに保存しました",
     resultExpired: "この結果は有効期限が切れています。ツールをもう一度実行してください。",
@@ -5243,7 +5273,7 @@ export const ja: TranslationKeys = {
     privacy: {
       title: "プライバシー",
       description:
-        "匿名のプロダクト分析は SnapOtter の改善に役立ちます。インスタンス全体に対して管理者が設定します。",
+        "匿名のプロダクト分析は SnapOtter の改善に役立ちます。既定で有効になっており、インスタンス全体に対して管理者が設定します。",
       analyticsLabel: "匿名のプロダクト分析",
       analyticsDescription:
         "匿名の使用状況データ（実行されたツール、処理時間、エラーコード）とクラッシュレポートを共有します。IP アドレスやアカウント情報は含まれません。ファイル名、ファイルの内容、OCR の出力、画像のメタデータ、ドキュメントのテキストを収集することは一切ありません。これをオフにすると、すべて停止します。",
@@ -5574,6 +5604,7 @@ export const ja: TranslationKeys = {
       description: "高度なファイル処理のためのAIモデルバンドルを管理します。",
       installAll: "すべてインストール",
       diskUsage: "ディスク使用量: {size}",
+      readyTools: "すぐに試せます:",
       statusStale: "バンドルの状態を更新できませんでした。下の一覧は最新でない可能性があります。",
       sizeOnDisk: "ディスク上 {size}",
       installed: "インストール済み",
@@ -6075,6 +6106,9 @@ export const ja: TranslationKeys = {
         "インストールが AI 環境を更新中のため、今は停止できません。まもなく完了します。",
       MULTI_FRAME_UNSUPPORTED:
         "このツールは一度に1枚の画像のみ編集できます。先にページやフレームを個別の画像に分割してください。",
+      SVG_TOO_LARGE: "このSVGは大きすぎるか複雑すぎるため処理できません。",
+      SVG_ENCODING_UNSUPPORTED:
+        "このSVGはUTF-8でエンコードされている必要があります。UTF-8で保存してからもう一度お試しください。",
       CANCELED: "操作はキャンセルされました。",
       PAGE_OUT_OF_RANGE: "このページ範囲には、このPDFにないページが含まれています。",
       INVALID_PAGE_RANGE: "このページ範囲は無効です。1-3,5 のようにページ番号を指定してください。",
@@ -6087,6 +6121,8 @@ export const ja: TranslationKeys = {
         "このPDFは破損しています。PDF 修復ツールで修復してから、もう一度お試しください。",
       PDF_PASSWORD_PROTECTED:
         "このPDFはパスワードで保護されています。PDF ロック解除ツールでロックを解除してから、もう一度お試しください。",
+      SVG_TOO_COMPLEX:
+        "このSVGはレンダリングに時間がかかりすぎます。フィルターや繰り返し図形を簡略化して、もう一度お試しください。",
       IMAGE_TOO_LARGE:
         "この画像は大きすぎて処理できません。サイズを小さくしてもう一度お試しください。",
       RESULT_TOO_LARGE:

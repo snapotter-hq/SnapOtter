@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 所有環境變數及其預設值。可設定驗證、儲存空間、AI 模型、分析等項目。"
-i18n_source_hash: 02edb8bd70e5
+i18n_source_hash: 0a7a78fd254c
 i18n_provenance: machine
-i18n_output_hash: 3751006cbe4e
+i18n_output_hash: 33b4c7058cc5
 i18n_hash_version: 2
 ---
 
@@ -20,10 +20,11 @@ i18n_hash_version: 2
 | `HOST` | `0.0.0.0` | 伺服器監聽的 IP 位址。在橋接網路上（`docker run` 與 Compose 的預設網路），請保留 `0.0.0.0`（或 `::`），否則已發佈的連接埠將無法運作。在原生安裝或使用主機網路的容器中，`127.0.0.1` 可讓 API 不對網路開放；若需遠端存取，請在前端設置反向代理。[內嵌模式](#embedded-mode)僅適用於 `0.0.0.0`、`::` 或 `127.0.0.1`，因為其啟動檢查會呼叫 `127.0.0.1`。若使用其他任何位址（包括 `::1`），容器永遠不會被視為已啟動，之後若發生當機，容器會停止，而不是重新啟動伺服器。任何不是 IP 位址的值（包括 `localhost`）都會讓伺服器在啟動時停止。 |
 | `BASE_PATH` | （空） | 對外公開的部署路徑，例如 `/snapotter`。留空或設為 `/` 時，於網域根路徑提供服務。於執行階段套用，無需重新建置映像檔。 |
 | `RATE_LIMIT_PER_MIN` | `1000` | 每個 IP 每分鐘的請求數上限。設為 0 可停用速率限制。 |
+| `API_KEYS_RATE_LIMIT_PER_MIN` | `30` | 每個 IP 每分鐘對 API 金鑰管理端點（列出、建立、撤銷）的請求數上限。用於工具呼叫的金鑰不受影響。設為 `0` 表示無限制。 |
 | `CORS_ORIGIN` | （空） | 以逗號分隔的 CORS 允許來源，留空則僅允許同源。 |
 | `LOG_LEVEL` | `info` | 日誌詳細程度。可選值：`fatal`、`error`、`warn`、`info`、`debug`、`trace`。 |
 | `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | 哪些對等端可透過 `X-Forwarded-For` 設定用戶端 IP。預設值只信任私有網路中的對等端，因此位於 Docker 網路或區域網路的反向代理會被信任，而公開用戶端偽造的標頭則不會。只有在您掌控的代理伺服器位於公開位址前端時，才設定 `true`。 |
-| `SNAPOTTER_ANALYTICS_DEFAULT` | （未設定） | 預先回答首次執行時的分析問題，因此不會詢問任何人。未設定時，新的執行個體會詢問其管理員，在得到答覆前不傳送任何資料。`off` 讓它在關閉「匿名產品分析」的狀態下啟動；`on` 則在開啟狀態下啟動。它只會在尚未有人做出選擇時填入此設定。一旦設定已儲存（無論是由管理員或由此變數儲存），變更此變數都不再有任何作用；管理員仍可在「設定 > 系統 > 隱私」中變更。 |
+| `SNAPOTTER_ANALYTICS_DEFAULT` | `on` | 設為 `off` 可讓新的執行個體在關閉「匿名產品分析」的狀態下啟動，因此從首次啟動起就不傳送任何資料。它只會在尚未有人做出選擇時填入此設定。一旦設定已儲存（無論是由管理員或由此變數儲存），變更此變數都不再有任何作用；管理員仍可在「設定 > 系統 > 隱私權」中重新開啟分析。 |
 
 ### 驗證 {#authentication}
 
@@ -37,17 +38,21 @@ i18n_hash_version: 2
 | `MAX_USERS` | `0`（無限制） | 已註冊使用者帳號的數量上限。設為 0 表示無限制。 |
 | `SESSION_DURATION_HOURS` | `168` | 登入工作階段的有效時間，單位為小時（預設為 7 天）。 |
 | `SKIP_MUST_CHANGE_PASSWORD` | `false` | 設為 `true` 可略過首次登入時強制變更密碼的提示。 |
+| `LOGIN_ATTEMPT_LIMIT` | `30` | 每個 IP 每分鐘的登入請求數上限。超出後的嘗試會收到 `429`，直到這一分鐘結束。同一使用者名稱的反覆失敗通常會先觸發 `LOGIN_THROTTLE_MAX_FAILURES`。管理員可以在 Settings > System 中覆寫它。設為 `0` 表示無限制。從原始碼建置則從 10 開始。 |
+| `LOGIN_THROTTLE_MAX_FAILURES` | `10` | 一個使用者名稱在 `LOGIN_THROTTLE_WINDOW_S` 內允許的密碼登入失敗次數，超過後該使用者名稱的後續嘗試會收到 `429`，不論來自哪個 IP。隨著最早的失敗紀錄移出視窗，它們會重新被放行。設為 0 可關閉該限制。 |
+| `LOGIN_THROTTLE_WINDOW_S` | `900` | 該視窗的長度，單位為秒。必須至少為 1；設為 0 時伺服器會拒絕啟動。 |
 
 ### 儲存空間 {#storage}
 
 | 變數 | 預設值 | 說明 |
 |---|---|---|
 | `STORAGE_MODE` | `local` | `local` 或 `s3`。S3 與 MinIO 需要具備 s3_storage 功能的授權，並設定下方的 `S3_*` 變數。 |
-| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | PostgreSQL 連線字串，也是處理每個請求所用的連線。在 2.3.0 及更新版本中，同時設定 `DATABASE_MIGRATION_URL` 後，此連線會成為最小權限的執行階段角色，僅擁有應用程式資料表的 DML 權限，別無其他。Compose 堆疊會將它指向 `postgres` 服務；若要使用內嵌模式，請將它（連同 `REDIS_URL`）保持未設定。 |
+| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | PostgreSQL 連線字串，也是處理每個請求所用的連線。在 2.3.0 及更新版本中，同時設定 `DATABASE_MIGRATION_URL` 後，此連線會成為最小權限的執行階段角色，僅擁有應用程式資料表的 DML 權限，別無其他。Compose 堆疊會將它指向 `postgres` 服務；若要使用內嵌模式，請將它（連同 `REDIS_URL`）保持未設定。若要透過 unix socket 連線，請在 `host` 中指定 socket 目錄，例如 `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`，並將該目錄掛載到容器中。 |
 | `DATABASE_MIGRATION_URL` | （空） | 特權連線，僅在啟動期間用於執行遷移並授權給執行階段角色，在處理第一個請求之前即關閉。若留空，SnapOtter 會以單一角色執行，由 `DATABASE_URL` 同時負責這兩項工作。請參閱[最小權限角色](/zh-TW/guide/database#least-privilege-roles)。 |
-| `REDIS_URL` | `redis://localhost:6379` | Redis 連線字串（供 BullMQ 工作佇列使用）。Compose 會將它指向 `redis` 服務。 |
+| `REDIS_URL` | `redis://localhost:6379` | Redis 連線字串（供 BullMQ 工作佇列使用）。Compose 會將它指向 `redis` 服務。若要使用 unix socket，請使用 `unix:///run/redis/redis.sock?db=5`（若 Redis 需要密碼，請加上 `&password=...`），並將 socket 掛載到容器中。 |
 | `WORKSPACE_PATH` | `./tmp/workspace` | 處理期間存放暫存檔案的目錄，會自動清理。映像檔將其設為 `/tmp/workspace`。 |
 | `FILES_STORAGE_PATH` | `./data/files` | 存放持久性使用者檔案（上傳的圖片、儲存的結果）的目錄。映像檔將其設為 `/data/files`。 |
+| `MAX_STORAGE_PER_USER_MB` | `5000` | 每位使用者在檔案庫中可保留內容的上限，單位為 MB。超過上限的儲存會被拒絕，並提示已用量與上限。為使用者設定的配額會覆寫該值。設為 0 表示無限制。 |
 
 ### S3 物件儲存 {#s3-object-storage}
 
@@ -60,7 +65,7 @@ i18n_hash_version: 2
 | `S3_SECRET_ACCESS_KEY` | （空） | 密鑰。必填。檔案慣例相同：`S3_SECRET_ACCESS_KEY_FILE`。 |
 | `S3_REGION` | `us-east-1` | 儲存貯體所在區域。 |
 | `S3_ENDPOINT` | （空） | MinIO、R2、Backblaze 及其他相容 S3 儲存服務的自訂端點。留空表示使用 AWS。 |
-| `S3_FORCE_PATH_STYLE` | `false` | 對於 MinIO，以及其他需要 `endpoint/bucket/key` 而非虛擬主機定址的服務，請設為 `true`。 |
+| `S3_FORCE_PATH_STYLE` | `false` | 設為 `true` 以支援 MinIO，以及其他需要 `endpoint/bucket/key` 而非虛擬主機定址的服務。 |
 | `S3_PREFIX` | （空） | 金鑰前綴，讓同一個儲存貯體可容納多個執行個體。 |
 
 ### 靜態資料加密 {#encryption-at-rest}
@@ -86,7 +91,7 @@ i18n_hash_version: 2
 
 從 1.x 升級：將舊的 `snapotter.db` 放在磁碟區中的 `/data/snapotter.db`，內嵌模式會在首次啟動時將其匯入內嵌 PostgreSQL。匯入只會執行一次；之後的啟動會略過。
 
-遙測說明：內嵌模式與其他設定一樣，沿用映像檔的分析預設值。已發佈的映像檔可以傳送分析資料，但新的執行個體會先詢問其管理員，在得到答覆前不傳送任何資料。若要停用，請回答「否」、使用 `--build-arg SNAPOTTER_ANALYTICS=off` 建置、在首次啟動前設定 `SNAPOTTER_ANALYTICS_DEFAULT=off`，或使用應用程式內管理員的選擇退出功能。
+遙測說明：內嵌模式與其他設定一樣，沿用映像檔的分析預設值。已發佈的映像檔預設開啟分析；若要停用，請使用 `--build-arg SNAPOTTER_ANALYTICS=off` 建置、在首次啟動前設定 `SNAPOTTER_ANALYTICS_DEFAULT=off`，或使用應用程式內管理員的選擇退出功能。
 
 ### 處理限制 {#processing-limits}
 
@@ -95,18 +100,48 @@ i18n_hash_version: 2
 | `MAX_UPLOAD_SIZE_MB` | `0`（無限制） | 每次上傳的檔案大小上限，單位為 MB。設為 0 表示無限制。已發佈的映像檔預設為 `0`；從原始碼建置則從 100 開始。 |
 | `MAX_BATCH_SIZE` | `0`（無限制） | 單一批次請求中的檔案數量上限。設為 0 表示無限制。已發佈的映像檔預設為 `0`；從原始碼建置則從 100 開始。 |
 | `CONCURRENT_JOBS` | `0`（自動） | 並行執行的批次工作數量。設為 0 會依可用的 CPU 核心數自動偵測。 |
-| `MAX_MEGAPIXELS` | `0`（無限制） | 允許的最大圖片解析度，單位為百萬像素。設為 0 表示無限制。 |
+| `MAX_MEGAPIXELS` | `0`（應用程式不設限） | 允許的最大圖片解析度，單位為百萬像素。設為 0 可移除 SnapOtter 自身的限制。圖片解碼器仍會拒絕超過約 268 MP（16383 x 16383 像素）的圖片，因此設定高於 268 的值不會有額外效果。 |
+| `MAX_CPU_UPSCALE_MP` | `4` | 在沒有 GPU 的主機上，AI 放大接受的最大輸入，單位為百萬像素。放大後的輸出也被限制在該值的 16 倍以內（預設 64 MP），因此較高的放大倍率會進一步降低輸入上限。較大的圖片會先縮小到合適尺寸再放大；如果縮小後結果不會比原圖更大，則該請求會被拒絕。Lanczos 會略過輸入上限，但不會略過輸出上限。設為 0 表示不設上限，這需要大量記憶體：RealESRGAN 內部一律會建立一個 4x 緩衝區。 |
+| `MAX_WORKSPACE_SIZE_GB` | `0`（無限制） | 工作區中上傳檔案與已儲存結果的總大小上限，單位為 GB。超過後，上傳與工具請求會收到 503，直到檔案在 `FILE_MAX_AGE_HOURS` 之後過期。設為 0 表示無限制；當磁碟可用空間不足 0.5 GB 時，本機儲存仍會以 503 拒絕寫入。已發佈的映像檔預設為 `0`；從原始碼建置則從 10 開始。 |
 | `MAX_WORKER_THREADS` | `0`（自動） | 圖片處理的工作執行緒數量上限。設為 0 會依可用的 CPU 核心數自動偵測。 |
-| `PROCESSING_TIMEOUT_S` | `0`（無限制） | 每次呼叫執行 AI 工具的 Python sidecar 時的逾時時間，單位為秒。設為 0 表示不逾時。它不會限制圖片、PDF 或媒體工作；這些由 `JOB_TIMEOUT_FAST_S` 與 `JOB_TIMEOUT_LONG_S` 負責。 |
+| `PROCESSING_TIMEOUT_S` | `0`（不設限） | 每次呼叫執行 AI 工具的 Python sidecar 時的逾時時間，單位為秒。設為 0 表示不逾時。它不會限制圖片、PDF 或媒體工作；這些由 `JOB_TIMEOUT_FAST_S` 與 `JOB_TIMEOUT_LONG_S` 負責。 |
 | `AI_SIDECAR_IDLE_TIMEOUT` | `600` | Python AI sidecar 與精準 OCR 執行階段閒置多少秒後會結束並釋放記憶體（暖機後分別約 1.3 GB 與 0.7 GB）。兩者都會在下一個請求時重新啟動，因此閒置結束後的第一次 AI 呼叫需要負擔數秒的函式庫啟動成本。設為 0 可讓它們持續執行。預設值與 `AI_SESSION_IDLE_TIMEOUT` 相同，因此已載入的模型不會早於該設定所指定的時間被卸除。若您調高 `AI_SESSION_IDLE_TIMEOUT`，請將此值調高至相同數值。 |
+| `AI_SESSION_IDLE_TIMEOUT` | `0`（自動） | 已載入的 AI 模型在最後一次使用後保留在 sidecar 快取中的秒數。自動值為 600。由 Python sidecar 讀取，該 sidecar 在 `AI_SIDECAR_IDLE_TIMEOUT` 之後結束時也會捨棄所有快取的模型。 |
+| `AI_SESSION_CACHE_BYTES` | `0`（自動） | 已快取 AI 模型的記憶體預算，單位為位元組。自動值為 GPU 記憶體的 40%，在僅有 CPU 的主機上則完全不快取。在 CPU 主機上設定它可將模型快取在記憶體中；在 GPU 主機上設為 1 可關閉快取。由 Python sidecar 讀取。 |
+| `MAX_AI_JOBS_PER_USER` | `5` | 一位使用者可同時排隊或執行的單檔 AI 工作數。超出的請求會收到 `429`，直到有一個工作完成。AI 池一次只執行一個工作，因此該限制可避免單一使用者獨佔它。批次與管線中的 AI 執行不計入。設為 0 表示無限制。 |
 | `JOB_TIMEOUT_FAST_S` | `120` | 快速工作池（圖片與文件工具）中單一工作的期限，單位為秒。執行時間超過期限的工作會以逾時錯誤失敗。設為 0 表示無限制。 |
 | `JOB_TIMEOUT_LONG_S` | `7200` | 長時工作池（AI 與媒體工具，以及任何標示為長時間執行的工具）中單一工作的期限，單位為秒。設為 0 表示無限制。平衡與最佳 PDF OCR 會依頁數自行延長期限（每頁 2 分鐘與 5 分鐘），最長 6 小時，因此大型 PDF 不需要調高此值。 |
 | `SYNC_WAIT_MS` | `8000` | 工具請求等候其工作的時間，單位為毫秒；超過此時間後，API 會停止等候並回傳 `202` 及可透過 SSE 追蹤的工作 ID。這不會停止該工作。設為 0 則無論工作耗時多久都會一直等候。 |
 | `MAX_PIPELINE_STEPS` | `20` | 管線中的步驟數量上限。設為 0 表示無限制。 |
+| `MAX_PIPELINE_STEP_PIXELS` | `67108864` | 管線步驟可請求的最大輸出，以寬乘高的像素數表示（預設為 8192 x 8192）。設定要求超出該值的步驟會在管線執行前被拒絕。設為 0 表示不設上限。 |
 | `MAX_CANVAS_PIXELS` | `0`（無限制） | 輸出圖片的畫布大小上限，單位為像素。設為 0 表示無限制。 |
 | `MAX_SVG_SIZE_MB` | `50` | 清理前可接受的最大 SVG，單位為 MB。`0` 在這裡的行為與前後各列不同：它會完全移除解析前的大小上限，而不是調高上限，因此請保留此項的設定值。 |
 | `MAX_PDF_PAGES` | `0`（無限制） | PDF 轉圖片時允許的 PDF 頁數上限。設為 0 表示無限制。 |
+| `MAX_VIDEO_DURATION_S` | `0`（無限制） | 影片工具接受的最長影片，單位為秒。更長的檔案會在處理前被拒絕，錯誤訊息中會包含時長與上限。設為 0 表示無限制。 |
+| `MAX_AUDIO_DURATION_S` | `0`（無限制） | 同上，針對音訊工具。 |
+| `MAX_VIDEO_BITRATE_KBPS` | `0`（無限制） | 影片工具接受的最高整體位元率，單位為千位元每秒。設為 0 表示無限制。 |
+| `PREVIEW_TIMEOUT_S` | `300` | 為影片或音訊檔編碼一個瀏覽器內預覽片段的時間上限，單位為秒。文件預覽改用 `LIBREOFFICE_TIMEOUT_S`。設為 0 表示不設上限。 |
+| `LIBREOFFICE_TIMEOUT_S` | `120` | 一次 LibreOffice 轉換（Word、Excel 與 PowerPoint 轉 PDF、文件轉換器以及文件預覽）的時間上限，單位為秒。設為 `0` 表示不設上限。 |
+| `GIF_BG_MAX_FRAMES` | `150` | 移除 GIF 背景在一個動畫中接受的最大影格數。更長的動畫會收到 `400`，其中包含影格數。設為 0 表示不限制影格數；另有獨立的像素預算仍然適用。 |
+| `SUBPROCESS_MEMORY_LIMIT_MB` | `0`（停用） | 下列各輔助處理程序的位址空間上限，單位為 MB：媒體與文件引擎中的 ffmpeg、ffprobe、Ghostscript、qpdf、LibreOffice、pandoc 與 pdfcpu，以及針對圖片的 exiftool、HEIF、JPEG XL 與 JPEG 2000 解碼器和編碼器、RAW 解碼器，以及 ffmpeg 備援解碼器。ImageMagick 不受此限制，因為它有自己的記憶體限制，AI sidecar 同樣不受限。超出上限的處理程序會被終止，而不是把整個容器推向記憶體不足（OOM）終止器。它限制的是虛擬記憶體而不是常駐記憶體，所以請設定得遠高於處理程序實際用量。JPEG XL 編碼器需求最高：一張 24 MP 的圖片需要約 1.8 GB，在 1 GB 時會失敗，而增加執行緒或 CPU 也無法大幅改變這一點。啟用此上限時，HEIF 編碼器會被限制為兩個工作執行緒，使 24 MP 的編碼降到約 0.8 GB，代價是編碼速度較慢。請從 `2048` 開始，並且只有在測試過您最大的檔案之後才調低。設為 0 可關閉此限制，改為依靠容器記憶體上限。 |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | 工具請求可攜帶的 `settings` 欄位大小上限，單位為 KB，以 UTF-8 位元組計算。超過上限的請求會收到 `400`。設為 0 表示無限制。實際的工具設定遠小於 64 KB，因此只有在用戶端傳送異常龐大的設定時才需要調高此值。 |
+| `MAX_SUBTITLE_SIZE_MB` | `1` | 燒錄字幕與嵌入字幕接受的最大字幕檔（`.srt`、`.vtt`、`.ass`），單位為 MB。更大的檔案會收到 `400`，其中包含檔案大小與上限。設為 0 表示不設上限。一部長片的字幕檔通常遠小於 1 MB。 |
+| `MAX_METADATA_TAG_LENGTH` | `10000` | 編輯中繼資料寫入單一標籤（演出者、描述、關鍵字等）的最長值，單位為字元。更長的值會收到 `400`，其中包含標籤與上限。設為 0 表示不設上限。如果您儲存較長的說明或描述，請調高它。標籤值還必須能放入 `MAX_SETTINGS_PAYLOAD_KB` 與作業系統的單一引數上限（Linux 上為 128 KB）。 |
+
+### AI 工具 {#ai-tools}
+
+這些變數由 Python sidecar 讀取。請在容器環境中設定（已發佈的 Compose 檔案則寫入 `.env`），然後重新啟動。
+
+| 變數 | 預設值 | 說明 |
+|---|---|---|
+| `SNAPOTTER_GPU` | （空） | 設為 `0`、`false` 或 `no` 時，即使有 GPU，所有 AI 工具也都在 CPU 上執行。設為其他任何值或留空，則 SnapOtter 會使用它偵測到的 GPU。當小型 GPU 在工作途中記憶體不足，或驅動程式問題導致 GPU 執行失敗時，可使用此變數。它對原生安裝與 LXC 安裝較可能有影響，這兩種安裝現在會在 pip 的 cuDNN wheel 存在時使用 GPU。CPU 執行較慢，`MAX_CPU_UPSCALE_MP` 適用於放大。 |
+| `SD15_INPAINT_DIR` | `$MODELS_PATH/sd15-inpainting` | 存放 Stable Diffusion 1.5 修補模型（diffusers 版面配置）的資料夾，移除物件在高品質模式下會用到它。`inpaint-hq` 功能套件會把模型放在這裡，因此只有在您把模型存放於其他位置時才需要修改。`MODELS_PATH` 由 SnapOtter 設為資料目錄下的 `ai/models`。 |
+| `SD15_INPAINT_STEPS` | `28` | 每次擦除的去噪步數。步數越多，可能增加越多細節，耗時也依比例增加。 |
+| `SD15_INPAINT_STRENGTH` | `0.95` | 模型可以在多大程度上重繪被遮罩的區域，範圍 0 到 1。較低的值會保留較多原始像素（該區域先依周圍內容填補，再輕度細化）。較高的值讓模型更自由地重繪，而 `1` 會忽略周圍內容並從雜訊開始繪製，更可能憑空生成新物件。 |
+| `SD15_INPAINT_GUIDANCE` | `7.0` | 模型遵循提示詞的強度。值越高，越依字面遵循提示詞；過高的值可能顯得生硬。 |
+| `SD15_INPAINT_PROMPT` | （空） | 描述要在被擦除區域繪製什麼內容的文字。擦除時留空效果最好，因為模型會延續周圍的內容。 |
+| `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | 描述要避免出現在被擦除區域的內容的文字。預設值會避免在空缺處繪製新物件。 |
+| `SD15_INPAINT_SEED` | `0` | 隨機種子。固定種子可使同一張圖片與遮罩每次都以相同方式擦除。變更它可得到不同的結果。 |
 
 ### 引擎 {#engines}
 
@@ -135,6 +170,14 @@ SnapOtter 會在容器內的 `$PATH` 上尋找每個處理用的執行檔，因�
 |---|---|---|
 | `FILE_MAX_AGE_HOURS` | `72` | 未儲存的處理結果（原始上傳檔案與工具輸出）在自動刪除前的保留時間。您明確儲存到檔案庫的檔案不受影響，會一直保留到您刪除為止。 |
 | `CLEANUP_INTERVAL_MINUTES` | `60` | 清理工作的執行頻率。 |
+| `JOBS_RETENTION_DAYS` | `30` | 已完成的工作紀錄（完成、失敗或取消）在每 6 小時執行一次的保留清理將其刪除之前保留的天數。管理員可以在 Settings > System 中覆寫它。處於法律保全狀態的使用者與團隊會保留其紀錄。設為 0 可永久保留。 |
+| `AUDIT_RETENTION_DAYS` | `0`（永久） | 稽核日誌項目的保留天數。覆寫與法律保全規則相同。開啟防竄改稽核日誌時不會刪除任何內容。設為 0 可永久保留。 |
+
+### 企業授權 {#enterprise-license}
+
+| 變數 | 預設值 | 說明 |
+|---|---|---|
+| `SNAPOTTER_LICENSE_KEY` | （空） | 用於解鎖企業功能（如 SAML、SCIM 與 S3 儲存）的授權金鑰。在啟動時讀取，因此變更後請重新啟動。無效或已過期的金鑰會記錄一則警告，伺服器將在沒有這些功能的情況下執行。在容器中，您也可以改為透過 `SNAPOTTER_LICENSE_KEY_FILE` 掛載它（參見 [Docker secrets](/zh-TW/guide/security#docker-secrets)）。 |
 
 ### 外觀 {#appearance}
 
@@ -148,8 +191,8 @@ SnapOtter 會在容器內的 `$PATH` 上尋找每個處理用的執行檔，因�
 
 | 變數 | 預設值 | 說明 |
 |---|---|---|
-| `PUID` | `999` | 以此 UID 執行容器程序。使用綁定掛載時，請設為與主機使用者相符的值（`id -u`）。 |
-| `PGID` | `999` | 以此 GID 執行容器程序。使用綁定掛載時，請設為與主機群組相符的值（`id -g`）。 |
+| `PUID` | `999` | 以此 UID 執行容器程序。使用綁定掛載時，請設為與主機使用者相符的值（`id -u`）。需要可寫入的根檔案系統；請參閱[安全性指南](/zh-TW/guide/security#why-read-only-is-not-set)。 |
+| `PGID` | `999` | 以此 GID 執行容器程序。使用綁定掛載時，請設為與主機群組相符的值（`id -g`）。需要可寫入的根檔案系統；請參閱[安全性指南](/zh-TW/guide/security#why-read-only-is-not-set)。 |
 
 ## Docker 範例 {#docker-example}
 

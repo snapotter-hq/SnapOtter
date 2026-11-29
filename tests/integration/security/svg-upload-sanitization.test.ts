@@ -81,6 +81,15 @@ const PAYLOADS = [
     content: readFixture(fixtures.security.svgDoctypeFirst),
     mustNotMatch: [/<script/i, /alert\(/],
   },
+  {
+    label: "a leading comment longer than the 4 KiB sniff window",
+    filename: "comment-padded.svg",
+    content: Buffer.from(
+      `<!-- ${"x".repeat(4500)} --><svg xmlns="http://www.w3.org/2000/svg" width="25" height="25"><script>alert(1)</script><rect width="25" height="25" fill="red"/></svg>`,
+      "utf-8",
+    ),
+    mustNotMatch: [/<script/i, /alert\(/],
+  },
 ];
 
 beforeAll(async () => {
@@ -176,7 +185,23 @@ describe("an SVG over the element cap is rejected, not stored", () => {
       expect(res.statusCode).toBe(400);
       const body = JSON.parse(res.body);
       expect(body.error).toMatch(/element count/i);
+      expect(body.code).toBe("SVG_TOO_LARGE");
       expect(body).not.toHaveProperty("jobId");
+      expect(body).not.toHaveProperty("files");
+    });
+  }
+});
+
+describe("an SVG declaring an encoding other than UTF-8 is rejected, not stored", () => {
+  const SHIFT_JIS_SVG = Buffer.from(
+    '<?xml version="1.0" encoding="Shift_JIS"?><svg xmlns="http://www.w3.org/2000/svg"><rect width="9" height="9"/></svg>',
+  );
+  for (const url of ["/api/v1/upload", "/api/v1/files/upload"]) {
+    it(`returns 400 with the encoding reason from ${url}`, async () => {
+      const res = await upload(url, "shift-jis.svg", SHIFT_JIS_SVG);
+      expect(res.statusCode).toBe(400);
+      const body = JSON.parse(res.body);
+      expect(body.error).toMatch(/UTF-8/);
       expect(body).not.toHaveProperty("files");
     });
   }

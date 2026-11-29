@@ -1,6 +1,7 @@
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -407,7 +408,7 @@ describe("POST /api/v1/tools/pdf/pdf-to-image", () => {
         authorization: `Bearer ${adminToken}`,
       },
     });
-    expect([400, 422]).toContain(res.statusCode);
+    expectOutcome(res, [400, 422]);
   });
 
   it("returns 400 for invalid settings JSON", async () => {

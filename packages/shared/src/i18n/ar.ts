@@ -176,12 +176,6 @@ export const ar: TranslationKeys = {
     discoverySourceLabel: "كيف سمعت عنا؟",
     optionalHint: "(اختياري)",
     continueLabel: "متابعة",
-    analyticsConsentTitle: "هل تريد إرسال إحصاءات استخدام مجهولة وتقارير الأعطال؟",
-    analyticsConsentBody: "لا تُرسَل ملفاتك أبدًا. يمكنك تغيير ذلك لاحقًا من الإعدادات.",
-    analyticsConsentLearnMore: "اطّلع على ما يُرسَل",
-    analyticsConsentYes: "إرسال",
-    analyticsConsentNo: "عدم الإرسال",
-    analyticsConsentSaveFailed: "تعذّر حفظ اختيارك. يرجى المحاولة مرة أخرى.",
   },
   categories: {
     essentials: "الأساسيات",
@@ -753,6 +747,10 @@ export const ar: TranslationKeys = {
       name: "تحسين للويب",
       description: "تحسين الصور للويب مع تحويل الصيغة والتحكم بالجودة والمعاينة المباشرة",
     },
+    "optimize-svg": {
+      name: "تحسين SVG",
+      description: "تصغير شيفرة SVG باستخدام svgo مع الإبقاء على النتيجة بصيغة SVG متجهية",
+    },
     "strip-metadata": {
       name: "إزالة البيانات الوصفية للصورة",
       description: "إزالة بيانات EXIF و GPS ومعلومات الكاميرا",
@@ -1299,7 +1297,7 @@ export const ar: TranslationKeys = {
     },
     "crop-pdf": {
       name: "اقتصاص PDF",
-      description: "اقتصاص جميع الصفحات بهامش موحد",
+      description: "اقتصاص الصفحات حسب الهوامش أو إلى منطقة",
     },
     "resize-pdf-pages": {
       name: "تغيير حجم صفحات PDF",
@@ -1710,6 +1708,16 @@ export const ar: TranslationKeys = {
       larger: "أكبر بنسبة {percent}%",
       submit: "معالجة وتحميل",
       submitBatch: "معالجة وتحميل ({count} ملف)",
+      progressLabel: "جاري التحسين",
+    },
+    "optimize-svg": {
+      precision: "الدقة العشرية",
+      precisionHint: "عدد المنازل العشرية المحفوظة في الإحداثيات. كلما قلّت صغر حجم الملف.",
+      removeMetadata: "إزالة التعليقات والبيانات الوصفية",
+      multipass: "تشغيل عدة تمريرات",
+      pretty: "تنسيق المخرجات بشكل مقروء",
+      submit: "تحسين SVG",
+      submitBatch: "تحسين SVG ({count} ملف)",
       progressLabel: "جاري التحسين",
     },
     "strip-metadata": {
@@ -2712,6 +2720,11 @@ export const ar: TranslationKeys = {
       progressLabel: "جاري إضافة النص",
       download: "تنزيل",
       defaultText: "نصك هنا",
+      previewImage: "معاينة الصورة",
+      boxLabel: "مربع النص. اسحبه لنقله أو استخدم مفاتيح الأسهم.",
+      dragHint: "اسحب المربع لتحديد موضع النص. المربع تقريبي، ويُنشأ الملف الذي تنزّله على الخادم.",
+      batchPositionHint:
+        "يُطبَّق الموضع «أعلى» و«أسفل» على كل ملف على حدة، لذلك لا يظهر مربع للسحب. اختر «مخصص» لإظهاره من جديد.",
     },
     compose: {
       screen: "شاشة",
@@ -3578,7 +3591,7 @@ export const ar: TranslationKeys = {
       windowTooShort: "اترك 0.1 ثانية على الأقل بين البداية والنهاية",
       start: "البداية",
       end: "النهاية",
-      precise: "دقة الإطار (إعادة ترميز)",
+      precise: "إطار نهاية دقيق (يعيد ترميز المقطع بالكامل)",
       submit: "قص",
       submitBatch: "قص ({count} ملفات)",
       progressLabel: "جارٍ القص",
@@ -4112,6 +4125,19 @@ export const ar: TranslationKeys = {
     },
     "crop-pdf": {
       margin: "الهامش (نقاط)",
+      mode: "الاقتصاص حسب",
+      modeUniform: "هامش موحد لكل الحواف",
+      modeSides: "هامش لكل حافة",
+      modeRegion: "منطقة",
+      top: "أعلى (نقاط)",
+      right: "يمين (نقاط)",
+      bottom: "أسفل (نقاط)",
+      left: "يسار (نقاط)",
+      x: "من اليسار (نقاط)",
+      y: "من الأعلى (نقاط)",
+      width: "العرض (نقاط)",
+      height: "الارتفاع (نقاط)",
+      regionHint: "يُقاس من الزاوية العلوية اليسرى لكل صفحة. ملصق 4x6 بوصة يساوي 288 x 432 نقطة.",
       submit: "قص",
       submitBatch: "قص ({count} ملفات)",
       progressLabel: "جارٍ القص",
@@ -4260,6 +4286,9 @@ export const ar: TranslationKeys = {
       stripAll: "إزالة البيانات الوصفية للمستند",
       stripAllHint:
         "يمسح التواريخ وCreator وProducer والحقول المخصصة وبيانات XMP قبل كتابة الحقول أدناه. تفقد ملفات PDF/A توافقها.",
+      removeAttachments: "إزالة الملفات المرفقة أيضًا",
+      removeAttachmentsHint:
+        "يحذف الملفات المضمّنة وتعليقات المرفقات. تفقد الفواتير الإلكترونية (ZUGFeRD وFactur-X) وملفات PDF/A-3 بياناتها المرفقة.",
       title: "العنوان",
       author: "المؤلف",
       subject: "الموضوع",
@@ -4465,6 +4494,7 @@ export const ar: TranslationKeys = {
     applyAndDownload: "تطبيق وتنزيل",
     andMore: "و{count} أخرى",
     importFromFiles: "استيراد من الملفات",
+    installedReady: "أداة {tool} جاهزة. أسقط ملفًا للبدء.",
     saveToFiles: "حفظ في الملفات",
     savedToFiles: "تم الحفظ في الملفات",
     resultExpired: "انتهت صلاحية هذه النتيجة. شغّل الأداة مرة أخرى.",
@@ -5254,7 +5284,7 @@ export const ar: TranslationKeys = {
     privacy: {
       title: "الخصوصية",
       description:
-        "تساعد تحليلات المنتج المجهولة في تحسين SnapOtter. ويضبطها المسؤول لكامل النسخة.",
+        "تساعد تحليلات المنتج المجهولة في تحسين SnapOtter. وهي مفعّلة افتراضيًا ويضبطها المسؤول لكامل النسخة.",
       analyticsLabel: "تحليلات المنتج المجهولة",
       analyticsDescription:
         "شارك بيانات استخدام مجهولة (الأدوات التي تعمل، ومدد التشغيل، ورموز الأخطاء) وتقارير الأعطال. بلا عنوان IP وبلا هوية حساب. لا نجمع أبدًا أسماء ملفاتك أو محتوى الملفات أو مخرجات OCR أو البيانات الوصفية للصور أو نص المستندات. أوقف هذا الخيار لإيقاف كل ذلك.",
@@ -5581,6 +5611,7 @@ export const ar: TranslationKeys = {
       description: "إدارة حزم نماذج AI لمعالجة الملفات المتقدمة.",
       installAll: "تثبيت الكل",
       diskUsage: "استخدام القرص: {size}",
+      readyTools: "جاهزة للتجربة:",
       statusStale: "تعذّر تحديث حالة الحزم. قد تكون القائمة أدناه غير محدّثة.",
       sizeOnDisk: "{size} على القرص",
       installed: "مُثبَّت",
@@ -6064,6 +6095,9 @@ export const ar: TranslationKeys = {
         "يقوم التثبيت بتحديث بيئة الذكاء الاصطناعي ولا يمكن إيقافه الآن. سينتهي قريبًا.",
       MULTI_FRAME_UNSUPPORTED:
         "تعدّل هذه الأداة صورة واحدة في كل مرة. قسّم الصفحات أو الإطارات إلى صور منفصلة أولًا.",
+      SVG_TOO_LARGE: "ملف SVG هذا كبير أو معقد جدًا بحيث يتعذر معالجته.",
+      SVG_ENCODING_UNSUPPORTED:
+        "يجب أن يكون ترميز ملف SVG هذا UTF-8. احفظه بترميز UTF-8 وحاول مرة أخرى.",
       CANCELED: "تم إلغاء العملية.",
       PAGE_OUT_OF_RANGE: "يتضمن نطاق الصفحات هذا صفحة غير موجودة في ملف PDF هذا.",
       INVALID_PAGE_RANGE: "نطاق الصفحات هذا غير صالح. استخدم أرقام صفحات مثل 1-3,5.",
@@ -6074,6 +6108,8 @@ export const ar: TranslationKeys = {
       PDF_DAMAGED: "ملف PDF هذا تالف. مرّره عبر أداة إصلاح PDF، ثم حاول مرة أخرى.",
       PDF_PASSWORD_PROTECTED:
         "ملف PDF هذا محمي بكلمة مرور. افتح قفله باستخدام أداة فتح قفل PDF، ثم حاول مرة أخرى.",
+      SVG_TOO_COMPLEX:
+        "يستغرق عرض ملف SVG هذا وقتًا طويلاً جدًا. بسّط مرشحاته أو أشكاله المكررة وحاول مرة أخرى.",
       IMAGE_TOO_LARGE: "هذه الصورة كبيرة جدًا بحيث لا يمكن معالجتها. قلّل أبعادها وحاول مرة أخرى.",
       RESULT_TOO_LARGE:
         "النتيجة التي ستنتجها هذه الإعدادات كبيرة جدًا. استخدم صورة أصغر أو إعدادات تنتج نتيجة أصغر.",

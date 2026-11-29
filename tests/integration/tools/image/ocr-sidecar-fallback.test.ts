@@ -10,6 +10,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { fixtureDir, fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 import { waitForAcceptedJobOrCancel } from "../../settle-job.js";
 import {
   buildTestApp,
@@ -491,7 +492,7 @@ describe("ocr tier execution coverage", () => {
       { name: field, content: value },
     ]);
 
-    expect([400, 422]).toContain(res.statusCode);
+    expectOutcome(res, [400, 422]);
     expect(res.body).toMatch(/40,000,000|pixel safety limit/i);
     expect(mocks.extractText).not.toHaveBeenCalled();
   });

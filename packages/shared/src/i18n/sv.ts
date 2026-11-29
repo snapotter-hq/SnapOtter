@@ -179,12 +179,6 @@ export const sv: TranslationKeys = {
     discoverySourceLabel: "Hur hörde du talas om oss?",
     optionalHint: "(valfritt)",
     continueLabel: "Fortsätt",
-    analyticsConsentTitle: "Skicka anonym användningsstatistik och kraschrapporter?",
-    analyticsConsentBody: "Dina filer skickas aldrig. Du kan ändra detta senare i Inställningar.",
-    analyticsConsentLearnMore: "Se vad som skickas",
-    analyticsConsentYes: "Skicka",
-    analyticsConsentNo: "Skicka inte",
-    analyticsConsentSaveFailed: "Det gick inte att spara ditt val. Försök igen.",
   },
   categories: {
     essentials: "Grundläggande",
@@ -757,6 +751,10 @@ export const sv: TranslationKeys = {
       description:
         "Optimera bilder för webben med formatkonvertering, kvalitetskontroll och förhandsvisning",
     },
+    "optimize-svg": {
+      name: "Optimera SVG",
+      description: "Minifiera SVG-kod med svgo och behåll resultatet som vektor-SVG",
+    },
     "strip-metadata": {
       name: "Ta bort bildmetadata",
       description: "Ta bort EXIF, GPS och kamerainformation",
@@ -1307,7 +1305,7 @@ export const sv: TranslationKeys = {
     },
     "crop-pdf": {
       name: "Beskär PDF",
-      description: "Beskär alla sidor med en enhetlig marginal",
+      description: "Beskär sidor med marginaler eller till ett område",
     },
     "resize-pdf-pages": {
       name: "Ändra storlek på PDF-sidor",
@@ -1723,6 +1721,16 @@ export const sv: TranslationKeys = {
       larger: "{percent}% större",
       submit: "Bearbeta & Ladda ner",
       submitBatch: "Bearbeta & Ladda ner ({count} filer)",
+      progressLabel: "Optimerar",
+    },
+    "optimize-svg": {
+      precision: "Decimalprecision",
+      precisionHint: "Antal decimaler i koordinater. Färre decimaler ger en mindre fil.",
+      removeMetadata: "Ta bort kommentarer och metadata",
+      multipass: "Kör flera omgångar",
+      pretty: "Formatera utdata läsbart",
+      submit: "Optimera SVG",
+      submitBatch: "Optimera SVG ({count} filer)",
       progressLabel: "Optimerar",
     },
     "strip-metadata": {
@@ -2732,6 +2740,12 @@ export const sv: TranslationKeys = {
       progressLabel: "Lägger till textoverlay",
       download: "Ladda ner",
       defaultText: "Din text här",
+      previewImage: "Bildförhandsvisning",
+      boxLabel: "Textruta. Dra för att flytta den eller använd piltangenterna.",
+      dragHint:
+        "Dra rutan för att placera texten. Rutan är ungefärlig; nedladdningen skapas på servern.",
+      batchPositionHint:
+        "Topp och Botten tillämpas på varje fil för sig, så det finns ingen ruta att dra. Välj Anpassad för att få tillbaka den.",
     },
     compose: {
       screen: "Skärm",
@@ -3600,7 +3614,7 @@ export const sv: TranslationKeys = {
       windowTooShort: "Lämna minst 0,1 sekund mellan start och slut",
       start: "Start",
       end: "Slut",
-      precise: "Bildruteexakt (omkodas)",
+      precise: "Exakt slutbildruta (omkodar hela klippet)",
       submit: "Trimma",
       submitBatch: "Trimma ({count} filer)",
       progressLabel: "Trimmar",
@@ -4135,6 +4149,20 @@ export const sv: TranslationKeys = {
     },
     "crop-pdf": {
       margin: "Marginal (punkter)",
+      mode: "Beskär efter",
+      modeUniform: "Samma marginal på alla kanter",
+      modeSides: "Marginal per kant",
+      modeRegion: "Område",
+      top: "Överkant (punkter)",
+      right: "Höger (punkter)",
+      bottom: "Nederkant (punkter)",
+      left: "Vänster (punkter)",
+      x: "Från vänster (punkter)",
+      y: "Från toppen (punkter)",
+      width: "Bredd (punkter)",
+      height: "Höjd (punkter)",
+      regionHint:
+        "Mäts från varje sidas övre vänstra hörn. En etikett på 4x6 tum är 288 x 432 punkter.",
       submit: "Beskär",
       submitBatch: "Beskär ({count} filer)",
       progressLabel: "Beskär",
@@ -4286,6 +4314,9 @@ export const sv: TranslationKeys = {
       stripAll: "Ta bort dokumentets metadata",
       stripAllHint:
         "Rensar datum, Creator, Producer, egna fält och XMP innan fälten nedan skrivs. PDF/A-filer förlorar sin överensstämmelse.",
+      removeAttachments: "Ta även bort bifogade filer",
+      removeAttachmentsHint:
+        "Tar bort inbäddade filer och filbilagekommentarer. E-fakturor (ZUGFeRD, Factur-X) och PDF/A-3-filer förlorar sina bifogade data.",
       title: "Titel",
       author: "Författare",
       subject: "Ämne",
@@ -4492,6 +4523,7 @@ export const sv: TranslationKeys = {
     applyAndDownload: "Tillämpa och ladda ner",
     andMore: "och {count} till",
     importFromFiles: "Importera från Filer",
+    installedReady: "{tool} är redo. Släpp en fil för att börja.",
     saveToFiles: "Spara till Filer",
     savedToFiles: "Sparad till Filer",
     resultExpired: "Resultatet har gått ut. Kör verktyget igen.",
@@ -5285,7 +5317,7 @@ export const sv: TranslationKeys = {
     privacy: {
       title: "Integritet",
       description:
-        "Anonym produktanalys hjälper till att förbättra SnapOtter. En administratör ställer in den för hela instansen.",
+        "Anonym produktanalys hjälper till att förbättra SnapOtter. Den är på som standard och ställs in för hela instansen av en administratör.",
       analyticsLabel: "Anonym produktanalys",
       analyticsDescription:
         "Dela anonyma användningsdata (vilka verktyg som körs, tidsåtgång, felkoder) och kraschrapporter. Ingen IP-adress, ingen kontoidentitet. Vi samlar aldrig in dina filnamn, filinnehåll, OCR-utdata, bildmetadata eller dokumenttext. Stäng av det här för att stoppa allt.",
@@ -5624,6 +5656,7 @@ export const sv: TranslationKeys = {
       description: "Hantera AI-modellpaket för avancerad filbehandling.",
       installAll: "Installera alla",
       diskUsage: "Diskanvändning: {size}",
+      readyTools: "Redo att prova:",
       statusStale: "Det gick inte att uppdatera paketstatusen. Listan nedan kan vara inaktuell.",
       sizeOnDisk: "{size} på disk",
       installed: "Installerad",
@@ -6119,6 +6152,9 @@ export const sv: TranslationKeys = {
         "Installationen uppdaterar AI-miljön och kan inte stoppas just nu. Den blir klar snart.",
       MULTI_FRAME_UNSUPPORTED:
         "Det här verktyget redigerar en bild åt gången. Dela först upp sidorna eller bildrutorna i separata bilder.",
+      SVG_TOO_LARGE: "Den här SVG-filen är för stor eller komplex för att bearbetas.",
+      SVG_ENCODING_UNSUPPORTED:
+        "Den här SVG-filen måste vara kodad som UTF-8. Spara den som UTF-8 och försök igen.",
       CANCELED: "Åtgärden avbröts.",
       PAGE_OUT_OF_RANGE: "Sidintervallet innehåller en sida som den här PDF-filen inte har.",
       INVALID_PAGE_RANGE: "Sidintervallet är ogiltigt. Använd sidnummer som 1-3,5.",
@@ -6130,6 +6166,8 @@ export const sv: TranslationKeys = {
         "Den här PDF-filen är skadad. Kör den genom verktyget Reparera PDF och försök sedan igen.",
       PDF_PASSWORD_PROTECTED:
         "Den här PDF-filen är lösenordsskyddad. Lås upp den med verktyget Lås upp PDF och försök sedan igen.",
+      SVG_TOO_COMPLEX:
+        "Den här SVG-filen tar för lång tid att rendera. Förenkla dess filter eller upprepade former och försök igen.",
       IMAGE_TOO_LARGE:
         "Bilden är för stor för att bearbetas. Minska dess dimensioner och försök igen.",
       RESULT_TOO_LARGE:

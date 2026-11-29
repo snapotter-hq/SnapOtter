@@ -20,6 +20,7 @@ import {
   needsCliDecode,
 } from "../lib/format-decoders.js";
 import { decodeHeic } from "../lib/heic-converter.js";
+import { renderSanitizedSvgOrReply } from "../lib/image-input-prep.js";
 import { readFilePart } from "../lib/multipart-parts.js";
 import {
   deletePrefix,
@@ -39,6 +40,7 @@ import {
   isSvgClientError,
   isSvgzClientError,
   sanitizeSvg,
+  svgClientErrorFields,
 } from "../lib/svg-sanitize.js";
 import { engineUnavailable } from "../modality/image-input.js";
 import { requireFileAccess, requirePermission } from "../permissions.js";
@@ -198,7 +200,9 @@ export async function fileRoutes(app: FastifyInstance): Promise<void> {
               } else if (isSvgzClientError(err)) {
                 request.log.warn({ err, filename: part.filename }, "SVGZ decompression failed");
                 await discardUploads();
-                return reply.status(400).send({ error: (err as Error).message });
+                return reply
+                  .status(400)
+                  .send({ error: (err as Error).message, ...svgClientErrorFields(err) });
               } else {
                 const oom = asDecoderOutOfMemory(err);
                 if (oom instanceof DecoderOutOfMemoryError) throw oom;
@@ -236,7 +240,9 @@ export async function fileRoutes(app: FastifyInstance): Promise<void> {
               if (isSvgClientError(err)) {
                 request.log.warn({ err, filename: part.filename }, "SVGZ decompression failed");
                 await discardUploads();
-                return reply.status(400).send({ error: (err as Error).message });
+                return reply
+                  .status(400)
+                  .send({ error: (err as Error).message, ...svgClientErrorFields(err) });
               }
               const oom = asDecoderOutOfMemory(err);
               if (oom instanceof DecoderOutOfMemoryError) throw oom;
@@ -532,6 +538,7 @@ export async function fileRoutes(app: FastifyInstance): Promise<void> {
         if (isSvgClientError(rawErr)) {
           return reply.status(400).send({
             error: rawErr instanceof Error ? rawErr.message : "Invalid SVG",
+            ...svgClientErrorFields(rawErr),
           });
         }
         const err = asDecoderOutOfMemory(rawErr);
@@ -566,7 +573,16 @@ export async function fileRoutes(app: FastifyInstance): Promise<void> {
         }
       }
 
-      const webp = await sharp(buffer)
+      // origWidth/origHeight above came from the SVG header; only the pixels
+      // go through the deadline-bound render.
+      let pixelSource = buffer;
+      if (validation.format === "svg" || fallbackFormat === "svg") {
+        const rendered = await renderSanitizedSvgOrReply(buffer, reply);
+        if (!rendered) return reply;
+        pixelSource = rendered;
+      }
+
+      const webp = await sharp(pixelSource)
         .rotate()
         .resize(1200, 1200, { fit: "inside", withoutEnlargement: true })
         .webp({ quality: 80 })

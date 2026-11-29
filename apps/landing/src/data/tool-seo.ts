@@ -5729,6 +5729,43 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
       },
     ],
   },
+  "optimize-svg": {
+    searchTitle: "Compress SVG Online - Optimize and Minify SVG Files",
+    longDescription:
+      "Compress SVG files without turning them into bitmaps. Optimize SVG runs svgo over your file to strip editor metadata, comments and redundant attributes, round coordinates to the precision you choose, and run multiple passes until nothing more can be saved. The result stays a clean, scalable SVG.",
+    useCases: [
+      "Compress SVG logos and icons exported from Figma, Illustrator or Inkscape before shipping them",
+      "Cut the size of SVG sprites and illustrations that slow down a page",
+      "Strip editor metadata and comments from SVGs before publishing",
+      "Unpack an .svgz file into a minified plain SVG",
+    ],
+    features: [
+      "Minify SVG with svgo and keep the output as vector",
+      "Adjustable coordinate precision from 0 to 8 decimal places",
+      "Multipass mode that repeats until the file stops shrinking",
+      "Optional metadata and comment removal",
+      "Readable indented output when you need to diff or edit the file",
+      "Accepts .svg and .svgz, with the viewBox and title always kept",
+    ],
+    faqs: [
+      {
+        q: "How do I compress an SVG without losing quality?",
+        a: "Upload the file and keep the defaults. Optimize SVG removes metadata, comments and redundant attributes, and rounds numbers to three decimals, which is invisible at normal sizes. The file stays a vector, so it still scales to any size.",
+      },
+      {
+        q: "Will optimizing break my SVG's scaling or accessibility?",
+        a: "No. The viewBox and the title element are always kept, so the graphic scales the same way and screen readers still get its name.",
+      },
+      {
+        q: "What does the precision setting do?",
+        a: "It sets how many decimal places are kept in path data and numbers. Lower values give smaller files with slightly coarser curves. The default of 3 is safe for most artwork, and icons often survive 1 or 2.",
+      },
+      {
+        q: "Is there a file size limit?",
+        a: "SVGs are limited to 10 MB after inflation. A larger file is rejected with a clear error rather than stalling the server.",
+      },
+    ],
+  },
   vectorize: {
     searchTitle: "Convert Image to SVG - Vectorize Raster Images",
     longDescription:
@@ -6015,6 +6052,42 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
       {
         q: "Can I generate barcodes in bulk?",
         a: "You can process multiple barcodes through batch mode. Since SnapOtter runs on your own server, there are no per-barcode fees or rate limits, making it practical for large catalog operations.",
+      },
+    ],
+  },
+  "aspect-ratio-calculator": {
+    searchTitle: "Aspect Ratio Calculator for Width and Height",
+    longDescription:
+      "Type the original width and height, then a new width or a new height, and get the other side worked out so the proportions stay the same. The ratio is reduced to its simplest form, so 1920 by 1080 reads as 16:9 and 8.5 by 11 as 17:22. Start from a common ratio such as 16:9, 4:3 or 9:16, swap between landscape and portrait, and round to whole pixels or keep two decimals. No file is uploaded. The numbers go to your own SnapOtter instance and nowhere else.",
+    useCases: [
+      "Finding the height that keeps a 1920 by 1080 screenshot at 16:9 when it has to be 1280 wide",
+      "Sizing a video export, thumbnail or banner to the dimensions a platform asks for",
+      "Checking whether a photo is 3:2, 4:3 or something else before cropping it",
+      "Working out print or layout sizes in inches or centimetres, where the sides are fractional",
+    ],
+    features: [
+      "Solves the missing new width or new height from the original size",
+      "Reduces any width and height to its simplest ratio, decimals included",
+      "Common ratio presets: 16:9, 4:3, 3:2, 1:1, 21:9, 9:16 and 4:5",
+      "One click to swap between landscape and portrait orientation",
+      "Rounds to whole pixels or keeps two decimal places",
+    ],
+    faqs: [
+      {
+        q: "How do I keep the aspect ratio when resizing?",
+        a: "Enter the original width and height, then type only the new width or only the new height. The calculator scales the other side by the same factor, so a 1920 by 1080 image resized to 1280 wide needs to be 720 high.",
+      },
+      {
+        q: "Does it work with sizes that aren't whole numbers?",
+        a: "Yes. Decimal sizes such as 8.5 by 11 are reduced to a whole-number ratio, 17:22 in that case. Turn off rounding to whole pixels and the solved side keeps two decimal places.",
+      },
+      {
+        q: "Does it resize my image?",
+        a: "No. It only does the arithmetic and never touches a file. Once you have the numbers, use Resize Image or Crop Image to apply them.",
+      },
+      {
+        q: "Can I use it from the API?",
+        a: "Yes. Send a JSON body with width, height and either newWidth or newHeight to the aspect-ratio-calculator endpoint, and it answers with the simplified ratio and the solved size.",
       },
     ],
   },
@@ -9463,6 +9536,42 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
       {
         q: "Is this safe for sensitive XML data?",
         a: "Yes. SnapOtter is self-hosted and processes files entirely on your own infrastructure. Your XML data is never sent to any external service during extraction.",
+      },
+    ],
+  },
+  "convert-font": {
+    searchTitle: "Convert Fonts Between TTF, OTF, WOFF and WOFF2",
+    longDescription:
+      "Convert a font file between TrueType (TTF), OpenType (OTF), WOFF, and WOFF2. Turn a desktop font into WOFF2 for your website, or get a TTF out of an OTF for an app that only accepts TrueType. Conversion runs on your self-hosted SnapOtter instance, so licensed fonts never leave your server.",
+    useCases: [
+      "Turning a desktop TTF or OTF into WOFF2 for faster web font loading",
+      "Getting a TTF out of an OTF for design or office apps that only accept TrueType",
+      "Converting old WOFF web fonts to WOFF2 for smaller downloads",
+      "Unpacking a WOFF2 web font back to TTF or OTF to install it on a desktop",
+    ],
+    features: [
+      "Converts between TTF, OTF, WOFF, and WOFF2 in any direction",
+      "WOFF and WOFF2 output keeps the font outlines unchanged",
+      "OTF to TTF keeps every curve within 1 font unit of the original",
+      "Keeps the font's embedding permissions (the OS/2 fsType field) as they are",
+      "Works through the API, pipelines, and batch runs",
+    ],
+    faqs: [
+      {
+        q: "Which format should I use for a website?",
+        a: "WOFF2. Every modern browser supports it and it compresses better than WOFF, so pages load the font faster. Convert your TTF or OTF to WOFF2 and serve it with @font-face.",
+      },
+      {
+        q: "Does converting OTF to TTF change how the font looks?",
+        a: "Not visibly. OTF to TTF turns cubic curves into quadratic TrueType curves, and each one stays within 1 font unit of the original, which you can't see at normal sizes. The step isn't exactly reversible, so keep your original OTF.",
+      },
+      {
+        q: "Are the font's licensing flags kept?",
+        a: "Yes. The embedding permissions stored in the OS/2 fsType field are copied over unchanged. Conversion runs on your own SnapOtter server, so commercial or licensed fonts are never uploaded to a third party.",
+      },
+      {
+        q: "Which fonts can't be converted?",
+        a: "Font collections (.ttc) aren't supported. Variable TrueType fonts can't become OTF, and variable CFF2 fonts can't become TTF. Convert those to WOFF or WOFF2 instead, which keeps them variable.",
       },
     ],
   },

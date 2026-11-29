@@ -11,6 +11,7 @@ import path from "node:path";
 import { apiToolPath } from "@snapotter/shared";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { fixtures, readFixture } from "../../fixtures/index.js";
+import { expectOutcome } from "../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -115,7 +116,7 @@ describe("tool-factory discards the upload of a rejected request", () => {
   it("keeps the upload of a request it accepts", async () => {
     const res = await post([file, { name: "settings", content: JSON.stringify({ width: 50 }) }]);
 
-    expect([200, 202]).toContain(res.statusCode);
+    expectOutcome(res, [200, 202]);
     const { jobId } = JSON.parse(res.body) as { jobId: string };
     // Give the finally time to run: a misplaced enqueued flag would delete
     // the upload a moment after the response, not before it.

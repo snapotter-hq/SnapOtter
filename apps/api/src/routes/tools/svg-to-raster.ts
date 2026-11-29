@@ -1,5 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { apiToolPath, hasServerErrorStatus, isSafeMessageError } from "@snapotter/shared";
+import {
+  apiToolPath,
+  hasServerErrorStatus,
+  isSafeMessageError,
+  isToolInputError,
+  toolInputErrorCode,
+} from "@snapotter/shared";
 import archiver from "archiver";
 import type { FastifyInstance } from "fastify";
 import PQueue from "p-queue";
@@ -8,6 +14,7 @@ import { z } from "zod";
 import { env } from "../../config.js";
 import { db, schema } from "../../db/index.js";
 import { INVALID_CLIENT_JOB_ID_ERROR, parseClientJobIdField } from "../../jobs/types.js";
+import { clientDisconnectSignal, dropIfClientGone } from "../../lib/client-disconnect-signal.js";
 import { getSecurityHeaders } from "../../lib/csp.js";
 import {
   allFailedFault,
@@ -30,12 +37,13 @@ import { imageSizeLimitError } from "../../lib/image-error.js";
 import { multipartFailure } from "../../lib/multipart-parts.js";
 import { normalizeOperationalWriteError, putObject } from "../../lib/object-storage.js";
 import { isUniqueViolation } from "../../lib/pg-errors.js";
-import { openSvgAtDensity } from "../../lib/svg-density.js";
+import { renderSvgToPng } from "../../lib/svg-render.js";
 import {
   decompressSvgz,
   isSvgBuffer,
   isSvgClientError,
   sanitizeSvg,
+  svgClientErrorFields,
 } from "../../lib/svg-sanitize.js";
 import { emitInlineBatchAudit } from "../../lib/tool-audit.js";
 import { engineUnavailable } from "../../modality/image-input.js";
@@ -75,8 +83,11 @@ async function convertSvg(
   svgBuffer: Buffer,
   filename: string,
   settings: z.infer<typeof settingsSchema>,
+  signal: AbortSignal,
 ): Promise<{ buffer: Buffer; filename: string; ext: string }> {
-  let image = openSvgAtDensity(svgBuffer, settings.dpi);
+  let image = sharp(await renderSvgToPng(svgBuffer, { density: settings.dpi, signal })).withDensity(
+    settings.dpi,
+  );
 
   if (settings.width || settings.height) {
     image = image.resize(settings.width, settings.height, { fit: "inside" });
@@ -277,6 +288,7 @@ export function registerSvgToRasterRoute(
       errors: [],
     });
 
+    const signal = clientDisconnectSignal(reply);
     const tasks = files.map((file, index) =>
       queue.add(async () => {
         updateJobProgress({
@@ -365,10 +377,11 @@ export function registerSvgToRasterRoute(
             });
           } else if (isSvgClientError(err)) {
             const error = err instanceof Error ? err.message : "Invalid SVG";
-            faults.push({ filename: file.filename, error });
+            faults.push({ filename: file.filename, error, ...svgClientErrorFields(err) });
             errors.push({
               filename: file.filename,
               error,
+              ...svgClientErrorFields(err),
             });
           } else {
             throw err;
@@ -386,7 +399,7 @@ export function registerSvgToRasterRoute(
         }
 
         try {
-          const result = await convertSvg(sanitized, file.filename, settings);
+          const result = await convertSvg(sanitized, file.filename, settings, signal);
           results[index] = { buffer: result.buffer, filename: result.filename };
         } catch (rawErr) {
           const err = normalizeOperationalWriteError(asDecoderOutOfMemory(rawErr));
@@ -404,17 +417,21 @@ export function registerSvgToRasterRoute(
               ...(unavailable.code && { code: unavailable.code }),
             });
           } else {
-            request.log?.warn(
-              { err, filename: file.filename, toolId: opts.toolId },
-              "SVG batch file conversion failed",
-            );
+            if (!signal.aborted) {
+              request.log?.warn(
+                { err, filename: file.filename, toolId: opts.toolId },
+                "SVG batch file conversion failed",
+              );
+            }
             const error =
               imageSizeLimitError(err)?.message ??
               stripInternalPaths(err instanceof Error ? err.message : "Conversion failed");
+            const code = toolInputErrorCode(err);
             faults.push({ filename: file.filename, error });
             errors.push({
               filename: file.filename,
               error,
+              ...(code && { code }),
             });
           }
         }
@@ -706,6 +723,7 @@ export function registerSvgToRasterRoute(
       if (isSvgClientError(err)) {
         return reply.status(400).send({
           error: err instanceof Error ? err.message : "Invalid SVGZ file",
+          ...svgClientErrorFields(err),
         });
       }
       throw asDecoderOutOfMemory(err);
@@ -723,6 +741,7 @@ export function registerSvgToRasterRoute(
       if (isSvgClientError(err)) {
         return reply.status(400).send({
           error: err instanceof Error ? err.message : "Invalid SVG",
+          ...svgClientErrorFields(err),
         });
       }
       throw asDecoderOutOfMemory(err);
@@ -751,7 +770,7 @@ export function registerSvgToRasterRoute(
         buffer,
         filename: outFilename,
         ext,
-      } = await convertSvg(fileBuffer, filename, settings);
+      } = await convertSvg(fileBuffer, filename, settings, clientDisconnectSignal(reply));
       const jobId = randomUUID();
       await putObject(`outputs/${jobId}/${outFilename}`, buffer);
 
@@ -805,8 +824,12 @@ export function registerSvgToRasterRoute(
         processedSize: buffer.length,
       });
     } catch (rawErr) {
+      if (dropIfClientGone(request, reply, rawErr, opts.toolId)) return reply;
       const err = normalizeOperationalWriteError(asDecoderOutOfMemory(rawErr));
       if (isDecoderUnavailable(err) || hasServerErrorStatus(err)) throw err;
+      if (isToolInputError(err)) {
+        return reply.status(400).send({ error: err.message, code: toolInputErrorCode(err) });
+      }
       const tooLarge = imageSizeLimitError(err);
       if (tooLarge) return reply.status(400).send({ error: tooLarge.message });
       request.log?.warn({ err, toolId: opts.toolId }, "SVG conversion failed");

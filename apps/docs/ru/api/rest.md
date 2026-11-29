@@ -1,8 +1,8 @@
 ---
 description: "Полный справочник REST API. Эндпоинты инструментов, пакетная обработка, конвейеры, файловая библиотека, аутентификация, команды и административные операции."
-i18n_output_hash: e10bba8b6fcb
+i18n_output_hash: 09984c1523b5
 i18n_hash_version: 2
-i18n_source_hash: 73d17e904bb2
+i18n_source_hash: 6c06af2e5547
 i18n_provenance: human
 ---
 
@@ -173,6 +173,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 | ID инструмента | Название | Ключевые настройки |
 |---------|------|-------------|
 | `optimize-for-web` | Оптимизация для веба | `format` (webp/jpeg/avif/png), `quality`, `maxWidth`, `maxHeight`, `progressive`, `stripMetadata` |
+| `optimize-svg` | Оптимизация SVG | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | Удаление метаданных | - |
 | `edit-metadata` | Редактирование метаданных | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
 | `bulk-rename` | Массовое переименование | `pattern` (поддерживает `{n}`, `{date}`, `{original}`), `startIndex`, `padding` |
@@ -343,7 +344,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 | `linearize-pdf` | Веб-оптимизация PDF | - (линеаризация для быстрого веб-просмотра) |
 | `grayscale-pdf` | PDF в оттенки серого | - |
 | `pdfa-convert` | Конвертация PDF/A | - (архивный PDF/A-2) |
-| `crop-pdf` | Обрезка PDF | `margin` (0-2000 пунктов) |
+| `crop-pdf` | Обрезка PDF | `mode` (uniform/sides/region), `margin` (0-2000 пунктов), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | Изменить размер страниц PDF | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
 | `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16) |
 | `booklet-pdf` | Буклет PDF | `perSheet` (2/4/6/8) |
@@ -471,7 +472,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/html-to-image \
 
 Инструмент `ocr-pdf` поддерживает этот общий маршрут `/batch`.
 
-```bash
+```bash example
 curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
@@ -486,7 +487,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
 
 ### Выполнение конвейера {#execute-a-pipeline}
 
-```bash
+```bash example
 # Single file
 curl -X POST http://localhost:1349/api/v1/pipeline/execute \
   -H "Authorization: Bearer <token>" \

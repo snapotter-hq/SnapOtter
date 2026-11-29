@@ -1,6 +1,7 @@
 import { createRequire } from "node:module";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
+import { toolInputErrorCode } from "@snapotter/shared";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("../../../apps/api/src/config.js", () => ({
@@ -13,6 +14,7 @@ import {
   isSvgClientError,
   isSvgzClientError,
   sanitizeSvg,
+  svgClientErrorFields,
 } from "../../../apps/api/src/lib/svg-sanitize.js";
 
 // fast-xml-parser is an apps/api dependency, so resolve it from there.
@@ -176,6 +178,78 @@ describe("decompressSvgz", () => {
   it("returns buffer unchanged when first bytes do not match gzip magic", () => {
     const notGzip = Buffer.from([0x50, 0x4b, 0x03, 0x04]);
     expect(decompressSvgz(notGzip)).toBe(notGzip);
+  });
+});
+
+describe("sanitizeSvg: character encodings other than UTF-8", () => {
+  const ENCODING_MESSAGE = "SVG must be encoded as UTF-8";
+  const RECT = '<svg xmlns="http://www.w3.org/2000/svg"><rect width="9" height="9"/></svg>';
+
+  it.each([
+    ["ISO-2022-JP", '<?xml version="1.0" encoding="ISO-2022-JP"?>'],
+    ["Shift_JIS in single quotes", "<?xml version='1.0' encoding='Shift_JIS'?>"],
+    ["windows-1252 with spaces round the =", '<?xml version="1.0" encoding = "windows-1252"?>'],
+    ["UTF-16", '<?xml version="1.0" encoding="UTF-16"?>'],
+    ["an empty name", '<?xml version="1.0" encoding=""?>'],
+    ["UTF-8 and then another name", '<?xml version="1.0" encoding="UTF-8" encoding="EUC-JP"?>'],
+  ])("refuses a declaration naming %s", (_label, declaration) => {
+    expect(() => sanitizeSvg(Buffer.from(declaration + RECT, "latin1"))).toThrow(ENCODING_MESSAGE);
+  });
+
+  it.each([
+    [
+      "a UTF-16LE byte order mark",
+      Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(RECT, "utf16le")]),
+    ],
+    [
+      "a UTF-16BE byte order mark",
+      Buffer.concat([Buffer.from([0xfe, 0xff]), Buffer.from(RECT, "utf16le").swap16()]),
+    ],
+    ["UTF-16LE with no byte order mark", Buffer.from(`<?xml version="1.0"?>${RECT}`, "utf16le")],
+    ["UTF-32BE with no byte order mark", Buffer.from([0, 0, 0, 0x3c, 0, 0, 0, 0x3f])],
+    ["the EBCDIC form of <?xm", Buffer.from([0x4c, 0x6f, 0xa7, 0x94, 0x93, 0x40])],
+  ])("refuses %s", (_label, input) => {
+    expect(() => sanitizeSvg(input)).toThrow(ENCODING_MESSAGE);
+  });
+
+  it("refuses a declaration that removing an element completes", () => {
+    const input = `<<script></script>?xml version="1.0" encoding="ISO-2022-JP"?>${RECT}`;
+    expect(() => sanitizeSvg(Buffer.from(input))).toThrow(ENCODING_MESSAGE);
+  });
+
+  it("refuses a document that removing an element leaves starting with NUL bytes", () => {
+    const input = Buffer.concat([
+      Buffer.from("<script></script>"),
+      Buffer.from([0, 0, 0, 0x3c, 0, 0, 0, 0x73]),
+    ]);
+    expect(() => sanitizeSvg(input)).toThrow(ENCODING_MESSAGE);
+  });
+
+  it("rejects with a 400", () => {
+    const input = Buffer.from(`<?xml version="1.0" encoding="EUC-KR"?>${RECT}`);
+    let caught: unknown;
+    try {
+      sanitizeSvg(input);
+    } catch (err) {
+      caught = err;
+    }
+    expect((caught as { statusCode?: number }).statusCode).toBe(400);
+    expect(isSvgClientError(caught)).toBe(true);
+  });
+
+  it.each([
+    ["no declaration", RECT],
+    ["UTF-8", `<?xml version="1.0" encoding="UTF-8"?>${RECT}`],
+    ["lower-case utf-8 in single quotes", `<?xml version='1.0' encoding='utf-8'?>${RECT}`],
+    ["US-ASCII", `<?xml version="1.0" encoding="US-ASCII"?>${RECT}`],
+    ["a declaration with no encoding", `<?xml version="1.0" standalone="no"?>${RECT}`],
+    ["a UTF-8 byte order mark", `\ufeff<?xml version="1.0" encoding="UTF-8"?>${RECT}`],
+    [
+      "an encoding name in text",
+      '<svg xmlns="http://www.w3.org/2000/svg"><text>encoding="ISO-8859-1"</text></svg>',
+    ],
+  ])("accepts %s unchanged", (_label, input) => {
+    expect(sanitizeSvg(Buffer.from(input)).toString("utf-8")).toBe(input);
   });
 });
 
@@ -514,6 +588,140 @@ describe("sanitizeSvg: character references that encode XML syntax (#5102)", () 
   });
 });
 
+describe("sanitizeSvg: event handlers only where an attribute can start (#5122)", () => {
+  const clean = (svg: string) => sanitizeSvg(Buffer.from(svg)).toString("utf-8");
+
+  it.each([
+    ["a double-quoted value", '<svg><rect data-note="see onclick=foo" fill="red"/></svg>'],
+    ["a single-quoted value", '<svg><rect data-note=\'onload="x"\' fill="red"/></svg>'],
+    ["text", "<svg><text>Click onx=here</text></svg>"],
+    ["text after an end tag", "<svg><text><tspan>a</tspan> onx=b</text></svg>"],
+    ["a value next to a real handler's", '<svg><rect data-a="onx=1" onclick="evil()"/></svg>'],
+  ])("leaves on*= inside %s alone", (_label, input) => {
+    expect(XMLValidator.validate(input)).toBe(true);
+    const out = clean(input);
+    expect(XMLValidator.validate(out)).toBe(true);
+    expect(out.replace(' onclick="evil()"', ' data-removed=""')).toBe(
+      input.replace(' onclick="evil()"', ' data-removed=""'),
+    );
+  });
+
+  it("does not end a tag at a > inside a quoted value", () => {
+    const out = clean('<svg><rect data-x="a>b" onclick="evil()"/></svg>');
+    expect(out).toBe('<svg><rect data-x="a>b" data-removed=""/></svg>');
+  });
+
+  it.each([
+    [
+      "two handlers",
+      '<svg><rect onclick="a" onload="b"/></svg>',
+      '<svg><rect data-removed=""/></svg>',
+    ],
+    [
+      "three handlers around a kept attribute",
+      '<svg><rect onclick="a" fill="red" onload=b onerror=\'c\'/></svg>',
+      '<svg><rect data-removed="" fill="red"/></svg>',
+    ],
+    [
+      "handlers on separate tags",
+      '<svg onload="a"><rect onclick="b" onfocus="c"/></svg>',
+      '<svg data-removed=""><rect data-removed=""/></svg>',
+    ],
+    [
+      "handlers split by newlines",
+      '<svg><rect\n  onclick="a"\n  onload="b"\n  fill="red"/></svg>',
+      '<svg><rect\n  data-removed=""\n  fill="red"/></svg>',
+    ],
+  ])("writes the marker once for %s", (_label, input, expected) => {
+    const out = clean(input);
+    expect(XMLValidator.validate(out)).toBe(true);
+    expect(out).toBe(expected);
+  });
+
+  it.each([
+    [
+      "before the handler",
+      '<svg><rect data-removed="1" onclick="a"/></svg>',
+      '<svg><rect data-removed="1"/></svg>',
+    ],
+    [
+      "after the handler",
+      '<svg><rect onclick="a" data-removed="1"/></svg>',
+      '<svg><rect data-removed="1"/></svg>',
+    ],
+    [
+      "between two handlers",
+      '<svg><rect onclick="a" DATA-removed="1" onload="b" fill="red"/></svg>',
+      '<svg><rect DATA-removed="1" fill="red"/></svg>',
+    ],
+  ])("adds no marker when the tag already has data-removed, %s", (_label, input, expected) => {
+    const out = clean(input);
+    expect(XMLValidator.validate(out)).toBe(true);
+    expect(out).toBe(expected);
+  });
+
+  it.each([
+    [
+      "a tag that runs past the next <",
+      '<svg><a x="<b y=" onload="a" onclick="b" z="">c</a></svg>',
+    ],
+    ["a comment", '<svg><!-- onload="a" onclick="b" --><rect onload="c" onclick="d"/></svg>'],
+    ["a tag the file never closes", "<svg><rect data-x=\"1\" onload=a onclick='b'"],
+  ])("leaves no repeated attribute when the legacy pass handles %s", (_label, input) => {
+    const out = clean(input);
+    expect(out).not.toMatch(/on(load|click)\s*=/i);
+    const markers = out.match(/data-removed/g) ?? [];
+    expect(markers.length).toBeLessThanOrEqual(1);
+  });
+
+  it.each([
+    ["a quoted handler", '<svg><rect x="<onx="a"script>alert(1)" y=""/></svg>'],
+    ["an unquoted handler", '<svg><rect a="1" <onx=q script>alert(1)</script>'],
+    ["two handlers", '<svg><rect x="<b y=" <onx="a"scr<onz="b"ipt>alert(1)" z=""/></svg>'],
+  ])("does not join text into a tag when the legacy pass drops %s", (_label, input) => {
+    const out = clean(input);
+    expect(out).not.toMatch(/<\/?script/i);
+    expect(out).not.toMatch(/<scr<ipt/i);
+  });
+
+  it.each([
+    ["after a slash", "<svg/onload=alert(1)><rect/></svg>"],
+    ["straight after a quoted value", '<svg><rect x="a"onclick="alert(1)"/></svg>'],
+    ["after an = with no attribute name", '<svg><a ="x onload=alert(1)"><text>c</text></a></svg>'],
+    ["after an unquoted value holding a quote", '<svg><a x=y="z onload=alert(1)">c</a></svg>'],
+    [
+      "after a tag name an HTML parser reads through",
+      `<svg><a${String.fromCharCode(0xa0)}x=" onclick=alert(1) ">c</a></svg>`,
+    ],
+    [
+      "after a value that runs past the next <",
+      '<svg><a x="<b y=" onload=alert(1) z="">c</a></svg>',
+    ],
+    [
+      "after a comment that holds a >",
+      '<svg><!-- > <b x=" --> <rect onload=alert(1)/> <!-- " --></svg>',
+    ],
+    ["in a tag the file never closes", '<svg><rect data-x="1" onload=alert(1)'],
+    [
+      "that removing an external <use> joins onto a tag",
+      '<svg><\u00e9:image <use href="http://a">href="x:" onerror="alert(1)"/></svg>',
+    ],
+    [
+      "that removing an external <feImage> joins onto a tag",
+      '<svg><\u00e9:image <feImage href="data:x">onerror="alert(1)"/></svg>',
+    ],
+    [
+      "split by an external <use>",
+      '<svg><\u00e9:svg xmlns:\u00e9="x" o<use href="http://a">nload="alert(1)"/></svg>',
+    ],
+    ["after a tag that runs into the next <", '<svg><a x=y<b/q=" onload=alert(1) ">c</a></svg>'],
+  ])("still removes a handler %s", (_label, input) => {
+    const out = clean(input);
+    expect(out).not.toMatch(/on(load|click|error)\s*=/i);
+    expect(out).not.toContain("alert(1)");
+  });
+});
+
 describe("sanitizeSvg: paired dangerous-element removal", () => {
   const strip = (body: string) =>
     sanitizeSvg(
@@ -567,6 +775,27 @@ describe("isSvgBuffer: prolog before the root element", () => {
   it("detects an SVG whose first construct is a comment", () => {
     const input = Buffer.from(
       '<!-- exported -->\n<svg xmlns="http://www.w3.org/2000/svg"><rect/></svg>',
+    );
+    expect(isSvgBuffer(input)).toBe(true);
+  });
+
+  it("detects an SVG whose leading comment runs past the 4 KiB sniff window", () => {
+    const input = Buffer.from(
+      `<!-- ${"x".repeat(4500)} --><svg xmlns="http://www.w3.org/2000/svg"><rect/></svg>`,
+    );
+    expect(isSvgBuffer(input)).toBe(true);
+  });
+
+  it("detects an SVG whose root sits behind two long comments with a DOCTYPE between them", () => {
+    const input = Buffer.from(
+      `<!-- ${"x".repeat(4500)} --><!DOCTYPE svg><!-- ${"y".repeat(4500)} --><svg xmlns="http://www.w3.org/2000/svg"><rect/></svg>`,
+    );
+    expect(isSvgBuffer(input)).toBe(true);
+  });
+
+  it("detects an SVG whose root sits behind two long comments with a processing instruction between them", () => {
+    const input = Buffer.from(
+      `<!-- ${"x".repeat(4500)} --><?pi data?><!-- ${"y".repeat(4500)} --><svg xmlns="http://www.w3.org/2000/svg"><rect/></svg>`,
     );
     expect(isSvgBuffer(input)).toBe(true);
   });
@@ -852,7 +1081,9 @@ describe("sanitizeSvg: base64 raster data URIs on <image> (#5101)", () => {
     const out = clean(
       `<svg><image href="data:image/png;base64,${PNG}&#34; onload=&#34;alert(1)"/></svg>`,
     );
-    expect(out).not.toMatch(/\bonload\s*=/i);
+    // The `&#34;` references stay encoded, so `onload=` is text inside the
+    // one href value, which is itself neutralized, not an attribute.
+    expect(out).toMatch(/^<svg><image href="data:,[^"<>]*"\/><\/svg>$/);
   });
 
   it("blocks a raster wider than the side ceiling", () => {
@@ -899,5 +1130,63 @@ describe("sanitizeSvg: base64 raster data URIs on <image> (#5101)", () => {
     const out = clean(`<svg>${'<image a="'.repeat(4000)}${"x".repeat(1_000_000)}</svg>`);
     expect(performance.now() - start).toBeLessThan(2000);
     expect(out.length).toBeGreaterThan(1_000_000);
+  });
+});
+
+describe("sanitizeSvg refusals carry a translatable code", () => {
+  const SVG_OPEN = '<svg xmlns="http://www.w3.org/2000/svg">';
+  const refusal = (input: string | Buffer, mutate?: () => void): unknown => {
+    try {
+      sanitizeSvg(Buffer.isBuffer(input) ? input : Buffer.from(input));
+    } catch (err) {
+      return err;
+    } finally {
+      mutate?.();
+    }
+    throw new Error("sanitizeSvg accepted the input");
+  };
+
+  it("codes an SVG with too many elements as SVG_TOO_LARGE", () => {
+    const err = refusal(`${SVG_OPEN}${"<rect/>".repeat(5_001)}</svg>`);
+    expect(toolInputErrorCode(err)).toBe("SVG_TOO_LARGE");
+    expect(svgClientErrorFields(err)).toEqual({ code: "SVG_TOO_LARGE" });
+    expect(isSvgClientError(err)).toBe(true);
+  });
+
+  it("codes tags that keep re-forming as SVG_TOO_LARGE", () => {
+    const nested = `${"<se".repeat(6)}<set>${"t>".repeat(6)}`;
+    expect(toolInputErrorCode(refusal(`${SVG_OPEN}${nested}<rect/></svg>`))).toBe("SVG_TOO_LARGE");
+  });
+
+  it("codes more than one DOCTYPE as SVG_TOO_LARGE", () => {
+    const err = refusal(`<!DOCTYPE svg><!DOCTYPE svg>${SVG_OPEN}<rect/></svg>`);
+    expect(toolInputErrorCode(err)).toBe("SVG_TOO_LARGE");
+  });
+
+  it("codes an oversized SVG as SVG_TOO_LARGE", async () => {
+    const { env } = await import("../../../apps/api/src/config.js");
+    const saved = env.MAX_SVG_SIZE_MB;
+    env.MAX_SVG_SIZE_MB = 0.000001;
+    try {
+      expect(toolInputErrorCode(refusal(`${SVG_OPEN}<rect/></svg>`))).toBe("SVG_TOO_LARGE");
+    } finally {
+      env.MAX_SVG_SIZE_MB = saved;
+    }
+  });
+
+  it("codes a non-UTF-8 encoding as SVG_ENCODING_UNSUPPORTED", () => {
+    const err = refusal(`<?xml version="1.0" encoding="EUC-KR"?>${SVG_OPEN}<rect/></svg>`);
+    expect(toolInputErrorCode(err)).toBe("SVG_ENCODING_UNSUPPORTED");
+  });
+
+  it("adds no code for a gzip fault", () => {
+    let caught: unknown;
+    try {
+      decompressSvgz(Buffer.from([0x1f, 0x8b, 0x08, 0x00, 0xff, 0xff]));
+    } catch (err) {
+      caught = err;
+    }
+    expect(isSvgClientError(caught)).toBe(true);
+    expect(svgClientErrorFields(caught)).toEqual({});
   });
 });

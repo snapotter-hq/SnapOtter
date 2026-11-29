@@ -15,9 +15,15 @@ import {
 import { encodeJxl } from "../../lib/format-encoders.js";
 import { decodeHeic } from "../../lib/heic-converter.js";
 import { imageSizeLimitError } from "../../lib/image-error.js";
+import { rasterizeSanitizedSvg } from "../../lib/image-input-prep.js";
 import { multipartFailure } from "../../lib/multipart-parts.js";
 import { normalizeOperationalWriteError } from "../../lib/object-storage.js";
-import { decompressSvgz, isSvgClientError, sanitizeSvg } from "../../lib/svg-sanitize.js";
+import {
+  decompressSvgz,
+  isSvgClientError,
+  sanitizeSvg,
+  svgClientErrorFields,
+} from "../../lib/svg-sanitize.js";
 
 const settingsSchema = z.object({
   outputFormat: z.enum(["original", "jpeg", "png", "webp", "avif", "jxl"]).default("original"),
@@ -41,6 +47,7 @@ interface FileResult {
 interface FileError {
   filename: string;
   error: string;
+  code?: string;
 }
 
 const MIME_MAP: Record<string, string> = {
@@ -182,6 +189,16 @@ export function registerImageToBase64(app: FastifyInstance) {
           let width = metadata.width ?? 0;
           let height = metadata.height ?? 0;
 
+          // "original" hands the SVG text back untouched, so only a conversion
+          // renders it, and that render goes through the deadline-bound child.
+          if (isSvg && opts.outputFormat !== "original") {
+            const rendered = await rasterizeSanitizedSvg(decoded);
+            pipeline = sharp(rendered);
+            const renderedMeta = await pipeline.metadata();
+            width = renderedMeta.width ?? width;
+            height = renderedMeta.height ?? height;
+          }
+
           // Apply resize if requested
           if (opts.maxWidth > 0 || opts.maxHeight > 0) {
             pipeline = pipeline.resize({
@@ -276,6 +293,7 @@ export function registerImageToBase64(app: FastifyInstance) {
             error:
               imageSizeLimitError(err)?.message ??
               stripInternalPaths(err instanceof Error ? err.message : "Failed to process image"),
+            ...svgClientErrorFields(err),
           });
         }
       }

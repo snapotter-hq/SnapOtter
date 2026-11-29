@@ -1572,6 +1572,68 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/tools/image/optimize-svg:
+    post:
+      operationId: optimizeSvg
+      tags:
+        - Image
+      summary: เพิ่มประสิทธิภาพ SVG
+      description: |
+        ย่อมาร์กอัป SVG ด้วย svgo และส่งกลับเป็น SVG ไม่ใช่ภาพแรสเตอร์ อินพุตจะถูกทำความสะอาดทั้งก่อนและหลังการเพิ่มประสิทธิภาพ อินพุต `.svgz` จะถูกคลายการบีบอัดก่อน และผลลัพธ์จะถูกเขียนเป็น `.svg` ธรรมดา viewBox และ `<title>` จะถูกเก็บไว้เสมอ อินพุตที่ใหญ่กว่า 2 MB หลังคลายการบีบอัดจะถูกปฏิเสธด้วย 400 `SVG_TOO_LARGE`
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: ไฟล์ SVG หรือ SVGZ ที่จะเพิ่มประสิทธิภาพ
+                settings:
+                  type: string
+                  description: |
+                    สตริง JSON พร้อมตัวเลือก:
+                    - `precision` (จำนวนเต็ม 0-8, ค่าเริ่มต้น 3) - จำนวนตำแหน่งทศนิยมที่เก็บไว้ในพิกัดและตัวเลข
+                    - `multipass` (บูลีน, ค่าเริ่มต้น true) - ทำการเพิ่มประสิทธิภาพซ้ำจนกว่าผลลัพธ์จะไม่เล็กลงอีก
+                    - `removeMetadata` (บูลีน, ค่าเริ่มต้น true) - ลบความคิดเห็น `<metadata>` `<desc>` และเนมสเปซของโปรแกรมแก้ไข
+                    - `pretty` (บูลีน, ค่าเริ่มต้น false) - เยื้องผลลัพธ์แทนการย่อให้อยู่ในบรรทัดเดียว
+            example:
+              file: logo.svg
+              settings: '{}'
+      responses:
+        '200':
+          description: SVG ที่เพิ่มประสิทธิภาพแล้ว
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/logo.svg
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: อินพุตไม่ถูกต้อง รวมถึงไฟล์ที่ไม่ใช่ SVG
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: ต้องยืนยันตัวตน
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
   /api/v1/tools/image/image-enhancement:
     post:
       operationId: enhanceImage
@@ -11463,7 +11525,7 @@ paths:
       tags:
         - Video
       summary: สกัดคำบรรยาย
-      description: ดึงแทร็กคำบรรยายออกจากวิดีโอเป็นไฟล์ SRT
+      description: ดึงแทร็กคำบรรยายออกจากวิดีโอเป็นไฟล์ SRT, WebVTT หรือ ASS
       security:
         - bearerAuth: []
       requestBody:
@@ -11482,8 +11544,8 @@ paths:
                 settings:
                   type: string
                   description: |
-                    JSON string with options:
-                    - `format` (string, default "srt") - Output format. One of: srt, vtt, ass
+                    สตริง JSON พร้อมตัวเลือก:
+                    - `format` (สตริง, ค่าเริ่มต้น "srt") - รูปแบบเอาต์พุต หนึ่งใน: srt, vtt, ass
             example:
               file: photo.png
       responses:
@@ -14093,7 +14155,7 @@ paths:
       tags:
         - PDF
       summary: ครอบตัด PDF
-      description: ครอบตัดทุกหน้าด้วยระยะขอบที่เท่ากัน
+      description: ครอบตัดทุกหน้าตามระยะขอบหรือเป็นพื้นที่ที่กำหนด
       security:
         - bearerAuth: []
       requestBody:
@@ -14112,8 +14174,12 @@ paths:
                 settings:
                   type: string
                   description: |
-                    สตริง JSON พร้อมตัวเลือก:
-                    - `margin` (ตัวเลข 0-2000, ค่าเริ่มต้น 20) - ระยะขอบการครอปเท่ากันทุกด้านเป็นพอยต์
+                    สตริง JSON พร้อมตัวเลือก (ทุกค่าเป็นพอยต์):
+                    - `mode` ("uniform" | "sides" | "region", ค่าเริ่มต้น "uniform") - วิธีครอบตัด แต่ละโหมดอ่านเฉพาะฟิลด์ของตัวเอง
+                    - `margin` (ตัวเลข 0-2000, ค่าเริ่มต้น 20) - `uniform`: ระยะขอบที่ครอบตัดของทุกขอบ
+                    - `top`, `right`, `bottom`, `left` (ตัวเลข 0-2000, ค่าเริ่มต้น 0) - `sides`: ระยะขอบที่ครอบตัดของแต่ละขอบ
+                    - `x`, `y` (ตัวเลข 0-14400, ค่าเริ่มต้น 0) - `region`: ระยะห่างจากขอบซ้ายและขอบบนของแต่ละหน้า
+                    - `width`, `height` (ตัวเลข 1-14400, ค่าเริ่มต้น 288 และ 432) - `region`: ขนาดของพื้นที่ ซึ่งต้องพอดีกับทุกหน้า
             example:
               file: photo.png
               settings: '{}'
@@ -14150,8 +14216,8 @@ paths:
       operationId: resizePdfPages
       tags:
         - PDF
-      summary: Resize PDF Pages
-      description: Resize every page to a preset or custom size, such as a 4x6 in shipping label. Content is scaled to fit and centered without rasterizing.
+      summary: ปรับขนาดหน้า PDF
+      description: ปรับขนาดทุกหน้าเป็นขนาดสำเร็จรูปหรือขนาดกำหนดเอง เช่น ฉลากจัดส่งขนาด 4x6 นิ้ว เนื้อหาจะถูกย่อขยายให้พอดีและจัดกึ่งกลางโดยไม่แปลงเป็นภาพแรสเตอร์
       security:
         - bearerAuth: []
       requestBody:
@@ -14166,22 +14232,22 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: PDF file to resize
+                  description: ไฟล์ PDF ที่ต้องการปรับขนาด
                 settings:
                   type: string
                   description: |
-                    JSON string with options:
-                    - `pageSize` (string, default "4x6in") - One of: 4x6in, 100x150mm, a4, a5, a6, letter, legal, custom
-                    - `width` (number, default 4) - Custom page width, used when pageSize is custom
-                    - `height` (number, default 6) - Custom page height, used when pageSize is custom
-                    - `unit` (string, default "in") - Unit for the custom size: in or mm. Each custom side must be 0.5-200 in (12.7-5080 mm)
-                    - `keepOrientation` (boolean, default false) - Turn the target size to match each page's orientation instead of forcing width x height
+                    สตริง JSON พร้อมตัวเลือก:
+                    - `pageSize` (สตริง, ค่าเริ่มต้น "4x6in") - หนึ่งใน: 4x6in, 100x150mm, a4, a5, a6, letter, legal, custom
+                    - `width` (ตัวเลข, ค่าเริ่มต้น 4) - ความกว้างหน้าแบบกำหนดเอง ใช้เมื่อ pageSize เป็น custom
+                    - `height` (ตัวเลข, ค่าเริ่มต้น 6) - ความสูงหน้าแบบกำหนดเอง ใช้เมื่อ pageSize เป็น custom
+                    - `unit` (สตริง, ค่าเริ่มต้น "in") - หน่วยของขนาดกำหนดเอง: in หรือ mm แต่ละด้านของขนาดกำหนดเองต้องอยู่ในช่วง 0.5-200 in (12.7-5080 mm)
+                    - `keepOrientation` (boolean, ค่าเริ่มต้น false) - หมุนขนาดเป้าหมายให้ตรงกับแนวของแต่ละหน้า แทนการบังคับให้เป็นความกว้าง x ความสูง
             example:
               file: photo.png
               settings: '{}'
       responses:
         '200':
-          description: Resized PDF
+          description: PDF ที่ปรับขนาดแล้ว
           content:
             application/json:
               schema:
@@ -14194,13 +14260,13 @@ paths:
                 previewUrl: example
                 savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
         '400':
-          description: Invalid input
+          description: อินพุตไม่ถูกต้อง
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
         '401':
-          description: Authentication required
+          description: ต้องยืนยันตัวตน
           content:
             application/json:
               schema:
@@ -28714,6 +28780,14 @@ x-i18n:
       sourceHash: 10a427197f6e
       provenance: machine
       outputHash: ce49f2380d9f
+    paths./api/v1/tools/image/optimize-svg.post.summary:
+      sourceHash: 61636a7785ef
+      provenance: machine
+      outputHash: 774f102510b6
+    paths./api/v1/tools/image/optimize-svg.post.description:
+      sourceHash: e068976135dd
+      provenance: machine
+      outputHash: 0365c711c9b2
     paths./api/v1/tools/image/image-enhancement.post.summary:
       sourceHash: 246a536c8207
       provenance: machine
@@ -29815,9 +29889,9 @@ x-i18n:
       provenance: machine
       outputHash: f320490615e3
     paths./api/v1/tools/video/extract-subtitles.post.description:
-      sourceHash: 4daf70632777
+      sourceHash: 2482d033e3bf
       provenance: machine
-      outputHash: 41be3c4b093d
+      outputHash: 51bd41987287
     paths./api/v1/tools/video/convert-subtitles.post.summary:
       sourceHash: 74ebb11bf0e2
       provenance: machine
@@ -30151,9 +30225,17 @@ x-i18n:
       provenance: machine
       outputHash: af8168049331
     paths./api/v1/tools/pdf/crop-pdf.post.description:
-      sourceHash: 94eb9575aecc
+      sourceHash: bf41f42bcf80
       provenance: machine
-      outputHash: 03cba19565d1
+      outputHash: 998aaeb0172d
+    paths./api/v1/tools/pdf/resize-pdf-pages.post.summary:
+      sourceHash: f039f9dab0da
+      provenance: machine
+      outputHash: 3031ab417393
+    paths./api/v1/tools/pdf/resize-pdf-pages.post.description:
+      sourceHash: 9e7561e87b60
+      provenance: machine
+      outputHash: 10d984ba4dea
     paths./api/v1/tools/pdf/nup-pdf.post.summary:
       sourceHash: dac1b895452a
       provenance: machine
@@ -31162,6 +31244,38 @@ x-i18n:
       sourceHash: d8be42b38707
       provenance: machine
       outputHash: e8ba9a3f5b64
+    paths./api/v1/tools/video/srt-to-vtt.post.summary:
+      sourceHash: 9fbd231f0f3f
+      provenance: machine
+      outputHash: 216d0b0c3efa
+    paths./api/v1/tools/video/srt-to-vtt.post.description:
+      sourceHash: 083ea8c9dc08
+      provenance: machine
+      outputHash: 602e4d24db5d
+    paths./api/v1/tools/video/vtt-to-srt.post.summary:
+      sourceHash: aaac20d0be9e
+      provenance: machine
+      outputHash: 5603ec5c6fcb
+    paths./api/v1/tools/video/vtt-to-srt.post.description:
+      sourceHash: ae0d4c40b051
+      provenance: machine
+      outputHash: 27f2cc31e32f
+    paths./api/v1/tools/video/ass-to-srt.post.summary:
+      sourceHash: 689e49b51b5a
+      provenance: machine
+      outputHash: 0c86b296776e
+    paths./api/v1/tools/video/ass-to-srt.post.description:
+      sourceHash: 1019a9a69b11
+      provenance: machine
+      outputHash: 804f9b39197d
+    paths./api/v1/tools/video/srt-to-ass.post.summary:
+      sourceHash: 3a3c9c9c142a
+      provenance: machine
+      outputHash: ba5ad47d08ce
+    paths./api/v1/tools/video/srt-to-ass.post.description:
+      sourceHash: bee671d84c4e
+      provenance: machine
+      outputHash: af24f3b732f7
     paths./api/v1/tools/audio/m4a-to-mp3.post.summary:
       sourceHash: e4f86f589bd4
       provenance: machine
@@ -32590,6 +32704,26 @@ x-i18n:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: ab2a1e6d6b71
+    ptr:/paths/~1api~1v1~1tools~1image~1optimize-svg/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 17bd2131158d
+      provenance: machine
+      outputHash: 37ffc3031789
+    ptr:/paths/~1api~1v1~1tools~1image~1optimize-svg/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 8d0ddfcfb67f
+      provenance: machine
+      outputHash: 18a8881eb158
+    ptr:/paths/~1api~1v1~1tools~1image~1optimize-svg/post/responses/200/description:
+      sourceHash: c2b0c7c8aeac
+      provenance: machine
+      outputHash: e78ec0f00739
+    ptr:/paths/~1api~1v1~1tools~1image~1optimize-svg/post/responses/400/description:
+      sourceHash: 8776a8c77ab9
+      provenance: machine
+      outputHash: 6dde2acae2ce
+    ptr:/paths/~1api~1v1~1tools~1image~1optimize-svg/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: bcf955e0b1c9
     ptr:/paths/~1api~1v1~1tools~1image~1image-enhancement/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 98a38389e6c1
       provenance: machine
@@ -35874,6 +36008,10 @@ x-i18n:
       sourceHash: 98f537341452
       provenance: machine
       outputHash: 8fb37782d3f2
+    ptr:/paths/~1api~1v1~1tools~1video~1extract-subtitles/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 0ba56c1724ad
+      provenance: machine
+      outputHash: 115b0c9abadd
     ptr:/paths/~1api~1v1~1tools~1video~1extract-subtitles/post/responses/200/description:
       sourceHash: 508b50a41540
       provenance: machine
@@ -36755,9 +36893,9 @@ x-i18n:
       provenance: machine
       outputHash: c8139384953d
     ptr:/paths/~1api~1v1~1tools~1pdf~1crop-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 01bbd4284711
+      sourceHash: 3b5b767028c5
       provenance: machine
-      outputHash: 8b3227242385
+      outputHash: 80520bb4e049
     ptr:/paths/~1api~1v1~1tools~1pdf~1crop-pdf/post/responses/200/description:
       sourceHash: 706685797cf2
       provenance: machine
@@ -36767,6 +36905,26 @@ x-i18n:
       provenance: machine
       outputHash: 5b68926d4897
     ptr:/paths/~1api~1v1~1tools~1pdf~1crop-pdf/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: bcf955e0b1c9
+    ptr:/paths/~1api~1v1~1tools~1pdf~1resize-pdf-pages/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: fb92ed6305d1
+      provenance: machine
+      outputHash: 23d425ac88a5
+    ptr:/paths/~1api~1v1~1tools~1pdf~1resize-pdf-pages/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 476b98ec148d
+      provenance: machine
+      outputHash: c049241ab1e3
+    ptr:/paths/~1api~1v1~1tools~1pdf~1resize-pdf-pages/post/responses/200/description:
+      sourceHash: d5564f0f993b
+      provenance: machine
+      outputHash: b48061ff8983
+    ptr:/paths/~1api~1v1~1tools~1pdf~1resize-pdf-pages/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 5b68926d4897
+    ptr:/paths/~1api~1v1~1tools~1pdf~1resize-pdf-pages/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: bcf955e0b1c9
@@ -40171,6 +40329,118 @@ x-i18n:
       provenance: machine
       outputHash: bcf955e0b1c9
     ptr:/paths/~1api~1v1~1tools~1video~1mp4-to-ogg/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: ab2a1e6d6b71
+    ptr:/paths/~1api~1v1~1tools~1video~1srt-to-vtt/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 864d02d1c62b
+      provenance: machine
+      outputHash: eba2f2ce2921
+    ptr:/paths/~1api~1v1~1tools~1video~1srt-to-vtt/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: ce5490124d15
+      provenance: machine
+      outputHash: a40cc6ac1957
+    ptr:/paths/~1api~1v1~1tools~1video~1srt-to-vtt/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 7bc6257fbc19
+    ptr:/paths/~1api~1v1~1tools~1video~1srt-to-vtt/post/responses/200/description:
+      sourceHash: 5e05e3e16ddd
+      provenance: machine
+      outputHash: 5023c45a39a1
+    ptr:/paths/~1api~1v1~1tools~1video~1srt-to-vtt/post/responses/400/description:
+      sourceHash: 40c7209ea5c6
+      provenance: machine
+      outputHash: f3abdc5b633c
+    ptr:/paths/~1api~1v1~1tools~1video~1srt-to-vtt/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: bcf955e0b1c9
+    ptr:/paths/~1api~1v1~1tools~1video~1srt-to-vtt/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: ab2a1e6d6b71
+    ptr:/paths/~1api~1v1~1tools~1video~1vtt-to-srt/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 042d3d12e4d3
+      provenance: machine
+      outputHash: a7afc5825feb
+    ptr:/paths/~1api~1v1~1tools~1video~1vtt-to-srt/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 40e24c0ac1ab
+      provenance: machine
+      outputHash: a156545eccdb
+    ptr:/paths/~1api~1v1~1tools~1video~1vtt-to-srt/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 7bc6257fbc19
+    ptr:/paths/~1api~1v1~1tools~1video~1vtt-to-srt/post/responses/200/description:
+      sourceHash: 5e05e3e16ddd
+      provenance: machine
+      outputHash: 5023c45a39a1
+    ptr:/paths/~1api~1v1~1tools~1video~1vtt-to-srt/post/responses/400/description:
+      sourceHash: 40c7209ea5c6
+      provenance: machine
+      outputHash: f3abdc5b633c
+    ptr:/paths/~1api~1v1~1tools~1video~1vtt-to-srt/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: bcf955e0b1c9
+    ptr:/paths/~1api~1v1~1tools~1video~1vtt-to-srt/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: ab2a1e6d6b71
+    ptr:/paths/~1api~1v1~1tools~1video~1ass-to-srt/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: c842243836d9
+      provenance: machine
+      outputHash: b7cc31a5129e
+    ptr:/paths/~1api~1v1~1tools~1video~1ass-to-srt/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: cf3faf1c014d
+      provenance: machine
+      outputHash: 91987c513c7e
+    ptr:/paths/~1api~1v1~1tools~1video~1ass-to-srt/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 7bc6257fbc19
+    ptr:/paths/~1api~1v1~1tools~1video~1ass-to-srt/post/responses/200/description:
+      sourceHash: 5e05e3e16ddd
+      provenance: machine
+      outputHash: 5023c45a39a1
+    ptr:/paths/~1api~1v1~1tools~1video~1ass-to-srt/post/responses/400/description:
+      sourceHash: 40c7209ea5c6
+      provenance: machine
+      outputHash: f3abdc5b633c
+    ptr:/paths/~1api~1v1~1tools~1video~1ass-to-srt/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: bcf955e0b1c9
+    ptr:/paths/~1api~1v1~1tools~1video~1ass-to-srt/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: ab2a1e6d6b71
+    ptr:/paths/~1api~1v1~1tools~1video~1srt-to-ass/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 4b309b19a1f1
+      provenance: machine
+      outputHash: 8f1470734c90
+    ptr:/paths/~1api~1v1~1tools~1video~1srt-to-ass/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: b9bd0a97b0f3
+      provenance: machine
+      outputHash: 8b15cbcdea4c
+    ptr:/paths/~1api~1v1~1tools~1video~1srt-to-ass/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 7bc6257fbc19
+    ptr:/paths/~1api~1v1~1tools~1video~1srt-to-ass/post/responses/200/description:
+      sourceHash: 5e05e3e16ddd
+      provenance: machine
+      outputHash: 5023c45a39a1
+    ptr:/paths/~1api~1v1~1tools~1video~1srt-to-ass/post/responses/400/description:
+      sourceHash: 40c7209ea5c6
+      provenance: machine
+      outputHash: f3abdc5b633c
+    ptr:/paths/~1api~1v1~1tools~1video~1srt-to-ass/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: bcf955e0b1c9
+    ptr:/paths/~1api~1v1~1tools~1video~1srt-to-ass/post/responses/422/description:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: ab2a1e6d6b71

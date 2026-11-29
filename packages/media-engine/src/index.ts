@@ -1,4 +1,4 @@
-export { ffmpegAvailable, resolveFfmpeg, resolveFfprobe } from "./binaries.js";
+export { ffmpegAvailable, ffmpegHasFilter, resolveFfmpeg, resolveFfprobe } from "./binaries.js";
 export {
   type EncoderTarget,
   HW_ACCEL_FAMILIES,

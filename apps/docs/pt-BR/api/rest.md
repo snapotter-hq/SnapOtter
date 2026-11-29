@@ -1,7 +1,7 @@
 ---
 description: "Referência completa da API REST. Endpoints de ferramentas, processamento em lote, pipelines, biblioteca de arquivos, autenticação, times e operações administrativas."
-i18n_output_hash: c8d7e73291c7
-i18n_source_hash: 73d17e904bb2
+i18n_output_hash: b056319221c1
+i18n_source_hash: 6c06af2e5547
 i18n_provenance: human
 ---
 
@@ -172,6 +172,7 @@ Os presets de compressão funcionam da mesma forma. `compress-image-to-20kb`, `c
 | ID da ferramenta | Nome | Principais configurações |
 |---------|------|-------------|
 | `optimize-for-web` | Otimizar para Web | `format` (webp/jpeg/avif/png), `quality`, `maxWidth`, `maxHeight`, `progressive`, `stripMetadata` |
+| `optimize-svg` | Otimizar SVG | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | Remover Metadados | - |
 | `edit-metadata` | Editar Metadados | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
 | `bulk-rename` | Renomear em Massa | `pattern` (suporta `{n}`, `{date}`, `{original}`), `startIndex`, `padding` |
@@ -342,7 +343,7 @@ Todas as ferramentas de IA rodam no seu hardware: CPU por padrão ou NVIDIA CUDA
 | `linearize-pdf` | Otimizar PDF para Web | - (lineariza para visualização web rápida) |
 | `grayscale-pdf` | PDF em Tons de Cinza | - |
 | `pdfa-convert` | Converter para PDF/A | - (PDF/A-2 para arquivamento) |
-| `crop-pdf` | Recortar PDF | `margin` (0-2000 pontos) |
+| `crop-pdf` | Recortar PDF | `mode` (uniform/sides/region), `margin` (0-2000 pontos), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | Redimensionar páginas PDF | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
 | `nup-pdf` | PDF N-up | `perSheet` (2/3/4/8/9/12/16) |
 | `booklet-pdf` | PDF em Livreto | `perSheet` (2/4/6/8) |
@@ -470,7 +471,7 @@ Aplica uma ferramenta genérica habilitada para lote a vários arquivos de uma v
 
 A ferramenta `ocr-pdf` oferece suporte a esta rota genérica `/batch`.
 
-```bash
+```bash example
 curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
@@ -485,7 +486,7 @@ A concorrência é controlada por `CONCURRENT_JOBS` (padrão: detectado automati
 
 ### Executar um pipeline {#execute-a-pipeline}
 
-```bash
+```bash example
 # Single file
 curl -X POST http://localhost:1349/api/v1/pipeline/execute \
   -H "Authorization: Bearer <token>" \

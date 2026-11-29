@@ -1,14 +1,14 @@
 ---
 description: "دليل تحصين الأمان لـ SnapOtter. أمان الحاويات، وعزل الشبكة، وأسرار Docker، والنشر على Kubernetes، وأدلة الامتثال."
-i18n_source_hash: 630381c08cde
+i18n_source_hash: 0336cde90b42
 i18n_provenance: machine
-i18n_output_hash: e43a10056ba6
+i18n_output_hash: 45a7ab071d4c
 i18n_hash_version: 2
 ---
 
 # الأمان والتحصين {#security-hardening}
 
-يعالج SnapOtter الملفات بالكامل على بنيتك التحتية. ويرسل افتراضياً تحليلات منتج وتقارير أعطال مجهولة وخالية من المحتوى للمساعدة في تحسين المشروع. ولا يرسل أبداً ملفاتك أو أسماء ملفاتك أو محتوياتها أو مخرجات OCR أو بيانات الصور الوصفية أو نصوص المستندات. لا تُرسل الملاحظات الاختيارية إلا بعد أن يقدّمها المستخدم، وفقط عند تفعيل التحليلات، ولا تُضمَّن حقول الاتصال إلا بموافقة صريحة على الاتصال. يمكن للمسؤول إيقاف التحليلات وجمع الملاحظات بنقرة واحدة ضمن Settings > System > Privacy دون إعادة بناء. تبقى معالجة الملفات دائماً داخل حاويتك.
+يعالج SnapOtter الملفات بالكامل على بنيتك التحتية. وهو يرسل افتراضيًا تحليلات منتج وتقارير أعطال مجهولة وخالية من المحتوى للمساعدة في تحسين المشروع. ولا يرسل أبداً ملفاتك أو أسماء ملفاتك أو محتوياتها أو مخرجات OCR أو بيانات الصور الوصفية أو نصوص المستندات. لا تُرسل الملاحظات الاختيارية إلا بعد أن يقدّمها المستخدم، وفقط عند تفعيل التحليلات، ولا تُضمَّن حقول الاتصال إلا بموافقة صريحة على الاتصال. يمكن للمسؤول إيقاف التحليلات وجمع الملاحظات بنقرة واحدة ضمن Settings > System > Privacy دون إعادة بناء. تبقى معالجة الملفات دائماً داخل حاويتك.
 
 تعمل الحاوية بمستخدم مخصص غير root (`snapotter`) مع إسقاط جميع قدرات Linux باستثناء الحد الأدنى المطلوب. للاطلاع على سياسة الإفصاح الكاملة عن الثغرات والبنية الأمنية، راجع [SECURITY.md](https://github.com/snapotter-hq/SnapOtter/blob/main/SECURITY.md) على GitHub.
 
@@ -28,7 +28,7 @@ i18n_hash_version: 2
 
 ### لماذا لم يُضبط `read_only` {#why-read-only-is-not-set}
 
-لم يُضبط `read_only: true` لأن إعادة تعيين PUID/PGID تكتب إلى `/etc/passwd` و`/etc/group` عند بدء التشغيل. إذا استخدمت علَم Docker ‏`--user` أو `runAsUser` في Kubernetes بدلاً من PUID/PGID، فيمكنك تفعيل نظام ملفات جذر للقراءة فقط بأمان.
+لم يُضبط `read_only: true` لأن إعادة تعيين [PUID](/ar/guide/configuration#env-puid)/[PGID](/ar/guide/configuration#env-pgid) تكتب إلى `/etc/passwd` و`/etc/group` عند بدء التشغيل. إذا استخدمت علَم Docker ‏`--user` أو `runAsUser` في Kubernetes بدلاً من PUID/PGID، فيمكنك تفعيل نظام ملفات جذر للقراءة فقط بأمان. وإذا ضبطت PUID أو PGID على أي قيمة غير 999 على جذر للقراءة فقط، تتوقف الحاوية عند بدء التشغيل برسالة تذكر ذلك، قبل أن تغيّر مالك أي شيء موجود أصلاً في /data. وتعمل صورة الكل في واحد أيضاً بجذر للقراءة فقط عندما لا يكون PUID وPGID مضبوطين، شريطة أن يكون /run و/tmp من نوع tmpfs وأن يسمح /run بالتنفيذ، لأن s6-overlay يشغّل المشرف الخاص به من هناك.
 
 ## عزل الشبكة {#network-isolation}
 
@@ -62,7 +62,7 @@ i18n_hash_version: 2
 | `OIDC_CLIENT_SECRET` | `OIDC_CLIENT_SECRET_FILE` |
 | `S3_ACCESS_KEY_ID` | `S3_ACCESS_KEY_ID_FILE` |
 | `S3_SECRET_ACCESS_KEY` | `S3_SECRET_ACCESS_KEY_FILE` |
-| `SNAPOTTER_LICENSE_KEY` | `SNAPOTTER_LICENSE_KEY_FILE` |
+| [`SNAPOTTER_LICENSE_KEY`](/ar/guide/configuration#env-snapotter-license-key) | `SNAPOTTER_LICENSE_KEY_FILE` |
 
 **مثال باستخدام أسرار Docker Compose:**
 

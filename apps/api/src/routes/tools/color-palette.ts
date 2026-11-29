@@ -15,9 +15,15 @@ import {
 } from "../../lib/format-decoders.js";
 import { decodeHeic } from "../../lib/heic-converter.js";
 import { imageSizeLimitError } from "../../lib/image-error.js";
+import { renderSanitizedSvgOrReply } from "../../lib/image-input-prep.js";
 import { multipartFailure } from "../../lib/multipart-parts.js";
 import { normalizeOperationalWriteError } from "../../lib/object-storage.js";
-import { decompressSvgz, isSvgClientError, sanitizeSvg } from "../../lib/svg-sanitize.js";
+import {
+  decompressSvgz,
+  isSvgClientError,
+  sanitizeSvg,
+  svgClientErrorFields,
+} from "../../lib/svg-sanitize.js";
 
 const settingsSchema = z
   .object({
@@ -260,10 +266,14 @@ export function registerColorPalette(app: FastifyInstance) {
         if (isSvgClientError(err)) {
           return reply.status(400).send({
             error: err instanceof Error ? err.message : "Invalid SVG",
+            ...svgClientErrorFields(err),
           });
         }
         throw asDecoderOutOfMemory(err);
       }
+      const rendered = await renderSanitizedSvgOrReply(fileBuffer, reply);
+      if (!rendered) return reply;
+      fileBuffer = rendered;
     }
 
     try {

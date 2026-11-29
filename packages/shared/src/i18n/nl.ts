@@ -179,13 +179,6 @@ export const nl: TranslationKeys = {
     discoverySourceLabel: "Hoe heb je ons gevonden?",
     optionalHint: "(optioneel)",
     continueLabel: "Doorgaan",
-    analyticsConsentTitle: "Anonieme gebruiksstatistieken en crashrapporten versturen?",
-    analyticsConsentBody:
-      "Je bestanden worden nooit verstuurd. Je kunt dit later wijzigen in Instellingen.",
-    analyticsConsentLearnMore: "Bekijk wat er wordt verstuurd",
-    analyticsConsentYes: "Versturen",
-    analyticsConsentNo: "Niet versturen",
-    analyticsConsentSaveFailed: "Je keuze kon niet worden opgeslagen. Probeer het opnieuw.",
   },
   categories: {
     essentials: "Basistools",
@@ -758,6 +751,10 @@ export const nl: TranslationKeys = {
       description:
         "Afbeeldingen optimaliseren voor web met formaatconversie, kwaliteitsregeling en live preview",
     },
+    "optimize-svg": {
+      name: "SVG optimaliseren",
+      description: "Verklein SVG-code met svgo en houd het resultaat als vector-SVG",
+    },
     "strip-metadata": {
       name: "Afbeeldingsmetadata verwijderen",
       description: "EXIF-, GPS- en camera-info verwijderen",
@@ -1312,7 +1309,7 @@ export const nl: TranslationKeys = {
     },
     "crop-pdf": {
       name: "PDF bijsnijden",
-      description: "Snijd alle pagina's bij met een uniforme marge",
+      description: "Snijd pagina's bij op marges of tot een gebied",
     },
     "resize-pdf-pages": {
       name: "PDF-paginaformaat wijzigen",
@@ -1733,6 +1730,16 @@ export const nl: TranslationKeys = {
       larger: "{percent}% groter",
       submit: "Verwerken & Downloaden",
       submitBatch: "Verwerken & Downloaden ({count} bestanden)",
+      progressLabel: "Optimaliseren",
+    },
+    "optimize-svg": {
+      precision: "Decimale precisie",
+      precisionHint: "Aantal decimalen in coördinaten. Minder decimalen geven een kleiner bestand.",
+      removeMetadata: "Opmerkingen en metadata verwijderen",
+      multipass: "Meerdere rondes uitvoeren",
+      pretty: "Uitvoer leesbaar opmaken",
+      submit: "SVG optimaliseren",
+      submitBatch: "SVG optimaliseren ({count} bestanden)",
       progressLabel: "Optimaliseren",
     },
     "strip-metadata": {
@@ -2751,6 +2758,12 @@ export const nl: TranslationKeys = {
       progressLabel: "Tekstoverlay toevoegen",
       download: "Downloaden",
       defaultText: "Jouw tekst hier",
+      previewImage: "Afbeeldingsvoorbeeld",
+      boxLabel: "Tekstvak. Sleep om te verplaatsen of gebruik de pijltoetsen.",
+      dragHint:
+        "Sleep het vak om de tekst te plaatsen. Het vak is bij benadering; de download wordt op de server gemaakt.",
+      batchPositionHint:
+        "Boven en Onder worden op elk bestand apart toegepast, dus er is geen vak om te slepen. Kies Aangepast om het terug te halen.",
     },
     compose: {
       screen: "Scherm",
@@ -3623,7 +3636,7 @@ export const nl: TranslationKeys = {
       windowTooShort: "Laat minstens 0,1 seconde tussen start en einde",
       start: "Start",
       end: "Einde",
-      precise: "Framenauwkeurig (herencodeert)",
+      precise: "Exact eindframe (herencodeert de hele clip)",
       submit: "Bijknippen",
       submitBatch: "Bijknippen ({count} bestanden)",
       progressLabel: "Bijknippen",
@@ -4158,6 +4171,20 @@ export const nl: TranslationKeys = {
     },
     "crop-pdf": {
       margin: "Marge (punten)",
+      mode: "Bijsnijden op",
+      modeUniform: "Dezelfde marge aan elke rand",
+      modeSides: "Marge per rand",
+      modeRegion: "Gebied",
+      top: "Boven (punten)",
+      right: "Rechts (punten)",
+      bottom: "Onder (punten)",
+      left: "Links (punten)",
+      x: "Vanaf links (punten)",
+      y: "Vanaf boven (punten)",
+      width: "Breedte (punten)",
+      height: "Hoogte (punten)",
+      regionHint:
+        "Gemeten vanaf de linkerbovenhoek van elke pagina. Een label van 4x6 inch is 288 x 432 punten.",
       submit: "Bijsnijden",
       submitBatch: "Bijsnijden ({count} bestanden)",
       progressLabel: "Bijsnijden",
@@ -4309,6 +4336,9 @@ export const nl: TranslationKeys = {
       stripAll: "Documentmetadata verwijderen",
       stripAllHint:
         "Wist datums, Creator, Producer, aangepaste velden en XMP voordat de velden hieronder worden geschreven. PDF/A-bestanden verliezen hun conformiteit.",
+      removeAttachments: "Ook bijgevoegde bestanden verwijderen",
+      removeAttachmentsHint:
+        "Verwijdert ingesloten bestanden en bestandsbijlage-annotaties. E-facturen (ZUGFeRD, Factur-X) en PDF/A-3-bestanden verliezen hun bijgevoegde gegevens.",
       title: "Titel",
       author: "Auteur",
       subject: "Onderwerp",
@@ -4515,6 +4545,7 @@ export const nl: TranslationKeys = {
     applyAndDownload: "Toepassen en downloaden",
     andMore: "en {count} meer",
     importFromFiles: "Importeren uit Bestanden",
+    installedReady: "{tool} is klaar. Sleep een bestand hierheen om te beginnen.",
     saveToFiles: "Opslaan in Bestanden",
     savedToFiles: "Opgeslagen in Bestanden",
     resultExpired: "Dit resultaat is verlopen. Voer de tool opnieuw uit.",
@@ -5311,7 +5342,7 @@ export const nl: TranslationKeys = {
     privacy: {
       title: "Privacy",
       description:
-        "Anonieme productanalyse helpt SnapOtter te verbeteren. Een beheerder stelt deze in voor de hele instantie.",
+        "Anonieme productanalyse helpt SnapOtter te verbeteren. Deze staat standaard aan en wordt voor de hele instantie ingesteld door een beheerder.",
       analyticsLabel: "Anonieme productanalyse",
       analyticsDescription:
         "Deel anonieme gebruiksgegevens (welke tools worden uitgevoerd, duur, foutcodes) en crashrapporten. Geen IP-adres, geen accountidentiteit. We verzamelen nooit uw bestandsnamen, bestandsinhoud, OCR-uitvoer, afbeeldingsmetadata of documenttekst. Schakel dit uit om alles te stoppen.",
@@ -5649,6 +5680,7 @@ export const nl: TranslationKeys = {
       description: "Beheer AI-modelbundels voor geavanceerde bestandsverwerking.",
       installAll: "Alles installeren",
       diskUsage: "Schijfgebruik: {size}",
+      readyTools: "Klaar om te proberen:",
       statusStale:
         "De bundelstatus kon niet worden bijgewerkt. De lijst hieronder is mogelijk verouderd.",
       sizeOnDisk: "{size} op schijf",
@@ -6148,6 +6180,9 @@ export const nl: TranslationKeys = {
         "De installatie werkt de AI-omgeving bij en kan nu niet worden gestopt. Ze is zo klaar.",
       MULTI_FRAME_UNSUPPORTED:
         "Deze tool bewerkt één afbeelding tegelijk. Splits de pagina's of frames eerst in losse afbeeldingen.",
+      SVG_TOO_LARGE: "Deze SVG is te groot of te complex om te verwerken.",
+      SVG_ENCODING_UNSUPPORTED:
+        "Deze SVG moet als UTF-8 zijn gecodeerd. Sla hem op als UTF-8 en probeer het opnieuw.",
       CANCELED: "De bewerking is geannuleerd.",
       PAGE_OUT_OF_RANGE: "Dat paginabereik bevat een pagina die deze PDF niet heeft.",
       INVALID_PAGE_RANGE: "Dat paginabereik is ongeldig. Gebruik paginanummers zoals 1-3,5.",
@@ -6159,6 +6194,8 @@ export const nl: TranslationKeys = {
         "Deze PDF is beschadigd. Haal hem door de tool PDF repareren en probeer het opnieuw.",
       PDF_PASSWORD_PROTECTED:
         "Deze PDF is met een wachtwoord beveiligd. Ontgrendel hem met de tool PDF ontgrendelen en probeer het opnieuw.",
+      SVG_TOO_COMPLEX:
+        "Deze SVG doet te lang over het renderen. Vereenvoudig de filters of herhaalde vormen en probeer het opnieuw.",
       IMAGE_TOO_LARGE:
         "Deze afbeelding is te groot om te verwerken. Verklein de afmetingen en probeer het opnieuw.",
       RESULT_TOO_LARGE:

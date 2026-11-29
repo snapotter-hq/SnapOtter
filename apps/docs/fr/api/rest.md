@@ -1,7 +1,7 @@
 ---
 description: "Référence complète de l'API REST. Points de terminaison des outils, traitement par lots, pipelines, bibliothèque de fichiers, authentification, équipes et opérations d'administration."
-i18n_output_hash: 13fc29d5c734
-i18n_source_hash: 73d17e904bb2
+i18n_output_hash: 8160c035f8c1
+i18n_source_hash: 6c06af2e5547
 i18n_provenance: human
 ---
 
@@ -172,6 +172,7 @@ Les préréglages de compression fonctionnent de la même manière. `compress-im
 | ID de l'outil | Nom | Paramètres principaux |
 |---------|------|-------------|
 | `optimize-for-web` | Optimiser pour le Web | `format` (webp/jpeg/avif/png), `quality`, `maxWidth`, `maxHeight`, `progressive`, `stripMetadata` |
+| `optimize-svg` | Optimiser un SVG | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | Supprimer les métadonnées | - |
 | `edit-metadata` | Modifier les métadonnées | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
 | `bulk-rename` | Renommage en masse | `pattern` (prend en charge `{n}`, `{date}`, `{original}`), `startIndex`, `padding` |
@@ -342,7 +343,7 @@ Tous les outils d'IA s'exécutent sur votre matériel : CPU par défaut, ou NVID
 | `linearize-pdf` | Optimiser un PDF pour le Web | - (linéariser pour un affichage web rapide) |
 | `grayscale-pdf` | PDF en niveaux de gris | - |
 | `pdfa-convert` | Convertir en PDF/A | - (PDF/A-2 d'archivage) |
-| `crop-pdf` | Rogner un PDF | `margin` (0-2000 points) |
+| `crop-pdf` | Rogner un PDF | `mode` (uniform/sides/region), `margin` (0-2000 points), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | Redimensionner les pages PDF | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
 | `nup-pdf` | PDF N pages par feuille | `perSheet` (2/3/4/8/9/12/16) |
 | `booklet-pdf` | PDF en livret | `perSheet` (2/4/6/8) |
@@ -470,7 +471,7 @@ Appliquez un outil générique compatible avec le traitement par lots à plusieu
 
 L'outil `ocr-pdf` prend en charge cette route générique `/batch`.
 
-```bash
+```bash example
 curl -X POST http://localhost:1349/api/v1/tools/image/compress/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
@@ -485,7 +486,7 @@ La concurrence est contrôlée par `CONCURRENT_JOBS` (par défaut : détecté au
 
 ### Exécuter un pipeline {#execute-a-pipeline}
 
-```bash
+```bash example
 # Single file
 curl -X POST http://localhost:1349/api/v1/pipeline/execute \
   -H "Authorization: Bearer <token>" \

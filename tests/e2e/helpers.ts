@@ -9,6 +9,7 @@ import {
   type Page,
   type PageAssertionsToHaveScreenshotOptions,
 } from "@playwright/test";
+import { FEATURE_BUNDLES } from "@snapotter/shared";
 
 // ---------------------------------------------------------------------------
 // login(): fill the login form and submit (for tests that need fresh login)
@@ -179,6 +180,20 @@ export async function mockAiFeaturesInstalled(
   );
 }
 
+// Report every shipped AI bundle as installed. Specs that drive AI tool pages
+// (the test image carries no bundles) call this in beforeEach instead of
+// listing bundles one by one.
+export async function mockAllAiFeaturesInstalled(page: Page): Promise<void> {
+  await mockAiFeaturesInstalled(
+    page,
+    Object.values(FEATURE_BUNDLES).map((b) => ({
+      id: b.id,
+      name: b.name,
+      enablesTools: b.enablesTools,
+    })),
+  );
+}
+
 // ---------------------------------------------------------------------------
 // waitForProcessing(): wait for processing to complete
 // ---------------------------------------------------------------------------
@@ -324,6 +339,20 @@ export async function openSettings(page: Page): Promise<void> {
     await page.getByTestId("open-settings").click();
   }
   await page.getByRole("dialog").waitFor({ state: "visible", timeout: 5000 });
+}
+
+// ---------------------------------------------------------------------------
+// Pipeline step settings: /pipeline/save validates each step against the
+// tool's schema, so a step left at its form defaults is rejected with a 400
+// and the save form stays open. Both helpers act on the just-added step,
+// which is the one the builder auto-expands.
+// ---------------------------------------------------------------------------
+export async function giveResizeStepWidth(page: Page, width = "150"): Promise<void> {
+  await page.locator("#resize-width").fill(width);
+}
+
+export async function chooseCompressQuality(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Quality", exact: true }).click();
 }
 
 // ---------------------------------------------------------------------------

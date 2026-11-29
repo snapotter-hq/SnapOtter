@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { apiToolPath } from "@snapotter/shared";
 import { describe, expect, it } from "vitest";
 import { fixtureDir, fixtures } from "../../fixtures/index.js";
+import { expectOutcome } from "../../helpers/response-oracle.js";
 import { settleAsyncFallback } from "../settle-job.js";
 import { createMultipartPayload } from "../test-server.js";
 import {
@@ -58,7 +59,7 @@ describe("Multipage TIFF handling", () => {
       });
 
       // Multipage TIFF should either succeed or return a clean error
-      expect([200, 202, 400, 422]).toContain(res.statusCode);
+      expectOutcome(res, [200, 202, 400, 422]);
 
       if (await settleAsyncFallback(res)) return;
       if (res.statusCode === 200) {
@@ -128,7 +129,7 @@ describe("Exotic format error resilience", () => {
         // Must not crash (500), either succeed or return a clean error
         if (await settleAsyncFallback(res)) return;
         expect(res.statusCode).not.toBe(500);
-        expect([200, 202, 400, 422]).toContain(res.statusCode);
+        expectOutcome(res, [200, 202, 400, 422]);
 
         // Response must always be valid JSON
         const body = JSON.parse(res.body);
@@ -214,7 +215,7 @@ describe("Image enhancement analysis across formats", () => {
       });
 
       expect(res.statusCode).not.toBe(500);
-      expect([200, 202, 400, 422]).toContain(res.statusCode);
+      expectOutcome(res, [200, 202, 400, 422]);
 
       const body = JSON.parse(res.body);
       if (res.statusCode >= 400) {

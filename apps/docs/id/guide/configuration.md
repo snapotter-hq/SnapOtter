@@ -1,8 +1,8 @@
 ---
 description: "Semua environment variable SnapOtter beserta nilai defaultnya. Atur auth, storage, model AI, analytics, dan lainnya."
-i18n_source_hash: 02edb8bd70e5
+i18n_source_hash: 0a7a78fd254c
 i18n_provenance: machine
-i18n_output_hash: 41945d0468ff
+i18n_output_hash: 380d7bf5c599
 i18n_hash_version: 2
 ---
 
@@ -20,10 +20,11 @@ Semua konfigurasi dilakukan melalui environment variable. Setiap variabel punya 
 | `HOST` | `0.0.0.0` | Alamat IP tempat server mendengarkan. Pada jaringan bridge (default untuk `docker run` dan Compose) pertahankan `0.0.0.0` (atau `::`), jika tidak, port yang dipublikasikan berhenti berfungsi. Pada instalasi native atau container di jaringan host, `127.0.0.1` menjauhkan API dari jaringan; pasang reverse proxy di depannya untuk akses jarak jauh. [Embedded mode](#embedded-mode) hanya berfungsi dengan `0.0.0.0`, `::` atau `127.0.0.1`, karena pemeriksaan startup-nya memanggil `127.0.0.1`. Dengan alamat lain apa pun, termasuk `::1`, container tidak pernah dianggap sudah berjalan, dan crash berikutnya menghentikannya alih-alih me-restart server. Apa pun yang bukan alamat IP, termasuk `localhost`, menghentikan server saat startup. |
 | `BASE_PATH` | (kosong) | Path deployment publik, mis. `/snapotter`. Kosong atau `/` melayani di root domain. Diterapkan saat runtime; tidak perlu membangun ulang image. |
 | `RATE_LIMIT_PER_MIN` | `1000` | Jumlah maksimum permintaan per menit per IP. Atur ke 0 untuk menonaktifkan rate limiting. |
+| `API_KEYS_RATE_LIMIT_PER_MIN` | `30` | Jumlah maksimum permintaan per menit per IP ke endpoint pengelolaan API key (daftar, buat, cabut). Key yang dipakai untuk panggilan tool tidak terpengaruh. Atur ke `0` untuk tanpa batas. |
 | `CORS_ORIGIN` | (kosong) | Origin yang diizinkan untuk CORS, dipisahkan koma, atau kosong untuk same-origin saja. |
 | `LOG_LEVEL` | `info` | Tingkat detail log. Salah satu dari: `fatal`, `error`, `warn`, `info`, `debug`, `trace`. |
 | `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | Peer mana yang boleh mengatur IP klien lewat `X-Forwarded-For`. Defaultnya hanya memercayai peer jaringan privat, sehingga reverse proxy di jaringan Docker atau LAN dipercaya dan header palsu dari klien publik tidak. Atur `true` hanya jika proxy yang Anda kendalikan berada di depan pada alamat publik. |
-| `SNAPOTTER_ANALYTICS_DEFAULT` | (tidak diatur) | Menjawab pertanyaan analytics saat pertama kali dijalankan sebelumnya, sehingga tidak ada yang ditanya. Jika tidak diatur, instance baru bertanya kepada admin-nya dan tidak mengirim apa pun sampai dijawab. `off` memulainya dengan "Anonymous Product Analytics" dalam keadaan nonaktif; `on` memulainya dalam keadaan aktif. Variabel ini hanya mengisi setting tersebut selama belum ada yang memilih nilainya. Setelah setting disimpan, oleh admin atau oleh variabel ini, mengubah variabel tidak berpengaruh apa pun; admin tetap dapat mengubahnya di Settings > System > Privacy. |
+| `SNAPOTTER_ANALYTICS_DEFAULT` | `on` | Setel `off` untuk memulai instance baru dengan "Anonymous Product Analytics" dinonaktifkan, sehingga tidak mengirim apa pun sejak boot pertamanya. Variabel ini hanya mengisi setting tersebut selama belum ada yang memilih nilainya. Setelah setting disimpan, oleh admin atau oleh variabel ini, mengubah variabel tidak berpengaruh apa pun; admin tetap dapat mengaktifkan analytics di Settings > System > Privacy. |
 
 ### Authentication {#authentication}
 
@@ -37,17 +38,21 @@ Kedua boolean di bawah hanya menerima `true` dan `false`. Nilai lain apa pun, `1
 | `MAX_USERS` | `0` (tanpa batas) | Jumlah maksimum akun pengguna terdaftar. Atur ke 0 untuk tanpa batas. |
 | `SESSION_DURATION_HOURS` | `168` | Masa berlaku sesi login dalam jam (defaultnya 7 hari). |
 | `SKIP_MUST_CHANGE_PASSWORD` | `false` | Atur ke `true` untuk melewati permintaan ganti password paksa saat login pertama. |
+| `LOGIN_ATTEMPT_LIMIT` | `30` | Jumlah maksimum permintaan login per menit per IP. Percobaan berikutnya mendapat `429` sampai menit itu berakhir. Kegagalan berulang pada satu username biasanya mencapai `LOGIN_THROTTLE_MAX_FAILURES` lebih dulu. Admin dapat menimpanya di Settings > System. Atur ke `0` untuk tanpa batas. Build dari source dimulai di 10. |
+| `LOGIN_THROTTLE_MAX_FAILURES` | `10` | Jumlah login password yang gagal untuk satu username dalam `LOGIN_THROTTLE_WINDOW_S` sebelum percobaan berikutnya untuknya mendapat `429`, dari IP mana pun asalnya. Percobaan diizinkan lagi saat kegagalan tertua keluar dari jendela waktu. Atur ke 0 untuk menonaktifkan throttle. |
+| `LOGIN_THROTTLE_WINDOW_S` | `900` | Panjang jendela waktu tersebut, dalam detik. Minimal 1; server menolak untuk mulai jika nilainya 0. |
 
 ### Storage {#storage}
 
 | Variable | Default | Description |
 |---|---|---|
 | `STORAGE_MODE` | `local` | `local` atau `s3`. S3 dan MinIO memerlukan lisensi dengan fitur s3_storage plus variabel `S3_*` di bawah. |
-| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | Connection string PostgreSQL, dan koneksi yang melayani setiap permintaan. Pada 2.3.0 dan yang lebih baru, atur `DATABASE_MIGRATION_URL` juga dan ini menjadi role runtime dengan hak istimewa minimum, yang memegang DML pada tabel aplikasi dan tidak ada yang lain. Stack Compose mengarahkannya ke service `postgres`-nya; biarkan tidak diatur (bersama `REDIS_URL`) untuk mendapatkan mode embedded. |
+| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | Connection string PostgreSQL, dan koneksi yang melayani setiap permintaan. Pada 2.3.0 dan yang lebih baru, atur `DATABASE_MIGRATION_URL` juga dan ini menjadi role runtime dengan hak istimewa minimum, yang memegang DML pada tabel aplikasi dan tidak ada yang lain. Stack Compose mengarahkannya ke service `postgres`-nya; biarkan tidak diatur (bersama `REDIS_URL`) untuk mendapatkan mode embedded. Untuk terhubung lewat unix socket, sebutkan direktori socket di `host`, seperti pada `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, lalu mount direktori itu ke dalam container. |
 | `DATABASE_MIGRATION_URL` | (kosong) | Koneksi istimewa, hanya dipakai saat boot untuk menjalankan migrasi dan memberi grant ke role runtime, lalu ditutup sebelum permintaan pertama. Biarkan kosong dan SnapOtter berjalan dengan satu role, dengan `DATABASE_URL` mengerjakan kedua tugas. Lihat [Least-privilege roles](/id/guide/database#least-privilege-roles). |
-| `REDIS_URL` | `redis://localhost:6379` | Connection string Redis (dipakai untuk antrean job BullMQ). Compose mengarahkannya ke service `redis`-nya. |
+| `REDIS_URL` | `redis://localhost:6379` | Connection string Redis (dipakai untuk antrean job BullMQ). Compose mengarahkannya ke service `redis`-nya. Untuk unix socket, gunakan `unix:///run/redis/redis.sock?db=5` (tambahkan `&password=...` jika Redis memerlukannya) dan mount socket ke dalam container. |
 | `WORKSPACE_PATH` | `./tmp/workspace` | Direktori untuk file sementara selama pemrosesan. Dibersihkan otomatis. Image mengatur `/tmp/workspace`. |
 | `FILES_STORAGE_PATH` | `./data/files` | Direktori untuk file pengguna yang persisten (gambar yang diunggah, hasil yang disimpan). Image mengatur `/data/files`. |
+| `MAX_STORAGE_PER_USER_MB` | `5000` | Batas dalam megabyte untuk file yang disimpan setiap pengguna di library Files. Penyimpanan yang melampauinya ditolak dengan menyebutkan jumlah terpakai dan batasnya. Kuota yang diatur pada pengguna menimpanya. Atur ke 0 untuk tanpa batas. |
 
 ### S3 object storage {#s3-object-storage}
 
@@ -86,7 +91,7 @@ Jalankan image tanpa `DATABASE_URL` dan tanpa `REDIS_URL` dan ia memulai Postgre
 
 Upgrade dari 1.x: letakkan `snapotter.db` lama Anda di `/data/snapotter.db` dalam volume dan embedded mode mengimpornya ke PostgreSQL tertanam saat first boot. Impor berjalan sekali; boot berikutnya melewatinya.
 
-Catatan telemetri: embedded mode mewarisi default analytics dari image seperti konfigurasi lainnya. Image yang dipublikasikan dapat mengirim analytics, tetapi instance baru bertanya kepada admin-nya terlebih dahulu dan tidak mengirim apa pun sampai dijawab. Untuk menonaktifkannya, jawab tidak, bangun dengan `--build-arg SNAPOTTER_ANALYTICS=off`, atur `SNAPOTTER_ANALYTICS_DEFAULT=off` sebelum boot pertama, atau gunakan opt-out admin di dalam aplikasi.
+Catatan telemetri: embedded mode mewarisi default analytics dari image seperti konfigurasi lainnya. Image yang dipublikasikan dikirim dengan analytics aktif; untuk menonaktifkannya, bangun dengan `--build-arg SNAPOTTER_ANALYTICS=off`, atur `SNAPOTTER_ANALYTICS_DEFAULT=off` sebelum boot pertama, atau gunakan opt-out admin di dalam aplikasi.
 
 ### Processing limits {#processing-limits}
 
@@ -95,18 +100,48 @@ Catatan telemetri: embedded mode mewarisi default analytics dari image seperti k
 | `MAX_UPLOAD_SIZE_MB` | `0` (tanpa batas) | Ukuran file maksimum per unggahan dalam megabyte. Atur ke 0 untuk tanpa batas. Image yang dipublikasikan dikirim dengan `0`; build dari source dimulai di 100. |
 | `MAX_BATCH_SIZE` | `0` (tanpa batas) | Jumlah file maksimum dalam satu permintaan batch. Atur ke 0 untuk tanpa batas. Image yang dipublikasikan dikirim dengan `0`; build dari source dimulai di 100. |
 | `CONCURRENT_JOBS` | `0` (otomatis) | Jumlah job batch yang berjalan paralel. Atur ke 0 untuk mendeteksi otomatis berdasarkan core CPU yang tersedia. |
-| `MAX_MEGAPIXELS` | `0` (tanpa batas) | Resolusi gambar maksimum yang diizinkan dalam megapiksel. Atur ke 0 untuk tanpa batas. |
+| `MAX_MEGAPIXELS` | `0` (tanpa batas aplikasi) | Resolusi gambar maksimum yang diizinkan dalam megapiksel. Atur ke 0 untuk menghapus batas milik SnapOtter sendiri. Decoder gambar tetap menolak apa pun di atas sekitar 268 MP (16383 x 16383 piksel), sehingga nilai di atas 268 tidak berpengaruh tambahan. |
+| `MAX_CPU_UPSCALE_MP` | `4` | Input terbesar, dalam megapiksel, yang diterima upscaling AI pada host tanpa GPU. Output hasil upscale juga dibatasi 16 kali nilai ini (64 MP secara default), sehingga faktor skala yang tinggi menurunkan batas input lebih jauh. Gambar yang lebih besar diperkecil agar muat sebelum upscaling; jika itu membuat hasilnya tidak lebih besar dari aslinya, permintaan ditolak. Lanczos melewati batas input tetapi tidak batas output. Atur ke 0 untuk tanpa batas, yang membutuhkan banyak RAM: RealESRGAN selalu membuat buffer 4x secara internal. |
+| `MAX_WORKSPACE_SIZE_GB` | `0` (tanpa batas) | Batas dalam GB untuk gabungan ukuran unggahan dan hasil tersimpan di workspace. Setelah terlampaui, unggahan dan permintaan tool mendapat 503 sampai file kedaluwarsa setelah `FILE_MAX_AGE_HOURS`. Atur ke 0 untuk tanpa batas; penyimpanan lokal tetap menolak penulisan dengan 503 saat disk memiliki ruang kosong kurang dari 0,5 GB. Image yang dipublikasikan dikirim dengan `0`; build dari source dimulai di 10. |
 | `MAX_WORKER_THREADS` | `0` (otomatis) | Worker thread maksimum untuk pemrosesan gambar. Atur ke 0 untuk mendeteksi otomatis berdasarkan core CPU yang tersedia. |
 | `PROCESSING_TIMEOUT_S` | `0` (tanpa batas) | Timeout untuk setiap panggilan ke sidecar Python yang menjalankan tool AI, dalam detik. Atur ke 0 untuk tanpa batas. Ini tidak membatasi job gambar, PDF, atau media; itu tugas `JOB_TIMEOUT_FAST_S` dan `JOB_TIMEOUT_LONG_S`. |
 | `AI_SIDECAR_IDLE_TIMEOUT` | `600` | Jumlah detik sidecar AI Python dan runtime OCR Akurat menganggur sebelum keluar dan membebaskan memorinya (sekitar 1,3 GB dan 0,7 GB setelah warm). Keduanya mulai lagi pada permintaan berikutnya, sehingga panggilan AI pertama setelah keluar karena menganggur menanggung biaya startup library, beberapa detik. Atur ke 0 agar keduanya tetap berjalan. Default-nya sama dengan `AI_SESSION_IDLE_TIMEOUT`, sehingga model yang dimuat tidak dibuang lebih awal dari yang ditentukan setting tersebut. Jika Anda menaikkan `AI_SESSION_IDLE_TIMEOUT`, naikkan juga nilai ini agar sama. |
+| `AI_SESSION_IDLE_TIMEOUT` | `0` (otomatis) | Jumlah detik model AI yang sudah dimuat tetap tersimpan di cache sidecar setelah pemakaian terakhir. Otomatis berarti 600. Dibaca oleh sidecar Python, yang juga membuang semua model di cache saat keluar setelah `AI_SIDECAR_IDLE_TIMEOUT`. |
+| `AI_SESSION_CACHE_BYTES` | `0` (otomatis) | Anggaran memori untuk model AI di cache, dalam byte. Otomatis adalah 40% memori GPU, dan tidak ada caching sama sekali pada host hanya CPU. Atur pada host CPU untuk menyimpan model di RAM; atur ke 1 untuk menonaktifkan caching pada host GPU. Dibaca oleh sidecar Python. |
+| `MAX_AI_JOBS_PER_USER` | `5` | Jumlah job AI satu file yang boleh dimiliki satu pengguna dalam antrean atau berjalan sekaligus. Job tambahan mendapat `429` sampai salah satu selesai. Pool AI menjalankan satu job pada satu waktu, sehingga ini mencegah satu pengguna menguasainya. Eksekusi AI batch dan pipeline tidak dihitung. Atur ke 0 untuk tanpa batas. |
 | `JOB_TIMEOUT_FAST_S` | `120` | Batas waktu untuk satu job di pool cepat (tool gambar dan dokumen), dalam detik. Job yang berjalan lebih lama gagal dengan error timeout. Atur ke 0 untuk tanpa batas. |
 | `JOB_TIMEOUT_LONG_S` | `7200` | Batas waktu untuk satu job di pool panjang (tool AI dan media, ditambah tool apa pun yang ditandai sebagai berjalan lama), dalam detik. Atur ke 0 untuk tanpa batas. OCR PDF Balanced dan Best memperpanjang batas waktunya sendiri berdasarkan jumlah halaman (2 dan 5 menit per halaman), hingga 6 jam, sehingga PDF besar tidak memerlukan nilai ini dinaikkan. |
 | `SYNC_WAIT_MS` | `8000` | Berapa lama permintaan tool menunggu job-nya sebelum API berhenti menunggu dan mengembalikan `202` dengan ID job untuk diikuti lewat SSE, dalam milidetik. Ini tidak menghentikan job. Atur ke 0 untuk menunggu job berapa pun lamanya. |
 | `MAX_PIPELINE_STEPS` | `20` | Jumlah langkah maksimum dalam sebuah pipeline. Atur ke 0 untuk tanpa batas. |
+| `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Output terbesar yang boleh diminta satu langkah pipeline, sebagai lebar kali tinggi dalam piksel (defaultnya 8192 x 8192). Langkah yang pengaturannya meminta lebih besar ditolak sebelum pipeline berjalan. Atur ke 0 untuk tanpa batas. |
 | `MAX_CANVAS_PIXELS` | `0` (tanpa batas) | Ukuran canvas maksimum dalam piksel untuk gambar output. Atur ke 0 untuk tanpa batas. |
 | `MAX_SVG_SIZE_MB` | `50` | SVG terbesar yang diterima sebelum disanitasi, dalam megabyte. `0` berperilaku berbeda di sini dibanding baris-baris di sekitarnya. Nilai itu menghapus batas ukuran pra-parse sepenuhnya, bukan menaikkannya, jadi biarkan yang satu ini tetap diatur. |
 | `MAX_PDF_PAGES` | `0` (tanpa batas) | Jumlah halaman PDF maksimum untuk konversi PDF-ke-gambar. Atur ke 0 untuk tanpa batas. |
+| `MAX_VIDEO_DURATION_S` | `0` (tanpa batas) | Video terpanjang yang diterima tool video, dalam detik. File yang lebih panjang ditolak sebelum diproses, dengan durasi dan batasnya di dalam pesan error. Atur ke 0 untuk tanpa batas. |
+| `MAX_AUDIO_DURATION_S` | `0` (tanpa batas) | Sama, untuk tool audio. |
+| `MAX_VIDEO_BITRATE_KBPS` | `0` (tanpa batas) | Bitrate keseluruhan tertinggi yang diterima tool video, dalam kilobit per detik. Atur ke 0 untuk tanpa batas. |
+| `PREVIEW_TIMEOUT_S` | `300` | Batas waktu untuk meng-encode satu klip pratinjau di browser dari file video atau audio, dalam detik. Pratinjau dokumen memakai `LIBREOFFICE_TIMEOUT_S`. Atur ke 0 untuk tanpa batas. |
+| `LIBREOFFICE_TIMEOUT_S` | `120` | Batas waktu untuk satu konversi LibreOffice (Word, Excel, dan PowerPoint ke PDF, konverter dokumen, dan pratinjau dokumen), dalam detik. Atur ke `0` untuk tanpa batas. |
+| `GIF_BG_MAX_FRAMES` | `150` | Jumlah frame terbanyak yang diterima Remove GIF Background dalam satu animasi. Animasi yang lebih panjang mendapat `400` yang menyebutkan jumlah frame. Atur ke 0 untuk tanpa batas frame; anggaran piksel terpisah tetap berlaku. |
+| `SUBPROCESS_MEMORY_LIMIT_MB` | `0` (nonaktif) | Batas address space, dalam megabyte, untuk setiap proses pembantu berikut: ffmpeg, ffprobe, Ghostscript, qpdf, LibreOffice, pandoc, dan pdfcpu di engine media dan dokumen, ditambah, untuk gambar, exiftool, decoder dan encoder HEIF, JPEG XL, dan JPEG 2000, decoder RAW, dan decoder fallback ffmpeg. ImageMagick tidak dibatasi, karena sudah punya batas memorinya sendiri, begitu pula sidecar AI. Proses yang melampaui batas dihentikan, alih-alih mendorong seluruh container ke out-of-memory killer. Ini membatasi memori virtual, bukan memori resident, jadi atur jauh di atas yang sebenarnya dipakai sebuah proses. Encoder JPEG XL membutuhkan paling banyak: gambar 24 MP membutuhkan sekitar 1,8 GB dan gagal pada 1 GB, dan menambah thread atau CPU tidak banyak mengubahnya. Selama batas ini diatur, encoder HEIF dibatasi pada dua worker thread, yang menurunkan encode 24 MP menjadi sekitar 0,8 GB dengan konsekuensi encode yang lebih lambat. Mulailah dari `2048` dan turunkan hanya setelah menguji file terbesar Anda. Atur ke 0 untuk menonaktifkannya dan mengandalkan batas memori container. |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Field `settings` terbesar yang boleh dibawa permintaan tool, dalam kilobyte, dihitung dalam byte UTF-8. Permintaan yang melebihi batas mendapat `400`. Atur ke 0 untuk tanpa batas. Setting tool yang sebenarnya jauh lebih kecil dari 64 KB, jadi naikkan ini hanya jika klien mengirim setting yang luar biasa besar. |
+| `MAX_SUBTITLE_SIZE_MB` | `1` | File subtitle terbesar (`.srt`, `.vtt`, `.ass`) yang diterima Burn Subtitles dan Embed Subtitles, dalam megabyte. File yang lebih besar mendapat `400` yang menyebutkan ukuran file dan batasnya. Atur ke 0 untuk tanpa batas. File subtitle film berdurasi penuh biasanya jauh di bawah 1 MB. |
+| `MAX_METADATA_TAG_LENGTH` | `10000` | Nilai terpanjang yang ditulis Edit Metadata ke satu tag (artist, description, keywords, dan seterusnya), dalam karakter. Nilai yang lebih panjang mendapat `400` yang menyebutkan tag dan batasnya. Atur ke 0 untuk tanpa batas. Naikkan jika Anda menyimpan caption atau deskripsi panjang. Nilai tag juga harus muat dalam `MAX_SETTINGS_PAYLOAD_KB` dan batas per argumen sistem operasi (128 KB di Linux). |
+
+### Alat AI {#ai-tools}
+
+Variabel ini dibaca oleh Python sidecar. Atur di environment container (atau di `.env` untuk file Compose yang dipublikasikan) lalu restart.
+
+| Variable | Default | Deskripsi |
+|---|---|---|
+| `SNAPOTTER_GPU` | (kosong) | Atur ke `0`, `false`, atau `no` agar semua alat AI tetap berjalan di CPU meskipun ada GPU. Nilai lain, atau dibiarkan kosong, membuat SnapOtter memakai GPU yang terdeteksi. Pakai ini saat GPU kecil kehabisan memori di tengah pekerjaan, atau saat masalah driver membuat proses GPU gagal. Pengaruhnya lebih mungkin terasa di instalasi native dan LXC, yang kini memakai GPU bila pip cuDNN wheel tersedia. Proses di CPU lebih lambat, dan `MAX_CPU_UPSCALE_MP` berlaku untuk upscaling. |
+| `SD15_INPAINT_DIR` | `$MODELS_PATH/sd15-inpainting` | Folder berisi model inpainting Stable Diffusion 1.5 (layout diffusers) yang dipakai Hapus Objek dalam mode kualitas tinggi. Feature bundle `inpaint-hq` menaruhnya di sini, jadi ubah hanya jika Anda menyimpan model di tempat lain. `MODELS_PATH` diatur oleh SnapOtter ke `ai/models` di dalam direktori data. |
+| `SD15_INPAINT_STEPS` | `28` | Langkah denoising per penghapusan. Lebih banyak langkah bisa menambah detail dan memakan waktu secara proporsional. |
+| `SD15_INPAINT_STRENGTH` | `0.95` | Seberapa jauh model boleh melukis ulang area yang di-mask, dari 0 sampai 1. Nilai rendah mempertahankan lebih banyak piksel asli (area itu diisi dulu dari sekitarnya, lalu diperhalus sedikit). Nilai tinggi membiarkan model melukis ulang lebih bebas, dan `1` mengabaikan sekitarnya dan melukis dari noise, sehingga lebih mungkin menciptakan objek baru. |
+| `SD15_INPAINT_GUIDANCE` | `7.0` | Seberapa kuat model mengikuti prompt. Nilai tinggi mengikutinya lebih harfiah; nilai yang sangat tinggi bisa terlihat kasar. |
+| `SD15_INPAINT_PROMPT` | (kosong) | Teks yang menjelaskan apa yang dilukis ke area yang dihapus. Dibiarkan kosong paling baik untuk penghapusan, karena model lalu melanjutkan area sekitarnya. |
+| `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Teks yang menjelaskan apa yang harus dijauhkan dari area yang dihapus. Default mengarahkan model agar tidak melukis objek baru di celah itu. |
+| `SD15_INPAINT_SEED` | `0` | Seed acak. Seed tetap membuat gambar dan mask yang sama terhapus dengan cara yang sama setiap kali. Ubah untuk mendapatkan hasil berbeda. |
 
 ### Engines {#engines}
 
@@ -135,6 +170,14 @@ File Compose yang dipublikasikan meneruskan semuanya dari `.env`, jadi mengaturn
 |---|---|---|
 | `FILE_MAX_AGE_HOURS` | `72` | Berapa lama hasil pemrosesan yang belum disimpan (unggahan mentah dan output tool) disimpan sebelum dihapus otomatis. File yang Anda simpan secara eksplisit ke library Files tidak terpengaruh dan bertahan sampai Anda menghapusnya. |
 | `CLEANUP_INTERVAL_MINUTES` | `60` | Seberapa sering job pembersihan berjalan. |
+| `JOBS_RETENTION_DAYS` | `30` | Jumlah hari catatan job yang selesai (completed, failed, atau canceled) disimpan sebelum penyapuan retensi, yang berjalan setiap 6 jam, menghapusnya. Admin dapat menimpanya di Settings > System. Pengguna dan tim dengan legal hold tetap menyimpannya. Atur ke 0 untuk menyimpannya selamanya. |
+| `AUDIT_RETENTION_DAYS` | `0` (selamanya) | Jumlah hari entri audit log disimpan. Aturan override dan legal hold sama. Tidak ada yang dihapus selama audit logging tahan manipulasi aktif. Atur ke 0 untuk menyimpannya selamanya. |
+
+### Enterprise license {#enterprise-license}
+
+| Variable | Default | Description |
+|---|---|---|
+| `SNAPOTTER_LICENSE_KEY` | (kosong) | License key yang membuka fitur enterprise, seperti SAML, SCIM, dan penyimpanan S3. Dibaca saat startup, jadi restart setelah mengubahnya. Key yang tidak valid atau kedaluwarsa mencatat peringatan dan server berjalan tanpa fitur tersebut. Di container Anda dapat me-mount-nya, lewat `SNAPOTTER_LICENSE_KEY_FILE` (lihat [Docker secrets](/id/guide/security#docker-secrets)). |
 
 ### Appearance {#appearance}
 
@@ -148,8 +191,8 @@ File Compose yang dipublikasikan meneruskan semuanya dari `.env`, jadi mengaturn
 
 | Variable | Default | Description |
 |---|---|---|
-| `PUID` | `999` | Jalankan proses container sebagai UID ini. Atur agar sesuai dengan user host Anda untuk bind mount (`id -u`). |
-| `PGID` | `999` | Jalankan proses container sebagai GID ini. Atur agar sesuai dengan grup host Anda untuk bind mount (`id -g`). |
+| `PUID` | `999` | Jalankan proses container sebagai UID ini. Atur agar sesuai dengan user host Anda untuk bind mount (`id -u`). Memerlukan root filesystem yang dapat ditulis; lihat [panduan keamanan](/id/guide/security#why-read-only-is-not-set). |
+| `PGID` | `999` | Jalankan proses container sebagai GID ini. Atur agar sesuai dengan grup host Anda untuk bind mount (`id -g`). Memerlukan root filesystem yang dapat ditulis; lihat [panduan keamanan](/id/guide/security#why-read-only-is-not-set). |
 
 ## Docker example {#docker-example}
 

@@ -10,6 +10,7 @@ import sharp from "sharp";
 import { z } from "zod";
 import { runPerFrame } from "../../lib/animated-image.js";
 import type { DeepEnhanceSkipReason } from "../../lib/batch-file-notes.js";
+import { clientDisconnectSignal, dropIfClientGone } from "../../lib/client-disconnect-signal.js";
 import { sendInputValidationError } from "../../lib/engine-unavailable.js";
 import { reportError } from "../../lib/error-report.js";
 import { stripInternalPaths } from "../../lib/errors.js";
@@ -22,7 +23,11 @@ import { prepareRouteImage } from "../../lib/image-input-prep.js";
 import { logger } from "../../lib/logger.js";
 import { multipartFailure } from "../../lib/multipart-parts.js";
 import { normalizeOperationalWriteError } from "../../lib/object-storage.js";
-import { outputFormatFor, resolveOutputFormat } from "../../lib/output-format.js";
+import {
+  inputOutputFormat,
+  outputFormatFor,
+  resolveOutputFormat,
+} from "../../lib/output-format.js";
 import { InputValidationError } from "../../modality/contract.js";
 import { engineUnavailable } from "../../modality/image-input.js";
 import { createToolRoute } from "../tool-factory.js";
@@ -222,6 +227,7 @@ export function registerImageEnhancement(app: FastifyInstance) {
   createToolRoute(app, {
     toolId: "image-enhancement",
     settingsSchema,
+    outputFormat: inputOutputFormat,
     process: withImageEncodeContext<EnhancementSettings>(
       "Image enhancement failed",
       (s) => s.mode,
@@ -279,9 +285,11 @@ export function registerImageEnhancement(app: FastifyInstance) {
       try {
         const prepared = await prepareRouteImage(fileBuffer, filename, validation.format, {
           log: request.log,
+          signal: clientDisconnectSignal(reply),
         });
         fileBuffer = prepared.buffer;
       } catch (rawErr) {
+        if (dropIfClientGone(request, reply, rawErr, "image-enhancement")) return reply;
         const err = normalizeOperationalWriteError(rawErr);
         if (err instanceof InputValidationError) {
           return reply.status(400).send({ error: err.message });

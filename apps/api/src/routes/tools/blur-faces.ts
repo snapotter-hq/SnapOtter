@@ -22,6 +22,7 @@ import {
   type ToolJobData,
 } from "../../jobs/types.js";
 import { assertSingleFrameFor } from "../../lib/animated-image.js";
+import { clientDisconnectSignal, dropIfClientGone } from "../../lib/client-disconnect-signal.js";
 import { formatZodErrors, stripInternalPaths } from "../../lib/errors.js";
 import { isToolInstalled } from "../../lib/feature-status.js";
 import { validateImageBuffer } from "../../lib/file-validation.js";
@@ -213,12 +214,13 @@ export function registerBlurFaces(app: FastifyInstance) {
         try {
           const prepared = await prepareRouteImage(fileBuffer, filename, validation.format, {
             log: request.log,
+            signal: clientDisconnectSignal(reply),
             rewriteFilenameToPng: true,
-            rasterizeSvg: true,
           });
           fileBuffer = prepared.buffer;
           filename = prepared.filename;
         } catch (rawErr) {
+          if (dropIfClientGone(request, reply, rawErr, "blur-faces")) return reply;
           const err = normalizeOperationalWriteError(rawErr);
           if (err instanceof InputValidationError) {
             return reply.status(400).send({ error: err.message });
@@ -297,7 +299,7 @@ export function registerBlurFaces(app: FastifyInstance) {
               ? "svg"
               : "png";
         const prepared = await prepareRouteImage(inputBuffer, filename, format, {
-          rasterizeSvg: true,
+          signal: ctx?.signal,
         });
         const orientedBuffer = prepared.buffer;
         const outputFormat = await resolveOutputFormat(inputBuffer, filename);

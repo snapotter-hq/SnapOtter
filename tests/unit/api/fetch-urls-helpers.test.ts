@@ -1615,6 +1615,51 @@ describe("registerFetchUrlsRoute nameOnly image validations (#3263)", () => {
     }
   });
 
+  it("skips decompressSvgz for a comment-padded SVG disguised as .apng and still strips the script (#3910)", async () => {
+    const handler = await getFetchUrlsHandler();
+    const commentPaddedDirtySvg = Buffer.from(
+      `<!-- ${"x".repeat(4500)} --><svg xmlns="http://www.w3.org/2000/svg" width="25" height="20"><script>alert(1)</script><rect width="25" height="20" fill="red"/></svg>`,
+      "utf-8",
+    );
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response(new Uint8Array(commentPaddedDirtySvg), {
+            status: 200,
+            headers: { "Content-Type": "application/octet-stream" },
+          }),
+      ),
+    );
+    const decompressSpy = vi.spyOn(svgSanitize, "decompressSvgz");
+    const { validateImageBuffer: realValidateImageBuffer } = await vi.importActual<
+      typeof import("../../../apps/api/src/lib/file-validation.js")
+    >("../../../apps/api/src/lib/file-validation.js");
+    validateImageBufferMock.mockImplementation(realValidateImageBuffer as never);
+
+    try {
+      putObjectMock.mockClear();
+      const reply = makeReply();
+      await handler(
+        {
+          body: { urls: ["http://1.2.3.4:9999/padded.apng"] },
+          log: { warn: vi.fn(), error: vi.fn() },
+        },
+        reply,
+      );
+      expect(reply.statusCode).toBe(200);
+      expect(decompressSpy).not.toHaveBeenCalled();
+      const stored = (putObjectMock.mock.calls as unknown as Array<[string, Buffer]>).find(
+        ([key]) => key.endsWith("padded.apng"),
+      );
+      const storedText = stored?.[1].toString("utf-8") ?? "";
+      expect(storedText).toContain("<svg");
+      expect(storedText).not.toContain("<script");
+    } finally {
+      decompressSpy.mockRestore();
+    }
+  });
+
   it("sanitizes comment-padded SVGs disguised with .apng, .tga, or .dng extensions and skips the 1x1 probe (#3846)", async () => {
     const sharpMod = (await import("sharp")).default;
     const handler = await getFetchUrlsHandler();
@@ -1717,6 +1762,7 @@ describe("registerFetchUrlsRoute nameOnly image validations (#3263)", () => {
       expect(body.results[1]).toMatchObject({
         success: false,
         error: "SVG exceeds maximum element count of 5000",
+        code: "SVG_TOO_LARGE",
       });
       expect(body.results[2]).toMatchObject({
         success: true,
@@ -1777,6 +1823,7 @@ describe("registerFetchUrlsRoute nameOnly image validations (#3263)", () => {
             success: false,
             url: "http://1.2.3.4:9999/padded-over.tga",
             error: "SVG exceeds maximum element count of 5000",
+            code: "SVG_TOO_LARGE",
           },
         ],
       });
@@ -1838,21 +1885,9 @@ describe("registerFetchUrlsRoute nameOnly image validations (#3263)", () => {
         ["decompressSvgz on .svgz", "decompressSvgz", "/target.svgz", cleanSvgz],
         ["sanitizeSvg on .svg", "sanitizeSvg", "/target.svg", cleanSvg],
         [
-          "decompressSvgz on disguised .apng SVG",
-          "decompressSvgz",
-          "/padded.apng",
-          commentPaddedDirtySvg,
-        ],
-        [
           "sanitizeSvg on disguised .apng SVG",
           "sanitizeSvg",
           "/padded.apng",
-          commentPaddedDirtySvg,
-        ],
-        [
-          "decompressSvgz on disguised .tga SVG",
-          "decompressSvgz",
-          "/padded.tga",
           commentPaddedDirtySvg,
         ],
         ["sanitizeSvg on disguised .tga SVG", "sanitizeSvg", "/padded.tga", commentPaddedDirtySvg],

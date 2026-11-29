@@ -16,6 +16,7 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 
 // ── Isolated DATA_DIR (must be set before any feature-status import) ──
 const testRoot = join(tmpdir(), `snapotter-passport-guard-${randomUUID()}`);
@@ -30,7 +31,6 @@ writeFileSync(installedPath, JSON.stringify({ bundles: {} }), "utf-8");
 
 // ── Dynamic imports (after env is set) ───────────────────────────────
 const { initDispatcher, shutdownDispatcher } = await import("@snapotter/ai");
-const { routeAiLogsToPino } = await import("../../../../apps/api/src/lib/ai-log-sink.js");
 const { invalidateCache } = await import("../../../../apps/api/src/lib/feature-status.js");
 const { fixtures, readFixture } = await import("../../../fixtures/index.js");
 const { buildTestApp, createMultipartPayload, loginAsAdmin } = await import("../../test-server.js");
@@ -65,12 +65,6 @@ async function postAnalyze() {
   });
 }
 
-// The both-bundles case spawns the persistent Python dispatcher, which keeps
-// printing startup lines after the request has already failed. Through the
-// console those reach vitest's RPC channel, and one still in flight at worker
-// shutdown fails the shard with "Closing rpc while onUserConsoleLog was
-// pending" (#5093). Pino writes to stdout directly, as the real server does.
-routeAiLogsToPino();
 // A missing Python reports through console.error, a started one through
 // console.log, so the pin below watches every method aiLog's default uses.
 const consoleSpies = (["log", "warn", "error"] as const).map((method) => vi.spyOn(console, method));
@@ -115,7 +109,7 @@ describe("passport-photo feature guard (#327)", () => {
     // With both bundles marked installed the guard passes; the request then
     // succeeds (200) or fails downstream in the sidecar (422), but never 501.
     expect(res.statusCode).not.toBe(501);
-    expect([200, 422]).toContain(res.statusCode);
+    expectOutcome(res, [200, 422]);
 
     // Wait for the dispatcher to come up or fail so its startup lines have
     // been logged, then check none of them went through the console.

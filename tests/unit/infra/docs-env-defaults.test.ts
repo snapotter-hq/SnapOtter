@@ -140,9 +140,18 @@ function documentedRows(): Row[] {
   const rows: Row[] = [];
   for (const doc of DOCS) {
     for (const line of readFileSync(path.join(ROOT, doc), "utf8").split("\n")) {
-      const match = line.match(/^\|\s*`([A-Z][A-Z0-9_]*)`\s*\|([^|]*)\|(.*)\|\s*$/);
+      // deployment.md links each name to its Configuration row (#5095); a
+      // parser that missed the link form would drop those rows unchecked.
+      const match = line.match(
+        /^\|\s*(?:\[`([A-Z][A-Z0-9_]*)`\]\([^)]*\)|`([A-Z][A-Z0-9_]*)`)\s*\|([^|]*)\|(.*)\|\s*$/,
+      );
       if (match) {
-        rows.push({ doc, name: match[1], defaultCell: match[2], description: match[3] });
+        rows.push({
+          doc,
+          name: match[1] ?? match[2],
+          defaultCell: match[3],
+          description: match[4],
+        });
       }
     }
   }
@@ -202,20 +211,12 @@ describe("guide env-var tables", () => {
   it.each(ROWS.filter((r) => SCHEMA.get(r.name)?.enum))(
     "$doc $name only offers values its enum accepts",
     ({ name, defaultCell, description }) => {
-      const declared = SCHEMA.get(name);
-      const members = declared?.enum ?? [];
+      const members = SCHEMA.get(name)?.enum ?? [];
       const shown = [...defaultCell.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
-      if (declared?.default === undefined && declared?.unresolvedDefault === undefined) {
-        // An optional enum (no .default) has no default to show, and its cell
-        // must say so rather than name a member (SNAPOTTER_ANALYTICS_DEFAULT, #4910).
-        expect(shown).toEqual([]);
-        expect(defaultCell.trim()).toBe("(unset)");
-      } else {
-        // A strict enum has exactly one default and it has to be spelled out;
-        // "-" or prose in this cell is how the SKIP_MUST_CHANGE_PASSWORD bug read.
-        expect(shown).toHaveLength(1);
-        expect(members).toContain(shown[0]);
-      }
+      // A strict enum has exactly one default and it has to be spelled out;
+      // "-" or prose in this cell is how the SKIP_MUST_CHANGE_PASSWORD bug read.
+      expect(shown).toHaveLength(1);
+      expect(members).toContain(shown[0]);
       expect(valueTokens(description).filter((t) => !members.includes(t))).toEqual([]);
     },
   );

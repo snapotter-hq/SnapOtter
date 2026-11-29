@@ -174,12 +174,6 @@ export const zhTW: TranslationKeys = {
     discoverySourceLabel: "您是如何得知我們的?",
     optionalHint: "(選填)",
     continueLabel: "繼續",
-    analyticsConsentTitle: "要傳送匿名使用統計和當機報告嗎?",
-    analyticsConsentBody: "您的檔案永遠不會被傳送。您之後可以在設定中變更此選項。",
-    analyticsConsentLearnMore: "查看傳送哪些內容",
-    analyticsConsentYes: "傳送",
-    analyticsConsentNo: "不傳送",
-    analyticsConsentSaveFailed: "無法儲存您的選擇，請再試一次。",
   },
   categories: {
     essentials: "基本工具",
@@ -522,6 +516,10 @@ export const zhTW: TranslationKeys = {
     "optimize-for-web": {
       name: "網頁最佳化",
       description: "透過格式轉換、品質控制和即時預覽來最佳化網頁影像",
+    },
+    "optimize-svg": {
+      name: "SVG 最佳化",
+      description: "使用 svgo 壓縮 SVG 程式碼，結果仍保留為向量 SVG",
     },
     "strip-metadata": {
       name: "移除影像中繼資料",
@@ -1036,7 +1034,7 @@ export const zhTW: TranslationKeys = {
     },
     "crop-pdf": {
       name: "裁切 PDF",
-      description: "以統一邊距裁切所有頁面",
+      description: "依邊距或區域裁切頁面",
     },
     "resize-pdf-pages": {
       name: "調整 PDF 頁面尺寸",
@@ -1437,6 +1435,16 @@ export const zhTW: TranslationKeys = {
       larger: "增大了{percent}%",
       submit: "處理並下載",
       submitBatch: "處理並下載（{count}個檔案）",
+      progressLabel: "最佳化中",
+    },
+    "optimize-svg": {
+      precision: "小數精度",
+      precisionHint: "座標中保留的小數位數。位數越少，檔案越小。",
+      removeMetadata: "移除註解和中繼資料",
+      multipass: "執行多輪最佳化",
+      pretty: "格式化輸出",
+      submit: "最佳化 SVG",
+      submitBatch: "最佳化 SVG（{count}個檔案）",
       progressLabel: "最佳化中",
     },
     "strip-metadata": {
@@ -2418,6 +2426,11 @@ export const zhTW: TranslationKeys = {
       progressLabel: "正在加入文字覆疊",
       download: "下載",
       defaultText: "在此輸入文字",
+      previewImage: "圖片預覽",
+      boxLabel: "文字方塊。拖曳即可移動，也可以使用方向鍵。",
+      dragHint: "拖曳方框來放置文字。方框只是大略位置，下載的檔案由伺服器算繪。",
+      batchPositionHint:
+        "「上方」和「下方」會分別套用到每個檔案，所以不會顯示可拖曳的方框。選擇「自訂」即可讓方框重新出現。",
     },
     compose: {
       screen: "螢幕",
@@ -3281,7 +3294,7 @@ export const zhTW: TranslationKeys = {
       windowTooShort: "開始和結束之間至少要留 0.1 秒",
       start: "開始",
       end: "結束",
-      precise: "逐幀精準（重新編碼）",
+      precise: "精準結束幀（重新編碼整個片段）",
       submit: "修剪",
       submitBatch: "修剪（{count} 個檔案）",
       progressLabel: "正在修剪",
@@ -3812,6 +3825,19 @@ export const zhTW: TranslationKeys = {
     },
     "crop-pdf": {
       margin: "邊距（點）",
+      mode: "裁切方式",
+      modeUniform: "四邊相同邊距",
+      modeSides: "每邊個別邊距",
+      modeRegion: "區域",
+      top: "上（點）",
+      right: "右（點）",
+      bottom: "下（點）",
+      left: "左（點）",
+      x: "距左側（點）",
+      y: "距頂部（點）",
+      width: "寬度（點）",
+      height: "高度（點）",
+      regionHint: "從每頁左上角開始測量。4x6 英吋標籤為 288 x 432 點。",
       submit: "裁剪",
       submitBatch: "裁剪（{count} 個檔案）",
       progressLabel: "正在裁剪",
@@ -3960,6 +3986,9 @@ export const zhTW: TranslationKeys = {
       stripAll: "移除文件中繼資料",
       stripAllHint:
         "在寫入下方欄位之前，清除日期、Creator、Producer、自訂欄位和 XMP。PDF/A 檔案將不再符合規範。",
+      removeAttachments: "同時移除附件",
+      removeAttachmentsHint:
+        "刪除內嵌檔案和檔案附件註解。電子發票（ZUGFeRD、Factur-X）和 PDF/A-3 檔案將遺失其附加資料。",
       title: "標題",
       author: "作者",
       subject: "主旨",
@@ -4164,6 +4193,7 @@ export const zhTW: TranslationKeys = {
     applyAndDownload: "套用並下載",
     andMore: "及其他 {count} 個",
     importFromFiles: "從檔案庫匯入",
+    installedReady: "{tool} 已就緒。拖放檔案即可開始。",
     saveToFiles: "儲存至檔案庫",
     savedToFiles: "已儲存至檔案庫",
     resultExpired: "此結果已過期。請重新執行該工具。",
@@ -4947,7 +4977,8 @@ export const zhTW: TranslationKeys = {
     },
     privacy: {
       title: "隱私",
-      description: "匿名產品分析有助於改進 SnapOtter。此功能由管理員為整個實例統一設定。",
+      description:
+        "匿名產品分析有助於改進 SnapOtter。此功能預設開啟，並由管理員為整個實例統一設定。",
       analyticsLabel: "匿名產品分析",
       analyticsDescription:
         "分享匿名使用資料（執行了哪些工具、時長、錯誤代碼）與當機報告。不含 IP 位址，不含帳戶身分。我們絕不收集您的檔案名稱、檔案內容、OCR 輸出、影像中繼資料或文件文字。關閉此項即可停止上述所有收集。",
@@ -5267,6 +5298,7 @@ export const zhTW: TranslationKeys = {
       description: "管理用於進階檔案處理的AI模型套件。",
       installAll: "全部安裝",
       diskUsage: "磁碟使用量：{size}",
+      readyTools: "立即試用：",
       statusStale: "無法重新整理功能包狀態，下方清單可能已過時。",
       sizeOnDisk: "佔用磁碟 {size}",
       installed: "已安裝",
@@ -5738,6 +5770,8 @@ export const zhTW: TranslationKeys = {
       TOO_MANY_FRAMES: "此檔案的影格數過多，無法處理。",
       FEATURE_INSTALL_BUSY: "安裝正在更新 AI 環境，目前無法停止。很快就會完成。",
       MULTI_FRAME_UNSUPPORTED: "此工具一次只能編輯一張圖片。請先將各頁或各影格拆分為單獨的圖片。",
+      SVG_TOO_LARGE: "此 SVG 過大或過於複雜，無法處理。",
+      SVG_ENCODING_UNSUPPORTED: "此 SVG 必須使用 UTF-8 編碼。請另存為 UTF-8 後再試一次。",
       CANCELED: "操作已取消。",
       PAGE_OUT_OF_RANGE: "此頁碼範圍包含這份 PDF 沒有的頁面。",
       INVALID_PAGE_RANGE: "此頁碼範圍無效。請使用像 1-3,5 這樣的頁碼。",
@@ -5746,6 +5780,7 @@ export const zhTW: TranslationKeys = {
       DOCUMENT_UNREADABLE: "無法開啟此文件。它可能已損壞、受密碼保護，或不是其副檔名所表示的格式。",
       PDF_DAMAGED: "此 PDF 已損壞。請先用修復 PDF 工具處理，然後再試一次。",
       PDF_PASSWORD_PROTECTED: "此 PDF 受密碼保護。請先用解鎖 PDF 工具解鎖，然後再試一次。",
+      SVG_TOO_COMPLEX: "此 SVG 算繪時間過長。請簡化其濾鏡或重複的圖形後再試一次。",
       IMAGE_TOO_LARGE: "此圖片太大，無法處理。請縮小尺寸後再試一次。",
       RESULT_TOO_LARGE: "這些設定產生的結果太大。請使用較小的圖片，或使用能產生較小結果的設定。",
       NO_AUDIO_TRACK: "此檔案沒有音軌。請選擇包含音訊的檔案後再試一次。",
