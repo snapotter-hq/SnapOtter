@@ -14,14 +14,18 @@ import { expect } from "vitest";
  */
 export interface OutcomeResponse {
   statusCode: number;
-  rawPayload: Buffer | Uint8Array | string;
+  /** A Fastify inject response carries the bytes here. */
+  rawPayload?: Buffer | Uint8Array | string;
+  /** A response settled off the job queue (settle-job.ts) carries only the body text. */
+  body?: string;
 }
 
 const ACTIVE_CONTENT =
   /<script|<foreignobject|<iframe|<embed|<object|\son[a-z]+\s*=|javascript:|vbscript:|data:text\/html/i;
 
 function bodyOf(res: OutcomeResponse): Buffer {
-  const payload = res.rawPayload;
+  const payload = res.rawPayload ?? res.body;
+  if (payload === undefined) throw new Error(`${res.statusCode} response carries no body`);
   return typeof payload === "string" ? Buffer.from(payload, "utf8") : Buffer.from(payload);
 }
 
