@@ -1,8 +1,8 @@
 ---
 description: "Triển khai SnapOtter lên môi trường production bằng Docker. Yêu cầu phần cứng, thiết lập GPU và cấu hình reverse proxy cho Nginx, Traefik và Cloudflare."
-i18n_source_hash: 6191a6b1687f
+i18n_source_hash: b4fd8a101a4c
 i18n_provenance: machine
-i18n_output_hash: 1218523dc0e8
+i18n_output_hash: 06f557bffd42
 i18n_hash_version: 2
 ---
 
@@ -490,6 +490,51 @@ Các thư mục ghi được của image thuộc nhóm GID 0 và có quyền ghi
   ```
 
 Lỗi khi khởi động nêu chính xác UID cần dùng, nên cách nhanh nhất là khởi động ứng dụng một lần, đọc thông báo, rồi `chown` (hoặc điều chỉnh người dùng) cho phù hợp.
+
+### Podman và SELinux {#podman-selinux}
+
+Các bước này đã được kiểm thử với Podman 6.1 chế độ rootless và podman-compose 1.6 trên Fedora 45 với SELinux ở chế độ enforcing.
+
+Các tệp Compose trong tài liệu này chạy nguyên trạng với `podman compose up -d` (hoặc `podman-compose up -d`). Hãy ghi image kèm registry, `docker.io/snapotter/snapotter:latest`, để Podman không phải phân giải tên ngắn.
+
+**Named volume** không cần thay đổi gì. Podman tự gắn nhãn SELinux cho chúng.
+
+**Bind mount** cần `:Z` ở từng mục. Nếu thiếu, SELinux chặn container ghi vào thư mục, và container khởi động lại liên tục trong một vòng lặp, ghi nhật ký `mkdir: cannot create directory '/data/ai': Permission denied`. `:Z` gắn lại nhãn cho thư mục chỉ dành cho container này. Thay vào đó hãy dùng `:z` chữ thường nếu một container khác cần dùng chung cùng thư mục. Chỉ trỏ chúng vào thư mục được tạo riêng cho SnapOtter, không bao giờ trỏ vào thư mục home hay đường dẫn hệ thống, vì Podman sẽ thay đổi nhãn SELinux của nó.
+
+```yaml
+services:
+  snapotter:
+    image: docker.io/snapotter/snapotter:latest
+    container_name: SnapOtter
+    ports:
+      - "1349:1349"
+    volumes:
+      - ./data:/data:Z
+      - ./workspace:/tmp/workspace:Z
+    environment:
+      - DEFAULT_USERNAME=admin
+      - DEFAULT_PASSWORD=admin
+    restart: unless-stopped
+```
+
+**Quyền sở hữu tệp.** Podman rootless ánh xạ các người dùng của container vào dải ID phụ của bạn, nên các tệp SnapOtter ghi vào bind mount hiển thị trên máy chủ với chủ sở hữu là một số lớn như `525286`, chứ không phải bạn. Chỉ đặt `PUID`/`PGID` thì không thay đổi được điều đó. Bạn vẫn có thể liệt kê hoặc xóa chúng thông qua cùng cơ chế ánh xạ:
+
+```bash
+podman unshare ls -l data
+podman unshare rm -rf data
+```
+
+Để các tệp thuộc quyền sở hữu của chính người dùng bạn, hãy ánh xạ UID của bạn vào container, giữ entrypoint khởi động bằng root để nó thiết lập các volume, và truyền ID của bạn:
+
+```yaml
+    userns_mode: keep-id
+    user: "0:0"
+    environment:
+      - PUID=1000    # your UID (run: id -u)
+      - PGID=1000    # your GID (run: id -g)
+```
+
+Nếu UID của bạn không phải 1000 nhưng GID thì có, `PGID` vẫn chưa được áp dụng ([#5392](https://github.com/snapotter-hq/SnapOtter/issues/5392)).
 
 ## Biến môi trường {#environment-variables}
 

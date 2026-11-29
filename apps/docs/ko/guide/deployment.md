@@ -1,8 +1,8 @@
 ---
 description: "Docker로 SnapOtter를 프로덕션에 배포합니다. 하드웨어 요구 사항, GPU 설정, Nginx, Traefik, Cloudflare용 리버스 프록시 설정을 다룹니다."
-i18n_source_hash: 6191a6b1687f
+i18n_source_hash: b4fd8a101a4c
 i18n_provenance: machine
-i18n_output_hash: 6dd5b9373730
+i18n_output_hash: f210a54684e4
 i18n_hash_version: 2
 ---
 
@@ -490,6 +490,51 @@ securityContext:
   ```
 
 시작 오류에 사용할 정확한 UID가 표시되므로, 앱을 한 번 시작해서 메시지를 읽은 다음 그에 맞게 `chown`(또는 사용자를 조정)하는 것이 가장 빠릅니다.
+
+### Podman과 SELinux {#podman-selinux}
+
+이 절차는 SELinux가 enforcing 상태인 Fedora 45에서 rootless Podman 6.1과 podman-compose 1.6으로 테스트했습니다.
+
+이 문서의 Compose 파일은 `podman compose up -d`(또는 `podman-compose up -d`)로 그대로 실행됩니다. Podman이 짧은 이름을 해석하지 않아도 되도록 이미지는 레지스트리를 포함해 `docker.io/snapotter/snapotter:latest`처럼 쓰세요.
+
+**명명된 볼륨**은 변경할 필요가 없습니다. Podman이 SELinux용 레이블을 직접 지정합니다.
+
+**바인드 마운트**에는 각각 `:Z` 옵션이 필요합니다. 없으면 SELinux가 컨테이너의 디렉터리 쓰기를 막아, 컨테이너가 로그에 `mkdir: cannot create directory '/data/ai': Permission denied` 오류를 남기며 계속 재시작합니다. `:Z` 옵션은 이 컨테이너 전용으로 디렉터리의 레이블을 다시 지정합니다. 다른 컨테이너가 같은 디렉터리를 공유해야 한다면 소문자 `:z` 옵션을 대신 사용하세요. 어느 쪽이든 SnapOtter용으로 만든 디렉터리에만 지정하고, 홈 디렉터리나 시스템 경로에는 절대 지정하지 마세요. Podman이 해당 경로의 SELinux 레이블을 바꾸기 때문입니다.
+
+```yaml
+services:
+  snapotter:
+    image: docker.io/snapotter/snapotter:latest
+    container_name: SnapOtter
+    ports:
+      - "1349:1349"
+    volumes:
+      - ./data:/data:Z
+      - ./workspace:/tmp/workspace:Z
+    environment:
+      - DEFAULT_USERNAME=admin
+      - DEFAULT_PASSWORD=admin
+    restart: unless-stopped
+```
+
+**파일 소유권.** rootless Podman은 컨테이너의 사용자를 사용자의 하위 ID 범위에 매핑하므로, SnapOtter가 바인드 마운트에 쓴 파일은 호스트에서 본인이 아니라 `525286` 같은 큰 숫자가 소유한 것으로 표시됩니다. `PUID`/`PGID`만 설정해서는 이 점이 바뀌지 않습니다. 같은 매핑을 통해 파일을 나열하거나 삭제할 수는 있습니다.
+
+```bash
+podman unshare ls -l data
+podman unshare rm -rf data
+```
+
+파일을 본인 사용자 소유로 하려면 UID를 컨테이너에 매핑하고, 볼륨을 설정할 수 있도록 엔트리포인트는 계속 root로 시작하게 둔 채 본인의 ID를 전달하세요.
+
+```yaml
+    userns_mode: keep-id
+    user: "0:0"
+    environment:
+      - PUID=1000    # your UID (run: id -u)
+      - PGID=1000    # your GID (run: id -g)
+```
+
+UID는 1000이 아니고 GID가 1000이라면 `PGID` 설정은 아직 적용되지 않습니다([#5392](https://github.com/snapotter-hq/SnapOtter/issues/5392)).
 
 ## 환경 변수 {#environment-variables}
 

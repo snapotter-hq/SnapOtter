@@ -1,8 +1,8 @@
 ---
 description: "Розгортання SnapOtter у продакшені з Docker. Вимоги до апаратного забезпечення, налаштування GPU та конфігурації зворотного проксі для Nginx, Traefik і Cloudflare."
-i18n_source_hash: 6191a6b1687f
+i18n_source_hash: b4fd8a101a4c
 i18n_provenance: machine
-i18n_output_hash: 3aa90ff51048
+i18n_output_hash: 1e60d880dd9d
 i18n_hash_version: 2
 ---
 
@@ -490,6 +490,51 @@ securityContext:
   ```
 
 Помилка запуску називає точний UID, який слід використати, тож найшвидший шлях: запустити застосунок один раз, прочитати повідомлення, а потім `chown` (або відповідно змінити користувача).
+
+### Podman і SELinux {#podman-selinux}
+
+Ці кроки перевірено з rootless Podman 6.1 і podman-compose 1.6 на Fedora 45 з SELinux у режимі enforcing.
+
+Файли Compose з цієї документації працюють без змін із `podman compose up -d` (або `podman-compose up -d`). Вказуйте образ разом із реєстром, `docker.io/snapotter/snapotter:latest`, щоб Podman не доводилося розв'язувати коротку назву.
+
+**Іменовані томи** не потребують змін. Podman сам позначає їх мітками SELinux.
+
+**Bind mounts** потребують `:Z` на кожному з них. Без цього SELinux не дозволяє контейнеру записувати в каталог, і він перезапускається в циклі, виводячи в журнал `mkdir: cannot create directory '/data/ai': Permission denied`. `:Z` перепозначає каталог лише для цього контейнера. Натомість використовуйте `:z` з малою літерою, якщо той самий каталог має бути спільним з іншим контейнером. Вказуйте будь-який із цих варіантів лише на каталог, створений для SnapOtter, ніколи на домашній каталог чи системний шлях, бо Podman змінює його мітку SELinux.
+
+```yaml
+services:
+  snapotter:
+    image: docker.io/snapotter/snapotter:latest
+    container_name: SnapOtter
+    ports:
+      - "1349:1349"
+    volumes:
+      - ./data:/data:Z
+      - ./workspace:/tmp/workspace:Z
+    environment:
+      - DEFAULT_USERNAME=admin
+      - DEFAULT_PASSWORD=admin
+    restart: unless-stopped
+```
+
+**Власники файлів.** Rootless Podman відображає користувачів контейнера на ваш діапазон підлеглих ID, тому файли, які SnapOtter записує в bind mount, на хості належать користувачеві з великим номером, як-от `525286`, а не вам. Саме лише задання `PUID`/`PGID` цього не змінює. Переглядати або видаляти їх можна через те саме відображення:
+
+```bash
+podman unshare ls -l data
+podman unshare rm -rf data
+```
+
+Щоб файли належали вашому користувачу, відобразіть свій UID у контейнер, залиште точку входу запускатися від root, щоб вона могла налаштувати томи, і передайте свої ID:
+
+```yaml
+    userns_mode: keep-id
+    user: "0:0"
+    environment:
+      - PUID=1000    # your UID (run: id -u)
+      - PGID=1000    # your GID (run: id -g)
+```
+
+Якщо ваш UID не дорівнює 1000, а GID дорівнює, `PGID` ще не застосовується ([#5392](https://github.com/snapotter-hq/SnapOtter/issues/5392)).
 
 ## Змінні середовища {#environment-variables}
 

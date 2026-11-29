@@ -1,8 +1,8 @@
 ---
 description: "使用 Docker 将 SnapOtter 部署到生产环境。包含硬件要求、GPU 设置，以及 Nginx、Traefik 和 Cloudflare 的反向代理配置。"
-i18n_source_hash: 6191a6b1687f
+i18n_source_hash: b4fd8a101a4c
 i18n_provenance: machine
-i18n_output_hash: a61d2d5d6bc1
+i18n_output_hash: c02b4b0b3721
 i18n_hash_version: 2
 ---
 
@@ -490,6 +490,51 @@ securityContext:
   ```
 
 启动错误会指明要使用的确切 UID，因此最快的做法是先启动一次应用，阅读该消息，然后相应地执行 `chown`（或调整用户）。
+
+### Podman 与 SELinux {#podman-selinux}
+
+以下步骤已在启用 SELinux enforcing 的 Fedora 45 上，使用无根（rootless）Podman 6.1 和 podman-compose 1.6 测试通过。
+
+这些文档中的 Compose 文件可以直接配合 `podman compose up -d`（或 `podman-compose up -d`）运行。请写出带镜像仓库的完整镜像名 `docker.io/snapotter/snapotter:latest`，这样 Podman 就不必解析短名称。
+
+**命名卷**无需任何修改。Podman 会自行为它们设置 SELinux 标签。
+
+**绑定挂载**需要在每一个挂载上添加 `:Z`。否则 SELinux 会阻止容器写入该目录，容器会反复重启并不断记录 `mkdir: cannot create directory '/data/ai': Permission denied`。`:Z` 只会为这个容器重新标记该目录。如果还有其他容器需要共用同一个目录，请改用小写的 `:z`。两者都只能指向专为 SnapOtter 创建的目录，绝不要指向你的主目录或系统路径，因为 Podman 会修改其 SELinux 标签。
+
+```yaml
+services:
+  snapotter:
+    image: docker.io/snapotter/snapotter:latest
+    container_name: SnapOtter
+    ports:
+      - "1349:1349"
+    volumes:
+      - ./data:/data:Z
+      - ./workspace:/tmp/workspace:Z
+    environment:
+      - DEFAULT_USERNAME=admin
+      - DEFAULT_PASSWORD=admin
+    restart: unless-stopped
+```
+
+**文件所有权。** 无根 Podman 会把容器内的用户映射到你的从属 ID 范围，因此 SnapOtter 写入绑定挂载的文件在宿主机上会显示为归某个很大的数字（例如 `525286`）所有，而不是归你所有。仅设置 `PUID`/`PGID` 并不能改变这一点。你仍然可以通过同样的映射列出或删除这些文件：
+
+```bash
+podman unshare ls -l data
+podman unshare rm -rf data
+```
+
+若要让文件归你自己的用户所有，请把你的 UID 映射到容器中，让入口脚本仍以 root 启动以便设置卷，并传入你的 ID：
+
+```yaml
+    userns_mode: keep-id
+    user: "0:0"
+    environment:
+      - PUID=1000    # your UID (run: id -u)
+      - PGID=1000    # your GID (run: id -g)
+```
+
+如果你的 UID 不是 1000 而 GID 是 1000，则 `PGID` 尚未生效（[#5392](https://github.com/snapotter-hq/SnapOtter/issues/5392)）。
 
 ## 环境变量 {#environment-variables}
 

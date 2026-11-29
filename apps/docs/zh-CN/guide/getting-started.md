@@ -1,8 +1,8 @@
 ---
 description: "使用 Docker 一条命令安装 SnapOtter，登录并打开你的第一个工具。涵盖 GPU 加速、小型机器、Docker Compose 以及从源码构建。"
-i18n_source_hash: b40014f9f1a3
+i18n_source_hash: c3c096b45015
 i18n_provenance: machine
-i18n_output_hash: c63c1d13d30f
+i18n_output_hash: 3df90ddef271
 i18n_hash_version: 2
 ---
 
@@ -85,6 +85,8 @@ volumes:
 ```
 
 与 `docker run` 命令一样，这适合试用 SnapOtter 和小型安装。[配置](/zh-CN/guide/configuration)中的所有设置都放在 `environment` 下。
+
+在启用 SELinux 的 Podman 上，请参阅 [Podman 与 SELinux](/zh-CN/guide/deployment#podman-selinux)。
 
 ### Docker Compose（生产环境） {#docker-compose}
 
@@ -199,4 +201,4 @@ SnapOtter 可在移动浏览器中使用，你也可以将其安装为应用。�
 
 有一点需要注意：浏览器只会在 HTTPS 下提供安装提示。局域网中的普通 HTTP 地址在浏览器标签页中仍然可以正常使用；若要真正安装，请把实例放在带证书的反向代理之后（参阅[部署指南](/zh-CN/guide/deployment)）。
 
-在手机和平板电脑上，图像工具会在上传按钮旁边显示 **拍照** 按钮。拍下一张收据或白板，它会直接进入该工具。
+在手机和平板上，图像工具会在上传按钮旁显示一个**拍照**按钮。拍下一张收据或白板，它会直接进入该工具。

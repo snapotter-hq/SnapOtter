@@ -1,8 +1,8 @@
 ---
 description: "Implante o SnapOtter em produção com Docker. Requisitos de hardware, configuração de GPU e configurações de proxy reverso para Nginx, Traefik e Cloudflare."
-i18n_source_hash: 6191a6b1687f
+i18n_source_hash: b4fd8a101a4c
 i18n_provenance: machine
-i18n_output_hash: d6f6d877b46a
+i18n_output_hash: 7e499ba984f9
 i18n_hash_version: 2
 ---
 
@@ -490,6 +490,51 @@ Os diretórios graváveis da imagem pertencem ao grupo GID 0 e têm permissão d
   ```
 
 O erro de inicialização indica o UID exato a usar, então o caminho mais rápido é iniciar o app uma vez, ler a mensagem e então `chown` (ou ajustar o usuário) de acordo.
+
+### Podman e SELinux {#podman-selinux}
+
+Estes passos foram testados com Podman 6.1 sem root (rootless) e podman-compose 1.6 no Fedora 45 com o SELinux em modo enforcing.
+
+Os arquivos Compose desta documentação funcionam como estão com `podman compose up -d` (ou `podman-compose up -d`). Escreva a imagem com o registro, `docker.io/snapotter/snapotter:latest`, para que o Podman não precise resolver um nome curto.
+
+**Volumes nomeados** não exigem nenhuma alteração. O próprio Podman os rotula para o SELinux.
+
+**Bind mounts** exigem `:Z` em cada um. Sem isso, o SELinux impede o contêiner de gravar no diretório, e ele reinicia em loop registrando `mkdir: cannot create directory '/data/ai': Permission denied`. `:Z` rerrotula o diretório somente para este contêiner. Use `:z` em minúsculas se outro contêiner precisar compartilhar o mesmo diretório. Aponte qualquer um dos dois somente para um diretório criado para o SnapOtter, nunca para o seu diretório pessoal ou um caminho do sistema, porque o Podman altera o rótulo SELinux dele.
+
+```yaml
+services:
+  snapotter:
+    image: docker.io/snapotter/snapotter:latest
+    container_name: SnapOtter
+    ports:
+      - "1349:1349"
+    volumes:
+      - ./data:/data:Z
+      - ./workspace:/tmp/workspace:Z
+    environment:
+      - DEFAULT_USERNAME=admin
+      - DEFAULT_PASSWORD=admin
+    restart: unless-stopped
+```
+
+**Propriedade dos arquivos.** O Podman sem root mapeia os usuários do contêiner para o seu intervalo de IDs subordinados, então os arquivos que o SnapOtter grava em um bind mount aparecem no host pertencendo a um número alto, como `525286`, e não a você. Definir `PUID`/`PGID` sozinho não muda isso. Você ainda pode listá-los ou removê-los por meio do mesmo mapeamento:
+
+```bash
+podman unshare ls -l data
+podman unshare rm -rf data
+```
+
+Para que os arquivos pertençam ao seu próprio usuário, mapeie o seu UID para dentro do contêiner, mantenha o entrypoint iniciando como root para que ele consiga configurar os volumes e passe os seus IDs:
+
+```yaml
+    userns_mode: keep-id
+    user: "0:0"
+    environment:
+      - PUID=1000    # your UID (run: id -u)
+      - PGID=1000    # your GID (run: id -g)
+```
+
+Se o seu UID não for 1000 mas o seu GID for, `PGID` ainda não é aplicado ([#5392](https://github.com/snapotter-hq/SnapOtter/issues/5392)).
 
 ## Variáveis de ambiente {#environment-variables}
 

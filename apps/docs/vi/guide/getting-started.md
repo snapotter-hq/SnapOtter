@@ -1,8 +1,8 @@
 ---
 description: "Cài đặt SnapOtter bằng Docker chỉ với một lệnh, đăng nhập và mở công cụ đầu tiên. Bao gồm tăng tốc GPU, máy cấu hình thấp, Docker Compose và build từ mã nguồn."
-i18n_source_hash: b40014f9f1a3
+i18n_source_hash: c3c096b45015
 i18n_provenance: machine
-i18n_output_hash: 7ad5000cfb1c
+i18n_output_hash: 91815b4eb693
 i18n_hash_version: 2
 ---
 
@@ -85,6 +85,8 @@ volumes:
 ```
 
 Giống lệnh `docker run`, cách này dành cho việc thử SnapOtter và các bản cài đặt nhỏ. Mọi cài đặt trong [Cấu hình](/vi/guide/configuration) đều đặt dưới `environment`.
+
+Với Podman và SELinux, hãy xem [Podman và SELinux](/vi/guide/deployment#podman-selinux).
 
 ### Docker Compose (production) {#docker-compose}
 

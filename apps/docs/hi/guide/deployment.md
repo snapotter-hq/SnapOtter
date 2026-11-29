@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter को Docker के साथ प्रोडक्शन में डिप्लॉय करें। हार्डवेयर आवश्यकताएँ, GPU सेटअप, और Nginx, Traefik तथा Cloudflare के लिए रिवर्स प्रॉक्सी कॉन्फ़िग।"
-i18n_source_hash: 6191a6b1687f
+i18n_source_hash: b4fd8a101a4c
 i18n_provenance: machine
-i18n_output_hash: 8f31ef0f3051
+i18n_output_hash: d23d65452683
 i18n_hash_version: 2
 ---
 
@@ -490,6 +490,51 @@ securityContext:
   ```
 
 स्टार्टअप त्रुटि उपयोग करने के लिए सटीक UID बताती है, इसलिए सबसे तेज़ रास्ता ऐप को एक बार शुरू करना, संदेश पढ़ना, और फिर उसी के अनुसार `chown` (या उपयोगकर्ता समायोजित) करना है।
+
+### Podman और SELinux {#podman-selinux}
+
+ये चरण SELinux enforcing मोड वाले Fedora 45 पर rootless Podman 6.1 और podman-compose 1.6 के साथ परखे गए हैं।
+
+इन दस्तावेज़ों की Compose फ़ाइलें `podman compose up -d` (या `podman-compose up -d`) के साथ जैसी हैं वैसी ही चलती हैं। इमेज को उसके registry के साथ लिखें, `docker.io/snapotter/snapotter:latest`, ताकि Podman को कोई short name resolve न करना पड़े।
+
+**Named volumes** में किसी बदलाव की ज़रूरत नहीं है। Podman उन्हें SELinux के लिए ख़ुद लेबल कर देता है।
+
+**Bind mounts** में हर एक पर `:Z` लगाना ज़रूरी है। इसके बिना SELinux कंटेनर को डायरेक्टरी में लिखने से रोक देता है, और कंटेनर `mkdir: cannot create directory '/data/ai': Permission denied` लॉग करते हुए बार-बार रीस्टार्ट होता रहता है। `:Z` डायरेक्टरी को केवल इसी कंटेनर के लिए रीलेबल करता है। यदि वही डायरेक्टरी किसी दूसरे कंटेनर को भी साझा करनी है, तो इसकी जगह लोअरकेस `:z` का उपयोग करें। दोनों में से किसी को भी केवल SnapOtter के लिए बनाई गई डायरेक्टरी पर ही लगाएँ, अपनी होम डायरेक्टरी या किसी सिस्टम पथ पर कभी नहीं, क्योंकि Podman उसका SELinux लेबल बदल देता है।
+
+```yaml
+services:
+  snapotter:
+    image: docker.io/snapotter/snapotter:latest
+    container_name: SnapOtter
+    ports:
+      - "1349:1349"
+    volumes:
+      - ./data:/data:Z
+      - ./workspace:/tmp/workspace:Z
+    environment:
+      - DEFAULT_USERNAME=admin
+      - DEFAULT_PASSWORD=admin
+    restart: unless-stopped
+```
+
+**फ़ाइल स्वामित्व।** Rootless Podman कंटेनर के उपयोगकर्ताओं को आपकी subordinate ID रेंज में मैप करता है, इसलिए SnapOtter जो फ़ाइलें bind mount में लिखता है वे होस्ट पर आपके नहीं, बल्कि `525286` जैसी किसी बड़ी संख्या के स्वामित्व में दिखती हैं। केवल `PUID`/`PGID` सेट करने से यह नहीं बदलता। आप फिर भी उसी मैपिंग के ज़रिए उन्हें सूचीबद्ध या हटा सकते हैं:
+
+```bash
+podman unshare ls -l data
+podman unshare rm -rf data
+```
+
+फ़ाइलें आपके अपने उपयोगकर्ता के स्वामित्व में रखने के लिए, अपना UID कंटेनर में मैप करें, एंट्रीपॉइंट को root के रूप में ही शुरू होने दें ताकि वह वॉल्यूम सेट कर सके, और अपनी ID पास करें:
+
+```yaml
+    userns_mode: keep-id
+    user: "0:0"
+    environment:
+      - PUID=1000    # your UID (run: id -u)
+      - PGID=1000    # your GID (run: id -g)
+```
+
+यदि आपका UID 1000 नहीं है लेकिन GID 1000 है, तो `PGID` अभी लागू नहीं होता ([#5392](https://github.com/snapotter-hq/SnapOtter/issues/5392))।
 
 ## एनवायरनमेंट वेरिएबल {#environment-variables}
 

@@ -1,8 +1,8 @@
 ---
 description: "ثبّت SnapOtter باستخدام Docker بأمر واحد، وسجّل الدخول، وافتح أول أداة. يشمل تسريع GPU والأجهزة الصغيرة وDocker Compose والبناء من المصدر."
-i18n_source_hash: b40014f9f1a3
+i18n_source_hash: c3c096b45015
 i18n_provenance: machine
-i18n_output_hash: 63324ad6d027
+i18n_output_hash: 9bb462f6b94b
 i18n_hash_version: 2
 ---
 
@@ -85,6 +85,8 @@ volumes:
 ```
 
 مثل أمر `docker run`، هذا مخصص لتجربة SnapOtter وللتثبيتات الصغيرة. كل إعداد في [الإعدادات](/ar/guide/configuration) يوضع تحت `environment`.
+
+على Podman مع SELinux، راجع [Podman وSELinux](/ar/guide/deployment#podman-selinux).
 
 ### Docker Compose (للإنتاج) {#docker-compose}
 

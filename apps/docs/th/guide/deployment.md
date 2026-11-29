@@ -1,8 +1,8 @@
 ---
 description: "ติดตั้ง SnapOtter ในระบบจริงด้วย Docker ครอบคลุมความต้องการด้านฮาร์ดแวร์ การตั้งค่า GPU และการกำหนดค่า reverse proxy สำหรับ Nginx, Traefik และ Cloudflare"
-i18n_source_hash: 6191a6b1687f
+i18n_source_hash: b4fd8a101a4c
 i18n_provenance: machine
-i18n_output_hash: 7de97a5e064b
+i18n_output_hash: b0fc301a1762
 i18n_hash_version: 2
 ---
 
@@ -444,7 +444,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data -v SnapOtter
 
 ### Bind mount เทียบกับ named volume {#bind-mounts-vs-named-volumes}
 
-**Named volume** (แนะนำ): Docker จัดการสิทธิ์ให้อัตโนมัติ:
+
 ```yaml
 volumes:
   - SnapOtter-data:/data
@@ -490,6 +490,51 @@ securityContext:
   ```
 
 ข้อผิดพลาดตอนเริ่มต้นจะระบุ UID ที่ต้องใช้อย่างชัดเจน วิธีที่เร็วที่สุดคือเริ่มแอปหนึ่งครั้ง อ่านข้อความ แล้ว `chown` (หรือปรับผู้ใช้) ตามนั้น
+
+### Podman และ SELinux {#podman-selinux}
+
+ขั้นตอนเหล่านี้ทดสอบกับ Podman 6.1 แบบ rootless และ podman-compose 1.6 บน Fedora 45 ที่เปิด SELinux ในโหมด enforcing
+
+ไฟล์ Compose ในเอกสารเหล่านี้ใช้งานได้ทันทีกับ `podman compose up -d` (หรือ `podman-compose up -d`) ให้เขียนชื่ออิมเมจพร้อมรีจิสทรี `docker.io/snapotter/snapotter:latest` เพื่อให้ Podman ไม่ต้องหาชื่อแบบสั้น
+
+**Named volume** ไม่ต้องแก้ไขอะไร Podman ติดป้ายกำกับ SELinux ให้เอง
+
+**Bind mount** ต้องใส่ `:Z` ที่ทุกรายการ หากไม่ใส่ SELinux จะไม่ให้คอนเทนเนอร์เขียนลงไดเรกทอรี และคอนเทนเนอร์จะรีสตาร์ทวนซ้ำพร้อมบันทึก `mkdir: cannot create directory '/data/ai': Permission denied` `:Z` จะเปลี่ยนป้ายกำกับของไดเรกทอรีให้ใช้กับคอนเทนเนอร์นี้เท่านั้น หากมีคอนเทนเนอร์อื่นต้องใช้ไดเรกทอรีเดียวกันร่วมกัน ให้ใช้ `:z` ตัวพิมพ์เล็กแทน ให้ชี้ทั้งสองตัวเลือกไปยังไดเรกทอรีที่สร้างไว้สำหรับ SnapOtter เท่านั้น ห้ามชี้ไปที่โฮมไดเรกทอรีหรือพาธของระบบ เพราะ Podman จะเปลี่ยนป้ายกำกับ SELinux ของไดเรกทอรีนั้น
+
+```yaml
+services:
+  snapotter:
+    image: docker.io/snapotter/snapotter:latest
+    container_name: SnapOtter
+    ports:
+      - "1349:1349"
+    volumes:
+      - ./data:/data:Z
+      - ./workspace:/tmp/workspace:Z
+    environment:
+      - DEFAULT_USERNAME=admin
+      - DEFAULT_PASSWORD=admin
+    restart: unless-stopped
+```
+
+**ความเป็นเจ้าของไฟล์** Podman แบบ rootless จะแมปผู้ใช้ของคอนเทนเนอร์เข้ากับช่วง ID ย่อยของคุณ ไฟล์ที่ SnapOtter เขียนลงใน bind mount จึงแสดงบนโฮสต์ว่าเป็นของ ID ตัวเลขสูง เช่น `525286` ไม่ใช่ของคุณ การตั้งค่า `PUID`/`PGID` เพียงอย่างเดียวไม่เปลี่ยนสิ่งนี้ คุณยังดูรายการหรือลบไฟล์เหล่านั้นได้ผ่านการแมปเดียวกัน
+
+```bash
+podman unshare ls -l data
+podman unshare rm -rf data
+```
+
+หากต้องการให้ไฟล์เป็นของผู้ใช้ของคุณเอง ให้แมป UID ของคุณเข้าไปในคอนเทนเนอร์ ปล่อยให้ entrypoint เริ่มด้วย root เพื่อตั้งค่าวอลุ่มได้ แล้วส่ง ID ของคุณเข้าไป
+
+```yaml
+    userns_mode: keep-id
+    user: "0:0"
+    environment:
+      - PUID=1000    # your UID (run: id -u)
+      - PGID=1000    # your GID (run: id -g)
+```
+
+หาก UID ของคุณไม่ใช่ 1000 แต่ GID เป็น 1000 `PGID` จะยังไม่มีผล ([#5392](https://github.com/snapotter-hq/SnapOtter/issues/5392))
 
 ## ตัวแปรสภาพแวดล้อม {#environment-variables}
 

@@ -1,8 +1,8 @@
 ---
 description: "使用 Docker 將 SnapOtter 部署到正式環境。包含硬體需求、GPU 設定，以及 Nginx、Traefik 與 Cloudflare 的反向代理設定。"
-i18n_source_hash: 6191a6b1687f
+i18n_source_hash: b4fd8a101a4c
 i18n_provenance: machine
-i18n_output_hash: eb3157f7c5af
+i18n_output_hash: e1e3927f4ad9
 i18n_hash_version: 2
 ---
 
@@ -490,6 +490,51 @@ securityContext:
   ```
 
 啟動錯誤會指出要使用的確切 UID，因此最快的做法是先啟動一次應用程式、讀取訊息，再據此執行 `chown`（或調整使用者）。
+
+### Podman 與 SELinux {#podman-selinux}
+
+這些步驟已在啟用 SELinux enforcing 的 Fedora 45 上，以 rootless Podman 6.1 與 podman-compose 1.6 測試過。
+
+這些文件中的 Compose 檔案可以直接搭配 `podman compose up -d`（或 `podman-compose up -d`）執行。請將映像檔連同登錄庫一起寫出，即 `docker.io/snapotter/snapotter:latest`，這樣 Podman 就不必解析簡短名稱。
+
+**具名磁碟區**無須任何變更，Podman 會自行為它們加上 SELinux 標籤。
+
+**綁定掛載**每一個都需要加上 `:Z`。少了它，SELinux 會阻止容器寫入該目錄，容器會不斷重新啟動並在日誌中記錄 `mkdir: cannot create directory '/data/ai': Permission denied`。`:Z` 只會為這個容器重新標記該目錄。如果另一個容器必須共用同一個目錄，請改用小寫的 `:z`。這兩者都只能指向專為 SnapOtter 建立的目錄，切勿指向您的家目錄或系統路徑，因為 Podman 會變更其 SELinux 標籤。
+
+```yaml
+services:
+  snapotter:
+    image: docker.io/snapotter/snapotter:latest
+    container_name: SnapOtter
+    ports:
+      - "1349:1349"
+    volumes:
+      - ./data:/data:Z
+      - ./workspace:/tmp/workspace:Z
+    environment:
+      - DEFAULT_USERNAME=admin
+      - DEFAULT_PASSWORD=admin
+    restart: unless-stopped
+```
+
+**檔案擁有者。** Rootless Podman 會把容器內的使用者對應到您的從屬 ID 範圍，因此 SnapOtter 寫入綁定掛載的檔案，在主機上會顯示為由一個很大的數字（例如 `525286`）擁有，而不是您本人。單獨設定 `PUID`/`PGID` 並不會改變這一點。您仍然可以透過相同的對應來列出或移除這些檔案：
+
+```bash
+podman unshare ls -l data
+podman unshare rm -rf data
+```
+
+若要讓檔案由您自己的使用者擁有，請將您的 UID 對應到容器中，讓進入點仍以 root 啟動以便設定磁碟區，並傳入您的 ID：
+
+```yaml
+    userns_mode: keep-id
+    user: "0:0"
+    environment:
+      - PUID=1000    # your UID (run: id -u)
+      - PGID=1000    # your GID (run: id -g)
+```
+
+如果您的 UID 不是 1000，但 GID 是 1000，則 `PGID` 尚未生效（[#5392](https://github.com/snapotter-hq/SnapOtter/issues/5392)）。
 
 ## 環境變數 {#environment-variables}
 

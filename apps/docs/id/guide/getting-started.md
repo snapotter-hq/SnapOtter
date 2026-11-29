@@ -1,8 +1,8 @@
 ---
 description: "Instal SnapOtter dengan Docker hanya dengan satu perintah, masuk, lalu buka alat pertama Anda. Mencakup akselerasi GPU, mesin kecil, Docker Compose, dan build dari source."
-i18n_source_hash: b40014f9f1a3
+i18n_source_hash: c3c096b45015
 i18n_provenance: machine
-i18n_output_hash: 88497e6c94ff
+i18n_output_hash: 45c753b7b9d3
 i18n_hash_version: 2
 ---
 
@@ -85,6 +85,8 @@ volumes:
 ```
 
 Seperti perintah `docker run`, ini ditujukan untuk mencoba SnapOtter dan instalasi kecil. Setiap pengaturan di [Konfigurasi](/id/guide/configuration) ditempatkan di bawah `environment`.
+
+Di Podman dengan SELinux, lihat [Podman dan SELinux](/id/guide/deployment#podman-selinux).
 
 ### Docker Compose (produksi) {#docker-compose}
 

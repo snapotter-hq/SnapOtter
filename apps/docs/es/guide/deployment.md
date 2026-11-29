@@ -1,8 +1,8 @@
 ---
 description: "Despliegue de SnapOtter en producción con Docker. Requisitos de hardware, configuración de GPU y configuraciones de proxy inverso para Nginx, Traefik y Cloudflare."
-i18n_source_hash: 6191a6b1687f
+i18n_source_hash: b4fd8a101a4c
 i18n_provenance: machine
-i18n_output_hash: a0cb2d4a74eb
+i18n_output_hash: 050b70d53a21
 i18n_hash_version: 2
 ---
 
@@ -491,6 +491,51 @@ Los directorios escribibles de la imagen pertenecen al grupo GID 0 y tienen perm
 
 El error de inicio indica el UID exacto que debe usar, así que el camino más rápido es iniciar la aplicación una vez, leer el mensaje y luego `chown` (o ajustar el usuario) en consecuencia.
 
+### Podman y SELinux {#podman-selinux}
+
+Estos pasos se probaron con Podman 6.1 sin privilegios de root (rootless) y podman-compose 1.6 en Fedora 45 con SELinux en modo enforcing.
+
+Los archivos Compose de esta documentación funcionan tal cual con `podman compose up -d` (o `podman-compose up -d`). Escriba la imagen con su registro, `docker.io/snapotter/snapotter:latest`, para que Podman no tenga que resolver un nombre corto.
+
+**Los volúmenes con nombre** no necesitan cambios. Podman los etiqueta por sí mismo para SELinux.
+
+**Los bind mounts** necesitan `:Z` en cada uno. Sin él, SELinux impide que el contenedor escriba en el directorio, y este se reinicia en bucle registrando `mkdir: cannot create directory '/data/ai': Permission denied`. `:Z` reetiqueta el directorio solo para este contenedor. Use en su lugar `:z` en minúscula si otro contenedor tiene que compartir el mismo directorio. Apunte cualquiera de los dos solo a un directorio creado para SnapOtter, nunca a su directorio personal ni a una ruta del sistema, porque Podman cambia su etiqueta de SELinux.
+
+```yaml
+services:
+  snapotter:
+    image: docker.io/snapotter/snapotter:latest
+    container_name: SnapOtter
+    ports:
+      - "1349:1349"
+    volumes:
+      - ./data:/data:Z
+      - ./workspace:/tmp/workspace:Z
+    environment:
+      - DEFAULT_USERNAME=admin
+      - DEFAULT_PASSWORD=admin
+    restart: unless-stopped
+```
+
+**Propiedad de los archivos.** Podman sin privilegios de root asigna los usuarios del contenedor a su rango de ID subordinados, así que los archivos que SnapOtter escribe en un bind mount aparecen en el host con un propietario de número alto, como `525286`, y no con el suyo. Definir solo `PUID`/`PGID` no cambia eso. Aun así, puede listarlos o eliminarlos mediante la misma asignación:
+
+```bash
+podman unshare ls -l data
+podman unshare rm -rf data
+```
+
+Para que los archivos pertenezcan a su propio usuario, asigne su UID al contenedor, deje que el entrypoint se inicie como root para que pueda preparar los volúmenes y pase sus ID:
+
+```yaml
+    userns_mode: keep-id
+    user: "0:0"
+    environment:
+      - PUID=1000    # your UID (run: id -u)
+      - PGID=1000    # your GID (run: id -g)
+```
+
+Si su UID no es 1000 pero su GID sí lo es, `PGID` aún no se aplica ([#5392](https://github.com/snapotter-hq/SnapOtter/issues/5392)).
+
 ## Variables de entorno {#environment-variables}
 
 | Variable | Valor predeterminado | Descripción |
@@ -731,7 +776,7 @@ Semantic-release determina la versión a partir del historial de commits. La eti
 
 ## Analítica {#analytics}
 
-SnapOtter incluye analítica de producto anónima (patrones de uso de herramientas, informes de errores) para ayudar a detectar errores y mejorar las funciones. Está activada por defecto y un administrador puede desactivarla en Configuración. Sus archivos, nombres de archivo y datos personales nunca forman parte de ella. SnapOtter funciona con normalidad con la analítica deshabilitada.
+SnapOtter incluye analítica de producto anónima (patrones de uso de herramientas, informes de errores) para ayudar a detectar errores y mejorar las funciones. Una instancia nueva pregunta a su administrador en el primer inicio y no envía nada hasta que responda. Sus archivos, nombres de archivo y datos personales nunca forman parte de ella. SnapOtter funciona con normalidad con la analítica deshabilitada.
 
 ### Deshabilitar la analítica {#disabling-analytics}
 
