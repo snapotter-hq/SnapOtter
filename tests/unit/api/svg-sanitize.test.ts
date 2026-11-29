@@ -779,6 +779,27 @@ describe("isSvgBuffer: prolog before the root element", () => {
     expect(isSvgBuffer(input)).toBe(true);
   });
 
+  it("detects an SVG whose leading comment runs past the 4 KiB sniff window", () => {
+    const input = Buffer.from(
+      `<!-- ${"x".repeat(4500)} --><svg xmlns="http://www.w3.org/2000/svg"><rect/></svg>`,
+    );
+    expect(isSvgBuffer(input)).toBe(true);
+  });
+
+  it("detects an SVG whose root sits behind two long comments with a DOCTYPE between them", () => {
+    const input = Buffer.from(
+      `<!-- ${"x".repeat(4500)} --><!DOCTYPE svg><!-- ${"y".repeat(4500)} --><svg xmlns="http://www.w3.org/2000/svg"><rect/></svg>`,
+    );
+    expect(isSvgBuffer(input)).toBe(true);
+  });
+
+  it("detects an SVG whose root sits behind two long comments with a processing instruction between them", () => {
+    const input = Buffer.from(
+      `<!-- ${"x".repeat(4500)} --><?pi data?><!-- ${"y".repeat(4500)} --><svg xmlns="http://www.w3.org/2000/svg"><rect/></svg>`,
+    );
+    expect(isSvgBuffer(input)).toBe(true);
+  });
+
   it("detects an SVG behind a DOCTYPE whose internal subset has ] in a quoted value", () => {
     const input = Buffer.from(
       '<?xml version="1.0"?><!DOCTYPE svg [<!ENTITY z "]">]>' +

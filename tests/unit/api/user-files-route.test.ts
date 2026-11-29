@@ -2894,6 +2894,8 @@ describe("user files route logic", () => {
             savedUploads.push(buf);
             return `stored-${name}`;
           });
+          // #3910: the sniffed path never decompresses a comment-padded .apng SVG, so decompressSvgz must stay uncalled
+          const decompressSpy = vi.spyOn(svgSanitize, "decompressSvgz");
           const uploadReply = makeReply();
           await uploadHandler(
             {
@@ -2915,6 +2917,8 @@ describe("user files route logic", () => {
           expect(savedUploads[0]?.toString("utf-8")).toContain("<svg");
           expect(savedUploads[0]?.toString("utf-8")).not.toContain("<script");
           expect(savedUploads[0]?.toString("utf-8")).not.toContain("169.254.169.254");
+          expect(decompressSpy).not.toHaveBeenCalled();
+          decompressSpy.mockRestore();
 
           // Over-cap .apng SVG on upload returns 400 and discards earlier staged files
           const overUploadReply = makeReply();
@@ -3056,12 +3060,6 @@ describe("user files route logic", () => {
           for (const [label, fnName, filename, payload] of [
             ["decompressSvgz on .svgz", "decompressSvgz", "icon.svgz", dirtySvgz],
             ["sanitizeSvg on .svg", "sanitizeSvg", "icon.svg", dirtySvg],
-            [
-              "decompressSvgz on disguised .apng SVG",
-              "decompressSvgz",
-              "padded.apng",
-              commentPaddedDirtySvg,
-            ],
             [
               "sanitizeSvg on disguised .apng SVG",
               "sanitizeSvg",

@@ -478,21 +478,20 @@ describe("SVG/SVGZ decompression and sanitization across edit-metadata, strip-me
         cause: v8Oom,
       });
 
-      const metaSpy = vi.spyOn(sharp.prototype, "metadata").mockRejectedValueOnce(v8Oom);
-      try {
-        await expect(
-          invokeRoute(handler, [{ type: "file", filename: "padded.svg", content: paddedXmpSvg }]),
-        ).rejects.toMatchObject({
-          name: "DecoderOutOfMemoryError",
-          statusCode: 503,
-          code: "ENGINE_UNAVAILABLE",
-          cause: v8Oom,
-        });
-      } finally {
-        metaSpy.mockRestore();
-      }
-
       expect(mocks.inspectMetadata).not.toHaveBeenCalled();
+
+      // Comment-padded SVGs are sanitized up front, so the metadata read that
+      // can hit the V8 allocation fault is inspectMetadata itself.
+      mocks.inspectMetadata.mockRejectedValueOnce(v8Oom);
+      await expect(
+        invokeRoute(handler, [{ type: "file", filename: "padded.svg", content: paddedXmpSvg }]),
+      ).rejects.toMatchObject({
+        name: "DecoderOutOfMemoryError",
+        statusCode: 503,
+        code: "ENGINE_UNAVAILABLE",
+        cause: v8Oom,
+      });
+      mocks.inspectMetadata.mockClear();
 
       const exifJpg = readFixture(fixtures.image.exifGps);
       const rasterReply = await invokeRoute(handler, [
@@ -693,7 +692,7 @@ describe("SVG/SVGZ decompression and sanitization across edit-metadata, strip-me
       expect(mocks.putObject).not.toHaveBeenCalled();
     });
 
-    it("sanitizes comment-padded SVGs disguised as .tga or .dng before writeMetadata, putObject, and preview.webp generation, skips the 1x1 pixel probe, and propagates metadata OOM (#3855)", async () => {
+    it("sanitizes comment-padded SVGs disguised as .tga or .dng before writeMetadata and putObject, skips the 1x1 pixel probe, and propagates metadata OOM (#3855)", async () => {
       const paddedDirtySvg = Buffer.from(
         `<!-- ${"x".repeat(4500)} -->${DIRTY_SVG.toString("utf-8")}`,
         "utf-8",
@@ -721,13 +720,11 @@ describe("SVG/SVGZ decompression and sanitization across edit-metadata, strip-me
           expect(passedXml).not.toContain("<script");
           expect(passedXml).not.toContain("169.254.169.254");
 
-          expect(mocks.putObject).toHaveBeenCalledTimes(2);
+          // The sanitized output is stored as-is. It is an SVG, which browsers
+          // render directly, so no preview.webp is generated for it.
+          expect(mocks.putObject).toHaveBeenCalledTimes(1);
           const [, storedBuf] = mocks.putObject.mock.calls[0] as [string, Buffer];
           expect(storedBuf.toString("utf-8")).toBe(passedXml);
-          const [previewKey, previewBytes] = mocks.putObject.mock.calls[1] as [string, Buffer];
-          expect(previewKey).toMatch(/^outputs\/[^/]+\/preview\.webp$/);
-          const previewMeta = await sharp(previewBytes).metadata();
-          expect(previewMeta.format).toBe("webp");
         } finally {
           resizeSpy.mockRestore();
         }
@@ -1283,11 +1280,13 @@ describe("SVG/SVGZ decompression and sanitization across edit-metadata, strip-me
 
       const origMeta = sharp.prototype.metadata;
       let metaCalls = 0;
+      // A comment-padded SVG is sanitized before any probe, so its one metadata
+      // read is the post-sanitize read.
       const postSanitizeMetaSpy = vi
         .spyOn(sharp.prototype, "metadata")
         .mockImplementation(function (this: Sharp) {
           metaCalls++;
-          if (metaCalls === 2) {
+          if (metaCalls === 1) {
             return Promise.reject(v8Oom);
           }
           return origMeta.call(this);
