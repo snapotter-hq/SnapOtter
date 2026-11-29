@@ -6,7 +6,8 @@ set -e
 # OpenShift/fsGroup rolling restarts where successive pods use different UIDs.
 umask 0007
 
-# Shared permission helpers (dir_writable, ensure_writable, verify_user_remap).
+# Shared permission helpers (dir_writable, ensure_writable, remap_user_ids,
+# verify_user_remap).
 # script in the image; sourcing only defines functions (no side effects).
 . /usr/local/bin/entrypoint-lib.sh
 # Embedded-mode helpers (decide_run_mode, embedded_requires_root,
@@ -208,33 +209,11 @@ if [ "$(id -u)" = "0" ]; then
     PGID=$(id -g snapotter)
   fi
 
-  CUR_UID=$(id -u snapotter)
-  CUR_GID=$(id -g snapotter)
-
-  if [ "$CUR_UID" != "$PUID" ] || [ "$CUR_GID" != "$PGID" ]; then
-    # Evict any conflicting user/group that holds the target UID/GID.
-    # Delete user first (may cascade-delete its primary group).
-    if [ "$CUR_UID" != "$PUID" ]; then
-      EXISTING_USER=$(getent passwd "$PUID" 2>/dev/null | cut -d: -f1 || true)
-      if [ -n "$EXISTING_USER" ] && [ "$EXISTING_USER" != "snapotter" ]; then
-        deluser "$EXISTING_USER" 2>/dev/null || userdel "$EXISTING_USER" 2>/dev/null || true
-      fi
-    fi
-    if [ "$CUR_GID" != "$PGID" ]; then
-      EXISTING_GROUP=$(getent group "$PGID" 2>/dev/null | cut -d: -f1 || true)
-      if [ -n "$EXISTING_GROUP" ] && [ "$EXISTING_GROUP" != "snapotter" ]; then
-        delgroup "$EXISTING_GROUP" 2>/dev/null || groupdel "$EXISTING_GROUP" 2>/dev/null || true
-      fi
-      groupmod -g "$PGID" snapotter || true
-    fi
-    if [ "$CUR_UID" != "$PUID" ]; then
-      usermod -u "$PUID" snapotter || true
-    fi
-    # Stop before the chown below: a failed remap would otherwise re-own /data
-    # to the image's default 999:999 and lock the PUID user out of a bind mount.
-    if ! verify_user_remap snapotter "$PUID" "$PGID"; then
-      exit 1
-    fi
+  remap_user_ids snapotter "$PUID" "$PGID"
+  # Stop before the chown below: a failed remap would otherwise re-own /data
+  # to the image's default 999:999 and lock the PUID user out of a bind mount.
+  if ! verify_user_remap snapotter "$PUID" "$PGID"; then
+    exit 1
   fi
 
   # Ensure all writable subdirectories exist before chown
