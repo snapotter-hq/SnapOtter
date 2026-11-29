@@ -157,7 +157,7 @@ describe("entrypoint.sh PUID/PGID remap", () => {
 
   it("delegates the remap to remap_user_ids", () => {
     expect(entrypoint).toContain('remap_user_ids snapotter "$PUID" "$PGID"');
-    expect(entrypoint).not.toContain("groupmod");
+    expect(entrypoint).not.toMatch(/^\s*(groupmod|usermod|deluser|delgroup) /m);
   });
 
   it("lets usermod and groupmod report their own errors", () => {
