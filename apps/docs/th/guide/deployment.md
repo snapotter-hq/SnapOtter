@@ -485,7 +485,7 @@ securityContext:
 - **`chown` ชุดข้อมูลของโฮสต์** ไปยัง UID ที่คอนเทนเนอร์ใช้รัน จากเชลล์ของ TrueNAS:
 
   ```bash
-`id`
+  # Use the UID from the startup error (or run `id` inside the container)
   chown -R 568:568 /mnt/<pool>/<dataset>
   ```
 
