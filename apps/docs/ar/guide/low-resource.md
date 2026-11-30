@@ -1,7 +1,8 @@
 ---
-i18n_source_hash: 919652d75ac6
+
+i18n_source_hash: 4be8cabf1cbe
 i18n_provenance: machine
-i18n_output_hash: 77ceb24c80c3
+i18n_output_hash: ad7f990b5472
 i18n_hash_version: 2
 ---
 # الإعدادات منخفضة الموارد {#low-resource-setups}
@@ -88,7 +89,7 @@ services:
 |---|---|---|
 | [`CONCURRENT_JOBS`](/ar/guide/configuration#env-concurrent-jobs) | `1` | عدد المهام التي تعمل بالتوازي. يستخدم الاكتشاف التلقائي عدد أنوية CPU ناقص واحد، وهذا مناسب للأجهزة الكبيرة لكنه متحمس أكثر من اللازم على جهاز بنواتين تحت ضغط الذاكرة. |
 | [`MAX_WORKER_THREADS`](/ar/guide/configuration#env-max-worker-threads) | `2` | مجمّع خيوط معالجة الصور. |
-| [`AI_SIDECAR_IDLE_TIMEOUT`](/ar/guide/configuration#env-ai-sidecar-idle-timeout) | `120` | المدة التي تبقى فيها عملية Python الخاصة بالذكاء الاصطناعي وبيئة OCR محمّلتين بعد آخر طلب. تحتفظان بـ 1-2 GB أثناء التسخين، لذا تعيد المدة الأقصر الذاكرة أسرع على حساب بضع ثوانٍ في استدعاء الذكاء الاصطناعي التالي. اخفض [`AI_SESSION_IDLE_TIMEOUT`](/ar/guide/configuration#env-ai-session-idle-timeout) أيضاً، لأن خروج العملية يتخلص من النماذج المخزنة مؤقتاً. |
+| [`AI_SIDECAR_IDLE_TIMEOUT`](/ar/guide/configuration#env-ai-sidecar-idle-timeout) | `120` | المدة التي تبقى فيها عملية Python الخاصة بالذكاء الاصطناعي وبيئة OCR وعملية Python الخاصة بأدوات المستندات محمّلة بعد آخر طلب. تحتفظان بـ 1-2 GB أثناء التسخين، لذا تعيد المدة الأقصر الذاكرة أسرع على حساب بضع ثوانٍ في استدعاء الذكاء الاصطناعي التالي. اخفض [`AI_SESSION_IDLE_TIMEOUT`](/ar/guide/configuration#env-ai-session-idle-timeout) أيضاً، لأن خروج العملية يتخلص من النماذج المخزنة مؤقتاً. |
 | [`MAX_BATCH_SIZE`](/ar/guide/configuration#env-max-batch-size) | `5` | الدفعات هي أول ما يستنفد ذاكرة الأجهزة ذات 1-2 GB. |
 | [`MAX_UPLOAD_SIZE_MB`](/ar/guide/configuration#env-max-upload-size-mb) | `100` | يمنع ملفاً ضخماً واحداً من احتلال مساحة العمل كلها. |
 | [`MAX_MEGAPIXELS`](/ar/guide/configuration#env-max-megapixels) | `50` | فك ترميز صورة بأكثر من 100 ميغابكسل يستهلك ذاكرة RAM بغض النظر عن حجم الملف. تُرفض الصور التي تتجاوز نحو 268 ميغابكسل حتى عند `0`. |

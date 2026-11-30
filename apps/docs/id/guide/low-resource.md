@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 919652d75ac6
+i18n_source_hash: 4be8cabf1cbe
 i18n_provenance: machine
-i18n_output_hash: 702c8d573432
+i18n_output_hash: 2f0c5fda1fdd
 i18n_hash_version: 2
 ---
 # Setup Sumber Daya Rendah {#low-resource-setups}
@@ -88,7 +88,7 @@ Semua batas adalah variabel lingkungan, yang didokumentasikan lengkap di [Konfig
 |---|---|---|
 | [`CONCURRENT_JOBS`](/id/guide/configuration#env-concurrent-jobs) | `1` | Berapa banyak job yang berjalan secara paralel. Deteksi otomatis menggunakan jumlah core CPU dikurangi satu, yang cocok untuk mesin besar tetapi terlalu agresif pada mesin 2 core di bawah tekanan memori. |
 | [`MAX_WORKER_THREADS`](/id/guide/configuration#env-max-worker-threads) | `2` | Thread pool pemrosesan gambar. |
-| [`AI_SIDECAR_IDLE_TIMEOUT`](/id/guide/configuration#env-ai-sidecar-idle-timeout) | `120` | Berapa lama proses Python AI dan runtime OCR tetap dimuat setelah permintaan terakhir. Keduanya menahan 1-2 GB saat hangat, sehingga jendela yang lebih pendek mengembalikan memori lebih cepat dengan konsekuensi beberapa detik pada panggilan AI berikutnya. Turunkan juga [`AI_SESSION_IDLE_TIMEOUT`](/id/guide/configuration#env-ai-session-idle-timeout), karena proses yang keluar membuang model yang di-cache. |
+| [`AI_SIDECAR_IDLE_TIMEOUT`](/id/guide/configuration#env-ai-sidecar-idle-timeout) | `120` | Berapa lama proses Python AI, runtime OCR, dan proses Python untuk tool dokumen tetap dimuat setelah permintaan terakhir. Keduanya menahan 1-2 GB saat hangat, sehingga jendela yang lebih pendek mengembalikan memori lebih cepat dengan konsekuensi beberapa detik pada panggilan AI berikutnya. Turunkan juga [`AI_SESSION_IDLE_TIMEOUT`](/id/guide/configuration#env-ai-session-idle-timeout), karena proses yang keluar membuang model yang di-cache. |
 | [`MAX_BATCH_SIZE`](/id/guide/configuration#env-max-batch-size) | `5` | Batch adalah tempat mesin 1-2 GB pertama kali kehabisan memori. |
 | [`MAX_UPLOAD_SIZE_MB`](/id/guide/configuration#env-max-upload-size-mb) | `100` | Mencegah satu file raksasa menempati seluruh workspace. |
 | [`MAX_MEGAPIXELS`](/id/guide/configuration#env-max-megapixels) | `50` | Men-decode gambar 100+ MP memakan RAM terlepas dari ukuran file. Gambar di atas sekitar 268 MP ditolak bahkan pada `0`. |

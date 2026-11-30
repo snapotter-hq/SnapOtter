@@ -209,6 +209,230 @@
     "outputHash": "dfb49851df48",
     "stale": false
   },
+  "alt:bentopdf:breadth": {
+    "text": "如果你的工作全是 PDF，并且希望处理留在每个人自己的设备上，请选 BentoPDF。它托管起来轻得多（只是静态文件），隐私方面的说法也比我们更简单。当 PDF 只是工作的一部分时，SnapOtter 较重的安装才物有所值：同一台服务器处理图像、视频、音频和文件转换，通过 REST API 接收任务，并在服务器硬件上运行耗时较长的 OCR 或编码任务，而不是占用浏览器标签页。",
+    "_sourceHash": "96d16c73ae81",
+    "provenance": "machine",
+    "outputHash": "2c0a6d03a391",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.0.a": {
+    "text": "当你只需要 PDF 工具，并希望文件在每位用户自己的设备上处理时。BentoPDF 是静态文件，几乎可以托管在任何地方，也不需要数据库或任务队列。",
+    "_sourceHash": "f3c10baa1404",
+    "provenance": "machine",
+    "outputHash": "fd6b9e73e50b",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.0.q": {
+    "text": "什么时候该选 BentoPDF 而不是 SnapOtter？",
+    "_sourceHash": "36fd3311ac66",
+    "provenance": "machine",
+    "outputHash": "0d95b86a7093",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.1.a": {
+    "text": "不会。SnapOtter 是服务器应用。浏览器把每个文件上传到你的 SnapOtter 服务器，由服务器完成处理并返回结果。把它部署在你自己的网络中，文件就留在该网络内，但它们确实会离开用户的设备。",
+    "_sourceHash": "3bf18d09751e",
+    "provenance": "machine",
+    "outputHash": "14b64967b203",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.1.q": {
+    "text": "SnapOtter 会像 BentoPDF 一样在浏览器中处理 PDF 吗？",
+    "_sourceHash": "c3d5c7cebab3",
+    "provenance": "machine",
+    "outputHash": "172ae5f7bcf4",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.2.a": {
+    "text": "会，默认如此。匿名的 PostHog 产品分析和 Sentry 错误报告默认开启，直到管理员在 设置 > 系统 > 隐私 中将其关闭。文件名、文件内容和提取的文本绝不会被发送。",
+    "_sourceHash": "4f0988a3a434",
+    "provenance": "machine",
+    "outputHash": "72d3b4f5a0af",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.2.q": {
+    "text": "SnapOtter 会收集使用数据吗？",
+    "_sourceHash": "ccc633f3cd9f",
+    "provenance": "machine",
+    "outputHash": "036b3bb261ee",
+    "stale": false
+  },
+  "alt:bentopdf:h1": {
+    "text": "SnapOtter 与 BentoPDF 对比",
+    "_sourceHash": "5286d8ac7644",
+    "provenance": "machine",
+    "outputHash": "98787bf6320c",
+    "stale": false
+  },
+  "alt:bentopdf:intro": {
+    "text": "BentoPDF 和 SnapOtter 都采用 AGPLv3，都可以自托管，但处理文件的位置不同。BentoPDF 使用 WebAssembly 在浏览器中处理 PDF，因此文件始终留在打开它的设备上。SnapOtter 会把文件上传到你运行的服务器，并在服务器上处理。",
+    "_sourceHash": "66b5c0d0a43f",
+    "provenance": "machine",
+    "outputHash": "c92fbbd8582d",
+    "stale": false
+  },
+  "alt:bentopdf:metaDescription": {
+    "text": "BentoPDF 在浏览器中运行 50+ 个 PDF 工具。SnapOtter 在你自己托管的服务器上运行 200+ 个工具，涵盖 PDF、图像、视频、音频和文件。坦率地说，哪个更适合你。",
+    "_sourceHash": "7fc7b4e646ce",
+    "provenance": "machine",
+    "outputHash": "8c887f970d44",
+    "stale": false
+  },
+  "alt:bentopdf:pageTitle": {
+    "text": "SnapOtter 与 BentoPDF 对比：服务器端与浏览器内 PDF 工具",
+    "_sourceHash": "6fdf8eafacb5",
+    "provenance": "machine",
+    "outputHash": "03e320c8fb8b",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.competitor": {
+    "text": "在浏览器中通过 WebAssembly 处理；没有服务器端处理",
+    "_sourceHash": "9b87cadc3d82",
+    "provenance": "machine",
+    "outputHash": "1b0c3ac3995b",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.feature": {
+    "text": "文件处理位置",
+    "_sourceHash": "5da595bd93fd",
+    "provenance": "machine",
+    "outputHash": "f7197b9d0d37",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.snapotter": {
+    "text": "在你托管的服务器上；浏览器把每个文件上传到服务器",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "0f28a1bdc66c",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.competitor": {
+    "text": "可部署在任意 Web 服务器上的静态文件，或其 bentopdf-simple 镜像",
+    "_sourceHash": "9f13f9e0ea6b",
+    "provenance": "machine",
+    "outputHash": "d345b7f0756f",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.feature": {
+    "text": "托管",
+    "_sourceHash": "b4ec9bba800b",
+    "provenance": "machine",
+    "outputHash": "33686477c811",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.snapotter": {
+    "text": "数 GB 的 Docker 镜像，外加 Postgres 和 Redis（单容器模式下内置）",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "35b390b1cd6d",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.competitor": {
+    "text": "PDF（50+ 个工具）",
+    "_sourceHash": "5ce9e8aa99db",
+    "provenance": "machine",
+    "outputHash": "1fce06d1212f",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.feature": {
+    "text": "文件类型",
+    "_sourceHash": "696bc9a7b5d8",
+    "provenance": "machine",
+    "outputHash": "9a8457b3dc84",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.snapotter": {
+    "text": "PDF、图像、视频、音频和文件（200+ 个工具）",
+    "_sourceHash": "43fa59bb4c17",
+    "provenance": "machine",
+    "outputHash": "381711eb987d",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.competitor": {
+    "text": "浏览器内的可视化工作流构建器；没有服务器，因此没有服务器 API",
+    "_sourceHash": "cbbcbe08ef5b",
+    "provenance": "machine",
+    "outputHash": "19478df1f2f4",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.feature": {
+    "text": "自动化",
+    "_sourceHash": "d909750b1bbb",
+    "provenance": "machine",
+    "outputHash": "829a35554fa1",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.snapotter": {
+    "text": "每个工具都有 REST API，另有流水线和批处理任务",
+    "_sourceHash": "ea5dbc2dad3b",
+    "provenance": "machine",
+    "outputHash": "56879a7df121",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.competitor": {
+    "text": "支持；WASM 模块默认从 jsDelivr 加载，另有隔离网络（air-gap）脚本可将其打包",
+    "_sourceHash": "760079e1f252",
+    "provenance": "machine",
+    "outputHash": "a21b494a3701",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.feature": {
+    "text": "离线使用",
+    "_sourceHash": "cfc5a3ed86ae",
+    "provenance": "machine",
+    "outputHash": "0a7ecabc2b9e",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.snapotter": {
+    "text": "镜像和所需的 AI 包都在服务器上之后即可离线工作",
+    "_sourceHash": "b3d12fffa354",
+    "provenance": "machine",
+    "outputHash": "0891a1c597f5",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.competitor": {
+    "text": "其 README 列出了一个与 PDF 无关的网络调用，即 GitHub 星标数量，可通过构建参数移除",
+    "_sourceHash": "6d623895b26c",
+    "provenance": "machine",
+    "outputHash": "befdac928f3e",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.feature": {
+    "text": "使用情况分析",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "638a8b04c135",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.snapotter": {
+    "text": "默认开启匿名 PostHog 分析和 Sentry 错误报告；管理员可以关闭",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "4d8277cb89a2",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.competitor": {
+    "text": "AGPLv3，或 79 美元的终身商业许可证",
+    "_sourceHash": "74ab516f0278",
+    "provenance": "machine",
+    "outputHash": "4aaaa7d04775",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.feature": {
+    "text": "许可证",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "1b2ad79bbbda",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.snapotter": {
+    "text": "AGPLv3，或商业许可证",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "120c0b7409e3",
+    "stale": false
+  },
   "alt:cloudconvert:breadth": {
     "text": "CloudConvert 覆盖面广，且转换对 API 友好。SnapOtter 支持在图像、视频、音频、PDF 和文件格式之间转换，并加入压缩、编辑、OCR、转录和本地处理流水线。",
     "_sourceHash": "0c13071698b7",
@@ -1049,6 +1273,244 @@
     "outputHash": "dfb49851df48",
     "stale": false
   },
+  "alt:gotenberg:breadth": {
+    "text": "如果你是开发者，要在自己的产品里用 HTML 生成发票或报告，请用 Gotenberg。这正是它的设计目标，同一个请求中还能完成 PDF/A 和 PDF/UA 修复、签名和表单填写。SnapOtter 既适合团队，也适合脚本：为人提供浏览器界面，为自动化提供 API，还有 Gotenberg 不涉及的图像、视频和音频工具。",
+    "_sourceHash": "1d55dbdd3cad",
+    "provenance": "machine",
+    "outputHash": "c58bf39f49a9",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.0.a": {
+    "text": "当 PDF 生成发生在你自己的应用内部，而且没有人需要界面时。Gotenberg 的 API 正是为此而设计，其 PDF/A 和 PDF/UA 支持比 SnapOtter 更深入，MIT 许可证也更便于嵌入闭源产品。",
+    "_sourceHash": "26631906b5e2",
+    "provenance": "machine",
+    "outputHash": "fd14dac82fbd",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.0.q": {
+    "text": "什么时候该选 Gotenberg 而不是 SnapOtter？",
+    "_sourceHash": "81f204f61379",
+    "provenance": "machine",
+    "outputHash": "2b7b6618f285",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.1.a": {
+    "text": "可以。每个工具都有 REST 端点，使用 API 密钥认证。耗时较长的任务会返回任务 ID 并流式推送进度，因此适合批处理，但它并不是 Gotenberg 路由的直接替代品。",
+    "_sourceHash": "9761aa70545d",
+    "provenance": "machine",
+    "outputHash": "dfc86dce7b58",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.1.q": {
+    "text": "我能像调用 Gotenberg 那样用代码调用 SnapOtter 吗？",
+    "_sourceHash": "562298c7d1af",
+    "provenance": "machine",
+    "outputHash": "a9e51a008536",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.2.a": {
+    "text": "匿名的 PostHog 产品分析和 Sentry 错误报告默认开启，管理员可以在 设置 > 系统 > 隐私 中将其关闭。文件名、文件内容和提取的文本绝不会被发送。你的文件只会发送到你托管的 SnapOtter 服务器。",
+    "_sourceHash": "9914d66402dc",
+    "provenance": "machine",
+    "outputHash": "45496d4f2e51",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.2.q": {
+    "text": "SnapOtter 会把任何数据发送到我的网络之外吗？",
+    "_sourceHash": "6aeaaeeb18b6",
+    "provenance": "machine",
+    "outputHash": "9af14b0814ee",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.3.a": {
+    "text": "如果你修改了 SnapOtter 并让其他人通过网络使用，AGPLv3 要求你公开这些修改。对于无法这样做的团队，可以获取商业许可证。",
+    "_sourceHash": "f3c5a82b9b5d",
+    "provenance": "machine",
+    "outputHash": "6b787f6e276f",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.3.q": {
+    "text": "如果我基于 SnapOtter 开发，AGPLv3 许可证意味着什么？",
+    "_sourceHash": "f414c71063af",
+    "provenance": "machine",
+    "outputHash": "287e1a1edfcf",
+    "stale": false
+  },
+  "alt:gotenberg:h1": {
+    "text": "SnapOtter 与 Gotenberg 对比",
+    "_sourceHash": "23e7bbed6456",
+    "provenance": "machine",
+    "outputHash": "ec5ccf4ed42d",
+    "stale": false
+  },
+  "alt:gotenberg:intro": {
+    "text": "Gotenberg 是采用 MIT 许可证的 PDF Docker API：发送 HTML、URL、Markdown 或 Office 文件，即可得到由 Chromium 和 LibreOffice 渲染的 PDF。它没有用户界面。SnapOtter 是一个 Web 应用，其 REST API 覆盖 200+ 个工具。",
+    "_sourceHash": "8d2b548369f0",
+    "provenance": "machine",
+    "outputHash": "8749625e92ce",
+    "stale": false
+  },
+  "alt:gotenberg:metaDescription": {
+    "text": "Gotenberg 是一个 Docker API，可把 HTML、URL 和 Office 文件转为 PDF。SnapOtter 是带 200+ 个文件工具的自托管 Web 应用和 API。看看哪个适合你的技术栈。",
+    "_sourceHash": "992dd0760a40",
+    "provenance": "machine",
+    "outputHash": "eb7c92d729b7",
+    "stale": false
+  },
+  "alt:gotenberg:pageTitle": {
+    "text": "SnapOtter 与 Gotenberg 对比：PDF 转换 API",
+    "_sourceHash": "8650e14333f9",
+    "provenance": "machine",
+    "outputHash": "10a01bc01638",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.competitor": {
+    "text": "仅有 HTTP API：输入 multipart/form-data，输出 PDF",
+    "_sourceHash": "4900cb477832",
+    "provenance": "machine",
+    "outputHash": "2d94251dca78",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.feature": {
+    "text": "界面",
+    "_sourceHash": "c26b3ed4ce70",
+    "provenance": "machine",
+    "outputHash": "785d65c70fde",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.snapotter": {
+    "text": "Web 应用加 REST API",
+    "_sourceHash": "8843ed7c4f4b",
+    "provenance": "machine",
+    "outputHash": "92e186bddb19",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.competitor": {
+    "text": "通过无头 Chromium 处理 HTML、URL 和 Markdown",
+    "_sourceHash": "681875621377",
+    "provenance": "machine",
+    "outputHash": "e69491e47b07",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.feature": {
+    "text": "HTML 转 PDF",
+    "_sourceHash": "e03b0e6dda95",
+    "provenance": "machine",
+    "outputHash": "3570cdaff1da",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.snapotter": {
+    "text": "HTML 和 Markdown 文件；HTML 不加载任何远程资源",
+    "_sourceHash": "119a57fe0db5",
+    "provenance": "machine",
+    "outputHash": "428e7a69a739",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.competitor": {
+    "text": "通过 LibreOffice 支持 100+ 种格式",
+    "_sourceHash": "a94acdad427b",
+    "provenance": "machine",
+    "outputHash": "adba21515547",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.feature": {
+    "text": "Office 转 PDF",
+    "_sourceHash": "1040ec5baf20",
+    "provenance": "machine",
+    "outputHash": "b68db35407f5",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.snapotter": {
+    "text": "通过 LibreOffice 处理 Word、Excel 和 PowerPoint",
+    "_sourceHash": "4ba08256f3fb",
+    "provenance": "machine",
+    "outputHash": "33c22ec0f50a",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.competitor": {
+    "text": "PDF/A 和 PDF/UA 验证与修复，包括 Factur-X",
+    "_sourceHash": "2f4dd1c2b680",
+    "provenance": "machine",
+    "outputHash": "966ffb51937c",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.feature": {
+    "text": "PDF 标准",
+    "_sourceHash": "31261152a12c",
+    "provenance": "machine",
+    "outputHash": "758bc10b87a2",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.snapotter": {
+    "text": "PDF/A-2 转换",
+    "_sourceHash": "b43c7c86da32",
+    "provenance": "machine",
+    "outputHash": "b9feaf28eedc",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.competitor": {
+    "text": "页面和 URL 截图；其余以 PDF 为主",
+    "_sourceHash": "26c3b7b20e3d",
+    "provenance": "machine",
+    "outputHash": "4f5434e778e7",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.feature": {
+    "text": "PDF 之外",
+    "_sourceHash": "5a94a67ae0b8",
+    "provenance": "machine",
+    "outputHash": "bfad2b8459c2",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.snapotter": {
+    "text": "图像、视频、音频和文件工具",
+    "_sourceHash": "7e5d44faeb68",
+    "provenance": "machine",
+    "outputHash": "a3382419e984",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.competitor": {
+    "text": "一个容器：docker run gotenberg/gotenberg:9",
+    "_sourceHash": "87ba46b4afec",
+    "provenance": "machine",
+    "outputHash": "884cc4f8dbcc",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.feature": {
+    "text": "占用空间",
+    "_sourceHash": "161e54977dc2",
+    "provenance": "machine",
+    "outputHash": "ae60ac104403",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.snapotter": {
+    "text": "数 GB 的 Docker 镜像，外加 Postgres 和 Redis（单容器模式下内置）",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "35b390b1cd6d",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.competitor": {
+    "text": "MIT",
+    "_sourceHash": "e5dcffe836b6",
+    "provenance": "machine",
+    "outputHash": "e5dcffe836b6",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.feature": {
+    "text": "许可证",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "1b2ad79bbbda",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.snapotter": {
+    "text": "AGPLv3，或商业许可证",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "120c0b7409e3",
+    "stale": false
+  },
   "alt:ilovepdf:breadth": {
     "text": "iLovePDF 在在线 PDF 任务上表现出色。SnapOtter 将 PDF 工具与图像、视频、音频和文件工具结合在一起，因此同一次部署既能处理一份合同，也能处理一段屏幕录像和一次播客剪辑。",
     "_sourceHash": "9d2f9f123b8f",
@@ -1257,6 +1719,195 @@
     "_sourceHash": "c201df2119aa",
     "provenance": "machine",
     "outputHash": "dfb49851df48",
+    "stale": false
+  },
+  "alt:it-tools:breadth": {
+    "text": "很多家庭实验室应该两个都运行。IT-Tools 是小巧的静态应用，一条 docker run 就能启动，擅长文本进、文本出的任务。SnapOtter 的安装要大得多，面向文件：调整照片尺寸、压缩视频、合并 PDF、转录音频。两者重叠不多，主要是二维码以及 JSON、YAML 和 CSV 转换。",
+    "_sourceHash": "269182d4d7d7",
+    "provenance": "machine",
+    "outputHash": "f3d8fbf23d81",
+    "stale": false
+  },
+  "alt:it-tools:faqs.0.a": {
+    "text": "不能。IT-Tools 负责解码 JWT、计算子网这类开发者杂务，SnapOtter 并不打算做这些。如果你需要的是这些，就运行 IT-Tools。如果你还要处理图像、视频、音频或 PDF，就在旁边再加一个 SnapOtter。",
+    "_sourceHash": "6d5577c66d89",
+    "provenance": "machine",
+    "outputHash": "0e094ee7a637",
+    "stale": false
+  },
+  "alt:it-tools:faqs.0.q": {
+    "text": "SnapOtter 能替代 IT-Tools 吗？",
+    "_sourceHash": "270356a8df8f",
+    "provenance": "machine",
+    "outputHash": "b6ff9c5149ac",
+    "stale": false
+  },
+  "alt:it-tools:faqs.1.a": {
+    "text": "它打包了文件处理所需的引擎（Sharp、FFmpeg、LibreOffice、qpdf 以及可选的 AI 模型），外加用于用户、任务和队列的 Postgres 和 Redis。IT-Tools 是静态 Web 应用，所以这些都不需要。",
+    "_sourceHash": "87d6829808f4",
+    "provenance": "machine",
+    "outputHash": "9bb8158fc5b9",
+    "stale": false
+  },
+  "alt:it-tools:faqs.1.q": {
+    "text": "为什么 SnapOtter 的安装要大这么多？",
+    "_sourceHash": "b143fc502205",
+    "provenance": "machine",
+    "outputHash": "7c2b9f88fd75",
+    "stale": false
+  },
+  "alt:it-tools:h1": {
+    "text": "SnapOtter 与 IT-Tools 对比",
+    "_sourceHash": "9779fb3989c3",
+    "provenance": "machine",
+    "outputHash": "02b9b4faf400",
+    "stale": false
+  },
+  "alt:it-tools:intro": {
+    "text": "IT-Tools 是一个 GPLv3 的小型开发者实用工具集合：JWT 解析器、crontab 和 UUID 生成器、子网计算器、哈希，以及 JSON、YAML 和 TOML 转换器。SnapOtter 处理的是文件：图像、视频、音频、PDF 和文档。",
+    "_sourceHash": "316c50e6fd78",
+    "provenance": "machine",
+    "outputHash": "e33e7f777a84",
+    "stale": false
+  },
+  "alt:it-tools:metaDescription": {
+    "text": "IT-Tools 是自托管的开发者实用工具集合。SnapOtter 是自托管的文件工具箱，面向图像、视频、音频和 PDF。两者的重叠比你想的要少。",
+    "_sourceHash": "fbd2313834f1",
+    "provenance": "machine",
+    "outputHash": "0ccf459131b7",
+    "stale": false
+  },
+  "alt:it-tools:pageTitle": {
+    "text": "SnapOtter 与 IT-Tools 对比：开发者实用工具还是文件工具箱？",
+    "_sourceHash": "a39f392aa481",
+    "provenance": "machine",
+    "outputHash": "028e77065bbf",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.competitor": {
+    "text": "开发者和 IT 实用工具，大多是文本进、文本出",
+    "_sourceHash": "925e41372530",
+    "provenance": "machine",
+    "outputHash": "65b3a91664bc",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.feature": {
+    "text": "定位",
+    "_sourceHash": "9d3cab2b5efe",
+    "provenance": "machine",
+    "outputHash": "49726f09c812",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.snapotter": {
+    "text": "文件：图像、视频、音频、PDF 和文档",
+    "_sourceHash": "8407aff74b11",
+    "provenance": "machine",
+    "outputHash": "157cae6b0e1b",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.competitor": {
+    "text": "在浏览器中；容器只是用 nginx 提供构建好的应用",
+    "_sourceHash": "b7f62fbcfe37",
+    "provenance": "machine",
+    "outputHash": "62632945714b",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.feature": {
+    "text": "工作发生的位置",
+    "_sourceHash": "7d8bba7d93d3",
+    "provenance": "machine",
+    "outputHash": "c2b479763137",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.snapotter": {
+    "text": "在你托管的服务器上；浏览器把每个文件上传到服务器",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "0f28a1bdc66c",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.competitor": {
+    "text": "一个小容器，无需数据库",
+    "_sourceHash": "f9074a3c939b",
+    "provenance": "machine",
+    "outputHash": "09ec5604a16e",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.feature": {
+    "text": "占用空间",
+    "_sourceHash": "161e54977dc2",
+    "provenance": "machine",
+    "outputHash": "ae60ac104403",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.snapotter": {
+    "text": "数 GB 的 Docker 镜像，外加 Postgres 和 Redis（单容器模式下内置）",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "35b390b1cd6d",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.competitor": {
+    "text": "不是其重点（它有一个 PDF 签名检查器）",
+    "_sourceHash": "55ffbd203bd6",
+    "provenance": "machine",
+    "outputHash": "d1f4923a607d",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.feature": {
+    "text": "图像、视频、音频和 PDF 工具",
+    "_sourceHash": "b279f39a1be0",
+    "provenance": "machine",
+    "outputHash": "44d51e281d34",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.snapotter": {
+    "text": "跨五类文件的 200+ 个工具",
+    "_sourceHash": "b9d453cd9955",
+    "provenance": "machine",
+    "outputHash": "342753d43236",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.competitor": {
+    "text": "源码中支持 Plausible，除非构建时启用，否则默认关闭",
+    "_sourceHash": "681f2cabf8fd",
+    "provenance": "machine",
+    "outputHash": "febe51dd4a8f",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.feature": {
+    "text": "使用情况分析",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "638a8b04c135",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.snapotter": {
+    "text": "默认开启匿名 PostHog 分析和 Sentry 错误报告；管理员可以关闭",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "4d8277cb89a2",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.competitor": {
+    "text": "GPLv3",
+    "_sourceHash": "1cf89a6524b8",
+    "provenance": "machine",
+    "outputHash": "1cf89a6524b8",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.feature": {
+    "text": "许可证",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "1b2ad79bbbda",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.snapotter": {
+    "text": "AGPLv3，或商业许可证",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "120c0b7409e3",
     "stale": false
   },
   "alt:online-convert:breadth": {
@@ -2113,6 +2764,202 @@
     "outputHash": "dfb49851df48",
     "stale": false
   },
+  "alt:squoosh:breadth": {
+    "text": "如果只想压缩一张图片，同时观察每项编解码器设置如何改变结果，Squoosh 很难被超越，而且无需安装任何东西。当你有一整个文件夹的图片、希望每次都使用相同设置，或需要把压缩作为流水线中的一步（与调整尺寸、去除元数据和转换并列），并通过 REST API 由脚本调用时，SnapOtter 更合适。",
+    "_sourceHash": "52be82f6e5c2",
+    "provenance": "machine",
+    "outputHash": "9c3b82afd86f",
+    "stale": false
+  },
+  "alt:squoosh:faqs.0.a": {
+    "text": "当你凭肉眼调整单张图片时。Squoosh 的并排视图便于找到看起来仍然合适的最小文件，而且在浏览器中运行，无需任何设置。",
+    "_sourceHash": "1f6c2afba009",
+    "provenance": "machine",
+    "outputHash": "a51433c279f1",
+    "stale": false
+  },
+  "alt:squoosh:faqs.0.q": {
+    "text": "什么时候该用 Squoosh 而不是 SnapOtter？",
+    "_sourceHash": "4923eb16d16b",
+    "provenance": "machine",
+    "outputHash": "a0110addc469",
+    "stale": false
+  },
+  "alt:squoosh:faqs.1.a": {
+    "text": "可以。一次拖入多个文件即可批处理，也可以把设置保存为流水线，或在脚本中通过 REST API 调用压缩工具。",
+    "_sourceHash": "c1b89cdca0ce",
+    "provenance": "machine",
+    "outputHash": "d9302b44c4ac",
+    "stale": false
+  },
+  "alt:squoosh:faqs.1.q": {
+    "text": "SnapOtter 能用相同设置压缩整个文件夹吗？",
+    "_sourceHash": "3b5de2e663eb",
+    "provenance": "machine",
+    "outputHash": "93a2b7508b44",
+    "stale": false
+  },
+  "alt:squoosh:h1": {
+    "text": "SnapOtter 与 Squoosh 对比",
+    "_sourceHash": "7d1d7b9d5607",
+    "provenance": "machine",
+    "outputHash": "71e336a17e89",
+    "stale": false
+  },
+  "alt:squoosh:intro": {
+    "text": "Squoosh 是 Google Chrome Labs 推出的 Apache-2.0 图片压缩器。它在浏览器中运行，调整编解码器设置时并排显示原图和压缩结果。SnapOtter 在服务器上压缩图片，只是 200+ 个工具中的一个。",
+    "_sourceHash": "4181ada5fb54",
+    "provenance": "machine",
+    "outputHash": "b7b2fc8f0646",
+    "stale": false
+  },
+  "alt:squoosh:metaDescription": {
+    "text": "Squoosh 在浏览器中一次压缩一张图片。SnapOtter 在你托管的服务器上批量压缩，作为 200+ 个工具之一。各自适合什么场景。",
+    "_sourceHash": "607345704653",
+    "provenance": "machine",
+    "outputHash": "0de57271d7e7",
+    "stale": false
+  },
+  "alt:squoosh:pageTitle": {
+    "text": "SnapOtter 与 Squoosh 对比：在你的服务器上批量压缩图片",
+    "_sourceHash": "f1428faf4c77",
+    "provenance": "machine",
+    "outputHash": "a31bb16da70c",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.competitor": {
+    "text": "在浏览器中；其 README 说图片不会发送到服务器",
+    "_sourceHash": "d4776e9c40eb",
+    "provenance": "machine",
+    "outputHash": "38dcafa555fa",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.feature": {
+    "text": "图片处理位置",
+    "_sourceHash": "a08a94f008df",
+    "provenance": "machine",
+    "outputHash": "498e09b91658",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.snapotter": {
+    "text": "在你托管的服务器上；浏览器把每个文件上传到服务器",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "0f28a1bdc66c",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.competitor": {
+    "text": "无需安装；squoosh.app 也可作为 PWA 安装",
+    "_sourceHash": "78cd717e19d2",
+    "provenance": "machine",
+    "outputHash": "2f05f24adb45",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.feature": {
+    "text": "设置",
+    "_sourceHash": "7013af4c42fe",
+    "provenance": "machine",
+    "outputHash": "df3d58c7d84b",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.snapotter": {
+    "text": "数 GB 的 Docker 镜像，外加 Postgres 和 Redis（单容器模式下内置）",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "35b390b1cd6d",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.competitor": {
+    "text": "网页应用一次只处理一张图片",
+    "_sourceHash": "53685ed6850d",
+    "provenance": "machine",
+    "outputHash": "d82936023983",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.feature": {
+    "text": "批处理",
+    "_sourceHash": "56a8df948f47",
+    "provenance": "machine",
+    "outputHash": "c9f7c41baa58",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.snapotter": {
+    "text": "跨多个文件的批处理任务和流水线",
+    "_sourceHash": "32308b5fdd3e",
+    "provenance": "machine",
+    "outputHash": "77c314a92db3",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.competitor": {
+    "text": "图片压缩和调整尺寸",
+    "_sourceHash": "61661e9b6f31",
+    "provenance": "machine",
+    "outputHash": "6a658c9c1b1e",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.feature": {
+    "text": "范围",
+    "_sourceHash": "b073f6c68ef8",
+    "provenance": "machine",
+    "outputHash": "ae72b532f4b8",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.snapotter": {
+    "text": "压缩，外加 200+ 个图像、视频、音频、PDF 和文件工具",
+    "_sourceHash": "f9a5858eadf7",
+    "provenance": "machine",
+    "outputHash": "4c11843a8cca",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.competitor": {
+    "text": "据其 README，squoosh.app 使用 Google Analytics",
+    "_sourceHash": "430d0794fe8a",
+    "provenance": "machine",
+    "outputHash": "a94ee01cc8be",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.feature": {
+    "text": "使用情况分析",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "638a8b04c135",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.snapotter": {
+    "text": "默认开启匿名 PostHog 分析和 Sentry 错误报告；管理员可以关闭",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "4d8277cb89a2",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.competitor": {
+    "text": "Apache-2.0",
+    "_sourceHash": "2af71558e438",
+    "provenance": "machine",
+    "outputHash": "2af71558e438",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.feature": {
+    "text": "许可证",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "1b2ad79bbbda",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.snapotter": {
+    "text": "AGPLv3，或商业许可证",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "120c0b7409e3",
+    "stale": false
+  },
+  "alt:stirling-pdf:breadth": {
+    "text": "如果你只处理 PDF，Stirling-PDF 非常出色，在 PDF 方面做得更深入，还有桌面客户端和面向 AI 助手的内置 MCP 服务器，这些 SnapOtter 都没有。如果你还需要调整图片尺寸、转换视频、转录音频或批量处理文件，SnapOtter 可以在一次部署中全部搞定，而不必并行运行多个工具。",
+    "_sourceHash": "12c61447a8b5",
+    "provenance": "machine",
+    "outputHash": "47ee1ecf2dcf",
+    "stale": false
+  },
   "alt:stirling-pdf:faqs.0.a": {
     "text": "如果你想用一套技术栈处理不止 PDF 的内容，那它可以。SnapOtter 的 PDF 覆盖面很广，还加入了图像、视频、音频和文件工具。若只需纯 PDF 方案，Stirling-PDF 是可靠而专注的选择。",
     "_sourceHash": "fe786c82b18a",
@@ -2127,6 +2974,13 @@
     "outputHash": "a1bb56d5269a",
     "stale": false
   },
+  "alt:stirling-pdf:faqs.1.a": {
+    "text": "两者都可以自托管，并提供免费版本。SnapOtter 采用 AGPLv3，并提供可选的付费企业版，包含 SSO、审计日志等管控功能。Stirling-PDF 自称开放核心，并销售 Server 方案和企业功能；其 LICENSE 说明了各部分的授权方式。",
+    "_sourceHash": "e8b0b8ea0c50",
+    "provenance": "machine",
+    "outputHash": "8d1cb8633bc9",
+    "stale": false
+  },
   "alt:stirling-pdf:faqs.1.q": {
     "text": "两者都是免费且开源的吗？",
     "_sourceHash": "4d9f144a07a6",
@@ -2134,11 +2988,39 @@
     "outputHash": "40eba617e46a",
     "stale": false
   },
+  "alt:stirling-pdf:faqs.2.a": {
+    "text": "Stirling-PDF 内置 MCP 服务器。它默认关闭；管理员开启后，助手可通过 OAuth 或 API 密钥连接到 /mcp，所有操作都以该用户的身份执行。SnapOtter 目前没有 MCP 服务器。它的 REST API 覆盖每个工具，因此能发起 HTTP 调用的智能体都可以使用，只是无法直接接入 MCP 客户端。",
+    "_sourceHash": "18bedcefd13c",
+    "provenance": "machine",
+    "outputHash": "d777603394d5",
+    "stale": false
+  },
+  "alt:stirling-pdf:faqs.2.q": {
+    "text": "AI 助手可以驱动 Stirling-PDF 或 SnapOtter 吗？",
+    "_sourceHash": "e7cc330ed2f8",
+    "provenance": "machine",
+    "outputHash": "006174b59888",
+    "stale": false
+  },
   "alt:stirling-pdf:h1": {
     "text": "SnapOtter 对比 Stirling-PDF",
     "_sourceHash": "7d2d27eb6d3c",
     "provenance": "machine",
     "outputHash": "6af6a7a41c0e",
+    "stale": false
+  },
+  "alt:stirling-pdf:intro": {
+    "text": "Stirling-PDF 和 SnapOtter 都运行在你自己的服务器上，因此无论选哪个，文件都留在你的基础设施内。区别在于范围：Stirling-PDF 专注于 PDF，而 SnapOtter 涵盖全部五类文件。",
+    "_sourceHash": "501c1c70faa5",
+    "provenance": "machine",
+    "outputHash": "d1386e28d954",
+    "stale": false
+  },
+  "alt:stirling-pdf:metaDescription": {
+    "text": "Stirling-PDF 是一个功能强大的自托管 PDF 平台，内置 MCP 服务器。SnapOtter 同样支持 PDF，并在同一套服务中提供图像、视频、音频和文件工具。",
+    "_sourceHash": "b31f582d949a",
+    "provenance": "machine",
+    "outputHash": "6bdd276b18c3",
     "stale": false
   },
   "alt:stirling-pdf:pageTitle": {
@@ -2167,6 +3049,13 @@
     "_sourceHash": "85a39ab345d6",
     "provenance": "machine",
     "outputHash": "b5141d3d19e9",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.1.competitor": {
+    "text": "开放核心（open-core），详见其 README；请查看其 LICENSE",
+    "_sourceHash": "4f739cf9c7a5",
+    "provenance": "machine",
+    "outputHash": "19e2c9f2f8d0",
     "stale": false
   },
   "alt:stirling-pdf:rows.1.feature": {
@@ -2202,6 +3091,13 @@
     "_sourceHash": "147342dd6456",
     "provenance": "machine",
     "outputHash": "d89c3a1de1ba",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.3.competitor": {
+    "text": "50+ 个 PDF 工具",
+    "_sourceHash": "d9406b29bf92",
+    "provenance": "machine",
+    "outputHash": "4903e6d66a12",
     "stale": false
   },
   "alt:stirling-pdf:rows.3.feature": {
@@ -2279,6 +3175,48 @@
     "_sourceHash": "85a39ab345d6",
     "provenance": "machine",
     "outputHash": "b5141d3d19e9",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.competitor": {
+    "text": "内置，默认关闭；管理员可在 /mcp 启用，使用 OAuth 或 API 密钥",
+    "_sourceHash": "a37015ef7d20",
+    "provenance": "machine",
+    "outputHash": "76769fa6e7bc",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.feature": {
+    "text": "面向 AI 助手的 MCP 服务器",
+    "_sourceHash": "fcaa92f95dbb",
+    "provenance": "machine",
+    "outputHash": "edb1bdf4bc62",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.snapotter": {
+    "text": "无；AI 智能体可以调用 REST API",
+    "_sourceHash": "e8fd403ce65e",
+    "provenance": "machine",
+    "outputHash": "116fd6b239bb",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.competitor": {
+    "text": "自托管服务器、浏览器界面，另有桌面客户端",
+    "_sourceHash": "305431e62872",
+    "provenance": "machine",
+    "outputHash": "a43c4072a6fe",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.feature": {
+    "text": "运行位置",
+    "_sourceHash": "6cc00d310273",
+    "provenance": "machine",
+    "outputHash": "083259ac4fb6",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.snapotter": {
+    "text": "带浏览器界面的自托管服务器",
+    "_sourceHash": "a04b86777b9c",
+    "provenance": "machine",
+    "outputHash": "8afb40777720",
     "stale": false
   },
   "alt:tinypng:breadth": {
@@ -2713,6 +3651,188 @@
     "_sourceHash": "c201df2119aa",
     "provenance": "machine",
     "outputHash": "dfb49851df48",
+    "stale": false
+  },
+  "alt:vert:breadth": {
+    "text": "如果转换就是你的全部需求，并且希望在每个人自己的设备上运行，请选 VERT。它托管起来更轻，界面也正是为此而设计。视频是例外：VERT 的 FAQ 说视频文件会上传到它的服务器，你也可以改为托管自己的 vertd 守护进程。SnapOtter 的所有任务都在你的服务器上运行，视频也不例外，并把转换与调整尺寸、压缩、脱敏、OCR 和流水线放在一起。",
+    "_sourceHash": "2b80bdbad2e4",
+    "provenance": "machine",
+    "outputHash": "d9d5ba794147",
+    "stale": false
+  },
+  "alt:vert:faqs.0.a": {
+    "text": "当你主要是转换文件，并希望在用户自己的设备上完成时。VERT 针对这一件事上手很快，而且除视频之外，你的文件根本不会发送到服务器。",
+    "_sourceHash": "ebbd5ed6ab94",
+    "provenance": "machine",
+    "outputHash": "51a6e17ff8aa",
+    "stale": false
+  },
+  "alt:vert:faqs.0.q": {
+    "text": "什么时候该选 VERT 而不是 SnapOtter？",
+    "_sourceHash": "3365e8bfe18c",
+    "provenance": "machine",
+    "outputHash": "44ce3e06187b",
+    "stale": false
+  },
+  "alt:vert:faqs.1.a": {
+    "text": "是的。SnapOtter 中的一切都在你托管的服务器上运行，视频也不例外，因此无需另外运行守护进程。反过来说，每个文件都要先上传到该服务器。",
+    "_sourceHash": "2c41ca02279d",
+    "provenance": "machine",
+    "outputHash": "352d8cf85225",
+    "stale": false
+  },
+  "alt:vert:faqs.1.q": {
+    "text": "SnapOtter 也在服务器上转换视频吗？",
+    "_sourceHash": "3ad713dcdc41",
+    "provenance": "machine",
+    "outputHash": "f2b81d0ff533",
+    "stale": false
+  },
+  "alt:vert:faqs.2.a": {
+    "text": "会，默认如此。匿名的 PostHog 产品分析和 Sentry 错误报告默认开启，直到管理员在 设置 > 系统 > 隐私 中将其关闭。文件名、文件内容和提取的文本绝不会被发送。",
+    "_sourceHash": "4f0988a3a434",
+    "provenance": "machine",
+    "outputHash": "72d3b4f5a0af",
+    "stale": false
+  },
+  "alt:vert:faqs.2.q": {
+    "text": "SnapOtter 会收集使用数据吗？",
+    "_sourceHash": "ccc633f3cd9f",
+    "provenance": "machine",
+    "outputHash": "036b3bb261ee",
+    "stale": false
+  },
+  "alt:vert:h1": {
+    "text": "SnapOtter 与 VERT 对比",
+    "_sourceHash": "7f76dba478f2",
+    "provenance": "machine",
+    "outputHash": "52a4acbff250",
+    "stale": false
+  },
+  "alt:vert:intro": {
+    "text": "VERT 是一个 AGPLv3 的文件转换器，大多数转换通过 WebAssembly 在浏览器中完成。SnapOtter 是 AGPLv3 的服务器应用：它在你自己的硬件上转换，并且不止于此，还提供压缩、编辑、OCR 和转录。",
+    "_sourceHash": "97c1377a0cf9",
+    "provenance": "machine",
+    "outputHash": "2b3c540f258c",
+    "stale": false
+  },
+  "alt:vert:metaDescription": {
+    "text": "VERT 支持转换 250+ 种文件格式，大多在浏览器中完成。SnapOtter 在你托管的服务器上转换，并在 200+ 个工具中进一步提供压缩、编辑、OCR 和转录。",
+    "_sourceHash": "3858ca52bdcc",
+    "provenance": "machine",
+    "outputHash": "2d8deff70c5d",
+    "stale": false
+  },
+  "alt:vert:pageTitle": {
+    "text": "SnapOtter 与 VERT 对比：自托管文件转换",
+    "_sourceHash": "421c3ebecd9c",
+    "provenance": "machine",
+    "outputHash": "c80e77feade8",
+    "stale": false
+  },
+  "alt:vert:rows.0.competitor": {
+    "text": "图像、音频和文档在浏览器中处理；其 FAQ 说视频会上传到它的服务器，或你托管的 vertd 守护进程",
+    "_sourceHash": "ccc1a3473b95",
+    "provenance": "machine",
+    "outputHash": "1c69e9782135",
+    "stale": false
+  },
+  "alt:vert:rows.0.feature": {
+    "text": "文件处理位置",
+    "_sourceHash": "5da595bd93fd",
+    "provenance": "machine",
+    "outputHash": "f7197b9d0d37",
+    "stale": false
+  },
+  "alt:vert:rows.0.snapotter": {
+    "text": "在你托管的服务器上；浏览器把每个文件上传到服务器",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "0f28a1bdc66c",
+    "stale": false
+  },
+  "alt:vert:rows.1.competitor": {
+    "text": "覆盖 250+ 种格式的转换",
+    "_sourceHash": "249f8737655f",
+    "provenance": "machine",
+    "outputHash": "a9042a94ea10",
+    "stale": false
+  },
+  "alt:vert:rows.1.feature": {
+    "text": "范围",
+    "_sourceHash": "b073f6c68ef8",
+    "provenance": "machine",
+    "outputHash": "ae72b532f4b8",
+    "stale": false
+  },
+  "alt:vert:rows.1.snapotter": {
+    "text": "转换，外加压缩、编辑、OCR 和转录（200+ 个工具）",
+    "_sourceHash": "90d4cc2a885f",
+    "provenance": "machine",
+    "outputHash": "d0f3c58cdd43",
+    "stale": false
+  },
+  "alt:vert:rows.2.competitor": {
+    "text": "通过 Docker 或源码构建的 Web 应用；设置在构建时固化",
+    "_sourceHash": "42e2c0c13edc",
+    "provenance": "machine",
+    "outputHash": "f100e45cfdcf",
+    "stale": false
+  },
+  "alt:vert:rows.2.feature": {
+    "text": "托管",
+    "_sourceHash": "b4ec9bba800b",
+    "provenance": "machine",
+    "outputHash": "33686477c811",
+    "stale": false
+  },
+  "alt:vert:rows.2.snapotter": {
+    "text": "数 GB 的 Docker 镜像，外加 Postgres 和 Redis（单容器模式下内置）",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "35b390b1cd6d",
+    "stale": false
+  },
+  "alt:vert:rows.3.competitor": {
+    "text": "vert.sh 使用 Plausible，并可在设置中退出；构建参数可阻止所有外部请求",
+    "_sourceHash": "fb3032fa2471",
+    "provenance": "machine",
+    "outputHash": "7a923d96fab2",
+    "stale": false
+  },
+  "alt:vert:rows.3.feature": {
+    "text": "使用情况分析",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "638a8b04c135",
+    "stale": false
+  },
+  "alt:vert:rows.3.snapotter": {
+    "text": "默认开启匿名 PostHog 分析和 Sentry 错误报告；管理员可以关闭",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "4d8277cb89a2",
+    "stale": false
+  },
+  "alt:vert:rows.4.competitor": {
+    "text": "AGPLv3",
+    "_sourceHash": "46747c24cf1f",
+    "provenance": "machine",
+    "outputHash": "46747c24cf1f",
+    "stale": false
+  },
+  "alt:vert:rows.4.feature": {
+    "text": "许可证",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "1b2ad79bbbda",
+    "stale": false
+  },
+  "alt:vert:rows.4.snapotter": {
+    "text": "AGPLv3，或商业许可证",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "120c0b7409e3",
     "stale": false
   }
 }

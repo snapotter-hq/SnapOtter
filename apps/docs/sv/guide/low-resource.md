@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 919652d75ac6
+i18n_source_hash: 4be8cabf1cbe
 i18n_provenance: machine
-i18n_output_hash: 2d3146a31554
+i18n_output_hash: 3831442885f8
 i18n_hash_version: 2
 ---
 # Miljöer med små resurser {#low-resource-setups}
@@ -88,7 +88,7 @@ Alla tak är miljövariabler och dokumenteras fullständigt i [Konfiguration](/s
 |---|---|---|
 | [`CONCURRENT_JOBS`](/sv/guide/configuration#env-concurrent-jobs) | `1` | Hur många jobb som körs parallellt. Autodetekteringen använder antalet CPU-kärnor minus ett, vilket fungerar på stora maskiner men är för ivrigt på en maskin med 2 kärnor under minnestryck. |
 | [`MAX_WORKER_THREADS`](/sv/guide/configuration#env-max-worker-threads) | `2` | Trådpoolen för bildbearbetning. |
-| [`AI_SIDECAR_IDLE_TIMEOUT`](/sv/guide/configuration#env-ai-sidecar-idle-timeout) | `120` | Hur länge AI:ns Python-process och OCR-körmiljön förblir inlästa efter den sista förfrågan. De håller 1-2 GB när de är uppvärmda, så ett kortare fönster ger tillbaka minnet snabbare, till priset av några sekunder vid nästa AI-anrop. Sänk även [`AI_SESSION_IDLE_TIMEOUT`](/sv/guide/configuration#env-ai-session-idle-timeout), eftersom processens avslutning kastar de cachade modellerna. |
+| [`AI_SIDECAR_IDLE_TIMEOUT`](/sv/guide/configuration#env-ai-sidecar-idle-timeout) | `120` | Hur länge AI:ns Python-process, OCR-körmiljön och Python-processen för dokumentverktyg förblir inlästa efter den sista förfrågan. De håller 1-2 GB när de är uppvärmda, så ett kortare fönster ger tillbaka minnet snabbare, till priset av några sekunder vid nästa AI-anrop. Sänk även [`AI_SESSION_IDLE_TIMEOUT`](/sv/guide/configuration#env-ai-session-idle-timeout), eftersom processens avslutning kastar de cachade modellerna. |
 | [`MAX_BATCH_SIZE`](/sv/guide/configuration#env-max-batch-size) | `5` | Batcher är där maskiner med 1-2 GB först får slut på minne. |
 | [`MAX_UPLOAD_SIZE_MB`](/sv/guide/configuration#env-max-upload-size-mb) | `100` | Hindrar en enda enorm fil från att uppta hela arbetsytan. |
 | [`MAX_MEGAPIXELS`](/sv/guide/configuration#env-max-megapixels) | `50` | Avkodning av en bild på över 100 MP kostar RAM oavsett filstorlek. Bilder över cirka 268 MP nekas även vid `0`. |

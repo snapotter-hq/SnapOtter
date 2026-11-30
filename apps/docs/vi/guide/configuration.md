@@ -1,8 +1,8 @@
 ---
 description: "Tất cả biến môi trường của SnapOtter cùng giá trị mặc định. Cấu hình xác thực, lưu trữ, mô hình AI, analytics và nhiều hơn nữa."
-i18n_source_hash: 0a7a78fd254c
+i18n_source_hash: af900dd04b4a
 i18n_provenance: machine
-i18n_output_hash: ebedc7e9deca
+i18n_output_hash: b252cf735ccc
 i18n_hash_version: 2
 ---
 
@@ -105,7 +105,7 @@ Lưu ý về telemetry: chế độ nhúng thừa hưởng mặc định analyti
 | `MAX_WORKSPACE_SIZE_GB` | `0` (không giới hạn) | Giới hạn tính bằng GB cho tổng dung lượng các tệp tải lên và kết quả đã lưu trong không gian làm việc. Khi vượt quá, các lần tải lên và yêu cầu công cụ nhận 503 cho đến khi các tệp hết hạn sau `FILE_MAX_AGE_HOURS`. Đặt là 0 để không giới hạn; bộ nhớ cục bộ vẫn từ chối ghi bằng 503 khi ổ đĩa còn dưới 0,5 GB trống. Image được phát hành đi kèm `0`; bản build từ mã nguồn bắt đầu ở 10. |
 | `MAX_WORKER_THREADS` | `0` (tự động) | Số worker thread tối đa cho xử lý hình ảnh. Đặt là 0 để tự phát hiện dựa trên số lõi CPU khả dụng. |
 | `PROCESSING_TIMEOUT_S` | `0` (không giới hạn) | Timeout cho mỗi lần gọi vào Python sidecar chạy các công cụ AI, tính bằng giây. Đặt là 0 để không có timeout. Nó không giới hạn các công việc hình ảnh, PDF hay phương tiện; việc đó do `JOB_TIMEOUT_FAST_S` và `JOB_TIMEOUT_LONG_S` đảm nhiệm. |
-| `AI_SIDECAR_IDLE_TIMEOUT` | `600` | Số giây Python AI sidecar và runtime OCR chính xác ở trạng thái nghỉ trước khi thoát và giải phóng bộ nhớ (khoảng 1,3 GB và 0,7 GB khi đã khởi động nóng). Cả hai sẽ khởi động lại ở yêu cầu kế tiếp, nên lần gọi AI đầu tiên sau khi thoát do nghỉ phải chịu chi phí khởi động thư viện, mất vài giây. Đặt là 0 để giữ chúng luôn chạy. Giá trị mặc định khớp với `AI_SESSION_IDLE_TIMEOUT`, nên các mô hình đã tải không bị gỡ sớm hơn mức cài đặt đó quy định. Nếu bạn tăng `AI_SESSION_IDLE_TIMEOUT`, hãy tăng biến này cho khớp. |
+| `AI_SIDECAR_IDLE_TIMEOUT` | `600` | Số giây Python AI sidecar và runtime OCR chính xác ở trạng thái nghỉ trước khi thoát và giải phóng bộ nhớ (khoảng 1,3 GB và 0,7 GB khi đã khởi động nóng). Tiến trình Python dành cho các công cụ tài liệu dùng cùng khoảng thời gian này. Mỗi tiến trình sẽ khởi động lại ở yêu cầu kế tiếp, nên lần gọi đầu tiên sau khi thoát do nghỉ phải chịu chi phí khởi động thư viện, mất vài giây. Đặt là 0 để giữ chúng luôn chạy. Giá trị mặc định khớp với `AI_SESSION_IDLE_TIMEOUT`, nên các mô hình đã tải không bị gỡ sớm hơn mức cài đặt đó quy định. Nếu bạn tăng `AI_SESSION_IDLE_TIMEOUT`, hãy tăng biến này cho khớp. |
 | `AI_SESSION_IDLE_TIMEOUT` | `0` (tự động) | Số giây một mô hình AI đã tải được giữ trong bộ nhớ đệm của sidecar sau lần dùng cuối. Giá trị tự động là 600. Được Python sidecar đọc, sidecar này cũng bỏ mọi mô hình trong bộ nhớ đệm khi thoát sau `AI_SIDECAR_IDLE_TIMEOUT`. |
 | `AI_SESSION_CACHE_BYTES` | `0` (tự động) | Ngân sách bộ nhớ cho các mô hình AI được lưu đệm, tính bằng byte. Giá trị tự động là 40% bộ nhớ GPU, và hoàn toàn không lưu đệm trên máy chủ chỉ có CPU. Đặt giá trị này trên máy chủ CPU để lưu đệm mô hình trong RAM; đặt là 1 để tắt lưu đệm trên máy chủ GPU. Được Python sidecar đọc. |
 | `MAX_AI_JOBS_PER_USER` | `5` | Số tác vụ AI một tệp mà một người dùng có thể có đang chờ hoặc đang chạy cùng lúc. Các tác vụ thêm nhận `429` cho đến khi một tác vụ hoàn tất. Nhóm AI chạy một tác vụ mỗi lần, nên giới hạn này ngăn một người dùng chiếm giữ nó. Các lần chạy AI theo lô và theo pipeline không được tính. Đặt là 0 để không giới hạn. |

@@ -1,8 +1,8 @@
 ---
 description: "Varsayılan değerleriyle tüm SnapOtter ortam değişkenleri. Kimlik doğrulamayı, depolamayı, AI modellerini, analitiği ve daha fazlasını yapılandırın."
-i18n_source_hash: 0a7a78fd254c
+i18n_source_hash: af900dd04b4a
 i18n_provenance: machine
-i18n_output_hash: 206c33352177
+i18n_output_hash: f1c8628da9a8
 i18n_hash_version: 2
 ---
 
@@ -105,7 +105,7 @@ Telemetri notu: gömülü mod, diğer tüm yapılandırmalar gibi imajın analit
 | `MAX_WORKSPACE_SIZE_GB` | `0` (sınırsız) | Çalışma alanındaki yüklemelerin ve saklanan sonuçların toplam boyutu için sınır, GB cinsinden. Sınır aşıldığında, dosyalar `FILE_MAX_AGE_HOURS` sonunda silinene kadar yüklemeler ve araç istekleri 503 alır. Sınırsız için 0 yapın; yerel depolama, diskte 0,5 GB'tan az boş alan kaldığında yine de yazmaları 503 ile reddeder. Yayımlanan imaj `0` ile gelir; kaynaktan derlemede değer 10 ile başlar. |
 | `MAX_WORKER_THREADS` | `0` (otomatik) | Görsel işleme için en fazla worker thread sayısı. Kullanılabilir CPU çekirdeklerine göre otomatik algılamak için 0 yapın. |
 | `PROCESSING_TIMEOUT_S` | `0` (sınır yok) | AI araçlarını çalıştıran Python sidecar'a yapılan her çağrı için zaman aşımı, saniye cinsinden. Sınır olmaması için 0 yapın. Görsel, PDF veya medya işlerini sınırlamaz; bunu `JOB_TIMEOUT_FAST_S` ve `JOB_TIMEOUT_LONG_S` yapar. |
-| `AI_SIDECAR_IDLE_TIMEOUT` | `600` | Python AI sidecar'ının ve doğru OCR çalışma zamanının, kapanıp belleklerini serbest bırakmadan önce boşta bekledikleri saniye sayısı (ısındıktan sonra yaklaşık 1,3 GB ve 0,7 GB). İkisi de bir sonraki istekte yeniden başlar; bu yüzden boşta kapanmanın ardından yapılan ilk AI çağrısı, birkaç saniyelik kitaplık başlatma maliyetini öder. Çalışır durumda tutmak için 0 yapın. Varsayılan değer `AI_SESSION_IDLE_TIMEOUT` ile aynıdır; böylece yüklenen modeller o ayarın belirttiğinden daha erken bırakılmaz. `AI_SESSION_IDLE_TIMEOUT` değerini artırırsanız bunu da aynı değere artırın. |
+| `AI_SIDECAR_IDLE_TIMEOUT` | `600` | Python AI sidecar'ının ve doğru OCR çalışma zamanının, kapanıp belleklerini serbest bırakmadan önce boşta bekledikleri saniye sayısı (ısındıktan sonra yaklaşık 1,3 GB ve 0,7 GB). Belge araçlarının Python süreci de aynı süreyi kullanır. Her biri bir sonraki istekte yeniden başlar; bu yüzden boşta kapanmanın ardından yapılan ilk çağrı, birkaç saniyelik kitaplık başlatma maliyetini öder. Çalışır durumda tutmak için 0 yapın. Varsayılan değer `AI_SESSION_IDLE_TIMEOUT` ile aynıdır; böylece yüklenen modeller o ayarın belirttiğinden daha erken bırakılmaz. `AI_SESSION_IDLE_TIMEOUT` değerini artırırsanız bunu da aynı değere artırın. |
 | `AI_SESSION_IDLE_TIMEOUT` | `0` (otomatik) | Yüklenmiş bir yapay zekâ modelinin son kullanımından sonra sidecar'da önbellekte kalacağı süre, saniye cinsinden. Otomatik değer 600'dür. Python sidecar tarafından okunur; sidecar, `AI_SIDECAR_IDLE_TIMEOUT` sonunda kapandığında önbelleğe alınmış tüm modelleri de bırakır. |
 | `AI_SESSION_CACHE_BYTES` | `0` (otomatik) | Önbelleğe alınan yapay zekâ modelleri için bellek bütçesi, bayt cinsinden. Otomatik değer GPU belleğinin %40'ıdır; yalnızca CPU kullanan bir ana makinede hiç önbellekleme yapılmaz. Modelleri RAM'de önbelleğe almak için bunu bir CPU ana makinesinde ayarlayın; bir GPU ana makinesinde önbelleklemeyi kapatmak için 1 yapın. Python sidecar tarafından okunur. |
 | `MAX_AI_JOBS_PER_USER` | `5` | Bir kullanıcının aynı anda kuyrukta veya çalışır durumda tutabileceği tek dosyalık yapay zekâ işi sayısı. Fazlası, biri bitene kadar `429` alır. Yapay zekâ havuzu aynı anda tek iş çalıştırır; bu sınır, tek bir kullanıcının havuzu elinde tutmasını engeller. Toplu ve işlem hattı (pipeline) yapay zekâ çalıştırmaları sayılmaz. Sınırsız için 0 yapın. |

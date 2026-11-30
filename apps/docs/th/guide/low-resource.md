@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 919652d75ac6
+i18n_source_hash: 4be8cabf1cbe
 i18n_provenance: machine
-i18n_output_hash: 70675b35fd20
+i18n_output_hash: 9ea2c237213a
 i18n_hash_version: 2
 ---
 # การตั้งค่าสำหรับทรัพยากรจำกัด {#low-resource-setups}
@@ -88,7 +88,7 @@ services:
 |---|---|---|
 | [`CONCURRENT_JOBS`](/th/guide/configuration#env-concurrent-jobs) | `1` | จำนวนงานที่รันพร้อมกัน การตรวจหาอัตโนมัติใช้จำนวนคอร์ CPU ลบหนึ่ง ซึ่งเหมาะกับเครื่องใหญ่ แต่ร้อนรนเกินไปสำหรับเครื่อง 2 คอร์ที่หน่วยความจำตึง |
 | [`MAX_WORKER_THREADS`](/th/guide/configuration#env-max-worker-threads) | `2` | เธรดพูลสำหรับประมวลผลภาพ |
-| [`AI_SIDECAR_IDLE_TIMEOUT`](/th/guide/configuration#env-ai-sidecar-idle-timeout) | `120` | ระยะเวลาที่โปรเซส Python ของ AI และรันไทม์ OCR ยังคงโหลดอยู่หลังคำขอสุดท้าย ขณะอุ่นเครื่องไว้จะกินหน่วยความจำ 1-2 GB ช่วงเวลาที่สั้นลงจึงคืนหน่วยความจำได้เร็วขึ้น โดยแลกกับความล่าช้าไม่กี่วินาทีในการเรียก AI ครั้งถัดไป ควรลด [`AI_SESSION_IDLE_TIMEOUT`](/th/guide/configuration#env-ai-session-idle-timeout) ด้วย เพราะเมื่อโปรเซสออก โมเดลที่แคชไว้จะถูกทิ้ง |
+| [`AI_SIDECAR_IDLE_TIMEOUT`](/th/guide/configuration#env-ai-sidecar-idle-timeout) | `120` | ระยะเวลาที่โปรเซส Python ของ AI รันไทม์ OCR และโปรเซส Python ของเครื่องมือเอกสารยังคงโหลดอยู่หลังคำขอสุดท้าย ขณะอุ่นเครื่องไว้จะกินหน่วยความจำ 1-2 GB ช่วงเวลาที่สั้นลงจึงคืนหน่วยความจำได้เร็วขึ้น โดยแลกกับความล่าช้าไม่กี่วินาทีในการเรียก AI ครั้งถัดไป ควรลด [`AI_SESSION_IDLE_TIMEOUT`](/th/guide/configuration#env-ai-session-idle-timeout) ด้วย เพราะเมื่อโปรเซสออก โมเดลที่แคชไว้จะถูกทิ้ง |
 | [`MAX_BATCH_SIZE`](/th/guide/configuration#env-max-batch-size) | `5` | การประมวลผลเป็นชุดคือจุดแรกที่เครื่อง 1-2 GB หน่วยความจำหมด |
 | [`MAX_UPLOAD_SIZE_MB`](/th/guide/configuration#env-max-upload-size-mb) | `100` | ป้องกันไม่ให้ไฟล์ขนาดใหญ่มากไฟล์เดียวครอบครองเวิร์กสเปซทั้งหมด |
 | [`MAX_MEGAPIXELS`](/th/guide/configuration#env-max-megapixels) | `50` | การถอดรหัสภาพกว่า 100 MP ใช้ RAM ไม่ว่าไฟล์จะใหญ่เพียงใด ภาพที่เกินราว 268 MP จะถูกปฏิเสธแม้ตั้งเป็น `0` |

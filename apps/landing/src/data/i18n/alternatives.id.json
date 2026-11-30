@@ -209,6 +209,230 @@
     "outputHash": "0fe4d5d55062",
     "stale": false
   },
+  "alt:bentopdf:breadth": {
+    "text": "Jika PDF adalah seluruh pekerjaannya dan Anda ingin pemrosesan tetap di perangkat masing-masing orang, pilih BentoPDF. Hosting-nya jauh lebih ringan karena hanya file statis, dan cerita privasinya lebih sederhana daripada milik kami. SnapOtter layak dengan instalasinya yang lebih berat ketika PDF hanya sebagian dari pekerjaan: server yang sama menangani gambar, video, audio, dan konversi file, menerima job lewat REST API, dan menjalankan job OCR atau encode yang panjang di perangkat keras server, bukan di tab browser.",
+    "_sourceHash": "96d16c73ae81",
+    "provenance": "machine",
+    "outputHash": "fbd0a8e06f0b",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.0.a": {
+    "text": "Ketika Anda hanya membutuhkan alat PDF dan ingin file diproses di perangkat setiap pengguna. BentoPDF hanyalah file statis, sehingga Anda dapat men-host-nya hampir di mana saja, dan tidak ada yang memerlukan database atau antrean job.",
+    "_sourceHash": "f3c10baa1404",
+    "provenance": "machine",
+    "outputHash": "12f1ef1a564c",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.0.q": {
+    "text": "Kapan saya sebaiknya memilih BentoPDF dibanding SnapOtter?",
+    "_sourceHash": "36fd3311ac66",
+    "provenance": "machine",
+    "outputHash": "c724df062b8b",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.1.a": {
+    "text": "Tidak. SnapOtter adalah aplikasi server. Browser mengunggah setiap file ke server SnapOtter Anda, yang mengerjakannya lalu mengirim hasilnya kembali. Host di jaringan Anda sendiri dan file tetap berada di jaringan itu, tetapi file memang meninggalkan perangkat pengguna.",
+    "_sourceHash": "3bf18d09751e",
+    "provenance": "machine",
+    "outputHash": "0eafab2ac9f1",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.1.q": {
+    "text": "Apakah SnapOtter memproses PDF di browser seperti BentoPDF?",
+    "_sourceHash": "c3d5c7cebab3",
+    "provenance": "machine",
+    "outputHash": "b55eec8c6a82",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.2.a": {
+    "text": "Ya, secara default. Analytics produk PostHog anonim dan laporan error Sentry aktif sampai admin menonaktifkannya di Settings > System > Privacy. Nama file, isi file, dan teks hasil ekstraksi tidak pernah dikirim.",
+    "_sourceHash": "4f0988a3a434",
+    "provenance": "machine",
+    "outputHash": "34a4a91c9236",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.2.q": {
+    "text": "Apakah SnapOtter mengumpulkan data penggunaan?",
+    "_sourceHash": "ccc633f3cd9f",
+    "provenance": "machine",
+    "outputHash": "d36fc0f89563",
+    "stale": false
+  },
+  "alt:bentopdf:h1": {
+    "text": "SnapOtter vs BentoPDF",
+    "_sourceHash": "5286d8ac7644",
+    "provenance": "machine",
+    "outputHash": "5286d8ac7644",
+    "stale": false
+  },
+  "alt:bentopdf:intro": {
+    "text": "BentoPDF dan SnapOtter sama-sama AGPLv3 dan dapat di-host sendiri, tetapi pekerjaannya dilakukan di tempat berbeda. BentoPDF memproses PDF di browser dengan WebAssembly, sehingga file tetap berada di perangkat yang membukanya. SnapOtter mengunggah file ke server yang Anda jalankan dan memprosesnya di sana.",
+    "_sourceHash": "66b5c0d0a43f",
+    "provenance": "machine",
+    "outputHash": "504a1b7e415e",
+    "stale": false
+  },
+  "alt:bentopdf:metaDescription": {
+    "text": "BentoPDF menjalankan 50+ alat PDF di dalam browser Anda. SnapOtter menjalankan 200+ alat untuk PDF, gambar, video, audio, dan file di server yang Anda host. Mana yang cocok, secara jujur.",
+    "_sourceHash": "7fc7b4e646ce",
+    "provenance": "machine",
+    "outputHash": "c3723be60b1d",
+    "stale": false
+  },
+  "alt:bentopdf:pageTitle": {
+    "text": "SnapOtter vs BentoPDF: Alat PDF di Server vs di Browser",
+    "_sourceHash": "6fdf8eafacb5",
+    "provenance": "machine",
+    "outputHash": "86b6532ca46b",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.competitor": {
+    "text": "Di browser, dengan WebAssembly; tanpa pemrosesan di sisi server",
+    "_sourceHash": "9b87cadc3d82",
+    "provenance": "machine",
+    "outputHash": "b6fb01d5aa98",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.feature": {
+    "text": "Tempat file diproses",
+    "_sourceHash": "5da595bd93fd",
+    "provenance": "machine",
+    "outputHash": "6db3f17ea6de",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.snapotter": {
+    "text": "Di server yang Anda host; browser mengunggah setiap file ke sana",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "866b67f4539b",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.competitor": {
+    "text": "File statis di web server mana pun, atau image bentopdf-simple miliknya",
+    "_sourceHash": "9f13f9e0ea6b",
+    "provenance": "machine",
+    "outputHash": "847e5a7083c4",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.feature": {
+    "text": "Hosting",
+    "_sourceHash": "b4ec9bba800b",
+    "provenance": "machine",
+    "outputHash": "b4ec9bba800b",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.snapotter": {
+    "text": "Image Docker berukuran beberapa GB, plus Postgres dan Redis (tertanam pada mode single-container)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "028dcd7a455c",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.competitor": {
+    "text": "PDF (50+ alat)",
+    "_sourceHash": "5ce9e8aa99db",
+    "provenance": "machine",
+    "outputHash": "2a988c637f16",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.feature": {
+    "text": "Jenis file",
+    "_sourceHash": "696bc9a7b5d8",
+    "provenance": "machine",
+    "outputHash": "7823fa109e46",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.snapotter": {
+    "text": "PDF, gambar, video, audio, dan file (200+ alat)",
+    "_sourceHash": "43fa59bb4c17",
+    "provenance": "machine",
+    "outputHash": "22bd97b6270c",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.competitor": {
+    "text": "Pembuat alur kerja visual di browser; tanpa server, jadi tanpa API server",
+    "_sourceHash": "cbbcbe08ef5b",
+    "provenance": "machine",
+    "outputHash": "28909cb4eec2",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.feature": {
+    "text": "Otomatisasi",
+    "_sourceHash": "d909750b1bbb",
+    "provenance": "machine",
+    "outputHash": "6dfa0815b150",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.snapotter": {
+    "text": "REST API untuk setiap tool, plus pipeline dan job batch",
+    "_sourceHash": "ea5dbc2dad3b",
+    "provenance": "machine",
+    "outputHash": "e06d1494a3c3",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.competitor": {
+    "text": "Didukung; modul WASM dimuat dari jsDelivr secara default, dan skrip air-gap membundelnya",
+    "_sourceHash": "760079e1f252",
+    "provenance": "machine",
+    "outputHash": "b163e82dca96",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.feature": {
+    "text": "Penggunaan offline",
+    "_sourceHash": "cfc5a3ed86ae",
+    "provenance": "machine",
+    "outputHash": "823a6dfd7219",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.snapotter": {
+    "text": "Berfungsi offline setelah image dan bundle AI apa pun ada di server",
+    "_sourceHash": "b3d12fffa354",
+    "provenance": "machine",
+    "outputHash": "ba336558a182",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.competitor": {
+    "text": "README-nya mencantumkan satu panggilan jaringan non-PDF, jumlah bintang GitHub, yang dapat dihapus dengan flag build",
+    "_sourceHash": "6d623895b26c",
+    "provenance": "machine",
+    "outputHash": "2521e30da704",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.feature": {
+    "text": "Analytics penggunaan",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "2fe528b8da2a",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.snapotter": {
+    "text": "Analytics PostHog anonim dan laporan error Sentry aktif secara default; admin dapat menonaktifkannya",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "ae424a9350ac",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.competitor": {
+    "text": "AGPLv3, atau lisensi komersial seumur hidup seharga $79",
+    "_sourceHash": "74ab516f0278",
+    "provenance": "machine",
+    "outputHash": "60426835d063",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.feature": {
+    "text": "Lisensi",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "fea9536679bc",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.snapotter": {
+    "text": "AGPLv3, atau lisensi komersial",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "d025e26f6b7a",
+    "stale": false
+  },
   "alt:cloudconvert:breadth": {
     "text": "CloudConvert luas dan ramah API untuk konversi. SnapOtter mengonversi antara format gambar, video, audio, PDF, dan file, lalu menambahkan kompresi, pengeditan, OCR, transkripsi, dan pipeline lokal.",
     "_sourceHash": "0c13071698b7",
@@ -1049,6 +1273,244 @@
     "outputHash": "0fe4d5d55062",
     "stale": false
   },
+  "alt:gotenberg:breadth": {
+    "text": "Jika Anda developer yang membuat invoice atau laporan dari HTML di dalam produk Anda sendiri, pakai Gotenberg. Itulah tujuan pembuatannya, dengan remediasi PDF/A dan PDF/UA, penandatanganan, dan pengisian formulir dalam satu permintaan yang sama. SnapOtter cocok untuk tim maupun skrip: UI browser untuk orang, API untuk otomatisasi, serta alat gambar, video, dan audio yang tidak dicakup Gotenberg.",
+    "_sourceHash": "1d55dbdd3cad",
+    "provenance": "machine",
+    "outputHash": "8a319a5e8a17",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.0.a": {
+    "text": "Ketika pembuatan PDF berada di dalam aplikasi Anda sendiri dan tidak ada yang memerlukan UI. API Gotenberg dibuat khusus untuk itu, dukungan PDF/A dan PDF/UA-nya lebih jauh daripada SnapOtter, dan lisensi MIT lebih sederhana untuk disematkan ke produk closed-source.",
+    "_sourceHash": "26631906b5e2",
+    "provenance": "machine",
+    "outputHash": "cf7d37ea768f",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.0.q": {
+    "text": "Kapan saya sebaiknya memilih Gotenberg dibanding SnapOtter?",
+    "_sourceHash": "81f204f61379",
+    "provenance": "machine",
+    "outputHash": "6061645a2a19",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.1.a": {
+    "text": "Bisa. Setiap tool punya endpoint REST, diautentikasi dengan API key. Job panjang mengembalikan ID job dan men-stream progres, jadi cocok untuk pekerjaan batch, meskipun bukan pengganti langsung route Gotenberg.",
+    "_sourceHash": "9761aa70545d",
+    "provenance": "machine",
+    "outputHash": "1324f952880e",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.1.q": {
+    "text": "Bisakah saya memanggil SnapOtter dari kode seperti memanggil Gotenberg?",
+    "_sourceHash": "562298c7d1af",
+    "provenance": "machine",
+    "outputHash": "71e60bf5ebd5",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.2.a": {
+    "text": "Analytics produk PostHog anonim dan laporan error Sentry aktif secara default, dan admin dapat menonaktifkannya di Settings > System > Privacy. Nama file, isi file, dan teks hasil ekstraksi tidak pernah dikirim. File Anda hanya dikirim ke server SnapOtter yang Anda host.",
+    "_sourceHash": "9914d66402dc",
+    "provenance": "machine",
+    "outputHash": "87c02a7f1670",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.2.q": {
+    "text": "Apakah SnapOtter mengirim sesuatu keluar dari jaringan saya?",
+    "_sourceHash": "6aeaaeeb18b6",
+    "provenance": "machine",
+    "outputHash": "f91ddb3d573f",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.3.a": {
+    "text": "Jika Anda memodifikasi SnapOtter dan membiarkan orang lain memakainya lewat jaringan, AGPLv3 meminta Anda membagikan perubahan itu. Lisensi komersial tersedia untuk tim yang tidak bisa.",
+    "_sourceHash": "f3c5a82b9b5d",
+    "provenance": "machine",
+    "outputHash": "f7e896852c60",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.3.q": {
+    "text": "Apa arti lisensi AGPLv3 jika saya membangun di atas SnapOtter?",
+    "_sourceHash": "f414c71063af",
+    "provenance": "machine",
+    "outputHash": "8dca384dfe99",
+    "stale": false
+  },
+  "alt:gotenberg:h1": {
+    "text": "SnapOtter vs Gotenberg",
+    "_sourceHash": "23e7bbed6456",
+    "provenance": "machine",
+    "outputHash": "23e7bbed6456",
+    "stale": false
+  },
+  "alt:gotenberg:intro": {
+    "text": "Gotenberg adalah API Docker berlisensi MIT untuk PDF: kirim HTML, URL, Markdown, atau file Office dan terima PDF, dirender oleh Chromium dan LibreOffice. Ia tidak punya antarmuka pengguna. SnapOtter adalah aplikasi web dengan REST API di 200+ alat.",
+    "_sourceHash": "8d2b548369f0",
+    "provenance": "machine",
+    "outputHash": "2a3c7c80c08f",
+    "stale": false
+  },
+  "alt:gotenberg:metaDescription": {
+    "text": "Gotenberg adalah API Docker yang mengubah HTML, URL, dan file Office menjadi PDF. SnapOtter adalah aplikasi web dan API self-hosted dengan 200+ alat file. Mana yang cocok untuk stack Anda.",
+    "_sourceHash": "992dd0760a40",
+    "provenance": "machine",
+    "outputHash": "b2f5c89a99c4",
+    "stale": false
+  },
+  "alt:gotenberg:pageTitle": {
+    "text": "SnapOtter vs Gotenberg: Perbandingan API Konversi PDF",
+    "_sourceHash": "8650e14333f9",
+    "provenance": "machine",
+    "outputHash": "fa62ac1a3ff1",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.competitor": {
+    "text": "Hanya HTTP API: multipart/form-data masuk, PDF keluar",
+    "_sourceHash": "4900cb477832",
+    "provenance": "machine",
+    "outputHash": "b88e1a0e7bc9",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.feature": {
+    "text": "Antarmuka",
+    "_sourceHash": "c26b3ed4ce70",
+    "provenance": "machine",
+    "outputHash": "a45c15030aec",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.snapotter": {
+    "text": "Aplikasi web plus REST API",
+    "_sourceHash": "8843ed7c4f4b",
+    "provenance": "machine",
+    "outputHash": "32367f9cb97f",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.competitor": {
+    "text": "HTML, URL, dan Markdown lewat Chromium headless",
+    "_sourceHash": "681875621377",
+    "provenance": "machine",
+    "outputHash": "f250e9c283fd",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.feature": {
+    "text": "HTML ke PDF",
+    "_sourceHash": "e03b0e6dda95",
+    "provenance": "machine",
+    "outputHash": "3365a954e912",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.snapotter": {
+    "text": "File HTML dan Markdown; HTML tidak memuat resource jarak jauh",
+    "_sourceHash": "119a57fe0db5",
+    "provenance": "machine",
+    "outputHash": "cf9d05b4630a",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.competitor": {
+    "text": "100+ format lewat LibreOffice",
+    "_sourceHash": "a94acdad427b",
+    "provenance": "machine",
+    "outputHash": "4232632c4dbe",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.feature": {
+    "text": "Office ke PDF",
+    "_sourceHash": "1040ec5baf20",
+    "provenance": "machine",
+    "outputHash": "44bd81b2c168",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.snapotter": {
+    "text": "Word, Excel, dan PowerPoint lewat LibreOffice",
+    "_sourceHash": "4ba08256f3fb",
+    "provenance": "machine",
+    "outputHash": "3131cad656ed",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.competitor": {
+    "text": "Validasi dan remediasi PDF/A dan PDF/UA, termasuk Factur-X",
+    "_sourceHash": "2f4dd1c2b680",
+    "provenance": "machine",
+    "outputHash": "b167d319cb7b",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.feature": {
+    "text": "Standar PDF",
+    "_sourceHash": "31261152a12c",
+    "provenance": "machine",
+    "outputHash": "dcde227e0936",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.snapotter": {
+    "text": "Konversi PDF/A-2",
+    "_sourceHash": "b43c7c86da32",
+    "provenance": "machine",
+    "outputHash": "83ee3f3013f6",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.competitor": {
+    "text": "Screenshot halaman dan URL; selebihnya berfokus pada PDF",
+    "_sourceHash": "26c3b7b20e3d",
+    "provenance": "machine",
+    "outputHash": "22475fc2d376",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.feature": {
+    "text": "Di luar PDF",
+    "_sourceHash": "5a94a67ae0b8",
+    "provenance": "machine",
+    "outputHash": "2e639358ce1b",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.snapotter": {
+    "text": "Alat gambar, video, audio, dan file",
+    "_sourceHash": "7e5d44faeb68",
+    "provenance": "machine",
+    "outputHash": "2b2a554d883b",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.competitor": {
+    "text": "Satu container: docker run gotenberg/gotenberg:9",
+    "_sourceHash": "87ba46b4afec",
+    "provenance": "machine",
+    "outputHash": "08bc11559499",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.feature": {
+    "text": "Jejak sumber daya",
+    "_sourceHash": "161e54977dc2",
+    "provenance": "machine",
+    "outputHash": "21cfae2802cb",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.snapotter": {
+    "text": "Image Docker berukuran beberapa GB, plus Postgres dan Redis (tertanam pada mode single-container)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "028dcd7a455c",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.competitor": {
+    "text": "MIT",
+    "_sourceHash": "e5dcffe836b6",
+    "provenance": "machine",
+    "outputHash": "e5dcffe836b6",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.feature": {
+    "text": "Lisensi",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "fea9536679bc",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.snapotter": {
+    "text": "AGPLv3, atau lisensi komersial",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "d025e26f6b7a",
+    "stale": false
+  },
   "alt:ilovepdf:breadth": {
     "text": "iLovePDF andal untuk tugas PDF online. SnapOtter memadukan tools PDF dengan tools gambar, video, audio, dan file, sehingga deployment yang sama menangani sebuah kontrak, rekaman layar, dan editan podcast.",
     "_sourceHash": "9d2f9f123b8f",
@@ -1257,6 +1719,195 @@
     "_sourceHash": "c201df2119aa",
     "provenance": "machine",
     "outputHash": "0fe4d5d55062",
+    "stale": false
+  },
+  "alt:it-tools:breadth": {
+    "text": "Banyak homelab sebaiknya menjalankan keduanya. IT-Tools adalah aplikasi statis kecil, cukup satu docker run, dan sangat baik untuk pekerjaan teks masuk, teks keluar. SnapOtter adalah instalasi yang jauh lebih besar yang ditujukan untuk file: mengubah ukuran foto, mengompres video, menggabungkan PDF, mentranskripsi audio. Tumpang tindihnya kecil, sebagian besar kode QR dan konversi JSON, YAML, serta CSV.",
+    "_sourceHash": "269182d4d7d7",
+    "provenance": "machine",
+    "outputHash": "aeda2a085f89",
+    "stale": false
+  },
+  "alt:it-tools:faqs.0.a": {
+    "text": "Bukan. IT-Tools mencakup pekerjaan developer seperti men-decode JWT atau menghitung subnet, dan SnapOtter tidak mencoba melakukannya. Jika itu yang Anda butuhkan, jalankan IT-Tools. Jika Anda juga memproses gambar, video, audio, atau PDF, tambahkan SnapOtter di sampingnya.",
+    "_sourceHash": "6d5577c66d89",
+    "provenance": "machine",
+    "outputHash": "08281114f3b6",
+    "stale": false
+  },
+  "alt:it-tools:faqs.0.q": {
+    "text": "Apakah SnapOtter pengganti IT-Tools?",
+    "_sourceHash": "270356a8df8f",
+    "provenance": "machine",
+    "outputHash": "2e00978909e6",
+    "stale": false
+  },
+  "alt:it-tools:faqs.1.a": {
+    "text": "Ia membundel engine yang dibutuhkan pekerjaan file (Sharp, FFmpeg, LibreOffice, qpdf, dan model AI opsional), plus Postgres dan Redis untuk pengguna, job, dan antrean. IT-Tools adalah aplikasi web statis, jadi tidak memerlukan semua itu.",
+    "_sourceHash": "87d6829808f4",
+    "provenance": "machine",
+    "outputHash": "1906fce45913",
+    "stale": false
+  },
+  "alt:it-tools:faqs.1.q": {
+    "text": "Mengapa SnapOtter jauh lebih besar untuk diinstal?",
+    "_sourceHash": "b143fc502205",
+    "provenance": "machine",
+    "outputHash": "28caf2049764",
+    "stale": false
+  },
+  "alt:it-tools:h1": {
+    "text": "SnapOtter vs IT-Tools",
+    "_sourceHash": "9779fb3989c3",
+    "provenance": "machine",
+    "outputHash": "9779fb3989c3",
+    "stale": false
+  },
+  "alt:it-tools:intro": {
+    "text": "IT-Tools adalah kumpulan GPLv3 berisi utilitas developer kecil: parser JWT, generator crontab dan UUID, kalkulator subnet, hashing, dan konverter JSON, YAML, serta TOML. SnapOtter bekerja pada file: gambar, video, audio, PDF, dan dokumen.",
+    "_sourceHash": "316c50e6fd78",
+    "provenance": "machine",
+    "outputHash": "08e9c98f39bd",
+    "stale": false
+  },
+  "alt:it-tools:metaDescription": {
+    "text": "IT-Tools adalah kumpulan utilitas developer yang di-host sendiri. SnapOtter adalah toolkit file yang di-host sendiri untuk gambar, video, audio, dan PDF. Tumpang tindihnya tidak sebanyak yang Anda kira.",
+    "_sourceHash": "fbd2313834f1",
+    "provenance": "machine",
+    "outputHash": "54935ddc42d4",
+    "stale": false
+  },
+  "alt:it-tools:pageTitle": {
+    "text": "SnapOtter vs IT-Tools: Utilitas Developer atau Toolkit File?",
+    "_sourceHash": "a39f392aa481",
+    "provenance": "machine",
+    "outputHash": "587ef4f45e11",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.competitor": {
+    "text": "Utilitas developer dan IT, sebagian besar teks masuk dan teks keluar",
+    "_sourceHash": "925e41372530",
+    "provenance": "machine",
+    "outputHash": "5fba2d2210a4",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.feature": {
+    "text": "Fokus",
+    "_sourceHash": "9d3cab2b5efe",
+    "provenance": "machine",
+    "outputHash": "8f737c05a153",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.snapotter": {
+    "text": "File: gambar, video, audio, PDF, dan dokumen",
+    "_sourceHash": "8407aff74b11",
+    "provenance": "machine",
+    "outputHash": "dde681d7dced",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.competitor": {
+    "text": "Di browser; container-nya adalah nginx yang melayani aplikasi hasil build",
+    "_sourceHash": "b7f62fbcfe37",
+    "provenance": "machine",
+    "outputHash": "6a3162d97c30",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.feature": {
+    "text": "Tempat pekerjaan berlangsung",
+    "_sourceHash": "7d8bba7d93d3",
+    "provenance": "machine",
+    "outputHash": "71194cb4fe29",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.snapotter": {
+    "text": "Di server yang Anda host; browser mengunggah setiap file ke sana",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "866b67f4539b",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.competitor": {
+    "text": "Satu container kecil, tanpa database",
+    "_sourceHash": "f9074a3c939b",
+    "provenance": "machine",
+    "outputHash": "d0c719d86b5c",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.feature": {
+    "text": "Jejak sumber daya",
+    "_sourceHash": "161e54977dc2",
+    "provenance": "machine",
+    "outputHash": "21cfae2802cb",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.snapotter": {
+    "text": "Image Docker berukuran beberapa GB, plus Postgres dan Redis (tertanam pada mode single-container)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "028dcd7a455c",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.competitor": {
+    "text": "Bukan fokusnya (ada pemeriksa tanda tangan PDF)",
+    "_sourceHash": "55ffbd203bd6",
+    "provenance": "machine",
+    "outputHash": "71dcc9e34f9c",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.feature": {
+    "text": "Alat gambar, video, audio, dan PDF",
+    "_sourceHash": "b279f39a1be0",
+    "provenance": "machine",
+    "outputHash": "2719b16d7cee",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.snapotter": {
+    "text": "200+ alat untuk lima jenis file",
+    "_sourceHash": "b9d453cd9955",
+    "provenance": "machine",
+    "outputHash": "658f41973185",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.competitor": {
+    "text": "Dukungan Plausible ada di source, nonaktif kecuali build mengaktifkannya",
+    "_sourceHash": "681f2cabf8fd",
+    "provenance": "machine",
+    "outputHash": "77ef0119d96a",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.feature": {
+    "text": "Analytics penggunaan",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "2fe528b8da2a",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.snapotter": {
+    "text": "Analytics PostHog anonim dan laporan error Sentry aktif secara default; admin dapat menonaktifkannya",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "ae424a9350ac",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.competitor": {
+    "text": "GPLv3",
+    "_sourceHash": "1cf89a6524b8",
+    "provenance": "machine",
+    "outputHash": "1cf89a6524b8",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.feature": {
+    "text": "Lisensi",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "fea9536679bc",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.snapotter": {
+    "text": "AGPLv3, atau lisensi komersial",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "d025e26f6b7a",
     "stale": false
   },
   "alt:online-convert:breadth": {
@@ -2113,6 +2764,202 @@
     "outputHash": "0fe4d5d55062",
     "stale": false
   },
+  "alt:squoosh:breadth": {
+    "text": "Untuk memeras satu gambar sambil melihat setiap perubahan pengaturan codec memengaruhi hasilnya, Squoosh sulit ditandingi, dan tidak ada yang perlu diinstal. SnapOtter cocok ketika Anda punya satu folder gambar, ingin pengaturan yang sama setiap kali, atau memerlukan kompresi sebagai salah satu langkah dalam pipeline di samping pengubahan ukuran, penghapusan metadata, dan konversi, yang dipanggil dari skrip lewat REST API.",
+    "_sourceHash": "52be82f6e5c2",
+    "provenance": "machine",
+    "outputHash": "c5ca2bb0e597",
+    "stale": false
+  },
+  "alt:squoosh:faqs.0.a": {
+    "text": "Ketika Anda menyetel satu gambar dengan mata. Tampilan berdampingan Squoosh memudahkan menemukan file terkecil yang masih terlihat benar, dan ia berjalan di browser tanpa penyiapan.",
+    "_sourceHash": "1f6c2afba009",
+    "provenance": "machine",
+    "outputHash": "72f07f95a9e2",
+    "stale": false
+  },
+  "alt:squoosh:faqs.0.q": {
+    "text": "Kapan saya sebaiknya memakai Squoosh dibanding SnapOtter?",
+    "_sourceHash": "4923eb16d16b",
+    "provenance": "machine",
+    "outputHash": "8e4e37ce51df",
+    "stale": false
+  },
+  "alt:squoosh:faqs.1.a": {
+    "text": "Bisa. Letakkan banyak file sekaligus untuk batch, simpan pengaturan sebagai pipeline, atau panggil tool kompresi lewat REST API dari skrip.",
+    "_sourceHash": "c1b89cdca0ce",
+    "provenance": "machine",
+    "outputHash": "195a7425a163",
+    "stale": false
+  },
+  "alt:squoosh:faqs.1.q": {
+    "text": "Bisakah SnapOtter mengompres satu folder penuh dengan pengaturan yang sama?",
+    "_sourceHash": "3b5de2e663eb",
+    "provenance": "machine",
+    "outputHash": "5e55a687eaac",
+    "stale": false
+  },
+  "alt:squoosh:h1": {
+    "text": "SnapOtter vs Squoosh",
+    "_sourceHash": "7d1d7b9d5607",
+    "provenance": "machine",
+    "outputHash": "7d1d7b9d5607",
+    "stale": false
+  },
+  "alt:squoosh:intro": {
+    "text": "Squoosh adalah kompresor gambar Apache-2.0 dari Google Chrome Labs. Ia berjalan di browser dan menampilkan gambar asli dan hasil kompresi berdampingan saat Anda menyetel pengaturan codec. SnapOtter mengompres gambar di server, sebagai satu alat di antara 200+.",
+    "_sourceHash": "4181ada5fb54",
+    "provenance": "machine",
+    "outputHash": "4324eeae6413",
+    "stale": false
+  },
+  "alt:squoosh:metaDescription": {
+    "text": "Squoosh mengompres satu gambar sekali waktu di browser Anda. SnapOtter mengompres batch di server yang Anda host, sebagai salah satu dari 200+ alat. Kapan masing-masing masuk akal.",
+    "_sourceHash": "607345704653",
+    "provenance": "machine",
+    "outputHash": "adddfe9ca162",
+    "stale": false
+  },
+  "alt:squoosh:pageTitle": {
+    "text": "SnapOtter vs Squoosh: Kompresi Gambar Batch di Server Anda",
+    "_sourceHash": "f1428faf4c77",
+    "provenance": "machine",
+    "outputHash": "74fb5fac96b9",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.competitor": {
+    "text": "Di browser; menurut README-nya, gambar tidak dikirim ke server",
+    "_sourceHash": "d4776e9c40eb",
+    "provenance": "machine",
+    "outputHash": "38734f184b7a",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.feature": {
+    "text": "Tempat gambar diproses",
+    "_sourceHash": "a08a94f008df",
+    "provenance": "machine",
+    "outputHash": "1c783edc403c",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.snapotter": {
+    "text": "Di server yang Anda host; browser mengunggah setiap file ke sana",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "866b67f4539b",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.competitor": {
+    "text": "Tidak ada yang perlu diinstal; squoosh.app juga dapat diinstal sebagai PWA",
+    "_sourceHash": "78cd717e19d2",
+    "provenance": "machine",
+    "outputHash": "14685393c707",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.feature": {
+    "text": "Penyiapan",
+    "_sourceHash": "7013af4c42fe",
+    "provenance": "machine",
+    "outputHash": "5a6c19b6a9ca",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.snapotter": {
+    "text": "Image Docker berukuran beberapa GB, plus Postgres dan Redis (tertanam pada mode single-container)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "028dcd7a455c",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.competitor": {
+    "text": "Aplikasi web bekerja pada satu gambar sekali waktu",
+    "_sourceHash": "53685ed6850d",
+    "provenance": "machine",
+    "outputHash": "d22123a8b141",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.feature": {
+    "text": "Batch",
+    "_sourceHash": "56a8df948f47",
+    "provenance": "machine",
+    "outputHash": "320b5d80f8cf",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.snapotter": {
+    "text": "Job batch dan pipeline untuk banyak file",
+    "_sourceHash": "32308b5fdd3e",
+    "provenance": "machine",
+    "outputHash": "2cd9ec73cd14",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.competitor": {
+    "text": "Kompresi dan pengubahan ukuran gambar",
+    "_sourceHash": "61661e9b6f31",
+    "provenance": "machine",
+    "outputHash": "2a841b075ddd",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.feature": {
+    "text": "Cakupan",
+    "_sourceHash": "b073f6c68ef8",
+    "provenance": "machine",
+    "outputHash": "4b0789ac80ed",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.snapotter": {
+    "text": "Kompresi plus 200+ alat gambar, video, audio, PDF, dan file",
+    "_sourceHash": "f9a5858eadf7",
+    "provenance": "machine",
+    "outputHash": "6dfb1a89570d",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.competitor": {
+    "text": "squoosh.app memakai Google Analytics, menurut README-nya",
+    "_sourceHash": "430d0794fe8a",
+    "provenance": "machine",
+    "outputHash": "5555247515a2",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.feature": {
+    "text": "Analytics penggunaan",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "2fe528b8da2a",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.snapotter": {
+    "text": "Analytics PostHog anonim dan laporan error Sentry aktif secara default; admin dapat menonaktifkannya",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "ae424a9350ac",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.competitor": {
+    "text": "Apache-2.0",
+    "_sourceHash": "2af71558e438",
+    "provenance": "machine",
+    "outputHash": "2af71558e438",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.feature": {
+    "text": "Lisensi",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "fea9536679bc",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.snapotter": {
+    "text": "AGPLv3, atau lisensi komersial",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "d025e26f6b7a",
+    "stale": false
+  },
+  "alt:stirling-pdf:breadth": {
+    "text": "Jika Anda hanya menangani PDF, Stirling-PDF sangat baik dan lebih mendalam untuk PDF, dengan klien desktop dan server MCP bawaan untuk asisten AI yang tidak dimiliki SnapOtter. Jika Anda juga mengubah ukuran gambar, mengonversi video, mentranskripsi audio, atau memproses file secara batch, SnapOtter menangani semuanya dalam satu deployment, tanpa perlu menjalankan beberapa tool secara berdampingan.",
+    "_sourceHash": "12c61447a8b5",
+    "provenance": "machine",
+    "outputHash": "2fb67e110a48",
+    "stale": false
+  },
   "alt:stirling-pdf:faqs.0.a": {
     "text": "Bisa jadi, jika Anda menginginkan satu stack untuk lebih dari sekadar PDF. Cakupan PDF SnapOtter luas, dan ia menambahkan tools gambar, video, audio, dan file. Untuk setup khusus PDF, Stirling-PDF adalah pilihan yang solid dan fokus.",
     "_sourceHash": "fe786c82b18a",
@@ -2127,6 +2974,13 @@
     "outputHash": "dd192af980d2",
     "stale": false
   },
+  "alt:stirling-pdf:faqs.1.a": {
+    "text": "Keduanya dapat di-host sendiri dengan edisi gratis. SnapOtter berlisensi AGPLv3 dan menambahkan tingkat enterprise berbayar opsional untuk SSO, audit logging, dan kontrol serupa. Stirling-PDF menyebut dirinya open-core serta menjual paket Server dan fitur enterprise; LICENSE-nya menjelaskan bagian mana yang mana.",
+    "_sourceHash": "e8b0b8ea0c50",
+    "provenance": "machine",
+    "outputHash": "f33d0d1df298",
+    "stale": false
+  },
   "alt:stirling-pdf:faqs.1.q": {
     "text": "Apakah keduanya gratis dan open source?",
     "_sourceHash": "4d9f144a07a6",
@@ -2134,11 +2988,39 @@
     "outputHash": "2f7576542576",
     "stale": false
   },
+  "alt:stirling-pdf:faqs.2.a": {
+    "text": "Stirling-PDF menyertakan server MCP bawaan. Server itu nonaktif secara default; setelah admin mengaktifkannya, asisten terhubung di /mcp dengan OAuth atau API key dan setiap aksi berjalan sebagai pengguna tersebut. SnapOtter saat ini tidak memiliki server MCP. REST API-nya mencakup setiap tool, jadi agen yang dapat melakukan panggilan HTTP dapat memakainya, tetapi tidak ada yang bisa langsung dihubungkan ke klien MCP.",
+    "_sourceHash": "18bedcefd13c",
+    "provenance": "machine",
+    "outputHash": "ef52ade60806",
+    "stale": false
+  },
+  "alt:stirling-pdf:faqs.2.q": {
+    "text": "Bisakah asisten AI mengendalikan Stirling-PDF atau SnapOtter?",
+    "_sourceHash": "e7cc330ed2f8",
+    "provenance": "machine",
+    "outputHash": "44490f05056d",
+    "stale": false
+  },
   "alt:stirling-pdf:h1": {
     "text": "SnapOtter vs Stirling-PDF",
     "_sourceHash": "7d2d27eb6d3c",
     "provenance": "machine",
     "outputHash": "7d2d27eb6d3c",
+    "stale": false
+  },
+  "alt:stirling-pdf:intro": {
+    "text": "Stirling-PDF dan SnapOtter sama-sama berjalan di server Anda sendiri, jadi file tetap berada di infrastruktur Anda dalam kedua kasus. Bedanya ada pada cakupan: Stirling-PDF berfokus pada PDF, sedangkan SnapOtter mencakup kelima jenis file.",
+    "_sourceHash": "501c1c70faa5",
+    "provenance": "machine",
+    "outputHash": "20c23520e306",
+    "stale": false
+  },
+  "alt:stirling-pdf:metaDescription": {
+    "text": "Stirling-PDF adalah platform PDF self-hosted yang kuat dengan server MCP bawaan. SnapOtter juga mencakup PDF, plus alat gambar, video, audio, dan file dalam satu stack.",
+    "_sourceHash": "b31f582d949a",
+    "provenance": "machine",
+    "outputHash": "3fbb9c52c756",
     "stale": false
   },
   "alt:stirling-pdf:pageTitle": {
@@ -2167,6 +3049,13 @@
     "_sourceHash": "85a39ab345d6",
     "provenance": "machine",
     "outputHash": "3bc5f88660e4",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.1.competitor": {
+    "text": "Open-core, menurut README-nya; lihat LICENSE-nya",
+    "_sourceHash": "4f739cf9c7a5",
+    "provenance": "machine",
+    "outputHash": "c0d4e9016ab2",
     "stale": false
   },
   "alt:stirling-pdf:rows.1.feature": {
@@ -2202,6 +3091,13 @@
     "_sourceHash": "147342dd6456",
     "provenance": "machine",
     "outputHash": "bf6250d3f644",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.3.competitor": {
+    "text": "50+ alat PDF",
+    "_sourceHash": "d9406b29bf92",
+    "provenance": "machine",
+    "outputHash": "0d444d178928",
     "stale": false
   },
   "alt:stirling-pdf:rows.3.feature": {
@@ -2279,6 +3175,48 @@
     "_sourceHash": "85a39ab345d6",
     "provenance": "machine",
     "outputHash": "3bc5f88660e4",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.competitor": {
+    "text": "Bawaan, nonaktif secara default; admin mengaktifkannya di /mcp dengan OAuth atau API key",
+    "_sourceHash": "a37015ef7d20",
+    "provenance": "machine",
+    "outputHash": "f0f6618c9c56",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.feature": {
+    "text": "Server MCP untuk asisten AI",
+    "_sourceHash": "fcaa92f95dbb",
+    "provenance": "machine",
+    "outputHash": "2fd55aab1c39",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.snapotter": {
+    "text": "Tidak ada; agen AI dapat memanggil REST API",
+    "_sourceHash": "e8fd403ce65e",
+    "provenance": "machine",
+    "outputHash": "7c459246e5d2",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.competitor": {
+    "text": "Server self-hosted, UI browser, dan klien desktop",
+    "_sourceHash": "305431e62872",
+    "provenance": "machine",
+    "outputHash": "50260cd95313",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.feature": {
+    "text": "Tempat berjalan",
+    "_sourceHash": "6cc00d310273",
+    "provenance": "machine",
+    "outputHash": "91815fa85093",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.snapotter": {
+    "text": "Server self-hosted dengan UI browser",
+    "_sourceHash": "a04b86777b9c",
+    "provenance": "machine",
+    "outputHash": "a33ec8c590a2",
     "stale": false
   },
   "alt:tinypng:breadth": {
@@ -2713,6 +3651,188 @@
     "_sourceHash": "c201df2119aa",
     "provenance": "machine",
     "outputHash": "0fe4d5d55062",
+    "stale": false
+  },
+  "alt:vert:breadth": {
+    "text": "Pilih VERT jika konversi adalah pekerjaannya dan Anda lebih suka konversi berjalan di perangkat masing-masing orang. VERT lebih ringan di-host dan antarmukanya dibuat tepat untuk itu. Video adalah pengecualian: FAQ VERT menyebutkan file video diunggah ke servernya, dan Anda dapat menghosting daemon vertd sendiri sebagai gantinya. SnapOtter menjalankan setiap job di server Anda, termasuk video, dan menempatkan konversi berdampingan dengan pengubahan ukuran, kompresi, redaksi, OCR, dan pipeline.",
+    "_sourceHash": "2b80bdbad2e4",
+    "provenance": "machine",
+    "outputHash": "12cbfc5a2c16",
+    "stale": false
+  },
+  "alt:vert:faqs.0.a": {
+    "text": "Ketika Anda terutama mengonversi file dan ingin itu terjadi di perangkat pengguna. VERT cepat disiapkan untuk satu pekerjaan itu, dan untuk selain video, file Anda sama sekali tidak dikirim ke server.",
+    "_sourceHash": "ebbd5ed6ab94",
+    "provenance": "machine",
+    "outputHash": "3c104a11aa2c",
+    "stale": false
+  },
+  "alt:vert:faqs.0.q": {
+    "text": "Kapan saya sebaiknya memilih VERT dibanding SnapOtter?",
+    "_sourceHash": "3365e8bfe18c",
+    "provenance": "machine",
+    "outputHash": "c01f67a36642",
+    "stale": false
+  },
+  "alt:vert:faqs.1.a": {
+    "text": "Ya. Semua yang ada di SnapOtter berjalan di server yang Anda host, termasuk video, jadi tidak ada daemon terpisah yang perlu dijalankan. Konsekuensinya, setiap file diunggah ke server itu terlebih dahulu.",
+    "_sourceHash": "2c41ca02279d",
+    "provenance": "machine",
+    "outputHash": "e270a7d25ff4",
+    "stale": false
+  },
+  "alt:vert:faqs.1.q": {
+    "text": "Apakah SnapOtter juga mengonversi video di server?",
+    "_sourceHash": "3ad713dcdc41",
+    "provenance": "machine",
+    "outputHash": "48f8f7945370",
+    "stale": false
+  },
+  "alt:vert:faqs.2.a": {
+    "text": "Ya, secara default. Analytics produk PostHog anonim dan laporan error Sentry aktif sampai admin menonaktifkannya di Settings > System > Privacy. Nama file, isi file, dan teks hasil ekstraksi tidak pernah dikirim.",
+    "_sourceHash": "4f0988a3a434",
+    "provenance": "machine",
+    "outputHash": "34a4a91c9236",
+    "stale": false
+  },
+  "alt:vert:faqs.2.q": {
+    "text": "Apakah SnapOtter mengumpulkan data penggunaan?",
+    "_sourceHash": "ccc633f3cd9f",
+    "provenance": "machine",
+    "outputHash": "d36fc0f89563",
+    "stale": false
+  },
+  "alt:vert:h1": {
+    "text": "SnapOtter vs VERT",
+    "_sourceHash": "7f76dba478f2",
+    "provenance": "machine",
+    "outputHash": "7f76dba478f2",
+    "stale": false
+  },
+  "alt:vert:intro": {
+    "text": "VERT adalah konverter file AGPLv3 yang menjalankan sebagian besar konversi di browser dengan WebAssembly. SnapOtter adalah aplikasi server AGPLv3: ia mengonversi di perangkat keras Anda sendiri, lalu berlanjut dengan kompresi, pengeditan, OCR, dan transkripsi.",
+    "_sourceHash": "97c1377a0cf9",
+    "provenance": "machine",
+    "outputHash": "0fb8705afe60",
+    "stale": false
+  },
+  "alt:vert:metaDescription": {
+    "text": "VERT mengonversi 250+ format file, sebagian besar di browser Anda. SnapOtter mengonversi di server yang Anda host, lalu menambahkan kompresi, pengeditan, OCR, dan transkripsi dalam 200+ alat.",
+    "_sourceHash": "3858ca52bdcc",
+    "provenance": "machine",
+    "outputHash": "16104eca7060",
+    "stale": false
+  },
+  "alt:vert:pageTitle": {
+    "text": "SnapOtter vs VERT: Perbandingan Konversi File Self-Hosted",
+    "_sourceHash": "421c3ebecd9c",
+    "provenance": "machine",
+    "outputHash": "ef384779ec5e",
+    "stale": false
+  },
+  "alt:vert:rows.0.competitor": {
+    "text": "Di browser untuk gambar, audio, dan dokumen; menurut FAQ-nya, video diunggah ke servernya, atau ke daemon vertd yang Anda host",
+    "_sourceHash": "ccc1a3473b95",
+    "provenance": "machine",
+    "outputHash": "03ba879a9192",
+    "stale": false
+  },
+  "alt:vert:rows.0.feature": {
+    "text": "Tempat file diproses",
+    "_sourceHash": "5da595bd93fd",
+    "provenance": "machine",
+    "outputHash": "6db3f17ea6de",
+    "stale": false
+  },
+  "alt:vert:rows.0.snapotter": {
+    "text": "Di server yang Anda host; browser mengunggah setiap file ke sana",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "866b67f4539b",
+    "stale": false
+  },
+  "alt:vert:rows.1.competitor": {
+    "text": "Konversi di 250+ format",
+    "_sourceHash": "249f8737655f",
+    "provenance": "machine",
+    "outputHash": "8870f7250f26",
+    "stale": false
+  },
+  "alt:vert:rows.1.feature": {
+    "text": "Cakupan",
+    "_sourceHash": "b073f6c68ef8",
+    "provenance": "machine",
+    "outputHash": "4b0789ac80ed",
+    "stale": false
+  },
+  "alt:vert:rows.1.snapotter": {
+    "text": "Konversi plus kompresi, pengeditan, OCR, dan transkripsi (200+ alat)",
+    "_sourceHash": "90d4cc2a885f",
+    "provenance": "machine",
+    "outputHash": "eede0698df99",
+    "stale": false
+  },
+  "alt:vert:rows.2.competitor": {
+    "text": "Aplikasi web yang dibangun dengan Docker atau dari source; pengaturan ditanam saat build",
+    "_sourceHash": "42e2c0c13edc",
+    "provenance": "machine",
+    "outputHash": "bfab7895e957",
+    "stale": false
+  },
+  "alt:vert:rows.2.feature": {
+    "text": "Hosting",
+    "_sourceHash": "b4ec9bba800b",
+    "provenance": "machine",
+    "outputHash": "b4ec9bba800b",
+    "stale": false
+  },
+  "alt:vert:rows.2.snapotter": {
+    "text": "Image Docker berukuran beberapa GB, plus Postgres dan Redis (tertanam pada mode single-container)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "028dcd7a455c",
+    "stale": false
+  },
+  "alt:vert:rows.3.competitor": {
+    "text": "Plausible di vert.sh dengan opt-out di Settings; flag build memblokir semua permintaan eksternal",
+    "_sourceHash": "fb3032fa2471",
+    "provenance": "machine",
+    "outputHash": "18988b98c555",
+    "stale": false
+  },
+  "alt:vert:rows.3.feature": {
+    "text": "Analytics penggunaan",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "2fe528b8da2a",
+    "stale": false
+  },
+  "alt:vert:rows.3.snapotter": {
+    "text": "Analytics PostHog anonim dan laporan error Sentry aktif secara default; admin dapat menonaktifkannya",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "ae424a9350ac",
+    "stale": false
+  },
+  "alt:vert:rows.4.competitor": {
+    "text": "AGPLv3",
+    "_sourceHash": "46747c24cf1f",
+    "provenance": "machine",
+    "outputHash": "46747c24cf1f",
+    "stale": false
+  },
+  "alt:vert:rows.4.feature": {
+    "text": "Lisensi",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "fea9536679bc",
+    "stale": false
+  },
+  "alt:vert:rows.4.snapotter": {
+    "text": "AGPLv3, atau lisensi komersial",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "d025e26f6b7a",
     "stale": false
   }
 }

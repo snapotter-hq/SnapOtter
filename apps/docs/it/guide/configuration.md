@@ -1,8 +1,8 @@
 ---
 description: "Tutte le variabili d'ambiente di SnapOtter con i valori predefiniti. Configuri autenticazione, storage, modelli AI, analytics e altro."
-i18n_source_hash: 0a7a78fd254c
+i18n_source_hash: af900dd04b4a
 i18n_provenance: machine
-i18n_output_hash: 6ef9f75f1148
+i18n_output_hash: 32e70891041a
 i18n_hash_version: 2
 ---
 
@@ -105,7 +105,7 @@ Nota sulla telemetria: la modalità embedded eredita l'impostazione predefinita 
 | `MAX_WORKSPACE_SIZE_GB` | `0` (illimitato) | Limite in GB sulla dimensione complessiva di upload e risultati memorizzati nel workspace. Una volta superato, upload e richieste agli strumenti ricevono un 503 finché i file non scadono dopo `FILE_MAX_AGE_HOURS`. Imposti 0 per nessun limite; l'archiviazione locale rifiuta comunque le scritture con un 503 quando il disco ha meno di 0,5 GB liberi. L'immagine pubblicata include `0`; una build da sorgente parte da 10. |
 | `MAX_WORKER_THREADS` | `0` (auto) | Numero massimo di worker thread per l'elaborazione delle immagini. Imposti 0 per il rilevamento automatico in base ai core CPU disponibili. |
 | `PROCESSING_TIMEOUT_S` | `0` (nessun limite) | Timeout per ogni chiamata al sidecar Python che esegue gli strumenti AI, in secondi. Imposti 0 per nessun limite. Non limita i job di immagini, PDF o media; questo è compito di `JOB_TIMEOUT_FAST_S` e `JOB_TIMEOUT_LONG_S`. |
-| `AI_SIDECAR_IDLE_TIMEOUT` | `600` | Secondi di inattività del sidecar AI Python e del runtime OCR accurato prima che terminino e liberino la loro memoria (circa 1,3 GB e 0,7 GB una volta a regime). Entrambi ripartono alla richiesta successiva, quindi la prima chiamata AI dopo un'uscita per inattività paga il costo di avvio delle librerie, qualche secondo. Imposti 0 per mantenerli in esecuzione. Il valore predefinito corrisponde a `AI_SESSION_IDLE_TIMEOUT`, così i modelli caricati non vengono scaricati prima di quanto indichi quell'impostazione. Se aumenta `AI_SESSION_IDLE_TIMEOUT`, aumenti di conseguenza anche questo valore. |
+| `AI_SIDECAR_IDLE_TIMEOUT` | `600` | Secondi di inattività del sidecar AI Python e del runtime OCR accurato prima che terminino e liberino la loro memoria (circa 1,3 GB e 0,7 GB una volta a regime). Il processo Python degli strumenti per documenti usa la stessa finestra. Ciascuno ripartirà alla richiesta successiva, quindi la prima chiamata dopo un'uscita per inattività paga il costo di avvio delle librerie, qualche secondo. Imposti 0 per mantenerli in esecuzione. Il valore predefinito corrisponde a `AI_SESSION_IDLE_TIMEOUT`, così i modelli caricati non vengono scaricati prima di quanto indichi quell'impostazione. Se aumenta `AI_SESSION_IDLE_TIMEOUT`, aumenti di conseguenza anche questo valore. |
 | `AI_SESSION_IDLE_TIMEOUT` | `0` (auto) | Secondi per cui un modello AI caricato resta in cache nel sidecar dopo l'ultimo utilizzo. Auto è 600. Letto dal sidecar Python, che scarta anche tutti i modelli in cache quando termina dopo `AI_SIDECAR_IDLE_TIMEOUT`. |
 | `AI_SESSION_CACHE_BYTES` | `0` (auto) | Budget di memoria per i modelli AI in cache, in byte. Auto è il 40% della memoria della GPU, e nessuna cache su un host solo CPU. Lo imposti su un host CPU per mettere in cache i modelli in RAM; lo imposti a 1 per disattivare la cache su un host GPU. Letto dal sidecar Python. |
 | `MAX_AI_JOBS_PER_USER` | `5` | Job AI su singolo file che un utente può avere in coda o in esecuzione contemporaneamente. Quelli in più ricevono un `429` finché uno non termina. Il pool AI esegue un job alla volta, quindi questo impedisce a un utente di occuparlo. Le esecuzioni AI in batch e pipeline non contano. Imposti 0 per nessun limite. |

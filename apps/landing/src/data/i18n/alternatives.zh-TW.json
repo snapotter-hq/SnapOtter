@@ -209,6 +209,230 @@
     "outputHash": "164feffb8ba1",
     "stale": false
   },
+  "alt:bentopdf:breadth": {
+    "text": "如果 PDF 就是全部工作，而且你希望處理過程留在每個人的裝置上，請選 BentoPDF。它是靜態檔案，架設起來輕巧得多，隱私方面的說法也比我們簡單。當 PDF 只是工作的一部分時，SnapOtter 較重的安裝才值得：同一台伺服器能處理圖片、影片、音訊與檔案轉換，可透過 REST API 接收工作，並在伺服器硬體上執行耗時的 OCR 或編碼工作，而不是占用瀏覽器分頁。",
+    "_sourceHash": "96d16c73ae81",
+    "provenance": "machine",
+    "outputHash": "5a97a9a77461",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.0.a": {
+    "text": "當你只需要 PDF 工具，並希望檔案在每位使用者自己的裝置上處理時。BentoPDF 是靜態檔案，幾乎可以架設在任何地方，也不需要資料庫或工作佇列。",
+    "_sourceHash": "f3c10baa1404",
+    "provenance": "machine",
+    "outputHash": "185a51d98cec",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.0.q": {
+    "text": "什麼時候該選 BentoPDF 而不是 SnapOtter？",
+    "_sourceHash": "36fd3311ac66",
+    "provenance": "machine",
+    "outputHash": "e49ea3a33dcf",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.1.a": {
+    "text": "不會。SnapOtter 是伺服器端應用程式。瀏覽器會把每個檔案上傳到你的 SnapOtter 伺服器，由它完成處理後再把結果送回來。若架設在你自己的網路內，檔案會留在該網路中，但它們確實會離開使用者的裝置。",
+    "_sourceHash": "3bf18d09751e",
+    "provenance": "machine",
+    "outputHash": "daa7d3ac563d",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.1.q": {
+    "text": "SnapOtter 會像 BentoPDF 一樣在瀏覽器內處理 PDF 嗎？",
+    "_sourceHash": "c3d5c7cebab3",
+    "provenance": "machine",
+    "outputHash": "7bf538d30ec7",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.2.a": {
+    "text": "會，預設如此。匿名的 PostHog 產品分析與 Sentry 錯誤回報預設開啟，直到管理員在「設定 > 系統 > 隱私權」中將其關閉。檔案名稱、檔案內容與擷取出的文字絕不會傳送。",
+    "_sourceHash": "4f0988a3a434",
+    "provenance": "machine",
+    "outputHash": "186f95c6dcb3",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.2.q": {
+    "text": "SnapOtter 會收集使用資料嗎？",
+    "_sourceHash": "ccc633f3cd9f",
+    "provenance": "machine",
+    "outputHash": "e044c0442107",
+    "stale": false
+  },
+  "alt:bentopdf:h1": {
+    "text": "SnapOtter 與 BentoPDF",
+    "_sourceHash": "5286d8ac7644",
+    "provenance": "machine",
+    "outputHash": "0b7b8664ad03",
+    "stale": false
+  },
+  "alt:bentopdf:intro": {
+    "text": "BentoPDF 與 SnapOtter 都採用 AGPLv3，也都能自行架設，但它們處理檔案的地方不同。BentoPDF 以 WebAssembly 在瀏覽器內處理 PDF，檔案不會離開開啟它的裝置。SnapOtter 則把檔案上傳到你運行的伺服器，並在那裡處理。",
+    "_sourceHash": "66b5c0d0a43f",
+    "provenance": "machine",
+    "outputHash": "1a20d5c24651",
+    "stale": false
+  },
+  "alt:bentopdf:metaDescription": {
+    "text": "BentoPDF 在你的瀏覽器內運行 50 多項 PDF 工具。SnapOtter 在你自行架設的伺服器上運行 200 多項 PDF、圖片、影片、音訊與檔案工具。哪一個適合你，這裡誠實說明。",
+    "_sourceHash": "7fc7b4e646ce",
+    "provenance": "machine",
+    "outputHash": "0c1f6659f89f",
+    "stale": false
+  },
+  "alt:bentopdf:pageTitle": {
+    "text": "SnapOtter 與 BentoPDF 比較：伺服器端與瀏覽器內的 PDF 工具",
+    "_sourceHash": "6fdf8eafacb5",
+    "provenance": "machine",
+    "outputHash": "7fd2ff8faeab",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.competitor": {
+    "text": "在瀏覽器中以 WebAssembly 處理；沒有伺服器端處理",
+    "_sourceHash": "9b87cadc3d82",
+    "provenance": "machine",
+    "outputHash": "1a655ae0e5f9",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.feature": {
+    "text": "檔案的處理位置",
+    "_sourceHash": "5da595bd93fd",
+    "provenance": "machine",
+    "outputHash": "1ec988d29672",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.snapotter": {
+    "text": "在你自行架設的伺服器上；瀏覽器會將每個檔案上傳到該伺服器",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "46472006194e",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.competitor": {
+    "text": "可放在任何網頁伺服器上的靜態檔案，或其 bentopdf-simple 映像檔",
+    "_sourceHash": "9f13f9e0ea6b",
+    "provenance": "machine",
+    "outputHash": "c4e462758228",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.feature": {
+    "text": "部署",
+    "_sourceHash": "b4ec9bba800b",
+    "provenance": "machine",
+    "outputHash": "3ca7718593c0",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.snapotter": {
+    "text": "Docker 映像檔達數 GB，另需 Postgres 與 Redis（單一容器模式下為內嵌）",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "594d7ef05e67",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.competitor": {
+    "text": "PDF（50 多項工具）",
+    "_sourceHash": "5ce9e8aa99db",
+    "provenance": "machine",
+    "outputHash": "3b0f41535631",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.feature": {
+    "text": "檔案類型",
+    "_sourceHash": "696bc9a7b5d8",
+    "provenance": "machine",
+    "outputHash": "d461dd3b62b7",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.snapotter": {
+    "text": "PDF、圖片、影片、音訊與檔案（200 多項工具）",
+    "_sourceHash": "43fa59bb4c17",
+    "provenance": "machine",
+    "outputHash": "7134bdfdd9e4",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.competitor": {
+    "text": "瀏覽器內的視覺化工作流程建構器；沒有伺服器，因此沒有伺服器 API",
+    "_sourceHash": "cbbcbe08ef5b",
+    "provenance": "machine",
+    "outputHash": "d47de963feca",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.feature": {
+    "text": "自動化",
+    "_sourceHash": "d909750b1bbb",
+    "provenance": "machine",
+    "outputHash": "ad3a6e25729d",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.snapotter": {
+    "text": "每項工具都有 REST API，另有管線與批次工作",
+    "_sourceHash": "ea5dbc2dad3b",
+    "provenance": "machine",
+    "outputHash": "86cbb9c87e17",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.competitor": {
+    "text": "支援；WASM 模組預設從 jsDelivr 載入，並有離線隔離環境（air-gap）指令碼可將它們打包",
+    "_sourceHash": "760079e1f252",
+    "provenance": "machine",
+    "outputHash": "71fda09a4201",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.feature": {
+    "text": "離線使用",
+    "_sourceHash": "cfc5a3ed86ae",
+    "provenance": "machine",
+    "outputHash": "2ddc33f048d5",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.snapotter": {
+    "text": "映像檔與所需的 AI 套件組合都放到伺服器上後即可離線運作",
+    "_sourceHash": "b3d12fffa354",
+    "provenance": "machine",
+    "outputHash": "fb068bf429fe",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.competitor": {
+    "text": "其 README 列出一項非 PDF 的網路呼叫，即取得 GitHub 星數，可用建置旗標移除",
+    "_sourceHash": "6d623895b26c",
+    "provenance": "machine",
+    "outputHash": "3b91c312111d",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.feature": {
+    "text": "使用情況分析",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "fde339c2d6ec",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.snapotter": {
+    "text": "預設開啟匿名的 PostHog 分析與 Sentry 錯誤回報；管理員可以將其關閉",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "aa8ef24cebe0",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.competitor": {
+    "text": "AGPLv3，或 79 美元的終身商業授權",
+    "_sourceHash": "74ab516f0278",
+    "provenance": "machine",
+    "outputHash": "997fc36f9c9e",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.feature": {
+    "text": "授權",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "551356fbbc1e",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.snapotter": {
+    "text": "AGPLv3，或商業授權",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "30b1aed0a1b7",
+    "stale": false
+  },
   "alt:cloudconvert:breadth": {
     "text": "CloudConvert 涵蓋廣、對 API 友善，很適合做轉檔。SnapOtter 能轉換影像、影片、音訊、PDF 與各種檔案格式，並加上壓縮、編輯、OCR、語音轉文字與本機流程管線。",
     "_sourceHash": "0c13071698b7",
@@ -1049,6 +1273,244 @@
     "outputHash": "164feffb8ba1",
     "stale": false
   },
+  "alt:gotenberg:breadth": {
+    "text": "如果你是開發者，要在自己的產品內從 HTML 產生發票或報表，請用 Gotenberg。它就是為此而打造，並在同一個請求中提供 PDF/A 與 PDF/UA 修復、簽署與表單填寫。SnapOtter 除了指令碼，也適合團隊：給人用的瀏覽器介面、給自動化用的 API，以及 Gotenberg 沒有涵蓋的圖片、影片與音訊工具。",
+    "_sourceHash": "1d55dbdd3cad",
+    "provenance": "machine",
+    "outputHash": "dff0a938cc19",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.0.a": {
+    "text": "當 PDF 產生發生在你自己的應用程式內部，而且沒有人需要使用者介面時。Gotenberg 的 API 正是為此量身打造，它的 PDF/A 與 PDF/UA 支援比 SnapOtter 更完整，MIT 授權也更容易嵌入閉源產品。",
+    "_sourceHash": "26631906b5e2",
+    "provenance": "machine",
+    "outputHash": "3d56dae4c947",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.0.q": {
+    "text": "什麼時候該選 Gotenberg 而不是 SnapOtter？",
+    "_sourceHash": "81f204f61379",
+    "provenance": "machine",
+    "outputHash": "7a93001891e4",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.1.a": {
+    "text": "可以。每項工具都有 REST 端點，以 API 金鑰驗證。較長的工作會回傳工作 ID 並串流進度，因此適合批次作業，不過它並不是 Gotenberg 路由的直接替代品。",
+    "_sourceHash": "9761aa70545d",
+    "provenance": "machine",
+    "outputHash": "aabb14ef7972",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.1.q": {
+    "text": "我可以像呼叫 Gotenberg 那樣，從程式碼呼叫 SnapOtter 嗎？",
+    "_sourceHash": "562298c7d1af",
+    "provenance": "machine",
+    "outputHash": "9173c2cc4a18",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.2.a": {
+    "text": "匿名的 PostHog 產品分析與 Sentry 錯誤回報預設開啟，管理員可在「設定 > 系統 > 隱私權」中將其關閉。檔案名稱、檔案內容與擷取出的文字絕不會傳送。你的檔案只會送到你自行架設的 SnapOtter 伺服器。",
+    "_sourceHash": "9914d66402dc",
+    "provenance": "machine",
+    "outputHash": "6a3026b76622",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.2.q": {
+    "text": "SnapOtter 會把任何東西送出我的網路嗎？",
+    "_sourceHash": "6aeaaeeb18b6",
+    "provenance": "machine",
+    "outputHash": "761b147d85e6",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.3.a": {
+    "text": "如果你修改 SnapOtter 並讓其他人透過網路使用，AGPLv3 要求你公開這些修改。無法這麼做的團隊可取得商業授權。",
+    "_sourceHash": "f3c5a82b9b5d",
+    "provenance": "machine",
+    "outputHash": "f64c5fab1da6",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.3.q": {
+    "text": "如果我在 SnapOtter 之上開發，AGPLv3 授權代表什麼？",
+    "_sourceHash": "f414c71063af",
+    "provenance": "machine",
+    "outputHash": "4ca215594b88",
+    "stale": false
+  },
+  "alt:gotenberg:h1": {
+    "text": "SnapOtter 與 Gotenberg",
+    "_sourceHash": "23e7bbed6456",
+    "provenance": "machine",
+    "outputHash": "04e9241500ab",
+    "stale": false
+  },
+  "alt:gotenberg:intro": {
+    "text": "Gotenberg 是採用 MIT 授權、用於 PDF 的 Docker API：傳入 HTML、URL、Markdown 或 Office 檔案，就會取回 PDF，由 Chromium 與 LibreOffice 轉譯。它沒有使用者介面。SnapOtter 是網頁應用程式，並為 200 多項工具提供 REST API。",
+    "_sourceHash": "8d2b548369f0",
+    "provenance": "machine",
+    "outputHash": "3f82cef2bd33",
+    "stale": false
+  },
+  "alt:gotenberg:metaDescription": {
+    "text": "Gotenberg 是將 HTML、URL 與 Office 檔案轉成 PDF 的 Docker API。SnapOtter 是自架式網頁應用程式與 API，提供 200 多項檔案工具。哪一個適合你的技術堆疊。",
+    "_sourceHash": "992dd0760a40",
+    "provenance": "machine",
+    "outputHash": "667854ee1ab9",
+    "stale": false
+  },
+  "alt:gotenberg:pageTitle": {
+    "text": "SnapOtter 與 Gotenberg 比較：PDF 轉換 API",
+    "_sourceHash": "8650e14333f9",
+    "provenance": "machine",
+    "outputHash": "e3fd532791db",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.competitor": {
+    "text": "僅有 HTTP API：傳入 multipart/form-data，輸出 PDF",
+    "_sourceHash": "4900cb477832",
+    "provenance": "machine",
+    "outputHash": "1b8ea7ab71fe",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.feature": {
+    "text": "介面",
+    "_sourceHash": "c26b3ed4ce70",
+    "provenance": "machine",
+    "outputHash": "87929b4b404b",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.snapotter": {
+    "text": "網頁應用程式加 REST API",
+    "_sourceHash": "8843ed7c4f4b",
+    "provenance": "machine",
+    "outputHash": "9fd0c4b7c5af",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.competitor": {
+    "text": "透過無頭 Chromium 處理 HTML、URL 與 Markdown",
+    "_sourceHash": "681875621377",
+    "provenance": "machine",
+    "outputHash": "d2d5b2a8ae20",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.feature": {
+    "text": "HTML 轉 PDF",
+    "_sourceHash": "e03b0e6dda95",
+    "provenance": "machine",
+    "outputHash": "248891a1c0b9",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.snapotter": {
+    "text": "HTML 與 Markdown 檔案；HTML 不會載入任何遠端資源",
+    "_sourceHash": "119a57fe0db5",
+    "provenance": "machine",
+    "outputHash": "556d28ecb810",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.competitor": {
+    "text": "透過 LibreOffice 支援 100 多種格式",
+    "_sourceHash": "a94acdad427b",
+    "provenance": "machine",
+    "outputHash": "7b151d76485f",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.feature": {
+    "text": "Office 轉 PDF",
+    "_sourceHash": "1040ec5baf20",
+    "provenance": "machine",
+    "outputHash": "b7ef609167ae",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.snapotter": {
+    "text": "透過 LibreOffice 處理 Word、Excel 與 PowerPoint",
+    "_sourceHash": "4ba08256f3fb",
+    "provenance": "machine",
+    "outputHash": "4ba28a0408f9",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.competitor": {
+    "text": "PDF/A 與 PDF/UA 驗證與修復，包含 Factur-X",
+    "_sourceHash": "2f4dd1c2b680",
+    "provenance": "machine",
+    "outputHash": "88a5ce58a489",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.feature": {
+    "text": "PDF 標準",
+    "_sourceHash": "31261152a12c",
+    "provenance": "machine",
+    "outputHash": "44f13e5afd64",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.snapotter": {
+    "text": "PDF/A-2 轉換",
+    "_sourceHash": "b43c7c86da32",
+    "provenance": "machine",
+    "outputHash": "c9183df5dea9",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.competitor": {
+    "text": "頁面與 URL 螢幕截圖；其餘以 PDF 為主",
+    "_sourceHash": "26c3b7b20e3d",
+    "provenance": "machine",
+    "outputHash": "4db24d22e7cb",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.feature": {
+    "text": "PDF 以外",
+    "_sourceHash": "5a94a67ae0b8",
+    "provenance": "machine",
+    "outputHash": "08b8a2323dd3",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.snapotter": {
+    "text": "圖片、影片、音訊與檔案工具",
+    "_sourceHash": "7e5d44faeb68",
+    "provenance": "machine",
+    "outputHash": "7af411b5c5eb",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.competitor": {
+    "text": "一個容器：docker run gotenberg/gotenberg:9",
+    "_sourceHash": "87ba46b4afec",
+    "provenance": "machine",
+    "outputHash": "209e37bb6c91",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.feature": {
+    "text": "資源占用",
+    "_sourceHash": "161e54977dc2",
+    "provenance": "machine",
+    "outputHash": "4ca3e8ce5fae",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.snapotter": {
+    "text": "Docker 映像檔達數 GB，另需 Postgres 與 Redis（單一容器模式下為內嵌）",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "594d7ef05e67",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.competitor": {
+    "text": "MIT",
+    "_sourceHash": "e5dcffe836b6",
+    "provenance": "machine",
+    "outputHash": "e5dcffe836b6",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.feature": {
+    "text": "授權",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "551356fbbc1e",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.snapotter": {
+    "text": "AGPLv3，或商業授權",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "30b1aed0a1b7",
+    "stale": false
+  },
   "alt:ilovepdf:breadth": {
     "text": "iLovePDF 擅長線上 PDF 任務。SnapOtter 把 PDF 工具與影像、影片、音訊及檔案工具結合在一起，因此同一套部署就能搞定一份合約、一段螢幕錄影，以及一次 Podcast 剪輯。",
     "_sourceHash": "9d2f9f123b8f",
@@ -1257,6 +1719,195 @@
     "_sourceHash": "c201df2119aa",
     "provenance": "machine",
     "outputHash": "164feffb8ba1",
+    "stale": false
+  },
+  "alt:it-tools:breadth": {
+    "text": "很多家用實驗室應該兩個都跑。IT-Tools 是小型靜態應用程式，一行 docker run 就能啟動，擅長文字輸入、文字輸出的工作。SnapOtter 的安裝大得多，目標是檔案：縮放照片、壓縮影片、合併 PDF、轉錄音訊。重疊之處很少，主要是 QR 碼，以及 JSON、YAML 與 CSV 轉換。",
+    "_sourceHash": "269182d4d7d7",
+    "provenance": "machine",
+    "outputHash": "11ecb37e5427",
+    "stale": false
+  },
+  "alt:it-tools:faqs.0.a": {
+    "text": "不能。IT-Tools 涵蓋像是解碼 JWT 或計算子網路這類開發雜務，SnapOtter 並不打算做這些。如果你需要的是那些，請使用 IT-Tools。如果你還要處理圖片、影片、音訊或 PDF，就在它旁邊再加上 SnapOtter。",
+    "_sourceHash": "6d5577c66d89",
+    "provenance": "machine",
+    "outputHash": "817b61026d62",
+    "stale": false
+  },
+  "alt:it-tools:faqs.0.q": {
+    "text": "SnapOtter 可以取代 IT-Tools 嗎？",
+    "_sourceHash": "270356a8df8f",
+    "provenance": "machine",
+    "outputHash": "c1c4ec5e0ddd",
+    "stale": false
+  },
+  "alt:it-tools:faqs.1.a": {
+    "text": "它內建檔案處理所需的引擎（Sharp、FFmpeg、LibreOffice、qpdf，以及選用的 AI 模型），另外還有供使用者、工作與佇列使用的 Postgres 與 Redis。IT-Tools 是靜態網頁應用程式，所以這些都不需要。",
+    "_sourceHash": "87d6829808f4",
+    "provenance": "machine",
+    "outputHash": "fbe2c72c18bc",
+    "stale": false
+  },
+  "alt:it-tools:faqs.1.q": {
+    "text": "為什麼 SnapOtter 的安裝大這麼多？",
+    "_sourceHash": "b143fc502205",
+    "provenance": "machine",
+    "outputHash": "47cb8213a080",
+    "stale": false
+  },
+  "alt:it-tools:h1": {
+    "text": "SnapOtter 與 IT-Tools",
+    "_sourceHash": "9779fb3989c3",
+    "provenance": "machine",
+    "outputHash": "fd414e573e00",
+    "stale": false
+  },
+  "alt:it-tools:intro": {
+    "text": "IT-Tools 是採用 GPLv3 的開發者小工具集合：JWT 解析器、crontab 與 UUID 產生器、子網路計算器、雜湊，以及 JSON、YAML 與 TOML 轉換器。SnapOtter 處理的是檔案：圖片、影片、音訊、PDF 與文件。",
+    "_sourceHash": "316c50e6fd78",
+    "provenance": "machine",
+    "outputHash": "75b59c7dec60",
+    "stale": false
+  },
+  "alt:it-tools:metaDescription": {
+    "text": "IT-Tools 是自架式的開發者小工具集合。SnapOtter 是自架式檔案工具箱，處理圖片、影片、音訊與 PDF。兩者的重疊比你想的少。",
+    "_sourceHash": "fbd2313834f1",
+    "provenance": "machine",
+    "outputHash": "a77fb86624a9",
+    "stale": false
+  },
+  "alt:it-tools:pageTitle": {
+    "text": "SnapOtter 與 IT-Tools 比較：開發者工具還是檔案工具箱？",
+    "_sourceHash": "a39f392aa481",
+    "provenance": "machine",
+    "outputHash": "35f0d59ac0e6",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.competitor": {
+    "text": "開發與 IT 小工具，大多是文字輸入、文字輸出",
+    "_sourceHash": "925e41372530",
+    "provenance": "machine",
+    "outputHash": "6e4b1d1ac513",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.feature": {
+    "text": "定位",
+    "_sourceHash": "9d3cab2b5efe",
+    "provenance": "machine",
+    "outputHash": "49726f09c812",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.snapotter": {
+    "text": "檔案：圖片、影片、音訊、PDF 與文件",
+    "_sourceHash": "8407aff74b11",
+    "provenance": "machine",
+    "outputHash": "ee64bd234abf",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.competitor": {
+    "text": "在瀏覽器中；容器是以 nginx 提供已建置的應用程式",
+    "_sourceHash": "b7f62fbcfe37",
+    "provenance": "machine",
+    "outputHash": "8a400c7dba80",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.feature": {
+    "text": "工作發生的位置",
+    "_sourceHash": "7d8bba7d93d3",
+    "provenance": "machine",
+    "outputHash": "fcc347f5d95a",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.snapotter": {
+    "text": "在你自行架設的伺服器上；瀏覽器會將每個檔案上傳到該伺服器",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "46472006194e",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.competitor": {
+    "text": "一個小型容器，不需要資料庫",
+    "_sourceHash": "f9074a3c939b",
+    "provenance": "machine",
+    "outputHash": "7e663a657f1e",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.feature": {
+    "text": "資源占用",
+    "_sourceHash": "161e54977dc2",
+    "provenance": "machine",
+    "outputHash": "4ca3e8ce5fae",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.snapotter": {
+    "text": "Docker 映像檔達數 GB，另需 Postgres 與 Redis（單一容器模式下為內嵌）",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "594d7ef05e67",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.competitor": {
+    "text": "不是它的重點（有一個 PDF 簽章檢查器）",
+    "_sourceHash": "55ffbd203bd6",
+    "provenance": "machine",
+    "outputHash": "09164f577e93",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.feature": {
+    "text": "圖片、影片、音訊與 PDF 工具",
+    "_sourceHash": "b279f39a1be0",
+    "provenance": "machine",
+    "outputHash": "3ea9fcd1034d",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.snapotter": {
+    "text": "涵蓋五種檔案類型的 200 多項工具",
+    "_sourceHash": "b9d453cd9955",
+    "provenance": "machine",
+    "outputHash": "557603b87d41",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.competitor": {
+    "text": "原始碼中支援 Plausible，除非建置時啟用，否則為關閉",
+    "_sourceHash": "681f2cabf8fd",
+    "provenance": "machine",
+    "outputHash": "32ca1ce36e46",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.feature": {
+    "text": "使用情況分析",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "fde339c2d6ec",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.snapotter": {
+    "text": "預設開啟匿名的 PostHog 分析與 Sentry 錯誤回報；管理員可以將其關閉",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "aa8ef24cebe0",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.competitor": {
+    "text": "GPLv3",
+    "_sourceHash": "1cf89a6524b8",
+    "provenance": "machine",
+    "outputHash": "1cf89a6524b8",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.feature": {
+    "text": "授權",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "551356fbbc1e",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.snapotter": {
+    "text": "AGPLv3，或商業授權",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "30b1aed0a1b7",
     "stale": false
   },
   "alt:online-convert:breadth": {
@@ -2113,6 +2764,202 @@
     "outputHash": "164feffb8ba1",
     "stale": false
   },
+  "alt:squoosh:breadth": {
+    "text": "如果只是壓縮單張圖片，並且想一邊看著每個編碼器設定如何改變結果，Squoosh 很難被超越，而且不需要安裝任何東西。當你有一整個資料夾的圖片、想每次都套用相同設定，或需要把壓縮當成管線中的一個步驟，與縮放、移除中繼資料和轉換並列，並透過 REST API 從指令碼呼叫時，SnapOtter 更合適。",
+    "_sourceHash": "52be82f6e5c2",
+    "provenance": "machine",
+    "outputHash": "0f19ba1905ad",
+    "stale": false
+  },
+  "alt:squoosh:faqs.0.a": {
+    "text": "當你用肉眼微調單張圖片時。Squoosh 的並排檢視能輕鬆找出看起來仍然正確的最小檔案，而且在瀏覽器中執行，不需要任何設定。",
+    "_sourceHash": "1f6c2afba009",
+    "provenance": "machine",
+    "outputHash": "790aba8afd44",
+    "stale": false
+  },
+  "alt:squoosh:faqs.0.q": {
+    "text": "什麼時候該用 Squoosh 而不是 SnapOtter？",
+    "_sourceHash": "4923eb16d16b",
+    "provenance": "machine",
+    "outputHash": "3879c36004f8",
+    "stale": false
+  },
+  "alt:squoosh:faqs.1.a": {
+    "text": "可以。一次放入多個檔案進行批次處理、把設定儲存為管線，或從指令碼透過 REST API 呼叫壓縮工具。",
+    "_sourceHash": "c1b89cdca0ce",
+    "provenance": "machine",
+    "outputHash": "27fe90acdc91",
+    "stale": false
+  },
+  "alt:squoosh:faqs.1.q": {
+    "text": "SnapOtter 能用相同設定壓縮整個資料夾嗎？",
+    "_sourceHash": "3b5de2e663eb",
+    "provenance": "machine",
+    "outputHash": "aa1c566c34b0",
+    "stale": false
+  },
+  "alt:squoosh:h1": {
+    "text": "SnapOtter 與 Squoosh",
+    "_sourceHash": "7d1d7b9d5607",
+    "provenance": "machine",
+    "outputHash": "0f288a5f831a",
+    "stale": false
+  },
+  "alt:squoosh:intro": {
+    "text": "Squoosh 是 Google Chrome Labs 推出、採用 Apache-2.0 的圖片壓縮工具。它在瀏覽器中運行，並在你調整編碼器設定時，並排顯示原圖與壓縮後的結果。SnapOtter 在伺服器上壓縮圖片，是 200 多項工具中的一項。",
+    "_sourceHash": "4181ada5fb54",
+    "provenance": "machine",
+    "outputHash": "aae1a175602f",
+    "stale": false
+  },
+  "alt:squoosh:metaDescription": {
+    "text": "Squoosh 在你的瀏覽器中一次壓縮一張圖片。SnapOtter 在你自行架設的伺服器上批次壓縮，是 200 多項工具之一。兩者各自適用的時機。",
+    "_sourceHash": "607345704653",
+    "provenance": "machine",
+    "outputHash": "ccb8051680ec",
+    "stale": false
+  },
+  "alt:squoosh:pageTitle": {
+    "text": "SnapOtter 與 Squoosh 比較：在你的伺服器上批次壓縮圖片",
+    "_sourceHash": "f1428faf4c77",
+    "provenance": "machine",
+    "outputHash": "520744cfe543",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.competitor": {
+    "text": "在瀏覽器中；其 README 表示圖片不會送到伺服器",
+    "_sourceHash": "d4776e9c40eb",
+    "provenance": "machine",
+    "outputHash": "7e199da92e8d",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.feature": {
+    "text": "圖片的處理位置",
+    "_sourceHash": "a08a94f008df",
+    "provenance": "machine",
+    "outputHash": "30c5d979f2a2",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.snapotter": {
+    "text": "在你自行架設的伺服器上；瀏覽器會將每個檔案上傳到該伺服器",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "46472006194e",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.competitor": {
+    "text": "不需安裝任何東西；squoosh.app 也可安裝為 PWA",
+    "_sourceHash": "78cd717e19d2",
+    "provenance": "machine",
+    "outputHash": "27e17a03a497",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.feature": {
+    "text": "設定",
+    "_sourceHash": "7013af4c42fe",
+    "provenance": "machine",
+    "outputHash": "0d8619aae051",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.snapotter": {
+    "text": "Docker 映像檔達數 GB，另需 Postgres 與 Redis（單一容器模式下為內嵌）",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "594d7ef05e67",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.competitor": {
+    "text": "網頁應用程式一次只處理一張圖片",
+    "_sourceHash": "53685ed6850d",
+    "provenance": "machine",
+    "outputHash": "d4592b0aab5a",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.feature": {
+    "text": "批次",
+    "_sourceHash": "56a8df948f47",
+    "provenance": "machine",
+    "outputHash": "620226469b1a",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.snapotter": {
+    "text": "可對多個檔案執行批次工作與管線",
+    "_sourceHash": "32308b5fdd3e",
+    "provenance": "machine",
+    "outputHash": "7c336545e85b",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.competitor": {
+    "text": "圖片壓縮與縮放",
+    "_sourceHash": "61661e9b6f31",
+    "provenance": "machine",
+    "outputHash": "151c982b2c6f",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.feature": {
+    "text": "範圍",
+    "_sourceHash": "b073f6c68ef8",
+    "provenance": "machine",
+    "outputHash": "1cd40b5e8513",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.snapotter": {
+    "text": "壓縮，加上 200 多項圖片、影片、音訊、PDF 與檔案工具",
+    "_sourceHash": "f9a5858eadf7",
+    "provenance": "machine",
+    "outputHash": "ecbeb870aecf",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.competitor": {
+    "text": "依其 README，squoosh.app 使用 Google Analytics",
+    "_sourceHash": "430d0794fe8a",
+    "provenance": "machine",
+    "outputHash": "01b355fed92c",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.feature": {
+    "text": "使用情況分析",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "fde339c2d6ec",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.snapotter": {
+    "text": "預設開啟匿名的 PostHog 分析與 Sentry 錯誤回報；管理員可以將其關閉",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "aa8ef24cebe0",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.competitor": {
+    "text": "Apache-2.0",
+    "_sourceHash": "2af71558e438",
+    "provenance": "machine",
+    "outputHash": "2af71558e438",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.feature": {
+    "text": "授權",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "551356fbbc1e",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.snapotter": {
+    "text": "AGPLv3，或商業授權",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "30b1aed0a1b7",
+    "stale": false
+  },
+  "alt:stirling-pdf:breadth": {
+    "text": "如果你只處理 PDF，Stirling-PDF 非常出色，在這方面也更深入，還有桌面用戶端，以及供 AI 助理使用的內建 MCP 伺服器，這些 SnapOtter 都沒有。如果你還需要縮放圖片、轉換影片、轉錄音訊或批次處理檔案，SnapOtter 可以在同一個部署中全部搞定，不必同時並用好幾個工具。",
+    "_sourceHash": "12c61447a8b5",
+    "provenance": "machine",
+    "outputHash": "816062f398cc",
+    "stale": false
+  },
   "alt:stirling-pdf:faqs.0.a": {
     "text": "如果你想用一套堆疊處理 PDF 以外的事，那就可以。SnapOtter 的 PDF 涵蓋範圍很廣，還加上影像、影片、音訊與檔案工具。若只需要純 PDF 環境，Stirling-PDF 是穩健又專注的選擇。",
     "_sourceHash": "fe786c82b18a",
@@ -2127,6 +2974,13 @@
     "outputHash": "121660551460",
     "stale": false
   },
+  "alt:stirling-pdf:faqs.1.a": {
+    "text": "兩者都可自行架設，並提供免費版本。SnapOtter 採用 AGPLv3，另有選用的付費企業版，提供 SSO、稽核日誌與類似的控管功能。Stirling-PDF 自稱為開放核心（open-core），並販售 Server 方案與企業功能；哪些部分屬於哪一種，請見其 LICENSE。",
+    "_sourceHash": "e8b0b8ea0c50",
+    "provenance": "machine",
+    "outputHash": "875a04ce65b8",
+    "stale": false
+  },
   "alt:stirling-pdf:faqs.1.q": {
     "text": "兩者都免費且開源嗎？",
     "_sourceHash": "4d9f144a07a6",
@@ -2134,11 +2988,39 @@
     "outputHash": "4523d9982d23",
     "stale": false
   },
+  "alt:stirling-pdf:faqs.2.a": {
+    "text": "Stirling-PDF 內建 MCP 伺服器。它預設關閉；管理員開啟後，助理可在 /mcp 以 OAuth 或 API 金鑰連線，每個動作都以該使用者的身分執行。SnapOtter 目前沒有 MCP 伺服器。它的 REST API 涵蓋每項工具，所以能發出 HTTP 呼叫的代理就能使用，但無法直接接上 MCP 用戶端。",
+    "_sourceHash": "18bedcefd13c",
+    "provenance": "machine",
+    "outputHash": "61115e1e7235",
+    "stale": false
+  },
+  "alt:stirling-pdf:faqs.2.q": {
+    "text": "AI 助理可以操作 Stirling-PDF 或 SnapOtter 嗎？",
+    "_sourceHash": "e7cc330ed2f8",
+    "provenance": "machine",
+    "outputHash": "57ea2cdbc910",
+    "stale": false
+  },
   "alt:stirling-pdf:h1": {
     "text": "SnapOtter 與 Stirling-PDF 比較",
     "_sourceHash": "7d2d27eb6d3c",
     "provenance": "machine",
     "outputHash": "e1186e89bbcb",
+    "stale": false
+  },
+  "alt:stirling-pdf:intro": {
+    "text": "Stirling-PDF 與 SnapOtter 都運行在你自己的伺服器上，所以無論選哪一個，檔案都留在你的基礎設施內。差別在於範圍：Stirling-PDF 專注於 PDF，而 SnapOtter 涵蓋全部五種檔案類型。",
+    "_sourceHash": "501c1c70faa5",
+    "provenance": "machine",
+    "outputHash": "79a4ab1cfe99",
+    "stale": false
+  },
+  "alt:stirling-pdf:metaDescription": {
+    "text": "Stirling-PDF 是功能強大的自架式 PDF 平台，內建 MCP 伺服器。SnapOtter 同樣涵蓋 PDF，並在同一個堆疊中提供圖片、影片、音訊與檔案工具。",
+    "_sourceHash": "b31f582d949a",
+    "provenance": "machine",
+    "outputHash": "4e8ebe07e4bc",
     "stale": false
   },
   "alt:stirling-pdf:pageTitle": {
@@ -2167,6 +3049,13 @@
     "_sourceHash": "85a39ab345d6",
     "provenance": "machine",
     "outputHash": "b5141d3d19e9",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.1.competitor": {
+    "text": "開放核心（open-core），依其 README；請參閱其 LICENSE",
+    "_sourceHash": "4f739cf9c7a5",
+    "provenance": "machine",
+    "outputHash": "4867897eb7e1",
     "stale": false
   },
   "alt:stirling-pdf:rows.1.feature": {
@@ -2202,6 +3091,13 @@
     "_sourceHash": "147342dd6456",
     "provenance": "machine",
     "outputHash": "d4c6ecb9d3c8",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.3.competitor": {
+    "text": "50 多項 PDF 工具",
+    "_sourceHash": "d9406b29bf92",
+    "provenance": "machine",
+    "outputHash": "e160e3aeb8d1",
     "stale": false
   },
   "alt:stirling-pdf:rows.3.feature": {
@@ -2279,6 +3175,48 @@
     "_sourceHash": "85a39ab345d6",
     "provenance": "machine",
     "outputHash": "b5141d3d19e9",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.competitor": {
+    "text": "內建，預設關閉；管理員可在 /mcp 以 OAuth 或 API 金鑰啟用",
+    "_sourceHash": "a37015ef7d20",
+    "provenance": "machine",
+    "outputHash": "6457c8d9dc6f",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.feature": {
+    "text": "供 AI 助理使用的 MCP 伺服器",
+    "_sourceHash": "fcaa92f95dbb",
+    "provenance": "machine",
+    "outputHash": "2dd306073d33",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.snapotter": {
+    "text": "無；AI 代理可以呼叫 REST API",
+    "_sourceHash": "e8fd403ce65e",
+    "provenance": "machine",
+    "outputHash": "97185cfe2def",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.competitor": {
+    "text": "自架伺服器、瀏覽器介面，以及桌面用戶端",
+    "_sourceHash": "305431e62872",
+    "provenance": "machine",
+    "outputHash": "e535d9048b65",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.feature": {
+    "text": "運行位置",
+    "_sourceHash": "6cc00d310273",
+    "provenance": "machine",
+    "outputHash": "0e005521ba2a",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.snapotter": {
+    "text": "自架伺服器，附瀏覽器介面",
+    "_sourceHash": "a04b86777b9c",
+    "provenance": "machine",
+    "outputHash": "888546d228c3",
     "stale": false
   },
   "alt:tinypng:breadth": {
@@ -2713,6 +3651,188 @@
     "_sourceHash": "c201df2119aa",
     "provenance": "machine",
     "outputHash": "164feffb8ba1",
+    "stale": false
+  },
+  "alt:vert:breadth": {
+    "text": "如果轉換就是你的工作，而且你希望它在每個人的裝置上執行，請選 VERT。它架設起來比較輕巧，介面正是為此而設計。影片是例外：VERT 的 FAQ 指出影片檔會上傳到它的伺服器，你也可以改為自行架設 vertd 常駐程式。SnapOtter 的每項工作都在你的伺服器上執行，包括影片，並把轉換與縮放、壓縮、遮蔽、OCR 及管線放在一起。",
+    "_sourceHash": "2b80bdbad2e4",
+    "provenance": "machine",
+    "outputHash": "cc7180cdef13",
+    "stale": false
+  },
+  "alt:vert:faqs.0.a": {
+    "text": "當你主要是轉換檔案，並希望在使用者的裝置上完成時。針對這項單一工作，VERT 設定起來很快，而且除了影片之外，你的檔案完全不會送到伺服器。",
+    "_sourceHash": "ebbd5ed6ab94",
+    "provenance": "machine",
+    "outputHash": "99b4a1735f24",
+    "stale": false
+  },
+  "alt:vert:faqs.0.q": {
+    "text": "什麼時候該選 VERT 而不是 SnapOtter？",
+    "_sourceHash": "3365e8bfe18c",
+    "provenance": "machine",
+    "outputHash": "93261499ad8b",
+    "stale": false
+  },
+  "alt:vert:faqs.1.a": {
+    "text": "是的。SnapOtter 的一切都在你自行架設的伺服器上執行，包括影片，所以不需要另外執行常駐程式。相對的缺點是，每個檔案都必須先上傳到該伺服器。",
+    "_sourceHash": "2c41ca02279d",
+    "provenance": "machine",
+    "outputHash": "2c53f325f53b",
+    "stale": false
+  },
+  "alt:vert:faqs.1.q": {
+    "text": "SnapOtter 也在伺服器上轉換影片嗎？",
+    "_sourceHash": "3ad713dcdc41",
+    "provenance": "machine",
+    "outputHash": "ba0a96e67624",
+    "stale": false
+  },
+  "alt:vert:faqs.2.a": {
+    "text": "會，預設如此。匿名的 PostHog 產品分析與 Sentry 錯誤回報預設開啟，直到管理員在「設定 > 系統 > 隱私權」中將其關閉。檔案名稱、檔案內容與擷取出的文字絕不會傳送。",
+    "_sourceHash": "4f0988a3a434",
+    "provenance": "machine",
+    "outputHash": "186f95c6dcb3",
+    "stale": false
+  },
+  "alt:vert:faqs.2.q": {
+    "text": "SnapOtter 會收集使用資料嗎？",
+    "_sourceHash": "ccc633f3cd9f",
+    "provenance": "machine",
+    "outputHash": "e044c0442107",
+    "stale": false
+  },
+  "alt:vert:h1": {
+    "text": "SnapOtter 與 VERT",
+    "_sourceHash": "7f76dba478f2",
+    "provenance": "machine",
+    "outputHash": "6a987e46ef6f",
+    "stale": false
+  },
+  "alt:vert:intro": {
+    "text": "VERT 是採用 AGPLv3 的檔案轉換器，大多數轉換以 WebAssembly 在瀏覽器內執行。SnapOtter 是採用 AGPLv3 的伺服器端應用程式：在你自己的硬體上轉換，接著還能繼續做壓縮、編輯、OCR 與轉錄。",
+    "_sourceHash": "97c1377a0cf9",
+    "provenance": "machine",
+    "outputHash": "d87370aea7f6",
+    "stale": false
+  },
+  "alt:vert:metaDescription": {
+    "text": "VERT 可轉換 250 多種檔案格式，大多在你的瀏覽器內完成。SnapOtter 在你自行架設的伺服器上轉換，並在 200 多項工具中加入壓縮、編輯、OCR 與轉錄。",
+    "_sourceHash": "3858ca52bdcc",
+    "provenance": "machine",
+    "outputHash": "c3c7939cb48f",
+    "stale": false
+  },
+  "alt:vert:pageTitle": {
+    "text": "SnapOtter 與 VERT 比較：自架式檔案轉換",
+    "_sourceHash": "421c3ebecd9c",
+    "provenance": "machine",
+    "outputHash": "7abe42b43f81",
+    "stale": false
+  },
+  "alt:vert:rows.0.competitor": {
+    "text": "圖片、音訊與文件在瀏覽器中處理；依其 FAQ，影片會上傳到它的伺服器，或上傳到你自行架設的 vertd 常駐程式",
+    "_sourceHash": "ccc1a3473b95",
+    "provenance": "machine",
+    "outputHash": "8b805d9f01c3",
+    "stale": false
+  },
+  "alt:vert:rows.0.feature": {
+    "text": "檔案的處理位置",
+    "_sourceHash": "5da595bd93fd",
+    "provenance": "machine",
+    "outputHash": "1ec988d29672",
+    "stale": false
+  },
+  "alt:vert:rows.0.snapotter": {
+    "text": "在你自行架設的伺服器上；瀏覽器會將每個檔案上傳到該伺服器",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "46472006194e",
+    "stale": false
+  },
+  "alt:vert:rows.1.competitor": {
+    "text": "涵蓋 250 多種格式的轉換",
+    "_sourceHash": "249f8737655f",
+    "provenance": "machine",
+    "outputHash": "fb36349006d6",
+    "stale": false
+  },
+  "alt:vert:rows.1.feature": {
+    "text": "範圍",
+    "_sourceHash": "b073f6c68ef8",
+    "provenance": "machine",
+    "outputHash": "1cd40b5e8513",
+    "stale": false
+  },
+  "alt:vert:rows.1.snapotter": {
+    "text": "轉換，加上壓縮、編輯、OCR 與轉錄（200 多項工具）",
+    "_sourceHash": "90d4cc2a885f",
+    "provenance": "machine",
+    "outputHash": "f28a00f34141",
+    "stale": false
+  },
+  "alt:vert:rows.2.competitor": {
+    "text": "以 Docker 或從原始碼建置的網頁應用程式；設定在建置時就已寫入",
+    "_sourceHash": "42e2c0c13edc",
+    "provenance": "machine",
+    "outputHash": "50351a84c506",
+    "stale": false
+  },
+  "alt:vert:rows.2.feature": {
+    "text": "部署",
+    "_sourceHash": "b4ec9bba800b",
+    "provenance": "machine",
+    "outputHash": "3ca7718593c0",
+    "stale": false
+  },
+  "alt:vert:rows.2.snapotter": {
+    "text": "Docker 映像檔達數 GB，另需 Postgres 與 Redis（單一容器模式下為內嵌）",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "594d7ef05e67",
+    "stale": false
+  },
+  "alt:vert:rows.3.competitor": {
+    "text": "vert.sh 使用 Plausible，並在設定中提供選擇退出；建置旗標可封鎖所有外部請求",
+    "_sourceHash": "fb3032fa2471",
+    "provenance": "machine",
+    "outputHash": "ee5c440f8373",
+    "stale": false
+  },
+  "alt:vert:rows.3.feature": {
+    "text": "使用情況分析",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "fde339c2d6ec",
+    "stale": false
+  },
+  "alt:vert:rows.3.snapotter": {
+    "text": "預設開啟匿名的 PostHog 分析與 Sentry 錯誤回報；管理員可以將其關閉",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "aa8ef24cebe0",
+    "stale": false
+  },
+  "alt:vert:rows.4.competitor": {
+    "text": "AGPLv3",
+    "_sourceHash": "46747c24cf1f",
+    "provenance": "machine",
+    "outputHash": "46747c24cf1f",
+    "stale": false
+  },
+  "alt:vert:rows.4.feature": {
+    "text": "授權",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "551356fbbc1e",
+    "stale": false
+  },
+  "alt:vert:rows.4.snapotter": {
+    "text": "AGPLv3，或商業授權",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "30b1aed0a1b7",
     "stale": false
   }
 }

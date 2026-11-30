@@ -209,6 +209,230 @@
     "outputHash": "8cec7fdce571",
     "stale": false
   },
+  "alt:bentopdf:breadth": {
+    "text": "Nếu toàn bộ công việc chỉ là PDF và bạn muốn việc xử lý ở lại thiết bị của từng người, hãy chọn BentoPDF. Nó nhẹ hơn nhiều khi lưu trữ vì chỉ là các tệp tĩnh, và câu chuyện về quyền riêng tư của nó đơn giản hơn của chúng tôi. SnapOtter đáng với bản cài nặng hơn khi PDF chỉ là một phần công việc: cùng một máy chủ lo ảnh, video, âm thanh và chuyển đổi tệp, nhận tác vụ qua REST API, và chạy các tác vụ OCR hoặc mã hóa dài trên phần cứng máy chủ thay vì trong một thẻ trình duyệt.",
+    "_sourceHash": "96d16c73ae81",
+    "provenance": "machine",
+    "outputHash": "5e18c295ca0b",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.0.a": {
+    "text": "Khi bạn chỉ cần công cụ PDF và muốn tệp được xử lý trên thiết bị của chính mỗi người dùng. BentoPDF chỉ là các tệp tĩnh, nên bạn có thể lưu trữ nó gần như ở bất kỳ đâu, và không cần cơ sở dữ liệu hay hàng đợi tác vụ.",
+    "_sourceHash": "f3c10baa1404",
+    "provenance": "machine",
+    "outputHash": "b8f61ef85396",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.0.q": {
+    "text": "Khi nào nên chọn BentoPDF thay vì SnapOtter?",
+    "_sourceHash": "36fd3311ac66",
+    "provenance": "machine",
+    "outputHash": "a0df36d115ff",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.1.a": {
+    "text": "Không. SnapOtter là ứng dụng máy chủ. Trình duyệt tải từng tệp lên máy chủ SnapOtter của bạn, máy chủ thực hiện công việc rồi gửi kết quả về. Nếu bạn lưu trữ nó trong mạng của mình, tệp ở lại trong mạng đó, nhưng chúng vẫn rời khỏi thiết bị của người dùng.",
+    "_sourceHash": "3bf18d09751e",
+    "provenance": "machine",
+    "outputHash": "d344a5b5757a",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.1.q": {
+    "text": "SnapOtter có xử lý PDF trong trình duyệt như BentoPDF không?",
+    "_sourceHash": "c3d5c7cebab3",
+    "provenance": "machine",
+    "outputHash": "85a6d29d862c",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.2.a": {
+    "text": "Có, theo mặc định. Analytics sản phẩm PostHog ẩn danh và báo cáo lỗi Sentry được bật cho đến khi quản trị viên tắt chúng tại Settings > System > Privacy. Tên tệp, nội dung tệp và văn bản trích xuất không bao giờ được gửi.",
+    "_sourceHash": "4f0988a3a434",
+    "provenance": "machine",
+    "outputHash": "b4156c16de27",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.2.q": {
+    "text": "SnapOtter có thu thập dữ liệu sử dụng không?",
+    "_sourceHash": "ccc633f3cd9f",
+    "provenance": "machine",
+    "outputHash": "345acac2bcba",
+    "stale": false
+  },
+  "alt:bentopdf:h1": {
+    "text": "SnapOtter và BentoPDF",
+    "_sourceHash": "5286d8ac7644",
+    "provenance": "machine",
+    "outputHash": "ac87f26532de",
+    "stale": false
+  },
+  "alt:bentopdf:intro": {
+    "text": "BentoPDF và SnapOtter đều theo AGPLv3 và đều có thể tự lưu trữ, nhưng chúng xử lý ở những nơi khác nhau. BentoPDF xử lý PDF trong trình duyệt bằng WebAssembly, nên tệp ở lại thiết bị đã mở nó. SnapOtter tải tệp lên máy chủ bạn vận hành và xử lý tại đó.",
+    "_sourceHash": "66b5c0d0a43f",
+    "provenance": "machine",
+    "outputHash": "c096fd941c8a",
+    "stale": false
+  },
+  "alt:bentopdf:metaDescription": {
+    "text": "BentoPDF chạy 50+ công cụ PDF ngay trong trình duyệt. SnapOtter chạy 200+ công cụ cho PDF, ảnh, video, âm thanh và tệp trên máy chủ do bạn lưu trữ. Cái nào phù hợp, nói thẳng.",
+    "_sourceHash": "7fc7b4e646ce",
+    "provenance": "machine",
+    "outputHash": "a2fc17a4c5ff",
+    "stale": false
+  },
+  "alt:bentopdf:pageTitle": {
+    "text": "SnapOtter và BentoPDF: Công cụ PDF phía máy chủ và trong trình duyệt",
+    "_sourceHash": "6fdf8eafacb5",
+    "provenance": "machine",
+    "outputHash": "9bf4a8f54f45",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.competitor": {
+    "text": "Trong trình duyệt, bằng WebAssembly; không xử lý phía máy chủ",
+    "_sourceHash": "9b87cadc3d82",
+    "provenance": "machine",
+    "outputHash": "43b5cb017e0b",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.feature": {
+    "text": "Nơi tệp được xử lý",
+    "_sourceHash": "5da595bd93fd",
+    "provenance": "machine",
+    "outputHash": "6ad63b6abf83",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.snapotter": {
+    "text": "Trên máy chủ bạn lưu trữ; trình duyệt tải từng tệp lên đó",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "4e8a058734b0",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.competitor": {
+    "text": "Tệp tĩnh trên bất kỳ máy chủ web nào, hoặc image bentopdf-simple của nó",
+    "_sourceHash": "9f13f9e0ea6b",
+    "provenance": "machine",
+    "outputHash": "05133f46a2a2",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.feature": {
+    "text": "Lưu trữ",
+    "_sourceHash": "b4ec9bba800b",
+    "provenance": "machine",
+    "outputHash": "7e7c5f7a0482",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.snapotter": {
+    "text": "Image Docker vài GB, cộng Postgres và Redis (tích hợp sẵn ở chế độ một container)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "7dc84821d739",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.competitor": {
+    "text": "PDF (50+ công cụ)",
+    "_sourceHash": "5ce9e8aa99db",
+    "provenance": "machine",
+    "outputHash": "134debec5574",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.feature": {
+    "text": "Loại tệp",
+    "_sourceHash": "696bc9a7b5d8",
+    "provenance": "machine",
+    "outputHash": "5a259f3de3ba",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.snapotter": {
+    "text": "PDF, ảnh, video, âm thanh và tệp (200+ công cụ)",
+    "_sourceHash": "43fa59bb4c17",
+    "provenance": "machine",
+    "outputHash": "9666c73c5abb",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.competitor": {
+    "text": "Trình dựng quy trình trực quan trong trình duyệt; không có máy chủ nên không có API máy chủ",
+    "_sourceHash": "cbbcbe08ef5b",
+    "provenance": "machine",
+    "outputHash": "1d058fcd752b",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.feature": {
+    "text": "Tự động hóa",
+    "_sourceHash": "d909750b1bbb",
+    "provenance": "machine",
+    "outputHash": "64fa0ee04267",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.snapotter": {
+    "text": "REST API cho mọi công cụ, cùng pipeline và tác vụ hàng loạt",
+    "_sourceHash": "ea5dbc2dad3b",
+    "provenance": "machine",
+    "outputHash": "ddcf7587d2a1",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.competitor": {
+    "text": "Có hỗ trợ; mô-đun WASM mặc định tải từ jsDelivr, và một tập lệnh air-gap đóng gói sẵn chúng",
+    "_sourceHash": "760079e1f252",
+    "provenance": "machine",
+    "outputHash": "d8ac29dc5be1",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.feature": {
+    "text": "Dùng ngoại tuyến",
+    "_sourceHash": "cfc5a3ed86ae",
+    "provenance": "machine",
+    "outputHash": "f1b2b6c4a2a9",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.snapotter": {
+    "text": "Chạy ngoại tuyến khi image và các bundle AI đã có trên máy chủ",
+    "_sourceHash": "b3d12fffa354",
+    "provenance": "machine",
+    "outputHash": "9a0e1b25e3f4",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.competitor": {
+    "text": "README của nó liệt kê một lệnh gọi mạng không liên quan đến PDF, lấy số sao GitHub, và một cờ build có thể loại bỏ nó",
+    "_sourceHash": "6d623895b26c",
+    "provenance": "machine",
+    "outputHash": "aa277507c249",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.feature": {
+    "text": "Analytics sử dụng",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "13c4f3adc856",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.snapotter": {
+    "text": "Analytics PostHog ẩn danh và báo cáo lỗi Sentry được bật theo mặc định; quản trị viên có thể tắt",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "7f6c9793d553",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.competitor": {
+    "text": "AGPLv3, hoặc giấy phép thương mại trọn đời giá $79",
+    "_sourceHash": "74ab516f0278",
+    "provenance": "machine",
+    "outputHash": "9623da2c8b4e",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.feature": {
+    "text": "Giấy phép",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "b609ade1aec5",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.snapotter": {
+    "text": "AGPLv3, hoặc giấy phép thương mại",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "24a18cf1f52b",
+    "stale": false
+  },
   "alt:cloudconvert:breadth": {
     "text": "CloudConvert rộng và thân thiện với API cho việc chuyển đổi. SnapOtter chuyển đổi qua nhiều định dạng ảnh, video, âm thanh, PDF và tệp, rồi bổ sung nén, chỉnh sửa, OCR, phiên âm và pipeline tại chỗ.",
     "_sourceHash": "0c13071698b7",
@@ -1049,6 +1273,244 @@
     "outputHash": "8cec7fdce571",
     "stale": false
   },
+  "alt:gotenberg:breadth": {
+    "text": "Nếu bạn là lập trình viên tạo hóa đơn hoặc báo cáo từ HTML bên trong sản phẩm của mình, hãy dùng Gotenberg. Nó được xây dựng đúng cho việc đó, với khắc phục PDF/A và PDF/UA, ký số và điền biểu mẫu trong cùng một yêu cầu. SnapOtter phù hợp cho cả nhóm lẫn tập lệnh: giao diện trình duyệt cho con người, API cho tự động hóa, và các công cụ ảnh, video, âm thanh mà Gotenberg không có.",
+    "_sourceHash": "1d55dbdd3cad",
+    "provenance": "machine",
+    "outputHash": "ec012f683687",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.0.a": {
+    "text": "Khi việc tạo PDF nằm bên trong ứng dụng của bạn và không ai cần giao diện. API của Gotenberg được xây dựng riêng cho việc đó, hỗ trợ PDF/A và PDF/UA của nó đi xa hơn SnapOtter, và giấy phép MIT dễ nhúng hơn vào sản phẩm mã nguồn đóng.",
+    "_sourceHash": "26631906b5e2",
+    "provenance": "machine",
+    "outputHash": "799799223232",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.0.q": {
+    "text": "Khi nào nên chọn Gotenberg thay vì SnapOtter?",
+    "_sourceHash": "81f204f61379",
+    "provenance": "machine",
+    "outputHash": "137089e90895",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.1.a": {
+    "text": "Có. Mỗi công cụ đều có một endpoint REST, xác thực bằng khóa API. Các tác vụ dài trả về một job id và phát trực tiếp tiến trình, nên nó phù hợp cho công việc hàng loạt, dù không thay thế trực tiếp các route của Gotenberg.",
+    "_sourceHash": "9761aa70545d",
+    "provenance": "machine",
+    "outputHash": "80be9bb6bc50",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.1.q": {
+    "text": "Tôi có thể gọi SnapOtter từ mã giống như gọi Gotenberg không?",
+    "_sourceHash": "562298c7d1af",
+    "provenance": "machine",
+    "outputHash": "d2a37e3a3974",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.2.a": {
+    "text": "Analytics sản phẩm PostHog ẩn danh và báo cáo lỗi Sentry được bật theo mặc định, và quản trị viên có thể tắt chúng tại Settings > System > Privacy. Tên tệp, nội dung tệp và văn bản trích xuất không bao giờ được gửi. Tệp của bạn chỉ đến máy chủ SnapOtter do bạn lưu trữ.",
+    "_sourceHash": "9914d66402dc",
+    "provenance": "machine",
+    "outputHash": "69daf0fdc3d4",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.2.q": {
+    "text": "SnapOtter có gửi gì ra ngoài mạng của tôi không?",
+    "_sourceHash": "6aeaaeeb18b6",
+    "provenance": "machine",
+    "outputHash": "2b9b33c9cb80",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.3.a": {
+    "text": "Nếu bạn sửa đổi SnapOtter và cho người khác dùng qua mạng, AGPLv3 yêu cầu bạn chia sẻ những thay đổi đó. Có giấy phép thương mại cho các nhóm không thể làm vậy.",
+    "_sourceHash": "f3c5a82b9b5d",
+    "provenance": "machine",
+    "outputHash": "e975487b01da",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.3.q": {
+    "text": "Giấy phép AGPLv3 nghĩa là gì nếu tôi xây dựng dựa trên SnapOtter?",
+    "_sourceHash": "f414c71063af",
+    "provenance": "machine",
+    "outputHash": "fc824e2dac68",
+    "stale": false
+  },
+  "alt:gotenberg:h1": {
+    "text": "SnapOtter và Gotenberg",
+    "_sourceHash": "23e7bbed6456",
+    "provenance": "machine",
+    "outputHash": "1c102838aac1",
+    "stale": false
+  },
+  "alt:gotenberg:intro": {
+    "text": "Gotenberg là API Docker giấy phép MIT cho PDF: gửi HTML, URL, Markdown hoặc tệp Office và nhận về PDF, được kết xuất bởi Chromium và LibreOffice. Nó không có giao diện người dùng. SnapOtter là ứng dụng web với REST API trên 200+ công cụ.",
+    "_sourceHash": "8d2b548369f0",
+    "provenance": "machine",
+    "outputHash": "87691c3938a2",
+    "stale": false
+  },
+  "alt:gotenberg:metaDescription": {
+    "text": "Gotenberg là API Docker biến HTML, URL và tệp Office thành PDF. SnapOtter là ứng dụng web và API tự lưu trữ với 200+ công cụ tệp. Cái nào hợp với stack của bạn.",
+    "_sourceHash": "992dd0760a40",
+    "provenance": "machine",
+    "outputHash": "030678adaa53",
+    "stale": false
+  },
+  "alt:gotenberg:pageTitle": {
+    "text": "SnapOtter và Gotenberg: So sánh API chuyển đổi PDF",
+    "_sourceHash": "8650e14333f9",
+    "provenance": "machine",
+    "outputHash": "90c990e6733d",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.competitor": {
+    "text": "Chỉ có HTTP API: multipart/form-data vào, PDF ra",
+    "_sourceHash": "4900cb477832",
+    "provenance": "machine",
+    "outputHash": "e6b0b358746e",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.feature": {
+    "text": "Giao diện",
+    "_sourceHash": "c26b3ed4ce70",
+    "provenance": "machine",
+    "outputHash": "0813b59ef278",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.snapotter": {
+    "text": "Ứng dụng web cùng REST API",
+    "_sourceHash": "8843ed7c4f4b",
+    "provenance": "machine",
+    "outputHash": "e134d2453420",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.competitor": {
+    "text": "HTML, URL và Markdown qua Chromium headless",
+    "_sourceHash": "681875621377",
+    "provenance": "machine",
+    "outputHash": "782cffd8c898",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.feature": {
+    "text": "HTML sang PDF",
+    "_sourceHash": "e03b0e6dda95",
+    "provenance": "machine",
+    "outputHash": "b5f9cd291779",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.snapotter": {
+    "text": "Tệp HTML và Markdown; HTML không tải tài nguyên từ xa",
+    "_sourceHash": "119a57fe0db5",
+    "provenance": "machine",
+    "outputHash": "3ab54ace25b1",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.competitor": {
+    "text": "100+ định dạng qua LibreOffice",
+    "_sourceHash": "a94acdad427b",
+    "provenance": "machine",
+    "outputHash": "c0142b572ffd",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.feature": {
+    "text": "Office sang PDF",
+    "_sourceHash": "1040ec5baf20",
+    "provenance": "machine",
+    "outputHash": "7b3096f62560",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.snapotter": {
+    "text": "Word, Excel và PowerPoint qua LibreOffice",
+    "_sourceHash": "4ba08256f3fb",
+    "provenance": "machine",
+    "outputHash": "c16e9ec0b7d2",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.competitor": {
+    "text": "Xác thực và khắc phục PDF/A và PDF/UA, gồm cả Factur-X",
+    "_sourceHash": "2f4dd1c2b680",
+    "provenance": "machine",
+    "outputHash": "45d057bdd782",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.feature": {
+    "text": "Chuẩn PDF",
+    "_sourceHash": "31261152a12c",
+    "provenance": "machine",
+    "outputHash": "6cdba4096da8",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.snapotter": {
+    "text": "Chuyển đổi PDF/A-2",
+    "_sourceHash": "b43c7c86da32",
+    "provenance": "machine",
+    "outputHash": "f650b9fc2ff7",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.competitor": {
+    "text": "Ảnh chụp trang và URL; ngoài ra tập trung vào PDF",
+    "_sourceHash": "26c3b7b20e3d",
+    "provenance": "machine",
+    "outputHash": "bc181132f505",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.feature": {
+    "text": "Ngoài PDF",
+    "_sourceHash": "5a94a67ae0b8",
+    "provenance": "machine",
+    "outputHash": "430450c4440e",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.snapotter": {
+    "text": "Công cụ ảnh, video, âm thanh và tệp",
+    "_sourceHash": "7e5d44faeb68",
+    "provenance": "machine",
+    "outputHash": "2c19b112e18d",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.competitor": {
+    "text": "Một container: docker run gotenberg/gotenberg:9",
+    "_sourceHash": "87ba46b4afec",
+    "provenance": "machine",
+    "outputHash": "a7e2862a6d2b",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.feature": {
+    "text": "Dung lượng",
+    "_sourceHash": "161e54977dc2",
+    "provenance": "machine",
+    "outputHash": "32009349d22f",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.snapotter": {
+    "text": "Image Docker vài GB, cộng Postgres và Redis (tích hợp sẵn ở chế độ một container)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "7dc84821d739",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.competitor": {
+    "text": "MIT",
+    "_sourceHash": "e5dcffe836b6",
+    "provenance": "machine",
+    "outputHash": "e5dcffe836b6",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.feature": {
+    "text": "Giấy phép",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "b609ade1aec5",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.snapotter": {
+    "text": "AGPLv3, hoặc giấy phép thương mại",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "24a18cf1f52b",
+    "stale": false
+  },
   "alt:ilovepdf:breadth": {
     "text": "iLovePDF mạnh với các tác vụ PDF trực tuyến. SnapOtter kết hợp công cụ PDF với công cụ ảnh, video, âm thanh và tệp, nên cùng một bản triển khai xử lý được một hợp đồng, một bản ghi màn hình và một bản chỉnh sửa podcast.",
     "_sourceHash": "9d2f9f123b8f",
@@ -1257,6 +1719,195 @@
     "_sourceHash": "c201df2119aa",
     "provenance": "machine",
     "outputHash": "8cec7fdce571",
+    "stale": false
+  },
+  "alt:it-tools:breadth": {
+    "text": "Nhiều homelab nên chạy cả hai. IT-Tools là ứng dụng tĩnh nhỏ gọn, chỉ cần một lệnh docker run, và rất giỏi các việc nhập văn bản, xuất văn bản. SnapOtter là bản cài lớn hơn nhiều, nhắm vào tệp: đổi kích thước ảnh, nén video, gộp PDF, phiên âm âm thanh. Phần trùng nhau rất nhỏ, chủ yếu là mã QR và chuyển đổi JSON, YAML và CSV.",
+    "_sourceHash": "269182d4d7d7",
+    "provenance": "machine",
+    "outputHash": "145ec0a293b5",
+    "stale": false
+  },
+  "alt:it-tools:faqs.0.a": {
+    "text": "Không. IT-Tools lo các việc vặt của lập trình viên như giải mã JWT hay tính subnet, còn SnapOtter không cố làm những việc đó. Nếu bạn cần chúng, hãy chạy IT-Tools. Nếu bạn còn xử lý ảnh, video, âm thanh hoặc PDF, hãy thêm SnapOtter bên cạnh.",
+    "_sourceHash": "6d5577c66d89",
+    "provenance": "machine",
+    "outputHash": "7add4e74e20e",
+    "stale": false
+  },
+  "alt:it-tools:faqs.0.q": {
+    "text": "SnapOtter có thay thế được IT-Tools không?",
+    "_sourceHash": "270356a8df8f",
+    "provenance": "machine",
+    "outputHash": "f587ae0c78cf",
+    "stale": false
+  },
+  "alt:it-tools:faqs.1.a": {
+    "text": "Nó đóng gói các engine mà công việc với tệp cần (Sharp, FFmpeg, LibreOffice, qpdf và các mô hình AI tùy chọn), cộng Postgres và Redis cho người dùng, tác vụ và hàng đợi. IT-Tools là ứng dụng web tĩnh nên không cần những thứ đó.",
+    "_sourceHash": "87d6829808f4",
+    "provenance": "machine",
+    "outputHash": "3db8ddabfb5f",
+    "stale": false
+  },
+  "alt:it-tools:faqs.1.q": {
+    "text": "Tại sao SnapOtter cài đặt nặng hơn nhiều?",
+    "_sourceHash": "b143fc502205",
+    "provenance": "machine",
+    "outputHash": "d8cba365f3a4",
+    "stale": false
+  },
+  "alt:it-tools:h1": {
+    "text": "SnapOtter và IT-Tools",
+    "_sourceHash": "9779fb3989c3",
+    "provenance": "machine",
+    "outputHash": "1acf339afb18",
+    "stale": false
+  },
+  "alt:it-tools:intro": {
+    "text": "IT-Tools là bộ sưu tập GPLv3 gồm các tiện ích nhỏ cho lập trình viên: trình phân tích JWT, bộ tạo crontab và UUID, máy tính subnet, băm, và bộ chuyển đổi JSON, YAML và TOML. SnapOtter làm việc với tệp: ảnh, video, âm thanh, PDF và tài liệu.",
+    "_sourceHash": "316c50e6fd78",
+    "provenance": "machine",
+    "outputHash": "4c38e2858c17",
+    "stale": false
+  },
+  "alt:it-tools:metaDescription": {
+    "text": "IT-Tools là bộ sưu tập tiện ích cho lập trình viên chạy tự lưu trữ. SnapOtter là bộ công cụ tệp tự lưu trữ cho ảnh, video, âm thanh và PDF. Chúng trùng nhau ít hơn bạn nghĩ.",
+    "_sourceHash": "fbd2313834f1",
+    "provenance": "machine",
+    "outputHash": "689b432c0376",
+    "stale": false
+  },
+  "alt:it-tools:pageTitle": {
+    "text": "SnapOtter và IT-Tools: Tiện ích cho lập trình viên hay bộ công cụ tệp?",
+    "_sourceHash": "a39f392aa481",
+    "provenance": "machine",
+    "outputHash": "2ec3ed53a979",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.competitor": {
+    "text": "Tiện ích cho lập trình viên và IT, chủ yếu nhập văn bản, xuất văn bản",
+    "_sourceHash": "925e41372530",
+    "provenance": "machine",
+    "outputHash": "21bfc98b0935",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.feature": {
+    "text": "Trọng tâm",
+    "_sourceHash": "9d3cab2b5efe",
+    "provenance": "machine",
+    "outputHash": "85562cda35e7",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.snapotter": {
+    "text": "Tệp: ảnh, video, âm thanh, PDF và tài liệu",
+    "_sourceHash": "8407aff74b11",
+    "provenance": "machine",
+    "outputHash": "fe60651c9529",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.competitor": {
+    "text": "Trong trình duyệt; container là nginx phục vụ ứng dụng đã build",
+    "_sourceHash": "b7f62fbcfe37",
+    "provenance": "machine",
+    "outputHash": "24c2d6da4e57",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.feature": {
+    "text": "Nơi công việc diễn ra",
+    "_sourceHash": "7d8bba7d93d3",
+    "provenance": "machine",
+    "outputHash": "5cf6ba9a4d54",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.snapotter": {
+    "text": "Trên máy chủ bạn lưu trữ; trình duyệt tải từng tệp lên đó",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "4e8a058734b0",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.competitor": {
+    "text": "Một container nhỏ, không có cơ sở dữ liệu",
+    "_sourceHash": "f9074a3c939b",
+    "provenance": "machine",
+    "outputHash": "4bd803e3bb23",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.feature": {
+    "text": "Dung lượng",
+    "_sourceHash": "161e54977dc2",
+    "provenance": "machine",
+    "outputHash": "32009349d22f",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.snapotter": {
+    "text": "Image Docker vài GB, cộng Postgres và Redis (tích hợp sẵn ở chế độ một container)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "7dc84821d739",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.competitor": {
+    "text": "Không phải trọng tâm (có trình kiểm tra chữ ký PDF)",
+    "_sourceHash": "55ffbd203bd6",
+    "provenance": "machine",
+    "outputHash": "144cc2a5c8b0",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.feature": {
+    "text": "Công cụ ảnh, video, âm thanh và PDF",
+    "_sourceHash": "b279f39a1be0",
+    "provenance": "machine",
+    "outputHash": "1dfc6f330a80",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.snapotter": {
+    "text": "200+ công cụ trên năm loại tệp",
+    "_sourceHash": "b9d453cd9955",
+    "provenance": "machine",
+    "outputHash": "647422c156b8",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.competitor": {
+    "text": "Có hỗ trợ Plausible trong mã nguồn, tắt trừ khi bản build bật lên",
+    "_sourceHash": "681f2cabf8fd",
+    "provenance": "machine",
+    "outputHash": "9567dd0f34c7",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.feature": {
+    "text": "Analytics sử dụng",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "13c4f3adc856",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.snapotter": {
+    "text": "Analytics PostHog ẩn danh và báo cáo lỗi Sentry được bật theo mặc định; quản trị viên có thể tắt",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "7f6c9793d553",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.competitor": {
+    "text": "GPLv3",
+    "_sourceHash": "1cf89a6524b8",
+    "provenance": "machine",
+    "outputHash": "1cf89a6524b8",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.feature": {
+    "text": "Giấy phép",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "b609ade1aec5",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.snapotter": {
+    "text": "AGPLv3, hoặc giấy phép thương mại",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "24a18cf1f52b",
     "stale": false
   },
   "alt:online-convert:breadth": {
@@ -2113,6 +2764,202 @@
     "outputHash": "8cec7fdce571",
     "stale": false
   },
+  "alt:squoosh:breadth": {
+    "text": "Để ép nhỏ một ảnh trong khi theo dõi từng thiết lập codec thay đổi kết quả ra sao, Squoosh khó có đối thủ, và không cần cài gì. SnapOtter phù hợp khi bạn có cả thư mục ảnh, muốn dùng đúng thiết lập đó mỗi lần, hoặc cần nén như một bước trong pipeline bên cạnh đổi kích thước, xóa metadata và chuyển đổi, được gọi từ tập lệnh qua REST API.",
+    "_sourceHash": "52be82f6e5c2",
+    "provenance": "machine",
+    "outputHash": "56ab293b379e",
+    "stale": false
+  },
+  "alt:squoosh:faqs.0.a": {
+    "text": "Khi bạn tinh chỉnh một ảnh bằng mắt. Chế độ xem cạnh nhau của Squoosh giúp dễ tìm tệp nhỏ nhất mà trông vẫn đúng, và nó chạy trong trình duyệt mà không cần thiết lập.",
+    "_sourceHash": "1f6c2afba009",
+    "provenance": "machine",
+    "outputHash": "046e176d22b3",
+    "stale": false
+  },
+  "alt:squoosh:faqs.0.q": {
+    "text": "Khi nào nên dùng Squoosh thay vì SnapOtter?",
+    "_sourceHash": "4923eb16d16b",
+    "provenance": "machine",
+    "outputHash": "80b242c0555b",
+    "stale": false
+  },
+  "alt:squoosh:faqs.1.a": {
+    "text": "Có. Thả nhiều tệp cùng lúc để chạy hàng loạt, lưu thiết lập thành pipeline, hoặc gọi công cụ nén qua REST API từ tập lệnh.",
+    "_sourceHash": "c1b89cdca0ce",
+    "provenance": "machine",
+    "outputHash": "2e10de4217b7",
+    "stale": false
+  },
+  "alt:squoosh:faqs.1.q": {
+    "text": "SnapOtter có nén cả thư mục với cùng một thiết lập không?",
+    "_sourceHash": "3b5de2e663eb",
+    "provenance": "machine",
+    "outputHash": "72438fbb0ee1",
+    "stale": false
+  },
+  "alt:squoosh:h1": {
+    "text": "SnapOtter và Squoosh",
+    "_sourceHash": "7d1d7b9d5607",
+    "provenance": "machine",
+    "outputHash": "b86bfe6ea65e",
+    "stale": false
+  },
+  "alt:squoosh:intro": {
+    "text": "Squoosh là trình nén ảnh Apache-2.0 của Google Chrome Labs. Nó chạy trong trình duyệt và hiển thị ảnh gốc cùng kết quả nén cạnh nhau khi bạn tinh chỉnh thiết lập codec. SnapOtter nén ảnh trên máy chủ, như một công cụ trong số 200+.",
+    "_sourceHash": "4181ada5fb54",
+    "provenance": "machine",
+    "outputHash": "558fb43655db",
+    "stale": false
+  },
+  "alt:squoosh:metaDescription": {
+    "text": "Squoosh nén từng ảnh một trong trình duyệt. SnapOtter nén hàng loạt trên máy chủ bạn lưu trữ, như một trong 200+ công cụ. Khi nào nên dùng cái nào.",
+    "_sourceHash": "607345704653",
+    "provenance": "machine",
+    "outputHash": "b834e31156ec",
+    "stale": false
+  },
+  "alt:squoosh:pageTitle": {
+    "text": "SnapOtter và Squoosh: Nén ảnh hàng loạt trên máy chủ của bạn",
+    "_sourceHash": "f1428faf4c77",
+    "provenance": "machine",
+    "outputHash": "785366022cd9",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.competitor": {
+    "text": "Trong trình duyệt; README của nó nói ảnh không được gửi đến máy chủ",
+    "_sourceHash": "d4776e9c40eb",
+    "provenance": "machine",
+    "outputHash": "6e7be1f3283a",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.feature": {
+    "text": "Nơi ảnh được xử lý",
+    "_sourceHash": "a08a94f008df",
+    "provenance": "machine",
+    "outputHash": "35f4572b8587",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.snapotter": {
+    "text": "Trên máy chủ bạn lưu trữ; trình duyệt tải từng tệp lên đó",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "4e8a058734b0",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.competitor": {
+    "text": "Không cần cài gì; squoosh.app cũng cài được như PWA",
+    "_sourceHash": "78cd717e19d2",
+    "provenance": "machine",
+    "outputHash": "a77dad5a7e41",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.feature": {
+    "text": "Thiết lập",
+    "_sourceHash": "7013af4c42fe",
+    "provenance": "machine",
+    "outputHash": "d338020ce98b",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.snapotter": {
+    "text": "Image Docker vài GB, cộng Postgres và Redis (tích hợp sẵn ở chế độ một container)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "7dc84821d739",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.competitor": {
+    "text": "Ứng dụng web xử lý một ảnh mỗi lần",
+    "_sourceHash": "53685ed6850d",
+    "provenance": "machine",
+    "outputHash": "bc95916981e0",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.feature": {
+    "text": "Hàng loạt",
+    "_sourceHash": "56a8df948f47",
+    "provenance": "machine",
+    "outputHash": "fb0f1d2f7d0c",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.snapotter": {
+    "text": "Tác vụ hàng loạt và pipeline trên nhiều tệp",
+    "_sourceHash": "32308b5fdd3e",
+    "provenance": "machine",
+    "outputHash": "085c72b1c1c9",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.competitor": {
+    "text": "Nén và đổi kích thước ảnh",
+    "_sourceHash": "61661e9b6f31",
+    "provenance": "machine",
+    "outputHash": "6e4562d6e0c6",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.feature": {
+    "text": "Phạm vi",
+    "_sourceHash": "b073f6c68ef8",
+    "provenance": "machine",
+    "outputHash": "16c2c59f9cfe",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.snapotter": {
+    "text": "Nén cùng 200+ công cụ ảnh, video, âm thanh, PDF và tệp",
+    "_sourceHash": "f9a5858eadf7",
+    "provenance": "machine",
+    "outputHash": "c8ec1456ef40",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.competitor": {
+    "text": "squoosh.app dùng Google Analytics, theo README của nó",
+    "_sourceHash": "430d0794fe8a",
+    "provenance": "machine",
+    "outputHash": "b117d248b2df",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.feature": {
+    "text": "Analytics sử dụng",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "13c4f3adc856",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.snapotter": {
+    "text": "Analytics PostHog ẩn danh và báo cáo lỗi Sentry được bật theo mặc định; quản trị viên có thể tắt",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "7f6c9793d553",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.competitor": {
+    "text": "Apache-2.0",
+    "_sourceHash": "2af71558e438",
+    "provenance": "machine",
+    "outputHash": "2af71558e438",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.feature": {
+    "text": "Giấy phép",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "b609ade1aec5",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.snapotter": {
+    "text": "AGPLv3, hoặc giấy phép thương mại",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "24a18cf1f52b",
+    "stale": false
+  },
+  "alt:stirling-pdf:breadth": {
+    "text": "Nếu bạn chỉ làm việc với PDF, Stirling-PDF rất xuất sắc và đi sâu hơn ở mảng này, với ứng dụng máy tính và máy chủ MCP tích hợp cho trợ lý AI mà SnapOtter không có. Nếu bạn còn đổi kích thước ảnh, chuyển đổi video, phiên âm âm thanh hoặc xử lý hàng loạt tệp, SnapOtter lo tất cả trong một lần triển khai thay vì chạy nhiều công cụ song song.",
+    "_sourceHash": "12c61447a8b5",
+    "provenance": "machine",
+    "outputHash": "6bf978c84466",
+    "stale": false
+  },
   "alt:stirling-pdf:faqs.0.a": {
     "text": "Có thể, nếu bạn muốn một hệ duy nhất cho nhiều thứ hơn PDF. Phạm vi PDF của SnapOtter rất rộng, và nó bổ sung thêm công cụ ảnh, video, âm thanh và tệp. Với thiết lập chỉ dùng PDF, Stirling-PDF là một lựa chọn chuyên biệt và vững chắc.",
     "_sourceHash": "fe786c82b18a",
@@ -2127,6 +2974,13 @@
     "outputHash": "dec1a74f06d0",
     "stale": false
   },
+  "alt:stirling-pdf:faqs.1.a": {
+    "text": "Cả hai đều có thể tự lưu trữ với phiên bản miễn phí. SnapOtter theo AGPLv3 và có thêm gói doanh nghiệp trả phí tùy chọn cho SSO, nhật ký kiểm toán và các kiểm soát tương tự. Stirling-PDF tự gọi mình là open-core, bán gói Server và các tính năng doanh nghiệp; LICENSE của nó nêu rõ phần nào thuộc loại nào.",
+    "_sourceHash": "e8b0b8ea0c50",
+    "provenance": "machine",
+    "outputHash": "e88f3bbd5419",
+    "stale": false
+  },
   "alt:stirling-pdf:faqs.1.q": {
     "text": "Cả hai đều miễn phí và mã nguồn mở phải không?",
     "_sourceHash": "4d9f144a07a6",
@@ -2134,11 +2988,39 @@
     "outputHash": "4a069522a913",
     "stale": false
   },
+  "alt:stirling-pdf:faqs.2.a": {
+    "text": "Stirling-PDF có sẵn máy chủ MCP. Nó tắt theo mặc định; khi quản trị viên bật lên, các trợ lý kết nối tại /mcp bằng OAuth hoặc khóa API và mọi thao tác chạy với tư cách người dùng đó. Hiện SnapOtter chưa có máy chủ MCP. REST API của nó bao phủ mọi công cụ, nên tác nhân nào gọi được HTTP đều dùng được, nhưng không có gì để cắm trực tiếp vào một máy khách MCP.",
+    "_sourceHash": "18bedcefd13c",
+    "provenance": "machine",
+    "outputHash": "9374feba07d3",
+    "stale": false
+  },
+  "alt:stirling-pdf:faqs.2.q": {
+    "text": "Trợ lý AI có thể điều khiển Stirling-PDF hoặc SnapOtter không?",
+    "_sourceHash": "e7cc330ed2f8",
+    "provenance": "machine",
+    "outputHash": "848fff77e1c0",
+    "stale": false
+  },
   "alt:stirling-pdf:h1": {
     "text": "SnapOtter và Stirling-PDF",
     "_sourceHash": "7d2d27eb6d3c",
     "provenance": "machine",
     "outputHash": "afa7666f5f55",
+    "stale": false
+  },
+  "alt:stirling-pdf:intro": {
+    "text": "Stirling-PDF và SnapOtter đều chạy trên máy chủ của riêng bạn, nên dù chọn cái nào, tệp vẫn nằm trong hạ tầng của bạn. Điểm khác biệt là phạm vi: Stirling-PDF tập trung vào PDF, còn SnapOtter bao trùm cả năm loại tệp.",
+    "_sourceHash": "501c1c70faa5",
+    "provenance": "machine",
+    "outputHash": "874ec3537cb5",
+    "stale": false
+  },
+  "alt:stirling-pdf:metaDescription": {
+    "text": "Stirling-PDF là nền tảng PDF tự lưu trữ mạnh mẽ với máy chủ MCP tích hợp sẵn. SnapOtter cũng xử lý PDF, cộng thêm các công cụ ảnh, video, âm thanh và tệp trong một stack.",
+    "_sourceHash": "b31f582d949a",
+    "provenance": "machine",
+    "outputHash": "bfca9f501e23",
     "stale": false
   },
   "alt:stirling-pdf:pageTitle": {
@@ -2167,6 +3049,13 @@
     "_sourceHash": "85a39ab345d6",
     "provenance": "machine",
     "outputHash": "e25427d0c2bf",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.1.competitor": {
+    "text": "Open-core, theo README của nó; xem LICENSE",
+    "_sourceHash": "4f739cf9c7a5",
+    "provenance": "machine",
+    "outputHash": "c652d78ad77f",
     "stale": false
   },
   "alt:stirling-pdf:rows.1.feature": {
@@ -2202,6 +3091,13 @@
     "_sourceHash": "147342dd6456",
     "provenance": "machine",
     "outputHash": "67991c818234",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.3.competitor": {
+    "text": "50+ công cụ PDF",
+    "_sourceHash": "d9406b29bf92",
+    "provenance": "machine",
+    "outputHash": "21c926a1ceb2",
     "stale": false
   },
   "alt:stirling-pdf:rows.3.feature": {
@@ -2279,6 +3175,48 @@
     "_sourceHash": "85a39ab345d6",
     "provenance": "machine",
     "outputHash": "e25427d0c2bf",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.competitor": {
+    "text": "Tích hợp sẵn, tắt theo mặc định; quản trị viên bật tại /mcp bằng OAuth hoặc khóa API",
+    "_sourceHash": "a37015ef7d20",
+    "provenance": "machine",
+    "outputHash": "a519f0f46dd7",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.feature": {
+    "text": "Máy chủ MCP cho trợ lý AI",
+    "_sourceHash": "fcaa92f95dbb",
+    "provenance": "machine",
+    "outputHash": "4f87fba18e46",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.snapotter": {
+    "text": "Không có; tác nhân AI có thể gọi REST API",
+    "_sourceHash": "e8fd403ce65e",
+    "provenance": "machine",
+    "outputHash": "0c685faa6a57",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.competitor": {
+    "text": "Máy chủ tự lưu trữ, giao diện trình duyệt và ứng dụng máy tính",
+    "_sourceHash": "305431e62872",
+    "provenance": "machine",
+    "outputHash": "e2d4c920e1f2",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.feature": {
+    "text": "Nơi chạy",
+    "_sourceHash": "6cc00d310273",
+    "provenance": "machine",
+    "outputHash": "68db15f73e1e",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.snapotter": {
+    "text": "Máy chủ tự lưu trữ với giao diện trình duyệt",
+    "_sourceHash": "a04b86777b9c",
+    "provenance": "machine",
+    "outputHash": "b3c37c94738c",
     "stale": false
   },
   "alt:tinypng:breadth": {
@@ -2713,6 +3651,188 @@
     "_sourceHash": "c201df2119aa",
     "provenance": "machine",
     "outputHash": "8cec7fdce571",
+    "stale": false
+  },
+  "alt:vert:breadth": {
+    "text": "Chọn VERT nếu công việc chính là chuyển đổi và bạn muốn nó chạy trên thiết bị của từng người. Nó nhẹ hơn khi lưu trữ và giao diện được xây dựng đúng cho mục đích đó. Video là ngoại lệ: FAQ của VERT nói tệp video được tải lên máy chủ của nó, và bạn có thể tự lưu trữ daemon vertd thay thế. SnapOtter chạy mọi tác vụ trên máy chủ của bạn, kể cả video, và đặt chuyển đổi cạnh đổi kích thước, nén, che thông tin, OCR và pipeline.",
+    "_sourceHash": "2b80bdbad2e4",
+    "provenance": "machine",
+    "outputHash": "cf6d245ee75e",
+    "stale": false
+  },
+  "alt:vert:faqs.0.a": {
+    "text": "Khi bạn chủ yếu chuyển đổi tệp và muốn việc đó diễn ra trên thiết bị của người dùng. VERT thiết lập nhanh cho đúng việc này, và với mọi thứ trừ video, tệp của bạn không đến máy chủ nào cả.",
+    "_sourceHash": "ebbd5ed6ab94",
+    "provenance": "machine",
+    "outputHash": "5c42ff3dbc3c",
+    "stale": false
+  },
+  "alt:vert:faqs.0.q": {
+    "text": "Khi nào nên chọn VERT thay vì SnapOtter?",
+    "_sourceHash": "3365e8bfe18c",
+    "provenance": "machine",
+    "outputHash": "adc272b31944",
+    "stale": false
+  },
+  "alt:vert:faqs.1.a": {
+    "text": "Có. Mọi thứ trong SnapOtter đều chạy trên máy chủ bạn lưu trữ, kể cả video, nên không có daemon riêng nào phải chạy. Đổi lại, mỗi tệp đều phải được tải lên máy chủ đó trước.",
+    "_sourceHash": "2c41ca02279d",
+    "provenance": "machine",
+    "outputHash": "38cf90de00fb",
+    "stale": false
+  },
+  "alt:vert:faqs.1.q": {
+    "text": "SnapOtter có chuyển đổi video trên máy chủ không?",
+    "_sourceHash": "3ad713dcdc41",
+    "provenance": "machine",
+    "outputHash": "cfda01a74dab",
+    "stale": false
+  },
+  "alt:vert:faqs.2.a": {
+    "text": "Có, theo mặc định. Analytics sản phẩm PostHog ẩn danh và báo cáo lỗi Sentry được bật cho đến khi quản trị viên tắt chúng tại Settings > System > Privacy. Tên tệp, nội dung tệp và văn bản trích xuất không bao giờ được gửi.",
+    "_sourceHash": "4f0988a3a434",
+    "provenance": "machine",
+    "outputHash": "b4156c16de27",
+    "stale": false
+  },
+  "alt:vert:faqs.2.q": {
+    "text": "SnapOtter có thu thập dữ liệu sử dụng không?",
+    "_sourceHash": "ccc633f3cd9f",
+    "provenance": "machine",
+    "outputHash": "345acac2bcba",
+    "stale": false
+  },
+  "alt:vert:h1": {
+    "text": "SnapOtter và VERT",
+    "_sourceHash": "7f76dba478f2",
+    "provenance": "machine",
+    "outputHash": "796f56cfe38f",
+    "stale": false
+  },
+  "alt:vert:intro": {
+    "text": "VERT là trình chuyển đổi tệp AGPLv3 chạy phần lớn việc chuyển đổi trong trình duyệt bằng WebAssembly. SnapOtter là ứng dụng máy chủ AGPLv3: nó chuyển đổi trên phần cứng của bạn, rồi đi tiếp với nén, chỉnh sửa, OCR và phiên âm.",
+    "_sourceHash": "97c1377a0cf9",
+    "provenance": "machine",
+    "outputHash": "ce5bbc448f13",
+    "stale": false
+  },
+  "alt:vert:metaDescription": {
+    "text": "VERT chuyển đổi 250+ định dạng tệp, chủ yếu trong trình duyệt. SnapOtter chuyển đổi trên máy chủ bạn lưu trữ, rồi bổ sung nén, chỉnh sửa, OCR và phiên âm trong 200+ công cụ.",
+    "_sourceHash": "3858ca52bdcc",
+    "provenance": "machine",
+    "outputHash": "e412732e3a39",
+    "stale": false
+  },
+  "alt:vert:pageTitle": {
+    "text": "SnapOtter và VERT: So sánh chuyển đổi tệp tự lưu trữ",
+    "_sourceHash": "421c3ebecd9c",
+    "provenance": "machine",
+    "outputHash": "70308a479823",
+    "stale": false
+  },
+  "alt:vert:rows.0.competitor": {
+    "text": "Trong trình duyệt với ảnh, âm thanh và tài liệu; FAQ của nó nói video được tải lên máy chủ của nó, hoặc lên daemon vertd bạn tự lưu trữ",
+    "_sourceHash": "ccc1a3473b95",
+    "provenance": "machine",
+    "outputHash": "e629e7c66a32",
+    "stale": false
+  },
+  "alt:vert:rows.0.feature": {
+    "text": "Nơi tệp được xử lý",
+    "_sourceHash": "5da595bd93fd",
+    "provenance": "machine",
+    "outputHash": "6ad63b6abf83",
+    "stale": false
+  },
+  "alt:vert:rows.0.snapotter": {
+    "text": "Trên máy chủ bạn lưu trữ; trình duyệt tải từng tệp lên đó",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "4e8a058734b0",
+    "stale": false
+  },
+  "alt:vert:rows.1.competitor": {
+    "text": "Chuyển đổi trên 250+ định dạng",
+    "_sourceHash": "249f8737655f",
+    "provenance": "machine",
+    "outputHash": "a49a4344f9ea",
+    "stale": false
+  },
+  "alt:vert:rows.1.feature": {
+    "text": "Phạm vi",
+    "_sourceHash": "b073f6c68ef8",
+    "provenance": "machine",
+    "outputHash": "16c2c59f9cfe",
+    "stale": false
+  },
+  "alt:vert:rows.1.snapotter": {
+    "text": "Chuyển đổi cùng nén, chỉnh sửa, OCR và phiên âm (200+ công cụ)",
+    "_sourceHash": "90d4cc2a885f",
+    "provenance": "machine",
+    "outputHash": "65c3e1e0d10e",
+    "stale": false
+  },
+  "alt:vert:rows.2.competitor": {
+    "text": "Ứng dụng web build bằng Docker hoặc từ mã nguồn; các thiết lập được cố định vào lúc build",
+    "_sourceHash": "42e2c0c13edc",
+    "provenance": "machine",
+    "outputHash": "6a8701e1bfe4",
+    "stale": false
+  },
+  "alt:vert:rows.2.feature": {
+    "text": "Lưu trữ",
+    "_sourceHash": "b4ec9bba800b",
+    "provenance": "machine",
+    "outputHash": "7e7c5f7a0482",
+    "stale": false
+  },
+  "alt:vert:rows.2.snapotter": {
+    "text": "Image Docker vài GB, cộng Postgres và Redis (tích hợp sẵn ở chế độ một container)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "7dc84821d739",
+    "stale": false
+  },
+  "alt:vert:rows.3.competitor": {
+    "text": "Plausible trên vert.sh với tùy chọn từ chối trong Settings; một cờ build chặn mọi yêu cầu bên ngoài",
+    "_sourceHash": "fb3032fa2471",
+    "provenance": "machine",
+    "outputHash": "03bad22c0c24",
+    "stale": false
+  },
+  "alt:vert:rows.3.feature": {
+    "text": "Analytics sử dụng",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "13c4f3adc856",
+    "stale": false
+  },
+  "alt:vert:rows.3.snapotter": {
+    "text": "Analytics PostHog ẩn danh và báo cáo lỗi Sentry được bật theo mặc định; quản trị viên có thể tắt",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "7f6c9793d553",
+    "stale": false
+  },
+  "alt:vert:rows.4.competitor": {
+    "text": "AGPLv3",
+    "_sourceHash": "46747c24cf1f",
+    "provenance": "machine",
+    "outputHash": "46747c24cf1f",
+    "stale": false
+  },
+  "alt:vert:rows.4.feature": {
+    "text": "Giấy phép",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "b609ade1aec5",
+    "stale": false
+  },
+  "alt:vert:rows.4.snapotter": {
+    "text": "AGPLv3, hoặc giấy phép thương mại",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "24a18cf1f52b",
     "stale": false
   }
 }

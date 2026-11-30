@@ -1,8 +1,8 @@
 ---
 description: "Alla miljövariabler i SnapOtter med standardvärden. Konfigurera autentisering, lagring, AI-modeller, analys med mera."
-i18n_source_hash: 0a7a78fd254c
+i18n_source_hash: af900dd04b4a
 i18n_provenance: machine
-i18n_output_hash: 00ff78fb3606
+i18n_output_hash: db499e7218a8
 i18n_hash_version: 2
 ---
 
@@ -105,7 +105,7 @@ Notering om telemetri: inbäddat läge ärver avbildens standardinställning fö
 | `MAX_WORKSPACE_SIZE_GB` | `0` (obegränsat) | Tak i GB för den sammanlagda storleken på uppladdningar och lagrade resultat i arbetsytan. När det passerats får uppladdningar och verktygsförfrågningar 503 tills filerna löper ut efter `FILE_MAX_AGE_HOURS`. Ange 0 för obegränsat; lokal lagring nekar fortfarande skrivningar med 503 när disken har mindre än 0,5 GB ledigt. Den publicerade avbilden levereras med `0`; ett källbygge startar på 10. |
 | `MAX_WORKER_THREADS` | `0` (auto) | Högsta antal arbetstrådar för bildbearbetning. Ange 0 för att automatiskt detektera utifrån tillgängliga CPU-kärnor. |
 | `PROCESSING_TIMEOUT_S` | `0` (ingen gräns) | Tidsgräns för varje anrop till den Python-sidecar som kör AI-verktygen, i sekunder. Ange 0 för ingen gräns. Den begränsar inte bild-, PDF- eller mediejobb; det gör `JOB_TIMEOUT_FAST_S` och `JOB_TIMEOUT_LONG_S`. |
-| `AI_SIDECAR_IDLE_TIMEOUT` | `600` | Sekunder som AI:ns Python-sidecar och körmiljön för exakt OCR är inaktiva innan de avslutas och frigör sitt minne (cirka 1,3 GB och 0,7 GB när de är uppvärmda). Båda startar igen vid nästa förfrågan, så det första AI-anropet efter en avslutning vid inaktivitet får betala kostnaden för att starta biblioteken, några sekunder. Ange 0 för att hålla dem igång. Standardvärdet matchar `AI_SESSION_IDLE_TIMEOUT`, så att inlästa modeller inte släpps tidigare än den inställningen anger. Om du höjer `AI_SESSION_IDLE_TIMEOUT`, höj även detta värde så att de matchar. |
+| `AI_SIDECAR_IDLE_TIMEOUT` | `600` | Sekunder som AI:ns Python-sidecar och körmiljön för exakt OCR är inaktiva innan de avslutas och frigör sitt minne (cirka 1,3 GB och 0,7 GB när de är uppvärmda). Python-processen för dokumentverktyg använder samma fönster. Var och en startar igen vid nästa förfrågan, så det första anropet efter en avslutning vid inaktivitet får betala kostnaden för att starta biblioteken, några sekunder. Ange 0 för att hålla dem igång. Standardvärdet matchar `AI_SESSION_IDLE_TIMEOUT`, så att inlästa modeller inte släpps tidigare än den inställningen anger. Om du höjer `AI_SESSION_IDLE_TIMEOUT`, höj även detta värde så att de matchar. |
 | `AI_SESSION_IDLE_TIMEOUT` | `0` (auto) | Antal sekunder en inläst AI-modell ligger kvar i sidecarens cache efter sista användningen. Auto är 600. Läses av Python-sidecaren, som också släpper alla cachade modeller när den avslutas efter `AI_SIDECAR_IDLE_TIMEOUT`. |
 | `AI_SESSION_CACHE_BYTES` | `0` (auto) | Minnesbudget för cachade AI-modeller, i byte. Auto är 40 % av GPU-minnet, och ingen cachning alls på en värd med enbart CPU. Ange det på en CPU-värd för att cacha modeller i RAM; ange 1 för att stänga av cachning på en GPU-värd. Läses av Python-sidecaren. |
 | `MAX_AI_JOBS_PER_USER` | `5` | Antal AI-jobb för en enskild fil som en användare får ha köade eller pågående samtidigt. Fler får `429` tills ett är klart. AI-poolen kör ett jobb i taget, så detta hindrar en användare från att hålla den upptagen. AI-körningar i batch och pipeline räknas inte. Ange 0 för obegränsat. |

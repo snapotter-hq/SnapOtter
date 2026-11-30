@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 919652d75ac6
+i18n_source_hash: 4be8cabf1cbe
 i18n_provenance: machine
-i18n_output_hash: 72ff91c3c23f
+i18n_output_hash: 87026b410dd3
 i18n_hash_version: 2
 ---
 # Thiết lập cho tài nguyên thấp {#low-resource-setups}
@@ -88,7 +88,7 @@ Mọi giới hạn đều là biến môi trường, được mô tả đầy đ
 |---|---|---|
 | [`CONCURRENT_JOBS`](/vi/guide/configuration#env-concurrent-jobs) | `1` | Số job chạy song song. Tự phát hiện dùng số nhân CPU trừ một, phù hợp với máy lớn nhưng quá hăng với máy 2 nhân khi thiếu bộ nhớ. |
 | [`MAX_WORKER_THREADS`](/vi/guide/configuration#env-max-worker-threads) | `2` | Thread pool xử lý ảnh. |
-| [`AI_SIDECAR_IDLE_TIMEOUT`](/vi/guide/configuration#env-ai-sidecar-idle-timeout) | `120` | Thời gian tiến trình Python AI và runtime OCR vẫn được nạp sau yêu cầu cuối cùng. Chúng giữ 1-2 GB khi còn "ấm", nên cửa sổ ngắn hơn sẽ trả bộ nhớ lại sớm hơn, đổi lại tốn thêm vài giây ở lần gọi AI kế tiếp. Hãy hạ cả [`AI_SESSION_IDLE_TIMEOUT`](/vi/guide/configuration#env-ai-session-idle-timeout), vì khi tiến trình thoát thì các model đã cache cũng bị bỏ. |
+| [`AI_SIDECAR_IDLE_TIMEOUT`](/vi/guide/configuration#env-ai-sidecar-idle-timeout) | `120` | Thời gian tiến trình Python AI, runtime OCR và tiến trình Python của các công cụ tài liệu vẫn được nạp sau yêu cầu cuối cùng. Chúng giữ 1-2 GB khi còn "ấm", nên cửa sổ ngắn hơn sẽ trả bộ nhớ lại sớm hơn, đổi lại tốn thêm vài giây ở lần gọi AI kế tiếp. Hãy hạ cả [`AI_SESSION_IDLE_TIMEOUT`](/vi/guide/configuration#env-ai-session-idle-timeout), vì khi tiến trình thoát thì các model đã cache cũng bị bỏ. |
 | [`MAX_BATCH_SIZE`](/vi/guide/configuration#env-max-batch-size) | `5` | Xử lý lô là nơi máy 1-2 GB hết bộ nhớ đầu tiên. |
 | [`MAX_UPLOAD_SIZE_MB`](/vi/guide/configuration#env-max-upload-size-mb) | `100` | Ngăn một tệp khổng lồ chiếm toàn bộ không gian làm việc. |
 | [`MAX_MEGAPIXELS`](/vi/guide/configuration#env-max-megapixels) | `50` | Giải mã ảnh trên 100 MP tốn RAM bất kể dung lượng tệp. Ảnh trên khoảng 268 MP bị từ chối ngay cả khi đặt `0`. |
