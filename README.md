@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://hub.docker.com/r/snapotter/snapotter"><img src="https://img.shields.io/docker/pulls/snapotter/snapotter?label=Docker%20pulls&logo=docker" alt="Docker pulls"></a>
+  <a href="https://hub.docker.com/r/snapotter/snapotter"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsnapotter-hq%2FSnapOtter%2Fimage-pulls%2Fimage-pulls.json" alt="Image pulls"></a>
   <a href="https://github.com/snapotter-hq/SnapOtter/stargazers"><img src="https://img.shields.io/github/stars/snapotter-hq/SnapOtter?style=social" alt="Stars"></a>
   <a href="https://github.com/snapotter-hq/SnapOtter/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-AGPLv3-blue" alt="License"></a>
   <a href="https://discord.gg/hr3s7HPUsr"><img src="https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
