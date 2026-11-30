@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 919652d75ac6
+i18n_source_hash: 4be8cabf1cbe
 i18n_provenance: machine
-i18n_output_hash: f66510244d65
+i18n_output_hash: d6c5769387c0
 i18n_hash_version: 2
 ---
 # Configuraciones de bajos recursos {#low-resource-setups}
@@ -88,7 +88,7 @@ Todos los topes son variables de entorno, documentadas por completo en [Configur
 |---|---|---|
 | [`CONCURRENT_JOBS`](/es/guide/configuration#env-concurrent-jobs) | `1` | Cuántos trabajos se ejecutan en paralelo. La detección automática usa los núcleos de CPU menos uno, lo cual está bien en máquinas grandes y es demasiado ambicioso en un equipo de 2 núcleos con presión de memoria. |
 | [`MAX_WORKER_THREADS`](/es/guide/configuration#env-max-worker-threads) | `2` | Pool de hilos de procesamiento de imágenes. |
-| [`AI_SIDECAR_IDLE_TIMEOUT`](/es/guide/configuration#env-ai-sidecar-idle-timeout) | `120` | Cuánto tiempo permanecen cargados el proceso de Python de IA y el runtime de OCR tras la última solicitud. Ocupan de 1 a 2 GB mientras están activos, así que una ventana más corta devuelve la memoria antes, a costa de unos segundos en la siguiente llamada de IA. Reduzca también [`AI_SESSION_IDLE_TIMEOUT`](/es/guide/configuration#env-ai-session-idle-timeout), ya que al terminar el proceso se descartan los modelos en caché. |
+| [`AI_SIDECAR_IDLE_TIMEOUT`](/es/guide/configuration#env-ai-sidecar-idle-timeout) | `120` | Cuánto tiempo permanecen cargados el proceso de Python de IA, el runtime de OCR y el proceso de Python de las herramientas de documentos tras la última solicitud. Ocupan de 1 a 2 GB mientras están activos, así que una ventana más corta devuelve la memoria antes, a costa de unos segundos en la siguiente llamada de IA. Reduzca también [`AI_SESSION_IDLE_TIMEOUT`](/es/guide/configuration#env-ai-session-idle-timeout), ya que al terminar el proceso se descartan los modelos en caché. |
 | [`MAX_BATCH_SIZE`](/es/guide/configuration#env-max-batch-size) | `5` | Los lotes son lo primero que agota la memoria en máquinas de 1 a 2 GB. |
 | [`MAX_UPLOAD_SIZE_MB`](/es/guide/configuration#env-max-upload-size-mb) | `100` | Evita que un único archivo enorme ocupe todo el espacio de trabajo. |
 | [`MAX_MEGAPIXELS`](/es/guide/configuration#env-max-megapixels) | `50` | Decodificar una imagen de más de 100 MP consume RAM sea cual sea el tamaño del archivo. Las imágenes de más de unos 268 MP se rechazan incluso con `0`. |

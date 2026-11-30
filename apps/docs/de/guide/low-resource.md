@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 919652d75ac6
+i18n_source_hash: 4be8cabf1cbe
 i18n_provenance: machine
-i18n_output_hash: d6ae10a81309
+i18n_output_hash: facf9de2486e
 i18n_hash_version: 2
 ---
 # Ressourcenschonende Setups {#low-resource-setups}
@@ -27,6 +27,7 @@ Keines von beiden wird installiert oder ausgeführt, solange Sie es nicht nutzen
 ## Anleitung für Raspberry Pi / altes Notebook {#walkthrough}
 
 Dies ist die Standard-Compose-Installation aus [Erste Schritte](/de/guide/getting-started) plus Ressourcenlimits und konservativen Obergrenzen. Sie setzt ein 64-Bit-Betriebssystem voraus (auf einem Pi: Raspberry Pi OS 64-Bit oder Ubuntu Server arm64).
+
 
 ```yaml
 services:
@@ -88,7 +89,7 @@ Alle Limits sind Umgebungsvariablen, die vollständig in der [Konfiguration](/de
 |---|---|---|
 | [`CONCURRENT_JOBS`](/de/guide/configuration#env-concurrent-jobs) | `1` | Wie viele Aufträge parallel laufen. Die automatische Erkennung verwendet die CPU-Kerne minus eins, was auf großen Rechnern passt, auf einem System mit 2 Kernen unter Speicherdruck aber zu eifrig ist. |
 | [`MAX_WORKER_THREADS`](/de/guide/configuration#env-max-worker-threads) | `2` | Thread-Pool der Bildverarbeitung. |
-| [`AI_SIDECAR_IDLE_TIMEOUT`](/de/guide/configuration#env-ai-sidecar-idle-timeout) | `120` | Wie lange der Python-Prozess der KI und die OCR-Laufzeit nach der letzten Anfrage geladen bleiben. Solange sie warm sind, belegen sie 1-2 GB. Ein kürzeres Zeitfenster gibt den Speicher also früher zurück, auf Kosten einiger Sekunden beim nächsten KI-Aufruf. Senken Sie auch [`AI_SESSION_IDLE_TIMEOUT`](/de/guide/configuration#env-ai-session-idle-timeout), da das Beenden des Prozesses zwischengespeicherte Modelle verwirft. |
+| [`AI_SIDECAR_IDLE_TIMEOUT`](/de/guide/configuration#env-ai-sidecar-idle-timeout) | `120` | Wie lange der Python-Prozess der KI, die OCR-Laufzeit und der Python-Prozess der Dokumentwerkzeuge nach der letzten Anfrage geladen bleiben. Solange sie warm sind, belegen sie 1-2 GB. Ein kürzeres Zeitfenster gibt den Speicher also früher zurück, auf Kosten einiger Sekunden beim nächsten KI-Aufruf. Senken Sie auch [`AI_SESSION_IDLE_TIMEOUT`](/de/guide/configuration#env-ai-session-idle-timeout), da das Beenden des Prozesses zwischengespeicherte Modelle verwirft. |
 | [`MAX_BATCH_SIZE`](/de/guide/configuration#env-max-batch-size) | `5` | Bei Batches geht Rechnern mit 1-2 GB zuerst der Speicher aus. |
 | [`MAX_UPLOAD_SIZE_MB`](/de/guide/configuration#env-max-upload-size-mb) | `100` | Verhindert, dass eine einzelne riesige Datei den gesamten Arbeitsbereich belegt. |
 | [`MAX_MEGAPIXELS`](/de/guide/configuration#env-max-megapixels) | `50` | Das Dekodieren eines Bildes mit 100+ MP kostet unabhängig von der Dateigröße RAM. Bilder über etwa 268 MP werden selbst bei `0` abgelehnt. |

@@ -209,6 +209,230 @@
     "outputHash": "6d3db6aaeea7",
     "stale": false
   },
+  "alt:bentopdf:breadth": {
+    "text": "Tüm iş PDF'lerse ve işlemin her kişinin kendi cihazında kalmasını istiyorsanız BentoPDF'yi seçin. Statik dosyalardan oluştuğu için barındırması çok daha hafiftir ve gizlilik anlatısı bizimkinden daha sadedir. SnapOtter'ın daha ağır kurulumu, PDF'ler işin yalnızca bir parçası olduğunda karşılığını verir: aynı sunucu görüntü, video, ses ve dosya dönüştürmeyi yönetir, işleri REST API üzerinden alır ve uzun OCR veya kodlama işlerini bir tarayıcı sekmesi yerine sunucu donanımında çalıştırır.",
+    "_sourceHash": "96d16c73ae81",
+    "provenance": "machine",
+    "outputHash": "9a0dc02afbb8",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.0.a": {
+    "text": "Yalnızca PDF araçlarına ihtiyacınız varsa ve dosyaların her kullanıcının kendi cihazında işlenmesini istiyorsanız. BentoPDF statik dosyalardan oluşur, bu yüzden neredeyse her yerde barındırabilirsiniz ve hiçbir şey bir veritabanı ya da iş kuyruğu gerektirmez.",
+    "_sourceHash": "f3c10baa1404",
+    "provenance": "machine",
+    "outputHash": "d359d059d6a5",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.0.q": {
+    "text": "BentoPDF'yi ne zaman SnapOtter yerine seçmeliyim?",
+    "_sourceHash": "36fd3311ac66",
+    "provenance": "machine",
+    "outputHash": "85342680651a",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.1.a": {
+    "text": "Hayır. SnapOtter bir sunucu uygulamasıdır. Tarayıcı her dosyayı SnapOtter sunucunuza yükler; sunucu işi yapar ve sonucu geri gönderir. Onu kendi ağınızda barındırırsanız dosyalar o ağda kalır, ancak kullanıcının cihazından ayrılırlar.",
+    "_sourceHash": "3bf18d09751e",
+    "provenance": "machine",
+    "outputHash": "032f194d628d",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.1.q": {
+    "text": "SnapOtter, BentoPDF gibi PDF'leri tarayıcıda mı işler?",
+    "_sourceHash": "c3d5c7cebab3",
+    "provenance": "machine",
+    "outputHash": "d600e2623e97",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.2.a": {
+    "text": "Evet, varsayılan olarak. Anonim PostHog ürün analitiği ve Sentry hata raporları, bir yönetici Ayarlar > Sistem > Gizlilik altından kapatana kadar açıktır. Dosya adları, dosya içerikleri ve çıkarılan metin asla gönderilmez.",
+    "_sourceHash": "4f0988a3a434",
+    "provenance": "machine",
+    "outputHash": "153f893441c4",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.2.q": {
+    "text": "SnapOtter kullanım verisi topluyor mu?",
+    "_sourceHash": "ccc633f3cd9f",
+    "provenance": "machine",
+    "outputHash": "f0d449fcacd5",
+    "stale": false
+  },
+  "alt:bentopdf:h1": {
+    "text": "SnapOtter ve BentoPDF",
+    "_sourceHash": "5286d8ac7644",
+    "provenance": "machine",
+    "outputHash": "0b74db2d0f2d",
+    "stale": false
+  },
+  "alt:bentopdf:intro": {
+    "text": "BentoPDF ve SnapOtter ikisi de AGPLv3 lisanslıdır ve ikisi de kendi sunucunuzda barındırılabilir, ancak işi farklı yerlerde yaparlar. BentoPDF, PDF'leri tarayıcıda WebAssembly ile işler; dosya onu açan cihazda kalır. SnapOtter, dosyaları sizin işlettiğiniz bir sunucuya yükler ve orada işler.",
+    "_sourceHash": "66b5c0d0a43f",
+    "provenance": "machine",
+    "outputHash": "24d918f013f5",
+    "stale": false
+  },
+  "alt:bentopdf:metaDescription": {
+    "text": "BentoPDF, 50+ PDF aracını tarayıcınızda çalıştırır. SnapOtter, kendi sunucunuzda PDF, görüntü, video, ses ve dosyalar için 200+ araç çalıştırır. Hangisi size uyar, dürüstçe.",
+    "_sourceHash": "7fc7b4e646ce",
+    "provenance": "machine",
+    "outputHash": "820ca2d05d38",
+    "stale": false
+  },
+  "alt:bentopdf:pageTitle": {
+    "text": "SnapOtter ve BentoPDF: Sunucu Tarafı ve Tarayıcı İçi PDF Araçları",
+    "_sourceHash": "6fdf8eafacb5",
+    "provenance": "machine",
+    "outputHash": "de2d43e8b11f",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.competitor": {
+    "text": "Tarayıcıda, WebAssembly ile; sunucu tarafı işleme yok",
+    "_sourceHash": "9b87cadc3d82",
+    "provenance": "machine",
+    "outputHash": "1acf75fb2e90",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.feature": {
+    "text": "Dosyaların işlendiği yer",
+    "_sourceHash": "5da595bd93fd",
+    "provenance": "machine",
+    "outputHash": "486aec17a5e2",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.snapotter": {
+    "text": "Sizin barındırdığınız sunucuda; tarayıcı her dosyayı oraya yükler",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "c2fa7af7201c",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.competitor": {
+    "text": "Herhangi bir web sunucusunda statik dosyalar veya bentopdf-simple imajı",
+    "_sourceHash": "9f13f9e0ea6b",
+    "provenance": "machine",
+    "outputHash": "4aaee98d99b3",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.feature": {
+    "text": "Barındırma",
+    "_sourceHash": "b4ec9bba800b",
+    "provenance": "machine",
+    "outputHash": "e59fe6d056f0",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.snapotter": {
+    "text": "Birkaç GB'lık Docker imajı, artı Postgres ve Redis (tek kapsayıcı modunda gömülü)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "0c40bb89eb8d",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.competitor": {
+    "text": "PDF (50+ araç)",
+    "_sourceHash": "5ce9e8aa99db",
+    "provenance": "machine",
+    "outputHash": "0caed08accf8",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.feature": {
+    "text": "Dosya türleri",
+    "_sourceHash": "696bc9a7b5d8",
+    "provenance": "machine",
+    "outputHash": "a352880b411f",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.snapotter": {
+    "text": "PDF, görüntü, video, ses ve dosyalar (200+ araç)",
+    "_sourceHash": "43fa59bb4c17",
+    "provenance": "machine",
+    "outputHash": "36a8744d44a7",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.competitor": {
+    "text": "Tarayıcıda görsel iş akışı oluşturucu; sunucu yok, dolayısıyla sunucu API'si yok",
+    "_sourceHash": "cbbcbe08ef5b",
+    "provenance": "machine",
+    "outputHash": "3a0d6490635b",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.feature": {
+    "text": "Otomasyon",
+    "_sourceHash": "d909750b1bbb",
+    "provenance": "machine",
+    "outputHash": "2dd23b6cb0c3",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.snapotter": {
+    "text": "Her araç için REST API, artı pipeline'lar ve toplu işler",
+    "_sourceHash": "ea5dbc2dad3b",
+    "provenance": "machine",
+    "outputHash": "db0badc5628f",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.competitor": {
+    "text": "Desteklenir; WASM modülleri varsayılan olarak jsDelivr'den yüklenir, air-gap betiği bunları pakete ekler",
+    "_sourceHash": "760079e1f252",
+    "provenance": "machine",
+    "outputHash": "de663a24a717",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.feature": {
+    "text": "Çevrimdışı kullanım",
+    "_sourceHash": "cfc5a3ed86ae",
+    "provenance": "machine",
+    "outputHash": "8b9b46b8a9e5",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.snapotter": {
+    "text": "İmaj ve yapay zeka paketleri sunucuya indirildikten sonra çevrimdışı çalışır",
+    "_sourceHash": "b3d12fffa354",
+    "provenance": "machine",
+    "outputHash": "04c856cefe71",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.competitor": {
+    "text": "README'si PDF dışı tek bir ağ çağrısı listeler: GitHub yıldız sayısı; bir derleme bayrağı bunu kaldırır",
+    "_sourceHash": "6d623895b26c",
+    "provenance": "machine",
+    "outputHash": "98073660b372",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.feature": {
+    "text": "Kullanım analitiği",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "c0243e951d4d",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.snapotter": {
+    "text": "Anonim PostHog analitiği ve Sentry hata raporları varsayılan olarak açıktır; bir yönetici kapatabilir",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "a01e3122d0ce",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.competitor": {
+    "text": "AGPLv3 veya 79 $'lık ömür boyu ticari lisans",
+    "_sourceHash": "74ab516f0278",
+    "provenance": "machine",
+    "outputHash": "f99f78819b56",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.feature": {
+    "text": "Lisans",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "a4314a87de79",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.snapotter": {
+    "text": "AGPLv3 veya ticari lisans",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "3ac53b6cddee",
+    "stale": false
+  },
   "alt:cloudconvert:breadth": {
     "text": "CloudConvert, dönüştürme için geniş kapsamlı ve API dostudur. SnapOtter; görüntü, video, ses, PDF ve dosya biçimleri arasında dönüştürme yapar, ardından sıkıştırma, düzenleme, OCR, transkripsiyon ve yerel iş hatları ekler.",
     "_sourceHash": "0c13071698b7",
@@ -1049,6 +1273,244 @@
     "outputHash": "6d3db6aaeea7",
     "stale": false
   },
+  "alt:gotenberg:breadth": {
+    "text": "Kendi ürününüzün içinde HTML'den fatura veya rapor üreten bir geliştiriciyseniz Gotenberg'i kullanın. Tam olarak bunun için tasarlanmıştır; aynı istekte PDF/A ve PDF/UA düzeltme, imzalama ve form doldurma da sunar. SnapOtter, betiklerin yanı sıra ekiplere de uygundur: insanlar için tarayıcı arayüzü, otomasyon için API ve Gotenberg'in kapsamadığı görüntü, video ve ses araçları.",
+    "_sourceHash": "1d55dbdd3cad",
+    "provenance": "machine",
+    "outputHash": "b010a6312f1b",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.0.a": {
+    "text": "PDF üretimi kendi uygulamanızın içinde yaşıyorsa ve kimsenin arayüze ihtiyacı yoksa. Gotenberg'in API'si tam bunun için tasarlanmıştır, PDF/A ve PDF/UA desteği SnapOtter'ınkinden daha ileridir ve MIT lisansını kapalı kaynaklı bir ürüne gömmek daha basittir.",
+    "_sourceHash": "26631906b5e2",
+    "provenance": "machine",
+    "outputHash": "9a2658be88b2",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.0.q": {
+    "text": "Gotenberg'i ne zaman SnapOtter yerine seçmeliyim?",
+    "_sourceHash": "81f204f61379",
+    "provenance": "machine",
+    "outputHash": "bd5d0a9a85c8",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.1.a": {
+    "text": "Evet. Her aracın bir API anahtarıyla doğrulanan bir REST uç noktası vardır. Uzun işler bir iş kimliği döndürür ve ilerlemeyi akış olarak iletir, bu yüzden toplu işe uygundur; ancak Gotenberg'in rotalarının doğrudan yerine geçmez.",
+    "_sourceHash": "9761aa70545d",
+    "provenance": "machine",
+    "outputHash": "bf942b38c05b",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.1.q": {
+    "text": "SnapOtter'ı Gotenberg'i çağırdığım gibi koddan çağırabilir miyim?",
+    "_sourceHash": "562298c7d1af",
+    "provenance": "machine",
+    "outputHash": "19982ae9dd9b",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.2.a": {
+    "text": "Anonim PostHog ürün analitiği ve Sentry hata raporları varsayılan olarak açıktır ve bir yönetici bunları Ayarlar > Sistem > Gizlilik altından kapatabilir. Dosya adları, dosya içerikleri ve çıkarılan metin asla gönderilmez. Dosyalarınız yalnızca sizin barındırdığınız SnapOtter sunucusuna gider.",
+    "_sourceHash": "9914d66402dc",
+    "provenance": "machine",
+    "outputHash": "3518a243fddf",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.2.q": {
+    "text": "SnapOtter ağımın dışına bir şey gönderiyor mu?",
+    "_sourceHash": "6aeaaeeb18b6",
+    "provenance": "machine",
+    "outputHash": "8f181d310499",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.3.a": {
+    "text": "SnapOtter'ı değiştirir ve başkalarının onu bir ağ üzerinden kullanmasına izin verirseniz, AGPLv3 bu değişiklikleri paylaşmanızı ister. Bunu yapamayan ekipler için ticari lisans mevcuttur.",
+    "_sourceHash": "f3c5a82b9b5d",
+    "provenance": "machine",
+    "outputHash": "c18ac3b7d666",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.3.q": {
+    "text": "SnapOtter üzerine bir şey geliştirirsem AGPLv3 lisansı ne anlama gelir?",
+    "_sourceHash": "f414c71063af",
+    "provenance": "machine",
+    "outputHash": "206980977074",
+    "stale": false
+  },
+  "alt:gotenberg:h1": {
+    "text": "SnapOtter ve Gotenberg",
+    "_sourceHash": "23e7bbed6456",
+    "provenance": "machine",
+    "outputHash": "871808eded65",
+    "stale": false
+  },
+  "alt:gotenberg:intro": {
+    "text": "Gotenberg, PDF için MIT lisanslı bir Docker API'sidir: HTML, URL, Markdown veya bir Office dosyası gönderin, Chromium ve LibreOffice ile oluşturulmuş bir PDF alın. Kullanıcı arayüzü yoktur. SnapOtter, 200+ aracı kapsayan bir REST API'ye sahip bir web uygulamasıdır.",
+    "_sourceHash": "8d2b548369f0",
+    "provenance": "machine",
+    "outputHash": "f1cd10e4ea24",
+    "stale": false
+  },
+  "alt:gotenberg:metaDescription": {
+    "text": "Gotenberg, HTML, URL ve Office dosyalarını PDF'ye çeviren bir Docker API'sidir. SnapOtter, 200+ dosya aracı olan, kendi sunucunuzda barındırılan bir web uygulaması ve API'dir. Hangisi yığınınıza uyar.",
+    "_sourceHash": "992dd0760a40",
+    "provenance": "machine",
+    "outputHash": "331455604762",
+    "stale": false
+  },
+  "alt:gotenberg:pageTitle": {
+    "text": "SnapOtter ve Gotenberg: PDF Dönüştürme API Karşılaştırması",
+    "_sourceHash": "8650e14333f9",
+    "provenance": "machine",
+    "outputHash": "e48ba5bd8b6b",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.competitor": {
+    "text": "Yalnızca HTTP API: girişte multipart/form-data, çıkışta PDF",
+    "_sourceHash": "4900cb477832",
+    "provenance": "machine",
+    "outputHash": "43762c688cb7",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.feature": {
+    "text": "Arayüz",
+    "_sourceHash": "c26b3ed4ce70",
+    "provenance": "machine",
+    "outputHash": "016008ab8f15",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.snapotter": {
+    "text": "Web uygulaması artı REST API",
+    "_sourceHash": "8843ed7c4f4b",
+    "provenance": "machine",
+    "outputHash": "a2c337362116",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.competitor": {
+    "text": "Başsız Chromium ile HTML, URL'ler ve Markdown",
+    "_sourceHash": "681875621377",
+    "provenance": "machine",
+    "outputHash": "97018a3a109a",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.feature": {
+    "text": "HTML'den PDF'ye",
+    "_sourceHash": "e03b0e6dda95",
+    "provenance": "machine",
+    "outputHash": "e15ce2088533",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.snapotter": {
+    "text": "HTML ve Markdown dosyaları; HTML hiçbir uzak kaynak yüklemez",
+    "_sourceHash": "119a57fe0db5",
+    "provenance": "machine",
+    "outputHash": "4d0d90bf563a",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.competitor": {
+    "text": "LibreOffice ile 100+ biçim",
+    "_sourceHash": "a94acdad427b",
+    "provenance": "machine",
+    "outputHash": "4a46fa73a6fd",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.feature": {
+    "text": "Office'ten PDF'ye",
+    "_sourceHash": "1040ec5baf20",
+    "provenance": "machine",
+    "outputHash": "50a82a8b15bf",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.snapotter": {
+    "text": "LibreOffice ile Word, Excel ve PowerPoint",
+    "_sourceHash": "4ba08256f3fb",
+    "provenance": "machine",
+    "outputHash": "c8a3da4815e9",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.competitor": {
+    "text": "PDF/A ve PDF/UA doğrulama ve düzeltme, Factur-X dahil",
+    "_sourceHash": "2f4dd1c2b680",
+    "provenance": "machine",
+    "outputHash": "bbc322e08672",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.feature": {
+    "text": "PDF standartları",
+    "_sourceHash": "31261152a12c",
+    "provenance": "machine",
+    "outputHash": "bef7fac2d76d",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.snapotter": {
+    "text": "PDF/A-2 dönüştürme",
+    "_sourceHash": "b43c7c86da32",
+    "provenance": "machine",
+    "outputHash": "96e9a7ae8d68",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.competitor": {
+    "text": "Sayfa ve URL ekran görüntüleri; bunun dışında PDF odaklı",
+    "_sourceHash": "26c3b7b20e3d",
+    "provenance": "machine",
+    "outputHash": "af46823062dc",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.feature": {
+    "text": "PDF'nin ötesi",
+    "_sourceHash": "5a94a67ae0b8",
+    "provenance": "machine",
+    "outputHash": "a4d195b145ca",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.snapotter": {
+    "text": "Görüntü, video, ses ve dosya araçları",
+    "_sourceHash": "7e5d44faeb68",
+    "provenance": "machine",
+    "outputHash": "b478f1ab5016",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.competitor": {
+    "text": "Tek kapsayıcı: docker run gotenberg/gotenberg:9",
+    "_sourceHash": "87ba46b4afec",
+    "provenance": "machine",
+    "outputHash": "1a8461798bde",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.feature": {
+    "text": "Kaynak kullanımı",
+    "_sourceHash": "161e54977dc2",
+    "provenance": "machine",
+    "outputHash": "a83abdb3920f",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.snapotter": {
+    "text": "Birkaç GB'lık Docker imajı, artı Postgres ve Redis (tek kapsayıcı modunda gömülü)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "0c40bb89eb8d",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.competitor": {
+    "text": "MIT",
+    "_sourceHash": "e5dcffe836b6",
+    "provenance": "machine",
+    "outputHash": "e5dcffe836b6",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.feature": {
+    "text": "Lisans",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "a4314a87de79",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.snapotter": {
+    "text": "AGPLv3 veya ticari lisans",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "3ac53b6cddee",
+    "stale": false
+  },
   "alt:ilovepdf:breadth": {
     "text": "iLovePDF, çevrimiçi PDF işlerinde güçlüdür. SnapOtter, PDF araçlarını görüntü, video, ses ve dosya araçlarıyla birleştirir; böylece aynı kurulum bir sözleşmeyi, bir ekran kaydını ve bir podcast düzenlemesini kaldırabilir.",
     "_sourceHash": "9d2f9f123b8f",
@@ -1257,6 +1719,195 @@
     "_sourceHash": "c201df2119aa",
     "provenance": "machine",
     "outputHash": "6d3db6aaeea7",
+    "stale": false
+  },
+  "alt:it-tools:breadth": {
+    "text": "Pek çok home lab ikisini birden çalıştırmalı. IT-Tools küçük, statik bir uygulamadır, tek bir docker run yeter ve metin girip metin çıkan işlerde harikadır. SnapOtter çok daha büyük bir kurulumdur ve dosyalara yöneliktir: fotoğrafları yeniden boyutlandırma, videoyu sıkıştırma, PDF'leri birleştirme, sesi yazıya dökme. Örtüşme küçüktür, çoğunlukla QR kodları ile JSON, YAML ve CSV dönüştürme.",
+    "_sourceHash": "269182d4d7d7",
+    "provenance": "machine",
+    "outputHash": "d5e1677b0361",
+    "stale": false
+  },
+  "alt:it-tools:faqs.0.a": {
+    "text": "Hayır. IT-Tools, bir JWT'yi çözmek veya bir alt ağı hesaplamak gibi geliştirici işlerini kapsar; SnapOtter bunu denemez. İhtiyacınız bunlarsa IT-Tools'u çalıştırın. Görüntü, video, ses veya PDF de işliyorsanız, yanına SnapOtter'ı ekleyin.",
+    "_sourceHash": "6d5577c66d89",
+    "provenance": "machine",
+    "outputHash": "7d279e567bfc",
+    "stale": false
+  },
+  "alt:it-tools:faqs.0.q": {
+    "text": "SnapOtter, IT-Tools'un yerine geçer mi?",
+    "_sourceHash": "270356a8df8f",
+    "provenance": "machine",
+    "outputHash": "4cfc631023d2",
+    "stale": false
+  },
+  "alt:it-tools:faqs.1.a": {
+    "text": "Dosya işlerinin gerektirdiği motorları (Sharp, FFmpeg, LibreOffice, qpdf ve isteğe bağlı yapay zeka modelleri) ve kullanıcılar, işler ve kuyruklar için Postgres ile Redis'i barındırır. IT-Tools statik bir web uygulamasıdır, bunların hiçbirine ihtiyaç duymaz.",
+    "_sourceHash": "87d6829808f4",
+    "provenance": "machine",
+    "outputHash": "5c1204d925cf",
+    "stale": false
+  },
+  "alt:it-tools:faqs.1.q": {
+    "text": "SnapOtter'ın kurulumu neden bu kadar büyük?",
+    "_sourceHash": "b143fc502205",
+    "provenance": "machine",
+    "outputHash": "8299cf3d45a2",
+    "stale": false
+  },
+  "alt:it-tools:h1": {
+    "text": "SnapOtter ve IT-Tools",
+    "_sourceHash": "9779fb3989c3",
+    "provenance": "machine",
+    "outputHash": "85db531e784b",
+    "stale": false
+  },
+  "alt:it-tools:intro": {
+    "text": "IT-Tools, küçük geliştirici araçlarından oluşan GPLv3 lisanslı bir koleksiyondur: JWT ayrıştırıcı, crontab ve UUID üreticileri, alt ağ hesaplayıcıları, karma işlemleri ile JSON, YAML ve TOML dönüştürücüleri. SnapOtter ise dosyalarla çalışır: görüntüler, video, ses, PDF'ler ve belgeler.",
+    "_sourceHash": "316c50e6fd78",
+    "provenance": "machine",
+    "outputHash": "d7b8d5c77a30",
+    "stale": false
+  },
+  "alt:it-tools:metaDescription": {
+    "text": "IT-Tools, kendi sunucunuzda barındırılan bir geliştirici araçları koleksiyonudur. SnapOtter, görüntü, video, ses ve PDF'ler için kendi sunucunuzda barındırılan bir dosya araç takımıdır. Düşündüğünüzden daha az örtüşürler.",
+    "_sourceHash": "fbd2313834f1",
+    "provenance": "machine",
+    "outputHash": "43372f53d7bc",
+    "stale": false
+  },
+  "alt:it-tools:pageTitle": {
+    "text": "SnapOtter ve IT-Tools: Geliştirici Araçları mı, Dosya Araç Takımı mı?",
+    "_sourceHash": "a39f392aa481",
+    "provenance": "machine",
+    "outputHash": "e8be2f337d64",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.competitor": {
+    "text": "Geliştirici ve BT araçları, çoğunlukla metin girişi ve metin çıkışı",
+    "_sourceHash": "925e41372530",
+    "provenance": "machine",
+    "outputHash": "c5ab7c81dd60",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.feature": {
+    "text": "Odak",
+    "_sourceHash": "9d3cab2b5efe",
+    "provenance": "machine",
+    "outputHash": "41620582d621",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.snapotter": {
+    "text": "Dosyalar: görüntü, video, ses, PDF ve belgeler",
+    "_sourceHash": "8407aff74b11",
+    "provenance": "machine",
+    "outputHash": "32598a9af4b4",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.competitor": {
+    "text": "Tarayıcıda; kapsayıcı, derlenmiş uygulamayı sunan nginx'tir",
+    "_sourceHash": "b7f62fbcfe37",
+    "provenance": "machine",
+    "outputHash": "51b60dc219f4",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.feature": {
+    "text": "İşin yapıldığı yer",
+    "_sourceHash": "7d8bba7d93d3",
+    "provenance": "machine",
+    "outputHash": "fb944a40a072",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.snapotter": {
+    "text": "Sizin barındırdığınız sunucuda; tarayıcı her dosyayı oraya yükler",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "c2fa7af7201c",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.competitor": {
+    "text": "Tek küçük kapsayıcı, veritabanı yok",
+    "_sourceHash": "f9074a3c939b",
+    "provenance": "machine",
+    "outputHash": "710f4b18f5e2",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.feature": {
+    "text": "Kaynak kullanımı",
+    "_sourceHash": "161e54977dc2",
+    "provenance": "machine",
+    "outputHash": "a83abdb3920f",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.snapotter": {
+    "text": "Birkaç GB'lık Docker imajı, artı Postgres ve Redis (tek kapsayıcı modunda gömülü)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "0c40bb89eb8d",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.competitor": {
+    "text": "Odağı değil (bir PDF imza denetleyicisi var)",
+    "_sourceHash": "55ffbd203bd6",
+    "provenance": "machine",
+    "outputHash": "94ae0812f235",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.feature": {
+    "text": "Görüntü, video, ses ve PDF araçları",
+    "_sourceHash": "b279f39a1be0",
+    "provenance": "machine",
+    "outputHash": "86de1b352bfd",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.snapotter": {
+    "text": "Beş dosya türünde 200+ araç",
+    "_sourceHash": "b9d453cd9955",
+    "provenance": "machine",
+    "outputHash": "aad4eae045fa",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.competitor": {
+    "text": "Kaynak kodunda Plausible desteği var, derleme etkinleştirmedikçe kapalı",
+    "_sourceHash": "681f2cabf8fd",
+    "provenance": "machine",
+    "outputHash": "4bbc2c0cfa33",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.feature": {
+    "text": "Kullanım analitiği",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "c0243e951d4d",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.snapotter": {
+    "text": "Anonim PostHog analitiği ve Sentry hata raporları varsayılan olarak açıktır; bir yönetici kapatabilir",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "a01e3122d0ce",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.competitor": {
+    "text": "GPLv3",
+    "_sourceHash": "1cf89a6524b8",
+    "provenance": "machine",
+    "outputHash": "1cf89a6524b8",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.feature": {
+    "text": "Lisans",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "a4314a87de79",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.snapotter": {
+    "text": "AGPLv3 veya ticari lisans",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "3ac53b6cddee",
     "stale": false
   },
   "alt:online-convert:breadth": {
@@ -2113,6 +2764,202 @@
     "outputHash": "6d3db6aaeea7",
     "stale": false
   },
+  "alt:squoosh:breadth": {
+    "text": "Tek bir görüntüyü, her codec ayarının sonucu nasıl değiştirdiğini izleyerek sıkıştırmak için Squoosh'u geçmek zordur ve kurulacak bir şey yoktur. SnapOtter, elinizde bir klasör dolusu görüntü olduğunda, her seferinde aynı ayarları istediğinizde veya sıkıştırmaya yeniden boyutlandırma, meta veri temizleme ve dönüştürmenin yanında, REST API üzerinden bir betikle çağrılan bir pipeline adımı olarak ihtiyaç duyduğunuzda uygundur.",
+    "_sourceHash": "52be82f6e5c2",
+    "provenance": "machine",
+    "outputHash": "256f8bf252ed",
+    "stale": false
+  },
+  "alt:squoosh:faqs.0.a": {
+    "text": "Tek bir görüntüyü gözle ayarlarken. Squoosh'un yan yana görünümü, hâlâ iyi görünen en küçük dosyayı bulmayı kolaylaştırır ve hiçbir kurulum gerektirmeden tarayıcıda çalışır.",
+    "_sourceHash": "1f6c2afba009",
+    "provenance": "machine",
+    "outputHash": "cf6c146793e1",
+    "stale": false
+  },
+  "alt:squoosh:faqs.0.q": {
+    "text": "Squoosh'u ne zaman SnapOtter yerine kullanmalıyım?",
+    "_sourceHash": "4923eb16d16b",
+    "provenance": "machine",
+    "outputHash": "b4c8afa0202b",
+    "stale": false
+  },
+  "alt:squoosh:faqs.1.a": {
+    "text": "Evet. Toplu iş için birçok dosyayı bir seferde bırakın, ayarları pipeline olarak kaydedin veya bir betikten REST API üzerinden sıkıştırma aracını çağırın.",
+    "_sourceHash": "c1b89cdca0ce",
+    "provenance": "machine",
+    "outputHash": "90652728c6a0",
+    "stale": false
+  },
+  "alt:squoosh:faqs.1.q": {
+    "text": "SnapOtter bir klasörün tamamını aynı ayarlarla sıkıştırabilir mi?",
+    "_sourceHash": "3b5de2e663eb",
+    "provenance": "machine",
+    "outputHash": "dcb21dd8a3fa",
+    "stale": false
+  },
+  "alt:squoosh:h1": {
+    "text": "SnapOtter ve Squoosh",
+    "_sourceHash": "7d1d7b9d5607",
+    "provenance": "machine",
+    "outputHash": "36640fc061bb",
+    "stale": false
+  },
+  "alt:squoosh:intro": {
+    "text": "Squoosh, Google Chrome Labs'in Apache-2.0 lisanslı görüntü sıkıştırıcısıdır. Tarayıcıda çalışır ve codec ayarlarını yaparken orijinali ile sıkıştırılmış sonucu yan yana gösterir. SnapOtter ise görüntüleri bir sunucuda, 200+ araçtan biri olarak sıkıştırır.",
+    "_sourceHash": "4181ada5fb54",
+    "provenance": "machine",
+    "outputHash": "dfe8713cd55b",
+    "stale": false
+  },
+  "alt:squoosh:metaDescription": {
+    "text": "Squoosh tarayıcınızda her seferinde tek bir görüntüyü sıkıştırır. SnapOtter, 200+ araçtan biri olarak, kendi sunucunuzda toplu sıkıştırma yapar. Hangisi ne zaman mantıklı.",
+    "_sourceHash": "607345704653",
+    "provenance": "machine",
+    "outputHash": "d3c9667c31e4",
+    "stale": false
+  },
+  "alt:squoosh:pageTitle": {
+    "text": "SnapOtter ve Squoosh: Sunucunuzda Toplu Görüntü Sıkıştırma",
+    "_sourceHash": "f1428faf4c77",
+    "provenance": "machine",
+    "outputHash": "562e0c43ce19",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.competitor": {
+    "text": "Tarayıcıda; README'sine göre görüntüler bir sunucuya gönderilmez",
+    "_sourceHash": "d4776e9c40eb",
+    "provenance": "machine",
+    "outputHash": "87b95ae631b3",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.feature": {
+    "text": "Görüntülerin işlendiği yer",
+    "_sourceHash": "a08a94f008df",
+    "provenance": "machine",
+    "outputHash": "abcedd9ce1bd",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.snapotter": {
+    "text": "Sizin barındırdığınız sunucuda; tarayıcı her dosyayı oraya yükler",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "c2fa7af7201c",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.competitor": {
+    "text": "Kurulacak bir şey yok; squoosh.app ayrıca PWA olarak da kurulabilir",
+    "_sourceHash": "78cd717e19d2",
+    "provenance": "machine",
+    "outputHash": "b8ec20c8e58f",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.feature": {
+    "text": "Kurulum",
+    "_sourceHash": "7013af4c42fe",
+    "provenance": "machine",
+    "outputHash": "daee5e50932a",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.snapotter": {
+    "text": "Birkaç GB'lık Docker imajı, artı Postgres ve Redis (tek kapsayıcı modunda gömülü)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "0c40bb89eb8d",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.competitor": {
+    "text": "Web uygulaması her seferinde tek bir görüntüyle çalışır",
+    "_sourceHash": "53685ed6850d",
+    "provenance": "machine",
+    "outputHash": "3223dde7fcfb",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.feature": {
+    "text": "Toplu işlemler",
+    "_sourceHash": "56a8df948f47",
+    "provenance": "machine",
+    "outputHash": "9b60b71f1344",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.snapotter": {
+    "text": "Birçok dosyada toplu işler ve pipeline'lar",
+    "_sourceHash": "32308b5fdd3e",
+    "provenance": "machine",
+    "outputHash": "7969844abb2e",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.competitor": {
+    "text": "Görüntü sıkıştırma ve yeniden boyutlandırma",
+    "_sourceHash": "61661e9b6f31",
+    "provenance": "machine",
+    "outputHash": "abe85e4f0cea",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.feature": {
+    "text": "Kapsam",
+    "_sourceHash": "b073f6c68ef8",
+    "provenance": "machine",
+    "outputHash": "7b0d5cffae67",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.snapotter": {
+    "text": "Sıkıştırma artı 200+ görüntü, video, ses, PDF ve dosya aracı",
+    "_sourceHash": "f9a5858eadf7",
+    "provenance": "machine",
+    "outputHash": "7ed1dd8240ce",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.competitor": {
+    "text": "README'sine göre squoosh.app Google Analytics kullanır",
+    "_sourceHash": "430d0794fe8a",
+    "provenance": "machine",
+    "outputHash": "abf37890196b",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.feature": {
+    "text": "Kullanım analitiği",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "c0243e951d4d",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.snapotter": {
+    "text": "Anonim PostHog analitiği ve Sentry hata raporları varsayılan olarak açıktır; bir yönetici kapatabilir",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "a01e3122d0ce",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.competitor": {
+    "text": "Apache-2.0",
+    "_sourceHash": "2af71558e438",
+    "provenance": "machine",
+    "outputHash": "2af71558e438",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.feature": {
+    "text": "Lisans",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "a4314a87de79",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.snapotter": {
+    "text": "AGPLv3 veya ticari lisans",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "3ac53b6cddee",
+    "stale": false
+  },
+  "alt:stirling-pdf:breadth": {
+    "text": "Yalnızca PDF'lerle çalışıyorsanız Stirling-PDF mükemmeldir ve bu alanda daha derindir; masaüstü istemcisi ile yapay zeka asistanları için SnapOtter'da bulunmayan yerleşik bir MCP sunucusu sunar. Görüntü yeniden boyutlandırıyor, video dönüştürüyor, ses yazıya döküyor veya dosyaları toplu işliyorsanız, SnapOtter bunların hepsini birkaç aracı yan yana çalıştırmak yerine tek bir dağıtımda halleder.",
+    "_sourceHash": "12c61447a8b5",
+    "provenance": "machine",
+    "outputHash": "19b65f50df42",
+    "stale": false
+  },
   "alt:stirling-pdf:faqs.0.a": {
     "text": "PDF'lerin ötesinde tek bir yığın istiyorsanız tutabilir. SnapOtter'ın PDF kapsamı geniştir ve buna görüntü, video, ses ile dosya araçları ekler. Yalnızca PDF'e yönelik bir kurulum içinse Stirling-PDF sağlam ve odaklı bir seçenektir.",
     "_sourceHash": "fe786c82b18a",
@@ -2127,6 +2974,13 @@
     "outputHash": "991903c70f61",
     "stale": false
   },
+  "alt:stirling-pdf:faqs.1.a": {
+    "text": "İkisi de ücretsiz sürümlerle kendi sunucunuzda barındırılabilir. SnapOtter AGPLv3 lisanslıdır ve SSO, denetim günlüğü ve benzeri kontroller için isteğe bağlı ücretli bir kurumsal katman ekler. Stirling-PDF kendini open-core olarak tanımlar; Server planı ve kurumsal özellikler satar. Hangi parçanın hangisi olduğunu LICENSE dosyası belirtir.",
+    "_sourceHash": "e8b0b8ea0c50",
+    "provenance": "machine",
+    "outputHash": "577635596e7e",
+    "stale": false
+  },
   "alt:stirling-pdf:faqs.1.q": {
     "text": "İkisi de ücretsiz ve açık kaynaklı mı?",
     "_sourceHash": "4d9f144a07a6",
@@ -2134,11 +2988,39 @@
     "outputHash": "8cbc8d4c6957",
     "stale": false
   },
+  "alt:stirling-pdf:faqs.2.a": {
+    "text": "Stirling-PDF yerleşik bir MCP sunucusuyla gelir. Varsayılan olarak kapalıdır; bir yönetici açtığında asistanlar /mcp adresinden OAuth veya API anahtarıyla bağlanır ve her eylem o kullanıcı olarak çalışır. SnapOtter'da bugün MCP sunucusu yoktur. REST API'si her aracı kapsar, dolayısıyla HTTP çağrısı yapabilen bir ajan onu kullanabilir, ancak doğrudan bir MCP istemcisine takılacak bir şey yoktur.",
+    "_sourceHash": "18bedcefd13c",
+    "provenance": "machine",
+    "outputHash": "ca2411301941",
+    "stale": false
+  },
+  "alt:stirling-pdf:faqs.2.q": {
+    "text": "Bir yapay zeka asistanı Stirling-PDF'yi veya SnapOtter'ı kullanabilir mi?",
+    "_sourceHash": "e7cc330ed2f8",
+    "provenance": "machine",
+    "outputHash": "9dd0d585f669",
+    "stale": false
+  },
   "alt:stirling-pdf:h1": {
     "text": "SnapOtter ile Stirling-PDF karşılaştırması",
     "_sourceHash": "7d2d27eb6d3c",
     "provenance": "machine",
     "outputHash": "28d364788ad9",
+    "stale": false
+  },
+  "alt:stirling-pdf:intro": {
+    "text": "Stirling-PDF ve SnapOtter, ikisi de kendi sunucunuzda çalışır; yani dosyalar her iki durumda da altyapınızda kalır. Fark kapsamdadır: Stirling-PDF PDF'lere odaklanır, SnapOtter ise beş dosya türünün tamamına yayılır.",
+    "_sourceHash": "501c1c70faa5",
+    "provenance": "machine",
+    "outputHash": "2e1c6aa254a1",
+    "stale": false
+  },
+  "alt:stirling-pdf:metaDescription": {
+    "text": "Stirling-PDF, yerleşik MCP sunucusuna sahip güçlü, kendi sunucunuzda barındırılan bir PDF platformudur. SnapOtter da PDF'leri kapsar, üstüne görüntü, video, ses ve dosya araçlarını tek bir yığında sunar.",
+    "_sourceHash": "b31f582d949a",
+    "provenance": "machine",
+    "outputHash": "9526a4938e86",
     "stale": false
   },
   "alt:stirling-pdf:pageTitle": {
@@ -2167,6 +3049,13 @@
     "_sourceHash": "85a39ab345d6",
     "provenance": "machine",
     "outputHash": "00e9738b77c7",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.1.competitor": {
+    "text": "README'sine göre open-core; LICENSE dosyasına bakın",
+    "_sourceHash": "4f739cf9c7a5",
+    "provenance": "machine",
+    "outputHash": "0c1f92cfdca5",
     "stale": false
   },
   "alt:stirling-pdf:rows.1.feature": {
@@ -2202,6 +3091,13 @@
     "_sourceHash": "147342dd6456",
     "provenance": "machine",
     "outputHash": "b6abcad0b648",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.3.competitor": {
+    "text": "50+ PDF aracı",
+    "_sourceHash": "d9406b29bf92",
+    "provenance": "machine",
+    "outputHash": "642e9f8e0a60",
     "stale": false
   },
   "alt:stirling-pdf:rows.3.feature": {
@@ -2279,6 +3175,48 @@
     "_sourceHash": "85a39ab345d6",
     "provenance": "machine",
     "outputHash": "00e9738b77c7",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.competitor": {
+    "text": "Yerleşik, varsayılan olarak kapalı; bir yönetici /mcp adresinde OAuth veya API anahtarıyla etkinleştirir",
+    "_sourceHash": "a37015ef7d20",
+    "provenance": "machine",
+    "outputHash": "d65bd49fe296",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.feature": {
+    "text": "Yapay zeka asistanları için MCP sunucusu",
+    "_sourceHash": "fcaa92f95dbb",
+    "provenance": "machine",
+    "outputHash": "8f991d44af8f",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.snapotter": {
+    "text": "Yok; yapay zeka ajanları REST API'yi çağırabilir",
+    "_sourceHash": "e8fd403ce65e",
+    "provenance": "machine",
+    "outputHash": "879e62bb91f9",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.competitor": {
+    "text": "Kendi sunucunuzda barındırılan sunucu, tarayıcı arayüzü ve masaüstü istemcisi",
+    "_sourceHash": "305431e62872",
+    "provenance": "machine",
+    "outputHash": "3ed9e444c67d",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.feature": {
+    "text": "Nerede çalışır",
+    "_sourceHash": "6cc00d310273",
+    "provenance": "machine",
+    "outputHash": "7d6c0445f95c",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.snapotter": {
+    "text": "Tarayıcı arayüzlü, kendi sunucunuzda barındırılan sunucu",
+    "_sourceHash": "a04b86777b9c",
+    "provenance": "machine",
+    "outputHash": "96e65ee6633d",
     "stale": false
   },
   "alt:tinypng:breadth": {
@@ -2713,6 +3651,188 @@
     "_sourceHash": "c201df2119aa",
     "provenance": "machine",
     "outputHash": "6d3db6aaeea7",
+    "stale": false
+  },
+  "alt:vert:breadth": {
+    "text": "İş dönüştürmeyse ve her kişinin kendi cihazında çalışmasını tercih ediyorsanız VERT'i seçin. Barındırması daha hafiftir ve arayüzü tam da bunun için tasarlanmıştır. İstisna videodur: VERT'in SSS sayfası video dosyalarının kendi sunucusuna yüklendiğini söyler; onun yerine kendi vertd arka plan sürecinizi barındırabilirsiniz. SnapOtter, video dahil her işi sunucunuzda çalıştırır ve dönüştürmeyi yeniden boyutlandırma, sıkıştırma, karartma, OCR ve pipeline'ların yanına koyar.",
+    "_sourceHash": "2b80bdbad2e4",
+    "provenance": "machine",
+    "outputHash": "d214092e6ceb",
+    "stale": false
+  },
+  "alt:vert:faqs.0.a": {
+    "text": "Ağırlıklı olarak dosya dönüştürüyorsanız ve bunun kullanıcının cihazında gerçekleşmesini istiyorsanız. VERT bu tek iş için hızlı kurulur ve video dışındaki her şeyde dosyalarınız hiçbir sunucuya gitmez.",
+    "_sourceHash": "ebbd5ed6ab94",
+    "provenance": "machine",
+    "outputHash": "96b8c46b1d28",
+    "stale": false
+  },
+  "alt:vert:faqs.0.q": {
+    "text": "VERT'i ne zaman SnapOtter yerine seçmeliyim?",
+    "_sourceHash": "3365e8bfe18c",
+    "provenance": "machine",
+    "outputHash": "a2fab3c21fd4",
+    "stale": false
+  },
+  "alt:vert:faqs.1.a": {
+    "text": "Evet. SnapOtter'daki her şey, video dahil, sizin barındırdığınız sunucuda çalışır; dolayısıyla ayrıca çalıştırılacak bir arka plan süreci yoktur. Bunun öbür yüzü, her dosyanın önce o sunucuya yüklenmesidir.",
+    "_sourceHash": "2c41ca02279d",
+    "provenance": "machine",
+    "outputHash": "36b48dd930a1",
+    "stale": false
+  },
+  "alt:vert:faqs.1.q": {
+    "text": "SnapOtter videoyu da sunucuda mı dönüştürür?",
+    "_sourceHash": "3ad713dcdc41",
+    "provenance": "machine",
+    "outputHash": "c5e48e1886ec",
+    "stale": false
+  },
+  "alt:vert:faqs.2.a": {
+    "text": "Evet, varsayılan olarak. Anonim PostHog ürün analitiği ve Sentry hata raporları, bir yönetici Ayarlar > Sistem > Gizlilik altından kapatana kadar açıktır. Dosya adları, dosya içerikleri ve çıkarılan metin asla gönderilmez.",
+    "_sourceHash": "4f0988a3a434",
+    "provenance": "machine",
+    "outputHash": "153f893441c4",
+    "stale": false
+  },
+  "alt:vert:faqs.2.q": {
+    "text": "SnapOtter kullanım verisi topluyor mu?",
+    "_sourceHash": "ccc633f3cd9f",
+    "provenance": "machine",
+    "outputHash": "f0d449fcacd5",
+    "stale": false
+  },
+  "alt:vert:h1": {
+    "text": "SnapOtter ve VERT",
+    "_sourceHash": "7f76dba478f2",
+    "provenance": "machine",
+    "outputHash": "52deb0d5d8fe",
+    "stale": false
+  },
+  "alt:vert:intro": {
+    "text": "VERT, dönüştürmelerin çoğunu tarayıcıda WebAssembly ile yapan AGPLv3 lisanslı bir dosya dönüştürücüdür. SnapOtter, AGPLv3 lisanslı bir sunucu uygulamasıdır: kendi donanımınızda dönüştürür, sonra sıkıştırma, düzenleme, OCR ve yazıya dökmeyle devam eder.",
+    "_sourceHash": "97c1377a0cf9",
+    "provenance": "machine",
+    "outputHash": "e694c2cd2b03",
+    "stale": false
+  },
+  "alt:vert:metaDescription": {
+    "text": "VERT, çoğunlukla tarayıcınızda 250+ dosya biçimini dönüştürür. SnapOtter, kendi sunucunuzda dönüştürür, ardından 200+ araç genelinde sıkıştırma, düzenleme, OCR ve yazıya dökme ekler.",
+    "_sourceHash": "3858ca52bdcc",
+    "provenance": "machine",
+    "outputHash": "5758505946c2",
+    "stale": false
+  },
+  "alt:vert:pageTitle": {
+    "text": "SnapOtter ve VERT: Kendi Sunucunuzda Dosya Dönüştürme Karşılaştırması",
+    "_sourceHash": "421c3ebecd9c",
+    "provenance": "machine",
+    "outputHash": "4fcd8f5c0755",
+    "stale": false
+  },
+  "alt:vert:rows.0.competitor": {
+    "text": "Görüntü, ses ve belgeler için tarayıcıda; SSS sayfasına göre video kendi sunucusuna veya sizin barındırdığınız bir vertd arka plan sürecine yüklenir",
+    "_sourceHash": "ccc1a3473b95",
+    "provenance": "machine",
+    "outputHash": "69514ca7afec",
+    "stale": false
+  },
+  "alt:vert:rows.0.feature": {
+    "text": "Dosyaların işlendiği yer",
+    "_sourceHash": "5da595bd93fd",
+    "provenance": "machine",
+    "outputHash": "486aec17a5e2",
+    "stale": false
+  },
+  "alt:vert:rows.0.snapotter": {
+    "text": "Sizin barındırdığınız sunucuda; tarayıcı her dosyayı oraya yükler",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "c2fa7af7201c",
+    "stale": false
+  },
+  "alt:vert:rows.1.competitor": {
+    "text": "250+ biçimde dönüştürme",
+    "_sourceHash": "249f8737655f",
+    "provenance": "machine",
+    "outputHash": "da77248b3cca",
+    "stale": false
+  },
+  "alt:vert:rows.1.feature": {
+    "text": "Kapsam",
+    "_sourceHash": "b073f6c68ef8",
+    "provenance": "machine",
+    "outputHash": "7b0d5cffae67",
+    "stale": false
+  },
+  "alt:vert:rows.1.snapotter": {
+    "text": "Dönüştürme artı sıkıştırma, düzenleme, OCR ve yazıya dökme (200+ araç)",
+    "_sourceHash": "90d4cc2a885f",
+    "provenance": "machine",
+    "outputHash": "e0b6bae1b2e6",
+    "stale": false
+  },
+  "alt:vert:rows.2.competitor": {
+    "text": "Docker ile veya kaynaktan derlenen web uygulaması; ayarlar derleme sırasında gömülür",
+    "_sourceHash": "42e2c0c13edc",
+    "provenance": "machine",
+    "outputHash": "5ce092d4ae85",
+    "stale": false
+  },
+  "alt:vert:rows.2.feature": {
+    "text": "Barındırma",
+    "_sourceHash": "b4ec9bba800b",
+    "provenance": "machine",
+    "outputHash": "e59fe6d056f0",
+    "stale": false
+  },
+  "alt:vert:rows.2.snapotter": {
+    "text": "Birkaç GB'lık Docker imajı, artı Postgres ve Redis (tek kapsayıcı modunda gömülü)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "0c40bb89eb8d",
+    "stale": false
+  },
+  "alt:vert:rows.3.competitor": {
+    "text": "vert.sh üzerinde Plausible, Ayarlar'da vazgeçme seçeneğiyle; bir derleme bayrağı tüm harici istekleri engeller",
+    "_sourceHash": "fb3032fa2471",
+    "provenance": "machine",
+    "outputHash": "eabd4a5106d8",
+    "stale": false
+  },
+  "alt:vert:rows.3.feature": {
+    "text": "Kullanım analitiği",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "c0243e951d4d",
+    "stale": false
+  },
+  "alt:vert:rows.3.snapotter": {
+    "text": "Anonim PostHog analitiği ve Sentry hata raporları varsayılan olarak açıktır; bir yönetici kapatabilir",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "a01e3122d0ce",
+    "stale": false
+  },
+  "alt:vert:rows.4.competitor": {
+    "text": "AGPLv3",
+    "_sourceHash": "46747c24cf1f",
+    "provenance": "machine",
+    "outputHash": "46747c24cf1f",
+    "stale": false
+  },
+  "alt:vert:rows.4.feature": {
+    "text": "Lisans",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "a4314a87de79",
+    "stale": false
+  },
+  "alt:vert:rows.4.snapotter": {
+    "text": "AGPLv3 veya ticari lisans",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "3ac53b6cddee",
     "stale": false
   }
 }

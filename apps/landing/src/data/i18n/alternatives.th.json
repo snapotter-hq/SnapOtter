@@ -209,6 +209,230 @@
     "outputHash": "d02b672ee5a8",
     "stale": false
   },
+  "alt:bentopdf:breadth": {
+    "text": "หาก PDF คืองานทั้งหมดและคุณต้องการให้การประมวลผลอยู่บนอุปกรณ์ของแต่ละคน ให้เลือก BentoPDF โฮสต์เบากว่ามากเพราะเป็นไฟล์สแตติก และเรื่องความเป็นส่วนตัวก็เรียบง่ายกว่าของเรา SnapOtter คุ้มกับการติดตั้งที่หนักกว่าเมื่อ PDF เป็นเพียงส่วนหนึ่งของงาน เซิร์ฟเวอร์เดียวกันจัดการภาพ วิดีโอ เสียง และการแปลงไฟล์ รับงานผ่าน REST API และรันงาน OCR หรือการเข้ารหัสที่ใช้เวลานานบนฮาร์ดแวร์ของเซิร์ฟเวอร์ แทนที่จะรันในแท็บเบราว์เซอร์",
+    "_sourceHash": "96d16c73ae81",
+    "provenance": "machine",
+    "outputHash": "067c63c74b9d",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.0.a": {
+    "text": "เมื่อคุณต้องการแค่เครื่องมือ PDF และอยากให้ไฟล์ถูกประมวลผลบนอุปกรณ์ของผู้ใช้แต่ละคน BentoPDF เป็นไฟล์สแตติก จึงโฮสต์ได้เกือบทุกที่ และไม่ต้องมีฐานข้อมูลหรือคิวงาน",
+    "_sourceHash": "f3c10baa1404",
+    "provenance": "machine",
+    "outputHash": "c5ab40fd49a0",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.0.q": {
+    "text": "เมื่อไรควรเลือก BentoPDF แทน SnapOtter",
+    "_sourceHash": "36fd3311ac66",
+    "provenance": "machine",
+    "outputHash": "420fb6cbf83f",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.1.a": {
+    "text": "ไม่ SnapOtter เป็นแอปฝั่งเซิร์ฟเวอร์ เบราว์เซอร์อัปโหลดแต่ละไฟล์ไปยังเซิร์ฟเวอร์ SnapOtter ของคุณ ซึ่งทำงานแล้วส่งผลลัพธ์กลับมา หากโฮสต์บนเครือข่ายของคุณเอง ไฟล์จะอยู่ในเครือข่ายนั้น แต่ก็ออกจากอุปกรณ์ของผู้ใช้",
+    "_sourceHash": "3bf18d09751e",
+    "provenance": "machine",
+    "outputHash": "405fb78e8931",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.1.q": {
+    "text": "SnapOtter ประมวลผล PDF ในเบราว์เซอร์แบบ BentoPDF หรือไม่",
+    "_sourceHash": "c3d5c7cebab3",
+    "provenance": "machine",
+    "outputHash": "7738877a0c67",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.2.a": {
+    "text": "เก็บตามค่าเริ่มต้น การวิเคราะห์ผลิตภัณฑ์แบบไม่ระบุตัวตนของ PostHog และรายงานข้อผิดพลาดของ Sentry เปิดอยู่จนกว่าผู้ดูแลระบบจะปิดที่ Settings > System > Privacy ชื่อไฟล์ เนื้อหาไฟล์ และข้อความที่แยกออกมาจะไม่ถูกส่งออกไปเลย",
+    "_sourceHash": "4f0988a3a434",
+    "provenance": "machine",
+    "outputHash": "c7e548892a12",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.2.q": {
+    "text": "SnapOtter เก็บข้อมูลการใช้งานหรือไม่",
+    "_sourceHash": "ccc633f3cd9f",
+    "provenance": "machine",
+    "outputHash": "c121d12af089",
+    "stale": false
+  },
+  "alt:bentopdf:h1": {
+    "text": "SnapOtter เทียบกับ BentoPDF",
+    "_sourceHash": "5286d8ac7644",
+    "provenance": "machine",
+    "outputHash": "936835a8b120",
+    "stale": false
+  },
+  "alt:bentopdf:intro": {
+    "text": "BentoPDF และ SnapOtter ใช้ AGPLv3 ทั้งคู่และโฮสต์เองได้ทั้งคู่ แต่ประมวลผลคนละที่ BentoPDF ประมวลผล PDF ในเบราว์เซอร์ด้วย WebAssembly ไฟล์จึงอยู่บนอุปกรณ์ที่เปิดไฟล์นั้น SnapOtter อัปโหลดไฟล์ไปยังเซิร์ฟเวอร์ที่คุณรันและประมวลผลที่นั่น",
+    "_sourceHash": "66b5c0d0a43f",
+    "provenance": "machine",
+    "outputHash": "9e9d465849b8",
+    "stale": false
+  },
+  "alt:bentopdf:metaDescription": {
+    "text": "BentoPDF รันเครื่องมือ PDF 50+ รายการในเบราว์เซอร์ของคุณ SnapOtter รันเครื่องมือ 200+ รายการสำหรับ PDF ภาพ วิดีโอ เสียง และไฟล์บนเซิร์ฟเวอร์ที่คุณโฮสต์ แบบไหนเหมาะกับคุณ ตอบตามจริง",
+    "_sourceHash": "7fc7b4e646ce",
+    "provenance": "machine",
+    "outputHash": "af2db03ab647",
+    "stale": false
+  },
+  "alt:bentopdf:pageTitle": {
+    "text": "SnapOtter เทียบกับ BentoPDF: เครื่องมือ PDF ฝั่งเซิร์ฟเวอร์กับในเบราว์เซอร์",
+    "_sourceHash": "6fdf8eafacb5",
+    "provenance": "machine",
+    "outputHash": "fa29c442dad7",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.competitor": {
+    "text": "ในเบราว์เซอร์ด้วย WebAssembly ไม่มีการประมวลผลฝั่งเซิร์ฟเวอร์",
+    "_sourceHash": "9b87cadc3d82",
+    "provenance": "machine",
+    "outputHash": "20a7f021f1be",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.feature": {
+    "text": "ไฟล์ถูกประมวลผลที่ไหน",
+    "_sourceHash": "5da595bd93fd",
+    "provenance": "machine",
+    "outputHash": "07d2d6baf324",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.snapotter": {
+    "text": "บนเซิร์ฟเวอร์ที่คุณโฮสต์ เบราว์เซอร์อัปโหลดแต่ละไฟล์ขึ้นไปที่เซิร์ฟเวอร์นั้น",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "738b0364dd34",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.competitor": {
+    "text": "ไฟล์สแตติกบนเว็บเซิร์ฟเวอร์ใดก็ได้ หรืออิมเมจ bentopdf-simple",
+    "_sourceHash": "9f13f9e0ea6b",
+    "provenance": "machine",
+    "outputHash": "0c6e5115ba74",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.feature": {
+    "text": "การโฮสต์",
+    "_sourceHash": "b4ec9bba800b",
+    "provenance": "machine",
+    "outputHash": "7a0aa1b97f97",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.snapotter": {
+    "text": "อิมเมจ Docker ขนาดหลาย GB พร้อม Postgres และ Redis (ฝังในโหมดคอนเทนเนอร์เดียว)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "22d96cdda663",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.competitor": {
+    "text": "PDF (เครื่องมือ 50+ รายการ)",
+    "_sourceHash": "5ce9e8aa99db",
+    "provenance": "machine",
+    "outputHash": "c2ff99089c57",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.feature": {
+    "text": "ประเภทไฟล์",
+    "_sourceHash": "696bc9a7b5d8",
+    "provenance": "machine",
+    "outputHash": "86aa21ef0862",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.snapotter": {
+    "text": "PDF ภาพ วิดีโอ เสียง และไฟล์ (เครื่องมือ 200+ รายการ)",
+    "_sourceHash": "43fa59bb4c17",
+    "provenance": "machine",
+    "outputHash": "7fa9b2a6a4bd",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.competitor": {
+    "text": "ตัวสร้างเวิร์กโฟลว์แบบภาพในเบราว์เซอร์ ไม่มีเซิร์ฟเวอร์ จึงไม่มี API ฝั่งเซิร์ฟเวอร์",
+    "_sourceHash": "cbbcbe08ef5b",
+    "provenance": "machine",
+    "outputHash": "5a06ffa1a464",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.feature": {
+    "text": "ระบบอัตโนมัติ",
+    "_sourceHash": "d909750b1bbb",
+    "provenance": "machine",
+    "outputHash": "17b4f8b730be",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.snapotter": {
+    "text": "REST API สำหรับทุกเครื่องมือ พร้อมไปป์ไลน์และงานแบบแบตช์",
+    "_sourceHash": "ea5dbc2dad3b",
+    "provenance": "machine",
+    "outputHash": "f5c86f24ea4f",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.competitor": {
+    "text": "รองรับ โดยโมดูล WASM โหลดจาก jsDelivr เป็นค่าเริ่มต้น และสคริปต์ air-gap รวมโมดูลไว้ให้",
+    "_sourceHash": "760079e1f252",
+    "provenance": "machine",
+    "outputHash": "5c39676021a8",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.feature": {
+    "text": "การใช้งานออฟไลน์",
+    "_sourceHash": "cfc5a3ed86ae",
+    "provenance": "machine",
+    "outputHash": "4a1d7b56fbf4",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.snapotter": {
+    "text": "ใช้งานออฟไลน์ได้เมื่ออิมเมจและชุด AI ที่ต้องใช้อยู่บนเซิร์ฟเวอร์แล้ว",
+    "_sourceHash": "b3d12fffa354",
+    "provenance": "machine",
+    "outputHash": "4a97be785e8d",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.competitor": {
+    "text": "README ระบุการเรียกเครือข่ายที่ไม่เกี่ยวกับ PDF หนึ่งรายการ คือจำนวนดาวบน GitHub ซึ่งปิดได้ด้วยแฟล็กตอนบิลด์",
+    "_sourceHash": "6d623895b26c",
+    "provenance": "machine",
+    "outputHash": "4374cb85bf0e",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.feature": {
+    "text": "การวิเคราะห์การใช้งาน",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "4c9dfc869200",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.snapotter": {
+    "text": "การวิเคราะห์แบบไม่ระบุตัวตนของ PostHog และรายงานข้อผิดพลาดของ Sentry เปิดไว้เป็นค่าเริ่มต้น ผู้ดูแลระบบปิดได้",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "cdd1c5a24aa1",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.competitor": {
+    "text": "AGPLv3 หรือไลเซนส์เชิงพาณิชย์แบบตลอดชีพราคา $79",
+    "_sourceHash": "74ab516f0278",
+    "provenance": "machine",
+    "outputHash": "4cac0d1840a8",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.feature": {
+    "text": "ไลเซนส์",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "9f8b8609201a",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.snapotter": {
+    "text": "AGPLv3 หรือไลเซนส์เชิงพาณิชย์",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "dc34fa1f8e79",
+    "stale": false
+  },
   "alt:cloudconvert:breadth": {
     "text": "CloudConvert ครอบคลุมกว้างและเป็นมิตรกับ API สำหรับการแปลงไฟล์ ส่วน SnapOtter แปลงข้ามฟอร์แมตทั้งภาพ วิดีโอ เสียง PDF และไฟล์ แล้วยังเพิ่มการบีบอัด การแก้ไข OCR การถอดเสียง และไปป์ไลน์ในเครื่อง",
     "_sourceHash": "0c13071698b7",
@@ -1049,6 +1273,244 @@
     "outputHash": "d02b672ee5a8",
     "stale": false
   },
+  "alt:gotenberg:breadth": {
+    "text": "หากคุณเป็นนักพัฒนาที่สร้างใบแจ้งหนี้หรือรายงานจาก HTML ภายในผลิตภัณฑ์ของตัวเอง ให้ใช้ Gotenberg นั่นคือสิ่งที่มันถูกสร้างมา พร้อมการแก้ไข PDF/A และ PDF/UA การเซ็นชื่อ และการกรอกฟอร์มในคำขอเดียวกัน SnapOtter เหมาะกับทีมไม่แพ้สคริปต์ มีอินเทอร์เฟซบนเบราว์เซอร์สำหรับคน API สำหรับระบบอัตโนมัติ และเครื่องมือภาพ วิดีโอ และเสียงที่ Gotenberg ไม่ครอบคลุม",
+    "_sourceHash": "1d55dbdd3cad",
+    "provenance": "machine",
+    "outputHash": "8958c29868a9",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.0.a": {
+    "text": "เมื่อการสร้าง PDF อยู่ภายในแอปพลิเคชันของคุณเองและไม่มีใครต้องใช้ UI API ของ Gotenberg สร้างมาเพื่อสิ่งนั้นโดยเฉพาะ การรองรับ PDF/A และ PDF/UA ไปได้ไกลกว่า SnapOtter และไลเซนส์ MIT ฝังในผลิตภัณฑ์ซอร์สปิดได้ง่ายกว่า",
+    "_sourceHash": "26631906b5e2",
+    "provenance": "machine",
+    "outputHash": "ea30c81554a3",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.0.q": {
+    "text": "เมื่อไรควรเลือก Gotenberg แทน SnapOtter",
+    "_sourceHash": "81f204f61379",
+    "provenance": "machine",
+    "outputHash": "46323f4f6706",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.1.a": {
+    "text": "ได้ ทุกเครื่องมือมี REST endpoint ยืนยันตัวตนด้วย API key งานที่ใช้เวลานานจะคืน job id และสตรีมความคืบหน้า จึงเหมาะกับงานแบบแบตช์ แต่ไม่ได้ใช้แทน route ของ Gotenberg ได้ตรง ๆ",
+    "_sourceHash": "9761aa70545d",
+    "provenance": "machine",
+    "outputHash": "58288d1072e3",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.1.q": {
+    "text": "ฉันเรียก SnapOtter จากโค้ดแบบที่เรียก Gotenberg ได้หรือไม่",
+    "_sourceHash": "562298c7d1af",
+    "provenance": "machine",
+    "outputHash": "72674b716882",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.2.a": {
+    "text": "การวิเคราะห์ผลิตภัณฑ์แบบไม่ระบุตัวตนของ PostHog และรายงานข้อผิดพลาดของ Sentry เปิดไว้เป็นค่าเริ่มต้น และผู้ดูแลระบบปิดได้ที่ Settings > System > Privacy ชื่อไฟล์ เนื้อหาไฟล์ และข้อความที่แยกออกมาจะไม่ถูกส่งออกไปเลย ไฟล์ของคุณไปที่เซิร์ฟเวอร์ SnapOtter ที่คุณโฮสต์เท่านั้น",
+    "_sourceHash": "9914d66402dc",
+    "provenance": "machine",
+    "outputHash": "c5d46248b591",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.2.q": {
+    "text": "SnapOtter ส่งอะไรออกนอกเครือข่ายของฉันหรือไม่",
+    "_sourceHash": "6aeaaeeb18b6",
+    "provenance": "machine",
+    "outputHash": "f2fee4070887",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.3.a": {
+    "text": "หากคุณแก้ไข SnapOtter และให้ผู้อื่นใช้งานผ่านเครือข่าย AGPLv3 ขอให้คุณแบ่งปันการเปลี่ยนแปลงเหล่านั้น มีไลเซนส์เชิงพาณิชย์สำหรับทีมที่ทำเช่นนั้นไม่ได้",
+    "_sourceHash": "f3c5a82b9b5d",
+    "provenance": "machine",
+    "outputHash": "4e538ec642b2",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.3.q": {
+    "text": "ไลเซนส์ AGPLv3 หมายความว่าอย่างไรหากฉันสร้างต่อยอดจาก SnapOtter",
+    "_sourceHash": "f414c71063af",
+    "provenance": "machine",
+    "outputHash": "ec058cd68780",
+    "stale": false
+  },
+  "alt:gotenberg:h1": {
+    "text": "SnapOtter เทียบกับ Gotenberg",
+    "_sourceHash": "23e7bbed6456",
+    "provenance": "machine",
+    "outputHash": "64572ffa1815",
+    "stale": false
+  },
+  "alt:gotenberg:intro": {
+    "text": "Gotenberg เป็น API บน Docker สำหรับ PDF ภายใต้ไลเซนส์ MIT ส่ง HTML, URL, Markdown หรือไฟล์ Office เข้าไปแล้วได้ PDF กลับมา เรนเดอร์ด้วย Chromium และ LibreOffice ไม่มีส่วนติดต่อผู้ใช้ SnapOtter เป็นเว็บแอปที่มี REST API ครอบคลุมเครื่องมือ 200+ รายการ",
+    "_sourceHash": "8d2b548369f0",
+    "provenance": "machine",
+    "outputHash": "5bc446993ec4",
+    "stale": false
+  },
+  "alt:gotenberg:metaDescription": {
+    "text": "Gotenberg เป็น API บน Docker ที่แปลง HTML, URL และไฟล์ Office เป็น PDF SnapOtter เป็นเว็บแอปและ API แบบโฮสต์เองพร้อมเครื่องมือไฟล์ 200+ รายการ แบบไหนเหมาะกับสแตกของคุณ",
+    "_sourceHash": "992dd0760a40",
+    "provenance": "machine",
+    "outputHash": "7ad32b7103d7",
+    "stale": false
+  },
+  "alt:gotenberg:pageTitle": {
+    "text": "SnapOtter เทียบกับ Gotenberg: เปรียบเทียบ API แปลงเป็น PDF",
+    "_sourceHash": "8650e14333f9",
+    "provenance": "machine",
+    "outputHash": "dd50d0f519cb",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.competitor": {
+    "text": "HTTP API เท่านั้น รับ multipart/form-data เข้า ส่ง PDF ออก",
+    "_sourceHash": "4900cb477832",
+    "provenance": "machine",
+    "outputHash": "5599bc9e392e",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.feature": {
+    "text": "อินเทอร์เฟซ",
+    "_sourceHash": "c26b3ed4ce70",
+    "provenance": "machine",
+    "outputHash": "d6a5658c0870",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.snapotter": {
+    "text": "เว็บแอปพร้อม REST API",
+    "_sourceHash": "8843ed7c4f4b",
+    "provenance": "machine",
+    "outputHash": "7ca45507d524",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.competitor": {
+    "text": "HTML, URL และ Markdown ผ่าน Chromium แบบ headless",
+    "_sourceHash": "681875621377",
+    "provenance": "machine",
+    "outputHash": "25e11e0d5cea",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.feature": {
+    "text": "HTML เป็น PDF",
+    "_sourceHash": "e03b0e6dda95",
+    "provenance": "machine",
+    "outputHash": "5325a7f74af0",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.snapotter": {
+    "text": "ไฟล์ HTML และ Markdown HTML ไม่โหลดทรัพยากรจากภายนอก",
+    "_sourceHash": "119a57fe0db5",
+    "provenance": "machine",
+    "outputHash": "3d68f0fd00f9",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.competitor": {
+    "text": "100+ รูปแบบผ่าน LibreOffice",
+    "_sourceHash": "a94acdad427b",
+    "provenance": "machine",
+    "outputHash": "717bdbcbba3d",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.feature": {
+    "text": "Office เป็น PDF",
+    "_sourceHash": "1040ec5baf20",
+    "provenance": "machine",
+    "outputHash": "2007d8ba506d",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.snapotter": {
+    "text": "Word, Excel และ PowerPoint ผ่าน LibreOffice",
+    "_sourceHash": "4ba08256f3fb",
+    "provenance": "machine",
+    "outputHash": "46015d0c3365",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.competitor": {
+    "text": "การตรวจสอบและแก้ไข PDF/A และ PDF/UA รวมถึง Factur-X",
+    "_sourceHash": "2f4dd1c2b680",
+    "provenance": "machine",
+    "outputHash": "44f143f2df4f",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.feature": {
+    "text": "มาตรฐาน PDF",
+    "_sourceHash": "31261152a12c",
+    "provenance": "machine",
+    "outputHash": "d88f950aac43",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.snapotter": {
+    "text": "การแปลงเป็น PDF/A-2",
+    "_sourceHash": "b43c7c86da32",
+    "provenance": "machine",
+    "outputHash": "dc9015840181",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.competitor": {
+    "text": "ภาพหน้าจอของหน้าเว็บและ URL ส่วนอื่นเน้น PDF",
+    "_sourceHash": "26c3b7b20e3d",
+    "provenance": "machine",
+    "outputHash": "687c8294b12b",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.feature": {
+    "text": "นอกเหนือจาก PDF",
+    "_sourceHash": "5a94a67ae0b8",
+    "provenance": "machine",
+    "outputHash": "bb1e8732f200",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.snapotter": {
+    "text": "เครื่องมือภาพ วิดีโอ เสียง และไฟล์",
+    "_sourceHash": "7e5d44faeb68",
+    "provenance": "machine",
+    "outputHash": "7b4efd4b78b6",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.competitor": {
+    "text": "หนึ่งคอนเทนเนอร์: docker run gotenberg/gotenberg:9",
+    "_sourceHash": "87ba46b4afec",
+    "provenance": "machine",
+    "outputHash": "dbb2df6fd944",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.feature": {
+    "text": "ขนาดการติดตั้ง",
+    "_sourceHash": "161e54977dc2",
+    "provenance": "machine",
+    "outputHash": "33ff5c5eb58a",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.snapotter": {
+    "text": "อิมเมจ Docker ขนาดหลาย GB พร้อม Postgres และ Redis (ฝังในโหมดคอนเทนเนอร์เดียว)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "22d96cdda663",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.competitor": {
+    "text": "MIT",
+    "_sourceHash": "e5dcffe836b6",
+    "provenance": "machine",
+    "outputHash": "e5dcffe836b6",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.feature": {
+    "text": "ไลเซนส์",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "9f8b8609201a",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.snapotter": {
+    "text": "AGPLv3 หรือไลเซนส์เชิงพาณิชย์",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "dc34fa1f8e79",
+    "stale": false
+  },
   "alt:ilovepdf:breadth": {
     "text": "iLovePDF โดดเด่นในงาน PDF ออนไลน์ ส่วน SnapOtter จับคู่เครื่องมือ PDF เข้ากับเครื่องมือด้านภาพ วิดีโอ เสียง และไฟล์ ทำให้การดีพลอยเดียวจัดการทั้งสัญญา วิดีโอบันทึกหน้าจอ และการตัดต่อพอดแคสต์ได้",
     "_sourceHash": "9d2f9f123b8f",
@@ -1257,6 +1719,195 @@
     "_sourceHash": "c201df2119aa",
     "provenance": "machine",
     "outputHash": "d02b672ee5a8",
+    "stale": false
+  },
+  "alt:it-tools:breadth": {
+    "text": "โฮมแล็บจำนวนมากควรรันทั้งสองตัว IT-Tools เป็นแอปสแตติกขนาดเล็ก ใช้ docker run คำสั่งเดียว และเก่งงานที่รับข้อความเข้าและส่งข้อความออก SnapOtter เป็นการติดตั้งที่ใหญ่กว่ามากและมุ่งที่ไฟล์ เช่น ย่อรูป บีบอัดวิดีโอ รวม PDF และถอดเสียง ส่วนที่ทับซ้อนกันมีน้อย ส่วนใหญ่คือ QR code และการแปลง JSON, YAML และ CSV",
+    "_sourceHash": "269182d4d7d7",
+    "provenance": "machine",
+    "outputHash": "996989db50fe",
+    "stale": false
+  },
+  "alt:it-tools:faqs.0.a": {
+    "text": "ไม่ได้ IT-Tools ครอบคลุมงานจุกจิกของนักพัฒนา เช่น ถอดรหัส JWT หรือคำนวณซับเน็ต ซึ่ง SnapOtter ไม่ได้พยายามทำ หากคุณต้องการสิ่งเหล่านั้น ให้รัน IT-Tools หากคุณประมวลผลภาพ วิดีโอ เสียง หรือ PDF ด้วย ให้เพิ่ม SnapOtter ไว้ข้างกัน",
+    "_sourceHash": "6d5577c66d89",
+    "provenance": "machine",
+    "outputHash": "3c2747a3da2b",
+    "stale": false
+  },
+  "alt:it-tools:faqs.0.q": {
+    "text": "SnapOtter ใช้แทน IT-Tools ได้หรือไม่",
+    "_sourceHash": "270356a8df8f",
+    "provenance": "machine",
+    "outputHash": "4c30f6b5aef7",
+    "stale": false
+  },
+  "alt:it-tools:faqs.1.a": {
+    "text": "SnapOtter รวมเอนจินที่งานไฟล์ต้องใช้ (Sharp, FFmpeg, LibreOffice, qpdf และโมเดล AI ที่เลือกติดตั้งได้) พร้อม Postgres และ Redis สำหรับผู้ใช้ งาน และคิว ส่วน IT-Tools เป็นเว็บแอปสแตติก จึงไม่ต้องใช้สิ่งเหล่านั้น",
+    "_sourceHash": "87d6829808f4",
+    "provenance": "machine",
+    "outputHash": "41b0ba269e3b",
+    "stale": false
+  },
+  "alt:it-tools:faqs.1.q": {
+    "text": "ทำไม SnapOtter จึงติดตั้งใหญ่กว่ามาก",
+    "_sourceHash": "b143fc502205",
+    "provenance": "machine",
+    "outputHash": "e5adc8f3109f",
+    "stale": false
+  },
+  "alt:it-tools:h1": {
+    "text": "SnapOtter เทียบกับ IT-Tools",
+    "_sourceHash": "9779fb3989c3",
+    "provenance": "machine",
+    "outputHash": "11a1ecb5a746",
+    "stale": false
+  },
+  "alt:it-tools:intro": {
+    "text": "IT-Tools เป็นชุดยูทิลิตี้ขนาดเล็กสำหรับนักพัฒนาภายใต้ GPLv3 ได้แก่ตัวแยกวิเคราะห์ JWT ตัวสร้าง crontab และ UUID เครื่องคิดเลขซับเน็ต การแฮช และตัวแปลง JSON, YAML และ TOML ส่วน SnapOtter ทำงานกับไฟล์ ได้แก่ภาพ วิดีโอ เสียง PDF และเอกสาร",
+    "_sourceHash": "316c50e6fd78",
+    "provenance": "machine",
+    "outputHash": "a6b5754b3929",
+    "stale": false
+  },
+  "alt:it-tools:metaDescription": {
+    "text": "IT-Tools เป็นชุดยูทิลิตี้สำหรับนักพัฒนาแบบโฮสต์เอง SnapOtter เป็นชุดเครื่องมือไฟล์แบบโฮสต์เองสำหรับภาพ วิดีโอ เสียง และ PDF ทั้งสองทับซ้อนกันน้อยกว่าที่คิด",
+    "_sourceHash": "fbd2313834f1",
+    "provenance": "machine",
+    "outputHash": "8eed6cef874a",
+    "stale": false
+  },
+  "alt:it-tools:pageTitle": {
+    "text": "SnapOtter เทียบกับ IT-Tools: ยูทิลิตี้สำหรับนักพัฒนาหรือชุดเครื่องมือไฟล์",
+    "_sourceHash": "a39f392aa481",
+    "provenance": "machine",
+    "outputHash": "de7a94ba036d",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.competitor": {
+    "text": "ยูทิลิตี้สำหรับนักพัฒนาและงานไอที ส่วนใหญ่รับข้อความเข้าและส่งข้อความออก",
+    "_sourceHash": "925e41372530",
+    "provenance": "machine",
+    "outputHash": "1cf2bbef9c77",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.feature": {
+    "text": "จุดเน้น",
+    "_sourceHash": "9d3cab2b5efe",
+    "provenance": "machine",
+    "outputHash": "8008d0cca22f",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.snapotter": {
+    "text": "ไฟล์ ได้แก่ภาพ วิดีโอ เสียง PDF และเอกสาร",
+    "_sourceHash": "8407aff74b11",
+    "provenance": "machine",
+    "outputHash": "0fa9a5341e6c",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.competitor": {
+    "text": "ในเบราว์เซอร์ คอนเทนเนอร์คือ nginx ที่ให้บริการแอปที่บิลด์แล้ว",
+    "_sourceHash": "b7f62fbcfe37",
+    "provenance": "machine",
+    "outputHash": "d127bb35cde3",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.feature": {
+    "text": "งานทำที่ไหน",
+    "_sourceHash": "7d8bba7d93d3",
+    "provenance": "machine",
+    "outputHash": "0df47003e798",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.snapotter": {
+    "text": "บนเซิร์ฟเวอร์ที่คุณโฮสต์ เบราว์เซอร์อัปโหลดแต่ละไฟล์ขึ้นไปที่เซิร์ฟเวอร์นั้น",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "738b0364dd34",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.competitor": {
+    "text": "คอนเทนเนอร์เล็กตัวเดียว ไม่มีฐานข้อมูล",
+    "_sourceHash": "f9074a3c939b",
+    "provenance": "machine",
+    "outputHash": "6d3bdbba8dfd",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.feature": {
+    "text": "ขนาดการติดตั้ง",
+    "_sourceHash": "161e54977dc2",
+    "provenance": "machine",
+    "outputHash": "33ff5c5eb58a",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.snapotter": {
+    "text": "อิมเมจ Docker ขนาดหลาย GB พร้อม Postgres และ Redis (ฝังในโหมดคอนเทนเนอร์เดียว)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "22d96cdda663",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.competitor": {
+    "text": "ไม่ใช่จุดเน้น (มีตัวตรวจลายเซ็น PDF)",
+    "_sourceHash": "55ffbd203bd6",
+    "provenance": "machine",
+    "outputHash": "464bb9f855c0",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.feature": {
+    "text": "เครื่องมือภาพ วิดีโอ เสียง และ PDF",
+    "_sourceHash": "b279f39a1be0",
+    "provenance": "machine",
+    "outputHash": "899722fdbd42",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.snapotter": {
+    "text": "เครื่องมือ 200+ รายการครอบคลุมไฟล์ห้าประเภท",
+    "_sourceHash": "b9d453cd9955",
+    "provenance": "machine",
+    "outputHash": "248a0b8d6266",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.competitor": {
+    "text": "มีการรองรับ Plausible ในซอร์ส ปิดอยู่เว้นแต่การบิลด์จะเปิดใช้",
+    "_sourceHash": "681f2cabf8fd",
+    "provenance": "machine",
+    "outputHash": "c1d0071e88c4",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.feature": {
+    "text": "การวิเคราะห์การใช้งาน",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "4c9dfc869200",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.snapotter": {
+    "text": "การวิเคราะห์แบบไม่ระบุตัวตนของ PostHog และรายงานข้อผิดพลาดของ Sentry เปิดไว้เป็นค่าเริ่มต้น ผู้ดูแลระบบปิดได้",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "cdd1c5a24aa1",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.competitor": {
+    "text": "GPLv3",
+    "_sourceHash": "1cf89a6524b8",
+    "provenance": "machine",
+    "outputHash": "1cf89a6524b8",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.feature": {
+    "text": "ไลเซนส์",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "9f8b8609201a",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.snapotter": {
+    "text": "AGPLv3 หรือไลเซนส์เชิงพาณิชย์",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "dc34fa1f8e79",
     "stale": false
   },
   "alt:online-convert:breadth": {
@@ -2113,6 +2764,202 @@
     "outputHash": "d02b672ee5a8",
     "stale": false
   },
+  "alt:squoosh:breadth": {
+    "text": "หากต้องการบีบอัดภาพเดียวพร้อมดูผลของการปรับค่าโคเดกทุกครั้ง Squoosh ยากที่จะเอาชนะ และไม่ต้องติดตั้งอะไร SnapOtter เหมาะเมื่อคุณมีโฟลเดอร์ภาพ ต้องการค่าเดิมทุกครั้ง หรือต้องการการบีบอัดเป็นขั้นตอนหนึ่งในไปป์ไลน์ข้างการปรับขนาด การลบเมทาดาทา และการแปลง โดยเรียกจากสคริปต์ผ่าน REST API",
+    "_sourceHash": "52be82f6e5c2",
+    "provenance": "machine",
+    "outputHash": "852468404133",
+    "stale": false
+  },
+  "alt:squoosh:faqs.0.a": {
+    "text": "เมื่อคุณปรับภาพเดียวด้วยสายตา มุมมองเคียงกันของ Squoosh ช่วยให้หาไฟล์ที่เล็กที่สุดที่ยังดูดีได้ง่าย และทำงานในเบราว์เซอร์โดยไม่ต้องตั้งค่า",
+    "_sourceHash": "1f6c2afba009",
+    "provenance": "machine",
+    "outputHash": "8774363bf090",
+    "stale": false
+  },
+  "alt:squoosh:faqs.0.q": {
+    "text": "เมื่อไรควรใช้ Squoosh แทน SnapOtter",
+    "_sourceHash": "4923eb16d16b",
+    "provenance": "machine",
+    "outputHash": "24f376ad3de5",
+    "stale": false
+  },
+  "alt:squoosh:faqs.1.a": {
+    "text": "ได้ วางหลายไฟล์พร้อมกันเพื่อทำเป็นแบตช์ บันทึกการตั้งค่าเป็นไปป์ไลน์ หรือเรียกเครื่องมือบีบอัดผ่าน REST API จากสคริปต์",
+    "_sourceHash": "c1b89cdca0ce",
+    "provenance": "machine",
+    "outputHash": "763c5ce858b9",
+    "stale": false
+  },
+  "alt:squoosh:faqs.1.q": {
+    "text": "SnapOtter บีบอัดทั้งโฟลเดอร์ด้วยค่าเดียวกันได้หรือไม่",
+    "_sourceHash": "3b5de2e663eb",
+    "provenance": "machine",
+    "outputHash": "909a87c539dc",
+    "stale": false
+  },
+  "alt:squoosh:h1": {
+    "text": "SnapOtter เทียบกับ Squoosh",
+    "_sourceHash": "7d1d7b9d5607",
+    "provenance": "machine",
+    "outputHash": "1bb8f72ffa2c",
+    "stale": false
+  },
+  "alt:squoosh:intro": {
+    "text": "Squoosh เป็นตัวบีบอัดภาพของ Google Chrome Labs ภายใต้ Apache-2.0 ทำงานในเบราว์เซอร์และแสดงต้นฉบับกับผลลัพธ์ที่บีบอัดแล้วเคียงกันขณะคุณปรับค่าโคเดก SnapOtter บีบอัดภาพบนเซิร์ฟเวอร์ ในฐานะหนึ่งในเครื่องมือกว่า 200 รายการ",
+    "_sourceHash": "4181ada5fb54",
+    "provenance": "machine",
+    "outputHash": "48d531c7a1a0",
+    "stale": false
+  },
+  "alt:squoosh:metaDescription": {
+    "text": "Squoosh บีบอัดภาพทีละไฟล์ในเบราว์เซอร์ของคุณ SnapOtter บีบอัดเป็นชุดบนเซิร์ฟเวอร์ที่คุณโฮสต์ ในฐานะหนึ่งในเครื่องมือ 200+ รายการ แต่ละตัวเหมาะกับเมื่อไร",
+    "_sourceHash": "607345704653",
+    "provenance": "machine",
+    "outputHash": "8eae7e6c4ebb",
+    "stale": false
+  },
+  "alt:squoosh:pageTitle": {
+    "text": "SnapOtter เทียบกับ Squoosh: การบีบอัดภาพเป็นชุดบนเซิร์ฟเวอร์ของคุณ",
+    "_sourceHash": "f1428faf4c77",
+    "provenance": "machine",
+    "outputHash": "dc46f1738ac7",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.competitor": {
+    "text": "ในเบราว์เซอร์ README ระบุว่าภาพไม่ถูกส่งไปยังเซิร์ฟเวอร์",
+    "_sourceHash": "d4776e9c40eb",
+    "provenance": "machine",
+    "outputHash": "f617cdeee400",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.feature": {
+    "text": "ภาพถูกประมวลผลที่ไหน",
+    "_sourceHash": "a08a94f008df",
+    "provenance": "machine",
+    "outputHash": "023edb0528ab",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.snapotter": {
+    "text": "บนเซิร์ฟเวอร์ที่คุณโฮสต์ เบราว์เซอร์อัปโหลดแต่ละไฟล์ขึ้นไปที่เซิร์ฟเวอร์นั้น",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "738b0364dd34",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.competitor": {
+    "text": "ไม่ต้องติดตั้งอะไร squoosh.app ติดตั้งเป็น PWA ได้ด้วย",
+    "_sourceHash": "78cd717e19d2",
+    "provenance": "machine",
+    "outputHash": "ea0ef0a819c3",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.feature": {
+    "text": "การตั้งค่า",
+    "_sourceHash": "7013af4c42fe",
+    "provenance": "machine",
+    "outputHash": "ea17e934452b",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.snapotter": {
+    "text": "อิมเมจ Docker ขนาดหลาย GB พร้อม Postgres และ Redis (ฝังในโหมดคอนเทนเนอร์เดียว)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "22d96cdda663",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.competitor": {
+    "text": "เว็บแอปทำงานกับภาพทีละไฟล์",
+    "_sourceHash": "53685ed6850d",
+    "provenance": "machine",
+    "outputHash": "4b9af87db59a",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.feature": {
+    "text": "งานแบบแบตช์",
+    "_sourceHash": "56a8df948f47",
+    "provenance": "machine",
+    "outputHash": "6ed18ecd7724",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.snapotter": {
+    "text": "งานแบบแบตช์และไปป์ไลน์กับหลายไฟล์",
+    "_sourceHash": "32308b5fdd3e",
+    "provenance": "machine",
+    "outputHash": "b1adb0058694",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.competitor": {
+    "text": "การบีบอัดและปรับขนาดภาพ",
+    "_sourceHash": "61661e9b6f31",
+    "provenance": "machine",
+    "outputHash": "c7ccbbb1b3f6",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.feature": {
+    "text": "ขอบเขต",
+    "_sourceHash": "b073f6c68ef8",
+    "provenance": "machine",
+    "outputHash": "b9462a1aacff",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.snapotter": {
+    "text": "การบีบอัดพร้อมเครื่องมือภาพ วิดีโอ เสียง PDF และไฟล์ 200+ รายการ",
+    "_sourceHash": "f9a5858eadf7",
+    "provenance": "machine",
+    "outputHash": "b5a5a4c6d2b3",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.competitor": {
+    "text": "squoosh.app ใช้ Google Analytics ตาม README",
+    "_sourceHash": "430d0794fe8a",
+    "provenance": "machine",
+    "outputHash": "6312db316c88",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.feature": {
+    "text": "การวิเคราะห์การใช้งาน",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "4c9dfc869200",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.snapotter": {
+    "text": "การวิเคราะห์แบบไม่ระบุตัวตนของ PostHog และรายงานข้อผิดพลาดของ Sentry เปิดไว้เป็นค่าเริ่มต้น ผู้ดูแลระบบปิดได้",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "cdd1c5a24aa1",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.competitor": {
+    "text": "Apache-2.0",
+    "_sourceHash": "2af71558e438",
+    "provenance": "machine",
+    "outputHash": "2af71558e438",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.feature": {
+    "text": "ไลเซนส์",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "9f8b8609201a",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.snapotter": {
+    "text": "AGPLv3 หรือไลเซนส์เชิงพาณิชย์",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "dc34fa1f8e79",
+    "stale": false
+  },
+  "alt:stirling-pdf:breadth": {
+    "text": "หากคุณทำงานกับ PDF อย่างเดียว Stirling-PDF เป็นตัวเลือกที่ยอดเยี่ยมและลงลึกกับ PDF มากกว่า มีไคลเอนต์เดสก์ท็อปและเซิร์ฟเวอร์ MCP ในตัวสำหรับผู้ช่วย AI ซึ่ง SnapOtter ไม่มี แต่หากคุณต้องย่อรูป แปลงวิดีโอ ถอดเสียง หรือประมวลผลไฟล์เป็นชุดด้วย SnapOtter จัดการทั้งหมดได้ในการติดตั้งเดียว แทนที่จะรันหลายเครื่องมือควบคู่กัน",
+    "_sourceHash": "12c61447a8b5",
+    "provenance": "machine",
+    "outputHash": "37ab4112385d",
+    "stale": false
+  },
   "alt:stirling-pdf:faqs.0.a": {
     "text": "ได้ ถ้าคุณต้องการสแตกเดียวสำหรับงานที่มากกว่า PDF SnapOtter ครอบคลุม PDF อย่างกว้างขวางและเพิ่มเครื่องมือด้านภาพ วิดีโอ เสียง และไฟล์ แต่ถ้าต้องการชุดที่ทำเฉพาะ PDF Stirling-PDF เป็นตัวเลือกที่โฟกัสและแข็งแรง",
     "_sourceHash": "fe786c82b18a",
@@ -2127,6 +2974,13 @@
     "outputHash": "6efdb6bbe006",
     "stale": false
   },
+  "alt:stirling-pdf:faqs.1.a": {
+    "text": "ทั้งสองโฮสต์เองได้และมีรุ่นฟรี SnapOtter ใช้ AGPLv3 และมีระดับองค์กรแบบเสียเงินที่เป็นทางเลือกสำหรับ SSO บันทึกการตรวจสอบ และการควบคุมในลักษณะเดียวกัน Stirling-PDF เรียกตัวเองว่า open-core และขายแผน Server กับฟีเจอร์ระดับองค์กร ไฟล์ LICENSE ระบุว่าส่วนใดเป็นแบบไหน",
+    "_sourceHash": "e8b0b8ea0c50",
+    "provenance": "machine",
+    "outputHash": "5c4375a0dedf",
+    "stale": false
+  },
   "alt:stirling-pdf:faqs.1.q": {
     "text": "ทั้งคู่ฟรีและโอเพนซอร์สไหม",
     "_sourceHash": "4d9f144a07a6",
@@ -2134,11 +2988,39 @@
     "outputHash": "0c1137183009",
     "stale": false
   },
+  "alt:stirling-pdf:faqs.2.a": {
+    "text": "Stirling-PDF มีเซิร์ฟเวอร์ MCP ในตัว ปิดไว้เป็นค่าเริ่มต้น เมื่อผู้ดูแลระบบเปิดแล้ว ผู้ช่วยจะเชื่อมต่อที่ /mcp ด้วย OAuth หรือ API key และทุกการกระทำจะรันในฐานะผู้ใช้คนนั้น ปัจจุบัน SnapOtter ไม่มีเซิร์ฟเวอร์ MCP แต่ REST API ครอบคลุมทุกเครื่องมือ ตัวแทนที่เรียก HTTP ได้จึงใช้งานได้ เพียงแต่ไม่มีอะไรให้เสียบเข้ากับไคลเอนต์ MCP โดยตรง",
+    "_sourceHash": "18bedcefd13c",
+    "provenance": "machine",
+    "outputHash": "8555880d073e",
+    "stale": false
+  },
+  "alt:stirling-pdf:faqs.2.q": {
+    "text": "ผู้ช่วย AI ควบคุม Stirling-PDF หรือ SnapOtter ได้หรือไม่",
+    "_sourceHash": "e7cc330ed2f8",
+    "provenance": "machine",
+    "outputHash": "e474d1388963",
+    "stale": false
+  },
   "alt:stirling-pdf:h1": {
     "text": "SnapOtter เทียบกับ Stirling-PDF",
     "_sourceHash": "7d2d27eb6d3c",
     "provenance": "machine",
     "outputHash": "e7fc5a9a3423",
+    "stale": false
+  },
+  "alt:stirling-pdf:intro": {
+    "text": "Stirling-PDF และ SnapOtter ต่างรันบนเซิร์ฟเวอร์ของคุณเอง ไฟล์จึงอยู่บนโครงสร้างพื้นฐานของคุณทั้งสองแบบ ความต่างอยู่ที่ขอบเขต Stirling-PDF เน้น PDF ส่วน SnapOtter ครอบคลุมไฟล์ทั้งห้าประเภท",
+    "_sourceHash": "501c1c70faa5",
+    "provenance": "machine",
+    "outputHash": "aaeb9299d38e",
+    "stale": false
+  },
+  "alt:stirling-pdf:metaDescription": {
+    "text": "Stirling-PDF เป็นแพลตฟอร์ม PDF แบบโฮสต์เองที่แข็งแกร่งและมีเซิร์ฟเวอร์ MCP ในตัว SnapOtter รองรับ PDF เช่นกัน และยังมีเครื่องมือภาพ วิดีโอ เสียง และไฟล์ในสแตกเดียว",
+    "_sourceHash": "b31f582d949a",
+    "provenance": "machine",
+    "outputHash": "d311f885342d",
     "stale": false
   },
   "alt:stirling-pdf:pageTitle": {
@@ -2167,6 +3049,13 @@
     "_sourceHash": "85a39ab345d6",
     "provenance": "machine",
     "outputHash": "673722dd77f3",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.1.competitor": {
+    "text": "Open-core ตาม README ของโปรเจกต์ ดูที่ LICENSE",
+    "_sourceHash": "4f739cf9c7a5",
+    "provenance": "machine",
+    "outputHash": "a9d6ab5761e2",
     "stale": false
   },
   "alt:stirling-pdf:rows.1.feature": {
@@ -2202,6 +3091,13 @@
     "_sourceHash": "147342dd6456",
     "provenance": "machine",
     "outputHash": "3b7aaa5e1892",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.3.competitor": {
+    "text": "เครื่องมือ PDF 50+ รายการ",
+    "_sourceHash": "d9406b29bf92",
+    "provenance": "machine",
+    "outputHash": "ffb43b08cf0a",
     "stale": false
   },
   "alt:stirling-pdf:rows.3.feature": {
@@ -2279,6 +3175,48 @@
     "_sourceHash": "85a39ab345d6",
     "provenance": "machine",
     "outputHash": "673722dd77f3",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.competitor": {
+    "text": "มีในตัว ปิดไว้เป็นค่าเริ่มต้น ผู้ดูแลระบบเปิดที่ /mcp ด้วย OAuth หรือ API key",
+    "_sourceHash": "a37015ef7d20",
+    "provenance": "machine",
+    "outputHash": "b0446750f2a0",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.feature": {
+    "text": "เซิร์ฟเวอร์ MCP สำหรับผู้ช่วย AI",
+    "_sourceHash": "fcaa92f95dbb",
+    "provenance": "machine",
+    "outputHash": "753c280f1055",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.snapotter": {
+    "text": "ไม่มี ตัวแทน AI เรียกใช้ REST API ได้",
+    "_sourceHash": "e8fd403ce65e",
+    "provenance": "machine",
+    "outputHash": "0b5ae7812fb0",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.competitor": {
+    "text": "เซิร์ฟเวอร์แบบโฮสต์เอง อินเทอร์เฟซบนเบราว์เซอร์ และไคลเอนต์เดสก์ท็อป",
+    "_sourceHash": "305431e62872",
+    "provenance": "machine",
+    "outputHash": "dfb54e2ed608",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.feature": {
+    "text": "รันที่ไหน",
+    "_sourceHash": "6cc00d310273",
+    "provenance": "machine",
+    "outputHash": "8c60f2d518cb",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.snapotter": {
+    "text": "เซิร์ฟเวอร์แบบโฮสต์เองพร้อมอินเทอร์เฟซบนเบราว์เซอร์",
+    "_sourceHash": "a04b86777b9c",
+    "provenance": "machine",
+    "outputHash": "3bbb96f04f84",
     "stale": false
   },
   "alt:tinypng:breadth": {
@@ -2713,6 +3651,188 @@
     "_sourceHash": "c201df2119aa",
     "provenance": "machine",
     "outputHash": "d02b672ee5a8",
+    "stale": false
+  },
+  "alt:vert:breadth": {
+    "text": "เลือก VERT หากงานของคุณคือการแปลงไฟล์และอยากให้ทำบนอุปกรณ์ของแต่ละคน โฮสต์เบากว่าและอินเทอร์เฟซสร้างมาเพื่องานนั้นโดยเฉพาะ วิดีโอเป็นข้อยกเว้น คำถามที่พบบ่อยของ VERT ระบุว่าไฟล์วิดีโอถูกอัปโหลดไปยังเซิร์ฟเวอร์ของ VERT และคุณโฮสต์ daemon vertd ของตัวเองแทนได้ SnapOtter รันทุกงานบนเซิร์ฟเวอร์ของคุณ รวมถึงวิดีโอ และวางการแปลงไว้ข้างการปรับขนาด การบีบอัด การปกปิดข้อมูล OCR และไปป์ไลน์",
+    "_sourceHash": "2b80bdbad2e4",
+    "provenance": "machine",
+    "outputHash": "9d5577a1e193",
+    "stale": false
+  },
+  "alt:vert:faqs.0.a": {
+    "text": "เมื่อคุณแปลงไฟล์เป็นหลักและอยากให้ทำบนอุปกรณ์ของผู้ใช้ VERT ตั้งค่าได้เร็วสำหรับงานเดียวนั้น และสำหรับทุกอย่างยกเว้นวิดีโอ ไฟล์ของคุณจะไม่ไปที่เซิร์ฟเวอร์เลย",
+    "_sourceHash": "ebbd5ed6ab94",
+    "provenance": "machine",
+    "outputHash": "77df9b04dd09",
+    "stale": false
+  },
+  "alt:vert:faqs.0.q": {
+    "text": "เมื่อไรควรเลือก VERT แทน SnapOtter",
+    "_sourceHash": "3365e8bfe18c",
+    "provenance": "machine",
+    "outputHash": "6366b9908540",
+    "stale": false
+  },
+  "alt:vert:faqs.1.a": {
+    "text": "ใช่ ทุกอย่างใน SnapOtter รันบนเซิร์ฟเวอร์ที่คุณโฮสต์ รวมถึงวิดีโอ จึงไม่ต้องรัน daemon แยกต่างหาก อีกด้านหนึ่งคือทุกไฟล์ต้องถูกอัปโหลดไปที่เซิร์ฟเวอร์นั้นก่อน",
+    "_sourceHash": "2c41ca02279d",
+    "provenance": "machine",
+    "outputHash": "4676798ebc7a",
+    "stale": false
+  },
+  "alt:vert:faqs.1.q": {
+    "text": "SnapOtter แปลงวิดีโอบนเซิร์ฟเวอร์ด้วยหรือไม่",
+    "_sourceHash": "3ad713dcdc41",
+    "provenance": "machine",
+    "outputHash": "486eb5d2a16c",
+    "stale": false
+  },
+  "alt:vert:faqs.2.a": {
+    "text": "เก็บตามค่าเริ่มต้น การวิเคราะห์ผลิตภัณฑ์แบบไม่ระบุตัวตนของ PostHog และรายงานข้อผิดพลาดของ Sentry เปิดอยู่จนกว่าผู้ดูแลระบบจะปิดที่ Settings > System > Privacy ชื่อไฟล์ เนื้อหาไฟล์ และข้อความที่แยกออกมาจะไม่ถูกส่งออกไปเลย",
+    "_sourceHash": "4f0988a3a434",
+    "provenance": "machine",
+    "outputHash": "c7e548892a12",
+    "stale": false
+  },
+  "alt:vert:faqs.2.q": {
+    "text": "SnapOtter เก็บข้อมูลการใช้งานหรือไม่",
+    "_sourceHash": "ccc633f3cd9f",
+    "provenance": "machine",
+    "outputHash": "c121d12af089",
+    "stale": false
+  },
+  "alt:vert:h1": {
+    "text": "SnapOtter เทียบกับ VERT",
+    "_sourceHash": "7f76dba478f2",
+    "provenance": "machine",
+    "outputHash": "ae43c71f17fa",
+    "stale": false
+  },
+  "alt:vert:intro": {
+    "text": "VERT เป็นตัวแปลงไฟล์ AGPLv3 ที่ทำการแปลงส่วนใหญ่ในเบราว์เซอร์ด้วย WebAssembly SnapOtter เป็นแอปฝั่งเซิร์ฟเวอร์ AGPLv3 ที่แปลงบนฮาร์ดแวร์ของคุณเอง แล้วทำต่อได้ทั้งการบีบอัด การแก้ไข OCR และการถอดเสียง",
+    "_sourceHash": "97c1377a0cf9",
+    "provenance": "machine",
+    "outputHash": "cf3b8b326aa0",
+    "stale": false
+  },
+  "alt:vert:metaDescription": {
+    "text": "VERT แปลงไฟล์ได้ 250+ รูปแบบ ส่วนใหญ่ทำในเบราว์เซอร์ของคุณ SnapOtter แปลงบนเซิร์ฟเวอร์ที่คุณโฮสต์ แล้วเพิ่มการบีบอัด การแก้ไข OCR และการถอดเสียงในเครื่องมือ 200+ รายการ",
+    "_sourceHash": "3858ca52bdcc",
+    "provenance": "machine",
+    "outputHash": "dd0daddbf364",
+    "stale": false
+  },
+  "alt:vert:pageTitle": {
+    "text": "SnapOtter เทียบกับ VERT: เปรียบเทียบการแปลงไฟล์แบบโฮสต์เอง",
+    "_sourceHash": "421c3ebecd9c",
+    "provenance": "machine",
+    "outputHash": "61f0b7dd807d",
+    "stale": false
+  },
+  "alt:vert:rows.0.competitor": {
+    "text": "ในเบราว์เซอร์สำหรับภาพ เสียง และเอกสาร คำถามที่พบบ่อยระบุว่าวิดีโอถูกอัปโหลดไปยังเซิร์ฟเวอร์ของ VERT หรือไปยัง daemon vertd ที่คุณโฮสต์",
+    "_sourceHash": "ccc1a3473b95",
+    "provenance": "machine",
+    "outputHash": "8562342db1f5",
+    "stale": false
+  },
+  "alt:vert:rows.0.feature": {
+    "text": "ไฟล์ถูกประมวลผลที่ไหน",
+    "_sourceHash": "5da595bd93fd",
+    "provenance": "machine",
+    "outputHash": "07d2d6baf324",
+    "stale": false
+  },
+  "alt:vert:rows.0.snapotter": {
+    "text": "บนเซิร์ฟเวอร์ที่คุณโฮสต์ เบราว์เซอร์อัปโหลดแต่ละไฟล์ขึ้นไปที่เซิร์ฟเวอร์นั้น",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "738b0364dd34",
+    "stale": false
+  },
+  "alt:vert:rows.1.competitor": {
+    "text": "การแปลงไฟล์ 250+ รูปแบบ",
+    "_sourceHash": "249f8737655f",
+    "provenance": "machine",
+    "outputHash": "41a448af4ff3",
+    "stale": false
+  },
+  "alt:vert:rows.1.feature": {
+    "text": "ขอบเขต",
+    "_sourceHash": "b073f6c68ef8",
+    "provenance": "machine",
+    "outputHash": "b9462a1aacff",
+    "stale": false
+  },
+  "alt:vert:rows.1.snapotter": {
+    "text": "การแปลงไฟล์พร้อมการบีบอัด การแก้ไข OCR และการถอดเสียง (เครื่องมือ 200+ รายการ)",
+    "_sourceHash": "90d4cc2a885f",
+    "provenance": "machine",
+    "outputHash": "041157d7c657",
+    "stale": false
+  },
+  "alt:vert:rows.2.competitor": {
+    "text": "เว็บแอปที่สร้างด้วย Docker หรือจากซอร์ส การตั้งค่าถูกกำหนดไว้ตอนบิลด์",
+    "_sourceHash": "42e2c0c13edc",
+    "provenance": "machine",
+    "outputHash": "7345376dc510",
+    "stale": false
+  },
+  "alt:vert:rows.2.feature": {
+    "text": "การโฮสต์",
+    "_sourceHash": "b4ec9bba800b",
+    "provenance": "machine",
+    "outputHash": "7a0aa1b97f97",
+    "stale": false
+  },
+  "alt:vert:rows.2.snapotter": {
+    "text": "อิมเมจ Docker ขนาดหลาย GB พร้อม Postgres และ Redis (ฝังในโหมดคอนเทนเนอร์เดียว)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "22d96cdda663",
+    "stale": false
+  },
+  "alt:vert:rows.3.competitor": {
+    "text": "Plausible บน vert.sh พร้อมตัวเลือกปิดใน Settings แฟล็กตอนบิลด์บล็อกคำขอภายนอกทั้งหมดได้",
+    "_sourceHash": "fb3032fa2471",
+    "provenance": "machine",
+    "outputHash": "c4c384b3f861",
+    "stale": false
+  },
+  "alt:vert:rows.3.feature": {
+    "text": "การวิเคราะห์การใช้งาน",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "4c9dfc869200",
+    "stale": false
+  },
+  "alt:vert:rows.3.snapotter": {
+    "text": "การวิเคราะห์แบบไม่ระบุตัวตนของ PostHog และรายงานข้อผิดพลาดของ Sentry เปิดไว้เป็นค่าเริ่มต้น ผู้ดูแลระบบปิดได้",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "cdd1c5a24aa1",
+    "stale": false
+  },
+  "alt:vert:rows.4.competitor": {
+    "text": "AGPLv3",
+    "_sourceHash": "46747c24cf1f",
+    "provenance": "machine",
+    "outputHash": "46747c24cf1f",
+    "stale": false
+  },
+  "alt:vert:rows.4.feature": {
+    "text": "ไลเซนส์",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "9f8b8609201a",
+    "stale": false
+  },
+  "alt:vert:rows.4.snapotter": {
+    "text": "AGPLv3 หรือไลเซนส์เชิงพาณิชย์",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "dc34fa1f8e79",
     "stale": false
   }
 }

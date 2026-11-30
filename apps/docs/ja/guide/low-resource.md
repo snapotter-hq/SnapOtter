@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 919652d75ac6
+i18n_source_hash: 4be8cabf1cbe
 i18n_provenance: machine
-i18n_output_hash: 92de5d21620e
+i18n_output_hash: a71b0879041b
 i18n_hash_version: 2
 ---
 # 低リソース環境のセットアップ {#low-resource-setups}
@@ -88,7 +88,7 @@ Pi クラスのマシンに関する注意点:
 |---|---|---|
 | [`CONCURRENT_JOBS`](/ja/guide/configuration#env-concurrent-jobs) | `1` | 並列で実行するジョブの数。自動検出では CPU コア数から 1 を引いた値を使います。大きなマシンでは問題ありませんが、メモリに余裕のない 2 コアのマシンでは過剰です。 |
 | [`MAX_WORKER_THREADS`](/ja/guide/configuration#env-max-worker-threads) | `2` | 画像処理のスレッドプール。 |
-| [`AI_SIDECAR_IDLE_TIMEOUT`](/ja/guide/configuration#env-ai-sidecar-idle-timeout) | `120` | 最後のリクエストの後、AI の Python プロセスと OCR ランタイムがロードされたままになる時間。ウォーム状態では 1 から 2 GB を保持するため、この時間を短くするとメモリが早く戻ります。代わりに、次の AI 呼び出しが数秒遅くなります。プロセスが終了するとキャッシュされたモデルも破棄されるため、[`AI_SESSION_IDLE_TIMEOUT`](/ja/guide/configuration#env-ai-session-idle-timeout) も下げてください。 |
+| [`AI_SIDECAR_IDLE_TIMEOUT`](/ja/guide/configuration#env-ai-sidecar-idle-timeout) | `120` | 最後のリクエストの後、AI の Python プロセス、OCR ランタイム、ドキュメントツール用の Python プロセスがロードされたままになる時間。ウォーム状態では 1 から 2 GB を保持するため、この時間を短くするとメモリが早く戻ります。代わりに、次の AI 呼び出しが数秒遅くなります。プロセスが終了するとキャッシュされたモデルも破棄されるため、[`AI_SESSION_IDLE_TIMEOUT`](/ja/guide/configuration#env-ai-session-idle-timeout) も下げてください。 |
 | [`MAX_BATCH_SIZE`](/ja/guide/configuration#env-max-batch-size) | `5` | 1 から 2 GB のマシンでは、まずバッチでメモリが不足します。 |
 | [`MAX_UPLOAD_SIZE_MB`](/ja/guide/configuration#env-max-upload-size-mb) | `100` | 巨大なファイル 1 つがワークスペース全体を占有するのを防ぎます。 |
 | [`MAX_MEGAPIXELS`](/ja/guide/configuration#env-max-megapixels) | `50` | 100 MP を超える画像のデコードは、ファイルサイズにかかわらず RAM を消費します。約 268 MP を超える画像は、`0` でも拒否されます。 |

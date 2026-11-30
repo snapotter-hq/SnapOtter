@@ -209,6 +209,230 @@
     "outputHash": "9d07075e2235",
     "stale": false
   },
+  "alt:bentopdf:breadth": {
+    "text": "अगर पूरा काम PDF का है और आप चाहते हैं कि प्रोसेसिंग हर व्यक्ति के डिवाइस पर ही रहे, तो BentoPDF चुनें। इसे होस्ट करना कहीं हल्का है, क्योंकि यह स्टैटिक फ़ाइलें हैं, और इसकी गोपनीयता की कहानी हमारी से सरल है। SnapOtter का भारी इंस्टॉल तब सार्थक होता है जब PDF सिर्फ़ काम का एक हिस्सा हो: वही सर्वर इमेज, वीडियो, ऑडियो और फ़ाइल कन्वर्ज़न संभालता है, REST API से जॉब लेता है, और लंबे OCR या एन्कोड जॉब को ब्राउज़र टैब की जगह सर्वर हार्डवेयर पर चलाता है।",
+    "_sourceHash": "96d16c73ae81",
+    "provenance": "machine",
+    "outputHash": "bfccd8aff889",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.0.a": {
+    "text": "जब आपको सिर्फ़ PDF टूल्स चाहिए और आप चाहते हैं कि फ़ाइलें हर उपयोगकर्ता के अपने डिवाइस पर प्रोसेस हों। BentoPDF स्टैटिक फ़ाइलें हैं, इसलिए इसे लगभग कहीं भी होस्ट किया जा सकता है, और इसे डेटाबेस या जॉब क्यू की ज़रूरत नहीं पड़ती।",
+    "_sourceHash": "f3c10baa1404",
+    "provenance": "machine",
+    "outputHash": "349e19bdca36",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.0.q": {
+    "text": "मुझे SnapOtter की जगह BentoPDF कब चुनना चाहिए?",
+    "_sourceHash": "36fd3311ac66",
+    "provenance": "machine",
+    "outputHash": "1d92875cdd64",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.1.a": {
+    "text": "नहीं। SnapOtter एक सर्वर ऐप है। ब्राउज़र हर फ़ाइल आपके SnapOtter सर्वर पर अपलोड करता है, जो काम करके नतीजा वापस भेज देता है। इसे अपने नेटवर्क पर होस्ट करें तो फ़ाइलें उसी नेटवर्क में रहती हैं, पर वे उपयोगकर्ता के डिवाइस से बाहर ज़रूर जाती हैं।",
+    "_sourceHash": "3bf18d09751e",
+    "provenance": "machine",
+    "outputHash": "422fd8182109",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.1.q": {
+    "text": "क्या SnapOtter BentoPDF की तरह PDF को ब्राउज़र में प्रोसेस करता है?",
+    "_sourceHash": "c3d5c7cebab3",
+    "provenance": "machine",
+    "outputHash": "6ad3a145e058",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.2.a": {
+    "text": "हाँ, डिफ़ॉल्ट रूप से। Anonymous PostHog product analytics और Sentry error रिपोर्ट तब तक चालू रहती हैं जब तक एडमिन उन्हें Settings > System > Privacy में बंद न कर दे। फ़ाइल के नाम, फ़ाइल की सामग्री और निकाला गया टेक्स्ट कभी नहीं भेजा जाता।",
+    "_sourceHash": "4f0988a3a434",
+    "provenance": "machine",
+    "outputHash": "e65428002d9b",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.2.q": {
+    "text": "क्या SnapOtter उपयोग का डेटा इकट्ठा करता है?",
+    "_sourceHash": "ccc633f3cd9f",
+    "provenance": "machine",
+    "outputHash": "58935ec59ccb",
+    "stale": false
+  },
+  "alt:bentopdf:h1": {
+    "text": "SnapOtter बनाम BentoPDF",
+    "_sourceHash": "5286d8ac7644",
+    "provenance": "machine",
+    "outputHash": "9db88aa428d8",
+    "stale": false
+  },
+  "alt:bentopdf:intro": {
+    "text": "BentoPDF और SnapOtter दोनों AGPLv3 हैं और दोनों सेल्फ-होस्ट किए जा सकते हैं, पर काम अलग-अलग जगह होता है। BentoPDF PDF को ब्राउज़र में WebAssembly से प्रोसेस करता है, इसलिए फ़ाइल उसी डिवाइस पर रहती है जिसने उसे खोला। SnapOtter फ़ाइलें आपके चलाए सर्वर पर अपलोड करता है और वहीं प्रोसेस करता है।",
+    "_sourceHash": "66b5c0d0a43f",
+    "provenance": "machine",
+    "outputHash": "46ee92df760d",
+    "stale": false
+  },
+  "alt:bentopdf:metaDescription": {
+    "text": "BentoPDF आपके ब्राउज़र के अंदर 50+ PDF टूल्स चलाता है। SnapOtter आपके होस्ट किए सर्वर पर PDF, इमेज, वीडियो, ऑडियो और फ़ाइलों के 200+ टूल्स चलाता है। ईमानदारी से, कौन सा कब सही बैठता है।",
+    "_sourceHash": "7fc7b4e646ce",
+    "provenance": "machine",
+    "outputHash": "a0b84fd06aef",
+    "stale": false
+  },
+  "alt:bentopdf:pageTitle": {
+    "text": "SnapOtter बनाम BentoPDF: सर्वर-साइड बनाम ब्राउज़र में चलने वाले PDF टूल्स",
+    "_sourceHash": "6fdf8eafacb5",
+    "provenance": "machine",
+    "outputHash": "d07ffa2c2de9",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.competitor": {
+    "text": "ब्राउज़र में, WebAssembly से; कोई सर्वर-साइड प्रोसेसिंग नहीं",
+    "_sourceHash": "9b87cadc3d82",
+    "provenance": "machine",
+    "outputHash": "c119ed87a39a",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.feature": {
+    "text": "फ़ाइलें कहाँ प्रोसेस होती हैं",
+    "_sourceHash": "5da595bd93fd",
+    "provenance": "machine",
+    "outputHash": "4b22f8d44bdc",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.snapotter": {
+    "text": "जिस सर्वर को आप होस्ट करते हैं उस पर; ब्राउज़र हर फ़ाइल उसे अपलोड करता है",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "ce6304b8c216",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.competitor": {
+    "text": "किसी भी वेब सर्वर पर स्टैटिक फ़ाइलें, या इसकी bentopdf-simple इमेज",
+    "_sourceHash": "9f13f9e0ea6b",
+    "provenance": "machine",
+    "outputHash": "4127ef31b8ef",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.feature": {
+    "text": "होस्टिंग",
+    "_sourceHash": "b4ec9bba800b",
+    "provenance": "machine",
+    "outputHash": "e4b710aa3812",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.snapotter": {
+    "text": "कई GB की Docker इमेज, साथ में Postgres और Redis (सिंगल-कंटेनर मोड में एम्बेडेड)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "5bc6014490f4",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.competitor": {
+    "text": "PDF (50+ टूल्स)",
+    "_sourceHash": "5ce9e8aa99db",
+    "provenance": "machine",
+    "outputHash": "1fbad1c01a58",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.feature": {
+    "text": "फ़ाइल प्रकार",
+    "_sourceHash": "696bc9a7b5d8",
+    "provenance": "machine",
+    "outputHash": "1681dbac7f5f",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.snapotter": {
+    "text": "PDF, इमेज, वीडियो, ऑडियो और फ़ाइलें (200+ टूल्स)",
+    "_sourceHash": "43fa59bb4c17",
+    "provenance": "machine",
+    "outputHash": "ade8e858d7a2",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.competitor": {
+    "text": "ब्राउज़र में विज़ुअल वर्कफ़्लो बिल्डर; कोई सर्वर नहीं, इसलिए कोई सर्वर API नहीं",
+    "_sourceHash": "cbbcbe08ef5b",
+    "provenance": "machine",
+    "outputHash": "f3e4979fe6e8",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.feature": {
+    "text": "ऑटोमेशन",
+    "_sourceHash": "d909750b1bbb",
+    "provenance": "machine",
+    "outputHash": "af8f313cc83f",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.snapotter": {
+    "text": "हर टूल के लिए REST API, साथ में पाइपलाइन और बैच जॉब",
+    "_sourceHash": "ea5dbc2dad3b",
+    "provenance": "machine",
+    "outputHash": "be97df60c23f",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.competitor": {
+    "text": "समर्थित; WASM मॉड्यूल डिफ़ॉल्ट रूप से jsDelivr से लोड होते हैं, और एक air-gap स्क्रिप्ट उन्हें बंडल कर देती है",
+    "_sourceHash": "760079e1f252",
+    "provenance": "machine",
+    "outputHash": "4a5a2cc3c400",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.feature": {
+    "text": "ऑफ़लाइन उपयोग",
+    "_sourceHash": "cfc5a3ed86ae",
+    "provenance": "machine",
+    "outputHash": "6cfc9febf9e9",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.snapotter": {
+    "text": "इमेज और कोई भी AI बंडल सर्वर पर आ जाने के बाद ऑफ़लाइन काम करता है",
+    "_sourceHash": "b3d12fffa354",
+    "provenance": "machine",
+    "outputHash": "8032a3dd364f",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.competitor": {
+    "text": "इसका README PDF से बाहर का एक नेटवर्क कॉल बताता है, GitHub स्टार की गिनती, जिसे एक बिल्ड फ़्लैग हटा देता है",
+    "_sourceHash": "6d623895b26c",
+    "provenance": "machine",
+    "outputHash": "a848aeb77116",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.feature": {
+    "text": "उपयोग एनालिटिक्स",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "62d3ebf92009",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.snapotter": {
+    "text": "Anonymous PostHog analytics और Sentry error रिपोर्ट डिफ़ॉल्ट रूप से चालू हैं; एडमिन इन्हें बंद कर सकता है",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "c816869ebedf",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.competitor": {
+    "text": "AGPLv3, या $79 का लाइफ़टाइम कमर्शियल लाइसेंस",
+    "_sourceHash": "74ab516f0278",
+    "provenance": "machine",
+    "outputHash": "80c5223fea03",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.feature": {
+    "text": "लाइसेंस",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "62fd6ed22a1f",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.snapotter": {
+    "text": "AGPLv3, या कमर्शियल लाइसेंस",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "cc0be9bceb76",
+    "stale": false
+  },
   "alt:cloudconvert:breadth": {
     "text": "CloudConvert कन्वर्ज़न के लिए व्यापक और API-अनुकूल है। SnapOtter इमेज, वीडियो, ऑडियो, PDF और फ़ाइल फ़ॉर्मैट में कन्वर्ट करता है, फिर कंप्रेशन, एडिटिंग, OCR, ट्रांसक्रिप्शन और लोकल पाइपलाइनें जोड़ता है।",
     "_sourceHash": "0c13071698b7",
@@ -1049,6 +1273,244 @@
     "outputHash": "9d07075e2235",
     "stale": false
   },
+  "alt:gotenberg:breadth": {
+    "text": "अगर आप डेवलपर हैं और अपने प्रोडक्ट के अंदर HTML से इनवॉइस या रिपोर्ट बनाते हैं, तो Gotenberg इस्तेमाल करें। यह इसी के लिए बना है, उसी अनुरोध में PDF/A और PDF/UA रेमेडिएशन, साइनिंग और फ़ॉर्म भरने के साथ। SnapOtter स्क्रिप्ट के साथ टीमों के लिए भी ठीक है: लोगों के लिए ब्राउज़र UI, ऑटोमेशन के लिए API, और इमेज, वीडियो व ऑडियो टूल्स जिन्हें Gotenberg कवर नहीं करता।",
+    "_sourceHash": "1d55dbdd3cad",
+    "provenance": "machine",
+    "outputHash": "83d8bbab50fa",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.0.a": {
+    "text": "जब PDF जनरेशन आपके अपने एप्लिकेशन के अंदर हो और किसी को UI की ज़रूरत न हो। Gotenberg की API इसी के लिए बनी है, इसका PDF/A और PDF/UA सपोर्ट SnapOtter से आगे जाता है, और MIT लाइसेंस क्लोज़्ड-सोर्स प्रोडक्ट में एम्बेड करना आसान बनाता है।",
+    "_sourceHash": "26631906b5e2",
+    "provenance": "machine",
+    "outputHash": "ef36209d160b",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.0.q": {
+    "text": "मुझे SnapOtter की जगह Gotenberg कब चुनना चाहिए?",
+    "_sourceHash": "81f204f61379",
+    "provenance": "machine",
+    "outputHash": "8ad3a8e48697",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.1.a": {
+    "text": "हाँ। हर टूल का एक REST endpoint है, जो API कुंजी से प्रमाणित होता है। लंबे जॉब एक job id लौटाते हैं और प्रगति स्ट्रीम करते हैं, इसलिए यह बैच काम के लिए ठीक है, हालाँकि यह Gotenberg के routes का सीधा विकल्प नहीं है।",
+    "_sourceHash": "9761aa70545d",
+    "provenance": "machine",
+    "outputHash": "2b37c73d32cb",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.1.q": {
+    "text": "क्या मैं SnapOtter को कोड से वैसे ही कॉल कर सकता हूँ जैसे Gotenberg को?",
+    "_sourceHash": "562298c7d1af",
+    "provenance": "machine",
+    "outputHash": "705b2d826e8d",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.2.a": {
+    "text": "Anonymous PostHog product analytics और Sentry error रिपोर्ट डिफ़ॉल्ट रूप से चालू हैं, और एडमिन इन्हें Settings > System > Privacy में बंद कर सकता है। फ़ाइल के नाम, फ़ाइल की सामग्री और निकाला गया टेक्स्ट कभी नहीं भेजा जाता। आपकी फ़ाइलें सिर्फ़ आपके होस्ट किए SnapOtter सर्वर तक जाती हैं।",
+    "_sourceHash": "9914d66402dc",
+    "provenance": "machine",
+    "outputHash": "54080133dce5",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.2.q": {
+    "text": "क्या SnapOtter मेरे नेटवर्क से बाहर कुछ भेजता है?",
+    "_sourceHash": "6aeaaeeb18b6",
+    "provenance": "machine",
+    "outputHash": "b9cfe837c290",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.3.a": {
+    "text": "अगर आप SnapOtter में बदलाव करते हैं और दूसरों को नेटवर्क पर उसका उपयोग करने देते हैं, तो AGPLv3 आपसे वे बदलाव साझा करने को कहता है। जो टीमें ऐसा नहीं कर सकतीं, उनके लिए कमर्शियल लाइसेंस उपलब्ध है।",
+    "_sourceHash": "f3c5a82b9b5d",
+    "provenance": "machine",
+    "outputHash": "9affd9dad9b4",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.3.q": {
+    "text": "अगर मैं SnapOtter पर कुछ बनाऊँ तो AGPLv3 लाइसेंस का क्या मतलब है?",
+    "_sourceHash": "f414c71063af",
+    "provenance": "machine",
+    "outputHash": "aa4ce913e281",
+    "stale": false
+  },
+  "alt:gotenberg:h1": {
+    "text": "SnapOtter बनाम Gotenberg",
+    "_sourceHash": "23e7bbed6456",
+    "provenance": "machine",
+    "outputHash": "9915afc73e2f",
+    "stale": false
+  },
+  "alt:gotenberg:intro": {
+    "text": "Gotenberg PDF के लिए MIT-लाइसेंस वाली Docker API है: HTML, URL, Markdown या Office फ़ाइल भेजें और Chromium व LibreOffice से रेंडर किया PDF वापस पाएँ। इसमें कोई यूज़र इंटरफ़ेस नहीं है। SnapOtter 200+ टूल्स में फैली REST API वाला वेब ऐप है।",
+    "_sourceHash": "8d2b548369f0",
+    "provenance": "machine",
+    "outputHash": "df85d8872300",
+    "stale": false
+  },
+  "alt:gotenberg:metaDescription": {
+    "text": "Gotenberg एक Docker API है जो HTML, URL और Office फ़ाइलों को PDF में बदलती है। SnapOtter 200+ फ़ाइल टूल्स वाला सेल्फ-होस्टेड वेब ऐप और API है। कौन सा आपके स्टैक में फ़िट होता है।",
+    "_sourceHash": "992dd0760a40",
+    "provenance": "machine",
+    "outputHash": "b73a0b8f9c4b",
+    "stale": false
+  },
+  "alt:gotenberg:pageTitle": {
+    "text": "SnapOtter बनाम Gotenberg: PDF कन्वर्ज़न API की तुलना",
+    "_sourceHash": "8650e14333f9",
+    "provenance": "machine",
+    "outputHash": "34c1ed3af4f0",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.competitor": {
+    "text": "सिर्फ़ HTTP API: multipart/form-data अंदर, PDF बाहर",
+    "_sourceHash": "4900cb477832",
+    "provenance": "machine",
+    "outputHash": "e6d14c833053",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.feature": {
+    "text": "इंटरफ़ेस",
+    "_sourceHash": "c26b3ed4ce70",
+    "provenance": "machine",
+    "outputHash": "82bb56d50719",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.snapotter": {
+    "text": "वेब ऐप और REST API",
+    "_sourceHash": "8843ed7c4f4b",
+    "provenance": "machine",
+    "outputHash": "7477f59f0153",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.competitor": {
+    "text": "हेडलेस Chromium के ज़रिए HTML, URL और Markdown",
+    "_sourceHash": "681875621377",
+    "provenance": "machine",
+    "outputHash": "f78755850a51",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.feature": {
+    "text": "HTML से PDF",
+    "_sourceHash": "e03b0e6dda95",
+    "provenance": "machine",
+    "outputHash": "42f268d3927c",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.snapotter": {
+    "text": "HTML और Markdown फ़ाइलें; HTML कोई रिमोट संसाधन लोड नहीं करता",
+    "_sourceHash": "119a57fe0db5",
+    "provenance": "machine",
+    "outputHash": "a0f5af80da89",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.competitor": {
+    "text": "LibreOffice के ज़रिए 100+ फ़ॉर्मेट",
+    "_sourceHash": "a94acdad427b",
+    "provenance": "machine",
+    "outputHash": "d671644a5686",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.feature": {
+    "text": "Office से PDF",
+    "_sourceHash": "1040ec5baf20",
+    "provenance": "machine",
+    "outputHash": "de4eca728faa",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.snapotter": {
+    "text": "LibreOffice के ज़रिए Word, Excel और PowerPoint",
+    "_sourceHash": "4ba08256f3fb",
+    "provenance": "machine",
+    "outputHash": "cb6fbb7aeb37",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.competitor": {
+    "text": "PDF/A और PDF/UA वैलिडेशन और रेमेडिएशन, Factur-X समेत",
+    "_sourceHash": "2f4dd1c2b680",
+    "provenance": "machine",
+    "outputHash": "7fd887cae7b6",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.feature": {
+    "text": "PDF मानक",
+    "_sourceHash": "31261152a12c",
+    "provenance": "machine",
+    "outputHash": "43f850dabf74",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.snapotter": {
+    "text": "PDF/A-2 कन्वर्ज़न",
+    "_sourceHash": "b43c7c86da32",
+    "provenance": "machine",
+    "outputHash": "ef6a50a71989",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.competitor": {
+    "text": "पेज और URL के स्क्रीनशॉट; बाकी PDF पर केंद्रित",
+    "_sourceHash": "26c3b7b20e3d",
+    "provenance": "machine",
+    "outputHash": "673927d008ff",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.feature": {
+    "text": "PDF से आगे",
+    "_sourceHash": "5a94a67ae0b8",
+    "provenance": "machine",
+    "outputHash": "289400e87a95",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.snapotter": {
+    "text": "इमेज, वीडियो, ऑडियो और फ़ाइल टूल्स",
+    "_sourceHash": "7e5d44faeb68",
+    "provenance": "machine",
+    "outputHash": "2a8646c9bd7b",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.competitor": {
+    "text": "एक कंटेनर: docker run gotenberg/gotenberg:9",
+    "_sourceHash": "87ba46b4afec",
+    "provenance": "machine",
+    "outputHash": "a90a3ced923a",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.feature": {
+    "text": "आकार",
+    "_sourceHash": "161e54977dc2",
+    "provenance": "machine",
+    "outputHash": "637e95d9f409",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.snapotter": {
+    "text": "कई GB की Docker इमेज, साथ में Postgres और Redis (सिंगल-कंटेनर मोड में एम्बेडेड)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "5bc6014490f4",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.competitor": {
+    "text": "MIT",
+    "_sourceHash": "e5dcffe836b6",
+    "provenance": "machine",
+    "outputHash": "e5dcffe836b6",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.feature": {
+    "text": "लाइसेंस",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "62fd6ed22a1f",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.snapotter": {
+    "text": "AGPLv3, या कमर्शियल लाइसेंस",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "cc0be9bceb76",
+    "stale": false
+  },
   "alt:ilovepdf:breadth": {
     "text": "iLovePDF ऑनलाइन PDF कामों के लिए मज़बूत है। SnapOtter PDF टूल को इमेज, वीडियो, ऑडियो और फ़ाइल टूल के साथ जोड़ता है, ताकि एक ही डिप्लॉयमेंट एक कॉन्ट्रैक्ट, एक स्क्रीन रिकॉर्डिंग और एक पॉडकास्ट एडिट संभाल सके।",
     "_sourceHash": "9d2f9f123b8f",
@@ -1257,6 +1719,195 @@
     "_sourceHash": "c201df2119aa",
     "provenance": "machine",
     "outputHash": "9d07075e2235",
+    "stale": false
+  },
+  "alt:it-tools:breadth": {
+    "text": "कई होमलैब में दोनों चलने चाहिए। IT-Tools एक छोटा स्टैटिक ऐप है, बस एक docker run, और टेक्स्ट-इन, टेक्स्ट-आउट वाले कामों में बढ़िया है। SnapOtter फ़ाइलों के लिए बना कहीं बड़ा इंस्टॉल है: फ़ोटो का आकार बदलना, वीडियो कंप्रेस करना, PDF मर्ज करना, ऑडियो ट्रांसक्राइब करना। समानता कम है, ज़्यादातर QR कोड और JSON, YAML व CSV कन्वर्ज़न में।",
+    "_sourceHash": "269182d4d7d7",
+    "provenance": "machine",
+    "outputHash": "9d95c3d6e641",
+    "stale": false
+  },
+  "alt:it-tools:faqs.0.a": {
+    "text": "नहीं। IT-Tools JWT डिकोड करने या सबनेट निकालने जैसे डेवलपर कामों को कवर करता है, और SnapOtter इसकी कोशिश नहीं करता। अगर आपको यही चाहिए, तो IT-Tools चलाएँ। अगर आप इमेज, वीडियो, ऑडियो या PDF भी प्रोसेस करते हैं, तो उसके बगल में SnapOtter जोड़ें।",
+    "_sourceHash": "6d5577c66d89",
+    "provenance": "machine",
+    "outputHash": "2e9402711eb4",
+    "stale": false
+  },
+  "alt:it-tools:faqs.0.q": {
+    "text": "क्या SnapOtter IT-Tools की जगह ले सकता है?",
+    "_sourceHash": "270356a8df8f",
+    "provenance": "machine",
+    "outputHash": "e70d6124bf34",
+    "stale": false
+  },
+  "alt:it-tools:faqs.1.a": {
+    "text": "इसमें फ़ाइल के काम के लिए ज़रूरी इंजन (Sharp, FFmpeg, LibreOffice, qpdf और वैकल्पिक AI मॉडल) बंडल हैं, साथ में उपयोगकर्ताओं, जॉब और क्यू के लिए Postgres और Redis। IT-Tools स्टैटिक वेब ऐप है, इसलिए इसे इनमें से किसी की ज़रूरत नहीं।",
+    "_sourceHash": "87d6829808f4",
+    "provenance": "machine",
+    "outputHash": "2a51c8bc7fde",
+    "stale": false
+  },
+  "alt:it-tools:faqs.1.q": {
+    "text": "SnapOtter इंस्टॉल करने में इतना बड़ा क्यों है?",
+    "_sourceHash": "b143fc502205",
+    "provenance": "machine",
+    "outputHash": "221de34869d8",
+    "stale": false
+  },
+  "alt:it-tools:h1": {
+    "text": "SnapOtter बनाम IT-Tools",
+    "_sourceHash": "9779fb3989c3",
+    "provenance": "machine",
+    "outputHash": "5dbc8c73e694",
+    "stale": false
+  },
+  "alt:it-tools:intro": {
+    "text": "IT-Tools छोटी डेवलपर यूटिलिटी का GPLv3 संग्रह है: JWT पार्सर, crontab और UUID जनरेटर, सबनेट कैलकुलेटर, हैशिंग, और JSON, YAML व TOML कन्वर्टर। SnapOtter फ़ाइलों पर काम करता है: इमेज, वीडियो, ऑडियो, PDF और दस्तावेज़।",
+    "_sourceHash": "316c50e6fd78",
+    "provenance": "machine",
+    "outputHash": "ffca45301ca0",
+    "stale": false
+  },
+  "alt:it-tools:metaDescription": {
+    "text": "IT-Tools डेवलपर यूटिलिटी का सेल्फ-होस्टेड संग्रह है। SnapOtter इमेज, वीडियो, ऑडियो और PDF के लिए सेल्फ-होस्टेड फ़ाइल टूलकिट है। दोनों में जितना आप सोचेंगे उससे कम समानता है।",
+    "_sourceHash": "fbd2313834f1",
+    "provenance": "machine",
+    "outputHash": "c64c6c3d15bd",
+    "stale": false
+  },
+  "alt:it-tools:pageTitle": {
+    "text": "SnapOtter बनाम IT-Tools: डेवलपर यूटिलिटी या फ़ाइल टूलकिट?",
+    "_sourceHash": "a39f392aa481",
+    "provenance": "machine",
+    "outputHash": "089632144718",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.competitor": {
+    "text": "डेवलपर और IT यूटिलिटी, ज़्यादातर टेक्स्ट-इन और टेक्स्ट-आउट",
+    "_sourceHash": "925e41372530",
+    "provenance": "machine",
+    "outputHash": "a4b16679a5f8",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.feature": {
+    "text": "फ़ोकस",
+    "_sourceHash": "9d3cab2b5efe",
+    "provenance": "machine",
+    "outputHash": "416736540c11",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.snapotter": {
+    "text": "फ़ाइलें: इमेज, वीडियो, ऑडियो, PDF और दस्तावेज़",
+    "_sourceHash": "8407aff74b11",
+    "provenance": "machine",
+    "outputHash": "91aeb55763a6",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.competitor": {
+    "text": "ब्राउज़र में; कंटेनर बना हुआ ऐप परोसने वाला nginx है",
+    "_sourceHash": "b7f62fbcfe37",
+    "provenance": "machine",
+    "outputHash": "2a51ac923807",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.feature": {
+    "text": "काम कहाँ होता है",
+    "_sourceHash": "7d8bba7d93d3",
+    "provenance": "machine",
+    "outputHash": "95cc0e2a354a",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.snapotter": {
+    "text": "जिस सर्वर को आप होस्ट करते हैं उस पर; ब्राउज़र हर फ़ाइल उसे अपलोड करता है",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "ce6304b8c216",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.competitor": {
+    "text": "एक छोटा कंटेनर, कोई डेटाबेस नहीं",
+    "_sourceHash": "f9074a3c939b",
+    "provenance": "machine",
+    "outputHash": "064a4e5e7392",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.feature": {
+    "text": "आकार",
+    "_sourceHash": "161e54977dc2",
+    "provenance": "machine",
+    "outputHash": "637e95d9f409",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.snapotter": {
+    "text": "कई GB की Docker इमेज, साथ में Postgres और Redis (सिंगल-कंटेनर मोड में एम्बेडेड)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "5bc6014490f4",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.competitor": {
+    "text": "इसका फ़ोकस नहीं (इसमें PDF सिग्नेचर चेकर है)",
+    "_sourceHash": "55ffbd203bd6",
+    "provenance": "machine",
+    "outputHash": "79801318894c",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.feature": {
+    "text": "इमेज, वीडियो, ऑडियो और PDF टूल्स",
+    "_sourceHash": "b279f39a1be0",
+    "provenance": "machine",
+    "outputHash": "c18376ac6fb0",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.snapotter": {
+    "text": "पाँच फ़ाइल प्रकारों में 200+ टूल्स",
+    "_sourceHash": "b9d453cd9955",
+    "provenance": "machine",
+    "outputHash": "7995b0ac9eb9",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.competitor": {
+    "text": "सोर्स में Plausible सपोर्ट है, जो तब तक बंद रहता है जब तक बिल्ड उसे चालू न करे",
+    "_sourceHash": "681f2cabf8fd",
+    "provenance": "machine",
+    "outputHash": "575f0703bd0a",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.feature": {
+    "text": "उपयोग एनालिटिक्स",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "62d3ebf92009",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.snapotter": {
+    "text": "Anonymous PostHog analytics और Sentry error रिपोर्ट डिफ़ॉल्ट रूप से चालू हैं; एडमिन इन्हें बंद कर सकता है",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "c816869ebedf",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.competitor": {
+    "text": "GPLv3",
+    "_sourceHash": "1cf89a6524b8",
+    "provenance": "machine",
+    "outputHash": "1cf89a6524b8",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.feature": {
+    "text": "लाइसेंस",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "62fd6ed22a1f",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.snapotter": {
+    "text": "AGPLv3, या कमर्शियल लाइसेंस",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "cc0be9bceb76",
     "stale": false
   },
   "alt:online-convert:breadth": {
@@ -2113,6 +2764,202 @@
     "outputHash": "9d07075e2235",
     "stale": false
   },
+  "alt:squoosh:breadth": {
+    "text": "एक इमेज को निचोड़ने के लिए, जब आप हर कोडेक सेटिंग का असर देखना चाहते हों, Squoosh को हराना मुश्किल है, और कुछ इंस्टॉल भी नहीं करना पड़ता। SnapOtter तब ठीक बैठता है जब आपके पास इमेज का पूरा फ़ोल्डर हो, हर बार वही सेटिंग्स चाहिए हों, या कंप्रेशन को रीसाइज़िंग, मेटाडेटा हटाने और कन्वर्ज़न के साथ पाइपलाइन के एक चरण के रूप में चाहिए हो, जिसे स्क्रिप्ट से REST API के ज़रिए बुलाया जाए।",
+    "_sourceHash": "52be82f6e5c2",
+    "provenance": "machine",
+    "outputHash": "5386fcf337a1",
+    "stale": false
+  },
+  "alt:squoosh:faqs.0.a": {
+    "text": "जब आप एक इमेज को आँख से ट्यून कर रहे हों। Squoosh का अगल-बगल वाला व्यू सबसे छोटी फ़ाइल ढूँढना आसान बनाता है जो फिर भी ठीक दिखे, और यह बिना सेटअप के ब्राउज़र में चलता है।",
+    "_sourceHash": "1f6c2afba009",
+    "provenance": "machine",
+    "outputHash": "ec858afa5880",
+    "stale": false
+  },
+  "alt:squoosh:faqs.0.q": {
+    "text": "मुझे SnapOtter की जगह Squoosh कब इस्तेमाल करना चाहिए?",
+    "_sourceHash": "4923eb16d16b",
+    "provenance": "machine",
+    "outputHash": "64e83e017c42",
+    "stale": false
+  },
+  "alt:squoosh:faqs.1.a": {
+    "text": "हाँ। बैच के लिए एक साथ कई फ़ाइलें डालें, सेटिंग्स को पाइपलाइन के रूप में सेव करें, या स्क्रिप्ट से REST API के ज़रिए compress टूल को कॉल करें।",
+    "_sourceHash": "c1b89cdca0ce",
+    "provenance": "machine",
+    "outputHash": "e0f9d7e064b5",
+    "stale": false
+  },
+  "alt:squoosh:faqs.1.q": {
+    "text": "क्या SnapOtter पूरे फ़ोल्डर को एक ही सेटिंग्स से कंप्रेस कर सकता है?",
+    "_sourceHash": "3b5de2e663eb",
+    "provenance": "machine",
+    "outputHash": "7727247f039e",
+    "stale": false
+  },
+  "alt:squoosh:h1": {
+    "text": "SnapOtter बनाम Squoosh",
+    "_sourceHash": "7d1d7b9d5607",
+    "provenance": "machine",
+    "outputHash": "42126442821c",
+    "stale": false
+  },
+  "alt:squoosh:intro": {
+    "text": "Squoosh, Google Chrome Labs का Apache-2.0 इमेज कंप्रेसर है। यह ब्राउज़र में चलता है और कोडेक सेटिंग्स ट्यून करते समय मूल और कंप्रेस किया नतीजा अगल-बगल दिखाता है। SnapOtter इमेज को सर्वर पर कंप्रेस करता है, 200+ टूल्स में से एक टूल के रूप में।",
+    "_sourceHash": "4181ada5fb54",
+    "provenance": "machine",
+    "outputHash": "54f8becd6ff2",
+    "stale": false
+  },
+  "alt:squoosh:metaDescription": {
+    "text": "Squoosh आपके ब्राउज़र में एक समय में एक इमेज कंप्रेस करता है। SnapOtter आपके होस्ट किए सर्वर पर 200+ टूल्स में से एक के रूप में बैच कंप्रेस करता है। हर एक कब सही है।",
+    "_sourceHash": "607345704653",
+    "provenance": "machine",
+    "outputHash": "7ce484a88248",
+    "stale": false
+  },
+  "alt:squoosh:pageTitle": {
+    "text": "SnapOtter बनाम Squoosh: आपके सर्वर पर बैच इमेज कंप्रेशन",
+    "_sourceHash": "f1428faf4c77",
+    "provenance": "machine",
+    "outputHash": "199b72919f19",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.competitor": {
+    "text": "ब्राउज़र में; इसके README के अनुसार इमेज किसी सर्वर को नहीं भेजी जातीं",
+    "_sourceHash": "d4776e9c40eb",
+    "provenance": "machine",
+    "outputHash": "4e3a71cbec8a",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.feature": {
+    "text": "इमेज कहाँ प्रोसेस होती हैं",
+    "_sourceHash": "a08a94f008df",
+    "provenance": "machine",
+    "outputHash": "14665253e84d",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.snapotter": {
+    "text": "जिस सर्वर को आप होस्ट करते हैं उस पर; ब्राउज़र हर फ़ाइल उसे अपलोड करता है",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "ce6304b8c216",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.competitor": {
+    "text": "कुछ इंस्टॉल करने की ज़रूरत नहीं; squoosh.app को PWA के रूप में भी इंस्टॉल किया जा सकता है",
+    "_sourceHash": "78cd717e19d2",
+    "provenance": "machine",
+    "outputHash": "118acfea41f2",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.feature": {
+    "text": "सेटअप",
+    "_sourceHash": "7013af4c42fe",
+    "provenance": "machine",
+    "outputHash": "d386da2a48d5",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.snapotter": {
+    "text": "कई GB की Docker इमेज, साथ में Postgres और Redis (सिंगल-कंटेनर मोड में एम्बेडेड)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "5bc6014490f4",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.competitor": {
+    "text": "वेब ऐप एक समय में एक इमेज पर काम करता है",
+    "_sourceHash": "53685ed6850d",
+    "provenance": "machine",
+    "outputHash": "df204ef84d43",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.feature": {
+    "text": "बैच",
+    "_sourceHash": "56a8df948f47",
+    "provenance": "machine",
+    "outputHash": "aeb5437bf43a",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.snapotter": {
+    "text": "कई फ़ाइलों पर बैच जॉब और पाइपलाइन",
+    "_sourceHash": "32308b5fdd3e",
+    "provenance": "machine",
+    "outputHash": "a3a10f6cc2c1",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.competitor": {
+    "text": "इमेज कंप्रेशन और रीसाइज़िंग",
+    "_sourceHash": "61661e9b6f31",
+    "provenance": "machine",
+    "outputHash": "c737c2c82b22",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.feature": {
+    "text": "दायरा",
+    "_sourceHash": "b073f6c68ef8",
+    "provenance": "machine",
+    "outputHash": "3669c276f427",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.snapotter": {
+    "text": "कंप्रेशन के साथ 200+ इमेज, वीडियो, ऑडियो, PDF और फ़ाइल टूल्स",
+    "_sourceHash": "f9a5858eadf7",
+    "provenance": "machine",
+    "outputHash": "35c9ecc2be56",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.competitor": {
+    "text": "README के अनुसार squoosh.app Google Analytics का उपयोग करता है",
+    "_sourceHash": "430d0794fe8a",
+    "provenance": "machine",
+    "outputHash": "c4abff001d4a",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.feature": {
+    "text": "उपयोग एनालिटिक्स",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "62d3ebf92009",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.snapotter": {
+    "text": "Anonymous PostHog analytics और Sentry error रिपोर्ट डिफ़ॉल्ट रूप से चालू हैं; एडमिन इन्हें बंद कर सकता है",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "c816869ebedf",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.competitor": {
+    "text": "Apache-2.0",
+    "_sourceHash": "2af71558e438",
+    "provenance": "machine",
+    "outputHash": "2af71558e438",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.feature": {
+    "text": "लाइसेंस",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "62fd6ed22a1f",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.snapotter": {
+    "text": "AGPLv3, या कमर्शियल लाइसेंस",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "cc0be9bceb76",
+    "stale": false
+  },
+  "alt:stirling-pdf:breadth": {
+    "text": "अगर आप सिर्फ़ PDF के साथ काम करते हैं, तो Stirling-PDF बेहतरीन है और PDF में ज़्यादा गहराई तक जाता है, इसमें डेस्कटॉप क्लाइंट और AI असिस्टेंट के लिए बिल्ट-इन MCP सर्वर है जो SnapOtter में नहीं है। अगर आप इमेज का आकार बदलते हैं, वीडियो कन्वर्ट करते हैं, ऑडियो ट्रांसक्राइब करते हैं या फ़ाइलों की बैच प्रोसेसिंग करते हैं, तो SnapOtter यह सब एक ही डिप्लॉयमेंट में संभाल लेता है, कई टूल साथ-साथ चलाने की ज़रूरत नहीं पड़ती।",
+    "_sourceHash": "12c61447a8b5",
+    "provenance": "machine",
+    "outputHash": "a1e861f17068",
+    "stale": false
+  },
   "alt:stirling-pdf:faqs.0.a": {
     "text": "हो सकता है, अगर आप PDF से ज़्यादा के लिए एक ही स्टैक चाहते हैं। SnapOtter का PDF कवरेज व्यापक है, और यह इमेज, वीडियो, ऑडियो तथा फ़ाइल टूल जोड़ता है। सिर्फ़ PDF वाले सेटअप के लिए Stirling-PDF एक ठोस, केंद्रित विकल्प है।",
     "_sourceHash": "fe786c82b18a",
@@ -2127,6 +2974,13 @@
     "outputHash": "1915f8854bc7",
     "stale": false
   },
+  "alt:stirling-pdf:faqs.1.a": {
+    "text": "दोनों सेल्फ-होस्ट किए जा सकते हैं और दोनों के मुफ़्त संस्करण हैं। SnapOtter AGPLv3 है और SSO, ऑडिट लॉगिंग और ऐसे ही नियंत्रणों के लिए एक वैकल्पिक सशुल्क एंटरप्राइज़ टियर जोड़ता है। Stirling-PDF खुद को open-core कहता है और Server प्लान तथा एंटरप्राइज़ फ़ीचर बेचता है; कौन सा हिस्सा कौन सा है, यह उसकी LICENSE में लिखा है।",
+    "_sourceHash": "e8b0b8ea0c50",
+    "provenance": "machine",
+    "outputHash": "b0b3a1c5ea10",
+    "stale": false
+  },
   "alt:stirling-pdf:faqs.1.q": {
     "text": "क्या दोनों मुफ़्त और ओपन सोर्स हैं?",
     "_sourceHash": "4d9f144a07a6",
@@ -2134,11 +2988,39 @@
     "outputHash": "6d1e55dd6107",
     "stale": false
   },
+  "alt:stirling-pdf:faqs.2.a": {
+    "text": "Stirling-PDF में बिल्ट-इन MCP सर्वर आता है। यह डिफ़ॉल्ट रूप से बंद रहता है; एडमिन के चालू करने पर असिस्टेंट /mcp पर OAuth या API कुंजी से जुड़ते हैं और हर कार्रवाई उसी उपयोगकर्ता के रूप में चलती है। SnapOtter में आज कोई MCP सर्वर नहीं है। इसकी REST API हर टूल को कवर करती है, इसलिए HTTP कॉल कर सकने वाला एजेंट इसका उपयोग कर सकता है, पर किसी MCP क्लाइंट में सीधे जोड़ने के लिए कुछ नहीं है।",
+    "_sourceHash": "18bedcefd13c",
+    "provenance": "machine",
+    "outputHash": "86dd49e4e964",
+    "stale": false
+  },
+  "alt:stirling-pdf:faqs.2.q": {
+    "text": "क्या AI असिस्टेंट Stirling-PDF या SnapOtter को चला सकता है?",
+    "_sourceHash": "e7cc330ed2f8",
+    "provenance": "machine",
+    "outputHash": "91b7c4d582d7",
+    "stale": false
+  },
   "alt:stirling-pdf:h1": {
     "text": "SnapOtter बनाम Stirling-PDF",
     "_sourceHash": "7d2d27eb6d3c",
     "provenance": "machine",
     "outputHash": "5783c0283c1c",
+    "stale": false
+  },
+  "alt:stirling-pdf:intro": {
+    "text": "Stirling-PDF और SnapOtter दोनों आपके अपने सर्वर पर चलते हैं, इसलिए दोनों में फ़ाइलें आपके इंफ़्रास्ट्रक्चर पर ही रहती हैं। फ़र्क़ दायरे का है: Stirling-PDF PDF पर केंद्रित है, जबकि SnapOtter पाँचों फ़ाइल प्रकारों को कवर करता है।",
+    "_sourceHash": "501c1c70faa5",
+    "provenance": "machine",
+    "outputHash": "889c49f359b0",
+    "stale": false
+  },
+  "alt:stirling-pdf:metaDescription": {
+    "text": "Stirling-PDF बिल्ट-इन MCP सर्वर वाला एक मज़बूत सेल्फ-होस्टेड PDF प्लेटफ़ॉर्म है। SnapOtter भी PDF संभालता है, साथ में इमेज, वीडियो, ऑडियो और फ़ाइल टूल्स एक ही स्टैक में।",
+    "_sourceHash": "b31f582d949a",
+    "provenance": "machine",
+    "outputHash": "c7c464f3ebd5",
     "stale": false
   },
   "alt:stirling-pdf:pageTitle": {
@@ -2167,6 +3049,13 @@
     "_sourceHash": "85a39ab345d6",
     "provenance": "machine",
     "outputHash": "4a3daa901d0a",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.1.competitor": {
+    "text": "Open-core, इसके README के अनुसार; इसकी LICENSE देखें",
+    "_sourceHash": "4f739cf9c7a5",
+    "provenance": "machine",
+    "outputHash": "e5b6ca11d517",
     "stale": false
   },
   "alt:stirling-pdf:rows.1.feature": {
@@ -2202,6 +3091,13 @@
     "_sourceHash": "147342dd6456",
     "provenance": "machine",
     "outputHash": "48565d5d02bf",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.3.competitor": {
+    "text": "50+ PDF टूल्स",
+    "_sourceHash": "d9406b29bf92",
+    "provenance": "machine",
+    "outputHash": "c56c174cbb88",
     "stale": false
   },
   "alt:stirling-pdf:rows.3.feature": {
@@ -2279,6 +3175,48 @@
     "_sourceHash": "85a39ab345d6",
     "provenance": "machine",
     "outputHash": "4a3daa901d0a",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.competitor": {
+    "text": "बिल्ट-इन, डिफ़ॉल्ट रूप से बंद; एडमिन इसे /mcp पर OAuth या API कुंजी से चालू करता है",
+    "_sourceHash": "a37015ef7d20",
+    "provenance": "machine",
+    "outputHash": "2438ac25d2a5",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.feature": {
+    "text": "AI असिस्टेंट के लिए MCP सर्वर",
+    "_sourceHash": "fcaa92f95dbb",
+    "provenance": "machine",
+    "outputHash": "682efe310ea3",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.snapotter": {
+    "text": "नहीं; AI एजेंट REST API कॉल कर सकते हैं",
+    "_sourceHash": "e8fd403ce65e",
+    "provenance": "machine",
+    "outputHash": "25965d6b0f24",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.competitor": {
+    "text": "सेल्फ-होस्टेड सर्वर, ब्राउज़र UI और डेस्कटॉप क्लाइंट",
+    "_sourceHash": "305431e62872",
+    "provenance": "machine",
+    "outputHash": "a5e6cbe71fa7",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.feature": {
+    "text": "कहाँ चलता है",
+    "_sourceHash": "6cc00d310273",
+    "provenance": "machine",
+    "outputHash": "14850b8e8696",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.snapotter": {
+    "text": "ब्राउज़र UI वाला सेल्फ-होस्टेड सर्वर",
+    "_sourceHash": "a04b86777b9c",
+    "provenance": "machine",
+    "outputHash": "f3111d8e574a",
     "stale": false
   },
   "alt:tinypng:breadth": {
@@ -2713,6 +3651,188 @@
     "_sourceHash": "c201df2119aa",
     "provenance": "machine",
     "outputHash": "9d07075e2235",
+    "stale": false
+  },
+  "alt:vert:breadth": {
+    "text": "अगर काम कन्वर्ज़न का है और आप चाहते हैं कि वह हर व्यक्ति के अपने डिवाइस पर चले, तो VERT चुनें। इसे होस्ट करना हल्का है और इसका इंटरफ़ेस ठीक इसी के लिए बना है। वीडियो अपवाद है: VERT के FAQ के अनुसार वीडियो फ़ाइलें उसके सर्वर पर अपलोड होती हैं, और आप चाहें तो अपना vertd डेमन होस्ट कर सकते हैं। SnapOtter हर जॉब आपके सर्वर पर चलाता है, वीडियो समेत, और कन्वर्ज़न को रीसाइज़िंग, कंप्रेशन, रिडैक्शन, OCR और पाइपलाइन के साथ रखता है।",
+    "_sourceHash": "2b80bdbad2e4",
+    "provenance": "machine",
+    "outputHash": "481521df5a23",
+    "stale": false
+  },
+  "alt:vert:faqs.0.a": {
+    "text": "जब आप मुख्य रूप से फ़ाइलें कन्वर्ट करते हैं और चाहते हैं कि यह उपयोगकर्ता के डिवाइस पर हो। उस एक काम के लिए VERT को सेट करना आसान है, और वीडियो के अलावा किसी भी चीज़ के लिए आपकी फ़ाइलें किसी सर्वर पर जाती ही नहीं।",
+    "_sourceHash": "ebbd5ed6ab94",
+    "provenance": "machine",
+    "outputHash": "26e1b5feb40a",
+    "stale": false
+  },
+  "alt:vert:faqs.0.q": {
+    "text": "मुझे SnapOtter की जगह VERT कब चुनना चाहिए?",
+    "_sourceHash": "3365e8bfe18c",
+    "provenance": "machine",
+    "outputHash": "0fdcc12275fe",
+    "stale": false
+  },
+  "alt:vert:faqs.1.a": {
+    "text": "हाँ। SnapOtter में सब कुछ आपके होस्ट किए सर्वर पर चलता है, वीडियो समेत, इसलिए चलाने के लिए कोई अलग डेमन नहीं है। दूसरा पहलू यह है कि हर फ़ाइल पहले उसी सर्वर पर अपलोड होती है।",
+    "_sourceHash": "2c41ca02279d",
+    "provenance": "machine",
+    "outputHash": "d3b51feb57f0",
+    "stale": false
+  },
+  "alt:vert:faqs.1.q": {
+    "text": "क्या SnapOtter वीडियो भी सर्वर पर कन्वर्ट करता है?",
+    "_sourceHash": "3ad713dcdc41",
+    "provenance": "machine",
+    "outputHash": "06b75c11b54b",
+    "stale": false
+  },
+  "alt:vert:faqs.2.a": {
+    "text": "हाँ, डिफ़ॉल्ट रूप से। Anonymous PostHog product analytics और Sentry error रिपोर्ट तब तक चालू रहती हैं जब तक एडमिन उन्हें Settings > System > Privacy में बंद न कर दे। फ़ाइल के नाम, फ़ाइल की सामग्री और निकाला गया टेक्स्ट कभी नहीं भेजा जाता।",
+    "_sourceHash": "4f0988a3a434",
+    "provenance": "machine",
+    "outputHash": "e65428002d9b",
+    "stale": false
+  },
+  "alt:vert:faqs.2.q": {
+    "text": "क्या SnapOtter उपयोग का डेटा इकट्ठा करता है?",
+    "_sourceHash": "ccc633f3cd9f",
+    "provenance": "machine",
+    "outputHash": "58935ec59ccb",
+    "stale": false
+  },
+  "alt:vert:h1": {
+    "text": "SnapOtter बनाम VERT",
+    "_sourceHash": "7f76dba478f2",
+    "provenance": "machine",
+    "outputHash": "d8c82c5598b8",
+    "stale": false
+  },
+  "alt:vert:intro": {
+    "text": "VERT एक AGPLv3 फ़ाइल कन्वर्टर है जो ज़्यादातर कन्वर्ज़न ब्राउज़र में WebAssembly से चलाता है। SnapOtter एक AGPLv3 सर्वर ऐप है: यह आपके अपने हार्डवेयर पर कन्वर्ट करता है, और फिर आगे कंप्रेशन, एडिटिंग, OCR और ट्रांसक्रिप्शन तक जाता है।",
+    "_sourceHash": "97c1377a0cf9",
+    "provenance": "machine",
+    "outputHash": "10fe59b4b945",
+    "stale": false
+  },
+  "alt:vert:metaDescription": {
+    "text": "VERT 250+ फ़ाइल फ़ॉर्मेट कन्वर्ट करता है, ज़्यादातर आपके ब्राउज़र में। SnapOtter आपके होस्ट किए सर्वर पर कन्वर्ट करता है, फिर 200+ टूल्स में कंप्रेशन, एडिटिंग, OCR और ट्रांसक्रिप्शन भी जोड़ता है।",
+    "_sourceHash": "3858ca52bdcc",
+    "provenance": "machine",
+    "outputHash": "693a6e17bb27",
+    "stale": false
+  },
+  "alt:vert:pageTitle": {
+    "text": "SnapOtter बनाम VERT: सेल्फ-होस्टेड फ़ाइल कन्वर्ज़न की तुलना",
+    "_sourceHash": "421c3ebecd9c",
+    "provenance": "machine",
+    "outputHash": "a327bb94f321",
+    "stale": false
+  },
+  "alt:vert:rows.0.competitor": {
+    "text": "इमेज, ऑडियो और दस्तावेज़ों के लिए ब्राउज़र में; इसके FAQ के अनुसार वीडियो इसके सर्वर पर, या आपके होस्ट किए vertd डेमन पर अपलोड होता है",
+    "_sourceHash": "ccc1a3473b95",
+    "provenance": "machine",
+    "outputHash": "00833ef2545d",
+    "stale": false
+  },
+  "alt:vert:rows.0.feature": {
+    "text": "फ़ाइलें कहाँ प्रोसेस होती हैं",
+    "_sourceHash": "5da595bd93fd",
+    "provenance": "machine",
+    "outputHash": "4b22f8d44bdc",
+    "stale": false
+  },
+  "alt:vert:rows.0.snapotter": {
+    "text": "जिस सर्वर को आप होस्ट करते हैं उस पर; ब्राउज़र हर फ़ाइल उसे अपलोड करता है",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "ce6304b8c216",
+    "stale": false
+  },
+  "alt:vert:rows.1.competitor": {
+    "text": "250+ फ़ॉर्मेट में कन्वर्ज़न",
+    "_sourceHash": "249f8737655f",
+    "provenance": "machine",
+    "outputHash": "03359d4f0402",
+    "stale": false
+  },
+  "alt:vert:rows.1.feature": {
+    "text": "दायरा",
+    "_sourceHash": "b073f6c68ef8",
+    "provenance": "machine",
+    "outputHash": "3669c276f427",
+    "stale": false
+  },
+  "alt:vert:rows.1.snapotter": {
+    "text": "कन्वर्ज़न के साथ कंप्रेशन, एडिटिंग, OCR और ट्रांसक्रिप्शन (200+ टूल्स)",
+    "_sourceHash": "90d4cc2a885f",
+    "provenance": "machine",
+    "outputHash": "9d196e5fd793",
+    "stale": false
+  },
+  "alt:vert:rows.2.competitor": {
+    "text": "Docker से या सोर्स से बनने वाला वेब ऐप; सेटिंग्स बिल्ड के समय ही तय हो जाती हैं",
+    "_sourceHash": "42e2c0c13edc",
+    "provenance": "machine",
+    "outputHash": "d5dd66a5b637",
+    "stale": false
+  },
+  "alt:vert:rows.2.feature": {
+    "text": "होस्टिंग",
+    "_sourceHash": "b4ec9bba800b",
+    "provenance": "machine",
+    "outputHash": "e4b710aa3812",
+    "stale": false
+  },
+  "alt:vert:rows.2.snapotter": {
+    "text": "कई GB की Docker इमेज, साथ में Postgres और Redis (सिंगल-कंटेनर मोड में एम्बेडेड)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "5bc6014490f4",
+    "stale": false
+  },
+  "alt:vert:rows.3.competitor": {
+    "text": "vert.sh पर Plausible, Settings में opt-out के साथ; एक बिल्ड फ़्लैग सभी बाहरी अनुरोध रोक देता है",
+    "_sourceHash": "fb3032fa2471",
+    "provenance": "machine",
+    "outputHash": "dc84be9f544b",
+    "stale": false
+  },
+  "alt:vert:rows.3.feature": {
+    "text": "उपयोग एनालिटिक्स",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "62d3ebf92009",
+    "stale": false
+  },
+  "alt:vert:rows.3.snapotter": {
+    "text": "Anonymous PostHog analytics और Sentry error रिपोर्ट डिफ़ॉल्ट रूप से चालू हैं; एडमिन इन्हें बंद कर सकता है",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "c816869ebedf",
+    "stale": false
+  },
+  "alt:vert:rows.4.competitor": {
+    "text": "AGPLv3",
+    "_sourceHash": "46747c24cf1f",
+    "provenance": "machine",
+    "outputHash": "46747c24cf1f",
+    "stale": false
+  },
+  "alt:vert:rows.4.feature": {
+    "text": "लाइसेंस",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "62fd6ed22a1f",
+    "stale": false
+  },
+  "alt:vert:rows.4.snapotter": {
+    "text": "AGPLv3, या कमर्शियल लाइसेंस",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "cc0be9bceb76",
     "stale": false
   }
 }

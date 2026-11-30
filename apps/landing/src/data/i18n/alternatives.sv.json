@@ -209,6 +209,230 @@
     "outputHash": "43b6123b70ef",
     "stale": false
   },
+  "alt:bentopdf:breadth": {
+    "text": "Om PDF är hela uppgiften och du vill att bearbetningen ska stanna på varje persons enhet, välj BentoPDF. Det är mycket lättare att hosta, eftersom det bara är statiska filer, och dess integritetsstory är enklare än vår. SnapOtter förtjänar sin tyngre installation när PDF bara är en del av arbetet: samma server hanterar bild, video, ljud och filkonvertering, tar emot jobb via ett REST-API och kör långa OCR- eller kodningsjobb på serverhårdvara i stället för i en webbläsarflik.",
+    "_sourceHash": "96d16c73ae81",
+    "provenance": "machine",
+    "outputHash": "e33cd4c9674f",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.0.a": {
+    "text": "När du bara behöver PDF-verktyg och vill att filer bearbetas på varje användares egen enhet. BentoPDF är statiska filer, så du kan hosta det nästan var som helst, och inget kräver en databas eller en jobbkö.",
+    "_sourceHash": "f3c10baa1404",
+    "provenance": "machine",
+    "outputHash": "7462a9db32ec",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.0.q": {
+    "text": "När bör jag välja BentoPDF i stället för SnapOtter?",
+    "_sourceHash": "36fd3311ac66",
+    "provenance": "machine",
+    "outputHash": "fc78aaf69d13",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.1.a": {
+    "text": "Nej. SnapOtter är en serverapp. Webbläsaren laddar upp varje fil till din SnapOtter-server, som gör jobbet och skickar tillbaka resultatet. Hosta den i ditt eget nätverk så stannar filerna i det nätverket, men de lämnar användarens enhet.",
+    "_sourceHash": "3bf18d09751e",
+    "provenance": "machine",
+    "outputHash": "4f6e551cc5e5",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.1.q": {
+    "text": "Bearbetar SnapOtter PDF-filer i webbläsaren som BentoPDF?",
+    "_sourceHash": "c3d5c7cebab3",
+    "provenance": "machine",
+    "outputHash": "eb723123dcc3",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.2.a": {
+    "text": "Ja, som standard. Anonym produktanalys från PostHog och felrapporter från Sentry är på tills en administratör stänger av dem under Settings > System > Privacy. Filnamn, filinnehåll och extraherad text skickas aldrig.",
+    "_sourceHash": "4f0988a3a434",
+    "provenance": "machine",
+    "outputHash": "c6f115b8fa1f",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.2.q": {
+    "text": "Samlar SnapOtter in användningsdata?",
+    "_sourceHash": "ccc633f3cd9f",
+    "provenance": "machine",
+    "outputHash": "9564749e5ce0",
+    "stale": false
+  },
+  "alt:bentopdf:h1": {
+    "text": "SnapOtter kontra BentoPDF",
+    "_sourceHash": "5286d8ac7644",
+    "provenance": "machine",
+    "outputHash": "1d0f486df1c9",
+    "stale": false
+  },
+  "alt:bentopdf:intro": {
+    "text": "BentoPDF och SnapOtter har båda AGPLv3 och kan båda självhostas, men de gör jobbet på olika ställen. BentoPDF bearbetar PDF-filer i webbläsaren med WebAssembly, så filen stannar på enheten som öppnade den. SnapOtter laddar upp filer till en server du driver och bearbetar dem där.",
+    "_sourceHash": "66b5c0d0a43f",
+    "provenance": "machine",
+    "outputHash": "ecb0be4c33af",
+    "stale": false
+  },
+  "alt:bentopdf:metaDescription": {
+    "text": "BentoPDF kör över 50 PDF-verktyg i din webbläsare. SnapOtter kör över 200 verktyg för PDF, bild, video, ljud och filer på en server du själv hostar. Vilket som passar, ärligt talat.",
+    "_sourceHash": "7fc7b4e646ce",
+    "provenance": "machine",
+    "outputHash": "a355aeed92fc",
+    "stale": false
+  },
+  "alt:bentopdf:pageTitle": {
+    "text": "SnapOtter kontra BentoPDF: PDF-verktyg på servern eller i webbläsaren",
+    "_sourceHash": "6fdf8eafacb5",
+    "provenance": "machine",
+    "outputHash": "b710dd42af17",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.competitor": {
+    "text": "I webbläsaren, med WebAssembly; ingen bearbetning på serversidan",
+    "_sourceHash": "9b87cadc3d82",
+    "provenance": "machine",
+    "outputHash": "4fc751eb2b65",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.feature": {
+    "text": "Var filer bearbetas",
+    "_sourceHash": "5da595bd93fd",
+    "provenance": "machine",
+    "outputHash": "e2a696ed4e72",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.snapotter": {
+    "text": "På servern du hostar; webbläsaren laddar upp varje fil till den",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "f843b7cade9b",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.competitor": {
+    "text": "Statiska filer på valfri webbserver, eller dess bentopdf-simple-avbild",
+    "_sourceHash": "9f13f9e0ea6b",
+    "provenance": "machine",
+    "outputHash": "d32feae81803",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.feature": {
+    "text": "Hosting",
+    "_sourceHash": "b4ec9bba800b",
+    "provenance": "machine",
+    "outputHash": "b4ec9bba800b",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.snapotter": {
+    "text": "Docker-avbild på flera GB, plus Postgres och Redis (inbäddade i enbehållarläge)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "0b519a5a493f",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.competitor": {
+    "text": "PDF (över 50 verktyg)",
+    "_sourceHash": "5ce9e8aa99db",
+    "provenance": "machine",
+    "outputHash": "2c654fe97b4f",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.feature": {
+    "text": "Filtyper",
+    "_sourceHash": "696bc9a7b5d8",
+    "provenance": "machine",
+    "outputHash": "a73673001d84",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.snapotter": {
+    "text": "PDF, bild, video, ljud och filer (över 200 verktyg)",
+    "_sourceHash": "43fa59bb4c17",
+    "provenance": "machine",
+    "outputHash": "d11df811dd27",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.competitor": {
+    "text": "Visuell arbetsflödesbyggare i webbläsaren; ingen server, alltså inget server-API",
+    "_sourceHash": "cbbcbe08ef5b",
+    "provenance": "machine",
+    "outputHash": "d2adeae07cf2",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.feature": {
+    "text": "Automatisering",
+    "_sourceHash": "d909750b1bbb",
+    "provenance": "machine",
+    "outputHash": "8efedca1b9cc",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.snapotter": {
+    "text": "REST-API för varje verktyg, plus pipelines och batchjobb",
+    "_sourceHash": "ea5dbc2dad3b",
+    "provenance": "machine",
+    "outputHash": "a4776ab65107",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.competitor": {
+    "text": "Stöds; WASM-moduler läses som standard från jsDelivr, och ett air-gap-skript paketerar dem",
+    "_sourceHash": "760079e1f252",
+    "provenance": "machine",
+    "outputHash": "3cc77d202215",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.feature": {
+    "text": "Användning offline",
+    "_sourceHash": "cfc5a3ed86ae",
+    "provenance": "machine",
+    "outputHash": "ddc466bb15a6",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.snapotter": {
+    "text": "Fungerar offline när avbilden och eventuella AI-paket finns på servern",
+    "_sourceHash": "b3d12fffa354",
+    "provenance": "machine",
+    "outputHash": "a87a5c41b459",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.competitor": {
+    "text": "Dess README listar ett nätverksanrop som inte rör PDF, ett antal GitHub-stjärnor, som en byggflagga tar bort",
+    "_sourceHash": "6d623895b26c",
+    "provenance": "machine",
+    "outputHash": "729ff815bd98",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.feature": {
+    "text": "Användningsanalys",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "ad1fa8c85988",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.snapotter": {
+    "text": "Anonym PostHog-analys och Sentry-felrapporter är på som standard; en administratör kan stänga av dem",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "b0089d3b4a52",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.competitor": {
+    "text": "AGPLv3, eller en kommersiell livstidslicens för 79 USD",
+    "_sourceHash": "74ab516f0278",
+    "provenance": "machine",
+    "outputHash": "4aaa62030d32",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.feature": {
+    "text": "Licens",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "8a81b7338d6c",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.snapotter": {
+    "text": "AGPLv3, eller en kommersiell licens",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "79cc3a60f899",
+    "stale": false
+  },
   "alt:cloudconvert:breadth": {
     "text": "CloudConvert är brett och API-vänligt för konvertering. SnapOtter konverterar mellan format för bild, video, ljud, PDF och filer, och lägger sedan till komprimering, redigering, OCR, transkribering och lokala pipelines.",
     "_sourceHash": "0c13071698b7",
@@ -1049,6 +1273,244 @@
     "outputHash": "43b6123b70ef",
     "stale": false
   },
+  "alt:gotenberg:breadth": {
+    "text": "Om du är utvecklare och genererar fakturor eller rapporter från HTML i din egen produkt, använd Gotenberg. Det är vad det är byggt för, med PDF/A- och PDF/UA-åtgärder, signering och formulärifyllning i samma förfrågan. SnapOtter passar team lika väl som skript: ett webbgränssnitt för människor, ett API för automatisering, samt verktyg för bild, video och ljud som Gotenberg inte täcker.",
+    "_sourceHash": "1d55dbdd3cad",
+    "provenance": "machine",
+    "outputHash": "833bd2118926",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.0.a": {
+    "text": "När PDF-generering sker inuti ditt eget program och ingen behöver ett gränssnitt. Gotenbergs API är byggt för just det, dess stöd för PDF/A och PDF/UA går längre än SnapOtters, och MIT-licensen är enklare att bädda in i en produkt med stängd källkod.",
+    "_sourceHash": "26631906b5e2",
+    "provenance": "machine",
+    "outputHash": "45853b9e9220",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.0.q": {
+    "text": "När bör jag välja Gotenberg i stället för SnapOtter?",
+    "_sourceHash": "81f204f61379",
+    "provenance": "machine",
+    "outputHash": "9103ac8feb2c",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.1.a": {
+    "text": "Ja. Varje verktyg har en REST-slutpunkt, autentiserad med en API-nyckel. Långa jobb returnerar ett jobb-id och strömmar förloppet, så det passar batcharbete, även om det inte är en direkt ersättare för Gotenbergs rutter.",
+    "_sourceHash": "9761aa70545d",
+    "provenance": "machine",
+    "outputHash": "72c80863335f",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.1.q": {
+    "text": "Kan jag anropa SnapOtter från kod på samma sätt som Gotenberg?",
+    "_sourceHash": "562298c7d1af",
+    "provenance": "machine",
+    "outputHash": "62d572a4e8e6",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.2.a": {
+    "text": "Anonym produktanalys från PostHog och felrapporter från Sentry är på som standard, och en administratör kan stänga av dem under Settings > System > Privacy. Filnamn, filinnehåll och extraherad text skickas aldrig. Dina filer går bara till den SnapOtter-server du hostar.",
+    "_sourceHash": "9914d66402dc",
+    "provenance": "machine",
+    "outputHash": "5f488d8387e6",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.2.q": {
+    "text": "Skickar SnapOtter något ut från mitt nätverk?",
+    "_sourceHash": "6aeaaeeb18b6",
+    "provenance": "machine",
+    "outputHash": "10a658413b1d",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.3.a": {
+    "text": "Om du ändrar SnapOtter och låter andra använda det över ett nätverk ber AGPLv3 dig dela ändringarna. En kommersiell licens finns för team som inte kan det.",
+    "_sourceHash": "f3c5a82b9b5d",
+    "provenance": "machine",
+    "outputHash": "4decf018a6ba",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.3.q": {
+    "text": "Vad innebär AGPLv3-licensen om jag bygger vidare på SnapOtter?",
+    "_sourceHash": "f414c71063af",
+    "provenance": "machine",
+    "outputHash": "3ef21d72fb67",
+    "stale": false
+  },
+  "alt:gotenberg:h1": {
+    "text": "SnapOtter kontra Gotenberg",
+    "_sourceHash": "23e7bbed6456",
+    "provenance": "machine",
+    "outputHash": "fa86ee7391e6",
+    "stale": false
+  },
+  "alt:gotenberg:intro": {
+    "text": "Gotenberg är ett Docker-API för PDF med MIT-licens: skicka HTML, en URL, Markdown eller en Office-fil och få en PDF tillbaka, renderad av Chromium och LibreOffice. Det har inget användargränssnitt. SnapOtter är en webbapp med ett REST-API över mer än 200 verktyg.",
+    "_sourceHash": "8d2b548369f0",
+    "provenance": "machine",
+    "outputHash": "074f5502b407",
+    "stale": false
+  },
+  "alt:gotenberg:metaDescription": {
+    "text": "Gotenberg är ett Docker-API som gör om HTML, URL:er och Office-filer till PDF. SnapOtter är en självhostad webbapp och ett API med över 200 filverktyg. Vilket som passar din stack.",
+    "_sourceHash": "992dd0760a40",
+    "provenance": "machine",
+    "outputHash": "ad06fb41dfe9",
+    "stale": false
+  },
+  "alt:gotenberg:pageTitle": {
+    "text": "SnapOtter kontra Gotenberg: API för PDF-konvertering jämfört",
+    "_sourceHash": "8650e14333f9",
+    "provenance": "machine",
+    "outputHash": "d03a038adc55",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.competitor": {
+    "text": "Endast HTTP-API: multipart/form-data in, PDF ut",
+    "_sourceHash": "4900cb477832",
+    "provenance": "machine",
+    "outputHash": "94590ac0799e",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.feature": {
+    "text": "Gränssnitt",
+    "_sourceHash": "c26b3ed4ce70",
+    "provenance": "machine",
+    "outputHash": "ee459cd860cf",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.snapotter": {
+    "text": "Webbapp plus REST-API",
+    "_sourceHash": "8843ed7c4f4b",
+    "provenance": "machine",
+    "outputHash": "f7c8b7dee8b1",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.competitor": {
+    "text": "HTML, URL:er och Markdown via headless Chromium",
+    "_sourceHash": "681875621377",
+    "provenance": "machine",
+    "outputHash": "4547aae6e814",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.feature": {
+    "text": "HTML till PDF",
+    "_sourceHash": "e03b0e6dda95",
+    "provenance": "machine",
+    "outputHash": "2cb82bf58bc4",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.snapotter": {
+    "text": "HTML- och Markdown-filer; HTML läser inga fjärrresurser",
+    "_sourceHash": "119a57fe0db5",
+    "provenance": "machine",
+    "outputHash": "0eec2ef32a8e",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.competitor": {
+    "text": "Över 100 format via LibreOffice",
+    "_sourceHash": "a94acdad427b",
+    "provenance": "machine",
+    "outputHash": "b3fb6341e1c6",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.feature": {
+    "text": "Office till PDF",
+    "_sourceHash": "1040ec5baf20",
+    "provenance": "machine",
+    "outputHash": "08dbc77b5d06",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.snapotter": {
+    "text": "Word, Excel och PowerPoint via LibreOffice",
+    "_sourceHash": "4ba08256f3fb",
+    "provenance": "machine",
+    "outputHash": "81370a559a45",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.competitor": {
+    "text": "Validering och åtgärder för PDF/A och PDF/UA, Factur-X inräknat",
+    "_sourceHash": "2f4dd1c2b680",
+    "provenance": "machine",
+    "outputHash": "b350f8628e71",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.feature": {
+    "text": "PDF-standarder",
+    "_sourceHash": "31261152a12c",
+    "provenance": "machine",
+    "outputHash": "d694f920ec72",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.snapotter": {
+    "text": "Konvertering till PDF/A-2",
+    "_sourceHash": "b43c7c86da32",
+    "provenance": "machine",
+    "outputHash": "80d44e175a47",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.competitor": {
+    "text": "Skärmbilder av sidor och URL:er; i övrigt inriktat på PDF",
+    "_sourceHash": "26c3b7b20e3d",
+    "provenance": "machine",
+    "outputHash": "5ffa96408240",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.feature": {
+    "text": "Bortom PDF",
+    "_sourceHash": "5a94a67ae0b8",
+    "provenance": "machine",
+    "outputHash": "92872aa2963c",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.snapotter": {
+    "text": "Verktyg för bild, video, ljud och filer",
+    "_sourceHash": "7e5d44faeb68",
+    "provenance": "machine",
+    "outputHash": "404e0e24b952",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.competitor": {
+    "text": "En container: docker run gotenberg/gotenberg:9",
+    "_sourceHash": "87ba46b4afec",
+    "provenance": "machine",
+    "outputHash": "c0dddd8625a0",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.feature": {
+    "text": "Storlek",
+    "_sourceHash": "161e54977dc2",
+    "provenance": "machine",
+    "outputHash": "72d8289b1233",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.snapotter": {
+    "text": "Docker-avbild på flera GB, plus Postgres och Redis (inbäddade i enbehållarläge)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "0b519a5a493f",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.competitor": {
+    "text": "MIT",
+    "_sourceHash": "e5dcffe836b6",
+    "provenance": "machine",
+    "outputHash": "e5dcffe836b6",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.feature": {
+    "text": "Licens",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "8a81b7338d6c",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.snapotter": {
+    "text": "AGPLv3, eller en kommersiell licens",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "79cc3a60f899",
+    "stale": false
+  },
   "alt:ilovepdf:breadth": {
     "text": "iLovePDF är starkt för online-PDF-uppgifter. SnapOtter kombinerar PDF-verktyg med verktyg för bild, video, ljud och filer, så att samma installation hanterar ett avtal, en skärminspelning och en poddredigering.",
     "_sourceHash": "9d2f9f123b8f",
@@ -1257,6 +1719,195 @@
     "_sourceHash": "c201df2119aa",
     "provenance": "machine",
     "outputHash": "43b6123b70ef",
+    "stale": false
+  },
+  "alt:it-tools:breadth": {
+    "text": "Många homelabs bör köra båda. IT-Tools är en liten statisk app, ett enda docker run, och utmärkt på jobb där text går in och text kommer ut. SnapOtter är en mycket större installation riktad mot filer: ändra storlek på foton, komprimera video, slå ihop PDF-filer, transkribera ljud. Överlappningen är liten, mest QR-koder och konvertering mellan JSON, YAML och CSV.",
+    "_sourceHash": "269182d4d7d7",
+    "provenance": "machine",
+    "outputHash": "3830fe83848b",
+    "stale": false
+  },
+  "alt:it-tools:faqs.0.a": {
+    "text": "Nej. IT-Tools täcker utvecklarsysslor som att avkoda en JWT eller räkna ut ett subnät, och det försöker SnapOtter inte göra. Om det är vad du behöver, kör IT-Tools. Om du också bearbetar bilder, video, ljud eller PDF-filer, lägg till SnapOtter bredvid.",
+    "_sourceHash": "6d5577c66d89",
+    "provenance": "machine",
+    "outputHash": "3931500d1cec",
+    "stale": false
+  },
+  "alt:it-tools:faqs.0.q": {
+    "text": "Ersätter SnapOtter IT-Tools?",
+    "_sourceHash": "270356a8df8f",
+    "provenance": "machine",
+    "outputHash": "4e8b17954249",
+    "stale": false
+  },
+  "alt:it-tools:faqs.1.a": {
+    "text": "Det paketerar de motorer som filarbete kräver (Sharp, FFmpeg, LibreOffice, qpdf och valfria AI-modeller), plus Postgres och Redis för användare, jobb och köer. IT-Tools är en statisk webbapp, så den behöver inget av det.",
+    "_sourceHash": "87d6829808f4",
+    "provenance": "machine",
+    "outputHash": "e2898e85273a",
+    "stale": false
+  },
+  "alt:it-tools:faqs.1.q": {
+    "text": "Varför är SnapOtter så mycket större att installera?",
+    "_sourceHash": "b143fc502205",
+    "provenance": "machine",
+    "outputHash": "3902fd9be6cd",
+    "stale": false
+  },
+  "alt:it-tools:h1": {
+    "text": "SnapOtter kontra IT-Tools",
+    "_sourceHash": "9779fb3989c3",
+    "provenance": "machine",
+    "outputHash": "0d9541b70fae",
+    "stale": false
+  },
+  "alt:it-tools:intro": {
+    "text": "IT-Tools är en samling små utvecklarverktyg med GPLv3: en JWT-tolkare, generatorer för crontab och UUID, subnätskalkylatorer, hashning samt konverterare för JSON, YAML och TOML. SnapOtter arbetar med filer: bilder, video, ljud, PDF och dokument.",
+    "_sourceHash": "316c50e6fd78",
+    "provenance": "machine",
+    "outputHash": "59094624fc96",
+    "stale": false
+  },
+  "alt:it-tools:metaDescription": {
+    "text": "IT-Tools är en självhostad samling utvecklarverktyg. SnapOtter är en självhostad filverktygslåda för bild, video, ljud och PDF. De överlappar mindre än du tror.",
+    "_sourceHash": "fbd2313834f1",
+    "provenance": "machine",
+    "outputHash": "87411c9c246b",
+    "stale": false
+  },
+  "alt:it-tools:pageTitle": {
+    "text": "SnapOtter kontra IT-Tools: Utvecklarverktyg eller filverktygslåda?",
+    "_sourceHash": "a39f392aa481",
+    "provenance": "machine",
+    "outputHash": "513c0ff3bbb0",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.competitor": {
+    "text": "Utvecklar- och IT-verktyg, mestadels text in och text ut",
+    "_sourceHash": "925e41372530",
+    "provenance": "machine",
+    "outputHash": "ee3b9918b9ae",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.feature": {
+    "text": "Fokus",
+    "_sourceHash": "9d3cab2b5efe",
+    "provenance": "machine",
+    "outputHash": "8f737c05a153",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.snapotter": {
+    "text": "Filer: bild, video, ljud, PDF och dokument",
+    "_sourceHash": "8407aff74b11",
+    "provenance": "machine",
+    "outputHash": "78b3a8f7cbe0",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.competitor": {
+    "text": "I webbläsaren; containern är nginx som serverar den byggda appen",
+    "_sourceHash": "b7f62fbcfe37",
+    "provenance": "machine",
+    "outputHash": "5e8a78fb21ae",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.feature": {
+    "text": "Var arbetet sker",
+    "_sourceHash": "7d8bba7d93d3",
+    "provenance": "machine",
+    "outputHash": "950898817abd",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.snapotter": {
+    "text": "På servern du hostar; webbläsaren laddar upp varje fil till den",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "f843b7cade9b",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.competitor": {
+    "text": "En liten container, ingen databas",
+    "_sourceHash": "f9074a3c939b",
+    "provenance": "machine",
+    "outputHash": "522cc9d413f6",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.feature": {
+    "text": "Storlek",
+    "_sourceHash": "161e54977dc2",
+    "provenance": "machine",
+    "outputHash": "72d8289b1233",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.snapotter": {
+    "text": "Docker-avbild på flera GB, plus Postgres och Redis (inbäddade i enbehållarläge)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "0b519a5a493f",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.competitor": {
+    "text": "Inte dess fokus (den har en kontroll av PDF-signaturer)",
+    "_sourceHash": "55ffbd203bd6",
+    "provenance": "machine",
+    "outputHash": "d19ab95e53ee",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.feature": {
+    "text": "Verktyg för bild, video, ljud och PDF",
+    "_sourceHash": "b279f39a1be0",
+    "provenance": "machine",
+    "outputHash": "71ac51a7a97a",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.snapotter": {
+    "text": "Över 200 verktyg för fem filtyper",
+    "_sourceHash": "b9d453cd9955",
+    "provenance": "machine",
+    "outputHash": "bc6419cce1f0",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.competitor": {
+    "text": "Stöd för Plausible i källkoden, av om inte bygget aktiverar det",
+    "_sourceHash": "681f2cabf8fd",
+    "provenance": "machine",
+    "outputHash": "601bd321ff03",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.feature": {
+    "text": "Användningsanalys",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "ad1fa8c85988",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.snapotter": {
+    "text": "Anonym PostHog-analys och Sentry-felrapporter är på som standard; en administratör kan stänga av dem",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "b0089d3b4a52",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.competitor": {
+    "text": "GPLv3",
+    "_sourceHash": "1cf89a6524b8",
+    "provenance": "machine",
+    "outputHash": "1cf89a6524b8",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.feature": {
+    "text": "Licens",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "8a81b7338d6c",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.snapotter": {
+    "text": "AGPLv3, eller en kommersiell licens",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "79cc3a60f899",
     "stale": false
   },
   "alt:online-convert:breadth": {
@@ -2113,6 +2764,202 @@
     "outputHash": "43b6123b70ef",
     "stale": false
   },
+  "alt:squoosh:breadth": {
+    "text": "För att pressa ihop en enda bild medan du ser hur varje codec-inställning ändrar resultatet är Squoosh svår att slå, och det finns inget att installera. SnapOtter passar när du har en mapp med bilder, vill ha samma inställningar varje gång, eller behöver komprimering som ett steg i en pipeline bredvid storleksändring, borttagning av metadata och konvertering, anropad från ett skript via REST-API:t.",
+    "_sourceHash": "52be82f6e5c2",
+    "provenance": "machine",
+    "outputHash": "1f3bfb135f81",
+    "stale": false
+  },
+  "alt:squoosh:faqs.0.a": {
+    "text": "När du justerar en enda bild efter ögonmått. Squooshs vy sida vid sida gör det enkelt att hitta den minsta fil som fortfarande ser rätt ut, och den körs i webbläsaren utan någon uppsättning.",
+    "_sourceHash": "1f6c2afba009",
+    "provenance": "machine",
+    "outputHash": "dd87e606115d",
+    "stale": false
+  },
+  "alt:squoosh:faqs.0.q": {
+    "text": "När bör jag använda Squoosh i stället för SnapOtter?",
+    "_sourceHash": "4923eb16d16b",
+    "provenance": "machine",
+    "outputHash": "9b9c3cafb1ad",
+    "stale": false
+  },
+  "alt:squoosh:faqs.1.a": {
+    "text": "Ja. Släpp in många filer på en gång för en batch, spara inställningarna som en pipeline, eller anropa komprimeringsverktyget via REST-API:t från ett skript.",
+    "_sourceHash": "c1b89cdca0ce",
+    "provenance": "machine",
+    "outputHash": "7907bf1ba150",
+    "stale": false
+  },
+  "alt:squoosh:faqs.1.q": {
+    "text": "Kan SnapOtter komprimera en hel mapp med samma inställningar?",
+    "_sourceHash": "3b5de2e663eb",
+    "provenance": "machine",
+    "outputHash": "52b901e943b8",
+    "stale": false
+  },
+  "alt:squoosh:h1": {
+    "text": "SnapOtter kontra Squoosh",
+    "_sourceHash": "7d1d7b9d5607",
+    "provenance": "machine",
+    "outputHash": "17e8aada800c",
+    "stale": false
+  },
+  "alt:squoosh:intro": {
+    "text": "Squoosh är Google Chrome Labs bildkomprimerare med Apache-2.0. Den körs i webbläsaren och visar originalet och det komprimerade resultatet sida vid sida medan du justerar codec-inställningar. SnapOtter komprimerar bilder på en server, som ett verktyg bland över 200.",
+    "_sourceHash": "4181ada5fb54",
+    "provenance": "machine",
+    "outputHash": "74334414e7e2",
+    "stale": false
+  },
+  "alt:squoosh:metaDescription": {
+    "text": "Squoosh komprimerar en bild i taget i din webbläsare. SnapOtter komprimerar batcher på en server du hostar, som ett av över 200 verktyg. När var och en passar.",
+    "_sourceHash": "607345704653",
+    "provenance": "machine",
+    "outputHash": "6186c71329be",
+    "stale": false
+  },
+  "alt:squoosh:pageTitle": {
+    "text": "SnapOtter kontra Squoosh: Batchkomprimering av bilder på din server",
+    "_sourceHash": "f1428faf4c77",
+    "provenance": "machine",
+    "outputHash": "fa855849a4cc",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.competitor": {
+    "text": "I webbläsaren; dess README säger att bilder inte skickas till en server",
+    "_sourceHash": "d4776e9c40eb",
+    "provenance": "machine",
+    "outputHash": "1866ff306127",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.feature": {
+    "text": "Var bilder bearbetas",
+    "_sourceHash": "a08a94f008df",
+    "provenance": "machine",
+    "outputHash": "eab3f426f303",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.snapotter": {
+    "text": "På servern du hostar; webbläsaren laddar upp varje fil till den",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "f843b7cade9b",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.competitor": {
+    "text": "Inget att installera; squoosh.app kan också installeras som PWA",
+    "_sourceHash": "78cd717e19d2",
+    "provenance": "machine",
+    "outputHash": "ffdf12b2f1a1",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.feature": {
+    "text": "Uppsättning",
+    "_sourceHash": "7013af4c42fe",
+    "provenance": "machine",
+    "outputHash": "ade9718e3144",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.snapotter": {
+    "text": "Docker-avbild på flera GB, plus Postgres och Redis (inbäddade i enbehållarläge)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "0b519a5a493f",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.competitor": {
+    "text": "Webbappen arbetar med en bild i taget",
+    "_sourceHash": "53685ed6850d",
+    "provenance": "machine",
+    "outputHash": "1d3336d66f27",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.feature": {
+    "text": "Batcher",
+    "_sourceHash": "56a8df948f47",
+    "provenance": "machine",
+    "outputHash": "2cbb5ef1e55b",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.snapotter": {
+    "text": "Batchjobb och pipelines över många filer",
+    "_sourceHash": "32308b5fdd3e",
+    "provenance": "machine",
+    "outputHash": "659293d35bb8",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.competitor": {
+    "text": "Bildkomprimering och storleksändring",
+    "_sourceHash": "61661e9b6f31",
+    "provenance": "machine",
+    "outputHash": "e8d0389c80c3",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.feature": {
+    "text": "Omfattning",
+    "_sourceHash": "b073f6c68ef8",
+    "provenance": "machine",
+    "outputHash": "6b208f708963",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.snapotter": {
+    "text": "Komprimering plus över 200 verktyg för bild, video, ljud, PDF och filer",
+    "_sourceHash": "f9a5858eadf7",
+    "provenance": "machine",
+    "outputHash": "308a586ba363",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.competitor": {
+    "text": "squoosh.app använder Google Analytics, enligt dess README",
+    "_sourceHash": "430d0794fe8a",
+    "provenance": "machine",
+    "outputHash": "442c28091e07",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.feature": {
+    "text": "Användningsanalys",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "ad1fa8c85988",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.snapotter": {
+    "text": "Anonym PostHog-analys och Sentry-felrapporter är på som standard; en administratör kan stänga av dem",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "b0089d3b4a52",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.competitor": {
+    "text": "Apache-2.0",
+    "_sourceHash": "2af71558e438",
+    "provenance": "machine",
+    "outputHash": "2af71558e438",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.feature": {
+    "text": "Licens",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "8a81b7338d6c",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.snapotter": {
+    "text": "AGPLv3, eller en kommersiell licens",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "79cc3a60f899",
+    "stale": false
+  },
+  "alt:stirling-pdf:breadth": {
+    "text": "Om du bara jobbar med PDF är Stirling-PDF utmärkt och går djupare på dem, med en skrivbordsklient och en inbyggd MCP-server för AI-assistenter som SnapOtter saknar. Om du också ändrar storlek på bilder, konverterar video, transkriberar ljud eller kör filer i batch klarar SnapOtter allt detta i en enda driftsättning i stället för att du kör flera verktyg sida vid sida.",
+    "_sourceHash": "12c61447a8b5",
+    "provenance": "machine",
+    "outputHash": "e5e1d524e01d",
+    "stale": false
+  },
   "alt:stirling-pdf:faqs.0.a": {
     "text": "Det kan det vara, om du vill ha en enda stack för mer än PDF-filer. SnapOtters PDF-täckning är bred, och det lägger till verktyg för bild, video, ljud och filer. För en installation med enbart PDF är Stirling-PDF ett gediget, fokuserat val.",
     "_sourceHash": "fe786c82b18a",
@@ -2127,6 +2974,13 @@
     "outputHash": "abd937e6fd76",
     "stale": false
   },
+  "alt:stirling-pdf:faqs.1.a": {
+    "text": "Båda kan självhostas med gratisversioner. SnapOtter har AGPLv3 och lägger till en valfri betald företagsnivå för SSO, granskningsloggning och liknande kontroller. Stirling-PDF kallar sig open-core och säljer en Server-plan och företagsfunktioner; dess LICENSE visar vilka delar som är vilka.",
+    "_sourceHash": "e8b0b8ea0c50",
+    "provenance": "machine",
+    "outputHash": "cdb3877a25da",
+    "stale": false
+  },
   "alt:stirling-pdf:faqs.1.q": {
     "text": "Är båda gratis och med öppen källkod?",
     "_sourceHash": "4d9f144a07a6",
@@ -2134,11 +2988,39 @@
     "outputHash": "7b9dd099feea",
     "stale": false
   },
+  "alt:stirling-pdf:faqs.2.a": {
+    "text": "Stirling-PDF levereras med en inbyggd MCP-server. Den är avstängd som standard; när en administratör slår på den ansluter assistenter på /mcp med OAuth eller en API-nyckel, och varje åtgärd körs som den användaren. SnapOtter har ingen MCP-server i dag. Dess REST-API täcker varje verktyg, så en agent som kan göra HTTP-anrop kan använda det, men det finns inget att koppla in direkt i en MCP-klient.",
+    "_sourceHash": "18bedcefd13c",
+    "provenance": "machine",
+    "outputHash": "8747183bf837",
+    "stale": false
+  },
+  "alt:stirling-pdf:faqs.2.q": {
+    "text": "Kan en AI-assistent styra Stirling-PDF eller SnapOtter?",
+    "_sourceHash": "e7cc330ed2f8",
+    "provenance": "machine",
+    "outputHash": "1423843ba2dc",
+    "stale": false
+  },
   "alt:stirling-pdf:h1": {
     "text": "SnapOtter jämfört med Stirling-PDF",
     "_sourceHash": "7d2d27eb6d3c",
     "provenance": "machine",
     "outputHash": "70504fd8e505",
+    "stale": false
+  },
+  "alt:stirling-pdf:intro": {
+    "text": "Stirling-PDF och SnapOtter körs båda på din egen server, så dina filer stannar på din infrastruktur oavsett vilket du väljer. Skillnaden är omfattningen: Stirling-PDF fokuserar på PDF, medan SnapOtter täcker alla fem filtyper.",
+    "_sourceHash": "501c1c70faa5",
+    "provenance": "machine",
+    "outputHash": "eb9ed6a9f078",
+    "stale": false
+  },
+  "alt:stirling-pdf:metaDescription": {
+    "text": "Stirling-PDF är en stark självhostad PDF-plattform med inbyggd MCP-server. SnapOtter hanterar också PDF, plus verktyg för bild, video, ljud och filer i en enda stack.",
+    "_sourceHash": "b31f582d949a",
+    "provenance": "machine",
+    "outputHash": "158cc200f6a5",
     "stale": false
   },
   "alt:stirling-pdf:pageTitle": {
@@ -2167,6 +3049,13 @@
     "_sourceHash": "85a39ab345d6",
     "provenance": "machine",
     "outputHash": "cde9e58a9a4e",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.1.competitor": {
+    "text": "Open-core enligt dess README; se dess LICENSE",
+    "_sourceHash": "4f739cf9c7a5",
+    "provenance": "machine",
+    "outputHash": "80742729123c",
     "stale": false
   },
   "alt:stirling-pdf:rows.1.feature": {
@@ -2202,6 +3091,13 @@
     "_sourceHash": "147342dd6456",
     "provenance": "machine",
     "outputHash": "8494a3e8fc43",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.3.competitor": {
+    "text": "Över 50 PDF-verktyg",
+    "_sourceHash": "d9406b29bf92",
+    "provenance": "machine",
+    "outputHash": "bdc840b44ea3",
     "stale": false
   },
   "alt:stirling-pdf:rows.3.feature": {
@@ -2279,6 +3175,48 @@
     "_sourceHash": "85a39ab345d6",
     "provenance": "machine",
     "outputHash": "cde9e58a9a4e",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.competitor": {
+    "text": "Inbyggd, avstängd som standard; en administratör aktiverar den på /mcp med OAuth eller en API-nyckel",
+    "_sourceHash": "a37015ef7d20",
+    "provenance": "machine",
+    "outputHash": "2d7524f29732",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.feature": {
+    "text": "MCP-server för AI-assistenter",
+    "_sourceHash": "fcaa92f95dbb",
+    "provenance": "machine",
+    "outputHash": "a7c35cf4862f",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.snapotter": {
+    "text": "Ingen; AI-agenter kan anropa REST-API:t",
+    "_sourceHash": "e8fd403ce65e",
+    "provenance": "machine",
+    "outputHash": "ecdc29503c47",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.competitor": {
+    "text": "Självhostad server, webbgränssnitt och en skrivbordsklient",
+    "_sourceHash": "305431e62872",
+    "provenance": "machine",
+    "outputHash": "ac8f3626939b",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.feature": {
+    "text": "Var den körs",
+    "_sourceHash": "6cc00d310273",
+    "provenance": "machine",
+    "outputHash": "10e7554ba687",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.snapotter": {
+    "text": "Självhostad server med webbgränssnitt",
+    "_sourceHash": "a04b86777b9c",
+    "provenance": "machine",
+    "outputHash": "b8ddf9f89547",
     "stale": false
   },
   "alt:tinypng:breadth": {
@@ -2713,6 +3651,188 @@
     "_sourceHash": "c201df2119aa",
     "provenance": "machine",
     "outputHash": "43b6123b70ef",
+    "stale": false
+  },
+  "alt:vert:breadth": {
+    "text": "Välj VERT om konvertering är uppgiften och du helst vill att den körs på varje persons enhet. Det är lättare att hosta och dess gränssnitt är byggt för just det. Video är undantaget: VERT:s FAQ säger att videofiler laddas upp till dess server, och du kan i stället hosta din egen vertd-daemon. SnapOtter kör varje jobb på din server, video inräknad, och sätter konvertering bredvid storleksändring, komprimering, maskering, OCR och pipelines.",
+    "_sourceHash": "2b80bdbad2e4",
+    "provenance": "machine",
+    "outputHash": "c0bde2f03721",
+    "stale": false
+  },
+  "alt:vert:faqs.0.a": {
+    "text": "När du främst konverterar filer och vill att det ska ske på användarens enhet. VERT är snabbt att sätta upp för just det jobbet, och för allt utom video går dina filer inte till någon server alls.",
+    "_sourceHash": "ebbd5ed6ab94",
+    "provenance": "machine",
+    "outputHash": "2bc4ade9d2aa",
+    "stale": false
+  },
+  "alt:vert:faqs.0.q": {
+    "text": "När bör jag välja VERT i stället för SnapOtter?",
+    "_sourceHash": "3365e8bfe18c",
+    "provenance": "machine",
+    "outputHash": "05aeec80dafa",
+    "stale": false
+  },
+  "alt:vert:faqs.1.a": {
+    "text": "Ja. Allt i SnapOtter körs på servern du hostar, video inräknad, så det finns ingen separat daemon att köra. Baksidan är att varje fil först laddas upp till den servern.",
+    "_sourceHash": "2c41ca02279d",
+    "provenance": "machine",
+    "outputHash": "65429308d99a",
+    "stale": false
+  },
+  "alt:vert:faqs.1.q": {
+    "text": "Konverterar SnapOtter video på servern också?",
+    "_sourceHash": "3ad713dcdc41",
+    "provenance": "machine",
+    "outputHash": "5645646f6492",
+    "stale": false
+  },
+  "alt:vert:faqs.2.a": {
+    "text": "Ja, som standard. Anonym produktanalys från PostHog och felrapporter från Sentry är på tills en administratör stänger av dem under Settings > System > Privacy. Filnamn, filinnehåll och extraherad text skickas aldrig.",
+    "_sourceHash": "4f0988a3a434",
+    "provenance": "machine",
+    "outputHash": "c6f115b8fa1f",
+    "stale": false
+  },
+  "alt:vert:faqs.2.q": {
+    "text": "Samlar SnapOtter in användningsdata?",
+    "_sourceHash": "ccc633f3cd9f",
+    "provenance": "machine",
+    "outputHash": "9564749e5ce0",
+    "stale": false
+  },
+  "alt:vert:h1": {
+    "text": "SnapOtter kontra VERT",
+    "_sourceHash": "7f76dba478f2",
+    "provenance": "machine",
+    "outputHash": "59d2ecdd2249",
+    "stale": false
+  },
+  "alt:vert:intro": {
+    "text": "VERT är en filkonverterare med AGPLv3 som kör de flesta konverteringar i webbläsaren med WebAssembly. SnapOtter är en serverapp med AGPLv3: den konverterar på din egen hårdvara och går sedan vidare med komprimering, redigering, OCR och transkribering.",
+    "_sourceHash": "97c1377a0cf9",
+    "provenance": "machine",
+    "outputHash": "0fbc3b73ec07",
+    "stale": false
+  },
+  "alt:vert:metaDescription": {
+    "text": "VERT konverterar över 250 filformat, mestadels i webbläsaren. SnapOtter konverterar på en server du hostar och lägger sedan till komprimering, redigering, OCR och transkribering bland över 200 verktyg.",
+    "_sourceHash": "3858ca52bdcc",
+    "provenance": "machine",
+    "outputHash": "076dd4fc0b44",
+    "stale": false
+  },
+  "alt:vert:pageTitle": {
+    "text": "SnapOtter kontra VERT: Självhostad filkonvertering jämförd",
+    "_sourceHash": "421c3ebecd9c",
+    "provenance": "machine",
+    "outputHash": "bed499618944",
+    "stale": false
+  },
+  "alt:vert:rows.0.competitor": {
+    "text": "I webbläsaren för bilder, ljud och dokument; dess FAQ säger att video laddas upp till dess server, eller till en vertd-daemon du hostar",
+    "_sourceHash": "ccc1a3473b95",
+    "provenance": "machine",
+    "outputHash": "a7c9ae635963",
+    "stale": false
+  },
+  "alt:vert:rows.0.feature": {
+    "text": "Var filer bearbetas",
+    "_sourceHash": "5da595bd93fd",
+    "provenance": "machine",
+    "outputHash": "e2a696ed4e72",
+    "stale": false
+  },
+  "alt:vert:rows.0.snapotter": {
+    "text": "På servern du hostar; webbläsaren laddar upp varje fil till den",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "f843b7cade9b",
+    "stale": false
+  },
+  "alt:vert:rows.1.competitor": {
+    "text": "Konvertering mellan över 250 format",
+    "_sourceHash": "249f8737655f",
+    "provenance": "machine",
+    "outputHash": "1d89d21575c7",
+    "stale": false
+  },
+  "alt:vert:rows.1.feature": {
+    "text": "Omfattning",
+    "_sourceHash": "b073f6c68ef8",
+    "provenance": "machine",
+    "outputHash": "6b208f708963",
+    "stale": false
+  },
+  "alt:vert:rows.1.snapotter": {
+    "text": "Konvertering plus komprimering, redigering, OCR och transkribering (över 200 verktyg)",
+    "_sourceHash": "90d4cc2a885f",
+    "provenance": "machine",
+    "outputHash": "a16b72517ff1",
+    "stale": false
+  },
+  "alt:vert:rows.2.competitor": {
+    "text": "Webbapp byggd med Docker eller från källkod; inställningar bakas in vid bygget",
+    "_sourceHash": "42e2c0c13edc",
+    "provenance": "machine",
+    "outputHash": "a27c73eb0317",
+    "stale": false
+  },
+  "alt:vert:rows.2.feature": {
+    "text": "Hosting",
+    "_sourceHash": "b4ec9bba800b",
+    "provenance": "machine",
+    "outputHash": "b4ec9bba800b",
+    "stale": false
+  },
+  "alt:vert:rows.2.snapotter": {
+    "text": "Docker-avbild på flera GB, plus Postgres och Redis (inbäddade i enbehållarläge)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "0b519a5a493f",
+    "stale": false
+  },
+  "alt:vert:rows.3.competitor": {
+    "text": "Plausible på vert.sh med ett avanmälningsval i inställningarna; en byggflagga blockerar alla externa anrop",
+    "_sourceHash": "fb3032fa2471",
+    "provenance": "machine",
+    "outputHash": "67e035aeed0b",
+    "stale": false
+  },
+  "alt:vert:rows.3.feature": {
+    "text": "Användningsanalys",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "ad1fa8c85988",
+    "stale": false
+  },
+  "alt:vert:rows.3.snapotter": {
+    "text": "Anonym PostHog-analys och Sentry-felrapporter är på som standard; en administratör kan stänga av dem",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "b0089d3b4a52",
+    "stale": false
+  },
+  "alt:vert:rows.4.competitor": {
+    "text": "AGPLv3",
+    "_sourceHash": "46747c24cf1f",
+    "provenance": "machine",
+    "outputHash": "46747c24cf1f",
+    "stale": false
+  },
+  "alt:vert:rows.4.feature": {
+    "text": "Licens",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "8a81b7338d6c",
+    "stale": false
+  },
+  "alt:vert:rows.4.snapotter": {
+    "text": "AGPLv3, eller en kommersiell licens",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "79cc3a60f899",
     "stale": false
   }
 }

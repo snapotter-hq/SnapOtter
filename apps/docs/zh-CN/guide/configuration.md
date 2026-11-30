@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 的所有环境变量及其默认值。可配置认证、存储、AI 模型、分析等。"
-i18n_source_hash: 0a7a78fd254c
+i18n_source_hash: af900dd04b4a
 i18n_provenance: machine
-i18n_output_hash: 1e309906f08a
+i18n_output_hash: bac7a4684889
 i18n_hash_version: 2
 ---
 
@@ -105,7 +105,7 @@ i18n_hash_version: 2
 | `MAX_WORKSPACE_SIZE_GB` | `0`（无限制） | 工作区中上传文件和已存储结果的总大小上限，单位为 GB。超过后，上传和工具请求会收到 503，直到文件在 `FILE_MAX_AGE_HOURS` 之后过期。设为 0 表示无限制；当磁盘可用空间不足 0.5 GB 时，本地存储仍会以 503 拒绝写入。发布的镜像默认为 `0`；从源码构建则从 10 开始。 |
 | `MAX_WORKER_THREADS` | `0`（自动） | 图像处理的最大工作线程数。设为 0 则根据可用 CPU 核心数自动检测。 |
 | `PROCESSING_TIMEOUT_S` | `0`（无限制） | 对运行 AI 工具的 Python sidecar 的每次调用的超时时间，单位为秒。设为 0 表示不设超时。它不限制图像、PDF 或媒体作业；这些由 `JOB_TIMEOUT_FAST_S` 和 `JOB_TIMEOUT_LONG_S` 负责。 |
-| `AI_SIDECAR_IDLE_TIMEOUT` | `600` | Python AI sidecar 和精确 OCR 运行时空闲多少秒后退出并释放内存（预热后分别约 1.3 GB 和 0.7 GB）。两者都会在下一个请求到来时重新启动，因此空闲退出后的第一次 AI 调用需要承担几秒钟的库启动开销。设为 0 可让它们保持运行。默认值与 `AI_SESSION_IDLE_TIMEOUT` 一致，因此已加载的模型不会早于该设置规定的时间被释放。如果你调高 `AI_SESSION_IDLE_TIMEOUT`，请将此值也调高到相同数值。 |
+| `AI_SIDECAR_IDLE_TIMEOUT` | `600` | Python AI sidecar 和精确 OCR 运行时空闲多少秒后退出并释放内存（预热后分别约 1.3 GB 和 0.7 GB）。文档工具的 Python 进程使用相同的窗口。它们各自会在下一个请求到来时重新启动，因此空闲退出后的第一次调用需要承担几秒钟的库启动开销。设为 0 可让它们保持运行。默认值与 `AI_SESSION_IDLE_TIMEOUT` 一致，因此已加载的模型不会早于该设置规定的时间被释放。如果你调高 `AI_SESSION_IDLE_TIMEOUT`，请将此值也调高到相同数值。 |
 | `AI_SESSION_IDLE_TIMEOUT` | `0`（自动） | 已加载的 AI 模型在最后一次使用后保留在 sidecar 缓存中的秒数。自动值为 600。由 Python sidecar 读取，该 sidecar 在 `AI_SIDECAR_IDLE_TIMEOUT` 之后退出时也会丢弃所有缓存的模型。 |
 | `AI_SESSION_CACHE_BYTES` | `0`（自动） | 已缓存 AI 模型的内存预算，单位为字节。自动值为 GPU 内存的 40%，在仅有 CPU 的主机上则完全不缓存。在 CPU 主机上设置它可将模型缓存在内存中；在 GPU 主机上设为 1 可关闭缓存。由 Python sidecar 读取。 |
 | `MAX_AI_JOBS_PER_USER` | `5` | 一个用户可同时排队或运行的单文件 AI 作业数。超出的请求会收到 `429`，直到有一个作业完成。AI 池一次只运行一个作业，因此该限制可避免单个用户独占它。批量和流水线中的 AI 运行不计入。设为 0 表示无限制。 |

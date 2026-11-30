@@ -209,6 +209,230 @@
     "outputHash": "6ea786759f3a",
     "stale": false
   },
+  "alt:bentopdf:breadth": {
+    "text": "إذا كانت ملفات PDF هي كل العمل وتريد أن تبقى المعالجة على جهاز كل شخص، فاختر BentoPDF. فهو أخف بكثير في الاستضافة لأنه ملفات ثابتة، وقصة الخصوصية فيه أبسط من قصتنا. يستحق SnapOtter تثبيته الأثقل حين تكون ملفات PDF جزءًا فقط من العمل: فالخادم نفسه يتولى الصور والفيديو والصوت وتحويل الملفات، ويقبل المهام عبر REST API، ويشغّل مهام OCR أو الترميز الطويلة على عتاد الخادم بدلًا من تبويب في المتصفح.",
+    "_sourceHash": "96d16c73ae81",
+    "provenance": "machine",
+    "outputHash": "4679d88ddfed",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.0.a": {
+    "text": "حين تحتاج إلى أدوات PDF فقط وتريد معالجة الملفات على جهاز كل مستخدم. BentoPDF ملفات ثابتة، فيمكنك استضافته تقريبًا في أي مكان، ولا يحتاج إلى قاعدة بيانات ولا إلى طابور مهام.",
+    "_sourceHash": "f3c10baa1404",
+    "provenance": "machine",
+    "outputHash": "305653ff2146",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.0.q": {
+    "text": "متى أختار BentoPDF بدلًا من SnapOtter؟",
+    "_sourceHash": "36fd3311ac66",
+    "provenance": "machine",
+    "outputHash": "32370f3b2850",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.1.a": {
+    "text": "لا. SnapOtter تطبيق خادم. يرفع المتصفح كل ملف إلى خادم SnapOtter لديك، فينفّذ العمل ويعيد النتيجة. إذا استضفته على شبكتك الخاصة فستبقى الملفات داخل تلك الشبكة، لكنها تغادر جهاز المستخدم.",
+    "_sourceHash": "3bf18d09751e",
+    "provenance": "machine",
+    "outputHash": "29b6ae57b48c",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.1.q": {
+    "text": "هل يعالج SnapOtter ملفات PDF داخل المتصفح مثل BentoPDF؟",
+    "_sourceHash": "c3d5c7cebab3",
+    "provenance": "machine",
+    "outputHash": "e4ea097440dc",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.2.a": {
+    "text": "نعم، افتراضيًا. تحليلات المنتج المجهولة من PostHog وتقارير أخطاء Sentry مفعّلة إلى أن يوقفها المسؤول من الإعدادات > النظام > الخصوصية. لا تُرسَل أسماء الملفات ولا محتوياتها ولا النصوص المستخرجة أبدًا.",
+    "_sourceHash": "4f0988a3a434",
+    "provenance": "machine",
+    "outputHash": "16e22504e610",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.2.q": {
+    "text": "هل يجمع SnapOtter بيانات الاستخدام؟",
+    "_sourceHash": "ccc633f3cd9f",
+    "provenance": "machine",
+    "outputHash": "2d0b43694002",
+    "stale": false
+  },
+  "alt:bentopdf:h1": {
+    "text": "SnapOtter مقابل BentoPDF",
+    "_sourceHash": "5286d8ac7644",
+    "provenance": "machine",
+    "outputHash": "0d6c6be355d3",
+    "stale": false
+  },
+  "alt:bentopdf:intro": {
+    "text": "BentoPDF وSnapOtter كلاهما مرخّص بـ AGPLv3 وقابل للاستضافة الذاتية، لكنهما ينفّذان العمل في مكانين مختلفين. يعالج BentoPDF ملفات PDF في المتصفح باستخدام WebAssembly، فيبقى الملف على الجهاز الذي فتحه. أما SnapOtter فيرفع الملفات إلى خادم تشغّله أنت ويعالجها هناك.",
+    "_sourceHash": "66b5c0d0a43f",
+    "provenance": "machine",
+    "outputHash": "3b82b13c1306",
+    "stale": false
+  },
+  "alt:bentopdf:metaDescription": {
+    "text": "يشغّل BentoPDF أكثر من 50 أداة PDF داخل متصفحك. ويشغّل SnapOtter أكثر من 200 أداة لملفات PDF والصور والفيديو والصوت والملفات على خادم تستضيفه. أيهما يناسبك، بصراحة.",
+    "_sourceHash": "7fc7b4e646ce",
+    "provenance": "machine",
+    "outputHash": "c858c2d6f6c8",
+    "stale": false
+  },
+  "alt:bentopdf:pageTitle": {
+    "text": "SnapOtter مقابل BentoPDF: أدوات PDF على الخادم مقابل داخل المتصفح",
+    "_sourceHash": "6fdf8eafacb5",
+    "provenance": "machine",
+    "outputHash": "f064f9c1aa34",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.competitor": {
+    "text": "في المتصفح، باستخدام WebAssembly؛ دون معالجة على الخادم",
+    "_sourceHash": "9b87cadc3d82",
+    "provenance": "machine",
+    "outputHash": "9a0177fe0237",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.feature": {
+    "text": "مكان معالجة الملفات",
+    "_sourceHash": "5da595bd93fd",
+    "provenance": "machine",
+    "outputHash": "8671bfa43955",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.snapotter": {
+    "text": "على الخادم الذي تستضيفه؛ يرفع المتصفح كل ملف إليه",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "bb1dfdde0e81",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.competitor": {
+    "text": "ملفات ثابتة على أي خادم ويب، أو صورته bentopdf-simple",
+    "_sourceHash": "9f13f9e0ea6b",
+    "provenance": "machine",
+    "outputHash": "67e0aaef4054",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.feature": {
+    "text": "الاستضافة",
+    "_sourceHash": "b4ec9bba800b",
+    "provenance": "machine",
+    "outputHash": "aedac7939894",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.snapotter": {
+    "text": "صورة Docker بحجم عدة غيغابايت، إضافةً إلى Postgres وRedis (مضمّنتان في وضع الحاوية الواحدة)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "d4e635ce8b95",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.competitor": {
+    "text": "PDF (أكثر من 50 أداة)",
+    "_sourceHash": "5ce9e8aa99db",
+    "provenance": "machine",
+    "outputHash": "e48b4cb0972a",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.feature": {
+    "text": "أنواع الملفات",
+    "_sourceHash": "696bc9a7b5d8",
+    "provenance": "machine",
+    "outputHash": "8b8683df38db",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.snapotter": {
+    "text": "PDF والصور والفيديو والصوت والملفات (أكثر من 200 أداة)",
+    "_sourceHash": "43fa59bb4c17",
+    "provenance": "machine",
+    "outputHash": "1a10afd5d43d",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.competitor": {
+    "text": "منشئ مرئي لسير العمل في المتصفح؛ لا خادم، وبالتالي لا واجهة API على الخادم",
+    "_sourceHash": "cbbcbe08ef5b",
+    "provenance": "machine",
+    "outputHash": "2c81a2f311aa",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.feature": {
+    "text": "الأتمتة",
+    "_sourceHash": "d909750b1bbb",
+    "provenance": "machine",
+    "outputHash": "41676cbdcf03",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.snapotter": {
+    "text": "REST API لكل أداة، إضافةً إلى خطوط المعالجة والمهام الدفعية",
+    "_sourceHash": "ea5dbc2dad3b",
+    "provenance": "machine",
+    "outputHash": "0dbf9c3430a9",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.competitor": {
+    "text": "مدعوم؛ تُحمَّل وحدات WASM من jsDelivr افتراضيًا، ويجمّعها سكربت العزل الكامل (air-gap)",
+    "_sourceHash": "760079e1f252",
+    "provenance": "machine",
+    "outputHash": "1c32d635e34f",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.feature": {
+    "text": "الاستخدام دون اتصال",
+    "_sourceHash": "cfc5a3ed86ae",
+    "provenance": "machine",
+    "outputHash": "8df75e73aff9",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.snapotter": {
+    "text": "يعمل دون اتصال متى وُجدت الصورة وأي حزم ذكاء اصطناعي على الخادم",
+    "_sourceHash": "b3d12fffa354",
+    "provenance": "machine",
+    "outputHash": "4542283e5aca",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.competitor": {
+    "text": "يذكر ملف README استدعاء شبكة واحدًا غير متعلق بـ PDF، هو عدد نجوم GitHub، ويزيله خيار في البناء",
+    "_sourceHash": "6d623895b26c",
+    "provenance": "machine",
+    "outputHash": "42d524670765",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.feature": {
+    "text": "تحليلات الاستخدام",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "c07e4a097bd4",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.snapotter": {
+    "text": "تحليلات PostHog المجهولة وتقارير أخطاء Sentry مفعّلة افتراضيًا؛ ويمكن للمسؤول إيقافها",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "f0416624d577",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.competitor": {
+    "text": "AGPLv3، أو ترخيص تجاري مدى الحياة بسعر 79 دولارًا",
+    "_sourceHash": "74ab516f0278",
+    "provenance": "machine",
+    "outputHash": "77cfc6b56000",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.feature": {
+    "text": "الترخيص",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "bf8370ff4bc2",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.snapotter": {
+    "text": "AGPLv3، أو ترخيص تجاري",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "73ef5bd97432",
+    "stale": false
+  },
   "alt:cloudconvert:breadth": {
     "text": "‏CloudConvert واسع وملائم لـ API في التحويل. يحوّل SnapOtter عبر صيغ الصور والفيديو والصوت وPDF والملفات، ثم يضيف الضغط والتحرير وOCR والنسخ النصي ومسارات العمل المحلية.",
     "_sourceHash": "0c13071698b7",
@@ -1049,6 +1273,244 @@
     "outputHash": "6ea786759f3a",
     "stale": false
   },
+  "alt:gotenberg:breadth": {
+    "text": "إذا كنت مطوّرًا تولّد فواتير أو تقارير من HTML داخل منتجك الخاص، فاستخدم Gotenberg. فهذا ما بُني له، مع معالجة PDF/A وPDF/UA والتوقيع وتعبئة النماذج في الطلب نفسه. ويناسب SnapOtter الفرق كما يناسب السكربتات: واجهة في المتصفح للأشخاص، وAPI للأتمتة، وأدوات للصور والفيديو والصوت لا يغطيها Gotenberg.",
+    "_sourceHash": "1d55dbdd3cad",
+    "provenance": "machine",
+    "outputHash": "7b0e3057a650",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.0.a": {
+    "text": "حين يكون توليد PDF جزءًا من تطبيقك الخاص ولا يحتاج أحد إلى واجهة مستخدم. واجهة Gotenberg مصمَّمة لهذا الغرض، ودعمه لـ PDF/A وPDF/UA أوسع من دعم SnapOtter، وترخيص MIT أبسط للتضمين في منتج مغلق المصدر.",
+    "_sourceHash": "26631906b5e2",
+    "provenance": "machine",
+    "outputHash": "004dbf85f589",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.0.q": {
+    "text": "متى أختار Gotenberg بدلًا من SnapOtter؟",
+    "_sourceHash": "81f204f61379",
+    "provenance": "machine",
+    "outputHash": "bb11255e629c",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.1.a": {
+    "text": "نعم. لكل أداة نقطة نهاية REST، تُوثَّق بمفتاح API. تعيد المهام الطويلة معرّف مهمة وتبثّ التقدم، فيناسب العمل الدفعي، وإن لم يكن بديلًا مباشرًا لمسارات Gotenberg.",
+    "_sourceHash": "9761aa70545d",
+    "provenance": "machine",
+    "outputHash": "a36323b06624",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.1.q": {
+    "text": "هل أستطيع استدعاء SnapOtter من الشيفرة كما أستدعي Gotenberg؟",
+    "_sourceHash": "562298c7d1af",
+    "provenance": "machine",
+    "outputHash": "465745ba3f1a",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.2.a": {
+    "text": "تحليلات المنتج المجهولة من PostHog وتقارير أخطاء Sentry مفعّلة افتراضيًا، ويمكن للمسؤول إيقافها من الإعدادات > النظام > الخصوصية. لا تُرسَل أسماء الملفات ولا محتوياتها ولا النصوص المستخرجة أبدًا. ملفاتك لا تذهب إلا إلى خادم SnapOtter الذي تستضيفه.",
+    "_sourceHash": "9914d66402dc",
+    "provenance": "machine",
+    "outputHash": "3cea18939009",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.2.q": {
+    "text": "هل يرسل SnapOtter أي شيء خارج شبكتي؟",
+    "_sourceHash": "6aeaaeeb18b6",
+    "provenance": "machine",
+    "outputHash": "757fbc7f2928",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.3.a": {
+    "text": "إذا عدّلت SnapOtter وأتحت للآخرين استخدامه عبر الشبكة، فإن AGPLv3 يطلب منك مشاركة تلك التعديلات. وهناك ترخيص تجاري متاح للفرق التي لا تستطيع ذلك.",
+    "_sourceHash": "f3c5a82b9b5d",
+    "provenance": "machine",
+    "outputHash": "e0899bb2a9e5",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.3.q": {
+    "text": "ماذا يعني ترخيص AGPLv3 إذا بنيت على SnapOtter؟",
+    "_sourceHash": "f414c71063af",
+    "provenance": "machine",
+    "outputHash": "c87ea6186242",
+    "stale": false
+  },
+  "alt:gotenberg:h1": {
+    "text": "SnapOtter مقابل Gotenberg",
+    "_sourceHash": "23e7bbed6456",
+    "provenance": "machine",
+    "outputHash": "f6c47e24d400",
+    "stale": false
+  },
+  "alt:gotenberg:intro": {
+    "text": "Gotenberg واجهة API على Docker بترخيص MIT لملفات PDF: أرسل HTML أو عنوان URL أو Markdown أو ملف Office واحصل على PDF، يُنتَج عبر Chromium وLibreOffice. وليست له واجهة مستخدم. أما SnapOtter فتطبيق ويب مع REST API عبر أكثر من 200 أداة.",
+    "_sourceHash": "8d2b548369f0",
+    "provenance": "machine",
+    "outputHash": "b16dd0b07fde",
+    "stale": false
+  },
+  "alt:gotenberg:metaDescription": {
+    "text": "Gotenberg واجهة API على Docker تحوّل HTML وعناوين URL وملفات Office إلى PDF. أما SnapOtter فتطبيق ويب وواجهة API ذاتيا الاستضافة مع أكثر من 200 أداة للملفات. أيهما يناسب بنيتك.",
+    "_sourceHash": "992dd0760a40",
+    "provenance": "machine",
+    "outputHash": "ea0377b43d7f",
+    "stale": false
+  },
+  "alt:gotenberg:pageTitle": {
+    "text": "SnapOtter مقابل Gotenberg: مقارنة واجهات تحويل PDF",
+    "_sourceHash": "8650e14333f9",
+    "provenance": "machine",
+    "outputHash": "033241c783ae",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.competitor": {
+    "text": "HTTP API فقط: multipart/form-data دخلًا وPDF خرجًا",
+    "_sourceHash": "4900cb477832",
+    "provenance": "machine",
+    "outputHash": "c66182cf7944",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.feature": {
+    "text": "الواجهة",
+    "_sourceHash": "c26b3ed4ce70",
+    "provenance": "machine",
+    "outputHash": "e128dbd263bd",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.snapotter": {
+    "text": "تطبيق ويب إضافةً إلى REST API",
+    "_sourceHash": "8843ed7c4f4b",
+    "provenance": "machine",
+    "outputHash": "956be0f978ff",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.competitor": {
+    "text": "HTML وعناوين URL وMarkdown عبر Chromium بلا واجهة",
+    "_sourceHash": "681875621377",
+    "provenance": "machine",
+    "outputHash": "d677bce88476",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.feature": {
+    "text": "HTML إلى PDF",
+    "_sourceHash": "e03b0e6dda95",
+    "provenance": "machine",
+    "outputHash": "1601c7e1a1e2",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.snapotter": {
+    "text": "ملفات HTML وMarkdown؛ ولا يحمّل HTML أي موارد خارجية",
+    "_sourceHash": "119a57fe0db5",
+    "provenance": "machine",
+    "outputHash": "5a97ef518083",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.competitor": {
+    "text": "أكثر من 100 صيغة عبر LibreOffice",
+    "_sourceHash": "a94acdad427b",
+    "provenance": "machine",
+    "outputHash": "7f5494944ec0",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.feature": {
+    "text": "Office إلى PDF",
+    "_sourceHash": "1040ec5baf20",
+    "provenance": "machine",
+    "outputHash": "870983e574bc",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.snapotter": {
+    "text": "Word وExcel وPowerPoint عبر LibreOffice",
+    "_sourceHash": "4ba08256f3fb",
+    "provenance": "machine",
+    "outputHash": "14796c61f750",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.competitor": {
+    "text": "التحقق من PDF/A وPDF/UA ومعالجتها، بما في ذلك Factur-X",
+    "_sourceHash": "2f4dd1c2b680",
+    "provenance": "machine",
+    "outputHash": "543b3d045ef1",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.feature": {
+    "text": "معايير PDF",
+    "_sourceHash": "31261152a12c",
+    "provenance": "machine",
+    "outputHash": "acd9ace54bc8",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.snapotter": {
+    "text": "التحويل إلى PDF/A-2",
+    "_sourceHash": "b43c7c86da32",
+    "provenance": "machine",
+    "outputHash": "c0569ca2d221",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.competitor": {
+    "text": "لقطات شاشة للصفحات وعناوين URL؛ وفيما عدا ذلك يركّز على PDF",
+    "_sourceHash": "26c3b7b20e3d",
+    "provenance": "machine",
+    "outputHash": "b6d5c26347e1",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.feature": {
+    "text": "ما بعد PDF",
+    "_sourceHash": "5a94a67ae0b8",
+    "provenance": "machine",
+    "outputHash": "a4056a1aa728",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.snapotter": {
+    "text": "أدوات الصور والفيديو والصوت والملفات",
+    "_sourceHash": "7e5d44faeb68",
+    "provenance": "machine",
+    "outputHash": "a55c6bfc6943",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.competitor": {
+    "text": "حاوية واحدة: docker run gotenberg/gotenberg:9",
+    "_sourceHash": "87ba46b4afec",
+    "provenance": "machine",
+    "outputHash": "11813fe7286c",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.feature": {
+    "text": "الحجم",
+    "_sourceHash": "161e54977dc2",
+    "provenance": "machine",
+    "outputHash": "3ef1959dc111",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.snapotter": {
+    "text": "صورة Docker بحجم عدة غيغابايت، إضافةً إلى Postgres وRedis (مضمّنتان في وضع الحاوية الواحدة)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "d4e635ce8b95",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.competitor": {
+    "text": "MIT",
+    "_sourceHash": "e5dcffe836b6",
+    "provenance": "machine",
+    "outputHash": "e5dcffe836b6",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.feature": {
+    "text": "الترخيص",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "bf8370ff4bc2",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.snapotter": {
+    "text": "AGPLv3، أو ترخيص تجاري",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "73ef5bd97432",
+    "stale": false
+  },
   "alt:ilovepdf:breadth": {
     "text": "‏iLovePDF قوي في مهام PDF على الإنترنت. يقرن SnapOtter أدوات PDF بأدوات للصور والفيديو والصوت والملفات، فيتعامل التثبيت نفسه مع عقد وتسجيل شاشة وتحرير حلقة بودكاست.",
     "_sourceHash": "9d2f9f123b8f",
@@ -1257,6 +1719,195 @@
     "_sourceHash": "c201df2119aa",
     "provenance": "machine",
     "outputHash": "6ea786759f3a",
+    "stale": false
+  },
+  "alt:it-tools:breadth": {
+    "text": "كثير من المختبرات المنزلية ينبغي أن تشغّل الاثنين معًا. IT-Tools تطبيق ثابت صغير، بأمر docker run واحد، ممتاز في المهام التي تدخلها نصًا وتخرج منها نصًا. أما SnapOtter فتثبيت أكبر بكثير موجَّه إلى الملفات: تغيير أحجام الصور، وضغط الفيديو، ودمج ملفات PDF، وتفريغ الصوت نصيًا. التقاطع صغير، ويقتصر في الغالب على رموز QR وتحويل JSON وYAML وCSV.",
+    "_sourceHash": "269182d4d7d7",
+    "provenance": "machine",
+    "outputHash": "d62677fc75f5",
+    "stale": false
+  },
+  "alt:it-tools:faqs.0.a": {
+    "text": "لا. يغطي IT-Tools مهام المطورين مثل فك ترميز JWT أو حساب شبكة فرعية، ولا يحاول SnapOtter ذلك. إذا كانت هذه حاجتك فشغّل IT-Tools. وإذا كنت تعالج الصور أو الفيديو أو الصوت أو ملفات PDF أيضًا، فأضف SnapOtter بجانبه.",
+    "_sourceHash": "6d5577c66d89",
+    "provenance": "machine",
+    "outputHash": "1098b06a3b98",
+    "stale": false
+  },
+  "alt:it-tools:faqs.0.q": {
+    "text": "هل SnapOtter بديل عن IT-Tools؟",
+    "_sourceHash": "270356a8df8f",
+    "provenance": "machine",
+    "outputHash": "b772f74440ad",
+    "stale": false
+  },
+  "alt:it-tools:faqs.1.a": {
+    "text": "فهو يضم المحركات التي يحتاجها العمل على الملفات (Sharp وFFmpeg وLibreOffice وqpdf ونماذج ذكاء اصطناعي اختيارية)، إضافةً إلى Postgres وRedis للمستخدمين والمهام والطوابير. أما IT-Tools فتطبيق ويب ثابت، فلا يحتاج إلى شيء من ذلك.",
+    "_sourceHash": "87d6829808f4",
+    "provenance": "machine",
+    "outputHash": "3569d96592ee",
+    "stale": false
+  },
+  "alt:it-tools:faqs.1.q": {
+    "text": "لماذا تثبيت SnapOtter أكبر بكثير؟",
+    "_sourceHash": "b143fc502205",
+    "provenance": "machine",
+    "outputHash": "b845eacda017",
+    "stale": false
+  },
+  "alt:it-tools:h1": {
+    "text": "SnapOtter مقابل IT-Tools",
+    "_sourceHash": "9779fb3989c3",
+    "provenance": "machine",
+    "outputHash": "0a2b48f25e42",
+    "stale": false
+  },
+  "alt:it-tools:intro": {
+    "text": "IT-Tools مجموعة مرخّصة بـ GPLv3 من أدوات المطورين الصغيرة: محلّل JWT، ومولّدات crontab وUUID، وحاسبات الشبكات الفرعية، والتجزئة (hashing)، ومحوّلات JSON وYAML وTOML. أما SnapOtter فيعمل على الملفات: الصور والفيديو والصوت وملفات PDF والمستندات.",
+    "_sourceHash": "316c50e6fd78",
+    "provenance": "machine",
+    "outputHash": "b4e75a20e7a4",
+    "stale": false
+  },
+  "alt:it-tools:metaDescription": {
+    "text": "IT-Tools مجموعة ذاتية الاستضافة من أدوات المطورين. أما SnapOtter فمجموعة أدوات ملفات ذاتية الاستضافة للصور والفيديو والصوت وملفات PDF. التقاطع بينهما أقل مما تظن.",
+    "_sourceHash": "fbd2313834f1",
+    "provenance": "machine",
+    "outputHash": "889f491b37e9",
+    "stale": false
+  },
+  "alt:it-tools:pageTitle": {
+    "text": "SnapOtter مقابل IT-Tools: أدوات للمطورين أم مجموعة أدوات للملفات؟",
+    "_sourceHash": "a39f392aa481",
+    "provenance": "machine",
+    "outputHash": "76792a2d9716",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.competitor": {
+    "text": "أدوات للمطورين ومتخصصي تقنية المعلومات، معظمها نص يدخل ونص يخرج",
+    "_sourceHash": "925e41372530",
+    "provenance": "machine",
+    "outputHash": "ffc2ab07dd35",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.feature": {
+    "text": "التركيز",
+    "_sourceHash": "9d3cab2b5efe",
+    "provenance": "machine",
+    "outputHash": "9c92679ee0ec",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.snapotter": {
+    "text": "الملفات: الصور والفيديو والصوت وPDF والمستندات",
+    "_sourceHash": "8407aff74b11",
+    "provenance": "machine",
+    "outputHash": "1ba9dd03c165",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.competitor": {
+    "text": "في المتصفح؛ الحاوية هي nginx تقدّم التطبيق المبني",
+    "_sourceHash": "b7f62fbcfe37",
+    "provenance": "machine",
+    "outputHash": "428cc7e3e378",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.feature": {
+    "text": "مكان تنفيذ العمل",
+    "_sourceHash": "7d8bba7d93d3",
+    "provenance": "machine",
+    "outputHash": "0b8772ae63c9",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.snapotter": {
+    "text": "على الخادم الذي تستضيفه؛ يرفع المتصفح كل ملف إليه",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "bb1dfdde0e81",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.competitor": {
+    "text": "حاوية صغيرة واحدة، بلا قاعدة بيانات",
+    "_sourceHash": "f9074a3c939b",
+    "provenance": "machine",
+    "outputHash": "11ddd1c23f86",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.feature": {
+    "text": "الحجم",
+    "_sourceHash": "161e54977dc2",
+    "provenance": "machine",
+    "outputHash": "3ef1959dc111",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.snapotter": {
+    "text": "صورة Docker بحجم عدة غيغابايت، إضافةً إلى Postgres وRedis (مضمّنتان في وضع الحاوية الواحدة)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "d4e635ce8b95",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.competitor": {
+    "text": "ليست محور تركيزه (فيه أداة للتحقق من توقيع PDF)",
+    "_sourceHash": "55ffbd203bd6",
+    "provenance": "machine",
+    "outputHash": "accc26862a60",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.feature": {
+    "text": "أدوات الصور والفيديو والصوت وPDF",
+    "_sourceHash": "b279f39a1be0",
+    "provenance": "machine",
+    "outputHash": "0ea1adba43d7",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.snapotter": {
+    "text": "أكثر من 200 أداة عبر خمسة أنواع من الملفات",
+    "_sourceHash": "b9d453cd9955",
+    "provenance": "machine",
+    "outputHash": "5fe08475a4c3",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.competitor": {
+    "text": "دعم Plausible موجود في الشيفرة المصدرية، ومعطّل ما لم يفعّله البناء",
+    "_sourceHash": "681f2cabf8fd",
+    "provenance": "machine",
+    "outputHash": "7bf0de216880",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.feature": {
+    "text": "تحليلات الاستخدام",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "c07e4a097bd4",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.snapotter": {
+    "text": "تحليلات PostHog المجهولة وتقارير أخطاء Sentry مفعّلة افتراضيًا؛ ويمكن للمسؤول إيقافها",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "f0416624d577",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.competitor": {
+    "text": "GPLv3",
+    "_sourceHash": "1cf89a6524b8",
+    "provenance": "machine",
+    "outputHash": "1cf89a6524b8",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.feature": {
+    "text": "الترخيص",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "bf8370ff4bc2",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.snapotter": {
+    "text": "AGPLv3، أو ترخيص تجاري",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "73ef5bd97432",
     "stale": false
   },
   "alt:online-convert:breadth": {
@@ -2113,6 +2764,202 @@
     "outputHash": "6ea786759f3a",
     "stale": false
   },
+  "alt:squoosh:breadth": {
+    "text": "لضغط صورة واحدة مع مشاهدة أثر كل تغيير في إعدادات الترميز، يصعب التفوق على Squoosh، ولا يتطلب أي تثبيت. ويناسب SnapOtter حين يكون لديك مجلد من الصور، وتريد الإعدادات نفسها في كل مرة، أو تحتاج إلى الضغط كخطوة في خط معالجة بجانب تغيير الحجم وإزالة البيانات الوصفية والتحويل، ويُستدعى من سكربت عبر REST API.",
+    "_sourceHash": "52be82f6e5c2",
+    "provenance": "machine",
+    "outputHash": "afc8e3313657",
+    "stale": false
+  },
+  "alt:squoosh:faqs.0.a": {
+    "text": "حين تضبط صورة واحدة بالعين. يسهّل عرض Squoosh المتجاور إيجاد أصغر ملف يبقى مظهره سليمًا، ويعمل في المتصفح دون أي إعداد.",
+    "_sourceHash": "1f6c2afba009",
+    "provenance": "machine",
+    "outputHash": "8c618ac11742",
+    "stale": false
+  },
+  "alt:squoosh:faqs.0.q": {
+    "text": "متى أستخدم Squoosh بدلًا من SnapOtter؟",
+    "_sourceHash": "4923eb16d16b",
+    "provenance": "machine",
+    "outputHash": "60f980b8ff80",
+    "stale": false
+  },
+  "alt:squoosh:faqs.1.a": {
+    "text": "نعم. أسقط ملفات كثيرة دفعة واحدة لتشغيل دفعة، أو احفظ الإعدادات كخط معالجة، أو استدعِ أداة الضغط عبر REST API من سكربت.",
+    "_sourceHash": "c1b89cdca0ce",
+    "provenance": "machine",
+    "outputHash": "c6da98138bf3",
+    "stale": false
+  },
+  "alt:squoosh:faqs.1.q": {
+    "text": "هل يستطيع SnapOtter ضغط مجلد كامل بالإعدادات نفسها؟",
+    "_sourceHash": "3b5de2e663eb",
+    "provenance": "machine",
+    "outputHash": "075827549b91",
+    "stale": false
+  },
+  "alt:squoosh:h1": {
+    "text": "SnapOtter مقابل Squoosh",
+    "_sourceHash": "7d1d7b9d5607",
+    "provenance": "machine",
+    "outputHash": "e8fe0d89c4c4",
+    "stale": false
+  },
+  "alt:squoosh:intro": {
+    "text": "Squoosh ضاغط صور من Google Chrome Labs بترخيص Apache-2.0. يعمل في المتصفح ويعرض الأصل والنتيجة المضغوطة جنبًا إلى جنب أثناء ضبط إعدادات الترميز. أما SnapOtter فيضغط الصور على خادم، كأداة واحدة بين أكثر من 200 أداة.",
+    "_sourceHash": "4181ada5fb54",
+    "provenance": "machine",
+    "outputHash": "35ad3bf14f01",
+    "stale": false
+  },
+  "alt:squoosh:metaDescription": {
+    "text": "يضغط Squoosh صورة واحدة في كل مرة داخل متصفحك. ويضغط SnapOtter دفعات من الصور على خادم تستضيفه، كأداة واحدة من أكثر من 200 أداة. متى يناسب كلٌّ منهما.",
+    "_sourceHash": "607345704653",
+    "provenance": "machine",
+    "outputHash": "ba5074afdde5",
+    "stale": false
+  },
+  "alt:squoosh:pageTitle": {
+    "text": "SnapOtter مقابل Squoosh: ضغط الصور دفعات على خادمك",
+    "_sourceHash": "f1428faf4c77",
+    "provenance": "machine",
+    "outputHash": "8a076d9602c1",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.competitor": {
+    "text": "في المتصفح؛ يذكر ملف README أن الصور لا تُرسَل إلى خادم",
+    "_sourceHash": "d4776e9c40eb",
+    "provenance": "machine",
+    "outputHash": "9aefbda70ad5",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.feature": {
+    "text": "مكان معالجة الصور",
+    "_sourceHash": "a08a94f008df",
+    "provenance": "machine",
+    "outputHash": "8d7586a6a7f2",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.snapotter": {
+    "text": "على الخادم الذي تستضيفه؛ يرفع المتصفح كل ملف إليه",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "bb1dfdde0e81",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.competitor": {
+    "text": "لا شيء لتثبيته؛ ويمكن تثبيت squoosh.app أيضًا كتطبيق PWA",
+    "_sourceHash": "78cd717e19d2",
+    "provenance": "machine",
+    "outputHash": "0bf16346c60c",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.feature": {
+    "text": "الإعداد",
+    "_sourceHash": "7013af4c42fe",
+    "provenance": "machine",
+    "outputHash": "a044cb20322e",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.snapotter": {
+    "text": "صورة Docker بحجم عدة غيغابايت، إضافةً إلى Postgres وRedis (مضمّنتان في وضع الحاوية الواحدة)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "d4e635ce8b95",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.competitor": {
+    "text": "يعمل تطبيق الويب على صورة واحدة في كل مرة",
+    "_sourceHash": "53685ed6850d",
+    "provenance": "machine",
+    "outputHash": "11dd1a37dc7b",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.feature": {
+    "text": "الدفعات",
+    "_sourceHash": "56a8df948f47",
+    "provenance": "machine",
+    "outputHash": "026d08a28190",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.snapotter": {
+    "text": "مهام دفعية وخطوط معالجة عبر ملفات كثيرة",
+    "_sourceHash": "32308b5fdd3e",
+    "provenance": "machine",
+    "outputHash": "dec929568629",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.competitor": {
+    "text": "ضغط الصور وتغيير أحجامها",
+    "_sourceHash": "61661e9b6f31",
+    "provenance": "machine",
+    "outputHash": "40103a1eb153",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.feature": {
+    "text": "النطاق",
+    "_sourceHash": "b073f6c68ef8",
+    "provenance": "machine",
+    "outputHash": "0713b3646ee7",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.snapotter": {
+    "text": "الضغط إضافةً إلى أكثر من 200 أداة للصور والفيديو والصوت وPDF والملفات",
+    "_sourceHash": "f9a5858eadf7",
+    "provenance": "machine",
+    "outputHash": "948bc5e7c445",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.competitor": {
+    "text": "يستخدم squoosh.app خدمة Google Analytics، بحسب ملف README",
+    "_sourceHash": "430d0794fe8a",
+    "provenance": "machine",
+    "outputHash": "454791a305cc",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.feature": {
+    "text": "تحليلات الاستخدام",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "c07e4a097bd4",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.snapotter": {
+    "text": "تحليلات PostHog المجهولة وتقارير أخطاء Sentry مفعّلة افتراضيًا؛ ويمكن للمسؤول إيقافها",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "f0416624d577",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.competitor": {
+    "text": "Apache-2.0",
+    "_sourceHash": "2af71558e438",
+    "provenance": "machine",
+    "outputHash": "2af71558e438",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.feature": {
+    "text": "الترخيص",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "bf8370ff4bc2",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.snapotter": {
+    "text": "AGPLv3، أو ترخيص تجاري",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "73ef5bd97432",
+    "stale": false
+  },
+  "alt:stirling-pdf:breadth": {
+    "text": "إذا كنت لا تتعامل إلا مع ملفات PDF، فإن Stirling-PDF ممتاز ويتعمق فيها أكثر، مع عميل لسطح المكتب وخادم MCP مدمج لمساعدي الذكاء الاصطناعي لا يملكهما SnapOtter. أما إذا كنت تغيّر أحجام الصور أيضًا، أو تحوّل الفيديو، أو تفرّغ الصوت نصيًا، أو تعالج الملفات دفعات، فيتولى SnapOtter ذلك كله في عملية نشر واحدة بدلًا من تشغيل عدة أدوات جنبًا إلى جنب.",
+    "_sourceHash": "12c61447a8b5",
+    "provenance": "machine",
+    "outputHash": "5f5559261149",
+    "stale": false
+  },
   "alt:stirling-pdf:faqs.0.a": {
     "text": "يمكن أن يكون كذلك إذا أردت حزمة واحدة لأكثر من ملفات PDF. تغطية SnapOtter لـ PDF واسعة، وهو يضيف أدوات للصور والفيديو والصوت والملفات. أما لإعداد يقتصر على PDF، فإن Stirling-PDF خيار متين ومركّز.",
     "_sourceHash": "fe786c82b18a",
@@ -2127,6 +2974,13 @@
     "outputHash": "6580f01bd04e",
     "stale": false
   },
+  "alt:stirling-pdf:faqs.1.a": {
+    "text": "كلاهما قابل للاستضافة الذاتية بإصدارات مجانية. SnapOtter مرخّص بـ AGPLv3 ويضيف فئة مؤسسية اختيارية مدفوعة للدخول الموحد (SSO) وتسجيل التدقيق وضوابط مشابهة. يصف Stirling-PDF نفسه بأنه نواة مفتوحة (open-core) ويبيع خطة Server وميزات مؤسسية؛ ويحدد ملف LICENSE فيه أي الأجزاء مفتوحة وأيها تجاري.",
+    "_sourceHash": "e8b0b8ea0c50",
+    "provenance": "machine",
+    "outputHash": "286df28c9e17",
+    "stale": false
+  },
   "alt:stirling-pdf:faqs.1.q": {
     "text": "هل كلاهما مجاني ومفتوح المصدر؟",
     "_sourceHash": "4d9f144a07a6",
@@ -2134,11 +2988,39 @@
     "outputHash": "66bff2fa2a16",
     "stale": false
   },
+  "alt:stirling-pdf:faqs.2.a": {
+    "text": "يأتي Stirling-PDF بخادم MCP مدمج. وهو معطّل افتراضيًا؛ وبعد أن يفعّله المسؤول، تتصل المساعدات عند المسار /mcp عبر OAuth أو مفتاح API وينفَّذ كل إجراء بصلاحيات ذلك المستخدم. لا يملك SnapOtter خادم MCP حاليًا. غير أن REST API لديه يغطي كل أداة، فيستطيع أي وكيل قادر على إجراء استدعاءات HTTP استخدامه، لكن لا يوجد ما يمكن توصيله مباشرةً بعميل MCP.",
+    "_sourceHash": "18bedcefd13c",
+    "provenance": "machine",
+    "outputHash": "7a432f602773",
+    "stale": false
+  },
+  "alt:stirling-pdf:faqs.2.q": {
+    "text": "هل يستطيع مساعد ذكاء اصطناعي تشغيل Stirling-PDF أو SnapOtter؟",
+    "_sourceHash": "e7cc330ed2f8",
+    "provenance": "machine",
+    "outputHash": "04749c4a4443",
+    "stale": false
+  },
   "alt:stirling-pdf:h1": {
     "text": "‏SnapOtter مقابل Stirling-PDF",
     "_sourceHash": "7d2d27eb6d3c",
     "provenance": "machine",
     "outputHash": "2aa50cac34b6",
+    "stale": false
+  },
+  "alt:stirling-pdf:intro": {
+    "text": "يعمل Stirling-PDF وSnapOtter كلاهما على خادمك الخاص، فتبقى الملفات على بنيتك التحتية في الحالتين. الفرق في النطاق: يركّز Stirling-PDF على ملفات PDF، بينما يشمل SnapOtter الأنواع الخمسة من الملفات.",
+    "_sourceHash": "501c1c70faa5",
+    "provenance": "machine",
+    "outputHash": "3d7c501d90e2",
+    "stale": false
+  },
+  "alt:stirling-pdf:metaDescription": {
+    "text": "Stirling-PDF منصة PDF ذاتية الاستضافة قوية مع خادم MCP مدمج. يغطي SnapOtter ملفات PDF أيضًا، إضافةً إلى أدوات الصور والفيديو والصوت والملفات في حزمة واحدة.",
+    "_sourceHash": "b31f582d949a",
+    "provenance": "machine",
+    "outputHash": "0f5d874668ea",
     "stale": false
   },
   "alt:stirling-pdf:pageTitle": {
@@ -2167,6 +3049,13 @@
     "_sourceHash": "85a39ab345d6",
     "provenance": "machine",
     "outputHash": "4b2d2c65d365",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.1.competitor": {
+    "text": "نواة مفتوحة مع إضافات تجارية، بحسب ملف README؛ راجع ملف LICENSE",
+    "_sourceHash": "4f739cf9c7a5",
+    "provenance": "machine",
+    "outputHash": "f953054b65c3",
     "stale": false
   },
   "alt:stirling-pdf:rows.1.feature": {
@@ -2202,6 +3091,13 @@
     "_sourceHash": "147342dd6456",
     "provenance": "machine",
     "outputHash": "e55f273db7ba",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.3.competitor": {
+    "text": "أكثر من 50 أداة PDF",
+    "_sourceHash": "d9406b29bf92",
+    "provenance": "machine",
+    "outputHash": "3755b3000c1a",
     "stale": false
   },
   "alt:stirling-pdf:rows.3.feature": {
@@ -2279,6 +3175,48 @@
     "_sourceHash": "85a39ab345d6",
     "provenance": "machine",
     "outputHash": "4b2d2c65d365",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.competitor": {
+    "text": "مدمج ومعطّل افتراضيًا؛ يفعّله المسؤول عند المسار /mcp عبر OAuth أو مفتاح API",
+    "_sourceHash": "a37015ef7d20",
+    "provenance": "machine",
+    "outputHash": "6e7942e03624",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.feature": {
+    "text": "خادم MCP لمساعدي الذكاء الاصطناعي",
+    "_sourceHash": "fcaa92f95dbb",
+    "provenance": "machine",
+    "outputHash": "0b9060b84ede",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.snapotter": {
+    "text": "لا يوجد؛ يمكن لوكلاء الذكاء الاصطناعي استدعاء REST API",
+    "_sourceHash": "e8fd403ce65e",
+    "provenance": "machine",
+    "outputHash": "86c53b154fac",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.competitor": {
+    "text": "خادم ذاتي الاستضافة وواجهة في المتصفح وعميل لسطح المكتب",
+    "_sourceHash": "305431e62872",
+    "provenance": "machine",
+    "outputHash": "e6f47bda7b3f",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.feature": {
+    "text": "مكان التشغيل",
+    "_sourceHash": "6cc00d310273",
+    "provenance": "machine",
+    "outputHash": "115e6c1dc3fa",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.snapotter": {
+    "text": "خادم ذاتي الاستضافة مع واجهة في المتصفح",
+    "_sourceHash": "a04b86777b9c",
+    "provenance": "machine",
+    "outputHash": "603f2048f257",
     "stale": false
   },
   "alt:tinypng:breadth": {
@@ -2713,6 +3651,188 @@
     "_sourceHash": "c201df2119aa",
     "provenance": "machine",
     "outputHash": "6ea786759f3a",
+    "stale": false
+  },
+  "alt:vert:breadth": {
+    "text": "اختر VERT إذا كان التحويل هو المهمة وتفضّل أن يجري على جهاز كل شخص. فهو أخف في الاستضافة وواجهته مصمّمة لهذا الغرض تحديدًا. الفيديو هو الاستثناء: تقول الأسئلة الشائعة في VERT إن ملفات الفيديو تُرفع إلى خادمه، ويمكنك استضافة خدمة vertd الخاصة بك بدلًا من ذلك. يشغّل SnapOtter كل مهمة على خادمك، الفيديو منها أيضًا، ويضع التحويل بجانب تغيير الحجم والضغط والتعتيم (redaction) وOCR وخطوط المعالجة.",
+    "_sourceHash": "2b80bdbad2e4",
+    "provenance": "machine",
+    "outputHash": "da8b91dbe634",
+    "stale": false
+  },
+  "alt:vert:faqs.0.a": {
+    "text": "حين تحوّل الملفات في الأساس وتريد أن يجري ذلك على جهاز المستخدم. إعداد VERT سريع لهذه المهمة وحدها، وفي كل شيء عدا الفيديو لا تذهب ملفاتك إلى أي خادم إطلاقًا.",
+    "_sourceHash": "ebbd5ed6ab94",
+    "provenance": "machine",
+    "outputHash": "2cfe65f10c0c",
+    "stale": false
+  },
+  "alt:vert:faqs.0.q": {
+    "text": "متى أختار VERT بدلًا من SnapOtter؟",
+    "_sourceHash": "3365e8bfe18c",
+    "provenance": "machine",
+    "outputHash": "fc39052f6f06",
+    "stale": false
+  },
+  "alt:vert:faqs.1.a": {
+    "text": "نعم. كل شيء في SnapOtter يعمل على الخادم الذي تستضيفه، الفيديو منه أيضًا، فلا توجد خدمة منفصلة لتشغيلها. الوجه الآخر لذلك أن كل ملف يُرفع إلى ذلك الخادم أولًا.",
+    "_sourceHash": "2c41ca02279d",
+    "provenance": "machine",
+    "outputHash": "4369600f367c",
+    "stale": false
+  },
+  "alt:vert:faqs.1.q": {
+    "text": "هل يحوّل SnapOtter الفيديو على الخادم أيضًا؟",
+    "_sourceHash": "3ad713dcdc41",
+    "provenance": "machine",
+    "outputHash": "158f08d95670",
+    "stale": false
+  },
+  "alt:vert:faqs.2.a": {
+    "text": "نعم، افتراضيًا. تحليلات المنتج المجهولة من PostHog وتقارير أخطاء Sentry مفعّلة إلى أن يوقفها المسؤول من الإعدادات > النظام > الخصوصية. لا تُرسَل أسماء الملفات ولا محتوياتها ولا النصوص المستخرجة أبدًا.",
+    "_sourceHash": "4f0988a3a434",
+    "provenance": "machine",
+    "outputHash": "16e22504e610",
+    "stale": false
+  },
+  "alt:vert:faqs.2.q": {
+    "text": "هل يجمع SnapOtter بيانات الاستخدام؟",
+    "_sourceHash": "ccc633f3cd9f",
+    "provenance": "machine",
+    "outputHash": "2d0b43694002",
+    "stale": false
+  },
+  "alt:vert:h1": {
+    "text": "SnapOtter مقابل VERT",
+    "_sourceHash": "7f76dba478f2",
+    "provenance": "machine",
+    "outputHash": "d02caea89235",
+    "stale": false
+  },
+  "alt:vert:intro": {
+    "text": "VERT محوّل ملفات مرخّص بـ AGPLv3 ينفّذ معظم التحويلات في المتصفح باستخدام WebAssembly. أما SnapOtter فتطبيق خادم مرخّص بـ AGPLv3: يحوّل على عتادك الخاص، ثم يواصل بالضغط والتحرير وOCR والتفريغ النصي.",
+    "_sourceHash": "97c1377a0cf9",
+    "provenance": "machine",
+    "outputHash": "690f7b571e4d",
+    "stale": false
+  },
+  "alt:vert:metaDescription": {
+    "text": "يحوّل VERT أكثر من 250 صيغة ملف، في المتصفح في معظم الأحوال. ويحوّل SnapOtter على خادم تستضيفه، ثم يضيف الضغط والتحرير وOCR والتفريغ النصي عبر أكثر من 200 أداة.",
+    "_sourceHash": "3858ca52bdcc",
+    "provenance": "machine",
+    "outputHash": "43316f3d66cf",
+    "stale": false
+  },
+  "alt:vert:pageTitle": {
+    "text": "SnapOtter مقابل VERT: مقارنة تحويل الملفات ذاتي الاستضافة",
+    "_sourceHash": "421c3ebecd9c",
+    "provenance": "machine",
+    "outputHash": "cb78b8b2e628",
+    "stale": false
+  },
+  "alt:vert:rows.0.competitor": {
+    "text": "في المتصفح للصور والصوت والمستندات؛ وتقول الأسئلة الشائعة فيه إن الفيديو يُرفع إلى خادمه، أو إلى خدمة vertd تستضيفها أنت",
+    "_sourceHash": "ccc1a3473b95",
+    "provenance": "machine",
+    "outputHash": "b11406c8450b",
+    "stale": false
+  },
+  "alt:vert:rows.0.feature": {
+    "text": "مكان معالجة الملفات",
+    "_sourceHash": "5da595bd93fd",
+    "provenance": "machine",
+    "outputHash": "8671bfa43955",
+    "stale": false
+  },
+  "alt:vert:rows.0.snapotter": {
+    "text": "على الخادم الذي تستضيفه؛ يرفع المتصفح كل ملف إليه",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "bb1dfdde0e81",
+    "stale": false
+  },
+  "alt:vert:rows.1.competitor": {
+    "text": "التحويل عبر أكثر من 250 صيغة",
+    "_sourceHash": "249f8737655f",
+    "provenance": "machine",
+    "outputHash": "aa56d02d23e7",
+    "stale": false
+  },
+  "alt:vert:rows.1.feature": {
+    "text": "النطاق",
+    "_sourceHash": "b073f6c68ef8",
+    "provenance": "machine",
+    "outputHash": "0713b3646ee7",
+    "stale": false
+  },
+  "alt:vert:rows.1.snapotter": {
+    "text": "التحويل إضافةً إلى الضغط والتحرير وOCR والتفريغ النصي (أكثر من 200 أداة)",
+    "_sourceHash": "90d4cc2a885f",
+    "provenance": "machine",
+    "outputHash": "652604610a92",
+    "stale": false
+  },
+  "alt:vert:rows.2.competitor": {
+    "text": "تطبيق ويب يُبنى باستخدام Docker أو من المصدر؛ تُثبَّت الإعدادات وقت البناء",
+    "_sourceHash": "42e2c0c13edc",
+    "provenance": "machine",
+    "outputHash": "bf25a8c744fb",
+    "stale": false
+  },
+  "alt:vert:rows.2.feature": {
+    "text": "الاستضافة",
+    "_sourceHash": "b4ec9bba800b",
+    "provenance": "machine",
+    "outputHash": "aedac7939894",
+    "stale": false
+  },
+  "alt:vert:rows.2.snapotter": {
+    "text": "صورة Docker بحجم عدة غيغابايت، إضافةً إلى Postgres وRedis (مضمّنتان في وضع الحاوية الواحدة)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "d4e635ce8b95",
+    "stale": false
+  },
+  "alt:vert:rows.3.competitor": {
+    "text": "Plausible على vert.sh مع إمكانية الإيقاف من الإعدادات؛ وخيار في البناء يحظر كل الطلبات الخارجية",
+    "_sourceHash": "fb3032fa2471",
+    "provenance": "machine",
+    "outputHash": "d72c96a12bbd",
+    "stale": false
+  },
+  "alt:vert:rows.3.feature": {
+    "text": "تحليلات الاستخدام",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "c07e4a097bd4",
+    "stale": false
+  },
+  "alt:vert:rows.3.snapotter": {
+    "text": "تحليلات PostHog المجهولة وتقارير أخطاء Sentry مفعّلة افتراضيًا؛ ويمكن للمسؤول إيقافها",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "f0416624d577",
+    "stale": false
+  },
+  "alt:vert:rows.4.competitor": {
+    "text": "AGPLv3",
+    "_sourceHash": "46747c24cf1f",
+    "provenance": "machine",
+    "outputHash": "46747c24cf1f",
+    "stale": false
+  },
+  "alt:vert:rows.4.feature": {
+    "text": "الترخيص",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "bf8370ff4bc2",
+    "stale": false
+  },
+  "alt:vert:rows.4.snapotter": {
+    "text": "AGPLv3، أو ترخيص تجاري",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "73ef5bd97432",
     "stale": false
   }
 }

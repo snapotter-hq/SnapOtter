@@ -1,8 +1,8 @@
 ---
 description: "Wszystkie zmienne środowiskowe SnapOtter wraz z wartościami domyślnymi. Konfiguracja uwierzytelniania, przechowywania danych, modeli AI, analityki i nie tylko."
-i18n_source_hash: 0a7a78fd254c
+i18n_source_hash: af900dd04b4a
 i18n_provenance: machine
-i18n_output_hash: b1344eeb55ea
+i18n_output_hash: ac53ae88a7ad
 i18n_hash_version: 2
 ---
 
@@ -105,7 +105,7 @@ Uwaga dotycząca telemetrii: tryb wbudowany dziedziczy domyślne ustawienie anal
 | `MAX_WORKSPACE_SIZE_GB` | `0` (bez limitu) | Limit w GB łącznego rozmiaru przesłanych plików i zapisanych wyników w przestrzeni roboczej. Po jego przekroczeniu przesyłanie i żądania narzędzi otrzymują 503, dopóki pliki nie wygasną po `FILE_MAX_AGE_HOURS`. Ustawienie 0 oznacza brak limitu; lokalny magazyn nadal odrzuca zapisy z kodem 503, gdy na dysku zostaje mniej niż 0,5 GB. Opublikowany obraz ma `0`; kompilacja ze źródeł zaczyna od 10. |
 | `MAX_WORKER_THREADS` | `0` (auto) | Maksymalna liczba wątków roboczych do przetwarzania obrazów. Ustawienie 0 włącza automatyczne wykrywanie na podstawie dostępnych rdzeni CPU. |
 | `PROCESSING_TIMEOUT_S` | `0` (bez limitu) | Limit czasu każdego wywołania sidecara Python, który uruchamia narzędzia AI, w sekundach. Ustawienie 0 oznacza brak limitu czasu. Nie ogranicza zadań dotyczących obrazów, PDF ani multimediów; robią to `JOB_TIMEOUT_FAST_S` i `JOB_TIMEOUT_LONG_S`. |
-| `AI_SIDECAR_IDLE_TIMEOUT` | `600` | Liczba sekund bezczynności sidecara Python AI i środowiska dokładnego OCR, po których kończą one działanie i zwalniają pamięć (po rozgrzaniu około 1,3 GB i 0,7 GB). Oba uruchamiają się ponownie przy następnym żądaniu, więc pierwsze wywołanie AI po zakończeniu z powodu bezczynności ponosi koszt uruchomienia bibliotek, kilka sekund. Ustawienie 0 utrzymuje je w działaniu. Wartość domyślna odpowiada `AI_SESSION_IDLE_TIMEOUT`, więc załadowane modele nie są zwalniane wcześniej, niż przewiduje to ustawienie. Po zwiększeniu `AI_SESSION_IDLE_TIMEOUT` należy odpowiednio zwiększyć także tę wartość. |
+| `AI_SIDECAR_IDLE_TIMEOUT` | `600` | Liczba sekund bezczynności sidecara Python AI i środowiska dokładnego OCR, po których kończą one działanie i zwalniają pamięć (po rozgrzaniu około 1,3 GB i 0,7 GB). Proces Python dla narzędzi dokumentów korzysta z tego samego okna. Każdy z nich uruchamia się ponownie przy następnym żądaniu, więc pierwsze wywołanie po zakończeniu z powodu bezczynności ponosi koszt uruchomienia bibliotek, kilka sekund. Ustawienie 0 utrzymuje je w działaniu. Wartość domyślna odpowiada `AI_SESSION_IDLE_TIMEOUT`, więc załadowane modele nie są zwalniane wcześniej, niż przewiduje to ustawienie. Po zwiększeniu `AI_SESSION_IDLE_TIMEOUT` należy odpowiednio zwiększyć także tę wartość. |
 | `AI_SESSION_IDLE_TIMEOUT` | `0` (auto) | Liczba sekund, przez jaką załadowany model AI pozostaje w pamięci podręcznej sidecara po ostatnim użyciu. Wartość automatyczna to 600. Odczytywana przez sidecar Python, który usuwa też wszystkie modele z pamięci podręcznej, gdy kończy działanie po `AI_SIDECAR_IDLE_TIMEOUT`. |
 | `AI_SESSION_CACHE_BYTES` | `0` (auto) | Budżet pamięci dla modeli AI w pamięci podręcznej, w bajtach. Wartość automatyczna to 40% pamięci GPU i brak buforowania na hoście tylko z CPU. Ustaw ją na hoście z CPU, aby buforować modele w RAM; ustaw 1, aby wyłączyć buforowanie na hoście z GPU. Odczytywana przez sidecar Python. |
 | `MAX_AI_JOBS_PER_USER` | `5` | Liczba zadań AI dla pojedynczego pliku, które jeden użytkownik może mieć jednocześnie w kolejce lub w trakcie wykonywania. Kolejne otrzymują `429`, dopóki jedno się nie zakończy. Pula AI wykonuje jedno zadanie naraz, więc to ustawienie nie pozwala jednemu użytkownikowi jej zająć. Uruchomienia AI w trybie wsadowym i w potokach nie są liczone. Ustawienie 0 oznacza brak limitu. |
@@ -195,6 +195,7 @@ Opublikowane pliki Compose przekazują wszystkie te zmienne z `.env`, więc wyst
 | `PGID` | `999` | Uruchamia proces kontenera z tym GID. Ustawić zgodnie z grupą hosta dla bind mountów (`id -g`). Wymaga zapisywalnego głównego systemu plików; zobacz [przewodnik bezpieczeństwa](/pl/guide/security#why-read-only-is-not-set). |
 
 ## Przykład Docker {#docker-example}
+
 
 ```yaml
 services:

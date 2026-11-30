@@ -209,6 +209,230 @@
     "outputHash": "69d86711bad5",
     "stale": false
   },
+  "alt:bentopdf:breadth": {
+    "text": "Als PDF's de hele klus zijn en je wilt dat de verwerking op het apparaat van elke persoon blijft, kies dan BentoPDF. Het is veel lichter om te hosten, omdat het statische bestanden zijn, en het privacyverhaal is eenvoudiger dan het onze. SnapOtter verdient zijn zwaardere installatie wanneer PDF's maar een deel van het werk zijn: dezelfde server verwerkt afbeeldingen, video, audio en bestandsconversie, neemt jobs aan via een REST API en draait lange OCR- of encodeerjobs op serverhardware in plaats van in een browsertabblad.",
+    "_sourceHash": "96d16c73ae81",
+    "provenance": "machine",
+    "outputHash": "9ed47f2e7094",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.0.a": {
+    "text": "Wanneer je alleen PDF-tools nodig hebt en wilt dat bestanden op het eigen apparaat van elke gebruiker worden verwerkt. BentoPDF bestaat uit statische bestanden, dus je kunt het bijna overal hosten, en er is geen database of jobwachtrij nodig.",
+    "_sourceHash": "f3c10baa1404",
+    "provenance": "machine",
+    "outputHash": "27bc5e2b317d",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.0.q": {
+    "text": "Wanneer kies ik BentoPDF in plaats van SnapOtter?",
+    "_sourceHash": "36fd3311ac66",
+    "provenance": "machine",
+    "outputHash": "23a238b321c6",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.1.a": {
+    "text": "Nee. SnapOtter is een serverapp. De browser uploadt elk bestand naar je SnapOtter-server, die het werk doet en het resultaat terugstuurt. Host je het op je eigen netwerk, dan blijven bestanden op dat netwerk, maar ze verlaten wel het apparaat van de gebruiker.",
+    "_sourceHash": "3bf18d09751e",
+    "provenance": "machine",
+    "outputHash": "8d06b34b4fc6",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.1.q": {
+    "text": "Verwerkt SnapOtter PDF's in de browser zoals BentoPDF?",
+    "_sourceHash": "c3d5c7cebab3",
+    "provenance": "machine",
+    "outputHash": "78a9312bd0e4",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.2.a": {
+    "text": "Ja, standaard. Anonieme PostHog-productanalytics en Sentry-foutrapporten staan aan totdat een beheerder ze uitschakelt onder Settings > System > Privacy. Bestandsnamen, bestandsinhoud en geëxtraheerde tekst worden nooit verstuurd.",
+    "_sourceHash": "4f0988a3a434",
+    "provenance": "machine",
+    "outputHash": "6dd73f671d6b",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.2.q": {
+    "text": "Verzamelt SnapOtter gebruiksgegevens?",
+    "_sourceHash": "ccc633f3cd9f",
+    "provenance": "machine",
+    "outputHash": "dfb2f9f9d7cd",
+    "stale": false
+  },
+  "alt:bentopdf:h1": {
+    "text": "SnapOtter vs BentoPDF",
+    "_sourceHash": "5286d8ac7644",
+    "provenance": "machine",
+    "outputHash": "5286d8ac7644",
+    "stale": false
+  },
+  "alt:bentopdf:intro": {
+    "text": "BentoPDF en SnapOtter zijn allebei AGPLv3 en allebei zelf te hosten, maar ze doen het werk op een andere plek. BentoPDF verwerkt PDF's in de browser met WebAssembly, dus een bestand blijft op het apparaat dat het opende. SnapOtter uploadt bestanden naar een server die jij draait en verwerkt ze daar.",
+    "_sourceHash": "66b5c0d0a43f",
+    "provenance": "machine",
+    "outputHash": "161191806284",
+    "stale": false
+  },
+  "alt:bentopdf:metaDescription": {
+    "text": "BentoPDF draait 50+ PDF-tools in je browser. SnapOtter draait 200+ tools voor PDF's, afbeeldingen, video, audio en bestanden op een server die je zelf host. Welke past, eerlijk gezegd.",
+    "_sourceHash": "7fc7b4e646ce",
+    "provenance": "machine",
+    "outputHash": "5c2fa0401bb7",
+    "stale": false
+  },
+  "alt:bentopdf:pageTitle": {
+    "text": "SnapOtter vs BentoPDF: PDF-tools op de server vs in de browser",
+    "_sourceHash": "6fdf8eafacb5",
+    "provenance": "machine",
+    "outputHash": "a15ece52e6e3",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.competitor": {
+    "text": "In de browser, met WebAssembly; geen verwerking op de server",
+    "_sourceHash": "9b87cadc3d82",
+    "provenance": "machine",
+    "outputHash": "a33b573d23b3",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.feature": {
+    "text": "Waar bestanden worden verwerkt",
+    "_sourceHash": "5da595bd93fd",
+    "provenance": "machine",
+    "outputHash": "33352a77618c",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.snapotter": {
+    "text": "Op de server die je host; de browser uploadt elk bestand ernaartoe",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "0a4052c72bdd",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.competitor": {
+    "text": "Statische bestanden op elke webserver, of de bentopdf-simple-image",
+    "_sourceHash": "9f13f9e0ea6b",
+    "provenance": "machine",
+    "outputHash": "d49532d0d67e",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.feature": {
+    "text": "Hosting",
+    "_sourceHash": "b4ec9bba800b",
+    "provenance": "machine",
+    "outputHash": "b4ec9bba800b",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.snapotter": {
+    "text": "Docker-image van enkele GB, plus Postgres en Redis (embedded in de modus met één container)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "dbd05fc2c858",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.competitor": {
+    "text": "PDF (50+ tools)",
+    "_sourceHash": "5ce9e8aa99db",
+    "provenance": "machine",
+    "outputHash": "5ce9e8aa99db",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.feature": {
+    "text": "Bestandstypen",
+    "_sourceHash": "696bc9a7b5d8",
+    "provenance": "machine",
+    "outputHash": "300d6619cfca",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.snapotter": {
+    "text": "PDF, afbeeldingen, video, audio en bestanden (200+ tools)",
+    "_sourceHash": "43fa59bb4c17",
+    "provenance": "machine",
+    "outputHash": "4fe19d2167cd",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.competitor": {
+    "text": "Visuele workflowbuilder in de browser; geen server, dus geen server-API",
+    "_sourceHash": "cbbcbe08ef5b",
+    "provenance": "machine",
+    "outputHash": "698e49202773",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.feature": {
+    "text": "Automatisering",
+    "_sourceHash": "d909750b1bbb",
+    "provenance": "machine",
+    "outputHash": "8efedca1b9cc",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.snapotter": {
+    "text": "REST API voor elke tool, plus pipelines en batchjobs",
+    "_sourceHash": "ea5dbc2dad3b",
+    "provenance": "machine",
+    "outputHash": "6d65e2e0bcf4",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.competitor": {
+    "text": "Ondersteund; WASM-modules laden standaard van jsDelivr, en een air-gap-script bundelt ze",
+    "_sourceHash": "760079e1f252",
+    "provenance": "machine",
+    "outputHash": "bff82a82bfc2",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.feature": {
+    "text": "Offline gebruik",
+    "_sourceHash": "cfc5a3ed86ae",
+    "provenance": "machine",
+    "outputHash": "041a8b61e79e",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.snapotter": {
+    "text": "Werkt offline zodra de image en eventuele AI-bundels op de server staan",
+    "_sourceHash": "b3d12fffa354",
+    "provenance": "machine",
+    "outputHash": "81ef6a4f70d7",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.competitor": {
+    "text": "De README noemt één netwerkaanroep die niet over PDF's gaat, een aantal GitHub-sterren, die een buildvlag verwijdert",
+    "_sourceHash": "6d623895b26c",
+    "provenance": "machine",
+    "outputHash": "2a31bbec45a2",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.feature": {
+    "text": "Gebruiksanalytics",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "044cf43a81be",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.snapotter": {
+    "text": "Anonieme PostHog-analytics en Sentry-foutrapporten staan standaard aan; een beheerder kan ze uitschakelen",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "c01112b2c8dc",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.competitor": {
+    "text": "AGPLv3, of een commerciële levenslange licentie van $79",
+    "_sourceHash": "74ab516f0278",
+    "provenance": "machine",
+    "outputHash": "748858d6a257",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.feature": {
+    "text": "Licentie",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "09db9ddaa9b5",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.snapotter": {
+    "text": "AGPLv3, of een commerciële licentie",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "c06ad0d3c367",
+    "stale": false
+  },
   "alt:cloudconvert:breadth": {
     "text": "CloudConvert is breed en API-vriendelijk voor conversie. SnapOtter converteert tussen beeld-, video-, audio-, PDF- en bestandsformaten, en voegt daar compressie, bewerking, OCR, transcriptie en lokale pipelines aan toe.",
     "_sourceHash": "0c13071698b7",
@@ -1049,6 +1273,244 @@
     "outputHash": "69d86711bad5",
     "stale": false
   },
+  "alt:gotenberg:breadth": {
+    "text": "Als je ontwikkelaar bent en facturen of rapporten uit HTML genereert in je eigen product, gebruik dan Gotenberg. Daar is het voor gebouwd, met herstel van PDF/A en PDF/UA, ondertekenen en het invullen van formulieren in hetzelfde verzoek. SnapOtter past bij teams en bij scripts: een browserinterface voor mensen, een API voor automatisering, en tools voor afbeeldingen, video en audio die Gotenberg niet dekt.",
+    "_sourceHash": "1d55dbdd3cad",
+    "provenance": "machine",
+    "outputHash": "2e43f6961175",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.0.a": {
+    "text": "Wanneer PDF-generatie in je eigen applicatie zit en niemand een gebruikersinterface nodig heeft. De API van Gotenberg is daarvoor gemaakt, de ondersteuning voor PDF/A en PDF/UA gaat verder dan die van SnapOtter, en de MIT-licentie is eenvoudiger in te bedden in een closed-source product.",
+    "_sourceHash": "26631906b5e2",
+    "provenance": "machine",
+    "outputHash": "19775a0c871b",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.0.q": {
+    "text": "Wanneer kies ik Gotenberg in plaats van SnapOtter?",
+    "_sourceHash": "81f204f61379",
+    "provenance": "machine",
+    "outputHash": "b48ece77a0f0",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.1.a": {
+    "text": "Ja. Elke tool heeft een REST-endpoint, geauthenticeerd met een API-sleutel. Lange jobs geven een job-id terug en streamen de voortgang, dus het is geschikt voor batchwerk, al is het geen kant-en-klare vervanging voor de routes van Gotenberg.",
+    "_sourceHash": "9761aa70545d",
+    "provenance": "machine",
+    "outputHash": "bf2a3a830727",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.1.q": {
+    "text": "Kan ik SnapOtter vanuit code aanroepen zoals ik Gotenberg aanroep?",
+    "_sourceHash": "562298c7d1af",
+    "provenance": "machine",
+    "outputHash": "a0f3716492cb",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.2.a": {
+    "text": "Anonieme PostHog-productanalytics en Sentry-foutrapporten staan standaard aan, en een beheerder kan ze uitschakelen onder Settings > System > Privacy. Bestandsnamen, bestandsinhoud en geëxtraheerde tekst worden nooit verstuurd. Je bestanden gaan alleen naar de SnapOtter-server die je host.",
+    "_sourceHash": "9914d66402dc",
+    "provenance": "machine",
+    "outputHash": "075a9fa98527",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.2.q": {
+    "text": "Stuurt SnapOtter iets buiten mijn netwerk?",
+    "_sourceHash": "6aeaaeeb18b6",
+    "provenance": "machine",
+    "outputHash": "941194dbd825",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.3.a": {
+    "text": "Als je SnapOtter aanpast en anderen het via een netwerk laat gebruiken, vraagt AGPLv3 je die wijzigingen te delen. Voor teams die dat niet kunnen is een commerciële licentie beschikbaar.",
+    "_sourceHash": "f3c5a82b9b5d",
+    "provenance": "machine",
+    "outputHash": "9803a37f5d6c",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.3.q": {
+    "text": "Wat betekent de AGPLv3-licentie als ik op SnapOtter bouw?",
+    "_sourceHash": "f414c71063af",
+    "provenance": "machine",
+    "outputHash": "59553cc09a2f",
+    "stale": false
+  },
+  "alt:gotenberg:h1": {
+    "text": "SnapOtter vs Gotenberg",
+    "_sourceHash": "23e7bbed6456",
+    "provenance": "machine",
+    "outputHash": "23e7bbed6456",
+    "stale": false
+  },
+  "alt:gotenberg:intro": {
+    "text": "Gotenberg is een Docker-API onder de MIT-licentie voor PDF: stuur HTML, een URL, Markdown of een Office-bestand en krijg een PDF terug, gerenderd door Chromium en LibreOffice. Het heeft geen gebruikersinterface. SnapOtter is een webapp met een REST API voor 200+ tools.",
+    "_sourceHash": "8d2b548369f0",
+    "provenance": "machine",
+    "outputHash": "23801c783746",
+    "stale": false
+  },
+  "alt:gotenberg:metaDescription": {
+    "text": "Gotenberg is een Docker-API die HTML, URL's en Office-bestanden omzet in PDF's. SnapOtter is een zelf-gehoste webapp en API met 200+ bestandstools. Welke past bij je stack.",
+    "_sourceHash": "992dd0760a40",
+    "provenance": "machine",
+    "outputHash": "7548f7547faa",
+    "stale": false
+  },
+  "alt:gotenberg:pageTitle": {
+    "text": "SnapOtter vs Gotenberg: PDF-conversie-API vergeleken",
+    "_sourceHash": "8650e14333f9",
+    "provenance": "machine",
+    "outputHash": "3bf367a62515",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.competitor": {
+    "text": "Alleen HTTP-API: multipart/form-data erin, PDF eruit",
+    "_sourceHash": "4900cb477832",
+    "provenance": "machine",
+    "outputHash": "ca119944ad29",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.feature": {
+    "text": "Interface",
+    "_sourceHash": "c26b3ed4ce70",
+    "provenance": "machine",
+    "outputHash": "c26b3ed4ce70",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.snapotter": {
+    "text": "Webapp plus REST API",
+    "_sourceHash": "8843ed7c4f4b",
+    "provenance": "machine",
+    "outputHash": "d357f7edcee7",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.competitor": {
+    "text": "HTML, URL's en Markdown via headless Chromium",
+    "_sourceHash": "681875621377",
+    "provenance": "machine",
+    "outputHash": "4ca90e30e47b",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.feature": {
+    "text": "HTML naar PDF",
+    "_sourceHash": "e03b0e6dda95",
+    "provenance": "machine",
+    "outputHash": "fba97908cf3d",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.snapotter": {
+    "text": "HTML- en Markdown-bestanden; HTML laadt geen externe bronnen",
+    "_sourceHash": "119a57fe0db5",
+    "provenance": "machine",
+    "outputHash": "577987f49f3c",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.competitor": {
+    "text": "100+ formaten via LibreOffice",
+    "_sourceHash": "a94acdad427b",
+    "provenance": "machine",
+    "outputHash": "fc6212698650",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.feature": {
+    "text": "Office naar PDF",
+    "_sourceHash": "1040ec5baf20",
+    "provenance": "machine",
+    "outputHash": "4f532e4521d7",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.snapotter": {
+    "text": "Word, Excel en PowerPoint via LibreOffice",
+    "_sourceHash": "4ba08256f3fb",
+    "provenance": "machine",
+    "outputHash": "e5f48e0704b8",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.competitor": {
+    "text": "Validatie en herstel van PDF/A en PDF/UA, Factur-X inbegrepen",
+    "_sourceHash": "2f4dd1c2b680",
+    "provenance": "machine",
+    "outputHash": "1b24bb0e4d10",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.feature": {
+    "text": "PDF-standaarden",
+    "_sourceHash": "31261152a12c",
+    "provenance": "machine",
+    "outputHash": "528bef80fb61",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.snapotter": {
+    "text": "PDF/A-2-conversie",
+    "_sourceHash": "b43c7c86da32",
+    "provenance": "machine",
+    "outputHash": "8a654fe3c20e",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.competitor": {
+    "text": "Screenshots van pagina's en URL's; verder gericht op PDF",
+    "_sourceHash": "26c3b7b20e3d",
+    "provenance": "machine",
+    "outputHash": "87603a83b96d",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.feature": {
+    "text": "Voorbij PDF",
+    "_sourceHash": "5a94a67ae0b8",
+    "provenance": "machine",
+    "outputHash": "4b1ed23be51a",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.snapotter": {
+    "text": "Tools voor afbeeldingen, video, audio en bestanden",
+    "_sourceHash": "7e5d44faeb68",
+    "provenance": "machine",
+    "outputHash": "bb2555c3ec4b",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.competitor": {
+    "text": "Eén container: docker run gotenberg/gotenberg:9",
+    "_sourceHash": "87ba46b4afec",
+    "provenance": "machine",
+    "outputHash": "f585a73486d7",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.feature": {
+    "text": "Voetafdruk",
+    "_sourceHash": "161e54977dc2",
+    "provenance": "machine",
+    "outputHash": "0dba756ac87c",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.snapotter": {
+    "text": "Docker-image van enkele GB, plus Postgres en Redis (embedded in de modus met één container)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "dbd05fc2c858",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.competitor": {
+    "text": "MIT",
+    "_sourceHash": "e5dcffe836b6",
+    "provenance": "machine",
+    "outputHash": "e5dcffe836b6",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.feature": {
+    "text": "Licentie",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "09db9ddaa9b5",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.snapotter": {
+    "text": "AGPLv3, of een commerciële licentie",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "c06ad0d3c367",
+    "stale": false
+  },
   "alt:ilovepdf:breadth": {
     "text": "iLovePDF is sterk voor online PDF-taken. SnapOtter combineert PDF-tools met tools voor beeld, video, audio en bestanden, zodat dezelfde implementatie een contract, een schermopname en een podcastbewerking aankan.",
     "_sourceHash": "9d2f9f123b8f",
@@ -1257,6 +1719,195 @@
     "_sourceHash": "c201df2119aa",
     "provenance": "machine",
     "outputHash": "69d86711bad5",
+    "stale": false
+  },
+  "alt:it-tools:breadth": {
+    "text": "Veel homelabs zouden allebei moeten draaien. IT-Tools is een kleine statische app, één docker run, en geweldig voor klussen met tekst erin en tekst eruit. SnapOtter is een veel grotere installatie, gericht op bestanden: foto's verkleinen, video comprimeren, PDF's samenvoegen, audio transcriberen. De overlap is klein, vooral QR-codes en conversie van JSON, YAML en CSV.",
+    "_sourceHash": "269182d4d7d7",
+    "provenance": "machine",
+    "outputHash": "978e101ed5eb",
+    "stale": false
+  },
+  "alt:it-tools:faqs.0.a": {
+    "text": "Nee. IT-Tools dekt ontwikkelaarsklusjes zoals een JWT decoderen of een subnet uitrekenen, en SnapOtter probeert dat niet. Als je dat nodig hebt, draai dan IT-Tools. Verwerk je ook afbeeldingen, video, audio of PDF's, zet SnapOtter er dan naast.",
+    "_sourceHash": "6d5577c66d89",
+    "provenance": "machine",
+    "outputHash": "4bab5718c6ab",
+    "stale": false
+  },
+  "alt:it-tools:faqs.0.q": {
+    "text": "Is SnapOtter een vervanging voor IT-Tools?",
+    "_sourceHash": "270356a8df8f",
+    "provenance": "machine",
+    "outputHash": "d618d4a9aca0",
+    "stale": false
+  },
+  "alt:it-tools:faqs.1.a": {
+    "text": "Het bundelt de engines die bestandswerk nodig heeft (Sharp, FFmpeg, LibreOffice, qpdf en optionele AI-modellen), plus Postgres en Redis voor gebruikers, jobs en wachtrijen. IT-Tools is een statische webapp en heeft daar niets van nodig.",
+    "_sourceHash": "87d6829808f4",
+    "provenance": "machine",
+    "outputHash": "9d935cf68e4c",
+    "stale": false
+  },
+  "alt:it-tools:faqs.1.q": {
+    "text": "Waarom is SnapOtter zoveel groter om te installeren?",
+    "_sourceHash": "b143fc502205",
+    "provenance": "machine",
+    "outputHash": "01edadcb0ee4",
+    "stale": false
+  },
+  "alt:it-tools:h1": {
+    "text": "SnapOtter vs IT-Tools",
+    "_sourceHash": "9779fb3989c3",
+    "provenance": "machine",
+    "outputHash": "9779fb3989c3",
+    "stale": false
+  },
+  "alt:it-tools:intro": {
+    "text": "IT-Tools is een GPLv3-verzameling kleine hulpmiddelen voor ontwikkelaars: een JWT-parser, crontab- en UUID-generators, subnetcalculators, hashing en JSON-, YAML- en TOML-converters. SnapOtter werkt met bestanden: afbeeldingen, video, audio, PDF's en documenten.",
+    "_sourceHash": "316c50e6fd78",
+    "provenance": "machine",
+    "outputHash": "23eca4f707a9",
+    "stale": false
+  },
+  "alt:it-tools:metaDescription": {
+    "text": "IT-Tools is een zelf-gehoste verzameling hulpmiddelen voor ontwikkelaars. SnapOtter is een zelf-gehoste bestandstoolkit voor afbeeldingen, video, audio en PDF's. Ze overlappen minder dan je denkt.",
+    "_sourceHash": "fbd2313834f1",
+    "provenance": "machine",
+    "outputHash": "690cc89ab25e",
+    "stale": false
+  },
+  "alt:it-tools:pageTitle": {
+    "text": "SnapOtter vs IT-Tools: ontwikkelaarshulpmiddelen of bestandstoolkit?",
+    "_sourceHash": "a39f392aa481",
+    "provenance": "machine",
+    "outputHash": "5f8e28723a4d",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.competitor": {
+    "text": "Hulpmiddelen voor ontwikkelaars en IT, meestal tekst erin en tekst eruit",
+    "_sourceHash": "925e41372530",
+    "provenance": "machine",
+    "outputHash": "1927f01e5a30",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.feature": {
+    "text": "Focus",
+    "_sourceHash": "9d3cab2b5efe",
+    "provenance": "machine",
+    "outputHash": "9d3cab2b5efe",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.snapotter": {
+    "text": "Bestanden: afbeeldingen, video, audio, PDF en documenten",
+    "_sourceHash": "8407aff74b11",
+    "provenance": "machine",
+    "outputHash": "72d13f10e389",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.competitor": {
+    "text": "In de browser; de container is nginx die de gebouwde app serveert",
+    "_sourceHash": "b7f62fbcfe37",
+    "provenance": "machine",
+    "outputHash": "93dd3f43ee04",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.feature": {
+    "text": "Waar het werk gebeurt",
+    "_sourceHash": "7d8bba7d93d3",
+    "provenance": "machine",
+    "outputHash": "dfb92924face",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.snapotter": {
+    "text": "Op de server die je host; de browser uploadt elk bestand ernaartoe",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "0a4052c72bdd",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.competitor": {
+    "text": "Eén kleine container, geen database",
+    "_sourceHash": "f9074a3c939b",
+    "provenance": "machine",
+    "outputHash": "af7b0dd97da6",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.feature": {
+    "text": "Voetafdruk",
+    "_sourceHash": "161e54977dc2",
+    "provenance": "machine",
+    "outputHash": "0dba756ac87c",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.snapotter": {
+    "text": "Docker-image van enkele GB, plus Postgres en Redis (embedded in de modus met één container)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "dbd05fc2c858",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.competitor": {
+    "text": "Niet de focus (er is wel een controle op PDF-handtekeningen)",
+    "_sourceHash": "55ffbd203bd6",
+    "provenance": "machine",
+    "outputHash": "2c180ed8080a",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.feature": {
+    "text": "Tools voor afbeeldingen, video, audio en PDF",
+    "_sourceHash": "b279f39a1be0",
+    "provenance": "machine",
+    "outputHash": "68618dfea3e4",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.snapotter": {
+    "text": "200+ tools voor vijf bestandstypen",
+    "_sourceHash": "b9d453cd9955",
+    "provenance": "machine",
+    "outputHash": "ac4d78f64766",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.competitor": {
+    "text": "Plausible-ondersteuning in de broncode, uit tenzij de build het inschakelt",
+    "_sourceHash": "681f2cabf8fd",
+    "provenance": "machine",
+    "outputHash": "ab6b6bc25ea0",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.feature": {
+    "text": "Gebruiksanalytics",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "044cf43a81be",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.snapotter": {
+    "text": "Anonieme PostHog-analytics en Sentry-foutrapporten staan standaard aan; een beheerder kan ze uitschakelen",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "c01112b2c8dc",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.competitor": {
+    "text": "GPLv3",
+    "_sourceHash": "1cf89a6524b8",
+    "provenance": "machine",
+    "outputHash": "1cf89a6524b8",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.feature": {
+    "text": "Licentie",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "09db9ddaa9b5",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.snapotter": {
+    "text": "AGPLv3, of een commerciële licentie",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "c06ad0d3c367",
     "stale": false
   },
   "alt:online-convert:breadth": {
@@ -2113,6 +2764,202 @@
     "outputHash": "69d86711bad5",
     "stale": false
   },
+  "alt:squoosh:breadth": {
+    "text": "Om één afbeelding te verkleinen terwijl je elke codecinstelling het resultaat ziet veranderen, is Squoosh moeilijk te verslaan, en er valt niets te installeren. SnapOtter past wanneer je een map vol afbeeldingen hebt, elke keer dezelfde instellingen wilt, of compressie nodig hebt als stap in een pipeline naast verkleinen, metadata verwijderen en conversie, aangeroepen vanuit een script via de REST API.",
+    "_sourceHash": "52be82f6e5c2",
+    "provenance": "machine",
+    "outputHash": "d9dce63d23c6",
+    "stale": false
+  },
+  "alt:squoosh:faqs.0.a": {
+    "text": "Wanneer je één afbeelding op het oog afstemt. Dankzij de weergave naast elkaar van Squoosh vind je makkelijk het kleinste bestand dat er nog goed uitziet, en het draait in de browser zonder installatie.",
+    "_sourceHash": "1f6c2afba009",
+    "provenance": "machine",
+    "outputHash": "d65567090f30",
+    "stale": false
+  },
+  "alt:squoosh:faqs.0.q": {
+    "text": "Wanneer gebruik ik Squoosh in plaats van SnapOtter?",
+    "_sourceHash": "4923eb16d16b",
+    "provenance": "machine",
+    "outputHash": "a264488d8d0a",
+    "stale": false
+  },
+  "alt:squoosh:faqs.1.a": {
+    "text": "Ja. Zet veel bestanden tegelijk neer voor een batch, sla de instellingen op als pipeline, of roep de compressietool vanuit een script aan via de REST API.",
+    "_sourceHash": "c1b89cdca0ce",
+    "provenance": "machine",
+    "outputHash": "20e950f19ac5",
+    "stale": false
+  },
+  "alt:squoosh:faqs.1.q": {
+    "text": "Kan SnapOtter een hele map comprimeren met dezelfde instellingen?",
+    "_sourceHash": "3b5de2e663eb",
+    "provenance": "machine",
+    "outputHash": "d08841fbf489",
+    "stale": false
+  },
+  "alt:squoosh:h1": {
+    "text": "SnapOtter vs Squoosh",
+    "_sourceHash": "7d1d7b9d5607",
+    "provenance": "machine",
+    "outputHash": "7d1d7b9d5607",
+    "stale": false
+  },
+  "alt:squoosh:intro": {
+    "text": "Squoosh is de Apache-2.0-afbeeldingscompressor van Google Chrome Labs. Het draait in de browser en toont het origineel en het gecomprimeerde resultaat naast elkaar terwijl je de codecinstellingen afstemt. SnapOtter comprimeert afbeeldingen op een server, als één tool van 200+.",
+    "_sourceHash": "4181ada5fb54",
+    "provenance": "machine",
+    "outputHash": "1f4ef24f2bf8",
+    "stale": false
+  },
+  "alt:squoosh:metaDescription": {
+    "text": "Squoosh comprimeert één afbeelding tegelijk in je browser. SnapOtter comprimeert batches op een server die je zelf host, als een van 200+ tools. Wanneer welke zinvol is.",
+    "_sourceHash": "607345704653",
+    "provenance": "machine",
+    "outputHash": "f40513749c69",
+    "stale": false
+  },
+  "alt:squoosh:pageTitle": {
+    "text": "SnapOtter vs Squoosh: batchcompressie van afbeeldingen op je server",
+    "_sourceHash": "f1428faf4c77",
+    "provenance": "machine",
+    "outputHash": "b01cb0d577fe",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.competitor": {
+    "text": "In de browser; volgens de README worden afbeeldingen niet naar een server gestuurd",
+    "_sourceHash": "d4776e9c40eb",
+    "provenance": "machine",
+    "outputHash": "f1716f736a03",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.feature": {
+    "text": "Waar afbeeldingen worden verwerkt",
+    "_sourceHash": "a08a94f008df",
+    "provenance": "machine",
+    "outputHash": "41cca57237d0",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.snapotter": {
+    "text": "Op de server die je host; de browser uploadt elk bestand ernaartoe",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "0a4052c72bdd",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.competitor": {
+    "text": "Niets te installeren; squoosh.app installeert ook als PWA",
+    "_sourceHash": "78cd717e19d2",
+    "provenance": "machine",
+    "outputHash": "131a45a6d17e",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.feature": {
+    "text": "Installatie",
+    "_sourceHash": "7013af4c42fe",
+    "provenance": "machine",
+    "outputHash": "9975613115f2",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.snapotter": {
+    "text": "Docker-image van enkele GB, plus Postgres en Redis (embedded in de modus met één container)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "dbd05fc2c858",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.competitor": {
+    "text": "De webapp werkt met één afbeelding tegelijk",
+    "_sourceHash": "53685ed6850d",
+    "provenance": "machine",
+    "outputHash": "64200b45f404",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.feature": {
+    "text": "Batches",
+    "_sourceHash": "56a8df948f47",
+    "provenance": "machine",
+    "outputHash": "56a8df948f47",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.snapotter": {
+    "text": "Batchjobs en pipelines voor veel bestanden",
+    "_sourceHash": "32308b5fdd3e",
+    "provenance": "machine",
+    "outputHash": "1996c05fbbac",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.competitor": {
+    "text": "Compressie en verkleining van afbeeldingen",
+    "_sourceHash": "61661e9b6f31",
+    "provenance": "machine",
+    "outputHash": "ab406916a936",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.feature": {
+    "text": "Reikwijdte",
+    "_sourceHash": "b073f6c68ef8",
+    "provenance": "machine",
+    "outputHash": "fa6b7bc5ffba",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.snapotter": {
+    "text": "Compressie plus 200+ tools voor afbeeldingen, video, audio, PDF en bestanden",
+    "_sourceHash": "f9a5858eadf7",
+    "provenance": "machine",
+    "outputHash": "1262a152f889",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.competitor": {
+    "text": "squoosh.app gebruikt Google Analytics, volgens de README",
+    "_sourceHash": "430d0794fe8a",
+    "provenance": "machine",
+    "outputHash": "a5be1590533f",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.feature": {
+    "text": "Gebruiksanalytics",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "044cf43a81be",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.snapotter": {
+    "text": "Anonieme PostHog-analytics en Sentry-foutrapporten staan standaard aan; een beheerder kan ze uitschakelen",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "c01112b2c8dc",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.competitor": {
+    "text": "Apache-2.0",
+    "_sourceHash": "2af71558e438",
+    "provenance": "machine",
+    "outputHash": "2af71558e438",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.feature": {
+    "text": "Licentie",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "09db9ddaa9b5",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.snapotter": {
+    "text": "AGPLv3, of een commerciële licentie",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "c06ad0d3c367",
+    "stale": false
+  },
+  "alt:stirling-pdf:breadth": {
+    "text": "Als je alleen met PDF's werkt, is Stirling-PDF uitstekend en gaat het er dieper op in, met een desktopclient en een ingebouwde MCP-server voor AI-assistenten die SnapOtter niet heeft. Als je ook afbeeldingen verkleint, video converteert, audio transcribeert of bestanden in batches verwerkt, regelt SnapOtter dat allemaal in één installatie in plaats van dat je meerdere tools naast elkaar draait.",
+    "_sourceHash": "12c61447a8b5",
+    "provenance": "machine",
+    "outputHash": "ad41c98a898c",
+    "stale": false
+  },
   "alt:stirling-pdf:faqs.0.a": {
     "text": "Dat kan, als je één stack wilt voor meer dan PDF's. De PDF-dekking van SnapOtter is breed, en het voegt tools voor beeld, video, audio en bestanden toe. Voor een PDF-only opzet is Stirling-PDF een degelijke, gerichte keuze.",
     "_sourceHash": "fe786c82b18a",
@@ -2127,6 +2974,13 @@
     "outputHash": "e5f06a31bc3c",
     "stale": false
   },
+  "alt:stirling-pdf:faqs.1.a": {
+    "text": "Beide kun je zelf hosten met gratis edities. SnapOtter is AGPLv3 en voegt een optionele betaalde enterprise-laag toe voor SSO, auditlogging en vergelijkbare controles. Stirling-PDF noemt zichzelf open-core en verkoopt een Server-abonnement en enterprise-functies; in de LICENSE staat welke onderdelen welke zijn.",
+    "_sourceHash": "e8b0b8ea0c50",
+    "provenance": "machine",
+    "outputHash": "6416363d1656",
+    "stale": false
+  },
   "alt:stirling-pdf:faqs.1.q": {
     "text": "Zijn beide gratis en opensource?",
     "_sourceHash": "4d9f144a07a6",
@@ -2134,11 +2988,39 @@
     "outputHash": "9021abad4ebc",
     "stale": false
   },
+  "alt:stirling-pdf:faqs.2.a": {
+    "text": "Stirling-PDF levert een ingebouwde MCP-server mee. Die staat standaard uit; zodra een beheerder hem inschakelt, verbinden assistenten op /mcp met OAuth of een API-sleutel en wordt elke actie als die gebruiker uitgevoerd. SnapOtter heeft vandaag geen MCP-server. De REST API dekt elke tool, dus een agent die HTTP-aanroepen kan doen, kan hem gebruiken, maar er is niets om rechtstreeks in een MCP-client te pluggen.",
+    "_sourceHash": "18bedcefd13c",
+    "provenance": "machine",
+    "outputHash": "40980dff94c3",
+    "stale": false
+  },
+  "alt:stirling-pdf:faqs.2.q": {
+    "text": "Kan een AI-assistent Stirling-PDF of SnapOtter aansturen?",
+    "_sourceHash": "e7cc330ed2f8",
+    "provenance": "machine",
+    "outputHash": "31e1a3a16d83",
+    "stale": false
+  },
   "alt:stirling-pdf:h1": {
     "text": "SnapOtter versus Stirling-PDF",
     "_sourceHash": "7d2d27eb6d3c",
     "provenance": "machine",
     "outputHash": "7f9267f328b2",
+    "stale": false
+  },
+  "alt:stirling-pdf:intro": {
+    "text": "Stirling-PDF en SnapOtter draaien allebei op je eigen server, dus je bestanden blijven in beide gevallen op je eigen infrastructuur. Het verschil zit in de reikwijdte: Stirling-PDF richt zich op PDF's, terwijl SnapOtter alle vijf de bestandstypen bestrijkt.",
+    "_sourceHash": "501c1c70faa5",
+    "provenance": "machine",
+    "outputHash": "5eda85a02bc5",
+    "stale": false
+  },
+  "alt:stirling-pdf:metaDescription": {
+    "text": "Stirling-PDF is een sterk zelf-gehost PDF-platform met een ingebouwde MCP-server. SnapOtter dekt ook PDF's, plus tools voor afbeeldingen, video, audio en bestanden in één stack.",
+    "_sourceHash": "b31f582d949a",
+    "provenance": "machine",
+    "outputHash": "ee288fb50c1f",
     "stale": false
   },
   "alt:stirling-pdf:pageTitle": {
@@ -2167,6 +3049,13 @@
     "_sourceHash": "85a39ab345d6",
     "provenance": "machine",
     "outputHash": "cde9e58a9a4e",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.1.competitor": {
+    "text": "Open-core, volgens de README; zie de LICENSE",
+    "_sourceHash": "4f739cf9c7a5",
+    "provenance": "machine",
+    "outputHash": "016093414812",
     "stale": false
   },
   "alt:stirling-pdf:rows.1.feature": {
@@ -2202,6 +3091,13 @@
     "_sourceHash": "147342dd6456",
     "provenance": "machine",
     "outputHash": "3c6c20c246d8",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.3.competitor": {
+    "text": "50+ PDF-tools",
+    "_sourceHash": "d9406b29bf92",
+    "provenance": "machine",
+    "outputHash": "9bcf6eee1a30",
     "stale": false
   },
   "alt:stirling-pdf:rows.3.feature": {
@@ -2279,6 +3175,48 @@
     "_sourceHash": "85a39ab345d6",
     "provenance": "machine",
     "outputHash": "cde9e58a9a4e",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.competitor": {
+    "text": "Ingebouwd, standaard uit; een beheerder schakelt het in op /mcp met OAuth of een API-sleutel",
+    "_sourceHash": "a37015ef7d20",
+    "provenance": "machine",
+    "outputHash": "e58b0cd1e4ed",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.feature": {
+    "text": "MCP-server voor AI-assistenten",
+    "_sourceHash": "fcaa92f95dbb",
+    "provenance": "machine",
+    "outputHash": "c196528383e0",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.snapotter": {
+    "text": "Geen; AI-agents kunnen de REST API aanroepen",
+    "_sourceHash": "e8fd403ce65e",
+    "provenance": "machine",
+    "outputHash": "56b9cabeee30",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.competitor": {
+    "text": "Zelf-gehoste server, browserinterface en een desktopclient",
+    "_sourceHash": "305431e62872",
+    "provenance": "machine",
+    "outputHash": "404eeab07121",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.feature": {
+    "text": "Waar het draait",
+    "_sourceHash": "6cc00d310273",
+    "provenance": "machine",
+    "outputHash": "341f7796f6bf",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.snapotter": {
+    "text": "Zelf-gehoste server met een browserinterface",
+    "_sourceHash": "a04b86777b9c",
+    "provenance": "machine",
+    "outputHash": "28c740c1ceaa",
     "stale": false
   },
   "alt:tinypng:breadth": {
@@ -2713,6 +3651,188 @@
     "_sourceHash": "c201df2119aa",
     "provenance": "machine",
     "outputHash": "69d86711bad5",
+    "stale": false
+  },
+  "alt:vert:breadth": {
+    "text": "Kies VERT als conversie de klus is en je het liever op het apparaat van elke persoon laat draaien. Het is lichter om te hosten en de interface is precies daarvoor gebouwd. Video is de uitzondering: volgens de FAQ van VERT worden videobestanden naar zijn server geüpload, en je kunt in plaats daarvan je eigen vertd-daemon hosten. SnapOtter draait elke job op je server, video inbegrepen, en zet conversie naast verkleinen, comprimeren, redigeren, OCR en pipelines.",
+    "_sourceHash": "2b80bdbad2e4",
+    "provenance": "machine",
+    "outputHash": "dab96b4aa74e",
+    "stale": false
+  },
+  "alt:vert:faqs.0.a": {
+    "text": "Wanneer je vooral bestanden converteert en wilt dat dat op het apparaat van de gebruiker gebeurt. VERT is voor die ene klus snel opgezet, en behalve bij video gaan je bestanden helemaal niet naar een server.",
+    "_sourceHash": "ebbd5ed6ab94",
+    "provenance": "machine",
+    "outputHash": "483f589e768f",
+    "stale": false
+  },
+  "alt:vert:faqs.0.q": {
+    "text": "Wanneer kies ik VERT in plaats van SnapOtter?",
+    "_sourceHash": "3365e8bfe18c",
+    "provenance": "machine",
+    "outputHash": "e7bfc2afc6f1",
+    "stale": false
+  },
+  "alt:vert:faqs.1.a": {
+    "text": "Ja. Alles in SnapOtter draait op de server die je host, video inbegrepen, dus er is geen aparte daemon om te draaien. De keerzijde is dat elk bestand eerst naar die server wordt geüpload.",
+    "_sourceHash": "2c41ca02279d",
+    "provenance": "machine",
+    "outputHash": "071953022251",
+    "stale": false
+  },
+  "alt:vert:faqs.1.q": {
+    "text": "Converteert SnapOtter video ook op de server?",
+    "_sourceHash": "3ad713dcdc41",
+    "provenance": "machine",
+    "outputHash": "72e878d8032b",
+    "stale": false
+  },
+  "alt:vert:faqs.2.a": {
+    "text": "Ja, standaard. Anonieme PostHog-productanalytics en Sentry-foutrapporten staan aan totdat een beheerder ze uitschakelt onder Settings > System > Privacy. Bestandsnamen, bestandsinhoud en geëxtraheerde tekst worden nooit verstuurd.",
+    "_sourceHash": "4f0988a3a434",
+    "provenance": "machine",
+    "outputHash": "6dd73f671d6b",
+    "stale": false
+  },
+  "alt:vert:faqs.2.q": {
+    "text": "Verzamelt SnapOtter gebruiksgegevens?",
+    "_sourceHash": "ccc633f3cd9f",
+    "provenance": "machine",
+    "outputHash": "dfb2f9f9d7cd",
+    "stale": false
+  },
+  "alt:vert:h1": {
+    "text": "SnapOtter vs VERT",
+    "_sourceHash": "7f76dba478f2",
+    "provenance": "machine",
+    "outputHash": "7f76dba478f2",
+    "stale": false
+  },
+  "alt:vert:intro": {
+    "text": "VERT is een AGPLv3-bestandsconverter die de meeste conversies in de browser uitvoert met WebAssembly. SnapOtter is een AGPLv3-serverapp: het converteert op je eigen hardware en gaat daarna door met compressie, bewerking, OCR en transcriptie.",
+    "_sourceHash": "97c1377a0cf9",
+    "provenance": "machine",
+    "outputHash": "ab93f67b3f72",
+    "stale": false
+  },
+  "alt:vert:metaDescription": {
+    "text": "VERT converteert 250+ bestandsformaten, grotendeels in je browser. SnapOtter converteert op een server die je zelf host en voegt daar compressie, bewerking, OCR en transcriptie aan toe, met 200+ tools.",
+    "_sourceHash": "3858ca52bdcc",
+    "provenance": "machine",
+    "outputHash": "468600120381",
+    "stale": false
+  },
+  "alt:vert:pageTitle": {
+    "text": "SnapOtter vs VERT: zelf-gehoste bestandsconversie vergeleken",
+    "_sourceHash": "421c3ebecd9c",
+    "provenance": "machine",
+    "outputHash": "70fc1e832a09",
+    "stale": false
+  },
+  "alt:vert:rows.0.competitor": {
+    "text": "In de browser voor afbeeldingen, audio en documenten; volgens de FAQ wordt video geüpload naar zijn server, of naar een vertd-daemon die je zelf host",
+    "_sourceHash": "ccc1a3473b95",
+    "provenance": "machine",
+    "outputHash": "988f9b169077",
+    "stale": false
+  },
+  "alt:vert:rows.0.feature": {
+    "text": "Waar bestanden worden verwerkt",
+    "_sourceHash": "5da595bd93fd",
+    "provenance": "machine",
+    "outputHash": "33352a77618c",
+    "stale": false
+  },
+  "alt:vert:rows.0.snapotter": {
+    "text": "Op de server die je host; de browser uploadt elk bestand ernaartoe",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "0a4052c72bdd",
+    "stale": false
+  },
+  "alt:vert:rows.1.competitor": {
+    "text": "Conversie van 250+ formaten",
+    "_sourceHash": "249f8737655f",
+    "provenance": "machine",
+    "outputHash": "601ef1501dc7",
+    "stale": false
+  },
+  "alt:vert:rows.1.feature": {
+    "text": "Reikwijdte",
+    "_sourceHash": "b073f6c68ef8",
+    "provenance": "machine",
+    "outputHash": "fa6b7bc5ffba",
+    "stale": false
+  },
+  "alt:vert:rows.1.snapotter": {
+    "text": "Conversie plus compressie, bewerking, OCR en transcriptie (200+ tools)",
+    "_sourceHash": "90d4cc2a885f",
+    "provenance": "machine",
+    "outputHash": "79d174ff10c8",
+    "stale": false
+  },
+  "alt:vert:rows.2.competitor": {
+    "text": "Webapp gebouwd met Docker of vanuit de broncode; instellingen worden tijdens de build vastgelegd",
+    "_sourceHash": "42e2c0c13edc",
+    "provenance": "machine",
+    "outputHash": "9befbfde50d2",
+    "stale": false
+  },
+  "alt:vert:rows.2.feature": {
+    "text": "Hosting",
+    "_sourceHash": "b4ec9bba800b",
+    "provenance": "machine",
+    "outputHash": "b4ec9bba800b",
+    "stale": false
+  },
+  "alt:vert:rows.2.snapotter": {
+    "text": "Docker-image van enkele GB, plus Postgres en Redis (embedded in de modus met één container)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "dbd05fc2c858",
+    "stale": false
+  },
+  "alt:vert:rows.3.competitor": {
+    "text": "Plausible op vert.sh met een opt-out in Settings; een buildvlag blokkeert alle externe verzoeken",
+    "_sourceHash": "fb3032fa2471",
+    "provenance": "machine",
+    "outputHash": "852b71d575df",
+    "stale": false
+  },
+  "alt:vert:rows.3.feature": {
+    "text": "Gebruiksanalytics",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "044cf43a81be",
+    "stale": false
+  },
+  "alt:vert:rows.3.snapotter": {
+    "text": "Anonieme PostHog-analytics en Sentry-foutrapporten staan standaard aan; een beheerder kan ze uitschakelen",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "c01112b2c8dc",
+    "stale": false
+  },
+  "alt:vert:rows.4.competitor": {
+    "text": "AGPLv3",
+    "_sourceHash": "46747c24cf1f",
+    "provenance": "machine",
+    "outputHash": "46747c24cf1f",
+    "stale": false
+  },
+  "alt:vert:rows.4.feature": {
+    "text": "Licentie",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "09db9ddaa9b5",
+    "stale": false
+  },
+  "alt:vert:rows.4.snapotter": {
+    "text": "AGPLv3, of een commerciële licentie",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "c06ad0d3c367",
     "stale": false
   }
 }

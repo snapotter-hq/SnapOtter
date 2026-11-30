@@ -209,6 +209,230 @@
     "outputHash": "692267601a98",
     "stale": false
   },
+  "alt:bentopdf:breadth": {
+    "text": "Если вся работа сводится к PDF и вы хотите, чтобы обработка оставалась на устройстве каждого человека, выбирайте BentoPDF. Его гораздо проще размещать, поскольку это статические файлы, и с приватностью у него проще, чем у нас. Более тяжёлая установка SnapOtter оправдана, когда PDF составляют лишь часть работы: один и тот же сервер обрабатывает изображения, видео, аудио и конвертацию файлов, принимает задания через REST API и выполняет долгие задачи OCR или кодирования на серверном оборудовании, а не во вкладке браузера.",
+    "_sourceHash": "96d16c73ae81",
+    "provenance": "machine",
+    "outputHash": "eb20e1024957",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.0.a": {
+    "text": "Когда вам нужны только инструменты для PDF и вы хотите, чтобы файлы обрабатывались на устройстве каждого пользователя. BentoPDF состоит из статических файлов, поэтому его можно разместить почти где угодно, а база данных и очередь заданий не нужны.",
+    "_sourceHash": "f3c10baa1404",
+    "provenance": "machine",
+    "outputHash": "9553b2ae71df",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.0.q": {
+    "text": "Когда стоит выбрать BentoPDF вместо SnapOtter?",
+    "_sourceHash": "36fd3311ac66",
+    "provenance": "machine",
+    "outputHash": "d0bd8792332e",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.1.a": {
+    "text": "Нет. SnapOtter является серверным приложением. Браузер загружает каждый файл на ваш сервер SnapOtter, который выполняет работу и отправляет результат обратно. Если разместить его в своей сети, файлы остаются в этой сети, но с устройства пользователя они всё же уходят.",
+    "_sourceHash": "3bf18d09751e",
+    "provenance": "machine",
+    "outputHash": "0643738a3cc6",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.1.q": {
+    "text": "Обрабатывает ли SnapOtter PDF в браузере, как BentoPDF?",
+    "_sourceHash": "c3d5c7cebab3",
+    "provenance": "machine",
+    "outputHash": "0babf02db049",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.2.a": {
+    "text": "Да, по умолчанию. Анонимная продуктовая аналитика PostHog и отчёты об ошибках Sentry включены, пока администратор не отключит их в разделе Настройки > Система > Конфиденциальность. Имена файлов, их содержимое и извлечённый текст никогда не отправляются.",
+    "_sourceHash": "4f0988a3a434",
+    "provenance": "machine",
+    "outputHash": "053cf7bbd55f",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.2.q": {
+    "text": "Собирает ли SnapOtter данные об использовании?",
+    "_sourceHash": "ccc633f3cd9f",
+    "provenance": "machine",
+    "outputHash": "40c9846a7519",
+    "stale": false
+  },
+  "alt:bentopdf:h1": {
+    "text": "SnapOtter и BentoPDF",
+    "_sourceHash": "5286d8ac7644",
+    "provenance": "machine",
+    "outputHash": "3638a4815236",
+    "stale": false
+  },
+  "alt:bentopdf:intro": {
+    "text": "BentoPDF и SnapOtter распространяются под AGPLv3 и оба разворачиваются у себя, но работу выполняют в разных местах. BentoPDF обрабатывает PDF в браузере с помощью WebAssembly, поэтому файл остаётся на устройстве, которое его открыло. SnapOtter загружает файлы на запущенный вами сервер и обрабатывает их там.",
+    "_sourceHash": "66b5c0d0a43f",
+    "provenance": "machine",
+    "outputHash": "58d9a73f9a15",
+    "stale": false
+  },
+  "alt:bentopdf:metaDescription": {
+    "text": "BentoPDF запускает более 50 инструментов для PDF прямо в браузере. SnapOtter запускает более 200 инструментов для PDF, изображений, видео, аудио и файлов на сервере, который вы размещаете. Что подойдёт, честный разбор.",
+    "_sourceHash": "7fc7b4e646ce",
+    "provenance": "machine",
+    "outputHash": "d59d3fc319a1",
+    "stale": false
+  },
+  "alt:bentopdf:pageTitle": {
+    "text": "SnapOtter и BentoPDF: серверные и браузерные инструменты для PDF",
+    "_sourceHash": "6fdf8eafacb5",
+    "provenance": "machine",
+    "outputHash": "688394100798",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.competitor": {
+    "text": "В браузере, с помощью WebAssembly; обработки на сервере нет",
+    "_sourceHash": "9b87cadc3d82",
+    "provenance": "machine",
+    "outputHash": "7926668f65d0",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.feature": {
+    "text": "Где обрабатываются файлы",
+    "_sourceHash": "5da595bd93fd",
+    "provenance": "machine",
+    "outputHash": "2270e92002a8",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.snapotter": {
+    "text": "На сервере, который вы размещаете; браузер загружает на него каждый файл",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "fcd4dcc89915",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.competitor": {
+    "text": "Статические файлы на любом веб-сервере или его образ bentopdf-simple",
+    "_sourceHash": "9f13f9e0ea6b",
+    "provenance": "machine",
+    "outputHash": "eee3a5c7f0d2",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.feature": {
+    "text": "Хостинг",
+    "_sourceHash": "b4ec9bba800b",
+    "provenance": "machine",
+    "outputHash": "5d9ac7b385d7",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.snapotter": {
+    "text": "Образ Docker в несколько ГБ, а также Postgres и Redis (встроены в режиме одного контейнера)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "6d05806abc12",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.competitor": {
+    "text": "PDF (более 50 инструментов)",
+    "_sourceHash": "5ce9e8aa99db",
+    "provenance": "machine",
+    "outputHash": "5d1cdd885987",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.feature": {
+    "text": "Типы файлов",
+    "_sourceHash": "696bc9a7b5d8",
+    "provenance": "machine",
+    "outputHash": "e14aed71c3e0",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.snapotter": {
+    "text": "PDF, изображения, видео, аудио и файлы (более 200 инструментов)",
+    "_sourceHash": "43fa59bb4c17",
+    "provenance": "machine",
+    "outputHash": "bea1d8a154dc",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.competitor": {
+    "text": "Визуальный конструктор рабочих процессов в браузере; сервера нет, поэтому нет и серверного API",
+    "_sourceHash": "cbbcbe08ef5b",
+    "provenance": "machine",
+    "outputHash": "8714ababb8dd",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.feature": {
+    "text": "Автоматизация",
+    "_sourceHash": "d909750b1bbb",
+    "provenance": "machine",
+    "outputHash": "ef3f5a55db58",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.snapotter": {
+    "text": "REST API для каждого инструмента, а также конвейеры и пакетные задания",
+    "_sourceHash": "ea5dbc2dad3b",
+    "provenance": "machine",
+    "outputHash": "462f88ce8165",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.competitor": {
+    "text": "Поддерживается; модули WASM по умолчанию загружаются с jsDelivr, а скрипт для изолированных сетей упаковывает их локально",
+    "_sourceHash": "760079e1f252",
+    "provenance": "machine",
+    "outputHash": "6b52c24294d4",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.feature": {
+    "text": "Работа офлайн",
+    "_sourceHash": "cfc5a3ed86ae",
+    "provenance": "machine",
+    "outputHash": "b187a774f9f2",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.snapotter": {
+    "text": "Работает офлайн, когда образ и все пакеты ИИ уже на сервере",
+    "_sourceHash": "b3d12fffa354",
+    "provenance": "machine",
+    "outputHash": "23005dc49e54",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.competitor": {
+    "text": "В его README указан один сетевой вызов, не связанный с PDF: получение числа звёзд на GitHub, которое убирается флагом сборки",
+    "_sourceHash": "6d623895b26c",
+    "provenance": "machine",
+    "outputHash": "93dc948255e6",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.feature": {
+    "text": "Аналитика использования",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "9cf9c7b20ed7",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.snapotter": {
+    "text": "Анонимная продуктовая аналитика PostHog и отчёты об ошибках Sentry включены по умолчанию; администратор может отключить их",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "9f967abd1927",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.competitor": {
+    "text": "AGPLv3 или коммерческая пожизненная лицензия за $79",
+    "_sourceHash": "74ab516f0278",
+    "provenance": "machine",
+    "outputHash": "4833a689c7e4",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.feature": {
+    "text": "Лицензия",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "133595a7bd06",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.snapotter": {
+    "text": "AGPLv3 или коммерческая лицензия",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "3e66eab0b85f",
+    "stale": false
+  },
   "alt:cloudconvert:breadth": {
     "text": "CloudConvert широк и удобен для конвертации через API. SnapOtter конвертирует форматы изображений, видео, аудио, PDF и файлов, а затем добавляет сжатие, редактирование, OCR, транскрибацию и локальные конвейеры.",
     "_sourceHash": "0c13071698b7",
@@ -1049,6 +1273,244 @@
     "outputHash": "692267601a98",
     "stale": false
   },
+  "alt:gotenberg:breadth": {
+    "text": "Если вы разработчик и создаёте счета или отчёты из HTML внутри собственного продукта, используйте Gotenberg. Он создан именно для этого: PDF/A и исправление PDF/UA, подпись и заполнение форм в одном запросе. SnapOtter подходит командам не меньше, чем скриптам: браузерный интерфейс для людей, API для автоматизации, а также инструменты для изображений, видео и аудио, которых у Gotenberg нет.",
+    "_sourceHash": "1d55dbdd3cad",
+    "provenance": "machine",
+    "outputHash": "5177174c8bd2",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.0.a": {
+    "text": "Когда генерация PDF находится внутри вашего собственного приложения и никому не нужен интерфейс. API Gotenberg создан именно для этого, его поддержка PDF/A и PDF/UA заходит дальше, чем у SnapOtter, а лицензию MIT проще встраивать в продукт с закрытым исходным кодом.",
+    "_sourceHash": "26631906b5e2",
+    "provenance": "machine",
+    "outputHash": "d10e61cee192",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.0.q": {
+    "text": "Когда стоит выбрать Gotenberg вместо SnapOtter?",
+    "_sourceHash": "81f204f61379",
+    "provenance": "machine",
+    "outputHash": "1fc36b258ca9",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.1.a": {
+    "text": "Да. У каждого инструмента есть конечная точка REST, аутентификация выполняется по ключу API. Долгие задания возвращают идентификатор задания и передают ход выполнения потоком, поэтому он подходит для пакетной работы, хотя и не является прямой заменой маршрутам Gotenberg.",
+    "_sourceHash": "9761aa70545d",
+    "provenance": "machine",
+    "outputHash": "7f98e395ea33",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.1.q": {
+    "text": "Можно ли вызывать SnapOtter из кода так же, как Gotenberg?",
+    "_sourceHash": "562298c7d1af",
+    "provenance": "machine",
+    "outputHash": "c16862020be1",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.2.a": {
+    "text": "Анонимная продуктовая аналитика PostHog и отчёты об ошибках Sentry включены по умолчанию, и администратор может отключить их в разделе Настройки > Система > Конфиденциальность. Имена файлов, их содержимое и извлечённый текст никогда не отправляются. Ваши файлы попадают только на размещённый вами сервер SnapOtter.",
+    "_sourceHash": "9914d66402dc",
+    "provenance": "machine",
+    "outputHash": "4e07b0a83658",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.2.q": {
+    "text": "Отправляет ли SnapOtter что-нибудь за пределы моей сети?",
+    "_sourceHash": "6aeaaeeb18b6",
+    "provenance": "machine",
+    "outputHash": "1c6ceec3ff32",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.3.a": {
+    "text": "Если вы изменяете SnapOtter и даёте другим пользоваться им по сети, AGPLv3 требует делиться этими изменениями. Для команд, которые не могут этого сделать, доступна коммерческая лицензия.",
+    "_sourceHash": "f3c5a82b9b5d",
+    "provenance": "machine",
+    "outputHash": "b4e95c8b391a",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.3.q": {
+    "text": "Что означает лицензия AGPLv3, если я строю что-то на основе SnapOtter?",
+    "_sourceHash": "f414c71063af",
+    "provenance": "machine",
+    "outputHash": "96d70702a96a",
+    "stale": false
+  },
+  "alt:gotenberg:h1": {
+    "text": "SnapOtter и Gotenberg",
+    "_sourceHash": "23e7bbed6456",
+    "provenance": "machine",
+    "outputHash": "e90f2a9b0e9d",
+    "stale": false
+  },
+  "alt:gotenberg:intro": {
+    "text": "Gotenberg: API в Docker под лицензией MIT для работы с PDF: отправьте HTML, URL, Markdown или файл Office и получите PDF, отрисованный Chromium и LibreOffice. Пользовательского интерфейса у него нет. SnapOtter: веб-приложение с REST API для более чем 200 инструментов.",
+    "_sourceHash": "8d2b548369f0",
+    "provenance": "machine",
+    "outputHash": "eb9febfb5949",
+    "stale": false
+  },
+  "alt:gotenberg:metaDescription": {
+    "text": "Gotenberg: API в Docker, превращающий HTML, URL и файлы Office в PDF. SnapOtter: self-hosted веб-приложение и API с более чем 200 инструментами для файлов. Что подойдёт вашему стеку.",
+    "_sourceHash": "992dd0760a40",
+    "provenance": "machine",
+    "outputHash": "ba1c9b938bb4",
+    "stale": false
+  },
+  "alt:gotenberg:pageTitle": {
+    "text": "SnapOtter и Gotenberg: сравнение API для конвертации в PDF",
+    "_sourceHash": "8650e14333f9",
+    "provenance": "machine",
+    "outputHash": "78be079f5c5e",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.competitor": {
+    "text": "Только HTTP API: на входе multipart/form-data, на выходе PDF",
+    "_sourceHash": "4900cb477832",
+    "provenance": "machine",
+    "outputHash": "e8076642dcfd",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.feature": {
+    "text": "Интерфейс",
+    "_sourceHash": "c26b3ed4ce70",
+    "provenance": "machine",
+    "outputHash": "517c6d91fcdb",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.snapotter": {
+    "text": "Веб-приложение и REST API",
+    "_sourceHash": "8843ed7c4f4b",
+    "provenance": "machine",
+    "outputHash": "028030d2a5ad",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.competitor": {
+    "text": "HTML, URL и Markdown через headless Chromium",
+    "_sourceHash": "681875621377",
+    "provenance": "machine",
+    "outputHash": "c7c1e0ffad9e",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.feature": {
+    "text": "HTML в PDF",
+    "_sourceHash": "e03b0e6dda95",
+    "provenance": "machine",
+    "outputHash": "7f3034a8c84d",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.snapotter": {
+    "text": "Файлы HTML и Markdown; HTML не загружает внешние ресурсы",
+    "_sourceHash": "119a57fe0db5",
+    "provenance": "machine",
+    "outputHash": "80f4f3632780",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.competitor": {
+    "text": "Более 100 форматов через LibreOffice",
+    "_sourceHash": "a94acdad427b",
+    "provenance": "machine",
+    "outputHash": "39125ce72ac8",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.feature": {
+    "text": "Office в PDF",
+    "_sourceHash": "1040ec5baf20",
+    "provenance": "machine",
+    "outputHash": "dbfd0a940e60",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.snapotter": {
+    "text": "Word, Excel и PowerPoint через LibreOffice",
+    "_sourceHash": "4ba08256f3fb",
+    "provenance": "machine",
+    "outputHash": "f1c9fc169422",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.competitor": {
+    "text": "Проверка и исправление PDF/A и PDF/UA, включая Factur-X",
+    "_sourceHash": "2f4dd1c2b680",
+    "provenance": "machine",
+    "outputHash": "c964f0204400",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.feature": {
+    "text": "Стандарты PDF",
+    "_sourceHash": "31261152a12c",
+    "provenance": "machine",
+    "outputHash": "accbd5787084",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.snapotter": {
+    "text": "Конвертация в PDF/A-2",
+    "_sourceHash": "b43c7c86da32",
+    "provenance": "machine",
+    "outputHash": "c1c5758be274",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.competitor": {
+    "text": "Снимки страниц и URL; в остальном ориентирован на PDF",
+    "_sourceHash": "26c3b7b20e3d",
+    "provenance": "machine",
+    "outputHash": "328ad6f5fa61",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.feature": {
+    "text": "Помимо PDF",
+    "_sourceHash": "5a94a67ae0b8",
+    "provenance": "machine",
+    "outputHash": "c05c2790a42e",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.snapotter": {
+    "text": "Инструменты для изображений, видео, аудио и файлов",
+    "_sourceHash": "7e5d44faeb68",
+    "provenance": "machine",
+    "outputHash": "6417f80a8867",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.competitor": {
+    "text": "Один контейнер: docker run gotenberg/gotenberg:9",
+    "_sourceHash": "87ba46b4afec",
+    "provenance": "machine",
+    "outputHash": "c8df23339114",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.feature": {
+    "text": "Объём установки",
+    "_sourceHash": "161e54977dc2",
+    "provenance": "machine",
+    "outputHash": "cfb0971acf04",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.snapotter": {
+    "text": "Образ Docker в несколько ГБ, а также Postgres и Redis (встроены в режиме одного контейнера)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "6d05806abc12",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.competitor": {
+    "text": "MIT",
+    "_sourceHash": "e5dcffe836b6",
+    "provenance": "machine",
+    "outputHash": "e5dcffe836b6",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.feature": {
+    "text": "Лицензия",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "133595a7bd06",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.snapotter": {
+    "text": "AGPLv3 или коммерческая лицензия",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "3e66eab0b85f",
+    "stale": false
+  },
   "alt:ilovepdf:breadth": {
     "text": "iLovePDF хорош для онлайн-задач с PDF. SnapOtter объединяет инструменты PDF с инструментами для изображений, видео, аудио и файлов, так что одно развёртывание справляется и с договором, и с записью экрана, и с монтажом подкаста.",
     "_sourceHash": "9d2f9f123b8f",
@@ -1257,6 +1719,195 @@
     "_sourceHash": "c201df2119aa",
     "provenance": "machine",
     "outputHash": "692267601a98",
+    "stale": false
+  },
+  "alt:it-tools:breadth": {
+    "text": "Многим домашним лабораториям стоит запускать оба. IT-Tools: небольшое статическое приложение, один docker run, и оно отлично справляется с задачами «текст на входе, текст на выходе». SnapOtter: гораздо более крупная установка, ориентированная на файлы: изменение размера фотографий, сжатие видео, объединение PDF, транскрибация аудио. Пересечение невелико, в основном QR-коды и конвертация JSON, YAML и CSV.",
+    "_sourceHash": "269182d4d7d7",
+    "provenance": "machine",
+    "outputHash": "c3ac6fc53d2e",
+    "stale": false
+  },
+  "alt:it-tools:faqs.0.a": {
+    "text": "Нет. IT-Tools закрывает задачи разработчиков, например расшифровку JWT или расчёт подсети, а SnapOtter этого не пытается делать. Если нужно именно это, запускайте IT-Tools. Если вы ещё и обрабатываете изображения, видео, аудио или PDF, добавьте SnapOtter рядом с ним.",
+    "_sourceHash": "6d5577c66d89",
+    "provenance": "machine",
+    "outputHash": "e601a2fde124",
+    "stale": false
+  },
+  "alt:it-tools:faqs.0.q": {
+    "text": "Заменяет ли SnapOtter IT-Tools?",
+    "_sourceHash": "270356a8df8f",
+    "provenance": "machine",
+    "outputHash": "dbbec85a0b76",
+    "stale": false
+  },
+  "alt:it-tools:faqs.1.a": {
+    "text": "В него входят движки, нужные для работы с файлами (Sharp, FFmpeg, LibreOffice, qpdf и дополнительные модели ИИ), а также Postgres и Redis для пользователей, заданий и очередей. IT-Tools является статическим веб-приложением, поэтому всё это ему не нужно.",
+    "_sourceHash": "87d6829808f4",
+    "provenance": "machine",
+    "outputHash": "75553d77edee",
+    "stale": false
+  },
+  "alt:it-tools:faqs.1.q": {
+    "text": "Почему SnapOtter устанавливается так тяжело?",
+    "_sourceHash": "b143fc502205",
+    "provenance": "machine",
+    "outputHash": "aee16763d1eb",
+    "stale": false
+  },
+  "alt:it-tools:h1": {
+    "text": "SnapOtter и IT-Tools",
+    "_sourceHash": "9779fb3989c3",
+    "provenance": "machine",
+    "outputHash": "735a805cdd6e",
+    "stale": false
+  },
+  "alt:it-tools:intro": {
+    "text": "IT-Tools: набор небольших утилит для разработчиков под GPLv3: парсер JWT, генераторы crontab и UUID, калькуляторы подсетей, хеширование, конвертеры JSON, YAML и TOML. SnapOtter работает с файлами: изображениями, видео, аудио, PDF и документами.",
+    "_sourceHash": "316c50e6fd78",
+    "provenance": "machine",
+    "outputHash": "d3e123c3dd13",
+    "stale": false
+  },
+  "alt:it-tools:metaDescription": {
+    "text": "IT-Tools: self-hosted набор утилит для разработчиков. SnapOtter: self-hosted набор для работы с изображениями, видео, аудио и PDF. Они пересекаются меньше, чем кажется.",
+    "_sourceHash": "fbd2313834f1",
+    "provenance": "machine",
+    "outputHash": "afd3dadfaa93",
+    "stale": false
+  },
+  "alt:it-tools:pageTitle": {
+    "text": "SnapOtter и IT-Tools: утилиты для разработчиков или набор для работы с файлами?",
+    "_sourceHash": "a39f392aa481",
+    "provenance": "machine",
+    "outputHash": "9ea9c8a370d3",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.competitor": {
+    "text": "Утилиты для разработчиков и ИТ, в основном текст на входе и текст на выходе",
+    "_sourceHash": "925e41372530",
+    "provenance": "machine",
+    "outputHash": "9fd6b8b7c4f9",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.feature": {
+    "text": "Назначение",
+    "_sourceHash": "9d3cab2b5efe",
+    "provenance": "machine",
+    "outputHash": "2c0beec938f3",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.snapotter": {
+    "text": "Файлы: изображения, видео, аудио, PDF и документы",
+    "_sourceHash": "8407aff74b11",
+    "provenance": "machine",
+    "outputHash": "8e534005a034",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.competitor": {
+    "text": "В браузере; контейнер представляет собой nginx, отдающий собранное приложение",
+    "_sourceHash": "b7f62fbcfe37",
+    "provenance": "machine",
+    "outputHash": "f5ce13f99a00",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.feature": {
+    "text": "Где выполняется работа",
+    "_sourceHash": "7d8bba7d93d3",
+    "provenance": "machine",
+    "outputHash": "92586270ab79",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.snapotter": {
+    "text": "На сервере, который вы размещаете; браузер загружает на него каждый файл",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "fcd4dcc89915",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.competitor": {
+    "text": "Один небольшой контейнер, без базы данных",
+    "_sourceHash": "f9074a3c939b",
+    "provenance": "machine",
+    "outputHash": "7e2a1bddb556",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.feature": {
+    "text": "Объём установки",
+    "_sourceHash": "161e54977dc2",
+    "provenance": "machine",
+    "outputHash": "cfb0971acf04",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.snapotter": {
+    "text": "Образ Docker в несколько ГБ, а также Postgres и Redis (встроены в режиме одного контейнера)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "6d05806abc12",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.competitor": {
+    "text": "Не его специализация (есть средство проверки подписи PDF)",
+    "_sourceHash": "55ffbd203bd6",
+    "provenance": "machine",
+    "outputHash": "4c9b1b120560",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.feature": {
+    "text": "Инструменты для изображений, видео, аудио и PDF",
+    "_sourceHash": "b279f39a1be0",
+    "provenance": "machine",
+    "outputHash": "63f2161e416d",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.snapotter": {
+    "text": "Более 200 инструментов для пяти типов файлов",
+    "_sourceHash": "b9d453cd9955",
+    "provenance": "machine",
+    "outputHash": "4f3f1bf73054",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.competitor": {
+    "text": "Поддержка Plausible есть в исходном коде, отключена, пока её не включит сборка",
+    "_sourceHash": "681f2cabf8fd",
+    "provenance": "machine",
+    "outputHash": "956be2391204",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.feature": {
+    "text": "Аналитика использования",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "9cf9c7b20ed7",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.snapotter": {
+    "text": "Анонимная продуктовая аналитика PostHog и отчёты об ошибках Sentry включены по умолчанию; администратор может отключить их",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "9f967abd1927",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.competitor": {
+    "text": "GPLv3",
+    "_sourceHash": "1cf89a6524b8",
+    "provenance": "machine",
+    "outputHash": "1cf89a6524b8",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.feature": {
+    "text": "Лицензия",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "133595a7bd06",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.snapotter": {
+    "text": "AGPLv3 или коммерческая лицензия",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "3e66eab0b85f",
     "stale": false
   },
   "alt:online-convert:breadth": {
@@ -2113,6 +2764,202 @@
     "outputHash": "692267601a98",
     "stale": false
   },
+  "alt:squoosh:breadth": {
+    "text": "Чтобы сжать одно изображение, наблюдая, как каждый параметр кодека меняет результат, Squoosh трудно превзойти, и ничего устанавливать не нужно. SnapOtter подходит, когда у вас папка с изображениями, нужны одни и те же настройки каждый раз или сжатие является одним из шагов конвейера рядом с изменением размера, удалением метаданных и конвертацией, и вызывается из скрипта через REST API.",
+    "_sourceHash": "52be82f6e5c2",
+    "provenance": "machine",
+    "outputHash": "84deea348371",
+    "stale": false
+  },
+  "alt:squoosh:faqs.0.a": {
+    "text": "Когда вы подбираете настройки для одного изображения на глаз. Вид «рядом» в Squoosh позволяет легко найти самый маленький файл, который всё ещё выглядит хорошо, и он работает в браузере без настройки.",
+    "_sourceHash": "1f6c2afba009",
+    "provenance": "machine",
+    "outputHash": "012b53c25846",
+    "stale": false
+  },
+  "alt:squoosh:faqs.0.q": {
+    "text": "Когда стоит использовать Squoosh вместо SnapOtter?",
+    "_sourceHash": "4923eb16d16b",
+    "provenance": "machine",
+    "outputHash": "0bf3371b86b6",
+    "stale": false
+  },
+  "alt:squoosh:faqs.1.a": {
+    "text": "Да. Загрузите сразу много файлов для пакетной обработки, сохраните настройки как конвейер или вызовите инструмент сжатия через REST API из скрипта.",
+    "_sourceHash": "c1b89cdca0ce",
+    "provenance": "machine",
+    "outputHash": "8d0737c197e9",
+    "stale": false
+  },
+  "alt:squoosh:faqs.1.q": {
+    "text": "Может ли SnapOtter сжать целую папку с одними и теми же настройками?",
+    "_sourceHash": "3b5de2e663eb",
+    "provenance": "machine",
+    "outputHash": "9a509d03a1eb",
+    "stale": false
+  },
+  "alt:squoosh:h1": {
+    "text": "SnapOtter и Squoosh",
+    "_sourceHash": "7d1d7b9d5607",
+    "provenance": "machine",
+    "outputHash": "8cb9d6dd8392",
+    "stale": false
+  },
+  "alt:squoosh:intro": {
+    "text": "Squoosh: компрессор изображений от Google Chrome Labs под лицензией Apache-2.0. Он работает в браузере и показывает оригинал и сжатый результат рядом, пока вы настраиваете параметры кодека. SnapOtter сжимает изображения на сервере, как один из более чем 200 инструментов.",
+    "_sourceHash": "4181ada5fb54",
+    "provenance": "machine",
+    "outputHash": "f9868ba0ea82",
+    "stale": false
+  },
+  "alt:squoosh:metaDescription": {
+    "text": "Squoosh сжимает по одному изображению в вашем браузере. SnapOtter сжимает пакеты на сервере, который вы размещаете, как один из более чем 200 инструментов. Когда подходит каждый из них.",
+    "_sourceHash": "607345704653",
+    "provenance": "machine",
+    "outputHash": "1a889aaedbd6",
+    "stale": false
+  },
+  "alt:squoosh:pageTitle": {
+    "text": "SnapOtter и Squoosh: пакетное сжатие изображений на вашем сервере",
+    "_sourceHash": "f1428faf4c77",
+    "provenance": "machine",
+    "outputHash": "96326e0ff387",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.competitor": {
+    "text": "В браузере; в его README сказано, что изображения не отправляются на сервер",
+    "_sourceHash": "d4776e9c40eb",
+    "provenance": "machine",
+    "outputHash": "02f93111af23",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.feature": {
+    "text": "Где обрабатываются изображения",
+    "_sourceHash": "a08a94f008df",
+    "provenance": "machine",
+    "outputHash": "76ebb638a3d7",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.snapotter": {
+    "text": "На сервере, который вы размещаете; браузер загружает на него каждый файл",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "fcd4dcc89915",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.competitor": {
+    "text": "Ничего устанавливать не нужно; squoosh.app также устанавливается как PWA",
+    "_sourceHash": "78cd717e19d2",
+    "provenance": "machine",
+    "outputHash": "9d0fbefe3c9a",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.feature": {
+    "text": "Настройка",
+    "_sourceHash": "7013af4c42fe",
+    "provenance": "machine",
+    "outputHash": "7c50e466fc25",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.snapotter": {
+    "text": "Образ Docker в несколько ГБ, а также Postgres и Redis (встроены в режиме одного контейнера)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "6d05806abc12",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.competitor": {
+    "text": "Веб-приложение работает с одним изображением за раз",
+    "_sourceHash": "53685ed6850d",
+    "provenance": "machine",
+    "outputHash": "60e1088127f9",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.feature": {
+    "text": "Пакетная обработка",
+    "_sourceHash": "56a8df948f47",
+    "provenance": "machine",
+    "outputHash": "aad57394d1d9",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.snapotter": {
+    "text": "Пакетные задания и конвейеры для множества файлов",
+    "_sourceHash": "32308b5fdd3e",
+    "provenance": "machine",
+    "outputHash": "25c38829103f",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.competitor": {
+    "text": "Сжатие и изменение размера изображений",
+    "_sourceHash": "61661e9b6f31",
+    "provenance": "machine",
+    "outputHash": "86d5f6076bc6",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.feature": {
+    "text": "Охват",
+    "_sourceHash": "b073f6c68ef8",
+    "provenance": "machine",
+    "outputHash": "a8d2c18727d6",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.snapotter": {
+    "text": "Сжатие, а также более 200 инструментов для изображений, видео, аудио, PDF и файлов",
+    "_sourceHash": "f9a5858eadf7",
+    "provenance": "machine",
+    "outputHash": "cb1da3fab8bc",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.competitor": {
+    "text": "squoosh.app использует Google Analytics, согласно его README",
+    "_sourceHash": "430d0794fe8a",
+    "provenance": "machine",
+    "outputHash": "ff7eeecb2e68",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.feature": {
+    "text": "Аналитика использования",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "9cf9c7b20ed7",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.snapotter": {
+    "text": "Анонимная продуктовая аналитика PostHog и отчёты об ошибках Sentry включены по умолчанию; администратор может отключить их",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "9f967abd1927",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.competitor": {
+    "text": "Apache-2.0",
+    "_sourceHash": "2af71558e438",
+    "provenance": "machine",
+    "outputHash": "2af71558e438",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.feature": {
+    "text": "Лицензия",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "133595a7bd06",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.snapotter": {
+    "text": "AGPLv3 или коммерческая лицензия",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "3e66eab0b85f",
+    "stale": false
+  },
+  "alt:stirling-pdf:breadth": {
+    "text": "Если вы работаете только с PDF, Stirling-PDF превосходен и глубже проработан в этой области: у него есть настольный клиент и встроенный MCP-сервер для ИИ-ассистентов, которых нет у SnapOtter. Если вы также изменяете размер изображений, конвертируете видео, транскрибируете аудио или обрабатываете файлы пакетами, SnapOtter делает всё это в одном развёртывании, и не нужно запускать несколько инструментов рядом.",
+    "_sourceHash": "12c61447a8b5",
+    "provenance": "machine",
+    "outputHash": "01071eafb832",
+    "stale": false
+  },
   "alt:stirling-pdf:faqs.0.a": {
     "text": "Может заменить, если вам нужен один стек не только для PDF. У SnapOtter широкое покрытие PDF, и он добавляет инструменты для изображений, видео, аудио и файлов. Для сценария только с PDF Stirling-PDF, солидный, специализированный выбор.",
     "_sourceHash": "fe786c82b18a",
@@ -2127,6 +2974,13 @@
     "outputHash": "eefcbbad637a",
     "stale": false
   },
+  "alt:stirling-pdf:faqs.1.a": {
+    "text": "Оба можно развернуть у себя, и у обоих есть бесплатные редакции. SnapOtter распространяется под AGPLv3 и дополнительно предлагает необязательный платный корпоративный уровень для SSO, журнала аудита и подобных средств контроля. Stirling-PDF называет себя open-core и продаёт тариф Server и корпоративные функции; какие части к чему относятся, указано в его LICENSE.",
+    "_sourceHash": "e8b0b8ea0c50",
+    "provenance": "machine",
+    "outputHash": "c67b89b2abfc",
+    "stale": false
+  },
   "alt:stirling-pdf:faqs.1.q": {
     "text": "Оба ли бесплатны и с открытым кодом?",
     "_sourceHash": "4d9f144a07a6",
@@ -2134,11 +2988,39 @@
     "outputHash": "e4379a394d00",
     "stale": false
   },
+  "alt:stirling-pdf:faqs.2.a": {
+    "text": "В Stirling-PDF встроен MCP-сервер. По умолчанию он отключён; когда администратор его включает, ассистенты подключаются по адресу /mcp через OAuth или ключ API, и каждое действие выполняется от имени этого пользователя. В SnapOtter сегодня нет MCP-сервера. Его REST API охватывает каждый инструмент, поэтому агент, умеющий делать HTTP-вызовы, может им пользоваться, но напрямую подключить его к MCP-клиенту нельзя.",
+    "_sourceHash": "18bedcefd13c",
+    "provenance": "machine",
+    "outputHash": "46d2a9841c0e",
+    "stale": false
+  },
+  "alt:stirling-pdf:faqs.2.q": {
+    "text": "Может ли ИИ-ассистент управлять Stirling-PDF или SnapOtter?",
+    "_sourceHash": "e7cc330ed2f8",
+    "provenance": "machine",
+    "outputHash": "8eac9ba480a4",
+    "stale": false
+  },
   "alt:stirling-pdf:h1": {
     "text": "SnapOtter против Stirling-PDF",
     "_sourceHash": "7d2d27eb6d3c",
     "provenance": "machine",
     "outputHash": "94d0cdc655b9",
+    "stale": false
+  },
+  "alt:stirling-pdf:intro": {
+    "text": "Stirling-PDF и SnapOtter работают на вашем собственном сервере, поэтому в обоих случаях файлы остаются в вашей инфраструктуре. Разница в охвате: Stirling-PDF сосредоточен на PDF, а SnapOtter охватывает все пять типов файлов.",
+    "_sourceHash": "501c1c70faa5",
+    "provenance": "machine",
+    "outputHash": "4d331b2845e9",
+    "stale": false
+  },
+  "alt:stirling-pdf:metaDescription": {
+    "text": "Stirling-PDF: мощная self-hosted платформа для PDF со встроенным MCP-сервером. SnapOtter тоже работает с PDF, а также с инструментами для изображений, видео, аудио и файлов в одном стеке.",
+    "_sourceHash": "b31f582d949a",
+    "provenance": "machine",
+    "outputHash": "430bb8576c3d",
     "stale": false
   },
   "alt:stirling-pdf:pageTitle": {
@@ -2167,6 +3049,13 @@
     "_sourceHash": "85a39ab345d6",
     "provenance": "machine",
     "outputHash": "93e6073f9005",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.1.competitor": {
+    "text": "Open-core, согласно его README; см. его LICENSE",
+    "_sourceHash": "4f739cf9c7a5",
+    "provenance": "machine",
+    "outputHash": "2d645f7bc9e3",
     "stale": false
   },
   "alt:stirling-pdf:rows.1.feature": {
@@ -2202,6 +3091,13 @@
     "_sourceHash": "147342dd6456",
     "provenance": "machine",
     "outputHash": "50e441b13b13",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.3.competitor": {
+    "text": "Более 50 инструментов для PDF",
+    "_sourceHash": "d9406b29bf92",
+    "provenance": "machine",
+    "outputHash": "64b676f6accb",
     "stale": false
   },
   "alt:stirling-pdf:rows.3.feature": {
@@ -2279,6 +3175,48 @@
     "_sourceHash": "85a39ab345d6",
     "provenance": "machine",
     "outputHash": "93e6073f9005",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.competitor": {
+    "text": "Встроен, по умолчанию отключён; администратор включает его по адресу /mcp с OAuth или ключом API",
+    "_sourceHash": "a37015ef7d20",
+    "provenance": "machine",
+    "outputHash": "6abfce558ff8",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.feature": {
+    "text": "MCP-сервер для ИИ-ассистентов",
+    "_sourceHash": "fcaa92f95dbb",
+    "provenance": "machine",
+    "outputHash": "4ce4d2e1b0e7",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.snapotter": {
+    "text": "Нет; ИИ-агенты могут вызывать REST API",
+    "_sourceHash": "e8fd403ce65e",
+    "provenance": "machine",
+    "outputHash": "5962e66735ff",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.competitor": {
+    "text": "Self-hosted сервер, браузерный интерфейс и настольный клиент",
+    "_sourceHash": "305431e62872",
+    "provenance": "machine",
+    "outputHash": "e6d3a4c28595",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.feature": {
+    "text": "Где работает",
+    "_sourceHash": "6cc00d310273",
+    "provenance": "machine",
+    "outputHash": "cc7f92c32cbe",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.snapotter": {
+    "text": "Self-hosted сервер с браузерным интерфейсом",
+    "_sourceHash": "a04b86777b9c",
+    "provenance": "machine",
+    "outputHash": "a67895ca0a62",
     "stale": false
   },
   "alt:tinypng:breadth": {
@@ -2713,6 +3651,188 @@
     "_sourceHash": "c201df2119aa",
     "provenance": "machine",
     "outputHash": "692267601a98",
+    "stale": false
+  },
+  "alt:vert:breadth": {
+    "text": "Выбирайте VERT, если ваша задача конвертация и вы хотите, чтобы она выполнялась на устройстве каждого человека. Его проще размещать, а интерфейс создан именно для этого. Видео является исключением: в FAQ VERT сказано, что видеофайлы загружаются на его сервер, а вместо этого можно запустить собственный демон vertd. SnapOtter выполняет каждое задание на вашем сервере, включая видео, и ставит конвертацию рядом с изменением размера, сжатием, редактированием конфиденциальных данных, OCR и конвейерами.",
+    "_sourceHash": "2b80bdbad2e4",
+    "provenance": "machine",
+    "outputHash": "0884e4ccc346",
+    "stale": false
+  },
+  "alt:vert:faqs.0.a": {
+    "text": "Когда вы в основном конвертируете файлы и хотите, чтобы это происходило на устройстве пользователя. VERT быстро настраивается для этой единственной задачи, и ваши файлы вообще не попадают на сервер, кроме видео.",
+    "_sourceHash": "ebbd5ed6ab94",
+    "provenance": "machine",
+    "outputHash": "3139ad2ca1d9",
+    "stale": false
+  },
+  "alt:vert:faqs.0.q": {
+    "text": "Когда стоит выбрать VERT вместо SnapOtter?",
+    "_sourceHash": "3365e8bfe18c",
+    "provenance": "machine",
+    "outputHash": "045a4be13c9e",
+    "stale": false
+  },
+  "alt:vert:faqs.1.a": {
+    "text": "Да. Всё в SnapOtter выполняется на размещённом вами сервере, включая видео, поэтому отдельный демон запускать не нужно. Обратная сторона в том, что каждый файл сначала загружается на этот сервер.",
+    "_sourceHash": "2c41ca02279d",
+    "provenance": "machine",
+    "outputHash": "a0ff328aeed7",
+    "stale": false
+  },
+  "alt:vert:faqs.1.q": {
+    "text": "Конвертирует ли SnapOtter видео тоже на сервере?",
+    "_sourceHash": "3ad713dcdc41",
+    "provenance": "machine",
+    "outputHash": "521a7209af3b",
+    "stale": false
+  },
+  "alt:vert:faqs.2.a": {
+    "text": "Да, по умолчанию. Анонимная продуктовая аналитика PostHog и отчёты об ошибках Sentry включены, пока администратор не отключит их в разделе Настройки > Система > Конфиденциальность. Имена файлов, их содержимое и извлечённый текст никогда не отправляются.",
+    "_sourceHash": "4f0988a3a434",
+    "provenance": "machine",
+    "outputHash": "053cf7bbd55f",
+    "stale": false
+  },
+  "alt:vert:faqs.2.q": {
+    "text": "Собирает ли SnapOtter данные об использовании?",
+    "_sourceHash": "ccc633f3cd9f",
+    "provenance": "machine",
+    "outputHash": "40c9846a7519",
+    "stale": false
+  },
+  "alt:vert:h1": {
+    "text": "SnapOtter и VERT",
+    "_sourceHash": "7f76dba478f2",
+    "provenance": "machine",
+    "outputHash": "11cf79f6f1a4",
+    "stale": false
+  },
+  "alt:vert:intro": {
+    "text": "VERT: конвертер файлов под AGPLv3, который выполняет большинство конвертаций в браузере с помощью WebAssembly. SnapOtter: серверное приложение под AGPLv3, оно конвертирует на вашем оборудовании и идёт дальше: сжатие, редактирование, OCR и транскрибация.",
+    "_sourceHash": "97c1377a0cf9",
+    "provenance": "machine",
+    "outputHash": "e39c8edfcc96",
+    "stale": false
+  },
+  "alt:vert:metaDescription": {
+    "text": "VERT конвертирует более 250 форматов файлов, в основном в браузере. SnapOtter конвертирует на сервере, который вы размещаете, и добавляет сжатие, редактирование, OCR и транскрибацию в составе более 200 инструментов.",
+    "_sourceHash": "3858ca52bdcc",
+    "provenance": "machine",
+    "outputHash": "d83f8cf6e28e",
+    "stale": false
+  },
+  "alt:vert:pageTitle": {
+    "text": "SnapOtter и VERT: сравнение self-hosted конвертации файлов",
+    "_sourceHash": "421c3ebecd9c",
+    "provenance": "machine",
+    "outputHash": "6b386620f839",
+    "stale": false
+  },
+  "alt:vert:rows.0.competitor": {
+    "text": "В браузере для изображений, аудио и документов; согласно его FAQ, видео загружается на его сервер или на размещённый вами демон vertd",
+    "_sourceHash": "ccc1a3473b95",
+    "provenance": "machine",
+    "outputHash": "1f3660e762cb",
+    "stale": false
+  },
+  "alt:vert:rows.0.feature": {
+    "text": "Где обрабатываются файлы",
+    "_sourceHash": "5da595bd93fd",
+    "provenance": "machine",
+    "outputHash": "2270e92002a8",
+    "stale": false
+  },
+  "alt:vert:rows.0.snapotter": {
+    "text": "На сервере, который вы размещаете; браузер загружает на него каждый файл",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "fcd4dcc89915",
+    "stale": false
+  },
+  "alt:vert:rows.1.competitor": {
+    "text": "Конвертация более чем в 250 форматов",
+    "_sourceHash": "249f8737655f",
+    "provenance": "machine",
+    "outputHash": "c1f7fa63823a",
+    "stale": false
+  },
+  "alt:vert:rows.1.feature": {
+    "text": "Охват",
+    "_sourceHash": "b073f6c68ef8",
+    "provenance": "machine",
+    "outputHash": "a8d2c18727d6",
+    "stale": false
+  },
+  "alt:vert:rows.1.snapotter": {
+    "text": "Конвертация, а также сжатие, редактирование, OCR и транскрибация (более 200 инструментов)",
+    "_sourceHash": "90d4cc2a885f",
+    "provenance": "machine",
+    "outputHash": "81b61f72d2a8",
+    "stale": false
+  },
+  "alt:vert:rows.2.competitor": {
+    "text": "Веб-приложение, собираемое в Docker или из исходников; настройки задаются при сборке",
+    "_sourceHash": "42e2c0c13edc",
+    "provenance": "machine",
+    "outputHash": "fc8737f0a931",
+    "stale": false
+  },
+  "alt:vert:rows.2.feature": {
+    "text": "Хостинг",
+    "_sourceHash": "b4ec9bba800b",
+    "provenance": "machine",
+    "outputHash": "5d9ac7b385d7",
+    "stale": false
+  },
+  "alt:vert:rows.2.snapotter": {
+    "text": "Образ Docker в несколько ГБ, а также Postgres и Redis (встроены в режиме одного контейнера)",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "6d05806abc12",
+    "stale": false
+  },
+  "alt:vert:rows.3.competitor": {
+    "text": "Plausible на vert.sh с возможностью отказа в настройках; флаг сборки блокирует все внешние запросы",
+    "_sourceHash": "fb3032fa2471",
+    "provenance": "machine",
+    "outputHash": "6e83ce65df42",
+    "stale": false
+  },
+  "alt:vert:rows.3.feature": {
+    "text": "Аналитика использования",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "9cf9c7b20ed7",
+    "stale": false
+  },
+  "alt:vert:rows.3.snapotter": {
+    "text": "Анонимная продуктовая аналитика PostHog и отчёты об ошибках Sentry включены по умолчанию; администратор может отключить их",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "9f967abd1927",
+    "stale": false
+  },
+  "alt:vert:rows.4.competitor": {
+    "text": "AGPLv3",
+    "_sourceHash": "46747c24cf1f",
+    "provenance": "machine",
+    "outputHash": "46747c24cf1f",
+    "stale": false
+  },
+  "alt:vert:rows.4.feature": {
+    "text": "Лицензия",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "133595a7bd06",
+    "stale": false
+  },
+  "alt:vert:rows.4.snapotter": {
+    "text": "AGPLv3 или коммерческая лицензия",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "3e66eab0b85f",
     "stale": false
   }
 }

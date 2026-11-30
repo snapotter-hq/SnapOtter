@@ -1,8 +1,8 @@
 ---
 description: "Semua environment variable SnapOtter beserta nilai defaultnya. Atur auth, storage, model AI, analytics, dan lainnya."
-i18n_source_hash: 0a7a78fd254c
+i18n_source_hash: af900dd04b4a
 i18n_provenance: machine
-i18n_output_hash: 380d7bf5c599
+i18n_output_hash: 0500fb7dadcc
 i18n_hash_version: 2
 ---
 
@@ -105,7 +105,7 @@ Catatan telemetri: embedded mode mewarisi default analytics dari image seperti k
 | `MAX_WORKSPACE_SIZE_GB` | `0` (tanpa batas) | Batas dalam GB untuk gabungan ukuran unggahan dan hasil tersimpan di workspace. Setelah terlampaui, unggahan dan permintaan tool mendapat 503 sampai file kedaluwarsa setelah `FILE_MAX_AGE_HOURS`. Atur ke 0 untuk tanpa batas; penyimpanan lokal tetap menolak penulisan dengan 503 saat disk memiliki ruang kosong kurang dari 0,5 GB. Image yang dipublikasikan dikirim dengan `0`; build dari source dimulai di 10. |
 | `MAX_WORKER_THREADS` | `0` (otomatis) | Worker thread maksimum untuk pemrosesan gambar. Atur ke 0 untuk mendeteksi otomatis berdasarkan core CPU yang tersedia. |
 | `PROCESSING_TIMEOUT_S` | `0` (tanpa batas) | Timeout untuk setiap panggilan ke sidecar Python yang menjalankan tool AI, dalam detik. Atur ke 0 untuk tanpa batas. Ini tidak membatasi job gambar, PDF, atau media; itu tugas `JOB_TIMEOUT_FAST_S` dan `JOB_TIMEOUT_LONG_S`. |
-| `AI_SIDECAR_IDLE_TIMEOUT` | `600` | Jumlah detik sidecar AI Python dan runtime OCR Akurat menganggur sebelum keluar dan membebaskan memorinya (sekitar 1,3 GB dan 0,7 GB setelah warm). Keduanya mulai lagi pada permintaan berikutnya, sehingga panggilan AI pertama setelah keluar karena menganggur menanggung biaya startup library, beberapa detik. Atur ke 0 agar keduanya tetap berjalan. Default-nya sama dengan `AI_SESSION_IDLE_TIMEOUT`, sehingga model yang dimuat tidak dibuang lebih awal dari yang ditentukan setting tersebut. Jika Anda menaikkan `AI_SESSION_IDLE_TIMEOUT`, naikkan juga nilai ini agar sama. |
+| `AI_SIDECAR_IDLE_TIMEOUT` | `600` | Jumlah detik sidecar AI Python dan runtime OCR Akurat menganggur sebelum keluar dan membebaskan memorinya (sekitar 1,3 GB dan 0,7 GB setelah warm). Proses Python untuk tool dokumen memakai jendela waktu yang sama. Masing-masing mulai lagi pada permintaan berikutnya, sehingga panggilan pertama setelah keluar karena menganggur menanggung biaya startup library, beberapa detik. Atur ke 0 agar keduanya tetap berjalan. Default-nya sama dengan `AI_SESSION_IDLE_TIMEOUT`, sehingga model yang dimuat tidak dibuang lebih awal dari yang ditentukan setting tersebut. Jika Anda menaikkan `AI_SESSION_IDLE_TIMEOUT`, naikkan juga nilai ini agar sama. |
 | `AI_SESSION_IDLE_TIMEOUT` | `0` (otomatis) | Jumlah detik model AI yang sudah dimuat tetap tersimpan di cache sidecar setelah pemakaian terakhir. Otomatis berarti 600. Dibaca oleh sidecar Python, yang juga membuang semua model di cache saat keluar setelah `AI_SIDECAR_IDLE_TIMEOUT`. |
 | `AI_SESSION_CACHE_BYTES` | `0` (otomatis) | Anggaran memori untuk model AI di cache, dalam byte. Otomatis adalah 40% memori GPU, dan tidak ada caching sama sekali pada host hanya CPU. Atur pada host CPU untuk menyimpan model di RAM; atur ke 1 untuk menonaktifkan caching pada host GPU. Dibaca oleh sidecar Python. |
 | `MAX_AI_JOBS_PER_USER` | `5` | Jumlah job AI satu file yang boleh dimiliki satu pengguna dalam antrean atau berjalan sekaligus. Job tambahan mendapat `429` sampai salah satu selesai. Pool AI menjalankan satu job pada satu waktu, sehingga ini mencegah satu pengguna menguasainya. Eksekusi AI batch dan pipeline tidak dihitung. Atur ke 0 untuk tanpa batas. |

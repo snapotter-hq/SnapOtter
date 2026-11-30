@@ -1,8 +1,7 @@
 ---
-description: "SnapOtter를 Raspberry Pi, 오래된 노트북, 2 GB VPS에서 실행하기: 기대할 수 있는 성능, 권장 상한, 건너뛸 기능."
-i18n_source_hash: 919652d75ac6
+i18n_source_hash: 4be8cabf1cbe
 i18n_provenance: machine
-i18n_output_hash: 3a5d65d37115
+i18n_output_hash: 5627056c2533
 i18n_hash_version: 2
 ---
 # 저사양 환경 구성 {#low-resource-setups}
@@ -89,7 +88,7 @@ Pi급 장비를 위한 참고 사항입니다.
 |---|---|---|
 | [`CONCURRENT_JOBS`](/ko/guide/configuration#env-concurrent-jobs) | `1` | 병렬로 실행되는 작업 수. 자동 감지는 CPU 코어 수에서 1을 뺀 값을 사용하는데, 큰 장비에서는 괜찮지만 메모리 압박을 받는 2코어 장비에서는 너무 공격적입니다. |
 | [`MAX_WORKER_THREADS`](/ko/guide/configuration#env-max-worker-threads) | `2` | 이미지 처리 스레드 풀. |
-| [`AI_SIDECAR_IDLE_TIMEOUT`](/ko/guide/configuration#env-ai-sidecar-idle-timeout) | `120` | 마지막 요청 이후 AI Python 프로세스와 OCR 런타임이 메모리에 남아 있는 시간. 로드된 상태에서는 1~2 GB를 점유하므로, 시간을 줄이면 메모리를 더 빨리 돌려받는 대신 다음 AI 호출에 몇 초가 더 걸립니다. 프로세스가 종료되면 캐시된 모델이 사라지므로 [`AI_SESSION_IDLE_TIMEOUT`](/ko/guide/configuration#env-ai-session-idle-timeout)도 함께 낮추세요. |
+| [`AI_SIDECAR_IDLE_TIMEOUT`](/ko/guide/configuration#env-ai-sidecar-idle-timeout) | `120` | 마지막 요청 이후 AI Python 프로세스, OCR 런타임, 문서 도구용 Python 프로세스가 메모리에 남아 있는 시간. 로드된 상태에서는 1~2 GB를 점유하므로, 시간을 줄이면 메모리를 더 빨리 돌려받는 대신 다음 AI 호출에 몇 초가 더 걸립니다. 프로세스가 종료되면 캐시된 모델이 사라지므로 [`AI_SESSION_IDLE_TIMEOUT`](/ko/guide/configuration#env-ai-session-idle-timeout)도 함께 낮추세요. |
 | [`MAX_BATCH_SIZE`](/ko/guide/configuration#env-max-batch-size) | `5` | 1~2 GB 장비에서 가장 먼저 메모리가 부족해지는 곳이 배치입니다. |
 | [`MAX_UPLOAD_SIZE_MB`](/ko/guide/configuration#env-max-upload-size-mb) | `100` | 거대한 파일 하나가 작업 공간 전체를 차지하는 것을 막습니다. |
 | [`MAX_MEGAPIXELS`](/ko/guide/configuration#env-max-megapixels) | `50` | 100 MP 이상 이미지를 디코딩하면 파일 크기와 관계없이 RAM을 소모합니다. 약 268 MP를 넘는 이미지는 `0`으로 설정해도 거부됩니다. |

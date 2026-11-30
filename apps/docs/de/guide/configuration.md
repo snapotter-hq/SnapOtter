@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-Umgebungsvariablen mit Standardwerten. Konfigurieren Sie Authentifizierung, Speicher, KI-Modelle, Analytics und mehr."
-i18n_source_hash: 0a7a78fd254c
+i18n_source_hash: af900dd04b4a
 i18n_provenance: machine
-i18n_output_hash: cdfe1f159e73
+i18n_output_hash: cd0f8104a168
 i18n_hash_version: 2
 ---
 
@@ -105,7 +105,7 @@ Hinweis zur Telemetrie: Der eingebettete Modus übernimmt den Analytics-Standard
 | `MAX_WORKSPACE_SIZE_GB` | `0` (unbegrenzt) | Obergrenze in GB für die Gesamtgröße von Uploads und gespeicherten Ergebnissen im Workspace. Ist sie überschritten, erhalten Uploads und Tool-Anfragen ein 503, bis Dateien nach `FILE_MAX_AGE_HOURS` ablaufen. Auf 0 setzen für unbegrenzt; lokaler Speicher lehnt Schreibvorgänge weiterhin mit einem 503 ab, sobald auf dem Datenträger weniger als 0,5 GB frei sind. Das veröffentlichte Image liefert `0` aus; ein Build aus dem Quellcode beginnt bei 10. |
 | `MAX_WORKER_THREADS` | `0` (automatisch) | Maximale Anzahl an Worker-Threads für die Bildverarbeitung. Auf 0 setzen, um sie anhand der verfügbaren CPU-Kerne automatisch zu ermitteln. |
 | `PROCESSING_TIMEOUT_S` | `0` (kein Limit) | Timeout für jeden Aufruf des Python-Sidecars, der die KI-Tools ausführt, in Sekunden. Auf 0 setzen für kein Timeout. Es begrenzt keine Bild-, PDF- oder Medienjobs; das übernehmen `JOB_TIMEOUT_FAST_S` und `JOB_TIMEOUT_LONG_S`. |
-| `AI_SIDECAR_IDLE_TIMEOUT` | `600` | Sekunden, die der Python-KI-Sidecar und die Laufzeitumgebung für präzises OCR untätig bleiben, bevor sie sich beenden und ihren Speicher freigeben (etwa 1,3 GB und 0,7 GB im aufgewärmten Zustand). Beide starten bei der nächsten Anfrage erneut, sodass der erste KI-Aufruf nach einem Beenden wegen Leerlaufs die Startkosten der Bibliotheken trägt, einige Sekunden. Auf 0 setzen, damit sie weiterlaufen. Der Standard entspricht `AI_SESSION_IDLE_TIMEOUT`, sodass geladene Modelle nicht früher verworfen werden, als diese Einstellung vorgibt. Wenn Sie `AI_SESSION_IDLE_TIMEOUT` erhöhen, erhöhen Sie diesen Wert entsprechend. |
+| `AI_SIDECAR_IDLE_TIMEOUT` | `600` | Sekunden, die der Python-KI-Sidecar und die Laufzeitumgebung für präzises OCR untätig bleiben, bevor sie sich beenden und ihren Speicher freigeben (etwa 1,3 GB und 0,7 GB im aufgewärmten Zustand). Der Python-Prozess für Dokumentwerkzeuge nutzt dasselbe Zeitfenster. Jeder startet bei der nächsten Anfrage erneut, sodass der erste Aufruf nach einem Beenden wegen Leerlaufs die Startkosten der Bibliotheken trägt, einige Sekunden. Auf 0 setzen, damit sie weiterlaufen. Der Standard entspricht `AI_SESSION_IDLE_TIMEOUT`, sodass geladene Modelle nicht früher verworfen werden, als diese Einstellung vorgibt. Wenn Sie `AI_SESSION_IDLE_TIMEOUT` erhöhen, erhöhen Sie diesen Wert entsprechend. |
 | `AI_SESSION_IDLE_TIMEOUT` | `0` (automatisch) | Sekunden, die ein geladenes KI-Modell nach der letzten Verwendung im Sidecar zwischengespeichert bleibt. Automatisch sind 600. Wird vom Python-Sidecar gelesen, der beim Beenden nach `AI_SIDECAR_IDLE_TIMEOUT` auch alle zwischengespeicherten Modelle verwirft. |
 | `AI_SESSION_CACHE_BYTES` | `0` (automatisch) | Speicherbudget für zwischengespeicherte KI-Modelle in Byte. Automatisch sind 40 % des GPU-Speichers, auf einem reinen CPU-Host gar kein Caching. Auf einem CPU-Host setzen, um Modelle im RAM zwischenzuspeichern; auf einem GPU-Host auf 1 setzen, um das Caching auszuschalten. Wird vom Python-Sidecar gelesen. |
 | `MAX_AI_JOBS_PER_USER` | `5` | Einzeldatei-KI-Jobs, die ein Benutzer gleichzeitig in der Warteschlange oder in Ausführung haben darf. Weitere erhalten ein `429`, bis einer abgeschlossen ist. Der KI-Pool führt jeweils einen Job aus, daher verhindert dies, dass ein Benutzer ihn blockiert. KI-Läufe im Batch und in Pipelines zählen nicht mit. Auf 0 setzen für unbegrenzt. |
@@ -195,6 +195,7 @@ Die veröffentlichten Compose-Dateien reichen sie alle aus `.env` durch, es gen�
 | `PGID` | `999` | Den Containerprozess mit dieser GID ausführen. Passen Sie sie für Bind-Mounts an Ihre Host-Gruppe an (`id -g`). Erfordert ein beschreibbares Root-Dateisystem; siehe den [Sicherheitsleitfaden](/de/guide/security#why-read-only-is-not-set). |
 
 ## Docker-Beispiel {#docker-example}
+
 
 ```yaml
 services:

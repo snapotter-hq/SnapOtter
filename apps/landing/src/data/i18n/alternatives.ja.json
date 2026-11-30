@@ -209,6 +209,230 @@
     "outputHash": "dc61d6f2773d",
     "stale": false
   },
+  "alt:bentopdf:breadth": {
+    "text": "PDF だけが目的で、処理を各自のデバイス内にとどめたいなら BentoPDF を選んでください。静的ファイルなのでホストがはるかに軽く、プライバシーの考え方も SnapOtter よりシンプルです。SnapOtter の重めのインストールが報われるのは、PDF が作業の一部にすぎない場合です。同じサーバーで画像、動画、音声、ファイル変換を扱え、REST API 経由でジョブを受け付け、長時間の OCR やエンコードもブラウザーのタブではなくサーバーのハードウェアで実行できます。",
+    "_sourceHash": "96d16c73ae81",
+    "provenance": "machine",
+    "outputHash": "8bafda6d2a99",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.0.a": {
+    "text": "PDF ツールだけが必要で、ファイルを各ユーザー自身のデバイス上で処理したいときです。BentoPDF は静的ファイルなのでほぼどこでもホストでき、データベースもジョブキューも要りません。",
+    "_sourceHash": "f3c10baa1404",
+    "provenance": "machine",
+    "outputHash": "192f84ca893d",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.0.q": {
+    "text": "SnapOtter ではなく BentoPDF を選ぶのはどんなときですか？",
+    "_sourceHash": "36fd3311ac66",
+    "provenance": "machine",
+    "outputHash": "dc1ba97cfa57",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.1.a": {
+    "text": "いいえ。SnapOtter はサーバーアプリです。ブラウザーが各ファイルを SnapOtter サーバーにアップロードし、サーバーが処理して結果を返します。自分のネットワーク内にホストすればファイルはそのネットワーク内にとどまりますが、ユーザーのデバイスからは出ます。",
+    "_sourceHash": "3bf18d09751e",
+    "provenance": "machine",
+    "outputHash": "6f862b32cd97",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.1.q": {
+    "text": "SnapOtter は BentoPDF のように PDF をブラウザー内で処理しますか？",
+    "_sourceHash": "c3d5c7cebab3",
+    "provenance": "machine",
+    "outputHash": "76f627156bfa",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.2.a": {
+    "text": "はい、既定では収集します。匿名の PostHog 製品分析と Sentry エラーレポートは、管理者が「設定 > システム > プライバシー」でオフにするまで有効です。ファイル名、ファイルの内容、抽出したテキストが送信されることはありません。",
+    "_sourceHash": "4f0988a3a434",
+    "provenance": "machine",
+    "outputHash": "b1fff224b399",
+    "stale": false
+  },
+  "alt:bentopdf:faqs.2.q": {
+    "text": "SnapOtter は利用データを収集しますか？",
+    "_sourceHash": "ccc633f3cd9f",
+    "provenance": "machine",
+    "outputHash": "2600ac23dce0",
+    "stale": false
+  },
+  "alt:bentopdf:h1": {
+    "text": "SnapOtter と BentoPDF",
+    "_sourceHash": "5286d8ac7644",
+    "provenance": "machine",
+    "outputHash": "dca6f3f6dea6",
+    "stale": false
+  },
+  "alt:bentopdf:intro": {
+    "text": "BentoPDF と SnapOtter はどちらも AGPLv3 でセルフホストできますが、処理を行う場所が異なります。BentoPDF は WebAssembly で PDF をブラウザー内で処理するため、ファイルは開いたデバイスから出ません。SnapOtter はファイルを自分で運用するサーバーにアップロードし、そこで処理します。",
+    "_sourceHash": "66b5c0d0a43f",
+    "provenance": "machine",
+    "outputHash": "931b5ad736e7",
+    "stale": false
+  },
+  "alt:bentopdf:metaDescription": {
+    "text": "BentoPDF は 50 以上の PDF ツールをブラウザー内で実行します。SnapOtter は自分でホストするサーバー上で、PDF、画像、動画、音声、ファイルを扱う 200 以上のツールを実行します。どちらが合うかを率直に比較します。",
+    "_sourceHash": "7fc7b4e646ce",
+    "provenance": "machine",
+    "outputHash": "82d96316ed18",
+    "stale": false
+  },
+  "alt:bentopdf:pageTitle": {
+    "text": "SnapOtter と BentoPDF の比較: サーバー側とブラウザー内の PDF ツール",
+    "_sourceHash": "6fdf8eafacb5",
+    "provenance": "machine",
+    "outputHash": "e45814f696d6",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.competitor": {
+    "text": "ブラウザー内で WebAssembly により処理。サーバー側の処理はありません",
+    "_sourceHash": "9b87cadc3d82",
+    "provenance": "machine",
+    "outputHash": "1d921cc29f53",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.feature": {
+    "text": "ファイルの処理場所",
+    "_sourceHash": "5da595bd93fd",
+    "provenance": "machine",
+    "outputHash": "8304a56cdc9c",
+    "stale": false
+  },
+  "alt:bentopdf:rows.0.snapotter": {
+    "text": "自分でホストするサーバー上。ブラウザーが各ファイルをそこへアップロードします",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "5d4b75fe181c",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.competitor": {
+    "text": "任意の Web サーバー上の静的ファイル、または bentopdf-simple イメージ",
+    "_sourceHash": "9f13f9e0ea6b",
+    "provenance": "machine",
+    "outputHash": "f39447841d31",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.feature": {
+    "text": "ホスティング",
+    "_sourceHash": "b4ec9bba800b",
+    "provenance": "machine",
+    "outputHash": "7c3f1604daab",
+    "stale": false
+  },
+  "alt:bentopdf:rows.1.snapotter": {
+    "text": "数 GB の Docker イメージ、および Postgres と Redis（シングルコンテナモードでは組み込み）",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "5099ae7950ec",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.competitor": {
+    "text": "PDF（50 以上のツール）",
+    "_sourceHash": "5ce9e8aa99db",
+    "provenance": "machine",
+    "outputHash": "706576c2ca05",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.feature": {
+    "text": "対応ファイル種別",
+    "_sourceHash": "696bc9a7b5d8",
+    "provenance": "machine",
+    "outputHash": "269731c6e02e",
+    "stale": false
+  },
+  "alt:bentopdf:rows.2.snapotter": {
+    "text": "PDF、画像、動画、音声、ファイル（200 以上のツール）",
+    "_sourceHash": "43fa59bb4c17",
+    "provenance": "machine",
+    "outputHash": "ac98807a1821",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.competitor": {
+    "text": "ブラウザー内のビジュアルワークフロービルダー。サーバーがないためサーバー API もありません",
+    "_sourceHash": "cbbcbe08ef5b",
+    "provenance": "machine",
+    "outputHash": "388de9ed74af",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.feature": {
+    "text": "自動化",
+    "_sourceHash": "d909750b1bbb",
+    "provenance": "machine",
+    "outputHash": "ad3a6e25729d",
+    "stale": false
+  },
+  "alt:bentopdf:rows.3.snapotter": {
+    "text": "すべてのツールに REST API があり、パイプラインとバッチジョブも利用可能",
+    "_sourceHash": "ea5dbc2dad3b",
+    "provenance": "machine",
+    "outputHash": "d43edde5f706",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.competitor": {
+    "text": "対応。WASM モジュールは既定で jsDelivr から読み込まれ、エアギャップ用スクリプトでバンドルできます",
+    "_sourceHash": "760079e1f252",
+    "provenance": "machine",
+    "outputHash": "6c6cdf793432",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.feature": {
+    "text": "オフライン利用",
+    "_sourceHash": "cfc5a3ed86ae",
+    "provenance": "machine",
+    "outputHash": "e5ef19d355a4",
+    "stale": false
+  },
+  "alt:bentopdf:rows.4.snapotter": {
+    "text": "イメージと AI バンドルをサーバーに置けばオフラインで動作します",
+    "_sourceHash": "b3d12fffa354",
+    "provenance": "machine",
+    "outputHash": "f0fa5d5eb4cf",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.competitor": {
+    "text": "README によると PDF 以外のネットワーク呼び出しは GitHub のスター数取得の 1 つだけで、ビルドフラグで無効にできます",
+    "_sourceHash": "6d623895b26c",
+    "provenance": "machine",
+    "outputHash": "703ff5d67f5d",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.feature": {
+    "text": "利用状況の分析",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "f606d0816b17",
+    "stale": false
+  },
+  "alt:bentopdf:rows.5.snapotter": {
+    "text": "匿名の PostHog 分析と Sentry エラーレポートが既定で有効。管理者は無効化できます",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "732d1626d8f3",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.competitor": {
+    "text": "AGPLv3、または 79 ドルの買い切り商用ライセンス",
+    "_sourceHash": "74ab516f0278",
+    "provenance": "machine",
+    "outputHash": "d5f2682600e0",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.feature": {
+    "text": "ライセンス",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "f52c3ba0fc99",
+    "stale": false
+  },
+  "alt:bentopdf:rows.6.snapotter": {
+    "text": "AGPLv3、または商用ライセンス",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "51661727a647",
+    "stale": false
+  },
   "alt:cloudconvert:breadth": {
     "text": "CloudConvert は変換において幅広く、API との相性も良いです。SnapOtter は画像、動画、音声、PDF、ファイル形式にまたがって変換し、さらに圧縮、編集、OCR、文字起こし、ローカルパイプラインを加えます。",
     "_sourceHash": "0c13071698b7",
@@ -1049,6 +1273,244 @@
     "outputHash": "dc61d6f2773d",
     "stale": false
   },
+  "alt:gotenberg:breadth": {
+    "text": "自社製品の中で HTML から請求書やレポートを生成する開発者なら、Gotenberg を使ってください。それが本来の用途で、PDF/A と PDF/UA の修復、署名、フォーム入力も同じリクエストで行えます。SnapOtter はスクリプトだけでなくチームにも向いています。人のためのブラウザー UI、自動化のための API、そして Gotenberg が扱わない画像、動画、音声のツールがあります。",
+    "_sourceHash": "1d55dbdd3cad",
+    "provenance": "machine",
+    "outputHash": "417166e4b4d4",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.0.a": {
+    "text": "PDF の生成が自社アプリケーションの内部にあり、UI を必要とする人がいないときです。Gotenberg の API はそのために作られており、PDF/A と PDF/UA への対応は SnapOtter より進んでいて、MIT ライセンスはクローズドソース製品への組み込みもしやすいです。",
+    "_sourceHash": "26631906b5e2",
+    "provenance": "machine",
+    "outputHash": "dca8f72a39b3",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.0.q": {
+    "text": "SnapOtter ではなく Gotenberg を選ぶのはどんなときですか？",
+    "_sourceHash": "81f204f61379",
+    "provenance": "machine",
+    "outputHash": "dae9fb815d60",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.1.a": {
+    "text": "はい。すべてのツールに REST エンドポイントがあり、API キーで認証します。長時間のジョブはジョブ ID を返して進捗をストリーミングするため、バッチ処理に向いています。ただし Gotenberg のルートをそのまま置き換えられるものではありません。",
+    "_sourceHash": "9761aa70545d",
+    "provenance": "machine",
+    "outputHash": "36f6a552bb22",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.1.q": {
+    "text": "Gotenberg を呼び出すのと同じように、コードから SnapOtter を呼び出せますか？",
+    "_sourceHash": "562298c7d1af",
+    "provenance": "machine",
+    "outputHash": "0f5127e85c43",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.2.a": {
+    "text": "匿名の PostHog 製品分析と Sentry エラーレポートは既定で有効で、管理者は「設定 > システム > プライバシー」でオフにできます。ファイル名、ファイルの内容、抽出したテキストが送信されることはありません。ファイルが送られるのは、自分でホストする SnapOtter サーバーだけです。",
+    "_sourceHash": "9914d66402dc",
+    "provenance": "machine",
+    "outputHash": "c2dbffb956de",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.2.q": {
+    "text": "SnapOtter はネットワークの外に何かを送信しますか？",
+    "_sourceHash": "6aeaaeeb18b6",
+    "provenance": "machine",
+    "outputHash": "7d3bc1ba2fce",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.3.a": {
+    "text": "SnapOtter を改変し、他の人がネットワーク経由で利用できるようにする場合、AGPLv3 ではその変更の共有が求められます。それができないチーム向けに、商用ライセンスも用意されています。",
+    "_sourceHash": "f3c5a82b9b5d",
+    "provenance": "machine",
+    "outputHash": "c6c496369329",
+    "stale": false
+  },
+  "alt:gotenberg:faqs.3.q": {
+    "text": "SnapOtter を土台に開発する場合、AGPLv3 ライセンスはどういう意味ですか？",
+    "_sourceHash": "f414c71063af",
+    "provenance": "machine",
+    "outputHash": "f4c65475fd21",
+    "stale": false
+  },
+  "alt:gotenberg:h1": {
+    "text": "SnapOtter と Gotenberg",
+    "_sourceHash": "23e7bbed6456",
+    "provenance": "machine",
+    "outputHash": "a6351e74a4df",
+    "stale": false
+  },
+  "alt:gotenberg:intro": {
+    "text": "Gotenberg は MIT ライセンスの PDF 向け Docker API で、HTML、URL、Markdown、Office ファイルを送ると、Chromium と LibreOffice でレンダリングした PDF が返ります。ユーザーインターフェースはありません。SnapOtter は 200 以上のツールにまたがる REST API を備えた Web アプリです。",
+    "_sourceHash": "8d2b548369f0",
+    "provenance": "machine",
+    "outputHash": "24bbe1a62847",
+    "stale": false
+  },
+  "alt:gotenberg:metaDescription": {
+    "text": "Gotenberg は HTML、URL、Office ファイルを PDF に変換する Docker API です。SnapOtter は 200 以上のファイルツールを備えたセルフホスト型の Web アプリ兼 API です。どちらがスタックに合うかを比較します。",
+    "_sourceHash": "992dd0760a40",
+    "provenance": "machine",
+    "outputHash": "b8c311824462",
+    "stale": false
+  },
+  "alt:gotenberg:pageTitle": {
+    "text": "SnapOtter と Gotenberg の比較: PDF 変換 API",
+    "_sourceHash": "8650e14333f9",
+    "provenance": "machine",
+    "outputHash": "0543ebe15f90",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.competitor": {
+    "text": "HTTP API のみ: multipart/form-data を送ると PDF が返る",
+    "_sourceHash": "4900cb477832",
+    "provenance": "machine",
+    "outputHash": "a39b58724c37",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.feature": {
+    "text": "インターフェース",
+    "_sourceHash": "c26b3ed4ce70",
+    "provenance": "machine",
+    "outputHash": "e331ba1d139f",
+    "stale": false
+  },
+  "alt:gotenberg:rows.0.snapotter": {
+    "text": "Web アプリと REST API",
+    "_sourceHash": "8843ed7c4f4b",
+    "provenance": "machine",
+    "outputHash": "e17e1c2391f4",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.competitor": {
+    "text": "ヘッドレス Chromium による HTML、URL、Markdown",
+    "_sourceHash": "681875621377",
+    "provenance": "machine",
+    "outputHash": "a00c3edc75ca",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.feature": {
+    "text": "HTML から PDF",
+    "_sourceHash": "e03b0e6dda95",
+    "provenance": "machine",
+    "outputHash": "7ffa4ec19151",
+    "stale": false
+  },
+  "alt:gotenberg:rows.1.snapotter": {
+    "text": "HTML と Markdown ファイル。HTML はリモートリソースを読み込みません",
+    "_sourceHash": "119a57fe0db5",
+    "provenance": "machine",
+    "outputHash": "60bca6e4d908",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.competitor": {
+    "text": "LibreOffice による 100 以上の形式",
+    "_sourceHash": "a94acdad427b",
+    "provenance": "machine",
+    "outputHash": "9e6fe09b1ff6",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.feature": {
+    "text": "Office から PDF",
+    "_sourceHash": "1040ec5baf20",
+    "provenance": "machine",
+    "outputHash": "f1857cbc2a6d",
+    "stale": false
+  },
+  "alt:gotenberg:rows.2.snapotter": {
+    "text": "LibreOffice による Word、Excel、PowerPoint",
+    "_sourceHash": "4ba08256f3fb",
+    "provenance": "machine",
+    "outputHash": "817defeb7b5d",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.competitor": {
+    "text": "PDF/A と PDF/UA の検証と修復、Factur-X を含む",
+    "_sourceHash": "2f4dd1c2b680",
+    "provenance": "machine",
+    "outputHash": "278e04e8c708",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.feature": {
+    "text": "PDF 規格",
+    "_sourceHash": "31261152a12c",
+    "provenance": "machine",
+    "outputHash": "24655b45f781",
+    "stale": false
+  },
+  "alt:gotenberg:rows.3.snapotter": {
+    "text": "PDF/A-2 変換",
+    "_sourceHash": "b43c7c86da32",
+    "provenance": "machine",
+    "outputHash": "83cba7687d49",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.competitor": {
+    "text": "ページと URL のスクリーンショット。それ以外は PDF 中心",
+    "_sourceHash": "26c3b7b20e3d",
+    "provenance": "machine",
+    "outputHash": "2038499c5275",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.feature": {
+    "text": "PDF 以外",
+    "_sourceHash": "5a94a67ae0b8",
+    "provenance": "machine",
+    "outputHash": "08b8a2323dd3",
+    "stale": false
+  },
+  "alt:gotenberg:rows.4.snapotter": {
+    "text": "画像、動画、音声、ファイルのツール",
+    "_sourceHash": "7e5d44faeb68",
+    "provenance": "machine",
+    "outputHash": "decb0bf61b7a",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.competitor": {
+    "text": "コンテナ 1 つ: docker run gotenberg/gotenberg:9",
+    "_sourceHash": "87ba46b4afec",
+    "provenance": "machine",
+    "outputHash": "0ea0c5339c2c",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.feature": {
+    "text": "フットプリント",
+    "_sourceHash": "161e54977dc2",
+    "provenance": "machine",
+    "outputHash": "9514522fc05d",
+    "stale": false
+  },
+  "alt:gotenberg:rows.5.snapotter": {
+    "text": "数 GB の Docker イメージ、および Postgres と Redis（シングルコンテナモードでは組み込み）",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "5099ae7950ec",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.competitor": {
+    "text": "MIT",
+    "_sourceHash": "e5dcffe836b6",
+    "provenance": "machine",
+    "outputHash": "e5dcffe836b6",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.feature": {
+    "text": "ライセンス",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "f52c3ba0fc99",
+    "stale": false
+  },
+  "alt:gotenberg:rows.6.snapotter": {
+    "text": "AGPLv3、または商用ライセンス",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "51661727a647",
+    "stale": false
+  },
   "alt:ilovepdf:breadth": {
     "text": "iLovePDF はオンラインの PDF 作業に強みがあります。SnapOtter は PDF ツールに画像、動画、音声、ファイルのツールを組み合わせるため、同じ環境で契約書、画面録画、ポッドキャストの編集まで扱えます。",
     "_sourceHash": "9d2f9f123b8f",
@@ -1257,6 +1719,195 @@
     "_sourceHash": "c201df2119aa",
     "provenance": "machine",
     "outputHash": "dc61d6f2773d",
+    "stale": false
+  },
+  "alt:it-tools:breadth": {
+    "text": "多くのホームラボでは両方を動かす価値があります。IT-Tools は小さな静的アプリで、docker run 1 回で動き、テキストを入れてテキストを出す作業が得意です。SnapOtter ははるかに大きなインストールで、写真のリサイズ、動画の圧縮、PDF の結合、音声の文字起こしといったファイル作業が対象です。重なるのは QR コードと、JSON、YAML、CSV の変換くらいです。",
+    "_sourceHash": "269182d4d7d7",
+    "provenance": "machine",
+    "outputHash": "dad4a224bcc5",
+    "stale": false
+  },
+  "alt:it-tools:faqs.0.a": {
+    "text": "いいえ。IT-Tools は JWT のデコードやサブネットの計算といった開発者の雑務をカバーしますが、SnapOtter はそこを目指していません。それが必要なら IT-Tools を動かしてください。画像、動画、音声、PDF も処理するなら、その隣に SnapOtter を追加してください。",
+    "_sourceHash": "6d5577c66d89",
+    "provenance": "machine",
+    "outputHash": "9293cddc1972",
+    "stale": false
+  },
+  "alt:it-tools:faqs.0.q": {
+    "text": "SnapOtter は IT-Tools の代わりになりますか？",
+    "_sourceHash": "270356a8df8f",
+    "provenance": "machine",
+    "outputHash": "870007b5a87a",
+    "stale": false
+  },
+  "alt:it-tools:faqs.1.a": {
+    "text": "ファイル処理に必要なエンジン（Sharp、FFmpeg、LibreOffice、qpdf、任意の AI モデル）と、ユーザー、ジョブ、キューのための Postgres と Redis を同梱しているためです。IT-Tools は静的な Web アプリなので、そのどれも要りません。",
+    "_sourceHash": "87d6829808f4",
+    "provenance": "machine",
+    "outputHash": "9df56710cc63",
+    "stale": false
+  },
+  "alt:it-tools:faqs.1.q": {
+    "text": "SnapOtter のインストールがずっと大きいのはなぜですか？",
+    "_sourceHash": "b143fc502205",
+    "provenance": "machine",
+    "outputHash": "641a4c946b57",
+    "stale": false
+  },
+  "alt:it-tools:h1": {
+    "text": "SnapOtter と IT-Tools",
+    "_sourceHash": "9779fb3989c3",
+    "provenance": "machine",
+    "outputHash": "d8baff2a1b3b",
+    "stale": false
+  },
+  "alt:it-tools:intro": {
+    "text": "IT-Tools は GPLv3 の小さな開発者向けユーティリティ集で、JWT パーサー、crontab や UUID のジェネレーター、サブネット計算機、ハッシュ、JSON、YAML、TOML のコンバーターなどを含みます。SnapOtter が扱うのはファイルで、画像、動画、音声、PDF、ドキュメントです。",
+    "_sourceHash": "316c50e6fd78",
+    "provenance": "machine",
+    "outputHash": "d146178db075",
+    "stale": false
+  },
+  "alt:it-tools:metaDescription": {
+    "text": "IT-Tools は開発者向けユーティリティを集めたセルフホスト型ツール集です。SnapOtter は画像、動画、音声、PDF を扱うセルフホスト型ファイルツールキットです。重なる部分は思ったより少ないです。",
+    "_sourceHash": "fbd2313834f1",
+    "provenance": "machine",
+    "outputHash": "0a2bc0a5175a",
+    "stale": false
+  },
+  "alt:it-tools:pageTitle": {
+    "text": "SnapOtter と IT-Tools の比較: 開発者向けユーティリティかファイルツールキットか",
+    "_sourceHash": "a39f392aa481",
+    "provenance": "machine",
+    "outputHash": "374622944864",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.competitor": {
+    "text": "開発者や IT 向けのユーティリティ。主にテキストを入れてテキストを出す",
+    "_sourceHash": "925e41372530",
+    "provenance": "machine",
+    "outputHash": "6ff1223f86c2",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.feature": {
+    "text": "主眼",
+    "_sourceHash": "9d3cab2b5efe",
+    "provenance": "machine",
+    "outputHash": "098455dc80b7",
+    "stale": false
+  },
+  "alt:it-tools:rows.0.snapotter": {
+    "text": "ファイル: 画像、動画、音声、PDF、ドキュメント",
+    "_sourceHash": "8407aff74b11",
+    "provenance": "machine",
+    "outputHash": "2713eeff0c89",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.competitor": {
+    "text": "ブラウザー内。コンテナはビルド済みアプリを配信する nginx です",
+    "_sourceHash": "b7f62fbcfe37",
+    "provenance": "machine",
+    "outputHash": "d2595c755780",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.feature": {
+    "text": "処理が行われる場所",
+    "_sourceHash": "7d8bba7d93d3",
+    "provenance": "machine",
+    "outputHash": "563761989220",
+    "stale": false
+  },
+  "alt:it-tools:rows.1.snapotter": {
+    "text": "自分でホストするサーバー上。ブラウザーが各ファイルをそこへアップロードします",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "5d4b75fe181c",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.competitor": {
+    "text": "小さなコンテナ 1 つ、データベースなし",
+    "_sourceHash": "f9074a3c939b",
+    "provenance": "machine",
+    "outputHash": "d66c487282a6",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.feature": {
+    "text": "フットプリント",
+    "_sourceHash": "161e54977dc2",
+    "provenance": "machine",
+    "outputHash": "9514522fc05d",
+    "stale": false
+  },
+  "alt:it-tools:rows.2.snapotter": {
+    "text": "数 GB の Docker イメージ、および Postgres と Redis（シングルコンテナモードでは組み込み）",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "5099ae7950ec",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.competitor": {
+    "text": "主眼ではありません（PDF 署名チェッカーはあります）",
+    "_sourceHash": "55ffbd203bd6",
+    "provenance": "machine",
+    "outputHash": "fe60740a2fa1",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.feature": {
+    "text": "画像、動画、音声、PDF のツール",
+    "_sourceHash": "b279f39a1be0",
+    "provenance": "machine",
+    "outputHash": "95ca64cd8ac5",
+    "stale": false
+  },
+  "alt:it-tools:rows.3.snapotter": {
+    "text": "5 種類のファイルにまたがる 200 以上のツール",
+    "_sourceHash": "b9d453cd9955",
+    "provenance": "machine",
+    "outputHash": "4395bb4a5abe",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.competitor": {
+    "text": "ソースに Plausible 対応があり、ビルドで有効にしない限りオフ",
+    "_sourceHash": "681f2cabf8fd",
+    "provenance": "machine",
+    "outputHash": "faf52c5e0c94",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.feature": {
+    "text": "利用状況の分析",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "f606d0816b17",
+    "stale": false
+  },
+  "alt:it-tools:rows.4.snapotter": {
+    "text": "匿名の PostHog 分析と Sentry エラーレポートが既定で有効。管理者は無効化できます",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "732d1626d8f3",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.competitor": {
+    "text": "GPLv3",
+    "_sourceHash": "1cf89a6524b8",
+    "provenance": "machine",
+    "outputHash": "1cf89a6524b8",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.feature": {
+    "text": "ライセンス",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "f52c3ba0fc99",
+    "stale": false
+  },
+  "alt:it-tools:rows.5.snapotter": {
+    "text": "AGPLv3、または商用ライセンス",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "51661727a647",
     "stale": false
   },
   "alt:online-convert:breadth": {
@@ -2113,6 +2764,202 @@
     "outputHash": "dc61d6f2773d",
     "stale": false
   },
+  "alt:squoosh:breadth": {
+    "text": "1 枚の画像を、コーデック設定を変えるたびに結果を見ながら絞り込みたいなら Squoosh に勝るものはなく、インストールも不要です。SnapOtter が合うのは、画像がフォルダー単位であるとき、毎回同じ設定を使いたいとき、または圧縮をリサイズ、メタデータの削除、変換と並ぶパイプラインの 1 ステップとして、REST API 経由でスクリプトから呼び出したいときです。",
+    "_sourceHash": "52be82f6e5c2",
+    "provenance": "machine",
+    "outputHash": "7250a8237548",
+    "stale": false
+  },
+  "alt:squoosh:faqs.0.a": {
+    "text": "1 枚の画像を目で見ながら調整するときです。Squoosh の並べて比較する表示なら、見た目を保てる最小のファイルを簡単に見つけられ、しかもセットアップなしでブラウザー内で動きます。",
+    "_sourceHash": "1f6c2afba009",
+    "provenance": "machine",
+    "outputHash": "429dc4280cb8",
+    "stale": false
+  },
+  "alt:squoosh:faqs.0.q": {
+    "text": "SnapOtter ではなく Squoosh を使うのはどんなときですか？",
+    "_sourceHash": "4923eb16d16b",
+    "provenance": "machine",
+    "outputHash": "3abc390ad44b",
+    "stale": false
+  },
+  "alt:squoosh:faqs.1.a": {
+    "text": "はい。多数のファイルを一度にドロップしてバッチ処理するか、設定をパイプラインとして保存するか、スクリプトから REST API で圧縮ツールを呼び出せます。",
+    "_sourceHash": "c1b89cdca0ce",
+    "provenance": "machine",
+    "outputHash": "1f4788dafc0d",
+    "stale": false
+  },
+  "alt:squoosh:faqs.1.q": {
+    "text": "SnapOtter はフォルダー全体を同じ設定で圧縮できますか？",
+    "_sourceHash": "3b5de2e663eb",
+    "provenance": "machine",
+    "outputHash": "23e35220d0cc",
+    "stale": false
+  },
+  "alt:squoosh:h1": {
+    "text": "SnapOtter と Squoosh",
+    "_sourceHash": "7d1d7b9d5607",
+    "provenance": "machine",
+    "outputHash": "0312c67f592c",
+    "stale": false
+  },
+  "alt:squoosh:intro": {
+    "text": "Squoosh は Google Chrome Labs による Apache-2.0 の画像圧縮ツールです。ブラウザー内で動き、コーデックの設定を調整しながら元画像と圧縮結果を並べて確認できます。SnapOtter はサーバー上で画像を圧縮し、それは 200 以上あるツールのうちの 1 つです。",
+    "_sourceHash": "4181ada5fb54",
+    "provenance": "machine",
+    "outputHash": "e2ab66e19840",
+    "stale": false
+  },
+  "alt:squoosh:metaDescription": {
+    "text": "Squoosh はブラウザー内で画像を 1 枚ずつ圧縮します。SnapOtter は自分でホストするサーバーで、200 以上のツールの 1 つとして画像をまとめて圧縮します。それぞれが向く場面を紹介します。",
+    "_sourceHash": "607345704653",
+    "provenance": "machine",
+    "outputHash": "c6f6d419d7df",
+    "stale": false
+  },
+  "alt:squoosh:pageTitle": {
+    "text": "SnapOtter と Squoosh の比較: サーバーでの画像一括圧縮",
+    "_sourceHash": "f1428faf4c77",
+    "provenance": "machine",
+    "outputHash": "b8eae73cc8d5",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.competitor": {
+    "text": "ブラウザー内。README によれば画像はサーバーに送信されません",
+    "_sourceHash": "d4776e9c40eb",
+    "provenance": "machine",
+    "outputHash": "098428b3cc03",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.feature": {
+    "text": "画像の処理場所",
+    "_sourceHash": "a08a94f008df",
+    "provenance": "machine",
+    "outputHash": "71a20c69d650",
+    "stale": false
+  },
+  "alt:squoosh:rows.0.snapotter": {
+    "text": "自分でホストするサーバー上。ブラウザーが各ファイルをそこへアップロードします",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "5d4b75fe181c",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.competitor": {
+    "text": "インストール不要。squoosh.app は PWA としてもインストールできます",
+    "_sourceHash": "78cd717e19d2",
+    "provenance": "machine",
+    "outputHash": "3172d64d3aaf",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.feature": {
+    "text": "セットアップ",
+    "_sourceHash": "7013af4c42fe",
+    "provenance": "machine",
+    "outputHash": "2124a787cfb2",
+    "stale": false
+  },
+  "alt:squoosh:rows.1.snapotter": {
+    "text": "数 GB の Docker イメージ、および Postgres と Redis（シングルコンテナモードでは組み込み）",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "5099ae7950ec",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.competitor": {
+    "text": "Web アプリは 1 度に 1 枚の画像のみ",
+    "_sourceHash": "53685ed6850d",
+    "provenance": "machine",
+    "outputHash": "939254c9b4df",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.feature": {
+    "text": "一括処理",
+    "_sourceHash": "56a8df948f47",
+    "provenance": "machine",
+    "outputHash": "6a2714993747",
+    "stale": false
+  },
+  "alt:squoosh:rows.2.snapotter": {
+    "text": "多数のファイルにまたがるバッチジョブとパイプライン",
+    "_sourceHash": "32308b5fdd3e",
+    "provenance": "machine",
+    "outputHash": "6f2571630019",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.competitor": {
+    "text": "画像の圧縮とリサイズ",
+    "_sourceHash": "61661e9b6f31",
+    "provenance": "machine",
+    "outputHash": "00cfb702e99c",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.feature": {
+    "text": "対応範囲",
+    "_sourceHash": "b073f6c68ef8",
+    "provenance": "machine",
+    "outputHash": "02f21fbd20bb",
+    "stale": false
+  },
+  "alt:squoosh:rows.3.snapotter": {
+    "text": "圧縮に加え、画像、動画、音声、PDF、ファイルの 200 以上のツール",
+    "_sourceHash": "f9a5858eadf7",
+    "provenance": "machine",
+    "outputHash": "76d7f7df1d88",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.competitor": {
+    "text": "README によれば squoosh.app は Google Analytics を使用",
+    "_sourceHash": "430d0794fe8a",
+    "provenance": "machine",
+    "outputHash": "8d6a7101fc11",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.feature": {
+    "text": "利用状況の分析",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "f606d0816b17",
+    "stale": false
+  },
+  "alt:squoosh:rows.4.snapotter": {
+    "text": "匿名の PostHog 分析と Sentry エラーレポートが既定で有効。管理者は無効化できます",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "732d1626d8f3",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.competitor": {
+    "text": "Apache-2.0",
+    "_sourceHash": "2af71558e438",
+    "provenance": "machine",
+    "outputHash": "2af71558e438",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.feature": {
+    "text": "ライセンス",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "f52c3ba0fc99",
+    "stale": false
+  },
+  "alt:squoosh:rows.5.snapotter": {
+    "text": "AGPLv3、または商用ライセンス",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "51661727a647",
+    "stale": false
+  },
+  "alt:stirling-pdf:breadth": {
+    "text": "PDF しか扱わないなら、Stirling-PDF は優れた選択肢で、PDF についてはより深く対応します。デスクトップクライアントや、AI アシスタント向けの内蔵 MCP サーバーも備えていますが、SnapOtter にはありません。画像のリサイズ、動画の変換、音声の文字起こし、ファイルの一括処理もするなら、SnapOtter なら複数のツールを並べて動かさずに 1 つのデプロイですべてまかなえます。",
+    "_sourceHash": "12c61447a8b5",
+    "provenance": "machine",
+    "outputHash": "c9dc3d4efdbf",
+    "stale": false
+  },
   "alt:stirling-pdf:faqs.0.a": {
     "text": "PDF 以外も 1 つのスタックで扱いたいなら、代わりになり得ます。SnapOtter の PDF 対応は幅広く、さらに画像、動画、音声、ファイルのツールを加えます。PDF 専用の構成なら、Stirling-PDF は堅実で焦点の絞られた選択肢です。",
     "_sourceHash": "fe786c82b18a",
@@ -2127,6 +2974,13 @@
     "outputHash": "0363c3abdeee",
     "stale": false
   },
+  "alt:stirling-pdf:faqs.1.a": {
+    "text": "どちらも無料版をセルフホストできます。SnapOtter は AGPLv3 で、SSO や監査ログなどの管理機能を備えた有料のエンタープライズ版を任意で追加できます。Stirling-PDF は自らオープンコアと称し、Server プランとエンタープライズ機能を販売しています。どの部分がどちらに当たるかは LICENSE に書かれています。",
+    "_sourceHash": "e8b0b8ea0c50",
+    "provenance": "machine",
+    "outputHash": "e070e3c670a5",
+    "stale": false
+  },
   "alt:stirling-pdf:faqs.1.q": {
     "text": "どちらも無料でオープンソースですか？",
     "_sourceHash": "4d9f144a07a6",
@@ -2134,11 +2988,39 @@
     "outputHash": "fa0f277506bc",
     "stale": false
   },
+  "alt:stirling-pdf:faqs.2.a": {
+    "text": "Stirling-PDF は MCP サーバーを内蔵しています。既定ではオフで、管理者が有効にすると、アシスタントが /mcp に OAuth または API キーで接続し、すべての操作がそのユーザーとして実行されます。SnapOtter には現時点で MCP サーバーがありません。ただし REST API がすべてのツールに対応しているため、HTTP 呼び出しができるエージェントなら利用できます。MCP クライアントに直接つなぐことはできません。",
+    "_sourceHash": "18bedcefd13c",
+    "provenance": "machine",
+    "outputHash": "c75942b14b98",
+    "stale": false
+  },
+  "alt:stirling-pdf:faqs.2.q": {
+    "text": "AI アシスタントから Stirling-PDF や SnapOtter を操作できますか？",
+    "_sourceHash": "e7cc330ed2f8",
+    "provenance": "machine",
+    "outputHash": "659cdecee097",
+    "stale": false
+  },
   "alt:stirling-pdf:h1": {
     "text": "SnapOtter と Stirling-PDF",
     "_sourceHash": "7d2d27eb6d3c",
     "provenance": "machine",
     "outputHash": "5d2853e06d27",
+    "stale": false
+  },
+  "alt:stirling-pdf:intro": {
+    "text": "Stirling-PDF も SnapOtter も自分のサーバー上で動くため、どちらもファイルはインフラの外に出ません。違いは守備範囲です。Stirling-PDF は PDF に特化し、SnapOtter は 5 種類のファイルすべてに対応します。",
+    "_sourceHash": "501c1c70faa5",
+    "provenance": "machine",
+    "outputHash": "58c19434d032",
+    "stale": false
+  },
+  "alt:stirling-pdf:metaDescription": {
+    "text": "Stirling-PDF は MCP サーバーを内蔵した強力なセルフホスト型 PDF プラットフォームです。SnapOtter も PDF を扱えるうえ、画像、動画、音声、ファイルのツールを 1 つのスタックにまとめています。",
+    "_sourceHash": "b31f582d949a",
+    "provenance": "machine",
+    "outputHash": "23fae1d70852",
     "stale": false
   },
   "alt:stirling-pdf:pageTitle": {
@@ -2167,6 +3049,13 @@
     "_sourceHash": "85a39ab345d6",
     "provenance": "machine",
     "outputHash": "cc3bf903e9e1",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.1.competitor": {
+    "text": "オープンコア（README による）。詳しくは LICENSE を参照",
+    "_sourceHash": "4f739cf9c7a5",
+    "provenance": "machine",
+    "outputHash": "4e304a8b31d3",
     "stale": false
   },
   "alt:stirling-pdf:rows.1.feature": {
@@ -2202,6 +3091,13 @@
     "_sourceHash": "147342dd6456",
     "provenance": "machine",
     "outputHash": "0bcbbb80a1ac",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.3.competitor": {
+    "text": "50 以上の PDF ツール",
+    "_sourceHash": "d9406b29bf92",
+    "provenance": "machine",
+    "outputHash": "08187b512d0a",
     "stale": false
   },
   "alt:stirling-pdf:rows.3.feature": {
@@ -2279,6 +3175,48 @@
     "_sourceHash": "85a39ab345d6",
     "provenance": "machine",
     "outputHash": "cc3bf903e9e1",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.competitor": {
+    "text": "内蔵、既定ではオフ。管理者が /mcp で OAuth または API キーを使って有効化します",
+    "_sourceHash": "a37015ef7d20",
+    "provenance": "machine",
+    "outputHash": "bf4ce7ddaa5d",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.feature": {
+    "text": "AI アシスタント向け MCP サーバー",
+    "_sourceHash": "fcaa92f95dbb",
+    "provenance": "machine",
+    "outputHash": "52792adb4952",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.7.snapotter": {
+    "text": "なし。AI エージェントは REST API を呼び出せます",
+    "_sourceHash": "e8fd403ce65e",
+    "provenance": "machine",
+    "outputHash": "a52aff1c327d",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.competitor": {
+    "text": "セルフホスト型サーバー、ブラウザー UI、デスクトップクライアント",
+    "_sourceHash": "305431e62872",
+    "provenance": "machine",
+    "outputHash": "f00ad85a52d6",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.feature": {
+    "text": "動作場所",
+    "_sourceHash": "6cc00d310273",
+    "provenance": "machine",
+    "outputHash": "a66927ed2c38",
+    "stale": false
+  },
+  "alt:stirling-pdf:rows.8.snapotter": {
+    "text": "ブラウザー UI を備えたセルフホスト型サーバー",
+    "_sourceHash": "a04b86777b9c",
+    "provenance": "machine",
+    "outputHash": "601e88eaeaef",
     "stale": false
   },
   "alt:tinypng:breadth": {
@@ -2713,6 +3651,188 @@
     "_sourceHash": "c201df2119aa",
     "provenance": "machine",
     "outputHash": "dc61d6f2773d",
+    "stale": false
+  },
+  "alt:vert:breadth": {
+    "text": "変換が目的で、各自のデバイス上で動かしたいなら VERT を選んでください。ホストが軽く、インターフェースもまさにその用途に作られています。例外は動画で、VERT の FAQ によれば動画ファイルは同社のサーバーにアップロードされ、代わりに自前の vertd デーモンをホストすることもできます。SnapOtter は動画を含むすべてのジョブを自分のサーバーで実行し、変換をリサイズ、圧縮、墨消し、OCR、パイプラインと並べて提供します。",
+    "_sourceHash": "2b80bdbad2e4",
+    "provenance": "machine",
+    "outputHash": "49174b17bb6f",
+    "stale": false
+  },
+  "alt:vert:faqs.0.a": {
+    "text": "主にファイル変換をしたく、それをユーザーのデバイス上で行いたいときです。VERT はその 1 つの用途なら手早く導入でき、動画以外ならファイルがサーバーに送られることもありません。",
+    "_sourceHash": "ebbd5ed6ab94",
+    "provenance": "machine",
+    "outputHash": "d09697796afd",
+    "stale": false
+  },
+  "alt:vert:faqs.0.q": {
+    "text": "SnapOtter ではなく VERT を選ぶのはどんなときですか？",
+    "_sourceHash": "3365e8bfe18c",
+    "provenance": "machine",
+    "outputHash": "8d5687de7253",
+    "stale": false
+  },
+  "alt:vert:faqs.1.a": {
+    "text": "はい。SnapOtter では動画を含むすべてが自分でホストするサーバー上で動くため、別のデーモンを動かす必要はありません。その代わり、すべてのファイルがまずそのサーバーにアップロードされます。",
+    "_sourceHash": "2c41ca02279d",
+    "provenance": "machine",
+    "outputHash": "9e82e15e0608",
+    "stale": false
+  },
+  "alt:vert:faqs.1.q": {
+    "text": "SnapOtter は動画もサーバー上で変換しますか？",
+    "_sourceHash": "3ad713dcdc41",
+    "provenance": "machine",
+    "outputHash": "851514134c4c",
+    "stale": false
+  },
+  "alt:vert:faqs.2.a": {
+    "text": "はい、既定では収集します。匿名の PostHog 製品分析と Sentry エラーレポートは、管理者が「設定 > システム > プライバシー」でオフにするまで有効です。ファイル名、ファイルの内容、抽出したテキストが送信されることはありません。",
+    "_sourceHash": "4f0988a3a434",
+    "provenance": "machine",
+    "outputHash": "b1fff224b399",
+    "stale": false
+  },
+  "alt:vert:faqs.2.q": {
+    "text": "SnapOtter は利用データを収集しますか？",
+    "_sourceHash": "ccc633f3cd9f",
+    "provenance": "machine",
+    "outputHash": "2600ac23dce0",
+    "stale": false
+  },
+  "alt:vert:h1": {
+    "text": "SnapOtter と VERT",
+    "_sourceHash": "7f76dba478f2",
+    "provenance": "machine",
+    "outputHash": "a10953056891",
+    "stale": false
+  },
+  "alt:vert:intro": {
+    "text": "VERT は AGPLv3 のファイル変換ツールで、ほとんどの変換を WebAssembly でブラウザー内で行います。SnapOtter は AGPLv3 のサーバーアプリで、自前のハードウェア上で変換し、そのうえ圧縮、編集、OCR、文字起こしまで対応します。",
+    "_sourceHash": "97c1377a0cf9",
+    "provenance": "machine",
+    "outputHash": "e5cd3912c259",
+    "stale": false
+  },
+  "alt:vert:metaDescription": {
+    "text": "VERT は 250 以上のファイル形式を、主にブラウザー内で変換します。SnapOtter は自分でホストするサーバー上で変換し、さらに圧縮、編集、OCR、文字起こしまで、200 以上のツールで対応します。",
+    "_sourceHash": "3858ca52bdcc",
+    "provenance": "machine",
+    "outputHash": "587a93b347be",
+    "stale": false
+  },
+  "alt:vert:pageTitle": {
+    "text": "SnapOtter と VERT の比較: セルフホスト型ファイル変換",
+    "_sourceHash": "421c3ebecd9c",
+    "provenance": "machine",
+    "outputHash": "4f93ca64ea36",
+    "stale": false
+  },
+  "alt:vert:rows.0.competitor": {
+    "text": "画像、音声、ドキュメントはブラウザー内。FAQ によれば動画は同社のサーバー、または自前でホストする vertd デーモンにアップロードされます",
+    "_sourceHash": "ccc1a3473b95",
+    "provenance": "machine",
+    "outputHash": "1fa16ad67464",
+    "stale": false
+  },
+  "alt:vert:rows.0.feature": {
+    "text": "ファイルの処理場所",
+    "_sourceHash": "5da595bd93fd",
+    "provenance": "machine",
+    "outputHash": "8304a56cdc9c",
+    "stale": false
+  },
+  "alt:vert:rows.0.snapotter": {
+    "text": "自分でホストするサーバー上。ブラウザーが各ファイルをそこへアップロードします",
+    "_sourceHash": "3a5d6c844d88",
+    "provenance": "machine",
+    "outputHash": "5d4b75fe181c",
+    "stale": false
+  },
+  "alt:vert:rows.1.competitor": {
+    "text": "250 以上の形式にわたる変換",
+    "_sourceHash": "249f8737655f",
+    "provenance": "machine",
+    "outputHash": "7fc49f8dc8b2",
+    "stale": false
+  },
+  "alt:vert:rows.1.feature": {
+    "text": "対応範囲",
+    "_sourceHash": "b073f6c68ef8",
+    "provenance": "machine",
+    "outputHash": "02f21fbd20bb",
+    "stale": false
+  },
+  "alt:vert:rows.1.snapotter": {
+    "text": "変換に加え、圧縮、編集、OCR、文字起こし（200 以上のツール）",
+    "_sourceHash": "90d4cc2a885f",
+    "provenance": "machine",
+    "outputHash": "3258be4bb380",
+    "stale": false
+  },
+  "alt:vert:rows.2.competitor": {
+    "text": "Docker またはソースからビルドする Web アプリ。設定はビルド時に組み込まれます",
+    "_sourceHash": "42e2c0c13edc",
+    "provenance": "machine",
+    "outputHash": "ef5071bdd01c",
+    "stale": false
+  },
+  "alt:vert:rows.2.feature": {
+    "text": "ホスティング",
+    "_sourceHash": "b4ec9bba800b",
+    "provenance": "machine",
+    "outputHash": "7c3f1604daab",
+    "stale": false
+  },
+  "alt:vert:rows.2.snapotter": {
+    "text": "数 GB の Docker イメージ、および Postgres と Redis（シングルコンテナモードでは組み込み）",
+    "_sourceHash": "02563ff7476b",
+    "provenance": "machine",
+    "outputHash": "5099ae7950ec",
+    "stale": false
+  },
+  "alt:vert:rows.3.competitor": {
+    "text": "vert.sh では Plausible を使用し、設定でオプトアウト可能。ビルドフラグで外部リクエストをすべてブロックできます",
+    "_sourceHash": "fb3032fa2471",
+    "provenance": "machine",
+    "outputHash": "a8711e6c19ff",
+    "stale": false
+  },
+  "alt:vert:rows.3.feature": {
+    "text": "利用状況の分析",
+    "_sourceHash": "5e5fd9638257",
+    "provenance": "machine",
+    "outputHash": "f606d0816b17",
+    "stale": false
+  },
+  "alt:vert:rows.3.snapotter": {
+    "text": "匿名の PostHog 分析と Sentry エラーレポートが既定で有効。管理者は無効化できます",
+    "_sourceHash": "3b5f4e00ecbf",
+    "provenance": "machine",
+    "outputHash": "732d1626d8f3",
+    "stale": false
+  },
+  "alt:vert:rows.4.competitor": {
+    "text": "AGPLv3",
+    "_sourceHash": "46747c24cf1f",
+    "provenance": "machine",
+    "outputHash": "46747c24cf1f",
+    "stale": false
+  },
+  "alt:vert:rows.4.feature": {
+    "text": "ライセンス",
+    "_sourceHash": "c011d6097bfb",
+    "provenance": "machine",
+    "outputHash": "f52c3ba0fc99",
+    "stale": false
+  },
+  "alt:vert:rows.4.snapotter": {
+    "text": "AGPLv3、または商用ライセンス",
+    "_sourceHash": "fe41013b40f0",
+    "provenance": "machine",
+    "outputHash": "51661727a647",
     "stale": false
   }
 }

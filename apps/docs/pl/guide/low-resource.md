@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 919652d75ac6
+i18n_source_hash: 4be8cabf1cbe
 i18n_provenance: machine
-i18n_output_hash: 1fd069ef3210
+i18n_output_hash: c0520dc427f0
 i18n_hash_version: 2
 ---
 # Konfiguracje o ograniczonych zasobach {#low-resource-setups}
@@ -27,6 +27,7 @@ Dwa rodzaje obciążenia są wyjątkami:
 ## Instalacja na Raspberry Pi / starym laptopie {#walkthrough}
 
 To standardowa instalacja Compose z [Pierwsze kroki](/pl/guide/getting-started), uzupełniona o limity zasobów i zachowawcze ograniczenia. Zakłada 64-bitowy system operacyjny (na Pi: Raspberry Pi OS 64-bit lub Ubuntu Server arm64).
+
 
 ```yaml
 services:
@@ -88,7 +89,7 @@ Wszystkie limity to zmienne środowiskowe, w pełni opisane w [Konfiguracja](/pl
 |---|---|---|
 | [`CONCURRENT_JOBS`](/pl/guide/configuration#env-concurrent-jobs) | `1` | Ile zadań działa równolegle. Automatyczne wykrywanie przyjmuje liczbę rdzeni CPU minus jeden, co jest w porządku na dużych maszynach, a zbyt ambitne na maszynie z 2 rdzeniami pod presją pamięci. |
 | [`MAX_WORKER_THREADS`](/pl/guide/configuration#env-max-worker-threads) | `2` | Pula wątków przetwarzania obrazów. |
-| [`AI_SIDECAR_IDLE_TIMEOUT`](/pl/guide/configuration#env-ai-sidecar-idle-timeout) | `120` | Jak długo proces Python AI i środowisko OCR pozostają załadowane po ostatnim żądaniu. W stanie rozgrzanym zajmują 1-2 GB, więc krótsze okno szybciej oddaje pamięć, kosztem kilku sekund przy następnym wywołaniu AI. Warto też obniżyć [`AI_SESSION_IDLE_TIMEOUT`](/pl/guide/configuration#env-ai-session-idle-timeout), ponieważ zakończenie procesu usuwa modele z pamięci podręcznej. |
+| [`AI_SIDECAR_IDLE_TIMEOUT`](/pl/guide/configuration#env-ai-sidecar-idle-timeout) | `120` | Jak długo proces Python AI, środowisko OCR i proces Python narzędzi dokumentów pozostają załadowane po ostatnim żądaniu. W stanie rozgrzanym zajmują 1-2 GB, więc krótsze okno szybciej oddaje pamięć, kosztem kilku sekund przy następnym wywołaniu AI. Warto też obniżyć [`AI_SESSION_IDLE_TIMEOUT`](/pl/guide/configuration#env-ai-session-idle-timeout), ponieważ zakończenie procesu usuwa modele z pamięci podręcznej. |
 | [`MAX_BATCH_SIZE`](/pl/guide/configuration#env-max-batch-size) | `5` | Partie to miejsce, w którym maszynom z 1-2 GB najpierw kończy się pamięć. |
 | [`MAX_UPLOAD_SIZE_MB`](/pl/guide/configuration#env-max-upload-size-mb) | `100` | Chroni przed zajęciem całej przestrzeni roboczej przez jeden ogromny plik. |
 | [`MAX_MEGAPIXELS`](/pl/guide/configuration#env-max-megapixels) | `50` | Dekodowanie obrazu powyżej 100 MP kosztuje pamięć RAM niezależnie od rozmiaru pliku. Obrazy powyżej ok. 268 MP są odrzucane nawet przy `0`. |
