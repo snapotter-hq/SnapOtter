@@ -151,8 +151,11 @@ describe("entrypoint.sh PUID/PGID remap", () => {
   it("verifies the remap before chowning /data", () => {
     const verify = entrypoint.indexOf("verify_user_remap snapotter");
     expect(verify).toBeGreaterThan(-1);
-    expect(verify).toBeLessThan(entrypoint.indexOf("chown -R snapotter:snapotter /data"));
-    expect(verify).toBeLessThan(entrypoint.indexOf("-exec chown -R snapotter:snapotter"));
+    // Both /data sweeps (embedded and external DB) go through chown_data_entries.
+    const sweeps = [...entrypoint.matchAll(/chown_data_entries \/data/g)].map((m) => m.index);
+    expect(sweeps).toHaveLength(2);
+    for (const sweep of sweeps) expect(verify).toBeLessThan(sweep);
+    expect(verify).toBeLessThan(entrypoint.indexOf("chown snapotter:snapotter /data"));
   });
 
   it("delegates the remap to remap_user_ids", () => {
