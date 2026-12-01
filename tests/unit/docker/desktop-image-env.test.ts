@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -155,6 +155,35 @@ with tarfile.open(fileobj=sys.stdout.buffer, mode="w|", format=tarfile.PAX_FORMA
         tar.addfile(info)
 `;
 
+  // assemble-rootfs.sh runs under GNU tar in the Linux export helper and
+  // passes --xattrs-include, which bsdtar (macOS) rejects. Probe for a tar that
+  // takes the flag, the way the helper's does: gtar when the host tar is bsdtar.
+  // Linux hosts always have one, so these tests only skip elsewhere.
+  function gnuTar(): string | undefined {
+    for (const bin of ["tar", "gtar"]) {
+      const probe = spawnSync(bin, [
+        "--xattrs",
+        "--xattrs-include=*",
+        "-cf",
+        "-",
+        "-T",
+        "/dev/null",
+      ]);
+      if (probe.status === 0) return bin;
+    }
+    return undefined;
+  }
+  const tarBin = gnuTar();
+  const skipAssemble = tarBin === undefined && process.platform !== "linux";
+
+  function tarPath(): string {
+    if (tarBin === undefined || tarBin === "tar") return process.env.PATH ?? "";
+    const shim = scratch();
+    const which = spawnSync("sh", ["-c", `command -v ${tarBin}`], { encoding: "utf8" });
+    symlinkSync(which.stdout.trim(), path.join(shim, "tar"));
+    return `${shim}:${process.env.PATH ?? ""}`;
+  }
+
   function assemble(fix: boolean, guard: boolean, pgRun?: string) {
     const work = scratch();
     writeFileSync(path.join(work, "image-env"), "");
@@ -169,36 +198,43 @@ with tarfile.open(fileobj=sys.stdout.buffer, mode="w|", format=tarfile.PAX_FORMA
     const res = spawnSync("sh", [ASSEMBLE, "linux-amd64", "0.0.0-r1", work], {
       input: stub.stdout,
       encoding: "utf8",
+      env: { ...process.env, PATH: tarPath() },
     });
     return { ...res, work };
   }
 
-  it("assemble-rootfs.sh refuses an image without the #4504 fix or the desktop guard", () => {
-    const noFix = assemble(false, true);
-    expect(noFix.status).toBe(1);
-    expect(noFix.stderr).toContain("this image predates the /run/postgresql fix (#4504)");
-    const noGuard = assemble(true, false);
-    expect(noGuard.status).toBe(1);
-    expect(noGuard.stderr).toContain("this image has no desktop guard");
-  });
+  it.skipIf(skipAssemble)(
+    "assemble-rootfs.sh refuses an image without the #4504 fix or the desktop guard",
+    () => {
+      const noFix = assemble(false, true);
+      expect(noFix.status).toBe(1);
+      expect(noFix.stderr).toContain("this image predates the /run/postgresql fix (#4504)");
+      const noGuard = assemble(true, false);
+      expect(noGuard.status).toBe(1);
+      expect(noGuard.stderr).toContain("this image has no desktop guard");
+    },
+  );
 
-  it("assemble-rootfs.sh adds the desktop Postgres settings to the postgres service script", () => {
-    const real = path.join(root, "docker/s6/s6-rc.d/postgres/run");
-    const ok = assemble(true, true, real);
-    expect(ok.status, ok.stderr).toBe(0);
-    const run = readFileSync(
-      path.join(ok.work, "rootfs/etc/s6-overlay/s6-rc.d/postgres/run"),
-      "utf8",
-    );
-    expect(run).toContain(
-      `  -p "\${EMBEDDED_PG_PORT:-5432}" \\\n  -c shared_buffers=64MB -c max_connections=30 -c work_mem=4MB\n`,
-    );
-    expect(run).toContain("exec_without_db_urls s6-setuidgid postgres");
+  it.skipIf(skipAssemble)(
+    "assemble-rootfs.sh adds the desktop Postgres settings to the postgres service script",
+    () => {
+      const real = path.join(root, "docker/s6/s6-rc.d/postgres/run");
+      const ok = assemble(true, true, real);
+      expect(ok.status, ok.stderr).toBe(0);
+      const run = readFileSync(
+        path.join(ok.work, "rootfs/etc/s6-overlay/s6-rc.d/postgres/run"),
+        "utf8",
+      );
+      expect(run).toContain(
+        `  -p "\${EMBEDDED_PG_PORT:-5432}" \\\n  -c shared_buffers=64MB -c max_connections=30 -c work_mem=4MB\n`,
+      );
+      expect(run).toContain("exec_without_db_urls s6-setuidgid postgres");
 
-    const drifted = path.join(scratch(), "run");
-    writeFileSync(drifted, "#!/bin/sh\nexec postgres -D /data/postgres\n");
-    const bad = assemble(true, true, drifted);
-    expect(bad.status).toBe(1);
-    expect(bad.stderr).toContain("the postgres service script changed");
-  });
+      const drifted = path.join(scratch(), "run");
+      writeFileSync(drifted, "#!/bin/sh\nexec postgres -D /data/postgres\n");
+      const bad = assemble(true, true, drifted);
+      expect(bad.status).toBe(1);
+      expect(bad.stderr).toContain("the postgres service script changed");
+    },
+  );
 });
