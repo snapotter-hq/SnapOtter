@@ -49,7 +49,12 @@ for bin in vfkit gvproxy; do
   case $(codesign -d --entitlements - "$f" 2> /dev/null) in *com.apple.security.virtualization*) ;; *) echo "$bin lacks the virtualization entitlement" >&2; exit 1 ;; esac
   case $(codesign -dv "$f" 2>&1) in *flags=*runtime*) ;; *) echo "$bin lacks the hardened runtime" >&2; exit 1 ;; esac
 done
-ls "$APP/Contents/Resources/licenses/vfkit-LICENSE" "$APP/Contents/Resources/licenses/gvproxy-LICENSE" > /dev/null
+for bin in vfkit gvproxy; do
+  ls "$APP/Contents/Resources/licenses/$bin-LICENSE" > /dev/null
+  # The Go modules' notices (yaml.v3 NOTICE, mongo-driver THIRD-PARTY-NOTICES),
+  # from scripts/go-notices.py.
+  [ -s "$APP/Contents/Resources/licenses/$bin-THIRD-PARTY-NOTICES" ] || { echo "$bin's third-party notices are missing" >&2; exit 1; }
+done
 MAIN=$APP/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Contents/Info.plist")
 if [ "$FLEET" = 1 ]; then
   # /usr/bin/grep: the interactive grep here may skip binary files.

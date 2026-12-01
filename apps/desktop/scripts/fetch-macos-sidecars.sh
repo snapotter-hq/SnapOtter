@@ -4,6 +4,8 @@
 # ad hoc with the virtualization entitlement so they also run outside the app
 # bundle (vmctl, Task 13). Tauri signs them again when it bundles the app.
 # The pins match docker/desktop/vm/smoke-vm.sh on the runtime branch.
+# When a pin changes, regenerate src-tauri/licenses/<bin>-THIRD-PARTY-NOTICES
+# with scripts/go-notices.py.
 set -eu
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 OUT=$HERE/src-tauri/binaries
