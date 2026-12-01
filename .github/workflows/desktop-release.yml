@@ -1,0 +1,471 @@
+name: Desktop release
+
+# Builds, signs and (only when asked) publishes the desktop installers to the
+# R2 bucket behind dl.snapotter.com (spec 2.2, 3.3, 8.2). Manual only.
+#
+#   upload: none        build and sign whatever the configured secrets allow,
+#                       assemble SHA256SUMS and latest.json, upload nothing
+#   upload: staging     also publish under dl.snapotter.com/staging/
+#   upload: production  publish for real; refuses unless every file is signed,
+#                       notarized and built with the release keys
+#
+# Every signing step checks for its secrets first and, when they're missing,
+# logs a notice and leaves the file unsigned, so a dry run works with none
+# configured. Signing secrets live in the desktop-signing environment; the
+# minisign key and the R2 token only in publish-images, which the publish job
+# alone uses and which waits for the owner's approval. AGENTS.md: an upload
+# is publishing and needs the owner's yes in chat for the named version.
+#
+# Jobs pass files as workflow artifacts kept for one day. The repo is public,
+# so a logged-in GitHub user can download them while they last.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Desktop app version, without a v (must match tauri.conf.json, package.json and Cargo.toml)
+        required: true
+        type: string
+      upload:
+        description: Where to publish (none builds and signs only)
+        required: true
+        default: none
+        type: choice
+        options:
+          - none
+          - staging
+          - production
+      keep:
+        description: Versions to keep on R2 after publishing (older ones are deleted)
+        required: true
+        default: "3"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-release-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Check the version and the build kind
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      release_build: ${{ steps.kind.outputs.release_build }}
+      target: ${{ steps.kind.outputs.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: The app's version matches the input
+        env:
+          VERSION: ${{ inputs.version }}
+          KEEP: ${{ inputs.keep }}
+        run: |
+          node scripts/desktop/desktop-release.mjs check-version --version "$VERSION"
+          case $KEEP in ''|*[!0-9]*|0) echo "::error::keep must be a whole number of at least 1"; exit 1 ;; esac
+      # build.rs embeds the release keys and the pinned runtime only when
+      # SNAPOTTER_RELEASE_BUILD=1, and refuses that without real ones.
+      - name: Release build or test build
+        id: kind
+        env:
+          UPLOAD: ${{ inputs.upload }}
+        run: |
+          rv=$(jq -er .runtime_version apps/desktop/src-tauri/runtime-target.json)
+          if [ -f docker/desktop/release-keys.json ] && [ "${rv#0.0.0-}" = "$rv" ]; then
+            echo "release_build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Test build: docker/desktop/release-keys.json is missing or runtime-target.json pins the test runtime $rv, so the shells embed no release keys."
+            echo "release_build=false" >> "$GITHUB_OUTPUT"
+            if [ "$UPLOAD" = production ]; then
+              echo "::error::production needs a release build"
+              exit 1
+            fi
+          fi
+          if [ "$UPLOAD" = production ]; then
+            echo "target=production" >> "$GITHUB_OUTPUT"
+          else
+            echo "target=staging" >> "$GITHUB_OUTPUT"
+          fi
+
+  launcher:
+    name: WSL launcher rootfs (for the Windows installer)
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the launcher tar
+        run: bash apps/desktop/wsl-launcher/build.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-launcher-${{ inputs.version }}
+          path: apps/desktop/wsl-launcher/dist/launcher-rootfs.tar
+          retention-days: 1
+          if-no-files-found: error
+
+  windows:
+    name: Windows installer (Artifact Signing)
+    needs: [prepare, launcher]
+    runs-on: windows-2022
+    timeout-minutes: 90
+    environment: desktop-signing
+    permissions:
+      contents: read
+      # azure/login exchanges the job's OIDC token for an Azure token (a
+      # federated credential, so no client secret exists).
+      id-token: write
+    outputs:
+      signed: ${{ steps.gate.outputs.sign }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      SNAPOTTER_RELEASE_BUILD: ${{ needs.prepare.outputs.release_build == 'true' && '1' || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Rust toolchain (from rust-toolchain.toml)
+        working-directory: apps/desktop/src-tauri
+        run: rustup toolchain install && rustc --version
+      - name: Build the setup page
+        run: pnpm --filter @snapotter/desktop build
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: desktop-launcher-${{ inputs.version }}
+          path: apps/desktop/wsl-launcher/dist
+      - name: Is Windows signing configured?
+        id: gate
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_SIGNING_PROFILE: ${{ vars.AZURE_SIGNING_PROFILE }}
+        run: |
+          if [ -n "$AZURE_CLIENT_ID" ] && [ -n "$AZURE_TENANT_ID" ] && [ -n "$AZURE_SIGNING_PROFILE" ]; then
+            echo "sign=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "sign=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Windows signing skipped: AZURE_CLIENT_ID, AZURE_TENANT_ID or the AZURE_SIGNING_PROFILE variable is not set. The installer and the shell exe stay unsigned."
+          fi
+      - name: Sign in to Azure (OIDC)
+        if: steps.gate.outputs.sign == 'true'
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+      # Pinned packages: signtool from the Windows SDK build tools (the dlib
+      # needs 10.0.2261.755 or later) and the Artifact Signing dlib.
+      - name: Signing tools and Tauri's signCommand
+        if: steps.gate.outputs.sign == 'true'
+        env:
+          ENDPOINT: ${{ vars.AZURE_SIGNING_ENDPOINT || 'https://eus.codesigning.azure.net/' }}
+          ACCOUNT: ${{ vars.AZURE_SIGNING_ACCOUNT || 'snapottersigning' }}
+          PROFILE: ${{ vars.AZURE_SIGNING_PROFILE }}
+        run: |
+          tools="$RUNNER_TEMP/signing"
+          mkdir -p "$tools"
+          fetch() {
+            curl -fsSL --retry 3 -o "$tools/$1.zip" "https://api.nuget.org/v3-flatcontainer/$1/$2/$1.$2.nupkg"
+            echo "$3  $tools/$1.zip" | sha256sum -c -
+            unzip -q -o "$tools/$1.zip" -d "$tools/$1"
+          }
+          fetch microsoft.windows.sdk.buildtools 10.0.28000.2957 b7163fc6f636172726d0985963e4f7f11c41afe1c7fdfe78f8051877360ed696
+          fetch microsoft.artifactsigning.client 1.0.151 35375a4bc4e1102da729fc3d8d9925f774c3baae6b8b7ff6398d948ca9ab0d8a
+          signtool=$(cygpath -w "$tools/microsoft.windows.sdk.buildtools/bin/10.0.28000.0/x64/signtool.exe")
+          dlib=$(cygpath -w "$tools/microsoft.artifactsigning.client/bin/x64/Azure.CodeSigning.Dlib.dll")
+          metadata="$tools/metadata.json"
+          script=$(cygpath -w "$GITHUB_WORKSPACE/apps/desktop/scripts/windows-sign.ps1")
+          # Only the Azure CLI credential azure/login left behind.
+          node -e '
+            const fs = require("fs");
+            const [metadata, conf, script] = process.argv.slice(1);
+            fs.writeFileSync(metadata, JSON.stringify({
+              Endpoint: process.env.ENDPOINT,
+              CodeSigningAccountName: process.env.ACCOUNT,
+              CertificateProfileName: process.env.PROFILE,
+              CorrelationId: "snapotter-desktop-" + process.env.GITHUB_RUN_ID,
+              ExcludeCredentials: ["EnvironmentCredential", "WorkloadIdentityCredential", "ManagedIdentityCredential",
+                "SharedTokenCacheCredential", "VisualStudioCredential", "VisualStudioCodeCredential",
+                "AzurePowerShellCredential", "AzureDeveloperCliCredential", "InteractiveBrowserCredential"],
+            }, null, 2));
+            fs.writeFileSync(conf, JSON.stringify({ bundle: { windows: { signCommand: {
+              cmd: "pwsh", args: ["-NoProfile", "-NonInteractive", "-File", script, "%1"] } } } }));
+          ' "$metadata" "$tools/sign.conf.json" "$script"
+          {
+            echo "SIGNTOOL_EXE=$signtool"
+            echo "ARTIFACT_SIGNING_DLIB=$dlib"
+            echo "ARTIFACT_SIGNING_METADATA=$(cygpath -w "$metadata")"
+            echo "TAURI_SIGN_CONFIG=$tools/sign.conf.json"
+          } >> "$GITHUB_ENV"
+      - name: NSIS installer (Tauri signs the exe, uninstaller and installer when signing is on)
+        working-directory: apps/desktop
+        env:
+          SIGN: ${{ steps.gate.outputs.sign }}
+        run: |
+          args=(tauri build --bundles nsis)
+          if [ "$SIGN" = true ]; then args+=(--config "$TAURI_SIGN_CONFIG"); fi
+          pnpm "${args[@]}"
+      - name: No test hooks, and the public file name
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          bash apps/desktop/scripts/check-release-binary.sh apps/desktop/src-tauri/target/release/snapotter-desktop.exe
+          mkdir -p "$RUNNER_TEMP/out"
+          cp apps/desktop/src-tauri/target/release/bundle/nsis/*_"$VERSION"_x64-setup.exe "$RUNNER_TEMP/out/SnapOtter-Setup-$VERSION.exe"
+      - name: Check the signatures
+        if: steps.gate.outputs.sign == 'true'
+        shell: pwsh
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          foreach ($f in "apps\desktop\src-tauri\target\release\snapotter-desktop.exe", "$env:RUNNER_TEMP\out\SnapOtter-Setup-$env:VERSION.exe") {
+            & $env:SIGNTOOL_EXE verify /pa /v $f
+            if ($LASTEXITCODE -ne 0) { Write-Output "::error::$f is not validly signed"; exit 1 }
+          }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-windows-${{ inputs.version }}
+          path: ${{ runner.temp }}/out/SnapOtter-Setup-${{ inputs.version }}.exe
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
+  macos:
+    name: macOS dmg (Developer ID, notarized)
+    needs: prepare
+    runs-on: macos-26
+    timeout-minutes: 120
+    environment: desktop-signing
+    outputs:
+      signed: ${{ steps.gate.outputs.sign }}
+      notarized: ${{ steps.gate.outputs.notarize }}
+    env:
+      SNAPOTTER_RELEASE_BUILD: ${{ needs.prepare.outputs.release_build == 'true' && '1' || '' }}
+      # The company's Developer ID certificate (team 6RJ37RU586). The
+      # APPLE_SIGNING_IDENTITY variable overrides it, for example after a renewal.
+      DEFAULT_SIGNING_IDENTITY: "Developer ID Application: CHOCOLATE WAFERS GENERAL TRADING PTE. LTD. (6RJ37RU586)"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Rust toolchain (from rust-toolchain.toml)
+        working-directory: apps/desktop/src-tauri
+        run: rustup toolchain install && rustc --version
+      # Ad hoc signed and checked by build-macos.sh; the release signature
+      # replaces it below.
+      - name: Build the app and dmg
+        run: bash apps/desktop/scripts/build-macos.sh "$RUNNER_TEMP/built"
+      - name: Is macOS signing configured?
+        id: gate
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+        run: |
+          if [ -n "$APPLE_CERTIFICATE" ] && [ -n "$APPLE_CERTIFICATE_PASSWORD" ]; then
+            echo "sign=true" >> "$GITHUB_OUTPUT"
+            if [ -n "$APPLE_API_KEY_ID" ] && [ -n "$APPLE_API_ISSUER" ] && [ -n "$APPLE_API_KEY_P8" ]; then
+              echo "notarize=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "notarize=false" >> "$GITHUB_OUTPUT"
+              echo "::notice::macOS notarization skipped: APPLE_API_KEY_ID, APPLE_API_ISSUER or APPLE_API_KEY_P8 is not set. The dmg is Developer ID signed but Gatekeeper will block it."
+            fi
+          else
+            echo "sign=false" >> "$GITHUB_OUTPUT"
+            echo "notarize=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::macOS signing skipped: APPLE_CERTIFICATE or APPLE_CERTIFICATE_PASSWORD is not set. Signing ad hoc."
+          fi
+      - name: Signing keychain
+        if: steps.gate.outputs.sign == 'true'
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ vars.APPLE_SIGNING_IDENTITY || env.DEFAULT_SIGNING_IDENTITY }}
+        run: |
+          keychain=$(bash apps/desktop/scripts/macos-signing-keychain.sh create "$RUNNER_TEMP/keychain")
+          echo "SIGNING_KEYCHAIN=$keychain" >> "$GITHUB_ENV"
+      - name: Sign inside out, notarize and staple
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ steps.gate.outputs.sign == 'true' && (vars.APPLE_SIGNING_IDENTITY || env.DEFAULT_SIGNING_IDENTITY) || '-' }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          bash apps/desktop/scripts/macos-release-sign.sh \
+            apps/desktop/src-tauri/target/aarch64-apple-darwin/release/bundle/macos/SnapOtter.app \
+            "$RUNNER_TEMP/built/SnapOtter-$VERSION.dmg" "$RUNNER_TEMP/out"
+      - name: Remove the signing keychain
+        if: always() && steps.gate.outputs.sign == 'true'
+        run: bash apps/desktop/scripts/macos-signing-keychain.sh delete "$RUNNER_TEMP/keychain"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-macos-${{ inputs.version }}
+          path: |
+            ${{ runner.temp }}/out/SnapOtter-${{ inputs.version }}.dmg
+            ${{ runner.temp }}/out/SnapOtter_${{ inputs.version }}_aarch64.app.tar.gz
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
+  linux:
+    name: Linux .deb and AppImage
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      SNAPOTTER_RELEASE_BUILD: ${{ needs.prepare.outputs.release_build == 'true' && '1' || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tauri's Linux build dependencies, bubblewrap and the GStreamer -base and -good plugins
+        uses: ./.github/actions/apt-install
+        with:
+          packages: libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev bubblewrap patchelf gstreamer1.0-plugins-base gstreamer1.0-plugins-good
+      - uses: ./.github/actions/setup
+      - name: Rust toolchain (from rust-toolchain.toml)
+        working-directory: apps/desktop/src-tauri
+        run: rustup toolchain install && rustc --version
+      # No OS signing on Linux: the publish job signs the .deb, the AppImage
+      # and SHA256SUMS with the minisign key.
+      - name: Bundles (only -base and -good GStreamer plugins, no test hooks)
+        run: bash apps/desktop/scripts/build-linux.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-linux-${{ inputs.version }}
+          path: |
+            apps/desktop/dist-linux/SnapOtter-${{ inputs.version }}.AppImage
+            apps/desktop/dist-linux/snapotter_${{ inputs.version }}_amd64.deb
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
+  assemble:
+    name: SHA256SUMS and latest.json
+    needs: [prepare, windows, macos, linux]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: desktop-{windows,macos,linux}-${{ inputs.version }}
+          merge-multiple: true
+          path: dist
+      - name: Assemble (unsigned; the publish job signs)
+        env:
+          VERSION: ${{ inputs.version }}
+          TARGET: ${{ needs.prepare.outputs.target }}
+          RELEASE_BUILD: ${{ needs.prepare.outputs.release_build }}
+          WINDOWS_SIGNED: ${{ needs.windows.outputs.signed }}
+          MACOS_SIGNED: ${{ needs.macos.outputs.signed }}
+          MACOS_NOTARIZED: ${{ needs.macos.outputs.notarized }}
+        run: |
+          node scripts/desktop/desktop-release.mjs assemble --dir dist --version "$VERSION" --target "$TARGET"
+          {
+            echo "### SnapOtter desktop $VERSION"
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Release build (embedded keys) | $RELEASE_BUILD |"
+            echo "| Windows Artifact Signing | $WINDOWS_SIGNED |"
+            echo "| macOS Developer ID / notarized | $MACOS_SIGNED / $MACOS_NOTARIZED |"
+            echo
+            echo '```'
+            cat dist/SHA256SUMS
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-release-${{ inputs.version }}
+          path: dist/
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
+  # The only job that holds the minisign release key or the R2 token.
+  # tests/unit/infra/release-publish-gate.test.ts pins its gate.
+  publish:
+    name: Sign and upload to R2 (owner approval)
+    needs: [prepare, windows, macos, assemble]
+    if: inputs.upload != 'none'
+    environment: publish-images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    concurrency:
+      group: snapotter-desktop-release-publish
+      cancel-in-progress: false
+    env:
+      VERSION: ${{ inputs.version }}
+      TARGET: ${{ needs.prepare.outputs.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: desktop-release-${{ inputs.version }}
+          path: dist
+      - name: Production takes only fully signed release builds
+        if: inputs.upload == 'production'
+        env:
+          RELEASE_BUILD: ${{ needs.prepare.outputs.release_build }}
+          WINDOWS_SIGNED: ${{ needs.windows.outputs.signed }}
+          MACOS_NOTARIZED: ${{ needs.macos.outputs.notarized }}
+        run: |
+          if [ "$RELEASE_BUILD" != true ] || [ "$WINDOWS_SIGNED" != true ] || [ "$MACOS_NOTARIZED" != true ]; then
+            echo "::error::production needs a release build, a signed Windows installer and a notarized dmg (release_build=$RELEASE_BUILD windows=$WINDOWS_SIGNED macos=$MACOS_NOTARIZED)"
+            exit 1
+          fi
+      # npm ci checks every tarball against the lockfile's integrity hash, so
+      # the code that reads the release key is the code that was reviewed.
+      - name: Install the lockfile's Tauri signer
+        run: npm ci --prefix docker/desktop/signer --ignore-scripts --no-audit --no-fund
+      - name: Is the release key configured?
+        id: gate
+        env:
+          DESKTOP_SIGNING_PRIVATE_KEY: ${{ secrets.DESKTOP_SIGNING_PRIVATE_KEY }}
+        run: |
+          if [ -n "$DESKTOP_SIGNING_PRIVATE_KEY" ]; then
+            echo "sign=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "sign=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::minisign signing skipped: DESKTOP_SIGNING_PRIVATE_KEY is not set. latest.json gets no updater entries; production will refuse the upload."
+          fi
+      - name: Sign with the release key and verify against the shipped keys
+        if: steps.gate.outputs.sign == 'true'
+        env:
+          TAURI_CLI: ${{ github.workspace }}/docker/desktop/signer/node_modules/.bin/tauri
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.DESKTOP_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.DESKTOP_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: sh scripts/desktop/sign-release.sh dist "$VERSION" "$TARGET"
+      - name: Upload to R2
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET || 'snapotter-downloads' }}
+          KEEP: ${{ inputs.keep }}
+        run: bash scripts/desktop/r2-publish.sh dist "$VERSION" "$TARGET" "$KEEP"

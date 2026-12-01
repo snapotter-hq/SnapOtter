@@ -58,6 +58,7 @@ function canPublish(job: Job): boolean {
     text.includes("secrets.DOCKERHUB_TOKEN") ||
     text.includes("secrets.HF_TOKEN") ||
     text.includes("secrets.DESKTOP_SIGNING_PRIVATE_KEY") ||
+    text.includes("secrets.R2_") ||
     text.includes("push=true") ||
     text.includes('"secrets":"inherit"')
   );
@@ -167,5 +168,33 @@ describe("desktop runtime publish gate", () => {
     expect(run).toMatch(/release-keys\.json/);
     expect(run).toMatch(/\.current/);
     expect(run).toMatch(/\.next/);
+  });
+});
+
+describe("desktop installer publish gate", () => {
+  const desktop = load(
+    readFileSync(path.join(root, ".github/workflows/desktop-release.yml"), "utf8"),
+  ) as DispatchWorkflow;
+
+  it("runs only by hand, uploading nothing unless asked", () => {
+    expect(Object.keys(desktop.on)).toEqual(["workflow_dispatch"]);
+    expect(desktop.on.workflow_dispatch?.inputs?.upload).toMatchObject({
+      type: "choice",
+      default: "none",
+    });
+  });
+
+  it("has exactly one job that can sign with the release key or upload to R2", () => {
+    const publishers = Object.keys(desktop.jobs).filter((name) => canPublish(desktop.jobs[name]));
+    expect(publishers).toEqual(["publish"]);
+  });
+
+  it("puts that job behind the upload input and the publish-images approval", () => {
+    const job = desktop.jobs.publish;
+    expect(isGate(job)).toBe(true);
+    expect(job.if).toBe("inputs.upload != 'none'");
+    for (const name of ["publish", ...ancestors(desktop, "publish")]) {
+      expect(desktop.jobs[name].if ?? "", `${name} must not force-run`).not.toMatch(FORCE_RUN);
+    }
   });
 });
