@@ -68,6 +68,28 @@ describe("Linux packaging", () => {
     }
   });
 
+  // Release blocker: linuxdeploy copies every GStreamer plugin on the build
+  // host, GPL and patent-encumbered ones included.
+  it("bundles only GStreamer core, -base and -good plugins and checks the AppImage for others", () => {
+    const build = read("scripts/build-linux.sh");
+    const stage = build.indexOf("stage-gstreamer-plugins.sh");
+    const env = build.indexOf("export GSTREAMER_PLUGINS_DIR=");
+    const tauri = build.indexOf("pnpm tauri build");
+    const check = build.indexOf("check-gstreamer-plugins.sh");
+    expect([stage >= 0, stage < env, env < tauri, tauri < check]).toEqual([true, true, true, true]);
+    const staging = read("scripts/stage-gstreamer-plugins.sh");
+    expect(staging).toContain(
+      'allowed_sources=" gstreamer1.0 gst-plugins-base1.0 gst-plugins-good1.0 "',
+    );
+    const checker = read("scripts/check-gstreamer-plugins.sh");
+    for (const name of ["libav", "x264", "x265", "openh264", "faad"]) {
+      expect(checker).toContain(`*${name}*`);
+    }
+    for (const s of ["scripts/stage-gstreamer-plugins.sh", "scripts/check-gstreamer-plugins.sh"]) {
+      expect(statSync(resolve(D, s)).mode & 0o111, s).not.toBe(0);
+    }
+  });
+
   it("names the release NSIS installer SnapOtter-Setup-<ver>.exe and keeps the fleet name", () => {
     const win = read("scripts/build-windows.ps1");
     expect(win).toContain('"SnapOtter-Setup-$version.exe"');

@@ -1,0 +1,280 @@
+#!/usr/bin/env node
+// Release layout for the desktop installers on dl.snapotter.com (Cloudflare
+// R2): the file names, SHA256SUMS, latest.json, the latest/ aliases and which
+// old versions to prune. desktop-release.yml calls it; the unit tests pin it.
+//
+//   assemble --dir <dir> --version <ver> --target <staging|production> [--pub-date <iso>]
+//       writes <dir>/SHA256SUMS and <dir>/latest.json from the files in <dir>
+//   aliases --version <ver>         prints "<file> latest/<alias>" lines
+//   prune --version <ver> --keep <n> reads stored versions on stdin, prints the ones to delete
+//   check-version --version <ver>   fails unless the app's three version fields match
+//   verify --pubkey <key> [--pubkey <key>] <file>...  checks each <file>.sig (Tauri format)
+//
+// latest.json carries two views of one release. `downloads` feeds the
+// download page. `platforms` is the Tauri updater's static format, keyed
+// {os}-{arch}-{installer} then {os}-{arch}, the order tauri-plugin-updater
+// searches; it's written only when every updater bundle has a release
+// signature, since the updater refuses an entry without one.
+import { createHash } from "node:crypto";
+import { createReadStream, existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
+import { parsePublicKey, verifySignature } from "./verify-runtime.mjs";
+
+export const DL_BASE = "https://dl.snapotter.com";
+export const TARGETS = Object.freeze(["staging", "production"]);
+const VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/u;
+
+// Owner decision 2026-11-16: no arch suffix while each OS has one build.
+export function releaseFiles(version) {
+  assertVersion(version);
+  return Object.freeze({
+    windows: `SnapOtter-Setup-${version}.exe`,
+    macos: `SnapOtter-${version}.dmg`,
+    appimage: `SnapOtter-${version}.AppImage`,
+    deb: `snapotter_${version}_amd64.deb`,
+    // The updater's macOS bundle; not a human download.
+    macosUpdater: `SnapOtter_${version}_aarch64.app.tar.gz`,
+  });
+}
+
+// Stable names for docs and READMEs (spec 2.2).
+const ALIAS_NAMES = Object.freeze({
+  windows: "SnapOtter-Setup.exe",
+  macos: "SnapOtter.dmg",
+  appimage: "SnapOtter.AppImage",
+  deb: "snapotter_amd64.deb",
+});
+
+const UPDATER_TARGETS = Object.freeze([
+  ["windows-x86_64-nsis", "windows"],
+  ["windows-x86_64", "windows"],
+  ["darwin-aarch64-app", "macosUpdater"],
+  ["darwin-aarch64", "macosUpdater"],
+  ["linux-x86_64-appimage", "appimage"],
+  ["linux-x86_64-deb", "deb"],
+  ["linux-x86_64", "appimage"],
+]);
+export const SIGNED_ROLES = Object.freeze(["windows", "macosUpdater", "appimage", "deb"]);
+
+export function assertVersion(version) {
+  if (typeof version !== "string" || !VERSION.test(version)) {
+    throw new Error(`not a MAJOR.MINOR.PATCH version: ${version}`);
+  }
+}
+
+export function assertTarget(target) {
+  if (!TARGETS.includes(target)) throw new Error(`target must be one of ${TARGETS.join(", ")}`);
+}
+
+/** Key prefix in the bucket: staging gets its own tree, production the root. */
+export function bucketPrefix(target) {
+  assertTarget(target);
+  return target === "staging" ? "staging/" : "";
+}
+
+export const baseUrl = (target) => `${DL_BASE}/${bucketPrefix(target)}`.replace(/\/$/u, "");
+
+export function versionDir(version) {
+  assertVersion(version);
+  return `desktop/${version}`;
+}
+
+export function aliases(version) {
+  const files = releaseFiles(version);
+  return Object.entries(ALIAS_NAMES).map(([role, alias]) => [files[role], `latest/${alias}`]);
+}
+
+export function compareVersions(a, b) {
+  const pa = a.split(".").map(Number);
+  const pb = b.split(".").map(Number);
+  for (let i = 0; i < 3; i++) if (pa[i] !== pb[i]) return pa[i] - pb[i];
+  return 0;
+}
+
+/**
+ * The stored versions to delete so `keep` remain, newest first. The version
+ * being published always stays, and names that aren't versions are never
+ * touched (they aren't ours to prune).
+ */
+export function versionsToPrune(stored, keep, current) {
+  assertVersion(current);
+  if (!Number.isInteger(keep) || keep < 1)
+    throw new Error("keep must be a whole number of at least 1");
+  const versions = [...new Set(stored.filter((v) => VERSION.test(v)))]
+    .sort(compareVersions)
+    .reverse();
+  const kept = new Set([current, ...versions.filter((v) => v !== current).slice(0, keep - 1)]);
+  return versions.filter((v) => !kept.has(v));
+}
+
+export function sha256Sums(entries) {
+  return `${Object.keys(entries)
+    .sort()
+    .map((name) => `${entries[name].sha256}  ${name}`)
+    .join("\n")}\n`;
+}
+
+/**
+ * entries: file name -> { size, sha256 } for every release file.
+ * signatures: file name -> Tauri signature (.sig content) for the updater
+ * bundles; all of SIGNED_ROLES or none.
+ */
+export function buildLatest({ version, target, pubDate, entries, signatures = {} }) {
+  const files = releaseFiles(version);
+  const base = baseUrl(target);
+  const url = (name) => `${base}/${versionDir(version)}/${name}`;
+  for (const name of Object.values(files)) {
+    if (!entries[name]) throw new Error(`missing release file ${name}`);
+  }
+  const signed = SIGNED_ROLES.filter((role) => signatures[files[role]]);
+  if (signed.length !== 0 && signed.length !== SIGNED_ROLES.length) {
+    const missing = SIGNED_ROLES.filter((role) => !signatures[files[role]]).map((r) => files[r]);
+    throw new Error(`some updater bundles are signed and some aren't: ${missing.join(", ")}`);
+  }
+  const download = (role) => ({
+    file: files[role],
+    url: url(files[role]),
+    alias: `${base}/latest/${ALIAS_NAMES[role]}`,
+    size: entries[files[role]].size,
+    sha256: entries[files[role]].sha256,
+  });
+  const latest = {
+    version,
+    pub_date: pubDate,
+    notes: "",
+    downloads: {
+      windows: download("windows"),
+      macos: download("macos"),
+      appimage: download("appimage"),
+      deb: download("deb"),
+      sha256sums: url("SHA256SUMS"),
+      sha256sums_minisig: url("SHA256SUMS.minisig"),
+    },
+  };
+  if (signed.length === SIGNED_ROLES.length) {
+    latest.platforms = Object.fromEntries(
+      UPDATER_TARGETS.map(([key, role]) => [
+        key,
+        { url: url(files[role]), signature: signatures[files[role]].trim() },
+      ]),
+    );
+  }
+  return latest;
+}
+
+export async function sha256File(file) {
+  const hash = createHash("sha256");
+  for await (const chunk of createReadStream(file)) hash.update(chunk);
+  return hash.digest("hex");
+}
+
+export async function assemble({ dir, version, target, pubDate }) {
+  const files = releaseFiles(version);
+  const entries = {};
+  const signatures = {};
+  for (const name of Object.values(files)) {
+    const file = path.join(dir, name);
+    if (!existsSync(file)) throw new Error(`missing release file ${file}`);
+    entries[name] = { size: statSync(file).size, sha256: await sha256File(file) };
+  }
+  for (const role of SIGNED_ROLES) {
+    const sig = path.join(dir, `${files[role]}.sig`);
+    if (existsSync(sig)) signatures[files[role]] = readFileSync(sig, "utf8");
+  }
+  const latest = buildLatest({ version, target, pubDate, entries, signatures });
+  writeFileSync(path.join(dir, "SHA256SUMS"), sha256Sums(entries));
+  writeFileSync(path.join(dir, "latest.json"), `${JSON.stringify(latest, null, 2)}\n`);
+  return { signed: Boolean(latest.platforms), files: Object.keys(entries).length };
+}
+
+export function appVersions(root) {
+  const app = path.join(root, "apps/desktop");
+  const tauri = JSON.parse(
+    readFileSync(path.join(app, "src-tauri/tauri.conf.json"), "utf8"),
+  ).version;
+  const pkg = JSON.parse(readFileSync(path.join(app, "package.json"), "utf8")).version;
+  const cargo = /^\[package\][^[]*?^version\s*=\s*"([^"]+)"/msu.exec(
+    readFileSync(path.join(app, "src-tauri/Cargo.toml"), "utf8"),
+  )?.[1];
+  return { "tauri.conf.json": tauri, "package.json": pkg, "Cargo.toml": cargo };
+}
+
+/** Checks <file>.sig for each file against the trusted Tauri public keys. */
+export function verifyFiles(files, pubkeys) {
+  const keys = pubkeys.map(parsePublicKey);
+  return files.map((file) => {
+    const { keyId } = verifySignature(
+      readFileSync(file),
+      readFileSync(`${file}.sig`, "utf8"),
+      keys,
+    );
+    return { file: path.basename(file), keyId };
+  });
+}
+
+async function main(argv) {
+  const [command, ...rest] = argv;
+  const { values, positionals } = parseArgs({
+    args: rest,
+    allowPositionals: true,
+    options: {
+      pubkey: { type: "string", multiple: true },
+      dir: { type: "string" },
+      version: { type: "string" },
+      target: { type: "string" },
+      "pub-date": { type: "string" },
+      keep: { type: "string" },
+      root: { type: "string" },
+    },
+  });
+  switch (command) {
+    case "assemble": {
+      const pubDate = values["pub-date"] ?? new Date().toISOString().replace(/\.\d+Z$/u, "Z");
+      const result = await assemble({
+        dir: values.dir,
+        version: values.version,
+        target: values.target,
+        pubDate,
+      });
+      console.log(JSON.stringify(result));
+      return 0;
+    }
+    case "aliases":
+      for (const [file, alias] of aliases(values.version)) console.log(`${file} ${alias}`);
+      return 0;
+    case "prune": {
+      const stored = readFileSync(0, "utf8").split(/\s+/u).filter(Boolean);
+      for (const v of versionsToPrune(stored, Number(values.keep), values.version)) console.log(v);
+      return 0;
+    }
+    case "check-version": {
+      assertVersion(values.version);
+      const found = appVersions(values.root ?? process.cwd());
+      const wrong = Object.entries(found).filter(([, v]) => v !== values.version);
+      for (const [file, v] of wrong) console.error(`${file} says ${v}, not ${values.version}`);
+      return wrong.length === 0 ? 0 : 1;
+    }
+    case "verify": {
+      if (!values.pubkey?.length || positionals.length === 0)
+        throw new Error("verify needs --pubkey and files");
+      for (const { file, keyId } of verifyFiles(positionals, values.pubkey))
+        console.log(`${file}: signed by ${keyId}`);
+      return 0;
+    }
+    default:
+      console.error("usage: desktop-release.mjs assemble|aliases|prune|check-version|verify ...");
+      return 2;
+  }
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  main(process.argv.slice(2)).then(
+    (code) => process.exit(code),
+    (err) => {
+      console.error(err.message);
+      process.exit(1);
+    },
+  );
+}

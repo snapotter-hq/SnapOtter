@@ -13,6 +13,13 @@ if [ "${1:-}" = "--fleet" ]; then
   suffix="-fleet"
 fi
 "$here/scripts/stage-bwrap.sh"
+# Only GStreamer core, -base and -good plugins go into the AppImage, whatever
+# else the build host has installed (release blocker: no -bad, -ugly, libav,
+# x264, x265, openh264 or faad).
+gst_plugins=$(mktemp -d)
+trap 'rm -rf "$gst_plugins"' EXIT
+"$here/scripts/stage-gstreamer-plugins.sh" "$gst_plugins"
+export GSTREAMER_PLUGINS_DIR=$gst_plugins
 (cd "$repo" && pnpm --filter @snapotter/desktop build)
 (cd "$here" && pnpm tauri build --bundles deb,appimage "${features[@]}")
 target=${CARGO_TARGET_DIR:-$here/src-tauri/target}
@@ -25,6 +32,7 @@ if [ "$(readelf -lW "$appimage" | grep -c INTERP || true)" != 0 ]; then
   echo "build-linux: the AppImage embeds a dynamically linked runtime" >&2
   exit 1
 fi
+"$here/scripts/check-gstreamer-plugins.sh" "$appimage" "$gst_plugins"
 out="$here/dist-linux"
 mkdir -p "$out"
 deb_out="$out/snapotter_${version}${suffix}_amd64.deb"
