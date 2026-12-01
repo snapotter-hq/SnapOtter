@@ -366,6 +366,12 @@ export async function registerConfigRoutes(app: FastifyInstance): Promise<void> 
         });
       }
 
+      const importsAnalytics = preparedSettings.some((s) => s.key === "analyticsEnabled");
+      // Read before the write, so a switch from off to on can be told apart from
+      // an import that leaves it on.
+      const analyticsWasOff =
+        importsAnalytics && !(await import("../../lib/analytics-gate.js")).analyticsEnabled();
+
       // Apply changes
       const now = new Date();
 
@@ -453,7 +459,7 @@ export async function registerConfigRoutes(app: FastifyInstance): Promise<void> 
         changes,
       });
 
-      if (preparedSettings.some((s) => s.key === "analyticsEnabled")) {
+      if (importsAnalytics) {
         // The setting is already persisted. A Redis hiccup here must not turn a
         // successful import into a 500; the TTL refresh converges replicas anyway.
         try {
@@ -464,6 +470,11 @@ export async function registerConfigRoutes(app: FastifyInstance): Promise<void> 
           await publishAnalyticsGateInvalidation();
         } catch (err) {
           request.log.warn({ err }, "analytics gate invalidation failed (import still applied)");
+        }
+        // Same re-enable census as PUT /api/v1/settings.
+        if (analyticsWasOff && (await import("../../lib/analytics-gate.js")).analyticsEnabled()) {
+          const { trackInstanceStarted } = await import("../../lib/instance-started.js");
+          await trackInstanceStarted();
         }
       }
 

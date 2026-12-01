@@ -4,9 +4,14 @@ import cookie from "@fastify/cookie";
 import cors from "@fastify/cors";
 import rateLimit from "@fastify/rate-limit";
 import { trace } from "@opentelemetry/api";
-import { enableLazyAiDispatcher, getDispatcherStatus, isGpuAvailable } from "@snapotter/ai";
+import {
+  enableLazyAiDispatcher,
+  enableLazyDocsDispatcher,
+  getDispatcherStatus,
+  isGpuAvailable,
+} from "@snapotter/ai";
 import { configureSharpConcurrency } from "@snapotter/image-engine";
-import { ANALYTICS_EVENTS, APP_VERSION, SafeError } from "@snapotter/shared";
+import { APP_VERSION, SafeError } from "@snapotter/shared";
 import { eq, sql } from "drizzle-orm";
 import Fastify from "fastify";
 import sharp from "sharp";
@@ -29,7 +34,7 @@ import { closeQueues, perPoolHealth, queueCounts } from "./jobs/queues.js";
 import { enqueueSystemJob, SYSTEM_JOBS, scheduleSystemJobs } from "./jobs/system-jobs.js";
 import { closeWorkers, startWorkers } from "./jobs/worker.js";
 import { routeAiLogsToPino } from "./lib/ai-log-sink.js";
-import { initAnalytics, shutdownAnalytics, trackEvent } from "./lib/analytics.js";
+import { initAnalytics, shutdownAnalytics } from "./lib/analytics.js";
 import { stripBasePath } from "./lib/base-path.js";
 import { shouldRunStartupCleanup } from "./lib/cleanup.js";
 import { buildCsp } from "./lib/csp.js";
@@ -49,10 +54,12 @@ import {
 import { gpuBootLine } from "./lib/gpu-boot-line.js";
 import { HEALTH_PROBE_ROUTE } from "./lib/health-probe.js";
 import { ensureInstanceId } from "./lib/instance-id.js";
+import { trackInstanceStarted } from "./lib/instance-started.js";
 import { logger } from "./lib/logger.js";
 import { requestDuration } from "./lib/metrics.js";
 import { purgeOcrRuntimeDownloads, runOcrRuntimeMaintenance } from "./lib/ocr-runtime-install.js";
 import { posthogProxyEnabled } from "./lib/posthog-proxy.js";
+import { rateLimitMax } from "./lib/rate-limit-max.js";
 import { redactUrl } from "./lib/redact-url.js";
 import { requestsInFlight, trackRequestsInFlight } from "./lib/requests-in-flight.js";
 import { ensureDefaultSettings } from "./lib/settings-helpers.js";
@@ -277,11 +284,7 @@ try {
   console.error(err);
   process.exit(1);
 }
-// ignoreSampleRate: this once-per-boot census must not be thinned by the
-// volume sample rate that exists to throttle high-frequency usage events.
-await trackEvent(ANALYTICS_EVENTS.INSTANCE_STARTED, { ...gatherSystemProperties() }, undefined, {
-  ignoreSampleRate: true,
-});
+await trackInstanceStarted();
 
 // Enterprise features (license-gated)
 let enterpriseLicense: { org: string; plan: string } | null = null;
@@ -441,9 +444,8 @@ app.addHook("onResponse", (request, reply, done) => {
 });
 
 // Always register rate-limit plugin so per-route limits (login brute-force protection) work.
-// max=0 means "unlimited" (50k/min) -- @fastify/rate-limit treats literal 0 as "block all".
 await app.register(rateLimit, {
-  max: env.RATE_LIMIT_PER_MIN > 0 ? env.RATE_LIMIT_PER_MIN : 50_000,
+  max: rateLimitMax(env.RATE_LIMIT_PER_MIN),
   timeWindow: "1 minute",
   allowList: (request) => !request.url.startsWith("/api/"),
 });
@@ -782,9 +784,11 @@ void warmQueueEvents().catch((err) => {
 try {
   await app.listen({ port: env.PORT, host: env.HOST });
 
-  // The AI sidecar is not started here: it spawns on the first AI request and
-  // exits after AI_SIDECAR_IDLE_TIMEOUT, so an idle server holds no Python process.
+  // The AI and docs sidecars are not started here: each spawns on its first
+  // request and exits after AI_SIDECAR_IDLE_TIMEOUT, so an idle server holds no
+  // Python process.
   enableLazyAiDispatcher();
+  enableLazyDocsDispatcher();
   const gpuLine = gpuBootLine(gatherSystemProperties().gpu_present);
   // One entry per line: pino escapes newlines, so a joined banner would print
   // as a single unreadable JSON string.

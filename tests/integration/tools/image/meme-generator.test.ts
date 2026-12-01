@@ -8,6 +8,7 @@
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -485,7 +486,7 @@ describe("Meme Generator", () => {
     });
 
     // Roboto may not be installed in test env, accept 422 (rendering failure)
-    expect([200, 422]).toContain(res.statusCode);
+    expectOutcome(res, [200, 422]);
     if (res.statusCode === 200) {
       const result = JSON.parse(res.body);
       expect(result.downloadUrl).toBeDefined();
@@ -587,7 +588,7 @@ describe("Meme Generator", () => {
       body,
     });
 
-    expect([200, 422]).toContain(res.statusCode);
+    expectOutcome(res, [200, 422]);
     if (res.statusCode === 200) {
       const result = JSON.parse(res.body);
       expect(result.downloadUrl).toBeDefined();

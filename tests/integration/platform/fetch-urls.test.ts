@@ -26,6 +26,12 @@ const DOCTYPE_SVG = Buffer.from(
   '<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">' +
     '<svg xmlns="http://www.w3.org/2000/svg" width="60" height="50"><script>alert(2)</script><rect width="60" height="50"/></svg>',
 );
+// A leading comment longer than the detector's sniff window. The root element and
+// its script sit past 4 KiB, so detection must skip the comment to see them.
+const PADDED_SVG = Buffer.from(
+  `<!-- ${"x".repeat(4500)} --><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10">` +
+    `<script>alert(3)</script><rect width="10" height="10"/></svg>`,
+);
 const XXE_SVG = Buffer.from(
   '<?xml version="1.0"?><!DOCTYPE svg [<!ENTITY xxe SYSTEM "file:///etc/passwd">]>' +
     '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><text>&xxe;</text></svg>',
@@ -156,6 +162,10 @@ function createMockFetch() {
       case "/icon.svgz":
         return mockResponse(DIRTY_SVGZ, {
           headers: { "Content-Type": "application/gzip" },
+        });
+      case "/padded.svg":
+        return mockResponse(PADDED_SVG, {
+          headers: { "Content-Type": "image/svg+xml" },
         });
       case "/doctype.svg":
         return mockResponse(DOCTYPE_SVG, {
@@ -949,6 +959,28 @@ describe("POST /api/v1/fetch-urls", () => {
       url: `${MOCK_ORIGIN}/over-cap.svg`,
       error: expect.stringMatching(/element count/i),
     });
+  });
+
+  it("sanitizes an SVG whose leading comment runs past the sniff window before storing it", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/v1/fetch-urls",
+      headers: { authorization: `Bearer ${adminToken}` },
+      payload: { urls: [`${MOCK_ORIGIN}/padded.svg`] },
+    });
+
+    expect(res.statusCode).toBe(200);
+    const [result] = JSON.parse(res.body).results;
+    expect(result).toMatchObject({ success: true, contentType: "image/svg+xml" });
+    const dl = await app.inject({
+      method: "GET",
+      url: result.downloadUrl,
+      headers: { authorization: `Bearer ${adminToken}` },
+    });
+    expect(dl.statusCode).toBe(200);
+    expect(dl.body).toContain("<svg");
+    expect(dl.body).not.toContain("<script");
+    expect(dl.body).not.toContain("alert");
   });
 
   it("downgrades unverified image/* response Content-Type headers to application/octet-stream (#3544)", async () => {

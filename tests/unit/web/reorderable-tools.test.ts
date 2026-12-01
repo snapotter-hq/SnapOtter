@@ -16,6 +16,7 @@ describe("REORDERABLE_TOOLS", () => {
       "merge-audio",
       "merge-videos",
       "merge-csvs",
+      "merge-text",
       "images-to-video",
       "sprite-sheet",
       "stitch",
@@ -27,6 +28,10 @@ describe("REORDERABLE_TOOLS", () => {
 
   it("includes image-to-pdf conversion presets whose page order matters", () => {
     expect(REORDERABLE_TOOLS.has("jpg-to-pdf")).toBe(true);
+  });
+
+  it("includes the base image-to-pdf tool, which uploads files in page order (#4836)", () => {
+    expect(REORDERABLE_TOOLS.has("image-to-pdf")).toBe(true);
   });
 
   it("excludes per-file batch tools where order is irrelevant", () => {

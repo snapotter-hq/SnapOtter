@@ -306,21 +306,25 @@ export function getFirstMissingBundleForTool(toolId: string): string | null {
 
 // ── Install status mutations ────────────────────────────────────────────
 
+// Both edit a copy because readInstalled() returns the cache itself: editing it
+// in place would leave the cache holding a change whose write then failed.
 export function markInstalled(bundleId: string, version: string, models: string[]): void {
   const data = readInstalled();
-  data.bundles[bundleId] = {
+  const bundles = { ...data.bundles };
+  bundles[bundleId] = {
     version,
     installedAt: new Date().toISOString(),
     models,
   };
-  writeInstalled(data);
+  writeInstalled({ ...data, bundles });
   invalidateCache();
 }
 
 export function markUninstalled(bundleId: string): void {
   const data = readInstalled();
-  delete data.bundles[bundleId];
-  writeInstalled(data);
+  const bundles = { ...data.bundles };
+  delete bundles[bundleId];
+  writeInstalled({ ...data, bundles });
   invalidateCache();
 }
 
@@ -1167,12 +1171,30 @@ function recoverInterruptedInstallsWithResult(): InterruptedInstallRecoveryResul
         // Native installs and dev checkouts have no base venv to restore from.
         // Retrying cannot change that, and a retained breadcrumb re-runs this
         // every few seconds forever while holding back the rest of startup
-        // recovery, so surface the risk once and let the operator repair or
-        // reinstall the affected environment themselves.
+        // recovery, so surface the risk once. Dropping the interrupted bundle
+        // from the ledger turns its Install button into the repair instead of
+        // reporting it installed against a venv that may be half-written. Only
+        // a failed ledger write keeps the breadcrumb, like a failed unlink.
+        const suspectBundleId = readVenvWritingBundleId();
+        const subject = suspectBundleId ? `An install of "${suspectBundleId}"` : "An install";
+        const advice = suspectBundleId
+          ? `Reinstall "${suspectBundleId}" in Settings > AI Features.`
+          : "Reinstall the affected bundle.";
         logger.warn(
-          `[feature-status] An install was interrupted mid venv-write and there is no base venv at ${BAKED_BASE_VENV} to restore from; the AI venv at ${sharedVenvPath()} may be inconsistent. Reinstall the affected bundle.`,
+          `[feature-status] ${subject} was interrupted mid venv-write and there is no base venv at ${BAKED_BASE_VENV} to restore from; the AI venv at ${sharedVenvPath()} may be inconsistent. ${advice}`,
         );
-        consumeMarker = true;
+        try {
+          if (suspectBundleId && suspectBundleId in readInstalled().bundles) {
+            markUninstalled(suspectBundleId);
+          }
+          consumeMarker = true;
+        } catch (err) {
+          recoveryIncomplete = true;
+          logger.error(
+            { err, bundleId: suspectBundleId },
+            "[feature-status] Could not drop the interrupted bundle from installed.json; retaining venv.writing for retry",
+          );
+        }
       }
       if (consumeMarker) {
         try {
@@ -1972,7 +1994,7 @@ export async function importBundleArchive(
               uninst.stderr?.trim() ||
               uninst.stdout?.trim() ||
               uninst.error?.message ||
-              `pip uninstall exited with status ${String(uninst.status)}`;
+              describeSpawnExit("pip uninstall", uninst);
             logger.error(
               {
                 err: uninst.error,
@@ -2062,6 +2084,24 @@ export async function importBundleArchive(
 }
 
 /**
+ * Last-resort text for a spawnSync child that failed without printing
+ * anything. A killed child reports `status: null` with the signal set, and an
+ * OOM kill arrives as SIGKILL, so name the signal instead of "status null"
+ * (#4975). Returns a clause with no final period because callers embed it in
+ * parentheses. Timeouts set `result.error`, which callers check first.
+ */
+function describeSpawnExit(
+  label: string,
+  result: { status: number | null; signal: NodeJS.Signals | null },
+): string {
+  if (result.signal === "SIGKILL") {
+    return `${label} was killed by SIGKILL, most likely out of memory; raise the container's memory limit (mem_limit in docker-compose.yml)`;
+  }
+  if (result.signal) return `${label} was stopped by signal ${result.signal}`;
+  return `${label} exited with status ${String(result.status)}`;
+}
+
+/**
  * Resolve a venv's site-packages directory through its own interpreter
  * (mirrors the `sysconfig.get_paths()["purelib"]` resolution docker/Dockerfile
  * uses to build the base venv), rather than guessing from directory layout.
@@ -2090,9 +2130,7 @@ function resolveVenvSitePackages(venvPath: string): string {
   );
   if (result.error || result.status !== 0 || !result.stdout?.trim()) {
     const detail =
-      result.error?.message ||
-      result.stderr?.trim() ||
-      `python3 exited with status ${String(result.status)}`;
+      result.error?.message || result.stderr?.trim() || describeSpawnExit("python3", result);
     throw new ImportValidationError(
       `The AI environment's Python interpreter at ${venvPath} could not be queried (${detail}). Recreate the AI environment and retry.`,
     );
@@ -2198,7 +2236,7 @@ function installFixupWheel(
       result.stderr?.trim() ||
       result.stdout?.trim() ||
       result.error?.message ||
-      `pip exited with status ${String(result.status)}`;
+      describeSpawnExit("pip", result);
     const message = timedOut
       ? `Timed out while installing fixup wheel "${wheel}" (${pkgName}): ${detail}`
       : `Failed to install fixup wheel "${wheel}" (${pkgName}): ${detail}`;
@@ -2241,7 +2279,7 @@ function verifyBundleSmokeImports(
         result.stderr?.trim() ||
         result.stdout?.trim() ||
         result.error?.message ||
-        `python3 exited with status ${String(result.status)}`;
+        describeSpawnExit("python3", result);
       const message = timedOut
         ? `Bundle "${bundleId}" timed out during post-import verification while importing "${mod}" (${detail}).`
         : `Bundle "${bundleId}" failed post-import verification while importing "${mod}" (${detail}).`;
@@ -2282,6 +2320,22 @@ function markVenvWriting(bundleId: string): void {
     JSON.stringify({ bundleId, startedAt: new Date().toISOString() }),
     "utf-8",
   );
+}
+
+/**
+ * The bundle a dead install recorded in venv.writing, or null. The writer died
+ * mid-install, so the file may be empty or truncated; this runs on the boot
+ * path and must never throw.
+ */
+function readVenvWritingBundleId(): string | null {
+  try {
+    const parsed: unknown = JSON.parse(readFileSync(VENV_WRITING_MARKER, "utf-8"));
+    if (typeof parsed !== "object" || parsed === null) return null;
+    const bundleId = (parsed as { bundleId?: unknown }).bundleId;
+    return typeof bundleId === "string" && bundleId.length > 0 ? bundleId : null;
+  } catch {
+    return null;
+  }
 }
 
 function clearVenvWriting(): void {

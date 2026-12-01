@@ -15,6 +15,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db, schema } from "../../../apps/api/src/db/index.js";
 import { fixtures, readFixture } from "../../fixtures/index.js";
+import { expectOutcome } from "../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -103,7 +104,7 @@ describe("settings Postgres cannot store (#2177)", () => {
       body,
     });
 
-    expect([200, 202]).toContain(res.statusCode);
+    expectOutcome(res, [200, 202]);
   });
 
   it("a pipeline run stores a lone surrogate in a step's settings too", async () => {
@@ -123,6 +124,6 @@ describe("settings Postgres cannot store (#2177)", () => {
       body,
     });
 
-    expect([200, 202]).toContain(res.statusCode);
+    expectOutcome(res, [200, 202]);
   });
 });

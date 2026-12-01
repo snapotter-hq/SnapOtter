@@ -1,143 +1,200 @@
 ---
-description: "Semua environment variable SnapOtter beserta nilai defaultnya. Atur auth, storage, model AI, analytics, dan lainnya."
-i18n_source_hash: caa895c0ba16
+description: "Toutes les variables d'environnement de SnapOtter avec leurs valeurs par défaut. Configurez l'authentification, le stockage, les modèles d'IA, l'analytique et plus encore."
+i18n_source_hash: af900dd04b4a
 i18n_provenance: machine
-i18n_output_hash: f213220e00bb
+i18n_output_hash: 1b2cef3c16a1
 i18n_hash_version: 2
 ---
 
 # Configuration {#configuration}
 
-Semua konfigurasi dilakukan melalui environment variable. Setiap variabel punya default yang masuk akal, sehingga SnapOtter langsung berfungsi tanpa mengatur satu pun.
+Toute la configuration se fait via des variables d'environnement. Chaque variable possède une valeur par défaut raisonnable, de sorte que SnapOtter fonctionne d'emblée sans qu'aucune d'elles ne soit définie.
 
-## Environment variables {#environment-variables}
+## Variables d'environnement {#environment-variables}
 
-### Server {#server}
+### Serveur {#server}
 
-| Variable | Default | Description |
+| Variable | Par défaut | Description |
 |---|---|---|
-| `PORT` | `1349` | Port tempat server mendengarkan. |
-| `BASE_PATH` | (kosong) | Path deployment publik, mis. `/snapotter`. Kosong atau `/` melayani di root domain. Diterapkan saat runtime; tidak perlu membangun ulang image. |
-| `RATE_LIMIT_PER_MIN` | `1000` | Jumlah maksimum permintaan per menit per IP. Atur ke 0 untuk menonaktifkan rate limiting. |
-| `CORS_ORIGIN` | (kosong) | Origin yang diizinkan untuk CORS, dipisahkan koma, atau kosong untuk same-origin saja. |
-| `LOG_LEVEL` | `info` | Tingkat detail log. Salah satu dari: `fatal`, `error`, `warn`, `info`, `debug`, `trace`. |
-| `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | Peer mana yang boleh mengatur IP klien lewat `X-Forwarded-For`. Defaultnya hanya memercayai peer jaringan privat, sehingga reverse proxy di jaringan Docker atau LAN dipercaya dan header palsu dari klien publik tidak. Atur `true` hanya jika proxy yang Anda kendalikan berada di depan pada alamat publik. |
+| `PORT` | `1349` | Port sur lequel le serveur écoute. |
+| `HOST` | `0.0.0.0` | Adresse IP sur laquelle le serveur écoute. Sur un réseau bridge (le mode par défaut pour `docker run` et Compose), conservez `0.0.0.0` (ou `::`), sinon les ports publiés cessent de fonctionner. Sur une installation native ou dans un conteneur sur le réseau de l'hôte, `127.0.0.1` garde l'API hors du réseau ; placez un proxy inverse devant pour l'accès à distance. Le [mode intégré](#embedded-mode) ne fonctionne qu'avec `0.0.0.0`, `::` ou `127.0.0.1`, car sa vérification de démarrage appelle `127.0.0.1`. Avec toute autre adresse, `::1` compris, le conteneur n'est jamais considéré comme démarré, et un plantage ultérieur l'arrête au lieu de redémarrer le serveur. Tout ce qui n'est pas une adresse IP, `localhost` compris, arrête le serveur au démarrage. |
+| `BASE_PATH` | (vide) | Chemin de déploiement public, par ex. `/snapotter`. Vide ou `/` sert à la racine du domaine. Appliqué à l'exécution ; aucune reconstruction de l'image n'est nécessaire. |
+| `RATE_LIMIT_PER_MIN` | `1000` | Nombre maximal de requêtes par minute par IP. Mettez 0 pour désactiver la limitation de débit. |
+| `API_KEYS_RATE_LIMIT_PER_MIN` | `30` | Nombre maximal de requêtes par minute par IP vers les points de terminaison de gestion des clés d'API (lister, créer, révoquer). Les clés utilisées pour les appels d'outils ne sont pas concernées. Mettez `0` pour aucune limite. |
+| `CORS_ORIGIN` | (vide) | Origines autorisées pour le CORS, séparées par des virgules, ou vide pour la même origine uniquement. |
+| `LOG_LEVEL` | `info` | Verbosité des journaux. L'une des valeurs : `fatal`, `error`, `warn`, `info`, `debug`, `trace`. |
+| `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | Quels pairs peuvent définir l'IP du client via `X-Forwarded-For`. La valeur par défaut ne croit qu'un pair d'un réseau privé : un reverse proxy sur un réseau Docker ou sur un LAN est donc digne de confiance, alors que l'en-tête falsifié d'un client public ne l'est pas. Ne mettez `true` que lorsqu'un proxy que vous contrôlez se trouve devant, sur une adresse publique. |
+| `SNAPOTTER_ANALYTICS_DEFAULT` | `on` | Définissez `off` pour démarrer une nouvelle instance avec le paramètre « Analyses de produit anonymes » désactivé, de sorte qu'elle n'envoie rien dès son premier démarrage. La variable ne renseigne le paramètre que tant que personne n'en a choisi un. Une fois le paramètre enregistré, par un administrateur ou par cette variable, modifier la variable n'a plus aucun effet ; un administrateur peut toujours activer l'analytique dans Paramètres > Système > Confidentialité. |
 
-### Authentication {#authentication}
+### Authentification {#authentication}
 
-Kedua boolean di bawah hanya menerima `true` dan `false`. Nilai lain apa pun, `1` atau `yes` atau `on`, gagal validasi dan server keluar sebelum mulai mendengarkan.
+Les deux booléens ci-dessous n'acceptent que `true` et `false`. Toute autre valeur, `1`, `yes` ou `on`, échoue à la validation et le serveur s'arrête avant de commencer à écouter.
 
-| Variable | Default | Description |
+| Variable | Par défaut | Description |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Wajibkan login. Atur ke `false` untuk berjalan tanpa akun sama sekali, yang memberi setiap permintaan hak admin, jadi batasi hanya untuk jaringan tepercaya. |
-| `DEFAULT_USERNAME` | `admin` | Username untuk akun admin awal. Hanya dipakai pada proses pertama. |
-| `DEFAULT_PASSWORD` | `admin` | Password untuk akun admin awal. Ganti setelah login pertama. |
-| `MAX_USERS` | `0` (tanpa batas) | Jumlah maksimum akun pengguna terdaftar. Atur ke 0 untuk tanpa batas. |
-| `SESSION_DURATION_HOURS` | `168` | Masa berlaku sesi login dalam jam (defaultnya 7 hari). |
-| `SKIP_MUST_CHANGE_PASSWORD` | `false` | Atur ke `true` untuk melewati permintaan ganti password paksa saat login pertama. |
+| `AUTH_ENABLED` | `true` | Exige une connexion. Mettez `false` pour fonctionner sans aucun compte, ce qui accorde les droits admin à chaque requête ; réservez donc cela à un réseau de confiance. |
+| `DEFAULT_USERNAME` | `admin` | Nom d'utilisateur du compte admin initial. Utilisé uniquement au premier lancement. |
+| `DEFAULT_PASSWORD` | `admin` | Mot de passe du compte admin initial. Changez-le après la première connexion. |
+| `MAX_USERS` | `0` (illimité) | Nombre maximal de comptes utilisateur enregistrés. Mettez 0 pour illimité. |
+| `SESSION_DURATION_HOURS` | `168` | Durée de vie de la session de connexion en heures (par défaut 7 jours). |
+| `SKIP_MUST_CHANGE_PASSWORD` | `false` | Mettez `true` pour ignorer l'invite de changement de mot de passe forcé à la première connexion. |
+| `LOGIN_ATTEMPT_LIMIT` | `30` | Nombre maximal de requêtes de connexion par minute par IP. Les tentatives suivantes reçoivent un `429` jusqu'à la fin de la minute. Des échecs répétés pour un même nom d'utilisateur atteignent généralement `LOGIN_THROTTLE_MAX_FAILURES` en premier. Un admin peut le remplacer dans Paramètres > Système. Mettez `0` pour aucune limite. Une compilation depuis les sources démarre à 10. |
+| `LOGIN_THROTTLE_MAX_FAILURES` | `10` | Nombre de connexions par mot de passe échouées qu'un nom d'utilisateur peut avoir dans `LOGIN_THROTTLE_WINDOW_S` avant que les tentatives suivantes reçoivent un `429`, quelle que soit l'IP d'origine. Elles sont de nouveau acceptées à mesure que les échecs les plus anciens sortent de la fenêtre. Mettez 0 pour désactiver la limitation. |
+| `LOGIN_THROTTLE_WINDOW_S` | `900` | Durée de cette fenêtre, en secondes. Doit valoir au moins 1 ; le serveur refuse de démarrer avec 0. |
 
-### Storage {#storage}
+### Stockage {#storage}
 
-| Variable | Default | Description |
+| Variable | Par défaut | Description |
 |---|---|---|
-| `STORAGE_MODE` | `local` | `local` atau `s3`. S3 dan MinIO memerlukan lisensi dengan fitur s3_storage plus variabel `S3_*` di bawah. |
-| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | Connection string PostgreSQL, dan koneksi yang melayani setiap permintaan. Pada 2.3.0 dan yang lebih baru, atur `DATABASE_MIGRATION_URL` juga dan ini menjadi role runtime dengan hak istimewa minimum, yang memegang DML pada tabel aplikasi dan tidak ada yang lain. Stack Compose mengarahkannya ke service `postgres`-nya; biarkan tidak diatur (bersama `REDIS_URL`) untuk mendapatkan mode embedded. |
-| `DATABASE_MIGRATION_URL` | (kosong) | Koneksi istimewa, hanya dipakai saat boot untuk menjalankan migrasi dan memberi grant ke role runtime, lalu ditutup sebelum permintaan pertama. Biarkan kosong dan SnapOtter berjalan dengan satu role, dengan `DATABASE_URL` mengerjakan kedua tugas. Lihat [Least-privilege roles](/fr/guide/database#least-privilege-roles). |
-| `REDIS_URL` | `redis://localhost:6379` | Connection string Redis (dipakai untuk antrean job BullMQ). Compose mengarahkannya ke service `redis`-nya. |
-| `WORKSPACE_PATH` | `./tmp/workspace` | Direktori untuk file sementara selama pemrosesan. Dibersihkan otomatis. Image mengatur `/tmp/workspace`. |
-| `FILES_STORAGE_PATH` | `./data/files` | Direktori untuk file pengguna yang persisten (gambar yang diunggah, hasil yang disimpan). Image mengatur `/data/files`. |
+| `STORAGE_MODE` | `local` | `local` ou `s3`. S3 et MinIO nécessitent une licence avec la fonctionnalité s3_storage, ainsi que les variables `S3_*` ci-dessous. |
+| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | Chaîne de connexion PostgreSQL. C'est aussi la connexion sur laquelle chaque requête est servie. À partir de 2.3.0, définissez aussi `DATABASE_MIGRATION_URL` et celle-ci devient le rôle d'exécution à moindre privilège, qui ne détient que les droits DML sur les tables de l'application. La pile Compose la pointe vers son service `postgres` ; laissez-la non définie (avec `REDIS_URL`) pour obtenir le mode intégré. Pour vous connecter via un socket unix, indiquez le répertoire du socket dans `host`, comme dans `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, et montez ce répertoire dans le conteneur. |
+| `DATABASE_MIGRATION_URL` | (vide) | Connexion privilégiée, utilisée uniquement au démarrage pour exécuter les migrations et accorder le rôle d'exécution, puis fermée avant la première requête. Laissez-la vide et SnapOtter fonctionne en rôle unique, `DATABASE_URL` assurant les deux tâches. Voir [Rôles à moindre privilège](/fr/guide/database#least-privilege-roles). |
+| `REDIS_URL` | `redis://localhost:6379` | Chaîne de connexion Redis (utilisée pour les files d'attente de tâches BullMQ). Compose la pointe vers son service `redis`. Pour un socket unix, utilisez `unix:///run/redis/redis.sock?db=5` (ajoutez `&password=...` si Redis en exige un) et montez le socket dans le conteneur. |
+| `WORKSPACE_PATH` | `./tmp/workspace` | Répertoire des fichiers temporaires pendant le traitement. Nettoyé automatiquement. L'image définit `/tmp/workspace`. |
+| `FILES_STORAGE_PATH` | `./data/files` | Répertoire des fichiers utilisateur persistants (images téléversées, résultats enregistrés). L'image définit `/data/files`. |
+| `MAX_STORAGE_PER_USER_MB` | `5000` | Plafond en mégaoctets de ce que chaque utilisateur conserve dans la bibliothèque Fichiers. Un enregistrement qui le dépasserait est refusé, avec la quantité utilisée et la limite. Un quota défini sur l'utilisateur le remplace. Mettez 0 pour illimité. |
 
-### S3 object storage {#s3-object-storage}
+### Stockage d'objets S3 {#s3-object-storage}
 
-Hanya dibaca saat `STORAGE_MODE=s3`. Jika salah satu dari tiga yang wajib tidak ada, startup gagal dengan menyebut nama variabel yang Anda lewatkan.
+Lues uniquement lorsque `STORAGE_MODE=s3`. S'il manque l'une des trois variables obligatoires, le démarrage échoue en indiquant le nom de celle que vous avez oubliée.
 
-| Variable | Default | Description |
+| Variable | Par défaut | Description |
 |---|---|---|
-| `S3_BUCKET` | (kosong) | Bucket yang menyimpan unggahan dan output. Wajib. |
-| `S3_ACCESS_KEY_ID` | (kosong) | Access key. Wajib. Di dalam container Anda dapat me-mount-nya sebagai gantinya, lewat `S3_ACCESS_KEY_ID_FILE`. |
-| `S3_SECRET_ACCESS_KEY` | (kosong) | Secret key. Wajib. Konvensi file yang sama: `S3_SECRET_ACCESS_KEY_FILE`. |
-| `S3_REGION` | `us-east-1` | Region bucket. |
-| `S3_ENDPOINT` | (kosong) | Endpoint kustom untuk MinIO, R2, Backblaze, dan store lain yang kompatibel dengan S3. Kosong berarti AWS. |
-| `S3_FORCE_PATH_STYLE` | `false` | Atur ke `true` untuk MinIO dan apa pun yang menginginkan `endpoint/bucket/key` alih-alih pengalamatan virtual-host. |
-| `S3_PREFIX` | (kosong) | Prefix key, sehingga satu bucket dapat menampung beberapa instance. |
+| `S3_BUCKET` | (vide) | Bucket qui contient les téléversements et les sorties. Obligatoire. |
+| `S3_ACCESS_KEY_ID` | (vide) | Clé d'accès. Obligatoire. Dans le conteneur, vous pouvez plutôt la monter, via `S3_ACCESS_KEY_ID_FILE`. |
+| `S3_SECRET_ACCESS_KEY` | (vide) | Clé secrète. Obligatoire. Même convention de fichier : `S3_SECRET_ACCESS_KEY_FILE`. |
+| `S3_REGION` | `us-east-1` | Région du bucket. |
+| `S3_ENDPOINT` | (vide) | Point de terminaison personnalisé pour MinIO, R2, Backblaze et les autres stockages compatibles S3. Vide signifie AWS. |
+| `S3_FORCE_PATH_STYLE` | `false` | Mettez `true` pour MinIO et tout autre service qui attend `endpoint/bucket/key` plutôt qu'un adressage par hôte virtuel. |
+| `S3_PREFIX` | (vide) | Préfixe de clé, pour qu'un même bucket puisse héberger plusieurs instances. |
 
-### Encryption at rest {#encryption-at-rest}
+### Chiffrement au repos {#encryption-at-rest}
 
-| Variable | Default | Description |
+| Variable | Par défaut | Description |
 |---|---|---|
-| `DATA_ENCRYPTION_KEY` | (kosong) | 64 karakter hex (32 byte). Mengenkripsi setting sensitif yang disimpan di database. Apa pun yang bukan 64 karakter hex ditolak saat startup. |
-| `DATA_ENCRYPTION_KEY_PREVIOUS` | (kosong) | Key yang akan Anda tinggalkan, dengan format yang sama. Atur keduanya selama rotasi agar baris yang ada tetap dapat didekripsi, lalu hapus yang ini. |
+| `DATA_ENCRYPTION_KEY` | (vide) | 64 caractères hexadécimaux (32 octets). Chiffre les paramètres sensibles stockés dans la base de données. Tout ce qui ne fait pas exactement 64 caractères hexadécimaux est rejeté au démarrage. |
+| `DATA_ENCRYPTION_KEY_PREVIOUS` | (vide) | La clé que vous abandonnez lors d'une rotation, au même format. Définissez les deux pendant la rotation pour que les lignes existantes restent déchiffrables, puis retirez celle-ci. |
 
-### Embedded mode {#embedded-mode}
+### Mode intégré {#embedded-mode}
 
-Jalankan image tanpa `DATABASE_URL` dan tanpa `REDIS_URL` dan ia memulai PostgreSQL 17 dan Redis sendiri di dalam container, terikat ke loopback, dengan semua data di volume `/data`. Ini mengembalikan pengalaman `docker run` satu perintah untuk quick start, homelab, dan upgrade dari 1.x. Ini adalah jalur kemudahan, bukan deployment produksi: untuk produksi, jalankan stack Compose 3 container dengan PostgreSQL dan Redis terpisah. Embedded mode mengharuskan container berjalan sebagai root dan tidak kompatibel dengan runtime UID sembarang (OpenShift, Kubernetes `runAsNonRoot`); gunakan Compose di sana.
+Exécutez l'image sans `DATABASE_URL` et sans `REDIS_URL` et elle démarre ses propres PostgreSQL 17 et Redis à l'intérieur du conteneur, liés au loopback, avec toutes les données sur le volume `/data`. Cela restaure l'expérience `docker run` en une seule commande pour un démarrage rapide, un homelab et les mises à niveau depuis la version 1.x. C'est un chemin de commodité, pas un déploiement de production : pour la production, exécutez la pile Compose à 3 conteneurs avec PostgreSQL et Redis séparés. Le mode intégré nécessite d'exécuter le conteneur en tant que root et est incompatible avec les runtimes à UID arbitraire (OpenShift, Kubernetes `runAsNonRoot`) ; utilisez Compose dans ce cas.
 
-| Variable | Default | Description |
+| Variable | Par défaut | Description |
 |---|---|---|
-| `EMBEDDED` | `auto` | Aktif otomatis saat `DATABASE_URL` dan `REDIS_URL` sama-sama tidak diatur. Atur ke `0` untuk menonaktifkannya (aplikasi lalu gagal cepat jika tidak ada `DATABASE_URL`/`REDIS_URL` eksternal yang diatur, alih-alih diam-diam memulai database di dalam container). |
-| `REDIS_MAXMEMORY` | `512mb` | Batas memori untuk Redis tertanam (hanya embedded mode). Turunkan pada host dengan memori terbatas seperti Raspberry Pi. |
-| `EMBEDDED_REDIS_TIMEOUT_S` | `180` | Detik yang ditunggu boot agar Redis tertanam menjawab `PING` sebelum menyerah. Saat timeout container berhenti dan mencatat alasannya, bukan menggantung. Detik bulat dari 1 hingga 999999; tidak ada nilai tanpa batas, karena menunggu selamanya adalah kegagalan yang dicegah oleh batas ini. Naikkan hanya jika host yang lambat memicunya. |
-| `EMBEDDED_POSTGRES_TIMEOUT_S` | `600` | Sama, untuk PostgreSQL tertanam. Jam mulai berjalan setelah `initdb` first-boot selesai, sehingga mencakup server start dan crash recovery, bukan pembuatan database awal. |
+| `EMBEDDED` | `auto` | Activé automatiquement lorsque `DATABASE_URL` et `REDIS_URL` sont tous deux non définis. Mettez `0` pour le désactiver (l'application échoue alors immédiatement si aucun `DATABASE_URL`/`REDIS_URL` externe n'est défini, plutôt que de démarrer silencieusement une base de données dans le conteneur). |
+| `REDIS_MAXMEMORY` | `512mb` | Plafond mémoire du Redis intégré (mode intégré uniquement). Abaissez-le sur les hôtes à mémoire limitée tels qu'un Raspberry Pi. |
+| `EMBEDDED_PG_PORT` | `5432` | Port de bouclage du PostgreSQL intégré (mode intégré uniquement). Ne le modifiez que si le conteneur partage un réseau où le port 5432 est déjà pris, par exemple avec `--network host`. Il doit être différent de `EMBEDDED_REDIS_PORT` et supérieur à 1023, car PostgreSQL s'exécute sous un utilisateur non privilégié qui ne peut pas se lier à un port privilégié sur le réseau de l'hôte. |
+| `EMBEDDED_REDIS_PORT` | `6379` | Idem, pour le Redis intégré, qui s'exécute lui aussi sous un utilisateur non privilégié. |
+| `EMBEDDED_DB_PASSWORDS` | (vide) | Définissez `1` pour générer, au prochain démarrage, des mots de passe aléatoires pour les rôles du PostgreSQL intégré et pour Redis, conservés dans `/data/.embedded-db-secrets`. Les connexions TCP en ont ensuite besoin. Sur un volume créé pour la première fois par la version 2.3.0 ou ultérieure, le superutilisateur PostgreSQL ne peut pas du tout se connecter via TCP ; sur un volume plus ancien, le propriétaire de la base de données est le superutilisateur, et c'est son mot de passe qui le protège. Utilisez-la dès que d'autres programmes partagent le réseau du conteneur, par exemple avec `--network host`. Elle reste active pour ce volume : les mots de passe sont utilisés à chaque démarrage même si vous supprimez cette variable, et supprimer `/data/.embedded-db-secrets` ne vous apporte que de nouveaux mots de passe, ou un démarrage qui échoue si la variable n'est pas définie. Si le conteneur ne démarre pas parce que l'un de ces fichiers est endommagé, supprimez ce fichier avec `docker run --rm -v <volume>:/data --entrypoint rm snapotter/snapotter:<your tag> -r /data/.embedded-db-secrets/<name>` puis redémarrez le conteneur ; le démarrage suivant en crée un nouveau. La variable accepte `1`, `0` ou une valeur vide, et toute autre valeur interrompt le démarrage. |
+| `EMBEDDED_REDIS_TIMEOUT_S` | `180` | Nombre de secondes pendant lesquelles le démarrage attend que le Redis intégré réponde à `PING` avant d'abandonner. En cas de dépassement, le conteneur s'arrête et consigne la raison, au lieu de rester bloqué. Secondes entières de 1 à 999999 ; il n'existe pas de valeur illimitée, car attendre indéfiniment est précisément la défaillance que cette limite vise à éviter. Augmentez-la uniquement si un hôte lent la déclenche. |
+| `EMBEDDED_POSTGRES_TIMEOUT_S` | `600` | Idem, pour le PostgreSQL intégré. Le compte à rebours démarre après la fin de `initdb` au premier démarrage, il couvre donc le démarrage du serveur et la reprise après incident, et non la création initiale de la base de données. |
 
-Upgrade dari 1.x: letakkan `snapotter.db` lama Anda di `/data/snapotter.db` dalam volume dan embedded mode mengimpornya ke PostgreSQL tertanam saat first boot. Impor berjalan sekali; boot berikutnya melewatinya.
+Mise à niveau depuis la version 1.x : placez votre ancien `snapotter.db` à `/data/snapotter.db` dans le volume et le mode intégré l'importe dans le PostgreSQL intégré au premier démarrage. L'import s'exécute une fois ; les démarrages suivants l'ignorent.
 
-Catatan telemetri: embedded mode mewarisi default analytics dari image seperti konfigurasi lainnya. Image yang dipublikasikan dikirim dengan analytics aktif; bangun dengan `--build-arg SNAPOTTER_ANALYTICS=off`, atau gunakan opt-out admin di dalam aplikasi, untuk menonaktifkannya.
+Note sur la télémétrie : le mode intégré hérite de la valeur d'analytique par défaut de l'image comme toute autre configuration. L'image publiée est livrée avec l'analytique activée ; pour la désactiver, compilez avec `--build-arg SNAPOTTER_ANALYTICS=off`, définissez `SNAPOTTER_ANALYTICS_DEFAULT=off` avant le premier démarrage, ou utilisez la désactivation admin intégrée à l'application.
 
-### Processing limits {#processing-limits}
+### Limites de traitement {#processing-limits}
 
-| Variable | Default | Description |
+| Variable | Par défaut | Description |
 |---|---|---|
-| `MAX_UPLOAD_SIZE_MB` | `0` (tanpa batas) | Ukuran file maksimum per unggahan dalam megabyte. Atur ke 0 untuk tanpa batas. Image yang dipublikasikan dikirim dengan `0`; build dari source dimulai di 100. |
-| `MAX_BATCH_SIZE` | `0` (tanpa batas) | Jumlah file maksimum dalam satu permintaan batch. Atur ke 0 untuk tanpa batas. Image yang dipublikasikan dikirim dengan `0`; build dari source dimulai di 100. |
-| `CONCURRENT_JOBS` | `0` (otomatis) | Jumlah job batch yang berjalan paralel. Atur ke 0 untuk mendeteksi otomatis berdasarkan core CPU yang tersedia. |
-| `MAX_MEGAPIXELS` | `0` (tanpa batas) | Resolusi gambar maksimum yang diizinkan dalam megapiksel. Atur ke 0 untuk tanpa batas. |
-| `MAX_WORKER_THREADS` | `0` (otomatis) | Worker thread maksimum untuk pemrosesan gambar. Atur ke 0 untuk mendeteksi otomatis berdasarkan core CPU yang tersedia. |
-| `PROCESSING_TIMEOUT_S` | `0` (tanpa batas) | Waktu pemrosesan maksimum per permintaan dalam detik. Atur ke 0 untuk tanpa timeout. |
-| `MAX_PIPELINE_STEPS` | `20` | Jumlah langkah maksimum dalam sebuah pipeline. Atur ke 0 untuk tanpa batas. |
-| `MAX_CANVAS_PIXELS` | `0` (tanpa batas) | Ukuran canvas maksimum dalam piksel untuk gambar output. Atur ke 0 untuk tanpa batas. |
-| `MAX_SVG_SIZE_MB` | `50` | SVG terbesar yang diterima sebelum disanitasi, dalam megabyte. `0` berperilaku berbeda di sini dibanding baris-baris di sekitarnya. Nilai itu menghapus batas ukuran pra-parse sepenuhnya, bukan menaikkannya, jadi biarkan yang satu ini tetap diatur. |
-| `MAX_PDF_PAGES` | `0` (tanpa batas) | Jumlah halaman PDF maksimum untuk konversi PDF-ke-gambar. Atur ke 0 untuk tanpa batas. |
+| `MAX_UPLOAD_SIZE_MB` | `0` (illimité) | Taille maximale de fichier par téléversement en mégaoctets. Mettez 0 pour illimité. L'image publiée est livrée avec `0` ; une compilation depuis les sources démarre à 100. |
+| `MAX_BATCH_SIZE` | `0` (illimité) | Nombre maximal de fichiers dans une seule requête par lots. Mettez 0 pour illimité. L'image publiée est livrée avec `0` ; une compilation depuis les sources démarre à 100. |
+| `CONCURRENT_JOBS` | `0` (auto) | Nombre de tâches par lots exécutées en parallèle. Mettez 0 pour détecter automatiquement selon les cœurs CPU disponibles. |
+| `MAX_MEGAPIXELS` | `0` (aucune limite de l'application) | Résolution d'image maximale autorisée en mégapixels. Mettez 0 pour supprimer la limite propre à SnapOtter. Le décodeur d'images refuse toujours tout ce qui dépasse environ 268 MP (16383 x 16383 pixels) : une valeur supérieure à 268 n'a donc aucun effet supplémentaire. |
+| `MAX_CPU_UPSCALE_MP` | `4` | Plus grande entrée, en mégapixels, que l'agrandissement par IA accepte sur un hôte sans GPU. La sortie agrandie est également plafonnée à 16 fois cette valeur (64 MP par défaut), si bien qu'un facteur d'échelle élevé abaisse encore la limite d'entrée. Une image plus grande est réduite pour tenir avant l'agrandissement ; si le résultat n'était alors pas plus grand que l'original, la requête est refusée. Lanczos ignore la limite d'entrée mais pas le plafond de sortie. Mettez 0 pour aucune limite, ce qui demande beaucoup de RAM : RealESRGAN construit toujours en interne un tampon 4x. |
+| `MAX_WORKSPACE_SIZE_GB` | `0` (illimité) | Plafond en Go de la taille cumulée des téléversements et des résultats stockés dans l'espace de travail. Une fois dépassé, les téléversements et les requêtes d'outils reçoivent un 503 jusqu'à l'expiration des fichiers après `FILE_MAX_AGE_HOURS`. Mettez 0 pour illimité ; le stockage local refuse toujours les écritures avec un 503 lorsqu'il reste moins de 0,5 Go libre sur le disque. L'image publiée est livrée avec `0` ; une compilation depuis les sources démarre à 10. |
+| `MAX_WORKER_THREADS` | `0` (auto) | Nombre maximal de threads de travail pour le traitement d'images. Mettez 0 pour détecter automatiquement selon les cœurs CPU disponibles. |
+| `PROCESSING_TIMEOUT_S` | `0` (aucune limite) | Délai d'expiration de chaque appel au sidecar Python qui exécute les outils d'IA, en secondes. Définissez 0 pour aucune limite. Il ne plafonne pas les tâches d'image, de PDF ou de média ; ce sont `JOB_TIMEOUT_FAST_S` et `JOB_TIMEOUT_LONG_S` qui s'en chargent. |
+| `AI_SIDECAR_IDLE_TIMEOUT` | `600` | Nombre de secondes pendant lesquelles le sidecar d'IA Python et le runtime d'OCR précis restent inactifs avant de s'arrêter et de libérer leur mémoire (environ 1,3 GB et 0,7 GB une fois chauds). Le processus Python des outils de documents utilise la même fenêtre. Chacun redémarre à la requête suivante, de sorte que le premier appel après un arrêt pour inactivité subit le coût de démarrage des bibliothèques, quelques secondes. Définissez 0 pour les garder en fonctionnement. La valeur par défaut correspond à `AI_SESSION_IDLE_TIMEOUT`, afin que les modèles chargés ne soient pas abandonnés plus tôt que ne l'indique ce paramètre. Si vous augmentez `AI_SESSION_IDLE_TIMEOUT`, augmentez celle-ci d'autant. |
+| `AI_SESSION_IDLE_TIMEOUT` | `0` (auto) | Secondes pendant lesquelles un modèle d'IA chargé reste en cache dans le sidecar après sa dernière utilisation. En auto, c'est 600. Lu par le sidecar Python, qui abandonne aussi tous les modèles en cache lorsqu'il s'arrête après `AI_SIDECAR_IDLE_TIMEOUT`. |
+| `AI_SESSION_CACHE_BYTES` | `0` (auto) | Budget mémoire pour les modèles d'IA en cache, en octets. En auto, c'est 40 % de la mémoire du GPU, et aucun cache du tout sur un hôte CPU uniquement. Définissez-le sur un hôte CPU pour mettre les modèles en cache en RAM ; mettez 1 pour désactiver le cache sur un hôte GPU. Lu par le sidecar Python. |
+| `MAX_AI_JOBS_PER_USER` | `5` | Nombre de tâches d'IA à fichier unique qu'un utilisateur peut avoir en file d'attente ou en cours à la fois. Les suivantes reçoivent un `429` jusqu'à la fin de l'une d'elles. Le pool d'IA exécute une tâche à la fois, ce qui évite qu'un utilisateur l'accapare. Les exécutions d'IA par lots et en pipeline ne comptent pas. Mettez 0 pour illimité. |
+| `JOB_TIMEOUT_FAST_S` | `120` | Délai maximal d'une tâche dans les pools rapides (outils d'image et de document), en secondes. Une tâche qui dure plus longtemps échoue avec une erreur de délai d'expiration. Définissez 0 pour aucune limite. |
+| `JOB_TIMEOUT_LONG_S` | `7200` | Délai maximal d'une tâche dans les pools longs (outils d'IA et de média, ainsi que tout outil marqué comme long), en secondes. Définissez 0 pour aucune limite. L'OCR de PDF en modes Balanced et Best prolonge son propre délai selon le nombre de pages (2 et 5 minutes par page), jusqu'à 6 heures, si bien qu'un PDF volumineux ne nécessite pas d'augmenter cette valeur. |
+| `SYNC_WAIT_MS` | `8000` | Durée pendant laquelle une requête d'outil attend sa tâche avant que l'API cesse d'attendre et renvoie `202` avec un identifiant de tâche à suivre via SSE, en millisecondes. Cela n'arrête pas la tâche. Définissez 0 pour attendre la tâche aussi longtemps qu'elle dure. |
+| `MAX_PIPELINE_STEPS` | `20` | Nombre maximal d'étapes dans un pipeline. Mettez 0 pour aucune limite. |
+| `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Plus grande sortie qu'une étape de pipeline peut demander, en largeur fois hauteur en pixels (la valeur par défaut correspond à 8192 x 8192). Une étape dont les paramètres en demandent davantage est rejetée avant l'exécution du pipeline. Mettez 0 pour aucune limite. |
+| `MAX_CANVAS_PIXELS` | `0` (aucune limite) | Taille de canevas maximale en pixels pour les images de sortie. Mettez 0 pour aucune limite. |
+| `MAX_SVG_SIZE_MB` | `50` | Plus grand SVG accepté avant l'assainissement, en mégaoctets. Ici, `0` se comporte différemment des lignes voisines. Il supprime entièrement le plafond de taille appliqué avant l'analyse au lieu de le relever, laissez donc cette valeur définie. |
+| `MAX_PDF_PAGES` | `0` (illimité) | Nombre maximal de pages PDF pour la conversion PDF-vers-image. Mettez 0 pour illimité. |
+| `MAX_VIDEO_DURATION_S` | `0` (illimité) | Vidéo la plus longue acceptée par les outils vidéo, en secondes. Les fichiers plus longs sont rejetés avant le traitement, avec la durée et la limite dans l'erreur. Mettez 0 pour illimité. |
+| `MAX_AUDIO_DURATION_S` | `0` (illimité) | Idem, pour les outils audio. |
+| `MAX_VIDEO_BITRATE_KBPS` | `0` (illimité) | Débit global le plus élevé accepté par les outils vidéo, en kilobits par seconde. Mettez 0 pour illimité. |
+| `PREVIEW_TIMEOUT_S` | `300` | Délai maximal pour encoder un clip d'aperçu dans le navigateur d'un fichier vidéo ou audio, en secondes. Les aperçus de documents utilisent plutôt `LIBREOFFICE_TIMEOUT_S`. Mettez 0 pour aucune limite. |
+| `LIBREOFFICE_TIMEOUT_S` | `120` | Délai maximal pour une conversion LibreOffice (Word, Excel et PowerPoint vers PDF, les convertisseurs de documents et les aperçus de documents), en secondes. Mettez `0` pour aucune limite. |
+| `GIF_BG_MAX_FRAMES` | `150` | Nombre maximal d'images que Supprimer l'arrière-plan d'un GIF accepte dans une animation. Les animations plus longues reçoivent un `400` qui indique le nombre d'images. Mettez 0 pour aucune limite d'images ; un budget de pixels distinct s'applique toujours. |
+| `SUBPROCESS_MEMORY_LIMIT_MB` | `0` (désactivé) | Plafond d'espace d'adressage, en mégaoctets, pour chacun de ces processus auxiliaires : ffmpeg, ffprobe, Ghostscript, qpdf, LibreOffice, pandoc et pdfcpu dans les moteurs média et document, ainsi que, pour les images, exiftool, les décodeurs et encodeurs HEIF, JPEG XL et JPEG 2000, le décodeur RAW et le décodeur de repli ffmpeg. ImageMagick n'est pas plafonné, car il possède ses propres limites de mémoire, pas plus que le sidecar d'IA. Un processus qui dépasse le plafond est tué au lieu d'entraîner tout le conteneur vers le tueur de mémoire insuffisante. Il plafonne la mémoire virtuelle, pas la mémoire résidente : réglez-le donc bien au-dessus de ce qu'un processus utilise réellement. L'encodeur JPEG XL est le plus gourmand : une image de 24 MP a demandé environ 1,8 Go et a échoué à 1 Go, et augmenter le nombre de threads ou de CPU n'y change pas grand-chose. Tant que le plafond est défini, l'encodeur HEIF est limité à deux threads de travail, ce qui ramène un encodage de 24 MP à environ 0,8 Go au prix d'un encodage plus lent. Commencez à `2048` et ne l'abaissez qu'après avoir testé vos plus gros fichiers. Mettez 0 pour le désactiver et vous appuyer sur la limite de mémoire du conteneur. |
+| `MAX_SETTINGS_PAYLOAD_KB` | `64` | Taille maximale du champ `settings` qu'une requête d'outil peut transporter, en kilo-octets, comptée en octets UTF-8. Les requêtes au-delà de la limite reçoivent une `400`. Définissez 0 pour aucune limite. Les paramètres réels des outils sont bien inférieurs à 64 KB, n'augmentez donc cette valeur que si un client envoie des paramètres inhabituellement volumineux. |
+| `MAX_SUBTITLE_SIZE_MB` | `1` | Plus gros fichier de sous-titres (`.srt`, `.vtt`, `.ass`) accepté par Incruster des sous-titres et Intégrer des sous-titres, en mégaoctets. Les fichiers plus gros reçoivent un `400` qui indique la taille du fichier et la limite. Mettez 0 pour aucune limite. Un fichier de sous-titres de long métrage reste en général bien en dessous de 1 Mo. |
+| `MAX_METADATA_TAG_LENGTH` | `10000` | Valeur la plus longue que Modifier les métadonnées écrit dans une seule balise (artiste, description, mots-clés, etc.), en caractères. Les valeurs plus longues reçoivent un `400` qui indique la balise et la limite. Mettez 0 pour aucune limite. Augmentez-la si vous stockez de longues légendes ou descriptions. La valeur d'une balise doit aussi tenir dans `MAX_SETTINGS_PAYLOAD_KB` et dans la limite par argument du système d'exploitation (128 Ko sous Linux). |
 
-### Engines {#engines}
+### Outils d'IA {#ai-tools}
 
-SnapOtter mencari setiap binary pemrosesan di `$PATH` di dalam container, jadi variabel ini tetap kosong kecuali Anda me-mount build milik Anda sendiri.
+Ces variables sont lues par le sidecar Python. Définissez-les dans l'environnement du conteneur (ou dans `.env` pour les fichiers Compose publiés), puis redémarrez.
 
-| Variable | Default | Description |
+| Variable | Par défaut | Description |
 |---|---|---|
-| `FFMPEG_PATH` | (kosong) | Path ke binary `ffmpeg` di balik tool video dan audio. |
-| `FFPROBE_PATH` | (kosong) | Path ke `ffprobe`, yang membaca file media sebelum diproses. Arahkan ke build yang sama dengan `FFMPEG_PATH`. |
-| `QPDF_PATH` | (kosong) | Path ke `qpdf`, dipakai oleh tool PDF dan untuk memeriksa PDF yang diunggah. |
-| `SOFFICE_PATH` | (kosong) | Path ke `soffice` milik LibreOffice, dipakai untuk konversi dokumen office. |
-| `PDFCPU_PATH` | (kosong) | Path ke `pdfcpu`, dipakai oleh beberapa tool PDF. |
-| `SNAPOTTER_HW_ACCEL` | (kosong) | Keluarga encoder video hardware, `nvenc` atau `vaapi`. Kosong berarti encode dengan software. |
+| `SNAPOTTER_GPU` | (vide) | Définissez-la sur `0`, `false` ou `no` pour garder tous les outils d'IA sur le CPU même quand un GPU est présent. Toute autre valeur, ou une valeur vide, laisse SnapOtter utiliser le GPU qu'il détecte. Utilisez-la quand un petit GPU manque de mémoire en cours de traitement, ou quand un problème de pilote fait échouer les exécutions sur GPU. Elle compte surtout pour les installations natives et LXC, qui utilisent désormais le GPU quand la roue pip cuDNN est présente. Les exécutions sur CPU sont plus lentes, et `MAX_CPU_UPSCALE_MP` s'applique à l'agrandissement. |
+| `SD15_INPAINT_DIR` | `$MODELS_PATH/sd15-inpainting` | Dossier contenant le modèle d'inpainting Stable Diffusion 1.5 (format diffusers) que l'Effaceur d'objets utilise dans son mode haute qualité. Le bundle de fonctionnalités `inpaint-hq` l'y place, donc ne la changez que si vous gardez le modèle ailleurs. `MODELS_PATH` est défini par SnapOtter sur `ai/models` dans le répertoire de données. |
+| `SD15_INPAINT_STEPS` | `28` | Étapes de débruitage par effacement. Plus d'étapes peuvent ajouter du détail et prennent proportionnellement plus de temps. |
+| `SD15_INPAINT_STRENGTH` | `0.95` | Dans quelle mesure le modèle peut repeindre la zone masquée, de 0 à 1. Les valeurs basses conservent davantage de pixels d'origine (la zone est d'abord remplie à partir de son environnement, puis légèrement affinée). Les valeurs hautes laissent le modèle repeindre plus librement, et `1` ignore l'environnement et peint à partir du bruit, ce qui risque davantage d'inventer un nouvel objet. |
+| `SD15_INPAINT_GUIDANCE` | `7.0` | Degré auquel le modèle suit les prompts. Les valeurs élevées les suivent plus littéralement ; les valeurs très élevées peuvent paraître dures. |
+| `SD15_INPAINT_PROMPT` | (vide) | Texte décrivant ce qu'il faut peindre dans la zone effacée. Vide donne les meilleurs résultats pour une suppression, car le modèle prolonge alors l'environnement. |
+| `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Texte décrivant ce qu'il faut tenir hors de la zone effacée. La valeur par défaut évite qu'un nouvel objet soit peint dans le trou. |
+| `SD15_INPAINT_SEED` | `0` | Graine aléatoire. Une graine fixe fait effacer de la même façon la même image avec le même masque à chaque fois. Changez-la pour obtenir un autre résultat. |
 
-`SNAPOTTER_HW_ACCEL` memerlukan ffmpeg yang dibangun dengan keluarga encoder tersebut, dan ffmpeg di dalam image tidak memiliki keduanya. Dengan binary bawaan image, pengaturan ini beralih ke software encoding dan menyatakannya di log startup. Untuk memakainya, mount build ffmpeg Anda sendiri, arahkan `FFMPEG_PATH` dan `FFPROBE_PATH` ke sana, dan berikan perangkat GPU ke container. Untuk `nvenc`, atur juga `NVIDIA_DRIVER_CAPABILITIES=compute,utility,video`: image hanya meminta `compute,utility`, dan tanpa `video` runtime NVIDIA tidak me-mount pustaka encode, sehingga encoder tercantum tetapi setiap encode gagal. Override path yang tidak ada atau tidak dapat dieksekusi juga disebut di log startup, dan setiap job yang memerlukan binary itu gagal sampai Anda memperbaiki path-nya atau membatalkan pengaturannya.
+### Moteurs {#engines}
 
-File Compose yang dipublikasikan meneruskan keenamnya dari `.env`, jadi mengaturnya di sana sudah cukup.
+SnapOtter recherche chaque binaire de traitement sur `$PATH` à l'intérieur du conteneur ; ces variables restent donc vides, sauf si vous montez votre propre compilation.
 
-### Cleanup {#cleanup}
-
-| Variable | Default | Description |
+| Variable | Par défaut | Description |
 |---|---|---|
-| `FILE_MAX_AGE_HOURS` | `72` | Berapa lama hasil pemrosesan yang belum disimpan (unggahan mentah dan output tool) disimpan sebelum dihapus otomatis. File yang Anda simpan secara eksplisit ke library Files tidak terpengaruh dan bertahan sampai Anda menghapusnya. |
-| `CLEANUP_INTERVAL_MINUTES` | `60` | Seberapa sering job pembersihan berjalan. |
+| `FFMPEG_PATH` | (vide) | Chemin vers le binaire `ffmpeg` utilisé par les outils vidéo et audio. |
+| `FFPROBE_PATH` | (vide) | Chemin vers `ffprobe`, qui lit les fichiers multimédias avant leur traitement. Pointez-le vers la même compilation que `FFMPEG_PATH`. |
+| `QPDF_PATH` | (vide) | Chemin vers `qpdf`, utilisé par les outils PDF et pour vérifier les PDF téléversés. |
+| `SOFFICE_PATH` | (vide) | Chemin vers `soffice` de LibreOffice, utilisé pour les conversions de documents bureautiques. |
+| `PDFCPU_PATH` | (vide) | Chemin vers `pdfcpu`, utilisé par certains outils PDF. |
+| `GS_PATH` | (vide) | Chemin vers `gs` de Ghostscript, utilisé par les outils PDF et l'OCR de PDF. |
+| `PANDOC_PATH` | (vide) | Chemin vers `pandoc`, utilisé pour les conversions de documents. |
+| `SNAPOTTER_FONT_FILE` | (vide) | Fichier de police pour le texte dessiné sur la vidéo (incrustation de sous-titres, filigrane vidéo). Vide utilise la première police trouvée par l'image. |
+| `SNAPOTTER_FONT_FAMILY` | (vide) | Nom de famille de `SNAPOTTER_FONT_FILE`. Vide signifie `Sans`. |
+| `SNAPOTTER_HW_ACCEL` | (vide) | Famille d'encodeur vidéo matériel, `nvenc` ou `vaapi`. Si vide, l'encodage se fait en logiciel. |
 
-### Appearance {#appearance}
+`SNAPOTTER_HW_ACCEL` nécessite un ffmpeg compilé avec cette famille d'encodeurs, et le ffmpeg fourni dans l'image n'embarque aucun de ces encodeurs. Avec le binaire de l'image, le réglage revient à l'encodage logiciel et l'indique dans le journal de démarrage. Pour l'utiliser, montez votre propre compilation de ffmpeg, pointez `FFMPEG_PATH` et `FFPROBE_PATH` dessus et donnez au conteneur l'accès au périphérique GPU. Pour `nvenc`, définissez aussi `NVIDIA_DRIVER_CAPABILITIES=compute,utility,video` : l'image ne demande que `compute,utility`, et sans `video` l'environnement d'exécution NVIDIA ne monte pas la bibliothèque d'encodage, si bien que l'encodeur est listé mais que chaque encodage échoue. Une substitution de chemin qui n'existe pas ou qui n'est pas exécutable est également signalée dans le journal de démarrage, et chaque tâche qui a besoin de ce binaire échoue jusqu'à ce que vous corrigiez le chemin ou que vous le désactiviez.
 
-| Variable | Default | Description |
+Les fichiers Compose publiés les transmettent toutes depuis `.env`, il suffit donc de les y définir.
+
+### Nettoyage {#cleanup}
+
+| Variable | Par défaut | Description |
 |---|---|---|
-| `DEFAULT_THEME` | `light` | Tema default untuk sesi baru. `light`, `dark`, atau `system`. |
-| `DEFAULT_LOCALE` | `en` | Bahasa antarmuka default. |
-| `DEFAULT_TOOL_VIEW` | `sidebar` | Tata letak tool default. `sidebar` atau `fullscreen`. |
+| `FILE_MAX_AGE_HOURS` | `72` | Durée de conservation des résultats de traitement non enregistrés (téléversements bruts et sorties d'outils) avant suppression automatique. Les fichiers que vous enregistrez explicitement dans la bibliothèque Fichiers ne sont pas affectés et persistent jusqu'à ce que vous les supprimiez. |
+| `CLEANUP_INTERVAL_MINUTES` | `60` | Fréquence d'exécution de la tâche de nettoyage. |
+| `JOBS_RETENTION_DAYS` | `30` | Nombre de jours pendant lesquels l'enregistrement d'une tâche terminée (réussie, échouée ou annulée) est conservé avant que le nettoyage de rétention, exécuté toutes les 6 heures, le supprime. Un admin peut le remplacer dans Paramètres > Système. Les utilisateurs et équipes sous conservation légale gardent les leurs. Mettez 0 pour les conserver indéfiniment. |
+| `AUDIT_RETENTION_DAYS` | `0` (indéfiniment) | Nombre de jours pendant lesquels les entrées du journal d'audit sont conservées. Mêmes règles de remplacement et de conservation légale. Rien n'est supprimé tant que la journalisation d'audit inviolable est activée. Mettez 0 pour les conserver indéfiniment. |
 
-### Docker permissions {#docker-permissions}
+### Licence entreprise {#enterprise-license}
 
-| Variable | Default | Description |
+| Variable | Par défaut | Description |
 |---|---|---|
-| `PUID` | `999` | Jalankan proses container sebagai UID ini. Atur agar sesuai dengan user host Anda untuk bind mount (`id -u`). |
-| `PGID` | `999` | Jalankan proses container sebagai GID ini. Atur agar sesuai dengan grup host Anda untuk bind mount (`id -g`). |
+| `SNAPOTTER_LICENSE_KEY` | (vide) | Clé de licence qui déverrouille les fonctionnalités entreprise, comme SAML, SCIM et le stockage S3. Lue au démarrage, redémarrez donc après l'avoir modifiée. Une clé invalide ou expirée consigne un avertissement et le serveur fonctionne sans ces fonctionnalités. Dans le conteneur, vous pouvez plutôt la monter via `SNAPOTTER_LICENSE_KEY_FILE` (voir [Secrets Docker](/fr/guide/security#docker-secrets)). |
 
-## Docker example {#docker-example}
+### Apparence {#appearance}
+
+| Variable | Par défaut | Description |
+|---|---|---|
+| `DEFAULT_THEME` | `light` | Thème par défaut pour les nouvelles sessions. `light`, `dark` ou `system`. |
+| `DEFAULT_LOCALE` | `en` | Langue d'interface par défaut. |
+| `DEFAULT_TOOL_VIEW` | `sidebar` | Disposition d'outil par défaut. `sidebar` ou `fullscreen`. |
+
+### Permissions Docker {#docker-permissions}
+
+| Variable | Par défaut | Description |
+|---|---|---|
+| `PUID` | `999` | Exécuter le processus du conteneur sous cet UID. Réglez-le pour correspondre à votre utilisateur hôte pour les bind mounts (`id -u`). Nécessite un système de fichiers racine accessible en écriture ; consultez le [guide de sécurité](/fr/guide/security#why-read-only-is-not-set). |
+| `PGID` | `999` | Exécuter le processus du conteneur sous ce GID. Réglez-le pour correspondre à votre groupe hôte pour les bind mounts (`id -g`). Nécessite un système de fichiers racine accessible en écriture ; consultez le [guide de sécurité](/fr/guide/security#why-read-only-is-not-set). |
+
+## Exemple Docker {#docker-example}
 
 ```yaml
 services:
@@ -200,9 +257,9 @@ volumes:
 
 ## Volumes {#volumes}
 
-Stack Docker Compose memakai empat volume:
+La pile Docker Compose utilise quatre volumes :
 
-- `/data` (app) - Model AI, Python venv, dan file pengguna. Mount ini untuk mempertahankan file yang diunggah dan AI bundle yang terpasang di antara restart.
-- `/tmp/workspace` (app) - Penyimpanan sementara untuk file yang sedang diproses. Ini boleh bersifat ephemeral, tetapi me-mount-nya mencegah writable layer container terisi penuh.
-- `SnapOtter-pgdata` (postgres) - Direktori data PostgreSQL. Ini menyimpan semua data relasional (pengguna, setting, pipeline, job, audit log). Cadangkan lewat `pg_dump` atau snapshot volume.
-- `SnapOtter-redisdata` (redis) - File append-only Redis untuk antrean job yang tahan lama.
+- `/data` (app) - Modèles d'IA, environnement virtuel Python et fichiers utilisateur. Montez-le pour conserver les fichiers téléversés et les modules d'IA installés entre les redémarrages.
+- `/tmp/workspace` (app) - Stockage temporaire des fichiers en cours de traitement. Il peut être éphémère, mais le monter évite de remplir la couche accessible en écriture du conteneur.
+- `SnapOtter-pgdata` (postgres) - Répertoire de données de PostgreSQL. Il contient toutes les données relationnelles (utilisateurs, paramètres, pipelines, tâches, journal d'audit). Sauvegardez-le via `pg_dump` ou un instantané de volume.
+- `SnapOtter-redisdata` (redis) - Fichier en écriture seule de Redis pour des files d'attente de tâches durables.

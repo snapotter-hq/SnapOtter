@@ -18,6 +18,7 @@ import { apiToolPath } from "@snapotter/shared";
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../fixtures/index.js";
+import { expectHandledOutcome } from "../../helpers/security-response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -109,7 +110,7 @@ describe("Path traversal attacks", () => {
     ]);
 
     // Must either reject (400) or succeed with sanitized path
-    expect([200, 400]).toContain(res.statusCode);
+    expectHandledOutcome(res);
     if (res.statusCode === 200) {
       const json = JSON.parse(res.body);
       expect(json.downloadUrl).not.toContain("..");
@@ -128,7 +129,7 @@ describe("Path traversal attacks", () => {
       { name: "settings", content: JSON.stringify({ width: 100 }) },
     ]);
 
-    expect([200, 400]).toContain(res.statusCode);
+    expectHandledOutcome(res);
     if (res.statusCode === 200) {
       const json = JSON.parse(res.body);
       expect(json.downloadUrl).not.toContain("..");
@@ -148,7 +149,7 @@ describe("Path traversal attacks", () => {
       { name: "settings", content: JSON.stringify({ width: 100 }) },
     ]);
 
-    expect([200, 400]).toContain(res.statusCode);
+    expectHandledOutcome(res);
     if (res.statusCode === 200) {
       const json = JSON.parse(res.body);
       // Even if percent-encoded chars are kept literally, the output path
@@ -168,7 +169,7 @@ describe("Path traversal attacks", () => {
       { name: "settings", content: JSON.stringify({ width: 100 }) },
     ]);
 
-    expect([200, 400]).toContain(res.statusCode);
+    expectHandledOutcome(res);
     if (res.statusCode === 200) {
       const json = JSON.parse(res.body);
       expect(json.downloadUrl).not.toContain("..");
@@ -187,7 +188,7 @@ describe("Path traversal attacks", () => {
       { name: "settings", content: JSON.stringify({ width: 100 }) },
     ]);
 
-    expect([200, 400]).toContain(res.statusCode);
+    expectHandledOutcome(res);
     if (res.statusCode === 200) {
       const json = JSON.parse(res.body);
       expect(json.downloadUrl).not.toContain("..");
@@ -206,7 +207,7 @@ describe("Path traversal attacks", () => {
       { name: "settings", content: JSON.stringify({ quality: 80 }) },
     ]);
 
-    expect([200, 400]).toContain(res.statusCode);
+    expectHandledOutcome(res);
     if (res.statusCode === 200) {
       const json = JSON.parse(res.body);
       expect(json.downloadUrl).not.toContain("..");
@@ -225,7 +226,7 @@ describe("Path traversal attacks", () => {
       { name: "settings", content: JSON.stringify({ angle: 90 }) },
     ]);
 
-    expect([200, 400]).toContain(res.statusCode);
+    expectHandledOutcome(res);
     if (res.statusCode === 200) {
       const json = JSON.parse(res.body);
       expect(json.downloadUrl).not.toContain("..");
@@ -250,7 +251,7 @@ describe("Null byte injection", () => {
     ]);
 
     // Must not crash (500). Either processed (200) or rejected (400).
-    expect([200, 400]).toContain(res.statusCode);
+    expectHandledOutcome(res);
     if (res.statusCode === 200) {
       const json = JSON.parse(res.body);
       expect(json.downloadUrl).not.toContain("\x00");
@@ -268,7 +269,7 @@ describe("Null byte injection", () => {
       { name: "settings", content: JSON.stringify({ width: 100 }) },
     ]);
 
-    expect([200, 400]).toContain(res.statusCode);
+    expectHandledOutcome(res);
     if (res.statusCode === 200) {
       const json = JSON.parse(res.body);
       expect(json.downloadUrl).not.toContain("\x00");
@@ -288,7 +289,7 @@ describe("Null byte injection", () => {
 
     // After stripping null bytes, the name becomes empty, which should
     // fall back to the default "upload" name.
-    expect([200, 400]).toContain(res.statusCode);
+    expectHandledOutcome(res);
     if (res.statusCode === 200) {
       const json = JSON.parse(res.body);
       expect(json.downloadUrl).toBeDefined();
@@ -307,7 +308,7 @@ describe("Null byte injection", () => {
       { name: "settings", content: JSON.stringify({ width: 100 }) },
     ]);
 
-    expect([200, 400]).toContain(res.statusCode);
+    expectHandledOutcome(res);
     if (res.statusCode === 200) {
       const json = JSON.parse(res.body);
       expect(json.downloadUrl).not.toContain("\x00");
@@ -370,7 +371,7 @@ describe("Extreme filename lengths", () => {
       { name: "settings", content: JSON.stringify({ width: 100 }) },
     ]);
 
-    expect([200, 400]).toContain(res.statusCode);
+    expectHandledOutcome(res);
     if (res.statusCode === 200) {
       const json = JSON.parse(res.body);
       expect(json.downloadUrl).toBeDefined();
@@ -388,7 +389,7 @@ describe("Extreme filename lengths", () => {
       { name: "settings", content: JSON.stringify({ width: 100 }) },
     ]);
 
-    expect([200, 400]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("handles a 5000-character filename", async () => {
@@ -406,7 +407,7 @@ describe("Extreme filename lengths", () => {
     ]);
 
     // Must not crash; sanitizeFilename truncates to 200 bytes
-    expect([200, 400]).toContain(res.statusCode);
+    expectHandledOutcome(res);
     if (res.statusCode === 200) {
       const json = JSON.parse(res.body);
       expect(json.downloadUrl).toBeDefined();
@@ -493,7 +494,7 @@ describe("Unicode filenames -- additional security edge cases", () => {
 
     // Should succeed but the output URL must not contain the RTLO character
     // in a way that hides the real extension
-    expect([200, 400]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("handles filename with zero-width joiner and variation selectors", async () => {
@@ -522,7 +523,7 @@ describe("Unicode filenames -- additional security edge cases", () => {
       { name: "settings", content: JSON.stringify({ width: 100 }) },
     ]);
 
-    expect([200, 400]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 });
 
@@ -694,8 +695,8 @@ describe("Concurrent requests -- data integrity verification", () => {
     expect(valid3.statusCode).toBe(200);
 
     // Adversarial requests must not crash the server
-    expect([200, 400]).toContain(traversal.statusCode);
-    expect([200, 400]).toContain(nullByte.statusCode);
+    expectHandledOutcome(traversal);
+    expectHandledOutcome(nullByte);
 
     // If traversal succeeded, verify sanitization
     if (traversal.statusCode === 200) {
@@ -733,7 +734,7 @@ describe("SVG XXE attacks through svg-to-raster endpoint", () => {
 
     // The server must NOT return /etc/passwd contents.
     // Should either succeed (with DOCTYPE stripped, entity ignored) or reject.
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
     // If it succeeded, the output should be an image, not text
     if (res.statusCode === 200) {
       const json = JSON.parse(res.body);
@@ -766,7 +767,7 @@ describe("SVG XXE attacks through svg-to-raster endpoint", () => {
     ]);
 
     // Must not make an outbound request to the metadata service
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
     if (res.statusCode === 200) {
       const json = JSON.parse(res.body);
       expect(json.downloadUrl).toBeDefined();
@@ -796,7 +797,7 @@ describe("SVG XXE attacks through svg-to-raster endpoint", () => {
     ]);
 
     // Must not expand entities or crash
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 });
 

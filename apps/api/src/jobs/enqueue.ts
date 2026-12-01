@@ -12,7 +12,7 @@ import { env } from "../config.js";
 import { db, schema } from "../db/index.js";
 import { assertAiJobQuota } from "../lib/ai-quota.js";
 import { isEnterpriseFeatureEnabled } from "../lib/enterprise-feature.js";
-import { markQueueEventsJobFailure, markUpstreamError } from "../lib/error-report.js";
+import { markQueueEventsJobFailure, markUpstreamError, reportError } from "../lib/error-report.js";
 import { logger } from "../lib/logger.js";
 import { toStorableJson } from "../lib/storable-json.js";
 import { bindJobAuditMetadata } from "../lib/tool-audit.js";
@@ -346,9 +346,17 @@ export async function enqueueToolJob(data: ToolJobData): Promise<Job<ToolJobData
     }
   }
 
-  // Fire-and-forget: compute deleteAfter from team retention override
+  // Fire-and-forget: compute deleteAfter from team retention override. A
+  // failure leaves delete_after NULL until the storage TTL sweep backfills it
+  // for a team with a retention override (#1522, #4938).
   if (data.userId) {
-    void computeDeleteAfter(data.jobId, data.userId).catch(() => {});
+    void computeDeleteAfter(data.jobId, data.userId).catch((err: unknown) => {
+      logger.warn(
+        { err, jobId: data.jobId },
+        "team retention deadline not set; files keep the global TTL",
+      );
+      void reportError(err, { source: "worker", subsystem: "retention", jobId: data.jobId });
+    });
   }
 
   injectTraceContext(data);
@@ -395,9 +403,9 @@ export async function waitForJob(
 
 /**
  * Compute and set `deleteAfter` on a job row based on the owning user's
- * team retention setting. Only applies when the enterprise
- * `team_retention_overrides` feature is enabled. Fire-and-forget; failures
- * never block job creation.
+ * team retention override. Jobs whose team has none keep the global TTL.
+ * Only applies when the enterprise `team_retention_overrides` feature is
+ * enabled. Fire-and-forget; failures never block job creation.
  */
 async function computeDeleteAfter(jobId: string, userId: string): Promise<void> {
   const isTeamRetentionEnabled = await isEnterpriseFeatureEnabled(
@@ -421,10 +429,10 @@ async function computeDeleteAfter(jobId: string, userId: string): Promise<void> 
     .where(eq(schema.teams.id, userRow[0].team))
     .limit(1);
 
-  const retentionHours =
-    teamRow.length && teamRow[0].retentionHours !== null
-      ? teamRow[0].retentionHours
-      : env.FILE_MAX_AGE_HOURS;
+  // No override: leave delete_after NULL so the global sweep applies the live
+  // tempFileMaxAgeHours setting, where FILE_MAX_AGE_HOURS=0 means never (#5100).
+  const retentionHours = teamRow[0]?.retentionHours;
+  if (retentionHours == null) return;
 
   const deleteAfter = new Date(Date.now() + retentionHours * 60 * 60 * 1000);
   await db.update(schema.jobs).set({ deleteAfter }).where(eq(schema.jobs.id, jobId));

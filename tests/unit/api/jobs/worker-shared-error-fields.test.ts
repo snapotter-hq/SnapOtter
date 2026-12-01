@@ -78,3 +78,15 @@ describe("validationErrorFields", () => {
     expect(validationErrorFields("boom")).toEqual({});
   });
 });
+
+describe("a missing ffmpeg filter reaches the client as a 503 with its code", () => {
+  it("keeps ENGINE_UNAVAILABLE on the failed row, not only the status", async () => {
+    const { markIfMissingFilter } = await import("../../../../packages/media-engine/src/ffmpeg.js");
+    const err = markIfMissingFilter(
+      new Error("ffmpeg exited 8: Filter not found"),
+      "No such filter: 'drawtext'",
+    );
+    expect(failureStatus(err)).toEqual({ httpStatus: 503 });
+    expect(validationErrorFields(err)).toEqual({ code: "ENGINE_UNAVAILABLE" });
+  });
+});

@@ -1,0 +1,52 @@
+name: Image Pulls Badge
+
+# Refreshes the README "Image pulls" badge. The badge is a shields.io endpoint
+# badge reading image-pulls.json from the unprotected `image-pulls` branch, so
+# it shows the same Docker Hub + GHCR total as the landing page. See
+# scripts/generate-image-pulls-badge.mjs. A failed fetch fails the job and
+# leaves the previous JSON in place.
+
+on:
+  schedule:
+    # Twice daily, off the hour. The second slot covers a dropped scheduled run.
+    - cron: "23 4 * * *" # 04:23 UTC
+    - cron: "23 16 * * *" # 16:23 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: image-pulls-badge
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    name: Refresh badge
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Generate badge JSON
+        run: node --experimental-strip-types scripts/generate-image-pulls-badge.mjs "${{ runner.temp }}/image-pulls.json"
+
+      - name: Publish to image-pulls branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          cp "${{ runner.temp }}/image-pulls.json" "$work/image-pulls.json"
+          cd "$work"
+          git init -q
+          git checkout -q -b image-pulls
+          git add image-pulls.json
+          git -c user.name="SnapOtter" -c user.email="snapotter.hq@gmail.com" \
+            commit -q -m "chore: refresh image pulls badge [skip ci]"
+          git push -q --force \
+            "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            HEAD:image-pulls

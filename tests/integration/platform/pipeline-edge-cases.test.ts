@@ -14,6 +14,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db, schema } from "../../../apps/api/src/db/index.js";
 import * as objectStorage from "../../../apps/api/src/lib/object-storage.js";
 import { fixtures, readFixture } from "../../fixtures/index.js";
+import { expectOutcome } from "../../helpers/response-oracle.js";
 import { batchJobIdFor } from "../batch-alias.js";
 import {
   buildTestApp,
@@ -585,6 +586,58 @@ describe("Pipeline batch rejects password tools", () => {
     expect(json.error).toBe(
       "Step 1 (unlock-pdf): This tool cannot be used in pipelines because it requires a password",
     );
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PIPELINE REJECTS STEPS THAT CAN'T READ THE PREVIOUS OUTPUT (#4343)
+// ═══════════════════════════════════════════════════════════════════════════
+describe("Pipeline rejects mismatched step modalities (#4343)", () => {
+  const imageToAudio = {
+    steps: [
+      { toolId: "resize", settings: { width: 100 } },
+      { toolId: "trim-audio", settings: { startS: 0, endS: 1 } },
+    ],
+  };
+  const expectedError =
+    "Step 2 (trim-audio): expects audio input, but step 1 (resize) outputs image";
+
+  it("rejects an image-to-audio chain on execute before any step runs", async () => {
+    const res = await executePipeline(PNG_200x150, "test.png", imageToAudio);
+
+    expect(res.statusCode).toBe(400);
+    expect(JSON.parse(res.body).error).toBe(expectedError);
+  });
+
+  it("rejects an image-to-audio chain on batch", async () => {
+    const { body, contentType } = createMultipartPayload([
+      { name: "file", filename: "test.png", contentType: "image/png", content: PNG_200x150 },
+      { name: "pipeline", content: JSON.stringify(imageToAudio) },
+    ]);
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/v1/pipeline/batch",
+      headers: { "content-type": contentType, authorization: `Bearer ${adminToken}` },
+      body,
+    });
+
+    expect(res.statusCode).toBe(400);
+    expect(JSON.parse(res.body).error).toBe(expectedError);
+  });
+
+  it("rejects saving an image-to-audio chain", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/v1/pipeline/save",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${adminToken}`,
+      },
+      payload: { name: "image-to-audio", ...imageToAudio },
+    });
+
+    expect(res.statusCode).toBe(400);
+    expect(JSON.parse(res.body).error).toBe(expectedError);
   });
 });
 
@@ -1172,7 +1225,7 @@ describe("Pipeline execute ingress preprocessing", () => {
     // 400 means the HEIC was decoded and validation reached unknown step 2;
     // 422 means this environment has no heif decoder binary. Both are the
     // route's real contract for this input.
-    expect([400, 422]).toContain(res.statusCode);
+    expectOutcome(res, [400, 422]);
     const json = JSON.parse(res.body);
     if (res.statusCode === 400) {
       expect(json.error).toMatch(/step 2/i);
@@ -1189,7 +1242,7 @@ describe("Pipeline execute ingress preprocessing", () => {
       ],
     });
 
-    expect([400, 422]).toContain(res.statusCode);
+    expectOutcome(res, [400, 422]);
     const json = JSON.parse(res.body);
     if (res.statusCode === 400) {
       expect(json.error).toMatch(/step 2/i);

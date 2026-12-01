@@ -1,4 +1,4 @@
-export { ffmpegAvailable, resolveFfmpeg, resolveFfprobe } from "./binaries.js";
+export { ffmpegAvailable, ffmpegHasFilter, resolveFfmpeg, resolveFfprobe } from "./binaries.js";
 export {
   type EncoderTarget,
   HW_ACCEL_FAMILIES,
@@ -22,6 +22,7 @@ export {
   type MediaStreamInfo,
   type ProbeOptions,
   probeMedia,
+  runFfprobe,
 } from "./ffprobe.js";
 export { type FontRef, resolveFontFile } from "./fonts.js";
 export { type FfmpegProgress, parseProgressBlock } from "./progress.js";

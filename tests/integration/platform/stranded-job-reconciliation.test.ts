@@ -55,6 +55,7 @@ import {
   reserveFeatureInstallStream,
   updateSingleFileProgress,
 } from "../../../apps/api/src/routes/progress.js";
+import { expectOutcome } from "../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -2008,7 +2009,7 @@ describe("stranded-job reconciliation", () => {
           },
           body: unblockedPayload.body,
         });
-        expect([200, 202]).toContain(unblocked.statusCode);
+        expectOutcome(unblocked, [200, 202]);
       } finally {
         await db
           .update(schema.settings)

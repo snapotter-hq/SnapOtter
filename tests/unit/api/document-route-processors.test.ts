@@ -26,6 +26,7 @@ vi.mock("../../../apps/api/src/config.js", () => ({
     MAX_SVG_SIZE_MB: 10,
     MAX_UPLOAD_SIZE_MB: 50,
     RATE_LIMIT_PER_MIN: 0,
+    LIBREOFFICE_TIMEOUT_S: 120,
   },
 }));
 
@@ -38,24 +39,39 @@ vi.mock("../../../apps/api/src/lib/object-storage.js", async (importOriginal) =>
 }));
 
 vi.mock("@snapotter/doc-engine", () => ({
-  assertCropMarginFits: vi.fn(),
+  assertCropFits: vi.fn(),
   convertDocument: vi.fn(),
   gsCompressPdfTuned: vi.fn(),
   gsGrayscalePdf: vi.fn(),
   gsPdfaConvert: vi.fn(),
   htmlToPdfPy: vi.fn(),
   pdfcpuBooklet: vi.fn(),
-  pdfcpuCropMargin: vi.fn(),
+  pdfcpuCrop: vi.fn(),
   pdfcpuNup: vi.fn(),
   pdfcpuPageSizes: vi.fn(async () => [{ width: 612, height: 792 }]),
   pdfcpuTextStamp: vi.fn(),
   pdfFlattenPy: vi.fn(),
   pdfMetadataGetPy: vi.fn(async () => ({ Title: "Updated" })),
   pdfMetadataSetPy: vi.fn(),
+  pdfMetadataStripPy: vi.fn(async () => ({
+    removed: ["Author"],
+    xmpRemoved: true,
+    pdfa: null,
+    objectXmpRemoved: 2,
+    pieceInfoRemoved: 1,
+    attachmentsRemoved: 0,
+  })),
   pdfRedactPy: vi.fn(async () => ({ found: 3 })),
   pdfScrubProducerPy: vi.fn(),
   pdfSignPy: vi.fn(async () => ({ placed: 1 })),
-  pdfTextPy: vi.fn(async () => ({ chars: 12, hasText: true })),
+  pdfTextPy: vi.fn(async () => ({
+    chars: 12,
+    hasText: true,
+    pages: 1,
+    emptyPages: 0,
+    unreadablePages: 0,
+  })),
+  pdfToMarkdownPy: vi.fn(async () => ({ chars: 42 })),
   pdfToWordPy: vi.fn(),
   qpdfAssemblePages: vi.fn(),
   qpdfAvailable: vi.fn(() => false),
@@ -81,24 +97,26 @@ vi.mock("@snapotter/doc-engine", () => ({
 
 import { writeFile } from "node:fs/promises";
 import {
-  assertCropMarginFits,
+  assertCropFits,
   convertDocument,
   gsCompressPdfTuned,
   gsGrayscalePdf,
   gsPdfaConvert,
   htmlToPdfPy,
   pdfcpuBooklet,
-  pdfcpuCropMargin,
+  pdfcpuCrop,
   pdfcpuNup,
   pdfcpuPageSizes,
   pdfcpuTextStamp,
   pdfFlattenPy,
   pdfMetadataGetPy,
   pdfMetadataSetPy,
+  pdfMetadataStripPy,
   pdfRedactPy,
   pdfScrubProducerPy,
   pdfSignPy,
   pdfTextPy,
+  pdfToMarkdownPy,
   pdfToWordPy,
   qpdfAssemblePages,
   qpdfDecrypt,
@@ -115,6 +133,7 @@ import {
   runPandoc,
 } from "@snapotter/doc-engine";
 import type { FastifyInstance } from "fastify";
+import { env } from "../../../apps/api/src/config.js";
 import { runAiToolJob } from "../../../apps/api/src/jobs/ai-handlers.js";
 import type { ToolJobData } from "../../../apps/api/src/jobs/types.js";
 import { logger } from "../../../apps/api/src/lib/logger.js";
@@ -142,6 +161,7 @@ import { registerNupPdf } from "../../../apps/api/src/routes/tools/nup-pdf.js";
 import { registerOrganizePdf } from "../../../apps/api/src/routes/tools/organize-pdf.js";
 import { registerPdfMetadata } from "../../../apps/api/src/routes/tools/pdf-metadata.js";
 import { registerPdfPageNumbers } from "../../../apps/api/src/routes/tools/pdf-page-numbers.js";
+import { registerPdfToMarkdown } from "../../../apps/api/src/routes/tools/pdf-to-markdown.js";
 import { registerPdfToText } from "../../../apps/api/src/routes/tools/pdf-to-text.js";
 import { registerPdfToWord } from "../../../apps/api/src/routes/tools/pdf-to-word.js";
 import { registerPdfaConvert } from "../../../apps/api/src/routes/tools/pdfa-convert.js";
@@ -232,6 +252,106 @@ describe("document route processors", () => {
         message: expect.stringMatching(/text layer/i),
         statusCode: 422,
         code: "NO_TEXT_LAYER",
+      });
+    });
+  });
+
+  it("blames a scan only when the pages came back empty (#954)", async () => {
+    vi.mocked(pdfTextPy).mockResolvedValueOnce({
+      chars: 2,
+      hasText: false,
+      pages: 3,
+      emptyPages: 3,
+      unreadablePages: 0,
+    });
+    registerPdfToText(createMockApp());
+    const config = getToolConfig("pdf-to-text");
+
+    await withScratch(async (scratchDir) => {
+      const ctx = createCtx(scratchDir, "scanned.pdf");
+      await expect(config?.processV2?.(ctx)).rejects.toMatchObject({
+        message: expect.stringMatching(/scanned or image-only.*OCR/),
+        statusCode: 422,
+        code: "NO_TEXT_LAYER",
+      });
+    });
+  });
+
+  it("does not call a PDF with an unreadable text layer scanned (#954)", async () => {
+    // Text is visible on screen, but its fonts carry no usable ToUnicode map.
+    vi.mocked(pdfTextPy).mockResolvedValueOnce({
+      chars: 40,
+      hasText: false,
+      pages: 2,
+      emptyPages: 1,
+      unreadablePages: 1,
+    });
+    registerPdfToText(createMockApp());
+    const config = getToolConfig("pdf-to-text");
+
+    await withScratch(async (scratchDir) => {
+      const ctx = createCtx(scratchDir, "glyph-ids.pdf");
+      const caught = await config?.processV2?.(ctx).catch((err: unknown) => err);
+      expect(caught).toMatchObject({
+        message: expect.stringMatching(/text layer.*OCR/),
+        statusCode: 422,
+        code: "NO_TEXT_LAYER",
+      });
+      expect((caught as Error).message).not.toMatch(/scanned|image-only/);
+    });
+  });
+
+  it("keeps the scan wording when an older sidecar sends no page counts", async () => {
+    vi.mocked(pdfTextPy).mockResolvedValueOnce({ chars: 0, hasText: false });
+    registerPdfToText(createMockApp());
+    const config = getToolConfig("pdf-to-text");
+
+    await withScratch(async (scratchDir) => {
+      const ctx = createCtx(scratchDir, "scanned.pdf");
+      await expect(config?.processV2?.(ctx)).rejects.toMatchObject({
+        message: expect.stringMatching(/scanned or image-only/),
+        statusCode: 422,
+      });
+    });
+  });
+
+  it("says how many pages had no readable text when the rest extracted (#954)", async () => {
+    vi.mocked(pdfTextPy).mockResolvedValueOnce({
+      chars: 52,
+      hasText: true,
+      pages: 5,
+      emptyPages: 0,
+      unreadablePages: 2,
+    });
+    registerPdfToText(createMockApp());
+    const config = getToolConfig("pdf-to-text");
+
+    await withScratch(async (scratchDir) => {
+      const result = await config?.processV2?.(createCtx(scratchDir, "invoice.pdf"));
+      expect(result?.resultPayload).toEqual({
+        chars: 52,
+        unreadablePages: { count: 2, total: 5 },
+      });
+    });
+  });
+
+  it("says how many readable pages also held unreadable text (#4947)", async () => {
+    vi.mocked(pdfTextPy).mockResolvedValueOnce({
+      chars: 126,
+      hasText: true,
+      pages: 3,
+      emptyPages: 0,
+      unreadablePages: 0,
+      partlyUnreadablePages: 1,
+    });
+    registerPdfToText(createMockApp());
+    const config = getToolConfig("pdf-to-text");
+
+    await withScratch(async (scratchDir) => {
+      const result = await config?.processV2?.(createCtx(scratchDir, "invoice.pdf"));
+      expect(result?.resultPayload).toEqual({
+        chars: 126,
+        partlyUnreadablePages: { count: 1, total: 3 },
       });
     });
   });
@@ -487,18 +607,160 @@ describe("document route processors", () => {
       const ctx = createCtx(scratchDir, "contract draft.pdf");
       const result = await config?.processV2?.(ctx);
 
+      expect(pdfTextPy).toHaveBeenCalledWith(
+        join(scratchDir, "in-contract_draft.pdf"),
+        join(scratchDir, "text-probe.txt"),
+        { signal: ctx.signal },
+      );
       expect(pdfToWordPy).toHaveBeenCalledWith(
         join(scratchDir, "in-contract_draft.pdf"),
         join(scratchDir, "contract draft.docx"),
         { signal: ctx.signal },
       );
-      expect(ctx.report).toHaveBeenNthCalledWith(1, 10, "Converting");
-      expect(ctx.report).toHaveBeenNthCalledWith(2, 90, "Done");
+      expect(ctx.report).toHaveBeenNthCalledWith(1, 5, "Checking for text");
+      expect(ctx.report).toHaveBeenNthCalledWith(2, 10, "Converting");
+      expect(ctx.report).toHaveBeenNthCalledWith(3, 90, "Done");
       expect(result).toEqual({
         scratchPath: join(scratchDir, "contract draft.docx"),
         filename: "contract draft.docx",
         contentType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
       });
+    });
+  });
+
+  it("refuses a PDF with no text layer before converting it to Word (#4838)", async () => {
+    // pdf2docx copies a scanned page into the .docx as a picture, which reads
+    // as a successful conversion with no text in it. Refuse it the way
+    // pdf-to-text does so the web app can offer OCR instead.
+    vi.mocked(pdfTextPy).mockResolvedValueOnce({ chars: 0, hasText: false });
+    registerPdfToWord(createMockApp());
+    const config = getToolConfig("pdf-to-word");
+
+    await withScratch(async (scratchDir) => {
+      const ctx = createCtx(scratchDir, "scanned.pdf");
+      await expect(config?.processV2?.(ctx)).rejects.toMatchObject({
+        message: expect.stringMatching(/scanned or image-only[\s\S]*OCR/),
+        statusCode: 422,
+        code: "NO_TEXT_LAYER",
+      });
+      expect(pdfToWordPy).not.toHaveBeenCalled();
+    });
+  });
+
+  it("does not call a PDF with an unreadable text layer scanned before converting it to Word (#4951)", async () => {
+    vi.mocked(pdfTextPy).mockResolvedValueOnce({
+      chars: 40,
+      hasText: false,
+      pages: 2,
+      emptyPages: 1,
+      unreadablePages: 1,
+    });
+    registerPdfToWord(createMockApp());
+    const config = getToolConfig("pdf-to-word");
+
+    await withScratch(async (scratchDir) => {
+      const ctx = createCtx(scratchDir, "glyph-ids.pdf");
+      const caught = await config?.processV2?.(ctx).catch((err: unknown) => err);
+      expect(caught).toMatchObject({
+        message: expect.stringMatching(/has a text layer[\s\S]*OCR/),
+        statusCode: 422,
+        code: "NO_TEXT_LAYER",
+      });
+      expect((caught as Error).message).not.toMatch(/scanned|image-only|pictures/);
+      expect(pdfToWordPy).not.toHaveBeenCalled();
+    });
+  });
+
+  it("keeps the scan wording for Word when no page returned characters", async () => {
+    vi.mocked(pdfTextPy).mockResolvedValueOnce({
+      chars: 0,
+      hasText: false,
+      pages: 2,
+      emptyPages: 2,
+      unreadablePages: 0,
+    });
+    registerPdfToWord(createMockApp());
+    const config = getToolConfig("pdf-to-word");
+
+    await withScratch(async (scratchDir) => {
+      const ctx = createCtx(scratchDir, "scanned.pdf");
+      await expect(config?.processV2?.(ctx)).rejects.toMatchObject({
+        message: expect.stringMatching(/scanned or image-only[\s\S]*pictures of the pages/),
+        statusCode: 422,
+        code: "NO_TEXT_LAYER",
+      });
+    });
+  });
+
+  it("converts PDFs to Markdown through pdfToMarkdownPy with ctx.signal (#1096)", async () => {
+    registerPdfToMarkdown(createMockApp());
+    const config = getToolConfig("pdf-to-markdown");
+
+    await withScratch(async (scratchDir) => {
+      const ctx = createCtx(scratchDir, "annual report.pdf");
+      const result = await config?.processV2?.(ctx);
+
+      expect(pdfTextPy).toHaveBeenCalledWith(
+        join(scratchDir, "in-annual_report.pdf"),
+        join(scratchDir, "text-probe.txt"),
+        { signal: ctx.signal },
+      );
+      expect(pdfToMarkdownPy).toHaveBeenCalledWith(
+        join(scratchDir, "in-annual_report.pdf"),
+        join(scratchDir, "annual report.md"),
+        { signal: ctx.signal },
+      );
+      expect(ctx.report).toHaveBeenNthCalledWith(1, 5, "Checking for text");
+      expect(ctx.report).toHaveBeenNthCalledWith(2, 15, "Converting to Markdown");
+      expect(ctx.report).toHaveBeenNthCalledWith(3, 90, "Done");
+      expect(result).toEqual({
+        scratchPath: join(scratchDir, "annual report.md"),
+        filename: "annual report.md",
+        contentType: "text/markdown",
+        resultPayload: { chars: 42 },
+      });
+    });
+  });
+
+  it("refuses a PDF with no text layer before converting it to Markdown (#1096)", async () => {
+    // A scanned PDF would come back as an empty .md. Refuse it with
+    // pdf-to-text's code so the web app can offer OCR instead.
+    vi.mocked(pdfTextPy).mockResolvedValueOnce({ chars: 0, hasText: false });
+    registerPdfToMarkdown(createMockApp());
+    const config = getToolConfig("pdf-to-markdown");
+
+    await withScratch(async (scratchDir) => {
+      const ctx = createCtx(scratchDir, "scanned.pdf");
+      await expect(config?.processV2?.(ctx)).rejects.toMatchObject({
+        message: expect.stringMatching(/scanned or image-only[\s\S]*OCR/),
+        statusCode: 422,
+        code: "NO_TEXT_LAYER",
+      });
+      expect(pdfToMarkdownPy).not.toHaveBeenCalled();
+    });
+  });
+
+  it("does not call a PDF with an unreadable text layer scanned before converting it to Markdown (#4951)", async () => {
+    vi.mocked(pdfTextPy).mockResolvedValueOnce({
+      chars: 40,
+      hasText: false,
+      pages: 1,
+      emptyPages: 0,
+      unreadablePages: 1,
+    });
+    registerPdfToMarkdown(createMockApp());
+    const config = getToolConfig("pdf-to-markdown");
+
+    await withScratch(async (scratchDir) => {
+      const ctx = createCtx(scratchDir, "glyph-ids.pdf");
+      const caught = await config?.processV2?.(ctx).catch((err: unknown) => err);
+      expect(caught).toMatchObject({
+        message: expect.stringMatching(/has a text layer[\s\S]*OCR/),
+        statusCode: 422,
+        code: "NO_TEXT_LAYER",
+      });
+      expect((caught as Error).message).not.toMatch(/scanned|image-only/);
+      expect(pdfToMarkdownPy).not.toHaveBeenCalled();
     });
   });
 
@@ -530,6 +792,86 @@ describe("document route processors", () => {
         contentType: "application/pdf",
         resultPayload: { metadata: { Title: "Updated" } },
       });
+      expect(pdfMetadataStripPy).not.toHaveBeenCalled();
+    });
+  });
+
+  it("strips all metadata through pdfMetadataStripPy when stripAll is set and reports what went", async () => {
+    registerPdfMetadata(createMockApp());
+    const config = getToolConfig("pdf-metadata");
+
+    await withScratch(async (scratchDir) => {
+      const ctx = {
+        ...createCtx(scratchDir, "whitepaper.pdf"),
+        settings: { stripAll: true, title: "Updated" },
+      };
+      const result = await config?.processV2?.(ctx);
+
+      expect(pdfMetadataStripPy).toHaveBeenCalledWith(
+        join(scratchDir, "in-whitepaper.pdf"),
+        join(scratchDir, "whitepaper_metadata.pdf"),
+        { Title: "Updated" },
+        { signal: ctx.signal },
+      );
+      expect(pdfMetadataSetPy).not.toHaveBeenCalled();
+      expect(ctx.report).toHaveBeenNthCalledWith(1, 10, "Removing metadata");
+      expect(result?.resultPayload).toEqual({
+        metadata: { Title: "Updated" },
+        stripped: {
+          removed: ["Author"],
+          xmpRemoved: true,
+          pdfa: null,
+          objectXmpRemoved: 2,
+          pieceInfoRemoved: 1,
+          attachmentsRemoved: 0,
+        },
+      });
+    });
+  });
+
+  it("asks pdfMetadataStripPy to remove attachments when removeAttachments is set", async () => {
+    registerPdfMetadata(createMockApp());
+    const config = getToolConfig("pdf-metadata");
+
+    await withScratch(async (scratchDir) => {
+      const ctx = {
+        ...createCtx(scratchDir, "whitepaper.pdf"),
+        settings: { stripAll: true, removeAttachments: true },
+      };
+      await config?.processV2?.(ctx);
+
+      expect(pdfMetadataStripPy).toHaveBeenCalledWith(
+        join(scratchDir, "in-whitepaper.pdf"),
+        join(scratchDir, "whitepaper_metadata.pdf"),
+        {},
+        { signal: ctx.signal, removeAttachments: true },
+      );
+    });
+  });
+
+  it("rejects removeAttachments without stripAll", async () => {
+    registerPdfMetadata(createMockApp());
+    const config = getToolConfig("pdf-metadata");
+
+    await withScratch(async (scratchDir) => {
+      const ctx = {
+        ...createCtx(scratchDir, "whitepaper.pdf"),
+        settings: { removeAttachments: true, title: "Updated" },
+      };
+      await expect(config?.processV2?.(ctx)).rejects.toThrow("removeAttachments requires stripAll");
+      expect(pdfMetadataStripPy).not.toHaveBeenCalled();
+      expect(pdfMetadataSetPy).not.toHaveBeenCalled();
+    });
+  });
+
+  it("rejects a non-boolean stripAll", async () => {
+    registerPdfMetadata(createMockApp());
+    const config = getToolConfig("pdf-metadata");
+
+    await withScratch(async (scratchDir) => {
+      const ctx = { ...createCtx(scratchDir, "whitepaper.pdf"), settings: { stripAll: "yes" } };
+      await expect(config?.processV2?.(ctx)).rejects.toThrow();
+      expect(pdfMetadataStripPy).not.toHaveBeenCalled();
     });
   });
 });
@@ -1319,20 +1661,100 @@ describe("ghostscript, libreoffice, pdfcpu, and qpdf route signal forwarding (#3
     });
   });
 
+  it("passes timeoutMs 0 (no deadline) when LIBREOFFICE_TIMEOUT_S=0 (#5201)", async () => {
+    registerWordToPdf(createMockApp());
+
+    await withScratch(async (scratchDir) => {
+      vi.mocked(convertDocument).mockResolvedValue(join(scratchDir, "out.pdf"));
+      env.LIBREOFFICE_TIMEOUT_S = 0;
+      try {
+        const wordCtx = createCtx(scratchDir, "letter.docx");
+        await getToolConfig("word-to-pdf")?.processV2?.(wordCtx);
+        expect(convertDocument).toHaveBeenLastCalledWith(
+          join(scratchDir, "in-letter.docx"),
+          scratchDir,
+          "pdf",
+          { timeoutMs: 0, signal: wordCtx.signal },
+        );
+      } finally {
+        env.LIBREOFFICE_TIMEOUT_S = 120;
+      }
+    });
+  });
+
   it("crop-pdf checks the margin against the page sizes before cropping (#4421)", async () => {
     registerCropPdf(createMockApp());
 
     await withScratch(async (scratchDir) => {
       const ctx = { ...createCtx(scratchDir, "doc.pdf"), settings: { margin: 250 } };
-      vi.mocked(assertCropMarginFits).mockImplementationOnce(() => {
+      vi.mocked(assertCropFits).mockImplementationOnce(() => {
         throw new Error("margin too large");
       });
       await expect(getToolConfig("crop-pdf")?.processV2?.(ctx)).rejects.toThrow("margin too large");
       expect(pdfcpuPageSizes).toHaveBeenCalledWith(join(scratchDir, "in-doc.pdf"), {
         signal: ctx.signal,
       });
-      expect(assertCropMarginFits).toHaveBeenCalledWith(250, [{ width: 612, height: 792 }]);
-      expect(pdfcpuCropMargin).not.toHaveBeenCalled();
+      expect(assertCropFits).toHaveBeenCalledWith({ mode: "uniform", margin: 250 }, [
+        { width: 612, height: 792 },
+      ]);
+      expect(pdfcpuCrop).not.toHaveBeenCalled();
+    });
+  });
+
+  it("crop-pdf crops each page to a region measured from its top-left corner (#4988)", async () => {
+    registerCropPdf(createMockApp());
+
+    await withScratch(async (scratchDir) => {
+      const settings = { mode: "region", x: 0, y: 0, width: 288, height: 432 };
+      const ctx = { ...createCtx(scratchDir, "label.pdf"), settings };
+      await getToolConfig("crop-pdf")?.processV2?.(ctx);
+      const box = { mode: "region", x: 0, y: 0, width: 288, height: 432 };
+      expect(assertCropFits).toHaveBeenCalledWith(box, [{ width: 612, height: 792 }]);
+      expect(pdfcpuCrop).toHaveBeenCalledWith(
+        join(scratchDir, "in-label.pdf"),
+        box,
+        join(scratchDir, "label_cropped.pdf"),
+        { signal: ctx.signal },
+      );
+    });
+  });
+
+  it("crop-pdf passes per-side margins and ignores the other modes' fields (#4988)", async () => {
+    registerCropPdf(createMockApp());
+
+    await withScratch(async (scratchDir) => {
+      const settings = {
+        mode: "sides",
+        top: 5,
+        right: 306,
+        bottom: 396,
+        left: 0,
+        margin: 99,
+        x: 7,
+      };
+      const ctx = { ...createCtx(scratchDir, "doc.pdf"), settings };
+      await getToolConfig("crop-pdf")?.processV2?.(ctx);
+      expect(pdfcpuCrop).toHaveBeenCalledWith(
+        join(scratchDir, "in-doc.pdf"),
+        { mode: "sides", top: 5, right: 306, bottom: 396, left: 0 },
+        join(scratchDir, "doc_cropped.pdf"),
+        { signal: ctx.signal },
+      );
+    });
+  });
+
+  it("crop-pdf keeps the uniform 20 pt margin when no settings are sent", async () => {
+    registerCropPdf(createMockApp());
+
+    await withScratch(async (scratchDir) => {
+      const ctx = { ...createCtx(scratchDir, "doc.pdf"), settings: {} };
+      await getToolConfig("crop-pdf")?.processV2?.(ctx);
+      expect(pdfcpuCrop).toHaveBeenCalledWith(
+        join(scratchDir, "in-doc.pdf"),
+        { mode: "uniform", margin: 20 },
+        join(scratchDir, "doc_cropped.pdf"),
+        { signal: ctx.signal },
+      );
     });
   });
 
@@ -1346,9 +1768,9 @@ describe("ghostscript, libreoffice, pdfcpu, and qpdf route signal forwarding (#3
     await withScratch(async (scratchDir) => {
       const cropCtx = { ...createCtx(scratchDir, "doc.pdf"), settings: { margin: 18 } };
       await getToolConfig("crop-pdf")?.processV2?.(cropCtx);
-      expect(pdfcpuCropMargin).toHaveBeenCalledWith(
+      expect(pdfcpuCrop).toHaveBeenCalledWith(
         join(scratchDir, "in-doc.pdf"),
-        18,
+        { mode: "uniform", margin: 18 },
         join(scratchDir, "doc_cropped.pdf"),
         { signal: cropCtx.signal },
       );

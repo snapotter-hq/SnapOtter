@@ -20,6 +20,7 @@ import {
   Loader2,
   MessageSquare,
   Upload,
+  X,
   XCircle,
 } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -43,6 +44,7 @@ import type { EraserCanvasRef } from "@/components/tools/eraser-canvas";
 import { EraserCanvas } from "@/components/tools/eraser-canvas";
 import type { PreviewTransform } from "@/components/tools/rotate-settings";
 import { SignCanvas, type SignCanvasRef } from "@/components/tools/sign-canvas";
+import { TextOverlayCanvas } from "@/components/tools/text-overlay-canvas";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useAuth } from "@/hooks/use-auth";
 import { useIntakeGuard } from "@/hooks/use-intake-guard";
@@ -50,22 +52,25 @@ import { useMobile } from "@/hooks/use-mobile";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { recordRecentTool } from "@/hooks/use-recent-tools";
 import { track } from "@/lib/analytics";
+import { useJustInstalled } from "@/lib/bundle-install-handoff";
 import { downloadBlob, formatFileSize } from "@/lib/download";
 import { classifyFeedbackError } from "@/lib/feedback";
 import { format } from "@/lib/format";
 import { ICON_MAP } from "@/lib/icon-map";
 import { showUnsupportedFileType } from "@/lib/intake-notice";
 import { withAnalytics } from "@/lib/lazy-analytics";
+import { openFileInput } from "@/lib/open-file-input";
 import { playerDownloadClaim, shouldShowConversionCard, videoAreaView } from "@/lib/result-display";
 import { reportRunEndFailure } from "@/lib/run-end-report";
 import { runEndWrites } from "@/lib/run-teardown";
+import { placementVariesByFile, type TextOverlayLayout } from "@/lib/text-overlay-placement";
 import {
   DOC_CANVAS_TOOLS,
   LIVE_PREVIEW_INPUT_OVERLAY_TOOLS,
   MULTI_FILE_TOOLS,
   REORDERABLE_TOOLS,
 } from "@/lib/tool-display-modes";
-import { getToolName } from "@/lib/tool-i18n";
+import { getSectionName, getToolName } from "@/lib/tool-i18n";
 import { type ComparisonPreview, getToolRegistryEntry } from "@/lib/tool-registry";
 import { useBase64Store } from "@/stores/base64-store";
 import { useCollageStore } from "@/stores/collage-store";
@@ -150,6 +155,7 @@ function FileSelectionInfo({
   fileEntries,
   selectedIndex,
   onSelect,
+  onRemove,
   onClear,
   onAddMore,
 }: {
@@ -157,6 +163,7 @@ function FileSelectionInfo({
   fileEntries: FileEntry[];
   selectedIndex: number;
   onSelect: (index: number) => void;
+  onRemove: (index: number) => void;
   onClear: () => void;
   onAddMore: () => void;
 }) {
@@ -192,24 +199,40 @@ function FileSelectionInfo({
         {visible.map((file, i) => {
           const isSelected = i === selectedIndex;
           const entry = fileEntries[i];
+          const removeLabel = format(t.a11y.removeFile, { name: file.name });
           return (
-            <button
-              key={entry?.blobUrl ?? `${file.name}-${file.size}-${file.lastModified}`}
-              type="button"
-              onClick={() => onSelect(i)}
-              className={`w-full flex items-center gap-1.5 text-xs rounded px-2 py-1.5 text-start transition-colors ${isSelected ? "bg-primary/10 text-foreground" : "text-muted-foreground hover:bg-muted"}`}
+            <div
+              key={entry?.id ?? `${file.name}-${file.size}-${file.lastModified}`}
+              className={`flex items-center rounded transition-colors ${isSelected ? "bg-primary/10 text-foreground" : "text-muted-foreground hover:bg-muted"}`}
             >
-              {hasAnyProcessed && entry ? (
-                <FileStatusIcon status={entry.status} />
-              ) : (
-                isSelected && <CheckCircle2 className="h-3 w-3 text-primary shrink-0" />
-              )}
-              <span className="truncate flex-1 min-w-0">{file.name}</span>
-              <span className="shrink-0 text-[10px] text-muted-foreground">
-                {getFileFormat(file.name)}
-              </span>
-              <span className="shrink-0 text-[10px] tabular-nums">{formatFileSize(file.size)}</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => onSelect(i)}
+                className="flex-1 min-w-0 flex items-center gap-1.5 text-xs px-2 py-1.5 text-start"
+              >
+                {hasAnyProcessed && entry ? (
+                  <FileStatusIcon status={entry.status} />
+                ) : (
+                  isSelected && <CheckCircle2 className="h-3 w-3 text-primary shrink-0" />
+                )}
+                <span className="truncate flex-1 min-w-0">{file.name}</span>
+                <span className="shrink-0 text-[10px] text-muted-foreground">
+                  {getFileFormat(file.name)}
+                </span>
+                <span className="shrink-0 text-[10px] tabular-nums">
+                  {formatFileSize(file.size)}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onRemove(i)}
+                aria-label={removeLabel}
+                title={removeLabel}
+                className="shrink-0 p-1.5 rounded text-muted-foreground hover:text-foreground"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </div>
           );
         })}
       </div>
@@ -408,6 +431,7 @@ function ToolPageContent({
   const showSizeComparison =
     toolId === "compress" ||
     toolId === "optimize-for-web" ||
+    toolId === "optimize-svg" ||
     (toolId !== undefined && COMPRESS_PRESET_BY_ID[toolId]?.base === "compress");
   usePageTitle(tool ? getToolName(t, tool.id, tool.name) : undefined);
   const { hasPermission } = useAuth();
@@ -419,7 +443,7 @@ function ToolPageContent({
     const section = toolSection(tool);
     const sectionInfo = SECTIONS.find((s) => s.id === section);
     return {
-      modality: sectionInfo?.name ?? section,
+      modality: getSectionName(t, section, sectionInfo?.name ?? section),
       modalityTab: section,
       toolName: getToolName(t, tool.id, tool.name),
     };
@@ -460,6 +484,7 @@ function ToolPageContent({
     selectedFileName,
     selectedFileSize,
     undoProcessing,
+    removeFile,
     batchZipBlob,
     batchZipFilename,
     selectedIndex,
@@ -594,6 +619,13 @@ function ToolPageContent({
   // Center of the painted mask as a 0-100 percentage, used to init the slider at the erased spot
   const [eraserSliderInitPos, setEraserSliderInitPos] = useState<number | null>(null);
 
+  // Text overlay: the settings own x/y/position; the canvas gets the layout and reports drops.
+  const [textOverlayLayout, setTextOverlayLayout] = useState<TextOverlayLayout | null>(null);
+  const [textOverlayPlacement, setTextOverlayPlacement] = useState<{
+    x: number;
+    y: number;
+  } | null>(null);
+
   // Sign state
   const signCanvasRef = useRef<SignCanvasRef | null>(null);
   const [signHasSelection, setSignHasSelection] = useState(false);
@@ -713,6 +745,19 @@ function ToolPageContent({
     useSplitStore.getState().reset();
   }, [allowIntake, reset]);
 
+  // Same guard as Clear all: a run in flight keeps its file set (#4836).
+  const handleRemoveFile = useCallback(
+    (index: number) => {
+      if (!allowIntake()) return;
+      if (entries.length <= 1) {
+        handleClearAll();
+        return;
+      }
+      removeFile(index);
+    },
+    [allowIntake, entries.length, handleClearAll, removeFile],
+  );
+
   const handleAddMore = useCallback(() => {
     if (!allowIntake()) return;
     const input = document.createElement("input");
@@ -734,7 +779,7 @@ function ToolPageContent({
         showUnsupportedFileType(t.dropzone.unsupportedFileType);
       }
     };
-    input.click();
+    openFileInput(input);
   }, [
     addFiles,
     toolAccept,
@@ -793,6 +838,14 @@ function ToolPageContent({
       allowIntake,
       t.dropzone.unsupportedFileType,
     ],
+  );
+
+  const showInstallPrompt = isAiTool && featuresLoaded && !toolInstalled && !!featureBundle;
+  const justInstalled = useJustInstalled(
+    toolId,
+    showInstallPrompt,
+    isAiTool && toolInstalled,
+    files.length > 0,
   );
 
   // Document-level paste handler (only when an active, installed tool workspace with a dropzone is rendered)
@@ -897,7 +950,7 @@ function ToolPageContent({
     );
   }
 
-  if (isAiTool && !toolInstalled && featureBundle) {
+  if (showInstallPrompt && featureBundle) {
     return (
       <AppLayout breadcrumb={breadcrumb}>
         {/* min-h-full (not flex-1): AppLayout's <main> is a block scroll
@@ -998,6 +1051,10 @@ function ToolPageContent({
             onMaskCenter: setEraserSliderInitPos,
             maskedFileCount: eraserMaskedCount,
           }
+        : undefined,
+    textOverlayProps:
+      displayMode === "interactive-text"
+        ? { onLayoutChange: setTextOverlayLayout, placement: textOverlayPlacement }
         : undefined,
     signProps:
       displayMode === "interactive-sign"
@@ -1300,6 +1357,22 @@ function ToolPageContent({
       );
     }
 
+    if (
+      displayMode === "interactive-text" &&
+      hasFile &&
+      !hasProcessed &&
+      originalBlobUrl &&
+      !(textOverlayLayout && placementVariesByFile(textOverlayLayout.position, files.length))
+    ) {
+      return (
+        <TextOverlayCanvas
+          imageSrc={originalBlobUrl}
+          layout={textOverlayLayout}
+          onPlace={setTextOverlayPlacement}
+        />
+      );
+    }
+
     if (displayMode === "interactive-sign" && hasFile && originalBlobUrl) {
       return (
         <SignCanvas
@@ -1494,6 +1567,7 @@ function ToolPageContent({
                 cssRotate: previewTransform.rotate,
                 cssFlipH: previewTransform.flipH,
                 cssFlipV: previewTransform.flipV,
+                gridOverlay: previewTransform.showGrid,
               }
             : {})}
           {...(isLivePreview && previewFilter ? { cssFilter: previewFilter } : {})}
@@ -1575,6 +1649,7 @@ function ToolPageContent({
               fileEntries={entries}
               selectedIndex={selectedIndex}
               onSelect={setSelectedIndex}
+              onRemove={handleRemoveFile}
               onClear={handleClearAll}
               onAddMore={handleAddMore}
             />
@@ -1675,6 +1750,7 @@ function ToolPageContent({
                 onUrlImport={handleUrlImport}
                 bulkModalOpen={bulkModalOpen}
                 onBulkModalOpenChange={handleBulkModalOpenChange}
+                justInstalled={justInstalled}
               />
             </div>
           </div>
@@ -1753,6 +1829,7 @@ function ToolPageContent({
                 onSelect={setSelectedIndex}
                 onReorder={canReorder ? reorderFiles : undefined}
                 onReverse={canReorder ? reverseFiles : undefined}
+                onRemove={handleRemoveFile}
               />
             )}
           </section>
@@ -1813,6 +1890,7 @@ function ToolPageContent({
               onUrlImport={handleUrlImport}
               bulkModalOpen={bulkModalOpen}
               onBulkModalOpenChange={handleBulkModalOpenChange}
+              justInstalled={justInstalled}
             />
           </div>
         </div>
@@ -1888,6 +1966,7 @@ function ToolPageContent({
               onSelect={setSelectedIndex}
               onReorder={canReorder ? reorderFiles : undefined}
               onReverse={canReorder ? reverseFiles : undefined}
+              onRemove={handleRemoveFile}
             />
           )}
         </section>

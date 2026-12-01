@@ -10,6 +10,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getToolConfig } from "../../../../apps/api/src/routes/tool-factory.js";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcomeOrSkip } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -39,7 +40,7 @@ afterAll(async () => {
 describe("Upscale", () => {
   // ── Processing (AI-dependent) ────────────────────────────────────
 
-  it("route exists and responds to POST", async () => {
+  it("route exists and responds to POST", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       { name: "settings", content: JSON.stringify({}) },
@@ -55,10 +56,10 @@ describe("Upscale", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [202, 501], context);
   }, 60_000);
 
-  it("accepts default settings (2x scale)", async () => {
+  it("accepts default settings (2x scale)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       { name: "settings", content: JSON.stringify({}) },
@@ -74,7 +75,7 @@ describe("Upscale", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [202, 501], context);
 
     if (res.statusCode === 202) {
       const result = JSON.parse(res.body);
@@ -88,7 +89,7 @@ describe("Upscale", () => {
     }
   }, 60_000);
 
-  it("accepts explicit scale factor", async () => {
+  it("accepts explicit scale factor", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -107,10 +108,10 @@ describe("Upscale", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [202, 501], context);
   }, 60_000);
 
-  it("accepts model and faceEnhance options", async () => {
+  it("accepts model and faceEnhance options", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -133,10 +134,10 @@ describe("Upscale", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [202, 501], context);
   }, 60_000);
 
-  it("accepts denoise and format options", async () => {
+  it("accepts denoise and format options", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -160,10 +161,10 @@ describe("Upscale", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [202, 501], context);
   }, 60_000);
 
-  it("accepts scale as a string (coerced to number)", async () => {
+  it("accepts scale as a string (coerced to number)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -182,10 +183,10 @@ describe("Upscale", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [202, 501], context);
   }, 60_000);
 
-  it("processes JPEG input", async () => {
+  it("processes JPEG input", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "photo.jpg", contentType: "image/jpeg", content: JPG },
       { name: "settings", content: JSON.stringify({}) },
@@ -201,10 +202,10 @@ describe("Upscale", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [202, 501], context);
   }, 60_000);
 
-  it("handles HEIC input", { timeout: 120_000 }, async () => {
+  it("handles HEIC input", { timeout: 120_000 }, async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "photo.heic", contentType: "image/heic", content: HEIC },
       { name: "settings", content: JSON.stringify({}) },
@@ -220,10 +221,10 @@ describe("Upscale", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [202, 501], context);
   });
 
-  it("handles 1x1 pixel input", async () => {
+  it("handles 1x1 pixel input", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "tiny.png", contentType: "image/png", content: TINY },
       { name: "settings", content: JSON.stringify({}) },
@@ -239,12 +240,12 @@ describe("Upscale", () => {
       body,
     });
 
-    expect([202, 422, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [202, 422, 501], context);
   }, 60_000);
 
   // ── Validation (always testable) ─────────────────────────────────
 
-  it("rejects requests without a file", async () => {
+  it("rejects requests without a file", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "settings", content: JSON.stringify({}) },
     ]);
@@ -259,14 +260,14 @@ describe("Upscale", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [400, 501], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/no image/i);
     }
   });
 
-  it("rejects invalid settings JSON", async () => {
+  it("rejects invalid settings JSON", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       { name: "settings", content: "not valid json{{{" },
@@ -282,7 +283,7 @@ describe("Upscale", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [400, 501], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/json/i);

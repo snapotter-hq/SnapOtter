@@ -8,6 +8,7 @@
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -520,7 +521,7 @@ describe("BMP input", () => {
   it("processes BMP image with adaptive sharpening", async () => {
     const BMP = readFixture(fixtures.image.formats("bmp"));
     const res = await postTool({ method: "adaptive", sigma: 2.0 }, BMP, "test.bmp", "image/bmp");
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectOutcome(res, [200, 400, 422]);
     if (res.statusCode === 200) {
       const result = JSON.parse(res.body);
       expect(result.downloadUrl).toBeDefined();

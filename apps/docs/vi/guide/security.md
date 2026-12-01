@@ -1,8 +1,8 @@
 ---
 description: "Hướng dẫn tăng cường bảo mật cho SnapOtter. Bảo mật container, cô lập mạng, Docker secrets, triển khai Kubernetes và các tài liệu tuân thủ."
-i18n_source_hash: 630381c08cde
+i18n_source_hash: 0336cde90b42
 i18n_provenance: machine
-i18n_output_hash: d2710e8434af
+i18n_output_hash: d6c0bb3c2791
 i18n_hash_version: 2
 ---
 
@@ -28,7 +28,7 @@ Với triển khai hướng ra internet, hãy gắn cổng 1349 vào loopback v�
 
 ### Vì sao `read_only` không được đặt {#why-read-only-is-not-set}
 
-`read_only: true` không được đặt vì việc ánh xạ lại PUID/PGID ghi vào `/etc/passwd` và `/etc/group` khi khởi động. Nếu bạn dùng cờ `--user` của Docker hoặc `runAsUser` của Kubernetes thay cho PUID/PGID, bạn có thể bật hệ thống tệp gốc chỉ đọc một cách an toàn.
+`read_only: true` không được đặt vì việc ánh xạ lại [PUID](/vi/guide/configuration#env-puid)/[PGID](/vi/guide/configuration#env-pgid) ghi vào `/etc/passwd` và `/etc/group` khi khởi động. Nếu bạn dùng cờ `--user` của Docker hoặc `runAsUser` của Kubernetes thay cho PUID/PGID, bạn có thể bật hệ thống tệp gốc chỉ đọc một cách an toàn. Nếu bạn đặt PUID hoặc PGID khác 999 trên một root chỉ đọc, container sẽ dừng khi khởi động kèm một thông báo nêu rõ điều đó, trước khi đổi chủ sở hữu của bất kỳ thứ gì đã có trong /data. Image all-in-one cũng chạy được với root chỉ đọc khi PUID và PGID không được đặt, miễn là /run và /tmp là các mount tmpfs và /run cho phép exec, vì s6-overlay khởi động trình giám sát của nó từ đó.
 
 ## Cô lập mạng {#network-isolation}
 
@@ -62,7 +62,7 @@ Với triển khai production, hãy tránh truyền secret dưới dạng biến
 | `OIDC_CLIENT_SECRET` | `OIDC_CLIENT_SECRET_FILE` |
 | `S3_ACCESS_KEY_ID` | `S3_ACCESS_KEY_ID_FILE` |
 | `S3_SECRET_ACCESS_KEY` | `S3_SECRET_ACCESS_KEY_FILE` |
-| `SNAPOTTER_LICENSE_KEY` | `SNAPOTTER_LICENSE_KEY_FILE` |
+| [`SNAPOTTER_LICENSE_KEY`](/vi/guide/configuration#env-snapotter-license-key) | `SNAPOTTER_LICENSE_KEY_FILE` |
 
 **Ví dụ với Docker Compose secrets:**
 

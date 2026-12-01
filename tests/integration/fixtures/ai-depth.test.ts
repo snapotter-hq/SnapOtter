@@ -13,6 +13,7 @@
 import { apiToolPath } from "@snapotter/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../fixtures/index.js";
+import { expectOutcome } from "../../helpers/response-oracle.js";
 import { waitForAcceptedJobOrCancel } from "../settle-job.js";
 import {
   buildTestApp,
@@ -139,7 +140,7 @@ describe("AI depth: transcribe-audio on speech hero", () => {
     }
 
     // Transcription may be sync (200) or async (202)
-    expect([200, 202]).toContain(res.statusCode);
+    expectOutcome(res, [200, 202]);
     if (res.statusCode === 200) {
       const json = JSON.parse(res.body);
       // Transcript text should be non-empty

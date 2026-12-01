@@ -1,8 +1,8 @@
 ---
 description: "Stödda filformat över alla modaliteter - 55+ inmatningsformat för bild, video, ljud, PDF och filformat."
-i18n_source_hash: 35e91e8aceff
+i18n_source_hash: 501f5c3c6159
 i18n_provenance: human
-i18n_output_hash: 1d1f58d734df
+i18n_output_hash: 0cc0e3157dbc
 ---
 
 # Stödda format {#supported-formats}
@@ -75,7 +75,7 @@ SnapOtter stöder 55+ bildformat för inmatning och 17 format för utmatning.
 |--------|-----------|---------|-------|
 | JPEG 2000 | .jp2, .j2k, .j2c, .jpc, .jpf, .jpx | opj_decompress / ImageMagick | Digital biograf, medicinsk avbildning |
 | QOI | .qoi | Inbyggd TypeScript-codec | Spelutveckling, inbäddade system |
-| HEIC/HEIF | .heic, .heif | heif-convert / heif-dec | iPhone-foton |
+| HEIC/HEIF | .heic, .heif, .hif | heif-convert / heif-dec | Foton från iPhone och Sony-kameror |
 
 ### Äldre/System (4) {#legacy-system-4}
 
@@ -183,7 +183,7 @@ Ljud bearbetas också av FFmpeg.
 | Ogg Vorbis | .ogg | Förlustbehäftad | Öppet format |
 | Opus | .opus | Förlustbehäftad | Modern, låg latens |
 | WMA | .wma | Förlustbehäftad | Windows Media Audio |
-| AIFF | .aiff | Okomprimerad (PCM) | Apple okomprimerad |
+| AIFF | .aiff, .aif | Okomprimerad (PCM) | Apple okomprimerad |
 | AMR | .amr | Förlustbehäftad | Tal / mobil |
 | AC-3 | .ac3 | Förlustbehäftad | Dolby Digital |
 

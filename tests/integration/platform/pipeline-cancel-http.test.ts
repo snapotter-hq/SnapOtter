@@ -18,6 +18,7 @@
 
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { expectOutcome } from "../../helpers/response-oracle.js";
 import { waitForTerminalFrame } from "../../helpers/terminal-frame.js";
 
 // Canned sync-wait results, keyed by pool: lets the route's post-wait
@@ -103,7 +104,7 @@ async function runPipeline(clientJobId: string): Promise<void> {
     headers: { "content-type": contentType, authorization: `Bearer ${adminToken}` },
     body,
   });
-  expect([200, 202]).toContain(res.statusCode);
+  expectOutcome(res, [200, 202]);
   await waitForTerminalFrame(clientJobId);
 }
 
@@ -195,7 +196,7 @@ describe("route-stamped cancel metadata (#771)", () => {
       headers: { "content-type": contentType, authorization: `Bearer ${owner.token}` },
       body,
     });
-    expect([200, 202]).toContain(res.statusCode);
+    expectOutcome(res, [200, 202]);
     const { jobId: flowId } = JSON.parse(res.body) as { jobId: string };
     expect(flowId).not.toBe(clientJobId);
     await waitForTerminalFrame(flowId);
@@ -288,7 +289,7 @@ describe("route-stamped cancel metadata (#771)", () => {
       headers: { "content-type": contentType, authorization: `Bearer ${adminToken}` },
       body,
     });
-    expect([200, 202]).toContain(res.statusCode);
+    expectOutcome(res, [200, 202]);
     const parentId = await batchJobIdFor(clientJobId);
     await waitForTerminalFrame(parentId);
 
@@ -533,7 +534,7 @@ describe("HTTP cancel on route-created pipeline rows", () => {
       headers: { "content-type": contentType, authorization: `Bearer ${attacker.token}` },
       body,
     });
-    expect([200, 202]).toContain(res.statusCode);
+    expectOutcome(res, [200, 202]);
     const { jobId: attackerFlowId } = JSON.parse(res.body) as { jobId: string };
     expect(attackerFlowId).not.toBe(clientJobId);
     await waitForTerminalFrame(attackerFlowId);

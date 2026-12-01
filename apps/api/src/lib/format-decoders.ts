@@ -6,7 +6,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { resolveFfmpeg } from "@snapotter/media-engine";
-import { hasServerErrorStatus, isSafeMessageError, SafeError } from "@snapotter/shared";
+import {
+  hasServerErrorStatus,
+  isSafeMessageError,
+  SafeError,
+  wrapWithMemoryLimit,
+} from "@snapotter/shared";
 import sharp from "sharp";
 import { isBinarySpawnFailure } from "./binary-overrides.js";
 import { isRawExtension } from "./file-validation.js";
@@ -193,6 +198,22 @@ export function lacksFormatSupport(err: unknown): boolean {
  * (#3837).
  */
 const LIBHEIF_ALLOCATION_FAILED = /\bAllocating \d+ bytes failed\b/;
+
+// V8 raises a RangeError for a buffer it cannot allocate. "Array buffer
+// allocation failed" is the out-of-memory wording. "Invalid typed array length:
+// N" carries the requested size, so only a size past 2^31 is an allocation the
+// server could not hold. A negative or small N is a caller bug, and the bare
+// "Invalid array buffer length" is raised for both a negative and an oversized
+// length, so it cannot be told apart and is left as an ordinary error.
+const BUFFER_ALLOCATION_FAILED = /^Array buffer allocation failed/;
+const TYPED_ARRAY_TOO_LARGE = /^Invalid typed array length: (\d+)$/;
+const MIN_OUT_OF_MEMORY_LENGTH = 2 ** 31;
+
+function isBufferAllocationFailure(message: string): boolean {
+  if (BUFFER_ALLOCATION_FAILED.test(message)) return true;
+  const size = TYPED_ARRAY_TOO_LARGE.exec(message)?.[1];
+  return size !== undefined && Number(size) >= MIN_OUT_OF_MEMORY_LENGTH;
+}
 const THREAD_START_ABORTED =
   /instance of 'std::system_error'\s+what\(\):\s+Resource temporarily unavailable/;
 const OPENMP_THREAD_FAILED = /libgomp: Thread creation failed: Resource temporarily unavailable/;
@@ -223,13 +244,48 @@ export function asDecoderOutOfMemory(err: unknown): unknown {
       ? err.message
       : "";
   const outOfMemory =
-    (err instanceof RangeError && err.message.startsWith("Array buffer allocation failed")) ||
+    (err instanceof RangeError && isBufferAllocationFailure(err.message)) ||
     signal === "SIGKILL" ||
     LIBHEIF_ALLOCATION_FAILED.test(decoderOutput) ||
     LIBHEIF_ALLOCATION_FAILED.test(inProcessMessage);
   if (!outOfMemory) return err;
   return new DecoderOutOfMemoryError(
     "The image decoder ran out of memory decoding this image, or was killed. The image may need more memory than this server has.",
+    err,
+  );
+}
+
+/**
+ * asDecoderOutOfMemory plus the allocation failures of cjxl and heif-enc under
+ * SUBPROCESS_MEMORY_LIMIT_MB (#5263). The decoder rule leaves an uncaught
+ * std::bad_alloc alone because a crafted upload can raise one. An encoder's
+ * input is a PNG the server produced (Sharp or an AI sidecar), never the
+ * uploaded bytes, so an allocation failure there is about the server's memory.
+ *
+ * - heif-enc: an abort on std::bad_alloc, or x265's "memory allocation
+ *   failure, aborting encode" (exit 1).
+ * - cjxl: SIGILL on `JXL_CHECK: bytes_.get()`, libjxl 0.7's null check right
+ *   after AllocateArray in lib/jxl/image.cc.
+ *
+ * Shapes are stderr from the shipped image encoding 24 MP under `ulimit -v`.
+ */
+const ENCODER_BAD_ALLOC = /instance of 'std::bad_alloc'/;
+const X265_ALLOCATION_FAILED = /memory allocation failure, aborting encode/;
+const LIBJXL_ALLOCATION_FAILED = /JXL_CHECK: bytes_\.get\(\)/;
+
+export function asEncoderOutOfMemory(err: unknown): unknown {
+  const decoderVerdict = asDecoderOutOfMemory(err);
+  if (decoderVerdict !== err) return decoderVerdict;
+  const { signal, stderr } = (err ?? {}) as { signal?: unknown; stderr?: unknown };
+  const encoderOutput =
+    typeof stderr === "string" ? stderr : Buffer.isBuffer(stderr) ? stderr.toString("utf8") : "";
+  const outOfMemory =
+    (signal === "SIGABRT" && ENCODER_BAD_ALLOC.test(encoderOutput)) ||
+    X265_ALLOCATION_FAILED.test(encoderOutput) ||
+    (signal === "SIGILL" && LIBJXL_ALLOCATION_FAILED.test(encoderOutput));
+  if (!outOfMemory) return err;
+  return new DecoderOutOfMemoryError(
+    "The image encoder ran out of memory encoding this image. If SUBPROCESS_MEMORY_LIMIT_MB is set, it may be too low for an image this size.",
     err,
   );
 }
@@ -481,8 +537,13 @@ async function preflightEncodedDimensions(
     }
     try {
       const { stdout } = await execFileAsync(
-        "exiftool",
-        ["-fast2", "-s3", "-ImageWidth", "-ImageHeight", inputPath],
+        ...wrapWithMemoryLimit("exiftool", [
+          "-fast2",
+          "-s3",
+          "-ImageWidth",
+          "-ImageHeight",
+          inputPath,
+        ]),
         {
           timeout: 15_000,
           maxBuffer: 64 * 1024,
@@ -499,7 +560,10 @@ async function preflightEncodedDimensions(
       if (isImageSafetyError(error)) throw error;
       // Without exiftool the safety limits can't be checked at all, whatever
       // the file: that's the host, not the upload (#1428).
-      if ((error as NodeJS.ErrnoException).code === "ENOENT" && isBinarySpawnFailure(error)) {
+      if (
+        ((error as NodeJS.ErrnoException).code === "ENOENT" && isBinarySpawnFailure(error)) ||
+        shellFoundNoExiftool(error)
+      ) {
         throw new DecoderUnavailableError(
           "No exiftool found. Install exiftool (libimage-exiftool-perl) to check image dimensions safely.",
           error,
@@ -523,6 +587,17 @@ async function preflightEncodedDimensions(
     `Cannot safely decode ${format.toUpperCase()}: encoded dimensions are unavailable for the configured image safety limits`,
     exiftoolFailure !== undefined ? { cause: exiftoolFailure } : undefined,
   );
+}
+
+/**
+ * Under SUBPROCESS_MEMORY_LIMIT_MB the /bin/sh shim starts fine, so a missing
+ * exiftool is the shell's exit 127 and its "not found" line rather than
+ * ENOENT (#5204). A bare 127 stays apart: from a direct spawn it means the
+ * binary's shared libraries wouldn't load (#1429).
+ */
+function shellFoundNoExiftool(err: unknown): boolean {
+  const { code, stderr } = (err ?? {}) as { code?: unknown; stderr?: unknown };
+  return code === 127 && /\bexiftool: not found/.test(String(stderr ?? ""));
 }
 
 /**
@@ -763,6 +838,10 @@ export function buildImageMagickResourceLimitArgs(options: DecodeSafetyOptions =
   ];
 }
 
+// ImageMagick stays outside SUBPROCESS_MEMORY_LIMIT_MB (#5204): these -limit
+// flags bound it already, and its OpenMP threads reserve far more address
+// space than they use, so a `ulimit -v` cap sized for the other decoders could
+// fail ordinary decodes.
 function magickArgs(cmd: string, args: string[], options: DecodeSafetyOptions = {}): string[] {
   const limits = buildImageMagickResourceLimitArgs(options);
   const convertArgs = [...limits, ...args];
@@ -838,8 +917,7 @@ async function decodeRaw(
     let dcrawFailure: unknown;
     try {
       await execFileAsync(
-        "dcraw_emu",
-        ["-T", "-w", "-o", "1", inputPath],
+        ...wrapWithMemoryLimit("dcraw_emu", ["-T", "-w", "-o", "1", inputPath]),
         commandOptions(options, 120_000),
       );
       const tiffBuf = await readFile(dcrawOutput);
@@ -859,12 +937,15 @@ async function decodeRaw(
     // Attempt 2: ExifTool full-size embedded JPEG (JpgFromRaw). Many formats
     // (NEF, RW2, ...) embed a full-resolution JPEG under this tag.
     try {
-      const { stdout } = await execFileAsync("exiftool", ["-b", "-JpgFromRaw", inputPath], {
-        encoding: "buffer",
-        maxBuffer: 50 * 1024 * 1024,
-        timeout: 30_000,
-        signal: options.signal,
-      } as never);
+      const { stdout } = await execFileAsync(
+        ...wrapWithMemoryLimit("exiftool", ["-b", "-JpgFromRaw", inputPath]),
+        {
+          encoding: "buffer",
+          maxBuffer: 50 * 1024 * 1024,
+          timeout: 30_000,
+          signal: options.signal,
+        } as never,
+      );
       // stdout is a Buffer when encoding is "buffer"
       const jpegBuf = stdout as unknown as Buffer;
       // length guard + JPEG SOI marker
@@ -881,12 +962,15 @@ async function decodeRaw(
     // Attempt 3: ExifTool PreviewImage (some formats store the embedded image
     // under a different tag than JpgFromRaw).
     try {
-      const { stdout } = await execFileAsync("exiftool", ["-b", "-PreviewImage", inputPath], {
-        encoding: "buffer",
-        maxBuffer: 50 * 1024 * 1024,
-        timeout: 30_000,
-        signal: options.signal,
-      } as never);
+      const { stdout } = await execFileAsync(
+        ...wrapWithMemoryLimit("exiftool", ["-b", "-PreviewImage", inputPath]),
+        {
+          encoding: "buffer",
+          maxBuffer: 50 * 1024 * 1024,
+          timeout: 30_000,
+          signal: options.signal,
+        } as never,
+      );
       const previewBuf = stdout as unknown as Buffer;
       if (
         previewBuf &&
@@ -1021,8 +1105,16 @@ async function decodeExr(buffer: Buffer, options: DecodeSafetyOptions): Promise<
 
     try {
       await execFileAsync(
-        resolveFfmpeg() ?? "ffmpeg",
-        ["-y", "-i", inputPath, "-pix_fmt", "rgba", "-update", "1", outputPath],
+        ...wrapWithMemoryLimit(resolveFfmpeg() ?? "ffmpeg", [
+          "-y",
+          "-i",
+          inputPath,
+          "-pix_fmt",
+          "rgba",
+          "-update",
+          "1",
+          outputPath,
+        ]),
         commandOptions(options, 120_000),
       );
     } catch (error) {
@@ -1095,7 +1187,10 @@ async function decodeJxl(buffer: Buffer, options: DecodeSafetyOptions): Promise<
     // lacks a JXL delegate (common on Ubuntu stock packages).
     let djxlFailure: unknown;
     try {
-      await execFileAsync("djxl", [inputPath, outputPath], commandOptions(options, 120_000));
+      await execFileAsync(
+        ...wrapWithMemoryLimit("djxl", [inputPath, outputPath]),
+        commandOptions(options, 120_000),
+      );
       return await readFile(outputPath).catch((err: unknown) => {
         throw asDecoderOutOfMemory(err);
       });
@@ -1134,10 +1229,13 @@ async function decodeJp2(buffer: Buffer, options: DecodeSafetyOptions): Promise<
     await writeTempExclusive(inputPath, buffer);
     let opjFailure: unknown;
     try {
-      await execFileAsync("opj_decompress", ["-i", inputPath, "-o", outputPath], {
-        timeout: 60_000,
-        signal: options.signal,
-      });
+      await execFileAsync(
+        ...wrapWithMemoryLimit("opj_decompress", ["-i", inputPath, "-o", outputPath]),
+        {
+          timeout: 60_000,
+          signal: options.signal,
+        },
+      );
       return await readFile(outputPath).catch((err: unknown) => {
         throw asDecoderOutOfMemory(err);
       });

@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 的 monorepo 结构、应用与包架构、请求生命周期以及资源占用。"
-i18n_source_hash: 9a22dc09e976
-i18n_provenance: human
-i18n_output_hash: 50c33b5d49d3
+i18n_source_hash: 880f317289dc
+i18n_provenance: machine
+i18n_output_hash: 0355ad03dbc7
 i18n_hash_version: 2
 ---
 
@@ -53,7 +53,7 @@ Python 脚本位于 `packages/ai/python/` 中。大型可选模型包根据需�
 
 ### API（`apps/api`） {#api-apps-api}
 
-一个 Fastify v5 服务器，暴露跨五种模态（image、video、audio、PDF、file）的 254 个工具路由，负责处理：
+一个 Fastify v5 服务器，暴露跨五种模态（image、video、audio、PDF、file）的 200+ 个工具路由，负责处理：
 - 文件上传、临时工作区管理以及持久化文件存储
 - 用户文件库（`user_files` 表）：默认情况下，保存的编辑会存储为一个独立的新文件；而当你覆盖原文件时，则存储为一个与父文件链接的版本。它记录所应用的工具（`toolChain`），并为 Files 页面自动生成缩略图
 - 工具执行（将每个工具请求路由到图像引擎或 AI 桥接层）
@@ -102,7 +102,7 @@ SnapOtter 的设计目标是低空闲内存占用。启动时不会预加载或�
 
 ### 空闲时 {#at-idle}
 
-Node.js/Fastify 进程、PostgreSQL 和 Redis 均在运行。三个容器（Node.js 进程、Postgres 和 Redis）合计的典型空闲 RAM 约为 **200-300 MB**。没有 Python 进程，内存中也没有模型权重。
+Node.js/Fastify 进程、PostgreSQL 和 Redis 均在运行。三个容器（Node.js 进程、Postgres 和 Redis）合计的典型空闲 RAM 约为 **~200-300 MB**。没有 Python 进程，内存中也没有模型权重。
 
 ### 什么会启动，以及何时启动 {#what-starts-and-when}
 

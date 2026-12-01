@@ -8,6 +8,7 @@
 import { apiToolPath } from "@snapotter/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../fixtures/index.js";
+import { expectOutcome } from "../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -172,7 +173,7 @@ describe("Concurrent mix of valid and invalid requests", () => {
     expect(anotherValidRes.statusCode).toBe(200);
 
     // Invalid request should fail gracefully
-    expect([400, 422]).toContain(invalidRes.statusCode);
+    expectOutcome(invalidRes, [400, 422]);
 
     // The invalid request should not affect the valid ones
     expect(JSON.parse(validRes.body).jobId).toBeDefined();

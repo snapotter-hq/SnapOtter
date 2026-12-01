@@ -1,8 +1,8 @@
 ---
 description: "รูปแบบไฟล์ที่รองรับในทุกโมดัลลิตี - รูปแบบอินพุตรูปภาพ 55+ รูปแบบ, วิดีโอ, เสียง, PDF และรูปแบบไฟล์"
-i18n_source_hash: 35e91e8aceff
+i18n_source_hash: 501f5c3c6159
 i18n_provenance: human
-i18n_output_hash: 22bb1a231aab
+i18n_output_hash: ea4eaef80a3a
 ---
 
 # รูปแบบที่รองรับ {#supported-formats}
@@ -75,7 +75,7 @@ SnapOtter รองรับรูปแบบรูปภาพ 55+ รูป�
 |--------|-----------|---------|-------|
 | JPEG 2000 | .jp2, .j2k, .j2c, .jpc, .jpf, .jpx | opj_decompress / ImageMagick | ภาพยนตร์ดิจิทัล, ภาพทางการแพทย์ |
 | QOI | .qoi | ตัวเข้ารหัส TypeScript แบบอินไลน์ | พัฒนาเกม, ระบบฝังตัว |
-| HEIC/HEIF | .heic, .heif | heif-convert / heif-dec | รูปภาพจาก iPhone |
+| HEIC/HEIF | .heic, .heif, .hif | heif-convert / heif-dec | รูปภาพจาก iPhone และกล้อง Sony |
 
 ### รูปแบบเก่า/ระบบ (4) {#legacy-system-4}
 
@@ -183,7 +183,7 @@ SnapOtter รองรับรูปแบบรูปภาพ 55+ รูป�
 | Ogg Vorbis | .ogg | สูญเสียคุณภาพ | รูปแบบเปิด |
 | Opus | .opus | สูญเสียคุณภาพ | สมัยใหม่, หน่วงเวลาต่ำ |
 | WMA | .wma | สูญเสียคุณภาพ | Windows Media Audio |
-| AIFF | .aiff | ไม่บีบอัด (PCM) | ไม่บีบอัดของ Apple |
+| AIFF | .aiff, .aif | ไม่บีบอัด (PCM) | ไม่บีบอัดของ Apple |
 | AMR | .amr | สูญเสียคุณภาพ | เสียงพูด / มือถือ |
 | AC-3 | .ac3 | สูญเสียคุณภาพ | Dolby Digital |
 

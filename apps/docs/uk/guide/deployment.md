@@ -1,8 +1,8 @@
 ---
 description: "Розгортання SnapOtter у продакшені з Docker. Вимоги до апаратного забезпечення, налаштування GPU та конфігурації зворотного проксі для Nginx, Traefik і Cloudflare."
-i18n_source_hash: 524ec02adde3
+i18n_source_hash: b4fd8a101a4c
 i18n_provenance: machine
-i18n_output_hash: 18de0dfc1351
+i18n_output_hash: 1e60d880dd9d
 i18n_hash_version: 2
 ---
 
@@ -251,6 +251,16 @@ docker logs SnapOtter 2>&1 | head -20
 
 Якщо AI-інструменти працюють на CPU, хоча `--gpus all` і NVIDIA Container Toolkit налаштовано правильно, перевстановіть відповідний пакет (наприклад, Background Removal) у розділі **Settings → AI Features**. Інсталятор відновлює GPU-збірку ONNX Runtime, яку може перекривати CPU-збірка, підтягнута іншим пакетом (наприклад, транскрибуванням) у спільному AI-середовищі. Якщо перевстановлення через інтерфейс не відновлює GPU на старішому образі, див. ручне виправлення в [issue #490](https://github.com/snapotter-hq/SnapOtter/issues/490).
 
+## Proxmox LXC {#proxmox-lxc}
+
+Інсталятор Proxmox LXC підтримується в проєкті [community-scripts](https://community-scripts.org), а не в цьому репозиторії. Він не використовує типові значення `admin` / `admin` з прикладів Docker. Інсталятор генерує випадковий пароль із 20 символів для користувача `admin` і зберігає його всередині контейнера. Відкрийте оболонку в контейнері та виконайте:
+
+```bash
+cat ~/snapotter.creds
+```
+
+Те саме значення міститься в `DEFAULT_PASSWORD` у `/opt/snapotter_data/.env`. Ця змінна лише задає початковий обліковий запис під час першого запуску, тож якщо ви відтоді змінили пароль у застосунку, файл більше йому не відповідає.
+
 ## Вимоги до апаратного забезпечення {#hardware-requirements}
 
 Ці цифри отримано з тестів на різних системах, від сучасної робочої станції amd64 з NVIDIA RTX 4070 до Raspberry Pi: на кожній запускали весь каталог інструментів і змінювали обмеження ресурсів Docker, щоб знайти реальну нижню межу.
@@ -406,7 +416,7 @@ SnapOtter підтримує **55+ вхідних форматів** і **14 в�
 
 - **Content-aware resize** аварійно завершується на великих зображеннях (>5 МП) через обмеження бінарного файлу caire. На менших зображеннях працює нормально.
 - **Декодування HEIF** займає 13-23 секунди. HEIC (варіант Apple) значно швидший: 0,3-0,9 секунди.
-- **Збільшення** на CPU завершується за тайм-аутом для всього, що більше за малі зображення. Для практичного використання потрібен GPU.
+- **Збільшення** без GPU зменшує вхідне зображення, яке перевищує стелю для CPU (типово 4 МП, менше за високих коефіцієнтів збільшення), перед збільшенням і працює значно повільніше, ніж на GPU. [`MAX_CPU_UPSCALE_MP`](/uk/guide/configuration#processing-limits) підвищує або прибирає цю стелю, якщо хост має для цього достатньо RAM.
 - Покращення облич **CodeFormer** значно повільніше за GFPGAN (53 с проти 2 с на GPU). Для більшості випадків рекомендовано GFPGAN.
 
 ### Встановлення AI-пакетів за кількох реплік {#ai-bundle-installs-with-several-replicas}
@@ -440,7 +450,7 @@ volumes:
   - SnapOtter-data:/data
 ```
 
-**Bind mounts**: правами керуєте ви. Задайте `PUID`/`PGID` відповідно до користувача вашого хоста:
+**Bind mounts**: правами керуєте ви. Задайте [`PUID`](/uk/guide/configuration#env-puid)/[`PGID`](/uk/guide/configuration#env-pgid) відповідно до користувача вашого хоста:
 ```yaml
 volumes:
   - ./SnapOtter-data:/data
@@ -481,24 +491,69 @@ securityContext:
 
 Помилка запуску називає точний UID, який слід використати, тож найшвидший шлях: запустити застосунок один раз, прочитати повідомлення, а потім `chown` (або відповідно змінити користувача).
 
+### Podman і SELinux {#podman-selinux}
+
+Ці кроки перевірено з rootless Podman 6.1 і podman-compose 1.6 на Fedora 45 з SELinux у режимі enforcing.
+
+Файли Compose з цієї документації працюють без змін із `podman compose up -d` (або `podman-compose up -d`). Вказуйте образ разом із реєстром, `docker.io/snapotter/snapotter:latest`, щоб Podman не доводилося розв'язувати коротку назву.
+
+**Іменовані томи** не потребують змін. Podman сам позначає їх мітками SELinux.
+
+**Bind mounts** потребують `:Z` на кожному з них. Без цього SELinux не дозволяє контейнеру записувати в каталог, і він перезапускається в циклі, виводячи в журнал `mkdir: cannot create directory '/data/ai': Permission denied`. `:Z` перепозначає каталог лише для цього контейнера. Натомість використовуйте `:z` з малою літерою, якщо той самий каталог має бути спільним з іншим контейнером. Вказуйте будь-який із цих варіантів лише на каталог, створений для SnapOtter, ніколи на домашній каталог чи системний шлях, бо Podman змінює його мітку SELinux.
+
+```yaml
+services:
+  snapotter:
+    image: docker.io/snapotter/snapotter:latest
+    container_name: SnapOtter
+    ports:
+      - "1349:1349"
+    volumes:
+      - ./data:/data:Z
+      - ./workspace:/tmp/workspace:Z
+    environment:
+      - DEFAULT_USERNAME=admin
+      - DEFAULT_PASSWORD=admin
+    restart: unless-stopped
+```
+
+**Власники файлів.** Rootless Podman відображає користувачів контейнера на ваш діапазон підлеглих ID, тому файли, які SnapOtter записує в bind mount, на хості належать користувачеві з великим номером, як-от `525286`, а не вам. Саме лише задання `PUID`/`PGID` цього не змінює. Переглядати або видаляти їх можна через те саме відображення:
+
+```bash
+podman unshare ls -l data
+podman unshare rm -rf data
+```
+
+Щоб файли належали вашому користувачу, відобразіть свій UID у контейнер, залиште точку входу запускатися від root, щоб вона могла налаштувати томи, і передайте свої ID:
+
+```yaml
+    userns_mode: keep-id
+    user: "0:0"
+    environment:
+      - PUID=1000    # your UID (run: id -u)
+      - PGID=1000    # your GID (run: id -g)
+```
+
+Якщо ваш UID не дорівнює 1000, а GID дорівнює, `PGID` ще не застосовується ([#5392](https://github.com/snapotter-hq/SnapOtter/issues/5392)).
+
 ## Змінні середовища {#environment-variables}
 
 | Змінна | Типове значення | Опис |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Увімкнути/вимкнути вимогу входу |
-| `DEFAULT_USERNAME` | `admin` | Початкове ім'я адміністратора |
-| `DEFAULT_PASSWORD` | `admin` | Початковий пароль адміністратора (примусова зміна під час першого входу) |
-| `MAX_UPLOAD_SIZE_MB` | `0` (необмежено) | Ліміт завантаження на файл у МБ. Образ постачається зі значенням `0`; збірка з вихідного коду починається зі 100 |
-| `MAX_BATCH_SIZE` | `0` (необмежено) | Максимум файлів у запиті пакетної обробки. Образ постачається зі значенням `0`; збірка з вихідного коду починається зі 100 |
-| `RATE_LIMIT_PER_MIN` | `1000` | API-запитів на хвилину з одного IP (задайте 0, щоб вимкнути) |
-| `MAX_USERS` | `0` (необмежено) | Максимальна кількість облікових записів користувачів |
-| `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | Які вузли можуть задавати IP клієнта через `X-Forwarded-For`. Типово лише приватні мережі |
-| `PUID` | `999` | Запускати з цим UID (для прав bind mount) |
-| `PGID` | `999` | Запускати з цим GID (для прав bind mount) |
-| `LOG_LEVEL` | `info` | Детальність журналювання: fatal, error, warn, info, debug, trace |
-| `CONCURRENT_JOBS` | `0` (авто) | Максимум паралельних AI-завдань обробки |
-| `SESSION_DURATION_HOURS` | `168` | Тривалість сесії входу (7 днів) |
-| `CORS_ORIGIN` | (порожньо) | Дозволені origin через кому, або порожньо для того самого origin |
+| [`AUTH_ENABLED`](/uk/guide/configuration#env-auth-enabled) | `true` | Увімкнути/вимкнути вимогу входу |
+| [`DEFAULT_USERNAME`](/uk/guide/configuration#env-default-username) | `admin` | Початкове ім'я адміністратора |
+| [`DEFAULT_PASSWORD`](/uk/guide/configuration#env-default-password) | `admin` | Початковий пароль адміністратора (примусова зміна під час першого входу) |
+| [`MAX_UPLOAD_SIZE_MB`](/uk/guide/configuration#env-max-upload-size-mb) | `0` (необмежено) | Ліміт завантаження на файл у МБ. Образ постачається зі значенням `0`; збірка з вихідного коду починається зі 100 |
+| [`MAX_BATCH_SIZE`](/uk/guide/configuration#env-max-batch-size) | `0` (необмежено) | Максимум файлів у запиті пакетної обробки. Образ постачається зі значенням `0`; збірка з вихідного коду починається зі 100 |
+| [`RATE_LIMIT_PER_MIN`](/uk/guide/configuration#env-rate-limit-per-min) | `1000` | API-запитів на хвилину з одного IP (задайте 0, щоб вимкнути) |
+| [`MAX_USERS`](/uk/guide/configuration#env-max-users) | `0` (необмежено) | Максимальна кількість облікових записів користувачів |
+| [`TRUST_PROXY`](/uk/guide/configuration#env-trust-proxy) | `loopback,linklocal,uniquelocal` | Які вузли можуть задавати IP клієнта через `X-Forwarded-For`. Типово лише приватні мережі |
+| `PUID` | `999` | Запускати з цим UID (для прав bind mount). Потрібна файлова система root з правом запису; див. [посібник з безпеки](/uk/guide/security#why-read-only-is-not-set) |
+| `PGID` | `999` | Запускати з цим GID (для прав bind mount). Потрібна файлова система root з правом запису; див. [посібник з безпеки](/uk/guide/security#why-read-only-is-not-set) |
+| [`LOG_LEVEL`](/uk/guide/configuration#env-log-level) | `info` | Детальність журналювання: fatal, error, warn, info, debug, trace |
+| [`CONCURRENT_JOBS`](/uk/guide/configuration#env-concurrent-jobs) | `0` (авто) | Максимум паралельних AI-завдань обробки |
+| [`SESSION_DURATION_HOURS`](/uk/guide/configuration#env-session-duration-hours) | `168` | Тривалість сесії входу (7 днів) |
+| [`CORS_ORIGIN`](/uk/guide/configuration#env-cors-origin) | (порожньо) | Дозволені origin через кому, або порожньо для того самого origin |
 
 ### Вихідний проксі та приватний CA {#outbound-proxy-and-private-ca}
 
@@ -519,6 +574,8 @@ services:
 ```
 
 Зберігайте облікові дані проксі поза файлом Compose (наприклад, у захищеному файлі `.env` або секреті). Не вимикайте перевірку TLS: підписаний індекс OCR автентифікує метадані релізу, а звичайна перевірка TLS і далі захищає транспорт та кожен інший вихідний запит.
+
+Якщо сам huggingface.co заблоковано чи обмежено за швидкістю, а проксі не потрібен, спрямуйте завантаження AI на дзеркало Hugging Face через `HF_ENDPOINT` (наприклад `HF_ENDPOINT: https://hf-mirror.com`). Див. [Завантаження через дзеркало](/uk/api/ai#downloading-through-a-mirror).
 
 ## Перевірка стану {#health-check}
 
@@ -578,7 +635,7 @@ server {
 
 ### Розгортання за підшляхом {#subpath}
 
-Щоб обслуговувати за адресою `https://example.com/snapotter`, задайте `BASE_PATH=/snapotter` у
+Щоб обслуговувати за адресою `https://example.com/snapotter`, задайте [`BASE_PATH=/snapotter`](/uk/guide/configuration#env-base-path) у
 середовищі контейнера SnapOtter і перезапустіть його. Офіційні файли Compose для CPU та GPU
 також приймають `BASE_PATH` з вашої оболонки або файлу Compose `.env`. Той самий
 образ працює за будь-яким шляхом; перезбирання фронтенду не потрібне.
@@ -609,7 +666,7 @@ location /snapotter/ {
 Цей приклад зберігає префікс. Проксі, які відкидають `/snapotter` перед
 пересиланням, також підтримуються. Внутрішні перевірки стану можуть і далі використовувати
 `/api/v1/health`. Для OIDC або SAML також задайте
-`EXTERNAL_URL=https://example.com/snapotter` і оновіть
+[`EXTERNAL_URL=https://example.com/snapotter`](/uk/guide/oidc#env-external-url) і оновіть
 URL зворотних викликів постачальника ідентифікації, додавши `/snapotter/api/auth/oidc/callback` або
 `/snapotter/api/auth/saml/callback` відповідно.
 
@@ -720,7 +777,7 @@ Semantic-release визначає версію за історією коміт�
 
 ## Аналітика {#analytics}
 
-SnapOtter містить анонімну продуктову аналітику (шаблони використання інструментів, звіти про помилки), яка допомагає виявляти баги й покращувати функції. Вона ввімкнена типово. Ваші файли, назви файлів і персональні дані до неї ніколи не потрапляють. SnapOtter працює нормально з вимкненою аналітикою.
+SnapOtter містить анонімну продуктову аналітику (шаблони використання інструментів, звіти про помилки), яка допомагає виявляти баги й покращувати функції. Вона ввімкнена за замовчуванням, а адміністратор може вимкнути її в Налаштуваннях. Ваші файли, назви файлів і персональні дані до неї ніколи не потрапляють. SnapOtter працює нормально з вимкненою аналітикою.
 
 ### Вимкнення аналітики {#disabling-analytics}
 

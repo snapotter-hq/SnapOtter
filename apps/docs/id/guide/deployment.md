@@ -1,8 +1,8 @@
 ---
 description: "Deploy SnapOtter ke produksi dengan Docker. Kebutuhan perangkat keras, pengaturan GPU, dan konfigurasi reverse proxy untuk Nginx, Traefik, dan Cloudflare."
-i18n_source_hash: 524ec02adde3
+i18n_source_hash: b4fd8a101a4c
 i18n_provenance: machine
-i18n_output_hash: 63386d8c2866
+i18n_output_hash: 7a1f8bf73e4d
 i18n_hash_version: 2
 ---
 
@@ -129,9 +129,9 @@ docker compose up -d
 
 Aplikasi kemudian tersedia di `http://localhost:1349`.
 
-Stack di atas terhubung sebagai pemilik database. Mulai SnapOtter 2.3.0, Anda dapat melayani permintaan dengan role yang hanya membaca dan menulis baris; lihat [Role dengan hak akses minimum](./database#least-privilege-roles).
+Stack di atas terhubung sebagai pemilik database. Mulai SnapOtter 2.3.0, Anda dapat melayani permintaan dengan role yang hanya membaca dan menulis baris data; lihat [Role dengan hak akses minimum](./database#least-privilege-roles).
 
-> **Terkena batas laju Docker Hub?** Ganti `snapotter/snapotter:latest` dengan `ghcr.io/snapotter-hq/snapotter:latest` untuk mengunduh dari GitHub Container Registry. Kedua registry menerima image yang sama pada setiap rilis.
+> **Terkena batas laju Docker Hub?** Ganti `snapotter/snapotter:latest` dengan `ghcr.io/snapotter-hq/snapotter:latest` untuk menarik image dari GitHub Container Registry. Kedua registry menerima image yang sama pada setiap rilis.
 
 ## Mulai Cepat (NVIDIA CUDA) {#quick-start-nvidia-cuda}
 
@@ -249,7 +249,17 @@ docker logs SnapOtter 2>&1 | head -20
 # Look for: [gpu] CUDA available via torch
 ```
 
-Jika alat AI berjalan di CPU padahal `--gpus all` dan NVIDIA Container Toolkit sudah diatur dengan benar, instal ulang bundel yang terdampak (misalnya Background Removal) dari **Settings → AI Features**. Penginstal memulihkan build GPU dari ONNX Runtime, yang bisa tertutup oleh build khusus CPU yang dibawa bundel lain (seperti transkripsi) di lingkungan AI bersama. Jika instal ulang dari UI tidak memulihkan GPU pada image yang lebih lama, lihat perbaikan manual di [issue #490](https://github.com/snapotter-hq/SnapOtter/issues/490).
+Jika alat AI berjalan di CPU padahal `--gpus all` dan NVIDIA Container Toolkit sudah diatur dengan benar, instal ulang bundel yang terdampak (misalnya Background Removal) dari **Settings → AI Features**. Penginstal memulihkan build GPU dari ONNX Runtime, yang jika tidak bisa tertutup oleh build khusus CPU yang terbawa oleh bundel lain (seperti transkripsi) di lingkungan AI bersama. Jika menginstal ulang dari UI tidak memulihkan GPU pada image yang lebih lama, lihat perbaikan manual di [issue #490](https://github.com/snapotter-hq/SnapOtter/issues/490).
+
+## Proxmox LXC {#proxmox-lxc}
+
+Penginstal Proxmox LXC dikelola di proyek [community-scripts](https://community-scripts.org), bukan di repositori ini. Penginstal ini tidak memakai default `admin` / `admin` dari contoh Docker. Proses instalasi membuat kata sandi acak sepanjang 20 karakter untuk pengguna `admin` dan menyimpannya di dalam kontainer. Buka shell di kontainer lalu jalankan:
+
+```bash
+cat ~/snapotter.creds
+```
+
+Nilai yang sama ada di `DEFAULT_PASSWORD` pada `/opt/snapotter_data/.env`. Variabel itu hanya mengisi akun saat pertama kali dijalankan, jadi jika Anda sudah mengganti kata sandi di aplikasi, isi file tersebut tidak lagi cocok.
 
 ## Kebutuhan Perangkat Keras {#hardware-requirements}
 
@@ -288,7 +298,7 @@ deploy:
       memory: 2G
 ```
 
-**Satu-satunya pengecualian yang berat di CPU adalah encoding ulang video.** Operasi stream-copy (potong, bisukan, remux kontainer) berlangsung instan, tetapi transcoding ke codec lain bergantung pada CPU. Klip 1080p / 45 detik yang di-encode ulang ke VP9 (WebM) memakan waktu sekitar **~40 dtk** pada CPU modern yang cepat, ~45 dtk pada Apple Silicon, ~80 dtk pada 4-core mobile yang lebih lama, dan **~130 dtk** pada server 4-core yang lebih lama. Jika beban kerja Anda banyak melibatkan video, prioritaskan jumlah core dan kecepatan clock CPU, atau naikkan batas `cpus:` kontainer, karena compose bawaan membatasi aplikasi pada 4 core secara default (8 pada compose GPU).
+**Satu-satunya pengecualian yang berat di CPU adalah encoding ulang video.** Operasi stream-copy (potong, bisukan, remux kontainer) berlangsung instan, tetapi transcoding ke codec lain bergantung pada CPU. Klip 1080p / 45 detik yang di-encode ulang ke VP9 (WebM) memakan waktu sekitar **~40 dtk** pada CPU modern yang cepat, ~45 dtk pada Apple Silicon, ~80 dtk pada 4-core mobile yang lebih lama, dan **~130 dtk** pada server 4-core yang lebih lama. Jika beban kerja Anda banyak melibatkan video, prioritaskan jumlah core dan kecepatan clock CPU, atau naikkan batas `cpus:` kontainer. Compose bawaan membatasi aplikasi pada 4 core secara default (8 pada compose GPU).
 
 ### Direkomendasikan (alat AI di CPU) {#recommended-ai-tools-on-cpu}
 
@@ -406,7 +416,7 @@ Lihat [daftar format lengkap](/id/guide/supported-formats) untuk detail setiap f
 
 - **Content-aware resize** crash pada gambar besar (>5 MP) karena keterbatasan pada binary caire. Berfungsi baik dengan gambar yang lebih kecil.
 - **Decode HEIF** memakan waktu 13-23 detik. HEIC (varian Apple) jauh lebih cepat, yaitu 0,3-0,9 detik.
-- **Upscale** mengalami timeout di CPU untuk gambar yang lebih dari kecil. GPU diperlukan untuk penggunaan praktis.
+- **Upscale** tanpa GPU memperkecil input yang melebihi batas CPU (4 MP secara default, lebih rendah pada faktor skala tinggi) sebelum di-upscale, dan berjalan jauh lebih lambat daripada di GPU. [`MAX_CPU_UPSCALE_MP`](/id/guide/configuration#processing-limits) menaikkan atau menghapus batas tersebut jika host memiliki RAM yang cukup.
 - Peningkatan wajah **CodeFormer** jauh lebih lambat daripada GFPGAN (53 dtk vs 2 dtk di GPU). GFPGAN direkomendasikan untuk sebagian besar kasus penggunaan.
 
 ### Instalasi bundel AI dengan beberapa replika {#ai-bundle-installs-with-several-replicas}
@@ -434,13 +444,13 @@ Stack Compose sudah me-mount `SnapOtter-workspace`.
 
 ### Bind mount vs. named volume {#bind-mounts-vs-named-volumes}
 
-**Named volume** (direkomendasikan) - Docker mengelola izin secara otomatis:
+**Named volume** (direkomendasikan): Docker mengelola izin secara otomatis:
 ```yaml
 volumes:
   - SnapOtter-data:/data
 ```
 
-**Bind mount** - Anda yang mengelola izin. Atur `PUID`/`PGID` agar sesuai dengan pengguna host Anda:
+**Bind mount**: Anda yang mengelola izin. Atur [`PUID`](/id/guide/configuration#env-puid)/[`PGID`](/id/guide/configuration#env-pgid) agar sesuai dengan pengguna host Anda:
 ```yaml
 volumes:
   - ./SnapOtter-data:/data
@@ -455,9 +465,9 @@ SnapOtter menulis ke dua lokasi saat runtime: `/data` (file pengguna, log, model
 
 Cara izin ditangani bergantung pada bagaimana kontainer dijalankan:
 
-**Default (dimulai sebagai root, turun ke `snapotter`)** - entrypoint dimulai sebagai root, memperbaiki kepemilikan volume yang di-mount, lalu turun ke pengguna `snapotter` tanpa hak istimewa melalui `gosu`. Named volume bekerja tanpa konfigurasi. Untuk bind mount, atur `PUID`/`PGID` ke pengguna host Anda (di atas) agar file yang ditulisnya dimiliki oleh Anda.
+**Default (dimulai sebagai root, turun ke `snapotter`)**: entrypoint dimulai sebagai root, memperbaiki kepemilikan volume yang di-mount, lalu turun ke pengguna `snapotter` tanpa hak istimewa melalui `gosu`. Named volume bekerja tanpa konfigurasi. Untuk bind mount, atur `PUID`/`PGID` ke pengguna host Anda (di atas) agar file yang ditulisnya dimiliki oleh Anda.
 
-**Kubernetes / OpenShift (non-root melalui `runAsUser`)** - dijalankan langsung sebagai pengguna non-root, kontainer tidak dapat melakukan chown pada volume sendiri, sehingga orkestrator harus membuatnya dapat ditulis. Atur `fsGroup`:
+**Kubernetes / OpenShift (non-root melalui `runAsUser`)**: dijalankan langsung sebagai pengguna non-root, kontainer tidak dapat melakukan chown pada volume sendiri, sehingga orkestrator harus membuatnya dapat ditulis. Atur `fsGroup`:
 
 ```yaml
 securityContext:
@@ -468,10 +478,10 @@ securityContext:
 
 Direktori yang dapat ditulis pada image dimiliki grup GID 0 dan dapat ditulis oleh grup, sehingga pod yang berjalan dengan **UID sembarang** plus grup suplementer root (default OpenShift) dapat menulis tanpa `chown`.
 
-**TrueNAS Scale (dan setup "UID asing" lainnya)** - TrueNAS menjalankan aplikasi sebagai pengguna non-root (sering `568:568`) dan me-mount dataset host yang dimiliki pengguna lain, sehingga baik entrypoint maupun `fsGroup` tidak dapat membuatnya dapat ditulis dengan sendirinya. Pilih salah satu:
+**TrueNAS Scale (dan setup "UID asing" lainnya)**: TrueNAS menjalankan aplikasi sebagai pengguna non-root (sering `568:568`) dan me-mount dataset host yang dimiliki pengguna lain, sehingga baik entrypoint maupun `fsGroup` tidak dapat membuatnya dapat ditulis dengan sendirinya. Pilih salah satu:
 
-- **Jalankan aplikasi sebagai root** (direkomendasikan) - biarkan pengguna aplikasi tidak diatur atau atur ke `0`, dan biarkan entrypoint default memperbaiki izin lalu turun ke `snapotter`.
-- **Jalankan sebagai UID `999`** - atur pengguna/grup aplikasi ke `999:999` (pengguna `snapotter` bawaan SnapOtter) agar sesuai dengan kepemilikan image.
+- **Jalankan aplikasi sebagai root** (direkomendasikan): biarkan pengguna aplikasi tidak diatur atau atur ke `0`, dan biarkan entrypoint default memperbaiki izin lalu turun ke `snapotter`.
+- **Jalankan sebagai UID `999`**: atur pengguna/grup aplikasi ke `999:999` (pengguna `snapotter` bawaan SnapOtter) agar sesuai dengan kepemilikan image.
 - **`chown` dataset host** ke UID yang digunakan kontainer, dari shell TrueNAS:
 
   ```bash
@@ -481,24 +491,69 @@ Direktori yang dapat ditulis pada image dimiliki grup GID 0 dan dapat ditulis ol
 
 Error startup menyebutkan UID yang tepat untuk digunakan, jadi cara tercepat adalah menjalankan aplikasi sekali, membaca pesannya, lalu `chown` (atau menyesuaikan pengguna) sesuai kebutuhan.
 
+### Podman dan SELinux {#podman-selinux}
+
+Langkah-langkah ini diuji dengan Podman 6.1 rootless dan podman-compose 1.6 di Fedora 45 dengan SELinux dalam mode enforcing.
+
+File Compose di dokumentasi ini berjalan apa adanya dengan `podman compose up -d` (atau `podman-compose up -d`). Tulis image beserta registry-nya, `docker.io/snapotter/snapotter:latest`, agar Podman tidak perlu me-resolve nama pendek.
+
+**Named volume** tidak memerlukan perubahan. Podman memberi label SELinux pada volume tersebut dengan sendirinya.
+
+**Bind mount** memerlukan `:Z` pada masing-masing. Tanpa itu, SELinux menghentikan kontainer menulis ke direktori, dan kontainer restart berulang sambil mencatat `mkdir: cannot create directory '/data/ai': Permission denied`. `:Z` melabeli ulang direktori hanya untuk kontainer ini. Gunakan huruf kecil `:z` sebagai gantinya jika kontainer lain harus berbagi direktori yang sama. Arahkan salah satunya hanya ke direktori yang dibuat khusus untuk SnapOtter, jangan pernah ke direktori home atau path sistem Anda, karena Podman mengubah label SELinux-nya.
+
+```yaml
+services:
+  snapotter:
+    image: docker.io/snapotter/snapotter:latest
+    container_name: SnapOtter
+    ports:
+      - "1349:1349"
+    volumes:
+      - ./data:/data:Z
+      - ./workspace:/tmp/workspace:Z
+    environment:
+      - DEFAULT_USERNAME=admin
+      - DEFAULT_PASSWORD=admin
+    restart: unless-stopped
+```
+
+**Kepemilikan file.** Podman rootless memetakan pengguna kontainer ke rentang ID subordinat milik Anda, sehingga file yang ditulis SnapOtter ke bind mount tampil di host dimiliki oleh angka yang tinggi seperti `525286`, bukan oleh Anda. Mengatur `PUID`/`PGID` saja tidak mengubahnya. Anda tetap dapat menampilkan atau menghapusnya melalui pemetaan yang sama:
+
+```bash
+podman unshare ls -l data
+podman unshare rm -rf data
+```
+
+Agar file dimiliki oleh pengguna Anda sendiri, petakan UID Anda ke dalam kontainer, biarkan entrypoint tetap dimulai sebagai root agar dapat menyiapkan volume, lalu teruskan ID Anda:
+
+```yaml
+    userns_mode: keep-id
+    user: "0:0"
+    environment:
+      - PUID=1000    # your UID (run: id -u)
+      - PGID=1000    # your GID (run: id -g)
+```
+
+Jika UID Anda bukan 1000 tetapi GID Anda 1000, `PGID` belum diterapkan ([#5392](https://github.com/snapotter-hq/SnapOtter/issues/5392)).
+
 ## Variabel Lingkungan {#environment-variables}
 
 | Variabel | Default | Deskripsi |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Aktifkan/nonaktifkan kewajiban login |
-| `DEFAULT_USERNAME` | `admin` | Username admin awal |
-| `DEFAULT_PASSWORD` | `admin` | Kata sandi admin awal (wajib diganti saat login pertama) |
-| `MAX_UPLOAD_SIZE_MB` | `0` (tanpa batas) | Batas unggah per file dalam MB. Image dikirim dengan `0`; build dari sumber dimulai dari 100 |
-| `MAX_BATCH_SIZE` | `0` (tanpa batas) | Maksimum file per permintaan batch. Image dikirim dengan `0`; build dari sumber dimulai dari 100 |
-| `RATE_LIMIT_PER_MIN` | `1000` | Permintaan API per menit per IP (atur 0 untuk menonaktifkan) |
-| `MAX_USERS` | `0` (tanpa batas) | Jumlah maksimum akun pengguna |
-| `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | Peer mana yang boleh menetapkan IP klien melalui `X-Forwarded-For`. Secara default hanya jaringan privat |
-| `PUID` | `999` | Jalankan sebagai UID ini (untuk izin bind mount) |
-| `PGID` | `999` | Jalankan sebagai GID ini (untuk izin bind mount) |
-| `LOG_LEVEL` | `info` | Tingkat detail log: fatal, error, warn, info, debug, trace |
-| `CONCURRENT_JOBS` | `0` (otomatis) | Maksimum job pemrosesan AI paralel |
-| `SESSION_DURATION_HOURS` | `168` | Masa berlaku sesi login (7 hari) |
-| `CORS_ORIGIN` | (kosong) | Origin yang diizinkan dipisahkan koma, atau kosong untuk same-origin |
+| [`AUTH_ENABLED`](/id/guide/configuration#env-auth-enabled) | `true` | Aktifkan/nonaktifkan kewajiban login |
+| [`DEFAULT_USERNAME`](/id/guide/configuration#env-default-username) | `admin` | Username admin awal |
+| [`DEFAULT_PASSWORD`](/id/guide/configuration#env-default-password) | `admin` | Kata sandi admin awal (wajib diganti saat login pertama) |
+| [`MAX_UPLOAD_SIZE_MB`](/id/guide/configuration#env-max-upload-size-mb) | `0` (tanpa batas) | Batas unggah per file dalam MB. Image dikirim dengan `0`; build dari sumber dimulai dari 100 |
+| [`MAX_BATCH_SIZE`](/id/guide/configuration#env-max-batch-size) | `0` (tanpa batas) | Maksimum file per permintaan batch. Image dikirim dengan `0`; build dari sumber dimulai dari 100 |
+| [`RATE_LIMIT_PER_MIN`](/id/guide/configuration#env-rate-limit-per-min) | `1000` | Permintaan API per menit per IP (atur 0 untuk menonaktifkan) |
+| [`MAX_USERS`](/id/guide/configuration#env-max-users) | `0` (tanpa batas) | Jumlah maksimum akun pengguna |
+| [`TRUST_PROXY`](/id/guide/configuration#env-trust-proxy) | `loopback,linklocal,uniquelocal` | Peer mana yang boleh menetapkan IP klien melalui `X-Forwarded-For`. Secara default hanya jaringan privat |
+| `PUID` | `999` | Jalankan sebagai UID ini (untuk izin bind mount). Memerlukan filesystem root yang dapat ditulis; lihat [panduan keamanan](/id/guide/security#why-read-only-is-not-set) |
+| `PGID` | `999` | Jalankan sebagai GID ini (untuk izin bind mount). Memerlukan filesystem root yang dapat ditulis; lihat [panduan keamanan](/id/guide/security#why-read-only-is-not-set) |
+| [`LOG_LEVEL`](/id/guide/configuration#env-log-level) | `info` | Tingkat detail log: fatal, error, warn, info, debug, trace |
+| [`CONCURRENT_JOBS`](/id/guide/configuration#env-concurrent-jobs) | `0` (otomatis) | Maksimum job pemrosesan AI paralel |
+| [`SESSION_DURATION_HOURS`](/id/guide/configuration#env-session-duration-hours) | `168` | Masa berlaku sesi login (7 hari) |
+| [`CORS_ORIGIN`](/id/guide/configuration#env-cors-origin) | (kosong) | Origin yang diizinkan dipisahkan koma, atau kosong untuk same-origin |
 
 ### Proxy keluar dan CA privat {#outbound-proxy-and-private-ca}
 
@@ -518,7 +573,9 @@ services:
       - ./company-ca.pem:/etc/snapotter/custom-ca.pem:ro
 ```
 
-Simpan kredensial proxy di luar file Compose (misalnya dalam file atau secret `.env` yang terlindungi). Jangan menonaktifkan verifikasi TLS: indeks OCR bertanda tangan mengautentikasi metadata rilis, sedangkan validasi TLS normal tetap melindungi transport dan setiap permintaan keluar lainnya.
+Simpan kredensial proxy di luar file Compose (misalnya dalam file atau secret `.env` yang dilindungi). Jangan menonaktifkan verifikasi TLS: indeks OCR bertanda tangan mengautentikasi metadata rilis, sedangkan validasi TLS normal tetap melindungi transport dan setiap permintaan keluar lainnya.
+
+Jika huggingface.co sendiri diblokir atau dibatasi lajunya dan bukan sekadar memerlukan proxy, arahkan unduhan AI ke mirror Hugging Face dengan `HF_ENDPOINT` (misalnya `HF_ENDPOINT: https://hf-mirror.com`). Lihat [Mengunduh melalui mirror](/id/api/ai#downloading-through-a-mirror).
 
 ## Health Check {#health-check}
 
@@ -578,7 +635,7 @@ server {
 
 ### Deployment di bawah subpath {#subpath}
 
-Untuk melayani `https://example.com/snapotter`, atur `BASE_PATH=/snapotter` di environment
+Untuk melayani `https://example.com/snapotter`, atur [`BASE_PATH=/snapotter`](/id/guide/configuration#env-base-path) di environment
 kontainer SnapOtter dan mulai ulang. File Compose CPU dan GPU resmi
 juga menerima `BASE_PATH` dari shell Anda atau file `.env` Compose. Image yang sama
 bekerja di path mana pun; tidak perlu rebuild frontend.
@@ -609,7 +666,7 @@ location /snapotter/ {
 Contoh ini mempertahankan prefiks. Proxy yang menghapus `/snapotter` sebelum
 meneruskan juga didukung. Health check internal tetap dapat menggunakan
 `/api/v1/health`. Untuk OIDC atau SAML, atur juga
-`EXTERNAL_URL=https://example.com/snapotter` dan perbarui URL callback identity provider agar menyertakan `/snapotter/api/auth/oidc/callback` atau
+[`EXTERNAL_URL=https://example.com/snapotter`](/id/guide/oidc#env-external-url) dan perbarui URL callback identity provider agar menyertakan `/snapotter/api/auth/oidc/callback` atau
 `/snapotter/api/auth/saml/callback` secara berurutan.
 
 Skrip API tetap bekerja tanpa perubahan: URL dalam respons API, seperti
@@ -719,7 +776,7 @@ Semantic-release menentukan versi dari riwayat commit. Tag Docker `latest` selal
 
 ## Analitik {#analytics}
 
-SnapOtter menyertakan analitik produk anonim (pola penggunaan alat, laporan error) untuk membantu menemukan bug dan meningkatkan fitur. Analitik ini aktif secara default. File, nama file, dan data pribadi Anda tidak pernah menjadi bagian darinya. SnapOtter bekerja normal dengan analitik dinonaktifkan.
+SnapOtter menyertakan analitik produk anonim (pola penggunaan alat, laporan error) untuk membantu menemukan bug dan meningkatkan fitur. Fitur ini aktif secara default, dan admin dapat mematikannya di Settings. File, nama file, dan data pribadi Anda tidak pernah menjadi bagian darinya. SnapOtter bekerja normal dengan analitik dinonaktifkan.
 
 ### Menonaktifkan analitik {#disabling-analytics}
 
@@ -745,4 +802,3 @@ services:
       args:
         SNAPOTTER_ANALYTICS: "off"
 ```
-

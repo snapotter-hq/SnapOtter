@@ -1,8 +1,12 @@
+import json
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 from sidecar_errors import build_error_envelope, describe_exception, redact  # noqa: E402
+
+VECTORS = os.path.join(HERE, "..", "..", "..", "tests", "fixtures", "redact", "redact-message-vectors.json")
 
 
 def test_redact_masks_paths_and_files():
@@ -28,6 +32,29 @@ def test_redact_masks_the_formats_the_node_redactor_masks():
     assert redact("cannot read song.wma") == "cannot read <file>"
     assert redact("cannot read dump.jxl") == "cannot read <file>"
     assert redact("torch 2.2.0 ok") == "torch 2.2.0 ok"
+
+
+def test_redact_matches_the_node_vectors():
+    # The same vectors run in tests/unit/shared/redact-message-vectors.test.ts,
+    # so the two redactors cannot drift apart without a failing test.
+    with open(VECTORS, encoding="utf-8") as fh:
+        vectors = json.load(fh)
+    mismatches = [
+        (v["input"], redact(v["input"]), v["expected"])
+        for v in vectors
+        if redact(v["input"]) != v["expected"]
+    ]
+    assert not mismatches, mismatches[:3]
+
+
+def test_redact_renders_booleans_like_the_node_redactor():
+    assert redact(False) == "false"
+    assert redact(True) == "true"
+
+
+def test_redact_masks_a_spaced_path_in_full():
+    assert redact("open /Volumes/My Passport/vacation photo.jpg failed") == "open <path> failed"
+    assert redact("open \\\\fileserver\\media\\My Photo.jpg failed") == "open <path> failed"
 
 
 def test_envelope_shape_and_frames():
@@ -70,6 +97,9 @@ if __name__ == "__main__":
     test_redact_masks_paths_and_files()
     test_redact_masks_every_root_the_node_redactor_masks()
     test_redact_masks_the_formats_the_node_redactor_masks()
+    test_redact_matches_the_node_vectors()
+    test_redact_masks_a_spaced_path_in_full()
+    test_redact_renders_booleans_like_the_node_redactor()
     test_envelope_shape_and_frames()
     test_envelope_falls_back_to_exception_type_when_message_is_empty()
     test_lookup_errors_keep_their_type_in_the_message()

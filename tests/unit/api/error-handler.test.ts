@@ -1,4 +1,4 @@
-import type { Readable } from "node:stream";
+import { type Readable, Writable } from "node:stream";
 import {
   PIXEL_LIMIT_IMAGE_MESSAGE,
   pixelLimitImageError,
@@ -516,6 +516,62 @@ describe("an unhandled error on a SCIM route (#2230)", () => {
   });
 });
 
+// #4348: when a hook or handler sends and then resolves undefined (the bug
+// class fixed in #4657), Fastify sends a second time while the async onSend
+// hooks run. That second writeHead throws ERR_HTTP_HEADERS_SENT and lands in
+// the error handler after the client already has its response. The handler
+// must log it once and not try to answer again.
+describe("an error reaching the handler after the reply went out (#4348)", () => {
+  async function appSendingTwice() {
+    const lines: Array<{ msg?: string; err?: { code?: string } }> = [];
+    const sink = new Writable({
+      write(chunk, _encoding, callback) {
+        for (const line of String(chunk).split("\n")) {
+          if (line.trim()) lines.push(JSON.parse(line));
+        }
+        callback();
+      },
+    });
+    const app = Fastify({ logger: { level: "warn", stream: sink } });
+    registerErrorHandler(app);
+    // Stands in for the app's slower onSend hooks (tool-access awaits the
+    // audit helper), which keep the first send in flight past the handler.
+    app.addHook("onSend", async (_request, _reply, payload) => {
+      await new Promise((resolve) => setImmediate(resolve));
+      return payload;
+    });
+    app.addHook("preHandler", async (_request, reply) => {
+      reply.status(403).send({ error: "Insufficient permissions" });
+    });
+    app.get("/teams", async () => ({ teams: [] }));
+    await registerScimRoutes(app);
+    await app.ready();
+    return { app, lines };
+  }
+
+  it.each([
+    ["the app's handler", "/teams"],
+    ["the SCIM handler", "/api/v1/scim/v2/ServiceProviderConfig"],
+  ])("%s logs the late error once and does not send again", async (_label, url) => {
+    const { app, lines } = await appSendingTwice();
+    try {
+      const res = await app.inject({ method: "GET", url });
+      expect(res.statusCode).toBe(403);
+      expect(JSON.parse(res.body)).toMatchObject({ error: "Insufficient permissions" });
+
+      await vi.waitFor(() => {
+        expect(lines.filter((line) => line.err?.code === "ERR_HTTP_HEADERS_SENT")).toHaveLength(1);
+      });
+      expect(lines.filter((line) => line.msg === "Unhandled request error")).toHaveLength(1);
+      expect(reportError).toHaveBeenCalledTimes(1);
+      expect(reportError.mock.calls[0]?.[0]).toMatchObject({ code: "ERR_HTTP_HEADERS_SENT" });
+      expect(lines.filter((line) => line.err?.code === "FST_ERR_REP_ALREADY_SENT")).toEqual([]);
+    } finally {
+      await app.close();
+    }
+  });
+});
+
 describe("upstream ECONNRESET vs client abort in logAndReportRequestError (#3697)", () => {
   it("classifies an upstream ECONNRESET thrown while request.raw is open as operational", async () => {
     const upstreamReset = Object.assign(new Error("read ECONNRESET"), {
@@ -579,5 +635,46 @@ describe("upstream ECONNRESET vs client abort in logAndReportRequestError (#3697
     };
     expect(logAndReportRequestError(strippedWorkerErr, openReq as never)).toBe(500);
     expect(classifyError(strippedWorkerErr, "http")).toBe("expected");
+  });
+});
+
+describe("registerErrorHandler client disconnects (#5363)", () => {
+  it("drops an AbortError quietly once the client has hung up", async () => {
+    const { request: httpRequest } = await import("node:http");
+    const app = Fastify({ logger: false });
+    registerErrorHandler(app);
+    let settled!: () => void;
+    const errorHandled = new Promise<void>((resolve) => {
+      settled = resolve;
+    });
+    app.addHook("onError", async () => settled());
+    const handlerStarted = new Promise<void>((started) => {
+      app.post("/gone", async (_request, reply) => {
+        started();
+        await new Promise<void>((closed) => reply.raw.once("close", () => closed()));
+        throw new DOMException("This operation was aborted", "AbortError");
+      });
+    });
+    await app.listen({ port: 0, host: "127.0.0.1" });
+    const req = httpRequest({
+      port: (app.server.address() as { port: number }).port,
+      host: "127.0.0.1",
+      method: "POST",
+      path: "/gone",
+      headers: { "content-type": "text/plain" },
+    });
+    req.on("error", () => {});
+    req.end("body");
+    await handlerStarted;
+    req.destroy();
+    await errorHandled;
+    await app.close();
+    expect(reportError).not.toHaveBeenCalled();
+  });
+
+  it("still answers an AbortError with a 500 while the client is connected", async () => {
+    const app = await appThrowing(() => new DOMException("aborted", "AbortError") as Error);
+    const res = await app.inject({ method: "GET", url: "/boom" });
+    expect(res.statusCode).toBe(500);
   });
 });

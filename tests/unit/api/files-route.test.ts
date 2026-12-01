@@ -9,6 +9,7 @@ import { resolve } from "node:path";
 import { Readable } from "node:stream";
 import { gzipSync } from "node:zlib";
 import { IMAGE_EXT_TO_MIME } from "@snapotter/shared";
+import sharp from "sharp";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 // ── Mocks ───────────────────────────────────────────────────────────────
@@ -317,6 +318,7 @@ describe("files route logic", () => {
       expect(getContentType("opus")).toBe("audio/opus");
       expect(getContentType("wma")).toBe("audio/x-ms-wma");
       expect(getContentType("aiff")).toBe("audio/aiff");
+      expect(getContentType("aif")).toBe("audio/aiff");
       expect(getContentType("amr")).toBe("audio/amr");
       expect(getContentType("ac3")).toBe("audio/ac3");
     });
@@ -1566,6 +1568,7 @@ describe("files route logic", () => {
       expect(overCapReply.statusCode).toBe(400);
       expect(overCapReply.payload).toEqual({
         error: "SVG exceeds maximum element count of 5000",
+        code: "SVG_TOO_LARGE",
       });
       expect(mocks.deletePrefix).toHaveBeenCalledTimes(1);
 
@@ -1585,6 +1588,38 @@ describe("files route logic", () => {
       expect(faultReply.payload).toEqual({ error: "Internal server error" });
       expect(mocks.reportError).toHaveBeenCalledTimes(1);
       expect(mocks.deletePrefix).toHaveBeenCalledTimes(1);
+    });
+
+    it("skips decompressSvgz for a comment-padded SVG disguised as .apng and still strips the script (#3910)", async () => {
+      const commentPaddedDirtySvg = Buffer.from(
+        `<!-- ${"x".repeat(4500)} --><svg xmlns="http://www.w3.org/2000/svg" width="25" height="25"><script>alert(1)</script><rect width="25" height="25" fill="red"/></svg>`,
+        "utf-8",
+      );
+      const dirtySvgz = gzipSync(
+        Buffer.from(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="25" height="25"><script>alert(1)</script><rect width="25" height="25"/></svg>',
+          "utf-8",
+        ),
+      );
+
+      mocks.decompressSvgz.mockClear();
+      const paddedReply = makeReply();
+      await uploadHandler(
+        makeRequest([filePart("padded.apng", commentPaddedDirtySvg)]),
+        paddedReply,
+      );
+      expect(paddedReply.statusCode).toBe(200);
+      expect(mocks.decompressSvgz).not.toHaveBeenCalled();
+      const storedXml = (mocks.putObject.mock.calls[0] as unknown as [string, Buffer])[1].toString(
+        "utf-8",
+      );
+      expect(storedXml).toContain("<svg");
+      expect(storedXml).not.toContain("<script");
+
+      // Control: a real .svgz upload does reach decompressSvgz, so the assertion above is not vacuous
+      vi.clearAllMocks();
+      await uploadHandler(makeRequest([filePart("icon.svgz", dirtySvgz)]), makeReply());
+      expect(mocks.decompressSvgz).toHaveBeenCalledTimes(1);
     });
 
     it("rethrows DecoderOutOfMemoryError after discarding earlier parts when decompressSvgz or sanitizeSvg throws V8 RangeError on POST /api/v1/upload (#3910)", async () => {
@@ -1620,15 +1655,6 @@ describe("files route logic", () => {
             }),
           "icon.svg",
           cleanSvg,
-        ],
-        [
-          "decompressSvgz on disguised .apng SVG",
-          () =>
-            mocks.decompressSvgz.mockImplementationOnce(() => {
-              throw oom();
-            }),
-          "padded.apng",
-          commentPaddedSvg,
         ],
         [
           "sanitizeSvg on disguised .apng SVG",
@@ -1860,6 +1886,77 @@ describe("files route logic", () => {
       expect(reply.statusCode).toBe(200);
       expect(reply.headers["X-Original-Width"]).toBe("1");
       expect(reply.headers["X-Original-Height"]).toBe("1");
+    });
+
+    // Every tool auto-orients its input first, so the preview has to report and
+    // render the upright image, not the stored pixel grid (#5135).
+    function solidImage(width: number, height: number) {
+      return sharp({ create: { width, height, channels: 3, background: "red" } });
+    }
+
+    async function runPreview(filename: string, bytes: Buffer) {
+      const req = {
+        log: { warn: vi.fn(), error: vi.fn() },
+        file: async () => ({ filename, toBuffer: async () => bytes }),
+      };
+      const reply = makePreviewReply();
+      await previewHandler(req, reply);
+      return reply;
+    }
+
+    it("reports and renders an EXIF-rotated TIFF upright (#5135)", async () => {
+      const tiff = await solidImage(60, 40).withMetadata({ orientation: 6 }).tiff().toBuffer();
+
+      const reply = await runPreview("portrait.tiff", tiff);
+
+      expect(reply.statusCode).toBe(200);
+      expect(reply.headers["X-Original-Width"]).toBe("40");
+      expect(reply.headers["X-Original-Height"]).toBe("60");
+      const preview = await sharp(reply.payload as Buffer).metadata();
+      expect([preview.width, preview.height]).toEqual([40, 60]);
+    });
+
+    it("keeps an unrotated TIFF's stored dimensions (#5135)", async () => {
+      const tiff = await solidImage(60, 40).tiff().toBuffer();
+
+      const reply = await runPreview("landscape.tiff", tiff);
+
+      expect(reply.headers["X-Original-Width"]).toBe("60");
+      expect(reply.headers["X-Original-Height"]).toBe("40");
+    });
+
+    it("turns ExifTool's sensor-grid RAW dimensions to match the upright decode (#5135)", async () => {
+      const rafMagic = Buffer.from("FUJIFILMCCD-RAW 0201", "ascii");
+      mocks.decodeToSharpCompat.mockResolvedValueOnce(await solidImage(40, 60).png().toBuffer());
+      mocks.readImageDimensions.mockResolvedValueOnce({ width: 6000, height: 4000 });
+
+      const reply = await runPreview("DSCF0001.RAF", rafMagic);
+
+      expect(reply.statusCode).toBe(200);
+      expect(reply.headers["X-Original-Width"]).toBe("4000");
+      expect(reply.headers["X-Original-Height"]).toBe("6000");
+    });
+
+    it("keeps ExifTool's RAW dimensions when the decode has the same aspect (#5135)", async () => {
+      const rafMagic = Buffer.from("FUJIFILMCCD-RAW 0201", "ascii");
+      mocks.decodeToSharpCompat.mockResolvedValueOnce(await solidImage(60, 40).png().toBuffer());
+      mocks.readImageDimensions.mockResolvedValueOnce({ width: 6000, height: 4000 });
+
+      const reply = await runPreview("DSCF0001.RAF", rafMagic);
+
+      expect(reply.headers["X-Original-Width"]).toBe("6000");
+      expect(reply.headers["X-Original-Height"]).toBe("4000");
+    });
+
+    it("does not turn a HEIC decode that libheif already rotated (#5135)", async () => {
+      const heic = readFileSync(resolve(process.cwd(), "tests/fixtures/image/formats/sample.heic"));
+      mocks.decodeHeic.mockResolvedValueOnce(await solidImage(40, 60).png().toBuffer());
+
+      const reply = await runPreview("portrait.heic", heic);
+
+      expect(reply.statusCode).toBe(200);
+      expect(reply.headers["X-Original-Width"]).toBe("40");
+      expect(reply.headers["X-Original-Height"]).toBe("60");
     });
 
     it("answers 503 ENGINE_UNAVAILABLE when decodeToSharpCompat throws DecoderUnavailableError on a TIFF-headed RAW (CR2) whose header Sharp reads (#2801)", async () => {

@@ -1,5 +1,5 @@
 import { TOOLS } from "@snapotter/shared";
-import { expect, openSettings, test, uploadTestImage } from "./helpers";
+import { expect, mockAllAiFeaturesInstalled, openSettings, test, uploadTestImage } from "./helpers";
 
 // Tool routes are section-prefixed at runtime (/<section>/<toolId>); resolve the
 // real route from the shared catalog rather than the bare id.
@@ -86,23 +86,27 @@ test.describe("Login Page", () => {
     await expect(page).toHaveURL("/");
   });
 
-  test("tab order is username -> password -> login button", async ({ page }) => {
+  test("tab order is username -> password -> forgot password -> login button", async ({ page }) => {
     await page.goto("/login");
 
     // Focus the username field first
     await page.getByLabel("Username").focus();
     await expect(page.getByLabel("Username")).toBeFocused();
 
-    // Tab to password
+    // Username goes straight to Password. The Forgot password button is still a tab stop, but it
+    // follows the Password input in the DOM so password managers and keyboard users aren't detoured.
     await page.keyboard.press("Tab");
     await expect(page.getByLabel("Password")).toBeFocused();
+
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: /forgot password/i })).toBeFocused();
 
     // Fill both fields so login button becomes enabled
     await page.getByLabel("Username").fill("admin");
     await page.getByLabel("Password").fill("admin");
 
-    // Focus password again, then Tab to login button
-    await page.getByLabel("Password").focus();
+    // From Forgot password, Tab reaches the login button
+    await page.getByRole("button", { name: /forgot password/i }).focus();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: /login/i })).toBeFocused();
   });
@@ -333,6 +337,10 @@ const NO_DROPZONE_TOOLS = [
 ];
 
 test.describe("Tool Page - Common Structure (Dropzone Tools)", () => {
+  test.beforeEach(async ({ page }) => {
+    await mockAllAiFeaturesInstalled(page);
+  });
+
   for (const tool of DROPZONE_TOOLS) {
     test(`${tool.name} (/${tool.id}) shows tool name and dropzone`, async ({
       loggedInPage: page,

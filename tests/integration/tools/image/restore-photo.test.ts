@@ -8,6 +8,7 @@
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcomeOrSkip } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -37,7 +38,7 @@ afterAll(async () => {
 describe("Restore Photo", () => {
   // ── Processing (AI-dependent) ────────────────────────────────────
 
-  it("route exists and responds to POST", async () => {
+  it("route exists and responds to POST", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       { name: "settings", content: JSON.stringify({}) },
@@ -53,10 +54,10 @@ describe("Restore Photo", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [202, 501], context);
   }, 60_000);
 
-  it("accepts default settings", async () => {
+  it("accepts default settings", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       { name: "settings", content: JSON.stringify({}) },
@@ -72,7 +73,7 @@ describe("Restore Photo", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [202, 501], context);
 
     if (res.statusCode === 202) {
       const result = JSON.parse(res.body);
@@ -86,7 +87,7 @@ describe("Restore Photo", () => {
     }
   }, 60_000);
 
-  it("accepts all features enabled", async () => {
+  it("accepts all features enabled", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -110,10 +111,10 @@ describe("Restore Photo", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [202, 501], context);
   }, 60_000);
 
-  it("accepts colorize with custom strength", async () => {
+  it("accepts colorize with custom strength", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -136,10 +137,10 @@ describe("Restore Photo", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [202, 501], context);
   }, 60_000);
 
-  it("accepts all features disabled", async () => {
+  it("accepts all features disabled", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -162,10 +163,10 @@ describe("Restore Photo", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [202, 501], context);
   }, 60_000);
 
-  it("processes JPEG input", async () => {
+  it("processes JPEG input", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "photo.jpg", contentType: "image/jpeg", content: JPG },
       { name: "settings", content: JSON.stringify({}) },
@@ -181,10 +182,10 @@ describe("Restore Photo", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [202, 501], context);
   }, 60_000);
 
-  it("handles HEIC input", { timeout: 120_000 }, async () => {
+  it("handles HEIC input", { timeout: 120_000 }, async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "photo.heic", contentType: "image/heic", content: HEIC },
       { name: "settings", content: JSON.stringify({}) },
@@ -200,10 +201,10 @@ describe("Restore Photo", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [202, 501], context);
   });
 
-  it("handles 1x1 pixel input", async () => {
+  it("handles 1x1 pixel input", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "tiny.png", contentType: "image/png", content: TINY },
       { name: "settings", content: JSON.stringify({}) },
@@ -219,12 +220,12 @@ describe("Restore Photo", () => {
       body,
     });
 
-    expect([202, 422, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [202, 422, 501], context);
   }, 60_000);
 
   // ── Validation (always testable) ─────────────────────────────────
 
-  it("rejects requests without a file", async () => {
+  it("rejects requests without a file", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "settings", content: JSON.stringify({}) },
     ]);
@@ -239,14 +240,14 @@ describe("Restore Photo", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [400, 501], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/no image/i);
     }
   });
 
-  it("rejects invalid settings JSON", async () => {
+  it("rejects invalid settings JSON", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       { name: "settings", content: "{{invalid json" },
@@ -262,14 +263,14 @@ describe("Restore Photo", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [400, 501], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/json/i);
     }
   });
 
-  it("rejects colorizeStrength out of range", async () => {
+  it("rejects colorizeStrength out of range", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -288,14 +289,14 @@ describe("Restore Photo", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [400, 501], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);
     }
   });
 
-  it("rejects fidelity out of range", async () => {
+  it("rejects fidelity out of range", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -314,14 +315,14 @@ describe("Restore Photo", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [400, 501], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);
     }
   });
 
-  it("rejects denoiseStrength out of range", async () => {
+  it("rejects denoiseStrength out of range", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -340,7 +341,7 @@ describe("Restore Photo", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [400, 501], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);
@@ -363,7 +364,7 @@ describe("Restore Photo", () => {
     expect(res.statusCode).toBe(401);
   });
 
-  it("ignores old mode field gracefully", async () => {
+  it("ignores old mode field gracefully", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -382,6 +383,6 @@ describe("Restore Photo", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [202, 501], context);
   }, 60_000);
 });

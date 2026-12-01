@@ -1,4 +1,4 @@
-import type { FeatureBundleState, TranslationKeys } from "@snapotter/shared";
+import type { FeatureBundleState, Tool, TranslationKeys } from "@snapotter/shared";
 import {
   AlertTriangle,
   Clock,
@@ -8,13 +8,17 @@ import {
   RotateCcw,
   Trash2,
   Upload,
+  X,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Link } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
 import { apiGet, failedAnswerMessage, formatHeaders, userErrorMessage } from "@/lib/api";
 import { appUrl } from "@/lib/app-url";
 import { bundleDescription, bundleName } from "@/lib/bundle-i18n";
+import { readyToolsForBundle } from "@/lib/bundle-install-handoff";
 import { format, formatFileSize } from "@/lib/format";
+import { getToolName } from "@/lib/tool-i18n";
 import { useFeaturesStore } from "@/stores/features-store";
 
 export function formatTimeRemaining(ms: number, t: TranslationKeys, locale: string): string {
@@ -37,7 +41,7 @@ export function formatTimeRemaining(ms: number, t: TranslationKeys, locale: stri
   return format(t.features.minutesLeft, { mins });
 }
 
-export function AiFeaturesSection() {
+export function AiFeaturesSection({ onNavigate }: { onNavigate?: () => void } = {}) {
   const { t } = useTranslation();
   const {
     bundles,
@@ -46,10 +50,12 @@ export function AiFeaturesSection() {
     installing,
     errors,
     queued,
+    canceling,
     installAllActive,
     startTimes,
     installBundle,
     uninstallBundle,
+    cancelInstall,
     reinstallBundle,
     installAll,
     resetEnvironment,
@@ -118,9 +124,13 @@ export function AiFeaturesSection() {
             onInstall={() => installBundle(bundle.id)}
             onUninstall={() => uninstallBundle(bundle.id)}
             onReinstall={() => reinstallBundle(bundle.id)}
+            onCancel={() => cancelInstall(bundle.id)}
             isInstalling={!!installing[bundle.id]}
             isQueued={queued.includes(bundle.id)}
+            isCanceling={canceling.includes(bundle.id)}
             startTime={startTimes[bundle.id] ?? null}
+            readyTools={readyToolsForBundle(bundle.id, bundles)}
+            onNavigate={onNavigate}
           />
         ))}
       </div>
@@ -439,9 +449,13 @@ function BundleCard({
   onInstall,
   onUninstall,
   onReinstall,
+  onCancel,
   isInstalling,
   isQueued,
+  isCanceling,
   startTime,
+  readyTools,
+  onNavigate,
 }: {
   bundle: FeatureBundleState;
   progress: BundleProgress | null;
@@ -449,9 +463,13 @@ function BundleCard({
   onInstall: () => void;
   onUninstall: () => void;
   onReinstall: () => void;
+  onCancel: () => void;
   isInstalling: boolean;
   isQueued: boolean;
+  isCanceling: boolean;
   startTime: number | null;
+  readyTools: Tool[];
+  onNavigate?: () => void;
 }) {
   const { t, locale } = useTranslation();
   const [confirming, setConfirming] = useState(false);
@@ -464,6 +482,7 @@ function BundleCard({
   );
   const [now, setNow] = useState(Date.now());
   const status = isQueued ? "queued" : isInstalling ? "installing" : bundle.status;
+  const cancelable = status === "queued" || status === "installing";
 
   useEffect(() => {
     if (!isInstalling) return;
@@ -623,6 +642,21 @@ function BundleCard({
               {t.settings.aiFeatures.installing}
             </button>
           )}
+          {cancelable && (
+            <button
+              type="button"
+              onClick={onCancel}
+              disabled={isCanceling}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-sm text-muted-foreground hover:bg-muted transition-colors disabled:opacity-50"
+            >
+              {isCanceling ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              {t.common.cancel}
+            </button>
+          )}
           {(status === "error" || displayedError) &&
             !isInstalling &&
             !isQueued &&
@@ -638,6 +672,9 @@ function BundleCard({
             )}
         </div>
       </div>
+      {status === "installed" && readyTools.length > 0 && (
+        <ReadyToolLinks tools={readyTools} onNavigate={onNavigate} />
+      )}
       {status === "installing" && progress && (
         <div className="mt-3 space-y-1.5">
           <div className="h-1.5 bg-muted rounded-full overflow-hidden">
@@ -655,5 +692,28 @@ function BundleCard({
         </div>
       )}
     </div>
+  );
+}
+
+const READY_TOOLS_SHOWN = 3;
+
+function ReadyToolLinks({ tools, onNavigate }: { tools: Tool[]; onNavigate?: () => void }) {
+  const { t } = useTranslation();
+  const hidden = tools.length - READY_TOOLS_SHOWN;
+  return (
+    <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+      <span>{t.settings.aiFeatures.readyTools}</span>
+      {tools.slice(0, READY_TOOLS_SHOWN).map((tool) => (
+        <Link
+          key={tool.id}
+          to={tool.route}
+          onClick={onNavigate}
+          className="font-medium text-foreground underline underline-offset-2 hover:text-primary"
+        >
+          {getToolName(t, tool.id, tool.name)}
+        </Link>
+      ))}
+      {hidden > 0 && <span>{format(t.toolPage.andMore, { count: hidden })}</span>}
+    </p>
   );
 }

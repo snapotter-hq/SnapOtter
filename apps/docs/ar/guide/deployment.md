@@ -1,8 +1,8 @@
 ---
 description: "انشر SnapOtter في بيئة الإنتاج باستخدام Docker. متطلبات العتاد، وإعداد GPU، وإعدادات الوكيل العكسي لكل من Nginx وTraefik وCloudflare."
-i18n_source_hash: 524ec02adde3
+i18n_source_hash: b4fd8a101a4c
 i18n_provenance: machine
-i18n_output_hash: 8f6a0286441e
+i18n_output_hash: 6124ae723888
 i18n_hash_version: 2
 ---
 
@@ -251,6 +251,16 @@ docker logs SnapOtter 2>&1 | head -20
 
 إذا كانت أدوات الذكاء الاصطناعي تعمل على CPU رغم إعداد `--gpus all` وNVIDIA Container Toolkit بشكل صحيح، فأعد تثبيت الحزمة المتأثرة (مثل إزالة الخلفية) من **الإعدادات ← ميزات الذكاء الاصطناعي**. يستعيد المثبّت إصدار GPU من ONNX Runtime، الذي قد يحجبه إصدار CPU فقط جلبته حزمة أخرى (مثل النسخ الصوتي) في بيئة الذكاء الاصطناعي المشتركة. إذا لم تستعد إعادة التثبيت من الواجهة GPU على صورة أقدم، فراجع الإصلاح اليدوي في [المشكلة #490](https://github.com/snapotter-hq/SnapOtter/issues/490).
 
+## Proxmox LXC {#proxmox-lxc}
+
+يُصان مثبّت Proxmox LXC ضمن مشروع [community-scripts](https://community-scripts.org) وليس في هذا المستودع. وهو لا يستخدم القيمتين الافتراضيتين `admin` / `admin` من أمثلة Docker. يولّد التثبيت كلمة مرور عشوائية من 20 حرفًا للمستخدم `admin` ويحفظها داخل الحاوية. افتح صدفة داخل الحاوية وشغّل:
+
+```bash
+cat ~/snapotter.creds
+```
+
+توجد القيمة نفسها في `DEFAULT_PASSWORD` داخل `/opt/snapotter_data/.env`. هذا المتغير لا يُنشئ الحساب إلا عند أول تشغيل، فإذا غيّرت كلمة المرور في التطبيق منذ ذلك الحين، فلن يطابقها الملف بعد الآن.
+
 ## متطلبات العتاد {#hardware-requirements}
 
 تأتي هذه الأرقام من اختبارات أداء على مجموعة متنوعة من الأنظمة، من محطة عمل amd64 حديثة بمعالج رسومي NVIDIA RTX 4070 وصولًا إلى Raspberry Pi، مع تشغيل كامل كتالوج الأدوات على كل منها وتغيير حدود موارد Docker لإيجاد الحد الأدنى الفعلي.
@@ -265,7 +275,7 @@ docker logs SnapOtter 2>&1 | head -20
 | الموصى به | الوسائط الخمس كلها بما فيها الفيديو وPDF وحزم الذكاء الاصطناعي القياسية على CPU؛ دفعات؛ عدة مستخدمين | 4 أنوية | 4 GB (8 GB للطلاء الداخلي عالي الجودة) | لا يوجد | ~25 GB |
 | الكامل | كل شيء بالسرعة القصوى بما فيه الذكاء الاصطناعي على GPU؛ دفعات كبيرة؛ مستخدمون كثر | 6-8 أنوية | 8 GB | NVIDIA بذاكرة VRAM 8 GB أو أكثر (12 GB مريحة) | ~35 GB |
 
-**البنية: 64 بت فقط** (`linux/amd64` أو `linux/arm64`). يعمل SnapOtter أصليًا على خوادم Intel/AMD وأجهزة Mac بمعالج Apple Silicon ولوحات ARM بـ 64 بت بما فيها **Raspberry Pi 4 و5** (4-8 GB). وهو **لا** يعمل على ARM بـ 32 بت (`armv7`/`armhf`) لأنه لا تُبنى صورة له، ولا على اللوحات من فئة 512 MB مثل Pi Zero، فهي دون الحد الأدنى للذاكرة (انظر أدناه).
+**البنية: 64 بت فقط** (`linux/amd64` أو `linux/arm64`). يعمل SnapOtter أصليًا على خوادم Intel/AMD وأجهزة Mac بمعالج Apple Silicon ولوحات ARM بـ 64 بت بما فيها **Raspberry Pi 4 و5** (4-8 GB). وهو **لا** يعمل على ARM بـ 32 بت (`armv7`/`armhf`؛ لا تُبنى صورة له)، ولا على اللوحات من فئة 512 MB مثل Pi Zero، فهي دون الحد الأدنى للذاكرة (انظر أدناه).
 
 ### الحد الأدنى (أدوات الصور والملفات وPDF الخفيفة؛ بدون ذكاء اصطناعي) {#minimum-image-files-and-light-pdf-tools-no-ai}
 
@@ -406,7 +416,7 @@ deploy:
 
 - **تغيير الحجم الواعي بالمحتوى** يتعطل مع الصور الكبيرة (>5 MP) بسبب قيد في الملف الثنائي caire. يعمل جيدًا مع الصور الأصغر.
 - **فك ترميز HEIF** يستغرق 13-23 ثانية. أما HEIC (صيغة Apple) فأسرع بكثير: 0.3-0.9 ثانية.
-- **التكبير** تنتهي مهلته على CPU لأي صورة تتجاوز الصور الصغيرة. يلزم GPU للاستخدام العملي.
+- **التكبير** من دون GPU يصغّر الصورة المدخلة التي تتجاوز سقف CPU (4 MP افتراضيًا، وأقل مع معاملات التكبير العالية) قبل تكبيرها، ويعمل أبطأ بكثير مما هو عليه على GPU. يرفع [`MAX_CPU_UPSCALE_MP`](/ar/guide/configuration#processing-limits) هذا السقف أو يزيله إذا كان لدى المضيف ذاكرة RAM كافية لذلك.
 - **تحسين الوجوه بـ CodeFormer** أبطأ بكثير من GFPGAN (53 ثانية مقابل 2 ثانية على GPU). يوصى بـ GFPGAN لمعظم حالات الاستخدام.
 
 ### تثبيت حزم الذكاء الاصطناعي مع عدة نسخ متماثلة {#ai-bundle-installs-with-several-replicas}
@@ -440,7 +450,7 @@ volumes:
   - SnapOtter-data:/data
 ```
 
-**نقاط الربط (Bind mounts)**: أنت تدير الأذونات. اضبط `PUID`/`PGID` لتطابق مستخدم المضيف لديك:
+**نقاط الربط (Bind mounts)**: أنت تدير الأذونات. اضبط [`PUID`](/ar/guide/configuration#env-puid)/[`PGID`](/ar/guide/configuration#env-pgid) لتطابق مستخدم المضيف لديك:
 ```yaml
 volumes:
   - ./SnapOtter-data:/data
@@ -481,24 +491,69 @@ securityContext:
 
 يسمّي خطأ بدء التشغيل الـ UID المطلوب بدقة، لذا فأسرع طريق هو تشغيل التطبيق مرة واحدة، وقراءة الرسالة، ثم `chown` (أو تعديل المستخدم) وفقًا لذلك.
 
+### Podman وSELinux {#podman-selinux}
+
+اختُبرت هذه الخطوات مع Podman 6.1 بلا صلاحيات root وpodman-compose 1.6 على Fedora 45 مع SELinux في وضع enforcing.
+
+تعمل ملفات Compose في هذا التوثيق كما هي مع `podman compose up -d` (أو `podman-compose up -d`). اكتب الصورة مع السجل الخاص بها، `docker.io/snapotter/snapotter:latest`، حتى لا يضطر Podman إلى حلّ اسم مختصر.
+
+**وحدات التخزين المسماة** لا تحتاج إلى أي تغيير. يضع Podman عليها وسوم SELinux بنفسه.
+
+**نقاط الربط (Bind mounts)** تحتاج إلى `:Z` على كل واحدة منها. من دونه يمنع SELinux الحاوية من الكتابة في الدليل، فتُعاد تشغيلها في حلقة متكررة وتسجّل `mkdir: cannot create directory '/data/ai': Permission denied`. يعيد `:Z` وسم الدليل لهذه الحاوية وحدها. استخدم `:z` بحرف صغير بدلًا منه إذا كان على حاوية أخرى مشاركة الدليل نفسه. وجّه أيًّا منهما إلى دليل أُنشئ لـ SnapOtter فقط، لا إلى دليلك الرئيسي ولا إلى مسار نظام، لأن Podman يغيّر وسم SELinux الخاص به.
+
+```yaml
+services:
+  snapotter:
+    image: docker.io/snapotter/snapotter:latest
+    container_name: SnapOtter
+    ports:
+      - "1349:1349"
+    volumes:
+      - ./data:/data:Z
+      - ./workspace:/tmp/workspace:Z
+    environment:
+      - DEFAULT_USERNAME=admin
+      - DEFAULT_PASSWORD=admin
+    restart: unless-stopped
+```
+
+**ملكية الملفات.** يربط Podman بلا صلاحيات root مستخدمي الحاوية بنطاق المعرّفات الفرعية (subordinate ID range) لديك، لذا تظهر الملفات التي يكتبها SnapOtter في نقطة ربط على المضيف مملوكة لرقم كبير مثل `525286` لا لك. ولا يغيّر ضبط `PUID`/`PGID` وحده ذلك. ما زال بإمكانك سردها أو حذفها عبر الربط نفسه:
+
+```bash
+podman unshare ls -l data
+podman unshare rm -rf data
+```
+
+ولتكون الملفات مملوكة لمستخدمك أنت، اربط UID الخاص بك داخل الحاوية، وأبقِ نقطة الدخول تبدأ كـ root حتى تتمكن من إعداد وحدات التخزين، ومرّر معرّفاتك:
+
+```yaml
+    userns_mode: keep-id
+    user: "0:0"
+    environment:
+      - PUID=1000    # your UID (run: id -u)
+      - PGID=1000    # your GID (run: id -g)
+```
+
+إذا كان UID لديك غير 1000 بينما GID هو 1000، فإن `PGID` لم يُطبَّق بعد ([#5392](https://github.com/snapotter-hq/SnapOtter/issues/5392)).
+
 ## متغيرات البيئة {#environment-variables}
 
 | المتغير | الافتراضي | الوصف |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | تفعيل/تعطيل اشتراط تسجيل الدخول |
-| `DEFAULT_USERNAME` | `admin` | اسم مستخدم المسؤول الأولي |
-| `DEFAULT_PASSWORD` | `admin` | كلمة مرور المسؤول الأولية (يُفرض تغييرها عند أول تسجيل دخول) |
-| `MAX_UPLOAD_SIZE_MB` | `0` (غير محدود) | حد الرفع لكل ملف بوحدة MB. تأتي الصورة بالقيمة `0`؛ وتبدأ النسخة المبنية من المصدر عند 100 |
-| `MAX_BATCH_SIZE` | `0` (غير محدود) | الحد الأقصى للملفات في طلب الدفعة الواحد. تأتي الصورة بالقيمة `0`؛ وتبدأ النسخة المبنية من المصدر عند 100 |
-| `RATE_LIMIT_PER_MIN` | `1000` | طلبات API في الدقيقة لكل عنوان IP (اضبطه على 0 للتعطيل) |
-| `MAX_USERS` | `0` (غير محدود) | الحد الأقصى لحسابات المستخدمين |
-| `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | الأقران المسموح لهم بتحديد عنوان IP للعميل عبر `X-Forwarded-For`. الشبكات الخاصة فقط افتراضيًا |
-| `PUID` | `999` | التشغيل بهذا UID (لأذونات نقاط الربط) |
-| `PGID` | `999` | التشغيل بهذا GID (لأذونات نقاط الربط) |
-| `LOG_LEVEL` | `info` | مستوى تفصيل السجلات: fatal, error, warn, info, debug, trace |
-| `CONCURRENT_JOBS` | `0` (تلقائي) | الحد الأقصى لمهام معالجة الذكاء الاصطناعي المتوازية |
-| `SESSION_DURATION_HOURS` | `168` | مدة صلاحية جلسة تسجيل الدخول (7 أيام) |
-| `CORS_ORIGIN` | (فارغ) | الأصول المسموح بها مفصولة بفواصل، أو فارغ للأصل نفسه فقط |
+| [`AUTH_ENABLED`](/ar/guide/configuration#env-auth-enabled) | `true` | تفعيل/تعطيل اشتراط تسجيل الدخول |
+| [`DEFAULT_USERNAME`](/ar/guide/configuration#env-default-username) | `admin` | اسم مستخدم المسؤول الأولي |
+| [`DEFAULT_PASSWORD`](/ar/guide/configuration#env-default-password) | `admin` | كلمة مرور المسؤول الأولية (يُفرض تغييرها عند أول تسجيل دخول) |
+| [`MAX_UPLOAD_SIZE_MB`](/ar/guide/configuration#env-max-upload-size-mb) | `0` (غير محدود) | حد الرفع لكل ملف بوحدة MB. تأتي الصورة بالقيمة `0`؛ وتبدأ النسخة المبنية من المصدر عند 100 |
+| [`MAX_BATCH_SIZE`](/ar/guide/configuration#env-max-batch-size) | `0` (غير محدود) | الحد الأقصى للملفات في طلب الدفعة الواحد. تأتي الصورة بالقيمة `0`؛ وتبدأ النسخة المبنية من المصدر عند 100 |
+| [`RATE_LIMIT_PER_MIN`](/ar/guide/configuration#env-rate-limit-per-min) | `1000` | طلبات API في الدقيقة لكل عنوان IP (اضبطه على 0 للتعطيل) |
+| [`MAX_USERS`](/ar/guide/configuration#env-max-users) | `0` (غير محدود) | الحد الأقصى لحسابات المستخدمين |
+| [`TRUST_PROXY`](/ar/guide/configuration#env-trust-proxy) | `loopback,linklocal,uniquelocal` | الأقران المسموح لهم بتحديد عنوان IP للعميل عبر `X-Forwarded-For`. الشبكات الخاصة فقط افتراضيًا |
+| `PUID` | `999` | التشغيل بهذا UID (لأذونات نقاط الربط). يتطلب نظام ملفات جذر قابلًا للكتابة؛ راجع [دليل الأمان](/ar/guide/security#why-read-only-is-not-set) |
+| `PGID` | `999` | التشغيل بهذا GID (لأذونات نقاط الربط). يتطلب نظام ملفات جذر قابلًا للكتابة؛ راجع [دليل الأمان](/ar/guide/security#why-read-only-is-not-set) |
+| [`LOG_LEVEL`](/ar/guide/configuration#env-log-level) | `info` | مستوى تفصيل السجلات: fatal, error, warn, info, debug, trace |
+| [`CONCURRENT_JOBS`](/ar/guide/configuration#env-concurrent-jobs) | `0` (تلقائي) | الحد الأقصى لمهام معالجة الذكاء الاصطناعي المتوازية |
+| [`SESSION_DURATION_HOURS`](/ar/guide/configuration#env-session-duration-hours) | `168` | مدة صلاحية جلسة تسجيل الدخول (7 أيام) |
+| [`CORS_ORIGIN`](/ar/guide/configuration#env-cors-origin) | (فارغ) | الأصول المسموح بها مفصولة بفواصل، أو فارغ للأصل نفسه فقط |
 
 ### الوكيل الصادر وهيئة التصديق الخاصة {#outbound-proxy-and-private-ca}
 
@@ -519,6 +574,8 @@ services:
 ```
 
 أبقِ بيانات اعتماد الوكيل خارج ملف Compose (مثلًا في ملف `.env` محمي أو في secret). لا تعطّل التحقق من TLS: الفهرس الموقّع لـ OCR يصادق على بيانات الإصدار الوصفية، بينما يظل التحقق العادي من TLS يحمي النقل وكل طلب صادر آخر.
+
+إذا كان huggingface.co نفسه محظورًا أو مقيَّد السرعة بدلًا من الحاجة إلى وكيل، فوجّه تنزيلات الذكاء الاصطناعي إلى مرآة Hugging Face باستخدام `HF_ENDPOINT` (مثل `HF_ENDPOINT: https://hf-mirror.com`). راجع [التنزيل عبر مرآة](/ar/api/ai#downloading-through-a-mirror).
 
 ## فحص السلامة {#health-check}
 
@@ -578,7 +635,7 @@ server {
 
 ### النشر تحت مسار فرعي {#subpath}
 
-للخدمة على `https://example.com/snapotter`، اضبط `BASE_PATH=/snapotter` في
+للخدمة على `https://example.com/snapotter`، اضبط [`BASE_PATH=/snapotter`](/ar/guide/configuration#env-base-path) في
 بيئة حاوية SnapOtter وأعد تشغيلها. تقبل ملفات Compose الرسمية لـ CPU وGPU
 أيضًا `BASE_PATH` من الصدفة لديك أو من ملف Compose `.env`. الصورة نفسها
 تعمل على أي مسار؛ ولا حاجة إلى إعادة بناء الواجهة الأمامية.
@@ -609,7 +666,7 @@ location /snapotter/ {
 يحافظ هذا المثال على البادئة. والوكلاء الذين يزيلون `/snapotter` قبل
 التمرير مدعومون أيضًا. يمكن لفحوصات السلامة الداخلية الاستمرار في استخدام
 `/api/v1/health`. بالنسبة إلى OIDC أو SAML، اضبط أيضًا
-`EXTERNAL_URL=https://example.com/snapotter` وحدّث عناوين
+[`EXTERNAL_URL=https://example.com/snapotter`](/ar/guide/oidc#env-external-url) وحدّث عناوين
 رد النداء لدى موفر الهوية لتتضمن `/snapotter/api/auth/oidc/callback` أو
 `/snapotter/api/auth/saml/callback` على التوالي.
 
@@ -720,7 +777,7 @@ gh workflow run release.yml
 
 ## التحليلات {#analytics}
 
-يتضمن SnapOtter تحليلات منتج مجهولة (أنماط استخدام الأدوات، وتقارير الأخطاء) للمساعدة في اكتشاف الأخطاء وتحسين الميزات. وهي مفعّلة افتراضيًا. ملفاتك وأسماؤها وبياناتك الشخصية ليست جزءًا منها أبدًا. يعمل SnapOtter بشكل طبيعي مع تعطيل التحليلات.
+يتضمن SnapOtter تحليلات منتج مجهولة (أنماط استخدام الأدوات، وتقارير الأخطاء) للمساعدة في اكتشاف الأخطاء وتحسين الميزات. وهي مفعّلة افتراضيًا، ويمكن للمسؤول إيقافها من الإعدادات. ملفاتك وأسماؤها وبياناتك الشخصية ليست جزءًا منها أبدًا. يعمل SnapOtter بشكل طبيعي مع تعطيل التحليلات.
 
 ### تعطيل التحليلات {#disabling-analytics}
 

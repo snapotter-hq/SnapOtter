@@ -22,6 +22,8 @@ export interface SeamCarveOptions {
   blurRadius?: number;
   sobelThreshold?: number;
   square?: boolean;
+  /** Kills the caire process when the job is canceled. */
+  signal?: AbortSignal;
 }
 
 export interface SeamCarveResult {
@@ -133,11 +135,15 @@ export async function seamCarve(
 
     // Seam carving can only reduce each axis by ~75% per pass. If the target
     // is further away, do a standard resize first to bring it within range.
+    // "fill" scales each axis on its own: "inside" would keep the source
+    // aspect and shrink the axis the caller left alone (#4362). Each axis is
+    // capped at the source size so an enlarged axis still grows through
+    // caire's seam insertion rather than a plain stretch.
     const MIN_RATIO = 0.25;
     if (wRatio < MIN_RATIO || hRatio < MIN_RATIO) {
-      const safeW = Math.max(targetW, Math.ceil(width * MIN_RATIO));
-      const safeH = Math.max(targetH, Math.ceil(height * MIN_RATIO));
-      const preResized = sharp(inputBuffer).resize(safeW, safeH, { fit: "inside" });
+      const safeW = Math.min(width, Math.max(targetW, Math.ceil(width * MIN_RATIO)));
+      const safeH = Math.min(height, Math.max(targetH, Math.ceil(height * MIN_RATIO)));
+      const preResized = sharp(inputBuffer).resize(safeW, safeH, { fit: "fill" });
       preResizedBuffer = await preResized.toBuffer();
       const preMeta = await sharp(preResizedBuffer).metadata();
       currentW = preMeta.width ?? safeW;
@@ -171,8 +177,11 @@ export async function seamCarve(
     const currentMp = (currentW * currentH) / 1_000_000;
     const timeoutMs = Math.ceil(Math.max(120_000, currentMp * 10_000));
     try {
-      await execFileAsync(cairePath, args, { timeout: timeoutMs });
+      await execFileAsync(cairePath, args, { timeout: timeoutMs, signal: options.signal });
     } catch (err) {
+      // A cancel kills the child too, so it must be checked before the
+      // timeout branch or it would read as "timed out on this image".
+      if ((err as Error).name === "AbortError") throw err;
       // execFile sets killed=true when it terminates the child on timeout.
       // Replace the raw caire terminal output (ANSI/spinner control chars) with
       // an actionable message; keep the original as `cause` for server logs.

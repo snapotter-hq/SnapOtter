@@ -1,8 +1,8 @@
 import {
   ANALYTICS_EVENTS,
   hasServerErrorStatus,
-  IMAGE_EXT_TO_MIME,
   isSafeMessageError,
+  mimeForExt,
   type PipelineExecutedProperties,
 } from "@snapotter/shared";
 import type { Job } from "bullmq";
@@ -29,6 +29,7 @@ import {
   updateSingleFileProgressAtomically,
 } from "../routes/progress.js";
 import { isBatchCanceled, recordChildOutcome } from "./batch-progress.js";
+import type { ProgressReporter } from "./monotonic-progress.js";
 import { generatePreview } from "./postprocess.js";
 import { resultPayloadKey, type ToolJobData, type ToolJobResult } from "./types.js";
 import {
@@ -139,22 +140,37 @@ export async function processPipelineStep(job: Job<ToolJobData>): Promise<ToolJo
     data.inputRefs = [prevRow.outputRefs[0]];
   }
 
-  // Report pipeline-level progress to the pipeline's SSE channel.
+  // Report pipeline-level progress to the pipeline's SSE channel. Steps share
+  // 0-90 evenly (finalize owns the rest), and the tool's own reports fill in
+  // this step's slice so a long step doesn't sit on one number (#4345).
   const pipelineProgressId = data.clientJobId;
+  let forwardStepProgress: ProgressReporter | undefined;
   if (pipelineProgressId) {
-    const stepSuffix = `-s${data.stepIndex ?? 0}`;
+    const stepIndex = data.stepIndex ?? 0;
+    const totalSteps = data.totalSteps ?? 1;
+    const stepSuffix = `-s${stepIndex}`;
     const flowId = data.jobId.endsWith(stepSuffix)
       ? data.jobId.slice(0, -stepSuffix.length)
       : data.jobId;
-    const percent = Math.round(((data.stepIndex ?? 0) / (data.totalSteps ?? 1)) * 90);
-    const stage = `Step ${(data.stepIndex ?? 0) + 1}/${data.totalSteps}: ${data.toolId}`;
-    void updateSingleFileProgress({
-      jobId: pipelineProgressId,
-      phase: "processing",
-      percent,
-      stage,
-      ...(pipelineProgressId !== flowId && { expectedPipelineFlowId: flowId }),
-    });
+    const stage = `Step ${stepIndex + 1}/${data.totalSteps}: ${data.toolId}`;
+    // Each frame is a guarded row write, so skip readings that round to the
+    // percent already sent.
+    let lastPercent: number | undefined;
+    const reportPipeline = (stepPercent: number) => {
+      const fraction = Math.min(Math.max(stepPercent, 0), 100) / 100;
+      const percent = Math.round(((stepIndex + fraction) / totalSteps) * 90);
+      if (percent === lastPercent) return;
+      lastPercent = percent;
+      void updateSingleFileProgress({
+        jobId: pipelineProgressId,
+        phase: "processing",
+        percent,
+        stage,
+        ...(pipelineProgressId !== flowId && { expectedPipelineFlowId: flowId }),
+      });
+    };
+    reportPipeline(0);
+    forwardStepProgress = reportPipeline;
   }
 
   // Clear clientJobId so processToolJob's terminal SSE event goes to the
@@ -163,7 +179,7 @@ export async function processPipelineStep(job: Job<ToolJobData>): Promise<ToolJo
   data.clientJobId = undefined;
 
   try {
-    return await processToolJob(job);
+    return await processToolJob(job, forwardStepProgress);
   } catch (err) {
     reportToolJobFailure(job, err);
     // Step failed -- return failure marker. processToolJob already
@@ -188,58 +204,7 @@ export async function processPipelineStep(job: Job<ToolJobData>): Promise<ToolJo
 export function contentTypeForFilename(name: string): string {
   const dot = name.lastIndexOf(".");
   const ext = dot >= 0 ? name.slice(dot + 1).toLowerCase() : "";
-  const map: Record<string, string> = {
-    pdf: "application/pdf",
-    epub: "application/epub+zip",
-    docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    odt: "application/vnd.oasis.opendocument.text",
-    rtf: "application/rtf",
-    pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-    odp: "application/vnd.oasis.opendocument.presentation",
-    xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    ods: "application/vnd.oasis.opendocument.spreadsheet",
-    html: "text/html",
-    htm: "text/html",
-    md: "text/markdown",
-    markdown: "text/markdown",
-    txt: "text/plain",
-    csv: "text/csv",
-    tsv: "text/tab-separated-values",
-    json: "application/json",
-    xml: "application/xml",
-    yaml: "application/yaml",
-    yml: "application/yaml",
-    zip: "application/zip",
-    srt: "application/x-subrip",
-    vtt: "text/vtt",
-    mp4: "video/mp4",
-    m4v: "video/mp4",
-    webm: "video/webm",
-    mov: "video/quicktime",
-    mkv: "video/x-matroska",
-    avi: "video/x-msvideo",
-    "3gp": "video/3gpp",
-    flv: "video/x-flv",
-    wmv: "video/x-ms-wmv",
-    mpg: "video/mpeg",
-    mpeg: "video/mpeg",
-    ts: "video/mp2t",
-    mts: "video/mp2t",
-    m2ts: "video/mp2t",
-    ogv: "video/ogg",
-    mp3: "audio/mpeg",
-    wav: "audio/wav",
-    ogg: "audio/ogg",
-    flac: "audio/flac",
-    m4a: "audio/mp4",
-    aac: "audio/aac",
-    opus: "audio/opus",
-    wma: "audio/x-ms-wma",
-    aiff: "audio/aiff",
-    amr: "audio/amr",
-    ac3: "audio/ac3",
-  };
-  return map[ext] ?? IMAGE_EXT_TO_MIME[ext] ?? "application/octet-stream";
+  return mimeForExt(ext);
 }
 
 /**

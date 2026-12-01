@@ -319,6 +319,7 @@ export function LoginPage() {
   } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [username, setUsername] = useState("");
+  const [showForgot, setShowForgot] = useState(false);
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState<"idp_logout_failed" | null>(null);
@@ -894,10 +895,12 @@ export function LoginPage() {
                     required
                   />
                 </div>
-                <div>
+                <div className="grid grid-cols-[1fr_auto] items-center gap-y-1">
+                  {/* The button comes after the input in the DOM so Tab goes username, password,
+                      then this button. The grid keeps it on the label's row. */}
                   <label
                     htmlFor="password"
-                    className="block text-sm font-medium mb-1 text-foreground"
+                    className="col-start-1 row-start-1 text-sm font-medium text-foreground"
                   >
                     {t.auth.password}
                   </label>
@@ -909,9 +912,41 @@ export function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={t.auth.enterPassword}
-                    className="w-full px-4 py-3 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                    className="col-span-2 row-start-2 w-full px-4 py-3 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                     required
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowForgot((open) => !open)}
+                    aria-expanded={showForgot}
+                    aria-controls="forgot-password-help"
+                    className="col-start-2 row-start-1 text-xs text-primary-ink hover:underline focus:outline-none focus-visible:underline"
+                  >
+                    {t.auth.forgotPassword}
+                  </button>
+                  {showForgot && (
+                    <div
+                      id="forgot-password-help"
+                      className="col-span-2 mt-1 space-y-2 rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground"
+                    >
+                      <p>{t.auth.forgotPasswordHelp}</p>
+                      <code
+                        dir="ltr"
+                        className="block break-all rounded bg-background px-2 py-1.5 font-mono text-foreground"
+                      >
+                        docker exec -it snapotter snapotter-admin reset-password{" "}
+                        {username || "<username>"}
+                      </code>
+                      <a
+                        href="https://docs.snapotter.com/guide/account-recovery#reset-a-forgotten-password"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-block text-primary-ink underline"
+                      >
+                        {t.auth.forgotPasswordGuide}
+                      </a>
+                    </div>
+                  )}
                 </div>
                 {!errorFromRedirect && error && (
                   <p role="alert" className="text-sm text-destructive">

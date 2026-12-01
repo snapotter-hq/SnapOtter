@@ -31,14 +31,22 @@ def emit_progress(percent, stage):
 _MODELS_BASE = os.environ.get("MODELS_PATH", "/opt/models")
 SD_MODEL_DIR = os.environ.get("SD15_INPAINT_DIR", os.path.join(_MODELS_BASE, "sd15-inpainting"))
 
-# Diffusion runs at SD1.5's native 512. Crops are resized to this and the result
-# resized back, so the crop-HD property (small objects keep resolution) still holds.
+# Diffusion runs at SD1.5's native 512. A mask that fits gets a native 512 crop
+# (inpaint.compute_model_window) and skips the resize. A bigger crop, or one from
+# a frame side shorter than 512, is resized to 512 and back.
 MODEL_SIZE = 512
 
 # Inference defaults. Overridable by env for tuning without a rebuild. An empty
 # prompt with a "keep it background" negative prompt biases toward clean removal
 # (continue the surroundings) rather than hallucinating a new object.
 STEPS = int(os.environ.get("SD15_INPAINT_STEPS", "28"))
+# Below 1 the denoise starts from the crop as given (noised to this fraction)
+# instead of from pure noise, and run_model hands the model a crop whose masked
+# area is already filled from its surroundings (#5000). From noise alone, SD1.5
+# inpainting drew boats and jet skis into plain water; started from a context
+# fill it continues the background instead. 1.0 restores the old behaviour.
+STRENGTH = float(os.environ.get("SD15_INPAINT_STRENGTH", "0.95"))
+PREFILL_RADIUS = 5
 GUIDANCE = float(os.environ.get("SD15_INPAINT_GUIDANCE", "7.0"))
 PROMPT = os.environ.get("SD15_INPAINT_PROMPT", "")
 NEGATIVE_PROMPT = os.environ.get(
@@ -51,12 +59,17 @@ SEED = int(os.environ.get("SD15_INPAINT_SEED", "0"))
 
 
 def make_run_model(pipe, device, steps=STEPS, guidance=GUIDANCE, prompt=PROMPT,
-                   negative_prompt=NEGATIVE_PROMPT, seed=SEED, progress=None):
+                   negative_prompt=NEGATIVE_PROMPT, seed=SEED, strength=STRENGTH,
+                   progress=None):
     """Build a run_model(crop_img, crop_mask) backed by a diffusion pipeline.
 
     Matches inpaint.py's run_model contract: crop in (HxWx3 uint8 RGB), inpainted
-    crop out (same HxWx3). Resizes the crop to the model's 512, runs the pipe with
-    the (dilated) mask, and resizes the result back to the native crop size.
+    crop out (same HxWx3). Fills the masked area from its surroundings (Telea,
+    skipped at strength 1 where the model ignores its init image), resizes the
+    crop to the model's 512, runs the pipe with the (dilated) mask, and resizes
+    the result back to the native crop size. A crop
+    that is already 512x512 passes through unchanged, since cv2.resize to the same
+    size is an exact copy.
 
     `pipe` is any callable with the diffusers inpaint signature; injecting a fake
     keeps this unit-testable without torch/diffusers or a real model.
@@ -79,6 +92,10 @@ def make_run_model(pipe, device, steps=STEPS, guidance=GUIDANCE, prompt=PROMPT,
 
     def run_model(crop_img, crop_mask):
         h, w = crop_img.shape[:2]
+        if strength < 1.0:
+            crop_img = cv2.inpaint(
+                crop_img, (crop_mask > 127).astype(np.uint8) * 255, PREFILL_RADIUS, cv2.INPAINT_TELEA
+            )
         interp = cv2.INTER_AREA if (w > MODEL_SIZE or h > MODEL_SIZE) else cv2.INTER_LINEAR
         img_resized = cv2.resize(crop_img, (MODEL_SIZE, MODEL_SIZE), interpolation=interp)
         mask_resized = cv2.resize(
@@ -94,6 +111,7 @@ def make_run_model(pipe, device, steps=STEPS, guidance=GUIDANCE, prompt=PROMPT,
             mask_image=pil_mask,
             num_inference_steps=steps,
             guidance_scale=guidance,
+            strength=strength,
             height=MODEL_SIZE,
             width=MODEL_SIZE,
         )
@@ -115,6 +133,18 @@ def make_run_model(pipe, device, steps=STEPS, guidance=GUIDANCE, prompt=PROMPT,
         return out_arr
 
     return run_model
+
+
+def erase(img_array, mask_array, run_model, progress=None):
+    """Crop, run the diffusion model and composite, using the native 512 window.
+
+    Without model_window, inpaint_array uses the margin-scaled crop and resizes
+    it to 512 and back, which cost LaMa about a fifth of the fill's sharpness
+    (#4644). SD1.5 also runs at 512, so it gets the same native window.
+    """
+    return inpaint.inpaint_array(
+        img_array, mask_array, run_model, progress=progress, model_window=MODEL_SIZE
+    )
 
 
 def _resolve_device():
@@ -209,9 +239,7 @@ def main():
             )
 
         run_model = make_run_model(pipe, device, progress=emit_progress)
-        result = inpaint.inpaint_array(
-            img_array, mask_array, run_model, progress=emit_progress
-        )
+        result = erase(img_array, mask_array, run_model, progress=emit_progress)
 
         emit_progress(90, "Saving")
         Image.fromarray(result).save(output_path)

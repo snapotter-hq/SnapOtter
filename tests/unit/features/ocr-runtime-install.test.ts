@@ -1448,6 +1448,89 @@ describe("downloadVerifiedRuntimeRelease", () => {
     expect(canceled).toHaveBeenCalledOnce();
   });
 
+  it("downloads from the HF_ENDPOINT mirror and trusts redirects within it (#4843)", async () => {
+    vi.stubEnv("HF_ENDPOINT", "https://hf-mirror.example/");
+    const fixture = signedIndex();
+    const directory = mkdtempSync(join(tmpdir(), "snapotter-ocr-mirror-"));
+    temporaryDirectories.push(directory);
+    const fetchImpl = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(fixture.raw, { status: 200 }))
+      .mockResolvedValueOnce(
+        new Response(null, {
+          status: 302,
+          headers: { location: "https://cdn.hf-mirror.example/blob/runtime" },
+        }),
+      )
+      .mockResolvedValueOnce(new Response(ARCHIVE_BYTES, { status: 200 }));
+
+    const result = await downloadVerifiedRuntimeRelease({
+      aiDataDir: directory,
+      bundleRepo: "snapotter-hq/feature-bundles",
+      version: "2.1.0",
+      target: TARGET,
+      trustKeys: [fixture.trustKey],
+      fetchImpl,
+    });
+
+    expect(fetchImpl.mock.calls.map(([url]) => String(url))).toEqual([
+      "https://hf-mirror.example/snapotter-hq/feature-bundles/resolve/main/v2.1.0/v3/ocr-runtime-index.json",
+      `https://hf-mirror.example/snapotter-hq/feature-bundles/resolve/main/v2.1.0/v3/ocr-${TARGET}.tar.gz`,
+      "https://cdn.hf-mirror.example/blob/runtime",
+    ]);
+    expect(readFileSync(result.archivePath)).toEqual(ARCHIVE_BYTES);
+  });
+
+  it("keeps refusing hosts outside the mirror and Hugging Face when HF_ENDPOINT is set (#4843)", async () => {
+    vi.stubEnv("HF_ENDPOINT", "https://hf-mirror.example");
+    const fixture = signedIndex();
+    const directory = mkdtempSync(join(tmpdir(), "snapotter-ocr-mirror-evil-"));
+    temporaryDirectories.push(directory);
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(null, {
+        status: 302,
+        headers: { location: "https://hf-mirror.example.attacker.invalid/runtime" },
+      }),
+    );
+
+    await expect(
+      downloadVerifiedRuntimeRelease({
+        aiDataDir: directory,
+        bundleRepo: "snapotter-hq/feature-bundles",
+        version: "2.1.0",
+        target: TARGET,
+        trustKeys: [fixture.trustKey],
+        fetchImpl,
+      }),
+    ).rejects.toThrow("redirect is not trusted");
+    expect(fetchImpl).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ["plain http", "http://hf-mirror.example"],
+    ["credentials", "https://user:secret@hf-mirror.example"],
+    ["not a URL", "hf-mirror.example"],
+  ])("rejects an HF_ENDPOINT with %s before any request (#4843)", async (_label, endpoint) => {
+    vi.stubEnv("HF_ENDPOINT", endpoint);
+    const fixture = signedIndex();
+    const directory = mkdtempSync(join(tmpdir(), "snapotter-ocr-mirror-bad-"));
+    temporaryDirectories.push(directory);
+    const fetchImpl = vi.fn<typeof fetch>();
+
+    const error = await downloadVerifiedRuntimeRelease({
+      aiDataDir: directory,
+      bundleRepo: "snapotter-hq/feature-bundles",
+      version: "2.1.0",
+      target: TARGET,
+      trustKeys: [fixture.trustKey],
+      fetchImpl,
+    }).catch((caught: unknown) => caught);
+
+    expect((error as Error).message).toContain("HF_ENDPOINT");
+    expect((error as Error).message).not.toContain("secret");
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
   it("does not retry a malformed redirect location", async () => {
     const directory = mkdtempSync(join(tmpdir(), "snapotter-ocr-malformed-redirect-"));
     temporaryDirectories.push(directory);
@@ -2354,6 +2437,62 @@ describe("downloadVerifiedRuntimeRelease", () => {
     expect(fetchImpl).toHaveBeenCalledOnce();
     expect(retryTimers).toHaveLength(1);
     expect(clearTimeoutSpy).toHaveBeenCalledWith(retryTimers[0]);
+  });
+
+  it("stops a running download when the caller's signal aborts, without calling it a timeout", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "snapotter-ocr-caller-abort-"));
+    temporaryDirectories.push(directory);
+    const caller = new AbortController();
+    let fetchSignal: AbortSignal | undefined;
+    const fetchImpl = vi.fn<typeof fetch>().mockImplementationOnce(
+      (_url, init) =>
+        new Promise<Response>((_resolve, reject) => {
+          fetchSignal = init?.signal ?? undefined;
+          fetchSignal?.addEventListener("abort", () => reject(fetchSignal?.reason), {
+            once: true,
+          });
+        }),
+    );
+
+    const download = downloadVerifiedRuntimeRelease({
+      aiDataDir: directory,
+      bundleRepo: "snapotter-hq/feature-bundles",
+      version: "2.1.0",
+      target: TARGET,
+      trustKeys: [],
+      fetchImpl,
+      retry: { maxAttempts: 3, baseDelayMs: 0, maxDelayMs: 0, random: () => 0 },
+      signal: caller.signal,
+    });
+    await vi.waitFor(() => expect(fetchSignal).toBeDefined());
+    caller.abort();
+
+    const error = await download.catch((caught: unknown) => caught);
+    expect(error).toMatchObject({ name: "AbortError" });
+    expect(String((error as Error).message)).not.toContain("timed out");
+    expect(fetchSignal?.aborted).toBe(true);
+    expect(fetchImpl).toHaveBeenCalledOnce();
+  });
+
+  it("makes no request when the caller's signal is already aborted", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "snapotter-ocr-caller-preabort-"));
+    temporaryDirectories.push(directory);
+    const caller = new AbortController();
+    caller.abort();
+    const fetchImpl = vi.fn<typeof fetch>();
+
+    await expect(
+      downloadVerifiedRuntimeRelease({
+        aiDataDir: directory,
+        bundleRepo: "snapotter-hq/feature-bundles",
+        version: "2.1.0",
+        target: TARGET,
+        trustKeys: [],
+        fetchImpl,
+        signal: caller.signal,
+      }),
+    ).rejects.toMatchObject({ name: "AbortError" });
+    expect(fetchImpl).not.toHaveBeenCalled();
   });
 
   it("roots serialized cache mutations in descriptors and a group-shared quarantine", () => {

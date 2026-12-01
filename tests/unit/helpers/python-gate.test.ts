@@ -1,11 +1,17 @@
-import { describe, expect, it } from "vitest";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   findMissingGeneratedPythonPrerequisite,
+  hasPython,
   resolvePython,
+  weasyprintUsable,
 } from "../../helpers/python-gate.js";
 
 const NO_CAPABILITIES = {
   fitz: false,
+  fontTools: false,
   markdown: false,
   pdf2docx: false,
   pikepdf: false,
@@ -80,6 +86,36 @@ describe("Python interpreter resolution", () => {
   });
 });
 
+describe.skipIf(!hasPython)("WeasyPrint capability probe", () => {
+  let stubRoot: string;
+  beforeAll(() => {
+    stubRoot = mkdtempSync(join(tmpdir(), "weasyprint-gate-"));
+  });
+  afterAll(() => rmSync(stubRoot, { recursive: true, force: true }));
+
+  // A stub package on PYTHONPATH shadows any real WeasyPrint the host has.
+  function stubWeasyprint(name: string, urlsSource: string): NodeJS.ProcessEnv {
+    const pkg = join(stubRoot, name, "weasyprint");
+    mkdirSync(pkg, { recursive: true });
+    writeFileSync(join(pkg, "__init__.py"), "class HTML:\n    pass\n");
+    writeFileSync(join(pkg, "urls.py"), urlsSource);
+    return { ...process.env, PYTHONPATH: join(stubRoot, name) };
+  }
+
+  it("rejects a release whose weasyprint.urls has no URLFetcher", () => {
+    // Ubuntu 24.04's apt python3-weasyprint 61.1 imports fine but fails the tool (#5077).
+    const env = stubWeasyprint("old", "def fetch(url):\n    pass\n");
+
+    expect(weasyprintUsable(env)).toBe(false);
+  });
+
+  it("accepts a release that has URLFetcher", () => {
+    const env = stubWeasyprint("current", "class URLFetcher:\n    pass\n");
+
+    expect(weasyprintUsable(env)).toBe(true);
+  });
+});
+
 describe("generated source Python prerequisites", () => {
   it.each([
     ["flatten-pdf", "fitz"],
@@ -105,9 +141,25 @@ describe("generated source Python prerequisites", () => {
     ).toBeUndefined();
   });
 
+  it("skips convert-font without fontTools", () => {
+    expect(findMissingGeneratedPythonPrerequisite("convert-font", {}, NO_CAPABILITIES)).toContain(
+      "fontTools",
+    );
+  });
+
+  it.each(["otf-to-ttf", "woff-to-ttf", "woff2-to-ttf", "ttf-to-woff2"])(
+    "gates the %s preset on its base's fontTools (#5053)",
+    (presetId) => {
+      expect(findMissingGeneratedPythonPrerequisite(presetId, {}, NO_CAPABILITIES)).toContain(
+        "fontTools",
+      );
+    },
+  );
+
   it("allows tools when their Python capability is present", () => {
     const capabilities = {
       fitz: true,
+      fontTools: true,
       markdown: true,
       pdf2docx: true,
       pikepdf: true,
@@ -116,6 +168,9 @@ describe("generated source Python prerequisites", () => {
 
     expect(
       findMissingGeneratedPythonPrerequisite("markdown-to-pdf", {}, capabilities),
+    ).toBeUndefined();
+    expect(
+      findMissingGeneratedPythonPrerequisite("convert-font", {}, capabilities),
     ).toBeUndefined();
   });
 

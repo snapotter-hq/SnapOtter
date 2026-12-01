@@ -1,6 +1,7 @@
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -348,7 +349,7 @@ describe("HEIF input", () => {
       "sample.heif",
       "image/heif",
     );
-    expect([200, 422]).toContain(res.statusCode);
+    expectOutcome(res, [200, 422]);
     if (res.statusCode === 200) {
       const result = JSON.parse(res.body);
       expect(result.processedSize).toBeGreaterThan(0);

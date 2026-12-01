@@ -18,6 +18,8 @@ import {
   parseSaveModeField,
   type ToolJobData,
 } from "../../jobs/types.js";
+import { assertSingleFrameFor } from "../../lib/animated-image.js";
+import { clientDisconnectSignal, dropIfClientGone } from "../../lib/client-disconnect-signal.js";
 import { stripInternalPaths } from "../../lib/errors.js";
 import { isFeatureInstalled, isToolInstalled } from "../../lib/feature-status.js";
 import { validateImageBuffer } from "../../lib/file-validation.js";
@@ -255,8 +257,8 @@ export function registerEraseObject(app: FastifyInstance) {
             imageValidation.format,
             {
               log: request.log,
+              signal: clientDisconnectSignal(reply),
               rewriteFilenameToPng: true,
-              rasterizeSvg: true,
             },
           );
           imageBuffer = preparedImage.buffer;
@@ -272,11 +274,12 @@ export function registerEraseObject(app: FastifyInstance) {
             maskValidation.format,
             {
               log: request.log,
-              rasterizeSvg: true,
+              signal: clientDisconnectSignal(reply),
             },
           );
           maskBuffer = preparedMask.buffer;
         } catch (rawErr) {
+          if (dropIfClientGone(request, reply, rawErr, "erase-object")) return reply;
           const err = normalizeOperationalWriteError(rawErr);
           if (err instanceof InputValidationError) {
             return reply.status(400).send({ error: err.message });
@@ -374,6 +377,10 @@ registerAiJobHandler(
     "Object erasing failed",
     (s) => s?.format ?? "auto",
     async (input, data, ctx) => {
+      const settings = settingsSchema.parse(data.settings);
+      // The route has already resolved "auto" to the input's own format.
+      await assertSingleFrameFor(input, settings.format);
+
       // Second inputRef is the mask
       let maskBuffer: Buffer;
       try {
@@ -382,7 +389,6 @@ registerAiJobHandler(
         if (isStorageServiceFault(err)) throw normalizeS3ReadFault(err);
         throw err;
       }
-      const settings = settingsSchema.parse(data.settings);
       const format = settings.format;
       const quality = settings.quality;
 

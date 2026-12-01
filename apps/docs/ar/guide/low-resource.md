@@ -1,7 +1,8 @@
 ---
-i18n_source_hash: b859c4f3b301
+
+i18n_source_hash: 4be8cabf1cbe
 i18n_provenance: machine
-i18n_output_hash: 743144ff4605
+i18n_output_hash: ad7f990b5472
 i18n_hash_version: 2
 ---
 # الإعدادات منخفضة الموارد {#low-resource-setups}
@@ -76,7 +77,7 @@ services:
 ملاحظات لأجهزة بمستوى Pi:
 
 - **فضّل قرص SSD عبر USB على بطاقة SD** لوحدة تخزين البيانات وPostgres. تجري مساحات عمل المهام عمليات إدخال وإخراج فعلية على القرص، وبطاقات SD بطيئة وتبلى سريعاً.
-- **تعمل الحاوية الواحدة الشاملة هنا أيضاً** (Postgres وRedis مضمَّنتان عند عدم ضبط `DATABASE_URL`/`REDIS_URL`)، وعلى مضيف محدود الذاكرة ينبغي خفض سقف Redis المضمَّن فيها باستخدام `REDIS_MAXMEMORY` (راجع [الإعدادات](/ar/guide/configuration)). يمنحك Compose تحكماً أدق لكل خدمة، ولهذا يستخدمه هذا الشرح.
+- **تعمل الحاوية الواحدة الشاملة هنا أيضاً** (Postgres وRedis مضمَّنتان عند عدم ضبط [`DATABASE_URL`](/ar/guide/configuration#env-database-url)/[`REDIS_URL`](/ar/guide/configuration#env-redis-url))، وعلى مضيف محدود الذاكرة ينبغي خفض سقف Redis المضمَّن فيها باستخدام [`REDIS_MAXMEMORY`](/ar/guide/configuration#env-redis-maxmemory) (راجع [الإعدادات](/ar/guide/configuration)). يمنحك Compose تحكماً أدق لكل خدمة، ولهذا يستخدمه هذا الشرح.
 - **أضف swap على الأجهزة بذاكرة 2 GB.** فهو يمنع الارتفاعات العرضية (ملف PDF كبير، أو دفعة نسيت تحديد سقفها) من الانتهاء بإنهاء بسبب نفاد الذاكرة. zram هو الخيار الملائم لبطاقات SD.
 - صورة arm64 تعمل على CPU فقط؛ لا يوجد CUDA على لوحات ARM.
 
@@ -86,15 +87,16 @@ services:
 
 | المتغير | اقتراح للجهاز الصغير | ما الذي يحميه |
 |---|---|---|
-| `CONCURRENT_JOBS` | `1` | عدد المهام التي تعمل بالتوازي. يستخدم الاكتشاف التلقائي عدد أنوية CPU ناقص واحد، وهذا مناسب للأجهزة الكبيرة لكنه متحمس أكثر من اللازم على جهاز بنواتين تحت ضغط الذاكرة. |
-| `MAX_WORKER_THREADS` | `2` | مجمّع خيوط معالجة الصور. |
-| `MAX_BATCH_SIZE` | `5` | الدفعات هي أول ما يستنفد ذاكرة الأجهزة ذات 1-2 GB. |
-| `MAX_UPLOAD_SIZE_MB` | `100` | يمنع ملفاً ضخماً واحداً من احتلال مساحة العمل كلها. |
-| `MAX_MEGAPIXELS` | `50` | فك ترميز صورة بأكثر من 100 ميغابكسل يستهلك ذاكرة RAM بغض النظر عن حجم الملف. |
-| `MAX_VIDEO_DURATION_S` | `300` | تحتكر عمليات الترميز الطويلة معالجاً صغيراً لدقائق إلى ساعات. |
-| `PROCESSING_TIMEOUT_S` | `600` | سقف صارم بحيث تحرر المهمة الجامحة الجهاز في النهاية. |
+| [`CONCURRENT_JOBS`](/ar/guide/configuration#env-concurrent-jobs) | `1` | عدد المهام التي تعمل بالتوازي. يستخدم الاكتشاف التلقائي عدد أنوية CPU ناقص واحد، وهذا مناسب للأجهزة الكبيرة لكنه متحمس أكثر من اللازم على جهاز بنواتين تحت ضغط الذاكرة. |
+| [`MAX_WORKER_THREADS`](/ar/guide/configuration#env-max-worker-threads) | `2` | مجمّع خيوط معالجة الصور. |
+| [`AI_SIDECAR_IDLE_TIMEOUT`](/ar/guide/configuration#env-ai-sidecar-idle-timeout) | `120` | المدة التي تبقى فيها عملية Python الخاصة بالذكاء الاصطناعي وبيئة OCR وعملية Python الخاصة بأدوات المستندات محمّلة بعد آخر طلب. تحتفظان بـ 1-2 GB أثناء التسخين، لذا تعيد المدة الأقصر الذاكرة أسرع على حساب بضع ثوانٍ في استدعاء الذكاء الاصطناعي التالي. اخفض [`AI_SESSION_IDLE_TIMEOUT`](/ar/guide/configuration#env-ai-session-idle-timeout) أيضاً، لأن خروج العملية يتخلص من النماذج المخزنة مؤقتاً. |
+| [`MAX_BATCH_SIZE`](/ar/guide/configuration#env-max-batch-size) | `5` | الدفعات هي أول ما يستنفد ذاكرة الأجهزة ذات 1-2 GB. |
+| [`MAX_UPLOAD_SIZE_MB`](/ar/guide/configuration#env-max-upload-size-mb) | `100` | يمنع ملفاً ضخماً واحداً من احتلال مساحة العمل كلها. |
+| [`MAX_MEGAPIXELS`](/ar/guide/configuration#env-max-megapixels) | `50` | فك ترميز صورة بأكثر من 100 ميغابكسل يستهلك ذاكرة RAM بغض النظر عن حجم الملف. تُرفض الصور التي تتجاوز نحو 268 ميغابكسل حتى عند `0`. |
+| [`MAX_VIDEO_DURATION_S`](/ar/guide/configuration#env-max-video-duration-s) | `300` | تحتكر عمليات الترميز الطويلة معالجاً صغيراً لدقائق إلى ساعات. |
+| [`JOB_TIMEOUT_LONG_S`](/ar/guide/configuration#env-job-timeout-long-s) | `3600` | سقف صارم لمهام الذكاء الاصطناعي والوسائط، بحيث تحرر المهمة الجامحة الجهاز في النهاية. القيمة الافتراضية ساعتان. تتوقف مهام الصور والمستندات أصلاً عند [`JOB_TIMEOUT_FAST_S`](/ar/guide/configuration#env-job-timeout-fast-s) (120 ثانية افتراضياً). |
 
-تنطبق هذه الحدود على ما يقبله الخادم، لذا اضبطها بما يتناسب مع ما تستخدمه فعلاً بدلاً من جعلها أصغر ما يمكن. إذا كنت لا تلمس الفيديو أبداً، فإن سقف `MAX_VIDEO_DURATION_S` لا يكلّف شيئاً؛ وإذا كنت تمسح المستندات يومياً فلا تضع سقفاً على `MAX_PDF_PAGES`.
+تنطبق هذه الحدود على ما يقبله الخادم، لذا اضبطها بما يتناسب مع ما تستخدمه فعلاً بدلاً من جعلها أصغر ما يمكن. إذا كنت لا تلمس الفيديو أبداً، فإن سقف `MAX_VIDEO_DURATION_S` لا يكلّف شيئاً؛ وإذا كنت تمسح المستندات يومياً فلا تضع سقفاً على [`MAX_PDF_PAGES`](/ar/guide/configuration#env-max-pdf-pages).
 
 ## ما الذي يجب تجاوزه {#what-to-skip}
 

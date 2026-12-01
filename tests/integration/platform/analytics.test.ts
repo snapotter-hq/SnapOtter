@@ -1,3 +1,4 @@
+import { ANALYTICS_EVENTS } from "@snapotter/shared";
 import { eq } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { db, schema } from "../../../apps/api/src/db/index.js";
@@ -11,10 +12,20 @@ import { buildTestApp, loginAsAdmin, loginAsUser, type TestApp } from "../test-s
 // stubbed to prove the config carries `hasFeedbackSink()` and not a copy of the
 // baked key (#2252).
 const feedbackSink = vi.hoisted(() => ({ present: false }));
+// Events that got past the gate. The test app has no PostHog client, so the
+// real trackEvent would drop everything before anyone could see it (#5014).
+const sentEvents = vi.hoisted(() => [] as string[]);
 
 vi.mock("../../../apps/api/src/lib/analytics.js", async (importOriginal) => {
   const actual: Record<string, unknown> = await importOriginal();
-  return { ...actual, hasFeedbackSink: () => feedbackSink.present };
+  const { analyticsEnabled } = await import("../../../apps/api/src/lib/analytics-gate.js");
+  return {
+    ...actual,
+    hasFeedbackSink: () => feedbackSink.present,
+    trackEvent: async (event: string) => {
+      if (analyticsEnabled()) sentEvents.push(event);
+    },
+  };
 });
 
 let testApp: TestApp;
@@ -35,6 +46,7 @@ afterEach(async () => {
   await db.delete(schema.settings).where(eq(schema.settings.key, "analyticsEnabled"));
   delete process.env.ANALYTICS_BAKED_OVERRIDE;
   feedbackSink.present = false;
+  sentEvents.length = 0;
   __resetGateForTests();
 });
 
@@ -159,6 +171,85 @@ describe("GET /api/v1/config/analytics", () => {
       // afterEach also restores state, but keep the override scoped tightly.
       delete process.env.ANALYTICS_BAKED_OVERRIDE;
     }
+  });
+});
+
+describe("analytics is on by default (#5382)", () => {
+  afterEach(async () => {
+    await db.delete(schema.settings).where(eq(schema.settings.key, "analyticsConsentOrigin"));
+  });
+
+  async function readConfig() {
+    return JSON.parse(
+      (await testApp.app.inject({ method: "GET", url: "/api/v1/config/analytics" })).body,
+    );
+  }
+
+  async function putAnalytics(value: "true" | "false") {
+    const token = await loginAsAdmin(testApp.app);
+    const res = await testApp.app.inject({
+      method: "PUT",
+      url: "/api/v1/settings",
+      headers: { authorization: `Bearer ${token}` },
+      payload: { analyticsEnabled: value },
+    });
+    expect(res.statusCode).toBe(200);
+  }
+
+  const censusCount = () =>
+    sentEvents.filter((e) => e === ANALYTICS_EVENTS.INSTANCE_STARTED).length;
+
+  it("a database with no analyticsEnabled row reports analytics on", async () => {
+    process.env.ANALYTICS_BAKED_OVERRIDE = "on";
+    await refreshAnalyticsGate();
+    const config = await readConfig();
+    expect(config.enabled).toBe(true);
+    expect(config).not.toHaveProperty("consentPending");
+  });
+
+  it("a leftover analyticsConsentOrigin row from a pre-release build changes nothing", async () => {
+    process.env.ANALYTICS_BAKED_OVERRIDE = "on";
+    await db
+      .insert(schema.settings)
+      .values({ key: "analyticsConsentOrigin", value: "fresh" })
+      .onConflictDoUpdate({ target: schema.settings.key, set: { value: "fresh" } });
+    await refreshAnalyticsGate();
+    expect((await readConfig()).enabled).toBe(true);
+
+    const token = await loginAsAdmin(testApp.app);
+    const list = await testApp.app.inject({
+      method: "GET",
+      url: "/api/v1/settings",
+      headers: { authorization: `Bearer ${token}` },
+    });
+    expect(JSON.parse(list.body).settings).not.toHaveProperty("analyticsConsentOrigin");
+  });
+
+  describe("instance_started when an admin turns analytics back on", () => {
+    it("sends it once on off -> on, and not on a later save that leaves it on", async () => {
+      process.env.ANALYTICS_BAKED_OVERRIDE = "on";
+      await refreshAnalyticsGate();
+      await putAnalytics("false");
+      expect(censusCount()).toBe(0);
+      await putAnalytics("true");
+      expect(censusCount()).toBe(1);
+      await putAnalytics("true");
+      expect(censusCount()).toBe(1);
+    });
+
+    it("sends nothing when an admin turns it off", async () => {
+      process.env.ANALYTICS_BAKED_OVERRIDE = "on";
+      await refreshAnalyticsGate();
+      await putAnalytics("false");
+      expect(censusCount()).toBe(0);
+    });
+
+    it("sends nothing when the bake is off, whatever the admin saves", async () => {
+      await refreshAnalyticsGate();
+      await putAnalytics("false");
+      await putAnalytics("true");
+      expect(censusCount()).toBe(0);
+    });
   });
 });
 

@@ -10,11 +10,13 @@ import { sanitizeFilename } from "../../lib/filename.js";
 import { asDecoderOutOfMemory, isDecoderUnavailable } from "../../lib/format-decoders.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
 import { multipartFailure } from "../../lib/multipart-parts.js";
+import { inputOutputFormat } from "../../lib/output-format.js";
 import {
   decompressSvgz,
   isSvgBuffer,
   isSvgClientError,
   sanitizeSvg,
+  svgClientErrorFields,
 } from "../../lib/svg-sanitize.js";
 import { createToolRoute } from "../tool-factory.js";
 
@@ -153,6 +155,7 @@ export function registerStripMetadata(app: FastifyInstance) {
           if (isSvgClientError(err)) {
             return reply.status(400).send({
               error: err instanceof Error ? err.message : "Invalid SVG",
+              ...svgClientErrorFields(err),
             });
           }
           throw asDecoderOutOfMemory(err);
@@ -180,6 +183,7 @@ export function registerStripMetadata(app: FastifyInstance) {
           if (isSvgClientError(err)) {
             return reply.status(400).send({
               error: err instanceof Error ? err.message : "Invalid SVG",
+              ...svgClientErrorFields(err),
             });
           }
           throw asDecoderOutOfMemory(err);
@@ -263,6 +267,7 @@ export function registerStripMetadata(app: FastifyInstance) {
   createToolRoute(app, {
     toolId: "strip-metadata",
     settingsSchema,
+    outputFormat: inputOutputFormat,
     process: withImageEncodeContext<z.infer<typeof settingsSchema>>(
       "Metadata strip failed",
       () => "strip-metadata",

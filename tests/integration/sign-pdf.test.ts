@@ -2,6 +2,7 @@ import type { LightMyRequestResponse } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../fixtures/index.js";
 import { hasFitz } from "../helpers/python-gate.js";
+import { expectOutcome } from "../helpers/response-oracle.js";
 import { buildTestApp, createMultipartPayload, loginAsAdmin, type TestApp } from "./test-server.js";
 
 const PDF = readFixture(fixtures.document.pdf3);
@@ -55,7 +56,7 @@ describe("sign-pdf", () => {
     "stamps a signature and returns a PDF",
     async () => {
       const res = await runTool([{ sig: 0, page: 0, x: 0.5, y: 0.5, w: 0.25, h: 0.05 }]);
-      expect([200, 202]).toContain(res.statusCode);
+      expectOutcome(res, [200, 202]);
       const body = JSON.parse(res.body);
       expect(body.jobId).toBeTruthy();
       if (res.statusCode === 200) {

@@ -21,6 +21,8 @@ import {
   parseSaveModeField,
   type ToolJobData,
 } from "../../jobs/types.js";
+import { assertSingleFrameFor } from "../../lib/animated-image.js";
+import { clientDisconnectSignal, dropIfClientGone } from "../../lib/client-disconnect-signal.js";
 import { formatZodErrors, stripInternalPaths } from "../../lib/errors.js";
 import { isToolInstalled } from "../../lib/feature-status.js";
 import { validateImageBuffer } from "../../lib/file-validation.js";
@@ -156,6 +158,11 @@ async function encodeExtended(
   };
 }
 
+/** The format encodeExtended will write, so the model never runs on input it would cut down (#5104). */
+async function extendedFormat(requested: string, input: Buffer, filename: string): Promise<string> {
+  return requested === "auto" ? (await resolveOutputFormat(input, filename)).format : requested;
+}
+
 // ── AI job handler ────────────────────────────────────────────────
 registerAiJobHandler(
   "ai-canvas-expand",
@@ -164,6 +171,10 @@ registerAiJobHandler(
     (s) => s?.format ?? "auto",
     async (input, data, ctx) => {
       const settings = settingsSchema.parse(data.settings);
+      await assertSingleFrameFor(
+        input,
+        await extendedFormat(settings.format, input, data.filename),
+      );
 
       let resultBuffer: Buffer;
       try {
@@ -307,12 +318,13 @@ export function registerAiCanvasExpand(app: FastifyInstance) {
         try {
           const prepared = await prepareRouteImage(fileBuffer, filename, validation.format, {
             log: request.log,
+            signal: clientDisconnectSignal(reply),
             rewriteFilenameToPng: true,
-            rasterizeSvg: true,
           });
           fileBuffer = prepared.buffer;
           filename = prepared.filename;
         } catch (rawErr) {
+          if (dropIfClientGone(request, reply, rawErr, "ai-canvas-expand")) return reply;
           const err = normalizeOperationalWriteError(rawErr);
           if (err instanceof InputValidationError) {
             return reply.status(400).send({ error: err.message });
@@ -389,9 +401,13 @@ export function registerAiCanvasExpand(app: FastifyInstance) {
               ? "svg"
               : "png";
         const prepared = await prepareRouteImage(inputBuffer, filename, format, {
-          rasterizeSvg: true,
+          signal: ctx?.signal,
         });
         const orientedBuffer = prepared.buffer;
+        await assertSingleFrameFor(
+          orientedBuffer,
+          await extendedFormat(s.format ?? "auto", orientedBuffer, filename),
+        );
         const scratchDir = ctx?.scratchDir ?? join(tmpdir(), "snapotter-scratch", randomUUID());
         const needsCleanup = !ctx?.scratchDir;
         if (needsCleanup) await mkdir(scratchDir, { recursive: true });

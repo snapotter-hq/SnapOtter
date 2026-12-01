@@ -20,6 +20,7 @@ import { apiToolPath } from "@snapotter/shared";
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../fixtures/index.js";
+import { expectHandledOutcome } from "../../helpers/security-response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -385,7 +386,7 @@ describe("Zero-byte files through previously untested tools", () => {
     ]);
 
     // Either rejected (400) or accepted with empty result (200)
-    expect([200, 400]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 });
 
@@ -415,7 +416,7 @@ describe("Corrupted magic bytes: cross-format header injection", () => {
 
     // Sharp may read the PNG header, fail to parse IHDR, and reject.
     // Or it may skip to the JPEG data. Either way, must not crash.
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("handles JPEG SOI marker prepended to real PNG data gracefully", async () => {
@@ -433,7 +434,7 @@ describe("Corrupted magic bytes: cross-format header injection", () => {
     ]);
 
     // Sharp should try to decode as JPEG, fail, and return error gracefully
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("handles WebP RIFF header prepended to real JPEG data gracefully", async () => {
@@ -455,7 +456,7 @@ describe("Corrupted magic bytes: cross-format header injection", () => {
       { name: "settings", content: JSON.stringify({ quality: 50 }) },
     ]);
 
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("handles GIF magic followed by real PNG data gracefully", async () => {
@@ -472,7 +473,7 @@ describe("Corrupted magic bytes: cross-format header injection", () => {
       { name: "settings", content: JSON.stringify({ width: 50 }) },
     ]);
 
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("handles truncated PNG signature (only 4 of 8 bytes) with real image after", async () => {
@@ -489,7 +490,7 @@ describe("Corrupted magic bytes: cross-format header injection", () => {
       { name: "settings", content: JSON.stringify({ quality: 70 }) },
     ]);
 
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 });
 
@@ -684,7 +685,7 @@ describe("1x1 pixel image through previously untested tools", () => {
       { name: "settings", content: JSON.stringify({}) },
     ]);
 
-    expect([200, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("optimizes a 1x1 pixel image for web without crash", async () => {
@@ -698,7 +699,7 @@ describe("1x1 pixel image through previously untested tools", () => {
       { name: "settings", content: JSON.stringify({}) },
     ]);
 
-    expect([200, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("replaces color in a 1x1 pixel image without crash", async () => {
@@ -758,7 +759,7 @@ describe("1x1 pixel image through previously untested tools", () => {
       { name: "settings", content: JSON.stringify({ format: "jpg" }) },
     ]);
 
-    expect([200, 400]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("adds text overlay to 1x1 pixel image without crash", async () => {
@@ -775,7 +776,7 @@ describe("1x1 pixel image through previously untested tools", () => {
       },
     ]);
 
-    expect([200, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("processes 1x1 pixel through pipeline of 3 steps without crash", async () => {
@@ -808,7 +809,7 @@ describe("Pipeline edge cases: deep chains and degenerate cases", () => {
     const res = await executePipeline(PNG_200x150, "deep-50.png", { steps });
 
     // Should succeed (no MAX_PIPELINE_STEPS in test env) or be rejected
-    expect([200, 400]).toContain(res.statusCode);
+    expectHandledOutcome(res);
     if (res.statusCode === 200) {
       const json = JSON.parse(res.body);
       expect(json.stepsCompleted).toBe(50);
@@ -871,7 +872,7 @@ describe("Pipeline edge cases: deep chains and degenerate cases", () => {
     });
 
     // Crop offset exceeds 5x5 dimensions, should fail at step 2
-    expect([200, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("pipeline with single step that is an empty settings object", async () => {
@@ -881,7 +882,7 @@ describe("Pipeline edge cases: deep chains and degenerate cases", () => {
     });
 
     // Should either succeed with default quality or fail gracefully
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 });
 

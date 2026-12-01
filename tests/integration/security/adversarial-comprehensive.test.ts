@@ -21,6 +21,10 @@ import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../fixtures/index.js";
 import {
+  expectHandledOutcome,
+  expectRejectedOutcome,
+} from "../../helpers/security-response-oracle.js";
+import {
   buildTestApp,
   createMultipartPayload,
   loginAsAdmin,
@@ -218,7 +222,7 @@ describe("Extreme aspect ratio images", () => {
         },
       ]);
 
-      expect([200, 422]).toContain(res.statusCode);
+      expectHandledOutcome(res);
     });
 
     it("rotates a 1x1000 image by 90 degrees", async () => {
@@ -309,7 +313,7 @@ describe("Extreme aspect ratio images", () => {
         },
       ]);
 
-      expect([200, 422]).toContain(res.statusCode);
+      expectHandledOutcome(res);
     });
 
     it("rotates a 1000x1 image by 90 degrees", async () => {
@@ -421,7 +425,7 @@ describe("Under-tested tools -- adversarial inputs", () => {
         { name: "settings", content: JSON.stringify({ stripAll: true }) },
       ]);
 
-      expect([400, 422]).toContain(res.statusCode);
+      expectRejectedOutcome(res, [400, 422]);
     });
   });
 
@@ -626,7 +630,7 @@ describe("Under-tested tools -- adversarial inputs", () => {
         },
       ]);
 
-      expect([400, 422]).toContain(res.statusCode);
+      expectRejectedOutcome(res, [400, 422]);
     });
   });
 
@@ -752,7 +756,7 @@ describe("SVG-specific attacks through svg-to-raster", () => {
     ]);
 
     // Should either strip the script and succeed, or reject
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("sanitizes SVG with onload event handler", async () => {
@@ -775,7 +779,7 @@ describe("SVG-specific attacks through svg-to-raster", () => {
       },
     ]);
 
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("handles SVG with external image reference (SSRF attempt)", async () => {
@@ -799,7 +803,7 @@ describe("SVG-specific attacks through svg-to-raster", () => {
     ]);
 
     // Should sanitize external references or reject
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("handles SVG with extremely large dimensions attribute", async () => {
@@ -827,7 +831,7 @@ describe("SVG-specific attacks through svg-to-raster", () => {
     ]);
 
     // Must not crash. Either succeeds with constrained output or returns error.
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("handles an empty SVG document", async () => {
@@ -847,7 +851,7 @@ describe("SVG-specific attacks through svg-to-raster", () => {
     ]);
 
     // Empty SVG has no viewBox or dimensions -- may fail or produce empty output
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("converts a valid SVG to raster", async () => {
@@ -1299,7 +1303,7 @@ describe("Non-multipart content types to tool endpoint", () => {
     });
 
     // Fastify/multipart plugin should reject non-multipart
-    expect([400, 415]).toContain(res.statusCode);
+    expectRejectedOutcome(res, [400, 415]);
   });
 
   it("rejects plain text body sent to tool endpoint", async () => {
@@ -1313,7 +1317,7 @@ describe("Non-multipart content types to tool endpoint", () => {
       payload: "width=100",
     });
 
-    expect([400, 415]).toContain(res.statusCode);
+    expectRejectedOutcome(res, [400, 415]);
   });
 });
 
@@ -1393,7 +1397,7 @@ describe("Concurrent adversarial + extreme aspect ratio + valid requests", () =>
     expect(validRes.statusCode).toBe(200);
 
     // Garbage should fail
-    expect([400, 422]).toContain(garbageRes.statusCode);
+    expectRejectedOutcome(garbageRes, [400, 422]);
 
     // All successful requests must have unique job IDs
     const validJobs = [narrowRes, wideRes, validRes].map((r) => JSON.parse(r.body).jobId);
@@ -1420,7 +1424,7 @@ describe("Extreme crop regions on extreme images", () => {
     ]);
 
     // 1x1000 image -- width 100 exceeds image width of 1
-    expect([400, 422]).toContain(res.statusCode);
+    expectRejectedOutcome(res, [400, 422]);
   });
 
   it("rejects crop taller than a wide image", async () => {
@@ -1438,7 +1442,7 @@ describe("Extreme crop regions on extreme images", () => {
     ]);
 
     // 1000x1 image -- height 100 exceeds image height of 1
-    expect([400, 422]).toContain(res.statusCode);
+    expectRejectedOutcome(res, [400, 422]);
   });
 });
 

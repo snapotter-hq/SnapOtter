@@ -2,13 +2,20 @@
  * Integration tests for the content-aware resize (seam carving via caire) API endpoint.
  *
  * This tool uses the caire Go binary. In environments where caire is not
- * installed the route returns 503 ENGINE_UNAVAILABLE. Tests gracefully handle
+ * installed the job fails with 503 ENGINE_UNAVAILABLE. Tests gracefully handle
  * both scenarios while still verifying route existence and input validation.
+ *
+ * The route runs through createToolRoute with executionHint "long", so a valid
+ * request answers 202 and the carve runs on the queue (#4338). settle() waits
+ * on the durable job row and hands back the old synchronous shape: 200 with
+ * the result, or the status and error body the worker recorded.
  */
 
 import { MAX_RESIZE_OUTPUT_DIMENSION } from "@snapotter/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcomeOrSkip } from "../../../helpers/response-oracle.js";
+import { settleAcceptedResponse as settle } from "../../settle-job.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -35,7 +42,7 @@ afterAll(async () => {
 });
 
 describe("Content-Aware Resize", () => {
-  it("route exists and responds to POST", async () => {
+  it("answers 202 with a job id, then settles on the queue (#4338)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG_200x150 },
       {
@@ -44,7 +51,7 @@ describe("Content-Aware Resize", () => {
       },
     ]);
 
-    const res = await app.inject({
+    const accepted = await app.inject({
       method: "POST",
       url: "/api/v1/tools/image/content-aware-resize",
       headers: {
@@ -53,9 +60,15 @@ describe("Content-Aware Resize", () => {
       },
       body,
     });
+    expect(accepted.statusCode, accepted.body).toBe(202);
+    const acceptedBody = JSON.parse(accepted.body);
+    expect(acceptedBody).toMatchObject({ async: true, jobId: expect.any(String) });
+    expect(acceptedBody.progressUrl).toBe(`/api/v1/jobs/${acceptedBody.jobId}/progress`);
+
+    const res = await settle(accepted);
 
     // 200 = caire available, 503 = caire not found (ENGINE_UNAVAILABLE)
-    expect([200, 503]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [200, 503], context);
     if (res.statusCode === 503) {
       expect(JSON.parse(res.body).code).toBe("ENGINE_UNAVAILABLE");
     }
@@ -118,27 +131,30 @@ describe("Content-Aware Resize", () => {
 
     expect(res.statusCode).toBe(400);
     const resBody = JSON.parse(res.body);
-    expect(resBody.error).toContain("width, height, or square");
+    expect(resBody.error).toBe("Invalid settings");
+    expect(resBody.details).toContain("width, height, or square");
   });
 
-  it("processes with only width specified", async () => {
+  it("processes with only width specified", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG_200x150 },
       { name: "settings", content: JSON.stringify({ width: 150, protectFaces: false }) },
     ]);
 
-    const res = await app.inject({
-      method: "POST",
-      url: "/api/v1/tools/image/content-aware-resize",
-      headers: {
-        authorization: `Bearer ${adminToken}`,
-        "content-type": contentType,
-      },
-      body,
-    });
+    const res = await settle(
+      await app.inject({
+        method: "POST",
+        url: "/api/v1/tools/image/content-aware-resize",
+        headers: {
+          authorization: `Bearer ${adminToken}`,
+          "content-type": contentType,
+        },
+        body,
+      }),
+    );
 
     // Accept 200 (caire available) or 503 (caire not available)
-    expect([200, 503]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [200, 503], context);
 
     if (res.statusCode === 200) {
       const resBody = JSON.parse(res.body);
@@ -149,23 +165,25 @@ describe("Content-Aware Resize", () => {
     }
   }, 60_000);
 
-  it("processes with only height specified", async () => {
+  it("processes with only height specified", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG_200x150 },
       { name: "settings", content: JSON.stringify({ height: 120, protectFaces: false }) },
     ]);
 
-    const res = await app.inject({
-      method: "POST",
-      url: "/api/v1/tools/image/content-aware-resize",
-      headers: {
-        authorization: `Bearer ${adminToken}`,
-        "content-type": contentType,
-      },
-      body,
-    });
+    const res = await settle(
+      await app.inject({
+        method: "POST",
+        url: "/api/v1/tools/image/content-aware-resize",
+        headers: {
+          authorization: `Bearer ${adminToken}`,
+          "content-type": contentType,
+        },
+        body,
+      }),
+    );
 
-    expect([200, 503]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [200, 503], context);
 
     if (res.statusCode === 200) {
       const resBody = JSON.parse(res.body);
@@ -176,24 +194,26 @@ describe("Content-Aware Resize", () => {
     }
   }, 60_000);
 
-  it("supports enlargement via seam insertion", async () => {
+  it("supports enlargement via seam insertion", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG_200x150 },
       { name: "settings", content: JSON.stringify({ width: 300, protectFaces: false }) },
     ]);
 
-    const res = await app.inject({
-      method: "POST",
-      url: "/api/v1/tools/image/content-aware-resize",
-      headers: {
-        authorization: `Bearer ${adminToken}`,
-        "content-type": contentType,
-      },
-      body,
-    });
+    const res = await settle(
+      await app.inject({
+        method: "POST",
+        url: "/api/v1/tools/image/content-aware-resize",
+        headers: {
+          authorization: `Bearer ${adminToken}`,
+          "content-type": contentType,
+        },
+        body,
+      }),
+    );
 
     // 200 = caire enlarged successfully, 503 = caire not available
-    expect([200, 503]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [200, 503], context);
 
     if (res.statusCode === 200) {
       const resBody = JSON.parse(res.body);
@@ -204,7 +224,7 @@ describe("Content-Aware Resize", () => {
     }
   }, 60_000);
 
-  it("accepts blurRadius and sobelThreshold options", async () => {
+  it("accepts blurRadius and sobelThreshold options", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG_200x150 },
       {
@@ -218,17 +238,19 @@ describe("Content-Aware Resize", () => {
       },
     ]);
 
-    const res = await app.inject({
-      method: "POST",
-      url: "/api/v1/tools/image/content-aware-resize",
-      headers: {
-        authorization: `Bearer ${adminToken}`,
-        "content-type": contentType,
-      },
-      body,
-    });
+    const res = await settle(
+      await app.inject({
+        method: "POST",
+        url: "/api/v1/tools/image/content-aware-resize",
+        headers: {
+          authorization: `Bearer ${adminToken}`,
+          "content-type": contentType,
+        },
+        body,
+      }),
+    );
 
-    expect([200, 503]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [200, 503], context);
 
     if (res.statusCode === 200) {
       const resBody = JSON.parse(res.body);
@@ -239,23 +261,25 @@ describe("Content-Aware Resize", () => {
     }
   }, 60_000);
 
-  it("supports square mode", async () => {
+  it("supports square mode", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG_200x150 },
       { name: "settings", content: JSON.stringify({ square: true, protectFaces: false }) },
     ]);
 
-    const res = await app.inject({
-      method: "POST",
-      url: "/api/v1/tools/image/content-aware-resize",
-      headers: {
-        authorization: `Bearer ${adminToken}`,
-        "content-type": contentType,
-      },
-      body,
-    });
+    const res = await settle(
+      await app.inject({
+        method: "POST",
+        url: "/api/v1/tools/image/content-aware-resize",
+        headers: {
+          authorization: `Bearer ${adminToken}`,
+          "content-type": contentType,
+        },
+        body,
+      }),
+    );
 
-    expect([200, 503]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [200, 503], context);
 
     if (res.statusCode === 200) {
       const resBody = JSON.parse(res.body);
@@ -358,24 +382,26 @@ describe("Content-Aware Resize", () => {
     expect(result.error).toMatch(/invalid image/i);
   });
 
-  it("handles HEIC input (decodes before processing)", { timeout: 120_000 }, async () => {
+  it("handles HEIC input (decodes before processing)", { timeout: 120_000 }, async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.heic", contentType: "image/heic", content: HEIC },
       { name: "settings", content: JSON.stringify({ width: 150, protectFaces: false }) },
     ]);
 
-    const res = await app.inject({
-      method: "POST",
-      url: "/api/v1/tools/image/content-aware-resize",
-      headers: {
-        authorization: `Bearer ${adminToken}`,
-        "content-type": contentType,
-      },
-      body,
-    });
+    const res = await settle(
+      await app.inject({
+        method: "POST",
+        url: "/api/v1/tools/image/content-aware-resize",
+        headers: {
+          authorization: `Bearer ${adminToken}`,
+          "content-type": contentType,
+        },
+        body,
+      }),
+    );
 
     // HEIC decode or caire may not be available (503 ENGINE_UNAVAILABLE)
-    expect([200, 503]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [200, 503], context);
 
     if (res.statusCode === 200) {
       const resBody = JSON.parse(res.body);
@@ -385,7 +411,7 @@ describe("Content-Aware Resize", () => {
     }
   });
 
-  it("processes both width and height simultaneously", async () => {
+  it("processes both width and height simultaneously", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG_200x150 },
       {
@@ -394,17 +420,19 @@ describe("Content-Aware Resize", () => {
       },
     ]);
 
-    const res = await app.inject({
-      method: "POST",
-      url: "/api/v1/tools/image/content-aware-resize",
-      headers: {
-        authorization: `Bearer ${adminToken}`,
-        "content-type": contentType,
-      },
-      body,
-    });
+    const res = await settle(
+      await app.inject({
+        method: "POST",
+        url: "/api/v1/tools/image/content-aware-resize",
+        headers: {
+          authorization: `Bearer ${adminToken}`,
+          "content-type": contentType,
+        },
+        body,
+      }),
+    );
 
-    expect([200, 503]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [200, 503], context);
 
     if (res.statusCode === 200) {
       const resBody = JSON.parse(res.body);
@@ -416,23 +444,25 @@ describe("Content-Aware Resize", () => {
     }
   }, 60_000);
 
-  it("returns expected response fields on success", async () => {
+  it("returns expected response fields on success", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG_200x150 },
       { name: "settings", content: JSON.stringify({ width: 150, protectFaces: false }) },
     ]);
 
-    const res = await app.inject({
-      method: "POST",
-      url: "/api/v1/tools/image/content-aware-resize",
-      headers: {
-        authorization: `Bearer ${adminToken}`,
-        "content-type": contentType,
-      },
-      body,
-    });
+    const res = await settle(
+      await app.inject({
+        method: "POST",
+        url: "/api/v1/tools/image/content-aware-resize",
+        headers: {
+          authorization: `Bearer ${adminToken}`,
+          "content-type": contentType,
+        },
+        body,
+      }),
+    );
 
-    expect([200, 503]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [200, 503], context);
 
     if (res.statusCode === 200) {
       const resBody = JSON.parse(res.body);
@@ -467,26 +497,28 @@ describe("Content-Aware Resize", () => {
 
     expect(res.statusCode).toBe(400);
     const result = JSON.parse(res.body);
-    expect(result.error).toMatch(/no image/i);
+    expect(result.error).toMatch(/file is empty/i);
   });
 
-  it("processes JPEG input", async () => {
+  it("processes JPEG input", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.jpg", contentType: "image/jpeg", content: JPG },
       { name: "settings", content: JSON.stringify({ width: 80, protectFaces: false }) },
     ]);
 
-    const res = await app.inject({
-      method: "POST",
-      url: "/api/v1/tools/image/content-aware-resize",
-      headers: {
-        authorization: `Bearer ${adminToken}`,
-        "content-type": contentType,
-      },
-      body,
-    });
+    const res = await settle(
+      await app.inject({
+        method: "POST",
+        url: "/api/v1/tools/image/content-aware-resize",
+        headers: {
+          authorization: `Bearer ${adminToken}`,
+          "content-type": contentType,
+        },
+        body,
+      }),
+    );
 
-    expect([200, 503]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [200, 503], context);
 
     if (res.statusCode === 200) {
       const resBody = JSON.parse(res.body);
@@ -496,23 +528,25 @@ describe("Content-Aware Resize", () => {
     }
   }, 60_000);
 
-  it("downloads output and verifies it is a valid image", async () => {
+  it("downloads output and verifies it is a valid image", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG_200x150 },
       { name: "settings", content: JSON.stringify({ width: 180, protectFaces: false }) },
     ]);
 
-    const res = await app.inject({
-      method: "POST",
-      url: "/api/v1/tools/image/content-aware-resize",
-      headers: {
-        authorization: `Bearer ${adminToken}`,
-        "content-type": contentType,
-      },
-      body,
-    });
+    const res = await settle(
+      await app.inject({
+        method: "POST",
+        url: "/api/v1/tools/image/content-aware-resize",
+        headers: {
+          authorization: `Bearer ${adminToken}`,
+          "content-type": contentType,
+        },
+        body,
+      }),
+    );
 
-    expect([200, 503]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [200, 503], context);
 
     if (res.statusCode === 200) {
       const resBody = JSON.parse(res.body);
@@ -528,29 +562,31 @@ describe("Content-Aware Resize", () => {
     }
   }, 60_000);
 
-  it("processes with default blurRadius and sobelThreshold", async () => {
+  it("processes with default blurRadius and sobelThreshold", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG_200x150 },
       { name: "settings", content: JSON.stringify({ width: 160 }) },
     ]);
 
-    const res = await app.inject({
-      method: "POST",
-      url: "/api/v1/tools/image/content-aware-resize",
-      headers: {
-        authorization: `Bearer ${adminToken}`,
-        "content-type": contentType,
-      },
-      body,
-    });
+    const res = await settle(
+      await app.inject({
+        method: "POST",
+        url: "/api/v1/tools/image/content-aware-resize",
+        headers: {
+          authorization: `Bearer ${adminToken}`,
+          "content-type": contentType,
+        },
+        body,
+      }),
+    );
 
-    expect([200, 503]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [200, 503], context);
     if (res.statusCode === 503) {
       expect(JSON.parse(res.body).code).toBe("ENGINE_UNAVAILABLE");
     }
   }, 60_000);
 
-  it("processes a 1x1 pixel image", async () => {
+  it("processes a 1x1 pixel image", async (context) => {
     const { readFileSync } = await import("node:fs");
     const { join } = await import("node:path");
     const TINY = readFixture(fixtures.image.edge.px1);
@@ -559,24 +595,26 @@ describe("Content-Aware Resize", () => {
       { name: "settings", content: JSON.stringify({ square: true, protectFaces: false }) },
     ]);
 
-    const res = await app.inject({
-      method: "POST",
-      url: "/api/v1/tools/image/content-aware-resize",
-      headers: {
-        authorization: `Bearer ${adminToken}`,
-        "content-type": contentType,
-      },
-      body,
-    });
+    const res = await settle(
+      await app.inject({
+        method: "POST",
+        url: "/api/v1/tools/image/content-aware-resize",
+        headers: {
+          authorization: `Bearer ${adminToken}`,
+          "content-type": contentType,
+        },
+        body,
+      }),
+    );
 
     // 1x1 may fail with 422 if caire can't shrink further, 503 if caire is absent, or 200
-    expect([200, 422, 503]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [200, 422, 503], context);
     if (res.statusCode === 503) {
       expect(JSON.parse(res.body).code).toBe("ENGINE_UNAVAILABLE");
     }
   }, 60_000);
 
-  it("processes a large stress image", async () => {
+  it("processes a large stress image", async (context) => {
     const { readFileSync } = await import("node:fs");
     const { join } = await import("node:path");
     const LARGE = readFixture(fixtures.image.stressLarge);
@@ -585,23 +623,30 @@ describe("Content-Aware Resize", () => {
       { name: "settings", content: JSON.stringify({ width: 400, protectFaces: false }) },
     ]);
 
-    const res = await app.inject({
-      method: "POST",
-      url: "/api/v1/tools/image/content-aware-resize",
-      headers: {
-        authorization: `Bearer ${adminToken}`,
-        "content-type": contentType,
-      },
-      body,
-    });
+    // Carving the stress fixture is CPU-bound and outlasts settle()'s 25 s
+    // default on a busy runner (#5099). The vitest timeout covers the 30 s
+    // sync window, this wait, and the cancel settle() runs on a stuck job, so
+    // a hung carve is canceled rather than leaked into later tests.
+    const res = await settle(
+      await app.inject({
+        method: "POST",
+        url: "/api/v1/tools/image/content-aware-resize",
+        headers: {
+          authorization: `Bearer ${adminToken}`,
+          "content-type": contentType,
+        },
+        body,
+      }),
+      90_000,
+    );
 
-    expect([200, 503]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [200, 503], context);
     if (res.statusCode === 503) {
       expect(JSON.parse(res.body).code).toBe("ENGINE_UNAVAILABLE");
     }
-  }, 120_000);
+  }, 180_000);
 
-  it("processes WebP input", async () => {
+  it("processes WebP input", async (context) => {
     const { readFileSync } = await import("node:fs");
     const { join } = await import("node:path");
     const WEBP = readFixture(fixtures.image.base.webp50);
@@ -610,17 +655,19 @@ describe("Content-Aware Resize", () => {
       { name: "settings", content: JSON.stringify({ width: 40, protectFaces: false }) },
     ]);
 
-    const res = await app.inject({
-      method: "POST",
-      url: "/api/v1/tools/image/content-aware-resize",
-      headers: {
-        authorization: `Bearer ${adminToken}`,
-        "content-type": contentType,
-      },
-      body,
-    });
+    const res = await settle(
+      await app.inject({
+        method: "POST",
+        url: "/api/v1/tools/image/content-aware-resize",
+        headers: {
+          authorization: `Bearer ${adminToken}`,
+          "content-type": contentType,
+        },
+        body,
+      }),
+    );
 
-    expect([200, 503]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [200, 503], context);
     if (res.statusCode === 503) {
       expect(JSON.parse(res.body).code).toBe("ENGINE_UNAVAILABLE");
     }
@@ -699,7 +746,7 @@ describe("Content-Aware Resize", () => {
     expect(JSON.parse(res.body).error).toMatch(/invalid settings/i);
   });
 
-  it("handles square mode with width also specified", async () => {
+  it("handles square mode with width also specified", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG_200x150 },
       {
@@ -708,17 +755,19 @@ describe("Content-Aware Resize", () => {
       },
     ]);
 
-    const res = await app.inject({
-      method: "POST",
-      url: "/api/v1/tools/image/content-aware-resize",
-      headers: {
-        authorization: `Bearer ${adminToken}`,
-        "content-type": contentType,
-      },
-      body,
-    });
+    const res = await settle(
+      await app.inject({
+        method: "POST",
+        url: "/api/v1/tools/image/content-aware-resize",
+        headers: {
+          authorization: `Bearer ${adminToken}`,
+          "content-type": contentType,
+        },
+        body,
+      }),
+    );
 
-    expect([200, 503]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [200, 503], context);
     if (res.statusCode === 503) {
       expect(JSON.parse(res.body).code).toBe("ENGINE_UNAVAILABLE");
     }

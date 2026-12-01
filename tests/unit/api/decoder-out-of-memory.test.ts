@@ -284,6 +284,30 @@ describe("asDecoderOutOfMemory", () => {
     expect(err.name).toBe("DecoderOutOfMemoryError");
   });
 
+  it("answers a typed-array length past 2^31 as running out of memory", () => {
+    const err = asDecoderOutOfMemory(
+      new RangeError("Invalid typed array length: 1099511627776"),
+    ) as Error;
+    expect(err.name).toBe("DecoderOutOfMemoryError");
+  });
+
+  it("leaves unrelated RangeErrors as they are", () => {
+    const err = new RangeError("Invalid count value: -1");
+    expect(asDecoderOutOfMemory(err)).toBe(err);
+  });
+
+  it("does not read a negative or small length as out of memory", () => {
+    // Node raises these for a caller bug, not an allocation the server ran out of.
+    for (const message of [
+      "Invalid typed array length: -1",
+      "Invalid typed array length: 16",
+      "Invalid array buffer length",
+    ]) {
+      const err = new RangeError(message);
+      expect(asDecoderOutOfMemory(err), message).toBe(err);
+    }
+  });
+
   it("reads Buffer stderr from buffer-mode execFile calls and passes existing DecoderOutOfMemoryError through", () => {
     const err = asDecoderOutOfMemory(
       failure({ code: 1, signal: null, stderr: Buffer.from(LIBGOMP, "utf8") }),

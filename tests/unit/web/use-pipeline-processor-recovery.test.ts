@@ -2408,26 +2408,62 @@ describe("usePipelineProcessor batch entry settle (#1699)", () => {
     }
   });
 
-  it.skip("fails every entry when a batch frame's handling throws", () => {
+  it("fails every entry when a store write throws while a degraded batch settles", async () => {
+    // Written against the degrade path: a dead post-upload socket hands the run
+    // to the SSE terminal frame, which downloads the durable ZIP and settles it.
+    // A store write that throws during that settle must still end the run, and
+    // the throw itself surfaces as an unhandled rejection, not a sync throw out
+    // of the SSE handler (#1699, #1812).
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() =>
+        Promise.resolve({ ok: true, status: 200, blob: () => Promise.resolve(zipBlob()) }),
+      ),
+    );
     const { unmount } = startBatchRun();
     act(() => {
       xhrs[0].upload.onload?.();
       xhrs[0].onerror?.();
     });
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    const spy = vi.spyOn(useFileStore.getState(), "updateEntry").mockImplementationOnce(() => {
-      throw new Error("store broke");
+    await settled(() => {
+      expect(vi.mocked(track)).toHaveBeenCalledWith(
+        "tool_run_degraded",
+        expect.objectContaining({ trigger: "socket" }),
+      );
     });
 
-    expect(() =>
+    const realUpdateEntry = useFileStore.getState().updateEntry;
+    let failed = false;
+    useFileStore.setState({
+      updateEntry: (...args: Parameters<typeof realUpdateEntry>) => {
+        if (!failed) {
+          failed = true;
+          throw new Error("store broke");
+        }
+        return realUpdateEntry(...args);
+      },
+    });
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { rejections, restore } = captureRejections();
+    try {
       act(() => {
         sendBatchFrame(completedBatchTerminal());
-      }),
-    ).toThrow("store broke");
-    spy.mockRestore();
-
-    expectBatchFailed("Something went wrong while tracking this job. Try again.");
-    unmount();
+      });
+      await settled(() => {
+        expect(useFileStore.getState().processing).toBe(false);
+      });
+      expect(failed).toBe(true);
+      expect(rejections).toEqual([expect.objectContaining({ message: "store broke" })]);
+      for (const entry of useFileStore.getState().entries) {
+        expect(entry.status).toBe("failed");
+      }
+      expect(useFileStore.getState().activeJobId).toBeNull();
+    } finally {
+      restore();
+      consoleError.mockRestore();
+      useFileStore.setState({ updateEntry: realUpdateEntry });
+      unmount();
+    }
   });
 
   it("fails every entry when the server answers with a ZIP that does not unpack", async () => {

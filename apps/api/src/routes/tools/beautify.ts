@@ -36,8 +36,14 @@ import {
 } from "../../lib/image-error.js";
 import { multipartFailure } from "../../lib/multipart-parts.js";
 import { normalizeOperationalWriteError, putObject } from "../../lib/object-storage.js";
-import { decompressSvgz, isSvgClientError, sanitizeSvg } from "../../lib/svg-sanitize.js";
+import {
+  decompressSvgz,
+  isSvgClientError,
+  sanitizeSvg,
+  svgClientErrorFields,
+} from "../../lib/svg-sanitize.js";
 import { InputValidationError } from "../../modality/contract.js";
+import { rasterizeSvgInput } from "../../modality/image-input.js";
 import { registerToolProcessFn } from "../tool-factory.js";
 
 const ALPHA_FORMATS = new Set(["png", "webp", "avif"]);
@@ -93,6 +99,9 @@ function sanitizeSvgInput(buf: Buffer): Buffer {
     if (isSvgClientError(err)) {
       const validationErr = new InputValidationError(
         err instanceof Error ? err.message : "Invalid SVG",
+        400,
+        undefined,
+        svgClientErrorFields(err).code,
       );
       validationErr.cause = err;
       throw validationErr;
@@ -162,6 +171,7 @@ async function prepareBeautifyImage(
   }
   if (isSvg) {
     buf = sanitizeSvgInput(buf);
+    buf = await rasterizeSvgInput(buf, {});
   } else {
     buf = await autoOrient(buf, log);
   }
@@ -425,9 +435,12 @@ export function registerBeautify(app: FastifyInstance) {
             )
           : undefined;
     } catch (err) {
+      if (hasServerErrorStatus(err)) throw err;
       if (err instanceof InputValidationError) {
-        return reply.status(400).send({
+        return reply.status(err.statusCode).send({
           error: err.message,
+          ...(err.details && { details: err.details }),
+          ...(err.code && { code: err.code }),
         });
       }
       if (isToolInputError(err)) {

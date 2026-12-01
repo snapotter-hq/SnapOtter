@@ -7,6 +7,7 @@
  */
 
 import { describe, expect, it, vi } from "vitest";
+import { expectOutcome } from "../../helpers/response-oracle.js";
 import { settleAsyncFallback } from "../settle-job.js";
 import {
   assertDownloadResponse,
@@ -228,7 +229,7 @@ describe("ICO (multi-size format) through tools", () => {
 
       // ICO requires CLI decoder; accept success or clean error
       expect(res.statusCode).not.toBe(500);
-      expect([200, 202, 400, 422]).toContain(res.statusCode);
+      expectOutcome(res, [200, 202, 400, 422]);
 
       const body = JSON.parse(res.body);
       if (res.statusCode >= 400) {

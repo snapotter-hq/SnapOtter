@@ -13,6 +13,10 @@ import { apiToolPath, TOOLS } from "@snapotter/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../fixtures/index.js";
 import {
+  expectHandledOutcome,
+  expectRejectedOutcome,
+} from "../../helpers/security-response-oracle.js";
+import {
   buildTestApp,
   createMultipartPayload,
   loginAsAdmin,
@@ -275,7 +279,7 @@ describe("Corrupted headers and wrong magic bytes", () => {
     ]);
 
     // Should fail gracefully with a JSON error, NOT crash the server
-    expect([400, 422]).toContain(res.statusCode);
+    expectRejectedOutcome(res, [400, 422]);
     const json = JSON.parse(res.body);
     expect(json.error).toBeDefined();
   });
@@ -295,7 +299,7 @@ describe("Corrupted headers and wrong magic bytes", () => {
     ]);
 
     // Must not crash; either 200 (partial decode), 400, or 422
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("handles a .jpg file containing actual PNG data (format mismatch)", async () => {
@@ -329,7 +333,7 @@ describe("Corrupted headers and wrong magic bytes", () => {
     ]);
 
     // BMP is not a supported format OR the garbage content fails validation
-    expect([400, 422]).toContain(res.statusCode);
+    expectRejectedOutcome(res, [400, 422]);
   });
 
   it("rejects a WebP RIFF header followed by garbage", async () => {
@@ -351,7 +355,7 @@ describe("Corrupted headers and wrong magic bytes", () => {
       { name: "settings", content: JSON.stringify({ width: 100 }) },
     ]);
 
-    expect([400, 422]).toContain(res.statusCode);
+    expectRejectedOutcome(res, [400, 422]);
   });
 });
 
@@ -446,7 +450,7 @@ describe("Unicode filenames: extended adversarial", () => {
     ]);
 
     // Should succeed: null bytes are stripped by filename sanitization
-    expect([200, 400]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("handles filename with only an extension", async () => {
@@ -519,7 +523,7 @@ describe("1x1 pixel image through additional tools", () => {
     ]);
 
     // Should succeed or fail gracefully
-    expect([200, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("applies border to a 1x1 pixel image", async () => {
@@ -562,7 +566,7 @@ describe("1x1 pixel image through additional tools", () => {
 
     // The watermark will be much larger than the 1x1 image, may succeed
     // or fail depending on how Sharp handles the composite. Must not crash.
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("applies sharpening to a 1x1 pixel image", async () => {
@@ -580,7 +584,7 @@ describe("1x1 pixel image through additional tools", () => {
     ]);
 
     // Sharpening a 1x1 image is a no-op but should not crash
-    expect([200, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("applies text-overlay to a 1x1 pixel image", async () => {
@@ -601,7 +605,7 @@ describe("1x1 pixel image through additional tools", () => {
     ]);
 
     // Text overlay on 1x1 image, the SVG overlay will dwarf the image
-    expect([200, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("converts a 1x1 pixel image from PNG to WebP", async () => {
@@ -615,7 +619,7 @@ describe("1x1 pixel image through additional tools", () => {
       { name: "settings", content: JSON.stringify({ format: "webp" }) },
     ]);
 
-    expect([200, 400]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 });
 
@@ -776,7 +780,7 @@ describe("Pipeline edge cases: extended", () => {
 
     // Crop exceeds resized dimensions, should fail gracefully (422)
     // or succeed if sharp auto-clips. Must not crash.
-    expect([200, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("rejects pipeline step with unknown tool name", async () => {
@@ -969,7 +973,7 @@ describe("Concurrent adversarial and valid requests", () => {
     expect(valid3.statusCode).toBe(200);
 
     // Invalid requests must fail gracefully
-    expect([400, 422]).toContain(invalid1.statusCode);
+    expectRejectedOutcome(invalid1, [400, 422]);
     expect(invalid2.statusCode).toBe(400);
 
     // Valid results must have valid job IDs
@@ -1220,7 +1224,7 @@ describe("Settings boundary values", () => {
     ]);
 
     // 0-degree rotation is a valid no-op
-    expect([200, 400]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("accepts rotate at 359 degrees", async () => {
@@ -1252,7 +1256,7 @@ describe("Settings boundary values", () => {
     ]);
 
     // May succeed or fail at processing, but must not crash
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("rejects border width above maximum (2001)", async () => {
@@ -1518,7 +1522,7 @@ describe("Pipeline with many repeated steps", () => {
     });
 
     // Should fail at the crop step (step 2)
-    expect([200, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
     if (res.statusCode === 422) {
       const json = JSON.parse(res.body);
       expect(json.completedSteps).toBeDefined();
@@ -1696,7 +1700,7 @@ describe("1x1 pixel image: crop larger than image", () => {
     ]);
 
     // Crop region extends beyond image, should fail
-    expect([400, 422]).toContain(res.statusCode);
+    expectRejectedOutcome(res, [400, 422]);
   });
 
   it("rejects crop with offset beyond 1x1 bounds", async () => {
@@ -1713,7 +1717,7 @@ describe("1x1 pixel image: crop larger than image", () => {
       },
     ]);
 
-    expect([400, 422]).toContain(res.statusCode);
+    expectRejectedOutcome(res, [400, 422]);
   });
 });
 

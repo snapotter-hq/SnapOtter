@@ -210,6 +210,11 @@ export async function registerGdprRoutes(app: FastifyInstance): Promise<void> {
       }
 
       const { id: targetUserId, jobId } = request.params;
+      // The synthetic anonymous row has no owner to export, so no job for it is
+      // ever reported, mirroring the POST that starts the export.
+      if (isAnonymousUserId(targetUserId)) {
+        return reply.status(404).send({ error: "User not found" });
+      }
 
       // Scoped to the user named in the path and to the export job type, so this
       // cannot be used to resolve an arbitrary job id into a download URL.

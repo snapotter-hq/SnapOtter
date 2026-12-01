@@ -19,9 +19,15 @@ import {
 import { encodeJxl } from "../../lib/format-encoders.js";
 import { decodeHeic } from "../../lib/heic-converter.js";
 import { asInputErrorIfUndecodable, imageSizeLimitError } from "../../lib/image-error.js";
+import { renderSanitizedSvgOrReply } from "../../lib/image-input-prep.js";
 import { multipartFailure } from "../../lib/multipart-parts.js";
 import { normalizeOperationalWriteError, putObject } from "../../lib/object-storage.js";
-import { decompressSvgz, isSvgClientError, sanitizeSvg } from "../../lib/svg-sanitize.js";
+import {
+  decompressSvgz,
+  isSvgClientError,
+  sanitizeSvg,
+  svgClientErrorFields,
+} from "../../lib/svg-sanitize.js";
 import { InputValidationError } from "../../modality/contract.js";
 
 // ── Template definitions (mirrors the frontend) ─────────────────────
@@ -538,10 +544,14 @@ export function registerCollage(app: FastifyInstance) {
           if (isSvgClientError(err)) {
             return reply.status(400).send({
               error: `Invalid SVG "${file.filename}": ${err instanceof Error ? err.message : "Unknown error"}`,
+              ...svgClientErrorFields(err),
             });
           }
           throw asDecoderOutOfMemory(err);
         }
+        const rendered = await renderSanitizedSvgOrReply(file.buffer, reply);
+        if (!rendered) return reply;
+        file.buffer = rendered;
       } else {
         file.buffer = await autoOrient(file.buffer);
       }
@@ -568,8 +578,23 @@ export function registerCollage(app: FastifyInstance) {
         return reply.status(400).send({ error: `Unknown template: ${settings.templateId}` });
       }
 
+      // Without cells every slot expects an upload, so a short count is a
+      // mistake, not a partial collage. Partial collages opt in through
+      // explicit cells with imageIndex -1, which is what the web UI sends.
+      // An empty cells array falls back to the same defaults, so treat it as omitted.
+      if (!settings.cells?.length && files.length < template.imageCount) {
+        return reply.status(400).send({
+          error: `Template "${template.id}" needs ${template.imageCount} images, ${files.length} given. Upload more images, or send cells with imageIndex -1 for the slots to leave empty.`,
+          code: "INVALID_SETTINGS",
+        });
+      }
+
+      const warnings: string[] = [];
       if (files.length > template.imageCount) {
-        files.length = template.imageCount;
+        const dropped = files.splice(template.imageCount);
+        warnings.push(
+          `Template "${template.id}" holds ${template.imageCount} images, so ${dropped.length} extra were ignored: ${dropped.map((f) => f.filename).join(", ")}`,
+        );
       }
 
       // Determine output canvas size
@@ -832,6 +857,7 @@ export function registerCollage(app: FastifyInstance) {
         downloadUrl: `/api/v1/download/${jobId}/${filename}`,
         originalSize: files.reduce((s, f) => s + f.buffer.length, 0),
         processedSize: finalBuffer.length,
+        ...(warnings.length > 0 && { warnings }),
       });
     } catch (err) {
       const tooLarge = imageSizeLimitError(err);

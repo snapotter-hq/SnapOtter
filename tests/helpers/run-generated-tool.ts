@@ -4,8 +4,7 @@ import { tmpdir } from "node:os";
 import { delimiter, join, sep } from "node:path";
 import { isToolInputError, type Modality } from "@snapotter/shared";
 import { InputValidationError } from "../../apps/api/src/modality/contract.js";
-import { inputHandlerFor } from "../../apps/api/src/modality/input-handler.js";
-import { MediaInputHandler } from "../../apps/api/src/modality/media-input.js";
+import { inputHandlerForInput } from "../../apps/api/src/modality/input-handler.js";
 import type {
   AnyToolRouteConfig,
   ToolProcessInputV2,
@@ -78,6 +77,28 @@ export async function findMissingGeneratedPrerequisite(
 }
 
 /**
+ * The route answers a case whose settings need an uninstalled optional bundle
+ * (smart-crop's face mode) with a 501 before any job runs. runGeneratedTool
+ * calls processV2 directly and never meets that check, so generated lanes ask
+ * missingBundle themselves: a skip reason in ordinary runs, a failure when the
+ * campaign declares its AI features installed.
+ */
+export function findMissingSettingsBundle(
+  config: Pick<AnyToolRouteConfig, "toolId" | "missingBundle">,
+  settings: unknown,
+  requireAiFeatures: boolean,
+): string | undefined {
+  const bundleId = config.missingBundle?.(settings);
+  if (!bundleId) return undefined;
+  if (requireAiFeatures) {
+    throw new Error(
+      `${config.toolId}: REQUIRE_AI_FEATURES=1 but bundle "${bundleId}" is not installed`,
+    );
+  }
+  return `${config.toolId}: optional bundle "${bundleId}" is not installed for these settings`;
+}
+
+/**
  * Build deterministic processV2 inputs from compatible fixture candidates.
  * Mixed-input routes select by position; same-kind multi-input routes use a
  * second distinct fixture when available and otherwise reuse the first.
@@ -113,12 +134,7 @@ export async function buildGeneratedProcessInputs(
       let buffer: Buffer = await readFile(join(fixture.dir, fixture.filename));
       let filename = fixture.filename;
       if (modality && preparationDir) {
-        const kind = config.inputKinds?.[Math.min(index, config.inputKinds.length - 1)];
-        const handler = kind
-          ? kind === "image"
-            ? inputHandlerFor("image")
-            : new MediaInputHandler(kind)
-          : inputHandlerFor(modality);
+        const handler = inputHandlerForInput(modality, config.inputKinds, index);
         const prepared = await handler.prepare(buffer, filename, { scratchDir: preparationDir });
         buffer = prepared.buffer;
         filename = prepared.filename;

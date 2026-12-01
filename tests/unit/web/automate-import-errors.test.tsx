@@ -17,7 +17,7 @@ vi.mock("@/lib/image-preview", () => ({
   revokePreviewUrl: vi.fn(),
 }));
 
-import { I18nProvider } from "@/contexts/i18n-context";
+import { I18nProvider, localeLoaders } from "@/contexts/i18n-context";
 import { format } from "@/lib/format";
 import { AutomatePage } from "@/pages/automate-page";
 import { useFileStore } from "@/stores/file-store";
@@ -68,6 +68,15 @@ const storageMap = new Map<string, string>();
 
 beforeEach(() => {
   storageMap.clear();
+  // The before/after slider re-measures its layers through a ResizeObserver,
+  // which jsdom lacks.
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
   vi.stubGlobal("localStorage", {
     getItem: (key: string) => storageMap.get(key) ?? null,
     setItem: (key: string, value: string) => storageMap.set(key, value),
@@ -142,6 +151,8 @@ async function importFile(contents: string): Promise<void> {
   fireEvent.click(await screen.findByText(en.automate.importButton));
   const input = created.at(-1);
   if (!input) throw new Error("import created no file input");
+  // The picker stays attached while the chooser is open, or WebKit can collect it (#4649).
+  expect(input.isConnected).toBe(true);
   const file = new File([contents], "p.snapotter.json", { type: "application/json" });
   Object.defineProperty(input, "files", { value: [file] });
   input.onchange?.({ target: input } as unknown as Event);
@@ -860,6 +871,15 @@ describe("automate initial saved pipelines load (#1987)", () => {
 
   it("does not re-fetch /api/v1/pipeline/list when a non-English locale finishes loading, and translates an initial load error into that locale (#2980)", async () => {
     storageMap.set("snapotter-locale", "de");
+    // A real chunk import can outlast findByText's 1 s default on a slow host
+    // (#5146), so the test hands out the German catalog itself and releases it
+    // once the English load error is on screen. Under a full unit run on that
+    // host the first render alone took over 1 s, hence the longer wait below.
+    let releaseChunk!: () => void;
+    const chunk = new Promise<void>((resolve) => {
+      releaseChunk = resolve;
+    });
+    vi.spyOn(localeLoaders, "de").mockImplementation(() => chunk.then(() => ({ de })));
     server = {
       initialList: () => new Response("<html>502</html>", { status: 502 }),
       save: savedOk,
@@ -867,8 +887,15 @@ describe("automate initial saved pipelines load (#1987)", () => {
     };
     renderAutomate();
 
-    await screen.findByText(de.automate.importButton);
-    await waitFor(() => expect(screen.getByText(de.automate.loadFailed)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(en.automate.loadFailed)).toBeInTheDocument(), {
+      timeout: 5000,
+    });
+    await act(async () => {
+      releaseChunk();
+      await chunk;
+    });
+    expect(screen.getByText(de.automate.importButton)).toBeInTheDocument();
+    expect(screen.getByText(de.automate.loadFailed)).toBeInTheDocument();
     const listCalls = vi
       .mocked(fetch)
       .mock.calls.filter(([input]) => String(input).includes("/pipeline/list"));

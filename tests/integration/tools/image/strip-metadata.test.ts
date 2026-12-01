@@ -13,6 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { UNDECODABLE_IMAGE_MESSAGE } from "../../../../apps/api/src/lib/image-error.js";
 import { getToolConfig } from "../../../../apps/api/src/routes/tool-factory.js";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -695,7 +696,7 @@ describe("HEIC format handling", () => {
     const heic = readFixture(fixtures.image.base.heic200);
     const res = await postTool({ stripAll: true }, heic, "test.heic", "image/heic");
     // HEIC decode may not be available
-    expect([200, 422]).toContain(res.statusCode);
+    expectOutcome(res, [200, 422]);
     if (res.statusCode === 200) {
       const result = JSON.parse(res.body);
       expect(result.downloadUrl).toBeDefined();
@@ -711,7 +712,7 @@ describe("HEIC format handling", () => {
       "photo.heic",
       "image/heic",
     );
-    expect([200, 422]).toContain(res.statusCode);
+    expectOutcome(res, [200, 422]);
     if (res.statusCode === 200) {
       const result = JSON.parse(res.body);
       expect(result.downloadUrl).toBeDefined();

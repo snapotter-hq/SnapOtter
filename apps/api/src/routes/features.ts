@@ -4,6 +4,7 @@
  * GET  /api/v1/features                           - List feature bundles and their statuses
  * POST /api/v1/admin/features/:bundleId/install       - Install a feature bundle (async)
  * POST /api/v1/admin/tools/:toolId/features/install   - Install every bundle a tool requires
+ * POST /api/v1/admin/features/:bundleId/install/cancel - Cancel a queued or running install
  * POST /api/v1/admin/features/:bundleId/uninstall     - Uninstall a feature bundle
  * POST /api/v1/admin/features/reset                   - Wipe the AI venv/models, reset all bundles
  * GET  /api/v1/admin/features/disk-usage              - Get AI model disk usage
@@ -29,14 +30,17 @@ import {
   buildInstallerEnv,
   drainOcrDispatcher,
   getOcrRuntimeEffectiveMemoryBytes,
+  gpuMayBeAvailable,
   handoffOcrDispatcher,
   probeOcrDispatcher,
   resolveAiVenvPath,
+  resolveMaxCpuUpscaleMp,
   rotateOcrDispatcher,
   selectOcrRuntimeTarget,
   shutdownDispatcher,
 } from "@snapotter/ai";
 import {
+  type AiBundleActionProperties,
   type AiInstallErrorKind,
   ANALYTICS_EVENTS,
   APP_VERSION,
@@ -53,8 +57,10 @@ import {
   clearActive,
   dequeue,
   enqueue,
+  getActiveAndQueuedInstalls,
   getActiveBundleId,
   peekQueue,
+  removeQueued,
   setActive,
 } from "../lib/feature-install-queue.js";
 import {
@@ -106,6 +112,7 @@ import {
 import { requirePermission } from "../permissions.js";
 import { requireAuth } from "../plugins/auth.js";
 import {
+  cancelSingleJobGuarded,
   refreshFeatureInstallStream,
   releaseFeatureInstallStream,
   reserveFeatureInstallStream,
@@ -194,12 +201,18 @@ async function handoffInstalledOcrRuntime(
   }
 }
 
+// Typed so an action missing from AI_BUNDLE_ACTIONS fails tsc instead of being
+// dropped by the allowlist at runtime.
+function trackBundleAction(properties: AiBundleActionProperties): void {
+  trackEvent(ANALYTICS_EVENTS.AI_BUNDLE_ACTION, { ...properties });
+}
+
 function trackInstallFailed(
   bundleId: string,
   installStartTime: number,
   errorKind: AiInstallErrorKind,
 ): void {
-  trackEvent(ANALYTICS_EVENTS.AI_BUNDLE_ACTION, {
+  trackBundleAction({
     bundle_id: bundleId,
     action: "install_failed",
     duration_ms: Date.now() - installStartTime,
@@ -230,12 +243,25 @@ function startOcrInstall(bundleId: string, jobId: string, installLockFd: number)
   const installStartTime = Date.now();
   const installDeadline =
     env.INSTALL_MAX_MS > 0 ? performance.now() + env.INSTALL_MAX_MS : undefined;
+  const cancelRequest = new AbortController();
+  // Activation extracts, tests, and hands the new runtime generation over; a
+  // stop mid-handoff is what the rollback machinery recovers from, so that
+  // phase has to finish.
+  let activating = false;
+  activeInstallCancels.set(jobId, {
+    cancel: () => {
+      if (activating) return { canceled: false, reason: "ocr-activating" };
+      cancelRequest.abort();
+      return { canceled: true };
+    },
+  });
   void (async () => {
     setInstallProgress(bundleId, { percent: 0, stage: "Preparing OCR runtime" }, null);
     let finalized = false;
     const finalize = () => {
       if (finalized) return false;
       finalized = true;
+      activeInstallCancels.delete(jobId);
       releaseInstallLock();
       clearActive();
       return true;
@@ -257,11 +283,15 @@ function startOcrInstall(bundleId: string, jobId: string, installLockFd: number)
         trustKeys,
         timeoutMs: env.INSTALL_MAX_MS,
         stallTimeoutMs: env.INSTALL_STALL_MS,
+        signal: cancelRequest.signal,
         onProgress: (percent, stage) => {
           setInstallProgress(bundleId, { percent, stage }, null);
           void updateSingleFileProgress({ jobId, phase: "processing", percent, stage });
         },
       });
+      // A cancel accepted while the finished download was settling still wins.
+      cancelRequest.signal.throwIfAborted();
+      activating = true;
       const activationStage = "Activating OCR runtime: extracting, verifying, and testing";
       const reportActivation = () => {
         setInstallProgress(bundleId, { percent: 92, stage: activationStage }, null);
@@ -302,12 +332,16 @@ function startOcrInstall(bundleId: string, jobId: string, installLockFd: number)
         stage: "Complete",
         result: { bundleId },
       });
-      trackEvent(ANALYTICS_EVENTS.AI_BUNDLE_ACTION, {
+      trackBundleAction({
         bundle_id: bundleId,
         action: "installed",
         duration_ms: Date.now() - installStartTime,
       });
     } catch (error) {
+      if (cancelRequest.signal.aborted && !finalized) {
+        await settleCanceledOcrInstall(bundleId, jobId, installLockFd, finalize);
+        return;
+      }
       if (!finalize()) {
         // Only the success path finalizes first, so the runtime is installed
         // and active; what failed is the bookkeeping after it.
@@ -359,6 +393,72 @@ function startOcrInstall(bundleId: string, jobId: string, installLockFd: number)
 }
 
 /**
+ * A canceled OCR install stopped before activation, so nothing was installed;
+ * drop the partial download while the install lease is still held, then free
+ * the queue. It settles as canceled, not failed, so a user's cancel never
+ * reaches the failure analytics or Sentry.
+ */
+async function settleCanceledOcrInstall(
+  bundleId: string,
+  jobId: string,
+  installLockFd: number,
+  finalize: () => boolean,
+): Promise<void> {
+  try {
+    await purgeOcrRuntimeDownloads(getAiDir(), installLockFd);
+  } catch (error) {
+    logger.warn(
+      { err: error, bundleId, jobId },
+      "[ocr-runtime] Unable to purge the canceled OCR runtime download",
+    );
+  }
+  finalize();
+  setInstallProgress(bundleId, null, null);
+  try {
+    await cancelSingleJobGuarded({ jobId });
+  } catch (error) {
+    // Nothing awaits the install, so a rejection here would go unhandled.
+    logErrorWithCauses(
+      logger,
+      { err: error, bundleId, jobId },
+      "[ocr-runtime] Recording the canceled OCR install failed",
+    );
+  }
+}
+
+/**
+ * Why a cancel left an install running. "venv-write": the installer holds the
+ * venv writer lock, and a kill mid-write tears the shared venv every AI tool
+ * loads from, so that phase has to finish. "ocr-activating": the OCR runtime
+ * is being extracted and handed over, which has to finish for the same reason.
+ */
+export type InstallCancelRefusal = "venv-write" | "ocr-activating" | "not-found";
+export type InstallCancelResult =
+  | { canceled: true }
+  | { canceled: false; reason: InstallCancelRefusal };
+
+// Cancel hooks for running installs, keyed by job id. startInstall registers
+// one per venv child and startOcrInstall one per OCR install; each removes its
+// own when it finalizes.
+const activeInstallCancels = new Map<string, { cancel: () => InstallCancelResult }>();
+
+/**
+ * Cancel a feature install by its job id. A queued install leaves the queue
+ * and its job settles as canceled now; a running one is signalled, and its
+ * close handler settles the job and frees the locks the same way any other
+ * exit does, so the next queued bundle still starts.
+ */
+export async function cancelFeatureInstall(jobId: string): Promise<InstallCancelResult> {
+  if (removeQueued(jobId)) {
+    await cancelSingleJobGuarded({ jobId });
+    return { canceled: true };
+  }
+  const activeInstall = activeInstallCancels.get(jobId);
+  if (activeInstall) return activeInstall.cancel();
+  return { canceled: false, reason: "not-found" };
+}
+
+/**
  * Spawn the installer child for a bundle and wire up progress / analytics /
  * error reporting. The child is detached from any HTTP request, so it finalizes
  * via its own close/error handlers regardless of the connection. On exit it
@@ -370,7 +470,7 @@ function startOcrInstall(bundleId: string, jobId: string, installLockFd: number)
  */
 function startInstall(bundleId: string, jobId: string, installLockFd: number): void {
   void refreshReservedInstall(jobId);
-  trackEvent(ANALYTICS_EVENTS.AI_BUNDLE_ACTION, {
+  trackBundleAction({
     bundle_id: bundleId,
     action: "install_started",
     duration_ms: 0,
@@ -435,10 +535,12 @@ function startInstall(bundleId: string, jobId: string, installLockFd: number): v
       }
     };
 
+    let canceled = false;
     let finalized = false;
     const finalizeOnce = (): boolean => {
       if (finalized) return false;
       finalized = true;
+      activeInstallCancels.delete(jobId);
       clearWatchdog();
       venvLockRequest.abort();
       releaseVenvOnce();
@@ -459,6 +561,42 @@ function startInstall(bundleId: string, jobId: string, installLockFd: number): v
     // handler does the teardown, so the stream error has nothing left to do.
     child.stdin?.on("error", () => {});
 
+    // The signal tells the installer why it is being stopped: SIGINT is a
+    // user cancel, which deletes the partial download, while the watchdog's
+    // SIGTERM keeps it so the retry resumes instead of starting over.
+    const terminateChild = (signal: "SIGINT" | "SIGTERM") => {
+      if (watchdog) {
+        clearInterval(watchdog);
+        watchdog = null;
+      }
+      try {
+        child.kill(signal);
+      } catch {
+        // child already gone
+      }
+      // Escalate to SIGKILL if the signal does not land (e.g. a C extension
+      // ignoring the signal); the close handler clears this grace timer.
+      killGrace ??= setTimeout(() => {
+        try {
+          child.kill("SIGKILL");
+        } catch {
+          // already gone
+        }
+      }, 10_000);
+    };
+
+    activeInstallCancels.set(jobId, {
+      cancel: () => {
+        // Once granted, the installer may be mid-write into the shared venv.
+        if (releaseVenv) return { canceled: false, reason: "venv-write" };
+        // A second signal could land inside the installer's cleanup and cut it short.
+        if (canceled) return { canceled: true };
+        canceled = true;
+        terminateChild("SIGINT");
+        return { canceled: true };
+      },
+    });
+
     const grantVenvLock = () => {
       if (venvLockRequested) return;
       venvLockRequested = true;
@@ -467,8 +605,9 @@ function startInstall(bundleId: string, jobId: string, installLockFd: number): v
         (release) => {
           waitingForVenvLock = false;
           lastProgressAt = Date.now();
-          // The installer died while waiting; nothing will write the venv.
-          if (finalized) {
+          // The installer died or is being canceled while it waited; nothing
+          // will write the venv.
+          if (finalized || canceled) {
             release();
             return;
           }
@@ -498,24 +637,7 @@ function startInstall(bundleId: string, jobId: string, installLockFd: number): v
         if (!verdict.kill) return;
         watchdogError = verdict.reason;
         setInstallProgress(bundleId, null, watchdogError);
-        if (watchdog) {
-          clearInterval(watchdog);
-          watchdog = null;
-        }
-        try {
-          child.kill("SIGTERM");
-        } catch {
-          // child already gone
-        }
-        // Escalate to SIGKILL if SIGTERM does not land (e.g. a C extension
-        // ignoring the signal); the close handler clears this grace timer.
-        killGrace = setTimeout(() => {
-          try {
-            child.kill("SIGKILL");
-          } catch {
-            // already gone
-          }
-        }, 10_000);
+        terminateChild("SIGTERM");
       }, 30_000);
       watchdog.unref?.();
     }
@@ -583,6 +705,15 @@ function startInstall(bundleId: string, jobId: string, installLockFd: number): v
     child.on("close", (code, signal) => {
       if (!finalizeOnce()) return;
 
+      // An installer that finished before the signal landed did install the
+      // bundle, so only a non-zero exit counts as canceled.
+      if (canceled && code !== 0) {
+        setInstallProgress(bundleId, null, null);
+        void cancelSingleJobGuarded({ jobId });
+        pump();
+        return;
+      }
+
       if (code === 0) {
         invalidateCache();
         shutdownDispatcher();
@@ -594,7 +725,7 @@ function startInstall(bundleId: string, jobId: string, installLockFd: number): v
           stage: "Complete",
           result: { bundleId },
         });
-        trackEvent(ANALYTICS_EVENTS.AI_BUNDLE_ACTION, {
+        trackBundleAction({
           bundle_id: bundleId,
           action: "installed",
           duration_ms: Date.now() - installStartTime,
@@ -620,7 +751,10 @@ function startInstall(bundleId: string, jobId: string, installLockFd: number): v
           }
         }
         if (!errorMsg) {
-          if (code === 137) {
+          // Node spawns the installer directly, so an OOM kill arrives as
+          // signal SIGKILL with a null code; 137 is the shell-wrapped form.
+          // The watchdog's own SIGKILL already set errorMsg above.
+          if (code === 137 || signal === "SIGKILL") {
             errorMsg =
               "Installation was killed due to insufficient memory. " +
               "Try increasing the container's memory limit (e.g. mem_limit: 6g in docker-compose.yml) and retry.";
@@ -636,7 +770,9 @@ function startInstall(bundleId: string, jobId: string, installLockFd: number): v
             errorMsg =
               meaningful.join("\n") ||
               stdoutBuffer.trim() ||
-              `Install failed with exit code ${code}`;
+              (signal
+                ? `Install was stopped by signal ${signal}`
+                : `Install failed with exit code ${code}`);
           }
         }
         logErrorWithCauses(
@@ -1128,7 +1264,11 @@ export async function registerFeatureRoutes(app: FastifyInstance): Promise<void>
       const user = requireAuth(request, reply);
       if (!user) return reply;
 
-      return reply.send({ bundles: getFeatureStates() });
+      // The upscale panel warns before the run that a large photo will be
+      // reduced on a CPU host (#5036). Null means a GPU may run it uncapped;
+      // the server stays the source of truth at run time.
+      const upscaleCpuMaxMp = gpuMayBeAvailable("torch") ? null : resolveMaxCpuUpscaleMp();
+      return reply.send({ bundles: getFeatureStates(), upscaleCpuMaxMp });
     },
   );
 
@@ -1211,6 +1351,37 @@ export async function registerFeatureRoutes(app: FastifyInstance): Promise<void>
     },
   );
 
+  // POST /api/v1/admin/features/:bundleId/install/cancel - Cancel a queued or running install
+  app.post(
+    "/api/v1/admin/features/:bundleId/install/cancel",
+    { config: { rateLimit: { max: 300, timeWindow: "1 minute" } } },
+    async (request: FastifyRequest<{ Params: BundleIdParams }>, reply: FastifyReply) => {
+      const admin = await requirePermission("features:manage")(request, reply);
+      if (!admin) return reply;
+
+      const { bundleId } = request.params;
+
+      if (!FEATURE_BUNDLES[bundleId]) {
+        return reply.status(404).send({ error: `Unknown bundle: ${bundleId}` });
+      }
+
+      const install = getActiveAndQueuedInstalls().find((entry) => entry.bundleId === bundleId);
+      const result = install
+        ? await cancelFeatureInstall(install.jobId)
+        : ({ canceled: false, reason: "not-found" } as const);
+      if (result.canceled) return reply.send({ canceled: true, jobId: install?.jobId });
+
+      if (result.reason === "venv-write" || result.reason === "ocr-activating") {
+        return reply.status(409).send({
+          error:
+            "The install is updating the AI environment and can't be stopped right now. It will finish shortly.",
+          code: "FEATURE_INSTALL_BUSY",
+        });
+      }
+      return reply.status(409).send({ error: `Bundle "${bundleId}" is not installing` });
+    },
+  );
+
   // POST /api/v1/admin/features/:bundleId/uninstall - Uninstall a feature bundle
   app.post(
     "/api/v1/admin/features/:bundleId/uninstall",
@@ -1244,7 +1415,7 @@ export async function registerFeatureRoutes(app: FastifyInstance): Promise<void>
           await purgeOcrRuntimeDownloads(getAiDir(), installLockFd);
           markUninstalled(bundleId);
           setInstallProgress(bundleId, null, null);
-          trackEvent(ANALYTICS_EVENTS.AI_BUNDLE_ACTION, {
+          trackBundleAction({
             bundle_id: bundleId,
             action: "uninstalled",
             duration_ms: 0,
@@ -1304,7 +1475,7 @@ export async function registerFeatureRoutes(app: FastifyInstance): Promise<void>
         markUninstalled(bundleId);
         shutdownDispatcher();
 
-        trackEvent(ANALYTICS_EVENTS.AI_BUNDLE_ACTION, {
+        trackBundleAction({
           bundle_id: bundleId,
           action: "uninstalled",
           duration_ms: 0,
@@ -1370,7 +1541,7 @@ export async function registerFeatureRoutes(app: FastifyInstance): Promise<void>
       }
       shutdownDispatcher();
 
-      trackEvent(ANALYTICS_EVENTS.AI_BUNDLE_ACTION, {
+      trackBundleAction({
         bundle_id: "all",
         action: "reset_environment",
         duration_ms: 0,
@@ -1539,7 +1710,7 @@ export async function registerFeatureRoutes(app: FastifyInstance): Promise<void>
           });
           invalidateCache();
           shutdownDispatcher();
-          trackEvent(ANALYTICS_EVENTS.AI_BUNDLE_ACTION, {
+          trackBundleAction({
             bundle_id: legacyResult.bundleId,
             action: "imported",
             duration_ms: 0,
@@ -1573,7 +1744,7 @@ export async function registerFeatureRoutes(app: FastifyInstance): Promise<void>
         });
         await handoffInstalledOcrRuntime(installResult, installLockFd);
         invalidateCache();
-        trackEvent(ANALYTICS_EVENTS.AI_BUNDLE_ACTION, {
+        trackBundleAction({
           bundle_id: "ocr",
           action: "imported",
           duration_ms: 0,

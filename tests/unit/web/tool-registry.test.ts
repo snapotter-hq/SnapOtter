@@ -350,6 +350,7 @@ describe("toolRegistry", () => {
       "interactive-eraser",
       "interactive-split",
       "interactive-sign",
+      "interactive-text",
       "no-dropzone",
       "custom-results",
       "media-player",
@@ -376,7 +377,15 @@ describe("toolRegistry", () => {
   });
 
   it("tools with no-dropzone display mode have a ResultsPanel", () => {
-    const selfContainedTools = new Set(["meme-generator", "barcode-generate", "chart-maker"]);
+    const selfContainedTools = new Set([
+      "meme-generator",
+      "barcode-generate",
+      "chart-maker",
+      "convert-case",
+      "proportion-calculator",
+      "aspect-ratio-calculator",
+      "base64",
+    ]);
     for (const [toolId, entry] of toolRegistry) {
       if (entry.displayMode === "no-dropzone" && !selfContainedTools.has(toolId)) {
         expect(entry.ResultsPanel, `missing ResultsPanel for ${toolId}`).toBeDefined();
@@ -436,6 +445,10 @@ describe("toolRegistry", () => {
   it("erase-object uses interactive-eraser display mode", () => {
     const eraseObject = toolRegistry.get("erase-object");
     expect(eraseObject?.displayMode).toBe("interactive-eraser");
+  });
+
+  it("text-overlay uses interactive-text display mode (#4957)", () => {
+    expect(toolRegistry.get("text-overlay")?.displayMode).toBe("interactive-text");
   });
 
   it("split uses interactive-split display mode", () => {

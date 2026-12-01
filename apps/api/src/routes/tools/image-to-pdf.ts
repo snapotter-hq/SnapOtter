@@ -20,6 +20,7 @@ import {
 } from "../../lib/format-decoders.js";
 import { decodeHeic } from "../../lib/heic-converter.js";
 import { imageSizeLimitError } from "../../lib/image-error.js";
+import { renderSanitizedSvgOrReply } from "../../lib/image-input-prep.js";
 import { multipartFailure } from "../../lib/multipart-parts.js";
 import {
   deletePrefix,
@@ -30,7 +31,12 @@ import {
   putObject,
 } from "../../lib/object-storage.js";
 import { scrubPdfProducer } from "../../lib/pdf-producer.js";
-import { decompressSvgz, isSvgClientError, sanitizeSvg } from "../../lib/svg-sanitize.js";
+import {
+  decompressSvgz,
+  isSvgClientError,
+  sanitizeSvg,
+  svgClientErrorFields,
+} from "../../lib/svg-sanitize.js";
 
 const targetSizeSchema = z.object({
   value: z.number().positive(),
@@ -294,10 +300,14 @@ export function registerImageToPdfRoute(
           if (isSvgClientError(err)) {
             return reply.status(400).send({
               error: `Invalid SVG "${file.filename}": ${err instanceof Error ? err.message : "unknown error"}`,
+              ...svgClientErrorFields(err),
             });
           }
           throw asDecoderOutOfMemory(err);
         }
+        const rendered = await renderSanitizedSvgOrReply(buf, reply);
+        if (!rendered) return reply;
+        buf = rendered;
         preparedBuffers.push(buf);
       } else {
         preparedBuffers.push(await autoOrient(buf));

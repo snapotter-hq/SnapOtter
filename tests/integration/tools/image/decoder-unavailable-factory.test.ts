@@ -14,6 +14,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -102,7 +103,7 @@ describe("Factory image input: decoder availability (#1428)", () => {
       content: DNG,
     });
 
-    expect([200, 202]).toContain(res.statusCode);
+    expectOutcome(res, [200, 202]);
   });
 
   it("decodes an AV1 image in a mif1 HEIF container via Sharp when heif-dec lacks AV1 (#1462)", async () => {

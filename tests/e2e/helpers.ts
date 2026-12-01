@@ -9,6 +9,7 @@ import {
   type Page,
   type PageAssertionsToHaveScreenshotOptions,
 } from "@playwright/test";
+import { FEATURE_BUNDLES } from "@snapotter/shared";
 
 // ---------------------------------------------------------------------------
 // login(): fill the login form and submit (for tests that need fresh login)
@@ -179,6 +180,20 @@ export async function mockAiFeaturesInstalled(
   );
 }
 
+// Report every shipped AI bundle as installed. Specs that drive AI tool pages
+// (the test image carries no bundles) call this in beforeEach instead of
+// listing bundles one by one.
+export async function mockAllAiFeaturesInstalled(page: Page): Promise<void> {
+  await mockAiFeaturesInstalled(
+    page,
+    Object.values(FEATURE_BUNDLES).map((b) => ({
+      id: b.id,
+      name: b.name,
+      enablesTools: b.enablesTools,
+    })),
+  );
+}
+
 // ---------------------------------------------------------------------------
 // waitForProcessing(): wait for processing to complete
 // ---------------------------------------------------------------------------
@@ -324,6 +339,80 @@ export async function openSettings(page: Page): Promise<void> {
     await page.getByTestId("open-settings").click();
   }
   await page.getByRole("dialog").waitFor({ state: "visible", timeout: 5000 });
+}
+
+// ---------------------------------------------------------------------------
+// Pipeline step settings: /pipeline/save validates each step against the
+// tool's schema, so a step left at its form defaults is rejected with a 400
+// and the save form stays open. Both helpers act on the just-added step,
+// which is the one the builder auto-expands.
+// ---------------------------------------------------------------------------
+export async function giveResizeStepWidth(page: Page, width = "150"): Promise<void> {
+  await page.locator("#resize-width").fill(width);
+}
+
+export async function chooseCompressQuality(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Quality", exact: true }).click();
+}
+
+// ---------------------------------------------------------------------------
+// compressToSlider(): run compress on the test image and return the
+// before/after slider, failing if it never mounts (#1896)
+// ---------------------------------------------------------------------------
+export async function compressToSlider(page: Page): Promise<Locator> {
+  await page.goto("/image/compress");
+  await uploadTestImage(page);
+  // Below the 768px breakpoint the settings live in a bottom sheet that the
+  // "Process" peek bar opens, and the open sheet covers the preview.
+  const isMobile = (page.viewportSize()?.width ?? 1280) < 768;
+  if (isMobile) await page.getByRole("button", { name: "Process", exact: true }).click();
+  // The default Target Size mode starts empty with the button disabled.
+  // Quality mode has a default, so pick it.
+  await page.getByRole("button", { name: "Quality", exact: true }).click();
+  await page.getByTestId("compress-submit").click();
+  const slider = page.getByRole("slider", { name: "Before/after comparison slider" });
+  await expect(slider).toBeVisible({ timeout: 15_000 });
+  if (isMobile) {
+    await page.getByRole("dialog").getByRole("button", { name: /close/i }).click();
+    await expect(page.getByRole("dialog")).toBeHidden();
+  }
+  await expect(slider).toHaveAttribute("aria-valuenow", "50");
+  return slider;
+}
+
+// ---------------------------------------------------------------------------
+// touchDragCropHandle(): drag the crop selection's bottom-right handle up and
+// left by a fraction of the selection, as touch input
+// ---------------------------------------------------------------------------
+// Playwright's touchscreen can only tap, and a tap never moves a crop handle.
+// So this dispatches the pointer events a finger drag produces, with
+// pointerType "touch", which is the input react-image-crop listens to.
+export async function touchDragCropHandle(page: Page, fraction: number): Promise<void> {
+  const handle = page.locator(".ReactCrop__drag-handle.ord-se");
+  await expect(handle).toBeAttached();
+  await handle.evaluate((el, f) => {
+    const selection = el.closest(".ReactCrop__crop-selection");
+    if (!selection) throw new Error("crop handle is outside the crop selection");
+    const sel = selection.getBoundingClientRect();
+    const box = el.getBoundingClientRect();
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    const init = (clientX: number, clientY: number): PointerEventInit => ({
+      pointerId: 1,
+      pointerType: "touch",
+      isPrimary: true,
+      bubbles: true,
+      cancelable: true,
+      composed: true,
+      clientX,
+      clientY,
+    });
+    const endX = x - sel.width * f;
+    const endY = y - sel.height * f;
+    el.dispatchEvent(new PointerEvent("pointerdown", init(x, y)));
+    el.ownerDocument.dispatchEvent(new PointerEvent("pointermove", init(endX, endY)));
+    el.ownerDocument.dispatchEvent(new PointerEvent("pointerup", init(endX, endY)));
+  }, fraction);
 }
 
 // ---------------------------------------------------------------------------

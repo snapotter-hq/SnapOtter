@@ -2,6 +2,7 @@ import { eq, ne } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db, schema } from "../../../apps/api/src/db/index.js";
 import { ensureAnonymousUser } from "../../../apps/api/src/plugins/auth.js";
+import { expectOutcome } from "../../helpers/response-oracle.js";
 import { buildTestApp, loginAsAdmin, type TestApp } from "../test-server.js";
 
 let testApp: TestApp;
@@ -99,7 +100,7 @@ describe("legal hold PUT validation", () => {
       headers: { authorization: `Bearer ${adminToken}` },
       payload: { targetId: "some-id", hold: true },
     });
-    expect([400, 403]).toContain(res.statusCode);
+    expectOutcome(res, [400, 403]);
   });
 
   it("rejects invalid targetType value", async () => {
@@ -109,7 +110,7 @@ describe("legal hold PUT validation", () => {
       headers: { authorization: `Bearer ${adminToken}` },
       payload: { targetType: "organization", targetId: "some-id", hold: true },
     });
-    expect([400, 403]).toContain(res.statusCode);
+    expectOutcome(res, [400, 403]);
   });
 
   it("rejects missing targetId field", async () => {
@@ -119,7 +120,7 @@ describe("legal hold PUT validation", () => {
       headers: { authorization: `Bearer ${adminToken}` },
       payload: { targetType: "user", hold: true },
     });
-    expect([400, 403]).toContain(res.statusCode);
+    expectOutcome(res, [400, 403]);
   });
 
   it("rejects empty targetId string", async () => {
@@ -129,7 +130,7 @@ describe("legal hold PUT validation", () => {
       headers: { authorization: `Bearer ${adminToken}` },
       payload: { targetType: "user", targetId: "", hold: true },
     });
-    expect([400, 403]).toContain(res.statusCode);
+    expectOutcome(res, [400, 403]);
   });
 
   it("rejects missing hold field", async () => {
@@ -139,7 +140,7 @@ describe("legal hold PUT validation", () => {
       headers: { authorization: `Bearer ${adminToken}` },
       payload: { targetType: "user", targetId: "some-id" },
     });
-    expect([400, 403]).toContain(res.statusCode);
+    expectOutcome(res, [400, 403]);
   });
 });
 

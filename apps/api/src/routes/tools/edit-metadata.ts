@@ -23,6 +23,7 @@ import {
 } from "../../lib/format-decoders.js";
 import { decodeHeic } from "../../lib/heic-converter.js";
 import { imageSizeLimitError } from "../../lib/image-error.js";
+import { rasterizeSanitizedSvg } from "../../lib/image-input-prep.js";
 import { multipartFailure } from "../../lib/multipart-parts.js";
 import { normalizeOperationalWriteError, putObject } from "../../lib/object-storage.js";
 import {
@@ -30,7 +31,9 @@ import {
   isSvgBuffer,
   isSvgClientError,
   sanitizeSvg,
+  svgClientErrorFields,
 } from "../../lib/svg-sanitize.js";
+import { InputValidationError } from "../../modality/contract.js";
 import { engineUnavailable } from "../../modality/image-input.js";
 import { registerToolProcessFn } from "../tool-factory.js";
 
@@ -183,6 +186,7 @@ export function registerEditMetadata(app: FastifyInstance) {
           if (isSvgClientError(err)) {
             return reply.status(400).send({
               error: err instanceof Error ? err.message : "Invalid SVG",
+              ...svgClientErrorFields(err),
             });
           }
           throw asDecoderOutOfMemory(err);
@@ -204,6 +208,7 @@ export function registerEditMetadata(app: FastifyInstance) {
             if (isSvgClientError(err)) {
               return reply.status(400).send({
                 error: err instanceof Error ? err.message : "Invalid SVG",
+                ...svgClientErrorFields(err),
               });
             }
             throw asDecoderOutOfMemory(err);
@@ -284,6 +289,7 @@ export function registerEditMetadata(app: FastifyInstance) {
           if (isSvgClientError(err)) {
             return reply.status(400).send({
               error: err instanceof Error ? err.message : "Invalid SVG",
+              ...svgClientErrorFields(err),
             });
           }
           throw asDecoderOutOfMemory(err);
@@ -330,14 +336,17 @@ export function registerEditMetadata(app: FastifyInstance) {
         if (!BROWSER_PREVIEWABLE.has(contentType)) {
           try {
             let previewInput: Buffer | null = outputBuffer;
+            let svgUndecoded = isSvg;
             const cliFormat = CLI_DECODE_FORMAT_BY_MIME[contentType];
             try {
               if (contentType === "image/heif" || contentType === "image/heic") {
                 previewInput = await decodeHeic(outputBuffer);
+                svgUndecoded = false;
               } else if (cliFormat) {
                 const fileExt = extname(filename).toLowerCase().replace(/^\./, "") || undefined;
                 try {
                   previewInput = await decodeToSharpCompat(outputBuffer, cliFormat, fileExt);
+                  svgUndecoded = false;
                 } catch (rawDecodeErr) {
                   const decodeErr = normalizeOperationalWriteError(
                     asDecoderOutOfMemory(rawDecodeErr),
@@ -373,6 +382,11 @@ export function registerEditMetadata(app: FastifyInstance) {
                 throw rawDecodeErr;
               }
             }
+            // A sanitized SVG stored under a CLI-decoded type reaches here
+            // undecoded; render it in the deadline-bound child, not in sharp.
+            if (previewInput && svgUndecoded) {
+              previewInput = await rasterizeSanitizedSvg(previewInput);
+            }
             if (previewInput) {
               const previewBuffer = await sharp(previewInput).webp({ quality: 80 }).toBuffer();
               await putObject(`outputs/${jobId}/preview.webp`, previewBuffer);
@@ -401,6 +415,9 @@ export function registerEditMetadata(app: FastifyInstance) {
       } catch (rawErr) {
         const err = normalizeOperationalWriteError(asDecoderOutOfMemory(rawErr));
         if (isDecoderUnavailable(err) || hasServerErrorStatus(err)) throw err;
+        if (err instanceof InputValidationError) {
+          return reply.status(err.statusCode).send({ error: err.message });
+        }
         const tooLarge = imageSizeLimitError(err);
         if (tooLarge) return reply.status(400).send({ error: tooLarge.message });
         request.log.error({ err, toolId: "edit-metadata" }, "Metadata edit failed");

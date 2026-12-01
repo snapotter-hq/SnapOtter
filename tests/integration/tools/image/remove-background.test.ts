@@ -19,6 +19,7 @@ import { env } from "../../../../apps/api/src/config.js";
 import { db, schema } from "../../../../apps/api/src/db/index.js";
 import { listObjects, putObject } from "../../../../apps/api/src/lib/object-storage.js";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcomeOrSkip } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -49,7 +50,7 @@ afterAll(async () => {
 describe("Remove Background", () => {
   // ── Phase 1: Processing (AI-dependent) ───────────────────────────
 
-  it("route exists and responds to POST", async () => {
+  it("route exists and responds to POST", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       { name: "settings", content: JSON.stringify({}) },
@@ -65,10 +66,10 @@ describe("Remove Background", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [202, 501], context);
   }, 60_000);
 
-  it("accepts default settings", async () => {
+  it("accepts default settings", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       { name: "settings", content: JSON.stringify({}) },
@@ -84,7 +85,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [202, 501], context);
 
     if (res.statusCode === 202) {
       const result = JSON.parse(res.body);
@@ -98,7 +99,7 @@ describe("Remove Background", () => {
     }
   }, 60_000);
 
-  it("accepts model setting on Phase 1", async () => {
+  it("accepts model setting on Phase 1", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -117,10 +118,10 @@ describe("Remove Background", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [202, 501], context);
   }, 60_000);
 
-  it.each([
+  it.for([
     ["transparent backgroundType", { backgroundType: "transparent" }],
     [
       "color background with blur and shadow settings",
@@ -142,34 +143,37 @@ describe("Remove Background", () => {
         gradientAngle: 45,
       },
     ],
-  ])("rejects %s on Phase 1 and points to /effects (#2281)", async (_label, settings) => {
-    const { body, contentType } = createMultipartPayload([
-      { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
-      {
-        name: "settings",
-        content: JSON.stringify(settings),
-      },
-    ]);
+  ])(
+    "rejects %s on Phase 1 and points to /effects (#2281)",
+    async ([_label, settings], context) => {
+      const { body, contentType } = createMultipartPayload([
+        { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
+        {
+          name: "settings",
+          content: JSON.stringify(settings),
+        },
+      ]);
 
-    const res = await app.inject({
-      method: "POST",
-      url: "/api/v1/tools/image/remove-background",
-      headers: {
-        authorization: `Bearer ${adminToken}`,
-        "content-type": contentType,
-      },
-      body,
-    });
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/v1/tools/image/remove-background",
+        headers: {
+          authorization: `Bearer ${adminToken}`,
+          "content-type": contentType,
+        },
+        body,
+      });
 
-    expect([400, 501]).toContain(res.statusCode);
-    if (res.statusCode === 400) {
-      const result = JSON.parse(res.body);
-      expect(result.error).toMatch(/invalid settings/i);
-      expect(result.details).toMatch(/\/effects/);
-    }
-  });
+      expectOutcomeOrSkip(res, [400, 501], context);
+      if (res.statusCode === 400) {
+        const result = JSON.parse(res.body);
+        expect(result.error).toMatch(/invalid settings/i);
+        expect(result.details).toMatch(/\/effects/);
+      }
+    },
+  );
 
-  it("processes JPEG input", async () => {
+  it("processes JPEG input", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "photo.jpg", contentType: "image/jpeg", content: JPG },
       { name: "settings", content: JSON.stringify({}) },
@@ -185,10 +189,10 @@ describe("Remove Background", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [202, 501], context);
   }, 60_000);
 
-  it("handles HEIC input", { timeout: 120_000 }, async () => {
+  it("handles HEIC input", { timeout: 120_000 }, async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "photo.heic", contentType: "image/heic", content: HEIC },
       { name: "settings", content: JSON.stringify({}) },
@@ -204,10 +208,10 @@ describe("Remove Background", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [202, 501], context);
   });
 
-  it("handles 1x1 pixel input", async () => {
+  it("handles 1x1 pixel input", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "tiny.png", contentType: "image/png", content: TINY },
       { name: "settings", content: JSON.stringify({}) },
@@ -223,7 +227,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expect([202, 422, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [202, 422, 501], context);
   }, 60_000);
 
   // ── Phase 2: Effects sub-route ───────────────────────────────────
@@ -503,7 +507,7 @@ describe("Remove Background", () => {
 
   // ── Validation (always testable) ─────────────────────────────────
 
-  it("rejects requests without a file", async () => {
+  it("rejects requests without a file", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "settings", content: JSON.stringify({}) },
     ]);
@@ -518,14 +522,14 @@ describe("Remove Background", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [400, 501], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/no image/i);
     }
   });
 
-  it("rejects invalid settings JSON", async () => {
+  it("rejects invalid settings JSON", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       { name: "settings", content: "not valid json{{{" },
@@ -541,14 +545,14 @@ describe("Remove Background", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [400, 501], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/json/i);
     }
   });
 
-  it("rejects invalid backgroundType", async () => {
+  it("rejects invalid backgroundType", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -567,14 +571,14 @@ describe("Remove Background", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [400, 501], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);
     }
   });
 
-  it("rejects a malformed background color (#2075)", async () => {
+  it("rejects a malformed background color (#2075)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -593,13 +597,13 @@ describe("Remove Background", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [400, 501], context);
     if (res.statusCode === 400) {
       expect(JSON.parse(res.body).error).toMatch(/invalid settings/i);
     }
   });
 
-  it("rejects blurIntensity out of range", async () => {
+  it("rejects blurIntensity out of range", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -618,14 +622,14 @@ describe("Remove Background", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [400, 501], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);
     }
   });
 
-  it("accepts edge refinement and decontamination settings", async () => {
+  it("accepts edge refinement and decontamination settings", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -644,10 +648,10 @@ describe("Remove Background", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [202, 501], context);
   }, 60_000);
 
-  it("rejects outputFormat on Phase 1 and points to /effects (#2281)", async () => {
+  it("rejects outputFormat on Phase 1 and points to /effects (#2281)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -666,7 +670,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [400, 501], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);
@@ -674,7 +678,7 @@ describe("Remove Background", () => {
     }
   });
 
-  it("rejects edgeRefine out of range", async () => {
+  it("rejects edgeRefine out of range", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -693,14 +697,14 @@ describe("Remove Background", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [400, 501], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);
     }
   });
 
-  it("rejects invalid output format", async () => {
+  it("rejects invalid output format", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -719,7 +723,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [400, 501], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);

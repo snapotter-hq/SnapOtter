@@ -390,6 +390,19 @@ def main():
             else:
                 raise
 
+        # Runs after a cache hit too: onnxruntime may have dropped CUDA when the
+        # session was built, and the cached object is that same session.
+        if device == "cuda":
+            from gpu import session_device
+
+            device = session_device(session, providers)
+            if device == "cpu":
+                # Cached under the CUDA key it would spend VRAM budget and serve
+                # every later request on the CPU (#5376).
+                from session_cache import forget
+
+                forget(model, providers, "onnxruntime dropped CUDA")
+
         emit_progress(25, "Model loaded")
 
         with open(input_path, "rb") as f:

@@ -22,6 +22,10 @@ import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../fixtures/index.js";
 import {
+  expectHandledOutcome,
+  expectRejectedOutcome,
+} from "../../helpers/security-response-oracle.js";
+import {
   buildTestApp,
   createMultipartPayload,
   loginAsAdmin,
@@ -426,7 +430,7 @@ describe("Format mismatch -- GIF data and animated GIF handling", () => {
     ]);
 
     // Sharp auto-detects GIF via magic bytes
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("handles GIF data uploaded with .jpg extension", async () => {
@@ -441,7 +445,7 @@ describe("Format mismatch -- GIF data and animated GIF handling", () => {
     ]);
 
     // Sharp detects the real GIF format
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("handles WebP data uploaded with .gif extension", async () => {
@@ -486,7 +490,7 @@ describe("Format mismatch -- GIF data and animated GIF handling", () => {
     ]);
 
     // Animated GIF may lose frames during processing but must not crash
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("compresses an animated GIF without crashing", async () => {
@@ -500,7 +504,7 @@ describe("Format mismatch -- GIF data and animated GIF handling", () => {
       { name: "settings", content: JSON.stringify({ quality: 50 }) },
     ]);
 
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("gets info for an animated GIF", async () => {
@@ -542,7 +546,7 @@ describe("Extreme output dimensions -- resize to extreme aspect ratios", () => {
     ]);
 
     // Sharp may succeed with fit:fill or reject at processing. Must not crash.
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   }, 60_000);
 
   it("resizes 200x150 image to 1x10000 (very tall output)", async () => {
@@ -559,7 +563,7 @@ describe("Extreme output dimensions -- resize to extreme aspect ratios", () => {
       },
     ]);
 
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   }, 60_000);
 
   it("resizes 1x1 image to 10000x10000 (massive upscale)", async () => {
@@ -578,7 +582,7 @@ describe("Extreme output dimensions -- resize to extreme aspect ratios", () => {
 
     // May be rejected by MAX_MEGAPIXELS (100MP limit, 10000x10000 = 100MP exactly)
     // or succeed. Must not crash.
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   }, 120_000);
 
   it("resizes to width=1 only (auto height)", async () => {
@@ -679,7 +683,7 @@ describe("Pipeline -- format-dependent step chains", () => {
     });
 
     // Crop exceeds resized dimensions
-    expect([200, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("convert PNG to AVIF then rotate -- AVIF intermediate works", async () => {
@@ -806,7 +810,7 @@ describe("Multipart edge cases -- malformed requests", () => {
     });
 
     // Fastify/multipart should reject malformed multipart
-    expect([400, 415]).toContain(res.statusCode);
+    expectRejectedOutcome(res, [400, 415]);
   });
 
   it("rejects request with empty body and multipart content-type", async () => {
@@ -820,7 +824,7 @@ describe("Multipart edge cases -- malformed requests", () => {
       body: Buffer.alloc(0),
     });
 
-    expect([400, 415]).toContain(res.statusCode);
+    expectRejectedOutcome(res, [400, 415]);
   });
 
   it("rejects request with form-urlencoded content-type", async () => {
@@ -834,7 +838,7 @@ describe("Multipart edge cases -- malformed requests", () => {
       body: "width=100&height=100",
     });
 
-    expect([400, 415]).toContain(res.statusCode);
+    expectRejectedOutcome(res, [400, 415]);
   });
 
   it("rejects request with no content-type header", async () => {
@@ -847,7 +851,7 @@ describe("Multipart edge cases -- malformed requests", () => {
       body: Buffer.from("some data"),
     });
 
-    expect([400, 415]).toContain(res.statusCode);
+    expectRejectedOutcome(res, [400, 415]);
   });
 });
 
@@ -947,7 +951,7 @@ describe("Corrupted file data -- additional formats", () => {
     ]);
 
     // Should fail gracefully
-    expect([400, 422]).toContain(res.statusCode);
+    expectRejectedOutcome(res, [400, 422]);
     const json = JSON.parse(res.body);
     expect(json.error).toBeDefined();
   });
@@ -969,7 +973,7 @@ describe("Corrupted file data -- additional formats", () => {
       { name: "settings", content: JSON.stringify({ width: 50 }) },
     ]);
 
-    expect([400, 422]).toContain(res.statusCode);
+    expectRejectedOutcome(res, [400, 422]);
   });
 
   it("handles random binary data with .jpg extension (content sniffing rejects it)", async () => {
@@ -988,7 +992,7 @@ describe("Corrupted file data -- additional formats", () => {
       { name: "settings", content: JSON.stringify({ width: 100 }) },
     ]);
 
-    expect([400, 422]).toContain(res.statusCode);
+    expectRejectedOutcome(res, [400, 422]);
     const json = JSON.parse(res.body);
     expect(json.error).toBeDefined();
   });
@@ -1009,7 +1013,7 @@ describe("Corrupted file data -- additional formats", () => {
     ]);
 
     // Has valid PNG signature but incomplete IHDR -- Sharp may reject
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("handles a file that is all 0xFF bytes with .png extension", async () => {
@@ -1026,7 +1030,7 @@ describe("Corrupted file data -- additional formats", () => {
     ]);
 
     // 0xFF 0xFF... looks like start of JPEG (0xFF 0xD8...) but is actually garbage
-    expect([400, 422]).toContain(res.statusCode);
+    expectRejectedOutcome(res, [400, 422]);
   });
 });
 
@@ -1204,7 +1208,7 @@ describe("1x1 pixel image through remaining tools", () => {
       { name: "settings", content: JSON.stringify({ format: "webp" }) },
     ]);
 
-    expect([200, 400]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("converts 1x1 PNG to AVIF", async () => {
@@ -1218,7 +1222,7 @@ describe("1x1 pixel image through remaining tools", () => {
       { name: "settings", content: JSON.stringify({ format: "avif" }) },
     ]);
 
-    expect([200, 400]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 });
 

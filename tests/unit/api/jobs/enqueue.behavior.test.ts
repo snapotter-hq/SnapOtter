@@ -20,6 +20,7 @@ const selectMock = vi.hoisted(() => vi.fn());
 const updateSetMock = vi.hoisted(() => vi.fn());
 const updateMock = vi.hoisted(() => vi.fn());
 const clearTerminalReplayKeyMock = vi.hoisted(() => vi.fn());
+const reportErrorMock = vi.hoisted(() => vi.fn());
 
 // Chain builder for `db.select(...).from(...).where(...).limit(...)`.
 function selectChain<T>(result: T) {
@@ -64,6 +65,7 @@ async function loadEnqueueModule(
   updateSetMock.mockReset();
   updateMock.mockReset();
   clearTerminalReplayKeyMock.mockReset().mockResolvedValue(undefined);
+  reportErrorMock.mockReset().mockResolvedValue(undefined);
 
   queueEventRun.mockReset();
   queueEventOn.mockReset();
@@ -210,6 +212,11 @@ async function loadEnqueueModule(
 
   vi.doMock("../../../../apps/api/src/routes/progress.js", () => ({
     clearTerminalReplayKey: clearTerminalReplayKeyMock,
+  }));
+
+  vi.doMock("../../../../apps/api/src/lib/error-report.js", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("../../../../apps/api/src/lib/error-report.js")>()),
+    reportError: reportErrorMock,
   }));
 
   const mod = await import("../../../../apps/api/src/jobs/enqueue.js");
@@ -683,43 +690,47 @@ describe("computeDeleteAfter (via enqueueToolJob fire-and-forget)", () => {
     expect(updateWhere).toHaveBeenCalledTimes(1);
   });
 
-  it("falls back to FILE_MAX_AGE_HOURS when the team retentionHours is null", async () => {
-    const start = Date.now();
-    const { mod } = await loadEnqueueModule({
+  // A team without an override leaves delete_after NULL so the global sweep
+  // applies the live tempFileMaxAgeHours setting. Writing an env-derived
+  // deadline here ignored that setting and turned FILE_MAX_AGE_HOURS=0
+  // ("never expire") into instant deletion (#5100).
+  it("leaves delete_after unset when the team retentionHours is null (#5100)", async () => {
+    const { mod, updateWhere } = await loadEnqueueModule({
       teamRetentionEnabled: true,
       userRow: [{ team: "team-1" }],
       teamRow: [{ retentionHours: null }],
     });
     await enqueueWithUser(mod);
 
-    const arg = updateSetMock.mock.calls[0][0] as { deleteAfter: Date };
-    const expected = start + 24 * 60 * 60 * 1000; // FILE_MAX_AGE_HOURS mocked to 24
-    expect(Math.abs(arg.deleteAfter.getTime() - expected)).toBeLessThan(5000);
+    expect(selectMock).toHaveBeenCalledTimes(2);
+    expect(updateSetMock).not.toHaveBeenCalled();
+    expect(updateWhere).not.toHaveBeenCalled();
   });
 
-  it("falls back to FILE_MAX_AGE_HOURS when the teams lookup returns no row", async () => {
-    const start = Date.now();
-    const { mod } = await loadEnqueueModule({
+  it("leaves delete_after unset when the teams lookup returns no row (#5100)", async () => {
+    const { mod, updateWhere } = await loadEnqueueModule({
       teamRetentionEnabled: true,
       userRow: [{ team: "team-1" }],
       teamRow: [],
     });
     await enqueueWithUser(mod);
 
-    const arg = updateSetMock.mock.calls[0][0] as { deleteAfter: Date };
-    const expected = start + 24 * 60 * 60 * 1000;
-    expect(Math.abs(arg.deleteAfter.getTime() - expected)).toBeLessThan(5000);
+    expect(selectMock).toHaveBeenCalledTimes(2);
+    expect(updateSetMock).not.toHaveBeenCalled();
+    expect(updateWhere).not.toHaveBeenCalled();
   });
 
-  it("swallows a computeDeleteAfter failure without rejecting enqueueToolJob", async () => {
+  it("logs and reports a computeDeleteAfter failure without rejecting enqueueToolJob (#1522)", async () => {
     const { mod } = await loadEnqueueModule({
       teamRetentionEnabled: true,
       userRow: [{ team: "team-1" }],
       teamRow: [{ retentionHours: 5 }],
     });
-    // Make the update leg throw; the .catch(() => {}) must absorb it.
+    // Make the update leg throw: enqueue must still resolve, but the job is
+    // left with no deadline, so the failure has to leave a trace.
+    const dbDown = new Error("db down");
     updateSetMock.mockReturnValueOnce({
-      where: vi.fn(() => Promise.reject(new Error("db down"))),
+      where: vi.fn(() => Promise.reject(dbDown)),
     });
 
     await expect(
@@ -735,6 +746,29 @@ describe("computeDeleteAfter (via enqueueToolJob fire-and-forget)", () => {
       } as never),
     ).resolves.toBeDefined();
     await flushMicrotasks();
+
+    expect(loggerMock.warn).toHaveBeenCalledWith(
+      { err: dbDown, jobId: "ret-err" },
+      expect.stringContaining("retention deadline"),
+    );
+    expect(reportErrorMock).toHaveBeenCalledWith(dbDown, {
+      source: "worker",
+      subsystem: "retention",
+      jobId: "ret-err",
+    });
+  });
+
+  it("does not log or report when the deadline is set", async () => {
+    const { mod } = await loadEnqueueModule({
+      teamRetentionEnabled: true,
+      userRow: [{ team: "team-1" }],
+      teamRow: [{ retentionHours: 5 }],
+    });
+    await enqueueWithUser(mod);
+
+    expect(updateSetMock).toHaveBeenCalledTimes(1);
+    expect(loggerMock.warn).not.toHaveBeenCalled();
+    expect(reportErrorMock).not.toHaveBeenCalled();
   });
 });
 

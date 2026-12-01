@@ -67,16 +67,18 @@ describe("Dockerfile build args", () => {
       expect(nodeBases.length, `${name} should contain Node stages`).toBeGreaterThan(0);
       for (const base of nodeBases) {
         expect(base, `${name} Node base is not 22.23.4: ${base}`).toMatch(
-          /^FROM\s+(?:--platform=\S+\s+)?node:22\.23\.4-bookworm@sha256:18a6d90fd60542269850c80ca03b29b1d9b14d6b221ac7ee8e35b0d33ef904bd/,
+          /^FROM\s+(?:--platform=\S+\s+)?node:22\.23\.4-bookworm@sha256:[a-f0-9]{64}(?:\s+AS\s+\S+)?$/,
         );
       }
     }
   });
 
   it("pins fixed Go toolchains and checksummed dependency overrides for shipped binaries", () => {
-    const goBuilder =
-      "golang:1.27.3-bookworm@sha256:d9b6a1beb9474adc2a1ce842573639b44b2a0dd49b6669f51d3821baf9ec37c9";
-    expect(dockerfile.split(goBuilder)).toHaveLength(3);
+    // The version tag is the contract. The digest only has to be present, which
+    // the immutability test above enforces, so a Dependabot digest bump for the
+    // same release doesn't fail this test.
+    const goBuilders = dockerfile.match(/golang:1\.27\.3-bookworm@sha256:[a-f0-9]{64}/g) ?? [];
+    expect(goBuilders).toHaveLength(2);
 
     // Transitive modules pinned above what the application itself requires, so
     // a vulnerable version can be patched without unpinning the application.

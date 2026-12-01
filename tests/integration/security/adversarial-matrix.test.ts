@@ -19,6 +19,10 @@ import { apiToolPath } from "@snapotter/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../fixtures/index.js";
 import {
+  expectHandledOutcome,
+  expectRejectedOutcome,
+} from "../../helpers/security-response-oracle.js";
+import {
   buildTestApp,
   createMultipartPayload,
   loginAsAdmin,
@@ -243,7 +247,7 @@ describe("Corrupted headers through non-resize tools", () => {
       { name: "settings", content: JSON.stringify({ quality: 50 }) },
     ]);
 
-    expect([400, 422]).toContain(res.statusCode);
+    expectRejectedOutcome(res, [400, 422]);
     const json = JSON.parse(res.body);
     expect(json.error).toBeDefined();
   });
@@ -266,7 +270,7 @@ describe("Corrupted headers through non-resize tools", () => {
       },
     ]);
 
-    expect([400, 422]).toContain(res.statusCode);
+    expectRejectedOutcome(res, [400, 422]);
   });
 
   it("rejects random binary garbage through convert gracefully", async () => {
@@ -284,7 +288,7 @@ describe("Corrupted headers through non-resize tools", () => {
       { name: "settings", content: JSON.stringify({ format: "webp" }) },
     ]);
 
-    expect([400, 422]).toContain(res.statusCode);
+    expectRejectedOutcome(res, [400, 422]);
   });
 
   it("handles .jpg extension with PNG magic bytes through compress", async () => {
@@ -453,7 +457,7 @@ describe("Unicode filenames -- additional adversarial patterns", () => {
     ]);
 
     // Whitespace should be sanitized or stripped
-    expect([200, 400]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("handles filename with unicode zero-width characters", async () => {
@@ -601,7 +605,7 @@ describe("Extreme dimensions -- crop edge cases", () => {
       },
     ]);
 
-    expect([200, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 });
 
@@ -622,7 +626,7 @@ describe("Extreme dimensions -- rotate 1x1 by non-orthogonal angles", () => {
 
     // A 45-degree rotation of a 1x1 image produces a slightly larger image
     // with transparent corners. Must not crash.
-    expect([200, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("rotates a 1x1 image by 1 degree", async () => {
@@ -636,7 +640,7 @@ describe("Extreme dimensions -- rotate 1x1 by non-orthogonal angles", () => {
       { name: "settings", content: JSON.stringify({ angle: 1 }) },
     ]);
 
-    expect([200, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("rotates a 1x1 image by 359 degrees", async () => {
@@ -650,7 +654,7 @@ describe("Extreme dimensions -- rotate 1x1 by non-orthogonal angles", () => {
       { name: "settings", content: JSON.stringify({ angle: 359 }) },
     ]);
 
-    expect([200, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 });
 
@@ -807,7 +811,7 @@ describe("Parameter boundary -- resize width/height values", () => {
     // rejected by validation. Must not crash.
     // Note: Sharp will actually attempt to upscale, which can take significant
     // time on a small CPU. The PROCESSING_TIMEOUT_S config may kill it.
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   }, 120_000);
 });
 
@@ -827,7 +831,7 @@ describe("Parameter boundary -- rotation angle values", () => {
     ]);
 
     // -360 is effectively 0 degrees; Sharp allows negative angles
-    expect([200, 400]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("handles angle of -1 (slight counter-clockwise rotation)", async () => {
@@ -842,7 +846,7 @@ describe("Parameter boundary -- rotation angle values", () => {
     ]);
 
     // Sharp supports negative angles
-    expect([200, 400]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("handles angle of 360 (full rotation, equivalent to 0)", async () => {
@@ -856,7 +860,7 @@ describe("Parameter boundary -- rotation angle values", () => {
       { name: "settings", content: JSON.stringify({ angle: 360 }) },
     ]);
 
-    expect([200, 400]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("handles angle of 720 (double full rotation)", async () => {
@@ -871,7 +875,7 @@ describe("Parameter boundary -- rotation angle values", () => {
     ]);
 
     // Sharp may normalize or process as-is
-    expect([200, 400]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("handles angle of 999 without crashing", async () => {
@@ -886,7 +890,7 @@ describe("Parameter boundary -- rotation angle values", () => {
     ]);
 
     // Sharp treats this as 999 mod 360 = 279 degrees effectively
-    expect([200, 400]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("rejects angle as string 'abc'", async () => {
@@ -934,7 +938,7 @@ describe("Pipeline -- exceeding step limits", () => {
     const res = await executePipeline(PNG_200x150, "twentyfive-steps.png", { steps });
 
     // No MAX_PIPELINE_STEPS in test config, so should succeed
-    expect([200, 400]).toContain(res.statusCode);
+    expectHandledOutcome(res);
     if (res.statusCode === 200) {
       const json = JSON.parse(res.body);
       expect(json.stepsCompleted).toBe(25);

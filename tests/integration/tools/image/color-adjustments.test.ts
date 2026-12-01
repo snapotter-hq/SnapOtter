@@ -10,6 +10,7 @@ import { apiToolPath } from "@snapotter/shared";
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -1207,6 +1208,6 @@ describe("Legacy alias routes (#2826, #2858)", () => {
         authorization: `Bearer ${adminToken}`,
       },
     });
-    expect([200, 202]).toContain(res.statusCode);
+    expectOutcome(res, [200, 202]);
   });
 });

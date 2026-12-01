@@ -13,6 +13,7 @@ import { isToolInstalled } from "../../../../apps/api/src/lib/feature-status.js"
 import { UNDECODABLE_IMAGE_MESSAGE } from "../../../../apps/api/src/lib/image-error.js";
 import { getToolConfig } from "../../../../apps/api/src/routes/tool-factory.js";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 import { settleAsyncFallback, waitForAcceptedJobOrCancel } from "../../settle-job.js";
 import {
   buildTestApp,
@@ -487,7 +488,7 @@ describe("Analyze endpoint HEIC handling", () => {
       },
     });
     // HEIC decode may fail if system decoder is missing
-    expect([200, 422]).toContain(res.statusCode);
+    expectOutcome(res, [200, 422]);
     if (res.statusCode === 200) {
       const result = JSON.parse(res.body);
       expect(result.corrections).toBeDefined();
@@ -546,7 +547,7 @@ describe("Analyze endpoint invalid image", () => {
 describe("HEIC input enhancement", () => {
   it("enhances HEIC input image", { timeout: 120_000 }, async () => {
     const res = await postTool({ mode: "auto" }, HEIC, "test.heic", "image/heic");
-    expect([200, 422]).toContain(res.statusCode);
+    expectOutcome(res, [200, 422]);
     if (res.statusCode === 200) {
       const result = JSON.parse(res.body);
       expect(result.downloadUrl).toBeDefined();
@@ -561,7 +562,7 @@ describe("HEIC input enhancement", () => {
       "portrait.heic",
       "image/heic",
     );
-    expect([200, 422]).toContain(res.statusCode);
+    expectOutcome(res, [200, 422]);
   });
 });
 
@@ -657,7 +658,7 @@ describe("Large file handling", () => {
     // A large image can exceed the synchronous window and fall back to 202
     // (async) on slower CI runners; accept either and assert the payload only
     // when it completed synchronously.
-    expect([200, 202]).toContain(res.statusCode);
+    expectOutcome(res, [200, 202]);
     if (res.statusCode === 200) {
       const result = JSON.parse(res.body);
       expect(result.processedSize).toBeGreaterThan(0);
@@ -726,7 +727,7 @@ describe("HEIF input", () => {
   it("enhances HEIF (sample.heif) input", { timeout: 300_000 }, async () => {
     const HEIF = readFixture(fixtures.image.formats("heif"));
     const res = await postTool({ mode: "auto" }, HEIF, "sample.heif", "image/heif");
-    expect([200, 422]).toContain(res.statusCode);
+    expectOutcome(res, [200, 422]);
     if (res.statusCode === 200) {
       const result = JSON.parse(res.body);
       expect(result.downloadUrl).toBeDefined();
@@ -739,7 +740,7 @@ describe("HEIF input", () => {
 describe("SVG input", () => {
   it("enhances SVG input after rasterization", async () => {
     const res = await postTool({ mode: "auto" }, SVG, "test.svg", "image/svg+xml");
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectOutcome(res, [200, 400, 422]);
     if (res.statusCode === 200) {
       const result = JSON.parse(res.body);
       expect(result.downloadUrl).toBeDefined();

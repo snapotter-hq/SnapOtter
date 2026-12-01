@@ -1,8 +1,8 @@
 ---
 description: "Driftsätt SnapOtter i produktion med Docker. Maskinvarukrav, GPU-konfiguration och reverse proxy-konfigurationer för Nginx, Traefik och Cloudflare."
-i18n_source_hash: 524ec02adde3
+i18n_source_hash: b4fd8a101a4c
 i18n_provenance: machine
-i18n_output_hash: d1157512cbd3
+i18n_output_hash: af6611aec95a
 i18n_hash_version: 2
 ---
 
@@ -251,6 +251,16 @@ docker logs SnapOtter 2>&1 | head -20
 
 Om AI-verktyg körs på CPU trots att `--gpus all` och NVIDIA Container Toolkit är korrekt konfigurerade, installera om det berörda paketet (till exempel Background Removal) från **Settings → AI Features**. Installationsprogrammet återställer GPU-bygget av ONNX Runtime, som annars kan skuggas av ett CPU-bygge som ett annat paket (till exempel transkribering) har dragit in i den delade AI-miljön. Om en ominstallation från gränssnittet inte återställer GPU på en äldre avbild, se den manuella reparationen i [issue #490](https://github.com/snapotter-hq/SnapOtter/issues/490).
 
+## Proxmox LXC {#proxmox-lxc}
+
+Installationsprogrammet för Proxmox LXC underhålls i projektet [community-scripts](https://community-scripts.org), inte i det här förvaret. Det använder inte standardvärdena `admin` / `admin` från Docker-exemplen. Installationen genererar ett slumpmässigt lösenord på 20 tecken för användaren `admin` och sparar det inuti containern. Öppna ett skal i containern och kör:
+
+```bash
+cat ~/snapotter.creds
+```
+
+Samma värde finns i `DEFAULT_PASSWORD` i `/opt/snapotter_data/.env`. Den variabeln skapar bara kontot vid första körningen, så om du sedan har ändrat lösenordet i appen stämmer filen inte längre med det.
+
 ## Maskinvarukrav {#hardware-requirements}
 
 Siffrorna kommer från prestandatester på en rad system, från en modern amd64-arbetsstation med NVIDIA RTX 4070 ned till en Raspberry Pi. Hela verktygskatalogen kördes på varje system och Docker-resursgränserna varierades för att hitta den verkliga miniminivån.
@@ -406,7 +416,7 @@ Se den [fullständiga formatlistan](/sv/guide/supported-formats) för detaljer o
 
 - **Innehållsmedveten storleksändring** kraschar på stora bilder (>5 MP) på grund av en begränsning i binären caire. Fungerar bra med mindre bilder.
 - **HEIF-avkodning** tar 13-23 sekunder. HEIC (Apples variant) är mycket snabbare, 0,3-0,9 sekunder.
-- **Uppskalning** får tidsgränsen överskriden på CPU för allt utöver små bilder. GPU krävs för praktisk användning.
+- **Uppskalning** utan GPU förminskar en indata som ligger över CPU-taket (4 MP som standard, lägre vid höga skalfaktorer) innan den skalas upp, och går mycket långsammare än på en GPU. [`MAX_CPU_UPSCALE_MP`](/sv/guide/configuration#processing-limits) höjer eller tar bort det taket om värden har RAM för det.
 - **CodeFormer** för ansiktsförbättring är betydligt långsammare än GFPGAN (53 s jämfört med 2 s på GPU). GFPGAN rekommenderas för de flesta användningsfall.
 
 ### Installation av AI-paket med flera repliker {#ai-bundle-installs-with-several-replicas}
@@ -434,13 +444,13 @@ Compose-stackarna monterar redan `SnapOtter-workspace`.
 
 ### Bind mounts jämfört med namngivna volymer {#bind-mounts-vs-named-volumes}
 
-**Namngivna volymer** (rekommenderas) - Docker hanterar behörigheter automatiskt:
+**Namngivna volymer** (rekommenderas): Docker hanterar behörigheter automatiskt:
 ```yaml
 volumes:
   - SnapOtter-data:/data
 ```
 
-**Bind mounts** - Du hanterar behörigheterna. Ange `PUID`/`PGID` så att de motsvarar din värdanvändare:
+**Bind mounts**: du hanterar behörigheterna. Ange [`PUID`](/sv/guide/configuration#env-puid)/[`PGID`](/sv/guide/configuration#env-pgid) så att de motsvarar din värdanvändare:
 ```yaml
 volumes:
   - ./SnapOtter-data:/data
@@ -481,24 +491,69 @@ Avbildens skrivbara kataloger ägs av gruppen GID 0 och är gruppskrivbara, så 
 
 Startfelet anger exakt vilket UID som ska användas, så den snabbaste vägen är att starta appen en gång, läsa meddelandet och sedan `chown` (eller justera användaren) därefter.
 
+### Podman och SELinux {#podman-selinux}
+
+De här stegen testades med rootless Podman 6.1 och podman-compose 1.6 på Fedora 45 med SELinux i enforcing-läge.
+
+Compose-filerna i den här dokumentationen fungerar som de är med `podman compose up -d` (eller `podman-compose up -d`). Skriv avbildsnamnet med registret, `docker.io/snapotter/snapotter:latest`, så att Podman inte behöver lösa upp ett kort namn.
+
+**Namngivna volymer** behöver inga ändringar. Podman märker dem för SELinux själv.
+
+**Bind mounts** kräver `:Z` på var och en. Utan det hindrar SELinux containern från att skriva till katalogen, och den startar om i en loop och loggar `mkdir: cannot create directory '/data/ai': Permission denied`. `:Z` ommärker katalogen enbart för den här containern. Använd gemena `:z` i stället om en annan container måste dela samma katalog. Peka bara någon av dem mot en katalog som skapats för SnapOtter, aldrig din hemkatalog eller en systemsökväg, eftersom Podman ändrar dess SELinux-etikett.
+
+```yaml
+services:
+  snapotter:
+    image: docker.io/snapotter/snapotter:latest
+    container_name: SnapOtter
+    ports:
+      - "1349:1349"
+    volumes:
+      - ./data:/data:Z
+      - ./workspace:/tmp/workspace:Z
+    environment:
+      - DEFAULT_USERNAME=admin
+      - DEFAULT_PASSWORD=admin
+    restart: unless-stopped
+```
+
+**Filägarskap.** Rootless Podman mappar containerns användare till ditt underordnade ID-intervall, så filer som SnapOtter skriver till en bind mount visas på värden som ägda av ett högt nummer, till exempel `525286`, och inte av dig. Att bara ange `PUID`/`PGID` ändrar inte det. Du kan fortfarande lista eller ta bort dem via samma mappning:
+
+```bash
+podman unshare ls -l data
+podman unshare rm -rf data
+```
+
+För att filerna ska ägas av din egen användare, mappa ditt UID in i containern, låt startskriptet fortfarande starta som root så att det kan förbereda volymerna, och skicka in dina ID:n:
+
+```yaml
+    userns_mode: keep-id
+    user: "0:0"
+    environment:
+      - PUID=1000    # your UID (run: id -u)
+      - PGID=1000    # your GID (run: id -g)
+```
+
+Om ditt UID inte är 1000 men ditt GID är det, tillämpas `PGID` inte ännu ([#5392](https://github.com/snapotter-hq/SnapOtter/issues/5392)).
+
 ## Miljövariabler {#environment-variables}
 
 | Variabel | Standard | Beskrivning |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Aktivera/inaktivera inloggningskrav |
-| `DEFAULT_USERNAME` | `admin` | Första administratörens användarnamn |
-| `DEFAULT_PASSWORD` | `admin` | Första administratörens lösenord (byte krävs vid första inloggningen) |
-| `MAX_UPLOAD_SIZE_MB` | `0` (obegränsat) | Uppladdningsgräns per fil i MB. Avbilden levereras med `0`, ett bygge från källkod börjar på 100 |
-| `MAX_BATCH_SIZE` | `0` (obegränsat) | Max antal filer per batchbegäran. Avbilden levereras med `0`, ett bygge från källkod börjar på 100 |
-| `RATE_LIMIT_PER_MIN` | `1000` | API-förfrågningar per minut och IP (sätt 0 för att inaktivera) |
-| `MAX_USERS` | `0` (obegränsat) | Maximalt antal användarkonton |
-| `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | Vilka peers som får ange klientens IP via `X-Forwarded-For`. Som standard endast privata nätverk |
-| `PUID` | `999` | Kör som detta UID (för behörigheter på bind mounts) |
-| `PGID` | `999` | Kör som detta GID (för behörigheter på bind mounts) |
-| `LOG_LEVEL` | `info` | Loggdetaljnivå: fatal, error, warn, info, debug, trace |
-| `CONCURRENT_JOBS` | `0` (auto) | Max antal parallella AI-bearbetningsjobb |
-| `SESSION_DURATION_HOURS` | `168` | Inloggningssessionens livslängd (7 dagar) |
-| `CORS_ORIGIN` | (tom) | Kommaseparerade tillåtna ursprung, eller tom för samma ursprung |
+| [`AUTH_ENABLED`](/sv/guide/configuration#env-auth-enabled) | `true` | Aktivera/inaktivera inloggningskrav |
+| [`DEFAULT_USERNAME`](/sv/guide/configuration#env-default-username) | `admin` | Första administratörens användarnamn |
+| [`DEFAULT_PASSWORD`](/sv/guide/configuration#env-default-password) | `admin` | Första administratörens lösenord (byte krävs vid första inloggningen) |
+| [`MAX_UPLOAD_SIZE_MB`](/sv/guide/configuration#env-max-upload-size-mb) | `0` (obegränsat) | Uppladdningsgräns per fil i MB. Avbilden levereras med `0`, ett bygge från källkod börjar på 100 |
+| [`MAX_BATCH_SIZE`](/sv/guide/configuration#env-max-batch-size) | `0` (obegränsat) | Max antal filer per batchbegäran. Avbilden levereras med `0`, ett bygge från källkod börjar på 100 |
+| [`RATE_LIMIT_PER_MIN`](/sv/guide/configuration#env-rate-limit-per-min) | `1000` | API-förfrågningar per minut och IP (sätt 0 för att inaktivera) |
+| [`MAX_USERS`](/sv/guide/configuration#env-max-users) | `0` (obegränsat) | Maximalt antal användarkonton |
+| [`TRUST_PROXY`](/sv/guide/configuration#env-trust-proxy) | `loopback,linklocal,uniquelocal` | Vilka peers som får ange klientens IP via `X-Forwarded-For`. Som standard endast privata nätverk |
+| `PUID` | `999` | Kör som detta UID (för behörigheter på bind mounts). Kräver ett skrivbart rotfilsystem, se [säkerhetsguiden](/sv/guide/security#why-read-only-is-not-set) |
+| `PGID` | `999` | Kör som detta GID (för behörigheter på bind mounts). Kräver ett skrivbart rotfilsystem, se [säkerhetsguiden](/sv/guide/security#why-read-only-is-not-set) |
+| [`LOG_LEVEL`](/sv/guide/configuration#env-log-level) | `info` | Loggdetaljnivå: fatal, error, warn, info, debug, trace |
+| [`CONCURRENT_JOBS`](/sv/guide/configuration#env-concurrent-jobs) | `0` (auto) | Max antal parallella AI-bearbetningsjobb |
+| [`SESSION_DURATION_HOURS`](/sv/guide/configuration#env-session-duration-hours) | `168` | Inloggningssessionens livslängd (7 dagar) |
+| [`CORS_ORIGIN`](/sv/guide/configuration#env-cors-origin) | (tom) | Kommaseparerade tillåtna ursprung, eller tom för samma ursprung |
 
 ### Utgående proxy och privat CA {#outbound-proxy-and-private-ca}
 
@@ -519,6 +574,8 @@ services:
 ```
 
 Håll proxyns inloggningsuppgifter utanför Compose-filen (till exempel i en skyddad `.env`-fil eller en hemlighet). Inaktivera inte TLS-verifiering: det signerade OCR-indexet autentiserar utgåvans metadata, medan vanlig TLS-validering fortsatt skyddar transporten och alla andra utgående förfrågningar.
+
+Om huggingface.co självt är blockerat eller strypt i stället för att kräva en proxy, peka AI-nedladdningar mot en Hugging Face-spegel med `HF_ENDPOINT` (till exempel `HF_ENDPOINT: https://hf-mirror.com`). Se [Ladda ned via en spegel](/sv/api/ai#downloading-through-a-mirror).
 
 ## Hälsokontroll {#health-check}
 
@@ -578,7 +635,7 @@ server {
 
 ### Driftsättning under en undersökväg {#subpath}
 
-För att servera `https://example.com/snapotter`, ange `BASE_PATH=/snapotter` i
+För att servera `https://example.com/snapotter`, ange [`BASE_PATH=/snapotter`](/sv/guide/configuration#env-base-path) i
 SnapOtter-containerns miljö och starta om den. De officiella Compose-filerna för CPU och GPU
 accepterar också `BASE_PATH` från ditt skal eller din Compose-fil `.env`. Samma
 avbild fungerar på vilken sökväg som helst, ingen ombyggnad av frontend behövs.
@@ -609,7 +666,7 @@ location /snapotter/ {
 Exemplet bevarar prefixet. Proxyer som tar bort `/snapotter` innan de
 vidarebefordrar stöds också. Interna hälsokontroller kan fortsätta använda
 `/api/v1/health`. För OIDC eller SAML, ange också
-`EXTERNAL_URL=https://example.com/snapotter` och uppdatera identitetsleverantörens
+[`EXTERNAL_URL=https://example.com/snapotter`](/sv/guide/oidc#env-external-url) och uppdatera identitetsleverantörens
 callback-URL:er så att de innehåller `/snapotter/api/auth/oidc/callback` respektive
 `/snapotter/api/auth/saml/callback`.
 
@@ -720,7 +777,7 @@ Semantic-release avgör versionen utifrån incheckningshistoriken. Docker-taggen
 
 ## Analys {#analytics}
 
-SnapOtter innehåller anonym produktanalys (användningsmönster för verktyg, felrapporter) som hjälper till att hitta buggar och förbättra funktioner. Den är påslagen som standard. Dina filer, filnamn och personuppgifter ingår aldrig. SnapOtter fungerar normalt med analysen avstängd.
+SnapOtter innehåller anonym produktanalys (användningsmönster för verktyg, felrapporter) som hjälper till att hitta buggar och förbättra funktioner. Den är på som standard, och en administratör kan stänga av den i Inställningar. Dina filer, filnamn och personuppgifter ingår aldrig. SnapOtter fungerar normalt med analysen avstängd.
 
 ### Inaktivera analys {#disabling-analytics}
 

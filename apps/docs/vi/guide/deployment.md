@@ -1,8 +1,8 @@
 ---
 description: "Triển khai SnapOtter lên môi trường production bằng Docker. Yêu cầu phần cứng, thiết lập GPU và cấu hình reverse proxy cho Nginx, Traefik và Cloudflare."
-i18n_source_hash: 524ec02adde3
+i18n_source_hash: b4fd8a101a4c
 i18n_provenance: machine
-i18n_output_hash: 1bf173d153ad
+i18n_output_hash: 06f557bffd42
 i18n_hash_version: 2
 ---
 
@@ -251,6 +251,16 @@ docker logs SnapOtter 2>&1 | head -20
 
 Nếu các công cụ AI vẫn chạy trên CPU dù `--gpus all` và NVIDIA Container Toolkit đã được thiết lập đúng, hãy cài đặt lại gói bị ảnh hưởng (ví dụ Background Removal) từ **Settings → AI Features**. Trình cài đặt sẽ khôi phục bản ONNX Runtime dành cho GPU, thứ có thể bị che bởi bản chỉ dành cho CPU do một gói khác (chẳng hạn transcription) kéo vào trong môi trường AI dùng chung. Nếu cài đặt lại từ giao diện không khôi phục được GPU trên một image cũ hơn, hãy xem hướng dẫn sửa thủ công tại [issue #490](https://github.com/snapotter-hq/SnapOtter/issues/490).
 
+## Proxmox LXC {#proxmox-lxc}
+
+Trình cài đặt Proxmox LXC được duy trì trong dự án [community-scripts](https://community-scripts.org), không nằm trong kho mã nguồn này. Nó không dùng mặc định `admin` / `admin` trong các ví dụ Docker. Quá trình cài đặt tạo một mật khẩu ngẫu nhiên gồm 20 ký tự cho người dùng `admin` và lưu nó bên trong container. Hãy mở một shell trong container và chạy:
+
+```bash
+cat ~/snapotter.creds
+```
+
+Cùng giá trị đó nằm ở `DEFAULT_PASSWORD` trong `/opt/snapotter_data/.env`. Biến này chỉ dùng để tạo tài khoản ở lần chạy đầu tiên, nên nếu sau đó bạn đã đổi mật khẩu trong ứng dụng thì tệp không còn khớp với mật khẩu hiện tại.
+
 ## Yêu cầu phần cứng {#hardware-requirements}
 
 Các con số này đến từ các bài đo trên nhiều hệ thống, từ một máy trạm amd64 hiện đại với NVIDIA RTX 4070 cho đến một chiếc Raspberry Pi, chạy toàn bộ danh mục công cụ trên từng máy và quét các giới hạn tài nguyên Docker để tìm ngưỡng tối thiểu thực sự.
@@ -288,7 +298,7 @@ deploy:
       memory: 2G
 ```
 
-**Ngoại lệ duy nhất tốn nhiều CPU là mã hóa lại video.** Các thao tác sao chép luồng (cắt, tắt tiếng, remux container) diễn ra tức thì, nhưng chuyển mã sang codec khác bị giới hạn bởi CPU. Một clip 1080p / 45 giây được mã hóa lại sang VP9 (WebM) mất khoảng **~40 giây** trên CPU hiện đại nhanh, ~45 giây trên Apple Silicon, ~80 giây trên laptop 4 nhân đời cũ và **~130 giây** trên máy chủ 4 nhân đời cũ. Nếu khối lượng công việc thiên về video, hãy ưu tiên số nhân CPU và xung nhịp, hoặc nâng giới hạn `cpus:` của container: compose được cung cấp mặc định giới hạn ứng dụng ở 4 nhân (8 trên compose GPU).
+**Ngoại lệ duy nhất tốn nhiều CPU là mã hóa lại video.** Các thao tác sao chép luồng (cắt, tắt tiếng, remux container) diễn ra tức thì, nhưng chuyển mã sang codec khác bị giới hạn bởi CPU. Một clip 1080p / 45 giây được mã hóa lại sang VP9 (WebM) mất khoảng **~40 giây** trên CPU hiện đại nhanh, ~45 giây trên Apple Silicon, ~80 giây trên laptop 4 nhân đời cũ và **~130 giây** trên máy chủ 4 nhân đời cũ. Nếu khối lượng công việc thiên về video, hãy ưu tiên số nhân CPU và xung nhịp, hoặc nâng giới hạn `cpus:` của container. Compose được cung cấp mặc định giới hạn ứng dụng ở 4 nhân (8 trên compose GPU).
 
 ### Khuyến nghị (công cụ AI trên CPU) {#recommended-ai-tools-on-cpu}
 
@@ -357,12 +367,12 @@ GPU NVIDIA (CUDA) tăng tốc đáng kể các mô hình AI nặng. Đo trên RT
 
 | Công cụ AI | Mức tăng tốc với GPU | Ghi chú |
 |---|---|---|
-| Phóng to bằng AI (RealESRGAN 2×) | **~47×** | Lợi ích lớn nhất - dưới một giây so với ~33 giây (nhiều phút với ảnh lớn) |
+| Phóng to bằng AI (RealESRGAN 2×) | **~47×** | Lợi ích lớn nhất: dưới một giây so với ~33 giây (nhiều phút với ảnh lớn) |
 | Cải thiện khuôn mặt (CodeFormer) | **~12×** | ~0.9 giây so với ~11 giây |
 | Transcription (Whisper) | ~4.5× | |
 | Xóa / thay / làm mờ nền | ~4× | ~7 giây trên GPU so với ~29 giây trên CPU |
 | Colorize | ~1.8× | |
-| OCR, nhận diện khuôn mặt, red-eye, noise-removal | ~1× | Đã nhanh trên CPU - GPU không giúp ích |
+| OCR, nhận diện khuôn mặt, red-eye, noise-removal | ~1× | Đã nhanh trên CPU, GPU không giúp ích |
 | Khôi phục ảnh | không | Bị giới hạn bởi CPU ngay cả trên GPU (0% sử dụng GPU); CPU nhanh quan trọng hơn GPU ở đây |
 
 Các công cụ đáng dùng GPU là **upscale, cải thiện khuôn mặt, transcription và xóa nền**. Nhận diện khuôn mặt, OCR và red-eye bị giới hạn bởi CPU và đã nhanh sẵn, nên GPU không bổ sung gì.
@@ -406,7 +416,7 @@ Xem [danh sách định dạng đầy đủ](/vi/guide/supported-formats) để 
 
 - **Content-aware resize** bị crash với ảnh lớn (>5 MP) do hạn chế của binary caire. Hoạt động bình thường với ảnh nhỏ hơn.
 - **Giải mã HEIF** mất 13-23 giây. HEIC (biến thể của Apple) nhanh hơn nhiều, ở mức 0.3-0.9 giây.
-- **Upscale** bị hết thời gian chờ trên CPU với mọi ảnh lớn hơn ảnh nhỏ. Cần GPU để dùng thực tế.
+- **Upscale** không có GPU sẽ thu nhỏ ảnh đầu vào vượt trần CPU (mặc định 4 MP, thấp hơn ở hệ số phóng đại cao) trước khi phóng to, và chạy chậm hơn nhiều so với trên GPU. [`MAX_CPU_UPSCALE_MP`](/vi/guide/configuration#processing-limits) nâng hoặc bỏ trần đó nếu máy chủ có đủ RAM.
 - Cải thiện khuôn mặt bằng **CodeFormer** chậm hơn đáng kể so với GFPGAN (53 giây so với 2 giây trên GPU). GFPGAN được khuyến nghị cho hầu hết trường hợp.
 
 ### Cài đặt gói AI khi có nhiều replica {#ai-bundle-installs-with-several-replicas}
@@ -434,13 +444,13 @@ Các stack Compose đã mount sẵn `SnapOtter-workspace`.
 
 ### Bind mount so với named volume {#bind-mounts-vs-named-volumes}
 
-**Named volume** (khuyến nghị) - Docker tự quản lý quyền:
+**Named volume** (khuyến nghị): Docker tự quản lý quyền:
 ```yaml
 volumes:
   - SnapOtter-data:/data
 ```
 
-**Bind mount** - Bạn tự quản lý quyền. Đặt `PUID`/`PGID` khớp với người dùng trên máy chủ của bạn:
+**Bind mount**: bạn tự quản lý quyền. Đặt [`PUID`](/vi/guide/configuration#env-puid)/[`PGID`](/vi/guide/configuration#env-pgid) khớp với người dùng trên máy chủ của bạn:
 ```yaml
 volumes:
   - ./SnapOtter-data:/data
@@ -455,9 +465,9 @@ SnapOtter ghi vào hai vị trí khi chạy: `/data` (tệp người dùng, nh�
 
 Cách xử lý quyền phụ thuộc vào cách container được khởi chạy:
 
-**Mặc định (khởi động bằng root, hạ xuống `snapotter`)** - entrypoint khởi động bằng root, sửa quyền sở hữu của các volume được mount, rồi hạ xuống người dùng không đặc quyền `snapotter` qua `gosu`. Named volume hoạt động mà không cần cấu hình. Với bind mount, hãy đặt `PUID`/`PGID` theo người dùng trên máy chủ của bạn (ở trên) để các tệp nó ghi thuộc quyền sở hữu của bạn.
+**Mặc định (khởi động bằng root, hạ xuống `snapotter`)**: entrypoint khởi động bằng root, sửa quyền sở hữu của các volume được mount, rồi hạ xuống người dùng không đặc quyền `snapotter` qua `gosu`. Named volume hoạt động mà không cần cấu hình. Với bind mount, hãy đặt `PUID`/`PGID` theo người dùng trên máy chủ của bạn (ở trên) để các tệp nó ghi thuộc quyền sở hữu của bạn.
 
-**Kubernetes / OpenShift (không phải root qua `runAsUser`)** - được khởi chạy trực tiếp bằng người dùng không phải root, container không thể tự chown các volume, nên bộ điều phối phải làm cho chúng ghi được. Đặt `fsGroup`:
+**Kubernetes / OpenShift (không phải root qua `runAsUser`)**: được khởi chạy trực tiếp bằng người dùng không phải root, container không thể tự chown các volume, nên bộ điều phối phải làm cho chúng ghi được. Đặt `fsGroup`:
 
 ```yaml
 securityContext:
@@ -468,10 +478,10 @@ securityContext:
 
 Các thư mục ghi được của image thuộc nhóm GID 0 và có quyền ghi cho nhóm, vì vậy một pod chạy với **UID tùy ý** cùng nhóm phụ root (mặc định của OpenShift) có thể ghi mà không cần `chown`.
 
-**TrueNAS Scale (và các thiết lập "UID lạ" khác)** - TrueNAS chạy ứng dụng bằng người dùng không phải root (thường là `568:568`) và mount các dataset của máy chủ thuộc về một người dùng khác, nên cả entrypoint lẫn `fsGroup` đều không tự làm cho chúng ghi được. Hãy chọn một trong các cách sau:
+**TrueNAS Scale (và các thiết lập "UID lạ" khác)**: TrueNAS chạy ứng dụng bằng người dùng không phải root (thường là `568:568`) và mount các dataset của máy chủ thuộc về một người dùng khác, nên cả entrypoint lẫn `fsGroup` đều không tự làm cho chúng ghi được. Hãy chọn một trong các cách sau:
 
-- **Chạy ứng dụng bằng root** (khuyến nghị) - để trống người dùng của ứng dụng hoặc đặt thành `0`, và để entrypoint mặc định sửa quyền rồi hạ xuống `snapotter`.
-- **Chạy với UID `999`** - đặt người dùng/nhóm của ứng dụng thành `999:999` (người dùng `snapotter` có sẵn của SnapOtter) để khớp với quyền sở hữu của image.
+- **Chạy ứng dụng bằng root** (khuyến nghị): để trống người dùng của ứng dụng hoặc đặt thành `0`, và để entrypoint mặc định sửa quyền rồi hạ xuống `snapotter`.
+- **Chạy với UID `999`**: đặt người dùng/nhóm của ứng dụng thành `999:999` (người dùng `snapotter` có sẵn của SnapOtter) để khớp với quyền sở hữu của image.
 - **`chown` dataset của máy chủ** sang UID mà container chạy, từ shell của TrueNAS:
 
   ```bash
@@ -481,24 +491,69 @@ Các thư mục ghi được của image thuộc nhóm GID 0 và có quyền ghi
 
 Lỗi khi khởi động nêu chính xác UID cần dùng, nên cách nhanh nhất là khởi động ứng dụng một lần, đọc thông báo, rồi `chown` (hoặc điều chỉnh người dùng) cho phù hợp.
 
+### Podman và SELinux {#podman-selinux}
+
+Các bước này đã được kiểm thử với Podman 6.1 chế độ rootless và podman-compose 1.6 trên Fedora 45 với SELinux ở chế độ enforcing.
+
+Các tệp Compose trong tài liệu này chạy nguyên trạng với `podman compose up -d` (hoặc `podman-compose up -d`). Hãy ghi image kèm registry, `docker.io/snapotter/snapotter:latest`, để Podman không phải phân giải tên ngắn.
+
+**Named volume** không cần thay đổi gì. Podman tự gắn nhãn SELinux cho chúng.
+
+**Bind mount** cần `:Z` ở từng mục. Nếu thiếu, SELinux chặn container ghi vào thư mục, và container khởi động lại liên tục trong một vòng lặp, ghi nhật ký `mkdir: cannot create directory '/data/ai': Permission denied`. `:Z` gắn lại nhãn cho thư mục chỉ dành cho container này. Thay vào đó hãy dùng `:z` chữ thường nếu một container khác cần dùng chung cùng thư mục. Chỉ trỏ chúng vào thư mục được tạo riêng cho SnapOtter, không bao giờ trỏ vào thư mục home hay đường dẫn hệ thống, vì Podman sẽ thay đổi nhãn SELinux của nó.
+
+```yaml
+services:
+  snapotter:
+    image: docker.io/snapotter/snapotter:latest
+    container_name: SnapOtter
+    ports:
+      - "1349:1349"
+    volumes:
+      - ./data:/data:Z
+      - ./workspace:/tmp/workspace:Z
+    environment:
+      - DEFAULT_USERNAME=admin
+      - DEFAULT_PASSWORD=admin
+    restart: unless-stopped
+```
+
+**Quyền sở hữu tệp.** Podman rootless ánh xạ các người dùng của container vào dải ID phụ của bạn, nên các tệp SnapOtter ghi vào bind mount hiển thị trên máy chủ với chủ sở hữu là một số lớn như `525286`, chứ không phải bạn. Chỉ đặt `PUID`/`PGID` thì không thay đổi được điều đó. Bạn vẫn có thể liệt kê hoặc xóa chúng thông qua cùng cơ chế ánh xạ:
+
+```bash
+podman unshare ls -l data
+podman unshare rm -rf data
+```
+
+Để các tệp thuộc quyền sở hữu của chính người dùng bạn, hãy ánh xạ UID của bạn vào container, giữ entrypoint khởi động bằng root để nó thiết lập các volume, và truyền ID của bạn:
+
+```yaml
+    userns_mode: keep-id
+    user: "0:0"
+    environment:
+      - PUID=1000    # your UID (run: id -u)
+      - PGID=1000    # your GID (run: id -g)
+```
+
+Nếu UID của bạn không phải 1000 nhưng GID thì có, `PGID` vẫn chưa được áp dụng ([#5392](https://github.com/snapotter-hq/SnapOtter/issues/5392)).
+
 ## Biến môi trường {#environment-variables}
 
 | Biến | Mặc định | Mô tả |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Bật/tắt yêu cầu đăng nhập |
-| `DEFAULT_USERNAME` | `admin` | Tên người dùng quản trị viên ban đầu |
-| `DEFAULT_PASSWORD` | `admin` | Mật khẩu quản trị viên ban đầu (bắt buộc đổi ở lần đăng nhập đầu tiên) |
-| `MAX_UPLOAD_SIZE_MB` | `0` (không giới hạn) | Giới hạn tải lên theo từng tệp, tính bằng MB. Image mặc định là `0`; bản build từ mã nguồn bắt đầu ở 100 |
-| `MAX_BATCH_SIZE` | `0` (không giới hạn) | Số tệp tối đa cho mỗi yêu cầu theo lô. Image mặc định là `0`; bản build từ mã nguồn bắt đầu ở 100 |
-| `RATE_LIMIT_PER_MIN` | `1000` | Số yêu cầu API mỗi phút cho mỗi IP (đặt 0 để tắt) |
-| `MAX_USERS` | `0` (không giới hạn) | Số tài khoản người dùng tối đa |
-| `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | Những peer nào được phép đặt IP của client qua `X-Forwarded-For`. Mặc định chỉ các mạng riêng |
-| `PUID` | `999` | Chạy với UID này (cho quyền bind mount) |
-| `PGID` | `999` | Chạy với GID này (cho quyền bind mount) |
-| `LOG_LEVEL` | `info` | Mức độ chi tiết của nhật ký: fatal, error, warn, info, debug, trace |
-| `CONCURRENT_JOBS` | `0` (tự động) | Số tác vụ xử lý AI song song tối đa |
-| `SESSION_DURATION_HOURS` | `168` | Thời hạn phiên đăng nhập (7 ngày) |
-| `CORS_ORIGIN` | (trống) | Danh sách origin được phép, phân tách bằng dấu phẩy, hoặc để trống để chỉ cho cùng origin |
+| [`AUTH_ENABLED`](/vi/guide/configuration#env-auth-enabled) | `true` | Bật/tắt yêu cầu đăng nhập |
+| [`DEFAULT_USERNAME`](/vi/guide/configuration#env-default-username) | `admin` | Tên người dùng quản trị viên ban đầu |
+| [`DEFAULT_PASSWORD`](/vi/guide/configuration#env-default-password) | `admin` | Mật khẩu quản trị viên ban đầu (bắt buộc đổi ở lần đăng nhập đầu tiên) |
+| [`MAX_UPLOAD_SIZE_MB`](/vi/guide/configuration#env-max-upload-size-mb) | `0` (không giới hạn) | Giới hạn tải lên theo từng tệp, tính bằng MB. Image mặc định là `0`; bản build từ mã nguồn bắt đầu ở 100 |
+| [`MAX_BATCH_SIZE`](/vi/guide/configuration#env-max-batch-size) | `0` (không giới hạn) | Số tệp tối đa cho mỗi yêu cầu theo lô. Image mặc định là `0`; bản build từ mã nguồn bắt đầu ở 100 |
+| [`RATE_LIMIT_PER_MIN`](/vi/guide/configuration#env-rate-limit-per-min) | `1000` | Số yêu cầu API mỗi phút cho mỗi IP (đặt 0 để tắt) |
+| [`MAX_USERS`](/vi/guide/configuration#env-max-users) | `0` (không giới hạn) | Số tài khoản người dùng tối đa |
+| [`TRUST_PROXY`](/vi/guide/configuration#env-trust-proxy) | `loopback,linklocal,uniquelocal` | Những peer nào được phép đặt IP của client qua `X-Forwarded-For`. Mặc định chỉ các mạng riêng |
+| `PUID` | `999` | Chạy với UID này (cho quyền bind mount). Cần hệ thống tệp gốc ghi được; xem [hướng dẫn bảo mật](/vi/guide/security#why-read-only-is-not-set) |
+| `PGID` | `999` | Chạy với GID này (cho quyền bind mount). Cần hệ thống tệp gốc ghi được; xem [hướng dẫn bảo mật](/vi/guide/security#why-read-only-is-not-set) |
+| [`LOG_LEVEL`](/vi/guide/configuration#env-log-level) | `info` | Mức độ chi tiết của nhật ký: fatal, error, warn, info, debug, trace |
+| [`CONCURRENT_JOBS`](/vi/guide/configuration#env-concurrent-jobs) | `0` (tự động) | Số tác vụ xử lý AI song song tối đa |
+| [`SESSION_DURATION_HOURS`](/vi/guide/configuration#env-session-duration-hours) | `168` | Thời hạn phiên đăng nhập (7 ngày) |
+| [`CORS_ORIGIN`](/vi/guide/configuration#env-cors-origin) | (trống) | Danh sách origin được phép, phân tách bằng dấu phẩy, hoặc để trống để chỉ cho cùng origin |
 
 ### Proxy đi ra và CA riêng {#outbound-proxy-and-private-ca}
 
@@ -519,6 +574,8 @@ services:
 ```
 
 Hãy giữ thông tin xác thực của proxy bên ngoài tệp Compose (ví dụ trong một tệp `.env` được bảo vệ hoặc một secret). Không tắt xác minh TLS: chỉ mục OCR đã ký xác thực siêu dữ liệu bản phát hành, còn việc xác thực TLS thông thường vẫn bảo vệ đường truyền và mọi yêu cầu đi ra khác.
+
+Nếu bản thân huggingface.co bị chặn hoặc bị giới hạn tốc độ thay vì cần một proxy, hãy trỏ các lượt tải AI tới một bản mirror Hugging Face bằng `HF_ENDPOINT` (ví dụ `HF_ENDPOINT: https://hf-mirror.com`). Xem [Tải qua mirror](/vi/api/ai#downloading-through-a-mirror).
 
 ## Kiểm tra sức khỏe {#health-check}
 
@@ -578,7 +635,7 @@ server {
 
 ### Triển khai dưới subpath {#subpath}
 
-Để phục vụ tại `https://example.com/snapotter`, hãy đặt `BASE_PATH=/snapotter` trong môi trường
+Để phục vụ tại `https://example.com/snapotter`, hãy đặt [`BASE_PATH=/snapotter`](/vi/guide/configuration#env-base-path) trong môi trường
 container SnapOtter và khởi động lại nó. Các tệp Compose CPU và GPU chính thức
 cũng chấp nhận `BASE_PATH` từ shell của bạn hoặc tệp `.env` của Compose. Cùng một
 image hoạt động ở mọi đường dẫn; không cần build lại frontend.
@@ -609,7 +666,7 @@ location /snapotter/ {
 Ví dụ này giữ nguyên tiền tố. Các proxy loại bỏ `/snapotter` trước khi
 chuyển tiếp cũng được hỗ trợ. Các health check nội bộ có thể tiếp tục dùng
 `/api/v1/health`. Với OIDC hoặc SAML, hãy đặt thêm
-`EXTERNAL_URL=https://example.com/snapotter` và cập nhật các URL callback của
+[`EXTERNAL_URL=https://example.com/snapotter`](/vi/guide/oidc#env-external-url) và cập nhật các URL callback của
 nhà cung cấp danh tính để bao gồm `/snapotter/api/auth/oidc/callback` hoặc
 `/snapotter/api/auth/saml/callback` tương ứng.
 
@@ -720,7 +777,7 @@ Semantic-release xác định phiên bản từ lịch sử commit. Tag Docker `
 
 ## Phân tích ẩn danh {#analytics}
 
-SnapOtter có phân tích sản phẩm ẩn danh (mẫu sử dụng công cụ, báo cáo lỗi) để giúp bắt lỗi và cải thiện tính năng. Tính năng này được bật theo mặc định. Tệp, tên tệp và dữ liệu cá nhân của bạn không bao giờ là một phần của nó. SnapOtter vẫn hoạt động bình thường khi tắt phân tích.
+SnapOtter có phân tích sản phẩm ẩn danh (mẫu sử dụng công cụ, báo cáo lỗi) để giúp bắt lỗi và cải thiện tính năng. Tính năng này được bật theo mặc định, và quản trị viên có thể tắt nó trong Settings. Tệp, tên tệp và dữ liệu cá nhân của bạn không bao giờ là một phần của nó. SnapOtter vẫn hoạt động bình thường khi tắt phân tích.
 
 ### Tắt phân tích {#disabling-analytics}
 

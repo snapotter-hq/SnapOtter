@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
-import { hasServerErrorStatus } from "@snapotter/shared";
+import { hasServerErrorStatus, isToolInputError, toolInputErrorCode } from "@snapotter/shared";
 import type { FastifyInstance } from "fastify";
 import sharp from "sharp";
 import { z } from "zod";
+import { runPerFrame } from "../../lib/animated-image.js";
 import { sendInputValidationError } from "../../lib/engine-unavailable.js";
 import { formatZodErrors, stripInternalPaths } from "../../lib/errors.js";
 import { sanitizeFilename } from "../../lib/filename.js";
@@ -11,7 +12,7 @@ import { asDecoderOutOfMemory, isDecoderUnavailable } from "../../lib/format-dec
 import { imageSizeLimitError } from "../../lib/image-error.js";
 import { multipartFailure } from "../../lib/multipart-parts.js";
 import { normalizeOperationalWriteError, putObject } from "../../lib/object-storage.js";
-import { resolveOutputFormat } from "../../lib/output-format.js";
+import { inputOutputFormat, resolveOutputFormat } from "../../lib/output-format.js";
 import { InputValidationError } from "../../modality/contract.js";
 import { inputHandlerFor } from "../../modality/input-handler.js";
 
@@ -89,6 +90,7 @@ export function registerWatermarkImage(app: FastifyInstance) {
       const imageHandler = inputHandlerFor("image");
       const preparedMain = await imageHandler.prepare(mainBuffer, filename, {
         scratchDir: tmpdir(),
+        outputFormat: (input) => inputOutputFormat(input, settings, filename),
       });
       mainBuffer = preparedMain.buffer;
       filename = preparedMain.filename;
@@ -126,8 +128,9 @@ export function registerWatermarkImage(app: FastifyInstance) {
 
       // Scale by width, but cap the height at the base's: sharp refuses to
       // composite an overlay larger than the base, which a tall watermark on a
-      // landscape base would otherwise be (#4399).
-      const wmWidth = Math.round((mainW * settings.scale) / 100);
+      // landscape base would otherwise be (#4399). A narrow base at a low
+      // scale rounds to 0, which sharp's resize rejects (#4856).
+      const wmWidth = Math.max(1, Math.round((mainW * settings.scale) / 100));
       let wmImage = sharp(watermarkBuffer).resize({
         width: wmWidth,
         height: mainH,
@@ -189,10 +192,18 @@ export function registerWatermarkImage(app: FastifyInstance) {
       }
 
       const outputFormat = await resolveOutputFormat(mainBuffer, filename);
-      const result = await sharp(mainBuffer)
-        .composite([{ input: wmBuffer, top, left }])
-        .toFormat(outputFormat.format, outputFormat.encoderOptions)
-        .toBuffer();
+      const placeWatermark = (page: Buffer) =>
+        sharp(page).composite([{ input: wmBuffer, top, left }]);
+      // A composite on a page stack lands on page 1 alone, so a multi-page TIFF
+      // or an animated GIF goes page by page. Every page shares page 1's size,
+      // so the watermark sized above fits each one (#5104).
+      const result =
+        (await runPerFrame(mainBuffer, outputFormat, (page) =>
+          placeWatermark(page).png().toBuffer(),
+        )) ??
+        (await placeWatermark(mainBuffer)
+          .toFormat(outputFormat.format, outputFormat.encoderOptions)
+          .toBuffer());
 
       const jobId = randomUUID();
       const outputFilename = `${filename.replace(/\.[^.]+$/, "")}_watermarked.${outputFormat.extension}`;
@@ -207,6 +218,12 @@ export function registerWatermarkImage(app: FastifyInstance) {
     } catch (rawErr) {
       if (rawErr instanceof InputValidationError) {
         return sendInputValidationError(reply, rawErr, "watermark-image", request.log);
+      }
+      // A page stack the tool can't keep, refused the way the factory routes
+      // refuse it, so a rotated base and an unrotated one answer alike (#5133).
+      if (isToolInputError(rawErr)) {
+        const code = toolInputErrorCode(rawErr);
+        return reply.status(400).send({ error: rawErr.message, ...(code && { code }) });
       }
       const err = normalizeOperationalWriteError(asDecoderOutOfMemory(rawErr));
       if (isDecoderUnavailable(err) || hasServerErrorStatus(err)) throw err;

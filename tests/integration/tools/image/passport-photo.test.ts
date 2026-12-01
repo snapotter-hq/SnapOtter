@@ -24,6 +24,7 @@ import {
   putObject,
 } from "../../../../apps/api/src/lib/object-storage.js";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcome, expectOutcomeOrSkip } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -53,7 +54,7 @@ afterAll(async () => {
 describe("passport-photo/analyze", () => {
   // ── Processing (sidecar-dependent) ────────────────────────────────
 
-  it("responds to the analyze route (200, 422, or 501)", async () => {
+  it("responds to the analyze route (200, 422, or 501)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
     ]);
@@ -66,10 +67,10 @@ describe("passport-photo/analyze", () => {
     });
 
     // 200 = success with face, 422 = no face detected or processing error, 501 = sidecar not installed
-    expect([200, 422, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [200, 422, 501], context);
   }, 60_000);
 
-  it("returns landmarks and preview on success", async () => {
+  it("returns landmarks and preview on success", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
     ]);
@@ -81,7 +82,7 @@ describe("passport-photo/analyze", () => {
       body,
     });
 
-    expect([200, 422, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [200, 422, 501], context);
     if (res.statusCode === 200) {
       const json = JSON.parse(res.body);
       expect(json.jobId).toBeDefined();
@@ -92,7 +93,7 @@ describe("passport-photo/analyze", () => {
     }
   }, 60_000);
 
-  it("handles HEIC input (200, 422, or 501)", { timeout: 120_000 }, async () => {
+  it("handles HEIC input (200, 422, or 501)", { timeout: 120_000 }, async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "photo.heic", contentType: "image/heic", content: HEIC },
     ]);
@@ -104,10 +105,10 @@ describe("passport-photo/analyze", () => {
       body,
     });
 
-    expect([200, 422, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [200, 422, 501], context);
   });
 
-  it("handles 1x1 pixel input (200, 422, or 501)", async () => {
+  it("handles 1x1 pixel input (200, 422, or 501)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "tiny.png", contentType: "image/png", content: TINY },
     ]);
@@ -119,12 +120,12 @@ describe("passport-photo/analyze", () => {
       body,
     });
 
-    expect([200, 422, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [200, 422, 501], context);
   }, 60_000);
 
   // ── Validation (always testable) ──────────────────────────────────
 
-  it("rejects requests without a file (400)", async () => {
+  it("rejects requests without a file (400)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "clientJobId", content: "test-123" },
     ]);
@@ -137,7 +138,7 @@ describe("passport-photo/analyze", () => {
     });
 
     // 400 when sidecar is available, 501 when not (isToolInstalled check fires first)
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [400, 501], context);
     if (res.statusCode === 400) {
       const json = JSON.parse(res.body);
       expect(json.error).toMatch(/no image/i);
@@ -207,7 +208,7 @@ describe("passport-photo/generate", () => {
     });
 
     // 400 for unknown country code or 422 for missing workspace
-    expect([400, 422]).toContain(res.statusCode);
+    expectOutcome(res, [400, 422]);
   });
 
   it("rejects invalid dpi value (400)", async () => {

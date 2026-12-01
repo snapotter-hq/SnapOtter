@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -371,7 +372,7 @@ describe("Info", () => {
     });
 
     // Should return 422 (metadata read failure) or 400 (validation rejection)
-    expect([400, 422]).toContain(res.statusCode);
+    expectOutcome(res, [400, 422]);
   });
 
   it("returns 400 for empty file upload", async () => {
@@ -690,7 +691,7 @@ describe("Info", () => {
     });
 
     // BMP may need CLI decoding; accept success or processing error
-    expect([200, 422]).toContain(res.statusCode);
+    expectOutcome(res, [200, 422]);
     if (res.statusCode === 200) {
       const result = JSON.parse(res.body);
       expect(result.width).toBeGreaterThan(0);
@@ -941,7 +942,7 @@ describe("Info", () => {
     });
 
     // PDF may not be supported -- accept success or processing error
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectOutcome(res, [200, 400, 422]);
     if (res.statusCode === 200) {
       const result = JSON.parse(res.body);
       expect(result.width).toBeGreaterThan(0);

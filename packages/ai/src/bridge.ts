@@ -74,6 +74,14 @@ export function buildMinimalEnv(): Record<string, string> {
     "AI_SESSION_IDLE_TIMEOUT",
     "PYTHON_VENV_PATH",
     "SNAPOTTER_GPU",
+    // HQ erase tuning, read by inpaint_hq.py
+    "SD15_INPAINT_DIR",
+    "SD15_INPAINT_STEPS",
+    "SD15_INPAINT_STRENGTH",
+    "SD15_INPAINT_GUIDANCE",
+    "SD15_INPAINT_PROMPT",
+    "SD15_INPAINT_NEGATIVE",
+    "SD15_INPAINT_SEED",
     "OTEL_EXPORTER_OTLP_ENDPOINT",
     "OTEL_EXPORTER_OTLP_PROTOCOL",
     "OTEL_EXPORTER_OTLP_HEADERS",
@@ -93,6 +101,11 @@ export function buildMinimalEnv(): Record<string, string> {
   const allowModelDownload = process.env.SNAPOTTER_ALLOW_MODEL_DOWNLOAD?.toLowerCase();
   const modelDownloadsEnabled = allowModelDownload === "1" || allowModelDownload === "true";
   env.SNAPOTTER_ALLOW_MODEL_DOWNLOAD = modelDownloadsEnabled ? "1" : "0";
+  // A sidecar that may not download has no use for a mirror URL, which can
+  // carry credentials.
+  if (modelDownloadsEnabled && process.env.HF_ENDPOINT !== undefined) {
+    env.HF_ENDPOINT = process.env.HF_ENDPOINT;
+  }
   if (!modelDownloadsEnabled) {
     env.HF_HUB_OFFLINE = "1";
     env.TRANSFORMERS_OFFLINE = "1";
@@ -242,12 +255,15 @@ function checkFsError(message: string): string | undefined {
  */
 export const GPU_OUT_OF_MEMORY_MESSAGE =
   "The GPU ran out of memory on this image. Try a smaller image, or set SNAPOTTER_GPU=false to run AI tools on the CPU.";
-export const CPU_LACKS_AVX_MESSAGE =
-  "This CPU doesn't support the AVX instructions the AI libraries need. Run SnapOtter on a CPU with AVX support.";
+export const CPU_UNSUPPORTED_MESSAGE =
+  "This CPU doesn't support instructions the AI libraries need (such as AVX or AES). If SnapOtter runs in a virtual machine, set its CPU type to host; otherwise run it on a newer CPU.";
 
 const GPU_OOM_TEXT = /cuda out of memory|cudaerrormemoryallocation|cublas_status_alloc_failed/i;
-// TensorFlow Lite and MediaPipe abort with this before running anything (NODE-AC).
-const CPU_LACKS_AVX_TEXT = /compiled with avx\w* enabled, but this feature is not available/i;
+// TensorFlow Lite and MediaPipe abort with this before running anything, naming
+// whichever instruction set is missing: avx, or aes and pclmul on a VM's
+// generic CPU model (NODE-AC). The code stays cpu-no-avx so telemetry keeps
+// counting these as one fault.
+const CPU_UNSUPPORTED_TEXT = /compiled with \w+ enabled, but this feature is not available/i;
 // Pillow's DecompressionBombError: the input has more pixels than Pillow will
 // decode, so it is the same input fault as sharp's pixel limit (NODE-AR).
 // Pillow prints the same text as a DecompressionBombWarning for smaller
@@ -270,8 +286,8 @@ function sidecarFailure(message: string, exitCode: string | undefined): SafeErro
   if (PIL_PIXEL_LIMIT_TEXT.test(message) && !PIL_PIXEL_WARNING_TEXT.test(message)) {
     return pixelLimitImageError();
   }
-  if (CPU_LACKS_AVX_TEXT.test(message)) {
-    return new SafeError(CPU_LACKS_AVX_MESSAGE, { kind: "operational", code: "cpu-no-avx" });
+  if (CPU_UNSUPPORTED_TEXT.test(message)) {
+    return new SafeError(CPU_UNSUPPORTED_MESSAGE, { kind: "operational", code: "cpu-no-avx" });
   }
   if (GPU_OOM_TEXT.test(message)) {
     return new SafeError(GPU_OUT_OF_MEMORY_MESSAGE, { kind: "operational", code: "gpu-oom" });
@@ -320,7 +336,7 @@ function pythonExitError(
     });
   }
   if (signal === "SIGILL" || code === 132) {
-    return new SafeError(CPU_LACKS_AVX_MESSAGE, { kind: "operational", code: "cpu-no-avx" });
+    return new SafeError(CPU_UNSUPPORTED_MESSAGE, { kind: "operational", code: "cpu-no-avx" });
   }
   const message = extracted || `Python script exited with code ${code}`;
   const err = sidecarFailure(message, `exit-${code ?? "unknown"}`);
@@ -1594,13 +1610,12 @@ export class PythonDispatcher {
         return this.runPerRequest(scriptName, args, options, budgetMs);
       };
 
-      // The AI dispatcher starts on first use and exits when idle, so a request
+      // A lazy dispatcher starts on first use and exits when idle, so a request
       // usually finds no ready child. Wait for the shared start instead of
       // spawning a one-shot interpreter that would load the same libraries
       // again. A failed or backing-off child still falls through to per-request.
       if (
         this.exitWhenIdle &&
-        this.profile === "ai" &&
         !this.childReady &&
         !this.childFailed &&
         Date.now() >= this.backoffEnd
@@ -1785,6 +1800,14 @@ export function getDocsDispatcher(): PythonDispatcher {
   if (!docsDispatcher)
     docsDispatcher = new PythonDispatcher({ profile: "docs", ...docsDispatcherOptions() });
   return docsDispatcher;
+}
+
+/**
+ * Switch the docs dispatcher to start on first use and exit when idle (see
+ * AI_SIDECAR_IDLE_TIMEOUT), the same lifecycle as enableLazyAiDispatcher.
+ */
+export function enableLazyDocsDispatcher(): void {
+  getDocsDispatcher().enableLazyLifecycle();
 }
 
 export async function runDocsScript(

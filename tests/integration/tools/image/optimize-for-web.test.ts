@@ -10,6 +10,7 @@ import { gzipSync } from "node:zlib";
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -520,7 +521,7 @@ describe("Preview endpoint HEIC handling", () => {
       },
     });
     // HEIC decode may fail if system decoder is missing
-    expect([200, 422]).toContain(res.statusCode);
+    expectOutcome(res, [200, 422]);
     if (res.statusCode === 200) {
       expect(res.headers["content-type"]).toContain("image/webp");
     }
@@ -633,7 +634,7 @@ describe("HEIC input", () => {
   it("optimizes HEIC input to webp", { timeout: 120_000 }, async () => {
     const res = await postTool({ format: "webp" }, HEIC, "test.heic", "image/heic");
     // HEIC decode may not be available
-    expect([200, 422]).toContain(res.statusCode);
+    expectOutcome(res, [200, 422]);
     if (res.statusCode === 200) {
       const result = JSON.parse(res.body);
       expect(result.downloadUrl).toBeDefined();
@@ -643,7 +644,7 @@ describe("HEIC input", () => {
 
   it("optimizes HEIC input to jpeg", { timeout: 120_000 }, async () => {
     const res = await postTool({ format: "jpeg" }, HEIC, "test.heic", "image/heic");
-    expect([200, 422]).toContain(res.statusCode);
+    expectOutcome(res, [200, 422]);
     if (res.statusCode === 200) {
       const result = JSON.parse(res.body);
       expect(result.downloadUrl).toContain(".jpg");
@@ -770,7 +771,7 @@ describe("HEIF input", () => {
     const HEIF = readFixture(fixtures.image.formats("heif"));
     const res = await postTool({ format: "webp" }, HEIF, "sample.heif", "image/heif");
     // HEIF decode may not be available
-    expect([200, 422]).toContain(res.statusCode);
+    expectOutcome(res, [200, 422]);
     if (res.statusCode === 200) {
       const result = JSON.parse(res.body);
       expect(result.downloadUrl).toBeDefined();
@@ -1101,7 +1102,7 @@ describe("JXL format output", () => {
   it("outputs as JXL when supported", async () => {
     const res = await postTool({ format: "jxl" });
     // JXL may not be supported by all Sharp builds; 422 if encoding fails
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectOutcome(res, [200, 400, 422]);
     if (res.statusCode === 200) {
       const result = JSON.parse(res.body);
       expect(result.downloadUrl).toContain(".jxl");

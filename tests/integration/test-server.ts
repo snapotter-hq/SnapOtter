@@ -20,7 +20,13 @@ mkdirSync(process.env.WORKSPACE_PATH!, { recursive: true });
 
 import cookie from "@fastify/cookie";
 import cors from "@fastify/cors";
-import { getDispatcherStatus, isGpuAvailable } from "@snapotter/ai";
+import {
+  getDispatcherStatus,
+  isGpuAvailable,
+  shutdownDispatcher,
+  shutdownDocsDispatcher,
+  shutdownOcrDispatcher,
+} from "@snapotter/ai";
 import { APP_VERSION } from "@snapotter/shared";
 import { eq } from "drizzle-orm";
 // ---------------------------------------------------------------------------
@@ -35,6 +41,7 @@ import { startCancelListener, stopCancelListener } from "../../apps/api/src/jobs
 import { pingRedis } from "../../apps/api/src/jobs/connection.js";
 import { closeQueueEvents, warmQueueEvents } from "../../apps/api/src/jobs/enqueue.js";
 import { closeWorkers, startWorkers } from "../../apps/api/src/jobs/worker.js";
+import { routeAiLogsToPino } from "../../apps/api/src/lib/ai-log-sink.js";
 import { stripBasePath } from "../../apps/api/src/lib/base-path.js";
 import { posthogProxyEnabled } from "../../apps/api/src/lib/posthog-proxy.js";
 import { parseTrustProxy } from "../../apps/api/src/lib/trust-proxy.js";
@@ -115,7 +122,13 @@ async function stopSpine(): Promise<void> {
     stopCancelListener(),
     closeQueueEvents(),
   ]);
-  const rejected = results.find(
+  // Workers are closed, so no job still needs a dispatcher. Left running, their
+  // children outlive the fork and keep logging after the last test. Mirrors
+  // index.ts; the OCR shutdown reopens admission once its managers close, so a
+  // later buildTestApp() in the same file still gets OCR.
+  shutdownDispatcher();
+  const sidecars = await Promise.allSettled([shutdownDocsDispatcher(), shutdownOcrDispatcher()]);
+  const rejected = [...results, ...sidecars].find(
     (result): result is PromiseRejectedResult => result.status === "rejected",
   );
   if (rejected) {
@@ -148,6 +161,10 @@ export interface TestApp {
 export async function buildTestApp(): Promise<TestApp> {
   // Start the BullMQ job spine (idempotent, once per fork)
   await ensureSpine();
+
+  // Mirrors index.ts. On the console default, a dispatcher line that lands
+  // after a file's last test fails the shard at fork teardown (#5186).
+  routeAiLogsToPino();
 
   // Seed built-in roles, the Default team, and the default admin (all idempotent)
   await ensureBuiltinRoles();

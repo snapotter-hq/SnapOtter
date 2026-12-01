@@ -10,6 +10,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtureDir, fixtures, readFixture } from "../../fixtures/index.js";
+import { expectOutcome } from "../../helpers/response-oracle.js";
 import { settleAsyncFallback } from "../settle-job.js";
 import {
   buildTestApp,
@@ -66,7 +67,7 @@ describe("New format support", () => {
 
       // Accept 200 (success) or 422 (encoder not available in test env)
       if (await settleAsyncFallback(res)) return;
-      expect([200, 422]).toContain(res.statusCode);
+      expectOutcome(res, [200, 422]);
       if (res.statusCode === 200) {
         const json = JSON.parse(res.body);
         expect(json.processedSize).toBeGreaterThan(0);
@@ -104,7 +105,7 @@ describe("New format support", () => {
     });
 
     if (await settleAsyncFallback(res)) return;
-    expect([200, 422]).toContain(res.statusCode);
+    expectOutcome(res, [200, 422]);
     if (res.statusCode === 200) {
       const json = JSON.parse(res.body);
       expect(json.processedSize).toBeGreaterThan(0);
@@ -192,7 +193,7 @@ describe("New format support", () => {
             body,
           });
           if (await settleAsyncFallback(res)) return;
-          expect([200, 422]).toContain(res.statusCode);
+          expectOutcome(res, [200, 422]);
           if (res.statusCode === 200) {
             const json = JSON.parse(res.body);
             expect(json.processedSize).toBeGreaterThan(0);
@@ -234,7 +235,7 @@ describe("New format support", () => {
           body,
         });
         if (await settleAsyncFallback(res)) return;
-        expect([200, 400, 422]).toContain(res.statusCode);
+        expectOutcome(res, [200, 400, 422]);
         if (res.statusCode === 200) {
           const json = JSON.parse(res.body);
           expect(json.downloadUrl).toBeTruthy();
@@ -267,7 +268,7 @@ describe("New format support", () => {
           body,
         });
         if (await settleAsyncFallback(res)) return;
-        expect([200, 422]).toContain(res.statusCode);
+        expectOutcome(res, [200, 422]);
         if (res.statusCode === 200) {
           const ct = res.headers["content-type"] as string;
           expect(ct).toMatch(/image\/(webp|png)/);

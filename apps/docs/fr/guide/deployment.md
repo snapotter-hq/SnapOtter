@@ -1,8 +1,8 @@
 ---
 description: "Déployez SnapOtter en production avec Docker. Configuration matérielle requise, configuration GPU et configurations de reverse proxy pour Nginx, Traefik et Cloudflare."
-i18n_source_hash: 524ec02adde3
+i18n_source_hash: b4fd8a101a4c
 i18n_provenance: machine
-i18n_output_hash: eea1064ded44
+i18n_output_hash: 828f7d052a4c
 i18n_hash_version: 2
 ---
 
@@ -251,6 +251,16 @@ docker logs SnapOtter 2>&1 | head -20
 
 Si les outils d'IA s'exécutent sur le CPU alors que `--gpus all` et le NVIDIA Container Toolkit sont correctement configurés, réinstallez le bundle concerné (par exemple Suppression d'arrière-plan) depuis **Paramètres → Fonctionnalités d'IA**. Le programme d'installation rétablit la version GPU d'ONNX Runtime, qu'une version CPU seule installée par un autre bundle (comme la transcription) peut sinon masquer dans l'environnement d'IA partagé. Si la réinstallation depuis l'interface ne rétablit pas le GPU sur une image plus ancienne, consultez la réparation manuelle dans l'[issue #490](https://github.com/snapotter-hq/SnapOtter/issues/490).
 
+## Proxmox LXC {#proxmox-lxc}
+
+Le programme d'installation Proxmox LXC est maintenu dans le projet [community-scripts](https://community-scripts.org), et non dans ce dépôt. Il n'utilise pas les valeurs par défaut `admin` / `admin` des exemples Docker. L'installation génère un mot de passe aléatoire de 20 caractères pour l'utilisateur `admin` et l'enregistre dans le conteneur. Ouvrez un shell dans le conteneur et exécutez :
+
+```bash
+cat ~/snapotter.creds
+```
+
+La même valeur se trouve dans `DEFAULT_PASSWORD` dans `/opt/snapotter_data/.env`. Cette variable ne sert qu'à créer le compte au premier démarrage : si vous avez changé le mot de passe dans l'application depuis, le fichier ne correspond plus.
+
 ## Configuration matérielle requise {#hardware-requirements}
 
 Ces chiffres proviennent de benchmarks réalisés sur une gamme de systèmes, d'une station de travail amd64 moderne avec une NVIDIA RTX 4070 jusqu'à un Raspberry Pi, en exécutant tout le catalogue d'outils sur chacun et en faisant varier les limites de ressources Docker pour trouver le seuil réel.
@@ -406,7 +416,7 @@ Consultez la [liste complète des formats](/fr/guide/supported-formats) pour le 
 
 - Le **redimensionnement tenant compte du contenu** plante sur les grandes images (>5 MP) à cause d'une limitation du binaire caire. Il fonctionne correctement avec des images plus petites.
 - Le **décodage HEIF** prend 13 à 23 secondes. HEIC (la variante d'Apple) est bien plus rapide, à 0,3-0,9 seconde.
-- L'**agrandissement** expire sur CPU pour toute image au-delà des petites. Un GPU est nécessaire pour un usage pratique.
+- L'**agrandissement** sans GPU réduit une image d'entrée qui dépasse le plafond CPU (4 MP par défaut, moins pour les facteurs d'échelle élevés) avant de l'agrandir, et s'exécute bien plus lentement que sur un GPU. [`MAX_CPU_UPSCALE_MP`](/fr/guide/configuration#processing-limits) relève ou supprime ce plafond si l'hôte dispose de la RAM nécessaire.
 - L'amélioration des visages **CodeFormer** est nettement plus lente que GFPGAN (53 s contre 2 s sur GPU). GFPGAN est recommandé dans la plupart des cas.
 
 ### Installation de bundles d'IA avec plusieurs réplicas {#ai-bundle-installs-with-several-replicas}
@@ -435,12 +445,14 @@ Les stacks Compose montent déjà `SnapOtter-workspace`.
 ### Bind mounts et volumes nommés {#bind-mounts-vs-named-volumes}
 
 **Volumes nommés** (recommandés) : Docker gère automatiquement les permissions :
+
 ```yaml
 volumes:
   - SnapOtter-data:/data
 ```
 
-**Bind mounts** : vous gérez les permissions. Définissez `PUID`/`PGID` pour correspondre à l'utilisateur de votre hôte :
+**Bind mounts** : vous gérez les permissions. Définissez [`PUID`](/fr/guide/configuration#env-puid)/[`PGID`](/fr/guide/configuration#env-pgid) pour correspondre à l'utilisateur de votre hôte :
+
 ```yaml
 volumes:
   - ./SnapOtter-data:/data
@@ -481,24 +493,69 @@ Les répertoires inscriptibles de l'image appartiennent au groupe GID 0 et sont 
 
 L'erreur de démarrage nomme l'UID exact à utiliser, le plus rapide est donc de démarrer l'application une fois, de lire le message, puis de `chown` (ou d'ajuster l'utilisateur) en conséquence.
 
+### Podman et SELinux {#podman-selinux}
+
+Ces étapes ont été testées avec Podman 6.1 sans privilèges root (rootless) et podman-compose 1.6 sur Fedora 45 avec SELinux en mode enforcing.
+
+Les fichiers Compose de cette documentation fonctionnent tels quels avec `podman compose up -d` (ou `podman-compose up -d`). Écrivez l'image avec son registre, `docker.io/snapotter/snapotter:latest`, pour que Podman n'ait pas à résoudre un nom court.
+
+Les **volumes nommés** ne demandent aucune modification. Podman les étiquette lui-même pour SELinux.
+
+Les **bind mounts** nécessitent `:Z` sur chacun d'eux. Sans cela, SELinux empêche le conteneur d'écrire dans le répertoire, et il redémarre en boucle en journalisant `mkdir: cannot create directory '/data/ai': Permission denied`. `:Z` réétiquette le répertoire pour ce conteneur uniquement. Utilisez plutôt `:z` en minuscule si un autre conteneur doit partager le même répertoire. Ne pointez l'un ou l'autre que vers un répertoire créé pour SnapOtter, jamais vers votre répertoire personnel ni un chemin système, car Podman modifie son étiquette SELinux.
+
+```yaml
+services:
+  snapotter:
+    image: docker.io/snapotter/snapotter:latest
+    container_name: SnapOtter
+    ports:
+      - "1349:1349"
+    volumes:
+      - ./data:/data:Z
+      - ./workspace:/tmp/workspace:Z
+    environment:
+      - DEFAULT_USERNAME=admin
+      - DEFAULT_PASSWORD=admin
+    restart: unless-stopped
+```
+
+**Propriété des fichiers.** Podman sans privilèges root associe les utilisateurs du conteneur à votre plage d'ID subordonnés, de sorte que les fichiers que SnapOtter écrit dans un bind mount apparaissent sur l'hôte avec un propriétaire à numéro élevé, comme `525286`, et non vous. Définir `PUID`/`PGID` ne change rien à cela. Vous pouvez quand même les lister ou les supprimer via la même association :
+
+```bash
+podman unshare ls -l data
+podman unshare rm -rf data
+```
+
+Pour que les fichiers appartiennent à votre propre utilisateur, associez votre UID dans le conteneur, laissez le point d'entrée démarrer en root afin qu'il puisse préparer les volumes, et transmettez vos identifiants :
+
+```yaml
+    userns_mode: keep-id
+    user: "0:0"
+    environment:
+      - PUID=1000    # your UID (run: id -u)
+      - PGID=1000    # your GID (run: id -g)
+```
+
+Si votre UID n'est pas 1000 mais que votre GID l'est, `PGID` n'est pas encore appliqué ([#5392](https://github.com/snapotter-hq/SnapOtter/issues/5392)).
+
 ## Variables d'environnement {#environment-variables}
 
 | Variable | Valeur par défaut | Description |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Active ou désactive l'obligation de connexion |
-| `DEFAULT_USERNAME` | `admin` | Nom d'utilisateur administrateur initial |
-| `DEFAULT_PASSWORD` | `admin` | Mot de passe administrateur initial (changement forcé à la première connexion) |
-| `MAX_UPLOAD_SIZE_MB` | `0` (illimité) | Limite d'envoi par fichier en Mo. L'image fournit `0` ; une construction depuis les sources part de 100 |
-| `MAX_BATCH_SIZE` | `0` (illimité) | Nombre maximal de fichiers par requête de lot. L'image fournit `0` ; une construction depuis les sources part de 100 |
-| `RATE_LIMIT_PER_MIN` | `1000` | Requêtes d'API par minute et par IP (0 pour désactiver) |
-| `MAX_USERS` | `0` (illimité) | Nombre maximal de comptes utilisateur |
-| `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | Quels pairs peuvent définir l'IP du client via `X-Forwarded-For`. Réseaux privés uniquement par défaut |
-| `PUID` | `999` | Exécuter sous cet UID (pour les permissions des bind mounts) |
-| `PGID` | `999` | Exécuter sous ce GID (pour les permissions des bind mounts) |
-| `LOG_LEVEL` | `info` | Verbosité des journaux : fatal, error, warn, info, debug, trace |
-| `CONCURRENT_JOBS` | `0` (auto) | Nombre maximal de tâches de traitement d'IA en parallèle |
-| `SESSION_DURATION_HOURS` | `168` | Durée de vie d'une session de connexion (7 jours) |
-| `CORS_ORIGIN` | (vide) | Origines autorisées séparées par des virgules, ou vide pour la même origine |
+| [`AUTH_ENABLED`](/fr/guide/configuration#env-auth-enabled) | `true` | Active ou désactive l'obligation de connexion |
+| [`DEFAULT_USERNAME`](/fr/guide/configuration#env-default-username) | `admin` | Nom d'utilisateur administrateur initial |
+| [`DEFAULT_PASSWORD`](/fr/guide/configuration#env-default-password) | `admin` | Mot de passe administrateur initial (changement forcé à la première connexion) |
+| [`MAX_UPLOAD_SIZE_MB`](/fr/guide/configuration#env-max-upload-size-mb) | `0` (illimité) | Limite d'envoi par fichier en Mo. L'image fournit `0` ; une construction depuis les sources part de 100 |
+| [`MAX_BATCH_SIZE`](/fr/guide/configuration#env-max-batch-size) | `0` (illimité) | Nombre maximal de fichiers par requête de lot. L'image fournit `0` ; une construction depuis les sources part de 100 |
+| [`RATE_LIMIT_PER_MIN`](/fr/guide/configuration#env-rate-limit-per-min) | `1000` | Requêtes d'API par minute et par IP (0 pour désactiver) |
+| [`MAX_USERS`](/fr/guide/configuration#env-max-users) | `0` (illimité) | Nombre maximal de comptes utilisateur |
+| [`TRUST_PROXY`](/fr/guide/configuration#env-trust-proxy) | `loopback,linklocal,uniquelocal` | Quels pairs peuvent définir l'IP du client via `X-Forwarded-For`. Réseaux privés uniquement par défaut |
+| `PUID` | `999` | Exécuter sous cet UID (pour les permissions des bind mounts). Nécessite un système de fichiers racine inscriptible ; voir le [guide de sécurité](/fr/guide/security#why-read-only-is-not-set) |
+| `PGID` | `999` | Exécuter sous ce GID (pour les permissions des bind mounts). Nécessite un système de fichiers racine inscriptible ; voir le [guide de sécurité](/fr/guide/security#why-read-only-is-not-set) |
+| [`LOG_LEVEL`](/fr/guide/configuration#env-log-level) | `info` | Verbosité des journaux : fatal, error, warn, info, debug, trace |
+| [`CONCURRENT_JOBS`](/fr/guide/configuration#env-concurrent-jobs) | `0` (auto) | Nombre maximal de tâches de traitement d'IA en parallèle |
+| [`SESSION_DURATION_HOURS`](/fr/guide/configuration#env-session-duration-hours) | `168` | Durée de vie d'une session de connexion (7 jours) |
+| [`CORS_ORIGIN`](/fr/guide/configuration#env-cors-origin) | (vide) | Origines autorisées séparées par des virgules, ou vide pour la même origine |
 
 ### Proxy sortant et autorité de certification privée {#outbound-proxy-and-private-ca}
 
@@ -519,6 +576,8 @@ services:
 ```
 
 Gardez les identifiants du proxy en dehors du fichier Compose (par exemple dans un fichier `.env` protégé ou un secret). Ne désactivez pas la vérification TLS : l'index d'OCR signé authentifie les métadonnées de version, tandis que la validation TLS normale continue de protéger le transport et toutes les autres requêtes sortantes.
+
+Si huggingface.co lui-même est bloqué ou limité, au lieu de nécessiter un proxy, faites pointer les téléchargements d'IA vers un miroir Hugging Face avec `HF_ENDPOINT` (par exemple `HF_ENDPOINT: https://hf-mirror.com`). Voir [Téléchargement via un miroir](/fr/api/ai#downloading-through-a-mirror).
 
 ## Vérification de santé {#health-check}
 
@@ -578,7 +637,7 @@ server {
 
 ### Déploiement sous un sous-chemin {#subpath}
 
-Pour servir `https://example.com/snapotter`, définissez `BASE_PATH=/snapotter` dans l'environnement du
+Pour servir `https://example.com/snapotter`, définissez [`BASE_PATH=/snapotter`](/fr/guide/configuration#env-base-path) dans l'environnement du
 conteneur SnapOtter et redémarrez-le. Les fichiers Compose officiels CPU et GPU
 acceptent aussi `BASE_PATH` depuis votre shell ou votre fichier `.env` de Compose. La même
 image fonctionne à n'importe quel chemin ; aucune reconstruction du frontend n'est nécessaire.
@@ -609,7 +668,7 @@ location /snapotter/ {
 Cet exemple conserve le préfixe. Les proxies qui retirent `/snapotter` avant de
 transmettre la requête sont également pris en charge. Les vérifications de santé internes peuvent continuer à utiliser
 `/api/v1/health`. Pour OIDC ou SAML, définissez aussi
-`EXTERNAL_URL=https://example.com/snapotter` et mettez à jour les URL de rappel du fournisseur
+[`EXTERNAL_URL=https://example.com/snapotter`](/fr/guide/oidc#env-external-url) et mettez à jour les URL de rappel du fournisseur
 d'identité pour qu'elles incluent `/snapotter/api/auth/oidc/callback` ou
 `/snapotter/api/auth/saml/callback` respectivement.
 
@@ -720,7 +779,7 @@ Semantic-release détermine la version à partir de l'historique des commits. Le
 
 ## Analytique {#analytics}
 
-SnapOtter inclut une analytique produit anonyme (habitudes d'utilisation des outils, rapports d'erreurs) pour aider à repérer les bugs et à améliorer les fonctionnalités. Elle est activée par défaut. Vos fichiers, noms de fichiers et données personnelles n'en font jamais partie. SnapOtter fonctionne normalement avec l'analytique désactivée.
+SnapOtter inclut une analytique produit anonyme (habitudes d'utilisation des outils, rapports d'erreurs) pour aider à repérer les bugs et à améliorer les fonctionnalités. Elle est activée par défaut, et un administrateur peut la désactiver dans les Paramètres. Vos fichiers, noms de fichiers et données personnelles n'en font jamais partie. SnapOtter fonctionne normalement avec l'analytique désactivée.
 
 ### Désactiver l'analytique {#disabling-analytics}
 

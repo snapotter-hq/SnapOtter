@@ -11,6 +11,10 @@ import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../fixtures/index.js";
 import {
+  expectHandledOutcome,
+  expectRejectedOutcome,
+} from "../../helpers/security-response-oracle.js";
+import {
   buildTestApp,
   createMultipartPayload,
   loginAsAdmin,
@@ -75,7 +79,7 @@ describe("Corrupted and truncated images", () => {
     ]);
 
     // Should fail gracefully: 400 (validation) or 422 (processing)
-    expect([400, 422]).toContain(res.statusCode);
+    expectRejectedOutcome(res, [400, 422]);
     const json = JSON.parse(res.body);
     expect(json.error).toBeDefined();
   });
@@ -91,7 +95,7 @@ describe("Corrupted and truncated images", () => {
     // A truncated PNG still has valid magic bytes and Sharp can read partial
     // metadata, so validation passes. Processing may succeed (partial decode)
     // or fail gracefully. The key assertion: the server does not crash.
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("rejects random binary garbage as an image", async () => {
@@ -104,7 +108,7 @@ describe("Corrupted and truncated images", () => {
       { name: "settings", content: JSON.stringify({ width: 100 }) },
     ]);
 
-    expect([400, 422]).toContain(res.statusCode);
+    expectRejectedOutcome(res, [400, 422]);
   });
 });
 
@@ -178,7 +182,7 @@ describe("Invalid dimensions in settings", () => {
 
     // Zod allows floats through z.number().positive(), Sharp will round
     // Should succeed or get rejected by Zod, but not crash
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("handles large width without crashing", async () => {
@@ -187,7 +191,7 @@ describe("Invalid dimensions in settings", () => {
       { name: "settings", content: JSON.stringify({ width: 10000 }) },
     ]);
 
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 });
 
@@ -350,7 +354,7 @@ describe("Zero-byte and empty file uploads (adversarial)", () => {
       { name: "settings", content: JSON.stringify({ width: 100 }) },
     ]);
 
-    expect([400, 422]).toContain(res.statusCode);
+    expectRejectedOutcome(res, [400, 422]);
   });
 });
 
@@ -381,7 +385,7 @@ describe("Wrong magic bytes: format mismatch", () => {
       { name: "settings", content: JSON.stringify({ width: 100 }) },
     ]);
 
-    expect([400, 422]).toContain(res.statusCode);
+    expectRejectedOutcome(res, [400, 422]);
     const json = JSON.parse(res.body);
     expect(json.error).toBeDefined();
   });
@@ -407,7 +411,7 @@ describe("Truncated files", () => {
     ]);
 
     // Must not crash; either 200 (partial decode), 400, or 422
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 
   it("handles first 8 bytes (just the PNG signature) gracefully", async () => {
@@ -424,7 +428,7 @@ describe("Truncated files", () => {
       { name: "settings", content: JSON.stringify({ width: 10 }) },
     ]);
 
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   });
 });
 
@@ -443,7 +447,7 @@ describe("Binary garbage data at various sizes", () => {
       { name: "settings", content: JSON.stringify({ quality: 50 }) },
     ]);
 
-    expect([400, 422]).toContain(res.statusCode);
+    expectRejectedOutcome(res, [400, 422]);
   });
 
   it("rejects 64KB of random data without crashing", async () => {
@@ -456,7 +460,7 @@ describe("Binary garbage data at various sizes", () => {
       { name: "settings", content: JSON.stringify({ angle: 90 }) },
     ]);
 
-    expect([400, 422]).toContain(res.statusCode);
+    expectRejectedOutcome(res, [400, 422]);
   });
 });
 
@@ -490,7 +494,7 @@ describe("Extreme dimension requests", () => {
 
     // May succeed (Sharp allows large), fail at processing (422), or be
     // rejected by validation (400). Must not crash.
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectHandledOutcome(res);
   }, 120_000);
 
   it("rejects crop region larger than image dimensions", async () => {
@@ -500,7 +504,7 @@ describe("Extreme dimension requests", () => {
     ]);
 
     // Crop extends beyond image, Sharp will fail, should return 422
-    expect([400, 422]).toContain(res.statusCode);
+    expectRejectedOutcome(res, [400, 422]);
   });
 
   it("rejects crop with offset beyond image bounds", async () => {
@@ -512,7 +516,7 @@ describe("Extreme dimension requests", () => {
       },
     ]);
 
-    expect([400, 422]).toContain(res.statusCode);
+    expectRejectedOutcome(res, [400, 422]);
   });
 });
 

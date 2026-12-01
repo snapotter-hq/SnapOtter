@@ -3,6 +3,7 @@ import { promisify } from "node:util";
 import {
   ANALYTICS_EVENTS,
   type AuthLoginFailureReason,
+  DEFAULT_PASSWORD_MIN_LENGTH,
   isPasswordRuleEnabled,
   PASSWORD_MAX_CODE_UNITS,
   PASSWORD_MAX_LENGTH,
@@ -35,11 +36,13 @@ import {
 } from "../lib/login-throttle.js";
 import { authAttempts } from "../lib/metrics.js";
 import { normalizePassword, passwordCandidates } from "../lib/password-form.js";
+import { rateLimitMax } from "../lib/rate-limit-max.js";
 import {
   evictExcessUserSessions,
   readMaxSessionsPerUser,
   setSessionCookie,
 } from "../lib/session-cookie.js";
+import { createSessionToken, hashSessionToken } from "../lib/session-token.js";
 import {
   getSettingNumber,
   getSettingStrict,
@@ -236,7 +239,7 @@ export async function validatePasswordStrength(typed: string): Promise<PasswordR
   const minLength = parseNumericSettingValue(
     "passwordMinLength",
     await getSettingStrict("passwordMinLength"),
-    8,
+    DEFAULT_PASSWORD_MIN_LENGTH,
   );
   const requireUpper = isPasswordRuleEnabled(
     "passwordRequireUppercase",
@@ -261,9 +264,8 @@ export async function validatePasswordStrength(typed: string): Promise<PasswordR
   // allowlist of those three classes rather than "not a letter or number", which
   // would also pass invisible and control characters (a zero-width space, a tab,
   // NUL) that nobody can see or that the login page can't send.
-  // The three default-on rules are off only when stored as "false", which is
-  // how the Security tab reads them via isPasswordRuleEnabled (#2026, #2036).
-  // Special defaults off and is on only for "true".
+  // Every rule is on only when stored as "true", which is how the Security tab
+  // reads them via isPasswordRuleEnabled (#2026, #2036).
   const broken: { rule: PasswordRule; message: string }[] = [];
   // Characters, not UTF-16 code units: an astral character is two units, so four
   // of them used to meet a minimum of 8 (#2057). Code points are what NIST SP
@@ -276,7 +278,7 @@ export async function validatePasswordStrength(typed: string): Promise<PasswordR
   if (length < minLength)
     broken.push({
       rule: "minLength",
-      message: `Password must be at least ${minLength} characters`,
+      message: `Password must be at least ${minLength} character${minLength === 1 ? "" : "s"}`,
     });
   if (requireUpper && !/\p{Lu}/u.test(password))
     broken.push({ rule: "uppercase", message: "Password must contain an uppercase letter" });
@@ -405,10 +407,6 @@ export function requireAdmin(request: FastifyRequest, reply: FastifyReply): Auth
 export const AUTH_BODY_LIMIT_BYTES = 16 * 1024;
 
 const SESSION_DURATION_MS = env.SESSION_DURATION_HOURS * 60 * 60 * 1000;
-
-export function createSessionToken(): string {
-  return randomUUID();
-}
 
 // ── Default team + admin creation ──────────────────────────────────
 
@@ -600,7 +598,7 @@ async function getLoginAttemptLimit(): Promise<number> {
     const parsed = parseInt(row.value, 10);
     if (!Number.isNaN(parsed) && parsed > 0) return parsed;
   }
-  return env.LOGIN_ATTEMPT_LIMIT;
+  return rateLimitMax(env.LOGIN_ATTEMPT_LIMIT);
 }
 
 // ── Per-username failed-login throttle (issue #820) ──────────────
@@ -963,13 +961,14 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
           return { status: "role_changed" as const };
         }
 
+        const sessionId = hashSessionToken(token);
         await tx.insert(schema.sessions).values({
-          id: token,
+          id: sessionId,
           userId: user.id,
           expiresAt,
         });
 
-        await evictExcessUserSessions(tx, user.id, maxSessions, token);
+        await evictExcessUserSessions(tx, user.id, maxSessions, sessionId);
 
         const [teamRow] = await tx
           .select()
@@ -1045,10 +1044,11 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       let idpLogout: "failed" | undefined;
 
       if (token) {
+        const sessionId = hashSessionToken(token);
         const [session] = await db
           .select()
           .from(schema.sessions)
-          .where(eq(schema.sessions.id, token));
+          .where(eq(schema.sessions.id, sessionId));
 
         if (session?.idToken && env.OIDC_ENABLED) {
           // A null endpoint means a local-only logout without a fault: the IdP
@@ -1116,7 +1116,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
           }
         }
 
-        await db.delete(schema.sessions).where(eq(schema.sessions.id, token));
+        await db.delete(schema.sessions).where(eq(schema.sessions.id, sessionId));
       }
 
       // Clear the session cookie
@@ -1159,11 +1159,15 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       return reply.status(401).send({ error: "No session token provided" });
     }
 
-    const [session] = await db.select().from(schema.sessions).where(eq(schema.sessions.id, token));
+    const sessionId = hashSessionToken(token);
+    const [session] = await db
+      .select()
+      .from(schema.sessions)
+      .where(eq(schema.sessions.id, sessionId));
 
     if (!session || session.expiresAt < new Date()) {
       if (session) {
-        await db.delete(schema.sessions).where(eq(schema.sessions.id, token));
+        await db.delete(schema.sessions).where(eq(schema.sessions.id, sessionId));
       }
       return reply.status(401).send({ error: "Session expired or invalid" });
     }
@@ -1175,7 +1179,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     }
 
     if (isDisabledRole(user.role)) {
-      await db.delete(schema.sessions).where(eq(schema.sessions.id, token));
+      await db.delete(schema.sessions).where(eq(schema.sessions.id, sessionId));
       return reply.status(403).send({ error: "User is disabled", code: "USER_DISABLED" });
     }
 
@@ -1278,7 +1282,10 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
           await tx
             .delete(schema.sessions)
             .where(
-              and(eq(schema.sessions.userId, authUser.id), ne(schema.sessions.id, currentToken)),
+              and(
+                eq(schema.sessions.userId, authUser.id),
+                ne(schema.sessions.id, hashSessionToken(currentToken)),
+              ),
             );
         }
 
@@ -2177,11 +2184,16 @@ export async function authMiddleware(app: FastifyInstance): Promise<void> {
       return reply.status(401).send({ error: "Authentication required" });
     }
 
-    const [session] = await db.select().from(schema.sessions).where(eq(schema.sessions.id, token));
+    // Sessions are looked up by digest; the API-key branch below needs the raw token.
+    const sessionId = hashSessionToken(token);
+    const [session] = await db
+      .select()
+      .from(schema.sessions)
+      .where(eq(schema.sessions.id, sessionId));
 
     if (!session || session.expiresAt < new Date()) {
       if (session) {
-        await db.delete(schema.sessions).where(eq(schema.sessions.id, token));
+        await db.delete(schema.sessions).where(eq(schema.sessions.id, sessionId));
       }
 
       // Try API key authentication if token has si_ prefix
@@ -2266,7 +2278,7 @@ export async function authMiddleware(app: FastifyInstance): Promise<void> {
     }
 
     if (isDisabledRole(user.role)) {
-      await db.delete(schema.sessions).where(eq(schema.sessions.id, token));
+      await db.delete(schema.sessions).where(eq(schema.sessions.id, sessionId));
       if (isPublic) return;
       return reply.status(403).send({ error: "User is disabled", code: "USER_DISABLED" });
     }
@@ -2279,7 +2291,7 @@ export async function authMiddleware(app: FastifyInstance): Promise<void> {
     );
     if (idleTimeoutMinutes > 0) {
       const redis = sharedRedis();
-      const idleKey = `session:idle:${token}`;
+      const idleKey = `session:idle:${sessionId}`;
       const lastSeen = await redis.get(idleKey);
 
       if (!lastSeen) {
@@ -2287,7 +2299,7 @@ export async function authMiddleware(app: FastifyInstance): Promise<void> {
         if (session.lastActivity) {
           const elapsed = Date.now() - session.lastActivity.getTime();
           if (elapsed > idleTimeoutMinutes * 60 * 1000) {
-            await db.delete(schema.sessions).where(eq(schema.sessions.id, token));
+            await db.delete(schema.sessions).where(eq(schema.sessions.id, sessionId));
             if (isPublic) return;
             return reply
               .status(401)
@@ -2298,7 +2310,7 @@ export async function authMiddleware(app: FastifyInstance): Promise<void> {
         await db
           .update(schema.sessions)
           .set({ lastActivity: new Date() })
-          .where(eq(schema.sessions.id, token));
+          .where(eq(schema.sessions.id, sessionId));
       }
 
       // Refresh Redis key with TTL = idle timeout

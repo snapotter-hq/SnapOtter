@@ -9,6 +9,7 @@ import AdmZip from "adm-zip";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { env } from "../../../apps/api/src/config.js";
 import { db, schema } from "../../../apps/api/src/db/index.js";
+import { expectOutcome } from "../../helpers/response-oracle.js";
 import { buildTestApp, loginAsAdmin, type TestApp } from "../test-server.js";
 
 let testApp: TestApp;
@@ -42,7 +43,7 @@ describe("GET /api/v1/admin/support-bundle", () => {
       method: "GET",
       url: "/api/v1/admin/support-bundle",
     });
-    expect([401, 403]).toContain(res.statusCode);
+    expectOutcome(res, [401, 403]);
   });
 
   it("returns 200 application/zip for admin", async () => {

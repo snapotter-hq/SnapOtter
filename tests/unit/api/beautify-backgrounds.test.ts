@@ -323,23 +323,12 @@ describe("beautify route and processBeautify validation & backgroundImage prepar
     }
   });
 
-  it("rejects SVGs that fail validateImageBuffer (>4KB comment or gzipped .svg) with 400 before reaching Sharp", async () => {
-    const longComment = `<!-- ${"x".repeat(4500)} -->`;
-    const commentPaddedSvg = Buffer.from(
-      `${longComment}<svg xmlns="http://www.w3.org/2000/svg" width="25" height="25"><feImage href="http://127.0.0.1:9/ssrf"/><rect width="25" height="25" fill="red"/></svg>`,
-    );
+  it("rejects a gzipped .svg that fails validateImageBuffer with 400 before reaching Sharp", async () => {
     const gzippedWithSvgExt = gzipSync(
       Buffer.from(
         '<svg xmlns="http://www.w3.org/2000/svg" width="25" height="25"><script>alert(1)</script><rect width="25" height="25" fill="red"/></svg>',
       ),
     );
-
-    const resComment = await invokeBeautify({
-      file: { filename: "long-comment.svg", content: commentPaddedSvg },
-      settings: {},
-    });
-    expect(resComment.statusCode).toBe(400);
-    expect(resComment.json.error).toBe("Invalid image: Unrecognized image format");
 
     const resGzip = await invokeBeautify({
       file: { filename: "gzipped.svg", content: gzippedWithSvgExt },

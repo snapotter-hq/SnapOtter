@@ -7,6 +7,7 @@
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcomeOrSkip } from "../../../helpers/response-oracle.js";
 import { AcceptedJobTimeoutError, waitForAcceptedJobOrCancel } from "../../settle-job.js";
 import {
   buildTestApp,
@@ -18,6 +19,7 @@ import {
 const PNG = readFixture(fixtures.image.base.png200);
 const HEIC = readFixture(fixtures.image.base.heic200);
 const TINY = readFixture(fixtures.image.edge.px1);
+const MULTIPAGE_TIFF = readFixture(fixtures.image.multipageTiff);
 
 let testApp: TestApp;
 let app: TestApp["app"];
@@ -35,7 +37,7 @@ afterAll(async () => {
 
 async function awaitOcrResult(
   response: { statusCode: number; body: string },
-  options: { allowFailure?: boolean } = {},
+  options: { allowFailure?: boolean; timeoutMs?: number } = {},
 ): Promise<Record<string, unknown> | undefined> {
   if (response.statusCode === 501) return undefined;
 
@@ -43,7 +45,11 @@ async function awaitOcrResult(
   const accepted = JSON.parse(response.body) as { jobId?: string; async?: boolean };
   expect(accepted).toMatchObject({ jobId: expect.any(String), async: true });
   try {
-    const result = await waitForAcceptedJobOrCancel(accepted.jobId as string, "ai", 25_000);
+    const result = await waitForAcceptedJobOrCancel(
+      accepted.jobId as string,
+      "ai",
+      options.timeoutMs ?? 25_000,
+    );
     return (result?.resultPayload ?? {}) as Record<string, unknown>;
   } catch (error) {
     if (error instanceof AcceptedJobTimeoutError) throw error;
@@ -108,7 +114,7 @@ describe("ocr", () => {
     await awaitOcrResult(res);
   }, 60_000);
 
-  it("accepts quality=best or reports the optional runtime unavailable", async () => {
+  it("accepts quality=best or reports the optional runtime unavailable", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -124,7 +130,7 @@ describe("ocr", () => {
       body,
     });
 
-    expect([202, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [202, 501], context);
     await awaitOcrResult(res);
   }, 60_000);
 
@@ -182,6 +188,33 @@ describe("ocr", () => {
     await awaitOcrResult(res);
   });
 
+  // #4364: only page 1 of a multi-page TIFF used to reach the OCR engine.
+  it("reads every page of a multi-page TIFF", { timeout: 120_000 }, async () => {
+    const { body, contentType } = createMultipartPayload([
+      {
+        name: "file",
+        filename: "multipage.tiff",
+        contentType: "image/tiff",
+        content: MULTIPAGE_TIFF,
+      },
+      { name: "settings", content: JSON.stringify({ quality: "fast", language: "en" }) },
+    ]);
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/v1/tools/image/ocr",
+      headers: { authorization: `Bearer ${adminToken}`, "content-type": contentType },
+      body,
+    });
+
+    // Ten pages of OCR, one after another.
+    const result = await awaitOcrResult(res, { timeoutMs: 100_000 });
+    const text = String(result?.text ?? "");
+    expect(text.match(/^--- Page \d+ ---$/gm)).toHaveLength(10);
+    expect(text).toMatch(/--- Page 10 ---\s+Multipage[\s\S]*Page\s*10/);
+    expect(result?.warnings).toEqual([]);
+  });
+
   it("handles a 1x1 pixel input without leaking its async job", async () => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "tiny.png", contentType: "image/png", content: TINY },
@@ -200,7 +233,7 @@ describe("ocr", () => {
 
   // ── Validation (always testable) ──────────────────────────────────
 
-  it("rejects requests without a file (400)", async () => {
+  it("rejects requests without a file (400)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "settings", content: JSON.stringify({ quality: "fast" }) },
     ]);
@@ -213,14 +246,14 @@ describe("ocr", () => {
     });
 
     // 400 when sidecar is available, 501 when not (isToolInstalled check fires first)
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [400, 501], context);
     if (res.statusCode === 400) {
       const json = JSON.parse(res.body);
       expect(json.error).toMatch(/no image/i);
     }
   });
 
-  it("rejects invalid settings JSON (400)", async () => {
+  it("rejects invalid settings JSON (400)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       { name: "settings", content: "{{bad json}}" },
@@ -233,10 +266,10 @@ describe("ocr", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [400, 501], context);
   });
 
-  it("rejects invalid quality value (400)", async () => {
+  it("rejects invalid quality value (400)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -252,10 +285,10 @@ describe("ocr", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [400, 501], context);
   });
 
-  it("rejects invalid language value (400)", async () => {
+  it("rejects invalid language value (400)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -271,7 +304,7 @@ describe("ocr", () => {
       body,
     });
 
-    expect([400, 501]).toContain(res.statusCode);
+    expectOutcomeOrSkip(res, [400, 501], context);
   });
 
   it("rejects unauthenticated requests (401)", async () => {

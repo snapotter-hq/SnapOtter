@@ -1,8 +1,8 @@
 ---
 description: "Поддерживаемые форматы файлов по всем модальностям: 55+ входных форматов изображений, видео, аудио, PDF и файловые форматы."
-i18n_source_hash: 35e91e8aceff
+i18n_source_hash: 501f5c3c6159
 i18n_provenance: human
-i18n_output_hash: b2adfd5302a5
+i18n_output_hash: 0b6563ae6dbe
 ---
 
 # Поддерживаемые форматы {#supported-formats}
@@ -75,7 +75,7 @@ SnapOtter поддерживает 55+ форматов изображений �
 |--------|-----------|---------|-------|
 | JPEG 2000 | .jp2, .j2k, .j2c, .jpc, .jpf, .jpx | opj_decompress / ImageMagick | Цифровое кино, медицинская визуализация |
 | QOI | .qoi | Встроенный кодек TypeScript | Разработка игр, встраиваемые системы |
-| HEIC/HEIF | .heic, .heif | heif-convert / heif-dec | Фотографии iPhone |
+| HEIC/HEIF | .heic, .heif, .hif | heif-convert / heif-dec | Фотографии с iPhone и камер Sony |
 
 ### Устаревшие/системные (4) {#legacy-system-4}
 
@@ -183,7 +183,7 @@ SnapOtter поддерживает 55+ форматов изображений �
 | Ogg Vorbis | .ogg | С потерями | Открытый формат |
 | Opus | .opus | С потерями | Современный, с низкой задержкой |
 | WMA | .wma | С потерями | Windows Media Audio |
-| AIFF | .aiff | Без сжатия (PCM) | Несжатый формат Apple |
+| AIFF | .aiff, .aif | Без сжатия (PCM) | Несжатый формат Apple |
 | AMR | .amr | С потерями | Речь / мобильные устройства |
 | AC-3 | .ac3 | С потерями | Dolby Digital |
 

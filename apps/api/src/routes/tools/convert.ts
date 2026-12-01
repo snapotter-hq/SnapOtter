@@ -6,9 +6,9 @@ import { extname, join } from "node:path";
 import { promisify } from "node:util";
 import { convert } from "@snapotter/image-engine";
 import type { FastifyInstance } from "fastify";
-import sharp from "sharp";
 import { z } from "zod";
-import { openAnimated, readAnimationFor } from "../../lib/animated-image.js";
+import { encodeAnimatedAvif } from "../../lib/animated-avif.js";
+import { openAnimated, readAnimation, readAnimationFor } from "../../lib/animated-image.js";
 import {
   encodeBmp,
   encodeEps,
@@ -21,6 +21,7 @@ import {
 } from "../../lib/format-encoders.js";
 import { encodeHeic } from "../../lib/heic-converter.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
+import { openSvgAtDensity } from "../../lib/svg-density.js";
 import { isSvgBuffer } from "../../lib/svg-sanitize.js";
 import { createToolRoute } from "../tool-factory.js";
 
@@ -104,10 +105,12 @@ export function registerConvert(app: FastifyInstance) {
   createToolRoute(app, {
     toolId: "convert",
     settingsSchema,
+    outputFormat: async (_input, settings) => settings.format,
+    svgDensity: 300,
     process: withImageEncodeContext<z.infer<typeof settingsSchema>>(
       "Image conversion failed",
       (s) => s.format,
-      async (inputBuffer, settings, filename) => {
+      async (inputBuffer, settings, filename, ctx) => {
         // CLI-encoded formats bypass Sharp entirely
         const cliEncoder = CLI_ENCODERS[settings.format];
         if (cliEncoder) {
@@ -127,9 +130,28 @@ export function registerConvert(app: FastifyInstance) {
           };
         }
 
+        // Sharp would flatten an animation headed for AVIF to its first frame
+        // (#4827), so those frames go through ffmpeg instead.
+        if (settings.format === "avif" && !isSvgBuffer(inputBuffer)) {
+          const frames = await readAnimation(inputBuffer);
+          if (frames.animated) {
+            const ext = extname(filename);
+            const baseName = ext ? filename.slice(0, -ext.length) : filename;
+            return {
+              buffer: await encodeAnimatedAvif(inputBuffer, frames, {
+                quality: settings.quality,
+                signal: ctx?.signal,
+                scratchDir: ctx?.scratchDir,
+              }),
+              filename: `${baseName}.avif`,
+              contentType: FORMAT_CONTENT_TYPES.avif,
+            };
+          }
+        }
+
         // Preserve animation frames when both input and output are animatable formats
         const image = isSvgBuffer(inputBuffer)
-          ? sharp(inputBuffer, { density: 300 })
+          ? openSvgAtDensity(inputBuffer, 300)
           : openAnimated(inputBuffer, await readAnimationFor(inputBuffer, settings.format));
 
         let buffer: Buffer;

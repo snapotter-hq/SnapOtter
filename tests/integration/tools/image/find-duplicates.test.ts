@@ -10,6 +10,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { UNDECODABLE_IMAGE_MESSAGE } from "../../../../apps/api/src/lib/image-error.js";
 import { logger } from "../../../../apps/api/src/lib/logger.js";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -622,7 +623,7 @@ describe("Find Duplicates", () => {
     // Should either process (with sharp handling corrupt data gracefully),
     // return 400 (corrupt files skipped, not enough processable images),
     // or return 422 for processing failure
-    expect([200, 400, 422]).toContain(res.statusCode);
+    expectOutcome(res, [200, 400, 422]);
   });
 
   // ── Branch coverage: thumbnail generation for different formats ──────

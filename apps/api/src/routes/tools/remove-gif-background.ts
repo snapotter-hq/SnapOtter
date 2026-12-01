@@ -29,6 +29,7 @@ import {
   type ToolJobData,
 } from "../../jobs/types.js";
 import { detectAnimation } from "../../lib/animation-detect.js";
+import { clientDisconnectSignal, dropIfClientGone } from "../../lib/client-disconnect-signal.js";
 import { formatZodErrors, stripInternalPaths } from "../../lib/errors.js";
 import { isToolInstalled } from "../../lib/feature-status.js";
 import { validateImageBuffer } from "../../lib/file-validation.js";
@@ -417,13 +418,14 @@ export function registerRemoveGifBackground(app: FastifyInstance) {
           try {
             const preparedBg = await prepareRouteImage(bgBuffer, bgName, bgValidation.format, {
               log: request.log,
+              signal: clientDisconnectSignal(reply),
               rewriteFilenameToPng: true,
-              rasterizeSvg: true,
               rasterizeToPng: true,
             });
             bgBuffer = preparedBg.buffer;
             bgName = preparedBg.filename;
           } catch (rawErr) {
+            if (dropIfClientGone(request, reply, rawErr, toolId)) return reply;
             const err = normalizeOperationalWriteError(rawErr);
             if (err instanceof InputValidationError) {
               return reply.status(400).send({ error: err.message });

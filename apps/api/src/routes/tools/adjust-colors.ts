@@ -13,7 +13,7 @@ import sharp from "sharp";
 import { z } from "zod";
 import { openAnimated, readAnimationFor, runPerFrame } from "../../lib/animated-image.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
-import { resolveOutputFormat } from "../../lib/output-format.js";
+import { inputOutputFormat, resolveOutputFormat } from "../../lib/output-format.js";
 import { createToolRoute } from "../tool-factory.js";
 
 const settingsSchema = z.object({
@@ -146,10 +146,11 @@ async function processColorAdjustments(
   // strip, and intermediate PNG materialisation (needsRecombMaterialize), which
   // would flatten a multi-frame strip into a single tall frame. Those go frame
   // by frame; the rest keep the cheaper single pass over the whole animation
-  // (#1083, #3120, #3133, #3469, #3473).
-  if (settings.sharpness > 0 || needsRecombMaterialize) {
+  // (#1083, #3120, #3133, #3469, #3473). TIFF output always materialises
+  // through PNG at the end, so a multi-page TIFF goes page by page too (#4850).
+  if (settings.sharpness > 0 || needsRecombMaterialize || outputFormat.format === "tiff") {
     try {
-      const perFrame = await runPerFrame(inputBuffer, outputFormat.format, async (frame) => {
+      const perFrame = await runPerFrame(inputBuffer, outputFormat, async (frame) => {
         const result = await processColorAdjustments(frame, settings, filename);
         return result.buffer;
       });
@@ -267,6 +268,7 @@ export function registerColorAdjustments(app: FastifyInstance) {
   createToolRoute(app, {
     toolId: "adjust-colors",
     settingsSchema,
+    outputFormat: inputOutputFormat,
     process: guardedProcessColorAdjustments,
   });
   // Backwards-compatible alias routes consolidated into adjust-colors. These
@@ -277,6 +279,7 @@ export function registerColorAdjustments(app: FastifyInstance) {
       toolId,
       section: "image",
       settingsSchema,
+      outputFormat: inputOutputFormat,
       process: guardedProcessColorAdjustments,
     });
   }

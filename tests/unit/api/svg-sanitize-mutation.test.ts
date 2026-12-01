@@ -127,9 +127,9 @@ describe("sanitizeSvg mutation kills: event-handler attributes", () => {
     expectKept(out);
   });
 
-  it("removes an unquoted event-handler value (second on* pattern)", () => {
-    // `onerror=alert(1)` with no quotes is caught by the `\bon\w+\s*=\s*\S+`
-    // pass, not the quoted one. Kills mutants that drop the unquoted variant.
+  it("removes an unquoted event-handler value", () => {
+    // `onerror=alert(1)` with no quotes takes the tag scanner's unquoted-value
+    // branch, not the quoted one. Kills mutants that drop the unquoted variant.
     const out = clean(`<svg><rect onerror=alert(1) id="keep"/></svg>`);
     expect(out).not.toContain("onerror");
     expect(out).not.toContain("alert");
@@ -444,21 +444,21 @@ describe("sanitizeSvg mutation kills: url() CSS schemes", () => {
   it("neutralizes an https url() reference", () => {
     const out = clean(`<svg><rect style="fill:url('https://evil.com/t')" id="keep"/></svg>`);
     expect(out).not.toContain("https://evil.com");
-    expect(out).toContain('url("data:,');
+    expect(out).toContain("url('data:,");
     expect(out).toContain('id="keep"');
   });
 
   it("neutralizes a file: url() reference", () => {
     const out = clean(`<svg><rect style="fill:url(file:///etc/passwd)" id="keep"/></svg>`);
     expect(out).not.toContain("file:///etc/passwd");
-    expect(out).toContain('url("data:,');
+    expect(out).toContain("url(data:,");
     expect(out).toContain('id="keep"');
   });
 
   it("neutralizes a data: url() reference", () => {
     const out = clean(`<svg><rect style="fill:url(data:image/png;base64,AAA)" id="keep"/></svg>`);
-    expect(out).not.toContain("url(data:");
-    expect(out).toContain('url("data:,');
+    expect(out).not.toContain("data:image/png");
+    expect(out).toContain("url(data:,");
     expect(out).toContain('id="keep"');
   });
 

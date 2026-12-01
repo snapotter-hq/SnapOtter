@@ -1,8 +1,8 @@
 ---
 description: "使用 Docker 將 SnapOtter 部署到正式環境。包含硬體需求、GPU 設定，以及 Nginx、Traefik 與 Cloudflare 的反向代理設定。"
-i18n_source_hash: 524ec02adde3
+i18n_source_hash: b4fd8a101a4c
 i18n_provenance: machine
-i18n_output_hash: 9e8068c6e5b7
+i18n_output_hash: e1e3927f4ad9
 i18n_hash_version: 2
 ---
 
@@ -251,6 +251,16 @@ docker logs SnapOtter 2>&1 | head -20
 
 如果 `--gpus all` 與 NVIDIA Container Toolkit 都已正確設定，AI 工具卻仍在 CPU 上執行，請從 **設定 → AI 功能** 重新安裝受影響的套件（例如背景移除）。安裝程式會還原 ONNX Runtime 的 GPU 版本；在共用的 AI 環境中，其他套件（例如轉錄）引入的純 CPU 版本可能會遮蔽它。如果在較舊的映像檔上從 UI 重新安裝無法還原 GPU，請參閱 [issue #490](https://github.com/snapotter-hq/SnapOtter/issues/490) 中的手動修復方式。
 
+## Proxmox LXC {#proxmox-lxc}
+
+Proxmox LXC 安裝程式由 [community-scripts](https://community-scripts.org) 專案維護，不在此儲存庫中。它不使用 Docker 範例中的 `admin` / `admin` 預設值。安裝時會為 `admin` 使用者產生一組隨機的 20 字元密碼，並儲存在容器內。請在容器中開啟 shell 並執行：
+
+```bash
+cat ~/snapotter.creds
+```
+
+相同的值存放在 `DEFAULT_PASSWORD`（位於 `/opt/snapotter_data/.env`）。該變數只會在首次執行時建立帳號，因此如果您之後已在應用程式中變更密碼，該檔案就不會再與之相符。
+
 ## 硬體需求 {#hardware-requirements}
 
 這些數字來自對各種系統的基準測試，範圍從搭載 NVIDIA RTX 4070 的新型 amd64 工作站，到 Raspberry Pi。我們在每台機器上執行完整的工具目錄，並調整 Docker 資源限制以找出真正的下限。
@@ -288,7 +298,7 @@ deploy:
       memory: 2G
 ```
 
-**唯一吃重 CPU 的例外是影片重新編碼。** 串流複製操作（剪輯、靜音、容器重新封裝）是瞬間完成的，但轉碼為不同的編解碼器則受限於 CPU。將 1080p、45 秒的片段重新編碼為 VP9（WebM），在快速的新型 CPU 上約需 **40 秒**，在 Apple Silicon 上約 45 秒，在較舊的 4 核心行動處理器上約 80 秒，在較舊的 4 核心伺服器上約需 **130 秒**。如果您的工作負載以影片為主，請優先考慮 CPU 核心數與時脈，或提高容器的 `cpus:` 限制，隨附的 compose 預設將應用程式限制在 4 核心（GPU 版 compose 為 8 核心）。
+**唯一吃重 CPU 的例外是影片重新編碼。** 串流複製操作（剪輯、靜音、容器重新封裝）是瞬間完成的，但轉碼為不同的編解碼器則受限於 CPU。將 1080p、45 秒的片段重新編碼為 VP9（WebM），在快速的新型 CPU 上約需 **40 秒**，在 Apple Silicon 上約 45 秒，在較舊的 4 核心行動處理器上約 80 秒，在較舊的 4 核心伺服器上約需 **130 秒**。如果您的工作負載以影片為主，請優先考慮 CPU 核心數與時脈，或提高容器的 `cpus:` 限制。隨附的 compose 預設將應用程式限制在 4 核心（GPU 版 compose 為 8 核心）。
 
 ### 建議（CPU 上的 AI 工具）{#recommended-ai-tools-on-cpu}
 
@@ -406,7 +416,7 @@ SnapOtter 支援 **55 種以上的輸入格式**與 **14 種輸出格式**，包
 
 - **內容感知縮放**在大型圖片（超過 5 MP）上會當機，這是 caire 執行檔的限制。較小的圖片則運作正常。
 - **HEIF 解碼**需要 13-23 秒。HEIC（Apple 的變體）則快得多，只需 0.3-0.9 秒。
-- **放大**在 CPU 上對於稍大於小圖的圖片就會逾時，實際使用需要 GPU。
+- **放大**在沒有 GPU 時，若輸入超過 CPU 上限（預設為 4 MP，放大倍率高時更低），會先縮小再放大，且執行速度比 GPU 慢得多。如果主機有足夠的 RAM，[`MAX_CPU_UPSCALE_MP`](/zh-TW/guide/configuration#processing-limits) 可以提高或移除該上限。
 - **CodeFormer** 臉部強化明顯比 GFPGAN 慢（GPU 上為 53 秒對 2 秒）。多數情況下建議使用 GFPGAN。
 
 ### 多個副本時安裝 AI 套件 {#ai-bundle-installs-with-several-replicas}
@@ -440,7 +450,7 @@ volumes:
   - SnapOtter-data:/data
 ```
 
-**綁定掛載**：由您自行管理權限。請將 `PUID`/`PGID` 設定為與您的主機使用者相符：
+**綁定掛載**：由您自行管理權限。請將 [`PUID`](/zh-TW/guide/configuration#env-puid)/[`PGID`](/zh-TW/guide/configuration#env-pgid) 設定為與您的主機使用者相符：
 ```yaml
 volumes:
   - ./SnapOtter-data:/data
@@ -455,7 +465,7 @@ SnapOtter 在執行期間會寫入兩個位置：`/data`（使用者檔案、日
 
 權限的處理方式取決於容器的啟動方式：
 
-**預設（以 root 啟動，再降權為 `snapotter`）**：進入點以 root 啟動，修正已掛載磁碟區的擁有者，然後透過 `gosu` 降權為無特權的 `snapotter` 使用者。具名磁碟區無需任何設定即可運作。對於綁定掛載，請將 `PUID`/`PGID` 設為您的主機使用者（如上所示），讓它寫入的檔案歸您所有。
+**預設（以 root 啟動，再降權為 `snapotter`）**：進入點以 root 啟動，修正已掛載磁碟區的擁有者，然後降權為無特權的 `snapotter` 使用者（透過 `gosu`）。具名磁碟區無需任何設定即可運作。對於綁定掛載，請將 `PUID`/`PGID` 設為您的主機使用者（如上所示），讓它寫入的檔案歸您所有。
 
 **Kubernetes / OpenShift（透過 `runAsUser` 以非 root 執行）**：直接以非 root 使用者啟動時，容器無法自行對磁碟區執行 chown，因此必須由協調器讓它們可寫入。請設定 `fsGroup`：
 
@@ -481,24 +491,69 @@ securityContext:
 
 啟動錯誤會指出要使用的確切 UID，因此最快的做法是先啟動一次應用程式、讀取訊息，再據此執行 `chown`（或調整使用者）。
 
+### Podman 與 SELinux {#podman-selinux}
+
+這些步驟已在啟用 SELinux enforcing 的 Fedora 45 上，以 rootless Podman 6.1 與 podman-compose 1.6 測試過。
+
+這些文件中的 Compose 檔案可以直接搭配 `podman compose up -d`（或 `podman-compose up -d`）執行。請將映像檔連同登錄庫一起寫出，即 `docker.io/snapotter/snapotter:latest`，這樣 Podman 就不必解析簡短名稱。
+
+**具名磁碟區**無須任何變更，Podman 會自行為它們加上 SELinux 標籤。
+
+**綁定掛載**每一個都需要加上 `:Z`。少了它，SELinux 會阻止容器寫入該目錄，容器會不斷重新啟動並在日誌中記錄 `mkdir: cannot create directory '/data/ai': Permission denied`。`:Z` 只會為這個容器重新標記該目錄。如果另一個容器必須共用同一個目錄，請改用小寫的 `:z`。這兩者都只能指向專為 SnapOtter 建立的目錄，切勿指向您的家目錄或系統路徑，因為 Podman 會變更其 SELinux 標籤。
+
+```yaml
+services:
+  snapotter:
+    image: docker.io/snapotter/snapotter:latest
+    container_name: SnapOtter
+    ports:
+      - "1349:1349"
+    volumes:
+      - ./data:/data:Z
+      - ./workspace:/tmp/workspace:Z
+    environment:
+      - DEFAULT_USERNAME=admin
+      - DEFAULT_PASSWORD=admin
+    restart: unless-stopped
+```
+
+**檔案擁有者。** Rootless Podman 會把容器內的使用者對應到您的從屬 ID 範圍，因此 SnapOtter 寫入綁定掛載的檔案，在主機上會顯示為由一個很大的數字（例如 `525286`）擁有，而不是您本人。單獨設定 `PUID`/`PGID` 並不會改變這一點。您仍然可以透過相同的對應來列出或移除這些檔案：
+
+```bash
+podman unshare ls -l data
+podman unshare rm -rf data
+```
+
+若要讓檔案由您自己的使用者擁有，請將您的 UID 對應到容器中，讓進入點仍以 root 啟動以便設定磁碟區，並傳入您的 ID：
+
+```yaml
+    userns_mode: keep-id
+    user: "0:0"
+    environment:
+      - PUID=1000    # your UID (run: id -u)
+      - PGID=1000    # your GID (run: id -g)
+```
+
+如果您的 UID 不是 1000，但 GID 是 1000，則 `PGID` 尚未生效（[#5392](https://github.com/snapotter-hq/SnapOtter/issues/5392)）。
+
 ## 環境變數 {#environment-variables}
 
 | 變數 | 預設值 | 說明 |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | 啟用 / 停用登入要求 |
-| `DEFAULT_USERNAME` | `admin` | 初始管理員使用者名稱 |
-| `DEFAULT_PASSWORD` | `admin` | 初始管理員密碼（首次登入時強制變更） |
-| `MAX_UPLOAD_SIZE_MB` | `0`（無限制） | 每個檔案的上傳限制（MB）。映像檔預設為 `0`；從原始碼建置則從 100 開始 |
-| `MAX_BATCH_SIZE` | `0`（無限制） | 每個批次請求的檔案數上限。映像檔預設為 `0`；從原始碼建置則從 100 開始 |
-| `RATE_LIMIT_PER_MIN` | `1000` | 每個 IP 每分鐘的 API 請求數（設為 0 即停用） |
-| `MAX_USERS` | `0`（無限制） | 使用者帳號數上限 |
-| `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | 允許哪些對等端透過 `X-Forwarded-For` 設定用戶端 IP。預設僅限私人網路 |
-| `PUID` | `999` | 以此 UID 執行（用於綁定掛載權限） |
-| `PGID` | `999` | 以此 GID 執行（用於綁定掛載權限） |
-| `LOG_LEVEL` | `info` | 日誌詳細程度：fatal、error、warn、info、debug、trace |
-| `CONCURRENT_JOBS` | `0`（自動） | AI 並行處理工作數上限 |
-| `SESSION_DURATION_HOURS` | `168` | 登入工作階段的有效期限（7 天） |
-| `CORS_ORIGIN` | （空白） | 以逗號分隔的允許來源，留空則僅限同源 |
+| [`AUTH_ENABLED`](/zh-TW/guide/configuration#env-auth-enabled) | `true` | 啟用 / 停用登入要求 |
+| [`DEFAULT_USERNAME`](/zh-TW/guide/configuration#env-default-username) | `admin` | 初始管理員使用者名稱 |
+| [`DEFAULT_PASSWORD`](/zh-TW/guide/configuration#env-default-password) | `admin` | 初始管理員密碼（首次登入時強制變更） |
+| [`MAX_UPLOAD_SIZE_MB`](/zh-TW/guide/configuration#env-max-upload-size-mb) | `0`（無限制） | 每個檔案的上傳限制（MB）。映像檔預設為 `0`；從原始碼建置則從 100 開始 |
+| [`MAX_BATCH_SIZE`](/zh-TW/guide/configuration#env-max-batch-size) | `0`（無限制） | 每個批次請求的檔案數上限。映像檔預設為 `0`；從原始碼建置則從 100 開始 |
+| [`RATE_LIMIT_PER_MIN`](/zh-TW/guide/configuration#env-rate-limit-per-min) | `1000` | 每個 IP 每分鐘的 API 請求數（設為 0 即停用） |
+| [`MAX_USERS`](/zh-TW/guide/configuration#env-max-users) | `0`（無限制） | 使用者帳號數上限 |
+| [`TRUST_PROXY`](/zh-TW/guide/configuration#env-trust-proxy) | `loopback,linklocal,uniquelocal` | 允許哪些對等端透過 `X-Forwarded-For` 設定用戶端 IP。預設僅限私人網路 |
+| `PUID` | `999` | 以此 UID 執行（用於綁定掛載權限）。需要可寫入的根檔案系統；請參閱[安全性指南](/zh-TW/guide/security#why-read-only-is-not-set) |
+| `PGID` | `999` | 以此 GID 執行（用於綁定掛載權限）。需要可寫入的根檔案系統；請參閱[安全性指南](/zh-TW/guide/security#why-read-only-is-not-set) |
+| [`LOG_LEVEL`](/zh-TW/guide/configuration#env-log-level) | `info` | 日誌詳細程度：fatal、error、warn、info、debug、trace |
+| [`CONCURRENT_JOBS`](/zh-TW/guide/configuration#env-concurrent-jobs) | `0`（自動） | AI 並行處理工作數上限 |
+| [`SESSION_DURATION_HOURS`](/zh-TW/guide/configuration#env-session-duration-hours) | `168` | 登入工作階段的有效期限（7 天） |
+| [`CORS_ORIGIN`](/zh-TW/guide/configuration#env-cors-origin) | （空白） | 以逗號分隔的允許來源，留空則僅限同源 |
 
 ### 對外代理與私有 CA {#outbound-proxy-and-private-ca}
 
@@ -519,6 +574,8 @@ services:
 ```
 
 請將代理伺服器的憑證資訊放在 Compose 檔案之外（例如放在受保護的 `.env` 檔案或 secret 中）。請勿停用 TLS 驗證：簽署的 OCR 索引會驗證發行中繼資料，而一般的 TLS 驗證仍會保護傳輸過程以及其他所有對外請求。
+
+如果是 huggingface.co 本身被封鎖或限速，而不是需要代理，請用 `HF_ENDPOINT` 將 AI 下載指向 Hugging Face 鏡像站（例如 `HF_ENDPOINT: https://hf-mirror.com`）。請參閱[透過鏡像站下載](/zh-TW/api/ai#downloading-through-a-mirror)。
 
 ## 健康檢查 {#health-check}
 
@@ -578,7 +635,7 @@ server {
 
 ### 部署於子路徑下 {#subpath}
 
-若要在 `https://example.com/snapotter` 提供服務，請在 SnapOtter 容器環境中設定 `BASE_PATH=/snapotter` 並重新啟動。正式的 CPU 與 GPU Compose 檔案也接受來自您 shell 或 Compose `.env` 檔案的 `BASE_PATH`。同一個映像檔可在任何路徑運作，無需重新建置前端。
+若要在 `https://example.com/snapotter` 提供服務，請在 SnapOtter 容器環境中設定 [`BASE_PATH=/snapotter`](/zh-TW/guide/configuration#env-base-path) 並重新啟動。正式的 CPU 與 GPU Compose 檔案也接受 `BASE_PATH`，可由您的 shell 或 Compose `.env` 檔案提供。同一個映像檔可在任何路徑運作，無需重新建置前端。
 
 `BASE_PATH` 接受以斜線分隔、由字母、數字、`_` 或 `-` 組成的區段，包括 `/apps/snapotter` 這類巢狀路徑。結尾斜線為選用。若為根路徑部署，請留空（預設），或設為 `/`。
 
@@ -601,9 +658,9 @@ location /snapotter/ {
 }
 ```
 
-此範例會保留前綴。在轉送之前先移除 `/snapotter` 的代理也同樣受支援。內部健康檢查可繼續使用 `/api/v1/health`。若使用 OIDC 或 SAML，請同時設定 `EXTERNAL_URL=https://example.com/snapotter`，並更新身分提供者的回呼 URL，分別加入 `/snapotter/api/auth/oidc/callback` 或 `/snapotter/api/auth/saml/callback`。
+此範例會保留前綴。在轉送之前先移除 `/snapotter` 的代理也同樣受支援。內部健康檢查可繼續使用 `/api/v1/health`。若使用 OIDC 或 SAML，請同時設定 [`EXTERNAL_URL=https://example.com/snapotter`](/zh-TW/guide/oidc#env-external-url)，並更新身分提供者的回呼 URL，分別加入 `/snapotter/api/auth/oidc/callback` 或 `/snapotter/api/auth/saml/callback`。
 
-API 指令碼無需修改即可繼續運作：API 回應中的 URL，例如工具的 `downloadUrl`，無論 `BASE_PATH` 為何，都以 `/api/` 開頭。請將它們附加到您執行個體的基底 URL（`https://example.com/snapotter` + `/api/v1/download/...`），而不要依網域根路徑來解析。
+API 指令碼無需修改即可繼續運作：API 回應中的 URL，例如工具的 `downloadUrl`，都以 `/api/` 開頭，不論 `BASE_PATH` 為何。請將它們附加到您執行個體的基底 URL（`https://example.com/snapotter` + `/api/v1/download/...`），而不要依網域根路徑來解析。
 
 請透過帶有前綴的 URL（`https://example.com/snapotter`）開啟 UI。未帶前綴到達的瀏覽器會被自動導向該處；只有 API 請求預期會不帶前綴地到達應用程式。如果日誌顯示 `Requests arrive under /snapotter/ but BASE_PATH is empty`，表示您的代理轉送了 `BASE_PATH` 未宣告的前綴：請將 `BASE_PATH` 設為該前綴，或在代理端移除前綴。
 
@@ -702,7 +759,7 @@ Semantic-release 會依據提交歷史決定版本。Docker 標籤 `latest` 永�
 
 ## 分析 {#analytics}
 
-SnapOtter 包含匿名的產品分析（工具使用模式、錯誤報告），協助找出錯誤並改進功能。此功能預設為開啟。您的檔案、檔名與個人資料絕不會成為其中的一部分。停用分析後，SnapOtter 仍可正常運作。
+SnapOtter 包含匿名的產品分析（工具使用模式、錯誤報告），協助找出錯誤並改進功能。它預設為開啟，管理員可以在設定中將其關閉。您的檔案、檔名與個人資料絕不會成為其中的一部分。停用分析後，SnapOtter 仍可正常運作。
 
 ### 停用分析 {#disabling-analytics}
 

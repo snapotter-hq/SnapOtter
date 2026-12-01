@@ -6,6 +6,7 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db, schema } from "../../../apps/api/src/db/index.js";
+import { expectOutcome } from "../../helpers/response-oracle.js";
 import { buildTestApp, loginAsAdmin, type TestApp } from "../test-server.js";
 
 let testApp: TestApp;
@@ -93,7 +94,7 @@ describe("Oversized input rejection", () => {
         password: "WrongButValid1",
       },
     });
-    expect([200, 401]).toContain(res.statusCode);
+    expectOutcome(res, [200, 401]);
   });
 });
 

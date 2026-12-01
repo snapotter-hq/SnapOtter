@@ -8,6 +8,7 @@
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { expectOutcome } from "../../../helpers/response-oracle.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -1039,7 +1040,7 @@ describe("Compare", () => {
 
     // SVGZ (gzip-compressed SVG) may not pass validateImageBuffer
     // since magic bytes are gzip, not SVG; returns 400 or succeeds
-    expect([200, 400]).toContain(res.statusCode);
+    expectOutcome(res, [200, 400]);
     if (res.statusCode === 200) {
       const result = JSON.parse(res.body);
       expect(result.similarity).toBeGreaterThanOrEqual(0);

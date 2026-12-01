@@ -1,5 +1,5 @@
 // tests/unit/api/openapi-i18n.test.ts
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { load } from "js-yaml";
@@ -8,7 +8,7 @@ import {
   generateLocaleLlmsTxt,
   resolveSpecFile,
 } from "../../../apps/api/src/routes/openapi-i18n.js";
-import { proseFields } from "../../../scripts/i18n/adapters/api-spec.mjs";
+import { makeApiSpecAdapter, proseFields } from "../../../scripts/i18n/adapters/api-spec.mjs";
 import { hash } from "../../../scripts/i18n/lib/hash.mjs";
 
 describe("resolveSpecFile", () => {
@@ -75,6 +75,22 @@ describe("generateLocaleLlmsTxt", () => {
     });
     // Still lists the tool by id with the sync mode, never crashes.
     expect(out).toContain("(resize, sync)");
+  });
+
+  it("lists content-aware-resize as async now that it runs on the queue (#4338)", () => {
+    const out = generateLocaleLlmsTxt({
+      spec,
+      sections,
+      toolsBySection: {
+        image: [
+          { id: "content-aware-resize", executionHint: "long" as const },
+          { id: "passport-photo", executionHint: "long" as const },
+        ],
+      },
+      toolStrings: {},
+    });
+    expect(out).toContain("(content-aware-resize, async)");
+    expect(out).toContain("(passport-photo, two-phase)");
   });
 });
 
@@ -187,4 +203,88 @@ describe("openapi.sv.yaml Swedish diacritics (#2047)", () => {
       .map(([id, text]) => ({ id, text }));
     expect(offending).toEqual([]);
   });
+});
+
+describe("OpenAPI intro positioning (#4916)", () => {
+  const specDir = resolve(import.meta.dirname, "../../../apps/api/src");
+  const specFiles = readdirSync(specDir).filter((f) => /^openapi(\.[A-Za-z-]+)?\.yaml$/.test(f));
+
+  const intro = (file: string) =>
+    (load(readFileSync(join(specDir, file), "utf8")) as { info: { description: string } }).info
+      .description;
+
+  it("describes the product as an open-source file toolkit in English", () => {
+    const text = intro("openapi.yaml");
+    expect(text).toContain("the open-source file toolkit with 200+ tools");
+    expect(text).not.toMatch(/infrastructure/i);
+  });
+
+  it("keeps 200+ in all 21 specs and drops the retired infrastructure wording in English", () => {
+    expect(specFiles).toHaveLength(21);
+    for (const file of specFiles) expect(intro(file), file).toContain("200+");
+  });
+
+  it("no longer carries the translated 'file-processing infrastructure' phrase", () => {
+    const retired = [
+      "infraestructura autoalojada",
+      "Infrastruktur zur Dateiverarbeitung",
+      "infrastructure auto-hébergée",
+      "инфраструктуры обработки файлов",
+      "基盤です",
+      "基础设施",
+      "基礎架構",
+      "인프라입니다",
+    ];
+    for (const file of specFiles) {
+      const first = intro(file).split("\n")[0] ?? "";
+      for (const phrase of retired) expect(first, `${file}: ${phrase}`).not.toContain(phrase);
+    }
+  });
+});
+
+describe("locale specs match what the i18n adapter writes (#5012)", () => {
+  const specDir = resolve(import.meta.dirname, "../../../apps/api/src");
+  const locales = readdirSync(specDir)
+    .map((f) => f.match(/^openapi\.([A-Za-z-]+)\.yaml$/)?.[1])
+    .filter((l): l is string => Boolean(l));
+  const adapter = makeApiSpecAdapter({ dir: specDir });
+  // A hand edit here shows up as unrelated churn in the next import's diff. To
+  // regenerate, write `{}` to .i18n-batches/api.<locale>.done.json for each
+  // locale and run `pnpm i18n:translate --import --surface=api`.
+  const regenerate =
+    "the adapter's next write would rewrite this file; regenerate it through the adapter";
+
+  it("finds all 20 locale specs", () => {
+    expect(locales).toHaveLength(20);
+  });
+
+  it.each(locales)("openapi.%s.yaml is byte-identical to the adapter's output", async (locale) => {
+    const onDisk = readFileSync(join(specDir, `openapi.${locale}.yaml`), "utf8");
+    const rendered = adapter.render(locale, await adapter.load(locale));
+    expect(rendered === onDisk, regenerate).toBe(true);
+  });
+
+  // An unstamped field is an English fallback the next write replaces with the
+  // current English. Hand-written text without a stamp would be lost (#5184).
+  it.each(locales)("openapi.%s.yaml has no unstamped text that differs from English", (locale) => {
+    const english = new Map(proseFields(load(readFileSync(join(specDir, "openapi.yaml"), "utf8"))));
+    // biome-ignore lint/suspicious/noExplicitAny: parsed YAML
+    const spec = load(readFileSync(join(specDir, `openapi.${locale}.yaml`), "utf8")) as any;
+    const stamped = spec["x-i18n"]?.entries ?? {};
+    const unstamped = proseFields(spec)
+      .filter(([id, text]) => !stamped[id] && text !== english.get(id))
+      .map(([id]) => id);
+    expect(unstamped, "stamp these as provenance: human, or restore the English").toEqual([]);
+  });
+
+  it.each(locales)(
+    "openapi.%s.yaml machine entries still match their outputHash",
+    async (locale) => {
+      const drifted = [...(await adapter.load(locale))]
+        .filter(([, e]) => e.provenance === "machine" && hash(e.text) !== e.outputHash)
+        .map(([id]) => id);
+      // An import would flip each of these to provenance: human.
+      expect(drifted).toEqual([]);
+    },
+  );
 });

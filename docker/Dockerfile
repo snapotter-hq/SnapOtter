@@ -14,7 +14,7 @@ FROM mwader/static-ffmpeg:8.1.2@sha256:33f770f812cbfc3de96c547157fc9faf8bd95a364
 # Stage 0b: Static pdfcpu binary (pure Go, no CGO)
 # ============================================
 # CGO_ENABLED=0 produces a fully static binary; no cross-compiler needed.
-FROM --platform=$BUILDPLATFORM golang:1.27.3-bookworm@sha256:d9b6a1beb9474adc2a1ce842573639b44b2a0dd49b6669f51d3821baf9ec37c9 AS pdfcpu-builder
+FROM --platform=$BUILDPLATFORM golang:1.27.3-bookworm@sha256:dc0963f32053e4bc451d24d87e3892d42d01021b61f093e98eb95c0352bb84b0 AS pdfcpu-builder
 ARG TARGETOS=linux
 ARG TARGETARCH
 WORKDIR /build
@@ -40,7 +40,7 @@ RUN go mod download all && go mod verify && \
 # these binaries ship inside the runtime image, so they must be built for
 # TARGETPLATFORM. Pinning this to the build platform would put a foreign-arch
 # redis-server in the image, which fails the same way #734 did.
-FROM node:22.23.4-bookworm@sha256:18a6d90fd60542269850c80ca03b29b1d9b14d6b221ac7ee8e35b0d33ef904bd AS redis-builder
+FROM node:22.23.4-bookworm@sha256:7702d8aa4d5910871692af4480eb3ba86f23047a6417a44d857d06c95d060d3f AS redis-builder
 ARG REDIS_VERSION=8.10.1
 RUN set -eux; \
     for i in 1 2 3; do apt-get -o Acquire::Retries=3 update && break || sleep $((i * 15)); done; \
@@ -83,7 +83,7 @@ RUN set -eux; \
 # Run on the native build platform to avoid QEMU crashes with esbuild on
 # Apple Silicon.  The output (HTML/CSS/JS) is architecture-agnostic so it
 # is safe to build on arm64 and copy into the amd64 production layer.
-FROM --platform=$BUILDPLATFORM node:22.23.4-bookworm@sha256:18a6d90fd60542269850c80ca03b29b1d9b14d6b221ac7ee8e35b0d33ef904bd AS builder
+FROM --platform=$BUILDPLATFORM node:22.23.4-bookworm@sha256:7702d8aa4d5910871692af4480eb3ba86f23047a6417a44d857d06c95d060d3f AS builder
 
 RUN corepack enable && corepack prepare pnpm@9.15.4 --activate
 
@@ -150,7 +150,7 @@ RUN --mount=type=cache,id=turbo-cache,target=/app/.turbo \
 # on Apple Silicon when cross-compiling for linux/amd64.
 # caire imports gioui.org/app which requires CGO on Linux, so we use a
 # proper C cross-compiler instead of CGO_ENABLED=0.
-FROM --platform=$BUILDPLATFORM golang:1.27.3-bookworm@sha256:d9b6a1beb9474adc2a1ce842573639b44b2a0dd49b6669f51d3821baf9ec37c9 AS caire-builder
+FROM --platform=$BUILDPLATFORM golang:1.27.3-bookworm@sha256:dc0963f32053e4bc451d24d87e3892d42d01021b61f093e98eb95c0352bb84b0 AS caire-builder
 
 ARG TARGETOS=linux
 ARG TARGETARCH
@@ -318,7 +318,7 @@ RUN curl --fail --location --silent --show-error --retry 3 \
 # Stage 3: Platform-specific base images
 # Pin tags to a stable upstream series; release digests provide artifact provenance.
 # ============================================
-FROM node:22.23.4-bookworm@sha256:18a6d90fd60542269850c80ca03b29b1d9b14d6b221ac7ee8e35b0d33ef904bd AS base-linux-arm64
+FROM node:22.23.4-bookworm@sha256:7702d8aa4d5910871692af4480eb3ba86f23047a6417a44d857d06c95d060d3f AS base-linux-arm64
 # CUDA base must match the remaining GPU AI bundles' torch/onnxruntime wheels
 # (cu126) and the libcublas-12-6 install below. It also sets the NVIDIA_REQUIRE_CUDA
 # driver gate enforced by nvidia-container-toolkit at container start: a 12.6 base
@@ -328,7 +328,7 @@ FROM nvidia/cuda:12.6.3-cudnn-runtime-ubuntu24.04@sha256:8aef630a54bc5c5146ae5ce
 
 # Node.js donor: provides Node binaries for the CUDA amd64 image without
 # relying on NodeSource apt repos or Ubuntu mirrors (which are flaky on CI).
-FROM node:22.23.4-bookworm@sha256:18a6d90fd60542269850c80ca03b29b1d9b14d6b221ac7ee8e35b0d33ef904bd AS node-bins
+FROM node:22.23.4-bookworm@sha256:7702d8aa4d5910871692af4480eb3ba86f23047a6417a44d857d06c95d060d3f AS node-bins
 
 # ============================================
 # Stage 4: Production runtime
@@ -363,6 +363,10 @@ RUN ln -sf ../lib/node_modules/corepack/dist/corepack.js /usr/local/bin/corepack
 
 RUN corepack enable && corepack prepare pnpm@9.15.4 --activate && \
     chmod -R a+rX /usr/local/share/corepack
+
+# Fontconfig alias that maps Aptos to Carlito (#4879). It sits in conf.d before
+# fontconfig is installed so the apt layer's fc-match guard below can check it.
+COPY docker/fontconfig/35-snapotter-aptos.conf /etc/fonts/conf.d/
 
 # System dependencies (all platforms)
 # Split into runtime deps and build deps to minimize final image size.
@@ -406,6 +410,8 @@ RUN for i in 1 2 3; do apt-get -o Acquire::Retries=3 update && break || sleep $(
     && test ! -e /usr/share/tesseract-ocr/5/tessdata/osd.traineddata \
     && fc-match Calibri | grep -q Carlito \
     && fc-match Cambria | grep -q Caladea \
+    && fc-match Aptos | grep -q Carlito \
+    && fc-match "Aptos Display" | grep -q Carlito \
     && if apt-cache show libmagickcore-6.q16-7-extra >/dev/null 2>&1; then \
          timeout -k 30 300 apt-get install -y --no-install-recommends libmagickcore-6.q16-7-extra; \
        elif apt-cache show libmagickcore-6.q16-6-extra >/dev/null 2>&1; then \
@@ -742,6 +748,7 @@ ENV PORT=1349 \
     MAX_BATCH_SIZE=0 \
     CONCURRENT_JOBS=0 \
     MAX_MEGAPIXELS=0 \
+    MAX_WORKSPACE_SIZE_GB=0 \
     # Unlike its neighbors, this one is never 0/unlimited: it's the only
     # knob here that guards against an external attacker rather than just
     # limiting the owner's own usage, so the one-liner (no compose file to
