@@ -69,6 +69,9 @@ services:
         "**/tests/unit/docs/aio-workspace-docs.test.ts",
         "--exclude",
         "**/tests/unit/infra/release-version-policy.test.ts",
+        # Checks the desktop overlay scripts' executable bit with git ls-files.
+        "--exclude",
+        "**/tests/unit/docker/desktop-runtime-overlay.test.ts",
         # Starts its own Redis testcontainer, and there is no Docker socket in
         # this container. Host CI runs it.
         "--exclude",

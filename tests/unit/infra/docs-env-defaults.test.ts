@@ -326,6 +326,8 @@ const OFF_THE_REFERENCE_PAGES = new Map([
   ["GDPR_EXPORT_TIMEOUT_MS", "internal deadline for the data export job"],
   ["SNAPOTTER_INSTANCE_ID", "for provisioning tools, set before first boot"],
   ["MAX_SPLIT_GRID", "nothing reads it; see the isRead note above"],
+  ["SNAPOTTER_DESKTOP", "set by the desktop app's launcher, never by an admin"],
+  ["SNAPOTTER_DESKTOP_TOKEN", "per-launch secret the desktop app's launcher passes"],
 ]);
 
 describe("schema coverage", () => {

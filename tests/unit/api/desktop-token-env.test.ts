@@ -31,8 +31,10 @@ describe("the desktop launch token after boot", () => {
 
   // The deletion is safe only while nothing parses the environment a second
   // time (it would fail desktop validation) and nothing starts a child that
-  // needs the token from its environment.
-  it("has one loadEnv call site and no worker threads or forks in the API", () => {
+  // needs the token from its environment. runInWorker's threads (#5299) are
+  // the one exception: they start after the deletion and run plain .mjs
+  // modules that can't reach config.ts, so they never read the token.
+  it("has one loadEnv call site and no worker threads or forks outside runInWorker", () => {
     // The definition (`function loadEnv(`) is excluded. Comments mention loadEnv() too (desktop-mode.ts does), so look at code lines only.
     const codeLines = (f: string) =>
       readFileSync(f, "utf8")
@@ -43,10 +45,26 @@ describe("the desktop launch token after boot", () => {
       codeLines(f).some((line) => /(?<!function )\bloadEnv\(/u.test(line)),
     );
     expect(callers.map((f) => f.slice(API_SRC.length + 1))).toEqual(["config.ts"]);
+    const runner = join(API_SRC, "lib/run-in-worker.ts");
     for (const f of files) {
       for (const line of codeLines(f)) {
-        expect(line, f).not.toMatch(/new Worker\(|worker_threads|\bfork\(/u);
+        expect(line, f).not.toMatch(/\bfork\(/u);
+        if (f !== runner) expect(line, f).not.toMatch(/new Worker\(|worker_threads/u);
       }
+    }
+  });
+
+  it("gives runInWorker's thread modules no route back to config.ts", () => {
+    const workerModules = readdirSync(join(API_SRC, "lib"))
+      .filter((name) => name.endsWith(".mjs"))
+      .map((name) => join(API_SRC, "lib", name));
+    expect(workerModules.length).toBeGreaterThan(0);
+    for (const f of workerModules) {
+      const specifiers = [
+        ...readFileSync(f, "utf8").matchAll(/\bfrom\s+"([^"]+)"|import\(\s*"([^"]+)"/gu),
+      ].map((m) => m[1] ?? m[2]);
+      for (const spec of specifiers) expect(spec, f).not.toMatch(/^[./]/u);
+      expect(readFileSync(f, "utf8"), f).not.toMatch(/process\.env/u);
     }
   });
 });
