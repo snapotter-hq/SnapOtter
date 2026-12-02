@@ -6722,6 +6722,35 @@ export const nl: TranslationKeys = {
       window: "Venster",
       minimize: "Minimaliseer",
       zoom: "Zoom",
+      checkUpdates: "Zoek naar updates…",
+      autoUpdates: "Automatisch zoeken naar updates",
+    },
+    update: {
+      downloading: "Update downloaden…",
+      availableTitle: "Update beschikbaar",
+      availableBody:
+        "SnapOtter {version} is beschikbaar. Je hebt {current}. Nu downloaden en installeren? SnapOtter start daarna opnieuw.",
+      install: "Installeren en opnieuw starten",
+      later: "Later",
+      debBody:
+        "SnapOtter {version} is beschikbaar. Je hebt {current}. Deze kopie is geïnstalleerd vanuit een .deb-pakket, dus download de nieuwe versie via de downloadpagina.",
+      openDownloads: "Downloadpagina openen",
+      currentTitle: "SnapOtter is up-to-date",
+      currentBody: "SnapOtter {current} is de nieuwste versie.",
+      unavailableTitle: "Updates staan uit in deze build",
+      unavailableBody:
+        "Deze testbuild van SnapOtter kan geen updates installeren. Download de nieuwste versie via snapotter.com.",
+      checkFailedTitle: "Kan niet zoeken naar updates",
+      checkFailedBody:
+        "SnapOtter kon de updateserver niet bereiken. Controleer je internetverbinding en probeer het later opnieuw.",
+      failedTitle: "De update is niet geïnstalleerd",
+      downloadFailedBody:
+        "De update kon niet worden gedownload of gecontroleerd. Er is niets gewijzigd. Probeer het later opnieuw.",
+      installFailedBody: "SnapOtter start opnieuw met de versie die je nu hebt.",
+      busyTitle: "SnapOtter is nog bezig",
+      busyBody:
+        "Er loopt nog iets, zoals een taak, een upload of een download. Als je nu opnieuw start, stopt dat. Toch opnieuw starten?",
+      restartAnyway: "Toch opnieuw starten",
     },
     units: {
       mb: "{n} MB",

@@ -6686,6 +6686,35 @@ export const sv: TranslationKeys = {
       window: "Fönster",
       minimize: "Minimera",
       zoom: "Zooma",
+      checkUpdates: "Sök efter uppdateringar…",
+      autoUpdates: "Sök efter uppdateringar automatiskt",
+    },
+    update: {
+      downloading: "Hämtar uppdatering…",
+      availableTitle: "Uppdatering tillgänglig",
+      availableBody:
+        "SnapOtter {version} finns. Du har {current}. Vill du hämta och installera den nu? SnapOtter startar om när det är klart.",
+      install: "Installera och starta om",
+      later: "Senare",
+      debBody:
+        "SnapOtter {version} finns. Du har {current}. Den här kopian installerades från ett .deb-paket, så hämta den nya versionen från nedladdningssidan.",
+      openDownloads: "Öppna nedladdningssidan",
+      currentTitle: "SnapOtter är uppdaterat",
+      currentBody: "SnapOtter {current} är den senaste versionen.",
+      unavailableTitle: "Uppdateringar är avstängda i det här bygget",
+      unavailableBody:
+        "Det här testbygget av SnapOtter kan inte installera uppdateringar. Hämta den senaste versionen från snapotter.com.",
+      checkFailedTitle: "Det gick inte att söka efter uppdateringar",
+      checkFailedBody:
+        "SnapOtter kunde inte nå uppdateringsservern. Kontrollera internetanslutningen och försök igen senare.",
+      failedTitle: "Uppdateringen installerades inte",
+      downloadFailedBody:
+        "Uppdateringen kunde inte hämtas eller verifieras. Inget har ändrats. Försök igen senare.",
+      installFailedBody: "SnapOtter startar om med den version du har nu.",
+      busyTitle: "SnapOtter arbetar fortfarande",
+      busyBody:
+        "Något pågår fortfarande, till exempel ett jobb, en uppladdning eller en nedladdning. Om du startar om nu avbryts det. Starta om ändå?",
+      restartAnyway: "Starta om ändå",
     },
     units: {
       mb: "{n} MB",

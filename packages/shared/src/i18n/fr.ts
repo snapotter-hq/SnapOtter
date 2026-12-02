@@ -6745,6 +6745,35 @@ export const fr: TranslationKeys = {
       window: "Fenêtre",
       minimize: "Placer dans le Dock",
       zoom: "Réduire/agrandir",
+      checkUpdates: "Rechercher les mises à jour…",
+      autoUpdates: "Rechercher les mises à jour automatiquement",
+    },
+    update: {
+      downloading: "Téléchargement de la mise à jour…",
+      availableTitle: "Mise à jour disponible",
+      availableBody:
+        "SnapOtter {version} est disponible. Vous avez la version {current}. La télécharger et l'installer maintenant ? SnapOtter redémarre une fois l'opération terminée.",
+      install: "Installer et redémarrer",
+      later: "Plus tard",
+      debBody:
+        "SnapOtter {version} est disponible. Vous avez la version {current}. Cette copie a été installée à partir d'un paquet .deb : téléchargez la nouvelle version depuis la page de téléchargement.",
+      openDownloads: "Ouvrir la page de téléchargement",
+      currentTitle: "SnapOtter est à jour",
+      currentBody: "SnapOtter {current} est la version la plus récente.",
+      unavailableTitle: "Les mises à jour sont désactivées dans cette version",
+      unavailableBody:
+        "Cette version de test de SnapOtter ne peut pas installer de mises à jour. Téléchargez la dernière version sur snapotter.com.",
+      checkFailedTitle: "Impossible de rechercher les mises à jour",
+      checkFailedBody:
+        "SnapOtter n'a pas pu joindre le serveur de mises à jour. Vérifiez votre connexion Internet et réessayez plus tard.",
+      failedTitle: "La mise à jour n'a pas été installée",
+      downloadFailedBody:
+        "La mise à jour n'a pas pu être téléchargée ou vérifiée. Rien n'a été modifié. Réessayez plus tard.",
+      installFailedBody: "SnapOtter va redémarrer avec la version que vous avez actuellement.",
+      busyTitle: "SnapOtter est encore occupé",
+      busyBody:
+        "Une opération est encore en cours, par exemple une tâche, un envoi ou un téléchargement. Redémarrer maintenant l'interrompt. Redémarrer quand même ?",
+      restartAnyway: "Redémarrer quand même",
     },
     units: {
       mb: "{n} Mo",

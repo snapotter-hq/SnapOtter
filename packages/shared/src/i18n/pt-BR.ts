@@ -6716,6 +6716,35 @@ export const ptBR: TranslationKeys = {
       window: "Janela",
       minimize: "Minimizar",
       zoom: "Zoom",
+      checkUpdates: "Procurar atualizações…",
+      autoUpdates: "Procurar atualizações automaticamente",
+    },
+    update: {
+      downloading: "Baixando atualização…",
+      availableTitle: "Atualização disponível",
+      availableBody:
+        "O SnapOtter {version} está disponível. Você tem a {current}. Baixar e instalar agora? O SnapOtter reinicia quando terminar.",
+      install: "Instalar e reiniciar",
+      later: "Mais tarde",
+      debBody:
+        "O SnapOtter {version} está disponível. Você tem a {current}. Esta cópia foi instalada por um pacote .deb, então baixe a nova versão na página de downloads.",
+      openDownloads: "Abrir página de downloads",
+      currentTitle: "Você está atualizado",
+      currentBody: "O SnapOtter {current} é a versão mais recente.",
+      unavailableTitle: "As atualizações estão desativadas nesta compilação",
+      unavailableBody:
+        "Esta compilação de teste do SnapOtter não pode instalar atualizações. Baixe a versão mais recente em snapotter.com.",
+      checkFailedTitle: "Não foi possível procurar atualizações",
+      checkFailedBody:
+        "O SnapOtter não conseguiu acessar o servidor de atualizações. Verifique sua conexão com a internet e tente novamente mais tarde.",
+      failedTitle: "A atualização não foi instalada",
+      downloadFailedBody:
+        "Não foi possível baixar ou verificar a atualização. Nada foi alterado. Tente novamente mais tarde.",
+      installFailedBody: "O SnapOtter vai reiniciar com a versão que você tem agora.",
+      busyTitle: "O SnapOtter ainda está trabalhando",
+      busyBody:
+        "Ainda há algo em andamento, como um trabalho, um envio ou um download. Reiniciar agora interrompe isso. Reiniciar mesmo assim?",
+      restartAnyway: "Reiniciar mesmo assim",
     },
     units: {
       mb: "{n} MB",

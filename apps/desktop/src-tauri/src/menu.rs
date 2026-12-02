@@ -4,16 +4,21 @@
 //! the one SnapOtter menu: WebKitGTK and WebView2 handle the clipboard keys
 //! themselves, and an Edit menu bar there would only take up room.
 //!
-//! Quit and Diagnostics are the shell's own items ("quit", "diagnostics");
-//! the rest are the OS's predefined ones. Quit stays a custom item so it
-//! always goes through the shell's clean stop.
+//! Quit, Diagnostics and the two update items are the shell's own ("quit",
+//! "diagnostics", "check_updates", "auto_updates"); the rest are the OS's
+//! predefined ones. Quit stays a custom item so it always goes through the
+//! shell's clean stop. The shell has no settings page of its own (the
+//! runtime's pages get no IPC), so the update setting is a check item here.
 //!
 //! On Windows the window's accelerator table never sees Ctrl+Q while the page
 //! has focus: WebView2 runs the page in its own process and keeps its keys.
 //! `route_quit_shortcut` catches the chord where WebView2 reports it instead.
 
+use std::sync::atomic::{AtomicBool, Ordering};
+
 use tauri::menu::{
-    IsMenuItem, Menu, MenuItem, MenuItemKind, PredefinedMenuItem, Submenu, SubmenuBuilder,
+    CheckMenuItem, IsMenuItem, Menu, MenuItem, MenuItemKind, PredefinedMenuItem, Submenu,
+    SubmenuBuilder,
 };
 use tauri::{AppHandle, Wry};
 
@@ -22,6 +27,8 @@ use crate::commands::NativeStrings;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Entry {
     About,
+    CheckUpdates,
+    AutoUpdates,
     Diagnostics,
     Hide,
     HideOthers,
@@ -47,10 +54,20 @@ pub enum Group {
 
 use Entry::*;
 
-const APP_MENU: &[Entry] = &[Diagnostics, Separator, Quit];
+const APP_MENU: &[Entry] = &[
+    CheckUpdates,
+    AutoUpdates,
+    Separator,
+    Diagnostics,
+    Separator,
+    Quit,
+];
 
 const MACOS_APP_MENU: &[Entry] = &[
     About,
+    Separator,
+    CheckUpdates,
+    AutoUpdates,
     Separator,
     Diagnostics,
     Separator,
@@ -80,6 +97,8 @@ pub fn layout(macos: bool) -> Vec<(Group, &'static [Entry])> {
 pub fn entry_label(entry: Entry, n: &NativeStrings) -> Option<&str> {
     Some(match entry {
         About => &n.about,
+        CheckUpdates => &n.check_updates,
+        AutoUpdates => &n.auto_updates,
         Diagnostics => &n.diagnostics,
         Hide => &n.hide,
         HideOthers => &n.hide_others,
@@ -106,10 +125,21 @@ pub fn group_label(group: Group, n: &NativeStrings) -> &str {
     }
 }
 
-/// The built menus, kept so the page's language can relabel them.
+/// The label "Check for Updates…" shows: the download's own while one runs.
+pub fn check_updates_label(n: &NativeStrings, downloading: bool) -> &str {
+    if downloading {
+        &n.update.downloading
+    } else {
+        &n.check_updates
+    }
+}
+
+/// The built menus, kept so the page's language can relabel them and the
+/// updater can show what it's doing.
 pub struct Menus {
     groups: Vec<(Group, Submenu<Wry>)>,
     items: Vec<(Entry, MenuItemKind<Wry>)>,
+    downloading: AtomicBool,
 }
 
 impl Menus {
@@ -121,11 +151,38 @@ impl Menus {
             let Some(text) = entry_label(*entry, n) else {
                 continue;
             };
+            let text = match entry {
+                CheckUpdates => check_updates_label(n, self.downloading.load(Ordering::SeqCst)),
+                _ => text,
+            };
             let _ = match item {
                 MenuItemKind::MenuItem(i) => i.set_text(text),
                 MenuItemKind::Predefined(i) => i.set_text(text),
+                MenuItemKind::Check(i) => i.set_text(text),
                 _ => Ok(()),
             };
+        }
+    }
+
+    fn item(&self, entry: Entry) -> Option<&MenuItemKind<Wry>> {
+        self.items.iter().find(|(e, _)| *e == entry).map(|(_, i)| i)
+    }
+
+    /// While a check or download runs, "Check for Updates…" is greyed out,
+    /// and during a download it says so.
+    pub fn set_update_activity(&self, n: &NativeStrings, busy: bool, downloading: bool) {
+        self.downloading.store(downloading, Ordering::SeqCst);
+        if let Some(MenuItemKind::MenuItem(i)) = self.item(CheckUpdates) {
+            let _ = i.set_text(check_updates_label(n, downloading));
+            let _ = i.set_enabled(!busy);
+        }
+    }
+
+    /// The check item's state after a click (muda toggles it itself).
+    pub fn auto_updates_checked(&self) -> Option<bool> {
+        match self.item(AutoUpdates) {
+            Some(MenuItemKind::Check(i)) => i.is_checked().ok(),
+            _ => None,
         }
     }
 }
@@ -134,9 +191,25 @@ fn build_entry(
     app: &AppHandle,
     entry: Entry,
     n: &NativeStrings,
+    auto_updates: bool,
 ) -> tauri::Result<MenuItemKind<Wry>> {
     let text = entry_label(entry, n);
     Ok(match entry {
+        CheckUpdates => MenuItemKind::MenuItem(MenuItem::with_id(
+            app,
+            "check_updates",
+            &n.check_updates,
+            true,
+            None::<&str>,
+        )?),
+        AutoUpdates => MenuItemKind::Check(CheckMenuItem::with_id(
+            app,
+            "auto_updates",
+            &n.auto_updates,
+            true,
+            auto_updates,
+            None::<&str>,
+        )?),
         Diagnostics => MenuItemKind::MenuItem(MenuItem::with_id(
             app,
             "diagnostics",
@@ -170,13 +243,14 @@ fn build_entry(
 
 /// Builds this OS's menus and sets them app-wide: macOS has only an app
 /// menu, and on Linux and Windows this puts the same menu on the window.
-pub fn install(app: &AppHandle, n: &NativeStrings) -> tauri::Result<Menus> {
+/// `auto_updates` is the saved "Check for Updates Automatically".
+pub fn install(app: &AppHandle, n: &NativeStrings, auto_updates: bool) -> tauri::Result<Menus> {
     let mut groups = Vec::new();
     let mut items = Vec::new();
     for (group, entries) in layout(cfg!(target_os = "macos")) {
         let built = entries
             .iter()
-            .map(|e| build_entry(app, *e, n).map(|item| (*e, item)))
+            .map(|e| build_entry(app, *e, n, auto_updates).map(|item| (*e, item)))
             .collect::<tauri::Result<Vec<_>>>()?;
         let refs: Vec<&dyn IsMenuItem<Wry>> = built
             .iter()
@@ -193,7 +267,11 @@ pub fn install(app: &AppHandle, n: &NativeStrings) -> tauri::Result<Menus> {
         .map(|(_, s)| s as &dyn IsMenuItem<Wry>)
         .collect();
     app.set_menu(Menu::with_items(app, &refs)?)?;
-    Ok(Menus { groups, items })
+    Ok(Menus {
+        groups,
+        items,
+        downloading: AtomicBool::new(false),
+    })
 }
 
 /// Ctrl+Q with no Alt. AltGr arrives as Ctrl+Alt, and AltGr+Q types a
@@ -284,7 +362,33 @@ mod tests {
     #[test]
     fn linux_and_windows_keep_the_one_snapotter_menu() {
         assert_eq!(layout(false), vec![(Group::App, APP_MENU)]);
-        assert_eq!(APP_MENU, &[Diagnostics, Separator, Quit]);
+        assert_eq!(
+            APP_MENU,
+            &[
+                CheckUpdates,
+                AutoUpdates,
+                Separator,
+                Diagnostics,
+                Separator,
+                Quit
+            ]
+        );
+    }
+
+    #[test]
+    fn every_os_has_both_update_items_together() {
+        for macos in [true, false] {
+            let app = entries(macos, Group::App);
+            let at = app.iter().position(|e| *e == CheckUpdates).unwrap();
+            assert_eq!(app.get(at + 1), Some(&AutoUpdates), "macos={macos}");
+        }
+    }
+
+    #[test]
+    fn the_check_item_says_when_it_is_downloading() {
+        let en = NativeStrings::english();
+        assert_eq!(check_updates_label(&en, false), "Check for Updates…");
+        assert_eq!(check_updates_label(&en, true), "Downloading Update…");
     }
 
     #[test]
@@ -292,7 +396,16 @@ mod tests {
         let groups: Vec<Group> = layout(true).into_iter().map(|(g, _)| g).collect();
         assert_eq!(groups, vec![Group::App, Group::Edit, Group::Window]);
         let app = entries(true, Group::App);
-        for e in [About, Diagnostics, Hide, HideOthers, ShowAll, Quit] {
+        for e in [
+            About,
+            CheckUpdates,
+            AutoUpdates,
+            Diagnostics,
+            Hide,
+            HideOthers,
+            ShowAll,
+            Quit,
+        ] {
             assert!(app.contains(&e), "{e:?}");
         }
         assert_eq!(app.first(), Some(&About));

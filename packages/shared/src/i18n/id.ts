@@ -6689,6 +6689,35 @@ export const id: TranslationKeys = {
       window: "Jendela",
       minimize: "Minimalkan",
       zoom: "Zoom",
+      checkUpdates: "Periksa pembaruan…",
+      autoUpdates: "Periksa pembaruan secara otomatis",
+    },
+    update: {
+      downloading: "Mengunduh pembaruan…",
+      availableTitle: "Pembaruan tersedia",
+      availableBody:
+        "SnapOtter {version} sudah tersedia. Versi Anda {current}. Unduh dan pasang sekarang? SnapOtter akan dimulai ulang setelah selesai.",
+      install: "Pasang dan mulai ulang",
+      later: "Nanti",
+      debBody:
+        "SnapOtter {version} sudah tersedia. Versi Anda {current}. Salinan ini dipasang dari paket .deb, jadi unduh versi baru dari halaman unduhan.",
+      openDownloads: "Buka halaman unduhan",
+      currentTitle: "SnapOtter sudah terbaru",
+      currentBody: "SnapOtter {current} adalah versi terbaru.",
+      unavailableTitle: "Pembaruan dinonaktifkan di build ini",
+      unavailableBody:
+        "Build uji SnapOtter ini tidak dapat memasang pembaruan. Unduh versi terbaru di snapotter.com.",
+      checkFailedTitle: "Tidak dapat memeriksa pembaruan",
+      checkFailedBody:
+        "SnapOtter tidak dapat menghubungi server pembaruan. Periksa koneksi internet Anda, lalu coba lagi nanti.",
+      failedTitle: "Pembaruan tidak terpasang",
+      downloadFailedBody:
+        "Pembaruan tidak dapat diunduh atau diverifikasi. Tidak ada yang diubah. Coba lagi nanti.",
+      installFailedBody: "SnapOtter akan dimulai ulang dengan versi yang Anda miliki sekarang.",
+      busyTitle: "SnapOtter masih bekerja",
+      busyBody:
+        "Masih ada yang berjalan, misalnya tugas, unggahan, atau unduhan. Memulai ulang sekarang akan menghentikannya. Tetap mulai ulang?",
+      restartAnyway: "Tetap mulai ulang",
     },
     units: {
       mb: "{n} MB",

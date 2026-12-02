@@ -8,7 +8,9 @@
 //   aliases --version <ver>         prints "<file> latest/<alias>" lines
 //   prune --version <ver> --keep <n> reads stored versions on stdin, prints the ones to delete
 //   check-version --version <ver>   fails unless the app's three version fields match
-//   verify --pubkey <key> [--pubkey <key>] <file>...  checks each <file>.sig (Tauri format)
+//   verify --pubkey <key> [--pubkey <key>] [--app-version <ver>] <file>...
+//       checks each <file>.sig (Tauri format), and with --app-version that the
+//       signature is bound to that version (what the updater requires)
 //
 // latest.json carries two views of one release. `downloads` feeds the
 // download page. `platforms` is the Tauri updater's static format, keyed
@@ -201,15 +203,38 @@ export function appVersions(root) {
   return { "tauri.conf.json": tauri, "package.json": pkg, "Cargo.toml": cargo };
 }
 
-/** Checks <file>.sig for each file against the trusted Tauri public keys. */
-export function verifyFiles(files, pubkeys) {
+/**
+ * The version a Tauri signature is bound to (`tauri signer sign --app-version`):
+ * the trusted comment's tab-separated `version:` field, or null. The shell's
+ * updater runs with requireSignedVersion, so it refuses a bundle without it.
+ */
+export function signedVersion(trustedComment) {
+  for (const field of trustedComment.split("\t")) {
+    if (field.startsWith("version:")) return field.slice("version:".length);
+  }
+  return null;
+}
+
+/**
+ * Checks <file>.sig for each file against the trusted Tauri public keys and,
+ * with appVersion, that each signature is bound to that version.
+ */
+export function verifyFiles(files, pubkeys, appVersion) {
   const keys = pubkeys.map(parsePublicKey);
   return files.map((file) => {
-    const { keyId } = verifySignature(
+    const { keyId, trustedComment } = verifySignature(
       readFileSync(file),
       readFileSync(`${file}.sig`, "utf8"),
       keys,
     );
+    if (appVersion !== undefined) {
+      const signed = signedVersion(trustedComment);
+      if (signed !== appVersion) {
+        throw new Error(
+          `${path.basename(file)} is signed for version ${signed ?? "(none)"}, not ${appVersion}`,
+        );
+      }
+    }
     return { file: path.basename(file), keyId };
   });
 }
@@ -221,6 +246,7 @@ async function main(argv) {
     allowPositionals: true,
     options: {
       pubkey: { type: "string", multiple: true },
+      "app-version": { type: "string" },
       dir: { type: "string" },
       version: { type: "string" },
       target: { type: "string" },
@@ -259,7 +285,7 @@ async function main(argv) {
     case "verify": {
       if (!values.pubkey?.length || positionals.length === 0)
         throw new Error("verify needs --pubkey and files");
-      for (const { file, keyId } of verifyFiles(positionals, values.pubkey))
+      for (const { file, keyId } of verifyFiles(positionals, values.pubkey, values["app-version"]))
         console.log(`${file}: signed by ${keyId}`);
       return 0;
     }

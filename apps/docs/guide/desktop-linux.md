@@ -42,6 +42,10 @@ SnapOtter processes your files inside a sandbox (`bwrap`, from the bubblewrap pr
 
 On distributions that don't restrict the sandbox, neither step is needed.
 
+## Updates {#updates}
+
+SnapOtter checks `dl.snapotter.com` for a new version a minute after it starts and then once a day. The request carries no identifier, and it's separate from analytics: turn it off with **Check for Updates Automatically** in the SnapOtter menu, and use **Check for Updates…** whenever you like. When a new version is there, SnapOtter asks before it downloads anything. The AppImage updates itself: SnapOtter checks the download's signature, replaces the AppImage file, and restarts, asking again first if something is still running. A `.deb` install can't replace itself without root, so SnapOtter tells you about the new version and opens the download page instead.
+
 ## Where things live {#where-things-live}
 
 | What | Where |

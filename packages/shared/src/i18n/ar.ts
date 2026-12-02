@@ -6615,6 +6615,34 @@ export const ar: TranslationKeys = {
       window: "نافذة",
       minimize: "تصغير",
       zoom: "تكبير/تصغير",
+      checkUpdates: "التحقق من وجود تحديثات…",
+      autoUpdates: "التحقق من وجود تحديثات تلقائيًا",
+    },
+    update: {
+      downloading: "جارٍ تنزيل التحديث…",
+      availableTitle: "يتوفر تحديث",
+      availableBody:
+        "يتوفر SnapOtter {version}. لديك الإصدار {current}. هل تريد تنزيله وتثبيته الآن؟ يُعاد تشغيل SnapOtter عند الانتهاء.",
+      install: "التثبيت وإعادة التشغيل",
+      later: "لاحقًا",
+      debBody:
+        "يتوفر SnapOtter {version}. لديك الإصدار {current}. ثُبّتت هذه النسخة من حزمة .deb، لذا نزّل الإصدار الجديد من صفحة التنزيل.",
+      openDownloads: "فتح صفحة التنزيل",
+      currentTitle: "لديك أحدث إصدار",
+      currentBody: "SnapOtter {current} هو أحدث إصدار.",
+      unavailableTitle: "التحديثات متوقفة في هذا الإصدار",
+      unavailableBody:
+        "لا يمكن لإصدار الاختبار هذا من SnapOtter تثبيت التحديثات. نزّل أحدث إصدار من snapotter.com.",
+      checkFailedTitle: "تعذّر التحقق من وجود تحديثات",
+      checkFailedBody:
+        "تعذّر على SnapOtter الوصول إلى خادم التحديثات. تحقّق من اتصالك بالإنترنت وحاول مرة أخرى لاحقًا.",
+      failedTitle: "لم يُثبَّت التحديث",
+      downloadFailedBody: "تعذّر تنزيل التحديث أو التحقق منه. لم يتغيّر شيء. حاول مرة أخرى لاحقًا.",
+      installFailedBody: "سيُعاد تشغيل SnapOtter بالإصدار الموجود لديك الآن.",
+      busyTitle: "لا يزال SnapOtter يعمل",
+      busyBody:
+        "لا يزال هناك شيء قيد التشغيل، مثل مهمة أو رفع أو تنزيل. إعادة التشغيل الآن ستوقفه. هل تريد إعادة التشغيل على أي حال؟",
+      restartAnyway: "إعادة التشغيل على أي حال",
     },
     units: {
       mb: "{n} MB",

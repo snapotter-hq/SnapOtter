@@ -200,6 +200,31 @@ fn parse_public_key(b64: &str) -> Result<TrustedKey, ManifestError> {
     Ok(TrustedKey { id, key })
 }
 
+/// The 8-byte minisign key id of a Tauri-format public key.
+pub fn public_key_id(b64: &str) -> Result<[u8; 8], ManifestError> {
+    Ok(parse_public_key(b64)?.id)
+}
+
+/// The key id a Tauri-format signature names, so the updater can pick which
+/// trusted key to verify it with. Only reads the envelope: it says nothing
+/// about whether the signature is valid.
+pub fn signature_key_id(sig_b64: &str) -> Result<[u8; 8], ManifestError> {
+    if sig_b64.len() > MAX_SMALL_FILE {
+        return Err(err(
+            "sig_invalid",
+            format!("the signature is larger than {MAX_SMALL_FILE} bytes"),
+        ));
+    }
+    let lines = unwrap_minisign(sig_b64, 4, "signature")?;
+    let blob = strict_base64(&lines[1], "signature")?;
+    if blob.len() != 74 || &blob[..2] != b"ED" {
+        return Err(err("sig_invalid", "unsupported minisign signature"));
+    }
+    let mut id = [0u8; 8];
+    id.copy_from_slice(&blob[2..10]);
+    Ok(id)
+}
+
 /// Verifies `data` (the exact fetched manifest bytes) against the trusted keys
 /// (current, next, then a fleet test key). The signer is chosen by key id;
 /// only prehashed "ED" signatures count, and the global signature over the
@@ -627,6 +652,23 @@ pub mod tests {
             &[current, next]
         )
         .is_ok());
+    }
+
+    #[test]
+    fn a_signature_names_the_key_that_made_it() {
+        let (pk, sk) = keypair();
+        let (other, _) = keypair();
+        let sig = sign(&sk, b"data");
+        assert_eq!(signature_key_id(&sig).unwrap(), public_key_id(&pk).unwrap());
+        assert_ne!(
+            signature_key_id(&sig).unwrap(),
+            public_key_id(&other).unwrap()
+        );
+        assert_eq!(
+            signature_key_id("bm9wZQ==").unwrap_err().code,
+            "sig_invalid"
+        );
+        assert_eq!(public_key_id("bm9wZQ==").unwrap_err().code, "sig_invalid");
     }
 
     #[test]

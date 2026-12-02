@@ -18,9 +18,11 @@ pub mod paths;
 pub mod ports;
 pub mod preflight;
 pub mod readiness;
+pub mod release_rules;
 pub mod state;
 pub mod supervisor;
 pub mod token;
+pub mod updater;
 pub mod webview;
 pub mod webview_bridge;
 

@@ -6692,6 +6692,35 @@ export const tr: TranslationKeys = {
       window: "Pencere",
       minimize: "Küçült",
       zoom: "Yakınlaştır",
+      checkUpdates: "Güncellemeleri denetle…",
+      autoUpdates: "Güncellemeleri otomatik denetle",
+    },
+    update: {
+      downloading: "Güncelleme indiriliyor…",
+      availableTitle: "Güncelleme var",
+      availableBody:
+        "SnapOtter {version} kullanılabilir. Sizdeki sürüm {current}. Şimdi indirilip yüklensin mi? SnapOtter iş bitince yeniden başlar.",
+      install: "Yükle ve yeniden başlat",
+      later: "Daha sonra",
+      debBody:
+        "SnapOtter {version} kullanılabilir. Sizdeki sürüm {current}. Bu kopya bir .deb paketinden yüklendi, bu yüzden yeni sürümü indirme sayfasından alın.",
+      openDownloads: "İndirme sayfasını aç",
+      currentTitle: "SnapOtter güncel",
+      currentBody: "SnapOtter {current} en yeni sürüm.",
+      unavailableTitle: "Bu derlemede güncellemeler kapalı",
+      unavailableBody:
+        "SnapOtter'ın bu test derlemesi güncelleme yükleyemez. En son sürümü snapotter.com adresinden indirin.",
+      checkFailedTitle: "Güncellemeler denetlenemedi",
+      checkFailedBody:
+        "SnapOtter güncelleme sunucusuna ulaşamadı. İnternet bağlantınızı kontrol edip daha sonra tekrar deneyin.",
+      failedTitle: "Güncelleme yüklenmedi",
+      downloadFailedBody:
+        "Güncelleme indirilemedi veya doğrulanamadı. Hiçbir şey değiştirilmedi. Daha sonra tekrar deneyin.",
+      installFailedBody: "SnapOtter şu anki sürümünüzle yeniden başlayacak.",
+      busyTitle: "SnapOtter hâlâ çalışıyor",
+      busyBody:
+        "Bir iş, yükleme veya indirme gibi bir işlem hâlâ sürüyor. Şimdi yeniden başlatmak bunu durdurur. Yine de yeniden başlatılsın mı?",
+      restartAnyway: "Yine de yeniden başlat",
     },
     units: {
       mb: "{n} MB",

@@ -29,6 +29,15 @@ function releaseDir(version: string, { sign = false } = {}) {
   return dir;
 }
 
+function signEnv(keys: string) {
+  return {
+    ...process.env,
+    CI: "true",
+    TAURI_SIGNING_PRIVATE_KEY_PATH: path.join(keys, "a.key"),
+    TAURI_SIGNING_PRIVATE_KEY_PASSWORD: "",
+  };
+}
+
 function cli(args: string[], input?: string) {
   return spawnSync(process.execPath, [CLI, ...args], { encoding: "utf8", input });
 }
@@ -189,12 +198,7 @@ describe("desktop-release.mjs", () => {
     writeFileSync(file, "abc  x\n");
     const sign = spawnSync("npx", ["--yes", "@tauri-apps/cli@2.12.4", "signer", "sign", file], {
       encoding: "utf8",
-      env: {
-        ...process.env,
-        CI: "true",
-        TAURI_SIGNING_PRIVATE_KEY_PATH: path.join(keys, "a.key"),
-        TAURI_SIGNING_PRIVATE_KEY_PASSWORD: "",
-      },
+      env: signEnv(keys),
     });
     expect(sign.status, sign.stderr).toBe(0);
     const pub = (name: string) => readFileSync(path.join(keys, `${name}.key.pub`), "utf8").trim();
@@ -202,7 +206,30 @@ describe("desktop-release.mjs", () => {
     expect(ok.status, ok.stderr).toBe(0);
     expect(ok.stdout).toMatch(/^SHA256SUMS: signed by [0-9a-f]{16}$/m);
     expect(cli(["verify", "--pubkey", pub("b"), file]).status).toBe(1);
+
+    // Unbound, so the updater (requireSignedVersion) would refuse it.
+    const unbound = cli(["verify", "--pubkey", pub("a"), "--app-version", "2.4.0", file]);
+    expect(unbound.status).toBe(1);
+    expect(unbound.stderr).toContain("signed for version (none), not 2.4.0");
+    const bind = spawnSync(
+      "npx",
+      ["--yes", "@tauri-apps/cli@2.12.4", "signer", "sign", "--app-version", "2.4.0", file],
+      { encoding: "utf8", env: signEnv(keys) },
+    );
+    expect(bind.status, bind.stderr).toBe(0);
+    const bound = cli(["verify", "--pubkey", pub("a"), "--app-version", "2.4.0", file]);
+    expect(bound.status, bound.stderr).toBe(0);
+    const other = cli(["verify", "--pubkey", pub("a"), "--app-version", "2.4.1", file]);
+    expect(other.status).toBe(1);
+    expect(other.stderr).toContain("signed for version 2.4.0, not 2.4.1");
+
     writeFileSync(file, "tampered\n");
     expect(cli(["verify", "--pubkey", pub("a"), file]).status).toBe(1);
   }, 120_000);
+
+  it("reads the signed version out of a trusted comment", () => {
+    expect(lib.signedVersion("timestamp:1\tfile:a.exe\tversion:2.4.0")).toBe("2.4.0");
+    expect(lib.signedVersion("timestamp:1\tfile:a.exe")).toBe(null);
+    expect(lib.signedVersion("timestamp:1\tfile:version:9.9.9")).toBe(null);
+  });
 });

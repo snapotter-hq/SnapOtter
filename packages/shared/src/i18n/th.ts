@@ -6546,6 +6546,33 @@ export const th: TranslationKeys = {
       window: "หน้าต่าง",
       minimize: "ย่อ",
       zoom: "ซูม",
+      checkUpdates: "ตรวจหาอัปเดต…",
+      autoUpdates: "ตรวจหาอัปเดตโดยอัตโนมัติ",
+    },
+    update: {
+      downloading: "กำลังดาวน์โหลดอัปเดต…",
+      availableTitle: "มีอัปเดตใหม่",
+      availableBody:
+        "SnapOtter {version} พร้อมให้ใช้งานแล้ว คุณใช้เวอร์ชัน {current} อยู่ ต้องการดาวน์โหลดและติดตั้งเลยไหม SnapOtter จะรีสตาร์ทเมื่อเสร็จ",
+      install: "ติดตั้งและรีสตาร์ท",
+      later: "ภายหลัง",
+      debBody:
+        "SnapOtter {version} พร้อมให้ใช้งานแล้ว คุณใช้เวอร์ชัน {current} อยู่ สำเนานี้ติดตั้งจากแพ็กเกจ .deb จึงต้องดาวน์โหลดเวอร์ชันใหม่จากหน้าดาวน์โหลด",
+      openDownloads: "เปิดหน้าดาวน์โหลด",
+      currentTitle: "คุณใช้เวอร์ชันล่าสุดแล้ว",
+      currentBody: "SnapOtter {current} เป็นเวอร์ชันล่าสุด",
+      unavailableTitle: "บิลด์นี้ปิดการอัปเดตไว้",
+      unavailableBody: "บิลด์ทดสอบนี้ของ SnapOtter ติดตั้งอัปเดตไม่ได้ ดาวน์โหลดเวอร์ชันล่าสุดได้ที่ snapotter.com",
+      checkFailedTitle: "ตรวจหาอัปเดตไม่ได้",
+      checkFailedBody:
+        "SnapOtter เชื่อมต่อเซิร์ฟเวอร์อัปเดตไม่ได้ โปรดตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้งภายหลัง",
+      failedTitle: "ไม่ได้ติดตั้งอัปเดต",
+      downloadFailedBody: "ดาวน์โหลดหรือตรวจสอบอัปเดตไม่ได้ ไม่มีสิ่งใดเปลี่ยนแปลง โปรดลองอีกครั้งภายหลัง",
+      installFailedBody: "SnapOtter จะรีสตาร์ทด้วยเวอร์ชันที่คุณใช้อยู่ตอนนี้",
+      busyTitle: "SnapOtter ยังทำงานอยู่",
+      busyBody:
+        "ยังมีบางอย่างทำงานอยู่ เช่น งาน การอัปโหลด หรือการดาวน์โหลด การรีสตาร์ทตอนนี้จะหยุดสิ่งนั้น รีสตาร์ทต่อเลยไหม",
+      restartAnyway: "รีสตาร์ทต่อ",
     },
     units: {
       mb: "{n} MB",

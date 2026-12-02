@@ -6716,6 +6716,35 @@ export const pl: TranslationKeys = {
       window: "Okno",
       minimize: "Minimalizuj",
       zoom: "Zmień rozmiar",
+      checkUpdates: "Sprawdź aktualizacje…",
+      autoUpdates: "Automatycznie sprawdzaj aktualizacje",
+    },
+    update: {
+      downloading: "Pobieranie aktualizacji…",
+      availableTitle: "Dostępna aktualizacja",
+      availableBody:
+        "Dostępny jest SnapOtter {version}. Masz wersję {current}. Pobrać i zainstalować ją teraz? Po zakończeniu SnapOtter uruchomi się ponownie.",
+      install: "Zainstaluj i uruchom ponownie",
+      later: "Później",
+      debBody:
+        "Dostępny jest SnapOtter {version}. Masz wersję {current}. Ta kopia została zainstalowana z pakietu .deb, więc pobierz nową wersję ze strony pobierania.",
+      openDownloads: "Otwórz stronę pobierania",
+      currentTitle: "Masz najnowszą wersję",
+      currentBody: "SnapOtter {current} to najnowsza wersja.",
+      unavailableTitle: "Aktualizacje są wyłączone w tej kompilacji",
+      unavailableBody:
+        "Ta testowa kompilacja SnapOtter nie może instalować aktualizacji. Pobierz najnowszą wersję ze snapotter.com.",
+      checkFailedTitle: "Nie udało się sprawdzić aktualizacji",
+      checkFailedBody:
+        "SnapOtter nie może połączyć się z serwerem aktualizacji. Sprawdź połączenie z internetem i spróbuj ponownie później.",
+      failedTitle: "Aktualizacja nie została zainstalowana",
+      downloadFailedBody:
+        "Nie udało się pobrać ani zweryfikować aktualizacji. Nic nie zostało zmienione. Spróbuj ponownie później.",
+      installFailedBody: "SnapOtter uruchomi się ponownie w wersji, którą masz teraz.",
+      busyTitle: "SnapOtter nadal pracuje",
+      busyBody:
+        "Coś jest jeszcze w toku, na przykład zadanie, przesyłanie lub pobieranie. Ponowne uruchomienie teraz to przerwie. Uruchomić ponownie mimo to?",
+      restartAnyway: "Uruchom ponownie mimo to",
     },
     units: {
       mb: "{n} MB",

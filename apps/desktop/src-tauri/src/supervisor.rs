@@ -52,6 +52,9 @@ pub enum Command {
     /// The window gained (true) or lost (false) focus, minimizing and hiding
     /// included. Drives the idle stop and the wake.
     Focus(bool),
+    /// The menu's "Check for Updates Automatically" changed; saved here
+    /// because the supervisor owns shell.json.
+    SetUpdateChecks(bool),
     Quit {
         done: Sender<()>,
     },
@@ -546,6 +549,12 @@ impl Supervisor {
                 Some(_) => {}
                 None => self.focus_changed(focused),
             },
+            Command::SetUpdateChecks(on) => {
+                if self.cfg.check_updates != on {
+                    self.cfg.check_updates = on;
+                    self.save_cfg();
+                }
+            }
             Command::Quit { .. } => {}
         }
     }
@@ -1242,6 +1251,30 @@ mod tests {
             "the supervisor never answered Quit"
         );
         started.elapsed()
+    }
+
+    #[test]
+    fn the_update_checks_setting_is_saved_in_any_state_and_keeps_the_rest() {
+        let r = rig(|_| {}, |c| c.port = Some(1349), true);
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.tx.send(Command::SetUpdateChecks(false)).unwrap();
+        // Read only: load_or_create would write a fresh file while the
+        // supervisor saves.
+        let saved = || {
+            std::fs::read_to_string(&r.cfg_path)
+                .ok()
+                .and_then(|t| serde_json::from_str::<ShellConfig>(&t).ok())
+        };
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while saved().is_none_or(|c| c.check_updates) {
+            assert!(Instant::now() < deadline, "the setting was never saved");
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        let saved = saved().unwrap();
+        assert_eq!(saved.port, Some(1349));
+        r.tx.send(Command::SetUpdateChecks(true)).unwrap();
+        quit(&r);
+        assert!(config::load_or_create(&r.cfg_path).unwrap().check_updates);
     }
 
     #[test]
