@@ -1,5 +1,5 @@
-//! Bakes the runtime source into the binary: the release base URL (from Plan
-//! 2's docker/desktop/runtime-hosting.json), the pinned runtime version and
+//! Bakes the runtime source into the binary: the release base URL (from
+//! docker/desktop/runtime-hosting.json), the pinned runtime version and
 //! the release public keys (docker/desktop/release-keys.json). A fleet-test
 //! build reads its overrides at launch instead (src/keys.rs), and can never
 //! be a release build.
@@ -151,30 +151,29 @@ fn key_id(b64: &str) -> Result<[u8; 8], &'static str> {
     Ok(id)
 }
 
-/// Plan 2's `{"repo": "<owner>/<name>", "repoType": "model", "revision": "main"}`.
+/// `{"baseUrl": "https://dl.snapotter.com/runtime"}`: runtime archives live at
+/// `<baseUrl>/<runtime version>/<file>`. The signature checks, not the host,
+/// decide what is trusted, but the base must still be plain https so a typo
+/// can't bake in a downgrade or a URL that mangles the joined path.
 fn hosting_base(v: &Value) -> String {
-    let part = |s: &str| {
-        !s.is_empty()
-            && !s.starts_with('.')
-            && s.bytes()
-                .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
-    };
-    let repo = v
-        .get("repo")
+    let url = v
+        .get("baseUrl")
         .and_then(Value::as_str)
-        .filter(|r| matches!(r.split_once('/'), Some((o, n)) if part(o) && part(n)))
-        .unwrap_or_else(|| panic!("{HOSTING} needs repo as <owner>/<name>"));
-    match v.get("repoType") {
-        None => {}
-        Some(t) if t == "model" => {}
-        Some(t) => panic!("{HOSTING}: repoType {t} is not supported, only model"),
-    }
-    let revision = match v.get("revision") {
-        None => "main",
-        Some(Value::String(r)) if part(r) => r,
-        Some(r) => panic!("{HOSTING}: revision {r} is not a branch or tag name"),
-    };
-    format!("https://huggingface.co/{repo}/resolve/{revision}")
+        .unwrap_or_else(|| panic!("{HOSTING} needs a baseUrl string"));
+    let rest = url
+        .strip_prefix("https://")
+        .unwrap_or_else(|| panic!("{HOSTING}: baseUrl must start with https://"));
+    let (host, path) = rest.split_once('/').unwrap_or((rest, ""));
+    let plain = |b: u8| b.is_ascii_alphanumeric() || b"._-/".contains(&b);
+    assert!(
+        !host.is_empty()
+            && host
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b".-".contains(&b))
+            && path.bytes().all(plain),
+        "{HOSTING}: baseUrl is not a plain https URL"
+    );
+    url.trim_end_matches('/').to_string()
 }
 
 /// `<MAJOR.MINOR.PATCH>-r<N>`, no leading zeros, N >= 1, and not a fleet

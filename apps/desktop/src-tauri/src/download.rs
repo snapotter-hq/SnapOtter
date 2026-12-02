@@ -1276,8 +1276,8 @@ mod tests {
     #[test]
     fn artifact_urls_sit_under_the_version_directory() {
         assert_eq!(
-            artifact_url("https://h/resolve/main/", "2.3.0-r1", "a.zst"),
-            "https://h/resolve/main/2.3.0-r1/a.zst"
+            artifact_url("https://dl.snapotter.com/runtime/", "2.3.0-r1", "a.zst"),
+            "https://dl.snapotter.com/runtime/2.3.0-r1/a.zst"
         );
     }
 }
