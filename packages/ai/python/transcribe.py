@@ -1,7 +1,8 @@
 """Speech-to-text transcription using faster-whisper (CTranslate2)."""
-import sys
+import gc
 import json
 import os
+import sys
 
 from gpu import ctranslate2_gpu_available
 
@@ -56,6 +57,38 @@ def emit_progress(percent, stage):
     print(json.dumps({"progress": percent, "stage": stage}), file=sys.stderr, flush=True)
 
 
+def is_cuda_oom(err):
+    """True for CTranslate2's GPU allocation failures.
+
+    CTranslate2 raises plain RuntimeErrors: "CUDA failed with error out of
+    memory" from the allocator and CUBLAS_STATUS_ALLOC_FAILED from cuBLAS.
+    """
+    message = str(err).lower()
+    return "out of memory" in message or "cublas_status_alloc_failed" in message
+
+
+def run_with_cpu_fallback(run, device, compute_type, cpu_compute_type):
+    """Call run(device, compute_type), retrying once on the CPU after a CUDA OOM.
+
+    Whisper small needs about 1 GB of VRAM, and another process (the AI sidecar
+    holding cached ONNX sessions, or an unrelated app on a shared card) can
+    already have taken it. A slower transcription beats a failed job.
+    """
+    try:
+        return run(device, compute_type)
+    except Exception as e:
+        if device != "cuda" or not is_cuda_oom(e):
+            raise
+        detail = str(e).strip() or type(e).__name__
+        print(
+            json.dumps({"warning": f"[transcribe] GPU out of memory ({detail}); retrying on the CPU"}),
+            file=sys.stderr,
+            flush=True,
+        )
+        gc.collect()
+        return run("cpu", cpu_compute_type)
+
+
 def main():
     input_path = sys.argv[1]
     settings = json.loads(sys.argv[2]) if len(sys.argv) > 2 else {}
@@ -85,36 +118,40 @@ def main():
         device, compute_type = select_device_and_compute_type(
             ctranslate2, ctranslate2_gpu_available()
         )
-
-        model = WhisperModel(
-            model_dir,
-            device=device,
-            compute_type=compute_type,
-            local_files_only=not downloads_allowed(),
-        )
-
-        emit_progress(20, "Transcribing")
-
+        _, cpu_compute_type = select_device_and_compute_type(ctranslate2, False)
         lang_arg = None if language == "auto" else language
-        segments_iter, info = model.transcribe(
-            input_path,
-            language=lang_arg,
-            vad_filter=True,
-        )
+
+        def run(device, compute_type):
+            model = WhisperModel(
+                model_dir,
+                device=device,
+                compute_type=compute_type,
+                local_files_only=not downloads_allowed(),
+            )
+
+            emit_progress(20, "Transcribing")
+
+            # The segments iterator decodes lazily, so a GPU allocation can
+            # still fail while it is consumed; collect inside the retry.
+            segments_iter, info = model.transcribe(
+                input_path,
+                language=lang_arg,
+                vad_filter=True,
+            )
+            segments = []
+            for seg in segments_iter:
+                segments.append({
+                    "start": round(seg.start, 3),
+                    "end": round(seg.end, 3),
+                    "text": seg.text.strip(),
+                })
+                if len(segments) % 5 == 0:
+                    emit_progress(min(20 + len(segments), 90), "Transcribing")
+            return segments, info
+
+        segments, info = run_with_cpu_fallback(run, device, compute_type, cpu_compute_type)
 
         detected_language = info.language if info else (language if language != "auto" else "en")
-
-        segments = []
-        batch_count = 0
-        for seg in segments_iter:
-            segments.append({
-                "start": round(seg.start, 3),
-                "end": round(seg.end, 3),
-                "text": seg.text.strip(),
-            })
-            batch_count += 1
-            if batch_count % 5 == 0:
-                emit_progress(min(20 + batch_count, 90), "Transcribing")
 
         emit_progress(95, "Done")
 
