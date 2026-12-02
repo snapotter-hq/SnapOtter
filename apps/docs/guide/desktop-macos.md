@@ -53,6 +53,10 @@ SnapOtter excludes its `vm/` folder from Time Machine, so your saved library isn
 
 The virtual machine can reach the internet, which it needs to download AI models. Nothing outside your Mac can reach SnapOtter.
 
+## Updates {#updates}
+
+SnapOtter checks `dl.snapotter.com` for a new version a minute after it starts and then once a day. The request carries no identifier, and it's separate from analytics: turn it off with **Check for Updates Automatically** in the SnapOtter menu, and use **Check for Updates…** whenever you like. When a new version is there, SnapOtter asks before it downloads anything. It checks the download's signature, replaces the app, and restarts. If something is still running, such as a job or an upload, it asks again before the restart.
+
 ## Where things live {#where-things-live}
 
 | What | Where |

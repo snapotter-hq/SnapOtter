@@ -57,6 +57,10 @@ OCR worked on the 16 GB test laptop, where WSL could use 12 GB.
 
 The SnapOtter distribution keeps everything on one virtual disk, `%LOCALAPPDATA%\SnapOtter\wsl\ext4.vhdx`, which grows as you use SnapOtter. SnapOtter marks that disk sparse, so Windows gets space back when files inside it are deleted. WSL only allows that while the disk isn't in use, so if another distribution or Docker Desktop keeps WSL running, it happens the first time WSL is otherwise idle. WSL calls sparse disks experimental.
 
+## Updates {#updates}
+
+SnapOtter checks `dl.snapotter.com` for a new version a minute after it starts and then once a day. The request carries no identifier, and it's separate from analytics: turn it off with **Check for Updates Automatically** in the SnapOtter menu, and use **Check for Updates…** whenever you like. When a new version is there, SnapOtter asks before it downloads anything. It checks the download's signature, runs the installer, and SnapOtter starts again when it's done. If something is still running, such as a job or an upload, it asks again first. Your library stays in the SnapOtter distribution.
+
 ## Where things live {#where-things-live}
 
 | What | Where |
