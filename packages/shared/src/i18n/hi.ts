@@ -6394,6 +6394,35 @@ export const hi: TranslationKeys = {
       window: "विंडो",
       minimize: "छोटा करें",
       zoom: "ज़ूम करें",
+      checkUpdates: "अपडेट के लिए जाँचें…",
+      autoUpdates: "अपडेट अपने आप जाँचें",
+    },
+    update: {
+      downloading: "अपडेट डाउनलोड हो रहा है…",
+      availableTitle: "अपडेट उपलब्ध है",
+      availableBody:
+        "SnapOtter {version} उपलब्ध है। आपके पास {current} है। क्या इसे अभी डाउनलोड करके इंस्टॉल करें? पूरा होने पर SnapOtter फिर से शुरू होगा।",
+      install: "इंस्टॉल करें और फिर से शुरू करें",
+      later: "बाद में",
+      debBody:
+        "SnapOtter {version} उपलब्ध है। आपके पास {current} है। यह कॉपी .deb पैकेज से इंस्टॉल की गई थी, इसलिए नया वर्शन डाउनलोड पेज से लें।",
+      openDownloads: "डाउनलोड पेज खोलें",
+      currentTitle: "आपके पास नवीनतम वर्शन है",
+      currentBody: "SnapOtter {current} सबसे नया वर्शन है।",
+      unavailableTitle: "इस बिल्ड में अपडेट बंद हैं",
+      unavailableBody:
+        "SnapOtter का यह टेस्ट बिल्ड अपडेट इंस्टॉल नहीं कर सकता। नवीनतम वर्शन snapotter.com से लें।",
+      checkFailedTitle: "अपडेट की जाँच नहीं हो सकी",
+      checkFailedBody:
+        "SnapOtter अपडेट सर्वर तक नहीं पहुँच सका। अपना इंटरनेट कनेक्शन जाँचें और बाद में दोबारा कोशिश करें।",
+      failedTitle: "अपडेट इंस्टॉल नहीं हुआ",
+      downloadFailedBody:
+        "अपडेट डाउनलोड या सत्यापित नहीं हो सका। कुछ भी नहीं बदला गया। बाद में दोबारा कोशिश करें।",
+      installFailedBody: "SnapOtter आपके मौजूदा वर्शन के साथ फिर से शुरू होगा।",
+      busyTitle: "SnapOtter अभी भी काम कर रहा है",
+      busyBody:
+        "कुछ अभी भी चल रहा है, जैसे कोई जॉब, अपलोड या डाउनलोड। अभी फिर से शुरू करने पर वह रुक जाएगा। फिर भी फिर से शुरू करें?",
+      restartAnyway: "फिर भी फिर से शुरू करें",
     },
     units: {
       mb: "{n} MB",

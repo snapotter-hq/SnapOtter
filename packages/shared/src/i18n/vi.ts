@@ -6662,6 +6662,35 @@ export const vi: TranslationKeys = {
       window: "Cửa sổ",
       minimize: "Thu nhỏ",
       zoom: "Phóng to/thu nhỏ",
+      checkUpdates: "Kiểm tra bản cập nhật…",
+      autoUpdates: "Tự động kiểm tra bản cập nhật",
+    },
+    update: {
+      downloading: "Đang tải bản cập nhật…",
+      availableTitle: "Có bản cập nhật",
+      availableBody:
+        "Đã có SnapOtter {version}. Bạn đang dùng {current}. Tải xuống và cài đặt ngay? SnapOtter sẽ khởi động lại khi xong.",
+      install: "Cài đặt và khởi động lại",
+      later: "Để sau",
+      debBody:
+        "Đã có SnapOtter {version}. Bạn đang dùng {current}. Bản này được cài từ gói .deb, vì vậy hãy tải phiên bản mới từ trang tải xuống.",
+      openDownloads: "Mở trang tải xuống",
+      currentTitle: "Bạn đang dùng bản mới nhất",
+      currentBody: "SnapOtter {current} là phiên bản mới nhất.",
+      unavailableTitle: "Bản dựng này đã tắt cập nhật",
+      unavailableBody:
+        "Bản dựng thử nghiệm này của SnapOtter không thể cài đặt bản cập nhật. Hãy tải phiên bản mới nhất tại snapotter.com.",
+      checkFailedTitle: "Không thể kiểm tra bản cập nhật",
+      checkFailedBody:
+        "SnapOtter không kết nối được với máy chủ cập nhật. Hãy kiểm tra kết nối Internet rồi thử lại sau.",
+      failedTitle: "Bản cập nhật chưa được cài đặt",
+      downloadFailedBody:
+        "Không thể tải xuống hoặc xác minh bản cập nhật. Chưa có gì thay đổi. Hãy thử lại sau.",
+      installFailedBody: "SnapOtter sẽ khởi động lại với phiên bản bạn đang có.",
+      busyTitle: "SnapOtter vẫn đang làm việc",
+      busyBody:
+        "Vẫn còn tác vụ đang chạy, chẳng hạn một công việc, một lượt tải lên hoặc tải xuống. Khởi động lại bây giờ sẽ dừng nó. Vẫn khởi động lại?",
+      restartAnyway: "Vẫn khởi động lại",
     },
     units: {
       mb: "{n} MB",

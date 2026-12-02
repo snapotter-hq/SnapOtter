@@ -6719,6 +6719,35 @@ export const it: TranslationKeys = {
       window: "Finestra",
       minimize: "Contrai",
       zoom: "Zoom",
+      checkUpdates: "Cerca aggiornamenti…",
+      autoUpdates: "Cerca aggiornamenti automaticamente",
+    },
+    update: {
+      downloading: "Download dell'aggiornamento…",
+      availableTitle: "Aggiornamento disponibile",
+      availableBody:
+        "SnapOtter {version} è disponibile. Hai la versione {current}. Scaricarlo e installarlo ora? SnapOtter si riavvia al termine.",
+      install: "Installa e riavvia",
+      later: "Più tardi",
+      debBody:
+        "SnapOtter {version} è disponibile. Hai la versione {current}. Questa copia è stata installata da un pacchetto .deb, quindi scarica la nuova versione dalla pagina di download.",
+      openDownloads: "Apri la pagina di download",
+      currentTitle: "SnapOtter è aggiornato",
+      currentBody: "SnapOtter {current} è la versione più recente.",
+      unavailableTitle: "Gli aggiornamenti sono disattivati in questa build",
+      unavailableBody:
+        "Questa build di prova di SnapOtter non può installare aggiornamenti. Scarica l'ultima versione da snapotter.com.",
+      checkFailedTitle: "Impossibile cercare aggiornamenti",
+      checkFailedBody:
+        "SnapOtter non è riuscito a raggiungere il server degli aggiornamenti. Controlla la connessione a Internet e riprova più tardi.",
+      failedTitle: "L'aggiornamento non è stato installato",
+      downloadFailedBody:
+        "Non è stato possibile scaricare o verificare l'aggiornamento. Non è stato modificato nulla. Riprova più tardi.",
+      installFailedBody: "SnapOtter si riavvierà con la versione che hai ora.",
+      busyTitle: "SnapOtter sta ancora lavorando",
+      busyBody:
+        "C'è ancora qualcosa in corso, come un'elaborazione, un caricamento o un download. Riavviando ora si interrompe. Riavviare comunque?",
+      restartAnyway: "Riavvia comunque",
     },
     units: {
       mb: "{n} MB",

@@ -34,5 +34,12 @@
     "shortDescription": "File tools that run on your own computer",
     "license": "AGPL-3.0-only",
     "copyright": "SnapOtter"
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "",
+      "requireSignedVersion": true,
+      "windows": { "installMode": "passive" }
+    }
   }
 }

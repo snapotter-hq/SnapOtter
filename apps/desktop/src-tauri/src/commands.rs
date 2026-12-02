@@ -50,6 +50,68 @@ pub struct NativeStrings {
     pub disk_unit_gb: String,
     /// The locale's decimal separator.
     pub decimal_separator: String,
+    pub check_updates: String,
+    pub auto_updates: String,
+    pub update: UpdateStrings,
+}
+
+/// The updater's menu label and dialogs (updater.rs). `{version}` is the new
+/// version, `{current}` the running one.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateStrings {
+    pub downloading: String,
+    pub available_title: String,
+    pub available_body: String,
+    pub install: String,
+    pub later: String,
+    pub deb_body: String,
+    pub open_downloads: String,
+    pub current_title: String,
+    pub current_body: String,
+    pub unavailable_title: String,
+    pub unavailable_body: String,
+    pub check_failed_title: String,
+    pub check_failed_body: String,
+    pub failed_title: String,
+    pub download_failed_body: String,
+    pub install_failed_body: String,
+    pub busy_title: String,
+    pub busy_body: String,
+    pub restart_anyway: String,
+}
+
+impl UpdateStrings {
+    pub fn english() -> Self {
+        Self {
+            downloading: "Downloading Update…".into(),
+            available_title: "Update available".into(),
+            available_body: "SnapOtter {version} is available. You have {current}. Download and install it now? SnapOtter restarts when it's done.".into(),
+            install: "Install and Restart".into(),
+            later: "Later".into(),
+            deb_body: "SnapOtter {version} is available. You have {current}. This copy was installed from a .deb package, so get the new version from the download page.".into(),
+            open_downloads: "Open Download Page".into(),
+            current_title: "You're up to date".into(),
+            current_body: "SnapOtter {current} is the newest version.".into(),
+            unavailable_title: "Updates are off in this build".into(),
+            unavailable_body: "This test build of SnapOtter can't install updates. Get the latest version from snapotter.com.".into(),
+            check_failed_title: "Couldn't check for updates".into(),
+            check_failed_body: "SnapOtter couldn't reach the update server. Check your internet connection and try again later.".into(),
+            failed_title: "The update didn't install".into(),
+            download_failed_body: "The update couldn't be downloaded or verified. Nothing was changed. Try again later.".into(),
+            install_failed_body: "SnapOtter will restart with the version you have now.".into(),
+            busy_title: "SnapOtter is still working".into(),
+            busy_body: "Something is still running, such as a job, an upload or a download. Restarting now stops it. Restart anyway?".into(),
+            restart_anyway: "Restart Anyway".into(),
+        }
+    }
+
+    /// Fills `{version}` and `{current}`.
+    pub fn fill(template: &str, version: &str, current: &str) -> String {
+        template
+            .replace("{version}", version)
+            .replace("{current}", current)
+    }
 }
 
 impl NativeStrings {
@@ -76,6 +138,9 @@ impl NativeStrings {
             disk_warn_body: "Only {free} is left on this disk. SnapOtter stops when less than 2 GB is free, to protect your files.".into(),
             disk_unit_gb: "{n} GB".into(),
             decimal_separator: ".".into(),
+            check_updates: "Check for Updates…".into(),
+            auto_updates: "Check for Updates Automatically".into(),
+            update: UpdateStrings::english(),
         }
     }
 
@@ -251,6 +316,19 @@ mod tests {
     }
 
     #[test]
+    fn update_dialogs_fill_both_versions() {
+        let en = UpdateStrings::english();
+        assert_eq!(
+            UpdateStrings::fill(&en.available_body, "2.4.0", "2.3.0"),
+            "SnapOtter 2.4.0 is available. You have 2.3.0. Download and install it now? SnapOtter restarts when it's done."
+        );
+        assert_eq!(
+            UpdateStrings::fill(&en.current_body, "2.4.0", "2.3.0"),
+            "SnapOtter 2.3.0 is the newest version."
+        );
+    }
+
+    #[test]
     fn free_space_follows_the_locale() {
         let en = NativeStrings::english();
         assert_eq!(en.format_free(1_540_000_000), "1.5 GB");
@@ -329,7 +407,14 @@ mod tests {
             "hideOthers":"ho","showAll":"sa","editMenu":"e","undo":"u","redo":"r",
             "cut":"c","copy":"co","paste":"p","selectAll":"sel","windowMenu":"w",
             "minimize":"m","zoom":"z","diskWarnTitle":"t","diskWarnBody":"b",
-            "diskUnitGb":"{n} GB","decimalSeparator":"."}"#;
+            "diskUnitGb":"{n} GB","decimalSeparator":".",
+            "checkUpdates":"cu","autoUpdates":"au","update":{
+            "downloading":"d","availableTitle":"at","availableBody":"ab","install":"i",
+            "later":"l","debBody":"db","openDownloads":"od","currentTitle":"ct",
+            "currentBody":"cb","unavailableTitle":"ut","unavailableBody":"ub",
+            "checkFailedTitle":"cft","checkFailedBody":"cfb","failedTitle":"ft",
+            "downloadFailedBody":"dfb","installFailedBody":"ifb","busyTitle":"bt",
+            "busyBody":"bb","restartAnyway":"ra"}}"#;
         let n: NativeStrings = serde_json::from_str(json).unwrap();
         assert_eq!(
             (
@@ -338,6 +423,14 @@ mod tests {
                 n.select_all.as_str()
             ),
             ("ho", "e", "sel")
+        );
+        assert_eq!(
+            (
+                n.auto_updates.as_str(),
+                n.update.available_body.as_str(),
+                n.update.restart_anyway.as_str()
+            ),
+            ("au", "ab", "ra")
         );
     }
 }

@@ -6645,6 +6645,35 @@ export const ja: TranslationKeys = {
       window: "ウインドウ",
       minimize: "しまう",
       zoom: "拡大/縮小",
+      checkUpdates: "アップデートを確認…",
+      autoUpdates: "アップデートを自動的に確認",
+    },
+    update: {
+      downloading: "アップデートをダウンロード中…",
+      availableTitle: "アップデートがあります",
+      availableBody:
+        "SnapOtter {version} が利用できます。現在のバージョンは {current} です。今すぐダウンロードしてインストールしますか？完了すると SnapOtter が再起動します。",
+      install: "インストールして再起動",
+      later: "あとで",
+      debBody:
+        "SnapOtter {version} が利用できます。現在のバージョンは {current} です。このコピーは .deb パッケージからインストールされているため、ダウンロードページから新しいバージョンを入手してください。",
+      openDownloads: "ダウンロードページを開く",
+      currentTitle: "最新の状態です",
+      currentBody: "SnapOtter {current} は最新バージョンです。",
+      unavailableTitle: "このビルドではアップデートが無効です",
+      unavailableBody:
+        "この SnapOtter のテストビルドはアップデートをインストールできません。最新バージョンは snapotter.com から入手してください。",
+      checkFailedTitle: "アップデートを確認できませんでした",
+      checkFailedBody:
+        "SnapOtter がアップデートサーバーに接続できませんでした。インターネット接続を確認して、しばらくしてからもう一度お試しください。",
+      failedTitle: "アップデートはインストールされませんでした",
+      downloadFailedBody:
+        "アップデートをダウンロードまたは検証できませんでした。何も変更されていません。しばらくしてからもう一度お試しください。",
+      installFailedBody: "SnapOtter は現在のバージョンのまま再起動します。",
+      busyTitle: "SnapOtter はまだ処理中です",
+      busyBody:
+        "ジョブ、アップロード、ダウンロードなどがまだ実行中です。今再起動すると中断されます。再起動しますか？",
+      restartAnyway: "再起動する",
     },
     units: {
       mb: "{n} MB",

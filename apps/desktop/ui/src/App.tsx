@@ -107,6 +107,9 @@ export function App() {
         diskWarnTitle: t.disk.warnTitle,
         diskWarnBody: t.disk.warnBody,
         ...diskUnitFields(t.units, locale),
+        checkUpdates: t.menu.checkUpdates,
+        autoUpdates: t.menu.autoUpdates,
+        update: t.update,
       })
       .catch(() => undefined);
   }, [t, locale]);

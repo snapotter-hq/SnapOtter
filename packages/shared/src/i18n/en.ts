@@ -6596,6 +6596,35 @@ export const en = {
       window: "Window",
       minimize: "Minimize",
       zoom: "Zoom",
+      checkUpdates: "Check for Updates…",
+      autoUpdates: "Check for Updates Automatically",
+    },
+    update: {
+      downloading: "Downloading Update…",
+      availableTitle: "Update available",
+      availableBody:
+        "SnapOtter {version} is available. You have {current}. Download and install it now? SnapOtter restarts when it's done.",
+      install: "Install and Restart",
+      later: "Later",
+      debBody:
+        "SnapOtter {version} is available. You have {current}. This copy was installed from a .deb package, so get the new version from the download page.",
+      openDownloads: "Open Download Page",
+      currentTitle: "You're up to date",
+      currentBody: "SnapOtter {current} is the newest version.",
+      unavailableTitle: "Updates are off in this build",
+      unavailableBody:
+        "This test build of SnapOtter can't install updates. Get the latest version from snapotter.com.",
+      checkFailedTitle: "Couldn't check for updates",
+      checkFailedBody:
+        "SnapOtter couldn't reach the update server. Check your internet connection and try again later.",
+      failedTitle: "The update didn't install",
+      downloadFailedBody:
+        "The update couldn't be downloaded or verified. Nothing was changed. Try again later.",
+      installFailedBody: "SnapOtter will restart with the version you have now.",
+      busyTitle: "SnapOtter is still working",
+      busyBody:
+        "Something is still running, such as a job, an upload or a download. Restarting now stops it. Restart anyway?",
+      restartAnyway: "Restart Anyway",
     },
     units: {
       mb: "{n} MB",

@@ -32,6 +32,7 @@ use crate::readiness::ReadyProbe;
 use crate::state::{FailedStage, ShellState};
 use crate::supervisor::{self, Command, Hooks, Parts, RemoteSource, Supervisor};
 use crate::token;
+use crate::updater::{self, Updates};
 use crate::webview::{self, is_bundled, DownloadNamer, NavDecision};
 
 /// The bundled page's URL, learned from its first load (it differs per OS).
@@ -154,6 +155,8 @@ pub fn run() {
         }))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
+        // No capability grants its commands: updater.rs drives it from Rust.
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             commands::get_state,
             commands::start_setup,
@@ -260,6 +263,10 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     let backend = backend::create(ctx);
     let source = keys::runtime_source();
     let cfg = config::load_or_create(&layout.shell_config());
+    // On by default, also when shell.json can't be read: an update may be
+    // what fixes it.
+    let check_updates = cfg.as_ref().map(|c| c.check_updates).unwrap_or(true);
+    let install_format = backend.as_ref().ok().and_then(|b| b.install_format());
 
     let state = Arc::new(Mutex::new(ShellState::Checking));
     let session: Arc<Mutex<Option<String>>> = Arc::default();
@@ -270,11 +277,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
             .as_ref()
             .map(|b| b.kind().as_env())
             .unwrap_or("none"),
-        install_format: backend
-            .as_ref()
-            .ok()
-            .and_then(|b| b.install_format())
-            .map(|f| f.as_env()),
+        install_format: install_format.map(|f| f.as_env()),
         runtime_version: source
             .as_ref()
             .map(|s| s.version.clone())
@@ -293,8 +296,9 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         _lock: lock,
     });
 
-    build_window(app, log.clone())?;
+    build_window(app, log.clone(), check_updates)?;
     watch_signals(app.clone());
+    start_updater(app, install_format, check_updates, log.clone())?;
 
     // Fails before the supervisor exists. The page reads this state with
     // get_state when it loads; Retry has nothing to talk to, so quitting
@@ -443,12 +447,18 @@ fn lock_and_open_log(layout: &Layout) -> std::io::Result<Option<(File, ShellLog)
     Ok(Some((lock, ShellLog::open(&layout.shell_log()))))
 }
 
-fn build_window(app: &AppHandle, log: Arc<ShellLog>) -> tauri::Result<()> {
-    let menus = menu::install(app, &NativeStrings::english())?;
+fn build_window(app: &AppHandle, log: Arc<ShellLog>, check_updates: bool) -> tauri::Result<()> {
+    let menus = menu::install(app, &NativeStrings::english(), check_updates)?;
     app.manage(menus);
     app.on_menu_event(|app, event| match event.id().as_ref() {
         "quit" => begin_quit(app),
         "diagnostics" => show_bundled_page(app, Some("diagnostics")),
+        "check_updates" => {
+            if let Some(u) = app.try_state::<Updates>() {
+                u.request(updater::Request::Check { manual: true });
+            }
+        }
+        "auto_updates" => auto_updates_toggled(app),
         _ => {}
     });
 
@@ -563,6 +573,116 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>) -> tauri::Result<()> {
     #[cfg(not(target_os = "linux"))]
     let _ = (window, log_for_drops);
     Ok(())
+}
+
+/// Starts the updater thread (updater.rs) with what it needs from the app.
+fn start_updater(
+    app: &AppHandle,
+    install_format: Option<backend::InstallFormat>,
+    check_updates: bool,
+    log: Arc<ShellLog>,
+) -> std::io::Result<()> {
+    let host = updater::Host {
+        busy: {
+            let app = app.clone();
+            Box::new(move || runtime_busy(&app))
+        },
+        stop_runtime: {
+            let app = app.clone();
+            Box::new(move || stop_for_update(&app))
+        },
+        log,
+    };
+    let updates = updater::start(
+        app.clone(),
+        updater::update_source(),
+        updater::how_to_apply(install_format),
+        check_updates,
+        host,
+    )?;
+    app.manage(updates);
+    Ok(())
+}
+
+/// The menu's "Check for Updates Automatically" was clicked: muda has
+/// already flipped the check mark, so its state is the new setting.
+fn auto_updates_toggled(app: &AppHandle) {
+    let (Some(menus), Some(updates), Some(st)) = (
+        app.try_state::<menu::Menus>(),
+        app.try_state::<Updates>(),
+        app.try_state::<AppState>(),
+    ) else {
+        return;
+    };
+    let Some(on) = menus.auto_updates_checked() else {
+        return;
+    };
+    updates.auto.store(on, Ordering::SeqCst);
+    updates.request(updater::Request::SettingChanged);
+    st.log.line(&format!(
+        "updates: automatic checks turned {}",
+        if on { "on" } else { "off" }
+    ));
+    commands::send(&st, Command::SetUpdateChecks(on));
+}
+
+/// States where the shell is in the middle of something a restart would
+/// cut short, even before the runtime answers activity checks.
+fn state_is_working(s: &ShellState) -> bool {
+    matches!(
+        s,
+        ShellState::PrereqRunning { .. }
+            | ShellState::Downloading { .. }
+            | ShellState::Verifying
+            | ShellState::Unpacking { .. }
+            | ShellState::Starting { .. }
+            | ShellState::Stopping
+    )
+}
+
+/// Whether restarting now would cut something short: the shell's own work,
+/// or a job, upload or bundle install in the runtime (the idle stop's
+/// activity check, idle.rs).
+fn runtime_busy(app: &AppHandle) -> Result<bool, String> {
+    let st = app.state::<AppState>();
+    if state_is_working(&st.state.lock().unwrap()) {
+        return Ok(true);
+    }
+    let token = st.session.lock().unwrap().clone();
+    match (app_port(), token) {
+        (Some(port), Some(token)) => ActivityProbe::new().busy(port, &token),
+        _ => Ok(false),
+    }
+}
+
+/// Stops the runtime the way Quit does, but leaves the process to the
+/// updater (install, then restart). False when a quit already started.
+fn stop_for_update(app: &AppHandle) -> bool {
+    let Some(st) = app.try_state::<AppState>() else {
+        return true;
+    };
+    if st.quitting.swap(true, Ordering::SeqCst) {
+        return false;
+    }
+    st.log.line("stopping the runtime to install an update");
+    let tx = st.tx.lock().unwrap().clone();
+    if !supervisor::request_quit(&tx, &st.cancel, supervisor::QUIT_WAIT) {
+        st.log
+            .line("no clean stop confirmed (the supervisor timed out or never started)");
+    }
+    true
+}
+
+/// Opens one of the shell's own links (the download page) in the browser.
+pub(crate) fn open_link(app: &AppHandle, url: &str) {
+    match url.parse::<Url>() {
+        Ok(u) => open_externally(app, &u),
+        Err(_) => {
+            if let Some(st) = app.try_state::<AppState>() {
+                st.log.line("a link of the shell's own did not parse");
+            }
+        }
+    }
 }
 
 /// wry 0.57's WebView2 arguments (webview2/mod.rs `default_args`), which
@@ -1021,6 +1141,31 @@ mod tests {
         assert_eq!(return_target(&root, Some(1349), &slot), None);
         let slot = Mutex::new(Some("/editor".to_string()));
         assert_eq!(return_target(&root, None, &slot), None, "not Ready");
+    }
+
+    #[test]
+    fn a_restart_for_an_update_asks_first_while_the_shell_is_working() {
+        for s in [
+            ShellState::Downloading {
+                done: 1,
+                total: 2,
+                bytes_per_sec: 3,
+            },
+            ShellState::Verifying,
+            ShellState::Unpacking { done: 1, total: 2 },
+            ShellState::Starting { cold: true },
+            ShellState::Stopping,
+        ] {
+            assert!(state_is_working(&s), "{s:?}");
+        }
+        for s in [
+            ShellState::Ready,
+            ShellState::Paused,
+            ShellState::Checking,
+            ShellState::RebootRequired,
+        ] {
+            assert!(!state_is_working(&s), "{s:?}");
+        }
     }
 
     #[test]

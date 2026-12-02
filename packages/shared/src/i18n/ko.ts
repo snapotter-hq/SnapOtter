@@ -6585,6 +6585,35 @@ export const ko: TranslationKeys = {
       window: "윈도우",
       minimize: "최소화",
       zoom: "확대/축소",
+      checkUpdates: "업데이트 확인…",
+      autoUpdates: "자동으로 업데이트 확인",
+    },
+    update: {
+      downloading: "업데이트 다운로드 중…",
+      availableTitle: "업데이트 가능",
+      availableBody:
+        "SnapOtter {version}을(를) 사용할 수 있습니다. 현재 버전은 {current}입니다. 지금 다운로드하여 설치할까요? 완료되면 SnapOtter가 다시 시작됩니다.",
+      install: "설치 후 다시 시작",
+      later: "나중에",
+      debBody:
+        "SnapOtter {version}을(를) 사용할 수 있습니다. 현재 버전은 {current}입니다. 이 사본은 .deb 패키지로 설치되었으므로 다운로드 페이지에서 새 버전을 받으세요.",
+      openDownloads: "다운로드 페이지 열기",
+      currentTitle: "최신 버전입니다",
+      currentBody: "SnapOtter {current}이(가) 최신 버전입니다.",
+      unavailableTitle: "이 빌드에서는 업데이트가 꺼져 있습니다",
+      unavailableBody:
+        "이 SnapOtter 테스트 빌드는 업데이트를 설치할 수 없습니다. snapotter.com에서 최신 버전을 받으세요.",
+      checkFailedTitle: "업데이트를 확인할 수 없습니다",
+      checkFailedBody:
+        "SnapOtter가 업데이트 서버에 연결하지 못했습니다. 인터넷 연결을 확인한 후 나중에 다시 시도하세요.",
+      failedTitle: "업데이트가 설치되지 않았습니다",
+      downloadFailedBody:
+        "업데이트를 다운로드하거나 확인하지 못했습니다. 변경된 내용은 없습니다. 나중에 다시 시도하세요.",
+      installFailedBody: "SnapOtter가 현재 버전으로 다시 시작됩니다.",
+      busyTitle: "SnapOtter가 아직 작업 중입니다",
+      busyBody:
+        "작업, 업로드, 다운로드 등이 아직 진행 중입니다. 지금 다시 시작하면 중단됩니다. 그래도 다시 시작할까요?",
+      restartAnyway: "그래도 다시 시작",
     },
     units: {
       mb: "{n} MB",

@@ -6267,6 +6267,32 @@ export const zhCN: TranslationKeys = {
       window: "窗口",
       minimize: "最小化",
       zoom: "缩放",
+      checkUpdates: "检查更新…",
+      autoUpdates: "自动检查更新",
+    },
+    update: {
+      downloading: "正在下载更新…",
+      availableTitle: "有可用更新",
+      availableBody:
+        "SnapOtter {version} 已发布。你当前的版本是 {current}。要立即下载并安装吗？完成后 SnapOtter 会重新启动。",
+      install: "安装并重新启动",
+      later: "稍后",
+      debBody:
+        "SnapOtter {version} 已发布。你当前的版本是 {current}。此副本是通过 .deb 软件包安装的，请从下载页面获取新版本。",
+      openDownloads: "打开下载页面",
+      currentTitle: "已是最新版本",
+      currentBody: "SnapOtter {current} 是最新版本。",
+      unavailableTitle: "此版本已关闭更新",
+      unavailableBody: "此 SnapOtter 测试版本无法安装更新。请从 snapotter.com 获取最新版本。",
+      checkFailedTitle: "无法检查更新",
+      checkFailedBody: "SnapOtter 无法连接到更新服务器。请检查网络连接，稍后再试。",
+      failedTitle: "更新未安装",
+      downloadFailedBody: "无法下载或验证更新。没有做任何更改。请稍后再试。",
+      installFailedBody: "SnapOtter 将以你当前的版本重新启动。",
+      busyTitle: "SnapOtter 仍在工作",
+      busyBody:
+        "仍有任务正在进行，例如处理任务、上传或下载。现在重新启动会中断它。仍要重新启动吗？",
+      restartAnyway: "仍然重新启动",
     },
     units: {
       mb: "{n} MB",

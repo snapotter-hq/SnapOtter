@@ -34,8 +34,16 @@ pub struct ShellConfig {
     pub installed_runtime: Option<String>,
     #[serde(default)]
     pub gpu: GpuMode,
+    /// "Check for Updates Automatically" in the app menu (spec 5.2 step 6):
+    /// on unless the user turned it off, and independent of analytics.
+    #[serde(default = "on")]
+    pub check_updates: bool,
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
+}
+
+fn on() -> bool {
+    true
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -55,6 +63,7 @@ impl ShellConfig {
             analytics_first_boot: None,
             installed_runtime: None,
             gpu: GpuMode::Auto,
+            check_updates: true,
             extra: serde_json::Map::new(),
         }
     }
@@ -152,6 +161,24 @@ mod tests {
             serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
         assert_eq!(back["wsl"]["distro"], "SnapOtter");
         assert_eq!(back["pg_port"], 23456);
+    }
+
+    #[test]
+    fn update_checks_are_on_unless_turned_off() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("shell.json");
+        assert!(load_or_create(&path).unwrap().check_updates);
+        // A shell.json from before the setting existed.
+        fs::write(
+            &path,
+            r#"{"schema":1,"instance_id":"3f1c7a52-9a4e-4b8e-8f1d-2c6b9e0a7d41"}"#,
+        )
+        .unwrap();
+        let mut cfg = load_or_create(&path).unwrap();
+        assert!(cfg.check_updates);
+        cfg.check_updates = false;
+        save(&path, &cfg).unwrap();
+        assert!(!load_or_create(&path).unwrap().check_updates);
     }
 
     #[test]

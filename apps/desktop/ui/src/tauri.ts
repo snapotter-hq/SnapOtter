@@ -71,6 +71,32 @@ export interface NativeStrings {
   diskUnitGb: string;
   /** The locale's decimal separator. */
   decimalSeparator: string;
+  checkUpdates: string;
+  autoUpdates: string;
+  /** The updater's dialogs (updater.rs); `{version}` and `{current}` are filled there. */
+  update: DesktopUpdateStrings;
+}
+
+export interface DesktopUpdateStrings {
+  downloading: string;
+  availableTitle: string;
+  availableBody: string;
+  install: string;
+  later: string;
+  debBody: string;
+  openDownloads: string;
+  currentTitle: string;
+  currentBody: string;
+  unavailableTitle: string;
+  unavailableBody: string;
+  checkFailedTitle: string;
+  checkFailedBody: string;
+  failedTitle: string;
+  downloadFailedBody: string;
+  installFailedBody: string;
+  busyTitle: string;
+  busyBody: string;
+  restartAnyway: string;
 }
 
 export const shell = {
