@@ -13,7 +13,7 @@ The setup screen has a **Share anonymous usage and crash reports** checkbox. It 
 
 ### Gatekeeper {#gatekeeper}
 
-The app is signed with an Apple Developer ID and notarized by Apple, so it opens like any other Mac app. macOS may ask you to confirm once that you want to open an app downloaded from the internet. If it says it can't verify the app, the download is probably damaged or altered. Delete it, download it again, and [verify it](#verify).
+The app is signed with an Apple Developer ID and notarized by Apple, so it opens like any other Mac app. The signing identity is "Developer ID Application: CHOCOLATE WAFERS GENERAL TRADING PTE. LTD. (6RJ37RU586)". To check it, run `codesign -dv --verbose=2 /Applications/SnapOtter.app` and read the `Authority` and `TeamIdentifier` lines. macOS may ask you to confirm once that you want to open an app downloaded from the internet. If it says it can't verify the app, the download is probably damaged or altered. Delete it, download it again, and [verify it](#verify).
 
 ### Verify your download {#verify}
 

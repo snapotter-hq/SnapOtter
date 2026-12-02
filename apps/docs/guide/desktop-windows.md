@@ -17,7 +17,7 @@ SnapOtter's desktop app runs the same tools as the Docker image on your own PC, 
 
 ### SmartScreen {#smartscreen}
 
-The installer is signed with Azure Artifact Signing. Windows SmartScreen builds reputation per publisher and per file, so while a new release is young it may still say "Windows protected your PC" or "unrecognized app". If it does, right-click the installer, open **Properties**, and check on the **Digital Signatures** tab that the signature is valid. Then select **More info** and **Run anyway**. To be sure the file is the one we published, [verify the download](#verify) first.
+The installer is signed with Azure Artifact Signing. Windows SmartScreen builds reputation per publisher and per file, so while a new release is young it may still say "Windows protected your PC" or "unrecognized app". If it does, right-click the installer, open **Properties**, and check on the **Digital Signatures** tab that the signature is valid and the signer is CHOCOLATE WAFERS GENERAL TRADING PTE. LTD. Then select **More info** and **Run anyway**. To be sure the file is the one we published, [verify the download](#verify) first.
 
 ### Verify your download {#verify}
 
