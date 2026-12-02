@@ -27,6 +27,7 @@ import {
   settleUnenqueuedAlias,
 } from "../../lib/upload-cleanup.js";
 import { receiveUpload } from "../../lib/upload-stream.js";
+import { noAudioTrackError } from "../../modality/media-input.js";
 import { getAuthUser } from "../../plugins/auth.js";
 import { buildAsyncAcceptedPayload } from "../async-response.js";
 
@@ -58,7 +59,7 @@ registerAiJobHandler("auto-subtitles", async (input, data, ctx) => {
   const info = await probeMedia(videoPath, { signal: ctx.signal });
   const hasAudio = info.streams.some((s) => s.type === "audio");
   if (!hasAudio) {
-    throw new Error("This video has no audio track to transcribe");
+    throw noAudioTrackError();
   }
 
   ctx.report(10, "Extracting audio");
