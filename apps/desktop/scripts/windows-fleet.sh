@@ -68,8 +68,9 @@ ship() {
     cd "$REPO"
     {
       # docker/desktop: build.rs reads release-keys.json and
-      # runtime-hosting.json from there when they exist.
-      git ls-files -co --exclude-standard -- apps/desktop docker/desktop \
+      # runtime-hosting.json from there when they exist. scripts/desktop:
+      # updater.rs include_str!s desktop-release.mjs to pin its URL layout.
+      git ls-files -co --exclude-standard -- apps/desktop docker/desktop scripts/desktop \
         | grep -v -e '/node_modules/' -e '/target/' -e '/dist/'
       # The prebuilt UI: the laptop has no Node, so the Mac builds it.
       if [ -d apps/desktop/ui/dist ]; then find apps/desktop/ui/dist -type f; fi
