@@ -7,6 +7,8 @@
   "nav.product.selfHosted.desc": "Private, on your own infrastructure",
   "nav.product.alternatives.label": "Alternatives",
   "nav.product.alternatives.desc": "vs CloudConvert, TinyPNG, Otter.ai",
+  "nav.product.desktop.label": "Download the app",
+  "nav.product.desktop.desc": "Windows, Mac and Linux, no Docker",
   "nav.enterprise": "Enterprise",
   "nav.pricing": "Pricing",
   "nav.alternatives": "Alternatives",

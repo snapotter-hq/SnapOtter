@@ -7,21 +7,33 @@ SnapOtter's desktop app runs the same tools as the Docker image on your own PC, 
 - Windows 11, or Windows 10 version 2004 (build 19041) or later, on an x64 PC. Windows on Arm isn't supported yet.
 - WSL 2. If it isn't installed, SnapOtter offers to install it for you (see [First run](#first-run)).
 - Hardware virtualization turned on (Intel VT-x or AMD-V). Most PCs have it on already.
-- About 15 GB of free disk space for the first setup: a 2 GB download, the 7 GB it unpacks to, and room to work.
+- About 15 GB of free disk space for the first setup: a 2 GB download, the 7 GB it unpacks to, and 5 GB of room to work.
 - 8 GB of RAM or more. Text recognition (OCR) and the AI tools need WSL to have at least 4.5 GB.
 
 ## Install {#install}
 
-1. Download `SnapOtter-Setup-<version>.exe` and open it. It installs for your user only and doesn't ask for administrator rights.
+1. Download the installer from the [download page](https://snapotter.com/download) (direct link: `https://dl.snapotter.com/latest/SnapOtter-Setup.exe`) and open it. It installs for your user only and doesn't ask for administrator rights.
 2. Open SnapOtter from the Start menu.
 
-### Test builds and SmartScreen {#smartscreen}
+### SmartScreen {#smartscreen}
 
-Test builds aren't code signed yet, so Windows shows "Windows protected your PC" when you open the installer. Select **More info**, then **Run anyway**. Until builds are signed, you approve each download this way.
+The installer is signed with Azure Artifact Signing. Windows SmartScreen builds reputation per publisher and per file, so while a new release is young it may still say "Windows protected your PC" or "unrecognized app". If it does, right-click the installer, open **Properties**, and check on the **Digital Signatures** tab that the signature is valid and the signer is CHOCOLATE WAFERS GENERAL TRADING PTE. LTD. Then select **More info** and **Run anyway**. To be sure the file is the one we published, [verify the download](#verify) first.
+
+### Verify your download {#verify}
+
+Each release has a `SHA256SUMS` file next to the installers. The download page links the versioned installer, whose name matches the checksum file. In PowerShell:
+
+```powershell
+(Get-FileHash .\SnapOtter-Setup-<version>.exe -Algorithm SHA256).Hash
+```
+
+Compare the result with the line for that file in `SHA256SUMS`. The checksum file is also signed with [minisign](https://jedisct1.github.io/minisign/) (`SHA256SUMS.minisig`); the public key is `current` in [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) in the repository.
 
 ## First run {#first-run}
 
 The first launch checks your PC, then downloads SnapOtter's runtime (about 2 GB), checks its signature and checksum, and unpacks it. On our test laptop (an Intel Core i7-8550U with 16 GB of RAM) the whole first run took about 4 minutes on a fast local network. Your download speed sets most of that.
+
+The app checks for new versions. You can turn that off in the SnapOtter menu (see [Updates](#updates)).
 
 The setup screen has a **Share anonymous usage and crash reports** checkbox. It sends no file names, file contents or personal details, and you can change it later in Settings.
 
@@ -61,6 +73,10 @@ The SnapOtter distribution keeps everything on one virtual disk, `%LOCALAPPDATA%
 
 SnapOtter checks `dl.snapotter.com` for a new version a minute after it starts and then once a day. The request carries no identifier, and it's separate from analytics: turn it off with **Check for Updates Automatically** in the SnapOtter menu, and use **Check for Updates…** whenever you like. When a new version is there, SnapOtter asks before it downloads anything. It checks the download's signature, runs the installer, and SnapOtter starts again when it's done. If something is still running, such as a job or an upload, it asks again first. Your library stays in the SnapOtter distribution.
 
+## Low disk space {#low-disk}
+
+SnapOtter checks free space on the drive that holds its data. Below 5 GB it shows a warning. Below 2 GB it stops the runtime before writes start failing, and starts it again once you've freed space and chosen **Try again**.
+
 ## Where things live {#where-things-live}
 
 | What | Where |
@@ -77,7 +93,7 @@ SnapOtter checks `dl.snapotter.com` for a new version a minute after it starts a
 
 ## Troubleshooting {#troubleshooting}
 
-- **"Windows protected your PC"** when you open the installer: see [Test builds and SmartScreen](#smartscreen).
+- **"Windows protected your PC"** when you open the installer: see [SmartScreen](#smartscreen).
 - **"Update Windows to run SnapOtter"**: SnapOtter needs Windows 10 version 2004 (build 19041) or later. Install the latest Windows updates, then open SnapOtter again.
 - **"SnapOtter doesn't run on Windows on Arm yet"**: the app needs an x64 PC. You can still run SnapOtter with [Docker](/guide/getting-started) on another computer.
 - **"Turn on virtualization to run SnapOtter"**: restart into your PC's firmware settings (often F2, F10, Del or Esc right after power on), turn on Intel Virtualization Technology (VT-x), AMD-V or SVM Mode, then open SnapOtter again. If it's already on, open "Turn Windows features on or off" and check Virtual Machine Platform.
