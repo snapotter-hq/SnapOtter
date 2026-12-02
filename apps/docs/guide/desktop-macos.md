@@ -4,21 +4,26 @@ SnapOtter's desktop app runs the same tools as the Docker image on your own Mac,
 
 ## Install {#install}
 
-1. Open `SnapOtter-<version>.dmg` and drag SnapOtter to Applications.
-2. Open SnapOtter. The first launch downloads the runtime, checks its signature and checksum, and unpacks it. On our test Macs that unpacking took 24 seconds on an M2 Max and 39 seconds on an M4 MacBook Air, after the download. Have several GB of free disk space.
+1. Download the disk image from the [download page](https://snapotter.com/download) (direct link: `https://dl.snapotter.com/latest/SnapOtter.dmg`), open it, and drag SnapOtter to Applications.
+2. Open SnapOtter. The first launch downloads the runtime (about 1 GB), checks its signature and checksum, and unpacks it to about 4.5 GB. On our test Macs that unpacking took 24 seconds on an M2 Max and 39 seconds on an M4 MacBook Air, after the download. Have about 11 GB of free disk space.
+
+The app checks for new versions. You can turn that off in Settings.
 
 The setup screen has a **Share anonymous usage and crash reports** checkbox. It sends no file names, file contents or personal details, and you can change it later in Settings.
 
-### Test builds and Gatekeeper {#gatekeeper}
+### Gatekeeper {#gatekeeper}
 
-Test builds are signed ad hoc, not with an Apple Developer ID, so macOS blocks the first launch with a message that it can't verify the app. Until builds are signed with a Developer ID, you approve each download yourself. Either of these works:
+The app is signed with an Apple Developer ID and notarized by Apple, so it opens like any other Mac app. macOS may ask you to confirm once that you want to open an app downloaded from the internet. If it says it can't verify the app, the download is probably damaged or altered. Delete it, download it again, and [verify it](#verify).
 
-- In Finder, right-click SnapOtter in Applications and choose **Open**, then click **Open** in the dialog.
-- Or run this once in Terminal:
+### Verify your download {#verify}
 
-  ```bash
-  xattr -dr com.apple.quarantine /Applications/SnapOtter.app
-  ```
+Each release has a `SHA256SUMS` file next to the installers. Use the versioned link from the download page, so the file name matches the checksum file:
+
+```bash
+shasum -a 256 SnapOtter-<version>.dmg
+```
+
+Compare the result with the line for that file in `SHA256SUMS`. The checksum file is also signed with [minisign](https://jedisct1.github.io/minisign/) (`SHA256SUMS.minisig`); the public key is `current` in [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) in the repository. Notarization is Apple's own check, so the disk image itself has no minisign signature.
 
 ## Startup and shutdown {#startup-and-shutdown}
 
@@ -43,7 +48,7 @@ AI tools run on your Mac's processor. Apple doesn't give virtual machines access
 
 Your files, settings and AI models live in one disk image, `~/Library/Application Support/SnapOtter/vm/data.img`. Finder shows it as 256 GB, but it only takes the space SnapOtter has written. Use Get Info and look at "on disk". After the first start it's about 66 MiB, and installing the OCR models brings it to about 855 MiB. Deleting files in SnapOtter gives the space back to your Mac.
 
-SnapOtter checks your Mac's free space, not the disk image's, because that's the number that runs out.
+SnapOtter checks your Mac's free space, not the disk image's, because that's the number that runs out. Below 5 GB free it shows a warning. Below 2 GB it stops the VM before writes start failing, and starts it again once you've freed space and chosen **Try again**.
 
 ## Backups {#backups}
 
@@ -63,7 +68,7 @@ The virtual machine can reach the internet, which it needs to download AI models
 
 ## Troubleshooting {#troubleshooting}
 
-- **"SnapOtter can't be opened"** on first launch: see [Test builds and Gatekeeper](#gatekeeper).
+- **"SnapOtter can't be opened"** on first launch: see [Gatekeeper](#gatekeeper).
 - **"Port 1349 is in use"**: close the program using it and click **Try again**, or click **Use a different port**. A new port resets preferences the window keeps, such as theme, language, saved signatures and the editor's autosave.
 - **Anything else**: the error card has **Copy diagnostics**, which leaves out your username and home folder, and **Repair runtime**, which downloads the runtime again and keeps your files.
 
