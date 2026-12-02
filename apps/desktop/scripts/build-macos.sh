@@ -6,7 +6,7 @@
 #   build-macos.sh [--fleet] [out dir]
 # Laying out the DMG window drives Finder over AppleScript, which needs the
 # calling terminal's Automation grant for Finder; without it the bundler fails
-# with "AppleEvent timed out (-1712)". CI=true skips the layout.
+# with "AppleEvent timed out (-1712)". CI=true skips the layout; macos-release-sign.sh writes it afterwards (write-dmg-layout.py).
 # macOS ships bash 3.2, so this avoids empty-array expansions under set -u.
 # Checks match on captured output: piping codesign into grep -q under
 # pipefail fails whenever grep exits before codesign finishes writing.
@@ -79,7 +79,8 @@ if [ ! -s "$MNT/.background/dmg-background.tiff" ] || [ ! -d "$MNT/$(basename "$
   exit 1
 fi
 # With CI=true Tauri passes --skip-jenkins, so Finder never writes the window
-# layout and the backdrop file sits unused. Elsewhere the layout must be there.
+# layout and the backdrop file sits unused; macos-release-sign.sh adds it.
+# Elsewhere the layout must be there.
 if [ "${CI:-}" != true ] && [ ! -f "$MNT/.DS_Store" ]; then
   echo "the DMG has no Finder layout, so its backdrop won't show" >&2
   detach
