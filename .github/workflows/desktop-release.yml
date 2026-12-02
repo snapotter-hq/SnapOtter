@@ -447,12 +447,22 @@ jobs:
         id: gate
         env:
           DESKTOP_SIGNING_PRIVATE_KEY: ${{ secrets.DESKTOP_SIGNING_PRIVATE_KEY }}
+          APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
         run: |
           if [ -n "$DESKTOP_SIGNING_PRIVATE_KEY" ]; then
             echo "sign=true" >> "$GITHUB_OUTPUT"
           else
             echo "sign=false" >> "$GITHUB_OUTPUT"
             echo "::notice::minisign signing skipped: DESKTOP_SIGNING_PRIVATE_KEY is not set. latest.json gets no updater entries; production will refuse the upload."
+          fi
+          if [ -z "$APT_GPG_PRIVATE_KEY" ]; then
+            echo "apt=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::apt repository skipped: APT_GPG_PRIVATE_KEY is not set. apt users stay on the previous version (production still publishes)."
+          elif [ -z "$DESKTOP_SIGNING_PRIVATE_KEY" ]; then
+            echo "apt=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::apt repository skipped: the build is not minisign-signed."
+          else
+            echo "apt=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Sign with the release key and verify against the shipped keys
         if: steps.gate.outputs.sign == 'true'
@@ -469,3 +479,18 @@ jobs:
           R2_BUCKET: ${{ vars.R2_BUCKET || 'snapotter-downloads' }}
           KEEP: ${{ inputs.keep }}
         run: bash scripts/desktop/r2-publish.sh dist "$VERSION" "$TARGET" "$KEEP"
+      # Opt-in channel for apt users. The GPG key is separate from the minisign
+      # key; the .deb only goes into the repo from a build the minisign key
+      # signed. Without the GPG key it stays a plain download, which production
+      # allows but warns about.
+      - name: Update the apt repository
+        if: steps.gate.outputs.sign == 'true' && steps.gate.outputs.apt == 'true'
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET || 'snapotter-downloads' }}
+          APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+          APT_GPG_PASSPHRASE: ${{ secrets.APT_GPG_PASSPHRASE }}
+          KEEP: ${{ inputs.keep }}
+        run: bash scripts/desktop/apt-repo.sh dist "$VERSION" "$TARGET" "$KEEP"
