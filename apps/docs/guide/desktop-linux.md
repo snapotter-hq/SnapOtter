@@ -4,13 +4,32 @@ SnapOtter's desktop app runs the same tools as the Docker image on your own comp
 
 ## Install {#install}
 
-There are two downloads, and they're the same app.
+There are three ways to install, and they're the same app.
 
 - **`.deb` (recommended)** for Ubuntu, Debian and their relatives:
 
   ```bash
   sudo apt install ./snapotter_<version>_amd64.deb
   ```
+
+- **apt repository** if you want `apt upgrade` to keep SnapOtter current. It's opt-in: installing the `.deb` doesn't add it. On Ubuntu 24.04, Debian 12 and later:
+
+  ```bash
+  sudo install -d -m 0755 /etc/apt/keyrings
+  sudo curl -fsSL https://dl.snapotter.com/apt/snapotter.asc -o /etc/apt/keyrings/snapotter.asc
+  sudo tee /etc/apt/sources.list.d/snapotter.sources >/dev/null <<'EOF'
+  Types: deb
+  URIs: https://dl.snapotter.com/apt
+  Suites: stable
+  Components: main
+  Architectures: amd64
+  Signed-By: /etc/apt/keyrings/snapotter.asc
+  EOF
+  sudo apt update
+  sudo apt install snapotter
+  ```
+
+  The key only vouches for this repository, because `Signed-By` ties it to this one source. To stop using the repository, delete `/etc/apt/sources.list.d/snapotter.sources` and `/etc/apt/keyrings/snapotter.asc`.
 
 - **AppImage** for other distributions. Make it executable and run it:
 
