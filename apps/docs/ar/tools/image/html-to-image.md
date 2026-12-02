@@ -1,8 +1,8 @@
 ---
 description: "التقاط صفحات الويب أو مقتطفات HTML كصور عالية الجودة مع محاكاة الأجهزة."
-i18n_source_hash: 307493f63631
+i18n_source_hash: b78d5861af70
 i18n_provenance: machine
-i18n_output_hash: ebfe4b36eaff
+i18n_output_hash: 4b98a3cb7a22
 i18n_hash_version: 2
 ---
 
@@ -87,7 +87,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/html-to-image \
 
 تابع `progressUrl` (Server-Sent Events) حتى تكتمل المهمة. يحمل حدث الاكتمال كائن النتيجة نفسه الموجود في استجابة `200`. يمكنك إلغاء المهمة باستخدام `POST /api/v1/jobs/{jobId}/cancel`.
 
-::: warning تغيّر بعد 2.3.0
+::: warning تغيّر في 2.4.0
 حتى الإصدار 2.3.0 كانت نقطة النهاية هذه تُبقي الطلب مفتوحًا دائمًا حتى ينتهي الالتقاط ثم تردّ بالرمز `200`. السكربتات التي تعالج `200` فقط ينبغي أن تعالج `202` أيضًا.
 :::
 

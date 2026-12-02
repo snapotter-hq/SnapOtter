@@ -1,8 +1,8 @@
 ---
 description: "기기 에뮬레이션으로 웹페이지 또는 HTML 스니펫을 고품질 이미지로 캡처합니다."
-i18n_source_hash: 307493f63631
+i18n_source_hash: b78d5861af70
 i18n_provenance: machine
-i18n_output_hash: a4cedf2f4620
+i18n_output_hash: 89d88a075a30
 i18n_hash_version: 2
 ---
 
@@ -87,7 +87,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/html-to-image \
 
 작업이 완료될 때까지 `progressUrl`(Server-Sent Events)를 따라가세요. 완료 이벤트에는 `200` 응답과 동일한 결과 객체가 담겨 있습니다. 작업은 `POST /api/v1/jobs/{jobId}/cancel`으로 취소할 수 있습니다.
 
-::: warning 2.3.0 이후 변경됨
+::: warning 2.4.0에서 변경됨
 2.3.0까지 이 엔드포인트는 캡처가 끝날 때까지 요청을 계속 열어 둔 채 `200`을 반환했습니다. `200`만 처리하는 스크립트는 `202`도 처리해야 합니다.
 :::
 

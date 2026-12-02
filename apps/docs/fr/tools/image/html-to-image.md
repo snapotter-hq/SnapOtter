@@ -1,8 +1,8 @@
 ---
 description: "Capturez des pages web ou des extraits HTML en images haute qualité avec émulation d'appareil."
-i18n_source_hash: 307493f63631
+i18n_source_hash: b78d5861af70
 i18n_provenance: machine
-i18n_output_hash: 285dc49086f4
+i18n_output_hash: 517fcd1f595e
 i18n_hash_version: 2
 ---
 
@@ -87,7 +87,7 @@ La capture s'exécute comme une tâche en file d'attente. Une capture qui se ter
 
 Suivez `progressUrl` (Server-Sent Events) jusqu'à la fin de la tâche. L'événement de fin contient le même objet de résultat que la réponse `200`. Vous pouvez annuler la tâche avec `POST /api/v1/jobs/{jobId}/cancel`.
 
-::: warning Modifié après la 2.3.0
+::: warning Modifié dans la 2.4.0
 Jusqu'à la 2.3.0, ce point de terminaison gardait toujours la requête ouverte jusqu'à la fin de la capture et répondait `200`. Les scripts qui ne gèrent que `200` doivent aussi gérer `202`.
 :::
 

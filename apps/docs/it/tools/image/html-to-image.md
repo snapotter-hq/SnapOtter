@@ -1,8 +1,8 @@
 ---
 description: "Cattura pagine web o snippet HTML come immagini di alta qualità con emulazione dei dispositivi."
-i18n_source_hash: 307493f63631
+i18n_source_hash: b78d5861af70
 i18n_provenance: machine
-i18n_output_hash: 5088dc063770
+i18n_output_hash: aa538dadf05b
 i18n_hash_version: 2
 ---
 
@@ -87,7 +87,7 @@ La cattura viene eseguita come job in coda. Una cattura che termina entro la fin
 
 Segui `progressUrl` (Server-Sent Events) finché il job non termina. L'evento di completamento contiene lo stesso oggetto risultato della risposta `200`. Puoi annullare il job con `POST /api/v1/jobs/{jobId}/cancel`.
 
-::: warning Modificato dopo la 2.3.0
+::: warning Modificato nella 2.4.0
 Fino alla 2.3.0 questo endpoint teneva sempre aperta la richiesta fino al termine della cattura e rispondeva `200`. Gli script che gestiscono solo `200` dovrebbero gestire anche `202`.
 :::
 
