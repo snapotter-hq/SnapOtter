@@ -133,6 +133,12 @@ describe("sign-release.sh", () => {
       );
     }
     expect(existsSync(path.join(dir, `${files.macos}.sig`))).toBe(false);
+    // The updater runs with requireSignedVersion: each bundle's signature
+    // names the release version in its (signed) trusted comment.
+    for (const name of [files.windows, files.appimage, files.deb, files.macosUpdater]) {
+      const minisig = readFileSync(path.join(dir, `${name}.minisig`), "utf8");
+      expect(minisig, name).toMatch(new RegExp(`^trusted comment: .*\tversion:${VERSION}$`, "m"));
+    }
     const latest = JSON.parse(readFileSync(path.join(dir, "latest.json"), "utf8"));
     expect(latest.platforms["windows-x86_64"].signature).toBe(
       readFileSync(path.join(dir, `${files.windows}.sig`), "utf8").trim(),
