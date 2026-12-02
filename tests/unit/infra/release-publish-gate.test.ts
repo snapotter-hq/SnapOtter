@@ -152,6 +152,19 @@ describe("desktop runtime publish gate", () => {
     }
   });
 
+  it("uploads to R2 with the bucket credentials and no Hugging Face token", () => {
+    const upload = (runtime.jobs.publish.steps ?? []).find((step) =>
+      /upload-runtime\.py/.test(step.run ?? ""),
+    );
+    expect(Object.keys(upload?.env ?? {}).sort()).toEqual([
+      "R2_ACCESS_KEY_ID",
+      "R2_ACCOUNT_ID",
+      "R2_BUCKET",
+      "R2_SECRET_ACCESS_KEY",
+    ]);
+    expect(JSON.stringify(runtime)).not.toMatch(/HF_TOKEN|huggingface/i);
+  });
+
   it("signs with the lockfile's signer and verifies against the shipped keys before uploading", () => {
     const steps = runtime.jobs.publish.steps ?? [];
     const index = (pattern: RegExp) => steps.findIndex((step) => pattern.test(step.run ?? ""));

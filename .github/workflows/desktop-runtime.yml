@@ -5,8 +5,8 @@ name: Desktop Runtime
 # artifact read-only, signs with a throwaway key, and keeps the results as
 # workflow artifacts. With publish on, the publish job waits for the
 # publish-images approval, signs the manifest with the release key, verifies
-# it against the keys the shells embed, and uploads that version to Hugging
-# Face. AGENTS.md: dispatching with publish on needs the owner's yes for the
+# it against the keys the shells embed, and uploads that version to the
+# Cloudflare R2 bucket behind dl.snapotter.com (runtime/<version>/). AGENTS.md: dispatching with publish on needs the owner's yes for the
 # named version.
 
 on:
@@ -150,7 +150,7 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
-  # The only job that holds the release key or the Hugging Face token.
+  # The only job that holds the release key or the R2 credentials.
   # tests/unit/infra/release-publish-gate.test.ts pins its gate.
   publish:
     name: Sign and upload (owner approval)
@@ -200,13 +200,10 @@ jobs:
             node scripts/desktop/verify-runtime.mjs --base dist --runtime-version "$RUNTIME_VERSION" \
               --pubkey "$current" --pubkey "$next" --platform "$platform"
           done
-      - name: Install the hash-locked Hugging Face client
-        run: |
-          python -m venv /tmp/hf-release-venv
-          /tmp/hf-release-venv/bin/python -m pip install \
-            --disable-pip-version-check --require-hashes --no-deps --only-binary=:all: \
-            --requirement docker/hf-release-requirements.txt
       - name: Upload, refusing to replace an existing version
         env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-        run: /tmp/hf-release-venv/bin/python -I docker/desktop/upload-runtime.py "dist/${RUNTIME_VERSION}"
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET || 'snapotter-downloads' }}
+        run: python3 -I docker/desktop/upload-runtime.py "dist/${RUNTIME_VERSION}"

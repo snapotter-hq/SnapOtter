@@ -114,8 +114,9 @@ def main():
     if listing not in ("0", "None"):
         sys.exit(f"{rv} already exists under {vdir}/; bump the revision instead")
 
-    # Artifacts first, the manifest last: it is what a shell fetches first.
-    for name in sorted(files, key=lambda n: n in SIGNED):
+    # Artifacts first, then the signature, the manifest last: it is what a
+    # shell fetches first.
+    for name in [*files[len(SIGNED):], MANIFEST + ".sig", MANIFEST]:
         content_type = CONTENT_TYPES.get(Path(name).suffix, "application/octet-stream")
         subprocess.run(
             [aws, "s3", "cp", *endpoint, "--only-show-errors", "--content-type", content_type,
