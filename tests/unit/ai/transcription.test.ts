@@ -345,4 +345,60 @@ print("COMPUTE_TYPE_OK")
     expect(res.status, res.stderr).toBe(0);
     expect(res.stdout).toContain("COMPUTE_TYPE_OK");
   });
+
+  it("retries on the CPU after a CUDA out-of-memory error and nowhere else", () => {
+    const script = `
+import importlib.util, os, sys, types
+
+py_dir = ${JSON.stringify(pyDir)}
+sys.path.insert(0, py_dir)
+gpu_mod = types.ModuleType("gpu")
+gpu_mod.ctranslate2_gpu_available = lambda: True
+sys.modules["gpu"] = gpu_mod
+spec = importlib.util.spec_from_file_location("transcribe_mod", os.path.join(py_dir, "transcribe.py"))
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+
+def runner(cuda_error):
+    calls = []
+    def run(device, compute_type):
+        calls.append((device, compute_type))
+        if device == "cuda" and cuda_error:
+            raise cuda_error
+        return "segments-on-" + device
+    return run, calls
+
+# The allocator and cuBLAS failures CTranslate2 raises on a full card.
+for err in (RuntimeError("CUDA failed with error out of memory"),
+            RuntimeError("cuBLAS failed with status CUBLAS_STATUS_ALLOC_FAILED")):
+    run, calls = runner(err)
+    assert mod.run_with_cpu_fallback(run, "cuda", "float16", "int8") == "segments-on-cpu"
+    assert calls == [("cuda", "float16"), ("cpu", "int8")], calls
+
+# Success on the GPU runs once.
+run, calls = runner(None)
+assert mod.run_with_cpu_fallback(run, "cuda", "float16", "int8") == "segments-on-cuda"
+assert calls == [("cuda", "float16")]
+
+# Any other GPU error, or an OOM already on the CPU, is not retried.
+for device, err in (("cuda", RuntimeError("Unsupported model binary version")),
+                    ("cpu", RuntimeError("out of memory"))):
+    def run(d, c, err=err):
+        raise err
+    try:
+        mod.run_with_cpu_fallback(run, device, "int8", "int8")
+    except RuntimeError as e:
+        assert e is err
+    else:
+        raise AssertionError("expected the error to propagate")
+print("CPU_FALLBACK_OK")
+`;
+    const res = spawnSync(pythonBin as string, ["-c", script], {
+      encoding: "utf8",
+      timeout: 15_000,
+    });
+    expect(res.status, res.stderr).toBe(0);
+    expect(res.stdout).toContain("CPU_FALLBACK_OK");
+    expect(res.stderr).toContain("retrying on the CPU");
+  });
 });
