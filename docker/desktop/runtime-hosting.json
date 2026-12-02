@@ -1,5 +1,3 @@
 {
-  "repo": "deepsafe/snapotter-desktop-runtime",
-  "repoType": "model",
-  "revision": "main"
+  "baseUrl": "https://dl.snapotter.com/runtime"
 }

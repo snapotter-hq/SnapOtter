@@ -116,7 +116,7 @@ mod tests {
         match runtime_source() {
             Ok(src) => {
                 assert!(!src.allow_http);
-                assert!(src.base.starts_with("https://huggingface.co/"));
+                assert!(src.base.starts_with("https://dl.snapotter.com/runtime"));
                 // A dev build may have the hosting file without release-keys.json;
                 // build.rs only bakes a complete pair, or nothing.
                 assert!(src.pubkeys.is_empty() || src.pubkeys.len() == 2);

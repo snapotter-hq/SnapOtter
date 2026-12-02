@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
-"""Uploads one verified desktop runtime version to Hugging Face.
+"""Uploads one verified desktop runtime version to the R2 bucket behind dl.snapotter.com.
 
 Owner-gated: only desktop-runtime.yml's publish job runs it, after the
-publish-images approval and the release-key signature. It uploads the manifest,
-its signature and the artifacts the manifest lists, nothing else, in one
-commit on top of the revision it checked, and refuses to touch a version that
-already exists (bump the revision instead).
+publish-images approval and the release-key signature. It uploads the artifacts
+the manifest lists, then the manifest signature, then the manifest, nothing
+else, so a reader who can fetch the manifest can fetch everything it names. It
+refuses to touch a version that already exists (bump the revision instead).
+Objects land under the path of runtime-hosting.json's baseUrl, as
+<prefix>/<runtime version>/<file>, and are immutable.
+
+R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_BUCKET come from
+the environment; the keys reach the aws CLI as AWS_* variables, never argv.
+AWS names the CLI to run (tests pass a stub).
 
 Usage: upload-runtime.py <dir named after its runtime version>
        upload-runtime.py --check-only <dir>   validate the upload set, no network
@@ -13,10 +19,15 @@ Usage: upload-runtime.py <dir named after its runtime version>
 import hashlib
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
-SIGNED = ["runtime-manifest.json", "runtime-manifest.json.sig"]
+MANIFEST = "runtime-manifest.json"
+SIGNED = [MANIFEST, MANIFEST + ".sig"]
+IMMUTABLE = "public, max-age=31536000, immutable"
+CONTENT_TYPES = {".json": "application/json", ".zst": "application/zstd"}
 
 
 def sha256(path):
@@ -49,6 +60,16 @@ def upload_set(directory):
     return rv, files
 
 
+def key_prefix():
+    """The bucket path the shells download from, taken from the one hosting file."""
+    hosting = json.loads((Path(__file__).resolve().parent / "runtime-hosting.json").read_text())
+    url = urlsplit(hosting["baseUrl"])
+    prefix = url.path.strip("/")
+    if url.scheme != "https" or not prefix or ".." in prefix.split("/"):
+        sys.exit("runtime-hosting.json baseUrl needs an https URL with a path prefix")
+    return prefix
+
+
 def main():
     args = sys.argv[1:]
     check_only = args[:1] == ["--check-only"]
@@ -63,33 +84,47 @@ def main():
         print(f"  {name}")
     if check_only:
         return
-    from huggingface_hub import CommitOperationAdd, HfApi
-
-    hosting = json.loads((Path(__file__).resolve().parent / "runtime-hosting.json").read_text())
-    repo, repo_type, branch = hosting["repo"], hosting["repoType"], hosting["revision"]
-    api = HfApi(token=os.environ["HF_TOKEN"])
-    head = api.repo_info(repo, repo_type=repo_type, revision=branch).sha
-    if not isinstance(head, str) or len(head) != 40:
-        sys.exit("the Hugging Face repo did not resolve to an immutable revision")
-    existing = api.list_repo_files(repo, repo_type=repo_type, revision=head)
-    if any(path.startswith(f"{rv}/") for path in existing):
-        sys.exit(f"{rv} already exists on {repo}; bump the revision instead")
-    operations = [
-        CommitOperationAdd(path_in_repo=f"{rv}/{name}", path_or_fileobj=str(directory / name))
-        for name in files
+    missing = [
+        v
+        for v in ("R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET")
+        if not os.environ.get(v)
     ]
-    # parent_commit makes the commit fail if anything landed after the
-    # existence check, so two runs can't both add the same version.
-    info = api.create_commit(
-        repo,
-        repo_type=repo_type,
-        revision=branch,
-        operations=operations,
-        commit_message=f"Desktop runtime {rv}",
-        parent_commit=head,
-    )
-    print(f"uploaded {rv} to {repo}: {info.oid}")
+    if missing:
+        sys.exit(f"{missing[0]} is not set")
+    prefix = key_prefix()
+    env = {
+        **os.environ,
+        "AWS_ACCESS_KEY_ID": os.environ["R2_ACCESS_KEY_ID"],
+        "AWS_SECRET_ACCESS_KEY": os.environ["R2_SECRET_ACCESS_KEY"],
+        "AWS_DEFAULT_REGION": "auto",
+        # R2 rejects the CRC checksums newer aws CLIs send by default.
+        "AWS_REQUEST_CHECKSUM_CALCULATION": "when_required",
+        "AWS_RESPONSE_CHECKSUM_VALIDATION": "when_required",
+    }
+    aws = os.environ.get("AWS", "aws")
+    endpoint = ["--endpoint-url", f"https://{os.environ['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com"]
+    bucket = os.environ["R2_BUCKET"]
+    vdir = f"{prefix}/{rv}"
 
+    listing = subprocess.run(
+        [aws, "s3api", "list-objects-v2", *endpoint, "--bucket", bucket, "--prefix", f"{vdir}/",
+         "--max-keys", "1", "--query", "KeyCount", "--output", "text"],
+        env=env, capture_output=True, text=True, check=True,
+    ).stdout.strip()
+    if listing not in ("0", "None"):
+        sys.exit(f"{rv} already exists under {vdir}/; bump the revision instead")
+
+    # Artifacts first, then the signature, the manifest last: it is what a
+    # shell fetches first.
+    for name in [*files[len(SIGNED):], MANIFEST + ".sig", MANIFEST]:
+        content_type = CONTENT_TYPES.get(Path(name).suffix, "application/octet-stream")
+        subprocess.run(
+            [aws, "s3", "cp", *endpoint, "--only-show-errors", "--content-type", content_type,
+             "--cache-control", IMMUTABLE, str(directory / name), f"s3://{bucket}/{vdir}/{name}"],
+            env=env, check=True,
+        )
+        print(f"uploaded {vdir}/{name}")
+    print(f"uploaded {rv} to {bucket}")
 
 if __name__ == "__main__":
     main()
