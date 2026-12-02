@@ -231,7 +231,11 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     layout.ensure()?;
     // A .deb and an AppImage share this root. The single-instance plugin
     // covers one identifier on one session bus; this lock covers the rest.
-    let Some((lock, log)) = lock_and_open_log(&layout)? else {
+    // A relaunch the shell started itself (relaunch()) waits for the old
+    // process to let go of the lock; any other launch gives way at once,
+    // after the single-instance plugin has focused the running window.
+    let lock_wait = lock_wait_for(&std::env::args().collect::<Vec<_>>());
+    let Some((lock, log)) = lock_and_open_log(&layout, lock_wait, &mut std::thread::sleep)? else {
         eprintln!("another SnapOtter is already running on this root");
         app.exit(0);
         return Ok(());
@@ -436,15 +440,80 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+/// The argument relaunch() adds, so the new process knows the old one may
+/// still hold the root's lock for a moment.
+pub(crate) const RELAUNCH_ARG: &str = "--relaunched";
+
+/// How long a relaunched shell waits for the old one's lock, and how often
+/// it tries. The old process exits right after starting the new one, so
+/// this only has to outlast a slow exit.
+pub(crate) const RELAUNCH_LOCK_WAIT: Duration = Duration::from_secs(15);
+const LOCK_POLL: Duration = Duration::from_millis(100);
+
+/// RELAUNCH_LOCK_WAIT for a relaunch, zero for every other launch.
+fn lock_wait_for(args: &[String]) -> Duration {
+    if args.iter().skip(1).any(|a| a == RELAUNCH_ARG) {
+        RELAUNCH_LOCK_WAIT
+    } else {
+        Duration::ZERO
+    }
+}
+
+/// The relaunch's arguments: this process's, plus RELAUNCH_ARG once.
+fn relaunch_args(args: &[std::ffi::OsString]) -> Vec<std::ffi::OsString> {
+    let mut out = args.to_vec();
+    if !out.iter().skip(1).any(|a| a == RELAUNCH_ARG) {
+        out.push(RELAUNCH_ARG.into());
+    }
+    out
+}
+
+/// Calls `attempt` until it succeeds, sleeping `poll` between tries, and
+/// gives up once the sleeps add up to `wait` (one try when `wait` is zero).
+fn retry_for<T>(
+    wait: Duration,
+    poll: Duration,
+    sleep: &mut dyn FnMut(Duration),
+    mut attempt: impl FnMut() -> Option<T>,
+) -> Option<T> {
+    let mut slept = Duration::ZERO;
+    loop {
+        if let Some(v) = attempt() {
+            return Some(v);
+        }
+        if slept >= wait {
+            return None;
+        }
+        let step = poll.min(wait - slept);
+        sleep(step);
+        slept += step;
+    }
+}
+
 /// Takes the root's lock, then opens (and rotates) the shell log. None when
-/// another shell holds the lock: rotating first would move the running
-/// shell's log out from under it.
-fn lock_and_open_log(layout: &Layout) -> std::io::Result<Option<(File, ShellLog)>> {
+/// another shell still holds the lock after `wait`: rotating first would move
+/// the running shell's log out from under it.
+fn lock_and_open_log(
+    layout: &Layout,
+    wait: Duration,
+    sleep: &mut dyn FnMut(Duration),
+) -> std::io::Result<Option<(File, ShellLog)>> {
     let lock = File::create(layout.shell_lock())?;
-    if lock.try_lock().is_err() {
+    if retry_for(wait, LOCK_POLL, sleep, || lock.try_lock().ok()).is_none() {
         return Ok(None);
     }
     Ok(Some((lock, ShellLog::open(&layout.shell_log()))))
+}
+
+/// Restarts the shell (after an update) with RELAUNCH_ARG, so the new
+/// process waits for this one's root lock instead of exiting. Releases the
+/// single-instance lock first (cleanup_before_exit), as Tauri's own restart
+/// does, so the new process doesn't hand over to this one.
+pub(crate) fn relaunch(app: &AppHandle) -> ! {
+    let mut env = app.env();
+    env.args_os = relaunch_args(&env.args_os);
+    app.cleanup_before_exit();
+    tauri::process::restart(&env)
 }
 
 fn build_window(app: &AppHandle, log: Arc<ShellLog>, check_updates: bool) -> tauri::Result<()> {
@@ -1180,13 +1249,119 @@ mod tests {
         assert_eq!(port.load(Ordering::SeqCst), 0);
     }
     #[test]
+    fn only_a_relaunch_waits_for_the_lock() {
+        let args = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        assert_eq!(
+            lock_wait_for(&args(&["snapotter", RELAUNCH_ARG])),
+            RELAUNCH_LOCK_WAIT
+        );
+        // A double launch gives way at once (the running window gets focus).
+        assert_eq!(lock_wait_for(&args(&["snapotter"])), Duration::ZERO);
+        assert_eq!(
+            lock_wait_for(&args(&["snapotter", "--resume-setup"])),
+            Duration::ZERO
+        );
+        assert_eq!(lock_wait_for(&args(&[RELAUNCH_ARG])), Duration::ZERO);
+    }
+
+    #[test]
+    fn a_relaunch_adds_its_marker_once_and_keeps_the_rest() {
+        let os = |v: &[&str]| v.iter().map(std::ffi::OsString::from).collect::<Vec<_>>();
+        assert_eq!(
+            relaunch_args(&os(&["snapotter", "--resume-setup"])),
+            os(&["snapotter", "--resume-setup", RELAUNCH_ARG])
+        );
+        let again = relaunch_args(&os(&["snapotter", RELAUNCH_ARG]));
+        assert_eq!(again, os(&["snapotter", RELAUNCH_ARG]));
+    }
+
+    #[test]
+    fn retry_stops_at_the_first_success_or_when_the_wait_is_used_up() {
+        let poll = Duration::from_millis(100);
+        let mut slept = Vec::new();
+        let mut tries = 0;
+        let got = retry_for(
+            Duration::from_secs(15),
+            poll,
+            &mut |d| slept.push(d),
+            || {
+                tries += 1;
+                (tries == 4).then_some("locked")
+            },
+        );
+        assert_eq!(got, Some("locked"));
+        assert_eq!(slept, vec![poll; 3]);
+
+        let mut slept = Vec::new();
+        let mut tries = 0;
+        let got: Option<()> = retry_for(
+            Duration::from_millis(250),
+            poll,
+            &mut |d| slept.push(d),
+            || {
+                tries += 1;
+                None
+            },
+        );
+        assert_eq!(got, None);
+        // 100 + 100 + 50: never past the wait, with a last try at the end.
+        assert_eq!(slept.iter().sum::<Duration>(), Duration::from_millis(250));
+        assert_eq!(tries, 4);
+
+        let mut slept = Vec::new();
+        let got: Option<()> = retry_for(Duration::ZERO, poll, &mut |d| slept.push(d), || None);
+        assert_eq!(got, None);
+        assert!(slept.is_empty(), "no wait means one try and no sleep");
+    }
+
+    #[test]
+    fn a_relaunch_gets_the_lock_once_the_old_shell_lets_go() {
+        let dir = tempfile::tempdir().unwrap();
+        let layout = Layout::new(dir.path().to_path_buf());
+        layout.ensure().unwrap();
+        let (old, _log) = lock_and_open_log(&layout, Duration::ZERO, &mut |_| {})
+            .unwrap()
+            .unwrap();
+        let mut old = Some(old);
+        let mut sleeps = 0;
+        // The old shell exits during the new one's second wait.
+        let got = lock_and_open_log(&layout, RELAUNCH_LOCK_WAIT, &mut |_| {
+            sleeps += 1;
+            if sleeps == 2 {
+                old.take();
+            }
+        })
+        .unwrap();
+        assert!(got.is_some());
+        assert_eq!(sleeps, 2);
+    }
+
+    #[test]
+    fn a_relaunch_gives_up_when_the_old_shell_never_exits() {
+        let dir = tempfile::tempdir().unwrap();
+        let layout = Layout::new(dir.path().to_path_buf());
+        layout.ensure().unwrap();
+        let (_old, _log) = lock_and_open_log(&layout, Duration::ZERO, &mut |_| {})
+            .unwrap()
+            .unwrap();
+        let mut waited = Duration::ZERO;
+        let got = lock_and_open_log(&layout, RELAUNCH_LOCK_WAIT, &mut |d| waited += d).unwrap();
+        assert!(got.is_none());
+        assert_eq!(waited, RELAUNCH_LOCK_WAIT);
+    }
+
+    #[test]
     fn a_second_shell_leaves_the_running_one_s_log_alone() {
         let dir = tempfile::tempdir().unwrap();
         let layout = Layout::new(dir.path().to_path_buf());
         layout.ensure().unwrap();
-        let (_lock, log) = lock_and_open_log(&layout).unwrap().unwrap();
+        let (_lock, log) = lock_and_open_log(&layout, Duration::ZERO, &mut |_| {})
+            .unwrap()
+            .unwrap();
         log.line("first shell");
-        assert!(lock_and_open_log(&layout).unwrap().is_none());
+        assert!(lock_and_open_log(&layout, Duration::ZERO, &mut |_| {})
+            .unwrap()
+            .is_none());
         let rotated = layout.shell_log().with_extension("log.1");
         assert!(!rotated.exists());
         assert!(std::fs::read_to_string(layout.shell_log())

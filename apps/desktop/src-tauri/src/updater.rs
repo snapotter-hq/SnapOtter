@@ -502,7 +502,8 @@ impl Worker {
             return;
         }
         // Windows: install() starts the installer and exits this process;
-        // the installer restarts the app.
+        // the installer restarts the app once this process is gone, so that
+        // relaunch can't race the root lock.
         match update.install(&bytes) {
             Ok(()) => self.log(&format!(
                 "updates: installed {}, restarting",
@@ -519,7 +520,7 @@ impl Worker {
                 );
             }
         }
-        self.app.restart();
+        crate::app::relaunch(&self.app);
     }
 }
 
