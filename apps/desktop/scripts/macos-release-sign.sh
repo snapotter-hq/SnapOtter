@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Signs the built SnapOtter.app inside out, puts it back into the .dmg that
-# build-macos.sh made (keeping Tauri's Finder layout), signs the .dmg, and
+# build-macos.sh made (keeping Tauri's Finder layout, or writing one when a CI build skipped it), signs the .dmg, and
 # makes the updater's .app.tar.gz (spec 3.3).
 #   macos-release-sign.sh <SnapOtter.app> <built .dmg> <out dir>
 #
@@ -120,6 +120,13 @@ hdiutil attach -nobrowse -noautoopen -mountpoint "$MNT" "$WORK/rw.dmg" > /dev/nu
 [ -d "$MNT/$(basename "$APP")" ] || { echo "the dmg has no $(basename "$APP")" >&2; exit 1; }
 rm -rf "${MNT:?}/$(basename "$APP")"
 ditto "$APP" "$MNT/$(basename "$APP")"
+# A CI build skips Tauri's Finder scripting, so the dmg may have no layout.
+# The pinned ds_store/mac_alias install keeps this free of Finder and of any
+# Automation grant; an existing .DS_Store is kept.
+python3 -m venv "$WORK/layout-venv"
+"$WORK/layout-venv/bin/pip" install --quiet --require-hashes -r "$HERE/scripts/dmg-layout-requirements.txt"
+"$WORK/layout-venv/bin/python" "$HERE/scripts/write-dmg-layout.py" "$MNT" "$(basename "$APP")"
+[ -f "$MNT/.DS_Store" ] || { echo "the dmg has no Finder layout" >&2; exit 1; }
 hdiutil detach "$MNT" > /dev/null
 MNT=""
 mkdir -p "$OUT"
