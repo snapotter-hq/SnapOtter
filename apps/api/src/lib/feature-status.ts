@@ -1739,61 +1739,55 @@ export async function importBundleArchive(
     let cumulativeBytes = 0;
     let entryCount = 0;
 
-    await new Promise<void>((res, rej) => {
-      const extractor = tar.extract({
+    // tar 8 reads a Readable as an async iterable. A filter that throws
+    // rejects extract() and stops the archive at the first bad entry.
+    await tar
+      .extract({
+        input: stream,
         cwd: stagingDir,
         strip: 0,
         filter: (entryPath, entry) => {
           // Reject non-file entry types (symlinks, hardlinks, devices, FIFOs, etc.)
           if ("type" in entry && entry.type !== "File" && entry.type !== "Directory") {
-            rej(new ImportValidationError(`Unsupported entry type ${entry.type}: ${entryPath}`));
-            return false;
+            throw new ImportValidationError(`Unsupported entry type ${entry.type}: ${entryPath}`);
           }
           // Reject absolute paths and path traversal
           if (entryPath.startsWith("/") || entryPath.split("/").includes("..")) {
-            rej(new ImportValidationError(`Blocked unsafe archive entry: ${entryPath}`));
-            return false;
+            throw new ImportValidationError(`Blocked unsafe archive entry: ${entryPath}`);
           }
           entryCount++;
           if (entryCount > IMPORT_MAX_ENTRIES) {
-            rej(new ImportValidationError(`Archive exceeds ${IMPORT_MAX_ENTRIES} entry limit`));
-            return false;
+            throw new ImportValidationError(`Archive exceeds ${IMPORT_MAX_ENTRIES} entry limit`);
           }
           // Track cumulative size from tar headers (avoids consuming
           // entry data which would prevent extraction to disk)
           const entrySize = "size" in entry ? (entry.size as number) : 0;
           cumulativeBytes += entrySize;
           if (cumulativeBytes > IMPORT_MAX_BYTES) {
-            rej(new ImportValidationError("Archive exceeds 20 GB cumulative size limit"));
-            return false;
+            throw new ImportValidationError("Archive exceeds 20 GB cumulative size limit");
           }
           return true;
         },
+      })
+      .catch((err: unknown) => {
+        // Malformed uploads (non-gzip data, corrupt/truncated gzip, garbage
+        // tar) surface as ZlibError or tar parse errors here. Map them to a
+        // 400-able validation error instead of letting them escape as a 500
+        // (Sentry NODE-1Z). Fatal node-tar parse errors always carry tarCode
+        // (TAR_ABORT, TAR_BAD_ARCHIVE); recoverable ones stay warnings.
+        if (err instanceof ImportValidationError) throw err;
+        const name = (err as Error | null)?.name ?? "";
+        const msg = String((err as Error | null)?.message ?? "");
+        const tarCode = (err as { tarCode?: unknown } | null)?.tarCode;
+        if (
+          name === "ZlibError" ||
+          typeof tarCode === "string" ||
+          /unexpected end of (file|data)|invalid tar|incorrect header check|zlib/i.test(msg)
+        ) {
+          throw new ImportValidationError("Not a valid bundle archive");
+        }
+        throw err;
       });
-
-      stream.pipe(extractor);
-      extractor.on("finish", () => res());
-      extractor.on("error", rej);
-      stream.on("error", rej);
-    }).catch((err: unknown) => {
-      // Malformed uploads (non-gzip data, corrupt/truncated gzip, garbage
-      // tar) surface as ZlibError or tar parse errors here. Map them to a
-      // 400-able validation error instead of letting them escape as a 500
-      // (Sentry NODE-1Z). Fatal node-tar parse errors always carry tarCode
-      // (TAR_ABORT, TAR_BAD_ARCHIVE); recoverable ones never reach "error".
-      if (err instanceof ImportValidationError) throw err;
-      const name = (err as Error | null)?.name ?? "";
-      const msg = String((err as Error | null)?.message ?? "");
-      const tarCode = (err as { tarCode?: unknown } | null)?.tarCode;
-      if (
-        name === "ZlibError" ||
-        typeof tarCode === "string" ||
-        /unexpected end of (file|data)|invalid tar|incorrect header check|zlib/i.test(msg)
-      ) {
-        throw new ImportValidationError("Not a valid bundle archive");
-      }
-      throw err;
-    });
 
     // Read and validate bundle.json
     const bundlePath = join(stagingDir, "bundle.json");

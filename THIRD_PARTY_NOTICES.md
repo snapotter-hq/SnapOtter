@@ -166,17 +166,15 @@ Package authors retain all rights granted by their respective licenses.
 
 ## BlueOak-1.0.0
 
-- @isaacs/nonrecursive-glob-match@1.0.3
-- [chownr@3.0.0](https://github.com/isaacs/chownr#readme)
+- @isaacs/nonrecursive-glob-match@1.1.0
 - [common-ancestor-path@2.0.0](https://github.com/isaacs/common-ancestor-path#readme)
 - [glob@13.0.6,14.0.3](https://github.com/isaacs/node-glob#readme)
 - [lru-cache@11.5.2,11.5.3](https://github.com/isaacs/node-lru-cache#readme)
-- [minimatch@10.2.5,11.0.3](https://github.com/isaacs/minimatch#readme)
+- [minimatch@11.0.10,11.0.7](https://github.com/isaacs/minimatch#readme)
 - [minipass@7.1.3](https://github.com/isaacs/minipass#readme)
 - [path-scurry@2.0.2,3.0.0](https://github.com/isaacs/path-scurry#readme)
 - [sax@1.6.0,1.6.1](https://github.com/isaacs/sax-js#readme)
-- [tar@7.5.22](https://github.com/isaacs/node-tar#readme)
-- [yallist@5.0.0](https://github.com/isaacs/yallist#readme)
+- [tar@8.0.5](https://github.com/isaacs/node-tar#readme)
 
 ## CC0-1.0
 
@@ -188,7 +186,6 @@ Package authors retain all rights granted by their respective licenses.
 
 ## ISC
 
-- [@isaacs/fs-minipass@4.0.1](https://github.com/npm/fs-minipass#readme)
 - [@ungap/structured-clone@1.3.2](https://github.com/ungap/structured-clone#readme)
 - [anymatch@3.1.3](https://github.com/micromatch/anymatch)
 - [boolbase@1.0.0](https://github.com/fb55/boolbase)
@@ -553,7 +550,6 @@ Package authors retain all rights granted by their respective licenses.
 - [mimic-response@3.1.0](https://github.com/sindresorhus/mimic-response#readme)
 - [min-document@2.19.2](https://github.com/Raynos/min-document)
 - [minimist@1.2.8](https://github.com/minimistjs/minimist)
-- [minizlib@3.1.0](https://github.com/isaacs/minizlib#readme)
 - [mkdirp@0.5.6](https://github.com/substack/node-mkdirp#readme)
 - [mkdirp-classic@0.5.3](https://github.com/mafintosh/mkdirp-classic)
 - [module-details-from-path@1.0.4](https://github.com/watson/module-details-from-path#readme)
@@ -735,7 +731,7 @@ Package authors retain all rights granted by their respective licenses.
 - [vite@8.3.5](https://vite.dev)
 - [vitefu@1.1.3](https://github.com/svitejs/vitefu#readme)
 - [wrap-ansi@6.2.0,7.0.0](https://github.com/chalk/wrap-ansi#readme)
-- [ws@8.21.3](https://github.com/websockets/ws)
+- [ws@8.23.0](https://github.com/websockets/ws)
 - [xhr@2.6.0](https://github.com/naugtur/xhr)
 - [xml-crypto@6.1.2](https://github.com/node-saml/xml-crypto#readme)
 - [xml-encryption@3.1.0](https://github.com/auth0/node-xml-encryption#readme)
