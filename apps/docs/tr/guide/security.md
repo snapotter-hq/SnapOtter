@@ -14,7 +14,7 @@ Kapsayıcı, gereken asgari küme dışındaki tüm Linux yetenekleri kaldırıl
 
 ## Kapsayıcı Sıkılaştırma {#container-hardening}
 
-Kanonik [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) ve [GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose-gpu.yml) Compose dosyaları esas kaynaktır. Üretime kısaltılmış bir örnek kopyalamayın; doğruladığınız sürüm etiketindeki dosyayı dağıtın.
+Kanonik [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) ve [GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose-gpu.yml) Compose dosyaları esas kaynaktır. Üretime kısaltılmış bir örnek kopyalamayın; doğruladığınız sürüm etiketindeki dosyayı dağıtın.
 
 Her iki yığın da aşağıdaki denetimleri uygular:
 
@@ -242,7 +242,7 @@ Her SnapOtter sürümü aşağıdaki güvenlik çıktılarını içerir:
 Sürüm konusu manifestosunu indirin ve sürüm iş akışı tarafından onaylandığını (attested) doğrulayın:
 
 ```bash
-gh attestation verify snapotter-v2.4.0-release-subjects.json \
+gh attestation verify snapotter-v2.3.0-release-subjects.json \
   --repo snapotter-hq/SnapOtter \
   --signer-workflow snapotter-hq/SnapOtter/.github/workflows/release.yml
 ```
@@ -253,13 +253,13 @@ Manifesto `releaseTag`, `releaseCommit` ve `workflowTriggerCommit` değerlerini 
 
 ```bash
 # Scan with Grype using the CycloneDX SBOM
-grype sbom:snapotter-v2.4.0-image-linux-amd64-sbom.cdx.json
+grype sbom:snapotter-v2.3.0-image-linux-amd64-sbom.cdx.json
 
 # Scan with Trivy using the SPDX SBOM
-trivy sbom snapotter-v2.4.0-image-linux-amd64-sbom.spdx.json
+trivy sbom snapotter-v2.3.0-image-linux-amd64-sbom.spdx.json
 
 # Scan the Docker image directly
-trivy image snapotter/snapotter:2.4.0
+trivy image snapotter/snapotter:2.3.0
 ```
 
 ::: info 
