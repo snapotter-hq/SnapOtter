@@ -1,8 +1,8 @@
 ---
 description: "จับภาพหน้าเว็บหรือ HTML snippet เป็นภาพคุณภาพสูงพร้อมการจำลองอุปกรณ์"
-i18n_source_hash: 307493f63631
+i18n_source_hash: b78d5861af70
 i18n_provenance: machine
-i18n_output_hash: 553414d269c1
+i18n_output_hash: 01df05852496
 i18n_hash_version: 2
 ---
 
@@ -87,7 +87,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/html-to-image \
 
 ติดตาม `progressUrl` (Server-Sent Events) จนกว่างานจะเสร็จ อีเวนต์ที่เสร็จสมบูรณ์จะมีออบเจกต์ผลลัพธ์เดียวกับคำตอบ `200` คุณสามารถยกเลิกงานได้ด้วย `POST /api/v1/jobs/{jobId}/cancel`
 
-::: warning Changed after 2.3.0
+::: warning เปลี่ยนแปลงใน 2.4.0
 ก่อนหน้าและรวมถึง 2.3.0 endpoint นี้จะค้างคำขอไว้จนกว่าการจับภาพจะเสร็จและตอบ `200` เสมอ สคริปต์ที่จัดการเฉพาะ `200` ควรจัดการ `202` ด้วย
 :::
 

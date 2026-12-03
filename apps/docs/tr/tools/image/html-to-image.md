@@ -1,8 +1,8 @@
 ---
 description: "Web sayfalarını veya HTML parçacıklarını cihaz emülasyonuyla yüksek kaliteli görseller olarak yakalayın."
-i18n_source_hash: 307493f63631
+i18n_source_hash: b78d5861af70
 i18n_provenance: machine
-i18n_output_hash: 381256b54cbd
+i18n_output_hash: 80b6bf3a9cf7
 i18n_hash_version: 2
 ---
 
@@ -87,7 +87,7 @@ Yakalama, kuyruğa alınmış bir iş olarak çalışır. Eşzamanlı bekleme pe
 
 İş tamamlanana kadar `progressUrl` adresini (Server-Sent Events) izleyin. Tamamlanma olayı, `200` yanıtıyla aynı sonuç nesnesini taşır. İşi `POST /api/v1/jobs/{jobId}/cancel` ile iptal edebilirsiniz.
 
-::: warning 2.3.0 sonrasında değişti
+::: warning 2.4.0 sürümünde değişti
 2.3.0'a kadar bu uç nokta, yakalama bitene kadar isteği açık tutar ve `200` yanıtı verirdi. Yalnızca `200` işleyen betikler `202` yanıtını da işlemelidir.
 :::
 

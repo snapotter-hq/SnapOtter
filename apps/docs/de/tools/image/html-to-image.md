@@ -1,8 +1,8 @@
 ---
 description: "Erfasst Webseiten oder HTML-Snippets als hochwertige Bilder mit Geräteemulation."
-i18n_source_hash: 307493f63631
+i18n_source_hash: b78d5861af70
 i18n_provenance: machine
-i18n_output_hash: 5a0e557af1c8
+i18n_output_hash: 496d9b0eef53
 i18n_hash_version: 2
 ---
 
@@ -87,7 +87,7 @@ Die Erfassung läuft als Job in einer Warteschlange. Eine Erfassung, die innerha
 
 Folge `progressUrl` (Server-Sent Events), bis der Job abgeschlossen ist. Das Abschluss-Ereignis enthält dasselbe Ergebnisobjekt wie die Antwort `200`. Du kannst den Job mit `POST /api/v1/jobs/{jobId}/cancel` abbrechen.
 
-::: warning Geändert nach 2.3.0
+::: warning Geändert in 2.4.0
 Bis 2.3.0 hielt dieser Endpunkt die Anfrage immer offen, bis die Erfassung fertig war, und antwortete mit `200`. Skripte, die nur `200` behandeln, sollten auch `202` behandeln.
 :::
 

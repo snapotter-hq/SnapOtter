@@ -1,8 +1,8 @@
 ---
 description: "Chụp trang web hoặc đoạn HTML thành ảnh chất lượng cao với chế độ giả lập thiết bị."
-i18n_source_hash: 307493f63631
+i18n_source_hash: b78d5861af70
 i18n_provenance: machine
-i18n_output_hash: 6a86e0480f0e
+i18n_output_hash: 6cd3969366b9
 i18n_hash_version: 2
 ---
 
@@ -87,7 +87,7 @@ Việc chụp chạy dưới dạng một job trong hàng đợi. Nếu hoàn t�
 
 Theo dõi `progressUrl` (Server-Sent Events) cho đến khi job hoàn tất. Sự kiện hoàn tất mang cùng đối tượng kết quả như phản hồi `200`. Bạn có thể hủy job bằng `POST /api/v1/jobs/{jobId}/cancel`.
 
-::: warning Thay đổi sau 2.3.0
+::: warning Thay đổi trong 2.4.0
 Đến 2.3.0, điểm cuối này luôn giữ yêu cầu mở cho đến khi chụp xong và trả về `200`. Các script chỉ xử lý `200` nên xử lý cả `202`.
 :::
 
