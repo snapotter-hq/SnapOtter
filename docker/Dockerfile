@@ -582,8 +582,12 @@ RUN --mount=type=cache,target=/root/.cache/pip \
 
 # Stamp the venv so the entrypoint can detect base-package upgrades.
 # If the frozen package list changes, the hash changes, and containers
-# with a stale /data/ai/venv will get a fresh copy on next start.
-RUN /opt/venv/bin/pip freeze | sha256sum | cut -d' ' -f1 > /opt/venv/.venv-version
+# with a stale /data/ai/venv will get a fresh copy on next start. The
+# interpreter's major.minor is hashed too: identical pins on a new Python
+# (arm64 went from 3.11 to 3.12) freeze the same, and a copy built for the old
+# interpreter would otherwise be kept even though it can no longer run.
+RUN { /opt/venv/bin/python -c 'import sys; print("python=%d.%d" % sys.version_info[:2])' \
+      && /opt/venv/bin/pip freeze; } | sha256sum | cut -d' ' -f1 > /opt/venv/.venv-version
 
 # On-demand AI feature installer and manifest
 COPY docker/feature-manifest.json /app/docker/feature-manifest.json
