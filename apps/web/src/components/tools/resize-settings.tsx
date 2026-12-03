@@ -4,7 +4,7 @@ import {
   MAX_RESIZE_PERCENTAGE,
   SOCIAL_MEDIA_PRESETS,
 } from "@snapotter/shared";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { HintIcon } from "@/components/common/hint-icon";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
@@ -34,7 +34,8 @@ export interface ResizeControlsProps {
 
 export function ResizeControls({ settings: initialSettings, onChange }: ResizeControlsProps) {
   const { t } = useTranslation();
-  const { currentEntry } = useFileStore();
+  const { currentEntry, entries } = useFileStore();
+  const originalSizeId = useId();
   const [tab, setTab] = useState<ResizeTab>("custom");
   const [selectedPreset, setSelectedPreset] = useState<string | null>(null);
   const [width, setWidth] = useState<string>("");
@@ -220,8 +221,35 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
   const percentageOverLimit =
     percentageValue !== undefined && !isResizePercentageWithinLimit(percentageValue);
 
+  const { originalWidth, originalHeight } = currentEntry ?? {};
+  const sourceWidth = originalWidth && originalWidth > 0 ? originalWidth : undefined;
+  const sourceHeight = originalHeight && originalHeight > 0 ? originalHeight : undefined;
+  // Reuse the crop canvas's existing original-dimensions label in every locale.
+  const originalSize =
+    tab === "custom" && sourceWidth !== undefined && sourceHeight !== undefined
+      ? format(t.toolSettings["crop-canvas"].originalSize, {
+          width: sourceWidth,
+          height: `${sourceHeight} px`,
+        })
+      : null;
+  const dimensionDescriptions =
+    [originalSize && originalSizeId, dimensionsOverLimit && "resize-dimension-error"]
+      .filter(Boolean)
+      .join(" ") || undefined;
+
   const dimensionInputs = (
     <div>
+      {originalSize && (
+        <p id={originalSizeId} className="mb-1 text-xs text-muted-foreground">
+          {entries.length > 1 && currentEntry && (
+            <>
+              <bdi className="break-all">{currentEntry.file.name}</bdi>
+              {": "}
+            </>
+          )}
+          {originalSize}
+        </p>
+      )}
       <div className="flex items-end gap-2">
         <div className="flex-1">
           <label htmlFor="resize-width" className="text-xs text-muted-foreground">
@@ -232,12 +260,16 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
             type="number"
             value={width}
             onChange={(e) => handleWidthChange(e.target.value)}
-            placeholder={t.toolSettings.resize.auto}
+            placeholder={
+              tab === "custom" && sourceWidth !== undefined
+                ? String(sourceWidth)
+                : t.toolSettings.resize.auto
+            }
             disabled={squareMode && contentAware}
             min={1}
             max={MAX_RESIZE_OUTPUT_DIMENSION}
             aria-invalid={widthOverLimit || undefined}
-            aria-describedby={dimensionsOverLimit ? "resize-dimension-error" : undefined}
+            aria-describedby={dimensionDescriptions}
             className="w-full mt-0.5 px-2 py-1.5 rounded border border-border bg-background text-sm text-foreground disabled:opacity-50"
           />
         </div>
@@ -250,12 +282,16 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
             type="number"
             value={height}
             onChange={(e) => handleHeightChange(e.target.value)}
-            placeholder={t.toolSettings.resize.auto}
+            placeholder={
+              tab === "custom" && sourceHeight !== undefined
+                ? String(sourceHeight)
+                : t.toolSettings.resize.auto
+            }
             disabled={squareMode && contentAware}
             min={1}
             max={MAX_RESIZE_OUTPUT_DIMENSION}
             aria-invalid={heightOverLimit || undefined}
-            aria-describedby={dimensionsOverLimit ? "resize-dimension-error" : undefined}
+            aria-describedby={dimensionDescriptions}
             className="w-full mt-0.5 px-2 py-1.5 rounded border border-border bg-background text-sm text-foreground disabled:opacity-50"
           />
         </div>
