@@ -127,7 +127,7 @@ def run_download(
     os.makedirs(os.path.dirname(dest))
     try:
         ok = installer.download_with_hf_hub(
-            "deepsafe/feature-bundles", ARCHIVE, dest, expected_size, 2, 85
+            "SnapOtter/feature-bundles", ARCHIVE, dest, expected_size, 2, 85
         )
     finally:
         installer.emit_progress = saved_emit

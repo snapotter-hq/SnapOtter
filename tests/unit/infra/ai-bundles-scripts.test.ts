@@ -722,12 +722,12 @@ describeWithToolchain("publish: upload only after every gate passed", () => {
     const result = run();
     expect(result.status, result.output).toBe(0);
     expect(result.output).toContain(
-      `Published: https://huggingface.co/deepsafe/feature-bundles/tree/${HF_PUBLISHED}/v${VERSION}`,
+      `Published: https://huggingface.co/SnapOtter/feature-bundles/tree/${HF_PUBLISHED}/v${VERSION}`,
     );
     expect(box.hfCalls("upload_folder")).toEqual([
       {
         call: "upload_folder",
-        repo_id: "deepsafe/feature-bundles",
+        repo_id: "SnapOtter/feature-bundles",
         path_in_repo: `v${VERSION}`,
         revision: "main",
         parent_commit: HF_SNAPSHOT,

@@ -435,9 +435,9 @@ describe("Manifest v2 archive fields", () => {
   });
 
   it("has bundleRepo field", () => {
-    // Bundles are currently published to deepsafe/feature-bundles; the canonical
-    // snapotter/feature-bundles repo is restored later (see .github/workflows/ai-bundles.yml).
-    expect(manifest.bundleRepo).toBe("deepsafe/feature-bundles");
+    // The HuggingFace account was renamed from deepsafe; HF redirects the old
+    // repo id, so images that still name it keep downloading.
+    expect(manifest.bundleRepo).toBe("SnapOtter/feature-bundles");
   });
 
   it("every legacy v2 bundle has archives with both arch variants", () => {

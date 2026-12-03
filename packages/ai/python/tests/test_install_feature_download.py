@@ -120,7 +120,7 @@ def test_download_with_hf_hub_cleans_cache_when_download_raises(monkeypatch, tmp
 
     assert (
         installer.download_with_hf_hub(
-            "deepsafe/feature-bundles",
+            "SnapOtter/feature-bundles",
             "v2.0.0/object-eraser-colorize-amd64-gpu.tar.gz",
             str(dest),
             100,
@@ -356,7 +356,7 @@ def test_download_and_verify_accepts_good_first_download(monkeypatch, tmp_path):
     monkeypatch.setattr(installer, "emit_progress", lambda p, s: None)
 
     installer.download_and_verify(
-        "deepsafe/feature-bundles",
+        "SnapOtter/feature-bundles",
         "v2.0.0/background-removal-amd64-gpu.tar.gz",
         str(dest),
         _sha256(GOOD_BYTES),
@@ -384,7 +384,7 @@ def test_download_and_verify_emits_liveness_frames_while_hashing(monkeypatch, tm
     monkeypatch.setattr(installer, "emit_progress", lambda p, s: progress.append((p, s)))
 
     installer.download_and_verify(
-        "deepsafe/feature-bundles",
+        "SnapOtter/feature-bundles",
         "v2.0.0/background-removal-amd64-gpu.tar.gz",
         str(dest),
         _sha256(GOOD_BYTES),
@@ -423,7 +423,7 @@ def test_checksum_mismatch_retries_with_sequential_downloader(monkeypatch, tmp_p
     monkeypatch.setattr(installer, "emit_progress", lambda p, s: None)
 
     installer.download_and_verify(
-        "deepsafe/feature-bundles",
+        "SnapOtter/feature-bundles",
         "v2.0.0/background-removal-amd64-gpu.tar.gz",
         str(dest),
         _sha256(GOOD_BYTES),
@@ -463,7 +463,7 @@ def test_mismatch_retry_discards_stale_resume_sidecars(monkeypatch, tmp_path):
     monkeypatch.setattr(installer, "emit_progress", lambda p, s: None)
 
     installer.download_and_verify(
-        "deepsafe/feature-bundles",
+        "SnapOtter/feature-bundles",
         "v2.0.0/background-removal-amd64-gpu.tar.gz",
         str(dest),
         _sha256(GOOD_BYTES),
@@ -488,7 +488,7 @@ def test_hf_unavailable_falls_back_to_sequential_download(monkeypatch, tmp_path)
     monkeypatch.setattr(installer, "emit_progress", lambda p, s: None)
 
     installer.download_and_verify(
-        "deepsafe/feature-bundles",
+        "SnapOtter/feature-bundles",
         "v2.0.0/background-removal-amd64-gpu.tar.gz",
         str(dest),
         _sha256(GOOD_BYTES),
@@ -496,7 +496,7 @@ def test_hf_unavailable_falls_back_to_sequential_download(monkeypatch, tmp_path)
     )
 
     assert seen["url"] == (
-        "https://huggingface.co/deepsafe/feature-bundles"
+        "https://huggingface.co/SnapOtter/feature-bundles"
         "/resolve/main/v2.0.0/background-removal-amd64-gpu.tar.gz"
     )
     assert dest.read_bytes() == GOOD_BYTES
@@ -515,7 +515,7 @@ def test_first_download_failure_reports_manual_hint(monkeypatch, tmp_path, capsy
 
     with pytest.raises(SystemExit):
         installer.download_and_verify(
-            "deepsafe/feature-bundles",
+            "SnapOtter/feature-bundles",
             "v2.0.0/background-removal-amd64-gpu.tar.gz",
             str(dest),
             _sha256(GOOD_BYTES),
@@ -549,7 +549,7 @@ def test_retry_download_failure_keeps_mismatch_context(monkeypatch, tmp_path, ca
 
     with pytest.raises(SystemExit):
         installer.download_and_verify(
-            "deepsafe/feature-bundles",
+            "SnapOtter/feature-bundles",
             "v2.0.0/background-removal-amd64-gpu.tar.gz",
             str(dest),
             _sha256(GOOD_BYTES),
@@ -586,7 +586,7 @@ def test_verify_read_error_fails_with_json_error(monkeypatch, tmp_path, capsys):
 
     with pytest.raises(SystemExit):
         installer.download_and_verify(
-            "deepsafe/feature-bundles",
+            "SnapOtter/feature-bundles",
             "v2.0.0/background-removal-amd64-gpu.tar.gz",
             str(dest),
             _sha256(GOOD_BYTES),
@@ -619,7 +619,7 @@ def test_checksum_mismatch_failure_reports_both_hashes(monkeypatch, tmp_path, ca
 
     with pytest.raises(SystemExit):
         installer.download_and_verify(
-            "deepsafe/feature-bundles",
+            "SnapOtter/feature-bundles",
             "v2.0.0/background-removal-amd64-gpu.tar.gz",
             str(dest),
             _sha256(GOOD_BYTES),

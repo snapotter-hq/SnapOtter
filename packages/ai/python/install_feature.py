@@ -163,7 +163,7 @@ def detect_arch() -> str:
     """Return the bundle archive key for this host.
 
     Only two archive variants are currently published to the bundle repo:
-    'amd64-gpu' and 'arm64-cpu' (see deepsafe/feature-bundles). There is no
+    'amd64-gpu' and 'arm64-cpu' (see SnapOtter/feature-bundles). There is no
     CPU-only amd64 variant yet, so amd64 hosts always resolve to 'amd64-gpu'
     even when no GPU is present: this downloads working CUDA-capable
     packages, just larger than a CPU-only host strictly needs. Do not change
@@ -2731,7 +2731,7 @@ def _install() -> None:
             )
     else:
         # Remote mode: download from HuggingFace
-        bundle_repo = manifest.get("bundleRepo", "deepsafe/feature-bundles")
+        bundle_repo = manifest.get("bundleRepo", "SnapOtter/feature-bundles")
 
         # Disk space check (early sanity bail before a multi-GB download).
         # estimate_extracted covers the extractedSize:0 case so the budget can't
