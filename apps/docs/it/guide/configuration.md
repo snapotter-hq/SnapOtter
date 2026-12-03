@@ -1,8 +1,8 @@
 ---
 description: "Tutte le variabili d'ambiente di SnapOtter con i valori predefiniti. Configuri autenticazione, storage, modelli AI, analytics e altro."
-i18n_source_hash: af900dd04b4a
+i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: 32e70891041a
+i18n_output_hash: 4c2a7c84cd21
 i18n_hash_version: 2
 ---
 
@@ -191,8 +191,8 @@ I file Compose pubblicati passano tutte queste variabili da `.env`, quindi è su
 
 | Variabile | Predefinito | Descrizione |
 |---|---|---|
-| `PUID` | `999` | Esegue il processo del container con questo UID. Lo faccia corrispondere al Suo utente host per i bind mount (`id -u`). Richiede un filesystem root scrivibile; vedere la [guida alla sicurezza](/it/guide/security#why-read-only-is-not-set). |
-| `PGID` | `999` | Esegue il processo del container con questo GID. Lo faccia corrispondere al Suo gruppo host per i bind mount (`id -g`). Richiede un filesystem root scrivibile; vedere la [guida alla sicurezza](/it/guide/security#why-read-only-is-not-set). |
+| `PUID` | `999` | Esegue il processo del container con questo UID. Lo faccia corrispondere al Suo utente host per i bind mount (`id -u`). Richiede un filesystem root scrivibile; vedere la [guida alla sicurezza](/it/guide/security#why-read-only-is-not-set). Se l'ID non può essere applicato, il container si ferma con un errore invece di avviarsi come 999. |
+| `PGID` | `999` | Esegue il processo del container con questo GID. Lo faccia corrispondere al Suo gruppo host per i bind mount (`id -g`). Richiede un filesystem root scrivibile; vedere la [guida alla sicurezza](/it/guide/security#why-read-only-is-not-set). Se l'ID non può essere applicato, il container si ferma con un errore invece di avviarsi come 999. |
 
 ## Esempio Docker {#docker-example}
 

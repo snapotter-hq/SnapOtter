@@ -1,8 +1,8 @@
 ---
 description: "Triển khai SnapOtter lên môi trường production bằng Docker. Yêu cầu phần cứng, thiết lập GPU và cấu hình reverse proxy cho Nginx, Traefik và Cloudflare."
-i18n_source_hash: b4fd8a101a4c
-i18n_provenance: machine
-i18n_output_hash: 06f557bffd42
+i18n_source_hash: bb8c7cb85f04
+i18n_provenance: human
+i18n_output_hash: 17ed9a8f7261
 i18n_hash_version: 2
 ---
 
@@ -276,6 +276,8 @@ Các con số này đến từ các bài đo trên nhiều hệ thống, từ m�
 | Đầy đủ | Mọi thứ ở tốc độ cao, gồm AI trên GPU; lô lớn; nhiều người dùng | 6-8 nhân | 8 GB | NVIDIA 8 GB+ VRAM (12 GB là thoải mái) | ~35 GB |
 
 **Kiến trúc: chỉ 64-bit** (`linux/amd64` hoặc `linux/arm64`). SnapOtter chạy native trên máy chủ Intel/AMD, máy Mac Apple Silicon và các bo mạch ARM 64-bit, gồm cả **Raspberry Pi 4 và 5** (4-8 GB). Nó **không** chạy trên ARM 32-bit (`armv7`/`armhf`), vì không có image nào được build cho kiến trúc đó, cũng không chạy trên các bo mạch cỡ 512 MB như Pi Zero, vốn thấp hơn ngưỡng bộ nhớ (xem bên dưới).
+
+Từ 2.4.0, image `linux/arm64` chạy Ubuntu 24.04 với Python 3.12, giống `linux/amd64`. Nếu bạn đã cài các tính năng AI trên arm64, hãy cài lại chúng từ **Settings → AI Features** sau khi nâng cấp. Ứng dụng sẽ cảnh báo khi một tính năng cần làm vậy.
 
 ### Tối thiểu (công cụ ảnh, tệp và PDF nhẹ; không có AI) {#minimum-image-files-and-light-pdf-tools-no-ai}
 
@@ -782,6 +784,8 @@ SnapOtter có phân tích sản phẩm ẩn danh (mẫu sử dụng công cụ, 
 ### Tắt phân tích {#disabling-analytics}
 
 Việc tắt khi chạy là một công tắc một cú nhấp chuột dành cho quản trị viên. Mở Settings > System > Privacy và tắt Anonymous Product Analytics. Nó dừng ngay lập tức cho toàn bộ instance, không cần build lại.
+
+Để khởi động một instance mới với phân tích đã tắt sẵn, hãy đặt [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/vi/guide/configuration#env-snapotter-analytics-default) trên dịch vụ ứng dụng trước lần khởi động đầu tiên. Nó chỉ đặt giá trị ban đầu, nên quản trị viên vẫn có thể bật phân tích lại sau đó.
 
 Với một image không bao giờ có thể phát phân tích, hãy đặt hard-off ở thời điểm build bằng cách clone kho mã nguồn và build lại:
 

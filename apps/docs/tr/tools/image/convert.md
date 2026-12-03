@@ -1,8 +1,9 @@
 ---
 description: "AVIF, JXL ve HEIC gibi modern biçimler dahil olmak üzere görüntüleri biçimler arasında dönüştürün."
-i18n_source_hash: 2639f333073f
+i18n_source_hash: efed8299847c
 i18n_provenance: human
-i18n_output_hash: 2ff55524f83b
+i18n_output_hash: 7de931ae19ae
+i18n_hash_version: 2
 ---
 
 # Görüntü Dönüştür {#convert}
@@ -77,6 +78,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/convert \
 ## Notlar {#notes}
 
 - Çıktı dosya adı uzantısı, hedef biçimle eşleşecek şekilde otomatik olarak güncellenir.
+- Animasyonlu bir GIF veya WebP, hedef GIF, WebP ya da AVIF olduğunda tüm kareleri korur. Animasyonlu AVIF, FFmpeg ile kodlanır. Diğer hedefler ilk kareyi alır.
+- Çok sayfalı bir TIFF, hedef TIFF olduğunda tüm sayfaları korur.
 - SVG girişleri, dönüştürmeden önce 300 DPI'de rasterleştirilir.
 - PSD dönüştürme, sunucuda ImageMagick'in kurulu olmasını gerektirir.
 - BMP, EPS, ICO, JP2, JXL, PPM, QOI ve TGA, özel CLI kodlayıcıları kullanır ve Sharp işlemesini atlar.

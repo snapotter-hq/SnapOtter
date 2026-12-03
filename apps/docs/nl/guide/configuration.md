@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-omgevingsvariabelen met standaardwaarden. Configureer authenticatie, opslag, AI-modellen, analytics en meer."
-i18n_source_hash: af900dd04b4a
+i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: 4fab00d23e29
+i18n_output_hash: 4093cc4db31e
 i18n_hash_version: 2
 ---
 
@@ -191,8 +191,8 @@ De gepubliceerde Compose-bestanden geven ze allemaal door vanuit `.env`, dus ins
 
 | Variabele | Standaard | Beschrijving |
 |---|---|---|
-| `PUID` | `999` | Draai het containerproces onder deze UID. Stel in op die van uw hostgebruiker voor bind mounts (`id -u`). Vereist een beschrijfbaar root-bestandssysteem; zie de [beveiligingsgids](/nl/guide/security#why-read-only-is-not-set). |
-| `PGID` | `999` | Draai het containerproces onder deze GID. Stel in op die van uw hostgroep voor bind mounts (`id -g`). Vereist een beschrijfbaar root-bestandssysteem; zie de [beveiligingsgids](/nl/guide/security#why-read-only-is-not-set). |
+| `PUID` | `999` | Draai het containerproces onder deze UID. Stel in op die van uw hostgebruiker voor bind mounts (`id -u`). Vereist een beschrijfbaar root-bestandssysteem; zie de [beveiligingsgids](/nl/guide/security#why-read-only-is-not-set). Als de ID niet kan worden toegepast, stopt de container met een foutmelding in plaats van als 999 te starten. |
+| `PGID` | `999` | Draai het containerproces onder deze GID. Stel in op die van uw hostgroep voor bind mounts (`id -g`). Vereist een beschrijfbaar root-bestandssysteem; zie de [beveiligingsgids](/nl/guide/security#why-read-only-is-not-set). Als de ID niet kan worden toegepast, stopt de container met een foutmelding in plaats van als 999 te starten. |
 
 ## Docker-voorbeeld {#docker-example}
 

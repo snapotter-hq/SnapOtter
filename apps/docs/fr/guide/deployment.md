@@ -1,8 +1,8 @@
 ---
 description: "Déployez SnapOtter en production avec Docker. Configuration matérielle requise, configuration GPU et configurations de reverse proxy pour Nginx, Traefik et Cloudflare."
-i18n_source_hash: b4fd8a101a4c
-i18n_provenance: machine
-i18n_output_hash: 828f7d052a4c
+i18n_source_hash: bb8c7cb85f04
+i18n_provenance: human
+i18n_output_hash: f684d857da8a
 i18n_hash_version: 2
 ---
 
@@ -276,6 +276,8 @@ Vous tournez sur la partie basse de ces paliers (un Pi, un vieux portable, un VP
 | Complet | Tout à pleine vitesse, y compris l'IA sur GPU ; gros lots ; nombreux utilisateurs | 6-8 cœurs | 8 Go | NVIDIA 8 Go+ de VRAM (12 Go confortable) | ~35 Go |
 
 **Architecture : 64 bits uniquement** (`linux/amd64` ou `linux/arm64`). SnapOtter fonctionne nativement sur les serveurs Intel/AMD, les Mac Apple Silicon et les cartes ARM 64 bits, y compris les **Raspberry Pi 4 et 5** (4-8 Go). Il ne fonctionne **pas** sur ARM 32 bits (`armv7`/`armhf`), car aucune image n'est construite pour cette architecture, ni sur les cartes de classe 512 Mo comme le Pi Zero, qui sont sous le seuil de mémoire (voir ci-dessous).
+
+Depuis la 2.4.0, l'image `linux/arm64` repose sur Ubuntu 24.04 avec Python 3.12, comme `linux/amd64`. Si vous aviez installé des fonctionnalités d'IA sur arm64, réinstallez-les depuis **Paramètres → Fonctionnalités d'IA** après la mise à jour. L'application vous avertit lorsqu'une fonctionnalité le nécessite.
 
 ### Minimum (outils image, fichiers et PDF léger ; sans IA) {#minimum-image-files-and-light-pdf-tools-no-ai}
 
@@ -784,6 +786,8 @@ SnapOtter inclut une analytique produit anonyme (habitudes d'utilisation des out
 ### Désactiver l'analytique {#disabling-analytics}
 
 La désactivation à l'exécution se fait par un simple interrupteur d'administration. Ouvrez Paramètres > Système > Confidentialité et désactivez l'analytique produit anonyme. Elle s'arrête immédiatement pour toute l'instance, sans reconstruction.
+
+Pour démarrer une nouvelle instance avec l'analytique déjà désactivée, définissez [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/fr/guide/configuration#env-snapotter-analytics-default) sur le service de l'application avant son premier démarrage. Cela ne fixe que la valeur de départ : un administrateur peut donc toujours réactiver l'analytique plus tard.
 
 Pour une image qui ne pourra jamais émettre d'analytique, activez la désactivation définitive à la construction en clonant le dépôt et en reconstruisant :
 

@@ -1,8 +1,8 @@
 ---
 description: "Monorepo-structuur, app- en package-architectuur, request-levenscyclus en resourcegebruik van SnapOtter."
-i18n_source_hash: 880f317289dc
+i18n_source_hash: dbd292a9ff03
 i18n_provenance: machine
-i18n_output_hash: b58c3dcc05b9
+i18n_output_hash: 0ee2f9ae304d
 i18n_hash_version: 2
 ---
 
@@ -110,15 +110,16 @@ Het Node.js/Fastify-proces, PostgreSQL en Redis draaien. Typisch RAM-gebruik bij
 |-----------|-------------|---------------------|
 | Fastify-server + Postgres + Redis | Bij het starten van de container | ~200-300 MB totaal |
 | BullMQ-workers | Bij het starten van de container (in-process) | Eén worker per pool (image, media, ai, docs, system) |
-| Python-dispatcher | Bij het eerste AI-toolverzoek | Python-interpreter + vooraf geïmporteerde bibliotheken (PIL, NumPy, MediaPipe, rembg) - geen modelgewichten |
-| AI-modelgewichten | Tijdens het verzoek van de specifieke tool | Van schijf geladen, vrijgegeven wanneer het verzoek klaar is |
+| Python-dispatcher | Bij het eerste AI-toolverzoek | Python-interpreter + vooraf geïmporteerde bibliotheken (PIL, NumPy, MediaPipe, rembg), ongeveer 1,3 GB zodra opgewarmd. Stopt na [`AI_SIDECAR_IDLE_TIMEOUT`](/nl/guide/configuration#env-ai-sidecar-idle-timeout) (600 s) zonder verzoeken |
+| Nauwkeurige OCR-runtime | Bij het eerste OCR-verzoek met `balanced` of `best` | Ongeveer 0,7 GB zodra opgewarmd. Stopt op dezelfde manier bij inactiviteit |
+| AI-modelgewichten | Tijdens het verzoek van de specifieke tool | Van schijf geladen. Op een GPU-host kunnen ze tussen verzoeken in de cache blijven (zie hieronder) |
 
 ### Modellen laden {#model-loading}
 
-Alle modelgewichtbestanden (samen enkele GB) staan te allen tijde op schijf in `/opt/models/`. Elk AI-toolscript laadt alleen zijn eigen model(len) in het geheugen voor de duur van een verzoek en geeft ze daarna vrij. Sommige scripts roepen expliciet `del model` en `torch.cuda.empty_cache()` aan na de inferentie om ervoor te zorgen dat het geheugen onmiddellijk wordt teruggegeven.
+Modelgewichtbestanden staan op schijf onder `/data/ai/models` (`MODELS_PATH`). Elk AI-toolscript laadt alleen zijn eigen model(len) in het geheugen.
 
-Er is geen modelcache tussen verzoeken. Dezelfde AI-tool achter elkaar draaien laadt het model telkens opnieuw. Dit houdt het geheugengebruik bij inactiviteit vrijwel op nul, ten koste van een laadvertraging voor het model bij elk AI-verzoek.
+Op een GPU-host blijven geladen modellen in een sessiecache, zodat opeenvolgende runs van dezelfde tool het opnieuw laden overslaan. De cache bevat standaard maximaal 40% van het GPU-geheugen ([`AI_SESSION_CACHE_BYTES`](/nl/guide/configuration#env-ai-session-cache-bytes)) en verwijdert een model nadat het [`AI_SESSION_IDLE_TIMEOUT`](/nl/guide/configuration#env-ai-session-idle-timeout) (600 s) ongebruikt is geweest. Op een host zonder GPU is er standaard geen cache, dus elk AI-verzoek laadt zijn model en geeft het daarna weer vrij. Als de dispatcher bij inactiviteit stopt, verdwijnen alle gecachete modellen mee.
 
 ### Cold start bij het eerste AI-verzoek {#first-ai-request-cold-start}
 
-De Python-dispatcher draait niet wanneer de container start. Het eerste AI-verzoek zet twee dingen parallel in gang: de dispatcher begint op de achtergrond op te warmen, en het verzoek zelf valt terug op het opstarten van een eenmalige Python-subprocess. Zodra de dispatcher aangeeft klaar te zijn, gebruiken alle volgende AI-verzoeken deze rechtstreeks en slaan ze de kosten van het opstarten van een subprocess over.
+De Python-dispatcher draait niet wanneer de container start. Het eerste AI-verzoek start hem en wacht tot hij gereed is, wat een paar seconden duurt voor het importeren van de bibliotheken. Latere verzoeken hergebruiken de draaiende dispatcher totdat hij `AI_SIDECAR_IDLE_TIMEOUT` lang inactief is geweest; stel dit in op `0` om hem te laten draaien. Het Python-proces voor documenttools volgt dezelfde levenscyclus.

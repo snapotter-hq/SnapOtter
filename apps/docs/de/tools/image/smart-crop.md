@@ -1,8 +1,9 @@
 ---
 description: "Motiv-, gesichts- und entropiebewusstes Zuschneiden, das Bilder mit Sharp und KI-Gesichtserkennung intelligent ausrichtet."
-i18n_source_hash: 9e22502f85bd
+i18n_source_hash: 0ed18f86d4b6
 i18n_provenance: human
-i18n_output_hash: 579029ef7760
+i18n_output_hash: ed26636cc7b3
+i18n_hash_version: 2
 ---
 
 # Intelligentes Zuschneiden {#smart-crop}
@@ -26,7 +27,7 @@ Intelligentes motiv-, gesichts- oder trimmbasiertes Zuschneiden. Nutzt die Aufme
 | strategy | string | Nein | `"attention"` | Strategie für den Motivmodus: `attention` oder `entropy` |
 | width | integer | Nein | - | Zielbreite in Pixeln |
 | height | integer | Nein | - | Zielhöhe in Pixeln |
-| padding | integer | Nein | `0` | Abstandsprozentsatz um das Motiv (0-50) |
+| padding | integer | Nein | `0` | Abstandsprozentsatz um das Motiv (0-50). Im Modus `trim` ist es der Rand, der um den zugeschnittenen Inhalt bleibt, entnommen aus den Originalpixeln |
 | facePreset | string | Nein | `"head-shoulders"` | Voreinstellung für die Gesichtsausrichtung: `closeup`, `head-shoulders`, `upper-body`, `half-body` |
 | sensitivity | number | Nein | `0.5` | Empfindlichkeit der Gesichtserkennung (0-1) |
 | threshold | integer | Nein | `30` | Schwellenwert im Trimm-Modus für die Hintergrunderkennung (0-255) |

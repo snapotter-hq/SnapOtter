@@ -1,8 +1,8 @@
 ---
 description: "Estrutura do monorepo, arquitetura de apps e pacotes, ciclo de vida das requisições e uso de recursos do SnapOtter."
-i18n_source_hash: 880f317289dc
+i18n_source_hash: dbd292a9ff03
 i18n_provenance: machine
-i18n_output_hash: dd3e8bad7ea8
+i18n_output_hash: 76534e95aff1
 i18n_hash_version: 2
 ---
 
@@ -110,15 +110,16 @@ O processo Node.js/Fastify, o PostgreSQL e o Redis estão em execução. A RAM t
 |-----------|-------------|---------------------|
 | Servidor Fastify + Postgres + Redis | Início do contêiner | ~200-300 MB no total |
 | Workers do BullMQ | Início do contêiner (em processo) | Um worker por pool (image, media, ai, docs, system) |
-| Dispatcher Python | Primeira requisição de ferramenta de IA | Interpretador Python + bibliotecas pré-importadas (PIL, NumPy, MediaPipe, rembg) - sem pesos de modelo |
-| Pesos de modelo de IA | Durante a requisição da ferramenta específica | Carregados do disco, liberados quando a requisição termina |
+| Dispatcher Python | Primeira requisição de ferramenta de IA | Interpretador Python + bibliotecas pré-importadas (PIL, NumPy, MediaPipe, rembg), cerca de 1,3 GB depois de aquecido. Encerra após [`AI_SIDECAR_IDLE_TIMEOUT`](/pt-BR/guide/configuration#env-ai-sidecar-idle-timeout) (600 s) sem requisições |
+| Runtime de OCR preciso | Primeira requisição de OCR `balanced` ou `best` | Cerca de 0,7 GB depois de aquecido. Encerra da mesma forma por inatividade |
+| Pesos de modelo de IA | Durante a requisição da ferramenta específica | Carregados do disco. Em um host com GPU, podem ficar em cache entre requisições (veja abaixo) |
 
 ### Carregamento de modelos {#model-loading}
 
-Todos os arquivos de pesos de modelo (somando vários GB) ficam no disco em `/opt/models/` o tempo todo. Cada script de ferramenta de IA carrega na memória apenas o(s) seu(s) próprio(s) modelo(s) durante uma requisição e depois os libera. Alguns scripts chamam explicitamente `del model` e `torch.cuda.empty_cache()` após a inferência para garantir que a memória seja devolvida imediatamente.
+Os arquivos de pesos de modelo ficam no disco em `/data/ai/models` (`MODELS_PATH`). Cada script de ferramenta de IA carrega na memória apenas o(s) seu(s) próprio(s) modelo(s).
 
-Não há cache de modelo entre requisições. Executar a mesma ferramenta de IA em sequência recarrega o modelo a cada vez. Isso mantém a memória em repouso próxima de zero, ao custo de um atraso de carregamento do modelo em cada requisição de IA.
+Em um host com GPU, os modelos carregados permanecem em um cache de sessão, então execuções consecutivas da mesma ferramenta pulam o recarregamento. O cache comporta até 40% da memória da GPU por padrão ([`AI_SESSION_CACHE_BYTES`](/pt-BR/guide/configuration#env-ai-session-cache-bytes)) e descarta um modelo depois de [`AI_SESSION_IDLE_TIMEOUT`](/pt-BR/guide/configuration#env-ai-session-idle-timeout) (600 s) sem uso. Em um host somente com CPU não há cache por padrão, então cada requisição de IA carrega seu modelo e o libera em seguida. Quando o dispatcher encerra por inatividade, todos os modelos em cache saem junto.
 
 ### Cold start da primeira requisição de IA {#first-ai-request-cold-start}
 
-O dispatcher Python não está em execução quando o contêiner inicia. A primeira requisição de IA dispara duas coisas em paralelo: o dispatcher começa a aquecer em segundo plano e a própria requisição recorre a gerar um subprocesso Python único e avulso. Assim que o dispatcher sinaliza que está pronto, todas as requisições de IA subsequentes o usam diretamente e evitam o custo de gerar subprocessos.
+O dispatcher Python não está em execução quando o contêiner inicia. A primeira requisição de IA o inicia e espera até que esteja pronto, o que leva alguns segundos para importar as bibliotecas. As requisições seguintes reutilizam o dispatcher em execução até que ele fique ocioso por `AI_SIDECAR_IDLE_TIMEOUT`; defina como `0` para mantê-lo sempre em execução. O processo Python das ferramentas de documentos segue o mesmo ciclo de vida.

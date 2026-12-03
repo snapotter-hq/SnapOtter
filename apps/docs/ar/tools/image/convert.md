@@ -1,8 +1,9 @@
 ---
 description: "تحويل الصور بين الصيغ بما في ذلك الصيغ الحديثة مثل AVIF وJXL وHEIC."
-i18n_source_hash: 2639f333073f
+i18n_source_hash: efed8299847c
 i18n_provenance: human
-i18n_output_hash: c4d219043dd6
+i18n_output_hash: 870678d96754
+i18n_hash_version: 2
 ---
 
 # تحويل الصورة {#convert}
@@ -77,6 +78,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/convert \
 ## Notes {#notes}
 
 - يُحدَّث امتداد اسم ملف الإخراج تلقائيًا ليطابق الصيغة المستهدفة.
+- يحتفظ GIF أو WebP المتحرك بكل الإطارات عندما تكون الصيغة المستهدفة GIF أو WebP أو AVIF. يُرمَّز AVIF المتحرك باستخدام FFmpeg. أما الصيغ المستهدفة الأخرى فتحصل على الإطار الأول.
+- يحتفظ TIFF متعدد الصفحات بكل الصفحات عندما تكون الصيغة المستهدفة TIFF.
 - تُنقَّط مدخلات SVG عند 300 DPI قبل التحويل.
 - يتطلب تحويل PSD تثبيت ImageMagick على الخادم.
 - تستخدم BMP وEPS وICO وJP2 وJXL وPPM وQOI وTGA مُرمِّزات CLI متخصصة وتتجاوز معالجة Sharp.

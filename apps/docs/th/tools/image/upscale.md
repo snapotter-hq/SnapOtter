@@ -1,8 +1,9 @@
 ---
 description: "ขยายภาพ 2 เท่าถึง 4 เท่าด้วย Real-ESRGAN AI super-resolution พร้อมรักษารายละเอียดที่ละเอียด"
-i18n_source_hash: 150032e99476
+i18n_source_hash: 71606aceeb50
 i18n_provenance: human
-i18n_output_hash: e74cb2ee5031
+i18n_output_hash: 4900bcee1a19
+i18n_hash_version: 2
 ---
 
 # Image Upscaling {#image-upscaling}
@@ -78,6 +79,7 @@ data: {"phase":"processing","stage":"Upscaling...","percent":60}
 
 - จำเป็นต้องติดตั้งชุดโมเดล `upscale-enhance` (5-6 GB)
 - ใช้ Real-ESRGAN เมื่อพร้อมใช้งาน จะย้อนกลับไปใช้การประมาณค่าแบบ Lanczos หากไม่มีโมเดล AI
+- บนโฮสต์ที่ไม่มี GPU อินพุตที่ใหญ่กว่า [`MAX_CPU_UPSCALE_MP`](/th/guide/configuration#env-max-cpu-upscale-mp) (ค่าเริ่มต้น 4 MP) จะถูกลดขนาดด้วย Lanczos เป็นขนาดใหญ่สุดที่ขีดจำกัดของ CPU อนุญาตก่อน แล้วจึงขยาย ผลลัพธ์จะมี `inputResizedTo` (`{"width":...,"height":...}`) ด้วย หากผลลัพธ์ที่ลดขนาดแล้วจะไม่ใหญ่กว่าต้นฉบับ คำขอจะถูกปฏิเสธแทน
 - ตัวเลือก `faceEnhance` ใช้การฟื้นฟูใบหน้าด้วย GFPGAN ระหว่างการขยายเพื่อคุณภาพใบหน้าที่ดีขึ้น
 - สำหรับรูปแบบผลลัพธ์ที่เบราว์เซอร์แสดงตัวอย่างไม่ได้ (HEIC, JXL, TIFF) จะสร้างตัวอย่าง WebP ควบคู่ไปกับผลลัพธ์หลัก
 - รองรับรูปแบบไฟล์นำเข้า HEIC/HEIF, RAW, TGA, PSD, EXR และ HDR ผ่านการถอดรหัสอัตโนมัติ

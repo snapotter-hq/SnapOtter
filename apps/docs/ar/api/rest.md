@@ -1,8 +1,9 @@
 ---
 description: "مرجع REST API الكامل. نقاط نهاية الأدوات، والمعالجة الدفعية، وخطوط المعالجة، ومكتبة الملفات، والمصادقة، والفرق، وعمليات الإدارة."
-i18n_output_hash: f548c4ca2378
-i18n_source_hash: e038e80db687
+i18n_output_hash: ded7016c0f44
+i18n_source_hash: ea94702f55fb
 i18n_provenance: human
+i18n_hash_version: 2
 ---
 
 # مرجع REST API {#rest-api-reference}
@@ -142,7 +143,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 - `clientJobId` حقل نموذج اختياري لربط التقدم المُقدَّم من المستدعي.
 - `fileId` حقل نموذج اختياري يشير إلى عنصر موجود في مكتبة الملفات. عند وجوده، يُحفظ الناتج المُعالَج كإصدار جديد وتتضمن الاستجابة `savedFileId`.
 - **الأدوات السريعة** تُرجع عادةً JSON بحالة 200: `{"jobId":"...","downloadUrl":"/api/v1/download/<jobId>/<filename>","originalSize":1234,"processedSize":567}`. اجلب الملف المُعالَج من `downloadUrl`.
-- **أي أداة مُدرجة في طابور** يمكن أن تُرجع JSON بحالة 202 إذا كانت طويلة التشغيل أو تجاوزت نافذة الانتظار المتزامن: `{"jobId":"...","async":true}`. اتصل بـ SSE لمتابعة التقدم، ثم نزّل عند الاكتمال (راجع [تتبع التقدم](#progress-tracking)).
+- **أي أداة مُدرجة في طابور** يمكن أن تُرجع JSON بحالة 202 إذا كانت طويلة التشغيل أو تجاوزت نافذة الانتظار المتزامن: `{"jobId":"...","async":true,"statusUrl":"/api/v1/jobs/<jobId>","progressUrl":"/api/v1/jobs/<jobId>/progress"}`. يحمل الترويس `Location` قيمة `statusUrl` نفسها. اتصل بـ SSE لمتابعة التقدم، أو استعلم عن [حالة المهمة](#job-status)، ثم نزّل عند الاكتمال (راجع [تتبع التقدم](#progress-tracking)).
 - **المسارات الدفعية** تُرجع أرشيف ZIP يُبَث مباشرةً (مع ترويسة `X-Job-Id`) للأدوات المُسجَّلة في سجل الدفعات العام.
 
 ## مرجع الأدوات {#tools-reference}
@@ -155,7 +156,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 
 يقفل كل إعداد جاهز صيغة الإخراج ويفوّض إلى أداة أساسية مثل `convert` أو `convert-video` أو `extract-audio` أو `convert-audio` أو `image-to-pdf` أو `pdf-to-image` أو `svg-to-raster` أو `convert-spreadsheet`. راجع [إعدادات التحويل الجاهزة](/ar/tools/conversion-presets) للاطلاع على جدول المسارات الكامل والإعدادات الاختيارية.
 
-تعمل الإعدادات الجاهزة للضغط بالطريقة نفسها. تشغّل `compress-image-to-20kb` و`compress-image-to-50kb` و`compress-image-to-100kb` و`compress-image-to-200kb` و`compress-image-to-500kb` الأداة `compress`؛ وتشغّل `compress-pdf-to-100kb` و`compress-pdf-to-200kb` و`compress-pdf-to-500kb` و`compress-pdf-to-1mb` و`compress-pdf-to-2mb` الأداة `compress-pdf`. يثبّت كل واحد منها `mode` على `targetSize` و`targetSizeKb` على الحجم المذكور في اسمه.
+تعمل الإعدادات الجاهزة للضغط بالطريقة نفسها. تشغّل `compress-image-to-20kb` و`compress-image-to-50kb` و`compress-image-to-100kb` و`compress-image-to-200kb` و`compress-image-to-500kb` الأداة `compress`؛ وتشغّل `compress-pdf-to-100kb` و`compress-pdf-to-200kb` و`compress-pdf-to-500kb` و`compress-pdf-to-1mb` و`compress-pdf-to-2mb` الأداة `compress-pdf`. يثبّت كل واحد منها `mode` على `targetSize` و`targetSizeKb` على الحجم المذكور في اسمه. مسارات `compress-image-to-*kb` الخمسة مهجورة لكنها لا تزال تعمل. استدعِ `compress` مع `{"mode":"targetSize","targetSizeKb":N}` بدلًا منها.
 
 ### الأساسيات {#essentials}
 

@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 的所有环境变量及其默认值。可配置认证、存储、AI 模型、分析等。"
-i18n_source_hash: af900dd04b4a
+i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: bac7a4684889
+i18n_output_hash: 306064bb3a21
 i18n_hash_version: 2
 ---
 
@@ -191,8 +191,8 @@ SnapOtter 会在容器内的 `$PATH` 上查找每个处理用的二进制文件�
 
 | 变量 | 默认值 | 说明 |
 |---|---|---|
-| `PUID` | `999` | 以此 UID 运行容器进程。为绑定挂载设置得与宿主机用户一致（`id -u`）。需要可写的根文件系统；参见[安全指南](/zh-CN/guide/security#why-read-only-is-not-set)。 |
-| `PGID` | `999` | 以此 GID 运行容器进程。为绑定挂载设置得与宿主机组一致（`id -g`）。需要可写的根文件系统；参见[安全指南](/zh-CN/guide/security#why-read-only-is-not-set)。 |
+| `PUID` | `999` | 以此 UID 运行容器进程。为绑定挂载设置得与宿主机用户一致（`id -u`）。需要可写的根文件系统；参见[安全指南](/zh-CN/guide/security#why-read-only-is-not-set)。 如果无法应用该 ID，容器会报错并停止，而不是以 999 启动。 |
+| `PGID` | `999` | 以此 GID 运行容器进程。为绑定挂载设置得与宿主机组一致（`id -g`）。需要可写的根文件系统；参见[安全指南](/zh-CN/guide/security#why-read-only-is-not-set)。 如果无法应用该 ID，容器会报错并停止，而不是以 999 启动。 |
 
 ## Docker 示例 {#docker-example}
 

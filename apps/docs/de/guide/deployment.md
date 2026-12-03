@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter in der Produktion mit Docker bereitstellen. Hardwareanforderungen, GPU-Einrichtung und Reverse-Proxy-Konfigurationen für Nginx, Traefik und Cloudflare."
-i18n_source_hash: b4fd8a101a4c
-i18n_provenance: machine
-i18n_output_hash: 5b748f97f878
+i18n_source_hash: bb8c7cb85f04
+i18n_provenance: human
+i18n_output_hash: 540424e821f0
 i18n_hash_version: 2
 ---
 
@@ -276,6 +276,8 @@ Sie betreiben SnapOtter am unteren Ende dieser Stufen (ein Pi, ein alter Laptop,
 | Voll | Alles mit voller Geschwindigkeit inkl. GPU-KI; große Batches; viele Benutzer | 6-8 Kerne | 8 GB | NVIDIA mit 8 GB+ VRAM (12 GB komfortabel) | ~35 GB |
 
 **Architektur: nur 64 Bit** (`linux/amd64` oder `linux/arm64`). SnapOtter läuft nativ auf Intel/AMD-Servern, Apple-Silicon-Macs und 64-Bit-ARM-Boards, darunter der **Raspberry Pi 4 und 5** (4-8 GB). Es läuft **nicht** auf 32-Bit-ARM (`armv7`/`armhf`), da dafür kein Image gebaut wird, und auch nicht auf Boards der 512-MB-Klasse wie dem Pi Zero, die unter der Speichergrenze liegen (siehe unten).
+
+Seit 2.4.0 läuft das `linux/arm64`-Image wie `linux/amd64` auf Ubuntu 24.04 mit Python 3.12. Wenn Sie auf arm64 KI-Funktionen installiert hatten, installieren Sie sie nach dem Upgrade unter **Einstellungen → KI-Funktionen** neu. Die App weist Sie darauf hin, wenn eine Funktion das braucht.
 
 ### Minimum (Bild-, Datei- und leichte PDF-Tools; keine KI) {#minimum-image-files-and-light-pdf-tools-no-ai}
 
@@ -781,6 +783,8 @@ SnapOtter enthält anonyme Produktanalysen (Nutzungsmuster der Tools, Fehlerberi
 ### Analytics deaktivieren {#disabling-analytics}
 
 Das Abschalten zur Laufzeit ist ein Administratorschalter mit einem Klick. Öffnen Sie Einstellungen > System > Datenschutz und schalten Sie Anonyme Produktanalysen aus. Es wirkt sofort für die gesamte Instanz, ein Neubau ist nicht nötig.
+
+Wenn Sie eine neue Instanz mit bereits ausgeschalteten Analytics starten möchten, setzen Sie [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/de/guide/configuration#env-snapotter-analytics-default) beim App-Dienst vor dem ersten Start. Das legt nur den Startwert fest, ein Administrator kann Analytics später also wieder einschalten.
 
 Für ein Image, das nie Analysen senden kann, setzen Sie das feste Abschalten zur Build-Zeit, indem Sie das Repository klonen und neu bauen:
 

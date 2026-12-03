@@ -1,8 +1,8 @@
 ---
 description: "Deploy SnapOtter ke produksi dengan Docker. Kebutuhan perangkat keras, pengaturan GPU, dan konfigurasi reverse proxy untuk Nginx, Traefik, dan Cloudflare."
-i18n_source_hash: b4fd8a101a4c
-i18n_provenance: machine
-i18n_output_hash: 7a1f8bf73e4d
+i18n_source_hash: bb8c7cb85f04
+i18n_provenance: human
+i18n_output_hash: 5adf53b84a07
 i18n_hash_version: 2
 ---
 
@@ -276,6 +276,8 @@ Menjalankan di ujung bawah tier ini (Pi, laptop lama, VPS 2 GB)? [Pengaturan Sum
 | Penuh | Semuanya dengan cepat termasuk AI GPU; batch besar; banyak pengguna | 6-8 core | 8 GB | NVIDIA VRAM 8 GB+ (12 GB nyaman) | ~35 GB |
 
 **Arsitektur: hanya 64-bit** (`linux/amd64` atau `linux/arm64`). SnapOtter berjalan secara native di server Intel/AMD, Mac Apple Silicon, dan board ARM 64-bit termasuk **Raspberry Pi 4 dan 5** (4-8 GB). SnapOtter **tidak** berjalan di ARM 32-bit (`armv7`/`armhf`), karena tidak ada image yang dibuat untuknya, dan juga tidak di board kelas 512 MB seperti Pi Zero, yang berada di bawah batas memori (lihat di bawah).
+
+Sejak 2.4.0, image `linux/arm64` berjalan di Ubuntu 24.04 dengan Python 3.12, sama seperti `linux/amd64`. Jika Anda memasang fitur AI di arm64, pasang ulang dari **Settings → AI Features** setelah upgrade. Aplikasi akan memberi peringatan saat sebuah fitur memerlukannya.
 
 ### Minimum (alat gambar, file, dan PDF ringan; tanpa AI) {#minimum-image-files-and-light-pdf-tools-no-ai}
 
@@ -781,6 +783,8 @@ SnapOtter menyertakan analitik produk anonim (pola penggunaan alat, laporan erro
 ### Menonaktifkan analitik {#disabling-analytics}
 
 Opt-out saat runtime berupa toggle admin satu klik. Buka Settings > System > Privacy dan matikan Anonymous Product Analytics. Analitik berhenti seketika untuk seluruh instance, tanpa perlu rebuild.
+
+Untuk memulai instance baru dengan analitik sudah mati, atur [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/id/guide/configuration#env-snapotter-analytics-default) pada layanan app sebelum boot pertamanya. Ini hanya menentukan nilai awal, sehingga admin tetap dapat menyalakan analitik kembali nanti.
 
 Untuk image yang tidak pernah dapat mengirim analitik, atur hard-off saat build dengan meng-clone repositori dan melakukan rebuild:
 

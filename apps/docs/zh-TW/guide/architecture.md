@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 的 monorepo 結構、app 與套件架構、請求生命週期，以及資源占用。"
-i18n_source_hash: 880f317289dc
+i18n_source_hash: dbd292a9ff03
 i18n_provenance: machine
-i18n_output_hash: 18df69311ce0
+i18n_output_hash: c8e3b77fdee7
 i18n_hash_version: 2
 ---
 
@@ -110,15 +110,16 @@ Node.js/Fastify 程序、PostgreSQL 與 Redis 都在執行。三個容器（Node
 |-----------|-------------|---------------------|
 | Fastify 伺服器 + Postgres + Redis | 容器啟動 | 合計約 200-300 MB |
 | BullMQ workers | 容器啟動（程序內） | 每個 pool 一個 worker（image、media、ai、docs、system） |
-| Python 分派器 | 首次 AI 工具請求 | Python 直譯器 + 預先匯入的程式庫（PIL、NumPy、MediaPipe、rembg）- 無模型權重 |
-| AI 模型權重 | 特定工具的請求期間 | 從磁碟載入，請求結束時釋放 |
+| Python 分派器 | 首次 AI 工具請求 | Python 直譯器 + 預先匯入的程式庫（PIL、NumPy、MediaPipe、rembg），暖機後約 1.3 GB，無模型權重。在沒有請求的情況下，經過 [`AI_SIDECAR_IDLE_TIMEOUT`](/zh-TW/guide/configuration#env-ai-sidecar-idle-timeout)（600 秒）後結束 |
+| 精準 OCR 執行環境 | 首次 `balanced` 或 `best` OCR 請求 | 暖機後約 0.7 GB。同樣在閒置後結束 |
+| AI 模型權重 | 特定工具的請求期間 | 從磁碟載入。在 GPU 主機上，它們可在請求之間保持快取（見下文） |
 
 ### 模型載入 {#model-loading}
 
-所有模型權重檔案（合計數 GB）始終位於 `/opt/models/` 的磁碟上。每個 AI 工具指令碼僅在請求期間將自己的模型載入記憶體，之後即釋放。有些指令碼會在推論後明確呼叫 `del model` 與 `torch.cuda.empty_cache()`，以確保記憶體立即歸還。
+模型權重檔案位於磁碟上的 `/data/ai/models`（`MODELS_PATH`）。每個 AI 工具指令碼僅將自己的模型載入記憶體。
 
-請求之間沒有模型快取。連續執行同一個 AI 工具時，每次都會重新載入模型。這使得閒置記憶體趨近於零，代價是每個 AI 請求都會有模型載入延遲。
+在 GPU 主機上，已載入的模型會保留在工作階段快取中，因此連續執行同一個工具時會略過重新載入。快取預設最多佔用 40% 的 GPU 記憶體（[`AI_SESSION_CACHE_BYTES`](/zh-TW/guide/configuration#env-ai-session-cache-bytes)），模型閒置 [`AI_SESSION_IDLE_TIMEOUT`](/zh-TW/guide/configuration#env-ai-session-idle-timeout)（600 秒）後會被捨棄。在僅有 CPU 的主機上預設沒有快取，因此每個 AI 請求都會載入其模型，並在之後釋放。當分派器因閒置而結束時，所有快取的模型也會隨之釋放。
 
 ### 首次 AI 請求的冷啟動 {#first-ai-request-cold-start}
 
-容器啟動時 Python 分派器並未執行。首次 AI 請求會並行觸發兩件事：分派器開始在背景暖機，而請求本身則退回為一次性的 Python 子程序產生。一旦分派器發出就緒信號，所有後續 AI 請求都會直接使用它，並略過子程序產生的成本。
+容器啟動時 Python 分派器並未執行。首次 AI 請求會啟動它並等待其就緒，載入程式庫需要幾秒鐘。之後的請求會重複使用執行中的分派器，直到它閒置達到 `AI_SIDECAR_IDLE_TIMEOUT`；將其設為 `0` 可讓它持續執行。文件工具的 Python 程序遵循相同的生命週期。

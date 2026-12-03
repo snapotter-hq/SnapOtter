@@ -1,8 +1,8 @@
 ---
 description: "Driftsätt SnapOtter i produktion med Docker. Maskinvarukrav, GPU-konfiguration och reverse proxy-konfigurationer för Nginx, Traefik och Cloudflare."
-i18n_source_hash: b4fd8a101a4c
-i18n_provenance: machine
-i18n_output_hash: af6611aec95a
+i18n_source_hash: bb8c7cb85f04
+i18n_provenance: human
+i18n_output_hash: a93c3a025538
 i18n_hash_version: 2
 ---
 
@@ -276,6 +276,8 @@ Kör du på den lägre änden av nivåerna (en Pi, en gammal bärbar dator, en V
 | Full | Allt i full fart inklusive GPU-AI; stora batchar; många användare | 6-8 kärnor | 8 GB | NVIDIA 8 GB+ VRAM (12 GB bekvämt) | ~35 GB |
 
 **Arkitektur: endast 64-bit** (`linux/amd64` eller `linux/arm64`). SnapOtter körs nativt på Intel/AMD-servrar, Apple Silicon-Mac och 64-bitars ARM-kort, inklusive **Raspberry Pi 4 och 5** (4-8 GB). Det körs **inte** på 32-bitars ARM (`armv7`/`armhf`), eftersom ingen avbild byggs för det, och inte heller på kort i 512 MB-klassen som Pi Zero, som ligger under minnesgränsen (se nedan).
+
+Från och med 2.4.0 kör `linux/arm64`-avbilden Ubuntu 24.04 med Python 3.12, precis som `linux/amd64`. Om du hade AI-funktioner installerade på arm64 ska du installera om dem under **Settings → AI Features** efter uppgraderingen. Appen varnar dig när en funktion behöver det.
 
 ### Minimum (bild-, fil- och lätta PDF-verktyg, ingen AI) {#minimum-image-files-and-light-pdf-tools-no-ai}
 
@@ -782,6 +784,8 @@ SnapOtter innehåller anonym produktanalys (användningsmönster för verktyg, f
 ### Inaktivera analys {#disabling-analytics}
 
 Avanmälan vid körning är ett administratörsreglage med ett klick. Öppna Settings > System > Privacy och stäng av Anonymous Product Analytics. Det slutar gälla omedelbart för hela instansen, ingen ombyggnad behövs.
+
+För att starta en ny instans med analys redan avstängd, ange [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/sv/guide/configuration#env-snapotter-analytics-default) på appens tjänst före dess första start. Det anger bara startvärdet, så en administratör kan slå på analys senare.
 
 För en avbild som aldrig kan skicka analys, ange det hårda avstängningsläget vid bygget genom att klona förvaret och bygga om:
 

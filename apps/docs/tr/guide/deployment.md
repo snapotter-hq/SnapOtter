@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter'ı Docker ile üretime dağıtın. Donanım gereksinimleri, GPU kurulumu ve Nginx, Traefik ile Cloudflare için ters proxy yapılandırmaları."
-i18n_source_hash: b4fd8a101a4c
-i18n_provenance: machine
-i18n_output_hash: 25ebccde8481
+i18n_source_hash: bb8c7cb85f04
+i18n_provenance: human
+i18n_output_hash: 68adfac5ddc4
 i18n_hash_version: 2
 ---
 
@@ -276,6 +276,8 @@ Bu katmanların küçük ucunda (bir Pi, eski bir dizüstü bilgisayar, 2 GB'lı
 | Tam | GPU AI dahil her şey hızlı; büyük toplu işler; çok sayıda kullanıcı | 6-8 çekirdek | 8 GB | NVIDIA 8 GB+ VRAM (12 GB rahat) | ~35 GB |
 
 **Mimari: yalnızca 64 bit** (`linux/amd64` veya `linux/arm64`). SnapOtter; Intel/AMD sunucularda, Apple Silicon Mac'lerde ve **Raspberry Pi 4 ve 5** (4-8 GB) dahil 64 bit ARM kartlarda yerel olarak çalışır. 32 bit ARM'da (`armv7`/`armhf`) çalışmaz, bunun için imaj üretilmez; Pi Zero gibi bellek alt sınırının altında kalan 512 MB sınıfı kartlarda da çalışmaz (aşağıya bakın).
+
+2.4.0 sürümünden itibaren `linux/arm64` imajı, `linux/amd64` gibi Python 3.12 ile Ubuntu 24.04 üzerinde çalışır. arm64 üzerinde yapay zeka özellikleri kuruluysa, yükseltmeden sonra bunları **Settings → AI Features** bölümünden yeniden kurun. Bir özelliğin buna ihtiyacı olduğunda uygulama sizi uyarır.
 
 ### Minimum (görüntü, dosya ve hafif PDF araçları; AI yok) {#minimum-image-files-and-light-pdf-tools-no-ai}
 
@@ -764,6 +766,8 @@ SnapOtter, hataları yakalamaya ve özellikleri geliştirmeye yardımcı olmak i
 ### Analitiği devre dışı bırakma {#disabling-analytics}
 
 Çalışma zamanı devre dışı bırakma, tek tıklamalık bir yönetici anahtarıdır. Settings > System > Privacy bölümünü açın ve Anonymous Product Analytics seçeneğini kapatın. Tüm örnek için hemen durur, yeniden derleme gerekmez.
+
+Yeni bir örneği analitik zaten kapalı olarak başlatmak için, ilk açılıştan önce uygulama servisinde [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/tr/guide/configuration#env-snapotter-analytics-default) ayarlayın. Bu yalnızca başlangıç değerini belirler, dolayısıyla bir yönetici analitiği daha sonra açabilir.
 
 Hiçbir zaman analitik yayınlayamayacak bir imaj için, depoyu klonlayıp yeniden derleyerek derleme zamanı kalıcı kapatmayı ayarlayın:
 

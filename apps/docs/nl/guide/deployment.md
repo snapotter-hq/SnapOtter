@@ -1,8 +1,8 @@
 ---
 description: "Implementeer SnapOtter in productie met Docker. Hardwarevereisten, GPU-installatie en reverse proxy-configuraties voor Nginx, Traefik en Cloudflare."
-i18n_source_hash: b4fd8a101a4c
-i18n_provenance: machine
-i18n_output_hash: f0d8fa946332
+i18n_source_hash: bb8c7cb85f04
+i18n_provenance: human
+i18n_output_hash: 08bca2677252
 i18n_hash_version: 2
 ---
 
@@ -276,6 +276,8 @@ Draait u aan de kleine kant van deze niveaus (een Pi, een oude laptop, een VPS m
 | Volledig | Alles op snelheid, incl. GPU-AI; grote batches; veel gebruikers | 6-8 cores | 8 GB | NVIDIA 8 GB+ VRAM (12 GB comfortabel) | ~35 GB |
 
 **Architectuur: alleen 64-bit** (`linux/amd64` of `linux/arm64`). SnapOtter draait native op Intel/AMD-servers, Apple Silicon-Macs en 64-bit ARM-borden, waaronder de **Raspberry Pi 4 en 5** (4-8 GB). Het draait **niet** op 32-bit ARM (`armv7`/`armhf`), want daarvoor wordt geen image gebouwd, en ook niet op borden van de 512 MB-klasse zoals de Pi Zero, die onder de geheugenondergrens vallen (zie hieronder).
+
+Sinds 2.4.0 draait de `linux/arm64`-image op Ubuntu 24.04 met Python 3.12, net als `linux/amd64`. Als je op arm64 AI-functies had geïnstalleerd, installeer ze dan na het upgraden opnieuw via **Instellingen → AI-functies**. De app waarschuwt je wanneer een functie dat nodig heeft.
 
 ### Minimaal (afbeeldings-, bestands- en lichte PDF-tools; geen AI) {#minimum-image-files-and-light-pdf-tools-no-ai}
 
@@ -779,6 +781,8 @@ SnapOtter bevat anonieme productanalyse (gebruikspatronen van tools, foutrapport
 ### Analytics uitschakelen {#disabling-analytics}
 
 De runtime-opt-out is een beheerdersschakelaar met één klik. Open Instellingen > Systeem > Privacy en schakel Anonieme productanalyse uit. Het stopt direct voor de hele instantie, zonder rebuild.
+
+Wilt u een nieuwe instantie starten met analytics al uitgeschakeld, stel dan vóór de eerste start [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/nl/guide/configuration#env-snapotter-analytics-default) in op de app-service. Dit bepaalt alleen de beginwaarde, dus een beheerder kan analytics later alsnog inschakelen.
 
 Voor een image die nooit analytics kan versturen, stelt u de hard-off tijdens het bouwen in door de repository te klonen en opnieuw te bouwen:
 

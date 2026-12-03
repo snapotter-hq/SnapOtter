@@ -1,8 +1,9 @@
 ---
 description: "主體、臉部與熵感知裁切，使用 Sharp 與 AI 臉部偵測智慧地取景。"
-i18n_source_hash: 9e22502f85bd
+i18n_source_hash: 0ed18f86d4b6
 i18n_provenance: human
-i18n_output_hash: 84b65e84b154
+i18n_output_hash: 6ad43a45df2b
+i18n_hash_version: 2
 ---
 
 # 智慧裁切 {#smart-crop}
@@ -26,7 +27,7 @@ i18n_output_hash: 84b65e84b154
 | strategy | string | 否 | `"attention"` | 主體模式的策略：`attention` 或 `entropy` |
 | width | integer | 否 | - | 目標寬度（像素） |
 | height | integer | 否 | - | 目標高度（像素） |
-| padding | integer | 否 | `0` | 主體周圍的內距百分比（0-50） |
+| padding | integer | 否 | `0` | 主體周圍的內距百分比（0-50）。在 `trim` 模式下，它是裁切後內容周圍保留的邊距，取自原始像素 |
 | facePreset | string | 否 | `"head-shoulders"` | 臉部取景預設：`closeup`、`head-shoulders`、`upper-body`、`half-body` |
 | sensitivity | number | 否 | `0.5` | 臉部偵測靈敏度（0-1） |
 | threshold | integer | 否 | `30` | 修剪模式用於背景偵測的閾值（0-255） |

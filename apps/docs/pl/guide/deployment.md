@@ -1,8 +1,8 @@
 ---
 description: "Wdrażanie SnapOtter w środowisku produkcyjnym z użyciem Docker. Wymagania sprzętowe, konfiguracja GPU i konfiguracje reverse proxy dla Nginx, Traefik i Cloudflare."
-i18n_source_hash: b4fd8a101a4c
-i18n_provenance: machine
-i18n_output_hash: 886de85838b7
+i18n_source_hash: bb8c7cb85f04
+i18n_provenance: human
+i18n_output_hash: 833acef6a1f3
 i18n_hash_version: 2
 ---
 
@@ -276,6 +276,8 @@ Uruchamiasz na dolnym końcu tych poziomów (Pi, stary laptop, VPS z 2 GB)? [Kon
 | Pełny | Wszystko w pełnej szybkości, w tym AI na GPU; duże partie; wielu użytkowników | 6-8 rdzeni | 8 GB | NVIDIA 8 GB+ VRAM (12 GB komfortowo) | ~35 GB |
 
 **Architektura: tylko 64-bitowa** (`linux/amd64` lub `linux/arm64`). SnapOtter działa natywnie na serwerach Intel/AMD, komputerach Mac z Apple Silicon i 64-bitowych płytkach ARM, w tym **Raspberry Pi 4 i 5** (4-8 GB). **Nie** działa na 32-bitowym ARM (`armv7`/`armhf`, ponieważ nie budujemy dla niego obrazu), ani na płytkach klasy 512 MB, takich jak Pi Zero, które są poniżej progu pamięci (patrz niżej).
+
+Od wersji 2.4.0 obraz `linux/arm64` działa na Ubuntu 24.04 z Pythonem 3.12, tak samo jak `linux/amd64`. Jeśli na arm64 masz zainstalowane funkcje AI, po aktualizacji zainstaluj je ponownie w **Settings → AI Features**. Aplikacja ostrzeże, gdy funkcja tego wymaga.
 
 ### Minimalny (narzędzia do obrazów, plików i lekkich PDF; bez AI) {#minimum-image-files-and-light-pdf-tools-no-ai}
 
@@ -781,6 +783,8 @@ SnapOtter zawiera anonimową analitykę produktu (wzorce użycia narzędzi, rapo
 ### Wyłączanie analityki {#disabling-analytics}
 
 Wyłączenie w czasie działania to jednokliknięciowy przełącznik administratora. Należy otworzyć Settings > System > Privacy i wyłączyć Anonymous Product Analytics. Działa to natychmiast dla całej instancji, bez przebudowy.
+
+Aby uruchomić nową instancję z już wyłączoną analityką, ustaw [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/pl/guide/configuration#env-snapotter-analytics-default) w usłudze aplikacji przed pierwszym uruchomieniem. Ustawia to tylko wartość początkową, więc administrator może później włączyć analitykę z powrotem.
 
 Aby uzyskać obraz, który nigdy nie może emitować analityki, należy ustawić sztywne wyłączenie w czasie budowania, klonując repozytorium i budując od nowa:
 

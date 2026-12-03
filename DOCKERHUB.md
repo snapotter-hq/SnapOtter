@@ -11,7 +11,7 @@
 [![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/hr3s7HPUsr)
 [![GitHub](https://img.shields.io/badge/GitHub-snapotter--hq%2FSnapOtter-181717?logo=github)](https://github.com/snapotter-hq/SnapOtter)
 
-> **SnapOtter 2.3 is out.** The `latest` tag points at `2.3.0`, our thank-you release for one million image pulls: 200+ tools across image, video, audio, PDF, and files, plus a layer-based editor and local AI. See the [release notes](https://github.com/snapotter-hq/SnapOtter/releases/tag/v2.3.0).
+> **SnapOtter 2.4 is out.** The `latest` tag points at `2.4.0`. It fixes a high-severity advisory (GHSA-jh4x-x7c5-v6vh) that let anyone with a job id download batch, pipeline and PDF-to-image results, so upgrade if other people use your instance. It also adds Optimize SVG, PDF to Markdown, Convert Font, Convert Subtitles and Resize PDF Pages, keeps animation when converting to AVIF, detects NVIDIA GPUs under WSL2, and gives back about 2 GB of RAM while AI tools sit idle. See the [release notes](https://github.com/snapotter-hq/SnapOtter/releases/tag/v2.4.0).
 
 ## What is SnapOtter?
 
@@ -89,8 +89,8 @@ The first boot seeds an admin account from `DEFAULT_USERNAME` and `DEFAULT_PASSW
 | Tag | Description |
 |-----|-------------|
 | `latest` | Latest release |
-| `2.3.0` | Exact version |
-| `2.3` | Latest patch in the 2.3.x line |
+| `2.4.0` | Exact version |
+| `2.4` | Latest patch in the 2.4.x line |
 | `2` | Latest minor in the 2.x line |
 
 | Architecture | GPU support | Notes |
@@ -98,23 +98,25 @@ The first boot seeds an admin account from `DEFAULT_USERNAME` and `DEFAULT_PASSW
 | `linux/amd64` | NVIDIA CUDA | Full CUDA acceleration for AI tools |
 | `linux/arm64` | CPU only | Raspberry Pi 4/5, Apple Silicon via Docker Desktop |
 
+Since 2.4.0 the `linux/arm64` image runs Ubuntu 24.04 with Python 3.12, the same as `linux/amd64`. If you had AI features installed on arm64, reinstall them from **Settings → AI Features** after upgrading. The app warns you when a feature needs it.
+
 The same image runs on CPU or NVIDIA CUDA. Intel/AMD iGPU acceleration through VA-API, Quick Sync, or OpenCL is not supported for AI inference today; those systems run AI tools on CPU. See [Docker Tags](https://docs.snapotter.com/guide/docker-tags) for benchmarks and version-pinning details.
 
 ## Features
 
 - **200+ tools across 5 modalities**
-  - **Image (114):** resize, crop, compress, convert, watermark, color adjust, beautify screenshots, generate memes, vectorize, GIF tools, find duplicates, passport photos, and more. Supports 55+ input formats (including 23 camera RAW formats) and 17 output formats.
+  - **Image (114):** resize, crop, compress, convert, watermark, color adjust, beautify screenshots, generate memes, vectorize, optimize SVG, GIF tools, find duplicates, passport photos, and more. Supports 55+ input formats (including 23 camera RAW formats) and 17 output formats.
   - **Video (63):** convert, compress, trim, resize, crop, merge, video-to-GIF, extract audio, stabilize, change FPS, burn, extract or convert subtitles, and more.
   - **Audio (57):** convert, trim, normalize, volume, fade, pitch shift, silence removal, noise reduction, merge or split, waveform, and more.
-  - **Documents / PDF (37):** merge, split, compress, convert (Word, Excel, PowerPoint, EPUB), protect or unlock, redact, watermark, page numbers, multi-tool page editor, OCR, and more.
-  - **Files (32):** CSV, JSON, XML, and YAML conversion, CSV merge or split, chart maker, font conversion, text case conversion, proportion calculator, ZIP create or extract, Base64 text encode or decode.
+  - **Documents / PDF (37):** merge, split, compress, convert (Word, Excel, PowerPoint, EPUB), protect or unlock, redact, watermark, page numbers, multi-tool page editor, OCR, PDF to Markdown, resize pages to 4x6 shipping labels, and more.
+  - **Files (32):** CSV, JSON, XML, and YAML conversion, CSV merge or split, chart maker, font conversion, text case conversion, proportion calculator, ZIP create or extract, merge text files, Base64 text encode or decode.
 - **Image editor:** layer-based editor with brushes, shapes, adjustments, filters, curves, and keyboard shortcuts. Runs in your browser, processes on your hardware.
 - **Local AI:** remove backgrounds, upscale images, restore and colorize old photos, erase objects, blur faces, enhance faces, extract text (OCR from images and PDFs), transcribe audio, auto-generate video subtitles, expand canvas, and fix transparency. All on your hardware, no internet required. Built-in Fast OCR adds about 25 MiB to the official image; the optional accuracy pack installs on demand.
 - **OIDC / SSO:** log in with Google, GitHub, Okta, or any OpenID Connect provider.
 - **21 languages:** including Arabic (with RTL support), Chinese (Simplified and Traditional), French, German, Hindi, Japanese, Korean, Portuguese, Russian, Spanish, and more.
 - **Pipelines:** chain tools into reusable workflows, 20 steps by default (`MAX_PIPELINE_STEPS`). Import and export as JSON. Batch size is unlimited in this image (`MAX_BATCH_SIZE=0`).
 - **REST API:** every tool available via API with API key auth. Interactive docs at `/api/docs`.
-- **Privacy first:** your files never leave your network. Anonymous product analytics (which tools are used and which errors happen, never file data) are on by default. An admin can turn them off instance-wide in Settings, or set `ANALYTICS_ENABLED=false` to disable them completely.
+- **Privacy first:** your files never leave your network. Anonymous product analytics (which tools are used and which errors happen, never file data) are on by default. An admin can turn them off instance-wide in Settings, set `SNAPOTTER_ANALYTICS_DEFAULT=off` to start a new instance with them off, or set `ANALYTICS_ENABLED=false` to disable them completely.
 
 ## Configuration
 
@@ -132,11 +134,13 @@ Common environment variables (set on the `snapotter` service). Use `0` for unlim
 | `MAX_BATCH_SIZE` | `0` | Max files per batch. `0` is unlimited. |
 | `MAX_WORKSPACE_SIZE_GB` | `0` | Cap in GB on stored uploads and results. `0` is unlimited. |
 | `CONCURRENT_JOBS` | `0` | Worker concurrency. `0` auto-detects from CPU. |
-| `PROCESSING_TIMEOUT_S` | `0` | Per-job timeout in seconds. `0` is unlimited. |
+| `PROCESSING_TIMEOUT_S` | `0` | Timeout in seconds for each call into the AI sidecar. `0` is unlimited. Image, PDF and media jobs use `JOB_TIMEOUT_FAST_S` (120) and `JOB_TIMEOUT_LONG_S` (7200) instead. |
+| `AI_SIDECAR_IDLE_TIMEOUT` | `600` | Seconds the AI processes stay loaded after the last AI request before they exit and free their memory. `0` keeps them running. |
 | `RATE_LIMIT_PER_MIN` | `1000` | API requests per minute per client. `0` disables the limit. |
 | `SESSION_DURATION_HOURS` | `168` | Login session length in hours. |
 | `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | Which peers may set the client IP via `X-Forwarded-For`. Private-network peers only by default, so a reverse proxy on a Docker network or a LAN is believed and a public client's forged header is not. Set `true` only if a proxy you control sits in front on a public address. |
 | `ANALYTICS_ENABLED` | `true` | Set `false` to disable anonymous product analytics entirely. |
+| `SNAPOTTER_ANALYTICS_DEFAULT` | `on` | Set `off` before the first boot to start a new instance with analytics switched off. An admin can still change it later. |
 | `EXTERNAL_URL` | | Public URL of the instance, required for OIDC redirects. |
 | `SQLITE_MIGRATE_PATH` | | Path to a 1.x SQLite database to import on first boot. |
 

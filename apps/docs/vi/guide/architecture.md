@@ -1,8 +1,8 @@
 ---
 description: "Cấu trúc monorepo, kiến trúc ứng dụng và gói, vòng đời yêu cầu, và dấu chân tài nguyên của SnapOtter."
-i18n_source_hash: 880f317289dc
+i18n_source_hash: dbd292a9ff03
 i18n_provenance: machine
-i18n_output_hash: ba45b2128669
+i18n_output_hash: b4ad6918a224
 i18n_hash_version: 2
 ---
 
@@ -110,15 +110,16 @@ Tiến trình Node.js/Fastify, PostgreSQL và Redis đang chạy. RAM rảnh đi
 |-----------|-------------|---------------------|
 | Máy chủ Fastify + Postgres + Redis | Khởi động container | tổng khoảng 200-300 MB |
 | Các worker BullMQ | Khởi động container (trong tiến trình) | Một worker cho mỗi nhóm (image, media, ai, docs, system) |
-| Dispatcher Python | Yêu cầu công cụ AI đầu tiên | Trình thông dịch Python + các thư viện nạp trước (PIL, NumPy, MediaPipe, rembg) - không có trọng số mô hình |
-| Trọng số mô hình AI | Trong yêu cầu của công cụ cụ thể | Nạp từ đĩa, giải phóng khi yêu cầu hoàn tất |
+| Dispatcher Python | Yêu cầu công cụ AI đầu tiên | Trình thông dịch Python + các thư viện nạp trước (PIL, NumPy, MediaPipe, rembg), khoảng 1,3 GB khi đã khởi động. Thoát sau [`AI_SIDECAR_IDLE_TIMEOUT`](/vi/guide/configuration#env-ai-sidecar-idle-timeout) (600 giây) nếu không có yêu cầu nào |
+| Runtime OCR chính xác | Yêu cầu OCR `balanced` hoặc `best` đầu tiên | Khoảng 0,7 GB khi đã khởi động. Cùng cơ chế thoát khi rảnh |
+| Trọng số mô hình AI | Trong yêu cầu của công cụ cụ thể | Nạp từ đĩa. Trên máy chủ có GPU, chúng có thể được giữ trong bộ nhớ đệm giữa các yêu cầu (xem bên dưới) |
 
 ### Nạp mô hình {#model-loading}
 
-Tất cả các tệp trọng số mô hình (tổng cộng vài GB) nằm trên đĩa trong `/opt/models/` mọi lúc. Mỗi script công cụ AI chỉ nạp mô hình của riêng nó vào bộ nhớ trong khoảng thời gian của một yêu cầu, rồi giải phóng chúng. Một số script gọi rõ ràng `del model` và `torch.cuda.empty_cache()` sau khi suy luận để đảm bảo bộ nhớ được trả lại ngay lập tức.
+Các tệp trọng số mô hình nằm trên đĩa trong `/data/ai/models` (`MODELS_PATH`). Mỗi script công cụ AI chỉ nạp mô hình của riêng nó vào bộ nhớ.
 
-Không có bộ nhớ đệm mô hình giữa các yêu cầu. Chạy cùng một công cụ AI liên tiếp sẽ nạp lại mô hình mỗi lần. Điều này giữ bộ nhớ khi rảnh gần bằng không với cái giá là độ trễ nạp mô hình ở mỗi yêu cầu AI.
+Trên máy chủ có GPU, các mô hình đã nạp được giữ trong bộ nhớ đệm phiên, nên các lần chạy liên tiếp cùng một công cụ bỏ qua bước nạp lại. Theo mặc định, bộ nhớ đệm chiếm tối đa 40% bộ nhớ GPU ([`AI_SESSION_CACHE_BYTES`](/vi/guide/configuration#env-ai-session-cache-bytes)) và loại bỏ một mô hình sau [`AI_SESSION_IDLE_TIMEOUT`](/vi/guide/configuration#env-ai-session-idle-timeout) (600 giây) không dùng đến. Trên máy chủ chỉ có CPU, theo mặc định không có bộ nhớ đệm, nên mỗi yêu cầu AI nạp mô hình của nó rồi giải phóng sau đó. Khi dispatcher thoát do rảnh, mọi mô hình trong bộ nhớ đệm cũng biến mất theo.
 
 ### Khởi động nguội của yêu cầu AI đầu tiên {#first-ai-request-cold-start}
 
-Dispatcher Python không chạy khi container khởi động. Yêu cầu AI đầu tiên kích hoạt hai việc song song: dispatcher bắt đầu khởi động trong nền, và bản thân yêu cầu lùi về việc sinh một tiến trình con Python dùng một lần. Khi dispatcher báo hiệu sẵn sàng, tất cả các yêu cầu AI sau đó dùng nó trực tiếp và bỏ qua chi phí sinh tiến trình con.
+Dispatcher Python không chạy khi container khởi động. Yêu cầu AI đầu tiên khởi động nó và chờ đến khi sẵn sàng, mất vài giây để nạp các thư viện. Các yêu cầu sau dùng lại dispatcher đang chạy cho đến khi nó rảnh quá `AI_SIDECAR_IDLE_TIMEOUT`; đặt giá trị này là `0` để giữ nó luôn chạy. Tiến trình Python của các công cụ tài liệu có cùng vòng đời.

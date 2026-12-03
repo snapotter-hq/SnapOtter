@@ -1,8 +1,9 @@
 ---
 description: "Référence complète de l'API REST. Points de terminaison des outils, traitement par lots, pipelines, bibliothèque de fichiers, authentification, équipes et opérations d'administration."
-i18n_output_hash: dbd55d06d0f7
-i18n_source_hash: e038e80db687
+i18n_output_hash: fc701a70c3bc
+i18n_source_hash: ea94702f55fb
 i18n_provenance: human
+i18n_hash_version: 2
 ---
 
 # Référence de l'API REST {#rest-api-reference}
@@ -142,7 +143,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 - `clientJobId` est un champ de formulaire optionnel pour la corrélation de progression fournie par l'appelant.
 - `fileId` est un champ de formulaire optionnel référençant un élément existant de la bibliothèque de fichiers. Lorsqu'il est présent, la sortie traitée est enregistrée comme nouvelle version et la réponse inclut `savedFileId`.
 - **Les outils rapides** renvoient généralement du JSON en 200 : `{"jobId":"...","downloadUrl":"/api/v1/download/<jobId>/<filename>","originalSize":1234,"processedSize":567}`. Récupérez le fichier traité depuis `downloadUrl`.
-- **Tout outil mis en file d'attente** peut renvoyer du JSON en 202 s'il est de longue durée ou dépasse la fenêtre d'attente synchrone : `{"jobId":"...","async":true}`. Connectez-vous au SSE pour suivre la progression, puis téléchargez une fois terminé (voir [Suivi de la progression](#progress-tracking)).
+- **Tout outil mis en file d'attente** peut renvoyer du JSON en 202 s'il est de longue durée ou dépasse la fenêtre d'attente synchrone : `{"jobId":"...","async":true,"statusUrl":"/api/v1/jobs/<jobId>","progressUrl":"/api/v1/jobs/<jobId>/progress"}`. L'en-tête `Location` porte la même `statusUrl`. Connectez-vous au SSE pour suivre la progression, ou interrogez le [statut d'une tâche](#job-status), puis téléchargez une fois terminé (voir [Suivi de la progression](#progress-tracking)).
 - **Les routes par lots** renvoient une archive ZIP diffusée directement (avec l'en-tête `X-Job-Id`) pour les outils enregistrés dans le registre générique de traitement par lots.
 
 ## Référence des outils {#tools-reference}
@@ -155,7 +156,7 @@ Le catalogue partagé inclut 121 points de terminaison de préréglages de conve
 
 Chaque préréglage verrouille le format de sortie et délègue à un outil de base tel que `convert`, `convert-video`, `extract-audio`, `convert-audio`, `image-to-pdf`, `pdf-to-image`, `svg-to-raster`, ou `convert-spreadsheet`. Consultez [Préréglages de conversion](/fr/tools/conversion-presets) pour le tableau complet des routes et les paramètres optionnels.
 
-Les préréglages de compression fonctionnent de la même manière. `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb` et `compress-image-to-500kb` exécutent `compress` ; `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb` et `compress-pdf-to-2mb` exécutent `compress-pdf`. Chacun verrouille `mode` sur `targetSize` et `targetSizeKb` sur la taille indiquée dans son nom.
+Les préréglages de compression fonctionnent de la même manière. `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb` et `compress-image-to-500kb` exécutent `compress` ; `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb` et `compress-pdf-to-2mb` exécutent `compress-pdf`. Chacun verrouille `mode` sur `targetSize` et `targetSizeKb` sur la taille indiquée dans son nom. Les cinq chemins `compress-image-to-*kb` sont obsolètes mais fonctionnent toujours. Appelez plutôt `compress` avec `{"mode":"targetSize","targetSizeKb":N}`.
 
 ### Essentiels {#essentials}
 

@@ -1,8 +1,8 @@
 ---
 description: "Beheer gebruikers, ingebouwde en aangepaste rollen, permissies, API-sleutels, teams, sessies en het auditlogboek in SnapOtter."
-i18n_source_hash: 2578a09d3493
+i18n_source_hash: 2fb6adf1146e
 i18n_provenance: machine
-i18n_output_hash: 6a35065c8d49
+i18n_output_hash: 93b3b02d52ba
 i18n_hash_version: 2
 ---
 
@@ -30,6 +30,12 @@ Bij de eerste start maakt SnapOtter een standaardbeheerdersaccount aan. De inlog
 | `DEFAULT_PASSWORD` | `admin` | Wachtwoord voor het initiële beheerdersaccount |
 
 De standaardbeheerder moet zijn wachtwoord wijzigen bij de eerste aanmelding.
+
+### Wachtwoordregels {#password-rules}
+
+Een nieuwe installatie accepteert elk niet-leeg wachtwoord van maximaal 1024 tekens. Een beheerder kan onder Settings > Security regels toevoegen: een minimale lengte, en of een wachtwoord een hoofdletter, een kleine letter, een cijfer of een speciaal teken moet bevatten. De regels gelden telkens wanneer een lokaal wachtwoord wordt ingesteld of gewijzigd.
+
+Installaties die vóór 2.4.0 al gebruikers hadden, behouden de regels die ze afdwongen (minimaal 8 tekens, met een hoofdletter, een kleine letter en een cijfer), en regels die een beheerder heeft opgeslagen blijven ongewijzigd.
 
 ### Authenticatieproviders {#authentication-providers}
 

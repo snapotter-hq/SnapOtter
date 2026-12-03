@@ -1,8 +1,9 @@
 ---
 description: "Convertissez les images entre formats, y compris les formats modernes comme AVIF, JXL et HEIC."
-i18n_source_hash: 2639f333073f
+i18n_source_hash: efed8299847c
 i18n_provenance: human
-i18n_output_hash: c2f8ce1ebb6a
+i18n_output_hash: 152515c35bf6
+i18n_hash_version: 2
 ---
 
 # Convertir une image {#convert}
@@ -77,6 +78,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/convert \
 ## Notes {#notes}
 
 - L'extension du nom de fichier de sortie est automatiquement mise à jour pour correspondre au format cible.
+- Un GIF ou WebP animé conserve toutes ses images lorsque la cible est GIF, WebP ou AVIF. L'AVIF animé est encodé avec FFmpeg. Les autres cibles reçoivent la première image.
+- Un TIFF multipage conserve toutes ses pages lorsque la cible est TIFF.
 - Les entrées SVG sont rastérisées à 300 DPI avant la conversion.
 - La conversion PSD nécessite l'installation d'ImageMagick sur le serveur.
 - BMP, EPS, ICO, JP2, JXL, PPM, QOI et TGA utilisent des encodeurs CLI spécialisés et contournent le traitement Sharp.

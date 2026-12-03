@@ -1,8 +1,8 @@
 ---
 description: "Estructura del monorepo, arquitectura de aplicaciones y paquetes, ciclo de vida de las solicitudes y huella de recursos de SnapOtter."
-i18n_source_hash: 880f317289dc
+i18n_source_hash: dbd292a9ff03
 i18n_provenance: machine
-i18n_output_hash: e3d7f1dbbdae
+i18n_output_hash: 598b34822812
 i18n_hash_version: 2
 ---
 
@@ -110,15 +110,16 @@ El proceso de Node.js/Fastify, PostgreSQL y Redis están en ejecución. La RAM t
 |-----------|-------------|---------------------|
 | Servidor Fastify + Postgres + Redis | Arranque del contenedor | ~200-300 MB en total |
 | Workers de BullMQ | Arranque del contenedor (en el proceso) | Un worker por pool (image, media, ai, docs, system) |
-| Despachador de Python | Primera solicitud de herramienta de IA | Intérprete de Python + bibliotecas preimportadas (PIL, NumPy, MediaPipe, rembg) - sin pesos de modelo |
-| Pesos de modelos de IA | Durante la solicitud de la herramienta específica | Cargados desde el disco, liberados cuando la solicitud finaliza |
+| Despachador de Python | Primera solicitud de herramienta de IA | Intérprete de Python + bibliotecas preimportadas (PIL, NumPy, MediaPipe, rembg), unos 1,3 GB una vez caliente. Termina tras [`AI_SIDECAR_IDLE_TIMEOUT`](/es/guide/configuration#env-ai-sidecar-idle-timeout) (600 s) sin solicitudes |
+| Runtime de OCR preciso | Primera solicitud de OCR `balanced` o `best` | Unos 0,7 GB una vez caliente. Misma salida por inactividad |
+| Pesos de modelos de IA | Durante la solicitud de la herramienta específica | Cargados desde el disco. En un host con GPU pueden permanecer en caché entre solicitudes (ver más abajo) |
 
 ### Carga de modelos {#model-loading}
 
-Todos los archivos de pesos de los modelos (que suman varios GB) residen en el disco en `/opt/models/` en todo momento. Cada script de herramienta de IA carga en memoria solo su propio modelo (o modelos) durante la duración de una solicitud y luego los libera. Algunos scripts llaman explícitamente a `del model` y `torch.cuda.empty_cache()` tras la inferencia para asegurar que la memoria se devuelve de inmediato.
+Los archivos de pesos de los modelos residen en el disco en `/data/ai/models` (`MODELS_PATH`). Cada script de herramienta de IA carga en memoria solo su propio modelo (o modelos).
 
-No hay caché de modelos entre solicitudes. Ejecutar la misma herramienta de IA de forma consecutiva recarga el modelo cada vez. Esto mantiene la memoria en reposo cercana a cero a costa de un retraso de carga de modelo en cada solicitud de IA.
+En un host con GPU, los modelos cargados permanecen en una caché de sesión, de modo que las ejecuciones consecutivas de la misma herramienta se saltan la recarga. La caché admite por defecto hasta el 40 % de la memoria de la GPU ([`AI_SESSION_CACHE_BYTES`](/es/guide/configuration#env-ai-session-cache-bytes)) y descarta un modelo tras [`AI_SESSION_IDLE_TIMEOUT`](/es/guide/configuration#env-ai-session-idle-timeout) (600 s) sin usarse. En un host solo con CPU no hay caché por defecto, así que cada solicitud de IA carga su modelo y lo libera después. Cuando el despachador termina por inactividad, todos los modelos en caché se van con él.
 
 ### Arranque en frío de la primera solicitud de IA {#first-ai-request-cold-start}
 
-El despachador de Python no está en ejecución cuando el contenedor arranca. La primera solicitud de IA desencadena dos cosas en paralelo: el despachador empieza a calentarse en segundo plano y la propia solicitud recurre al lanzamiento puntual de un subproceso de Python. Una vez que el despachador señala que está listo, todas las solicitudes de IA posteriores lo usan directamente y omiten el coste de lanzar el subproceso.
+El despachador de Python no está en ejecución cuando el contenedor arranca. La primera solicitud de IA lo inicia y espera a que esté listo, lo que tarda unos segundos por la importación de las bibliotecas. Las solicitudes posteriores reutilizan el despachador en ejecución hasta que lleva inactivo `AI_SIDECAR_IDLE_TIMEOUT`; establécelo en `0` para mantenerlo en ejecución. El proceso de Python de las herramientas de documentos sigue el mismo ciclo de vida.

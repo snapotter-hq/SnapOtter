@@ -1,8 +1,9 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_output_hash: 29407f4d700d
-i18n_source_hash: e038e80db687
+i18n_output_hash: 1294247e9d1b
+i18n_source_hash: ea94702f55fb
 i18n_provenance: human
+i18n_hash_version: 2
 ---
 
 # REST API Başvurusu {#rest-api-reference}
@@ -142,7 +143,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 - `clientJobId`, çağırana özgü ilerleme ilişkilendirmesi için isteğe bağlı bir form alanıdır.
 - `fileId`, mevcut bir dosya kitaplığı öğesine başvuran isteğe bağlı bir form alanıdır. Bulunduğunda, işlenen çıktı yeni bir sürüm olarak kaydedilir ve yanıt `savedFileId` içerir.
 - **Hızlı araçlar** genellikle 200 JSON döndürür: `{"jobId":"...","downloadUrl":"/api/v1/download/<jobId>/<filename>","originalSize":1234,"processedSize":567}`. İşlenen dosyayı `downloadUrl` adresinden alın.
-- **Kuyruğa alınan herhangi bir araç**, uzun süre çalışıyorsa veya eşzamanlı bekleme penceresini aşarsa 202 JSON döndürebilir: `{"jobId":"...","async":true}`. İlerleme için SSE'ye bağlanın, ardından tamamlandığında indirin ([İlerleme İzleme](#progress-tracking) bölümüne bakın).
+- **Kuyruğa alınan herhangi bir araç**, uzun süre çalışıyorsa veya eşzamanlı bekleme penceresini aşarsa 202 JSON döndürebilir: `{"jobId":"...","async":true,"statusUrl":"/api/v1/jobs/<jobId>","progressUrl":"/api/v1/jobs/<jobId>/progress"}`. `Location` başlığı aynı `statusUrl` değerini taşır. İlerleme için SSE'ye bağlanın veya [İş Durumu](#job-status) uç noktasını yoklayın, ardından tamamlandığında indirin ([İlerleme İzleme](#progress-tracking) bölümüne bakın).
 - **Toplu** yollar, genel toplu kayıt defterinde kayıtlı araçlar için doğrudan akışa alınan (`X-Job-Id` başlığıyla) bir ZIP arşivi döndürür.
 
 ## Araçlar Başvurusu {#tools-reference}
@@ -155,7 +156,7 @@ Paylaşılan katalog, `jpg-to-png`, `mov-to-mp4`, `m4a-to-mp3`, `pdf-to-jpg` ve 
 
 Her ön ayar çıktı biçimini kilitler ve `convert`, `convert-video`, `extract-audio`, `convert-audio`, `image-to-pdf`, `pdf-to-image`, `svg-to-raster` veya `convert-spreadsheet` gibi bir temel araca yetki devreder. Eksiksiz yol tablosu ve isteğe bağlı ayarlar için [Dönüştürme Ön Ayarları](/tr/tools/conversion-presets) bölümüne bakın.
 
-Sıkıştırma ön ayarları da aynı şekilde çalışır. `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb` ve `compress-image-to-500kb` `compress` çalıştırır; `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb` ve `compress-pdf-to-2mb` ise `compress-pdf` çalıştırır. Her biri `mode` değerini `targetSize` olarak, `targetSizeKb` değerini de adındaki boyut olarak sabitler.
+Sıkıştırma ön ayarları da aynı şekilde çalışır. `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb` ve `compress-image-to-500kb` `compress` çalıştırır; `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb` ve `compress-pdf-to-2mb` ise `compress-pdf` çalıştırır. Her biri `mode` değerini `targetSize` olarak, `targetSizeKb` değerini de adındaki boyut olarak sabitler. Beş `compress-image-to-*kb` yolu kullanımdan kaldırılmıştır ancak çalışmaya devam eder. Bunun yerine `compress` uç noktasını `{"mode":"targetSize","targetSizeKb":N}` ile çağırın.
 
 ### Temel Öğeler {#essentials}
 

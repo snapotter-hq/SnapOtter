@@ -1,8 +1,8 @@
 ---
 description: "Quản lý người dùng, vai trò tích hợp sẵn và tùy chỉnh, quyền, khóa API, nhóm, phiên và nhật ký kiểm toán trong SnapOtter."
-i18n_source_hash: 2578a09d3493
+i18n_source_hash: 2fb6adf1146e
 i18n_provenance: machine
-i18n_output_hash: ad51b33a1ff9
+i18n_output_hash: 7b0304fe928a
 i18n_hash_version: 2
 ---
 
@@ -30,6 +30,12 @@ Quản trị viên có thể tạo người dùng qua bảng điều khiển qu�
 | `DEFAULT_PASSWORD` | `admin` | Mật khẩu cho tài khoản admin ban đầu |
 
 Admin mặc định buộc phải đổi mật khẩu ở lần đăng nhập đầu tiên.
+
+### Quy tắc mật khẩu {#password-rules}
+
+Một bản cài đặt mới chấp nhận mọi mật khẩu không rỗng, tối đa 1024 ký tự. Quản trị viên có thể thêm quy tắc trong Settings > Security: độ dài tối thiểu, và việc mật khẩu có cần chữ hoa, chữ thường, chữ số hoặc ký tự đặc biệt hay không. Các quy tắc áp dụng mỗi khi đặt hoặc đổi mật khẩu cục bộ.
+
+Các bản cài đặt đã có người dùng trước 2.4.0 giữ nguyên các quy tắc đã áp dụng (ít nhất 8 ký tự, kèm một chữ hoa, một chữ thường và một chữ số), và mọi quy tắc quản trị viên đã lưu vẫn giữ nguyên.
 
 ### Nhà cung cấp xác thực {#authentication-providers}
 

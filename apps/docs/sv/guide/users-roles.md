@@ -1,8 +1,8 @@
 ---
 description: "Hantera användare, inbyggda och anpassade roller, behörigheter, API-nycklar, team, sessioner och granskningsloggen i SnapOtter."
-i18n_source_hash: 2578a09d3493
+i18n_source_hash: 2fb6adf1146e
 i18n_provenance: machine
-i18n_output_hash: a1dcb4154651
+i18n_output_hash: 1a0160436110
 i18n_hash_version: 2
 ---
 
@@ -30,6 +30,12 @@ Vid första uppstart skapar SnapOtter ett standardadministratörskonto. Inloggni
 | `DEFAULT_PASSWORD` | `admin` | Lösenord för det initiala administratörskontot |
 
 Standardadministratören måste byta lösenord vid första inloggningen.
+
+### Lösenordsregler {#password-rules}
+
+En ny installation godkänner vilket icke-tomt lösenord som helst, upp till 1024 tecken. En administratör kan lägga till regler under Settings > Security: en minsta längd, och om ett lösenord måste innehålla en versal, en gemen, en siffra eller ett specialtecken. Reglerna gäller varje gång ett lokalt lösenord anges eller ändras.
+
+Installationer som hade användare före 2.4.0 behåller de regler de tillämpade (minst 8 tecken, med en versal, en gemen och en siffra), och alla regler som en administratör har sparat förblir som de var.
 
 ### Autentiseringsleverantörer {#authentication-providers}
 

@@ -1,8 +1,9 @@
 ---
 description: "Chuyển đổi ảnh giữa các định dạng bao gồm các định dạng hiện đại như AVIF, JXL và HEIC."
-i18n_source_hash: 2639f333073f
+i18n_source_hash: efed8299847c
 i18n_provenance: human
-i18n_output_hash: b90c7763aa36
+i18n_output_hash: 84f2509ceab7
+i18n_hash_version: 2
 ---
 
 # Chuyển đổi ảnh {#convert}
@@ -77,6 +78,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/convert \
 ## Ghi chú {#notes}
 
 - Phần mở rộng tên tệp đầu ra được tự động cập nhật để khớp với định dạng mục tiêu.
+- GIF hoặc WebP động giữ mọi khung hình khi định dạng đích là GIF, WebP hoặc AVIF. AVIF động được mã hóa bằng FFmpeg. Các định dạng đích khác chỉ lấy khung hình đầu tiên.
+- TIFF nhiều trang giữ mọi trang khi định dạng đích là TIFF.
 - Đầu vào SVG được rasterize ở 300 DPI trước khi chuyển đổi.
 - Chuyển đổi PSD cần cài đặt ImageMagick trên máy chủ.
 - BMP, EPS, ICO, JP2, JXL, PPM, QOI và TGA dùng các bộ mã hóa CLI chuyên biệt và bỏ qua xử lý Sharp.

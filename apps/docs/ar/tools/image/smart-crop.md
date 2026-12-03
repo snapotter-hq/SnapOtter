@@ -1,8 +1,9 @@
 ---
 description: "اقتصاص مدرك للموضوع والوجوه والإنتروبيا يؤطّر الصور بذكاء باستخدام Sharp واكتشاف الوجوه بالذكاء الاصطناعي."
-i18n_source_hash: 9e22502f85bd
+i18n_source_hash: 0ed18f86d4b6
 i18n_provenance: human
-i18n_output_hash: 91a94bb5e580
+i18n_output_hash: 40a42c8abf9c
+i18n_hash_version: 2
 ---
 
 # الاقتصاص الذكي {#smart-crop}
@@ -26,7 +27,7 @@ i18n_output_hash: 91a94bb5e580
 | strategy | string | لا | `"attention"` | استراتيجية وضع الموضوع: `attention` أو `entropy` |
 | width | integer | لا | - | العرض المستهدف بالبكسل |
 | height | integer | لا | - | الارتفاع المستهدف بالبكسل |
-| padding | integer | لا | `0` | نسبة الحشو حول الموضوع (0-50) |
+| padding | integer | لا | `0` | نسبة الحشو حول الموضوع (0-50). في وضع `trim` هو الهامش المتروك حول المحتوى المقصوص، ويؤخذ من البكسلات الأصلية |
 | facePreset | string | لا | `"head-shoulders"` | إعداد تأطير الوجه المسبق: `closeup`، `head-shoulders`، `upper-body`، `half-body` |
 | sensitivity | number | لا | `0.5` | حساسية اكتشاف الوجوه (0-1) |
 | threshold | integer | لا | `30` | عتبة وضع القص لاكتشاف الخلفية (0-255) |

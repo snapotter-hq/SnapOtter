@@ -1,8 +1,9 @@
 ---
 description: "전체 REST API 레퍼런스. 도구 엔드포인트, 배치 처리, 파이프라인, 파일 라이브러리, 인증, 팀, 관리 작업."
-i18n_output_hash: fe88835bc25c
-i18n_source_hash: e038e80db687
+i18n_output_hash: d371e7f2d022
+i18n_source_hash: ea94702f55fb
 i18n_provenance: human
+i18n_hash_version: 2
 ---
 
 # REST API 레퍼런스 {#rest-api-reference}
@@ -142,7 +143,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 - `clientJobId`은 호출자가 제공하는 진행률 상관 관계를 위한 선택적 폼 필드입니다.
 - `fileId`은 기존 파일 라이브러리 항목을 참조하는 선택적 폼 필드입니다. 이 값이 있으면 처리된 출력이 새 버전으로 저장되며 응답에 `savedFileId`가 포함됩니다.
 - **빠른 도구**는 보통 200 JSON을 반환합니다: `{"jobId":"...","downloadUrl":"/api/v1/download/<jobId>/<filename>","originalSize":1234,"processedSize":567}`. 처리된 파일은 `downloadUrl`에서 가져오세요.
-- **큐에 들어간 모든 도구**는 장시간 실행되거나 동기 대기 창을 초과하면 202 JSON을 반환할 수 있습니다: `{"jobId":"...","async":true}`. 진행률을 위해 SSE에 연결한 다음 완료되면 다운로드하세요([진행률 추적](#progress-tracking) 참고).
+- **큐에 들어간 모든 도구**는 장시간 실행되거나 동기 대기 창을 초과하면 202 JSON을 반환할 수 있습니다: `{"jobId":"...","async":true,"statusUrl":"/api/v1/jobs/<jobId>","progressUrl":"/api/v1/jobs/<jobId>/progress"}`. `Location` 헤더에는 같은 `statusUrl`이 들어 있습니다. 진행률을 보려면 SSE에 연결하거나 [작업 상태](#job-status)를 폴링한 다음, 완료되면 다운로드하세요([진행률 추적](#progress-tracking) 참고).
 - **배치** 경로는 제네릭 배치 레지스트리에 등록된 도구의 경우 ZIP 아카이브를 직접 스트리밍하여(`X-Job-Id` 헤더 포함) 반환합니다.
 
 ## 도구 레퍼런스 {#tools-reference}
@@ -155,7 +156,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 
 각 프리셋은 출력 형식을 고정하고 `convert`, `convert-video`, `extract-audio`, `convert-audio`, `image-to-pdf`, `pdf-to-image`, `svg-to-raster`, `convert-spreadsheet`과 같은 기본 도구에 위임합니다. 전체 경로 표와 선택적 설정은 [변환 프리셋](/ko/tools/conversion-presets)을 참고하세요.
 
-압축 프리셋도 같은 방식으로 동작합니다. `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb`, `compress-image-to-500kb`는 `compress`를 실행하고, `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb`, `compress-pdf-to-2mb`는 `compress-pdf`를 실행합니다. 각 프리셋은 `mode`를 `targetSize`로 고정하고 `targetSizeKb`를 이름에 들어 있는 크기로 고정합니다.
+압축 프리셋도 같은 방식으로 동작합니다. `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb`, `compress-image-to-500kb`는 `compress`를 실행하고, `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb`, `compress-pdf-to-2mb`는 `compress-pdf`를 실행합니다. 각 프리셋은 `mode`를 `targetSize`로 고정하고 `targetSizeKb`를 이름에 들어 있는 크기로 고정합니다. `compress-image-to-*kb` 경로 다섯 개는 더 이상 권장되지 않지만 계속 작동합니다. 대신 `compress`를 `{"mode":"targetSize","targetSizeKb":N}`로 호출하세요.
 
 ### 필수 도구 {#essentials}
 

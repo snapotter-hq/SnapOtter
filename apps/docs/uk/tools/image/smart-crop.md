@@ -1,8 +1,8 @@
 ---
 description: "Обрізка з урахуванням об’єкта, обличчя та ентропії, що інтелектуально кадрує зображення за допомогою Sharp та розпізнавання облич ШІ."
-i18n_source_hash: 9e22502f85bd
+i18n_source_hash: 0ed18f86d4b6
 i18n_provenance: human
-i18n_output_hash: 269bd94af511
+i18n_output_hash: f96910e0a2e5
 i18n_hash_version: 2
 ---
 
@@ -27,7 +27,7 @@ i18n_hash_version: 2
 | strategy | string | Ні | `"attention"` | Стратегія для режиму об’єкта: `attention` або `entropy` |
 | width | integer | Ні | - | Цільова ширина у пікселях |
 | height | integer | Ні | - | Цільова висота у пікселях |
-| padding | integer | Ні | `0` | Відсоток відступу навколо об’єкта (0-50) |
+| padding | integer | Ні | `0` | Відсоток відступу навколо об’єкта (0-50). У режимі `trim` це поле, що залишається навколо обрізаного вмісту, взяте з вихідних пікселів |
 | facePreset | string | Ні | `"head-shoulders"` | Пресет кадрування обличчя: `closeup`, `head-shoulders`, `upper-body`, `half-body` |
 | sensitivity | number | Ні | `0.5` | Чутливість розпізнавання облич (0-1) |
 | threshold | integer | Ні | `30` | Поріг режиму обтинання для розпізнавання фону (0-255) |

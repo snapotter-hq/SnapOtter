@@ -1,8 +1,8 @@
 ---
 description: "Semua environment variable SnapOtter beserta nilai defaultnya. Atur auth, storage, model AI, analytics, dan lainnya."
-i18n_source_hash: af900dd04b4a
+i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: 0500fb7dadcc
+i18n_output_hash: 5559dc088161
 i18n_hash_version: 2
 ---
 
@@ -191,8 +191,8 @@ File Compose yang dipublikasikan meneruskan semuanya dari `.env`, jadi mengaturn
 
 | Variable | Default | Description |
 |---|---|---|
-| `PUID` | `999` | Jalankan proses container sebagai UID ini. Atur agar sesuai dengan user host Anda untuk bind mount (`id -u`). Memerlukan root filesystem yang dapat ditulis; lihat [panduan keamanan](/id/guide/security#why-read-only-is-not-set). |
-| `PGID` | `999` | Jalankan proses container sebagai GID ini. Atur agar sesuai dengan grup host Anda untuk bind mount (`id -g`). Memerlukan root filesystem yang dapat ditulis; lihat [panduan keamanan](/id/guide/security#why-read-only-is-not-set). |
+| `PUID` | `999` | Jalankan proses container sebagai UID ini. Atur agar sesuai dengan user host Anda untuk bind mount (`id -u`). Memerlukan root filesystem yang dapat ditulis; lihat [panduan keamanan](/id/guide/security#why-read-only-is-not-set). Jika ID tidak dapat diterapkan, container berhenti dengan error alih-alih dimulai sebagai 999. |
+| `PGID` | `999` | Jalankan proses container sebagai GID ini. Atur agar sesuai dengan grup host Anda untuk bind mount (`id -g`). Memerlukan root filesystem yang dapat ditulis; lihat [panduan keamanan](/id/guide/security#why-read-only-is-not-set). Jika ID tidak dapat diterapkan, container berhenti dengan error alih-alih dimulai sebagai 999. |
 
 ## Docker example {#docker-example}
 

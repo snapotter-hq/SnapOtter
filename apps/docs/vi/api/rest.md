@@ -1,8 +1,9 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_output_hash: 9b0768228973
-i18n_source_hash: e038e80db687
+i18n_output_hash: 259206398c77
+i18n_source_hash: ea94702f55fb
 i18n_provenance: human
+i18n_hash_version: 2
 ---
 
 # Tài liệu tham khảo REST API {#rest-api-reference}
@@ -142,7 +143,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 - `clientJobId` là một trường form tùy chọn để đối chiếu tiến trình do bên gọi cung cấp.
 - `fileId` là một trường form tùy chọn tham chiếu đến một mục có sẵn trong thư viện tệp. Khi có mặt, đầu ra đã xử lý được lưu thành phiên bản mới và response bao gồm `savedFileId`.
 - **Công cụ nhanh** thường trả về 200 JSON: `{"jobId":"...","downloadUrl":"/api/v1/download/<jobId>/<filename>","originalSize":1234,"processedSize":567}`. Tải tệp đã xử lý từ `downloadUrl`.
-- **Bất kỳ công cụ nào được xếp hàng** có thể trả về 202 JSON nếu chạy lâu hoặc vượt quá khung chờ đồng bộ: `{"jobId":"...","async":true}`. Kết nối SSE để theo dõi tiến trình, rồi tải xuống khi hoàn tất (xem [Theo dõi tiến trình](#progress-tracking)).
+- **Bất kỳ công cụ nào được xếp hàng** có thể trả về 202 JSON nếu chạy lâu hoặc vượt quá khung chờ đồng bộ: `{"jobId":"...","async":true,"statusUrl":"/api/v1/jobs/<jobId>","progressUrl":"/api/v1/jobs/<jobId>/progress"}`. Header `Location` mang cùng `statusUrl` đó. Kết nối SSE để theo dõi tiến trình, hoặc thăm dò [Trạng thái tác vụ](#job-status), rồi tải xuống khi hoàn tất (xem [Theo dõi tiến trình](#progress-tracking)).
 - **Route hàng loạt** trả về một kho lưu trữ ZIP được stream trực tiếp (kèm header `X-Job-Id`) cho các công cụ được đăng ký trong registry hàng loạt tổng quát.
 
 ## Tham khảo công cụ {#tools-reference}
@@ -155,7 +156,7 @@ Danh mục dùng chung bao gồm 121 endpoint cấu hình chuyển đổi chuyê
 
 Mỗi cấu hình sẵn khóa định dạng đầu ra và ủy thác cho một công cụ nền tảng như `convert`, `convert-video`, `extract-audio`, `convert-audio`, `image-to-pdf`, `pdf-to-image`, `svg-to-raster`, hoặc `convert-spreadsheet`. Xem [Cấu hình chuyển đổi sẵn](/vi/tools/conversion-presets) để biết bảng route đầy đủ và các cài đặt tùy chọn.
 
-Các preset nén hoạt động theo cách tương tự. `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb` và `compress-image-to-500kb` chạy `compress`; `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb` và `compress-pdf-to-2mb` chạy `compress-pdf`. Mỗi preset cố định `mode` là `targetSize` và `targetSizeKb` là dung lượng ghi trong tên của nó.
+Các preset nén hoạt động theo cách tương tự. `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb` và `compress-image-to-500kb` chạy `compress`; `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb` và `compress-pdf-to-2mb` chạy `compress-pdf`. Mỗi preset cố định `mode` là `targetSize` và `targetSizeKb` là dung lượng ghi trong tên của nó. Năm đường dẫn `compress-image-to-*kb` đã bị đánh dấu lỗi thời nhưng vẫn hoạt động. Hãy gọi `compress` với `{"mode":"targetSize","targetSizeKb":N}` thay thế.
 
 ### Cơ bản {#essentials}
 

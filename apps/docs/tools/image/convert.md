@@ -74,6 +74,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/convert \
 ## Notes {#notes}
 
 - The output filename extension is automatically updated to match the target format.
+- An animated GIF or WebP keeps every frame when the target is GIF, WebP or AVIF. Animated AVIF is encoded with FFmpeg. Other targets get the first frame.
+- A multi-page TIFF keeps every page when the target is TIFF.
 - SVG inputs are rasterized at 300 DPI before conversion.
 - PSD conversion requires ImageMagick to be installed on the server.
 - BMP, EPS, ICO, JP2, JXL, PPM, QOI, and TGA use specialized CLI encoders and bypass Sharp processing.

@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter의 모노레포 구조, 앱 및 패키지 아키텍처, 요청 라이프사이클, 리소스 사용량."
-i18n_source_hash: 880f317289dc
+i18n_source_hash: dbd292a9ff03
 i18n_provenance: machine
-i18n_output_hash: 230e5af5f1bb
+i18n_output_hash: bd9c6a3c57cc
 i18n_hash_version: 2
 ---
 
@@ -110,15 +110,16 @@ Node.js/Fastify 프로세스, PostgreSQL, Redis가 실행됩니다. 일반적인
 |-----------|-------------|---------------------|
 | Fastify 서버 + Postgres + Redis | 컨테이너 시작 | 총 약 200-300 MB |
 | BullMQ 워커 | 컨테이너 시작(인프로세스) | 풀당 하나의 워커(image, media, ai, docs, system) |
-| Python 디스패처 | 첫 AI 도구 요청 | Python 인터프리터 + 사전 임포트된 라이브러리(PIL, NumPy, MediaPipe, rembg) - 모델 가중치 없음 |
-| AI 모델 가중치 | 특정 도구의 요청 중 | 디스크에서 로드되어 요청이 끝나면 해제됨 |
+| Python 디스패처 | 첫 AI 도구 요청 | Python 인터프리터 + 사전 임포트된 라이브러리(PIL, NumPy, MediaPipe, rembg), 워밍업 후 약 1.3 GB. 요청이 없으면 [`AI_SIDECAR_IDLE_TIMEOUT`](/ko/guide/configuration#env-ai-sidecar-idle-timeout)(600초) 후 종료됩니다 |
+| 정확도 우선 OCR 런타임 | 첫 `balanced` 또는 `best` OCR 요청 | 워밍업 후 약 0.7 GB. 유휴 시 종료되는 방식은 같습니다 |
+| AI 모델 가중치 | 특정 도구의 요청 중 | 디스크에서 로드됩니다. GPU 호스트에서는 요청 사이에 캐시에 남을 수 있습니다(아래 참고) |
 
 ### 모델 로딩 {#model-loading}
 
-모든 모델 가중치 파일(총 수 GB)은 항상 `/opt/models/`의 디스크에 있습니다. 각 AI 도구 스크립트는 요청 기간 동안 자신의 모델만 메모리에 로드한 다음 이를 해제합니다. 일부 스크립트는 메모리가 즉시 반환되도록 추론 후 명시적으로 `del model`와 `torch.cuda.empty_cache()`를 호출합니다.
+모델 가중치 파일은 디스크의 `/data/ai/models`(`MODELS_PATH`) 아래에 있습니다. 각 AI 도구 스크립트는 자신의 모델만 메모리에 로드합니다.
 
-요청 간 모델 캐시는 없습니다. 동일한 AI 도구를 연속으로 실행하면 매번 모델을 다시 로드합니다. 이는 모든 AI 요청에서 모델 로드 지연이라는 대가를 치르는 대신 유휴 메모리를 거의 0에 가깝게 유지합니다.
+GPU 호스트에서는 로드된 모델이 세션 캐시에 남아 같은 도구를 연속으로 실행할 때 다시 로드하지 않습니다. 캐시는 기본적으로 GPU 메모리의 최대 40%를 차지하며([`AI_SESSION_CACHE_BYTES`](/ko/guide/configuration#env-ai-session-cache-bytes)), 모델이 [`AI_SESSION_IDLE_TIMEOUT`](/ko/guide/configuration#env-ai-session-idle-timeout)(600초) 동안 사용되지 않으면 제거합니다. CPU 전용 호스트에는 기본적으로 캐시가 없으므로 각 AI 요청이 모델을 로드하고 끝나면 해제합니다. 디스패처가 유휴 상태로 종료되면 캐시된 모델도 모두 함께 사라집니다.
 
 ### 첫 AI 요청 콜드 스타트 {#first-ai-request-cold-start}
 
-컨테이너가 시작될 때 Python 디스패처는 실행되지 않습니다. 첫 AI 요청은 두 가지를 병렬로 트리거합니다. 디스패처가 백그라운드에서 워밍업을 시작하고, 요청 자체는 일회성 Python 서브프로세스 생성으로 폴백합니다. 디스패처가 준비 신호를 보내면 이후 모든 AI 요청은 이를 직접 사용하고 서브프로세스 생성 비용을 건너뜁니다.
+컨테이너가 시작될 때 Python 디스패처는 실행되지 않습니다. 첫 AI 요청이 디스패처를 시작하고 준비될 때까지 기다리며, 라이브러리를 임포트하는 데 몇 초가 걸립니다. 이후 요청은 `AI_SIDECAR_IDLE_TIMEOUT` 동안 유휴 상태가 될 때까지 실행 중인 디스패처를 재사용합니다. 계속 실행해 두려면 `0`으로 설정하세요. 문서 도구용 Python 프로세스도 같은 수명 주기를 따릅니다.

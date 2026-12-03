@@ -1,8 +1,8 @@
 ---
 description: "Struktura monorepozytorium, architektura aplikacji i pakietów, cykl życia żądania oraz zapotrzebowanie na zasoby w SnapOtter."
-i18n_source_hash: 880f317289dc
+i18n_source_hash: dbd292a9ff03
 i18n_provenance: machine
-i18n_output_hash: 202f0d0c11a1
+i18n_output_hash: 7e074b717481
 i18n_hash_version: 2
 ---
 
@@ -110,15 +110,16 @@ Proces Node.js/Fastify, PostgreSQL i Redis są uruchomione. Typowa pamięć RAM 
 |-----------|-------------|---------------------|
 | Serwer Fastify + Postgres + Redis | Uruchomienie kontenera | ~200-300 MB łącznie |
 | Procesy robocze BullMQ | Uruchomienie kontenera (w procesie) | Jeden proces roboczy na pulę (image, media, ai, docs, system) |
-| Dyspozytor Pythona | Pierwsze żądanie narzędzia AI | Interpreter Pythona + wstępnie zaimportowane biblioteki (PIL, NumPy, MediaPipe, rembg) - bez wag modeli |
-| Wagi modeli AI | W trakcie żądania konkretnego narzędzia | Ładowane z dysku, zwalniane po zakończeniu żądania |
+| Dyspozytor Pythona | Pierwsze żądanie narzędzia AI | Interpreter Pythona + wstępnie zaimportowane biblioteki (PIL, NumPy, MediaPipe, rembg), około 1,3 GB po rozgrzaniu. Kończy działanie po [`AI_SIDECAR_IDLE_TIMEOUT`](/pl/guide/configuration#env-ai-sidecar-idle-timeout) (600 s) bez żądań |
+| Środowisko dokładnego OCR | Pierwsze żądanie OCR w trybie `balanced` lub `best` | Około 0,7 GB po rozgrzaniu. Tak samo kończy działanie po bezczynności |
+| Wagi modeli AI | W trakcie żądania konkretnego narzędzia | Ładowane z dysku. Na hoście z GPU mogą pozostać w pamięci podręcznej między żądaniami (zobacz niżej) |
 
 ### Ładowanie modeli {#model-loading}
 
-Wszystkie pliki wag modeli (łącznie kilka GB) znajdują się na dysku w `/opt/models/` przez cały czas. Każdy skrypt narzędzia AI ładuje do pamięci tylko własne modele na czas trwania żądania, po czym je zwalnia. Niektóre skrypty jawnie wywołują `del model` i `torch.cuda.empty_cache()` po inferencji, aby zapewnić natychmiastowy zwrot pamięci.
+Pliki wag modeli znajdują się na dysku w `/data/ai/models` (`MODELS_PATH`). Każdy skrypt narzędzia AI ładuje do pamięci tylko własne modele.
 
-Między żądaniami nie ma pamięci podręcznej modeli. Uruchamianie tego samego narzędzia AI jedno po drugim ładuje model za każdym razem. Utrzymuje to pamięć w stanie spoczynku bliską zeru kosztem opóźnienia związanego z ładowaniem modelu przy każdym żądaniu AI.
+Na hoście z GPU załadowane modele pozostają w pamięci podręcznej sesji, więc kolejne uruchomienia tego samego narzędzia pomijają ponowne ładowanie. Pamięć podręczna domyślnie zajmuje do 40% pamięci GPU ([`AI_SESSION_CACHE_BYTES`](/pl/guide/configuration#env-ai-session-cache-bytes)) i usuwa model, który nie był używany przez [`AI_SESSION_IDLE_TIMEOUT`](/pl/guide/configuration#env-ai-session-idle-timeout) (600 s). Na hoście bez GPU domyślnie nie ma pamięci podręcznej, więc każde żądanie AI ładuje swój model, a potem go zwalnia. Gdy dyspozytor kończy działanie z powodu bezczynności, wszystkie modele z pamięci podręcznej znikają razem z nim.
 
 ### Zimny start pierwszego żądania AI {#first-ai-request-cold-start}
 
-Dyspozytor Pythona nie jest uruchomiony, gdy kontener startuje. Pierwsze żądanie AI wyzwala równolegle dwie rzeczy: dyspozytor zaczyna się rozgrzewać w tle, a samo żądanie awaryjnie korzysta z jednorazowego uruchomienia podprocesu Pythona. Gdy dyspozytor zasygnalizuje gotowość, wszystkie kolejne żądania AI używają go bezpośrednio i pomijają koszt uruchamiania podprocesu.
+Dyspozytor Pythona nie działa w chwili uruchomienia kontenera. Pierwsze żądanie AI uruchamia go i czeka, aż będzie gotowy, co zajmuje kilka sekund na zaimportowanie bibliotek. Kolejne żądania korzystają z działającego dyspozytora, dopóki nie będzie bezczynny przez `AI_SIDECAR_IDLE_TIMEOUT`; ustaw `0`, aby działał cały czas. Proces Pythona dla narzędzi dokumentów ma ten sam cykl życia.

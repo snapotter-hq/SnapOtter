@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter को Docker के साथ प्रोडक्शन में डिप्लॉय करें। हार्डवेयर आवश्यकताएँ, GPU सेटअप, और Nginx, Traefik तथा Cloudflare के लिए रिवर्स प्रॉक्सी कॉन्फ़िग।"
-i18n_source_hash: b4fd8a101a4c
-i18n_provenance: machine
-i18n_output_hash: d23d65452683
+i18n_source_hash: bb8c7cb85f04
+i18n_provenance: human
+i18n_output_hash: e7fe281fd34e
 i18n_hash_version: 2
 ---
 
@@ -276,6 +276,8 @@ cat ~/snapotter.creds
 | पूर्ण | GPU AI सहित सब कुछ गति से; बड़े बैच; कई उपयोगकर्ता | 6-8 कोर | 8 GB | NVIDIA 8 GB+ VRAM (12 GB आरामदायक) | ~35 GB |
 
 **आर्किटेक्चर: केवल 64-बिट** (`linux/amd64` या `linux/arm64`)। SnapOtter Intel/AMD सर्वरों, Apple Silicon Mac और **Raspberry Pi 4 और 5** (4-8 GB) सहित 64-बिट ARM बोर्डों पर नेटिव रूप से चलता है। यह 32-बिट ARM (`armv7`/`armhf`) पर नहीं चलता, क्योंकि उसके लिए कोई इमेज नहीं बनाई जाती, और न ही Pi Zero जैसे 512 MB-श्रेणी के बोर्डों पर, जो मेमोरी की न्यूनतम सीमा से नीचे हैं (नीचे देखें)।
+
+2.4.0 से `linux/arm64` इमेज `linux/amd64` की तरह Ubuntu 24.04 और Python 3.12 पर चलती है। यदि आपने arm64 पर AI फीचर इंस्टॉल किए थे, तो अपग्रेड के बाद उन्हें **Settings → AI Features** से दोबारा इंस्टॉल करें। किसी फीचर को इसकी ज़रूरत होने पर ऐप चेतावनी देता है।
 
 ### न्यूनतम (इमेज, फ़ाइलें और हल्के PDF टूल; AI नहीं) {#minimum-image-files-and-light-pdf-tools-no-ai}
 
@@ -764,6 +766,8 @@ SnapOtter में बग पकड़ने और फ़ीचर सुध�
 ### एनालिटिक्स अक्षम करना {#disabling-analytics}
 
 रनटाइम ऑप्ट-आउट एक-क्लिक एडमिन टॉगल है। Settings > System > Privacy खोलें और Anonymous Product Analytics बंद करें। यह पूरे इंस्टेंस के लिए तुरंत रुक जाता है, किसी रीबिल्ड की ज़रूरत नहीं।
+
+किसी नए इंस्टेंस को एनालिटिक्स पहले से बंद रखकर शुरू करने के लिए, पहली बार बूट होने से पहले ऐप सर्विस पर [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/hi/guide/configuration#env-snapotter-analytics-default) सेट करें। यह केवल शुरुआती मान तय करता है, इसलिए एडमिन बाद में एनालिटिक्स फिर से चालू कर सकता है।
 
 ऐसी इमेज के लिए जो कभी एनालिटिक्स उत्सर्जित नहीं कर सकती, रिपॉज़िटरी क्लोन करके और रीबिल्ड करके बिल्ड-टाइम हार्ड-ऑफ़ सेट करें:
 

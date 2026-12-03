@@ -1,8 +1,9 @@
 ---
 description: "Kadrowanie uwzględniające obiekt, twarze i entropię, które inteligentnie komponuje obrazy przy użyciu Sharp i wykrywania twarzy przez AI."
-i18n_source_hash: 9e22502f85bd
+i18n_source_hash: 0ed18f86d4b6
 i18n_provenance: human
-i18n_output_hash: cad4c61cd50b
+i18n_output_hash: c18400a0b1c4
+i18n_hash_version: 2
 ---
 
 # Inteligentne kadrowanie {#smart-crop}
@@ -26,7 +27,7 @@ Inteligentne kadrowanie uwzględniające obiekt, twarze lub przycinanie tła. Wy
 | strategy | string | Nie | `"attention"` | Strategia dla trybu obiektu: `attention` lub `entropy` |
 | width | integer | Nie | - | Docelowa szerokość w pikselach |
 | height | integer | Nie | - | Docelowa wysokość w pikselach |
-| padding | integer | Nie | `0` | Procent marginesu wokół obiektu (0-50) |
+| padding | integer | Nie | `0` | Procent marginesu wokół obiektu (0-50). W trybie `trim` jest to margines zachowany wokół przyciętej zawartości, pobrany z oryginalnych pikseli |
 | facePreset | string | Nie | `"head-shoulders"` | Ustawienie kadrowania twarzy: `closeup`, `head-shoulders`, `upper-body`, `half-body` |
 | sensitivity | number | Nie | `0.5` | Czułość wykrywania twarzy (0-1) |
 | threshold | integer | Nie | `30` | Próg trybu przycinania dla wykrywania tła (0-255) |

@@ -1,8 +1,9 @@
 ---
 description: "Pemangkasan yang sadar-subjek, sadar-wajah, dan sadar-entropi yang membingkai gambar secara cerdas menggunakan Sharp dan deteksi wajah AI."
-i18n_source_hash: 9e22502f85bd
+i18n_source_hash: 0ed18f86d4b6
 i18n_provenance: human
-i18n_output_hash: 3ad43a9300be
+i18n_output_hash: 3c9e3302e892
+i18n_hash_version: 2
 ---
 
 # Smart Crop {#smart-crop}
@@ -26,7 +27,7 @@ Pemangkasan cerdas yang sadar-subjek, sadar-wajah, atau berbasis trim. Menggunak
 | strategy | string | No | `"attention"` | Strategi untuk mode subject: `attention` atau `entropy` |
 | width | integer | No | - | Lebar target dalam piksel |
 | height | integer | No | - | Tinggi target dalam piksel |
-| padding | integer | No | `0` | Persentase padding di sekitar subjek (0-50) |
+| padding | integer | No | `0` | Persentase padding di sekitar subjek (0-50). Pada mode `trim`, ini adalah margin yang dipertahankan di sekitar konten yang dipangkas, diambil dari piksel asli |
 | facePreset | string | No | `"head-shoulders"` | Preset pembingkaian wajah: `closeup`, `head-shoulders`, `upper-body`, `half-body` |
 | sensitivity | number | No | `0.5` | Sensitivitas deteksi wajah (0-1) |
 | threshold | integer | No | `30` | Ambang mode trim untuk deteksi latar belakang (0-255) |

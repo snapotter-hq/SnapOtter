@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter에서 사용자, 기본 및 커스텀 역할, 권한, API 키, 팀, 세션, 감사 로그를 관리합니다."
-i18n_source_hash: 2578a09d3493
+i18n_source_hash: 2fb6adf1146e
 i18n_provenance: machine
-i18n_output_hash: af42529b5f3a
+i18n_output_hash: 495b567eb4ff
 i18n_hash_version: 2
 ---
 
@@ -30,6 +30,12 @@ SnapOtter는 기본 역할 3개, 세분화된 권한 17개, 그리고 선택적 
 | `DEFAULT_PASSWORD` | `admin` | 초기 관리자 계정의 비밀번호 |
 
 기본 관리자는 첫 로그인 시 비밀번호를 변경해야 합니다.
+
+### 비밀번호 규칙 {#password-rules}
+
+새로 설치하면 비어 있지 않은 모든 비밀번호를 최대 1024자까지 허용합니다. 관리자는 Settings > Security에서 규칙을 추가할 수 있습니다. 최소 길이와, 비밀번호에 대문자, 소문자, 숫자, 특수 문자가 필요한지 여부입니다. 규칙은 로컬 비밀번호를 설정하거나 변경할 때마다 적용됩니다.
+
+2.4.0 이전에 이미 사용자가 있던 설치는 그동안 적용하던 규칙(8자 이상, 대문자, 소문자, 숫자 포함)을 유지하며, 관리자가 저장한 규칙도 그대로 유지됩니다.
 
 ### 인증 제공자 {#authentication-providers}
 

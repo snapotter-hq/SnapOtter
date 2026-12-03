@@ -1,8 +1,8 @@
 ---
 description: "Tất cả biến môi trường của SnapOtter cùng giá trị mặc định. Cấu hình xác thực, lưu trữ, mô hình AI, analytics và nhiều hơn nữa."
-i18n_source_hash: af900dd04b4a
+i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: b252cf735ccc
+i18n_output_hash: fed1dfeb39f2
 i18n_hash_version: 2
 ---
 
@@ -191,8 +191,8 @@ Các tệp Compose được phát hành truyền tất cả các biến này t�
 
 | Biến | Mặc định | Mô tả |
 |---|---|---|
-| `PUID` | `999` | Chạy tiến trình container với UID này. Đặt cho khớp với người dùng máy chủ của bạn khi dùng bind mount (`id -u`). Cần hệ thống tệp gốc có thể ghi; xem [hướng dẫn bảo mật](/vi/guide/security#why-read-only-is-not-set). |
-| `PGID` | `999` | Chạy tiến trình container với GID này. Đặt cho khớp với nhóm máy chủ của bạn khi dùng bind mount (`id -g`). Cần hệ thống tệp gốc có thể ghi; xem [hướng dẫn bảo mật](/vi/guide/security#why-read-only-is-not-set). |
+| `PUID` | `999` | Chạy tiến trình container với UID này. Đặt cho khớp với người dùng máy chủ của bạn khi dùng bind mount (`id -u`). Cần hệ thống tệp gốc có thể ghi; xem [hướng dẫn bảo mật](/vi/guide/security#why-read-only-is-not-set). Nếu không áp dụng được ID này, container sẽ dừng với một lỗi thay vì khởi động với 999. |
+| `PGID` | `999` | Chạy tiến trình container với GID này. Đặt cho khớp với nhóm máy chủ của bạn khi dùng bind mount (`id -g`). Cần hệ thống tệp gốc có thể ghi; xem [hướng dẫn bảo mật](/vi/guide/security#why-read-only-is-not-set). Nếu không áp dụng được ID này, container sẽ dừng với một lỗi thay vì khởi động với 999. |
 
 ## Ví dụ Docker {#docker-example}
 

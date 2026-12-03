@@ -1,8 +1,8 @@
 ---
 description: "使用 Docker 將 SnapOtter 部署到正式環境。包含硬體需求、GPU 設定，以及 Nginx、Traefik 與 Cloudflare 的反向代理設定。"
-i18n_source_hash: b4fd8a101a4c
-i18n_provenance: machine
-i18n_output_hash: e1e3927f4ad9
+i18n_source_hash: bb8c7cb85f04
+i18n_provenance: human
+i18n_output_hash: 4d0dff933def
 i18n_hash_version: 2
 ---
 
@@ -276,6 +276,8 @@ cat ~/snapotter.creds
 | 完整 | 全速執行所有項目，包括 GPU AI；大型批次；多位使用者 | 6-8 核心 | 8 GB | NVIDIA 8 GB 以上 VRAM（12 GB 較充裕） | 約 35 GB |
 
 **架構：僅支援 64 位元**（`linux/amd64` 或 `linux/arm64`）。SnapOtter 可在 Intel/AMD 伺服器、Apple Silicon Mac，以及包含 **Raspberry Pi 4 與 5**（4-8 GB）在內的 64 位元 ARM 開發板上原生執行。它**不**支援 32 位元 ARM（`armv7`/`armhf`），因為沒有為其建置映像檔，也不支援 Pi Zero 等 512 MB 等級的開發板，這些開發板低於記憶體下限（見下文）。
+
+自 2.4.0 起，`linux/arm64` 映像檔與 `linux/amd64` 一樣執行 Ubuntu 24.04 和 Python 3.12。如果你在 arm64 上安裝過 AI 功能，升級後請在 **設定 → AI 功能** 中重新安裝。某項功能需要重新安裝時，應用程式會給出提示。
 
 ### 最低（圖片、檔案與輕量 PDF 工具；不含 AI）{#minimum-image-files-and-light-pdf-tools-no-ai}
 
@@ -764,6 +766,8 @@ SnapOtter 包含匿名的產品分析（工具使用模式、錯誤報告），�
 ### 停用分析 {#disabling-analytics}
 
 執行期的退出機制是管理員的一鍵切換。請開啟 設定 > 系統 > 隱私，並關閉匿名產品分析。它會立即對整個執行個體停止，無需重新建置。
+
+若要讓新執行個體在首次啟動時就關閉分析，請在首次啟動前於應用程式服務上設定 [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/zh-TW/guide/configuration#env-snapotter-analytics-default)。它只設定初始值，因此管理員之後仍可重新開啟分析。
 
 若需要一個永遠不會送出分析資料的映像檔，請複製儲存庫並重新建置，以設定建置期的硬性關閉：
 

@@ -1,8 +1,9 @@
 ---
 description: "Recorte sensible al sujeto, a las caras y a la entropía que encuadra las imágenes de forma inteligente con Sharp y detección de caras por IA."
-i18n_source_hash: 9e22502f85bd
+i18n_source_hash: 0ed18f86d4b6
 i18n_provenance: human
-i18n_output_hash: 6c96a761c039
+i18n_output_hash: 6d26f4e668b5
+i18n_hash_version: 2
 ---
 
 # Recorte inteligente {#smart-crop}
@@ -26,7 +27,7 @@ Recorte inteligente sensible al sujeto, a las caras o basado en el recorte de bo
 | strategy | string | No | `"attention"` | Estrategia para el modo de sujeto: `attention` o `entropy` |
 | width | integer | No | - | Ancho objetivo en píxeles |
 | height | integer | No | - | Alto objetivo en píxeles |
-| padding | integer | No | `0` | Porcentaje de relleno alrededor del sujeto (0-50) |
+| padding | integer | No | `0` | Porcentaje de relleno alrededor del sujeto (0-50). En el modo `trim` es el margen que se conserva alrededor del contenido recortado, tomado de los píxeles originales |
 | facePreset | string | No | `"head-shoulders"` | Ajuste preestablecido de encuadre de caras: `closeup`, `head-shoulders`, `upper-body`, `half-body` |
 | sensitivity | number | No | `0.5` | Sensibilidad de la detección de caras (0-1) |
 | threshold | integer | No | `30` | Umbral del modo de recorte de bordes para la detección del fondo (0-255) |

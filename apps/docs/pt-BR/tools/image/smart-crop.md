@@ -1,8 +1,9 @@
 ---
 description: "Recorte com reconhecimento de sujeito, rosto e entropia, que enquadra imagens de forma inteligente usando o Sharp e detecção de rostos por IA."
-i18n_source_hash: 9e22502f85bd
+i18n_source_hash: 0ed18f86d4b6
 i18n_provenance: human
-i18n_output_hash: a6285a156b49
+i18n_output_hash: b376d4f84bff
+i18n_hash_version: 2
 ---
 
 # Recorte Inteligente (Smart Crop) {#smart-crop}
@@ -26,7 +27,7 @@ Recorte inteligente com reconhecimento de sujeito, de rosto ou baseado em aparag
 | strategy | string | Não | `"attention"` | Estratégia para o modo de sujeito: `attention` ou `entropy` |
 | width | integer | Não | - | Largura alvo em pixels |
 | height | integer | Não | - | Altura alvo em pixels |
-| padding | integer | Não | `0` | Percentual de preenchimento ao redor do sujeito (0-50) |
+| padding | integer | Não | `0` | Percentual de preenchimento ao redor do sujeito (0-50). No modo `trim`, é a margem mantida ao redor do conteúdo recortado, tirada dos pixels originais |
 | facePreset | string | Não | `"head-shoulders"` | Predefinição de enquadramento de rosto: `closeup`, `head-shoulders`, `upper-body`, `half-body` |
 | sensitivity | number | Não | `0.5` | Sensibilidade da detecção de rostos (0-1) |
 | threshold | integer | Não | `30` | Limiar do modo de aparagem para detecção de fundo (0-255) |

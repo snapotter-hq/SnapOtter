@@ -1,8 +1,9 @@
 ---
 description: "完整的 REST API 參考。工具端點、批次處理、管線、檔案庫、驗證、團隊與管理操作。"
-i18n_output_hash: 80eb84b146ae
-i18n_source_hash: e038e80db687
+i18n_output_hash: 3cc3ac04a479
+i18n_source_hash: ea94702f55fb
 i18n_provenance: human
+i18n_hash_version: 2
 ---
 
 # REST API 參考 {#rest-api-reference}
@@ -142,7 +143,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 - `clientJobId` 是選用的表單欄位，用於呼叫端提供的進度關聯。
 - `fileId` 是選用的表單欄位，參照現有的檔案庫項目。存在時，處理後的輸出會另存為新版本，且回應會包含 `savedFileId`。
 - **快速工具**通常回傳 200 JSON：`{"jobId":"...","downloadUrl":"/api/v1/download/<jobId>/<filename>","originalSize":1234,"processedSize":567}`。從 `downloadUrl` 取回處理後的檔案。
-- **任何排入佇列的工具**若為長時間執行或超過同步等待視窗，可能回傳 202 JSON：`{"jobId":"...","async":true}`。連線至 SSE 取得進度，完成後再下載（請見 [進度追蹤](#progress-tracking)）。
+- **任何排入佇列的工具**若為長時間執行或超過同步等待視窗，可能回傳 202 JSON：`{"jobId":"...","async":true,"statusUrl":"/api/v1/jobs/<jobId>","progressUrl":"/api/v1/jobs/<jobId>/progress"}`。`Location` 標頭帶有相同的 `statusUrl`。連線至 SSE 取得進度，或輪詢[工作狀態](#job-status)，完成後再下載（請見 [進度追蹤](#progress-tracking)）。
 - **批次**路由會直接串流回傳 ZIP 封存（帶有 `X-Job-Id` 標頭），適用於註冊在通用批次登錄表中的工具。
 
 ## 工具參考 {#tools-reference}
@@ -155,7 +156,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 
 每個預設都會鎖定輸出格式，並委派給某個基底工具，例如 `convert`、`convert-video`、`extract-audio`、`convert-audio`、`image-to-pdf`、`pdf-to-image`、`svg-to-raster` 或 `convert-spreadsheet`。完整的路由表與選用設定請見 [轉換預設](/zh-TW/tools/conversion-presets)。
 
-壓縮預設的運作方式相同。`compress-image-to-20kb`、`compress-image-to-50kb`、`compress-image-to-100kb`、`compress-image-to-200kb` 與 `compress-image-to-500kb` 執行 `compress`；`compress-pdf-to-100kb`、`compress-pdf-to-200kb`、`compress-pdf-to-500kb`、`compress-pdf-to-1mb` 與 `compress-pdf-to-2mb` 執行 `compress-pdf`。每個預設都會將 `mode` 鎖定為 `targetSize`，並將 `targetSizeKb` 鎖定為名稱中的大小。
+壓縮預設的運作方式相同。`compress-image-to-20kb`、`compress-image-to-50kb`、`compress-image-to-100kb`、`compress-image-to-200kb` 與 `compress-image-to-500kb` 執行 `compress`；`compress-pdf-to-100kb`、`compress-pdf-to-200kb`、`compress-pdf-to-500kb`、`compress-pdf-to-1mb` 與 `compress-pdf-to-2mb` 執行 `compress-pdf`。每個預設都會將 `mode` 鎖定為 `targetSize`，並將 `targetSizeKb` 鎖定為名稱中的大小。 五個 `compress-image-to-*kb` 路徑已棄用，但仍可使用。請改為呼叫 `compress`，並傳入 `{"mode":"targetSize","targetSizeKb":N}`。
 
 ### 基本功能 {#essentials}
 

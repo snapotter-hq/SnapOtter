@@ -40,13 +40,13 @@ test.describe("Landing Homepage", () => {
     ).toBeVisible();
   });
 
-  test("hero renders the milestone banner linking to the v2.3.0 release", async ({ page }) => {
+  test("hero renders the milestone banner linking to the v2.4.0 release", async ({ page }) => {
     const banner = page.locator("[data-milestone-banner]");
     await expect(banner).toBeVisible();
-    await expect(banner).toContainText("SnapOtter v2.3.0 is out.");
+    await expect(banner).toContainText("SnapOtter v2.4.0 is out.");
     await expect(banner).toHaveAttribute(
       "href",
-      "https://github.com/snapotter-hq/SnapOtter/releases/tag/v2.3.0",
+      "https://github.com/snapotter-hq/SnapOtter/releases/tag/v2.4.0",
     );
   });
 
