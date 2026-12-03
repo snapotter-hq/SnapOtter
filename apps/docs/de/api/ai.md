@@ -1,8 +1,8 @@
 ---
 description: "KI-Engine-Referenz mit allen lokalen ML-Werkzeugen. Hintergrundentfernung, Hochskalierung, OCR, Gesichtserkennung, Fotorestaurierung und mehr."
-i18n_source_hash: e4a3b9ca0d58
+i18n_source_hash: fcc8c1726e5b
 i18n_provenance: machine
-i18n_output_hash: e2aa146396bc
+i18n_output_hash: ae01d43f2b0f
 i18n_hash_version: 2
 ---
 
@@ -107,7 +107,7 @@ Zwei Dinge sollten Sie erwarten. Das Bundle `ocr` führt eine Host-Kompatibilit�
 
 ### Genaue OCR-Laufzeitinstallation {#accurate-ocr-runtime-installation}
 
-Das genaue OCR-Paket ist eine plattformspezifische Laufzeit für den offiziellen Linux amd64- oder Linux arm64-Container. Der amd64-Build verwendet Python 3.12; Der arm64-Build verwendet Python 3.11. Beide Builds führen RapidOCR über den `CPUExecutionProvider` von ONNX Runtime aus, sodass dasselbe Paket auf Nur-CPU- und NVIDIA Docker-Hosts funktioniert. Die genaue Laufzeit erfordert mindestens 4 GiB effektiven Speicher: das konfigurierte Container-cgroup-Limit, andernfalls Host-Speicher. Ein System unterhalb dieses signierten Kompatibilitätsminimums wird vor dem Download abgelehnt. Diese Anforderung gilt nicht für integrierte Fast OCR. Bare-metal-Builds werden abgelehnt, da ihre libc und Python ABI nicht sicher abgeleitet werden können. Schnelles OCR bleibt verfügbar, wenn der Host Tesseract und Ghostscript bereitstellt. Fast unterstützt `auto`, `en`, `de`, `es`, `fr`, `zh` und `ja`, aber nicht Koreanisch (`ko`). Koreanisch erfordert daher eine unterstützte genaue Laufzeit und die Stufe `balanced` oder `best`; nicht unterstützte Hosts erhalten eine explizite Inkompatibilitätsantwort statt eines stillen Fast-Rückfalls.
+Das genaue OCR-Paket ist eine plattformspezifische Laufzeit für den offiziellen Linux amd64- oder Linux arm64-Container. Beide Builds verwenden Python 3.12. Beide Builds führen RapidOCR über den `CPUExecutionProvider` von ONNX Runtime aus, sodass dasselbe Paket auf Nur-CPU- und NVIDIA Docker-Hosts funktioniert. Die genaue Laufzeit erfordert mindestens 4 GiB effektiven Speicher: das konfigurierte Container-cgroup-Limit, andernfalls Host-Speicher. Ein System unterhalb dieses signierten Kompatibilitätsminimums wird vor dem Download abgelehnt. Diese Anforderung gilt nicht für integrierte Fast OCR. Bare-metal-Builds werden abgelehnt, da ihre libc und Python ABI nicht sicher abgeleitet werden können. Schnelles OCR bleibt verfügbar, wenn der Host Tesseract und Ghostscript bereitstellt. Fast unterstützt `auto`, `en`, `de`, `es`, `fr`, `zh` und `ja`, aber nicht Koreanisch (`ko`). Koreanisch erfordert daher eine unterstützte genaue Laufzeit und die Stufe `balanced` oder `best`; nicht unterstützte Hosts erhalten eine explizite Inkompatibilitätsantwort statt eines stillen Fast-Rückfalls.
 
 Das optionale Artefakt ist je nach Architektur etwa 208–234 MiB komprimiert und 409–488 MiB extrahiert. Der signierte Index bindet die genauen komprimierten und extrahierten Bytezahlen, die vom Installationsprogramm erzwungen werden. Das integrierte Tesseract fügt etwa 25 MiB zum offiziellen Image hinzu und benötigt keine Dateien in `/data/ai`.
 

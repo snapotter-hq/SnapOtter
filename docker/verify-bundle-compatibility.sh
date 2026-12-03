@@ -41,10 +41,6 @@ BUNDLES_DIR="${2:?Usage: verify-bundle-compatibility.sh <arch> <bundlesDir>}"
 MANIFEST="/app/docker/feature-manifest.json"
 
 VENV="/opt/venv"
-SITE_PACKAGES="${VENV}/lib/python3.11/site-packages"
-if [[ ! -d "${SITE_PACKAGES}" ]]; then
-  SITE_PACKAGES="${VENV}/lib/python3.12/site-packages"
-fi
 
 log() { echo "=== $* ==="; }
 pass() { echo -e "\033[32mPASS: $*\033[0m"; }
@@ -52,6 +48,16 @@ fail() {
   echo -e "\033[31mFAIL: $1\033[0m" >&2
   exit "${2:-1}"
 }
+
+# Found rather than hardcoded, so the check follows whichever Python minor the
+# image ships (3.12 on both arches today) without another edit here.
+shopt -s nullglob
+SITE_PACKAGES_DIRS=("${VENV}"/lib/python3.*/site-packages)
+shopt -u nullglob
+if [[ ${#SITE_PACKAGES_DIRS[@]} -ne 1 ]]; then
+  fail "Expected exactly one ${VENV}/lib/python3.*/site-packages, found ${#SITE_PACKAGES_DIRS[@]}"
+fi
+SITE_PACKAGES="${SITE_PACKAGES_DIRS[0]}"
 
 if [[ ! -f "${MANIFEST}" ]]; then
   fail "Manifest not found at ${MANIFEST}"

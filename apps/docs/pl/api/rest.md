@@ -2,7 +2,7 @@
 description: "Kompletna dokumentacja API REST. Punkty końcowe narzędzi, przetwarzanie wsadowe, potoki, biblioteka plików, uwierzytelnianie, zespoły i operacje administracyjne."
 i18n_output_hash: 08aa0b33adc4
 i18n_hash_version: 2
-i18n_source_hash: 6c06af2e5547
+i18n_source_hash: e038e80db687
 i18n_provenance: human
 ---
 
@@ -675,7 +675,7 @@ curl -X POST http://localhost:1349/api/v1/admin/features/import \
   -F "archive=@ocr-linux-amd64-cpu-py312.tar.gz"
 ```
 
-Użyj archiwum `linux-arm64-cpu-py311` na arm64. Podpisany artefakt innego celu jest odrzucany, a nie instalowany.
+Użyj archiwum `linux-arm64-cpu-py312` na arm64. Podpisany artefakt innego celu jest odrzucany, a nie instalowany.
 
 ## Operacje administracyjne {#admin-operations}
 

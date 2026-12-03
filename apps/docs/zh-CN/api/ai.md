@@ -1,8 +1,8 @@
 ---
 description: "AI 引擎参考，涵盖所有本地 ML 工具。抠图、放大、OCR、人脸检测、照片修复等。"
-i18n_source_hash: e4a3b9ca0d58
+i18n_source_hash: fcc8c1726e5b
 i18n_provenance: machine
-i18n_output_hash: cf2f5abeeeb5
+i18n_output_hash: 7a840d378096
 i18n_hash_version: 2
 ---
 
@@ -106,7 +106,7 @@ done
 
 ### 准确的 OCR 运行时安装 {#accurate-ocr-runtime-installation}
 
-准确的 OCR 包是官方 Linux amd64 或 Linux arm64 容器的特定于平台的运行时。amd64 构建使用 Python 3.12；arm64 构建使用 Python 3.11。两个构建都通过 ONNX Runtime 的 `CPUExecutionProvider` 运行 RapidOCR，因此同一包可在仅 CPU 和 NVIDIA Docker 主机上运行。准确的运行时需要至少 4 GiB 的有效内存：配置的容器 cgroup 限制，否则为主机内存。低于该签名兼容性最低值的系统在下载前会被拒绝。此要求不适用于内置 Fast OCR。Bare-metal 构建被拒绝，因为它们的 libc 和 Python ABI 无法安全推断；当主机提供 Tesseract 和 Ghostscript 时，Fast OCR 保持可用。Fast 支持 `auto`、`en`、`de`、`es`、`fr`、`zh` 和 `ja`，但不支持韩语（`ko`）。因此，韩语需要受支持的精确运行时以及 `balanced` 或 `best` 层级；不受支持的主机会收到明确的不兼容响应，而不是静默回退到 Fast。
+准确的 OCR 包是官方 Linux amd64 或 Linux arm64 容器的特定于平台的运行时。两个构建都使用 Python 3.12。两个构建都通过 ONNX Runtime 的 `CPUExecutionProvider` 运行 RapidOCR，因此同一包可在仅 CPU 和 NVIDIA Docker 主机上运行。准确的运行时需要至少 4 GiB 的有效内存：配置的容器 cgroup 限制，否则为主机内存。低于该签名兼容性最低值的系统在下载前会被拒绝。此要求不适用于内置 Fast OCR。Bare-metal 构建被拒绝，因为它们的 libc 和 Python ABI 无法安全推断；当主机提供 Tesseract 和 Ghostscript 时，Fast OCR 保持可用。Fast 支持 `auto`、`en`、`de`、`es`、`fr`、`zh` 和 `ja`，但不支持韩语（`ko`）。因此，韩语需要受支持的精确运行时以及 `balanced` 或 `best` 层级；不受支持的主机会收到明确的不兼容响应，而不是静默回退到 Fast。
 
 可选工件大约压缩 208-234 MiB 并提取 409-488 MiB，具体取决于架构。签名索引绑定安装程序强制执行的精确压缩和提取字节计数。内置 Tesseract 在官方镜像上增加了约 25 MiB，并且不需要 `/data/ai` 中的文件。
 

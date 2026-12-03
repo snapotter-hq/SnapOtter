@@ -176,7 +176,7 @@ jobs:
           - target: linux-amd64-cpu-py312
             image_platform: linux-amd64
             runner: ubuntu-latest
-          - target: linux-arm64-cpu-py311
+          - target: linux-arm64-cpu-py312
             image_platform: linux-arm64
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
@@ -273,7 +273,7 @@ jobs:
             runner: ubuntu-latest
             gpu_visible: none
             cuda_visible: ""
-          - target: linux-arm64-cpu-py311
+          - target: linux-arm64-cpu-py312
             image_platform: linux-arm64
             runner: ubuntu-24.04-arm
             gpu_visible: none
@@ -662,10 +662,10 @@ jobs:
           name: ocr-linux-amd64-cpu-py312
           path: /tmp/ocr-artifacts
 
-      - name: Download verified artifact ocr-linux-arm64-cpu-py311
+      - name: Download verified artifact ocr-linux-arm64-cpu-py312
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: ocr-linux-arm64-cpu-py311
+          name: ocr-linux-arm64-cpu-py312
           path: /tmp/ocr-artifacts
 
       - name: Download verified artifact ocr-security-linux-amd64-cpu-py312
@@ -674,10 +674,10 @@ jobs:
           name: ocr-security-linux-amd64-cpu-py312
           path: /tmp/ocr-attestations
 
-      - name: Download verified artifact ocr-security-linux-arm64-cpu-py311
+      - name: Download verified artifact ocr-security-linux-arm64-cpu-py312
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: ocr-security-linux-arm64-cpu-py311
+          name: ocr-security-linux-arm64-cpu-py312
           path: /tmp/ocr-attestations
 
       - name: Download verified artifact ocr-quality-linux-amd64-cpu-py312
@@ -686,10 +686,10 @@ jobs:
           name: ocr-quality-linux-amd64-cpu-py312
           path: /tmp/ocr-attestations
 
-      - name: Download verified artifact ocr-quality-linux-arm64-cpu-py311
+      - name: Download verified artifact ocr-quality-linux-arm64-cpu-py312
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: ocr-quality-linux-arm64-cpu-py311
+          name: ocr-quality-linux-arm64-cpu-py312
           path: /tmp/ocr-attestations
 
       - name: Download verified artifact ocr-quality-linux-amd64-cpu-py312-nvidia
@@ -737,7 +737,7 @@ jobs:
           - target: linux-amd64-cpu-py312
             image_platform: linux-amd64
             runner: ubuntu-latest
-          - target: linux-arm64-cpu-py311
+          - target: linux-arm64-cpu-py312
             image_platform: linux-arm64
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
@@ -810,7 +810,7 @@ jobs:
                 .sort();
               const expectedTargets = [
                 "linux-amd64-cpu-py312",
-                "linux-arm64-cpu-py311",
+                "linux-arm64-cpu-py312",
               ];
               if (JSON.stringify(targets) !== JSON.stringify(expectedTargets)) {
                 throw new Error(`Final OCR runtime index target set is invalid: ${JSON.stringify(targets)}`);
@@ -907,11 +907,11 @@ jobs:
           name: ocr-linux-amd64-cpu-py312
           path: /tmp/artifacts/ocr-linux-amd64-cpu-py312
 
-      - name: Download verified artifact ocr-linux-arm64-cpu-py311
+      - name: Download verified artifact ocr-linux-arm64-cpu-py312
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: ocr-linux-arm64-cpu-py311
-          path: /tmp/artifacts/ocr-linux-arm64-cpu-py311
+          name: ocr-linux-arm64-cpu-py312
+          path: /tmp/artifacts/ocr-linux-arm64-cpu-py312
 
       - name: Download verified artifact ocr-security-linux-amd64-cpu-py312
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -919,11 +919,11 @@ jobs:
           name: ocr-security-linux-amd64-cpu-py312
           path: /tmp/artifacts/ocr-security-linux-amd64-cpu-py312
 
-      - name: Download verified artifact ocr-security-linux-arm64-cpu-py311
+      - name: Download verified artifact ocr-security-linux-arm64-cpu-py312
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: ocr-security-linux-arm64-cpu-py311
-          path: /tmp/artifacts/ocr-security-linux-arm64-cpu-py311
+          name: ocr-security-linux-arm64-cpu-py312
+          path: /tmp/artifacts/ocr-security-linux-arm64-cpu-py312
 
       - name: Download verified artifact ocr-quality-linux-amd64-cpu-py312
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -931,11 +931,11 @@ jobs:
           name: ocr-quality-linux-amd64-cpu-py312
           path: /tmp/artifacts/ocr-quality-linux-amd64-cpu-py312
 
-      - name: Download verified artifact ocr-quality-linux-arm64-cpu-py311
+      - name: Download verified artifact ocr-quality-linux-arm64-cpu-py312
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: ocr-quality-linux-arm64-cpu-py311
-          path: /tmp/artifacts/ocr-quality-linux-arm64-cpu-py311
+          name: ocr-quality-linux-arm64-cpu-py312
+          path: /tmp/artifacts/ocr-quality-linux-arm64-cpu-py312
 
       - name: Download verified artifact ocr-quality-linux-amd64-cpu-py312-nvidia
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2

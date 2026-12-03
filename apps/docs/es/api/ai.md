@@ -1,8 +1,8 @@
 ---
 description: "Referencia del motor de IA con todas las herramientas de ML locales. Eliminación de fondo, escalado, OCR, detección de rostros, restauración de fotos y más."
-i18n_source_hash: e4a3b9ca0d58
+i18n_source_hash: fcc8c1726e5b
 i18n_provenance: machine
-i18n_output_hash: 3bcea9dbba02
+i18n_output_hash: 4e2fdd69d1ad
 i18n_hash_version: 2
 ---
 
@@ -106,7 +106,7 @@ Hay dos cosas que tener en cuenta. El paquete `ocr` ejecuta una comprobación pr
 
 ### Instalación precisa del tiempo de ejecución de OCR {#accurate-ocr-runtime-installation}
 
-El paquete OCR preciso es un tiempo de ejecución específico de la plataforma para el contenedor oficial Linux amd64 o Linux arm64. La compilación amd64 utiliza Python 3.12; la compilación arm64 utiliza Python 3.11. Ambas compilaciones ejecutan RapidOCR a través de `CPUExecutionProvider` de ONNX Runtime, por lo que el mismo paquete funciona solo en hosts de CPU y NVIDIA Docker. El tiempo de ejecución preciso requiere al menos 4 GiB de memoria efectiva: el límite cgroup del contenedor configurado; de lo contrario, la memoria del host. Un sistema por debajo de ese mínimo de compatibilidad firmado se rechaza antes de la descarga. Este requisito no se aplica al Fast OCR integrado. Las compilaciones de Bare-metal se rechazan porque sus libc y Python ABI no se pueden inferir de forma segura; Fast OCR permanece disponible cuando el host proporciona Tesseract y Ghostscript. Fast admite `auto`, `en`, `de`, `es`, `fr`, `zh` y `ja`, pero no coreano (`ko`). Por tanto, el coreano requiere un tiempo de ejecución preciso compatible y un nivel `balanced` o `best`; los hosts no compatibles reciben una respuesta explícita de incompatibilidad en lugar de volver silenciosamente a Fast.
+El paquete OCR preciso es un tiempo de ejecución específico de la plataforma para el contenedor oficial Linux amd64 o Linux arm64. Ambas compilaciones utilizan Python 3.12. Ambas compilaciones ejecutan RapidOCR a través de `CPUExecutionProvider` de ONNX Runtime, por lo que el mismo paquete funciona solo en hosts de CPU y NVIDIA Docker. El tiempo de ejecución preciso requiere al menos 4 GiB de memoria efectiva: el límite cgroup del contenedor configurado; de lo contrario, la memoria del host. Un sistema por debajo de ese mínimo de compatibilidad firmado se rechaza antes de la descarga. Este requisito no se aplica al Fast OCR integrado. Las compilaciones de Bare-metal se rechazan porque sus libc y Python ABI no se pueden inferir de forma segura; Fast OCR permanece disponible cuando el host proporciona Tesseract y Ghostscript. Fast admite `auto`, `en`, `de`, `es`, `fr`, `zh` y `ja`, pero no coreano (`ko`). Por tanto, el coreano requiere un tiempo de ejecución preciso compatible y un nivel `balanced` o `best`; los hosts no compatibles reciben una respuesta explícita de incompatibilidad en lugar de volver silenciosamente a Fast.
 
 El artefacto opcional tiene aproximadamente 208-234 MiB comprimidos y 409-488 MiB extraídos, según la arquitectura. El índice firmado vincula los recuentos exactos de bytes comprimidos y extraídos aplicados por el instalador. El Tesseract integrado agrega aproximadamente 25 MiB a la imagen oficial y no necesita archivos en `/data/ai`.
 

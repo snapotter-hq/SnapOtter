@@ -562,7 +562,7 @@ class InstallRuntimeTests(unittest.TestCase):
 
     def test_target_preflight_fails_before_creating_v3_state(self) -> None:
         artifact = self.fixture.artifact()
-        artifact["target"] = "linux-arm64-cpu-py311"
+        artifact["target"] = "linux-arm64-cpu-py312"
         artifact["arch"] = "arm64"
 
         with self.assertRaisesRegex(install_runtime.PreflightError, "target"):

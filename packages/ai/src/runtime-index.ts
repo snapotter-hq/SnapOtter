@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export type OcrRuntimeTarget = "linux-amd64-cpu-py312" | "linux-arm64-cpu-py311";
+export type OcrRuntimeTarget = "linux-amd64-cpu-py312" | "linux-arm64-cpu-py312";
 
 export interface OcrRuntimeTrustKey {
   keyId: string;

@@ -25,6 +25,10 @@ interface Fixture {
   /** Bundle archives to layer: id -> site-packages distributions, same shape. */
   bundles?: Record<string, Array<[string, string, Record<string, string>, boolean]>>;
   basePackages?: string[];
+  /** Python minor directory under venv/lib for the fixture's site-packages. */
+  pythonDir?: string;
+  /** A second lib/<dir>/site-packages, which leaves the venv ambiguous. */
+  extraPythonDir?: string;
 }
 
 function writeRecordedDist(
@@ -52,9 +56,12 @@ function writeRecordedDist(
 function buildFixture(opts: Fixture) {
   const dir = mkdtempSync(join(tmpdir(), "verify-bundle-compat-"));
   const venv = join(dir, "venv");
-  const sitePackages = join(venv, "lib", "python3.11", "site-packages");
+  const sitePackages = join(venv, "lib", opts.pythonDir ?? "python3.12", "site-packages");
   mkdirSync(join(venv, "bin"), { recursive: true });
   mkdirSync(sitePackages, { recursive: true });
+  if (opts.extraPythonDir) {
+    mkdirSync(join(venv, "lib", opts.extraPythonDir, "site-packages"), { recursive: true });
+  }
 
   // The script runs "${VENV}/bin/python3"; this wrapper points it at the
   // scratch site-packages so importlib.metadata sees only the fixture packages.
@@ -234,6 +241,24 @@ describe("verify-bundle-compatibility.sh exit codes", () => {
     expect(run.output).toContain(
       "No package is shipped at more than one version across the bundles",
     );
+  });
+
+  it("finds site-packages under whichever Python minor the venv was built with", () => {
+    for (const pythonDir of ["python3.11", "python3.12"]) {
+      const run = runVerify({
+        installed: [[FIXTURE, "1.0.0"]],
+        constraints: [`${FIXTURE}==1.0.0`],
+        pythonDir,
+      });
+      expect(run.status, run.output).toBe(0);
+      expect(run.output).toContain(`lib/${pythonDir}/site-packages`);
+    }
+  });
+
+  it("exits 1 when the venv has more than one site-packages to choose from", () => {
+    const run = runVerify({ extraPythonDir: "python3.11" });
+    expect(run.status).toBe(1);
+    expect(run.output).toContain("Expected exactly one");
   });
 
   it("exits 1 when the manifest is missing (integrity failure)", () => {

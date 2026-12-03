@@ -123,7 +123,7 @@ const HF_PUBLISHED = "d".repeat(40);
 const KEY_ID = "snapotter-ocr-test";
 const TARGETS = {
   "linux-amd64-cpu-py312": { arch: "amd64", imagePlatform: "linux-amd64" },
-  "linux-arm64-cpu-py311": { arch: "arm64", imagePlatform: "linux-arm64" },
+  "linux-arm64-cpu-py312": { arch: "arm64", imagePlatform: "linux-arm64" },
 } as const;
 type Target = keyof typeof TARGETS;
 const TARGET_NAMES = Object.keys(TARGETS) as Target[];
@@ -523,14 +523,14 @@ describeWithToolchain("sign-ocr-index scripts", () => {
   });
 
   it("refuses an archive whose bytes no longer match its metadata", () => {
-    const archive = box.path("ocr-artifacts", "ocr-linux-arm64-cpu-py311.tar.gz");
+    const archive = box.path("ocr-artifacts", "ocr-linux-arm64-cpu-py312.tar.gz");
     const bytes = readFileSync(archive);
     bytes[0] ^= 0xff;
     writeFileSync(archive, bytes);
 
     const result = box.run("create-unsigned-ocr-index.sh", indexEnv);
     expect(result.status).not.toBe(0);
-    expect(result.output).toContain("archive digest mismatch for linux-arm64-cpu-py311");
+    expect(result.output).toContain("archive digest mismatch for linux-arm64-cpu-py312");
   });
 
   it("refuses a missing attestation", () => {

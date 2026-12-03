@@ -18,13 +18,13 @@ const featureRoutes = readFileSync(join(root, "apps/api/src/routes/features.ts")
 const adapterSource = readFileSync(join(root, "packages/ai/python/ocr_runtime.py"), "utf8");
 const tesseractSource = readFileSync(join(root, "packages/ai/src/tesseract.ts"), "utf8");
 
-const TARGETS = ["linux-amd64-cpu-py312", "linux-arm64-cpu-py311"] as const;
+const TARGETS = ["linux-amd64-cpu-py312", "linux-arm64-cpu-py312"] as const;
 const MEASURED_RUNTIME_SIZES = {
   "linux-amd64-cpu-py312": {
     compressed: 252_146_577,
     expanded: 519_457_701,
   },
-  "linux-arm64-cpu-py311": {
+  "linux-arm64-cpu-py312": {
     compressed: 225_588_891,
     expanded: 435_069_449,
   },
@@ -231,16 +231,16 @@ describe("OCR v3 runtime artifact contract", () => {
     }
 
     const amd64 = requirementsFor("linux-amd64-cpu-py312");
-    const arm64 = requirementsFor("linux-arm64-cpu-py311");
+    const arm64 = requirementsFor("linux-arm64-cpu-py312");
     expect(amd64).toContain("bb71a814f66517a65628c9e4a2bb530a6edd2cd5d87ffa0af0f6f773a027d99e");
-    expect(arm64).toContain("f6243e34d74423bdd1edf0ae9596dd61023b260f546ee17d701723915f06a9f7");
+    expect(arm64).toContain("f1f56e898815963d6dc4ee1c35fc6c36506466eff6d16f3cb9848cea4e8c8172");
     expect(amd64).toMatch(
       /^pillow==13\.0\.0 --hash=sha256:42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca$/m,
     );
     expect(arm64).toMatch(
-      /^pillow==13\.0\.0 --hash=sha256:7c88c10dd432f3b39ccdafc9ed81d0c21b8fd634502574da76d1bfa4fe2c76d0$/m,
+      /^pillow==13\.0\.0 --hash=sha256:8bf295fe459343bc6093c8e5e0df60bfa189e0fcb775a22e2c2488fdeccc6c0d$/m,
     );
-    expect(amd64).not.toContain("f6243e34d74423bdd1edf0ae9596dd61023b260f546ee17d701723915f06a9f7");
+    expect(amd64).not.toContain("f1f56e898815963d6dc4ee1c35fc6c36506466eff6d16f3cb9848cea4e8c8172");
     expect(arm64).not.toContain("bb71a814f66517a65628c9e4a2bb530a6edd2cd5d87ffa0af0f6f773a027d99e");
   });
 

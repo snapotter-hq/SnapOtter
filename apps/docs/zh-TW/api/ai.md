@@ -1,8 +1,8 @@
 ---
 description: "AI 引擎參考，涵蓋所有本機 ML 工具。去背、放大、OCR、人臉偵測、相片修復等。"
-i18n_source_hash: e4a3b9ca0d58
+i18n_source_hash: fcc8c1726e5b
 i18n_provenance: machine
-i18n_output_hash: 2bc806ca0a9e
+i18n_output_hash: aae9fed94269
 i18n_hash_version: 2
 ---
 
@@ -106,7 +106,7 @@ done
 
 ### 精確 OCR 執行環境安裝 {#accurate-ocr-runtime-installation}
 
-精確 OCR 套件是專供官方 Linux amd64 或 Linux arm64 容器使用的平台專屬執行環境。amd64 建置使用 Python 3.12，arm64 建置則使用 Python 3.11。兩者都透過 ONNX Runtime 的 `CPUExecutionProvider` 執行 RapidOCR，因此同一套件也可在僅有 CPU 的主機與 NVIDIA Docker 主機上運作。精確執行環境至少需要 4 GiB 的有效記憶體：也就是容器已設定的 cgroup 上限，若未設定則以主機記憶體為準。低於此簽署相容性下限的系統會在下載前遭到拒絕。這項需求不適用於內建 Fast OCR。裸機建置會遭到拒絕，因為其 libc 與 Python ABI 無法安全推斷；若主機提供 Tesseract 與 Ghostscript，Fast OCR 仍可使用。Fast 支援 `auto`、`en`、`de`、`es`、`fr`、`zh` 與 `ja`，但不支援韓語（`ko`）。因此韓語需要受支援的精確執行環境，以及 `balanced` 或 `best` 層級；不受支援的主機會收到明確的相容性錯誤回應，而不是默默退回 Fast。
+精確 OCR 套件是專供官方 Linux amd64 或 Linux arm64 容器使用的平台專屬執行環境。兩種建置都使用 Python 3.12。兩者都透過 ONNX Runtime 的 `CPUExecutionProvider` 執行 RapidOCR，因此同一套件也可在僅有 CPU 的主機與 NVIDIA Docker 主機上運作。精確執行環境至少需要 4 GiB 的有效記憶體：也就是容器已設定的 cgroup 上限，若未設定則以主機記憶體為準。低於此簽署相容性下限的系統會在下載前遭到拒絕。這項需求不適用於內建 Fast OCR。裸機建置會遭到拒絕，因為其 libc 與 Python ABI 無法安全推斷；若主機提供 Tesseract 與 Ghostscript，Fast OCR 仍可使用。Fast 支援 `auto`、`en`、`de`、`es`、`fr`、`zh` 與 `ja`，但不支援韓語（`ko`）。因此韓語需要受支援的精確執行環境，以及 `balanced` 或 `best` 層級；不受支援的主機會收到明確的相容性錯誤回應，而不是默默退回 Fast。
 
 選用產物的壓縮大小約為 208-234 MiB，解壓後約為 409-488 MiB，視架構而定。簽署索引會綁定安裝程式強制執行的確切壓縮與解壓位元組數。內建 Tesseract 會為官方映像檔增加約 25 MiB，且不需要在 `/data/ai` 中放置任何檔案。
 

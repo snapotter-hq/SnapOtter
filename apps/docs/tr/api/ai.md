@@ -1,8 +1,8 @@
 ---
 description: "Tüm yerel ML araçlarını içeren AI motoru referansı. Arka plan kaldırma, büyütme, OCR, yüz algılama, fotoğraf onarımı ve daha fazlası."
-i18n_source_hash: e4a3b9ca0d58
+i18n_source_hash: fcc8c1726e5b
 i18n_provenance: machine
-i18n_output_hash: 7e073f38be3b
+i18n_output_hash: 134b6fd40bfb
 i18n_hash_version: 2
 ---
 
@@ -106,7 +106,7 @@ Beklemeniz gereken iki şey var. `ocr` paketi bir ana bilgisayar uyumluluğu ön
 
 ### Doğru OCR çalışma zamanı kurulumu {#accurate-ocr-runtime-installation}
 
-Doğru OCR paketi, resmi Linux amd64 veya Linux arm64 konteyneri için platforma özel bir çalışma zamanıdır. amd64 yapısı Python 3.12'yi kullanır; arm64 yapısı Python 3.11'i kullanır. Her iki yapı da ONNX Runtime'ın `CPUExecutionProvider` bileşeni aracılığıyla RapidOCR'yi çalıştırır, dolayısıyla aynı paket yalnızca CPU ve NVIDIA Docker ana bilgisayarlarında çalışır. Doğru çalışma zamanı en az 4 GiB etkili bellek gerektirir: yapılandırılmış konteyner cgroup sınırı, aksi takdirde ana bilgisayar belleği. İmzalı uyumluluk minimumunun altındaki bir sistem indirmeden önce reddedilir. Bu gereksinim yerleşik Fast OCR için geçerli değildir. Bare-metal yapıları, libc ve Python ABI güvenli bir şekilde çıkarılamadığından reddedilir; ana bilgisayar Tesseract ve Ghostscript sağladığında Fast OCR kullanılabilir durumda kalır. Fast; `auto`, `en`, `de`, `es`, `fr`, `zh` ve `ja` dillerini destekler, ancak Koreceyi (`ko`) desteklemez. Bu yüzden Korece, desteklenen bir doğru çalışma zamanı ve `balanced` ya da `best` katmanı gerektirir; desteklenmeyen ana bilgisayarlar sessiz bir Fast yedeği yerine açık bir uyumsuzluk yanıtı alır.
+Doğru OCR paketi, resmi Linux amd64 veya Linux arm64 konteyneri için platforma özel bir çalışma zamanıdır. Her iki yapı da Python 3.12'yi kullanır. Her iki yapı da ONNX Runtime'ın `CPUExecutionProvider` bileşeni aracılığıyla RapidOCR'yi çalıştırır, dolayısıyla aynı paket yalnızca CPU ve NVIDIA Docker ana bilgisayarlarında çalışır. Doğru çalışma zamanı en az 4 GiB etkili bellek gerektirir: yapılandırılmış konteyner cgroup sınırı, aksi takdirde ana bilgisayar belleği. İmzalı uyumluluk minimumunun altındaki bir sistem indirmeden önce reddedilir. Bu gereksinim yerleşik Fast OCR için geçerli değildir. Bare-metal yapıları, libc ve Python ABI güvenli bir şekilde çıkarılamadığından reddedilir; ana bilgisayar Tesseract ve Ghostscript sağladığında Fast OCR kullanılabilir durumda kalır. Fast; `auto`, `en`, `de`, `es`, `fr`, `zh` ve `ja` dillerini destekler, ancak Koreceyi (`ko`) desteklemez. Bu yüzden Korece, desteklenen bir doğru çalışma zamanı ve `balanced` ya da `best` katmanı gerektirir; desteklenmeyen ana bilgisayarlar sessiz bir Fast yedeği yerine açık bir uyumsuzluk yanıtı alır.
 
 İsteğe bağlı yapıt, mimariye bağlı olarak yaklaşık 208-234 MiB sıkıştırılmış ve 409-488 MiB çıkartılmıştır. İmzalı dizin, yükleyici tarafından zorunlu kılınan sıkıştırılmış ve çıkartılmış bayt sayılarını tam olarak bağlar. Yerleşik Tesseract, resmi imaja yaklaşık 25 MiB ekler ve `/data/ai` içinde hiçbir dosyaya ihtiyaç duymaz.
 

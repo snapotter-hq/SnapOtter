@@ -10,10 +10,10 @@ from pathlib import Path
 source = Path("/tmp/ocr-artifacts")
 attestation_root = Path("/tmp/ocr-attestations")
 output = Path("/tmp/ocr-index")
-expected_targets = {"linux-amd64-cpu-py312", "linux-arm64-cpu-py311"}
+expected_targets = {"linux-amd64-cpu-py312", "linux-arm64-cpu-py312"}
 expected_image_platforms = {
     "linux-amd64-cpu-py312": "linux-amd64",
-    "linux-arm64-cpu-py311": "linux-arm64",
+    "linux-arm64-cpu-py312": "linux-arm64",
 }
 artifacts = []
 seen_targets = set()

@@ -227,7 +227,7 @@ export function selectOcrRuntimeTarget(
 
   if (!officialContainer || platform !== "linux") return null;
   if (arch === "x64") return "linux-amd64-cpu-py312";
-  if (arch === "arm64") return "linux-arm64-cpu-py311";
+  if (arch === "arm64") return "linux-arm64-cpu-py312";
   return null;
 }
 

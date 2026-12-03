@@ -290,7 +290,7 @@ beforeEach(async () => {
     providers: [],
   });
   ocrRuntime.selectTarget.mockReturnValue(
-    process.arch === "arm64" ? "linux-arm64-cpu-py311" : "linux-amd64-cpu-py312",
+    process.arch === "arm64" ? "linux-arm64-cpu-py312" : "linux-amd64-cpu-py312",
   );
   ocrRuntime.getEffectiveMemory.mockReturnValue(8 * 1024 ** 3);
   tempDir = mkdtempSync(join(tmpdir(), "snapotter-test-"));
@@ -2052,7 +2052,7 @@ describe("Composite state - getFeatureStates", () => {
         generation: "ocr-3.0.0-cpu",
         artifact: {
           version: "3.0.0",
-          target: process.arch === "arm64" ? "linux-arm64-cpu-py311" : "linux-amd64-cpu-py312",
+          target: process.arch === "arm64" ? "linux-arm64-cpu-py312" : "linux-amd64-cpu-py312",
         },
       },
     });
@@ -2081,7 +2081,7 @@ describe("Composite state - getFeatureStates", () => {
       installedVersion: "3.0.0",
       compatibility: "compatible",
       compatibilityReason: null,
-      selectedTarget: process.arch === "arm64" ? "linux-arm64-cpu-py311" : "linux-amd64-cpu-py312",
+      selectedTarget: process.arch === "arm64" ? "linux-arm64-cpu-py312" : "linux-amd64-cpu-py312",
       missingDownloadBytes: 0,
       installedBytes: 626_000_000,
       healthyGeneration: "ocr-3.0.0-cpu",
@@ -2111,7 +2111,7 @@ describe("Composite state - getFeatureStates", () => {
   });
 
   it("keeps a stale incompatible artifact repairable on a supported host", () => {
-    const target = process.arch === "arm64" ? "linux-arm64-cpu-py311" : "linux-amd64-cpu-py312";
+    const target = process.arch === "arm64" ? "linux-arm64-cpu-py312" : "linux-amd64-cpu-py312";
     ocrRuntime.getCapability.mockReturnValue({
       available: false,
       status: "incompatible",
@@ -2171,7 +2171,7 @@ describe("Composite state - getFeatureStates", () => {
   });
 
   it("reports signed-manifest memory incompatibility before an accurate runtime download", () => {
-    const target = process.arch === "arm64" ? "linux-arm64-cpu-py311" : "linux-amd64-cpu-py312";
+    const target = process.arch === "arm64" ? "linux-arm64-cpu-py312" : "linux-amd64-cpu-py312";
     ocrRuntime.getEffectiveMemory.mockReturnValue(3 * 1024 ** 3);
     writeFileSync(
       process.env.FEATURE_MANIFEST_PATH ?? "",
@@ -2207,7 +2207,7 @@ describe("Composite state - getFeatureStates", () => {
   });
 
   it("reports configured memory when an installed OCR runtime becomes incompatible", () => {
-    const target = process.arch === "arm64" ? "linux-arm64-cpu-py311" : "linux-amd64-cpu-py312";
+    const target = process.arch === "arm64" ? "linux-arm64-cpu-py312" : "linux-amd64-cpu-py312";
     ocrRuntime.getCapability.mockReturnValue({
       available: false,
       status: "incompatible",
@@ -2320,7 +2320,7 @@ describe("Composite state - getFeatureStates", () => {
           artifact: {
             version: "3.0.0",
             // A target, so feature status does run its own memory read here.
-            target: process.arch === "arm64" ? "linux-arm64-cpu-py311" : "linux-amd64-cpu-py312",
+            target: process.arch === "arm64" ? "linux-arm64-cpu-py312" : "linux-amd64-cpu-py312",
           },
         },
       },
@@ -2488,7 +2488,7 @@ describe("Composite state - getFeatureStates", () => {
   });
 
   it("surfaces v3 OCR target estimates before release archive metadata exists", () => {
-    const target = process.arch === "arm64" ? "linux-arm64-cpu-py311" : "linux-amd64-cpu-py312";
+    const target = process.arch === "arm64" ? "linux-arm64-cpu-py312" : "linux-amd64-cpu-py312";
     writeFileSync(
       process.env.FEATURE_MANIFEST_PATH ?? "",
       JSON.stringify({

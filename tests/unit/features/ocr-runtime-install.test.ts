@@ -512,7 +512,7 @@ describe("verifyRuntimeIndex", () => {
   });
 
   it("rejects wrong targets, duplicate target objects, and unsafe release-relative paths", () => {
-    const wrongTarget = signedIndex({ target: "linux-arm64-cpu-py311" });
+    const wrongTarget = signedIndex({ target: "linux-arm64-cpu-py312" });
     expect(() =>
       verifyRuntimeIndex(wrongTarget.raw, TARGET, [wrongTarget.trustKey], "2.1.0"),
     ).toThrow("exactly one");

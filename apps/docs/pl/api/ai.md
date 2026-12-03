@@ -1,8 +1,8 @@
 ---
 description: "Dokumentacja silnika AI ze wszystkimi lokalnymi narzędziami ML. Usuwanie tła, powiększanie, OCR, wykrywanie twarzy, renowacja zdjęć i więcej."
-i18n_source_hash: e4a3b9ca0d58
+i18n_source_hash: fcc8c1726e5b
 i18n_provenance: machine
-i18n_output_hash: 6e53ba8bb522
+i18n_output_hash: d0bc04e3dbbf
 i18n_hash_version: 2
 ---
 
@@ -106,7 +106,7 @@ Na dwie rzeczy warto się przygotować. Pakiet `ocr` wykonuje wstępną kontrol�
 
 ### Dokładna instalacja środowiska wykonawczego OCR {#accurate-ocr-runtime-installation}
 
-Dokładny pakiet OCR to specyficzne dla platformy środowisko uruchomieniowe dla oficjalnego kontenera Linux amd64 lub Linux arm64. Kompilacja amd64 używa Pythona 3.12, a kompilacja arm64 Pythona 3.11. Obie kompilacje uruchamiają RapidOCR przez `CPUExecutionProvider` ONNX Runtime, więc ten sam pakiet działa na hostach z samym CPU i na hostach NVIDIA Docker. Dokładne środowisko wymaga co najmniej 4 GiB efektywnej pamięci: skonfigurowanego limitu cgroup kontenera, a w przeciwnym razie pamięci hosta. System poniżej tego podpisanego minimum zgodności jest odrzucany przed pobraniem. Wymóg ten nie dotyczy wbudowanego Szybkiego OCR. Kompilacje bare-metal są odrzucane, ponieważ nie można bezpiecznie wywnioskować ich libc i ABI Pythona; Szybki OCR pozostaje dostępny, gdy host udostępnia Tesseract i Ghostscript. Szybki OCR obsługuje `auto`, `en`, `de`, `es`, `fr`, `zh` i `ja`, ale nie koreański (`ko`). Koreański wymaga więc obsługiwanego dokładnego środowiska i poziomu `balanced` lub `best`; nieobsługiwane hosty otrzymują jawną odpowiedź o niezgodności zamiast cichego przejścia na Szybki OCR.
+Dokładny pakiet OCR to specyficzne dla platformy środowisko uruchomieniowe dla oficjalnego kontenera Linux amd64 lub Linux arm64. Obie kompilacje używają Pythona 3.12. Obie kompilacje uruchamiają RapidOCR przez `CPUExecutionProvider` ONNX Runtime, więc ten sam pakiet działa na hostach z samym CPU i na hostach NVIDIA Docker. Dokładne środowisko wymaga co najmniej 4 GiB efektywnej pamięci: skonfigurowanego limitu cgroup kontenera, a w przeciwnym razie pamięci hosta. System poniżej tego podpisanego minimum zgodności jest odrzucany przed pobraniem. Wymóg ten nie dotyczy wbudowanego Szybkiego OCR. Kompilacje bare-metal są odrzucane, ponieważ nie można bezpiecznie wywnioskować ich libc i ABI Pythona; Szybki OCR pozostaje dostępny, gdy host udostępnia Tesseract i Ghostscript. Szybki OCR obsługuje `auto`, `en`, `de`, `es`, `fr`, `zh` i `ja`, ale nie koreański (`ko`). Koreański wymaga więc obsługiwanego dokładnego środowiska i poziomu `balanced` lub `best`; nieobsługiwane hosty otrzymują jawną odpowiedź o niezgodności zamiast cichego przejścia na Szybki OCR.
 
 Opcjonalny artefakt ma około 208-234 MiB po kompresji i 409-488 MiB po rozpakowaniu, w zależności od architektury. Podpisany indeks wiąże dokładną liczbę skompresowanych i rozpakowanych bajtów wymuszaną przez instalatora. Wbudowany Tesseract dodaje około 25 MiB do oficjalnego obrazu i nie wymaga żadnych plików w `/data/ai`.
 

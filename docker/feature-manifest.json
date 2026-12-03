@@ -3,7 +3,7 @@
   "imageVersion": "2.0.0",
   "pythonVersion": {
     "amd64": "3.12",
-    "arm64": "3.11"
+    "arm64": "3.12"
   },
   "basePackages": [
     "numpy==1.26.4",
@@ -543,8 +543,8 @@
           "minimumMemoryBytes": 4294967296,
           "requirements": "docker/ocr-runtime-requirements-amd64.txt"
         },
-        "linux-arm64-cpu-py311": {
-          "file": "v3/ocr-linux-arm64-cpu-py311.tar.gz",
+        "linux-arm64-cpu-py312": {
+          "file": "v3/ocr-linux-arm64-cpu-py312.tar.gz",
           "compressedSizeEstimate": 225588891,
           "extractedSizeEstimate": 435069449,
           "sizeKind": "measured-estimate",

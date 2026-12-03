@@ -361,9 +361,9 @@ describe("selectOcrRuntimeTarget", () => {
     );
   });
 
-  it("selects the Python 3.11 CPU artifact for Linux ARM64", () => {
+  it("selects the Python 3.12 CPU artifact for Linux ARM64", () => {
     expect(selectOcrRuntimeTarget({ platform: "linux", arch: "arm64" })).toBe(
-      "linux-arm64-cpu-py311",
+      "linux-arm64-cpu-py312",
     );
   });
 
@@ -1090,7 +1090,7 @@ describe("invalid runtime diagnostics (#1433)", () => {
     ).toMatchObject({ reason: "artifact-incompatible" });
     expect(warnings(warn)).toEqual([
       expect.stringMatching(
-        /is unavailable: runtime was built for linux-amd64-cpu-py312 \(amd64\), but this host needs linux-arm64-cpu-py311 \(arm64\)$/,
+        /is unavailable: runtime was built for linux-amd64-cpu-py312 \(amd64\), but this host needs linux-arm64-cpu-py312 \(arm64\)$/,
       ),
     ]);
   });

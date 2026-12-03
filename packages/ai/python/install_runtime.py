@@ -38,8 +38,8 @@ from typing import Callable, Iterator, Mapping, Sequence
 SUPPORTED_TARGETS = {
     ("linux", "x86_64"): "linux-amd64-cpu-py312",
     ("linux", "amd64"): "linux-amd64-cpu-py312",
-    ("linux", "aarch64"): "linux-arm64-cpu-py311",
-    ("linux", "arm64"): "linux-arm64-cpu-py311",
+    ("linux", "aarch64"): "linux-arm64-cpu-py312",
+    ("linux", "arm64"): "linux-arm64-cpu-py312",
 }
 SAFE_COMPONENT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 SHA256 = re.compile(r"^[a-f0-9]{64}$")
