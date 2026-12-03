@@ -50,10 +50,10 @@
           "extractedSize": 7006805516
         },
         "arm64-cpu": {
-          "file": "v2.0.0/background-removal-arm64-cpu-r4.tar.gz",
-          "sha256": "75c52bf775f9f4240658e7d2dc7c4bfa653037518da32c7b850097cdf10491fd",
-          "compressedSize": 4510347021,
-          "extractedSize": 6309290105
+          "file": "v2.0.0/background-removal-arm64-cpu-r5.tar.gz",
+          "sha256": "a2c08c4f9959dbed219ffdf4c2e4e24f7efbe0759bd701f3936eb567e1384977",
+          "compressedSize": 4507825537,
+          "extractedSize": 6294841674
         }
       },
       "packages": {
@@ -135,10 +135,10 @@
           "extractedSize": 88427148
         },
         "arm64-cpu": {
-          "file": "v2.0.0/face-detection-arm64-cpu-r3.tar.gz",
-          "sha256": "40e27fc28eb37016089199fa7494699db60c54f1d7ea5c6a68ddb6756dd54ee1",
-          "compressedSize": 55778843,
-          "extractedSize": 165385882
+          "file": "v2.0.0/face-detection-arm64-cpu-r4.tar.gz",
+          "sha256": "6fbcff98e8bb71f1d6d61890e6358a2198eb8f039f3132d0304461c66d4da1fa",
+          "compressedSize": 55544561,
+          "extractedSize": 164225952
         }
       },
       "packages": {
@@ -179,10 +179,10 @@
           "extractedSize": 2204804554
         },
         "arm64-cpu": {
-          "file": "v2.0.0/object-eraser-colorize-arm64-cpu-r4.tar.gz",
-          "sha256": "e420d63d30f942d66815ff0828d5731fd2a6abaf5568a2bd3b0a8d845063ce09",
-          "compressedSize": 1253948752,
-          "extractedSize": 1437677731
+          "file": "v2.0.0/object-eraser-colorize-arm64-cpu-r5.tar.gz",
+          "sha256": "4da2e4bcafa19b369efe122f0fe821300162884c604d919769a5fdedcbd4ec8c",
+          "compressedSize": 1252946029,
+          "extractedSize": 1431068246
         }
       },
       "packages": {
@@ -251,10 +251,10 @@
           "extractedSize": 8555056786
         },
         "arm64-cpu": {
-          "file": "v2.0.0/inpaint-hq-arm64-cpu.tar.gz",
-          "sha256": "b854b101a6190dde94d9d0039129941122c62df7c9a6429d425231cf4fa4630f",
-          "compressedSize": 5130985609,
-          "extractedSize": 7159491153
+          "file": "v2.0.0/inpaint-hq-arm64-cpu-r2.tar.gz",
+          "sha256": "484d2e92ff742eb9f5b66b6d3a7228c4ff6039470dbbd34825a2c240a7b70ac7",
+          "compressedSize": 2705383092,
+          "extractedSize": 3419743859
         }
       },
       "packages": {
@@ -301,10 +301,10 @@
           "extractedSize": 8190357527
         },
         "arm64-cpu": {
-          "file": "v2.0.0/upscale-enhance-arm64-cpu-r3.tar.gz",
-          "sha256": "8e7ee7f6880a4cf779bd24a191afa157f54a03cc6edffe69a46cbb761cb330f4",
-          "compressedSize": 2159615465,
-          "extractedSize": 3114482268
+          "file": "v2.0.0/upscale-enhance-arm64-cpu-r4.tar.gz",
+          "sha256": "4bbd228cbc5a5ae104b0d7c4cf2aab1fbd56219a7ad2fcbc9c405b9c54c6817e",
+          "compressedSize": 2156071900,
+          "extractedSize": 3095295478
         }
       },
       "packages": {
@@ -425,10 +425,10 @@
           "extractedSize": 7956363893
         },
         "arm64-cpu": {
-          "file": "v2.0.0/photo-restoration-arm64-cpu-r3.tar.gz",
-          "sha256": "4d0cc2848ca1899e089b3f1568cd979a9d9f91a892f54b5b8fc749edd137adbf",
-          "compressedSize": 1201919210,
-          "extractedSize": 2107004341
+          "file": "v2.0.0/photo-restoration-arm64-cpu-r4.tar.gz",
+          "sha256": "7aec438b852f6a869280e359e9408b541a2f775bae1618f734a74892408e2a9a",
+          "compressedSize": 1198295052,
+          "extractedSize": 2087540713
         }
       },
       "packages": {
@@ -575,10 +575,10 @@
           "extractedSize": 1647429074
         },
         "arm64-cpu": {
-          "file": "v2.0.0/transcription-arm64-cpu-r4.tar.gz",
-          "sha256": "67cd2828fa9f66f7a1f717523f7d8762b0dcddddf397e0eb85e69b81040f985a",
-          "compressedSize": 536279169,
-          "extractedSize": 781182903
+          "file": "v2.0.0/transcription-arm64-cpu-r5.tar.gz",
+          "sha256": "a2f7148055ea98062d2fea1f6008f848a472872b9a32eaa2f69ce3834fb95981",
+          "compressedSize": 535440729,
+          "extractedSize": 775396177
         }
       },
       "packages": {
