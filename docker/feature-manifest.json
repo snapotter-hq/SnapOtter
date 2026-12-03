@@ -36,7 +36,7 @@
     "ctranslate2==4.8.1",
     "faster-whisper==1.2.1"
   ],
-  "bundleRepo": "deepsafe/feature-bundles",
+  "bundleRepo": "SnapOtter/feature-bundles",
   "bundles": {
     "background-removal": {
       "name": "Background Removal",
