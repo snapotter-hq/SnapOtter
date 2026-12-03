@@ -95,7 +95,7 @@ Use o arquivo de produção mantido e testado a cada lançamento, em vez de copi
 ```bash
 install -d -m 700 snapotter && cd snapotter
 curl --proto '=https' --tlsv1.2 -fsSLo docker-compose.yml \
-  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.4.0/docker/docker-compose.yml
+  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.3.0/docker/docker-compose.yml
 
 # Keep generated service credentials out of shell history and world-readable files.
 umask 077
@@ -110,7 +110,7 @@ docker compose -f docker-compose.yml up -d --no-build
 
 Abra [http://localhost:1349](http://localhost:1349) e entre com `admin` / `admin`.
 
-O [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) canônico inclui os quatro volumes de runtime, verificações de integridade, limites de recursos, configuração durável do Redis, imagens de banco de dados/cache fixadas e o endurecimento atual do contêiner. Altere a senha padrão do administrador imediatamente após o primeiro login. Para uma implantação reproduzível, fixe a imagem do aplicativo SnapOtter na tag de release ou no digest que você verificou, em vez de seguir `latest`.
+O [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) canônico inclui os quatro volumes de runtime, verificações de integridade, limites de recursos, configuração durável do Redis, imagens de banco de dados/cache fixadas e o endurecimento atual do contêiner. Altere a senha padrão do administrador imediatamente após o primeiro login. Para uma implantação reproduzível, fixe a imagem do aplicativo SnapOtter na tag de release ou no digest que você verificou, em vez de seguir `latest`.
 
 Consulte [Configuração](/pt-BR/guide/configuration) para todas as variáveis de ambiente e [Segurança e hardening](/pt-BR/guide/security) para segredos, política de rede e orientações de backup.
 
