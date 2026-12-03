@@ -71,11 +71,11 @@ export async function qpdfRotate(
  * in qpdf's error text.
  *
  * The `=`-joined flag form (`--encrypt --user-password=...`) also avoids this, but
- * only on qpdf 11.7 and newer. The arm64 image (Debian bookworm) carries 11.3, which
- * rejects it outright; the amd64 image is built on Ubuntu 24.04 and takes whatever
- * version that release packages, so it is not pinned to 11.3 and is not verified here. Job JSON is accepted by both (verified against 11.3.0 and 12.1.0) and
- * has the side benefit of keeping the passwords out of /proc/<pid>/cmdline, which
- * the note above asks for.
+ * only on qpdf 11.7 and newer. Both images now run on Ubuntu 24.04 (qpdf 11.9), but
+ * the arm64 image carried Debian bookworm's 11.3 until that move, which rejects the
+ * flag form outright, and a self-hosted or dev install can still be on 11.3. Job JSON
+ * is accepted by both (verified against 11.3.0 and 12.1.0) and has the side benefit
+ * of keeping the passwords out of /proc/<pid>/cmdline, which the note above asks for.
  */
 export async function qpdfEncrypt(
   inputPath: string,

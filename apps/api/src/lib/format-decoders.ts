@@ -1043,8 +1043,8 @@ async function decodePsd(buffer: Buffer, options: DecodeSafetyOptions): Promise<
 }
 
 /**
- * Decode TGA to PNG. ImageMagick 6.9.11 (Debian bookworm, the arm64 image)
- * keeps a bottom-left TGA's rows as stored and only reports the origin as
+ * Decode TGA to PNG. ImageMagick 6.9.11 (Debian bookworm, which the arm64 image
+ * ran on before it moved to Ubuntu 24.04) keeps a bottom-left TGA's rows as stored and only reports the origin as
  * orientation, so without -auto-orient the PNG comes out upside down (#4400).
  * Newer versions flip while reading and report TopLeft, making it a no-op.
  */

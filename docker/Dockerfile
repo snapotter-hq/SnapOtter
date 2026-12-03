@@ -31,10 +31,11 @@ RUN go mod download all && go mod verify && \
 # packages.redis.io build killed redis-server AND redis-cli on 16 KiB hosts
 # (Asahi Linux, some Apple-silicon VMs) and 64 KiB hosts (aarch64 RHEL), hanging
 # the container in the redis-ready probe (#734). The official images are no help
-# either: redis:8-bookworm is frozen on 8.4.0, and redis:8-trixie needs glibc
-# 2.38 against this base's 2.36. Page flags follow Debian's jemalloc rules, the
-# same ones docker-library/redis copies: 4 KiB on x86, which is always 4 KiB
-# paged, and 64 KiB elsewhere so one arm64 binary covers 4/16/64 KiB kernels.
+# either: redis:8-bookworm is frozen on 8.4.0, and redis:8-trixie needed glibc
+# 2.38 back when the arm64 runtime was Debian 12 (2.36). Page flags follow
+# Debian's jemalloc rules, the same ones docker-library/redis copies: 4 KiB on
+# x86, which is always 4 KiB paged, and 64 KiB elsewhere so one arm64 binary
+# covers 4/16/64 KiB kernels.
 # Tarball pinned and checksum-verified against the upstream release asset.
 # Deliberately no --platform=$BUILDPLATFORM, unlike the frontend builder above:
 # these binaries ship inside the runtime image, so they must be built for
@@ -233,9 +234,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # libde265 is the HEVC decoder libheif hands every .heic and .heif upload to, so
 # attacker-controlled bitstreams reach it directly through heif-dec (decodeHeic in
-# apps/api/src/lib/heic-converter.ts). Debian 12 ships 1.0.11, which the tracker
-# marks vulnerable to twelve unfixed advisories, mostly heap overflows, and
-# trixie's 1.0.15 is still vulnerable to most of them. Upstream cleared them in
+# apps/api/src/lib/heic-converter.ts). Debian 12's 1.0.11 is marked vulnerable
+# to twelve unfixed advisories, mostly heap overflows, and the 1.0.15 line that
+# trixie and Ubuntu 24.04 (the runtime base on both arches) package is still
+# marked vulnerable to most of them in Debian's tracker. Upstream cleared them in
 # the 1.1.x line, so build that from source into the same prefix as libheif and
 # let LD_LIBRARY_PATH shadow the distro copy. Built BEFORE libheif so libheif
 # links this one rather than the distro headers.
@@ -284,7 +286,8 @@ RUN curl --fail --location --silent --show-error --retry 3 \
 # five unfixed advisories with no backport planned: CVE-2026-20884,
 # CVE-2026-24450 and CVE-2026-24660 (arbitrary code execution, CVSS 9.8) plus
 # CVE-2026-20889 and CVE-2026-21413. Trixie's 0.21.4 is still marked vulnerable,
-# so a base bump would not clear them; upstream fixed the set in 0.22.1.
+# so a base bump would not clear them, and Ubuntu 24.04 (the runtime base on
+# both arches) packages the 0.21 line too; upstream fixed the set in 0.22.1.
 # dcraw_emu is the first-choice decoder for user-supplied camera RAW uploads
 # (decodeRaw in apps/api/src/lib/format-decoders.ts), which puts attacker bytes
 # straight into LibRaw, so both architectures build the fixed line from source
@@ -326,7 +329,7 @@ FROM ubuntu:24.04@sha256:786a8b558f7be160c6c8c4a54f9a57274f3b4fb1491cf65146521ae
 # production drivers (e.g. 570.x / CUDA 12.8). Keep this at 12.6.x.
 FROM nvidia/cuda:12.6.3-cudnn-runtime-ubuntu24.04@sha256:8aef630a54bc5c5146ae5ce68e6af5caa3df0fb690bb91544175c91f307e4356 AS base-linux-amd64
 
-# Node.js donor: provides Node binaries for the CUDA amd64 image without
+# Node.js donor: provides Node binaries for both Ubuntu runtime images without
 # relying on NodeSource apt repos or Ubuntu mirrors (which are flaky on CI).
 FROM node:22.23.4-bookworm@sha256:7702d8aa4d5910871692af4480eb3ba86f23047a6417a44d857d06c95d060d3f AS node-bins
 
@@ -353,8 +356,9 @@ ENV SNAPOTTER_OFFICIAL_CONTAINER=${SNAPOTTER_OFFICIAL_CONTAINER}
 # browser installation so pnpm is not part of the production runtime surface.
 ENV COREPACK_HOME=/usr/local/share/corepack
 
-# Install Node.js on amd64 by copying from the official node image.
-# This avoids flaky Ubuntu/NodeSource apt mirrors that frequently fail on CI.
+# Install Node.js by copying it from the official node image. Both arches run on
+# a base with no Node (CUDA Ubuntu on amd64, plain Ubuntu on arm64), and this
+# avoids flaky Ubuntu/NodeSource apt mirrors that frequently fail on CI.
 COPY --from=node-bins /usr/local/bin/node /usr/local/bin/
 COPY --from=node-bins /usr/local/lib/node_modules /usr/local/lib/node_modules
 RUN ln -sf ../lib/node_modules/corepack/dist/corepack.js /usr/local/bin/corepack && \

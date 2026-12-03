@@ -1,7 +1,7 @@
 /**
  * #4400: TGA stores an origin bit, and sample.tga is bottom-left (rows run
- * from the bottom up). ImageMagick 6.9.11 (Debian bookworm, the arm64 image)
- * leaves the rows as stored and only reports orientation=BottomLeft, so
+ * from the bottom up). ImageMagick 6.9.11 (Debian bookworm, the arm64 image's
+ * base until it moved to Ubuntu 24.04) leaves the rows as stored and only reports orientation=BottomLeft, so
  * writing straight to PNG came out upside down. ImageMagick 6.9.12 and 7 flip
  * the rows while reading and report TopLeft, so they never showed the bug.
  * The decoder now asks ImageMagick to apply the orientation (-auto-orient),

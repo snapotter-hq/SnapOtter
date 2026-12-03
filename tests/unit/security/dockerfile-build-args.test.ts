@@ -55,6 +55,21 @@ describe("Dockerfile build args", () => {
     }
   });
 
+  it("runs both runtime arches, and the libraries copied into them, on Ubuntu 24.04", () => {
+    // arm64 on Debian 12 was the sole source of every unfixed HIGH the release
+    // gate allowed (IMG-20260726-005, #4279). A builder stage on bookworm is
+    // fine; a runtime or ABI-matched library base going back to Debian is not.
+    const fromLine = (stage: string) =>
+      dockerfile.split(/\r?\n/).find((line) => new RegExp(`\\sAS\\s+${stage}$`).test(line)) ?? "";
+    for (const stage of ["base-linux-arm64", "libheif-base-arm64", "libheif-base-amd64"]) {
+      expect(fromLine(stage), stage).toMatch(/^FROM ubuntu:24\.04@sha256:[a-f0-9]{64} AS /);
+    }
+    expect(fromLine("base-linux-amd64")).toMatch(/^FROM nvidia\/cuda:[^ ]+-ubuntu24\.04@sha256:/);
+    // Neither base has Node, so the production stage must copy it in for both.
+    const production = stageBody("production");
+    expect(production).toContain("COPY --from=node-bins /usr/local/bin/node /usr/local/bin/");
+  });
+
   it("builds every Node stage on the patched 22.23.4 release (CVE-2026-111497)", () => {
     for (const [name, source] of [
       ["Dockerfile", dockerfile],
@@ -145,8 +160,8 @@ describe("Dockerfile build args", () => {
       expect(source, `${name} must pin libheif bytes`).toContain(
         "d0c02b4b0e978f34a1974b6f3eea7975a537bf7a9195ffeea38e7242ff316fdd",
       );
-      // libde265 is built from source too: Debian 12's 1.0.11 is the decoder a
-      // .heic upload actually reaches, and it carries twelve unfixed advisories.
+      // libde265 is built from source too: it is the decoder a .heic upload
+      // actually reaches, and the distro 1.0.x lines carry unfixed advisories.
       expect(source, `${name} must pin libde265 bytes`).toContain(
         "554228bd17788c99a7e63b37ab5634722190e6e2bf60c1dcb01cef328e133905",
       );
@@ -175,9 +190,10 @@ describe("Dockerfile build args", () => {
   });
 
   it("decodes camera RAW with the source-built LibRaw, never the distro package", () => {
-    // Debian 12's libraw 0.20.2 carries unfixed arbitrary-code-execution CVEs
-    // and dcraw_emu runs on user-supplied uploads, so the distro package must
-    // not be installed and /usr/local/bin must win the PATH lookup.
+    // The distro libraw (0.20 on Debian 12, 0.21 on Ubuntu 24.04) predates the
+    // upstream fix for arbitrary-code-execution CVEs and dcraw_emu runs on
+    // user-supplied uploads, so the distro package must not be installed and
+    // /usr/local/bin must win the PATH lookup.
     expect(stageBody("libraw-builder")).toContain("LibRaw-${LIBRAW_VERSION}.tar.gz");
 
     const production = stageBody("production");
