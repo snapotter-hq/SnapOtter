@@ -95,7 +95,7 @@ Usa il file di produzione mantenuto e testato a ogni release, invece di copiare 
 ```bash
 install -d -m 700 snapotter && cd snapotter
 curl --proto '=https' --tlsv1.2 -fsSLo docker-compose.yml \
-  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.4.0/docker/docker-compose.yml
+  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.3.0/docker/docker-compose.yml
 
 # Keep generated service credentials out of shell history and world-readable files.
 umask 077
@@ -110,7 +110,7 @@ docker compose -f docker-compose.yml up -d --no-build
 
 Apri [http://localhost:1349](http://localhost:1349) e accedi con `admin` / `admin`.
 
-Il [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) di riferimento include tutti e quattro i volumi di runtime, health check, limiti di risorse, configurazione Redis durevole, immagini di database/cache fissate e l'attuale hardening dei container. Cambia subito la password predefinita dell'amministratore dopo il primo accesso. Per una distribuzione riproducibile, fissa l'immagine dell'applicazione SnapOtter al tag o al digest della release che hai verificato, invece di seguire `latest`.
+Il [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) di riferimento include tutti e quattro i volumi di runtime, health check, limiti di risorse, configurazione Redis durevole, immagini di database/cache fissate e l'attuale hardening dei container. Cambia subito la password predefinita dell'amministratore dopo il primo accesso. Per una distribuzione riproducibile, fissa l'immagine dell'applicazione SnapOtter al tag o al digest della release che hai verificato, invece di seguire `latest`.
 
 Consulta [Configurazione](/it/guide/configuration) per tutte le variabili d'ambiente e [Sicurezza e hardening](/it/guide/security) per segreti, criteri di rete e indicazioni sui backup.
 

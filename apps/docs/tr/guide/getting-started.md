@@ -95,7 +95,7 @@ Bu sayfadaki kısaltılmış bir Compose örneğini kopyalamak yerine, her sür�
 ```bash
 install -d -m 700 snapotter && cd snapotter
 curl --proto '=https' --tlsv1.2 -fsSLo docker-compose.yml \
-  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.4.0/docker/docker-compose.yml
+  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.3.0/docker/docker-compose.yml
 
 # Keep generated service credentials out of shell history and world-readable files.
 umask 077
@@ -110,7 +110,7 @@ docker compose -f docker-compose.yml up -d --no-build
 
 [http://localhost:1349](http://localhost:1349) adresini açın ve `admin` / `admin` ile giriş yapın.
 
-Kanonik [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) dosyası dört çalışma zamanı birimini, sağlık kontrollerini, kaynak sınırlarını, kalıcı Redis yapılandırmasını, sabitlenmiş veritabanı/önbellek imajlarını ve güncel kapsayıcı sıkılaştırmasını içerir. İlk girişten hemen sonra varsayılan yönetici parolasını değiştirin. Tekrarlanabilir bir dağıtım için `latest` etiketini izlemek yerine, doğruladığınız sürüm etiketine veya digest değerine SnapOtter uygulama imajını sabitleyin.
+Kanonik [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) dosyası dört çalışma zamanı birimini, sağlık kontrollerini, kaynak sınırlarını, kalıcı Redis yapılandırmasını, sabitlenmiş veritabanı/önbellek imajlarını ve güncel kapsayıcı sıkılaştırmasını içerir. İlk girişten hemen sonra varsayılan yönetici parolasını değiştirin. Tekrarlanabilir bir dağıtım için `latest` etiketini izlemek yerine, doğruladığınız sürüm etiketine veya digest değerine SnapOtter uygulama imajını sabitleyin.
 
 Tüm ortam değişkenleri için [Yapılandırma](/tr/guide/configuration), gizli bilgiler, ağ politikası ve yedekleme önerileri için [Güvenlik ve Sıkılaştırma](/tr/guide/security) sayfasına bakın.
 

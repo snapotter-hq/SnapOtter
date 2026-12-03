@@ -95,7 +95,7 @@ Utilisez le fichier de production maintenu et testé à chaque version plutôt q
 ```bash
 install -d -m 700 snapotter && cd snapotter
 curl --proto '=https' --tlsv1.2 -fsSLo docker-compose.yml \
-  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.4.0/docker/docker-compose.yml
+  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.3.0/docker/docker-compose.yml
 
 # Keep generated service credentials out of shell history and world-readable files.
 umask 077
@@ -110,7 +110,7 @@ docker compose -f docker-compose.yml up -d --no-build
 
 Ouvrez [http://localhost:1349](http://localhost:1349) et connectez-vous avec `admin` / `admin`.
 
-Le [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) de référence inclut les quatre volumes d'exécution, les contrôles de santé, les limites de ressources, une configuration Redis durable, des images de base de données et de cache épinglées, ainsi que le durcissement actuel des conteneurs. Changez le mot de passe administrateur par défaut dès la première connexion. Pour un déploiement reproductible, épinglez l'image de l'application SnapOtter sur le tag de version ou le digest que vous avez vérifié, au lieu de suivre `latest`.
+Le [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) de référence inclut les quatre volumes d'exécution, les contrôles de santé, les limites de ressources, une configuration Redis durable, des images de base de données et de cache épinglées, ainsi que le durcissement actuel des conteneurs. Changez le mot de passe administrateur par défaut dès la première connexion. Pour un déploiement reproductible, épinglez l'image de l'application SnapOtter sur le tag de version ou le digest que vous avez vérifié, au lieu de suivre `latest`.
 
 Consultez [Configuration](/fr/guide/configuration) pour toutes les variables d'environnement et [Sécurité et durcissement](/fr/guide/security) pour les secrets, la politique réseau et les conseils de sauvegarde.
 

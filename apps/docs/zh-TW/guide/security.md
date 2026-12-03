@@ -14,7 +14,7 @@ SnapOtter 完全在您自己的基礎設施上處理檔案。為了協助改進�
 
 ## 容器強化 {#container-hardening}
 
-標準的 [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) 與 [GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose-gpu.yml) Compose 檔案是唯一的依據。請勿將簡化的範例複製到正式環境，而應部署您驗證過的發行標籤中的檔案。
+標準的 [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) 與 [GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose-gpu.yml) Compose 檔案是唯一的依據。請勿將簡化的範例複製到正式環境，而應部署您驗證過的發行標籤中的檔案。
 
 兩種堆疊都套用下列控制措施：
 
@@ -242,7 +242,7 @@ sha256sum backup/snapotter-*.tar.gz > backup/SHA256SUMS
 下載發行主體清單，並驗證它是由發行工作流程所證明：
 
 ```bash
-gh attestation verify snapotter-v2.4.0-release-subjects.json \
+gh attestation verify snapotter-v2.3.0-release-subjects.json \
   --repo snapotter-hq/SnapOtter \
   --signer-workflow snapotter-hq/SnapOtter/.github/workflows/release.yml
 ```
@@ -253,13 +253,13 @@ gh attestation verify snapotter-v2.4.0-release-subjects.json \
 
 ```bash
 # Scan with Grype using the CycloneDX SBOM
-grype sbom:snapotter-v2.4.0-image-linux-amd64-sbom.cdx.json
+grype sbom:snapotter-v2.3.0-image-linux-amd64-sbom.cdx.json
 
 # Scan with Trivy using the SPDX SBOM
-trivy sbom snapotter-v2.4.0-image-linux-amd64-sbom.spdx.json
+trivy sbom snapotter-v2.3.0-image-linux-amd64-sbom.spdx.json
 
 # Scan the Docker image directly
-trivy image snapotter/snapotter:2.4.0
+trivy image snapotter/snapotter:2.3.0
 ```
 
 ::: info 
