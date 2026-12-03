@@ -17,6 +17,7 @@ import {
   isResizePercentageWithinLimit,
 } from "@/lib/dimension-limits";
 import { format } from "@/lib/format";
+import { needsServerPreview } from "@/lib/image-preview";
 import { useFileStore } from "@/stores/file-store";
 
 type ResizeTab = "presets" | "custom" | "scale" | "content-aware";
@@ -52,6 +53,37 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
   const [blurRadius, setBlurRadius] = useState(4);
   const [sobelThreshold, setSobelThreshold] = useState(2);
   const [squareMode, setSquareMode] = useState(false);
+
+  const { originalWidth, originalHeight } = currentEntry ?? {};
+  const storedWidth = originalWidth && originalWidth > 0 ? originalWidth : undefined;
+  const storedHeight = originalHeight && originalHeight > 0 ? originalHeight : undefined;
+  // Server previews can be scaled down, so only probe browser-native uploads.
+  const nativeImageUrl =
+    tab === "custom" &&
+    currentEntry &&
+    !needsServerPreview(currentEntry.file) &&
+    (storedWidth === undefined || storedHeight === undefined)
+      ? currentEntry.blobUrl
+      : null;
+  const [nativeSize, setNativeSize] = useState<{
+    url: string;
+    width: number;
+    height: number;
+  } | null>(null);
+  useEffect(() => {
+    if (!nativeImageUrl) return;
+    const image = new Image();
+    image.onload = () => {
+      const { naturalWidth, naturalHeight } = image;
+      if (naturalWidth > 0 && naturalHeight > 0) {
+        setNativeSize({ url: nativeImageUrl, width: naturalWidth, height: naturalHeight });
+      }
+    };
+    image.src = nativeImageUrl;
+    return () => {
+      image.onload = null;
+    };
+  }, [nativeImageUrl]);
 
   const initializedRef = useRef(false);
   useEffect(() => {
@@ -221,9 +253,9 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
   const percentageOverLimit =
     percentageValue !== undefined && !isResizePercentageWithinLimit(percentageValue);
 
-  const { originalWidth, originalHeight } = currentEntry ?? {};
-  const sourceWidth = originalWidth && originalWidth > 0 ? originalWidth : undefined;
-  const sourceHeight = originalHeight && originalHeight > 0 ? originalHeight : undefined;
+  const selectedNativeSize = nativeSize?.url === nativeImageUrl ? nativeSize : null;
+  const sourceWidth = storedWidth ?? selectedNativeSize?.width;
+  const sourceHeight = storedHeight ?? selectedNativeSize?.height;
   // Reuse the crop canvas's existing original-dimensions label in every locale.
   const originalSize =
     tab === "custom" && sourceWidth !== undefined && sourceHeight !== undefined

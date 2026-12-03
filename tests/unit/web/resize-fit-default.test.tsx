@@ -135,6 +135,40 @@ describe("Resize panel fit default (#4824)", () => {
 });
 
 describe("Resize original dimensions (#5448)", () => {
+  it.each([
+    ["photo.png", "image/png"],
+    ["photo.jpg", "image/jpeg"],
+    ["photo.webp", "image/webp"],
+  ])("reads the original dimensions for a native upload (%s)", (name, type) => {
+    let probe: NativeImageProbe | undefined;
+    class NativeImageProbe {
+      src = "";
+      naturalWidth = 640;
+      naturalHeight = 480;
+      onload: (() => void) | null = null;
+
+      constructor() {
+        probe = this;
+      }
+    }
+    vi.stubGlobal("Image", NativeImageProbe);
+    useFileStore.getState().setFiles([new File(["image"], name, { type })]);
+    const entry = useFileStore.getState().currentEntry;
+    expect(entry?.originalWidth).toBeNull();
+    expect(entry?.originalHeight).toBeNull();
+    open(<ResizeControls />);
+
+    expect(screen.getByLabelText(copy.widthPx)).toHaveAttribute("placeholder", copy.auto);
+    expect(probe?.src).toBe(entry?.blobUrl);
+    act(() => probe?.onload?.());
+
+    expect(screen.getByText("Original: 640 x 480 px")).toBeInTheDocument();
+    expect(screen.getByLabelText(copy.widthPx)).toHaveAttribute("placeholder", "640");
+    expect(screen.getByLabelText(copy.heightPx)).toHaveAttribute("placeholder", "480");
+    expect(screen.getByLabelText(copy.widthPx)).toHaveValue(null);
+    expect(screen.getByLabelText(copy.heightPx)).toHaveValue(null);
+  });
+
   it("shows the dimensions as hints, without setting the requested output size", () => {
     useFileStore.getState().updateEntry(0, { originalWidth: 4000, originalHeight: 3000 });
     const onChange = vi.fn();
