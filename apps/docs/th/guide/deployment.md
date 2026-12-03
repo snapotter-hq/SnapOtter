@@ -2,7 +2,7 @@
 description: "ติดตั้ง SnapOtter ในระบบจริงด้วย Docker ครอบคลุมความต้องการด้านฮาร์ดแวร์ การตั้งค่า GPU และการกำหนดค่า reverse proxy สำหรับ Nginx, Traefik และ Cloudflare"
 i18n_source_hash: bb8c7cb85f04
 i18n_provenance: human
-i18n_output_hash: 541fe7333545
+i18n_output_hash: 24903ff1faa4
 i18n_hash_version: 2
 ---
 

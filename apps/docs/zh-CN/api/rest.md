@@ -1,6 +1,6 @@
 ---
 description: "完整的 REST API 参考。工具端点、批处理、流水线、文件库、身份验证、团队以及管理操作。"
-i18n_output_hash: 09ca9d92dcd3
+i18n_output_hash: 4849ce5450c2
 i18n_source_hash: ea94702f55fb
 i18n_provenance: human
 i18n_hash_version: 2

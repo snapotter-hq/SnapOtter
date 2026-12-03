@@ -2,7 +2,7 @@
 description: "انشر SnapOtter في بيئة الإنتاج باستخدام Docker. متطلبات العتاد، وإعداد GPU، وإعدادات الوكيل العكسي لكل من Nginx وTraefik وCloudflare."
 i18n_source_hash: bb8c7cb85f04
 i18n_provenance: human
-i18n_output_hash: 52bc51251b85
+i18n_output_hash: 4524e5f2d12b
 i18n_hash_version: 2
 ---
 

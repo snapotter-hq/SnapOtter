@@ -2,7 +2,7 @@
 description: "使用 Docker 将 SnapOtter 部署到生产环境。包含硬件要求、GPU 设置，以及 Nginx、Traefik 和 Cloudflare 的反向代理配置。"
 i18n_source_hash: bb8c7cb85f04
 i18n_provenance: human
-i18n_output_hash: d16383ca4356
+i18n_output_hash: de9e2653300e
 i18n_hash_version: 2
 ---
 

@@ -2,7 +2,7 @@
 description: "Docker を使って SnapOtter を本番環境にデプロイします。ハードウェア要件、GPU のセットアップ、Nginx、Traefik、Cloudflare のリバースプロキシ設定を扱います。"
 i18n_source_hash: bb8c7cb85f04
 i18n_provenance: human
-i18n_output_hash: b83a233937e5
+i18n_output_hash: e00333da40b0
 i18n_hash_version: 2
 ---
 

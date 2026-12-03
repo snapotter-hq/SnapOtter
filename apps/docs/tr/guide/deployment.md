@@ -2,7 +2,7 @@
 description: "SnapOtter'ı Docker ile üretime dağıtın. Donanım gereksinimleri, GPU kurulumu ve Nginx, Traefik ile Cloudflare için ters proxy yapılandırmaları."
 i18n_source_hash: bb8c7cb85f04
 i18n_provenance: human
-i18n_output_hash: 8042bfd4497f
+i18n_output_hash: 68adfac5ddc4
 i18n_hash_version: 2
 ---
 

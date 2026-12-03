@@ -1,6 +1,6 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_output_hash: 2d6e71383fd7
+i18n_output_hash: 259206398c77
 i18n_source_hash: ea94702f55fb
 i18n_provenance: human
 i18n_hash_version: 2

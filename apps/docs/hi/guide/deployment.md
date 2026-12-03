@@ -2,7 +2,7 @@
 description: "SnapOtter को Docker के साथ प्रोडक्शन में डिप्लॉय करें। हार्डवेयर आवश्यकताएँ, GPU सेटअप, और Nginx, Traefik तथा Cloudflare के लिए रिवर्स प्रॉक्सी कॉन्फ़िग।"
 i18n_source_hash: bb8c7cb85f04
 i18n_provenance: human
-i18n_output_hash: 342b6d270988
+i18n_output_hash: e7fe281fd34e
 i18n_hash_version: 2
 ---
 

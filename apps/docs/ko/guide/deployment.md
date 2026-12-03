@@ -2,7 +2,7 @@
 description: "Docker로 SnapOtter를 프로덕션에 배포합니다. 하드웨어 요구 사항, GPU 설정, Nginx, Traefik, Cloudflare용 리버스 프록시 설정을 다룹니다."
 i18n_source_hash: bb8c7cb85f04
 i18n_provenance: human
-i18n_output_hash: efecf73626bb
+i18n_output_hash: 9c05fe60bbdc
 i18n_hash_version: 2
 ---
 

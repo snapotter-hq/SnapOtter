@@ -2,7 +2,7 @@
 description: "Déployez SnapOtter en production avec Docker. Configuration matérielle requise, configuration GPU et configurations de reverse proxy pour Nginx, Traefik et Cloudflare."
 i18n_source_hash: bb8c7cb85f04
 i18n_provenance: human
-i18n_output_hash: 5f99c1181faf
+i18n_output_hash: f684d857da8a
 i18n_hash_version: 2
 ---
 

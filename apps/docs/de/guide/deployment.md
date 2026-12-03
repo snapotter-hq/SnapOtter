@@ -2,7 +2,7 @@
 description: "SnapOtter in der Produktion mit Docker bereitstellen. Hardwareanforderungen, GPU-Einrichtung und Reverse-Proxy-Konfigurationen für Nginx, Traefik und Cloudflare."
 i18n_source_hash: bb8c7cb85f04
 i18n_provenance: human
-i18n_output_hash: 32490615afea
+i18n_output_hash: 540424e821f0
 i18n_hash_version: 2
 ---
 

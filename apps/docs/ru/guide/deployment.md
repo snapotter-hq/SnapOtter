@@ -2,7 +2,7 @@
 description: "Развёртывание SnapOtter в продакшене с Docker. Требования к оборудованию, настройка GPU и конфигурации обратного прокси для Nginx, Traefik и Cloudflare."
 i18n_source_hash: bb8c7cb85f04
 i18n_provenance: human
-i18n_output_hash: de06c152dfb1
+i18n_output_hash: 473fec0fce3e
 i18n_hash_version: 2
 ---
 

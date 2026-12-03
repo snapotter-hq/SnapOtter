@@ -2,7 +2,7 @@
 description: "Deploy SnapOtter ke produksi dengan Docker. Kebutuhan perangkat keras, pengaturan GPU, dan konfigurasi reverse proxy untuk Nginx, Traefik, dan Cloudflare."
 i18n_source_hash: bb8c7cb85f04
 i18n_provenance: human
-i18n_output_hash: 2170172db731
+i18n_output_hash: 5adf53b84a07
 i18n_hash_version: 2
 ---
 

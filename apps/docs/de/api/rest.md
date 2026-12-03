@@ -1,6 +1,6 @@
 ---
 description: "Vollständige REST-API-Referenz. Tool-Endpunkte, Stapelverarbeitung, Pipelines, Dateibibliothek, Authentifizierung, Teams und Admin-Operationen."
-i18n_output_hash: 7c80febe99e1
+i18n_output_hash: 4458e4d8a12c
 i18n_source_hash: ea94702f55fb
 i18n_provenance: human
 i18n_hash_version: 2

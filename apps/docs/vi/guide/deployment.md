@@ -2,7 +2,7 @@
 description: "Triển khai SnapOtter lên môi trường production bằng Docker. Yêu cầu phần cứng, thiết lập GPU và cấu hình reverse proxy cho Nginx, Traefik và Cloudflare."
 i18n_source_hash: bb8c7cb85f04
 i18n_provenance: human
-i18n_output_hash: 8334f478c397
+i18n_output_hash: 17ed9a8f7261
 i18n_hash_version: 2
 ---
 

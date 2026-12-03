@@ -2,7 +2,7 @@
 description: "Implementeer SnapOtter in productie met Docker. Hardwarevereisten, GPU-installatie en reverse proxy-configuraties voor Nginx, Traefik en Cloudflare."
 i18n_source_hash: bb8c7cb85f04
 i18n_provenance: human
-i18n_output_hash: 920006c3c92b
+i18n_output_hash: 08bca2677252
 i18n_hash_version: 2
 ---
 
