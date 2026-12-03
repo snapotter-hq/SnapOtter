@@ -95,7 +95,7 @@ Podman에서 SELinux를 사용한다면 [Podman과 SELinux](/ko/guide/deployment
 ```bash
 install -d -m 700 snapotter && cd snapotter
 curl --proto '=https' --tlsv1.2 -fsSLo docker-compose.yml \
-  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.3.0/docker/docker-compose.yml
+  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.4.0/docker/docker-compose.yml
 
 # Keep generated service credentials out of shell history and world-readable files.
 umask 077
@@ -110,7 +110,7 @@ docker compose -f docker-compose.yml up -d --no-build
 
 [http://localhost:1349](http://localhost:1349)에 접속한 뒤 `admin` / `admin`(으)로 로그인합니다.
 
-표준 [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml)에는 런타임 볼륨 네 개 전부, 상태 확인, 리소스 제한, 내구성 있는 Redis 구성, 고정된 데이터베이스/캐시 이미지, 현재의 컨테이너 보안 강화 설정이 들어 있습니다. 첫 로그인 직후 기본 관리자 비밀번호를 변경하세요. 재현 가능한 배포를 위해 `latest`를 따르는 대신 SnapOtter 애플리케이션 이미지를 확인한 릴리스 태그나 다이제스트로 고정하세요.
+표준 [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml)에는 런타임 볼륨 네 개 전부, 상태 확인, 리소스 제한, 내구성 있는 Redis 구성, 고정된 데이터베이스/캐시 이미지, 현재의 컨테이너 보안 강화 설정이 들어 있습니다. 첫 로그인 직후 기본 관리자 비밀번호를 변경하세요. 재현 가능한 배포를 위해 `latest`를 따르는 대신 SnapOtter 애플리케이션 이미지를 확인한 릴리스 태그나 다이제스트로 고정하세요.
 
 모든 환경 변수는 [구성](/ko/guide/configuration)을, 시크릿, 네트워크 정책, 백업 안내는 [보안 및 강화](/ko/guide/security)를 참고하세요.
 

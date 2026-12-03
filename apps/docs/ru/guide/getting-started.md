@@ -95,7 +95,7 @@ volumes:
 ```bash
 install -d -m 700 snapotter && cd snapotter
 curl --proto '=https' --tlsv1.2 -fsSLo docker-compose.yml \
-  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.3.0/docker/docker-compose.yml
+  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.4.0/docker/docker-compose.yml
 
 # Keep generated service credentials out of shell history and world-readable files.
 umask 077
@@ -110,7 +110,7 @@ docker compose -f docker-compose.yml up -d --no-build
 
 Откройте [http://localhost:1349](http://localhost:1349) и войдите с данными `admin` / `admin`.
 
-Стандартный [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) включает все четыре тома среды выполнения, проверки состояния, ограничения ресурсов, устойчивую конфигурацию Redis, зафиксированные образы базы данных и кэша и актуальное усиление защиты контейнеров. Сразу после первого входа смените пароль администратора по умолчанию. Для воспроизводимого развёртывания закрепите образ приложения SnapOtter на проверенном вами теге выпуска или дайджесте, а не следуйте за `latest`.
+Стандартный [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) включает все четыре тома среды выполнения, проверки состояния, ограничения ресурсов, устойчивую конфигурацию Redis, зафиксированные образы базы данных и кэша и актуальное усиление защиты контейнеров. Сразу после первого входа смените пароль администратора по умолчанию. Для воспроизводимого развёртывания закрепите образ приложения SnapOtter на проверенном вами теге выпуска или дайджесте, а не следуйте за `latest`.
 
 Все переменные окружения описаны в разделе [Конфигурация](/ru/guide/configuration), а рекомендации по секретам, сетевой политике и резервному копированию в разделе [Безопасность и усиление защиты](/ru/guide/security).
 

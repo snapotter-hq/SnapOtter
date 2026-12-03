@@ -95,7 +95,7 @@ volumes:
 ```bash
 install -d -m 700 snapotter && cd snapotter
 curl --proto '=https' --tlsv1.2 -fsSLo docker-compose.yml \
-  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.3.0/docker/docker-compose.yml
+  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.4.0/docker/docker-compose.yml
 
 # Keep generated service credentials out of shell history and world-readable files.
 umask 077
@@ -110,7 +110,7 @@ docker compose -f docker-compose.yml up -d --no-build
 
 افتح [http://localhost:1349](http://localhost:1349) وسجّل الدخول باستخدام `admin` / `admin`.
 
-يتضمن [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) المعتمد جميع وحدات التخزين الأربع الخاصة بالتشغيل، وفحوص السلامة، وحدود الموارد، وإعداد Redis الدائم، وصور قاعدة البيانات/الذاكرة المؤقتة المثبَّتة، وتحصين الحاوية الحالي. غيّر كلمة مرور المسؤول الافتراضية فور تسجيل الدخول الأول. للحصول على نشر قابل لإعادة الإنتاج، ثبّت صورة تطبيق SnapOtter على وسم الإصدار أو digest الذي تحققت منه بدلاً من اتباع `latest`.
+يتضمن [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) المعتمد جميع وحدات التخزين الأربع الخاصة بالتشغيل، وفحوص السلامة، وحدود الموارد، وإعداد Redis الدائم، وصور قاعدة البيانات/الذاكرة المؤقتة المثبَّتة، وتحصين الحاوية الحالي. غيّر كلمة مرور المسؤول الافتراضية فور تسجيل الدخول الأول. للحصول على نشر قابل لإعادة الإنتاج، ثبّت صورة تطبيق SnapOtter على وسم الإصدار أو digest الذي تحققت منه بدلاً من اتباع `latest`.
 
 راجع [الإعدادات](/ar/guide/configuration) لجميع متغيرات البيئة، و[الأمان والتحصين](/ar/guide/security) للأسرار وسياسة الشبكة وإرشادات النسخ الاحتياطي.
 

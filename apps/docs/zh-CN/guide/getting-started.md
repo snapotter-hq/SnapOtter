@@ -95,7 +95,7 @@ volumes:
 ```bash
 install -d -m 700 snapotter && cd snapotter
 curl --proto '=https' --tlsv1.2 -fsSLo docker-compose.yml \
-  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.3.0/docker/docker-compose.yml
+  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.4.0/docker/docker-compose.yml
 
 # Keep generated service credentials out of shell history and world-readable files.
 umask 077
@@ -110,7 +110,7 @@ docker compose -f docker-compose.yml up -d --no-build
 
 打开 [http://localhost:1349](http://localhost:1349)，使用 `admin` / `admin` 登录。
 
-标准的 [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) 包含全部四个运行时卷、健康检查、资源限制、持久化的 Redis 配置、固定版本的数据库/缓存镜像以及当前的容器加固。首次登录后请立即修改默认管理员密码。为了获得可复现的部署，请将 SnapOtter 应用镜像固定到你验证过的发布标签或摘要，而不要跟随 `latest`。
+标准的 [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) 包含全部四个运行时卷、健康检查、资源限制、持久化的 Redis 配置、固定版本的数据库/缓存镜像以及当前的容器加固。首次登录后请立即修改默认管理员密码。为了获得可复现的部署，请将 SnapOtter 应用镜像固定到你验证过的发布标签或摘要，而不要跟随 `latest`。
 
 所有环境变量请参阅[配置](/zh-CN/guide/configuration)，密钥、网络策略和备份指南请参阅[安全与加固](/zh-CN/guide/security)。
 
