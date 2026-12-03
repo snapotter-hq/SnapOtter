@@ -14,7 +14,7 @@ Container एक समर्पित non-root उपयोगकर्ता (
 
 ## Container Hardening {#container-hardening}
 
-Canonical [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) और [GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose-gpu.yml) Compose फ़ाइलें ही सत्य का स्रोत हैं। संक्षिप्त उदाहरण को production में कॉपी न करें; उस release tag की फ़ाइल deploy करें जिसे आपने सत्यापित किया है।
+Canonical [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) और [GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose-gpu.yml) Compose फ़ाइलें ही सत्य का स्रोत हैं। संक्षिप्त उदाहरण को production में कॉपी न करें; उस release tag की फ़ाइल deploy करें जिसे आपने सत्यापित किया है।
 
 दोनों stacks ये नियंत्रण लागू करते हैं:
 
@@ -242,7 +242,7 @@ Application से पहले Redis को दोबारा शुरू क
 Release-subject manifest डाउनलोड करें और सत्यापित करें कि release workflow ने उसे attest किया था:
 
 ```bash
-gh attestation verify snapotter-v2.4.0-release-subjects.json \
+gh attestation verify snapotter-v2.3.0-release-subjects.json \
   --repo snapotter-hq/SnapOtter \
   --signer-workflow snapotter-hq/SnapOtter/.github/workflows/release.yml
 ```
@@ -253,13 +253,13 @@ Manifest `releaseTag`, `releaseCommit`, और `workflowTriggerCommit` को �
 
 ```bash
 # Scan with Grype using the CycloneDX SBOM
-grype sbom:snapotter-v2.4.0-image-linux-amd64-sbom.cdx.json
+grype sbom:snapotter-v2.3.0-image-linux-amd64-sbom.cdx.json
 
 # Scan with Trivy using the SPDX SBOM
-trivy sbom snapotter-v2.4.0-image-linux-amd64-sbom.spdx.json
+trivy sbom snapotter-v2.3.0-image-linux-amd64-sbom.spdx.json
 
 # Scan the Docker image directly
-trivy image snapotter/snapotter:2.4.0
+trivy image snapotter/snapotter:2.3.0
 ```
 
 ::: info 

@@ -95,7 +95,7 @@ SELinux が有効な Podman で使う場合は、[Podman と SELinux](/ja/guide/
 ```bash
 install -d -m 700 snapotter && cd snapotter
 curl --proto '=https' --tlsv1.2 -fsSLo docker-compose.yml \
-  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.4.0/docker/docker-compose.yml
+  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.3.0/docker/docker-compose.yml
 
 # Keep generated service credentials out of shell history and world-readable files.
 umask 077
@@ -110,7 +110,7 @@ docker compose -f docker-compose.yml up -d --no-build
 
 [http://localhost:1349](http://localhost:1349) を開き、`admin` / `admin` でサインインします。
 
-標準の [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) には、4 つのランタイムボリューム、ヘルスチェック、リソース制限、永続的な Redis 設定、固定されたデータベース/キャッシュイメージ、最新のコンテナハードニングがすべて含まれています。初回ログイン後すぐに、デフォルトの管理者パスワードを変更してください。再現性のあるデプロイにするには、`latest` に追従するのではなく、検証済みのリリースタグまたはダイジェストに SnapOtter アプリケーションイメージを固定してください。
+標準の [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) には、4 つのランタイムボリューム、ヘルスチェック、リソース制限、永続的な Redis 設定、固定されたデータベース/キャッシュイメージ、最新のコンテナハードニングがすべて含まれています。初回ログイン後すぐに、デフォルトの管理者パスワードを変更してください。再現性のあるデプロイにするには、`latest` に追従するのではなく、検証済みのリリースタグまたはダイジェストに SnapOtter アプリケーションイメージを固定してください。
 
 すべての環境変数は[設定](/ja/guide/configuration)を、シークレット、ネットワークポリシー、バックアップについては[セキュリティとハードニング](/ja/guide/security)を参照してください。
 

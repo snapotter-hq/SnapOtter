@@ -768,7 +768,7 @@ describe("OCR v3 bundle release workflow", () => {
       "steps",
       "timeout-minutes",
     ]);
-    expect(auditJob["runs-on"]).toBe("ubuntu-latest");
+    expect(auditJob["runs-on"]).toBe("ubuntu-24.04");
     expect(auditJob.needs).toBe("validate-inputs");
     expect(auditJob.permissions).toEqual({ contents: "read" });
     expect(JSON.stringify(auditJob)).not.toContain("secrets.");
@@ -851,7 +851,7 @@ describe("OCR v3 bundle release workflow", () => {
       "steps",
       "timeout-minutes",
     ]);
-    expect(auditJob["runs-on"]).toBe("ubuntu-latest");
+    expect(auditJob["runs-on"]).toBe("ubuntu-24.04");
     expect(auditJob.needs).toBe("validate-inputs");
     expect(auditJob.permissions).toEqual({ contents: "read" });
     expect(JSON.stringify(auditJob)).not.toContain("secrets.");

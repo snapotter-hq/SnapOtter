@@ -14,7 +14,7 @@ SnapOtter는 파일을 전적으로 사용자의 인프라 안에서 처리합�
 
 ## 컨테이너 강화 {#container-hardening}
 
-표준 [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) 및 [GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose-gpu.yml) Compose 파일이 기준입니다. 축약된 예시를 프로덕션에 복사하지 말고, 확인한 릴리스 태그의 파일을 배포하세요.
+표준 [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) 및 [GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose-gpu.yml) Compose 파일이 기준입니다. 축약된 예시를 프로덕션에 복사하지 말고, 확인한 릴리스 태그의 파일을 배포하세요.
 
 두 스택 모두 다음 제어를 적용합니다.
 
@@ -242,7 +242,7 @@ SnapOtter 릴리스마다 다음 보안 산출물이 포함됩니다.
 릴리스 주체 매니페스트를 다운로드하고 릴리스 워크플로가 증명한 것인지 검증하세요.
 
 ```bash
-gh attestation verify snapotter-v2.4.0-release-subjects.json \
+gh attestation verify snapotter-v2.3.0-release-subjects.json \
   --repo snapotter-hq/SnapOtter \
   --signer-workflow snapotter-hq/SnapOtter/.github/workflows/release.yml
 ```
@@ -253,13 +253,13 @@ gh attestation verify snapotter-v2.4.0-release-subjects.json \
 
 ```bash
 # Scan with Grype using the CycloneDX SBOM
-grype sbom:snapotter-v2.4.0-image-linux-amd64-sbom.cdx.json
+grype sbom:snapotter-v2.3.0-image-linux-amd64-sbom.cdx.json
 
 # Scan with Trivy using the SPDX SBOM
-trivy sbom snapotter-v2.4.0-image-linux-amd64-sbom.spdx.json
+trivy sbom snapotter-v2.3.0-image-linux-amd64-sbom.spdx.json
 
 # Scan the Docker image directly
-trivy image snapotter/snapotter:2.4.0
+trivy image snapotter/snapotter:2.3.0
 ```
 
 ::: info 

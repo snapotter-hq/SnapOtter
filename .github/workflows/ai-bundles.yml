@@ -141,7 +141,7 @@ jobs:
     # skipping it.
     timeout-minutes: 10
     needs: validate-inputs
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -835,7 +835,7 @@ jobs:
     # a package PyPI no longer lists) instead of skipping it.
     timeout-minutes: 10
     needs: validate-inputs
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -868,7 +868,7 @@ jobs:
     concurrency:
       group: snapotter-hf-feature-bundles-publish
       cancel-in-progress: false
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:

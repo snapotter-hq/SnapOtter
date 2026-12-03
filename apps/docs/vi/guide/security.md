@@ -14,7 +14,7 @@ Container chạy dưới một người dùng không phải root chuyên dụng 
 
 ## Tăng cường bảo mật container {#container-hardening}
 
-Các tệp Compose chuẩn [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) và [GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose-gpu.yml) là nguồn tham chiếu chính thức. Đừng sao chép một ví dụ rút gọn vào production; hãy triển khai tệp từ tag bản phát hành mà bạn đã xác minh.
+Các tệp Compose chuẩn [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) và [GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose-gpu.yml) là nguồn tham chiếu chính thức. Đừng sao chép một ví dụ rút gọn vào production; hãy triển khai tệp từ tag bản phát hành mà bạn đã xác minh.
 
 Cả hai stack đều áp dụng các biện pháp kiểm soát sau:
 
@@ -242,7 +242,7 @@ Mỗi bản phát hành SnapOtter bao gồm các tài liệu bảo mật sau:
 Tải manifest chủ thể bản phát hành và xác minh rằng nó đã được workflow phát hành attest:
 
 ```bash
-gh attestation verify snapotter-v2.4.0-release-subjects.json \
+gh attestation verify snapotter-v2.3.0-release-subjects.json \
   --repo snapotter-hq/SnapOtter \
   --signer-workflow snapotter-hq/SnapOtter/.github/workflows/release.yml
 ```
@@ -253,13 +253,13 @@ Bạn cũng có thể quét trực tiếp một SBOM đã tải hoặc image:
 
 ```bash
 # Scan with Grype using the CycloneDX SBOM
-grype sbom:snapotter-v2.4.0-image-linux-amd64-sbom.cdx.json
+grype sbom:snapotter-v2.3.0-image-linux-amd64-sbom.cdx.json
 
 # Scan with Trivy using the SPDX SBOM
-trivy sbom snapotter-v2.4.0-image-linux-amd64-sbom.spdx.json
+trivy sbom snapotter-v2.3.0-image-linux-amd64-sbom.spdx.json
 
 # Scan the Docker image directly
-trivy image snapotter/snapotter:2.4.0
+trivy image snapotter/snapotter:2.3.0
 ```
 
 ::: info 

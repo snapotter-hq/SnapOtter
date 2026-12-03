@@ -95,7 +95,7 @@ Använd produktionsfilen som underhålls och testas för varje utgåva i ställe
 ```bash
 install -d -m 700 snapotter && cd snapotter
 curl --proto '=https' --tlsv1.2 -fsSLo docker-compose.yml \
-  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.4.0/docker/docker-compose.yml
+  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.3.0/docker/docker-compose.yml
 
 # Keep generated service credentials out of shell history and world-readable files.
 umask 077
@@ -110,7 +110,7 @@ docker compose -f docker-compose.yml up -d --no-build
 
 Öppna [http://localhost:1349](http://localhost:1349) och logga in med `admin` / `admin`.
 
-Den kanoniska [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) omfattar alla fyra körtidsvolymer, hälsokontroller, resursgränser, beständig Redis-konfiguration, låsta databas- och cache-avbilder samt den aktuella containerhärdningen. Byt standardlösenordet för administratören direkt efter första inloggningen. För en reproducerbar driftsättning, lås SnapOtter-appavbilden till den utgåvetagg eller det digest du har verifierat i stället för att följa `latest`.
+Den kanoniska [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) omfattar alla fyra körtidsvolymer, hälsokontroller, resursgränser, beständig Redis-konfiguration, låsta databas- och cache-avbilder samt den aktuella containerhärdningen. Byt standardlösenordet för administratören direkt efter första inloggningen. För en reproducerbar driftsättning, lås SnapOtter-appavbilden till den utgåvetagg eller det digest du har verifierat i stället för att följa `latest`.
 
 Se [Konfiguration](/sv/guide/configuration) för alla miljövariabler och [Säkerhet och härdning](/sv/guide/security) för hemligheter, nätverkspolicy och vägledning om säkerhetskopiering.
 
