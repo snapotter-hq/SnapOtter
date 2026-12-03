@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter'ı Docker ile üretime dağıtın. Donanım gereksinimleri, GPU kurulumu ve Nginx, Traefik ile Cloudflare için ters proxy yapılandırmaları."
-i18n_source_hash: b4fd8a101a4c
+i18n_source_hash: c282c11f0eee
 i18n_provenance: machine
-i18n_output_hash: 25ebccde8481
+i18n_output_hash: 8042bfd4497f
 i18n_hash_version: 2
 ---
 
@@ -764,6 +764,8 @@ SnapOtter, hataları yakalamaya ve özellikleri geliştirmeye yardımcı olmak i
 ### Analitiği devre dışı bırakma {#disabling-analytics}
 
 Çalışma zamanı devre dışı bırakma, tek tıklamalık bir yönetici anahtarıdır. Settings > System > Privacy bölümünü açın ve Anonymous Product Analytics seçeneğini kapatın. Tüm örnek için hemen durur, yeniden derleme gerekmez.
+
+Yeni bir örneği analitik zaten kapalı olarak başlatmak için, ilk açılıştan önce uygulama servisinde [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/tr/guide/configuration#env-snapotter-analytics-default) ayarlayın. Bu yalnızca başlangıç değerini belirler, dolayısıyla bir yönetici analitiği daha sonra açabilir.
 
 Hiçbir zaman analitik yayınlayamayacak bir imaj için, depoyu klonlayıp yeniden derleyerek derleme zamanı kalıcı kapatmayı ayarlayın:
 

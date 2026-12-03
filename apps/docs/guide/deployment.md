@@ -779,6 +779,8 @@ SnapOtter includes anonymous product analytics (tool usage patterns, error repor
 
 The runtime opt-out is a one-click admin toggle. Open Settings > System > Privacy and turn off Anonymous Product Analytics. It stops immediately for the whole instance, no rebuild required.
 
+To start a new instance with analytics already off, set [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/guide/configuration#env-snapotter-analytics-default) on the app service before its first boot. It only sets the starting value, so an admin can still turn analytics on later.
+
 For an image that can never emit analytics, set the build-time hard-off by cloning the repository and rebuilding:
 
 ```bash

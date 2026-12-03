@@ -1,8 +1,9 @@
 ---
 description: "เอกสารอ้างอิง REST API ฉบับสมบูรณ์ เอนด์พอยต์ของเครื่องมือ การประมวลผลแบบแบตช์ ไปป์ไลน์ คลังไฟล์ การยืนยันตัวตน ทีม และการดำเนินงานของผู้ดูแลระบบ"
-i18n_output_hash: 2809fe892ea3
-i18n_source_hash: e038e80db687
+i18n_output_hash: 482271d9cf10
+i18n_source_hash: b3d9f1deee71
 i18n_provenance: human
+i18n_hash_version: 2
 ---
 
 # เอกสารอ้างอิง REST API {#rest-api-reference}
@@ -142,7 +143,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 - `clientJobId` เป็นฟิลด์ฟอร์มที่ไม่บังคับสำหรับการเชื่อมโยงความคืบหน้าที่ผู้เรียกจัดเตรียมให้
 - `fileId` เป็นฟิลด์ฟอร์มที่ไม่บังคับซึ่งอ้างอิงถึงรายการในคลังไฟล์ที่มีอยู่ เมื่อมีค่านี้ ผลลัพธ์ที่ประมวลผลแล้วจะถูกบันทึกเป็นเวอร์ชันใหม่ และการตอบกลับจะรวม `savedFileId`
 - **เครื่องมือแบบเร็ว** โดยทั่วไปจะคืนค่า 200 JSON: `{"jobId":"...","downloadUrl":"/api/v1/download/<jobId>/<filename>","originalSize":1234,"processedSize":567}` ดึงไฟล์ที่ประมวลผลแล้วจาก `downloadUrl`
-- **เครื่องมือที่เข้าคิวใดๆ** สามารถคืนค่า 202 JSON ได้หากทำงานนานหรือเกินหน้าต่างการรอแบบซิงโครนัส: `{"jobId":"...","async":true}` เชื่อมต่อกับ SSE เพื่อรับความคืบหน้า แล้วดาวน์โหลดเมื่อเสร็จสมบูรณ์ (ดู [การติดตามความคืบหน้า](#progress-tracking))
+- **เครื่องมือที่เข้าคิวใดๆ** สามารถคืนค่า 202 JSON ได้หากทำงานนานหรือเกินหน้าต่างการรอแบบซิงโครนัส: `{"jobId":"...","async":true,"statusUrl":"/api/v1/jobs/<jobId>","progressUrl":"/api/v1/jobs/<jobId>/progress"}` เฮดเดอร์ `Location` มี `statusUrl` เดียวกัน เชื่อมต่อกับ SSE เพื่อรับความคืบหน้า หรือโพลล์ [สถานะงาน](#job-status) แล้วดาวน์โหลดเมื่อเสร็จสมบูรณ์ (ดู [การติดตามความคืบหน้า](#progress-tracking))
 - **แบตช์** เส้นทางจะคืนค่าไฟล์บีบอัด ZIP แบบสตรีมโดยตรง (พร้อมส่วนหัว `X-Job-Id`) สำหรับเครื่องมือที่ลงทะเบียนใน generic batch registry
 
 ## เอกสารอ้างอิงเครื่องมือ {#tools-reference}
@@ -155,7 +156,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 
 แต่ละพรีเซ็ตล็อกรูปแบบเอาต์พุตและมอบหมายให้เครื่องมือฐาน เช่น `convert`, `convert-video`, `extract-audio`, `convert-audio`, `image-to-pdf`, `pdf-to-image`, `svg-to-raster` หรือ `convert-spreadsheet` ดู [พรีเซ็ตการแปลง](/th/tools/conversion-presets) สำหรับตารางเส้นทางฉบับสมบูรณ์และการตั้งค่าที่ไม่บังคับ
 
-พรีเซ็ตการบีบอัดทำงานในแบบเดียวกัน `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb` และ `compress-image-to-500kb` รัน `compress` ส่วน `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb` และ `compress-pdf-to-2mb` รัน `compress-pdf` แต่ละพรีเซ็ตล็อก `mode` เป็น `targetSize` และล็อก `targetSizeKb` เป็นขนาดที่ระบุในชื่อ
+พรีเซ็ตการบีบอัดทำงานในแบบเดียวกัน `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb` และ `compress-image-to-500kb` รัน `compress` ส่วน `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb` และ `compress-pdf-to-2mb` รัน `compress-pdf` แต่ละพรีเซ็ตล็อก `mode` เป็น `targetSize` และล็อก `targetSizeKb` เป็นขนาดที่ระบุในชื่อ พาธ `compress-image-to-*kb` ทั้งห้าถูกเลิกใช้งานแล้วแต่ยังทำงานได้ ให้เรียก `compress` ด้วย `{"mode":"targetSize","targetSizeKb":N}` แทน
 
 ### พื้นฐาน {#essentials}
 

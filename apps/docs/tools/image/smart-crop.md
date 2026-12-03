@@ -23,7 +23,7 @@ Smart subject-aware, face-aware, or trim-based cropping. Uses Sharp's attention/
 | strategy | string | No | `"attention"` | Strategy for subject mode: `attention` or `entropy` |
 | width | integer | No | - | Target width in pixels |
 | height | integer | No | - | Target height in pixels |
-| padding | integer | No | `0` | Padding percentage around subject (0-50) |
+| padding | integer | No | `0` | Padding percentage around the subject (0-50). In `trim` mode it is the margin kept around the trimmed content, taken from the original pixels |
 | facePreset | string | No | `"head-shoulders"` | Face framing preset: `closeup`, `head-shoulders`, `upper-body`, `half-body` |
 | sensitivity | number | No | `0.5` | Face detection sensitivity (0-1) |
 | threshold | integer | No | `30` | Trim mode threshold for background detection (0-255) |

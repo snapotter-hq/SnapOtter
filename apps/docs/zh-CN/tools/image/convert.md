@@ -1,8 +1,9 @@
 ---
 description: "在各种格式之间转换图片，包括 AVIF、JXL 和 HEIC 等现代格式。"
-i18n_source_hash: 2639f333073f
+i18n_source_hash: efed8299847c
 i18n_provenance: human
-i18n_output_hash: 238017f07183
+i18n_output_hash: e1089f935c2a
+i18n_hash_version: 2
 ---
 
 # 转换图片 {#convert}
@@ -77,6 +78,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/convert \
 ## 注意事项 {#notes}
 
 - 输出文件名的扩展名会自动更新以匹配目标格式。
+- 当目标格式为 GIF、WebP 或 AVIF 时，动画 GIF 或 WebP 会保留所有帧。动画 AVIF 使用 FFmpeg 编码。其他目标格式只取第一帧。
+- 当目标格式为 TIFF 时，多页 TIFF 会保留所有页面。
 - SVG 输入在转换前会以 300 DPI 光栅化。
 - PSD 转换需要在服务器上安装 ImageMagick。
 - BMP、EPS、ICO、JP2、JXL、PPM、QOI 和 TGA 使用专门的 CLI 编码器，并绕过 Sharp 处理。

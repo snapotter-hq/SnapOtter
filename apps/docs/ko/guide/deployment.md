@@ -1,8 +1,8 @@
 ---
 description: "Docker로 SnapOtter를 프로덕션에 배포합니다. 하드웨어 요구 사항, GPU 설정, Nginx, Traefik, Cloudflare용 리버스 프록시 설정을 다룹니다."
-i18n_source_hash: b4fd8a101a4c
+i18n_source_hash: c282c11f0eee
 i18n_provenance: machine
-i18n_output_hash: f210a54684e4
+i18n_output_hash: efecf73626bb
 i18n_hash_version: 2
 ---
 
@@ -764,6 +764,8 @@ SnapOtter에는 버그를 찾고 기능을 개선하는 데 도움이 되는 익
 ### 분석 끄기 {#disabling-analytics}
 
 런타임 옵트아웃은 관리자가 한 번 클릭하는 토글입니다. Settings > System > Privacy를 열고 Anonymous Product Analytics를 끄세요. 인스턴스 전체에서 즉시 중단되며 다시 빌드할 필요가 없습니다.
+
+새 인스턴스를 분석이 이미 꺼진 상태로 시작하려면 첫 부팅 전에 앱 서비스에 [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/ko/guide/configuration#env-snapotter-analytics-default)를 설정하세요. 시작값만 정하므로 관리자가 나중에 분석을 다시 켤 수 있습니다.
 
 분석을 절대 내보낼 수 없는 이미지가 필요하다면 저장소를 클론해 다시 빌드하면서 빌드 시점의 완전 비활성화를 설정하세요.
 

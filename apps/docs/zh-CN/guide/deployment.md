@@ -1,8 +1,8 @@
 ---
 description: "使用 Docker 将 SnapOtter 部署到生产环境。包含硬件要求、GPU 设置，以及 Nginx、Traefik 和 Cloudflare 的反向代理配置。"
-i18n_source_hash: b4fd8a101a4c
+i18n_source_hash: c282c11f0eee
 i18n_provenance: machine
-i18n_output_hash: c02b4b0b3721
+i18n_output_hash: d16383ca4356
 i18n_hash_version: 2
 ---
 
@@ -781,6 +781,8 @@ SnapOtter 包含匿名的产品分析（工具使用模式、错误报告），�
 ### 禁用分析 {#disabling-analytics}
 
 运行时的退出方式是管理员的一键开关。打开 设置 > 系统 > 隐私，关闭“匿名产品分析”。它会立即对整个实例生效，无需重新构建。
+
+若要让新实例在首次启动时就关闭分析，请在首次启动前于应用服务上设置 [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/zh-CN/guide/configuration#env-snapotter-analytics-default)。它只设置初始值，因此管理员之后仍可重新开启分析。
 
 如果需要一个永远不会发出分析数据的镜像，请克隆仓库并重新构建，设置构建时的硬关闭：
 

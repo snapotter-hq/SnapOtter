@@ -1,8 +1,9 @@
 ---
 description: "İnce ayrıntıyı korurken Real-ESRGAN AI süper çözünürlüğü ile görüntüleri 2x'ten 4x'e büyütün."
-i18n_source_hash: 150032e99476
+i18n_source_hash: 71606aceeb50
 i18n_provenance: human
-i18n_output_hash: feb5dce7f857
+i18n_output_hash: b153db9e20b9
+i18n_hash_version: 2
 ---
 
 # Görüntü Büyütme {#image-upscaling}
@@ -78,6 +79,7 @@ data: {"phase":"processing","stage":"Upscaling...","percent":60}
 
 - `upscale-enhance` model paketinin kurulmuş olmasını gerektirir (5-6 GB).
 - Mevcut olduğunda Real-ESRGAN kullanır; AI modeli kullanılamıyorsa Lanczos interpolasyonuna geri döner.
+- GPU'suz bir ana makinede, [`MAX_CPU_UPSCALE_MP`](/tr/guide/configuration#env-max-cpu-upscale-mp) değerinden (varsayılan 4 MP) büyük bir girdi önce Lanczos ile CPU sınırlarının izin verdiği en büyük boyuta küçültülür, ardından büyütülür. Sonuç bu durumda `inputResizedTo` (`{"width":...,"height":...}`) içerir. Küçültülmüş sonuç orijinalden büyük olmayacaksa istek bunun yerine reddedilir.
 - `faceEnhance` seçeneği, daha iyi yüz kalitesi için büyütme sırasında GFPGAN yüz onarımı uygular.
 - Tarayıcıda önizlenemeyen çıktı biçimleri (HEIC, JXL, TIFF) için ana çıktının yanında bir WebP önizlemesi oluşturulur.
 - HEIC/HEIF, RAW, TGA, PSD, EXR ve HDR giriş biçimlerini otomatik çözme yoluyla destekler.

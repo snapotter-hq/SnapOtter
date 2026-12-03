@@ -1,8 +1,8 @@
 ---
 description: "기본값과 함께 정리한 SnapOtter 환경 변수 전체 목록입니다. 인증, 스토리지, AI 모델, 분석 등을 설정합니다."
-i18n_source_hash: af900dd04b4a
+i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: 890cd22a9c87
+i18n_output_hash: 01aa20275ff4
 i18n_hash_version: 2
 ---
 
@@ -191,8 +191,8 @@ SnapOtter는 컨테이너 안의 `$PATH`에서 각 처리 바이너리를 찾으
 
 | 변수 | 기본값 | 설명 |
 |---|---|---|
-| `PUID` | `999` | 컨테이너 프로세스를 이 UID로 실행합니다. 바인드 마운트를 쓸 때는 호스트 사용자와 맞추세요(`id -u`). 쓰기 가능한 루트 파일 시스템이 필요합니다. [보안 가이드](/ko/guide/security#why-read-only-is-not-set)를 참고하세요. |
-| `PGID` | `999` | 컨테이너 프로세스를 이 GID로 실행합니다. 바인드 마운트를 쓸 때는 호스트 그룹과 맞추세요(`id -g`). 쓰기 가능한 루트 파일 시스템이 필요합니다. [보안 가이드](/ko/guide/security#why-read-only-is-not-set)를 참고하세요. |
+| `PUID` | `999` | 컨테이너 프로세스를 이 UID로 실행합니다. 바인드 마운트를 쓸 때는 호스트 사용자와 맞추세요(`id -u`). 쓰기 가능한 루트 파일 시스템이 필요합니다. [보안 가이드](/ko/guide/security#why-read-only-is-not-set)를 참고하세요. ID를 적용할 수 없으면 컨테이너는 999로 시작하지 않고 오류와 함께 중지됩니다. |
+| `PGID` | `999` | 컨테이너 프로세스를 이 GID로 실행합니다. 바인드 마운트를 쓸 때는 호스트 그룹과 맞추세요(`id -g`). 쓰기 가능한 루트 파일 시스템이 필요합니다. [보안 가이드](/ko/guide/security#why-read-only-is-not-set)를 참고하세요. ID를 적용할 수 없으면 컨테이너는 999로 시작하지 않고 오류와 함께 중지됩니다. |
 
 ## Docker 예시 {#docker-example}
 

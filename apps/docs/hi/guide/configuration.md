@@ -1,8 +1,8 @@
 ---
 description: "डिफ़ॉल्ट मानों के साथ SnapOtter के सभी environment variables। auth, स्टोरेज, AI मॉडल, analytics और बहुत कुछ कॉन्फ़िगर करें।"
-i18n_source_hash: af900dd04b4a
+i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: cde4b16df372
+i18n_output_hash: 0a1d2bf417e3
 i18n_hash_version: 2
 ---
 
@@ -191,8 +191,8 @@ SnapOtter कंटेनर के अंदर `$PATH` पर हर प्र
 
 | Variable | डिफ़ॉल्ट | विवरण |
 |---|---|---|
-| `PUID` | `999` | कंटेनर प्रोसेस को इस UID के रूप में चलाएँ। bind mounts के लिए इसे अपने होस्ट उपयोगकर्ता से मिलाकर सेट करें (`id -u`)। इसके लिए लिखने योग्य root फ़ाइल सिस्टम चाहिए; [सुरक्षा गाइड](/hi/guide/security#why-read-only-is-not-set) देखें। |
-| `PGID` | `999` | कंटेनर प्रोसेस को इस GID के रूप में चलाएँ। bind mounts के लिए इसे अपने होस्ट समूह से मिलाकर सेट करें (`id -g`)। इसके लिए लिखने योग्य root फ़ाइल सिस्टम चाहिए; [सुरक्षा गाइड](/hi/guide/security#why-read-only-is-not-set) देखें। |
+| `PUID` | `999` | कंटेनर प्रोसेस को इस UID के रूप में चलाएँ। bind mounts के लिए इसे अपने होस्ट उपयोगकर्ता से मिलाकर सेट करें (`id -u`)। इसके लिए लिखने योग्य root फ़ाइल सिस्टम चाहिए; [सुरक्षा गाइड](/hi/guide/security#why-read-only-is-not-set) देखें। यदि ID लागू नहीं की जा सकती, तो कंटेनर 999 के रूप में शुरू होने के बजाय त्रुटि के साथ रुक जाता है। |
+| `PGID` | `999` | कंटेनर प्रोसेस को इस GID के रूप में चलाएँ। bind mounts के लिए इसे अपने होस्ट समूह से मिलाकर सेट करें (`id -g`)। इसके लिए लिखने योग्य root फ़ाइल सिस्टम चाहिए; [सुरक्षा गाइड](/hi/guide/security#why-read-only-is-not-set) देखें। यदि ID लागू नहीं की जा सकती, तो कंटेनर 999 के रूप में शुरू होने के बजाय त्रुटि के साथ रुक जाता है। |
 
 ## Docker उदाहरण {#docker-example}
 

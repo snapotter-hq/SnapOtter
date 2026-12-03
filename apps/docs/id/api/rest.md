@@ -1,8 +1,9 @@
 ---
 description: "Referensi REST API lengkap. Endpoint tool, pemrosesan batch, pipeline, pustaka file, autentikasi, tim, dan operasi admin."
-i18n_output_hash: 4c8b75cb3574
-i18n_source_hash: e038e80db687
+i18n_output_hash: e7db16a6e16e
+i18n_source_hash: b3d9f1deee71
 i18n_provenance: human
+i18n_hash_version: 2
 ---
 
 # Referensi REST API {#rest-api-reference}
@@ -142,7 +143,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 - `clientJobId` adalah field formulir opsional untuk korelasi progres yang disediakan pemanggil.
 - `fileId` adalah field formulir opsional yang mereferensikan item pustaka file yang sudah ada. Ketika hadir, keluaran yang diproses disimpan sebagai versi baru dan response menyertakan `savedFileId`.
 - **Tool cepat** biasanya mengembalikan JSON 200: `{"jobId":"...","downloadUrl":"/api/v1/download/<jobId>/<filename>","originalSize":1234,"processedSize":567}`. Ambil file yang diproses dari `downloadUrl`.
-- **Setiap tool yang diantrekan** dapat mengembalikan JSON 202 jika berjalan lama atau melampaui jendela tunggu sinkron: `{"jobId":"...","async":true}`. Sambungkan ke SSE untuk progres, lalu unduh setelah selesai (lihat [Pelacakan Progres](#progress-tracking)).
+- **Setiap tool yang diantrekan** dapat mengembalikan JSON 202 jika berjalan lama atau melampaui jendela tunggu sinkron: `{"jobId":"...","async":true,"statusUrl":"/api/v1/jobs/<jobId>","progressUrl":"/api/v1/jobs/<jobId>/progress"}`. Header `Location` membawa `statusUrl` yang sama. Sambungkan ke SSE untuk progres, atau polling [Status job](#job-status), lalu unduh setelah selesai (lihat [Pelacakan Progres](#progress-tracking)).
 - **Batch** mengembalikan arsip ZIP yang dialirkan secara langsung (dengan header `X-Job-Id`) untuk tool yang terdaftar di registri batch generik.
 
 ## Referensi Tool {#tools-reference}
@@ -155,7 +156,7 @@ Katalog bersama menyertakan 121 endpoint preset konversi khusus seperti `jpg-to-
 
 Setiap preset mengunci format keluaran dan mendelegasikan ke tool dasar seperti `convert`, `convert-video`, `extract-audio`, `convert-audio`, `image-to-pdf`, `pdf-to-image`, `svg-to-raster`, atau `convert-spreadsheet`. Lihat [Preset Konversi](/id/tools/conversion-presets) untuk tabel rute lengkap dan pengaturan opsional.
 
-Preset kompresi bekerja dengan cara yang sama. `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb` dan `compress-image-to-500kb` menjalankan `compress`; `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb` dan `compress-pdf-to-2mb` menjalankan `compress-pdf`. Masing-masing mengunci `mode` ke `targetSize` dan `targetSizeKb` ke ukuran yang tertera pada namanya.
+Preset kompresi bekerja dengan cara yang sama. `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb` dan `compress-image-to-500kb` menjalankan `compress`; `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb` dan `compress-pdf-to-2mb` menjalankan `compress-pdf`. Masing-masing mengunci `mode` ke `targetSize` dan `targetSizeKb` ke ukuran yang tertera pada namanya. Kelima path `compress-image-to-*kb` sudah deprecated tetapi masih berfungsi. Panggil `compress` dengan `{"mode":"targetSize","targetSizeKb":N}` sebagai gantinya.
 
 ### Esensial {#essentials}
 

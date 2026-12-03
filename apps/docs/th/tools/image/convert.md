@@ -1,8 +1,9 @@
 ---
 description: "แปลงภาพระหว่างรูปแบบต่าง ๆ รวมถึงรูปแบบสมัยใหม่อย่าง AVIF, JXL และ HEIC"
-i18n_source_hash: 2639f333073f
+i18n_source_hash: efed8299847c
 i18n_provenance: human
-i18n_output_hash: d311eca561a0
+i18n_output_hash: 03169de239e3
+i18n_hash_version: 2
 ---
 
 # แปลงภาพ {#convert}
@@ -77,6 +78,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/convert \
 ## Notes {#notes}
 
 - นามสกุลชื่อไฟล์เอาต์พุตจะถูกอัปเดตอัตโนมัติให้ตรงกับรูปแบบเป้าหมาย
+- GIF หรือ WebP แบบเคลื่อนไหวจะคงทุกเฟรมเมื่อเป้าหมายเป็น GIF, WebP หรือ AVIF โดย AVIF แบบเคลื่อนไหวเข้ารหัสด้วย FFmpeg เป้าหมายอื่นจะได้เฟรมแรก
+- TIFF หลายหน้าจะคงทุกหน้าเมื่อเป้าหมายเป็น TIFF
 - อินพุต SVG จะถูกแรสเตอร์ที่ 300 DPI ก่อนการแปลง
 - การแปลง PSD ต้องติดตั้ง ImageMagick บนเซิร์ฟเวอร์
 - BMP, EPS, ICO, JP2, JXL, PPM, QOI และ TGA ใช้ตัวเข้ารหัส CLI เฉพาะทางและข้ามการประมวลผลด้วย Sharp

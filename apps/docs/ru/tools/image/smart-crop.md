@@ -1,8 +1,9 @@
 ---
 description: "Обрезка с учётом объекта, лиц и энтропии, интеллектуально кадрирующая изображения с помощью Sharp и ИИ-обнаружения лиц."
-i18n_source_hash: 9e22502f85bd
+i18n_source_hash: 0ed18f86d4b6
 i18n_provenance: human
-i18n_output_hash: beda0a54e972
+i18n_output_hash: b7d6447eefc7
+i18n_hash_version: 2
 ---
 
 # Умная обрезка {#smart-crop}
@@ -26,7 +27,7 @@ i18n_output_hash: beda0a54e972
 | strategy | string | Нет | `"attention"` | Стратегия для режима объекта: `attention` или `entropy` |
 | width | integer | Нет | - | Целевая ширина в пикселях |
 | height | integer | Нет | - | Целевая высота в пикселях |
-| padding | integer | Нет | `0` | Процент отступа вокруг объекта (0-50) |
+| padding | integer | Нет | `0` | Процент отступа вокруг объекта (0-50). В режиме `trim` это поле, остающееся вокруг обрезанного содержимого и берущееся из исходных пикселей |
 | facePreset | string | Нет | `"head-shoulders"` | Предустановка кадрирования лица: `closeup`, `head-shoulders`, `upper-body`, `half-body` |
 | sensitivity | number | Нет | `0.5` | Чувствительность обнаружения лиц (0-1) |
 | threshold | integer | Нет | `30` | Порог режима подрезки для обнаружения фона (0-255) |

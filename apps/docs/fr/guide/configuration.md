@@ -1,8 +1,8 @@
 ---
 description: "Toutes les variables d'environnement de SnapOtter avec leurs valeurs par défaut. Configurez l'authentification, le stockage, les modèles d'IA, l'analytique et plus encore."
-i18n_source_hash: af900dd04b4a
+i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: 1b2cef3c16a1
+i18n_output_hash: b7ab1195cbe0
 i18n_hash_version: 2
 ---
 
@@ -191,8 +191,8 @@ Les fichiers Compose publiés les transmettent toutes depuis `.env`, il suffit d
 
 | Variable | Par défaut | Description |
 |---|---|---|
-| `PUID` | `999` | Exécuter le processus du conteneur sous cet UID. Réglez-le pour correspondre à votre utilisateur hôte pour les bind mounts (`id -u`). Nécessite un système de fichiers racine accessible en écriture ; consultez le [guide de sécurité](/fr/guide/security#why-read-only-is-not-set). |
-| `PGID` | `999` | Exécuter le processus du conteneur sous ce GID. Réglez-le pour correspondre à votre groupe hôte pour les bind mounts (`id -g`). Nécessite un système de fichiers racine accessible en écriture ; consultez le [guide de sécurité](/fr/guide/security#why-read-only-is-not-set). |
+| `PUID` | `999` | Exécuter le processus du conteneur sous cet UID. Réglez-le pour correspondre à votre utilisateur hôte pour les bind mounts (`id -u`). Nécessite un système de fichiers racine accessible en écriture ; consultez le [guide de sécurité](/fr/guide/security#why-read-only-is-not-set). Si l'ID ne peut pas être appliqué, le conteneur s'arrête avec une erreur au lieu de démarrer en 999. |
+| `PGID` | `999` | Exécuter le processus du conteneur sous ce GID. Réglez-le pour correspondre à votre groupe hôte pour les bind mounts (`id -g`). Nécessite un système de fichiers racine accessible en écriture ; consultez le [guide de sécurité](/fr/guide/security#why-read-only-is-not-set). Si l'ID ne peut pas être appliqué, le conteneur s'arrête avec une erreur au lieu de démarrer en 999. |
 
 ## Exemple Docker {#docker-example}
 

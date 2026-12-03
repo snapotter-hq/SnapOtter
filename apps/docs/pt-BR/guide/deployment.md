@@ -1,8 +1,8 @@
 ---
 description: "Implante o SnapOtter em produção com Docker. Requisitos de hardware, configuração de GPU e configurações de proxy reverso para Nginx, Traefik e Cloudflare."
-i18n_source_hash: b4fd8a101a4c
+i18n_source_hash: c282c11f0eee
 i18n_provenance: machine
-i18n_output_hash: 7e499ba984f9
+i18n_output_hash: dcf0b549344e
 i18n_hash_version: 2
 ---
 
@@ -782,6 +782,8 @@ O SnapOtter inclui análises anônimas de produto (padrões de uso das ferrament
 ### Desativando as análises {#disabling-analytics}
 
 A desativação em tempo de execução é uma chave de administrador com um clique. Abra Configurações > Sistema > Privacidade e desative Análises anônimas de produto. Isso interrompe imediatamente para a instância inteira, sem necessidade de rebuild.
+
+Para iniciar uma nova instância com as análises já desativadas, defina [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/pt-BR/guide/configuration#env-snapotter-analytics-default) no serviço do app antes da primeira inicialização. Isso define apenas o valor inicial, então um administrador ainda pode ativar as análises depois.
 
 Para uma imagem que nunca possa emitir análises, defina o desligamento total em tempo de build clonando o repositório e recompilando:
 

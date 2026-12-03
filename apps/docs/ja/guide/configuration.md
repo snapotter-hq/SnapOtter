@@ -1,8 +1,8 @@
 ---
 description: "すべての SnapOtter 環境変数とデフォルト値。認証、ストレージ、AI モデル、分析などを設定します。"
-i18n_source_hash: af900dd04b4a
+i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: e55554aa82ff
+i18n_output_hash: 126680399b5a
 i18n_hash_version: 2
 ---
 
@@ -191,8 +191,8 @@ SnapOtter は各処理バイナリをコンテナ内の `$PATH` から探すた�
 
 | 変数 | デフォルト | 説明 |
 |---|---|---|
-| `PUID` | `999` | コンテナプロセスをこの UID として実行します。バインドマウントの場合はホストユーザーに合わせて設定します（`id -u`）。書き込み可能なルートファイルシステムが必要です。[セキュリティガイド](/ja/guide/security#why-read-only-is-not-set)を参照してください。 |
-| `PGID` | `999` | コンテナプロセスをこの GID として実行します。バインドマウントの場合はホストグループに合わせて設定します（`id -g`）。書き込み可能なルートファイルシステムが必要です。[セキュリティガイド](/ja/guide/security#why-read-only-is-not-set)を参照してください。 |
+| `PUID` | `999` | コンテナプロセスをこの UID として実行します。バインドマウントの場合はホストユーザーに合わせて設定します（`id -u`）。書き込み可能なルートファイルシステムが必要です。[セキュリティガイド](/ja/guide/security#why-read-only-is-not-set)を参照してください。ID を適用できない場合、コンテナは 999 として起動せず、エラーで停止します。 |
+| `PGID` | `999` | コンテナプロセスをこの GID として実行します。バインドマウントの場合はホストグループに合わせて設定します（`id -g`）。書き込み可能なルートファイルシステムが必要です。[セキュリティガイド](/ja/guide/security#why-read-only-is-not-set)を参照してください。ID を適用できない場合、コンテナは 999 として起動せず、エラーで停止します。 |
 
 ## Docker の例 {#docker-example}
 

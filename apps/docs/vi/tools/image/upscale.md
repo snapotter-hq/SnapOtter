@@ -1,8 +1,9 @@
 ---
 description: "Phóng to ảnh từ 2x đến 4x bằng siêu phân giải AI Real-ESRGAN trong khi vẫn giữ chi tiết mịn."
-i18n_source_hash: 150032e99476
+i18n_source_hash: 71606aceeb50
 i18n_provenance: human
-i18n_output_hash: 1b1fbe852fb9
+i18n_output_hash: fbaff26bb75f
+i18n_hash_version: 2
 ---
 
 # Phóng to ảnh {#image-upscaling}
@@ -78,6 +79,7 @@ data: {"phase":"processing","stage":"Upscaling...","percent":60}
 
 - Yêu cầu gói mô hình `upscale-enhance` được cài đặt (5-6 GB).
 - Sử dụng Real-ESRGAN khi khả dụng; chuyển về nội suy Lanczos nếu mô hình AI không khả dụng.
+- Trên máy chủ không có GPU, đầu vào lớn hơn [`MAX_CPU_UPSCALE_MP`](/vi/guide/configuration#env-max-cpu-upscale-mp) (mặc định 4 MP) trước tiên được giảm bằng Lanczos xuống kích thước lớn nhất mà giới hạn CPU cho phép, rồi mới phóng to. Khi đó kết quả bao gồm `inputResizedTo` (`{"width":...,"height":...}`). Nếu kết quả sau khi giảm không lớn hơn bản gốc, yêu cầu sẽ bị từ chối.
 - Tùy chọn `faceEnhance` áp dụng phục hồi khuôn mặt GFPGAN trong khi phóng to để chất lượng khuôn mặt tốt hơn.
 - Đối với các định dạng đầu ra không thể xem trước trên trình duyệt (HEIC, JXL, TIFF), một bản xem trước WebP được tạo cùng với đầu ra chính.
 - Hỗ trợ các định dạng đầu vào HEIC/HEIF, RAW, TGA, PSD, EXR, và HDR qua giải mã tự động.

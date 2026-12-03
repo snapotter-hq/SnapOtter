@@ -1,8 +1,8 @@
 ---
 description: "Wszystkie zmienne środowiskowe SnapOtter wraz z wartościami domyślnymi. Konfiguracja uwierzytelniania, przechowywania danych, modeli AI, analityki i nie tylko."
-i18n_source_hash: af900dd04b4a
+i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: ac53ae88a7ad
+i18n_output_hash: 7e588aa9f42e
 i18n_hash_version: 2
 ---
 
@@ -191,8 +191,8 @@ Opublikowane pliki Compose przekazują wszystkie te zmienne z `.env`, więc wyst
 
 | Zmienna | Domyślnie | Opis |
 |---|---|---|
-| `PUID` | `999` | Uruchamia proces kontenera z tym UID. Ustawić zgodnie z użytkownikiem hosta dla bind mountów (`id -u`). Wymaga zapisywalnego głównego systemu plików; zobacz [przewodnik bezpieczeństwa](/pl/guide/security#why-read-only-is-not-set). |
-| `PGID` | `999` | Uruchamia proces kontenera z tym GID. Ustawić zgodnie z grupą hosta dla bind mountów (`id -g`). Wymaga zapisywalnego głównego systemu plików; zobacz [przewodnik bezpieczeństwa](/pl/guide/security#why-read-only-is-not-set). |
+| `PUID` | `999` | Uruchamia proces kontenera z tym UID. Ustawić zgodnie z użytkownikiem hosta dla bind mountów (`id -u`). Wymaga zapisywalnego głównego systemu plików; zobacz [przewodnik bezpieczeństwa](/pl/guide/security#why-read-only-is-not-set). Jeśli nie można zastosować identyfikatora, kontener zatrzymuje się z błędem zamiast uruchomić się jako 999. |
+| `PGID` | `999` | Uruchamia proces kontenera z tym GID. Ustawić zgodnie z grupą hosta dla bind mountów (`id -g`). Wymaga zapisywalnego głównego systemu plików; zobacz [przewodnik bezpieczeństwa](/pl/guide/security#why-read-only-is-not-set). Jeśli nie można zastosować identyfikatora, kontener zatrzymuje się z błędem zamiast uruchomić się jako 999. |
 
 ## Przykład Docker {#docker-example}
 

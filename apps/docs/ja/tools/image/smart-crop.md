@@ -1,8 +1,9 @@
 ---
 description: "SharpとAI顔検出を用いて、被写体・顔・エントロピーを認識しながら画像を賢くフレーミングして切り抜きます。"
-i18n_source_hash: 9e22502f85bd
+i18n_source_hash: 0ed18f86d4b6
 i18n_provenance: human
-i18n_output_hash: 0effff4a667a
+i18n_output_hash: c80bbd98d21a
+i18n_hash_version: 2
 ---
 
 # Smart Crop {#smart-crop}
@@ -26,7 +27,7 @@ i18n_output_hash: 0effff4a667a
 | strategy | string | No | `"attention"` | subjectモードの戦略: `attention`または`entropy` |
 | width | integer | No | - | 目標の幅（ピクセル） |
 | height | integer | No | - | 目標の高さ（ピクセル） |
-| padding | integer | No | `0` | 被写体周囲の余白の割合（0〜50） |
+| padding | integer | No | `0` | 被写体周囲の余白の割合（0〜50）。`trim` モードでは、トリミングした内容の周囲に残す余白で、元のピクセルから取られます |
 | facePreset | string | No | `"head-shoulders"` | 顔フレーミングのプリセット: `closeup`, `head-shoulders`, `upper-body`, `half-body` |
 | sensitivity | number | No | `0.5` | 顔検出の感度（0〜1） |
 | threshold | integer | No | `30` | トリムモードでの背景検出のしきい値（0〜255） |

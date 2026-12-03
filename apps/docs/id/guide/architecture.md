@@ -1,8 +1,8 @@
 ---
 description: "Struktur monorepo, arsitektur aplikasi dan paket, siklus hidup permintaan, dan jejak sumber daya SnapOtter."
-i18n_source_hash: 880f317289dc
+i18n_source_hash: dbd292a9ff03
 i18n_provenance: machine
-i18n_output_hash: 2b64416fdd47
+i18n_output_hash: 7dba22aa3cb7
 i18n_hash_version: 2
 ---
 
@@ -110,15 +110,16 @@ Proses Node.js/Fastify, PostgreSQL, dan Redis berjalan. RAM idle tipikal adalah 
 |-----------|-------------|---------------------|
 | Server Fastify + Postgres + Redis | Kontainer mulai | ~200-300 MB total |
 | Worker BullMQ | Kontainer mulai (dalam proses) | Satu worker per pool (image, media, ai, docs, system) |
-| Dispatcher Python | Permintaan tool AI pertama | Interpreter Python + pustaka yang diimpor terlebih dahulu (PIL, NumPy, MediaPipe, rembg) - tanpa bobot model |
-| Bobot model AI | Selama permintaan tool spesifik | Dimuat dari disk, dibebaskan saat permintaan selesai |
+| Dispatcher Python | Permintaan tool AI pertama | Interpreter Python + pustaka yang diimpor terlebih dahulu (PIL, NumPy, MediaPipe, rembg), sekitar 1,3 GB setelah hangat. Keluar setelah [`AI_SIDECAR_IDLE_TIMEOUT`](/id/guide/configuration#env-ai-sidecar-idle-timeout) (600 dtk) tanpa permintaan |
+| Runtime OCR akurat | Permintaan OCR `balanced` atau `best` pertama | Sekitar 0,7 GB setelah hangat. Keluar saat idle dengan cara yang sama |
+| Bobot model AI | Selama permintaan tool spesifik | Dimuat dari disk. Pada host GPU, bobot dapat tetap di-cache di antara permintaan (lihat di bawah) |
 
 ### Pemuatan model {#model-loading}
 
-Semua file bobot model (berjumlah beberapa GB) berada di disk di `/opt/models/` setiap saat. Setiap skrip tool AI hanya memuat model miliknya sendiri ke memori selama durasi permintaan, lalu melepaskannya. Beberapa skrip secara eksplisit memanggil `del model` dan `torch.cuda.empty_cache()` setelah inferensi untuk memastikan memori segera dikembalikan.
+File bobot model berada di disk di `/data/ai/models` (`MODELS_PATH`). Setiap skrip tool AI hanya memuat model miliknya sendiri ke memori.
 
-Tidak ada cache model antar permintaan. Menjalankan tool AI yang sama berturut-turut memuat ulang model setiap kali. Ini menjaga memori idle mendekati nol dengan biaya penundaan pemuatan model pada setiap permintaan AI.
+Pada host GPU, model yang sudah dimuat tetap berada di cache sesi sehingga menjalankan tool yang sama berturut-turut tidak perlu memuat ulang. Cache menampung hingga 40% memori GPU secara bawaan ([`AI_SESSION_CACHE_BYTES`](/id/guide/configuration#env-ai-session-cache-bytes)) dan membuang model setelah [`AI_SESSION_IDLE_TIMEOUT`](/id/guide/configuration#env-ai-session-idle-timeout) (600 dtk) tidak dipakai. Pada host hanya-CPU, secara bawaan tidak ada cache, jadi setiap permintaan AI memuat modelnya lalu membebaskannya sesudahnya. Saat dispatcher keluar karena idle, semua model yang ter-cache ikut hilang.
 
 ### Cold start permintaan AI pertama {#first-ai-request-cold-start}
 
-Dispatcher Python tidak berjalan saat kontainer dimulai. Permintaan AI pertama memicu dua hal secara paralel: dispatcher mulai memanas di latar belakang, dan permintaan itu sendiri mundur ke pemunculan subproses Python sekali pakai. Setelah dispatcher menandakan siap, semua permintaan AI berikutnya menggunakannya secara langsung dan melewati biaya pemunculan subproses.
+Dispatcher Python tidak berjalan saat kontainer dimulai. Permintaan AI pertama memulainya dan menunggu sampai siap, yang memakan beberapa detik untuk mengimpor pustaka. Permintaan berikutnya memakai dispatcher yang sedang berjalan sampai ia idle selama `AI_SIDECAR_IDLE_TIMEOUT`; atur ke `0` agar tetap berjalan. Proses Python untuk tool dokumen mengikuti siklus hidup yang sama.

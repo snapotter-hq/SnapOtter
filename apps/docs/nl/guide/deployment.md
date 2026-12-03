@@ -1,8 +1,8 @@
 ---
 description: "Implementeer SnapOtter in productie met Docker. Hardwarevereisten, GPU-installatie en reverse proxy-configuraties voor Nginx, Traefik en Cloudflare."
-i18n_source_hash: b4fd8a101a4c
+i18n_source_hash: c282c11f0eee
 i18n_provenance: machine
-i18n_output_hash: f0d8fa946332
+i18n_output_hash: 920006c3c92b
 i18n_hash_version: 2
 ---
 
@@ -779,6 +779,8 @@ SnapOtter bevat anonieme productanalyse (gebruikspatronen van tools, foutrapport
 ### Analytics uitschakelen {#disabling-analytics}
 
 De runtime-opt-out is een beheerdersschakelaar met één klik. Open Instellingen > Systeem > Privacy en schakel Anonieme productanalyse uit. Het stopt direct voor de hele instantie, zonder rebuild.
+
+Wilt u een nieuwe instantie starten met analytics al uitgeschakeld, stel dan vóór de eerste start [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/nl/guide/configuration#env-snapotter-analytics-default) in op de app-service. Dit bepaalt alleen de beginwaarde, dus een beheerder kan analytics later alsnog inschakelen.
 
 Voor een image die nooit analytics kan versturen, stelt u de hard-off tijdens het bouwen in door de repository te klonen en opnieuw te bouwen:
 

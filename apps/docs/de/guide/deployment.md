@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter in der Produktion mit Docker bereitstellen. Hardwareanforderungen, GPU-Einrichtung und Reverse-Proxy-Konfigurationen für Nginx, Traefik und Cloudflare."
-i18n_source_hash: b4fd8a101a4c
+i18n_source_hash: c282c11f0eee
 i18n_provenance: machine
-i18n_output_hash: 5b748f97f878
+i18n_output_hash: 32490615afea
 i18n_hash_version: 2
 ---
 
@@ -781,6 +781,8 @@ SnapOtter enthält anonyme Produktanalysen (Nutzungsmuster der Tools, Fehlerberi
 ### Analytics deaktivieren {#disabling-analytics}
 
 Das Abschalten zur Laufzeit ist ein Administratorschalter mit einem Klick. Öffnen Sie Einstellungen > System > Datenschutz und schalten Sie Anonyme Produktanalysen aus. Es wirkt sofort für die gesamte Instanz, ein Neubau ist nicht nötig.
+
+Wenn Sie eine neue Instanz mit bereits ausgeschalteten Analytics starten möchten, setzen Sie [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/de/guide/configuration#env-snapotter-analytics-default) beim App-Dienst vor dem ersten Start. Das legt nur den Startwert fest, ein Administrator kann Analytics später also wieder einschalten.
 
 Für ein Image, das nie Analysen senden kann, setzen Sie das feste Abschalten zur Build-Zeit, indem Sie das Repository klonen und neu bauen:
 

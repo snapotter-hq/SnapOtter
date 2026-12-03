@@ -187,8 +187,8 @@ The published Compose files pass all of them through from `.env`, so setting the
 
 | Variable | Default | Description |
 |---|---|---|
-| `PUID` | `999` | Run the container process as this UID. Set to match your host user for bind mounts (`id -u`). Needs a writable root filesystem; see the [security guide](/guide/security#why-read-only-is-not-set). |
-| `PGID` | `999` | Run the container process as this GID. Set to match your host group for bind mounts (`id -g`). Needs a writable root filesystem; see the [security guide](/guide/security#why-read-only-is-not-set). |
+| `PUID` | `999` | Run the container process as this UID. Set to match your host user for bind mounts (`id -u`). Needs a writable root filesystem; see the [security guide](/guide/security#why-read-only-is-not-set). If the ID can't be applied, the container stops with an error rather than starting as 999. |
+| `PGID` | `999` | Run the container process as this GID. Set to match your host group for bind mounts (`id -g`). Needs a writable root filesystem; see the [security guide](/guide/security#why-read-only-is-not-set). If the ID can't be applied, the container stops with an error rather than starting as 999. |
 
 ## Docker example {#docker-example}
 

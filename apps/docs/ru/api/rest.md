@@ -1,8 +1,8 @@
 ---
 description: "Полный справочник REST API. Эндпоинты инструментов, пакетная обработка, конвейеры, файловая библиотека, аутентификация, команды и административные операции."
-i18n_output_hash: f85717874c11
+i18n_output_hash: bbc1c91c0b5c
 i18n_hash_version: 2
-i18n_source_hash: e038e80db687
+i18n_source_hash: b3d9f1deee71
 i18n_provenance: human
 ---
 
@@ -143,7 +143,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 - `clientJobId` - необязательное поле формы для корреляции прогресса, задаваемой вызывающей стороной.
 - `fileId` - необязательное поле формы, ссылающееся на существующий элемент файловой библиотеки. Если оно присутствует, обработанный результат сохраняется как новая версия, и ответ включает `savedFileId`.
 - **Быстрые инструменты** обычно возвращают JSON с кодом 200: `{"jobId":"...","downloadUrl":"/api/v1/download/<jobId>/<filename>","originalSize":1234,"processedSize":567}`. Получите обработанный файл из `downloadUrl`.
-- **Любой поставленный в очередь инструмент** может вернуть JSON с кодом 202, если он долго выполняется или превышает окно синхронного ожидания: `{"jobId":"...","async":true}`. Подключитесь к SSE для отслеживания прогресса, затем загрузите результат по завершении (см. [Отслеживание прогресса](#progress-tracking)).
+- **Любой поставленный в очередь инструмент** может вернуть JSON с кодом 202, если он долго выполняется или превышает окно синхронного ожидания: `{"jobId":"...","async":true,"statusUrl":"/api/v1/jobs/<jobId>","progressUrl":"/api/v1/jobs/<jobId>/progress"}`. Заголовок `Location` содержит тот же `statusUrl`. Подключитесь к SSE для отслеживания прогресса или опрашивайте [статус задания](#job-status), затем загрузите результат по завершении (см. [Отслеживание прогресса](#progress-tracking)).
 - **Пакетные** маршруты возвращают ZIP-архив, передаваемый напрямую (с заголовком `X-Job-Id`), для инструментов, зарегистрированных в общем пакетном реестре.
 
 ## Справочник инструментов {#tools-reference}
@@ -156,7 +156,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 
 Каждый пресет фиксирует выходной формат и делегирует базовому инструменту, такому как `convert`, `convert-video`, `extract-audio`, `convert-audio`, `image-to-pdf`, `pdf-to-image`, `svg-to-raster` или `convert-spreadsheet`. Полную таблицу маршрутов и необязательные настройки см. в [Пресеты конвертации](/ru/tools/conversion-presets).
 
-Пресеты сжатия работают так же. `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb` и `compress-image-to-500kb` запускают `compress`; `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb` и `compress-pdf-to-2mb` запускают `compress-pdf`. Каждый из них фиксирует `mode` в значении `targetSize`, а `targetSizeKb` в размере, указанном в его названии.
+Пресеты сжатия работают так же. `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb` и `compress-image-to-500kb` запускают `compress`; `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb` и `compress-pdf-to-2mb` запускают `compress-pdf`. Каждый из них фиксирует `mode` в значении `targetSize`, а `targetSizeKb` в размере, указанном в его названии. Пять путей `compress-image-to-*kb` объявлены устаревшими, но по-прежнему работают. Вместо них вызывайте `compress` с `{"mode":"targetSize","targetSizeKb":N}`.
 
 ### Основное {#essentials}
 

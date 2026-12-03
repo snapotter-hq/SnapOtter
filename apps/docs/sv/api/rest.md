@@ -1,8 +1,9 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
-i18n_output_hash: f6816c65f253
-i18n_source_hash: e038e80db687
+i18n_output_hash: e84a45f9ba53
+i18n_source_hash: b3d9f1deee71
 i18n_provenance: human
+i18n_hash_version: 2
 ---
 
 # REST API-referens {#rest-api-reference}
@@ -142,7 +143,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 - `clientJobId` är ett valfritt formulärfält för anropar-tillhandahållen förloppskorrelation.
 - `fileId` är ett valfritt formulärfält som refererar till ett befintligt objekt i filbiblioteket. När det finns sparas den bearbetade utdatan som en ny version och svaret inkluderar `savedFileId`.
 - **Snabba verktyg** returnerar vanligtvis 200 JSON: `{"jobId":"...","downloadUrl":"/api/v1/download/<jobId>/<filename>","originalSize":1234,"processedSize":567}`. Hämta den bearbetade filen från `downloadUrl`.
-- **Alla köade verktyg** kan returnera 202 JSON om de är långvariga eller överskrider det synkrona väntefönstret: `{"jobId":"...","async":true}`. Anslut till SSE för förlopp, ladda sedan ner när det är klart (se [Förloppsspårning](#progress-tracking)).
+- **Alla köade verktyg** kan returnera 202 JSON om de är långvariga eller överskrider det synkrona väntefönstret: `{"jobId":"...","async":true,"statusUrl":"/api/v1/jobs/<jobId>","progressUrl":"/api/v1/jobs/<jobId>/progress"}`. Headern `Location` innehåller samma `statusUrl`. Anslut till SSE för förlopp eller polla [Jobbstatus](#job-status), ladda sedan ner när det är klart (se [Förloppsspårning](#progress-tracking)).
 - **Batch**-rutter returnerar ett ZIP-arkiv som strömmas direkt (med `X-Job-Id`-header) för verktyg som är registrerade i det generiska batchregistret.
 
 ## Verktygsreferens {#tools-reference}
@@ -155,7 +156,7 @@ Den delade katalogen innehåller 121 dedikerade slutpunkter för konverteringsf�
 
 Varje förinställning låser utdataformatet och delegerar till ett basverktyg såsom `convert`, `convert-video`, `extract-audio`, `convert-audio`, `image-to-pdf`, `pdf-to-image`, `svg-to-raster` eller `convert-spreadsheet`. Se [Konverteringsförinställningar](/sv/tools/conversion-presets) för den fullständiga rutttabellen och valfria inställningar.
 
-Komprimeringsförinställningar fungerar på samma sätt. `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb` och `compress-image-to-500kb` kör `compress`; `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb` och `compress-pdf-to-2mb` kör `compress-pdf`. Varje förinställning låser `mode` till `targetSize` och `targetSizeKb` till storleken i namnet.
+Komprimeringsförinställningar fungerar på samma sätt. `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb` och `compress-image-to-500kb` kör `compress`; `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb` och `compress-pdf-to-2mb` kör `compress-pdf`. Varje förinställning låser `mode` till `targetSize` och `targetSizeKb` till storleken i namnet. De fem sökvägarna `compress-image-to-*kb` är föråldrade men fungerar fortfarande. Anropa `compress` med `{"mode":"targetSize","targetSizeKb":N}` i stället.
 
 ### Grundläggande {#essentials}
 

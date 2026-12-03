@@ -1,8 +1,9 @@
 ---
 description: "Vollständige REST-API-Referenz. Tool-Endpunkte, Stapelverarbeitung, Pipelines, Dateibibliothek, Authentifizierung, Teams und Admin-Operationen."
-i18n_output_hash: 120f49255f01
-i18n_source_hash: e038e80db687
+i18n_output_hash: 7c80febe99e1
+i18n_source_hash: b3d9f1deee71
 i18n_provenance: human
+i18n_hash_version: 2
 ---
 
 # REST-API-Referenz {#rest-api-reference}
@@ -142,7 +143,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 - `clientJobId` ist ein optionales Formularfeld für vom Aufrufer bereitgestellte Fortschrittskorrelation.
 - `fileId` ist ein optionales Formularfeld, das auf ein vorhandenes Element der Dateibibliothek verweist. Wenn vorhanden, wird die verarbeitete Ausgabe als neue Version gespeichert und die Antwort enthält `savedFileId`.
 - **Schnelle Tools** geben in der Regel 200-JSON zurück: `{"jobId":"...","downloadUrl":"/api/v1/download/<jobId>/<filename>","originalSize":1234,"processedSize":567}`. Rufen Sie die verarbeitete Datei von `downloadUrl` ab.
-- **Jedes eingereihte Tool** kann 202-JSON zurückgeben, wenn es lange läuft oder das synchrone Warte-Zeitfenster überschreitet: `{"jobId":"...","async":true}`. Verbinden Sie sich mit SSE für den Fortschritt und laden Sie die Datei nach Abschluss herunter (siehe [Fortschrittsverfolgung](#progress-tracking)).
+- **Jedes eingereihte Tool** kann 202-JSON zurückgeben, wenn es lange läuft oder das synchrone Warte-Zeitfenster überschreitet: `{"jobId":"...","async":true,"statusUrl":"/api/v1/jobs/<jobId>","progressUrl":"/api/v1/jobs/<jobId>/progress"}`. Der Header `Location` enthält dieselbe `statusUrl`. Verbinden Sie sich mit SSE für den Fortschritt oder fragen Sie den [Job-Status](#job-status) ab und laden Sie die Datei nach Abschluss herunter (siehe [Fortschrittsverfolgung](#progress-tracking)).
 - **Batch**-Routen geben ein direkt gestreamtes ZIP-Archiv zurück (mit `X-Job-Id`-Header) für Tools, die im generischen Batch-Register registriert sind.
 
 ## Tools-Referenz {#tools-reference}
@@ -155,7 +156,7 @@ Der gemeinsame Katalog enthält 121 dedizierte Konvertierungs-Preset-Endpunkte w
 
 Jedes Preset legt das Ausgabeformat fest und delegiert an ein Basis-Tool wie `convert`, `convert-video`, `extract-audio`, `convert-audio`, `image-to-pdf`, `pdf-to-image`, `svg-to-raster` oder `convert-spreadsheet`. Die vollständige Routentabelle und die optionalen Einstellungen finden Sie unter [Konvertierungs-Presets](/de/tools/conversion-presets).
 
-Kompressions-Presets funktionieren genauso. `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb` und `compress-image-to-500kb` führen `compress` aus; `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb` und `compress-pdf-to-2mb` führen `compress-pdf` aus. Jedes legt `mode` auf `targetSize` und `targetSizeKb` auf die im Namen genannte Größe fest.
+Kompressions-Presets funktionieren genauso. `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb` und `compress-image-to-500kb` führen `compress` aus; `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb` und `compress-pdf-to-2mb` führen `compress-pdf` aus. Jedes legt `mode` auf `targetSize` und `targetSizeKb` auf die im Namen genannte Größe fest. Die fünf Pfade `compress-image-to-*kb` sind veraltet, funktionieren aber weiterhin. Rufen Sie stattdessen `compress` mit `{"mode":"targetSize","targetSizeKb":N}` auf.
 
 ### Grundlagen {#essentials}
 

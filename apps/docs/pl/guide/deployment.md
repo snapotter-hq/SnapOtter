@@ -1,8 +1,8 @@
 ---
 description: "Wdrażanie SnapOtter w środowisku produkcyjnym z użyciem Docker. Wymagania sprzętowe, konfiguracja GPU i konfiguracje reverse proxy dla Nginx, Traefik i Cloudflare."
-i18n_source_hash: b4fd8a101a4c
+i18n_source_hash: c282c11f0eee
 i18n_provenance: machine
-i18n_output_hash: 886de85838b7
+i18n_output_hash: 59f6c8a1cf79
 i18n_hash_version: 2
 ---
 
@@ -781,6 +781,8 @@ SnapOtter zawiera anonimową analitykę produktu (wzorce użycia narzędzi, rapo
 ### Wyłączanie analityki {#disabling-analytics}
 
 Wyłączenie w czasie działania to jednokliknięciowy przełącznik administratora. Należy otworzyć Settings > System > Privacy i wyłączyć Anonymous Product Analytics. Działa to natychmiast dla całej instancji, bez przebudowy.
+
+Aby uruchomić nową instancję z już wyłączoną analityką, ustaw [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/pl/guide/configuration#env-snapotter-analytics-default) w usłudze aplikacji przed pierwszym uruchomieniem. Ustawia to tylko wartość początkową, więc administrator może później włączyć analitykę z powrotem.
 
 Aby uzyskać obraz, który nigdy nie może emitować analityki, należy ustawić sztywne wyłączenie w czasie budowania, klonując repozytorium i budując od nowa:
 

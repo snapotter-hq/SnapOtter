@@ -1,8 +1,8 @@
 ---
 description: "Docker を使って SnapOtter を本番環境にデプロイします。ハードウェア要件、GPU のセットアップ、Nginx、Traefik、Cloudflare のリバースプロキシ設定を扱います。"
-i18n_source_hash: b4fd8a101a4c
+i18n_source_hash: c282c11f0eee
 i18n_provenance: machine
-i18n_output_hash: 9b609ce7e583
+i18n_output_hash: b83a233937e5
 i18n_hash_version: 2
 ---
 
@@ -764,6 +764,8 @@ SnapOtter には、バグの発見と機能の改善に役立てるための匿�
 ### アナリティクスの無効化 {#disabling-analytics}
 
 実行時のオプトアウトは、管理者がワンクリックで切り替えられます。Settings > System > Privacy を開き、Anonymous Product Analytics をオフにしてください。インスタンス全体で即座に停止し、再ビルドは不要です。
+
+分析を最初からオフにした状態で新しいインスタンスを起動するには、最初の起動前にアプリサービスに [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/ja/guide/configuration#env-snapotter-analytics-default) を設定します。これは初期値を決めるだけなので、管理者は後から分析をオンに戻せます。
 
 アナリティクスを絶対に送信しないイメージにするには、リポジトリをクローンして再ビルドし、ビルド時のハードオフを設定します。
 

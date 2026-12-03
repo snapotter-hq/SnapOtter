@@ -1,8 +1,8 @@
 ---
 description: "Kompletna dokumentacja API REST. Punkty końcowe narzędzi, przetwarzanie wsadowe, potoki, biblioteka plików, uwierzytelnianie, zespoły i operacje administracyjne."
-i18n_output_hash: 43a7393468da
+i18n_output_hash: 324a0038b5c4
 i18n_hash_version: 2
-i18n_source_hash: e038e80db687
+i18n_source_hash: b3d9f1deee71
 i18n_provenance: human
 ---
 
@@ -143,7 +143,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 - `clientJobId` to opcjonalne pole formularza służące do korelacji postępu dostarczanej przez wywołującego.
 - `fileId` to opcjonalne pole formularza odwołujące się do istniejącego elementu biblioteki plików. Gdy jest obecne, przetworzony wynik jest zapisywany jako nowa wersja, a odpowiedź zawiera `savedFileId`.
 - **Szybkie narzędzia** zwykle zwracają JSON z kodem 200: `{"jobId":"...","downloadUrl":"/api/v1/download/<jobId>/<filename>","originalSize":1234,"processedSize":567}`. Pobierz przetworzony plik z `downloadUrl`.
-- **Każde narzędzie w kolejce** może zwrócić JSON z kodem 202, jeśli działa długo lub przekracza okno synchronicznego oczekiwania: `{"jobId":"...","async":true}`. Połącz się z SSE, aby śledzić postęp, a następnie pobierz plik po zakończeniu (zobacz [Śledzenie postępu](#progress-tracking)).
+- **Każde narzędzie w kolejce** może zwrócić JSON z kodem 202, jeśli działa długo lub przekracza okno synchronicznego oczekiwania: `{"jobId":"...","async":true,"statusUrl":"/api/v1/jobs/<jobId>","progressUrl":"/api/v1/jobs/<jobId>/progress"}`. Nagłówek `Location` zawiera ten sam `statusUrl`. Połącz się z SSE, aby śledzić postęp, lub odpytuj [Stan zadania](#job-status), a następnie pobierz plik po zakończeniu (zobacz [Śledzenie postępu](#progress-tracking)).
 - **Trasy wsadowe** zwracają archiwum ZIP przesyłane bezpośrednio strumieniowo (z nagłówkiem `X-Job-Id`) dla narzędzi zarejestrowanych w ogólnym rejestrze wsadowym.
 
 ## Dokumentacja narzędzi {#tools-reference}
@@ -156,7 +156,7 @@ Wspólny katalog zawiera 121 dedykowanych punktów końcowych ustawień wstępny
 
 Każde ustawienie wstępne blokuje format wyjściowy i deleguje do narzędzia bazowego, takiego jak `convert`, `convert-video`, `extract-audio`, `convert-audio`, `image-to-pdf`, `pdf-to-image`, `svg-to-raster` lub `convert-spreadsheet`. Zobacz [Ustawienia wstępne konwersji](/pl/tools/conversion-presets), aby uzyskać kompletną tabelę tras i opcjonalne ustawienia.
 
-Ustawienia wstępne kompresji działają tak samo. `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb` i `compress-image-to-500kb` uruchamiają `compress`; `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb` i `compress-pdf-to-2mb` uruchamiają `compress-pdf`. Każde z nich blokuje `mode` na `targetSize`, a `targetSizeKb` na rozmiarze podanym w jego nazwie.
+Ustawienia wstępne kompresji działają tak samo. `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb` i `compress-image-to-500kb` uruchamiają `compress`; `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb` i `compress-pdf-to-2mb` uruchamiają `compress-pdf`. Każde z nich blokuje `mode` na `targetSize`, a `targetSizeKb` na rozmiarze podanym w jego nazwie. Pięć ścieżek `compress-image-to-*kb` jest przestarzałych, ale nadal działa. Zamiast nich wywołaj `compress` z `{"mode":"targetSize","targetSizeKb":N}`.
 
 ### Podstawy {#essentials}
 

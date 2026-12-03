@@ -1,8 +1,9 @@
 ---
 description: "Ritaglio intelligente basato su soggetto, volti ed entropia che inquadra le immagini in modo intelligente usando Sharp e il rilevamento dei volti con IA."
-i18n_source_hash: 9e22502f85bd
+i18n_source_hash: 0ed18f86d4b6
 i18n_provenance: human
-i18n_output_hash: f83f7a8ae90e
+i18n_output_hash: 69ee2e8dda9e
+i18n_hash_version: 2
 ---
 
 # Ritaglio intelligente {#smart-crop}
@@ -26,7 +27,7 @@ Ritaglio intelligente basato su soggetto, volti o rifilatura. Usa le strategie a
 | strategy | string | No | `"attention"` | Strategia per la modalità soggetto: `attention` o `entropy` |
 | width | integer | No | - | Larghezza target in pixel |
 | height | integer | No | - | Altezza target in pixel |
-| padding | integer | No | `0` | Percentuale di margine attorno al soggetto (0-50) |
+| padding | integer | No | `0` | Percentuale di margine attorno al soggetto (0-50). In modalità `trim` è il margine mantenuto attorno al contenuto ritagliato, preso dai pixel originali |
 | facePreset | string | No | `"head-shoulders"` | Preset di inquadratura del volto: `closeup`, `head-shoulders`, `upper-body`, `half-body` |
 | sensitivity | number | No | `0.5` | Sensibilità del rilevamento dei volti (0-1) |
 | threshold | integer | No | `30` | Soglia della modalità rifilatura per il rilevamento dello sfondo (0-255) |

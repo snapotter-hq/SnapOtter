@@ -1,8 +1,8 @@
 ---
 description: "Triển khai SnapOtter lên môi trường production bằng Docker. Yêu cầu phần cứng, thiết lập GPU và cấu hình reverse proxy cho Nginx, Traefik và Cloudflare."
-i18n_source_hash: b4fd8a101a4c
+i18n_source_hash: c282c11f0eee
 i18n_provenance: machine
-i18n_output_hash: 06f557bffd42
+i18n_output_hash: 8334f478c397
 i18n_hash_version: 2
 ---
 
@@ -782,6 +782,8 @@ SnapOtter có phân tích sản phẩm ẩn danh (mẫu sử dụng công cụ, 
 ### Tắt phân tích {#disabling-analytics}
 
 Việc tắt khi chạy là một công tắc một cú nhấp chuột dành cho quản trị viên. Mở Settings > System > Privacy và tắt Anonymous Product Analytics. Nó dừng ngay lập tức cho toàn bộ instance, không cần build lại.
+
+Để khởi động một instance mới với phân tích đã tắt sẵn, hãy đặt [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/vi/guide/configuration#env-snapotter-analytics-default) trên dịch vụ ứng dụng trước lần khởi động đầu tiên. Nó chỉ đặt giá trị ban đầu, nên quản trị viên vẫn có thể bật phân tích lại sau đó.
 
 Với một image không bao giờ có thể phát phân tích, hãy đặt hard-off ở thời điểm build bằng cách clone kho mã nguồn và build lại:
 

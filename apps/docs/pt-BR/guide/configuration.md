@@ -1,8 +1,8 @@
 ---
 description: "Todas as variáveis de ambiente do SnapOtter com seus valores padrão. Configure autenticação, armazenamento, modelos de IA, análises e mais."
-i18n_source_hash: af900dd04b4a
+i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: 7c7dd0cd61cf
+i18n_output_hash: 5b3fbcbc66e3
 i18n_hash_version: 2
 ---
 
@@ -191,8 +191,8 @@ Os arquivos Compose publicados repassam todas elas a partir de `.env`, então de
 
 | Variável | Padrão | Descrição |
 |---|---|---|
-| `PUID` | `999` | Executa o processo do contêiner com este UID. Defina de acordo com o usuário do host para bind mounts (`id -u`). Exige um sistema de arquivos raiz gravável; veja o [guia de segurança](/pt-BR/guide/security#why-read-only-is-not-set). |
-| `PGID` | `999` | Executa o processo do contêiner com este GID. Defina de acordo com o grupo do host para bind mounts (`id -g`). Exige um sistema de arquivos raiz gravável; veja o [guia de segurança](/pt-BR/guide/security#why-read-only-is-not-set). |
+| `PUID` | `999` | Executa o processo do contêiner com este UID. Defina de acordo com o usuário do host para bind mounts (`id -u`). Exige um sistema de arquivos raiz gravável; veja o [guia de segurança](/pt-BR/guide/security#why-read-only-is-not-set). Se o ID não puder ser aplicado, o contêiner para com um erro em vez de iniciar como 999. |
+| `PGID` | `999` | Executa o processo do contêiner com este GID. Defina de acordo com o grupo do host para bind mounts (`id -g`). Exige um sistema de arquivos raiz gravável; veja o [guia de segurança](/pt-BR/guide/security#why-read-only-is-not-set). Se o ID não puder ser aplicado, o contêiner para com um erro em vez de iniciar como 999. |
 
 ## Exemplo com Docker {#docker-example}
 

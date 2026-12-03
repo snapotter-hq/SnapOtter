@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter'da kullanıcıları, yerleşik ve özel rolleri, izinleri, API anahtarlarını, ekipleri, oturumları ve denetim günlüğünü yönetin."
-i18n_source_hash: 2578a09d3493
+i18n_source_hash: 2fb6adf1146e
 i18n_provenance: machine
-i18n_output_hash: c7a2073a2ccb
+i18n_output_hash: 0a479ec7eae3
 i18n_hash_version: 2
 ---
 
@@ -30,6 +30,12 @@ Yöneticiler, yönetici paneli veya `POST /api/auth/register` uç noktası arac�
 | `DEFAULT_PASSWORD` | `admin` | İlk yönetici hesabının parolası |
 
 Varsayılan yöneticinin ilk girişte parolasını değiştirmesi gerekir.
+
+### Parola kuralları {#password-rules}
+
+Yeni bir kurulum, 1024 karaktere kadar boş olmayan her parolayı kabul eder. Bir yönetici Settings > Security altında kural ekleyebilir: en düşük uzunluk ve parolanın büyük harf, küçük harf, rakam veya özel karakter içermesinin gerekip gerekmediği. Kurallar, yerel bir parola ayarlandığında veya değiştirildiğinde her seferinde uygulanır.
+
+2.4.0 öncesinde kullanıcıları olan kurulumlar uyguladıkları kuralları korur (en az 8 karakter; büyük harf, küçük harf ve rakam içermeli) ve bir yöneticinin kaydettiği kurallar olduğu gibi kalır.
 
 ### Kimlik doğrulama sağlayıcıları {#authentication-providers}
 

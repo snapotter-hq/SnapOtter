@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-Umgebungsvariablen mit Standardwerten. Konfigurieren Sie Authentifizierung, Speicher, KI-Modelle, Analytics und mehr."
-i18n_source_hash: af900dd04b4a
+i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: cd0f8104a168
+i18n_output_hash: b3324d4ddf16
 i18n_hash_version: 2
 ---
 
@@ -191,8 +191,8 @@ Die veröffentlichten Compose-Dateien reichen sie alle aus `.env` durch, es gen�
 
 | Variable | Standard | Beschreibung |
 |---|---|---|
-| `PUID` | `999` | Den Containerprozess mit dieser UID ausführen. Passen Sie sie für Bind-Mounts an Ihren Host-Benutzer an (`id -u`). Erfordert ein beschreibbares Root-Dateisystem; siehe den [Sicherheitsleitfaden](/de/guide/security#why-read-only-is-not-set). |
-| `PGID` | `999` | Den Containerprozess mit dieser GID ausführen. Passen Sie sie für Bind-Mounts an Ihre Host-Gruppe an (`id -g`). Erfordert ein beschreibbares Root-Dateisystem; siehe den [Sicherheitsleitfaden](/de/guide/security#why-read-only-is-not-set). |
+| `PUID` | `999` | Den Containerprozess mit dieser UID ausführen. Passen Sie sie für Bind-Mounts an Ihren Host-Benutzer an (`id -u`). Erfordert ein beschreibbares Root-Dateisystem; siehe den [Sicherheitsleitfaden](/de/guide/security#why-read-only-is-not-set). Lässt sich die ID nicht anwenden, bricht der Container mit einem Fehler ab, statt als 999 zu starten. |
+| `PGID` | `999` | Den Containerprozess mit dieser GID ausführen. Passen Sie sie für Bind-Mounts an Ihre Host-Gruppe an (`id -g`). Erfordert ein beschreibbares Root-Dateisystem; siehe den [Sicherheitsleitfaden](/de/guide/security#why-read-only-is-not-set). Lässt sich die ID nicht anwenden, bricht der Container mit einem Fehler ab, statt als 999 zu starten. |
 
 ## Docker-Beispiel {#docker-example}
 

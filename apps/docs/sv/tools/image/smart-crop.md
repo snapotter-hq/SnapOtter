@@ -1,8 +1,9 @@
 ---
 description: "Motiv-, ansikts- och entropimedveten beskärning som ramar in bilder intelligent med hjälp av Sharp och AI-ansiktsdetektering."
-i18n_source_hash: 9e22502f85bd
+i18n_source_hash: 0ed18f86d4b6
 i18n_provenance: human
-i18n_output_hash: 34495f017691
+i18n_output_hash: 9b74104ecb0c
+i18n_hash_version: 2
 ---
 
 # Smart Crop {#smart-crop}
@@ -26,7 +27,7 @@ Smart motiv-, ansikts- eller trimningsbaserad beskärning. Använder Sharps stra
 | strategy | string | No | `"attention"` | Strategi för motivläge: `attention` eller `entropy` |
 | width | integer | No | - | Målbredd i pixlar |
 | height | integer | No | - | Målhöjd i pixlar |
-| padding | integer | No | `0` | Utfyllnadsprocent runt motivet (0-50) |
+| padding | integer | No | `0` | Utfyllnadsprocent runt motivet (0-50). I läget `trim` är det marginalen som behålls runt det beskurna innehållet, hämtad från originalpixlarna |
 | facePreset | string | No | `"head-shoulders"` | Förinställning för ansiktsinramning: `closeup`, `head-shoulders`, `upper-body`, `half-body` |
 | sensitivity | number | No | `0.5` | Känslighet för ansiktsdetektering (0-1) |
 | threshold | integer | No | `30` | Tröskel för trimningsläge vid bakgrundsdetektering (0-255) |

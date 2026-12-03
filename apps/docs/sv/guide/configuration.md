@@ -1,8 +1,8 @@
 ---
 description: "Alla miljövariabler i SnapOtter med standardvärden. Konfigurera autentisering, lagring, AI-modeller, analys med mera."
-i18n_source_hash: af900dd04b4a
+i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: db499e7218a8
+i18n_output_hash: 774fd436b3ed
 i18n_hash_version: 2
 ---
 
@@ -191,8 +191,8 @@ De publicerade Compose-filerna skickar vidare alla dessa från `.env`, så det r
 
 | Variabel | Standard | Beskrivning |
 |---|---|---|
-| `PUID` | `999` | Kör containerprocessen som detta UID. Ange så att det matchar din värdanvändare för bind-monteringar (`id -u`). Kräver ett skrivbart rotfilsystem; se [säkerhetsguiden](/sv/guide/security#why-read-only-is-not-set). |
-| `PGID` | `999` | Kör containerprocessen som detta GID. Ange så att det matchar din värdgrupp för bind-monteringar (`id -g`). Kräver ett skrivbart rotfilsystem; se [säkerhetsguiden](/sv/guide/security#why-read-only-is-not-set). |
+| `PUID` | `999` | Kör containerprocessen som detta UID. Ange så att det matchar din värdanvändare för bind-monteringar (`id -u`). Kräver ett skrivbart rotfilsystem; se [säkerhetsguiden](/sv/guide/security#why-read-only-is-not-set). Om ID:t inte kan tillämpas stoppas containern med ett fel i stället för att starta som 999. |
+| `PGID` | `999` | Kör containerprocessen som detta GID. Ange så att det matchar din värdgrupp för bind-monteringar (`id -g`). Kräver ett skrivbart rotfilsystem; se [säkerhetsguiden](/sv/guide/security#why-read-only-is-not-set). Om ID:t inte kan tillämpas stoppas containern med ett fel i stället för att starta som 999. |
 
 ## Docker-exempel {#docker-example}
 

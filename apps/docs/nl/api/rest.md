@@ -1,8 +1,9 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_output_hash: 11e5eddcf148
-i18n_source_hash: e038e80db687
+i18n_output_hash: 8ef41a36c2d5
+i18n_source_hash: b3d9f1deee71
 i18n_provenance: human
+i18n_hash_version: 2
 ---
 
 # REST API-referentie {#rest-api-reference}
@@ -142,7 +143,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 - `clientJobId` is een optioneel formulierveld voor door de aanroeper aangeleverde voortgangscorrelatie.
 - `fileId` is een optioneel formulierveld dat verwijst naar een bestaand item in de bestandsbibliotheek. Wanneer aanwezig, wordt de verwerkte uitvoer opgeslagen als een nieuwe versie en bevat de response `savedFileId`.
 - **Snelle tools** retourneren meestal 200 JSON: `{"jobId":"...","downloadUrl":"/api/v1/download/<jobId>/<filename>","originalSize":1234,"processedSize":567}`. Haal het verwerkte bestand op via `downloadUrl`.
-- **Elke tool in de wachtrij** kan 202 JSON retourneren als deze langlopend is of het synchrone wachtvenster overschrijdt: `{"jobId":"...","async":true}`. Verbind met SSE voor voortgang en download bij voltooiing (zie [Voortgang volgen](#progress-tracking)).
+- **Elke tool in de wachtrij** kan 202 JSON retourneren als deze langlopend is of het synchrone wachtvenster overschrijdt: `{"jobId":"...","async":true,"statusUrl":"/api/v1/jobs/<jobId>","progressUrl":"/api/v1/jobs/<jobId>/progress"}`. De `Location`-header bevat dezelfde `statusUrl`. Verbind met SSE voor voortgang of vraag [Taakstatus](#job-status) periodiek op, en download bij voltooiing (zie [Voortgang volgen](#progress-tracking)).
 - **Batch**-routes retourneren een ZIP-archief dat rechtstreeks wordt gestreamd (met `X-Job-Id`-header) voor tools die zijn geregistreerd in het generieke batchregister.
 
 ## Tools-referentie {#tools-reference}
@@ -155,7 +156,7 @@ De gedeelde catalogus bevat 121 speciale conversiepreset-endpoints zoals `jpg-to
 
 Elke preset vergrendelt het uitvoerformaat en delegeert naar een basistool zoals `convert`, `convert-video`, `extract-audio`, `convert-audio`, `image-to-pdf`, `pdf-to-image`, `svg-to-raster` of `convert-spreadsheet`. Zie [Conversiepresets](/nl/tools/conversion-presets) voor de volledige routetabel en optionele instellingen.
 
-Compressiepresets werken op dezelfde manier. `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb` en `compress-image-to-500kb` draaien `compress`; `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb` en `compress-pdf-to-2mb` draaien `compress-pdf`. Elk vergrendelt `mode` op `targetSize` en `targetSizeKb` op de grootte uit de naam.
+Compressiepresets werken op dezelfde manier. `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb` en `compress-image-to-500kb` draaien `compress`; `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb` en `compress-pdf-to-2mb` draaien `compress-pdf`. Elk vergrendelt `mode` op `targetSize` en `targetSizeKb` op de grootte uit de naam. De vijf `compress-image-to-*kb`-paden zijn verouderd, maar werken nog. Roep in plaats daarvan `compress` aan met `{"mode":"targetSize","targetSizeKb":N}`.
 
 ### Essentials {#essentials}
 

@@ -1,8 +1,8 @@
 ---
 description: "Varsayılan değerleriyle tüm SnapOtter ortam değişkenleri. Kimlik doğrulamayı, depolamayı, AI modellerini, analitiği ve daha fazlasını yapılandırın."
-i18n_source_hash: af900dd04b4a
+i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: f1c8628da9a8
+i18n_output_hash: 6df6ceaa7fb2
 i18n_hash_version: 2
 ---
 
@@ -191,8 +191,8 @@ Yayımlanan Compose dosyaları bunların hepsini `.env` dosyasından aktarır, b
 
 | Değişken | Varsayılan | Açıklama |
 |---|---|---|
-| `PUID` | `999` | Konteyner işlemini bu UID ile çalıştırır. Bind mount'lar için ana makinedeki kullanıcınızla eşleşecek şekilde ayarlayın (`id -u`). Yazılabilir bir kök dosya sistemi gerekir; [güvenlik rehberine](/tr/guide/security#why-read-only-is-not-set) bakın. |
-| `PGID` | `999` | Konteyner işlemini bu GID ile çalıştırır. Bind mount'lar için ana makinedeki grubunuzla eşleşecek şekilde ayarlayın (`id -g`). Yazılabilir bir kök dosya sistemi gerekir; [güvenlik rehberine](/tr/guide/security#why-read-only-is-not-set) bakın. |
+| `PUID` | `999` | Konteyner işlemini bu UID ile çalıştırır. Bind mount'lar için ana makinedeki kullanıcınızla eşleşecek şekilde ayarlayın (`id -u`). Yazılabilir bir kök dosya sistemi gerekir; [güvenlik rehberine](/tr/guide/security#why-read-only-is-not-set) bakın. Kimlik uygulanamazsa konteyner 999 ile başlamak yerine hatayla durur. |
+| `PGID` | `999` | Konteyner işlemini bu GID ile çalıştırır. Bind mount'lar için ana makinedeki grubunuzla eşleşecek şekilde ayarlayın (`id -g`). Yazılabilir bir kök dosya sistemi gerekir; [güvenlik rehberine](/tr/guide/security#why-read-only-is-not-set) bakın. Kimlik uygulanamazsa konteyner 999 ile başlamak yerine hatayla durur. |
 
 ## Docker örneği {#docker-example}
 

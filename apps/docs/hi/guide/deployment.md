@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter को Docker के साथ प्रोडक्शन में डिप्लॉय करें। हार्डवेयर आवश्यकताएँ, GPU सेटअप, और Nginx, Traefik तथा Cloudflare के लिए रिवर्स प्रॉक्सी कॉन्फ़िग।"
-i18n_source_hash: b4fd8a101a4c
+i18n_source_hash: c282c11f0eee
 i18n_provenance: machine
-i18n_output_hash: d23d65452683
+i18n_output_hash: 342b6d270988
 i18n_hash_version: 2
 ---
 
@@ -764,6 +764,8 @@ SnapOtter में बग पकड़ने और फ़ीचर सुध�
 ### एनालिटिक्स अक्षम करना {#disabling-analytics}
 
 रनटाइम ऑप्ट-आउट एक-क्लिक एडमिन टॉगल है। Settings > System > Privacy खोलें और Anonymous Product Analytics बंद करें। यह पूरे इंस्टेंस के लिए तुरंत रुक जाता है, किसी रीबिल्ड की ज़रूरत नहीं।
+
+किसी नए इंस्टेंस को एनालिटिक्स पहले से बंद रखकर शुरू करने के लिए, पहली बार बूट होने से पहले ऐप सर्विस पर [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/hi/guide/configuration#env-snapotter-analytics-default) सेट करें। यह केवल शुरुआती मान तय करता है, इसलिए एडमिन बाद में एनालिटिक्स फिर से चालू कर सकता है।
 
 ऐसी इमेज के लिए जो कभी एनालिटिक्स उत्सर्जित नहीं कर सकती, रिपॉज़िटरी क्लोन करके और रीबिल्ड करके बिल्ड-टाइम हार्ड-ऑफ़ सेट करें:
 

@@ -1,8 +1,8 @@
 ---
 description: "在 SnapOtter 中管理使用者、內建與自訂角色、權限、API 金鑰、團隊、工作階段以及稽核日誌。"
-i18n_source_hash: 2578a09d3493
+i18n_source_hash: 2fb6adf1146e
 i18n_provenance: machine
-i18n_output_hash: 87839b71694e
+i18n_output_hash: bd2edae95796
 i18n_hash_version: 2
 ---
 
@@ -30,6 +30,12 @@ SnapOtter 內建三種角色、17 項細緻權限，並支援具備可選之每�
 | `DEFAULT_PASSWORD` | `admin` | 初始管理員帳號的密碼 |
 
 預設管理員在首次登入時必須變更密碼。
+
+### 密碼規則 {#password-rules}
+
+全新安裝接受任何非空白密碼，最長 1024 個字元。管理員可以在「設定 > 安全性」下新增規則：最小長度，以及密碼是否需要大寫字母、小寫字母、數字或特殊字元。每當設定或變更本機密碼時，這些規則都會生效。
+
+在 2.4.0 之前就已有使用者的安裝會保留其原有的規則（至少 8 個字元，包含大寫字母、小寫字母與數字），管理員儲存過的任何規則也維持不變。
 
 ### 驗證提供者 {#authentication-providers}
 

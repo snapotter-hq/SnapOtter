@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 所有環境變數及其預設值。可設定驗證、儲存空間、AI 模型、分析等項目。"
-i18n_source_hash: af900dd04b4a
+i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: 12a822cbb3f8
+i18n_output_hash: 72d816aef1ce
 i18n_hash_version: 2
 ---
 
@@ -191,8 +191,8 @@ SnapOtter 會在容器內的 `$PATH` 上尋找每個處理用的執行檔，因�
 
 | 變數 | 預設值 | 說明 |
 |---|---|---|
-| `PUID` | `999` | 以此 UID 執行容器程序。使用綁定掛載時，請設為與主機使用者相符的值（`id -u`）。需要可寫入的根檔案系統；請參閱[安全性指南](/zh-TW/guide/security#why-read-only-is-not-set)。 |
-| `PGID` | `999` | 以此 GID 執行容器程序。使用綁定掛載時，請設為與主機群組相符的值（`id -g`）。需要可寫入的根檔案系統；請參閱[安全性指南](/zh-TW/guide/security#why-read-only-is-not-set)。 |
+| `PUID` | `999` | 以此 UID 執行容器程序。使用綁定掛載時，請設為與主機使用者相符的值（`id -u`）。需要可寫入的根檔案系統；請參閱[安全性指南](/zh-TW/guide/security#why-read-only-is-not-set)。 若無法套用該 ID，容器會回報錯誤並停止，而不是以 999 啟動。 |
+| `PGID` | `999` | 以此 GID 執行容器程序。使用綁定掛載時，請設為與主機群組相符的值（`id -g`）。需要可寫入的根檔案系統；請參閱[安全性指南](/zh-TW/guide/security#why-read-only-is-not-set)。 若無法套用該 ID，容器會回報錯誤並停止，而不是以 999 啟動。 |
 
 ## Docker 範例 {#docker-example}
 

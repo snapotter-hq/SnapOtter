@@ -1,8 +1,8 @@
 ---
 description: "انشر SnapOtter في بيئة الإنتاج باستخدام Docker. متطلبات العتاد، وإعداد GPU، وإعدادات الوكيل العكسي لكل من Nginx وTraefik وCloudflare."
-i18n_source_hash: b4fd8a101a4c
+i18n_source_hash: c282c11f0eee
 i18n_provenance: machine
-i18n_output_hash: 6124ae723888
+i18n_output_hash: 52bc51251b85
 i18n_hash_version: 2
 ---
 
@@ -782,6 +782,8 @@ gh workflow run release.yml
 ### تعطيل التحليلات {#disabling-analytics}
 
 إلغاء الاشتراك أثناء التشغيل هو مفتاح تبديل بنقرة واحدة للمسؤول. افتح الإعدادات > النظام > الخصوصية وأوقف تحليلات المنتج المجهولة. يتوقف ذلك فورًا للنسخة بأكملها دون الحاجة إلى إعادة بناء.
+
+لبدء نسخة جديدة والتحليلات متوقفة أصلًا، اضبط [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/ar/guide/configuration#env-snapotter-analytics-default) على خدمة التطبيق قبل أول تشغيل لها. فهو يحدد القيمة الابتدائية فقط، لذا يمكن للمسؤول تفعيل التحليلات لاحقًا.
 
 للحصول على صورة لا يمكنها إصدار تحليلات أبدًا، اضبط الإيقاف الدائم وقت البناء باستنساخ المستودع وإعادة البناء:
 

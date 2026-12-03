@@ -1,8 +1,8 @@
 ---
 description: "Zarządzaj użytkownikami, wbudowanymi i niestandardowymi rolami, uprawnieniami, kluczami API, zespołami, sesjami i dziennikiem audytu w SnapOtter."
-i18n_source_hash: 2578a09d3493
+i18n_source_hash: 2fb6adf1146e
 i18n_provenance: machine
-i18n_output_hash: 6835c8975705
+i18n_output_hash: a9eaade8fa41
 i18n_hash_version: 2
 ---
 
@@ -30,6 +30,12 @@ Przy pierwszym uruchomieniu SnapOtter tworzy domyślne konto administratora. Dan
 | `DEFAULT_PASSWORD` | `admin` | Hasło dla początkowego konta administratora |
 
 Domyślny administrator jest zobowiązany do zmiany hasła przy pierwszym logowaniu.
+
+### Zasady haseł {#password-rules}
+
+Nowa instalacja akceptuje dowolne niepuste hasło do 1024 znaków. Administrator może dodać zasady w Settings > Security: minimalną długość oraz to, czy hasło musi zawierać wielką literę, małą literę, cyfrę lub znak specjalny. Zasady obowiązują za każdym razem, gdy ustawiane lub zmieniane jest hasło lokalne.
+
+Instalacje, które miały już użytkowników przed wersją 2.4.0, zachowują dotychczas egzekwowane zasady (co najmniej 8 znaków, z wielką literą, małą literą i cyfrą), a zasady zapisane przez administratora pozostają bez zmian.
 
 ### Dostawcy uwierzytelniania {#authentication-providers}
 

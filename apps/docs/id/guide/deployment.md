@@ -1,8 +1,8 @@
 ---
 description: "Deploy SnapOtter ke produksi dengan Docker. Kebutuhan perangkat keras, pengaturan GPU, dan konfigurasi reverse proxy untuk Nginx, Traefik, dan Cloudflare."
-i18n_source_hash: b4fd8a101a4c
+i18n_source_hash: c282c11f0eee
 i18n_provenance: machine
-i18n_output_hash: 7a1f8bf73e4d
+i18n_output_hash: 2170172db731
 i18n_hash_version: 2
 ---
 
@@ -781,6 +781,8 @@ SnapOtter menyertakan analitik produk anonim (pola penggunaan alat, laporan erro
 ### Menonaktifkan analitik {#disabling-analytics}
 
 Opt-out saat runtime berupa toggle admin satu klik. Buka Settings > System > Privacy dan matikan Anonymous Product Analytics. Analitik berhenti seketika untuk seluruh instance, tanpa perlu rebuild.
+
+Untuk memulai instance baru dengan analitik sudah mati, atur [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/id/guide/configuration#env-snapotter-analytics-default) pada layanan app sebelum boot pertamanya. Ini hanya menentukan nilai awal, sehingga admin tetap dapat menyalakan analitik kembali nanti.
 
 Untuk image yang tidak pernah dapat mengirim analitik, atur hard-off saat build dengan meng-clone repositori dan melakukan rebuild:
 

@@ -1,8 +1,9 @@
 ---
 description: "Memperbesar gambar 2x hingga 4x dengan super-resolusi AI Real-ESRGAN sambil mempertahankan detail halus."
-i18n_source_hash: 150032e99476
+i18n_source_hash: 71606aceeb50
 i18n_provenance: human
-i18n_output_hash: 0aaaa70e54a8
+i18n_output_hash: f9664fde88ca
+i18n_hash_version: 2
 ---
 
 # Image Upscaling {#image-upscaling}
@@ -78,6 +79,7 @@ data: {"phase":"processing","stage":"Upscaling...","percent":60}
 
 - Memerlukan model bundle `upscale-enhance` untuk diinstal (5-6 GB).
 - Menggunakan Real-ESRGAN jika tersedia; kembali ke interpolasi Lanczos jika model AI tidak tersedia.
+- Pada host tanpa GPU, masukan yang lebih besar dari [`MAX_CPU_UPSCALE_MP`](/id/guide/configuration#env-max-cpu-upscale-mp) (4 MP secara bawaan) terlebih dahulu diperkecil dengan Lanczos ke ukuran terbesar yang diizinkan batas CPU, lalu di-upscale. Hasilnya kemudian menyertakan `inputResizedTo` (`{"width":...,"height":...}`). Jika hasil yang diperkecil tidak akan lebih besar dari aslinya, permintaan ditolak.
 - Opsi `faceEnhance` menerapkan pemulihan wajah GFPGAN selama pembesaran untuk kualitas wajah yang lebih baik.
 - Untuk format keluaran yang tidak dapat dipratinjau di browser (HEIC, JXL, TIFF), pratinjau WebP dihasilkan bersama keluaran utama.
 - Mendukung format masukan HEIC/HEIF, RAW, TGA, PSD, EXR, dan HDR melalui pendekodean otomatis.

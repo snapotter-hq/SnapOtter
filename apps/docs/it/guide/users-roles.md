@@ -1,8 +1,8 @@
 ---
 description: "Gestisci utenti, ruoli integrati e personalizzati, permessi, chiavi API, team, sessioni e il log di audit in SnapOtter."
-i18n_source_hash: 2578a09d3493
+i18n_source_hash: 2fb6adf1146e
 i18n_provenance: machine
-i18n_output_hash: 914aa0bc6276
+i18n_output_hash: 9316c5dba2e7
 i18n_hash_version: 2
 ---
 
@@ -30,6 +30,12 @@ Al primo avvio SnapOtter crea un account amministratore predefinito. Le credenzi
 | `DEFAULT_PASSWORD` | `admin` | Password per l'account amministratore iniziale |
 
 L'amministratore predefinito è tenuto a cambiare la propria password al primo accesso.
+
+### Regole per le password {#password-rules}
+
+Una nuova installazione accetta qualsiasi password non vuota, fino a 1024 caratteri. Un amministratore può aggiungere regole in Impostazioni > Sicurezza: una lunghezza minima e se una password richieda una lettera maiuscola, una minuscola, una cifra o un carattere speciale. Le regole si applicano ogni volta che una password locale viene impostata o modificata.
+
+Le installazioni che avevano già utenti prima della 2.4.0 mantengono le regole che applicavano (almeno 8 caratteri, con una lettera maiuscola, una minuscola e una cifra), e qualsiasi regola salvata da un amministratore resta invariata.
 
 ### Provider di autenticazione {#authentication-providers}
 

@@ -1,8 +1,9 @@
 ---
 description: "Cắt ảnh nhận biết chủ thể, khuôn mặt và entropy để đóng khung ảnh thông minh bằng Sharp và AI phát hiện khuôn mặt."
-i18n_source_hash: 9e22502f85bd
+i18n_source_hash: 0ed18f86d4b6
 i18n_provenance: human
-i18n_output_hash: 61a1c1077782
+i18n_output_hash: d7ee9ede441f
+i18n_hash_version: 2
 ---
 
 # Smart Crop {#smart-crop}
@@ -26,7 +27,7 @@ Cắt thông minh nhận biết chủ thể, nhận biết khuôn mặt, hoặc 
 | strategy | string | Không | `"attention"` | Chiến lược cho chế độ subject: `attention` hoặc `entropy` |
 | width | integer | Không | - | Chiều rộng đích tính bằng pixel |
 | height | integer | Không | - | Chiều cao đích tính bằng pixel |
-| padding | integer | Không | `0` | Phần trăm khoảng đệm quanh chủ thể (0-50) |
+| padding | integer | Không | `0` | Phần trăm khoảng đệm quanh chủ thể (0-50). Ở chế độ `trim`, đây là lề giữ lại quanh nội dung đã cắt, lấy từ các pixel gốc |
 | facePreset | string | Không | `"head-shoulders"` | Preset đóng khung khuôn mặt: `closeup`, `head-shoulders`, `upper-body`, `half-body` |
 | sensitivity | number | Không | `0.5` | Độ nhạy phát hiện khuôn mặt (0-1) |
 | threshold | integer | Không | `30` | Ngưỡng chế độ trim để phát hiện nền (0-255) |

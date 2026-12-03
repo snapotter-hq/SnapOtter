@@ -1,8 +1,9 @@
 ---
 description: "सब्जेक्ट-, फ़ेस-, और एन्ट्रॉपी-अवेयर क्रॉपिंग जो Sharp और AI फ़ेस डिटेक्शन का उपयोग करके छवियों को बुद्धिमानी से फ़्रेम करती है।"
-i18n_source_hash: 9e22502f85bd
+i18n_source_hash: 0ed18f86d4b6
 i18n_provenance: human
-i18n_output_hash: 1bcc0731dfac
+i18n_output_hash: c755775a51dc
+i18n_hash_version: 2
 ---
 
 # Smart Crop {#smart-crop}
@@ -26,7 +27,7 @@ i18n_output_hash: 1bcc0731dfac
 | strategy | string | No | `"attention"` | सब्जेक्ट मोड के लिए रणनीति: `attention` या `entropy` |
 | width | integer | No | - | पिक्सेल में लक्ष्य चौड़ाई |
 | height | integer | No | - | पिक्सेल में लक्ष्य ऊँचाई |
-| padding | integer | No | `0` | सब्जेक्ट के चारों ओर पैडिंग प्रतिशत (0-50) |
+| padding | integer | No | `0` | सब्जेक्ट के चारों ओर पैडिंग प्रतिशत (0-50)। `trim` मोड में यह ट्रिम की गई सामग्री के चारों ओर रखा जाने वाला मार्जिन है, जो मूल पिक्सेल से लिया जाता है |
 | facePreset | string | No | `"head-shoulders"` | फ़ेस फ़्रेमिंग प्रीसेट: `closeup`, `head-shoulders`, `upper-body`, `half-body` |
 | sensitivity | number | No | `0.5` | फ़ेस डिटेक्शन संवेदनशीलता (0-1) |
 | threshold | integer | No | `30` | बैकग्राउंड डिटेक्शन के लिए ट्रिम मोड थ्रेशोल्ड (0-255) |

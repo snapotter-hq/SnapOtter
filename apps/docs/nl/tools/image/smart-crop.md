@@ -1,8 +1,9 @@
 ---
 description: "Onderwerp-, gezichts- en entropiebewust bijsnijden dat afbeeldingen slim kadreert met Sharp en AI-gezichtsherkenning."
-i18n_source_hash: 9e22502f85bd
+i18n_source_hash: 0ed18f86d4b6
 i18n_provenance: human
-i18n_output_hash: e307e0e518c3
+i18n_output_hash: 9f4359c7a4d2
+i18n_hash_version: 2
 ---
 
 # Smart Crop {#smart-crop}
@@ -26,7 +27,7 @@ Slim bijsnijden op basis van onderwerp, gezicht of trim. Gebruikt de attention/e
 | strategy | string | Nee | `"attention"` | Strategie voor de onderwerpmodus: `attention` of `entropy` |
 | width | integer | Nee | - | Doelbreedte in pixels |
 | height | integer | Nee | - | Doelhoogte in pixels |
-| padding | integer | Nee | `0` | Opvulpercentage rond het onderwerp (0-50) |
+| padding | integer | Nee | `0` | Opvulpercentage rond het onderwerp (0-50). In de modus `trim` is dit de marge die rond de bijgesneden inhoud behouden blijft, genomen uit de originele pixels |
 | facePreset | string | Nee | `"head-shoulders"` | Preset voor gezichtskadrering: `closeup`, `head-shoulders`, `upper-body`, `half-body` |
 | sensitivity | number | Nee | `0.5` | Gevoeligheid van gezichtsherkenning (0-1) |
 | threshold | integer | Nee | `30` | Trimmodusdrempel voor achtergronddetectie (0-255) |

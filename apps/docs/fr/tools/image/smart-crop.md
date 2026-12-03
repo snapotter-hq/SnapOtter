@@ -1,8 +1,9 @@
 ---
 description: "Recadrage intelligent tenant compte du sujet, des visages et de l'entropie, qui cadre les images de manière pertinente grâce à Sharp et à la détection de visages par IA."
-i18n_source_hash: 9e22502f85bd
+i18n_source_hash: 0ed18f86d4b6
 i18n_provenance: human
-i18n_output_hash: 89915ca6b9a5
+i18n_output_hash: 1f56a81aaacb
+i18n_hash_version: 2
 ---
 
 # Recadrage intelligent {#smart-crop}
@@ -26,7 +27,7 @@ Recadrage intelligent basé sur le sujet, les visages ou le rognage. Utilise les
 | strategy | string | Non | `"attention"` | Stratégie pour le mode sujet : `attention` ou `entropy` |
 | width | integer | Non | - | Largeur cible en pixels |
 | height | integer | Non | - | Hauteur cible en pixels |
-| padding | integer | Non | `0` | Pourcentage de marge autour du sujet (0-50) |
+| padding | integer | Non | `0` | Pourcentage de marge autour du sujet (0-50). En mode `trim`, c'est la marge conservée autour du contenu rogné, prise dans les pixels d'origine |
 | facePreset | string | Non | `"head-shoulders"` | Préréglage de cadrage du visage : `closeup`, `head-shoulders`, `upper-body`, `half-body` |
 | sensitivity | number | Non | `0.5` | Sensibilité de la détection de visages (0-1) |
 | threshold | integer | Non | `30` | Seuil du mode rognage pour la détection de l'arrière-plan (0-255) |

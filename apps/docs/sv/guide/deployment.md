@@ -1,8 +1,8 @@
 ---
 description: "Driftsätt SnapOtter i produktion med Docker. Maskinvarukrav, GPU-konfiguration och reverse proxy-konfigurationer för Nginx, Traefik och Cloudflare."
-i18n_source_hash: b4fd8a101a4c
+i18n_source_hash: c282c11f0eee
 i18n_provenance: machine
-i18n_output_hash: af6611aec95a
+i18n_output_hash: fb8304cdc7f6
 i18n_hash_version: 2
 ---
 
@@ -782,6 +782,8 @@ SnapOtter innehåller anonym produktanalys (användningsmönster för verktyg, f
 ### Inaktivera analys {#disabling-analytics}
 
 Avanmälan vid körning är ett administratörsreglage med ett klick. Öppna Settings > System > Privacy och stäng av Anonymous Product Analytics. Det slutar gälla omedelbart för hela instansen, ingen ombyggnad behövs.
+
+För att starta en ny instans med analys redan avstängd, ange [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/sv/guide/configuration#env-snapotter-analytics-default) på appens tjänst före dess första start. Det anger bara startvärdet, så en administratör kan slå på analys senare.
 
 För en avbild som aldrig kan skicka analys, ange det hårda avstängningsläget vid bygget genom att klona förvaret och bygga om:
 

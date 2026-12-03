@@ -1,8 +1,9 @@
 ---
 description: "Sharp와 AI 얼굴 인식을 사용해 이미지를 지능적으로 구성하는 피사체, 얼굴, 엔트로피 인식 자르기입니다."
-i18n_source_hash: 9e22502f85bd
+i18n_source_hash: 0ed18f86d4b6
 i18n_provenance: human
-i18n_output_hash: e879f88e0fda
+i18n_output_hash: c60499977489
+i18n_hash_version: 2
 ---
 
 # Smart Crop {#smart-crop}
@@ -26,7 +27,7 @@ i18n_output_hash: e879f88e0fda
 | strategy | string | No | `"attention"` | 피사체 모드 전략: `attention` 또는 `entropy` |
 | width | integer | No | - | 목표 너비(픽셀) |
 | height | integer | No | - | 목표 높이(픽셀) |
-| padding | integer | No | `0` | 피사체 주위 여백 백분율 (0-50) |
+| padding | integer | No | `0` | 피사체 주위 여백 백분율 (0-50). `trim` 모드에서는 잘라낸 콘텐츠 주위에 남기는 여백이며, 원본 픽셀에서 가져옵니다 |
 | facePreset | string | No | `"head-shoulders"` | 얼굴 구도 프리셋: `closeup`, `head-shoulders`, `upper-body`, `half-body` |
 | sensitivity | number | No | `0.5` | 얼굴 인식 감도 (0-1) |
 | threshold | integer | No | `30` | 배경 인식을 위한 트림 모드 임계값 (0-255) |

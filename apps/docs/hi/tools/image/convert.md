@@ -1,8 +1,9 @@
 ---
 description: "AVIF, JXL, और HEIC जैसे आधुनिक फ़ॉर्मेट सहित छवियों को फ़ॉर्मेट के बीच परिवर्तित करें।"
-i18n_source_hash: 2639f333073f
+i18n_source_hash: efed8299847c
 i18n_provenance: human
-i18n_output_hash: d2a3deb5118b
+i18n_output_hash: 4a3ce51f4dad
+i18n_hash_version: 2
 ---
 
 # इमेज कन्वर्ट {#convert}
@@ -77,6 +78,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/convert \
 ## Notes {#notes}
 
 - आउटपुट फ़ाइलनाम एक्सटेंशन स्वचालित रूप से लक्षित फ़ॉर्मेट से मेल खाने के लिए अद्यतन किया जाता है।
+- एनिमेटेड GIF या WebP में हर फ़्रेम सुरक्षित रहता है, जब लक्ष्य GIF, WebP या AVIF हो। एनिमेटेड AVIF को FFmpeg से एन्कोड किया जाता है। अन्य लक्ष्यों के लिए पहला फ़्रेम लिया जाता है।
+- मल्टी-पेज TIFF में हर पेज सुरक्षित रहता है, जब लक्ष्य TIFF हो।
 - SVG इनपुट परिवर्तन से पहले 300 DPI पर रैस्टराइज़ किए जाते हैं।
 - PSD परिवर्तन के लिए सर्वर पर ImageMagick स्थापित होना आवश्यक है।
 - BMP, EPS, ICO, JP2, JXL, PPM, QOI, और TGA विशेष CLI एन्कोडर का उपयोग करते हैं और Sharp प्रोसेसिंग को बायपास करते हैं।

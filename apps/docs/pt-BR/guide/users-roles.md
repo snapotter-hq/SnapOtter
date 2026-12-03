@@ -1,8 +1,8 @@
 ---
 description: "Gerencie usuários, papéis integrados e personalizados, permissões, chaves de API, times, sessões e o log de auditoria no SnapOtter."
-i18n_source_hash: 2578a09d3493
+i18n_source_hash: 2fb6adf1146e
 i18n_provenance: machine
-i18n_output_hash: 0191667b277e
+i18n_output_hash: 9f0c63f860fd
 i18n_hash_version: 2
 ---
 
@@ -30,6 +30,12 @@ Na primeira inicialização, o SnapOtter cria uma conta de admin padrão. As cre
 | `DEFAULT_PASSWORD` | `admin` | Senha da conta de admin inicial |
 
 O admin padrão é obrigado a alterar a senha no primeiro login.
+
+### Regras de senha {#password-rules}
+
+Uma instalação nova aceita qualquer senha não vazia, com até 1024 caracteres. Um administrador pode adicionar regras em Settings > Security: um tamanho mínimo e se a senha precisa de uma letra maiúscula, uma letra minúscula, um dígito ou um caractere especial. As regras valem sempre que uma senha local é definida ou alterada.
+
+Instalações que já tinham usuários antes da 2.4.0 mantêm as regras que aplicavam (pelo menos 8 caracteres, com uma letra maiúscula, uma letra minúscula e um dígito), e qualquer regra que um administrador tenha salvado continua como estava.
 
 ### Provedores de autenticação {#authentication-providers}
 

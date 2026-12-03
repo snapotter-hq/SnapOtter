@@ -1,8 +1,9 @@
 ---
 description: "การครอปที่รับรู้วัตถุ ใบหน้า และเอนโทรปี ซึ่งจัดเฟรมภาพอย่างชาญฉลาดด้วย Sharp และการตรวจจับใบหน้าด้วย AI"
-i18n_source_hash: 9e22502f85bd
+i18n_source_hash: 0ed18f86d4b6
 i18n_provenance: human
-i18n_output_hash: bc9863725e0d
+i18n_output_hash: 52bc47e86a23
+i18n_hash_version: 2
 ---
 
 # Smart Crop {#smart-crop}
@@ -26,7 +27,7 @@ i18n_output_hash: bc9863725e0d
 | strategy | string | No | `"attention"` | กลยุทธ์สำหรับโหมด subject: `attention` หรือ `entropy` |
 | width | integer | No | - | ความกว้างเป้าหมายเป็นพิกเซล |
 | height | integer | No | - | ความสูงเป้าหมายเป็นพิกเซล |
-| padding | integer | No | `0` | เปอร์เซ็นต์ระยะขอบรอบวัตถุ (0-50) |
+| padding | integer | No | `0` | เปอร์เซ็นต์ระยะขอบรอบวัตถุ (0-50) ในโหมด `trim` คือระยะขอบที่คงไว้รอบเนื้อหาที่ตัดแล้ว โดยนำมาจากพิกเซลต้นฉบับ |
 | facePreset | string | No | `"head-shoulders"` | พรีเซ็ตการจัดเฟรมใบหน้า: `closeup`, `head-shoulders`, `upper-body`, `half-body` |
 | sensitivity | number | No | `0.5` | ความไวในการตรวจจับใบหน้า (0-1) |
 | threshold | integer | No | `30` | เกณฑ์โหมด trim สำหรับการตรวจจับพื้นหลัง (0-255) |

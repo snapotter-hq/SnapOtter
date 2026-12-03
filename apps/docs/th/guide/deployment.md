@@ -1,8 +1,8 @@
 ---
 description: "ติดตั้ง SnapOtter ในระบบจริงด้วย Docker ครอบคลุมความต้องการด้านฮาร์ดแวร์ การตั้งค่า GPU และการกำหนดค่า reverse proxy สำหรับ Nginx, Traefik และ Cloudflare"
-i18n_source_hash: b4fd8a101a4c
+i18n_source_hash: c282c11f0eee
 i18n_provenance: human
-i18n_output_hash: f1b5223fd28f
+i18n_output_hash: 541fe7333545
 i18n_hash_version: 2
 ---
 
@@ -782,6 +782,8 @@ SnapOtter มีการวิเคราะห์ผลิตภัณฑ์�
 ### การปิดการวิเคราะห์ {#disabling-analytics}
 
 การเลือกไม่เข้าร่วมระหว่างรันไทม์ทำได้ด้วยสวิตช์ของผู้ดูแลระบบเพียงคลิกเดียว เปิด Settings > System > Privacy แล้วปิด Anonymous Product Analytics การวิเคราะห์จะหยุดทันทีสำหรับทั้งอินสแตนซ์ โดยไม่ต้องสร้างใหม่
+
+หากต้องการเริ่มอินสแตนซ์ใหม่โดยปิดการวิเคราะห์ไว้แล้ว ให้ตั้ง [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/th/guide/configuration#env-snapotter-analytics-default) บนเซอร์วิสของแอปก่อนบูตครั้งแรก ค่านี้กำหนดเพียงค่าเริ่มต้น ผู้ดูแลระบบจึงยังเปิดการวิเคราะห์ภายหลังได้
 
 สำหรับอิมเมจที่ไม่มีทางส่งข้อมูลวิเคราะห์ได้เลย ให้ตั้งค่าปิดถาวรตอนสร้างโดยโคลนที่เก็บแล้วสร้างใหม่:
 

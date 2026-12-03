@@ -1,8 +1,8 @@
 ---
 description: "Kelola pengguna, peran bawaan dan kustom, izin, kunci API, tim, sesi, dan log audit di SnapOtter."
-i18n_source_hash: 2578a09d3493
+i18n_source_hash: 2fb6adf1146e
 i18n_provenance: machine
-i18n_output_hash: 8ab19303f0ce
+i18n_output_hash: 9d75c99b5acb
 i18n_hash_version: 2
 ---
 
@@ -30,6 +30,12 @@ Pada startup pertama SnapOtter membuat akun admin bawaan. Kredensialnya berasal 
 | `DEFAULT_PASSWORD` | `admin` | Kata sandi untuk akun admin awal |
 
 Admin bawaan diwajibkan mengubah kata sandinya saat login pertama.
+
+### Aturan kata sandi {#password-rules}
+
+Instalasi baru menerima kata sandi apa pun yang tidak kosong, hingga 1024 karakter. Admin dapat menambahkan aturan di Settings > Security: panjang minimum, dan apakah kata sandi perlu huruf kapital, huruf kecil, angka, atau karakter khusus. Aturan ini berlaku setiap kali kata sandi lokal diatur atau diubah.
+
+Instalasi yang sudah memiliki pengguna sebelum 2.4.0 mempertahankan aturan yang sebelumnya diterapkan (minimal 8 karakter, dengan huruf kapital, huruf kecil, dan angka), dan aturan apa pun yang pernah disimpan admin tetap seperti semula.
 
 ### Penyedia autentikasi {#authentication-providers}
 

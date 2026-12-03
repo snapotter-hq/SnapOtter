@@ -1,8 +1,8 @@
 ---
 description: "Todas las variables de entorno de SnapOtter con sus valores predeterminados. Configura autenticación, almacenamiento, modelos de IA, analítica y más."
-i18n_source_hash: af900dd04b4a
+i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: 223bede9d1cc
+i18n_output_hash: 3de83a617e75
 i18n_hash_version: 2
 ---
 
@@ -191,8 +191,8 @@ Los archivos Compose publicados pasan todas ellas desde `.env`, así que basta c
 
 | Variable | Predeterminado | Descripción |
 |---|---|---|
-| `PUID` | `999` | Ejecuta el proceso del contenedor con este UID. Ponlo para que coincida con tu usuario del host en los montajes de enlace (`id -u`). Requiere un sistema de archivos raíz escribible; consulta la [guía de seguridad](/es/guide/security#why-read-only-is-not-set). |
-| `PGID` | `999` | Ejecuta el proceso del contenedor con este GID. Ponlo para que coincida con tu grupo del host en los montajes de enlace (`id -g`). Requiere un sistema de archivos raíz escribible; consulta la [guía de seguridad](/es/guide/security#why-read-only-is-not-set). |
+| `PUID` | `999` | Ejecuta el proceso del contenedor con este UID. Ponlo para que coincida con tu usuario del host en los montajes de enlace (`id -u`). Requiere un sistema de archivos raíz escribible; consulta la [guía de seguridad](/es/guide/security#why-read-only-is-not-set). Si no se puede aplicar el ID, el contenedor se detiene con un error en lugar de arrancar como 999. |
+| `PGID` | `999` | Ejecuta el proceso del contenedor con este GID. Ponlo para que coincida con tu grupo del host en los montajes de enlace (`id -g`). Requiere un sistema de archivos raíz escribible; consulta la [guía de seguridad](/es/guide/security#why-read-only-is-not-set). Si no se puede aplicar el ID, el contenedor se detiene con un error en lugar de arrancar como 999. |
 
 ## Ejemplo de Docker {#docker-example}
 

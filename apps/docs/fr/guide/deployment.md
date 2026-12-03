@@ -1,8 +1,8 @@
 ---
 description: "Déployez SnapOtter en production avec Docker. Configuration matérielle requise, configuration GPU et configurations de reverse proxy pour Nginx, Traefik et Cloudflare."
-i18n_source_hash: b4fd8a101a4c
+i18n_source_hash: c282c11f0eee
 i18n_provenance: machine
-i18n_output_hash: 828f7d052a4c
+i18n_output_hash: 5f99c1181faf
 i18n_hash_version: 2
 ---
 
@@ -784,6 +784,8 @@ SnapOtter inclut une analytique produit anonyme (habitudes d'utilisation des out
 ### Désactiver l'analytique {#disabling-analytics}
 
 La désactivation à l'exécution se fait par un simple interrupteur d'administration. Ouvrez Paramètres > Système > Confidentialité et désactivez l'analytique produit anonyme. Elle s'arrête immédiatement pour toute l'instance, sans reconstruction.
+
+Pour démarrer une nouvelle instance avec l'analytique déjà désactivée, définissez [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/fr/guide/configuration#env-snapotter-analytics-default) sur le service de l'application avant son premier démarrage. Cela ne fixe que la valeur de départ : un administrateur peut donc toujours réactiver l'analytique plus tard.
 
 Pour une image qui ne pourra jamais émettre d'analytique, activez la désactivation définitive à la construction en clonant le dépôt et en reconstruisant :
 

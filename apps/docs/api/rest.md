@@ -139,7 +139,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 - `clientJobId` is an optional form field for caller-supplied progress correlation.
 - `fileId` is an optional form field referencing an existing file library item. When present, the processed output is saved as a new version and the response includes `savedFileId`.
 - **Fast tools** usually return 200 JSON: `{"jobId":"...","downloadUrl":"/api/v1/download/<jobId>/<filename>","originalSize":1234,"processedSize":567}`. Fetch the processed file from `downloadUrl`.
-- **Any queued tool** can return 202 JSON if it is long-running or exceeds the synchronous wait window: `{"jobId":"...","async":true}`. Connect to SSE for progress, then download when complete (see [Progress Tracking](#progress-tracking)).
+- **Any queued tool** can return 202 JSON if it is long-running or exceeds the synchronous wait window: `{"jobId":"...","async":true,"statusUrl":"/api/v1/jobs/<jobId>","progressUrl":"/api/v1/jobs/<jobId>/progress"}`. The `Location` header carries the same `statusUrl`. Connect to SSE for progress, or poll [Job Status](#job-status), then download when complete (see [Progress Tracking](#progress-tracking)).
 - **Batch** routes return a ZIP archive streamed directly (with `X-Job-Id` header) for tools registered in the generic batch registry.
 
 ## Tools Reference {#tools-reference}
@@ -152,7 +152,7 @@ The shared catalog includes 121 dedicated conversion preset endpoints such as `j
 
 Each preset locks the output format and delegates to a base tool such as `convert`, `convert-video`, `extract-audio`, `convert-audio`, `image-to-pdf`, `pdf-to-image`, `svg-to-raster`, or `convert-spreadsheet`. See [Conversion Presets](/tools/conversion-presets) for the complete route table and optional settings.
 
-Compression presets work the same way. `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb` and `compress-image-to-500kb` run `compress`; `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb` and `compress-pdf-to-2mb` run `compress-pdf`. Each one locks `mode` to `targetSize` and `targetSizeKb` to the size in its name.
+Compression presets work the same way. `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb` and `compress-image-to-500kb` run `compress`; `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb` and `compress-pdf-to-2mb` run `compress-pdf`. Each one locks `mode` to `targetSize` and `targetSizeKb` to the size in its name. The five `compress-image-to-*kb` paths are deprecated but still work. Call `compress` with `{"mode":"targetSize","targetSizeKb":N}` instead.
 
 ### Essentials {#essentials}
 
