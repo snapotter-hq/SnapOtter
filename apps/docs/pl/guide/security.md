@@ -14,7 +14,7 @@ Kontener działa jako dedykowany użytkownik bez uprawnień roota (`snapotter`),
 
 ## Utwardzanie kontenera {#container-hardening}
 
-Kanoniczne pliki Compose dla [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) i [GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose-gpu.yml) są źródłem prawdy. Nie należy kopiować skróconego przykładu do środowiska produkcyjnego, tylko wdrażać plik z zweryfikowanego tagu wydania.
+Kanoniczne pliki Compose dla [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) i [GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose-gpu.yml) są źródłem prawdy. Nie należy kopiować skróconego przykładu do środowiska produkcyjnego, tylko wdrażać plik z zweryfikowanego tagu wydania.
 
 Oba stosy stosują następujące zabezpieczenia:
 
@@ -242,7 +242,7 @@ Każde wydanie SnapOtter zawiera następujące artefakty bezpieczeństwa:
 Należy pobrać manifest podmiotu wydania i zweryfikować, że został poświadczony przez przepływ pracy wydania:
 
 ```bash
-gh attestation verify snapotter-v2.3.0-release-subjects.json \
+gh attestation verify snapotter-v2.4.0-release-subjects.json \
   --repo snapotter-hq/SnapOtter \
   --signer-workflow snapotter-hq/SnapOtter/.github/workflows/release.yml
 ```
@@ -253,13 +253,13 @@ Można też przeskanować pobrany SBOM lub bezpośrednio obraz:
 
 ```bash
 # Scan with Grype using the CycloneDX SBOM
-grype sbom:snapotter-v2.3.0-image-linux-amd64-sbom.cdx.json
+grype sbom:snapotter-v2.4.0-image-linux-amd64-sbom.cdx.json
 
 # Scan with Trivy using the SPDX SBOM
-trivy sbom snapotter-v2.3.0-image-linux-amd64-sbom.spdx.json
+trivy sbom snapotter-v2.4.0-image-linux-amd64-sbom.spdx.json
 
 # Scan the Docker image directly
-trivy image snapotter/snapotter:2.3.0
+trivy image snapotter/snapotter:2.4.0
 ```
 
 ::: info 

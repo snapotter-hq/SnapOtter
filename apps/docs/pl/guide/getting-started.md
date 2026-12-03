@@ -95,7 +95,7 @@ Należy użyć pliku produkcyjnego utrzymywanego i testowanego z każdym wydanie
 ```bash
 install -d -m 700 snapotter && cd snapotter
 curl --proto '=https' --tlsv1.2 -fsSLo docker-compose.yml \
-  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.3.0/docker/docker-compose.yml
+  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.4.0/docker/docker-compose.yml
 
 # Keep generated service credentials out of shell history and world-readable files.
 umask 077
@@ -110,7 +110,7 @@ docker compose -f docker-compose.yml up -d --no-build
 
 Otwórz [http://localhost:1349](http://localhost:1349) i zaloguj się jako `admin` / `admin`.
 
-Kanoniczny [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) zawiera wszystkie cztery woluminy uruchomieniowe, kontrole stanu, limity zasobów, trwałą konfigurację Redis, przypięte obrazy bazy danych i pamięci podręcznej oraz aktualne utwardzenie kontenerów. Hasło domyślnego administratora należy zmienić zaraz po pierwszym logowaniu. Aby wdrożenie było powtarzalne, obraz aplikacji SnapOtter należy przypiąć do zweryfikowanego tagu wydania lub skrótu (digest), zamiast śledzić `latest`.
+Kanoniczny [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) zawiera wszystkie cztery woluminy uruchomieniowe, kontrole stanu, limity zasobów, trwałą konfigurację Redis, przypięte obrazy bazy danych i pamięci podręcznej oraz aktualne utwardzenie kontenerów. Hasło domyślnego administratora należy zmienić zaraz po pierwszym logowaniu. Aby wdrożenie było powtarzalne, obraz aplikacji SnapOtter należy przypiąć do zweryfikowanego tagu wydania lub skrótu (digest), zamiast śledzić `latest`.
 
 Wszystkie zmienne środowiskowe opisano w [Konfiguracja](/pl/guide/configuration), a wskazówki dotyczące sekretów, zasad sieciowych i kopii zapasowych w [Bezpieczeństwo i utwardzanie](/pl/guide/security).
 

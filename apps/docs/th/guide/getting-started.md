@@ -95,7 +95,7 @@ volumes:
 ```bash
 install -d -m 700 snapotter && cd snapotter
 curl --proto '=https' --tlsv1.2 -fsSLo docker-compose.yml \
-  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.3.0/docker/docker-compose.yml
+  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.4.0/docker/docker-compose.yml
 
 # Keep generated service credentials out of shell history and world-readable files.
 umask 077
@@ -110,7 +110,7 @@ docker compose -f docker-compose.yml up -d --no-build
 
 เปิด [http://localhost:1349](http://localhost:1349) แล้วเข้าสู่ระบบด้วย `admin` / `admin`
 
-[`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) มาตรฐานรวมวอลุ่มรันไทม์ทั้งสี่ตัว การตรวจสอบสถานะ ขีดจำกัดทรัพยากร การกำหนดค่า Redis แบบคงทน อิมเมจฐานข้อมูล/แคชที่ตรึงเวอร์ชัน และการเสริมความแข็งแกร่งของคอนเทนเนอร์ในปัจจุบัน เปลี่ยนรหัสผ่านผู้ดูแลระบบเริ่มต้นทันทีหลังเข้าสู่ระบบครั้งแรก หากต้องการการติดตั้งใช้งานที่ทำซ้ำได้ ให้ตรึงอิมเมจแอปพลิเคชัน SnapOtter ไว้ที่แท็กรุ่นหรือ digest ที่คุณตรวจสอบแล้ว แทนการตาม `latest`
+[`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) มาตรฐานรวมวอลุ่มรันไทม์ทั้งสี่ตัว การตรวจสอบสถานะ ขีดจำกัดทรัพยากร การกำหนดค่า Redis แบบคงทน อิมเมจฐานข้อมูล/แคชที่ตรึงเวอร์ชัน และการเสริมความแข็งแกร่งของคอนเทนเนอร์ในปัจจุบัน เปลี่ยนรหัสผ่านผู้ดูแลระบบเริ่มต้นทันทีหลังเข้าสู่ระบบครั้งแรก หากต้องการการติดตั้งใช้งานที่ทำซ้ำได้ ให้ตรึงอิมเมจแอปพลิเคชัน SnapOtter ไว้ที่แท็กรุ่นหรือ digest ที่คุณตรวจสอบแล้ว แทนการตาม `latest`
 
 ดู [การกำหนดค่า](/th/guide/configuration) สำหรับตัวแปรสภาพแวดล้อมทั้งหมด และ [ความปลอดภัยและการเสริมความแข็งแกร่ง](/th/guide/security) สำหรับความลับ นโยบายเครือข่าย และแนวทางการสำรองข้อมูล
 
