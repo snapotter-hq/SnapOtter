@@ -1,7 +1,7 @@
 ---
 description: "Referensi REST API lengkap. Endpoint tool, pemrosesan batch, pipeline, pustaka file, autentikasi, tim, dan operasi admin."
-i18n_output_hash: 6eaf42b9107c
-i18n_source_hash: 6c06af2e5547
+i18n_output_hash: 4c8b75cb3574
+i18n_source_hash: e038e80db687
 i18n_provenance: human
 ---
 
@@ -674,7 +674,7 @@ curl -X POST http://localhost:1349/api/v1/admin/features/import \
   -F "archive=@ocr-linux-amd64-cpu-py312.tar.gz"
 ```
 
-Gunakan arsip `linux-arm64-cpu-py311` di arm64. Artefak yang ditandatangani untuk target lain ditolak, bukan dipasang.
+Gunakan arsip `linux-arm64-cpu-py312` di arm64. Artefak yang ditandatangani untuk target lain ditolak, bukan dipasang.
 
 ## Operasi Admin {#admin-operations}
 

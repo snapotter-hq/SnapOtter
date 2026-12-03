@@ -1,7 +1,7 @@
 ---
 description: "مرجع REST API الكامل. نقاط نهاية الأدوات، والمعالجة الدفعية، وخطوط المعالجة، ومكتبة الملفات، والمصادقة، والفرق، وعمليات الإدارة."
-i18n_output_hash: e4b3fe39ba43
-i18n_source_hash: 6c06af2e5547
+i18n_output_hash: f548c4ca2378
+i18n_source_hash: e038e80db687
 i18n_provenance: human
 ---
 
@@ -674,7 +674,7 @@ curl -X POST http://localhost:1349/api/v1/admin/features/import \
   -F "archive=@ocr-linux-amd64-cpu-py312.tar.gz"
 ```
 
-استخدم أرشيف `linux-arm64-cpu-py311` على arm64. يتم رفض قطعة أثرية موقعة لهدف آخر بدلاً من تثبيتها.
+استخدم أرشيف `linux-arm64-cpu-py312` على arm64. يتم رفض قطعة أثرية موقعة لهدف آخر بدلاً من تثبيتها.
 
 ## عمليات الإدارة {#admin-operations}
 

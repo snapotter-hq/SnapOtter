@@ -1,7 +1,7 @@
 ---
 description: "전체 REST API 레퍼런스. 도구 엔드포인트, 배치 처리, 파이프라인, 파일 라이브러리, 인증, 팀, 관리 작업."
-i18n_output_hash: 94fe5c2bfa3e
-i18n_source_hash: 6c06af2e5547
+i18n_output_hash: fe88835bc25c
+i18n_source_hash: e038e80db687
 i18n_provenance: human
 ---
 
@@ -674,7 +674,7 @@ curl -X POST http://localhost:1349/api/v1/admin/features/import \
   -F "archive=@ocr-linux-amd64-cpu-py312.tar.gz"
 ```
 
-사용 `linux-arm64-cpu-py311` 에 보관 arm64. 다른 대상에 대해 서명된 아티팩트는 설치되지 않고 거부됩니다.
+사용 `linux-arm64-cpu-py312` 에 보관 arm64. 다른 대상에 대해 서명된 아티팩트는 설치되지 않고 거부됩니다.
 
 ## 관리 작업 {#admin-operations}
 

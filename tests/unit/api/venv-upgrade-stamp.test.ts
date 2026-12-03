@@ -257,3 +257,67 @@ describe("venv upgrade stamp", () => {
     expect(out).not.toContain("AI venv ready");
   });
 });
+
+/**
+ * The stamp itself is written by a RUN step in docker/Dockerfile. Pins that stay
+ * the same across a Python minor bump freeze identically, so a stamp of
+ * `pip freeze` alone matched across arm64's 3.11 -> 3.12 move and kept the old
+ * interpreter's copy in /data/ai/venv. These run the real RUN line against a
+ * fake venv and check the interpreter version moves the stamp.
+ */
+describe("Dockerfile venv stamp", () => {
+  const DOCKERFILE = resolve(here, "../../../docker/Dockerfile");
+
+  function stampCommand(): string {
+    const lines = readFileSync(DOCKERFILE, "utf-8").split("\n");
+    const end = lines.findIndex((line) => line.includes("> /opt/venv/.venv-version"));
+    expect(end, "Dockerfile no longer writes /opt/venv/.venv-version").toBeGreaterThan(-1);
+    let start = end;
+    while (start > 0 && !lines[start]?.startsWith("RUN ")) start--;
+    return (
+      lines
+        .slice(start, end + 1)
+        .join("\n")
+        .replace(/^RUN /, "")
+        // Docker joins a backslash-continued line before the shell sees it.
+        .replace(/\\\n/g, " ")
+    );
+  }
+
+  function stampFor(pythonMinor: string, freeze: string): string {
+    const venv = join(root, `fake-venv-${pythonMinor}-${freeze.length}`);
+    mkdirSync(join(venv, "bin"), { recursive: true });
+    // Stand-ins for the venv's python and pip: python honours only the
+    // version_info print the stamp asks for, pip prints a fixed freeze.
+    writeFileSync(join(venv, "bin", "python"), `#!/bin/sh\necho "python=${pythonMinor}"\n`);
+    writeFileSync(join(venv, "bin", "pip"), `#!/bin/sh\nprintf '%s\\n' "${freeze}"\n`);
+    chmodSync(join(venv, "bin", "python"), 0o755);
+    chmodSync(join(venv, "bin", "pip"), 0o755);
+
+    const res = spawnSync("/bin/sh", ["-c", stampCommand().replaceAll("/opt/venv", venv)], {
+      encoding: "utf-8",
+      timeout: 15_000,
+    });
+    expect(res.status, res.stderr).toBe(0);
+    return readFileSync(join(venv, ".venv-version"), "utf-8").trim();
+  }
+
+  it("hashes the interpreter's major.minor alongside pip freeze", () => {
+    const command = stampCommand();
+    expect(command).toContain("sys.version_info[:2]");
+    expect(command).toContain("/opt/venv/bin/pip freeze");
+  });
+
+  it("changes when only the Python minor changes, so the upgrade reseeds", () => {
+    const freeze = "numpy==1.26.4";
+    const py311 = stampFor("3.11", freeze);
+    const py312 = stampFor("3.12", freeze);
+    expect(py311).toMatch(/^[a-f0-9]{64}$/);
+    expect(py312).toMatch(/^[a-f0-9]{64}$/);
+    expect(py312).not.toBe(py311);
+  });
+
+  it("still changes when the frozen packages change on the same Python", () => {
+    expect(stampFor("3.12", "numpy==1.26.4")).not.toBe(stampFor("3.12", "numpy==2.0.0"));
+  });
+});

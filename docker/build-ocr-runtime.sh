@@ -43,9 +43,9 @@ case "${TARGET}" in
     ARCH="amd64"
     REQUIREMENTS="${SCRIPT_DIR}/ocr-runtime-requirements-amd64.txt"
     ;;
-  linux-arm64-cpu-py311)
+  linux-arm64-cpu-py312)
     EXPECTED_MACHINE="aarch64"
-    PYTHON_MINOR="3.11"
+    PYTHON_MINOR="3.12"
     ARCH="arm64"
     REQUIREMENTS="${SCRIPT_DIR}/ocr-runtime-requirements-arm64.txt"
     ;;

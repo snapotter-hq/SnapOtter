@@ -1,7 +1,7 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_output_hash: 04e54fccc147
-i18n_source_hash: 6c06af2e5547
+i18n_output_hash: 29407f4d700d
+i18n_source_hash: e038e80db687
 i18n_provenance: human
 ---
 
@@ -674,7 +674,7 @@ curl -X POST http://localhost:1349/api/v1/admin/features/import \
   -F "archive=@ocr-linux-amd64-cpu-py312.tar.gz"
 ```
 
-arm64'de `linux-arm64-cpu-py311` arşivini kullanın. Başka bir hedef için imzalanmış bir yapıt yüklenmek yerine reddedilir.
+arm64'de `linux-arm64-cpu-py312` arşivini kullanın. Başka bir hedef için imzalanmış bir yapıt yüklenmek yerine reddedilir.
 
 ## Yönetici İşlemleri {#admin-operations}
 

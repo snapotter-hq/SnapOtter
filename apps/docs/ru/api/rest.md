@@ -1,8 +1,8 @@
 ---
 description: "Полный справочник REST API. Эндпоинты инструментов, пакетная обработка, конвейеры, файловая библиотека, аутентификация, команды и административные операции."
-i18n_output_hash: 09984c1523b5
+i18n_output_hash: f85717874c11
 i18n_hash_version: 2
-i18n_source_hash: 6c06af2e5547
+i18n_source_hash: e038e80db687
 i18n_provenance: human
 ---
 
@@ -675,7 +675,7 @@ curl -X POST http://localhost:1349/api/v1/admin/features/import \
   -F "archive=@ocr-linux-amd64-cpu-py312.tar.gz"
 ```
 
-Используйте архив `linux-arm64-cpu-py311` на arm64. Подписанный артефакт для другой цели скорее отклоняется, чем устанавливается.
+Используйте архив `linux-arm64-cpu-py312` на arm64. Подписанный артефакт для другой цели скорее отклоняется, чем устанавливается.
 
 ## Административные операции {#admin-operations}
 

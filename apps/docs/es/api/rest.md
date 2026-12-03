@@ -1,7 +1,7 @@
 ---
 description: "Referencia completa de la API REST. Endpoints de herramientas, procesamiento por lotes, pipelines, biblioteca de archivos, autenticación, equipos y operaciones de administración."
-i18n_output_hash: ed1cf248b0e4
-i18n_source_hash: 6c06af2e5547
+i18n_output_hash: 6b6db7bc0a36
+i18n_source_hash: e038e80db687
 i18n_provenance: human
 ---
 
@@ -674,7 +674,7 @@ curl -X POST http://localhost:1349/api/v1/admin/features/import \
   -F "archive=@ocr-linux-amd64-cpu-py312.tar.gz"
 ```
 
-Utilice el archivo `linux-arm64-cpu-py311` en arm64. Un artefacto firmado para otro destino se rechaza en lugar de instalarse.
+Utilice el archivo `linux-arm64-cpu-py312` en arm64. Un artefacto firmado para otro destino se rechaza en lugar de instalarse.
 
 ## Operaciones de administración {#admin-operations}
 

@@ -212,7 +212,7 @@ describe("OCR v3 bundle release workflow", () => {
     );
     expect(validationJob).toContain("Configured OCR runtime public key is not Ed25519");
     expect(validationJob).not.toContain("OCR_RUNTIME_INDEX_SIGNING_KEY_B64");
-    for (const target of ["linux-amd64-cpu-py312", "linux-arm64-cpu-py311"]) {
+    for (const target of ["linux-amd64-cpu-py312", "linux-arm64-cpu-py312"]) {
       expect(workflow).toContain(`target: ${target}`);
     }
     expect(workflow).toContain(
@@ -904,7 +904,7 @@ describe("OCR v3 bundle release workflow", () => {
       parsed.jobs[jobName].steps.filter((step) =>
         String(step.uses ?? "").startsWith("actions/download-artifact@"),
       );
-    const targets = ["linux-amd64-cpu-py312", "linux-arm64-cpu-py311"];
+    const targets = ["linux-amd64-cpu-py312", "linux-arm64-cpu-py312"];
     const builds = targets.map((target) => `ocr-${target}`);
     const reports = [
       ...targets.map((target) => `ocr-security-${target}`),
@@ -972,7 +972,7 @@ describe("OCR v3 bundle release workflow", () => {
     expect(signJob).toContain('"attestations": attestations');
     expect(signJob).toContain('"publicKey": (root / "trusted-public.pem").read_text()');
     expect(signJob).toContain(
-      'expected_targets = {"linux-amd64-cpu-py312", "linux-arm64-cpu-py311"}',
+      'expected_targets = {"linux-amd64-cpu-py312", "linux-arm64-cpu-py312"}',
     );
     expect(signJob).toContain('model_objects = artifact.get("modelObjects")');
     expect(signJob).toContain("model provenance does not bind its immutable revision");

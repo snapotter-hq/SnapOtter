@@ -1,7 +1,7 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
-i18n_output_hash: e1597d282b6a
-i18n_source_hash: 6c06af2e5547
+i18n_output_hash: f6816c65f253
+i18n_source_hash: e038e80db687
 i18n_provenance: human
 ---
 
@@ -674,7 +674,7 @@ curl -X POST http://localhost:1349/api/v1/admin/features/import \
   -F "archive=@ocr-linux-amd64-cpu-py312.tar.gz"
 ```
 
-Använd `linux-arm64-cpu-py311`-arkivet på arm64. En signerad artefakt för ett annat mål avvisas istället för att installeras.
+Använd `linux-arm64-cpu-py312`-arkivet på arm64. En signerad artefakt för ett annat mål avvisas istället för att installeras.
 
 ## Adminåtgärder {#admin-operations}
 

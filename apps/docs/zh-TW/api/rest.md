@@ -1,7 +1,7 @@
 ---
 description: "完整的 REST API 參考。工具端點、批次處理、管線、檔案庫、驗證、團隊與管理操作。"
-i18n_output_hash: 762ce371ba12
-i18n_source_hash: 6c06af2e5547
+i18n_output_hash: 80eb84b146ae
+i18n_source_hash: e038e80db687
 i18n_provenance: human
 ---
 
@@ -674,7 +674,7 @@ curl -X POST http://localhost:1349/api/v1/admin/features/import \
   -F "archive=@ocr-linux-amd64-cpu-py312.tar.gz"
 ```
 
-在 arm64 上使用 `linux-arm64-cpu-py311` 檔案。另一個目標的簽名工件被拒絕而不是安裝。
+在 arm64 上使用 `linux-arm64-cpu-py312` 檔案。另一個目標的簽名工件被拒絕而不是安裝。
 
 ## 管理操作 {#admin-operations}
 

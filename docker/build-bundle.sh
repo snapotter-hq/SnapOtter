@@ -28,8 +28,8 @@ if [[ "${BUNDLE_ID}" == "ocr" ]]; then
     amd64-gpu | amd64-cpu | linux-amd64-cpu-py312)
       OCR_TARGET="linux-amd64-cpu-py312"
       ;;
-    arm64-cpu | linux-arm64-cpu-py311)
-      OCR_TARGET="linux-arm64-cpu-py311"
+    arm64-cpu | linux-arm64-cpu-py312)
+      OCR_TARGET="linux-arm64-cpu-py312"
       ;;
     *)
       echo "ERROR: Unsupported OCR runtime target alias: ${ARCH}" >&2

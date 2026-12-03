@@ -42,7 +42,7 @@ case "${TARGET}" in
   linux-amd64-cpu-py312)
     EXPECTED_MACHINE="x86_64"
     ;;
-  linux-arm64-cpu-py311)
+  linux-arm64-cpu-py312)
     EXPECTED_MACHINE="aarch64"
     ;;
   *)

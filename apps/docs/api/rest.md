@@ -671,7 +671,7 @@ curl -X POST http://localhost:1349/api/v1/admin/features/import \
   -F "archive=@ocr-linux-amd64-cpu-py312.tar.gz"
 ```
 
-Use the `linux-arm64-cpu-py311` archive on arm64. A signed artifact for another target is rejected rather than installed.
+Use the `linux-arm64-cpu-py312` archive on arm64. A signed artifact for another target is rejected rather than installed.
 
 ## Admin Operations {#admin-operations}
 
