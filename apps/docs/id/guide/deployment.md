@@ -1,7 +1,7 @@
 ---
 description: "Deploy SnapOtter ke produksi dengan Docker. Kebutuhan perangkat keras, pengaturan GPU, dan konfigurasi reverse proxy untuk Nginx, Traefik, dan Cloudflare."
-i18n_source_hash: c282c11f0eee
-i18n_provenance: machine
+i18n_source_hash: bb8c7cb85f04
+i18n_provenance: human
 i18n_output_hash: 2170172db731
 i18n_hash_version: 2
 ---
@@ -276,6 +276,8 @@ Menjalankan di ujung bawah tier ini (Pi, laptop lama, VPS 2 GB)? [Pengaturan Sum
 | Penuh | Semuanya dengan cepat termasuk AI GPU; batch besar; banyak pengguna | 6-8 core | 8 GB | NVIDIA VRAM 8 GB+ (12 GB nyaman) | ~35 GB |
 
 **Arsitektur: hanya 64-bit** (`linux/amd64` atau `linux/arm64`). SnapOtter berjalan secara native di server Intel/AMD, Mac Apple Silicon, dan board ARM 64-bit termasuk **Raspberry Pi 4 dan 5** (4-8 GB). SnapOtter **tidak** berjalan di ARM 32-bit (`armv7`/`armhf`), karena tidak ada image yang dibuat untuknya, dan juga tidak di board kelas 512 MB seperti Pi Zero, yang berada di bawah batas memori (lihat di bawah).
+
+Sejak 2.4.0, image `linux/arm64` berjalan di Ubuntu 24.04 dengan Python 3.12, sama seperti `linux/amd64`. Jika Anda memasang fitur AI di arm64, pasang ulang dari **Settings → AI Features** setelah upgrade. Aplikasi akan memberi peringatan saat sebuah fitur memerlukannya.
 
 ### Minimum (alat gambar, file, dan PDF ringan; tanpa AI) {#minimum-image-files-and-light-pdf-tools-no-ai}
 

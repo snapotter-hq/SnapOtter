@@ -1,7 +1,7 @@
 ---
 description: "Déployez SnapOtter en production avec Docker. Configuration matérielle requise, configuration GPU et configurations de reverse proxy pour Nginx, Traefik et Cloudflare."
-i18n_source_hash: c282c11f0eee
-i18n_provenance: machine
+i18n_source_hash: bb8c7cb85f04
+i18n_provenance: human
 i18n_output_hash: 5f99c1181faf
 i18n_hash_version: 2
 ---
@@ -276,6 +276,8 @@ Vous tournez sur la partie basse de ces paliers (un Pi, un vieux portable, un VP
 | Complet | Tout à pleine vitesse, y compris l'IA sur GPU ; gros lots ; nombreux utilisateurs | 6-8 cœurs | 8 Go | NVIDIA 8 Go+ de VRAM (12 Go confortable) | ~35 Go |
 
 **Architecture : 64 bits uniquement** (`linux/amd64` ou `linux/arm64`). SnapOtter fonctionne nativement sur les serveurs Intel/AMD, les Mac Apple Silicon et les cartes ARM 64 bits, y compris les **Raspberry Pi 4 et 5** (4-8 Go). Il ne fonctionne **pas** sur ARM 32 bits (`armv7`/`armhf`), car aucune image n'est construite pour cette architecture, ni sur les cartes de classe 512 Mo comme le Pi Zero, qui sont sous le seuil de mémoire (voir ci-dessous).
+
+Depuis la 2.4.0, l'image `linux/arm64` repose sur Ubuntu 24.04 avec Python 3.12, comme `linux/amd64`. Si vous aviez installé des fonctionnalités d'IA sur arm64, réinstallez-les depuis **Paramètres → Fonctionnalités d'IA** après la mise à jour. L'application vous avertit lorsqu'une fonctionnalité le nécessite.
 
 ### Minimum (outils image, fichiers et PDF léger ; sans IA) {#minimum-image-files-and-light-pdf-tools-no-ai}
 

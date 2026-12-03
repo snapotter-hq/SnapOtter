@@ -1,7 +1,7 @@
 ---
 description: "使用 Docker 将 SnapOtter 部署到生产环境。包含硬件要求、GPU 设置，以及 Nginx、Traefik 和 Cloudflare 的反向代理配置。"
-i18n_source_hash: c282c11f0eee
-i18n_provenance: machine
+i18n_source_hash: bb8c7cb85f04
+i18n_provenance: human
 i18n_output_hash: d16383ca4356
 i18n_hash_version: 2
 ---
@@ -276,6 +276,8 @@ cat ~/snapotter.creds
 | 完整 | 全速运行所有功能，包括 GPU AI；大批量；多用户 | 6-8 核 | 8 GB | NVIDIA 8 GB 以上显存（12 GB 更宽裕） | 约 35 GB |
 
 **架构：仅支持 64 位**（`linux/amd64` 或 `linux/arm64`）。SnapOtter 可在 Intel/AMD 服务器、Apple Silicon Mac 以及 64 位 ARM 开发板（包括 **树莓派 4 和 5**，4-8 GB）上原生运行。它**不能**在 32 位 ARM（`armv7`/`armhf`）上运行，因为没有为其构建镜像，也不能在 Pi Zero 这类 512 MB 级别的开发板上运行，这类开发板低于内存下限（见下文）。
+
+自 2.4.0 起，`linux/arm64` 镜像与 `linux/amd64` 一样运行 Ubuntu 24.04 和 Python 3.12。如果你在 arm64 上安装过 AI 功能，升级后请在 **设置 → AI 功能** 中重新安装。某项功能需要重新安装时，应用会给出提示。
 
 ### 最低配置（图像、文件和轻量 PDF 工具；无 AI） {#minimum-image-files-and-light-pdf-tools-no-ai}
 

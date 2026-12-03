@@ -1,7 +1,7 @@
 ---
 description: "Implementeer SnapOtter in productie met Docker. Hardwarevereisten, GPU-installatie en reverse proxy-configuraties voor Nginx, Traefik en Cloudflare."
-i18n_source_hash: c282c11f0eee
-i18n_provenance: machine
+i18n_source_hash: bb8c7cb85f04
+i18n_provenance: human
 i18n_output_hash: 920006c3c92b
 i18n_hash_version: 2
 ---
@@ -276,6 +276,8 @@ Draait u aan de kleine kant van deze niveaus (een Pi, een oude laptop, een VPS m
 | Volledig | Alles op snelheid, incl. GPU-AI; grote batches; veel gebruikers | 6-8 cores | 8 GB | NVIDIA 8 GB+ VRAM (12 GB comfortabel) | ~35 GB |
 
 **Architectuur: alleen 64-bit** (`linux/amd64` of `linux/arm64`). SnapOtter draait native op Intel/AMD-servers, Apple Silicon-Macs en 64-bit ARM-borden, waaronder de **Raspberry Pi 4 en 5** (4-8 GB). Het draait **niet** op 32-bit ARM (`armv7`/`armhf`), want daarvoor wordt geen image gebouwd, en ook niet op borden van de 512 MB-klasse zoals de Pi Zero, die onder de geheugenondergrens vallen (zie hieronder).
+
+Sinds 2.4.0 draait de `linux/arm64`-image op Ubuntu 24.04 met Python 3.12, net als `linux/amd64`. Als je op arm64 AI-functies had geïnstalleerd, installeer ze dan na het upgraden opnieuw via **Instellingen → AI-functies**. De app waarschuwt je wanneer een functie dat nodig heeft.
 
 ### Minimaal (afbeeldings-, bestands- en lichte PDF-tools; geen AI) {#minimum-image-files-and-light-pdf-tools-no-ai}
 

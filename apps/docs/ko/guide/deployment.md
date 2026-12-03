@@ -1,7 +1,7 @@
 ---
 description: "Docker로 SnapOtter를 프로덕션에 배포합니다. 하드웨어 요구 사항, GPU 설정, Nginx, Traefik, Cloudflare용 리버스 프록시 설정을 다룹니다."
-i18n_source_hash: c282c11f0eee
-i18n_provenance: machine
+i18n_source_hash: bb8c7cb85f04
+i18n_provenance: human
 i18n_output_hash: efecf73626bb
 i18n_hash_version: 2
 ---
@@ -276,6 +276,8 @@ cat ~/snapotter.creds
 | 최대 | GPU AI를 포함해 모든 기능을 빠르게, 대규모 배치, 다수의 사용자 | 6-8코어 | 8 GB | NVIDIA 8 GB 이상 VRAM (12 GB면 여유로움) | 약 35 GB |
 
 **아키텍처: 64비트만 지원** (`linux/amd64` 또는 `linux/arm64`). SnapOtter는 Intel/AMD 서버, Apple Silicon Mac, 그리고 **Raspberry Pi 4와 5**(4-8 GB)를 포함한 64비트 ARM 보드에서 네이티브로 실행됩니다. 32비트 ARM(`armv7`/`armhf`)에서는 실행되지 **않으며**, 해당 이미지는 빌드되지 않습니다. 메모리 하한에 미치지 못하는 Pi Zero 같은 512 MB급 보드에서도 실행되지 않습니다(아래 참고).
+
+2.4.0부터 `linux/arm64` 이미지는 `linux/amd64`와 마찬가지로 Ubuntu 24.04와 Python 3.12에서 실행됩니다. arm64에 AI 기능을 설치해 두었다면 업그레이드 후 **Settings → AI Features**에서 다시 설치하세요. 다시 설치해야 하는 기능이 있으면 앱이 경고합니다.
 
 ### 최소 (이미지, 파일, 가벼운 PDF 도구, AI 없음) {#minimum-image-files-and-light-pdf-tools-no-ai}
 

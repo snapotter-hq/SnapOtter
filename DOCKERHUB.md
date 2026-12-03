@@ -98,6 +98,8 @@ The first boot seeds an admin account from `DEFAULT_USERNAME` and `DEFAULT_PASSW
 | `linux/amd64` | NVIDIA CUDA | Full CUDA acceleration for AI tools |
 | `linux/arm64` | CPU only | Raspberry Pi 4/5, Apple Silicon via Docker Desktop |
 
+Since 2.4.0 the `linux/arm64` image runs Ubuntu 24.04 with Python 3.12, the same as `linux/amd64`. If you had AI features installed on arm64, reinstall them from **Settings → AI Features** after upgrading. The app warns you when a feature needs it.
+
 The same image runs on CPU or NVIDIA CUDA. Intel/AMD iGPU acceleration through VA-API, Quick Sync, or OpenCL is not supported for AI inference today; those systems run AI tools on CPU. See [Docker Tags](https://docs.snapotter.com/guide/docker-tags) for benchmarks and version-pinning details.
 
 ## Features

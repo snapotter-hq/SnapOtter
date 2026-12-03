@@ -1,7 +1,7 @@
 ---
 description: "Розгортання SnapOtter у продакшені з Docker. Вимоги до апаратного забезпечення, налаштування GPU та конфігурації зворотного проксі для Nginx, Traefik і Cloudflare."
-i18n_source_hash: c282c11f0eee
-i18n_provenance: machine
+i18n_source_hash: bb8c7cb85f04
+i18n_provenance: human
 i18n_output_hash: a1513422a989
 i18n_hash_version: 2
 ---
@@ -276,6 +276,8 @@ cat ~/snapotter.creds
 | Повний | Усе на повній швидкості, зокрема GPU AI; великі пакети; багато користувачів | 6-8 ядер | 8 ГБ | NVIDIA від 8 ГБ VRAM (комфортно 12 ГБ) | ~35 ГБ |
 
 **Архітектура: лише 64-бітна** (`linux/amd64` або `linux/arm64`). SnapOtter працює нативно на серверах Intel/AMD, Mac на Apple Silicon і 64-бітних ARM-платах, зокрема **Raspberry Pi 4 і 5** (4-8 ГБ). Він **не** працює на 32-бітному ARM (`armv7`/`armhf`), бо образ для нього не збирається, а також на платах класу 512 МБ, як-от Pi Zero, які нижчі за поріг пам'яті (див. нижче).
+
+Починаючи з 2.4.0 образ `linux/arm64` працює на Ubuntu 24.04 з Python 3.12, як і `linux/amd64`. Якщо на arm64 у вас були встановлені функції ШІ, після оновлення перевстановіть їх у розділі **Settings → AI Features**. Застосунок попередить, коли функції це потрібно.
 
 ### Мінімальний (інструменти для зображень, файлів і легкого PDF; без AI) {#minimum-image-files-and-light-pdf-tools-no-ai}
 

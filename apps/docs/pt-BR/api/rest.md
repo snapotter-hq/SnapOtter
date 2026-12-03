@@ -1,7 +1,7 @@
 ---
 description: "Referência completa da API REST. Endpoints de ferramentas, processamento em lote, pipelines, biblioteca de arquivos, autenticação, times e operações administrativas."
 i18n_output_hash: 333290dbd043
-i18n_source_hash: b3d9f1deee71
+i18n_source_hash: ea94702f55fb
 i18n_provenance: human
 i18n_hash_version: 2
 ---

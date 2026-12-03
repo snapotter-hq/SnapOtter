@@ -1,6 +1,6 @@
 ---
 description: "ติดตั้ง SnapOtter ในระบบจริงด้วย Docker ครอบคลุมความต้องการด้านฮาร์ดแวร์ การตั้งค่า GPU และการกำหนดค่า reverse proxy สำหรับ Nginx, Traefik และ Cloudflare"
-i18n_source_hash: c282c11f0eee
+i18n_source_hash: bb8c7cb85f04
 i18n_provenance: human
 i18n_output_hash: 541fe7333545
 i18n_hash_version: 2
@@ -276,6 +276,8 @@ cat ~/snapotter.creds
 | เต็มรูปแบบ | ทุกอย่างด้วยความเร็วสูง รวม AI บน GPU ชุดงานขนาดใหญ่ ผู้ใช้จำนวนมาก | 6-8 คอร์ | 8 GB | NVIDIA VRAM 8 GB ขึ้นไป (12 GB สบายที่สุด) | ~35 GB |
 
 **สถาปัตยกรรม: 64 บิตเท่านั้น** (`linux/amd64` หรือ `linux/arm64`) SnapOtter ทำงานได้โดยตรงบนเซิร์ฟเวอร์ Intel/AMD, Mac ที่ใช้ Apple Silicon และบอร์ด ARM 64 บิต รวมถึง **Raspberry Pi 4 และ 5** (4-8 GB) แต่ **ไม่รองรับ** ARM 32 บิต (`armv7`/`armhf`) เนื่องจากไม่มีการสร้างอิมเมจสำหรับสถาปัตยกรรมนั้น และไม่รองรับบอร์ดระดับ 512 MB เช่น Pi Zero ซึ่งต่ำกว่าเกณฑ์หน่วยความจำขั้นต่ำ (ดูด้านล่าง)
+
+ตั้งแต่ 2.4.0 อิมเมจ `linux/arm64` ทำงานบน Ubuntu 24.04 กับ Python 3.12 เหมือนกับ `linux/amd64` หากคุณติดตั้งฟีเจอร์ AI บน arm64 ไว้ ให้ติดตั้งใหม่จาก **การตั้งค่า → ฟีเจอร์ AI** หลังอัปเกรด แอปจะเตือนเมื่อฟีเจอร์ใดต้องติดตั้งใหม่
 
 ### ต่ำสุด (เครื่องมือภาพ ไฟล์ และ PDF แบบเบา ไม่ใช้ AI) {#minimum-image-files-and-light-pdf-tools-no-ai}
 

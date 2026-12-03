@@ -1,7 +1,7 @@
 ---
 description: "Docker を使って SnapOtter を本番環境にデプロイします。ハードウェア要件、GPU のセットアップ、Nginx、Traefik、Cloudflare のリバースプロキシ設定を扱います。"
-i18n_source_hash: c282c11f0eee
-i18n_provenance: machine
+i18n_source_hash: bb8c7cb85f04
+i18n_provenance: human
 i18n_output_hash: b83a233937e5
 i18n_hash_version: 2
 ---
@@ -276,6 +276,8 @@ cat ~/snapotter.creds
 | フル | GPU AI を含むすべてを高速に、大規模なバッチ、多数のユーザー | 6-8 コア | 8 GB | NVIDIA 8 GB 以上の VRAM (12 GB なら余裕あり) | 約 35 GB |
 
 **アーキテクチャ: 64 ビットのみ** (`linux/amd64` または `linux/arm64`)。SnapOtter は、Intel/AMD サーバー、Apple Silicon の Mac、**Raspberry Pi 4 と 5** (4-8 GB) を含む 64 ビット ARM ボードでネイティブに動作します。32 ビット ARM (`armv7`/`armhf`) では動作しません。そのためのイメージはビルドされていません。また、Pi Zero のような 512 MB クラスのボードもメモリの下限を下回るため動作しません (後述)。
+
+2.4.0 以降、`linux/arm64` イメージは `linux/amd64` と同じく Ubuntu 24.04 と Python 3.12 で動作します。arm64 で AI 機能をインストール済みの場合は、アップグレード後に **Settings → AI Features** から再インストールしてください。再インストールが必要な機能があると、アプリが警告します。
 
 ### 最小 (画像、ファイル、軽量な PDF ツール、AI なし) {#minimum-image-files-and-light-pdf-tools-no-ai}
 

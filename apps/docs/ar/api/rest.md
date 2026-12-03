@@ -1,7 +1,7 @@
 ---
 description: "مرجع REST API الكامل. نقاط نهاية الأدوات، والمعالجة الدفعية، وخطوط المعالجة، ومكتبة الملفات، والمصادقة، والفرق، وعمليات الإدارة."
 i18n_output_hash: 2029af3fe00f
-i18n_source_hash: b3d9f1deee71
+i18n_source_hash: ea94702f55fb
 i18n_provenance: human
 i18n_hash_version: 2
 ---
