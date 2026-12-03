@@ -1,6 +1,6 @@
 ---
 description: "เอกสารอ้างอิง REST API ฉบับสมบูรณ์ เอนด์พอยต์ของเครื่องมือ การประมวลผลแบบแบตช์ ไปป์ไลน์ คลังไฟล์ การยืนยันตัวตน ทีม และการดำเนินงานของผู้ดูแลระบบ"
-i18n_output_hash: d831abc46f68
+i18n_output_hash: 2809fe892ea3
 i18n_source_hash: e038e80db687
 i18n_provenance: human
 ---
