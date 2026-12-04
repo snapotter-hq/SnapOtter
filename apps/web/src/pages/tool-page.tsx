@@ -795,7 +795,8 @@ function ToolPageContent({
       e.preventDefault();
       dragCounter.current++;
       // No "drop to replace" overlay over a run: the drop would be turned away (#2108).
-      if (e.dataTransfer.types.includes("Files") && !runInFlight) {
+      // A dragenter with no dataTransfer (synthetic or extension-dispatched) carries nothing to drop (#4205).
+      if (e.dataTransfer?.types.includes("Files") && !runInFlight) {
         setIsDraggingOver(true);
       }
     },
@@ -816,7 +817,7 @@ function ToolPageContent({
       e.preventDefault();
       dragCounter.current = 0;
       setIsDraggingOver(false);
-      const droppedFiles = Array.from(e.dataTransfer.files);
+      const droppedFiles = Array.from(e.dataTransfer?.files ?? []);
       if (droppedFiles.length === 0) return;
       const validFiles = toolFileFilter ? droppedFiles.filter(toolFileFilter) : droppedFiles;
       if (validFiles.length === 0) {

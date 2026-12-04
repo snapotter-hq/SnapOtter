@@ -194,7 +194,7 @@ export function Dropzone({
       e.stopPropagation();
       setIsDragging(false);
       setError(null);
-      const droppedFiles = Array.from(e.dataTransfer.files);
+      const droppedFiles = Array.from(e.dataTransfer?.files ?? []);
       const validFiles = droppedFiles.filter(checkFile);
       if (validFiles.length > 0) {
         onFiles?.(validFiles);

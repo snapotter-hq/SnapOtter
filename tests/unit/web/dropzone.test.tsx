@@ -24,6 +24,21 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+/**
+ * React 19 reports an error thrown in an event handler as a global error event
+ * instead of rethrowing it from fireEvent, so listen for that instead.
+ */
+function captureEventErrors(fire: () => void): ReturnType<typeof vi.fn> {
+  const onError = vi.fn();
+  window.addEventListener("error", onError);
+  try {
+    fire();
+  } finally {
+    window.removeEventListener("error", onError);
+  }
+  return onError;
+}
+
 function makeFile(name: string, type = "image/png", size = 1024): File {
   const buf = new ArrayBuffer(size);
   return new File([buf], name, { type });
@@ -478,6 +493,19 @@ describe("Dropzone", () => {
 
       fireEvent.drop(zone, { dataTransfer: makeDataTransfer([]) });
       expect(zone.className).not.toContain("bg-primary/10");
+    });
+
+    it("ignores a drop with a null dataTransfer (#4205)", () => {
+      const onFiles = vi.fn();
+      render(<Dropzone onFiles={onFiles} />);
+      const zone = screen.getByLabelText("File drop zone");
+
+      const onError = captureEventErrors(() => {
+        fireEvent.drop(zone, { dataTransfer: null });
+      });
+
+      expect(onError).not.toHaveBeenCalled();
+      expect(onFiles).not.toHaveBeenCalled();
     });
   });
 

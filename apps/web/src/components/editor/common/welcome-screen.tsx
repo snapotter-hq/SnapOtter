@@ -74,7 +74,7 @@ export function WelcomeScreen({ onOpenFile, onNewDocument }: WelcomeScreenProps 
     (e: React.DragEvent) => {
       e.preventDefault();
       setIsDragOver(false);
-      const file = e.dataTransfer.files[0];
+      const file = e.dataTransfer?.files[0];
       if (file) void handleFile(file);
     },
     [handleFile],
