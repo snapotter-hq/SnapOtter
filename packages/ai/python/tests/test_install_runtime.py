@@ -560,6 +560,62 @@ class InstallRuntimeTests(unittest.TestCase):
     def test_install_keeps_signed_modes_under_an_owner_only_umask(self) -> None:
         self._assert_install_keeps_signed_modes_under_umask(0o077)
 
+    def test_extraction_falls_back_when_chmod_rejects_no_follow_symlinks(self) -> None:
+        # QNAP QTS and ACL-enabled shared folders reject
+        # fchmodat(AT_SYMLINK_NOFOLLOW) with EFAULT even for regular files
+        # (#5313). The installer must retry without the flag, not fail.
+        real_chmod = os.chmod
+        nofollow_calls: list[str] = []
+
+        def qnap_chmod(path, mode, *args, **kwargs):
+            if kwargs.get("follow_symlinks", True) is False:
+                nofollow_calls.append(str(path))
+                raise OSError(errno.EFAULT, os.strerror(errno.EFAULT), str(path))
+            return real_chmod(path, mode, *args, **kwargs)
+
+        with mock.patch.object(install_runtime.os, "chmod", side_effect=qnap_chmod):
+            result = self._install()
+
+        self.assertTrue(nofollow_calls, "the no-follow chmod was never attempted")
+        for relative_path, (_contents, mode) in self.fixture.files.items():
+            with self.subTest(path=relative_path):
+                info = (result.generation_root / relative_path).lstat()
+                self.assertEqual(stat.S_IMODE(info.st_mode), mode)
+
+    def test_chmod_fallback_never_changes_a_symlink_target(self) -> None:
+        target = self.root / "mode-target"
+        target.write_bytes(b"x")
+        target.chmod(0o644)
+        link = self.root / "mode-link"
+        link.symlink_to(target)
+        real_chmod = os.chmod
+
+        def qnap_chmod(path, mode, *args, **kwargs):
+            if kwargs.get("follow_symlinks", True) is False:
+                raise OSError(errno.EFAULT, os.strerror(errno.EFAULT), str(path))
+            return real_chmod(path, mode, *args, **kwargs)
+
+        with mock.patch.object(install_runtime.os, "chmod", side_effect=qnap_chmod):
+            with self.assertRaises(OSError) as caught:
+                install_runtime._chmod_without_following_symlinks(link, 0o600)
+
+        self.assertEqual(caught.exception.errno, errno.EFAULT)
+        self.assertEqual(stat.S_IMODE(target.stat().st_mode), 0o644)
+
+    def test_chmod_fallback_does_not_swallow_unrelated_errors(self) -> None:
+        target = self.root / "mode-plain"
+        target.write_bytes(b"x")
+
+        with mock.patch.object(
+            install_runtime.os,
+            "chmod",
+            side_effect=OSError(errno.EPERM, os.strerror(errno.EPERM)),
+        ):
+            with self.assertRaises(OSError) as caught:
+                install_runtime._chmod_without_following_symlinks(target, 0o600)
+
+        self.assertEqual(caught.exception.errno, errno.EPERM)
+
     def test_target_preflight_fails_before_creating_v3_state(self) -> None:
         artifact = self.fixture.artifact()
         artifact["target"] = "linux-arm64-cpu-py312"
