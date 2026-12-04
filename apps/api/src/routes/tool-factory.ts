@@ -386,6 +386,7 @@ export function createToolRoute<T>(app: FastifyInstance, config: ToolRouteConfig
       let clientJobId: string | null = null;
       let clientJobIdRaw: string | null = null;
       let fileCount = 0;
+      let settingsSentAsFile = false;
       const received: ReceivedUpload[] = [];
       const uniqueInputName = createUniqueNamer();
       let enqueued = false;
@@ -407,6 +408,15 @@ export function createToolRoute<T>(app: FastifyInstance, config: ToolRouteConfig
 
         for await (const part of parts) {
           if (part.type === "file") {
+            // A file part named "settings" is the settings JSON sent the wrong
+            // way. Report that instead of counting it as an input (which would
+            // surface as "Too many files" and point at the wrong problem).
+            // Skipping it also keeps its bytes out of object storage; the
+            // parts iterator drains what the consumer leaves unread.
+            if (part.fieldname === "settings") {
+              settingsSentAsFile = true;
+              continue;
+            }
             fileCount++;
             if (fileCount > maxInputs) {
               // Drain remaining parts to avoid hanging the connection
@@ -457,6 +467,11 @@ export function createToolRoute<T>(app: FastifyInstance, config: ToolRouteConfig
       const scratchDir = join(tmpdir(), "snapotter-scratch", `${jobId}-prep`);
       try {
         await mkdir(scratchDir, { recursive: true });
+        if (settingsSentAsFile) {
+          return reply.status(400).send({
+            error: "The settings field must be a form value, not a file upload",
+          });
+        }
         if (fileCount > maxInputs) {
           return reply.status(400).send({
             error: `Too many files (max ${maxInputs})`,

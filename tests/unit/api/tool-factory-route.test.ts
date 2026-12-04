@@ -269,6 +269,7 @@ function createMockRequest(opts: {
   fileBuffer?: Buffer;
   filename?: string;
   settings?: string;
+  settingsAsFile?: string;
   fileId?: string;
   saveMode?: string;
   clientJobId?: string;
@@ -286,9 +287,21 @@ function createMockRequest(opts: {
   for (let i = 0; i < count; i++) {
     parts.push({
       type: "file",
+      fieldname: "file",
       filename: opts.filename ?? "test.png",
       file: (async function* () {
         if (opts.fileBuffer) yield opts.fileBuffer;
+      })(),
+    });
+  }
+
+  if (opts.settingsAsFile !== undefined) {
+    parts.push({
+      type: "file",
+      fieldname: "settings",
+      filename: "settings.json",
+      file: (async function* () {
+        yield Buffer.from(opts.settingsAsFile as string);
       })(),
     });
   }
@@ -452,6 +465,51 @@ describe("createToolRoute", () => {
           error: "Too many files (max 1)",
         }),
       );
+    });
+
+    it("names the settings field when the settings JSON arrives as a file part", async () => {
+      const app = createMockApp();
+      const id = "resize";
+      createToolRoute(app as never, makeMockConfig(id));
+      const handler = app.routes[apiToolPath(id)];
+      const reply = createMockReply();
+      const req = createMockRequest({
+        fileBuffer: Buffer.from("png-data"),
+        settingsAsFile: JSON.stringify({ width: 100 }),
+      });
+
+      await handler(req, reply);
+
+      expect(reply.status).toHaveBeenCalledWith(400);
+      expect(reply.send).toHaveBeenCalledWith({
+        error: "The settings field must be a form value, not a file upload",
+      });
+      // The settings part is not an input, so it must not trip the file cap.
+      expect(reply.send).not.toHaveBeenCalledWith(
+        expect.objectContaining({ error: expect.stringContaining("Too many files") }),
+      );
+      // The rejected request's real upload is still the route's to remove.
+      expect(deletePrefix).toHaveBeenCalledWith(expect.stringMatching(/^uploads\/[^/]+\/$/));
+    });
+
+    it("keeps the max-files error for a real extra file", async () => {
+      const app = createMockApp();
+      const id = "resize";
+      createToolRoute(app as never, makeMockConfig(id));
+      const handler = app.routes[apiToolPath(id)];
+      const reply = createMockReply();
+      const req = createMockRequest({
+        fileBuffer: Buffer.from("png-data"),
+        fileCount: 2,
+        settings: JSON.stringify({ width: 100 }),
+      });
+
+      await handler(req, reply);
+
+      expect(reply.status).toHaveBeenCalledWith(400);
+      expect(reply.send).toHaveBeenCalledWith({
+        error: "Too many files (max 1)",
+      });
     });
 
     it("returns 400 when image validation fails", async () => {
