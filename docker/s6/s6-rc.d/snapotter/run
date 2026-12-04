@@ -6,5 +6,9 @@ cd /app/apps/api
 # global export before /init) so postgres/redis do not inherit a snapotter-owned
 # home. Created and chowned by the entrypoint root preflight before s6 starts.
 export HOME=/data/.home
-mark_snapotter_ready "$$" </dev/null >/dev/null &
+# Background in a subshell so PID 1 adopts the probe once exec replaces this
+# shell. Otherwise the API inherits the finished process and never reaps it,
+# leaving one zombie per boot (#4575). $$ is still this shell's pid, so the
+# probe's kill -0 loop keeps watching the process the exec turns into the API.
+( mark_snapotter_ready "$$" </dev/null >/dev/null & )
 exec s6-setuidgid snapotter ./node_modules/.bin/tsx --import ./src/tracing.ts --import ./src/instrument.ts src/index.ts

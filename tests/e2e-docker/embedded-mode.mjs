@@ -232,6 +232,38 @@ async function main() {
   readyMarkerPresent
     ? ok("wrote /run/s6/snapotter-ready after reaching healthy")
     : bad("missing /run/s6/snapotter-ready after healthy boot");
+  // The background readiness probe must be reaped, not left as a zombie. The
+  // snapotter run script backgrounds it and then execs the API over its shell,
+  // so without the subshell wrap the probe's parent becomes the API process,
+  // which reaps only children it spawned itself (#4575).
+  let zombieRows = [];
+  let cleanReads = 0;
+  let processTableRead = false;
+  for (let i = 0; i < 10; i++) {
+    const processTable = spawnSync("docker", ["exec", NAME, "ps", "-eo", "stat"], {
+      encoding: "utf-8",
+    });
+    processTableRead = processTable.status === 0;
+    zombieRows = processTableRead
+      ? processTable.stdout
+          .split("\n")
+          .map((line) => line.trim())
+          .filter((line) => line.startsWith("Z"))
+      : [];
+    // Two consecutive clean reads, not one: the probe writes the ready file
+    // just before it exits, so a single read can catch it still running and
+    // miss the zombie it leaves a moment later.
+    cleanReads = processTableRead && zombieRows.length === 0 ? cleanReads + 1 : 0;
+    if (cleanReads >= 2) break;
+    await sleep(500);
+  }
+  if (!processTableRead) {
+    bad("could not read the container process table");
+  } else if (zombieRows.length === 0) {
+    ok("no zombie processes after healthy boot");
+  } else {
+    bad(`zombie processes after healthy boot: ${zombieRows.join(", ")}`);
+  }
   // A crash after a healthy boot must respawn the API rather than halting the container (#2267).
   const pidBeforeCrash = quiet([
     "exec",
