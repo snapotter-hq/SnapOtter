@@ -66,6 +66,10 @@ describe("docker-compose.test.yml test-unit exclusions", () => {
     );
   });
 
+  it("excludes the docs render spec that needs vitepress from the lean image (#5499)", () => {
+    expect(excludedSpecs()).toContain("tests/unit/docs/env-anchors.test.ts");
+  });
+
   it("excludes every spec that lists git-tracked files or starts a testcontainer", () => {
     const excluded = new Set(excludedSpecs());
     // This file names the patterns it looks for, so it would flag itself.
