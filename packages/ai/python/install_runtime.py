@@ -1036,6 +1036,40 @@ def _ensure_state_directory(root: Path, relative_parts: Sequence[str]) -> Path:
     return current
 
 
+# QNAP QTS and some ACL-enabled shared folders reject
+# fchmodat(AT_SYMLINK_NOFOLLOW) with EFAULT even for a regular file (#5313).
+CHMOD_NOFOLLOW_FALLBACK_ERRNOS = frozenset(
+    value
+    for value in (
+        errno.EFAULT,
+        errno.EINVAL,
+        getattr(errno, "ENOTSUP", None),
+        getattr(errno, "EOPNOTSUPP", None),
+    )
+    if value is not None
+)
+
+
+def _chmod_without_following_symlinks(path: Path, mode: int) -> None:
+    """Set an extracted entry's mode, retrying where no-follow chmod is broken.
+
+    The retry drops ``follow_symlinks=False``, which follows a link, so it only
+    runs after proving the path is not a symlink. Extraction creates every
+    entry itself with O_NOFOLLOW, so a link here means the tree changed under
+    us and failing is the safe outcome.
+    """
+
+    try:
+        os.chmod(path, mode, follow_symlinks=False)
+        return
+    except OSError as error:
+        if error.errno not in CHMOD_NOFOLLOW_FALLBACK_ERRNOS:
+            raise
+        if path.is_symlink():
+            raise
+    os.chmod(path, mode)
+
+
 def _safe_extract(
     archive_fd: int,
     destination: Path,
@@ -1095,12 +1129,14 @@ def _safe_extract(
                         raise IntegrityError(
                             f"archive member size mismatch for {name}: expected {member.size}, got {written}"
                         )
-                    os.chmod(output_path, member.mode & 0o777, follow_symlinks=False)
+                    _chmod_without_following_symlinks(
+                        output_path, member.mode & 0o777
+                    )
                 for directory, mode in sorted(
                     directory_modes, key=lambda item: len(item[0].parts), reverse=True
                 ):
-                    os.chmod(directory, mode, follow_symlinks=False)
-        os.chmod(destination, 0o755, follow_symlinks=False)
+                    _chmod_without_following_symlinks(directory, mode)
+        _chmod_without_following_symlinks(destination, 0o755)
         _sync_extracted_tree(destination)
     except (tarfile.TarError, OSError) as error:
         if isinstance(error, InstallError):
