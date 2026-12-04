@@ -2,7 +2,7 @@
 description: "Alle SnapOtter-Umgebungsvariablen mit Standardwerten. Konfigurieren Sie Authentifizierung, Speicher, KI-Modelle, Analytics und mehr."
 i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: b3324d4ddf16
+i18n_output_hash: b08c14fc6eae
 i18n_hash_version: 2
 ---
 
@@ -116,6 +116,8 @@ Hinweis zur Telemetrie: Der eingebettete Modus übernimmt den Analytics-Standard
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Größte Ausgabe, die ein Pipeline-Schritt anfordern darf, als Breite mal Höhe in Pixeln (der Standardwert entspricht 8192 x 8192). Ein Schritt, dessen Einstellungen mehr verlangen, wird abgelehnt, bevor die Pipeline läuft. Auf 0 setzen für kein Limit. |
 | `MAX_CANVAS_PIXELS` | `0` (kein Limit) | Maximale Canvas-Größe in Pixeln für Ausgabebilder. Auf 0 setzen für kein Limit. |
 | `MAX_SVG_SIZE_MB` | `50` | Größte vor dem Bereinigen akzeptierte SVG-Datei in Megabyte. `0` verhält sich hier anders als in den Zeilen darum herum. Es hebt die Größenobergrenze vor dem Parsen vollständig auf, statt sie anzuheben, also lassen Sie diesen Wert gesetzt. |
+| `MAX_LOGO_SIZE_KB` | `2048` | Größtes Wasserzeichenbild, das Watermark Image akzeptiert, in Kilobytes. Eine größere Datei erhält ein `400`, das ihre Größe und das Limit nennt. Auf 0 setzen für kein Limit. |
+| `MAX_SPLIT_GRID` | `100` | Höchste Spalten- oder Zeilenzahl, die Image Split pro Achse akzeptiert. Ein größeres Raster erhält ein `400`, das das Limit nennt. Eine Anfrage bleibt unabhängig davon auf 400 Kacheln begrenzt. Auf 0 setzen für kein Achsenlimit. |
 | `MAX_PDF_PAGES` | `0` (unbegrenzt) | Maximale Anzahl von PDF-Seiten für die Konvertierung von PDF in Bilder. Auf 0 setzen für unbegrenzt. |
 | `MAX_VIDEO_DURATION_S` | `0` (unbegrenzt) | Längstes Video, das die Video-Tools akzeptieren, in Sekunden. Längere Dateien werden vor der Verarbeitung abgelehnt, wobei der Fehler die Dauer und das Limit nennt. Auf 0 setzen für unbegrenzt. |
 | `MAX_AUDIO_DURATION_S` | `0` (unbegrenzt) | Dasselbe für die Audio-Tools. |

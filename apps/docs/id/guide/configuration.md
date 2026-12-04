@@ -2,7 +2,7 @@
 description: "Semua environment variable SnapOtter beserta nilai defaultnya. Atur auth, storage, model AI, analytics, dan lainnya."
 i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: 5559dc088161
+i18n_output_hash: 466d95022115
 i18n_hash_version: 2
 ---
 
@@ -116,6 +116,8 @@ Catatan telemetri: embedded mode mewarisi default analytics dari image seperti k
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Output terbesar yang boleh diminta satu langkah pipeline, sebagai lebar kali tinggi dalam piksel (defaultnya 8192 x 8192). Langkah yang pengaturannya meminta lebih besar ditolak sebelum pipeline berjalan. Atur ke 0 untuk tanpa batas. |
 | `MAX_CANVAS_PIXELS` | `0` (tanpa batas) | Ukuran canvas maksimum dalam piksel untuk gambar output. Atur ke 0 untuk tanpa batas. |
 | `MAX_SVG_SIZE_MB` | `50` | SVG terbesar yang diterima sebelum disanitasi, dalam megabyte. `0` berperilaku berbeda di sini dibanding baris-baris di sekitarnya. Nilai itu menghapus batas ukuran pra-parse sepenuhnya, bukan menaikkannya, jadi biarkan yang satu ini tetap diatur. |
+| `MAX_LOGO_SIZE_KB` | `2048` | Gambar tanda air terbesar yang diterima Watermark Image, dalam kilobyte. File yang lebih besar mendapat `400` yang menyebut ukurannya dan batasnya. Setel ke 0 untuk tanpa batas. |
+| `MAX_SPLIT_GRID` | `100` | Jumlah kolom atau baris terbesar yang diterima Image Split pada tiap sumbu. Kisi yang lebih besar mendapat `400` yang menyebut batasnya. Satu permintaan tetap dibatasi 400 ubin berapa pun nilainya. Setel ke 0 untuk tanpa batas sumbu. |
 | `MAX_PDF_PAGES` | `0` (tanpa batas) | Jumlah halaman PDF maksimum untuk konversi PDF-ke-gambar. Atur ke 0 untuk tanpa batas. |
 | `MAX_VIDEO_DURATION_S` | `0` (tanpa batas) | Video terpanjang yang diterima tool video, dalam detik. File yang lebih panjang ditolak sebelum diproses, dengan durasi dan batasnya di dalam pesan error. Atur ke 0 untuk tanpa batas. |
 | `MAX_AUDIO_DURATION_S` | `0` (tanpa batas) | Sama, untuk tool audio. |

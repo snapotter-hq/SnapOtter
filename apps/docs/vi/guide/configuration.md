@@ -2,7 +2,7 @@
 description: "Tất cả biến môi trường của SnapOtter cùng giá trị mặc định. Cấu hình xác thực, lưu trữ, mô hình AI, analytics và nhiều hơn nữa."
 i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: fed1dfeb39f2
+i18n_output_hash: 87b65ca5739a
 i18n_hash_version: 2
 ---
 
@@ -116,6 +116,8 @@ Lưu ý về telemetry: chế độ nhúng thừa hưởng mặc định analyti
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Đầu ra lớn nhất mà một bước pipeline có thể yêu cầu, tính bằng chiều rộng nhân chiều cao theo pixel (mặc định là 8192 x 8192). Một bước có cài đặt yêu cầu nhiều hơn sẽ bị từ chối trước khi pipeline chạy. Đặt là 0 để không giới hạn. |
 | `MAX_CANVAS_PIXELS` | `0` (không giới hạn) | Kích thước canvas tối đa tính bằng pixel cho hình ảnh đầu ra. Đặt là 0 để không giới hạn. |
 | `MAX_SVG_SIZE_MB` | `50` | SVG lớn nhất được chấp nhận trước khi làm sạch, tính bằng megabyte. `0` hoạt động khác ở đây so với các dòng xung quanh. Nó loại bỏ hoàn toàn giới hạn kích thước trước khi phân tích thay vì nâng nó lên, nên hãy để biến này được đặt. |
+| `MAX_LOGO_SIZE_KB` | `2048` | Hình ảnh hình mờ lớn nhất mà Watermark Image chấp nhận, tính bằng kilobyte. Tệp lớn hơn nhận `400` nêu kích thước và giới hạn. Đặt thành 0 để không giới hạn. |
+| `MAX_SPLIT_GRID` | `100` | Số cột hoặc hàng lớn nhất mà Image Split chấp nhận trên mỗi trục. Lưới lớn hơn nhận `400` nêu giới hạn. Một yêu cầu vẫn bị giới hạn ở 400 ô bất kể giá trị này. Đặt thành 0 để không giới hạn trục. |
 | `MAX_PDF_PAGES` | `0` (không giới hạn) | Số trang PDF tối đa cho chuyển đổi PDF sang hình ảnh. Đặt là 0 để không giới hạn. |
 | `MAX_VIDEO_DURATION_S` | `0` (không giới hạn) | Video dài nhất mà các công cụ video chấp nhận, tính bằng giây. Các tệp dài hơn bị từ chối trước khi xử lý, kèm thời lượng và giới hạn trong thông báo lỗi. Đặt là 0 để không giới hạn. |
 | `MAX_AUDIO_DURATION_S` | `0` (không giới hạn) | Tương tự, cho các công cụ âm thanh. |

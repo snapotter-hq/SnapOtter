@@ -2,7 +2,7 @@
 description: "Todas las variables de entorno de SnapOtter con sus valores predeterminados. Configura autenticación, almacenamiento, modelos de IA, analítica y más."
 i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: 3de83a617e75
+i18n_output_hash: 865b676cc0f9
 i18n_hash_version: 2
 ---
 
@@ -116,6 +116,8 @@ Nota sobre telemetría: el modo embebido hereda el valor predeterminado de anal�
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Salida más grande que puede pedir un paso de canalización, como ancho por alto en píxeles (el valor predeterminado es 8192 x 8192). Un paso cuyos ajustes piden más se rechaza antes de que se ejecute la canalización. Ponlo a 0 para que no haya límite. |
 | `MAX_CANVAS_PIXELS` | `0` (sin límite) | Tamaño máximo del lienzo en píxeles para las imágenes de salida. Ponlo a 0 para que no haya límite. |
 | `MAX_SVG_SIZE_MB` | `50` | El SVG más grande que se acepta antes de sanearlo, en megabytes. Aquí `0` se comporta de forma distinta que en las filas de alrededor. Elimina por completo el límite de tamaño previo al análisis en lugar de subirlo, así que deja esta variable con un valor. |
+| `MAX_LOGO_SIZE_KB` | `2048` | La imagen de marca de agua más grande que acepta Watermark Image, en kilobytes. Un archivo mayor recibe un `400` que indica su tamaño y el límite. Ponlo en 0 para no tener límite. |
+| `MAX_SPLIT_GRID` | `100` | El mayor número de columnas o filas que acepta Image Split en cada eje. Una cuadrícula mayor recibe un `400` que indica el límite. Una solicitud sigue limitada a 400 teselas sea cual sea este valor. Ponlo en 0 para no limitar los ejes. |
 | `MAX_PDF_PAGES` | `0` (ilimitado) | Número máximo de páginas de PDF para la conversión de PDF a imagen. Ponlo a 0 para ilimitado. |
 | `MAX_VIDEO_DURATION_S` | `0` (ilimitado) | Vídeo más largo que aceptan las herramientas de vídeo, en segundos. Los archivos más largos se rechazan antes de procesarse, con la duración y el límite en el error. Ponlo a 0 para ilimitado. |
 | `MAX_AUDIO_DURATION_S` | `0` (ilimitado) | Lo mismo, para las herramientas de audio. |

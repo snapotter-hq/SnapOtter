@@ -2,7 +2,7 @@
 description: "Toutes les variables d'environnement de SnapOtter avec leurs valeurs par défaut. Configurez l'authentification, le stockage, les modèles d'IA, l'analytique et plus encore."
 i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: b7ab1195cbe0
+i18n_output_hash: 15964b4a21fd
 i18n_hash_version: 2
 ---
 
@@ -116,6 +116,8 @@ Note sur la télémétrie : le mode intégré hérite de la valeur d'analytique 
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Plus grande sortie qu'une étape de pipeline peut demander, en largeur fois hauteur en pixels (la valeur par défaut correspond à 8192 x 8192). Une étape dont les paramètres en demandent davantage est rejetée avant l'exécution du pipeline. Mettez 0 pour aucune limite. |
 | `MAX_CANVAS_PIXELS` | `0` (aucune limite) | Taille de canevas maximale en pixels pour les images de sortie. Mettez 0 pour aucune limite. |
 | `MAX_SVG_SIZE_MB` | `50` | Plus grand SVG accepté avant l'assainissement, en mégaoctets. Ici, `0` se comporte différemment des lignes voisines. Il supprime entièrement le plafond de taille appliqué avant l'analyse au lieu de le relever, laissez donc cette valeur définie. |
+| `MAX_LOGO_SIZE_KB` | `2048` | Plus grande image de filigrane acceptée par Watermark Image, en kilooctets. Un fichier plus gros reçoit un `400` qui indique sa taille et la limite. Mettez 0 pour ne pas avoir de limite. |
+| `MAX_SPLIT_GRID` | `100` | Nombre maximal de colonnes ou de lignes accepté par Image Split sur chaque axe. Une grille plus grande reçoit un `400` qui indique la limite. Une requête reste plafonnée à 400 tuiles quelle que soit cette valeur. Mettez 0 pour ne pas limiter les axes. |
 | `MAX_PDF_PAGES` | `0` (illimité) | Nombre maximal de pages PDF pour la conversion PDF-vers-image. Mettez 0 pour illimité. |
 | `MAX_VIDEO_DURATION_S` | `0` (illimité) | Vidéo la plus longue acceptée par les outils vidéo, en secondes. Les fichiers plus longs sont rejetés avant le traitement, avec la durée et la limite dans l'erreur. Mettez 0 pour illimité. |
 | `MAX_AUDIO_DURATION_S` | `0` (illimité) | Idem, pour les outils audio. |
