@@ -119,10 +119,22 @@ def _cuda_driver_usable():
     return False
 
 
-def _override_disables_gpu():
-    """True if SNAPOTTER_GPU is explicitly set to a falsy value (0/false/no)."""
+def gpu_disabled_by_env():
+    """True when the environment forces GPU use off.
+
+    SNAPOTTER_GPU=0/false/no, or CUDA_VISIBLE_DEVICES set to ""/-1/none.
+    Values are stripped so a stray space from a Compose list entry or
+    `docker run -e` reads the same as in Node (gpuDisabledByEnv in
+    packages/shared/src/gpu-devices.ts).
+    """
     override = os.environ.get("SNAPOTTER_GPU")
-    return override is not None and override.lower() in ("0", "false", "no")
+    if override is not None and override.strip().lower() in ("0", "false", "no"):
+        return True
+    visible = os.environ.get("CUDA_VISIBLE_DEVICES")
+    if visible is None:
+        return False
+    visible = visible.strip()
+    return visible == "" or visible == "-1" or visible.lower() == "none"
 
 
 @functools.lru_cache(maxsize=1)
@@ -135,7 +147,7 @@ def gpu_available():
     ctranslate2_gpu_available) so a GPU that only ONNX can use is not mistaken
     for a torch GPU.
     """
-    if _override_disables_gpu():
+    if gpu_disabled_by_env():
         return False
 
     # Try torch first -- it probes the hardware directly.
@@ -401,14 +413,14 @@ def _try_onnx_cuda():
 
 
 def torch_gpu_available():
-    """True iff torch itself can use CUDA (honors the SNAPOTTER_GPU override).
+    """True iff torch itself can use CUDA (honors the GPU env override).
 
     Torch-based tools (upscale, denoise, face enhancement, HQ inpainting) must
     gate on this rather than gpu_available(), which can report True based on
     ONNX Runtime while torch is a CPU-only build. Routing those tools to CUDA
     on a device torch cannot use would crash them.
     """
-    if _override_disables_gpu():
+    if gpu_disabled_by_env():
         return False
     return _try_torch_cuda()
 
@@ -418,9 +430,9 @@ def ctranslate2_gpu_available():
 
     Transcription runs on CTranslate2, not torch, so it cannot reuse torch's
     probe; torch may not even be installed in the transcription bundle. Honors the
-    SNAPOTTER_GPU override and returns False when CTranslate2 is absent.
+    GPU env override and returns False when CTranslate2 is absent.
     """
-    if _override_disables_gpu():
+    if gpu_disabled_by_env():
         return False
     try:
         import ctranslate2
@@ -430,13 +442,13 @@ def ctranslate2_gpu_available():
 
 
 def onnx_gpu_available():
-    """True iff ONNX Runtime itself can use CUDA (honors the SNAPOTTER_GPU override).
+    """True iff ONNX Runtime itself can use CUDA (honors the GPU env override).
 
     ONNX-based tools (background removal, LaMa inpainting/outpainting, DDColor,
     photo restoration) require CUDAExecutionProvider in onnxruntime plus a
     usable GPU, not merely a CUDA-enabled torch build (#490).
     """
-    if _override_disables_gpu():
+    if gpu_disabled_by_env():
         return False
     return _try_onnx_cuda()
 

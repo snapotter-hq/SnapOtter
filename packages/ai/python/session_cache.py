@@ -24,6 +24,8 @@ import threading
 import time
 from collections import OrderedDict
 
+from gpu import gpu_disabled_by_env
+
 AUTO_VRAM_FRACTION = 0.4
 AUTO_IDLE_TIMEOUT_S = 600
 _REAPER_POLL_S = 15
@@ -141,8 +143,8 @@ _auto_budget_cache = None
 
 def _auto_budget():
     global _auto_budget_cache
-    # SNAPOTTER_GPU=0 forces CPU, so a VRAM-derived budget would be meaningless.
-    if (os.environ.get("SNAPOTTER_GPU") or "").lower() in ("0", "false", "no"):
+    # A GPU the operator turned off has no VRAM budget to size against.
+    if gpu_disabled_by_env():
         return 0
     if _auto_budget_cache is None:
         budget = int(_total_vram_bytes() * AUTO_VRAM_FRACTION)

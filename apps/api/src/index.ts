@@ -11,7 +11,7 @@ import {
   isGpuAvailable,
 } from "@snapotter/ai";
 import { configureSharpConcurrency } from "@snapotter/image-engine";
-import { APP_VERSION, SafeError } from "@snapotter/shared";
+import { APP_VERSION, gpuDisabledByEnv, SafeError } from "@snapotter/shared";
 import { eq, sql } from "drizzle-orm";
 import Fastify from "fastify";
 import sharp from "sharp";
@@ -779,7 +779,7 @@ try {
   // Python process.
   enableLazyAiDispatcher();
   enableLazyDocsDispatcher();
-  const gpuLine = gpuBootLine(gatherSystemProperties().gpu_present);
+  const gpuLine = gpuBootLine(gatherSystemProperties().gpu_present, gpuDisabledByEnv(process.env));
   // One entry per line: pino escapes newlines, so a joined banner would print
   // as a single unreadable JSON string.
   for (const line of [

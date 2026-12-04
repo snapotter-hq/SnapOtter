@@ -4787,11 +4787,13 @@ describe("bridge - pre-dispatch sidecar memory floor (issue #1162)", () => {
     expect(isNvidiaDevicePresent((p) => p === "/dev/nvidia0")).toBe(true);
     expect(isNvidiaDevicePresent(() => false)).toBe(false);
 
-    process.env.SNAPOTTER_GPU = " false ";
-    expect(isNvidiaDevicePresent(() => true)).toBe(false);
+    for (const val of ["0", "false", "no", " false ", " 0 ", "0 "]) {
+      process.env.SNAPOTTER_GPU = val;
+      expect(isNvidiaDevicePresent(() => true)).toBe(false);
+    }
     delete process.env.SNAPOTTER_GPU;
 
-    for (const val of ["", "-1", "NONE"]) {
+    for (const val of ["", "-1", "NONE", " none "]) {
       process.env.CUDA_VISIBLE_DEVICES = val;
       expect(isNvidiaDevicePresent(() => true)).toBe(false);
     }

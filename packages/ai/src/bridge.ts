@@ -5,6 +5,7 @@ import { dirname, posix, resolve, win32 } from "node:path";
 import { fileURLToPath } from "node:url";
 import { context, propagation, ROOT_CONTEXT, SpanStatusCode, trace } from "@opentelemetry/api";
 import {
+  gpuDisabledByEnv,
   isSafeMessageError,
   isToolInputError,
   nvidiaDeviceVisible,
@@ -94,6 +95,13 @@ export function buildMinimalEnv(): Record<string, string> {
 
   env.DATA_DIR ??= "./data";
   env.MODELS_PATH ??= appendEnvPath(env.DATA_DIR, "ai/models");
+
+  // Hand the sidecar a canonical value. Its own parser trims too, but a
+  // canonical "0" keeps every Python reader in agreement even if one is
+  // stricter (issue #4501).
+  if (env.SNAPOTTER_GPU !== undefined && gpuDisabledByEnv({ SNAPOTTER_GPU: env.SNAPOTTER_GPU })) {
+    env.SNAPOTTER_GPU = "0";
+  }
 
   // Runtime downloads require an explicit opt-in. Feature bundle installs are
   // unaffected: install_feature.py intentionally lifts Hugging Face's offline
@@ -534,10 +542,7 @@ function parseGpuFrameworks(raw: unknown): GpuFrameworks | undefined {
 export function isNvidiaDevicePresent(
   deviceExists: (path: string) => boolean = existsSync,
 ): boolean {
-  const gpuEnv = process.env.SNAPOTTER_GPU?.trim().toLowerCase();
-  if (gpuEnv === "0" || gpuEnv === "false" || gpuEnv === "no") return false;
-  const visible = process.env.CUDA_VISIBLE_DEVICES?.trim();
-  if (visible === "" || visible === "-1" || visible?.toLowerCase() === "none") return false;
+  if (gpuDisabledByEnv(process.env)) return false;
   return nvidiaDeviceVisible(deviceExists);
 }
 
