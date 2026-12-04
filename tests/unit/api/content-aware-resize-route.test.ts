@@ -186,13 +186,15 @@ describe("content-aware-resize preValidate (#4366)", () => {
     const preValidate = toolConfig().preValidate;
     if (!preValidate) throw new Error("content-aware-resize has no preValidate");
 
-    const err = await preValidate({
-      inputs: [{ filename: "in.png", buffer }],
-      settings: { ...settingsBase, width: 5000 },
-    }).then(
-      () => null,
-      (e: unknown) => e,
-    );
+    let err: unknown;
+    try {
+      await preValidate({
+        inputs: [{ filename: "in.png", buffer }],
+        settings: { ...settingsBase, width: 5000 },
+      });
+    } catch (e) {
+      err = e;
+    }
 
     expect(isToolInputError(err)).toBe(true);
     expect((err as ToolInputError).statusCode).toBe(400);
