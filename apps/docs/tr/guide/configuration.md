@@ -2,7 +2,7 @@
 description: "Varsayılan değerleriyle tüm SnapOtter ortam değişkenleri. Kimlik doğrulamayı, depolamayı, AI modellerini, analitiği ve daha fazlasını yapılandırın."
 i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: 6df6ceaa7fb2
+i18n_output_hash: ad62c165774c
 i18n_hash_version: 2
 ---
 
@@ -116,6 +116,8 @@ Telemetri notu: gömülü mod, diğer tüm yapılandırmalar gibi imajın analit
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Bir işlem hattı adımının isteyebileceği en büyük çıktı, piksel cinsinden genişlik çarpı yükseklik olarak (varsayılan 8192 x 8192'dir). Ayarları bundan fazlasını isteyen bir adım, işlem hattı çalışmadan önce reddedilir. Sınır olmaması için 0 yapın. |
 | `MAX_CANVAS_PIXELS` | `0` (sınır yok) | Çıktı görselleri için piksel cinsinden en büyük tuval boyutu. Sınır olmaması için 0 yapın. |
 | `MAX_SVG_SIZE_MB` | `50` | Temizlemeden önce kabul edilen en büyük SVG, megabayt cinsinden. `0` burada çevresindeki satırlardan farklı davranır. Ön ayrıştırma boyut sınırını yükseltmek yerine tamamen kaldırır, bu yüzden bunu ayarlı bırakın. |
+| `MAX_LOGO_SIZE_KB` | `2048` | Watermark Image'ın kabul ettiği en büyük filigran görseli, kilobayt cinsinden. Daha büyük bir dosya boyutunu ve sınırı belirten bir `400` alır. Sınır olmaması için 0 yapın. |
+| `MAX_SPLIT_GRID` | `100` | Image Split'in her eksende kabul ettiği en fazla sütun veya satır sayısı. Daha büyük bir ızgara sınırı belirten bir `400` alır. Bu değer ne olursa olsun bir istek yine 400 karoyla sınırlıdır. Eksen sınırı olmaması için 0 yapın. |
 | `MAX_PDF_PAGES` | `0` (sınırsız) | PDF'den görsele dönüştürmede en fazla PDF sayfa sayısı. Sınırsız için 0 yapın. |
 | `MAX_VIDEO_DURATION_S` | `0` (sınırsız) | Video araçlarının kabul ettiği en uzun video, saniye cinsinden. Daha uzun dosyalar işlenmeden önce reddedilir; hatada süre ve sınır belirtilir. Sınırsız için 0 yapın. |
 | `MAX_AUDIO_DURATION_S` | `0` (sınırsız) | Aynısı, ses araçları için. |

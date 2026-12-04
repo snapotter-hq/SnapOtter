@@ -2,7 +2,7 @@
 description: "Alle SnapOtter-omgevingsvariabelen met standaardwaarden. Configureer authenticatie, opslag, AI-modellen, analytics en meer."
 i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: 4093cc4db31e
+i18n_output_hash: d46c0638bc38
 i18n_hash_version: 2
 ---
 
@@ -116,6 +116,8 @@ Opmerking over telemetrie: de embedded-modus erft de analytics-standaard van de 
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Grootste uitvoer die een pipelinestap mag vragen, als breedte maal hoogte in pixels (standaard 8192 x 8192). Een stap waarvan de instellingen meer vragen, wordt geweigerd voordat de pipeline draait. Stel in op 0 voor geen limiet. |
 | `MAX_CANVAS_PIXELS` | `0` (geen limiet) | Maximale canvasgrootte in pixels voor uitvoerafbeeldingen. Stel in op 0 voor geen limiet. |
 | `MAX_SVG_SIZE_MB` | `50` | Grootste SVG die vóór het opschonen wordt geaccepteerd, in megabytes. `0` gedraagt zich hier anders dan in de rijen eromheen. Het verwijdert de groottelimiet vóór het parsen volledig in plaats van die te verhogen, dus laat deze ingesteld. |
+| `MAX_LOGO_SIZE_KB` | `2048` | Grootste watermerkafbeelding die Watermark Image accepteert, in kilobytes. Een groter bestand krijgt een `400` die de grootte en de limiet noemt. Zet op 0 voor geen limiet. |
+| `MAX_SPLIT_GRID` | `100` | Hoogste aantal kolommen of rijen dat Image Split per as accepteert. Een groter raster krijgt een `400` die de limiet noemt. Eén verzoek blijft hoe dan ook beperkt tot 400 tegels. Zet op 0 voor geen aslimiet. |
 | `MAX_PDF_PAGES` | `0` (onbeperkt) | Maximaal aantal PDF-pagina's voor PDF-naar-afbeelding-conversie. Stel in op 0 voor onbeperkt. |
 | `MAX_VIDEO_DURATION_S` | `0` (onbeperkt) | Langste video die de videotools accepteren, in seconden. Langere bestanden worden vóór verwerking geweigerd, met de duur en de limiet in de foutmelding. Stel in op 0 voor onbeperkt. |
 | `MAX_AUDIO_DURATION_S` | `0` (onbeperkt) | Hetzelfde, voor de audiotools. |

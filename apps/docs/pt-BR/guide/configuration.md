@@ -2,7 +2,7 @@
 description: "Todas as variáveis de ambiente do SnapOtter com seus valores padrão. Configure autenticação, armazenamento, modelos de IA, análises e mais."
 i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: 5b3fbcbc66e3
+i18n_output_hash: 4b25630f91d8
 i18n_hash_version: 2
 ---
 
@@ -116,6 +116,8 @@ Nota sobre telemetria: o modo embutido herda o padrão de análises da imagem co
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Maior saída que uma etapa do pipeline pode pedir, como largura vezes altura em pixels (o padrão é 8192 x 8192). Uma etapa cujas configurações pedem mais é rejeitada antes de o pipeline rodar. Defina como 0 para não ter limite. |
 | `MAX_CANVAS_PIXELS` | `0` (sem limite) | Tamanho máximo do canvas em pixels para imagens de saída. Defina como 0 para não ter limite. |
 | `MAX_SVG_SIZE_MB` | `50` | Maior SVG aceito antes da sanitização, em megabytes. `0` se comporta de forma diferente aqui do que nas linhas ao redor. Ele remove por completo o limite de tamanho anterior à análise, em vez de elevá-lo, então deixe este definido. |
+| `MAX_LOGO_SIZE_KB` | `2048` | Maior imagem de marca d'água aceita pelo Watermark Image, em kilobytes. Um arquivo maior recebe um `400` que informa o tamanho e o limite. Defina como 0 para não ter limite. |
+| `MAX_SPLIT_GRID` | `100` | Maior número de colunas ou linhas aceito pelo Image Split em cada eixo. Uma grade maior recebe um `400` que informa o limite. Uma solicitação continua limitada a 400 blocos qualquer que seja este valor. Defina como 0 para não limitar os eixos. |
 | `MAX_PDF_PAGES` | `0` (ilimitado) | Número máximo de páginas de PDF para a conversão de PDF em imagem. Defina como 0 para ilimitado. |
 | `MAX_VIDEO_DURATION_S` | `0` (ilimitado) | Vídeo mais longo que as ferramentas de vídeo aceitam, em segundos. Arquivos mais longos são rejeitados antes do processamento, com a duração e o limite no erro. Defina como 0 para ilimitado. |
 | `MAX_AUDIO_DURATION_S` | `0` (ilimitado) | O mesmo, para as ferramentas de áudio. |

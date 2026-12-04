@@ -2,7 +2,7 @@
 description: "SnapOtter 所有環境變數及其預設值。可設定驗證、儲存空間、AI 模型、分析等項目。"
 i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: 72d816aef1ce
+i18n_output_hash: 5c7dace4c23e
 i18n_hash_version: 2
 ---
 
@@ -116,6 +116,8 @@ i18n_hash_version: 2
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | 管線步驟可請求的最大輸出，以寬乘高的像素數表示（預設為 8192 x 8192）。設定要求超出該值的步驟會在管線執行前被拒絕。設為 0 表示不設上限。 |
 | `MAX_CANVAS_PIXELS` | `0`（無限制） | 輸出圖片的畫布大小上限，單位為像素。設為 0 表示無限制。 |
 | `MAX_SVG_SIZE_MB` | `50` | 清理前可接受的最大 SVG，單位為 MB。`0` 在這裡的行為與前後各列不同：它會完全移除解析前的大小上限，而不是調高上限，因此請保留此項的設定值。 |
+| `MAX_LOGO_SIZE_KB` | `2048` | Watermark Image 接受的最大浮水印圖片大小，單位為 KB。較大的檔案會收到 `400`，其中說明了檔案大小與限制。設為 0 表示不限制。 |
+| `MAX_SPLIT_GRID` | `100` | Image Split 在每個軸上接受的最大欄數或列數。較大的格線會收到 `400`，其中說明了限制。無論此值為何，單一請求仍限制為 400 個圖塊。設為 0 表示不限制軸數。 |
 | `MAX_PDF_PAGES` | `0`（無限制） | PDF 轉圖片時允許的 PDF 頁數上限。設為 0 表示無限制。 |
 | `MAX_VIDEO_DURATION_S` | `0`（無限制） | 影片工具接受的最長影片，單位為秒。更長的檔案會在處理前被拒絕，錯誤訊息中會包含時長與上限。設為 0 表示無限制。 |
 | `MAX_AUDIO_DURATION_S` | `0`（無限制） | 同上，針對音訊工具。 |
