@@ -2801,7 +2801,10 @@ export function ApiKeysSection() {
       </div>
 
       {error && (
-        <div className="px-4 py-3 rounded-lg border border-red-500/30 bg-red-500/10 text-sm text-red-700 dark:text-red-400">
+        <div
+          role="alert"
+          className="px-4 py-3 rounded-lg border border-red-500/30 bg-red-500/10 text-sm text-red-700 dark:text-red-400"
+        >
           {error}
         </div>
       )}

@@ -1172,6 +1172,19 @@ describe("System: support bundle download (#2713)", () => {
 });
 
 describe("API keys (#2713)", () => {
+  // The error banner is announced, like the six sibling sections' (#4036).
+  async function expectAlert(text: string) {
+    expect(await screen.findByRole("alert")).toHaveTextContent(text);
+    expect(screen.queryByText(SERVER_TEXT)).toBeNull();
+  }
+
+  it("announces a failed load (#4036)", async () => {
+    apiGet.mockRejectedValueOnce(apiError(500));
+    renderDe(<ApiKeysSection />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(s.apiKeys.loadFailed);
+  });
+
   it.each([
     reject(401, "AUTH_REQUIRED", de.errors.sessionEnded),
     reject(403, "FORBIDDEN", de.errors.forbidden),
@@ -1182,7 +1195,7 @@ describe("API keys (#2713)", () => {
     apiPost.mockRejectedValueOnce(err);
     renderDe(<ApiKeysSection />);
     fireEvent.click(await screen.findByRole("button", { name: s.apiKeys.generateButton }));
-    await expectShown(expected);
+    await expectAlert(expected);
   });
 
   it("maps 400 VALIDATION_ERROR to expiresInPast when an expiration date was submitted, and falls back when none was set (#3214)", async () => {
@@ -1196,7 +1209,7 @@ describe("API keys (#2713)", () => {
       const nonExpiryErr = apiError(400, "VALIDATION_ERROR");
       apiPost.mockRejectedValueOnce(nonExpiryErr);
       fireEvent.click(generateBtn);
-      await expectShown(de.common.somethingWentWrong);
+      await expectAlert(de.common.somethingWentWrong);
       expect(console.warn).toHaveBeenCalledWith(expect.any(String), nonExpiryErr);
 
       // With a future expiresAt that the server rejects for clock skew, show expiresInPast.
@@ -1205,7 +1218,7 @@ describe("API keys (#2713)", () => {
       fireEvent.change(expiresInput, { target: { value: minVal } });
       apiPost.mockRejectedValueOnce(apiError(400, "VALIDATION_ERROR"));
       fireEvent.click(generateBtn);
-      await expectShown(s.apiKeys.expiresInPast);
+      await expectAlert(s.apiKeys.expiresInPast);
     } finally {
       vi.useRealTimers();
     }
@@ -1221,7 +1234,7 @@ describe("API keys (#2713)", () => {
     apiDelete.mockRejectedValueOnce(err);
     renderDe(<ApiKeysSection />);
     fireEvent.click(await screen.findByRole("button", { name: de.a11y.deleteKey }));
-    await expectShown(expected);
+    await expectAlert(expected);
   });
 
   it("logs the server's reason when generating or deleting falls back", async () => {
@@ -1231,11 +1244,11 @@ describe("API keys (#2713)", () => {
     apiDelete.mockRejectedValueOnce(delErr);
     renderDe(<ApiKeysSection />);
     fireEvent.click(await screen.findByRole("button", { name: s.apiKeys.generateButton }));
-    await expectShown(de.common.somethingWentWrong);
+    await expectAlert(de.common.somethingWentWrong);
     expect(console.warn).toHaveBeenCalledWith(expect.any(String), genErr);
 
     fireEvent.click(screen.getByRole("button", { name: de.a11y.deleteKey }));
-    await expectShown(de.common.somethingWentWrong);
+    await expectAlert(de.common.somethingWentWrong);
     expect(console.warn).toHaveBeenCalledWith(expect.any(String), delErr);
   });
 
@@ -1278,14 +1291,14 @@ describe("API keys (#2713)", () => {
         .slice(0, 16);
       fireEvent.change(expiresInput, { target: { value: currentLocalMinute } });
       fireEvent.click(generateBtn);
-      await expectShown(s.apiKeys.expiresInPast);
+      await expectAlert(s.apiKeys.expiresInPast);
       expect(apiPost).not.toHaveBeenCalled();
       expect(generateBtn).not.toBeDisabled();
 
       // Explicitly typed past date.
       fireEvent.change(expiresInput, { target: { value: "2020-01-01T00:00" } });
       fireEvent.click(generateBtn);
-      await expectShown(s.apiKeys.expiresInPast);
+      await expectAlert(s.apiKeys.expiresInPast);
       expect(apiPost).not.toHaveBeenCalled();
 
       // Clearing the expiration date and retrying succeeds and clears the error banner.
@@ -1312,7 +1325,7 @@ describe("API keys (#2713)", () => {
       vi.setSystemTime(new Date("2026-07-15T12:31:00.000Z"));
       fireEvent.click(screen.getByRole("button", { name: s.apiKeys.generateButton }));
 
-      await expectShown(s.apiKeys.expiresInPast);
+      await expectAlert(s.apiKeys.expiresInPast);
       expect(apiPost).not.toHaveBeenCalled();
     } finally {
       vi.useRealTimers();
@@ -1327,7 +1340,7 @@ describe("API keys (#2713)", () => {
     fireEvent.change(expiresInput, { target: { value: "not-a-date" } });
     fireEvent.click(screen.getByRole("button", { name: s.apiKeys.generateButton }));
 
-    await expectShown(s.apiKeys.expiresInPast);
+    await expectAlert(s.apiKeys.expiresInPast);
     expect(apiPost).not.toHaveBeenCalled();
     expect(console.warn).not.toHaveBeenCalled();
   });
