@@ -350,6 +350,48 @@ describe("Info", () => {
     expect(result.hasExif).toBe(false);
   });
 
+  it("returns 400 'Unrecognized image format' for a garbage .jpg without leaking the HEIF decoder error (#4407)", async () => {
+    const GARBAGE = readFixture(fixtures.image.hostile.garbage);
+    const { body, contentType } = createMultipartPayload([
+      { name: "file", filename: "garbage.jpg", contentType: "image/jpeg", content: GARBAGE },
+    ]);
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/v1/tools/image/info",
+      headers: {
+        authorization: `Bearer ${adminToken}`,
+        "content-type": contentType,
+      },
+      body,
+    });
+
+    expect(res.statusCode, res.body).toBe(400);
+    const result = JSON.parse(res.body);
+    expect(result.error).toBe("Unrecognized image format");
+    // Never forward the internal converter's command line or stderr.
+    expect(JSON.stringify(result)).not.toMatch(/heif-(?:convert|dec)|valid box length/i);
+  });
+
+  it("keeps succeeding on a valid image after the garbage-image rejection (#4407)", async () => {
+    const { body, contentType } = createMultipartPayload([
+      { name: "file", filename: "valid.png", contentType: "image/png", content: PNG },
+    ]);
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/v1/tools/image/info",
+      headers: {
+        authorization: `Bearer ${adminToken}`,
+        "content-type": contentType,
+      },
+      body,
+    });
+
+    expect(res.statusCode, res.body).toBe(200);
+    expect(JSON.parse(res.body).format).toBe("png");
+  });
+
   it("returns 422 for corrupt/unreadable image data", async () => {
     // Create a buffer that passes magic-number validation but fails Sharp parsing
     // A JPEG starts with FF D8 FF, then garbage
