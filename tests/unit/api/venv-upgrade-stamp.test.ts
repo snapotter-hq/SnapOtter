@@ -8,7 +8,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -31,10 +31,44 @@ let dataAi: string;
 let aiVenv: string;
 let aiVenvTmp: string;
 let installedJson: string;
+let pythonBinDir: string;
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ENTRYPOINT_LIB = resolve(here, "../../../docker/entrypoint-lib.sh");
 const EMBEDDED_LIB = resolve(here, "../../../docker/embedded-lib.sh");
+
+/**
+ * Resolve one real python3 up front. A python3 on PATH can be a wrapper that
+ * locates its interpreter under $HOME (the fleet hosts ship one), and this
+ * suite's environment does not guarantee HOME, so the shell step would expand
+ * `$HOME` to nothing and look for `/.snapotter-fleet/...` (#4209). Asking a
+ * candidate for its own executable skips that dependency; the temp shim below
+ * then pins the shell to the real path for the rest of the suite.
+ */
+function resolvePython3(): string {
+  for (const candidate of [
+    "python3",
+    "/usr/bin/python3",
+    "/usr/local/bin/python3",
+    "/opt/homebrew/bin/python3",
+  ]) {
+    const res = spawnSync(candidate, ["-c", "import sys; print(sys.executable)"], {
+      encoding: "utf-8",
+      // A wrapper needs the account's home, not whatever the runner passed.
+      env: { ...process.env, HOME: homedir() },
+      timeout: 15_000,
+    });
+    const executable = res.status === 0 ? res.stdout.trim() : "";
+    if (executable) return executable;
+  }
+  throw new Error("venv-upgrade-stamp tests need a working python3");
+}
+
+const PYTHON3 = resolvePython3();
+
+function shQuote(value: string): string {
+  return `'${value.replaceAll("'", "'\\''")}'`;
+}
 
 // Stands in for docker/reseed-ai-venv.sh, which copies between the image's
 // fixed paths. bootstrap_ai_venv only decides when to call it.
@@ -65,10 +99,11 @@ function runBootstrap(extraEnv: Record<string, string> = {}): { status: number; 
         TEST_ENTRYPOINT_LIB: ENTRYPOINT_LIB,
         TEST_EMBEDDED_LIB: EMBEDDED_LIB,
         TEST_RESEED_FAIL: "",
-        PATH: process.env.PATH,
-        // A python3 wrapper on PATH may resolve its venv under $HOME (the fleet
-        // hosts do), so the shell needs HOME like any login shell has (#4118).
-        HOME: process.env.HOME,
+        // rewrite_venv_paths runs python3 by name. Put the resolved interpreter
+        // first so the shell never reaches a wrapper that reads HOME, and give
+        // the shell a real temporary HOME regardless of the ambient one (#4209).
+        PATH: `${pythonBinDir}:${process.env.PATH ?? ""}`,
+        HOME: root,
         ...extraEnv,
       },
       encoding: "utf-8",
@@ -85,6 +120,10 @@ beforeEach(() => {
   aiVenv = join(dataAi, "venv");
   aiVenvTmp = join(dataAi, "venv.bootstrapping");
   installedJson = join(dataAi, "installed.json");
+  pythonBinDir = join(root, "bin");
+  mkdirSync(pythonBinDir, { recursive: true });
+  writeFileSync(join(pythonBinDir, "python3"), `#!/bin/sh\nexec ${shQuote(PYTHON3)} "$@"\n`);
+  chmodSync(join(pythonBinDir, "python3"), 0o755);
 
   // Simulate /opt/venv with a stamp and a marker file
   mkdirSync(optVenv, { recursive: true });
