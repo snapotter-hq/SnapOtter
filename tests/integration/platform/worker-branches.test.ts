@@ -262,13 +262,16 @@ registerToolProcessFn({
 });
 
 let toolInputRuns = 0;
+const DEFAULT_TOOL_INPUT_MESSAGE = "remote resources are disabled: http://127.0.0.1:9/x.png";
 registerToolProcessFn({
   toolId: "wt-tool-input",
   settingsSchema: passthroughSchema,
   process: unusedLegacyProcess,
-  processV2: async () => {
+  processV2: async ({ settings }) => {
     toolInputRuns++;
-    throw new ToolInputError("remote resources are disabled: http://127.0.0.1:9/x.png");
+    const message =
+      (settings as { message?: string } | undefined)?.message ?? DEFAULT_TOOL_INPUT_MESSAGE;
+    throw new ToolInputError(message);
   },
 });
 
@@ -767,6 +770,48 @@ describe("tool job failure paths", () => {
             (e as Error).message === "remote resources are disabled: http://127.0.0.1:9/x.png",
         ),
       ).toBe(true);
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
+  it("records a ToolInputError on the ai pool as rejected input, without a server-fault log", async () => {
+    const jobId = randomUUID();
+    const inputRef = await seedInput(jobId, "small.png", Buffer.from("x"));
+    const errorSpy = vi.spyOn(logger, "error");
+
+    try {
+      await enqueueToolJob(
+        toolJob({
+          jobId,
+          toolId: "wt-tool-input",
+          // The ai pool is where an image handed to a sidecar raises this, and
+          // it enqueues with a single attempt.
+          pool: "ai",
+          inputRefs: [inputRef],
+          filename: "small.png",
+          settings: { message: "That image is too small" },
+        }),
+      );
+
+      const row = await terminalRow(jobId);
+      expect(row.status).toBe("failed");
+      expect(row.attempts).toBe(1);
+      expect(row.error).toMatchObject({
+        message: "That image is too small",
+        httpStatus: 400,
+      });
+
+      const events = await emittedEvents(ANALYTICS_EVENTS.TOOL_USED, jobId);
+      expect(events).toHaveLength(1);
+      expect(events[0]).toMatchObject({ status: "failed", error_kind: "input" });
+
+      expect(
+        errorSpy.mock.calls.some(
+          ([ctx, msg]) =>
+            msg === "tool job failed" && (ctx as { jobId?: string } | undefined)?.jobId === jobId,
+        ),
+      ).toBe(false);
     } finally {
       errorSpy.mockRestore();
     }
