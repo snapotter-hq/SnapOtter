@@ -172,6 +172,7 @@ Tools, batch runs, and pipelines that need an optional AI bundle use these codes
 | `CHART_DATA_INVALID` | 400 | Chart Maker couldn't read chart data from the file: the CSV or JSON doesn't parse, has no numeric column, has more than 100 rows, or has a negative value. The `error` text says which. | Send CSV or JSON with up to 100 rows, each a label and a number of zero or more. |
 | `NO_FACE_DETECTED` | 400 | Passport Photo found no face in the image. | Send a clear, front-facing photo with good lighting. |
 | `TARGET_SIZE_UNREACHABLE` | 400 | Compression, or a passport photo's size limit, can't get the file under the requested size, even after scaling it down. | Ask for a larger target size, or crop the image first. |
+| `TARGET_SIZE_EXCEEDED` | 400 | Target-size compression returned a file larger than the requested target. | Ask for a larger target size, or crop the image first. |
 | `TOO_MANY_PAGES` | 400 | OCR was asked for more pages than it processes in one job. | Select fewer pages with the page range. |
 | `OCR_OUTPUT_TOO_LARGE` | 500 | OCR on a multi-page TIFF read more than 1,000,000 bytes of text across its pages, which is more than one result can store. | Split the TIFF into smaller files and run OCR on each. |
 | `METADATA_DAMAGED` | 400 | Edit Metadata found the image's existing EXIF data damaged, so it can't rewrite it safely. | Strip the metadata with Remove Image Metadata first, then edit. |
@@ -225,6 +226,5 @@ These codes exist in the server source for logs, telemetry, or Fastify's own err
 | `ERR_OUT_OF_RANGE` | Thrown by the object storage reader for an invalid byte range. |
 | `ETIMEDOUT` | Set on the timeout error for a GDPR export. The export fails, and it can be requested again. |
 | `FST_REQ_FILE_TOO_LARGE` | Fastify's code for an upload over the limit. Clients get a 413 with `PAYLOAD_TOO_LARGE`, or the route's own 413 message. |
-| `TARGET_SIZE_EXCEEDED` | Thrown when a target-size compression misses its target. The error has no status or code, so clients get a generic failure. |
 | `OCR_CACHE_PERMISSIONS` | Reported to error tracking as an operational fault when the AI data volume leaves the OCR runtime cache world-writable. The install job fails with a message that names the storage problem. |
 | `OCR_RUNTIME_UNREACHABLE` | Reported to error tracking as an operational fault when the server never reached huggingface.co to download the OCR runtime. The install job fails with a message about network access, `HTTPS_PROXY`, `HF_ENDPOINT`, and offline import. |

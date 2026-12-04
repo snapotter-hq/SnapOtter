@@ -1,5 +1,5 @@
 import { compressDetailed } from "@snapotter/image-engine";
-import { kbToBytes, SafeError } from "@snapotter/shared";
+import { kbToBytes, ToolInputError } from "@snapotter/shared";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { openAnimated, readAnimationFor } from "../../lib/animated-image.js";
@@ -51,8 +51,10 @@ async function runCompress(inputBuffer: Buffer, settings: CompressSettings, file
     compressOptions.targetSizeBytes !== undefined &&
     buffer.length > compressOptions.targetSizeBytes
   ) {
-    throw new SafeError("Compressed image exceeded target size", {
-      kind: "bug",
+    // The target is beyond what the encoder can reach, so this is the
+    // request's fault, not a server bug. The tool input error carries the
+    // stable code both the route and the failed job row answer with (#4471).
+    throw new ToolInputError("Compressed image exceeded target size", {
       code: "TARGET_SIZE_EXCEEDED",
     });
   }
