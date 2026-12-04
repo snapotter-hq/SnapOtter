@@ -5,10 +5,12 @@ on:
     inputs:
       update_snapshots:
         description: >-
-          changed rewrites only baselines that fail their comparison. all
-          rewrites every baseline whose bytes differ from what renders now,
-          including differences under the maxDiffPixelRatio budget, plus a
-          few files of render noise per run (#1705).
+          changed rewrites only baselines that fail their comparison: any
+          file with even one pixel over the per-pixel color threshold (0.2).
+          A change under that threshold, like faint color shifts, is still
+          skipped. all rewrites every baseline whose bytes differ from what
+          renders now, picking those up too, plus a few files of render
+          noise per run (#1705).
         type: choice
         options:
           - changed

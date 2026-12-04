@@ -367,12 +367,14 @@ exec "${realGit}" "$@"`,
     expect(git(ctx.origin, "branch", "--list", BRANCH)).toBe("");
   });
 
-  it("says in the PR body that a changed-mode run skips stale baselines under the budget", () => {
+  it("says in the PR body that a changed-mode run skips changes under the color threshold", () => {
     const ctx = setup();
     const { pushed } = collectAndPush(ctx);
 
     expect(pushed.status, pushed.stderr).toBe(0);
     expect(pushed.gh).toContain("Mode `changed`");
+    expect(pushed.gh).toContain("threshold");
+    expect(pushed.gh).not.toContain("maxDiffPixelRatio");
     expect(pushed.gh).toContain("update_snapshots: all");
   });
 
@@ -383,6 +385,8 @@ exec "${realGit}" "$@"`,
 
     expect(pushed.status, pushed.stderr).toBe(0);
     expect(pushed.gh).toContain("Mode `all`");
+    expect(pushed.gh).toContain("threshold");
+    expect(pushed.gh).not.toContain("maxDiffPixelRatio");
     expect(pushed.gh).not.toContain("update_snapshots: all");
     expect(branchFiles(ctx)).toEqual([ADDED, CHANGED].sort());
   });
@@ -474,6 +478,7 @@ interface Step {
 const expr = (inner: string) => `$\{{ ${inner} }}`;
 
 interface DispatchInput {
+  description?: string;
   type?: string;
   options?: string[];
   default?: string;
@@ -608,12 +613,16 @@ describe("update-visual-baselines.yml", () => {
   });
 
   it("lets a dispatch ask for every baseline, not only the failing ones (#1705)", () => {
-    // changed mode never rewrites a stale baseline that still passes the
-    // maxDiffPixelRatio budget; all mode rewrites any whose bytes differ.
+    // changed mode rewrites only files with a pixel over the per-pixel color
+    // threshold (0.2); all mode rewrites any whose bytes differ, picking up
+    // sub-threshold changes too.
     const input = workflow.on.workflow_dispatch?.inputs?.update_snapshots;
     expect(input?.type).toBe("choice");
     expect(input?.options).toEqual(["changed", "all"]);
     expect(input?.default).toBe("changed");
+    // The description names the live threshold, not the removed pixel budget.
+    expect(input?.description).toContain("threshold");
+    expect(input?.description).not.toContain("maxDiffPixelRatio");
 
     // One job-level value feeds both the run and the PR body, so the body
     // can't name a mode the run didn't use.
