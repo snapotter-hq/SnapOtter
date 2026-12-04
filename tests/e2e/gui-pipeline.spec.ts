@@ -357,8 +357,7 @@ test.describe("Pipeline Builder - File upload and processing", () => {
 
     await addToolStep(page, "Remove Image Metadata", 1);
     await addToolStep(page, "Compress", 2);
-    // Compress defaults to Target Size mode with an invalid empty value; switch
-    // the active (just-added) step to Quality mode so the pipeline can execute.
+    // Quality is the default, so the new step can run; keep the mode explicit.
     await page.getByRole("button", { name: "Quality", exact: true }).click();
     await uploadTestFile(page);
 
@@ -379,8 +378,7 @@ test.describe("Pipeline Builder - File upload and processing", () => {
     await gotoAutomate(page);
 
     await addToolStep(page, "Compress", 1);
-    // Compress defaults to Target Size mode with an invalid empty value; switch
-    // the active (just-added) step to Quality mode so the pipeline can execute.
+    // Quality is the default, so the new step can run; keep the mode explicit.
     await page.getByRole("button", { name: "Quality", exact: true }).click();
     await uploadTestFile(page);
 
@@ -400,8 +398,7 @@ test.describe("Pipeline Builder - File upload and processing", () => {
 
     await addToolStep(page, "Remove Image Metadata", 1);
     await addToolStep(page, "Compress", 2);
-    // Compress defaults to Target Size mode with an invalid empty value; switch
-    // the active (just-added) step to Quality mode so the pipeline can execute.
+    // Quality is the default, so the new step can run; keep the mode explicit.
     await page.getByRole("button", { name: "Quality", exact: true }).click();
     await uploadTestFile(page);
 
@@ -451,8 +448,7 @@ test.describe("Pipeline Builder - File upload and processing", () => {
 
     await addToolStep(page, "Remove Image Metadata", 1);
     await addToolStep(page, "Compress", 2);
-    // Compress defaults to Target Size mode with an invalid empty value; switch
-    // the active (just-added) step to Quality mode so the pipeline can execute.
+    // Quality is the default, so the new step can run; keep the mode explicit.
     await page.getByRole("button", { name: "Quality", exact: true }).click();
     await uploadTestFile(page);
 
@@ -483,8 +479,7 @@ test.describe("Pipeline Builder - File upload and processing", () => {
     await gotoAutomate(page);
 
     await addToolStep(page, "Compress", 1);
-    // Compress defaults to Target Size mode with an invalid empty value; switch
-    // the active (just-added) step to Quality mode so the pipeline can execute.
+    // Quality is the default, so the new step can run; keep the mode explicit.
     await page.getByRole("button", { name: "Quality", exact: true }).click();
     await uploadTestFile(page);
 
@@ -524,8 +519,7 @@ test.describe("Pipeline Builder - Batch processing", () => {
     // Add 2 pipeline steps
     await addToolStep(page, "Remove Image Metadata", 1);
     await addToolStep(page, "Compress", 2);
-    // Compress defaults to Target Size mode with an invalid empty value; switch
-    // the active (just-added) step to Quality mode so the pipeline can execute.
+    // Quality is the default, so the new step can run; keep the mode explicit.
     await page.getByRole("button", { name: "Quality", exact: true }).click();
 
     // Upload 3 images
@@ -553,8 +547,7 @@ test.describe("Pipeline Builder - Batch processing", () => {
     await gotoAutomate(page);
 
     await addToolStep(page, "Compress", 1);
-    // Compress defaults to Target Size mode with an invalid empty value; switch
-    // the active (just-added) step to Quality mode so the pipeline can execute.
+    // Quality is the default, so the new step can run; keep the mode explicit.
     await page.getByRole("button", { name: "Quality", exact: true }).click();
     await uploadMultipleFiles(page);
 
@@ -579,8 +572,7 @@ test.describe("Pipeline Builder - Batch processing", () => {
     await gotoAutomate(page);
 
     await addToolStep(page, "Compress", 1);
-    // Compress defaults to Target Size mode with an invalid empty value; switch
-    // the active (just-added) step to Quality mode so the pipeline can execute.
+    // Quality is the default, so the new step can run; keep the mode explicit.
     await page.getByRole("button", { name: "Quality", exact: true }).click();
     await uploadMultipleFiles(page);
 
@@ -612,8 +604,7 @@ test.describe("Pipeline Builder - Batch processing", () => {
     await gotoAutomate(page);
 
     await addToolStep(page, "Compress", 1);
-    // Compress defaults to Target Size mode with an invalid empty value; switch
-    // the active (just-added) step to Quality mode so the pipeline can execute.
+    // Quality is the default, so the new step can run; keep the mode explicit.
     await page.getByRole("button", { name: "Quality", exact: true }).click();
     await uploadMultipleFiles(page);
 

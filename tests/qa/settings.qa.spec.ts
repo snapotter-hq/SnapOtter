@@ -594,7 +594,8 @@ test.describe("IMAGE: compress", () => {
   test("targetSize=50KB -> output roughly <= 50KB", async ({ page }) => {
     const issues = instrument(page);
     await setupTool(page, "compress", IMG_JPG);
-    // targetSize mode is default
+    // Quality is the default, so switch to Target Size before filling the field.
+    await page.getByRole("button", { name: "Target Size" }).click();
     await fillInput(page, "compress-target-size", 50);
     const dl = await processAndDownload(page, "compress");
     if (!dl.ok) {
@@ -2078,6 +2079,8 @@ test.describe("DOCUMENT: compress-pdf", () => {
   test("target-size mode -> output is valid PDF", async ({ page }) => {
     const issues = instrument(page);
     await setupTool(page, "compress-pdf", PDF_3PAGE);
+    // Quality is the shared control's default, so switch before filling the field.
+    await page.getByRole("button", { name: "Target Size" }).click();
     await fillInput(page, "compress-target-size", 100);
     const dl = await processAndDownload(page, "compress-pdf", "long");
     if (!dl.ok)

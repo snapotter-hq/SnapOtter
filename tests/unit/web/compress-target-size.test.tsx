@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-
+import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.stubGlobal(
@@ -16,7 +17,26 @@ vi.mock("@/lib/image-preview", () => ({
   fetchDecodedPreview: vi.fn(() => Promise.resolve(null)),
 }));
 
-import { CompressControls, CompressResizeNote } from "@/components/tools/compress-settings";
+const processor = {
+  processFiles: vi.fn(),
+  processAllFiles: vi.fn(),
+  processing: false,
+  error: null,
+  downloadUrl: null,
+  originalSize: null,
+  processedSize: null,
+  progress: { phase: "idle", stage: null, percent: 0, elapsed: 0 },
+};
+
+vi.mock("@/hooks/use-tool-processor", () => ({
+  useToolProcessor: () => processor,
+}));
+
+import {
+  CompressControls,
+  CompressResizeNote,
+  CompressSettings,
+} from "@/components/tools/compress-settings";
 import { type ResultNotes, useFileStore } from "@/stores/file-store";
 
 afterEach(cleanup);
@@ -26,10 +46,61 @@ describe("CompressControls target size units (#1272)", () => {
     const onChange = vi.fn();
     render(<CompressControls onChange={onChange} />);
 
+    fireEvent.click(screen.getByRole("button", { name: "Target Size" }));
     fireEvent.change(screen.getByLabelText("Target Size"), { target: { value: "2" } });
     fireEvent.change(screen.getByRole("combobox"), { target: { value: "MB" } });
 
     expect(onChange).toHaveBeenLastCalledWith({ mode: "targetSize", targetSizeKb: 2000 });
+  });
+});
+
+// #5439: the default mode must be runnable on arrival, so a freshly loaded
+// file does not land on a disabled Compress button with no explanation.
+describe("CompressSettings default mode (#5439)", () => {
+  beforeEach(() => {
+    useFileStore.getState().reset();
+    useFileStore
+      .getState()
+      .setFiles([new File([new ArrayBuffer(8)], "a.jpg", { type: "image/jpeg" })]);
+  });
+
+  it("enables Compress on a loaded file without touching anything", () => {
+    render(<CompressSettings />);
+
+    expect(screen.getByTestId("compress-submit")).toBeEnabled();
+  });
+
+  it("still disables Compress in target size mode with an empty field", () => {
+    render(<CompressSettings />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Target Size" }));
+
+    expect(screen.getByTestId("compress-submit")).toBeDisabled();
+  });
+});
+
+describe("CompressControls preloaded settings (#5439)", () => {
+  // A pipeline step owns its settings: onChange writes them back to the store.
+  function PreloadedHarness() {
+    const [settings, setSettings] = useState<Record<string, unknown>>({
+      mode: "targetSize",
+      targetSizeKb: 200,
+    });
+    return (
+      <>
+        <CompressControls settings={settings} onChange={setSettings} />
+        <output data-testid="parent-settings">{JSON.stringify(settings)}</output>
+      </>
+    );
+  }
+
+  it("leaves a pipeline step's preloaded mode and size untouched by the default", () => {
+    render(<PreloadedHarness />);
+
+    expect((screen.getByLabelText("Target Size") as HTMLInputElement).value).toBe("200");
+    expect(screen.getByTestId("parent-settings").textContent).toBe(
+      JSON.stringify({ mode: "targetSize", targetSizeKb: 200 }),
+    );
   });
 });
 

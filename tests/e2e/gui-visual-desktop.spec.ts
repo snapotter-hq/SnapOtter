@@ -407,9 +407,8 @@ test.describe("Visual Desktop (1280x720)", () => {
     await page.goto("/image/compress");
     await page.waitForLoadState("networkidle");
 
-    // Compress doesn't run on upload: the default Target Size mode starts
-    // empty with the button disabled. Quality mode has a default, so pick it
-    // and run the tool.
+    // Compress doesn't run on upload. Quality is the default and has a value,
+    // so pick it explicitly and run the tool.
     await uploadTestImage(page);
     await page.getByRole("button", { name: "Quality", exact: true }).click();
     await page.getByTestId("compress-submit").click();

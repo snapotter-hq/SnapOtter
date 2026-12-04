@@ -806,7 +806,7 @@ test.describe("Batch + Pipeline - multi-file workflow", () => {
 
     await addToolStep(page, "Remove Image Metadata", 1);
     await addToolStep(page, "Compress", 2);
-    // Compress defaults to an invalid Target Size of 0; switch to Quality mode.
+    // Quality is the default; keep the mode explicit for the run.
     await page.getByRole("button", { name: "Quality", exact: true }).click();
 
     // Upload 3 images
@@ -844,7 +844,7 @@ test.describe("Batch + Pipeline - multi-file workflow", () => {
 
     await addToolStep(page, "Remove Image Metadata", 1);
     await addToolStep(page, "Compress", 2);
-    // Compress defaults to an invalid Target Size of 0; switch to Quality mode.
+    // Quality is the default; keep the mode explicit for the run.
     await page.getByRole("button", { name: "Quality", exact: true }).click();
 
     // Upload 3 images

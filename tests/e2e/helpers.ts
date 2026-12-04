@@ -366,8 +366,7 @@ export async function compressToSlider(page: Page): Promise<Locator> {
   // "Process" peek bar opens, and the open sheet covers the preview.
   const isMobile = (page.viewportSize()?.width ?? 1280) < 768;
   if (isMobile) await page.getByRole("button", { name: "Process", exact: true }).click();
-  // The default Target Size mode starts empty with the button disabled.
-  // Quality mode has a default, so pick it.
+  // Quality is the default and has a value, so pick it explicitly.
   await page.getByRole("button", { name: "Quality", exact: true }).click();
   await page.getByTestId("compress-submit").click();
   const slider = page.getByRole("slider", { name: "Before/after comparison slider" });
