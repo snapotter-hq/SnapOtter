@@ -2,7 +2,7 @@
 description: "Toutes les variables d'environnement de SnapOtter avec leurs valeurs par défaut. Configurez l'authentification, le stockage, les modèles d'IA, l'analytique et plus encore."
 i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: 15964b4a21fd
+i18n_output_hash: 75a7081b911e
 i18n_hash_version: 2
 ---
 
@@ -124,6 +124,7 @@ Note sur la télémétrie : le mode intégré hérite de la valeur d'analytique 
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (illimité) | Débit global le plus élevé accepté par les outils vidéo, en kilobits par seconde. Mettez 0 pour illimité. |
 | `PREVIEW_TIMEOUT_S` | `300` | Délai maximal pour encoder un clip d'aperçu dans le navigateur d'un fichier vidéo ou audio, en secondes. Les aperçus de documents utilisent plutôt `LIBREOFFICE_TIMEOUT_S`. Mettez 0 pour aucune limite. |
 | `LIBREOFFICE_TIMEOUT_S` | `120` | Délai maximal pour une conversion LibreOffice (Word, Excel et PowerPoint vers PDF, les convertisseurs de documents et les aperçus de documents), en secondes. Mettez `0` pour aucune limite. |
+| `GS_TIMEOUT_S` | `120` | Délai maximal pour une passe Ghostscript lors de la conversion de PDF dans Grayscale PDF, PDF/A Convert et Compress PDF, en secondes. Mettez `0` pour aucune limite. Le délai de la tâche s'applique aussi (`JOB_TIMEOUT_FAST_S` pour Grayscale PDF et PDF/A Convert). |
 | `GIF_BG_MAX_FRAMES` | `150` | Nombre maximal d'images que Supprimer l'arrière-plan d'un GIF accepte dans une animation. Les animations plus longues reçoivent un `400` qui indique le nombre d'images. Mettez 0 pour aucune limite d'images ; un budget de pixels distinct s'applique toujours. |
 | `SUBPROCESS_MEMORY_LIMIT_MB` | `0` (désactivé) | Plafond d'espace d'adressage, en mégaoctets, pour chacun de ces processus auxiliaires : ffmpeg, ffprobe, Ghostscript, qpdf, LibreOffice, pandoc et pdfcpu dans les moteurs média et document, ainsi que, pour les images, exiftool, les décodeurs et encodeurs HEIF, JPEG XL et JPEG 2000, le décodeur RAW et le décodeur de repli ffmpeg. ImageMagick n'est pas plafonné, car il possède ses propres limites de mémoire, pas plus que le sidecar d'IA. Un processus qui dépasse le plafond est tué au lieu d'entraîner tout le conteneur vers le tueur de mémoire insuffisante. Il plafonne la mémoire virtuelle, pas la mémoire résidente : réglez-le donc bien au-dessus de ce qu'un processus utilise réellement. L'encodeur JPEG XL est le plus gourmand : une image de 24 MP a demandé environ 1,8 Go et a échoué à 1 Go, et augmenter le nombre de threads ou de CPU n'y change pas grand-chose. Tant que le plafond est défini, l'encodeur HEIF est limité à deux threads de travail, ce qui ramène un encodage de 24 MP à environ 0,8 Go au prix d'un encodage plus lent. Commencez à `2048` et ne l'abaissez qu'après avoir testé vos plus gros fichiers. Mettez 0 pour le désactiver et vous appuyer sur la limite de mémoire du conteneur. |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Taille maximale du champ `settings` qu'une requête d'outil peut transporter, en kilo-octets, comptée en octets UTF-8. Les requêtes au-delà de la limite reçoivent une `400`. Définissez 0 pour aucune limite. Les paramètres réels des outils sont bien inférieurs à 64 KB, n'augmentez donc cette valeur que si un client envoie des paramètres inhabituellement volumineux. |

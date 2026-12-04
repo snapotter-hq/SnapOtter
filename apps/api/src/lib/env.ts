@@ -207,6 +207,9 @@ const envSchema = z
     MAX_VIDEO_DURATION_S: z.coerce.number().default(0),
     MAX_AUDIO_DURATION_S: z.coerce.number().default(0),
     MAX_VIDEO_BITRATE_KBPS: z.coerce.number().default(0),
+    // Per-pass deadline for Ghostscript PDF tools (grayscale, PDF/A, compress).
+    // 0 lifts it, matching LIBREOFFICE_TIMEOUT_S.
+    GS_TIMEOUT_S: z.coerce.number().default(120),
     LIBREOFFICE_TIMEOUT_S: z.coerce.number().default(120),
     PREVIEW_TIMEOUT_S: z.coerce.number().default(300),
     SESSION_DURATION_HOURS: z.coerce.number().default(168),

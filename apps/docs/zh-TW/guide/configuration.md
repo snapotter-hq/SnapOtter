@@ -2,7 +2,7 @@
 description: "SnapOtter 所有環境變數及其預設值。可設定驗證、儲存空間、AI 模型、分析等項目。"
 i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: 5c7dace4c23e
+i18n_output_hash: 20147f886ef2
 i18n_hash_version: 2
 ---
 
@@ -124,6 +124,7 @@ i18n_hash_version: 2
 | `MAX_VIDEO_BITRATE_KBPS` | `0`（無限制） | 影片工具接受的最高整體位元率，單位為千位元每秒。設為 0 表示無限制。 |
 | `PREVIEW_TIMEOUT_S` | `300` | 為影片或音訊檔編碼一個瀏覽器內預覽片段的時間上限，單位為秒。文件預覽改用 `LIBREOFFICE_TIMEOUT_S`。設為 0 表示不設上限。 |
 | `LIBREOFFICE_TIMEOUT_S` | `120` | 一次 LibreOffice 轉換（Word、Excel 與 PowerPoint 轉 PDF、文件轉換器以及文件預覽）的時間上限，單位為秒。設為 `0` 表示不設上限。 |
+| `GS_TIMEOUT_S` | `120` | Grayscale PDF、PDF/A Convert 與 Compress PDF 轉換 PDF 時一次 Ghostscript 處理的時間上限，單位為秒。設為 `0` 表示不設上限。工作的時間上限同樣適用（Grayscale PDF 與 PDF/A Convert 為 `JOB_TIMEOUT_FAST_S`）。 |
 | `GIF_BG_MAX_FRAMES` | `150` | 移除 GIF 背景在一個動畫中接受的最大影格數。更長的動畫會收到 `400`，其中包含影格數。設為 0 表示不限制影格數；另有獨立的像素預算仍然適用。 |
 | `SUBPROCESS_MEMORY_LIMIT_MB` | `0`（停用） | 下列各輔助處理程序的位址空間上限，單位為 MB：媒體與文件引擎中的 ffmpeg、ffprobe、Ghostscript、qpdf、LibreOffice、pandoc 與 pdfcpu，以及針對圖片的 exiftool、HEIF、JPEG XL 與 JPEG 2000 解碼器和編碼器、RAW 解碼器，以及 ffmpeg 備援解碼器。ImageMagick 不受此限制，因為它有自己的記憶體限制，AI sidecar 同樣不受限。超出上限的處理程序會被終止，而不是把整個容器推向記憶體不足（OOM）終止器。它限制的是虛擬記憶體而不是常駐記憶體，所以請設定得遠高於處理程序實際用量。JPEG XL 編碼器需求最高：一張 24 MP 的圖片需要約 1.8 GB，在 1 GB 時會失敗，而增加執行緒或 CPU 也無法大幅改變這一點。啟用此上限時，HEIF 編碼器會被限制為兩個工作執行緒，使 24 MP 的編碼降到約 0.8 GB，代價是編碼速度較慢。請從 `2048` 開始，並且只有在測試過您最大的檔案之後才調低。設為 0 可關閉此限制，改為依靠容器記憶體上限。 |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | 工具請求可攜帶的 `settings` 欄位大小上限，單位為 KB，以 UTF-8 位元組計算。超過上限的請求會收到 `400`。設為 0 表示無限制。實際的工具設定遠小於 64 KB，因此只有在用戶端傳送異常龐大的設定時才需要調高此值。 |

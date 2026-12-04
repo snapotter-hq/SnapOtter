@@ -2,7 +2,7 @@
 description: "Alla miljövariabler i SnapOtter med standardvärden. Konfigurera autentisering, lagring, AI-modeller, analys med mera."
 i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: 1997aec2ddb2
+i18n_output_hash: 1349c1ca2651
 i18n_hash_version: 2
 ---
 
@@ -124,6 +124,7 @@ Notering om telemetri: inbäddat läge ärver avbildens standardinställning fö
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (obegränsat) | Högsta totala bitrate som videoverktygen tar emot, i kilobit per sekund. Ange 0 för obegränsat. |
 | `PREVIEW_TIMEOUT_S` | `300` | Tidsgräns för att koda ett förhandsvisningsklipp i webbläsaren av en video- eller ljudfil, i sekunder. Dokumentförhandsvisningar använder `LIBREOFFICE_TIMEOUT_S` i stället. Ange 0 för ingen gräns. |
 | `LIBREOFFICE_TIMEOUT_S` | `120` | Tidsgräns för en LibreOffice-konvertering (Word, Excel och PowerPoint till PDF, dokumentkonverterarna och dokumentförhandsvisningar), i sekunder. Ange `0` för ingen gräns. |
+| `GS_TIMEOUT_S` | `120` | Tidsgräns för en Ghostscript-körning vid PDF-konvertering i Grayscale PDF, PDF/A Convert och Compress PDF, i sekunder. Ange `0` för ingen gräns. Även jobbets tidsgräns gäller (`JOB_TIMEOUT_FAST_S` för Grayscale PDF och PDF/A Convert). |
 | `GIF_BG_MAX_FRAMES` | `150` | Högsta antal bildrutor som Ta bort GIF-bakgrund tar emot i en animation. Längre animationer får ett `400` som anger antalet bildrutor. Ange 0 för ingen gräns för bildrutor; en separat pixelbudget gäller fortfarande. |
 | `SUBPROCESS_MEMORY_LIMIT_MB` | `0` (av) | Tak för adressutrymme, i megabyte, för var och en av dessa hjälpprocesser: ffmpeg, ffprobe, Ghostscript, qpdf, LibreOffice, pandoc och pdfcpu i media- och dokumentmotorerna, samt, för bilder, exiftool, avkodare och kodare för HEIF, JPEG XL och JPEG 2000, RAW-avkodaren och ffmpeg-reservavkodaren. ImageMagick begränsas inte, eftersom det har egna minnesgränser, och inte heller AI-sidecaren. En process som passerar taket avslutas i stället för att driva hela containern in i out-of-memory-mekanismen. Det begränsar virtuellt minne, inte residentminne, så sätt det med god marginal över vad en process verkligen använder. JPEG XL-kodaren behöver mest: en bild på 24 MP krävde cirka 1,8 GB och misslyckades vid 1 GB, och fler trådar eller CPU:er ändrar inte det särskilt mycket. Medan taket är satt hålls HEIF-kodaren till två arbetstrådar, vilket pressar ned en kodning av 24 MP till cirka 0,8 GB till priset av en långsammare kodning. Börja på `2048` och sänk det först efter att du har testat dina största filer. Ange 0 för att stänga av det och förlita dig på containerns minnesgräns. |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Det största fältet `settings` som en verktygsförfrågan får innehålla, i kilobyte, räknat i UTF-8-byte. Förfrågningar över gränsen får `400`. Ange 0 för ingen gräns. Verkliga verktygsinställningar är mycket mindre än 64 KB, så höj detta bara om en klient skickar ovanligt stora inställningar. |

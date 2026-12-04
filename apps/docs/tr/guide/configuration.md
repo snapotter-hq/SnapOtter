@@ -2,7 +2,7 @@
 description: "Varsayılan değerleriyle tüm SnapOtter ortam değişkenleri. Kimlik doğrulamayı, depolamayı, AI modellerini, analitiği ve daha fazlasını yapılandırın."
 i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: ad62c165774c
+i18n_output_hash: e595d213b2da
 i18n_hash_version: 2
 ---
 
@@ -124,6 +124,7 @@ Telemetri notu: gömülü mod, diğer tüm yapılandırmalar gibi imajın analit
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (sınırsız) | Video araçlarının kabul ettiği en yüksek toplam bit hızı, saniyedeki kilobit cinsinden. Sınırsız için 0 yapın. |
 | `PREVIEW_TIMEOUT_S` | `300` | Bir video veya ses dosyasının tarayıcı içi önizleme klibini kodlamak için zaman sınırı, saniye cinsinden. Belge önizlemeleri bunun yerine `LIBREOFFICE_TIMEOUT_S` kullanır. Sınır olmaması için 0 yapın. |
 | `LIBREOFFICE_TIMEOUT_S` | `120` | Tek bir LibreOffice dönüştürmesi için zaman sınırı (Word, Excel ve PowerPoint'ten PDF'ye, belge dönüştürücüleri ve belge önizlemeleri), saniye cinsinden. Sınır olmaması için `0` yapın. |
+| `GS_TIMEOUT_S` | `120` | Grayscale PDF, PDF/A Convert ve Compress PDF'te PDF dönüştürürken tek bir Ghostscript geçişi için zaman sınırı, saniye cinsinden. Sınır olmaması için `0` yapın. İşin zaman sınırı da geçerlidir (Grayscale PDF ve PDF/A Convert için `JOB_TIMEOUT_FAST_S`). |
 | `GIF_BG_MAX_FRAMES` | `150` | GIF Arka Planını Kaldır aracının tek bir animasyonda kabul ettiği en fazla kare sayısı. Daha uzun animasyonlar, kare sayısını belirten bir `400` alır. Kare sınırı olmaması için 0 yapın; ayrı bir piksel bütçesi yine de geçerlidir. |
 | `SUBPROCESS_MEMORY_LIMIT_MB` | `0` (kapalı) | Şu yardımcı işlemlerin her biri için adres alanı sınırı, megabayt cinsinden: medya ve belge motorlarındaki ffmpeg, ffprobe, Ghostscript, qpdf, LibreOffice, pandoc ve pdfcpu; ayrıca görseller için exiftool, HEIF, JPEG XL ve JPEG 2000 kod çözücüleri ve kodlayıcıları, RAW kod çözücüsü ve ffmpeg yedek kod çözücüsü. ImageMagick'in kendi bellek sınırları olduğu için sınırlanmaz; yapay zekâ sidecar'ı da sınırlanmaz. Sınırı aşan bir işlem, tüm konteyneri bellek yetersizliği (OOM) sonlandırıcısına sürüklemek yerine sonlandırılır. Bu, fiziksel belleği değil sanal belleği sınırlar; bu yüzden bir işlemin gerçekte kullandığının epey üzerinde bir değer verin. En çok belleği JPEG XL kodlayıcı ister: 24 MP'lik bir görsel yaklaşık 1,8 GB gerektirdi ve 1 GB'ta başarısız oldu; daha fazla iş parçacığı veya CPU bunu pek değiştirmez. Sınır ayarlıyken HEIF kodlayıcı iki worker thread ile sınırlanır; bu, 24 MP'lik bir kodlamayı daha yavaş kodlama pahasına yaklaşık 0,8 GB'a indirir. `2048` ile başlayın ve yalnızca en büyük dosyalarınızı test ettikten sonra düşürün. Kapatmak ve konteyner bellek sınırına güvenmek için 0 yapın. |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Bir araç isteğinin taşıyabileceği en büyük `settings` alanı, kilobayt cinsinden ve UTF-8 bayt olarak sayılır. Sınırı aşan istekler `400` alır. Sınır olmaması için 0 yapın. Gerçek araç ayarları 64 KB'tan çok daha küçüktür; bu yüzden bunu yalnızca bir istemci alışılmadık derecede büyük ayarlar gönderiyorsa artırın. |

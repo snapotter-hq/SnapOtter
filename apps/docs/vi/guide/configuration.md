@@ -2,7 +2,7 @@
 description: "Tất cả biến môi trường của SnapOtter cùng giá trị mặc định. Cấu hình xác thực, lưu trữ, mô hình AI, analytics và nhiều hơn nữa."
 i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: 87b65ca5739a
+i18n_output_hash: 7b5d28910457
 i18n_hash_version: 2
 ---
 
@@ -124,6 +124,7 @@ Lưu ý về telemetry: chế độ nhúng thừa hưởng mặc định analyti
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (không giới hạn) | Bitrate tổng thể cao nhất mà các công cụ video chấp nhận, tính bằng kilobit mỗi giây. Đặt là 0 để không giới hạn. |
 | `PREVIEW_TIMEOUT_S` | `300` | Giới hạn thời gian để mã hóa một đoạn xem trước trong trình duyệt của tệp video hoặc âm thanh, tính bằng giây. Bản xem trước tài liệu dùng `LIBREOFFICE_TIMEOUT_S` thay thế. Đặt là 0 để không giới hạn. |
 | `LIBREOFFICE_TIMEOUT_S` | `120` | Giới hạn thời gian cho một lần chuyển đổi bằng LibreOffice (Word, Excel và PowerPoint sang PDF, các bộ chuyển đổi tài liệu và bản xem trước tài liệu), tính bằng giây. Đặt là `0` để không giới hạn. |
+| `GS_TIMEOUT_S` | `120` | Giới hạn thời gian cho một lượt Ghostscript khi chuyển đổi PDF trong Grayscale PDF, PDF/A Convert và Compress PDF, tính bằng giây. Đặt là `0` để không giới hạn. Giới hạn thời gian của tác vụ cũng áp dụng (`JOB_TIMEOUT_FAST_S` cho Grayscale PDF và PDF/A Convert). |
 | `GIF_BG_MAX_FRAMES` | `150` | Số khung hình tối đa trong một ảnh động mà Remove GIF Background chấp nhận. Ảnh động dài hơn nhận `400` nêu số khung hình. Đặt là 0 để không giới hạn khung hình; một ngân sách pixel riêng vẫn được áp dụng. |
 | `SUBPROCESS_MEMORY_LIMIT_MB` | `0` (tắt) | Giới hạn không gian địa chỉ, tính bằng megabyte, cho mỗi tiến trình hỗ trợ sau: ffmpeg, ffprobe, Ghostscript, qpdf, LibreOffice, pandoc và pdfcpu trong các engine media và tài liệu, cùng với, đối với ảnh, exiftool, các bộ giải mã và mã hóa HEIF, JPEG XL và JPEG 2000, bộ giải mã RAW và bộ giải mã dự phòng ffmpeg. ImageMagick không bị giới hạn vì nó có giới hạn bộ nhớ riêng, AI sidecar cũng vậy. Tiến trình vượt giới hạn sẽ bị kill thay vì đẩy cả container vào bộ kill do hết bộ nhớ. Giới hạn này áp dụng cho bộ nhớ ảo, không phải bộ nhớ thường trú, nên hãy đặt cao hơn nhiều so với mức một tiến trình thực sự dùng. Bộ mã hóa JPEG XL cần nhiều nhất: một ảnh 24 MP cần khoảng 1,8 GB và thất bại ở 1 GB, và thêm thread hay CPU cũng không thay đổi nhiều. Khi giới hạn được đặt, bộ mã hóa HEIF bị giữ ở hai worker thread, giúp một lần mã hóa 24 MP giảm xuống khoảng 0,8 GB, đổi lại mã hóa chậm hơn. Hãy bắt đầu ở `2048` và chỉ hạ thấp sau khi đã thử với các tệp lớn nhất của bạn. Đặt là 0 để tắt và dựa vào giới hạn bộ nhớ của container. |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Kích thước lớn nhất của trường `settings` mà một yêu cầu công cụ có thể mang, tính bằng kilobyte, đếm theo byte UTF-8. Yêu cầu vượt giới hạn sẽ nhận `400`. Đặt là 0 để không giới hạn. Cài đặt công cụ thực tế nhỏ hơn 64 KB rất nhiều, nên chỉ tăng giá trị này nếu một client gửi cài đặt lớn bất thường. |

@@ -2,7 +2,7 @@
 description: "Todas as variáveis de ambiente do SnapOtter com seus valores padrão. Configure autenticação, armazenamento, modelos de IA, análises e mais."
 i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: 4b25630f91d8
+i18n_output_hash: 615ced3bf6a7
 i18n_hash_version: 2
 ---
 
@@ -124,6 +124,7 @@ Nota sobre telemetria: o modo embutido herda o padrão de análises da imagem co
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (ilimitado) | Maior taxa de bits total que as ferramentas de vídeo aceitam, em quilobits por segundo. Defina como 0 para ilimitado. |
 | `PREVIEW_TIMEOUT_S` | `300` | Tempo limite para codificar um clipe de prévia no navegador de um arquivo de vídeo ou áudio, em segundos. As prévias de documentos usam `LIBREOFFICE_TIMEOUT_S`. Defina como 0 para não ter limite. |
 | `LIBREOFFICE_TIMEOUT_S` | `120` | Tempo limite de uma conversão do LibreOffice (Word, Excel e PowerPoint para PDF, os conversores de documentos e as prévias de documentos), em segundos. Defina como `0` para não ter limite. |
+| `GS_TIMEOUT_S` | `120` | Tempo limite de uma passada do Ghostscript ao converter PDFs no Grayscale PDF, PDF/A Convert e Compress PDF, em segundos. Defina como `0` para não ter limite. O limite da tarefa também se aplica (`JOB_TIMEOUT_FAST_S` para Grayscale PDF e PDF/A Convert). |
 | `GIF_BG_MAX_FRAMES` | `150` | Máximo de quadros que o Remover Fundo de GIF aceita em uma animação. Animações mais longas recebem `400` com o número de quadros. Defina como 0 para não ter limite de quadros; um orçamento de pixels separado continua valendo. |
 | `SUBPROCESS_MEMORY_LIMIT_MB` | `0` (desligado) | Limite de espaço de endereçamento, em megabytes, para cada um destes processos auxiliares: ffmpeg, ffprobe, Ghostscript, qpdf, LibreOffice, pandoc e pdfcpu nos mecanismos de mídia e de documentos, além de, para imagens, exiftool, os decodificadores e codificadores HEIF, JPEG XL e JPEG 2000, o decodificador RAW e o decodificador de fallback do ffmpeg. O ImageMagick não tem limite, porque já possui limites de memória próprios, nem o sidecar de IA. Um processo que ultrapassa o limite é encerrado em vez de levar o contêiner inteiro ao encerramento por falta de memória. Ele limita a memória virtual, não a residente, então defina um valor bem acima do que um processo realmente usa. O codificador JPEG XL é o que mais precisa: uma imagem de 24 MP precisou de cerca de 1,8 GB e falhou com 1 GB, e mais threads ou CPUs não mudam muito isso. Enquanto o limite estiver definido, o codificador HEIF fica restrito a duas threads de trabalho, o que reduz uma codificação de 24 MP para cerca de 0,8 GB ao custo de uma codificação mais lenta. Comece em `2048` e reduza somente depois de testar seus maiores arquivos. Defina como 0 para desativar e depender do limite de memória do contêiner. |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Maior campo `settings` que uma requisição de ferramenta pode conter, em kilobytes, contados em bytes UTF-8. Requisições acima do limite recebem `400`. Defina como 0 para não ter limite. As configurações reais das ferramentas são bem menores que 64 KB, então aumente este valor apenas se um cliente enviar configurações excepcionalmente grandes. |

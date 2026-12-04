@@ -2,7 +2,7 @@
 description: "Wszystkie zmienne środowiskowe SnapOtter wraz z wartościami domyślnymi. Konfiguracja uwierzytelniania, przechowywania danych, modeli AI, analityki i nie tylko."
 i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: 1be4b6bc7f38
+i18n_output_hash: 03727eee4452
 i18n_hash_version: 2
 ---
 
@@ -124,6 +124,7 @@ Uwaga dotycząca telemetrii: tryb wbudowany dziedziczy domyślne ustawienie anal
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (bez limitu) | Najwyższa łączna przepływność, jaką przyjmują narzędzia wideo, w kilobitach na sekundę. Ustawienie 0 oznacza brak limitu. |
 | `PREVIEW_TIMEOUT_S` | `300` | Limit czasu kodowania jednego klipu podglądu pliku wideo lub audio w przeglądarce, w sekundach. Podglądy dokumentów używają zamiast tego `LIBREOFFICE_TIMEOUT_S`. Ustawienie 0 oznacza brak limitu. |
 | `LIBREOFFICE_TIMEOUT_S` | `120` | Limit czasu jednej konwersji LibreOffice (Word, Excel i PowerPoint do PDF, konwertery dokumentów i podglądy dokumentów), w sekundach. Ustawienie `0` oznacza brak limitu. |
+| `GS_TIMEOUT_S` | `120` | Limit czasu jednego przebiegu Ghostscript podczas konwersji PDF w Grayscale PDF, PDF/A Convert i Compress PDF, w sekundach. Ustawienie `0` oznacza brak limitu. Obowiązuje też limit zadania (`JOB_TIMEOUT_FAST_S` dla Grayscale PDF i PDF/A Convert). |
 | `GIF_BG_MAX_FRAMES` | `150` | Największa liczba klatek jednej animacji, jaką przyjmuje narzędzie Usuń tło z GIF. Dłuższe animacje otrzymują `400` z podaną liczbą klatek. Ustawienie 0 oznacza brak limitu klatek; nadal obowiązuje osobny budżet pikseli. |
 | `SUBPROCESS_MEMORY_LIMIT_MB` | `0` (wyłączone) | Limit przestrzeni adresowej w megabajtach dla każdego z tych procesów pomocniczych: ffmpeg, ffprobe, Ghostscript, qpdf, LibreOffice, pandoc i pdfcpu w silnikach multimediów i dokumentów, a dla obrazów także exiftool, dekodery i kodery HEIF, JPEG XL i JPEG 2000, dekoder RAW oraz zapasowy dekoder ffmpeg. ImageMagick nie jest ograniczany, ponieważ ma własne limity pamięci, podobnie jak sidecar AI. Proces, który przekroczy limit, jest zabijany, zamiast doprowadzić cały kontener do mechanizmu out-of-memory. Limit dotyczy pamięci wirtualnej, nie rezydentnej, więc należy ustawić go wyraźnie powyżej tego, czego proces naprawdę używa. Koder JPEG XL potrzebuje najwięcej: obraz 24 MP wymagał około 1,8 GB i zawiódł przy 1 GB, a więcej wątków lub procesorów niewiele to zmienia. Gdy limit jest ustawiony, koder HEIF jest ograniczony do dwóch wątków roboczych, co zmniejsza zapotrzebowanie przy kodowaniu 24 MP do około 0,8 GB kosztem wolniejszego kodowania. Zacząć od `2048` i obniżać go dopiero po przetestowaniu największych plików. Ustawienie 0 wyłącza limit i polega na limicie pamięci kontenera. |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Największe pole `settings`, jakie może zawierać żądanie narzędzia, w kilobajtach, liczone w bajtach UTF-8. Żądania przekraczające limit otrzymują `400`. Ustawienie 0 oznacza brak limitu. Rzeczywiste ustawienia narzędzi są znacznie mniejsze niż 64 KB, więc tę wartość należy zwiększać tylko wtedy, gdy klient wysyła nietypowo duże ustawienia. |

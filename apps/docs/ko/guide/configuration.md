@@ -2,7 +2,7 @@
 description: "기본값과 함께 정리한 SnapOtter 환경 변수 전체 목록입니다. 인증, 스토리지, AI 모델, 분석 등을 설정합니다."
 i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: 9e28e46ad7d4
+i18n_output_hash: 3fe4a4ea362c
 i18n_hash_version: 2
 ---
 
@@ -124,6 +124,7 @@ i18n_hash_version: 2
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (무제한) | 동영상 도구가 받아들이는 전체 비트레이트의 최댓값(킬로비트/초)입니다. 0으로 설정하면 무제한입니다. |
 | `PREVIEW_TIMEOUT_S` | `300` | 동영상 또는 오디오 파일의 브라우저 내 미리보기 클립 하나를 인코딩하는 제한 시간(초)입니다. 문서 미리보기는 대신 `LIBREOFFICE_TIMEOUT_S`를 사용합니다. 0으로 설정하면 제한이 없습니다. |
 | `LIBREOFFICE_TIMEOUT_S` | `120` | LibreOffice 변환 한 번(Word, Excel, PowerPoint에서 PDF로의 변환, 문서 변환기, 문서 미리보기)의 제한 시간(초)입니다. 제한을 없애려면 `0`으로 설정하세요. |
+| `GS_TIMEOUT_S` | `120` | Grayscale PDF, PDF/A Convert, Compress PDF에서 PDF를 변환할 때 Ghostscript 처리 한 번의 제한 시간(초)입니다. 제한을 없애려면 `0`으로 설정하세요. 작업 제한 시간도 적용됩니다(Grayscale PDF와 PDF/A Convert는 `JOB_TIMEOUT_FAST_S`). |
 | `GIF_BG_MAX_FRAMES` | `150` | Remove GIF Background가 애니메이션 하나에서 받아들이는 최대 프레임 수입니다. 더 긴 애니메이션은 프레임 수를 알려 주는 `400`를 받습니다. 0으로 설정하면 프레임 수 제한이 없으며, 별도의 픽셀 예산은 계속 적용됩니다. |
 | `SUBPROCESS_MEMORY_LIMIT_MB` | `0` (꺼짐) | 다음 보조 프로세스 각각의 주소 공간 상한(MB)입니다. 미디어 엔진과 문서 엔진의 ffmpeg, ffprobe, Ghostscript, qpdf, LibreOffice, pandoc, pdfcpu, 그리고 이미지의 경우 exiftool, HEIF, JPEG XL, JPEG 2000 디코더와 인코더, RAW 디코더, ffmpeg 대체 디코더가 해당합니다. ImageMagick은 자체 메모리 제한이 있으므로 제한되지 않으며, AI 사이드카도 제한되지 않습니다. 이 한도를 넘은 프로세스는 컨테이너 전체를 메모리 부족 킬러로 몰아넣는 대신 종료됩니다. 상주 메모리가 아니라 가상 메모리를 제한하므로, 프로세스가 실제로 사용하는 양보다 훨씬 넉넉하게 설정하세요. JPEG XL 인코더가 가장 많이 필요합니다. 24 MP 이미지에 약 1.8 GB가 필요했고 1 GB에서는 실패했으며, 스레드나 CPU를 늘려도 크게 달라지지 않습니다. 이 한도를 설정한 동안에는 HEIF 인코더가 워커 스레드 두 개로 제한되어, 24 MP 인코딩이 약 0.8 GB로 줄어드는 대신 인코딩이 느려집니다. `2048`에서 시작하고, 가장 큰 파일로 테스트한 뒤에만 낮추세요. 0으로 설정하면 꺼지며 컨테이너 메모리 제한에 맡깁니다. |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | 도구 요청에 담을 수 있는 `settings` 필드의 최대 크기(킬로바이트)이며, UTF-8 바이트 기준으로 계산합니다. 한도를 넘는 요청은 `400`를 받습니다. 0으로 설정하면 제한이 없습니다. 실제 도구 설정은 64 KB보다 훨씬 작으므로, 클라이언트가 비정상적으로 큰 설정을 보내는 경우에만 이 값을 늘리세요. |
