@@ -5,7 +5,7 @@ import { resolveGs } from "./binaries.js";
 export type PdfCompressionPreset = "screen" | "ebook" | "printer";
 
 export interface GsOptions {
-  timeoutMs?: number;
+  timeoutMs?: number; // default 120s; 0 means no deadline
   signal?: AbortSignal;
 }
 
@@ -50,13 +50,16 @@ function runGs(args: string[], opts: GsOptions = {}): Promise<void> {
       child.kill("SIGKILL");
       reject(new Error("Canceled"));
     };
-    const timer = setTimeout(() => {
-      if (settled) return;
-      settled = true;
-      opts.signal?.removeEventListener("abort", onAbort);
-      child.kill("SIGKILL");
-      reject(new Error(`ghostscript timed out after ${Math.round(timeoutMs / 1000)}s`));
-    }, timeoutMs);
+    const timer =
+      timeoutMs > 0
+        ? setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            opts.signal?.removeEventListener("abort", onAbort);
+            child.kill("SIGKILL");
+            reject(new Error(`ghostscript timed out after ${Math.round(timeoutMs / 1000)}s`));
+          }, timeoutMs)
+        : undefined;
     child.stderr.on("data", (c: Buffer) => {
       err = (err + c.toString("utf8")).slice(-4096);
     });

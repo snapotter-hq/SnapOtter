@@ -2,7 +2,7 @@
 description: "Alle SnapOtter-Umgebungsvariablen mit Standardwerten. Konfigurieren Sie Authentifizierung, Speicher, KI-Modelle, Analytics und mehr."
 i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: b08c14fc6eae
+i18n_output_hash: 354940c5c699
 i18n_hash_version: 2
 ---
 
@@ -124,6 +124,7 @@ Hinweis zur Telemetrie: Der eingebettete Modus übernimmt den Analytics-Standard
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (unbegrenzt) | Höchste Gesamtbitrate, die die Video-Tools akzeptieren, in Kilobit pro Sekunde. Auf 0 setzen für unbegrenzt. |
 | `PREVIEW_TIMEOUT_S` | `300` | Zeitlimit für das Kodieren eines Vorschauclips einer Video- oder Audiodatei im Browser, in Sekunden. Dokumentvorschauen verwenden stattdessen `LIBREOFFICE_TIMEOUT_S`. Auf 0 setzen für kein Limit. |
 | `LIBREOFFICE_TIMEOUT_S` | `120` | Zeitlimit für eine LibreOffice-Konvertierung (Word, Excel und PowerPoint nach PDF, die Dokumentkonverter und Dokumentvorschauen) in Sekunden. Auf `0` setzen für kein Limit. |
+| `GS_TIMEOUT_S` | `120` | Zeitlimit für einen Ghostscript-Durchlauf bei der PDF-Konvertierung in Grayscale PDF, PDF/A Convert und Compress PDF, in Sekunden. Auf `0` setzen für kein Limit. Die Frist des Jobs gilt zusätzlich (`JOB_TIMEOUT_FAST_S` für Grayscale PDF und PDF/A Convert). |
 | `GIF_BG_MAX_FRAMES` | `150` | Maximale Anzahl an Frames, die GIF-Hintergrund entfernen in einer Animation akzeptiert. Längere Animationen erhalten ein `400`, das die Frame-Anzahl nennt. Auf 0 setzen für kein Frame-Limit; ein separates Pixelbudget gilt weiterhin. |
 | `SUBPROCESS_MEMORY_LIMIT_MB` | `0` (aus) | Obergrenze des Adressraums in Megabyte für jeden dieser Hilfsprozesse: ffmpeg, ffprobe, Ghostscript, qpdf, LibreOffice, pandoc und pdfcpu in den Medien- und Dokument-Engines sowie, für Bilder, exiftool, die HEIF-, JPEG-XL- und JPEG-2000-Decoder und -Encoder, den RAW-Decoder und den ffmpeg-Fallback-Decoder. ImageMagick ist nicht begrenzt, weil es eigene Speicherlimits hat, ebenso wenig der KI-Sidecar. Ein Prozess, der die Grenze überschreitet, wird beendet, statt den gesamten Container in den Out-of-Memory-Killer zu treiben. Begrenzt wird der virtuelle, nicht der residente Speicher, setzen Sie den Wert also deutlich über dem, was ein Prozess tatsächlich nutzt. Der JPEG-XL-Encoder braucht am meisten: Ein Bild mit 24 MP benötigte etwa 1,8 GB und scheiterte bei 1 GB, und mehr Threads oder CPUs ändern daran nicht viel. Solange die Grenze gesetzt ist, wird der HEIF-Encoder auf zwei Worker-Threads beschränkt, was eine Kodierung mit 24 MP auf etwa 0,8 GB senkt, auf Kosten einer langsameren Kodierung. Beginnen Sie bei `2048` und senken Sie den Wert erst, nachdem Sie Ihre größten Dateien getestet haben. Auf 0 setzen, um die Grenze auszuschalten und sich auf das Speicherlimit des Containers zu verlassen. |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Größtes `settings`-Feld, das eine Tool-Anfrage enthalten darf, in Kilobyte, gezählt in UTF-8-Bytes. Anfragen über dem Limit erhalten ein `400`. Auf 0 setzen für kein Limit. Echte Tool-Einstellungen sind weit kleiner als 64 KB, erhöhen Sie diesen Wert also nur, wenn ein Client ungewöhnlich große Einstellungen sendet. |

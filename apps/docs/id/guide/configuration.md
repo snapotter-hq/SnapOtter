@@ -2,7 +2,7 @@
 description: "Semua environment variable SnapOtter beserta nilai defaultnya. Atur auth, storage, model AI, analytics, dan lainnya."
 i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: 466d95022115
+i18n_output_hash: 08930ce5d0b2
 i18n_hash_version: 2
 ---
 
@@ -124,6 +124,7 @@ Catatan telemetri: embedded mode mewarisi default analytics dari image seperti k
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (tanpa batas) | Bitrate keseluruhan tertinggi yang diterima tool video, dalam kilobit per detik. Atur ke 0 untuk tanpa batas. |
 | `PREVIEW_TIMEOUT_S` | `300` | Batas waktu untuk meng-encode satu klip pratinjau di browser dari file video atau audio, dalam detik. Pratinjau dokumen memakai `LIBREOFFICE_TIMEOUT_S`. Atur ke 0 untuk tanpa batas. |
 | `LIBREOFFICE_TIMEOUT_S` | `120` | Batas waktu untuk satu konversi LibreOffice (Word, Excel, dan PowerPoint ke PDF, konverter dokumen, dan pratinjau dokumen), dalam detik. Atur ke `0` untuk tanpa batas. |
+| `GS_TIMEOUT_S` | `120` | Batas waktu untuk satu proses Ghostscript saat mengonversi PDF di Grayscale PDF, PDF/A Convert, dan Compress PDF, dalam detik. Atur ke `0` untuk tanpa batas. Batas waktu tugas juga berlaku (`JOB_TIMEOUT_FAST_S` untuk Grayscale PDF dan PDF/A Convert). |
 | `GIF_BG_MAX_FRAMES` | `150` | Jumlah frame terbanyak yang diterima Remove GIF Background dalam satu animasi. Animasi yang lebih panjang mendapat `400` yang menyebutkan jumlah frame. Atur ke 0 untuk tanpa batas frame; anggaran piksel terpisah tetap berlaku. |
 | `SUBPROCESS_MEMORY_LIMIT_MB` | `0` (nonaktif) | Batas address space, dalam megabyte, untuk setiap proses pembantu berikut: ffmpeg, ffprobe, Ghostscript, qpdf, LibreOffice, pandoc, dan pdfcpu di engine media dan dokumen, ditambah, untuk gambar, exiftool, decoder dan encoder HEIF, JPEG XL, dan JPEG 2000, decoder RAW, dan decoder fallback ffmpeg. ImageMagick tidak dibatasi, karena sudah punya batas memorinya sendiri, begitu pula sidecar AI. Proses yang melampaui batas dihentikan, alih-alih mendorong seluruh container ke out-of-memory killer. Ini membatasi memori virtual, bukan memori resident, jadi atur jauh di atas yang sebenarnya dipakai sebuah proses. Encoder JPEG XL membutuhkan paling banyak: gambar 24 MP membutuhkan sekitar 1,8 GB dan gagal pada 1 GB, dan menambah thread atau CPU tidak banyak mengubahnya. Selama batas ini diatur, encoder HEIF dibatasi pada dua worker thread, yang menurunkan encode 24 MP menjadi sekitar 0,8 GB dengan konsekuensi encode yang lebih lambat. Mulailah dari `2048` dan turunkan hanya setelah menguji file terbesar Anda. Atur ke 0 untuk menonaktifkannya dan mengandalkan batas memori container. |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Field `settings` terbesar yang boleh dibawa permintaan tool, dalam kilobyte, dihitung dalam byte UTF-8. Permintaan yang melebihi batas mendapat `400`. Atur ke 0 untuk tanpa batas. Setting tool yang sebenarnya jauh lebih kecil dari 64 KB, jadi naikkan ini hanya jika klien mengirim setting yang luar biasa besar. |

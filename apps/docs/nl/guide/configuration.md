@@ -2,7 +2,7 @@
 description: "Alle SnapOtter-omgevingsvariabelen met standaardwaarden. Configureer authenticatie, opslag, AI-modellen, analytics en meer."
 i18n_source_hash: 50e8137ca0f3
 i18n_provenance: machine
-i18n_output_hash: d46c0638bc38
+i18n_output_hash: 24efe586ffff
 i18n_hash_version: 2
 ---
 
@@ -124,6 +124,7 @@ Opmerking over telemetrie: de embedded-modus erft de analytics-standaard van de 
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (onbeperkt) | Hoogste totale bitrate die de videotools accepteren, in kilobits per seconde. Stel in op 0 voor onbeperkt. |
 | `PREVIEW_TIMEOUT_S` | `300` | Tijdslimiet voor het coderen van één voorbeeldclip in de browser van een video- of audiobestand, in seconden. Documentvoorbeelden gebruiken in plaats daarvan `LIBREOFFICE_TIMEOUT_S`. Stel in op 0 voor geen limiet. |
 | `LIBREOFFICE_TIMEOUT_S` | `120` | Tijdslimiet voor één LibreOffice-conversie (Word, Excel en PowerPoint naar PDF, de documentconverters en documentvoorbeelden), in seconden. Stel in op `0` voor geen limiet. |
+| `GS_TIMEOUT_S` | `120` | Tijdslimiet voor één Ghostscript-pass bij het converteren van PDF's in Grayscale PDF, PDF/A Convert en Compress PDF, in seconden. Stel in op `0` voor geen limiet. De tijdslimiet van de taak geldt ook (`JOB_TIMEOUT_FAST_S` voor Grayscale PDF en PDF/A Convert). |
 | `GIF_BG_MAX_FRAMES` | `150` | Maximaal aantal frames dat Remove GIF Background accepteert in één animatie. Langere animaties krijgen een `400` met het aantal frames. Stel in op 0 voor geen framelimiet; een apart pixelbudget blijft gelden. |
 | `SUBPROCESS_MEMORY_LIMIT_MB` | `0` (uit) | Limiet op de adresruimte, in megabytes, voor elk van deze hulpprocessen: ffmpeg, ffprobe, Ghostscript, qpdf, LibreOffice, pandoc en pdfcpu in de media- en documentengines, plus, voor afbeeldingen, exiftool, de HEIF-, JPEG XL- en JPEG 2000-decoders en -encoders, de RAW-decoder en de ffmpeg-terugvaldecoder. ImageMagick wordt niet beperkt, omdat het eigen geheugenlimieten heeft, en de AI-sidecar evenmin. Een proces dat de limiet overschrijdt, wordt beëindigd in plaats van de hele container naar de out-of-memory killer te duwen. Het beperkt virtueel geheugen, niet resident geheugen, dus stel het ruim boven wat een proces werkelijk gebruikt in. De JPEG XL-encoder heeft het meeste nodig: een afbeelding van 24 MP had ongeveer 1,8 GB nodig en mislukte bij 1 GB, en meer threads of CPU's veranderen daar weinig aan. Zolang de limiet is ingesteld, wordt de HEIF-encoder beperkt tot twee workerthreads, waardoor een encodering van 24 MP terugkomt op ongeveer 0,8 GB, ten koste van een tragere encodering. Begin bij `2048` en verlaag het pas nadat u uw grootste bestanden hebt getest. Stel in op 0 om het uit te schakelen en te vertrouwen op de geheugenlimiet van de container. |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Grootste `settings`-veld dat een toolverzoek mag bevatten, in kilobytes, geteld in UTF-8-bytes. Verzoeken boven de limiet krijgen een `400`. Stel in op 0 voor geen limiet. Echte toolinstellingen zijn veel kleiner dan 64 KB, dus verhoog dit alleen als een client ongebruikelijk grote instellingen verstuurt. |

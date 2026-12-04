@@ -27,6 +27,7 @@ vi.mock("../../../apps/api/src/config.js", () => ({
     MAX_UPLOAD_SIZE_MB: 50,
     RATE_LIMIT_PER_MIN: 0,
     LIBREOFFICE_TIMEOUT_S: 120,
+    GS_TIMEOUT_S: 120,
   },
 }));
 
@@ -1436,7 +1437,7 @@ describe("compress-pdf route processor (#1373)", () => {
         expectedOut,
         expect.any(Number),
         expect.any(Number),
-        { signal: qualityCtx.signal },
+        { timeoutMs: 120_000, signal: qualityCtx.signal },
       );
       expect(pdfScrubProducerPy).toHaveBeenCalledWith(expectedOut, `${expectedOut}.scrub.pdf`, {
         signal: qualityCtx.signal,
@@ -1459,7 +1460,7 @@ describe("compress-pdf route processor (#1373)", () => {
         expectedCand,
         expect.any(Number),
         expect.any(Number),
-        { signal: targetCtx.signal },
+        { timeoutMs: 120_000, signal: targetCtx.signal },
       );
       expect(pdfScrubProducerPy).toHaveBeenCalledWith(expectedCand, `${expectedCand}.scrub.pdf`, {
         signal: targetCtx.signal,
@@ -1571,7 +1572,7 @@ describe("compress-pdf route processor (#1373)", () => {
 });
 
 describe("ghostscript, libreoffice, pdfcpu, and qpdf route signal forwarding (#3305)", () => {
-  it("forwards ctx.signal in grayscale-pdf and pdfa-convert", async () => {
+  it("forwards ctx.signal and GS_TIMEOUT_S in grayscale-pdf and pdfa-convert", async () => {
     registerGrayscalePdf(createMockApp());
     registerPdfaConvert(createMockApp());
 
@@ -1581,7 +1582,7 @@ describe("ghostscript, libreoffice, pdfcpu, and qpdf route signal forwarding (#3
       expect(gsGrayscalePdf).toHaveBeenCalledWith(
         join(scratchDir, "in-scan.pdf"),
         join(scratchDir, "scan_grayscale.pdf"),
-        { signal: grayCtx.signal },
+        { timeoutMs: 120_000, signal: grayCtx.signal },
       );
 
       const pdfaCtx = createCtx(scratchDir, "archive.pdf");
@@ -1589,8 +1590,63 @@ describe("ghostscript, libreoffice, pdfcpu, and qpdf route signal forwarding (#3
       expect(gsPdfaConvert).toHaveBeenCalledWith(
         join(scratchDir, "in-archive.pdf"),
         join(scratchDir, "archive_pdfa.pdf"),
-        { signal: pdfaCtx.signal },
+        { timeoutMs: 120_000, signal: pdfaCtx.signal },
       );
+    });
+  });
+
+  it("passes GS_TIMEOUT_S to every Ghostscript call site, and 0 as no deadline (#5409)", async () => {
+    registerGrayscalePdf(createMockApp());
+    registerPdfaConvert(createMockApp());
+    registerCompressPdf(createMockApp());
+    vi.mocked(gsCompressPdfTuned).mockImplementation(async (_inPath, outPath) => {
+      // Keep the output under the input so compress-pdf does not fall back.
+      await writeFile(outPath, Buffer.alloc(10, 0x41));
+    });
+
+    await withScratch(async (scratchDir) => {
+      env.GS_TIMEOUT_S = 45;
+      try {
+        const grayCtx = createCtx(scratchDir, "scan.pdf");
+        await getToolConfig("grayscale-pdf")?.processV2?.(grayCtx);
+        expect(gsGrayscalePdf).toHaveBeenLastCalledWith(
+          join(scratchDir, "in-scan.pdf"),
+          join(scratchDir, "scan_grayscale.pdf"),
+          { timeoutMs: 45_000, signal: grayCtx.signal },
+        );
+
+        const pdfaCtx = createCtx(scratchDir, "archive.pdf");
+        await getToolConfig("pdfa-convert")?.processV2?.(pdfaCtx);
+        expect(gsPdfaConvert).toHaveBeenLastCalledWith(
+          join(scratchDir, "in-archive.pdf"),
+          join(scratchDir, "archive_pdfa.pdf"),
+          { timeoutMs: 45_000, signal: pdfaCtx.signal },
+        );
+
+        const compressCtx = {
+          ...createCtx(scratchDir, "book.pdf"),
+          settings: { mode: "quality", quality: 75 },
+        };
+        await getToolConfig("compress-pdf")?.processV2?.(compressCtx);
+        expect(gsCompressPdfTuned).toHaveBeenLastCalledWith(
+          join(scratchDir, "in-book.pdf"),
+          join(scratchDir, "book_compressed.pdf"),
+          expect.any(Number),
+          expect.any(Number),
+          { timeoutMs: 45_000, signal: compressCtx.signal },
+        );
+
+        env.GS_TIMEOUT_S = 0;
+        const unlimitedCtx = createCtx(scratchDir, "huge.pdf");
+        await getToolConfig("grayscale-pdf")?.processV2?.(unlimitedCtx);
+        expect(gsGrayscalePdf).toHaveBeenLastCalledWith(
+          join(scratchDir, "in-huge.pdf"),
+          join(scratchDir, "huge_grayscale.pdf"),
+          { timeoutMs: 0, signal: unlimitedCtx.signal },
+        );
+      } finally {
+        env.GS_TIMEOUT_S = 120;
+      }
     });
   });
 
