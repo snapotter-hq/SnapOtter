@@ -72,6 +72,7 @@ const EXPECTED_PUSH_PATHS = [
   "tests/playwright-run.ts",
   "tests/unit/infra/demo-theme.test.ts",
   "tests/unit/infra/demo-mock-api.test.ts",
+  "tests/unit/infra/demo-chunk-reload.test.ts",
   "tests/unit/infra/deploy-demo-workflow.test.ts",
   ".github/workflows/deploy-demo.yml",
 ];
@@ -85,6 +86,7 @@ const EXPECTED_PULL_REQUEST_PATHS = [
   "tests/e2e-demo/**",
   "tests/unit/infra/demo-theme.test.ts",
   "tests/unit/infra/demo-mock-api.test.ts",
+  "tests/unit/infra/demo-chunk-reload.test.ts",
   "tests/unit/infra/deploy-demo-workflow.test.ts",
   ".github/workflows/deploy-demo.yml",
 ];
@@ -105,7 +107,7 @@ describe("demo deployment workflow", () => {
   it("runs focused demo gates before publishing to Cloudflare", () => {
     const workflow = workflowText();
     const chain = [
-      "pnpm vitest run --config vitest.config.ts tests/unit/infra/demo-theme.test.ts tests/unit/infra/deploy-demo-workflow.test.ts tests/unit/infra/demo-mock-api.test.ts",
+      "pnpm vitest run --config vitest.config.ts tests/unit/infra/demo-theme.test.ts tests/unit/infra/deploy-demo-workflow.test.ts tests/unit/infra/demo-mock-api.test.ts tests/unit/infra/demo-chunk-reload.test.ts",
       "pnpm --filter @snapotter/demo exec tsc --noEmit",
       "pnpm --filter @snapotter/demo build",
       "id: pw-version",
