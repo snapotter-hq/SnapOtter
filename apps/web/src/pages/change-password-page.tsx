@@ -132,7 +132,9 @@ export function ChangePasswordPage() {
     if (!copyStatus) return;
     const timer = setTimeout(() => setCopyStatus(null), 2000);
     return () => clearTimeout(timer);
-  }, [copyStatus]);
+    // A repeat click with the same outcome leaves copyStatus unchanged, so the
+    // per-click nonce is what restarts the window (#5492).
+  }, [copyStatus, copyNonce]);
 
   const handleCopy = async () => {
     setCopyStatus((await copyToClipboard(newPassword)) ? "copied" : "failed");
