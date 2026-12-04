@@ -23,7 +23,7 @@ interface FlowTree {
 
 const mocks = vi.hoisted(() => ({
   assertOcrPdfPageSelection: vi.fn(),
-  autoOrient: vi.fn(async (buf: Buffer) => buf),
+  autoOrient: vi.fn(async (buf: Buffer, _log?: unknown) => buf),
   deleteObject: vi.fn(async () => {}),
   failBatchJob: vi.fn(async () => true),
   flowAdd: vi.fn(async () => {}),
@@ -837,7 +837,10 @@ describe("batch route spooled multipart ingress (#1239)", () => {
 
   it("passes the request logger into a document prepare for document batches (#1621)", async () => {
     const inputHandler = await import("../../../apps/api/src/modality/input-handler.js");
-    const prepare = vi.fn(async (buffer: Buffer, filename: string) => ({ buffer, filename }));
+    const prepare = vi.fn(async (buffer: Buffer, filename: string, _opts?: unknown) => ({
+      buffer,
+      filename,
+    }));
     const prepareSpy = vi
       .spyOn(inputHandler, "inputHandlerForInput")
       .mockReturnValue({ prepare } as never);
