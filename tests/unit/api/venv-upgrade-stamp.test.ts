@@ -119,6 +119,21 @@ describe("venv upgrade stamp", () => {
     expect(readFileSync(join(aiVenv, "bin", "pip"), "utf-8")).not.toContain(optVenv);
   });
 
+  it("bootstraps on first run when the preflight pre-created an empty venv directory", () => {
+    // docker/entrypoint.sh's non-root branch runs `mkdir -p` with
+    // "$DD/ai/venv" before bootstrap_ai_venv, so a first start on an empty
+    // volume reaches here with the directory already present and empty. It is
+    // still a first run, not a stamp mismatch.
+    mkdirSync(aiVenv, { recursive: true });
+
+    const { status, out } = runBootstrap();
+    expect(status).toBe(0);
+    expect(out).toContain("First run: bootstrapping AI venv from base image...");
+    expect(out).not.toContain("Base venv updated (stamp mismatch)");
+    expect(existsSync(join(aiVenv, ".venv-version"))).toBe(true);
+    expect(readFileSync(join(aiVenv, "marker.txt"), "utf-8")).toBe("base-package-content");
+  });
+
   it("skips when stamps match", () => {
     // Simulate an existing venv with matching stamp
     mkdirSync(aiVenv, { recursive: true });
