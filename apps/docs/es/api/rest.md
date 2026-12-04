@@ -1,7 +1,7 @@
 ---
 description: "Referencia completa de la API REST. Endpoints de herramientas, procesamiento por lotes, pipelines, biblioteca de archivos, autenticación, equipos y operaciones de administración."
-i18n_output_hash: 767bce000423
-i18n_source_hash: ea94702f55fb
+i18n_output_hash: 21f3fdac2e9a
+i18n_source_hash: 15ebdb0500ea
 i18n_provenance: human
 i18n_hash_version: 2
 ---
@@ -121,19 +121,19 @@ Cuando MFA está habilitado para un usuario, `POST /api/auth/login` devuelve `{"
 
 Cada herramienta sigue el mismo patrón:
 
-```bash
+```bash example
 # Single file
-curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId> \
+curl -X POST http://localhost:1349/api/v1/tools/image/resize \
   -H "Authorization: Bearer <token>" \
   -F "file=@input.jpg" \
   -F 'settings={"width":800,"height":600}'
 
 # Batch (returns ZIP)
-curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
+curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
   -F "files=@b.jpg" \
-  -F 'settings={...}'
+  -F 'settings={"width":800}'
 ```
 
 `<section>` es uno de `image`, `video`, `audio`, `pdf` o `files`.

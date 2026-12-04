@@ -1,7 +1,7 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_output_hash: 1294247e9d1b
-i18n_source_hash: ea94702f55fb
+i18n_output_hash: c7c386f51819
+i18n_source_hash: 15ebdb0500ea
 i18n_provenance: human
 i18n_hash_version: 2
 ---
@@ -121,19 +121,19 @@ Bir kullanıcı için MFA etkinleştirildiğinde, `POST /api/auth/login` bir otu
 
 Her araç aynı deseni izler:
 
-```bash
+```bash example
 # Single file
-curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId> \
+curl -X POST http://localhost:1349/api/v1/tools/image/resize \
   -H "Authorization: Bearer <token>" \
   -F "file=@input.jpg" \
   -F 'settings={"width":800,"height":600}'
 
 # Batch (returns ZIP)
-curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
+curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
   -F "files=@b.jpg" \
-  -F 'settings={...}'
+  -F 'settings={"width":800}'
 ```
 
 `<section>` şunlardan biridir: `image`, `video`, `audio`, `pdf` veya `files`.
