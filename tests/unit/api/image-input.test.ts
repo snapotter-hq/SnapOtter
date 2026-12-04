@@ -38,6 +38,7 @@ vi.mock("../../../apps/api/src/lib/format-decoders.js", async (importOriginal) =
     await importOriginal<typeof import("../../../apps/api/src/lib/format-decoders.js")>();
   return {
     asDecoderOutOfMemory: actual.asDecoderOutOfMemory,
+    cliDecodeFailureDetails: actual.cliDecodeFailureDetails,
     DecoderUnavailableError: actual.DecoderUnavailableError,
     DecoderOutOfMemoryError: actual.DecoderOutOfMemoryError,
     isDecoderUnavailable: actual.isDecoderUnavailable,
@@ -463,7 +464,8 @@ describe("ImageInputHandler decoder availability (#1428)", () => {
       }),
     ).rejects.toMatchObject({
       statusCode: 422,
-      details: "magick: improper image header `[internal]' @ error/icon.c",
+      details:
+        "CLI decoder failed: magick: improper image header `[internal]' @ error/icon.c Fallback also failed: Input buffer contains unsupported image format",
     });
     expect(log.warn).toHaveBeenCalledWith({ err: decodeErr, format: "raw" }, "Decode failed");
   });
@@ -478,7 +480,8 @@ describe("ImageInputHandler decoder availability (#1428)", () => {
 
     await expect(prepare("photo.cr2")).rejects.toMatchObject({
       statusCode: 422,
-      details: "Command failed: dcraw_emu [internal]",
+      details:
+        "CLI decoder failed: Command failed: dcraw_emu [internal] Fallback also failed: tiff2vips: Sorry, requested compression method is not configured",
     });
     expect(mocks.logger.warn).toHaveBeenCalledWith(
       { err: decodeErr, format: "raw" },
@@ -489,7 +492,8 @@ describe("ImageInputHandler decoder availability (#1428)", () => {
     mocks.decodeToSharpCompat.mockRejectedValueOnce("dcraw_emu failed on /tmp/raw-in-2.cr2");
     await expect(prepare("photo.cr2")).rejects.toMatchObject({
       statusCode: 422,
-      details: "dcraw_emu failed on [internal]",
+      details:
+        "CLI decoder failed: dcraw_emu failed on [internal] Fallback also failed: tiff2vips: Sorry, requested compression method is not configured",
     });
   });
 

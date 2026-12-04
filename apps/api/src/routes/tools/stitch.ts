@@ -11,6 +11,7 @@ import { validateImageBuffer } from "../../lib/file-validation.js";
 import { sanitizeFilename } from "../../lib/filename.js";
 import {
   asDecoderOutOfMemory,
+  cliDecodeFailureDetails,
   DecoderOutOfMemoryError,
   decodeToSharpCompat,
   isDecoderUnavailable,
@@ -141,9 +142,7 @@ export function registerStitch(app: FastifyInstance) {
             request.log?.warn({ err: decodeErr, toolId: "stitch" }, "Decode failed");
             return reply.status(422).send({
               error: `Failed to decode "${file.filename}" (${validation.format.toUpperCase()})`,
-              details: stripInternalPaths(
-                decodeErr instanceof Error ? decodeErr.message : String(decodeErr),
-              ),
+              details: cliDecodeFailureDetails(decodeErr, rawProbeErr),
             });
           }
         }

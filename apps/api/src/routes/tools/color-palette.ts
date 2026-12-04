@@ -8,6 +8,7 @@ import { validateImageBuffer } from "../../lib/file-validation.js";
 import { sanitizeFilename } from "../../lib/filename.js";
 import {
   asDecoderOutOfMemory,
+  cliDecodeFailureDetails,
   DecoderOutOfMemoryError,
   decodeToSharpCompat,
   isDecoderUnavailable,
@@ -253,9 +254,7 @@ export function registerColorPalette(app: FastifyInstance) {
           request.log?.warn({ err: decodeErr, toolId: "color-palette" }, "Decode failed");
           return reply.status(422).send({
             error: `Failed to decode ${validation.format.toUpperCase()} file`,
-            details: stripInternalPaths(
-              decodeErr instanceof Error ? decodeErr.message : String(decodeErr),
-            ),
+            details: cliDecodeFailureDetails(decodeErr, rawProbeErr),
           });
         }
       }

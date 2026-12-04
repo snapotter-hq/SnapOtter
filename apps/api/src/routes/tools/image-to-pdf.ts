@@ -12,6 +12,7 @@ import { validateImageBuffer } from "../../lib/file-validation.js";
 import { createUniqueNamer, sanitizeFilename } from "../../lib/filename.js";
 import {
   asDecoderOutOfMemory,
+  cliDecodeFailureDetails,
   DecoderOutOfMemoryError,
   decodeToSharpCompat,
   isDecoderUnavailable,
@@ -284,9 +285,7 @@ export function registerImageToPdfRoute(
             );
             return reply.status(422).send({
               error: `Failed to decode ${validation.format.toUpperCase()} file "${file.filename}"`,
-              details: stripInternalPaths(
-                decodeErr instanceof Error ? decodeErr.message : String(decodeErr),
-              ),
+              details: cliDecodeFailureDetails(decodeErr, rawProbeErr),
             });
           }
         }
