@@ -174,3 +174,30 @@ except Exception:
 PY
     done
 }
+
+# print_security_warnings
+# Prints the boot banner's default-credential warnings to stderr. The admin
+# warning reports only what the entrypoint can see: the DEFAULT_PASSWORD env
+# var that seeds the first account. It never reads the account, so it cannot
+# tell whether that password was changed after first login. Wording it as an
+# account-state claim made it print a falsehood on every later boot (#5426).
+print_security_warnings() {
+  if [ "${DEFAULT_PASSWORD}" = "admin" ]; then
+    printf '  \033[33mWARNING:%b DEFAULT_PASSWORD is "admin": the first admin account is seeded with it. Change it after first login.\n' '\033[0m' >&2
+  fi
+  # Embedded Postgres/Redis are loopback-only and never network-exposed, so the
+  # default-credential warnings below only apply to external (Compose) mode.
+  if [ -z "${EMBEDDED_MODE:-}" ]; then
+    # Both URLs, because the Compose stack now splits them: DATABASE_URL carries
+    # the runtime role (POSTGRES_APP_*) and DATABASE_MIGRATION_URL the owner
+    # (POSTGRES_*). Checking only the first would let a default owner password
+    # ship unwarned.
+    if printf '%s\n%s\n' "${DATABASE_URL:-}" "${DATABASE_MIGRATION_URL:-}" |
+      grep -qE "snapotter:snapotter@|snapotter_app:snapotter_app@"; then
+      printf '  \033[33mWARNING:%b Default Postgres credentials in use. Set POSTGRES_PASSWORD and POSTGRES_APP_PASSWORD for production.\n' '\033[0m' >&2
+    fi
+    if echo "${REDIS_URL:-}" | grep -q ":snapotter@"; then
+      printf '  \033[33mWARNING:%b Default Redis password in use. Set REDIS_PASSWORD for production.\n' '\033[0m' >&2
+    fi
+  fi
+}
