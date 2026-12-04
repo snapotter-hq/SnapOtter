@@ -2,7 +2,7 @@ export interface FeatureBundleInfo {
   id: string;
   name: string;
   description: string;
-  /** Bare download size ("4-5 GB", "600 MB"). Callers add their own "~" and wording. */
+  /** Bare download size ("4-5 GB", "800-900 MB"). Callers add their own "~" and wording. */
   estimatedSize: string;
   enablesTools: string[];
   smokeImports: string[];
@@ -62,7 +62,7 @@ export const FEATURE_BUNDLES: Record<string, FeatureBundleInfo> = {
     id: "face-detection",
     name: "Face Detection",
     description: "Detect and blur faces, fix red-eye, smart crop",
-    estimatedSize: "200-300 MB",
+    estimatedSize: "30-60 MB",
     enablesTools: ["blur-faces", "red-eye-removal", "smart-crop"],
     smokeImports: ["mediapipe"],
   },
@@ -111,7 +111,7 @@ export const FEATURE_BUNDLES: Record<string, FeatureBundleInfo> = {
     id: "transcription",
     name: "Transcription",
     description: "Speech to text for audio and video (subtitles)",
-    estimatedSize: "600 MB",
+    estimatedSize: "800-900 MB",
     enablesTools: ["transcribe-audio", "auto-subtitles"],
     smokeImports: ["faster_whisper", "ctranslate2"],
   },
