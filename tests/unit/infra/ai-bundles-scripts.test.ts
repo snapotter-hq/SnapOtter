@@ -12,7 +12,7 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import path from "node:path";
 import { load } from "js-yaml";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -97,6 +97,34 @@ describe("ai-bundles.yml step scripts (#4452)", () => {
 });
 
 /**
+ * Resolve one real python3 before the suite runs. A python3 on PATH can be a
+ * wrapper that locates its interpreter under $HOME (the fleet hosts ship one),
+ * and the sandbox gives every script a temporary HOME, so asking the wrapper
+ * to start python3 would look for a venv under that temp HOME (#5503). Asking
+ * a candidate for its own executable needs the account home instead; the
+ * sandbox then puts a shim for the resolved path first on PATH.
+ */
+function resolvePython3(): string | null {
+  for (const candidate of [
+    "python3",
+    "/usr/bin/python3",
+    "/usr/local/bin/python3",
+    "/opt/homebrew/bin/python3",
+  ]) {
+    const res = spawnSync(candidate, ["-c", "import sys; print(sys.executable)"], {
+      encoding: "utf-8",
+      env: { ...process.env, HOME: homedir() },
+      timeout: 15_000,
+    });
+    const executable = res.status === 0 ? res.stdout.trim() : "";
+    if (executable) return executable;
+  }
+  return null;
+}
+
+const PYTHON3 = resolvePython3();
+
+/**
  * The behaviour tests run the real scripts with every absolute /tmp/ path
  * rebased into a scratch directory, the Hugging Face client replaced by a
  * recording stub, and git replaced by a stub that reports chosen commits.
@@ -104,6 +132,7 @@ describe("ai-bundles.yml step scripts (#4452)", () => {
  * Ed25519, python3). Off CI a host without it skips; in CI it fails.
  */
 const toolchainReady =
+  PYTHON3 !== null &&
   spawnSync(
     "bash",
     [
@@ -156,6 +185,10 @@ function canonical(value: unknown): string {
 
 function sha256(data: string | Buffer): string {
   return createHash("sha256").update(data).digest("hex");
+}
+
+function shQuote(value: string): string {
+  return `'${value.replaceAll("'", "'\\''")}'`;
 }
 
 const HF_STUB = `import json
@@ -269,17 +302,29 @@ class Sandbox {
   readonly publicKeyPem: string;
 
   constructor() {
+    if (!PYTHON3) throw new Error("ai-bundles-scripts tests need a working python3");
     for (const dir of [this.work, this.stubBin, this.scripts, this.tmp]) {
       mkdirSync(dir, { recursive: true });
     }
     mkdirSync(path.join(this.stubPython, "huggingface_hub"), { recursive: true });
     writeFileSync(path.join(this.stubPython, "huggingface_hub", "__init__.py"), HF_STUB);
     writeFileSync(path.join(this.stubBin, "git"), GIT_STUB, { mode: 0o755 });
+    // Pin python3 to the resolved interpreter so a wrapper on PATH that reads
+    // the script's temporary HOME is never reached (#5503).
+    writeFileSync(
+      path.join(this.stubBin, "python3"),
+      `#!/bin/sh\nexec ${shQuote(PYTHON3)} "$@"\n`,
+      {
+        mode: 0o755,
+      },
+    );
     // The publish steps call the hash-locked venv's interpreter by absolute
-    // path; the rebased path lands here and runs python3 against the stub.
+    // path; the rebased path lands here and runs the real interpreter.
     const venvBin = path.join(this.tmp, "hf-release-venv", "bin");
     mkdirSync(venvBin, { recursive: true });
-    writeFileSync(path.join(venvBin, "python"), '#!/bin/sh\nexec python3 "$@"\n', { mode: 0o755 });
+    writeFileSync(path.join(venvBin, "python"), `#!/bin/sh\nexec ${shQuote(PYTHON3)} "$@"\n`, {
+      mode: 0o755,
+    });
     writeFileSync(this.githubEnv, "");
     writeFileSync(this.hfLog, "");
     writeFileSync(this.gitLog, "");
@@ -323,8 +368,9 @@ class Sandbox {
   baseEnv(): Record<string, string> {
     return {
       PATH: `${this.stubBin}:${process.env.PATH ?? ""}`,
-      // Keep the real HOME: python3 can be a shim that resolves its venv from it.
-      HOME: process.env.HOME ?? this.tmp,
+      // A temporary HOME keeps the scripts independent of the ambient one; the
+      // stub bin's absolute python3 shim means nothing resolves a venv from it.
+      HOME: this.tmp,
       PYTHONPATH: this.stubPython,
       PYTHONDONTWRITEBYTECODE: "1",
       GITHUB_ENV: this.githubEnv,
