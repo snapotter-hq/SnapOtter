@@ -12,6 +12,7 @@ export * from "./collage.js";
 export * from "./colors.js";
 export * from "./compress-presets.js";
 export * from "./constants.js";
+export * from "./content-aware-limits.js";
 export * from "./conversion-presets.js";
 export * from "./disabled-tools.js";
 export * from "./features.js";

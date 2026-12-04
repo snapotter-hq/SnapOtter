@@ -748,6 +748,29 @@ describe("Content-Aware Resize", () => {
     expect(JSON.parse(res.body).error).toMatch(/invalid settings/i);
   });
 
+  it("rejects a target over 2x the uploaded image with 400 and the limit message (#4366)", async () => {
+    const { body, contentType } = createMultipartPayload([
+      { name: "file", filename: "test.png", contentType: "image/png", content: PNG_200x150 },
+      { name: "settings", content: JSON.stringify({ width: 5000 }) },
+    ]);
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/v1/tools/image/content-aware-resize",
+      headers: {
+        authorization: `Bearer ${adminToken}`,
+        "content-type": contentType,
+      },
+      body,
+    });
+
+    expect(res.statusCode, res.body).toBe(400);
+    const resBody = JSON.parse(res.body);
+    expect(resBody.error).toContain("at most 2x");
+    expect(resBody.error).toContain("requested 5000 x 150 from 200 x 150");
+    expect(resBody.code).toBe("INVALID_SETTINGS");
+  });
+
   it("handles square mode with width also specified", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG_200x150 },
