@@ -126,7 +126,7 @@
     "face-detection": {
       "name": "Face Detection",
       "description": "Detect and blur faces, fix red-eye, smart crop",
-      "estimatedSize": "200-300 MB",
+      "estimatedSize": "30-60 MB",
       "archives": {
         "amd64-gpu": {
           "file": "v2.0.0/face-detection-amd64-gpu-r3.tar.gz",
@@ -566,7 +566,7 @@
     "transcription": {
       "name": "Transcription",
       "description": "Speech to text for audio and video (subtitles)",
-      "estimatedSize": "600 MB",
+      "estimatedSize": "800-900 MB",
       "archives": {
         "amd64-gpu": {
           "file": "v2.0.0/transcription-amd64-gpu-r3.tar.gz",

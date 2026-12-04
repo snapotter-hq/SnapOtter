@@ -407,6 +407,71 @@ describe("Feature manifest: enablesTools consistency with shared features", () =
   });
 });
 
+describe("Feature manifest: estimatedSize brackets the real download (#4577)", () => {
+  // The install prompt falls back to estimatedSize when it has no archive size
+  // for the host (native mode, or before the manifest loads). That set the
+  // amd64 transcription download at 846 MB while the prompt said "600 MB".
+  // The quote may overstate the smaller arm64 archive, but it must include the
+  // largest one, so no host is told a download will be smaller than it is.
+  const SIZE_UNITS: Record<string, number> = {
+    B: 1,
+    KB: 1e3,
+    MB: 1e6,
+    GB: 1e9,
+    KiB: 1024,
+    MiB: 1024 ** 2,
+    GiB: 1024 ** 3,
+  };
+
+  function parseSizeRange(label: string): { min: number; max: number } {
+    const tokens = [...label.matchAll(/(\d+(?:\.\d+)?)\s*(KiB|MiB|GiB|KB|MB|GB|B)?/g)].map(
+      (match) => ({ value: Number(match[1]), unit: match[2] }),
+    );
+    // A shared trailing unit applies to earlier bare numbers: "4-5 GB".
+    for (let i = tokens.length - 1; i >= 0; i--) {
+      if (!tokens[i].unit) tokens[i].unit = tokens[i + 1]?.unit;
+    }
+    for (let i = 0; i < tokens.length; i++) {
+      if (!tokens[i].unit) tokens[i].unit = tokens[i - 1]?.unit;
+    }
+    if (tokens.length === 0 || tokens.some((token) => !token.unit)) {
+      throw new Error(`unparsable estimatedSize: ${label}`);
+    }
+    const bytes = tokens.map((token) => token.value * SIZE_UNITS[token.unit as string]);
+    return { min: Math.min(...bytes), max: Math.max(...bytes) };
+  }
+
+  function downloadsFor(bundle: Record<string, unknown>): number[] {
+    const sizes: number[] = [];
+    for (const archive of Object.values((bundle.archives ?? {}) as Record<string, unknown>)) {
+      const compressed = (archive as { compressedSize?: unknown }).compressedSize;
+      if (typeof compressed === "number" && compressed > 0) sizes.push(compressed);
+    }
+    for (const target of Object.values((bundle.targets ?? {}) as Record<string, unknown>)) {
+      const compressed = (target as { compressedSizeEstimate?: unknown }).compressedSizeEstimate;
+      if (typeof compressed === "number" && compressed > 0) sizes.push(compressed);
+    }
+    return sizes;
+  }
+
+  for (const [id, bundle] of Object.entries<Record<string, unknown>>(bundles)) {
+    it(`${id}: quote contains the largest download`, () => {
+      const downloads = downloadsFor(bundle);
+      if (downloads.length === 0) return;
+      const quote = parseSizeRange(bundle.estimatedSize as string);
+      const largest = Math.max(...downloads);
+      expect(
+        largest,
+        `${id}: largest download ${largest} B is below the quoted ${bundle.estimatedSize}`,
+      ).toBeGreaterThanOrEqual(quote.min);
+      expect(
+        largest,
+        `${id}: largest download ${largest} B is above the quoted ${bundle.estimatedSize}`,
+      ).toBeLessThanOrEqual(quote.max);
+    });
+  }
+});
+
 describe("OCR optional capability mapping", () => {
   it("keeps OCR tools available while associating them with the optional accurate pack", async () => {
     const {
