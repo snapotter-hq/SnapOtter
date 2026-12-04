@@ -149,6 +149,23 @@ const settingsSchema = z.object({
   pretty: z.boolean().default(true),
 });
 
+/**
+ * Parse XML for the XML -> JSON direction. fast-xml-parser refuses external
+ * entities (its XXE guard) with a plain Error, which classifyError read as our
+ * bug and sent to Sentry (NODE-9Y); the file is what can't be parsed, so report
+ * it as a 400 like the JSON direction does. The nesting cap keeps its code.
+ */
+export function parseXmlDocument(text: string): unknown {
+  const parser = new XMLParser({ ignoreAttributes: false, maxNestedTags: MAX_NESTING });
+  try {
+    return parser.parse(text);
+  } catch (err: unknown) {
+    if (isNestingLimitError(err)) throw nestingTooDeep("XML");
+    const msg = err instanceof Error ? err.message : String(err);
+    throw new InputValidationError(`XML parse failed: ${msg.split("\n")[0]}`);
+  }
+}
+
 export function registerJsonXml(app: FastifyInstance) {
   createToolRoute(app, {
     toolId: "json-xml",
@@ -166,14 +183,7 @@ export function registerJsonXml(app: FastifyInstance) {
       if (lower.endsWith(".xml")) {
         // xml -> json
         assertWellFormedXml(text);
-        const parser = new XMLParser({ ignoreAttributes: false, maxNestedTags: MAX_NESTING });
-        let parsed: unknown;
-        try {
-          parsed = parser.parse(text);
-        } catch (err: unknown) {
-          if (isNestingLimitError(err)) throw nestingTooDeep("XML");
-          throw err;
-        }
+        const parsed = parseXmlDocument(text);
         const json = JSON.stringify(parsed, null, settings.pretty ? 2 : 0);
         return {
           buffer: Buffer.from(json, "utf8"),
