@@ -340,7 +340,18 @@ function warnIfPlainHttpIssuer(app: FastifyInstance): void {
 }
 
 export async function oidcRoutes(app: FastifyInstance): Promise<void> {
-  if (!env.OIDC_ENABLED) return;
+  if (!env.OIDC_ENABLED) {
+    // Keep the entry point registered so an admin probing SSO gets a gate that
+    // names the disabled feature instead of the generic 404 (#4357). Same
+    // plain `{ error }` body the other enterprise gates use.
+    app.get(
+      "/api/auth/oidc/login",
+      { config: { rateLimit: { max: 30, timeWindow: "1 minute" } } },
+      async (_request: FastifyRequest, reply: FastifyReply) =>
+        reply.status(403).send({ error: "OIDC SSO is not enabled" }),
+    );
+    return;
+  }
   warnIfPlainHttpIssuer(app);
 
   // GET /api/auth/oidc/login

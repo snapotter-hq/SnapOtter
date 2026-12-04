@@ -55,15 +55,37 @@ function redirectToLogin(reply: FastifyReply, errorCode: string): void {
   reply.redirect(`${env.BASE_PATH}/login?error=${errorCode}`);
 }
 
+/**
+ * Register the public SAML entry points behind a 403 that names why SSO is
+ * unavailable, matching the other enterprise gates (#4357). The ACS callback
+ * stays unregistered: it only makes sense with a configured IdP and a signed
+ * assertion, and gating it would also need the form parser the enabled path
+ * adds.
+ */
+function registerSamlGate(app: FastifyInstance, error: string): void {
+  app.get("/api/auth/saml/metadata", async (_request: FastifyRequest, reply: FastifyReply) =>
+    reply.status(403).send({ error }),
+  );
+  app.get(
+    "/api/auth/saml/login",
+    { config: { rateLimit: { max: 30, timeWindow: "1 minute" } } },
+    async (_request: FastifyRequest, reply: FastifyReply) => reply.status(403).send({ error }),
+  );
+}
+
 // -- Plugin registration ------------------------------------------------------
 
 export async function registerSaml(app: FastifyInstance): Promise<void> {
-  if (!env.SAML_ENABLED) return;
+  if (!env.SAML_ENABLED) {
+    registerSamlGate(app, "SAML SSO is not enabled");
+    return;
+  }
 
   const isEnabled = await isEnterpriseFeatureEnabled("saml_sso", "boot");
 
   if (!isEnabled) {
     app.log.warn("SAML is enabled via env but saml_sso enterprise feature is not licensed");
+    registerSamlGate(app, "SAML SSO requires an enterprise license with the saml_sso feature");
     return;
   }
 

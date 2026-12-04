@@ -3,10 +3,12 @@
  *
  * saml-auth.test.ts licenses the saml_sso feature so the routes register. This
  * companion drives the *other* branch: SAML_ENABLED is on, but the enterprise
- * saml_sso feature is NOT licensed, so registerSaml() logs a warning and
- * returns early WITHOUT registering any /api/auth/saml/* route. Isolated in its
- * own file because the enterprise gate is mocked to deny (mockNoEnterprise via
- * vi.doMock), the inverse of the sibling suite.
+ * saml_sso feature is NOT licensed. registerSaml() logs a warning and keeps the
+ * metadata and login routes registered behind a 403 license gate, so an admin
+ * can tell the feature exists but is not licensed (#4357). The ACS callback is
+ * only meaningful with a signed assertion from a configured IdP, so it stays
+ * unregistered. Isolated in its own file because the enterprise gate is mocked
+ * to deny (mockNoEnterprise via vi.doMock), the inverse of the sibling suite.
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -48,18 +50,20 @@ afterAll(async () => {
 });
 
 describe("SAML routes when saml_sso is not licensed", () => {
-  it("does not register the metadata route (early return, feature unlicensed)", async () => {
-    // The route only exists when registerSaml() gets past the license check.
-    // With the feature denied it returns early, so Fastify has no handler and
-    // falls through to a plain 404 (the path is public, so the auth middleware
-    // does not turn it into a 401 first).
+  it("answers the metadata route with the license gate", async () => {
     const res = await testApp.app.inject({ method: "GET", url: "/api/auth/saml/metadata" });
-    expect(res.statusCode).toBe(404);
+    expect(res.statusCode).toBe(403);
+    expect(res.json()).toEqual({
+      error: "SAML SSO requires an enterprise license with the saml_sso feature",
+    });
   });
 
-  it("does not register the login route", async () => {
+  it("answers the login route with the license gate", async () => {
     const res = await testApp.app.inject({ method: "GET", url: "/api/auth/saml/login" });
-    expect(res.statusCode).toBe(404);
+    expect(res.statusCode).toBe(403);
+    expect(res.json()).toEqual({
+      error: "SAML SSO requires an enterprise license with the saml_sso feature",
+    });
   });
 
   it("does not register the ACS callback route", async () => {
