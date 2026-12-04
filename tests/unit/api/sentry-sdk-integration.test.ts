@@ -145,6 +145,18 @@ describe("real @sentry/node integration", () => {
     expect(lastValue(c)).toBe("at rounded-crop.ts:96");
   });
 
+  it("ships the job_age bucket reportError sets on a job failure (#4507)", async () => {
+    const c = await capture(new Error("boom"), {
+      source: "worker",
+      pool: "image",
+      toolId: "crop",
+      jobAgeMs: 60_000,
+    });
+    expect(c.threw).toBeNull();
+    const tags = (c.output as { tags: Record<string, string> }).tags;
+    expect(tags.job_age).toBe("lt_1h");
+  });
+
   it("only ships allowlisted tags (no stray keys)", async () => {
     const c = await capture(new Error("boom"), {
       source: "worker",
@@ -164,6 +176,7 @@ describe("real @sentry/node integration", () => {
       "status_code",
       "input_format",
       "job_id",
+      "job_age",
       "instance_id",
       "error_name",
     ]);
