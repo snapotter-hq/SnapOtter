@@ -453,16 +453,21 @@ test.describe("A) Multi-input tools", () => {
     const groupsText = page.locator("text=/Duplicate groups/").first();
     await expect(groupsText).toBeVisible({ timeout: 60_000 });
 
-    const groupCountEl = groupsText.locator("..").locator("span.text-yellow-500").first();
-    const groupCountText = await groupCountEl.innerText();
-    const groupCount = Number(groupCountText.trim());
+    const groupCountEl = page.getByTestId("find-duplicates-group-count");
+    await expect(groupCountEl).toBeVisible({ timeout: 60_000 });
+    const groupCount = Number((await groupCountEl.innerText()).trim());
     expect(
       groupCount,
       `find-duplicates reported ${groupCount} duplicate groups, expected >= 1`,
     ).toBeGreaterThanOrEqual(1);
 
-    const uniqueText = page.locator("text=/Unique images/").first();
-    await expect(uniqueText).toBeVisible({ timeout: 5_000 });
+    const uniqueCountEl = page.getByTestId("find-duplicates-unique-count");
+    await expect(uniqueCountEl).toBeVisible({ timeout: 5_000 });
+    const uniqueCount = Number((await uniqueCountEl.innerText()).trim());
+    expect(
+      uniqueCount,
+      `find-duplicates reported ${uniqueCount} unique images`,
+    ).toBeGreaterThanOrEqual(0);
     expect(isClean(issues), issuesSummary(issues)).toBe(true);
   });
 
