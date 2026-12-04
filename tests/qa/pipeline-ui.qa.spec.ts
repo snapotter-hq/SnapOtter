@@ -11,25 +11,13 @@ import { fixture, instrument, isClean, issuesSummary, uploadFiles } from "./qa-h
 const FIXTURE_PNG = fixture("image", "formats", "sample.png");
 
 /**
- * Helper: click a tool in the left palette by searching for it and clicking
- * the palette item whose name-div contains the given text.
- * The palette ToolItem structure is:
- *   <button> ... <div class="text-sm font-medium ...">ToolName</div> ... </button>
+ * Helper: add a tool to the pipeline by clicking its entry in the left palette.
+ * Entries carry palette-tool-<id> and the id is the toolId contract, unlike the
+ * display name (TOOLS[] plus the active locale, e.g. "Resize Image"), so a
+ * rename or locale change cannot break the step (#4702).
  */
-async function addToolStep(page: Page, searchText: string, nameMatch: RegExp) {
-  const searchInput = page.locator("input[placeholder]").first();
-  await searchInput.fill(searchText);
-  await page.waitForTimeout(600);
-
-  // Target the palette button that has a .font-medium child matching the name
-  const paletteBtn = page
-    .locator(".overflow-y-auto button")
-    .filter({ has: page.locator(".font-medium", { hasText: nameMatch }) })
-    .first();
-
-  await paletteBtn.click({ timeout: 10_000 });
-  await searchInput.clear();
-  await page.waitForTimeout(300);
+async function addToolStep(page: Page, toolId: string) {
+  await page.getByTestId(`palette-tool-${toolId}`).click({ timeout: 10_000 });
 }
 
 test.describe("Pipeline Builder UI", () => {
@@ -51,9 +39,9 @@ test.describe("Pipeline Builder UI", () => {
     await expect(page.locator("text=sample.png").first()).toBeVisible({ timeout: 10_000 });
 
     // ---- Add 3 steps from the tool palette ----
-    await addToolStep(page, "Resize", /^Resize$/);
-    await addToolStep(page, "Adjust Colors", /^Adjust Colors$/);
-    await addToolStep(page, "Convert", /^Convert$/);
+    await addToolStep(page, "resize");
+    await addToolStep(page, "adjust-colors");
+    await addToolStep(page, "convert");
 
     // Verify 3 steps shown
     await expect(page.locator("text=3 steps configured")).toBeVisible({ timeout: 5_000 });
@@ -150,8 +138,8 @@ test.describe("Pipeline Builder UI", () => {
     await expect(page.locator("text=Pipeline Builder")).toBeVisible({ timeout: 15_000 });
 
     // Add 2 steps
-    await addToolStep(page, "Resize", /^Resize$/);
-    await addToolStep(page, "Border", /^Border/);
+    await addToolStep(page, "resize");
+    await addToolStep(page, "border");
 
     await expect(page.locator("text=2 steps configured")).toBeVisible({ timeout: 5_000 });
 
@@ -219,8 +207,8 @@ test.describe("Pipeline Builder UI", () => {
     await expect(page.locator("text=Pipeline Builder")).toBeVisible({ timeout: 15_000 });
 
     // Add 2 steps
-    await addToolStep(page, "Resize", /^Resize$/);
-    await addToolStep(page, "Compress", /^Compress$/);
+    await addToolStep(page, "resize");
+    await addToolStep(page, "compress");
 
     await expect(page.locator("text=2 steps configured")).toBeVisible({ timeout: 5_000 });
 
@@ -245,7 +233,7 @@ test.describe("Pipeline Builder UI", () => {
     await page.goto("/automate", { waitUntil: "domcontentloaded" });
     await expect(page.locator("text=Pipeline Builder")).toBeVisible({ timeout: 15_000 });
 
-    await addToolStep(page, "Resize", /^Resize$/);
+    await addToolStep(page, "resize");
     await expect(page.locator("text=1 step configured")).toBeVisible({ timeout: 5_000 });
 
     // No file => button disabled

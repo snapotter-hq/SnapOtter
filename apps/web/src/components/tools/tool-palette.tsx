@@ -125,6 +125,7 @@ function ToolItem({ tool, onAdd }: ToolItemProps) {
     <button
       type="button"
       onClick={() => onAdd(tool.id)}
+      data-testid={`palette-tool-${tool.id}`}
       className="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-lg hover:bg-muted text-start transition-colors group"
     >
       <div className="p-1.5 rounded-md bg-muted group-hover:bg-primary/10 transition-colors shrink-0">
