@@ -60,6 +60,21 @@ describe("CollagePreview rejects non-image files (#2863)", () => {
     vi.restoreAllMocks();
   });
 
+  /**
+   * React 19 reports an error thrown in an event handler as a global error event
+   * instead of rethrowing it from fireEvent, so listen for that instead.
+   */
+  function captureEventErrors(fire: () => void): ReturnType<typeof vi.fn> {
+    const onError = vi.fn();
+    window.addEventListener("error", onError);
+    try {
+      fire();
+    } finally {
+      window.removeEventListener("error", onError);
+    }
+    return onError;
+  }
+
   const renderPreview = () =>
     render(
       <I18nProvider>
@@ -121,6 +136,19 @@ describe("CollagePreview rejects non-image files (#2863)", () => {
     expect(toastErrorSpy).toHaveBeenCalledWith(en.dropzone.unsupportedFileType, {
       id: "intake-unsupported-file-type",
     });
+  });
+
+  it("ignores a drop with a null dataTransfer (#4205)", () => {
+    renderPreview();
+    const zone = screen.getByRole("region", { name: en.a11y.fileDropZone });
+
+    const onError = captureEventErrors(() => {
+      fireEvent.drop(zone, { dataTransfer: null });
+    });
+
+    expect(onError).not.toHaveBeenCalled();
+    expect(useCollageStore.getState().images).toHaveLength(0);
+    expect(toastErrorSpy).not.toHaveBeenCalled();
   });
 
   it("does not show the toast when cancelling the picker or dropping an empty file list", () => {
