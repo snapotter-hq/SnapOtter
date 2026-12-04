@@ -76,6 +76,7 @@ registerAiPathJobHandler("ocr-pdf", async (input, data, ctx) => {
   await validatePdfPath(input.path, {
     rejectPasswordProtected: true,
     signal: ctx.signal,
+    log: ctx.log,
   });
 
   ctx.report(10, "Extracting text from PDF");

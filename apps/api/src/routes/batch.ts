@@ -526,6 +526,7 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
                 await storeValidatedOcrPdf(file, key, {
                   maxBytes: ocrUploadLimits?.fileBytes ?? file.size,
                   signal: ingressSignal,
+                  log: request.log,
                   beforeStore: async () => {
                     await insertChildRow(key);
                   },
@@ -761,7 +762,7 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
                   }
                 } else if (!skipPreprocess) {
                   try {
-                    processBuffer = await autoOrient(processBuffer, undefined, {
+                    processBuffer = await autoOrient(processBuffer, request.log, {
                       outputFormat: orientOutputFormat(
                         toolId,
                         () => requestedSettingsList[i],
@@ -805,6 +806,7 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
                   ).prepare(processBuffer, processFilename, {
                     scratchDir,
                     lenient: toolConfig?.skipStructuralValidation,
+                    log: request.log,
                   });
                   processBuffer = prepared.buffer;
                   processFilename = prepared.filename;

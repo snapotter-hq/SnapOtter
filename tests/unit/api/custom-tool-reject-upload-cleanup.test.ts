@@ -94,6 +94,7 @@ vi.mock("../../../apps/api/src/lib/error-report.js", async (importOriginal) => (
 
 import { classifyError } from "../../../apps/api/src/lib/error-report.js";
 import { settleUnenqueuedAlias } from "../../../apps/api/src/lib/upload-cleanup.js";
+import { DocumentInputHandler } from "../../../apps/api/src/modality/document-input.js";
 import { MediaInputHandler } from "../../../apps/api/src/modality/media-input.js";
 import { registerAiCanvasExpand } from "../../../apps/api/src/routes/tools/ai-canvas-expand.js";
 import { registerAutoSubtitles } from "../../../apps/api/src/routes/tools/auto-subtitles.js";
@@ -424,6 +425,24 @@ describe("custom tool routes discard uploads when rejecting before enqueue (#259
       expect(mocks.cancelSingleJobGuarded).not.toHaveBeenCalled();
     },
   );
+
+  it("passes the request logger into sign-pdf's document prepare so a qpdf-timeout warn carries reqId (#1621)", async () => {
+    setupValidBuffersFor("sign-pdf");
+    const prepareSpy = vi
+      .spyOn(DocumentInputHandler.prototype, "prepare")
+      .mockImplementation(async (buffer: Buffer, filename: string) => ({ buffer, filename }));
+    try {
+      const req = makeRequest(validPartsFor("sign-pdf"));
+      const reply = makeReply();
+
+      await handlers["/api/v1/tools/pdf/sign-pdf"](req, reply);
+
+      expect(prepareSpy).toHaveBeenCalled();
+      expect(prepareSpy.mock.calls[0]?.[2]).toMatchObject({ log: req.log });
+    } finally {
+      prepareSpy.mockRestore();
+    }
+  });
 
   it("logs a warning and does not throw when cancelSingleJobGuarded fails during rejection cleanup (#2617)", async () => {
     mocks.cancelSingleJobGuarded.mockRejectedValueOnce(new Error("db update failed"));

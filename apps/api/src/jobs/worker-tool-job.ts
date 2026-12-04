@@ -300,6 +300,10 @@ export async function processToolJob(
         onProgress?.(percent, stage);
       });
 
+      // Job-scoped logger: validation warns carry the BullMQ job id and tool
+      // instead of landing on the process logger (#1621).
+      const jobLog = logger.child({ jobId, toolId: data.toolId });
+
       // Check for cancellation before dispatching
       if (signal.aborted) throw new Error("Canceled");
 
@@ -308,6 +312,7 @@ export async function processToolJob(
         signal,
         scratchDir,
         report,
+        log: jobLog,
         extendDeadline: deadline.extend,
       };
 
@@ -366,6 +371,7 @@ export async function processToolJob(
           scratchDir,
           signal,
           report,
+          log: jobLog,
         });
         handlerReturned = true;
 

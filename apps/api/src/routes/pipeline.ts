@@ -669,7 +669,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                 }
               } else {
                 try {
-                  processBuffer = await autoOrient(processBuffer, undefined, {
+                  processBuffer = await autoOrient(processBuffer, request.log, {
                     outputFormat: firstStepOutputFormat(pipelineRaw, filename),
                   });
                 } catch (rawErr) {
@@ -699,6 +699,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                 ).prepare(processBuffer, filename, {
                   scratchDir,
                   lenient: firstConfig?.skipStructuralValidation,
+                  log: request.log,
                 });
                 processBuffer = prepared.buffer;
                 filename = prepared.filename;
@@ -849,6 +850,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
               await storeValidatedOcrPdf(file, uploadKey, {
                 maxBytes: resolveOcrEncodedInputLimit(env.MAX_UPLOAD_SIZE_MB),
                 signal: ingressSignal,
+                log: request.log,
               });
               uncommittedUploadKey = uploadKey;
             } catch (err) {
@@ -1738,6 +1740,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                 await storeValidatedOcrPdf(file, uploadKey, {
                   maxBytes: resolveOcrEncodedInputLimit(env.MAX_UPLOAD_SIZE_MB),
                   signal: ingressSignal,
+                  log: request.log,
                   beforeStore: async () => {
                     await insertFileRows(uploadKey, processFilename);
                   },
@@ -2004,7 +2007,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                   }
                 } else {
                   try {
-                    processBuffer = await autoOrient(processBuffer, undefined, {
+                    processBuffer = await autoOrient(processBuffer, request.log, {
                       outputFormat: orientOutputFormat(
                         parsedSteps[0]?.resolvedToolId,
                         () => pipeline.steps[0]?.settings ?? {},
@@ -2051,6 +2054,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                   ).prepare(processBuffer, processFilename, {
                     scratchDir,
                     lenient: firstConfig?.skipStructuralValidation,
+                    log: request.log,
                   });
                   processBuffer = prepared.buffer;
                   processFilename = prepared.filename;

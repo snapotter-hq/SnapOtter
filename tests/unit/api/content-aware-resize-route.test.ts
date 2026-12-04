@@ -6,16 +6,27 @@
  */
 
 import { isSafeMessageError, isToolInputError, SafeError, ToolInputError } from "@snapotter/shared";
-import type { FastifyInstance } from "fastify";
+import type { FastifyBaseLogger, FastifyInstance } from "fastify";
 import sharp from "sharp";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { failureStatus } from "../../../apps/api/src/jobs/worker-shared.js";
 
 const seamCarve = vi.fn();
+const prepareRouteImage = vi.hoisted(() => vi.fn());
 
 vi.mock("@snapotter/ai", () => ({
   seamCarve: (...args: unknown[]) => seamCarve(...args),
 }));
+
+vi.mock("../../../apps/api/src/lib/image-input-prep.js", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("../../../apps/api/src/lib/image-input-prep.js")>();
+  return {
+    ...actual,
+    prepareRouteImage: (...args: Parameters<typeof actual.prepareRouteImage>) =>
+      prepareRouteImage(...args),
+  };
+});
 
 const createToolRouteSpy = vi.hoisted(() => vi.fn());
 
@@ -63,6 +74,12 @@ beforeAll(() => {
 
 beforeEach(() => {
   seamCarve.mockReset();
+  prepareRouteImage.mockReset();
+  prepareRouteImage.mockImplementation(async (buffer: Buffer, filename: string) => ({
+    buffer,
+    filename,
+    isSvg: false,
+  }));
 });
 
 describe("content-aware-resize route", () => {
@@ -91,6 +108,25 @@ describe("content-aware-resize route", () => {
       resultPayload: { width: 7, height: 5 },
     });
     expect(seamCarve.mock.calls[0]?.[2]).toMatchObject({ signal: controller.signal });
+  });
+
+  it("forwards the worker log into image preparation so autoOrient warns carry the job binding (#1621)", async () => {
+    seamCarve.mockResolvedValueOnce({ buffer: Buffer.from("png"), width: 1, height: 1 });
+    const log = { warn: vi.fn() } as unknown as FastifyBaseLogger;
+
+    await processFn()(onePxPng, { width: 1 }, "photo.png", {
+      signal: new AbortController().signal,
+      scratchDir: "/tmp",
+      report: () => {},
+      log,
+    });
+
+    expect(prepareRouteImage).toHaveBeenCalledWith(
+      onePxPng,
+      "photo.png",
+      "png",
+      expect.objectContaining({ log }),
+    );
   });
 
   it("passes a cancel abort through untouched so the worker settles it as canceled", async () => {

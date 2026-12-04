@@ -7,7 +7,7 @@ import {
   type OcrResult,
 } from "@snapotter/ai";
 import { getOptionalBundleForTool, TOOL_OPTIONAL_BUNDLE_MAP } from "@snapotter/shared";
-import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { env } from "../../config.js";
 import { registerAiJobHandler } from "../../jobs/ai-handlers.js";
@@ -66,6 +66,7 @@ async function processOcrJob(
     scratchDir: string;
     signal: AbortSignal;
     report: (percent: number, stage?: string) => void;
+    log?: FastifyBaseLogger;
   },
 ) {
   const settings = settingsSchema.parse(settingsValue);
@@ -84,6 +85,7 @@ async function processOcrJob(
     maxDimension: MAX_OCR_INPUT_DIMENSION,
     maxPixels: MAX_OCR_INPUT_PIXELS,
     signal: ctx.signal,
+    log: ctx.log,
   });
   ctx.signal.throwIfAborted();
   ctx.report(10, "Preparing OCR");

@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Readable } from "node:stream";
 import { fileURLToPath } from "node:url";
+import type { FastifyBaseLogger } from "fastify";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -156,10 +157,12 @@ beforeEach(() => {
 describe("OCR PDF path-backed processing", () => {
   it("validates and processes the worker scratch path without reading the PDF into memory", async () => {
     const controller = new AbortController();
+    const log = { warn: vi.fn() } as unknown as FastifyBaseLogger;
     const ctx: ToolProcessCtx = {
       scratchDir: "/tmp/ocr-pdf-job",
       signal: controller.signal,
       report: vi.fn(),
+      log,
     };
     const input: AiPathJobInput = { path: "/tmp/ocr-pdf-job/input.pdf", size: 42 };
 
@@ -168,6 +171,8 @@ describe("OCR PDF path-backed processing", () => {
     expect(mocks.validatePdfPath).toHaveBeenCalledWith(input.path, {
       rejectPasswordProtected: true,
       signal: controller.signal,
+      // worker-side validation warn must join to the BullMQ job (#1621)
+      log,
     });
     expect(mocks.extractPdfText).toHaveBeenCalledWith(
       input.path,
@@ -1019,6 +1024,23 @@ describe("OCR PDF path-backed processing", () => {
 
   describe("storeValidatedOcrPdf rollback logging (#2837)", () => {
     const existingFilePath = fileURLToPath(import.meta.url);
+
+    it("forwards opts.log into validatePdfPath so a qpdf-timeout warn carries the request binding (#1621)", async () => {
+      const log = { warn: vi.fn() };
+      mocks.putObjectStream.mockResolvedValueOnce(14);
+
+      await storeValidatedOcrPdf(
+        { path: existingFilePath, filename: "scan.pdf", size: 14 },
+        "uploads/ocr-pdf-job/scan.pdf",
+        { maxBytes: 1024, log },
+      );
+
+      expect(mocks.validatePdfPath).toHaveBeenCalledWith(existingFilePath, {
+        rejectPasswordProtected: true,
+        signal: undefined,
+        log,
+      });
+    });
 
     it("logs a warning with { err, key } via opts.log and rethrows the primary error when deleteObject rejects after putObjectStream fails", async () => {
       const storeErr = new Error("S3 stream failed");

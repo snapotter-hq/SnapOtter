@@ -12,7 +12,7 @@ import {
   toolInputErrorCode,
 } from "@snapotter/shared";
 import { and, eq, inArray, ne, sql } from "drizzle-orm";
-import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { z } from "zod";
 import { env } from "../config.js";
 import { db, schema } from "../db/index.js";
@@ -53,6 +53,12 @@ export interface ToolProcessCtx {
   scratchDir: string;
   report: (percent: number, stage?: string) => void;
   /**
+   * Job-scoped logger, bound to the BullMQ job id in the worker. Handlers use it
+   * so validation warns join to the job instead of the process logger (#1621).
+   * Direct calls (tests) may leave it out.
+   */
+  log?: FastifyBaseLogger;
+  /**
    * Ask for at least `ms` more before the job deadline fires, once the handler
    * knows how much work its input needs. Never shortens the deadline, stops at
    * a fixed ceiling, and does nothing when the job has none (#4719).
@@ -79,6 +85,8 @@ export interface ToolProcessCtxV2 {
   scratchDir: string;
   signal: AbortSignal;
   report: (percent: number, stage?: string) => void;
+  /** Job-scoped logger; the legacy adapter forwards it to the process ctx (#1621). */
+  log?: FastifyBaseLogger;
 }
 
 export interface ToolProcessResultV2 {
@@ -243,6 +251,7 @@ function adaptLegacyProcess(config: AnyToolRouteConfig): ToolProcessV2 {
       signal: ctx.signal,
       scratchDir: ctx.scratchDir,
       report: ctx.report,
+      log: ctx.log,
     });
     return {
       buffer: result.buffer,

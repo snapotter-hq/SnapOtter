@@ -100,6 +100,7 @@ export function registerWatermarkImage(app: FastifyInstance) {
       const preparedMain = await imageHandler.prepare(mainBuffer, filename, {
         scratchDir: tmpdir(),
         outputFormat: (input) => inputOutputFormat(input, settings, filename),
+        log: request.log,
       });
       mainBuffer = preparedMain.buffer;
       filename = preparedMain.filename;
@@ -108,6 +109,7 @@ export function registerWatermarkImage(app: FastifyInstance) {
         watermarkBuffer = (
           await imageHandler.prepare(watermarkBuffer, watermarkFilename, {
             scratchDir: tmpdir(),
+            log: request.log,
           })
         ).buffer;
       } catch (err) {

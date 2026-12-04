@@ -178,6 +178,7 @@ export function registerSignPdf(app: FastifyInstance) {
         await inputHandlerFor("document").prepare(pdfBuffer, filename, {
           scratchDir: tmpdir(),
           rejectPasswordProtected: true,
+          log: request.log,
         });
       } catch (err) {
         // A broken qpdf is the server's fault, not a bad document: keep its 503,

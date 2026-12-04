@@ -80,6 +80,7 @@ import * as formatEncoders from "../../../apps/api/src/lib/format-encoders.js";
 import * as heicConverter from "../../../apps/api/src/lib/heic-converter.js";
 import * as imageErrorMod from "../../../apps/api/src/lib/image-error.js";
 import * as svgSanitize from "../../../apps/api/src/lib/svg-sanitize.js";
+import { ImageInputHandler } from "../../../apps/api/src/modality/image-input.js";
 import { registerErrorHandler } from "../../../apps/api/src/plugins/error-handler.js";
 import { registerSiemRoutes } from "../../../apps/api/src/routes/enterprise/siem.js";
 import { registerWebhookRoutes } from "../../../apps/api/src/routes/enterprise/webhooks.js";
@@ -261,6 +262,59 @@ describe("route catches strip internal paths from details and log raw errors (#1
       await app.close();
     }
   });
+
+  it.each([
+    {
+      name: "compare",
+      register: registerCompare,
+      url: "/api/v1/tools/image/compare",
+      files: () => [
+        { name: "a.png", type: "image/png", data: png },
+        { name: "b.png", type: "image/png", data: png },
+      ],
+    },
+    {
+      name: "compose",
+      register: registerCompose,
+      url: "/api/v1/tools/image/compose",
+      files: () => [
+        { field: "file", name: "base.png", type: "image/png", data: png },
+        { field: "overlay", name: "over.png", type: "image/png", data: png },
+      ],
+    },
+    {
+      name: "watermark-image",
+      register: registerWatermarkImage,
+      url: "/api/v1/tools/image/watermark-image",
+      files: () => [
+        { field: "file", name: "main.png", type: "image/png", data: png },
+        { field: "watermark", name: "wm.png", type: "image/png", data: png },
+      ],
+    },
+  ])(
+    "$name passes the request logger into image preparation so autoOrient warns carry reqId (#1621)",
+    async (c) => {
+      const prepareSpy = vi.spyOn(ImageInputHandler.prototype, "prepare");
+      const { app } = await buildLoggedApp(c.register);
+      try {
+        await app.inject({
+          method: "POST",
+          url: c.url,
+          ...multipartBody(c.files()),
+        });
+
+        expect(prepareSpy).toHaveBeenCalled();
+        for (const call of prepareSpy.mock.calls) {
+          const opts = call[2] as { log?: { bindings?: () => Record<string, unknown> } };
+          expect(opts.log).toBeDefined();
+          expect(opts.log?.bindings?.().reqId).toEqual(expect.any(String));
+        }
+      } finally {
+        prepareSpy.mockRestore();
+        await app.close();
+      }
+    },
+  );
 
   it("color-palette masks server paths in 422 outer catch and 400 settings catch and logs 422", async () => {
     const rawSpy = vi.spyOn(sharp.prototype, "raw").mockImplementationOnce(function (this: Sharp) {
