@@ -72,12 +72,22 @@ const isEmptyCode = (event: KeyboardEvent): boolean => event.code === "";
 const hasCode = (event: KeyboardEvent): boolean => event.code !== "";
 
 // useKey compares event.key literally. These are the only bindings whose real
-// key differs from the hotkey spelling: shifted brackets and the plus key.
-// "|" is the split key because "+" cannot express a literal plus.
+// key differs from the hotkey spelling: shifted brackets, the plus key, and
+// the macOS Option spellings (Option+A is "å", Option+T is "†", and
+// Shift+Option+N is "˜"). "|" is the split key because "+" cannot express a
+// literal plus.
 const EMPTY_CODE_KEY_OVERRIDES: Record<string, { keys: string; splitKey: string }> = {
   "mod+=,mod+plus": { keys: "mod|=,mod|+,mod|shift|+", splitKey: "|" },
   "mod+shift+]": { keys: "mod|shift|],mod|shift|}", splitKey: "|" },
   "mod+shift+[": { keys: "mod|shift|[,mod|shift|{", splitKey: "|" },
+  // Keep the plain spellings too: a source that bypasses the layout still
+  // sends the unmodified character.
+  "alt+mod+a": { keys: "alt|mod|a,alt|mod|å", splitKey: "|" },
+  "mod+alt+t,mod+t": { keys: "mod|alt|t,mod|alt|†,mod|t", splitKey: "|" },
+  "mod+alt+shift+n,mod+shift+n": {
+    keys: "mod|alt|shift|n,mod|alt|shift|˜,mod|shift|n",
+    splitKey: "|",
+  },
 };
 
 /**
