@@ -1869,7 +1869,13 @@ describe("registerFetchUrlsRoute preview decode tmpdir write faults (#3452)", ()
         ]);
         expect(putObjectMock).toHaveBeenCalledTimes(3);
         expect(reportEngineUnavailableMock).toHaveBeenCalledOnce();
-        expect(loggerMock.warn).not.toHaveBeenCalled();
+        // The DNG and RAF fallbacks each warn about the missing CLI decoder
+        // (#4071); nothing else should write to the log.
+        expect(loggerMock.warn).toHaveBeenCalled();
+        for (const [fields, message] of loggerMock.warn.mock.calls) {
+          expect(message).toBe("CLI decoder unavailable, taking Sharp fallback");
+          expect(fields).toMatchObject({ format: "raw" });
+        }
       } finally {
         dngDecodeSpy.mockRestore();
       }
