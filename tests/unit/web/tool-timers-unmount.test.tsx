@@ -706,6 +706,40 @@ describe("A second copy inside the fade window gets its full time (#1798)", () =
   });
 });
 
+describe("A repeated copy inside the fade window announces again (#4037)", () => {
+  const mountLqip = () => {
+    toolPayload.current = { dataUri: "data:image/webp;base64,AA==", width: 16, height: 9 };
+    render(<LqipPlaceholderSettings />);
+    return screen.getAllByRole("button", { name: en.common.copy })[0];
+  };
+
+  it("re-announces a second identical Copied outcome", async () => {
+    const copy = mountLqip();
+    await copyAgain(copy);
+    const firstStatus = screen.getByRole("status");
+    expect(firstStatus).toHaveTextContent(en.common.copied);
+
+    // Still inside the 1.5 s fade window, so the outcome text does not change.
+    await copyAgain(copy);
+    const secondStatus = screen.getByRole("status");
+    expect(secondStatus).not.toBe(firstStatus);
+    expect(secondStatus).toHaveTextContent(en.common.copied);
+  });
+
+  it("re-announces a second identical Copy failed outcome", async () => {
+    copyToClipboard.mockResolvedValueOnce(false).mockResolvedValueOnce(false);
+    const copy = mountLqip();
+    await copyAgain(copy);
+    const firstStatus = screen.getByRole("status");
+    expect(firstStatus).toHaveTextContent(en.common.copyFailed);
+
+    await copyAgain(copy);
+    const secondStatus = screen.getByRole("status");
+    expect(secondStatus).not.toBe(firstStatus);
+    expect(secondStatus).toHaveTextContent(en.common.copyFailed);
+  });
+});
+
 describe("A failed copy then a good one share the slot (#1798)", () => {
   it("editor export dialog: Copied outlives the Failed reset", async () => {
     vi.stubGlobal(

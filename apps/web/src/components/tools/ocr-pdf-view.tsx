@@ -1,6 +1,6 @@
 import { Copy, FileText } from "lucide-react";
 import { useEffect, useState } from "react";
-import { CopyFeedback } from "@/components/common/copy-feedback";
+import { CopyFeedback, useCopyNonce } from "@/components/common/copy-feedback";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useTimeouts } from "@/hooks/use-timeouts";
 import { copyToClipboard } from "@/lib/utils";
@@ -22,6 +22,7 @@ export function OcrPdfView() {
   const [text, setText] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [copyStatus, setCopyStatus] = useState<"copied" | "failed" | null>(null);
+  const [copyNonce, bumpCopyNonce] = useCopyNonce();
   const later = useTimeouts();
 
   useEffect(() => {
@@ -53,6 +54,7 @@ export function OcrPdfView() {
     // Clipboard API does not exist (Sentry WEB-G).
     const ok = await copyToClipboard(text);
     setCopyStatus(ok ? "copied" : "failed");
+    bumpCopyNonce();
     later(() => setCopyStatus(null), 1500, "copyStatus");
   };
 
@@ -83,7 +85,7 @@ export function OcrPdfView() {
                     ? t.common.copyFailed
                     : t.common.copy}
               </button>
-              <CopyFeedback status={copyStatus} />
+              <CopyFeedback status={copyStatus} nonce={copyNonce} />
             </>
           )}
         </div>

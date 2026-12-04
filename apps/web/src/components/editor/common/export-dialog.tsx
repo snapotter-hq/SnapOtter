@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { CopyFeedback } from "@/components/common/copy-feedback";
+import { CopyFeedback, useCopyNonce } from "@/components/common/copy-feedback";
 import {
   type CurvePoint,
   type CurvesState,
@@ -361,6 +361,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [estimatedSize, setEstimatedSize] = useState<number | null>(null);
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
+  const [copyNonce, bumpCopyNonce] = useCopyNonce();
   const [loadError, setLoadError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const exportingRef = useRef(false);
@@ -855,6 +856,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
       // An over-limit canvas copies as an empty image while the button says copied.
       if (!failure) reportEmptyExport();
       setCopyStatus("failed");
+      bumpCopyNonce();
       later(() => setCopyStatus("idle"), 2000, "copyStatus");
       return;
     }
@@ -869,8 +871,9 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
     // fallback on plain-http installs (no ClipboardItem there), so failure gets
     // surfaced on the button instead of thrown.
     setCopyStatus((await copyImageToClipboard(blobPromise)) ? "copied" : "failed");
+    bumpCopyNonce();
     later(() => setCopyStatus("idle"), 2000, "copyStatus");
-  }, [settings, canvasSize, later, guardCapture, reportEmptyExport, rebaking]);
+  }, [settings, canvasSize, later, guardCapture, reportEmptyExport, rebaking, bumpCopyNonce]);
 
   // Project save (.snapotter file)
   const handleSaveProject = useCallback(async () => {
@@ -1253,7 +1256,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
                   ? t.editor.ui.exportDialog.copyFailed
                   : t.common.copy}
             </button>
-            <CopyFeedback status={copyStatus} />
+            <CopyFeedback status={copyStatus} nonce={copyNonce} />
           </div>
 
           {/* Project save/load */}

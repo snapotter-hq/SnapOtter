@@ -1,7 +1,7 @@
 import { ANALYTICS_EVENTS } from "@snapotter/shared";
 import { Check, ClipboardCopy, Copy, Loader2, X } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
-import { CopyFeedback } from "@/components/common/copy-feedback";
+import { CopyFeedback, useCopyNonce } from "@/components/common/copy-feedback";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useSettleOnUnmount } from "@/hooks/use-settle-on-unmount";
 import { useTimeouts } from "@/hooks/use-timeouts";
@@ -53,6 +53,8 @@ export function ColorPaletteSettings() {
   const [palettesByEntry, setPalettesByEntry] = useState<Record<string, ExtractedPalette>>({});
   const [swatchCopy, setSwatchCopy] = useState<{ idx: number; ok: boolean } | null>(null);
   const [exportCopy, setExportCopy] = useState<{ kind: "css" | "json"; ok: boolean } | null>(null);
+  const [swatchCopyNonce, bumpSwatchCopyNonce] = useCopyNonce();
+  const [exportCopyNonce, bumpExportCopyNonce] = useCopyNonce();
   const later = useTimeouts();
   const abortRef = useRef<AbortController | null>(null);
 
@@ -160,12 +162,14 @@ export function ColorPaletteSettings() {
   const copyColor = async (color: string, idx: number) => {
     const ok = await copyToClipboard(color);
     setSwatchCopy({ idx, ok });
+    bumpSwatchCopyNonce();
     later(() => setSwatchCopy(null), 1500, "swatchCopy");
   };
 
   const copyExport = async (kind: "css" | "json", text: string) => {
     const ok = await copyToClipboard(text);
     setExportCopy({ kind, ok });
+    bumpExportCopyNonce();
     later(() => setExportCopy(null), 1500, "exportCopy");
   };
 
@@ -288,7 +292,7 @@ export function ColorPaletteSettings() {
                 )}
                 JSON
               </button>
-              <CopyFeedback key={exportCopy?.kind} status={exportCopy} />
+              <CopyFeedback key={exportCopy?.kind} status={exportCopy} nonce={exportCopyNonce} />
             </div>
           </div>
 
@@ -316,7 +320,7 @@ export function ColorPaletteSettings() {
               </button>
             ))}
           </div>
-          <CopyFeedback key={swatchCopy?.idx} status={swatchCopy} />
+          <CopyFeedback key={swatchCopy?.idx} status={swatchCopy} nonce={swatchCopyNonce} />
         </div>
       )}
     </div>
