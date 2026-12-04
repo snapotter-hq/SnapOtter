@@ -373,7 +373,15 @@ bootstrap_ai_venv() {
     return 0
   fi
   _bav_need=false
-  if [ ! -d "$_bav_venv" ]; then
+  # The non-root preflight in entrypoint.sh runs `mkdir -p` with
+  # "$DD/ai/venv" before this function, so a first start on an empty volume
+  # arrives with the directory present and empty. Treat that as a first run:
+  # comparing stamps against an empty directory would report an upgrade.
+  _bav_venv_empty=false
+  if [ -d "$_bav_venv" ] && [ -z "$(ls -A "$_bav_venv" 2>/dev/null)" ]; then
+    _bav_venv_empty=true
+  fi
+  if [ ! -d "$_bav_venv" ] || [ "$_bav_venv_empty" = true ]; then
     _bav_need=true
     echo "First run: bootstrapping AI venv from base image..."
   elif [ -f "$_bav_base/.venv-version" ]; then
@@ -397,7 +405,7 @@ bootstrap_ai_venv() {
   elif [ -d "$_bav_venv" ]; then
     rewrite_venv_paths "$_bav_venv" "$_bav_base" "$_bav_venv" || return 1
   fi
-  unset _bav_base _bav_venv _bav_tmp _bav_need _bav_image _bav_current
+  unset _bav_base _bav_venv _bav_tmp _bav_need _bav_image _bav_current _bav_venv_empty
 }
 
 # wait_for_service <label> <timeout_seconds> <expect> <probe> [args...]
