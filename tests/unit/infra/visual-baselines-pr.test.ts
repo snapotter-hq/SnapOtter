@@ -35,7 +35,7 @@ const ARTIFACT = "visual-baselines-123-1";
 
 const cleanups: string[] = [];
 afterEach(() => {
-  for (const dir of cleanups.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of cleanups.splice(0)) removeFixture(dir);
 });
 
 const gitEnv = {
@@ -67,6 +67,39 @@ function stub(path: string, body: string) {
   chmodSync(path, 0o755);
 }
 
+/**
+ * Pushes and commits can start `git maintenance run --auto` with --detach.
+ * The child outlives the command that spawned it and may still be writing a
+ * pack when the fixture is deleted, so turn it off in each repo the fixture
+ * creates (#1854).
+ */
+function disableAutoMaintenance(repo: string) {
+  git(repo, "config", "receive.autogc", "false");
+  git(repo, "config", "maintenance.auto", "false");
+  git(repo, "config", "gc.auto", "0");
+}
+
+const CLEANUP_RETRYABLE_ERRORS = new Set(["EBUSY", "EMFILE", "ENFILE", "ENOTEMPTY", "EPERM"]);
+
+/**
+ * Remove a fixture even if a detached git child is caught mid-write (#1854).
+ * rmSync's own maxRetries retries rmdir, which keeps failing on a new pack, so
+ * each attempt here re-runs the whole traversal and picks up whatever landed.
+ */
+function removeFixture(dir: string) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      rmSync(dir, { recursive: true, force: true });
+      return;
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (attempt === 9 || !CLEANUP_RETRYABLE_ERRORS.has(code ?? "")) throw error;
+      // Sync backoff: afterEach is sync, so there is no timer to await here.
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50 * (attempt + 1));
+    }
+  }
+}
+
 type HookMode = "github" | "refuse-all";
 
 /**
@@ -80,6 +113,7 @@ function setup(hook: HookMode = "github") {
   const seed = join(dir, "seed");
   const work = join(dir, "work");
   git(dir, "init", "-q", "--bare", "-b", "main", origin);
+  disableAutoMaintenance(origin);
 
   const hooks: Record<HookMode, string> = {
     github: `while read -r old new ref; do
@@ -93,6 +127,7 @@ done`,
   };
 
   git(dir, "clone", "-q", `file://${origin}`, seed);
+  disableAutoMaintenance(seed);
   write(seed, ".github/workflows/cla.yml", "name: CLA\n");
   // The repo's real .gitignore has loose patterns like this one.
   write(seed, ".gitignore", "settings-*.png\n");
@@ -106,6 +141,7 @@ done`,
   stub(join(origin, "hooks", "pre-receive"), `${hooks[hook]}\nexit 0`);
 
   git(dir, "clone", "-q", "--depth=1", `file://${origin}`, work);
+  disableAutoMaintenance(work);
 
   // The run regenerates: one baseline changes, one is new.
   write(work, CHANGED, "new-resize");
@@ -192,6 +228,21 @@ function flagValue(args: string[], flag: string): string | undefined {
   expect(args).toContain(flag);
   return args[args.indexOf(flag) + 1];
 }
+
+describe("fixture", () => {
+  it("disables the auto maintenance a push can leave running after the test", () => {
+    const ctx = setup();
+    // A push into the bare origin starts `git maintenance run --auto` with
+    // --detach, and the child outlives the push. It can then write a pack
+    // into origin.git/objects/pack while afterEach removes the fixture, which
+    // surfaces as ENOTEMPTY (#1854).
+    expect(git(ctx.origin, "config", "--get", "receive.autogc")).toBe("false");
+    for (const repo of [ctx.origin, ctx.seed, ctx.work]) {
+      expect(git(repo, "config", "--get", "maintenance.auto")).toBe("false");
+      expect(git(repo, "config", "--get", "gc.auto")).toBe("0");
+    }
+  });
+});
 
 describe("visual-baselines-pr.sh collect", () => {
   it("stages every new and modified baseline with its repo path, and only those", () => {
