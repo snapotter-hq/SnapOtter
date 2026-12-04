@@ -727,8 +727,7 @@ test.describe("B) Batch processing", () => {
     await uploadFiles(page, batchFiles);
     await page.waitForTimeout(1_500);
 
-    // Compress defaults to "targetSize" mode which requires entering a value.
-    // Switch to "quality" mode so the submit button becomes enabled.
+    // Quality is the default and has a value, so the submit button is enabled.
     const qualityBtn = page.getByRole("button", { name: /quality/i }).first();
     if (await qualityBtn.isVisible().catch(() => false)) {
       await qualityBtn.click();

@@ -26,7 +26,9 @@ function canonicalSettings(settings: Record<string, unknown>): string {
 
 export function CompressControls({ settings: initialSettings, onChange }: CompressControlsProps) {
   const { t } = useTranslation();
-  const [mode, setMode] = useState<CompressMode>("targetSize");
+  // Quality is the default so a loaded file can run immediately; target size
+  // needs a value before the server will accept it (#5439).
+  const [mode, setMode] = useState<CompressMode>("quality");
   const [quality, setQuality] = useState(75);
   const [targetSizeValue, setTargetSizeValue] = useState("");
   const [sizeUnit, setSizeUnit] = useState<SizeUnit>("KB");

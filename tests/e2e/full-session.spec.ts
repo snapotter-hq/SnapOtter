@@ -145,8 +145,8 @@ test.describe("Full user session", () => {
     await uploadTestImage(page);
     await expect(page.getByText("Upload from computer")).not.toBeVisible();
 
-    // Compress defaults to Target Size mode with an empty (invalid) value,
-    // which keeps the submit disabled. Switch to Quality mode first.
+    // Quality is the default and has a value, so submit is enabled. Keep the
+    // mode explicit.
     await page.getByRole("button", { name: "Quality" }).click();
     await page.getByTestId("compress-submit").click();
     await waitForProcessing(page);

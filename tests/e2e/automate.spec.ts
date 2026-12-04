@@ -252,9 +252,8 @@ test.describe("Automate Page", () => {
     await gotoAutomate(page);
     await addToolStep(page, "Remove Image Metadata", 1);
     await addToolStep(page, "Compress", 2);
-    // Compress defaults to Target Size mode with an unset (0) size, which is
-    // invalid; switch the step to Quality mode so the pipeline has valid
-    // settings to run.
+    // Quality is the default, so the new step already has valid settings.
+    // Keep the mode explicit for the run.
     await page.getByRole("button", { name: "Quality", exact: true }).click();
     await uploadTestFile(page);
 

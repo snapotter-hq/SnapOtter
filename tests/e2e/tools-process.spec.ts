@@ -24,8 +24,7 @@ test.describe("Tool processing (core tools)", () => {
   test("compress processes image", async ({ loggedInPage: page }) => {
     await page.goto("/image/compress");
     await uploadTestImage(page);
-    // Compress defaults to Target Size mode (which needs a value); switch to
-    // Quality mode, which has a default and immediately enables submit.
+    // Quality is the default and immediately enables submit.
     await page.getByRole("button", { name: "Quality" }).click();
     await page.getByRole("button", { name: "Compress" }).click();
     await waitForProcessing(page);

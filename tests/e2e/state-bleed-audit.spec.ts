@@ -80,7 +80,7 @@ test.describe("State bleed between tools", () => {
     // Process an image in compress
     await page.goto("/image/compress");
     await uploadTestImage(page);
-    // Compress defaults to Target Size mode (needs a value); switch to Quality.
+    // Quality is the default; keep the mode explicit for the run.
     await page.getByRole("button", { name: "Quality" }).click();
     await page.getByRole("button", { name: "Compress" }).click();
     await waitForProcessing(page);
@@ -240,7 +240,7 @@ test.describe("State bleed between tools", () => {
     // Process in compress (shows size comparison after processing)
     await page.goto("/image/compress");
     await uploadTestImage(page);
-    // Compress defaults to Target Size mode (needs a value); switch to Quality.
+    // Quality is the default; keep the mode explicit for the run.
     await page.getByRole("button", { name: "Quality" }).click();
     await page.getByRole("button", { name: "Compress" }).click();
     await waitForProcessing(page);

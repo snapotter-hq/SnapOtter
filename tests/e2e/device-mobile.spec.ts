@@ -185,7 +185,8 @@ test.describe("@mobile A result taller than the preview area", () => {
     const peekBar = page.getByRole("button", { name: "Process", exact: true });
     await peekBar.click();
 
-    // Fill target size for compress tool
+    // Quality is the default; switch to Target Size to exercise the size field.
+    await page.getByRole("button", { name: "Target Size" }).click();
     await page.getByRole("spinbutton", { name: /Target Size/i }).fill("500");
 
     await page.getByTestId("compress-submit").click();
