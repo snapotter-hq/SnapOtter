@@ -5,9 +5,11 @@
  * the process fn the worker, pipelines and batch all call.
  */
 
-import { isSafeMessageError, SafeError, ToolInputError } from "@snapotter/shared";
+import { isSafeMessageError, isToolInputError, SafeError, ToolInputError } from "@snapotter/shared";
 import type { FastifyInstance } from "fastify";
+import sharp from "sharp";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { failureStatus } from "../../../apps/api/src/jobs/worker-shared.js";
 
 const seamCarve = vi.fn();
 
@@ -39,10 +41,20 @@ const onePxPng = Buffer.from(
 
 const post = vi.fn();
 
-function processFn() {
+function toolConfig() {
   const config = getToolConfig("content-aware-resize");
   if (!config) throw new Error("content-aware-resize missing from toolRegistry");
-  return config.process;
+  return config;
+}
+
+function processFn() {
+  return toolConfig().process;
+}
+
+async function png(width: number, height: number): Promise<Buffer> {
+  return sharp({ create: { width, height, channels: 3, background: "#336699" } })
+    .png()
+    .toBuffer();
 }
 
 beforeAll(() => {
@@ -158,5 +170,74 @@ describe("content-aware-resize route", () => {
     expect((err as SafeError).kind).toBe("bug");
     expect((err as SafeError).code).toBe("custom");
     expect((err as SafeError).cause).toBe(crashErr);
+  });
+});
+
+const settingsBase = {
+  protectFaces: false,
+  blurRadius: 4,
+  sobelThreshold: 2,
+  square: false,
+};
+
+describe("content-aware-resize preValidate (#4366)", () => {
+  it("rejects a target over 2x the source width before a job is enqueued", async () => {
+    const buffer = await png(800, 500);
+    const preValidate = toolConfig().preValidate;
+    if (!preValidate) throw new Error("content-aware-resize has no preValidate");
+
+    const err = await preValidate({
+      inputs: [{ filename: "in.png", buffer }],
+      settings: { ...settingsBase, width: 5000 },
+    }).then(
+      () => null,
+      (e: unknown) => e,
+    );
+
+    expect(isToolInputError(err)).toBe(true);
+    expect((err as ToolInputError).statusCode).toBe(400);
+    expect((err as Error).message).toBe(
+      "Content-aware resize can enlarge each side by at most 2x (requested 5000 x 500 from 800 x 500)",
+    );
+    expect(seamCarve).not.toHaveBeenCalled();
+  });
+
+  it("accepts a target at the 2x boundary", async () => {
+    const buffer = await png(800, 500);
+    const preValidate = toolConfig().preValidate;
+    if (!preValidate) throw new Error("content-aware-resize has no preValidate");
+
+    await expect(
+      preValidate({
+        inputs: [{ filename: "in.png", buffer }],
+        settings: { ...settingsBase, width: 1600, height: 1000 },
+      }),
+    ).resolves.toBeUndefined();
+  });
+
+  it("leaves an unreadable upload to the job instead of throwing from preValidate", async () => {
+    const preValidate = toolConfig().preValidate;
+    if (!preValidate) throw new Error("content-aware-resize has no preValidate");
+
+    await expect(
+      preValidate({
+        inputs: [{ filename: "in.png", buffer: Buffer.from("not an image") }],
+        settings: { ...settingsBase, width: 5000 },
+      }),
+    ).resolves.toBeUndefined();
+  });
+
+  it("keeps a genuine seam-carve failure a bug the worker answers as 422, not 400", async () => {
+    const crashErr = new Error("caire exited with code 2");
+    seamCarve.mockRejectedValueOnce(crashErr);
+
+    const err = await processFn()(onePxPng, { width: 1 }, "a.png").then(
+      () => null,
+      (e: unknown) => e,
+    );
+
+    expect(isSafeMessageError(err)).toBe(true);
+    expect((err as SafeError).kind).toBe("bug");
+    expect(failureStatus(err)).toEqual({});
   });
 });

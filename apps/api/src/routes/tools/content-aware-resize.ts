@@ -3,8 +3,13 @@ import { mkdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
 import { seamCarve } from "@snapotter/ai";
-import { MAX_CONTENT_AWARE_RESIZE_PIXELS, MAX_RESIZE_OUTPUT_DIMENSION } from "@snapotter/shared";
+import {
+  MAX_CONTENT_AWARE_RESIZE_PIXELS,
+  MAX_RESIZE_OUTPUT_DIMENSION,
+  resolveContentAwareTarget,
+} from "@snapotter/shared";
 import type { FastifyInstance } from "fastify";
+import sharp, { type Metadata } from "sharp";
 import { z } from "zod";
 import { validateImageBuffer } from "../../lib/file-validation.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
@@ -54,6 +59,22 @@ export function registerContentAwareResize(app: FastifyInstance) {
   createToolRoute(app, {
     toolId: "content-aware-resize",
     settingsSchema,
+    // The pixel caps and the 2x enlargement ceiling depend on the decoded
+    // image, so they can only be checked after intake decodes it. Doing that
+    // here answers a 400 instead of enqueuing a job that cannot succeed
+    // (#4366). seamCarve runs the same check for pipelines and batch runs,
+    // which skip this hook.
+    preValidate: async ({ inputs, settings }) => {
+      let meta: Metadata;
+      try {
+        meta = await sharp(inputs[0].buffer).metadata();
+      } catch {
+        // Unreadable headers are the job's to classify (asInputErrorIfUndecodable).
+        return;
+      }
+      if (!meta.width || !meta.height) return;
+      resolveContentAwareTarget(meta.width, meta.height, settings as Settings);
+    },
     process: withImageEncodeContext<unknown>(
       "Content-aware resize failed",
       (s) => ((s as Settings)?.square ? "square" : "custom"),

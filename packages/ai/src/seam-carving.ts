@@ -3,17 +3,11 @@ import { randomUUID } from "node:crypto";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { SafeError, ToolInputError } from "@snapotter/shared";
+import { resolveContentAwareTarget, SafeError } from "@snapotter/shared";
 import sharp from "sharp";
 import { readScratchOutput, writeScratchInput } from "./scratch-io.js";
 
 const execFileAsync = promisify(execFile);
-
-function formatExceededMp(actual: number, limit: number): string {
-  const oneDec = actual.toFixed(1);
-  if (Number(oneDec) > limit) return oneDec;
-  return Math.max(limit + 0.01, Math.round(actual * 100) / 100).toFixed(2);
-}
 
 export interface SeamCarveOptions {
   width?: number;
@@ -88,43 +82,7 @@ export async function seamCarve(
     const meta = await sharp(inputBuffer).metadata();
     const width = meta.width ?? 0;
     const height = meta.height ?? 0;
-    const megapixels = (width * height) / 1_000_000;
-
-    const MAX_MP = 25;
-    if (megapixels > MAX_MP) {
-      throw new ToolInputError(
-        `Image is too large for content-aware resize (${formatExceededMp(megapixels, MAX_MP)} MP, max ${MAX_MP} MP). Resize the image to a smaller size first.`,
-        { code: "IMAGE_TOO_LARGE" },
-      );
-    }
-
-    let targetW = options.width ?? width;
-    let targetH = options.height ?? height;
-
-    if (options.square) {
-      const shortest = Math.min(options.width ?? width, options.height ?? height, width, height);
-      targetW = shortest;
-      targetH = shortest;
-    }
-
-    const MAX_PIXELS = MAX_MP * 1_000_000;
-    if (targetW * targetH > MAX_PIXELS) {
-      throw new ToolInputError(
-        `Target size ${targetW} x ${targetH} is over the ${MAX_PIXELS} pixel (${MAX_MP} MP) limit for content-aware resize`,
-        { code: "RESULT_TOO_LARGE" },
-      );
-    }
-
-    const MAX_ENLARGE_RATIO = 2;
-    if (
-      (width > 0 && targetW > width * MAX_ENLARGE_RATIO) ||
-      (height > 0 && targetH > height * MAX_ENLARGE_RATIO)
-    ) {
-      throw new ToolInputError(
-        `Content-aware resize can enlarge each side by at most ${MAX_ENLARGE_RATIO}x (requested ${targetW} x ${targetH} from ${width} x ${height})`,
-        { code: "INVALID_SETTINGS" },
-      );
-    }
+    const { width: targetW, height: targetH } = resolveContentAwareTarget(width, height, options);
 
     const wRatio = targetW / width;
     const hRatio = targetH / height;
