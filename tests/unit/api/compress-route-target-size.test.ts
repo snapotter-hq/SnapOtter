@@ -1,5 +1,5 @@
-import { SafeError } from "@snapotter/shared";
-import type { FastifyInstance } from "fastify";
+import { ToolInputError } from "@snapotter/shared";
+import Fastify, { type FastifyInstance } from "fastify";
 import sharp from "sharp";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -13,6 +13,17 @@ vi.mock("@snapotter/image-engine", async (importOriginal) => {
   };
 });
 
+vi.mock("../../../apps/api/src/lib/error-report.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../../apps/api/src/lib/error-report.js")>();
+  return { ...actual, reportError: vi.fn() };
+});
+
+vi.mock("../../../apps/api/src/lib/logger.js", () => ({
+  logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn() },
+}));
+
+import { failureStatus, validationErrorFields } from "../../../apps/api/src/jobs/worker-shared.js";
+import { registerErrorHandler } from "../../../apps/api/src/plugins/error-handler.js";
 import { getToolConfig } from "../../../apps/api/src/routes/tool-factory.js";
 import { registerCompress } from "../../../apps/api/src/routes/tools/compress.js";
 import { pairwise } from "../../helpers/pairwise.js";
@@ -41,6 +52,30 @@ describe("compress route target-size buffer reuse and size guard (#1379)", () =>
       .jpeg({ quality: 90 })
       .toBuffer();
   });
+
+  async function callUnreachableTarget(): Promise<void> {
+    compressDetailedMock.mockResolvedValue({
+      image: { toBuffer: vi.fn() },
+      buffer: Buffer.alloc(2_001, 0x42),
+    });
+    const { processV2 } = requireCompressConfig();
+    await processV2({
+      inputs: [{ buffer: sampleJpg, filename: "photo.jpg", ref: "uploads/test/photo.jpg" }],
+      settings: { mode: "targetSize", targetSizeKb: 2 },
+      scratchDir: "/tmp",
+      signal: new AbortController().signal,
+      report: () => undefined,
+    });
+  }
+
+  async function runUnreachableTarget(): Promise<Error> {
+    try {
+      await callUnreachableTarget();
+    } catch (err) {
+      return err as Error;
+    }
+    throw new Error("expected the oversized target guard to throw");
+  }
 
   it("uses result.buffer directly in target-size mode without calling result.image.toBuffer()", async () => {
     const winningBytes = Buffer.alloc(1_500, 0x42);
@@ -88,7 +123,7 @@ describe("compress route target-size buffer reuse and size guard (#1379)", () =>
     expect(out.buffer).toBe(exactBytes);
   });
 
-  it("throws a bug-kind SafeError when the returned buffer exceeds targetSizeBytes", async () => {
+  it("throws a 400 ToolInputError when the returned buffer exceeds targetSizeBytes", async () => {
     const oversized = Buffer.alloc(2_001, 0x42);
     compressDetailedMock.mockResolvedValue({
       image: { toBuffer: vi.fn() },
@@ -109,11 +144,11 @@ describe("compress route target-size buffer reuse and size guard (#1379)", () =>
       caught = err;
     }
 
-    expect(caught).toBeInstanceOf(SafeError);
+    expect(caught).toBeInstanceOf(ToolInputError);
     expect(caught).toMatchObject({
-      name: "SafeError",
-      isSafeMessage: true,
-      kind: "bug",
+      name: "ToolInputError",
+      isToolInputError: true,
+      statusCode: 400,
       code: "TARGET_SIZE_EXCEEDED",
       message: "Compressed image exceeded target size",
     });
@@ -141,14 +176,48 @@ describe("compress route target-size buffer reuse and size guard (#1379)", () =>
     }
 
     expect(toBufferSpy).toHaveBeenCalledTimes(1);
-    expect(caught).toBeInstanceOf(SafeError);
+    expect(caught).toBeInstanceOf(ToolInputError);
     expect(caught).toMatchObject({
-      name: "SafeError",
-      isSafeMessage: true,
-      kind: "bug",
+      name: "ToolInputError",
+      isToolInputError: true,
+      statusCode: 400,
       code: "TARGET_SIZE_EXCEEDED",
       message: "Compressed image exceeded target size",
     });
+  });
+
+  // #4471: the target is beyond what the encoder can reach, so both the failed
+  // job row and a direct 4xx answer have to carry the stable code the client
+  // retries on. It used to be a bug-kind SafeError with no status, which the
+  // worker dropped and the error handler masked as a 500.
+  it("carries the code and a 400 onto the worker's failed-job row", async () => {
+    const err = await runUnreachableTarget();
+
+    expect(validationErrorFields(err)).toEqual({ code: "TARGET_SIZE_EXCEEDED" });
+    expect(failureStatus(err)).toEqual({ httpStatus: 400 });
+  });
+
+  it("answers the sync path with 400 and the code, not a 500", async () => {
+    const app = Fastify({ logger: false });
+    registerErrorHandler(app);
+    app.post("/unreachable", async () => {
+      await callUnreachableTarget();
+      return { ok: true };
+    });
+    await app.ready();
+    try {
+      const res = await app.inject({ method: "POST", url: "/unreachable" });
+
+      expect(res.statusCode).toBe(400);
+      expect(JSON.parse(res.body)).toEqual({
+        error: "Compressed image exceeded target size",
+        details: "Compressed image exceeded target size",
+        code: "TARGET_SIZE_EXCEEDED",
+        requestId: expect.any(String),
+      });
+    } finally {
+      await app.close();
+    }
   });
 
   it("falls back to result.image.toBuffer() in quality mode when result.buffer is undefined", async () => {
