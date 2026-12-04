@@ -91,7 +91,7 @@ describe("legacy bundle release workflow", () => {
     const verifier = readRequired(verifierPath);
     const fixturePaths = [
       "image/valid/test-200x150.png",
-      "image/valid/sample-photo.jpg",
+      "image/valid/multi-face.webp",
       "image/valid/test-100x100.jpg",
       "audio/valid/speech-10s.wav",
     ];
