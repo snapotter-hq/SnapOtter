@@ -18,6 +18,7 @@ import {
   decodeToSharpCompat,
   isDecoderUnavailable,
   needsCliDecode,
+  noteDecoderFallback,
 } from "../../lib/format-decoders.js";
 import { encodeMultiIco, hasMagick } from "../../lib/format-encoders.js";
 import { decodeHeic } from "../../lib/heic-converter.js";
@@ -181,6 +182,7 @@ export function registerFavicon(app: FastifyInstance) {
               if (fallbackFormat !== "svg") {
                 await sharp(buf).resize(1).raw().toBuffer();
               }
+              noteDecoderFallback(decodeErr, validation.format, request.log);
             } catch (rawProbeErr) {
               const probeErr = asDecoderOutOfMemory(rawProbeErr);
               if (probeErr instanceof DecoderOutOfMemoryError) {

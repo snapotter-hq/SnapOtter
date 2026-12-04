@@ -19,6 +19,7 @@ import {
   decodeToSharpCompat,
   isDecoderUnavailable,
   needsCliDecode,
+  noteDecoderFallback,
 } from "./format-decoders.js";
 import { decodeHeic } from "./heic-converter.js";
 import { asInputErrorIfUndecodable } from "./image-error.js";
@@ -182,6 +183,7 @@ export async function prepareRouteImage(
         if (fallbackFormat !== "svg") {
           await sharp(buf).resize(1).raw().toBuffer();
         }
+        noteDecoderFallback(decodeErr, format, opts.log);
       } catch (err) {
         const probeErr = asDecoderOutOfMemory(err);
         if (probeErr instanceof DecoderOutOfMemoryError) {

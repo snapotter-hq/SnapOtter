@@ -44,6 +44,7 @@ import {
   decodeToSharpCompat,
   isDecoderUnavailable,
   needsCliDecode,
+  noteDecoderFallback,
 } from "../lib/format-decoders.js";
 import { decodeHeic } from "../lib/heic-converter.js";
 import { rasterizeSanitizedSvg } from "../lib/image-input-prep.js";
@@ -940,6 +941,7 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
               if (fallbackFormat !== "svg") {
                 await sharp(rawBuffer).resize(1).raw().toBuffer();
               }
+              noteDecoderFallback(decodeErr, validation.format, request.log);
             } catch (err) {
               const probeErr = asDecoderOutOfMemory(err);
               if (probeErr instanceof DecoderOutOfMemoryError) {
