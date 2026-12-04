@@ -42,6 +42,12 @@ export const ALLOWED: Record<string, ReadonlySet<string>> = {
   auth_login_failed: new Set(["method", "reason", "app_version"]),
 };
 
+// Read-only view for the drift mirrors in tests/unit/api/. They keep their own
+// copy (a mutant that deletes a literal must still fail the per-key cases) and
+// compare it to this set exactly, so a key the source gains or loses fails in
+// both directions (#4503).
+export const ANALYTICS_ALLOWLIST: Readonly<Record<string, ReadonlySet<string>>> = ALLOWED;
+
 // Keys whose value must come from a closed set, so a username or an audit
 // string passed by mistake is dropped instead of forwarded (#4216).
 const ALLOWED_VALUES: Record<string, Record<string, ReadonlySet<string>>> = {
