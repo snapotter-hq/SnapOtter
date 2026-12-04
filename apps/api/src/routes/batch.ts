@@ -213,6 +213,7 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
           // Parse multipart: spool all files to scratch and collect the settings field
           const files: SpooledMultipartFile[] = [];
           let settingsRaw: string | null = null;
+          let settingsSentAsFile = false;
           let clientJobId: string | null = null;
           let clientJobIdRaw: string | null = null;
           const ocrUploadLimits =
@@ -232,6 +233,13 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
             );
             for await (const part of parts) {
               if (part.type === "file") {
+                // A file part named "settings" is the settings JSON sent the
+                // wrong way. Skip it instead of spooling it as a batch input,
+                // then report the field-specific error after the loop.
+                if (part.fieldname === "settings") {
+                  settingsSentAsFile = true;
+                  continue;
+                }
                 const remainingAggregate =
                   ocrUploadLimits !== undefined
                     ? Math.max(0, ocrUploadLimits.aggregateBytes - totalEncodedBytes)
@@ -295,6 +303,12 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
             return reply.status(statusCode).send({
               error: ocrUploadErrorMessage(statusCode),
               details: stripInternalPaths(err instanceof Error ? err.message : String(err)),
+            });
+          }
+
+          if (settingsSentAsFile) {
+            return reply.status(400).send({
+              error: "The settings field must be a form value, not a file upload",
             });
           }
 

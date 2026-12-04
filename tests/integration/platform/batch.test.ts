@@ -626,6 +626,33 @@ describe("Batch error handling", () => {
     expect(res.statusCode).toBe(400);
   });
 
+  it("names the settings field when the settings JSON arrives as a file part", async () => {
+    const { body, contentType } = createMultipartPayload([
+      { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
+      {
+        name: "settings",
+        filename: "settings.json",
+        contentType: "application/json",
+        content: JSON.stringify({ width: 100 }),
+      },
+    ]);
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/v1/tools/image/resize/batch",
+      headers: {
+        "content-type": contentType,
+        authorization: `Bearer ${adminToken}`,
+      },
+      body,
+    });
+
+    expect(res.statusCode).toBe(400);
+    expect(JSON.parse(res.body).error).toBe(
+      "The settings field must be a form value, not a file upload",
+    );
+  });
+
   it("returns 400 for invalid tool settings", async () => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
