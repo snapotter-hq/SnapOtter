@@ -1267,37 +1267,83 @@ function recoverInterruptedInstallsWithResult(): InterruptedInstallRecoveryResul
     // lease. A failed cleanup keeps startup recovery pending for a later retry.
     if (!cleanupInterruptedFeatureImports()) recoveryIncomplete = true;
 
-    // 7. Delete staging-{bundleId}/ directories (incomplete extraction)
+    // 7. Delete staging-{bundleId}/ directories (incomplete extraction). A
+    // failed removal keeps startup recovery pending and, like step 6, retries
+    // on the next sweep rather than leaving the directory behind silently.
+    let aiEntries: Dirent[] = [];
     try {
-      const aiEntries = readdirSync(AI_DIR, { withFileTypes: true });
-      for (const entry of aiEntries) {
-        if (entry.isDirectory() && entry.name.startsWith("staging-")) {
-          const stagingPath = join(AI_DIR, entry.name);
-          rmSync(stagingPath, { recursive: true, force: true });
-          logger.info(`[feature-status] Deleted orphaned ${entry.name}/`);
+      aiEntries = readdirSync(AI_DIR, { withFileTypes: true });
+    } catch (error) {
+      // AI_DIR may be removed between the existence check and this read.
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+        recoveryIncomplete = true;
+        warnImportSweepFailure(
+          AI_DIR,
+          `[feature-status] Cannot list ${AI_DIR} to sweep incomplete extractions`,
+          error,
+        );
+      }
+    }
+    for (const entry of aiEntries) {
+      if (!entry.isDirectory() || !entry.name.startsWith("staging-")) continue;
+      const stagingPath = join(AI_DIR, entry.name);
+      try {
+        rmSync(stagingPath, { recursive: true, force: true });
+        logger.info(`[feature-status] Deleted orphaned ${entry.name}/`);
+        importSweepWarnings.delete(stagingPath);
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+          recoveryIncomplete = true;
+          warnImportSweepFailure(
+            stagingPath,
+            `[feature-status] Cannot remove orphaned ${entry.name}/`,
+            error,
+          );
         }
       }
-    } catch {
-      // AI_DIR may not exist yet
     }
 
-    // 8. Clean up staging/ download directory (partial downloads, orphaned tars)
+    // 8. Clean up staging/ download directory (partial downloads, orphaned
+    // tars). Each file gets its own try so one stuck unlink does not skip the
+    // rest, and a failure keeps recovery pending for a later retry.
     const downloadStaging = join(AI_DIR, "staging");
     if (existsSync(downloadStaging)) {
+      let files: string[] = [];
       try {
-        const files = readdirSync(downloadStaging);
-        for (const file of files) {
-          const filePath = join(downloadStaging, file);
-          if (file.endsWith(".partial") || file.endsWith(".meta")) {
-            unlinkSync(filePath);
-            logger.info(`[feature-status] Deleted stale download file: ${file}`);
-          } else if (file.endsWith(".tar.gz")) {
-            unlinkSync(filePath);
-            logger.info(`[feature-status] Deleted orphaned archive: ${file}`);
+        files = readdirSync(downloadStaging);
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+          recoveryIncomplete = true;
+          warnImportSweepFailure(
+            downloadStaging,
+            `[feature-status] Cannot list ${downloadStaging} to sweep stale downloads`,
+            error,
+          );
+        }
+      }
+      for (const file of files) {
+        if (!file.endsWith(".partial") && !file.endsWith(".meta") && !file.endsWith(".tar.gz")) {
+          continue;
+        }
+        const filePath = join(downloadStaging, file);
+        try {
+          unlinkSync(filePath);
+          logger.info(
+            file.endsWith(".tar.gz")
+              ? `[feature-status] Deleted orphaned archive: ${file}`
+              : `[feature-status] Deleted stale download file: ${file}`,
+          );
+          importSweepWarnings.delete(filePath);
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+            recoveryIncomplete = true;
+            warnImportSweepFailure(
+              filePath,
+              `[feature-status] Cannot remove stale download file: ${file}`,
+              error,
+            );
           }
         }
-      } catch {
-        // best-effort
       }
     }
 
