@@ -1,7 +1,7 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_output_hash: 27e952021c6b
-i18n_source_hash: ea94702f55fb
+i18n_output_hash: 3667296f4702
+i18n_source_hash: 15ebdb0500ea
 i18n_provenance: human
 i18n_hash_version: 2
 ---
@@ -121,19 +121,19 @@ Wanneer MFA is ingeschakeld voor een gebruiker, retourneert `POST /api/auth/logi
 
 Elke tool volgt hetzelfde patroon:
 
-```bash
+```bash example
 # Single file
-curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId> \
+curl -X POST http://localhost:1349/api/v1/tools/image/resize \
   -H "Authorization: Bearer <token>" \
   -F "file=@input.jpg" \
   -F 'settings={"width":800,"height":600}'
 
 # Batch (returns ZIP)
-curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
+curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
   -F "files=@b.jpg" \
-  -F 'settings={...}'
+  -F 'settings={"width":800}'
 ```
 
 `<section>` is een van `image`, `video`, `audio`, `pdf` of `files`.

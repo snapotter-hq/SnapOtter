@@ -1,9 +1,9 @@
 ---
 description: "Полный справочник REST API. Эндпоинты инструментов, пакетная обработка, конвейеры, файловая библиотека, аутентификация, команды и административные операции."
-i18n_output_hash: 7eeded7084dc
-i18n_hash_version: 2
-i18n_source_hash: ea94702f55fb
+i18n_output_hash: b35d778f7971
+i18n_source_hash: 15ebdb0500ea
 i18n_provenance: human
+i18n_hash_version: 2
 ---
 
 # Справочник REST API {#rest-api-reference}
@@ -121,19 +121,19 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 
 Каждый инструмент следует одному и тому же шаблону:
 
-```bash
+```bash example
 # Single file
-curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId> \
+curl -X POST http://localhost:1349/api/v1/tools/image/resize \
   -H "Authorization: Bearer <token>" \
   -F "file=@input.jpg" \
   -F 'settings={"width":800,"height":600}'
 
 # Batch (returns ZIP)
-curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
+curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
   -F "files=@b.jpg" \
-  -F 'settings={...}'
+  -F 'settings={"width":800}'
 ```
 
 `<section>` - это одно из `image`, `video`, `audio`, `pdf` или `files`.
