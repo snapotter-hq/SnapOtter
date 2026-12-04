@@ -30,8 +30,11 @@ const ocrRuntime = vi.hoisted(() => ({
 const fsFaults = vi.hoisted(() => ({
   denyOwnerOnlyMutationPath: null as string | null,
   denyRecursiveRemovePath: null as string | null,
+  denyRecursiveRemoveCode: "EPERM",
   denyReaddirPath: null as string | null,
+  denyReaddirCode: "EPERM",
   denyUnlinkPath: null as string | null,
+  denyUnlinkCode: "EPERM",
   onRenameDestMatch: null as {
     match: string;
     callback: (src: string, dest: string) => void;
@@ -123,8 +126,8 @@ vi.mock("node:child_process", async (importOriginal) => {
 
 vi.mock("node:fs", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:fs")>();
-  const permissionError = () =>
-    Object.assign(new Error("operation not permitted for non-owner"), { code: "EPERM" });
+  const permissionError = (code = "EPERM") =>
+    Object.assign(new Error(`operation not permitted for non-owner (${code})`), { code });
   return {
     ...actual,
     existsSync: (...args: Parameters<typeof actual.existsSync>) => {
@@ -156,7 +159,9 @@ vi.mock("node:fs", async (importOriginal) => {
       return actual.futimesSync(...args);
     },
     rmSync: (...args: Parameters<typeof actual.rmSync>) => {
-      if (args[0] === fsFaults.denyRecursiveRemovePath) throw permissionError();
+      if (args[0] === fsFaults.denyRecursiveRemovePath) {
+        throw permissionError(fsFaults.denyRecursiveRemoveCode);
+      }
       return actual.rmSync(...args);
     },
     renameSync: (...args: Parameters<typeof actual.renameSync>) => {
@@ -169,11 +174,11 @@ vi.mock("node:fs", async (importOriginal) => {
       return actual.renameSync(...args);
     },
     unlinkSync: (...args: Parameters<typeof actual.unlinkSync>) => {
-      if (args[0] === fsFaults.denyUnlinkPath) throw permissionError();
+      if (args[0] === fsFaults.denyUnlinkPath) throw permissionError(fsFaults.denyUnlinkCode);
       return actual.unlinkSync(...args);
     },
     readdirSync: ((...args: Parameters<typeof actual.readdirSync>) => {
-      if (args[0] === fsFaults.denyReaddirPath) throw permissionError();
+      if (args[0] === fsFaults.denyReaddirPath) throw permissionError(fsFaults.denyReaddirCode);
       return actual.readdirSync(...args);
     }) as typeof actual.readdirSync,
     openSync: (...args: Parameters<typeof actual.openSync>) => {
@@ -264,8 +269,11 @@ beforeEach(async () => {
   vi.resetModules();
   fsFaults.denyOwnerOnlyMutationPath = null;
   fsFaults.denyRecursiveRemovePath = null;
+  fsFaults.denyRecursiveRemoveCode = "EPERM";
   fsFaults.denyReaddirPath = null;
+  fsFaults.denyReaddirCode = "EPERM";
   fsFaults.denyUnlinkPath = null;
+  fsFaults.denyUnlinkCode = "EPERM";
   fsFaults.onRenameDestMatch = null;
   fsFaults.existsSequencePath = null;
   fsFaults.existsSequence.length = 0;
@@ -1883,6 +1891,74 @@ describe("Crash recovery - recoverInterruptedInstalls", () => {
     expect(existsSync(join(aiDir, "staging-upscale-enhance"))).toBe(false);
   });
 
+  it.each(["EPERM", "EACCES"])(
+    "keeps recovery pending and logs when a staging-* directory cannot be removed (%s) (#1594)",
+    (code) => {
+      const staging = join(aiDir, "staging-ocr");
+      mkdirSync(staging, { recursive: true });
+      fsFaults.denyRecursiveRemovePath = staging;
+      fsFaults.denyRecursiveRemoveCode = code;
+      const warn = vi.spyOn(logger, "warn").mockImplementation(() => {});
+      try {
+        expect(mod.recoverInterruptedInstalls()).toBe(false);
+        const logged = warn.mock.calls.map((call) => call.map(String).join(" ")).join("\n");
+        expect(logged).toContain("staging-ocr");
+        expect(logged).toContain(code);
+        expect(existsSync(staging)).toBe(true);
+      } finally {
+        warn.mockRestore();
+        fsFaults.denyRecursiveRemovePath = null;
+      }
+    },
+  );
+
+  it("continues past a staging-* directory it cannot remove (#1594)", () => {
+    const stuck = join(aiDir, "staging-ocr");
+    const removable = join(aiDir, "staging-upscale-enhance");
+    mkdirSync(stuck, { recursive: true });
+    mkdirSync(removable, { recursive: true });
+    fsFaults.denyRecursiveRemovePath = stuck;
+    try {
+      expect(mod.recoverInterruptedInstalls()).toBe(false);
+      expect(existsSync(stuck)).toBe(true);
+      expect(existsSync(removable)).toBe(false);
+    } finally {
+      fsFaults.denyRecursiveRemovePath = null;
+    }
+  });
+
+  it("stays quiet when the AI directory disappears before the staging sweep (#1594)", () => {
+    // A rolling upgrade can remove AI_DIR between the existence check and the
+    // two staging sweeps. ENOENT there is expected, not a recovery failure.
+    fsFaults.denyReaddirPath = aiDir;
+    fsFaults.denyReaddirCode = "ENOENT";
+    const warn = vi.spyOn(logger, "warn").mockImplementation(() => {});
+    try {
+      expect(mod.recoverInterruptedInstalls()).toBe(true);
+      const logged = warn.mock.calls.map((call) => call.map(String).join(" ")).join("\n");
+      expect(logged).not.toContain("incomplete extractions");
+    } finally {
+      warn.mockRestore();
+      fsFaults.denyReaddirPath = null;
+    }
+  });
+
+  it("does not warn when AI_DIR does not exist at all (#1594)", async () => {
+    vi.resetModules();
+    const emptyTemp = mkdtempSync(join(tmpdir(), "snapotter-empty-"));
+    process.env.DATA_DIR = emptyTemp;
+    try {
+      const freshMod = await import("../../../apps/api/src/lib/feature-status.js");
+      const freshLogger = (await import("../../../apps/api/src/lib/logger.js")).logger;
+      const warn = vi.spyOn(freshLogger, "warn").mockImplementation(() => {});
+      expect(freshMod.recoverInterruptedInstalls()).toBe(true);
+      expect(warn).not.toHaveBeenCalled();
+      warn.mockRestore();
+    } finally {
+      rmSync(emptyTemp, { recursive: true, force: true });
+    }
+  });
+
   it("deletes crash-stranded lock-owned import staging", () => {
     const offlineUpload = join(aiDir, ".offline-import-v2-abandoned");
     const legacyExtraction = join(aiDir, "import-abandoned");
@@ -1989,6 +2065,62 @@ describe("Crash recovery - recoverInterruptedInstalls", () => {
     writeFileSync(join(staging, "background-removal-amd64-gpu.tar.gz"), "tar-data");
     mod.recoverInterruptedInstalls();
     expect(existsSync(join(staging, "background-removal-amd64-gpu.tar.gz"))).toBe(false);
+  });
+
+  it.each(["EPERM", "EACCES"])(
+    "keeps recovery pending and logs when a staging/ download file cannot be removed (%s) (#1594)",
+    (code) => {
+      const staging = join(aiDir, "staging");
+      mkdirSync(staging, { recursive: true });
+      const partial = join(staging, "bundle.tar.gz.partial");
+      writeFileSync(partial, "partial");
+      fsFaults.denyUnlinkPath = partial;
+      fsFaults.denyUnlinkCode = code;
+      const warn = vi.spyOn(logger, "warn").mockImplementation(() => {});
+      try {
+        expect(mod.recoverInterruptedInstalls()).toBe(false);
+        const logged = warn.mock.calls.map((call) => call.map(String).join(" ")).join("\n");
+        expect(logged).toContain("bundle.tar.gz.partial");
+        expect(logged).toContain(code);
+        expect(existsSync(partial)).toBe(true);
+      } finally {
+        warn.mockRestore();
+        fsFaults.denyUnlinkPath = null;
+      }
+    },
+  );
+
+  it("continues past a staging/ download file it cannot remove (#1594)", () => {
+    const staging = join(aiDir, "staging");
+    mkdirSync(staging, { recursive: true });
+    const stuck = join(staging, "first.tar.gz.partial");
+    const removable = join(staging, "second.tar.gz.partial");
+    writeFileSync(stuck, "partial");
+    writeFileSync(removable, "partial");
+    fsFaults.denyUnlinkPath = stuck;
+    try {
+      expect(mod.recoverInterruptedInstalls()).toBe(false);
+      expect(existsSync(stuck)).toBe(true);
+      expect(existsSync(removable)).toBe(false);
+    } finally {
+      fsFaults.denyUnlinkPath = null;
+    }
+  });
+
+  it("keeps recovery pending and logs when staging/ cannot be listed (#1594)", () => {
+    const staging = join(aiDir, "staging");
+    mkdirSync(staging, { recursive: true });
+    fsFaults.denyReaddirPath = staging;
+    const warn = vi.spyOn(logger, "warn").mockImplementation(() => {});
+    try {
+      expect(mod.recoverInterruptedInstalls()).toBe(false);
+      const logged = warn.mock.calls.map((call) => call.map(String).join(" ")).join("\n");
+      expect(logged).toContain(staging);
+      expect(logged).toContain("EPERM");
+    } finally {
+      warn.mockRestore();
+      fsFaults.denyReaddirPath = null;
+    }
   });
 });
 
