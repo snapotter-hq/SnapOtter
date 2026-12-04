@@ -205,6 +205,14 @@ const router = createBrowserRouter(
         { path: "/files", element: <FilesPage /> },
         { path: "/privacy", element: <PrivacyPolicyPage /> },
         { path: "/editor", element: <EditorPage /> },
+        // Section URLs mirror the tool URL shape (/image, /image/resize), but
+        // the tool list is the home page's filtered view. Send each section
+        // there so the URL opens that filter instead of the 404 route (#4432).
+        // /files is left out: it already has its own page.
+        { path: "/image", element: <Navigate to="/?section=image" replace /> },
+        { path: "/video", element: <Navigate to="/?section=video" replace /> },
+        { path: "/audio", element: <Navigate to="/?section=audio" replace /> },
+        { path: "/pdf", element: <Navigate to="/?section=pdf" replace /> },
         // Legacy 1.x color tools were consolidated into adjust-colors;
         // redirect old bookmarks to the section route.
         { path: "/brightness-contrast", element: <Navigate to="/image/adjust-colors" replace /> },
