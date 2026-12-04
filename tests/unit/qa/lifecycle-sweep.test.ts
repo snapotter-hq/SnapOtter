@@ -111,13 +111,16 @@ function getCustomExec(): ReturnType<typeof vi.fn> {
 async function runCancelSweep(scenario: CancelCaseScenario): Promise<{
   checks: SweepCheck[];
   exitCode: number | undefined;
+  submittedFixtures: string[];
 }> {
   const cases = [
     { config: scenario.beforeStart, defaultJobId: "job-before-start" },
     { config: scenario.inFlight, defaultJobId: "job-in-flight" },
   ];
   let submitIndex = 0;
-  submitMock.mockImplementation(async () => {
+  const submittedFixtures: string[] = [];
+  submitMock.mockImplementation(async (request: SubmitRequest) => {
+    submittedFixtures.push(request.files?.[0]?.path ?? "");
     const entry = cases[submitIndex++];
     const jobId = "jobId" in entry.config ? entry.config.jobId : entry.defaultJobId;
     return {
@@ -166,7 +169,7 @@ async function runCancelSweep(scenario: CancelCaseScenario): Promise<{
     return { stdout: `${state}\n`, stderr: "" };
   });
 
-  return executeSweep(["cancel"]);
+  return { ...(await executeSweep(["cancel"])), submittedFixtures };
 }
 
 afterEach(() => {
@@ -474,21 +477,42 @@ describe("lifecycle-sweep checkCancellation", () => {
     );
     expect(rawMock).toHaveBeenCalledTimes(1);
 
-    const alreadyTerminalRun = await runCancelSweep({
-      beforeStart: { body: { canceled: true }, dbState: "canceled" },
-      inFlight: { body: { canceled: true }, dbState: "canceled" },
-    });
-    expect(alreadyTerminalRun.exitCode).toBe(1);
-    expect(alreadyTerminalRun.checks.find((c) => c.id === "cancel-in-flight")?.verdict).toBe(
-      "fail",
-    );
-
     const ignoredCancelRun = await runCancelSweep({
       beforeStart: { body: { canceled: true }, dbState: "canceled" },
       inFlight: { body: { canceled: false }, dbState: ["processing", "completed"] },
     });
     expect(ignoredCancelRun.exitCode).toBe(1);
     expect(ignoredCancelRun.checks.find((c) => c.id === "cancel-in-flight")?.verdict).toBe("fail");
+  });
+
+  it("reports blocked, not fail, when the job settles before the pre-cancel poll sees it running", async () => {
+    for (const state of ["completed", "failed", "canceled"]) {
+      const run = await runCancelSweep({
+        beforeStart: { body: { canceled: true }, dbState: "canceled" },
+        inFlight: { body: { canceled: true }, dbState: state },
+      });
+      const check = run.checks.find((c) => c.id === "cancel-in-flight");
+      expect(check?.verdict).toBe("blocked");
+      expect(check?.detail).toContain(
+        `settled before the cancel could land (pre-cancel status="${state}")`,
+      );
+      expect(run.exitCode).toBe(1);
+      // Nothing was cancelled, so the in-flight case never hits the endpoint.
+      expect(rawMock.mock.calls.some(([path]) => String(path).includes("job-in-flight"))).toBe(
+        false,
+      );
+    }
+  });
+
+  it("uses the 30 s clip for cancel-in-flight and the generic clip for cancel-before-start", async () => {
+    const { submittedFixtures } = await runCancelSweep({
+      beforeStart: { body: { canceled: true }, dbState: ["queued", "canceled"] },
+      inFlight: { body: { canceled: true }, dbState: ["processing", "cancelled"] },
+    });
+
+    expect(submittedFixtures).toHaveLength(2);
+    expect(submittedFixtures[0]).not.toContain("media-30s");
+    expect(submittedFixtures[1].endsWith("video/valid/media-30s.mp4")).toBe(true);
   });
 
   it("reports blocked and exits non-zero when submit returns no jobId", async () => {

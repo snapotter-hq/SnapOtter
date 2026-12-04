@@ -47,6 +47,15 @@ const MP4 = resolveFixture(".mp4", "video") as string;
 const MP3 = resolveFixture(".mp3", "audio") as string;
 const PDF = resolveFixture(".pdf", "document") as string;
 
+/**
+ * cancel-in-flight has to read the row while the job is still running. The
+ * generic mp4 lookup returns the 13 KB tiny.mp4, whose two stabilization
+ * passes finish in about 100 ms on a fast host, before the pre-cancel poll
+ * gets a chance to see "processing". This 30 s clip keeps the job in flight
+ * for seconds. Pinned by path so the choice does not depend on index order.
+ */
+const CANCEL_IN_FLIGHT_MP4 = join(REPO, "tests", "fixtures", "video", "valid", "media-30s.mp4");
+
 interface Check {
   id: string;
   verdict: "pass" | "fail" | "blocked";
@@ -230,11 +239,11 @@ async function checkSseReconnectAndIdempotency(): Promise<void> {
 /** Cancelling a queued job and an in-flight job must both reach a terminal state. */
 async function checkCancellation(): Promise<void> {
   for (const id of ["cancel-before-start", "cancel-in-flight"] as const) {
-    // Stabilization is two ffmpeg passes, so it stays in flight long enough
-    // for an in-flight cancel to land on a running job rather than a finished one.
+    // Only the in-flight case needs a job that outlives the pre-cancel poll.
+    const fixture = id === "cancel-in-flight" ? CANCEL_IN_FLIGHT_MP4 : MP4;
     const submit = await client.submit({
       path: "/api/v1/tools/video/stabilize-video",
-      files: [{ field: "file", path: MP4 }],
+      files: [{ field: "file", path: fixture }],
       settings: {},
       timeoutMs: 10_000,
       followAsync: false,
@@ -246,13 +255,27 @@ async function checkCancellation(): Promise<void> {
     }
     if (id === "cancel-in-flight") {
       let preState = "";
-      for (let attempt = 0; attempt < 60; attempt++) {
+      // 50 ms reads catch a short job; 300 attempts keep the original 15 s
+      // ceiling for a job that sits queued behind a busy worker.
+      for (let attempt = 0; attempt < 300; attempt++) {
         preState = await sql(`select status from jobs where id = '${jobId}'`);
         if (["processing", "active"].includes(preState)) break;
         if (["completed", "failed", "cancelled", "canceled"].includes(preState)) break;
-        await sleep(250);
+        await sleep(50);
       }
       if (!["processing", "active"].includes(preState)) {
+        // A job that settled before the cancel could land says nothing about
+        // cancellation, so it is not applicable rather than a failure. A job
+        // that simply never leaves the queue is a different problem and still
+        // fails below.
+        if (["completed", "failed", "cancelled", "canceled"].includes(preState)) {
+          report(
+            id,
+            "blocked",
+            `job ${jobId} settled before the cancel could land (pre-cancel status="${preState}")`,
+          );
+          continue;
+        }
         report(
           id,
           "fail",
