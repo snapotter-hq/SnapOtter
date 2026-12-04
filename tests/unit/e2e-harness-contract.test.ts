@@ -407,6 +407,9 @@ describe("E2E navigation targets", () => {
     "/this-tool-does-not-exist-xyz",
     "/tools/resize",
     "/zzz-nonexistent-tool-xyz",
+    // /batch is not a section and has no page: section-routes.spec.ts asserts
+    // it keeps landing on the 404 page (#4432).
+    "/batch",
   ]);
 
   function declaredStaticRoutes(): Set<string> {
