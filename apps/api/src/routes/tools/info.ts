@@ -148,11 +148,26 @@ export function registerInfo(app: FastifyInstance) {
           // decoder running out of memory or failing to write its temp file
           // does: it was decoding the file, so that stays the server's 503
           // (#1628, #3451).
-          metaBuffer = await decodeHeic(fileBuffer).catch((rawErr: unknown) => {
+          try {
+            metaBuffer = await decodeHeic(fileBuffer);
+          } catch (rawErr) {
             const err = normalizeOperationalWriteError(asDecoderOutOfMemory(rawErr));
-            if (!isDecoderUnavailable(err) || err instanceof DecoderOutOfMemoryError) throw err;
-            throw new Error("Unrecognized image format", { cause: err });
-          });
+            // OOM and storage faults are the server's, not the upload's
+            // (#1628, #3451).
+            if (err instanceof DecoderOutOfMemoryError) throw err;
+            // A missing or unstartable decoder says nothing about the bytes
+            // either, so that stays the #1628 "unrecognized" answer.
+            if (isDecoderUnavailable(err)) {
+              throw new Error("Unrecognized image format", { cause: err });
+            }
+            if (hasServerErrorStatus(err)) throw err;
+            // The decoder ran and judged the bytes, not this server's setup, so
+            // this is the same unrecognized-format input error the other image
+            // tools answer. Never forward its command line or stderr, which can
+            // carry temp paths (#4407).
+            request.log?.warn({ err, toolId: "info" }, "HEIF guess rejected the upload");
+            return reply.status(400).send({ error: "Unrecognized image format" });
+          }
         }
       }
     } catch (rawErr) {

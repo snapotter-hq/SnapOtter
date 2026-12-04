@@ -280,18 +280,20 @@ describe("Hand-written image routes: decoder availability (#1428)", () => {
     expect(res.statusCode, res.body).toBe(422);
   });
 
-  it("info: an unrecognized upload stays 422 even with no HEIF decoder to guess with", async () => {
+  it("info: an unrecognized upload is a 400 file error, never a 503, even with no HEIF decoder to guess with (#4407)", async () => {
     process.env.PATH = emptyBinDir;
 
-    // info tries HEIF on anything Sharp can't read; a missing HEIF decoder
-    // says nothing about a file that was never detected as HEIF.
+    // info tries HEIF on anything Sharp can't read. A garbage upload is the
+    // file's problem whichever decoders the host has, so it gets the same 400
+    // the other image tools answer instead of blaming the missing decoder.
     const res = await post(ROUTES.find((r) => r.name === "info") as RouteCase, {
       filename: "junk.jpg",
       contentType: "image/jpeg",
       content: readFixture(fixtures.image.hostile.garbage),
     });
 
-    expect(res.statusCode, res.body).toBe(422);
+    expect(res.statusCode, res.body).toBe(400);
+    expect(res.json()).toMatchObject({ error: "Unrecognized image format" });
   });
 
   for (const [format, sample] of Object.entries(SAMPLES)) {
