@@ -84,6 +84,7 @@ export async function storeValidatedOcrPdf(
   await validatePdfPath(file.path, {
     rejectPasswordProtected: true,
     signal: opts.signal,
+    log: opts.log,
   });
   await opts.beforeStore?.();
   const stream = createReadStream(file.path);

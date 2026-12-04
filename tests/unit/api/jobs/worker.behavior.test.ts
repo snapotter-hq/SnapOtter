@@ -132,13 +132,17 @@ async function loadWorker(basePath = "", extraMocks?: () => void) {
     stripInternalPaths: vi.fn((message: string) => message),
   }));
 
-  vi.doMock("../../../../apps/api/src/lib/logger.js", () => ({
-    logger: {
-      error: vi.fn(),
-      info: vi.fn(),
-      warn: vi.fn(),
-    },
-  }));
+  vi.doMock("../../../../apps/api/src/lib/logger.js", () => {
+    const child = { error: vi.fn(), info: vi.fn(), warn: vi.fn() };
+    return {
+      logger: {
+        error: vi.fn(),
+        info: vi.fn(),
+        warn: vi.fn(),
+        child: vi.fn(() => child),
+      },
+    };
+  });
 
   vi.doMock("../../../../apps/api/src/lib/metrics.js", () => ({
     jobDuration: { observe: vi.fn() },

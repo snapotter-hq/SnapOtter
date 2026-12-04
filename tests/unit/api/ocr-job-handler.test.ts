@@ -1,5 +1,6 @@
 import { statSync } from "node:fs";
 import { join } from "node:path";
+import type { FastifyBaseLogger } from "fastify";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -1313,10 +1314,12 @@ describe("OCR AI job handler resource controls", () => {
 
   it("normalizes inside the worker with the OCR pixel cap and job signal", async () => {
     const controller = new AbortController();
+    const log = { warn: vi.fn() } as unknown as FastifyBaseLogger;
     const ctx: ToolProcessCtx = {
       scratchDir: "/tmp/ocr-job",
       signal: controller.signal,
       report: vi.fn(),
+      log,
     };
     mocks.extractText.mockImplementationOnce(async (_input, _scratch, _options, report) => {
       report(0, "starting");
@@ -1341,6 +1344,8 @@ describe("OCR AI job handler resource controls", () => {
       maxDimension: 40_000,
       maxPixels: 40_000_000,
       signal: controller.signal,
+      // worker image prep warn must join to the BullMQ job (#1621)
+      log,
     });
     expect(mocks.extractText).toHaveBeenCalledWith(
       NORMALIZED,

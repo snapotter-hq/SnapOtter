@@ -23,7 +23,7 @@ interface FlowTree {
 
 const mocks = vi.hoisted(() => ({
   assertOcrPdfPageSelection: vi.fn(),
-  autoOrient: vi.fn(async (buf: Buffer) => buf),
+  autoOrient: vi.fn(async (buf: Buffer, _log?: unknown) => buf),
   deleteObject: vi.fn(async () => {}),
   failBatchJob: vi.fn(async () => true),
   flowAdd: vi.fn(async () => {}),
@@ -798,9 +798,11 @@ describe("batch route spooled multipart ingress (#1239)", () => {
   });
 
   it("keeps ocr-pdf batches on storeValidatedOcrPdf without reading the PDF into a Buffer", async () => {
+    const log = { error: vi.fn(), warn: vi.fn() };
     const reply = await invokeBatchRoute({
       section: "pdf",
       toolId: "ocr-pdf",
+      log,
       parts: [
         { type: "file", filename: "scan.pdf", content: Buffer.from("%PDF-1.4 fake") },
         { type: "field", fieldname: "settings", value: '{"quality":"fast","pages":"1"}' },
@@ -811,7 +813,55 @@ describe("batch route spooled multipart ingress (#1239)", () => {
     expect(reply.statusCode).toBe(202);
     expect(mocks.spoolMultipartFile).toHaveBeenCalledTimes(1);
     expect(mocks.storeValidatedOcrPdf).toHaveBeenCalledTimes(1);
+    // The qpdf-timeout skip must join to the request, not the process logger (#1621).
+    expect(mocks.storeValidatedOcrPdf.mock.calls[0]?.[2]).toMatchObject({ log });
     expect(mocks.readFile).not.toHaveBeenCalled();
+  });
+
+  it("passes the request logger into autoOrient for image batches (#1621)", async () => {
+    const log = { error: vi.fn(), warn: vi.fn() };
+    const reply = await invokeBatchRoute({
+      section: "image",
+      toolId: "resize",
+      log,
+      parts: [
+        { type: "file", filename: "photo.png", content: Buffer.from("png-bytes") },
+        { type: "field", fieldname: "settings", value: "{}" },
+      ],
+    });
+
+    expect(reply.statusCode).toBe(202);
+    expect(mocks.autoOrient).toHaveBeenCalled();
+    expect(mocks.autoOrient.mock.calls[0]?.[1]).toBe(log);
+  });
+
+  it("passes the request logger into a document prepare for document batches (#1621)", async () => {
+    const inputHandler = await import("../../../apps/api/src/modality/input-handler.js");
+    const prepare = vi.fn(async (buffer: Buffer, filename: string, _opts?: unknown) => ({
+      buffer,
+      filename,
+    }));
+    const prepareSpy = vi
+      .spyOn(inputHandler, "inputHandlerForInput")
+      .mockReturnValue({ prepare } as never);
+    const log = { error: vi.fn(), warn: vi.fn() };
+    try {
+      const reply = await invokeBatchRoute({
+        section: "pdf",
+        toolId: "rotate-pdf",
+        log,
+        parts: [
+          { type: "file", filename: "doc.pdf", content: Buffer.from("%PDF-1.4 fake") },
+          { type: "field", fieldname: "settings", value: "{}" },
+        ],
+      });
+
+      expect(reply.statusCode).toBe(202);
+      expect(prepare).toHaveBeenCalled();
+      expect(prepare.mock.calls[0]?.[2]).toMatchObject({ log });
+    } finally {
+      prepareSpy.mockRestore();
+    }
   });
 
   it("records a pre-failure instead of queueing when the OCR page selection is over the cap (#5519)", async () => {
@@ -919,6 +969,8 @@ describe("batch route spooled multipart ingress (#1239)", () => {
       });
     mocks.deleteObject.mockRejectedValue(deleteErr);
     const log = { error: vi.fn(), warn: vi.fn() };
+    // The store now forwards the request logger, so both cleanup warns land on
+    // it instead of the process logger (#1621).
     const warnSpy = vi.spyOn(logger, "warn").mockImplementation(() => {});
 
     try {
@@ -940,12 +992,12 @@ describe("batch route spooled multipart ingress (#1239)", () => {
         [`uploads/${lastBatchParentId()}-f1/second.pdf`],
         [`uploads/${lastBatchParentId()}-f0/first.pdf`],
       ]);
-      expect(warnSpy).toHaveBeenCalledTimes(1);
-      expect(warnSpy).toHaveBeenCalledWith(
+      expect(warnSpy).not.toHaveBeenCalled();
+      expect(log.warn).toHaveBeenCalledTimes(2);
+      expect(log.warn).toHaveBeenCalledWith(
         { err: deleteErr, key: `uploads/${lastBatchParentId()}-f1/second.pdf` },
         "Failed to delete failed OCR PDF upload",
       );
-      expect(log.warn).toHaveBeenCalledTimes(1);
       expect(log.warn).toHaveBeenCalledWith(
         { err: deleteErr, key: `uploads/${lastBatchParentId()}-f0/first.pdf` },
         "batch ingress cleanup failed",
@@ -978,8 +1030,12 @@ describe("batch route spooled multipart ingress (#1239)", () => {
       expect(mocks.deleteObject.mock.calls).toEqual([
         [`uploads/${lastBatchParentId()}-f0/mismatch.pdf`],
       ]);
-      expect(warnSpy).toHaveBeenCalledTimes(1);
-      expect(log.warn).not.toHaveBeenCalled();
+      expect(warnSpy).not.toHaveBeenCalled();
+      expect(log.warn).toHaveBeenCalledTimes(1);
+      expect(log.warn).toHaveBeenCalledWith(
+        { err: deleteErr, key: `uploads/${lastBatchParentId()}-f0/mismatch.pdf` },
+        "Failed to delete failed OCR PDF upload",
+      );
     } finally {
       warnSpy.mockRestore();
     }
