@@ -1,6 +1,6 @@
 import { Check, ClipboardCopy, X } from "lucide-react";
 import { useState } from "react";
-import { CopyFeedback } from "@/components/common/copy-feedback";
+import { CopyFeedback, useCopyNonce } from "@/components/common/copy-feedback";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
 import { useTranslation } from "@/contexts/i18n-context";
@@ -35,11 +35,13 @@ export function SpriteSheetSettings() {
   const [format, setFormat] = useState<OutputFormat>("png");
   const [quality, setQuality] = useState(90);
   const [exportCopy, setExportCopy] = useState<ExportCopy | null>(null);
+  const [exportCopyNonce, bumpExportCopyNonce] = useCopyNonce();
   // The copy state lives here, so its reset does too: a re-run unmounts SpriteOutput
   // but not this panel, and a reset owned by the child would leave it stuck.
   const later = useTimeouts();
   const flashCopy = (kind: ExportKind, ok: boolean) => {
     setExportCopy({ kind, ok });
+    bumpExportCopyNonce();
     later(() => setExportCopy(null), 1500, "exportCopy");
   };
 
@@ -196,6 +198,7 @@ export function SpriteSheetSettings() {
           payload={resultPayload}
           format={format}
           exportCopy={exportCopy}
+          exportCopyNonce={exportCopyNonce}
           onCopy={flashCopy}
         />
       )}
@@ -207,11 +210,13 @@ function SpriteOutput({
   payload,
   format,
   exportCopy,
+  exportCopyNonce,
   onCopy,
 }: {
   payload: Record<string, unknown>;
   format: OutputFormat;
   exportCopy: ExportCopy | null;
+  exportCopyNonce: number;
   onCopy: (kind: ExportKind, ok: boolean) => void;
 }) {
   const { t } = useTranslation();
@@ -291,7 +296,7 @@ function SpriteOutput({
           {copyIcon("json")}
           {t.toolSettings["sprite-sheet"].copyJson}
         </button>
-        <CopyFeedback key={exportCopy?.kind} status={exportCopy} />
+        <CopyFeedback key={exportCopy?.kind} status={exportCopy} nonce={exportCopyNonce} />
       </div>
     </div>
   );

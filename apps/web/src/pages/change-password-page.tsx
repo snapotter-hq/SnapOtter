@@ -1,6 +1,6 @@
 import { Check, Copy, RefreshCw, ShieldCheck, Wand2 } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { CopyFeedback } from "@/components/common/copy-feedback";
+import { CopyFeedback, useCopyNonce } from "@/components/common/copy-feedback";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useAuth } from "@/hooks/use-auth";
 import { clearToken, formatHeaders } from "@/lib/api";
@@ -103,6 +103,7 @@ export function ChangePasswordPage() {
   const [loading, setLoading] = useState(false);
   const [showGenerated, setShowGenerated] = useState(false);
   const [copyStatus, setCopyStatus] = useState<"copied" | "failed" | null>(null);
+  const [copyNonce, bumpCopyNonce] = useCopyNonce();
   // People forgot generated passwords right after setting them, so a generated
   // one can't be submitted until the user says they've kept it.
   const [savedConfirmed, setSavedConfirmed] = useState(false);
@@ -135,6 +136,7 @@ export function ChangePasswordPage() {
 
   const handleCopy = async () => {
     setCopyStatus((await copyToClipboard(newPassword)) ? "copied" : "failed");
+    bumpCopyNonce();
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -281,7 +283,7 @@ export function ChangePasswordPage() {
                       <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                       {t.changePassword.regenerateButton}
                     </button>
-                    <CopyFeedback status={copyStatus} />
+                    <CopyFeedback status={copyStatus} nonce={copyNonce} />
                   </div>
                 </div>
               </div>

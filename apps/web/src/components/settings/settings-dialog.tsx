@@ -76,7 +76,7 @@ import { useConnectionStore } from "@/stores/connection-store";
 import { useSettingsStore } from "@/stores/settings-store";
 import { useThemeStore } from "@/stores/theme-store";
 import { AlertMessages } from "../common/alert-messages";
-import { CopyFeedback } from "../common/copy-feedback";
+import { CopyFeedback, useCopyNonce } from "../common/copy-feedback";
 import { OtterLogo } from "../common/otter-logo";
 import { AdminInstallFeedbackCard } from "../feedback/admin-install-feedback-card";
 import { FeedbackDialog } from "../feedback/feedback-dialog";
@@ -1769,6 +1769,7 @@ export function PeopleSection() {
   const [adding, setAdding] = useState(false);
   const [showGeneratedPw, setShowGeneratedPw] = useState(false);
   const [pwCopy, setPwCopy] = useState<"copied" | "failed" | null>(null);
+  const [pwCopyNonce, bumpPwCopyNonce] = useCopyNonce();
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [editingUser, setEditingUser] = useState<UserEntry | null>(null);
   const [editRole, setEditRole] = useState("");
@@ -2227,6 +2228,7 @@ export function PeopleSection() {
                     onClick={async () => {
                       const ok = await copyToClipboard(newPassword);
                       setPwCopy(ok ? "copied" : "failed");
+                      bumpPwCopyNonce();
                       later(() => setPwCopy(null), 2000, "pwCopy");
                     }}
                     className={cn(
@@ -2251,7 +2253,7 @@ export function PeopleSection() {
                       <Copy className="h-4 w-4" />
                     )}
                   </button>
-                  <CopyFeedback status={pwCopy} />
+                  <CopyFeedback status={pwCopy} nonce={pwCopyNonce} />
                 </>
               )}
             </div>
@@ -2662,6 +2664,7 @@ export function ApiKeysSection() {
   const [loading, setLoading] = useState(true);
   const [newKey, setNewKey] = useState<string | null>(null);
   const [copyStatus, setCopyStatus] = useState<"copied" | "failed" | null>(null);
+  const [copyNonce, bumpCopyNonce] = useCopyNonce();
   const [generating, setGenerating] = useState(false);
   const [keyName, setKeyName] = useState("");
   const [showScoping, setShowScoping] = useState(false);
@@ -2740,9 +2743,10 @@ export function ApiKeysSection() {
     async (key: string) => {
       const ok = await copyToClipboard(key);
       setCopyStatus(ok ? "copied" : "failed");
+      bumpCopyNonce();
       later(() => setCopyStatus(null), 2000, "copyStatus");
     },
-    [later],
+    [later, bumpCopyNonce],
   );
 
   const deleteKey = useCallback(
@@ -2891,7 +2895,7 @@ export function ApiKeysSection() {
                 <Copy className="h-4 w-4" />
               )}
             </button>
-            <CopyFeedback status={copyStatus} />
+            <CopyFeedback status={copyStatus} nonce={copyNonce} />
           </div>
           <p className="text-xs text-muted-foreground">{t.settings.apiKeys.keyWarning}</p>
         </div>

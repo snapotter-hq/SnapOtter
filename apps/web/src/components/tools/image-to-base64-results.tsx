@@ -1,6 +1,6 @@
 import { Check, ClipboardCopy, Download, FileJson, FileText, Loader2 } from "lucide-react";
 import { useCallback, useState } from "react";
-import { CopyFeedback } from "@/components/common/copy-feedback";
+import { CopyFeedback, useCopyNonce } from "@/components/common/copy-feedback";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useTimeouts } from "@/hooks/use-timeouts";
 import { format } from "@/lib/format";
@@ -83,6 +83,7 @@ function CopyButton({
 }) {
   const { t } = useTranslation();
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
+  const [copyNonce, bumpCopyNonce] = useCopyNonce();
   const later = useTimeouts();
 
   const handleCopy = useCallback(async () => {
@@ -90,9 +91,10 @@ function CopyButton({
     // navigator.clipboard does not exist (Sentry WEB-G).
     const ok = await copyToClipboard(text);
     setStatus(ok ? "copied" : "failed");
+    bumpCopyNonce();
     if (ok) onCopied?.();
     later(() => setStatus("idle"), 2000, "status");
-  }, [text, onCopied, later]);
+  }, [text, onCopied, later, bumpCopyNonce]);
 
   return (
     <>
@@ -112,7 +114,7 @@ function CopyButton({
             ? t.toolSettings["image-to-base64-results"].copyFailed
             : (label ?? t.common.copy)}
       </button>
-      <CopyFeedback status={status} />
+      <CopyFeedback status={status} nonce={copyNonce} />
     </>
   );
 }

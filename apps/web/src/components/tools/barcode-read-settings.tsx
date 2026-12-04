@@ -1,7 +1,7 @@
 import { ANALYTICS_EVENTS, type TranslationKeys } from "@snapotter/shared";
 import { Check, Copy, Download, Search, X } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { CopyFeedback } from "@/components/common/copy-feedback";
+import { CopyFeedback, useCopyNonce } from "@/components/common/copy-feedback";
 import { ProgressCard } from "@/components/common/progress-card";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useTimeouts } from "@/hooks/use-timeouts";
@@ -324,6 +324,8 @@ export function BarcodeReadSettings() {
   );
   const [rowCopy, setRowCopy] = useState<{ idx: number; ok: boolean } | null>(null);
   const [allCopy, setAllCopy] = useState<"copied" | "failed" | null>(null);
+  const [rowCopyNonce, bumpRowCopyNonce] = useCopyNonce();
+  const [allCopyNonce, bumpAllCopyNonce] = useCopyNonce();
   const later = useTimeouts();
 
   useEffect(() => {
@@ -617,6 +619,7 @@ export function BarcodeReadSettings() {
       }
     }
     setRowCopy({ idx: globalIdx, ok });
+    bumpRowCopyNonce();
     later(() => setRowCopy(null), 1500, "rowCopy");
   };
 
@@ -630,6 +633,7 @@ export function BarcodeReadSettings() {
       claimCapturedEntries(targets);
     }
     setAllCopy(ok ? "copied" : "failed");
+    bumpAllCopyNonce();
     later(() => setAllCopy(null), 2000, "allCopy");
   };
 
@@ -757,7 +761,7 @@ export function BarcodeReadSettings() {
                       ? t.common.copyFailed
                       : t.toolSettings["barcode-read"].copyAll}
                 </button>
-                <CopyFeedback status={allCopy} />
+                <CopyFeedback status={allCopy} nonce={allCopyNonce} />
               </div>
             )}
           </div>
@@ -814,7 +818,10 @@ export function BarcodeReadSettings() {
                           <X className="h-3.5 w-3.5 text-destructive" />
                         )}
                       </button>
-                      <CopyFeedback status={rowCopy?.idx === idx ? rowCopy : null} />
+                      <CopyFeedback
+                        status={rowCopy?.idx === idx ? rowCopy : null}
+                        nonce={rowCopyNonce}
+                      />
                     </div>
                   );
                 })

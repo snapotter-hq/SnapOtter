@@ -1,7 +1,7 @@
 import { ANALYTICS_EVENTS, BASE64_TEXT_MAX_CHARS } from "@snapotter/shared";
 import { Check, Copy, Loader2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { CopyFeedback } from "@/components/common/copy-feedback";
+import { CopyFeedback, useCopyNonce } from "@/components/common/copy-feedback";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useTimeouts } from "@/hooks/use-timeouts";
 import { track } from "@/lib/analytics";
@@ -33,6 +33,7 @@ export function Base64Settings() {
   const [error, setError] = useState<string | null>(null);
   const [processing, setProcessing] = useState(false);
   const [copy, setCopy] = useState<{ ok: boolean } | null>(null);
+  const [copyNonce, bumpCopyNonce] = useCopyNonce();
   const later = useTimeouts();
   const abortRef = useRef<AbortController | null>(null);
 
@@ -99,6 +100,7 @@ export function Base64Settings() {
     const ok = await copyToClipboard(result);
     if (ok) track(ANALYTICS_EVENTS.RESULT_DOWNLOADED, { tool_id: "base64" });
     setCopy({ ok });
+    bumpCopyNonce();
     later(() => setCopy(null), 1500, "copy");
   };
 
@@ -206,7 +208,7 @@ export function Base64Settings() {
               )}
               {t.common.copy}
             </button>
-            <CopyFeedback status={copy} />
+            <CopyFeedback status={copy} nonce={copyNonce} />
           </div>
           <textarea
             id={resultId}
