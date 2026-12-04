@@ -142,6 +142,10 @@ describe("docs route logic", () => {
                   schema: {
                     properties: {
                       file: { type: "string", description: "Image file to process" },
+                      storageQuota: {
+                        type: ["integer", "null"],
+                        description: "Team storage limit",
+                      },
                     },
                     required: ["file"],
                   },
@@ -198,6 +202,11 @@ describe("docs route logic", () => {
     it("includes request body section", () => {
       const result = generateLlmsFullTxt(fullSpec);
       expect(result).toContain("**Request:** `multipart/form-data`");
+    });
+
+    it("renders an array type as alternatives for a nullable property", () => {
+      const result = generateLlmsFullTxt(fullSpec);
+      expect(result).toContain("- `storageQuota`: integer or null: Team storage limit");
     });
 
     it("includes responses section and resolves $ref under components.responses", () => {
