@@ -29,6 +29,11 @@ const TAG_ALLOWLIST = new Set([
   "instance_id",
 ]);
 
+// Read-only view for the mirror in tests/unit/api/sentry-sdk-integration.test.ts.
+// The test copy must equal this set plus the post-filter `error_name` tag, so a
+// tag added on either side fails in both directions (#4503).
+export const SENTRY_TAG_ALLOWLIST: ReadonlySet<string> = TAG_ALLOWLIST;
+
 // Sentry event/hint are typed loosely on purpose: this module must not import
 // @sentry/node (instrument.ts loads the SDK lazily and passes events through).
 type AnyEvent = Record<string, unknown>;
