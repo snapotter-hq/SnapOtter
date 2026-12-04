@@ -296,15 +296,34 @@ PYONNX
 
 # ── Step 4.7: OpenCV flavor hygiene ──────────────────────────────────────
 # mediapipe pulls opencv-contrib-python, while basePackages (/opt/venv) uses
-# opencv-python-headless==4.10.0.84. Step 4 re-pinned opencv-python-headless
-# over cv2/, but left opencv_contrib_python-*.dist-info and
-# opencv_contrib_python.libs behind; Step 6 (comm -13 against base-packages.txt)
-# then shipped those orphan dirs without cv2/ (#1248). Clean cv2/ and all
-# non-base opencv dirs, then reinstall the base opencv-python-headless==4.10.0.84
-# so the bundle delta carries no partial OpenCV files.
+# opencv-python-headless. Step 4 re-pinned opencv-python-headless over cv2/,
+# but left opencv_contrib_python-*.dist-info and opencv_contrib_python.libs
+# behind; Step 6 (comm -13 against base-packages.txt) then shipped those orphan
+# dirs without cv2/ (#1248). Clean cv2/ and all non-base opencv dirs, then
+# reinstall the version of opencv-python-headless that basePackages pins, so the
+# bundle delta carries no partial OpenCV files and matches the base venv.
 echo "=== Reconciling OpenCV flavor ==="
 python3 << 'PYOPENCV'
-import os, shlex, shutil, site, subprocess, sys
+import json, os, shlex, shutil, site, subprocess, sys
+
+OPENCV_PACKAGE = "opencv-python-headless=="
+MANIFEST = "/app/docker/feature-manifest.json"
+with open(MANIFEST) as f:
+    base_packages = json.load(f).get("basePackages", [])
+
+# Step 4.7 does not share variables with the other embedded Python blocks, so
+# it reads the manifest itself. A missing or ambiguous pin must fail the build
+# instead of falling back to a version the base venv no longer ships.
+matches = [p for p in base_packages if p.startswith(OPENCV_PACKAGE)]
+if len(matches) != 1 or not matches[0][len(OPENCV_PACKAGE):]:
+    found = ", ".join(matches) if matches else "none"
+    print(
+        f"ERROR: {MANIFEST} basePackages must pin exactly one "
+        f"{OPENCV_PACKAGE} entry, found: {found}",
+        file=sys.stderr,
+    )
+    sys.exit(1)
+version = matches[0][len(OPENCV_PACKAGE):]
 
 for site_packages in site.getsitepackages():
     if not os.path.isdir(site_packages):
@@ -329,7 +348,6 @@ for site_packages in site.getsitepackages():
     for name in cv_variants + extra_libs:
         shutil.rmtree(os.path.join(site_packages, name), ignore_errors=True)
 
-    version = "4.10.0.84"
     cmd = (f"{sys.executable} -m pip install --no-cache-dir --force-reinstall "
            f"--no-deps opencv-python-headless=={version}")
     print(f"  > {cmd}", flush=True)

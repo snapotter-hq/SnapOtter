@@ -486,8 +486,10 @@ describe("Manifest v2 archive fields", () => {
     }
   });
 
-  it("build-bundle.sh keeps OpenCV on the base opencv-python-headless package without leaking contrib dirs into the delta", () => {
-    expect(bundleBuilder).toContain("opencv-python-headless==4.10.0.84");
+  it("build-bundle.sh takes the OpenCV reinstall from the basePackages pin without leaking contrib dirs into the delta", () => {
+    // The version lives in feature-manifest.json only; a second literal here
+    // drifts when basePackages bumps (#5431).
+    expect(bundleBuilder).not.toContain("4.10.0.84");
     expect(bundleBuilder).not.toContain("opencv-contrib-python-headless==");
     expect(bundleBuilder).toContain("opencv_contrib_python.libs");
   });
