@@ -6,9 +6,9 @@
  */
 import { Readable } from "node:stream";
 import { gzipSync } from "node:zlib";
-import { PIPELINE_TEMPLATES, SafeError } from "@snapotter/shared";
+import { PIPELINE_TEMPLATES, SafeError, ToolInputError } from "@snapotter/shared";
 import Fastify, { type FastifyRequest } from "fastify";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 const onConflictDoUpdateMock = vi.hoisted(() =>
@@ -37,6 +37,7 @@ const reportErrorMock = vi.hoisted(() => vi.fn());
 const readFileSpy = vi.hoisted(() => vi.fn());
 const rmSpy = vi.hoisted(() => vi.fn());
 const spoolMultipartFileSpy = vi.hoisted(() => vi.fn());
+const assertOcrPdfPageSelectionSpy = vi.hoisted(() => vi.fn());
 const storeValidatedOcrPdfSpy = vi.hoisted(() => vi.fn());
 const recordChildOutcomeMock = vi.hoisted(() => vi.fn(async () => {}));
 const clearBatchCanceledMock = vi.hoisted(() => vi.fn(async () => {}));
@@ -206,6 +207,16 @@ vi.mock("../../../apps/api/src/lib/ocr-pdf-ingress.js", async (importOriginal) =
     await importOriginal<typeof import("../../../apps/api/src/lib/ocr-pdf-ingress.js")>();
   return {
     ...actual,
+    assertOcrPdfPageSelection: async (
+      ...args: Parameters<typeof actual.assertOcrPdfPageSelection>
+    ) => {
+      if (assertOcrPdfPageSelectionSpy.getMockImplementation()) {
+        return assertOcrPdfPageSelectionSpy(...args);
+      }
+      // Route tests use placeholder bytes, so keep the qpdf probe out of them;
+      // the page-cap tests override this and the helper has its own suite.
+      return undefined;
+    },
     spoolMultipartFile: async (...args: Parameters<typeof actual.spoolMultipartFile>) => {
       if (spoolMultipartFileSpy.getMockImplementation()) {
         return spoolMultipartFileSpy(...args);
@@ -668,6 +679,80 @@ async function invokePipelineBatchRoute(
   await handler(request, reply);
   return { statusCode: reply.statusCode, payload: reply.payload, log: reply.log };
 }
+
+describe("OCR PDF page cap at ingress (#5519)", () => {
+  afterEach(() => {
+    assertOcrPdfPageSelectionSpy.mockReset();
+    flowAddMock.mockClear();
+  });
+
+  const overCap = new ToolInputError("Too many pages for OCR (max 50), selection has 51", {
+    code: "TOO_MANY_PAGES",
+  });
+
+  it("rejects an over-cap selection on /api/v1/pipeline/execute before queueing", async () => {
+    assertOcrPdfPageSelectionSpy.mockRejectedValueOnce(overCap);
+
+    const reply = await invokePipelineExecuteRoute([
+      { type: "file", filename: "big.pdf", content: Buffer.alloc(42, 0x25) },
+      {
+        type: "field",
+        fieldname: "pipeline",
+        value: JSON.stringify({ steps: [{ toolId: "ocr-pdf", settings: { pages: "1-51" } }] }),
+      },
+    ]);
+
+    expect(reply.statusCode).toBe(400);
+    expect(reply.payload).toMatchObject({
+      error: "Too many pages for OCR (max 50), selection has 51",
+      code: "TOO_MANY_PAGES",
+    });
+    expect(assertOcrPdfPageSelectionSpy).toHaveBeenCalledWith(
+      expect.any(String),
+      "1-51",
+      expect.objectContaining({ signal: expect.anything() }),
+    );
+    expect(storeValidatedOcrPdfSpy).not.toHaveBeenCalled();
+    expect(flowAddMock).not.toHaveBeenCalled();
+  });
+
+  it("records a pre-failure instead of queueing on /api/v1/pipeline/batch", async () => {
+    assertOcrPdfPageSelectionSpy.mockRejectedValueOnce(overCap);
+
+    const reply = await invokePipelineBatchRoute([
+      { type: "file", filename: "big.pdf", content: Buffer.alloc(42, 0x25) },
+      {
+        type: "field",
+        fieldname: "pipeline",
+        value: JSON.stringify({ steps: [{ toolId: "ocr-pdf", settings: { pages: "1-51" } }] }),
+      },
+    ]);
+
+    expect(reply.statusCode).toBe(422);
+    expect(reply.payload).toMatchObject({
+      errors: [
+        expect.objectContaining({
+          filename: "big.pdf",
+          error: "Too many pages for OCR (max 50), selection has 51",
+          code: "TOO_MANY_PAGES",
+        }),
+      ],
+    });
+    expect(storeValidatedOcrPdfSpy).not.toHaveBeenCalled();
+    expect(flowAddMock).not.toHaveBeenCalled();
+    expect(failBatchJobMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        errors: [
+          expect.objectContaining({
+            filename: "big.pdf",
+            error: "Too many pages for OCR (max 50), selection has 51",
+            code: "TOO_MANY_PAGES",
+          }),
+        ],
+      }),
+    );
+  });
+});
 
 describe("pipeline step error message formatting", () => {
   const stepErrorTestToolId = `pipeline-step-err-${Math.random().toString(36).slice(2, 8)}`;

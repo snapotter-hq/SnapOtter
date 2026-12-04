@@ -9,7 +9,7 @@ import { dirname, resolve } from "node:path";
 import { Readable } from "node:stream";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
-import { SafeError } from "@snapotter/shared";
+import { SafeError, ToolInputError } from "@snapotter/shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
@@ -22,6 +22,7 @@ interface FlowTree {
 }
 
 const mocks = vi.hoisted(() => ({
+  assertOcrPdfPageSelection: vi.fn(),
   autoOrient: vi.fn(async (buf: Buffer) => buf),
   deleteObject: vi.fn(async () => {}),
   failBatchJob: vi.fn(async () => true),
@@ -154,6 +155,14 @@ vi.mock("../../../apps/api/src/lib/ocr-pdf-ingress.js", async (importOriginal) =
     await importOriginal<typeof import("../../../apps/api/src/lib/ocr-pdf-ingress.js")>();
   return {
     ...actual,
+    assertOcrPdfPageSelection: async (
+      ...args: Parameters<typeof actual.assertOcrPdfPageSelection>
+    ) => {
+      if (mocks.assertOcrPdfPageSelection.getMockImplementation()) {
+        return mocks.assertOcrPdfPageSelection(...args);
+      }
+      return actual.assertOcrPdfPageSelection(...args);
+    },
     spoolMultipartFile: async (...args: Parameters<typeof actual.spoolMultipartFile>) => {
       if (mocks.spoolMultipartFile.getMockImplementation()) {
         return mocks.spoolMultipartFile(...args);
@@ -445,6 +454,8 @@ describe("batch route spooled multipart ingress (#1239)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.spoolMultipartFile.mockReset();
+    mocks.assertOcrPdfPageSelection.mockReset();
+    mocks.assertOcrPdfPageSelection.mockResolvedValue(undefined);
     mocks.storeValidatedOcrPdf.mockReset();
     mocks.storeValidatedOcrPdf.mockImplementation(async () => 42);
     mocks.putObjectStream.mockReset();
@@ -801,6 +812,95 @@ describe("batch route spooled multipart ingress (#1239)", () => {
     expect(mocks.spoolMultipartFile).toHaveBeenCalledTimes(1);
     expect(mocks.storeValidatedOcrPdf).toHaveBeenCalledTimes(1);
     expect(mocks.readFile).not.toHaveBeenCalled();
+  });
+
+  it("records a pre-failure instead of queueing when the OCR page selection is over the cap (#5519)", async () => {
+    mocks.assertOcrPdfPageSelection.mockRejectedValueOnce(
+      new ToolInputError("Too many pages for OCR (max 50), selection has 51", {
+        code: "TOO_MANY_PAGES",
+      }),
+    );
+
+    const reply = await invokeBatchRoute({
+      section: "pdf",
+      toolId: "ocr-pdf",
+      parts: [
+        { type: "file", filename: "big.pdf", content: Buffer.from("%PDF-1.4 fake") },
+        { type: "field", fieldname: "settings", value: '{"quality":"fast","pages":"1-51"}' },
+      ],
+    });
+
+    expect(reply.statusCode).toBe(422);
+    expect(reply.payload).toMatchObject({
+      errors: [
+        expect.objectContaining({
+          filename: "big.pdf",
+          error: "Too many pages for OCR (max 50), selection has 51",
+          code: "TOO_MANY_PAGES",
+        }),
+      ],
+    });
+    expect(mocks.assertOcrPdfPageSelection).toHaveBeenCalledWith(
+      expect.any(String),
+      "1-51",
+      expect.objectContaining({ signal: expect.anything() }),
+    );
+    expect(mocks.storeValidatedOcrPdf).not.toHaveBeenCalled();
+    const childInserts = mocks.insertValues.mock.calls
+      .map((call) => call[0] as Record<string, unknown>)
+      .filter((row) => row.type === "batch-child");
+    expect(childInserts).toHaveLength(0);
+    expect(mocks.flowAdd).not.toHaveBeenCalled();
+    expect(mocks.failBatchJob).toHaveBeenCalledWith(
+      expect.objectContaining({
+        errors: [
+          expect.objectContaining({
+            filename: "big.pdf",
+            error: "Too many pages for OCR (max 50), selection has 51",
+            code: "TOO_MANY_PAGES",
+          }),
+        ],
+      }),
+    );
+  });
+
+  it("queues the valid files and records the over-cap file as a pre-failure (#5519)", async () => {
+    mocks.assertOcrPdfPageSelection.mockRejectedValueOnce(
+      new ToolInputError("Too many pages for OCR (max 50), selection has 51", {
+        code: "TOO_MANY_PAGES",
+      }),
+    );
+
+    const reply = await invokeBatchRoute({
+      section: "pdf",
+      toolId: "ocr-pdf",
+      parts: [
+        { type: "file", filename: "big.pdf", content: Buffer.from("%PDF-1.4 fake") },
+        { type: "file", filename: "ok.pdf", content: Buffer.from("%PDF-1.4 fake") },
+        { type: "field", fieldname: "settings", value: '{"quality":"fast","pages":"1-51"}' },
+      ],
+    });
+
+    expect(reply.statusCode).toBe(202);
+    expect(mocks.storeValidatedOcrPdf).toHaveBeenCalledTimes(1);
+    expect(mocks.flowAdd).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          settings: expect.objectContaining({
+            flowChildCount: 1,
+            fileIndexMap: [1],
+            preFailureFaults: [
+              expect.objectContaining({
+                filename: "big.pdf",
+                error: "Too many pages for OCR (max 50), selection has 51",
+                statusCode: 400,
+                code: "TOO_MANY_PAGES",
+              }),
+            ],
+          }),
+        }),
+      }),
+    );
   });
 
   it("calls deleteObject once for the failed upload and once for earlier committed uploads when storeValidatedOcrPdf fails after beforeStore (#2911)", async () => {

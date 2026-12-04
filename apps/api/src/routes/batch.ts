@@ -88,7 +88,9 @@ import {
   resolveOcrUploadLimits,
 } from "../lib/ocr-limits.js";
 import {
+  assertOcrPdfPageSelection,
   configuredUploadLimit,
+  ocrPdfPagesSetting,
   type SpooledMultipartFile,
   spoolMultipartFile,
   storeValidatedOcrPdf,
@@ -516,6 +518,11 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
 
             if (toolId === "ocr-pdf") {
               try {
+                await assertOcrPdfPageSelection(
+                  file.path,
+                  ocrPdfPagesSetting(resolvedSettingsList[i]),
+                  { signal: ingressSignal, log: request.log },
+                );
                 await storeValidatedOcrPdf(file, key, {
                   maxBytes: ocrUploadLimits?.fileBytes ?? file.size,
                   signal: ingressSignal,
@@ -532,6 +539,17 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
                     filename: file.filename,
                     error: err.message,
                     ...preFailureFaultFields(err),
+                  });
+                  continue;
+                }
+                if (isToolInputError(err)) {
+                  const code = toolInputErrorCode(err);
+                  preFailures.push({
+                    originalIndex: i,
+                    filename: file.filename,
+                    error: err.message,
+                    statusCode: 400,
+                    ...(code && { code }),
                   });
                   continue;
                 }
