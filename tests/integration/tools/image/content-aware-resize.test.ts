@@ -623,10 +623,12 @@ describe("Content-Aware Resize", () => {
       { name: "settings", content: JSON.stringify({ width: 400, protectFaces: false }) },
     ]);
 
-    // Carving the stress fixture is CPU-bound and outlasts settle()'s 25 s
-    // default on a busy runner (#5099). The vitest timeout covers the 30 s
-    // sync window, this wait, and the cancel settle() runs on a stuck job, so
-    // a hung carve is canceled rather than leaked into later tests.
+    // The 12 MP stress fixture is CPU-bound, and caire itself gets at least
+    // 120 s (max(120 s, megapixels × 10 s) in seam-carving.ts). A 90 s settle
+    // window canceled the job before the engine's own limit on a loaded
+    // runner (#5489). 150 s leaves room for a slow carve; the vitest timeout
+    // covers the 30 s sync window, this wait, and the cancel sweep on a stuck
+    // job, so a hung carve is still canceled rather than leaked.
     const res = await settle(
       await app.inject({
         method: "POST",
@@ -637,14 +639,14 @@ describe("Content-Aware Resize", () => {
         },
         body,
       }),
-      90_000,
+      150_000,
     );
 
     expectOutcomeOrSkip(res, [200, 503], context);
     if (res.statusCode === 503) {
       expect(JSON.parse(res.body).code).toBe("ENGINE_UNAVAILABLE");
     }
-  }, 180_000);
+  }, 240_000);
 
   it("processes WebP input", async (context) => {
     const { readFileSync } = await import("node:fs");
