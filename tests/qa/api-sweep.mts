@@ -28,6 +28,7 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { qpdfPageCount } from "../../packages/doc-engine/src/qpdf.js";
 import { apiToolPath } from "../../packages/shared/src/constants.js";
 import { pairwise } from "../helpers/pairwise.js";
 import type { PictAxis } from "../helpers/zod-pict.js";
@@ -96,8 +97,16 @@ const BY_ID = new Map(TOOLS.map((tool) => [tool.id, tool]));
  * Minimal settings that make a tool's canonical case meaningful. Schemas that
  * accept {} get {}; the rest state the smallest valid payload. Values are
  * chosen so the semantic oracles in lib/oracles.ts can assert on them.
+ *
+ * An entry can be a function of the resolved fixture when the payload depends
+ * on the input itself, such as a page plan that must match the document's real
+ * page count.
  */
-const CANONICAL_SETTINGS: Record<string, Record<string, unknown>> = {
+type CanonicalSettings =
+  | Record<string, unknown>
+  | ((fixture: string) => Promise<Record<string, unknown>>);
+
+const CANONICAL_SETTINGS: Record<string, CanonicalSettings> = {
   resize: { width: 64 },
   crop: { left: 0, top: 0, width: 8, height: 8 },
   rotate: { angle: 90 },
@@ -112,6 +121,13 @@ const CANONICAL_SETTINGS: Record<string, Record<string, unknown>> = {
   "trim-audio": { startS: 0, endS: 1 },
   "split-audio": { mode: "parts", parts: 2 },
   "split-pdf": { mode: "range", range: "1" },
+  // multi-tool-pdf takes a page plan, not an empty settings object: items must
+  // name real pages and pageCounts must match each uploaded document. The
+  // canonical fixture can change, so ask qpdf for its real page count.
+  "multi-tool-pdf": async (fixture) => ({
+    items: [{ doc: 0, page: 1 }],
+    pageCounts: [await qpdfPageCount(fixture)],
+  }),
   "extract-pages": { range: "1" },
   "remove-pages": { pages: "2" },
   "organize-pdf": { order: "1-z" },
@@ -129,6 +145,17 @@ const CANONICAL_SETTINGS: Record<string, Record<string, unknown>> = {
   "convert-presentation": { format: "odp" },
   "convert-spreadsheet": { format: "ods" },
 };
+
+/** Resolve a tool's canonical settings, computing input-dependent entries. */
+async function canonicalSettingsFor(
+  toolId: string,
+  fixture: string | null,
+): Promise<Record<string, unknown>> {
+  const entry = CANONICAL_SETTINGS[toolId];
+  if (typeof entry !== "function") return entry ?? {};
+  if (!fixture) throw new Error(`canonical settings for ${toolId} need a fixture`);
+  return entry(fixture);
+}
 
 /** Generators take a JSON body and no file at all. */
 const GENERATOR_BODIES: Record<string, Record<string, unknown>> = {
@@ -655,7 +682,9 @@ async function runToolCase(
     : built.files;
 
   const settings =
-    options.settings !== undefined ? options.settings : (CANONICAL_SETTINGS[tool.id] ?? {});
+    options.settings !== undefined
+      ? options.settings
+      : await canonicalSettingsFor(tool.id, fixture);
 
   // Differential oracles (rotate swapping axes, for instance) need to measure
   // the input too. Without it the comparison is against undefined and passes or
@@ -821,7 +850,7 @@ async function laneSettings(tools: ToolContract[]): Promise<void> {
     if (tool.axes.length === 0) continue;
     const ext = canonicalExtFor(tool);
     if (!ext) continue;
-    const base = CANONICAL_SETTINGS[tool.id] ?? {};
+    const base = await canonicalSettingsFor(tool.id, fixtureFor(tool, ext));
 
     for (const axis of tool.axes) {
       const values = axis.values.filter((value) => value !== undefined).slice(0, 2);
@@ -924,7 +953,7 @@ async function laneThreeWay(tools: ToolContract[]): Promise<void> {
     if (!THREE_WAY_TOOLS.includes(tool.id) || tool.axes.length < 3) continue;
     const ext = canonicalExtFor(tool);
     if (!ext) continue;
-    const base = CANONICAL_SETTINGS[tool.id] ?? {};
+    const base = await canonicalSettingsFor(tool.id, fixtureFor(tool, ext));
     const triples = threeWayCases(tool.axes).slice(0, 18);
     for (const [index, combo] of triples.entries()) {
       const settings = { ...base, ...combo };
@@ -972,7 +1001,7 @@ async function laneInvalid(tools: ToolContract[]): Promise<void> {
   for (const tool of tools) {
     const ext = canonicalExtFor(tool);
     if (!ext) continue;
-    const base = CANONICAL_SETTINGS[tool.id] ?? {};
+    const base = await canonicalSettingsFor(tool.id, fixtureFor(tool, ext));
     const probes = tool.invalidProbes.slice(0, 6);
     for (const probe of probes) {
       jobs.push(() =>
@@ -1144,7 +1173,7 @@ async function laneMulti(): Promise<void> {
       const outcome = await client.submit({
         path: apiToolPath(toolId),
         files,
-        settings: CANONICAL_SETTINGS[toolId] ?? {},
+        settings: await canonicalSettingsFor(toolId, primary),
         fields: EXTRA_FIELDS[toolId],
         timeoutMs: timeoutFor(tool),
       });
@@ -1178,7 +1207,7 @@ async function laneMulti(): Promise<void> {
         const outcome = await client.submit({
           path: apiToolPath(toolId),
           files: [{ field: "file", path: primary }],
-          settings: CANONICAL_SETTINGS[toolId] ?? {},
+          settings: await canonicalSettingsFor(toolId, primary),
           fields: EXTRA_FIELDS[toolId],
           timeoutMs: timeoutFor(tool),
         });
@@ -1269,7 +1298,10 @@ async function laneArchives(): Promise<void> {
       const outcome = await client.submit({
         path: drive?.path ?? apiToolPath(toolId),
         files,
-        settings: { ...(CANONICAL_SETTINGS[toolId] ?? {}), ...(drive?.settings ?? {}) },
+        settings: {
+          ...(await canonicalSettingsFor(toolId, primary)),
+          ...(drive?.settings ?? {}),
+        },
         fields: built.fields,
         timeoutMs: timeoutFor(tool),
       });
