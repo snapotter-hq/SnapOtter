@@ -130,9 +130,12 @@ if [ "$(id -u)" = "0" ]; then
     PGID=$(id -g snapotter)
   fi
 
-  remap_user_ids snapotter "$PUID" "$PGID"
-  # Stop before the chown below: a failed remap would otherwise re-own /data
-  # to the image's default 999:999 and lock the PUID user out of a bind mount.
+  # Stop before the chown below: a refused remap (a system id) and a failed one
+  # would otherwise re-own /data to the image's default 999:999 and lock the
+  # PUID user out of a bind mount.
+  if ! remap_user_ids snapotter "$PUID" "$PGID"; then
+    exit 1
+  fi
   if ! verify_user_remap snapotter "$PUID" "$PGID"; then
     exit 1
   fi

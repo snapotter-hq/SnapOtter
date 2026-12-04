@@ -56,36 +56,86 @@ ensure_writable() {
   return "$_ew_failed"
 }
 
+# is_system_id <id>
+# True (0) for ids the base image reserves for system accounts: below 1000, or
+# the nobody id 65534. The PUID/PGID remap refuses to evict those accounts
+# (#5395). A non-numeric value is not a system id; usermod/groupmod reject it.
+is_system_id() {
+  case "$1" in
+    "" | *[!0-9]*) return 1 ;;
+  esac
+  [ "$1" -lt 1000 ] || [ "$1" -eq 65534 ]
+}
+
 # remap_user_ids <user> <puid> <pgid>
 # Moves <user> to <puid>:<pgid>. The ids may already belong to accounts baked
 # into the image (uid/gid 1000 is "ubuntu" on the CUDA base and "node" on the
 # arm64 base), and usermod/groupmod refuse to take an id that is in use. So
 # evict the holder first. A group cannot be deleted while it is still some
 # user's primary group, so the users on the target gid go before the group.
-# Failures are left to verify_user_remap, which compares the end state.
+# System ids (below 1000, plus the nobody id 65534) are refused instead of
+# evicted: taking one would delete an account the base image ships (#5395).
+# A refusal returns 1 so the entrypoint stops; every other failure is left to
+# verify_user_remap, which compares the end state.
 remap_user_ids() {
   _ru_user="$1"
   _ru_puid="$2"
   _ru_pgid="$3"
   _ru_cur_uid="$(id -u "$_ru_user")"
   _ru_cur_gid="$(id -g "$_ru_user")"
+  # The primary group is resolved by name because it is not guaranteed to match
+  # the user's name; groupmod takes a group name, not the requested id (#5395).
+  _ru_group_name="$(id -gn "$_ru_user" 2>/dev/null || true)"
 
+  # Resolve every holder before mutating anything, so a refusal below leaves the
+  # image's accounts untouched.
+  _ru_holder=""
   if [ "$_ru_cur_uid" != "$_ru_puid" ]; then
     _ru_holder=$(getent passwd "$_ru_puid" 2>/dev/null | cut -d: -f1 || true)
-    if [ -n "$_ru_holder" ] && [ "$_ru_holder" != "$_ru_user" ]; then
-      deluser "$_ru_holder" 2>/dev/null || userdel "$_ru_holder" 2>/dev/null || true
-    fi
   fi
+  _ru_group=""
+  _ru_members=""
   if [ "$_ru_cur_gid" != "$_ru_pgid" ]; then
     _ru_group=$(getent group "$_ru_pgid" 2>/dev/null | cut -d: -f1 || true)
-    if [ -n "$_ru_group" ] && [ "$_ru_group" != "$_ru_user" ]; then
-      for _ru_member in $(getent passwd 2>/dev/null | awk -F: -v gid="$_ru_pgid" '$4 == gid { print $1 }'); do
-        [ "$_ru_member" = "$_ru_user" ] && continue
-        deluser "$_ru_member" 2>/dev/null || userdel "$_ru_member" 2>/dev/null || true
-      done
-      delgroup "$_ru_group" 2>/dev/null || groupdel "$_ru_group" 2>/dev/null || true
-    fi
-    groupmod -g "$_ru_pgid" "$_ru_user" || true
+    _ru_members=$(getent passwd 2>/dev/null | awk -F: -v gid="$_ru_pgid" '$4 == gid { print $1 }')
+  fi
+
+  if [ -n "$_ru_holder" ] && [ "$_ru_holder" != "$_ru_user" ] && is_system_id "$_ru_puid"; then
+    {
+      echo "FATAL: PUID=$_ru_puid belongs to the system account \"$_ru_holder\" in the container image; refusing to delete it."
+      echo "  System ids (below 1000, plus 65534) belong to accounts the base image ships (nobody, www-data, ...)."
+      echo "  Pick a PUID of 1000 or above, or run the container as that user instead"
+      echo "  (docker run --user $_ru_puid:$_ru_pgid, Compose user: \"$_ru_puid:$_ru_pgid\", Kubernetes runAsUser)."
+      echo "  See https://docs.snapotter.com/guide/configuration#docker-permissions"
+    } >&2
+    return 1
+  fi
+  if [ -n "$_ru_group" ] && [ "$_ru_group" != "$_ru_user" ] && is_system_id "$_ru_pgid"; then
+    {
+      echo "FATAL: PGID=$_ru_pgid belongs to the system group \"$_ru_group\" in the container image; refusing to delete it."
+      if [ -n "$_ru_members" ]; then
+        echo "  Deleting it would also remove the users on that primary group: $(echo $_ru_members)."
+      fi
+      echo "  System ids (below 1000, plus 65534) belong to accounts the base image ships (nobody, www-data, ...)."
+      echo "  Pick a PGID of 1000 or above, or run the container as that user instead"
+      echo "  (docker run --user $_ru_puid:$_ru_pgid, Compose user: \"$_ru_puid:$_ru_pgid\", Kubernetes runAsUser)."
+      echo "  See https://docs.snapotter.com/guide/configuration#docker-permissions"
+    } >&2
+    return 1
+  fi
+
+  if [ -n "$_ru_holder" ] && [ "$_ru_holder" != "$_ru_user" ]; then
+    deluser "$_ru_holder" 2>/dev/null || userdel "$_ru_holder" 2>/dev/null || true
+  fi
+  if [ -n "$_ru_group" ] && [ "$_ru_group" != "$_ru_user" ]; then
+    for _ru_member in $_ru_members; do
+      [ "$_ru_member" = "$_ru_user" ] && continue
+      deluser "$_ru_member" 2>/dev/null || userdel "$_ru_member" 2>/dev/null || true
+    done
+    delgroup "$_ru_group" 2>/dev/null || groupdel "$_ru_group" 2>/dev/null || true
+  fi
+  if [ "$_ru_cur_gid" != "$_ru_pgid" ]; then
+    groupmod -g "$_ru_pgid" "${_ru_group_name:-$_ru_user}" || true
   fi
   if [ "$_ru_cur_uid" != "$_ru_puid" ]; then
     usermod -u "$_ru_puid" "$_ru_user" || true

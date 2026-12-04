@@ -186,6 +186,14 @@ describe("entrypoint.sh PUID/PGID remap", () => {
     expect(entrypoint).not.toMatch(/^\s*(groupmod|usermod|deluser|delgroup) /m);
   });
 
+  it("stops when the remap refuses an id", () => {
+    // The guard would otherwise print its message and verify_user_remap would
+    // print the generic one, so honor the refusal and stop there (#5395).
+    expect(entrypoint).toMatch(
+      /if ! remap_user_ids snapotter "\$PUID" "\$PGID"; then\s+exit 1\s+fi/,
+    );
+  });
+
   it("lets usermod and groupmod report their own errors", () => {
     const lib = readFileSync(LIB, "utf-8");
     expect(lib).toContain('usermod -u "$_ru_puid" "$_ru_user" ||');
@@ -197,13 +205,27 @@ describe("entrypoint.sh PUID/PGID remap", () => {
 // whose primary group blocks delgroup and so groupmod (#5392). The stubs keep
 // a tiny passwd/group database and log every mutation in call order.
 describe("entrypoint-lib.sh remap_user_ids", () => {
-  const remap = (holder: string, puid: string, pgid: string) =>
-    runLib(String.raw`
-DB_USERS="snapotter:x:999:999
-${holder}:x:1000:1000"
-DB_GROUPS="snapotter:x:999:
-${holder}:x:1000:"
-id() { case "$1" in -u) echo 999 ;; -g) echo 999 ;; esac; }
+  interface RemapDb {
+    users?: string;
+    groups?: string;
+    // The name `id -gn` reports for snapotter's primary group. Left empty, the
+    // stub resolves nothing and remap falls back to the user name, as before.
+    primaryGroup?: string;
+  }
+
+  const remap = (holder: string, puid: string, pgid: string, db: RemapDb = {}) => {
+    const users = db.users ?? `snapotter:x:999:999\n${holder}:x:1000:1000`;
+    const groups = db.groups ?? `snapotter:x:999:\n${holder}:x:1000:`;
+    return runLib(`
+DB_USERS="${users}"
+DB_GROUPS="${groups}"
+id() {
+  case "$1" in
+    -u) echo 999 ;;
+    -g) echo 999 ;;
+    -gn) echo "${db.primaryGroup ?? ""}" ;;
+  esac
+}
 getent() {
   case "$1:$2" in
     passwd:) echo "$DB_USERS" ;;
@@ -220,10 +242,16 @@ delgroup() {
   echo "delgroup $1"
 }
 groupdel() { delgroup "$@"; }
-groupmod() { echo "groupmod $*"; }
+# Like the real tool, refuse a group name that is not in the database.
+groupmod() {
+  _name=$(echo "$DB_GROUPS" | awk -F: -v n="$3" '$1 == n { print $1 }')
+  if [ -z "$_name" ]; then echo "groupmod: group $3 does not exist" >&2; return 6; fi
+  echo "groupmod $*"
+}
 usermod() { echo "usermod $*"; }
 remap_user_ids snapotter ${puid} ${pgid}
 `);
+  };
 
   it.each(["ubuntu", "node"])(
     "evicts the %s account before its group so PGID=1000 can be taken",
@@ -251,5 +279,55 @@ remap_user_ids snapotter ${puid} ${pgid}
     const { status, stdout, stderr } = remap("ubuntu", "999", "999");
     expect(status, stderr).toBe(0);
     expect(stdout).toBe("");
+  });
+
+  // #5395: an id held by a system account would otherwise have that account
+  // deleted, so a stray PGID=nobody or PUID=www-data changed the image.
+  it("refuses PGID=65534 without deleting nobody or nogroup", () => {
+    const { status, stdout, stderr } = remap("nobody", "999", "65534", {
+      users: "snapotter:x:999:999\nnobody:x:65534:65534",
+      groups: "snapotter:x:999:\nnogroup:x:65534:",
+    });
+    expect(status).not.toBe(0);
+    expect(stdout).toBe("");
+    expect(stderr).toContain("PGID=65534");
+    expect(stderr).toContain("nogroup");
+    expect(stderr).toContain("nobody");
+    expect(stderr.toLowerCase()).toContain("system");
+  });
+
+  it("refuses PUID=33 without deleting www-data", () => {
+    const { status, stdout, stderr } = remap("www-data", "33", "999", {
+      users: "snapotter:x:999:999\nwww-data:x:33:33",
+      groups: "snapotter:x:999:\nwww-data:x:33:",
+    });
+    expect(status).not.toBe(0);
+    expect(stdout).toBe("");
+    expect(stderr).toContain("PUID=33");
+    expect(stderr).toContain("www-data");
+    expect(stderr.toLowerCase()).toContain("system");
+  });
+
+  it("refuses before evicting when only the other id is a system id", () => {
+    const { status, stdout } = remap("nobody", "501", "65534", {
+      users: "snapotter:x:999:999\nnobody:x:65534:65534",
+      groups: "snapotter:x:999:\nnogroup:x:65534:",
+    });
+    expect(status).not.toBe(0);
+    expect(stdout).toBe("");
+  });
+
+  it("renames the user's actual primary group when it is not named after the user", () => {
+    const { status, stdout, stderr } = remap("ubuntu", "999", "1000", {
+      users: "snapotter:x:999:999\nubuntu:x:1000:1000",
+      groups: "snapgrp:x:999:\nubuntu:x:1000:",
+      primaryGroup: "snapgrp",
+    });
+    expect(status, stderr).toBe(0);
+    expect(stdout.trim().split("\n")).toEqual([
+      "deluser ubuntu",
+      "delgroup ubuntu",
+      "groupmod -g 1000 snapgrp",
+    ]);
   });
 });
