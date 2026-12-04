@@ -1,7 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
-import { extractPdfText, getOcrRuntimeCapability } from "@snapotter/ai";
-import { getOptionalBundleForTool, TOOL_OPTIONAL_BUNDLE_MAP } from "@snapotter/shared";
+import { extractPdfText, getOcrRuntimeCapability, parsePdfPageSpec } from "@snapotter/ai";
+import { qpdfAvailable, qpdfPageCount } from "@snapotter/doc-engine";
+import {
+  getOptionalBundleForTool,
+  isToolInputError,
+  TOOL_OPTIONAL_BUNDLE_MAP,
+} from "@snapotter/shared";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { env } from "../../config.js";
@@ -259,6 +264,25 @@ export function registerOcrPdf(app: FastifyInstance) {
             signal: disconnect.signal,
             log: request.log,
           });
+          // Resolve the page selection against the real page count before
+          // queueing so an over-limit request is a 400 instead of a 202 that
+          // fails in the worker. The worker keeps the same guard as a backstop.
+          if (qpdfAvailable()) {
+            try {
+              const totalPages = await qpdfPageCount(validationPath, {
+                signal: disconnect.signal,
+              });
+              parsePdfPageSpec(settings.pages, totalPages);
+            } catch (err) {
+              if (isToolInputError(err)) throw err;
+              disconnect.signal.throwIfAborted();
+              if (err instanceof Error && err.name === "AbortError") throw err;
+              request.log.warn(
+                { err, toolId },
+                "PDF OCR page-count probe failed; leaving the selection cap to the worker",
+              );
+            }
+          }
         });
       } catch (err) {
         if (disconnect.clientGone()) {
@@ -272,6 +296,13 @@ export function registerOcrPdf(app: FastifyInstance) {
           return;
         }
         await discardUpload(uploadedInputKey);
+        if (isToolInputError(err)) {
+          const code = (err as { code?: string }).code;
+          return reply.status(400).send({
+            error: err.message,
+            ...(code && { code }),
+          });
+        }
         if (err instanceof InputValidationError) {
           reportEngineUnavailable(err, toolId, request.log);
           return reply.status(err.statusCode).send({

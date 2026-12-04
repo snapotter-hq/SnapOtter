@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => ({
   hasPersistedJobRow: vi.fn(),
   insertToolJobAlias: vi.fn(),
   putObjectStream: vi.fn(),
+  qpdfPageCount: vi.fn(),
   receiveUpload: vi.fn(),
   requestCancel: vi.fn(),
   validatePdfPath: vi.fn(),
@@ -29,6 +30,17 @@ vi.mock("@snapotter/ai", async (importOriginal) => {
     ...actual,
     extractPdfText: mocks.extractPdfText,
     getOcrRuntimeCapability: mocks.getOcrRuntimeCapability,
+  };
+});
+
+// The route resolves the page selection against qpdf before queueing; keep the
+// probe in-process so unit tests never spawn a binary on a mocked scratch path.
+vi.mock("@snapotter/doc-engine", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@snapotter/doc-engine")>();
+  return {
+    ...actual,
+    qpdfAvailable: () => true,
+    qpdfPageCount: mocks.qpdfPageCount,
   };
 });
 
@@ -115,6 +127,7 @@ beforeEach(() => {
   mocks.hasPersistedJobRow.mockResolvedValue(false);
   mocks.insertToolJobAlias.mockResolvedValue(true);
   mocks.requestCancel.mockResolvedValue(true);
+  mocks.qpdfPageCount.mockResolvedValue(3);
   mocks.getAuthUser.mockReturnValue({ id: "user-1" });
   mocks.getOcrRuntimeCapability.mockReturnValue({
     available: false,

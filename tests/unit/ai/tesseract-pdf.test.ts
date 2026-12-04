@@ -129,6 +129,22 @@ describe("parsePdfPageSpec", () => {
     expect(() => parsePdfPageSpec("all", 51)).toThrow("Too many pages for OCR (max 50)");
   });
 
+  it("reports the resolved selection size in the cap error", () => {
+    expect(() => parsePdfPageSpec("1-51", 100)).toThrow(
+      "Too many pages for OCR (max 50), selection has 51",
+    );
+    expect(() => parsePdfPageSpec("all", 51)).toThrow(
+      "Too many pages for OCR (max 50), selection has 51",
+    );
+    expect(() => parsePdfPageSpec("1-40,20-60", 100)).toThrow(
+      "Too many pages for OCR (max 50), selection has 60",
+    );
+  });
+
+  it("counts overlapping ranges once when checking the cap", () => {
+    expect(parsePdfPageSpec("1-30,20-50,45-50", 60)).toHaveLength(50);
+  });
+
   // The spec is user-typed and only checkable against the real page count, deep
   // in the worker. As plain Errors these landed in Sentry as bug-class events
   // and reached the user as opaque failures (NODE-55). ToolInputError is the
