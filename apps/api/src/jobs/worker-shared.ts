@@ -55,10 +55,10 @@ export function buildLegacyResultPayload(
  * "Check QPDF_PATH" hint the route would have sent (#1403).
  */
 export function validationErrorFields(err: unknown): { code?: string; details?: string } {
-  // A storage fault raised as a SafeError (the workspace cap, a full or
-  // unwritable volume) keeps its code too, so a route reading the row answers
-  // it as the fault it is (#2210).
-  if (isSafeMessageError(err) && hasServerErrorStatus(err)) {
+  // An authored SafeError (the workspace cap, a full volume, a vanished input,
+  // a processing timeout) keeps its code whether its status is 5xx or 4xx, so
+  // a route reading the row answers it as the fault it is (#2210, #5500).
+  if (isSafeMessageError(err) && err.statusCode !== undefined) {
     return typeof err.code === "string" ? { code: err.code } : {};
   }
   // An engine package can't import InputValidationError, so its input faults
@@ -84,6 +84,11 @@ export function failureStatus(err: unknown): { httpStatus?: number } {
     const statusCode = (err as { statusCode?: unknown }).statusCode;
     return { httpStatus: typeof statusCode === "number" ? statusCode : 400 };
   }
+  // An authored SafeError keeps its status, 4xx or 5xx, instead of reading as
+  // a generic 422. The error handler treats the same authored status the same
+  // way (#2210, #5500).
+  if (isSafeMessageError(err) && err.statusCode !== undefined)
+    return { httpStatus: err.statusCode };
   // Any other error that already says it is the server's (a storage fault, a
   // failed write) keeps its status instead of reading as a bad file (#2210).
   if (hasServerErrorStatus(err)) return { httpStatus: err.statusCode };

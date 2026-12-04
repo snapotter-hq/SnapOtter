@@ -1288,6 +1288,8 @@ describe("worker result payload behavior", () => {
         expect.objectContaining({
           status: "failed",
           error: {
+            code: "INPUT_MISSING",
+            httpStatus: 410,
             message: "Input file is no longer available. Upload it again.",
           },
         }),

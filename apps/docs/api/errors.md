@@ -156,6 +156,7 @@ Tools, batch runs, and pipelines that need an optional AI bundle use these codes
 | `IMAGE_TOO_LARGE` | 400 | The image has more pixels than the decoder accepts. | Send a smaller image. |
 | `SVG_TOO_COMPLEX` | 400 | The SVG didn't finish rasterizing within `JOB_TIMEOUT_FAST_S`. Filters on shapes that `<use>` repeats are the usual cause, since each copy repaints the filter. | Simplify the filters or repeated shapes, or ask an administrator to raise the limit. |
 | `RESULT_TOO_LARGE` | 400 | The settings would produce an image larger than the encoder or pixel limit allows. | Use a smaller image or settings that make a smaller result. |
+| `PROCESSING_TIMEOUT` | 422 | An AI tool ran past its processing limit. | Retry with a smaller image, or use lighter settings. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice or pandoc couldn't open the document. It may be damaged, password-protected, or not the format its extension says. | Check the file opens in an office app, then send it again. |
 | `PDF_DAMAGED` | 400 | The PDF engine found broken document structure. | Run the file through Repair PDF, then retry. |
 | `PDF_PASSWORD_PROTECTED` | 400 | The PDF is encrypted and this tool can't open it. | Unlock it with Unlock PDF first. |

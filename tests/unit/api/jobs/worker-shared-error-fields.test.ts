@@ -73,6 +73,29 @@ describe("validationErrorFields", () => {
     expect(validationErrorFields(new SafeError("boom", { kind: "bug", code: "x" }))).toEqual({});
   });
 
+  // #5500: the row is the only carrier of a worker failure, so a SafeError
+  // authored with a 4xx status has to keep the status and code the route
+  // answers with. INPUT_MISSING (410) used to land as a bare message, which the
+  // route turned into a generic 422.
+  it("keeps a 4xx SafeError's code and status", () => {
+    const missing = new SafeError("Input file is no longer available. Upload it again.", {
+      kind: "operational",
+      code: "INPUT_MISSING",
+      statusCode: 410,
+    });
+    expect(validationErrorFields(missing)).toEqual({ code: "INPUT_MISSING" });
+    expect(failureStatus(missing)).toEqual({ httpStatus: 410 });
+  });
+
+  it("keeps a 4xx SafeError's status when it has no code", () => {
+    const timeout = new SafeError("Processing timed out", {
+      kind: "operational",
+      statusCode: 422,
+    });
+    expect(validationErrorFields(timeout)).toEqual({});
+    expect(failureStatus(timeout)).toEqual({ httpStatus: 422 });
+  });
+
   it("adds nothing for a plain error", () => {
     expect(validationErrorFields(new Error("boom"))).toEqual({});
     expect(validationErrorFields("boom")).toEqual({});
