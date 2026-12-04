@@ -27,6 +27,7 @@ import {
   decodeToSharpCompat,
   isDecoderUnavailable,
   needsCliDecode,
+  noteDecoderFallback,
 } from "../lib/format-decoders.js";
 import { decodeHeic } from "../lib/heic-converter.js";
 import { rasterizeSanitizedSvg } from "../lib/image-input-prep.js";
@@ -473,6 +474,7 @@ async function fetchSingleUrl(
               if (fallbackFormat !== "svg") {
                 await sharp(safeBuffer).resize(1).raw().toBuffer();
               }
+              noteDecoderFallback(decodeErr, validation.format, log);
             } catch (rawProbeErr) {
               const probeErr = asDecoderOutOfMemory(rawProbeErr);
               if (probeErr instanceof DecoderOutOfMemoryError) {

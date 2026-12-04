@@ -66,7 +66,7 @@ export const __test_clearFallbackReported = () => fallbackReported.clear();
 export function noteDecoderFallback(
   err: unknown,
   format: string,
-  log: { warn: (obj: object, msg: string) => void },
+  log?: { warn: (obj: object, msg: string) => void },
 ): void {
   if (isDecoderUnavailable(err)) {
     const key = `${format}-fallback`;

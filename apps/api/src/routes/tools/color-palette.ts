@@ -12,6 +12,7 @@ import {
   decodeToSharpCompat,
   isDecoderUnavailable,
   needsCliDecode,
+  noteDecoderFallback,
 } from "../../lib/format-decoders.js";
 import { decodeHeic } from "../../lib/heic-converter.js";
 import { imageSizeLimitError } from "../../lib/image-error.js";
@@ -244,6 +245,7 @@ export function registerColorPalette(app: FastifyInstance) {
           if (fallbackFormat !== "svg") {
             await sharp(fileBuffer).resize(1).raw().toBuffer();
           }
+          noteDecoderFallback(decodeErr, validation.format, request.log);
         } catch (rawProbeErr) {
           const probeErr = asDecoderOutOfMemory(rawProbeErr);
           if (probeErr instanceof DecoderOutOfMemoryError) throw probeErr;

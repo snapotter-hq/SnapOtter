@@ -69,6 +69,7 @@ import {
   decodeToSharpCompat,
   isDecoderUnavailable,
   needsCliDecode,
+  noteDecoderFallback,
 } from "../lib/format-decoders.js";
 import { decodeHeic } from "../lib/heic-converter.js";
 import { formatLimit, multipartFailure } from "../lib/multipart-parts.js";
@@ -605,6 +606,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                     if (fallbackFormat !== "svg") {
                       await sharp(processBuffer).resize(1).raw().toBuffer();
                     }
+                    noteDecoderFallback(decodeErr, validation.format, request.log);
                   } catch (rawProbeErr) {
                     const probeErr = asDecoderOutOfMemory(rawProbeErr);
                     if (probeErr instanceof DecoderOutOfMemoryError) throw probeErr;
@@ -1883,6 +1885,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                       if (fallbackFormat !== "svg") {
                         await sharp(processBuffer).resize(1).raw().toBuffer();
                       }
+                      noteDecoderFallback(decodeErr, fileValidation.format, request.log);
                     } catch (rawProbeErr) {
                       const probeErr = asDecoderOutOfMemory(rawProbeErr);
                       if (probeErr instanceof DecoderOutOfMemoryError) {
