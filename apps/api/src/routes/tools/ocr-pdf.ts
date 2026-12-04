@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
-import { extractPdfText, getOcrRuntimeCapability, parsePdfPageSpec } from "@snapotter/ai";
-import { qpdfAvailable, qpdfPageCount } from "@snapotter/doc-engine";
+import { extractPdfText, getOcrRuntimeCapability } from "@snapotter/ai";
 import {
   getOptionalBundleForTool,
   isToolInputError,
@@ -30,6 +29,7 @@ import {
   ocrUploadErrorStatus,
   resolveOcrEncodedInputLimit,
 } from "../../lib/ocr-limits.js";
+import { assertOcrPdfPageSelection } from "../../lib/ocr-pdf-ingress.js";
 import { withRouteScratch } from "../../lib/route-scratch.js";
 import { hasPersistedJobRow, settleUnenqueuedAlias } from "../../lib/upload-cleanup.js";
 import { receiveUpload } from "../../lib/upload-stream.js";
@@ -267,22 +267,10 @@ export function registerOcrPdf(app: FastifyInstance) {
           // Resolve the page selection against the real page count before
           // queueing so an over-limit request is a 400 instead of a 202 that
           // fails in the worker. The worker keeps the same guard as a backstop.
-          if (qpdfAvailable()) {
-            try {
-              const totalPages = await qpdfPageCount(validationPath, {
-                signal: disconnect.signal,
-              });
-              parsePdfPageSpec(settings.pages, totalPages);
-            } catch (err) {
-              if (isToolInputError(err)) throw err;
-              disconnect.signal.throwIfAborted();
-              if (err instanceof Error && err.name === "AbortError") throw err;
-              request.log.warn(
-                { err, toolId },
-                "PDF OCR page-count probe failed; leaving the selection cap to the worker",
-              );
-            }
-          }
+          await assertOcrPdfPageSelection(validationPath, settings.pages, {
+            signal: disconnect.signal,
+            log: request.log,
+          });
         });
       } catch (err) {
         if (disconnect.clientGone()) {

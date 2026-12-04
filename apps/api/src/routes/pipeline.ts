@@ -89,7 +89,9 @@ import {
   resolveOcrUploadLimits,
 } from "../lib/ocr-limits.js";
 import {
+  assertOcrPdfPageSelection,
   configuredUploadLimit,
+  ocrPdfPagesSetting,
   type SpooledMultipartFile,
   spoolMultipartFile,
   storeValidatedOcrPdf,
@@ -840,6 +842,11 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
           const uploadKey = `uploads/${jobId}/${filename}`;
           if (firstToolId === "ocr-pdf") {
             try {
+              await assertOcrPdfPageSelection(
+                file.path,
+                ocrPdfPagesSetting(parsedSteps[0]?.parsedSettings),
+                { signal: ingressSignal, log: request.log },
+              );
               await storeValidatedOcrPdf(file, uploadKey, {
                 maxBytes: resolveOcrEncodedInputLimit(env.MAX_UPLOAD_SIZE_MB),
                 signal: ingressSignal,
@@ -852,6 +859,10 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                 if (err.details) body.details = err.details;
                 if (err.code) body.code = err.code;
                 return reply.status(err.statusCode).send(body);
+              }
+              if (isToolInputError(err)) {
+                const code = toolInputErrorCode(err);
+                return reply.status(400).send({ error: err.message, ...(code && { code }) });
               }
               if (ocrUploadErrorStatus(err) === 413) {
                 const failure = multipartFailure(err);
@@ -1720,6 +1731,11 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
 
             if (pathBackedOcrPdf) {
               try {
+                await assertOcrPdfPageSelection(
+                  file.path,
+                  ocrPdfPagesSetting(parsedSteps[0]?.parsedSettings),
+                  { signal: ingressSignal, log: request.log },
+                );
                 await storeValidatedOcrPdf(file, uploadKey, {
                   maxBytes: resolveOcrEncodedInputLimit(env.MAX_UPLOAD_SIZE_MB),
                   signal: ingressSignal,
@@ -1740,6 +1756,17 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                     filename: file.filename,
                     error: err.message,
                     ...preFailureFaultFields(err),
+                  });
+                  continue;
+                }
+                if (isToolInputError(err)) {
+                  const code = toolInputErrorCode(err);
+                  preFailures.push({
+                    originalIndex: fi,
+                    filename: file.filename,
+                    error: err.message,
+                    statusCode: 400,
+                    ...(code && { code }),
                   });
                   continue;
                 }
