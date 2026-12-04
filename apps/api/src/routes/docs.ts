@@ -48,7 +48,7 @@ export interface ResponseObject {
 }
 
 export interface SchemaObject {
-  type?: string;
+  type?: string | string[];
   properties?: Record<string, SchemaObject>;
   required?: string[];
   description?: string;
@@ -63,6 +63,11 @@ export interface OpenAPISpec {
 
 export function isPublic(op: PathOperation): boolean {
   return Array.isArray(op.security) && op.security.length === 0;
+}
+
+/** A JSON Schema `type` can be a list (`[integer, "null"]`); join it for prose. */
+function formatSchemaType(type: string | string[] | undefined): string {
+  return Array.isArray(type) ? type.join(" or ") : type || "string";
 }
 
 export function generateLlmsTxt(spec: OpenAPISpec): string {
@@ -206,7 +211,7 @@ export function generateLlmsFullTxt(spec: OpenAPISpec): string {
           for (const [name, prop] of Object.entries(schema.properties)) {
             const required = schema.required?.includes(name) ? " (required)" : "";
             const desc = prop.description ? `: ${prop.description.split("\n")[0]}` : "";
-            lines.push(`- \`${name}\`${required}: ${prop.type || "string"}${desc}`);
+            lines.push(`- \`${name}\`${required}: ${formatSchemaType(prop.type)}${desc}`);
           }
         }
         lines.push("");
