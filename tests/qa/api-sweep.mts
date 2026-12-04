@@ -41,6 +41,7 @@ import {
   type OutputFacts,
   SEMANTIC_ORACLES,
 } from "./lib/oracles.js";
+import { clampStartAxesToDuration, probeMediaDurationS, START_AXIS_KEYS } from "./lib/time-axes.js";
 
 // ── Configuration ─────────────────────────────────────────────────
 
@@ -837,6 +838,21 @@ async function laneFormats(tools: ToolContract[]): Promise<void> {
 }
 
 /**
+ * The settings axes for a tool, with time-offset values pulled inside the real
+ * fixture (#4704). Only axes that name a start offset need the probe; a tool
+ * without one keeps its axes untouched.
+ */
+async function fixtureTimeAxes(tool: ToolContract, fixturePath: string): Promise<PictAxis[]> {
+  if (!tool.axes.some((axis) => START_AXIS_KEYS.has(axis.key))) return tool.axes;
+  const durationS = await probeMediaDurationS(fixturePath);
+  if (durationS === null) {
+    console.warn(`could not probe ${fixturePath}; ${tool.id} time axes are not clamped`);
+    return tool.axes;
+  }
+  return clampStartAxesToDuration(tool.axes, durationS);
+}
+
+/**
  * Differential settings coverage.
  *
  * For each axis, the same input is sent twice with two different values for
@@ -850,9 +866,12 @@ async function laneSettings(tools: ToolContract[]): Promise<void> {
     if (tool.axes.length === 0) continue;
     const ext = canonicalExtFor(tool);
     if (!ext) continue;
-    const base = await canonicalSettingsFor(tool.id, fixtureFor(tool, ext));
+    const fixture = fixtureFor(tool, ext);
+    if (!fixture) continue;
+    const base = await canonicalSettingsFor(tool.id, fixture);
+    const axes = await fixtureTimeAxes(tool, fixture);
 
-    for (const axis of tool.axes) {
+    for (const axis of axes) {
       const values = axis.values.filter((value) => value !== undefined).slice(0, 2);
       if (values.length < 2) continue;
       jobs.push(async () => {
@@ -925,7 +944,7 @@ async function laneSettings(tools: ToolContract[]): Promise<void> {
 
     // Pairwise covering array over the whole schema: every case must either
     // succeed with a decodable artifact or be refused through the typed error.
-    const cases = pairwise(tool.axes).slice(0, PAIRWISE_CAP);
+    const cases = pairwise(axes).slice(0, PAIRWISE_CAP);
     for (const [index, combo] of cases.entries()) {
       const settings = { ...base, ...combo };
       for (const key of Object.keys(settings)) {
