@@ -226,12 +226,22 @@ if magic[:4] != b'\\x89PNG':
 }
 
 smoke_face_detection() {
-  local input="/fixtures/image/valid/sample-photo.jpg"
+  local input="/fixtures/image/valid/multi-face.webp"
   [[ -f "$input" ]] || fail "Fixture missing: $input" 3
-  local output="/tmp/verify-smoke-faces.png"
-  timeout 300 "${PYTHON}" "${AI_SCRIPTS}/detect_faces.py" "${input}" "${output}" 2>/dev/null || true
+  local output="/tmp/verify-smoke-faces.png" result
+  result="$(timeout 300 "${PYTHON}" "${AI_SCRIPTS}/detect_faces.py" "${input}" "${output}" 2>/dev/null)" || result=""
   [[ -f "${output}" ]] || fail "detect_faces output missing" 3
-  pass "detect_faces produced output"
+  # An output file alone proves only that the script saved something. Read the
+  # JSON face count so a bundle whose model loads but detects nothing fails.
+  echo "${result}" | run_python -c "
+import json, sys
+data = json.load(sys.stdin)
+if not data.get('success') or data.get('facesDetected', 0) < 1:
+    print(f'detect_faces found no face: {data}', file=sys.stderr)
+    sys.exit(1)
+print(f'  detect_faces: facesDetected={data[\"facesDetected\"]}')
+" || fail "detect_faces smoke test assertion failed" 3
+  pass "detect_faces found a face and produced output"
 }
 
 smoke_object_eraser_colorize() {
