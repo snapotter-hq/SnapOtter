@@ -39,8 +39,14 @@ afterAll(() => {
 
 // Sources the lib, runs `snippet`, and returns its exit code + captured output
 // without throwing on non-zero exit.
-function runLib(snippet: string): { status: number; stdout: string; stderr: string } {
-  const res = spawnSync("/bin/sh", ["-c", `. "${LIB}"\n${snippet}`], { encoding: "utf-8" });
+function runLib(
+  snippet: string,
+  env: Record<string, string> = {},
+): { status: number; stdout: string; stderr: string } {
+  const res = spawnSync("/bin/sh", ["-c", `. "${LIB}"\n${snippet}`], {
+    encoding: "utf-8",
+    env: { ...process.env, ...env },
+  });
   return { status: res.status ?? 1, stdout: res.stdout ?? "", stderr: res.stderr ?? "" };
 }
 
@@ -70,6 +76,26 @@ describe("entrypoint-lib.sh ensure_writable", () => {
     expect(stderr).toContain(readonly);
     expect(stderr.toLowerCase()).toContain("not writable");
     expect(stderr).toContain("chown");
+  });
+});
+
+describe("entrypoint-lib.sh print_security_warnings", () => {
+  const ADMIN_WARNING =
+    'DEFAULT_PASSWORD is "admin": the first admin account is seeded with it. Change it after first login.';
+
+  it("names the env var instead of claiming the account still uses the default", () => {
+    const { status, stderr } = runLib("print_security_warnings", { DEFAULT_PASSWORD: "admin" });
+    expect(status).toBe(0);
+    expect(stderr).toContain(ADMIN_WARNING);
+    // The entrypoint never reads the account, so it cannot know the password
+    // was changed. The old sentence claimed it did.
+    expect(stderr).not.toContain('Default admin password is still "admin"');
+  });
+
+  it("does not warn about the admin password for any other DEFAULT_PASSWORD", () => {
+    const { status, stderr } = runLib("print_security_warnings", { DEFAULT_PASSWORD: "s3cret" });
+    expect(status).toBe(0);
+    expect(stderr).not.toContain(ADMIN_WARNING);
   });
 });
 
