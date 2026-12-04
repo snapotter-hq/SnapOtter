@@ -13,6 +13,7 @@ import { isRawExtension, validateImageBuffer } from "../../lib/file-validation.j
 import { sanitizeFilename } from "../../lib/filename.js";
 import {
   asDecoderOutOfMemory,
+  cliDecodeFailureDetails,
   DecoderOutOfMemoryError,
   decodeToSharpCompat,
   isDecoderUnavailable,
@@ -128,8 +129,9 @@ export function registerInfo(app: FastifyInstance) {
             if (isDecoderUnavailable(decodeErr)) throw decodeErr;
             // The Sharp probe is the weaker signal: it only says Sharp can't read
             // the bytes, while the decoder's error says why the format failed.
+            // The 422 details carry both so the fallback attempt is visible.
             request.log?.warn({ err: decodeErr, toolId: "info" }, "Decode failed");
-            throw decodeErr;
+            throw new Error(cliDecodeFailureDetails(decodeErr, rawProbeErr), { cause: decodeErr });
           }
         }
       } else {

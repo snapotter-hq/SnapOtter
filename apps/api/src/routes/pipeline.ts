@@ -65,6 +65,7 @@ import { getFirstMissingBundleForTool } from "../lib/feature-status.js";
 import { validateImageBuffer } from "../lib/file-validation.js";
 import {
   asDecoderOutOfMemory,
+  cliDecodeFailureDetails,
   DecoderOutOfMemoryError,
   decodeToSharpCompat,
   isDecoderUnavailable,
@@ -618,9 +619,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                     request.log.warn({ err: decodeErr, toolId: "pipeline" }, "Decode failed");
                     return reply.status(422).send({
                       error: `Failed to decode ${validation.format} file`,
-                      details: stripInternalPaths(
-                        decodeErr instanceof Error ? decodeErr.message : String(decodeErr),
-                      ),
+                      details: cliDecodeFailureDetails(decodeErr, rawProbeErr),
                     });
                   }
                 }

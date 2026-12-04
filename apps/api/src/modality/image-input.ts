@@ -12,6 +12,7 @@ import { stripInternalPaths } from "../lib/errors.js";
 import { validateImageBuffer } from "../lib/file-validation.js";
 import {
   asDecoderOutOfMemory,
+  cliDecodeFailureDetails,
   DecoderOutOfMemoryError,
   decodeAnyFormat,
   decodeToSharpCompat,
@@ -163,7 +164,7 @@ export class ImageInputHandler implements InputHandler {
           throw new InputValidationError(
             `Failed to decode ${validation.format.toUpperCase()} file`,
             422,
-            stripInternalPaths(decodeErr instanceof Error ? decodeErr.message : String(decodeErr)),
+            cliDecodeFailureDetails(decodeErr, err),
           );
         }
       }

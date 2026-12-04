@@ -4617,7 +4617,8 @@ describe("POST /api/v1/pipeline/execute upload faults (#1642, #2860)", () => {
         expect(badFileReply.statusCode).toBe(422);
         expect(badFileReply.payload).toEqual({
           error: "Failed to decode raw file",
-          details: "dcraw failed at [internal]",
+          details:
+            "CLI decoder failed: dcraw failed at [internal] Fallback also failed: Input buffer contains unsupported image format",
         });
         expect(putObjectMock).not.toHaveBeenCalled();
         expect(insertValuesMock).not.toHaveBeenCalled();
@@ -4660,7 +4661,8 @@ describe("POST /api/v1/pipeline/execute upload faults (#1642, #2860)", () => {
         expect(stringErrReply.statusCode).toBe(422);
         expect(stringErrReply.payload).toEqual({
           error: "Failed to decode raw file",
-          details: "dcraw string error at [internal]",
+          details:
+            "CLI decoder failed: dcraw string error at [internal] Fallback also failed: Input buffer contains unsupported image format",
         });
         expect(putObjectMock).not.toHaveBeenCalled();
         expect(insertValuesMock).not.toHaveBeenCalled();

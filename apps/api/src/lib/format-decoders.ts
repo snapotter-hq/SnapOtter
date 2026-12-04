@@ -14,6 +14,7 @@ import {
 } from "@snapotter/shared";
 import sharp from "sharp";
 import { isBinarySpawnFailure } from "./binary-overrides.js";
+import { friendlyError } from "./errors.js";
 import { isRawExtension } from "./file-validation.js";
 import { logger } from "./logger.js";
 import { normalizeOperationalWriteError } from "./object-storage.js";
@@ -75,6 +76,30 @@ export function noteDecoderFallback(
       fallbackReported.add(key);
     }
   }
+}
+
+const MAX_CAUSE_MESSAGE = 240;
+
+function decodeCauseMessage(err: unknown): string {
+  const message = err instanceof Error ? err.message : err == null ? "" : String(err);
+  const cleaned = friendlyError(message).replace(/\s+/g, " ").trim();
+  if (cleaned.length <= MAX_CAUSE_MESSAGE) return cleaned;
+  return `${cleaned.slice(0, MAX_CAUSE_MESSAGE).trimEnd()}...`;
+}
+
+/**
+ * The user-facing `details` for a CLI-decoded format whose decoder and Sharp
+ * fallback both failed (#4072). Both causes matter: the decoder's error says
+ * why the format failed, and the probe's says why reading it directly did not
+ * work. Without the second, a 422 hides that a fallback was even attempted.
+ * Each cause is path-scrubbed and bounded so raw stderr and stack traces never
+ * reach the client.
+ */
+export function cliDecodeFailureDetails(decodeErr: unknown, probeErr?: unknown): string {
+  const decoder = decodeCauseMessage(decodeErr) || "unknown error";
+  const details = `CLI decoder failed: ${decoder}`;
+  const fallback = decodeCauseMessage(probeErr);
+  return fallback ? `${details} Fallback also failed: ${fallback}` : details;
 }
 
 /**
