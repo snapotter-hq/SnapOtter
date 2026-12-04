@@ -186,7 +186,11 @@ const envSchema = z
     MAX_SUBTITLE_SIZE_MB: z.coerce.number().min(0).default(1),
     // Longest value edit-metadata writes into one tag, in characters. 0 = unlimited.
     MAX_METADATA_TAG_LENGTH: z.coerce.number().int().min(0).default(10_000),
-    MAX_SPLIT_GRID: z.coerce.number().default(100),
+    // Each axis of the split grid; 0 lifts the cap (the tile-product limit
+    // still bounds one request).
+    MAX_SPLIT_GRID: z.coerce.number().int().min(0).default(100),
+    // Largest watermark image the Watermark Image tool accepts, in KB; 0 = no limit.
+    MAX_LOGO_SIZE_KB: z.coerce.number().int().min(0).default(2048),
     MAX_STORAGE_PER_USER_MB: z.coerce.number().default(5000),
     MAX_WORKSPACE_SIZE_GB: z.coerce.number().default(10),
     // Max single-file AI jobs one user may have queued/processing at once. The

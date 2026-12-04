@@ -4,6 +4,7 @@ import { hasServerErrorStatus, isToolInputError, toolInputErrorCode } from "@sna
 import type { FastifyInstance } from "fastify";
 import sharp from "sharp";
 import { z } from "zod";
+import { env } from "../../config.js";
 import { runPerFrame } from "../../lib/animated-image.js";
 import { sendInputValidationError } from "../../lib/engine-unavailable.js";
 import { formatZodErrors, stripInternalPaths } from "../../lib/errors.js";
@@ -80,6 +81,14 @@ export function registerWatermarkImage(app: FastifyInstance) {
     // If no watermark uploaded, just return the image
     if (!watermarkBuffer || watermarkBuffer.length === 0) {
       return reply.status(400).send({ error: "No watermark image provided" });
+    }
+
+    const logoLimitKb = env.MAX_LOGO_SIZE_KB;
+    if (logoLimitKb > 0 && watermarkBuffer.length > logoLimitKb * 1024) {
+      const sizeKb = Math.ceil(watermarkBuffer.length / 1024);
+      return reply.status(400).send({
+        error: `Watermark image is ${sizeKb} KB, over the ${logoLimitKb} KB limit (MAX_LOGO_SIZE_KB)`,
+      });
     }
 
     try {

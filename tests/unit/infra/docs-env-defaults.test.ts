@@ -113,9 +113,9 @@ const PYTHON_SRC = globSync("packages/ai/python/**/*.py", {
   .join("\n");
 
 /**
- * Declared is not the same as wired. MAX_SPLIT_GRID sat in the schema and in the
- * docs for releases while the split tool used a hardcoded 100, so a reader could
- * set it and nothing happened.
+ * Declared is not the same as wired. MAX_SPLIT_GRID once sat in the schema and
+ * in the docs for releases while the split tool used a hardcoded 100, so a
+ * reader could set it and nothing happened.
  */
 function isRead(name: string): boolean {
   // doc-engine reads its binary overrides through resolveBin("QPDF_PATH", ...).
@@ -325,7 +325,6 @@ const OFF_THE_REFERENCE_PAGES = new Map([
   ["INSTALL_MAX_MS", "AI bundle installer watchdog"],
   ["GDPR_EXPORT_TIMEOUT_MS", "internal deadline for the data export job"],
   ["SNAPOTTER_INSTANCE_ID", "for provisioning tools, set before first boot"],
-  ["MAX_SPLIT_GRID", "nothing reads it; see the isRead note above"],
 ]);
 
 describe("schema coverage", () => {
