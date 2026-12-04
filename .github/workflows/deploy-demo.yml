@@ -21,6 +21,7 @@ on:
       - "tests/playwright-run.ts"
       - "tests/unit/infra/demo-theme.test.ts"
       - "tests/unit/infra/demo-mock-api.test.ts"
+      - "tests/unit/infra/demo-chunk-reload.test.ts"
       - "tests/unit/infra/deploy-demo-workflow.test.ts"
       - ".github/workflows/deploy-demo.yml"
   # Demo-only on PRs: web and shared changes reach the demo through the push
@@ -32,6 +33,7 @@ on:
       - "tests/e2e-demo/**"
       - "tests/unit/infra/demo-theme.test.ts"
       - "tests/unit/infra/demo-mock-api.test.ts"
+      - "tests/unit/infra/demo-chunk-reload.test.ts"
       - "tests/unit/infra/deploy-demo-workflow.test.ts"
       - ".github/workflows/deploy-demo.yml"
   workflow_dispatch:
@@ -58,7 +60,7 @@ jobs:
       - uses: ./.github/actions/setup
 
       - name: Run focused demo unit tests
-        run: pnpm vitest run --config vitest.config.ts tests/unit/infra/demo-theme.test.ts tests/unit/infra/deploy-demo-workflow.test.ts tests/unit/infra/demo-mock-api.test.ts
+        run: pnpm vitest run --config vitest.config.ts tests/unit/infra/demo-theme.test.ts tests/unit/infra/deploy-demo-workflow.test.ts tests/unit/infra/demo-mock-api.test.ts tests/unit/infra/demo-chunk-reload.test.ts
 
       - name: Typecheck Demo
         run: pnpm --filter @snapotter/demo exec tsc --noEmit
