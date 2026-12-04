@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import os from "node:os";
 import {
   APP_VERSION,
+  gpuDisabledByEnv,
   type InstanceStartedProperties,
   nvidiaDeviceVisible,
 } from "@snapotter/shared";
@@ -14,15 +15,15 @@ import { deployMode } from "./deploy-mode.js";
 //
 // GPU presence is a filesystem check (device nodes, or /dev/dxg plus an NVIDIA
 // driver file under WSL2; see packages/shared/src/gpu-devices.ts), so it needs
-// no nvidia-smi spawn or AI dispatcher. This is deliberately independent of
-// packages/ai's isGpuAvailable(), which only reflects hardware in use by an
-// already-started dispatcher.
+// no nvidia-smi spawn or AI dispatcher. The SNAPOTTER_GPU and
+// CUDA_VISIBLE_DEVICES overrides are honored so the reported value matches
+// what the dispatcher will actually use.
 export function gatherSystemProperties(): InstanceStartedProperties {
   return {
     arch: process.arch === "arm64" ? "arm64" : "amd64",
     os_platform: os.platform(),
     deploy_mode: deployMode(),
-    gpu_present: nvidiaDeviceVisible(existsSync),
+    gpu_present: !gpuDisabledByEnv(process.env) && nvidiaDeviceVisible(existsSync),
     app_version: APP_VERSION,
   };
 }

@@ -99,6 +99,23 @@ describe("buildMinimalEnv - env passthrough", () => {
     expect(env?.SNAPOTTER_GPU).toBe("1");
   });
 
+  it.each(["0", "false", "no", " 0 ", "FALSE "])(
+    "canonicalizes SNAPOTTER_GPU=%j to 0 for Python (#4501)",
+    async (value) => {
+      process.env.SNAPOTTER_GPU = value;
+
+      const mock = createMockProcess();
+      vi.mocked(spawn).mockReturnValue(mock.process);
+
+      const promise = runPythonWithProgress("test.py", []);
+      mock.stdout.emit("data", Buffer.from('{"ok": true}\n'));
+      mock.emitEvent("close", 0, null);
+      await promise;
+
+      expect(getSpawnEnv()?.SNAPOTTER_GPU).toBe("0");
+    },
+  );
+
   it("passes MODELS_PATH to Python subprocess", async () => {
     process.env.MODELS_PATH = "/data/ai/models";
 
@@ -586,5 +603,56 @@ print("WHEEL_CUDA_4924_OK")
     );
     expect(res.status, res.stderr).toBe(0);
     expect(res.stdout).toContain("WHEEL_CUDA_4924_OK");
+  });
+});
+
+describe.skipIf(!hasPython)("GPU env override parse (#4501)", () => {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const pyDir = resolve(here, "../../../packages/ai/python");
+
+  it("turns the GPU off for the same SNAPOTTER_GPU and CUDA_VISIBLE_DEVICES values as Node", () => {
+    const script = `
+import os, sys
+sys.path.insert(0, ${JSON.stringify(pyDir)})
+import gpu, session_cache
+
+# Make the enabled case unambiguous without depending on a real GPU.
+session_cache._total_vram_bytes = lambda: 8 * 1024**3
+
+def check(disabled, gpu_val=None, visible=None):
+    for key in ("SNAPOTTER_GPU", "CUDA_VISIBLE_DEVICES"):
+        os.environ.pop(key, None)
+    if gpu_val is not None:
+        os.environ["SNAPOTTER_GPU"] = gpu_val
+    if visible is not None:
+        os.environ["CUDA_VISIBLE_DEVICES"] = visible
+    got = gpu.gpu_disabled_by_env()
+    assert got is disabled, (gpu_val, visible, got, disabled)
+    session_cache._auto_budget_cache = None
+    budget = session_cache._auto_budget()
+    assert (budget == 0) is disabled, (gpu_val, visible, budget)
+
+for value in ("0", "false", "no", " 0 ", "0 ", " FALSE ", " No "):
+    check(True, gpu_val=value)
+for value in ("", " ", "-1", "none", " NONE "):
+    check(True, visible=value)
+for value in ("1", "true", "yes", "", "  "):
+    check(False, gpu_val=value)
+for value in ("0", "0,1", "GPU-4d3c", " 2 "):
+    check(False, visible=value)
+check(False)
+
+print("ENV_OVERRIDE_4501_OK")
+`;
+    const env: NodeJS.ProcessEnv = { ...process.env };
+    delete env.SNAPOTTER_GPU;
+    delete env.CUDA_VISIBLE_DEVICES;
+    const res = spawnSync(pythonBin as string, ["-c", script], {
+      encoding: "utf8",
+      timeout: 15_000,
+      env,
+    });
+    expect(res.status, res.stderr).toBe(0);
+    expect(res.stdout).toContain("ENV_OVERRIDE_4501_OK");
   });
 });

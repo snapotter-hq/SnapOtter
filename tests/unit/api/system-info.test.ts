@@ -20,6 +20,8 @@ describe("gatherSystemProperties", () => {
     Object.defineProperty(process, "arch", { value: origArch, configurable: true });
     mockExistsSync.mockReset();
     mockDeployMode.mockReset();
+    delete process.env.SNAPOTTER_GPU;
+    delete process.env.CUDA_VISIBLE_DEVICES;
   });
 
   it("reports arm64 for an arm64 process", () => {
@@ -56,6 +58,26 @@ describe("gatherSystemProperties", () => {
     mockDeployMode.mockReturnValue("external");
     expect(gatherSystemProperties().gpu_present).toBe(true);
   });
+
+  it.each(["0", "false", "no", " FALSE ", " 0 "])(
+    "reports gpu_present false when /dev/nvidia0 exists but SNAPOTTER_GPU=%j (#4501)",
+    (value) => {
+      mockExistsSync.mockImplementation((p: string) => p === "/dev/nvidia0");
+      mockDeployMode.mockReturnValue("external");
+      process.env.SNAPOTTER_GPU = value;
+      expect(gatherSystemProperties().gpu_present).toBe(false);
+    },
+  );
+
+  it.each(["", "-1", "none", " NONE "])(
+    "reports gpu_present false when /dev/nvidia0 exists but CUDA_VISIBLE_DEVICES=%j (#4501)",
+    (value) => {
+      mockExistsSync.mockImplementation((p: string) => p === "/dev/nvidia0");
+      mockDeployMode.mockReturnValue("external");
+      process.env.CUDA_VISIBLE_DEVICES = value;
+      expect(gatherSystemProperties().gpu_present).toBe(false);
+    },
+  );
 
   it("carries the app version so release adoption is measurable", () => {
     mockDeployMode.mockReturnValue("embedded");
