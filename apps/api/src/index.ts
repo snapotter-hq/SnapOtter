@@ -37,6 +37,7 @@ import { routeAiLogsToPino } from "./lib/ai-log-sink.js";
 import { initAnalytics, shutdownAnalytics } from "./lib/analytics.js";
 import { stripBasePath } from "./lib/base-path.js";
 import { shouldRunStartupCleanup } from "./lib/cleanup.js";
+import { ensureCookieSecret } from "./lib/cookie-secret.js";
 import { buildCsp } from "./lib/csp.js";
 import { isEnterpriseFeatureEnabled } from "./lib/enterprise-feature.js";
 import { resolveWorkerThreads, warnIfExternalUrlCanonicalized } from "./lib/env.js";
@@ -261,17 +262,7 @@ await setSentryInstanceTag(await ensureInstanceId(env.SNAPOTTER_INSTANCE_ID));
 await ensureDefaultSettings();
 
 if (!env.COOKIE_SECRET) {
-  const [existing] = await db
-    .select()
-    .from(schema.settings)
-    .where(eq(schema.settings.key, "cookie_secret"));
-  if (existing) {
-    (env as Record<string, unknown>).COOKIE_SECRET = existing.value;
-  } else {
-    const generated = randomUUID() + randomUUID();
-    await db.insert(schema.settings).values({ key: "cookie_secret", value: generated });
-    (env as Record<string, unknown>).COOKIE_SECRET = generated;
-  }
+  (env as Record<string, unknown>).COOKIE_SECRET = await ensureCookieSecret();
 }
 
 await initAnalytics();
