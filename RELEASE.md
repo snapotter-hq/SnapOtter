@@ -66,7 +66,7 @@ If `RELEASE_TOKEN` is missing, the workflow falls back to the default token, the
    ```
 
    The first command installs any missing feature bundle through the admin install route (several GB on the first run). The optional Accurate OCR runtime installs only when the API is told it's the official container and trusts the release key, so also export `SNAPOTTER_OFFICIAL_CONTAINER=1` and the repo variables `OCR_RUNTIME_INDEX_KEY_ID` and `OCR_RUNTIME_INDEX_PUBLIC_KEY_PEM_B64` (a public key). In the second, a tool whose bundle is missing fails by name instead of skipping. Maintainers run both on the GPU box through the fleet tooling.
-2. Optional: to override the auto-generated release notes, add a `.release-notes.md` on `main`. If present, it replaces the GitHub release body and seeds the docs changelog.
+2. Optional: to override the auto-generated release notes, add a `.release-notes.md` on `main`. If present, it replaces the GitHub release body and seeds the docs changelog. The generated changelog section is English only, so a custom-notes release also needs the translation handoff in [Translate the docs changelog](#translate-the-docs-changelog). `sync-version.sh` stops the run when the localized changelogs are stale, so nothing is tagged until that handoff is done.
 3. Dispatch the workflow:
    ```bash
    gh workflow run release.yml --repo snapotter-hq/SnapOtter
@@ -112,7 +112,24 @@ To abort, **Reject** the deployment instead. The version tag and the GitHub rele
       gh attestation verify oci://ghcr.io/snapotter-hq/snapotter:X.Y.Z --repo snapotter-hq/SnapOtter
       ```
 - [ ] A `[GitHub]` release post appears in Discord `#announcements` within about a minute of the release going public.
+- [ ] If the release shipped custom notes, translate the new docs changelog section in every locale, as described in [Translate the docs changelog](#translate-the-docs-changelog).
 - [ ] Update the release banner and tag table in `DOCKERHUB.md` and open a PR. The Docker Hub description syncs from it through its own workflow once merged. Do this after the tags are live, not before, because the banner says what `latest` points at.
+
+## Translate the docs changelog
+
+Required whenever `.release-notes.md` supplied custom notes. `scripts/sync-version.sh` archives those notes and calls `manage-release-notes.mjs sync-docs`, which inserts the new section into `apps/docs/changelog.md` only. Each localized `apps/docs/<locale>/changelog.md` keeps its old `i18n_source_hash`, so `pnpm i18n:check --surface=docs` fails until the section is translated. These days the release run stops at `sync-version.sh` with the same instruction, but an older release may have landed stale, and this is still the step that clears it.
+
+When `sync-version.sh` stops the release, run the handoff on that commit, commit the new English section together with the translated changelogs, and dispatch the release again. Until that commit lands, no tag is created. Run the docs translation handoff for the new prose:
+
+```bash
+pnpm i18n:translate --export --surface=docs
+# Translate .i18n-batches/docs.<locale>.pending.json into
+# .i18n-batches/docs.<locale>.done.json, keeping every mask token.
+pnpm i18n:translate --import --surface=docs
+pnpm i18n:check --surface=api,docs
+```
+
+The release is not finished until that check is clean and the translated changelogs are committed. Do not restamp the changelog hashes or re-run the version sync to silence it: the new section is English prose, and restamping would record untranslated English as a finished translation, which is worse than leaving it stale.
 
 ## Notes
 
