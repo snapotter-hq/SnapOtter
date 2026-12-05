@@ -1,8 +1,8 @@
 ---
 description: "Tất cả biến môi trường của SnapOtter cùng giá trị mặc định. Cấu hình xác thực, lưu trữ, mô hình AI, analytics và nhiều hơn nữa."
-i18n_source_hash: 5181217f324e
+i18n_source_hash: 1d1df91b5786
 i18n_provenance: machine
-i18n_output_hash: 7b5d28910457
+i18n_output_hash: af45757613ae
 i18n_hash_version: 2
 ---
 
@@ -99,6 +99,7 @@ Lưu ý về telemetry: chế độ nhúng thừa hưởng mặc định analyti
 |---|---|---|
 | `MAX_UPLOAD_SIZE_MB` | `0` (không giới hạn) | Dung lượng tệp tối đa cho mỗi lần tải lên, tính bằng megabyte. Đặt là 0 để không giới hạn. Image được phát hành đi kèm `0`; bản build từ mã nguồn bắt đầu ở 100. |
 | `MAX_BATCH_SIZE` | `0` (không giới hạn) | Số tệp tối đa trong một yêu cầu batch. Đặt là 0 để không giới hạn. Image được phát hành đi kèm `0`; bản build từ mã nguồn bắt đầu ở 100. |
+| `MAX_URLS_PER_REQUEST` | `50` | Số URL tối đa mà một yêu cầu nhập từ URL (`/api/v1/fetch-urls`) có thể tải. Yêu cầu vượt quá sẽ nhận `400` nêu rõ giới hạn. Đặt là 0 để không giới hạn. |
 | `CONCURRENT_JOBS` | `0` (tự động) | Số công việc batch chạy song song. Đặt là 0 để tự phát hiện dựa trên số lõi CPU khả dụng. |
 | `MAX_MEGAPIXELS` | `0` (không có giới hạn của ứng dụng) | Độ phân giải hình ảnh tối đa được phép tính bằng megapixel. Đặt là 0 để bỏ giới hạn riêng của SnapOtter. Bộ giải mã ảnh vẫn từ chối mọi ảnh trên khoảng 268 MP (16383 x 16383 pixel), nên giá trị trên 268 không có thêm tác dụng. |
 | `MAX_CPU_UPSCALE_MP` | `4` | Đầu vào lớn nhất, tính bằng megapixel, mà tính năng phóng to bằng AI nhận trên máy chủ không có GPU. Đầu ra sau khi phóng to cũng bị giới hạn ở 16 lần giá trị này (mặc định là 64 MP), nên hệ số phóng đại cao sẽ hạ giới hạn đầu vào thấp hơn nữa. Ảnh lớn hơn sẽ được thu nhỏ cho vừa trước khi phóng to; nếu việc đó khiến kết quả không lớn hơn ảnh gốc, yêu cầu sẽ bị từ chối. Lanczos bỏ qua giới hạn đầu vào nhưng không bỏ qua giới hạn đầu ra. Đặt là 0 để không giới hạn, việc này cần rất nhiều RAM: RealESRGAN luôn tạo một bộ đệm 4x bên trong. |

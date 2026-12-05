@@ -1,8 +1,8 @@
 ---
 description: "Todas as variáveis de ambiente do SnapOtter com seus valores padrão. Configure autenticação, armazenamento, modelos de IA, análises e mais."
-i18n_source_hash: 5181217f324e
+i18n_source_hash: 1d1df91b5786
 i18n_provenance: machine
-i18n_output_hash: 615ced3bf6a7
+i18n_output_hash: 6e4f3c388221
 i18n_hash_version: 2
 ---
 
@@ -99,6 +99,7 @@ Nota sobre telemetria: o modo embutido herda o padrão de análises da imagem co
 |---|---|---|
 | `MAX_UPLOAD_SIZE_MB` | `0` (ilimitado) | Tamanho máximo de arquivo por upload, em megabytes. Defina como 0 para ilimitado. A imagem publicada vem com `0`; uma compilação a partir do código-fonte começa em 100. |
 | `MAX_BATCH_SIZE` | `0` (ilimitado) | Número máximo de arquivos em uma única requisição em lote. Defina como 0 para ilimitado. A imagem publicada vem com `0`; uma compilação a partir do código-fonte começa em 100. |
+| `MAX_URLS_PER_REQUEST` | `50` | Número máximo de URLs que uma única requisição de importação por URL (`/api/v1/fetch-urls`) pode buscar. Uma requisição acima disso recebe um `400` que informa o limite. Defina como 0 para ilimitado. |
 | `CONCURRENT_JOBS` | `0` (auto) | Número de jobs em lote executados em paralelo. Defina como 0 para detectar automaticamente com base nos núcleos de CPU disponíveis. |
 | `MAX_MEGAPIXELS` | `0` (sem limite do app) | Resolução máxima de imagem permitida, em megapixels. Defina como 0 para remover o limite do próprio SnapOtter. O decodificador de imagens ainda recusa qualquer coisa acima de cerca de 268 MP (16383 x 16383 pixels), então um valor acima de 268 não tem efeito adicional. |
 | `MAX_CPU_UPSCALE_MP` | `4` | Maior entrada, em megapixels, que a ampliação com IA aceita em um host sem GPU. A saída ampliada também é limitada a 16 vezes esse valor (64 MP por padrão), então um fator de escala alto reduz ainda mais o limite de entrada. Uma imagem maior é reduzida para caber antes da ampliação; se isso deixasse o resultado sem ser maior que o original, a requisição é recusada. O Lanczos ignora o limite de entrada, mas não o de saída. Defina como 0 para não ter limite, o que exige muita RAM: o RealESRGAN sempre cria internamente um buffer 4x. |

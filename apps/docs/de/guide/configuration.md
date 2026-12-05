@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-Umgebungsvariablen mit Standardwerten. Konfigurieren Sie Authentifizierung, Speicher, KI-Modelle, Analytics und mehr."
-i18n_source_hash: 5181217f324e
+i18n_source_hash: 1d1df91b5786
 i18n_provenance: machine
-i18n_output_hash: 354940c5c699
+i18n_output_hash: 59565ee383ac
 i18n_hash_version: 2
 ---
 
@@ -99,6 +99,7 @@ Hinweis zur Telemetrie: Der eingebettete Modus übernimmt den Analytics-Standard
 |---|---|---|
 | `MAX_UPLOAD_SIZE_MB` | `0` (unbegrenzt) | Maximale Dateigröße pro Upload in Megabyte. Auf 0 setzen für unbegrenzt. Das veröffentlichte Image liefert `0` aus; ein Build aus dem Quellcode beginnt bei 100. |
 | `MAX_BATCH_SIZE` | `0` (unbegrenzt) | Maximale Anzahl von Dateien in einer einzelnen Batch-Anfrage. Auf 0 setzen für unbegrenzt. Das veröffentlichte Image liefert `0` aus; ein Build aus dem Quellcode beginnt bei 100. |
+| `MAX_URLS_PER_REQUEST` | `50` | Höchste Anzahl an URLs, die eine URL-Import-Anfrage (`/api/v1/fetch-urls`) abrufen darf. Eine Anfrage darüber erhält ein `400`, das das Limit nennt. Auf 0 setzen für kein Limit. |
 | `CONCURRENT_JOBS` | `0` (automatisch) | Anzahl der Batch-Jobs, die parallel laufen. Auf 0 setzen, um sie anhand der verfügbaren CPU-Kerne automatisch zu ermitteln. |
 | `MAX_MEGAPIXELS` | `0` (kein App-Limit) | Maximal zulässige Bildauflösung in Megapixeln. Auf 0 setzen, um das eigene Limit von SnapOtter aufzuheben. Der Bilddecoder lehnt weiterhin alles über etwa 268 MP (16383 x 16383 Pixel) ab, sodass ein Wert über 268 keine zusätzliche Wirkung hat. |
 | `MAX_CPU_UPSCALE_MP` | `4` | Größte Eingabe in Megapixeln, die die KI-Hochskalierung auf einem Host ohne GPU annimmt. Die hochskalierte Ausgabe ist zudem auf das 16-Fache dieses Werts begrenzt (standardmäßig 64 MP), sodass ein hoher Skalierungsfaktor das Eingabelimit weiter senkt. Ein größeres Bild wird vor dem Hochskalieren verkleinert, bis es passt; wenn das Ergebnis dadurch nicht größer als das Original wäre, wird die Anfrage stattdessen abgelehnt. Lanczos überspringt das Eingabelimit, nicht aber die Ausgabegrenze. Auf 0 setzen für kein Limit, was viel RAM benötigt: RealESRGAN baut intern immer einen 4x-Puffer auf. |

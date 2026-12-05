@@ -169,6 +169,8 @@ const envSchema = z
     // the docs too if either side moves.
     MAX_UPLOAD_SIZE_MB: z.coerce.number().default(100),
     MAX_BATCH_SIZE: z.coerce.number().default(100),
+    // Most URLs one fetch-urls request may import. 0 = unlimited.
+    MAX_URLS_PER_REQUEST: z.coerce.number().int().min(0).default(50),
     CONCURRENT_JOBS: z.coerce.number().default(0),
     MAX_MEGAPIXELS: z.coerce.number().default(0),
     GIF_BG_MAX_FRAMES: z.coerce.number().default(150),
