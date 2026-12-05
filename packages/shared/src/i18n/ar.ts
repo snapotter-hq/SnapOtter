@@ -6010,6 +6010,7 @@ export const ar: TranslationKeys = {
       goToImageInfo: "الانتقال لمعلومات الصورة",
       processFile: "معالجة الملف",
       downloadResult: "تنزيل النتيجة",
+      showShortcuts: "عرض اختصارات لوحة المفاتيح",
     },
     resources: {
       heading: "الموارد",

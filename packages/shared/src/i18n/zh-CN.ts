@@ -5687,6 +5687,7 @@ export const zhCN: TranslationKeys = {
       goToImageInfo: "前往图片信息",
       processFile: "处理文件",
       downloadResult: "下载结果",
+      showShortcuts: "显示键盘快捷键",
     },
     resources: {
       heading: "资源",

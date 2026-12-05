@@ -6091,6 +6091,7 @@ export const nl: TranslationKeys = {
       goToImageInfo: "Naar Beeldinformatie",
       processFile: "Bestand verwerken",
       downloadResult: "Resultaat downloaden",
+      showShortcuts: "Sneltoetsen weergeven",
     },
     resources: {
       heading: "Bronnen",

@@ -6087,6 +6087,7 @@ export const it: TranslationKeys = {
       goToImageInfo: "Vai a Info immagine",
       processFile: "Elabora file",
       downloadResult: "Scarica risultato",
+      showShortcuts: "Mostra scorciatoie da tastiera",
     },
     resources: {
       heading: "Risorse",
