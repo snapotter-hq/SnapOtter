@@ -291,27 +291,42 @@ test.describe("Bundle Efficiency", () => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
 
-    // In dev mode Vite serves unbundled ESM modules, so count is higher
-    // than production. 200 is generous for dev; production would be < 50.
+    // The preview server serves the production build, and Rollup emits one
+    // chunk per module, so the count tracks app size rather than a dev-server
+    // transform. 200 is a gross-regression ceiling, not a per-chunk budget.
     expect(requests.length).toBeLessThan(200);
   });
 
-  test("lazy-loaded tool pages add minimal additional requests", async ({ loggedInPage: page }) => {
-    await page.waitForLoadState("networkidle");
-
-    // Track new requests when navigating to a tool page
-    const newRequests: string[] = [];
+  test("tool pages add a bounded number of requests over the home page", async ({
+    loggedInPage: page,
+  }) => {
+    // Track script requests across two full document loads. A direct tool-page
+    // load still boots the app shell, so comparing it to a home-page load is
+    // what measures the tool-specific chunks rather than the whole app.
+    const scriptRequests: string[] = [];
     page.on("request", (req) => {
       if (req.resourceType() === "script") {
-        newRequests.push(req.url());
+        scriptRequests.push(req.url());
       }
     });
 
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    const homeRequests = scriptRequests.length;
+
+    scriptRequests.length = 0;
     await page.goto("/image/resize");
     await page.waitForLoadState("networkidle");
+    const toolRequests = scriptRequests.length;
 
-    // In dev mode Vite serves unbundled ESM; more requests than production.
-    expect(newRequests.length).toBeLessThan(100);
+    // Measured 85 home / 136 tool (51 extra) against the production preview on
+    // current main. The tool page may add its own chunks, not the whole app a
+    // second time; 80 leaves headroom for a settings chunk split while still
+    // catching a regression that eager-loads the app on the tool route.
+    expect(
+      toolRequests - homeRequests,
+      `home load requested ${homeRequests} scripts, tool page requested ${toolRequests}`,
+    ).toBeLessThan(80);
   });
 });
 
