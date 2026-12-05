@@ -4373,6 +4373,9 @@ export const id: TranslationKeys = {
     },
     "csv-json": {
       pretty: "Cetak rapi",
+      typed: "Nilai bertipe",
+      typedHint:
+        "Tulis angka dan true/false sebagai angka dan boolean JSON, serta sel kosong sebagai null. Nol di depan dan angka yang terlalu besar untuk JavaScript tetap berupa teks.",
       submit: "Konversi",
       submitBatch: "Konversi ({count} file)",
       progressLabel: "Mengonversi",

@@ -4340,6 +4340,9 @@ export const ar: TranslationKeys = {
     },
     "csv-json": {
       pretty: "تنسيق مرتب",
+      typed: "قيم مُحدَّدة النوع",
+      typedHint:
+        "يكتب الأرقام وtrue/false كأرقام وقيم منطقية في JSON، والخلايا الفارغة كnull. تبقى الأصفار البادئة والأرقام الأكبر من أن يمثلها JavaScript نصًا.",
       submit: "تحويل",
       submitBatch: "تحويل ({count} ملفات)",
       progressLabel: "جارٍ التحويل",

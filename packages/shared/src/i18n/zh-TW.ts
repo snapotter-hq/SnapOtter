@@ -4040,6 +4040,9 @@ export const zhTW: TranslationKeys = {
     },
     "csv-json": {
       pretty: "美化輸出",
+      typed: "型別化取值",
+      typedHint:
+        "將數字和 true/false 寫成 JSON 數字和布林值，空白儲存格寫成 null。前導零和超出 JavaScript 安全範圍的數字維持為文字。",
       submit: "轉換",
       submitBatch: "轉換（{count} 個檔案）",
       progressLabel: "正在轉換",

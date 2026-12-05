@@ -4378,6 +4378,9 @@ export const pl: TranslationKeys = {
     },
     "csv-json": {
       pretty: "Formatowanie czytelne",
+      typed: "Wartości z typem",
+      typedHint:
+        "Zapisuje liczby i true/false jako liczby i wartości logiczne JSON, a puste komórki jako null. Zera wiodące i liczby za duże dla JavaScript pozostają tekstem.",
       submit: "Konwertuj",
       submitBatch: "Konwertuj ({count} plików)",
       progressLabel: "Konwersja",

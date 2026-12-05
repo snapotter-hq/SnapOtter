@@ -4308,6 +4308,9 @@ export const th: TranslationKeys = {
     },
     "csv-json": {
       pretty: "จัดรูปแบบสวยงาม",
+      typed: "ค่าตามชนิด",
+      typedHint:
+        "เขียนตัวเลขและ true/false เป็นตัวเลขและบูลีนของ JSON และเซลล์ว่างเป็น null เลขศูนย์นำหน้าและตัวเลขที่ใหญ่เกินกว่าที่ JavaScript รับได้จะยังเป็นข้อความ",
       submit: "แปลง",
       submitBatch: "แปลง ({count} ไฟล์)",
       progressLabel: "กำลังแปลง",

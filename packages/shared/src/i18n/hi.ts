@@ -4117,6 +4117,9 @@ export const hi: TranslationKeys = {
     },
     "csv-json": {
       pretty: "सुव्यवस्थित प्रिंट",
+      typed: "टाइप किए गए मान",
+      typedHint:
+        "संख्याओं और true/false को JSON संख्या और बूलियन के रूप में, और खाली सेल को null के रूप में लिखता है। अग्रणी शून्य और JavaScript के लिए बहुत बड़ी संख्याएँ टेक्स्ट ही रहती हैं।",
       submit: "रूपांतरित करें",
       submitBatch: "रूपांतरित करें ({count} फ़ाइलें)",
       progressLabel: "रूपांतरित हो रहा है",

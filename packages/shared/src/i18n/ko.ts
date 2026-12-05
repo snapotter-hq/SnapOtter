@@ -4299,6 +4299,9 @@ export const ko: TranslationKeys = {
     },
     "csv-json": {
       pretty: "보기 좋게 정렬",
+      typed: "타입 지정 값",
+      typedHint:
+        "숫자와 true/false를 JSON 숫자와 불리언으로, 빈 셀은 null로 출력합니다. 앞자리 0과 JavaScript가 감당하기에 너무 큰 숫자는 문자열로 남습니다.",
       submit: "변환",
       submitBatch: "변환 ({count}개 파일)",
       progressLabel: "변환 중",

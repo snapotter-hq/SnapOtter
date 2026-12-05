@@ -4377,6 +4377,9 @@ export const ptBR: TranslationKeys = {
     },
     "csv-json": {
       pretty: "Formatação legível",
+      typed: "Valores tipados",
+      typedHint:
+        "Grava números e true/false como números e booleanos JSON, e células vazias como null. Zeros à esquerda e números grandes demais para o JavaScript ficam como texto.",
       submit: "Converter",
       submitBatch: "Converter ({count} arquivos)",
       progressLabel: "Convertendo",
