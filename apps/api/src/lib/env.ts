@@ -4,11 +4,36 @@ import { SUPPORTED_LOCALES } from "@snapotter/shared";
 import { z } from "zod";
 import { DEFAULT_TRUST_PROXY, parseTrustProxy } from "./trust-proxy.js";
 
-let supportedLocaleCodes: ReadonlySet<string> | undefined;
+// Operators type these by hand, so trim, casing, and `_` versus `-` are
+// normalised before matching. A supported code keeps its canonical spelling
+// (`zh_TW` becomes `zh-TW`). A near-miss such as `en-US` matches no supported
+// code and falls back like any typo (#4265).
+function normalizeLocaleCode(value: string): string {
+  return value.trim().replace(/_/g, "-").toLowerCase();
+}
 
-function isSupportedLocale(value: string): boolean {
-  supportedLocaleCodes ??= new Set(SUPPORTED_LOCALES.map((locale) => locale.code));
-  return supportedLocaleCodes.has(value);
+let supportedLocalesByNormalizedCode: ReadonlyMap<string, string> | undefined;
+
+function supportedLocaleMap(): ReadonlyMap<string, string> {
+  supportedLocalesByNormalizedCode ??= new Map(
+    SUPPORTED_LOCALES.map((locale) => [normalizeLocaleCode(locale.code), locale.code]),
+  );
+  return supportedLocalesByNormalizedCode;
+}
+
+export type ResolvedDefaultLocale = { locale: string; unsupported: boolean };
+
+/**
+ * The supported locale code for a configured DEFAULT_LOCALE (#4265). A blank
+ * value counts as unset, and an unknown or misspelled value falls back to `en`
+ * with `unsupported` set so the boot can warn. The interface language is
+ * cosmetic, so an unsupported value must not stop the server.
+ */
+export function resolveDefaultLocale(raw: string): ResolvedDefaultLocale {
+  const normalized = normalizeLocaleCode(raw);
+  if (!normalized) return { locale: "en", unsupported: false };
+  const locale = supportedLocaleMap().get(normalized);
+  return locale ? { locale, unsupported: false } : { locale: "en", unsupported: true };
 }
 
 /**
@@ -167,9 +192,7 @@ const envSchema = z
     DEFAULT_LOCALE: z
       .string()
       .default("en")
-      .refine(isSupportedLocale, () => ({
-        message: `Must be a supported locale (${SUPPORTED_LOCALES.map((locale) => locale.code).join(", ")})`,
-      })),
+      .transform((value) => resolveDefaultLocale(value).locale),
     DEFAULT_TOOL_VIEW: z.enum(["sidebar", "fullscreen"]).default("sidebar"),
     CORS_ORIGIN: z.string().default(""),
     MAX_USERS: z.coerce.number().default(0),
@@ -546,6 +569,25 @@ export function publishSidecarEnv(parsed: Env, target: NodeJS.ProcessEnv = proce
   if (!target.PROCESSING_TIMEOUT_S?.trim()) {
     target.PROCESSING_TIMEOUT_S = String(parsed.PROCESSING_TIMEOUT_S);
   }
+}
+
+/**
+ * Log once at boot when DEFAULT_LOCALE names a locale SnapOtter doesn't ship
+ * (#4265). Env parsing already fell back to `en`, so this only makes the typo
+ * visible. A blank value counts as unset and stays quiet, like a blank numeric
+ * variable.
+ */
+export function warnIfDefaultLocaleUnsupported(
+  log: { warn: (obj: Record<string, unknown>, msg: string) => void },
+  rawEnv: NodeJS.ProcessEnv = process.env,
+): void {
+  const configured = rawEnv.DEFAULT_LOCALE;
+  if (configured === undefined) return;
+  if (!resolveDefaultLocale(configured).unsupported) return;
+  log.warn(
+    { configuredDefaultLocale: configured, fallbackLocale: "en" },
+    `DEFAULT_LOCALE ${JSON.stringify(configured)} is not a supported locale; using "en". Supported codes: ${SUPPORTED_LOCALES.map((locale) => locale.code).join(", ")}.`,
+  );
 }
 
 /**
