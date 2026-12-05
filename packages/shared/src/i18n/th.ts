@@ -1061,7 +1061,7 @@ export const th: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "นอร์มอลไลซ์เสียงวิดีโอ",
-      description: "ปรับระดับเสียงวิดีโอให้ได้มาตรฐานการออกอากาศ",
+      description: "ปรับระดับเสียงวิดีโอเป็น -16 LUFS สำหรับสตรีมมิ่งและพอดแคสต์",
     },
     "aspect-pad": {
       name: "เพิ่มขอบอัตราส่วน",
@@ -1145,7 +1145,7 @@ export const th: TranslationKeys = {
     },
     "normalize-audio": {
       name: "นอร์มอลไลซ์เสียง",
-      description: "ปรับความดังเสียงให้สม่ำเสมอตามมาตรฐานการออกอากาศ",
+      description: "ปรับระดับเสียงเป็น -16 LUFS สำหรับสตรีมมิ่งและพอดแคสต์",
     },
     "fade-audio": {
       name: "เฟดเสียง",
@@ -3640,7 +3640,7 @@ export const th: TranslationKeys = {
       progressLabel: "กำลังกลับด้าน",
     },
     "video-loudnorm": {
-      hint: "ปรับเสียงให้ตรงตามมาตรฐาน EBU R128",
+      hint: "ปรับเสียงให้เป็น -16 LUFS สำหรับสตรีมมิ่งและพอดแคสต์",
       submit: "ปรับมาตรฐาน",
       submitBatch: "ปรับมาตรฐาน ({count} ไฟล์)",
       progressLabel: "กำลังปรับมาตรฐาน",
@@ -3831,7 +3831,7 @@ export const th: TranslationKeys = {
       progressLabel: "กำลังปรับระดับเสียง",
     },
     "normalize-audio": {
-      hint: "ปรับความดังตามมาตรฐาน EBU R128",
+      hint: "ปรับเสียงให้เป็น -16 LUFS สำหรับสตรีมมิ่งและพอดแคสต์",
       submit: "ปรับมาตรฐาน",
       submitBatch: "ปรับมาตรฐาน ({count} ไฟล์)",
       progressLabel: "กำลังปรับมาตรฐาน",

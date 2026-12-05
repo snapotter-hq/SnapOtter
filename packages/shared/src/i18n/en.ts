@@ -1027,7 +1027,7 @@ export const en = {
     },
     "video-loudnorm": {
       name: "Normalize Video Audio",
-      description: "Normalize video audio volume to broadcast standard",
+      description: "Normalize video audio to -16 LUFS for streaming and podcasts",
     },
     "aspect-pad": {
       name: "Aspect Pad",
@@ -1112,7 +1112,7 @@ export const en = {
     },
     "normalize-audio": {
       name: "Normalize Audio",
-      description: "Even out loudness to broadcast standard levels",
+      description: "Normalize audio to -16 LUFS for streaming and podcasts",
     },
     "fade-audio": {
       name: "Fade Audio",
@@ -3635,7 +3635,7 @@ export const en = {
       progressLabel: "Reversing",
     },
     "video-loudnorm": {
-      hint: "Normalizes audio to EBU R128 broadcast standard",
+      hint: "Normalizes audio to -16 LUFS for streaming and podcasts",
       submit: "Normalize",
       submitBatch: "Normalize ({count} files)",
       progressLabel: "Normalizing",
@@ -3827,7 +3827,7 @@ export const en = {
       progressLabel: "Adjusting volume",
     },
     "normalize-audio": {
-      hint: "EBU R128 loudness normalization",
+      hint: "Normalizes audio to -16 LUFS for streaming and podcasts",
       submit: "Normalize",
       submitBatch: "Normalize ({count} files)",
       progressLabel: "Normalizing",

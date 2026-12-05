@@ -1073,7 +1073,7 @@ export const nl: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "Video-audio normaliseren",
-      description: "Normaliseer het audiovolume van video naar uitzendstandaard",
+      description: "Normaliseer het audiovolume van video naar -16 LUFS voor streaming en podcasts",
     },
     "aspect-pad": {
       name: "Beeldverhouding opvullen",
@@ -1158,7 +1158,7 @@ export const nl: TranslationKeys = {
     },
     "normalize-audio": {
       name: "Audio normaliseren",
-      description: "Egaliseer de luidheid naar uitzendstandaardniveaus",
+      description: "Normaliseer audio naar -16 LUFS voor streaming en podcasts",
     },
     "fade-audio": {
       name: "Audio faden",
@@ -3714,7 +3714,7 @@ export const nl: TranslationKeys = {
       progressLabel: "Omkeren",
     },
     "video-loudnorm": {
-      hint: "Normaliseert audio naar de EBU R128-uitzendstandaard",
+      hint: "Normaliseert audio naar -16 LUFS voor streaming en podcasts",
       submit: "Normaliseren",
       submitBatch: "Normaliseren ({count} bestanden)",
       progressLabel: "Normaliseren",
@@ -3907,7 +3907,7 @@ export const nl: TranslationKeys = {
       progressLabel: "Volume aanpassen",
     },
     "normalize-audio": {
-      hint: "EBU R128-luidheidsnormalisatie",
+      hint: "Normaliseert audio naar -16 LUFS voor streaming en podcasts",
       submit: "Normaliseren",
       submitBatch: "Normaliseren ({count} bestanden)",
       progressLabel: "Normaliseren",

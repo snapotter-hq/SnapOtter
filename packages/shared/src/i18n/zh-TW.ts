@@ -801,7 +801,7 @@ export const zhTW: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "標準化影片音量",
-      description: "將影片音量標準化至廣播標準",
+      description: "將影片音訊的音量標準化為 -16 LUFS，適合串流與播客",
     },
     "aspect-pad": {
       name: "比例填充",
@@ -885,7 +885,7 @@ export const zhTW: TranslationKeys = {
     },
     "normalize-audio": {
       name: "音量標準化",
-      description: "將響度均衡至廣播標準等級",
+      description: "將音訊標準化為 -16 LUFS，適合串流與播客",
     },
     "fade-audio": {
       name: "音訊淡化",
@@ -3372,7 +3372,7 @@ export const zhTW: TranslationKeys = {
       progressLabel: "正在倒轉",
     },
     "video-loudnorm": {
-      hint: "將音訊正規化至 EBU R128 廣播標準",
+      hint: "將音訊標準化為 -16 LUFS，適合串流與播客",
       submit: "正規化",
       submitBatch: "正規化（{count} 個檔案）",
       progressLabel: "正在正規化",
@@ -3563,7 +3563,7 @@ export const zhTW: TranslationKeys = {
       progressLabel: "正在調整音量",
     },
     "normalize-audio": {
-      hint: "EBU R128 響度正規化",
+      hint: "將音訊標準化為 -16 LUFS，適合串流與播客",
       submit: "正規化",
       submitBatch: "正規化（{count} 個檔案）",
       progressLabel: "正在正規化",

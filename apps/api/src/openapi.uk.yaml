@@ -10915,7 +10915,7 @@ paths:
       tags:
         - Video
       summary: Нормалізація звуку відео
-      description: Нормалізувати гучність звуку відео до трансляційного стандарту (EBU R128).
+      description: Нормалізує гучність звуку відео до -16 LUFS для стрімінгу та відтворення подкастів (вимірювання гучності EBU R128).
       security:
         - bearerAuth: []
       requestBody:
@@ -12358,7 +12358,7 @@ paths:
       tags:
         - Audio
       summary: Нормалізувати звук
-      description: Вирівняти гучність до трансляційних стандартних рівнів (EBU R128, -16 LUFS).
+      description: Нормалізує гучність аудіо до -16 LUFS для стрімінгу та відтворення подкастів (вимірювання гучності EBU R128).
       security:
         - bearerAuth: []
       requestBody:
@@ -30357,9 +30357,9 @@ x-i18n:
       provenance: machine
       outputHash: d6e6cdd5bb54
     paths./api/v1/tools/video/video-loudnorm.post.description:
-      sourceHash: 019f6147f722
+      sourceHash: 014a68ccf3e9
       provenance: machine
-      outputHash: c1a1fa46c0e2
+      outputHash: baa6c4570150
     paths./api/v1/tools/video/aspect-pad.post.summary:
       sourceHash: aa7c02eeacf1
       provenance: machine
@@ -30533,9 +30533,9 @@ x-i18n:
       provenance: machine
       outputHash: e370104287b0
     paths./api/v1/tools/audio/normalize-audio.post.description:
-      sourceHash: d9993db45ccb
+      sourceHash: 4e73f9542363
       provenance: machine
-      outputHash: 6b8c6ba0f669
+      outputHash: bbfdfe99bf14
     paths./api/v1/tools/audio/fade-audio.post.summary:
       sourceHash: fc7e035a63d5
       provenance: machine

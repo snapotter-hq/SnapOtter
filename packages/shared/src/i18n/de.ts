@@ -1074,7 +1074,7 @@ export const de: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "Videoaudio normalisieren",
-      description: "Audio-Lautstärke des Videos auf Sendestandard normalisieren",
+      description: "Videoaudio auf -16 LUFS für Streaming und Podcasts normalisieren",
     },
     "aspect-pad": {
       name: "Seitenverhältnis auffüllen",
@@ -1159,7 +1159,7 @@ export const de: TranslationKeys = {
     },
     "normalize-audio": {
       name: "Audio normalisieren",
-      description: "Lautstärke auf Sendestandard-Pegel angleichen",
+      description: "Audio auf -16 LUFS für Streaming und Podcasts normalisieren",
     },
     "fade-audio": {
       name: "Audio ein-/ausblenden",
@@ -3722,7 +3722,7 @@ export const de: TranslationKeys = {
       progressLabel: "Wird umgekehrt",
     },
     "video-loudnorm": {
-      hint: "Normalisiert Audio auf den EBU-R128-Sendestandard",
+      hint: "Normalisiert Audio auf -16 LUFS für Streaming und Podcasts",
       submit: "Normalisieren",
       submitBatch: "Normalisieren ({count} Dateien)",
       progressLabel: "Wird normalisiert",
@@ -3915,7 +3915,7 @@ export const de: TranslationKeys = {
       progressLabel: "Lautstärke wird angepasst",
     },
     "normalize-audio": {
-      hint: "EBU R128 Lautheitsnormalisierung",
+      hint: "Normalisiert Audio auf -16 LUFS für Streaming und Podcasts",
       submit: "Normalisieren",
       submitBatch: "Normalisieren ({count} Dateien)",
       progressLabel: "Wird normalisiert",

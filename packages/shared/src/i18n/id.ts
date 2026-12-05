@@ -1070,7 +1070,7 @@ export const id: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "Normalisasi Audio Video",
-      description: "Normalisasi volume audio video ke standar siaran",
+      description: "Normalisasi audio video ke -16 LUFS untuk streaming dan podcast",
     },
     "aspect-pad": {
       name: "Padding Rasio Aspek",
@@ -1155,7 +1155,7 @@ export const id: TranslationKeys = {
     },
     "normalize-audio": {
       name: "Normalisasi Audio",
-      description: "Ratakan kenyaringan ke level standar siaran",
+      description: "Normalisasi audio ke -16 LUFS untuk streaming dan podcast",
     },
     "fade-audio": {
       name: "Fade Audio",
@@ -3697,7 +3697,7 @@ export const id: TranslationKeys = {
       progressLabel: "Membalikkan",
     },
     "video-loudnorm": {
-      hint: "Menormalkan audio ke standar siaran EBU R128",
+      hint: "Menormalkan audio ke -16 LUFS untuk streaming dan podcast",
       submit: "Normalkan",
       submitBatch: "Normalkan ({count} file)",
       progressLabel: "Menormalkan",
@@ -3889,7 +3889,7 @@ export const id: TranslationKeys = {
       progressLabel: "Mengatur volume",
     },
     "normalize-audio": {
-      hint: "Normalisasi kekerasan suara EBU R128",
+      hint: "Menormalkan audio ke -16 LUFS untuk streaming dan podcast",
       submit: "Normalisasi",
       submitBatch: "Normalisasi ({count} file)",
       progressLabel: "Menormalisasi",

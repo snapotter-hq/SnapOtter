@@ -10891,7 +10891,7 @@ paths:
       tags:
         - Video
       summary: Normaliser l’audio de la vidéo
-      description: Normalise le volume audio de la vidéo au standard de diffusion (EBU R128).
+      description: Normalise l’audio de la vidéo à -16 LUFS pour la diffusion en streaming et en podcast (mesure de sonorité EBU R128).
       security:
         - bearerAuth: []
       requestBody:
@@ -12334,7 +12334,7 @@ paths:
       tags:
         - Audio
       summary: Normaliser l'audio
-      description: Uniformise la sonie aux niveaux du standard de diffusion (EBU R128, -16 LUFS).
+      description: Normalise l’audio à -16 LUFS pour la diffusion en streaming et en podcast (mesure de sonorité EBU R128).
       security:
         - bearerAuth: []
       requestBody:
@@ -30331,9 +30331,9 @@ x-i18n:
       provenance: machine
       outputHash: 32f1a037624e
     paths./api/v1/tools/video/video-loudnorm.post.description:
-      sourceHash: 019f6147f722
+      sourceHash: 014a68ccf3e9
       provenance: machine
-      outputHash: ee067a0ad1c9
+      outputHash: 801fe74d049e
     paths./api/v1/tools/video/aspect-pad.post.summary:
       sourceHash: aa7c02eeacf1
       provenance: machine
@@ -30507,9 +30507,9 @@ x-i18n:
       provenance: machine
       outputHash: 85d3879837b5
     paths./api/v1/tools/audio/normalize-audio.post.description:
-      sourceHash: d9993db45ccb
+      sourceHash: 4e73f9542363
       provenance: machine
-      outputHash: c68574d98713
+      outputHash: 8862fc4fb16a
     paths./api/v1/tools/audio/fade-audio.post.summary:
       sourceHash: fc7e035a63d5
       provenance: machine

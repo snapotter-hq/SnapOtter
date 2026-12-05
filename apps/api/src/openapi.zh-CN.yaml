@@ -10870,7 +10870,7 @@ paths:
       tags:
         - Video
       summary: 视频音频标准化
-      description: 将视频音频音量标准化到广播标准（EBU R128）。
+      description: 将视频音频标准化为 -16 LUFS，适合流媒体和播客播放（EBU R128 响度测量）。
       security:
         - bearerAuth: []
       requestBody:
@@ -12310,7 +12310,7 @@ paths:
       tags:
         - Audio
       summary: 标准化音频
-      description: 将响度均衡到广播标准电平（EBU R128，-16 LUFS）。
+      description: 将音频标准化为 -16 LUFS，适合流媒体和播客播放（EBU R128 响度测量）。
       security:
         - bearerAuth: []
       requestBody:
@@ -30282,9 +30282,9 @@ x-i18n:
       provenance: machine
       outputHash: 21c54c2a6d53
     paths./api/v1/tools/video/video-loudnorm.post.description:
-      sourceHash: 019f6147f722
+      sourceHash: 014a68ccf3e9
       provenance: machine
-      outputHash: 3db24d1b73b3
+      outputHash: 8f86b1cb0866
     paths./api/v1/tools/video/aspect-pad.post.summary:
       sourceHash: aa7c02eeacf1
       provenance: machine
@@ -30458,9 +30458,9 @@ x-i18n:
       provenance: machine
       outputHash: 8f8af152f8ee
     paths./api/v1/tools/audio/normalize-audio.post.description:
-      sourceHash: d9993db45ccb
+      sourceHash: 4e73f9542363
       provenance: machine
-      outputHash: 2d8c5cd41483
+      outputHash: ba7e345d8ef2
     paths./api/v1/tools/audio/fade-audio.post.summary:
       sourceHash: fc7e035a63d5
       provenance: machine
