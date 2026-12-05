@@ -100,6 +100,8 @@ interface DropzoneProps {
   fullAcceptDescription?: string;
   /** The trailing "and N more" of `acceptDescription`, rendered as the disclosure button. */
   acceptDescriptionMore?: string;
+  /** Identity for the expanded-format disclosure; a change collapses the list. */
+  resetKey?: string;
   /** Offer a "Take photo" button on touch devices (image-accepting tools). */
   cameraCapture?: boolean;
   /** Attach a document-level paste listener while mounted. Defaults to true. */
@@ -128,6 +130,7 @@ export function Dropzone({
   acceptDescription,
   fullAcceptDescription,
   acceptDescriptionMore,
+  resetKey,
   cameraCapture = false,
   enablePaste = true,
   bulkModalOpen,
@@ -160,11 +163,23 @@ export function Dropzone({
       t.dropzone.unsupportedFileType,
     ],
   );
+  const partitionFiles = useCallback(
+    (files: File[]): { valid: File[]; rejected: File[] } => {
+      const valid: File[] = [];
+      const rejected: File[] = [];
+      for (const file of files) {
+        if (checkFile(file)) valid.push(file);
+        else rejected.push(file);
+      }
+      return { valid, rejected };
+    },
+    [checkFile],
+  );
   const [isDragging, setIsDragging] = useState(false);
   const formatsHintId = useId();
   // Store which list was expanded, not a flag: a different tool's list no
   // longer matches the key, so it starts collapsed without an effect.
-  const formatsKey = `${acceptDescription ?? ""}\u0000${fullAcceptDescription ?? ""}`;
+  const formatsKey = `${resetKey ?? ""}\u0000${acceptDescription ?? ""}\u0000${fullAcceptDescription ?? ""}`;
   const [expandedFormatsKey, setExpandedFormatsKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [urlInput, setUrlInput] = useState("");
@@ -204,12 +219,12 @@ export function Dropzone({
     }
     if (file) {
       if (!checkFile(file)) {
-        setUrlError(unsupportedMessage);
+        setUrlError(rejectedMessage([file]));
       } else if (onUrlImportRef.current?.(file) !== false) {
         setUrlInput("");
       }
     }
-  }, [urlInput, importSingleUrl, checkFile, unsupportedMessage, t.dropzone.urlFetchFailed]);
+  }, [urlInput, importSingleUrl, checkFile, rejectedMessage, t.dropzone.urlFetchFailed]);
 
   const handleDrag = useCallback((e: DragEvent) => {
     e.preventDefault();
@@ -224,15 +239,11 @@ export function Dropzone({
       e.stopPropagation();
       setIsDragging(false);
       setError(null);
-      const droppedFiles = Array.from(e.dataTransfer?.files ?? []);
-      const validFiles = droppedFiles.filter(checkFile);
-      if (validFiles.length > 0) {
-        onFiles?.(validFiles);
-      } else if (droppedFiles.length > 0) {
-        setError(rejectedMessage(droppedFiles));
-      }
+      const { valid, rejected } = partitionFiles(Array.from(e.dataTransfer?.files ?? []));
+      if (rejected.length > 0) setError(rejectedMessage(rejected));
+      if (valid.length > 0) onFiles?.(valid);
     },
-    [onFiles, checkFile, rejectedMessage],
+    [onFiles, partitionFiles, rejectedMessage],
   );
 
   const handleClick = useCallback(() => {
@@ -242,16 +253,14 @@ export function Dropzone({
     input.multiple = multiple;
     if (resolvedAccept) input.accept = resolvedAccept;
     input.onchange = (e) => {
-      const picked = Array.from((e.target as HTMLInputElement).files || []);
-      const validFiles = picked.filter(checkFile);
-      if (validFiles.length > 0) {
-        onFiles?.(validFiles);
-      } else if (picked.length > 0) {
-        setError(rejectedMessage(picked));
-      }
+      const { valid, rejected } = partitionFiles(
+        Array.from((e.target as HTMLInputElement).files || []),
+      );
+      if (rejected.length > 0) setError(rejectedMessage(rejected));
+      if (valid.length > 0) onFiles?.(valid);
     };
     openFileInput(input);
-  }, [multiple, resolvedAccept, checkFile, onFiles, rejectedMessage]);
+  }, [multiple, resolvedAccept, partitionFiles, onFiles, rejectedMessage]);
 
   const handleCameraClick = useCallback(() => {
     setError(null);
@@ -261,16 +270,14 @@ export function Dropzone({
     // Attribute, not property: jsdom and some engines do not reflect .capture.
     input.setAttribute("capture", "environment");
     input.onchange = (e) => {
-      const picked = Array.from((e.target as HTMLInputElement).files || []);
-      const validFiles = picked.filter(checkFile);
-      if (validFiles.length > 0) {
-        onFiles?.(validFiles);
-      } else if (picked.length > 0) {
-        setError(rejectedMessage(picked));
-      }
+      const { valid, rejected } = partitionFiles(
+        Array.from((e.target as HTMLInputElement).files || []),
+      );
+      if (rejected.length > 0) setError(rejectedMessage(rejected));
+      if (valid.length > 0) onFiles?.(valid);
     };
     openFileInput(input);
-  }, [checkFile, onFiles, rejectedMessage]);
+  }, [partitionFiles, onFiles, rejectedMessage]);
 
   useEffect(() => {
     if (!enablePaste) return;
@@ -278,40 +285,30 @@ export function Dropzone({
       const clip = e.clipboardData;
       if (!clip) return;
 
-      const files: File[] = [];
-      const rejected: File[] = [];
-      let hadCandidateFiles = false;
-
+      const gathered: File[] = [];
       if (clip.files.length > 0) {
-        hadCandidateFiles = true;
-        for (const file of clip.files) {
-          if (checkFile(file)) files.push(file);
-          else rejected.push(file);
-        }
+        gathered.push(...Array.from(clip.files));
       } else if (clip.items) {
         for (const item of clip.items) {
           if (item.kind === "file") {
             const file = item.getAsFile();
-            if (file) {
-              hadCandidateFiles = true;
-              if (checkFile(file)) files.push(file);
-              else rejected.push(file);
-            }
+            if (file) gathered.push(file);
           }
         }
       }
+      if (gathered.length === 0) return;
 
-      if (files.length > 0) {
+      const { valid, rejected } = partitionFiles(gathered);
+      if (rejected.length > 0) setError(rejectedMessage(rejected));
+      else setError(null);
+      if (valid.length > 0) {
         e.preventDefault();
-        setError(null);
-        onFiles?.(files);
-      } else if (hadCandidateFiles) {
-        setError(rejectedMessage(rejected));
+        onFiles?.(valid);
       }
     };
     document.addEventListener("paste", handlePaste);
     return () => document.removeEventListener("paste", handlePaste);
-  }, [enablePaste, onFiles, checkFile, rejectedMessage]);
+  }, [enablePaste, partitionFiles, onFiles, rejectedMessage]);
 
   const hasMultipleFiles = currentFiles.length > 1;
 
