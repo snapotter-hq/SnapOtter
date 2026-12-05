@@ -5286,7 +5286,7 @@ export const id: TranslationKeys = {
       languageLabel: "Bahasa",
       languageDescription: "Bahasa untuk antarmuka",
       loginAttemptLimitLabel: "Batas Percobaan Login",
-      loginAttemptLimitDescription: "Maksimum percobaan login gagal per menit sebelum dikunci",
+      loginAttemptLimitDescription: "Jumlah maksimum permintaan login per menit per IP",
       fileManagementHeading: "Manajemen File",
       maxFileAgeLabel: "Usia File Maks (jam)",
       maxFileAgeDescription: "Berapa lama file yang diproses disimpan sebelum pembersihan otomatis",

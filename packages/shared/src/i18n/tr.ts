@@ -5291,8 +5291,7 @@ export const tr: TranslationKeys = {
       languageLabel: "Dil",
       languageDescription: "Arayüz dili",
       loginAttemptLimitLabel: "Giriş Deneme Limiti",
-      loginAttemptLimitDescription:
-        "Kilitleme öncesi dakika başına maksimum başarısız giriş denemesi",
+      loginAttemptLimitDescription: "IP başına dakikadaki en fazla oturum açma isteği",
       fileManagementHeading: "Dosya Yönetimi",
       maxFileAgeLabel: "Maksimum Dosya Yaşı (saat)",
       maxFileAgeDescription: "İşlenmiş dosyaların otomatik temizleme öncesi saklanma süresi",

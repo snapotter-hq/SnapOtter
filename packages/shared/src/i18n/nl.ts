@@ -5307,7 +5307,7 @@ export const nl: TranslationKeys = {
       languageLabel: "Taal",
       languageDescription: "Taal van de interface",
       loginAttemptLimitLabel: "Inlogpogingslimiet",
-      loginAttemptLimitDescription: "Max mislukte inlogpogingen per minuut voor vergrendeling",
+      loginAttemptLimitDescription: "Maximaal aantal loginverzoeken per minuut per IP",
       fileManagementHeading: "Bestandsbeheer",
       maxFileAgeLabel: "Max bestandsleeftijd (uren)",
       maxFileAgeDescription:

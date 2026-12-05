@@ -4945,7 +4945,7 @@ export const zhTW: TranslationKeys = {
       languageLabel: "語言",
       languageDescription: "介面語言",
       loginAttemptLimitLabel: "登入嘗試限制",
-      loginAttemptLimitDescription: "鎖定前每分鐘最大登入失敗次數",
+      loginAttemptLimitDescription: "每個 IP 每分鐘的登入請求數上限",
       fileManagementHeading: "檔案管理",
       maxFileAgeLabel: "檔案最大保留時間（小時）",
       maxFileAgeDescription: "處理後的檔案在自動清理前保留的時間",

@@ -13,8 +13,7 @@ import { createRedisConnection } from "../../../apps/api/src/jobs/connection.js"
 import {
   checkLoginThrottle,
   clearLoginFailures,
-  LOGIN_THROTTLE_MESSAGE,
-  LOGIN_THROTTLED,
+  LOGIN_IP_RATE_LIMIT_MESSAGE,
   type LoginThrottleConfig,
   loginRateLimitError,
   loginThrottleKey,
@@ -46,14 +45,15 @@ describe("loginThrottleKey", () => {
 });
 
 describe("loginRateLimitError", () => {
-  it("wraps the limiter's own remaining window in the lockout's 429 shape", () => {
-    // The per-IP limiter answers before the username window check runs, so its
-    // body has to carry the same code and retryAfter field (no code from the
-    // plugin default before #4358).
+  it("names the per-IP limit and carries its own one-minute countdown", () => {
+    // The per-IP limiter answers before the username window check, so its
+    // body has to carry the same shape as the lockout reply while saying
+    // which limit fired (#4358, #4429).
     const err = loginRateLimitError({}, { ttl: 34_400 });
 
-    expect(err.message).toBe(LOGIN_THROTTLE_MESSAGE);
-    expect(err.code).toBe(LOGIN_THROTTLED);
+    expect(err.message).toBe(LOGIN_IP_RATE_LIMIT_MESSAGE);
+    expect(err.message).toMatch(/IP address/);
+    expect(err.code).toBe("RATE_LIMITED");
     expect(err.statusCode).toBe(429);
     expect(err.retryAfter).toBe(35);
   });

@@ -5294,7 +5294,7 @@ export const ru: TranslationKeys = {
       languageLabel: "Язык",
       languageDescription: "Язык интерфейса",
       loginAttemptLimitLabel: "Лимит попыток входа",
-      loginAttemptLimitDescription: "Максимум неудачных попыток входа в минуту до блокировки",
+      loginAttemptLimitDescription: "Максимальное число запросов на вход в минуту с одного IP",
       fileManagementHeading: "Управление файлами",
       maxFileAgeLabel: "Макс. время хранения файлов (часы)",
       maxFileAgeDescription: "Как долго обработанные файлы хранятся до автоматической очистки",

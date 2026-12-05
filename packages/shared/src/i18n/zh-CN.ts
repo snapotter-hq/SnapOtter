@@ -4944,7 +4944,7 @@ export const zhCN: TranslationKeys = {
       languageLabel: "语言",
       languageDescription: "界面语言",
       loginAttemptLimitLabel: "登录尝试限制",
-      loginAttemptLimitDescription: "每分钟最大登录失败次数，超过后锁定",
+      loginAttemptLimitDescription: "每个 IP 每分钟的最大登录请求数",
       fileManagementHeading: "文件管理",
       maxFileAgeLabel: "文件最大保留时间（小时）",
       maxFileAgeDescription: "处理后的文件在自动清理前保留的时间",

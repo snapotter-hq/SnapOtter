@@ -148,7 +148,8 @@ export function registerErrorHandler(app: FastifyInstance): void {
     const inputCode = statusCode < 500 ? toolInputErrorCode(error) : undefined;
     // A rate limiter's countdown rides the thrown error (the login route's
     // builder sets it), so the 429 body carries the same field as the route's
-    // own throttle reply (#4358).
+    // own throttle reply (#4358). The per-IP builder names its own limit in
+    // the message and code (#4429).
     const retryAfter = (error as { retryAfter?: unknown }).retryAfter;
     reply.status(statusCode).send({
       error:

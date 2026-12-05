@@ -5295,7 +5295,7 @@ export const pl: TranslationKeys = {
       languageDescription: "Język interfejsu",
       loginAttemptLimitLabel: "Limit prób logowania",
       loginAttemptLimitDescription:
-        "Maksymalna liczba nieudanych prób logowania na minutę przed blokadą",
+        "Maksymalna liczba żądań logowania na minutę z jednego adresu IP",
       fileManagementHeading: "Zarządzanie plikami",
       maxFileAgeLabel: "Maks. czas przechowywania plików (godziny)",
       maxFileAgeDescription:

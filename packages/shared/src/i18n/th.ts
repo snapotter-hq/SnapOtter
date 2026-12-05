@@ -5215,7 +5215,7 @@ export const th: TranslationKeys = {
       languageLabel: "ภาษา",
       languageDescription: "ภาษาของอินเทอร์เฟซ",
       loginAttemptLimitLabel: "จำกัดการเข้าสู่ระบบ",
-      loginAttemptLimitDescription: "จำนวนครั้งสูงสุดที่เข้าสู่ระบบล้มเหลวต่อนาทีก่อนล็อก",
+      loginAttemptLimitDescription: "จำนวนคำขอเข้าสู่ระบบสูงสุดต่อนาทีต่อ IP",
       fileManagementHeading: "การจัดการไฟล์",
       maxFileAgeLabel: "อายุไฟล์สูงสุด (ชั่วโมง)",
       maxFileAgeDescription: "ระยะเวลาเก็บไฟล์ที่ประมวลผลแล้วก่อนล้างอัตโนมัติ",

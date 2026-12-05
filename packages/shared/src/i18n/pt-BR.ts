@@ -5294,8 +5294,7 @@ export const ptBR: TranslationKeys = {
       languageLabel: "Idioma",
       languageDescription: "Idioma da interface",
       loginAttemptLimitLabel: "Limite de tentativas de login",
-      loginAttemptLimitDescription:
-        "Máximo de tentativas de login falhadas por minuto antes do bloqueio",
+      loginAttemptLimitDescription: "Máximo de requisições de login por minuto por IP",
       fileManagementHeading: "Gerenciamento de arquivos",
       maxFileAgeLabel: "Idade máxima dos arquivos (horas)",
       maxFileAgeDescription:

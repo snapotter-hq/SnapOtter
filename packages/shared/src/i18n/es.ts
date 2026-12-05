@@ -5285,8 +5285,7 @@ export const es: TranslationKeys = {
       languageLabel: "Idioma",
       languageDescription: "Idioma de la interfaz",
       loginAttemptLimitLabel: "Límite de intentos de inicio de sesión",
-      loginAttemptLimitDescription:
-        "Intentos fallidos máximos de inicio de sesión por minuto antes del bloqueo",
+      loginAttemptLimitDescription: "Máximo de solicitudes de inicio de sesión por minuto por IP",
       fileManagementHeading: "Gestión de archivos",
       maxFileAgeLabel: "Edad máxima de archivos (horas)",
       maxFileAgeDescription:
