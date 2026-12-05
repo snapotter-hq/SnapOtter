@@ -5,10 +5,16 @@
  * return 501 when the optional accurate runtime is unavailable.
  */
 
+import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { env } from "../../../../apps/api/src/config.js";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
 import { expectOutcomeOrSkip } from "../../../helpers/response-oracle.js";
-import { AcceptedJobTimeoutError, waitForAcceptedJobOrCancel } from "../../settle-job.js";
+import {
+  AcceptedJobTimeoutError,
+  cancelAcceptedJobAndWait,
+  waitForAcceptedJobOrCancel,
+} from "../../settle-job.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -321,5 +327,78 @@ describe("ocr", () => {
     });
 
     expect(res.statusCode).toBe(401);
+  });
+});
+
+/**
+ * #4425: the 40 MP cap used to run only in the worker, so an over-limit upload
+ * got a 202 and a failed job. The route now reads the header and answers 400
+ * before enqueueing, and the cap follows MAX_OCR_INPUT_PIXELS.
+ */
+describe("OCR pixel limits (#4425)", () => {
+  let overLimit: Buffer;
+  let atLimit: Buffer;
+
+  beforeAll(async () => {
+    const png = (width: number, height: number) =>
+      sharp({ create: { width, height, channels: 3, background: "#000" } })
+        .png({ compressionLevel: 9 })
+        .toBuffer();
+    overLimit = await png(7_500, 6_000);
+    atLimit = await png(6_000, 5_000);
+  });
+
+  async function submit(content: Buffer, filename: string) {
+    const { body, contentType } = createMultipartPayload([
+      { name: "file", filename, contentType: "image/png", content },
+      { name: "settings", content: JSON.stringify({ quality: "fast", language: "en" }) },
+    ]);
+    return app.inject({
+      method: "POST",
+      url: "/api/v1/tools/image/ocr",
+      headers: { authorization: `Bearer ${adminToken}`, "content-type": contentType },
+      body,
+    });
+  }
+
+  async function cancelAccepted(res: { statusCode: number; body: string }) {
+    expect(res.statusCode, res.body).toBe(202);
+    const accepted = JSON.parse(res.body) as { jobId: string; async: boolean };
+    expect(accepted.async).toBe(true);
+    await cancelAcceptedJobAndWait(accepted.jobId, "ai");
+  }
+
+  it("refuses a 45 MP image at submit with a 400 that names the limit", async () => {
+    const res = await submit(overLimit, "limits-45mp.png");
+
+    expect(res.statusCode, res.body).toBe(400);
+    expect(JSON.parse(res.body)).toMatchObject({
+      error: "Image exceeds the 40,000,000 pixel safety limit (7500x6000)",
+      code: "IMAGE_TOO_LARGE",
+    });
+  });
+
+  it("accepts a 30 MP image", async () => {
+    await cancelAccepted(await submit(atLimit, "limits-30mp.png"));
+  });
+
+  it("follows a raised MAX_OCR_INPUT_PIXELS", async () => {
+    const previous = env.MAX_OCR_INPUT_PIXELS;
+    env.MAX_OCR_INPUT_PIXELS = 50_000_000;
+    try {
+      await cancelAccepted(await submit(overLimit, "limits-45mp.png"));
+    } finally {
+      env.MAX_OCR_INPUT_PIXELS = previous;
+    }
+  });
+
+  it("treats MAX_OCR_INPUT_PIXELS=0 as no OCR-specific limit", async () => {
+    const previous = env.MAX_OCR_INPUT_PIXELS;
+    env.MAX_OCR_INPUT_PIXELS = 0;
+    try {
+      await cancelAccepted(await submit(overLimit, "limits-45mp.png"));
+    } finally {
+      env.MAX_OCR_INPUT_PIXELS = previous;
+    }
   });
 });

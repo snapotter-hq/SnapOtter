@@ -40,6 +40,13 @@ export interface OcrOptions {
   quality?: OcrQuality;
   language?: string;
   enhance?: boolean;
+  /**
+   * Largest input in pixels. Omitted keeps MAX_OCR_INPUT_PIXELS; 0 lifts the
+   * OCR-specific cap, though the decoder's own ceiling still applies.
+   */
+  maxPixels?: number;
+  /** Longest side in pixels. Omitted keeps MAX_OCR_INPUT_DIMENSION; 0 lifts it. */
+  maxDimension?: number;
   /** @deprecated Use quality instead. Kept for backward compat. */
   engine?: "tesseract" | "paddleocr";
   signal?: AbortSignal;
@@ -199,15 +206,17 @@ export async function extractText(
       code: "IMAGE_UNDECODABLE",
     });
   }
-  if (width > MAX_OCR_INPUT_DIMENSION || height > MAX_OCR_INPUT_DIMENSION) {
+  const maxDimension = options.maxDimension ?? MAX_OCR_INPUT_DIMENSION;
+  if (maxDimension > 0 && (width > maxDimension || height > maxDimension)) {
     throw new ToolInputError(
-      `OCR input exceeds the ${MAX_OCR_INPUT_DIMENSION.toLocaleString("en-US")} pixel dimension safety limit`,
+      `OCR input exceeds the ${maxDimension.toLocaleString("en-US")} pixel dimension safety limit`,
       { code: "IMAGE_TOO_LARGE" },
     );
   }
-  if (pixels > MAX_OCR_INPUT_PIXELS) {
+  const maxPixels = options.maxPixels ?? MAX_OCR_INPUT_PIXELS;
+  if (maxPixels > 0 && pixels > maxPixels) {
     throw new ToolInputError(
-      `OCR input exceeds the ${MAX_OCR_INPUT_PIXELS.toLocaleString("en-US")} pixel safety limit`,
+      `OCR input exceeds the ${maxPixels.toLocaleString("en-US")} pixel safety limit`,
       { code: "IMAGE_TOO_LARGE" },
     );
   }

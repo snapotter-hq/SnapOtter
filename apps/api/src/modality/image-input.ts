@@ -76,7 +76,7 @@ export class ImageInputHandler implements InputHandler {
       }
       throw new InputValidationError(`Invalid image: ${validation.reason}`);
     }
-    assertWithinImageLimits(validation.width, validation.height, opts.maxPixels, opts.maxDimension);
+    assertImageWithinLimits(validation.width, validation.height, opts.maxPixels, opts.maxDimension);
 
     // Decode HEIC/HEIF input via system heif-dec (Sharp's bundled libheif
     // lacks the HEVC decoder needed for iPhone photos).
@@ -268,7 +268,7 @@ export class ImageInputHandler implements InputHandler {
     if (opts.maxPixels !== undefined || opts.maxDimension !== undefined) {
       try {
         const metadata = await boundedSharp(fileBuffer, opts.maxPixels).metadata();
-        assertWithinImageLimits(metadata.width, metadata.height, opts.maxPixels, opts.maxDimension);
+        assertImageWithinLimits(metadata.width, metadata.height, opts.maxPixels, opts.maxDimension);
       } catch (err) {
         opts.signal?.throwIfAborted();
         if (err instanceof InputValidationError) throw err;
@@ -372,7 +372,8 @@ function formatPixelLimit(maxPixels: number): string {
   return maxPixels.toLocaleString("en-US");
 }
 
-function assertWithinImageLimits(
+/** Reject decoded dimensions over the caller's pixel or per-side ceiling. */
+export function assertImageWithinLimits(
   width: number | undefined,
   height: number | undefined,
   maxPixels: number | undefined,

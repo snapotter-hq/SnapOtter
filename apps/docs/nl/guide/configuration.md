@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-omgevingsvariabelen met standaardwaarden. Configureer authenticatie, opslag, AI-modellen, analytics en meer."
-i18n_source_hash: 7a4ff191a511
+i18n_source_hash: b331f6a8a2bc
 i18n_provenance: machine
-i18n_output_hash: f8383bfea8f5
+i18n_output_hash: 44697d1d4018
 i18n_hash_version: 2
 ---
 
@@ -104,6 +104,7 @@ Opmerking over telemetrie: de embedded-modus erft de analytics-standaard van de 
 | `AUDIT_LOG_MAX_LIMIT` | `100` | De grootste pagina die `GET /api/v1/audit-log` accepteert. Een verzoek daarboven krijgt een `400` die de limiet noemt. Verhoog hem voor een buldexport, of zet hem op 0 voor geen limiet. |
 | `CONCURRENT_JOBS` | `0` (automatisch) | Aantal batchjobs dat parallel draait. Stel in op 0 om automatisch te bepalen op basis van de beschikbare CPU-kernen. |
 | `MAX_MEGAPIXELS` | `0` (geen limiet van de app) | Maximaal toegestane afbeeldingsresolutie in megapixels. Stel in op 0 om de eigen limiet van SnapOtter te verwijderen. De afbeeldingsdecoder weigert nog steeds alles boven ongeveer 268 MP (16383 x 16383 pixels), dus een waarde boven 268 heeft geen extra effect. |
+| `MAX_OCR_INPUT_PIXELS` | `40000000` | Grootste afbeelding, in pixels, die beeld-OCR accepteert. Een grotere upload krijgt een `400` voordat de taak in de wachtrij komt, en de fout noemt de limiet en de afbeeldingsafmetingen. Stel in op 0 om de OCR-specifieke limiet te verwijderen; de afbeeldingsdecoder weigert nog steeds alles boven ongeveer 268 MP. |
 | `MAX_CPU_UPSCALE_MP` | `4` | Grootste invoer, in megapixels, die AI-upscaling accepteert op een host zonder GPU. De opgeschaalde uitvoer is ook beperkt tot 16 keer deze waarde (standaard 64 MP), dus een hoge schaalfactor verlaagt de invoerlimiet nog verder. Een grotere afbeelding wordt vóór het upscalen verkleind tot die past; als het resultaat dan niet groter zou zijn dan het origineel, wordt het verzoek in plaats daarvan geweigerd. Lanczos slaat de invoerlimiet over, maar niet de uitvoerlimiet. Stel in op 0 voor geen limiet, wat veel RAM vraagt: RealESRGAN bouwt intern altijd een 4x-buffer op. |
 | `MAX_WORKSPACE_SIZE_GB` | `0` (onbeperkt) | Limiet in GB op de gezamenlijke grootte van uploads en opgeslagen resultaten in de werkruimte. Zodra die is overschreden, krijgen uploads en toolverzoeken een 503 totdat bestanden verlopen na `FILE_MAX_AGE_HOURS`. Stel in op 0 voor onbeperkt; lokale opslag weigert schrijfacties nog steeds met een 503 zodra de schijf minder dan 0,5 GB vrij heeft. De gepubliceerde image levert `0`; een build vanuit de broncode begint op 10. |
 | `MAX_WORKER_THREADS` | `0` (automatisch) | Maximaal aantal workerthreads voor beeldverwerking. Stel in op 0 om automatisch te bepalen op basis van de beschikbare CPU-kernen. |

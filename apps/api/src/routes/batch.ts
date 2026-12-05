@@ -578,6 +578,7 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
                     processBuffer,
                     processFilename,
                     scratchDir,
+                    { maxPixels: env.MAX_OCR_INPUT_PIXELS },
                   );
                   processBuffer = prepared.buffer;
                   processFilename = prepared.filename;

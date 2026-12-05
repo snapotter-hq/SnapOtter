@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   prepare: vi.fn(),
   receiveUpload: vi.fn(),
   requestCancel: vi.fn(),
+  validateStagedOcrImage: vi.fn(),
   waitForJob: vi.fn(),
 }));
 
@@ -49,6 +50,10 @@ vi.mock("../../../apps/api/src/routes/progress.js", () => ({
 
 vi.mock("../../../apps/api/src/lib/object-storage.js", () => ({
   deleteObject: mocks.deleteObject,
+}));
+
+vi.mock("../../../apps/api/src/lib/ocr-ingress-validation.js", () => ({
+  validateStagedOcrImage: mocks.validateStagedOcrImage,
 }));
 
 vi.mock("../../../apps/api/src/lib/upload-cleanup.js", async (importOriginal) => {
@@ -114,6 +119,7 @@ beforeEach(() => {
   mocks.hasPersistedJobRow.mockResolvedValue(false);
   mocks.insertToolJobAlias.mockResolvedValue(true);
   mocks.requestCancel.mockResolvedValue(true);
+  mocks.validateStagedOcrImage.mockResolvedValue(null);
   mocks.waitForJob.mockResolvedValue(null);
   mocks.receiveUpload.mockResolvedValue({
     key: "uploads/ocr-job/scan.png",
