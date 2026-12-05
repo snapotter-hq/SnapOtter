@@ -6054,7 +6054,7 @@ paths:
       tags:
         - Image
       summary: वेबपेज को image के रूप में कैप्चर करें
-      description: किसी वेबपेज को उच्च-गुणवत्ता वाले स्क्रीनशॉट इमेज के रूप में कैप्चर करें। URL और कैप्चर विकल्पों वाली JSON बॉडी स्वीकार करता है। कैप्चर कतार में एक जॉब के रूप में चलता है। जो कैप्चर सिंक प्रतीक्षा अवधि के भीतर पूरा हो जाता है, वह परिणाम के साथ 200 लौटाता है; धीमा कैप्चर जॉब ID के साथ 202 लौटाता है, और परिणाम जॉब की प्रगति स्ट्रीम /api/v1/jobs/{jobId}/progress पर आता है। 2.3.0 तक के रिलीज़ हमेशा अनुरोध को खुला रखते थे और 200 लौटाते थे।
+      description: किसी वेबपेज या इनलाइन HTML दस्तावेज़ को उच्च-गुणवत्ता वाले स्क्रीनशॉट इमेज के रूप में कैप्चर करें। URL या HTML और कैप्चर विकल्पों वाली JSON बॉडी स्वीकार करता है। इनलाइन HTML 5 MB तक सीमित है, और व्यूपोर्ट 320-3840 पिक्सेल चौड़ा तथा 320-2160 पिक्सेल ऊँचा है। कैप्चर कतार में एक जॉब के रूप में चलता है। जो कैप्चर सिंक प्रतीक्षा अवधि के भीतर पूरा हो जाता है, वह परिणाम के साथ 200 लौटाता है; धीमा कैप्चर जॉब ID के साथ 202 लौटाता है, और परिणाम जॉब की प्रगति स्ट्रीम /api/v1/jobs/{jobId}/progress पर आता है। 2.3.0 तक के रिलीज़ हमेशा अनुरोध को खुला रखते थे और 200 लौटाते थे।
       security:
         - bearerAuth: []
       requestBody:
@@ -6063,13 +6063,21 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - url
+              oneOf:
+                - required:
+                    - url
+                - required:
+                    - html
               properties:
                 url:
                   type: string
                   format: uri
-                  description: कैप्चर करने का URL (केवल http/https)
+                  description: कैप्चर करने का URL (केवल http/https)। url या html में से एक दें, दोनों नहीं।
+                html:
+                  type: string
+                  minLength: 1
+                  maxLength: 5000000
+                  description: URL के बजाय रेंडर करने के लिए HTML दस्तावेज़, 5 MB (5,000,000 वर्ण) तक। url या html में से एक दें, दोनों नहीं।
                 format:
                   type: string
                   enum:
@@ -29761,9 +29769,9 @@ x-i18n:
       provenance: machine
       outputHash: 8b3729b69a3a
     paths./api/v1/tools/image/html-to-image.post.description:
-      sourceHash: 9f644fb184e8
+      sourceHash: fcff492e8c2f
       provenance: machine
-      outputHash: 2b4ba4801f99
+      outputHash: bca83534ee0e
     paths./api/v1/tools/image/strip-metadata/inspect.post.summary:
       sourceHash: 26c48e56ad62
       provenance: machine
@@ -34805,9 +34813,13 @@ x-i18n:
       provenance: machine
       outputHash: c2cc14123e88
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/url/description:
-      sourceHash: ed5f19739f2a
+      sourceHash: 1f2bbf59572a
       provenance: machine
-      outputHash: 703febdcc695
+      outputHash: 48a2d8f62959
+    ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/html/description:
+      sourceHash: '643778587e26'
+      provenance: machine
+      outputHash: 2388a888cfeb
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine

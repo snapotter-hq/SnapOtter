@@ -6055,7 +6055,7 @@ paths:
       tags:
         - Image
       summary: Захопити вебсторінку як зображення
-      description: Захопити вебсторінку як високоякісний скріншот. Приймає тіло JSON з URL та параметрами захоплення. Захоплення виконується як завдання в черзі. Захоплення, що завершується в межах синхронного вікна, відповідає кодом 200 з результатом; повільніше відповідає кодом 202 з ідентифікатором завдання, а результат надходить у потоці прогресу завдання за адресою /api/v1/jobs/{jobId}/progress. Версії до 2.3.0 включно завжди тримали запит відкритим і відповідали кодом 200.
+      description: Захопити вебсторінку або вбудований HTML-документ як високоякісний скріншот. Приймає тіло JSON з URL або HTML та параметрами захоплення. Вбудований HTML обмежено 5 МБ, а вікно перегляду має ширину 320-3840 пікселів і висоту 320-2160 пікселів. Захоплення виконується як завдання в черзі. Захоплення, що завершується в межах синхронного вікна, відповідає кодом 200 з результатом; повільніше відповідає кодом 202 з ідентифікатором завдання, а результат надходить у потоці прогресу завдання за адресою /api/v1/jobs/{jobId}/progress. Версії до 2.3.0 включно завжди тримали запит відкритим і відповідали кодом 200.
       security:
         - bearerAuth: []
       requestBody:
@@ -6064,13 +6064,21 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - url
+              oneOf:
+                - required:
+                    - url
+                - required:
+                    - html
               properties:
                 url:
                   type: string
                   format: uri
-                  description: URL для захоплення (лише http/https)
+                  description: URL для захоплення (лише http/https). Вкажіть url або html, але не обидва.
+                html:
+                  type: string
+                  minLength: 1
+                  maxLength: 5000000
+                  description: HTML-документ для відображення замість URL, до 5 МБ (5 000 000 символів). Вкажіть url або html, але не обидва.
                 format:
                   type: string
                   enum:
@@ -29765,9 +29773,9 @@ x-i18n:
       provenance: machine
       outputHash: 7e18d4b5c1be
     paths./api/v1/tools/image/html-to-image.post.description:
-      sourceHash: 9f644fb184e8
+      sourceHash: fcff492e8c2f
       provenance: machine
-      outputHash: 7a0b0026d942
+      outputHash: 78abdbd9d90c
     paths./api/v1/tools/image/strip-metadata/inspect.post.summary:
       sourceHash: 26c48e56ad62
       provenance: machine
@@ -34809,9 +34817,13 @@ x-i18n:
       provenance: machine
       outputHash: ab1752cdfc52
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/url/description:
-      sourceHash: ed5f19739f2a
+      sourceHash: 1f2bbf59572a
       provenance: machine
-      outputHash: 98d5302845e9
+      outputHash: 6a953ef57e75
+    ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/html/description:
+      sourceHash: '643778587e26'
+      provenance: machine
+      outputHash: c15aa85b651e
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine

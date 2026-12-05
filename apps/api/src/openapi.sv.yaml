@@ -6055,7 +6055,7 @@ paths:
       tags:
         - Image
       summary: Fånga webbsida som bild
-      description: Fånga en webbsida som en högkvalitativ skärmbild. Tar emot en JSON-kropp med en URL och infångningsalternativ. Infångningen körs som ett köat jobb. En infångning som blir klar inom det synkrona fönstret svarar 200 med resultatet; en långsammare svarar 202 med ett jobb-id, och resultatet kommer på jobbets förloppsström på /api/v1/jobs/{jobId}/progress. Versioner till och med 2.3.0 höll alltid begäran öppen och svarade 200.
+      description: Fånga en webbsida eller ett inbäddat HTML-dokument som en högkvalitativ skärmbild. Tar emot en JSON-kropp med en URL eller HTML och infångningsalternativ. Inbäddad HTML är begränsad till 5 MB, och visningsfönstret är 320-3840 pixlar brett och 320-2160 pixlar högt. Infångningen körs som ett köat jobb. En infångning som blir klar inom det synkrona fönstret svarar 200 med resultatet; en långsammare svarar 202 med ett jobb-id, och resultatet kommer på jobbets förloppsström på /api/v1/jobs/{jobId}/progress. Versioner till och med 2.3.0 höll alltid begäran öppen och svarade 200.
       security:
         - bearerAuth: []
       requestBody:
@@ -6064,13 +6064,21 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - url
+              oneOf:
+                - required:
+                    - url
+                - required:
+                    - html
               properties:
                 url:
                   type: string
                   format: uri
-                  description: URL att ta skärmbild av (endast http/https)
+                  description: URL att ta skärmbild av (endast http/https). Ange url eller html, inte båda.
+                html:
+                  type: string
+                  minLength: 1
+                  maxLength: 5000000
+                  description: HTML-dokument att rendera i stället för en URL, upp till 5 MB (5 000 000 tecken). Ange url eller html, inte båda.
                 format:
                   type: string
                   enum:
@@ -29760,9 +29768,9 @@ x-i18n:
       provenance: machine
       outputHash: b41a4f487eff
     paths./api/v1/tools/image/html-to-image.post.description:
-      sourceHash: 9f644fb184e8
+      sourceHash: fcff492e8c2f
       provenance: machine
-      outputHash: 3aa24b2c0fe2
+      outputHash: 3943f1fed33a
     paths./api/v1/tools/image/strip-metadata/inspect.post.summary:
       sourceHash: 26c48e56ad62
       provenance: machine
@@ -34804,9 +34812,13 @@ x-i18n:
       provenance: machine
       outputHash: 3fba9baf5f68
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/url/description:
-      sourceHash: ed5f19739f2a
+      sourceHash: 1f2bbf59572a
       provenance: machine
-      outputHash: 6a2d3417aeea
+      outputHash: 74b7934881d8
+    ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/html/description:
+      sourceHash: '643778587e26'
+      provenance: machine
+      outputHash: ab704fe2ca5d
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine

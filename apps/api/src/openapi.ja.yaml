@@ -6024,7 +6024,7 @@ paths:
       tags:
         - Image
       summary: Web ページを画像として取得
-      description: Web ページを高品質なスクリーンショット画像として取得します。URL と取得オプションを含む JSON ボディを受け付けます。取得はキューに入ったジョブとして実行されます。同期待機時間内に完了した場合は結果とともに 200 で応答し、それより時間がかかる場合はジョブ ID とともに 202 で応答して、結果はジョブの進捗ストリーム /api/v1/jobs/{jobId}/progress に届きます。2.3.0 までのリリースは、常にリクエストを開いたままにして 200 で応答していました。
+      description: Web ページまたはインライン HTML ドキュメントを高品質なスクリーンショット画像として取得します。URL または HTML と取得オプションを含む JSON ボディを受け付けます。インライン HTML は 5 MB までに制限され、ビューポートは幅 320-3840 ピクセル、高さ 320-2160 ピクセルです。取得はキューに入ったジョブとして実行されます。同期待機時間内に完了した場合は結果とともに 200 で応答し、それより時間がかかる場合はジョブ ID とともに 202 で応答して、結果はジョブの進捗ストリーム /api/v1/jobs/{jobId}/progress に届きます。2.3.0 までのリリースは、常にリクエストを開いたままにして 200 で応答していました。
       security:
         - bearerAuth: []
       requestBody:
@@ -6033,13 +6033,21 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - url
+              oneOf:
+                - required:
+                    - url
+                - required:
+                    - html
               properties:
                 url:
                   type: string
                   format: uri
-                  description: キャプチャする URL（http/https のみ）
+                  description: キャプチャする URL（http/https のみ）。url または html のいずれか一方を指定してください。
+                html:
+                  type: string
+                  minLength: 1
+                  maxLength: 5000000
+                  description: URL の代わりにレンダリングする HTML ドキュメント（最大 5 MB、5,000,000 文字）。url または html のいずれか一方を指定してください。
                 format:
                   type: string
                   enum:
@@ -29696,9 +29704,9 @@ x-i18n:
       provenance: machine
       outputHash: 9fb5d33c26df
     paths./api/v1/tools/image/html-to-image.post.description:
-      sourceHash: 9f644fb184e8
+      sourceHash: fcff492e8c2f
       provenance: machine
-      outputHash: 3ef998190726
+      outputHash: f491bfad5106
     paths./api/v1/tools/image/strip-metadata/inspect.post.summary:
       sourceHash: 26c48e56ad62
       provenance: machine
@@ -34740,9 +34748,13 @@ x-i18n:
       provenance: machine
       outputHash: 687cdf386c50
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/url/description:
-      sourceHash: ed5f19739f2a
+      sourceHash: 1f2bbf59572a
       provenance: machine
-      outputHash: d7fa158fb60f
+      outputHash: 717fd6d1a4ca
+    ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/html/description:
+      sourceHash: '643778587e26'
+      provenance: machine
+      outputHash: 87d8301cd5d9
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine

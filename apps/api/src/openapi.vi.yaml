@@ -6054,7 +6054,7 @@ paths:
       tags:
         - Image
       summary: Chụp trang web thành ảnh
-      description: Chụp trang web thành ảnh chụp màn hình chất lượng cao. Nhận phần thân JSON với một URL và các tùy chọn chụp. Việc chụp chạy dưới dạng một job trong hàng đợi. Lần chụp hoàn tất trong cửa sổ chờ đồng bộ sẽ trả về 200 kèm kết quả; lần chậm hơn trả về 202 kèm job id, và kết quả đến qua luồng tiến trình của job tại /api/v1/jobs/{jobId}/progress. Các bản phát hành đến 2.3.0 luôn giữ yêu cầu mở và trả về 200.
+      description: Chụp trang web hoặc tài liệu HTML nội tuyến thành ảnh chụp màn hình chất lượng cao. Nhận phần thân JSON với một URL hoặc HTML và các tùy chọn chụp. HTML nội tuyến được giới hạn ở 5 MB, và khung nhìn rộng 320-3840 pixel, cao 320-2160 pixel. Việc chụp chạy dưới dạng một job trong hàng đợi. Lần chụp hoàn tất trong cửa sổ chờ đồng bộ sẽ trả về 200 kèm kết quả; lần chậm hơn trả về 202 kèm job id, và kết quả đến qua luồng tiến trình của job tại /api/v1/jobs/{jobId}/progress. Các bản phát hành đến 2.3.0 luôn giữ yêu cầu mở và trả về 200.
       security:
         - bearerAuth: []
       requestBody:
@@ -6063,13 +6063,21 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - url
+              oneOf:
+                - required:
+                    - url
+                - required:
+                    - html
               properties:
                 url:
                   type: string
                   format: uri
-                  description: URL cần chụp (chỉ http/https)
+                  description: URL cần chụp (chỉ http/https). Cung cấp url hoặc html, không phải cả hai.
+                html:
+                  type: string
+                  minLength: 1
+                  maxLength: 5000000
+                  description: Tài liệu HTML để kết xuất thay cho URL, tối đa 5 MB (5.000.000 ký tự). Cung cấp url hoặc html, không phải cả hai.
                 format:
                   type: string
                   enum:
@@ -29763,9 +29771,9 @@ x-i18n:
       provenance: machine
       outputHash: e2b93bb4cbdf
     paths./api/v1/tools/image/html-to-image.post.description:
-      sourceHash: 9f644fb184e8
+      sourceHash: fcff492e8c2f
       provenance: machine
-      outputHash: 7759d67a341b
+      outputHash: 75ce52c0a570
     paths./api/v1/tools/image/strip-metadata/inspect.post.summary:
       sourceHash: 26c48e56ad62
       provenance: machine
@@ -34807,9 +34815,13 @@ x-i18n:
       provenance: machine
       outputHash: 1f29415afcea
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/url/description:
-      sourceHash: ed5f19739f2a
+      sourceHash: 1f2bbf59572a
       provenance: machine
-      outputHash: d52a5a947853
+      outputHash: 8df0736a3685
+    ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/html/description:
+      sourceHash: '643778587e26'
+      provenance: machine
+      outputHash: b0e28583c6c2
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine

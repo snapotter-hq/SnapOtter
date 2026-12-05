@@ -6055,7 +6055,7 @@ paths:
       tags:
         - Image
       summary: Capturar página web como imagem
-      description: Captura uma página web como uma imagem de captura de tela de alta qualidade. Aceita um corpo JSON com uma URL e opções de captura. A captura roda como um job em fila. Uma captura que termina dentro da janela síncrona responde 200 com o resultado; uma mais lenta responde 202 com um ID de job, e o resultado chega no fluxo de progresso do job em /api/v1/jobs/{jobId}/progress. As versões até a 2.3.0 sempre mantinham a requisição aberta e respondiam 200.
+      description: Captura uma página web ou um documento HTML embutido como uma imagem de captura de tela de alta qualidade. Aceita um corpo JSON com uma URL ou HTML e opções de captura. O HTML embutido é limitado a 5 MB, e a viewport tem 320-3840 pixels de largura e 320-2160 pixels de altura. A captura roda como um job em fila. Uma captura que termina dentro da janela síncrona responde 200 com o resultado; uma mais lenta responde 202 com um ID de job, e o resultado chega no fluxo de progresso do job em /api/v1/jobs/{jobId}/progress. As versões até a 2.3.0 sempre mantinham a requisição aberta e respondiam 200.
       security:
         - bearerAuth: []
       requestBody:
@@ -6064,13 +6064,21 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - url
+              oneOf:
+                - required:
+                    - url
+                - required:
+                    - html
               properties:
                 url:
                   type: string
                   format: uri
-                  description: URL a capturar (somente http/https)
+                  description: URL a capturar (somente http/https). Informe url ou html, não ambos.
+                html:
+                  type: string
+                  minLength: 1
+                  maxLength: 5000000
+                  description: Documento HTML a renderizar em vez de uma URL, até 5 MB (5.000.000 caracteres). Informe url ou html, não ambos.
                 format:
                   type: string
                   enum:
@@ -29765,9 +29773,9 @@ x-i18n:
       provenance: machine
       outputHash: e0ac47d0bb32
     paths./api/v1/tools/image/html-to-image.post.description:
-      sourceHash: 9f644fb184e8
+      sourceHash: fcff492e8c2f
       provenance: machine
-      outputHash: ab6cf67d066a
+      outputHash: 8adc6c65df0e
     paths./api/v1/tools/image/strip-metadata/inspect.post.summary:
       sourceHash: 26c48e56ad62
       provenance: machine
@@ -34809,9 +34817,13 @@ x-i18n:
       provenance: machine
       outputHash: 6e87ce8a1e5f
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/url/description:
-      sourceHash: ed5f19739f2a
+      sourceHash: 1f2bbf59572a
       provenance: machine
-      outputHash: b9a77c62239a
+      outputHash: 0fd7eebbef35
+    ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/html/description:
+      sourceHash: '643778587e26'
+      provenance: machine
+      outputHash: 90d8b8bc7053
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine

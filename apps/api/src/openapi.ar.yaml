@@ -6054,7 +6054,7 @@ paths:
       tags:
         - Image
       summary: التقاط صفحة ويب كصورة
-      description: التقاط صفحة ويب كصورة لقطة شاشة عالية الجودة. تقبل جسم JSON مع رابط URL وخيارات الالتقاط. يعمل الالتقاط كمهمة في قائمة الانتظار. الالتقاط الذي ينتهي داخل نافذة المزامنة يُجاب بالرمز 200 مع النتيجة، أما الأبطأ فيُجاب بالرمز 202 مع معرّف مهمة، وتصل النتيجة عبر تدفق تقدم المهمة على المسار /api/v1/jobs/{jobId}/progress. كانت الإصدارات حتى 2.3.0 تُبقي الطلب مفتوحًا دائمًا وتجيب بالرمز 200.
+      description: التقاط صفحة ويب أو مستند HTML مضمّن كصورة لقطة شاشة عالية الجودة. تقبل جسم JSON يحتوي على رابط URL أو HTML، مع خيارات الالتقاط. HTML المضمّن محدود بـ 5 ميغابايت، ومنطقة العرض بعرض 320-3840 بكسل وارتفاع 320-2160 بكسل. يعمل الالتقاط كمهمة في قائمة الانتظار. الالتقاط الذي ينتهي داخل نافذة المزامنة يُجاب بالرمز 200 مع النتيجة، أما الأبطأ فيُجاب بالرمز 202 مع معرّف مهمة، وتصل النتيجة عبر تدفق تقدم المهمة على المسار /api/v1/jobs/{jobId}/progress. كانت الإصدارات حتى 2.3.0 تُبقي الطلب مفتوحًا دائمًا وتجيب بالرمز 200.
       security:
         - bearerAuth: []
       requestBody:
@@ -6063,13 +6063,21 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - url
+              oneOf:
+                - required:
+                    - url
+                - required:
+                    - html
               properties:
                 url:
                   type: string
                   format: uri
-                  description: عنوان URL المراد التقاط لقطة له (http/https فقط)
+                  description: عنوان URL المراد التقاط لقطة له (http/https فقط). قدّم إما url أو html، وليس كليهما.
+                html:
+                  type: string
+                  minLength: 1
+                  maxLength: 5000000
+                  description: مستند HTML لعرضه بدلاً من URL، بحد أقصى 5 ميغابايت (5,000,000 حرف). قدّم إما url أو html، وليس كليهما.
                 format:
                   type: string
                   enum:
@@ -29767,9 +29775,9 @@ x-i18n:
       provenance: machine
       outputHash: 6e7b6ee11288
     paths./api/v1/tools/image/html-to-image.post.description:
-      sourceHash: 9f644fb184e8
+      sourceHash: fcff492e8c2f
       provenance: machine
-      outputHash: 94480bb150d3
+      outputHash: f6028c70a55e
     paths./api/v1/tools/image/strip-metadata/inspect.post.summary:
       sourceHash: 26c48e56ad62
       provenance: machine
@@ -34811,9 +34819,13 @@ x-i18n:
       provenance: machine
       outputHash: 0bd6546c4ecf
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/url/description:
-      sourceHash: ed5f19739f2a
+      sourceHash: 1f2bbf59572a
       provenance: machine
-      outputHash: a7b5b8965aa1
+      outputHash: 27b88efe8c09
+    ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/html/description:
+      sourceHash: '643778587e26'
+      provenance: machine
+      outputHash: 4f614d83cbdf
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine

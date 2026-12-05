@@ -6055,7 +6055,7 @@ paths:
       tags:
         - Image
       summary: Capturar página web como imagen
-      description: Captura una página web como una imagen de captura de pantalla de alta calidad. Acepta un cuerpo JSON con una URL y opciones de captura. La captura se ejecuta como un trabajo en cola. Una captura que termina dentro de la ventana de espera síncrona responde 200 con el resultado; una más lenta responde 202 con un id de trabajo, y el resultado llega por el flujo de progreso del trabajo en /api/v1/jobs/{jobId}/progress. Las versiones hasta la 2.3.0 mantenían siempre la solicitud abierta y respondían 200.
+      description: Captura una página web o un documento HTML insertado como una imagen de captura de pantalla de alta calidad. Acepta un cuerpo JSON con una URL o HTML y opciones de captura. El HTML insertado está limitado a 5 MB, y la ventana gráfica mide entre 320 y 3840 píxeles de ancho y entre 320 y 2160 píxeles de alto. La captura se ejecuta como un trabajo en cola. Una captura que termina dentro de la ventana de espera síncrona responde 200 con el resultado; una más lenta responde 202 con un id de trabajo, y el resultado llega por el flujo de progreso del trabajo en /api/v1/jobs/{jobId}/progress. Las versiones hasta la 2.3.0 mantenían siempre la solicitud abierta y respondían 200.
       security:
         - bearerAuth: []
       requestBody:
@@ -6064,13 +6064,21 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - url
+              oneOf:
+                - required:
+                    - url
+                - required:
+                    - html
               properties:
                 url:
                   type: string
                   format: uri
-                  description: URL a capturar (solo http/https)
+                  description: URL a capturar (solo http/https). Proporciona url o html, no ambos.
+                html:
+                  type: string
+                  minLength: 1
+                  maxLength: 5000000
+                  description: Documento HTML que se renderiza en lugar de una URL, hasta 5 MB (5.000.000 caracteres). Proporciona url o html, no ambos.
                 format:
                   type: string
                   enum:
@@ -29767,9 +29775,9 @@ x-i18n:
       provenance: machine
       outputHash: 799e21cdfc74
     paths./api/v1/tools/image/html-to-image.post.description:
-      sourceHash: 9f644fb184e8
+      sourceHash: fcff492e8c2f
       provenance: machine
-      outputHash: f56648affb4b
+      outputHash: 39cf22932dcc
     paths./api/v1/tools/image/strip-metadata/inspect.post.summary:
       sourceHash: 26c48e56ad62
       provenance: machine
@@ -34811,9 +34819,13 @@ x-i18n:
       provenance: machine
       outputHash: 36908be02d35
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/url/description:
-      sourceHash: ed5f19739f2a
+      sourceHash: 1f2bbf59572a
       provenance: machine
-      outputHash: 3297c4b2efc7
+      outputHash: a181d5613d65
+    ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/html/description:
+      sourceHash: '643778587e26'
+      provenance: machine
+      outputHash: f2c2c70de20b
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine

@@ -6056,7 +6056,7 @@ paths:
       tags:
         - Image
       summary: Снимок веб-страницы как изображение
-      description: Снимок веб-страницы как высококачественного изображения-скриншота. Принимает JSON body с URL и опциями захвата. Захват выполняется как задание в очереди. Захват, который завершается в пределах синхронного окна, отвечает кодом 200 с результатом; более медленный отвечает кодом 202 с идентификатором задания, а результат приходит в потоке прогресса задания по адресу /api/v1/jobs/{jobId}/progress. Версии до 2.3.0 включительно всегда держали запрос открытым и отвечали кодом 200.
+      description: Снимок веб-страницы или встроенного HTML-документа как высококачественного изображения-скриншота. Принимает JSON body с URL или HTML и опциями захвата. Встроенный HTML ограничен 5 МБ, а область просмотра имеет ширину 320-3840 пикселей и высоту 320-2160 пикселей. Захват выполняется как задание в очереди. Захват, который завершается в пределах синхронного окна, отвечает кодом 200 с результатом; более медленный отвечает кодом 202 с идентификатором задания, а результат приходит в потоке прогресса задания по адресу /api/v1/jobs/{jobId}/progress. Версии до 2.3.0 включительно всегда держали запрос открытым и отвечали кодом 200.
       security:
         - bearerAuth: []
       requestBody:
@@ -6065,13 +6065,21 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - url
+              oneOf:
+                - required:
+                    - url
+                - required:
+                    - html
               properties:
                 url:
                   type: string
                   format: uri
-                  description: URL для снимка (только http/https)
+                  description: URL для снимка (только http/https). Укажите url или html, но не оба.
+                html:
+                  type: string
+                  minLength: 1
+                  maxLength: 5000000
+                  description: HTML-документ для отрисовки вместо URL, до 5 МБ (5 000 000 символов). Укажите url или html, но не оба.
                 format:
                   type: string
                   enum:
@@ -29767,9 +29775,9 @@ x-i18n:
       provenance: machine
       outputHash: bc559430b526
     paths./api/v1/tools/image/html-to-image.post.description:
-      sourceHash: 9f644fb184e8
+      sourceHash: fcff492e8c2f
       provenance: machine
-      outputHash: ea9769abbf23
+      outputHash: dd4b885b855a
     paths./api/v1/tools/image/strip-metadata/inspect.post.summary:
       sourceHash: 26c48e56ad62
       provenance: machine
@@ -34811,9 +34819,13 @@ x-i18n:
       provenance: machine
       outputHash: 5541b9519f82
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/url/description:
-      sourceHash: ed5f19739f2a
+      sourceHash: 1f2bbf59572a
       provenance: machine
-      outputHash: 2a2ad9bf42a5
+      outputHash: 84c2bbca1ecd
+    ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/html/description:
+      sourceHash: '643778587e26'
+      provenance: machine
+      outputHash: 5dfb7a332f29
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine
