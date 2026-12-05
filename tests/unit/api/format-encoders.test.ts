@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   cjxlQuality,
   encodeBmp,
+  encodeEps,
   encodeIco,
   encodeJp2,
   encodeQoi,
@@ -175,6 +176,68 @@ describe("encodeJp2", () => {
       const high = await encodeJp2(input, 90);
       expect(low.length).toBeGreaterThan(0);
       expect(high.length).toBeGreaterThan(0);
+    } catch (err) {
+      if (err instanceof Error && err.message.includes("No ImageMagick")) return;
+      throw err;
+    }
+  });
+});
+
+/** Read a BoundingBox/HiResBoundingBox line into numbers, folding -0 to 0. */
+function boundingBox(eps: Buffer, name: "BoundingBox" | "HiResBoundingBox"): number[] | null {
+  const line = eps.toString("latin1").match(new RegExp(`^%%${name}:\\s*(.*)$`, "m"))?.[1];
+  if (!line) return null;
+  return line
+    .trim()
+    .split(/\s+/)
+    .map(Number)
+    .map((n) => (Object.is(n, -0) ? 0 : n));
+}
+
+describe("encodeEps", () => {
+  it("sizes a 4000px page to the pixel dimensions (#4448)", async () => {
+    const input = await createTestPng(4000, 4000);
+    try {
+      const result = await encodeEps(input);
+      expect(boundingBox(result, "BoundingBox")).toEqual([0, 0, 4000, 4000]);
+      expect(boundingBox(result, "HiResBoundingBox")).toEqual([0, 0, 4000, 4000]);
+    } catch (err) {
+      if (err instanceof Error && err.message.includes("No ImageMagick")) return;
+      throw err;
+    }
+  });
+
+  it("keeps a smaller page equal to the pixel dimensions", async () => {
+    const input = await createTestPng(800, 500);
+    try {
+      const result = await encodeEps(input);
+      expect(boundingBox(result, "BoundingBox")).toEqual([0, 0, 800, 500]);
+      expect(boundingBox(result, "HiResBoundingBox")).toEqual([0, 0, 800, 500]);
+    } catch (err) {
+      if (err instanceof Error && err.message.includes("No ImageMagick")) return;
+      throw err;
+    }
+  });
+
+  it("scales the page by a source density rather than forcing 72 dpi", async () => {
+    const input = await sharp({
+      create: {
+        width: 640,
+        height: 426,
+        channels: 4,
+        background: { r: 128, g: 64, b: 200, alpha: 1 },
+      },
+    })
+      .withMetadata({ density: 300 })
+      .png()
+      .toBuffer();
+    try {
+      const result = await encodeEps(input);
+      const hires = boundingBox(result, "HiResBoundingBox");
+      expect(hires?.[0]).toBe(0);
+      expect(hires?.[1]).toBe(0);
+      expect(hires?.[2]).toBeCloseTo((640 * 72) / 300, 1);
+      expect(hires?.[3]).toBeCloseTo((426 * 72) / 300, 1);
     } catch (err) {
       if (err instanceof Error && err.message.includes("No ImageMagick")) return;
       throw err;
