@@ -199,6 +199,32 @@ test.describe("@mobile A result taller than the preview area", () => {
     const beforeImg = slider.locator("img[alt='Original']");
     const afterImg = slider.locator("img[alt='Processed']");
 
+    // The frame width is capped by the image aspect ratio and the height the
+    // preview pane leaves for it (#4946, #5288). That cap lands after the image
+    // loads, so WebKit can still report the first-pass 70dvh width when the
+    // boxes are read here, while the images have already taken the narrower
+    // width (#5483). Wait for the frame to settle before sizing the images.
+    const boxGap = async () => {
+      const [s, b, a] = await Promise.all([
+        slider.boundingBox(),
+        beforeImg.boundingBox(),
+        afterImg.boundingBox(),
+      ]);
+      if (!s || !b || !a) return Number.POSITIVE_INFINITY;
+      return Math.max(
+        Math.abs(b.width - (s.width - 2)),
+        Math.abs(b.height - (s.height - 2)),
+        Math.abs(a.width - (s.width - 2)),
+        Math.abs(a.height - (s.height - 2)),
+      );
+    };
+    await expect
+      .poll(boxGap, {
+        message: "the slider frame should settle before the images are measured",
+        timeout: 5_000,
+      })
+      .toBeLessThan(0.05);
+
     const sliderBox = await slider.boundingBox();
     const beforeBox = await beforeImg.boundingBox();
     const afterBox = await afterImg.boundingBox();
