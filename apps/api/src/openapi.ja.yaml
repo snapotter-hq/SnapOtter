@@ -12388,6 +12388,7 @@ paths:
                     オプションを含む JSON 文字列:
                     - `fadeInS` (number 0-30, デフォルト 1) - フェードインの長さ（秒）
                     - `fadeOutS` (number 0-30, デフォルト 1) - フェードアウトの長さ（秒）
+                    `fadeInS` または `fadeOutS` の少なくとも一方は 0 より大きい必要があります。
             example:
               file: photo.png
               settings: '{}'
@@ -36827,9 +36828,9 @@ x-i18n:
       provenance: machine
       outputHash: 36fbc584f5b9
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b6ef3440164c
+      sourceHash: 1c12adad2fd5
       provenance: machine
-      outputHash: 54f74a5f65c3
+      outputHash: f7080263ac2f
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

@@ -12432,6 +12432,7 @@ paths:
                     String JSON dengan opsi:
                     - `fadeInS` (angka 0-30, default 1) - Durasi fade-in dalam detik
                     - `fadeOutS` (angka 0-30, default 1) - Durasi fade-out dalam detik
+                    Setidaknya satu dari `fadeInS` atau `fadeOutS` harus lebih besar dari 0.
             example:
               file: photo.png
               settings: '{}'
@@ -36896,9 +36897,9 @@ x-i18n:
       provenance: machine
       outputHash: 0f30155cc839
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b6ef3440164c
+      sourceHash: 1c12adad2fd5
       provenance: machine
-      outputHash: 60cc26bc1c78
+      outputHash: 4569d5ebaad3
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine
