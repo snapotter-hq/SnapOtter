@@ -1072,7 +1072,7 @@ export const vi: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "Chuẩn hóa âm thanh video",
-      description: "Chuẩn hóa âm lượng video theo tiêu chuẩn phát sóng",
+      description: "Chuẩn hóa âm lượng video về -16 LUFS cho phát trực tuyến và podcast",
     },
     "aspect-pad": {
       name: "Thêm viền tỷ lệ",
@@ -1157,7 +1157,7 @@ export const vi: TranslationKeys = {
     },
     "normalize-audio": {
       name: "Chuẩn hóa âm thanh",
-      description: "Cân bằng âm lượng theo mức tiêu chuẩn phát sóng",
+      description: "Chuẩn hóa âm thanh về -16 LUFS cho phát trực tuyến và podcast",
     },
     "fade-audio": {
       name: "Mờ dần âm thanh",
@@ -3691,7 +3691,7 @@ export const vi: TranslationKeys = {
       progressLabel: "Đang đảo ngược",
     },
     "video-loudnorm": {
-      hint: "Chuẩn hóa âm lượng theo tiêu chuẩn phát sóng EBU R128",
+      hint: "Chuẩn hóa âm thanh về -16 LUFS cho phát trực tuyến và podcast",
       submit: "Chuẩn hóa",
       submitBatch: "Chuẩn hóa ({count} tệp)",
       progressLabel: "Đang chuẩn hóa",
@@ -3884,7 +3884,7 @@ export const vi: TranslationKeys = {
       progressLabel: "Đang chỉnh âm lượng",
     },
     "normalize-audio": {
-      hint: "Chuẩn hóa âm lượng EBU R128",
+      hint: "Chuẩn hóa âm thanh về -16 LUFS cho phát trực tuyến và podcast",
       submit: "Chuẩn hóa",
       submitBatch: "Chuẩn hóa ({count} tệp)",
       progressLabel: "Đang chuẩn hóa",
@@ -4364,6 +4364,9 @@ export const vi: TranslationKeys = {
     },
     "csv-json": {
       pretty: "Định dạng đẹp",
+      typed: "Giá trị có kiểu",
+      typedHint:
+        "Ghi số và true/false dưới dạng số và boolean JSON, ô trống thành null. Số 0 ở đầu và số quá lớn với JavaScript vẫn là văn bản.",
       submit: "Chuyển đổi",
       submitBatch: "Chuyển đổi ({count} tệp)",
       progressLabel: "Đang chuyển đổi",
@@ -5276,7 +5279,7 @@ export const vi: TranslationKeys = {
       languageLabel: "Ngôn ngữ",
       languageDescription: "Ngôn ngữ giao diện",
       loginAttemptLimitLabel: "Giới hạn đăng nhập",
-      loginAttemptLimitDescription: "Số lần đăng nhập thất bại tối đa mỗi phút trước khi khóa",
+      loginAttemptLimitDescription: "Số yêu cầu đăng nhập tối đa mỗi phút trên mỗi IP",
       fileManagementHeading: "Quản lý tệp",
       maxFileAgeLabel: "Thời gian lưu tệp tối đa (giờ)",
       maxFileAgeDescription: "Thời gian lưu giữ tệp đã xử lý trước khi tự động dọn dẹp",
@@ -5946,6 +5949,7 @@ export const vi: TranslationKeys = {
     },
   },
   dropzone: {
+    unsupportedFileNamed: "Tệp {ext} không được công cụ này hỗ trợ",
     unsupportedFileType: "Loại tệp này không được công cụ này hỗ trợ",
     urlFetchFailed: "Không thể tải tệp từ URL",
     ariaLabel: "Vùng thả tệp",

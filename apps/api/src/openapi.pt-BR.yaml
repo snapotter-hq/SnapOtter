@@ -6055,7 +6055,7 @@ paths:
       tags:
         - Image
       summary: Capturar página web como imagem
-      description: Captura uma página web como uma imagem de captura de tela de alta qualidade. Aceita um corpo JSON com uma URL e opções de captura. A captura roda como um job em fila. Uma captura que termina dentro da janela síncrona responde 200 com o resultado; uma mais lenta responde 202 com um ID de job, e o resultado chega no fluxo de progresso do job em /api/v1/jobs/{jobId}/progress. As versões até a 2.3.0 sempre mantinham a requisição aberta e respondiam 200.
+      description: Captura uma página web ou um documento HTML embutido como uma imagem de captura de tela de alta qualidade. Aceita um corpo JSON com uma URL ou HTML e opções de captura. O HTML embutido é limitado a 5 MB, e a viewport tem 320-3840 pixels de largura e 320-2160 pixels de altura. A captura roda como um job em fila. Uma captura que termina dentro da janela síncrona responde 200 com o resultado; uma mais lenta responde 202 com um ID de job, e o resultado chega no fluxo de progresso do job em /api/v1/jobs/{jobId}/progress. As versões até a 2.3.0 sempre mantinham a requisição aberta e respondiam 200.
       security:
         - bearerAuth: []
       requestBody:
@@ -6064,13 +6064,21 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - url
+              oneOf:
+                - required:
+                    - url
+                - required:
+                    - html
               properties:
                 url:
                   type: string
                   format: uri
-                  description: URL a capturar (somente http/https)
+                  description: URL a capturar (somente http/https). Informe url ou html, não ambos.
+                html:
+                  type: string
+                  minLength: 1
+                  maxLength: 5000000
+                  description: Documento HTML a renderizar em vez de uma URL, até 5 MB (5.000.000 caracteres). Informe url ou html, não ambos.
                 format:
                   type: string
                   enum:
@@ -6987,7 +6995,8 @@ paths:
         - Files
       summary: Gerar preview de imagem
       description: Converte qualquer imagem (inclusive HEIC/HEIF) em um preview WebP, redimensionado para caber em 1200x1200 pixels.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -9700,11 +9709,10 @@ paths:
           example: 1
         - name: limit
           in: query
-          description: Resultados por página (1 a 100, padrão 50)
+          description: Resultados por página (mínimo 1, padrão 50). Limitado por AUDIT_LOG_MAX_LIMIT, que é 100 por padrão e pode ser aumentado, ou definido como 0 para nenhum limite. Um valor acima do limite retorna um 400 que o informa.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
             default: 50
           example: 50
         - name: action
@@ -10915,7 +10923,7 @@ paths:
       tags:
         - Video
       summary: Normalizar Áudio do Vídeo
-      description: Normaliza o volume do áudio do vídeo para o padrão de transmissão (EBU R128).
+      description: Normaliza o áudio do vídeo para -16 LUFS para reprodução em streaming e podcasts (medição de loudness EBU R128).
       security:
         - bearerAuth: []
       requestBody:
@@ -12358,7 +12366,7 @@ paths:
       tags:
         - Audio
       summary: Normalizar Áudio
-      description: Uniformiza a intensidade sonora para os níveis do padrão de transmissão (EBU R128, -16 LUFS).
+      description: Normaliza o áudio para -16 LUFS para reprodução em streaming e podcasts (medição de loudness EBU R128).
       security:
         - bearerAuth: []
       requestBody:
@@ -12432,6 +12440,7 @@ paths:
                     String JSON com as opções:
                     - `fadeInS` (número de 0 a 30, padrão 1) - Duração do fade-in em segundos
                     - `fadeOutS` (número de 0 a 30, padrão 1) - Duração do fade-out em segundos
+                    Pelo menos um de `fadeInS` ou `fadeOutS` deve ser maior que 0.
             example:
               file: photo.png
               settings: '{}'
@@ -27999,7 +28008,8 @@ paths:
         - Files
       summary: Gerar preview de upload
       description: Gera um preview MP4 ou MP3 sob demanda para um arquivo de mídia enviado.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -29763,9 +29773,9 @@ x-i18n:
       provenance: machine
       outputHash: e0ac47d0bb32
     paths./api/v1/tools/image/html-to-image.post.description:
-      sourceHash: 9f644fb184e8
+      sourceHash: fcff492e8c2f
       provenance: machine
-      outputHash: ab6cf67d066a
+      outputHash: 8adc6c65df0e
     paths./api/v1/tools/image/strip-metadata/inspect.post.summary:
       sourceHash: 26c48e56ad62
       provenance: machine
@@ -30355,9 +30365,9 @@ x-i18n:
       provenance: machine
       outputHash: 21e626a2398e
     paths./api/v1/tools/video/video-loudnorm.post.description:
-      sourceHash: 019f6147f722
+      sourceHash: 014a68ccf3e9
       provenance: machine
-      outputHash: a337cfe27df6
+      outputHash: ffce930c53fa
     paths./api/v1/tools/video/aspect-pad.post.summary:
       sourceHash: aa7c02eeacf1
       provenance: machine
@@ -30531,9 +30541,9 @@ x-i18n:
       provenance: machine
       outputHash: 212fc75a6321
     paths./api/v1/tools/audio/normalize-audio.post.description:
-      sourceHash: d9993db45ccb
+      sourceHash: 4e73f9542363
       provenance: machine
-      outputHash: 7459cd5b30bc
+      outputHash: 67bdfed98cfa
     paths./api/v1/tools/audio/fade-audio.post.summary:
       sourceHash: fc7e035a63d5
       provenance: machine
@@ -34807,9 +34817,13 @@ x-i18n:
       provenance: machine
       outputHash: 6e87ce8a1e5f
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/url/description:
-      sourceHash: ed5f19739f2a
+      sourceHash: 1f2bbf59572a
       provenance: machine
-      outputHash: b9a77c62239a
+      outputHash: 0fd7eebbef35
+    ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/html/description:
+      sourceHash: '643778587e26'
+      provenance: machine
+      outputHash: 90d8b8bc7053
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine
@@ -35971,9 +35985,9 @@ x-i18n:
       provenance: machine
       outputHash: 7d7cf6627446
     ptr:/paths/~1api~1v1~1audit-log/get/parameters/1/description:
-      sourceHash: 908cb38f47a8
+      sourceHash: e91f669b7132
       provenance: machine
-      outputHash: c8d9c5f325b8
+      outputHash: '035037499794'
     ptr:/paths/~1api~1v1~1audit-log/get/parameters/2/description:
       sourceHash: 1ea8b69c7646
       provenance: machine
@@ -36895,9 +36909,9 @@ x-i18n:
       provenance: machine
       outputHash: 29f339cef274
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b6ef3440164c
+      sourceHash: 1c12adad2fd5
       provenance: machine
-      outputHash: 6ef62db852cd
+      outputHash: cde3bf33c924
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

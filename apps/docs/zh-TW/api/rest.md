@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 參考。工具端點、批次處理、管線、檔案庫、驗證、團隊與管理操作。"
-i18n_source_hash: 462a2696c40d
+i18n_source_hash: b13479a3e642
 i18n_provenance: human
-i18n_output_hash: 52862f6eca28
+i18n_output_hash: 3dc26ad98a80
 i18n_hash_version: 2
 ---
 
@@ -316,7 +316,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `trim-audio` | 修剪音訊 | `mode`（range/ends）、`startS`、`endS`、`cutStartS`、`cutEndS` |
 | `volume-adjust` | 音量調整 | `gainDb`（-30 至 30） |
 | `normalize-audio` | 正規化音訊 | - （EBU R128，-16 LUFS） |
-| `fade-audio` | 淡入淡出音訊 | `fadeInS`（0-30）、`fadeOutS`（0-30） |
+| `fade-audio` | 淡入淡出音訊 | `fadeInS`（0-30）、`fadeOutS`（0-30）；至少要有一個大於 0 |
 | `reverse-audio` | 倒轉音訊 | - |
 | `audio-speed` | 音訊速度 | `factor`（0.25-4） |
 | `pitch-shift` | 音高位移 | `semitones`（-12 至 12） |

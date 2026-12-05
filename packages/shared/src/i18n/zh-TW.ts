@@ -801,7 +801,7 @@ export const zhTW: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "標準化影片音量",
-      description: "將影片音量標準化至廣播標準",
+      description: "將影片音訊的音量標準化為 -16 LUFS，適合串流與播客",
     },
     "aspect-pad": {
       name: "比例填充",
@@ -885,7 +885,7 @@ export const zhTW: TranslationKeys = {
     },
     "normalize-audio": {
       name: "音量標準化",
-      description: "將響度均衡至廣播標準等級",
+      description: "將音訊標準化為 -16 LUFS，適合串流與播客",
     },
     "fade-audio": {
       name: "音訊淡化",
@@ -3372,7 +3372,7 @@ export const zhTW: TranslationKeys = {
       progressLabel: "正在倒轉",
     },
     "video-loudnorm": {
-      hint: "將音訊正規化至 EBU R128 廣播標準",
+      hint: "將音訊標準化為 -16 LUFS，適合串流與播客",
       submit: "正規化",
       submitBatch: "正規化（{count} 個檔案）",
       progressLabel: "正在正規化",
@@ -3563,7 +3563,7 @@ export const zhTW: TranslationKeys = {
       progressLabel: "正在調整音量",
     },
     "normalize-audio": {
-      hint: "EBU R128 響度正規化",
+      hint: "將音訊標準化為 -16 LUFS，適合串流與播客",
       submit: "正規化",
       submitBatch: "正規化（{count} 個檔案）",
       progressLabel: "正在正規化",
@@ -4040,6 +4040,9 @@ export const zhTW: TranslationKeys = {
     },
     "csv-json": {
       pretty: "美化輸出",
+      typed: "型別化取值",
+      typedHint:
+        "將數字和 true/false 寫成 JSON 數字和布林值，空白儲存格寫成 null。前導零和超出 JavaScript 安全範圍的數字維持為文字。",
       submit: "轉換",
       submitBatch: "轉換（{count} 個檔案）",
       progressLabel: "正在轉換",
@@ -4945,7 +4948,7 @@ export const zhTW: TranslationKeys = {
       languageLabel: "語言",
       languageDescription: "介面語言",
       loginAttemptLimitLabel: "登入嘗試限制",
-      loginAttemptLimitDescription: "鎖定前每分鐘最大登入失敗次數",
+      loginAttemptLimitDescription: "每個 IP 每分鐘的登入請求數上限",
       fileManagementHeading: "檔案管理",
       maxFileAgeLabel: "檔案最大保留時間（小時）",
       maxFileAgeDescription: "處理後的檔案在自動清理前保留的時間",
@@ -5589,6 +5592,7 @@ export const zhTW: TranslationKeys = {
     },
   },
   dropzone: {
+    unsupportedFileNamed: "此工具不支援 {ext} 檔案",
     unsupportedFileType: "此工具不支援該檔案類型",
     urlFetchFailed: "無法從URL取得檔案",
     ariaLabel: "檔案拖放區域",

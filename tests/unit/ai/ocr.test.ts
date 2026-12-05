@@ -415,6 +415,25 @@ describe("extractText error and progress behavior", () => {
     expect(runAdaptiveTesseract).not.toHaveBeenCalled();
   });
 
+  it("applies a configured pixel limit and names it", async () => {
+    await expect(
+      extractText(INPUT, "/tmp/ocr", { quality: "fast", maxPixels: 400_000 }),
+    ).rejects.toThrow("OCR input exceeds the 400,000 pixel safety limit");
+    expect(runAdaptiveTesseract).not.toHaveBeenCalled();
+  });
+
+  it("accepts an image under a raised pixel limit", async () => {
+    await expect(
+      extractText(INPUT, "/tmp/ocr", { quality: "fast", maxPixels: 1_000_000 }),
+    ).resolves.toMatchObject({ text: "text" });
+  });
+
+  it("treats maxPixels=0 as no OCR-specific limit", async () => {
+    await expect(
+      extractText(INPUT, "/tmp/ocr", { quality: "fast", maxPixels: 0 }),
+    ).resolves.toMatchObject({ text: "text" });
+  });
+
   it("propagates image conversion failures", async () => {
     vi.mocked(sharp).mockImplementation(
       () =>

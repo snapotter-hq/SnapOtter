@@ -1,10 +1,13 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { formatFfmpegSeconds, runMediaTool } from "../../lib/media-tool.js";
-import { InputValidationError } from "../../modality/contract.js";
+import {
+  assertStartWithinDuration,
+  formatFfmpegSeconds,
+  runMediaTool,
+} from "../../lib/media-tool.js";
 import { createToolRoute } from "../tool-factory.js";
 
-const settingsSchema = z.object({
+export const videoToGifSettingsSchema = z.object({
   fps: z.number().int().min(1).max(30).default(12),
   width: z.number().int().min(64).max(1280).default(480),
   startS: z.number().finite().min(0).default(0),
@@ -14,19 +17,23 @@ const settingsSchema = z.object({
 export function registerVideoToGif(app: FastifyInstance) {
   createToolRoute(app, {
     toolId: "video-to-gif",
-    settingsSchema,
+    settingsSchema: videoToGifSettingsSchema,
+    // The intake probe already read the duration, so a start past the end is
+    // refused before enqueue instead of failing the job a client must poll.
+    preValidate: ({ inputs, settings }) => {
+      assertStartWithinDuration(settings.startS, inputs[0]?.durationS ?? null);
+    },
     process: async () => {
       throw new Error("video-to-gif is v2-only");
     },
     processV2: async (ctx) => {
-      const settings = settingsSchema.parse(ctx.settings);
+      const settings = videoToGifSettingsSchema.parse(ctx.settings);
       const base = ctx.inputs[0].filename.replace(/\.[^.]+$/, "");
       const outName = `${base}.gif`;
 
       const { outPath } = await runMediaTool(ctx, outName, (inPath, out, info) => {
-        if (settings.startS >= (info.durationS ?? Infinity)) {
-          throw new InputValidationError("Start is beyond the end of the video");
-        }
+        // Batch and pipeline runs skip preValidate, so keep the guard here too.
+        assertStartWithinDuration(settings.startS, info.durationS);
         // Place -ss/-t AFTER -i (output-side seeking) so ffmpeg decodes
         // from the start.  Input-side seeking relies on a keyframe index
         // which FLV (and some other legacy containers) often lack, causing

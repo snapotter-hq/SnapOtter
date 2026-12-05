@@ -1068,7 +1068,7 @@ export const pl: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "Normalizuj audio wideo",
-      description: "Znormalizuj głośność audio wideo do standardu emisyjnego",
+      description: "Normalizuj dźwięk wideo do -16 LUFS na potrzeby streamingu i podcastów",
     },
     "aspect-pad": {
       name: "Dopełnienie proporcji",
@@ -1153,7 +1153,7 @@ export const pl: TranslationKeys = {
     },
     "normalize-audio": {
       name: "Normalizuj audio",
-      description: "Wyrównaj głośność do standardu emisyjnego",
+      description: "Normalizuj dźwięk do -16 LUFS na potrzeby streamingu i podcastów",
     },
     "fade-audio": {
       name: "Wygaszanie audio",
@@ -3701,7 +3701,7 @@ export const pl: TranslationKeys = {
       progressLabel: "Odwracanie",
     },
     "video-loudnorm": {
-      hint: "Normalizuje dźwięk do standardu EBU R128",
+      hint: "Normalizuje dźwięk do -16 LUFS na potrzeby streamingu i podcastów",
       submit: "Normalizuj",
       submitBatch: "Normalizuj ({count} plików)",
       progressLabel: "Normalizacja",
@@ -3894,7 +3894,7 @@ export const pl: TranslationKeys = {
       progressLabel: "Dostosowywanie głośności",
     },
     "normalize-audio": {
-      hint: "Normalizacja głośności EBU R128",
+      hint: "Normalizuje dźwięk do -16 LUFS na potrzeby streamingu i podcastów",
       submit: "Normalizuj",
       submitBatch: "Normalizuj ({count} plików)",
       progressLabel: "Normalizacja",
@@ -4378,6 +4378,9 @@ export const pl: TranslationKeys = {
     },
     "csv-json": {
       pretty: "Formatowanie czytelne",
+      typed: "Wartości z typem",
+      typedHint:
+        "Zapisuje liczby i true/false jako liczby i wartości logiczne JSON, a puste komórki jako null. Zera wiodące i liczby za duże dla JavaScript pozostają tekstem.",
       submit: "Konwertuj",
       submitBatch: "Konwertuj ({count} plików)",
       progressLabel: "Konwersja",
@@ -5295,7 +5298,7 @@ export const pl: TranslationKeys = {
       languageDescription: "Język interfejsu",
       loginAttemptLimitLabel: "Limit prób logowania",
       loginAttemptLimitDescription:
-        "Maksymalna liczba nieudanych prób logowania na minutę przed blokadą",
+        "Maksymalna liczba żądań logowania na minutę z jednego adresu IP",
       fileManagementHeading: "Zarządzanie plikami",
       maxFileAgeLabel: "Maks. czas przechowywania plików (godziny)",
       maxFileAgeDescription:
@@ -5981,6 +5984,7 @@ export const pl: TranslationKeys = {
     },
   },
   dropzone: {
+    unsupportedFileNamed: "Pliki {ext} nie są obsługiwane przez to narzędzie",
     unsupportedFileType: "Ten typ pliku nie jest obsługiwany przez to narzędzie",
     urlFetchFailed: "Nie udało się pobrać pliku z URL",
     ariaLabel: "Strefa upuszczania plików",

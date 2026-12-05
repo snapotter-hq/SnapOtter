@@ -1074,7 +1074,7 @@ export const de: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "Videoaudio normalisieren",
-      description: "Audio-Lautstärke des Videos auf Sendestandard normalisieren",
+      description: "Videoaudio auf -16 LUFS für Streaming und Podcasts normalisieren",
     },
     "aspect-pad": {
       name: "Seitenverhältnis auffüllen",
@@ -1159,7 +1159,7 @@ export const de: TranslationKeys = {
     },
     "normalize-audio": {
       name: "Audio normalisieren",
-      description: "Lautstärke auf Sendestandard-Pegel angleichen",
+      description: "Audio auf -16 LUFS für Streaming und Podcasts normalisieren",
     },
     "fade-audio": {
       name: "Audio ein-/ausblenden",
@@ -3722,7 +3722,7 @@ export const de: TranslationKeys = {
       progressLabel: "Wird umgekehrt",
     },
     "video-loudnorm": {
-      hint: "Normalisiert Audio auf den EBU-R128-Sendestandard",
+      hint: "Normalisiert Audio auf -16 LUFS für Streaming und Podcasts",
       submit: "Normalisieren",
       submitBatch: "Normalisieren ({count} Dateien)",
       progressLabel: "Wird normalisiert",
@@ -3915,7 +3915,7 @@ export const de: TranslationKeys = {
       progressLabel: "Lautstärke wird angepasst",
     },
     "normalize-audio": {
-      hint: "EBU R128 Lautheitsnormalisierung",
+      hint: "Normalisiert Audio auf -16 LUFS für Streaming und Podcasts",
       submit: "Normalisieren",
       submitBatch: "Normalisieren ({count} Dateien)",
       progressLabel: "Wird normalisiert",
@@ -4399,6 +4399,9 @@ export const de: TranslationKeys = {
     },
     "csv-json": {
       pretty: "Formatierte Ausgabe",
+      typed: "Typisierte Werte",
+      typedHint:
+        "Schreibt Zahlen und true/false als JSON-Zahlen und -Booleans, leere Zellen als null. Führende Nullen und für JavaScript zu große Zahlen bleiben Text.",
       submit: "Konvertieren",
       submitBatch: "Konvertieren ({count} Dateien)",
       progressLabel: "Wird konvertiert",
@@ -5318,8 +5321,7 @@ export const de: TranslationKeys = {
       languageLabel: "Sprache",
       languageDescription: "Sprache der Benutzeroberfläche",
       loginAttemptLimitLabel: "Anmeldeversuchslimit",
-      loginAttemptLimitDescription:
-        "Maximale fehlgeschlagene Anmeldeversuche pro Minute vor Sperrung",
+      loginAttemptLimitDescription: "Maximale Anmeldeanfragen pro Minute und IP",
       fileManagementHeading: "Dateiverwaltung",
       maxFileAgeLabel: "Maximales Dateialter (Stunden)",
       maxFileAgeDescription:
@@ -6013,6 +6015,7 @@ export const de: TranslationKeys = {
     },
   },
   dropzone: {
+    unsupportedFileNamed: "{ext}-Dateien werden von diesem Werkzeug nicht unterstützt",
     unsupportedFileType: "Dieser Dateityp wird von diesem Werkzeug nicht unterstützt",
     urlFetchFailed: "Datei konnte nicht von URL abgerufen werden",
     ariaLabel: "Datei-Ablagezone",

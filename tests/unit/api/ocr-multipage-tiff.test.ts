@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { MAX_PDF_OCR_PAGES, type OcrResult } from "@snapotter/ai";
 import sharp from "sharp";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { env } from "../../../apps/api/src/config.js";
 import { getToolConfig } from "../../../apps/api/src/routes/tool-factory.js";
 import { fixtures, readFixture } from "../../fixtures/index.js";
 
@@ -97,6 +98,7 @@ afterAll(async () => {
 
 beforeEach(() => {
   mocks.maxPixels = DEFAULT_MAX_PIXELS;
+  env.MAX_OCR_INPUT_PIXELS = DEFAULT_MAX_PIXELS;
   mocks.extractText.mockReset();
   mocks.extractText.mockImplementation(async (buffer: Buffer) =>
     result(`text of page ${(await pageIndexOf(buffer)) + 1}\n`),
@@ -207,7 +209,7 @@ describe("OCR on a multi-page TIFF (#4364)", () => {
 
   it("refuses a later page over the pixel limit as an input error", async () => {
     // Page 1 is 80x30 (2,400 pixels) and page 2 is 50x50 (2,500).
-    mocks.maxPixels = 2_450;
+    env.MAX_OCR_INPUT_PIXELS = 2_450;
     mocks.extractText.mockImplementation(async () => result("page text"));
 
     await expect(

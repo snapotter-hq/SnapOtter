@@ -7,7 +7,10 @@ import { describe, expect, it } from "vitest";
 const root = join(__dirname, "../../..");
 const spec = load(readFileSync(join(root, "apps/api/src/openapi.yaml"), "utf8")) as {
   info: { version: string };
-  paths: Record<string, Record<string, Record<string, unknown>>>;
+  paths: Record<
+    string,
+    Record<string, { security?: Array<Record<string, string[]>> } & Record<string, unknown>>
+  >;
   components: {
     schemas: Record<string, { required?: string[]; properties?: Record<string, unknown> }>;
   };
@@ -34,6 +37,14 @@ const operations = Object.entries(spec.paths).flatMap(([path, item]) =>
 describe("openapi.yaml contract", () => {
   it("reports an API-major version, not the app version", () => {
     expect(spec.info.version).toMatch(/^[1-9]\d*\.0\.0$/);
+  });
+
+  it("documents bearer auth on the preview routes the code gates", () => {
+    // Both POST handlers call requirePermission("tools:use"), so a missing
+    // security entry would tell clients they are public (#4356).
+    for (const path of ["/api/v1/preview", "/api/v1/preview/generate"]) {
+      expect(spec.paths[path]?.post?.security, path).toEqual([{ bearerAuth: [] }]);
+    }
   });
 
   it("declares security on every operation instead of inheriting the global one", () => {
@@ -124,6 +135,23 @@ describe("openapi.yaml contract", () => {
     expect(Object.keys(latest.properties as object).sort()).toEqual(["url", "version"]);
     expect(parseLatestRelease(json.example.latest)).toEqual(json.example.latest);
     expect(ok["200"].description).toMatch(/analytics is off/);
+  });
+
+  // The route's .refine rejects fadeInS: 0 with fadeOutS: 0 (#4414), so the
+  // settings text must not leave "0-30" reading as 0/0 valid.
+  it("documents the fade-audio at-least-one-fade rule", () => {
+    const op = spec.paths["/api/v1/tools/audio/fade-audio"]?.post as {
+      requestBody: {
+        content: {
+          "multipart/form-data": {
+            schema: { properties: { settings: { description: string } } };
+          };
+        };
+      };
+    };
+    const settingsDoc =
+      op.requestBody.content["multipart/form-data"].schema.properties.settings.description;
+    expect(settingsDoc).toMatch(/at least one of `fadeInS` or `fadeOutS` must be above 0/i);
   });
 
   // The route enforces one image per cell unless cells opt slots out, and

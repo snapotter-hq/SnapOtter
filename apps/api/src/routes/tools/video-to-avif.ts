@@ -2,8 +2,11 @@ import { softwareEncoder } from "@snapotter/media-engine";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { avifCrf } from "../../lib/animated-avif.js";
-import { formatFfmpegSeconds, runMediaTool } from "../../lib/media-tool.js";
-import { InputValidationError } from "../../modality/contract.js";
+import {
+  assertStartWithinDuration,
+  formatFfmpegSeconds,
+  runMediaTool,
+} from "../../lib/media-tool.js";
 import { createToolRoute } from "../tool-factory.js";
 
 // AV1 is slow on a CPU, so the clip is capped the way video-to-gif caps it.
@@ -20,6 +23,11 @@ export function registerVideoToAvif(app: FastifyInstance) {
   createToolRoute(app, {
     toolId: "video-to-avif",
     settingsSchema,
+    // The intake probe already read the duration, so a start past the end is
+    // refused before enqueue instead of failing the job a client must poll.
+    preValidate: ({ inputs, settings }) => {
+      assertStartWithinDuration(settings.startS, inputs[0]?.durationS ?? null);
+    },
     process: async () => {
       throw new Error("video-to-avif is v2-only");
     },
@@ -32,9 +40,8 @@ export function registerVideoToAvif(app: FastifyInstance) {
       const width = settings.width - (settings.width % 2);
 
       const { outPath } = await runMediaTool(ctx, outName, (inPath, out, info) => {
-        if (settings.startS >= (info.durationS ?? Infinity)) {
-          throw new InputValidationError("Start is beyond the end of the video");
-        }
+        // Batch and pipeline runs skip preValidate, so keep the guard here too.
+        assertStartWithinDuration(settings.startS, info.durationS);
         // Output-side -ss/-t, as in video-to-gif: input-side seeking needs a
         // keyframe index that FLV and other legacy containers often lack.
         // Software only: -preset 8 is libsvtav1's numeric speed preset, which

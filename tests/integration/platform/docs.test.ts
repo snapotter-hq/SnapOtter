@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { apiToolPath, TOOLS, toolSection } from "@snapotter/shared";
+import { APP_VERSION, apiToolPath, TOOLS, toolSection } from "@snapotter/shared";
+import { load } from "js-yaml";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildTestApp, type TestApp } from "../test-server";
 
@@ -28,6 +29,26 @@ describe("API docs", () => {
     expect(res.headers["content-type"]).toContain("text/yaml");
     expect(res.body).toContain("openapi: 3.1.0");
     expect(res.body).toContain("SnapOtter API");
+  });
+
+  it("serves the spec with the application version", async () => {
+    const res = await testApp.app.inject({ method: "GET", url: "/api/v1/openapi.yaml" });
+    const spec = load(res.body) as { info: { version: string } };
+    expect(spec.info.version).toBe(APP_VERSION);
+
+    const llms = await testApp.app.inject({ method: "GET", url: "/llms-full.txt" });
+    expect(llms.statusCode).toBe(200);
+    expect(llms.body).toContain(`# SnapOtter API v${APP_VERSION}`);
+  });
+
+  it("documents bearer auth on the preview routes the code gates", async () => {
+    const res = await testApp.app.inject({ method: "GET", url: "/api/v1/openapi.yaml" });
+    const spec = load(res.body) as {
+      paths: Record<string, Record<string, { security?: Array<Record<string, string[]>> }>>;
+    };
+    for (const path of ["/api/v1/preview", "/api/v1/preview/generate"]) {
+      expect(spec.paths[path]?.post?.security, path).toEqual([{ bearerAuth: [] }]);
+    }
   });
 
   it("serves an ASCII-only spec (strict YAML parsers reject high-byte chars)", async () => {

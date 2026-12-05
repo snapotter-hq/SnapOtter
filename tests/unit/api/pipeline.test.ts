@@ -5046,7 +5046,8 @@ describe("POST /api/v1/pipeline/execute upload faults (#1642, #2860)", () => {
 
         expect(docPrepReply.statusCode).toBe(503);
         expect(docPrepReply.payload).toEqual({
-          error: "PDF processing is unavailable on this server because qpdf could not be started.",
+          error:
+            "Step 1 (rotate-pdf): PDF processing is unavailable on this server because qpdf could not be started.",
           details:
             "Check QPDF_PATH: it must point at an executable qpdf binary, or be unset to use the one in the container.",
           code: "ENGINE_UNAVAILABLE",
@@ -5363,5 +5364,89 @@ describe("pipeline validation logger binding (#1621)", () => {
     } finally {
       storeValidatedOcrPdfSpy.mockReset();
     }
+  });
+});
+
+// ── Step 1 input error attribution (#4344) ─────────────────────────────
+
+describe("pipeline step attribution for step 1 input errors (#4344)", () => {
+  const imageToolId = `pipeline-4344-image-${Math.random().toString(36).slice(2, 8)}`;
+  registerToolProcessFn({
+    toolId: imageToolId,
+    settingsSchema: {
+      safeParse: (d: unknown) => ({ success: true, data: d ?? {} }),
+      parse: (d: unknown) => d ?? {},
+    } as never,
+    process: async (buf: Buffer) => ({
+      buffer: buf,
+      filename: "out.png",
+      contentType: "image/png",
+    }),
+  });
+
+  it("names the step and tool when step 1 rejects its input", async () => {
+    vi.clearAllMocks();
+    const { InputValidationError } = await import("../../../apps/api/src/modality/contract.js");
+    const { inputHandlerFor } = await import("../../../apps/api/src/modality/input-handler.js");
+    const prepare = vi
+      .spyOn(inputHandlerFor("video"), "prepare")
+      .mockRejectedValueOnce(new InputValidationError("File is a still image, not a video"));
+    try {
+      const reply = await invokePipelineExecuteRoute([
+        { type: "file", filename: "photo.png", content: Buffer.from("png-bytes") },
+        {
+          type: "field",
+          fieldname: "pipeline",
+          value: JSON.stringify({
+            steps: [{ toolId: "trim-video", settings: { startS: 0, endS: 1 } }],
+          }),
+        },
+      ]);
+
+      expect(reply.statusCode).toBe(400);
+      expect(reply.payload).toEqual({
+        error: "Step 1 (trim-video): File is a still image, not a video",
+      });
+      expect(putObjectMock).not.toHaveBeenCalled();
+      expect(flowAddMock).not.toHaveBeenCalled();
+    } finally {
+      prepare.mockRestore();
+    }
+  });
+
+  it("keeps the later-step failure shape unchanged", async () => {
+    vi.clearAllMocks();
+    waitForJobMock.mockResolvedValueOnce({
+      outputRefs: [],
+      filename: "photo.png",
+      contentType: "",
+      originalSize: 9,
+      processedSize: 0,
+      resultPayload: {
+        error: "Step 2: Could not determine video duration",
+        stepsCompleted: 1,
+        steps: [{ step: 1, toolId: imageToolId, size: 9 }],
+      },
+    });
+
+    const reply = await invokePipelineExecuteRoute([
+      { type: "file", filename: "photo.png", content: Buffer.from("png-bytes") },
+      {
+        type: "field",
+        fieldname: "pipeline",
+        value: JSON.stringify({
+          steps: [
+            { toolId: imageToolId, settings: {} },
+            { toolId: imageToolId, settings: {} },
+          ],
+        }),
+      },
+    ]);
+
+    expect(reply.statusCode).toBe(422);
+    expect(reply.payload).toEqual({
+      error: "Step 2: Could not determine video duration",
+      completedSteps: [{ step: 1, toolId: imageToolId, size: 9 }],
+    });
   });
 });

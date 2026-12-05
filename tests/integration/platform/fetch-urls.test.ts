@@ -323,7 +323,7 @@ describe("POST /api/v1/fetch-urls", () => {
     });
 
     expect(res.statusCode).toBe(400);
-    expect(JSON.parse(res.body).error).toBeTruthy();
+    expect(JSON.parse(res.body).error).toBe("Maximum 50 URLs per request");
   });
 
   it("follows redirects to fetch the final image", async () => {

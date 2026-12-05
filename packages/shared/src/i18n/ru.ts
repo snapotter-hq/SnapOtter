@@ -1071,7 +1071,7 @@ export const ru: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "Нормализация звука видео",
-      description: "Нормализация громкости звука видео до стандарта вещания",
+      description: "Нормализовать громкость звука видео до -16 LUFS для стриминга и подкастов",
     },
     "aspect-pad": {
       name: "Поля по соотношению",
@@ -1156,7 +1156,7 @@ export const ru: TranslationKeys = {
     },
     "normalize-audio": {
       name: "Нормализация аудио",
-      description: "Выравнивание громкости до стандарта вещания",
+      description: "Нормализовать громкость аудио до -16 LUFS для стриминга и подкастов",
     },
     "fade-audio": {
       name: "Затухание аудио",
@@ -3704,7 +3704,7 @@ export const ru: TranslationKeys = {
       progressLabel: "Обращение",
     },
     "video-loudnorm": {
-      hint: "Нормализация звука по стандарту EBU R128",
+      hint: "Нормализует звук до -16 LUFS для стриминга и подкастов",
       submit: "Нормализовать",
       submitBatch: "Нормализовать ({count} файлов)",
       progressLabel: "Нормализация",
@@ -3896,7 +3896,7 @@ export const ru: TranslationKeys = {
       progressLabel: "Настройка громкости",
     },
     "normalize-audio": {
-      hint: "Нормализация громкости по стандарту EBU R128",
+      hint: "Нормализует звук до -16 LUFS для стриминга и подкастов",
       submit: "Нормализовать",
       submitBatch: "Нормализовать ({count} файлов)",
       progressLabel: "Нормализация",
@@ -4379,6 +4379,9 @@ export const ru: TranslationKeys = {
     },
     "csv-json": {
       pretty: "Форматированный вывод",
+      typed: "Типизированные значения",
+      typedHint:
+        "Записывает числа и true/false как числа и логические значения JSON, а пустые ячейки как null. Ведущие нули и слишком большие для JavaScript числа остаются текстом.",
       submit: "Конвертировать",
       submitBatch: "Конвертировать ({count} файлов)",
       progressLabel: "Конвертация",
@@ -5294,7 +5297,7 @@ export const ru: TranslationKeys = {
       languageLabel: "Язык",
       languageDescription: "Язык интерфейса",
       loginAttemptLimitLabel: "Лимит попыток входа",
-      loginAttemptLimitDescription: "Максимум неудачных попыток входа в минуту до блокировки",
+      loginAttemptLimitDescription: "Максимальное число запросов на вход в минуту с одного IP",
       fileManagementHeading: "Управление файлами",
       maxFileAgeLabel: "Макс. время хранения файлов (часы)",
       maxFileAgeDescription: "Как долго обработанные файлы хранятся до автоматической очистки",
@@ -5975,6 +5978,7 @@ export const ru: TranslationKeys = {
     },
   },
   dropzone: {
+    unsupportedFileNamed: "Файлы {ext} не поддерживаются этим инструментом",
     unsupportedFileType: "Этот тип файла не поддерживается данным инструментом",
     urlFetchFailed: "Не удалось загрузить файл по URL",
     ariaLabel: "Зона перетаскивания файлов",

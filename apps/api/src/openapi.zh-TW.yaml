@@ -6023,7 +6023,7 @@ paths:
       tags:
         - Image
       summary: 擷取網頁為圖片
-      description: 將網頁擷取為高品質截圖。接受帶有 URL 與擷取選項的 JSON body。擷取會以佇列工作執行。在同步等待時間內完成的請求會回應 200 與結果，較慢的請求會回應 202 與工作 ID，結果則透過工作的進度串流 /api/v1/jobs/{jobId}/progress 送達。2.3.0 以前的版本一律保持請求開啟並回應 200。
+      description: 將網頁或內嵌 HTML 文件擷取為高品質截圖。接受帶有 URL 或 HTML 與擷取選項的 JSON body。內嵌 HTML 限制為 5 MB，視埠寬 320-3840 像素、高 320-2160 像素。擷取會以佇列工作執行。在同步等待時間內完成的請求會回應 200 與結果，較慢的請求會回應 202 與工作 ID，結果則透過工作的進度串流 /api/v1/jobs/{jobId}/progress 送達。2.3.0 以前的版本一律保持請求開啟並回應 200。
       security:
         - bearerAuth: []
       requestBody:
@@ -6032,13 +6032,21 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - url
+              oneOf:
+                - required:
+                    - url
+                - required:
+                    - html
               properties:
                 url:
                   type: string
                   format: uri
-                  description: 要擷取的 URL（僅限 http/https）
+                  description: 要擷取的 URL（僅限 http/https）。請提供 url 或 html，兩者只能擇一。
+                html:
+                  type: string
+                  minLength: 1
+                  maxLength: 5000000
+                  description: 取代 URL 呈現的 HTML 文件，最大 5 MB（5,000,000 個字元）。請提供 url 或 html，兩者只能擇一。
                 format:
                   type: string
                   enum:
@@ -6955,7 +6963,8 @@ paths:
         - Files
       summary: 產生圖片預覽
       description: 將任意圖片（含 HEIC/HEIF）轉換為 WebP 預覽，並縮放至 1200x1200 像素以內。
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -9643,11 +9652,10 @@ paths:
           example: 1
         - name: limit
           in: query
-          description: 每頁結果數（1-100，預設 50）
+          description: 每頁結果數（最小 1，預設 50）。上限由 AUDIT_LOG_MAX_LIMIT 決定，預設 100，可調高；設為 0 則不限。超過上限的值會傳回註明上限的 400。
           schema:
             type: integer
             minimum: 1
-            maximum: 100
             default: 50
           example: 50
         - name: action
@@ -10857,7 +10865,7 @@ paths:
       tags:
         - Video
       summary: 標準化影片音量
-      description: 將影片音訊音量正規化至廣播標準（EBU R128）。
+      description: 將影片音訊標準化為 -16 LUFS，適合串流與播客播放（EBU R128 響度測量）。
       security:
         - bearerAuth: []
       requestBody:
@@ -12297,7 +12305,7 @@ paths:
       tags:
         - Audio
       summary: 正規化音訊
-      description: 將響度平整至廣播標準（EBU R128，-16 LUFS）。
+      description: 將音訊標準化為 -16 LUFS，適合串流與播客播放（EBU R128 響度測量）。
       security:
         - bearerAuth: []
       requestBody:
@@ -12371,6 +12379,7 @@ paths:
                     選項的 JSON 字串：
                     - `fadeInS`（number 0-30，預設 1）- 淡入時長（秒）
                     - `fadeOutS`（number 0-30，預設 1）- 淡出時長（秒）
+                    `fadeInS` 或 `fadeOutS` 至少有一個必須大於 0。
             example:
               file: photo.png
               settings: '{}'
@@ -27913,7 +27922,8 @@ paths:
         - Files
       summary: 產生上傳預覽
       description: 為已上傳的媒體檔案隨選產生 MP4 或 MP3 預覽。
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -29675,9 +29685,9 @@ x-i18n:
       provenance: machine
       outputHash: 9da5c8a36800
     paths./api/v1/tools/image/html-to-image.post.description:
-      sourceHash: 9f644fb184e8
+      sourceHash: fcff492e8c2f
       provenance: machine
-      outputHash: 45d1592fa2b8
+      outputHash: 7b61e548036d
     paths./api/v1/tools/image/strip-metadata/inspect.post.summary:
       sourceHash: 26c48e56ad62
       provenance: machine
@@ -30267,9 +30277,9 @@ x-i18n:
       provenance: machine
       outputHash: b676c7f29693
     paths./api/v1/tools/video/video-loudnorm.post.description:
-      sourceHash: 019f6147f722
+      sourceHash: 014a68ccf3e9
       provenance: machine
-      outputHash: 10f63fad8de5
+      outputHash: e23bd004faca
     paths./api/v1/tools/video/aspect-pad.post.summary:
       sourceHash: aa7c02eeacf1
       provenance: machine
@@ -30443,9 +30453,9 @@ x-i18n:
       provenance: machine
       outputHash: 4bb3b757b800
     paths./api/v1/tools/audio/normalize-audio.post.description:
-      sourceHash: d9993db45ccb
+      sourceHash: 4e73f9542363
       provenance: machine
-      outputHash: 7f820b1bd016
+      outputHash: c20b7e56ade8
     paths./api/v1/tools/audio/fade-audio.post.summary:
       sourceHash: fc7e035a63d5
       provenance: machine
@@ -34719,9 +34729,13 @@ x-i18n:
       provenance: machine
       outputHash: 6a06a757cbea
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/url/description:
-      sourceHash: ed5f19739f2a
+      sourceHash: 1f2bbf59572a
       provenance: machine
-      outputHash: b57e010cf2b6
+      outputHash: 34934f9ff05a
+    ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/html/description:
+      sourceHash: '643778587e26'
+      provenance: machine
+      outputHash: c6f5c5682ea6
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine
@@ -35883,9 +35897,9 @@ x-i18n:
       provenance: machine
       outputHash: 794b6c4c2b12
     ptr:/paths/~1api~1v1~1audit-log/get/parameters/1/description:
-      sourceHash: 908cb38f47a8
+      sourceHash: e91f669b7132
       provenance: machine
-      outputHash: fd0b74d5b587
+      outputHash: a518e4a4d307
     ptr:/paths/~1api~1v1~1audit-log/get/parameters/2/description:
       sourceHash: 1ea8b69c7646
       provenance: machine
@@ -36807,9 +36821,9 @@ x-i18n:
       provenance: machine
       outputHash: d7c1ca8c15dc
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b6ef3440164c
+      sourceHash: 1c12adad2fd5
       provenance: machine
-      outputHash: 139d01c11ccc
+      outputHash: e39bb8516d6c
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

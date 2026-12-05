@@ -1070,7 +1070,7 @@ export const id: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "Normalisasi Audio Video",
-      description: "Normalisasi volume audio video ke standar siaran",
+      description: "Normalisasi audio video ke -16 LUFS untuk streaming dan podcast",
     },
     "aspect-pad": {
       name: "Padding Rasio Aspek",
@@ -1155,7 +1155,7 @@ export const id: TranslationKeys = {
     },
     "normalize-audio": {
       name: "Normalisasi Audio",
-      description: "Ratakan kenyaringan ke level standar siaran",
+      description: "Normalisasi audio ke -16 LUFS untuk streaming dan podcast",
     },
     "fade-audio": {
       name: "Fade Audio",
@@ -3697,7 +3697,7 @@ export const id: TranslationKeys = {
       progressLabel: "Membalikkan",
     },
     "video-loudnorm": {
-      hint: "Menormalkan audio ke standar siaran EBU R128",
+      hint: "Menormalkan audio ke -16 LUFS untuk streaming dan podcast",
       submit: "Normalkan",
       submitBatch: "Normalkan ({count} file)",
       progressLabel: "Menormalkan",
@@ -3889,7 +3889,7 @@ export const id: TranslationKeys = {
       progressLabel: "Mengatur volume",
     },
     "normalize-audio": {
-      hint: "Normalisasi kekerasan suara EBU R128",
+      hint: "Menormalkan audio ke -16 LUFS untuk streaming dan podcast",
       submit: "Normalisasi",
       submitBatch: "Normalisasi ({count} file)",
       progressLabel: "Menormalisasi",
@@ -4373,6 +4373,9 @@ export const id: TranslationKeys = {
     },
     "csv-json": {
       pretty: "Cetak rapi",
+      typed: "Nilai bertipe",
+      typedHint:
+        "Tulis angka dan true/false sebagai angka dan boolean JSON, serta sel kosong sebagai null. Nol di depan dan angka yang terlalu besar untuk JavaScript tetap berupa teks.",
       submit: "Konversi",
       submitBatch: "Konversi ({count} file)",
       progressLabel: "Mengonversi",
@@ -5286,7 +5289,7 @@ export const id: TranslationKeys = {
       languageLabel: "Bahasa",
       languageDescription: "Bahasa untuk antarmuka",
       loginAttemptLimitLabel: "Batas Percobaan Login",
-      loginAttemptLimitDescription: "Maksimum percobaan login gagal per menit sebelum dikunci",
+      loginAttemptLimitDescription: "Jumlah maksimum permintaan login per menit per IP",
       fileManagementHeading: "Manajemen File",
       maxFileAgeLabel: "Usia File Maks (jam)",
       maxFileAgeDescription: "Berapa lama file yang diproses disimpan sebelum pembersihan otomatis",
@@ -5964,6 +5967,7 @@ export const id: TranslationKeys = {
     },
   },
   dropzone: {
+    unsupportedFileNamed: "File {ext} tidak didukung oleh alat ini",
     unsupportedFileType: "Jenis file ini tidak didukung oleh alat ini",
     urlFetchFailed: "Tidak dapat mengambil file dari URL",
     ariaLabel: "Area seret file",

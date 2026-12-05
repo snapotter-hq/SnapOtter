@@ -86,10 +86,10 @@ describe("auto-subtitles", () => {
     },
   );
 
-  // -- Validation (501 fires before settings parse, so these also 501) --
+  // -- Validation (settings are parsed before the bundle gate, so these are 400) --
 
   it.skipIf(!AI_CAPABILITY.runUnavailableContract)(
-    "returns 501 even with invalid format (gate fires first)",
+    "returns 400 even with invalid format (validates before the gate)",
     async () => {
       const { body, contentType } = createMultipartPayload([
         {
@@ -114,10 +114,11 @@ describe("auto-subtitles", () => {
         body,
       });
 
-      // 501 because the bundle gate fires before settings validation
-      expect(res.statusCode).toBe(501);
+      // 400 because settings are validated before the bundle gate
+      expect(res.statusCode).toBe(400);
       const json = JSON.parse(res.body);
-      expect(json.code).toBe("FEATURE_NOT_INSTALLED");
+      expect(json.error).toBe("Invalid settings");
+      expect(json.code).not.toBe("FEATURE_NOT_INSTALLED");
     },
   );
 

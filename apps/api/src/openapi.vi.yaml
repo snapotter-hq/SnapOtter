@@ -6054,7 +6054,7 @@ paths:
       tags:
         - Image
       summary: Chụp trang web thành ảnh
-      description: Chụp trang web thành ảnh chụp màn hình chất lượng cao. Nhận phần thân JSON với một URL và các tùy chọn chụp. Việc chụp chạy dưới dạng một job trong hàng đợi. Lần chụp hoàn tất trong cửa sổ chờ đồng bộ sẽ trả về 200 kèm kết quả; lần chậm hơn trả về 202 kèm job id, và kết quả đến qua luồng tiến trình của job tại /api/v1/jobs/{jobId}/progress. Các bản phát hành đến 2.3.0 luôn giữ yêu cầu mở và trả về 200.
+      description: Chụp trang web hoặc tài liệu HTML nội tuyến thành ảnh chụp màn hình chất lượng cao. Nhận phần thân JSON với một URL hoặc HTML và các tùy chọn chụp. HTML nội tuyến được giới hạn ở 5 MB, và khung nhìn rộng 320-3840 pixel, cao 320-2160 pixel. Việc chụp chạy dưới dạng một job trong hàng đợi. Lần chụp hoàn tất trong cửa sổ chờ đồng bộ sẽ trả về 200 kèm kết quả; lần chậm hơn trả về 202 kèm job id, và kết quả đến qua luồng tiến trình của job tại /api/v1/jobs/{jobId}/progress. Các bản phát hành đến 2.3.0 luôn giữ yêu cầu mở và trả về 200.
       security:
         - bearerAuth: []
       requestBody:
@@ -6063,13 +6063,21 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - url
+              oneOf:
+                - required:
+                    - url
+                - required:
+                    - html
               properties:
                 url:
                   type: string
                   format: uri
-                  description: URL cần chụp (chỉ http/https)
+                  description: URL cần chụp (chỉ http/https). Cung cấp url hoặc html, không phải cả hai.
+                html:
+                  type: string
+                  minLength: 1
+                  maxLength: 5000000
+                  description: Tài liệu HTML để kết xuất thay cho URL, tối đa 5 MB (5.000.000 ký tự). Cung cấp url hoặc html, không phải cả hai.
                 format:
                   type: string
                   enum:
@@ -6986,7 +6994,8 @@ paths:
         - Files
       summary: Tạo bản xem trước ảnh
       description: Chuyển đổi bất kỳ ảnh nào (bao gồm HEIC/HEIF) sang bản xem trước WebP, thay đổi kích thước để vừa trong 1200x1200 pixel.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -9699,11 +9708,10 @@ paths:
           example: 1
         - name: limit
           in: query
-          description: Số kết quả mỗi trang (1-100, mặc định 50)
+          description: Kết quả mỗi trang (tối thiểu 1, mặc định 50). Giới hạn bởi AUDIT_LOG_MAX_LIMIT, mặc định là 100 và có thể tăng lên, hoặc đặt thành 0 để không giới hạn. Giá trị vượt quá giới hạn trả về 400 nêu rõ giới hạn.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
             default: 50
           example: 50
         - name: action
@@ -10914,7 +10922,7 @@ paths:
       tags:
         - Video
       summary: Chuẩn hóa âm thanh video
-      description: Chuẩn hóa âm lượng âm thanh video theo chuẩn phát sóng (EBU R128).
+      description: Chuẩn hóa âm lượng video về -16 LUFS để phát trực tuyến và nghe podcast (đo độ lớn theo EBU R128).
       security:
         - bearerAuth: []
       requestBody:
@@ -12357,7 +12365,7 @@ paths:
       tags:
         - Audio
       summary: Chuẩn hóa âm thanh
-      description: Cân bằng độ lớn về mức chuẩn phát sóng (EBU R128, -16 LUFS).
+      description: Chuẩn hóa âm thanh về -16 LUFS để phát trực tuyến và nghe podcast (đo độ lớn theo EBU R128).
       security:
         - bearerAuth: []
       requestBody:
@@ -12431,6 +12439,7 @@ paths:
                     Chuỗi JSON với các tùy chọn:
                     - `fadeInS` (số 0-30, mặc định 1) - Thời lượng fade-in tính bằng giây
                     - `fadeOutS` (số 0-30, mặc định 1) - Thời lượng fade-out tính bằng giây
+                    Ít nhất một trong hai giá trị `fadeInS` hoặc `fadeOutS` phải lớn hơn 0.
             example:
               file: photo.png
               settings: '{}'
@@ -27998,7 +28007,8 @@ paths:
         - Files
       summary: Tạo bản xem trước tải lên
       description: Tạo bản xem trước MP4 hoặc MP3 theo yêu cầu cho một tệp phương tiện đã tải lên.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -29761,9 +29771,9 @@ x-i18n:
       provenance: machine
       outputHash: e2b93bb4cbdf
     paths./api/v1/tools/image/html-to-image.post.description:
-      sourceHash: 9f644fb184e8
+      sourceHash: fcff492e8c2f
       provenance: machine
-      outputHash: 7759d67a341b
+      outputHash: 75ce52c0a570
     paths./api/v1/tools/image/strip-metadata/inspect.post.summary:
       sourceHash: 26c48e56ad62
       provenance: machine
@@ -30353,9 +30363,9 @@ x-i18n:
       provenance: machine
       outputHash: 28ebe70c22dc
     paths./api/v1/tools/video/video-loudnorm.post.description:
-      sourceHash: 019f6147f722
+      sourceHash: 014a68ccf3e9
       provenance: machine
-      outputHash: 56220b65533f
+      outputHash: 25e6e00d8208
     paths./api/v1/tools/video/aspect-pad.post.summary:
       sourceHash: aa7c02eeacf1
       provenance: machine
@@ -30529,9 +30539,9 @@ x-i18n:
       provenance: machine
       outputHash: ebc87a2b295c
     paths./api/v1/tools/audio/normalize-audio.post.description:
-      sourceHash: d9993db45ccb
+      sourceHash: 4e73f9542363
       provenance: machine
-      outputHash: e4c5784b88ed
+      outputHash: 1f99ab25de03
     paths./api/v1/tools/audio/fade-audio.post.summary:
       sourceHash: fc7e035a63d5
       provenance: machine
@@ -34805,9 +34815,13 @@ x-i18n:
       provenance: machine
       outputHash: 1f29415afcea
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/url/description:
-      sourceHash: ed5f19739f2a
+      sourceHash: 1f2bbf59572a
       provenance: machine
-      outputHash: d52a5a947853
+      outputHash: 8df0736a3685
+    ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/html/description:
+      sourceHash: '643778587e26'
+      provenance: machine
+      outputHash: b0e28583c6c2
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine
@@ -35969,9 +35983,9 @@ x-i18n:
       provenance: machine
       outputHash: 882f5711bedf
     ptr:/paths/~1api~1v1~1audit-log/get/parameters/1/description:
-      sourceHash: 908cb38f47a8
+      sourceHash: e91f669b7132
       provenance: machine
-      outputHash: a0475307e94f
+      outputHash: 477496f876f1
     ptr:/paths/~1api~1v1~1audit-log/get/parameters/2/description:
       sourceHash: 1ea8b69c7646
       provenance: machine
@@ -36893,9 +36907,9 @@ x-i18n:
       provenance: machine
       outputHash: c121a73616e7
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b6ef3440164c
+      sourceHash: 1c12adad2fd5
       provenance: machine
-      outputHash: f0f5185c41b0
+      outputHash: 4d5616f03c21
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

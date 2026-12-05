@@ -6024,7 +6024,7 @@ paths:
       tags:
         - Image
       summary: Web ページを画像として取得
-      description: Web ページを高品質なスクリーンショット画像として取得します。URL と取得オプションを含む JSON ボディを受け付けます。取得はキューに入ったジョブとして実行されます。同期待機時間内に完了した場合は結果とともに 200 で応答し、それより時間がかかる場合はジョブ ID とともに 202 で応答して、結果はジョブの進捗ストリーム /api/v1/jobs/{jobId}/progress に届きます。2.3.0 までのリリースは、常にリクエストを開いたままにして 200 で応答していました。
+      description: Web ページまたはインライン HTML ドキュメントを高品質なスクリーンショット画像として取得します。URL または HTML と取得オプションを含む JSON ボディを受け付けます。インライン HTML は 5 MB までに制限され、ビューポートは幅 320-3840 ピクセル、高さ 320-2160 ピクセルです。取得はキューに入ったジョブとして実行されます。同期待機時間内に完了した場合は結果とともに 200 で応答し、それより時間がかかる場合はジョブ ID とともに 202 で応答して、結果はジョブの進捗ストリーム /api/v1/jobs/{jobId}/progress に届きます。2.3.0 までのリリースは、常にリクエストを開いたままにして 200 で応答していました。
       security:
         - bearerAuth: []
       requestBody:
@@ -6033,13 +6033,21 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - url
+              oneOf:
+                - required:
+                    - url
+                - required:
+                    - html
               properties:
                 url:
                   type: string
                   format: uri
-                  description: キャプチャする URL（http/https のみ）
+                  description: キャプチャする URL（http/https のみ）。url または html のいずれか一方を指定してください。
+                html:
+                  type: string
+                  minLength: 1
+                  maxLength: 5000000
+                  description: URL の代わりにレンダリングする HTML ドキュメント（最大 5 MB、5,000,000 文字）。url または html のいずれか一方を指定してください。
                 format:
                   type: string
                   enum:
@@ -6956,7 +6964,8 @@ paths:
         - Files
       summary: 画像プレビューの生成
       description: 任意の画像（HEIC/HEIF を含む）を WebP プレビューに変換し、1200x1200 ピクセル以内に収まるようリサイズします。
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -9660,11 +9669,10 @@ paths:
           example: 1
         - name: limit
           in: query
-          description: 1 ページあたりの結果数（1-100、デフォルト 50）
+          description: 1 ページあたりの結果数（最小 1、既定 50）。AUDIT_LOG_MAX_LIMIT で上限が決まり、既定値は 100 です。引き上げるか、0 に設定すると上限なしになります。上限を超える値は、上限を示す 400 を返します。
           schema:
             type: integer
             minimum: 1
-            maximum: 100
             default: 50
           example: 50
         - name: action
@@ -10874,7 +10882,7 @@ paths:
       tags:
         - Video
       summary: 動画音声ノーマライズ
-      description: 動画の音声音量を放送標準（EBU R128）に正規化します。
+      description: 動画の音声をストリーミングやポッドキャスト再生向けに -16 LUFS へ正規化します（EBU R128 ラウドネス測定）。
       security:
         - bearerAuth: []
       requestBody:
@@ -12314,7 +12322,7 @@ paths:
       tags:
         - Audio
       summary: 音声の正規化
-      description: ラウドネスを放送標準レベル（EBU R128、-16 LUFS）に均します。
+      description: 音声をストリーミングやポッドキャスト再生向けに -16 LUFS へ正規化します（EBU R128 ラウドネス測定）。
       security:
         - bearerAuth: []
       requestBody:
@@ -12388,6 +12396,7 @@ paths:
                     オプションを含む JSON 文字列:
                     - `fadeInS` (number 0-30, デフォルト 1) - フェードインの長さ（秒）
                     - `fadeOutS` (number 0-30, デフォルト 1) - フェードアウトの長さ（秒）
+                    `fadeInS` または `fadeOutS` の少なくとも一方は 0 より大きくする必要があります。
             example:
               file: photo.png
               settings: '{}'
@@ -27930,7 +27939,8 @@ paths:
         - Files
       summary: アップロードプレビューの生成
       description: アップロードされたメディアファイルについて、オンデマンドで MP4 または MP3 のプレビューを生成します。
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -29694,9 +29704,9 @@ x-i18n:
       provenance: machine
       outputHash: 9fb5d33c26df
     paths./api/v1/tools/image/html-to-image.post.description:
-      sourceHash: 9f644fb184e8
+      sourceHash: fcff492e8c2f
       provenance: machine
-      outputHash: 3ef998190726
+      outputHash: f491bfad5106
     paths./api/v1/tools/image/strip-metadata/inspect.post.summary:
       sourceHash: 26c48e56ad62
       provenance: machine
@@ -30286,9 +30296,9 @@ x-i18n:
       provenance: machine
       outputHash: 18e6ab58ea86
     paths./api/v1/tools/video/video-loudnorm.post.description:
-      sourceHash: 019f6147f722
+      sourceHash: 014a68ccf3e9
       provenance: machine
-      outputHash: 21f15dd617ba
+      outputHash: 196bdaae63c9
     paths./api/v1/tools/video/aspect-pad.post.summary:
       sourceHash: aa7c02eeacf1
       provenance: machine
@@ -30462,9 +30472,9 @@ x-i18n:
       provenance: machine
       outputHash: 4c6522f4b650
     paths./api/v1/tools/audio/normalize-audio.post.description:
-      sourceHash: d9993db45ccb
+      sourceHash: 4e73f9542363
       provenance: machine
-      outputHash: 327b320a2290
+      outputHash: 664498a215bc
     paths./api/v1/tools/audio/fade-audio.post.summary:
       sourceHash: fc7e035a63d5
       provenance: machine
@@ -34738,9 +34748,13 @@ x-i18n:
       provenance: machine
       outputHash: 687cdf386c50
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/url/description:
-      sourceHash: ed5f19739f2a
+      sourceHash: 1f2bbf59572a
       provenance: machine
-      outputHash: d7fa158fb60f
+      outputHash: 717fd6d1a4ca
+    ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/html/description:
+      sourceHash: '643778587e26'
+      provenance: machine
+      outputHash: 87d8301cd5d9
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine
@@ -35902,9 +35916,9 @@ x-i18n:
       provenance: machine
       outputHash: 3fb5ac6fb307
     ptr:/paths/~1api~1v1~1audit-log/get/parameters/1/description:
-      sourceHash: 908cb38f47a8
+      sourceHash: e91f669b7132
       provenance: machine
-      outputHash: 49bf0f6e1fad
+      outputHash: 340e3adfc4f4
     ptr:/paths/~1api~1v1~1audit-log/get/parameters/2/description:
       sourceHash: 1ea8b69c7646
       provenance: machine
@@ -36826,9 +36840,9 @@ x-i18n:
       provenance: machine
       outputHash: 36fbc584f5b9
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b6ef3440164c
+      sourceHash: 1c12adad2fd5
       provenance: machine
-      outputHash: 54f74a5f65c3
+      outputHash: 43ab5662b294
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

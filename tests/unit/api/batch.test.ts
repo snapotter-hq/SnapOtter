@@ -100,6 +100,7 @@ vi.mock("../../../apps/api/src/config.js", () => ({
     MAX_MEGAPIXELS: 100,
     MAX_SVG_SIZE_MB: 10,
     MAX_BATCH_SIZE: 10,
+    BATCH_RATE_LIMIT_PER_MIN: 20,
     MAX_UPLOAD_SIZE_MB: 100,
     MAX_WORKSPACE_SIZE_GB: 0,
     FILE_MAX_AGE_HOURS: 24,

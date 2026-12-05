@@ -391,6 +391,19 @@ describe("Dropzone", () => {
       expect(onFiles).toHaveBeenCalledWith([png]);
     });
 
+    it("names rejected files even when some dropped files are accepted", () => {
+      const onFiles = vi.fn();
+      render(<Dropzone onFiles={onFiles} fileFilter={isImageFile} acceptDescription="PNG, JPG" />);
+      const zone = screen.getByLabelText("File drop zone");
+
+      const png = makeFile("a.png", "image/png");
+      const pdf = makeFile("doc.pdf", "application/pdf");
+      fireEvent.drop(zone, { dataTransfer: makeDataTransfer([png, pdf]) });
+
+      expect(onFiles).toHaveBeenCalledWith([png]);
+      expect(screen.getByText("PDF files are not supported by this tool")).toBeDefined();
+    });
+
     it("does not call onFiles when all dropped files are non-image", () => {
       const onFiles = vi.fn();
       render(<Dropzone onFiles={onFiles} accept="image/*" fileFilter={isImageFile} />);
@@ -404,7 +417,7 @@ describe("Dropzone", () => {
       expect(screen.queryByText(/This tool accepts/)).toBeNull();
     });
 
-    it("shows acceptDescription when all dropped files fail fileFilter and acceptDescription is set (#2842)", () => {
+    it("keeps the formats hint and names the rejected file's type on drop (#2842)", () => {
       const onFiles = vi.fn();
       render(<Dropzone onFiles={onFiles} fileFilter={isImageFile} acceptDescription="PNG, JPG" />);
       const zone = screen.getByLabelText("File drop zone");
@@ -413,7 +426,96 @@ describe("Dropzone", () => {
       fireEvent.drop(zone, { dataTransfer: makeDataTransfer([pdf]) });
 
       expect(onFiles).not.toHaveBeenCalled();
-      expect(screen.getAllByText("PNG, JPG")).toHaveLength(2);
+      expect(screen.getByText("PNG, JPG")).toBeDefined();
+      expect(screen.getByText("PDF files are not supported by this tool")).toBeDefined();
+    });
+
+    it("expands the accepted formats from the hint and collapses them again (#5452)", () => {
+      render(
+        <Dropzone
+          onFiles={vi.fn()}
+          acceptDescription="PNG, JPG and 40 more"
+          fullAcceptDescription="PNG, JPG, SVG, HEIC"
+          acceptDescriptionMore="and 40 more"
+        />,
+      );
+
+      const toggle = screen.getByRole("button", { name: "and 40 more" });
+      expect(toggle.getAttribute("aria-expanded")).toBe("false");
+      expect(toggle.getAttribute("aria-controls")).toBeTruthy();
+      expect(screen.getByText("PNG, JPG")).toBeDefined();
+      expect(screen.queryByText("PNG, JPG, SVG, HEIC")).toBeNull();
+
+      fireEvent.click(toggle);
+
+      expect(toggle.getAttribute("aria-expanded")).toBe("true");
+      expect(screen.getByText("PNG, JPG, SVG, HEIC")).toBeDefined();
+
+      fireEvent.click(screen.getByRole("button", { name: en.common.showLess }));
+
+      expect(toggle.getAttribute("aria-expanded")).toBe("false");
+      expect(screen.getByText("PNG, JPG")).toBeDefined();
+    });
+
+    it("starts collapsed again when the full format list changes (#5452)", () => {
+      const { rerender } = render(
+        <Dropzone
+          onFiles={vi.fn()}
+          acceptDescription="PNG and 40 more"
+          fullAcceptDescription="PNG, SVG"
+          acceptDescriptionMore="and 40 more"
+        />,
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "and 40 more" }));
+      expect(screen.getByText("PNG, SVG")).toBeDefined();
+
+      rerender(
+        <Dropzone
+          onFiles={vi.fn()}
+          acceptDescription="JPG and 20 more"
+          fullAcceptDescription="JPG, HEIC"
+          acceptDescriptionMore="and 20 more"
+        />,
+      );
+
+      expect(screen.queryByText("JPG, HEIC")).toBeNull();
+      expect(screen.getByText("JPG")).toBeDefined();
+      expect(screen.getByRole("button", { name: "and 20 more" })).toBeDefined();
+    });
+
+    it("collapses the disclosure when the tool identity changes, even with equal format strings (#5452)", () => {
+      const { rerender } = render(
+        <Dropzone
+          onFiles={vi.fn()}
+          resetKey="trim-video"
+          acceptDescription="PNG and 40 more"
+          fullAcceptDescription="PNG, SVG"
+          acceptDescriptionMore="and 40 more"
+        />,
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "and 40 more" }));
+      expect(screen.getByText("PNG, SVG")).toBeDefined();
+
+      rerender(
+        <Dropzone
+          onFiles={vi.fn()}
+          resetKey="trim-audio"
+          acceptDescription="PNG and 40 more"
+          fullAcceptDescription="PNG, SVG"
+          acceptDescriptionMore="and 40 more"
+        />,
+      );
+
+      expect(screen.queryByText("PNG, SVG")).toBeNull();
+      expect(screen.getByText("PNG")).toBeDefined();
+      expect(screen.getByRole("button", { name: "and 40 more" })).toBeDefined();
+    });
+
+    it("does not offer a disclosure when the list is not truncated (#5452)", () => {
+      render(<Dropzone onFiles={vi.fn()} acceptDescription="PNG, JPG" />);
+      expect(screen.queryByRole("button", { name: "and 40 more" })).toBeNull();
     });
 
     it("handles multiple image files on drop", () => {
@@ -570,7 +672,7 @@ describe("Dropzone", () => {
       expect(screen.queryByText(en.dropzone.unsupportedFileType)).toBeNull();
     });
 
-    it("shows acceptDescription when pasted content fails fileFilter and acceptDescription is set (#2842)", () => {
+    it("keeps the formats hint and names the rejected file's type on paste (#2842)", () => {
       const onFiles = vi.fn();
       render(
         <Dropzone onFiles={onFiles} fileFilter={isImageFile} acceptDescription="SVG files only" />,
@@ -579,7 +681,8 @@ describe("Dropzone", () => {
       pasteViaItems([makeFile("notes.txt", "text/plain")]);
 
       expect(onFiles).not.toHaveBeenCalled();
-      expect(screen.getAllByText("SVG files only")).toHaveLength(2);
+      expect(screen.getByText("SVG files only")).toBeDefined();
+      expect(screen.getByText("TXT files are not supported by this tool")).toBeDefined();
     });
 
     it("shows unsupportedFileType when clipboardData.items mixes a string item and a rejected file item (#2842)", () => {
@@ -1228,7 +1331,7 @@ describe("Dropzone", () => {
       expect(screen.queryByText(en.dropzone.unsupportedFileType)).toBeNull();
     });
 
-    it("shows unsupportedMessage on single-URL submit when the fetched file fails fileFilter", async () => {
+    it("names the rejected file's type on single-URL submit when the fetched file fails fileFilter", async () => {
       vi.stubGlobal(
         "fetch",
         vi.fn((input: RequestInfo | URL) => {
@@ -1261,7 +1364,13 @@ describe("Dropzone", () => {
       );
 
       const onUrlImport = vi.fn();
-      render(<Dropzone onUrlImport={onUrlImport} fileFilter={isImageFile} acceptDescription="" />);
+      render(
+        <Dropzone
+          onUrlImport={onUrlImport}
+          fileFilter={isImageFile}
+          acceptDescription="PNG, JPG"
+        />,
+      );
 
       fireEvent.change(screen.getByPlaceholderText(en.dropzone.urlPlaceholder), {
         target: { value: "https://example.com/notes.txt" },
@@ -1269,7 +1378,7 @@ describe("Dropzone", () => {
       fireEvent.click(screen.getByRole("button", { name: en.dropzone.addUrlButton }));
 
       await waitFor(() => {
-        expect(screen.getByText(en.dropzone.unsupportedFileType)).toBeDefined();
+        expect(screen.getByText("TXT files are not supported by this tool")).toBeDefined();
       });
       expect(onUrlImport).not.toHaveBeenCalled();
     });

@@ -1061,7 +1061,7 @@ export const th: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "นอร์มอลไลซ์เสียงวิดีโอ",
-      description: "ปรับระดับเสียงวิดีโอให้ได้มาตรฐานการออกอากาศ",
+      description: "ปรับระดับเสียงวิดีโอเป็น -16 LUFS สำหรับสตรีมมิ่งและพอดแคสต์",
     },
     "aspect-pad": {
       name: "เพิ่มขอบอัตราส่วน",
@@ -1145,7 +1145,7 @@ export const th: TranslationKeys = {
     },
     "normalize-audio": {
       name: "นอร์มอลไลซ์เสียง",
-      description: "ปรับความดังเสียงให้สม่ำเสมอตามมาตรฐานการออกอากาศ",
+      description: "ปรับระดับเสียงเป็น -16 LUFS สำหรับสตรีมมิ่งและพอดแคสต์",
     },
     "fade-audio": {
       name: "เฟดเสียง",
@@ -3640,7 +3640,7 @@ export const th: TranslationKeys = {
       progressLabel: "กำลังกลับด้าน",
     },
     "video-loudnorm": {
-      hint: "ปรับเสียงให้ตรงตามมาตรฐาน EBU R128",
+      hint: "ปรับเสียงให้เป็น -16 LUFS สำหรับสตรีมมิ่งและพอดแคสต์",
       submit: "ปรับมาตรฐาน",
       submitBatch: "ปรับมาตรฐาน ({count} ไฟล์)",
       progressLabel: "กำลังปรับมาตรฐาน",
@@ -3831,7 +3831,7 @@ export const th: TranslationKeys = {
       progressLabel: "กำลังปรับระดับเสียง",
     },
     "normalize-audio": {
-      hint: "ปรับความดังตามมาตรฐาน EBU R128",
+      hint: "ปรับเสียงให้เป็น -16 LUFS สำหรับสตรีมมิ่งและพอดแคสต์",
       submit: "ปรับมาตรฐาน",
       submitBatch: "ปรับมาตรฐาน ({count} ไฟล์)",
       progressLabel: "กำลังปรับมาตรฐาน",
@@ -4308,6 +4308,9 @@ export const th: TranslationKeys = {
     },
     "csv-json": {
       pretty: "จัดรูปแบบสวยงาม",
+      typed: "ค่าตามชนิด",
+      typedHint:
+        "เขียนตัวเลขและ true/false เป็นตัวเลขและบูลีนของ JSON และเซลล์ว่างเป็น null เลขศูนย์นำหน้าและตัวเลขที่ใหญ่เกินกว่าที่ JavaScript รับได้จะยังเป็นข้อความ",
       submit: "แปลง",
       submitBatch: "แปลง ({count} ไฟล์)",
       progressLabel: "กำลังแปลง",
@@ -5215,7 +5218,7 @@ export const th: TranslationKeys = {
       languageLabel: "ภาษา",
       languageDescription: "ภาษาของอินเทอร์เฟซ",
       loginAttemptLimitLabel: "จำกัดการเข้าสู่ระบบ",
-      loginAttemptLimitDescription: "จำนวนครั้งสูงสุดที่เข้าสู่ระบบล้มเหลวต่อนาทีก่อนล็อก",
+      loginAttemptLimitDescription: "จำนวนคำขอเข้าสู่ระบบสูงสุดต่อนาทีต่อ IP",
       fileManagementHeading: "การจัดการไฟล์",
       maxFileAgeLabel: "อายุไฟล์สูงสุด (ชั่วโมง)",
       maxFileAgeDescription: "ระยะเวลาเก็บไฟล์ที่ประมวลผลแล้วก่อนล้างอัตโนมัติ",
@@ -5860,6 +5863,7 @@ export const th: TranslationKeys = {
     },
   },
   dropzone: {
+    unsupportedFileNamed: "ไฟล์ {ext} ไม่รองรับโดยเครื่องมือนี้",
     unsupportedFileType: "ไฟล์ประเภทนี้ไม่รองรับโดยเครื่องมือนี้",
     urlFetchFailed: "ไม่สามารถดึงไฟล์จาก URL",
     ariaLabel: "พื้นที่วางไฟล์",

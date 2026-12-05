@@ -1021,7 +1021,7 @@ export const ko: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "동영상 오디오 정규화",
-      description: "동영상 오디오 볼륨을 방송 표준으로 정규화",
+      description: "동영상 오디오를 스트리밍 및 팟캐스트용 -16 LUFS로 정규화",
     },
     "aspect-pad": {
       name: "종횡비 패딩",
@@ -1105,7 +1105,7 @@ export const ko: TranslationKeys = {
     },
     "normalize-audio": {
       name: "오디오 정규화",
-      description: "방송 표준 수준으로 음량 균일화",
+      description: "오디오를 스트리밍 및 팟캐스트용 -16 LUFS로 정규화",
     },
     "fade-audio": {
       name: "오디오 페이드",
@@ -3625,7 +3625,7 @@ export const ko: TranslationKeys = {
       progressLabel: "역재생 중",
     },
     "video-loudnorm": {
-      hint: "오디오를 EBU R128 방송 표준으로 정규화합니다",
+      hint: "오디오를 스트리밍 및 팟캐스트용 -16 LUFS로 정규화합니다",
       submit: "정규화",
       submitBatch: "정규화 ({count}개 파일)",
       progressLabel: "정규화 중",
@@ -3817,7 +3817,7 @@ export const ko: TranslationKeys = {
       progressLabel: "볼륨 조정 중",
     },
     "normalize-audio": {
-      hint: "EBU R128 라우드니스 정규화",
+      hint: "오디오를 스트리밍 및 팟캐스트용 -16 LUFS로 정규화합니다",
       submit: "정규화",
       submitBatch: "정규화 ({count}개 파일)",
       progressLabel: "정규화 중",
@@ -4299,6 +4299,9 @@ export const ko: TranslationKeys = {
     },
     "csv-json": {
       pretty: "보기 좋게 정렬",
+      typed: "타입 지정 값",
+      typedHint:
+        "숫자와 true/false를 JSON 숫자와 불리언으로, 빈 셀은 null로 출력합니다. 앞자리 0과 JavaScript가 감당하기에 너무 큰 숫자는 문자열로 남습니다.",
       submit: "변환",
       submitBatch: "변환 ({count}개 파일)",
       progressLabel: "변환 중",
@@ -5211,7 +5214,7 @@ export const ko: TranslationKeys = {
       languageLabel: "언어",
       languageDescription: "인터페이스 언어",
       loginAttemptLimitLabel: "로그인 시도 제한",
-      loginAttemptLimitDescription: "잠금 전 분당 최대 로그인 실패 횟수",
+      loginAttemptLimitDescription: "IP당 분당 최대 로그인 요청 수",
       fileManagementHeading: "파일 관리",
       maxFileAgeLabel: "최대 파일 보관 시간 (시간)",
       maxFileAgeDescription: "처리된 파일이 자동 정리 전까지 보관되는 시간",
@@ -5871,6 +5874,7 @@ export const ko: TranslationKeys = {
     },
   },
   dropzone: {
+    unsupportedFileNamed: "{ext} 파일은 이 도구에서 지원되지 않습니다",
     unsupportedFileType: "이 도구에서 지원하지 않는 파일 형식입니다",
     urlFetchFailed: "URL에서 파일을 가져올 수 없습니다",
     ariaLabel: "파일 드롭 영역",

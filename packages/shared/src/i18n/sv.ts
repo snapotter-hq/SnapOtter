@@ -1070,7 +1070,7 @@ export const sv: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "Normalisera videons ljud",
-      description: "Normalisera videovolymen till sändningsstandard",
+      description: "Normalisera videons ljud till -16 LUFS för streaming och poddsändningar",
     },
     "aspect-pad": {
       name: "Bildförhållandefyllnad",
@@ -1155,7 +1155,7 @@ export const sv: TranslationKeys = {
     },
     "normalize-audio": {
       name: "Normalisera ljud",
-      description: "Jämna ut ljudnivån till sändningsstandardnivåer",
+      description: "Normalisera ljudet till -16 LUFS för streaming och poddsändningar",
     },
     "fade-audio": {
       name: "Tona ljud",
@@ -3692,7 +3692,7 @@ export const sv: TranslationKeys = {
       progressLabel: "Reverserar",
     },
     "video-loudnorm": {
-      hint: "Normaliserar ljud till EBU R128-sändningsstandard",
+      hint: "Normaliserar ljud till -16 LUFS för streaming och poddsändningar",
       submit: "Normalisera",
       submitBatch: "Normalisera ({count} filer)",
       progressLabel: "Normaliserar",
@@ -3884,7 +3884,7 @@ export const sv: TranslationKeys = {
       progressLabel: "Justerar volym",
     },
     "normalize-audio": {
-      hint: "EBU R128 ljudstyrkenormalisering",
+      hint: "Normaliserar ljud till -16 LUFS för streaming och poddsändningar",
       submit: "Normalisera",
       submitBatch: "Normalisera ({count} filer)",
       progressLabel: "Normaliserar",
@@ -4368,6 +4368,9 @@ export const sv: TranslationKeys = {
     },
     "csv-json": {
       pretty: "Formaterad utskrift",
+      typed: "Typade värden",
+      typedHint:
+        "Skriver tal och true/false som JSON-tal och booleska värden, och tomma celler som null. Inledande nollor och tal som är för stora för JavaScript blir kvar som text.",
       submit: "Konvertera",
       submitBatch: "Konvertera ({count} filer)",
       progressLabel: "Konverterar",
@@ -5283,7 +5286,7 @@ export const sv: TranslationKeys = {
       languageLabel: "Språk",
       languageDescription: "Språk för gränsnittet",
       loginAttemptLimitLabel: "Inloggningsförsöksgräns",
-      loginAttemptLimitDescription: "Max misslyckade inloggningsförsök per minut före låsning",
+      loginAttemptLimitDescription: "Högsta antal inloggningsförfrågningar per minut och IP",
       fileManagementHeading: "Filhantering",
       maxFileAgeLabel: "Max filålder (timmar)",
       maxFileAgeDescription: "Hur länge bearbetade filer behålls före automatisk rensning",
@@ -5960,6 +5963,7 @@ export const sv: TranslationKeys = {
     },
   },
   dropzone: {
+    unsupportedFileNamed: "{ext}-filer stöds inte av det här verktyget",
     unsupportedFileType: "Denna filtyp stöds inte av detta verktyg",
     urlFetchFailed: "Kunde inte hämta fil från URL",
     ariaLabel: "Filsläppzon",

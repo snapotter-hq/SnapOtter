@@ -6055,7 +6055,7 @@ paths:
       tags:
         - Image
       summary: Fånga webbsida som bild
-      description: Fånga en webbsida som en högkvalitativ skärmbild. Tar emot en JSON-kropp med en URL och infångningsalternativ. Infångningen körs som ett köat jobb. En infångning som blir klar inom det synkrona fönstret svarar 200 med resultatet; en långsammare svarar 202 med ett jobb-id, och resultatet kommer på jobbets förloppsström på /api/v1/jobs/{jobId}/progress. Versioner till och med 2.3.0 höll alltid begäran öppen och svarade 200.
+      description: Fånga en webbsida eller ett inbäddat HTML-dokument som en högkvalitativ skärmbild. Tar emot en JSON-kropp med en URL eller HTML och infångningsalternativ. Inbäddad HTML är begränsad till 5 MB, och visningsfönstret är 320-3840 pixlar brett och 320-2160 pixlar högt. Infångningen körs som ett köat jobb. En infångning som blir klar inom det synkrona fönstret svarar 200 med resultatet; en långsammare svarar 202 med ett jobb-id, och resultatet kommer på jobbets förloppsström på /api/v1/jobs/{jobId}/progress. Versioner till och med 2.3.0 höll alltid begäran öppen och svarade 200.
       security:
         - bearerAuth: []
       requestBody:
@@ -6064,13 +6064,21 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - url
+              oneOf:
+                - required:
+                    - url
+                - required:
+                    - html
               properties:
                 url:
                   type: string
                   format: uri
-                  description: URL att ta skärmbild av (endast http/https)
+                  description: URL att ta skärmbild av (endast http/https). Ange url eller html, inte båda.
+                html:
+                  type: string
+                  minLength: 1
+                  maxLength: 5000000
+                  description: HTML-dokument att rendera i stället för en URL, upp till 5 MB (5 000 000 tecken). Ange url eller html, inte båda.
                 format:
                   type: string
                   enum:
@@ -6987,7 +6995,8 @@ paths:
         - Files
       summary: Generera bildförhandsvisning
       description: Konvertera valfri bild (inklusive HEIC/HEIF) till en WebP-förhandsvisning, storleksändrad för att rymmas inom 1200x1200 pixlar.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -9699,11 +9708,10 @@ paths:
           example: 1
         - name: limit
           in: query
-          description: Resultat per sida (1-100, standard 50)
+          description: Resultat per sida (minst 1, standard 50). Begränsat av AUDIT_LOG_MAX_LIMIT, som är 100 som standard och kan höjas, eller sättas till 0 för ingen gräns. Ett värde över gränsen returnerar ett 400 som namnger den.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
             default: 50
           example: 50
         - name: action
@@ -10914,7 +10922,7 @@ paths:
       tags:
         - Video
       summary: Normalisera videons ljud
-      description: Normalisera videons ljudvolym till sändningsstandard (EBU R128).
+      description: Normaliserar videons ljud till -16 LUFS för streaming och uppspelning av poddsändningar (EBU R128-ljudstyrkemätning).
       security:
         - bearerAuth: []
       requestBody:
@@ -12357,7 +12365,7 @@ paths:
       tags:
         - Audio
       summary: Normalisera ljud
-      description: Jämna ut ljudstyrkan till sändningsstandardnivåer (EBU R128, -16 LUFS).
+      description: Normaliserar ljudet till -16 LUFS för streaming och uppspelning av poddsändningar (EBU R128-ljudstyrkemätning).
       security:
         - bearerAuth: []
       requestBody:
@@ -12431,6 +12439,7 @@ paths:
                     JSON-sträng med alternativ:
                     - `fadeInS` (number 0-30, standard 1) - Tonande i sekunder
                     - `fadeOutS` (number 0-30, standard 1) - Tonav i sekunder
+                    Minst en av `fadeInS` eller `fadeOutS` måste vara större än 0.
             example:
               file: photo.png
               settings: '{}'
@@ -27994,7 +28003,8 @@ paths:
         - Files
       summary: Generera uppladdningsförhandsvisning
       description: Generera en MP4- eller MP3-förhandsvisning på begäran för en uppladdad mediefil.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -29758,9 +29768,9 @@ x-i18n:
       provenance: machine
       outputHash: b41a4f487eff
     paths./api/v1/tools/image/html-to-image.post.description:
-      sourceHash: 9f644fb184e8
+      sourceHash: fcff492e8c2f
       provenance: machine
-      outputHash: 3aa24b2c0fe2
+      outputHash: 3943f1fed33a
     paths./api/v1/tools/image/strip-metadata/inspect.post.summary:
       sourceHash: 26c48e56ad62
       provenance: machine
@@ -30350,9 +30360,9 @@ x-i18n:
       provenance: machine
       outputHash: a0a86a2f5654
     paths./api/v1/tools/video/video-loudnorm.post.description:
-      sourceHash: 019f6147f722
+      sourceHash: 014a68ccf3e9
       provenance: machine
-      outputHash: 9fad1f7ba730
+      outputHash: ce86695324ac
     paths./api/v1/tools/video/aspect-pad.post.summary:
       sourceHash: aa7c02eeacf1
       provenance: machine
@@ -30526,9 +30536,9 @@ x-i18n:
       provenance: machine
       outputHash: 3c29531c50c8
     paths./api/v1/tools/audio/normalize-audio.post.description:
-      sourceHash: d9993db45ccb
+      sourceHash: 4e73f9542363
       provenance: machine
-      outputHash: 141d0e7a8870
+      outputHash: efc52dc5ae33
     paths./api/v1/tools/audio/fade-audio.post.summary:
       sourceHash: fc7e035a63d5
       provenance: machine
@@ -34802,9 +34812,13 @@ x-i18n:
       provenance: machine
       outputHash: 3fba9baf5f68
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/url/description:
-      sourceHash: ed5f19739f2a
+      sourceHash: 1f2bbf59572a
       provenance: machine
-      outputHash: 6a2d3417aeea
+      outputHash: 74b7934881d8
+    ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/html/description:
+      sourceHash: '643778587e26'
+      provenance: machine
+      outputHash: ab704fe2ca5d
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine
@@ -35966,9 +35980,9 @@ x-i18n:
       provenance: machine
       outputHash: dbb767f16ef4
     ptr:/paths/~1api~1v1~1audit-log/get/parameters/1/description:
-      sourceHash: 908cb38f47a8
+      sourceHash: e91f669b7132
       provenance: machine
-      outputHash: dbc80ae437ab
+      outputHash: 32285918b050
     ptr:/paths/~1api~1v1~1audit-log/get/parameters/2/description:
       sourceHash: 1ea8b69c7646
       provenance: machine
@@ -36890,9 +36904,9 @@ x-i18n:
       provenance: machine
       outputHash: 10f84db4f602
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b6ef3440164c
+      sourceHash: 1c12adad2fd5
       provenance: machine
-      outputHash: 2e4d6c8619d5
+      outputHash: 0c5260953d86
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

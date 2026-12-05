@@ -1057,7 +1057,7 @@ export const es: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "Normalizar audio del vídeo",
-      description: "Normaliza el volumen del audio del vídeo al estándar de emisión",
+      description: "Normaliza el audio del vídeo a -16 LUFS para streaming y pódcasts",
     },
     "aspect-pad": {
       name: "Relleno de aspecto",
@@ -1142,7 +1142,7 @@ export const es: TranslationKeys = {
     },
     "normalize-audio": {
       name: "Normalizar audio",
-      description: "Iguala la sonoridad a niveles estándar de emisión",
+      description: "Normaliza el audio a -16 LUFS para streaming y pódcasts",
     },
     "fade-audio": {
       name: "Fundido de audio",
@@ -3691,7 +3691,7 @@ export const es: TranslationKeys = {
       progressLabel: "Invirtiendo",
     },
     "video-loudnorm": {
-      hint: "Normaliza el audio al estándar de transmisión EBU R128",
+      hint: "Normaliza el audio a -16 LUFS para streaming y pódcasts",
       submit: "Normalizar",
       submitBatch: "Normalizar ({count} archivos)",
       progressLabel: "Normalizando",
@@ -3884,7 +3884,7 @@ export const es: TranslationKeys = {
       progressLabel: "Ajustando volumen",
     },
     "normalize-audio": {
-      hint: "Normalización de sonoridad EBU R128",
+      hint: "Normaliza el audio a -16 LUFS para streaming y pódcasts",
       submit: "Normalizar",
       submitBatch: "Normalizar ({count} archivos)",
       progressLabel: "Normalizando",
@@ -4367,6 +4367,9 @@ export const es: TranslationKeys = {
     },
     "csv-json": {
       pretty: "Formato legible",
+      typed: "Valores con tipo",
+      typedHint:
+        "Escribe los números y true/false como números y booleanos de JSON, y las celdas vacías como null. Los ceros iniciales y los números demasiado grandes para JavaScript se quedan como texto.",
       submit: "Convertir",
       submitBatch: "Convertir ({count} archivos)",
       progressLabel: "Convirtiendo",
@@ -5285,8 +5288,7 @@ export const es: TranslationKeys = {
       languageLabel: "Idioma",
       languageDescription: "Idioma de la interfaz",
       loginAttemptLimitLabel: "Límite de intentos de inicio de sesión",
-      loginAttemptLimitDescription:
-        "Intentos fallidos máximos de inicio de sesión por minuto antes del bloqueo",
+      loginAttemptLimitDescription: "Máximo de solicitudes de inicio de sesión por minuto por IP",
       fileManagementHeading: "Gestión de archivos",
       maxFileAgeLabel: "Edad máxima de archivos (horas)",
       maxFileAgeDescription:
@@ -5976,6 +5978,7 @@ export const es: TranslationKeys = {
     },
   },
   dropzone: {
+    unsupportedFileNamed: "Los archivos {ext} no son compatibles con esta herramienta",
     unsupportedFileType: "Este tipo de archivo no es compatible con esta herramienta",
     urlFetchFailed: "No se pudo obtener el archivo desde la URL",
     ariaLabel: "Zona de carga de archivos",

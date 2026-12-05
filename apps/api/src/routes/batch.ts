@@ -97,6 +97,7 @@ import {
 } from "../lib/ocr-pdf-ingress.js";
 import { isUniqueViolation } from "../lib/pg-errors.js";
 import { resolveCanonicalToolId, resolveToolPool } from "../lib/pool.js";
+import { rateLimitMax } from "../lib/rate-limit-max.js";
 import { withRouteScratch } from "../lib/route-scratch.js";
 import { settledFailureResponse } from "../lib/settled-failure.js";
 import { toStorableJson } from "../lib/storable-json.js";
@@ -146,7 +147,11 @@ async function readSpooledFile(file: SpooledMultipartFile): Promise<Buffer> {
 export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
   app.post(
     "/api/v1/tools/:section/:toolId/batch",
-    { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } },
+    {
+      config: {
+        rateLimit: { max: rateLimitMax(env.BATCH_RATE_LIMIT_PER_MIN), timeWindow: "1 minute" },
+      },
+    },
     async (
       request: FastifyRequest<{ Params: { section: string; toolId: string } }>,
       reply: FastifyReply,
@@ -573,6 +578,7 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
                     processBuffer,
                     processFilename,
                     scratchDir,
+                    { maxPixels: env.MAX_OCR_INPUT_PIXELS },
                   );
                   processBuffer = prepared.buffer;
                   processFilename = prepared.filename;

@@ -205,17 +205,6 @@ export function registerAiCanvasExpand(app: FastifyInstance) {
     "/api/v1/tools/image/ai-canvas-expand",
     async (request: FastifyRequest, reply: FastifyReply) => {
       const toolId = "ai-canvas-expand";
-      if (!isToolInstalled(toolId)) {
-        const bundle = getBundleForTool(toolId);
-        return reply.status(501).send({
-          error: "Feature not installed",
-          code: "FEATURE_NOT_INSTALLED",
-          feature: TOOL_BUNDLE_MAP[toolId],
-          featureName: bundle?.name ?? toolId,
-          estimatedSize: bundle?.estimatedSize ?? "unknown",
-        });
-      }
-
       const userId = getAuthUser(request)?.id ?? null;
       const jobId = randomUUID();
       let fileBuffer: Buffer | null = null;
@@ -312,6 +301,17 @@ export function registerAiCanvasExpand(app: FastifyInstance) {
         ) {
           return reply.status(400).send({
             error: "At least one extend direction must be greater than 0",
+          });
+        }
+
+        if (!isToolInstalled(toolId)) {
+          const bundle = getBundleForTool(toolId);
+          return reply.status(501).send({
+            error: "Feature not installed",
+            code: "FEATURE_NOT_INSTALLED",
+            feature: TOOL_BUNDLE_MAP[toolId],
+            featureName: bundle?.name ?? toolId,
+            estimatedSize: bundle?.estimatedSize ?? "unknown",
           });
         }
 

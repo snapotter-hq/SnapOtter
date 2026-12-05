@@ -845,7 +845,7 @@ export const hi: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "वीडियो ऑडियो नॉर्मलाइज़",
-      description: "वीडियो ऑडियो वॉल्यूम को ब्रॉडकास्ट स्टैंडर्ड पर नॉर्मलाइज़ करें",
+      description: "वीडियो ऑडियो को स्ट्रीमिंग और पॉडकास्ट के लिए -16 LUFS पर नॉर्मलाइज़ करें",
     },
     "aspect-pad": {
       name: "आस्पेक्ट पैड",
@@ -930,7 +930,7 @@ export const hi: TranslationKeys = {
     },
     "normalize-audio": {
       name: "ऑडियो नॉर्मलाइज़",
-      description: "लाउडनेस को ब्रॉडकास्ट स्टैंडर्ड स्तर पर समान करें",
+      description: "ऑडियो को स्ट्रीमिंग और पॉडकास्ट के लिए -16 LUFS पर नॉर्मलाइज़ करें",
     },
     "fade-audio": {
       name: "ऑडियो फ़ेड",
@@ -3448,7 +3448,7 @@ export const hi: TranslationKeys = {
       progressLabel: "रिवर्स हो रहा है",
     },
     "video-loudnorm": {
-      hint: "EBU R128 प्रसारण मानक के अनुसार ऑडियो नॉर्मलाइज़ करता है",
+      hint: "-16 LUFS पर ऑडियो को स्ट्रीमिंग और पॉडकास्ट के लिए नॉर्मलाइज़ करता है",
       submit: "नॉर्मलाइज़ करें",
       submitBatch: "नॉर्मलाइज़ करें ({count} फ़ाइलें)",
       progressLabel: "नॉर्मलाइज़ हो रहा है",
@@ -3640,7 +3640,7 @@ export const hi: TranslationKeys = {
       progressLabel: "वॉल्यूम समायोजित हो रहा है",
     },
     "normalize-audio": {
-      hint: "EBU R128 लाउडनेस नॉर्मलाइज़ेशन",
+      hint: "-16 LUFS पर ऑडियो को स्ट्रीमिंग और पॉडकास्ट के लिए नॉर्मलाइज़ करता है",
       submit: "नॉर्मलाइज़ करें",
       submitBatch: "नॉर्मलाइज़ करें ({count} फ़ाइलें)",
       progressLabel: "नॉर्मलाइज़ हो रहा है",
@@ -4117,6 +4117,9 @@ export const hi: TranslationKeys = {
     },
     "csv-json": {
       pretty: "सुव्यवस्थित प्रिंट",
+      typed: "टाइप किए गए मान",
+      typedHint:
+        "संख्याओं और true/false को JSON संख्या और बूलियन के रूप में, और खाली सेल को null के रूप में लिखता है। अग्रणी शून्य और JavaScript के लिए बहुत बड़ी संख्याएँ टेक्स्ट ही रहती हैं।",
       submit: "रूपांतरित करें",
       submitBatch: "रूपांतरित करें ({count} फ़ाइलें)",
       progressLabel: "रूपांतरित हो रहा है",
@@ -5029,7 +5032,7 @@ export const hi: TranslationKeys = {
       languageLabel: "भाषा",
       languageDescription: "इंटरफेस की भाषा",
       loginAttemptLimitLabel: "लॉगिन प्रयास सीमा",
-      loginAttemptLimitDescription: "लॉक होने से पहले प्रति मिनट अधिकतम विफल लॉगिन प्रयास",
+      loginAttemptLimitDescription: "प्रति IP प्रति मिनट अधिकतम लॉगिन अनुरोध",
       fileManagementHeading: "फाइल प्रबंधन",
       maxFileAgeLabel: "अधिकतम फाइल आयु (घंटे)",
       maxFileAgeDescription: "ऑटोमैटिक क्लीनअप से पहले प्रोसेस्ड फाइलें कितने समय रखी जाएं",
@@ -5688,6 +5691,7 @@ export const hi: TranslationKeys = {
     },
   },
   dropzone: {
+    unsupportedFileNamed: "{ext} फ़ाइलें इस टूल द्वारा समर्थित नहीं हैं",
     unsupportedFileType: "इस फाइल प्रकार को यह टूल सपोर्ट नहीं करता",
     urlFetchFailed: "URL से फाइल नहीं ला सके",
     ariaLabel: "फाइल ड्रॉप ज़ोन",

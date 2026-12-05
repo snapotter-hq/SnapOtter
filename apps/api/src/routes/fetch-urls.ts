@@ -3,7 +3,7 @@
  *
  * POST /api/v1/fetch-urls
  *
- * Accepts a JSON body with { urls: string[] } (1-50 URLs).
+ * Accepts a JSON body with { urls: string[] } (up to MAX_URLS_PER_REQUEST).
  * Fetches each URL server-side with SSRF protection, validates as an image,
  * saves to object storage, generates a preview for non-browser formats, and
  * returns results with download URLs.
@@ -15,6 +15,7 @@ import type { FastifyBaseLogger, FastifyInstance } from "fastify";
 import PQueue from "p-queue";
 import sharp from "sharp";
 import { z } from "zod";
+import { env } from "../config.js";
 import { deleteRecordedToolJob, recordCompletedToolJob } from "../lib/completed-job.js";
 import { reportEngineUnavailable } from "../lib/engine-unavailable.js";
 import { reportError } from "../lib/error-report.js";
@@ -36,7 +37,6 @@ import { deletePrefix, normalizeOperationalWriteError, putObject } from "../lib/
 import {
   FETCH_TIMEOUT_MS,
   MAX_URL_FETCH_SIZE,
-  MAX_URLS_PER_REQUEST,
   safeFetch,
   URL_FETCH_CONCURRENCY,
 } from "../lib/ssrf.js";
@@ -93,12 +93,17 @@ const FORMAT_TO_MIME: Record<string, string> = {
   pfm: "image/x-portable-floatmap",
 };
 
-const fetchUrlsSchema = z.object({
-  urls: z
+/** Build the request schema for a URL cap; 0 lifts it, matching the other MAX_* vars. */
+export function buildFetchUrlsSchema(maxUrls: number) {
+  const urls = z
     .array(z.string().url("Each entry must be a valid URL"))
-    .min(1, "At least one URL is required")
-    .max(MAX_URLS_PER_REQUEST, `Maximum ${MAX_URLS_PER_REQUEST} URLs per request`),
-});
+    .min(1, "At least one URL is required");
+  return z.object({
+    urls: maxUrls > 0 ? urls.max(maxUrls, `Maximum ${maxUrls} URLs per request`) : urls,
+  });
+}
+
+const fetchUrlsSchema = buildFetchUrlsSchema(env.MAX_URLS_PER_REQUEST);
 
 interface SuccessResult {
   success: true;

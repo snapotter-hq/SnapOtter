@@ -55,7 +55,7 @@ export const AUDIO_TOOLS: Tool[] = [
   {
     id: "normalize-audio",
     name: "Normalize Audio",
-    description: "Even out loudness to broadcast standard levels",
+    description: "Normalize audio to -16 LUFS for streaming and podcasts",
     category: "audio-edit",
     icon: "AudioWaveform",
     route: "/normalize-audio",

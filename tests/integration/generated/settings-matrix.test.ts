@@ -1203,6 +1203,8 @@ const SETTINGS_VARIATIONS: Record<string, Variation[]> = {
   "csv-json": [
     { label: "pretty true", settings: { pretty: true } },
     { label: "pretty false", settings: { pretty: false } },
+    { label: "typed true", settings: { typed: true } },
+    { label: "typed false", settings: { typed: false } },
   ],
 
   "json-xml": [

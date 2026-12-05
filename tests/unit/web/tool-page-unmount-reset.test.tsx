@@ -112,6 +112,12 @@ function renderRoutes(
         <Link to="/image/split" data-testid="go-split">
           Split
         </Link>
+        <Link to="/image/collage" data-testid="go-collage">
+          Collage
+        </Link>
+        <Link to="/image/image-to-base64" data-testid="go-base64">
+          Base64
+        </Link>
         <Link to="/image/rotate" state={{ fromLibrary: true }} data-testid="go-rotate-from-library">
           Rotate from library
         </Link>
@@ -386,6 +392,43 @@ describe("ToolPage resets file and tool stores on unmount (#1122)", () => {
     expect(useQrStore.getState().textData).toBe("");
     expect(useMultiToolStore.getState().docs).toEqual([]);
     expect(useOrganizeStore.getState().pageCount).toBe(0);
+  });
+
+  // Own-store tools keep their result outside the file store, so each one has
+  // its own reset. Navigating from one to another has to clear both, or the
+  // destination page inherits the outgoing tool's result (#2635).
+  it.each([
+    {
+      from: "/image/split",
+      to: "go-collage",
+      dest: "collage",
+      seed: () => {
+        useSplitStore.setState({ processing: true });
+        useCollageStore.setState({ phase: "processing", resultUrl: "blob:collage.png" });
+      },
+    },
+    {
+      from: "/image/collage",
+      to: "go-base64",
+      dest: "image-to-base64",
+      seed: () => {
+        useCollageStore.setState({ phase: "processing", resultUrl: "blob:collage.png" });
+        useBase64Store.setState({ processing: true });
+      },
+    },
+  ])("resets both tools' stores when navigating from $from to $dest", ({ from, to, seed }) => {
+    renderRoutes(from);
+
+    act(() => {
+      seed();
+    });
+
+    fireEvent.click(screen.getByTestId(to));
+
+    expect(useSplitStore.getState().processing).toBe(false);
+    expect(useCollageStore.getState().phase).toBe("upload");
+    expect(useCollageStore.getState().resultUrl).toBeNull();
+    expect(useBase64Store.getState().processing).toBe(false);
   });
 
   it("settles a 202 async run and wipes the store under StrictMode when navigating to /files", async () => {

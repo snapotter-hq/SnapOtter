@@ -1,10 +1,12 @@
 import type {
   FeedbackDiscoverySource,
+  FeedbackDismissKind,
   FeedbackErrorCategory,
   FeedbackFrictionArea,
   FeedbackImportantArea,
   FeedbackInstallMethod,
   FeedbackPriorTool,
+  FeedbackPromptVariant,
   FeedbackSelfHostMotivation,
   FeedbackSentiment,
   FeedbackSource,
@@ -22,11 +24,13 @@ import { apiPost } from "@/lib/api";
 
 export type {
   FeedbackDiscoverySource,
+  FeedbackDismissKind,
   FeedbackErrorCategory,
   FeedbackFrictionArea,
   FeedbackImportantArea,
   FeedbackInstallMethod,
   FeedbackPriorTool,
+  FeedbackPromptVariant,
   FeedbackSelfHostMotivation,
   FeedbackSentiment,
   FeedbackSource,
@@ -34,18 +38,6 @@ export type {
   FeedbackType,
   FeedbackUsageType,
 };
-
-export type FeedbackPromptVariant =
-  | "nav-v1"
-  | "inline-v1"
-  | "failed-button-v1"
-  | "settings-card-v1"
-  | "search-empty-v1"
-  | "search-results-v1"
-  // onboarding-overlay-v1 was the blocking full-screen version. It is retained
-  // so historical events stay typed; the live prompt is the non-blocking card.
-  | "onboarding-overlay-v1"
-  | "onboarding-card-v1";
 
 export interface FeedbackPayload {
   source: FeedbackSource;
@@ -130,9 +122,6 @@ export function promptVariantForSource(source: FeedbackSource): FeedbackPromptVa
       return "onboarding-card-v1";
   }
 }
-
-/** How a feedback prompt was dismissed, for the feedback_prompt_dismissed event. */
-export type FeedbackDismissKind = "close" | "dont_ask_again" | "snooze";
 
 /**
  * Fire when a feedback surface becomes visible. Paired with

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { SUPPORTED_LOCALES } from "@snapotter/shared";
 import Fastify from "fastify";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -5,6 +6,7 @@ import {
   loadEnv,
   resolveConcurrency,
   resolveWorkerThreads,
+  warnIfDefaultLocaleUnsupported,
 } from "../../../../apps/api/src/lib/env.js";
 
 const originalEnv = { ...process.env };
@@ -669,28 +671,69 @@ describe("loadEnv GDPR_EXPORT_TIMEOUT_MS (#1497)", () => {
   });
 });
 
-describe("loadEnv DEFAULT_LOCALE validation (#3958)", () => {
+describe("loadEnv DEFAULT_LOCALE fallback (#4265)", () => {
   it("defaults DEFAULT_LOCALE to en when unset", () => {
     const { DEFAULT_LOCALE: _omitted, ...withoutDefaultLocale } = originalEnv;
     expect(loadEnv(withoutDefaultLocale).DEFAULT_LOCALE).toBe("en");
   });
 
-  it("accepts every locale code in SUPPORTED_LOCALES", () => {
+  it("keeps every locale code in SUPPORTED_LOCALES unchanged", () => {
     for (const { code } of SUPPORTED_LOCALES) {
       expect(loadEnv({ ...originalEnv, DEFAULT_LOCALE: code }).DEFAULT_LOCALE).toBe(code);
     }
   });
 
-  it.each(["", "   ", " de ", "de_DE", "french", "xx-invalid", "ZH-CN", "en-US"])(
-    "rejects unsupported DEFAULT_LOCALE %j and lists valid codes (#3958)",
+  it.each([
+    ["ZH-CN", "zh-CN"],
+    [" zh_cn ", "zh-CN"],
+    ["PT-br", "pt-BR"],
+    [" de ", "de"],
+  ])("normalises the supported DEFAULT_LOCALE %j to %j", (value, expected) => {
+    expect(loadEnv({ ...originalEnv, DEFAULT_LOCALE: value }).DEFAULT_LOCALE).toBe(expected);
+  });
+
+  it.each(["", "   ", "xx", "french", "xx-invalid", "en-US", "en-GB", "fr-FR", "de_DE"])(
+    "falls back to en without failing the boot for DEFAULT_LOCALE %j (#4265)",
     (locale) => {
-      expectLoadEnvError(
-        { DEFAULT_LOCALE: locale },
-        "Must be a supported locale (en, zh-CN, zh-TW,",
-        ["DEFAULT_LOCALE"],
-      );
+      expect(() => loadEnv({ ...originalEnv, DEFAULT_LOCALE: locale })).not.toThrow();
+      expect(loadEnv({ ...originalEnv, DEFAULT_LOCALE: locale }).DEFAULT_LOCALE).toBe("en");
     },
   );
+});
+
+describe("warnIfDefaultLocaleUnsupported (#4265)", () => {
+  it.each(["xx", "en-US", "french", " de_DE "])(
+    "warns and names the fallback when DEFAULT_LOCALE is %j",
+    (configured) => {
+      const warn = vi.fn();
+      warnIfDefaultLocaleUnsupported({ warn }, { ...originalEnv, DEFAULT_LOCALE: configured });
+      expect(warn).toHaveBeenCalledTimes(1);
+      const [fields, message] = warn.mock.calls[0] as [Record<string, unknown>, string];
+      expect(fields).toEqual({ configuredDefaultLocale: configured, fallbackLocale: "en" });
+      expect(message).toContain(JSON.stringify(configured));
+      expect(message).toContain('using "en"');
+    },
+  );
+
+  it.each([undefined, "", "   ", "en", "de", "ZH-CN", "zh_cn"])(
+    "stays quiet for DEFAULT_LOCALE %j",
+    (configured) => {
+      const warn = vi.fn();
+      const env: NodeJS.ProcessEnv = { ...originalEnv };
+      if (configured === undefined) delete env.DEFAULT_LOCALE;
+      else env.DEFAULT_LOCALE = configured;
+      warnIfDefaultLocaleUnsupported({ warn }, env);
+      expect(warn).not.toHaveBeenCalled();
+    },
+  );
+
+  it("wires the warning at server boot", () => {
+    const source = readFileSync(
+      new URL("../../../../apps/api/src/index.ts", import.meta.url),
+      "utf8",
+    );
+    expect(source).toContain("warnIfDefaultLocaleUnsupported(app.log, process.env)");
+  });
 });
 
 describe("configRoutes GET /api/v1/config/locale (#3958)", () => {

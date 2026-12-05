@@ -1070,7 +1070,7 @@ export const uk: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "Нормалізація звуку відео",
-      description: "Нормалізувати гучність аудіо відео до ефірного стандарту",
+      description: "Нормалізувати гучність звуку відео до -16 LUFS для стрімінгу та подкастів",
     },
     "aspect-pad": {
       name: "Відступи за пропорціями",
@@ -1155,7 +1155,7 @@ export const uk: TranslationKeys = {
     },
     "normalize-audio": {
       name: "Нормалізація аудіо",
-      description: "Вирівняти гучність до ефірного стандарту",
+      description: "Нормалізувати гучність аудіо до -16 LUFS для стрімінгу та подкастів",
     },
     "fade-audio": {
       name: "Затухання аудіо",
@@ -3703,7 +3703,7 @@ export const uk: TranslationKeys = {
       progressLabel: "Реверсування",
     },
     "video-loudnorm": {
-      hint: "Нормалізує аудіо до стандарту мовлення EBU R128",
+      hint: "Нормалізує аудіо до -16 LUFS для стрімінгу та подкастів",
       submit: "Нормалізувати",
       submitBatch: "Нормалізувати ({count} файлів)",
       progressLabel: "Нормалізація",
@@ -3895,7 +3895,7 @@ export const uk: TranslationKeys = {
       progressLabel: "Налаштування гучності",
     },
     "normalize-audio": {
-      hint: "Нормалізація гучності EBU R128",
+      hint: "Нормалізує аудіо до -16 LUFS для стрімінгу та подкастів",
       submit: "Нормалізувати",
       submitBatch: "Нормалізувати ({count} файлів)",
       progressLabel: "Нормалізація",
@@ -4377,6 +4377,9 @@ export const uk: TranslationKeys = {
     },
     "csv-json": {
       pretty: "Форматований вивід",
+      typed: "Типізовані значення",
+      typedHint:
+        "Записує числа та true/false як числа й логічні значення JSON, а порожні клітинки як null. Провідні нулі та завеликі для JavaScript числа залишаються текстом.",
       submit: "Конвертувати",
       submitBatch: "Конвертувати ({count} файлів)",
       progressLabel: "Конвертація",
@@ -5293,7 +5296,7 @@ export const uk: TranslationKeys = {
       languageLabel: "Мова",
       languageDescription: "Мова інтерфейсу",
       loginAttemptLimitLabel: "Ліміт спроб входу",
-      loginAttemptLimitDescription: "Максимум невдалих спроб входу на хвилину до блокування",
+      loginAttemptLimitDescription: "Максимальна кількість запитів на вхід за хвилину з одного IP",
       fileManagementHeading: "Керування файлами",
       maxFileAgeLabel: "Макс. час зберігання файлів (години)",
       maxFileAgeDescription: "Як довго оброблені файли зберігаються до автоматичного очищення",
@@ -5971,6 +5974,7 @@ export const uk: TranslationKeys = {
     },
   },
   dropzone: {
+    unsupportedFileNamed: "Файли {ext} не підтримуються цим інструментом",
     unsupportedFileType: "Цей тип файлу не підтримується цим інструментом",
     urlFetchFailed: "Не вдалося завантажити файл за URL",
     ariaLabel: "Зона перетягування файлів",

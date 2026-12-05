@@ -1,6 +1,7 @@
 import { and, desc, eq, gte, lte, sql } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
+import { env } from "../config.js";
 import { db, schema } from "../db/index.js";
 import { formatZodErrors } from "../lib/errors.js";
 import { requirePermission } from "../permissions.js";
@@ -17,18 +18,35 @@ const queryDate = z
 
 /**
  * Query contract for GET /api/v1/audit-log, matching the OpenAPI parameter
- * schema: page and limit are positive integers, limit caps at 100, and the
- * date filters must parse. Invalid values return 400 rather than clamping or
- * ignoring, so a typo can't return a successful-looking unfiltered page (#4353).
+ * schema: page and limit are positive integers, limit caps at
+ * AUDIT_LOG_MAX_LIMIT (default 100, 0 = no cap), and the date filters must
+ * parse. Invalid values return 400 rather than clamping or ignoring, so a typo
+ * can't return a successful-looking unfiltered page (#4353). A builder keeps
+ * the configured cap out of a module-level constant, so a test can pin a
+ * non-default one without mutating the process env (#4359).
  */
-export const auditLogQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(50),
-  action: z.string().optional(),
-  ip: z.string().optional(),
-  from: queryDate.optional(),
-  to: queryDate.optional(),
-});
+export function buildAuditLogQuerySchema(maxLimit: number) {
+  const limit =
+    maxLimit > 0
+      ? z.coerce
+          .number()
+          .int()
+          .min(1)
+          .max(maxLimit, `must be at most ${maxLimit}`)
+          .default(Math.min(50, maxLimit))
+      : z.coerce.number().int().min(1).default(50);
+
+  return z.object({
+    page: z.coerce.number().int().min(1).default(1),
+    limit,
+    action: z.string().optional(),
+    ip: z.string().optional(),
+    from: queryDate.optional(),
+    to: queryDate.optional(),
+  });
+}
+
+export const auditLogQuerySchema = buildAuditLogQuerySchema(env.AUDIT_LOG_MAX_LIMIT);
 
 export function parseFilters(query: { action?: string; ip?: string; from?: Date; to?: Date }) {
   const conditions = [];

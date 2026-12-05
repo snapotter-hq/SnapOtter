@@ -1027,7 +1027,7 @@ export const en = {
     },
     "video-loudnorm": {
       name: "Normalize Video Audio",
-      description: "Normalize video audio volume to broadcast standard",
+      description: "Normalize video audio to -16 LUFS for streaming and podcasts",
     },
     "aspect-pad": {
       name: "Aspect Pad",
@@ -1112,7 +1112,7 @@ export const en = {
     },
     "normalize-audio": {
       name: "Normalize Audio",
-      description: "Even out loudness to broadcast standard levels",
+      description: "Normalize audio to -16 LUFS for streaming and podcasts",
     },
     "fade-audio": {
       name: "Fade Audio",
@@ -3635,7 +3635,7 @@ export const en = {
       progressLabel: "Reversing",
     },
     "video-loudnorm": {
-      hint: "Normalizes audio to EBU R128 broadcast standard",
+      hint: "Normalizes audio to -16 LUFS for streaming and podcasts",
       submit: "Normalize",
       submitBatch: "Normalize ({count} files)",
       progressLabel: "Normalizing",
@@ -3827,7 +3827,7 @@ export const en = {
       progressLabel: "Adjusting volume",
     },
     "normalize-audio": {
-      hint: "EBU R128 loudness normalization",
+      hint: "Normalizes audio to -16 LUFS for streaming and podcasts",
       submit: "Normalize",
       submitBatch: "Normalize ({count} files)",
       progressLabel: "Normalizing",
@@ -4305,6 +4305,9 @@ export const en = {
     },
     "csv-json": {
       pretty: "Pretty print",
+      typed: "Typed values",
+      typedHint:
+        "Write numbers and true/false as JSON numbers and booleans, and empty cells as null. Leading zeros and numbers too large for JavaScript stay as text.",
       submit: "Convert",
       submitBatch: "Convert ({count} files)",
       progressLabel: "Converting",
@@ -5217,7 +5220,7 @@ export const en = {
       languageLabel: "Language",
       languageDescription: "Language for the interface",
       loginAttemptLimitLabel: "Login Attempt Limit",
-      loginAttemptLimitDescription: "Max failed login attempts per minute before lockout",
+      loginAttemptLimitDescription: "Max login requests per minute per IP address",
       fileManagementHeading: "File Management",
       maxFileAgeLabel: "Max File Age (hours)",
       maxFileAgeDescription: "How long processed files are kept before automatic cleanup",
@@ -5884,6 +5887,7 @@ export const en = {
     },
   },
   dropzone: {
+    unsupportedFileNamed: "{ext} files are not supported by this tool",
     unsupportedFileType: "This file type is not supported by this tool",
     urlFetchFailed: "Could not fetch file from URL",
     ariaLabel: "File drop zone",
