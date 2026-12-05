@@ -1,8 +1,8 @@
 ---
 description: "Tutte le variabili d'ambiente di SnapOtter con i valori predefiniti. Configuri autenticazione, storage, modelli AI, analytics e altro."
-i18n_source_hash: b331f6a8a2bc
+i18n_source_hash: 6ea3c7f378b1
 i18n_provenance: machine
-i18n_output_hash: c70f6dfc0ba9
+i18n_output_hash: c36fcb639d03
 i18n_hash_version: 2
 ---
 
@@ -119,6 +119,7 @@ Nota sulla telemetria: la modalità embedded eredita l'impostazione predefinita 
 | `MAX_PIPELINE_STEPS` | `20` | Numero massimo di passaggi in una pipeline. Imposti 0 per nessun limite. |
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Output più grande che un passaggio della pipeline può richiedere, come larghezza per altezza in pixel (il valore predefinito è 8192 x 8192). Un passaggio le cui impostazioni ne richiedono di più viene rifiutato prima dell'esecuzione della pipeline. Imposti 0 per nessun limite. |
 | `MAX_CANVAS_PIXELS` | `0` (nessun limite) | Dimensione massima del canvas in pixel per le immagini in output. Imposti 0 per nessun limite. |
+| `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Output più grande che lo strumento Resize può produrre, come larghezza per altezza in pixel (il valore predefinito è 8192 x 8192). Un output più grande riceve un `400` che nomina il limite. Imposti 0 per nessun limite di pixel; il tetto di 16383 per lato vale ancora, quindi 0 arriva al massimo a circa 268 MP. Un'esecuzione della pipeline controlla anche `MAX_PIPELINE_STEP_PIXELS`, quindi alzi entrambi quando un passaggio ne richiede di più. |
 | `MAX_SVG_SIZE_MB` | `50` | SVG più grande accettato prima della sanitizzazione, in megabyte. `0` qui si comporta diversamente dalle righe vicine: elimina del tutto il limite di dimensione prima del parsing invece di alzarlo, quindi lasci questa variabile impostata. |
 | `MAX_LOGO_SIZE_KB` | `2048` | L'immagine di filigrana più grande accettata da Watermark Image, in kilobyte. Un file più grande riceve un `400` che ne indica la dimensione e il limite. Imposta 0 per nessun limite. |
 | `MAX_SPLIT_GRID` | `100` | Numero massimo di colonne o righe accettato da Image Split su ciascun asse. Una griglia più grande riceve un `400` che indica il limite. Una richiesta resta comunque limitata a 400 riquadri qualunque sia questo valore. Imposta 0 per nessun limite per asse. |
@@ -133,6 +134,7 @@ Nota sulla telemetria: la modalità embedded eredita l'impostazione predefinita 
 | `SUBPROCESS_MEMORY_LIMIT_MB` | `0` (disattivato) | Limite di spazio di indirizzamento, in megabyte, per ciascuno di questi processi ausiliari: ffmpeg, ffprobe, Ghostscript, qpdf, LibreOffice, pandoc e pdfcpu nei motori multimediale e documenti, più, per le immagini, exiftool, i decoder e gli encoder HEIF, JPEG XL e JPEG 2000, il decoder RAW e il decoder di ripiego ffmpeg. ImageMagick non ha limite, perché dispone di propri limiti di memoria, e nemmeno il sidecar AI. Un processo che supera il limite viene terminato invece di spingere l'intero container nell'out-of-memory killer. Limita la memoria virtuale, non quella residente, quindi lo imposti molto al di sopra di ciò che un processo usa realmente. L'encoder JPEG XL è il più esigente: un'immagine da 24 MP ha richiesto circa 1,8 GB ed è fallita con 1 GB, e più thread o CPU non cambiano molto la situazione. Finché il limite è impostato, l'encoder HEIF è limitato a due worker thread, il che porta una codifica da 24 MP a circa 0,8 GB al costo di una codifica più lenta. Parta da `2048` e lo riduca solo dopo aver provato i Suoi file più grandi. Imposti 0 per disattivarlo e affidarsi al limite di memoria del container. |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Dimensione massima del campo `settings` che una richiesta a uno strumento può contenere, in kilobyte, calcolata in byte UTF-8. Le richieste oltre il limite ricevono un `400`. Imposti 0 per nessun limite. Le impostazioni reali degli strumenti sono molto più piccole di 64 KB, quindi aumenti questo valore solo se un client invia impostazioni insolitamente grandi. |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | File di sottotitoli più grande (`.srt`, `.vtt`, `.ass`) che Burn Subtitles ed Embed Subtitles accettano, in megabyte. I file più grandi ricevono un `400` che indica la dimensione del file e il limite. Imposti 0 per nessun limite. Un file di sottotitoli per un lungometraggio è di solito ben sotto 1 MB. |
+| `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | Input più grande accettato da YAML a JSON, JSON a YAML e Da XML a CSV, in megabyte. I file più grandi ricevono un `400` che indica il limite configurato. Imposti 0 per nessun limite specifico della conversione; il limite di caricamento condiviso (`MAX_UPLOAD_SIZE_MB`) si applica comunque. |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | Valore più lungo che Edit Metadata scrive in un singolo tag (artista, descrizione, parole chiave e così via), in caratteri. I valori più lunghi ricevono un `400` che indica il tag e il limite. Imposti 0 per nessun limite. Lo aumenti se conserva didascalie o descrizioni lunghe. Il valore di un tag deve inoltre rientrare in `MAX_SETTINGS_PAYLOAD_KB` e nel limite per argomento del sistema operativo (128 KB su Linux). |
 
 ### Strumenti IA {#ai-tools}

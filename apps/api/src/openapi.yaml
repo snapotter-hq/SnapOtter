@@ -5958,7 +5958,7 @@ paths:
       operationId: captureWebpage
       tags: [Image]
       summary: Capture webpage as image
-      description: Capture a webpage as a high-quality screenshot image. Accepts a JSON body with a URL and capture options. The capture runs as a queued job. A capture that finishes inside the sync window answers 200 with the result; a slower one answers 202 with a job id, and the result arrives on the job's progress stream at /api/v1/jobs/{jobId}/progress. Releases up to 2.3.0 always held the request open and answered 200.
+      description: Capture a webpage or an inline HTML document as a high-quality screenshot image. Accepts a JSON body with either a URL or HTML, plus capture options. Inline HTML is limited to 5 MB, and the viewport is 320-3840 pixels wide and 320-2160 pixels tall. The capture runs as a queued job. A capture that finishes inside the sync window answers 200 with the result; a slower one answers 202 with a job id, and the result arrives on the job's progress stream at /api/v1/jobs/{jobId}/progress. Releases up to 2.3.0 always held the request open and answered 200.
       security:
         - bearerAuth: []
       requestBody:
@@ -5967,12 +5967,19 @@ paths:
           application/json:
             schema:
               type: object
-              required: [url]
+              oneOf:
+                - required: [url]
+                - required: [html]
               properties:
                 url:
                   type: string
                   format: uri
-                  description: URL to capture (http/https only)
+                  description: URL to capture (http/https only). Provide either url or html, not both.
+                html:
+                  type: string
+                  minLength: 1
+                  maxLength: 5000000
+                  description: HTML document to render instead of a URL, up to 5 MB (5,000,000 characters). Provide either url or html, not both.
                 format:
                   type: string
                   enum: [jpg, png, webp]
@@ -6886,7 +6893,8 @@ paths:
       tags: [Files]
       summary: Generate image preview
       description: Convert any image (including HEIC/HEIF) to a WebP preview, resized to fit within 1200x1200 pixels.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -10753,7 +10761,7 @@ paths:
       operationId: videoLoudnorm
       tags: [Video]
       summary: Normalize Video Audio
-      description: Normalize video audio volume to broadcast standard (EBU R128).
+      description: Normalize video audio to -16 LUFS for streaming and podcast playback (EBU R128 loudness measurement).
       security:
         - bearerAuth: []
       requestBody:
@@ -12174,7 +12182,7 @@ paths:
       operationId: normalizeAudio
       tags: [Audio]
       summary: Normalize Audio
-      description: Even out loudness to broadcast standard levels (EBU R128, -16 LUFS).
+      description: Normalize audio to -16 LUFS for streaming and podcast playback (EBU R128 loudness measurement).
       security:
         - bearerAuth: []
       requestBody:
@@ -12246,6 +12254,7 @@ paths:
                     JSON string with options:
                     - `fadeInS` (number 0-30, default 1) - Fade-in duration in seconds
                     - `fadeOutS` (number 0-30, default 1) - Fade-out duration in seconds
+                    At least one of `fadeInS` or `fadeOutS` must be above 0.
             example:
               file: photo.png
               settings: '{}'
@@ -27558,7 +27567,8 @@ paths:
       tags: [Files]
       summary: Generate upload preview
       description: Generate an on-demand MP4 or MP3 preview for an uploaded media file.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:

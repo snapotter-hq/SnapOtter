@@ -1,8 +1,8 @@
 ---
 description: "Tất cả biến môi trường của SnapOtter cùng giá trị mặc định. Cấu hình xác thực, lưu trữ, mô hình AI, analytics và nhiều hơn nữa."
-i18n_source_hash: b331f6a8a2bc
+i18n_source_hash: 6ea3c7f378b1
 i18n_provenance: machine
-i18n_output_hash: ddc8ffbf1238
+i18n_output_hash: 759155c378c4
 i18n_hash_version: 2
 ---
 
@@ -119,6 +119,7 @@ Lưu ý về telemetry: chế độ nhúng thừa hưởng mặc định analyti
 | `MAX_PIPELINE_STEPS` | `20` | Số bước tối đa trong một pipeline. Đặt là 0 để không giới hạn. |
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Đầu ra lớn nhất mà một bước pipeline có thể yêu cầu, tính bằng chiều rộng nhân chiều cao theo pixel (mặc định là 8192 x 8192). Một bước có cài đặt yêu cầu nhiều hơn sẽ bị từ chối trước khi pipeline chạy. Đặt là 0 để không giới hạn. |
 | `MAX_CANVAS_PIXELS` | `0` (không giới hạn) | Kích thước canvas tối đa tính bằng pixel cho hình ảnh đầu ra. Đặt là 0 để không giới hạn. |
+| `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Đầu ra lớn nhất mà công cụ Resize có thể tạo, tính bằng chiều rộng nhân chiều cao theo pixel (mặc định là 8192 x 8192). Đầu ra lớn hơn sẽ nhận `400` nêu rõ giới hạn. Đặt là 0 để không giới hạn pixel; giới hạn 16383 mỗi cạnh vẫn áp dụng, nên 0 chỉ đạt tối đa khoảng 268 MP. Chạy pipeline cũng kiểm tra `MAX_PIPELINE_STEP_PIXELS`, vì vậy hãy tăng cả hai khi một bước yêu cầu nhiều hơn. |
 | `MAX_SVG_SIZE_MB` | `50` | SVG lớn nhất được chấp nhận trước khi làm sạch, tính bằng megabyte. `0` hoạt động khác ở đây so với các dòng xung quanh. Nó loại bỏ hoàn toàn giới hạn kích thước trước khi phân tích thay vì nâng nó lên, nên hãy để biến này được đặt. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Hình ảnh hình mờ lớn nhất mà Watermark Image chấp nhận, tính bằng kilobyte. Tệp lớn hơn nhận `400` nêu kích thước và giới hạn. Đặt thành 0 để không giới hạn. |
 | `MAX_SPLIT_GRID` | `100` | Số cột hoặc hàng lớn nhất mà Image Split chấp nhận trên mỗi trục. Lưới lớn hơn nhận `400` nêu giới hạn. Một yêu cầu vẫn bị giới hạn ở 400 ô bất kể giá trị này. Đặt thành 0 để không giới hạn trục. |
@@ -133,6 +134,7 @@ Lưu ý về telemetry: chế độ nhúng thừa hưởng mặc định analyti
 | `SUBPROCESS_MEMORY_LIMIT_MB` | `0` (tắt) | Giới hạn không gian địa chỉ, tính bằng megabyte, cho mỗi tiến trình hỗ trợ sau: ffmpeg, ffprobe, Ghostscript, qpdf, LibreOffice, pandoc và pdfcpu trong các engine media và tài liệu, cùng với, đối với ảnh, exiftool, các bộ giải mã và mã hóa HEIF, JPEG XL và JPEG 2000, bộ giải mã RAW và bộ giải mã dự phòng ffmpeg. ImageMagick không bị giới hạn vì nó có giới hạn bộ nhớ riêng, AI sidecar cũng vậy. Tiến trình vượt giới hạn sẽ bị kill thay vì đẩy cả container vào bộ kill do hết bộ nhớ. Giới hạn này áp dụng cho bộ nhớ ảo, không phải bộ nhớ thường trú, nên hãy đặt cao hơn nhiều so với mức một tiến trình thực sự dùng. Bộ mã hóa JPEG XL cần nhiều nhất: một ảnh 24 MP cần khoảng 1,8 GB và thất bại ở 1 GB, và thêm thread hay CPU cũng không thay đổi nhiều. Khi giới hạn được đặt, bộ mã hóa HEIF bị giữ ở hai worker thread, giúp một lần mã hóa 24 MP giảm xuống khoảng 0,8 GB, đổi lại mã hóa chậm hơn. Hãy bắt đầu ở `2048` và chỉ hạ thấp sau khi đã thử với các tệp lớn nhất của bạn. Đặt là 0 để tắt và dựa vào giới hạn bộ nhớ của container. |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Kích thước lớn nhất của trường `settings` mà một yêu cầu công cụ có thể mang, tính bằng kilobyte, đếm theo byte UTF-8. Yêu cầu vượt giới hạn sẽ nhận `400`. Đặt là 0 để không giới hạn. Cài đặt công cụ thực tế nhỏ hơn 64 KB rất nhiều, nên chỉ tăng giá trị này nếu một client gửi cài đặt lớn bất thường. |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | Tệp phụ đề lớn nhất (`.srt`, `.vtt`, `.ass`) mà Burn Subtitles và Embed Subtitles chấp nhận, tính bằng megabyte. Tệp lớn hơn nhận `400` nêu kích thước tệp và giới hạn. Đặt là 0 để không giới hạn. Một tệp phụ đề phim dài thường nhỏ hơn 1 MB rất nhiều. |
+| `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | Đầu vào lớn nhất mà YAML sang JSON, JSON sang YAML và XML to CSV chấp nhận, tính bằng megabyte. Tệp lớn hơn nhận `400` nêu giới hạn đã cấu hình. Đặt là 0 để không giới hạn riêng cho chuyển đổi; giới hạn tải lên chung (`MAX_UPLOAD_SIZE_MB`) vẫn áp dụng. |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | Giá trị dài nhất mà Edit Metadata ghi vào một thẻ đơn (nghệ sĩ, mô tả, từ khóa, v.v.), tính bằng ký tự. Giá trị dài hơn nhận `400` nêu thẻ và giới hạn. Đặt là 0 để không giới hạn. Hãy tăng giá trị này nếu bạn lưu chú thích hoặc mô tả dài. Giá trị thẻ cũng phải nằm trong `MAX_SETTINGS_PAYLOAD_KB` và giới hạn trên mỗi đối số của hệ điều hành (128 KB trên Linux). |
 
 ### Công cụ AI {#ai-tools}

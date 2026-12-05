@@ -6023,7 +6023,7 @@ paths:
       tags:
         - Image
       summary: 将网页捕获为图像
-      description: 将网页捕获为高质量截图图像。接受带 URL 和捕获选项的 JSON 请求体。捕获作为排队作业运行。在同步等待时间内完成的请求会返回 200 和结果，较慢的请求会返回 202 和作业 ID，结果通过作业的进度流 /api/v1/jobs/{jobId}/progress 送达。2.3.0 及之前的版本总是保持请求打开并返回 200。
+      description: 将网页或内联 HTML 文档捕获为高质量截图图像。接受带 URL 或 HTML 以及捕获选项的 JSON 请求体。内联 HTML 限制为 5 MB，视口宽 320-3840 像素、高 320-2160 像素。捕获作为排队作业运行。在同步等待时间内完成的请求会返回 200 和结果，较慢的请求会返回 202 和作业 ID，结果通过作业的进度流 /api/v1/jobs/{jobId}/progress 送达。2.3.0 及之前的版本总是保持请求打开并返回 200。
       security:
         - bearerAuth: []
       requestBody:
@@ -6032,13 +6032,21 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - url
+              oneOf:
+                - required:
+                    - url
+                - required:
+                    - html
               properties:
                 url:
                   type: string
                   format: uri
-                  description: 要截图的 URL（仅支持 http/https）
+                  description: 要截图的 URL（仅支持 http/https）。请提供 url 或 html，二者只能选其一。
+                html:
+                  type: string
+                  minLength: 1
+                  maxLength: 5000000
+                  description: 代替 URL 渲染的 HTML 文档，最大 5 MB（5,000,000 个字符）。请提供 url 或 html，二者只能选其一。
                 format:
                   type: string
                   enum:
@@ -6955,7 +6963,8 @@ paths:
         - Files
       summary: 生成图像预览
       description: 将任意图像（包括 HEIC/HEIF）转换为 WebP 预览，缩放至适应 1200x1200 像素以内。
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -10869,7 +10878,7 @@ paths:
       tags:
         - Video
       summary: 视频音频标准化
-      description: 将视频音频音量标准化到广播标准（EBU R128）。
+      description: 将视频音频标准化为 -16 LUFS，适合流媒体和播客播放（EBU R128 响度测量）。
       security:
         - bearerAuth: []
       requestBody:
@@ -12309,7 +12318,7 @@ paths:
       tags:
         - Audio
       summary: 标准化音频
-      description: 将响度均衡到广播标准电平（EBU R128，-16 LUFS）。
+      description: 将音频标准化为 -16 LUFS，适合流媒体和播客播放（EBU R128 响度测量）。
       security:
         - bearerAuth: []
       requestBody:
@@ -12383,6 +12392,7 @@ paths:
                     JSON 字符串，包含以下选项：
                     - `fadeInS`（数字 0-30，默认 1）- 淡入时长（秒）
                     - `fadeOutS`（数字 0-30，默认 1）- 淡出时长（秒）
+                    `fadeInS` 或 `fadeOutS` 中至少有一个必须大于 0。
             example:
               file: photo.png
               settings: '{}'
@@ -27925,7 +27935,8 @@ paths:
         - Files
       summary: 生成上传预览
       description: 为已上传的媒体文件按需生成 MP4 或 MP3 预览。
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -29687,9 +29698,9 @@ x-i18n:
       provenance: machine
       outputHash: 420a7d558ed9
     paths./api/v1/tools/image/html-to-image.post.description:
-      sourceHash: 9f644fb184e8
+      sourceHash: fcff492e8c2f
       provenance: machine
-      outputHash: 07a7dc32e6d2
+      outputHash: 9307709cf9f8
     paths./api/v1/tools/image/strip-metadata/inspect.post.summary:
       sourceHash: 26c48e56ad62
       provenance: machine
@@ -30279,9 +30290,9 @@ x-i18n:
       provenance: machine
       outputHash: 21c54c2a6d53
     paths./api/v1/tools/video/video-loudnorm.post.description:
-      sourceHash: 019f6147f722
+      sourceHash: 014a68ccf3e9
       provenance: machine
-      outputHash: 3db24d1b73b3
+      outputHash: 8f86b1cb0866
     paths./api/v1/tools/video/aspect-pad.post.summary:
       sourceHash: aa7c02eeacf1
       provenance: machine
@@ -30455,9 +30466,9 @@ x-i18n:
       provenance: machine
       outputHash: 8f8af152f8ee
     paths./api/v1/tools/audio/normalize-audio.post.description:
-      sourceHash: d9993db45ccb
+      sourceHash: 4e73f9542363
       provenance: machine
-      outputHash: 2d8c5cd41483
+      outputHash: ba7e345d8ef2
     paths./api/v1/tools/audio/fade-audio.post.summary:
       sourceHash: fc7e035a63d5
       provenance: machine
@@ -34731,9 +34742,13 @@ x-i18n:
       provenance: machine
       outputHash: 7febe43544a1
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/url/description:
-      sourceHash: ed5f19739f2a
+      sourceHash: 1f2bbf59572a
       provenance: machine
-      outputHash: cd148d83726e
+      outputHash: eab30ced80f9
+    ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/html/description:
+      sourceHash: '643778587e26'
+      provenance: machine
+      outputHash: f4e29502ca6e
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine
@@ -36819,9 +36834,9 @@ x-i18n:
       provenance: machine
       outputHash: 9b6c80501fa3
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b6ef3440164c
+      sourceHash: 1c12adad2fd5
       provenance: machine
-      outputHash: 858a4f9707bc
+      outputHash: 4525be976ad3
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

@@ -7,7 +7,7 @@ import {
 } from "../../lib/media-tool.js";
 import { createToolRoute } from "../tool-factory.js";
 
-const settingsSchema = z.object({
+export const videoToGifSettingsSchema = z.object({
   fps: z.number().int().min(1).max(30).default(12),
   width: z.number().int().min(64).max(1280).default(480),
   startS: z.number().finite().min(0).default(0),
@@ -17,7 +17,7 @@ const settingsSchema = z.object({
 export function registerVideoToGif(app: FastifyInstance) {
   createToolRoute(app, {
     toolId: "video-to-gif",
-    settingsSchema,
+    settingsSchema: videoToGifSettingsSchema,
     // The intake probe already read the duration, so a start past the end is
     // refused before enqueue instead of failing the job a client must poll.
     preValidate: ({ inputs, settings }) => {
@@ -27,7 +27,7 @@ export function registerVideoToGif(app: FastifyInstance) {
       throw new Error("video-to-gif is v2-only");
     },
     processV2: async (ctx) => {
-      const settings = settingsSchema.parse(ctx.settings);
+      const settings = videoToGifSettingsSchema.parse(ctx.settings);
       const base = ctx.inputs[0].filename.replace(/\.[^.]+$/, "");
       const outName = `${base}.gif`;
 

@@ -1,13 +1,13 @@
 ---
-description: "将响度调整到广播标准电平（EBU R128）。"
-i18n_source_hash: 794d8cfa5ad8
+description: "将响度调整到 -16 LUFS，适合流媒体和播客（EBU R128 响度测量）。"
+i18n_source_hash: a0f66bd9bdbe
 i18n_provenance: human
-i18n_output_hash: 07e2719028af
+i18n_output_hash: 3c9ac41292af
 ---
 
 # 归一化音频 {#normalize-audio}
 
-使用 EBU R128 归一化（-16 LUFS）将音频响度调整到广播标准电平。
+使用 EBU R128 归一化将音频响度调整到 -16 LUFS，这是面向流媒体和播客的目标。
 
 ## API 端点 {#api-endpoint}
 
@@ -17,7 +17,7 @@ i18n_output_hash: 07e2719028af
 
 ## 参数 {#parameters}
 
-此工具没有可配置的参数。它会自动应用 EBU R128 响度归一化。
+此工具没有可配置的参数。它会自动应用 -16 LUFS 的 EBU R128 响度归一化。
 
 ## 请求示例 {#example-request}
 
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/normalize-audio \
 
 ## 说明 {#notes}
 
-- 使用 EBU R128 响度标准，目标为 -16 LUFS。
-- 适用于播客、有声书以及对一致响度有要求的广播内容。
+- 使用 EBU R128 响度测量，目标为 -16 LUFS，适合流媒体和播客。
+- 适用于播客、有声书以及其他需要一致响度的流媒体内容。
 - 输出中会保留源采样率。
 - 输出通常保留输入容器。AAC 输入会写为 M4A，不支持的仅解码输入会回退为 MP3。

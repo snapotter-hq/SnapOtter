@@ -162,7 +162,7 @@ describe("Resize original dimensions (#5448)", () => {
     expect(probe?.src).toBe(entry?.blobUrl);
     act(() => probe?.onload?.());
 
-    expect(screen.getByText("Original: 640 x 480 px")).toBeInTheDocument();
+    expect(screen.getByText("Original: 640 x 480")).toBeInTheDocument();
     expect(screen.getByLabelText(copy.widthPx)).toHaveAttribute("placeholder", "640");
     expect(screen.getByLabelText(copy.heightPx)).toHaveAttribute("placeholder", "480");
     expect(screen.getByLabelText(copy.widthPx)).toHaveValue(null);
@@ -174,11 +174,11 @@ describe("Resize original dimensions (#5448)", () => {
     const onChange = vi.fn();
     open(<ResizeControls onChange={onChange} />);
 
-    expect(screen.getByText("Original: 4000 x 3000 px")).toBeInTheDocument();
+    expect(screen.getByText("Original: 4000 x 3000")).toBeInTheDocument();
     expect(screen.getByLabelText(copy.widthPx)).toHaveAttribute("placeholder", "4000");
     expect(screen.getByLabelText(copy.heightPx)).toHaveAttribute("placeholder", "3000");
     expect(screen.getByLabelText(copy.widthPx)).toHaveAccessibleDescription(
-      "Original: 4000 x 3000 px",
+      "Original: 4000 x 3000",
     );
     expect(screen.getByLabelText(copy.widthPx)).toHaveValue(null);
     expect(screen.getByLabelText(copy.heightPx)).toHaveValue(null);
@@ -196,7 +196,7 @@ describe("Resize original dimensions (#5448)", () => {
     act(() => {
       useFileStore.getState().updateEntry(0, { originalWidth: 1024, originalHeight: 768 });
     });
-    expect(screen.getByText("Original: 1024 x 768 px")).toBeInTheDocument();
+    expect(screen.getByText("Original: 1024 x 768")).toBeInTheDocument();
     expect(screen.getByLabelText(copy.widthPx)).toHaveAttribute("placeholder", "1024");
   });
 
@@ -215,6 +215,40 @@ describe("Resize original dimensions (#5448)", () => {
     act(() => store.setSelectedIndex(1));
     expect(screen.getByText(/Original: 600/)).toHaveTextContent("portrait.png");
     expect(screen.getByLabelText(copy.widthPx)).toHaveValue(500);
-    expect(screen.getByLabelText(copy.heightPx)).toHaveAttribute("placeholder", "900");
+    expect(screen.getByLabelText(copy.heightPx)).toHaveAttribute("placeholder", copy.auto);
+  });
+
+  it("reverts the counterpart placeholder to Auto once a field is typed", () => {
+    useFileStore.getState().updateEntry(0, { originalWidth: 4000, originalHeight: 3000 });
+    open(<ResizeControls />);
+
+    expect(screen.getByLabelText(copy.heightPx)).toHaveAttribute("placeholder", "3000");
+    fireEvent.change(screen.getByLabelText(copy.widthPx), { target: { value: "800" } });
+    expect(screen.getByLabelText(copy.heightPx)).toHaveAttribute("placeholder", copy.auto);
+    expect(screen.getByLabelText(copy.widthPx)).toHaveAttribute("placeholder", copy.auto);
+    expect(screen.getByText("Original: 4000 x 3000")).toBeInTheDocument();
+  });
+
+  it("falls back to Auto when the browser probe fails to load the image", () => {
+    let probe: NativeImageProbe | undefined;
+    class NativeImageProbe {
+      src = "";
+      naturalWidth = 0;
+      naturalHeight = 0;
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      constructor() {
+        probe = this;
+      }
+    }
+    vi.stubGlobal("Image", NativeImageProbe);
+    useFileStore.getState().setFiles([new File(["image"], "broken.png", { type: "image/png" })]);
+    open(<ResizeControls />);
+
+    act(() => probe?.onerror?.());
+
+    expect(screen.queryByText(/Original:/)).not.toBeInTheDocument();
+    expect(screen.getByLabelText(copy.widthPx)).toHaveAttribute("placeholder", copy.auto);
+    expect(screen.getByLabelText(copy.heightPx)).toHaveAttribute("placeholder", copy.auto);
   });
 });

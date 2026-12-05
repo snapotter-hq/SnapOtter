@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-Umgebungsvariablen mit Standardwerten. Konfigurieren Sie Authentifizierung, Speicher, KI-Modelle, Analytics und mehr."
-i18n_source_hash: b331f6a8a2bc
+i18n_source_hash: 6ea3c7f378b1
 i18n_provenance: machine
-i18n_output_hash: 2be950af917d
+i18n_output_hash: 33875e750c33
 i18n_hash_version: 2
 ---
 
@@ -119,6 +119,7 @@ Hinweis zur Telemetrie: Der eingebettete Modus übernimmt den Analytics-Standard
 | `MAX_PIPELINE_STEPS` | `20` | Maximale Anzahl von Schritten in einer Pipeline. Auf 0 setzen für kein Limit. |
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Größte Ausgabe, die ein Pipeline-Schritt anfordern darf, als Breite mal Höhe in Pixeln (der Standardwert entspricht 8192 x 8192). Ein Schritt, dessen Einstellungen mehr verlangen, wird abgelehnt, bevor die Pipeline läuft. Auf 0 setzen für kein Limit. |
 | `MAX_CANVAS_PIXELS` | `0` (kein Limit) | Maximale Canvas-Größe in Pixeln für Ausgabebilder. Auf 0 setzen für kein Limit. |
+| `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Größte Ausgabe, die das Resize-Tool erzeugen darf, als Breite mal Höhe in Pixeln (der Standardwert entspricht 8192 x 8192). Eine größere Ausgabe erhält ein `400`, das das Limit nennt. Auf 0 setzen für kein Pixel-Limit; die Obergrenze von 16383 pro Seite gilt weiterhin, 0 endet also bei etwa 268 MP. Ein Pipeline-Lauf prüft außerdem `MAX_PIPELINE_STEP_PIXELS`, erhöhen Sie also beide, wenn ein Schritt mehr verlangt. |
 | `MAX_SVG_SIZE_MB` | `50` | Größte vor dem Bereinigen akzeptierte SVG-Datei in Megabyte. `0` verhält sich hier anders als in den Zeilen darum herum. Es hebt die Größenobergrenze vor dem Parsen vollständig auf, statt sie anzuheben, also lassen Sie diesen Wert gesetzt. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Größtes Wasserzeichenbild, das Watermark Image akzeptiert, in Kilobytes. Eine größere Datei erhält ein `400`, das ihre Größe und das Limit nennt. Auf 0 setzen für kein Limit. |
 | `MAX_SPLIT_GRID` | `100` | Höchste Spalten- oder Zeilenzahl, die Image Split pro Achse akzeptiert. Ein größeres Raster erhält ein `400`, das das Limit nennt. Eine Anfrage bleibt unabhängig davon auf 400 Kacheln begrenzt. Auf 0 setzen für kein Achsenlimit. |
@@ -133,6 +134,7 @@ Hinweis zur Telemetrie: Der eingebettete Modus übernimmt den Analytics-Standard
 | `SUBPROCESS_MEMORY_LIMIT_MB` | `0` (aus) | Obergrenze des Adressraums in Megabyte für jeden dieser Hilfsprozesse: ffmpeg, ffprobe, Ghostscript, qpdf, LibreOffice, pandoc und pdfcpu in den Medien- und Dokument-Engines sowie, für Bilder, exiftool, die HEIF-, JPEG-XL- und JPEG-2000-Decoder und -Encoder, den RAW-Decoder und den ffmpeg-Fallback-Decoder. ImageMagick ist nicht begrenzt, weil es eigene Speicherlimits hat, ebenso wenig der KI-Sidecar. Ein Prozess, der die Grenze überschreitet, wird beendet, statt den gesamten Container in den Out-of-Memory-Killer zu treiben. Begrenzt wird der virtuelle, nicht der residente Speicher, setzen Sie den Wert also deutlich über dem, was ein Prozess tatsächlich nutzt. Der JPEG-XL-Encoder braucht am meisten: Ein Bild mit 24 MP benötigte etwa 1,8 GB und scheiterte bei 1 GB, und mehr Threads oder CPUs ändern daran nicht viel. Solange die Grenze gesetzt ist, wird der HEIF-Encoder auf zwei Worker-Threads beschränkt, was eine Kodierung mit 24 MP auf etwa 0,8 GB senkt, auf Kosten einer langsameren Kodierung. Beginnen Sie bei `2048` und senken Sie den Wert erst, nachdem Sie Ihre größten Dateien getestet haben. Auf 0 setzen, um die Grenze auszuschalten und sich auf das Speicherlimit des Containers zu verlassen. |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Größtes `settings`-Feld, das eine Tool-Anfrage enthalten darf, in Kilobyte, gezählt in UTF-8-Bytes. Anfragen über dem Limit erhalten ein `400`. Auf 0 setzen für kein Limit. Echte Tool-Einstellungen sind weit kleiner als 64 KB, erhöhen Sie diesen Wert also nur, wenn ein Client ungewöhnlich große Einstellungen sendet. |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | Größte Untertiteldatei (`.srt`, `.vtt`, `.ass`), die Untertitel einbrennen und Untertitel einbetten akzeptieren, in Megabyte. Größere Dateien erhalten ein `400`, das Dateigröße und Limit nennt. Auf 0 setzen für kein Limit. Eine Untertiteldatei in Spielfilmlänge liegt meist deutlich unter 1 MB. |
+| `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | Größte Eingabe, die YAML nach JSON, JSON nach YAML und XML nach CSV akzeptieren, in Megabyte. Größere Dateien erhalten ein `400`, das das konfigurierte Limit nennt. Auf 0 setzen für kein konvertierungsspezifisches Limit; das gemeinsame Upload-Limit (`MAX_UPLOAD_SIZE_MB`) gilt weiterhin. |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | Längster Wert, den Metadaten bearbeiten in ein einzelnes Tag schreibt (Künstler, Beschreibung, Schlüsselwörter usw.), in Zeichen. Längere Werte erhalten ein `400`, das Tag und Limit nennt. Auf 0 setzen für kein Limit. Erhöhen Sie ihn, wenn Sie lange Bildunterschriften oder Beschreibungen speichern. Ein Tag-Wert muss außerdem in `MAX_SETTINGS_PAYLOAD_KB` und in das Argumentlimit des Betriebssystems pro Argument passen (128 KB unter Linux). |
 
 ### KI-Tools {#ai-tools}

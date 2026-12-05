@@ -1,8 +1,8 @@
 ---
 description: "Referensi REST API lengkap. Endpoint tool, pemrosesan batch, pipeline, pustaka file, autentikasi, tim, dan operasi admin."
-i18n_source_hash: 462a2696c40d
+i18n_source_hash: b13479a3e642
 i18n_provenance: human
-i18n_output_hash: 1178d20afbc4
+i18n_output_hash: 58bc7087b7a0
 i18n_hash_version: 2
 ---
 
@@ -316,7 +316,7 @@ Semua tool AI berjalan di perangkat keras Anda: CPU secara default, atau NVIDIA 
 | `trim-audio` | Trim Audio | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Volume Adjust | `gainDb` (-30 hingga 30) |
 | `normalize-audio` | Normalize Audio | - (EBU R128, -16 LUFS) |
-| `fade-audio` | Fade Audio | `fadeInS` (0-30), `fadeOutS` (0-30) |
+| `fade-audio` | Fade Audio | `fadeInS` (0-30), `fadeOutS` (0-30); setidaknya salah satu harus di atas 0 |
 | `reverse-audio` | Reverse Audio | - |
 | `audio-speed` | Audio Speed | `factor` (0.25-4) |
 | `pitch-shift` | Pitch Shift | `semitones` (-12 hingga 12) |

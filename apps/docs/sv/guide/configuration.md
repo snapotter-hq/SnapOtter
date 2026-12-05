@@ -1,8 +1,8 @@
 ---
 description: "Alla miljövariabler i SnapOtter med standardvärden. Konfigurera autentisering, lagring, AI-modeller, analys med mera."
-i18n_source_hash: b331f6a8a2bc
+i18n_source_hash: 6ea3c7f378b1
 i18n_provenance: machine
-i18n_output_hash: d25278f4be41
+i18n_output_hash: 3b98d4e66429
 i18n_hash_version: 2
 ---
 
@@ -119,6 +119,7 @@ Notering om telemetri: inbäddat läge ärver avbildens standardinställning fö
 | `MAX_PIPELINE_STEPS` | `20` | Högsta antal steg i en pipeline. Ange 0 för ingen gräns. |
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Största utdata ett pipelinesteg får begära, som bredd gånger höjd i pixlar (standard är 8192 x 8192). Ett steg vars inställningar begär mer nekas innan pipelinen körs. Ange 0 för ingen gräns. |
 | `MAX_CANVAS_PIXELS` | `0` (ingen gräns) | Största dukstorlek i pixlar för utdatabilder. Ange 0 för ingen gräns. |
+| `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Största utdata som Resize-verktyget får skapa, som bredd gånger höjd i pixlar (standard är 8192 x 8192). Större utdata får ett `400` som namnger gränsen. Ange 0 för ingen pixelgräns; taket på 16383 per sida gäller fortfarande, så 0 når som mest cirka 268 MP. En pipelinekörning kontrollerar också `MAX_PIPELINE_STEP_PIXELS`, så höj båda när ett steg begär mer. |
 | `MAX_SVG_SIZE_MB` | `50` | Största SVG som accepteras före sanering, i megabyte. `0` beter sig annorlunda här än i raderna omkring. Det tar bort storleksgränsen före tolkning helt i stället för att höja den, så låt denna vara satt. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Största vattenstämpelbild som Watermark Image accepterar, i kilobyte. En större fil får ett `400` som anger storleken och gränsen. Sätt till 0 för ingen gräns. |
 | `MAX_SPLIT_GRID` | `100` | Största antal kolumner eller rader som Image Split accepterar per axel. Ett större rutnät får ett `400` som anger gränsen. En begäran är fortfarande begränsad till 400 brickor oavsett detta värde. Sätt till 0 för ingen axelgräns. |
@@ -133,6 +134,7 @@ Notering om telemetri: inbäddat läge ärver avbildens standardinställning fö
 | `SUBPROCESS_MEMORY_LIMIT_MB` | `0` (av) | Tak för adressutrymme, i megabyte, för var och en av dessa hjälpprocesser: ffmpeg, ffprobe, Ghostscript, qpdf, LibreOffice, pandoc och pdfcpu i media- och dokumentmotorerna, samt, för bilder, exiftool, avkodare och kodare för HEIF, JPEG XL och JPEG 2000, RAW-avkodaren och ffmpeg-reservavkodaren. ImageMagick begränsas inte, eftersom det har egna minnesgränser, och inte heller AI-sidecaren. En process som passerar taket avslutas i stället för att driva hela containern in i out-of-memory-mekanismen. Det begränsar virtuellt minne, inte residentminne, så sätt det med god marginal över vad en process verkligen använder. JPEG XL-kodaren behöver mest: en bild på 24 MP krävde cirka 1,8 GB och misslyckades vid 1 GB, och fler trådar eller CPU:er ändrar inte det särskilt mycket. Medan taket är satt hålls HEIF-kodaren till två arbetstrådar, vilket pressar ned en kodning av 24 MP till cirka 0,8 GB till priset av en långsammare kodning. Börja på `2048` och sänk det först efter att du har testat dina största filer. Ange 0 för att stänga av det och förlita dig på containerns minnesgräns. |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Det största fältet `settings` som en verktygsförfrågan får innehålla, i kilobyte, räknat i UTF-8-byte. Förfrågningar över gränsen får `400`. Ange 0 för ingen gräns. Verkliga verktygsinställningar är mycket mindre än 64 KB, så höj detta bara om en klient skickar ovanligt stora inställningar. |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | Största undertextfil (`.srt`, `.vtt`, `.ass`) som Bränn in undertexter och Bädda in undertexter tar emot, i megabyte. Större filer får ett `400` som anger filstorleken och gränsen. Ange 0 för ingen gräns. En undertextfil till en långfilm är oftast långt under 1 MB. |
+| `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | Största indata som YAML till JSON, JSON till YAML och XML till CSV tar emot, i megabyte. Större filer får ett `400` som anger den konfigurerade gränsen. Ange 0 för ingen konverteringsspecifik gräns; den gemensamma uppladdningsgränsen (`MAX_UPLOAD_SIZE_MB`) gäller fortfarande. |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | Längsta värde som Redigera metadata skriver i en enskild tagg (artist, beskrivning, nyckelord och så vidare), i tecken. Längre värden får ett `400` som anger taggen och gränsen. Ange 0 för ingen gräns. Höj det om du lagrar långa bildtexter eller beskrivningar. Ett taggvärde måste också rymmas inom `MAX_SETTINGS_PAYLOAD_KB` och operativsystemets gräns per argument (128 KB på Linux). |
 
 ### AI-verktyg {#ai-tools}

@@ -1,8 +1,8 @@
 ---
 description: "Riferimento completo dell'API REST. Endpoint degli strumenti, elaborazione batch, pipeline, libreria file, autenticazione, team e operazioni di amministrazione."
-i18n_source_hash: 462a2696c40d
+i18n_source_hash: b13479a3e642
 i18n_provenance: human
-i18n_output_hash: 1d3aafdd7920
+i18n_output_hash: 4f92ba26c7d6
 i18n_hash_version: 2
 ---
 
@@ -316,7 +316,7 @@ Tutti gli strumenti AI vengono eseguiti sul tuo hardware: CPU per impostazione p
 | `trim-audio` | Taglia audio | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Regola volume | `gainDb` (-30 a 30) |
 | `normalize-audio` | Normalizza audio | - (EBU R128, -16 LUFS) |
-| `fade-audio` | Dissolvenza audio | `fadeInS` (0-30), `fadeOutS` (0-30) |
+| `fade-audio` | Dissolvenza audio | `fadeInS` (0-30), `fadeOutS` (0-30); almeno uno dei due deve essere maggiore di 0 |
 | `reverse-audio` | Inverti audio | - |
 | `audio-speed` | Velocità audio | `factor` (0.25-4) |
 | `pitch-shift` | Cambio di tonalità | `semitones` (-12 a 12) |

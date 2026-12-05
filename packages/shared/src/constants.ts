@@ -12,6 +12,19 @@ import type { CategoryInfo, SocialMediaPreset, Tool } from "./types.js";
 export const PDF_MULTI_TOOL_LIMITS = { documents: 20, outputPages: 1200 } as const;
 
 /**
+ * Longest page specification the page-range tools accept, in characters.
+ *
+ * A spec is a comma list such as "1,3,5-9", so 2048 characters cover roughly
+ * 600 explicit single pages, far more than a person selects by hand. The cap
+ * stays on the raw string because the route schema must reject garbage before
+ * it reaches the parser. The limits that actually protect the worker are the
+ * per-document page ceiling (MAX_PDF_PAGES in the API config) and the bounds
+ * check in parsePageSpec. This was 200, which refused about 60 single pages
+ * (#4440).
+ */
+export const MAX_PAGE_SPEC_LENGTH = 2048;
+
+/**
  * Largest width or height, in pixels, the resize-style tools accept. The API schemas
  * enforce it (image-engine re-exports it for them); web panels import it from here
  * to bound their inputs.

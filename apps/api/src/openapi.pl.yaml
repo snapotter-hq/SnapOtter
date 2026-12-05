@@ -6055,7 +6055,7 @@ paths:
       tags:
         - Image
       summary: Przechwyć stronę jako obraz
-      description: Przechwyć stronę internetową jako wysokiej jakości obraz zrzutu ekranu. Przyjmuje ciało JSON z URL i opcjami przechwytywania. Przechwytywanie działa jako zadanie w kolejce. Przechwycenie, które kończy się w oknie synchronicznym, odpowiada kodem 200 z wynikiem; wolniejsze odpowiada kodem 202 z identyfikatorem zadania, a wynik trafia do strumienia postępu zadania pod adresem /api/v1/jobs/{jobId}/progress. Wersje do 2.3.0 włącznie zawsze utrzymywały żądanie otwarte i odpowiadały kodem 200.
+      description: Przechwyć stronę internetową lub wbudowany dokument HTML jako wysokiej jakości obraz zrzutu ekranu. Przyjmuje ciało JSON z URL lub HTML oraz opcjami przechwytywania. Wbudowany HTML jest ograniczony do 5 MB, a viewport ma 320-3840 pikseli szerokości i 320-2160 pikseli wysokości. Przechwytywanie działa jako zadanie w kolejce. Przechwycenie, które kończy się w oknie synchronicznym, odpowiada kodem 200 z wynikiem; wolniejsze odpowiada kodem 202 z identyfikatorem zadania, a wynik trafia do strumienia postępu zadania pod adresem /api/v1/jobs/{jobId}/progress. Wersje do 2.3.0 włącznie zawsze utrzymywały żądanie otwarte i odpowiadały kodem 200.
       security:
         - bearerAuth: []
       requestBody:
@@ -6064,13 +6064,21 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - url
+              oneOf:
+                - required:
+                    - url
+                - required:
+                    - html
               properties:
                 url:
                   type: string
                   format: uri
-                  description: Adres URL do przechwycenia (tylko http/https)
+                  description: Adres URL do przechwycenia (tylko http/https). Podaj url lub html, nie oba.
+                html:
+                  type: string
+                  minLength: 1
+                  maxLength: 5000000
+                  description: Dokument HTML do wyrenderowania zamiast URL, do 5 MB (5 000 000 znaków). Podaj url lub html, nie oba.
                 format:
                   type: string
                   enum:
@@ -6987,7 +6995,8 @@ paths:
         - Files
       summary: Wygeneruj podgląd obrazu
       description: Konwertuj dowolny obraz (w tym HEIC/HEIF) na podgląd WebP, zmniejszony tak, aby zmieścił się w 1200x1200 pikseli.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -10914,7 +10923,7 @@ paths:
       tags:
         - Video
       summary: Normalizuj audio wideo
-      description: Normalizuj głośność audio wideo do standardu nadawczego (EBU R128).
+      description: Normalizuje dźwięk wideo do -16 LUFS na potrzeby streamingu i odtwarzania podcastów (pomiar głośności EBU R128).
       security:
         - bearerAuth: []
       requestBody:
@@ -12357,7 +12366,7 @@ paths:
       tags:
         - Audio
       summary: Normalizuj audio
-      description: Wyrównaj głośność do poziomów standardu nadawczego (EBU R128, -16 LUFS).
+      description: Normalizuje dźwięk do -16 LUFS na potrzeby streamingu i odtwarzania podcastów (pomiar głośności EBU R128).
       security:
         - bearerAuth: []
       requestBody:
@@ -12431,6 +12440,7 @@ paths:
                     Ciąg JSON z opcjami:
                     - `fadeInS` (liczba 0-30, domyślnie 1) - Czas narastania w sekundach
                     - `fadeOutS` (liczba 0-30, domyślnie 1) - Czas wygaszania w sekundach
+                    Przynajmniej jedna z wartości `fadeInS` lub `fadeOutS` musi być większa od 0.
             example:
               file: photo.png
               settings: '{}'
@@ -27998,7 +28008,8 @@ paths:
         - Files
       summary: Wygeneruj podgląd przesłanego pliku
       description: Wygeneruj na żądanie podgląd MP4 lub MP3 dla przesłanego pliku multimedialnego.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -29762,9 +29773,9 @@ x-i18n:
       provenance: machine
       outputHash: d0448d96fb2f
     paths./api/v1/tools/image/html-to-image.post.description:
-      sourceHash: 9f644fb184e8
+      sourceHash: fcff492e8c2f
       provenance: machine
-      outputHash: '583623268687'
+      outputHash: 5c66b86766ca
     paths./api/v1/tools/image/strip-metadata/inspect.post.summary:
       sourceHash: 26c48e56ad62
       provenance: machine
@@ -30354,9 +30365,9 @@ x-i18n:
       provenance: machine
       outputHash: fc90199faf52
     paths./api/v1/tools/video/video-loudnorm.post.description:
-      sourceHash: 019f6147f722
+      sourceHash: 014a68ccf3e9
       provenance: machine
-      outputHash: d997a4362cd1
+      outputHash: 500269af9a96
     paths./api/v1/tools/video/aspect-pad.post.summary:
       sourceHash: aa7c02eeacf1
       provenance: machine
@@ -30530,9 +30541,9 @@ x-i18n:
       provenance: machine
       outputHash: 6f76ae2d7464
     paths./api/v1/tools/audio/normalize-audio.post.description:
-      sourceHash: d9993db45ccb
+      sourceHash: 4e73f9542363
       provenance: machine
-      outputHash: 9883f6118594
+      outputHash: 045fd6c64f10
     paths./api/v1/tools/audio/fade-audio.post.summary:
       sourceHash: fc7e035a63d5
       provenance: machine
@@ -34806,9 +34817,13 @@ x-i18n:
       provenance: machine
       outputHash: 11561c48ce8b
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/url/description:
-      sourceHash: ed5f19739f2a
+      sourceHash: 1f2bbf59572a
       provenance: machine
-      outputHash: 82ecf10cecda
+      outputHash: 379cdb3bc431
+    ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/html/description:
+      sourceHash: '643778587e26'
+      provenance: machine
+      outputHash: 192ceddc9ddd
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine
@@ -36894,9 +36909,9 @@ x-i18n:
       provenance: machine
       outputHash: cd453078a67e
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b6ef3440164c
+      sourceHash: 1c12adad2fd5
       provenance: machine
-      outputHash: 0efca94c5cb9
+      outputHash: afe3ba0f49c6
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

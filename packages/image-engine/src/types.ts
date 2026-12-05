@@ -45,6 +45,13 @@ export interface ResizeOptions {
   withoutEnlargement?: boolean;
   percentage?: number;
   /**
+   * Width x height ceiling for the output, in pixels. Undefined uses
+   * MAX_RESIZE_OUTPUT_PIXELS; 0 or a negative value lifts the pixel cap (the
+   * per-side MAX_RESIZE_OUTPUT_DIMENSION ceiling still applies). The API passes
+   * MAX_RESIZE_OUTPUT_PIXELS from the environment here.
+   */
+  maxOutputPixels?: number;
+  /**
    * Padding colour for `fit: "contain"`. Sharp defaults to opaque black;
    * callers pass `alpha: 0` when the output format can carry transparency.
    */

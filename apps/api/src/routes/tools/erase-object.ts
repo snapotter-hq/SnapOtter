@@ -74,17 +74,6 @@ export function registerEraseObject(app: FastifyInstance) {
     "/api/v1/tools/image/erase-object",
     async (request: FastifyRequest, reply: FastifyReply) => {
       const toolId = "erase-object";
-      if (!isToolInstalled(toolId)) {
-        const bundle = getBundleForTool(toolId);
-        return reply.status(501).send({
-          error: "Feature not installed",
-          code: "FEATURE_NOT_INSTALLED",
-          feature: TOOL_BUNDLE_MAP[toolId],
-          featureName: bundle?.name ?? toolId,
-          estimatedSize: bundle?.estimatedSize ?? "unknown",
-        });
-      }
-
       const userId = getAuthUser(request)?.id ?? null;
       const jobId = randomUUID();
       let imageBuffer: Buffer | null = null;
@@ -212,6 +201,17 @@ export function registerEraseObject(app: FastifyInstance) {
         format = settingsResult.data.format;
         quality = settingsResult.data.quality;
         qualityMode = settingsResult.data.qualityMode;
+
+        if (!isToolInstalled(toolId)) {
+          const bundle = getBundleForTool(toolId);
+          return reply.status(501).send({
+            error: "Feature not installed",
+            code: "FEATURE_NOT_INSTALLED",
+            feature: TOOL_BUNDLE_MAP[toolId],
+            featureName: bundle?.name ?? toolId,
+            estimatedSize: bundle?.estimatedSize ?? "unknown",
+          });
+        }
 
         // High-Quality mode needs the optional diffusion bundle on top of the base
         // (LaMa) bundle already checked above. Fail loud with the standard install

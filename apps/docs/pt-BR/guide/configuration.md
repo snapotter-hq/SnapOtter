@@ -1,8 +1,8 @@
 ---
 description: "Todas as variáveis de ambiente do SnapOtter com seus valores padrão. Configure autenticação, armazenamento, modelos de IA, análises e mais."
-i18n_source_hash: b331f6a8a2bc
+i18n_source_hash: 6ea3c7f378b1
 i18n_provenance: machine
-i18n_output_hash: aff79e43c173
+i18n_output_hash: cfa6d6c3a3a9
 i18n_hash_version: 2
 ---
 
@@ -119,6 +119,7 @@ Nota sobre telemetria: o modo embutido herda o padrão de análises da imagem co
 | `MAX_PIPELINE_STEPS` | `20` | Número máximo de etapas em um pipeline. Defina como 0 para não ter limite. |
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Maior saída que uma etapa do pipeline pode pedir, como largura vezes altura em pixels (o padrão é 8192 x 8192). Uma etapa cujas configurações pedem mais é rejeitada antes de o pipeline rodar. Defina como 0 para não ter limite. |
 | `MAX_CANVAS_PIXELS` | `0` (sem limite) | Tamanho máximo do canvas em pixels para imagens de saída. Defina como 0 para não ter limite. |
+| `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Maior saída que a ferramenta Resize pode produzir, como largura vezes altura em pixels (o padrão é 8192 x 8192). Uma saída maior recebe um `400` que nomeia o limite. Defina como 0 para não ter limite de pixels; o teto de 16383 por lado continua valendo, então 0 chega a cerca de 268 MP. Uma execução de pipeline também verifica `MAX_PIPELINE_STEP_PIXELS`, então aumente os dois quando uma etapa pedir mais. |
 | `MAX_SVG_SIZE_MB` | `50` | Maior SVG aceito antes da sanitização, em megabytes. `0` se comporta de forma diferente aqui do que nas linhas ao redor. Ele remove por completo o limite de tamanho anterior à análise, em vez de elevá-lo, então deixe este definido. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Maior imagem de marca d'água aceita pelo Watermark Image, em kilobytes. Um arquivo maior recebe um `400` que informa o tamanho e o limite. Defina como 0 para não ter limite. |
 | `MAX_SPLIT_GRID` | `100` | Maior número de colunas ou linhas aceito pelo Image Split em cada eixo. Uma grade maior recebe um `400` que informa o limite. Uma solicitação continua limitada a 400 blocos qualquer que seja este valor. Defina como 0 para não limitar os eixos. |
@@ -133,6 +134,7 @@ Nota sobre telemetria: o modo embutido herda o padrão de análises da imagem co
 | `SUBPROCESS_MEMORY_LIMIT_MB` | `0` (desligado) | Limite de espaço de endereçamento, em megabytes, para cada um destes processos auxiliares: ffmpeg, ffprobe, Ghostscript, qpdf, LibreOffice, pandoc e pdfcpu nos mecanismos de mídia e de documentos, além de, para imagens, exiftool, os decodificadores e codificadores HEIF, JPEG XL e JPEG 2000, o decodificador RAW e o decodificador de fallback do ffmpeg. O ImageMagick não tem limite, porque já possui limites de memória próprios, nem o sidecar de IA. Um processo que ultrapassa o limite é encerrado em vez de levar o contêiner inteiro ao encerramento por falta de memória. Ele limita a memória virtual, não a residente, então defina um valor bem acima do que um processo realmente usa. O codificador JPEG XL é o que mais precisa: uma imagem de 24 MP precisou de cerca de 1,8 GB e falhou com 1 GB, e mais threads ou CPUs não mudam muito isso. Enquanto o limite estiver definido, o codificador HEIF fica restrito a duas threads de trabalho, o que reduz uma codificação de 24 MP para cerca de 0,8 GB ao custo de uma codificação mais lenta. Comece em `2048` e reduza somente depois de testar seus maiores arquivos. Defina como 0 para desativar e depender do limite de memória do contêiner. |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Maior campo `settings` que uma requisição de ferramenta pode conter, em kilobytes, contados em bytes UTF-8. Requisições acima do limite recebem `400`. Defina como 0 para não ter limite. As configurações reais das ferramentas são bem menores que 64 KB, então aumente este valor apenas se um cliente enviar configurações excepcionalmente grandes. |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | Maior arquivo de legendas (`.srt`, `.vtt`, `.ass`) que Gravar Legendas e Incorporar Legendas aceitam, em megabytes. Arquivos maiores recebem `400` com o tamanho do arquivo e o limite. Defina como 0 para não ter limite. Um arquivo de legendas de um longa-metragem costuma ter bem menos de 1 MB. |
+| `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | Maior entrada que as conversões YAML para JSON, JSON para YAML e XML para CSV aceitam, em megabytes. Arquivos maiores recebem `400` com o limite configurado. Defina como 0 para não ter limite específico de conversão; o limite de upload compartilhado (`MAX_UPLOAD_SIZE_MB`) continua valendo. |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | Maior valor que Editar Metadados grava em uma única tag (artista, descrição, palavras-chave etc.), em caracteres. Valores mais longos recebem `400` com o nome da tag e o limite. Defina como 0 para não ter limite. Aumente se você guarda legendas ou descrições longas. O valor de uma tag também precisa caber em `MAX_SETTINGS_PAYLOAD_KB` e no limite por argumento do sistema operacional (128 KB no Linux). |
 
 ### Ferramentas de IA {#ai-tools}

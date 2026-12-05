@@ -211,10 +211,17 @@ const envSchema = z
     PROCESSING_TIMEOUT_S: z.coerce.number().default(0),
     MAX_PIPELINE_STEPS: z.coerce.number().default(20),
     MAX_PIPELINE_STEP_PIXELS: z.coerce.number().default(67_108_864),
+    // Largest width x height the Resize tool may output, in pixels. 0 lifts the
+    // pixel cap; the 16383-per-side ceiling still applies. Pipeline runs also
+    // check MAX_PIPELINE_STEP_PIXELS, so raise both there.
+    MAX_RESIZE_OUTPUT_PIXELS: z.coerce.number().int().min(0).default(67_108_864),
     MAX_CANVAS_PIXELS: z.coerce.number().default(0),
     MAX_SVG_SIZE_MB: z.coerce.number().default(50),
     MAX_SETTINGS_PAYLOAD_KB: z.coerce.number().int().min(0).default(64),
     MAX_SUBTITLE_SIZE_MB: z.coerce.number().min(0).default(1),
+    // Largest input yaml-json and xml-to-csv accept, in MB; 0 = unlimited. The
+    // shared upload limit still applies when this is 0.
+    MAX_CONVERSION_INPUT_SIZE_MB: z.coerce.number().min(0).default(10),
     // Longest value edit-metadata writes into one tag, in characters. 0 = unlimited.
     MAX_METADATA_TAG_LENGTH: z.coerce.number().int().min(0).default(10_000),
     // Each axis of the split grid; 0 lifts the cap (the tile-product limit
@@ -244,6 +251,9 @@ const envSchema = z
     LIBREOFFICE_TIMEOUT_S: z.coerce.number().default(120),
     PREVIEW_TIMEOUT_S: z.coerce.number().default(300),
     SESSION_DURATION_HOURS: z.coerce.number().default(168),
+    // Requests per minute per client IP on POST /api/auth/login. This is the
+    // per-IP limiter (RATE_LIMITED), not the failed-password lockout, which
+    // keys on the username via LOGIN_THROTTLE_MAX_FAILURES (LOGIN_THROTTLED).
     LOGIN_ATTEMPT_LIMIT: z.coerce.number().default(10),
     // Per-username sliding-window throttle on failed password logins: once a
     // username accumulates LOGIN_THROTTLE_MAX_FAILURES failures within

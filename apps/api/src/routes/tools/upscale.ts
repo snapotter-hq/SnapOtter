@@ -186,17 +186,6 @@ registerAiJobHandler(
 export function registerUpscale(app: FastifyInstance) {
   app.post("/api/v1/tools/image/upscale", async (request: FastifyRequest, reply: FastifyReply) => {
     const toolId = "upscale";
-    if (!isToolInstalled(toolId)) {
-      const bundle = getBundleForTool(toolId);
-      return reply.status(501).send({
-        error: "Feature not installed",
-        code: "FEATURE_NOT_INSTALLED",
-        feature: TOOL_BUNDLE_MAP[toolId],
-        featureName: bundle?.name ?? toolId,
-        estimatedSize: bundle?.estimatedSize ?? "unknown",
-      });
-    }
-
     const userId = getAuthUser(request)?.id ?? null;
     const jobId = randomUUID();
     let fileBuffer: Buffer | null = null;
@@ -281,6 +270,17 @@ export function registerUpscale(app: FastifyInstance) {
         settings = result.data;
       } catch {
         return reply.status(400).send({ error: "Settings must be valid JSON" });
+      }
+
+      if (!isToolInstalled(toolId)) {
+        const bundle = getBundleForTool(toolId);
+        return reply.status(501).send({
+          error: "Feature not installed",
+          code: "FEATURE_NOT_INSTALLED",
+          feature: TOOL_BUNDLE_MAP[toolId],
+          featureName: bundle?.name ?? toolId,
+          estimatedSize: bundle?.estimatedSize ?? "unknown",
+        });
       }
 
       try {

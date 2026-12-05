@@ -1,8 +1,8 @@
 ---
 description: "مرجع REST API الكامل. نقاط نهاية الأدوات، والمعالجة الدفعية، وخطوط المعالجة، ومكتبة الملفات، والمصادقة، والفرق، وعمليات الإدارة."
-i18n_source_hash: 462a2696c40d
+i18n_source_hash: b13479a3e642
 i18n_provenance: human
-i18n_output_hash: 76c7c68026fc
+i18n_output_hash: 7ed762fd2ef9
 i18n_hash_version: 2
 ---
 
@@ -316,7 +316,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `trim-audio` | قص الصوت | `mode` (range/ends)، `startS`، `endS`، `cutStartS`، `cutEndS` |
 | `volume-adjust` | ضبط مستوى الصوت | `gainDb` (-30 إلى 30) |
 | `normalize-audio` | تسوية الصوت | - (EBU R128، -16 LUFS) |
-| `fade-audio` | تلاشي الصوت | `fadeInS` (0-30)، `fadeOutS` (0-30) |
+| `fade-audio` | تلاشي الصوت | `fadeInS` (0-30)، `fadeOutS` (0-30)؛ يجب أن تكون إحداهما على الأقل أكبر من 0 |
 | `reverse-audio` | عكس الصوت | - |
 | `audio-speed` | سرعة الصوت | `factor` (0.25-4) |
 | `pitch-shift` | إزاحة النغمة | `semitones` (-12 إلى 12) |

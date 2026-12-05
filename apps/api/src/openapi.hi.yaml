@@ -6054,7 +6054,7 @@ paths:
       tags:
         - Image
       summary: वेबपेज को image के रूप में कैप्चर करें
-      description: किसी वेबपेज को उच्च-गुणवत्ता वाले स्क्रीनशॉट इमेज के रूप में कैप्चर करें। URL और कैप्चर विकल्पों वाली JSON बॉडी स्वीकार करता है। कैप्चर कतार में एक जॉब के रूप में चलता है। जो कैप्चर सिंक प्रतीक्षा अवधि के भीतर पूरा हो जाता है, वह परिणाम के साथ 200 लौटाता है; धीमा कैप्चर जॉब ID के साथ 202 लौटाता है, और परिणाम जॉब की प्रगति स्ट्रीम /api/v1/jobs/{jobId}/progress पर आता है। 2.3.0 तक के रिलीज़ हमेशा अनुरोध को खुला रखते थे और 200 लौटाते थे।
+      description: किसी वेबपेज या इनलाइन HTML दस्तावेज़ को उच्च-गुणवत्ता वाले स्क्रीनशॉट इमेज के रूप में कैप्चर करें। URL या HTML और कैप्चर विकल्पों वाली JSON बॉडी स्वीकार करता है। इनलाइन HTML 5 MB तक सीमित है, और व्यूपोर्ट 320-3840 पिक्सेल चौड़ा तथा 320-2160 पिक्सेल ऊँचा है। कैप्चर कतार में एक जॉब के रूप में चलता है। जो कैप्चर सिंक प्रतीक्षा अवधि के भीतर पूरा हो जाता है, वह परिणाम के साथ 200 लौटाता है; धीमा कैप्चर जॉब ID के साथ 202 लौटाता है, और परिणाम जॉब की प्रगति स्ट्रीम /api/v1/jobs/{jobId}/progress पर आता है। 2.3.0 तक के रिलीज़ हमेशा अनुरोध को खुला रखते थे और 200 लौटाते थे।
       security:
         - bearerAuth: []
       requestBody:
@@ -6063,13 +6063,21 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - url
+              oneOf:
+                - required:
+                    - url
+                - required:
+                    - html
               properties:
                 url:
                   type: string
                   format: uri
-                  description: कैप्चर करने का URL (केवल http/https)
+                  description: कैप्चर करने का URL (केवल http/https)। url या html में से एक दें, दोनों नहीं।
+                html:
+                  type: string
+                  minLength: 1
+                  maxLength: 5000000
+                  description: URL के बजाय रेंडर करने के लिए HTML दस्तावेज़, 5 MB (5,000,000 वर्ण) तक। url या html में से एक दें, दोनों नहीं।
                 format:
                   type: string
                   enum:
@@ -6986,7 +6994,8 @@ paths:
         - Files
       summary: image preview जनरेट करें
       description: किसी भी image (HEIC/HEIF सहित) को एक WebP preview में बदलें, जो 1200x1200 पिक्सेल के भीतर फ़िट करने के लिए आकार बदला गया हो।
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -10913,7 +10922,7 @@ paths:
       tags:
         - Video
       summary: वीडियो ऑडियो नॉर्मलाइज़
-      description: video audio वॉल्यूम को प्रसारण मानक (EBU R128) में सामान्य करें।
+      description: वीडियो ऑडियो को स्ट्रीमिंग और पॉडकास्ट प्लेबैक के लिए -16 LUFS पर नॉर्मलाइज़ करें (EBU R128 लाउडनेस माप)।
       security:
         - bearerAuth: []
       requestBody:
@@ -12356,7 +12365,7 @@ paths:
       tags:
         - Audio
       summary: Normalize Audio
-      description: प्रसारण मानक स्तरों (EBU R128, -16 LUFS) पर लाउडनेस को समान करें।
+      description: ऑडियो को स्ट्रीमिंग और पॉडकास्ट प्लेबैक के लिए -16 LUFS पर नॉर्मलाइज़ करें (EBU R128 लाउडनेस माप)।
       security:
         - bearerAuth: []
       requestBody:
@@ -12430,6 +12439,7 @@ paths:
                     विकल्पों वाली JSON स्ट्रिंग:
                     - `fadeInS` (number 0-30, default 1) - सेकंड में फ़ेड-इन अवधि
                     - `fadeOutS` (number 0-30, default 1) - सेकंड में फ़ेड-आउट अवधि
+                    `fadeInS` या `fadeOutS` में से कम से कम एक 0 से अधिक होना चाहिए।
             example:
               file: photo.png
               settings: '{}'
@@ -27994,7 +28004,8 @@ paths:
         - Files
       summary: upload preview जनरेट करें
       description: एक upload की गई मीडिया फ़ाइल के लिए एक ऑन-डिमांड MP4 या MP3 preview जनरेट करें।
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -29758,9 +29769,9 @@ x-i18n:
       provenance: machine
       outputHash: 8b3729b69a3a
     paths./api/v1/tools/image/html-to-image.post.description:
-      sourceHash: 9f644fb184e8
+      sourceHash: fcff492e8c2f
       provenance: machine
-      outputHash: 2b4ba4801f99
+      outputHash: bca83534ee0e
     paths./api/v1/tools/image/strip-metadata/inspect.post.summary:
       sourceHash: 26c48e56ad62
       provenance: machine
@@ -30350,9 +30361,9 @@ x-i18n:
       provenance: machine
       outputHash: 33c8d84d4122
     paths./api/v1/tools/video/video-loudnorm.post.description:
-      sourceHash: 019f6147f722
+      sourceHash: 014a68ccf3e9
       provenance: machine
-      outputHash: baaf441e5364
+      outputHash: 7df0c209ff8d
     paths./api/v1/tools/video/aspect-pad.post.summary:
       sourceHash: aa7c02eeacf1
       provenance: machine
@@ -30526,9 +30537,9 @@ x-i18n:
       provenance: machine
       outputHash: f5298327c322
     paths./api/v1/tools/audio/normalize-audio.post.description:
-      sourceHash: d9993db45ccb
+      sourceHash: 4e73f9542363
       provenance: machine
-      outputHash: b6e9465cb731
+      outputHash: 1b4babab47ea
     paths./api/v1/tools/audio/fade-audio.post.summary:
       sourceHash: fc7e035a63d5
       provenance: machine
@@ -34802,9 +34813,13 @@ x-i18n:
       provenance: machine
       outputHash: c2cc14123e88
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/url/description:
-      sourceHash: ed5f19739f2a
+      sourceHash: 1f2bbf59572a
       provenance: machine
-      outputHash: 703febdcc695
+      outputHash: 48a2d8f62959
+    ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/html/description:
+      sourceHash: '643778587e26'
+      provenance: machine
+      outputHash: 2388a888cfeb
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine
@@ -36890,9 +36905,9 @@ x-i18n:
       provenance: machine
       outputHash: b25e25c891e7
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b6ef3440164c
+      sourceHash: 1c12adad2fd5
       provenance: machine
-      outputHash: db8b5efc3ee2
+      outputHash: '025634164789'
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

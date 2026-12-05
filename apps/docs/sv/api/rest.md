@@ -1,8 +1,8 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
-i18n_source_hash: 462a2696c40d
+i18n_source_hash: b13479a3e642
 i18n_provenance: human
-i18n_output_hash: b6d04762632c
+i18n_output_hash: e6e02ad5ef05
 i18n_hash_version: 2
 ---
 
@@ -316,7 +316,7 @@ Alla AI-verktyg körs på din hårdvara: CPU som standard, eller NVIDIA CUDA nä
 | `trim-audio` | Trimma ljud | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Justera volym | `gainDb` (-30 till 30) |
 | `normalize-audio` | Normalisera ljud | - (EBU R128, -16 LUFS) |
-| `fade-audio` | Tona ljud | `fadeInS` (0-30), `fadeOutS` (0-30) |
+| `fade-audio` | Tona ljud | `fadeInS` (0-30), `fadeOutS` (0-30); minst en av dem måste vara över 0 |
 | `reverse-audio` | Baklänges ljud | - |
 | `audio-speed` | Ljudhastighet | `factor` (0.25-4) |
 | `pitch-shift` | Tonhöjdsändring | `semitones` (-12 till 12) |

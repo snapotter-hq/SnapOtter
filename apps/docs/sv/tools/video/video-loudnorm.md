@@ -1,13 +1,13 @@
 ---
-description: "Normalisera videons ljudvolym till broadcast-standard."
-i18n_source_hash: c7a53b5faf1b
+description: "Normalisera videons ljudvolym till ett streamingmål på -16 LUFS."
+i18n_source_hash: 29e0d52b3f79
 i18n_provenance: human
-i18n_output_hash: e9c221d506ca
+i18n_output_hash: d0f356997dde
 ---
 
 # Normalisera videons ljud {#normalize-audio}
 
-Normalisera videons ljudvolym till broadcast-standarden EBU R128 för ljudstyrka.
+Normalisera videons ljudvolym till -16 LUFS, ett mål för streaming och poddar, med ljudstyrkemätning enligt EBU R128.
 
 ## API-slutpunkt {#api-endpoint}
 
@@ -17,7 +17,7 @@ Tar emot multipart-formulärdata med en videofil. Detta verktyg har inga konfigu
 
 ## Parametrar {#parameters}
 
-Detta verktyg har inga parametrar. Det tillämpar ljudstyrkenormalisering enligt EBU R128 på ljudspåret.
+Detta verktyg har inga parametrar. Det tillämpar ljudstyrkenormalisering enligt EBU R128 på -16 LUFS på ljudspåret.
 
 ## Exempelbegäran {#example-request}
 
@@ -40,6 +40,6 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-loudnorm \
 
 ## Anteckningar {#notes}
 
-- Använder FFmpegs filter `loudnorm` som riktar in sig på -16 LUFS integrerad ljudstyrka med -1.5 dBTP true peak och 11 LU ljudstyrkeområde (broadcast-standarden EBU R128).
+- Använder FFmpegs filter `loudnorm` som riktar in sig på -16 LUFS integrerad ljudstyrka med -1.5 dBTP true peak och 11 LU ljudstyrkeområde. EBU R128 är ljudstyrkemätningen; -16 LUFS är ett mål för streaming och poddar.
 - Källjudets samplingsfrekvens bevaras i utdata.
 - Om videon inte har något ljudspår returnerar begäran ett 400-fel.

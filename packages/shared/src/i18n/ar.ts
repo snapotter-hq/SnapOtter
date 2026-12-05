@@ -1064,7 +1064,7 @@ export const ar: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "تسوية صوت الفيديو",
-      description: "تسوية مستوى صوت الفيديو وفق معيار البث",
+      description: "تسوية صوت الفيديو إلى -16 LUFS للبث عبر الإنترنت والبودكاست",
     },
     "aspect-pad": {
       name: "حشو النسبة",
@@ -1148,7 +1148,7 @@ export const ar: TranslationKeys = {
     },
     "normalize-audio": {
       name: "تسوية الصوت",
-      description: "تسوية مستوى الصوت وفق معايير البث",
+      description: "تسوية الصوت إلى -16 LUFS للبث عبر الإنترنت والبودكاست",
     },
     "fade-audio": {
       name: "تلاشي الصوت",
@@ -3669,7 +3669,7 @@ export const ar: TranslationKeys = {
       progressLabel: "جارٍ العكس",
     },
     "video-loudnorm": {
-      hint: "تسوية الصوت وفق معيار البث EBU R128",
+      hint: "يسوّي الصوت إلى -16 LUFS للبث عبر الإنترنت والبودكاست",
       submit: "تسوية",
       submitBatch: "تسوية ({count} ملفات)",
       progressLabel: "جارٍ التسوية",
@@ -3861,7 +3861,7 @@ export const ar: TranslationKeys = {
       progressLabel: "جارٍ ضبط مستوى الصوت",
     },
     "normalize-audio": {
-      hint: "تسوية جهارة الصوت وفق معيار EBU R128",
+      hint: "يسوّي الصوت إلى -16 LUFS للبث عبر الإنترنت والبودكاست",
       submit: "تسوية",
       submitBatch: "تسوية ({count} ملفات)",
       progressLabel: "جارٍ التسوية",
@@ -4340,6 +4340,9 @@ export const ar: TranslationKeys = {
     },
     "csv-json": {
       pretty: "تنسيق مرتب",
+      typed: "قيم مُحدَّدة النوع",
+      typedHint:
+        "يكتب الأرقام وtrue/false كأرقام وقيم منطقية في JSON، والخلايا الفارغة كnull. تبقى الأصفار البادئة والأرقام الأكبر من أن يمثلها JavaScript نصًا.",
       submit: "تحويل",
       submitBatch: "تحويل ({count} ملفات)",
       progressLabel: "جارٍ التحويل",
@@ -5249,8 +5252,7 @@ export const ar: TranslationKeys = {
       languageLabel: "اللغة",
       languageDescription: "لغة الواجهة",
       loginAttemptLimitLabel: "حد محاولات تسجيل الدخول",
-      loginAttemptLimitDescription:
-        "الحد الأقصى لمحاولات تسجيل الدخول الفاشلة في الدقيقة قبل القفل",
+      loginAttemptLimitDescription: "الحد الأقصى لطلبات تسجيل الدخول في الدقيقة لكل عنوان IP",
       fileManagementHeading: "إدارة الملفات",
       maxFileAgeLabel: "عمر الملف الأقصى (بالساعات)",
       maxFileAgeDescription: "مدة الاحتفاظ بالملفات المعالجة قبل التنظيف التلقائي",

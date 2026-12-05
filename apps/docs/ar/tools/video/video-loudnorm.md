@@ -1,13 +1,13 @@
 ---
-description: "تسوية مستوى صوت الفيديو إلى معيار البث."
-i18n_source_hash: c7a53b5faf1b
+description: "تسوية مستوى صوت الفيديو إلى هدف -16 LUFS للبث التدفقي والبودكاست."
+i18n_source_hash: 29e0d52b3f79
 i18n_provenance: human
-i18n_output_hash: 3f821e929306
+i18n_output_hash: 529d163cc886
 ---
 
 # تسوية صوت الفيديو {#normalize-audio}
 
-تسوية مستوى صوت الفيديو إلى معيار جهارة البث EBU R128.
+سوِّ مستوى صوت الفيديو إلى -16 LUFS، وهو هدف للبث التدفقي والبودكاست، باستخدام قياس الجهارة EBU R128.
 
 ## API Endpoint {#api-endpoint}
 
@@ -17,7 +17,7 @@ i18n_output_hash: 3f821e929306
 
 ## Parameters {#parameters}
 
-لا توجد معلمات لهذه الأداة. تطبق تسوية جهارة EBU R128 على مسار الصوت.
+لا توجد معلمات لهذه الأداة. تطبق تسوية جهارة EBU R128 عند -16 LUFS على مسار الصوت.
 
 ## Example Request {#example-request}
 
@@ -40,6 +40,6 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-loudnorm \
 
 ## Notes {#notes}
 
-- تستخدم مرشح `loudnorm` في FFmpeg مستهدفةً جهارة متكاملة قدرها -16 LUFS مع ذروة حقيقية -1.5 dBTP ونطاق جهارة 11 LU (معيار البث EBU R128).
+- تستخدم مرشح `loudnorm` في FFmpeg مستهدفةً جهارة متكاملة قدرها -16 LUFS مع ذروة حقيقية -1.5 dBTP ونطاق جهارة 11 LU. EBU R128 هو قياس الجهارة، و-16 LUFS هدف للبث التدفقي والبودكاست.
 - يُحفَظ معدل عينات الصوت المصدر في الإخراج.
 - إذا لم يكن للفيديو مسار صوتي، يُرجع الطلب خطأ 400.

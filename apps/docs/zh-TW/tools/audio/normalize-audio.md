@@ -1,13 +1,13 @@
 ---
-description: "將響度均化到廣播標準等級（EBU R128）。"
-i18n_source_hash: 794d8cfa5ad8
+description: "將響度均化到 -16 LUFS，適合串流與播客（EBU R128 響度測量）。"
+i18n_source_hash: a0f66bd9bdbe
 i18n_provenance: human
-i18n_output_hash: e0e9cb69d7f3
+i18n_output_hash: 31d031be2f42
 ---
 
 # 正規化音訊 {#normalize-audio}
 
-使用 EBU R128 正規化（-16 LUFS）將音訊響度均化到廣播標準等級。
+使用 EBU R128 正規化將音訊響度均化到 -16 LUFS，這是面向串流與播客的目標。
 
 ## API 端點 {#api-endpoint}
 
@@ -17,7 +17,7 @@ i18n_output_hash: e0e9cb69d7f3
 
 ## 參數 {#parameters}
 
-此工具沒有可設定的參數。它會自動套用 EBU R128 響度正規化。
+此工具沒有可設定的參數。它會自動套用 -16 LUFS 的 EBU R128 響度正規化。
 
 ## 範例請求 {#example-request}
 
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/normalize-audio \
 
 ## 附註 {#notes}
 
-- 使用 EBU R128 響度標準，目標為 -16 LUFS。
-- 非常適合 podcast、有聲書以及重視響度一致性的廣播內容。
+- 使用 EBU R128 響度測量，以 -16 LUFS 為目標，適合串流與播客。
+- 非常適合 podcast、有聲書以及其他重視響度一致性的串流內容。
 - 來源取樣率會在輸出中保留。
 - 輸出通常會保留輸入的容器格式。AAC 輸入會寫成 M4A，而僅能解碼但不受支援的輸入會退回 MP3。

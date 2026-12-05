@@ -1035,7 +1035,7 @@ export const ja: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "動画音声ノーマライズ",
-      description: "動画の音声を放送基準の音量に正規化",
+      description: "動画の音声をストリーミングやポッドキャスト向けに -16 LUFS へ正規化",
     },
     "aspect-pad": {
       name: "アスペクトパディング",
@@ -1120,7 +1120,7 @@ export const ja: TranslationKeys = {
     },
     "normalize-audio": {
       name: "音声ノーマライズ",
-      description: "音量を放送基準レベルに均一化",
+      description: "音声をストリーミングやポッドキャスト向けに -16 LUFS へ正規化",
     },
     "fade-audio": {
       name: "音声フェード",
@@ -3650,7 +3650,7 @@ export const ja: TranslationKeys = {
       progressLabel: "逆再生処理中",
     },
     "video-loudnorm": {
-      hint: "EBU R128 放送規格に音声を正規化します",
+      hint: "音声をストリーミングやポッドキャスト向けに -16 LUFS へ正規化します",
       submit: "正規化",
       submitBatch: "正規化 ({count} ファイル)",
       progressLabel: "正規化中",
@@ -3842,7 +3842,7 @@ export const ja: TranslationKeys = {
       progressLabel: "音量を調整中",
     },
     "normalize-audio": {
-      hint: "EBU R128 ラウドネス正規化",
+      hint: "音声をストリーミングやポッドキャスト向けに -16 LUFS へ正規化します",
       submit: "正規化",
       submitBatch: "正規化 ({count} ファイル)",
       progressLabel: "正規化中",
@@ -4322,6 +4322,9 @@ export const ja: TranslationKeys = {
     },
     "csv-json": {
       pretty: "整形出力",
+      typed: "型付きの値",
+      typedHint:
+        "数値と true/false を JSON の数値と真偽値として、空のセルを null として出力します。先頭のゼロと JavaScript で扱えない大きさの数値は文字列のまま残します。",
       submit: "変換",
       submitBatch: "変換 ({count}ファイル)",
       progressLabel: "変換中",
@@ -5239,7 +5242,7 @@ export const ja: TranslationKeys = {
       languageLabel: "言語",
       languageDescription: "インターフェースの言語",
       loginAttemptLimitLabel: "ログイン試行制限",
-      loginAttemptLimitDescription: "ロックアウトまでの1分あたりの最大ログイン失敗回数",
+      loginAttemptLimitDescription: "IP ごとの 1 分あたりの最大ログインリクエスト数",
       fileManagementHeading: "ファイル管理",
       maxFileAgeLabel: "ファイル最大保持時間（時間）",
       maxFileAgeDescription: "処理済みファイルが自動クリーンアップまで保持される時間",

@@ -1,8 +1,8 @@
 ---
 description: "Semua environment variable SnapOtter beserta nilai defaultnya. Atur auth, storage, model AI, analytics, dan lainnya."
-i18n_source_hash: b331f6a8a2bc
+i18n_source_hash: 6ea3c7f378b1
 i18n_provenance: machine
-i18n_output_hash: 29eefe772c5e
+i18n_output_hash: f818e9b931fd
 i18n_hash_version: 2
 ---
 
@@ -119,6 +119,7 @@ Catatan telemetri: embedded mode mewarisi default analytics dari image seperti k
 | `MAX_PIPELINE_STEPS` | `20` | Jumlah langkah maksimum dalam sebuah pipeline. Atur ke 0 untuk tanpa batas. |
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Output terbesar yang boleh diminta satu langkah pipeline, sebagai lebar kali tinggi dalam piksel (defaultnya 8192 x 8192). Langkah yang pengaturannya meminta lebih besar ditolak sebelum pipeline berjalan. Atur ke 0 untuk tanpa batas. |
 | `MAX_CANVAS_PIXELS` | `0` (tanpa batas) | Ukuran canvas maksimum dalam piksel untuk gambar output. Atur ke 0 untuk tanpa batas. |
+| `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Output terbesar yang boleh dihasilkan alat Resize, sebagai lebar kali tinggi dalam piksel (defaultnya 8192 x 8192). Output yang lebih besar mendapat `400` yang menyebut batasnya. Atur ke 0 untuk tanpa batas piksel; batas 16383 per sisi tetap berlaku, jadi 0 berhenti di sekitar 268 MP. Menjalankan pipeline juga memeriksa `MAX_PIPELINE_STEP_PIXELS`, jadi naikkan keduanya saat sebuah langkah meminta lebih. |
 | `MAX_SVG_SIZE_MB` | `50` | SVG terbesar yang diterima sebelum disanitasi, dalam megabyte. `0` berperilaku berbeda di sini dibanding baris-baris di sekitarnya. Nilai itu menghapus batas ukuran pra-parse sepenuhnya, bukan menaikkannya, jadi biarkan yang satu ini tetap diatur. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Gambar tanda air terbesar yang diterima Watermark Image, dalam kilobyte. File yang lebih besar mendapat `400` yang menyebut ukurannya dan batasnya. Setel ke 0 untuk tanpa batas. |
 | `MAX_SPLIT_GRID` | `100` | Jumlah kolom atau baris terbesar yang diterima Image Split pada tiap sumbu. Kisi yang lebih besar mendapat `400` yang menyebut batasnya. Satu permintaan tetap dibatasi 400 ubin berapa pun nilainya. Setel ke 0 untuk tanpa batas sumbu. |
@@ -133,6 +134,7 @@ Catatan telemetri: embedded mode mewarisi default analytics dari image seperti k
 | `SUBPROCESS_MEMORY_LIMIT_MB` | `0` (nonaktif) | Batas address space, dalam megabyte, untuk setiap proses pembantu berikut: ffmpeg, ffprobe, Ghostscript, qpdf, LibreOffice, pandoc, dan pdfcpu di engine media dan dokumen, ditambah, untuk gambar, exiftool, decoder dan encoder HEIF, JPEG XL, dan JPEG 2000, decoder RAW, dan decoder fallback ffmpeg. ImageMagick tidak dibatasi, karena sudah punya batas memorinya sendiri, begitu pula sidecar AI. Proses yang melampaui batas dihentikan, alih-alih mendorong seluruh container ke out-of-memory killer. Ini membatasi memori virtual, bukan memori resident, jadi atur jauh di atas yang sebenarnya dipakai sebuah proses. Encoder JPEG XL membutuhkan paling banyak: gambar 24 MP membutuhkan sekitar 1,8 GB dan gagal pada 1 GB, dan menambah thread atau CPU tidak banyak mengubahnya. Selama batas ini diatur, encoder HEIF dibatasi pada dua worker thread, yang menurunkan encode 24 MP menjadi sekitar 0,8 GB dengan konsekuensi encode yang lebih lambat. Mulailah dari `2048` dan turunkan hanya setelah menguji file terbesar Anda. Atur ke 0 untuk menonaktifkannya dan mengandalkan batas memori container. |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Field `settings` terbesar yang boleh dibawa permintaan tool, dalam kilobyte, dihitung dalam byte UTF-8. Permintaan yang melebihi batas mendapat `400`. Atur ke 0 untuk tanpa batas. Setting tool yang sebenarnya jauh lebih kecil dari 64 KB, jadi naikkan ini hanya jika klien mengirim setting yang luar biasa besar. |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | File subtitle terbesar (`.srt`, `.vtt`, `.ass`) yang diterima Burn Subtitles dan Embed Subtitles, dalam megabyte. File yang lebih besar mendapat `400` yang menyebutkan ukuran file dan batasnya. Atur ke 0 untuk tanpa batas. File subtitle film berdurasi penuh biasanya jauh di bawah 1 MB. |
+| `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | Input terbesar yang diterima oleh YAML ke JSON, JSON ke YAML, dan XML ke CSV, dalam megabyte. File yang lebih besar mendapat `400` yang menyebutkan batas yang dikonfigurasi. Atur ke 0 untuk tanpa batas khusus konversi; batas unggah bersama (`MAX_UPLOAD_SIZE_MB`) tetap berlaku. |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | Nilai terpanjang yang ditulis Edit Metadata ke satu tag (artist, description, keywords, dan seterusnya), dalam karakter. Nilai yang lebih panjang mendapat `400` yang menyebutkan tag dan batasnya. Atur ke 0 untuk tanpa batas. Naikkan jika Anda menyimpan caption atau deskripsi panjang. Nilai tag juga harus muat dalam `MAX_SETTINGS_PAYLOAD_KB` dan batas per argumen sistem operasi (128 KB di Linux). |
 
 ### Alat AI {#ai-tools}

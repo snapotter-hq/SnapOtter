@@ -1,7 +1,7 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isSafeMessageError, SafeError } from "@snapotter/shared";
-import { sql } from "drizzle-orm";
+import { type SQL, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import pg from "pg";
@@ -120,6 +120,26 @@ async function ensureRuntimeRoleOrExplain(
   }
 }
 
+/**
+ * 0013 rehashed raw session tokens once, and Drizzle records it, so a deployment
+ * that rolls back to 2.3 (which writes raw tokens again) and upgrades again
+ * leaves those rows raw. 2.4 looks up the digest, so the rows 401 and the raw
+ * token stays readable in the table until it expires (#5425). Repeat 0013's
+ * statement on every boot: the length guard skips 64-character digests, so it
+ * cannot double-hash, and a clean table updates nothing. Runs inside the
+ * migration advisory lock as the owning role, so replicas cannot race and the
+ * split runtime role needs no grant the app does not already have.
+ */
+async function rehashRawSessionIds(clientDb: {
+  execute: (query: SQL) => Promise<unknown>;
+}): Promise<void> {
+  await clientDb.execute(
+    sql`UPDATE "sessions"
+        SET "id" = encode(sha256(convert_to("id", 'UTF8')), 'hex')
+        WHERE length("id") <> 64`,
+  );
+}
+
 export async function runMigrations(): Promise<void> {
   const migrationsFolder = MIGRATIONS_FOLDER;
   const split = resolveRoleSplit(env.DATABASE_URL, env.DATABASE_MIGRATION_URL);
@@ -139,6 +159,7 @@ export async function runMigrations(): Promise<void> {
       await clientDb.execute(sql`SELECT pg_advisory_lock(${MIGRATION_LOCK_KEY})`);
       try {
         await migrate(clientDb, { migrationsFolder });
+        await rehashRawSessionIds(clientDb);
       } finally {
         await clientDb.execute(sql`SELECT pg_advisory_unlock(${MIGRATION_LOCK_KEY})`);
       }
@@ -181,6 +202,7 @@ export async function runMigrations(): Promise<void> {
       // privileges add.
       await grantRuntimePrivileges(client, split.runtimeRole, databaseName(split.migrationUrl));
       await migrate(clientDb, { migrationsFolder });
+      await rehashRawSessionIds(clientDb);
       // Covers tables that predate the default privileges, which on an existing
       // install is every table it has.
       await grantOnExistingObjects(client, split.runtimeRole);

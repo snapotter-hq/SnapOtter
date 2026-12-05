@@ -288,3 +288,23 @@ describe("locale specs match what the i18n adapter writes (#5012)", () => {
     },
   );
 });
+
+describe("every committed spec gates the preview routes (#4356)", () => {
+  const specDir = resolve(import.meta.dirname, "../../../apps/api/src");
+  const specFiles = readdirSync(specDir).filter((f) => /^openapi(\.[A-Za-z-]+)?\.yaml$/.test(f));
+
+  interface Spec {
+    paths: Record<string, Record<string, { security?: Array<Record<string, string[]>> }>>;
+  }
+
+  it("covers the English spec and all 20 locales", () => {
+    expect(specFiles).toHaveLength(21);
+  });
+
+  it.each(specFiles)("%s documents bearer auth on the preview routes", (file) => {
+    const spec = load(readFileSync(join(specDir, file), "utf8")) as Spec;
+    for (const path of ["/api/v1/preview", "/api/v1/preview/generate"]) {
+      expect(spec.paths[path]?.post?.security, `${file}: ${path}`).toEqual([{ bearerAuth: [] }]);
+    }
+  });
+});

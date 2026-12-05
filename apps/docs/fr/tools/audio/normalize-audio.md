@@ -1,13 +1,13 @@
 ---
-description: "Uniformiser le volume aux niveaux standard de diffusion (EBU R128)."
-i18n_source_hash: 794d8cfa5ad8
+description: "Uniformiser le volume à -16 LUFS pour le streaming et les podcasts (mesure de sonie EBU R128)."
+i18n_source_hash: a0f66bd9bdbe
 i18n_provenance: human
-i18n_output_hash: 44d1e25c0c86
+i18n_output_hash: 10b17a7210ec
 ---
 
 # Normaliser l'audio {#normalize-audio}
 
-Uniformiser le volume audio aux niveaux standard de diffusion à l'aide de la normalisation EBU R128 (-16 LUFS).
+Uniformisez le volume audio à -16 LUFS à l'aide de la normalisation EBU R128, une cible pour le streaming et les podcasts.
 
 ## Point de terminaison de l'API {#api-endpoint}
 
@@ -17,7 +17,7 @@ Accepte des données de formulaire multipart avec un fichier audio et un champ J
 
 ## Paramètres {#parameters}
 
-Cet outil n'a aucun paramètre configurable. Il applique automatiquement la normalisation du volume EBU R128.
+Cet outil n'a aucun paramètre configurable. Il applique automatiquement la normalisation de sonie EBU R128 à -16 LUFS.
 
 ## Exemple de requête {#example-request}
 
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/normalize-audio \
 
 ## Notes {#notes}
 
-- Utilise le standard de volume EBU R128, visant -16 LUFS.
-- Idéal pour les podcasts, les livres audio et les contenus de diffusion où un volume constant est important.
+- Utilise la mesure de sonie EBU R128, visant -16 LUFS pour le streaming et les podcasts.
+- Idéal pour les podcasts, les livres audio et les autres contenus de streaming où un volume constant est important.
 - La fréquence d'échantillonnage source est préservée dans la sortie.
 - La sortie conserve généralement le conteneur d'entrée. Une entrée AAC est écrite en M4A, et les entrées à décodage seul non prises en charge se replient sur le MP3.

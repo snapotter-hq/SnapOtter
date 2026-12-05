@@ -1,13 +1,13 @@
 ---
-description: "Lautheit auf Broadcast-Standardpegel angleichen (EBU R128)."
-i18n_source_hash: 794d8cfa5ad8
+description: "Lautheit für Streaming und Podcasts auf -16 LUFS angleichen (Lautheitsmessung nach EBU R128)."
+i18n_source_hash: a0f66bd9bdbe
 i18n_provenance: human
-i18n_output_hash: 9ebc3620a286
+i18n_output_hash: 66f02ccbd5bd
 ---
 
 # Audio normalisieren {#normalize-audio}
 
-Gleiche die Audiolautheit mit EBU-R128-Normalisierung (-16 LUFS) auf Broadcast-Standardpegel an.
+Gleiche die Audiolautheit mit EBU-R128-Normalisierung auf -16 LUFS an, ein Ziel für Streaming und Podcasts.
 
 ## API-Endpunkt {#api-endpoint}
 
@@ -17,7 +17,7 @@ Akzeptiert Multipart-Formulardaten mit einer Audiodatei und einem JSON-Feld `set
 
 ## Parameter {#parameters}
 
-Dieses Werkzeug hat keine konfigurierbaren Parameter. Es wendet automatisch die EBU-R128-Lautheitsnormalisierung an.
+Dieses Werkzeug hat keine konfigurierbaren Parameter. Es wendet die EBU-R128-Lautheitsnormalisierung automatisch mit -16 LUFS an.
 
 ## Beispielanfrage {#example-request}
 
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/normalize-audio \
 
 ## Hinweise {#notes}
 
-- Verwendet den EBU-R128-Lautheitsstandard mit Zielwert -16 LUFS.
-- Ideal für Podcasts, Hörbücher und Broadcast-Inhalte, bei denen gleichmäßige Lautheit wichtig ist.
+- Verwendet die EBU-R128-Lautheitsmessung mit Zielwert -16 LUFS für Streaming und Podcasts.
+- Ideal für Podcasts, Hörbücher und andere Streaming-Inhalte, bei denen gleichmäßige Lautheit wichtig ist.
 - Die Abtastrate der Quelle bleibt in der Ausgabe erhalten.
 - Die Ausgabe behält üblicherweise den Eingabecontainer bei. AAC-Eingabe wird als M4A geschrieben, und nicht unterstützte Nur-Dekodier-Eingaben fallen auf MP3 zurück.

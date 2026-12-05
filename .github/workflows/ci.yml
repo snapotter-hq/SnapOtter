@@ -54,6 +54,7 @@ jobs:
       docs: ${{ steps.filter.outputs.docs }}
       aipython: ${{ steps.filter.outputs.aipython }}
       i18n: ${{ steps.filter.outputs.i18n }}
+      docker: ${{ steps.filter.outputs.docker }}
       # Whether the routed jobs may use the self-hosted `snapotter-fleet`
       # runners (#4965). This repo is public: only a push to main or a PR from
       # a branch of this repo qualifies, never a fork. Dependabot PRs stay
@@ -93,13 +94,16 @@ jobs:
           # unit test can read changed. Unit tests read apps/docs, apps/landing,
           # README.md and CONTRIBUTING.md, so only branding and root docs/ (local
           # scratch) skip it; without this a docs-only commit read green while a
-          # docs contract test was failing on main (#5365).
+          # docs contract test was failing on main (#5365). `docker`: a Dockerfile
+          # or an input every image build copies changed, which gates the
+          # Dockerfile build check (#4192).
           code=true
           unit=true
           landing=true
           docs=true
           aipython=true
           i18n=true
+          docker=true
           if [ -n "$base" ] && [ "$base" != "0000000000000000000000000000000000000000" ]; then
             if git fetch --no-tags --depth=1 origin "$base" && git cat-file -e "$base" 2>/dev/null; then
               changed=$(git diff --name-only "$base" HEAD)
@@ -143,6 +147,12 @@ jobs:
                   apps/api/src/openapi*.yaml|apps/docs/*|scripts/i18n/*|packages/shared/src/i18n/index.ts|.github/workflows/ci.yml) i18n=true; break ;;
                 esac
               done
+              docker=false
+              for f in $changed; do
+                case "$f" in
+                  docker/*|.dockerignore|package.json|pnpm-lock.yaml|pnpm-workspace.yaml|turbo.json|tsconfig.base.json|LICENSE|patches/*|apps/*/package.json|apps/*/tsconfig.json|apps/*/vite.config.ts|apps/web/index.html|apps/web/postcss.config.js|packages/*/package.json|packages/*/tsconfig.json|scripts/bake-analytics.mjs|packages/ai/python/*) docker=true; break ;;
+                esac
+              done
             else
               echo "Base commit unavailable; running the full pipeline"
             fi
@@ -155,6 +165,7 @@ jobs:
           echo "docs=$docs" >> "$GITHUB_OUTPUT"
           echo "aipython=$aipython" >> "$GITHUB_OUTPUT"
           echo "i18n=$i18n" >> "$GITHUB_OUTPUT"
+          echo "docker=$docker" >> "$GITHUB_OUTPUT"
 
   lint:
     name: Lint
@@ -163,6 +174,27 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install actionlint
+        env:
+          # Pinned release, verified against the upstream archive checksum.
+          ACTIONLINT_VERSION: 1.7.12
+        run: |
+          case "$(uname -m)" in
+            x86_64) asset=amd64; sha=8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8 ;;
+            aarch64|arm64) asset=arm64; sha=325e971b6ba9bfa504672e29be93c24981eeb1c07576d730e9f7c8805afff0c6 ;;
+            *) echo "::error::unsupported architecture: $(uname -m)"; exit 1 ;;
+          esac
+          url="https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_${asset}.tar.gz"
+          curl --fail --location --silent --show-error --retry 3 \
+            --proto '=https' --tlsv1.2 --output "$RUNNER_TEMP/actionlint.tar.gz" "$url"
+          printf '%s  %s\n' "$sha" "$RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check --strict -
+          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Validate GitHub Actions workflows
+        # shellcheck is left out: its version differs between runners, and the
+        # tests that execute these scripts cover their behavior better than a
+        # lint rule. actionlint still validates syntax, expressions and actions.
+        run: actionlint -shellcheck=
       - uses: ./.github/actions/setup
       - run: pnpm lint
       - name: License boundary check (D15)
@@ -753,3 +785,44 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - run: pnpm build
+
+  docker-build:
+    name: Dockerfile build check
+    runs-on: ${{ needs.changes.outputs.fleet == 'true' && fromJSON('["self-hosted","snapotter-fleet"]') || 'ubuntu-latest' }}
+    # Only runs when a Dockerfile or an input every image build copies changes
+    # (#4192). The cheap string checks in tests/unit/infra stay as guards; this
+    # job proves the Dockerfiles parse and the test image actually builds.
+    needs: [changes]
+    if: needs.changes.outputs.docker == 'true'
+    timeout-minutes: 40
+    env:
+      # `docker build --check` is a BuildKit feature; don't inherit a legacy
+      # builder setting from a host.
+      DOCKER_BUILDKIT: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Free runner disk space
+        # The test image is ~15 GB; without this a hosted runner dies with
+        # exit 137 mid-build. Fleet hosts carry their own headroom and have no
+        # passwordless sudo.
+        if: runner.environment == 'github-hosted'
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo docker image prune -af || true
+          df -h /
+      - name: Validate Dockerfiles
+        # BuildKit's check mode parses every stage and resolves COPY sources
+        # without building layers. The production image is too large to build on
+        # a PR (see embedded-image.yml); this still catches syntax, stage and
+        # context errors in it.
+        run: |
+          docker build --check -f docker/Dockerfile .
+          docker build --check -f docker/Dockerfile.test .
+      - name: Build the test image
+        # A real build of the image the docker suite runs, so the apt wrappers
+        # and pinned downloads in the Dockerfile are executed, not just matched.
+        run: docker build -f docker/Dockerfile.test -t snapotter:docker-check .
+      - name: Remove the check image
+        if: always()
+        run: docker image rm -f snapotter:docker-check || true

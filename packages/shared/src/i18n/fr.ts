@@ -1075,7 +1075,7 @@ export const fr: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "Normaliser l’audio de la vidéo",
-      description: "Normalisez le volume audio de la vidéo au standard de diffusion",
+      description: "Normalisez l’audio de la vidéo à -16 LUFS pour le streaming et les podcasts",
     },
     "aspect-pad": {
       name: "Marge de ratio",
@@ -1160,7 +1160,7 @@ export const fr: TranslationKeys = {
     },
     "normalize-audio": {
       name: "Normaliser l’audio",
-      description: "Uniformisez le volume au standard de diffusion",
+      description: "Normalisez l’audio à -16 LUFS pour le streaming et les podcasts",
     },
     "fade-audio": {
       name: "Fondu audio",
@@ -3715,7 +3715,7 @@ export const fr: TranslationKeys = {
       progressLabel: "Inversion",
     },
     "video-loudnorm": {
-      hint: "Normalise l'audio selon la norme de diffusion EBU R128",
+      hint: "Normalise l’audio à -16 LUFS pour le streaming et les podcasts",
       submit: "Normaliser",
       submitBatch: "Normaliser ({count} fichiers)",
       progressLabel: "Normalisation",
@@ -3908,7 +3908,7 @@ export const fr: TranslationKeys = {
       progressLabel: "Ajustement du volume",
     },
     "normalize-audio": {
-      hint: "Normalisation du volume EBU R128",
+      hint: "Normalise l’audio à -16 LUFS pour le streaming et les podcasts",
       submit: "Normaliser",
       submitBatch: "Normaliser ({count} fichiers)",
       progressLabel: "Normalisation",
@@ -4392,6 +4392,9 @@ export const fr: TranslationKeys = {
     },
     "csv-json": {
       pretty: "Mise en forme",
+      typed: "Valeurs typées",
+      typedHint:
+        "Écrit les nombres et true/false comme nombres et booléens JSON, et les cellules vides comme null. Les zéros initiaux et les nombres trop grands pour JavaScript restent du texte.",
       submit: "Convertir",
       submitBatch: "Convertir ({count} fichiers)",
       progressLabel: "Conversion",
@@ -5309,8 +5312,7 @@ export const fr: TranslationKeys = {
       languageLabel: "Langue",
       languageDescription: "Langue de l'interface",
       loginAttemptLimitLabel: "Limite de tentatives de connexion",
-      loginAttemptLimitDescription:
-        "Nombre maximal de tentatives de connexion échouées par minute avant verrouillage",
+      loginAttemptLimitDescription: "Nombre maximal de requêtes de connexion par minute par IP",
       fileManagementHeading: "Gestion des fichiers",
       maxFileAgeLabel: "Âge maximal des fichiers (heures)",
       maxFileAgeDescription:

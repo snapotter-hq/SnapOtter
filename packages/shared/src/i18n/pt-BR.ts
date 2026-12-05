@@ -1069,7 +1069,7 @@ export const ptBR: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "Normalizar Áudio do Vídeo",
-      description: "Normalize o volume do áudio do vídeo para o padrão de transmissão",
+      description: "Normalize o áudio do vídeo para -16 LUFS para streaming e podcasts",
     },
     "aspect-pad": {
       name: "Preenchimento de Proporção",
@@ -1154,7 +1154,7 @@ export const ptBR: TranslationKeys = {
     },
     "normalize-audio": {
       name: "Normalizar Áudio",
-      description: "Nivele o volume para os padrões de transmissão",
+      description: "Normalize o áudio para -16 LUFS para streaming e podcasts",
     },
     "fade-audio": {
       name: "Fade de Áudio",
@@ -3701,7 +3701,7 @@ export const ptBR: TranslationKeys = {
       progressLabel: "Invertendo",
     },
     "video-loudnorm": {
-      hint: "Normaliza o áudio para o padrão de transmissão EBU R128",
+      hint: "Normaliza o áudio para -16 LUFS para streaming e podcasts",
       submit: "Normalizar",
       submitBatch: "Normalizar ({count} arquivos)",
       progressLabel: "Normalizando",
@@ -3894,7 +3894,7 @@ export const ptBR: TranslationKeys = {
       progressLabel: "Ajustando volume",
     },
     "normalize-audio": {
-      hint: "Normalização de loudness EBU R128",
+      hint: "Normaliza o áudio para -16 LUFS para streaming e podcasts",
       submit: "Normalizar",
       submitBatch: "Normalizar ({count} arquivos)",
       progressLabel: "Normalizando",
@@ -4377,6 +4377,9 @@ export const ptBR: TranslationKeys = {
     },
     "csv-json": {
       pretty: "Formatação legível",
+      typed: "Valores tipados",
+      typedHint:
+        "Grava números e true/false como números e booleanos JSON, e células vazias como null. Zeros à esquerda e números grandes demais para o JavaScript ficam como texto.",
       submit: "Converter",
       submitBatch: "Converter ({count} arquivos)",
       progressLabel: "Convertendo",
@@ -5294,8 +5297,7 @@ export const ptBR: TranslationKeys = {
       languageLabel: "Idioma",
       languageDescription: "Idioma da interface",
       loginAttemptLimitLabel: "Limite de tentativas de login",
-      loginAttemptLimitDescription:
-        "Máximo de tentativas de login falhadas por minuto antes do bloqueio",
+      loginAttemptLimitDescription: "Máximo de requisições de login por minuto por IP",
       fileManagementHeading: "Gerenciamento de arquivos",
       maxFileAgeLabel: "Idade máxima dos arquivos (horas)",
       maxFileAgeDescription:

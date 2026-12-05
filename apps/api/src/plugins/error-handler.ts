@@ -146,12 +146,20 @@ export function registerErrorHandler(app: FastifyInstance): void {
     // An input fault raised outside a job (intake decode, say) keeps its code
     // too, so the web app can translate it (#4679).
     const inputCode = statusCode < 500 ? toolInputErrorCode(error) : undefined;
+    // A rate limiter's countdown rides the thrown error (the login route's
+    // builder sets it), so the 429 body carries the same field as the route's
+    // own throttle reply (#4358). The per-IP builder names its own limit in
+    // the message and code (#4429).
+    const retryAfter = (error as { retryAfter?: unknown }).retryAfter;
     reply.status(statusCode).send({
       error:
         statusCode >= 500 && !safe ? "Internal server error" : stripInternalPaths(error.message),
       ...(statusCode < 500 && { details: stripInternalPaths(error.message) }),
       ...(safe && error.code ? { code: error.code } : {}),
       ...(inputCode && { code: inputCode }),
+      ...(typeof retryAfter === "number" && Number.isFinite(retryAfter) && retryAfter > 0
+        ? { retryAfter }
+        : {}),
     });
   });
 }
