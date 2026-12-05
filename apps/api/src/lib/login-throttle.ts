@@ -11,8 +11,15 @@
  * cleanly; the login handler in plugins/auth.ts resolves the config (env vars
  * plus DB setting overrides) and wires these calls into the request flow.
  */
+import { SafeError } from "@snapotter/shared";
 import type Redis from "ioredis";
 import { bullPrefix } from "../jobs/types.js";
+
+/** The single 429 message both login limiters return (#4358). */
+export const LOGIN_THROTTLE_MESSAGE = "Too many failed login attempts. Try again later.";
+
+/** Stable code both login limiters return, so a client branches on one value. */
+export const LOGIN_THROTTLED = "LOGIN_THROTTLED";
 
 export interface LoginThrottleConfig {
   /** Failures tolerated inside the window before logins 429; 0 disables. */
@@ -143,4 +150,25 @@ export async function clearLoginFailures(
 ): Promise<void> {
   if (config.maxFailures <= 0) return;
   await redis.del(loginThrottleKey(username));
+}
+
+/**
+ * @fastify/rate-limit errorResponseBuilder for POST /api/auth/login. The
+ * plugin's default error carried no code and no retryAfter, so a correct
+ * password during the username lockout got a 429 a client could not render
+ * the same way as LOGIN_THROTTLED (#4358). `context.ttl` is the milliseconds
+ * left in this limiter's own one-minute window, so the countdown stays
+ * truthful instead of borrowing the longer lockout window.
+ */
+export function loginRateLimitError(
+  _request: unknown,
+  context: { ttl: number },
+): SafeError & { retryAfter: number } {
+  return Object.assign(
+    new SafeError(LOGIN_THROTTLE_MESSAGE, {
+      code: LOGIN_THROTTLED,
+      statusCode: 429,
+    }),
+    { retryAfter: Math.max(1, Math.ceil(context.ttl / 1000)) },
+  );
 }

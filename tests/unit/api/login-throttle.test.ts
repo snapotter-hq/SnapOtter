@@ -13,7 +13,10 @@ import { createRedisConnection } from "../../../apps/api/src/jobs/connection.js"
 import {
   checkLoginThrottle,
   clearLoginFailures,
+  LOGIN_THROTTLE_MESSAGE,
+  LOGIN_THROTTLED,
   type LoginThrottleConfig,
+  loginRateLimitError,
   loginThrottleKey,
   recordLoginFailure,
 } from "../../../apps/api/src/lib/login-throttle.js";
@@ -39,6 +42,27 @@ describe("loginThrottleKey", () => {
     expect(loginThrottleKey("MixedCase")).toBe(
       `${process.env.BULLMQ_PREFIX}:login-throttle:mixedcase`,
     );
+  });
+});
+
+describe("loginRateLimitError", () => {
+  it("wraps the limiter's own remaining window in the lockout's 429 shape", () => {
+    // The per-IP limiter answers before the username window check runs, so its
+    // body has to carry the same code and retryAfter field (no code from the
+    // plugin default before #4358).
+    const err = loginRateLimitError({}, { ttl: 34_400 });
+
+    expect(err.message).toBe(LOGIN_THROTTLE_MESSAGE);
+    expect(err.code).toBe(LOGIN_THROTTLED);
+    expect(err.statusCode).toBe(429);
+    expect(err.retryAfter).toBe(35);
+  });
+
+  it("rounds a part-second wait up and never reports zero", () => {
+    expect(loginRateLimitError({}, { ttl: 1 }).retryAfter).toBe(1);
+    expect(loginRateLimitError({}, { ttl: 0 }).retryAfter).toBe(1);
+    expect(loginRateLimitError({}, { ttl: 1_000 }).retryAfter).toBe(1);
+    expect(loginRateLimitError({}, { ttl: 1_001 }).retryAfter).toBe(2);
   });
 });
 
