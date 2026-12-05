@@ -1,6 +1,6 @@
 import { Check, FolderOpen, ImageIcon, Loader2, Search, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router";
+import { useInRouterContext, useNavigate } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
 import {
@@ -85,9 +85,26 @@ interface FileLibraryModalProps {
   onImport: (files: File[]) => boolean | undefined;
 }
 
+function RouterUploadFilesButton({ onClose, label }: { onClose: () => void; label: string }) {
+  const navigate = useNavigate();
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        onClose();
+        useFilesPageStore.getState().setActiveTab("upload");
+        navigate("/files");
+      }}
+      className="px-3 py-1.5 text-sm rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+    >
+      {label}
+    </button>
+  );
+}
+
 export function FileLibraryModal({ open, onClose, onImport }: FileLibraryModalProps) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const inRouter = useInRouterContext();
   const dialogRef = useRef<HTMLDivElement>(null);
   useFocusTrap(dialogRef, open);
   const onImportRef = useRef(onImport);
@@ -360,17 +377,20 @@ export function FileLibraryModal({ open, onClose, onImport }: FileLibraryModalPr
               ) : (
                 <>
                   <p className="text-sm text-muted-foreground">{t.files.noFilesFound}</p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onClose();
-                      useFilesPageStore.getState().setActiveTab("upload");
-                      navigate("/files");
-                    }}
-                    className="px-3 py-1.5 text-sm rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-                  >
-                    {t.files.uploadTab}
-                  </button>
+                  {inRouter ? (
+                    <RouterUploadFilesButton onClose={onClose} label={t.files.uploadTab} />
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        useFilesPageStore.getState().setActiveTab("upload");
+                      }}
+                      className="px-3 py-1.5 text-sm rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                    >
+                      {t.files.uploadTab}
+                    </button>
+                  )}
                 </>
               )}
             </div>
