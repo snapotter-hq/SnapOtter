@@ -326,10 +326,10 @@ Some tools depend on more than one shared bundle. For example, Passport Photo ne
 
 Optional AI pack storage and CPU memory floors (SnapOtter checks available memory before dispatching to the Python sidecar and refuses runs below the bundle's free-memory floor immediately):
 
-| Bundle | Disk Size | CPU Memory Floor |
+| Bundle | Download Size | CPU Memory Floor |
 |---|---|---|
-| Face detection | 200-300 MB | 2 GB host RAM (~0.5 GB free) |
-| Transcription | ~600 MB | 4 GB host RAM (~2 GB free) |
+| Face detection | 30-60 MB | 2 GB host RAM (~0.5 GB free) |
+| Transcription | 800-900 MB | 4 GB host RAM (~2 GB free) |
 | Object eraser + Colorize | 1-2 GB | 4 GB host RAM (~2 GB free) |
 | Accurate OCR (`balanced`/`best`) | ~208-234 MiB download / ~409-488 MiB installed | 4 GiB configured effective memory (`fast` runs on 2 GB) |
 | Background removal | 4-5 GB | 4 GB host RAM (~2.5 GB free) |

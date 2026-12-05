@@ -1,8 +1,8 @@
 ---
 description: "Motiv-, gesichts- und entropiebewusstes Zuschneiden, das Bilder mit Sharp und KI-Gesichtserkennung intelligent ausrichtet."
-i18n_source_hash: 0ed18f86d4b6
-i18n_provenance: human
-i18n_output_hash: ed26636cc7b3
+i18n_source_hash: 7982e2c0ccf6
+i18n_provenance: machine
+i18n_output_hash: 2c621bc598c3
 i18n_hash_version: 2
 ---
 
@@ -16,7 +16,7 @@ Intelligentes motiv-, gesichts- oder trimmbasiertes Zuschneiden. Nutzt die Aufme
 
 **Verarbeitung:** Asynchron (liefert 202 zurück, Status über SSE per `/api/v1/jobs/{jobId}/progress` abrufen)
 
-**Modell-Bundle:** `face-detection` (200-300 MB) - nur für den Modus `face` erforderlich
+**Modell-Bundle:** `face-detection` (30-60 MB) - nur für den Modus `face` erforderlich
 
 ## Parameter {#parameters}
 
@@ -32,7 +32,7 @@ Intelligentes motiv-, gesichts- oder trimmbasiertes Zuschneiden. Nutzt die Aufme
 | sensitivity | number | Nein | `0.5` | Empfindlichkeit der Gesichtserkennung (0-1) |
 | threshold | integer | Nein | `30` | Schwellenwert im Trimm-Modus für die Hintergrunderkennung (0-255) |
 | padToSquare | boolean | Nein | `false` | Getrimmtes Ergebnis zu einem Quadrat auffüllen |
-| padColor | string | Nein | `"#ffffff"` | Hintergrundfarbe für die Auffüllung |
+| padColor | string | Nein | `"#ffffff"` | Hintergrundfarbe für die Auffüllung (`#rrggbb`) |
 | targetSize | integer | Nein | - | Zielgröße für die aufgefüllte Ausgabe (Pixel) |
 | quality | integer | Nein | - | Ausgabequalität (1-100) |
 
@@ -91,7 +91,7 @@ Entfernt gleichmäßige Ränder/Hintergründe aus dem Bild. Optional wird das Er
 ## Hinweise {#notes}
 
 - Dieses Werkzeug nutzt die Factory `createToolRoute` mit `executionHint: "long"` und liefert daher 202 mit SSE-Fortschritt zurück.
-- Der Gesichtsmodus erfordert das Modell-Bundle `face-detection` (200-300 MB).
+- Der Gesichtsmodus erfordert das Modell-Bundle `face-detection` (30-60 MB).
 - Motiv- und Trimm-Modus funktionieren ohne jegliches KI-Modell-Bundle.
 - Die `facePreset` bestimmt, wie eng der Zuschnitt die erkannten Gesichter umrahmt: `closeup` ist am engsten, `half-body` am weitesten.
 - Wenn keine Breite/Höhe angegeben wird, gilt standardmäßig 1080x1080.

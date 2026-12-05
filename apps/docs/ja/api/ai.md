@@ -1,8 +1,8 @@
 ---
 description: "すべてのローカル ML ツールを網羅した AI エンジンリファレンス。背景除去、アップスケーリング、OCR、顔検出、写真復元など。"
-i18n_source_hash: fcc8c1726e5b
+i18n_source_hash: 36a73ff881fa
 i18n_provenance: machine
-i18n_output_hash: 55cd69305a27
+i18n_output_hash: fb04e1687256
 i18n_hash_version: 2
 ---
 
@@ -62,13 +62,13 @@ Docker イメージには、アプリケーションと共通ランタイムが�
 | バンドル | サイズ | CPU メモリの下限 | 共有依存関係グループ | 使用するツール |
 |--------|------|------------------|-------------------------|-------------------|
 | `background-removal` | 4-5 GB | 4 GB RAM（空き約 2.5 GB） | rembg / BiRefNet 背景マッティング | remove-background, passport-photo, transparency-fixer, background-replace, blur-background |
-| `face-detection` | 200-300 MB | 2 GB RAM（空き約 0.5 GB） | MediaPipe 顔検出とランドマーク | blur-faces, red-eye-removal, smart-crop |
+| `face-detection` | 30-60 MB | 2 GB RAM（空き約 0.5 GB） | MediaPipe 顔検出とランドマーク | blur-faces, red-eye-removal, smart-crop |
 | `object-eraser-colorize` | 1-2 GB | 4 GB RAM（空き約 2 GB） | LaMa インペインティング/アウトペインティングと DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | 8 GB RAM（空き約 6 GB） | Stable Diffusion 1.5 高品質インペインティング | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 GB | 4 GB RAM（空き約 2.5 GB） | RealESRGAN、GFPGAN / CodeFormer、ノイズ除去 | upscale, enhance-faces, noise-removal |
 | `photo-restoration` | 4-5 GB | 4 GB RAM（空き約 3 GB） | 傷の修復と復元パイプライン | restore-photo |
 | `ocr` | ~208-234 MiB ダウンロード / ~409-488 MiB インストール済み | 4 GiB の構成済み有効メモリ（`fast` は 2 GB で動作） | オプションの RapidOCR 3.9.1、ONNX Runtime 1.20.1、および固定された PP-OCR モデル | ocr、ocr-pdf (`balanced` および `best` のみ) |
-| `transcription` | ~600 MB | 4 GB RAM（空き約 2 GB） | faster-whisper 音声認識モデル | transcribe-audio, auto-subtitles |
+| `transcription` | 800-900 MB | 4 GB RAM（空き約 2 GB） | faster-whisper 音声認識モデル | transcribe-audio, auto-subtitles |
 
 複数バンドルにまたがる依存関係を持つツール:
 

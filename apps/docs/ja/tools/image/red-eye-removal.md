@@ -1,8 +1,9 @@
 ---
 description: "カメラのフラッシュによる赤目を AI で検出・補正します。"
-i18n_source_hash: 647c6ff1ef7c
-i18n_provenance: human
-i18n_output_hash: 87d613a0e743
+i18n_source_hash: d193f30901d9
+i18n_provenance: machine
+i18n_output_hash: b183ca177a75
+i18n_hash_version: 2
 ---
 
 # 赤目補正 {#red-eye-removal}
@@ -15,7 +16,7 @@ i18n_output_hash: 87d613a0e743
 
 **処理:** 非同期（202 を返し、SSE 経由で `/api/v1/jobs/{jobId}/progress` をポーリングしてステータスを取得）
 
-**モデルバンドル:** `face-detection`（200～300 MB）
+**モデルバンドル:** `face-detection`（30～60 MB）
 
 ## パラメーター {#parameters}
 
@@ -72,7 +73,7 @@ data: {"phase":"processing","stage":"Detecting red eyes...","percent":40}
 
 ## 注意事項 {#notes}
 
-- `face-detection` モデルバンドル（200～300 MB）のインストールが必要です。
+- `face-detection` モデルバンドル（30～60 MB）のインストールが必要です。
 - まず顔を検出し、次に各顔の中の目の領域を特定し、最後に赤目のピクセルを識別して補正します。
 - `facesDetected` のカウントは見つかった顔の数を示します。`eyesCorrected` は赤目補正が行われた個々の目の総数です。
 - 品質を最大限に保つため、出力は常に PNG です。

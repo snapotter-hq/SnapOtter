@@ -1,8 +1,9 @@
 ---
 description: "कैमरा फ़्लैश के कारण होने वाली रेड आई का AI-संचालित पता लगाना और सुधार।"
-i18n_source_hash: 647c6ff1ef7c
-i18n_provenance: human
-i18n_output_hash: aa5d51717ef7
+i18n_source_hash: d193f30901d9
+i18n_provenance: machine
+i18n_output_hash: bf5cffb13778
+i18n_hash_version: 2
 ---
 
 # Red Eye Removal {#red-eye-removal}
@@ -15,7 +16,7 @@ i18n_output_hash: aa5d51717ef7
 
 **Processing:** असिंक्रोनस (202 लौटाता है, SSE के माध्यम से स्थिति के लिए `/api/v1/jobs/{jobId}/progress` पोल करें)
 
-**Model bundle:** `face-detection` (200-300 MB)
+**Model bundle:** `face-detection` (30-60 MB)
 
 ## Parameters {#parameters}
 
@@ -72,7 +73,7 @@ data: {"phase":"processing","stage":"Detecting red eyes...","percent":40}
 
 ## Notes {#notes}
 
-- `face-detection` मॉडल बंडल का इंस्टॉल होना आवश्यक है (200-300 MB)।
+- `face-detection` मॉडल बंडल का इंस्टॉल होना आवश्यक है (30-60 MB)।
 - पहले चेहरों का पता लगाता है, फिर प्रत्येक चेहरे के भीतर आँख के क्षेत्रों का पता लगाता है, और अंत में रेड-आई पिक्सेल की पहचान करके उन्हें सुधारता है।
 - `facesDetected` गणना यह दर्शाती है कि कितने चेहरे पाए गए; `eyesCorrected` उन अलग-अलग आँखों की कुल संख्या है जिनकी रेड-आई सुधारी गई।
 - अधिकतम गुणवत्ता संरक्षण के लिए आउटपुट हमेशा PNG होता है।

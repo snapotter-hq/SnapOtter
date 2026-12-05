@@ -1,8 +1,8 @@
 ---
 description: "KI-Engine-Referenz mit allen lokalen ML-Werkzeugen. Hintergrundentfernung, Hochskalierung, OCR, Gesichtserkennung, Fotorestaurierung und mehr."
-i18n_source_hash: fcc8c1726e5b
+i18n_source_hash: 36a73ff881fa
 i18n_provenance: machine
-i18n_output_hash: ae01d43f2b0f
+i18n_output_hash: 4a638b6de6b4
 i18n_hash_version: 2
 ---
 
@@ -63,13 +63,13 @@ Die meisten KI-Tools erfordern ein oder mehrere Funktionspakete, bevor sie ausge
 | Bundle | Größe | CPU-Speicher-Minimum | Gemeinsame Abhängigkeitsgruppe | Werkzeuge, die es nutzen |
 |--------|------|------------------|-------------------------|-------------------|
 | `background-removal` | 4-5 GB | 4 GB RAM (~2,5 GB frei) | rembg / BiRefNet Hintergrund-Matting | remove-background, passport-photo, transparency-fixer, background-replace, blur-background |
-| `face-detection` | 200-300 MB | 2 GB RAM (~0,5 GB frei) | MediaPipe Gesichtserkennung und Landmarken | blur-faces, red-eye-removal, smart-crop |
+| `face-detection` | 30-60 MB | 2 GB RAM (~0,5 GB frei) | MediaPipe Gesichtserkennung und Landmarken | blur-faces, red-eye-removal, smart-crop |
 | `object-eraser-colorize` | 1-2 GB | 4 GB RAM (~2 GB frei) | LaMa Inpainting/Outpainting und DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | 8 GB RAM (~6 GB frei) | Stable Diffusion 1.5 Inpainting in hoher Qualität | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 GB | 4 GB RAM (~2,5 GB frei) | RealESRGAN, GFPGAN / CodeFormer, Rauschunterdrückung | upscale, enhance-faces, noise-removal |
 | `photo-restoration` | 4-5 GB | 4 GB RAM (~3 GB frei) | Kratzerreparatur und Restaurierungs-Pipeline | restore-photo |
 | `ocr` | ~208-234 MiB herunterladen / ~409-488 MiB installiert | 4 GiB effektiver Speicher (konfiguriert) (`fast` läuft mit 2 GB) | Optionale Modelle RapidOCR 3.9.1, ONNX Runtime 1.20.1 und angeheftete PP-OCR-Modelle | ocr, ocr-pdf (nur `balanced` und `best`) |
-| `transcription` | ~600 MB | 4 GB RAM (~2 GB frei) | faster-whisper Sprache-zu-Text-Modelle | transcribe-audio, auto-subtitles |
+| `transcription` | 800-900 MB | 4 GB RAM (~2 GB frei) | faster-whisper Sprache-zu-Text-Modelle | transcribe-audio, auto-subtitles |
 
 Werkzeuge mit bundleübergreifenden Abhängigkeiten:
 

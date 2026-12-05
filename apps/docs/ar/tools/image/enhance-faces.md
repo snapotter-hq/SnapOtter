@@ -1,8 +1,9 @@
 ---
 description: "استعادة وتحسين حدّة الوجوه المشوّشة أو منخفضة الجودة في الصور باستخدام نموذجَي الذكاء الاصطناعي GFPGAN وCodeFormer."
-i18n_source_hash: 7f9f6af8ebda
-i18n_provenance: human
-i18n_output_hash: 9fd7af07c413
+i18n_source_hash: f31067aa7ad7
+i18n_provenance: machine
+i18n_output_hash: 33941c1a4a64
+i18n_hash_version: 2
 ---
 
 # Face Enhancement {#face-enhancement}
@@ -15,7 +16,7 @@ i18n_output_hash: 9fd7af07c413
 
 **المعالجة:** غير متزامنة (تُعيد 202، استعلِم من `/api/v1/jobs/{jobId}/progress` عن الحالة عبر SSE)
 
-**حزم النماذج:** `upscale-enhance` (5-6 غيغابايت) و`face-detection` (200-300 ميغابايت)
+**حزم النماذج:** `upscale-enhance` (5-6 غيغابايت) و`face-detection` (30-60 ميغابايت)
 
 ## Parameters {#parameters}
 
@@ -77,7 +78,7 @@ data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 
 ## Notes {#notes}
 
-- يتطلب كلًّا من حزمة النموذج `upscale-enhance` (5-6 غيغابايت) وحزمة النموذج `face-detection` (200-300 ميغابايت).
+- يتطلب كلًّا من حزمة النموذج `upscale-enhance` (5-6 غيغابايت) وحزمة النموذج `face-detection` (30-60 ميغابايت).
 - ينتج GFPGAN تحسينًا أكثر حدّة؛ ويحافظ CodeFormer على الهوية بشكل أفضل. يختار `auto` أفضل نموذج للمدخل.
 - الإخراج دائمًا بصيغة PNG لأقصى جودة.
 - تُولَّد معاينة WebP إلى جانب الإخراج بدقّته الكاملة لعرض أسرع في الواجهة الأمامية.

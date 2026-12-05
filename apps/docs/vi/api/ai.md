@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo engine AI với tất cả công cụ ML chạy cục bộ. Xóa nền, upscale, OCR, phát hiện khuôn mặt, phục chế ảnh và nhiều tính năng khác."
-i18n_source_hash: fcc8c1726e5b
+i18n_source_hash: 36a73ff881fa
 i18n_provenance: machine
-i18n_output_hash: 4f76de3dabd6
+i18n_output_hash: 3b50272ae4d0
 i18n_hash_version: 2
 ---
 
@@ -62,13 +62,13 @@ Hầu hết các công cụ AI đều yêu cầu một hoặc nhiều gói tính
 | Gói | Kích thước | Bộ nhớ CPU tối thiểu | Nhóm phụ thuộc dùng chung | Công cụ sử dụng |
 |--------|------|------------------|-------------------------|-------------------|
 | `background-removal` | 4-5 GB | 4 GB RAM (~2.5 GB trống) | matting nền rembg / BiRefNet | remove-background, passport-photo, transparency-fixer, background-replace, blur-background |
-| `face-detection` | 200-300 MB | 2 GB RAM (~0.5 GB trống) | phát hiện khuôn mặt và mốc điểm MediaPipe | blur-faces, red-eye-removal, smart-crop |
+| `face-detection` | 30-60 MB | 2 GB RAM (~0.5 GB trống) | phát hiện khuôn mặt và mốc điểm MediaPipe | blur-faces, red-eye-removal, smart-crop |
 | `object-eraser-colorize` | 1-2 GB | 4 GB RAM (~2 GB trống) | inpainting/outpainting LaMa và DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | 8 GB RAM (~6 GB trống) | Inpainting chất lượng cao Stable Diffusion 1.5 | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 GB | 4 GB RAM (~2.5 GB trống) | RealESRGAN, GFPGAN / CodeFormer, khử nhiễu | upscale, enhance-faces, noise-removal |
 | `photo-restoration` | 4-5 GB | 4 GB RAM (~3 GB trống) | quy trình sửa vết xước và phục chế | restore-photo |
 | `ocr` | ~208-234 MiB khi tải xuống / ~409-488 MiB khi cài đặt | 4 GiB bộ nhớ hiệu dụng theo cấu hình (`fast` chạy trên 2 GB) | Tùy chọn RapidOCR 3.9.1, ONNX Runtime 1.20.1 và các mẫu PP-OCR được ghim | ocr, ocr-pdf (chỉ `balanced` và `best`) |
-| `transcription` | ~600 MB | 4 GB RAM (~2 GB trống) | mô hình chuyển giọng nói thành văn bản faster-whisper | transcribe-audio, auto-subtitles |
+| `transcription` | 800-900 MB | 4 GB RAM (~2 GB trống) | mô hình chuyển giọng nói thành văn bản faster-whisper | transcribe-audio, auto-subtitles |
 
 Các công cụ có phụ thuộc chéo giữa nhiều gói:
 

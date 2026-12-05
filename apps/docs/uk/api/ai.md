@@ -1,8 +1,8 @@
 ---
 description: "Довідник рушія ШІ з усіма локальними інструментами ML. Видалення фону, збільшення роздільної здатності, OCR, розпізнавання облич, реставрація фото та інше."
-i18n_source_hash: fcc8c1726e5b
+i18n_source_hash: 36a73ff881fa
 i18n_provenance: machine
-i18n_output_hash: 94cc0723a7ec
+i18n_output_hash: 2983c0dd629f
 i18n_hash_version: 2
 ---
 
@@ -62,13 +62,13 @@ Docker-образ постачає застосунок разом зі спіл
 | Набір | Розмір | Мінімум пам'яті CPU | Група спільних залежностей | Інструменти, що його використовують |
 |--------|------|------------------|-------------------------|-------------------|
 | `background-removal` | 4-5 ГБ | 4 ГБ RAM (~2,5 ГБ вільно) | матування фону rembg / BiRefNet | remove-background, passport-photo, transparency-fixer, background-replace, blur-background |
-| `face-detection` | 200-300 МБ | 2 ГБ RAM (~0,5 ГБ вільно) | розпізнавання облич і орієнтирів MediaPipe | blur-faces, red-eye-removal, smart-crop |
+| `face-detection` | 30-60 МБ | 2 ГБ RAM (~0,5 ГБ вільно) | розпізнавання облич і орієнтирів MediaPipe | blur-faces, red-eye-removal, smart-crop |
 | `object-eraser-colorize` | 1-2 ГБ | 4 ГБ RAM (~2 ГБ вільно) | inpainting/outpainting LaMa та DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 ГБ | 8 ГБ RAM (~6 ГБ вільно) | високоякісний inpainting Stable Diffusion 1.5 | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 ГБ | 4 ГБ RAM (~2,5 ГБ вільно) | RealESRGAN, GFPGAN / CodeFormer, шумозаглушення | upscale, enhance-faces, noise-removal |
 | `photo-restoration` | 4-5 ГБ | 4 ГБ RAM (~3 ГБ вільно) | конвеєр ремонту подряпин і реставрації | restore-photo |
 | `ocr` | ~208-234 MiB завантажити / ~409-488 MiB встановити | 4 GiB налаштованої ефективної пам'яті (`fast` працює на 2 ГБ) | Додаткові RapidOCR 3.9.1, ONNX Runtime 1.20.1 і закріплені моделі PP-OCR | ocr, ocr-pdf (лише `balanced` і `best`) |
-| `transcription` | ~600 МБ | 4 ГБ RAM (~2 ГБ вільно) | моделі мовлення в текст faster-whisper | transcribe-audio, auto-subtitles |
+| `transcription` | 800-900 МБ | 4 ГБ RAM (~2 ГБ вільно) | моделі мовлення в текст faster-whisper | transcribe-audio, auto-subtitles |
 
 Інструменти з міжнабірними залежностями:
 

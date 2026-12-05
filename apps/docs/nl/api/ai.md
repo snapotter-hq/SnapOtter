@@ -1,8 +1,8 @@
 ---
 description: "AI-engine-referentie met alle lokale ML-tools. Achtergrondverwijdering, upscaling, OCR, gezichtsdetectie, fotorestauratie en meer."
-i18n_source_hash: fcc8c1726e5b
+i18n_source_hash: 36a73ff881fa
 i18n_provenance: machine
-i18n_output_hash: aab3aa7e8364
+i18n_output_hash: 6ee319d97238
 i18n_hash_version: 2
 ---
 
@@ -62,13 +62,13 @@ De meeste AI-tools hebben een of meer functiebundels nodig voordat ze kunnen wor
 | Bundel | Grootte | Minimaal CPU-geheugen | Gedeelde dependency-groep | Tools die het gebruiken |
 |--------|------|------------------|-------------------------|-------------------|
 | `background-removal` | 4-5 GB | 4 GB RAM (~2,5 GB vrij) | rembg / BiRefNet-achtergrondmatting | remove-background, passport-photo, transparency-fixer, background-replace, blur-background |
-| `face-detection` | 200-300 MB | 2 GB RAM (~0,5 GB vrij) | MediaPipe-gezichtsdetectie en -landmarks | blur-faces, red-eye-removal, smart-crop |
+| `face-detection` | 30-60 MB | 2 GB RAM (~0,5 GB vrij) | MediaPipe-gezichtsdetectie en -landmarks | blur-faces, red-eye-removal, smart-crop |
 | `object-eraser-colorize` | 1-2 GB | 4 GB RAM (~2 GB vrij) | LaMa inpainting/outpainting en DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | 8 GB RAM (~6 GB vrij) | Inpainting van hoge kwaliteit met Stable Diffusion 1.5 | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 GB | 4 GB RAM (~2,5 GB vrij) | RealESRGAN, GFPGAN / CodeFormer, denoising | upscale, enhance-faces, noise-removal |
 | `photo-restoration` | 4-5 GB | 4 GB RAM (~3 GB vrij) | krasreparatie- en restauratiepijplijn | restore-photo |
 | `ocr` | ~208-234 MiB downloaden / ~409-488 MiB geïnstalleerd | 4 GiB effectief geheugen volgens de configuratie (`fast` draait op 2 GB) | Optionele RapidOCR 3.9.1-, ONNX Runtime 1.20.1- en vastgezette PP-OCR-modellen | ocr, ocr-pdf (alleen `balanced` en `best`) |
-| `transcription` | ~600 MB | 4 GB RAM (~2 GB vrij) | faster-whisper spraak-naar-tekst-modellen | transcribe-audio, auto-subtitles |
+| `transcription` | 800-900 MB | 4 GB RAM (~2 GB vrij) | faster-whisper spraak-naar-tekst-modellen | transcribe-audio, auto-subtitles |
 
 Tools met bundeloverschrijdende afhankelijkheden:
 

@@ -1,8 +1,8 @@
 ---
 description: "Triển khai SnapOtter lên môi trường production bằng Docker. Yêu cầu phần cứng, thiết lập GPU và cấu hình reverse proxy cho Nginx, Traefik và Cloudflare."
-i18n_source_hash: bb8c7cb85f04
-i18n_provenance: human
-i18n_output_hash: 17ed9a8f7261
+i18n_source_hash: 369567b42fad
+i18n_provenance: machine
+i18n_output_hash: 313a7f03cee6
 i18n_hash_version: 2
 ---
 
@@ -330,10 +330,10 @@ Một số công cụ phụ thuộc vào nhiều hơn một gói dùng chung. V�
 
 Dung lượng lưu trữ gói AI tùy chọn và ngưỡng bộ nhớ CPU (SnapOtter kiểm tra bộ nhớ khả dụng trước khi điều phối sang Python sidecar và từ chối ngay các lần chạy dưới ngưỡng bộ nhớ trống của gói):
 
-| Gói | Dung lượng đĩa | Ngưỡng bộ nhớ CPU |
+| Gói | Dung lượng tải xuống | Ngưỡng bộ nhớ CPU |
 |---|---|---|
-| Nhận diện khuôn mặt | 200-300 MB | 2 GB RAM máy chủ (~0.5 GB trống) |
-| Transcription | ~600 MB | 4 GB RAM máy chủ (~2 GB trống) |
+| Nhận diện khuôn mặt | 30-60 MB | 2 GB RAM máy chủ (~0.5 GB trống) |
+| Transcription | 800-900 MB | 4 GB RAM máy chủ (~2 GB trống) |
 | Object eraser + Colorize | 1-2 GB | 4 GB RAM máy chủ (~2 GB trống) |
 | OCR chính xác (`balanced`/`best`) | tải về ~208-234 MiB / sau cài ~409-488 MiB | 4 GiB bộ nhớ hiệu dụng được cấu hình (`fast` chạy được trên 2 GB) |
 | Xóa nền | 4-5 GB | 4 GB RAM máy chủ (~2.5 GB trống) |

@@ -1,8 +1,9 @@
 ---
 description: "การตรวจจับและแก้ไขตาแดงจากแฟลชกล้องด้วย AI"
-i18n_source_hash: 647c6ff1ef7c
-i18n_provenance: human
-i18n_output_hash: 82b10c7f778e
+i18n_source_hash: d193f30901d9
+i18n_provenance: machine
+i18n_output_hash: c96db4fc46e3
+i18n_hash_version: 2
 ---
 
 # Red Eye Removal {#red-eye-removal}
@@ -15,7 +16,7 @@ i18n_output_hash: 82b10c7f778e
 
 **Processing:** แบบอะซิงโครนัส (คืนค่า 202, poll `/api/v1/jobs/{jobId}/progress` เพื่อดูสถานะผ่าน SSE)
 
-**Model bundle:** `face-detection` (200-300 MB)
+**Model bundle:** `face-detection` (30-60 MB)
 
 ## Parameters {#parameters}
 
@@ -72,7 +73,7 @@ data: {"phase":"processing","stage":"Detecting red eyes...","percent":40}
 
 ## Notes {#notes}
 
-- ต้องติดตั้ง model bundle `face-detection` (200-300 MB)
+- ต้องติดตั้ง model bundle `face-detection` (30-60 MB)
 - ระบบจะตรวจจับใบหน้าก่อน แล้วหาบริเวณดวงตาในแต่ละใบหน้า และสุดท้ายระบุและแก้ไขพิกเซลตาแดง
 - จำนวน `facesDetected` บ่งบอกว่าพบใบหน้ากี่ใบหน้า ส่วน `eyesCorrected` คือจำนวนดวงตาทั้งหมดที่ได้รับการแก้ไขตาแดง
 - เอาต์พุตเป็น PNG เสมอเพื่อรักษาคุณภาพให้ได้สูงสุด

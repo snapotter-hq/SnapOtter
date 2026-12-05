@@ -1,8 +1,8 @@
 ---
 description: "使用 Docker 将 SnapOtter 部署到生产环境。包含硬件要求、GPU 设置，以及 Nginx、Traefik 和 Cloudflare 的反向代理配置。"
-i18n_source_hash: bb8c7cb85f04
-i18n_provenance: human
-i18n_output_hash: de9e2653300e
+i18n_source_hash: 369567b42fad
+i18n_provenance: machine
+i18n_output_hash: a32e64034d02
 i18n_hash_version: 2
 ---
 
@@ -330,10 +330,10 @@ SnapOtter 有意不把这些模型下载内置到 Docker 镜像中。AI 功能�
 
 可选 AI 包的存储空间和 CPU 内存下限（SnapOtter 在分派到 Python sidecar 之前会检查可用内存，当低于该功能包的可用内存下限时会立即拒绝运行）：
 
-| 功能包 | 磁盘大小 | CPU 内存下限 |
+| 功能包 | 下载大小 | CPU 内存下限 |
 |---|---|---|
-| 人脸检测 | 200-300 MB | 2 GB 主机内存（约 0.5 GB 可用） |
-| 转录 | 约 600 MB | 4 GB 主机内存（约 2 GB 可用） |
+| 人脸检测 | 30-60 MB | 2 GB 主机内存（约 0.5 GB 可用） |
+| 转录 | 约800-900 MB | 4 GB 主机内存（约 2 GB 可用） |
 | 物体擦除 + 上色 | 1-2 GB | 4 GB 主机内存（约 2 GB 可用） |
 | 精确 OCR（`balanced`/`best`） | 下载约 208-234 MiB / 安装后约 409-488 MiB | 配置的有效内存 4 GiB（`fast` 可在 2 GB 上运行） |
 | 背景移除 | 4-5 GB | 4 GB 主机内存（约 2.5 GB 可用） |

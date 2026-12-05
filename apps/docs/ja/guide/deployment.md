@@ -1,8 +1,8 @@
 ---
 description: "Docker を使って SnapOtter を本番環境にデプロイします。ハードウェア要件、GPU のセットアップ、Nginx、Traefik、Cloudflare のリバースプロキシ設定を扱います。"
-i18n_source_hash: bb8c7cb85f04
-i18n_provenance: human
-i18n_output_hash: e00333da40b0
+i18n_source_hash: 369567b42fad
+i18n_provenance: machine
+i18n_output_hash: 4a26dc549b93
 i18n_hash_version: 2
 ---
 
@@ -330,10 +330,10 @@ SnapOtter は、これらのモデルのダウンロードを意図的に Docker
 
 オプションの AI パックのストレージ容量と CPU メモリの下限です (SnapOtter は Python サイドカーにディスパッチする前に空きメモリを確認し、バンドルの空きメモリ下限を下回る実行はただちに拒否します)。
 
-| バンドル | ディスクサイズ | CPU メモリの下限 |
+| バンドル | ダウンロードサイズ | CPU メモリの下限 |
 |---|---|---|
-| 顔検出 | 200-300 MB | ホスト RAM 2 GB (空き約 0.5 GB) |
-| 文字起こし | 約 600 MB | ホスト RAM 4 GB (空き約 2 GB) |
+| 顔検出 | 30-60 MB | ホスト RAM 2 GB (空き約 0.5 GB) |
+| 文字起こし | 800-900 MB | ホスト RAM 4 GB (空き約 2 GB) |
 | オブジェクト消去 + カラー化 | 1-2 GB | ホスト RAM 4 GB (空き約 2 GB) |
 | 高精度 OCR (`balanced`/`best`) | ダウンロード約 208-234 MiB / インストール後約 409-488 MiB | 設定された実効メモリ 4 GiB (`fast` は 2 GB で動作) |
 | 背景除去 | 4-5 GB | ホスト RAM 4 GB (空き約 2.5 GB) |

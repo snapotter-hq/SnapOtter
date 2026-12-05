@@ -1,8 +1,9 @@
 ---
 description: "Upptäck och gör ansikten suddiga automatiskt i bilder med AI-ansiktsigenkänning för integritet och GDPR-kompatibel anonymisering."
-i18n_source_hash: 314e3e16a422
-i18n_provenance: human
-i18n_output_hash: 6b12ac5945fa
+i18n_source_hash: b20c3adb62e6
+i18n_provenance: machine
+i18n_output_hash: c35659af4ccf
+i18n_hash_version: 2
 ---
 
 # Gör ansikten & PII oskarpa {#face-pii-blur}
@@ -15,7 +16,7 @@ Upptäck och gör ansikten suddiga automatiskt i bilder med AI-driven ansiktsige
 
 **Bearbetning:** Asynkron (returnerar 202, hämta status genom att polla `/api/v1/jobs/{jobId}/progress` via SSE)
 
-**Modellpaket:** `face-detection` (200-300 MB)
+**Modellpaket:** `face-detection` (30-60 MB)
 
 ## Parametrar {#parameters}
 
@@ -89,7 +90,7 @@ Om inga ansikten hittas innehåller resultatet en varning:
 
 ## Anteckningar {#notes}
 
-- Kräver att modellpaketet `face-detection` är installerat (200-300 MB).
+- Kräver att modellpaketet `face-detection` är installerat (30-60 MB).
 - Utdataformatet matchar indataformatet automatiskt.
 - Arrayen `faces` innehåller begränsningsrutans koordinater (x, y, bredd, höjd) för varje upptäckt ansikte.
 - Öka `sensitivity` (närmare 1,0) för att upptäcka fler ansikten, inklusive delvis skymda.

@@ -1,8 +1,8 @@
 ---
 description: "Riferimento del motore AI con tutti gli strumenti ML locali. Rimozione dello sfondo, upscaling, OCR, rilevamento dei volti, restauro fotografico e altro ancora."
-i18n_source_hash: fcc8c1726e5b
+i18n_source_hash: 36a73ff881fa
 i18n_provenance: machine
-i18n_output_hash: 5afd310ebfd7
+i18n_output_hash: 07c72254df59
 i18n_hash_version: 2
 ---
 
@@ -62,13 +62,13 @@ La maggior parte degli strumenti di intelligenza artificiale richiedono uno o pi
 | Bundle | Dimensione | RAM minima su CPU | Gruppo di dipendenze condivise | Strumenti che lo usano |
 |--------|------|------------------|-------------------------|-------------------|
 | `background-removal` | 4-5 GB | 4 GB di RAM (~2,5 GB liberi) | rembg / matting dello sfondo BiRefNet | remove-background, passport-photo, transparency-fixer, background-replace, blur-background |
-| `face-detection` | 200-300 MB | 2 GB di RAM (~0,5 GB liberi) | rilevamento dei volti e landmark MediaPipe | blur-faces, red-eye-removal, smart-crop |
+| `face-detection` | 30-60 MB | 2 GB di RAM (~0,5 GB liberi) | rilevamento dei volti e landmark MediaPipe | blur-faces, red-eye-removal, smart-crop |
 | `object-eraser-colorize` | 1-2 GB | 4 GB di RAM (~2 GB liberi) | inpainting/outpainting LaMa e DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | 8 GB di RAM (~6 GB liberi) | inpainting di alta qualità con Stable Diffusion 1.5 | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 GB | 4 GB di RAM (~2,5 GB liberi) | RealESRGAN, GFPGAN / CodeFormer, denoising | upscale, enhance-faces, noise-removal |
 | `photo-restoration` | 4-5 GB | 4 GB di RAM (~3 GB liberi) | pipeline di riparazione dei graffi e restauro | restore-photo |
 | `ocr` | ~208-234 MiB scaricato / ~409-488 MiB installato | 4 GiB di memoria effettiva configurata (`fast` funziona con 2 GB) | RapidOCR 3.9.1, ONNX Runtime 1.20.1 e modelli PP-OCR bloccati opzionali | ocr, ocr-pdf (solo `balanced` e `best`) |
-| `transcription` | ~600 MB | 4 GB di RAM (~2 GB liberi) | modelli speech-to-text faster-whisper | transcribe-audio, auto-subtitles |
+| `transcription` | 800-900 MB | 4 GB di RAM (~2 GB liberi) | modelli speech-to-text faster-whisper | transcribe-audio, auto-subtitles |
 
 Strumenti con dipendenze tra più bundle:
 

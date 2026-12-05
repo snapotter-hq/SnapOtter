@@ -1,8 +1,9 @@
 ---
 description: "Deteksi dan buramkan wajah dalam gambar secara otomatis dengan deteksi wajah AI untuk privasi dan anonimisasi yang patuh GDPR."
-i18n_source_hash: 314e3e16a422
-i18n_provenance: human
-i18n_output_hash: a2d660c6993d
+i18n_source_hash: b20c3adb62e6
+i18n_provenance: machine
+i18n_output_hash: 362c1713ce39
+i18n_hash_version: 2
 ---
 
 # Blur Wajah & Info Pribadi {#face-pii-blur}
@@ -15,7 +16,7 @@ Deteksi dan buramkan wajah dalam gambar secara otomatis menggunakan deteksi waja
 
 **Pemrosesan:** Asinkron (mengembalikan 202, polling `/api/v1/jobs/{jobId}/progress` untuk status melalui SSE)
 
-**Bundel model:** `face-detection` (200-300 MB)
+**Bundel model:** `face-detection` (30-60 MB)
 
 ## Parameter {#parameters}
 
@@ -89,7 +90,7 @@ Jika tidak ada wajah ditemukan, hasil menyertakan peringatan:
 
 ## Catatan {#notes}
 
-- Memerlukan bundel model `face-detection` untuk dipasang (200-300 MB).
+- Memerlukan bundel model `face-detection` untuk dipasang (30-60 MB).
 - Format keluaran mengikuti format input secara otomatis.
 - Larik `faces` berisi koordinat kotak pembatas (x, y, width, height) untuk setiap wajah yang terdeteksi.
 - Naikkan `sensitivity` (lebih dekat ke 1,0) untuk mendeteksi lebih banyak wajah, termasuk yang sebagian terhalang.

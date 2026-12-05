@@ -1,8 +1,9 @@
 ---
 description: "Stellt unscharfe oder minderwertige Gesichter in Bildern mit den KI-Modellen GFPGAN und CodeFormer wieder her und schärft sie nach."
-i18n_source_hash: 7f9f6af8ebda
-i18n_provenance: human
-i18n_output_hash: 449d718385d6
+i18n_source_hash: f31067aa7ad7
+i18n_provenance: machine
+i18n_output_hash: e0d5761ee93d
+i18n_hash_version: 2
 ---
 
 # Gesichtsverbesserung {#face-enhancement}
@@ -15,7 +16,7 @@ Stellt Gesichter in Bildern mit KI-Modellen (GFPGAN/CodeFormer) wieder her und v
 
 **Verarbeitung:** Asynchron (gibt 202 zurück, Status per SSE über `/api/v1/jobs/{jobId}/progress` abfragen)
 
-**Modell-Bundles:** `upscale-enhance` (5-6 GB) und `face-detection` (200-300 MB)
+**Modell-Bundles:** `upscale-enhance` (5-6 GB) und `face-detection` (30-60 MB)
 
 ## Parameter {#parameters}
 
@@ -77,7 +78,7 @@ data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 
 ## Hinweise {#notes}
 
-- Erfordert sowohl das Modell-Bundle `upscale-enhance` (5-6 GB) als auch das Modell-Bundle `face-detection` (200-300 MB).
+- Erfordert sowohl das Modell-Bundle `upscale-enhance` (5-6 GB) als auch das Modell-Bundle `face-detection` (30-60 MB).
 - GFPGAN erzeugt eine aggressivere Verbesserung; CodeFormer bewahrt die Identität besser. `auto` wählt das für die Eingabe beste Modell aus.
 - Die Ausgabe ist für maximale Qualität immer im PNG-Format.
 - Neben der Ausgabe in voller Auflösung wird für eine schnellere Anzeige im Frontend eine WebP-Vorschau erzeugt.

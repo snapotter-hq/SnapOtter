@@ -1,8 +1,9 @@
 ---
 description: "Tự động phát hiện và làm mờ khuôn mặt trong hình ảnh bằng phát hiện khuôn mặt AI để bảo vệ quyền riêng tư và ẩn danh tuân thủ GDPR."
-i18n_source_hash: 314e3e16a422
-i18n_provenance: human
-i18n_output_hash: 06621651ff17
+i18n_source_hash: b20c3adb62e6
+i18n_provenance: machine
+i18n_output_hash: a6f39215c3dc
+i18n_hash_version: 2
 ---
 
 # Làm mờ khuôn mặt và thông tin nhạy cảm {#face-pii-blur}
@@ -15,7 +16,7 @@ Tự động phát hiện và làm mờ khuôn mặt trong hình ảnh bằng ph
 
 **Xử lý:** Bất đồng bộ (trả về 202, hỏi vòng `/api/v1/jobs/{jobId}/progress` để lấy trạng thái qua SSE)
 
-**Gói mô hình:** `face-detection` (200-300 MB)
+**Gói mô hình:** `face-detection` (30-60 MB)
 
 ## Parameters {#parameters}
 
@@ -89,7 +90,7 @@ Nếu không tìm thấy khuôn mặt nào, kết quả bao gồm một cảnh b
 
 ## Notes {#notes}
 
-- Yêu cầu cài đặt gói mô hình `face-detection` (200-300 MB).
+- Yêu cầu cài đặt gói mô hình `face-detection` (30-60 MB).
 - Định dạng đầu ra tự động khớp với định dạng đầu vào.
 - Mảng `faces` chứa tọa độ hộp giới hạn (x, y, width, height) cho mỗi khuôn mặt được phát hiện.
 - Tăng `sensitivity` (gần 1.0 hơn) để phát hiện nhiều khuôn mặt hơn, bao gồm cả những khuôn mặt bị che khuất một phần.

@@ -1,8 +1,8 @@
 ---
 description: "Dokumentacja silnika AI ze wszystkimi lokalnymi narzędziami ML. Usuwanie tła, powiększanie, OCR, wykrywanie twarzy, renowacja zdjęć i więcej."
-i18n_source_hash: fcc8c1726e5b
+i18n_source_hash: 36a73ff881fa
 i18n_provenance: machine
-i18n_output_hash: d0bc04e3dbbf
+i18n_output_hash: afbab0944094
 i18n_hash_version: 2
 ---
 
@@ -62,13 +62,13 @@ Większość narzędzi AI wymaga jednego lub więcej pakietów funkcji, zanim b�
 | Pakiet | Rozmiar | Minimalna pamięć RAM | Współdzielona grupa zależności | Narzędzia, które go używają |
 |--------|------|------|-------------------------|-------------------|
 | `background-removal` | 4-5 GB | 4 GB RAM (~2,5 GB wolne) | matting tła rembg / BiRefNet | remove-background, passport-photo, transparency-fixer, background-replace, blur-background |
-| `face-detection` | 200-300 MB | 2 GB RAM (~0,5 GB wolne) | wykrywanie twarzy i punktów charakterystycznych MediaPipe | blur-faces, red-eye-removal, smart-crop |
+| `face-detection` | 30-60 MB | 2 GB RAM (~0,5 GB wolne) | wykrywanie twarzy i punktów charakterystycznych MediaPipe | blur-faces, red-eye-removal, smart-crop |
 | `object-eraser-colorize` | 1-2 GB | 4 GB RAM (~2 GB wolne) | inpainting/outpainting LaMa oraz DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | 8 GB RAM (~6 GB wolne) | inpainting wysokiej jakości oparty na Stable Diffusion 1.5 | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 GB | 4 GB RAM (~2,5 GB wolne) | RealESRGAN, GFPGAN / CodeFormer, odszumianie | upscale, enhance-faces, noise-removal |
 | `photo-restoration` | 4-5 GB | 4 GB RAM (~3 GB wolne) | naprawa rys i potok renowacji | restore-photo |
 | `ocr` | ~208-234 MiB pobierane / ~409-488 MiB po instalacji | 4 GiB skonfigurowanej efektywnej pamięci (`fast` działa na 2 GB) | Opcjonalne modele RapidOCR 3.9.1, ONNX Runtime 1.20.1 i przypięte modele PP-OCR | ocr, ocr-pdf (tylko `balanced` i `best`) |
-| `transcription` | ~600 MB | 4 GB RAM (~2 GB wolne) | modele mowy na tekst faster-whisper | transcribe-audio, auto-subtitles |
+| `transcription` | 800-900 MB | 4 GB RAM (~2 GB wolne) | modele mowy na tekst faster-whisper | transcribe-audio, auto-subtitles |
 
 Narzędzia z zależnościami międzypakietowymi:
 

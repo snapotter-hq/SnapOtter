@@ -1,8 +1,9 @@
 ---
 description: "使用 AI 人脸检测自动识别并模糊图像中的人脸，用于隐私保护和符合 GDPR 的匿名化。"
-i18n_source_hash: 314e3e16a422
-i18n_provenance: human
-i18n_output_hash: 3a0007f60b8a
+i18n_source_hash: b20c3adb62e6
+i18n_provenance: machine
+i18n_output_hash: b41315911faa
+i18n_hash_version: 2
 ---
 
 # 模糊人脸和隐私信息 {#face-pii-blur}
@@ -15,7 +16,7 @@ i18n_output_hash: 3a0007f60b8a
 
 **处理方式：** 异步（返回 202，通过 SSE 轮询 `/api/v1/jobs/{jobId}/progress` 获取状态）
 
-**模型包：** `face-detection`（200-300 MB）
+**模型包：** `face-detection`（30-60 MB）
 
 ## Parameters {#parameters}
 
@@ -89,7 +90,7 @@ data: {"phase":"processing","stage":"Detecting faces...","percent":40}
 
 ## Notes {#notes}
 
-- 需要安装 `face-detection` 模型包（200-300 MB）。
+- 需要安装 `face-detection` 模型包（30-60 MB）。
 - 输出格式会自动与输入格式一致。
 - `faces` 数组包含每个检测到人脸的边界框坐标（x、y、width、height）。
 - 提高 `sensitivity`（接近 1.0）可检测更多人脸，包括部分遮挡的人脸。

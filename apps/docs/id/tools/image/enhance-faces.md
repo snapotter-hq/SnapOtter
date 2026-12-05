@@ -1,8 +1,9 @@
 ---
 description: "Pulihkan dan pertajam wajah buram atau berkualitas rendah dalam gambar dengan model AI GFPGAN dan CodeFormer."
-i18n_source_hash: 7f9f6af8ebda
-i18n_provenance: human
-i18n_output_hash: 66445313eca4
+i18n_source_hash: f31067aa7ad7
+i18n_provenance: machine
+i18n_output_hash: a6860c201d22
+i18n_hash_version: 2
 ---
 
 # Peningkatan Wajah {#face-enhancement}
@@ -15,7 +16,7 @@ Pulihkan dan tingkatkan wajah dalam gambar menggunakan model AI (GFPGAN/CodeForm
 
 **Pemrosesan:** Asinkron (mengembalikan 202, polling `/api/v1/jobs/{jobId}/progress` untuk status via SSE)
 
-**Model bundle:** `upscale-enhance` (5-6 GB) dan `face-detection` (200-300 MB)
+**Model bundle:** `upscale-enhance` (5-6 GB) dan `face-detection` (30-60 MB)
 
 ## Parameter {#parameters}
 
@@ -77,7 +78,7 @@ data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 
 ## Catatan {#notes}
 
-- Memerlukan model bundle `upscale-enhance` (5-6 GB) dan model bundle `face-detection` (200-300 MB).
+- Memerlukan model bundle `upscale-enhance` (5-6 GB) dan model bundle `face-detection` (30-60 MB).
 - GFPGAN menghasilkan peningkatan yang lebih agresif; CodeFormer lebih baik mempertahankan identitas. `auto` memilih model terbaik untuk input.
 - Output selalu berformat PNG untuk kualitas maksimal.
 - Pratinjau WebP dihasilkan bersama output resolusi penuh untuk tampilan frontend yang lebih cepat.

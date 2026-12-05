@@ -1,8 +1,8 @@
 ---
 description: "Driftsätt SnapOtter i produktion med Docker. Maskinvarukrav, GPU-konfiguration och reverse proxy-konfigurationer för Nginx, Traefik och Cloudflare."
-i18n_source_hash: bb8c7cb85f04
-i18n_provenance: human
-i18n_output_hash: a93c3a025538
+i18n_source_hash: 369567b42fad
+i18n_provenance: machine
+i18n_output_hash: ec951ec90af2
 i18n_hash_version: 2
 ---
 
@@ -330,10 +330,10 @@ Vissa verktyg beror på mer än ett delat paket. Till exempel behöver Passport 
 
 Lagring för valfria AI-paket och minnesgränser för CPU (SnapOtter kontrollerar tillgängligt minne innan körning skickas till Python-sidecaren och avvisar direkt körningar under paketets gräns för ledigt minne):
 
-| Paket | Diskstorlek | Minnesgräns för CPU |
+| Paket | Nedladdningsstorlek | Minnesgräns för CPU |
 |---|---|---|
-| Ansiktsdetektering | 200-300 MB | 2 GB värd-RAM (~0,5 GB ledigt) |
-| Transkribering | ~600 MB | 4 GB värd-RAM (~2 GB ledigt) |
+| Ansiktsdetektering | 30-60 MB | 2 GB värd-RAM (~0,5 GB ledigt) |
+| Transkribering | 800-900 MB | 4 GB värd-RAM (~2 GB ledigt) |
 | Object eraser + Colorize | 1-2 GB | 4 GB värd-RAM (~2 GB ledigt) |
 | Exakt OCR (`balanced`/`best`) | ~208-234 MiB nedladdning / ~409-488 MiB installerat | 4 GiB konfigurerat effektivt minne (`fast` körs på 2 GB) |
 | Bakgrundsborttagning | 4-5 GB | 4 GB värd-RAM (~2,5 GB ledigt) |

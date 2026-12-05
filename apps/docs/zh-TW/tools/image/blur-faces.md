@@ -1,8 +1,9 @@
 ---
 description: "以 AI 臉部偵測自動偵測並模糊影像中的臉部，用於隱私保護及符合 GDPR 的匿名化。"
-i18n_source_hash: 314e3e16a422
-i18n_provenance: human
-i18n_output_hash: 94edf3daf65b
+i18n_source_hash: b20c3adb62e6
+i18n_provenance: machine
+i18n_output_hash: 3ae4953f2078
+i18n_hash_version: 2
 ---
 
 # 模糊臉部與隱私資訊 {#face-pii-blur}
@@ -15,7 +16,7 @@ i18n_output_hash: 94edf3daf65b
 
 **處理方式：** 非同步（回傳 202，透過 SSE 輪詢 `/api/v1/jobs/{jobId}/progress` 取得狀態）
 
-**模型套件：** `face-detection`（200-300 MB）
+**模型套件：** `face-detection`（30-60 MB）
 
 ## Parameters {#parameters}
 
@@ -89,7 +90,7 @@ data: {"phase":"processing","stage":"Detecting faces...","percent":40}
 
 ## Notes {#notes}
 
-- 需要安裝 `face-detection` 模型套件（200-300 MB）。
+- 需要安裝 `face-detection` 模型套件（30-60 MB）。
 - 輸出格式會自動與輸入格式相符。
 - `faces` 陣列包含每個偵測到臉部的邊界框座標（x、y、width、height）。
 - 增加 `sensitivity`（越接近 1.0）以偵測更多臉部，包含部分被遮擋的臉部。

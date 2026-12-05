@@ -1,8 +1,8 @@
 ---
 description: "基于主体、人脸和熵的裁剪，使用 Sharp 和 AI 人脸检测智能地为图像取景。"
-i18n_source_hash: 0ed18f86d4b6
-i18n_provenance: human
-i18n_output_hash: 0df3f1f1f779
+i18n_source_hash: 7982e2c0ccf6
+i18n_provenance: machine
+i18n_output_hash: 9198a42ee189
 i18n_hash_version: 2
 ---
 
@@ -16,7 +16,7 @@ i18n_hash_version: 2
 
 **处理方式：** 异步（返回 202，通过 SSE 轮询 `/api/v1/jobs/{jobId}/progress` 获取状态）
 
-**模型包：** `face-detection`（200-300 MB）- 仅 `face` 模式需要
+**模型包：** `face-detection`（30-60 MB）- 仅 `face` 模式需要
 
 ## 参数 {#parameters}
 
@@ -32,7 +32,7 @@ i18n_hash_version: 2
 | sensitivity | number | 否 | `0.5` | 人脸检测灵敏度（0-1） |
 | threshold | integer | 否 | `30` | 修剪模式下的背景检测阈值（0-255） |
 | padToSquare | boolean | 否 | `false` | 将修剪后的结果填充为正方形 |
-| padColor | string | 否 | `"#ffffff"` | 填充用的背景颜色 |
+| padColor | string | 否 | `"#ffffff"` | 填充用的背景颜色 (`#rrggbb`) |
 | targetSize | integer | 否 | - | 填充输出的目标尺寸（像素） |
 | quality | integer | 否 | - | 输出质量（1-100） |
 
@@ -90,8 +90,8 @@ data: {"phase":"processing","percent":50}
 
 ## 说明 {#notes}
 
-- 该工具使用带 `executionHint: "long"` 的 `createToolRoute` 工厂，因此返回 202 并附带 SSE 进度。
-- 人脸模式需要 `face-detection` 模型包（200-300 MB）。
+- 该工具使用带 `createToolRoute` 的 `executionHint: "long"` 工厂，因此返回 202 并附带 SSE 进度。
+- 人脸模式需要 `face-detection` 模型包（30-60 MB）。
 - 主体模式和修剪模式无需任何 AI 模型包即可工作。
 - `facePreset` 决定裁剪对检测到的人脸取景的紧密程度：`closeup` 最紧凑，`half-body` 最宽松。
 - 如果未指定宽度/高度，则默认为 1080x1080。

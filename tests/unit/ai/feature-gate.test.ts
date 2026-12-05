@@ -450,7 +450,7 @@ describe("per-bundle CPU memory floor (issue #1162)", () => {
     );
     const aiDocs = readFileSync(join(process.cwd(), "apps/docs/api/ai.md"), "utf-8");
 
-    expect(deployment).toMatch(/\| Bundle \| Disk Size \| CPU Memory Floor \|/);
+    expect(deployment).toMatch(/\| Bundle \| Download Size \| CPU Memory Floor \|/);
     expect(lowResource).toContain("2 GB of host RAM (0.5 GB free)");
     expect(aiDocs).toMatch(/\| Bundle \| Size \| CPU memory floor \|/i);
   });

@@ -1,8 +1,8 @@
 ---
 description: "Recorte sensible al sujeto, a las caras y a la entropía que encuadra las imágenes de forma inteligente con Sharp y detección de caras por IA."
-i18n_source_hash: 0ed18f86d4b6
-i18n_provenance: human
-i18n_output_hash: 6d26f4e668b5
+i18n_source_hash: 7982e2c0ccf6
+i18n_provenance: machine
+i18n_output_hash: 43b313fd736c
 i18n_hash_version: 2
 ---
 
@@ -16,7 +16,7 @@ Recorte inteligente sensible al sujeto, a las caras o basado en el recorte de bo
 
 **Procesamiento:** Asíncrono (devuelve 202, sondea `/api/v1/jobs/{jobId}/progress` para conocer el estado mediante SSE)
 
-**Paquete de modelos:** `face-detection` (200-300 MB): necesario solo para el modo `face`
+**Paquete de modelos:** `face-detection` (30-60 MB): necesario solo para el modo `face`
 
 ## Parámetros {#parameters}
 
@@ -32,7 +32,7 @@ Recorte inteligente sensible al sujeto, a las caras o basado en el recorte de bo
 | sensitivity | number | No | `0.5` | Sensibilidad de la detección de caras (0-1) |
 | threshold | integer | No | `30` | Umbral del modo de recorte de bordes para la detección del fondo (0-255) |
 | padToSquare | boolean | No | `false` | Rellena el resultado recortado hasta formar un cuadrado |
-| padColor | string | No | `"#ffffff"` | Color de fondo para el relleno |
+| padColor | string | No | `"#ffffff"` | Color de fondo para el relleno (`#rrggbb`) |
 | targetSize | integer | No | - | Tamaño objetivo de la salida rellenada (píxeles) |
 | quality | integer | No | - | Calidad de salida (1-100) |
 
@@ -91,7 +91,7 @@ Elimina los bordes/fondos uniformes de la imagen. De forma opcional, rellena el 
 ## Notas {#notes}
 
 - Esta herramienta usa la fábrica `createToolRoute` con `executionHint: "long"`, por lo que devuelve 202 con progreso por SSE.
-- El modo de caras requiere el paquete de modelos `face-detection` (200-300 MB).
+- El modo de caras requiere el paquete de modelos `face-detection` (30-60 MB).
 - Los modos de sujeto y recorte de bordes funcionan sin ningún paquete de modelos de IA.
 - El `facePreset` determina la precisión con que el recorte encuadra las caras detectadas: `closeup` es el más ajustado, `half-body` es el más amplio.
 - Si no se especifica ancho/alto, el valor predeterminado es 1080x1080.

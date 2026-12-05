@@ -1,8 +1,8 @@
 ---
 description: "Motiv-, ansikts- och entropimedveten beskärning som ramar in bilder intelligent med hjälp av Sharp och AI-ansiktsdetektering."
-i18n_source_hash: 0ed18f86d4b6
-i18n_provenance: human
-i18n_output_hash: 9b74104ecb0c
+i18n_source_hash: 7982e2c0ccf6
+i18n_provenance: machine
+i18n_output_hash: 99d29c55e137
 i18n_hash_version: 2
 ---
 
@@ -16,7 +16,7 @@ Smart motiv-, ansikts- eller trimningsbaserad beskärning. Använder Sharps stra
 
 **Processing:** Asynkron (returnerar 202, avfråga `/api/v1/jobs/{jobId}/progress` för status via SSE)
 
-**Model bundle:** `face-detection` (200-300 MB) - krävs endast för läget `face`
+**Model bundle:** `face-detection` (30-60 MB) - krävs endast för läget `face`
 
 ## Parameters {#parameters}
 
@@ -32,7 +32,7 @@ Smart motiv-, ansikts- eller trimningsbaserad beskärning. Använder Sharps stra
 | sensitivity | number | No | `0.5` | Känslighet för ansiktsdetektering (0-1) |
 | threshold | integer | No | `30` | Tröskel för trimningsläge vid bakgrundsdetektering (0-255) |
 | padToSquare | boolean | No | `false` | Fyll ut det trimmade resultatet till en kvadrat |
-| padColor | string | No | `"#ffffff"` | Bakgrundsfärg för utfyllnad |
+| padColor | string | No | `"#ffffff"` | Bakgrundsfärg för utfyllnad (`#rrggbb`) |
 | targetSize | integer | No | - | Målstorlek för utfylld utdata (pixlar) |
 | quality | integer | No | - | Utdatakvalitet (1-100) |
 
@@ -91,7 +91,7 @@ Tar bort enhetliga ramar/bakgrund från bilden. Fyller valfritt ut resultatet ti
 ## Notes {#notes}
 
 - Detta verktyg använder fabriken `createToolRoute` med `executionHint: "long"`, så det returnerar 202 med SSE-förlopp.
-- Ansiktsläge kräver modellpaketet `face-detection` (200-300 MB).
+- Ansiktsläge kräver modellpaketet `face-detection` (30-60 MB).
 - Motiv- och trimningslägen fungerar utan något AI-modellpaket.
 - `facePreset` avgör hur tätt beskärningen ramar in detekterade ansikten: `closeup` är den tätaste, `half-body` är den vidaste.
 - Om ingen bredd/höjd anges är standardvärdet 1080x1080.
