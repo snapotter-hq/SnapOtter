@@ -464,20 +464,50 @@ describe("embedded-lib.sh per-install database secrets", () => {
   });
 });
 
-describe("embedded-lib.sh exec_without_db_urls", () => {
-  it("starts the command without the variables that carry the passwords", () => {
-    const r = runLib("exec_without_db_urls env", {
-      DATABASE_URL: "postgres://snapotter_app:a@127.0.0.1:5432/snapotter",
-      DATABASE_MIGRATION_URL: "postgres://snapotter:b@127.0.0.1:5432/snapotter",
-      REDIS_URL: "redis://:c@127.0.0.1:6379",
-      REDISCLI_AUTH: "c",
-      EMBEDDED_REDIS_PORT: "16379",
+describe("embedded-lib.sh exec_with_server_env", () => {
+  // Everything here is either an app secret, a credential-carrying URL, or a
+  // tuning value the shell reads before the exec. None may reach the server.
+  const nonServerEnv = {
+    DATABASE_URL: "postgres://snapotter_app:a@127.0.0.1:5432/snapotter",
+    DATABASE_MIGRATION_URL: "postgres://snapotter:b@127.0.0.1:5432/snapotter",
+    REDIS_URL: "redis://:c@127.0.0.1:6379",
+    REDISCLI_AUTH: "c",
+    COOKIE_SECRET: "canary-cookie-secret",
+    S3_SECRET_ACCESS_KEY: "canary-s3-secret",
+    OIDC_CLIENT_SECRET: "canary-oidc-secret",
+    DATA_ENCRYPTION_KEY: "canary-data-encryption-key",
+    EMBEDDED_REDIS_PORT: "16379",
+    REDIS_MAXMEMORY: "256mb",
+  };
+
+  it("starts the command with only PATH when LANG and TZ are unset", () => {
+    const r = runLib("exec_with_server_env env", nonServerEnv);
+    expect(r.status).toBe(0);
+    expect(
+      r.stdout
+        .split("\n")
+        .map((line) => line.split("=")[0])
+        .sort(),
+    ).toEqual(["PATH"]);
+    expect(r.stdout).not.toMatch(/canary|COOKIE_SECRET|DATA_ENCRYPTION_KEY|REDISCLI_AUTH/);
+  });
+
+  it("keeps LANG and TZ when the container sets them", () => {
+    const r = runLib("exec_with_server_env env", {
+      ...nonServerEnv,
+      LANG: "C.UTF-8",
+      TZ: "UTC",
     });
     expect(r.status).toBe(0);
-    expect(r.stdout).not.toMatch(
-      /^(DATABASE_URL|DATABASE_MIGRATION_URL|REDIS_URL|REDISCLI_AUTH)=/m,
-    );
-    expect(r.stdout).toMatch(/^EMBEDDED_REDIS_PORT=16379$/m);
+    const lines = r.stdout.split("\n");
+    expect(lines).toContain("LANG=C.UTF-8");
+    expect(lines).toContain("TZ=UTC");
+    expect(
+      lines
+        .filter((line) => /^[A-Z_]+=/.test(line))
+        .map((line) => line.split("=")[0])
+        .sort(),
+    ).toEqual(["LANG", "PATH", "TZ"]);
   });
 });
 

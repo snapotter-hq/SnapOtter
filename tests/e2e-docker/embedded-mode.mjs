@@ -747,6 +747,131 @@ async function main() {
   }
   cleanup();
 
+  // 12. The embedded database servers must not inherit the app's environment.
+  //     Before the allowlist, the postmaster started with every app secret in
+  //     /proc/<pid>/environ, readable by any account with the postgres UID (the
+  //     image's 100 is a host account too). Start with canary secrets, one
+  //     direct and one through a *_FILE mount, then read the postmaster's
+  //     environ as the postgres user: no canary, and only PATH/LANG/TZ. The app
+  //     must still see all of them, or the test could pass by emptying
+  //     everything. Redis runs through the same helper but rewrites its environ
+  //     for its process title, so it gets the functional check instead.
+  console.log("\n[12] embedded servers do not inherit app secrets");
+  cleanup();
+  createVolume();
+  const OIDC_CANARY = "canary-oidc-secret";
+  const S3_CANARY = "canary-s3-secret";
+  const COOKIE_CANARY = "canary-cookie-secret-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+  const CANARY_RE = /canary/i;
+  // Seed the *_FILE secret inside the container's volume rather than bind
+  // mounting a host file, so the test runs the same on Docker Desktop hosts.
+  docker([
+    "run",
+    "--rm",
+    "-v",
+    `${VOL}:/data`,
+    "alpine:3.20",
+    "sh",
+    "-c",
+    `printf %s '${S3_CANARY}' > /data/s3-secret`,
+  ]);
+  runEmbeddedContainer([
+    "-e",
+    `COOKIE_SECRET=${COOKIE_CANARY}`,
+    "-e",
+    `OIDC_CLIENT_SECRET=${OIDC_CANARY}`,
+    "-e",
+    "S3_SECRET_ACCESS_KEY_FILE=/data/s3-secret",
+    "-e",
+    "LANG=C.UTF-8",
+    "-e",
+    "TZ=UTC",
+  ]);
+  if (await waitHealthy(300000)) {
+    ok("container with canary secrets reached healthy");
+    const environAs = (user, pid) =>
+      quiet(["exec", "--user", user, NAME, "sh", "-c", `tr '\\0' '\\n' < /proc/${pid}/environ`]);
+    const envNames = (text) =>
+      text
+        .split("\n")
+        .filter(Boolean)
+        .map((line) => line.slice(0, line.indexOf("=")))
+        .sort();
+    const pgPid = quiet([
+      "exec",
+      NAME,
+      "sh",
+      "-c",
+      "ps -eo pid=,comm=,args= | awk '$2 == \"postgres\" && /-D/ {print $1; exit}'",
+    ]).trim();
+    const rdPid = quiet([
+      "exec",
+      NAME,
+      "sh",
+      "-c",
+      "ps -eo pid=,comm=,args= | awk '$2 == \"redis-server\" {print $1; exit}'",
+    ]).trim();
+    const appPid = quiet([
+      "exec",
+      NAME,
+      "sh",
+      "-c",
+      "ps -eo pid=,comm=,args= | awk '$2 == \"node\" && /src\\/index.ts/ {print $1; exit}'",
+    ]).trim();
+    const pgEnv = pgPid ? environAs("postgres", pgPid) : "";
+    const appEnv = appPid ? environAs("snapotter", appPid) : "";
+    pgPid && rdPid && appPid
+      ? ok("found the postmaster, redis-server and app processes")
+      : bad(
+          `could not find every process (pg=${pgPid || "none"}, redis=${rdPid || "none"}, app=${appPid || "none"})`,
+        );
+    // The reader the issue is about: the postgres account itself.
+    !CANARY_RE.test(pgEnv)
+      ? ok("the postmaster's environment holds no app secret")
+      : bad(`the postmaster's environment leaks a canary:\n${pgEnv}`);
+    // Pin the allowlist. Anything added later has to update this line.
+    // Redis is not checked this way: it reuses its environ memory for its
+    // process title, so /proc/<pid>/environ reads back empty. The same helper
+    // runs it, and redis-cli PING below proves it still boots.
+    JSON.stringify(envNames(pgEnv)) === JSON.stringify(["LANG", "PATH", "TZ"])
+      ? ok("the postmaster's environment is exactly PATH, LANG and TZ")
+      : bad(`unexpected postmaster environment names: ${envNames(pgEnv).join(", ")}`);
+    // The app keeps the full environment, including the resolved *_FILE secret.
+    appEnv.includes(`COOKIE_SECRET=${COOKIE_CANARY}`) &&
+    appEnv.includes(`OIDC_CLIENT_SECRET=${OIDC_CANARY}`) &&
+    appEnv.includes(`S3_SECRET_ACCESS_KEY=${S3_CANARY}`)
+      ? ok("the app still sees every secret, the *_FILE one included")
+      : bad("the app lost a secret its own environment should carry");
+    // And both databases still serve the app.
+    spawnSync(
+      "docker",
+      [
+        "exec",
+        "-e",
+        "PGPASSWORD=snapotter_app",
+        NAME,
+        "psql",
+        "-h",
+        "127.0.0.1",
+        "-U",
+        "snapotter_app",
+        "-d",
+        "snapotter",
+        "-c",
+        "select 1",
+      ],
+      { encoding: "utf-8" },
+    ).status === 0
+      ? ok("Postgres answers a query under the allowlist")
+      : bad("Postgres stopped answering under the allowlist");
+    quiet(["exec", NAME, "redis-cli", "ping"]).trim() === "PONG"
+      ? ok("Redis answers PING under the allowlist")
+      : bad("Redis stopped answering under the allowlist");
+  } else {
+    bad(`canary container never became healthy:\n${dockerLogs(NAME).slice(-3000)}`);
+  }
+  cleanup();
+
   console.log(`\n${failures === 0 ? "ALL PASSED" : `${failures} FAILED`}`);
   return failures === 0 ? 0 : 1;
 }
