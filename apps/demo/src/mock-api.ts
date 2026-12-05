@@ -1,4 +1,4 @@
-import type { Permission } from "@snapotter/shared";
+import { FEATURE_BUNDLES, type FeatureBundleState, type Permission } from "@snapotter/shared";
 import packageJson from "../../../package.json";
 
 const DEMO_APP_VERSION = packageJson.version;
@@ -23,69 +23,11 @@ const PERMISSIONS: readonly Permission[] = [
   "security:manage",
 ];
 
-const FEATURE_BUNDLES = [
-  {
-    id: "background-removal",
-    name: "Background Removal",
-    description: "Remove image backgrounds with AI",
-    status: "installed",
-    installedVersion: "1.0.0",
-    estimatedSize: "4-5 GB",
-    enablesTools: ["remove-background", "passport-photo", "transparency-fixer"],
-    progress: null,
-    error: null,
-  },
-  {
-    id: "face-detection",
-    name: "Face Detection",
-    description: "Detect and blur faces, fix red-eye, smart crop",
-    status: "installed",
-    installedVersion: "1.0.0",
-    estimatedSize: "200-300 MB",
-    enablesTools: ["blur-faces", "red-eye-removal", "smart-crop"],
-    progress: null,
-    error: null,
-  },
-  {
-    id: "object-eraser-colorize",
-    name: "Object Eraser & Colorize",
-    description: "Erase objects from photos and colorize B&W images",
-    status: "installed",
-    installedVersion: "1.0.0",
-    estimatedSize: "1-2 GB",
-    enablesTools: ["erase-object", "colorize", "ai-canvas-expand"],
-    progress: null,
-    error: null,
-  },
-  {
-    id: "upscale-enhance",
-    name: "Upscale & Enhance",
-    description: "AI upscaling, face enhancement, and noise removal",
-    status: "installed",
-    installedVersion: "1.0.0",
-    estimatedSize: "4-5 GB",
-    enablesTools: ["upscale", "enhance-faces", "noise-removal"],
-    progress: null,
-    error: null,
-  },
-  {
-    id: "photo-restoration",
-    name: "Photo Restoration",
-    description: "Restore old or damaged photos",
-    status: "installed",
-    installedVersion: "1.0.0",
-    estimatedSize: "800 MB - 1 GB",
-    enablesTools: ["restore-photo"],
-    progress: null,
-    error: null,
-  },
-  {
-    id: "ocr",
-    name: "OCR",
-    description: "Extract text from images and PDFs",
-    status: "installed",
-    installedVersion: "1.0.0",
-    estimatedSize: "215-241 MiB",
+/* Demo-only install state. Names, descriptions, sizes, and enabled tools come
+   from the shared catalogue so the demo can't drift from a real install; only
+   the fake install status and OCR's runtime fields are overridden here. */
+const DEMO_BUNDLE_OVERRIDES: Readonly<Record<string, Partial<FeatureBundleState>>> = {
+  ocr: {
     downloadBytes: 252_146_577,
     installedBytes: 519_457_701,
     compatibility: "compatible",
@@ -93,11 +35,21 @@ const FEATURE_BUNDLES = [
     missingDownloadBytes: 0,
     healthyGeneration: "1.0.0-demo",
     availableQualities: ["fast", "balanced", "best"],
-    enablesTools: ["ocr", "ocr-pdf"],
-    progress: null,
-    error: null,
   },
-];
+};
+
+const DEMO_FEATURE_BUNDLES: FeatureBundleState[] = Object.values(FEATURE_BUNDLES).map((bundle) => ({
+  id: bundle.id,
+  name: bundle.name,
+  description: bundle.description,
+  status: "installed",
+  installedVersion: "1.0.0",
+  estimatedSize: bundle.estimatedSize,
+  enablesTools: bundle.enablesTools,
+  progress: null,
+  error: null,
+  ...DEMO_BUNDLE_OVERRIDES[bundle.id],
+}));
 
 /* ────────────────────── helpers ────────────────────── */
 
@@ -1196,7 +1148,7 @@ export function matchDemoRoute(url: string, method: string, body?: unknown): Res
   /* ---- features / usage ---- */
 
   if (path === "/api/v1/features" && method === "GET") {
-    return json({ bundles: FEATURE_BUNDLES });
+    return json({ bundles: DEMO_FEATURE_BUNDLES });
   }
 
   if (path === "/api/v1/admin/features/disk-usage" && method === "GET") {
