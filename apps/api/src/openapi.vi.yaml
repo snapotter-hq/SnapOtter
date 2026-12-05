@@ -6986,7 +6986,8 @@ paths:
         - Files
       summary: Tạo bản xem trước ảnh
       description: Chuyển đổi bất kỳ ảnh nào (bao gồm HEIC/HEIF) sang bản xem trước WebP, thay đổi kích thước để vừa trong 1200x1200 pixel.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -27997,7 +27998,8 @@ paths:
         - Files
       summary: Tạo bản xem trước tải lên
       description: Tạo bản xem trước MP4 hoặc MP3 theo yêu cầu cho một tệp phương tiện đã tải lên.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:

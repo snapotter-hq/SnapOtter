@@ -6987,7 +6987,8 @@ paths:
         - Files
       summary: Görüntü önizlemesi oluştur
       description: Herhangi bir görüntüyü (HEIC/HEIF dahil) 1200x1200 piksel içine sığacak şekilde yeniden boyutlandırılmış bir WebP önizlemesine dönüştürün.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -27997,7 +27998,8 @@ paths:
         - Files
       summary: Yükleme önizlemesi oluştur
       description: Yüklenen bir medya dosyası için isteğe bağlı MP4 veya MP3 önizlemesi oluşturun.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:

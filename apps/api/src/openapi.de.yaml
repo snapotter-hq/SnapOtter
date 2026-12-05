@@ -6983,7 +6983,8 @@ paths:
         - Files
       summary: Bildvorschau erzeugen
       description: Jedes Bild (auch HEIC/HEIF) in eine WebP-Vorschau umwandeln, auf maximal 1200x1200 Pixel skaliert.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -27994,7 +27995,8 @@ paths:
         - Files
       summary: Upload-Vorschau erzeugen
       description: Eine On-Demand-MP4- oder MP3-Vorschau für eine hochgeladene Mediendatei erzeugen.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:

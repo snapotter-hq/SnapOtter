@@ -6886,7 +6886,8 @@ paths:
       tags: [Files]
       summary: Generate image preview
       description: Convert any image (including HEIC/HEIF) to a WebP preview, resized to fit within 1200x1200 pixels.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -27558,7 +27559,8 @@ paths:
       tags: [Files]
       summary: Generate upload preview
       description: Generate an on-demand MP4 or MP3 preview for an uploaded media file.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:

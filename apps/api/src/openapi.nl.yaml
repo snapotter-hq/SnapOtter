@@ -6956,7 +6956,8 @@ paths:
         - Files
       summary: Afbeeldingspreview genereren
       description: Converteer een willekeurige afbeelding (inclusief HEIC/HEIF) naar een WebP-preview, geschaald om binnen 1200x1200 pixels te passen.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -27928,7 +27929,8 @@ paths:
         - Files
       summary: Uploadpreview genereren
       description: Genereer op aanvraag een MP4- of MP3-preview voor een geupload mediabestand.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:

@@ -6987,7 +6987,8 @@ paths:
         - Files
       summary: Générer un aperçu d'image
       description: Convertit toute image (y compris HEIC/HEIF) en aperçu WebP, redimensionné pour tenir dans 1200x1200 pixels.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -27974,7 +27975,8 @@ paths:
         - Files
       summary: Générer un aperçu d'upload
       description: Génère à la demande un aperçu MP4 ou MP3 pour un fichier média uploadé.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:

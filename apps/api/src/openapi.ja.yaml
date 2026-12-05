@@ -6956,7 +6956,8 @@ paths:
         - Files
       summary: 画像プレビューの生成
       description: 任意の画像（HEIC/HEIF を含む）を WebP プレビューに変換し、1200x1200 ピクセル以内に収まるようリサイズします。
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -27929,7 +27930,8 @@ paths:
         - Files
       summary: アップロードプレビューの生成
       description: アップロードされたメディアファイルについて、オンデマンドで MP4 または MP3 のプレビューを生成します。
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:

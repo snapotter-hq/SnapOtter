@@ -6987,7 +6987,8 @@ paths:
         - Files
       summary: Згенерувати попередній перегляд зображення
       description: Конвертувати будь-яке зображення (зокрема HEIC/HEIF) у попередній перегляд WebP, зменшений до розмірів у межах 1200x1200 пікселів.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -27998,7 +27999,8 @@ paths:
         - Files
       summary: Згенерувати попередній перегляд завантаження
       description: Згенерувати на вимогу попередній перегляд MP4 або MP3 для завантаженого медіафайлу.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
