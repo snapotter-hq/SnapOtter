@@ -12556,11 +12556,20 @@
       {
         "key": "pretty",
         "values": [true, false, null]
+      },
+      {
+        "key": "typed",
+        "values": [true, false, null]
       }
     ],
     "invalidProbes": [
       {
         "key": "pretty",
+        "value": "yes-please",
+        "why": "wrong type"
+      },
+      {
+        "key": "typed",
         "value": "yes-please",
         "why": "wrong type"
       }
