@@ -7,7 +7,10 @@ import { describe, expect, it } from "vitest";
 const root = join(__dirname, "../../..");
 const spec = load(readFileSync(join(root, "apps/api/src/openapi.yaml"), "utf8")) as {
   info: { version: string };
-  paths: Record<string, Record<string, Record<string, unknown>>>;
+  paths: Record<
+    string,
+    Record<string, { security?: Array<Record<string, string[]>> } & Record<string, unknown>>
+  >;
   components: {
     schemas: Record<string, { required?: string[]; properties?: Record<string, unknown> }>;
   };
@@ -34,6 +37,14 @@ const operations = Object.entries(spec.paths).flatMap(([path, item]) =>
 describe("openapi.yaml contract", () => {
   it("reports an API-major version, not the app version", () => {
     expect(spec.info.version).toMatch(/^[1-9]\d*\.0\.0$/);
+  });
+
+  it("documents bearer auth on the preview routes the code gates", () => {
+    // Both POST handlers call requirePermission("tools:use"), so a missing
+    // security entry would tell clients they are public (#4356).
+    for (const path of ["/api/v1/preview", "/api/v1/preview/generate"]) {
+      expect(spec.paths[path]?.post?.security, path).toEqual([{ bearerAuth: [] }]);
+    }
   });
 
   it("declares security on every operation instead of inheriting the global one", () => {

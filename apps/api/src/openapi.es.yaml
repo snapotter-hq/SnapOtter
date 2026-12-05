@@ -6987,7 +6987,8 @@ paths:
         - Files
       summary: Generar vista previa de imagen
       description: Convierte cualquier imagen (incluidas HEIC/HEIF) a una vista previa WebP, redimensionada para caber en 1200x1200 píxeles.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -28000,7 +28001,8 @@ paths:
         - Files
       summary: Generar vista previa de subida
       description: Genera una vista previa MP4 o MP3 bajo demanda para un archivo multimedia subido.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:

@@ -6987,7 +6987,8 @@ paths:
         - Files
       summary: Wygeneruj podgląd obrazu
       description: Konwertuj dowolny obraz (w tym HEIC/HEIF) na podgląd WebP, zmniejszony tak, aby zmieścił się w 1200x1200 pikseli.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -27998,7 +27999,8 @@ paths:
         - Files
       summary: Wygeneruj podgląd przesłanego pliku
       description: Wygeneruj na żądanie podgląd MP4 lub MP3 dla przesłanego pliku multimedialnego.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:

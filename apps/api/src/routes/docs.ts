@@ -3,6 +3,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import scalarPlugin, { type FastifyApiReferenceOptions } from "@scalar/fastify-api-reference";
 import {
+  APP_VERSION,
   loadTranslations,
   SECTIONS,
   SUPPORTED_LOCALES,
@@ -18,6 +19,20 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 
 // Every openapi*.yaml opens with this server block (see tests/unit/api/base-path.test.ts).
 const ROOT_SERVER_ENTRY = "\nservers:\n  - url: /\n";
+
+// The committed specs keep an API-major `info.version`
+// (config/release-version-policy.json). Clients of the served document expect
+// the running app's version, so rewrite that one line on the way out. A text
+// edit keeps the rest of the file byte-stable for strict YAML parsers.
+const INFO_VERSION_ENTRY = /^(info:\n {2}title: [^\n]*\n {2}version: )[^\n]*$/m;
+
+/** Replace the spec's API-major version with the running app version (#4356). */
+export function withAppVersion(content: string, file: string): string {
+  if (!INFO_VERSION_ENTRY.test(content)) {
+    throw new Error(`${file} has no info.version entry to pin to APP_VERSION`);
+  }
+  return content.replace(INFO_VERSION_ENTRY, `$1${APP_VERSION}`);
+}
 
 function localizedDocsRateLimit() {
   return {
@@ -268,7 +283,9 @@ export async function docsRoutes(app: FastifyInstance): Promise<void> {
     }
     return content.replace(ROOT_SERVER_ENTRY, `\nservers:\n  - url: ${env.BASE_PATH}\n`);
   };
-  const specContent = withBasePath(readFileSync(specPath, "utf-8"), specPath);
+  const serveSpec = (content: string, file: string) =>
+    withAppVersion(withBasePath(content, file), file);
+  const specContent = serveSpec(readFileSync(specPath, "utf-8"), specPath);
   const spec = yaml.load(specContent) as OpenAPISpec;
   const specDir = dirname(specPath); // apps/api/src
   // Localized specs are read per request; check them once here so a missing
@@ -302,10 +319,10 @@ export async function docsRoutes(app: FastifyInstance): Promise<void> {
     async (request, reply) => {
       const file = resolveSpecFile(specDir, request.query.lang);
       // English default is the spec prepared at startup, byte-identical to the file
-      // apart from the servers url under a BASE_PATH, which preserves the ASCII-only
-      // guarantee; localized files are UTF-8 and only served with ?lang.
-      const body =
-        file === specPath ? specContent : withBasePath(readFileSync(file, "utf-8"), file);
+      // apart from the servers url under a BASE_PATH and the app version, which
+      // preserves the ASCII-only guarantee; localized files are UTF-8 and only
+      // served with ?lang.
+      const body = file === specPath ? specContent : serveSpec(readFileSync(file, "utf-8"), file);
       return reply.type("text/yaml; charset=utf-8").send(body);
     },
   );

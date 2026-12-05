@@ -6988,7 +6988,8 @@ paths:
         - Files
       summary: Создание предпросмотра изображения
       description: Конвертация любого изображения (включая HEIC/HEIF) в предпросмотр WebP, уменьшенный до размещения в пределах 1200x1200 пикселей.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -28000,7 +28001,8 @@ paths:
         - Files
       summary: Создать предпросмотр загрузки
       description: Создание по требованию предпросмотра MP4 или MP3 для загруженного медиафайла.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:

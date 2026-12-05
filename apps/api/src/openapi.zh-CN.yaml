@@ -6955,7 +6955,8 @@ paths:
         - Files
       summary: 生成图像预览
       description: 将任意图像（包括 HEIC/HEIF）转换为 WebP 预览，缩放至适应 1200x1200 像素以内。
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -27925,7 +27926,8 @@ paths:
         - Files
       summary: 生成上传预览
       description: 为已上传的媒体文件按需生成 MP4 或 MP3 预览。
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:

@@ -6987,7 +6987,8 @@ paths:
         - Files
       summary: Genera anteprima immagine
       description: Converti qualsiasi immagine (incluso HEIC/HEIF) in un'anteprima WebP, ridimensionata per rientrare in 1200x1200 pixel.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -27998,7 +27999,8 @@ paths:
         - Files
       summary: Genera anteprima caricamento
       description: Genera un'anteprima MP4 o MP3 su richiesta per un file multimediale caricato.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:

@@ -6987,7 +6987,8 @@ paths:
         - Files
       summary: Generera bildförhandsvisning
       description: Konvertera valfri bild (inklusive HEIC/HEIF) till en WebP-förhandsvisning, storleksändrad för att rymmas inom 1200x1200 pixlar.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -27993,7 +27994,8 @@ paths:
         - Files
       summary: Generera uppladdningsförhandsvisning
       description: Generera en MP4- eller MP3-förhandsvisning på begäran för en uppladdad mediefil.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:

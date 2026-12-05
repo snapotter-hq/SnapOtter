@@ -6987,7 +6987,8 @@ paths:
         - Files
       summary: Buat preview image
       description: Konversi image apa pun (termasuk HEIC/HEIF) menjadi preview WebP, diubah ukurannya agar muat dalam 1200x1200 piksel.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -27998,7 +27999,8 @@ paths:
         - Files
       summary: Buat preview unggahan
       description: Buat preview MP4 atau MP3 sesuai permintaan untuk file media yang diunggah.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:

@@ -6955,7 +6955,8 @@ paths:
         - Files
       summary: สร้างพรีวิวภาพ
       description: แปลงภาพใดๆ (รวมถึง HEIC/HEIF) เป็นพรีวิว WebP ปรับขนาดให้พอดีภายใน 1200x1200 พิกเซล
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -27927,7 +27928,8 @@ paths:
         - Files
       summary: สร้างพรีวิวไฟล์ที่อัปโหลด
       description: สร้างพรีวิว MP4 หรือ MP3 แบบตามต้องการสำหรับไฟล์สื่อที่อัปโหลด
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:

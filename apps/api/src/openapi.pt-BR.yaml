@@ -6987,7 +6987,8 @@ paths:
         - Files
       summary: Gerar preview de imagem
       description: Converte qualquer imagem (inclusive HEIC/HEIF) em um preview WebP, redimensionado para caber em 1200x1200 pixels.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -27998,7 +27999,8 @@ paths:
         - Files
       summary: Gerar preview de upload
       description: Gera um preview MP4 ou MP3 sob demanda para um arquivo de mídia enviado.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:

@@ -6986,7 +6986,8 @@ paths:
         - Files
       summary: إنشاء معاينة صورة
       description: تحويل أي صورة (بما في ذلك HEIC/HEIF) إلى معاينة WebP، مع تغيير الحجم لتناسب ضمن 1200x1200 بكسل.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -28000,7 +28001,8 @@ paths:
         - Files
       summary: إنشاء معاينة التحميل
       description: إنشاء معاينة MP4 أو MP3 عند الطلب لملف وسائط محمّل.
-      security: []
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
