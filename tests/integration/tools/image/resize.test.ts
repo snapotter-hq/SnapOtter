@@ -8,7 +8,8 @@
 
 import { crc32, deflateSync } from "node:zlib";
 import sharp from "sharp";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { env } from "../../../../apps/api/src/config.js";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
 import {
   buildTestApp,
@@ -72,6 +73,30 @@ async function resizeAndMeta(
 
   return sharp(dlRes.rawPayload).metadata();
 }
+
+/** Helper: POST settings to resize and return the raw response. */
+async function postResize(settings: Record<string, unknown>, file = PNG) {
+  const { body, contentType } = createMultipartPayload([
+    { name: "file", filename: "test.png", contentType: "image/png", content: file },
+    { name: "settings", content: JSON.stringify(settings) },
+  ]);
+
+  return app.inject({
+    method: "POST",
+    url: "/api/v1/tools/image/resize",
+    headers: {
+      authorization: `Bearer ${adminToken}`,
+      "content-type": contentType,
+    },
+    body,
+  });
+}
+
+const originalResizePixelCap = env.MAX_RESIZE_OUTPUT_PIXELS;
+
+afterEach(() => {
+  env.MAX_RESIZE_OUTPUT_PIXELS = originalResizePixelCap;
+});
 
 describe("Resize", () => {
   // ── Processing with dimension verification ───────────────────────
@@ -380,5 +405,33 @@ describe("Resize", () => {
     expect(JSON.parse(res.body).error).toBe(
       "Invalid image: Image exceeds maximum size: 289.0MP (limit: 100MP)",
     );
+  });
+
+  // #4403: the 67 MP output cap follows MAX_RESIZE_OUTPUT_PIXELS, so an
+  // operator can raise it. These requests stay small by lowering the cap.
+  it("refuses an output over a lowered MAX_RESIZE_OUTPUT_PIXELS and names it", async () => {
+    env.MAX_RESIZE_OUTPUT_PIXELS = 10_000;
+
+    const res = await postResize({ width: 200, height: 200, fit: "fill" });
+
+    expect(res.statusCode).toBe(400);
+    expect(JSON.parse(res.body).error).toMatch(/10000 total pixels/);
+  });
+
+  it("treats MAX_RESIZE_OUTPUT_PIXELS=0 as no pixel limit", async () => {
+    env.MAX_RESIZE_OUTPUT_PIXELS = 0;
+
+    const res = await postResize({ width: 200, height: 200, fit: "fill" });
+
+    expect(res.statusCode).toBe(200);
+  });
+
+  it("accepts an output over the default cap when MAX_RESIZE_OUTPUT_PIXELS is raised", async () => {
+    // 40,000 pixels, just over the 10,000 cap set above and under a raised one.
+    env.MAX_RESIZE_OUTPUT_PIXELS = 10_000;
+    expect((await postResize({ width: 200, height: 200, fit: "fill" })).statusCode).toBe(400);
+
+    env.MAX_RESIZE_OUTPUT_PIXELS = 50_000;
+    expect((await postResize({ width: 200, height: 200, fit: "fill" })).statusCode).toBe(200);
   });
 });

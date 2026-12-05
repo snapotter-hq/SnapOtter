@@ -125,11 +125,13 @@ export async function resize(image: Sharp, options: ResizeOptions): Promise<Shar
       { code: "RESULT_TOO_LARGE" },
     );
   }
-  if (target.width * target.height > MAX_RESIZE_OUTPUT_PIXELS) {
-    throw new ToolInputError(
-      `Resize output must not exceed ${MAX_RESIZE_OUTPUT_PIXELS} total pixels`,
-      { code: "RESULT_TOO_LARGE" },
-    );
+  // The cap is an operator setting (MAX_RESIZE_OUTPUT_PIXELS); 0 lifts it while
+  // the per-side ceiling above still bounds one axis.
+  const maxOutputPixels = options.maxOutputPixels ?? MAX_RESIZE_OUTPUT_PIXELS;
+  if (maxOutputPixels > 0 && target.width * target.height > maxOutputPixels) {
+    throw new ToolInputError(`Resize output must not exceed ${maxOutputPixels} total pixels`, {
+      code: "RESULT_TOO_LARGE",
+    });
   }
 
   return image.resize({

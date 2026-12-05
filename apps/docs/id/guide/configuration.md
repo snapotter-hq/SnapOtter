@@ -1,8 +1,8 @@
 ---
 description: "Semua environment variable SnapOtter beserta nilai defaultnya. Atur auth, storage, model AI, analytics, dan lainnya."
-i18n_source_hash: 703543c551db
+i18n_source_hash: 6ea3c7f378b1
 i18n_provenance: machine
-i18n_output_hash: 0376fa45e9ef
+i18n_output_hash: f818e9b931fd
 i18n_hash_version: 2
 ---
 
@@ -119,6 +119,7 @@ Catatan telemetri: embedded mode mewarisi default analytics dari image seperti k
 | `MAX_PIPELINE_STEPS` | `20` | Jumlah langkah maksimum dalam sebuah pipeline. Atur ke 0 untuk tanpa batas. |
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Output terbesar yang boleh diminta satu langkah pipeline, sebagai lebar kali tinggi dalam piksel (defaultnya 8192 x 8192). Langkah yang pengaturannya meminta lebih besar ditolak sebelum pipeline berjalan. Atur ke 0 untuk tanpa batas. |
 | `MAX_CANVAS_PIXELS` | `0` (tanpa batas) | Ukuran canvas maksimum dalam piksel untuk gambar output. Atur ke 0 untuk tanpa batas. |
+| `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Output terbesar yang boleh dihasilkan alat Resize, sebagai lebar kali tinggi dalam piksel (defaultnya 8192 x 8192). Output yang lebih besar mendapat `400` yang menyebut batasnya. Atur ke 0 untuk tanpa batas piksel; batas 16383 per sisi tetap berlaku, jadi 0 berhenti di sekitar 268 MP. Menjalankan pipeline juga memeriksa `MAX_PIPELINE_STEP_PIXELS`, jadi naikkan keduanya saat sebuah langkah meminta lebih. |
 | `MAX_SVG_SIZE_MB` | `50` | SVG terbesar yang diterima sebelum disanitasi, dalam megabyte. `0` berperilaku berbeda di sini dibanding baris-baris di sekitarnya. Nilai itu menghapus batas ukuran pra-parse sepenuhnya, bukan menaikkannya, jadi biarkan yang satu ini tetap diatur. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Gambar tanda air terbesar yang diterima Watermark Image, dalam kilobyte. File yang lebih besar mendapat `400` yang menyebut ukurannya dan batasnya. Setel ke 0 untuk tanpa batas. |
 | `MAX_SPLIT_GRID` | `100` | Jumlah kolom atau baris terbesar yang diterima Image Split pada tiap sumbu. Kisi yang lebih besar mendapat `400` yang menyebut batasnya. Satu permintaan tetap dibatasi 400 ubin berapa pun nilainya. Setel ke 0 untuk tanpa batas sumbu. |

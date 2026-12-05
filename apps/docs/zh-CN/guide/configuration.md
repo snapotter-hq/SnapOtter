@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 的所有环境变量及其默认值。可配置认证、存储、AI 模型、分析等。"
-i18n_source_hash: 703543c551db
+i18n_source_hash: 6ea3c7f378b1
 i18n_provenance: machine
-i18n_output_hash: 9f9ace66b4a9
+i18n_output_hash: ff3390780b03
 i18n_hash_version: 2
 ---
 
@@ -119,6 +119,7 @@ i18n_hash_version: 2
 | `MAX_PIPELINE_STEPS` | `20` | 管道中的最大步骤数。设为 0 表示不设限制。 |
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | 流水线步骤可请求的最大输出，以宽乘高的像素数表示（默认为 8192 x 8192）。设置要求超出该值的步骤会在流水线运行前被拒绝。设为 0 表示不设上限。 |
 | `MAX_CANVAS_PIXELS` | `0`（无限制） | 输出图像的最大画布尺寸，单位为像素。设为 0 表示不设限制。 |
+| `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Resize 工具可输出的最大尺寸，以宽乘高的像素数表示（默认为 8192 x 8192）。更大的输出会收到标明上限的 `400`。设为 0 表示不限制像素数；单边 16383 的上限仍然生效，所以 0 最多只能到约 268 MP。运行流水线时还会检查 `MAX_PIPELINE_STEP_PIXELS`，因此当某个步骤要求更大尺寸时，请同时提高两者。 |
 | `MAX_SVG_SIZE_MB` | `50` | 清理之前接受的最大 SVG，单位为 MB。`0` 在这里的行为与周围各行不同。它会完全移除解析前的大小上限，而不是将其调高，所以请保持设置此项。 |
 | `MAX_LOGO_SIZE_KB` | `2048` | Watermark Image 接受的最大水印图片大小，单位为 KB。更大的文件会收到 `400`，其中说明文件大小和限制。设为 0 表示不限制。 |
 | `MAX_SPLIT_GRID` | `100` | Image Split 在每个轴上接受的最大列数或行数。更大的网格会收到 `400`，其中说明限制。无论此值如何，单个请求仍限制为 400 个图块。设为 0 表示不限制轴数。 |

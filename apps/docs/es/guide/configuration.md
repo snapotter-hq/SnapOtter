@@ -1,8 +1,8 @@
 ---
 description: "Todas las variables de entorno de SnapOtter con sus valores predeterminados. Configura autenticación, almacenamiento, modelos de IA, analítica y más."
-i18n_source_hash: 703543c551db
+i18n_source_hash: 6ea3c7f378b1
 i18n_provenance: machine
-i18n_output_hash: 30b4846025f3
+i18n_output_hash: 493a8e8805af
 i18n_hash_version: 2
 ---
 
@@ -119,6 +119,7 @@ Nota sobre telemetría: el modo embebido hereda el valor predeterminado de anal�
 | `MAX_PIPELINE_STEPS` | `20` | Número máximo de pasos en una canalización. Ponlo a 0 para que no haya límite. |
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Salida más grande que puede pedir un paso de canalización, como ancho por alto en píxeles (el valor predeterminado es 8192 x 8192). Un paso cuyos ajustes piden más se rechaza antes de que se ejecute la canalización. Ponlo a 0 para que no haya límite. |
 | `MAX_CANVAS_PIXELS` | `0` (sin límite) | Tamaño máximo del lienzo en píxeles para las imágenes de salida. Ponlo a 0 para que no haya límite. |
+| `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Salida más grande que puede producir la herramienta Resize, como ancho por alto en píxeles (el valor predeterminado es 8192 x 8192). Una salida mayor recibe un `400` que nombra el límite. Ponlo a 0 para que no haya límite de píxeles; el techo de 16383 por lado sigue aplicándose, así que 0 llega como máximo a unos 268 MP. Una ejecución de canalización también comprueba `MAX_PIPELINE_STEP_PIXELS`, así que sube ambos cuando un paso pida más. |
 | `MAX_SVG_SIZE_MB` | `50` | El SVG más grande que se acepta antes de sanearlo, en megabytes. Aquí `0` se comporta de forma distinta que en las filas de alrededor. Elimina por completo el límite de tamaño previo al análisis en lugar de subirlo, así que deja esta variable con un valor. |
 | `MAX_LOGO_SIZE_KB` | `2048` | La imagen de marca de agua más grande que acepta Watermark Image, en kilobytes. Un archivo mayor recibe un `400` que indica su tamaño y el límite. Ponlo en 0 para no tener límite. |
 | `MAX_SPLIT_GRID` | `100` | El mayor número de columnas o filas que acepta Image Split en cada eje. Una cuadrícula mayor recibe un `400` que indica el límite. Una solicitud sigue limitada a 400 teselas sea cual sea este valor. Ponlo en 0 para no limitar los ejes. |
