@@ -4,7 +4,7 @@ import {
   MAX_RESIZE_PERCENTAGE,
   SOCIAL_MEDIA_PRESETS,
 } from "@snapotter/shared";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { HintIcon } from "@/components/common/hint-icon";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
@@ -17,6 +17,7 @@ import {
   isResizePercentageWithinLimit,
 } from "@/lib/dimension-limits";
 import { format } from "@/lib/format";
+import { needsServerPreview } from "@/lib/image-preview";
 import { useFileStore } from "@/stores/file-store";
 
 type ResizeTab = "presets" | "custom" | "scale" | "content-aware";
@@ -34,7 +35,8 @@ export interface ResizeControlsProps {
 
 export function ResizeControls({ settings: initialSettings, onChange }: ResizeControlsProps) {
   const { t } = useTranslation();
-  const { currentEntry } = useFileStore();
+  const { currentEntry, entries } = useFileStore();
+  const originalSizeId = useId();
   const [tab, setTab] = useState<ResizeTab>("custom");
   const [selectedPreset, setSelectedPreset] = useState<string | null>(null);
   const [width, setWidth] = useState<string>("");
@@ -51,6 +53,37 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
   const [blurRadius, setBlurRadius] = useState(4);
   const [sobelThreshold, setSobelThreshold] = useState(2);
   const [squareMode, setSquareMode] = useState(false);
+
+  const { originalWidth, originalHeight } = currentEntry ?? {};
+  const storedWidth = originalWidth && originalWidth > 0 ? originalWidth : undefined;
+  const storedHeight = originalHeight && originalHeight > 0 ? originalHeight : undefined;
+  // Server previews can be scaled down, so only probe browser-native uploads.
+  const nativeImageUrl =
+    tab === "custom" &&
+    currentEntry &&
+    !needsServerPreview(currentEntry.file) &&
+    (storedWidth === undefined || storedHeight === undefined)
+      ? currentEntry.blobUrl
+      : null;
+  const [nativeSize, setNativeSize] = useState<{
+    url: string;
+    width: number;
+    height: number;
+  } | null>(null);
+  useEffect(() => {
+    if (!nativeImageUrl) return;
+    const image = new Image();
+    image.onload = () => {
+      const { naturalWidth, naturalHeight } = image;
+      if (naturalWidth > 0 && naturalHeight > 0) {
+        setNativeSize({ url: nativeImageUrl, width: naturalWidth, height: naturalHeight });
+      }
+    };
+    image.src = nativeImageUrl;
+    return () => {
+      image.onload = null;
+    };
+  }, [nativeImageUrl]);
 
   const initializedRef = useRef(false);
   useEffect(() => {
@@ -220,8 +253,35 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
   const percentageOverLimit =
     percentageValue !== undefined && !isResizePercentageWithinLimit(percentageValue);
 
+  const selectedNativeSize = nativeSize?.url === nativeImageUrl ? nativeSize : null;
+  const sourceWidth = storedWidth ?? selectedNativeSize?.width;
+  const sourceHeight = storedHeight ?? selectedNativeSize?.height;
+  // Reuse the crop canvas's existing original-dimensions label in every locale.
+  const originalSize =
+    tab === "custom" && sourceWidth !== undefined && sourceHeight !== undefined
+      ? format(t.toolSettings["crop-canvas"].originalSize, {
+          width: sourceWidth,
+          height: `${sourceHeight} px`,
+        })
+      : null;
+  const dimensionDescriptions =
+    [originalSize && originalSizeId, dimensionsOverLimit && "resize-dimension-error"]
+      .filter(Boolean)
+      .join(" ") || undefined;
+
   const dimensionInputs = (
     <div>
+      {originalSize && (
+        <p id={originalSizeId} className="mb-1 text-xs text-muted-foreground">
+          {entries.length > 1 && currentEntry && (
+            <>
+              <bdi className="break-all">{currentEntry.file.name}</bdi>
+              {": "}
+            </>
+          )}
+          {originalSize}
+        </p>
+      )}
       <div className="flex items-end gap-2">
         <div className="flex-1">
           <label htmlFor="resize-width" className="text-xs text-muted-foreground">
@@ -232,12 +292,16 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
             type="number"
             value={width}
             onChange={(e) => handleWidthChange(e.target.value)}
-            placeholder={t.toolSettings.resize.auto}
+            placeholder={
+              tab === "custom" && sourceWidth !== undefined
+                ? String(sourceWidth)
+                : t.toolSettings.resize.auto
+            }
             disabled={squareMode && contentAware}
             min={1}
             max={MAX_RESIZE_OUTPUT_DIMENSION}
             aria-invalid={widthOverLimit || undefined}
-            aria-describedby={dimensionsOverLimit ? "resize-dimension-error" : undefined}
+            aria-describedby={dimensionDescriptions}
             className="w-full mt-0.5 px-2 py-1.5 rounded border border-border bg-background text-sm text-foreground disabled:opacity-50"
           />
         </div>
@@ -250,12 +314,16 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
             type="number"
             value={height}
             onChange={(e) => handleHeightChange(e.target.value)}
-            placeholder={t.toolSettings.resize.auto}
+            placeholder={
+              tab === "custom" && sourceHeight !== undefined
+                ? String(sourceHeight)
+                : t.toolSettings.resize.auto
+            }
             disabled={squareMode && contentAware}
             min={1}
             max={MAX_RESIZE_OUTPUT_DIMENSION}
             aria-invalid={heightOverLimit || undefined}
-            aria-describedby={dimensionsOverLimit ? "resize-dimension-error" : undefined}
+            aria-describedby={dimensionDescriptions}
             className="w-full mt-0.5 px-2 py-1.5 rounded border border-border bg-background text-sm text-foreground disabled:opacity-50"
           />
         </div>
