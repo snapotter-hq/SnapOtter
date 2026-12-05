@@ -6061,6 +6061,7 @@ export const sv: TranslationKeys = {
       goToImageInfo: "Gå till Bildinformation",
       processFile: "Bearbeta fil",
       downloadResult: "Ladda ner resultat",
+      showShortcuts: "Visa kortkommandon",
     },
     resources: {
       heading: "Resurser",

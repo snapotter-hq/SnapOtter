@@ -6105,6 +6105,7 @@ export const fr: TranslationKeys = {
       goToImageInfo: "Aller à Info image",
       processFile: "Traiter le fichier",
       downloadResult: "Télécharger le résultat",
+      showShortcuts: "Afficher les raccourcis clavier",
     },
     resources: {
       heading: "Ressources",

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { OPEN_HELP_EVENT } from "@/hooks/use-keyboard-shortcuts";
 import { useMobile } from "@/hooks/use-mobile";
 import { trackFeedbackPromptDismissed, trackFeedbackPromptShown } from "@/lib/feedback";
 import { cn } from "@/lib/utils";
@@ -38,6 +39,17 @@ export function AppLayout({ children, breadcrumb, navVariant }: AppLayoutProps) 
   useEffect(() => {
     fetchSettings();
   }, [fetchSettings]);
+
+  // The global "?" shortcut asks for the Help dialog. Claiming the event tells
+  // the shortcut handler the key was used, so it stops there.
+  useEffect(() => {
+    const openHelp = (e: Event) => {
+      e.preventDefault();
+      setHelpOpen(true);
+    };
+    window.addEventListener(OPEN_HELP_EVENT, openHelp);
+    return () => window.removeEventListener(OPEN_HELP_EVENT, openHelp);
+  }, []);
 
   return (
     // h-dvh (dynamic viewport height), not h-screen/100vh: on mobile browsers
