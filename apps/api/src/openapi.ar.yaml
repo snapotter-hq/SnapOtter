@@ -12434,6 +12434,7 @@ paths:
                     سلسلة JSON تحتوي على الخيارات:
                     - `fadeInS` (رقم من 0 إلى 30، الافتراضي 1) - مدة التلاشي التدريجي للدخول بالثواني
                     - `fadeOutS` (رقم من 0 إلى 30، الافتراضي 1) - مدة التلاشي التدريجي للخروج بالثواني
+                    يجب أن تكون قيمة واحدة على الأقل من `fadeInS` أو `fadeOutS` أكبر من 0.
             example:
               file: photo.png
               settings: '{}'
@@ -36898,9 +36899,9 @@ x-i18n:
       provenance: machine
       outputHash: c0d63eeaa38f
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b6ef3440164c
+      sourceHash: 1c12adad2fd5
       provenance: machine
-      outputHash: 4eed35e0c72a
+      outputHash: 2f4a7b2b5532
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

@@ -12387,6 +12387,7 @@ paths:
                     JSON-string met opties:
                     - `fadeInS` (number 0-30, standaard 1) - Duur van de fade-in in seconden
                     - `fadeOutS` (number 0-30, standaard 1) - Duur van de fade-out in seconden
+                    Minstens één van `fadeInS` of `fadeOutS` moet groter zijn dan 0.
             example:
               file: photo.png
               settings: '{}'
@@ -36826,9 +36827,9 @@ x-i18n:
       provenance: machine
       outputHash: 845eaffe6cf0
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b6ef3440164c
+      sourceHash: 1c12adad2fd5
       provenance: machine
-      outputHash: 5ef18ff9d9f1
+      outputHash: fe5eacb8a9fb
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

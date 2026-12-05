@@ -12432,6 +12432,7 @@ paths:
                     JSON-рядок з параметрами:
                     - `fadeInS` (число 0-30, за замовчуванням 1) - Тривалість наростання в секундах
                     - `fadeOutS` (число 0-30, за замовчуванням 1) - Тривалість згасання в секундах
+                    Принаймні одне зі значень `fadeInS` або `fadeOutS` має бути більшим за 0.
             example:
               file: photo.png
               settings: '{}'
@@ -36896,9 +36897,9 @@ x-i18n:
       provenance: machine
       outputHash: fa8685767680
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b6ef3440164c
+      sourceHash: 1c12adad2fd5
       provenance: machine
-      outputHash: 90b0b5835a19
+      outputHash: 55486d24f8c4
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

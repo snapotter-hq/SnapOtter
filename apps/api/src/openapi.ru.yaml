@@ -12434,6 +12434,7 @@ paths:
                     Строка JSON с параметрами:
                     - `fadeInS` (число 0-30, по умолчанию 1) - Длительность нарастания в секундах
                     - `fadeOutS` (число 0-30, по умолчанию 1) - Длительность затухания в секундах
+                    Хотя бы одно из значений `fadeInS` или `fadeOutS` должно быть больше 0.
             example:
               file: photo.png
               settings: '{}'
@@ -36898,9 +36899,9 @@ x-i18n:
       provenance: machine
       outputHash: b4ebcc7067fc
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b6ef3440164c
+      sourceHash: 1c12adad2fd5
       provenance: machine
-      outputHash: 5e0cba40b75e
+      outputHash: f36eec857b3a
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

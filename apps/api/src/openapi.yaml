@@ -12247,6 +12247,7 @@ paths:
                     JSON string with options:
                     - `fadeInS` (number 0-30, default 1) - Fade-in duration in seconds
                     - `fadeOutS` (number 0-30, default 1) - Fade-out duration in seconds
+                    At least one of `fadeInS` or `fadeOutS` must be above 0.
             example:
               file: photo.png
               settings: '{}'
