@@ -6055,7 +6055,7 @@ paths:
       tags:
         - Image
       summary: Web sayfasını görüntü olarak yakala
-      description: Bir web sayfasını yüksek kaliteli bir ekran görüntüsü olarak yakalayın. Bir URL ve yakalama seçenekleriyle bir JSON gövdesi kabul eder. Yakalama kuyruğa alınmış bir iş olarak çalışır. Eşzamanlı bekleme penceresi içinde biten bir yakalama sonuçla birlikte 200 yanıtı verir; daha yavaş olan iş kimliğiyle birlikte 202 yanıtı verir ve sonuç, işin ilerleme akışına /api/v1/jobs/{jobId}/progress adresinden gelir. 2.3.0'a kadar olan sürümler isteği her zaman açık tutar ve 200 yanıtı verirdi.
+      description: Bir web sayfasını veya satır içi HTML belgesini yüksek kaliteli bir ekran görüntüsü olarak yakalayın. Bir URL veya HTML ile yakalama seçenekleri içeren bir JSON gövdesi kabul eder. Satır içi HTML 5 MB ile sınırlıdır ve görünüm alanı 320-3840 piksel genişliğinde, 320-2160 piksel yüksekliğindedir. Yakalama kuyruğa alınmış bir iş olarak çalışır. Eşzamanlı bekleme penceresi içinde biten bir yakalama sonuçla birlikte 200 yanıtı verir; daha yavaş olan iş kimliğiyle birlikte 202 yanıtı verir ve sonuç, işin ilerleme akışına /api/v1/jobs/{jobId}/progress adresinden gelir. 2.3.0'a kadar olan sürümler isteği her zaman açık tutar ve 200 yanıtı verirdi.
       security:
         - bearerAuth: []
       requestBody:
@@ -6064,13 +6064,21 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - url
+              oneOf:
+                - required:
+                    - url
+                - required:
+                    - html
               properties:
                 url:
                   type: string
                   format: uri
-                  description: Yakalanacak URL (yalnızca http/https)
+                  description: Yakalanacak URL (yalnızca http/https). url veya html değerlerinden birini sağlayın, ikisini birden değil.
+                html:
+                  type: string
+                  minLength: 1
+                  maxLength: 5000000
+                  description: URL yerine işlenecek HTML belgesi, en fazla 5 MB (5.000.000 karakter). url veya html değerlerinden birini sağlayın, ikisini birden değil.
                 format:
                   type: string
                   enum:
@@ -29764,9 +29772,9 @@ x-i18n:
       provenance: machine
       outputHash: f5b64611a8c6
     paths./api/v1/tools/image/html-to-image.post.description:
-      sourceHash: 9f644fb184e8
+      sourceHash: fcff492e8c2f
       provenance: machine
-      outputHash: 1c2ee14cdeb4
+      outputHash: 33a9a0cd294f
     paths./api/v1/tools/image/strip-metadata/inspect.post.summary:
       sourceHash: 26c48e56ad62
       provenance: machine
@@ -34808,9 +34816,13 @@ x-i18n:
       provenance: machine
       outputHash: 71487691d646
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/url/description:
-      sourceHash: ed5f19739f2a
+      sourceHash: 1f2bbf59572a
       provenance: machine
-      outputHash: a5b25612acaa
+      outputHash: 3e95a89fe235
+    ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/html/description:
+      sourceHash: '643778587e26'
+      provenance: machine
+      outputHash: 33c43ad417f1
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine

@@ -6051,7 +6051,7 @@ paths:
       tags:
         - Image
       summary: Webseite als Bild erfassen
-      description: Eine Webseite als hochwertigen Screenshot erfassen. Akzeptiert einen JSON-Body mit einer URL und Erfassungsoptionen. Die Erfassung läuft als Job in der Warteschlange. Eine Erfassung, die innerhalb des synchronen Wartefensters fertig wird, antwortet mit 200 und dem Ergebnis; eine langsamere antwortet mit 202 und einer Job-ID, und das Ergebnis erscheint im Fortschrittsstream des Jobs unter /api/v1/jobs/{jobId}/progress. Versionen bis 2.3.0 hielten die Anfrage immer offen und antworteten mit 200.
+      description: Eine Webseite oder ein eingebettetes HTML-Dokument als hochwertigen Screenshot erfassen. Akzeptiert einen JSON-Body mit einer URL oder HTML sowie Erfassungsoptionen. Eingebettetes HTML ist auf 5 MB begrenzt, und der Viewport ist 320-3840 Pixel breit und 320-2160 Pixel hoch. Die Erfassung läuft als Job in der Warteschlange. Eine Erfassung, die innerhalb des synchronen Wartefensters fertig wird, antwortet mit 200 und dem Ergebnis; eine langsamere antwortet mit 202 und einer Job-ID, und das Ergebnis erscheint im Fortschrittsstream des Jobs unter /api/v1/jobs/{jobId}/progress. Versionen bis 2.3.0 hielten die Anfrage immer offen und antworteten mit 200.
       security:
         - bearerAuth: []
       requestBody:
@@ -6060,13 +6060,21 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - url
+              oneOf:
+                - required:
+                    - url
+                - required:
+                    - html
               properties:
                 url:
                   type: string
                   format: uri
-                  description: Zu erfassende URL (nur http/https)
+                  description: Zu erfassende URL (nur http/https). Gib entweder url oder html an, nicht beides.
+                html:
+                  type: string
+                  minLength: 1
+                  maxLength: 5000000
+                  description: HTML-Dokument, das statt einer URL gerendert wird, bis zu 5 MB (5.000.000 Zeichen). Gib entweder url oder html an, nicht beides.
                 format:
                   type: string
                   enum:
@@ -29761,9 +29769,9 @@ x-i18n:
       provenance: machine
       outputHash: 31cdbecd03cf
     paths./api/v1/tools/image/html-to-image.post.description:
-      sourceHash: 9f644fb184e8
+      sourceHash: fcff492e8c2f
       provenance: machine
-      outputHash: 2826e1b3ed90
+      outputHash: 5c9de807e06c
     paths./api/v1/tools/image/strip-metadata/inspect.post.summary:
       sourceHash: 26c48e56ad62
       provenance: machine
@@ -34805,9 +34813,13 @@ x-i18n:
       provenance: machine
       outputHash: aebd3f1702dc
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/url/description:
-      sourceHash: ed5f19739f2a
+      sourceHash: 1f2bbf59572a
       provenance: machine
-      outputHash: 2f0d1daa050b
+      outputHash: dd35869e6e1b
+    ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/html/description:
+      sourceHash: '643778587e26'
+      provenance: machine
+      outputHash: '989863310396'
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine

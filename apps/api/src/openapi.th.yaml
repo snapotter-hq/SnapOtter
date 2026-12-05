@@ -6023,7 +6023,7 @@ paths:
       tags:
         - Image
       summary: จับภาพหน้าเว็บเป็นรูปภาพ
-      description: จับภาพหน้าเว็บเป็นภาพหน้าจอคุณภาพสูง รับ JSON body ที่มี URL และตัวเลือกการจับภาพ การจับภาพทำงานเป็นงานในคิว การจับภาพที่เสร็จภายในช่วงรอแบบซิงค์จะตอบกลับด้วย 200 พร้อมผลลัพธ์ ส่วนที่ช้ากว่าจะตอบกลับด้วย 202 พร้อมรหัสงาน และผลลัพธ์จะส่งมาทางสตรีมความคืบหน้าของงานที่ /api/v1/jobs/{jobId}/progress รุ่นถึง 2.3.0 จะเปิดคำขอค้างไว้เสมอและตอบกลับด้วย 200
+      description: จับภาพหน้าเว็บหรือเอกสาร HTML แบบอินไลน์เป็นภาพหน้าจอคุณภาพสูง รับ JSON body ที่มี URL หรือ HTML พร้อมตัวเลือกการจับภาพ HTML แบบอินไลน์จำกัดที่ 5 MB และวิวพอร์ตกว้าง 320-3840 พิกเซลและสูง 320-2160 พิกเซล การจับภาพทำงานเป็นงานในคิว การจับภาพที่เสร็จภายในช่วงรอแบบซิงค์จะตอบกลับด้วย 200 พร้อมผลลัพธ์ ส่วนที่ช้ากว่าจะตอบกลับด้วย 202 พร้อมรหัสงาน และผลลัพธ์จะส่งมาทางสตรีมความคืบหน้าของงานที่ /api/v1/jobs/{jobId}/progress รุ่นถึง 2.3.0 จะเปิดคำขอค้างไว้เสมอและตอบกลับด้วย 200
       security:
         - bearerAuth: []
       requestBody:
@@ -6032,13 +6032,21 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - url
+              oneOf:
+                - required:
+                    - url
+                - required:
+                    - html
               properties:
                 url:
                   type: string
                   format: uri
-                  description: URL ที่ต้องการจับภาพ (เฉพาะ http/https)
+                  description: URL ที่ต้องการจับภาพ (เฉพาะ http/https) ระบุ url หรือ html อย่างใดอย่างหนึ่ง ไม่ใช่ทั้งสอง
+                html:
+                  type: string
+                  minLength: 1
+                  maxLength: 5000000
+                  description: เอกสาร HTML ที่จะเรนเดอร์แทน URL สูงสุด 5 MB (5,000,000 อักขระ) ระบุ url หรือ html อย่างใดอย่างหนึ่ง ไม่ใช่ทั้งสอง
                 format:
                   type: string
                   enum:
@@ -29694,9 +29702,9 @@ x-i18n:
       provenance: machine
       outputHash: 4368c97926b3
     paths./api/v1/tools/image/html-to-image.post.description:
-      sourceHash: 9f644fb184e8
+      sourceHash: fcff492e8c2f
       provenance: machine
-      outputHash: 672774c0e15c
+      outputHash: 949efe77d02a
     paths./api/v1/tools/image/strip-metadata/inspect.post.summary:
       sourceHash: 26c48e56ad62
       provenance: machine
@@ -34738,9 +34746,13 @@ x-i18n:
       provenance: machine
       outputHash: bcf955e0b1c9
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/url/description:
-      sourceHash: ed5f19739f2a
+      sourceHash: 1f2bbf59572a
       provenance: machine
-      outputHash: 6f90d0646ee4
+      outputHash: 7828a6ba1622
+    ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/html/description:
+      sourceHash: '643778587e26'
+      provenance: machine
+      outputHash: c485621b7dd3
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine

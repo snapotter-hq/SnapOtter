@@ -6054,7 +6054,7 @@ paths:
       tags:
         - Image
       summary: 웹페이지를 이미지로 캡처
-      description: 웹페이지를 고품질 스크린샷 이미지로 캡처합니다. URL과 캡처 옵션이 포함된 JSON 본문을 받습니다. 캡처는 대기열에 등록된 작업으로 실행됩니다. 동기 대기 시간 안에 끝나면 결과와 함께 200으로 응답하고, 더 오래 걸리면 작업 ID와 함께 202로 응답하며 결과는 작업의 진행 스트림 /api/v1/jobs/{jobId}/progress 로 전달됩니다. 2.3.0까지의 릴리스는 항상 요청을 열어 둔 채 200으로 응답했습니다.
+      description: 웹페이지 또는 인라인 HTML 문서를 고품질 스크린샷 이미지로 캡처합니다. URL 또는 HTML과 캡처 옵션이 포함된 JSON 본문을 받습니다. 인라인 HTML은 5MB로 제한되며, 뷰포트는 너비 320-3840픽셀, 높이 320-2160픽셀입니다. 캡처는 대기열에 등록된 작업으로 실행됩니다. 동기 대기 시간 안에 끝나면 결과와 함께 200으로 응답하고, 더 오래 걸리면 작업 ID와 함께 202로 응답하며 결과는 작업의 진행 스트림 /api/v1/jobs/{jobId}/progress 로 전달됩니다. 2.3.0까지의 릴리스는 항상 요청을 열어 둔 채 200으로 응답했습니다.
       security:
         - bearerAuth: []
       requestBody:
@@ -6063,13 +6063,21 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - url
+              oneOf:
+                - required:
+                    - url
+                - required:
+                    - html
               properties:
                 url:
                   type: string
                   format: uri
-                  description: 캡처할 URL(http/https만 가능)
+                  description: 캡처할 URL(http/https만 가능). url 또는 html 중 하나만 제공하세요.
+                html:
+                  type: string
+                  minLength: 1
+                  maxLength: 5000000
+                  description: URL 대신 렌더링할 HTML 문서(최대 5MB, 5,000,000자). url 또는 html 중 하나만 제공하세요.
                 format:
                   type: string
                   enum:
@@ -29759,9 +29767,9 @@ x-i18n:
       provenance: machine
       outputHash: 426bf3040f0c
     paths./api/v1/tools/image/html-to-image.post.description:
-      sourceHash: 9f644fb184e8
+      sourceHash: fcff492e8c2f
       provenance: machine
-      outputHash: c552fea37206
+      outputHash: 9f9bf4f6aaca
     paths./api/v1/tools/image/strip-metadata/inspect.post.summary:
       sourceHash: 26c48e56ad62
       provenance: machine
@@ -34803,9 +34811,13 @@ x-i18n:
       provenance: machine
       outputHash: 3f38a45f6f11
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/url/description:
-      sourceHash: ed5f19739f2a
+      sourceHash: 1f2bbf59572a
       provenance: machine
-      outputHash: 3e588ce11df5
+      outputHash: 2a3c043ab178
+    ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/html/description:
+      sourceHash: '643778587e26'
+      provenance: machine
+      outputHash: 957b9518a491
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine

@@ -6055,7 +6055,7 @@ paths:
       tags:
         - Image
       summary: Tangkap halaman web sebagai image
-      description: Tangkap halaman web sebagai image screenshot berkualitas tinggi. Menerima body JSON dengan URL dan opsi penangkapan. Penangkapan berjalan sebagai job dalam antrean. Penangkapan yang selesai dalam jendela sinkron menjawab 200 beserta hasilnya; yang lebih lambat menjawab 202 beserta job id, dan hasilnya tiba di stream progres job pada /api/v1/jobs/{jobId}/progress. Rilis hingga 2.3.0 selalu menahan request tetap terbuka dan menjawab 200.
+      description: Tangkap halaman web atau dokumen HTML inline sebagai image screenshot berkualitas tinggi. Menerima body JSON dengan URL atau HTML, serta opsi penangkapan. HTML inline dibatasi 5 MB, dan viewport berukuran lebar 320-3840 piksel dan tinggi 320-2160 piksel. Penangkapan berjalan sebagai job dalam antrean. Penangkapan yang selesai dalam jendela sinkron menjawab 200 beserta hasilnya; yang lebih lambat menjawab 202 beserta job id, dan hasilnya tiba di stream progres job pada /api/v1/jobs/{jobId}/progress. Rilis hingga 2.3.0 selalu menahan request tetap terbuka dan menjawab 200.
       security:
         - bearerAuth: []
       requestBody:
@@ -6064,13 +6064,21 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - url
+              oneOf:
+                - required:
+                    - url
+                - required:
+                    - html
               properties:
                 url:
                   type: string
                   format: uri
-                  description: URL yang akan diambil tangkapan layarnya (hanya http/https)
+                  description: URL yang akan diambil tangkapan layarnya (hanya http/https). Berikan url atau html, bukan keduanya.
+                html:
+                  type: string
+                  minLength: 1
+                  maxLength: 5000000
+                  description: Dokumen HTML untuk dirender alih-alih URL, maksimal 5 MB (5.000.000 karakter). Berikan url atau html, bukan keduanya.
                 format:
                   type: string
                   enum:
@@ -29765,9 +29773,9 @@ x-i18n:
       provenance: machine
       outputHash: b229dd89d2ec
     paths./api/v1/tools/image/html-to-image.post.description:
-      sourceHash: 9f644fb184e8
+      sourceHash: fcff492e8c2f
       provenance: machine
-      outputHash: 4dfa2fbcf2c5
+      outputHash: 7a49f10a4bfa
     paths./api/v1/tools/image/strip-metadata/inspect.post.summary:
       sourceHash: 26c48e56ad62
       provenance: machine
@@ -34809,9 +34817,13 @@ x-i18n:
       provenance: machine
       outputHash: 9570566f65ab
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/url/description:
-      sourceHash: ed5f19739f2a
+      sourceHash: 1f2bbf59572a
       provenance: machine
-      outputHash: 25a40f116a06
+      outputHash: 66862db27208
+    ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/html/description:
+      sourceHash: '643778587e26'
+      provenance: machine
+      outputHash: 38bda5ac5a00
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine

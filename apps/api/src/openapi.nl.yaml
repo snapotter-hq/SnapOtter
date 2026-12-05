@@ -6024,7 +6024,7 @@ paths:
       tags:
         - Image
       summary: Webpagina vastleggen als afbeelding
-      description: Leg een webpagina vast als een hoogwaardige screenshotafbeelding. Accepteert een JSON-body met een URL en opname-opties. De opname draait als job in de wachtrij. Een opname die binnen het synchrone wachtvenster klaar is, antwoordt met 200 en het resultaat; een tragere antwoordt met 202 en een job-id, en het resultaat komt binnen op de voortgangsstream van de job op /api/v1/jobs/{jobId}/progress. Versies tot en met 2.3.0 hielden het verzoek altijd open en antwoordden met 200.
+      description: Leg een webpagina of een inline HTML-document vast als een hoogwaardige screenshotafbeelding. Accepteert een JSON-body met een URL of HTML en opname-opties. Inline HTML is beperkt tot 5 MB, en de viewport is 320-3840 pixels breed en 320-2160 pixels hoog. De opname draait als job in de wachtrij. Een opname die binnen het synchrone wachtvenster klaar is, antwoordt met 200 en het resultaat; een tragere antwoordt met 202 en een job-id, en het resultaat komt binnen op de voortgangsstream van de job op /api/v1/jobs/{jobId}/progress. Versies tot en met 2.3.0 hielden het verzoek altijd open en antwoordden met 200.
       security:
         - bearerAuth: []
       requestBody:
@@ -6033,13 +6033,21 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - url
+              oneOf:
+                - required:
+                    - url
+                - required:
+                    - html
               properties:
                 url:
                   type: string
                   format: uri
-                  description: URL om vast te leggen (alleen http/https)
+                  description: URL om vast te leggen (alleen http/https). Geef url of html op, niet beide.
+                html:
+                  type: string
+                  minLength: 1
+                  maxLength: 5000000
+                  description: HTML-document om weer te geven in plaats van een URL, tot 5 MB (5.000.000 tekens). Geef url of html op, niet beide.
                 format:
                   type: string
                   enum:
@@ -29695,9 +29703,9 @@ x-i18n:
       provenance: machine
       outputHash: 189e22c936c3
     paths./api/v1/tools/image/html-to-image.post.description:
-      sourceHash: 9f644fb184e8
+      sourceHash: fcff492e8c2f
       provenance: machine
-      outputHash: 1262aa604079
+      outputHash: 3b6e760a61c2
     paths./api/v1/tools/image/strip-metadata/inspect.post.summary:
       sourceHash: 26c48e56ad62
       provenance: machine
@@ -34739,9 +34747,13 @@ x-i18n:
       provenance: machine
       outputHash: 1f8ca1b3be80
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/url/description:
-      sourceHash: ed5f19739f2a
+      sourceHash: 1f2bbf59572a
       provenance: machine
-      outputHash: d25a38cc46b8
+      outputHash: 21a599b099f4
+    ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/html/description:
+      sourceHash: '643778587e26'
+      provenance: machine
+      outputHash: 51648771a626
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine

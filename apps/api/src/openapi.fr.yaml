@@ -6055,7 +6055,7 @@ paths:
       tags:
         - Image
       summary: Capturer une page web en image
-      description: Capture une page web en image de haute qualité. Accepte un corps JSON avec une URL et des options de capture. La capture s'exécute comme une tâche en file d'attente. Une capture qui se termine dans la fenêtre d'attente synchrone répond 200 avec le résultat ; une capture plus lente répond 202 avec un identifiant de tâche, et le résultat arrive sur le flux de progression de la tâche à /api/v1/jobs/{jobId}/progress. Les versions jusqu'à la 2.3.0 gardaient toujours la requête ouverte et répondaient 200.
+      description: Capture une page web ou un document HTML intégré en image de haute qualité. Accepte un corps JSON avec une URL ou du HTML et des options de capture. Le HTML intégré est limité à 5 Mo, et la fenêtre d'affichage mesure 320-3840 pixels de large et 320-2160 pixels de haut. La capture s'exécute comme une tâche en file d'attente. Une capture qui se termine dans la fenêtre d'attente synchrone répond 200 avec le résultat ; une capture plus lente répond 202 avec un identifiant de tâche, et le résultat arrive sur le flux de progression de la tâche à /api/v1/jobs/{jobId}/progress. Les versions jusqu'à la 2.3.0 gardaient toujours la requête ouverte et répondaient 200.
       security:
         - bearerAuth: []
       requestBody:
@@ -6064,13 +6064,21 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - url
+              oneOf:
+                - required:
+                    - url
+                - required:
+                    - html
               properties:
                 url:
                   type: string
                   format: uri
-                  description: URL à capturer (http/https uniquement)
+                  description: URL à capturer (http/https uniquement). Fournissez url ou html, pas les deux.
+                html:
+                  type: string
+                  minLength: 1
+                  maxLength: 5000000
+                  description: Document HTML à rendre à la place d'une URL, jusqu'à 5 Mo (5 000 000 caractères). Fournissez url ou html, pas les deux.
                 format:
                   type: string
                   enum:
@@ -29739,9 +29747,9 @@ x-i18n:
       provenance: machine
       outputHash: 175b1cb011a8
     paths./api/v1/tools/image/html-to-image.post.description:
-      sourceHash: 9f644fb184e8
+      sourceHash: fcff492e8c2f
       provenance: machine
-      outputHash: dbe923fb2328
+      outputHash: 2ba6678f8d1e
     paths./api/v1/tools/image/strip-metadata/inspect.post.summary:
       sourceHash: 26c48e56ad62
       provenance: machine
@@ -34783,9 +34791,13 @@ x-i18n:
       provenance: machine
       outputHash: 0db609b24b93
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/url/description:
-      sourceHash: ed5f19739f2a
+      sourceHash: 1f2bbf59572a
       provenance: machine
-      outputHash: 6a841cb15f26
+      outputHash: 3888edd25701
+    ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/html/description:
+      sourceHash: '643778587e26'
+      provenance: machine
+      outputHash: 4b938eab794c
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/requestBody/content/application~1json/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine
