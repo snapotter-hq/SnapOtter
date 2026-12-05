@@ -13,12 +13,13 @@ export function CsvJsonSettings() {
     useToolProcessor("csv-json");
 
   const [pretty, setPretty] = useState(true);
+  const [typed, setTyped] = useState(false);
 
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
 
   const handleProcess = () => {
-    const settings = { pretty };
+    const settings = { pretty, typed };
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {
@@ -37,6 +38,20 @@ export function CsvJsonSettings() {
         />
         {s.pretty}
       </label>
+
+      <div>
+        <label className="flex items-center gap-2 text-sm text-foreground">
+          <input
+            type="checkbox"
+            data-testid="csv-json-typed"
+            checked={typed}
+            onChange={(e) => setTyped(e.target.checked)}
+            className="rounded"
+          />
+          {s.typed}
+        </label>
+        <p className="mt-0.5 text-xs text-muted-foreground">{s.typedHint}</p>
+      </div>
 
       {error && <p className="text-xs text-destructive-ink">{error}</p>}
 

@@ -4390,6 +4390,9 @@ export const nl: TranslationKeys = {
     },
     "csv-json": {
       pretty: "Opgemaakte uitvoer",
+      typed: "Getypeerde waarden",
+      typedHint:
+        "Schrijft getallen en true/false als JSON-getallen en -booleans, en lege cellen als null. Voorloopnullen en getallen die te groot zijn voor JavaScript blijven tekst.",
       submit: "Converteren",
       submitBatch: "Converteren ({count} bestanden)",
       progressLabel: "Converteren",

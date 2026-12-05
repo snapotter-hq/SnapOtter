@@ -4368,6 +4368,9 @@ export const sv: TranslationKeys = {
     },
     "csv-json": {
       pretty: "Formaterad utskrift",
+      typed: "Typade värden",
+      typedHint:
+        "Skriver tal och true/false som JSON-tal och booleska värden, och tomma celler som null. Inledande nollor och tal som är för stora för JavaScript blir kvar som text.",
       submit: "Konvertera",
       submitBatch: "Konvertera ({count} filer)",
       progressLabel: "Konverterar",

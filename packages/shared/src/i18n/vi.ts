@@ -4364,6 +4364,9 @@ export const vi: TranslationKeys = {
     },
     "csv-json": {
       pretty: "Định dạng đẹp",
+      typed: "Giá trị có kiểu",
+      typedHint:
+        "Ghi số và true/false dưới dạng số và boolean JSON, ô trống thành null. Số 0 ở đầu và số quá lớn với JavaScript vẫn là văn bản.",
       submit: "Chuyển đổi",
       submitBatch: "Chuyển đổi ({count} tệp)",
       progressLabel: "Đang chuyển đổi",

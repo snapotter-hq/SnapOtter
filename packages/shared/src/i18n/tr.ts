@@ -4376,6 +4376,9 @@ export const tr: TranslationKeys = {
     },
     "csv-json": {
       pretty: "Biçimli yazdır",
+      typed: "Değerleri türüne çevir",
+      typedHint:
+        "Sayıları ve true/false değerlerini JSON sayısı ve mantıksal değeri olarak, boş hücreleri null olarak yazar. Baştaki sıfırlar ve JavaScript için fazla büyük sayılar metin olarak kalır.",
       submit: "Dönüştür",
       submitBatch: "Dönüştür ({count} dosya)",
       progressLabel: "Dönüştürülüyor",

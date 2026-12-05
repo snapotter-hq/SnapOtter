@@ -4039,6 +4039,9 @@ export const zhCN: TranslationKeys = {
     },
     "csv-json": {
       pretty: "美化输出",
+      typed: "类型化取值",
+      typedHint:
+        "将数字和 true/false 写成 JSON 数字和布尔值，空单元格写成 null。前导零和超出 JavaScript 安全范围的数字保持为文本。",
       submit: "转换",
       submitBatch: "转换（{count} 个文件）",
       progressLabel: "正在转换",

@@ -4392,6 +4392,9 @@ export const fr: TranslationKeys = {
     },
     "csv-json": {
       pretty: "Mise en forme",
+      typed: "Valeurs typées",
+      typedHint:
+        "Écrit les nombres et true/false comme nombres et booléens JSON, et les cellules vides comme null. Les zéros initiaux et les nombres trop grands pour JavaScript restent du texte.",
       submit: "Convertir",
       submitBatch: "Convertir ({count} fichiers)",
       progressLabel: "Conversion",

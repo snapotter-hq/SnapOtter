@@ -7,7 +7,54 @@ import { createToolRoute } from "../tool-factory.js";
 
 const settingsSchema = z.object({
   pretty: z.boolean().default(true),
+  typed: z.boolean().default(false),
 });
+
+/**
+ * Numbers with a leading zero ("007", "01.5") stay text because they are usually
+ * identifiers (ZIP codes, product codes) and Number() would drop the zero.
+ * Exponent forms such as "1e3" also stay text because they are indistinguishable
+ * from identifiers, while "36px", "1,000" and "v1" never match.
+ */
+const NUMBER_PATTERN = /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/;
+const INTEGER_PATTERN = /^-?(?:0|[1-9]\d*)$/;
+
+/**
+ * Turn one CSV cell into a typed JSON value when the `typed` setting is on.
+ * Integers outside Number.MAX_SAFE_INTEGER stay text: JSON.parse would read them
+ * back as a rounded double, silently changing the value. Everything that is not
+ * a whole number, float, or the exact words true/false stays untouched.
+ */
+export function inferCsvValue(value: unknown): unknown {
+  if (typeof value !== "string") return value;
+  if (value === "") return null;
+  if (value === "true") return true;
+  if (value === "false") return false;
+  if (!NUMBER_PATTERN.test(value)) return value;
+  if (INTEGER_PATTERN.test(value)) {
+    const asNumber = Number(value);
+    return Number.isSafeInteger(asNumber) ? asNumber : value;
+  }
+  const asNumber = Number(value);
+  return Number.isFinite(asNumber) ? asNumber : value;
+}
+
+/** Parse CSV/TSV text into rows and serialise those rows as JSON. */
+export function csvToJsonText(text: string, options: { pretty: boolean; typed: boolean }): string {
+  const parsed = parseCsvWithHeader(text);
+  const parseFailure = csvParseFailure(parsed);
+  if (parseFailure) {
+    throw new InputValidationError(`CSV parse failed: ${parseFailure}`);
+  }
+  if (options.typed) {
+    for (const row of parsed.data) {
+      for (const key of Object.keys(row)) {
+        row[key] = inferCsvValue(row[key]);
+      }
+    }
+  }
+  return JSON.stringify(parsed.data, null, options.pretty ? 2 : 0);
+}
 
 const isPlainObject = (v: unknown): v is Record<string, unknown> =>
   v !== null && typeof v === "object" && !Array.isArray(v);
@@ -99,12 +146,7 @@ export function registerCsvJson(app: FastifyInstance) {
         };
       }
 
-      const parsed = parseCsvWithHeader(input.buffer.toString("utf8"));
-      const parseFailure = csvParseFailure(parsed);
-      if (parseFailure) {
-        throw new InputValidationError(`CSV parse failed: ${parseFailure}`);
-      }
-      const json = JSON.stringify(parsed.data, null, settings.pretty ? 2 : 0);
+      const json = csvToJsonText(input.buffer.toString("utf8"), settings);
       return {
         buffer: Buffer.from(json, "utf8"),
         filename: `${base}.json`,

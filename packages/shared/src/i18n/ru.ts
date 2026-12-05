@@ -4379,6 +4379,9 @@ export const ru: TranslationKeys = {
     },
     "csv-json": {
       pretty: "Форматированный вывод",
+      typed: "Типизированные значения",
+      typedHint:
+        "Записывает числа и true/false как числа и логические значения JSON, а пустые ячейки как null. Ведущие нули и слишком большие для JavaScript числа остаются текстом.",
       submit: "Конвертировать",
       submitBatch: "Конвертировать ({count} файлов)",
       progressLabel: "Конвертация",

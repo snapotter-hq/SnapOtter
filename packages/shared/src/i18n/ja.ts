@@ -4322,6 +4322,9 @@ export const ja: TranslationKeys = {
     },
     "csv-json": {
       pretty: "整形出力",
+      typed: "型付きの値",
+      typedHint:
+        "数値と true/false を JSON の数値と真偽値として、空のセルを null として出力します。先頭のゼロと JavaScript で扱えない大きさの数値は文字列のまま残します。",
       submit: "変換",
       submitBatch: "変換 ({count}ファイル)",
       progressLabel: "変換中",

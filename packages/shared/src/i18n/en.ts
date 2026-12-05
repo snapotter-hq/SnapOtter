@@ -4305,6 +4305,9 @@ export const en = {
     },
     "csv-json": {
       pretty: "Pretty print",
+      typed: "Typed values",
+      typedHint:
+        "Write numbers and true/false as JSON numbers and booleans, and empty cells as null. Leading zeros and numbers too large for JavaScript stay as text.",
       submit: "Convert",
       submitBatch: "Convert ({count} files)",
       progressLabel: "Converting",

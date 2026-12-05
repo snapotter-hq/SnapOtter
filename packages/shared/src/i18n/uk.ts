@@ -4377,6 +4377,9 @@ export const uk: TranslationKeys = {
     },
     "csv-json": {
       pretty: "Форматований вивід",
+      typed: "Типізовані значення",
+      typedHint:
+        "Записує числа та true/false як числа й логічні значення JSON, а порожні клітинки як null. Провідні нулі та завеликі для JavaScript числа залишаються текстом.",
       submit: "Конвертувати",
       submitBatch: "Конвертувати ({count} файлів)",
       progressLabel: "Конвертація",
