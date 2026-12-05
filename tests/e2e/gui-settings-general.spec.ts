@@ -328,9 +328,7 @@ test.describe("GUI Settings - System Settings Tab", () => {
     await page.getByRole("button", { name: /system settings/i }).click();
 
     await expect(page.getByText("Login Attempt Limit")).toBeVisible();
-    await expect(
-      page.getByText("Max failed login attempts per minute before lockout"),
-    ).toBeVisible();
+    await expect(page.getByText("Max login requests per minute per IP address")).toBeVisible();
   });
 
   test("shows File Management section with Max File Age and Startup Cleanup", async ({

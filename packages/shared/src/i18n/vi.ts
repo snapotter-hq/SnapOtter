@@ -5276,7 +5276,7 @@ export const vi: TranslationKeys = {
       languageLabel: "Ngôn ngữ",
       languageDescription: "Ngôn ngữ giao diện",
       loginAttemptLimitLabel: "Giới hạn đăng nhập",
-      loginAttemptLimitDescription: "Số lần đăng nhập thất bại tối đa mỗi phút trước khi khóa",
+      loginAttemptLimitDescription: "Số yêu cầu đăng nhập tối đa mỗi phút trên mỗi IP",
       fileManagementHeading: "Quản lý tệp",
       maxFileAgeLabel: "Thời gian lưu tệp tối đa (giờ)",
       maxFileAgeDescription: "Thời gian lưu giữ tệp đã xử lý trước khi tự động dọn dẹp",

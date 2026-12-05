@@ -5283,7 +5283,7 @@ export const sv: TranslationKeys = {
       languageLabel: "Språk",
       languageDescription: "Språk för gränsnittet",
       loginAttemptLimitLabel: "Inloggningsförsöksgräns",
-      loginAttemptLimitDescription: "Max misslyckade inloggningsförsök per minut före låsning",
+      loginAttemptLimitDescription: "Högsta antal inloggningsförfrågningar per minut och IP",
       fileManagementHeading: "Filhantering",
       maxFileAgeLabel: "Max filålder (timmar)",
       maxFileAgeDescription: "Hur länge bearbetade filer behålls före automatisk rensning",

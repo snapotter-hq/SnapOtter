@@ -196,7 +196,7 @@ describe("the route-level limiter while the username window is armed (#4358)", (
     await app.close();
   });
 
-  it("returns the lockout's 429 body, with the per-IP window's own countdown", async () => {
+  it("names the per-IP limit while the username lockout keeps its own body", async () => {
     const { username, password } = await createUser();
 
     for (let i = 0; i < 3; i++) {
@@ -226,8 +226,11 @@ describe("the route-level limiter while the username window is armed (#4358)", (
     expect(limited.statusCode).toBe(429);
 
     const body = JSON.parse(limited.body);
-    expect(body.code).toBe("LOGIN_THROTTLED");
-    expect(body.error).toBe("Too many failed login attempts. Try again later.");
+    // The two 429s are different limits, so their bodies must say which one
+    // fired (#4429). The lockout above keeps LOGIN_THROTTLED.
+    expect(body.code).toBe("RATE_LIMITED");
+    expect(body.error).toBe("Too many login attempts from this IP address. Try again later.");
+    expect(body.error).not.toBe(lockoutBody.error);
     expect(Number.isInteger(body.retryAfter)).toBe(true);
     expect(body.retryAfter).toBeGreaterThanOrEqual(1);
     // The limiter's own one-minute window, not the lockout's 900-second one:

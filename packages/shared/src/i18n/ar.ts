@@ -5249,8 +5249,7 @@ export const ar: TranslationKeys = {
       languageLabel: "اللغة",
       languageDescription: "لغة الواجهة",
       loginAttemptLimitLabel: "حد محاولات تسجيل الدخول",
-      loginAttemptLimitDescription:
-        "الحد الأقصى لمحاولات تسجيل الدخول الفاشلة في الدقيقة قبل القفل",
+      loginAttemptLimitDescription: "الحد الأقصى لطلبات تسجيل الدخول في الدقيقة لكل عنوان IP",
       fileManagementHeading: "إدارة الملفات",
       maxFileAgeLabel: "عمر الملف الأقصى (بالساعات)",
       maxFileAgeDescription: "مدة الاحتفاظ بالملفات المعالجة قبل التنظيف التلقائي",

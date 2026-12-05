@@ -5309,8 +5309,7 @@ export const fr: TranslationKeys = {
       languageLabel: "Langue",
       languageDescription: "Langue de l'interface",
       loginAttemptLimitLabel: "Limite de tentatives de connexion",
-      loginAttemptLimitDescription:
-        "Nombre maximal de tentatives de connexion échouées par minute avant verrouillage",
+      loginAttemptLimitDescription: "Nombre maximal de requêtes de connexion par minute par IP",
       fileManagementHeading: "Gestion des fichiers",
       maxFileAgeLabel: "Âge maximal des fichiers (heures)",
       maxFileAgeDescription:

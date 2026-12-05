@@ -247,6 +247,9 @@ const envSchema = z
     LIBREOFFICE_TIMEOUT_S: z.coerce.number().default(120),
     PREVIEW_TIMEOUT_S: z.coerce.number().default(300),
     SESSION_DURATION_HOURS: z.coerce.number().default(168),
+    // Requests per minute per client IP on POST /api/auth/login. This is the
+    // per-IP limiter (RATE_LIMITED), not the failed-password lockout, which
+    // keys on the username via LOGIN_THROTTLE_MAX_FAILURES (LOGIN_THROTTLED).
     LOGIN_ATTEMPT_LIMIT: z.coerce.number().default(10),
     // Per-username sliding-window throttle on failed password logins: once a
     // username accumulates LOGIN_THROTTLE_MAX_FAILURES failures within

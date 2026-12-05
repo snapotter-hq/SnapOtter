@@ -5318,8 +5318,7 @@ export const de: TranslationKeys = {
       languageLabel: "Sprache",
       languageDescription: "Sprache der Benutzeroberfläche",
       loginAttemptLimitLabel: "Anmeldeversuchslimit",
-      loginAttemptLimitDescription:
-        "Maximale fehlgeschlagene Anmeldeversuche pro Minute vor Sperrung",
+      loginAttemptLimitDescription: "Maximale Anmeldeanfragen pro Minute und IP",
       fileManagementHeading: "Dateiverwaltung",
       maxFileAgeLabel: "Maximales Dateialter (Stunden)",
       maxFileAgeDescription:

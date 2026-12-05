@@ -5211,7 +5211,7 @@ export const ko: TranslationKeys = {
       languageLabel: "언어",
       languageDescription: "인터페이스 언어",
       loginAttemptLimitLabel: "로그인 시도 제한",
-      loginAttemptLimitDescription: "잠금 전 분당 최대 로그인 실패 횟수",
+      loginAttemptLimitDescription: "IP당 분당 최대 로그인 요청 수",
       fileManagementHeading: "파일 관리",
       maxFileAgeLabel: "최대 파일 보관 시간 (시간)",
       maxFileAgeDescription: "처리된 파일이 자동 정리 전까지 보관되는 시간",

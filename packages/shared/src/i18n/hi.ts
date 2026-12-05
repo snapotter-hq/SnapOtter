@@ -5029,7 +5029,7 @@ export const hi: TranslationKeys = {
       languageLabel: "भाषा",
       languageDescription: "इंटरफेस की भाषा",
       loginAttemptLimitLabel: "लॉगिन प्रयास सीमा",
-      loginAttemptLimitDescription: "लॉक होने से पहले प्रति मिनट अधिकतम विफल लॉगिन प्रयास",
+      loginAttemptLimitDescription: "प्रति IP प्रति मिनट अधिकतम लॉगिन अनुरोध",
       fileManagementHeading: "फाइल प्रबंधन",
       maxFileAgeLabel: "अधिकतम फाइल आयु (घंटे)",
       maxFileAgeDescription: "ऑटोमैटिक क्लीनअप से पहले प्रोसेस्ड फाइलें कितने समय रखी जाएं",

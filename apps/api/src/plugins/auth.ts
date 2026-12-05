@@ -657,6 +657,9 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       bodyLimit: AUTH_BODY_LIMIT_BYTES,
       config: {
         rateLimit: {
+          // Per-IP abuse protection, separate from the per-username lockout
+          // below. Its reply names the IP scope so the two 429s are not
+          // mistaken for one another (#4429).
           max: getLoginAttemptLimit,
           timeWindow: "1 minute",
           errorResponseBuilder: loginRateLimitError,

@@ -5217,7 +5217,7 @@ export const en = {
       languageLabel: "Language",
       languageDescription: "Language for the interface",
       loginAttemptLimitLabel: "Login Attempt Limit",
-      loginAttemptLimitDescription: "Max failed login attempts per minute before lockout",
+      loginAttemptLimitDescription: "Max login requests per minute per IP address",
       fileManagementHeading: "File Management",
       maxFileAgeLabel: "Max File Age (hours)",
       maxFileAgeDescription: "How long processed files are kept before automatic cleanup",

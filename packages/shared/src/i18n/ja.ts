@@ -5239,7 +5239,7 @@ export const ja: TranslationKeys = {
       languageLabel: "言語",
       languageDescription: "インターフェースの言語",
       loginAttemptLimitLabel: "ログイン試行制限",
-      loginAttemptLimitDescription: "ロックアウトまでの1分あたりの最大ログイン失敗回数",
+      loginAttemptLimitDescription: "IP ごとの 1 分あたりの最大ログインリクエスト数",
       fileManagementHeading: "ファイル管理",
       maxFileAgeLabel: "ファイル最大保持時間（時間）",
       maxFileAgeDescription: "処理済みファイルが自動クリーンアップまで保持される時間",

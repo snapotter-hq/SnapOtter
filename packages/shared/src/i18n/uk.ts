@@ -5293,7 +5293,7 @@ export const uk: TranslationKeys = {
       languageLabel: "Мова",
       languageDescription: "Мова інтерфейсу",
       loginAttemptLimitLabel: "Ліміт спроб входу",
-      loginAttemptLimitDescription: "Максимум невдалих спроб входу на хвилину до блокування",
+      loginAttemptLimitDescription: "Максимальна кількість запитів на вхід за хвилину з одного IP",
       fileManagementHeading: "Керування файлами",
       maxFileAgeLabel: "Макс. час зберігання файлів (години)",
       maxFileAgeDescription: "Як довго оброблені файли зберігаються до автоматичного очищення",

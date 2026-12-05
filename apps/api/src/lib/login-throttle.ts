@@ -15,11 +15,20 @@ import { SafeError } from "@snapotter/shared";
 import type Redis from "ioredis";
 import { bullPrefix } from "../jobs/types.js";
 
-/** The single 429 message both login limiters return (#4358). */
+/** The per-username lockout's 429 message (#820, #4358). */
 export const LOGIN_THROTTLE_MESSAGE = "Too many failed login attempts. Try again later.";
 
-/** Stable code both login limiters return, so a client branches on one value. */
+/** Stable code for the per-username lockout, so a client branches on one value. */
 export const LOGIN_THROTTLED = "LOGIN_THROTTLED";
+
+/**
+ * The per-IP login limiter's reply (#4429). It is a different limit from the
+ * per-username lockout: it keys on the client address, counts every request
+ * rather than failures, and uses LOGIN_ATTEMPT_LIMIT (one minute). Say so in
+ * the body, or a caller cannot tell why a fresh username was refused.
+ */
+export const LOGIN_IP_RATE_LIMIT_MESSAGE =
+  "Too many login attempts from this IP address. Try again later.";
 
 export interface LoginThrottleConfig {
   /** Failures tolerated inside the window before logins 429; 0 disables. */
@@ -154,19 +163,19 @@ export async function clearLoginFailures(
 
 /**
  * @fastify/rate-limit errorResponseBuilder for POST /api/auth/login. The
- * plugin's default error carried no code and no retryAfter, so a correct
- * password during the username lockout got a 429 a client could not render
- * the same way as LOGIN_THROTTLED (#4358). `context.ttl` is the milliseconds
- * left in this limiter's own one-minute window, so the countdown stays
- * truthful instead of borrowing the longer lockout window.
+ * plugin's default error carried no code and no retryAfter; the builder keeps
+ * the shape of the lockout reply while naming the per-IP limit that actually
+ * fired (#4358, #4429). `context.ttl` is the milliseconds left in this
+ * limiter's own one-minute window, so the countdown is the IP limiter's wait,
+ * not the 900-second lockout's.
  */
 export function loginRateLimitError(
   _request: unknown,
   context: { ttl: number },
 ): SafeError & { retryAfter: number } {
   return Object.assign(
-    new SafeError(LOGIN_THROTTLE_MESSAGE, {
-      code: LOGIN_THROTTLED,
+    new SafeError(LOGIN_IP_RATE_LIMIT_MESSAGE, {
+      code: "RATE_LIMITED",
       statusCode: 429,
     }),
     { retryAfter: Math.max(1, Math.ceil(context.ttl / 1000)) },
