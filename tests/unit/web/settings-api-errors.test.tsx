@@ -836,6 +836,18 @@ describe("People", () => {
 });
 
 describe("Teams", () => {
+  beforeEach(() => {
+    useAuth.mockReturnValue({
+      loading: false,
+      permissions: ["teams:manage"],
+      hasPermission: (p: string) => p === "teams:manage",
+      authEnabled: true,
+      role: "admin",
+      hasLocalPassword: true,
+      totpEnabled: false,
+    });
+  });
+
   async function openCreateForm() {
     renderDe(<TeamsSection />);
     fireEvent.click(await screen.findByRole("button", { name: s.teams.createButton }));
