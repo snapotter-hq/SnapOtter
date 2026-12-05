@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-omgevingsvariabelen met standaardwaarden. Configureer authenticatie, opslag, AI-modellen, analytics en meer."
-i18n_source_hash: 1d1df91b5786
+i18n_source_hash: d1b4f9ef7465
 i18n_provenance: machine
-i18n_output_hash: 0b77bc7cf398
+i18n_output_hash: e60d24f1ef14
 i18n_hash_version: 2
 ---
 
@@ -21,6 +21,7 @@ Alle configuratie verloopt via omgevingsvariabelen. Elke variabele heeft een zin
 | `BASE_PATH` | (leeg) | Openbaar implementatiepad, bijvoorbeeld `/snapotter`. Leeg of `/` serveert op de hoofdmap van het domein. Wordt tijdens runtime toegepast; er is geen nieuwe image-build nodig. |
 | `RATE_LIMIT_PER_MIN` | `1000` | Maximaal aantal verzoeken per minuut per IP. Stel in op 0 om rate limiting uit te schakelen. |
 | `API_KEYS_RATE_LIMIT_PER_MIN` | `30` | Maximaal aantal verzoeken per minuut per IP naar de beheerendpoints voor API-sleutels (weergeven, aanmaken, intrekken). Sleutels die voor toolaanroepen worden gebruikt, worden niet beïnvloed. Stel in op `0` voor geen limiet. |
+| `BATCH_RATE_LIMIT_PER_MIN` | `20` | Maximaal aantal batchverzoeken per minuut per IP naar `/api/v1/tools/{section}/{toolId}/batch`. Een batch bevat veel bestanden en heeft daarom een eigen limiet. Stel in op `0` voor geen limiet. |
 | `CORS_ORIGIN` | (leeg) | Kommagescheiden toegestane origins voor CORS, of leeg voor alleen dezelfde origin. |
 | `LOG_LEVEL` | `info` | Uitgebreidheid van de logging. Een van: `fatal`, `error`, `warn`, `info`, `debug`, `trace`. |
 | `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | Welke peers het client-IP mogen instellen via `X-Forwarded-For`. De standaardinstelling vertrouwt alleen een peer in een privénetwerk, zodat een reverse proxy op een Docker-netwerk of LAN wordt vertrouwd en een vervalste header van een publieke client niet. Stel `true` alleen in als er een proxy onder uw beheer op een openbaar adres voor staat. |

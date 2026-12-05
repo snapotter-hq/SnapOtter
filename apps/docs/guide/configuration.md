@@ -17,6 +17,7 @@ All configuration is done through environment variables. Every variable has a se
 | `BASE_PATH` | (empty) | Public deployment path, e.g. `/snapotter`. Empty or `/` serves at the domain root. Applied at runtime; no image rebuild required. |
 | `RATE_LIMIT_PER_MIN` | `1000` | Maximum requests per minute per IP. Set to 0 to disable rate limiting. |
 | `API_KEYS_RATE_LIMIT_PER_MIN` | `30` | Maximum requests per minute per IP to the API key management endpoints (list, create, revoke). Keys in use for tool calls are not affected. Set to `0` for no limit. |
+| `BATCH_RATE_LIMIT_PER_MIN` | `20` | Maximum batch requests per minute per IP to `/api/v1/tools/{section}/{toolId}/batch`. A batch carries many files, so it has its own ceiling. Set to `0` for no limit. |
 | `CORS_ORIGIN` | (empty) | Comma-separated allowed origins for CORS, or empty for same-origin only. |
 | `LOG_LEVEL` | `info` | Log verbosity. One of: `fatal`, `error`, `warn`, `info`, `debug`, `trace`. |
 | `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | Which peers may set the client IP through `X-Forwarded-For`. The default believes only a private-network peer, so a reverse proxy on a Docker network or a LAN is trusted and a public client's forged header is not. Set `true` only when a proxy you control sits in front on a public address. |

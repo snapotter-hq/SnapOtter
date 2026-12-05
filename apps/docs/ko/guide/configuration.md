@@ -1,8 +1,8 @@
 ---
 description: "기본값과 함께 정리한 SnapOtter 환경 변수 전체 목록입니다. 인증, 스토리지, AI 모델, 분석 등을 설정합니다."
-i18n_source_hash: 1d1df91b5786
+i18n_source_hash: d1b4f9ef7465
 i18n_provenance: machine
-i18n_output_hash: b2f7114bb83a
+i18n_output_hash: aeb787b85d43
 i18n_hash_version: 2
 ---
 
@@ -21,6 +21,7 @@ i18n_hash_version: 2
 | `BASE_PATH` | (비어 있음) | 공개 배포 경로입니다. 예: `/snapotter`. 비어 있거나 `/`이면 도메인 루트에서 서비스합니다. 런타임에 적용되며 이미지를 다시 빌드할 필요가 없습니다. |
 | `RATE_LIMIT_PER_MIN` | `1000` | IP당 분당 최대 요청 수입니다. 0으로 설정하면 속도 제한이 꺼집니다. |
 | `API_KEYS_RATE_LIMIT_PER_MIN` | `30` | API 키 관리 엔드포인트(목록, 생성, 폐기)에 대한 IP당 분당 최대 요청 수입니다. 도구 호출에 사용 중인 키는 영향을 받지 않습니다. 제한을 없애려면 `0`으로 설정하세요. |
+| `BATCH_RATE_LIMIT_PER_MIN` | `20` | `/api/v1/tools/{section}/{toolId}/batch`에 대한 IP당 분당 최대 배치 요청 수입니다. 배치는 파일을 많이 담으므로 자체 한도가 있습니다. 제한을 없애려면 `0`으로 설정하세요. |
 | `CORS_ORIGIN` | (비어 있음) | CORS에 허용할 출처를 쉼표로 구분한 목록입니다. 비워 두면 동일 출처만 허용합니다. |
 | `LOG_LEVEL` | `info` | 로그 상세 수준입니다. 다음 중 하나입니다: `fatal`, `error`, `warn`, `info`, `debug`, `trace`. |
 | `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | `X-Forwarded-For`를 통해 클라이언트 IP를 지정할 수 있는 피어를 정합니다. 기본값은 사설 네트워크 피어만 신뢰하므로, Docker 네트워크나 LAN에 있는 리버스 프록시는 신뢰하고 공개 클라이언트가 위조한 헤더는 신뢰하지 않습니다. `true`는 직접 관리하는 프록시가 공개 주소 앞단에 있을 때만 설정하세요. |

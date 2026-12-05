@@ -1,8 +1,8 @@
 ---
 description: "Semua environment variable SnapOtter beserta nilai defaultnya. Atur auth, storage, model AI, analytics, dan lainnya."
-i18n_source_hash: 1d1df91b5786
+i18n_source_hash: d1b4f9ef7465
 i18n_provenance: machine
-i18n_output_hash: b6e241f9d574
+i18n_output_hash: 7d256a72cc98
 i18n_hash_version: 2
 ---
 
@@ -21,6 +21,7 @@ Semua konfigurasi dilakukan melalui environment variable. Setiap variabel punya 
 | `BASE_PATH` | (kosong) | Path deployment publik, mis. `/snapotter`. Kosong atau `/` melayani di root domain. Diterapkan saat runtime; tidak perlu membangun ulang image. |
 | `RATE_LIMIT_PER_MIN` | `1000` | Jumlah maksimum permintaan per menit per IP. Atur ke 0 untuk menonaktifkan rate limiting. |
 | `API_KEYS_RATE_LIMIT_PER_MIN` | `30` | Jumlah maksimum permintaan per menit per IP ke endpoint pengelolaan API key (daftar, buat, cabut). Key yang dipakai untuk panggilan tool tidak terpengaruh. Atur ke `0` untuk tanpa batas. |
+| `BATCH_RATE_LIMIT_PER_MIN` | `20` | Jumlah maksimum permintaan batch per menit per IP ke `/api/v1/tools/{section}/{toolId}/batch`. Satu batch memuat banyak file, jadi punya batasnya sendiri. Atur ke `0` untuk tanpa batas. |
 | `CORS_ORIGIN` | (kosong) | Origin yang diizinkan untuk CORS, dipisahkan koma, atau kosong untuk same-origin saja. |
 | `LOG_LEVEL` | `info` | Tingkat detail log. Salah satu dari: `fatal`, `error`, `warn`, `info`, `debug`, `trace`. |
 | `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | Peer mana yang boleh mengatur IP klien lewat `X-Forwarded-For`. Defaultnya hanya memercayai peer jaringan privat, sehingga reverse proxy di jaringan Docker atau LAN dipercaya dan header palsu dari klien publik tidak. Atur `true` hanya jika proxy yang Anda kendalikan berada di depan pada alamat publik. |

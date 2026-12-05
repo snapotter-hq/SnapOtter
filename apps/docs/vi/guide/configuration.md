@@ -1,8 +1,8 @@
 ---
 description: "Tất cả biến môi trường của SnapOtter cùng giá trị mặc định. Cấu hình xác thực, lưu trữ, mô hình AI, analytics và nhiều hơn nữa."
-i18n_source_hash: 1d1df91b5786
+i18n_source_hash: d1b4f9ef7465
 i18n_provenance: machine
-i18n_output_hash: af45757613ae
+i18n_output_hash: eee45fce5798
 i18n_hash_version: 2
 ---
 
@@ -21,6 +21,7 @@ Mọi cấu hình đều được thực hiện thông qua biến môi trường
 | `BASE_PATH` | (trống) | Đường dẫn triển khai công khai, ví dụ `/snapotter`. Để trống hoặc `/` sẽ phục vụ ở gốc của tên miền. Được áp dụng khi chạy; không cần build lại image. |
 | `RATE_LIMIT_PER_MIN` | `1000` | Số yêu cầu tối đa mỗi phút trên mỗi IP. Đặt là 0 để tắt giới hạn tần suất. |
 | `API_KEYS_RATE_LIMIT_PER_MIN` | `30` | Số yêu cầu tối đa mỗi phút trên mỗi IP tới các endpoint quản lý khóa API (liệt kê, tạo, thu hồi). Các khóa đang dùng cho lệnh gọi công cụ không bị ảnh hưởng. Đặt là `0` để không giới hạn. |
+| `BATCH_RATE_LIMIT_PER_MIN` | `20` | Số yêu cầu theo lô tối đa mỗi phút trên mỗi IP tới `/api/v1/tools/{section}/{toolId}/batch`. Một lô chứa nhiều tệp nên có giới hạn riêng. Đặt là `0` để không giới hạn. |
 | `CORS_ORIGIN` | (trống) | Danh sách các origin được phép cho CORS, phân tách bằng dấu phẩy, hoặc để trống để chỉ cho phép cùng origin. |
 | `LOG_LEVEL` | `info` | Mức độ chi tiết của log. Một trong: `fatal`, `error`, `warn`, `info`, `debug`, `trace`. |
 | `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | Những peer nào được phép đặt IP máy khách thông qua `X-Forwarded-For`. Mặc định chỉ tin một peer thuộc mạng riêng, nên reverse proxy trên mạng Docker hoặc LAN được tin cậy còn header giả mạo từ máy khách công khai thì không. Chỉ đặt `true` khi có một proxy do bạn kiểm soát đứng phía trước ở một địa chỉ công khai. |

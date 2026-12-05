@@ -1,8 +1,8 @@
 ---
 description: "すべての SnapOtter 環境変数とデフォルト値。認証、ストレージ、AI モデル、分析などを設定します。"
-i18n_source_hash: 1d1df91b5786
+i18n_source_hash: d1b4f9ef7465
 i18n_provenance: machine
-i18n_output_hash: 4053ac4670f4
+i18n_output_hash: 20cdcd8c3dcd
 i18n_hash_version: 2
 ---
 
@@ -21,6 +21,7 @@ i18n_hash_version: 2
 | `BASE_PATH` | (空) | 公開デプロイ用のパス（例: `/snapotter`）。空または `/` の場合、ドメインのルートで配信されます。実行時に適用されるため、イメージの再ビルドは不要です。 |
 | `RATE_LIMIT_PER_MIN` | `1000` | IP ごとの 1 分あたりの最大リクエスト数。レート制限を無効にするには 0 に設定します。 |
 | `API_KEYS_RATE_LIMIT_PER_MIN` | `30` | API キー管理エンドポイント（一覧、作成、失効）への IP ごとの 1 分あたりの最大リクエスト数。ツール呼び出しに使用中のキーは影響を受けません。制限なしにするには `0` に設定します。 |
+| `BATCH_RATE_LIMIT_PER_MIN` | `20` | `/api/v1/tools/{section}/{toolId}/batch` への IP ごとの 1 分あたりの最大バッチリクエスト数。バッチは多数のファイルを運ぶため、独自の上限があります。制限なしにするには `0` に設定します。 |
 | `CORS_ORIGIN` | (空) | CORS で許可するオリジンのカンマ区切りリスト。空の場合は同一オリジンのみ。 |
 | `LOG_LEVEL` | `info` | ログの詳細度。`fatal`、`error`、`warn`、`info`、`debug`、`trace` のいずれか。 |
 | `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | `X-Forwarded-For` でクライアント IP を設定できるピアを指定します。デフォルトはプライベートネットワークのピアだけを信じるため、Docker ネットワークや LAN 上のリバースプロキシは信頼され、公開クライアントが偽装したヘッダーは信頼されません。公開アドレスで自分が管理するプロキシを前段に置いている場合にのみ `true` に設定してください。 |
