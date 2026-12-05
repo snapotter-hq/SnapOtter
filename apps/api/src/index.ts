@@ -40,7 +40,11 @@ import { shouldRunStartupCleanup } from "./lib/cleanup.js";
 import { ensureCookieSecret } from "./lib/cookie-secret.js";
 import { buildCsp } from "./lib/csp.js";
 import { isEnterpriseFeatureEnabled } from "./lib/enterprise-feature.js";
-import { resolveWorkerThreads, warnIfExternalUrlCanonicalized } from "./lib/env.js";
+import {
+  resolveWorkerThreads,
+  warnIfDefaultLocaleUnsupported,
+  warnIfExternalUrlCanonicalized,
+} from "./lib/env.js";
 import { setSentryInstanceTag } from "./lib/error-report.js";
 import {
   acquireInstallLock,
@@ -369,6 +373,10 @@ const app = Fastify({
 // connections. Set a generous default; per-route overrides disable it entirely.
 app.server.requestTimeout = 30 * 60 * 1000;
 app.server.headersTimeout = 60 * 1000;
+
+// A cosmetic default language must not take the instance down over a typo.
+// Env parsing already resolved it to `en`; this makes the typo visible (#4265).
+warnIfDefaultLocaleUnsupported(app.log, process.env);
 
 // First, so a request refused by a later hook is counted and released too.
 trackRequestsInFlight(app);
