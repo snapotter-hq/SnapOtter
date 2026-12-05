@@ -28,6 +28,8 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_SRC = path.resolve(HERE, "../../../apps/web/src");
 const REGISTRY = path.join(WEB_SRC, "lib/tool-registry.tsx");
 const registrySource = readFileSync(REGISTRY, "utf8");
+const TOOL_PAGE = path.join(WEB_SRC, "pages/tool-page.tsx");
+const WORK_IN_FLIGHT = path.join(WEB_SRC, "hooks/use-work-in-flight.ts");
 
 /**
  * Tools that bypass useToolProcessor and still have nothing for the guard to
@@ -221,6 +223,71 @@ function claimFilesFor(toolId: string): string[] {
   return [settingsFileFor(toolId), resultsFileFor(toolId)].filter((f): f is string => f !== null);
 }
 
+/**
+ * The per-tool result stores useWorkInFlight reads.
+ *
+ * Everything it imports from a *-store module except the shared file store and
+ * the editor store is one of the stores behind OWN_STORE_TOOL_IDS: the guard
+ * reads each to know whether its tool has work to lose. Derived from that
+ * import list rather than listed here, so keeping a new own-store tool out of
+ * the reset check means editing the hook itself, where the omission is visible.
+ */
+function ownStoreHooks(): Set<string> {
+  const source = withoutComments(readFileSync(WORK_IN_FLIGHT, "utf8"));
+  const shared = new Set(["useFileStore", "useEditorStore"]);
+  const hooks = new Set<string>();
+  for (const m of source.matchAll(/import\s*\{([^}]*)\}\s*from\s*"@\/stores\/[a-z0-9-]+-store"/g)) {
+    for (const name of m[1].split(",")) {
+      const hook = name.trim();
+      if (/^use[A-Z]\w*Store$/.test(hook) && !shared.has(hook)) hooks.add(hook);
+    }
+  }
+  return hooks;
+}
+
+/**
+ * The own stores a tool's own panels import. Settings or results panel is
+ * enough; a tool that imports the store in both is deduped. An empty list means
+ * the tool keeps its result somewhere this test cannot follow, which is itself
+ * a failure to report rather than silently count as covered.
+ */
+function ownStoresFor(toolId: string, hooks: Set<string>): string[] {
+  const found = new Set<string>();
+  for (const file of claimFilesFor(toolId)) {
+    const source = withoutComments(readFileSync(file, "utf8"));
+    for (const m of source.matchAll(/\b(use[A-Z]\w*Store)\b/g)) {
+      if (hooks.has(m[1])) found.add(m[1]);
+    }
+  }
+  return [...found];
+}
+
+const TOOL_PAGE_SOURCE = withoutComments(readFileSync(TOOL_PAGE, "utf8"));
+
+/** The store hooks TOOL_STORE_RESETS calls reset() (or clear()) on. */
+function resetStoreHooks(): Set<string> {
+  const body =
+    TOOL_PAGE_SOURCE.match(/const TOOL_STORE_RESETS[\s\S]*?=\s*\[([\s\S]*?)\];/)?.[1] ?? "";
+  const hooks = new Set<string>();
+  for (const m of body.matchAll(/\b(use[A-Z]\w*Store)\.getState\(\)\.(?:reset|clear)\(\)/g)) {
+    hooks.add(m[1]);
+  }
+  return hooks;
+}
+
+/**
+ * One top-level function's source, running to the next top-level function.
+ * Bounding on a column-0 closing brace does not work here because the
+ * destructured parameter list closes that way too.
+ */
+function functionSource(name: string): string {
+  const start = TOOL_PAGE_SOURCE.search(new RegExp(`function\\s+${name}\\b`));
+  if (start === -1) return "";
+  const rest = TOOL_PAGE_SOURCE.slice(start + 1);
+  const next = rest.search(/\n(?:export\s+)?function\s/);
+  return next === -1 ? rest : rest.slice(0, next);
+}
+
 describe("navigation guard tool coverage", () => {
   it("maps every tool to a settings component through the registry", () => {
     const unmapped = TOOLS.map((t) => t.id).filter((id) => settingsFileFor(id) === null);
@@ -294,6 +361,65 @@ describe("navigation guard tool coverage", () => {
         "control that hands over the whole result: a download click, a copy that succeeded, the " +
         "zip of everything a run produced. A per-item control calls claimToolResultItem " +
         "instead, which answers for that item alone.",
+    ).toEqual([]);
+  });
+
+  /**
+   * The other half of owning a store. The guard reads a result out of that
+   * store, so ToolPage has to clear it when the page changes tools or unmounts;
+   * a store left behind is the next tool's page inheriting the last one's
+   * result. #2635 added meme and passport-photo to OWN_STORE_TOOL_IDS with no
+   * reset path, and nothing here noticed.
+   *
+   * Every own-store tool is followed to the store its own panel imports, then
+   * the store has to appear in TOOL_STORE_RESETS.
+   */
+  it("resets every own-store tool's store when ToolPage changes tools or unmounts", () => {
+    const hooks = ownStoreHooks();
+    const resets = resetStoreHooks();
+    const unidentified: string[] = [];
+    const unreset: string[] = [];
+
+    for (const id of OWN_STORE_TOOL_IDS) {
+      const stores = ownStoresFor(id, hooks);
+      if (stores.length === 0) unidentified.push(id);
+      for (const store of stores) {
+        if (!resets.has(store)) unreset.push(`${id} -> ${store}`);
+      }
+    }
+
+    expect(
+      unidentified,
+      "Could not find the store these own-store tools keep their result in. The test follows " +
+        "the use*Store their settings or results panel imports, and only counts stores " +
+        "useWorkInFlight reads. If the panel moved its state, update useWorkInFlight and the " +
+        "panel together.",
+    ).toEqual([]);
+
+    expect(
+      unreset,
+      "These stores hold a result the navigation guard reads, but TOOL_STORE_RESETS in " +
+        "apps/web/src/pages/tool-page.tsx never clears them. Add " +
+        "<store>.getState().reset() (or clear()) to TOOL_STORE_RESETS. A store added to " +
+        "OWN_STORE_TOOL_IDS without its reset path is how #2635 left results behind.",
+    ).toEqual([]);
+  });
+
+  /**
+   * Resetting on only one of the two effects is half a fix. The navigation
+   * reset wipes the outgoing tool on the way into the next one; the unmount
+   * reset wipes it on the way out of ToolPage entirely.
+   */
+  it("applies TOOL_STORE_RESETS on both tool navigation and unmount", () => {
+    const missing = ["ToolPageStoreReset", "ToolPageUnmountReset"].filter(
+      (name) => !functionSource(name).includes("...TOOL_STORE_RESETS"),
+    );
+
+    expect(
+      missing,
+      "These effects no longer spread TOOL_STORE_RESETS, so their half of the reset is gone. " +
+        "ToolPageStoreReset covers tool-to-tool navigation; ToolPageUnmountReset covers leaving " +
+        "ToolPage. Both have to clear the per-tool stores.",
     ).toEqual([]);
   });
 
