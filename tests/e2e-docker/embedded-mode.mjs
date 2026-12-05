@@ -592,19 +592,40 @@ async function main() {
     ? ok("no password in the logs or on a command line")
     : bad("a per-install password reached the logs or a command line");
   // Nor in the database servers' environment, which any account with the
-  // server's UID can read in /proc. The app itself needs its URLs.
-  const serverEnvs = quiet([
+  // server's UID can read in /proc. Read the postmaster as the postgres user,
+  // the way step 12 does: root has no CAP_SYS_PTRACE, so a plain `docker exec`
+  // gets EACCES, prints nothing, and this check would pass without opening the
+  // file. Require PATH, so an empty read fails instead of proving absence.
+  // Redis is not read: it reuses its environ memory for its process title, so
+  // /proc/<pid>/environ comes back empty for every user. Step 12 covers both
+  // servers' allowlist, and the command-line scan above already shows no secret
+  // reaches redis-server's argv.
+  const pgPid9 = quiet([
     "exec",
     NAME,
     "sh",
     "-c",
-    'for d in /proc/[0-9]*; do c="$(cat "$d/comm" 2>/dev/null)"; case "$c" in postgres|redis-server) echo "== $c"; tr "\\0" "\\n" < "$d/environ";; esac; done',
-  ]);
-  serverEnvs.includes("== postgres") &&
-  serverEnvs.includes("== redis-server") &&
-  !/^(DATABASE_URL|DATABASE_MIGRATION_URL|REDIS_URL|REDISCLI_AUTH)=/m.test(serverEnvs)
-    ? ok("the database servers run without the connection URLs")
-    : bad("a database server's environment carries a connection URL");
+    "ps -eo pid=,comm=,args= | awk '$2 == \"postgres\" && /-D/ {print $1; exit}'",
+  ]).trim();
+  const postmasterEnv = pgPid9
+    ? quiet([
+        "exec",
+        "--user",
+        "postgres",
+        NAME,
+        "sh",
+        "-c",
+        `tr '\\0' '\\n' < /proc/${pgPid9}/environ`,
+      ])
+    : "";
+  postmasterEnv.includes("PATH=") &&
+  !/^(DATABASE_URL|DATABASE_MIGRATION_URL|REDIS_URL|REDISCLI_AUTH)=/m.test(postmasterEnv)
+    ? ok("the postmaster runs without the connection URLs")
+    : bad(
+        pgPid9
+          ? "the postmaster's environment is unreadable or carries a connection URL"
+          : "could not find the postmaster process",
+      );
   // docker exec starts without the entrypoint's exports, so this proves
   // snapotter-admin finds both databases on its own: Postgres for the user
   // lookup, Redis for the throttle key.
