@@ -12408,6 +12408,7 @@ paths:
                     Chaîne JSON avec les options :
                     - `fadeInS` (nombre de 0 à 30, par défaut 1) - Durée du fondu d'entrée en secondes
                     - `fadeOutS` (nombre de 0 à 30, par défaut 1) - Durée du fondu de sortie en secondes
+                    Au moins l'un de `fadeInS` ou `fadeOutS` doit être supérieur à 0.
             example:
               file: photo.png
               settings: '{}'
@@ -36870,9 +36871,9 @@ x-i18n:
       provenance: machine
       outputHash: cc6e2be2c4bc
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b6ef3440164c
+      sourceHash: 1c12adad2fd5
       provenance: machine
-      outputHash: 5e4e59d0c85f
+      outputHash: d247316a3195
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

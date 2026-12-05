@@ -12428,6 +12428,7 @@ paths:
                     JSON-Zeichenkette mit Optionen:
                     - `fadeInS` (Zahl 0-30, Standard 1) - Dauer des Einblendens in Sekunden
                     - `fadeOutS` (Zahl 0-30, Standard 1) - Dauer des Ausblendens in Sekunden
+                    Mindestens einer der Werte `fadeInS` oder `fadeOutS` muss größer als 0 sein.
             example:
               file: photo.png
               settings: '{}'
@@ -36892,9 +36893,9 @@ x-i18n:
       provenance: machine
       outputHash: af991140d699
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b6ef3440164c
+      sourceHash: 1c12adad2fd5
       provenance: machine
-      outputHash: d933d5b66a43
+      outputHash: c8f478545ba9
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

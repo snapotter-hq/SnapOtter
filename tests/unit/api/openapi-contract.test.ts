@@ -137,6 +137,23 @@ describe("openapi.yaml contract", () => {
     expect(ok["200"].description).toMatch(/analytics is off/);
   });
 
+  // The route's .refine rejects fadeInS: 0 with fadeOutS: 0 (#4414), so the
+  // settings text must not leave "0-30" reading as 0/0 valid.
+  it("documents the fade-audio at-least-one-fade rule", () => {
+    const op = spec.paths["/api/v1/tools/audio/fade-audio"]?.post as {
+      requestBody: {
+        content: {
+          "multipart/form-data": {
+            schema: { properties: { settings: { description: string } } };
+          };
+        };
+      };
+    };
+    const settingsDoc =
+      op.requestBody.content["multipart/form-data"].schema.properties.settings.description;
+    expect(settingsDoc).toMatch(/at least one of `fadeInS` or `fadeOutS` must be above 0/i);
+  });
+
   // The route enforces one image per cell unless cells opt slots out, and
   // reports dropped extras in warnings (#4405, #4919).
   it("documents the collage image count rules and the warnings field", () => {

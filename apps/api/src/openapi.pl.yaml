@@ -12432,6 +12432,7 @@ paths:
                     Ciąg JSON z opcjami:
                     - `fadeInS` (liczba 0-30, domyślnie 1) - Czas narastania w sekundach
                     - `fadeOutS` (liczba 0-30, domyślnie 1) - Czas wygaszania w sekundach
+                    Przynajmniej jedna z wartości `fadeInS` lub `fadeOutS` musi być większa od 0.
             example:
               file: photo.png
               settings: '{}'
@@ -36896,9 +36897,9 @@ x-i18n:
       provenance: machine
       outputHash: cd453078a67e
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b6ef3440164c
+      sourceHash: 1c12adad2fd5
       provenance: machine
-      outputHash: 0efca94c5cb9
+      outputHash: afe3ba0f49c6
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

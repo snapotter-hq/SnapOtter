@@ -12384,6 +12384,7 @@ paths:
                     JSON 字符串，包含以下选项：
                     - `fadeInS`（数字 0-30，默认 1）- 淡入时长（秒）
                     - `fadeOutS`（数字 0-30，默认 1）- 淡出时长（秒）
+                    `fadeInS` 或 `fadeOutS` 中至少有一个必须大于 0。
             example:
               file: photo.png
               settings: '{}'
@@ -36821,9 +36822,9 @@ x-i18n:
       provenance: machine
       outputHash: 9b6c80501fa3
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b6ef3440164c
+      sourceHash: 1c12adad2fd5
       provenance: machine
-      outputHash: 858a4f9707bc
+      outputHash: 4525be976ad3
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine
