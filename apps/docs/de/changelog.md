@@ -1,8 +1,8 @@
 ---
 description: "Versionshinweise und Versionsverlauf von SnapOtter. Sehen Sie, was in jeder Version neu, verbessert und behoben wurde."
-i18n_source_hash: c3b221e3bdf2
+i18n_source_hash: 7569f8b732cc
 i18n_provenance: machine
-i18n_output_hash: cb4b30329911
+i18n_output_hash: 50eca2c25c76
 i18n_hash_version: 2
 ---
 
@@ -12,6 +12,7 @@ i18n_hash_version: 2
 
 ### Geändert {#unreleased-changed}
 
+- **Fehlende KI-Bundles liefern jetzt `409`.** Der Antwortkörper bleibt gleich: `code: "FEATURE_NOT_INSTALLED"` mit `feature`, `featureName` und `estimatedSize`. Clients, die auf `code` prüfen, müssen nichts ändern; installieren Sie das Bundle und versuchen Sie es erneut. (#4354)
 - **Enterprise-Lizenzverweigerungen haben einen eigenen Fehlercode.** Ein 403 einer Enterprise-Lizenzprüfung trägt jetzt `code: "ENTERPRISE_REQUIRED"` statt `FORBIDDEN`, sodass ein Client ihn ohne Auswertung der Meldung von einer fehlenden Berechtigung unterscheiden kann. Der Status bleibt 403, Clients, die nur den Status prüfen, müssen nichts ändern. (#5557)
 
 ## v2.4.0 {#v2-4-0}

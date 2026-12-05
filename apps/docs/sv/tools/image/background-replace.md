@@ -1,8 +1,9 @@
 ---
 description: "Ersätt en bilds bakgrund med en enfärgad färg eller gradient med hjälp av AI."
-i18n_source_hash: 03d2298daaa3
+i18n_source_hash: 9c7b9075583a
 i18n_provenance: human
-i18n_output_hash: 75ab367fd65d
+i18n_output_hash: 90143c227d20
+i18n_hash_version: 2
 ---
 
 # Ersätt bakgrund {#background-replace}
@@ -50,6 +51,6 @@ Följ förloppet via SSE på `GET /api/v1/jobs/{jobId}/progress`. När jobbet ä
 ## Anteckningar {#notes}
 
 - Detta är ett AI-drivet verktyg som returnerar `202 Accepted` och bearbetar asynkront. Anslut till SSE-slutpunkten för att ta emot förloppsuppdateringar och slutresultatet.
-- Kräver att funktionspaketet **background-removal** är installerat. Returnerar `501` om paketet inte är tillgängligt.
+- Kräver att funktionspaketet **background-removal** är installerat. Returnerar `409` om paketet inte är tillgängligt.
 - HEIC-, RAW-, PSD- och SVG-indata avkodas automatiskt före bearbetning.
 - Utdata är som standard PNG för att bevara transparens runt motivet.

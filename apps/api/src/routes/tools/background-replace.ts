@@ -269,7 +269,7 @@ export function registerBackgroundReplace(app: FastifyInstance) {
 
         if (!isToolInstalled(toolId)) {
           const bundle = getBundleForTool(toolId);
-          return reply.status(501).send({
+          return reply.status(409).send({
             error: "Feature not installed",
             code: "FEATURE_NOT_INSTALLED",
             feature: TOOL_BUNDLE_MAP[toolId],

@@ -1,8 +1,9 @@
 ---
 description: "AI を使用して画像の背景を単色またはグラデーションに置き換えます。"
-i18n_source_hash: 03d2298daaa3
+i18n_source_hash: 9c7b9075583a
 i18n_provenance: human
-i18n_output_hash: a72b7f9033a8
+i18n_output_hash: ebde34e9638c
+i18n_hash_version: 2
 ---
 
 # Background Replace {#background-replace}
@@ -50,6 +51,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/background-replace \
 ## Notes {#notes}
 
 - これは `202 Accepted` を返し、非同期で処理する AI 対応ツールです。SSE エンドポイントに接続して進捗の更新と最終結果を受け取ってください。
-- **background-removal** 機能バンドルのインストールが必要です。バンドルが利用できない場合は `501` を返します。
+- **background-removal** 機能バンドルのインストールが必要です。バンドルが利用できない場合は `409` を返します。
 - HEIC、RAW、PSD、SVG の入力は処理前に自動的にデコードされます。
 - 被写体周辺の透明度を保持するため、出力はデフォルトで PNG になります。

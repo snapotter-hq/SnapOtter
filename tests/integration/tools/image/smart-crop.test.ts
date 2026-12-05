@@ -8,7 +8,7 @@
  *
  * The "face" mode requires the Python sidecar. "subject" and "trim" are
  * Sharp-only and always work. The tool goes through createToolRoute which
- * checks TOOL_BUNDLE_MAP, so 501 is possible when the bundle is not installed.
+ * checks TOOL_BUNDLE_MAP, so 409 is possible when the bundle is not installed.
  */
 
 import sharp from "sharp";
@@ -60,7 +60,7 @@ describe("Smart Crop", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [200, 202, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 409], context);
   }, 60_000);
 
   it("accepts default settings (subject mode)", async (context) => {
@@ -79,7 +79,7 @@ describe("Smart Crop", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [200, 202, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 409], context);
 
     if (res.statusCode === 200) {
       const result = JSON.parse(res.body);
@@ -87,7 +87,7 @@ describe("Smart Crop", () => {
       expect(result.processedSize).toBeGreaterThan(0);
     }
 
-    if (res.statusCode === 501) {
+    if (res.statusCode === 409) {
       const result = JSON.parse(res.body);
       expect(result.code).toBe("FEATURE_NOT_INSTALLED");
     }
@@ -112,7 +112,7 @@ describe("Smart Crop", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [200, 202, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 409], context);
 
     if (res.statusCode === 200) {
       const result = JSON.parse(res.body);
@@ -151,7 +151,7 @@ describe("Smart Crop", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [200, 202, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 409], context);
   }, 60_000);
 
   it("subject mode with padding", async (context) => {
@@ -173,7 +173,7 @@ describe("Smart Crop", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [200, 202, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 409], context);
 
     if (res.statusCode === 200) {
       const result = JSON.parse(res.body);
@@ -212,7 +212,7 @@ describe("Smart Crop", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [200, 202, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 409], context);
   }, 60_000);
 
   it("trim mode removes whitespace", async (context) => {
@@ -236,7 +236,7 @@ describe("Smart Crop", () => {
     });
 
     // trim on a blank image may 422 or succeed with a tiny result
-    expectOutcomeOrSkip(res, [200, 202, 422, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 422, 409], context);
   }, 60_000);
 
   it("trim mode with padToSquare and targetSize", async (context) => {
@@ -263,7 +263,7 @@ describe("Smart Crop", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [200, 202, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 409], context);
 
     if (res.statusCode === 200) {
       const result = JSON.parse(res.body);
@@ -344,7 +344,7 @@ describe("Smart Crop", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [200, 202, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 409], context);
   });
 
   it("handles 1x1 pixel input", async (context) => {
@@ -363,7 +363,7 @@ describe("Smart Crop", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [200, 202, 422, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 422, 409], context);
   }, 60_000);
 
   // ── Validation (always testable) ─────────────────────────────────

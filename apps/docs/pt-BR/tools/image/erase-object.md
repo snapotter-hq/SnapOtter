@@ -1,8 +1,8 @@
 ---
 description: "Remova objetos indesejados de imagens com inpainting por IA (LaMa), guiado por uma máscara da região a apagar."
-i18n_source_hash: 81253766fc4a
+i18n_source_hash: b286a8a48659
 i18n_provenance: human
-i18n_output_hash: d55d32606b8a
+i18n_output_hash: 4d78b579a937
 i18n_hash_version: 2
 ---
 
@@ -77,6 +77,6 @@ data: {"phase":"processing","stage":"Inpainting...","percent":70}
 - Requer que o pacote do modelo `object-eraser-colorize` esteja instalado (1-2 GB).
 - A máscara deve ter as mesmas dimensões da imagem de origem. Pixels brancos indicam áreas a apagar; a IA as preenche com conteúdo plausível.
 - Usa o LaMa (Large Mask Inpainting) por padrão.
-- `qualityMode=hq` primeiro preenche a área mascarada a partir do que a cerca e depois a refina com o inpainting do Stable Diffusion 1.5. Sem o bundle `inpaint-hq`, responde `501` com `code: "FEATURE_NOT_INSTALLED"`. Em um host somente com CPU cujo limite de memória não comporta o modelo, responde `422` antes de executar. As configurações do modelo são as variáveis [`SD15_INPAINT_*`](/pt-BR/guide/configuration#env-sd15-inpaint-dir).
+- `qualityMode=hq` primeiro preenche a área mascarada a partir do que a cerca e depois a refina com o inpainting do Stable Diffusion 1.5. Sem o bundle `inpaint-hq`, responde `409` com `code: "FEATURE_NOT_INSTALLED"`. Em um host somente com CPU cujo limite de memória não comporta o modelo, responde `422` antes de executar. As configurações do modelo são as variáveis [`SD15_INPAINT_*`](/pt-BR/guide/configuration#env-sd15-inpaint-dir).
 - Para formatos de saída não pré-visualizáveis no navegador, uma pré-visualização WebP é gerada junto com a saída principal.
 - Suporta os formatos de entrada HEIC/HEIF, RAW, TGA, PSD, EXR e HDR via decodificação automática.

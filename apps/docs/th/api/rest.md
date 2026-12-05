@@ -1,8 +1,8 @@
 ---
 description: "เอกสารอ้างอิง REST API ฉบับสมบูรณ์ เอนด์พอยต์ของเครื่องมือ การประมวลผลแบบแบตช์ ไปป์ไลน์ คลังไฟล์ การยืนยันตัวตน ทีม และการดำเนินงานของผู้ดูแลระบบ"
-i18n_source_hash: b13479a3e642
+i18n_source_hash: 6295eca76f49
 i18n_provenance: human
-i18n_output_hash: 268afce32a73
+i18n_output_hash: 9e8f059e4112
 i18n_hash_version: 2
 ---
 
@@ -778,5 +778,5 @@ API สนับสนุนสำหรับเครื่องมือส�
 | 413 | ไฟล์ใหญ่เกินไป (ดู `MAX_UPLOAD_SIZE_MB`) |
 | 422 | การประมวลผลล้มเหลวหลังการตรวจสอบ |
 | 429 | ถูกจำกัดอัตรา (ดู `RATE_LIMIT_PER_MIN`) |
-| 501 | ไม่ได้ติดตั้ง AI feature bundle ที่จำเป็น (`FEATURE_NOT_INSTALLED`) |
+| 409 | ไม่ได้ติดตั้ง AI feature bundle ที่จำเป็น (`FEATURE_NOT_INSTALLED`) |
 | 500 | ข้อผิดพลาดภายในเซิร์ฟเวอร์ |

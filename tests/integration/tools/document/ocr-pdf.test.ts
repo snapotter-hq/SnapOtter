@@ -148,7 +148,7 @@ describe("ocr-pdf", () => {
       body,
     });
 
-    expect(res.statusCode).toBe(501);
+    expect(res.statusCode).toBe(409);
     expect(JSON.parse(res.body)).toMatchObject({
       code: "FEATURE_NOT_INSTALLED",
       feature: "ocr",
@@ -156,7 +156,7 @@ describe("ocr-pdf", () => {
     });
   });
 
-  it("returns 501 FEATURE_NOT_INSTALLED for an unavailable accurate tier", async () => {
+  it("returns 409 FEATURE_NOT_INSTALLED for an unavailable accurate tier", async () => {
     const { body, contentType } = createMultipartPayload([
       {
         name: "file",
@@ -177,7 +177,7 @@ describe("ocr-pdf", () => {
       body,
     });
 
-    expect(res.statusCode).toBe(501);
+    expect(res.statusCode).toBe(409);
     expect(JSON.parse(res.body)).toMatchObject({
       code: "FEATURE_NOT_INSTALLED",
       feature: "ocr",

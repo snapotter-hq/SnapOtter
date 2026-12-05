@@ -2895,7 +2895,7 @@ describe("Pipeline", () => {
       });
       // Native contributors without Tesseract get an actionable execution
       // error, but Fast must be registered and must never return the optional
-      // accurate-pack 400/501 gate.
+      // accurate-pack 400/409 gate.
       expectOutcome(res, [200, 422]);
       if (res.statusCode === 200) {
         const body = JSON.parse(res.body);
@@ -3028,7 +3028,7 @@ describe("OCR API", () => {
 
       // All three params should be accepted without validation errors
       expect(res.statusCode).not.toBe(400);
-      expectOutcomeOrSkip(res, [202, 501], context);
+      expectOutcomeOrSkip(res, [202, 409, 501], context);
       if (res.statusCode === 202) {
         await cancelAcceptedJobAndWait(JSON.parse(res.body).jobId, "ai");
       }
@@ -4205,7 +4205,7 @@ describe("Noise Removal", () => {
     });
     // Either succeeds, Python sidecar unavailable, or feature not installed
     expect(res.statusCode).not.toBe(400);
-    expectOutcomeOrSkip(res, [200, 422, 501], context);
+    expectOutcomeOrSkip(res, [200, 422, 409], context);
     if (res.statusCode === 200) {
       expect(res.headers["content-type"]).toMatch(/^image\//);
       expect(res.headers["content-disposition"]).toMatch(/attachment/);
@@ -4228,8 +4228,8 @@ describe("Noise Removal", () => {
       },
       payload,
     });
-    // 400 when feature is installed, 501 when feature bundle is missing
-    expectOutcomeOrSkip(res, [400, 501], context);
+    // 400 when feature is installed, 409 when feature bundle is missing
+    expectOutcomeOrSkip(res, [400, 409], context);
   });
 
   it("returns 400 for empty file", async (context) => {
@@ -4249,8 +4249,8 @@ describe("Noise Removal", () => {
       },
       payload,
     });
-    // 400 when feature is installed, 501 when feature bundle is missing
-    expectOutcomeOrSkip(res, [400, 501], context);
+    // 400 when feature is installed, 409 when feature bundle is missing
+    expectOutcomeOrSkip(res, [400, 409], context);
   });
 
   it("accepts JPEG input", async (context) => {
@@ -4271,7 +4271,7 @@ describe("Noise Removal", () => {
       payload,
     });
     expect(res.statusCode).not.toBe(400);
-    expectOutcomeOrSkip(res, [200, 422, 501], context);
+    expectOutcomeOrSkip(res, [200, 422, 409], context);
   });
 
   it("uses default settings when none provided", async (context) => {
@@ -4289,6 +4289,6 @@ describe("Noise Removal", () => {
     });
     // Defaults should be accepted without validation errors
     expect(res.statusCode).not.toBe(400);
-    expectOutcomeOrSkip(res, [200, 422, 501], context);
+    expectOutcomeOrSkip(res, [200, 422, 409], context);
   });
 });

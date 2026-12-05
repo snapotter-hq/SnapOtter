@@ -1,9 +1,9 @@
 ---
 title: "Hata kodları"
 description: "Hata gövdesinin yapısı, kararlı kodlar ve her biri için yapılması gerekenler."
-i18n_source_hash: 82bb7d867017
+i18n_source_hash: abef7cb9a1df
 i18n_provenance: machine
-i18n_output_hash: ecc83a7aa908
+i18n_output_hash: 78f3661824ee
 i18n_hash_version: 2
 ---
 
@@ -142,7 +142,7 @@ Yinelenen ekip veya rol adları genel `CONFLICT` döndürür, eksik bir ekip vey
 
 | `code` | Durum | Anlamı | Yapılacak |
 |--------|--------|---------|------------|
-| `FEATURE_NOT_INSTALLED` | 501, veya Smart Crop'un yüz modunda 400 | Araç ya da bir işlem hattı veya toplu çalıştırmanın bir adımı, yüklü olmayan bir paket gerektiriyor. Gövde `feature` (paket kimliği) ve `featureName` içerir. | Paketi Settings bölümünden yükleyin, ardından yeniden deneyin. |
+| `FEATURE_NOT_INSTALLED` | 409, veya Smart Crop'un yüz modunda 400 | Araç ya da bir işlem hattı veya toplu çalıştırmanın bir adımı, yüklü olmayan bir paket gerektiriyor. Gövde `feature` (paket kimliği) ve `featureName` içerir. | Paketi Settings bölümünden yükleyin, ardından yeniden deneyin. |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | Paketin x86-64 kitaplıkları AVX gerektirdiği ve bu sunucunun CPU'sunda AVX bulunmadığı için bir kurulum veya çevrimdışı içe aktarma reddedildi. Hiçbir şey indirilmedi veya kurulmadı. Gövde `feature` (paket kimliği) ve `reason` (`cpu-no-avx`) içerir. `GET /api/v1/features` aynı paketi `compatibility: "incompatible"` ve `compatibilityReason: "cpu-no-avx"` ile bildirir. | SnapOtter'ı AVX'li bir CPU'da veya arm64 üzerinde çalıştırın. Diğer paketler yine de kurulur. |
 | `FEATURE_INSTALL_BUSY` | 409 | Yükleyici paylaşılan AI ortamına yazdığı ve orada durdurmak yüklü her AI aracını bozacağı için bir iptal isteği reddedildi. | Kurulumun bitmesini bekleyin, ardından paketi istemiyorsanız kaldırın. |
 | `FEATURE_INCOMPATIBLE` | 501, veya Fast OCR okuyamadığı bir dil aldığında 400 | Yüklü özellik, istenen kaliteyi veya dili yapamıyor. | Ayarı değiştirin veya bunu destekleyen bir paket yükleyin. |

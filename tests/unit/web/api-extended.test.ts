@@ -182,14 +182,14 @@ describe("parseApiError", () => {
   });
 
   it("falls through to error or fallback when FEATURE_NOT_INSTALLED or FEATURE_INCOMPATIBLE lacks string feature identifiers (#3985)", () => {
-    expect(parseApiError({ code: "FEATURE_NOT_INSTALLED" }, 501, "Fallback: 501")).toBe(
-      "Fallback: 501",
+    expect(parseApiError({ code: "FEATURE_NOT_INSTALLED" }, 409, "Fallback: 409")).toBe(
+      "Fallback: 409",
     );
     expect(
       parseApiError(
         { code: "FEATURE_NOT_INSTALLED", feature: null, featureName: { bad: true }, error: "No" },
-        501,
-        "Fallback: 501",
+        409,
+        "Fallback: 409",
       ),
     ).toBe("No");
     expect(parseApiError({ code: "FEATURE_INCOMPATIBLE" }, 501, "Fallback: 501")).toBe(

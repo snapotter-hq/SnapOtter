@@ -1,8 +1,9 @@
 ---
 description: "Zet spraak om naar tekst met AI-gestuurde transcriptie."
-i18n_source_hash: ae98c4c0aed2
+i18n_source_hash: ae8c6162f871
 i18n_provenance: human
-i18n_output_hash: 658675dcd938
+i18n_output_hash: 11e2a0eb0f8a
+i18n_hash_version: 2
 ---
 
 # Transcribe Audio {#transcribe-audio}
@@ -46,7 +47,7 @@ Volg de voortgang via SSE op `GET /api/v1/jobs/{jobId}/progress`. Wanneer de taa
 
 ## Notes {#notes}
 
-- Vereist dat het **transcription**-featurebundel is geïnstalleerd. Retourneert `501` met code `FEATURE_NOT_INSTALLED`, de ontbrekende `feature`, `featureName` en `estimatedSize` als het bundel niet beschikbaar is.
+- Vereist dat het **transcription**-featurebundel is geïnstalleerd. Retourneert `409` met code `FEATURE_NOT_INSTALLED`, de ontbrekende `feature`, `featureName` en `estimatedSize` als het bundel niet beschikbaar is.
 - Gebruikt faster-whisper voor transcriptie. Taal `auto` detecteert de gesproken taal automatisch.
 - De formaten `srt` en `vtt` bevatten tijdstempels voor elk segment, geschikt voor ondertitels.
 - Het formaat `txt` retourneert platte tekst zonder tijdstempels.

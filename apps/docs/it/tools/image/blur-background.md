@@ -1,8 +1,9 @@
 ---
 description: "Sfoca lo sfondo mantenendo il soggetto nitido usando l'IA."
-i18n_source_hash: 9073f10e6e9d
+i18n_source_hash: b48c76c97662
 i18n_provenance: human
-i18n_output_hash: 06510f368d1c
+i18n_output_hash: 0a2b9f72eac2
+i18n_hash_version: 2
 ---
 
 # Sfoca sfondo {#blur-background}
@@ -46,6 +47,6 @@ Monitora l'avanzamento tramite SSE su `GET /api/v1/jobs/{jobId}/progress`. Al co
 ## Note {#notes}
 
 - Questo è uno strumento basato su IA che restituisce `202 Accepted` ed elabora in modo asincrono. Connettiti all'endpoint SSE per ricevere gli aggiornamenti di avanzamento e il risultato finale.
-- Richiede l'installazione del bundle di funzionalità **background-removal**. Restituisce `501` se il bundle non è disponibile.
+- Richiede l'installazione del bundle di funzionalità **background-removal**. Restituisce `409` se il bundle non è disponibile.
 - Valori di intensità più elevati producono un effetto di sfocatura più forte. Valori superiori a 80 creano una pronunciata separazione simile a un bokeh.
 - Gli input HEIC, RAW, PSD e SVG vengono decodificati automaticamente prima dell'elaborazione.

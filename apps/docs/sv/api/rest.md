@@ -1,8 +1,8 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
-i18n_source_hash: b13479a3e642
+i18n_source_hash: 6295eca76f49
 i18n_provenance: human
-i18n_output_hash: e6e02ad5ef05
+i18n_output_hash: 1d2cffc685da
 i18n_hash_version: 2
 ---
 
@@ -778,5 +778,5 @@ Alla fel returnerar JSON:
 | 413 | Filen för stor (se `MAX_UPLOAD_SIZE_MB`) |
 | 422 | Bearbetning misslyckades efter validering |
 | 429 | Hastighetsbegränsad (se `RATE_LIMIT_PER_MIN`) |
-| 501 | Nödvändig AI-funktionsbunt är inte installerad (`FEATURE_NOT_INSTALLED`) |
+| 409 | Nödvändig AI-funktionsbunt är inte installerad (`FEATURE_NOT_INSTALLED`) |
 | 500 | Internt serverfel |

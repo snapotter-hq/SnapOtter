@@ -1,8 +1,9 @@
 ---
 description: "AI-संचालित ट्रांसक्रिप्शन के साथ भाषण को टेक्स्ट में बदलें।"
-i18n_source_hash: ae98c4c0aed2
+i18n_source_hash: ae8c6162f871
 i18n_provenance: human
-i18n_output_hash: c23f7caac668
+i18n_output_hash: fa4f3c717cb2
+i18n_hash_version: 2
 ---
 
 # Transcribe Audio {#transcribe-audio}
@@ -46,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/transcribe-audio \
 
 ## Notes {#notes}
 
-- **transcription** फ़ीचर बंडल को इंस्टॉल करने की आवश्यकता है। यदि बंडल उपलब्ध नहीं है तो कोड `FEATURE_NOT_INSTALLED`, गायब `feature`, `featureName`, और `estimatedSize` के साथ `501` लौटाता है।
+- **transcription** फ़ीचर बंडल को इंस्टॉल करने की आवश्यकता है। यदि बंडल उपलब्ध नहीं है तो कोड `FEATURE_NOT_INSTALLED`, गायब `feature`, `featureName`, और `estimatedSize` के साथ `409` लौटाता है।
 - ट्रांसक्रिप्शन के लिए faster-whisper का उपयोग करता है। भाषा `auto` स्वचालित रूप से बोली गई भाषा का पता लगाती है।
 - `srt` और `vtt` फ़ॉर्मेट प्रत्येक खंड के लिए टाइमस्टैम्प शामिल करते हैं, जो सबटाइटल के लिए उपयुक्त हैं।
 - `txt` फ़ॉर्मेट बिना टाइमस्टैम्प के plain text लौटाता है।

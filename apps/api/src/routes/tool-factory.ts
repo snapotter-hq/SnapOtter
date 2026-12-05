@@ -152,7 +152,7 @@ export interface ToolRouteConfig<T> {
   /**
    * For a tool whose bundle is needed only by some settings (smart-crop's face
    * mode): the id of the bundle these settings need but that is not installed,
-   * or null. A bundle id answers with the standard 501 FEATURE_NOT_INSTALLED
+   * or null. A bundle id answers with the standard 409 FEATURE_NOT_INSTALLED
    * before any job is enqueued. Direct processV2 callers (batch, pipelines)
    * skip it, so the process function must refuse the same case itself.
    */
@@ -709,7 +709,7 @@ export function createToolRoute<T>(app: FastifyInstance, config: ToolRouteConfig
         const settingsBundleId = config.missingBundle?.(settings);
         if (settingsBundleId) {
           const bundle = FEATURE_BUNDLES[settingsBundleId];
-          return reply.status(501).send({
+          return reply.status(409).send({
             error: "Feature not installed",
             code: "FEATURE_NOT_INSTALLED",
             feature: settingsBundleId,
@@ -723,7 +723,7 @@ export function createToolRoute<T>(app: FastifyInstance, config: ToolRouteConfig
         if (bundleId && !isToolInstalled(config.toolId)) {
           const missingBundleId = getFirstMissingBundleForTool(config.toolId) ?? bundleId;
           const bundle = FEATURE_BUNDLES[missingBundleId];
-          return reply.status(501).send({
+          return reply.status(409).send({
             error: "Feature not installed",
             code: "FEATURE_NOT_INSTALLED",
             feature: missingBundleId,

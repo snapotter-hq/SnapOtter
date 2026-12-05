@@ -1,8 +1,8 @@
 ---
 description: "Usuwaj niechciane obiekty z obrazów za pomocą inpaintingu AI (LaMa), kierując się maską obszaru do wymazania."
-i18n_source_hash: 81253766fc4a
+i18n_source_hash: b286a8a48659
 i18n_provenance: human
-i18n_output_hash: 620b3ebe4004
+i18n_output_hash: 070f9eb30698
 i18n_hash_version: 2
 ---
 
@@ -77,6 +77,6 @@ data: {"phase":"processing","stage":"Inpainting...","percent":70}
 - Wymaga zainstalowania pakietu modelu `object-eraser-colorize` (1-2 GB).
 - Maska musi mieć takie same wymiary jak obraz źródłowy. Białe piksele wskazują obszary do wymazania; AI wypełnia je wiarygodną treścią.
 - Domyślnie wykorzystuje LaMa (Large Mask Inpainting).
-- `qualityMode=hq` najpierw wypełnia zamaskowany obszar na podstawie otoczenia, a następnie dopracowuje go inpaintingiem Stable Diffusion 1.5. Bez pakietu `inpaint-hq` odpowiada kodem `501` i `code: "FEATURE_NOT_INSTALLED"`. Na hoście z samym CPU, którego limit pamięci nie mieści modelu, odpowiada kodem `422` przed uruchomieniem. Ustawienia modelu to zmienne [`SD15_INPAINT_*`](/pl/guide/configuration#env-sd15-inpaint-dir).
+- `qualityMode=hq` najpierw wypełnia zamaskowany obszar na podstawie otoczenia, a następnie dopracowuje go inpaintingiem Stable Diffusion 1.5. Bez pakietu `inpaint-hq` odpowiada kodem `409` i `code: "FEATURE_NOT_INSTALLED"`. Na hoście z samym CPU, którego limit pamięci nie mieści modelu, odpowiada kodem `422` przed uruchomieniem. Ustawienia modelu to zmienne [`SD15_INPAINT_*`](/pl/guide/configuration#env-sd15-inpaint-dir).
 - W przypadku formatów wyjściowych, których nie można podejrzeć w przeglądarce, obok głównego wyniku generowany jest podgląd WebP.
 - Obsługuje formaty wejściowe HEIC/HEIF, RAW, TGA, PSD, EXR i HDR poprzez automatyczne dekodowanie.

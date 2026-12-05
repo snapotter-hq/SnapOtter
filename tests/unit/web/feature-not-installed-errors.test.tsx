@@ -110,7 +110,7 @@ async function renderInDe<T>(hook: () => T) {
 }
 
 function reply(xhr: MockXhr, body: unknown, asBlob: boolean) {
-  xhr.status = 501;
+  xhr.status = 409;
   const json = JSON.stringify(body);
   xhr.responseText = json;
   xhr.response = asBlob ? new Blob([json], { type: "application/json" }) : json;

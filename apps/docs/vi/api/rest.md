@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_source_hash: b13479a3e642
+i18n_source_hash: 6295eca76f49
 i18n_provenance: human
-i18n_output_hash: 6ba09ffda2e5
+i18n_output_hash: ea42c132f4f2
 i18n_hash_version: 2
 ---
 
@@ -778,5 +778,5 @@ Mọi lỗi đều trả về JSON:
 | 413 | Tệp quá lớn (xem `MAX_UPLOAD_SIZE_MB`) |
 | 422 | Xử lý thất bại sau khi xác thực |
 | 429 | Bị giới hạn tốc độ (xem `RATE_LIMIT_PER_MIN`) |
-| 501 | Bundle tính năng AI cần thiết chưa được cài đặt (`FEATURE_NOT_INSTALLED`) |
+| 409 | Bundle tính năng AI cần thiết chưa được cài đặt (`FEATURE_NOT_INSTALLED`) |
 | 500 | Lỗi máy chủ nội bộ |

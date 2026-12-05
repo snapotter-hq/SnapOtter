@@ -1,8 +1,9 @@
 ---
 description: "Wandelt Sprache mit KI-gestützter Transkription in Text um."
-i18n_source_hash: ae98c4c0aed2
+i18n_source_hash: ae8c6162f871
 i18n_provenance: human
-i18n_output_hash: 794ba28482f6
+i18n_output_hash: 6736b0581a03
+i18n_hash_version: 2
 ---
 
 # Transcribe Audio {#transcribe-audio}
@@ -46,7 +47,7 @@ Verfolge den Fortschritt per SSE unter `GET /api/v1/jobs/{jobId}/progress`. Soba
 
 ## Notes {#notes}
 
-- Erfordert die Installation des Feature-Bundles **transcription**. Gibt `501` mit dem Code `FEATURE_NOT_INSTALLED`, dem fehlenden `feature`, `featureName` und `estimatedSize` zurück, wenn das Bundle nicht verfügbar ist.
+- Erfordert die Installation des Feature-Bundles **transcription**. Gibt `409` mit dem Code `FEATURE_NOT_INSTALLED`, dem fehlenden `feature`, `featureName` und `estimatedSize` zurück, wenn das Bundle nicht verfügbar ist.
 - Verwendet faster-whisper für die Transkription. Die Sprache `auto` erkennt die gesprochene Sprache automatisch.
 - Die Formate `srt` und `vtt` enthalten Zeitstempel für jedes Segment und eignen sich für Untertitel.
 - Das Format `txt` gibt Klartext ohne Zeitstempel zurück.

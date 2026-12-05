@@ -1,9 +1,9 @@
 ---
 description: "Das Format des Fehlerkörpers, die stabilen Codes und was bei jedem Code zu tun ist."
 title: "Fehlercodes"
-i18n_source_hash: 82bb7d867017
+i18n_source_hash: abef7cb9a1df
 i18n_provenance: machine
-i18n_output_hash: cba67661960e
+i18n_output_hash: 6dd1e4733114
 i18n_hash_version: 2
 ---
 
@@ -142,7 +142,7 @@ Tools, Batch-Läufe und Pipelines, die ein optionales KI-Bundle benötigen, verw
 
 | `code` | Status | Bedeutung | Was zu tun ist |
 |--------|--------|---------|------------|
-| `FEATURE_NOT_INSTALLED` | 501 oder 400 im Gesichtsmodus von Smart Crop | Das Tool oder ein Schritt einer Pipeline oder eines Batches benötigt ein Bundle, das nicht installiert ist. Der Körper enthält `feature` (die Bundle-ID) und `featureName`. | Installieren Sie das Bundle in den Einstellungen und versuchen Sie es erneut. |
+| `FEATURE_NOT_INSTALLED` | 409 oder 400 im Gesichtsmodus von Smart Crop | Das Tool oder ein Schritt einer Pipeline oder eines Batches benötigt ein Bundle, das nicht installiert ist. Der Körper enthält `feature` (die Bundle-ID) und `featureName`. | Installieren Sie das Bundle in den Einstellungen und versuchen Sie es erneut. |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | Eine Installation oder ein Offline-Import wurde abgelehnt, weil die x86-64-Bibliotheken des Bundles AVX benötigen und die CPU dieses Servers es nicht hat. Es wurde nichts heruntergeladen oder installiert. Der Körper enthält `feature` (die Bundle-ID) und `reason` (`cpu-no-avx`). `GET /api/v1/features` meldet dasselbe Bundle mit `compatibility: "incompatible"` und `compatibilityReason: "cpu-no-avx"`. | Betreiben Sie SnapOtter auf einer CPU mit AVX oder auf arm64. Andere Bundles lassen sich weiterhin installieren. |
 | `FEATURE_INSTALL_BUSY` | 409 | Ein Abbruch wurde abgelehnt, weil das Installationsprogramm gerade die gemeinsame KI-Umgebung beschreibt und ein Stopp an dieser Stelle jedes installierte KI-Werkzeug beschädigen würde. | Warten Sie, bis die Installation abgeschlossen ist, und deinstallieren Sie das Bundle dann, falls Sie es nicht möchten. |
 | `FEATURE_INCOMPATIBLE` | 501 oder 400, wenn Fast OCR eine Sprache erhält, die es nicht lesen kann | Die installierte Funktion kann die angeforderte Qualität oder Sprache nicht verarbeiten. | Ändern Sie die Einstellung oder installieren Sie ein Bundle, das sie unterstützt. |

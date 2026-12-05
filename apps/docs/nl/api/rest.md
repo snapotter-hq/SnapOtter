@@ -1,8 +1,8 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_source_hash: b13479a3e642
+i18n_source_hash: 6295eca76f49
 i18n_provenance: human
-i18n_output_hash: 187687848176
+i18n_output_hash: 2092e059183d
 i18n_hash_version: 2
 ---
 
@@ -778,5 +778,5 @@ Alle fouten retourneren JSON:
 | 413 | Bestand te groot (zie `MAX_UPLOAD_SIZE_MB`) |
 | 422 | Verwerking mislukt na validatie |
 | 429 | Rate-limited (zie `RATE_LIMIT_PER_MIN`) |
-| 501 | Vereiste AI-feature-bundel is niet geïnstalleerd (`FEATURE_NOT_INSTALLED`) |
+| 409 | Vereiste AI-feature-bundel is niet geïnstalleerd (`FEATURE_NOT_INSTALLED`) |
 | 500 | Interne serverfout |

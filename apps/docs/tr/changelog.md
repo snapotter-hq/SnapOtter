@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter için sürüm notları ve sürüm geçmişi. Her sürümde nelerin yeni olduğunu, geliştirildiğini ve düzeltildiğini görün."
-i18n_source_hash: c3b221e3bdf2
+i18n_source_hash: 7569f8b732cc
 i18n_provenance: machine
-i18n_output_hash: b3270ef0a2b8
+i18n_output_hash: a15d2a249f86
 i18n_hash_version: 2
 ---
 
@@ -12,6 +12,7 @@ i18n_hash_version: 2
 
 ### Değişti {#unreleased-changed}
 
+- **Eksik yapay zeka paketleri artık `409` döndürüyor.** Yanıt gövdesi değişmedi: `feature`, `featureName` ve `estimatedSize` ile birlikte `code: "FEATURE_NOT_INSTALLED"`. `code` değerine göre dallanan istemcilerin değişmesi gerekmez; paketi yükleyip yeniden deneyin. (#4354)
 - **Enterprise lisans redlerinin kendi hata kodu var.** Bir enterprise lisans denetiminden gelen 403 artık `FORBIDDEN` yerine `code: "ENTERPRISE_REQUIRED"` taşıyor, böylece bir istemci mesajı ayrıştırmadan bunu eksik bir izinden ayırt edebilir. Durum hâlâ 403, yani yalnızca durumu kontrol eden istemcilerin değişmesi gerekmiyor. (#5557)
 
 ## v2.4.0 {#v2-4-0}

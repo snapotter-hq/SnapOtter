@@ -1,8 +1,8 @@
 ---
 description: "Повний довідник REST API. Кінцеві точки інструментів, пакетна обробка, конвеєри, бібліотека файлів, автентифікація, команди й адміністративні операції."
-i18n_source_hash: b13479a3e642
+i18n_source_hash: 6295eca76f49
 i18n_provenance: human
-i18n_output_hash: 1ace184e0cde
+i18n_output_hash: 90a041496797
 i18n_hash_version: 2
 ---
 
@@ -778,5 +778,5 @@ curl -X POST http://localhost:1349/api/v1/admin/features/import \
 | 413 | Файл завеликий (див. `MAX_UPLOAD_SIZE_MB`) |
 | 422 | Обробка не вдалася після валідації |
 | 429 | Обмежено за швидкістю (див. `RATE_LIMIT_PER_MIN`) |
-| 501 | Потрібний AI-набір можливостей не встановлено (`FEATURE_NOT_INSTALLED`) |
+| 409 | Потрібний AI-набір можливостей не встановлено (`FEATURE_NOT_INSTALLED`) |
 | 500 | Внутрішня помилка сервера |

@@ -1,8 +1,8 @@
 ---
 description: "Полный справочник REST API. Эндпоинты инструментов, пакетная обработка, конвейеры, файловая библиотека, аутентификация, команды и административные операции."
-i18n_source_hash: b13479a3e642
+i18n_source_hash: 6295eca76f49
 i18n_provenance: human
-i18n_output_hash: a43c931ac5b6
+i18n_output_hash: 9c0a5f40d8d7
 i18n_hash_version: 2
 ---
 
@@ -778,5 +778,5 @@ curl -X POST http://localhost:1349/api/v1/admin/features/import \
 | 413 | Файл слишком большой (см. `MAX_UPLOAD_SIZE_MB`) |
 | 422 | Обработка не удалась после валидации |
 | 429 | Ограничение частоты запросов (см. `RATE_LIMIT_PER_MIN`) |
-| 501 | Требуемый AI-бандл функции не установлен (`FEATURE_NOT_INSTALLED`) |
+| 409 | Требуемый AI-бандл функции не установлен (`FEATURE_NOT_INSTALLED`) |
 | 500 | Внутренняя ошибка сервера |

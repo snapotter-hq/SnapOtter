@@ -30,6 +30,17 @@ export type OcrIngressResolution =
       guidance?: string;
     };
 
+/**
+ * A missing OCR pack is a conflict with the current feature state (409), while
+ * a pack that cannot serve the requested quality or language stays the older
+ * 501. Callers answer both from the same rejection body.
+ */
+export function ocrIngressStatus(
+  code: "FEATURE_NOT_INSTALLED" | "FEATURE_INCOMPATIBLE",
+): 409 | 501 {
+  return code === "FEATURE_NOT_INSTALLED" ? 409 : 501;
+}
+
 type CapabilityReader = () => OcrRuntimeCapability;
 
 export interface OcrIngressOptions {

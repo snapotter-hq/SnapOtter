@@ -1,8 +1,9 @@
 ---
 description: "AI 기반 전사로 음성을 텍스트로 변환합니다."
-i18n_source_hash: ae98c4c0aed2
+i18n_source_hash: ae8c6162f871
 i18n_provenance: human
-i18n_output_hash: 4f8c7123d0b9
+i18n_output_hash: 8004b08230f7
+i18n_hash_version: 2
 ---
 
 # 오디오 전사 {#transcribe-audio}
@@ -46,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/transcribe-audio \
 
 ## 참고 사항 {#notes}
 
-- **transcription** 기능 번들이 설치되어 있어야 합니다. 번들을 사용할 수 없는 경우 코드 `FEATURE_NOT_INSTALLED`, 누락된 `feature`, `featureName`, `estimatedSize`와 함께 `501`를 반환합니다.
+- **transcription** 기능 번들이 설치되어 있어야 합니다. 번들을 사용할 수 없는 경우 코드 `FEATURE_NOT_INSTALLED`, 누락된 `feature`, `featureName`, `estimatedSize`와 함께 `409`를 반환합니다.
 - 전사에 faster-whisper를 사용합니다. 언어 `auto`는 발화된 언어를 자동으로 감지합니다.
 - `srt` 및 `vtt` 형식은 각 세그먼트의 타임스탬프를 포함하여 자막에 적합합니다.
 - `txt` 형식은 타임스탬프 없이 일반 텍스트를 반환합니다.

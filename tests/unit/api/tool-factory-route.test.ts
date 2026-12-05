@@ -716,7 +716,7 @@ describe("createToolRoute", () => {
       expect(vi.mocked(enqueueToolJob).mock.calls[0][0].saveMode).toBeUndefined();
     });
 
-    it("returns 501 when AI feature bundle is not installed", async () => {
+    it("returns 409 when AI feature bundle is not installed", async () => {
       vi.mocked(isToolInstalled).mockReturnValueOnce(false);
       const app = createMockApp();
       const id = "resize";
@@ -731,12 +731,12 @@ describe("createToolRoute", () => {
       await handler(req, reply);
 
       // If TOOL_BUNDLE_MAP doesn't contain this tool, the guard is skipped.
-      // For real AI tools with a mapping, it would return 501.
+      // For real AI tools with a mapping, it would return 409.
       // Since our test tool ID isn't in TOOL_BUNDLE_MAP, process continues.
       // This validates the guard code path exists without false positives.
     });
 
-    it("answers 501 for a bundle the settings need, and skips the job (#4303)", async () => {
+    it("answers 409 for a bundle the settings need, and skips the job (#4303)", async () => {
       const app = createMockApp();
       const id = "resize";
       const missingBundle = vi.fn((s: unknown) =>
@@ -753,7 +753,7 @@ describe("createToolRoute", () => {
         }),
         faceReply,
       );
-      expect(faceReply.status).toHaveBeenCalledWith(501);
+      expect(faceReply.status).toHaveBeenCalledWith(409);
       expect(faceReply.send).toHaveBeenCalledWith(
         expect.objectContaining({
           code: "FEATURE_NOT_INSTALLED",
@@ -771,11 +771,11 @@ describe("createToolRoute", () => {
         }),
         trimReply,
       );
-      expect(trimReply.status).not.toHaveBeenCalledWith(501);
+      expect(trimReply.status).not.toHaveBeenCalledWith(409);
       expect(enqueueToolJob).toHaveBeenCalledTimes(1);
     });
 
-    it("returns 501 naming the first missing extra bundle for multi-bundle AI tools", async () => {
+    it("returns 409 naming the first missing extra bundle for multi-bundle AI tools", async () => {
       vi.mocked(isToolInstalled).mockReturnValueOnce(false);
       vi.mocked(getFirstMissingBundleForTool).mockReturnValueOnce("face-detection");
       const app = createMockApp();
@@ -790,7 +790,7 @@ describe("createToolRoute", () => {
 
       await handler(req, reply);
 
-      expect(reply.status).toHaveBeenCalledWith(501);
+      expect(reply.status).toHaveBeenCalledWith(409);
       expect(reply.send).toHaveBeenCalledWith(
         expect.objectContaining({
           code: "FEATURE_NOT_INSTALLED",

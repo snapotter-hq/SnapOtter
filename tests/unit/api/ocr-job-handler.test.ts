@@ -975,7 +975,7 @@ describe("OCR route enqueue safety", () => {
             providers: [],
           });
         },
-        501,
+        409,
         { error: "Feature not installed" },
       ],
       [
@@ -1097,7 +1097,7 @@ describe("OCR route enqueue safety", () => {
             providers: [],
           });
         },
-        501,
+        409,
       ],
       [
         "enqueue failure without persisted jobs row",

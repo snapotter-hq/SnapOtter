@@ -24,7 +24,11 @@ import { asInputErrorIfUndecodable } from "../../lib/image-error.js";
 import { trackClientDisconnect } from "../../lib/ingress-disconnect.js";
 import { multipartFailure } from "../../lib/multipart-parts.js";
 import { deleteObject } from "../../lib/object-storage.js";
-import { ocrRuntimeUnavailable, resolveOcrIngressSettings } from "../../lib/ocr-capability.js";
+import {
+  ocrIngressStatus,
+  ocrRuntimeUnavailable,
+  resolveOcrIngressSettings,
+} from "../../lib/ocr-capability.js";
 import { validateStagedOcrImage } from "../../lib/ocr-ingress-validation.js";
 import {
   ocrUploadErrorMessage,
@@ -261,7 +265,7 @@ export function registerOcr(app: FastifyInstance) {
         await discardUpload(inputKey);
         const bundleId = TOOL_OPTIONAL_BUNDLE_MAP[toolId];
         const bundle = getOptionalBundleForTool(toolId);
-        return reply.status(501).send({
+        return reply.status(ocrIngressStatus(ocrResolution.code)).send({
           error:
             ocrResolution.code === "FEATURE_INCOMPATIBLE"
               ? "Feature incompatible"

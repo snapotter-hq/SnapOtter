@@ -8,6 +8,7 @@ description: Release notes and version history for SnapOtter. See what's new, im
 
 ### Changed {#unreleased-changed}
 
+- **Missing AI bundles return 409 instead of 501.** A tool, batch run, or pipeline step that needs an uninstalled bundle now answers `409 Conflict` with the same `FEATURE_NOT_INSTALLED` body, including `feature`, `featureName`, and `estimatedSize`. The body did not change, so clients that branch on `code` need no change. Anything that treated 501 as permanent should install the bundle and retry. (#4354)
 - **Enterprise licence refusals have their own error code.** A 403 from an enterprise licence gate now carries `code: "ENTERPRISE_REQUIRED"` instead of `FORBIDDEN`, so a client can tell it from a missing permission without parsing the message. The status is still 403, so clients that only check the status need no change. (#5557)
 
 ## v2.4.0 {#v2-4-0}

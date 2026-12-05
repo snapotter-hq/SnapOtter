@@ -1,8 +1,8 @@
 ---
 description: "Riferimento completo dell'API REST. Endpoint degli strumenti, elaborazione batch, pipeline, libreria file, autenticazione, team e operazioni di amministrazione."
-i18n_source_hash: b13479a3e642
+i18n_source_hash: 6295eca76f49
 i18n_provenance: human
-i18n_output_hash: 4f92ba26c7d6
+i18n_output_hash: 2ad941c085a9
 i18n_hash_version: 2
 ---
 
@@ -778,5 +778,5 @@ Tutti gli errori restituiscono JSON:
 | 413 | File troppo grande (vedi `MAX_UPLOAD_SIZE_MB`) |
 | 422 | Elaborazione fallita dopo la convalida |
 | 429 | Frequenza limitata (vedi `RATE_LIMIT_PER_MIN`) |
-| 501 | Il bundle della funzionalità AI richiesto non è installato (`FEATURE_NOT_INSTALLED`) |
+| 409 | Il bundle della funzionalità AI richiesto non è installato (`FEATURE_NOT_INSTALLED`) |
 | 500 | Errore interno del server |

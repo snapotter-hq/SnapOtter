@@ -1,8 +1,8 @@
 ---
 description: "Release notes en versiegeschiedenis van SnapOtter. Bekijk wat er nieuw, verbeterd en opgelost is in elke release."
-i18n_source_hash: c3b221e3bdf2
+i18n_source_hash: 7569f8b732cc
 i18n_provenance: machine
-i18n_output_hash: 71d7375315f0
+i18n_output_hash: 1518c903fbf5
 i18n_hash_version: 2
 ---
 
@@ -12,6 +12,7 @@ i18n_hash_version: 2
 
 ### Gewijzigd {#unreleased-changed}
 
+- **Ontbrekende AI-bundels geven nu `409` terug.** De body blijft gelijk: `code: "FEATURE_NOT_INSTALLED"` met `feature`, `featureName` en `estimatedSize`. Clients die op `code` vertrouwen hoeven niets te wijzigen; installeer de bundel en probeer het opnieuw. (#4354)
 - **Enterprise-licentieweigeringen hebben hun eigen foutcode.** Een 403 van een enterprise-licentiecontrole draagt nu `code: "ENTERPRISE_REQUIRED"` in plaats van `FORBIDDEN`, zodat een client het kan onderscheiden van een ontbrekende machtiging zonder het bericht te lezen. De status blijft 403, dus clients die alleen de status controleren hoeven niets te wijzigen. (#5557)
 
 ## v2.4.0 {#v2-4-0}

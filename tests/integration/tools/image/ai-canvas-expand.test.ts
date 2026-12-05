@@ -3,7 +3,7 @@
  *
  * This tool uses async processing: valid requests return 202 with a jobId,
  * and the result is delivered via SSE. The Python sidecar is not available
- * in the test environment, so the route returns 501 (not installed).
+ * in the test environment, so the route returns 409 (not installed).
  * Validation paths are always testable regardless of sidecar availability.
  */
 
@@ -36,7 +36,7 @@ afterAll(async () => {
 describe("AI Canvas Expand", () => {
   // -- Processing (sidecar-dependent) ------------------------------------
 
-  it("returns 501 when AI sidecar is not installed", async (context) => {
+  it("returns 409 when AI sidecar is not installed", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -60,8 +60,8 @@ describe("AI Canvas Expand", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
-    if (res.statusCode === 501) {
+    expectOutcomeOrSkip(res, [202, 409], context);
+    if (res.statusCode === 409) {
       const json = JSON.parse(res.body);
       expect(json.code).toBe("FEATURE_NOT_INSTALLED");
     }
@@ -87,8 +87,8 @@ describe("AI Canvas Expand", () => {
       body,
     });
 
-    // 400 when sidecar is available (validation runs), 501 when not (isToolInstalled check fires first)
-    expectOutcomeOrSkip(res, [400, 501], context);
+    // 400 when sidecar is available (validation runs), 409 when not (isToolInstalled check fires first)
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const json = JSON.parse(res.body);
       expect(json.error).toMatch(/no image/i);
@@ -111,8 +111,8 @@ describe("AI Canvas Expand", () => {
     });
 
     // Without settings, defaults apply: all extends = 0 => "at least one direction" error
-    // But 501 fires first if sidecar is not installed
-    expectOutcomeOrSkip(res, [400, 501], context);
+    // But 409 fires first if sidecar is not installed
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const json = JSON.parse(res.body);
       expect(json.error).toMatch(/at least one extend direction/i);
@@ -138,7 +138,7 @@ describe("AI Canvas Expand", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const json = JSON.parse(res.body);
       expect(json.error).toMatch(/at least one extend direction/i);
@@ -169,14 +169,14 @@ describe("AI Canvas Expand", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const json = JSON.parse(res.body);
       expect(json.error).toMatch(/invalid settings/i);
     }
   });
 
-  it("accepts valid request format (202 or 501)", async (context) => {
+  it("accepts valid request format (202 or 409)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -200,7 +200,7 @@ describe("AI Canvas Expand", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
+    expectOutcomeOrSkip(res, [202, 409], context);
     if (res.statusCode === 202) {
       const json = JSON.parse(res.body);
       expect(json.jobId).toBeDefined();
@@ -260,7 +260,7 @@ describe("AI Canvas Expand", () => {
         body,
       });
 
-      expectOutcomeOrSkip(res, [202, 501], context);
+      expectOutcomeOrSkip(res, [202, 409], context);
     }
   }, 60_000);
 
@@ -289,7 +289,7 @@ describe("AI Canvas Expand", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const json = JSON.parse(res.body);
       expect(json.error).toMatch(/invalid settings/i);
@@ -320,6 +320,6 @@ describe("AI Canvas Expand", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
+    expectOutcomeOrSkip(res, [202, 409], context);
   }, 60_000);
 });

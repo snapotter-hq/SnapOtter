@@ -157,10 +157,10 @@ describe("parseApiError and failedAnswerMessage", () => {
       estimatedSize: "500MB",
     };
     const feature = en.featureBundles["background-removal"].name;
-    expect(failedAnswerMessage(en, body, 501, FALLBACK)).toBe(
+    expect(failedAnswerMessage(en, body, 409, FALLBACK)).toBe(
       format(en.errors.featureNotInstalled, { feature }),
     );
-    expect(failedAnswerMessage(en, body, 501, FALLBACK, "Remove Background")).toBe(
+    expect(failedAnswerMessage(en, body, 409, FALLBACK, "Remove Background")).toBe(
       format(en.errors.featureNotInstalledForTool, { tool: "Remove Background", feature }),
     );
   });

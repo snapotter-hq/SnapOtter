@@ -1,8 +1,8 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_source_hash: b13479a3e642
+i18n_source_hash: 6295eca76f49
 i18n_provenance: human
-i18n_output_hash: afc9b43d76f3
+i18n_output_hash: d3feabc713bb
 i18n_hash_version: 2
 ---
 
@@ -778,5 +778,5 @@ Tüm hatalar JSON döndürür:
 | 413 | Dosya çok büyük (`MAX_UPLOAD_SIZE_MB` bölümüne bakın) |
 | 422 | Doğrulamadan sonra işleme başarısız oldu |
 | 429 | Hız sınırlaması (`RATE_LIMIT_PER_MIN` bölümüne bakın) |
-| 501 | Gerekli yapay zeka özellik paketi kurulu değil (`FEATURE_NOT_INSTALLED`) |
+| 409 | Gerekli yapay zeka özellik paketi kurulu değil (`FEATURE_NOT_INSTALLED`) |
 | 500 | Dahili sunucu hatası |

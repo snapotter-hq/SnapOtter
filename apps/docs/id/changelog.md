@@ -1,8 +1,8 @@
 ---
 description: "Catatan rilis dan riwayat versi untuk SnapOtter. Lihat apa yang baru, ditingkatkan, dan diperbaiki di setiap rilis."
-i18n_source_hash: c3b221e3bdf2
+i18n_source_hash: 7569f8b732cc
 i18n_provenance: machine
-i18n_output_hash: 58b961ea19a9
+i18n_output_hash: fa8787f5bbe4
 i18n_hash_version: 2
 ---
 
@@ -12,6 +12,7 @@ i18n_hash_version: 2
 
 ### Diubah {#unreleased-changed}
 
+- **Bundle AI yang tidak terpasang kini mengembalikan `409`.** Isi respons tidak berubah: `code: "FEATURE_NOT_INSTALLED"` dengan `feature`, `featureName`, dan `estimatedSize`. Klien yang bercabang pada `code` tidak perlu berubah; pasang bundel lalu coba lagi. (#4354)
 - **Penolakan lisensi enterprise memiliki kode kesalahannya sendiri.** Respons 403 dari pemeriksaan lisensi enterprise kini membawa `code: "ENTERPRISE_REQUIRED"` alih-alih `FORBIDDEN`, sehingga klien dapat membedakannya dari izin yang hilang tanpa mengurai pesan. Statusnya tetap 403, jadi klien yang hanya memeriksa status tidak perlu berubah. (#5557)
 
 ## v2.4.0 {#v2-4-0}

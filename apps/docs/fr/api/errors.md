@@ -1,9 +1,9 @@
 ---
 title: "Codes d'erreur"
 description: "La forme du corps d'erreur, les codes stables et la marche à suivre pour chacun."
-i18n_source_hash: 82bb7d867017
+i18n_source_hash: abef7cb9a1df
 i18n_provenance: machine
-i18n_output_hash: c8f6e2e10803
+i18n_output_hash: bc0cc91ddb16
 i18n_hash_version: 2
 ---
 
@@ -142,7 +142,7 @@ Les outils, les exécutions par lot et les pipelines qui nécessitent un bundle 
 
 | `code` | Statut | Signification | Que faire |
 |--------|--------|---------|------------|
-| `FEATURE_NOT_INSTALLED` | 501, ou 400 depuis le mode visage de Smart Crop | L'outil, ou une étape d'un pipeline ou d'un lot, nécessite un bundle qui n'est pas installé. Le corps inclut `feature` (l'ID du bundle) et `featureName`. | Installez le bundle dans les Paramètres, puis réessayez. |
+| `FEATURE_NOT_INSTALLED` | 409, ou 400 depuis le mode visage de Smart Crop | L'outil, ou une étape d'un pipeline ou d'un lot, nécessite un bundle qui n'est pas installé. Le corps inclut `feature` (l'ID du bundle) et `featureName`. | Installez le bundle dans les Paramètres, puis réessayez. |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | Une installation ou un import hors ligne a été refusé car les bibliothèques x86-64 du bundle nécessitent AVX et le CPU de ce serveur ne l'a pas. Rien n'a été téléchargé ni installé. Le corps inclut `feature` (l'ID du bundle) et `reason` (`cpu-no-avx`). `GET /api/v1/features` signale le même bundle avec `compatibility: "incompatible"` et `compatibilityReason: "cpu-no-avx"`. | Exécutez SnapOtter sur un CPU avec AVX, ou sur arm64. Les autres bundles s'installent normalement. |
 | `FEATURE_INSTALL_BUSY` | 409 | Une annulation a été refusée parce que l'installateur écrit dans l'environnement IA partagé, et l'arrêter à ce moment-là casserait tous les outils IA installés. | Attendez la fin de l'installation, puis désinstallez le bundle si vous n'en voulez pas. |
 | `FEATURE_INCOMPATIBLE` | 501, ou 400 quand Fast OCR reçoit une langue qu'il ne sait pas lire | La fonctionnalité installée ne peut pas fournir la qualité ou la langue demandée. | Modifiez le paramètre, ou installez un bundle qui le prend en charge. |

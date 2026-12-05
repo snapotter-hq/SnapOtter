@@ -221,7 +221,7 @@ export function registerRestorePhoto(app: FastifyInstance) {
 
         if (!isToolInstalled("restore-photo")) {
           const bundle = getBundleForTool("restore-photo");
-          return reply.status(501).send({
+          return reply.status(409).send({
             error: "Feature not installed",
             code: "FEATURE_NOT_INSTALLED",
             feature: "photo-restoration",

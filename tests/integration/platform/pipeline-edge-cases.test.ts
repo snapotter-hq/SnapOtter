@@ -1275,11 +1275,11 @@ describe("Pipeline OCR step ingress gating", () => {
       steps: [{ toolId: "ocr", settings: { quality: "best" } }],
     });
 
-    expect(res.statusCode).toBe(501);
     const json = JSON.parse(res.body);
-    // Hosts without a published runtime report NOT_INSTALLED; hosts the
-    // runtime does not target report INCOMPATIBLE. Both are 501 refusals.
+    // Hosts without a published runtime report NOT_INSTALLED (409); hosts the
+    // runtime does not target report INCOMPATIBLE (501).
     expect(["FEATURE_NOT_INSTALLED", "FEATURE_INCOMPATIBLE"]).toContain(json.code);
+    expect(res.statusCode).toBe(json.code === "FEATURE_NOT_INSTALLED" ? 409 : 501);
     expect(json.requestedQuality).toBe("best");
     expect(json.compatibilityReason).toBeDefined();
   });
@@ -1385,7 +1385,7 @@ describe("Pipeline AI step bundle gating", () => {
       ],
     });
 
-    expect(res.statusCode).toBe(501);
+    expect(res.statusCode).toBe(409);
     const json = JSON.parse(res.body);
     expect(json.code).toBe("FEATURE_NOT_INSTALLED");
     expect(json.feature).toBe("background-removal");
@@ -1398,7 +1398,7 @@ describe("Pipeline AI step bundle gating", () => {
       steps: [{ toolId: "remove-background", settings: {} }],
     });
 
-    expect(res.statusCode).toBe(501);
+    expect(res.statusCode).toBe(409);
     const json = JSON.parse(res.body);
     expect(json.code).toBe("FEATURE_NOT_INSTALLED");
     expect(json.feature).toBe("background-removal");

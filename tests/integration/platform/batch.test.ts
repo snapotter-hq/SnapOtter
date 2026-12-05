@@ -1069,7 +1069,7 @@ describe("Batch size limit", () => {
 
 // ── AI tool without its model bundle ────────────────────────────
 describe("Batch AI tool with missing bundle", () => {
-  it("returns 501 FEATURE_NOT_INSTALLED before touching any file", async () => {
+  it("returns 409 FEATURE_NOT_INSTALLED before touching any file", async () => {
     // No AI bundles are ever installed in the test environment, so
     // remove-background (bundle: background-removal) must be refused after
     // settings validation but before per-file processing.
@@ -1085,7 +1085,7 @@ describe("Batch AI tool with missing bundle", () => {
       body,
     });
 
-    expect(res.statusCode).toBe(501);
+    expect(res.statusCode).toBe(409);
     const result = JSON.parse(res.body);
     expect(result.error).toBe("Feature not installed");
     expect(result.code).toBe("FEATURE_NOT_INSTALLED");

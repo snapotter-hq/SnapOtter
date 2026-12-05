@@ -2,7 +2,7 @@
  * Integration tests for the OCR AI tool (/api/v1/tools/image/ocr).
  *
  * OCR is always accepted asynchronously. Fast is built in; Balanced and Best
- * return 501 when the optional accurate runtime is unavailable.
+ * return 409 when the optional accurate runtime is unavailable.
  */
 
 import sharp from "sharp";
@@ -45,7 +45,7 @@ async function awaitOcrResult(
   response: { statusCode: number; body: string },
   options: { allowFailure?: boolean; timeoutMs?: number } = {},
 ): Promise<Record<string, unknown> | undefined> {
-  if (response.statusCode === 501) return undefined;
+  if (response.statusCode === 409 || response.statusCode === 501) return undefined;
 
   expect(response.statusCode).toBe(202);
   const accepted = JSON.parse(response.body) as { jobId?: string; async?: boolean };
@@ -136,7 +136,7 @@ describe("ocr", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
+    expectOutcomeOrSkip(res, [202, 409, 501], context);
     await awaitOcrResult(res);
   }, 60_000);
 
@@ -251,8 +251,8 @@ describe("ocr", () => {
       body,
     });
 
-    // 400 when sidecar is available, 501 when not (isToolInstalled check fires first)
-    expectOutcomeOrSkip(res, [400, 501], context);
+    // 400 when sidecar is available, 409 when not (isToolInstalled check fires first)
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const json = JSON.parse(res.body);
       expect(json.error).toMatch(/no image/i);
@@ -272,7 +272,7 @@ describe("ocr", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
   });
 
   it("rejects invalid quality value (400)", async (context) => {
@@ -291,7 +291,7 @@ describe("ocr", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
   });
 
   it("rejects invalid language value (400)", async (context) => {
@@ -310,7 +310,7 @@ describe("ocr", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
   });
 
   it("rejects unauthenticated requests (401)", async () => {

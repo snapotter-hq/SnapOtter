@@ -1,8 +1,8 @@
 ---
 description: "Vollständige REST-API-Referenz. Tool-Endpunkte, Stapelverarbeitung, Pipelines, Dateibibliothek, Authentifizierung, Teams und Admin-Operationen."
-i18n_source_hash: b13479a3e642
+i18n_source_hash: 6295eca76f49
 i18n_provenance: human
-i18n_output_hash: d87efaa6dc54
+i18n_output_hash: f6563ff5483d
 i18n_hash_version: 2
 ---
 
@@ -778,5 +778,5 @@ Alle Fehler geben JSON zurück:
 | 413 | Datei zu groß (siehe `MAX_UPLOAD_SIZE_MB`) |
 | 422 | Verarbeitung nach der Validierung fehlgeschlagen |
 | 429 | Ratenbegrenzt (siehe `RATE_LIMIT_PER_MIN`) |
-| 501 | Erforderliches KI-Feature-Bundle ist nicht installiert (`FEATURE_NOT_INSTALLED`) |
+| 409 | Erforderliches KI-Feature-Bundle ist nicht installiert (`FEATURE_NOT_INSTALLED`) |
 | 500 | Interner Serverfehler |

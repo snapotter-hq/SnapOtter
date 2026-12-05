@@ -1,8 +1,9 @@
 ---
 description: "Gör bakgrunden suddig medan motivet hålls skarpt med hjälp av AI."
-i18n_source_hash: 9073f10e6e9d
+i18n_source_hash: b48c76c97662
 i18n_provenance: human
-i18n_output_hash: f355ebbe24a7
+i18n_output_hash: efdf43c7f638
+i18n_hash_version: 2
 ---
 
 # Suddig bakgrund {#blur-background}
@@ -46,6 +47,6 @@ Följ förloppet via SSE på `GET /api/v1/jobs/{jobId}/progress`. När jobbet ä
 ## Anteckningar {#notes}
 
 - Detta är ett AI-drivet verktyg som returnerar `202 Accepted` och bearbetar asynkront. Anslut till SSE-slutpunkten för att ta emot förloppsuppdateringar och slutresultatet.
-- Kräver att funktionspaketet **background-removal** är installerat. Returnerar `501` om paketet inte är tillgängligt.
+- Kräver att funktionspaketet **background-removal** är installerat. Returnerar `409` om paketet inte är tillgängligt.
 - Högre intensitetsvärden ger en starkare oskärpeeffekt. Värden över 80 skapar en tydlig bokeh-liknande separation.
 - HEIC-, RAW-, PSD- och SVG-indata avkodas automatiskt före bearbetning.

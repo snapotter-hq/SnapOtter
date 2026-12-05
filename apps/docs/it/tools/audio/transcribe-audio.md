@@ -1,8 +1,9 @@
 ---
 description: "Converte il parlato in testo con trascrizione basata su AI."
-i18n_source_hash: ae98c4c0aed2
+i18n_source_hash: ae8c6162f871
 i18n_provenance: human
-i18n_output_hash: 654e18766567
+i18n_output_hash: 07698b2e10aa
+i18n_hash_version: 2
 ---
 
 # Transcribe Audio {#transcribe-audio}
@@ -46,7 +47,7 @@ Monitora l'avanzamento tramite SSE su `GET /api/v1/jobs/{jobId}/progress`. Al co
 
 ## Notes {#notes}
 
-- Richiede l'installazione del feature bundle **transcription**. Restituisce `501` con codice `FEATURE_NOT_INSTALLED`, il `feature` mancante, `featureName` e `estimatedSize` se il bundle non è disponibile.
+- Richiede l'installazione del feature bundle **transcription**. Restituisce `409` con codice `FEATURE_NOT_INSTALLED`, il `feature` mancante, `featureName` e `estimatedSize` se il bundle non è disponibile.
 - Usa faster-whisper per la trascrizione. La lingua `auto` rileva automaticamente la lingua parlata.
 - I formati `srt` e `vtt` includono i timestamp per ogni segmento, adatti ai sottotitoli.
 - Il formato `txt` restituisce testo semplice senza timestamp.

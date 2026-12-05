@@ -196,7 +196,7 @@ export function registerEnhanceFaces(app: FastifyInstance) {
         if (!isToolInstalled(toolId)) {
           const missingBundleId = getFirstMissingBundleForTool(toolId) ?? TOOL_BUNDLE_MAP[toolId];
           const bundle = FEATURE_BUNDLES[missingBundleId];
-          return reply.status(501).send({
+          return reply.status(409).send({
             error: "Feature not installed",
             code: "FEATURE_NOT_INSTALLED",
             feature: missingBundleId,

@@ -3,7 +3,7 @@
  *
  * This tool uses async processing: valid requests return 202 with a jobId,
  * and the result is delivered via SSE. Tests accept both 202 (processing
- * accepted) and 501 (not installed) for the processing path while fully
+ * accepted) and 409 (not installed) for the processing path while fully
  * testing validation paths.
  */
 
@@ -56,7 +56,7 @@ describe("Upscale", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
+    expectOutcomeOrSkip(res, [202, 409], context);
   }, 60_000);
 
   it("accepts default settings (2x scale)", async (context) => {
@@ -75,7 +75,7 @@ describe("Upscale", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
+    expectOutcomeOrSkip(res, [202, 409], context);
 
     if (res.statusCode === 202) {
       const result = JSON.parse(res.body);
@@ -83,7 +83,7 @@ describe("Upscale", () => {
       expect(result.async).toBe(true);
     }
 
-    if (res.statusCode === 501) {
+    if (res.statusCode === 409) {
       const result = JSON.parse(res.body);
       expect(result.code).toBe("FEATURE_NOT_INSTALLED");
     }
@@ -108,7 +108,7 @@ describe("Upscale", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
+    expectOutcomeOrSkip(res, [202, 409], context);
   }, 60_000);
 
   it("accepts model and faceEnhance options", async (context) => {
@@ -134,7 +134,7 @@ describe("Upscale", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
+    expectOutcomeOrSkip(res, [202, 409], context);
   }, 60_000);
 
   it("accepts denoise and format options", async (context) => {
@@ -161,7 +161,7 @@ describe("Upscale", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
+    expectOutcomeOrSkip(res, [202, 409], context);
   }, 60_000);
 
   it("accepts scale as a string (coerced to number)", async (context) => {
@@ -183,7 +183,7 @@ describe("Upscale", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
+    expectOutcomeOrSkip(res, [202, 409], context);
   }, 60_000);
 
   it("processes JPEG input", async (context) => {
@@ -202,7 +202,7 @@ describe("Upscale", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
+    expectOutcomeOrSkip(res, [202, 409], context);
   }, 60_000);
 
   it("handles HEIC input", { timeout: 120_000 }, async (context) => {
@@ -221,7 +221,7 @@ describe("Upscale", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
+    expectOutcomeOrSkip(res, [202, 409], context);
   });
 
   it("handles 1x1 pixel input", async (context) => {
@@ -240,7 +240,7 @@ describe("Upscale", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 422, 501], context);
+    expectOutcomeOrSkip(res, [202, 422, 409], context);
   }, 60_000);
 
   // ── Validation (always testable) ─────────────────────────────────
@@ -260,7 +260,7 @@ describe("Upscale", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/no image/i);
@@ -283,7 +283,7 @@ describe("Upscale", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/json/i);
@@ -325,7 +325,7 @@ describe("Upscale", () => {
       body,
     });
 
-    if (res.statusCode === 501) return;
+    if (res.statusCode === 409) return;
 
     expect(res.statusCode).toBe(202);
     const result = JSON.parse(res.body);
@@ -351,7 +351,7 @@ describe("Upscale", () => {
       body,
     });
 
-    if (res.statusCode === 501) return;
+    if (res.statusCode === 409) return;
 
     const elapsed = Date.now() - start;
     expect(res.statusCode).toBe(202);

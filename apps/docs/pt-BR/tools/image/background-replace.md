@@ -1,8 +1,9 @@
 ---
 description: "Substitua o fundo da imagem por uma cor sólida ou gradiente usando IA."
-i18n_source_hash: 03d2298daaa3
+i18n_source_hash: 9c7b9075583a
 i18n_provenance: human
-i18n_output_hash: a7f8458479e6
+i18n_output_hash: b2f2f85d2ce2
+i18n_hash_version: 2
 ---
 
 # Substituir Fundo {#background-replace}
@@ -50,6 +51,6 @@ Acompanhe o progresso via SSE em `GET /api/v1/jobs/{jobId}/progress`. Quando o t
 ## Observações {#notes}
 
 - Esta é uma ferramenta baseada em IA que retorna `202 Accepted` e processa de forma assíncrona. Conecte-se ao endpoint SSE para receber atualizações de progresso e o resultado final.
-- Requer que o pacote de recurso **background-removal** esteja instalado. Retorna `501` se o pacote não estiver disponível.
+- Requer que o pacote de recurso **background-removal** esteja instalado. Retorna `409` se o pacote não estiver disponível.
 - Entradas HEIC, RAW, PSD e SVG são decodificadas automaticamente antes do processamento.
 - A saída padrão é PNG para preservar a transparência ao redor do objeto.

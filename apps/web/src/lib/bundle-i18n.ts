@@ -26,7 +26,7 @@ export function bundleDescription(
 }
 
 /**
- * The message for a 501 FEATURE_NOT_INSTALLED answer. The API names the
+ * The message for a 409 FEATURE_NOT_INSTALLED answer. The API names the
  * bundle by id (`feature`) and in English (`featureName`); the id wins so the
  * user reads the bundle in their own language. Pass the already-translated
  * tool name when the failure belongs to one tool rather than a pipeline.

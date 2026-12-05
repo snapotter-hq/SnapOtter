@@ -1,8 +1,9 @@
 ---
 description: "تحويل الكلام إلى نص عبر نسخ مدعوم بالذكاء الاصطناعي."
-i18n_source_hash: ae98c4c0aed2
+i18n_source_hash: ae8c6162f871
 i18n_provenance: human
-i18n_output_hash: 7102449deaab
+i18n_output_hash: 9317d75b98f8
+i18n_hash_version: 2
 ---
 
 # نسخ الصوت {#transcribe-audio}
@@ -46,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/transcribe-audio \
 
 ## ملاحظات {#notes}
 
-- يتطلب تثبيت حزمة ميزة **transcription**. يُرجع `501` برمز `FEATURE_NOT_INSTALLED`، وحقل `feature` المفقود، و`featureName`، و`estimatedSize` إذا لم تكن الحزمة متاحة.
+- يتطلب تثبيت حزمة ميزة **transcription**. يُرجع `409` برمز `FEATURE_NOT_INSTALLED`، وحقل `feature` المفقود، و`featureName`، و`estimatedSize` إذا لم تكن الحزمة متاحة.
 - يستخدم faster-whisper للنسخ. تكتشف اللغة `auto` اللغة المنطوقة تلقائيًا.
 - يتضمّن تنسيقا `srt` و`vtt` طوابع زمنية لكل مقطع، مناسبة للترجمات.
 - يُرجع تنسيق `txt` نصًا عاديًا بدون طوابع زمنية.

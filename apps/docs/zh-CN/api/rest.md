@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 参考。工具端点、批处理、流水线、文件库、身份验证、团队以及管理操作。"
-i18n_source_hash: b13479a3e642
+i18n_source_hash: 6295eca76f49
 i18n_provenance: human
-i18n_output_hash: 2a451638afa4
+i18n_output_hash: dc3629b80375
 i18n_hash_version: 2
 ---
 
@@ -778,5 +778,5 @@ SCIM 发现端点是公开的。用户和组端点需要上面生成的 SCIM 承
 | 413 | 文件过大（见 `MAX_UPLOAD_SIZE_MB`） |
 | 422 | 校验通过后处理失败 |
 | 429 | 已被限流（见 `RATE_LIMIT_PER_MIN`） |
-| 501 | 所需的 AI 功能捆绑包未安装（`FEATURE_NOT_INSTALLED`） |
+| 409 | 所需的 AI 功能捆绑包未安装（`FEATURE_NOT_INSTALLED`） |
 | 500 | 服务器内部错误 |

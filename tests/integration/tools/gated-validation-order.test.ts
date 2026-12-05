@@ -1,6 +1,6 @@
 /**
  * Bundle-gated custom routes must validate the request body before they answer
- * 501 FEATURE_NOT_INSTALLED (#4367).
+ * 409 FEATURE_NOT_INSTALLED (#4367).
  *
  * `createToolRoute` already parses settings before its bundle check. The
  * hand-written AI routes used to run their gate first, so an invalid setting or
@@ -8,7 +8,7 @@
  * installed. These tests force the not-installed state (the per-fork DATA_DIR
  * starts empty) and prove that:
  *   - invalid settings or a bad file answer 400, and
- *   - valid settings still answer 501 with the same FEATURE_NOT_INSTALLED body.
+ *   - valid settings still answer 409 with the same FEATURE_NOT_INSTALLED body.
  */
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -61,10 +61,13 @@ function postImage(
 }
 
 function expectNotInstalled(res: { statusCode: number; body: string }) {
-  expect(res.statusCode).toBe(501);
+  expect(res.statusCode).toBe(409);
   expect(JSON.parse(res.body)).toMatchObject({
     error: "Feature not installed",
     code: "FEATURE_NOT_INSTALLED",
+    feature: expect.any(String),
+    featureName: expect.any(String),
+    estimatedSize: expect.any(String),
   });
 }
 
@@ -94,11 +97,11 @@ const SETTINGS_CASES: Array<[string, Record<string, unknown>, Record<string, unk
 
 describe("bundle-gated image tools validate before the feature gate", () => {
   describe.each(SETTINGS_CASES)("%s", (toolId, invalidSettings, validSettings) => {
-    it("answers 400 for invalid settings instead of 501", async () => {
+    it("answers 400 for invalid settings instead of 409", async () => {
       expectInvalidSettings(await postImage(toolId, invalidSettings));
     });
 
-    it("still answers 501 for valid settings when the bundle is missing", async () => {
+    it("still answers 409 for valid settings when the bundle is missing", async () => {
       expectNotInstalled(await postImage(toolId, validSettings));
     });
   });
@@ -132,7 +135,7 @@ describe("bundle-gated image tools validate before the feature gate", () => {
     expect(JSON.parse(res.body).error).toMatch(/invalid image/i);
   });
 
-  it("passport-photo analyze keeps the valid-file 501 path", async () => {
+  it("passport-photo analyze keeps the valid-file 409 path", async () => {
     const fields = [
       { name: "file", filename: "photo.png", contentType: "image/png", content: PNG },
     ];
@@ -141,7 +144,7 @@ describe("bundle-gated image tools validate before the feature gate", () => {
 });
 
 describe("bundle-gated media tools validate settings before the feature gate", () => {
-  it("transcribe-audio answers 400 for invalid settings and 501 for valid ones", async () => {
+  it("transcribe-audio answers 400 for invalid settings and 409 for valid ones", async () => {
     const postAudio = (settings: Record<string, unknown>) =>
       post("/api/v1/tools/audio/transcribe-audio", [
         {
@@ -157,7 +160,7 @@ describe("bundle-gated media tools validate settings before the feature gate", (
     expectNotInstalled(await postAudio({}));
   });
 
-  it("auto-subtitles answers 400 for invalid settings and 501 for valid ones", async () => {
+  it("auto-subtitles answers 400 for invalid settings and 409 for valid ones", async () => {
     const postVideo = (settings: Record<string, unknown>) =>
       post("/api/v1/tools/video/auto-subtitles", [
         { name: "file", filename: "speech.mp4", contentType: "video/mp4", content: VIDEO },
