@@ -1,6 +1,7 @@
 import { eq, ne } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db, schema } from "../../../apps/api/src/db/index.js";
+import { ENTERPRISE_REQUIRED_CODE } from "../../../apps/api/src/lib/enterprise-feature.js";
 import { ensureAnonymousUser } from "../../../apps/api/src/plugins/auth.js";
 import { expectOutcome } from "../../helpers/response-oracle.js";
 import { buildTestApp, loginAsAdmin, type TestApp } from "../test-server.js";
@@ -28,6 +29,7 @@ describe("legal hold", () => {
     expect(res.statusCode).toBe(403);
     const body = JSON.parse(res.body);
     expect(body.error).toContain("enterprise");
+    expect(body.code).toBe(ENTERPRISE_REQUIRED_CODE);
   });
 
   it("returns 403 for GET without enterprise license", async () => {
@@ -39,6 +41,7 @@ describe("legal hold", () => {
     expect(res.statusCode).toBe(403);
     const body = JSON.parse(res.body);
     expect(body.error).toContain("enterprise");
+    expect(body.code).toBe(ENTERPRISE_REQUIRED_CODE);
   });
 
   it("returns 401 without auth", async () => {

@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db, schema } from "../../../apps/api/src/db/index.js";
+import { ENTERPRISE_REQUIRED_CODE } from "../../../apps/api/src/lib/enterprise-feature.js";
 import { buildTestApp, loginAsAdmin, type TestApp } from "../test-server.js";
 
 describe("IP allowlist without enterprise license", () => {
@@ -25,6 +26,7 @@ describe("IP allowlist without enterprise license", () => {
     expect(res.statusCode).toBe(403);
     const body = JSON.parse(res.body);
     expect(body.error).toContain("enterprise");
+    expect(body.code).toBe(ENTERPRISE_REQUIRED_CODE);
   });
 
   it("PUT returns 403 without enterprise license", async () => {
@@ -37,6 +39,7 @@ describe("IP allowlist without enterprise license", () => {
     expect(res.statusCode).toBe(403);
     const body = JSON.parse(res.body);
     expect(body.error).toContain("enterprise");
+    expect(body.code).toBe(ENTERPRISE_REQUIRED_CODE);
   });
 
   it("GET returns 401 without authentication", async () => {

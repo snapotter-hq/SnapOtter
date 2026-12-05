@@ -1,12 +1,18 @@
 ---
 description: "SnapOtter için sürüm notları ve sürüm geçmişi. Her sürümde nelerin yeni olduğunu, geliştirildiğini ve düzeltildiğini görün."
-i18n_source_hash: 7ca2b30b8d8b
+i18n_source_hash: c3b221e3bdf2
 i18n_provenance: machine
-i18n_output_hash: 4c88ddc53553
+i18n_output_hash: b3270ef0a2b8
 i18n_hash_version: 2
 ---
 
 # Değişiklik günlüğü {#changelog}
+
+## Yayınlanmadı {#unreleased}
+
+### Değişti {#unreleased-changed}
+
+- **Enterprise lisans redlerinin kendi hata kodu var.** Bir enterprise lisans denetiminden gelen 403 artık `FORBIDDEN` yerine `code: "ENTERPRISE_REQUIRED"` taşıyor, böylece bir istemci mesajı ayrıştırmadan bunu eksik bir izinden ayırt edebilir. Durum hâlâ 403, yani yalnızca durumu kontrol eden istemcilerin değişmesi gerekmiyor. (#5557)
 
 ## v2.4.0 {#v2-4-0}
 

@@ -6,6 +6,7 @@ import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { env } from "../../../apps/api/src/config.js";
 import { db, schema } from "../../../apps/api/src/db/index.js";
+import { ENTERPRISE_REQUIRED_CODE } from "../../../apps/api/src/lib/enterprise-feature.js";
 import { deletePrefix, objectExists, putObject } from "../../../apps/api/src/lib/object-storage.js";
 import { ensureAnonymousUser } from "../../../apps/api/src/plugins/auth.js";
 import { expectOutcome } from "../../helpers/response-oracle.js";
@@ -34,6 +35,7 @@ describe("GDPR lifecycle without enterprise license", () => {
       expect(res.statusCode).toBe(403);
       const body = JSON.parse(res.body);
       expect(body.error).toContain("enterprise");
+      expect(body.code).toBe(ENTERPRISE_REQUIRED_CODE);
     });
 
     it("returns 403 for GET without enterprise license", async () => {
@@ -45,6 +47,7 @@ describe("GDPR lifecycle without enterprise license", () => {
       expect(res.statusCode).toBe(403);
       const body = JSON.parse(res.body);
       expect(body.error).toContain("enterprise");
+      expect(body.code).toBe(ENTERPRISE_REQUIRED_CODE);
     });
 
     it("returns 401 for POST without auth", async () => {
@@ -117,6 +120,7 @@ describe("GDPR lifecycle without enterprise license", () => {
       expect(res.statusCode).toBe(403);
       const body = JSON.parse(res.body);
       expect(body.error).toContain("enterprise");
+      expect(body.code).toBe(ENTERPRISE_REQUIRED_CODE);
     });
 
     it("returns 403 without enterprise license for team purge", async () => {
@@ -129,6 +133,7 @@ describe("GDPR lifecycle without enterprise license", () => {
       expect(res.statusCode).toBe(403);
       const body = JSON.parse(res.body);
       expect(body.error).toContain("enterprise");
+      expect(body.code).toBe(ENTERPRISE_REQUIRED_CODE);
     });
 
     it("requires confirmation body for purge", async () => {
@@ -231,6 +236,7 @@ describe("GDPR lifecycle without enterprise license", () => {
       expect(res.statusCode).toBe(403);
       const body = JSON.parse(res.body);
       expect(body.error).toContain("enterprise");
+      expect(body.code).toBe(ENTERPRISE_REQUIRED_CODE);
     });
   });
 

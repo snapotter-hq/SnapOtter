@@ -1,9 +1,9 @@
 ---
 title: "Codici di errore"
 description: "La struttura del corpo dell'errore, i codici stabili e cosa fare per ciascuno."
-i18n_source_hash: ec464db4d97c
+i18n_source_hash: 82bb7d867017
 i18n_provenance: machine
-i18n_output_hash: 2dac933060fe
+i18n_output_hash: bffb3f3753f7
 i18n_hash_version: 2
 ---
 
@@ -120,7 +120,7 @@ Gli errori SAML non impostano un `code`. Un'asserzione fallita reindirizza alla 
 
 ## SCIM {#scim-codes}
 
-Le route SCIM rispondono con l'envelope di errore RFC 7644 (`schemas`, `detail`, `status` e a volte `scimType`). Non impostano `code`. Basi la logica sullo stato HTTP.
+Le route SCIM rispondono con l'involucro di errore RFC 7644 (`schemas`, `detail`, `status` e talvolta `scimType`). La maggior parte degli errori non imposta `code`; un rifiuto di licenza aggiunge `ENTERPRISE_REQUIRED`. Dirama sullo stato HTTP e, quando presente, su `code`.
 
 ## Team, ruoli e utenti {#team-role-codes}
 
@@ -213,6 +213,7 @@ Per `VALIDATION_ERROR` su un'impostazione, `details` contiene i problemi dello s
 | `code` | Stato | Significato | Cosa fare |
 |--------|--------|---------|------------|
 | `FEATURE_NOT_LICENSED` | 403 | L'impostazione o il criterio richiede una licenza enterprise, ad esempio l'applicazione obbligatoria di SSO o il criterio MFA. | Usi un'istanza con licenza, oppure lasci l'impostazione disattivata. |
+| `ENTERPRISE_REQUIRED` | 403 | L'endpoint richiede una funzione di licenza enterprise per cui questa istanza non è licenziata. Il messaggio in `error` indica quale. | Attiva la funzione su un'istanza con licenza oppure usa un endpoint coperto dalla tua licenza. |
 | `IP_NOT_ALLOWED` | 403 | L'indirizzo IP della richiesta non è nella allowlist. | Si connetta da una rete consentita. |
 | `INVALID_CIDR` | 400 | Una voce della allowlist non è un CIDR valido. Il messaggio elenca le voci errate. | Corregga le voci e salvi di nuovo. |
 | `SELF_LOCKOUT` | 400 | Il salvataggio della allowlist bloccherebbe l'IP attuale del chiamante. | Aggiunga prima il suo IP attuale all'elenco. |

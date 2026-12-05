@@ -1,12 +1,18 @@
 ---
 description: "Ghi chú phát hành và lịch sử phiên bản của SnapOtter. Xem những gì mới, được cải thiện và được sửa trong từng bản phát hành."
-i18n_source_hash: 7ca2b30b8d8b
+i18n_source_hash: c3b221e3bdf2
 i18n_provenance: machine
-i18n_output_hash: 45d3b35a30ea
+i18n_output_hash: cba3953ef22a
 i18n_hash_version: 2
 ---
 
 # Nhật ký thay đổi {#changelog}
+
+## Chưa phát hành {#unreleased}
+
+### Thay đổi {#unreleased-changed}
+
+- **Từ chối do giấy phép enterprise có mã lỗi riêng.** Phản hồi 403 từ kiểm tra giấy phép enterprise giờ mang `code: "ENTERPRISE_REQUIRED"` thay vì `FORBIDDEN`, để ứng dụng khách phân biệt được với thiếu quyền mà không cần phân tích thông báo. Trạng thái vẫn là 403, nên ứng dụng khách chỉ kiểm tra trạng thái không cần thay đổi. (#5557)
 
 ## v2.4.0 {#v2-4-0}
 

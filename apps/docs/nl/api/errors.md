@@ -1,9 +1,9 @@
 ---
 title: "Foutcodes"
 description: "De structuur van de foutbody, de stabiele codes en wat u bij elke code kunt doen."
-i18n_source_hash: ec464db4d97c
+i18n_source_hash: 82bb7d867017
 i18n_provenance: machine
-i18n_output_hash: 8dd5507e6b8f
+i18n_output_hash: 2742a4800b71
 i18n_hash_version: 2
 ---
 
@@ -120,7 +120,7 @@ SAML-fouten stellen geen `code` in. Een mislukte assertion stuurt door naar de i
 
 ## SCIM {#scim-codes}
 
-SCIM-routes antwoorden met de foutenvelop van RFC 7644 (`schemas`, `detail`, `status` en soms `scimType`). Ze stellen geen `code` in. Vertak op de HTTP-status.
+SCIM-routes antwoorden met de RFC 7644-foutenvelop (`schemas`, `detail`, `status` en soms `scimType`). De meeste fouten zetten geen `code`; een licentieweigering voegt `ENTERPRISE_REQUIRED` toe. Vertak op de HTTP-status en, indien aanwezig, op `code`.
 
 ## Teams, rollen en gebruikers {#team-role-codes}
 
@@ -213,6 +213,7 @@ Bij `VALIDATION_ERROR` op een instelling bevat `details` de schemaproblemen.
 | `code` | Status | Betekenis | Wat te doen |
 |--------|--------|---------|------------|
 | `FEATURE_NOT_LICENSED` | 403 | De instelling of het beleid vereist een enterprise-licentie, zoals SSO-afdwinging of het MFA-beleid. | Gebruik een instantie met licentie, of laat de instelling uit. |
+| `ENTERPRISE_REQUIRED` | 403 | Het eindpunt vereist een enterprise-licentiefunctie waarvoor deze instantie geen licentie heeft. Het bericht in `error` noemt welke. | Schakel de functie in op een gelicentieerde instantie, of gebruik een eindpunt dat je licentie dekt. |
 | `IP_NOT_ALLOWED` | 403 | Het IP-adres van het verzoek staat niet in de toegestane lijst. | Maak verbinding vanuit een toegestaan netwerk. |
 | `INVALID_CIDR` | 400 | Een item in de toegestane lijst is geen geldige CIDR. Het bericht toont de ongeldige items. | Corrigeer de items en sla opnieuw op. |
 | `SELF_LOCKOUT` | 400 | Het opslaan van de toegestane lijst zou het huidige IP-adres van de aanroeper blokkeren. | Voeg eerst uw huidige IP-adres aan de lijst toe. |

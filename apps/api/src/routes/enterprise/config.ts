@@ -12,7 +12,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { db, schema } from "../../db/index.js";
 import { auditFromRequest } from "../../lib/audit.js";
-import { isEnterpriseFeatureEnabled } from "../../lib/enterprise-feature.js";
+import { enterpriseRequired, isEnterpriseFeatureEnabled } from "../../lib/enterprise-feature.js";
 import {
   getSettingPolicy,
   isConfigExportableSetting,
@@ -119,10 +119,13 @@ export async function registerConfigRoutes(app: FastifyInstance): Promise<void> 
       // Enterprise feature gate
       const featureEnabled = await isEnterpriseFeatureEnabled("config_export_import");
       if (!featureEnabled) {
-        return reply.status(403).send({
-          error:
-            "Configuration export requires an enterprise license with the config_export_import feature",
-        });
+        return reply
+          .status(403)
+          .send(
+            enterpriseRequired(
+              "Configuration export requires an enterprise license with the config_export_import feature",
+            ),
+          );
       }
 
       const config: Record<string, unknown> = {
@@ -191,10 +194,13 @@ export async function registerConfigRoutes(app: FastifyInstance): Promise<void> 
       // Enterprise feature gate
       const featureEnabled = await isEnterpriseFeatureEnabled("config_export_import");
       if (!featureEnabled) {
-        return reply.status(403).send({
-          error:
-            "Configuration import requires an enterprise license with the config_export_import feature",
-        });
+        return reply
+          .status(403)
+          .send(
+            enterpriseRequired(
+              "Configuration import requires an enterprise license with the config_export_import feature",
+            ),
+          );
       }
 
       const parsed = importSchema.safeParse(request.body);

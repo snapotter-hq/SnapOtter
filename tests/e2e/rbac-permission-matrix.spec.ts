@@ -28,6 +28,9 @@ if (!API) throw new Error("API_URL was not initialized by playwright.config.ts")
 // it every time someone looks.
 const UID = `${Date.now().toString(36)}${randomBytes(3).toString("hex")}`;
 
+/** The licence gate's code, kept as a literal so this spec needs no app import. */
+const ENTERPRISE_REQUIRED_CODE = "ENTERPRISE_REQUIRED";
+
 interface Probe {
   permission: string;
   method: "GET" | "PUT" | "POST";
@@ -46,11 +49,10 @@ interface Probe {
   deniedError?: RegExp;
   /**
    * Enterprise routes check the permission first and the licence second, so a
-   * permitted caller on an unlicensed instance still gets 403. The two refusals
-   * share status and, since the shared error envelope (#4398) stamps a
-   * status-derived code on every 403 body, they share `code: "FORBIDDEN"` too.
-   * The message is the discriminator: only the permission guard says
-   * "Insufficient permissions".
+   * permitted caller on an unlicensed instance still gets 403. The licence gate
+   * now answers with its own code, `ENTERPRISE_REQUIRED`, so it is
+   * distinguishable from the permission guard's `FORBIDDEN` without parsing
+   * the message (#5557).
    */
   licenceGated?: boolean;
 }
@@ -173,14 +175,13 @@ test.describe("RBAC permission matrix", () => {
         granted.status,
       );
       if (entry.licenceGated) {
-        // Same status and code, different reason. The envelope gives every 403
-        // body the generic FORBIDDEN code, so the refusal message is what tells
-        // the licence gate apart from the permission guard (#5552).
+        // Same status, different reason. The licence gate carries its own code,
+        // so a client can tell it apart from a permission denial without
+        // parsing the message (#5557).
         expect(
-          granted.error,
+          granted.code,
           "an unlicensed instance must refuse on the licence, not the permission",
-        ).not.toMatch(/insufficient permissions/i);
-        expect(granted.error, "the refusal must name the licence").toMatch(/license/i);
+        ).toBe(ENTERPRISE_REQUIRED_CODE);
       }
     });
   }

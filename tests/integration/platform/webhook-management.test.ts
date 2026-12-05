@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db, schema } from "../../../apps/api/src/db/index.js";
+import { ENTERPRISE_REQUIRED_CODE } from "../../../apps/api/src/lib/enterprise-feature.js";
 import { buildTestApp, loginAsAdmin, type TestApp } from "../test-server.js";
 
 describe("webhook management", () => {
@@ -24,6 +25,7 @@ describe("webhook management", () => {
         headers: { authorization: `Bearer ${adminToken}` },
       });
       expect(res.statusCode).toBe(403);
+      expect(JSON.parse(res.body).code).toBe(ENTERPRISE_REQUIRED_CODE);
     });
 
     it("POST /api/v1/enterprise/webhooks returns 403 without enterprise license", async () => {
@@ -34,6 +36,7 @@ describe("webhook management", () => {
         payload: { name: "Test", url: "https://example.com/hook" },
       });
       expect(res.statusCode).toBe(403);
+      expect(JSON.parse(res.body).code).toBe(ENTERPRISE_REQUIRED_CODE);
     });
 
     it("PUT /api/v1/enterprise/webhooks/:index returns 403 without enterprise license", async () => {
@@ -44,6 +47,7 @@ describe("webhook management", () => {
         payload: { name: "Test", url: "https://example.com/hook" },
       });
       expect(res.statusCode).toBe(403);
+      expect(JSON.parse(res.body).code).toBe(ENTERPRISE_REQUIRED_CODE);
     });
 
     it("DELETE /api/v1/enterprise/webhooks/:index returns 403 without enterprise license", async () => {
@@ -53,6 +57,7 @@ describe("webhook management", () => {
         headers: { authorization: `Bearer ${adminToken}` },
       });
       expect(res.statusCode).toBe(403);
+      expect(JSON.parse(res.body).code).toBe(ENTERPRISE_REQUIRED_CODE);
     });
 
     it("GET /api/v1/enterprise/webhooks returns 401 without authentication", async () => {
@@ -127,7 +132,9 @@ describe("webhook management", () => {
               : undefined,
         });
         expect(res.statusCode).toBe(403);
-        expect(JSON.parse(res.body).error).toContain("webhooks");
+        const body = JSON.parse(res.body);
+        expect(body.error).toContain("webhooks");
+        expect(body.code).toBe(ENTERPRISE_REQUIRED_CODE);
       });
     }
   });

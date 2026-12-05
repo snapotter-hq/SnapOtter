@@ -4,7 +4,7 @@ import { z } from "zod";
 import { db, schema } from "../../db/index.js";
 import { ANONYMOUS_USER_ID, isAnonymousUserId } from "../../lib/anonymous-user.js";
 import { auditFromRequest } from "../../lib/audit.js";
-import { isEnterpriseFeatureEnabled } from "../../lib/enterprise-feature.js";
+import { enterpriseRequired, isEnterpriseFeatureEnabled } from "../../lib/enterprise-feature.js";
 import { requirePermission } from "../../permissions.js";
 
 const holdSchema = z.object({
@@ -26,7 +26,11 @@ export async function registerLegalHoldRoutes(app: FastifyInstance): Promise<voi
       if (!featureEnabled) {
         return reply
           .status(403)
-          .send({ error: "Legal hold requires an enterprise license with the legal_hold feature" });
+          .send(
+            enterpriseRequired(
+              "Legal hold requires an enterprise license with the legal_hold feature",
+            ),
+          );
       }
 
       const parsed = holdSchema.safeParse(request.body);
@@ -88,7 +92,11 @@ export async function registerLegalHoldRoutes(app: FastifyInstance): Promise<voi
     if (!featureEnabled) {
       return reply
         .status(403)
-        .send({ error: "Legal hold requires an enterprise license with the legal_hold feature" });
+        .send(
+          enterpriseRequired(
+            "Legal hold requires an enterprise license with the legal_hold feature",
+          ),
+        );
     }
 
     const heldUsers = await db

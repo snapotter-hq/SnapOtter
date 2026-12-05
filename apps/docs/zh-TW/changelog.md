@@ -1,12 +1,18 @@
 ---
 description: "SnapOtter 的版本說明與版本歷史。了解每個版本的新功能、改進與修正。"
-i18n_source_hash: 7ca2b30b8d8b
+i18n_source_hash: c3b221e3bdf2
 i18n_provenance: machine
-i18n_output_hash: b8892c465a39
+i18n_output_hash: 7ed4107cb912
 i18n_hash_version: 2
 ---
 
 # 變更記錄 {#changelog}
+
+## 未發佈 {#unreleased}
+
+### 變更 {#unreleased-changed}
+
+- **企業版授權拒絕有了專屬的錯誤代碼。** 企業版授權檢查傳回的 403 現在帶有 `code: "ENTERPRISE_REQUIRED"` 而非 `FORBIDDEN`，用戶端不必解析訊息就能與缺少權限區分。狀態仍是 403，因此只檢查狀態的用戶端無需變更。(#5557)
 
 ## v2.4.0 {#v2-4-0}
 

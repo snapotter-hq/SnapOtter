@@ -4,6 +4,7 @@ import type { LightMyRequestResponse } from "fastify";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db, schema } from "../../../apps/api/src/db/index.js";
 import { ANONYMOUS_USER_ID } from "../../../apps/api/src/lib/anonymous-user.js";
+import { ENTERPRISE_REQUIRED_CODE } from "../../../apps/api/src/lib/enterprise-feature.js";
 import {
   computeKeyPrefix,
   ensureAnonymousUser,
@@ -315,6 +316,7 @@ describe("SCIM 2.0 provisioning", () => {
       expect(res.statusCode).toBe(403);
       const body = JSON.parse(res.body);
       expect(body.detail).toContain("enterprise");
+      expect(body.code).toBe(ENTERPRISE_REQUIRED_CODE);
     });
 
     it("returns 403 for Groups list without enterprise license", async () => {
@@ -373,6 +375,7 @@ describe("SCIM 2.0 provisioning", () => {
       expect(body.schemas).toEqual(["urn:ietf:params:scim:api:messages:2.0:Error"]);
       expect(body.status).toBe(403);
       expect(typeof body.detail).toBe("string");
+      expect(body.code).toBe(ENTERPRISE_REQUIRED_CODE);
     });
 
     it("SCIM error responses include schemas, status, and detail fields", async () => {

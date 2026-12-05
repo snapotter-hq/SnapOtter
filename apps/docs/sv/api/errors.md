@@ -1,9 +1,9 @@
 ---
 title: "Felkoder"
 description: "Felsvarets form, de stabila koderna och vad du ska göra åt var och en."
-i18n_source_hash: ec464db4d97c
+i18n_source_hash: 82bb7d867017
 i18n_provenance: machine
-i18n_output_hash: 47d9b693cb20
+i18n_output_hash: 158ca28164fa
 i18n_hash_version: 2
 ---
 
@@ -120,7 +120,7 @@ SAML-fel anger ingen `code`. En misslyckad assertion omdirigerar till inloggning
 
 ## SCIM {#scim-codes}
 
-SCIM-routes svarar med felkuvertet enligt RFC 7644 (`schemas`, `detail`, `status` och ibland `scimType`). De anger ingen `code`. Grena på HTTP-statusen.
+SCIM-rutter svarar med RFC 7644-felkuvertet (`schemas`, `detail`, `status` och ibland `scimType`). De flesta fel sätter ingen `code`; en licensvägran lägger till `ENTERPRISE_REQUIRED`. Förgrena på HTTP-statusen och, när den finns, på `code`.
 
 ## Team, roller och användare {#team-role-codes}
 
@@ -213,6 +213,7 @@ För `VALIDATION_ERROR` på en inställning innehåller `details` schemaprobleme
 | `code` | Status | Betydelse | Vad du ska göra |
 |--------|--------|---------|------------|
 | `FEATURE_NOT_LICENSED` | 403 | Inställningen eller policyn kräver en företagslicens, till exempel SSO-tvång eller MFA-policyn. | Använd en licensierad instans, eller låt inställningen vara avstängd. |
+| `ENTERPRISE_REQUIRED` | 403 | Slutpunkten kräver en enterprise-licensfunktion som den här instansen inte är licensierad för. Meddelandet i `error` anger vilken. | Aktivera funktionen på en licensierad instans, eller använd en slutpunkt som din licens täcker. |
 | `IP_NOT_ALLOWED` | 403 | Begärans IP-adress finns inte i tillåtelselistan. | Anslut från ett tillåtet nätverk. |
 | `INVALID_CIDR` | 400 | En post i tillåtelselistan är inte en giltig CIDR. Meddelandet listar de felaktiga posterna. | Rätta posterna och spara igen. |
 | `SELF_LOCKOUT` | 400 | Att spara tillåtelselistan skulle blockera anroparens aktuella IP. | Lägg först till din aktuella IP i listan. |

@@ -8,15 +8,19 @@ import { env } from "../../config.js";
 import { db, schema } from "../../db/index.js";
 import { MIGRATIONS_FOLDER, readLastAppliedMigrationAt } from "../../db/migrate.js";
 import { pingRedis } from "../../jobs/connection.js";
-import { isEnterpriseFeatureEnabled } from "../../lib/enterprise-feature.js";
+import { enterpriseRequired, isEnterpriseFeatureEnabled } from "../../lib/enterprise-feature.js";
 import { requirePermission } from "../../permissions.js";
 
 function requireUpgradeFeature(reply: FastifyReply): Promise<boolean> {
   return (async () => {
     if (await isEnterpriseFeatureEnabled("upgrade_management")) return true;
-    reply.status(403).send({
-      error: "Upgrade management requires a license with the upgrade_management feature",
-    });
+    reply
+      .status(403)
+      .send(
+        enterpriseRequired(
+          "Upgrade management requires a license with the upgrade_management feature",
+        ),
+      );
     return false;
   })();
 }

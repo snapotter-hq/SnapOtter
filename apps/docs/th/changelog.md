@@ -1,12 +1,18 @@
 ---
 description: "บันทึกประจำรุ่นและประวัติเวอร์ชันของ SnapOtter ดูว่ามีอะไรใหม่ ปรับปรุง และแก้ไขในแต่ละรุ่น"
-i18n_source_hash: 7ca2b30b8d8b
+i18n_source_hash: c3b221e3bdf2
 i18n_provenance: machine
-i18n_output_hash: df093d8e7f85
+i18n_output_hash: 22737de2613f
 i18n_hash_version: 2
 ---
 
 # บันทึกการเปลี่ยนแปลง {#changelog}
+
+## ยังไม่เผยแพร่ {#unreleased}
+
+### เปลี่ยนแปลง {#unreleased-changed}
+
+- **การปฏิเสธเพราะไลเซนส์ enterprise มีรหัสข้อผิดพลาดของตัวเอง** การตอบกลับ 403 จากการตรวจสอบไลเซนส์ enterprise ตอนนี้มี `code: "ENTERPRISE_REQUIRED"` แทน `FORBIDDEN` ไคลเอนต์จึงแยกจากสิทธิ์ที่ขาดได้โดยไม่ต้องแยกวิเคราะห์ข้อความ สถานะยังเป็น 403 ไคลเอนต์ที่ตรวจเพียงสถานะไม่ต้องเปลี่ยนแปลง (#5557)
 
 ## v2.4.0 {#v2-4-0}
 
