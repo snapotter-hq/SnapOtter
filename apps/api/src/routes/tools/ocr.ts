@@ -3,7 +3,6 @@ import {
   extractText,
   getOcrRuntimeCapability,
   MAX_OCR_INPUT_DIMENSION,
-  MAX_OCR_INPUT_PIXELS,
   type OcrResult,
 } from "@snapotter/ai";
 import { getOptionalBundleForTool, TOOL_OPTIONAL_BUNDLE_MAP } from "@snapotter/shared";
@@ -26,6 +25,7 @@ import { trackClientDisconnect } from "../../lib/ingress-disconnect.js";
 import { multipartFailure } from "../../lib/multipart-parts.js";
 import { deleteObject } from "../../lib/object-storage.js";
 import { ocrRuntimeUnavailable, resolveOcrIngressSettings } from "../../lib/ocr-capability.js";
+import { validateStagedOcrImage } from "../../lib/ocr-ingress-validation.js";
 import {
   ocrUploadErrorMessage,
   ocrUploadErrorStatus,
@@ -80,10 +80,11 @@ async function processOcrJob(
 
   ctx.signal.throwIfAborted();
   ctx.report(2, "Validating image");
+  const maxPixels = env.MAX_OCR_INPUT_PIXELS > 0 ? env.MAX_OCR_INPUT_PIXELS : undefined;
   const prepared = await inputHandlerFor("image").prepare(input, filename, {
     scratchDir: ctx.scratchDir,
     maxDimension: MAX_OCR_INPUT_DIMENSION,
-    maxPixels: MAX_OCR_INPUT_PIXELS,
+    maxPixels,
     signal: ctx.signal,
     log: ctx.log,
   });
@@ -94,6 +95,7 @@ async function processOcrJob(
     quality,
     language: settings.language,
     enhance: settings.enhance ?? quality === "best",
+    maxPixels: env.MAX_OCR_INPUT_PIXELS,
     signal: ctx.signal,
   };
   // autoOrient rewrites a rotated TIFF as its first page alone, so the pages
@@ -275,6 +277,19 @@ export function registerOcr(app: FastifyInstance) {
       }
       settings = ocrResolution.settings as OcrSettings;
       const quality = settings.quality as "fast" | "balanced" | "best";
+
+      // Refuse an image over the pixel cap here, before a jobs row exists.
+      // The worker keeps the same check as defense in depth (#4425).
+      const rejection = await validateStagedOcrImage({
+        key: inputKey,
+        maxPixels: env.MAX_OCR_INPUT_PIXELS,
+        maxDimension: MAX_OCR_INPUT_DIMENSION,
+        log: request.log,
+      });
+      if (rejection) {
+        await discardUpload(inputKey);
+        return reply.status(rejection.status).send(rejection.body);
+      }
 
       if (disconnect.clientGone()) {
         await disconnect.settleAbandoned({

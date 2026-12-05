@@ -529,7 +529,9 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
             }
             if (inputModality === "image" && firstToolId === "ocr") {
               try {
-                const prepared = await prepareOcrIngressImage(processBuffer, filename, scratchDir);
+                const prepared = await prepareOcrIngressImage(processBuffer, filename, scratchDir, {
+                  maxPixels: env.MAX_OCR_INPUT_PIXELS,
+                });
                 processBuffer = prepared.buffer;
                 filename = prepared.filename;
               } catch (err) {
@@ -1797,6 +1799,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                     processBuffer,
                     processFilename,
                     scratchDir,
+                    { maxPixels: env.MAX_OCR_INPUT_PIXELS },
                   );
                   processBuffer = prepared.buffer;
                   processFilename = prepared.filename;

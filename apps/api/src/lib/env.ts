@@ -173,6 +173,9 @@ const envSchema = z
     MAX_URLS_PER_REQUEST: z.coerce.number().int().min(0).default(50),
     CONCURRENT_JOBS: z.coerce.number().default(0),
     MAX_MEGAPIXELS: z.coerce.number().default(0),
+    // Largest image the OCR tools accept, in pixels. 0 removes the OCR-specific
+    // cap; the image decoder's own ceiling still applies.
+    MAX_OCR_INPUT_PIXELS: z.coerce.number().int().min(0).default(40_000_000),
     GIF_BG_MAX_FRAMES: z.coerce.number().default(150),
     RATE_LIMIT_PER_MIN: z.coerce.number().default(1000),
     API_KEYS_RATE_LIMIT_PER_MIN: z.coerce.number().default(30),

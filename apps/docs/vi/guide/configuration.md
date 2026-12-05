@@ -1,8 +1,8 @@
 ---
 description: "Tất cả biến môi trường của SnapOtter cùng giá trị mặc định. Cấu hình xác thực, lưu trữ, mô hình AI, analytics và nhiều hơn nữa."
-i18n_source_hash: 7a4ff191a511
+i18n_source_hash: b331f6a8a2bc
 i18n_provenance: machine
-i18n_output_hash: ae2665506506
+i18n_output_hash: ddc8ffbf1238
 i18n_hash_version: 2
 ---
 
@@ -104,6 +104,7 @@ Lưu ý về telemetry: chế độ nhúng thừa hưởng mặc định analyti
 | `AUDIT_LOG_MAX_LIMIT` | `100` | Trang lớn nhất mà `GET /api/v1/audit-log` chấp nhận. Yêu cầu vượt quá sẽ nhận `400` nêu rõ giới hạn. Tăng giá trị này để xuất hàng loạt, hoặc đặt thành 0 để không giới hạn. |
 | `CONCURRENT_JOBS` | `0` (tự động) | Số công việc batch chạy song song. Đặt là 0 để tự phát hiện dựa trên số lõi CPU khả dụng. |
 | `MAX_MEGAPIXELS` | `0` (không có giới hạn của ứng dụng) | Độ phân giải hình ảnh tối đa được phép tính bằng megapixel. Đặt là 0 để bỏ giới hạn riêng của SnapOtter. Bộ giải mã ảnh vẫn từ chối mọi ảnh trên khoảng 268 MP (16383 x 16383 pixel), nên giá trị trên 268 không có thêm tác dụng. |
+| `MAX_OCR_INPUT_PIXELS` | `40000000` | Hình ảnh lớn nhất, tính bằng pixel, mà OCR hình ảnh chấp nhận. Tệp tải lên lớn hơn sẽ nhận `400` trước khi công việc được đưa vào hàng đợi, và lỗi nêu rõ giới hạn cùng kích thước hình ảnh. Đặt là 0 để bỏ giới hạn riêng của OCR; bộ giải mã ảnh vẫn từ chối mọi ảnh trên khoảng 268 MP. |
 | `MAX_CPU_UPSCALE_MP` | `4` | Đầu vào lớn nhất, tính bằng megapixel, mà tính năng phóng to bằng AI nhận trên máy chủ không có GPU. Đầu ra sau khi phóng to cũng bị giới hạn ở 16 lần giá trị này (mặc định là 64 MP), nên hệ số phóng đại cao sẽ hạ giới hạn đầu vào thấp hơn nữa. Ảnh lớn hơn sẽ được thu nhỏ cho vừa trước khi phóng to; nếu việc đó khiến kết quả không lớn hơn ảnh gốc, yêu cầu sẽ bị từ chối. Lanczos bỏ qua giới hạn đầu vào nhưng không bỏ qua giới hạn đầu ra. Đặt là 0 để không giới hạn, việc này cần rất nhiều RAM: RealESRGAN luôn tạo một bộ đệm 4x bên trong. |
 | `MAX_WORKSPACE_SIZE_GB` | `0` (không giới hạn) | Giới hạn tính bằng GB cho tổng dung lượng các tệp tải lên và kết quả đã lưu trong không gian làm việc. Khi vượt quá, các lần tải lên và yêu cầu công cụ nhận 503 cho đến khi các tệp hết hạn sau `FILE_MAX_AGE_HOURS`. Đặt là 0 để không giới hạn; bộ nhớ cục bộ vẫn từ chối ghi bằng 503 khi ổ đĩa còn dưới 0,5 GB trống. Image được phát hành đi kèm `0`; bản build từ mã nguồn bắt đầu ở 10. |
 | `MAX_WORKER_THREADS` | `0` (tự động) | Số worker thread tối đa cho xử lý hình ảnh. Đặt là 0 để tự phát hiện dựa trên số lõi CPU khả dụng. |
