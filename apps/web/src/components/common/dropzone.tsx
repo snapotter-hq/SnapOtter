@@ -1,5 +1,5 @@
 import { AlertCircle, Camera, FileImage, FileUp, Upload } from "lucide-react";
-import { type DragEvent, useCallback, useEffect, useRef, useState } from "react";
+import { type DragEvent, useCallback, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useTouchDevice } from "@/hooks/use-mobile";
 import { useUrlImport } from "@/hooks/use-url-import";
@@ -96,6 +96,10 @@ interface DropzoneProps {
   fileFilter?: (file: File) => boolean;
   /** Override the format hint text (e.g. "SVG files only"). */
   acceptDescription?: string;
+  /** The complete accepted-format list, revealed by expanding "and N more". */
+  fullAcceptDescription?: string;
+  /** The trailing "and N more" of `acceptDescription`, rendered as the disclosure button. */
+  acceptDescriptionMore?: string;
   /** Offer a "Take photo" button on touch devices (image-accepting tools). */
   cameraCapture?: boolean;
   /** Attach a document-level paste listener while mounted. Defaults to true. */
@@ -122,6 +126,8 @@ export function Dropzone({
   compact = false,
   fileFilter,
   acceptDescription,
+  fullAcceptDescription,
+  acceptDescriptionMore,
   cameraCapture = false,
   enablePaste = true,
   bulkModalOpen,
@@ -135,7 +141,31 @@ export function Dropzone({
   const resolvedAccept = expandAccept(accept);
   const isTouchDevice = useTouchDevice();
   const unsupportedMessage = acceptDescription || t.dropzone.unsupportedFileType;
+  // With a formats hint on screen, name the rejected file's type instead of
+  // repeating that hint as the error. Without a hint the message is unchanged.
+  const rejectedMessage = useCallback(
+    (rejected: File[]): string => {
+      if (!acceptDescription) return unsupportedMessage;
+      const name = rejected[0]?.name ?? "";
+      const dot = name.lastIndexOf(".");
+      const ext = dot > 0 && dot < name.length - 1 ? name.slice(dot + 1).toUpperCase() : null;
+      return ext
+        ? format(t.dropzone.unsupportedFileNamed, { ext })
+        : t.dropzone.unsupportedFileType;
+    },
+    [
+      acceptDescription,
+      unsupportedMessage,
+      t.dropzone.unsupportedFileNamed,
+      t.dropzone.unsupportedFileType,
+    ],
+  );
   const [isDragging, setIsDragging] = useState(false);
+  const formatsHintId = useId();
+  // Store which list was expanded, not a flag: a different tool's list no
+  // longer matches the key, so it starts collapsed without an effect.
+  const formatsKey = `${acceptDescription ?? ""}\u0000${fullAcceptDescription ?? ""}`;
+  const [expandedFormatsKey, setExpandedFormatsKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [urlInput, setUrlInput] = useState("");
   const [urlLoading, setUrlLoading] = useState(false);
@@ -199,10 +229,10 @@ export function Dropzone({
       if (validFiles.length > 0) {
         onFiles?.(validFiles);
       } else if (droppedFiles.length > 0) {
-        setError(unsupportedMessage);
+        setError(rejectedMessage(droppedFiles));
       }
     },
-    [onFiles, checkFile, unsupportedMessage],
+    [onFiles, checkFile, rejectedMessage],
   );
 
   const handleClick = useCallback(() => {
@@ -217,11 +247,11 @@ export function Dropzone({
       if (validFiles.length > 0) {
         onFiles?.(validFiles);
       } else if (picked.length > 0) {
-        setError(unsupportedMessage);
+        setError(rejectedMessage(picked));
       }
     };
     openFileInput(input);
-  }, [multiple, resolvedAccept, checkFile, onFiles, unsupportedMessage]);
+  }, [multiple, resolvedAccept, checkFile, onFiles, rejectedMessage]);
 
   const handleCameraClick = useCallback(() => {
     setError(null);
@@ -236,11 +266,11 @@ export function Dropzone({
       if (validFiles.length > 0) {
         onFiles?.(validFiles);
       } else if (picked.length > 0) {
-        setError(unsupportedMessage);
+        setError(rejectedMessage(picked));
       }
     };
     openFileInput(input);
-  }, [checkFile, onFiles, unsupportedMessage]);
+  }, [checkFile, onFiles, rejectedMessage]);
 
   useEffect(() => {
     if (!enablePaste) return;
@@ -249,12 +279,14 @@ export function Dropzone({
       if (!clip) return;
 
       const files: File[] = [];
+      const rejected: File[] = [];
       let hadCandidateFiles = false;
 
       if (clip.files.length > 0) {
         hadCandidateFiles = true;
         for (const file of clip.files) {
           if (checkFile(file)) files.push(file);
+          else rejected.push(file);
         }
       } else if (clip.items) {
         for (const item of clip.items) {
@@ -263,6 +295,7 @@ export function Dropzone({
             if (file) {
               hadCandidateFiles = true;
               if (checkFile(file)) files.push(file);
+              else rejected.push(file);
             }
           }
         }
@@ -273,15 +306,29 @@ export function Dropzone({
         setError(null);
         onFiles?.(files);
       } else if (hadCandidateFiles) {
-        setError(unsupportedMessage);
+        setError(rejectedMessage(rejected));
       }
     };
     document.addEventListener("paste", handlePaste);
     return () => document.removeEventListener("paste", handlePaste);
-  }, [enablePaste, onFiles, checkFile, unsupportedMessage]);
+  }, [enablePaste, onFiles, checkFile, rejectedMessage]);
 
   const hasMultipleFiles = currentFiles.length > 1;
 
+  const formatsMore = acceptDescriptionMore ?? "";
+  const canExpandFormats =
+    !!acceptDescription &&
+    !!fullAcceptDescription &&
+    formatsMore.length > 0 &&
+    fullAcceptDescription !== acceptDescription &&
+    acceptDescription.endsWith(formatsMore);
+  const formatsExpanded = canExpandFormats && expandedFormatsKey === formatsKey;
+  const collapsedFormats =
+    canExpandFormats && acceptDescription
+      ? acceptDescription.slice(0, acceptDescription.length - formatsMore.length).trimEnd()
+      : (acceptDescription ?? t.dropzone.defaultFormats);
+  const formatsHint =
+    formatsExpanded && fullAcceptDescription ? fullAcceptDescription : collapsedFormats;
   return (
     <section
       aria-label={t.a11y.fileDropZone}
@@ -349,9 +396,22 @@ export function Dropzone({
             </button>
           )}
         </div>
-        <p className="text-xs text-muted-foreground">
-          {acceptDescription ?? t.dropzone.defaultFormats}
-        </p>
+        <div className="flex max-w-full flex-col items-center gap-1">
+          <p id={formatsHintId} className="max-w-full break-words text-xs text-muted-foreground">
+            {formatsHint}
+          </p>
+          {canExpandFormats && (
+            <button
+              type="button"
+              aria-expanded={formatsExpanded}
+              aria-controls={formatsHintId}
+              onClick={() => setExpandedFormatsKey(formatsExpanded ? null : formatsKey)}
+              className="text-xs font-medium text-muted-foreground underline underline-offset-2 transition-colors hover:text-foreground"
+            >
+              {formatsExpanded ? t.common.showLess : formatsMore}
+            </button>
+          )}
+        </div>
 
         {error && (
           <p className="mt-3 text-sm text-destructive flex items-center gap-1.5">

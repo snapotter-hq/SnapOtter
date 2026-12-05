@@ -39,6 +39,12 @@ export function formatToolAcceptedInputs(
   return `${visible} ${format(andMoreLabel, { count: formatted.length - FORMATS_LIMIT })}`;
 }
 
+/** The complete accepted-format list, for the hint's "and N more" disclosure. */
+export function formatToolAcceptedInputsFull(inputs: readonly string[] | undefined): string | null {
+  if (!inputs || inputs.length === 0) return null;
+  return inputs.map((ext) => ext.replace(/^\./, "").toUpperCase()).join(", ");
+}
+
 export function ToolDropzone({
   tool,
   accept,
@@ -61,6 +67,17 @@ export function ToolDropzone({
 
   const formatsDisplay = useMemo(
     () => formatToolAcceptedInputs(tool.acceptedInputs, t.toolPage.andMore),
+    [tool.acceptedInputs, t.toolPage.andMore],
+  );
+  const formatsFull = useMemo(
+    () => formatToolAcceptedInputsFull(tool.acceptedInputs),
+    [tool.acceptedInputs],
+  );
+  const formatsMore = useMemo(
+    () =>
+      tool.acceptedInputs && tool.acceptedInputs.length > FORMATS_LIMIT
+        ? format(t.toolPage.andMore, { count: tool.acceptedInputs.length - FORMATS_LIMIT })
+        : undefined,
     [tool.acceptedInputs, t.toolPage.andMore],
   );
 
@@ -96,6 +113,8 @@ export function ToolDropzone({
         multiple={resolvedMultiple}
         fileFilter={fileFilter}
         acceptDescription={formatsDisplay ?? undefined}
+        fullAcceptDescription={formatsFull ?? undefined}
+        acceptDescriptionMore={formatsMore}
         cameraCapture={toolAcceptsCameraPhotos(tool.acceptedInputs)}
         enablePaste={enablePaste}
         bulkModalOpen={bulkModalOpen}
