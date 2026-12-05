@@ -101,6 +101,22 @@ describe("renderTextOverlays wrapping", () => {
       ),
     ).rejects.toMatchObject({ name: "InputValidationError", statusCode: 400 });
   });
+  it.each(["top", "center", "bottom"] as const)(
+    "renders a fractional font size at the %s position",
+    async (position) => {
+      const canvas = { width: 640, height: 426 };
+      const overlays = await renderTextOverlays(
+        { ...base, text: "! ", fontSize: 8.00000000000003, position, shadow: true },
+        canvas,
+      );
+      const out = await sharp({ create: { ...canvas, channels: 3, background: "#000000" } })
+        .composite(overlays)
+        .png()
+        .toBuffer();
+      expect(out.length).toBeGreaterThan(0);
+    },
+  );
+
   it("renders shadow and background box layers that fit the canvas", async () => {
     const canvas = { width: 300, height: 200 };
     const overlays = await renderTextOverlays(
