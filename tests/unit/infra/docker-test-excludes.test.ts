@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { load } from "js-yaml";
 import { describe, expect, it } from "vitest";
 
 const root = process.cwd();
@@ -68,6 +69,35 @@ describe("docker-compose.test.yml test-unit exclusions", () => {
 
   it("excludes the docs render spec that needs vitepress from the lean image (#5499)", () => {
     expect(excludedSpecs()).toContain("tests/unit/docs/env-anchors.test.ts");
+  });
+
+  // The nightly Docker Container E2E job runs this same test-unit service, so
+  // it inherits the exclusions above. Pin that link: repointing the job at a
+  // hand-rolled `vitest run` or another service would make the lean image
+  // collect the docs render specs again, which is how it failed in #5499 and
+  // #5540.
+  it("runs the nightly Docker job through test-unit, which excludes the lean image's docs specs", () => {
+    const workflow = load(readFileSync(resolve(root, ".github/workflows/nightly.yml"), "utf8")) as {
+      jobs: Record<string, { steps?: { name?: string; run?: string }[] }>;
+    };
+    const step = workflow.jobs["docker-e2e"]?.steps?.find(
+      (candidate) => candidate.name === "Run container test suite",
+    );
+    const run = step?.run ?? "";
+    expect(run, "nightly docker-e2e runs the container suite").toBeTruthy();
+    expect(run).toContain("docker compose -f docker/docker-compose.test.yml");
+    expect(run).toContain("test-unit");
+    // A hand-written `vitest run` here would drop test-unit's --exclude list.
+    expect(run).not.toMatch(/\bvitest\b|--exclude/);
+
+    const excluded = excludedSpecs();
+    for (const spec of [
+      "tests/unit/docs/no-em-dashes.test.ts",
+      "tests/unit/docs/aio-workspace-docs.test.ts",
+      "tests/unit/docs/env-anchors.test.ts",
+    ]) {
+      expect(excluded, `nightly-run test-unit must exclude ${spec}`).toContain(spec);
+    }
   });
 
   it("excludes every spec that lists git-tracked files or starts a testcontainer", () => {
