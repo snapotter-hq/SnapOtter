@@ -6009,7 +6009,7 @@ export const de: TranslationKeys = {
     },
   },
   dropzone: {
-    unsupportedFileNamed: "{ext}-Dateien werden von diesem Tool nicht unterstützt",
+    unsupportedFileNamed: "{ext}-Dateien werden von diesem Werkzeug nicht unterstützt",
     unsupportedFileType: "Dieser Dateityp wird von diesem Werkzeug nicht unterstützt",
     urlFetchFailed: "Datei konnte nicht von URL abgerufen werden",
     ariaLabel: "Datei-Ablagezone",

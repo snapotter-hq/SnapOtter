@@ -115,6 +115,7 @@ export function ToolDropzone({
         acceptDescription={formatsDisplay ?? undefined}
         fullAcceptDescription={formatsFull ?? undefined}
         acceptDescriptionMore={formatsMore}
+        resetKey={tool.id}
         cameraCapture={toolAcceptsCameraPhotos(tool.acceptedInputs)}
         enablePaste={enablePaste}
         bulkModalOpen={bulkModalOpen}
