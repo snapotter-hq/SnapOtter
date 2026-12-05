@@ -109,17 +109,6 @@ export function registerTranscribeAudio(app: FastifyInstance) {
     "/api/v1/tools/audio/transcribe-audio",
     async (request: FastifyRequest, reply: FastifyReply) => {
       const toolId = "transcribe-audio";
-      if (!isToolInstalled(toolId)) {
-        const bundle = getBundleForTool(toolId);
-        return reply.status(501).send({
-          error: "Feature not installed",
-          code: "FEATURE_NOT_INSTALLED",
-          feature: TOOL_BUNDLE_MAP[toolId],
-          featureName: bundle?.name ?? toolId,
-          estimatedSize: bundle?.estimatedSize ?? "unknown",
-        });
-      }
-
       const userId = getAuthUser(request)?.id ?? null;
       const jobId = randomUUID();
       let filename = "audio";
@@ -179,16 +168,6 @@ export function registerTranscribeAudio(app: FastifyInstance) {
           return reply.status(400).send({ error: "No audio file provided" });
         }
 
-        const rejection = await validateStagedMedia({
-          key: inputKey,
-          filename,
-          kind: "audio",
-          toolId,
-          jobId,
-          log: request.log,
-        });
-        if (rejection) return reply.status(rejection.status).send(rejection.body);
-
         let settings: z.infer<typeof settingsSchema>;
         try {
           const parsed = settingsRaw ? JSON.parse(settingsRaw) : {};
@@ -203,6 +182,29 @@ export function registerTranscribeAudio(app: FastifyInstance) {
         } catch {
           return reply.status(400).send({ error: "Settings must be valid JSON" });
         }
+
+        if (!isToolInstalled(toolId)) {
+          const bundle = getBundleForTool(toolId);
+          return reply.status(501).send({
+            error: "Feature not installed",
+            code: "FEATURE_NOT_INSTALLED",
+            feature: TOOL_BUNDLE_MAP[toolId],
+            featureName: bundle?.name ?? toolId,
+            estimatedSize: bundle?.estimatedSize ?? "unknown",
+          });
+        }
+
+        // The media ingress check needs ffprobe. It stays after the gate so a
+        // missing engine cannot turn a valid request into 503 ahead of the 501.
+        const rejection = await validateStagedMedia({
+          key: inputKey,
+          filename,
+          kind: "audio",
+          toolId,
+          jobId,
+          log: request.log,
+        });
+        if (rejection) return reply.status(rejection.status).send(rejection.body);
 
         enqueued = true;
         const jobData: ToolJobData = {
