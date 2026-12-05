@@ -1,8 +1,8 @@
 ---
 description: "Wszystkie zmienne środowiskowe SnapOtter wraz z wartościami domyślnymi. Konfiguracja uwierzytelniania, przechowywania danych, modeli AI, analityki i nie tylko."
-i18n_source_hash: 703543c551db
+i18n_source_hash: 6ea3c7f378b1
 i18n_provenance: machine
-i18n_output_hash: 07e7925c3dff
+i18n_output_hash: 518309385421
 i18n_hash_version: 2
 ---
 
@@ -119,6 +119,7 @@ Uwaga dotycząca telemetrii: tryb wbudowany dziedziczy domyślne ustawienie anal
 | `MAX_PIPELINE_STEPS` | `20` | Maksymalna liczba kroków w potoku. Ustawienie 0 oznacza brak limitu. |
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Największy wynik, jakiego może zażądać krok potoku, jako szerokość razy wysokość w pikselach (domyślnie 8192 x 8192). Krok, którego ustawienia żądają więcej, jest odrzucany przed uruchomieniem potoku. Ustawienie 0 oznacza brak limitu. |
 | `MAX_CANVAS_PIXELS` | `0` (bez limitu) | Maksymalny rozmiar płótna w pikselach dla obrazów wyjściowych. Ustawienie 0 oznacza brak limitu. |
+| `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Największy wynik, jaki może wytworzyć narzędzie Resize, jako szerokość razy wysokość w pikselach (domyślnie 8192 x 8192). Większy wynik otrzymuje `400`, który nazywa limit. Ustawienie 0 oznacza brak limitu pikseli; limit 16383 na bok nadal obowiązuje, więc 0 kończy się na około 268 MP. Uruchomienie potoku sprawdza też `MAX_PIPELINE_STEP_PIXELS`, więc podnieś oba, gdy krok żąda więcej. |
 | `MAX_SVG_SIZE_MB` | `50` | Największy SVG akceptowany przed sanityzacją, w megabajtach. `0` zachowuje się tu inaczej niż w sąsiednich wierszach. Całkowicie usuwa limit rozmiaru przed parsowaniem, zamiast go podnosić, dlatego tę zmienną należy pozostawić ustawioną. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Największy obraz znaku wodnego akceptowany przez Watermark Image, w kilobajtach. Większy plik otrzymuje `400` ze swoim rozmiarem i limitem. Ustaw 0, aby nie ograniczać. |
 | `MAX_SPLIT_GRID` | `100` | Największa liczba kolumn lub wierszy akceptowana przez Image Split na każdej osi. Większa siatka otrzymuje `400` z limitem. Jedno żądanie nadal jest ograniczone do 400 kafelków niezależnie od tej wartości. Ustaw 0, aby nie ograniczać osi. |

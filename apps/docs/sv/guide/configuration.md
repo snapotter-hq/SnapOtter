@@ -1,8 +1,8 @@
 ---
 description: "Alla miljövariabler i SnapOtter med standardvärden. Konfigurera autentisering, lagring, AI-modeller, analys med mera."
-i18n_source_hash: 703543c551db
+i18n_source_hash: 6ea3c7f378b1
 i18n_provenance: machine
-i18n_output_hash: 93a2f3ea5c76
+i18n_output_hash: 3b98d4e66429
 i18n_hash_version: 2
 ---
 
@@ -119,6 +119,7 @@ Notering om telemetri: inbäddat läge ärver avbildens standardinställning fö
 | `MAX_PIPELINE_STEPS` | `20` | Högsta antal steg i en pipeline. Ange 0 för ingen gräns. |
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Största utdata ett pipelinesteg får begära, som bredd gånger höjd i pixlar (standard är 8192 x 8192). Ett steg vars inställningar begär mer nekas innan pipelinen körs. Ange 0 för ingen gräns. |
 | `MAX_CANVAS_PIXELS` | `0` (ingen gräns) | Största dukstorlek i pixlar för utdatabilder. Ange 0 för ingen gräns. |
+| `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Största utdata som Resize-verktyget får skapa, som bredd gånger höjd i pixlar (standard är 8192 x 8192). Större utdata får ett `400` som namnger gränsen. Ange 0 för ingen pixelgräns; taket på 16383 per sida gäller fortfarande, så 0 når som mest cirka 268 MP. En pipelinekörning kontrollerar också `MAX_PIPELINE_STEP_PIXELS`, så höj båda när ett steg begär mer. |
 | `MAX_SVG_SIZE_MB` | `50` | Största SVG som accepteras före sanering, i megabyte. `0` beter sig annorlunda här än i raderna omkring. Det tar bort storleksgränsen före tolkning helt i stället för att höja den, så låt denna vara satt. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Största vattenstämpelbild som Watermark Image accepterar, i kilobyte. En större fil får ett `400` som anger storleken och gränsen. Sätt till 0 för ingen gräns. |
 | `MAX_SPLIT_GRID` | `100` | Största antal kolumner eller rader som Image Split accepterar per axel. Ett större rutnät får ett `400` som anger gränsen. En begäran är fortfarande begränsad till 400 brickor oavsett detta värde. Sätt till 0 för ingen axelgräns. |

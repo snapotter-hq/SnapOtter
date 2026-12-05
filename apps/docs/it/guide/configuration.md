@@ -1,8 +1,8 @@
 ---
 description: "Tutte le variabili d'ambiente di SnapOtter con i valori predefiniti. Configuri autenticazione, storage, modelli AI, analytics e altro."
-i18n_source_hash: 703543c551db
+i18n_source_hash: 6ea3c7f378b1
 i18n_provenance: machine
-i18n_output_hash: f7f13875e68c
+i18n_output_hash: c36fcb639d03
 i18n_hash_version: 2
 ---
 
@@ -119,6 +119,7 @@ Nota sulla telemetria: la modalità embedded eredita l'impostazione predefinita 
 | `MAX_PIPELINE_STEPS` | `20` | Numero massimo di passaggi in una pipeline. Imposti 0 per nessun limite. |
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Output più grande che un passaggio della pipeline può richiedere, come larghezza per altezza in pixel (il valore predefinito è 8192 x 8192). Un passaggio le cui impostazioni ne richiedono di più viene rifiutato prima dell'esecuzione della pipeline. Imposti 0 per nessun limite. |
 | `MAX_CANVAS_PIXELS` | `0` (nessun limite) | Dimensione massima del canvas in pixel per le immagini in output. Imposti 0 per nessun limite. |
+| `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Output più grande che lo strumento Resize può produrre, come larghezza per altezza in pixel (il valore predefinito è 8192 x 8192). Un output più grande riceve un `400` che nomina il limite. Imposti 0 per nessun limite di pixel; il tetto di 16383 per lato vale ancora, quindi 0 arriva al massimo a circa 268 MP. Un'esecuzione della pipeline controlla anche `MAX_PIPELINE_STEP_PIXELS`, quindi alzi entrambi quando un passaggio ne richiede di più. |
 | `MAX_SVG_SIZE_MB` | `50` | SVG più grande accettato prima della sanitizzazione, in megabyte. `0` qui si comporta diversamente dalle righe vicine: elimina del tutto il limite di dimensione prima del parsing invece di alzarlo, quindi lasci questa variabile impostata. |
 | `MAX_LOGO_SIZE_KB` | `2048` | L'immagine di filigrana più grande accettata da Watermark Image, in kilobyte. Un file più grande riceve un `400` che ne indica la dimensione e il limite. Imposta 0 per nessun limite. |
 | `MAX_SPLIT_GRID` | `100` | Numero massimo di colonne o righe accettato da Image Split su ciascun asse. Una griglia più grande riceve un `400` che indica il limite. Una richiesta resta comunque limitata a 400 riquadri qualunque sia questo valore. Imposta 0 per nessun limite per asse. |

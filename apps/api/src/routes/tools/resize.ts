@@ -6,6 +6,7 @@ import {
 } from "@snapotter/image-engine";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { env } from "../../config.js";
 import { openAnimated, readAnimationFor, readTiffPagesFor } from "../../lib/animated-image.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
 import { inputOutputFormat, resolveOutputFormat } from "../../lib/output-format.js";
@@ -56,6 +57,9 @@ export function registerResize(app: FastifyInstance) {
         // the output format can carry alpha; JPEG keeps the opaque default.
         const result = await resize(image, {
           ...settings,
+          // Operator setting: 0 lifts the pixel cap, undefined would fall back
+          // to the shared default. The per-side ceiling still applies.
+          maxOutputPixels: env.MAX_RESIZE_OUTPUT_PIXELS,
           ...(settings.fit === "contain" && ALPHA_OUTPUT_FORMATS.has(outputFormat.format)
             ? { background: TRANSPARENT_BACKGROUND }
             : {}),
