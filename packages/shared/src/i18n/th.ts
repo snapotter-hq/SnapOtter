@@ -5857,6 +5857,7 @@ export const th: TranslationKeys = {
     },
   },
   dropzone: {
+    unsupportedFileNamed: "{ext} files are not supported by this tool",
     unsupportedFileType: "ไฟล์ประเภทนี้ไม่รองรับโดยเครื่องมือนี้",
     urlFetchFailed: "ไม่สามารถดึงไฟล์จาก URL",
     ariaLabel: "พื้นที่วางไฟล์",

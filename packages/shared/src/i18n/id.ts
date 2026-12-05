@@ -5960,6 +5960,7 @@ export const id: TranslationKeys = {
     },
   },
   dropzone: {
+    unsupportedFileNamed: "{ext} files are not supported by this tool",
     unsupportedFileType: "Jenis file ini tidak didukung oleh alat ini",
     urlFetchFailed: "Tidak dapat mengambil file dari URL",
     ariaLabel: "Area seret file",

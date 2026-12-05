@@ -5584,6 +5584,7 @@ export const zhCN: TranslationKeys = {
     },
   },
   dropzone: {
+    unsupportedFileNamed: "{ext} files are not supported by this tool",
     unsupportedFileType: "此工具不支持该文件类型",
     urlFetchFailed: "无法从 URL 获取文件",
     ariaLabel: "文件拖放区域",

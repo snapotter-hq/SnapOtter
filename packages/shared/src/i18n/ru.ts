@@ -5971,6 +5971,7 @@ export const ru: TranslationKeys = {
     },
   },
   dropzone: {
+    unsupportedFileNamed: "{ext} files are not supported by this tool",
     unsupportedFileType: "Этот тип файла не поддерживается данным инструментом",
     urlFetchFailed: "Не удалось загрузить файл по URL",
     ariaLabel: "Зона перетаскивания файлов",

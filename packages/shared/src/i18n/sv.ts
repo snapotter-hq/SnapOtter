@@ -5956,6 +5956,7 @@ export const sv: TranslationKeys = {
     },
   },
   dropzone: {
+    unsupportedFileNamed: "{ext} files are not supported by this tool",
     unsupportedFileType: "Denna filtyp stöds inte av detta verktyg",
     urlFetchFailed: "Kunde inte hämta fil från URL",
     ariaLabel: "Filsläppzon",

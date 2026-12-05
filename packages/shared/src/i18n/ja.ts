@@ -5908,6 +5908,7 @@ export const ja: TranslationKeys = {
     },
   },
   dropzone: {
+    unsupportedFileNamed: "{ext} files are not supported by this tool",
     unsupportedFileType: "このツールではサポートされていないファイルタイプです",
     urlFetchFailed: "URLからファイルを取得できませんでした",
     ariaLabel: "ファイルドロップゾーン",

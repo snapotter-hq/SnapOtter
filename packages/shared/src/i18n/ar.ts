@@ -5906,6 +5906,7 @@ export const ar: TranslationKeys = {
     },
   },
   dropzone: {
+    unsupportedFileNamed: "{ext} files are not supported by this tool",
     unsupportedFileType: "نوع الملف هذا غير مدعوم بهذه الأداة",
     urlFetchFailed: "تعذر جلب الملف من الرابط",
     ariaLabel: "منطقة إسقاط الملفات",

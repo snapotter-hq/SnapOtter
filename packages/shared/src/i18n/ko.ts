@@ -5867,6 +5867,7 @@ export const ko: TranslationKeys = {
     },
   },
   dropzone: {
+    unsupportedFileNamed: "{ext} files are not supported by this tool",
     unsupportedFileType: "이 도구에서 지원하지 않는 파일 형식입니다",
     urlFetchFailed: "URL에서 파일을 가져올 수 없습니다",
     ariaLabel: "파일 드롭 영역",
