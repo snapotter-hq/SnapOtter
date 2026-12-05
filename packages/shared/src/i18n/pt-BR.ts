@@ -5975,7 +5975,7 @@ export const ptBR: TranslationKeys = {
     },
   },
   dropzone: {
-    unsupportedFileNamed: "{ext} files are not supported by this tool",
+    unsupportedFileNamed: "Arquivos {ext} não são compatíveis com esta ferramenta",
     unsupportedFileType: "Este tipo de arquivo não é suportado por esta ferramenta",
     urlFetchFailed: "Não foi possível obter o arquivo da URL",
     ariaLabel: "Área de soltar arquivos",

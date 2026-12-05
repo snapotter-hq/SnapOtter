@@ -5967,7 +5967,7 @@ export const uk: TranslationKeys = {
     },
   },
   dropzone: {
-    unsupportedFileNamed: "{ext} files are not supported by this tool",
+    unsupportedFileNamed: "Файли {ext} не підтримуються цим інструментом",
     unsupportedFileType: "Цей тип файлу не підтримується цим інструментом",
     urlFetchFailed: "Не вдалося завантажити файл за URL",
     ariaLabel: "Зона перетягування файлів",

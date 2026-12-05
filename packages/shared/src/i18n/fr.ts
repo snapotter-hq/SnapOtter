@@ -5997,7 +5997,7 @@ export const fr: TranslationKeys = {
     },
   },
   dropzone: {
-    unsupportedFileNamed: "{ext} files are not supported by this tool",
+    unsupportedFileNamed: "Les fichiers {ext} ne sont pas pris en charge par cet outil",
     unsupportedFileType: "Ce type de fichier n'est pas pris en charge par cet outil",
     urlFetchFailed: "Impossible de récupérer le fichier depuis l'URL",
     ariaLabel: "Zone de dépôt de fichiers",
