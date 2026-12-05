@@ -1,8 +1,8 @@
 ---
 description: "Todas as variáveis de ambiente do SnapOtter com seus valores padrão. Configure autenticação, armazenamento, modelos de IA, análises e mais."
-i18n_source_hash: 1d1df91b5786
+i18n_source_hash: d1b4f9ef7465
 i18n_provenance: machine
-i18n_output_hash: 6e4f3c388221
+i18n_output_hash: 12dcc9aa6031
 i18n_hash_version: 2
 ---
 
@@ -21,6 +21,7 @@ Toda a configuração é feita por meio de variáveis de ambiente. Cada variáve
 | `BASE_PATH` | (vazio) | Caminho público da implantação, por exemplo `/snapotter`. Vazio ou `/` serve na raiz do domínio. Aplicado em tempo de execução; não é preciso recompilar a imagem. |
 | `RATE_LIMIT_PER_MIN` | `1000` | Máximo de requisições por minuto por IP. Defina como 0 para desativar o limite de taxa. |
 | `API_KEYS_RATE_LIMIT_PER_MIN` | `30` | Máximo de requisições por minuto por IP para os endpoints de gerenciamento de chaves de API (listar, criar, revogar). Chaves em uso em chamadas de ferramentas não são afetadas. Defina como `0` para não ter limite. |
+| `BATCH_RATE_LIMIT_PER_MIN` | `20` | Máximo de requisições em lote por minuto por IP para `/api/v1/tools/{section}/{toolId}/batch`. Um lote carrega muitos arquivos, então tem seu próprio limite. Defina como `0` para não ter limite. |
 | `CORS_ORIGIN` | (vazio) | Origens permitidas para CORS, separadas por vírgula, ou vazio para aceitar apenas a mesma origem. |
 | `LOG_LEVEL` | `info` | Nível de detalhe dos logs. Um entre: `fatal`, `error`, `warn`, `info`, `debug`, `trace`. |
 | `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | Quais peers podem definir o IP do cliente por meio de `X-Forwarded-For`. O padrão confia apenas em um peer de rede privada, então um proxy reverso em uma rede Docker ou LAN é confiável e o cabeçalho forjado de um cliente público não é. Defina `true` somente quando um proxy sob seu controle estiver à frente, em um endereço público. |

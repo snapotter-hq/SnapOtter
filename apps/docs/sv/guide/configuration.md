@@ -1,8 +1,8 @@
 ---
 description: "Alla miljövariabler i SnapOtter med standardvärden. Konfigurera autentisering, lagring, AI-modeller, analys med mera."
-i18n_source_hash: 1d1df91b5786
+i18n_source_hash: d1b4f9ef7465
 i18n_provenance: machine
-i18n_output_hash: 920e52d03df4
+i18n_output_hash: 97e53dda40ee
 i18n_hash_version: 2
 ---
 
@@ -21,6 +21,7 @@ All konfiguration görs med miljövariabler. Varje variabel har ett rimligt stan
 | `BASE_PATH` | (tom) | Publik distributionssökväg, t.ex. `/snapotter`. Tom eller `/` serverar på domänens rot. Tillämpas vid körning; ingen ombyggnad av avbilden krävs. |
 | `RATE_LIMIT_PER_MIN` | `1000` | Högsta antal förfrågningar per minut och IP. Ange 0 för att inaktivera hastighetsbegränsning. |
 | `API_KEYS_RATE_LIMIT_PER_MIN` | `30` | Högsta antal förfrågningar per minut och IP till slutpunkterna för hantering av API-nycklar (lista, skapa, återkalla). Nycklar som används för verktygsanrop påverkas inte. Ange `0` för ingen gräns. |
+| `BATCH_RATE_LIMIT_PER_MIN` | `20` | Högsta antal batchförfrågningar per minut och IP till `/api/v1/tools/{section}/{toolId}/batch`. En batch innehåller många filer och har därför en egen gräns. Ange `0` för ingen gräns. |
 | `CORS_ORIGIN` | (tom) | Kommaseparerade tillåtna ursprung för CORS, eller tom för endast samma ursprung. |
 | `LOG_LEVEL` | `info` | Loggningsnivå. En av: `fatal`, `error`, `warn`, `info`, `debug`, `trace`. |
 | `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | Vilka peers som får ange klientens IP via `X-Forwarded-For`. Standardvärdet litar bara på en peer i ett privat nätverk, så en omvänd proxy i ett Docker-nätverk eller ett LAN är betrodd medan en falsk rubrik från en publik klient inte är det. Ange `true` endast när en proxy som du kontrollerar står framför på en publik adress. |

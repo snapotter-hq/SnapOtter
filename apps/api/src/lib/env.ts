@@ -176,6 +176,9 @@ const envSchema = z
     GIF_BG_MAX_FRAMES: z.coerce.number().default(150),
     RATE_LIMIT_PER_MIN: z.coerce.number().default(1000),
     API_KEYS_RATE_LIMIT_PER_MIN: z.coerce.number().default(30),
+    // Batch requests carry many files each, so they get a lower ceiling than
+    // single-tool calls. 0 = no batch-specific limit.
+    BATCH_RATE_LIMIT_PER_MIN: z.coerce.number().default(20),
     DATABASE_URL: z.string().default("postgres://snapotter:snapotter@localhost:5432/snapotter"),
     // Privileged connection used only during boot, for migrations and for
     // granting the runtime role. When empty the app runs single-role: DATABASE_URL

@@ -13,6 +13,7 @@ describe("env blank numeric values", () => {
     ["SESSION_DURATION_HOURS", 168],
     ["LOGIN_ATTEMPT_LIMIT", 10],
     ["API_KEYS_RATE_LIMIT_PER_MIN", 30],
+    ["BATCH_RATE_LIMIT_PER_MIN", 20],
     ["FILE_MAX_AGE_HOURS", 72],
     ["LOGIN_THROTTLE_MAX_FAILURES", 10],
     ["LOGIN_THROTTLE_WINDOW_S", 900],

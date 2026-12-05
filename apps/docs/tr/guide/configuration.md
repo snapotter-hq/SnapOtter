@@ -1,8 +1,8 @@
 ---
 description: "Varsayılan değerleriyle tüm SnapOtter ortam değişkenleri. Kimlik doğrulamayı, depolamayı, AI modellerini, analitiği ve daha fazlasını yapılandırın."
-i18n_source_hash: 1d1df91b5786
+i18n_source_hash: d1b4f9ef7465
 i18n_provenance: machine
-i18n_output_hash: 01bdf338bfad
+i18n_output_hash: 64d095cede17
 i18n_hash_version: 2
 ---
 
@@ -21,6 +21,7 @@ Tüm yapılandırma ortam değişkenleri üzerinden yapılır. Her değişkenin 
 | `BASE_PATH` | (boş) | Genel dağıtım yolu, örn. `/snapotter`. Boş bırakılırsa veya `/` verilirse alan adının kökünden sunulur. Çalışma zamanında uygulanır; imajın yeniden derlenmesi gerekmez. |
 | `RATE_LIMIT_PER_MIN` | `1000` | IP başına dakikadaki en fazla istek sayısı. Hız sınırlamasını kapatmak için 0 yapın. |
 | `API_KEYS_RATE_LIMIT_PER_MIN` | `30` | API anahtarı yönetim uç noktalarına (listeleme, oluşturma, iptal) IP başına dakikadaki en fazla istek sayısı. Araç çağrılarında kullanılan anahtarlar bundan etkilenmez. Sınır olmaması için `0` yapın. |
+| `BATCH_RATE_LIMIT_PER_MIN` | `20` | `/api/v1/tools/{section}/{toolId}/batch` uç noktasına IP başına dakikadaki en fazla toplu istek sayısı. Bir toplu işlem çok sayıda dosya taşıdığı için kendi sınırı vardır. Sınır olmaması için `0` yapın. |
 | `CORS_ORIGIN` | (boş) | CORS için izin verilen kaynakların virgülle ayrılmış listesi. Boşsa yalnızca aynı kaynağa izin verilir. |
 | `LOG_LEVEL` | `info` | Günlük ayrıntı düzeyi. Şunlardan biri: `fatal`, `error`, `warn`, `info`, `debug`, `trace`. |
 | `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | Hangi eşlerin istemci IP'sini `X-Forwarded-For` üzerinden ayarlayabileceği. Varsayılan değer yalnızca özel ağdaki bir eşe güvenir; böylece Docker ağındaki veya LAN'daki bir ters vekil sunucu (reverse proxy) güvenilir sayılır, genel ağdaki bir istemcinin taklit ettiği başlık ise sayılmaz. `true` değerini yalnızca önünüzde, genel bir adreste kontrol ettiğiniz bir vekil sunucu varsa ayarlayın. |

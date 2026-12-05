@@ -1,8 +1,8 @@
 ---
 description: "डिफ़ॉल्ट मानों के साथ SnapOtter के सभी environment variables। auth, स्टोरेज, AI मॉडल, analytics और बहुत कुछ कॉन्फ़िगर करें।"
-i18n_source_hash: 1d1df91b5786
+i18n_source_hash: d1b4f9ef7465
 i18n_provenance: machine
-i18n_output_hash: a01b4d3a857e
+i18n_output_hash: 753748176046
 i18n_hash_version: 2
 ---
 
@@ -21,6 +21,7 @@ i18n_hash_version: 2
 | `BASE_PATH` | (खाली) | सार्वजनिक डिप्लॉयमेंट पाथ, जैसे `/snapotter`। खाली या `/` होने पर डोमेन के रूट पर सर्व होता है। रनटाइम पर लागू होता है; इमेज को दोबारा बनाने की ज़रूरत नहीं। |
 | `RATE_LIMIT_PER_MIN` | `1000` | प्रति IP प्रति मिनट अधिकतम अनुरोध। रेट लिमिटिंग बंद करने के लिए 0 सेट करें। |
 | `API_KEYS_RATE_LIMIT_PER_MIN` | `30` | API कुंजी प्रबंधन endpoints (सूची, बनाना, रद्द करना) पर प्रति IP प्रति मिनट अधिकतम अनुरोध। टूल कॉल के लिए उपयोग में आ रही कुंजियाँ प्रभावित नहीं होतीं। बिना सीमा के लिए `0` सेट करें। |
+| `BATCH_RATE_LIMIT_PER_MIN` | `20` | `/api/v1/tools/{section}/{toolId}/batch` पर प्रति IP प्रति मिनट अधिकतम बैच अनुरोध। एक बैच में कई फ़ाइलें होती हैं, इसलिए इसकी अपनी सीमा है। बिना सीमा के लिए `0` सेट करें। |
 | `CORS_ORIGIN` | (खाली) | CORS के लिए अल्पविराम से अलग की गई अनुमत origins, या केवल same-origin के लिए खाली। |
 | `LOG_LEVEL` | `info` | लॉग का विस्तार स्तर। इनमें से एक: `fatal`, `error`, `warn`, `info`, `debug`, `trace`। |
 | `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | कौन से peers `X-Forwarded-For` के ज़रिए क्लाइंट IP सेट कर सकते हैं। डिफ़ॉल्ट केवल प्राइवेट-नेटवर्क peer पर भरोसा करता है, इसलिए Docker नेटवर्क या LAN पर मौजूद reverse proxy पर भरोसा किया जाता है और किसी सार्वजनिक क्लाइंट के जाली header पर नहीं। `true` तभी सेट करें जब आपके नियंत्रण वाला कोई proxy सार्वजनिक पते पर सामने बैठा हो। |
