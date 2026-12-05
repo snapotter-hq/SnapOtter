@@ -1,8 +1,8 @@
 ---
 description: "Todas las variables de entorno de SnapOtter con sus valores predeterminados. Configura autenticación, almacenamiento, modelos de IA, analítica y más."
-i18n_source_hash: b331f6a8a2bc
+i18n_source_hash: 703543c551db
 i18n_provenance: machine
-i18n_output_hash: 059127b0d032
+i18n_output_hash: 30b4846025f3
 i18n_hash_version: 2
 ---
 
@@ -133,6 +133,7 @@ Nota sobre telemetría: el modo embebido hereda el valor predeterminado de anal�
 | `SUBPROCESS_MEMORY_LIMIT_MB` | `0` (desactivado) | Límite de espacio de direcciones, en megabytes, para cada uno de estos procesos auxiliares: ffmpeg, ffprobe, Ghostscript, qpdf, LibreOffice, pandoc y pdfcpu en los motores de medios y documentos, además, para las imágenes, exiftool, los decodificadores y codificadores de HEIF, JPEG XL y JPEG 2000, el decodificador RAW y el decodificador alternativo de ffmpeg. ImageMagick no tiene límite, porque ya tiene sus propios límites de memoria, y el sidecar de IA tampoco. Un proceso que supera el límite se termina en lugar de llevar todo el contenedor al asesino por falta de memoria. Limita la memoria virtual, no la residente, así que fíjalo muy por encima de lo que un proceso usa realmente. El codificador JPEG XL es el que más necesita: una imagen de 24 MP requirió unos 1,8 GB y falló con 1 GB, y más hilos o CPU no cambian mucho eso. Mientras el límite esté definido, el codificador HEIF queda restringido a dos hilos de trabajo, lo que reduce una codificación de 24 MP a unos 0,8 GB a costa de una codificación más lenta. Empieza en `2048` y redúcelo solo después de probar tus archivos más grandes. Ponlo a 0 para desactivarlo y confiar en el límite de memoria del contenedor. |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Tamaño máximo del campo `settings` que puede incluir una solicitud de herramienta, en kilobytes, contado en bytes UTF-8. Las solicitudes que superan el límite reciben un `400`. Ponlo a 0 para que no haya límite. Los ajustes reales de las herramientas son mucho menores de 64 KB, así que auméntalo solo si un cliente envía ajustes inusualmente grandes. |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | Archivo de subtítulos más grande (`.srt`, `.vtt`, `.ass`) que aceptan Grabar subtítulos e Incrustar subtítulos, en megabytes. Los archivos mayores reciben un `400` que indica el tamaño del archivo y el límite. Ponlo a 0 para que no haya límite. Un archivo de subtítulos de una película suele quedar muy por debajo de 1 MB. |
+| `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | Mayor entrada que aceptan YAML a JSON, JSON a YAML y XML a CSV, en megabytes. Los archivos mayores reciben un `400` que indica el límite configurado. Ponlo a 0 para que no haya límite específico de conversión; el límite de subida compartido (`MAX_UPLOAD_SIZE_MB`) sigue aplicándose. |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | Valor más largo que Editar metadatos escribe en una sola etiqueta (artista, descripción, palabras clave, etc.), en caracteres. Los valores más largos reciben un `400` que indica la etiqueta y el límite. Ponlo a 0 para que no haya límite. Súbelo si guardas pies de foto o descripciones largos. El valor de una etiqueta también tiene que caber en `MAX_SETTINGS_PAYLOAD_KB` y en el límite por argumento del sistema operativo (128 KB en Linux). |
 
 ### Herramientas de IA {#ai-tools}

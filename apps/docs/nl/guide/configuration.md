@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-omgevingsvariabelen met standaardwaarden. Configureer authenticatie, opslag, AI-modellen, analytics en meer."
-i18n_source_hash: b331f6a8a2bc
+i18n_source_hash: 703543c551db
 i18n_provenance: machine
-i18n_output_hash: 44697d1d4018
+i18n_output_hash: 5140f4639e31
 i18n_hash_version: 2
 ---
 
@@ -133,6 +133,7 @@ Opmerking over telemetrie: de embedded-modus erft de analytics-standaard van de 
 | `SUBPROCESS_MEMORY_LIMIT_MB` | `0` (uit) | Limiet op de adresruimte, in megabytes, voor elk van deze hulpprocessen: ffmpeg, ffprobe, Ghostscript, qpdf, LibreOffice, pandoc en pdfcpu in de media- en documentengines, plus, voor afbeeldingen, exiftool, de HEIF-, JPEG XL- en JPEG 2000-decoders en -encoders, de RAW-decoder en de ffmpeg-terugvaldecoder. ImageMagick wordt niet beperkt, omdat het eigen geheugenlimieten heeft, en de AI-sidecar evenmin. Een proces dat de limiet overschrijdt, wordt beëindigd in plaats van de hele container naar de out-of-memory killer te duwen. Het beperkt virtueel geheugen, niet resident geheugen, dus stel het ruim boven wat een proces werkelijk gebruikt in. De JPEG XL-encoder heeft het meeste nodig: een afbeelding van 24 MP had ongeveer 1,8 GB nodig en mislukte bij 1 GB, en meer threads of CPU's veranderen daar weinig aan. Zolang de limiet is ingesteld, wordt de HEIF-encoder beperkt tot twee workerthreads, waardoor een encodering van 24 MP terugkomt op ongeveer 0,8 GB, ten koste van een tragere encodering. Begin bij `2048` en verlaag het pas nadat u uw grootste bestanden hebt getest. Stel in op 0 om het uit te schakelen en te vertrouwen op de geheugenlimiet van de container. |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Grootste `settings`-veld dat een toolverzoek mag bevatten, in kilobytes, geteld in UTF-8-bytes. Verzoeken boven de limiet krijgen een `400`. Stel in op 0 voor geen limiet. Echte toolinstellingen zijn veel kleiner dan 64 KB, dus verhoog dit alleen als een client ongebruikelijk grote instellingen verstuurt. |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | Grootste ondertitelbestand (`.srt`, `.vtt`, `.ass`) dat Burn Subtitles en Embed Subtitles accepteren, in megabytes. Grotere bestanden krijgen een `400` met de bestandsgrootte en de limiet. Stel in op 0 voor geen limiet. Een ondertitelbestand voor een speelfilm is meestal ruim onder 1 MB. |
+| `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | Grootste invoer die YAML naar JSON, JSON naar YAML en XML naar CSV accepteren, in megabytes. Grotere bestanden krijgen een `400` met de ingestelde limiet. Stel in op 0 voor geen conversiespecifieke limiet; de gedeelde uploadlimiet (`MAX_UPLOAD_SIZE_MB`) blijft van toepassing. |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | Langste waarde die Edit Metadata in één tag schrijft (artiest, beschrijving, trefwoorden enzovoort), in tekens. Langere waarden krijgen een `400` met de tag en de limiet. Stel in op 0 voor geen limiet. Verhoog dit als u lange bijschriften of beschrijvingen opslaat. Een tagwaarde moet ook passen binnen `MAX_SETTINGS_PAYLOAD_KB` en de limiet per argument van het besturingssysteem (128 KB op Linux). |
 
 ### AI-tools {#ai-tools}

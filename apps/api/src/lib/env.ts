@@ -215,6 +215,9 @@ const envSchema = z
     MAX_SVG_SIZE_MB: z.coerce.number().default(50),
     MAX_SETTINGS_PAYLOAD_KB: z.coerce.number().int().min(0).default(64),
     MAX_SUBTITLE_SIZE_MB: z.coerce.number().min(0).default(1),
+    // Largest input yaml-json and xml-to-csv accept, in MB; 0 = unlimited. The
+    // shared upload limit still applies when this is 0.
+    MAX_CONVERSION_INPUT_SIZE_MB: z.coerce.number().min(0).default(10),
     // Longest value edit-metadata writes into one tag, in characters. 0 = unlimited.
     MAX_METADATA_TAG_LENGTH: z.coerce.number().int().min(0).default(10_000),
     // Each axis of the split grid; 0 lifts the cap (the tile-product limit

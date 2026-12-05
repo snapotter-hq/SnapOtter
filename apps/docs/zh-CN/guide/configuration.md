@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 的所有环境变量及其默认值。可配置认证、存储、AI 模型、分析等。"
-i18n_source_hash: b331f6a8a2bc
+i18n_source_hash: 703543c551db
 i18n_provenance: machine
-i18n_output_hash: 6a7c5c656fbb
+i18n_output_hash: 9f9ace66b4a9
 i18n_hash_version: 2
 ---
 
@@ -133,6 +133,7 @@ i18n_hash_version: 2
 | `SUBPROCESS_MEMORY_LIMIT_MB` | `0`（关闭） | 以下每个辅助进程的地址空间上限，单位为 MB：媒体和文档引擎中的 ffmpeg、ffprobe、Ghostscript、qpdf、LibreOffice、pandoc 和 pdfcpu，以及图像处理中的 exiftool、HEIF、JPEG XL 和 JPEG 2000 的解码器和编码器、RAW 解码器和 ffmpeg 回退解码器。ImageMagick 不受限制，因为它有自己的内存限制，AI sidecar 同样不受限制。超出上限的进程会被终止，而不是把整个容器推向内存不足（OOM）终止器。它限制的是虚拟内存而不是常驻内存，所以请设置得远高于进程的实际用量。JPEG XL 编码器需要的最多：一张 24 MP 的图像需要约 1.8 GB，在 1 GB 时失败，而且增加线程或 CPU 对此影响不大。设置该上限期间，HEIF 编码器被限制为两个工作线程，这会让 24 MP 的编码降到约 0.8 GB，代价是编码更慢。请从 `2048` 开始，只有在测试过你最大的文件之后才调低它。设为 0 可关闭该限制，转而依靠容器内存上限。 |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | 工具请求可携带的 `settings` 字段的最大大小，单位为 KB，按 UTF-8 字节计算。超过限制的请求会收到 `400`。设为 0 表示不设限制。实际的工具设置远小于 64 KB，因此仅当客户端发送异常大的设置时才需要调高此值。 |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | 烧录字幕和嵌入字幕接受的最大字幕文件（`.srt`、`.vtt`、`.ass`），单位为 MB。更大的文件会收到 `400`，其中包含文件大小和上限。设为 0 表示不设上限。一部长片的字幕文件通常远小于 1 MB。 |
+| `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | 转换 YAML / JSON 和 XML to CSV 接受的最大输入，单位为 MB。更大的文件会收到 `400`，其中包含配置的上限。设为 0 表示不设转换专用上限；共享上传上限（`MAX_UPLOAD_SIZE_MB`）仍然适用。 |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | 编辑元数据写入单个标签（艺术家、描述、关键词等）的最长值，单位为字符。更长的值会收到 `400`，其中包含标签和上限。设为 0 表示不设上限。如果你存储较长的说明或描述，请调高它。标签值还必须能放入 `MAX_SETTINGS_PAYLOAD_KB` 和操作系统的单个参数上限（Linux 上为 128 KB）。 |
 
 ### AI 工具 {#ai-tools}
