@@ -1,8 +1,8 @@
 ---
 description: "Tất cả biến môi trường của SnapOtter cùng giá trị mặc định. Cấu hình xác thực, lưu trữ, mô hình AI, analytics và nhiều hơn nữa."
-i18n_source_hash: b331f6a8a2bc
+i18n_source_hash: 703543c551db
 i18n_provenance: machine
-i18n_output_hash: ddc8ffbf1238
+i18n_output_hash: 390fd51fbec3
 i18n_hash_version: 2
 ---
 
@@ -133,6 +133,7 @@ Lưu ý về telemetry: chế độ nhúng thừa hưởng mặc định analyti
 | `SUBPROCESS_MEMORY_LIMIT_MB` | `0` (tắt) | Giới hạn không gian địa chỉ, tính bằng megabyte, cho mỗi tiến trình hỗ trợ sau: ffmpeg, ffprobe, Ghostscript, qpdf, LibreOffice, pandoc và pdfcpu trong các engine media và tài liệu, cùng với, đối với ảnh, exiftool, các bộ giải mã và mã hóa HEIF, JPEG XL và JPEG 2000, bộ giải mã RAW và bộ giải mã dự phòng ffmpeg. ImageMagick không bị giới hạn vì nó có giới hạn bộ nhớ riêng, AI sidecar cũng vậy. Tiến trình vượt giới hạn sẽ bị kill thay vì đẩy cả container vào bộ kill do hết bộ nhớ. Giới hạn này áp dụng cho bộ nhớ ảo, không phải bộ nhớ thường trú, nên hãy đặt cao hơn nhiều so với mức một tiến trình thực sự dùng. Bộ mã hóa JPEG XL cần nhiều nhất: một ảnh 24 MP cần khoảng 1,8 GB và thất bại ở 1 GB, và thêm thread hay CPU cũng không thay đổi nhiều. Khi giới hạn được đặt, bộ mã hóa HEIF bị giữ ở hai worker thread, giúp một lần mã hóa 24 MP giảm xuống khoảng 0,8 GB, đổi lại mã hóa chậm hơn. Hãy bắt đầu ở `2048` và chỉ hạ thấp sau khi đã thử với các tệp lớn nhất của bạn. Đặt là 0 để tắt và dựa vào giới hạn bộ nhớ của container. |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Kích thước lớn nhất của trường `settings` mà một yêu cầu công cụ có thể mang, tính bằng kilobyte, đếm theo byte UTF-8. Yêu cầu vượt giới hạn sẽ nhận `400`. Đặt là 0 để không giới hạn. Cài đặt công cụ thực tế nhỏ hơn 64 KB rất nhiều, nên chỉ tăng giá trị này nếu một client gửi cài đặt lớn bất thường. |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | Tệp phụ đề lớn nhất (`.srt`, `.vtt`, `.ass`) mà Burn Subtitles và Embed Subtitles chấp nhận, tính bằng megabyte. Tệp lớn hơn nhận `400` nêu kích thước tệp và giới hạn. Đặt là 0 để không giới hạn. Một tệp phụ đề phim dài thường nhỏ hơn 1 MB rất nhiều. |
+| `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | Đầu vào lớn nhất mà YAML sang JSON, JSON sang YAML và XML to CSV chấp nhận, tính bằng megabyte. Tệp lớn hơn nhận `400` nêu giới hạn đã cấu hình. Đặt là 0 để không giới hạn riêng cho chuyển đổi; giới hạn tải lên chung (`MAX_UPLOAD_SIZE_MB`) vẫn áp dụng. |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | Giá trị dài nhất mà Edit Metadata ghi vào một thẻ đơn (nghệ sĩ, mô tả, từ khóa, v.v.), tính bằng ký tự. Giá trị dài hơn nhận `400` nêu thẻ và giới hạn. Đặt là 0 để không giới hạn. Hãy tăng giá trị này nếu bạn lưu chú thích hoặc mô tả dài. Giá trị thẻ cũng phải nằm trong `MAX_SETTINGS_PAYLOAD_KB` và giới hạn trên mỗi đối số của hệ điều hành (128 KB trên Linux). |
 
 ### Công cụ AI {#ai-tools}

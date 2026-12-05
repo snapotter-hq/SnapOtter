@@ -2,13 +2,12 @@ import { XMLParser } from "fast-xml-parser";
 import type { FastifyInstance } from "fastify";
 import Papa from "papaparse";
 import { z } from "zod";
+import { assertConversionInputSize } from "../../lib/conversion-input.js";
 import { assertWellFormedXml } from "../../lib/well-formed-xml.js";
 import { InputValidationError } from "../../modality/contract.js";
 import { createToolRoute } from "../tool-factory.js";
 
 const settingsSchema = z.object({});
-
-const TEN_MIB = 10 * 1024 * 1024;
 
 /**
  * Walk the parsed XML tree depth-first and return the first value that
@@ -88,9 +87,7 @@ export function registerXmlToCsv(app: FastifyInstance) {
       const input = ctx.inputs[0];
       const base = input.filename.replace(/\.[^.]+$/, "");
 
-      if (input.buffer.length > TEN_MIB) {
-        throw new InputValidationError("File too large for conversion (10 MB limit)");
-      }
+      assertConversionInputSize(input.buffer);
 
       const text = input.buffer.toString("utf8");
 

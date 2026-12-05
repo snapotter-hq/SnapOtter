@@ -1,8 +1,8 @@
 ---
 description: "기본값과 함께 정리한 SnapOtter 환경 변수 전체 목록입니다. 인증, 스토리지, AI 모델, 분석 등을 설정합니다."
-i18n_source_hash: b331f6a8a2bc
+i18n_source_hash: 703543c551db
 i18n_provenance: machine
-i18n_output_hash: 314367a06c32
+i18n_output_hash: 6e42d8c90cca
 i18n_hash_version: 2
 ---
 
@@ -133,6 +133,7 @@ i18n_hash_version: 2
 | `SUBPROCESS_MEMORY_LIMIT_MB` | `0` (꺼짐) | 다음 보조 프로세스 각각의 주소 공간 상한(MB)입니다. 미디어 엔진과 문서 엔진의 ffmpeg, ffprobe, Ghostscript, qpdf, LibreOffice, pandoc, pdfcpu, 그리고 이미지의 경우 exiftool, HEIF, JPEG XL, JPEG 2000 디코더와 인코더, RAW 디코더, ffmpeg 대체 디코더가 해당합니다. ImageMagick은 자체 메모리 제한이 있으므로 제한되지 않으며, AI 사이드카도 제한되지 않습니다. 이 한도를 넘은 프로세스는 컨테이너 전체를 메모리 부족 킬러로 몰아넣는 대신 종료됩니다. 상주 메모리가 아니라 가상 메모리를 제한하므로, 프로세스가 실제로 사용하는 양보다 훨씬 넉넉하게 설정하세요. JPEG XL 인코더가 가장 많이 필요합니다. 24 MP 이미지에 약 1.8 GB가 필요했고 1 GB에서는 실패했으며, 스레드나 CPU를 늘려도 크게 달라지지 않습니다. 이 한도를 설정한 동안에는 HEIF 인코더가 워커 스레드 두 개로 제한되어, 24 MP 인코딩이 약 0.8 GB로 줄어드는 대신 인코딩이 느려집니다. `2048`에서 시작하고, 가장 큰 파일로 테스트한 뒤에만 낮추세요. 0으로 설정하면 꺼지며 컨테이너 메모리 제한에 맡깁니다. |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | 도구 요청에 담을 수 있는 `settings` 필드의 최대 크기(킬로바이트)이며, UTF-8 바이트 기준으로 계산합니다. 한도를 넘는 요청은 `400`를 받습니다. 0으로 설정하면 제한이 없습니다. 실제 도구 설정은 64 KB보다 훨씬 작으므로, 클라이언트가 비정상적으로 큰 설정을 보내는 경우에만 이 값을 늘리세요. |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | Burn Subtitles와 Embed Subtitles가 받아들이는 가장 큰 자막 파일(`.srt`, `.vtt`, `.ass`)의 크기(MB)입니다. 더 큰 파일은 파일 크기와 한도를 알려 주는 `400`를 받습니다. 0으로 설정하면 제한이 없습니다. 장편 영화 자막 파일은 보통 1 MB보다 훨씬 작습니다. |
+| `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | YAML에서 JSON, JSON에서 YAML, XML to CSV가 받아들이는 가장 큰 입력의 크기(MB)입니다. 더 큰 파일은 설정된 한도를 알려 주는 `400`를 받습니다. 0으로 설정하면 변환 전용 제한이 없습니다. 공유 업로드 한도(`MAX_UPLOAD_SIZE_MB`)는 계속 적용됩니다. |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | Edit Metadata가 태그 하나(아티스트, 설명, 키워드 등)에 쓸 수 있는 가장 긴 값(글자 수)입니다. 더 긴 값은 태그 이름과 한도를 알려 주는 `400`를 받습니다. 0으로 설정하면 제한이 없습니다. 긴 캡션이나 설명을 저장한다면 이 값을 늘리세요. 태그 값은 `MAX_SETTINGS_PAYLOAD_KB`와 운영 체제의 인수당 한도(Linux에서는 128 KB) 안에도 들어와야 합니다. |
 
 ### AI 도구 {#ai-tools}
