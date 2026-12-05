@@ -196,6 +196,10 @@ export function useToolProcessor(toolId: string) {
     // through to the single-run settle.
     abandon: (message: string, reason?: string, category?: FeedbackErrorCategory) => boolean;
     onHandlerError: () => void;
+    // Reports the outcome and drops the closure when failRun threw before it
+    // could (#4024). Idempotent: the ref is cleared first, so a second call
+    // finds nothing to report.
+    settleStopped: () => void;
   } | null>(null);
 
   const isAiTool = AI_PYTHON_TOOLS.has(toolId);
@@ -1114,6 +1118,12 @@ export function useToolProcessor(toolId: string) {
           reportRunEndFailure("Ending a tool run after its panel unmounted failed", cause, toolId);
           // failRun got as far as clearing the job: the run is over.
           if (!activeJobIdRef.current) return;
+          // failRun threw before its teardown could report the outcome (an
+          // error write that never landed). Drop the batch closure and count
+          // the batch here so it does not sit behind a cleared job with no
+          // batch_processed event (#4024). Before the fallback writes, so a
+          // later settle cannot report it twice.
+          batchRun.settleStopped();
         }
       }
       const teardownError = runEndWrites([
@@ -1895,8 +1905,10 @@ export function useToolProcessor(toolId: string) {
         setActiveJob(clientJobId, cancelCurrentJob);
 
         // Stops everything that could still act on the run: its timers, its
-        // stream and its batch closure. No store writes.
-        const releaseRun = () => {
+        // stream and its batch closure. No store writes. keepBatchRef leaves
+        // the closure for the caller that takes over a failed error write
+        // (#4024), so it can report batch_processed exactly once.
+        const releaseRun = (keepBatchRef = false) => {
           clearRequestTimer();
           clearJobEvidenceTimer();
           clearStallTimer();
@@ -1905,7 +1917,7 @@ export function useToolProcessor(toolId: string) {
             eventSourceRef.current.close();
             eventSourceRef.current = null;
           }
-          batchRunRef.current = null;
+          if (!keepBatchRef) batchRunRef.current = null;
           setProgress(IDLE_PROGRESS);
         };
 
@@ -1921,10 +1933,12 @@ export function useToolProcessor(toolId: string) {
         // The evidence timer and the cancel 404 end a batch through here, with
         // nothing else left to end it, so a write that throws mustn't skip the
         // rest: the first throw is rethrown once the run is over and reported
-        // (#1814). An error write that throws without landing is different:
-        // the run stays live, as before. The SSE handler's own failure path
-        // (#1287) then ends it with a message, and on the other paths the
-        // cancel button stays armed, so a second click can still end it.
+        // (#1814). An error write that throws without landing is different: the
+        // run is released from the finally, but the batch closure stays for the
+        // caller that takes over. The SSE handler's own failure path (#1287)
+        // then ends it with a message, and the unmount fallback reports the
+        // outcome (#4024), so the run is not left behind and batch_processed
+        // fires once.
         const failRun = (
           message: string,
           reason: string,
@@ -1932,18 +1946,42 @@ export function useToolProcessor(toolId: string) {
           code?: string,
         ) => {
           let teardownError: { cause: unknown } | null = null;
+          let released = false;
+          let keepBatchRef = false;
           try {
             try {
               setError(message, code);
             } catch (cause) {
-              if (useFileStore.getState().error !== message) throw cause;
+              if (useFileStore.getState().error !== message) {
+                // The write never landed. Cleanup still runs below, but the
+                // live caller keeps the batch closure so it can report the
+                // outcome this exit cannot.
+                keepBatchRef = true;
+                throw cause;
+              }
               console.error("Ending the run failed", cause);
               teardownError = { cause };
             }
-            releaseRun();
+            try {
+              releaseRun();
+              released = true;
+            } catch (cause) {
+              console.error("Ending the run failed", cause);
+              teardownError ??= { cause };
+            }
             const writeError = runEndWrites([clearActiveJob, () => setProcessing(false)]);
             teardownError ??= writeError;
           } finally {
+            // The error write above can throw before the teardown runs; the
+            // stream and timers must still go (#4024).
+            if (!released) {
+              try {
+                releaseRun(keepBatchRef);
+              } catch (cause) {
+                console.error("Ending the run failed", cause);
+                teardownError ??= { cause };
+              }
+            }
             // Entries were set to "processing" at kickoff (the reset loop
             // above). A whole-run failure that never reached settleFromZip must
             // settle them, or the result pane keeps pulsing on the stale
@@ -2237,6 +2275,14 @@ export function useToolProcessor(toolId: string) {
             trackBatch(
               canceledByUser ? "canceled" : "failed",
               canceledByUser ? "canceled" : "frame-handling-failed",
+            );
+          },
+          settleStopped: () => {
+            if (batchRunRef.current?.jobId !== clientJobId) return;
+            batchRunRef.current = null;
+            trackBatch(
+              canceledByUser ? "canceled" : "failed",
+              canceledByUser ? "canceled" : "panel-unmounted",
             );
           },
           onTerminal: (frame) => {
