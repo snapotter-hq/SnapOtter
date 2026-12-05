@@ -65,7 +65,11 @@ The first-run admin account is `admin` with the password `admin` unless `DEFAULT
 
 A job that fails reports its reason on the job itself, not in the HTTP error. Read `error.code` and `error.message` from `GET /api/v1/jobs/{jobId}`. See [Progress Tracking](/api/rest#progress-tracking).
 
-A failed job keeps `error.code` only when the failure is an input error or a server fault. Other failures carry the message alone.
+A failed job keeps its `error.code` and `error.httpStatus` when the worker authored the failure: a tool input error (400), a vanished input (`INPUT_MISSING`, 410), a processing timeout (`PROCESSING_TIMEOUT`, 422), a rejected stored name (`INVALID_STORED_NAME`, 400), or a server fault (5xx). A route that waits on the job answers with that status and code too. Other failures carry the message alone, and the route answers `422 Processing failed`.
+
+::: info Upgrade note
+Before this change, a worker that failed on a 4xx error kept only its message, so `INPUT_MISSING`, `PROCESSING_TIMEOUT`, and `INVALID_STORED_NAME` all came back as `422 Processing failed` with no `code`. Branch on `code` rather than the status: the authored status now comes through, and with it the code.
+:::
 
 | `code` | Meaning | What to do |
 |--------|---------|------------|
@@ -156,6 +160,7 @@ Tools, batch runs, and pipelines that need an optional AI bundle use these codes
 | `IMAGE_TOO_LARGE` | 400 | The image has more pixels than the decoder accepts. | Send a smaller image. |
 | `SVG_TOO_COMPLEX` | 400 | The SVG didn't finish rasterizing within `JOB_TIMEOUT_FAST_S`. Filters on shapes that `<use>` repeats are the usual cause, since each copy repaints the filter. | Simplify the filters or repeated shapes, or ask an administrator to raise the limit. |
 | `RESULT_TOO_LARGE` | 400 | The settings would produce an image larger than the encoder or pixel limit allows. | Use a smaller image or settings that make a smaller result. |
+| `PROCESSING_TIMEOUT` | 422 | Content-aware resize ran past the engine's time limit for this image. | Try a smaller image or a larger target size. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice or pandoc couldn't open the document. It may be damaged, password-protected, or not the format its extension says. | Check the file opens in an office app, then send it again. |
 | `PDF_DAMAGED` | 400 | The PDF engine found broken document structure. | Run the file through Repair PDF, then retry. |
 | `PDF_PASSWORD_PROTECTED` | 400 | The PDF is encrypted and this tool can't open it. | Unlock it with Unlock PDF first. |

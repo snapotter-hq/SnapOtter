@@ -1,9 +1,9 @@
 ---
 title: "错误码"
 description: "错误响应体的结构、稳定的错误码，以及每种错误的处理方式。"
-i18n_source_hash: 7e48ef36024d
+i18n_source_hash: ec464db4d97c
 i18n_provenance: machine
-i18n_output_hash: 3bfc629a5fc8
+i18n_output_hash: 5d9dc865e3c1
 i18n_hash_version: 2
 ---
 
@@ -69,7 +69,11 @@ i18n_hash_version: 2
 
 失败的任务会在任务本身上报告原因，而不是通过 HTTP 错误。请读取 `error.code` 和 `error.message`，它们位于 `GET /api/v1/jobs/{jobId}` 中。参见[进度跟踪](/zh-CN/api/rest#progress-tracking)。
 
-只有当失败属于输入错误或服务器故障时，失败的任务才会保留 `error.code`。其他失败只携带消息。
+当失败由 worker 产生时，失败的任务会保留 `error.code` 和 `error.httpStatus`：工具输入错误（400）、输入已消失（`INPUT_MISSING`，410）、处理超时（`PROCESSING_TIMEOUT`，422）、存储名称被拒绝（`INVALID_STORED_NAME`，400），或服务器故障（5xx）。等待该任务的路由也会返回相同的状态和 code。其他失败只携带消息，路由返回 `422 Processing failed`。
+
+::: info 升级说明
+在此更改之前，因 4xx 错误而失败的 worker 只保留消息，因此 `INPUT_MISSING`、`PROCESSING_TIMEOUT` 和 `INVALID_STORED_NAME` 都会以 `422 Processing failed` 返回，且没有 `code`。请根据 `code` 而不是状态进行判断：现在会传递作者设定的状态，以及相应的 code。
+:::
 
 | `code` | 含义 | 处理方式 |
 |--------|--------|------------|
@@ -160,6 +164,7 @@ SCIM 路由使用 RFC 7644 的错误信封进行响应（`schemas`、`detail`、
 | `IMAGE_TOO_LARGE` | 400 | 图片的像素数超过了解码器可接受的范围。 | 发送更小的图片。 |
 | `SVG_TOO_COMPLEX` | 400 | SVG 未能在 `JOB_TIMEOUT_FAST_S` 内完成栅格化。常见原因是对 `<use>` 重复的形状应用了滤镜，因为每个副本都会重绘一次滤镜。 | 简化滤镜或重复的形状，或请管理员调高该上限。 |
 | `RESULT_TOO_LARGE` | 400 | 这些设置会生成超出编码器或像素限制所允许的更大图片。 | 使用更小的图片，或能生成更小结果的设置。 |
+| `PROCESSING_TIMEOUT` | 422 | Content-aware resize 处理此图片时超过了引擎的时间限制。 | 尝试使用更小的图片或更大的目标尺寸。 |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice 或 pandoc 无法打开该文档。它可能已损坏、受密码保护，或实际格式与扩展名不符。 | 确认该文件能在办公软件中打开，然后重新发送。 |
 | `PDF_DAMAGED` | 400 | PDF 引擎发现文档结构已损坏。 | 先用修复 PDF 处理该文件，然后重试。 |
 | `PDF_PASSWORD_PROTECTED` | 400 | 该 PDF 已加密，此工具无法打开。 | 先用解锁 PDF 将其解锁。 |

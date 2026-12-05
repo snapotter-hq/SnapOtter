@@ -1,9 +1,9 @@
 ---
 title: "Hata kodları"
 description: "Hata gövdesinin yapısı, kararlı kodlar ve her biri için yapılması gerekenler."
-i18n_source_hash: 7e48ef36024d
+i18n_source_hash: ec464db4d97c
 i18n_provenance: machine
-i18n_output_hash: 1b8fc32f7845
+i18n_output_hash: 9824afb835ff
 i18n_hash_version: 2
 ---
 
@@ -69,7 +69,11 @@ Bir rota daha özel bir kod belirleyebilir; bu durumda yanıt o kodu taşır. Ö
 
 Başarısız olan bir iş, nedenini HTTP hatasında değil işin kendisinde bildirir. `error.code` içinden `error.message` ve `GET /api/v1/jobs/{jobId}` değerlerini okuyun. Bkz. [İlerleme Takibi](/tr/api/rest#progress-tracking).
 
-Başarısız bir iş, `error.code` değerini yalnızca hata bir girdi hatası veya sunucu arızası olduğunda tutar. Diğer hatalar yalnızca mesajı taşır.
+Başarısız bir iş, hata worker tarafından üretildiğinde `error.code` ve `error.httpStatus` değerlerini korur: araç girdi hatası (400), kaybolan girdi (`INPUT_MISSING`, 410), işlem zaman aşımı (`PROCESSING_TIMEOUT`, 422), reddedilen kayıtlı dosya adı (`INVALID_STORED_NAME`, 400) veya sunucu arızası (5xx). İşi bekleyen rota da bu durum koduyla ve kodla yanıt verir. Diğer hatalar yalnızca mesajı taşır ve rota `422 Processing failed` yanıtını verir.
+
+::: info Yükseltme notu
+Bu değişiklikten önce, 4xx hatasıyla başarısız olan bir worker yalnızca mesajı koruyordu; bu yüzden `INPUT_MISSING`, `PROCESSING_TIMEOUT` ve `INVALID_STORED_NAME` hepsi `code` olmadan `422 Processing failed` olarak dönüyordu. Durum koduna değil `code` değerine göre dallanın: artık tanımlanan durum kodu ve onunla birlikte kod aktarılıyor.
+:::
 
 | `code` | Anlamı | Yapılacak |
 |--------|---------|------------|
@@ -160,6 +164,7 @@ Yinelenen ekip veya rol adları genel `CONFLICT` döndürür, eksik bir ekip vey
 | `IMAGE_TOO_LARGE` | 400 | Görüntü, kod çözücünün kabul ettiğinden daha fazla piksele sahip. | Daha küçük bir görüntü gönderin. |
 | `SVG_TOO_COMPLEX` | 400 | SVG, `JOB_TIMEOUT_FAST_S` içinde rasterleştirmeyi bitiremedi. Nedeni genellikle `<use>` ile tekrarlanan şekillerdeki filtrelerdir, çünkü her kopya filtreyi yeniden boyar. | Filtreleri veya tekrarlanan şekilleri basitleştirin ya da bir yöneticiden sınırı yükseltmesini isteyin. |
 | `RESULT_TOO_LARGE` | 400 | Ayarlar, kodlayıcının veya piksel sınırının izin verdiğinden daha büyük bir görüntü üretecek. | Daha küçük bir görüntü veya daha küçük sonuç veren ayarlar kullanın. |
+| `PROCESSING_TIMEOUT` | 422 | Content-aware resize bu görsel için motorun zaman sınırını aştı. | Daha küçük bir görsel veya daha büyük bir hedef boyut deneyin. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice veya pandoc belgeyi açamadı. Belge hasarlı, parola korumalı ya da uzantısının belirttiği biçimde olmayabilir. | Dosyanın bir ofis uygulamasında açıldığını kontrol edin, ardından yeniden gönderin. |
 | `PDF_DAMAGED` | 400 | PDF motoru bozuk belge yapısı buldu. | Dosyayı Repair PDF'den geçirin, ardından yeniden deneyin. |
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF şifreli ve bu araç onu açamıyor. | Önce Unlock PDF ile kilidini açın. |

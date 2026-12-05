@@ -1,9 +1,9 @@
 ---
 title: "Foutcodes"
 description: "De structuur van de foutbody, de stabiele codes en wat u bij elke code kunt doen."
-i18n_source_hash: 7e48ef36024d
+i18n_source_hash: ec464db4d97c
 i18n_provenance: machine
-i18n_output_hash: 93e28bc30306
+i18n_output_hash: 8dd5507e6b8f
 i18n_hash_version: 2
 ---
 
@@ -69,7 +69,11 @@ Het beheerdersaccount van de eerste start is `admin` met het wachtwoord `admin`,
 
 Een taak die mislukt, meldt de reden op de taak zelf, niet in de HTTP-fout. Lees `error.code` en `error.message` uit `GET /api/v1/jobs/{jobId}`. Zie [Voortgang volgen](/nl/api/rest#progress-tracking).
 
-Een mislukte taak bewaart `error.code` alleen wanneer de fout een invoerfout of een serverfout is. Andere fouten bevatten alleen het bericht.
+Een mislukte taak bewaart `error.code` en `error.httpStatus` wanneer de worker de fout heeft veroorzaakt: een invoerfout van de tool (400), een verdwenen invoer (`INPUT_MISSING`, 410), een verwerkingstime-out (`PROCESSING_TIMEOUT`, 422), een geweigerde opgeslagen bestandsnaam (`INVALID_STORED_NAME`, 400) of een serverfout (5xx). De route die op de taak wacht, antwoordt ook met die status en code. Andere fouten bevatten alleen het bericht, en de route antwoordt met `422 Processing failed`.
+
+::: info Upgradenota
+Vóór deze wijziging bewaarde een worker die op een 4xx-fout mislukte alleen het bericht, waardoor `INPUT_MISSING`, `PROCESSING_TIMEOUT` en `INVALID_STORED_NAME` allemaal terugkwamen als `422 Processing failed` zonder `code`. Vertak op `code`, niet op de status: de vastgelegde status wordt nu doorgegeven, en de code daarmee.
+:::
 
 | `code` | Betekenis | Wat te doen |
 |--------|--------|------------|
@@ -160,6 +164,7 @@ Tools, batchruns en pipelines die een optionele AI-bundel nodig hebben, gebruike
 | `IMAGE_TOO_LARGE` | 400 | De afbeelding heeft meer pixels dan de decoder accepteert. | Stuur een kleinere afbeelding. |
 | `SVG_TOO_COMPLEX` | 400 | De SVG is niet binnen `JOB_TIMEOUT_FAST_S` klaar met rasteriseren. Filters op vormen die `<use>` herhaalt zijn de gebruikelijke oorzaak, omdat elke kopie het filter opnieuw tekent. | Vereenvoudig de filters of herhaalde vormen, of vraag een beheerder de limiet te verhogen. |
 | `RESULT_TOO_LARGE` | 400 | De instellingen zouden een afbeelding opleveren die groter is dan de encoder- of pixellimiet toestaat. | Gebruik een kleinere afbeelding of instellingen die een kleiner resultaat geven. |
+| `PROCESSING_TIMEOUT` | 422 | Content-aware resize overschreed de tijdslimiet van de engine voor deze afbeelding. | Probeer een kleinere afbeelding of een groter doelformaat. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice of pandoc kon het document niet openen. Het kan beschadigd zijn, met een wachtwoord beveiligd zijn, of niet het formaat hebben dat de extensie aangeeft. | Controleer of het bestand in een office-app opent en stuur het daarna opnieuw. |
 | `PDF_DAMAGED` | 400 | De pdf-engine vond een kapotte documentstructuur. | Haal het bestand door Repair PDF en probeer het opnieuw. |
 | `PDF_PASSWORD_PROTECTED` | 400 | De pdf is versleuteld en deze tool kan hem niet openen. | Ontgrendel hem eerst met Unlock PDF. |

@@ -1,9 +1,9 @@
 ---
 title: "오류 코드"
 description: "오류 본문의 형식, 안정적인 코드, 그리고 각 코드에 대한 대응 방법입니다."
-i18n_source_hash: 7e48ef36024d
+i18n_source_hash: ec464db4d97c
 i18n_provenance: machine
-i18n_output_hash: 29944f70b145
+i18n_output_hash: 0d7dd40b8000
 i18n_hash_version: 2
 ---
 
@@ -69,7 +69,11 @@ i18n_hash_version: 2
 
 실패한 작업은 HTTP 오류가 아니라 작업 자체에 실패 이유를 보고합니다. `error.code`와 `error.message`을 `GET /api/v1/jobs/{jobId}`에서 읽으세요. [진행 상황 추적](/ko/api/rest#progress-tracking)을 참고하세요.
 
-실패한 작업은 실패 원인이 입력 오류이거나 서버 결함일 때만 `error.code`를 유지합니다. 그 외의 실패에는 메시지만 포함됩니다.
+worker가 실패를 생성한 경우 실패한 작업은 `error.code`와 `error.httpStatus`를 유지합니다. 도구 입력 오류(400), 사라진 입력(`INPUT_MISSING`, 410), 처리 시간 초과(`PROCESSING_TIMEOUT`, 422), 거부된 저장 이름(`INVALID_STORED_NAME`, 400), 서버 결함(5xx)이 여기에 해당합니다. 작업을 기다리는 라우트도 같은 상태와 code로 응답합니다. 그 외의 실패에는 메시지만 포함되며, 라우트는 `422 Processing failed`로 응답합니다.
+
+::: info 업그레이드 안내
+이 변경 전에는 4xx 오류로 실패한 worker가 메시지만 유지했기 때문에 `INPUT_MISSING`, `PROCESSING_TIMEOUT`, `INVALID_STORED_NAME`이 모두 `422 Processing failed`로 반환되고 `code`가 없었습니다. 상태가 아니라 `code`를 기준으로 분기하세요. 이제 작성된 상태가 그대로 전달되며 code도 함께 전달됩니다.
+:::
 
 | `code` | 의미 | 대응 방법 |
 |--------|---------|------------|
@@ -160,6 +164,7 @@ SCIM 라우트는 RFC 7644 오류 봉투(`schemas`, `detail`, `status`, 그리�
 | `IMAGE_TOO_LARGE` | 400 | 이미지의 픽셀 수가 디코더가 허용하는 수를 초과합니다. | 더 작은 이미지를 보내세요. |
 | `SVG_TOO_COMPLEX` | 400 | SVG가 `JOB_TIMEOUT_FAST_S` 안에 래스터화를 마치지 못했습니다. `<use>`가 반복하는 도형에 적용된 필터가 주된 원인인데, 각 복사본이 필터를 다시 그리기 때문입니다. | 필터나 반복되는 도형을 단순화하거나, 관리자에게 한도를 늘려 달라고 요청하세요. |
 | `RESULT_TOO_LARGE` | 400 | 이 설정으로는 인코더 또는 픽셀 한도가 허용하는 것보다 큰 이미지가 만들어집니다. | 더 작은 이미지를 사용하거나 결과가 더 작아지는 설정을 사용하세요. |
+| `PROCESSING_TIMEOUT` | 422 | Content-aware resize가 이 이미지를 처리하다가 엔진의 시간 제한을 초과했습니다. | 더 작은 이미지나 더 큰 목표 크기를 사용해 보세요. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice 또는 pandoc이 문서를 열 수 없었습니다. 문서가 손상되었거나, 암호로 보호되어 있거나, 확장자와 다른 형식일 수 있습니다. | 오피스 앱에서 파일이 열리는지 확인한 후 다시 보내세요. |
 | `PDF_DAMAGED` | 400 | PDF 엔진이 손상된 문서 구조를 발견했습니다. | 파일을 PDF 복구로 처리한 후 다시 시도하세요. |
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF가 암호화되어 있어 이 도구로 열 수 없습니다. | 먼저 PDF 잠금 해제로 잠금을 해제하세요. |

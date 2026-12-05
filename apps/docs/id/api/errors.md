@@ -1,9 +1,9 @@
 ---
 title: "Kode error"
 description: "Bentuk isi error, kode-kode yang stabil, dan apa yang perlu dilakukan untuk masing-masing kode."
-i18n_source_hash: 7e48ef36024d
+i18n_source_hash: ec464db4d97c
 i18n_provenance: machine
-i18n_output_hash: 0d30a61b68ff
+i18n_output_hash: a6aef6c10485
 i18n_hash_version: 2
 ---
 
@@ -69,7 +69,11 @@ Akun admin pertama adalah `admin` dengan kata sandi `admin` kecuali `DEFAULT_USE
 
 Job yang gagal melaporkan alasannya pada job itu sendiri, bukan pada error HTTP. Baca `error.code` dan `error.message` dari `GET /api/v1/jobs/{jobId}`. Lihat [Pelacakan Progres](/id/api/rest#progress-tracking).
 
-Job yang gagal hanya menyimpan `error.code` ketika kegagalannya berupa error input atau kesalahan server. Kegagalan lainnya hanya membawa pesan.
+Job yang gagal menyimpan `error.code` dan `error.httpStatus` ketika worker menghasilkan kegagalan: error input alat (400), input yang hilang (`INPUT_MISSING`, 410), waktu proses habis (`PROCESSING_TIMEOUT`, 422), nama file tersimpan yang ditolak (`INVALID_STORED_NAME`, 400), atau kesalahan server (5xx). Rute yang menunggu job juga menjawab dengan status dan kode tersebut. Kegagalan lain hanya membawa pesan, dan rute menjawab `422 Processing failed`.
+
+::: info Catatan peningkatan
+Sebelum perubahan ini, worker yang gagal karena error 4xx hanya menyimpan pesan, sehingga `INPUT_MISSING`, `PROCESSING_TIMEOUT`, dan `INVALID_STORED_NAME` semuanya kembali sebagai `422 Processing failed` tanpa `code`. Bercabanglah pada `code`, bukan pada status: status yang ditetapkan kini diteruskan, bersama kodenya.
+:::
 
 | `code` | Arti | Yang perlu dilakukan |
 |--------|---------|------------|
@@ -160,6 +164,7 @@ Alat, proses batch, dan pipeline yang memerlukan bundel AI opsional menggunakan 
 | `IMAGE_TOO_LARGE` | 400 | Gambar memiliki lebih banyak piksel daripada yang diterima decoder. | Kirim gambar yang lebih kecil. |
 | `SVG_TOO_COMPLEX` | 400 | SVG tidak selesai dirasterisasi dalam `JOB_TIMEOUT_FAST_S`. Filter pada bentuk yang diulang oleh `<use>` biasanya penyebabnya, karena setiap salinan menggambar ulang filter tersebut. | Sederhanakan filter atau bentuk yang diulang, atau minta administrator menaikkan batasnya. |
 | `RESULT_TOO_LARGE` | 400 | Pengaturan tersebut akan menghasilkan gambar yang lebih besar daripada yang diizinkan batas encoder atau piksel. | Gunakan gambar yang lebih kecil atau pengaturan yang menghasilkan hasil lebih kecil. |
+| `PROCESSING_TIMEOUT` | 422 | Content-aware resize melewati batas waktu mesin untuk gambar ini. | Coba gambar yang lebih kecil atau ukuran target yang lebih besar. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice atau pandoc tidak dapat membuka dokumen. Dokumen mungkin rusak, dilindungi kata sandi, atau bukan format yang disebutkan ekstensinya. | Pastikan file dapat dibuka di aplikasi office, lalu kirim lagi. |
 | `PDF_DAMAGED` | 400 | Engine PDF menemukan struktur dokumen yang rusak. | Jalankan file melalui Repair PDF, lalu coba lagi. |
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF terenkripsi dan alat ini tidak dapat membukanya. | Buka kuncinya dengan Unlock PDF terlebih dahulu. |

@@ -1,9 +1,9 @@
 ---
 title: "エラーコード"
 description: "エラーボディの形式、安定したコード、そして各コードへの対処方法です。"
-i18n_source_hash: 7e48ef36024d
+i18n_source_hash: ec464db4d97c
 i18n_provenance: machine
-i18n_output_hash: b3b12be35f6f
+i18n_output_hash: 730c0927e491
 i18n_hash_version: 2
 ---
 
@@ -69,7 +69,11 @@ i18n_hash_version: 2
 
 失敗したジョブは、HTTP エラーではなくジョブ自体に理由を報告します。`error.code` と `error.message` を `GET /api/v1/jobs/{jobId}` から読み取ってください。[進捗の追跡](/ja/api/rest#progress-tracking)を参照してください。
 
-失敗したジョブが `error.code` を保持するのは、失敗が入力エラーまたはサーバー障害の場合のみです。それ以外の失敗はメッセージだけを持ちます。
+worker が失敗を生成した場合、失敗したジョブは `error.code` と `error.httpStatus` を保持します。対象は、ツールの入力エラー（400）、入力の消失（`INPUT_MISSING`、410）、処理タイムアウト（`PROCESSING_TIMEOUT`、422）、保存名の拒否（`INVALID_STORED_NAME`、400）、サーバー障害（5xx）です。ジョブを待機するルートも、そのステータスと code を返します。それ以外の失敗はメッセージだけを保持し、ルートは `422 Processing failed` を返します。
+
+::: info アップグレードの注意
+この変更以前は、4xx エラーで失敗した worker はメッセージだけを保持していたため、`INPUT_MISSING`、`PROCESSING_TIMEOUT`、`INVALID_STORED_NAME` はすべて `422 Processing failed` として返り、`code` は付きませんでした。ステータスではなく `code` で分岐してください。作成されたステータスがそのまま渡され、code も付きます。
+:::
 
 | `code` | 意味 | 対処 |
 |--------|---------|------------|
@@ -160,6 +164,7 @@ SCIM ルートは RFC 7644 のエラーエンベロープ (`schemas`、`detail`�
 | `IMAGE_TOO_LARGE` | 400 | 画像のピクセル数が、デコーダーが受け付ける数を超えています。 | より小さい画像を送信してください。 |
 | `SVG_TOO_COMPLEX` | 400 | SVG が `JOB_TIMEOUT_FAST_S` 以内にラスタライズを完了しませんでした。原因はたいてい、`<use>` が繰り返す図形に付けたフィルターで、コピーごとにフィルターが再描画されるためです。 | フィルターや繰り返される図形を簡素化するか、管理者に上限の引き上げを依頼してください。 |
 | `RESULT_TOO_LARGE` | 400 | この設定では、エンコーダーまたはピクセル数の上限を超える大きさの画像になります。 | より小さい画像を使うか、結果が小さくなる設定を使ってください。 |
+| `PROCESSING_TIMEOUT` | 422 | Content-aware resize がこの画像の処理でエンジンの制限時間を超えました。 | より小さい画像か、より大きな目標サイズを試してください。 |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice または pandoc がドキュメントを開けませんでした。破損しているか、パスワードで保護されているか、拡張子が示す形式ではない可能性があります。 | ファイルがオフィスアプリで開けることを確認してから、再度送信してください。 |
 | `PDF_DAMAGED` | 400 | PDF エンジンがドキュメント構造の破損を検出しました。 | ファイルを PDF 修復にかけてから再試行してください。 |
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF が暗号化されており、このツールでは開けません。 | 先に PDF のロック解除で解除してください。 |
