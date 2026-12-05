@@ -5880,6 +5880,7 @@ export const en = {
     },
   },
   dropzone: {
+    unsupportedFileNamed: "{ext} files are not supported by this tool",
     unsupportedFileType: "This file type is not supported by this tool",
     urlFetchFailed: "Could not fetch file from URL",
     ariaLabel: "File drop zone",

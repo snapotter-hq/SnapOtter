@@ -5942,6 +5942,7 @@ export const vi: TranslationKeys = {
     },
   },
   dropzone: {
+    unsupportedFileNamed: "Tệp {ext} không được công cụ này hỗ trợ",
     unsupportedFileType: "Loại tệp này không được công cụ này hỗ trợ",
     urlFetchFailed: "Không thể tải tệp từ URL",
     ariaLabel: "Vùng thả tệp",

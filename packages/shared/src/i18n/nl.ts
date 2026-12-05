@@ -5984,6 +5984,7 @@ export const nl: TranslationKeys = {
     },
   },
   dropzone: {
+    unsupportedFileNamed: "{ext}-bestanden worden niet ondersteund door deze tool",
     unsupportedFileType: "Dit bestandstype wordt niet ondersteund door deze tool",
     urlFetchFailed: "Bestand kon niet worden opgehaald van URL",
     ariaLabel: "Bestand-dropzone",

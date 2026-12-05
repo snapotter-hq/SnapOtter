@@ -5968,6 +5968,7 @@ export const tr: TranslationKeys = {
     },
   },
   dropzone: {
+    unsupportedFileNamed: "{ext} dosyaları bu araç tarafından desteklenmiyor",
     unsupportedFileType: "Bu dosya türü bu araç tarafından desteklenmiyor",
     urlFetchFailed: "URL'den dosya alınamadı",
     ariaLabel: "Dosya bırakma alanı",

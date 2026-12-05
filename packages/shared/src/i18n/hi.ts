@@ -5684,6 +5684,7 @@ export const hi: TranslationKeys = {
     },
   },
   dropzone: {
+    unsupportedFileNamed: "{ext} फ़ाइलें इस टूल द्वारा समर्थित नहीं हैं",
     unsupportedFileType: "इस फाइल प्रकार को यह टूल सपोर्ट नहीं करता",
     urlFetchFailed: "URL से फाइल नहीं ला सके",
     ariaLabel: "फाइल ड्रॉप ज़ोन",

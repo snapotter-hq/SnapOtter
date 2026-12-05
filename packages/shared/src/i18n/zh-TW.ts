@@ -5586,6 +5586,7 @@ export const zhTW: TranslationKeys = {
     },
   },
   dropzone: {
+    unsupportedFileNamed: "此工具不支援 {ext} 檔案",
     unsupportedFileType: "此工具不支援該檔案類型",
     urlFetchFailed: "無法從URL取得檔案",
     ariaLabel: "檔案拖放區域",
