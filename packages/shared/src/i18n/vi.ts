@@ -1072,7 +1072,7 @@ export const vi: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "Chuẩn hóa âm thanh video",
-      description: "Chuẩn hóa âm lượng video theo tiêu chuẩn phát sóng",
+      description: "Chuẩn hóa âm lượng video về -16 LUFS cho phát trực tuyến và podcast",
     },
     "aspect-pad": {
       name: "Thêm viền tỷ lệ",
@@ -1157,7 +1157,7 @@ export const vi: TranslationKeys = {
     },
     "normalize-audio": {
       name: "Chuẩn hóa âm thanh",
-      description: "Cân bằng âm lượng theo mức tiêu chuẩn phát sóng",
+      description: "Chuẩn hóa âm thanh về -16 LUFS cho phát trực tuyến và podcast",
     },
     "fade-audio": {
       name: "Mờ dần âm thanh",
@@ -3691,7 +3691,7 @@ export const vi: TranslationKeys = {
       progressLabel: "Đang đảo ngược",
     },
     "video-loudnorm": {
-      hint: "Chuẩn hóa âm lượng theo tiêu chuẩn phát sóng EBU R128",
+      hint: "Chuẩn hóa âm thanh về -16 LUFS cho phát trực tuyến và podcast",
       submit: "Chuẩn hóa",
       submitBatch: "Chuẩn hóa ({count} tệp)",
       progressLabel: "Đang chuẩn hóa",
@@ -3884,7 +3884,7 @@ export const vi: TranslationKeys = {
       progressLabel: "Đang chỉnh âm lượng",
     },
     "normalize-audio": {
-      hint: "Chuẩn hóa âm lượng EBU R128",
+      hint: "Chuẩn hóa âm thanh về -16 LUFS cho phát trực tuyến và podcast",
       submit: "Chuẩn hóa",
       submitBatch: "Chuẩn hóa ({count} tệp)",
       progressLabel: "Đang chuẩn hóa",

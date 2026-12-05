@@ -1071,7 +1071,7 @@ export const ru: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "Нормализация звука видео",
-      description: "Нормализация громкости звука видео до стандарта вещания",
+      description: "Нормализовать громкость звука видео до -16 LUFS для стриминга и подкастов",
     },
     "aspect-pad": {
       name: "Поля по соотношению",
@@ -1156,7 +1156,7 @@ export const ru: TranslationKeys = {
     },
     "normalize-audio": {
       name: "Нормализация аудио",
-      description: "Выравнивание громкости до стандарта вещания",
+      description: "Нормализовать громкость аудио до -16 LUFS для стриминга и подкастов",
     },
     "fade-audio": {
       name: "Затухание аудио",
@@ -3704,7 +3704,7 @@ export const ru: TranslationKeys = {
       progressLabel: "Обращение",
     },
     "video-loudnorm": {
-      hint: "Нормализация звука по стандарту EBU R128",
+      hint: "Нормализует звук до -16 LUFS для стриминга и подкастов",
       submit: "Нормализовать",
       submitBatch: "Нормализовать ({count} файлов)",
       progressLabel: "Нормализация",
@@ -3896,7 +3896,7 @@ export const ru: TranslationKeys = {
       progressLabel: "Настройка громкости",
     },
     "normalize-audio": {
-      hint: "Нормализация громкости по стандарту EBU R128",
+      hint: "Нормализует звук до -16 LUFS для стриминга и подкастов",
       submit: "Нормализовать",
       submitBatch: "Нормализовать ({count} файлов)",
       progressLabel: "Нормализация",

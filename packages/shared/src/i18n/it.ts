@@ -1073,7 +1073,7 @@ export const it: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "Normalizza Audio del Video",
-      description: "Normalizza il volume audio del video agli standard di broadcast",
+      description: "Normalizza l'audio del video a -16 LUFS per streaming e podcast",
     },
     "aspect-pad": {
       name: "Padding Proporzioni",
@@ -1159,7 +1159,7 @@ export const it: TranslationKeys = {
     },
     "normalize-audio": {
       name: "Normalizza Audio",
-      description: "Uniforma il livello di loudness agli standard di broadcast",
+      description: "Normalizza l'audio a -16 LUFS per streaming e podcast",
     },
     "fade-audio": {
       name: "Dissolvenza Audio",
@@ -3705,7 +3705,7 @@ export const it: TranslationKeys = {
       progressLabel: "Inversione",
     },
     "video-loudnorm": {
-      hint: "Normalizza l'audio allo standard broadcast EBU R128",
+      hint: "Normalizza l'audio a -16 LUFS per streaming e podcast",
       submit: "Normalizza",
       submitBatch: "Normalizza ({count} file)",
       progressLabel: "Normalizzazione",
@@ -3898,7 +3898,7 @@ export const it: TranslationKeys = {
       progressLabel: "Regolazione del volume",
     },
     "normalize-audio": {
-      hint: "Normalizzazione della loudness EBU R128",
+      hint: "Normalizza l'audio a -16 LUFS per streaming e podcast",
       submit: "Normalizza",
       submitBatch: "Normalizza ({count} file)",
       progressLabel: "Normalizzazione",

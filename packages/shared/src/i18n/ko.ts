@@ -1021,7 +1021,7 @@ export const ko: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "동영상 오디오 정규화",
-      description: "동영상 오디오 볼륨을 방송 표준으로 정규화",
+      description: "동영상 오디오를 스트리밍 및 팟캐스트용 -16 LUFS로 정규화",
     },
     "aspect-pad": {
       name: "종횡비 패딩",
@@ -1105,7 +1105,7 @@ export const ko: TranslationKeys = {
     },
     "normalize-audio": {
       name: "오디오 정규화",
-      description: "방송 표준 수준으로 음량 균일화",
+      description: "오디오를 스트리밍 및 팟캐스트용 -16 LUFS로 정규화",
     },
     "fade-audio": {
       name: "오디오 페이드",
@@ -3625,7 +3625,7 @@ export const ko: TranslationKeys = {
       progressLabel: "역재생 중",
     },
     "video-loudnorm": {
-      hint: "오디오를 EBU R128 방송 표준으로 정규화합니다",
+      hint: "오디오를 스트리밍 및 팟캐스트용 -16 LUFS로 정규화합니다",
       submit: "정규화",
       submitBatch: "정규화 ({count}개 파일)",
       progressLabel: "정규화 중",
@@ -3817,7 +3817,7 @@ export const ko: TranslationKeys = {
       progressLabel: "볼륨 조정 중",
     },
     "normalize-audio": {
-      hint: "EBU R128 라우드니스 정규화",
+      hint: "오디오를 스트리밍 및 팟캐스트용 -16 LUFS로 정규화합니다",
       submit: "정규화",
       submitBatch: "정규화 ({count}개 파일)",
       progressLabel: "정규화 중",

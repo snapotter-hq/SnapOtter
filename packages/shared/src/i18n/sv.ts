@@ -1070,7 +1070,7 @@ export const sv: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "Normalisera videons ljud",
-      description: "Normalisera videovolymen till sändningsstandard",
+      description: "Normalisera videons ljud till -16 LUFS för streaming och poddsändningar",
     },
     "aspect-pad": {
       name: "Bildförhållandefyllnad",
@@ -1155,7 +1155,7 @@ export const sv: TranslationKeys = {
     },
     "normalize-audio": {
       name: "Normalisera ljud",
-      description: "Jämna ut ljudnivån till sändningsstandardnivåer",
+      description: "Normalisera ljudet till -16 LUFS för streaming och poddsändningar",
     },
     "fade-audio": {
       name: "Tona ljud",
@@ -3692,7 +3692,7 @@ export const sv: TranslationKeys = {
       progressLabel: "Reverserar",
     },
     "video-loudnorm": {
-      hint: "Normaliserar ljud till EBU R128-sändningsstandard",
+      hint: "Normaliserar ljud till -16 LUFS för streaming och poddsändningar",
       submit: "Normalisera",
       submitBatch: "Normalisera ({count} filer)",
       progressLabel: "Normaliserar",
@@ -3884,7 +3884,7 @@ export const sv: TranslationKeys = {
       progressLabel: "Justerar volym",
     },
     "normalize-audio": {
-      hint: "EBU R128 ljudstyrkenormalisering",
+      hint: "Normaliserar ljud till -16 LUFS för streaming och poddsändningar",
       submit: "Normalisera",
       submitBatch: "Normalisera ({count} filer)",
       progressLabel: "Normaliserar",

@@ -10917,7 +10917,7 @@ paths:
       tags:
         - Video
       summary: تسوية صوت الفيديو
-      description: تطبيع مستوى صوت الفيديو إلى معيار البث (EBU R128).
+      description: تسوية صوت الفيديو إلى -16 LUFS للبث عبر الإنترنت والبودكاست (قياس الجهارة وفق EBU R128).
       security:
         - bearerAuth: []
       requestBody:
@@ -12360,7 +12360,7 @@ paths:
       tags:
         - Audio
       summary: تطبيع الصوت
-      description: توحيد الجهارة إلى مستويات معيار البث (EBU R128، -16 LUFS).
+      description: تسوية الصوت إلى -16 LUFS للبث عبر الإنترنت والبودكاست (قياس الجهارة وفق EBU R128).
       security:
         - bearerAuth: []
       requestBody:
@@ -30359,9 +30359,9 @@ x-i18n:
       provenance: machine
       outputHash: ae2586b67712
     paths./api/v1/tools/video/video-loudnorm.post.description:
-      sourceHash: 019f6147f722
+      sourceHash: 014a68ccf3e9
       provenance: machine
-      outputHash: 6eb9714f0440
+      outputHash: c69bed3c6aad
     paths./api/v1/tools/video/aspect-pad.post.summary:
       sourceHash: aa7c02eeacf1
       provenance: machine
@@ -30535,9 +30535,9 @@ x-i18n:
       provenance: machine
       outputHash: bd86709aae1e
     paths./api/v1/tools/audio/normalize-audio.post.description:
-      sourceHash: d9993db45ccb
+      sourceHash: 4e73f9542363
       provenance: machine
-      outputHash: fdcf3ada36d1
+      outputHash: 1b6695205009
     paths./api/v1/tools/audio/fade-audio.post.summary:
       sourceHash: fc7e035a63d5
       provenance: machine

@@ -10754,7 +10754,7 @@ paths:
       operationId: videoLoudnorm
       tags: [Video]
       summary: Normalize Video Audio
-      description: Normalize video audio volume to broadcast standard (EBU R128).
+      description: Normalize video audio to -16 LUFS for streaming and podcast playback (EBU R128 loudness measurement).
       security:
         - bearerAuth: []
       requestBody:
@@ -12175,7 +12175,7 @@ paths:
       operationId: normalizeAudio
       tags: [Audio]
       summary: Normalize Audio
-      description: Even out loudness to broadcast standard levels (EBU R128, -16 LUFS).
+      description: Normalize audio to -16 LUFS for streaming and podcast playback (EBU R128 loudness measurement).
       security:
         - bearerAuth: []
       requestBody:

@@ -1072,7 +1072,7 @@ export const tr: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "Video Sesini Normalleştir",
-      description: "Video ses seviyesini yayın standardına normalleştir",
+      description: "Video sesini akış ve podcast için -16 LUFS'a normalleştir",
     },
     "aspect-pad": {
       name: "En-Boy Dolgusu",
@@ -1157,7 +1157,7 @@ export const tr: TranslationKeys = {
     },
     "normalize-audio": {
       name: "Ses Normalleştir",
-      description: "Yüksekliği yayın standardı seviyelerine dengele",
+      description: "Sesi akış ve podcast için -16 LUFS'a normalleştir",
     },
     "fade-audio": {
       name: "Ses Geçişi",
@@ -3702,7 +3702,7 @@ export const tr: TranslationKeys = {
       progressLabel: "Ters çevriliyor",
     },
     "video-loudnorm": {
-      hint: "Sesi EBU R128 yayın standardına normalleştirir",
+      hint: "Sesi akış ve podcast için -16 LUFS'a normalleştirir",
       submit: "Normalleştir",
       submitBatch: "Normalleştir ({count} dosya)",
       progressLabel: "Normalleştiriliyor",
@@ -3895,7 +3895,7 @@ export const tr: TranslationKeys = {
       progressLabel: "Ses ayarlanıyor",
     },
     "normalize-audio": {
-      hint: "EBU R128 ses yüksekliği normalleştirme",
+      hint: "Sesi akış ve podcast için -16 LUFS'a normalleştirir",
       submit: "Normalleştir",
       submitBatch: "Normalleştir ({count} dosya)",
       progressLabel: "Normalleştiriliyor",

@@ -145,8 +145,8 @@ export const VIDEO_TOOLS: Tool[] = [
   {
     id: "video-loudnorm",
     name: "Normalize Video Audio",
-    description: "Normalize video audio volume to broadcast standard",
-    keywords: ["loudness", "loudnorm", "normalize audio", "broadcast"],
+    description: "Normalize video audio to -16 LUFS for streaming and podcasts",
+    keywords: ["loudness", "loudnorm", "normalize audio", "streaming", "podcast"],
     category: "video-edit",
     icon: "Volume2",
     route: "/video-loudnorm",

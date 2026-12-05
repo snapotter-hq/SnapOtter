@@ -10914,7 +10914,7 @@ paths:
       tags:
         - Video
       summary: वीडियो ऑडियो नॉर्मलाइज़
-      description: video audio वॉल्यूम को प्रसारण मानक (EBU R128) में सामान्य करें।
+      description: वीडियो ऑडियो को स्ट्रीमिंग और पॉडकास्ट प्लेबैक के लिए -16 LUFS पर नॉर्मलाइज़ करें (EBU R128 लाउडनेस माप)।
       security:
         - bearerAuth: []
       requestBody:
@@ -12357,7 +12357,7 @@ paths:
       tags:
         - Audio
       summary: Normalize Audio
-      description: प्रसारण मानक स्तरों (EBU R128, -16 LUFS) पर लाउडनेस को समान करें।
+      description: ऑडियो को स्ट्रीमिंग और पॉडकास्ट प्लेबैक के लिए -16 LUFS पर नॉर्मलाइज़ करें (EBU R128 लाउडनेस माप)।
       security:
         - bearerAuth: []
       requestBody:
@@ -30353,9 +30353,9 @@ x-i18n:
       provenance: machine
       outputHash: 33c8d84d4122
     paths./api/v1/tools/video/video-loudnorm.post.description:
-      sourceHash: 019f6147f722
+      sourceHash: 014a68ccf3e9
       provenance: machine
-      outputHash: baaf441e5364
+      outputHash: 7df0c209ff8d
     paths./api/v1/tools/video/aspect-pad.post.summary:
       sourceHash: aa7c02eeacf1
       provenance: machine
@@ -30529,9 +30529,9 @@ x-i18n:
       provenance: machine
       outputHash: f5298327c322
     paths./api/v1/tools/audio/normalize-audio.post.description:
-      sourceHash: d9993db45ccb
+      sourceHash: 4e73f9542363
       provenance: machine
-      outputHash: b6e9465cb731
+      outputHash: 1b4babab47ea
     paths./api/v1/tools/audio/fade-audio.post.summary:
       sourceHash: fc7e035a63d5
       provenance: machine

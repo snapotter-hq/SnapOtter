@@ -1057,7 +1057,7 @@ export const es: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "Normalizar audio del vídeo",
-      description: "Normaliza el volumen del audio del vídeo al estándar de emisión",
+      description: "Normaliza el audio del vídeo a -16 LUFS para streaming y pódcasts",
     },
     "aspect-pad": {
       name: "Relleno de aspecto",
@@ -1142,7 +1142,7 @@ export const es: TranslationKeys = {
     },
     "normalize-audio": {
       name: "Normalizar audio",
-      description: "Iguala la sonoridad a niveles estándar de emisión",
+      description: "Normaliza el audio a -16 LUFS para streaming y pódcasts",
     },
     "fade-audio": {
       name: "Fundido de audio",
@@ -3691,7 +3691,7 @@ export const es: TranslationKeys = {
       progressLabel: "Invirtiendo",
     },
     "video-loudnorm": {
-      hint: "Normaliza el audio al estándar de transmisión EBU R128",
+      hint: "Normaliza el audio a -16 LUFS para streaming y pódcasts",
       submit: "Normalizar",
       submitBatch: "Normalizar ({count} archivos)",
       progressLabel: "Normalizando",
@@ -3884,7 +3884,7 @@ export const es: TranslationKeys = {
       progressLabel: "Ajustando volumen",
     },
     "normalize-audio": {
-      hint: "Normalización de sonoridad EBU R128",
+      hint: "Normaliza el audio a -16 LUFS para streaming y pódcasts",
       submit: "Normalizar",
       submitBatch: "Normalizar ({count} archivos)",
       progressLabel: "Normalizando",

@@ -800,7 +800,7 @@ export const zhCN: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "视频音频标准化",
-      description: "将视频音频音量标准化至广播标准",
+      description: "将视频音频的音量标准化为 -16 LUFS，适合流媒体和播客",
     },
     "aspect-pad": {
       name: "比例填充",
@@ -884,7 +884,7 @@ export const zhCN: TranslationKeys = {
     },
     "normalize-audio": {
       name: "音频标准化",
-      description: "将音量均衡至广播标准水平",
+      description: "将音频标准化为 -16 LUFS，适合流媒体和播客",
     },
     "fade-audio": {
       name: "音频淡入淡出",
@@ -3371,7 +3371,7 @@ export const zhCN: TranslationKeys = {
       progressLabel: "正在倒放",
     },
     "video-loudnorm": {
-      hint: "将音频标准化至 EBU R128 广播标准",
+      hint: "将音频标准化为 -16 LUFS，适合流媒体和播客",
       submit: "标准化",
       submitBatch: "标准化（{count} 个文件）",
       progressLabel: "正在标准化",
@@ -3562,7 +3562,7 @@ export const zhCN: TranslationKeys = {
       progressLabel: "正在调整音量",
     },
     "normalize-audio": {
-      hint: "EBU R128 响度标准化",
+      hint: "将音频标准化为 -16 LUFS，适合流媒体和播客",
       submit: "标准化",
       submitBatch: "标准化（{count} 个文件）",
       progressLabel: "正在标准化",

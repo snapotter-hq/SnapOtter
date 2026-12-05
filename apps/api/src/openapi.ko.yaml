@@ -10909,7 +10909,7 @@ paths:
       tags:
         - Video
       summary: 동영상 오디오 정규화
-      description: 비디오 오디오 볼륨을 방송 표준(EBU R128)으로 정규화합니다.
+      description: 동영상 오디오를 스트리밍 및 팟캐스트 재생용 -16 LUFS로 정규화합니다(EBU R128 라우드니스 측정).
       security:
         - bearerAuth: []
       requestBody:
@@ -12352,7 +12352,7 @@ paths:
       tags:
         - Audio
       summary: 오디오 정규화
-      description: 라우드니스를 방송 표준 수준(EBU R128, -16 LUFS)으로 고르게 맞춥니다.
+      description: 오디오를 스트리밍 및 팟캐스트 재생용 -16 LUFS로 정규화합니다(EBU R128 라우드니스 측정).
       security:
         - bearerAuth: []
       requestBody:
@@ -30351,9 +30351,9 @@ x-i18n:
       provenance: machine
       outputHash: 2ee2dffae6a0
     paths./api/v1/tools/video/video-loudnorm.post.description:
-      sourceHash: 019f6147f722
+      sourceHash: 014a68ccf3e9
       provenance: machine
-      outputHash: 2d3df61d4445
+      outputHash: be2c9461d8d0
     paths./api/v1/tools/video/aspect-pad.post.summary:
       sourceHash: aa7c02eeacf1
       provenance: machine
@@ -30527,9 +30527,9 @@ x-i18n:
       provenance: machine
       outputHash: '924764910634'
     paths./api/v1/tools/audio/normalize-audio.post.description:
-      sourceHash: d9993db45ccb
+      sourceHash: 4e73f9542363
       provenance: machine
-      outputHash: 4b417a9db8e6
+      outputHash: 4962be8c300b
     paths./api/v1/tools/audio/fade-audio.post.summary:
       sourceHash: fc7e035a63d5
       provenance: machine

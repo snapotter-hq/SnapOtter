@@ -10872,7 +10872,7 @@ paths:
       tags:
         - Video
       summary: นอร์มอลไลซ์เสียงวิดีโอ
-      description: ปรับระดับเสียงวิดีโอให้เท่ากันตามมาตรฐานการออกอากาศ (EBU R128)
+      description: ปรับระดับเสียงวิดีโอเป็น -16 LUFS สำหรับการเล่นแบบสตรีมมิ่งและพอดแคสต์ (วัดความดังตาม EBU R128)
       security:
         - bearerAuth: []
       requestBody:
@@ -12312,7 +12312,7 @@ paths:
       tags:
         - Audio
       summary: ปรับระดับเสียงให้เท่ากัน
-      description: ปรับความดังให้สม่ำเสมอตามระดับมาตรฐานการออกอากาศ (EBU R128, -16 LUFS)
+      description: ปรับระดับเสียงเป็น -16 LUFS สำหรับการเล่นแบบสตรีมมิ่งและพอดแคสต์ (วัดความดังตาม EBU R128)
       security:
         - bearerAuth: []
       requestBody:
@@ -30286,9 +30286,9 @@ x-i18n:
       provenance: machine
       outputHash: 6ea43be194cb
     paths./api/v1/tools/video/video-loudnorm.post.description:
-      sourceHash: 019f6147f722
+      sourceHash: 014a68ccf3e9
       provenance: machine
-      outputHash: 509a09ea4154
+      outputHash: 3c510f64162d
     paths./api/v1/tools/video/aspect-pad.post.summary:
       sourceHash: aa7c02eeacf1
       provenance: machine
@@ -30462,9 +30462,9 @@ x-i18n:
       provenance: machine
       outputHash: a96d864f88ef
     paths./api/v1/tools/audio/normalize-audio.post.description:
-      sourceHash: d9993db45ccb
+      sourceHash: 4e73f9542363
       provenance: machine
-      outputHash: da83209596fe
+      outputHash: 79a2c91649d8
     paths./api/v1/tools/audio/fade-audio.post.summary:
       sourceHash: fc7e035a63d5
       provenance: machine

@@ -845,7 +845,7 @@ export const hi: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "वीडियो ऑडियो नॉर्मलाइज़",
-      description: "वीडियो ऑडियो वॉल्यूम को ब्रॉडकास्ट स्टैंडर्ड पर नॉर्मलाइज़ करें",
+      description: "वीडियो ऑडियो को स्ट्रीमिंग और पॉडकास्ट के लिए -16 LUFS पर नॉर्मलाइज़ करें",
     },
     "aspect-pad": {
       name: "आस्पेक्ट पैड",
@@ -930,7 +930,7 @@ export const hi: TranslationKeys = {
     },
     "normalize-audio": {
       name: "ऑडियो नॉर्मलाइज़",
-      description: "लाउडनेस को ब्रॉडकास्ट स्टैंडर्ड स्तर पर समान करें",
+      description: "ऑडियो को स्ट्रीमिंग और पॉडकास्ट के लिए -16 LUFS पर नॉर्मलाइज़ करें",
     },
     "fade-audio": {
       name: "ऑडियो फ़ेड",
@@ -3448,7 +3448,7 @@ export const hi: TranslationKeys = {
       progressLabel: "रिवर्स हो रहा है",
     },
     "video-loudnorm": {
-      hint: "EBU R128 प्रसारण मानक के अनुसार ऑडियो नॉर्मलाइज़ करता है",
+      hint: "-16 LUFS पर ऑडियो को स्ट्रीमिंग और पॉडकास्ट के लिए नॉर्मलाइज़ करता है",
       submit: "नॉर्मलाइज़ करें",
       submitBatch: "नॉर्मलाइज़ करें ({count} फ़ाइलें)",
       progressLabel: "नॉर्मलाइज़ हो रहा है",
@@ -3640,7 +3640,7 @@ export const hi: TranslationKeys = {
       progressLabel: "वॉल्यूम समायोजित हो रहा है",
     },
     "normalize-audio": {
-      hint: "EBU R128 लाउडनेस नॉर्मलाइज़ेशन",
+      hint: "-16 LUFS पर ऑडियो को स्ट्रीमिंग और पॉडकास्ट के लिए नॉर्मलाइज़ करता है",
       submit: "नॉर्मलाइज़ करें",
       submitBatch: "नॉर्मलाइज़ करें ({count} फ़ाइलें)",
       progressLabel: "नॉर्मलाइज़ हो रहा है",
