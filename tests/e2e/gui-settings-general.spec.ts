@@ -456,10 +456,9 @@ test.describe("GUI Settings - About Tab", () => {
     await expect(page.locator("h3").filter({ hasText: "About" })).toBeVisible();
     // SnapOtter branding
     await expect(page.getByText("SnapOtter").first()).toBeVisible();
-    // Description text
-    await expect(
-      page.getByText(/self-hosted.*without sending data to the cloud/i).first(),
-    ).toBeVisible();
+    // Description text. The copy says "on your own server", not "self-hosted",
+    // so match the durable half rather than the old phrase (#5483).
+    await expect(page.getByText(/without sending data to the cloud/i).first()).toBeVisible();
     // Version label and value
     await expect(page.getByText("Version:")).toBeVisible();
   });
