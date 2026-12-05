@@ -55,7 +55,10 @@ import { hotkeysModIsMeta } from "@/lib/platform";
 import { useEditorStore } from "@/stores/editor-store";
 // sonner only resolves under apps/web, so reach the copy the app imports; a
 // bare-specifier import or vi.mock from here would get a different instance.
-import { Toaster } from "../../../apps/web/node_modules/sonner/dist/index.mjs";
+import {
+  toast as sonnerToast,
+  Toaster,
+} from "../../../apps/web/node_modules/sonner/dist/index.mjs";
 
 const COPY_FAILED = en.editor.ui.exportDialog.copyFailed;
 const INITIAL_STATE = useEditorStore.getState();
@@ -151,6 +154,10 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  // sonner 2.0.8 replays every still-active toast to a newly mounted Toaster,
+  // and the toast queue is module-level. Dismiss between tests so a toast from
+  // one test can't show up in the next one and trip the single-element queries.
+  sonnerToast.dismiss();
   cleanup();
   Object.assign(navigator, { clipboard: originalClipboard });
   if (originalClipboardItem === undefined) {
