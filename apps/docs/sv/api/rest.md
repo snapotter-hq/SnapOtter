@@ -1,8 +1,8 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
-i18n_output_hash: ba410bce55bb
-i18n_source_hash: 15ebdb0500ea
+i18n_source_hash: 462a2696c40d
 i18n_provenance: human
+i18n_output_hash: b6d04762632c
 i18n_hash_version: 2
 ---
 
@@ -14,6 +14,10 @@ Maskinläsbara specifikationer:
 - `/api/v1/openapi.yaml` - OpenAPI 3.1-specifikation
 - `/llms.txt` - LLM-vänlig sammanfattning
 - `/llms-full.txt` - Fullständiga LLM-vänliga dokument
+
+## Hastighetsgränser {#rate-limits}
+
+Alla operationer går genom den globala hastighetsbegränsaren, så vilken endpoint som helst kan returnera `429` när en klient överskrider sitt fönster, även om operationen inte sätter en egen gräns. Operationer med egen gräns listar också `429` i sina svar. Rubriken `Retry-After` anger när du kan försöka igen.
 
 ## Autentisering {#authentication}
 

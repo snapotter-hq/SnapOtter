@@ -14,6 +14,10 @@ info:
     2. **API key** - Generate a key via the Settings UI or `POST /api/v1/api-keys`. Keys are prefixed with `si_`. Pass as `Authorization: Bearer si_...`.
 
     Endpoints marked with a lock icon require authentication. Admin-only endpoints are noted in their description.
+
+    ## Rate limits
+
+    Every operation sits behind the global rate limiter, so any endpoint can return 429 once a client exceeds its window, even where the operation does not set a limit of its own. Operations with their own limit also list 429 in their responses.
   license:
     name: AGPL-3.0
     url: https://github.com/snapotter-hq/snapotter/blob/main/LICENSE
@@ -5982,6 +5986,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/v1/tools/image/strip-metadata/inspect:
     post:
@@ -6273,6 +6279,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   # --- Pipelines ------------------------------------------------------------
 
@@ -6365,6 +6373,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FeatureNotInstalledError"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/v1/pipeline/save:
     post:
@@ -6443,6 +6453,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/v1/pipeline/list:
     get:
@@ -6499,6 +6511,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/v1/pipeline/{id}:
     delete:
@@ -6552,6 +6566,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/v1/pipeline/tools:
     get:
@@ -6658,6 +6674,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   # --- Files ----------------------------------------------------------------
 
@@ -6729,6 +6747,8 @@ paths:
                 $ref: "#/components/schemas/ForbiddenError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/v1/download/{jobId}/{filename}:
     get:
@@ -6891,6 +6911,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
+        "429":
+          $ref: "#/components/responses/RateLimited"
     delete:
       operationId: bulkDeleteFiles
       tags: [Files]
@@ -6939,6 +6961,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/v1/files/download:
     post:
@@ -7071,6 +7095,8 @@ paths:
               example:
                 error: Storage quota exceeded. Used 1030.0MB of 1024.0MB
                 code: STORAGE_QUOTA_EXCEEDED
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/v1/files/save-result:
     post:
@@ -7227,6 +7253,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/v1/files/{id}/download:
     get:
@@ -7265,6 +7293,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/v1/files/{id}/thumbnail:
     get:
@@ -7303,6 +7333,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
 
   /api/v1/fetch-urls:
@@ -7399,6 +7431,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ForbiddenError"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/v1/config/locale:
     get:
@@ -8009,6 +8043,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
+        "429":
+          $ref: "#/components/responses/RateLimited"
     get:
       operationId: listApiKeys
       tags: [API Keys]
@@ -8061,6 +8097,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/v1/api-keys/{id}:
     delete:
@@ -8096,6 +8134,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   # --- Settings -------------------------------------------------------------
 
@@ -8127,6 +8167,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
+        "429":
+          $ref: "#/components/responses/RateLimited"
     put:
       operationId: updateSettings
       tags: [Settings]
@@ -8176,6 +8218,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ForbiddenError"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/v1/settings/{key}:
     get:
@@ -8224,6 +8268,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   # --- Teams ----------------------------------------------------------------
 
@@ -8535,6 +8581,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/v1/jobs/{jobId}/progress:
     get:
@@ -8649,6 +8697,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   # --- Admin ---------------------------------------------------------------
 
@@ -8891,6 +8941,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/v1/feedback:
     post:
@@ -9052,6 +9104,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/v1/admin/tools/{toolId}/features/install:
     post:
@@ -9128,6 +9182,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/v1/admin/features/{bundleId}/install:
     post:
@@ -9230,6 +9286,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/v1/admin/features/{bundleId}/uninstall:
     post:
@@ -9285,6 +9343,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ConflictError"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/v1/admin/features/disk-usage:
     get:
@@ -26790,6 +26850,8 @@ paths:
           description: Cancellation request result
         "401":
           description: Authentication required
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/v1/preferences:
     get:
@@ -26804,6 +26866,8 @@ paths:
           description: Preference map
         "401":
           description: Authentication required
+        "429":
+          $ref: "#/components/responses/RateLimited"
     put:
       operationId: updatePreferences
       tags: [Settings]
@@ -26825,6 +26889,8 @@ paths:
           description: Invalid preferences body
         "401":
           description: Authentication required
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/auth/mfa/enroll:
     post:
@@ -27096,6 +27162,8 @@ paths:
           description: File not found
         "422":
           description: Could not generate preview
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/v1/preview/generate:
     post:
@@ -27126,6 +27194,8 @@ paths:
           $ref: "#/components/responses/PayloadTooLarge"
         "422":
           description: Could not generate preview
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/v1/admin/log-level:
     get:
@@ -27320,6 +27390,8 @@ paths:
             limits; `MAX_UPLOAD_SIZE_MB` doesn't apply to it.
         "507":
           description: Insufficient storage for the authenticated archive and expanded runtime
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/v1/enterprise/scim/token:
     post:
@@ -27398,6 +27470,8 @@ paths:
       responses:
         "200":
           description: SCIM user list
+        "429":
+          $ref: "#/components/responses/RateLimited"
     post:
       operationId: createScimUser
       security:
@@ -27408,6 +27482,8 @@ paths:
       responses:
         "201":
           description: SCIM user created
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/v1/scim/v2/Users/{id}:
     get:
@@ -27427,6 +27503,8 @@ paths:
       responses:
         "200":
           description: SCIM user
+        "429":
+          $ref: "#/components/responses/RateLimited"
     put:
       operationId: updateScimUser
       security:
@@ -27444,6 +27522,8 @@ paths:
       responses:
         "200":
           description: SCIM user updated
+        "429":
+          $ref: "#/components/responses/RateLimited"
     delete:
       operationId: deleteScimUser
       security:
@@ -27461,6 +27541,8 @@ paths:
       responses:
         "200":
           description: SCIM user deactivated
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
     patch:
       operationId: patchScimUser
@@ -27528,6 +27610,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/v1/scim/v2/Groups:
     get:
@@ -27540,6 +27624,8 @@ paths:
       responses:
         "200":
           description: SCIM group list
+        "429":
+          $ref: "#/components/responses/RateLimited"
     post:
       operationId: createScimGroup
       security:
@@ -27550,6 +27636,8 @@ paths:
       responses:
         "201":
           description: SCIM group created
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/v1/scim/v2/Groups/{id}:
     get:
@@ -27569,6 +27657,8 @@ paths:
       responses:
         "200":
           description: SCIM group
+        "429":
+          $ref: "#/components/responses/RateLimited"
     put:
       operationId: updateScimGroup
       security:
@@ -27586,6 +27676,8 @@ paths:
       responses:
         "200":
           description: SCIM group updated
+        "429":
+          $ref: "#/components/responses/RateLimited"
     delete:
       operationId: deleteScimGroup
       security:
@@ -27603,6 +27695,8 @@ paths:
       responses:
         "204":
           description: SCIM group deleted
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
     patch:
       operationId: patchScimGroup
@@ -27670,6 +27764,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/v1/enterprise/audit/export:
     get:
@@ -28074,6 +28170,8 @@ paths:
           description: Upgrade readiness result
         "403":
           description: Feature not licensed or insufficient permissions
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /llms.txt:
     get:
@@ -28120,6 +28218,8 @@ paths:
               schema:
                 type: string
               example: example
+        "429":
+          $ref: "#/components/responses/RateLimited"
   /api/v1/tools/popular:
     get:
       operationId: getPopularTools

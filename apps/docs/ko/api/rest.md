@@ -1,8 +1,8 @@
 ---
 description: "전체 REST API 레퍼런스. 도구 엔드포인트, 배치 처리, 파이프라인, 파일 라이브러리, 인증, 팀, 관리 작업."
-i18n_output_hash: aaba43f8f6ff
-i18n_source_hash: 15ebdb0500ea
+i18n_source_hash: 462a2696c40d
 i18n_provenance: human
+i18n_output_hash: f288ef82309f
 i18n_hash_version: 2
 ---
 
@@ -14,6 +14,10 @@ i18n_hash_version: 2
 - `/api/v1/openapi.yaml` - OpenAPI 3.1 스펙
 - `/llms.txt` - LLM 친화적 요약
 - `/llms-full.txt` - 전체 LLM 친화적 문서
+
+## 속도 제한 {#rate-limits}
+
+모든 작업은 전역 속도 제한기를 거치므로, 작업 자체에 제한이 없더라도 클라이언트가 윈도를 초과하면 어떤 엔드포인트든 `429`를 반환할 수 있습니다. 자체 제한이 있는 작업은 응답에도 `429`를 표시합니다. `Retry-After` 헤더는 언제 다시 시도할지 알려줍니다.
 
 ## 인증 {#authentication}
 

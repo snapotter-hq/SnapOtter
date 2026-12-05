@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_output_hash: df78482d4cfe
-i18n_source_hash: 15ebdb0500ea
+i18n_source_hash: 462a2696c40d
 i18n_provenance: human
+i18n_output_hash: 0d61b5d10ed0
 i18n_hash_version: 2
 ---
 
@@ -14,6 +14,10 @@ Tài liệu API tương tác kèm ví dụ request/response có sẵn tại [htt
 - `/api/v1/openapi.yaml` - đặc tả OpenAPI 3.1
 - `/llms.txt` - bản tóm tắt thân thiện với LLM
 - `/llms-full.txt` - tài liệu đầy đủ thân thiện với LLM
+
+## Giới hạn tần suất {#rate-limits}
+
+Mọi thao tác đều đi qua bộ giới hạn tần suất toàn cục, nên bất kỳ endpoint nào cũng có thể trả về `429` khi máy khách vượt quá cửa sổ của mình, kể cả khi thao tác không đặt giới hạn riêng. Các thao tác có giới hạn riêng cũng liệt kê `429` trong phản hồi. Tiêu đề `Retry-After` cho biết khi nào nên thử lại.
 
 ## Xác thực {#authentication}
 

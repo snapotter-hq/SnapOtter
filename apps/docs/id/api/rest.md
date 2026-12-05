@@ -1,8 +1,8 @@
 ---
 description: "Referensi REST API lengkap. Endpoint tool, pemrosesan batch, pipeline, pustaka file, autentikasi, tim, dan operasi admin."
-i18n_output_hash: 0c2ff07f1b01
-i18n_source_hash: 15ebdb0500ea
+i18n_source_hash: 462a2696c40d
 i18n_provenance: human
+i18n_output_hash: 1178d20afbc4
 i18n_hash_version: 2
 ---
 
@@ -14,6 +14,10 @@ Spesifikasi yang dapat dibaca mesin:
 - `/api/v1/openapi.yaml` - Spesifikasi OpenAPI 3.1
 - `/llms.txt` - Ringkasan ramah LLM
 - `/llms-full.txt` - Dokumentasi lengkap ramah LLM
+
+## Batas laju {#rate-limits}
+
+Setiap operasi berada di balik pembatas laju global, jadi endpoint mana pun dapat mengembalikan `429` saat klien melewati jendelanya, bahkan jika operasi tidak menetapkan batasnya sendiri. Operasi dengan batas sendiri juga mencantumkan `429` di responsnya. Header `Retry-After` menunjukkan kapan harus mencoba lagi.
 
 ## Autentikasi {#authentication}
 

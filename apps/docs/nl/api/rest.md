@@ -1,8 +1,8 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_output_hash: 3667296f4702
-i18n_source_hash: 15ebdb0500ea
+i18n_source_hash: 462a2696c40d
 i18n_provenance: human
+i18n_output_hash: ba8ac53b8393
 i18n_hash_version: 2
 ---
 
@@ -14,6 +14,10 @@ Machineleesbare specificaties:
 - `/api/v1/openapi.yaml` - OpenAPI 3.1-spec
 - `/llms.txt` - LLM-vriendelijke samenvatting
 - `/llms-full.txt` - Volledige LLM-vriendelijke documentatie
+
+## Snelheidslimieten {#rate-limits}
+
+Elke bewerking valt onder de globale snelheidsbegrenzer, dus elk endpoint kan `429` teruggeven zodra een client zijn venster overschrijdt, ook als de bewerking geen eigen limiet instelt. Bewerkingen met een eigen limiet vermelden `429` ook in hun responses. De header `Retry-After` geeft aan wanneer je het opnieuw kunt proberen.
 
 ## Authenticatie {#authentication}
 

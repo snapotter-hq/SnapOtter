@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 參考。工具端點、批次處理、管線、檔案庫、驗證、團隊與管理操作。"
-i18n_output_hash: c7b4fd9b768a
-i18n_source_hash: 15ebdb0500ea
+i18n_source_hash: 462a2696c40d
 i18n_provenance: human
+i18n_output_hash: 52862f6eca28
 i18n_hash_version: 2
 ---
 
@@ -14,6 +14,10 @@ i18n_hash_version: 2
 - `/api/v1/openapi.yaml` - OpenAPI 3.1 規格
 - `/llms.txt` - 便於 LLM 使用的摘要
 - `/llms-full.txt` - 完整的 LLM 友善文件
+
+## 速率限制 {#rate-limits}
+
+所有操作都會經過全域限流器，因此只要用戶端超出其時間視窗，任何端點都可能傳回 `429`，即使該操作沒有設定自己的限制。自帶限制的操作也會在回應中列出 `429`。`Retry-After` 標頭說明何時重試。
 
 ## 驗證 {#authentication}
 

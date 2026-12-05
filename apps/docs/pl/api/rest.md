@@ -1,8 +1,8 @@
 ---
 description: "Kompletna dokumentacja API REST. Punkty końcowe narzędzi, przetwarzanie wsadowe, potoki, biblioteka plików, uwierzytelnianie, zespoły i operacje administracyjne."
-i18n_output_hash: dac285c62aa3
-i18n_source_hash: 15ebdb0500ea
+i18n_source_hash: 462a2696c40d
 i18n_provenance: human
+i18n_output_hash: d85a4fe7e2ec
 i18n_hash_version: 2
 ---
 
@@ -14,6 +14,10 @@ Specyfikacje odczytywalne maszynowo:
 - `/api/v1/openapi.yaml` - specyfikacja OpenAPI 3.1
 - `/llms.txt` - podsumowanie przyjazne dla LLM
 - `/llms-full.txt` - kompletna dokumentacja przyjazna dla LLM
+
+## Limity szybkości {#rate-limits}
+
+Każda operacja podlega globalnemu ogranicznikowi, więc dowolny endpoint może zwrócić `429`, gdy klient przekroczy swoje okno, nawet jeśli operacja nie ustawia własnego limitu. Operacje z własnym limitem również wymieniają `429` w swoich odpowiedziach. Nagłówek `Retry-After` mówi, kiedy ponowić próbę.
 
 ## Uwierzytelnianie {#authentication}
 
