@@ -36,6 +36,8 @@ const EXTENSIONS_BY_KIND: Record<InputKind, ReadonlySet<string>> = {
 interface GeneratedInputConfig {
   minInputs?: number;
   inputKinds?: readonly InputKind[];
+  /** A route that edits the SVG source opts out of the PNG rasterization. */
+  keepSvgVector?: boolean;
 }
 
 interface GeneratedPrerequisiteEnvironment {
@@ -135,7 +137,13 @@ export async function buildGeneratedProcessInputs(
       let filename = fixture.filename;
       if (modality && preparationDir) {
         const handler = inputHandlerForInput(modality, config.inputKinds, index);
-        const prepared = await handler.prepare(buffer, filename, { scratchDir: preparationDir });
+        const prepared = await handler.prepare(buffer, filename, {
+          scratchDir: preparationDir,
+          // The API route hands optimize-svg the sanitized vector; the
+          // generated harness must do the same or the tool gets a PNG and
+          // rejects it as IMAGE_UNDECODABLE (#5483).
+          keepSvgVector: config.keepSvgVector,
+        });
         buffer = prepared.buffer;
         filename = prepared.filename;
       }
