@@ -103,6 +103,22 @@ components:
             $ref: '#/components/schemas/Error'
           example:
             error: File exceeds the 100 MB upload limit
+    PdfBatchArchive:
+      description: Tệp ZIP chứa một ZIP ảnh các trang cho mỗi đầu vào, theo thứ tự tải lên.
+      headers:
+        X-Job-Id:
+          description: Id tác vụ để theo dõi tiến độ và hủy.
+          schema:
+            type: string
+        X-File-Results:
+          description: Đối tượng JSON mã hóa URL ánh xạ từng chỉ số đầu vào tới tên tệp ZIP đầu ra.
+          schema:
+            type: string
+      content:
+        application/zip:
+          schema:
+            type: string
+            format: binary
   schemas:
     Error:
       type: object
@@ -3654,6 +3670,80 @@ paths:
                 $ref: '#/components/schemas/UnauthorizedError'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
+  /api/v1/tools/pdf/pdf-to-image/batch:
+    post:
+      operationId: pdfToImageBatch
+      tags:
+        - PDF
+      summary: PDF sang ảnh (hàng loạt)
+      description: Chuyển đổi nhiều PDF trong một yêu cầu. Mỗi đầu vào tạo ra một ZIP chứa ảnh các trang, và phản hồi là một ZIP chứa một tệp lưu trữ cho mỗi đầu vào, theo thứ tự tải lên. Dùng endpoint một tệp để nhận kết quả JSON.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: Các tệp PDF cần chuyển đổi (một hoặc nhiều).
+                settings:
+                  type: string
+                  description: Cùng cài đặt với endpoint một tệp. Trên các đường dẫn preset, định dạng đầu ra được cố định.
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: Id tác vụ tùy chọn do máy khách tạo để theo dõi tiến độ.
+            example:
+              file:
+                - photo.pdf
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          $ref: '#/components/responses/PdfBatchArchive'
+        '400':
+          description: Đầu vào hoặc cài đặt không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Yêu cầu xác thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: Không đủ quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '409':
+          description: clientJobId đã được sử dụng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConflictError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: Tất cả tệp xử lý thất bại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/tools/pdf/pdf-to-image/info:
     post:
       operationId: getPdfInfo
@@ -9435,6 +9525,65 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/admin/features/{bundleId}/install/cancel:
+    post:
+      operationId: cancelFeatureInstall
+      tags:
+        - Features
+      summary: Hủy cài đặt gói tính năng
+      description: Hủy một lần cài đặt gói tính năng AI đang chờ hoặc đang chạy. Trả về canceled=true kèm id tác vụ khi lần cài đặt bị dừng. Trả về 409 khi không có lần cài đặt nào hoặc khi lần cài đặt đang ở giai đoạn không thể ngắt (mã FEATURE_INSTALL_BUSY). Cần quyền features:manage.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: bundleId
+          in: path
+          required: true
+          description: Mã định danh gói tính năng
+          schema:
+            type: string
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: Đã hủy cài đặt
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  canceled:
+                    type: boolean
+                  jobId:
+                    type: string
+                    description: Id tác vụ của lần cài đặt đã hủy. Không có khi không có gì đang chạy.
+              example:
+                canceled: true
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '401':
+          description: Yêu cầu xác thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: Không đủ quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: ID gói không xác định
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Không có lần cài đặt nào đang chạy cho gói này, hoặc lần cài đặt đang ở giai đoạn không thể dừng (mã FEATURE_INSTALL_BUSY)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConflictError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/admin/features/{bundleId}/uninstall:
     post:
       operationId: uninstallFeature
@@ -21321,6 +21470,80 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/tools/pdf/pdf-to-jpg/batch:
+    post:
+      operationId: pdfToJpgBatch
+      tags:
+        - PDF
+      summary: PDF sang JPG (hàng loạt)
+      description: Chuyển đổi nhiều PDF sang JPG trong một yêu cầu. Mỗi đầu vào tạo ra một ZIP chứa ảnh các trang, và phản hồi là một ZIP chứa một tệp lưu trữ cho mỗi đầu vào, theo thứ tự tải lên. Định dạng đầu ra được cố định là JPG.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: Các tệp PDF cần chuyển đổi (một hoặc nhiều).
+                settings:
+                  type: string
+                  description: Cùng cài đặt với endpoint một tệp. Trên các đường dẫn preset, định dạng đầu ra được cố định.
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: Id tác vụ tùy chọn do máy khách tạo để theo dõi tiến độ.
+            example:
+              file:
+                - photo.pdf
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          $ref: '#/components/responses/PdfBatchArchive'
+        '400':
+          description: Đầu vào hoặc cài đặt không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Yêu cầu xác thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: Không đủ quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '409':
+          description: clientJobId đã được sử dụng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConflictError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: Tất cả tệp xử lý thất bại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/tools/pdf/pdf-to-png:
     post:
       operationId: pdfToPngTool
@@ -21387,6 +21610,80 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/tools/pdf/pdf-to-png/batch:
+    post:
+      operationId: pdfToPngBatch
+      tags:
+        - PDF
+      summary: PDF sang PNG (hàng loạt)
+      description: Chuyển đổi nhiều PDF sang PNG trong một yêu cầu. Mỗi đầu vào tạo ra một ZIP chứa ảnh các trang, và phản hồi là một ZIP chứa một tệp lưu trữ cho mỗi đầu vào, theo thứ tự tải lên. Định dạng đầu ra được cố định là PNG.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: Các tệp PDF cần chuyển đổi (một hoặc nhiều).
+                settings:
+                  type: string
+                  description: Cùng cài đặt với endpoint một tệp. Trên các đường dẫn preset, định dạng đầu ra được cố định.
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: Id tác vụ tùy chọn do máy khách tạo để theo dõi tiến độ.
+            example:
+              file:
+                - photo.pdf
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          $ref: '#/components/responses/PdfBatchArchive'
+        '400':
+          description: Đầu vào hoặc cài đặt không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Yêu cầu xác thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: Không đủ quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '409':
+          description: clientJobId đã được sử dụng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConflictError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: Tất cả tệp xử lý thất bại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/tools/pdf/pdf-to-tiff:
     post:
       operationId: pdfToTiffTool
@@ -21453,6 +21750,80 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/tools/pdf/pdf-to-tiff/batch:
+    post:
+      operationId: pdfToTiffBatch
+      tags:
+        - PDF
+      summary: PDF sang TIFF (hàng loạt)
+      description: Chuyển đổi nhiều PDF sang TIFF trong một yêu cầu. Mỗi đầu vào tạo ra một ZIP chứa ảnh các trang, và phản hồi là một ZIP chứa một tệp lưu trữ cho mỗi đầu vào, theo thứ tự tải lên. Định dạng đầu ra được cố định là TIFF.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: Các tệp PDF cần chuyển đổi (một hoặc nhiều).
+                settings:
+                  type: string
+                  description: Cùng cài đặt với endpoint một tệp. Trên các đường dẫn preset, định dạng đầu ra được cố định.
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: Id tác vụ tùy chọn do máy khách tạo để theo dõi tiến độ.
+            example:
+              file:
+                - photo.pdf
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          $ref: '#/components/responses/PdfBatchArchive'
+        '400':
+          description: Đầu vào hoặc cài đặt không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Yêu cầu xác thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: Không đủ quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '409':
+          description: clientJobId đã được sử dụng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConflictError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: Tất cả tệp xử lý thất bại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/tools/video/mov-to-mp4:
     post:
       operationId: movToMp4Tool
@@ -29145,6 +29516,14 @@ x-i18n:
       sourceHash: 4f0f5c643801
       provenance: machine
       outputHash: 1b09767d47dd
+    paths./api/v1/tools/pdf/pdf-to-image/batch.post.summary:
+      sourceHash: 29e145b79d8e
+      provenance: machine
+      outputHash: e9b878dee13c
+    paths./api/v1/tools/pdf/pdf-to-image/batch.post.description:
+      sourceHash: e8fe65115dac
+      provenance: machine
+      outputHash: fb9452edb0be
     paths./api/v1/tools/pdf/pdf-to-image/info.post.summary:
       sourceHash: d9398268b597
       provenance: machine
@@ -29809,6 +30188,14 @@ x-i18n:
       sourceHash: 6051af19be7e
       provenance: machine
       outputHash: 730d86d5846a
+    paths./api/v1/admin/features/{bundleId}/install/cancel.post.summary:
+      sourceHash: 7cbd48b967d0
+      provenance: machine
+      outputHash: 82b7aa9f70b9
+    paths./api/v1/admin/features/{bundleId}/install/cancel.post.description:
+      sourceHash: 2ae478961bbd
+      provenance: machine
+      outputHash: b3ea7a36b836
     paths./api/v1/admin/features/{bundleId}/uninstall.post.summary:
       sourceHash: 160eaf179d4f
       provenance: machine
@@ -31185,6 +31572,14 @@ x-i18n:
       sourceHash: 294e7071a0cd
       provenance: machine
       outputHash: 520fb3947120
+    paths./api/v1/tools/pdf/pdf-to-jpg/batch.post.summary:
+      sourceHash: bc4eeb4159b8
+      provenance: machine
+      outputHash: 7dd80d6ecfa7
+    paths./api/v1/tools/pdf/pdf-to-jpg/batch.post.description:
+      sourceHash: 5f267a60062a
+      provenance: machine
+      outputHash: 05dea6408f8f
     paths./api/v1/tools/pdf/pdf-to-png.post.summary:
       sourceHash: 18362545fcb8
       provenance: machine
@@ -31193,6 +31588,14 @@ x-i18n:
       sourceHash: 879e2d2c287b
       provenance: machine
       outputHash: 60ffe65d5eac
+    paths./api/v1/tools/pdf/pdf-to-png/batch.post.summary:
+      sourceHash: d4f7630e0369
+      provenance: machine
+      outputHash: 3d061d7a52f8
+    paths./api/v1/tools/pdf/pdf-to-png/batch.post.description:
+      sourceHash: f4b03a172a47
+      provenance: machine
+      outputHash: d3470963fa8d
     paths./api/v1/tools/pdf/pdf-to-tiff.post.summary:
       sourceHash: cd0065e23473
       provenance: machine
@@ -31201,6 +31604,14 @@ x-i18n:
       sourceHash: 4e46452ab02e
       provenance: machine
       outputHash: 484df414da95
+    paths./api/v1/tools/pdf/pdf-to-tiff/batch.post.summary:
+      sourceHash: ddc0c27abcfd
+      provenance: machine
+      outputHash: be2f9c632eb9
+    paths./api/v1/tools/pdf/pdf-to-tiff/batch.post.description:
+      sourceHash: 1885468bfa5e
+      provenance: machine
+      outputHash: 1eed6c639944
     paths./api/v1/tools/video/mov-to-mp4.post.summary:
       sourceHash: b88833009ff9
       provenance: machine
@@ -32381,6 +32792,18 @@ x-i18n:
       sourceHash: 21ec0cb68617
       provenance: machine
       outputHash: 55c14f0eb149
+    ptr:/components/responses/PdfBatchArchive/description:
+      sourceHash: 9032c5d54f18
+      provenance: machine
+      outputHash: 0bb86e3bf157
+    ptr:/components/responses/PdfBatchArchive/headers/X-Job-Id/description:
+      sourceHash: 931e0e7aa349
+      provenance: machine
+      outputHash: d706d4635a9b
+    ptr:/components/responses/PdfBatchArchive/headers/X-File-Results/description:
+      sourceHash: 9e9007daad7e
+      provenance: machine
+      outputHash: e0685865d368
     ptr:/components/schemas/Error/properties/details/description:
       sourceHash: 9bdf4d2a5c25
       provenance: machine
@@ -33621,6 +34044,38 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 1f29415afcea
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-image~1batch/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 79af069fdf65
+      provenance: machine
+      outputHash: 4ebef0fe3038
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-image~1batch/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: d283ffe9f27b
+      provenance: machine
+      outputHash: 94a9f8fca2f2
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-image~1batch/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: fe8c5341d78f
+      provenance: machine
+      outputHash: 651b193d20ee
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-image~1batch/post/responses/400/description:
+      sourceHash: 40c7209ea5c6
+      provenance: machine
+      outputHash: efb0cc20cedb
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-image~1batch/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 1f29415afcea
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-image~1batch/post/responses/403/description:
+      sourceHash: 37e6815bb7fd
+      provenance: machine
+      outputHash: fff9a603b779
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-image~1batch/post/responses/409/description:
+      sourceHash: eaa68d2705df
+      provenance: machine
+      outputHash: 16b0f0a904bb
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-image~1batch/post/responses/422/description:
+      sourceHash: 7d0c385e66c4
+      provenance: machine
+      outputHash: f90ba13978b9
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-image~1info/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: ea1a6ccbd763
       provenance: machine
@@ -35441,6 +35896,34 @@ x-i18n:
       sourceHash: 783ef89b31fb
       provenance: machine
       outputHash: a22f01900ad1
+    ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install~1cancel/post/parameters/0/description:
+      sourceHash: f4ef455540f6
+      provenance: machine
+      outputHash: 4d6f6b7f8fd1
+    ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install~1cancel/post/responses/200/description:
+      sourceHash: c4959e70e35c
+      provenance: machine
+      outputHash: 9ed32dcdd9f4
+    ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install~1cancel/post/responses/200/content/application~1json/schema/properties/jobId/description:
+      sourceHash: 43856ebcb28e
+      provenance: machine
+      outputHash: a61b499b0655
+    ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install~1cancel/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 1f29415afcea
+    ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install~1cancel/post/responses/403/description:
+      sourceHash: 37e6815bb7fd
+      provenance: machine
+      outputHash: fff9a603b779
+    ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install~1cancel/post/responses/404/description:
+      sourceHash: add1902daba8
+      provenance: machine
+      outputHash: 95f6dcf388f4
+    ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install~1cancel/post/responses/409/description:
+      sourceHash: 9abd7b0ac81d
+      provenance: machine
+      outputHash: ad044a646995
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1uninstall/post/parameters/0/description:
       sourceHash: f4ef455540f6
       provenance: machine
@@ -39621,6 +40104,38 @@ x-i18n:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: b37c5ac0ab61
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-jpg~1batch/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 79af069fdf65
+      provenance: machine
+      outputHash: 4ebef0fe3038
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-jpg~1batch/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: d283ffe9f27b
+      provenance: machine
+      outputHash: 94a9f8fca2f2
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-jpg~1batch/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: fe8c5341d78f
+      provenance: machine
+      outputHash: 651b193d20ee
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-jpg~1batch/post/responses/400/description:
+      sourceHash: 40c7209ea5c6
+      provenance: machine
+      outputHash: efb0cc20cedb
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-jpg~1batch/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 1f29415afcea
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-jpg~1batch/post/responses/403/description:
+      sourceHash: 37e6815bb7fd
+      provenance: machine
+      outputHash: fff9a603b779
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-jpg~1batch/post/responses/409/description:
+      sourceHash: eaa68d2705df
+      provenance: machine
+      outputHash: 16b0f0a904bb
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-jpg~1batch/post/responses/422/description:
+      sourceHash: 7d0c385e66c4
+      provenance: machine
+      outputHash: f90ba13978b9
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-png/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: e1cf6775a20c
       provenance: machine
@@ -39645,6 +40160,38 @@ x-i18n:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: b37c5ac0ab61
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-png~1batch/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 79af069fdf65
+      provenance: machine
+      outputHash: 4ebef0fe3038
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-png~1batch/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: d283ffe9f27b
+      provenance: machine
+      outputHash: 94a9f8fca2f2
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-png~1batch/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: fe8c5341d78f
+      provenance: machine
+      outputHash: 651b193d20ee
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-png~1batch/post/responses/400/description:
+      sourceHash: 40c7209ea5c6
+      provenance: machine
+      outputHash: efb0cc20cedb
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-png~1batch/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 1f29415afcea
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-png~1batch/post/responses/403/description:
+      sourceHash: 37e6815bb7fd
+      provenance: machine
+      outputHash: fff9a603b779
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-png~1batch/post/responses/409/description:
+      sourceHash: eaa68d2705df
+      provenance: machine
+      outputHash: 16b0f0a904bb
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-png~1batch/post/responses/422/description:
+      sourceHash: 7d0c385e66c4
+      provenance: machine
+      outputHash: f90ba13978b9
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-tiff/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 65fa03ff04db
       provenance: machine
@@ -39669,6 +40216,38 @@ x-i18n:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: b37c5ac0ab61
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-tiff~1batch/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 79af069fdf65
+      provenance: machine
+      outputHash: 4ebef0fe3038
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-tiff~1batch/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: d283ffe9f27b
+      provenance: machine
+      outputHash: 94a9f8fca2f2
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-tiff~1batch/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: fe8c5341d78f
+      provenance: machine
+      outputHash: 651b193d20ee
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-tiff~1batch/post/responses/400/description:
+      sourceHash: 40c7209ea5c6
+      provenance: machine
+      outputHash: efb0cc20cedb
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-tiff~1batch/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 1f29415afcea
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-tiff~1batch/post/responses/403/description:
+      sourceHash: 37e6815bb7fd
+      provenance: machine
+      outputHash: fff9a603b779
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-tiff~1batch/post/responses/409/description:
+      sourceHash: eaa68d2705df
+      provenance: machine
+      outputHash: 16b0f0a904bb
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-tiff~1batch/post/responses/422/description:
+      sourceHash: 7d0c385e66c4
+      provenance: machine
+      outputHash: f90ba13978b9
     ptr:/paths/~1api~1v1~1tools~1video~1mov-to-mp4/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 73adb7b7cd90
       provenance: machine

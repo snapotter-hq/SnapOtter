@@ -103,6 +103,22 @@ components:
             $ref: '#/components/schemas/Error'
           example:
             error: File exceeds the 100 MB upload limit
+    PdfBatchArchive:
+      description: 업로드 순서대로 입력마다 페이지 이미지 ZIP을 하나씩 담은 ZIP 아카이브.
+      headers:
+        X-Job-Id:
+          description: 진행 상황 추적과 취소에 쓰는 job ID.
+          schema:
+            type: string
+        X-File-Results:
+          description: 각 입력 인덱스를 출력 ZIP 파일 이름에 매핑하는 URL 인코딩된 JSON 객체.
+          schema:
+            type: string
+      content:
+        application/zip:
+          schema:
+            type: string
+            format: binary
   schemas:
     Error:
       type: object
@@ -3653,6 +3669,80 @@ paths:
                 $ref: '#/components/schemas/UnauthorizedError'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
+  /api/v1/tools/pdf/pdf-to-image/batch:
+    post:
+      operationId: pdfToImageBatch
+      tags:
+        - PDF
+      summary: PDF를 이미지로 (일괄)
+      description: 여러 PDF를 한 요청에서 변환합니다. 각 입력은 페이지 이미지를 담은 ZIP을 만들고, 응답은 업로드 순서대로 입력마다 아카이브 하나를 담은 ZIP입니다. JSON 결과가 필요하면 단일 파일 엔드포인트를 사용하세요.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: 변환할 PDF 파일(하나 이상).
+                settings:
+                  type: string
+                  description: 단일 파일 엔드포인트와 같은 설정입니다. 프리셋 경로에서는 출력 형식이 고정됩니다.
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: 진행 상황 추적을 위해 클라이언트가 생성하는 선택적 job ID.
+            example:
+              file:
+                - photo.pdf
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          $ref: '#/components/responses/PdfBatchArchive'
+        '400':
+          description: 잘못된 입력 또는 설정
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증 필요
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 권한이 부족함
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '409':
+          description: clientJobId가 이미 사용 중입니다
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConflictError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: 모든 파일 처리 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/tools/pdf/pdf-to-image/info:
     post:
       operationId: getPdfInfo
@@ -9434,6 +9524,65 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/admin/features/{bundleId}/install/cancel:
+    post:
+      operationId: cancelFeatureInstall
+      tags:
+        - Features
+      summary: 기능 번들 설치 취소
+      description: 대기 중이거나 실행 중인 AI 기능 번들 설치를 취소합니다. 설치가 중지되면 job ID와 함께 canceled=true를 반환합니다. 설치 중인 항목이 없거나 중단할 수 없는 단계이면 409를 반환합니다(코드 FEATURE_INSTALL_BUSY). features:manage 권한이 필요합니다.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: bundleId
+          in: path
+          required: true
+          description: 기능 번들 식별자
+          schema:
+            type: string
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: 설치가 취소되었습니다
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  canceled:
+                    type: boolean
+                  jobId:
+                    type: string
+                    description: 취소된 설치의 job ID. 실행 중인 항목이 없으면 생략됩니다.
+              example:
+                canceled: true
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '401':
+          description: 인증 필요
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 권한이 부족함
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: 알 수 없는 번들 ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: 이 번들에 실행 중인 설치가 없거나, 설치가 중지할 수 없는 단계에 있습니다(코드 FEATURE_INSTALL_BUSY)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConflictError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/admin/features/{bundleId}/uninstall:
     post:
       operationId: uninstallFeature
@@ -21316,6 +21465,80 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/tools/pdf/pdf-to-jpg/batch:
+    post:
+      operationId: pdfToJpgBatch
+      tags:
+        - PDF
+      summary: PDF를 JPG로 (일괄)
+      description: 여러 PDF를 한 요청에서 JPG로 변환합니다. 각 입력은 페이지 이미지를 담은 ZIP을 만들고, 응답은 업로드 순서대로 입력마다 아카이브 하나를 담은 ZIP입니다. 출력 형식은 JPG로 고정됩니다.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: 변환할 PDF 파일(하나 이상).
+                settings:
+                  type: string
+                  description: 단일 파일 엔드포인트와 같은 설정입니다. 프리셋 경로에서는 출력 형식이 고정됩니다.
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: 진행 상황 추적을 위해 클라이언트가 생성하는 선택적 job ID.
+            example:
+              file:
+                - photo.pdf
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          $ref: '#/components/responses/PdfBatchArchive'
+        '400':
+          description: 잘못된 입력 또는 설정
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증 필요
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 권한이 부족함
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '409':
+          description: clientJobId가 이미 사용 중입니다
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConflictError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: 모든 파일 처리 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/tools/pdf/pdf-to-png:
     post:
       operationId: pdfToPngTool
@@ -21382,6 +21605,80 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/tools/pdf/pdf-to-png/batch:
+    post:
+      operationId: pdfToPngBatch
+      tags:
+        - PDF
+      summary: PDF를 PNG로 (일괄)
+      description: 여러 PDF를 한 요청에서 PNG로 변환합니다. 각 입력은 페이지 이미지를 담은 ZIP을 만들고, 응답은 업로드 순서대로 입력마다 아카이브 하나를 담은 ZIP입니다. 출력 형식은 PNG로 고정됩니다.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: 변환할 PDF 파일(하나 이상).
+                settings:
+                  type: string
+                  description: 단일 파일 엔드포인트와 같은 설정입니다. 프리셋 경로에서는 출력 형식이 고정됩니다.
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: 진행 상황 추적을 위해 클라이언트가 생성하는 선택적 job ID.
+            example:
+              file:
+                - photo.pdf
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          $ref: '#/components/responses/PdfBatchArchive'
+        '400':
+          description: 잘못된 입력 또는 설정
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증 필요
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 권한이 부족함
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '409':
+          description: clientJobId가 이미 사용 중입니다
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConflictError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: 모든 파일 처리 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/tools/pdf/pdf-to-tiff:
     post:
       operationId: pdfToTiffTool
@@ -21448,6 +21745,80 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/tools/pdf/pdf-to-tiff/batch:
+    post:
+      operationId: pdfToTiffBatch
+      tags:
+        - PDF
+      summary: PDF를 TIFF로 (일괄)
+      description: 여러 PDF를 한 요청에서 TIFF로 변환합니다. 각 입력은 페이지 이미지를 담은 ZIP을 만들고, 응답은 업로드 순서대로 입력마다 아카이브 하나를 담은 ZIP입니다. 출력 형식은 TIFF로 고정됩니다.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: 변환할 PDF 파일(하나 이상).
+                settings:
+                  type: string
+                  description: 단일 파일 엔드포인트와 같은 설정입니다. 프리셋 경로에서는 출력 형식이 고정됩니다.
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: 진행 상황 추적을 위해 클라이언트가 생성하는 선택적 job ID.
+            example:
+              file:
+                - photo.pdf
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          $ref: '#/components/responses/PdfBatchArchive'
+        '400':
+          description: 잘못된 입력 또는 설정
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증 필요
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 권한이 부족함
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '409':
+          description: clientJobId가 이미 사용 중입니다
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConflictError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: 모든 파일 처리 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/tools/video/mov-to-mp4:
     post:
       operationId: movToMp4Tool
@@ -29141,6 +29512,14 @@ x-i18n:
       sourceHash: 4f0f5c643801
       provenance: machine
       outputHash: 41675074615f
+    paths./api/v1/tools/pdf/pdf-to-image/batch.post.summary:
+      sourceHash: 29e145b79d8e
+      provenance: machine
+      outputHash: 12c22e2a052a
+    paths./api/v1/tools/pdf/pdf-to-image/batch.post.description:
+      sourceHash: e8fe65115dac
+      provenance: machine
+      outputHash: 60d744c0ad15
     paths./api/v1/tools/pdf/pdf-to-image/info.post.summary:
       sourceHash: d9398268b597
       provenance: machine
@@ -29805,6 +30184,14 @@ x-i18n:
       sourceHash: 6051af19be7e
       provenance: machine
       outputHash: 4c772c243985
+    paths./api/v1/admin/features/{bundleId}/install/cancel.post.summary:
+      sourceHash: 7cbd48b967d0
+      provenance: machine
+      outputHash: b2f2fd209467
+    paths./api/v1/admin/features/{bundleId}/install/cancel.post.description:
+      sourceHash: 2ae478961bbd
+      provenance: machine
+      outputHash: f1d34fcc5e11
     paths./api/v1/admin/features/{bundleId}/uninstall.post.summary:
       sourceHash: 160eaf179d4f
       provenance: machine
@@ -31181,6 +31568,14 @@ x-i18n:
       sourceHash: 294e7071a0cd
       provenance: machine
       outputHash: 950edf2807d3
+    paths./api/v1/tools/pdf/pdf-to-jpg/batch.post.summary:
+      sourceHash: bc4eeb4159b8
+      provenance: machine
+      outputHash: 8aceb970cc9a
+    paths./api/v1/tools/pdf/pdf-to-jpg/batch.post.description:
+      sourceHash: 5f267a60062a
+      provenance: machine
+      outputHash: 5b0c4578749c
     paths./api/v1/tools/pdf/pdf-to-png.post.summary:
       sourceHash: 18362545fcb8
       provenance: machine
@@ -31189,6 +31584,14 @@ x-i18n:
       sourceHash: 879e2d2c287b
       provenance: machine
       outputHash: 90d4c262317a
+    paths./api/v1/tools/pdf/pdf-to-png/batch.post.summary:
+      sourceHash: d4f7630e0369
+      provenance: machine
+      outputHash: de9958d4da22
+    paths./api/v1/tools/pdf/pdf-to-png/batch.post.description:
+      sourceHash: f4b03a172a47
+      provenance: machine
+      outputHash: 2c8c9e16ef4f
     paths./api/v1/tools/pdf/pdf-to-tiff.post.summary:
       sourceHash: cd0065e23473
       provenance: machine
@@ -31197,6 +31600,14 @@ x-i18n:
       sourceHash: 4e46452ab02e
       provenance: machine
       outputHash: 03a1b54c759e
+    paths./api/v1/tools/pdf/pdf-to-tiff/batch.post.summary:
+      sourceHash: ddc0c27abcfd
+      provenance: machine
+      outputHash: f4937cd4115a
+    paths./api/v1/tools/pdf/pdf-to-tiff/batch.post.description:
+      sourceHash: 1885468bfa5e
+      provenance: machine
+      outputHash: a5965388561c
     paths./api/v1/tools/video/mov-to-mp4.post.summary:
       sourceHash: b88833009ff9
       provenance: machine
@@ -32377,6 +32788,18 @@ x-i18n:
       sourceHash: 21ec0cb68617
       provenance: machine
       outputHash: 0a5996e3b873
+    ptr:/components/responses/PdfBatchArchive/description:
+      sourceHash: 9032c5d54f18
+      provenance: machine
+      outputHash: cfbafdc5ef7c
+    ptr:/components/responses/PdfBatchArchive/headers/X-Job-Id/description:
+      sourceHash: 931e0e7aa349
+      provenance: machine
+      outputHash: f8bcc9be3e97
+    ptr:/components/responses/PdfBatchArchive/headers/X-File-Results/description:
+      sourceHash: 9e9007daad7e
+      provenance: machine
+      outputHash: 0bfd3e0611a6
     ptr:/components/schemas/Error/properties/details/description:
       sourceHash: 9bdf4d2a5c25
       provenance: machine
@@ -33617,6 +34040,38 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-image~1batch/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 79af069fdf65
+      provenance: machine
+      outputHash: 375bff7d88e0
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-image~1batch/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: d283ffe9f27b
+      provenance: machine
+      outputHash: 2ff2de75eed0
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-image~1batch/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: fe8c5341d78f
+      provenance: machine
+      outputHash: c673d8bc74bc
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-image~1batch/post/responses/400/description:
+      sourceHash: 40c7209ea5c6
+      provenance: machine
+      outputHash: 963e4d680e0a
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-image~1batch/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-image~1batch/post/responses/403/description:
+      sourceHash: 37e6815bb7fd
+      provenance: machine
+      outputHash: 2a9ec4a2b0e6
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-image~1batch/post/responses/409/description:
+      sourceHash: eaa68d2705df
+      provenance: machine
+      outputHash: 182ae4b67dbb
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-image~1batch/post/responses/422/description:
+      sourceHash: 7d0c385e66c4
+      provenance: machine
+      outputHash: ad87774a559c
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-image~1info/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: ea1a6ccbd763
       provenance: machine
@@ -35437,6 +35892,34 @@ x-i18n:
       sourceHash: 783ef89b31fb
       provenance: machine
       outputHash: 2db674a0a387
+    ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install~1cancel/post/parameters/0/description:
+      sourceHash: f4ef455540f6
+      provenance: machine
+      outputHash: 33e9f6826d59
+    ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install~1cancel/post/responses/200/description:
+      sourceHash: c4959e70e35c
+      provenance: machine
+      outputHash: 6cbf1788bdbf
+    ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install~1cancel/post/responses/200/content/application~1json/schema/properties/jobId/description:
+      sourceHash: 43856ebcb28e
+      provenance: machine
+      outputHash: 224bad61dea0
+    ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install~1cancel/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install~1cancel/post/responses/403/description:
+      sourceHash: 37e6815bb7fd
+      provenance: machine
+      outputHash: 2a9ec4a2b0e6
+    ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install~1cancel/post/responses/404/description:
+      sourceHash: add1902daba8
+      provenance: machine
+      outputHash: 8dad4efa0795
+    ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install~1cancel/post/responses/409/description:
+      sourceHash: 9abd7b0ac81d
+      provenance: machine
+      outputHash: 1ac291776ecc
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1uninstall/post/parameters/0/description:
       sourceHash: f4ef455540f6
       provenance: machine
@@ -39617,6 +40100,38 @@ x-i18n:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: 5b493f828da9
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-jpg~1batch/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 79af069fdf65
+      provenance: machine
+      outputHash: 375bff7d88e0
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-jpg~1batch/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: d283ffe9f27b
+      provenance: machine
+      outputHash: 2ff2de75eed0
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-jpg~1batch/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: fe8c5341d78f
+      provenance: machine
+      outputHash: c673d8bc74bc
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-jpg~1batch/post/responses/400/description:
+      sourceHash: 40c7209ea5c6
+      provenance: machine
+      outputHash: 963e4d680e0a
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-jpg~1batch/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-jpg~1batch/post/responses/403/description:
+      sourceHash: 37e6815bb7fd
+      provenance: machine
+      outputHash: 2a9ec4a2b0e6
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-jpg~1batch/post/responses/409/description:
+      sourceHash: eaa68d2705df
+      provenance: machine
+      outputHash: 182ae4b67dbb
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-jpg~1batch/post/responses/422/description:
+      sourceHash: 7d0c385e66c4
+      provenance: machine
+      outputHash: ad87774a559c
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-png/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: e1cf6775a20c
       provenance: machine
@@ -39641,6 +40156,38 @@ x-i18n:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: 5b493f828da9
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-png~1batch/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 79af069fdf65
+      provenance: machine
+      outputHash: 375bff7d88e0
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-png~1batch/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: d283ffe9f27b
+      provenance: machine
+      outputHash: 2ff2de75eed0
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-png~1batch/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: fe8c5341d78f
+      provenance: machine
+      outputHash: c673d8bc74bc
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-png~1batch/post/responses/400/description:
+      sourceHash: 40c7209ea5c6
+      provenance: machine
+      outputHash: 963e4d680e0a
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-png~1batch/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-png~1batch/post/responses/403/description:
+      sourceHash: 37e6815bb7fd
+      provenance: machine
+      outputHash: 2a9ec4a2b0e6
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-png~1batch/post/responses/409/description:
+      sourceHash: eaa68d2705df
+      provenance: machine
+      outputHash: 182ae4b67dbb
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-png~1batch/post/responses/422/description:
+      sourceHash: 7d0c385e66c4
+      provenance: machine
+      outputHash: ad87774a559c
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-tiff/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 65fa03ff04db
       provenance: machine
@@ -39665,6 +40212,38 @@ x-i18n:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: 5b493f828da9
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-tiff~1batch/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 79af069fdf65
+      provenance: machine
+      outputHash: 375bff7d88e0
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-tiff~1batch/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: d283ffe9f27b
+      provenance: machine
+      outputHash: 2ff2de75eed0
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-tiff~1batch/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: fe8c5341d78f
+      provenance: machine
+      outputHash: c673d8bc74bc
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-tiff~1batch/post/responses/400/description:
+      sourceHash: 40c7209ea5c6
+      provenance: machine
+      outputHash: 963e4d680e0a
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-tiff~1batch/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-tiff~1batch/post/responses/403/description:
+      sourceHash: 37e6815bb7fd
+      provenance: machine
+      outputHash: 2a9ec4a2b0e6
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-tiff~1batch/post/responses/409/description:
+      sourceHash: eaa68d2705df
+      provenance: machine
+      outputHash: 182ae4b67dbb
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-tiff~1batch/post/responses/422/description:
+      sourceHash: 7d0c385e66c4
+      provenance: machine
+      outputHash: ad87774a559c
     ptr:/paths/~1api~1v1~1tools~1video~1mov-to-mp4/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 73adb7b7cd90
       provenance: machine
