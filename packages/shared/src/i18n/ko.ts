@@ -5466,7 +5466,8 @@ export const ko: TranslationKeys = {
     auditLog: {
       heading: "감사 로그",
       allActionsFilter: "모든 작업",
-      emptyState: "감사 로그 항목이 없습니다.",
+      emptyState:
+        "감사 로그 항목이 없습니다. 사용자가 로그인하고 설정을 변경하면 여기에 항목이 표시됩니다.",
       loadFailed: "감사 로그를 불러오지 못했습니다.",
       tableHeaderTime: "시간",
       tableHeaderUser: "사용자",
@@ -5777,6 +5778,7 @@ export const ko: TranslationKeys = {
     templatesLabel: "템플릿",
     importButton: "가져오기",
     noSavedPipelines: "저장된 Pipeline이 없습니다",
+    browseTemplates: "템플릿 찾아보기",
     stepCount: "({count}단계)",
     stepCountPlural: "({count}단계)",
     exportPipeline: "Pipeline 내보내기",
@@ -5843,6 +5845,8 @@ export const ko: TranslationKeys = {
     fileCount: "{count}개 파일",
     fileCountSingular: "{count}개 파일",
     noFilesFound: "파일을 찾을 수 없습니다",
+    noMatchingFiles: "일치하는 파일이 없습니다",
+    clearSearch: "검색 지우기",
     loadFailed: "파일을 불러오지 못했습니다.",
     selectFilePrompt: "파일을 선택하여 상세 정보를 확인하세요",
     openFile: "파일 열기",

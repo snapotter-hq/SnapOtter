@@ -5557,7 +5557,8 @@ export const tr: TranslationKeys = {
     auditLog: {
       heading: "Denetim Günlüğü",
       allActionsFilter: "Tüm işlemler",
-      emptyState: "Denetim günlüğü kaydı yok.",
+      emptyState:
+        "Denetim günlüğü girişi yok. Kişiler oturum açtığında ve ayarları değiştirdiğinde girişler burada görünür.",
       loadFailed: "Denetim günlüğü yüklenemedi.",
       tableHeaderTime: "Zaman",
       tableHeaderUser: "Kullanıcı",
@@ -5878,6 +5879,7 @@ export const tr: TranslationKeys = {
     templatesLabel: "Şablonlar",
     importButton: "İçe Aktar",
     noSavedPipelines: "Kayıtlı Pipeline yok",
+    browseTemplates: "Şablonlara göz at",
     stepCount: "({count} adım)",
     stepCountPlural: "({count} adım)",
     exportPipeline: "Pipeline'ı dışa aktar",
@@ -5944,6 +5946,8 @@ export const tr: TranslationKeys = {
     fileCount: "{count} dosya",
     fileCountSingular: "{count} dosya",
     noFilesFound: "Dosya bulunamadı",
+    noMatchingFiles: "Eşleşen dosya yok",
+    clearSearch: "Aramayı temizle",
     loadFailed: "Dosyalarınız yüklenemedi.",
     selectFilePrompt: "Ayrıntıları görmek için bir dosya seçin",
     openFile: "Dosyayı Aç",

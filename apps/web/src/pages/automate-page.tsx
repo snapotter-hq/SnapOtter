@@ -156,6 +156,7 @@ function AutomatePageContent({
   libraryImportAbortRef: RefObject<AbortController | null>;
 }) {
   const { t } = useTranslation();
+  const templatesRef = useRef<HTMLDivElement>(null);
   usePageTitle(t.sidebar.automate);
 
   useEffect(() => {
@@ -1176,7 +1177,11 @@ function AutomatePageContent({
           <ToolPalette onAddStep={handleAddStep} className="flex-1 min-h-0" />
 
           {/* Pipeline templates */}
-          <TemplatesSection onUse={handleUseTemplate} emphasized={steps.length === 0} />
+          <TemplatesSection
+            sectionRef={templatesRef}
+            onUse={handleUseTemplate}
+            emphasized={steps.length === 0}
+          />
 
           {/* Saved pipelines */}
           <div className="px-3 py-2 border-t border-border shrink-0">
@@ -1212,9 +1217,24 @@ function AutomatePageContent({
             )}
             {savedPipelines.length === 0 ? (
               !listLoadFailed && (
-                <p className="text-xs text-muted-foreground italic">
-                  {t.automate.noSavedPipelines}
-                </p>
+                <div className="space-y-1">
+                  <p className="text-xs text-muted-foreground italic">
+                    {t.automate.noSavedPipelines}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      templatesRef.current?.scrollIntoView({
+                        behavior: "smooth",
+                        block: "nearest",
+                      });
+                      templatesRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+                    }}
+                    className="text-xs text-primary-ink hover:underline font-medium"
+                  >
+                    {t.automate.browseTemplates}
+                  </button>
+                </div>
               )
             ) : showAllSaved && savedPipelines.length > 3 ? (
               <div className="space-y-1 max-h-36 overflow-y-auto">

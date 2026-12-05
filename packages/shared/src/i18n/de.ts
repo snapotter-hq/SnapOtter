@@ -5588,7 +5588,8 @@ export const de: TranslationKeys = {
     auditLog: {
       heading: "Audit-Protokoll",
       allActionsFilter: "Alle Aktionen",
-      emptyState: "Keine Audit-Protokolleinträge.",
+      emptyState:
+        "Keine Audit-Protokolleinträge. Einträge erscheinen hier, wenn sich Personen anmelden und Einstellungen ändern.",
       loadFailed: "Das Audit-Protokoll konnte nicht geladen werden.",
       tableHeaderTime: "Zeit",
       tableHeaderUser: "Benutzer",
@@ -5919,6 +5920,7 @@ export const de: TranslationKeys = {
     templatesLabel: "Vorlagen",
     importButton: "Importieren",
     noSavedPipelines: "Keine gespeicherten Pipelines",
+    browseTemplates: "Vorlagen durchsuchen",
     stepCount: "({count} Schritt)",
     stepCountPlural: "({count} Schritte)",
     exportPipeline: "Pipeline exportieren",
@@ -5985,6 +5987,8 @@ export const de: TranslationKeys = {
     fileCount: "{count} Dateien",
     fileCountSingular: "{count} Datei",
     noFilesFound: "Keine Dateien gefunden",
+    noMatchingFiles: "Keine passenden Dateien",
+    clearSearch: "Suche löschen",
     loadFailed: "Ihre Dateien konnten nicht geladen werden.",
     selectFilePrompt: "Datei auswählen, um Details anzuzeigen",
     openFile: "Datei öffnen",

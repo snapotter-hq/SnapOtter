@@ -5548,7 +5548,8 @@ export const id: TranslationKeys = {
     auditLog: {
       heading: "Log Audit",
       allActionsFilter: "Semua tindakan",
-      emptyState: "Tidak ada entri log audit.",
+      emptyState:
+        "Tidak ada entri log audit. Entri akan muncul di sini saat pengguna masuk dan mengubah pengaturan.",
       loadFailed: "Gagal memuat log audit.",
       tableHeaderTime: "Waktu",
       tableHeaderUser: "Pengguna",
@@ -5870,6 +5871,7 @@ export const id: TranslationKeys = {
     templatesLabel: "Templat",
     importButton: "Impor",
     noSavedPipelines: "Tidak ada Pipeline tersimpan",
+    browseTemplates: "Jelajahi templat",
     stepCount: "({count} langkah)",
     stepCountPlural: "({count} langkah)",
     exportPipeline: "Ekspor Pipeline",
@@ -5936,6 +5938,8 @@ export const id: TranslationKeys = {
     fileCount: "{count} file",
     fileCountSingular: "{count} file",
     noFilesFound: "Tidak ada file ditemukan",
+    noMatchingFiles: "Tidak ada file yang cocok",
+    clearSearch: "Hapus pencarian",
     loadFailed: "Gagal memuat file Anda.",
     selectFilePrompt: "Pilih file untuk melihat detail",
     openFile: "Buka File",
