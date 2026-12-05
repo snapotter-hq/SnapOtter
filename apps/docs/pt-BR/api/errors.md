@@ -1,9 +1,9 @@
 ---
 title: "Códigos de erro"
 description: "O formato do corpo de erro, os códigos estáveis e o que fazer em cada caso."
-i18n_source_hash: ec464db4d97c
+i18n_source_hash: 82bb7d867017
 i18n_provenance: machine
-i18n_output_hash: e520ab0bf8e5
+i18n_output_hash: fc7f987bfc18
 i18n_hash_version: 2
 ---
 
@@ -120,7 +120,7 @@ Falhas de SAML não definem um `code`. Uma asserção com falha redireciona para
 
 ## SCIM {#scim-codes}
 
-As rotas SCIM respondem com o envelope de erro da RFC 7644 (`schemas`, `detail`, `status` e, às vezes, `scimType`). Elas não definem `code`. Use o status HTTP para ramificar a lógica.
+As rotas SCIM respondem com o envelope de erro RFC 7644 (`schemas`, `detail`, `status` e às vezes `scimType`). A maioria das falhas não define `code`; uma recusa de licença adiciona `ENTERPRISE_REQUIRED`. Ramifique pelo status HTTP e, quando houver, por `code`.
 
 ## Equipes, funções e usuários {#team-role-codes}
 
@@ -213,6 +213,7 @@ Para `VALIDATION_ERROR` em uma configuração, `details` contém os problemas do
 | `code` | Status | Significado | O que fazer |
 |--------|--------|---------|------------|
 | `FEATURE_NOT_LICENSED` | 403 | A configuração ou política exige uma licença enterprise, como a imposição de SSO ou a política de MFA. | Use uma instância licenciada ou deixe a configuração desativada. |
+| `ENTERPRISE_REQUIRED` | 403 | O endpoint exige um recurso de licença enterprise para o qual esta instância não tem licença. A mensagem em `error` informa qual. | Ative o recurso em uma instância licenciada ou use um endpoint coberto pela sua licença. |
 | `IP_NOT_ALLOWED` | 403 | O endereço IP da requisição não está na lista de permissões. | Conecte-se a partir de uma rede permitida. |
 | `INVALID_CIDR` | 400 | Uma entrada da lista de permissões não é um CIDR válido. A mensagem lista as entradas inválidas. | Corrija as entradas e salve novamente. |
 | `SELF_LOCKOUT` | 400 | Salvar a lista de permissões bloquearia o IP atual de quem chama. | Adicione primeiro o seu IP atual à lista. |

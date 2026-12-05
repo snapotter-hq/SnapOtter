@@ -1,9 +1,9 @@
 ---
 title: "Kode error"
 description: "Bentuk isi error, kode-kode yang stabil, dan apa yang perlu dilakukan untuk masing-masing kode."
-i18n_source_hash: ec464db4d97c
+i18n_source_hash: 82bb7d867017
 i18n_provenance: machine
-i18n_output_hash: a6aef6c10485
+i18n_output_hash: 0da372f24020
 i18n_hash_version: 2
 ---
 
@@ -120,7 +120,7 @@ Kegagalan SAML tidak menetapkan `code`. Assertion yang gagal dialihkan ke halama
 
 ## SCIM {#scim-codes}
 
-Rute SCIM menjawab dengan envelope error RFC 7644 (`schemas`, `detail`, `status`, dan kadang-kadang `scimType`). Rute ini tidak menetapkan `code`. Gunakan status HTTP untuk percabangan logika.
+Rute SCIM menjawab dengan amplop kesalahan RFC 7644 (`schemas`, `detail`, `status`, dan terkadang `scimType`). Sebagian besar kegagalan tidak menyetel `code`; penolakan lisensi menambahkan `ENTERPRISE_REQUIRED`. Bercabanglah pada status HTTP dan, bila ada, pada `code`.
 
 ## Tim, peran, dan pengguna {#team-role-codes}
 
@@ -213,6 +213,7 @@ Untuk `VALIDATION_ERROR` pada sebuah pengaturan, `details` berisi masalah skema.
 | `code` | Status | Arti | Yang perlu dilakukan |
 |--------|--------|---------|------------|
 | `FEATURE_NOT_LICENSED` | 403 | Pengaturan atau kebijakan memerlukan lisensi enterprise, seperti penerapan SSO atau kebijakan MFA. | Gunakan instans berlisensi, atau biarkan pengaturan nonaktif. |
+| `ENTERPRISE_REQUIRED` | 403 | Endpoint memerlukan fitur lisensi enterprise yang tidak dilisensikan untuk instans ini. Pesan `error` menyebutkan fiturnya. | Aktifkan fitur di instans berlisensi, atau gunakan endpoint yang tercakup lisensi Anda. |
 | `IP_NOT_ALLOWED` | 403 | Alamat IP permintaan tidak ada dalam allowlist. | Hubungkan dari jaringan yang diizinkan. |
 | `INVALID_CIDR` | 400 | Entri allowlist bukan CIDR yang valid. Pesan mencantumkan entri yang salah. | Perbaiki entri lalu simpan lagi. |
 | `SELF_LOCKOUT` | 400 | Menyimpan allowlist akan memblokir IP pemanggil saat ini. | Tambahkan IP Anda saat ini ke daftar terlebih dahulu. |

@@ -1,12 +1,18 @@
 ---
 description: "SnapOtter의 릴리스 노트와 버전 기록입니다. 각 릴리스의 새로운 기능, 개선 사항, 수정 사항을 확인하세요."
-i18n_source_hash: 7ca2b30b8d8b
+i18n_source_hash: c3b221e3bdf2
 i18n_provenance: machine
-i18n_output_hash: a51cf4e824c4
+i18n_output_hash: 82401cb40e90
 i18n_hash_version: 2
 ---
 
 # 변경 이력 {#changelog}
+
+## 미출시 {#unreleased}
+
+### 변경 {#unreleased-changed}
+
+- **엔터프라이즈 라이선스 거부에 전용 오류 코드가 생겼습니다.** 엔터프라이즈 라이선스 검사에서 나온 403은 이제 `FORBIDDEN` 대신 `code: "ENTERPRISE_REQUIRED"`를 포함하므로, 클라이언트가 메시지를 분석하지 않고도 권한 부족과 구분할 수 있습니다. 상태는 여전히 403이므로 상태만 확인하는 클라이언트는 변경할 필요가 없습니다. (#5557)
 
 ## v2.4.0 {#v2-4-0}
 

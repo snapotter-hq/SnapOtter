@@ -1,12 +1,18 @@
 ---
 description: "Note di rilascio e cronologia delle versioni di SnapOtter. Scopra le novità, i miglioramenti e le correzioni di ogni release."
-i18n_source_hash: 7ca2b30b8d8b
+i18n_source_hash: c3b221e3bdf2
 i18n_provenance: machine
-i18n_output_hash: fce3b1b2500c
+i18n_output_hash: f64c46cb3609
 i18n_hash_version: 2
 ---
 
 # Changelog {#changelog}
+
+## Non rilasciato {#unreleased}
+
+### Modifiche {#unreleased-changed}
+
+- **I rifiuti di licenza enterprise hanno un proprio codice di errore.** Un 403 di un controllo di licenza enterprise ora porta `code: "ENTERPRISE_REQUIRED"` invece di `FORBIDDEN`, così un client può distinguerlo da un permesso mancante senza analizzare il messaggio. Lo stato resta 403, quindi i client che controllano solo lo stato non devono cambiare nulla. (#5557)
 
 ## v2.4.0 {#v2-4-0}
 

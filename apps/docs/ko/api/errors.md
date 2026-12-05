@@ -1,9 +1,9 @@
 ---
 title: "오류 코드"
 description: "오류 본문의 형식, 안정적인 코드, 그리고 각 코드에 대한 대응 방법입니다."
-i18n_source_hash: ec464db4d97c
+i18n_source_hash: 82bb7d867017
 i18n_provenance: machine
-i18n_output_hash: 0d7dd40b8000
+i18n_output_hash: c6140739751e
 i18n_hash_version: 2
 ---
 
@@ -120,7 +120,7 @@ SAML 실패는 `code`를 설정하지 않습니다. 실패한 어설션은 `saml
 
 ## SCIM {#scim-codes}
 
-SCIM 라우트는 RFC 7644 오류 봉투(`schemas`, `detail`, `status`, 그리고 경우에 따라 `scimType`)로 응답합니다. `code`를 설정하지 않습니다. HTTP 상태로 분기하세요.
+SCIM 경로는 RFC 7644 오류 봉투(`schemas`, `detail`, `status`, 때로는 `scimType`)로 응답합니다. 대부분의 실패는 `code`를 설정하지 않지만 라이선스 거부는 `ENTERPRISE_REQUIRED`를 추가합니다. HTTP 상태와, 있는 경우 `code`를 기준으로 분기하세요.
 
 ## 팀, 역할, 사용자 {#team-role-codes}
 
@@ -213,6 +213,7 @@ SCIM 라우트는 RFC 7644 오류 봉투(`schemas`, `detail`, `status`, 그리�
 | `code` | 상태 | 의미 | 대응 방법 |
 |--------|--------|---------|------------|
 | `FEATURE_NOT_LICENSED` | 403 | 설정 또는 정책에 엔터프라이즈 라이선스가 필요합니다(예: SSO 강제 적용 또는 MFA 정책). | 라이선스가 있는 인스턴스를 사용하거나 해당 설정을 끈 상태로 두세요. |
+| `ENTERPRISE_REQUIRED` | 403 | 이 엔드포인트에는 이 인스턴스에 라이선스가 없는 엔터프라이즈 라이선스 기능이 필요합니다. `error` 메시지에 기능 이름이 나옵니다. | 라이선스가 있는 인스턴스에서 기능을 켜거나 라이선스에 포함된 엔드포인트를 사용하세요. |
 | `IP_NOT_ALLOWED` | 403 | 요청의 IP 주소가 허용 목록에 없습니다. | 허용된 네트워크에서 접속하세요. |
 | `INVALID_CIDR` | 400 | 허용 목록 항목이 올바른 CIDR이 아닙니다. 메시지에 잘못된 항목이 나열됩니다. | 항목을 수정한 후 다시 저장하세요. |
 | `SELF_LOCKOUT` | 400 | 허용 목록을 저장하면 호출자의 현재 IP가 차단됩니다. | 먼저 현재 IP를 목록에 추가하세요. |

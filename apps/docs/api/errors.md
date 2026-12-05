@@ -116,7 +116,7 @@ SAML failures do not set a `code`. A failed assertion redirects to the login pag
 
 ## SCIM {#scim-codes}
 
-SCIM routes answer with the RFC 7644 error envelope (`schemas`, `detail`, `status`, and sometimes `scimType`). They do not set `code`. Branch on the HTTP status.
+SCIM routes answer with the RFC 7644 error envelope (`schemas`, `detail`, `status`, and sometimes `scimType`). Most failures do not set `code`; a licence refusal adds `ENTERPRISE_REQUIRED`. Branch on the HTTP status, and on `code` when one is present.
 
 ## Teams, roles, and users {#team-role-codes}
 
@@ -210,6 +210,7 @@ For `VALIDATION_ERROR` on a setting, `details` holds the schema issues.
 | `code` | Status | Meaning | What to do |
 |--------|--------|---------|------------|
 | `FEATURE_NOT_LICENSED` | 403 | The setting or policy needs an enterprise license, such as SSO enforcement or the MFA policy. | Use a licensed instance, or leave the setting off. |
+| `ENTERPRISE_REQUIRED` | 403 | The endpoint needs an enterprise licence feature this instance is not licensed for. The `error` message names the feature. | Turn on the feature on a licensed instance, or use an endpoint your licence covers. |
 | `IP_NOT_ALLOWED` | 403 | The request's IP address is not in the allowlist. | Connect from an allowed network. |
 | `INVALID_CIDR` | 400 | An allowlist entry is not a valid CIDR. The message lists the bad entries. | Fix the entries and save again. |
 | `SELF_LOCKOUT` | 400 | Saving the allowlist would block the caller's current IP. | Add your current IP to the list first. |

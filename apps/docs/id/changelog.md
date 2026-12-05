@@ -1,12 +1,18 @@
 ---
 description: "Catatan rilis dan riwayat versi untuk SnapOtter. Lihat apa yang baru, ditingkatkan, dan diperbaiki di setiap rilis."
-i18n_source_hash: 7ca2b30b8d8b
+i18n_source_hash: c3b221e3bdf2
 i18n_provenance: machine
-i18n_output_hash: 257ccde72d39
+i18n_output_hash: 58b961ea19a9
 i18n_hash_version: 2
 ---
 
 # Changelog {#changelog}
+
+## Belum dirilis {#unreleased}
+
+### Diubah {#unreleased-changed}
+
+- **Penolakan lisensi enterprise memiliki kode kesalahannya sendiri.** Respons 403 dari pemeriksaan lisensi enterprise kini membawa `code: "ENTERPRISE_REQUIRED"` alih-alih `FORBIDDEN`, sehingga klien dapat membedakannya dari izin yang hilang tanpa mengurai pesan. Statusnya tetap 403, jadi klien yang hanya memeriksa status tidak perlu berubah. (#5557)
 
 ## v2.4.0 {#v2-4-0}
 

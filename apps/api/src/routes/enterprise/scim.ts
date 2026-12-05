@@ -7,7 +7,10 @@ import { db, schema } from "../../db/index.js";
 import { sharedRedis } from "../../jobs/connection.js";
 import { ANONYMOUS_USER_ID, isAnonymousUserId } from "../../lib/anonymous-user.js";
 import { auditLog } from "../../lib/audit.js";
-import { isEnterpriseFeatureEnabled } from "../../lib/enterprise-feature.js";
+import {
+  ENTERPRISE_REQUIRED_CODE,
+  isEnterpriseFeatureEnabled,
+} from "../../lib/enterprise-feature.js";
 import { stripInternalPaths } from "../../lib/errors.js";
 import { assertNotLastAdmin, LastAdminError } from "../../lib/last-admin.js";
 import { isUniqueViolation, uniqueViolationConstraint } from "../../lib/pg-errors.js";
@@ -392,11 +395,10 @@ async function scimAuth(request: FastifyRequest, reply: FastifyReply): Promise<b
 async function requireScimFeature(reply: FastifyReply): Promise<boolean> {
   const featureEnabled = await isEnterpriseFeatureEnabled("scim");
   if (!featureEnabled) {
-    reply
-      .status(403)
-      .send(
-        scimError(403, "SCIM provisioning requires an enterprise license with the scim feature"),
-      );
+    reply.status(403).send({
+      ...scimError(403, "SCIM provisioning requires an enterprise license with the scim feature"),
+      code: ENTERPRISE_REQUIRED_CODE,
+    });
     return false;
   }
   return true;

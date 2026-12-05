@@ -1,9 +1,9 @@
 ---
 title: "錯誤碼"
 description: "錯誤回應的內容結構、穩定的錯誤碼，以及各項錯誤的處理方式。"
-i18n_source_hash: ec464db4d97c
+i18n_source_hash: 82bb7d867017
 i18n_provenance: machine
-i18n_output_hash: 98a297711eb8
+i18n_output_hash: c11dfc44194a
 i18n_hash_version: 2
 ---
 
@@ -120,7 +120,7 @@ SAML 失敗不會設定 `code`。失敗的斷言會以 `saml_auth_failed` 重新
 
 ## SCIM {#scim-codes}
 
-SCIM 路由會以 RFC 7644 的錯誤封包回應（`schemas`、`detail`、`status`，有時還有 `scimType`）。它們不會設定 `code`。請依 HTTP 狀態碼進行分支處理。
+SCIM 路由傳回 RFC 7644 錯誤封套（`schemas`、`detail`、`status`，有時還有 `scimType`）。大多數失敗不會設定 `code`；授權拒絕會加入 `ENTERPRISE_REQUIRED`。請依 HTTP 狀態，以及存在時的 `code` 進行分支。
 
 ## 團隊、角色與使用者 {#team-role-codes}
 
@@ -213,6 +213,7 @@ SCIM 路由會以 RFC 7644 的錯誤封包回應（`schemas`、`detail`、`statu
 | `code` | 狀態碼 | 說明 | 處理方式 |
 |--------|--------|---------|------------|
 | `FEATURE_NOT_LICENSED` | 403 | 此設定或政策需要企業授權，例如 SSO 強制執行或 MFA 政策。 | 請使用有授權的執行個體，或保持該設定關閉。 |
+| `ENTERPRISE_REQUIRED` | 403 | 此端點需要此執行個體未獲授權的企業版授權功能。`error` 訊息會指出是哪個功能。 | 在已授權的執行個體上啟用該功能，或改用你的授權涵蓋的端點。 |
 | `IP_NOT_ALLOWED` | 403 | 請求的 IP 位址不在允許清單中。 | 請從允許的網路連線。 |
 | `INVALID_CIDR` | 400 | 允許清單中的項目不是有效的 CIDR。訊息會列出無效的項目。 | 請修正這些項目後再儲存。 |
 | `SELF_LOCKOUT` | 400 | 儲存允許清單會封鎖呼叫者目前的 IP。 | 請先將您目前的 IP 加入清單。 |

@@ -1,12 +1,18 @@
 ---
 description: "Versionsanteckningar och versionshistorik för SnapOtter. Se vad som är nytt, förbättrat och åtgärdat i varje version."
-i18n_source_hash: 7ca2b30b8d8b
+i18n_source_hash: c3b221e3bdf2
 i18n_provenance: machine
-i18n_output_hash: 25a4f13f88e3
+i18n_output_hash: 8e1e9506ecbc
 i18n_hash_version: 2
 ---
 
 # Ändringslogg {#changelog}
+
+## Ej released {#unreleased}
+
+### Ändrat {#unreleased-changed}
+
+- **Enterprise-licensvägran har en egen felkod.** Ett 403 från en enterprise-licenskontroll bär nu `code: "ENTERPRISE_REQUIRED"` i stället för `FORBIDDEN`, så en klient kan skilja det från en saknad behörighet utan att tolka meddelandet. Statusen är fortfarande 403, så klienter som bara kontrollerar statusen behöver inte ändras. (#5557)
 
 ## v2.4.0 {#v2-4-0}
 

@@ -1,9 +1,9 @@
 ---
 title: "错误码"
 description: "错误响应体的结构、稳定的错误码，以及每种错误的处理方式。"
-i18n_source_hash: ec464db4d97c
+i18n_source_hash: 82bb7d867017
 i18n_provenance: machine
-i18n_output_hash: 5d9dc865e3c1
+i18n_output_hash: 83ef74df36f8
 i18n_hash_version: 2
 ---
 
@@ -120,7 +120,7 @@ SAML 失败不会设置 `code`。断言失败时会重定向到登录页并附�
 
 ## SCIM {#scim-codes}
 
-SCIM 路由使用 RFC 7644 的错误信封进行响应（`schemas`、`detail`、`status`，有时还有 `scimType`）。它们不会设置 `code`。请根据 HTTP 状态码进行分支处理。
+SCIM 路由返回 RFC 7644 错误信封（`schemas`、`detail`、`status`，有时还有 `scimType`）。大多数故障不设置 `code`；许可拒绝会添加 `ENTERPRISE_REQUIRED`。请根据 HTTP 状态以及存在时的 `code` 进行分支。
 
 ## 团队、角色和用户 {#team-role-codes}
 
@@ -213,6 +213,7 @@ SCIM 路由使用 RFC 7644 的错误信封进行响应（`schemas`、`detail`、
 | `code` | 状态码 | 含义 | 处理方式 |
 |--------|--------|---------|------------|
 | `FEATURE_NOT_LICENSED` | 403 | 该设置或策略需要企业许可证，例如 SSO 强制执行或 MFA 策略。 | 使用已获许可的实例，或将该设置保持关闭。 |
+| `ENTERPRISE_REQUIRED` | 403 | 该端点需要此实例未获授权的企业版许可功能。`error` 消息会指出具体功能。 | 在已授权的实例上启用该功能，或改用你的许可涵盖的端点。 |
 | `IP_NOT_ALLOWED` | 403 | 请求的 IP 地址不在允许列表中。 | 从允许的网络连接。 |
 | `INVALID_CIDR` | 400 | 允许列表中的某个条目不是有效的 CIDR。消息会列出错误的条目。 | 修正这些条目后重新保存。 |
 | `SELF_LOCKOUT` | 400 | 保存允许列表会阻止调用者当前的 IP。 | 请先将你当前的 IP 添加到列表中。 |

@@ -1,9 +1,9 @@
 ---
 title: "Hata kodları"
 description: "Hata gövdesinin yapısı, kararlı kodlar ve her biri için yapılması gerekenler."
-i18n_source_hash: ec464db4d97c
+i18n_source_hash: 82bb7d867017
 i18n_provenance: machine
-i18n_output_hash: 9824afb835ff
+i18n_output_hash: ecc83a7aa908
 i18n_hash_version: 2
 ---
 
@@ -120,7 +120,7 @@ SAML hataları `code` belirlemez. Başarısız bir doğrulama, giriş sayfasına
 
 ## SCIM {#scim-codes}
 
-SCIM rotaları RFC 7644 hata zarfıyla yanıt verir (`schemas`, `detail`, `status` ve bazen `scimType`). `code` belirlemezler. HTTP durumuna göre dallandırın.
+SCIM rotaları RFC 7644 hata zarfıyla yanıt verir (`schemas`, `detail`, `status` ve bazen `scimType`). Çoğu hata `code` ayarlamaz; bir lisans reddi `ENTERPRISE_REQUIRED` ekler. HTTP durumuna ve varsa `code` değerine göre dallanın.
 
 ## Ekipler, roller ve kullanıcılar {#team-role-codes}
 
@@ -213,6 +213,7 @@ Bir ayarda `VALIDATION_ERROR` için, `details` şema sorunlarını tutar.
 | `code` | Durum | Anlamı | Yapılacak |
 |--------|--------|---------|------------|
 | `FEATURE_NOT_LICENSED` | 403 | Ayar veya ilke, SSO zorunluluğu ya da MFA ilkesi gibi, kurumsal lisans gerektiriyor. | Lisanslı bir örnek kullanın veya ayarı kapalı bırakın. |
+| `ENTERPRISE_REQUIRED` | 403 | Uç nokta, bu örneğin lisanslı olmadığı bir enterprise lisans özelliği gerektiriyor. `error` mesajı özelliğin adını verir. | Özelliği lisanslı bir örnekte açın veya lisansınızın kapsadığı bir uç nokta kullanın. |
 | `IP_NOT_ALLOWED` | 403 | İsteğin IP adresi izin listesinde değil. | İzin verilen bir ağdan bağlanın. |
 | `INVALID_CIDR` | 400 | Bir izin listesi girdisi geçerli bir CIDR değil. Mesaj hatalı girdileri listeler. | Girdileri düzeltin ve yeniden kaydedin. |
 | `SELF_LOCKOUT` | 400 | İzin listesini kaydetmek çağıranın mevcut IP'sini engelleyecek. | Önce mevcut IP'nizi listeye ekleyin. |

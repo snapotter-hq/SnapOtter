@@ -1,12 +1,18 @@
 ---
 description: "ملاحظات الإصدار وسجل النسخ في SnapOtter. اطّلع على الجديد والمحسَّن والمُصلَح في كل إصدار."
-i18n_source_hash: 7ca2b30b8d8b
+i18n_source_hash: c3b221e3bdf2
 i18n_provenance: machine
-i18n_output_hash: 2194a840e60e
+i18n_output_hash: c32f6aff11a1
 i18n_hash_version: 2
 ---
 
 # سجل التغييرات {#changelog}
+
+## غير منشور {#unreleased}
+
+### تغييرات {#unreleased-changed}
+
+- **لرفض ترخيص enterprise رمز خطأ خاص به.** تستجيب 403 من فحص ترخيص enterprise الآن بـ `code: "ENTERPRISE_REQUIRED"` بدلاً من `FORBIDDEN`، ليتمكن العميل من تمييزه عن نقص الصلاحية دون تحليل الرسالة. تبقى الحالة 403، لذا لا يحتاج العملاء الذين يفحصون الحالة فقط إلى أي تغيير. (#5557)
 
 ## v2.4.0 {#v2-4-0}
 

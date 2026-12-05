@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db, schema } from "../../../apps/api/src/db/index.js";
+import { ENTERPRISE_REQUIRED_CODE } from "../../../apps/api/src/lib/enterprise-feature.js";
 import { buildTestApp, loginAsAdmin, type TestApp } from "../test-server.js";
 
 let testApp: TestApp;
@@ -25,6 +26,7 @@ describe("audit export", () => {
     expect(res.statusCode).toBe(403);
     const body = JSON.parse(res.body);
     expect(body.error).toContain("enterprise");
+    expect(body.code).toBe(ENTERPRISE_REQUIRED_CODE);
   });
 
   it("returns 403 for CSV format without enterprise license", async () => {
@@ -34,6 +36,7 @@ describe("audit export", () => {
       headers: { authorization: `Bearer ${adminToken}` },
     });
     expect(res.statusCode).toBe(403);
+    expect(JSON.parse(res.body).code).toBe(ENTERPRISE_REQUIRED_CODE);
   });
 
   it("returns 401 without auth", async () => {

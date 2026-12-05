@@ -4,6 +4,12 @@ description: Release notes and version history for SnapOtter. See what's new, im
 
 # Changelog {#changelog}
 
+## Unreleased {#unreleased}
+
+### Changed {#unreleased-changed}
+
+- **Enterprise licence refusals have their own error code.** A 403 from an enterprise licence gate now carries `code: "ENTERPRISE_REQUIRED"` instead of `FORBIDDEN`, so a client can tell it from a missing permission without parsing the message. The status is still 403, so clients that only check the status need no change. (#5557)
+
 ## v2.4.0 {#v2-4-0}
 
 Upgrade if more than one person uses your instance. 2.4.0 closes a high-severity advisory: batch, pipeline and PDF-to-image results could be downloaded by anyone who had the job id.

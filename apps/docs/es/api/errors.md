@@ -1,9 +1,9 @@
 ---
 title: "Códigos de error"
 description: "La estructura del cuerpo de error, los códigos estables y qué hacer ante cada uno."
-i18n_source_hash: ec464db4d97c
+i18n_source_hash: 82bb7d867017
 i18n_provenance: machine
-i18n_output_hash: 301196a8ad4f
+i18n_output_hash: 52914ee40a82
 i18n_hash_version: 2
 ---
 
@@ -120,7 +120,7 @@ Los fallos de SAML no definen un `code`. Una aserción fallida redirige a la pá
 
 ## SCIM {#scim-codes}
 
-Las rutas SCIM responden con el sobre de error de la RFC 7644 (`schemas`, `detail`, `status` y, a veces, `scimType`). No definen `code`. Base su lógica en el estado HTTP.
+Las rutas SCIM responden con el sobre de error de RFC 7644 (`schemas`, `detail`, `status` y a veces `scimType`). La mayoría de los fallos no establecen `code`; una denegación por licencia añade `ENTERPRISE_REQUIRED`. Bifurque según el estado HTTP y, cuando exista, según `code`.
 
 ## Equipos, roles y usuarios {#team-role-codes}
 
@@ -213,6 +213,7 @@ Para `VALIDATION_ERROR` en una configuración, `details` contiene los problemas 
 | `code` | Estado | Significado | Qué hacer |
 |--------|--------|---------|------------|
 | `FEATURE_NOT_LICENSED` | 403 | La configuración o política necesita una licencia enterprise, como la imposición de SSO o la política de MFA. | Use una instancia con licencia o deje la configuración desactivada. |
+| `ENTERPRISE_REQUIRED` | 403 | El endpoint necesita una función de licencia enterprise para la que esta instancia no tiene licencia. El mensaje de `error` indica cuál es. | Active la función en una instancia con licencia o use un endpoint que cubra su licencia. |
 | `IP_NOT_ALLOWED` | 403 | La dirección IP de la solicitud no está en la lista de permitidos. | Conéctese desde una red permitida. |
 | `INVALID_CIDR` | 400 | Una entrada de la lista de permitidos no es un CIDR válido. El mensaje enumera las entradas incorrectas. | Corrija las entradas y guarde de nuevo. |
 | `SELF_LOCKOUT` | 400 | Guardar la lista de permitidos bloquearía la IP actual de quien llama. | Agregue primero su IP actual a la lista. |

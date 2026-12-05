@@ -1,9 +1,9 @@
 ---
 description: "Das Format des Fehlerkörpers, die stabilen Codes und was bei jedem Code zu tun ist."
 title: "Fehlercodes"
-i18n_source_hash: ec464db4d97c
+i18n_source_hash: 82bb7d867017
 i18n_provenance: machine
-i18n_output_hash: 7a46127da5bd
+i18n_output_hash: cba67661960e
 i18n_hash_version: 2
 ---
 
@@ -120,7 +120,7 @@ SAML-Fehler setzen kein `code`. Eine fehlgeschlagene Assertion leitet mit `saml_
 
 ## SCIM {#scim-codes}
 
-SCIM-Routen antworten mit dem Fehlerumschlag nach RFC 7644 (`schemas`, `detail`, `status` und manchmal `scimType`). Sie setzen kein `code`. Verzweigen Sie anhand des HTTP-Status.
+SCIM-Routen antworten mit dem Fehlerumschlag nach RFC 7644 (`schemas`, `detail`, `status` und manchmal `scimType`). Die meisten Fehler setzen kein `code`; eine Lizenzverweigerung fügt `ENTERPRISE_REQUIRED` hinzu. Verzweigen Sie anhand des HTTP-Status und, sofern vorhanden, anhand von `code`.
 
 ## Teams, Rollen und Benutzer {#team-role-codes}
 
@@ -213,6 +213,7 @@ Bei `VALIDATION_ERROR` für eine Einstellung enthält `details` die Schemaproble
 | `code` | Status | Bedeutung | Was zu tun ist |
 |--------|--------|---------|------------|
 | `FEATURE_NOT_LICENSED` | 403 | Die Einstellung oder Richtlinie benötigt eine Enterprise-Lizenz, etwa die SSO-Erzwingung oder die MFA-Richtlinie. | Verwenden Sie eine lizenzierte Instanz oder lassen Sie die Einstellung deaktiviert. |
+| `ENTERPRISE_REQUIRED` | 403 | Der Endpunkt benötigt eine Enterprise-Lizenzfunktion, für die diese Instanz keine Lizenz hat. Die Meldung in `error` nennt die Funktion. | Aktivieren Sie die Funktion auf einer lizenzierten Instanz oder verwenden Sie einen Endpunkt, den Ihre Lizenz abdeckt. |
 | `IP_NOT_ALLOWED` | 403 | Die IP-Adresse der Anfrage steht nicht in der Allowlist. | Verbinden Sie sich aus einem erlaubten Netzwerk. |
 | `INVALID_CIDR` | 400 | Ein Allowlist-Eintrag ist kein gültiges CIDR. Die Meldung listet die fehlerhaften Einträge auf. | Korrigieren Sie die Einträge und speichern Sie erneut. |
 | `SELF_LOCKOUT` | 400 | Das Speichern der Allowlist würde die aktuelle IP des Aufrufers sperren. | Fügen Sie zuerst Ihre aktuelle IP zur Liste hinzu. |

@@ -77,6 +77,25 @@ function loadEnterpriseModule(): Promise<typeof import("@snapotter/enterprise")>
 }
 
 /**
+ * Stable code on a 403 body when the enterprise licence gate refused, as
+ * opposed to the RBAC guard. The status stays 403, so clients that only check
+ * the status are unaffected; this code lets others branch on the reason
+ * without parsing the message (#5557).
+ */
+export const ENTERPRISE_REQUIRED_CODE = "ENTERPRISE_REQUIRED" as const;
+
+/**
+ * Error body for an enterprise licence refusal. Send it with status 403. The
+ * response envelope keeps an explicit code rather than stamping `FORBIDDEN`.
+ */
+export function enterpriseRequired(message: string): {
+  error: string;
+  code: typeof ENTERPRISE_REQUIRED_CODE;
+} {
+  return { error: message, code: ENTERPRISE_REQUIRED_CODE };
+}
+
+/**
  * Whether an enterprise feature is licensed, resolved through the sanctioned
  * `@snapotter/enterprise` boundary (the same dynamic import every gate uses).
  *

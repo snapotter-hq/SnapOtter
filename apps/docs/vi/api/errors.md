@@ -1,9 +1,9 @@
 ---
 title: "Mã lỗi"
 description: "Cấu trúc nội dung lỗi, các mã ổn định và cách xử lý từng mã."
-i18n_source_hash: ec464db4d97c
+i18n_source_hash: 82bb7d867017
 i18n_provenance: machine
-i18n_output_hash: e28f3cd4b989
+i18n_output_hash: cba0d07d4518
 i18n_hash_version: 2
 ---
 
@@ -120,7 +120,7 @@ Lỗi SAML không đặt `code`. Một assertion thất bại sẽ chuyển hư�
 
 ## SCIM {#scim-codes}
 
-Các route SCIM trả lời bằng phong bì lỗi theo RFC 7644 (`schemas`, `detail`, `status`, và đôi khi `scimType`). Chúng không đặt `code`. Hãy rẽ nhánh theo trạng thái HTTP.
+Các tuyến SCIM trả về phong bì lỗi RFC 7644 (`schemas`, `detail`, `status`, và đôi khi `scimType`). Hầu hết lỗi không đặt `code`; từ chối do giấy phép sẽ thêm `ENTERPRISE_REQUIRED`. Phân nhánh theo trạng thái HTTP và, khi có, theo `code`.
 
 ## Nhóm, vai trò và người dùng {#team-role-codes}
 
@@ -213,6 +213,7 @@ Với `VALIDATION_ERROR` trên một thiết lập, `details` chứa các vấn 
 | `code` | Trạng thái | Ý nghĩa | Cần làm gì |
 |--------|--------|---------|------------|
 | `FEATURE_NOT_LICENSED` | 403 | Thiết lập hoặc chính sách cần giấy phép doanh nghiệp, chẳng hạn bắt buộc SSO hoặc chính sách MFA. | Dùng phiên bản có giấy phép, hoặc để thiết lập ở trạng thái tắt. |
+| `ENTERPRISE_REQUIRED` | 403 | Điểm cuối cần một tính năng giấy phép enterprise mà phiên bản này không có giấy phép. Thông báo `error` nêu tên tính năng. | Bật tính năng trên một phiên bản có giấy phép, hoặc dùng điểm cuối nằm trong phạm vi giấy phép của bạn. |
 | `IP_NOT_ALLOWED` | 403 | Địa chỉ IP của yêu cầu không nằm trong danh sách cho phép. | Kết nối từ một mạng được phép. |
 | `INVALID_CIDR` | 400 | Một mục trong danh sách cho phép không phải CIDR hợp lệ. Thông báo liệt kê các mục sai. | Sửa các mục rồi lưu lại. |
 | `SELF_LOCKOUT` | 400 | Lưu danh sách cho phép sẽ chặn IP hiện tại của người gọi. | Hãy thêm IP hiện tại của bạn vào danh sách trước. |

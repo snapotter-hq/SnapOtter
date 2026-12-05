@@ -1,9 +1,9 @@
 ---
 title: "Codes d'erreur"
 description: "La forme du corps d'erreur, les codes stables et la marche à suivre pour chacun."
-i18n_source_hash: ec464db4d97c
+i18n_source_hash: 82bb7d867017
 i18n_provenance: machine
-i18n_output_hash: e18c06c0926e
+i18n_output_hash: c8f6e2e10803
 i18n_hash_version: 2
 ---
 
@@ -120,7 +120,7 @@ Les échecs SAML ne définissent pas de `code`. Une assertion échouée redirige
 
 ## SCIM {#scim-codes}
 
-Les routes SCIM répondent avec l'enveloppe d'erreur de la RFC 7644 (`schemas`, `detail`, `status`, et parfois `scimType`). Elles ne définissent pas `code`. Branchez votre logique sur le statut HTTP.
+Les routes SCIM répondent avec l'enveloppe d'erreur RFC 7644 (`schemas`, `detail`, `status`, et parfois `scimType`). La plupart des échecs ne définissent pas `code` ; un refus de licence ajoute `ENTERPRISE_REQUIRED`. Branchez sur le statut HTTP et, lorsqu'il est présent, sur `code`.
 
 ## Équipes, rôles et utilisateurs {#team-role-codes}
 
@@ -213,6 +213,7 @@ Pour `VALIDATION_ERROR` sur un paramètre, `details` contient les problèmes de 
 | `code` | Statut | Signification | Que faire |
 |--------|--------|---------|------------|
 | `FEATURE_NOT_LICENSED` | 403 | Le paramètre ou la politique nécessite une licence entreprise, comme l'application du SSO ou la politique MFA. | Utilisez une instance sous licence, ou laissez le paramètre désactivé. |
+| `ENTERPRISE_REQUIRED` | 403 | Le point de terminaison nécessite une fonction de licence enterprise pour laquelle cette instance n'est pas sous licence. Le message `error` indique laquelle. | Activez la fonction sur une instance sous licence, ou utilisez un point de terminaison couvert par votre licence. |
 | `IP_NOT_ALLOWED` | 403 | L'adresse IP de la requête n'est pas dans la liste d'autorisation. | Connectez-vous depuis un réseau autorisé. |
 | `INVALID_CIDR` | 400 | Une entrée de la liste d'autorisation n'est pas un CIDR valide. Le message liste les entrées incorrectes. | Corrigez les entrées et enregistrez à nouveau. |
 | `SELF_LOCKOUT` | 400 | L'enregistrement de la liste d'autorisation bloquerait l'IP actuelle de l'appelant. | Ajoutez d'abord votre IP actuelle à la liste. |

@@ -1,9 +1,9 @@
 ---
 title: "Kody błędów"
 description: "Kształt treści błędu, stabilne kody i co zrobić w przypadku każdego z nich."
-i18n_source_hash: ec464db4d97c
+i18n_source_hash: 82bb7d867017
 i18n_provenance: machine
-i18n_output_hash: 74fb934ddb2f
+i18n_output_hash: 85895777388a
 i18n_hash_version: 2
 ---
 
@@ -120,7 +120,7 @@ Błędy SAML nie ustawiają `code`. Nieudana asercja przekierowuje na stronę lo
 
 ## SCIM {#scim-codes}
 
-Trasy SCIM odpowiadają kopertą błędu RFC 7644 (`schemas`, `detail`, `status` i czasami `scimType`). Nie ustawiają `code`. Należy rozgałęziać logikę według statusu HTTP.
+Trasy SCIM odpowiadają kopertą błędu RFC 7644 (`schemas`, `detail`, `status`, a czasem `scimType`). Większość błędów nie ustawia `code`; odmowa licencji dodaje `ENTERPRISE_REQUIRED`. Rozgałęziaj według statusu HTTP i, gdy jest obecny, według `code`.
 
 ## Zespoły, role i użytkownicy {#team-role-codes}
 
@@ -213,6 +213,7 @@ Dla `VALIDATION_ERROR` przy ustawieniu `details` zawiera problemy ze schematem.
 | `code` | Status | Znaczenie | Co zrobić |
 |--------|--------|---------|------------|
 | `FEATURE_NOT_LICENSED` | 403 | Ustawienie lub polityka wymaga licencji enterprise, na przykład wymuszanie SSO lub polityka MFA. | Użyć instancji z licencją lub pozostawić ustawienie wyłączone. |
+| `ENTERPRISE_REQUIRED` | 403 | Punkt końcowy wymaga funkcji licencji enterprise, na którą ta instancja nie ma licencji. Komunikat w `error` podaje jej nazwę. | Włącz funkcję na licencjonowanej instancji lub użyj punktu końcowego objętego licencją. |
 | `IP_NOT_ALLOWED` | 403 | Adres IP żądania nie znajduje się na liście dozwolonych. | Połączyć się z dozwolonej sieci. |
 | `INVALID_CIDR` | 400 | Wpis listy dozwolonych nie jest prawidłowym CIDR. Komunikat wymienia błędne wpisy. | Poprawić wpisy i zapisać ponownie. |
 | `SELF_LOCKOUT` | 400 | Zapisanie listy dozwolonych zablokowałoby bieżący adres IP wywołującego. | Najpierw dodać swój bieżący adres IP do listy. |
