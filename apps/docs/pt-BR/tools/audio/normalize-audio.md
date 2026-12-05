@@ -1,13 +1,13 @@
 ---
-description: "Nivele o volume para níveis padrão de broadcast (EBU R128)."
-i18n_source_hash: 794d8cfa5ad8
+description: "Nivele o volume para -16 LUFS para streaming e podcasts (medição de loudness EBU R128)."
+i18n_source_hash: a0f66bd9bdbe
 i18n_provenance: human
-i18n_output_hash: 3cd9c4ebc050
+i18n_output_hash: 323db9ee6829
 ---
 
 # Normalizar Áudio {#normalize-audio}
 
-Nivele o volume do áudio para níveis padrão de broadcast usando a normalização EBU R128 (-16 LUFS).
+Nivele o volume do áudio para -16 LUFS usando a normalização EBU R128, uma meta para streaming e podcasts.
 
 ## Endpoint da API {#api-endpoint}
 
@@ -17,7 +17,7 @@ Aceita dados de formulário multipart com um arquivo de áudio e um campo JSON `
 
 ## Parâmetros {#parameters}
 
-Esta ferramenta não tem parâmetros configuráveis. Ela aplica a normalização de volume EBU R128 automaticamente.
+Esta ferramenta não tem parâmetros configuráveis. Ela aplica a normalização de loudness EBU R128 em -16 LUFS automaticamente.
 
 ## Exemplo de Requisição {#example-request}
 
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/normalize-audio \
 
 ## Notas {#notes}
 
-- Usa o padrão de volume EBU R128, com alvo de -16 LUFS.
-- Ideal para podcasts, audiolivros e conteúdo de broadcast, onde o volume consistente é importante.
+- Usa a medição de loudness EBU R128, com alvo de -16 LUFS para streaming e podcasts.
+- Ideal para podcasts, audiolivros e outros conteúdos de streaming, onde o volume consistente é importante.
 - A taxa de amostragem de origem é preservada na saída.
 - A saída normalmente mantém o contêiner de entrada. Entrada AAC é gravada como M4A, e entradas apenas de decodificação não suportadas recorrem a MP3.
