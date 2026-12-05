@@ -1,14 +1,14 @@
 ---
 description: "Installeer SnapOtter met Docker in één opdracht, log in en open uw eerste tool. Behandelt GPU-versnelling, kleine machines, Docker Compose en bouwen vanaf de broncode."
-i18n_source_hash: c3c096b45015
+i18n_source_hash: fe1b76b26968
 i18n_provenance: machine
-i18n_output_hash: 2b865c6880e4
+i18n_output_hash: 561c2f9aa842
 i18n_hash_version: 2
 ---
 
 # Aan de slag {#getting-started}
 
-::: tip  Eerst proberen, dan installeren
+::: tip Eerst proberen, dan installeren
 Verken de volledige gebruikersinterface op [demo.snapotter.com](https://demo.snapotter.com), zonder aanmelding of installatie.
 :::
 
@@ -28,11 +28,11 @@ Dat is de hele installatie. Deze ene container draait alles wat nodig is: zonder
 
 Taakresultaten worden niet in het datavolume bewaard, dus ze verdwijnen wanneer de container wordt vervangen (bijvoorbeeld bij een image-upgrade) en hun downloadlinks werken niet meer. [Taakuitvoer bewaren](/nl/guide/deployment#keeping-job-output) in de implementatiegids laat zien hoe u ze bewaart.
 
-::: tip  Draaien met 4 GB RAM of minder
+::: tip Draaien met 4 GB RAM of minder
 Voer op een Raspberry Pi, een oude laptop of een kleine VPS één taak tegelijk uit en beperk de threadpool voor afbeeldingen door `-e CONCURRENT_JOBS=1 -e MAX_WORKER_THREADS=2` aan de opdracht hierboven toe te voegen, en sla de zware AI-bundels over. [Setups met weinig resources](/nl/guide/low-resource#tuning-knobs) noemt de andere limieten die de moeite waard zijn en wat u van beperkte hardware mag verwachten.
 :::
 
-::: tip  Anonieme productanalyse
+::: tip Anonieme productanalyse
 SnapOtter bevat standaard anonieme productanalyse. Om het uit te schakelen opent u **Settings → System → Privacy** en zet u **Anonymous Product Analytics** uit. Het stopt direct voor de hele instantie.
 
 U kunt ook de omgevingsvariabele `SNAPOTTER_TELEMETRY=0` (`false` en `off` werken ook) instellen om alle telemetrie voor de instantie uit te schakelen zonder opnieuw te bouwen.

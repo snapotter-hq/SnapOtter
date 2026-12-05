@@ -1,8 +1,8 @@
 ---
 description: "Instal SnapOtter dengan Docker hanya dengan satu perintah, masuk, lalu buka alat pertama Anda. Mencakup akselerasi GPU, mesin kecil, Docker Compose, dan build dari source."
-i18n_source_hash: c3c096b45015
+i18n_source_hash: fe1b76b26968
 i18n_provenance: machine
-i18n_output_hash: 45c753b7b9d3
+i18n_output_hash: 3040902dbe9a
 i18n_hash_version: 2
 ---
 

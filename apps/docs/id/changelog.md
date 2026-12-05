@@ -1,12 +1,167 @@
 ---
 description: "Catatan rilis dan riwayat versi untuk SnapOtter. Lihat apa yang baru, ditingkatkan, dan diperbaiki di setiap rilis."
-i18n_source_hash: 952098c65251
+i18n_source_hash: 7ca2b30b8d8b
 i18n_provenance: machine
-i18n_output_hash: 7fb9fe796896
+i18n_output_hash: 257ccde72d39
 i18n_hash_version: 2
 ---
 
 # Changelog {#changelog}
+
+## v2.4.0 {#v2-4-0}
+
+Tingkatkan versi jika lebih dari satu orang menggunakan instans Anda. 2.4.0 menutup pemberitahuan keamanan dengan tingkat keparahan tinggi: hasil batch, pipeline, dan PDF ke gambar dapat diunduh oleh siapa pun yang mengetahui id pekerjaan.
+
+Sebagian besar alat baru berasal dari masukan Anda: Optimize SVG, PDF to Markdown, Convert Font, Convert Subtitles, pengubahan ukuran halaman PDF untuk label pengiriman 4x6, penggabungan file teks, Base64, Convert Case, serta kalkulator rasio aspek dan proporsi. Konversi ke AVIF kini mempertahankan animasi, dan ada konversi video ke AVIF yang baru. Crop PDF dapat memotong halaman ke suatu area.
+
+Host GPU menjadi lebih cepat. Instalasi native dan LXC yang hanya memiliki cuDNN dari pip diam-diam menjalankan model ONNX di CPU, dan itu sudah diperbaiki. GPU NVIDIA di bawah WSL2 terdeteksi. Sidecar AI kini mulai saat pertama digunakan dan keluar saat menganggur, yang mengembalikan sekitar 2 GB RAM di server yang tenang.
+
+Instalasi baru tidak lagi memaksakan aturan kerumitan kata sandi. Instalasi yang ada mempertahankan aturannya sendiri.
+
+> [!IMPORTANT]
+> GHSA-jh4x-x7c5-v6vh memengaruhi 2.3.0 dan versi sebelumnya. Jika orang lain menggunakan instans Anda, atau instans dapat dijangkau dari luar jaringan Anda, tingkatkan versi.
+
+### Keamanan {#v2-4-0-security}
+
+- **Hasil batch, pipeline, dan PDF ke gambar dapat diunduh dengan id pekerjaan pilihan klien (GHSA-jh4x-x7c5-v6vh, tinggi).** Rute ini menggunakan `clientJobId` yang dikirim browser sebagai kunci penyimpanan, dan rute unduhan tidak memerlukan login, sehingga siapa pun yang menebak atau memperoleh id batch pengguna lain dapat mengambil hasil pengguna tersebut. Server kini memilih id sendiri, dan rute unduhan menolak file muatan internal. Terdampak: 2.3.0 dan versi sebelumnya. (#4476)
+- **Token sesi disimpan sebagai hash SHA-256.** Tabel sesi sebelumnya menyimpan token mentah, sehingga siapa pun yang dapat membaca basis data, dump, atau snapshot volume dapat menggunakan ulang setiap sesi aktif. Sesi yang ada di-hash ulang selama peningkatan, jadi tidak ada yang dikeluarkan. (#4986)
+- **Parameter kueri basis data tidak lagi mencapai Sentry (perbaikan privasi).** Pada 2.3.0, kueri basis data yang gagal dapat menaruh parameternya di judul laporan kerusakan, termasuk id sesi, yang berfungsi sebagai kredensial bearer. Laporan kerusakan kini hanya menyimpan teks SQL, dan koneksi basis data yang hilang dilaporkan sebagai gangguan, bukan bug. (#4676)
+- **Permintaan diautentikasi sebelum isinya dibaca.** Permintaan anonim ditolak sebelum penguraian, isi login dan MFA dibatasi 16 KiB, dan isi SCIM serta pembatalan pekerjaan memiliki batas kecilnya sendiri. (#4633, #4562, #4650, #4635)
+- **Perbaikan kecil**: gerbang webhook perusahaan ditegakkan, dan rute status ekspor GDPR menolak pengguna anonim. (#4459, #5398)
+- **Dependensi yang ditambal**: image menjalankan Node 22.23.4 untuk CVE-2026-111497 (#4464), dan paket OpenTelemetry di venv AI pindah ke 1.45.2 untuk CVE-2026-126360 (#4654). tar, ws, dan minimatch diperbarui ke versi yang ditambal. (#5413)
+
+### Fitur Baru {#v2-4-0-new-features}
+
+- **Optimize SVG**: mengecilkan SVG dengan svgo dan tetap menyimpannya sebagai SVG. Compress dan Optimize for Web merasterkan SVG, jadi sebelumnya tidak ada cara untuk melakukannya. (#5076, #5299)
+- **PDF to Markdown**, untuk siapa pun yang memindahkan dokumen ke wiki, situs statis, atau pipeline LLM. (#5075)
+- **Convert Font** antara TTF, OTF, WOFF, dan WOFF2, dengan preset sekali klik seperti OTF ke TTF dan TTF ke WOFF2. (#5079, #5175)
+- **Convert Subtitles** antara SRT, WebVTT, dan ASS, plus preset SRT ke VTT dan pilihan format keluaran di Extract Subtitles. (#5073, #5171)
+- **Ubah ukuran halaman PDF**: menyesuaikan setiap halaman ke ukuran target, dibuat untuk mengubah label pengiriman Letter atau A4 menjadi label termal 4x6. (#5078)
+- **Crop PDF ke area atau margin per sisi**, sehingga Anda dapat memotong halaman hingga label di salah satu sudut. (#5144, #5307)
+- **Gabungkan file teks**: menggabungkan file teks, Markdown, CSV, dan log dalam urutan yang Anda tetapkan. (#5070)
+- **Utilitas teks**: pengodean dan pendekodean Base64, Convert Case, kalkulator rasio aspek, dan kalkulator proporsi (aturan tiga). (#4996, #5025, #5068, #5067)
+- **AVIF animasi**: mengonversi GIF atau WebP ke AVIF mempertahankan setiap bingkai, dan konversi video ke AVIF adalah fitur baru. (#5033)
+- **Gambar ke GIF atau WebP animasi**: Images to Video kini dapat membuat animasi, bukan hanya MP4. (#5062)
+- **Setiap pasangan format audio memiliki konverternya sendiri**, sehingga pencarian seperti "opus to mp3" atau "mp3 to ogg" menemukan alat. (#5066)
+- **Text Overlay membungkus teks keterangan yang panjang**, menerima posisi khusus, dan memungkinkan Anda menyeret kotak teks di atas pratinjau. (#5044, #5285, #5333)
+- **Trim Video dan Trim Audio menerima kode waktu** seperti `1:30` atau `1:02:03.5`, dan memiliki mode yang memotong dari kedua ujung sekaligus. (#4977)
+- **Hapus semua metadata dari PDF**: kolom Info, XMP pada halaman dan gambar, dan opsional lampiran tersemat. (#4998, #5224, #5318)
+- **Mode pemangkasan Smart Crop memiliki kontrol margin.** (#4971)
+- **Kisi level saat meluruskan** di alat Rotate. (#4962)
+- **Foto Sony `.hif` diterima** sebagai HEIF. (#5023)
+- **Batalkan pemasangan paket AI**, baik dalam antrean maupun sedang berjalan, dan juga pemasangan Accurate OCR. Setelah pemasangan, SnapOtter menunjukkan alat yang telah dibukanya. (#4990, #5238, #5050)
+- **Foto besar pada pembesaran CPU diperkecil agar muat** alih-alih ditolak, dan alat memperingatkan Anda sebelum menjalankan. (#5041, #5140)
+- **pdf-to-text menawarkan OCR setelahnya** ketika beberapa halaman tidak memiliki teks yang dapat dibaca. (#5169)
+- **Blok Memulai di halaman beranda** untuk instalasi baru, dan layar masuk saat pertama kali dijalankan menampilkan login default `admin` / `admin`. (#4976, #4852)
+- **API status pekerjaan**: `GET /api/v1/jobs/:jobId` mengembalikan status, kemajuan, hasil, dan kesalahan. Setiap kesalahan JSON kini membawa `code` yang stabil dan `requestId`, dan setiap respons 202 memiliki header `Location`. Referensi API diterjemahkan ke semua 21 bahasa. (#4398, #4390)
+- **Port dan kata sandi basis data tersemat**: image all-in-one dapat memindahkan port Postgres dan Redis serta membuat kata sandi per instalasi, untuk penyiapan `--network host`. (#4581)
+- **`HOST`** menetapkan alamat tempat API mendengarkan, sehingga instalasi native dapat mengikat `127.0.0.1`. (#4574)
+
+### Peningkatan {#v2-4-0-improvements}
+
+- **Alat ONNX menggunakan GPU pada instalasi native dan LXC.** Ketika cuDNN hanya berasal dari roda pip, onnxruntime kembali ke CPU tanpa memberi tahu, sehingga penghapusan latar belakang dan alat ONNX lainnya berjalan lambat dan memuat ulang modelnya pada setiap permintaan. Satu panggilan penghapusan latar belakang pada RTX 4070 turun dari 14,8 detik menjadi 0,9 detik. Jika GPU kecil kini kehabisan memori di tengah pekerjaan, setel `SNAPOTTER_GPU=0` agar alat AI tetap di CPU. (#5375, #4924, #5377, #5378, #5388)
+- **GPU NVIDIA di bawah WSL2 terdeteksi**, begitu juga kontainer yang hanya diberi GPU selain yang pertama. Karena itu, porsi instans yang melaporkan GPU dalam analitik anonim kami naik pada rilis ini. Ini perbaikan pengukuran, bukan pertumbuhan. (#4572, #4449)
+- **Alat AI berhenti menahan memori saat menganggur.** Sidecar Python dan runtime Accurate OCR sebelumnya memakai sekitar 2 GB sejak boot. Kini keduanya mulai pada permintaan AI pertama dan keluar setelah 10 menit menganggur (`AI_SIDECAR_IDLE_TIMEOUT`). (#4802, #4814)
+- **Alat wajah berjalan pada CPU x86-64 tanpa AVX.** MediaPipe dipatok ke rilis yang tidak membutuhkan AVX, dan paketnya dibangun ulang. SnapOtter kini juga dapat menolak paket lebih awal ketika CPU tidak dapat menjalankannya, alih-alih setelah unduhan beberapa GB. (#4772, #4722, #4680)
+- **Erase Object berkualitas tinggi berhenti mengarang objek.** Alat ini mengisi area bertopeng dari sekitarnya terlebih dahulu lalu menyempurnakannya pada kekuatan 0,95, sehingga air yang tenang tidak lagi menumbuhkan jet ski. Setelan `SD15_INPAINT_*`-nya kini benar-benar mencapai model. (#5374, #5000, #5388)
+- **Isian Erase Object lebih tajam** dan menyatu dengan sambungan. (#4905, #5016, #4643)
+- **Penghapusan latar belakang di GPU**: Ultra turun ke General alih-alih gagal saat kehabisan memori, dan matting HR tidak lagi melebihi VRAM GPU kecil. (#4761, #4754)
+- **Transcribe Audio dan Auto Subtitles mencoba lagi di CPU saat GPU kehabisan memori**, misalnya pada kartu yang dipakai bersama aplikasi lain, alih-alih menggagalkan pekerjaan. (#5421)
+- **Unduhan model menghormati `HF_ENDPOINT`**, untuk host yang membutuhkan cermin Hugging Face. (#4967, #5243)
+- **Konversi Office mempertahankan tata letaknya**: image menyertakan Carlito dan Caladea, pengganti yang kompatibel secara metrik untuk Calibri dan Cambria, dan mengalias Aptos ke Carlito. (#4880, #4927)
+- **Resize default ke Fit inside**, sehingga lebar dan tinggi yang tidak proporsional menghasilkan bingkai alih-alih memotong tepi. Fit inside mengisi dengan transparansi pada format yang mendukungnya. Preset tetap memotong. (#4866, #4868)
+- **Peningkatan gambar otomatis menjadi lebih baik**: menerapkan eksposur dan kontrasnya, mencerahkan subjek yang terkena cahaya belakang, mengoreksi cast warna di kedua arah, dan membiarkan foto abu-abu netral apa adanya. (#4873, #4992, #5130, #5251)
+- **TIFF multi-halaman mempertahankan setiap halaman** melalui pengubahan ukuran, pemisahan, rotasi, OCR, pemangkasan pintar, dan alat keluaran TIFF lainnya. (#4851, #4865, #4883, #4931, #5105, #5108)
+- **Audio mempertahankan kedalaman bitnya**: keluaran WAV dan alat filter audio mempertahankan sumber 24-bit pada 24 bit. (#5147, #5173)
+- **Masukan SVG dirender pada ukuran yang Anda minta**, termasuk SVG dalam pt, persentase, dan hanya viewBox, dan rendering SVG berjalan di proses terpisah dengan batas waktu. (#4949, #5086, #5212, #5286, #5349, #5350)
+- **Hapus satu file dari alat multi-file** dan urutkan ulang halaman Gambar ke PDF. Mengunduh beberapa file pustaka kini menghasilkan satu ZIP; Safari sebelumnya hanya menyimpan file terakhir. (#4876, #4891)
+- **Pengaturan > Alat menyembunyikan preset yang alat dasarnya mati**, dan alat yang dinonaktifkan tetap mati untuk presetnya. (#4630, #4638, #4465)
+- **Kesehatan admin melaporkan pekerjaan yang tertunda dan unggahan yang masih masuk**, dan instans yang menganggur berhenti bangun setiap satu atau dua detik untuk pekerjaan yang tidak melakukan apa-apa. (#4797, #4803)
+- **Kesalahan menyebutkan apa yang terjadi** untuk mesin yang hilang, dekoder yang crash, batas memori, font PDF yang tidak terbaca, terlalu banyak piksel, dan render yang terlalu besar. Kesalahan masukan alat membawa kode yang diterjemahkan antarmuka. (#4725, #4697, #4735, #4728, #4893, #4898, #5152)
+- **Halaman masuk berpindah dari nama pengguna ke kata sandi**, dan kata sandi yang dibuat lebih mudah digunakan dan disimpan. (#5389, #5088)
+
+### Perbaikan Bug {#v2-4-0-bug-fixes}
+
+- **Stabilize Video crash atau menulis bingkai yang rusak**, paling sering pada masukan WebM, karena bug buffer di libvidstab. Bingkai kini disalin sebelum mencapainya. (#4717, #4371)
+- **Beberapa file audio gagal ditranskripsikan** dengan kesalahan dekoder. Unggahan kini dikonversi terlebih dahulu ke WAV 16 kHz. Ketika tidak ada ucapan atau teks yang ditemukan, Transcribe Audio, Auto Subtitles, dan OCR menyebutkannya alih-alih mengembalikan file kosong. (#5106, #5132)
+- **Auto Subtitles pada video tanpa jalur audio gagal seperti kesalahan server.** Kini menjawab 400 dan menyebutkan bahwa video tidak memiliki audio. (#5422)
+- **Accurate PDF OCR kehabisan waktu pada dokumen panjang.** Tenggatnya kini menyesuaikan jumlah halaman. (#4674, #4730)
+- **SVG transparan berubah menjadi JPEG yang sepenuhnya hitam.** (#4844)
+- **File TGA didekode terbalik**, dan pratinjau yang diputar EXIF tampil menyamping. (#4862, #5163)
+- **Compress Video memperbesar sumber kecil** ke resolusi target. (#4520)
+- **Mode cepat Trim Video mengembalikan klip lebih panjang dari rentang yang diminta**, dan jendela di bawah 0,1 detik kini ditolak dengan pesan yang jelas. (#5032, #5229)
+- **Tanda air yang lebih tinggi dari gambar dasar gagal.** (#4858, #5021)
+- **csv-excel dapat menghabiskan memori** pada CSV atau XLSX besar. Kedua arah kini menggunakan streaming. (#4848, #4860, #4897)
+- **json-xml menulis XML tidak valid** untuk array tingkat atas dan kunci yang bukan nama XML yang valid, dan XML yang cacat dikonversi menjadi keluaran sebagian. (#4864, #4993, #4928)
+- **Penghapusan mata merah dan pengurangan noise mengabaikan format keluaran.** (#4933, #4881, #4845)
+- **Collage diam-diam membuang gambar berlebih.** Kini menolak jika terlalu sedikit dan memperingatkan tentang kelebihan. (#4918)
+- **Bulk Rename menerima file yang bukan gambar.** (#4925)
+- **PDF pindaian di pdf-to-word** menghasilkan dokumen kosong. Kini ditolak dengan tawaran OCR, dan PDF dengan font tidak terbaca tidak lagi dianggap pindaian. (#4875, #5151, #5002)
+- **Batch di atas 2 GiB gagal membaca masukannya.** (#4682)
+- **Alat PDF tidak berfungsi di browser lama.** (#4686)
+- **Pipeline menerima langkah yang tidak dapat membaca keluaran langkah sebelumnya**, dan kemajuan melonjak dari 0 ke 100. (#4958, #4944, #4544)
+- **Pintasan editor tidak melakukan apa pun di desktop jarak jauh** dan alat lain yang mengirim tombol tanpa kode tombol fisik. (#4915)
+- **Pembuat barcode gagal saat autentikasi aktif.** (#5116)
+- **File subtitle UTF-16 ditolak** sebagai tidak valid. (#5091)
+- **Variabel numerik kosong seperti `PORT=` berarti 0**, yang mengikat port acak atau mencabut batas. Kosong kini berarti tidak disetel. (#4588)
+- **`LOGIN_ATTEMPT_LIMIT=0` dan `API_KEYS_RATE_LIMIT_PER_MIN=0` memblokir setiap permintaan**, dan `LIBREOFFICE_TIMEOUT_S=0` berarti 120 detik. Ketiganya kini memperlakukan 0 sebagai tanpa batas. (#5226)
+- **Image menolak unggahan ketika ruang kerja melewati 10 GB.** Image yang diterbitkan kini hadir tanpa batas ruang kerja, seperti batas lainnya. (#4867)
+- **Pesan waktu tunggu untuk alat non-AI berbicara tentang GPU dan unduhan model.** (#4538)
+- **Pemeriksaan kesehatan Docker mengabaikan `PORT`**, sehingga kontainer pada port lain dilaporkan tidak sehat. (#4533)
+- **Postgres melalui soket Unix** tidak pernah melewati tunggu mulai. (#4973, #5198)
+- **Alat wajah gagal pada sistem file root hanya-baca.** (#4711)
+- **Menghapus peran memindahkan anggotanya ke peran pengguna tanpa memberi tahu.** Respons dan log audit kini mencantumkan siapa yang dipindahkan. (#5005)
+
+### Catatan Peningkatan {#v2-4-0-upgrade-notes}
+
+Migrasi berjalan sendiri saat mulai. Ada dua yang baru:
+
+- **0013 meng-hash ulang token sesi** di tempat, jadi tidak ada yang dikeluarkan. Jika setelahnya Anda kembali ke 2.3.0, semua orang harus masuk lagi.
+- **0014 mempertahankan aturan kata sandi Anda.** Instalasi baru menerima kata sandi tidak kosong apa pun sampai admin mengaktifkan aturan di Pengaturan > Keamanan. Instalasi yang sudah memiliki pengguna mempertahankan default lama (8 karakter, huruf besar, huruf kecil, angka), dan aturan yang disimpan admin tidak disentuh. (#5089)
+
+Perubahan lain:
+
+- **Analitik penggunaan anonim tetap aktif secara default**, tanpa prompt saat pertama dijalankan. Admin dapat mematikannya untuk seluruh instans di Pengaturan > Sistem > Privasi, dan itu menghentikan semua yang dikirim ke PostHog dan Sentry. Saat aktif, SnapOtter mengirim alat dan pipeline mana yang berjalan, berapa lama, apakah berhasil, kode kesalahan dan jumlah file, plus id anonim instans, versi, arsitektur CPU, OS, jenis instalasi, dan apakah memiliki GPU. SnapOtter tidak pernah mengirim file Anda, nama atau jalurnya, isinya, teks OCR atau yang diekstrak, metadata gambar, atau identitas akun. Untuk memulai instans baru dengan analitik mati, setel `SNAPOTTER_ANALYTICS_DEFAULT=off` sebelum boot pertamanya. Jika server tidak dapat membaca setelan saat boot, kini menganggap analitik mati. Detailnya ada di [panduan telemetri](https://docs.snapotter.com/guide/telemetry). (#5386, #4574)
+- **`HOST` harus berupa alamat IP.** tcsh menyetel `HOST` ke nama mesin, sehingga instalasi native yang dimulai dari tcsh berhenti saat boot dengan pesan. Hapus setelannya, atau setel `0.0.0.0` atau `127.0.0.1`.
+- **`PUID` dan `PGID` menghentikan kontainer jika tidak dapat diterapkan**, misalnya pada root hanya-baca, alih-alih diam-diam menyerahkan `/data` ke uid 999. (#4894)
+- **Lebih banyak rute alat berjalan di antrean pekerjaan.** html-to-image, langkah pembuatan foto paspor, dan vectorize tetap menjawab 200 ketika selesai dalam jendela sinkron, dan 202 dengan id pekerjaan ketika tidak. Content-aware resize kini selalu menjawab 202. Bingkai kemajuan akhirnya membawa kolom yang sama dengan isi 200 lama, dan masukan yang tidak dapat diterimanya (di atas 25 MP, atau pembesaran lebih dari 2x) gagal pada aliran dengan 400 alih-alih 422. Skrip yang hanya menangani 200 harus mengikuti pekerjaan. Halaman alat [content-aware resize](https://docs.snapotter.com/tools/image/content-aware-resize), [vectorize](https://docs.snapotter.com/tools/image/vectorize), [foto paspor](https://docs.snapotter.com/tools/image/passport-photo), dan [HTML to image](https://docs.snapotter.com/tools/image/html-to-image) menunjukkan responsnya. (#5035, #5118, #5019, #5060)
+- **Jalur API `compress-image-to-{20,50,100,200,500}kb` sudah usang.** Masih berfungsi. Gunakan `compress` dengan `{"mode":"targetSize","targetSizeKb":N}`. (#4475)
+- **Variabel opsional baru**: `HOST`, `SNAPOTTER_ANALYTICS_DEFAULT`, `AI_SIDECAR_IDLE_TIMEOUT` (600, `0` membuat sidecar tetap berjalan), `EMBEDDED_PG_PORT`, `EMBEDDED_REDIS_PORT`, `EMBEDDED_DB_PASSWORDS`, `MAX_SETTINGS_PAYLOAD_KB` (64), `MAX_SUBTITLE_SIZE_MB` (1), dan `MAX_METADATA_TAG_LENGTH` (10000). `SNAPOTTER_GPU` dan setelan `SD15_INPAINT_*` kini didokumentasikan di [panduan konfigurasi](https://docs.snapotter.com/guide/configuration).
+
+### Ucapan Terima Kasih {#v2-4-0-acknowledgements}
+
+Sebagian besar alat baru dalam rilis ini dimulai sebagai permintaan dari seseorang yang menggunakan SnapOtter.
+
+Kode dan kontribusi:
+
+- **@theeaashish** ❤️: Membuat pintasan editor berfungsi di desktop jarak jauh dan alat lain yang mengirim tombol tanpa kode tombol fisik, dan membuat Resize mengisi dengan transparansi pada format yang mendukungnya. (#4915, #4868, #5289)
+- **@mayuriphad** ❤️: Membuat alat subtitle menerima file UTF-16, dan memberi json-xml 400 yang jelas untuk nilai `#text` non-skalar. (#5091, #5090)
+- **@SuranaSanyam** ❤️: Menulis ulang pesan umpan balik offline dalam semua 21 bahasa agar tidak lagi bergantung pada setelan analitik, dan memperketat harness pengujian tanpa autentikasi. (#4584, #4780, #4455, #4278)
+- **@RClaudiuM** ❤️: Membuat variabel numerik kosong seperti `PORT=` kembali ke default alih-alih menjadi 0. (#4588, #4499)
+- **@CloudCorpRecords** ❤️: Menghentikan pesan waktu tunggu pekerjaan non-AI membahas GPU dan unduhan model, dan menyebutkan setelan yang berlaku. (#4538)
+- **@dltsum** ❤️: Membuat rute SCIM dan pembatalan pekerjaan memeriksa autentikasi sebelum membaca isi permintaan. (#4635)
+- **@hetbhalani** ❤️: Memperbaiki pembuat barcode yang kehilangan header autentikasinya. (#5116)
+- **@OpenLucasKaka** ❤️: Menyelaraskan kembali 20 panduan telemetri terjemahan dengan halaman bahasa Inggris. (#4636)
+- **zgy** ❤️: Membuat pemeriksaan kesehatan Docker dan contoh Compose mengikuti `PORT`. (#4533)
+- **@mvanhorn** ❤️: Mengganti nama skrip e2e gambar eksternal agar tidak tertukar dengan jalur pengujian Docker. (#4281)
+- **@albanobattistella** ❤️: Perbaikan terjemahan bahasa Italia. (#5250)
+
+Laporan bug:
+
+- **@mahfuz-rahman007** ❤️: Menandai bahwa image menyertakan Node 22.23.1, yang terdampak CVE-2026-111497, yang berujung pada peningkatan ke Node 22.23.4. (#4254, #4464)
+
+Permintaan fitur dan masukan:
+
+- **@gravelfreeman** ❤️: Meminta kalkulator rasio aspek, Convert Case, kalkulator proporsi, dan Base64, agar tidak perlu lagi menempelkan teks ke situs pihak ketiga. Keempatnya telah dirilis. (#762, #763, #764, #880)
+- **@pxlnic** ❤️: Meminta Text Overlay membungkus teks panjang dan membiarkan kotaknya bergerak bebas, yang menjadi pembungkusan keterangan dan kotak teks yang dapat diseret. (#749, #5044, #5285)
+- **@Morethanevil** ❤️: Meminta koneksi soket Unix ke Postgres, yang kini berfungsi melewati tunggu mulai. (#460, #4973)
+- **@OpenLucasKaka** ❤️: Menemukan bahwa penjaga rahasia repositori menandai referensi lingkungan yang berakhiran koma atau titik koma. Perbaikannya masuk melalui PR pemelihara. (#4591, #4596)
+
+Terima kasih juga kepada semua yang meminta sesuatu melalui umpan balik dalam aplikasi dan yang namanya tidak kami ketahui: PDF to Markdown (#1096), konverter audio (#1099), penggabungan file teks (#1101), kode waktu di Trim Video (#728), kisi pelurusan (#732), dukungan Sony `.hif` (#4825), gambar ke GIF (#4826), AVIF animasi (#4827), Convert Subtitles (#4828), Optimize SVG (#4829), Convert Font (#4830), label pengiriman 4x6 (#4831), dan penghapusan metadata PDF (#4837).
+
+[Diff lengkap di GitHub](https://github.com/snapotter-hq/SnapOtter/compare/v2.3.0...v2.4.0)
+
+---
 
 ## v2.3.0 {#v2-3-0}
 

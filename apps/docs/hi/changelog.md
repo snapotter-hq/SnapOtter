@@ -1,12 +1,167 @@
 ---
 description: "SnapOtter के रिलीज़ नोट्स और संस्करण इतिहास। देखें कि हर रिलीज़ में क्या नया, बेहतर और ठीक किया गया है।"
-i18n_source_hash: 952098c65251
+i18n_source_hash: 7ca2b30b8d8b
 i18n_provenance: machine
-i18n_output_hash: 9ae2cc8f90fa
+i18n_output_hash: 5ab9d59396e4
 i18n_hash_version: 2
 ---
 
 # चेंजलॉग {#changelog}
+
+## v2.4.0 {#v2-4-0}
+
+अगर आपका instance एक से ज़्यादा लोग इस्तेमाल करते हैं तो अपग्रेड करें। 2.4.0 एक उच्च-गंभीरता advisory बंद करता है: batch, pipeline और PDF-to-image परिणाम कोई भी व्यक्ति डाउनलोड कर सकता था जिसके पास job id हो।
+
+ज़्यादातर नए टूल आपके feedback से आए हैं: Optimize SVG, PDF to Markdown, Convert Font, Convert Subtitles, 4x6 शिपिंग लेबल के लिए PDF पेज साइज़ बदलना, टेक्स्ट फ़ाइलें मर्ज करना, Base64, Convert Case, और aspect-ratio व proportion कैल्कुलेटर। AVIF में बदलने पर अब animation बनी रहती है, और video-to-AVIF नया है। Crop PDF किसी पेज को एक region तक काट सकता है।
+
+GPU होस्ट तेज़ हुए हैं। जो native और LXC install सिर्फ़ pip से cuDNN रखते थे, वे ONNX मॉडल चुपचाप CPU पर चला रहे थे, और यह ठीक हो गया है। WSL2 के तहत NVIDIA GPU पहचाने जाते हैं। AI sidecar अब पहले उपयोग पर शुरू होता है और idle होने पर बंद हो जाता है, जिससे शांत सर्वर पर लगभग 2 GB RAM वापस मिलती है।
+
+नए install अब password complexity नियम नहीं थोपते। मौजूदा install अपने नियम रखते हैं।
+
+> [!IMPORTANT]
+> GHSA-jh4x-x7c5-v6vh 2.3.0 और पहले के संस्करणों को प्रभावित करता है। अगर दूसरे लोग आपका instance इस्तेमाल करते हैं, या यह आपके नेटवर्क के बाहर से पहुँच योग्य है, तो अपग्रेड करें।
+
+### सुरक्षा {#v2-4-0-security}
+
+- **Batch, pipeline और PDF-to-image परिणाम client के चुने हुए job id के तहत डाउनलोड हो सकते थे (GHSA-jh4x-x7c5-v6vh, उच्च)।** ये रूट browser के भेजे `clientJobId` को storage key के रूप में इस्तेमाल करते थे, और download रूट में login ज़रूरी नहीं है, इसलिए जो भी किसी दूसरे उपयोगकर्ता का batch id अनुमान लगाता या पा लेता, वह उसके परिणाम ला सकता था। अब server खुद id चुनता है, और download रूट आंतरिक payload फ़ाइलों को मना करता है। प्रभावित: 2.3.0 और पहले। (#4476)
+- **Session tokens SHA-256 hash के रूप में संग्रहीत होते हैं।** sessions तालिका पहले raw token रखती थी, इसलिए जो भी डेटाबेस, dump या volume snapshot पढ़ सकता था, वह हर सक्रिय session दोबारा इस्तेमाल कर सकता था। अपग्रेड के दौरान मौजूदा sessions फिर से hash होते हैं, इसलिए किसी को साइन आउट नहीं किया जाता। (#4986)
+- **डेटाबेस क्वेरी पैरामीटर अब Sentry तक नहीं पहुँचते (गोपनीयता सुधार)।** 2.3.0 पर, असफल डेटाबेस क्वेरी अपने पैरामीटर crash report के शीर्षक में डाल सकती थी, जिनमें session ids भी शामिल थे जो bearer credentials की तरह काम करते हैं। crash report अब केवल SQL टेक्स्ट रखते हैं, और डेटाबेस कनेक्शन का टूटना bug नहीं बल्कि outage के रूप में रिपोर्ट होता है। (#4676)
+- **अनुरोधों का प्रमाणीकरण उनके body पढ़ने से पहले होता है।** अनाम अनुरोध parsing से पहले अस्वीकार होते हैं, login और MFA body 16 KiB तक सीमित हैं, और SCIM व job-cancel body की अपनी छोटी सीमाएँ हैं। (#4633, #4562, #4650, #4635)
+- **छोटे सुधार**: enterprise webhooks gate लागू होता है, और GDPR export status रूट अनाम उपयोगकर्ता को मना करता है। (#4459, #5398)
+- **पैच की गई निर्भरताएँ**: image CVE-2026-111497 के लिए Node 22.23.4 चलाती है (#4464), और AI venv में OpenTelemetry पैकेज CVE-2026-126360 के लिए 1.45.2 पर जाते हैं (#4654)। tar, ws और minimatch को पैच किए गए संस्करणों पर अपडेट किया गया। (#5413)
+
+### नई सुविधाएँ {#v2-4-0-new-features}
+
+- **Optimize SVG**: svgo से SVG को छोटा करता है और उसे SVG ही रखता है। Compress और Optimize for Web SVG को rasterize करते हैं, इसलिए पहले ऐसा करने का कोई तरीका नहीं था। (#5076, #5299)
+- **PDF to Markdown**, उन लोगों के लिए जो दस्तावेज़ों को wiki, स्टैटिक साइट या LLM pipeline में ले जाते हैं। (#5075)
+- **Convert Font** TTF, OTF, WOFF और WOFF2 के बीच, OTF से TTF और TTF से WOFF2 जैसे एक-क्लिक presets के साथ। (#5079, #5175)
+- **Convert Subtitles** SRT, WebVTT और ASS के बीच, साथ ही SRT-to-VTT style presets और Extract Subtitles पर output format का चुनाव। (#5073, #5171)
+- **PDF पेज साइज़ बदलें**: हर पेज को target size में फ़िट करता है, Letter या A4 शिपिंग लेबल को 4x6 thermal label में बदलने के लिए बनाया गया। (#5078)
+- **Crop PDF को किसी region या प्रति-तरफ़ margins तक**, ताकि आप किसी पेज को एक कोने के लेबल तक काट सकें। (#5144, #5307)
+- **टेक्स्ट फ़ाइलें मर्ज करें**: text, Markdown, CSV और log फ़ाइलों को आपके तय क्रम में जोड़ता है। (#5070)
+- **टेक्स्ट यूटिलिटी**: Base64 encode और decode, Convert Case, aspect-ratio कैल्कुलेटर और proportion (rule of three) कैल्कुलेटर। (#4996, #5025, #5068, #5067)
+- **Animated AVIF**: GIF या WebP को AVIF में बदलने पर हर frame बना रहता है, और video-to-AVIF नया है। (#5033)
+- **इमेज से animated GIF या WebP**: Images to Video अब सिर्फ़ MP4 नहीं बल्कि animation भी बना सकता है। (#5062)
+- **हर audio format जोड़ी का अपना converter है**, इसलिए "opus to mp3" या "mp3 to ogg" जैसी खोजें एक टूल ढूँढ लेती हैं। (#5066)
+- **Text Overlay लंबे captions को wrap करता है**, custom position लेता है, और preview पर text box खींचने देता है। (#5044, #5285, #5333)
+- **Trim Video और Trim Audio timecodes स्वीकार करते हैं** जैसे `1:30` या `1:02:03.5`, और उनमें एक mode है जो दोनों सिरों से एक साथ काटता है। (#4977)
+- **PDF से सारा metadata हटाएँ**: Info फ़ील्ड, पेजों और इमेजों पर XMP, और वैकल्पिक रूप से embedded attachments। (#4998, #5224, #5318)
+- **Smart Crop के trim mode में margin नियंत्रण है।** (#4971)
+- **Rotate टूल में सीधा करते समय level grid।** (#4962)
+- **Sony `.hif` फ़ोटो HEIF के रूप में स्वीकार होती हैं।** (#5023)
+- **AI bundle install रद्द करें**, queue में हो या चल रहा हो, और Accurate OCR install भी। install के बाद SnapOtter उन टूल की ओर इशारा करता है जिन्हें उसने अनलॉक किया। (#4990, #5238, #5050)
+- **CPU upscale पर बड़ी फ़ोटो फ़िट होने के लिए घटाई जाती हैं** बजाय मना किए जाने के, और टूल चलाने से पहले चेतावनी देता है। (#5041, #5140)
+- **pdf-to-text बाद में OCR प्रस्तावित करता है** जब कुछ पेजों में पढ़ने योग्य टेक्स्ट नहीं था। (#5169)
+- **होम पेज पर नए install के लिए Getting Started ब्लॉक**, और पहली बार चलाने पर sign-in स्क्रीन डिफ़ॉल्ट `admin` / `admin` login दिखाती है। (#4976, #4852)
+- **Job status API**: `GET /api/v1/jobs/:jobId` status, progress, result और error लौटाता है। हर JSON error अब एक स्थिर `code` और `requestId` रखता है, और हर 202 response में `Location` header है। API reference सभी 21 भाषाओं में अनुवादित है। (#4398, #4390)
+- **एम्बेडेड डेटाबेस पोर्ट और पासवर्ड**: all-in-one image अपने Postgres और Redis पोर्ट बदल सकती है और प्रति-install पासवर्ड बना सकती है, `--network host` सेटअप के लिए। (#4581)
+- **`HOST`** वह पता तय करता है जिस पर API सुनता है, ताकि native install `127.0.0.1` पर bind कर सके। (#4574)
+
+### सुधार {#v2-4-0-improvements}
+
+- **ONNX टूल native और LXC install पर GPU इस्तेमाल करते हैं।** जब cuDNN सिर्फ़ pip wheels से आता था, onnxruntime बिना बताए CPU पर लौट जाता था, इसलिए background removal और बाकी ONNX टूल धीमे चलते थे और हर अनुरोध पर अपना मॉडल दोबारा लोड करते थे। RTX 4070 पर एक background-removal कॉल 14.8 s से 0.9 s हो गई। अगर छोटी GPU अब किसी job के बीच में memory खत्म कर दे, तो AI टूल को CPU पर रखने के लिए `SNAPOTTER_GPU=0` सेट करें। (#5375, #4924, #5377, #5378, #5388)
+- **WSL2 के तहत NVIDIA GPUs पहचाने जाते हैं**, और वे containers भी जिन्हें पहली के अलावा सिर्फ़ एक GPU दी गई हो। इस कारण हमारे anonymous analytics में GPU रिपोर्ट करने वाले instances का हिस्सा इस रिलीज़ के साथ बढ़ता है। यह माप का सुधार है, वृद्धि नहीं। (#4572, #4449)
+- **AI टूल idle रहते हुए memory नहीं रोकते।** Python sidecar और Accurate OCR runtime boot से लगभग 2 GB रोकते थे। अब वे पहले AI अनुरोध पर शुरू होते हैं और 10 मिनट idle रहने के बाद बंद हो जाते हैं (`AI_SIDECAR_IDLE_TIMEOUT`)। (#4802, #4814)
+- **Face टूल AVX के बिना x86-64 CPUs पर चलते हैं।** MediaPipe एक ऐसे release पर pinned है जिसे AVX की ज़रूरत नहीं, और bundles दोबारा बनाए गए। SnapOtter अब किसी bundle को पहले से मना भी कर सकता है जब CPU उसे नहीं चला सकता, कई-GB डाउनलोड के बाद के बजाय। (#4772, #4722, #4680)
+- **उच्च-गुणवत्ता Erase Object वस्तुएँ गढ़ना बंद करता है।** यह masked क्षेत्र को पहले उसके आसपास से भरता है और फिर 0.95 की strength पर परिष्कृत करता है, इसलिए साफ़ पानी में अब jet ski नहीं उगता। इसकी `SD15_INPAINT_*` सेटिंग्स अब वास्तव में मॉडल तक पहुँचती हैं। (#5374, #5000, #5388)
+- **Erase Object के fills ज़्यादा तीखे हैं** और seam में घुल जाते हैं। (#4905, #5016, #4643)
+- **GPU पर background removal**: memory खत्म होने पर Ultra असफल होने के बजाय General पर उतर जाता है, और HR matting अब छोटी GPU के VRAM से आगे नहीं जाता। (#4761, #4754)
+- **Transcribe Audio और Auto Subtitles GPU की memory खत्म होने पर CPU पर दोबारा कोशिश करते हैं**, जैसे किसी दूसरे ऐप के साथ साझा कार्ड पर, job को असफल करने के बजाय। (#5421)
+- **मॉडल डाउनलोड `HF_ENDPOINT` का सम्मान करते हैं**, उन होस्ट के लिए जिन्हें Hugging Face mirror चाहिए। (#4967, #5243)
+- **Office रूपांतरण अपना layout बनाए रखते हैं**: image में Carlito और Caladea हैं, जो Calibri और Cambria के metric-compatible विकल्प हैं, और Aptos को Carlito से alias करती है। (#4880, #4927)
+- **Resize डिफ़ॉल्ट रूप से Fit inside इस्तेमाल करता है**, इसलिए ग़लत अनुपात की width और height किनारे काटने के बजाय bars बनाती हैं। Fit inside उन formats पर transparency से भरता है जो इसे सपोर्ट करते हैं। Presets अब भी crop करते हैं। (#4866, #4868)
+- **Auto image enhancement बेहतर हुआ**: यह अपना exposure और contrast लगाता है, backlit subjects को उठाता है, दोनों दिशाओं में colour casts ठीक करता है, और neutral grey फ़ोटो को छेड़ता नहीं। (#4873, #4992, #5130, #5251)
+- **Multi-page TIFF हर पेज रखते हैं** resize, split, rotate, OCR, smart crop और बाकी TIFF-out टूल के दौरान। (#4851, #4865, #4883, #4931, #5105, #5108)
+- **Audio अपनी bit depth रखता है**: WAV output और audio filter टूल 24-bit स्रोतों को 24 bit पर रखते हैं। (#5147, #5173)
+- **SVG input उसी साइज़ पर render होता है जो आप माँगते हैं**, जिसमें pt, percentage और केवल viewBox वाले SVG शामिल हैं, और SVG rendering एक अलग process में time limit के साथ चलता है। (#4949, #5086, #5212, #5286, #5349, #5350)
+- **Multi-file टूल से एक फ़ाइल हटाएँ** और Image to PDF के पेजों का क्रम बदलें। Library से कई फ़ाइलें डाउनलोड करने पर अब एक ZIP मिलता है; Safari पहले सिर्फ़ आखिरी फ़ाइल सेव करता था। (#4876, #4891)
+- **Settings > Tools उन presets को छिपाता है जिनका base tool बंद है**, और बंद टूल अपने presets के लिए भी बंद रहते हैं। (#4630, #4638, #4465)
+- **Admin health देर से चल रहे jobs और अब भी आ रहे uploads की रिपोर्ट करता है**, और idle instances हर एक-दो सेकंड में ऐसे jobs के लिए जागना बंद कर देते हैं जो कुछ नहीं करते। (#4797, #4803)
+- **Errors बताते हैं क्या हुआ** missing engines, crashed decoders, memory caps, unreadable PDF fonts, बहुत ज़्यादा pixels और बड़े renders के लिए। Tool input errors एक code रखते हैं जिसे interface अनुवादित करता है। (#4725, #4697, #4735, #4728, #4893, #4898, #5152)
+- **Login पेज username से password पर tab करता है**, और बने हुए passwords इस्तेमाल और सहेजने में आसान हैं। (#5389, #5088)
+
+### बग फ़िक्स {#v2-4-0-bug-fixes}
+
+- **Stabilize Video crash होता था या खराब frames लिखता था**, सबसे अधिक WebM input पर, libvidstab में buffer bug के कारण। Frames अब उस तक पहुँचने से पहले copy होते हैं। (#4717, #4371)
+- **कुछ audio फ़ाइलें decoder error के साथ transcribe नहीं होती थीं।** Uploads अब पहले 16 kHz WAV में बदले जाते हैं। जब बोली या खोजने के लिए टेक्स्ट न हो, Transcribe Audio, Auto Subtitles और OCR खाली फ़ाइल देने के बजाय यह बता देते हैं। (#5106, #5132)
+- **बिना audio track वाले वीडियो पर Auto Subtitles server error की तरह असफल होता था।** अब यह 400 लौटाता है और बताता है कि वीडियो में audio नहीं है। (#5422)
+- **Accurate PDF OCR लंबे दस्तावेज़ों पर timeout हो जाता था।** इसकी deadline अब पेजों की संख्या के साथ बढ़ती है। (#4674, #4730)
+- **पारदर्शी SVG पूरी तरह काले JPEG बन जाते थे।** (#4844)
+- **TGA फ़ाइलें उलटी decode होती थीं**, और EXIF-rotated previews बगल में दिखती थीं। (#4862, #5163)
+- **Compress Video छोटे स्रोतों को target resolution तक upscale करता था।** (#4520)
+- **Trim Video का fast mode माँगी गई range से लंबे clips लौटाता था**, और 0.1 s से छोटी windows अब साफ़ संदेश के साथ मना की जाती हैं। (#5032, #5229)
+- **Base image से ऊँचे watermarks असफल होते थे।** (#4858, #5021)
+- **csv-excel बड़े CSV या XLSX पर memory खत्म कर सकता था।** दोनों दिशाएँ अब stream करती हैं। (#4848, #4860, #4897)
+- **json-xml top-level arrays और ऐसी keys के लिए अमान्य XML लिखता था जो मान्य XML नाम नहीं हैं**, और खराब XML आंशिक output में बदल जाता था। (#4864, #4993, #4928)
+- **Red-eye removal और noise removal output format को नज़रअंदाज़ करते थे।** (#4933, #4881, #4845)
+- **Collage अतिरिक्त इमेज चुपचाप छोड़ देता था।** अब यह कम होने पर मना करता है और अतिरिक्त पर चेतावनी देता है। (#4918)
+- **Bulk Rename ग़ैर-इमेज फ़ाइलें स्वीकार करता था।** (#4925)
+- **pdf-to-word में स्कैन किए PDF** खाली दस्तावेज़ बनाते थे। अब उन्हें OCR के प्रस्ताव के साथ मना किया जाता है, और अपठनीय फ़ॉन्ट वाले PDF अब स्कैन नहीं समझे जाते। (#4875, #5151, #5002)
+- **2 GiB से बड़े batches अपने inputs नहीं पढ़ पाते थे।** (#4682)
+- **PDF टूल पुराने browsers पर काम नहीं करते थे।** (#4686)
+- **Pipelines ऐसे steps स्वीकार करते थे जो पिछले step का output नहीं पढ़ सकते थे**, और progress 0 से 100 पर कूद जाता था। (#4958, #4944, #4544)
+- **Editor shortcuts remote desktop पर कुछ नहीं करते थे** और उन दूसरे टूल में भी जो बिना physical key code के keys भेजते हैं। (#4915)
+- **Barcode generator authentication चालू होने पर असफल होता था।** (#5116)
+- **UTF-16 subtitle फ़ाइलें अमान्य के रूप में मना की जाती थीं।** (#5091)
+- **`PORT=` जैसा खाली numeric variable 0 माना जाता था**, जो random port बाँधता या limit हटा देता। खाली अब unset माना जाता है। (#4588)
+- **`LOGIN_ATTEMPT_LIMIT=0` और `API_KEYS_RATE_LIMIT_PER_MIN=0` हर अनुरोध ब्लॉक करते थे**, और `LIBREOFFICE_TIMEOUT_S=0` का मतलब 120 सेकंड था। तीनों अब 0 को कोई सीमा नहीं मानते। (#5226)
+- **Workspace 10 GB से आगे जाने पर image uploads मना कर देती थी।** प्रकाशित image अब अपनी दूसरी सीमाओं की तरह बिना workspace cap के आती है। (#4867)
+- **ग़ैर-AI टूल के timeout संदेश GPUs और model downloads की बात करते थे।** (#4538)
+- **Docker health check `PORT` को नज़रअंदाज़ करता था**, इसलिए दूसरे port पर container अस्वस्थ रिपोर्ट होता था। (#4533)
+- **Unix socket पर Postgres** startup wait से कभी आगे नहीं बढ़ता था। (#4973, #5198)
+- **Read-only root filesystem पर face टूल असफल होते थे।** (#4711)
+- **Role हटाने पर उसके सदस्य चुपचाप user role में चले जाते थे।** Response और audit log अब बताते हैं किसे हटाया गया। (#5005)
+
+### अपग्रेड नोट्स {#v2-4-0-upgrade-notes}
+
+Migrations startup पर खुद चलते हैं। दो नए हैं:
+
+- **0013 session tokens को जगह पर फिर से hash करता है**, इसलिए किसी को साइन आउट नहीं किया जाता। अगर बाद में 2.3.0 पर वापस जाएँ, तो सभी को फिर से साइन इन करना होगा।
+- **0014 आपके password नियम रखता है।** नए install कोई भी खाली न हो पासवर्ड स्वीकार करते हैं जब तक admin Settings > Security में नियम चालू न करे। जिन install में पहले से users हैं वे पुराने defaults (8 अक्षर, बड़ा, छोटा, अंक) रखते हैं, और admin के सहेजे नियम वैसे ही रहते हैं। (#5089)
+
+दूसरे बदलाव:
+
+- **Anonymous usage analytics डिफ़ॉल्ट रूप से चालू रहते हैं**, पहली बार चलाने पर कोई prompt नहीं। Admin इन्हें पूरे instance के लिए Settings > System > Privacy में बंद कर सकता है, और इससे PostHog और Sentry को जाने वाली हर चीज़ रुक जाती है। चालू रहने पर SnapOtter भेजता है कि कौन से टूल और pipelines चले, कितना समय लिया, सफल रहे या नहीं, error codes और file counts, साथ ही instance की anonymous id, version, CPU architecture, OS, install type और GPU है या नहीं। यह कभी आपकी फ़ाइलें, उनके नाम या paths, उनकी सामग्री, OCR या निकाला गया टेक्स्ट, image metadata या account identity नहीं भेजता। Analytics बंद रखते हुए नया instance शुरू करने के लिए पहले boot से पहले `SNAPOTTER_ANALYTICS_DEFAULT=off` सेट करें। अगर server boot पर सेटिंग नहीं पढ़ सकता, तो अब analytics बंद माने जाते हैं। विवरण [telemetry guide](https://docs.snapotter.com/guide/telemetry) में है। (#5386, #4574)
+- **`HOST` एक IP address होना चाहिए।** tcsh `HOST` को machine name पर सेट करता है, इसलिए tcsh से शुरू किया native install boot पर संदेश के साथ रुक जाता है। इसे unset करें, या `0.0.0.0` या `127.0.0.1` सेट करें।
+- **`PUID` और `PGID` लागू न हो पाने पर container रोक देते हैं**, जैसे read-only root पर, `/data` को चुपचाप uid 999 को देने के बजाय। (#4894)
+- **ज़्यादा tool routes job queue पर चलते हैं।** html-to-image, passport photo generate step और vectorize sync window में पूरा होने पर अब भी 200 लौटाते हैं, और न होने पर job id के साथ 202। Content-aware resize अब हमेशा 202 लौटाता है। इसका पूरा progress frame वही fields रखता है जो पुराने 200 body में थे, और ऐसा input जो यह नहीं ले सकता (25 MP से ऊपर, या 2x से ज़्यादा बड़ा करना) stream पर 422 के बजाय 400 के साथ असफल होता है। सिर्फ़ 200 संभालने वाले scripts को job का पीछा करना चाहिए। [content-aware resize](https://docs.snapotter.com/tools/image/content-aware-resize), [vectorize](https://docs.snapotter.com/tools/image/vectorize), [passport photo](https://docs.snapotter.com/tools/image/passport-photo) और [HTML to image](https://docs.snapotter.com/tools/image/html-to-image) के tool पेज responses दिखाते हैं। (#5035, #5118, #5019, #5060)
+- **`compress-image-to-{20,50,100,200,500}kb` API paths अप्रचलित हैं।** वे अब भी काम करते हैं। `compress` को `{"mode":"targetSize","targetSizeKb":N}` के साथ इस्तेमाल करें। (#4475)
+- **नए वैकल्पिक variables**: `HOST`, `SNAPOTTER_ANALYTICS_DEFAULT`, `AI_SIDECAR_IDLE_TIMEOUT` (600, `0` sidecar को चलाता रखता है), `EMBEDDED_PG_PORT`, `EMBEDDED_REDIS_PORT`, `EMBEDDED_DB_PASSWORDS`, `MAX_SETTINGS_PAYLOAD_KB` (64), `MAX_SUBTITLE_SIZE_MB` (1) और `MAX_METADATA_TAG_LENGTH` (10000)। `SNAPOTTER_GPU` और `SD15_INPAINT_*` सेटिंग्स अब [configuration guide](https://docs.snapotter.com/guide/configuration) में दर्ज हैं।
+
+### आभार {#v2-4-0-acknowledgements}
+
+इस रिलीज़ के ज़्यादातर नए टूल SnapOtter इस्तेमाल करने वाले किसी व्यक्ति के अनुरोध से शुरू हुए।
+
+कोड और योगदान:
+
+- **@theeaashish** ❤️: Editor shortcuts को remote desktop और उन दूसरे टूल पर काम कराया जो बिना physical key code के keys भेजते हैं, और Resize को सपोर्ट करने वाले formats पर transparency से भरवाया। (#4915, #4868, #5289)
+- **@mayuriphad** ❤️: Subtitle टूल को UTF-16 फ़ाइलें स्वीकार करवाईं, और json-xml को ग़ैर-scalar `#text` value के लिए साफ़ 400 दिया। (#5091, #5090)
+- **@SuranaSanyam** ❤️: Offline feedback संदेश को सभी 21 भाषाओं में दोबारा लिखा ताकि वह analytics सेटिंग पर निर्भर न रहे, और no-auth test harness को कसा। (#4584, #4780, #4455, #4278)
+- **@RClaudiuM** ❤️: `PORT=` जैसे खाली numeric variables को 0 बनने के बजाय उनके defaults पर लौटाया। (#4588, #4499)
+- **@CloudCorpRecords** ❤️: ग़ैर-AI job timeouts को GPUs और model downloads की बात करने से रोका, और लागू होने वाली सेटिंग बताई। (#4538)
+- **@dltsum** ❤️: SCIM और job-cancel routes को request body पढ़ने से पहले authentication जाँचने पर लगाया। (#4635)
+- **@hetbhalani** ❤️: Barcode generator के अपना auth header खोने को ठीक किया। (#5116)
+- **@OpenLucasKaka** ❤️: 20 अनुवादित telemetry guides को अंग्रेज़ी पेज के साथ फिर से मिलाया। (#4636)
+- **zgy** ❤️: Docker health check और Compose उदाहरणों को `PORT` का पालन करवाया। (#4533)
+- **@mvanhorn** ❤️: External-image e2e script का नाम बदला ताकि इसे Docker test lane न समझा जाए। (#4281)
+- **@albanobattistella** ❤️: इतालवी अनुवाद सुधार। (#5250)
+
+बग रिपोर्ट:
+
+- **@mahfuz-rahman007** ❤️: बताया कि image में Node 22.23.1 है, जो CVE-2026-111497 से प्रभावित है, जिससे Node 22.23.4 पर अपग्रेड हुआ। (#4254, #4464)
+
+फ़ीचर अनुरोध और feedback:
+
+- **@gravelfreeman** ❤️: Aspect-ratio कैल्कुलेटर, Convert Case, proportion कैल्कुलेटर और Base64 माँगे, ताकि टेक्स्ट को तीसरे पक्ष की साइटों में पेस्ट करना बंद कर सकें। चारों आ गए। (#762, #763, #764, #880)
+- **@pxlnic** ❤️: Text Overlay से लंबा टेक्स्ट wrap करने और बॉक्स को स्वतंत्र रूप से खिसकने देने को कहा, जो caption wrapping और draggable text box बन गया। (#749, #5044, #5285)
+- **@Morethanevil** ❤️: Postgres से Unix-socket कनेक्शन माँगे, जो अब startup wait से आगे काम करते हैं। (#460, #4973)
+- **@OpenLucasKaka** ❤️: देखा कि repository का secret guard ऐसे environment references को फ़्लैग करता है जो कॉमा या अर्धविराम पर खत्म होते हैं। फ़िक्स maintainer PR से आया। (#4591, #4596)
+
+उन सभी का भी धन्यवाद जिन्होंने in-app feedback से चीज़ें माँगीं और जिनके नाम हमारे पास नहीं हैं: PDF to Markdown (#1096), audio converters (#1099), Merge Text Files (#1101), Trim Video में timecodes (#728), straighten grid (#732), Sony `.hif` support (#4825), images to GIF (#4826), animated AVIF (#4827), Convert Subtitles (#4828), Optimize SVG (#4829), Convert Font (#4830), 4x6 shipping labels (#4831) और PDF metadata हटाना (#4837)।
+
+[GitHub पर पूरा diff](https://github.com/snapotter-hq/SnapOtter/compare/v2.3.0...v2.4.0)
+
+---
 
 ## v2.3.0 {#v2-3-0}
 

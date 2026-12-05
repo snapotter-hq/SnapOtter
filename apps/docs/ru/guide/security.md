@@ -1,8 +1,8 @@
 ---
 description: "Руководство по усилению безопасности SnapOtter. Безопасность контейнеров, сетевая изоляция, секреты Docker, развёртывание в Kubernetes и артефакты соответствия требованиям."
-i18n_source_hash: 0336cde90b42
+i18n_source_hash: 713345eed317
 i18n_provenance: machine
-i18n_output_hash: f29c25436856
+i18n_output_hash: 71cf78009f3b
 i18n_hash_version: 2
 ---
 

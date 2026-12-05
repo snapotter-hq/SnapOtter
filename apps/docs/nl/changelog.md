@@ -1,12 +1,167 @@
 ---
 description: "Release notes en versiegeschiedenis van SnapOtter. Bekijk wat er nieuw, verbeterd en opgelost is in elke release."
-i18n_source_hash: 952098c65251
+i18n_source_hash: 7ca2b30b8d8b
 i18n_provenance: machine
-i18n_output_hash: 6ba81a86cbaa
+i18n_output_hash: 2630d51c6a51
 i18n_hash_version: 2
 ---
 
 # Changelog {#changelog}
+
+## v2.4.0 {#v2-4-0}
+
+Werk bij als meer dan één persoon je instantie gebruikt. 2.4.0 sluit een advies met hoge ernst: resultaten van batches, pipelines en PDF-naar-afbeelding konden door iedereen met het job-id worden gedownload.
+
+De meeste nieuwe tools kwamen uit jullie feedback: Optimize SVG, PDF to Markdown, Convert Font, Convert Subtitles, PDF-pagina's vergroten of verkleinen voor 4x6-verzendlabels, tekstbestanden samenvoegen, Base64, Convert Case en rekenmachines voor beeldverhouding en verhoudingen. Converteren naar AVIF behoudt nu animatie, en er is een nieuwe video-naar-AVIF. Crop PDF kan een pagina tot een gebied bijsnijden.
+
+GPU-hosts zijn sneller geworden. Native en LXC-installaties die cuDNN alleen uit pip hadden, draaiden ONNX-modellen stilletjes op de CPU, en dat is opgelost. NVIDIA-GPU's onder WSL2 worden gedetecteerd. De AI-sidecar start nu bij het eerste gebruik en stopt wanneer hij inactief is, wat op een rustige server ongeveer 2 GB RAM teruggeeft.
+
+Nieuwe installaties dwingen geen wachtwoordcomplexiteitsregels meer af. Bestaande installaties houden de hunne.
+
+> [!IMPORTANT]
+> GHSA-jh4x-x7c5-v6vh treft 2.3.0 en eerder. Als andere mensen je instantie gebruiken, of als hij van buiten je netwerk bereikbaar is, werk dan bij.
+
+### Beveiliging {#v2-4-0-security}
+
+- **Resultaten van batches, pipelines en PDF-naar-afbeelding waren downloadbaar onder een door de client gekozen job-id (GHSA-jh4x-x7c5-v6vh, hoog).** Deze routes gebruikten de `clientJobId` die de browser stuurde als opslagsleutel, en de downloadroute vereist geen aanmelding. Wie dus het batch-id van een andere gebruiker raadde of verkreeg, kon diens resultaten ophalen. De server kiest het id nu zelf, en de downloadroute weigert interne payloadbestanden. Getroffen: 2.3.0 en eerder. (#4476)
+- **Sessietokens worden als SHA-256-hash opgeslagen.** De sessietabel bevatte vroeger het ruwe token, dus wie de database, een dump of een volume-snapshot kon lezen, kon elke actieve sessie hergebruiken. Bestaande sessies worden tijdens de upgrade opnieuw gehasht, dus niemand wordt uitgelogd. (#4986)
+- **Databasequeryparameters bereiken Sentry niet meer (privacyfix).** In 2.3.0 kon een mislukte databasequery zijn parameters in de titel van een crashrapport zetten, inclusief sessie-id's, die als bearer-referenties werken. Crashrapporten bewaren nu alleen de SQL-tekst, en een verloren databaseverbinding wordt als storing gemeld, niet als bug. (#4676)
+- **Verzoeken worden geauthenticeerd voordat hun bodies worden gelezen.** Anonieme verzoeken worden vóór het parsen geweigerd, login- en MFA-bodies zijn beperkt tot 16 KiB, en SCIM- en job-cancel-bodies hebben hun eigen kleine limieten. (#4633, #4562, #4650, #4635)
+- **Kleinere fixes**: de enterprise-webhooks-poort wordt afgedwongen, en de GDPR-exportstatusroute weigert de anonieme gebruiker. (#4459, #5398)
+- **Gepatchte afhankelijkheden**: de image draait Node 22.23.4 voor CVE-2026-111497 (#4464), en de OpenTelemetry-pakketten in de AI-venv gaan naar 1.45.2 voor CVE-2026-126360 (#4654). tar, ws en minimatch zijn bijgewerkt naar gepatchte versies. (#5413)
+
+### Nieuwe functies {#v2-4-0-new-features}
+
+- **Optimize SVG**: verkleint SVG met svgo en houdt het als SVG. Compress en Optimize for Web rasteren SVG, dus er was voorheen geen manier om dit te doen. (#5076, #5299)
+- **PDF to Markdown**, voor iedereen die documenten naar een wiki, een statische site of een LLM-pipeline verplaatst. (#5075)
+- **Convert Font** tussen TTF, OTF, WOFF en WOFF2, met voorinstellingen met één klik zoals OTF naar TTF en TTF naar WOFF2. (#5079, #5175)
+- **Convert Subtitles** tussen SRT, WebVTT en ASS, plus SRT-naar-VTT-voorinstellingen en een keuze voor het uitvoerformaat bij Extract Subtitles. (#5073, #5171)
+- **PDF-pagina's vergroten of verkleinen**: past elke pagina op een doeltformaat, gemaakt om een Letter- of A4-verzendlabel om te zetten in een 4x6-thermolabel. (#5078)
+- **Crop PDF tot een gebied of marges per zijde**, zodat je een pagina tot het label in een hoek kunt bijsnijden. (#5144, #5307)
+- **Tekstbestanden samenvoegen**: voegt tekst-, Markdown-, CSV- en logbestanden samen in de volgorde die je instelt. (#5070)
+- **Teksthulpmiddelen**: Base64 coderen en decoderen, Convert Case, een rekenmachine voor beeldverhouding en een voor verhoudingen (regel van drie). (#4996, #5025, #5068, #5067)
+- **Geanimeerde AVIF**: een GIF of WebP naar AVIF converteren behoudt elk frame, en video-naar-AVIF is nieuw. (#5033)
+- **Afbeeldingen naar geanimeerde GIF of WebP**: Images to Video kan nu een animatie maken in plaats van alleen een MP4. (#5062)
+- **Elke audiiformaatcombinatie heeft zijn eigen converter**, zodat zoekopdrachten als "opus to mp3" of "mp3 to ogg" een tool vinden. (#5066)
+- **Text Overlay breekt lange bijschriften af**, neemt een aangepaste positie aan en laat je het tekstvak over de preview slepen. (#5044, #5285, #5333)
+- **Trim Video en Trim Audio accepteren timecodes** zoals `1:30` of `1:02:03.5`, en hebben een modus die aan beide uiteinden tegelijk snijdt. (#4977)
+- **Alle metadata uit een PDF verwijderen**: Info-velden, XMP op pagina's en afbeeldingen, en optioneel ingesloten bijlagen. (#4998, #5224, #5318)
+- **De trimmodus van Smart Crop heeft een margebesturing.** (#4971)
+- **Een waterpasraster tijdens het rechtzetten** in de Rotate-tool. (#4962)
+- **Sony-`.hif`-foto's worden geaccepteerd** als HEIF. (#5023)
+- **Een AI-bundle-installatie annuleren**, in de wachtrij of actief, en ook de Accurate OCR-installatie. Na een installatie wijst SnapOtter je op de tools die het heeft ontgrendeld. (#4990, #5238, #5050)
+- **Grote foto's bij CPU-upscale worden verkleind om te passen** in plaats van geweigerd, en de tool waarschuwt je vóór de run. (#5041, #5140)
+- **pdf-to-text biedt daarna OCR aan** wanneer sommige pagina's geen leesbare tekst hadden. (#5169)
+- **Een blok Aan de slag op de startpagina** voor nieuwe installaties, en het inlogscherm bij de eerste start toont de standaardlogin `admin` / `admin`. (#4976, #4852)
+- **Jobstatus-API**: `GET /api/v1/jobs/:jobId` retourneert status, voortgang, resultaat en fout. Elke JSON-fout draagt nu een stabiele `code` en een `requestId`, en elke 202-respons heeft een `Location`-header. De API-referentie is vertaald naar alle 21 talen. (#4398, #4390)
+- **Poorten en wachtwoorden van de ingebouwde database**: de alles-in-één-image kan zijn Postgres- en Redis-poorten verplaatsen en per installatie wachtwoorden genereren, voor `--network host`-opstellingen. (#4581)
+- **`HOST`** stelt het adres in waarop de API luistert, zodat een native installatie aan `127.0.0.1` kan binden. (#4574)
+
+### Verbeteringen {#v2-4-0-improvements}
+
+- **ONNX-tools gebruiken de GPU op native en LXC-installaties.** Toen cuDNN alleen uit pip-wheels kwam, viel onnxruntime zonder melding terug op de CPU, waardoor achtergrondverwijdering en de andere ONNX-tools traag liepen en hun model bij elk verzoek opnieuw laadden. Eén achtergrondverwijderingsaanroep op een RTX 4070 ging van 14,8 s naar 0,9 s. Als een kleine GPU nu midden in een job zonder geheugen komt te zitten, stel dan `SNAPOTTER_GPU=0` in om AI-tools op de CPU te houden. (#5375, #4924, #5377, #5378, #5388)
+- **NVIDIA-GPU's onder WSL2 worden gedetecteerd**, net als containers die alleen een andere GPU dan de eerste krijgen. Daardoor stijgt het aandeel instanties dat een GPU meldt in onze anonieme analyses met deze release. Dat is een meetcorrectie, geen groei. (#4572, #4449)
+- **AI-tools houden geen geheugen meer vast als ze inactief zijn.** De Python-sidecar en de Accurate OCR-runtime gebruikten vanaf de start ongeveer 2 GB. Ze starten nu bij het eerste AI-verzoek en stoppen na 10 minuten inactiviteit (`AI_SIDECAR_IDLE_TIMEOUT`). (#4802, #4814)
+- **Gezichtstools draaien op x86-64-CPU's zonder AVX.** MediaPipe is vastgezet op een release die geen AVX nodig heeft, en de bundles zijn opnieuw gebouwd. SnapOtter kan een bundle nu ook vooraf weigeren wanneer een CPU hem niet kan draaien, in plaats van pas na een download van meerdere GB. (#4772, #4722, #4680)
+- **High-quality Erase Object verzint geen objecten meer.** Het vult het gemaskeerde gebied eerst vanuit de omgeving en verfijnt het daarna op sterkte 0,95, zodat helder water geen jetski meer laat groeien. De `SD15_INPAINT_*`-instellingen bereiken het model nu echt. (#5374, #5000, #5388)
+- **Erase Object-vullingen zijn scherper** en lopen in de naad over. (#4905, #5016, #4643)
+- **Achtergrondverwijdering op GPU**: Ultra stapt terug naar General in plaats van te falen bij geheugentekort, en HR-matting overschrijdt niet langer de VRAM van een kleine GPU. (#4761, #4754)
+- **Transcribe Audio en Auto Subtitles proberen het opnieuw op de CPU wanneer de GPU zonder geheugen zit**, bijvoorbeeld op een kaart die met een andere app wordt gedeeld, in plaats van de job te laten falen. (#5421)
+- **Modeldownloads respecteren `HF_ENDPOINT`**, voor hosts die een Hugging Face-spiegel nodig hebben. (#4967, #5243)
+- **Office-conversies behouden hun lay-out**: de image bevat Carlito en Caladea, metrisch compatibele vervangers voor Calibri en Cambria, en aliast Aptos naar Carlito. (#4880, #4927)
+- **Resize gebruikt standaard Fit inside**, zodat een breedte en hoogte buiten de verhouding balken toevoegt in plaats van randen af te snijden. Fit inside vult met transparantie op formaten die dat ondersteunen. Voorinstellingen snijden nog steeds bij. (#4866, #4868)
+- **Automatische beeldverbetering is beter geworden**: het past belichting en contrast toe, licht tegenlichtonderwerpen op, corrigeert kleurzwemen in beide richtingen en laat neutraal grijze foto's met rust. (#4873, #4992, #5130, #5251)
+- **Meerpagina-TIFF's behouden elke pagina** bij vergroten of verkleinen, splitsen, draaien, OCR, slim bijsnijden en de andere tools met TIFF-uitvoer. (#4851, #4865, #4883, #4931, #5105, #5108)
+- **Audio behoudt zijn bitdiepte**: WAV-uitvoer en de audiofiltertools houden 24-bits bronnen op 24 bits. (#5147, #5173)
+- **SVG-invoer wordt op de gevraagde grootte gerenderd**, inclusief pt-, percentage- en alleen-viewBox-SVG's, en SVG-rendering draait in een apart proces met een tijdslimiet. (#4949, #5086, #5212, #5286, #5349, #5350)
+- **Eén bestand uit een multi-file-tool verwijderen** en pagina's van Afbeeldingen naar PDF herordenen. Meerdere bibliotheekbestanden downloaden geeft nu één ZIP; Safari bewaarde vroeger alleen het laatste bestand. (#4876, #4891)
+- **Instellingen > Tools verbergt voorinstellingen waarvan de basistool uit staat**, en uitgeschakelde tools blijven uit voor hun voorinstellingen. (#4630, #4638, #4465)
+- **De admin-gezondheidsstatus meldt vertraagde jobs en uploads die nog binnenkomen**, en inactieve instanties stoppen met elke een of twee seconden wakker worden voor jobs die niets doen. (#4797, #4803)
+- **Fouten zeggen wat er is gebeurd** bij ontbrekende engines, gecrashte decoders, geheugenlimieten, onleesbare PDF-lettertypen, te veel pixels en te grote renders. Invoerfouten van tools dragen een code die de interface vertaalt. (#4725, #4697, #4735, #4728, #4893, #4898, #5152)
+- **De inlogpagina springt van gebruikersnaam naar wachtwoord**, en gegenereerde wachtwoorden zijn makkelijker te gebruiken en te bewaren. (#5389, #5088)
+
+### Bugfixes {#v2-4-0-bug-fixes}
+
+- **Stabilize Video crashte of schreef beschadigde frames**, meestal bij WebM-invoer, door een bufferbug in libvidstab. Frames worden nu gekopieerd voordat ze hem bereiken. (#4717, #4371)
+- **Sommige audiobestanden werden niet getranscribeerd** door een decoderfout. Uploads worden nu eerst naar 16 kHz WAV geconverteerd. Als er geen spraak of tekst te vinden is, zeggen Transcribe Audio, Auto Subtitles en OCR dat in plaats van een leeg bestand terug te geven. (#5106, #5132)
+- **Auto Subtitles faalde op een video zonder audiospoor als een serverfout.** Het antwoordt nu 400 en zegt dat de video geen audio heeft. (#5422)
+- **Accurate PDF OCR liep vast op lange documenten.** De termijn schaalt nu mee met het aantal pagina's. (#4674, #4730)
+- **Transparante SVG's werden volledig zwarte JPEG's.** (#4844)
+- **TGA-bestanden werden ondersteboven gedecodeerd**, en door EXIF gedraaide previews stonden scheef. (#4862, #5163)
+- **Compress Video schaalde kleine bronnen op** naar de doolresolutie. (#4520)
+- **De snelle modus van Trim Video gaf clips langer dan het gevraagde bereik**, en vensters onder 0,1 s worden nu met een duidelijke melding geweigerd. (#5032, #5229)
+- **Watermerken hoger dan de basisafbeelding faalden.** (#4858, #5021)
+- **csv-excel kon het geheugen uitputten** bij een grote CSV of XLSX. Beide richtingen streamen nu. (#4848, #4860, #4897)
+- **json-xml schreef ongeldige XML** voor arrays op het hoogste niveau en sleutels die geen geldige XML-namen zijn, en misvormde XML werd naar gedeeltelijke uitvoer geconverteerd. (#4864, #4993, #4928)
+- **Rode-ogenverwijdering en ruisverwijdering negeerden het uitvoerformaat.** (#4933, #4881, #4845)
+- **Collage liet extra afbeeldingen stilletjes vallen.** Het weigert nu te weinig en waarschuwt bij extra's. (#4918)
+- **Bulk Rename accepteerde bestanden die geen afbeelding waren.** (#4925)
+- **Gescande PDF's in pdf-to-word** leverden lege documenten op. Ze worden nu met een OCR-aanbod geweigerd, en PDF's met onleesbare lettertypen worden niet meer voor scans aangezien. (#4875, #5151, #5002)
+- **Batches boven 2 GiB konden hun invoer niet lezen.** (#4682)
+- **PDF-tools werkten niet in oudere browsers.** (#4686)
+- **Pipelines accepteerden stappen die de uitvoer van de vorige stap niet konden lezen**, en de voortgang sprong van 0 naar 100. (#4958, #4944, #4544)
+- **Sneltoetsen van de editor deden niets via remote desktop** en andere tools die toetsen zonder fysieke toetscode sturen. (#4915)
+- **De barcodegenerator faalde met authenticatie aan.** (#5116)
+- **UTF-16-ondertitelbestanden werden als ongeldig geweigerd.** (#5091)
+- **Een lege numerieke variabele zoals `PORT=` betekende 0**, wat een willekeurige poort bond of een limiet ophief. Leeg betekent nu niet ingesteld. (#4588)
+- **`LOGIN_ATTEMPT_LIMIT=0` en `API_KEYS_RATE_LIMIT_PER_MIN=0` blokkeerden elk verzoek**, en `LIBREOFFICE_TIMEOUT_S=0` betekende 120 seconden. Alle drie behandelen 0 nu als geen limiet. (#5226)
+- **De image weigerde uploads zodra de werkruimte boven 10 GB kwam.** De gepubliceerde image komt nu zonder werkruimtelimiet, net als zijn andere limieten. (#4867)
+- **Time-outmeldingen voor niet-AI-tools spraken over GPU's en modeldownloads.** (#4538)
+- **De Docker-healthcheck negeerde `PORT`**, waardoor een container op een andere poort ongezond werd gemeld. (#4533)
+- **Postgres via een Unix-socket** kwam nooit voorbij de opstartwacht. (#4973, #5198)
+- **Gezichtstools faalden op een alleen-lezen root-bestandssysteem.** (#4711)
+- **Een rol verwijderen verplaatste de leden naar de gebruikersrol zonder dat te zeggen.** De respons en het auditlog vermelden nu wie is verplaatst. (#5005)
+
+### Upgrade-opmerkingen {#v2-4-0-upgrade-notes}
+
+Migraties draaien zelf bij het opstarten. Twee zijn nieuw:
+
+- **0013 hasht sessietokens opnieuw** ter plaatse, zodat niemand wordt uitgelogd. Als je daarna terugrolt naar 2.3.0, moet iedereen opnieuw inloggen.
+- **0014 behoudt je wachtwoordregels.** Nieuwe installaties accepteren elk niet-leeg wachtwoord tot een beheerder de regels aanzet onder Instellingen > Beveiliging. Een installatie met bestaande gebruikers houdt de oude standaardwaarden (8 tekens, hoofdletter, kleine letter, cijfer), en door een beheerder opgeslagen regels blijven ongewijzigd. (#5089)
+
+Andere wijzigingen:
+
+- **Anonieme gebruiksanalyses blijven standaard aan**, zonder vraag bij de eerste start. Een beheerder kan ze voor de hele instantie uitzetten onder Instellingen > Systeem > Privacy, en dat stopt alles wat naar PostHog en Sentry wordt gestuurd. Terwijl ze aan staan, stuurt SnapOtter welke tools en pipelines draaien, hoe lang ze duren, of ze slagen, foutcodes en bestandsaantallen, plus het anonieme id van de instantie, versie, CPU-architectuur, besturingssysteem, installatietype en of er een GPU is. Het stuurt nooit je bestanden, hun namen of paden, hun inhoud, OCR- of geëxtraheerde tekst, afbeeldingsmetadata of accountidentiteit. Om een nieuwe instantie met analyses uit te starten, stel je `SNAPOTTER_ANALYTICS_DEFAULT=off` in vóór de eerste start. Als de server de instelling bij het opstarten niet kan lezen, behandelt hij analyses nu als uit. Details staan in de [telemetriegids](https://docs.snapotter.com/guide/telemetry). (#5386, #4574)
+- **`HOST` moet een IP-adres zijn.** tcsh zet `HOST` op de machinenaam, dus een native installatie die vanuit tcsh start, stopt bij het opstarten met een melding. Verwijder de variabele, of stel `0.0.0.0` of `127.0.0.1` in.
+- **`PUID` en `PGID` stoppen de container als ze niet toegepast kunnen worden**, bijvoorbeeld op een alleen-lezen root, in plaats van `/data` stilletjes aan uid 999 te geven. (#4894)
+- **Meer toolroutes draaien op de jobwachtrij.** html-to-image, de generatiestap voor pasfoto's en vectorize antwoorden nog met 200 wanneer ze binnen het synchrone venster klaar zijn, en met 202 en een job-id wanneer niet. Content-aware resize antwoordt nu altijd 202. Het voltooide voortgangsframe draagt dezelfde velden als de oude 200-body, en invoer die het niet aankan (boven 25 MP, of meer dan 2x vergroting) faalt op de stream met een 400 in plaats van een 422. Scripts die alleen 200 afhandelen, moeten de job volgen. De toolpagina's voor [content-aware resize](https://docs.snapotter.com/tools/image/content-aware-resize), [vectorize](https://docs.snapotter.com/tools/image/vectorize), [pasfoto](https://docs.snapotter.com/tools/image/passport-photo) en [HTML to image](https://docs.snapotter.com/tools/image/html-to-image) tonen de responses. (#5035, #5118, #5019, #5060)
+- **De API-paden `compress-image-to-{20,50,100,200,500}kb` zijn verouderd.** Ze werken nog. Gebruik `compress` met `{"mode":"targetSize","targetSizeKb":N}`. (#4475)
+- **Nieuwe optionele variabelen**: `HOST`, `SNAPOTTER_ANALYTICS_DEFAULT`, `AI_SIDECAR_IDLE_TIMEOUT` (600, `0` houdt de sidecar draaiend), `EMBEDDED_PG_PORT`, `EMBEDDED_REDIS_PORT`, `EMBEDDED_DB_PASSWORDS`, `MAX_SETTINGS_PAYLOAD_KB` (64), `MAX_SUBTITLE_SIZE_MB` (1) en `MAX_METADATA_TAG_LENGTH` (10000). `SNAPOTTER_GPU` en de `SD15_INPAINT_*`-instellingen staan nu in de [configuratiegids](https://docs.snapotter.com/guide/configuration).
+
+### Dankbetuigingen {#v2-4-0-acknowledgements}
+
+De meeste nieuwe tools in deze release begonnen als een verzoek van iemand die SnapOtter gebruikt.
+
+Code en bijdragen:
+
+- **@theeaashish** ❤️: Maakte editorsneltoetsen werkend via remote desktop en andere tools die toetsen zonder fysieke toetscode sturen, en liet Resize met transparantie vullen op formaten die dat ondersteunen. (#4915, #4868, #5289)
+- **@mayuriphad** ❤️: Liet de ondertiteltools UTF-16-bestanden accepteren, en gaf json-xml een duidelijke 400 voor een niet-scalaire `#text`-waarde. (#5091, #5090)
+- **@SuranaSanyam** ❤️: Herschreef het offline feedbackbericht in alle 21 talen zodat het niet meer afhangt van de analyse-instelling, en verscherpte de testomgeving zonder authenticatie. (#4584, #4780, #4455, #4278)
+- **@RClaudiuM** ❤️: Liet lege numerieke variabelen zoals `PORT=` terugvallen op hun standaardwaarden in plaats van 0 te worden. (#4588, #4499)
+- **@CloudCorpRecords** ❤️: Stopte time-outmeldingen van niet-AI-jobs die over GPU's en modeldownloads spraken, en noemde de instelling die geldt. (#4538)
+- **@dltsum** ❤️: Liet de SCIM- en job-cancel-routes authenticatie controleren voordat de request-body wordt gelezen. (#4635)
+- **@hetbhalani** ❤️: Repareerde dat de barcodegenerator zijn auth-header kwijtraakte. (#5116)
+- **@OpenLucasKaka** ❤️: Bracht de 20 vertaalde telemetriegidsen weer in lijn met de Engelse pagina. (#4636)
+- **zgy** ❤️: Liet de Docker-healthcheck en de Compose-voorbeelden `PORT` volgen. (#4533)
+- **@mvanhorn** ❤️: Hernoemde het external-image-e2e-script zodat het niet met de Docker-testbaan verward kan worden. (#4281)
+- **@albanobattistella** ❤️: Italiaanse vertaalcorrecties. (#5250)
+
+Bugmeldingen:
+
+- **@mahfuz-rahman007** ❤️: Meldde dat de image Node 22.23.1 meeleverde, getroffen door CVE-2026-111497, wat leidde tot de update naar Node 22.23.4. (#4254, #4464)
+
+Functieverzoeken en feedback:
+
+- **@gravelfreeman** ❤️: Vroeg om de rekenmachine voor beeldverhouding, Convert Case, de verhoudingsrekenmachine en Base64, zodat hij tekst niet meer op sites van derden hoefde te plakken. Alle vier zijn geleverd. (#762, #763, #764, #880)
+- **@pxlnic** ❤️: Vroeg dat Text Overlay lange tekst afbreekt en het vak vrij kan bewegen, wat het afbreken van bijschriften en het sleepbare tekstvak werd. (#749, #5044, #5285)
+- **@Morethanevil** ❤️: Vroeg om Unix-socketverbindingen met Postgres, die nu door de opstartwacht heen werken. (#460, #4973)
+- **@OpenLucasKaka** ❤️: Zag dat de secret-guard van de repository omgevingsverwijzingen markeerde die op een komma of puntkomma eindigen. De fix kwam via een maintainer-PR. (#4591, #4596)
+
+Dank ook aan iedereen die dingen vroeg via in-app feedback en wiens namen we niet hebben: PDF to Markdown (#1096), de audioconverters (#1099), tekstbestanden samenvoegen (#1101), timecodes in Trim Video (#728), het rechtzetraster (#732), Sony-`.hif`-ondersteuning (#4825), afbeeldingen naar GIF (#4826), geanimeerde AVIF (#4827), Convert Subtitles (#4828), Optimize SVG (#4829), Convert Font (#4830), 4x6-verzendlabels (#4831) en het verwijderen van PDF-metadata (#4837).
+
+[Volledige diff op GitHub](https://github.com/snapotter-hq/SnapOtter/compare/v2.3.0...v2.4.0)
+
+---
 
 ## v2.3.0 {#v2-3-0}
 

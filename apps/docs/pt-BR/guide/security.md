@@ -1,8 +1,8 @@
 ---
 description: "Guia de hardening de segurança do SnapOtter. Segurança de contêineres, isolamento de rede, Docker secrets, implantação em Kubernetes e artefatos de conformidade."
-i18n_source_hash: 0336cde90b42
+i18n_source_hash: 713345eed317
 i18n_provenance: machine
-i18n_output_hash: da40269864ac
+i18n_output_hash: 2ee679f21f93
 i18n_hash_version: 2
 ---
 

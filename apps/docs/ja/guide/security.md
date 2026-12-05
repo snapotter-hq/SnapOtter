@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter のセキュリティハードニングガイドです。コンテナのセキュリティ、ネットワーク分離、Docker シークレット、Kubernetes へのデプロイ、コンプライアンス関連の成果物を説明します。"
-i18n_source_hash: 0336cde90b42
+i18n_source_hash: 713345eed317
 i18n_provenance: machine
-i18n_output_hash: 8560ee6b8b67
+i18n_output_hash: 215c593398f1
 i18n_hash_version: 2
 ---
 

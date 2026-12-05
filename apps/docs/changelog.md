@@ -4,7 +4,7 @@ description: Release notes and version history for SnapOtter. See what's new, im
 
 # Changelog {#changelog}
 
-## v2.4.0
+## v2.4.0 {#v2-4-0}
 
 Upgrade if more than one person uses your instance. 2.4.0 closes a high-severity advisory: batch, pipeline and PDF-to-image results could be downloaded by anyone who had the job id.
 

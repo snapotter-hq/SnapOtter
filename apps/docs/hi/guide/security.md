@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter के लिए सुरक्षा hardening गाइड। Container सुरक्षा, network isolation, Docker secrets, Kubernetes deployment, और compliance artifacts।"
-i18n_source_hash: 0336cde90b42
+i18n_source_hash: 713345eed317
 i18n_provenance: machine
-i18n_output_hash: 327a1907efc4
+i18n_output_hash: 30e95097bc4e
 i18n_hash_version: 2
 ---
 

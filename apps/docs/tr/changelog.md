@@ -1,12 +1,167 @@
 ---
 description: "SnapOtter için sürüm notları ve sürüm geçmişi. Her sürümde nelerin yeni olduğunu, geliştirildiğini ve düzeltildiğini görün."
-i18n_source_hash: 952098c65251
+i18n_source_hash: 7ca2b30b8d8b
 i18n_provenance: machine
-i18n_output_hash: e6ef84034a08
+i18n_output_hash: 4c88ddc53553
 i18n_hash_version: 2
 ---
 
 # Değişiklik günlüğü {#changelog}
+
+## v2.4.0 {#v2-4-0}
+
+Örneğinizi birden fazla kişi kullanıyorsa yükseltin. 2.4.0 yüksek önem dereceli bir güvenlik bildirimini kapatıyor: toplu iş, işlem hattı ve PDF'ten görsele sonuçları, iş kimliğini bilen herkes tarafından indirilebiliyordu.
+
+Yeni araçların çoğu geri bildirimlerinizden geldi: Optimize SVG, PDF to Markdown, Convert Font, Convert Subtitles, 4x6 kargo etiketleri için PDF sayfa boyutlandırma, metin dosyalarını birleştirme, Base64, Convert Case ve en-boy oranı ile oran hesaplayıcıları. AVIF'e dönüştürme artık animasyonu koruyor ve yeni bir video-AVIF dönüştürme var. Crop PDF bir sayfayı bir bölgeye kırpabiliyor.
+
+GPU sunucuları hızlandı. cuDNN'i yalnızca pip'ten alan yerel ve LXC kurulumları ONNX modellerini sessizce CPU'da çalıştırıyordu ve bu düzeltildi. WSL2 altındaki NVIDIA GPU'ları algılanıyor. AI yardımcı süreci artık ilk kullanımda başlıyor ve boşta kalınca çıkıyor; bu da sakin bir sunucuda yaklaşık 2 GB RAM geri kazandırıyor.
+
+Yeni kurulumlar artık parola karmaşıklığı kurallarını zorlamıyor. Mevcut kurulumlar kendi kurallarını koruyor.
+
+> [!IMPORTANT]
+> GHSA-jh4x-x7c5-v6vh, 2.3.0 ve öncesini etkiliyor. Örneğinizi başkaları kullanıyorsa veya ağınızın dışından erişilebiliyorsa yükseltin.
+
+### Güvenlik {#v2-4-0-security}
+
+- **Toplu iş, işlem hattı ve PDF'ten görsele sonuçları, istemcinin seçtiği bir iş kimliğiyle indirilebiliyordu (GHSA-jh4x-x7c5-v6vh, yüksek).** Bu rotalar tarayıcının gönderdiği `clientJobId` değerini depolama anahtarı olarak kullanıyordu ve indirme rotası oturum açmayı gerektirmiyordu; bu yüzden başka bir kullanıcının toplu iş kimliğini tahmin eden veya elde eden herkes o kullanıcının sonuçlarını alabiliyordu. Sunucu artık kimliği kendisi seçiyor ve indirme rotası iç yük dosyalarını reddediyor. Etkilenenler: 2.3.0 ve öncesi. (#4476)
+- **Oturum belirteçleri SHA-256 özeti olarak saklanıyor.** Oturum tablosu eskiden ham belirteci tutuyordu; bu yüzden veritabanını, bir dökümü veya bir birim anlık görüntüsünü okuyabilen herkes tüm etkin oturumları yeniden kullanabiliyordu. Mevcut oturumlar yükseltme sırasında yeniden özetleniyor, böylece kimse oturumdan çıkarılmıyor. (#4986)
+- **Veritabanı sorgu parametreleri artık Sentry'ye ulaşmıyor (gizlilik düzeltmesi).** 2.3.0'da başarısız bir veritabanı sorgusu, parametrelerini bir çökme raporu başlığına koyabiliyordu; buna bearer kimlik bilgisi olarak çalışan oturum kimlikleri de dahildi. Çökme raporları artık yalnızca SQL metnini tutuyor ve kaybedilen bir veritabanı bağlantısı hata olarak değil kesinti olarak bildiriliyor. (#4676)
+- **İstekler, gövdeleri okunmadan önce kimlik doğrulamasından geçiriliyor.** Anonim istekler ayrıştırmadan önce reddediliyor, oturum açma ve MFA gövdeleri 16 KiB ile sınırlandırılıyor, SCIM ve iş iptali gövdelerinin kendi küçük sınırları var. (#4633, #4562, #4650, #4635)
+- **Küçük düzeltmeler**: kurumsal webhook kapısı uygulanıyor ve GDPR dışa aktarma durum rotası anonim kullanıcıyı reddediyor. (#4459, #5398)
+- **Yamalanmış bağımlılıklar**: imaj, CVE-2026-111497 için Node 22.23.4 çalıştırıyor (#4464) ve AI venv'deki OpenTelemetry paketleri CVE-2026-126360 için 1.45.2'ye geçiyor (#4654). tar, ws ve minimatch yamalanmış sürümlere güncellendi. (#5413)
+
+### Yeni Özellikler {#v2-4-0-new-features}
+
+- **Optimize SVG**: SVG'yi svgo ile küçültür ve SVG olarak tutar. Compress ve Optimize for Web, SVG'yi rasterleştirir; bu yüzden daha önce bunu yapmanın bir yolu yoktu. (#5076, #5299)
+- **PDF to Markdown**, belgelerini bir wiki'ye, statik siteye veya LLM işlem hattına taşıyanlar için. (#5075)
+- **Convert Font** TTF, OTF, WOFF ve WOFF2 arasında, OTF'den TTF'e ve TTF'den WOFF2'ye gibi tek tıkla hazır ayarlarla. (#5079, #5175)
+- **Convert Subtitles** SRT, WebVTT ve ASS arasında, ayrıca SRT'den VTT'ye hazır ayarlar ve Extract Subtitles'ta çıktı biçimi seçimi. (#5073, #5171)
+- **PDF sayfalarını boyutlandırma**: her sayfayı hedef boyuta sığdırır, bir Letter veya A4 kargo etiketini 4x6 termal etikete dönüştürmek için yapıldı. (#5078)
+- **Crop PDF ile bir bölgeye veya kenar başına kenar boşluğuna kırpma**, böylece bir sayfayı köşedeki etikete kadar kırpabilirsiniz. (#5144, #5307)
+- **Metin dosyalarını birleştirme**: metin, Markdown, CSV ve günlük dosyalarını belirlediğiniz sırayla birleştirir. (#5070)
+- **Metin araçları**: Base64 kodlama ve çözme, Convert Case, en-boy oranı hesaplayıcısı ve oran (üç kuralı) hesaplayıcısı. (#4996, #5025, #5068, #5067)
+- **Hareketli AVIF**: bir GIF veya WebP'yi AVIF'e dönüştürmek her kareyi korur ve video-AVIF dönüştürme yenidir. (#5033)
+- **Görselleri hareketli GIF veya WebP'ye**: Images to Video artık yalnızca MP4 değil, animasyon da oluşturabiliyor. (#5062)
+- **Her ses biçimi eşleşmesinin kendi dönüştürücüsü var**, böylece "opus to mp3" veya "mp3 to ogg" gibi aramalar bir araç bulur. (#5066)
+- **Text Overlay uzun başlıkları sarar**, özel bir konum alır ve metin kutusunu önizleme üzerinde sürüklemenize izin verir. (#5044, #5285, #5333)
+- **Trim Video ve Trim Audio zaman kodlarını kabul eder**; `1:30` veya `1:02:03.5` gibi, ve aynı anda iki uçtan kesen bir modları var. (#4977)
+- **Bir PDF'ten tüm üst verileri kaldırma**: Info alanları, sayfalardaki ve görsellerdeki XMP ve isteğe bağlı olarak gömülü ekler. (#4998, #5224, #5318)
+- **Smart Crop'un kırpma modunda kenar boşluğu denetimi var.** (#4971)
+- **Rotate aracında düzleştirirken düz çizgi ızgarası.** (#4962)
+- **Sony `.hif` fotoğrafları HEIF olarak kabul edilir.** (#5023)
+- **Bir AI paketi kurulumunu iptal etme**, kuyrukta veya çalışırken, ve Accurate OCR kurulumunu da. Kurulumdan sonra SnapOtter, açtığı araçlara yönlendirir. (#4990, #5238, #5050)
+- **CPU'da büyütmede büyük fotoğraflar reddedilmek yerine sığacak şekilde küçültülür** ve araç çalıştırmadan önce sizi uyarır. (#5041, #5140)
+- **pdf-to-text, bazı sayfalarda okunabilir metin yoksa sonradan OCR önerir.** (#5169)
+- **Yeni kurulumlar için ana sayfada bir Başlangıç bloğu** ve ilk çalıştırmadaki oturum açma ekranı varsayılan `admin` / `admin` oturumunu gösterir. (#4976, #4852)
+- **İş durumu API'si**: `GET /api/v1/jobs/:jobId` durum, ilerleme, sonuç ve hata döndürür. Her JSON hatası artık kararlı bir `code` ve bir `requestId` taşır ve her 202 yanıtında bir `Location` başlığı vardır. API referansı 21 dilin tamamına çevrildi. (#4398, #4390)
+- **Gömülü veritabanı bağlantı noktaları ve parolaları**: hepsi bir arada imaj, Postgres ve Redis bağlantı noktalarını taşıyabilir ve `--network host` kurulumları için kurulum başına parola üretebilir. (#4581)
+- **`HOST`** API'nin dinlediği adresi ayarlar, böylece yerel bir kurulum `127.0.0.1` adresine bağlanabilir. (#4574)
+
+### İyileştirmeler {#v2-4-0-improvements}
+
+- **ONNX araçları yerel ve LXC kurulumlarında GPU kullanır.** cuDNN yalnızca pip tekerleklerinden geldiğinde onnxruntime, söylemeden CPU'ya düşüyordu; bu yüzden arka plan kaldırma ve diğer ONNX araçları yavaş çalışıyor ve her istekte modellerini yeniden yüklüyordu. Bir RTX 4070'te tek bir arka plan kaldırma çağrısı 14,8 s'den 0,9 s'ye indi. Küçük bir GPU artık bir işin ortasında belleği tüketirse, AI araçlarını CPU'da tutmak için `SNAPOTTER_GPU=0` ayarlayın. (#5375, #4924, #5377, #5378, #5388)
+- **WSL2 altındaki NVIDIA GPU'ları algılanır**, ilk GPU dışında yalnızca bir GPU verilen kapsayıcılar da. Bu nedenle anonim analizlerimizde GPU bildiren örneklerin oranı bu sürümle artıyor. Bu bir ölçüm düzeltmesi, büyüme değil. (#4572, #4449)
+- **AI araçları boştayken bellek tutmayı bıraktı.** Python yardımcı süreci ve Accurate OCR çalışma zamanı açılıştan itibaren yaklaşık 2 GB yer kaplıyordu. Artık ilk AI isteğinde başlıyor ve 10 dakika boşta kaldıktan sonra çıkıyor (`AI_SIDECAR_IDLE_TIMEOUT`). (#4802, #4814)
+- **Yüz araçları AVX olmayan x86-64 CPU'larda çalışır.** MediaPipe, AVX gerektirmeyen bir sürüme sabitlendi ve paketler yeniden oluşturuldu. SnapOtter artık bir CPU'nun çalıştıramadığı bir paketi, çok GB'lık indirmeden sonra değil, önceden reddedebiliyor. (#4772, #4722, #4680)
+- **Yüksek kaliteli Erase Object artık nesne uydurmuyor.** Maskelenen alanı önce çevresinden doldurup sonra 0,95 gücünde inceliyor, böylece durgun suda artık jet ski bitmiyor. `SD15_INPAINT_*` ayarları artık gerçekten modele ulaşıyor. (#5374, #5000, #5388)
+- **Erase Object dolguları daha keskin** ve dikişe karışıyor. (#4905, #5016, #4643)
+- **GPU'da arka plan kaldırma**: Ultra, bellek tükendiğinde başarısız olmak yerine General'a iniyor ve HR matting küçük bir GPU'nun VRAM'ini aşmıyor. (#4761, #4754)
+- **Transcribe Audio ve Auto Subtitles, GPU belleği tükendiğinde CPU'da yeniden dener**, örneğin başka bir uygulamayla paylaşılan bir kartta, işi başarısız kılmak yerine. (#5421)
+- **Model indirmeleri `HF_ENDPOINT`'e uyar**, Hugging Face aynasına ihtiyaç duyan sunucular için. (#4967, #5243)
+- **Office dönüştürmeleri yerleşimlerini korur**: imaj, Calibri ve Cambria'nın metrik uyumlu ikameleri olan Carlito ve Caladea'yı içerir ve Aptos'u Carlito'ya takma adlandırır. (#4880, #4927)
+- **Resize varsayılan olarak Fit inside kullanır**, böylece oran dışı genişlik ve yükseklik kenarları kesmek yerine boşluk bırakır. Fit inside destekleyen biçimlerde saydamlıkla doldurur. Hazır ayarlar hâlâ kırpar. (#4866, #4868)
+- **Otomatik görsel iyileştirme gelişti**: pozlama ve kontrastı uygular, arkadan aydınlatılan özneleri aydınlatır, renk kaymalarını iki yönde düzeltir ve nötr gri fotoğraflara dokunmaz. (#4873, #4992, #5130, #5251)
+- **Çok sayfalı TIFF'ler her sayfayı korur** boyutlandırma, bölme, döndürme, OCR, akıllı kırpma ve diğer TIFF çıktılı araçlarda. (#4851, #4865, #4883, #4931, #5105, #5108)
+- **Ses bit derinliğini korur**: WAV çıktısı ve ses filtresi araçları 24 bit kaynakları 24 bitte tutar. (#5147, #5173)
+- **SVG girişi istediğiniz boyutta işlenir**, pt, yüzde ve yalnızca viewBox SVG'leri dahil, ve SVG işleme zaman sınırı olan ayrı bir süreçte çalışır. (#4949, #5086, #5212, #5286, #5349, #5350)
+- **Çok dosyalı bir araçtan tek bir dosyayı kaldırma** ve Görselleri PDF'ye sayfalarını yeniden sıralama. Kitaplıktan birkaç dosya indirmek artık tek bir ZIP verir; Safari eskiden yalnızca son dosyayı kaydediyordu. (#4876, #4891)
+- **Ayarlar > Araçlar, temel aracı kapalı olan hazır ayarları gizler** ve devre dışı araçlar hazır ayarlarında da kapalı kalır. (#4630, #4638, #4465)
+- **Yönetici sağlığı geciken işleri ve hâlâ gelen yüklemeleri bildirir**, boştaki örnekler hiçbir şey yapmayan işler için her bir veya iki saniyede bir uyanmayı bırakır. (#4797, #4803)
+- **Hatalar ne olduğunu söyler**: eksik motorlar, çöken çözücüler, bellek sınırları, okunamayan PDF yazı tipleri, çok fazla piksel ve aşırı büyük işlemeler için. Araç giriş hataları, arayüzün çevirdiği bir kod taşır. (#4725, #4697, #4735, #4728, #4893, #4898, #5152)
+- **Oturum açma sayfası kullanıcı adından parolaya geçer** ve oluşturulan parolaların kullanımı ve saklanması daha kolaydır. (#5389, #5088)
+
+### Hata Düzeltmeleri {#v2-4-0-bug-fixes}
+
+- **Stabilize Video çöküyor veya bozuk kareler yazıyordu**, çoğunlukla WebM girişinde, libvidstab'deki bir arabellek hatası yüzünden. Kareler artık ona ulaşmadan önce kopyalanıyor. (#4717, #4371)
+- **Bazı ses dosyaları bir çözücü hatasıyla yazıya dökülemiyordu.** Yüklemeler artık önce 16 kHz WAV'e dönüştürülüyor. Konuşma veya bulunacak metin yoksa Transcribe Audio, Auto Subtitles ve OCR boş bir dosya vermek yerine bunu söylüyor. (#5106, #5132)
+- **Ses parçası olmayan bir videoda Auto Subtitles sunucu hatası gibi başarısız oluyordu.** Artık 400 yanıtı veriyor ve videonun sesi olmadığını söylüyor. (#5422)
+- **Accurate PDF OCR uzun belgelerde zaman aşımına uğruyordu.** Süresi artık sayfa sayısına göre ölçekleniyor. (#4674, #4730)
+- **Saydam SVG'ler tamamen siyah JPEG'lere dönüşüyordu.** (#4844)
+- **TGA dosyaları ters çözülüyordu** ve EXIF ile döndürülmüş önizlemeler yan görünüyordu. (#4862, #5163)
+- **Compress Video küçük kaynakları hedef çözünürlüğe büyütüyordu.** (#4520)
+- **Trim Video'nun hızlı modu istenen aralıktan uzun klipler döndürüyordu** ve 0,1 s'nin altındaki aralıklar artık net bir mesajla reddediliyor. (#5032, #5229)
+- **Temel görselden yüksek filigranlar başarısız oluyordu.** (#4858, #5021)
+- **csv-excel büyük bir CSV veya XLSX'te belleği tüketebiliyordu.** Artık iki yön de akış kullanıyor. (#4848, #4860, #4897)
+- **json-xml üst düzey diziler ve geçerli XML adı olmayan anahtarlar için geçersiz XML yazıyordu** ve bozuk XML kısmi çıktıya dönüştürülüyordu. (#4864, #4993, #4928)
+- **Kırmızı göz giderme ve gürültü giderme çıktı biçimini yok sayıyordu.** (#4933, #4881, #4845)
+- **Collage fazla görselleri sessizce atıyordu.** Artık çok azsa reddediyor ve fazlalık konusunda uyarıyor. (#4918)
+- **Bulk Rename görsel olmayan dosyaları kabul ediyordu.** (#4925)
+- **pdf-to-word'de taranmış PDF'ler** boş belgeler üretiyordu. Artık OCR teklifiyle reddediliyor ve okunamayan yazı tipli PDF'ler artık tarama sanılmıyor. (#4875, #5151, #5002)
+- **2 GiB'den büyük toplu işler girişlerini okuyamıyordu.** (#4682)
+- **PDF araçları eski tarayıcılarda çalışmıyordu.** (#4686)
+- **İşlem hatları önceki adımın çıktısını okuyamayan adımları kabul ediyordu** ve ilerleme 0'dan 100'e atlıyordu. (#4958, #4944, #4544)
+- **Düzenleyici kısayolları uzak masaüstünde hiçbir şey yapmıyordu** ve fiziksel tuş kodu olmadan tuş gönderen diğer araçlarda da. (#4915)
+- **Barkod oluşturucu kimlik doğrulama açıkken başarısız oluyordu.** (#5116)
+- **UTF-16 altyazı dosyaları geçersiz diye reddediliyordu.** (#5091)
+- **`PORT=` gibi boş bir sayısal değişken 0 anlamına geliyordu**, bu da rastgele bir bağlantı noktası bağlıyor veya bir sınırı kaldırıyordu. Boş artık ayarlanmamış anlamına geliyor. (#4588)
+- **`LOGIN_ATTEMPT_LIMIT=0` ve `API_KEYS_RATE_LIMIT_PER_MIN=0` her isteği engelliyordu** ve `LIBREOFFICE_TIMEOUT_S=0` 120 saniye anlamına geliyordu. Üçü de artık 0'ı sınır yok olarak işliyor. (#5226)
+- **Çalışma alanı 10 GB'ı geçince imaj yüklemeleri reddediyordu.** Yayımlanan imaj artık diğer sınırları gibi çalışma alanı sınırı olmadan geliyor. (#4867)
+- **AI olmayan araçların zaman aşımı mesajları GPU'lardan ve model indirmelerinden bahsediyordu.** (#4538)
+- **Docker sağlık kontrolü `PORT`'u yok sayıyordu**, bu yüzden başka bir bağlantı noktasındaki kapsayıcı sağlıksız bildiriliyordu. (#4533)
+- **Unix soketi üzerinden Postgres** başlangıç beklemesini hiç geçemiyordu. (#4973, #5198)
+- **Yüz araçları salt okunur kök dosya sisteminde başarısız oluyordu.** (#4711)
+- **Bir rolü silmek, üyelerini söylemeden kullanıcı rolüne taşıyordu.** Yanıt ve denetim günlüğü artık kimin taşındığını listeliyor. (#5005)
+
+### Yükseltme Notları {#v2-4-0-upgrade-notes}
+
+Geçişler açılışta kendi kendine çalışır. İki yenisi var:
+
+- **0013 oturum belirteçlerini yerinde yeniden özetler**, böylece kimse oturumdan çıkarılmaz. Daha sonra 2.3.0'a geri dönerseniz herkesin yeniden oturum açması gerekir.
+- **0014 parola kurallarınızı korur.** Yeni kurulumlar, bir yönetici Ayarlar > Güvenlik altında kuralları açana kadar boş olmayan her parolayı kabul eder. Kullanıcıları zaten olan bir kurulum eski varsayılanları (8 karakter, büyük harf, küçük harf, rakam) korur ve yöneticinin kaydettiği kurallar olduğu gibi kalır. (#5089)
+
+Diğer değişiklikler:
+
+- **Anonim kullanım analizleri varsayılan olarak açık kalır**, ilk çalıştırmada soru sorulmaz. Bir yönetici bunları Ayarlar > Sistem > Gizlilik altında tüm örnek için kapatabilir ve bu, PostHog ve Sentry'ye giden her şeyi durdurur. Açıkken SnapOtter, hangi araçların ve işlem hatlarının çalıştığını, ne kadar sürdüklerini, başarılı olup olmadıklarını, hata kodlarını ve dosya sayılarını, ayrıca örneğin anonim kimliğini, sürümünü, CPU mimarisini, işletim sistemini, kurulum türünü ve GPU'su olup olmadığını gönderir. Dosyalarınızı, adlarını veya yollarını, içeriklerini, OCR veya çıkarılan metni, görsel üst verilerini veya hesap kimliğini asla göndermez. Analizler kapalıyken yeni bir örnek başlatmak için ilk açılışından önce `SNAPOTTER_ANALYTICS_DEFAULT=off` ayarlayın. Sunucu açılışta ayarı okuyamazsa artık analizleri kapalı sayar. Ayrıntılar [telemetri kılavuzunda](https://docs.snapotter.com/guide/telemetry). (#5386, #4574)
+- **`HOST` bir IP adresi olmalıdır.** tcsh, `HOST` değerini makine adına ayarlar; bu yüzden tcsh'den başlatılan yerel bir kurulum açılışta bir mesajla durur. Değişkeni kaldırın veya `0.0.0.0` ya da `127.0.0.1` ayarlayın.
+- **`PUID` ve `PGID` uygulanamazsa kapsayıcıyı durdurur**, örneğin salt okunur bir kökte, `/data` dizinini sessizce uid 999'a vermek yerine. (#4894)
+- **Daha fazla araç rotası iş kuyruğunda çalışır.** html-to-image, pasaport fotoğrafı oluşturma adımı ve vectorize, eşzamanlı pencere içinde biterse hâlâ 200, bitmezse bir iş kimliğiyle 202 yanıtı verir. Content-aware resize artık her zaman 202 yanıtı verir. Bittiğindeki ilerleme karesi, eski 200 gövdesiyle aynı alanları taşır ve kabul edemediği bir giriş (25 MP üzeri veya 2 kattan fazla büyütme) akışta 422 yerine 400 ile başarısız olur. Yalnızca 200 işleyen betikler işi izlemelidir. [content-aware resize](https://docs.snapotter.com/tools/image/content-aware-resize), [vectorize](https://docs.snapotter.com/tools/image/vectorize), [pasaport fotoğrafı](https://docs.snapotter.com/tools/image/passport-photo) ve [HTML to image](https://docs.snapotter.com/tools/image/html-to-image) araç sayfaları yanıtları gösterir. (#5035, #5118, #5019, #5060)
+- **`compress-image-to-{20,50,100,200,500}kb` API yolları kullanımdan kaldırıldı.** Hâlâ çalışıyorlar. `compress`'i `{"mode":"targetSize","targetSizeKb":N}` ile kullanın. (#4475)
+- **Yeni isteğe bağlı değişkenler**: `HOST`, `SNAPOTTER_ANALYTICS_DEFAULT`, `AI_SIDECAR_IDLE_TIMEOUT` (600, `0` yardımcı süreci çalışır tutar), `EMBEDDED_PG_PORT`, `EMBEDDED_REDIS_PORT`, `EMBEDDED_DB_PASSWORDS`, `MAX_SETTINGS_PAYLOAD_KB` (64), `MAX_SUBTITLE_SIZE_MB` (1) ve `MAX_METADATA_TAG_LENGTH` (10000). `SNAPOTTER_GPU` ve `SD15_INPAINT_*` ayarları artık [yapılandırma kılavuzunda](https://docs.snapotter.com/guide/configuration) belgelenmiştir.
+
+### Teşekkürler {#v2-4-0-acknowledgements}
+
+Bu sürümdeki yeni araçların çoğu, SnapOtter kullanan birinin isteğiyle başladı.
+
+Kod ve katkılar:
+
+- **@theeaashish** ❤️: Düzenleyici kısayollarını uzak masaüstünde ve fiziksel tuş kodu olmadan tuş gönderen diğer araçlarda çalıştırdı ve Resize'ın destekleyen biçimlerde saydamlıkla doldurmasını sağladı. (#4915, #4868, #5289)
+- **@mayuriphad** ❤️: Altyazı araçlarının UTF-16 dosyalarını kabul etmesini sağladı ve json-xml'e skaler olmayan bir `#text` değeri için net bir 400 verdi. (#5091, #5090)
+- **@SuranaSanyam** ❤️: Çevrimdışı geri bildirim mesajını 21 dilin tamamında yeniden yazdı, böylece artık analiz ayarına bağlı değil, ve kimlik doğrulamasız test düzeneğini sıkılaştırdı. (#4584, #4780, #4455, #4278)
+- **@RClaudiuM** ❤️: `PORT=` gibi boş sayısal değişkenlerin 0 olmak yerine varsayılanlarına dönmesini sağladı. (#4588, #4499)
+- **@CloudCorpRecords** ❤️: AI olmayan iş zaman aşımlarının GPU'lardan ve model indirmelerinden bahsetmesini durdurdu ve geçerli ayarı adlandırdı. (#4538)
+- **@dltsum** ❤️: SCIM ve iş iptali rotalarının istek gövdesini okumadan önce kimlik doğrulamayı kontrol etmesini sağladı. (#4635)
+- **@hetbhalani** ❤️: Barkod oluşturucunun kimlik doğrulama başlığını kaybetmesini düzeltti. (#5116)
+- **@OpenLucasKaka** ❤️: 20 çevrilmiş telemetri kılavuzunu İngilizce sayfayla yeniden hizaladı. (#4636)
+- **zgy** ❤️: Docker sağlık kontrolünün ve Compose örneklerinin `PORT`'a uymasını sağladı. (#4533)
+- **@mvanhorn** ❤️: Harici görsel e2e betiğini Docker test hattıyla karıştırılmayacak şekilde yeniden adlandırdı. (#4281)
+- **@albanobattistella** ❤️: İtalyanca çeviri düzeltmeleri. (#5250)
+
+Hata raporları:
+
+- **@mahfuz-rahman007** ❤️: İmajın CVE-2026-111497'den etkilenen Node 22.23.1 ile geldiğini bildirdi ve bu, Node 22.23.4'e yükseltmeye yol açtı. (#4254, #4464)
+
+Özellik istekleri ve geri bildirimler:
+
+- **@gravelfreeman** ❤️: En-boy oranı hesaplayıcısını, Convert Case'i, oran hesaplayıcısını ve Base64'ü istedi, böylece metni üçüncü taraf sitelere yapıştırmayı bırakabildi. Dördü de yayınlandı. (#762, #763, #764, #880)
+- **@pxlnic** ❤️: Text Overlay'in uzun metni sarmasını ve kutunun serbestçe hareket etmesini istedi; bu, başlık sarma ve sürüklenebilir metin kutusuna dönüştü. (#749, #5044, #5285)
+- **@Morethanevil** ❤️: Postgres'e Unix soketi bağlantıları istedi; bunlar artık başlangıç beklemesini geçerek çalışıyor. (#460, #4973)
+- **@OpenLucasKaka** ❤️: Deponun gizli bilgi korumasının virgül veya noktalı virgülle biten ortam referanslarını işaretlediğini fark etti. Düzeltme bir bakımcı PR'ıyla geldi. (#4591, #4596)
+
+Ayrıca uygulama içi geri bildirimle bir şeyler isteyen ve adlarını bilmediğimiz herkese teşekkürler: PDF to Markdown (#1096), ses dönüştürücüleri (#1099), metin dosyalarını birleştirme (#1101), Trim Video'da zaman kodları (#728), düzleştirme ızgarası (#732), Sony `.hif` desteği (#4825), görselleri GIF'e (#4826), hareketli AVIF (#4827), Convert Subtitles (#4828), Optimize SVG (#4829), Convert Font (#4830), 4x6 kargo etiketleri (#4831) ve PDF üst verilerini kaldırma (#4837).
+
+[GitHub'da tam fark](https://github.com/snapotter-hq/SnapOtter/compare/v2.3.0...v2.4.0)
+
+---
 
 ## v2.3.0 {#v2-3-0}
 
