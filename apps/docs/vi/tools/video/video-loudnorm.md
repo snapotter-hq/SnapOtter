@@ -1,13 +1,13 @@
 ---
-description: "Chuẩn hóa âm lượng của video theo tiêu chuẩn phát sóng."
-i18n_source_hash: c7a53b5faf1b
+description: "Chuẩn hóa âm lượng âm thanh của video theo mục tiêu phát trực tuyến -16 LUFS."
+i18n_source_hash: 29e0d52b3f79
 i18n_provenance: human
-i18n_output_hash: 863140216785
+i18n_output_hash: dbed2487d5bb
 ---
 
 # Chuẩn hóa âm thanh video {#normalize-audio}
 
-Chuẩn hóa âm lượng âm thanh của video theo tiêu chuẩn độ ồn phát sóng EBU R128.
+Chuẩn hóa âm lượng âm thanh của video về -16 LUFS, mục tiêu cho phát trực tuyến và podcast, bằng cách đo độ ồn EBU R128.
 
 ## API Endpoint {#api-endpoint}
 
@@ -17,7 +17,7 @@ Nhận multipart form data gồm một file video. Công cụ này không có c�
 
 ## Parameters {#parameters}
 
-Công cụ này không có tham số nào. Nó áp dụng chuẩn hóa độ ồn EBU R128 cho track âm thanh.
+Công cụ này không có tham số nào. Nó áp dụng chuẩn hóa độ ồn EBU R128 ở -16 LUFS cho track âm thanh.
 
 ## Example Request {#example-request}
 
@@ -40,6 +40,6 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-loudnorm \
 
 ## Notes {#notes}
 
-- Dùng bộ lọc `loudnorm` của FFmpeg nhắm tới độ ồn tích hợp -16 LUFS với đỉnh thực -1.5 dBTP và dải độ ồn 11 LU (tiêu chuẩn phát sóng EBU R128).
+- Dùng bộ lọc `loudnorm` của FFmpeg nhắm tới độ ồn tích hợp -16 LUFS với đỉnh thực -1.5 dBTP và dải độ ồn 11 LU. EBU R128 là phép đo độ ồn; -16 LUFS là mục tiêu cho phát trực tuyến và podcast.
 - Tốc độ lấy mẫu âm thanh nguồn được giữ nguyên ở đầu ra.
 - Nếu video không có track âm thanh, yêu cầu trả về lỗi 400.

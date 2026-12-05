@@ -1,13 +1,13 @@
 ---
-description: "Video-Audiolautstärke auf den Broadcast-Standard normalisieren."
-i18n_source_hash: c7a53b5faf1b
+description: "Video-Audiolautstärke auf ein Streaming-Ziel von -16 LUFS normalisieren."
+i18n_source_hash: 29e0d52b3f79
 i18n_provenance: human
-i18n_output_hash: e019971d4c7a
+i18n_output_hash: 23799ddeb0a5
 ---
 
 # Videoaudio normalisieren {#normalize-audio}
 
-Video-Audiolautstärke auf den EBU-R128-Broadcast-Lautheitsstandard normalisieren.
+Video-Audiolautstärke auf -16 LUFS normalisieren, ein Ziel für Streaming und Podcasts, gemessen mit EBU R128.
 
 ## API Endpoint {#api-endpoint}
 
@@ -17,7 +17,7 @@ Nimmt Multipart-Formulardaten mit einer Videodatei entgegen. Dieses Tool hat kei
 
 ## Parameters {#parameters}
 
-Dieses Tool hat keine Parameter. Es wendet die EBU-R128-Lautheitsnormalisierung auf die Audiospur an.
+Dieses Tool hat keine Parameter. Es wendet die EBU-R128-Lautheitsnormalisierung mit -16 LUFS auf die Audiospur an.
 
 ## Example Request {#example-request}
 
@@ -40,6 +40,6 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-loudnorm \
 
 ## Notes {#notes}
 
-- Verwendet den `loudnorm`-Filter von FFmpeg, der auf -16 LUFS integrierte Lautheit mit -1.5 dBTP True Peak und 11 LU Lautheitsbereich abzielt (EBU-R128-Broadcast-Standard).
+- Verwendet den `loudnorm`-Filter von FFmpeg, der auf -16 LUFS integrierte Lautheit mit -1.5 dBTP True Peak und 11 LU Lautheitsbereich abzielt. EBU R128 ist die Lautheitsmessung; -16 LUFS ist ein Streaming- und Podcast-Ziel.
 - Die Abtastrate des Quellaudios wird in der Ausgabe beibehalten.
 - Wenn das Video keine Audiospur hat, gibt die Anfrage einen 400-Fehler zurück.

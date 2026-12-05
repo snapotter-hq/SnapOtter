@@ -1,13 +1,13 @@
 ---
-description: "将视频音频音量归一化到广播标准。"
-i18n_source_hash: c7a53b5faf1b
+description: "将视频音频音量归一化到 -16 LUFS 的流媒体目标。"
+i18n_source_hash: 29e0d52b3f79
 i18n_provenance: human
-i18n_output_hash: 3523e302d9c6
+i18n_output_hash: 97e92c202de5
 ---
 
 # 视频音频标准化 {#normalize-audio}
 
-将视频音频音量归一化到 EBU R128 广播响度标准。
+使用 EBU R128 响度测量，将视频音频音量归一化到 -16 LUFS，这是面向流媒体和播客的目标。
 
 ## API Endpoint {#api-endpoint}
 
@@ -17,7 +17,7 @@ i18n_output_hash: 3523e302d9c6
 
 ## Parameters {#parameters}
 
-此工具没有参数。它会对音轨应用 EBU R128 响度归一化。
+此工具没有参数。它会对音轨应用 -16 LUFS 的 EBU R128 响度归一化。
 
 ## Example Request {#example-request}
 
@@ -40,6 +40,6 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-loudnorm \
 
 ## Notes {#notes}
 
-- 使用 FFmpeg 的 `loudnorm` 滤镜，目标为 -16 LUFS 综合响度、-1.5 dBTP 真峰值和 11 LU 响度范围（EBU R128 广播标准）。
+- 使用 FFmpeg 的 `loudnorm` 滤镜，目标为 -16 LUFS 综合响度、-1.5 dBTP 真峰值和 11 LU 响度范围。EBU R128 是响度测量方法，-16 LUFS 是面向流媒体和播客的目标。
 - 源音频采样率会在输出中保留。
 - 如果视频没有音轨，请求将返回 400 错误。
