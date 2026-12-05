@@ -12386,6 +12386,7 @@ paths:
                     สตริง JSON พร้อมตัวเลือก:
                     - `fadeInS` (ตัวเลข 0-30, ค่าเริ่มต้น 1) - ระยะเวลาเฟดอินเป็นวินาที
                     - `fadeOutS` (ตัวเลข 0-30, ค่าเริ่มต้น 1) - ระยะเวลาเฟดเอาต์เป็นวินาที
+                    ต้องมี `fadeInS` หรือ `fadeOutS` อย่างน้อยหนึ่งค่าที่มากกว่า 0
             example:
               file: photo.png
               settings: '{}'
@@ -36825,9 +36826,9 @@ x-i18n:
       provenance: machine
       outputHash: b5bd5f8949e8
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b6ef3440164c
+      sourceHash: 1c12adad2fd5
       provenance: machine
-      outputHash: 4a6981775100
+      outputHash: b2ddd690b8fa
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

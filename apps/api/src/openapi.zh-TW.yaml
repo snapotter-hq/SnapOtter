@@ -12371,6 +12371,7 @@ paths:
                     選項的 JSON 字串：
                     - `fadeInS`（number 0-30，預設 1）- 淡入時長（秒）
                     - `fadeOutS`（number 0-30，預設 1）- 淡出時長（秒）
+                    `fadeInS` 或 `fadeOutS` 至少有一個必須大於 0。
             example:
               file: photo.png
               settings: '{}'
@@ -36808,9 +36809,9 @@ x-i18n:
       provenance: machine
       outputHash: d7c1ca8c15dc
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b6ef3440164c
+      sourceHash: 1c12adad2fd5
       provenance: machine
-      outputHash: 139d01c11ccc
+      outputHash: e39bb8516d6c
     ptr:/paths/~1api~1v1~1tools~1audio~1fade-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine
