@@ -140,7 +140,7 @@ export interface ToolRouteConfig<T> {
    * statusCode (default 400) before any job is enqueued (vs a worker 422).
    */
   preValidate?: (ctx: {
-    inputs: { filename: string; buffer: Buffer }[];
+    inputs: { filename: string; buffer: Buffer; durationS?: number | null }[];
     settings: T;
   }) => Promise<void> | void;
   /**
@@ -217,7 +217,7 @@ export interface AnyToolRouteConfig {
   maxInputs?: number;
   minInputs?: number;
   preValidate?: (ctx: {
-    inputs: { filename: string; buffer: Buffer }[];
+    inputs: { filename: string; buffer: Buffer; durationS?: number | null }[];
     settings: unknown;
   }) => Promise<void> | void;
   inputKinds?: ("video" | "audio" | "image" | "subtitle")[];
@@ -564,7 +564,11 @@ export function createToolRoute<T>(app: FastifyInstance, config: ToolRouteConfig
 
         // Prepare all files through the modality input handler
         const inputRefs: string[] = [];
-        const preparedInputs: { filename: string; buffer: Buffer }[] = [];
+        const preparedInputs: {
+          filename: string;
+          buffer: Buffer;
+          durationS?: number | null;
+        }[] = [];
         for (let i = 0; i < received.length; i++) {
           const upload = received[i];
           let fileBuffer: Buffer;
@@ -576,6 +580,7 @@ export function createToolRoute<T>(app: FastifyInstance, config: ToolRouteConfig
           }
           const originalBuffer = fileBuffer;
           let fname = upload.filename;
+          let preparedDurationS: number | null | undefined;
 
           try {
             const prepared = await inputHandlerForInput(modality, config.inputKinds, i).prepare(
@@ -608,6 +613,7 @@ export function createToolRoute<T>(app: FastifyInstance, config: ToolRouteConfig
             );
             fileBuffer = prepared.buffer;
             fname = prepared.filename;
+            preparedDurationS = prepared.durationS;
           } catch (err) {
             if (err instanceof InputValidationError) {
               reportEngineUnavailable(err, config.toolId, request.log);
@@ -642,7 +648,11 @@ export function createToolRoute<T>(app: FastifyInstance, config: ToolRouteConfig
           }
 
           if (config.preValidate) {
-            preparedInputs.push({ filename: fname, buffer: fileBuffer });
+            preparedInputs.push({
+              filename: fname,
+              buffer: fileBuffer,
+              durationS: preparedDurationS,
+            });
           }
         }
 

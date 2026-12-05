@@ -27,6 +27,13 @@ export class InputValidationError extends Error {
 export interface PreparedInput {
   buffer: Buffer;
   filename: string;
+  /**
+   * Duration read by the media handler's intake ffprobe. Video/audio/image
+   * handlers set it (null when the probe reports none); document and
+   * subtitle handlers leave it undefined. Lets a tool's preValidate reject a
+   * start offset past the end before enqueue without a second ffprobe.
+   */
+  durationS?: number | null;
 }
 
 /**
