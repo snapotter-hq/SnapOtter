@@ -1,8 +1,8 @@
 ---
 description: "Vollständige REST-API-Referenz. Tool-Endpunkte, Stapelverarbeitung, Pipelines, Dateibibliothek, Authentifizierung, Teams und Admin-Operationen."
-i18n_output_hash: 29989d885e33
-i18n_source_hash: 15ebdb0500ea
+i18n_source_hash: 462a2696c40d
 i18n_provenance: human
+i18n_output_hash: 532f7b2124a1
 i18n_hash_version: 2
 ---
 
@@ -14,6 +14,10 @@ Maschinenlesbare Spezifikationen:
 - `/api/v1/openapi.yaml` - OpenAPI-3.1-Spezifikation
 - `/llms.txt` - LLM-freundliche Zusammenfassung
 - `/llms-full.txt` - Vollständige LLM-freundliche Dokumentation
+
+## Ratenlimits {#rate-limits}
+
+Jede Operation unterliegt dem globalen Ratenbegrenzer, daher kann jeder Endpoint `429` zurückgeben, sobald ein Client sein Zeitfenster überschreitet, auch wenn die Operation kein eigenes Limit festlegt. Operationen mit eigenem Limit führen `429` ebenfalls in ihren Antworten auf. Der Header `Retry-After` sagt, wann ein erneuter Versuch sinnvoll ist.
 
 ## Authentifizierung {#authentication}
 

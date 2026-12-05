@@ -1,8 +1,8 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_output_hash: c7c386f51819
-i18n_source_hash: 15ebdb0500ea
+i18n_source_hash: 462a2696c40d
 i18n_provenance: human
+i18n_output_hash: c85cac948cb0
 i18n_hash_version: 2
 ---
 
@@ -14,6 +14,10 @@ Makine tarafından okunabilir belirtimler:
 - `/api/v1/openapi.yaml` - OpenAPI 3.1 belirtimi
 - `/llms.txt` - LLM dostu özet
 - `/llms-full.txt` - Eksiksiz LLM dostu belgeler
+
+## Hız sınırları {#rate-limits}
+
+Her işlem genel hız sınırlayıcısının arkasındadır, bu yüzden bir istemci penceresini aştığında işlem kendi sınırını belirlemese bile herhangi bir uç nokta `429` döndürebilir. Kendi sınırı olan işlemler yanıtlarında `429`u da listeler. `Retry-After` başlığı ne zaman yeniden deneneceğini söyler.
 
 ## Kimlik Doğrulama {#authentication}
 

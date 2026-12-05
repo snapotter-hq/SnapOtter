@@ -11,6 +11,10 @@ Machine-readable specs:
 - `/llms.txt` - LLM-friendly summary
 - `/llms-full.txt` - Complete LLM-friendly docs
 
+## Rate Limits {#rate-limits}
+
+Every operation is behind the global rate limiter, so any endpoint can return `429` once a client exceeds its window, even when the operation does not set a limit of its own. Routes with their own limit also document `429`. The `Retry-After` header says when to retry.
+
 ## Authentication {#authentication}
 
 All endpoints require authentication unless `AUTH_ENABLED=false`.

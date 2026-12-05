@@ -14,6 +14,10 @@ info:
     2. **Khóa API** - Tạo một khóa qua giao diện Cài đặt hoặc `POST /api/v1/api-keys`. Các khóa có tiền tố `si_`. Truyền nó dưới dạng `Authorization: Bearer si_...`.
 
     Các endpoint được đánh dấu biểu tượng ổ khóa yêu cầu xác thực. Các endpoint chỉ dành cho quản trị viên được ghi chú trong phần mô tả của chúng.
+
+    ## Giới hạn tần suất
+
+    Mọi thao tác đều đi qua bộ giới hạn tần suất toàn cục, nên bất kỳ endpoint nào cũng có thể trả về 429 khi máy khách vượt quá cửa sổ của mình, kể cả khi thao tác không đặt giới hạn riêng. Các thao tác có giới hạn riêng cũng liệt kê 429 trong phản hồi.
   license:
     name: AGPL-3.0
     url: https://github.com/snapotter-hq/snapotter/blob/main/LICENSE
@@ -6076,6 +6080,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '503':
           description: Dịch vụ trình duyệt không khả dụng
           content:
@@ -6378,6 +6384,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/pipeline/execute:
     post:
       operationId: executePipeline
@@ -6461,6 +6469,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '501':
           description: Chưa cài đặt tính năng
           content:
@@ -6547,6 +6557,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/pipeline/list:
     get:
       operationId: listPipelines
@@ -6603,6 +6615,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/pipeline/{id}:
     delete:
       operationId: deletePipeline
@@ -6656,6 +6670,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/pipeline/tools:
     get:
       operationId: listPipelineTools
@@ -6761,6 +6777,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/upload:
     post:
       operationId: uploadImage
@@ -6831,6 +6849,8 @@ paths:
                 $ref: '#/components/schemas/ForbiddenError'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/download/{jobId}/{filename}:
     get:
       operationId: downloadProcessedImage
@@ -6994,6 +7014,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
     delete:
       operationId: bulkDeleteFiles
       tags:
@@ -7044,6 +7066,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/files/download:
     post:
       operationId: bulkDownloadFiles
@@ -7176,6 +7200,8 @@ paths:
               example:
                 error: Storage quota exceeded. Used 1030.0MB of 1024.0MB
                 code: STORAGE_QUOTA_EXCEEDED
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/files/save-result:
     post:
       operationId: saveProcessingResult
@@ -7334,6 +7360,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/files/{id}/download:
     get:
       operationId: downloadSavedFile
@@ -7372,6 +7400,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/files/{id}/thumbnail:
     get:
       operationId: getFileThumbnail
@@ -7410,6 +7440,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/fetch-urls:
     post:
       operationId: fetchImageUrls
@@ -7508,6 +7540,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ForbiddenError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/config/locale:
     get:
       operationId: getLocaleConfig
@@ -8119,6 +8153,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
     get:
       operationId: listApiKeys
       tags:
@@ -8178,6 +8214,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/api-keys/{id}:
     delete:
       operationId: deleteApiKey
@@ -8213,6 +8251,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/settings:
     get:
       operationId: getSettings
@@ -8242,6 +8282,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
     put:
       operationId: updateSettings
       tags:
@@ -8292,6 +8334,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ForbiddenError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/settings/{key}:
     get:
       operationId: getSetting
@@ -8340,6 +8384,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/teams:
     get:
       operationId: listTeams
@@ -8654,6 +8700,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/jobs/{jobId}/progress:
     get:
       operationId: getJobProgress
@@ -8784,6 +8832,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/admin/health:
     get:
       operationId: adminHealthCheck
@@ -9038,6 +9088,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/feedback:
     post:
       operationId: submitFeedback
@@ -9207,6 +9259,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/admin/tools/{toolId}/features/install:
     post:
       operationId: installToolFeatures
@@ -9280,6 +9334,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/admin/features/{bundleId}/install:
     post:
       operationId: installFeature
@@ -9371,6 +9427,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ConflictError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '503':
           description: Khóa tin cậy runtime OCR chưa được cấu hình trong image này
           content:
@@ -9432,6 +9490,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ConflictError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/admin/features/disk-usage:
     get:
       operationId: getFeatureDiskUsage
@@ -27241,6 +27301,8 @@ paths:
           description: Kết quả yêu cầu hủy
         '401':
           description: Yêu cầu xác thực
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/preferences:
     get:
       operationId: getPreferences
@@ -27255,6 +27317,8 @@ paths:
           description: Bản đồ tùy chọn
         '401':
           description: Yêu cầu xác thực
+        '429':
+          $ref: '#/components/responses/RateLimited'
     put:
       operationId: updatePreferences
       tags:
@@ -27277,6 +27341,8 @@ paths:
           description: Nội dung tùy chọn không hợp lệ
         '401':
           description: Yêu cầu xác thực
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/auth/mfa/enroll:
     post:
       operationId: enrollMfa
@@ -27552,6 +27618,8 @@ paths:
           description: Không tìm thấy tệp
         '422':
           description: Không thể tạo bản xem trước
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/preview/generate:
     post:
       operationId: generateUploadPreview
@@ -27583,6 +27651,8 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '422':
           description: Không thể tạo bản xem trước
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/admin/log-level:
     get:
       operationId: getLogLevel
@@ -27784,6 +27854,8 @@ paths:
           description: Khóa nhập đang được giữ, hoặc gói cần AVX mà CPU này không có (mã FEATURE_CPU_UNSUPPORTED)
         '413':
           description: Một tệp trong lần nhập vượt quá 20 GiB. Route này có giới hạn kích thước riêng; `MAX_UPLOAD_SIZE_MB` không áp dụng cho route này.
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '507':
           description: Không đủ dung lượng lưu trữ cho tệp lưu trữ đã xác thực và runtime sau khi giải nén
   /api/v1/enterprise/scim/token:
@@ -27860,6 +27932,8 @@ paths:
       responses:
         '200':
           description: Danh sách người dùng SCIM
+        '429':
+          $ref: '#/components/responses/RateLimited'
     post:
       operationId: createScimUser
       security:
@@ -27871,6 +27945,8 @@ paths:
       responses:
         '201':
           description: Đã tạo người dùng SCIM
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/scim/v2/Users/{id}:
     get:
       operationId: getScimUser
@@ -27890,6 +27966,8 @@ paths:
       responses:
         '200':
           description: Người dùng SCIM
+        '429':
+          $ref: '#/components/responses/RateLimited'
     put:
       operationId: updateScimUser
       security:
@@ -27908,6 +27986,8 @@ paths:
       responses:
         '200':
           description: Đã cập nhật người dùng SCIM
+        '429':
+          $ref: '#/components/responses/RateLimited'
     delete:
       operationId: deleteScimUser
       security:
@@ -27926,6 +28006,8 @@ paths:
       responses:
         '200':
           description: Đã vô hiệu hóa người dùng SCIM
+        '429':
+          $ref: '#/components/responses/RateLimited'
     patch:
       operationId: patchScimUser
       security:
@@ -27998,6 +28080,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/scim/v2/Groups:
     get:
       operationId: listScimGroups
@@ -28010,6 +28094,8 @@ paths:
       responses:
         '200':
           description: Danh sách nhóm SCIM
+        '429':
+          $ref: '#/components/responses/RateLimited'
     post:
       operationId: createScimGroup
       security:
@@ -28021,6 +28107,8 @@ paths:
       responses:
         '201':
           description: Đã tạo nhóm SCIM
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/scim/v2/Groups/{id}:
     get:
       operationId: getScimGroup
@@ -28040,6 +28128,8 @@ paths:
       responses:
         '200':
           description: Nhóm SCIM
+        '429':
+          $ref: '#/components/responses/RateLimited'
     put:
       operationId: updateScimGroup
       security:
@@ -28058,6 +28148,8 @@ paths:
       responses:
         '200':
           description: Đã cập nhật nhóm SCIM
+        '429':
+          $ref: '#/components/responses/RateLimited'
     delete:
       operationId: deleteScimGroup
       security:
@@ -28076,6 +28168,8 @@ paths:
       responses:
         '204':
           description: Đã xóa nhóm SCIM
+        '429':
+          $ref: '#/components/responses/RateLimited'
     patch:
       operationId: patchScimGroup
       security:
@@ -28148,6 +28242,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/enterprise/audit/export:
     get:
       operationId: exportAuditLog
@@ -28550,6 +28646,8 @@ paths:
           description: Kết quả kiểm tra sẵn sàng nâng cấp
         '403':
           description: Tính năng chưa được cấp phép hoặc không đủ quyền
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /llms.txt:
     get:
       operationId: getLlmsTxt
@@ -28598,6 +28696,8 @@ paths:
               schema:
                 type: string
               example: example
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/tools/popular:
     get:
       operationId: getPopularTools
@@ -28626,9 +28726,9 @@ x-i18n:
   generator: scripts/i18n/adapters/api-spec.mjs
   entries:
     info.description:
-      sourceHash: 822a74e130a5
+      sourceHash: 764e3b9351eb
       provenance: machine
-      outputHash: 7e6c979cd74b
+      outputHash: d2c5b45433d1
     tags.Tools.description:
       sourceHash: 0f3ee28f3b19
       provenance: machine

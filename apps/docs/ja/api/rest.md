@@ -1,8 +1,8 @@
 ---
 description: "完全な REST API リファレンス。ツールエンドポイント、バッチ処理、パイプライン、ファイルライブラリ、認証、チーム、管理者操作。"
-i18n_output_hash: 069760514c1a
-i18n_source_hash: 15ebdb0500ea
+i18n_source_hash: 462a2696c40d
 i18n_provenance: human
+i18n_output_hash: d5c9a134e4e7
 i18n_hash_version: 2
 ---
 
@@ -14,6 +14,10 @@ i18n_hash_version: 2
 - `/api/v1/openapi.yaml` - OpenAPI 3.1 仕様
 - `/llms.txt` - LLM 向けのサマリー
 - `/llms-full.txt` - LLM 向けの完全なドキュメント
+
+## レート制限 {#rate-limits}
+
+すべてのオペレーションはグローバルなレートリミッターの対象です。そのため、オペレーション自体が制限を設定していなくても、クライアントがウィンドウを超えるとどのエンドポイントも `429` を返すことがあります。独自の制限を持つオペレーションは、レスポンスにも `429` を記載しています。`Retry-After` ヘッダーは再試行の時期を示します。
 
 ## 認証 {#authentication}
 

@@ -1,8 +1,8 @@
 ---
 description: "Referencia completa de la API REST. Endpoints de herramientas, procesamiento por lotes, pipelines, biblioteca de archivos, autenticación, equipos y operaciones de administración."
-i18n_output_hash: 21f3fdac2e9a
-i18n_source_hash: 15ebdb0500ea
+i18n_source_hash: 462a2696c40d
 i18n_provenance: human
+i18n_output_hash: 6038b9cb66e7
 i18n_hash_version: 2
 ---
 
@@ -14,6 +14,10 @@ Especificaciones legibles por máquina:
 - `/api/v1/openapi.yaml` - especificación OpenAPI 3.1
 - `/llms.txt` - resumen apto para LLM
 - `/llms-full.txt` - documentación completa apta para LLM
+
+## Límites de peticiones {#rate-limits}
+
+Todas las operaciones pasan por el limitador global, así que cualquier endpoint puede devolver `429` cuando un cliente supera su ventana, incluso si la operación no define un límite propio. Las operaciones con límite propio también indican `429` en sus respuestas. La cabecera `Retry-After` indica cuándo reintentar.
 
 ## Autenticación {#authentication}
 
