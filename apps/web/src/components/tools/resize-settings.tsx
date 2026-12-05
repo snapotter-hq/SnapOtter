@@ -79,9 +79,11 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
         setNativeSize({ url: nativeImageUrl, width: naturalWidth, height: naturalHeight });
       }
     };
+    image.onerror = () => setNativeSize(null);
     image.src = nativeImageUrl;
     return () => {
       image.onload = null;
+      image.onerror = null;
     };
   }, [nativeImageUrl]);
 
@@ -256,12 +258,16 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
   const selectedNativeSize = nativeSize?.url === nativeImageUrl ? nativeSize : null;
   const sourceWidth = storedWidth ?? selectedNativeSize?.width;
   const sourceHeight = storedHeight ?? selectedNativeSize?.height;
+  // A source dimension only helps as a placeholder while both fields are empty.
+  // Once one side is typed the server derives the other, so the old source
+  // number would mislead.
+  const showSourcePlaceholders = width === "" && height === "";
   // Reuse the crop canvas's existing original-dimensions label in every locale.
   const originalSize =
     tab === "custom" && sourceWidth !== undefined && sourceHeight !== undefined
       ? format(t.toolSettings["crop-canvas"].originalSize, {
           width: sourceWidth,
-          height: `${sourceHeight} px`,
+          height: sourceHeight,
         })
       : null;
   const dimensionDescriptions =
@@ -293,7 +299,7 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
             value={width}
             onChange={(e) => handleWidthChange(e.target.value)}
             placeholder={
-              tab === "custom" && sourceWidth !== undefined
+              tab === "custom" && showSourcePlaceholders && sourceWidth !== undefined
                 ? String(sourceWidth)
                 : t.toolSettings.resize.auto
             }
@@ -315,7 +321,7 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
             value={height}
             onChange={(e) => handleHeightChange(e.target.value)}
             placeholder={
-              tab === "custom" && sourceHeight !== undefined
+              tab === "custom" && showSourcePlaceholders && sourceHeight !== undefined
                 ? String(sourceHeight)
                 : t.toolSettings.resize.auto
             }
