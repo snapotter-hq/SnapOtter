@@ -2,13 +2,14 @@ import { randomUUID } from "node:crypto";
 import { rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { MAX_PAGE_SPEC_LENGTH } from "@snapotter/shared";
 import { type QpdfOptions, runQpdf } from "./qpdf.js";
 
 // qpdf page ranges: digits, commas, hyphens, r-prefixed (r1 = last), and z (last page).
 const RANGE_RE = /^[0-9rz][0-9rz,-]*$/i;
 
 export function assertValidRange(range: string): void {
-  if (!RANGE_RE.test(range) || range.length > 200) {
+  if (!RANGE_RE.test(range) || range.length > MAX_PAGE_SPEC_LENGTH) {
     throw new Error(`Invalid page range: ${range.slice(0, 50)}`);
   }
 }
@@ -135,9 +136,9 @@ export async function qpdfPagesSpec(
 
 /**
  * Internal variant of qpdfPagesSpec that validates the grammar (charset) but
- * NOT the 200-character length cap. Use ONLY for specs built programmatically
- * from validated integers (e.g. keepPages derived from parsePageSpec output),
- * never for raw user input.
+ * NOT the MAX_PAGE_SPEC_LENGTH length cap. Use ONLY for specs built
+ * programmatically from validated integers (e.g. keepPages derived from
+ * parsePageSpec output), never for raw user input.
  *
  * Trust boundary: the caller guarantees every number in the spec originated
  * from parsePageSpec (which validates bounds against the real page count).
@@ -258,7 +259,7 @@ export async function qpdfAssemblePages(
   // pairs need 11.9+. Ranges are comma-joined plain page numbers; runs longer
   // than the plan item stay consecutive, so runs of an ascending same-doc
   // sequence could collapse to "a-b", but there is no argv length pressure
-  // where the 200-character pages-spec cap applied.
+  // where the MAX_PAGE_SPEC_LENGTH pages-spec cap applied.
   const runs: Array<{ doc: number; spec: string[] }> = [];
   for (const item of plan) {
     const last = runs[runs.length - 1];
