@@ -13,7 +13,13 @@ import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { extname } from "node:path";
 import { PassThrough, type Readable } from "node:stream";
-import { hasServerErrorStatus, isSafeMessageError, mimeForExt, SafeError } from "@snapotter/shared";
+import {
+  hasServerErrorStatus,
+  IMAGE_EXT_TO_MIME,
+  isSafeMessageError,
+  mimeForExt,
+  SafeError,
+} from "@snapotter/shared";
 import archiver from "archiver";
 import { and, desc, eq, inArray, like, sql } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
@@ -33,6 +39,7 @@ import {
   streamStoredFile,
 } from "../lib/file-storage.js";
 import {
+  imageDecodes,
   type ValidationResult,
   validatedImageMime,
   validateImageBuffer,
@@ -94,10 +101,24 @@ export function extToMime(ext: string): string {
  * Only validateImageBuffer() can vouch for an image type, so an image/* claim
  * for bytes that failed it becomes application/octet-stream (#1349). Any other
  * claim is kept: video, audio, PDF and Office files have no sniff here, and
- * their previews branch on that type.
+ * their previews branch on that type. The upload route refuses an image claim
+ * outright (#4352); save-result still stores tool output of any modality, and
+ * this keeps an unverified image/* name there from claiming a type.
  */
 export function unverifiedMime(claimedMime: string): string {
   return claimedMime.startsWith("image/") ? "application/octet-stream" : claimedMime;
+}
+
+/**
+ * Whether a multipart part claims to be an image, by the type it declares or
+ * the extension it carries. The library keeps images, so such a part must
+ * validate and decode as one or it is refused (#4352). Non-image types
+ * (video, audio, PDF, Office) are still accepted with the type they claim.
+ */
+export function claimsImage(mimetype: string | undefined, filename: string): boolean {
+  if (mimetype?.toLowerCase().startsWith("image/")) return true;
+  const ext = extname(filename).toLowerCase().replace(/^\./, "");
+  return ext !== "" && Object.hasOwn(IMAGE_EXT_TO_MIME, ext);
 }
 
 export function thumbnailContentType(mimeType: string): "image/webp" | "image/png" | "image/jpeg" {
@@ -262,10 +283,12 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
   /**
    * POST /api/v1/files/upload
    *
-   * Multipart form with one or more file parts. Each is checked as an image
-   * (magic bytes + dimensions); one that passes is stored with its sniffed
-   * type, one that doesn't is still kept, under a type from
-   * unverifiedMime(). Stores to disk, creates DB record.
+   * Multipart form with one or more file parts. A part that claims to be an
+   * image, by its declared type or filename, is validated (magic bytes,
+   * dimensions, and a one-pixel decode) and refused with 400 if it isn't one
+   * (#4352). Non-image media (video, audio, PDF, Office) is still kept under
+   * the type it claims, which is what its previews branch on. Stores to disk,
+   * creates DB record.
    */
   app.post(
     "/api/v1/files/upload",
@@ -383,8 +406,8 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
 
           // Validated after sanitizing, so the type describes the bytes that
           // are stored: a hostile SVG that only decodes once it's clean is an
-          // SVG (#1550). Non-images fail here and keep a type from
-          // unverifiedMime().
+          // SVG (#1550). A non-image claim keeps a type from unverifiedMime();
+          // image claims are refused below (#4352).
           const validation = await validateImageBuffer(safeBuffer, safeName).catch((err) => {
             if (err instanceof DecoderOutOfMemoryError || hasServerErrorStatus(err)) throw err;
             request.log.warn({ err, filename: safeName }, "Image validation threw unexpectedly");
@@ -428,10 +451,33 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
               }
             }
           }
+          const accepted = isValidImage ? (validation as ValidationResult) : null;
+          // A header can pass while the pixels can't decode (a truncated JPEG,
+          // say), which is the failure a tool answers (#949). The library
+          // refuses it rather than filing it as an image (#4352).
+          const decodeFailed =
+            accepted !== null && !(await imageDecodes(safeBuffer, accepted.format));
+          if (decodeFailed) {
+            request.log.warn(
+              { filename: safeName, format: accepted?.format },
+              "Uploaded image did not decode",
+            );
+          }
+          const storedAsImage = accepted !== null && !decodeFailed;
+          if (!storedAsImage && claimsImage(part.mimetype, safeName)) {
+            const reason =
+              validation?.valid === false
+                ? validation.reason
+                : decodeFailed
+                  ? "the file is corrupt or its image data can't be decoded"
+                  : "Unrecognized image format";
+            await discardStaged();
+            return reply.status(400).send({ error: `Not a supported image: ${reason}` });
+          }
           const mimeType =
-            (isValidImage && validatedImageMime(validation, safeName)) ||
+            (storedAsImage && accepted && validatedImageMime(accepted, safeName)) ||
             unverifiedMime(part.mimetype || "application/octet-stream");
-          const dimensions = measuredDimensions(isValidImage ? validation : null);
+          const dimensions = measuredDimensions(storedAsImage ? accepted : null);
 
           const storedName = await saveFile(safeBuffer, safeName);
           stagedBytes += safeBuffer.length;
