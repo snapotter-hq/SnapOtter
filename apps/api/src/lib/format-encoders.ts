@@ -142,9 +142,25 @@ export async function encodeEps(inputBuffer: Buffer): Promise<Buffer> {
   try {
     const pngBuffer = await sharp(inputBuffer).png().toBuffer();
     await writeFile(inputPath, pngBuffer);
-    await execFileAsync(cmd, magickArgs(cmd, [inputPath, `eps:${outputPath}`]), {
-      timeout: 60_000,
-    });
+    // sharp writes PNG resolution as an integer pixels-per-metre pHYs chunk, so
+    // 72 dpi comes back as 2834 px/m (71.98 dpi). ImageMagick then scales the
+    // EPS page by 72/71.98, and a 4000px image becomes a 4001pt page (#4448).
+    // Hand it the source density directly, defaulting to 72 so a raster with no
+    // density maps 1px to 1pt, and the page matches the pixel dimensions.
+    const { density } = await sharp(inputBuffer).metadata();
+    const epsDensity = density && Number.isFinite(density) ? density : 72;
+    await execFileAsync(
+      cmd,
+      magickArgs(cmd, [
+        "-density",
+        String(epsDensity),
+        "-units",
+        "PixelsPerInch",
+        inputPath,
+        `eps:${outputPath}`,
+      ]),
+      { timeout: 60_000 },
+    );
     return await readFile(outputPath);
   } finally {
     await rm(inputPath, { force: true }).catch(() => {});
