@@ -1,12 +1,14 @@
 /**
  * SVG uploads must be sanitized whether or not Sharp can parse them.
  *
- * Both the standalone upload (/api/v1/upload) and the library upload
- * (/api/v1/files/upload) accept every file type, so a file Sharp rejects is
- * stored anyway. The sanitizer used to run only after a successful image
- * validation, which meant any SVG that made Sharp fail (a DOCTYPE with an
- * external entity, say) was persisted with its payload intact and served back
- * as image/svg+xml. Two sibling gaps ride along: the sanitizer skipped
+ * The standalone upload (/api/v1/upload) accepts every file type, so a file
+ * Sharp rejects is stored anyway and must be sanitized first. The library
+ * upload (/api/v1/files/upload) keeps images only (#4352): it sanitizes an SVG
+ * before deciding, stores one that decodes once clean, and refuses one that
+ * still doesn't decode. The sanitizer used to run only after a successful
+ * image validation, which meant any SVG that made Sharp fail (a DOCTYPE with
+ * an external entity, say) was persisted with its payload intact and served
+ * back as image/svg+xml. Two sibling gaps ride along: the sanitizer skipped
  * namespace-prefixed element names, and SVG detection missed files whose
  * first construct is a DOCTYPE or a comment.
  */
@@ -62,12 +64,16 @@ const PAYLOADS = [
     filename: "xxe.svg",
     content: readFixture(fixtures.security.svgXxeFile),
     mustNotMatch: [/<!DOCTYPE/i, /<!ENTITY/i],
+    // Sanitizing drops the DOCTYPE but leaves the &xxe; reference, so the
+    // library refuses it rather than storing an image claim it can't decode.
+    libraryRejected: true,
   },
   {
     label: "a DOCTYPE with an external entity inside a gzip compressed SVGZ",
     filename: "xxe.svgz",
     content: readFixture(fixtures.security.svgXxeFileZipped),
     mustNotMatch: [/<!DOCTYPE/i, /<!ENTITY/i],
+    libraryRejected: true,
   },
   {
     label: "an XHTML-namespaced script element, which Sharp accepts",
@@ -138,10 +144,18 @@ describe("standalone upload sanitizes SVG regardless of image validation", () =>
   }
 });
 
-describe("library upload sanitizes SVG regardless of image validation", () => {
+describe("library upload sanitizes SVG and refuses what stays undecodable", () => {
   for (const payload of PAYLOADS) {
-    it(`strips ${payload.label}`, async () => {
+    it(`${payload.libraryRejected ? "refuses" : "stores sanitized"} ${payload.label}`, async () => {
       const uploadRes = await upload("/api/v1/files/upload", payload.filename, payload.content);
+
+      if (payload.libraryRejected) {
+        expect(uploadRes.statusCode, uploadRes.body).toBe(400);
+        expect(JSON.parse(uploadRes.body).error).toMatch(/not a supported image/i);
+        expect(JSON.parse(uploadRes.body)).not.toHaveProperty("files");
+        return;
+      }
+
       expect(uploadRes.statusCode).toBe(201);
       const fileId = JSON.parse(uploadRes.body).files[0].id;
 

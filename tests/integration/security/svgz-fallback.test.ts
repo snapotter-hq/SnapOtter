@@ -19,8 +19,8 @@ afterAll(async () => {
   await testApp.cleanup();
 });
 
-describe("SVGZ fallback behavior", () => {
-  it("keeps .svgz extension if it does not contain a valid SVG", async () => {
+describe("an .svgz upload that holds no SVG is refused", () => {
+  it("rejects a gzipped non-SVG as not a supported image (#4352)", async () => {
     // A gzipped file containing a plain text string
     const gzippedText = gzipSync(Buffer.from("This is just some text, not an SVG"));
 
@@ -40,10 +40,8 @@ describe("SVGZ fallback behavior", () => {
       payload: body,
     });
 
-    expect(uploadRes.statusCode).toBe(201);
-    const result = JSON.parse(uploadRes.body);
-
-    // It should keep the .svgz extension since it fell back to binary
-    expect(result.files[0].originalName).toBe("test-invalid.svgz");
+    expect(uploadRes.statusCode, uploadRes.body).toBe(400);
+    expect(uploadRes.json().error).toMatch(/not a supported image/i);
+    expect(uploadRes.json()).not.toHaveProperty("files");
   });
 });

@@ -1,7 +1,11 @@
 import { extname } from "node:path";
 import { createGunzip } from "node:zlib";
 import { extToMime, formatToMime } from "@snapotter/image-engine";
-import { CAMERA_RAW_INPUTS, MAX_RESIZE_OUTPUT_DIMENSION } from "@snapotter/shared";
+import {
+  CAMERA_RAW_INPUTS,
+  hasServerErrorStatus,
+  MAX_RESIZE_OUTPUT_DIMENSION,
+} from "@snapotter/shared";
 import sharp from "sharp";
 import { env } from "../config.js";
 import { asDecoderOutOfMemory, DecoderOutOfMemoryError } from "./format-decoders.js";
@@ -375,6 +379,42 @@ export async function validateImageBuffer(
     const outOfMemory = asDecoderOutOfMemory(err);
     if (outOfMemory instanceof DecoderOutOfMemoryError) throw outOfMemory;
     return { valid: false, reason: "Failed to read image metadata", cause: err };
+  }
+}
+
+/**
+ * Whether a validated format's pixels can be decoded here to prove the bytes
+ * really are an image. Formats Sharp can't decode natively
+ * (CLI_DECODED_FORMATS) are skipped: a decode would fail on a real file, and a
+ * tool decodes them later. SVG is skipped because intake sanitizes it and a
+ * tool renders it; AVIF is skipped because a Sharp codec gap there is not
+ * evidence the file is bad, and the tool route falls back to a CLI decoder.
+ */
+function hasNativeDecode(format: string): boolean {
+  return format !== "svg" && format !== "avif" && !CLI_DECODED_FORMATS.has(format);
+}
+
+/**
+ * Decode one pixel to prove an image's pixels decode at all.
+ * validateImageBuffer() reads only the header for formats Sharp handles, so a
+ * truncated JPEG passes it (its SOF marker still says 1200x800) and only fails
+ * on its first real decode (#949). The library upload refuses such bytes
+ * rather than filing them as an image (#4352), which is what a tool would do
+ * with them.
+ *
+ * Returns false when the bytes can't be decoded, and rethrows an out-of-memory
+ * or server fault so the caller can answer 5xx instead of blaming the file.
+ */
+export async function imageDecodes(buffer: Buffer, format: string): Promise<boolean> {
+  if (!hasNativeDecode(format)) return true;
+  try {
+    await sharp(buffer).resize(1).raw().toBuffer();
+    return true;
+  } catch (err) {
+    const outOfMemory = asDecoderOutOfMemory(err);
+    if (outOfMemory instanceof DecoderOutOfMemoryError) throw outOfMemory;
+    if (hasServerErrorStatus(err)) throw err;
+    return false;
   }
 }
 
