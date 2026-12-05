@@ -1,8 +1,8 @@
 ---
 description: "Tutte le variabili d'ambiente di SnapOtter con i valori predefiniti. Configuri autenticazione, storage, modelli AI, analytics e altro."
-i18n_source_hash: d1b4f9ef7465
+i18n_source_hash: 7a4ff191a511
 i18n_provenance: machine
-i18n_output_hash: bc15813a197b
+i18n_output_hash: 0d97bc151627
 i18n_hash_version: 2
 ---
 
@@ -101,6 +101,7 @@ Nota sulla telemetria: la modalità embedded eredita l'impostazione predefinita 
 | `MAX_UPLOAD_SIZE_MB` | `0` (illimitato) | Dimensione massima del file per upload in megabyte. Imposti 0 per nessun limite. L'immagine pubblicata include `0`; una build da sorgente parte da 100. |
 | `MAX_BATCH_SIZE` | `0` (illimitato) | Numero massimo di file in una singola richiesta batch. Imposti 0 per nessun limite. L'immagine pubblicata include `0`; una build da sorgente parte da 100. |
 | `MAX_URLS_PER_REQUEST` | `50` | Numero massimo di URL che una singola richiesta di importazione da URL (`/api/v1/fetch-urls`) può recuperare. Una richiesta che lo supera riceve un `400` che indica il limite. Imposti 0 per nessun limite. |
+| `AUDIT_LOG_MAX_LIMIT` | `100` | La pagina più grande accettata da `GET /api/v1/audit-log`. Una richiesta che la supera riceve un `400` che nomina il limite. Aumentalo per un'esportazione massiva, oppure impostalo a 0 per nessun limite. |
 | `CONCURRENT_JOBS` | `0` (auto) | Numero di job batch eseguiti in parallelo. Imposti 0 per il rilevamento automatico in base ai core CPU disponibili. |
 | `MAX_MEGAPIXELS` | `0` (nessun limite dell'app) | Risoluzione massima consentita per le immagini, in megapixel. Imposti 0 per rimuovere il limite proprio di SnapOtter. Il decoder delle immagini rifiuta comunque qualsiasi immagine oltre circa 268 MP (16383 x 16383 pixel), quindi un valore superiore a 268 non ha alcun effetto aggiuntivo. |
 | `MAX_CPU_UPSCALE_MP` | `4` | Input più grande, in megapixel, che l'upscaling AI accetta su un host senza GPU. L'output ingrandito è inoltre limitato a 16 volte questo valore (64 MP per impostazione predefinita), quindi un fattore di scala alto riduce ulteriormente il limite di input. Un'immagine più grande viene ridotta per rientrare prima dell'upscaling; se ciò lasciasse il risultato non più grande dell'originale, la richiesta viene invece rifiutata. Lanczos salta il limite di input ma non quello di output. Imposti 0 per nessun limite, che richiede molta RAM: RealESRGAN costruisce sempre internamente un buffer 4x. |

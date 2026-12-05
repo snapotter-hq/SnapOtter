@@ -1,8 +1,8 @@
 ---
 description: "Alla miljövariabler i SnapOtter med standardvärden. Konfigurera autentisering, lagring, AI-modeller, analys med mera."
-i18n_source_hash: d1b4f9ef7465
+i18n_source_hash: 7a4ff191a511
 i18n_provenance: machine
-i18n_output_hash: 97e53dda40ee
+i18n_output_hash: 0b1e76e00fa9
 i18n_hash_version: 2
 ---
 
@@ -101,6 +101,7 @@ Notering om telemetri: inbäddat läge ärver avbildens standardinställning fö
 | `MAX_UPLOAD_SIZE_MB` | `0` (obegränsat) | Största filstorlek per uppladdning i megabyte. Ange 0 för obegränsat. Den publicerade avbilden levereras med `0`; ett källbygge startar på 100. |
 | `MAX_BATCH_SIZE` | `0` (obegränsat) | Högsta antal filer i en enskild batchförfrågan. Ange 0 för obegränsat. Den publicerade avbilden levereras med `0`; ett källbygge startar på 100. |
 | `MAX_URLS_PER_REQUEST` | `50` | Högsta antal URL:er som en URL-importbegäran (`/api/v1/fetch-urls`) får hämta. En begäran över det får ett `400` som anger gränsen. Ange 0 för obegränsat. |
+| `AUDIT_LOG_MAX_LIMIT` | `100` | Den största sidan som `GET /api/v1/audit-log` accepterar. En begäran över den får ett `400` som namnger gränsen. Höj den för en bulkexport, eller sätt den till 0 för ingen gräns. |
 | `CONCURRENT_JOBS` | `0` (auto) | Antal batchjobb som körs parallellt. Ange 0 för att automatiskt detektera utifrån tillgängliga CPU-kärnor. |
 | `MAX_MEGAPIXELS` | `0` (ingen appgräns) | Högsta tillåtna bildupplösning i megapixlar. Ange 0 för att ta bort SnapOtters egen gräns. Bildavkodaren nekar ändå allt över cirka 268 MP (16383 x 16383 pixlar), så ett värde över 268 ger ingen ytterligare effekt. |
 | `MAX_CPU_UPSCALE_MP` | `4` | Största indata, i megapixlar, som AI-uppskalning tar emot på en värd utan GPU. Den uppskalade utdatan begränsas också till 16 gånger detta värde (64 MP som standard), så en hög skalfaktor sänker indatagränsen ytterligare. En större bild förminskas för att passa före uppskalning; om resultatet då inte skulle bli större än originalet nekas förfrågan i stället. Lanczos hoppar över indatagränsen men inte utdatataket. Ange 0 för ingen gräns, vilket kräver mycket RAM: RealESRGAN bygger alltid en 4x-buffert internt. |

@@ -9696,11 +9696,10 @@ paths:
           example: 1
         - name: limit
           in: query
-          description: Ergebnisse pro Seite (1-100, Standard 50)
+          description: Ergebnisse pro Seite (mindestens 1, Standard 50). Begrenzt durch AUDIT_LOG_MAX_LIMIT, das standardmäßig 100 ist und erhöht oder für keine Obergrenze auf 0 gesetzt werden kann. Ein Wert über der Obergrenze führt zu einem 400, das sie nennt.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
             default: 50
           example: 50
         - name: action
@@ -35967,9 +35966,9 @@ x-i18n:
       provenance: machine
       outputHash: f3c3c50a7586
     ptr:/paths/~1api~1v1~1audit-log/get/parameters/1/description:
-      sourceHash: 908cb38f47a8
+      sourceHash: e91f669b7132
       provenance: machine
-      outputHash: 78a669b43dac
+      outputHash: 6b6950ece988
     ptr:/paths/~1api~1v1~1audit-log/get/parameters/2/description:
       sourceHash: 1ea8b69c7646
       provenance: machine

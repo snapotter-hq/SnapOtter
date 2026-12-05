@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-omgevingsvariabelen met standaardwaarden. Configureer authenticatie, opslag, AI-modellen, analytics en meer."
-i18n_source_hash: d1b4f9ef7465
+i18n_source_hash: 7a4ff191a511
 i18n_provenance: machine
-i18n_output_hash: e60d24f1ef14
+i18n_output_hash: f8383bfea8f5
 i18n_hash_version: 2
 ---
 
@@ -101,6 +101,7 @@ Opmerking over telemetrie: de embedded-modus erft de analytics-standaard van de 
 | `MAX_UPLOAD_SIZE_MB` | `0` (onbeperkt) | Maximale bestandsgrootte per upload in megabytes. Stel in op 0 voor onbeperkt. De gepubliceerde image levert `0`; een build vanuit de broncode begint op 100. |
 | `MAX_BATCH_SIZE` | `0` (onbeperkt) | Maximaal aantal bestanden in één batchverzoek. Stel in op 0 voor onbeperkt. De gepubliceerde image levert `0`; een build vanuit de broncode begint op 100. |
 | `MAX_URLS_PER_REQUEST` | `50` | Maximaal aantal URL's dat één URL-importverzoek (`/api/v1/fetch-urls`) mag ophalen. Een verzoek erboven krijgt een `400` die de limiet noemt. Stel in op 0 voor onbeperkt. |
+| `AUDIT_LOG_MAX_LIMIT` | `100` | De grootste pagina die `GET /api/v1/audit-log` accepteert. Een verzoek daarboven krijgt een `400` die de limiet noemt. Verhoog hem voor een buldexport, of zet hem op 0 voor geen limiet. |
 | `CONCURRENT_JOBS` | `0` (automatisch) | Aantal batchjobs dat parallel draait. Stel in op 0 om automatisch te bepalen op basis van de beschikbare CPU-kernen. |
 | `MAX_MEGAPIXELS` | `0` (geen limiet van de app) | Maximaal toegestane afbeeldingsresolutie in megapixels. Stel in op 0 om de eigen limiet van SnapOtter te verwijderen. De afbeeldingsdecoder weigert nog steeds alles boven ongeveer 268 MP (16383 x 16383 pixels), dus een waarde boven 268 heeft geen extra effect. |
 | `MAX_CPU_UPSCALE_MP` | `4` | Grootste invoer, in megapixels, die AI-upscaling accepteert op een host zonder GPU. De opgeschaalde uitvoer is ook beperkt tot 16 keer deze waarde (standaard 64 MP), dus een hoge schaalfactor verlaagt de invoerlimiet nog verder. Een grotere afbeelding wordt vóór het upscalen verkleind tot die past; als het resultaat dan niet groter zou zijn dan het origineel, wordt het verzoek in plaats daarvan geweigerd. Lanczos slaat de invoerlimiet over, maar niet de uitvoerlimiet. Stel in op 0 voor geen limiet, wat veel RAM vraagt: RealESRGAN bouwt intern altijd een 4x-buffer op. |

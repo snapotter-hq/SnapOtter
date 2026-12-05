@@ -9656,11 +9656,10 @@ paths:
           example: 1
         - name: limit
           in: query
-          description: 每页结果数（1-100，默认 50）
+          description: 每页结果数（最小 1，默认 50）。上限由 AUDIT_LOG_MAX_LIMIT 决定，默认 100，可调高；设为 0 则不限。超过上限的值会返回注明上限的 400。
           schema:
             type: integer
             minimum: 1
-            maximum: 100
             default: 50
           example: 50
         - name: action
@@ -35896,9 +35895,9 @@ x-i18n:
       provenance: machine
       outputHash: fdbbd7845c13
     ptr:/paths/~1api~1v1~1audit-log/get/parameters/1/description:
-      sourceHash: 908cb38f47a8
+      sourceHash: e91f669b7132
       provenance: machine
-      outputHash: 45c729064ce5
+      outputHash: aedfe1466a72
     ptr:/paths/~1api~1v1~1audit-log/get/parameters/2/description:
       sourceHash: 1ea8b69c7646
       provenance: machine
