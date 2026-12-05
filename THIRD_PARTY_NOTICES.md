@@ -670,7 +670,7 @@ Package authors retain all rights granted by their respective licenses.
 - [sisteransi@1.0.5](https://github.com/terkelg/sisteransi#readme)
 - [sitemap@9.0.1](https://github.com/ekalinin/sitemap.js#readme)
 - [sonic-boom@4.2.1](https://github.com/pinojs/sonic-boom#readme)
-- [sonner@2.0.7](https://sonner.emilkowal.ski/)
+- [sonner@2.0.8](https://sonner.emilkowal.ski/)
 - [space-separated-tokens@2.0.2](https://github.com/wooorm/space-separated-tokens#readme)
 - [standard-as-callback@2.1.0](https://github.com/luin/asCallback#readme)
 - [statuses@2.0.2](https://github.com/jshttp/statuses#readme)
