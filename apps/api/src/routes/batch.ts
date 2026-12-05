@@ -80,7 +80,7 @@ import {
   putObject,
   workspaceHeadroomBytes,
 } from "../lib/object-storage.js";
-import { resolveOcrIngressSettings } from "../lib/ocr-capability.js";
+import { ocrIngressStatus, resolveOcrIngressSettings } from "../lib/ocr-capability.js";
 import { prepareOcrIngressImage } from "../lib/ocr-image-input.js";
 import {
   ocrUploadErrorMessage,
@@ -384,7 +384,7 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
             });
             if (!ocrResolution.ok) {
               const bundle = FEATURE_BUNDLES.ocr;
-              return reply.status(501).send({
+              return reply.status(ocrIngressStatus(ocrResolution.code)).send({
                 error:
                   ocrResolution.code === "FEATURE_INCOMPATIBLE"
                     ? "Feature incompatible"
@@ -406,7 +406,7 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
           const missingBundleId = getFirstMissingBundleForTool(toolId);
           if (missingBundleId) {
             const bundle = FEATURE_BUNDLES[missingBundleId];
-            return reply.status(501).send({
+            return reply.status(409).send({
               error: "Feature not installed",
               code: "FEATURE_NOT_INSTALLED",
               feature: missingBundleId,

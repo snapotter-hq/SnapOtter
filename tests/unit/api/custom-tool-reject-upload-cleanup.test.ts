@@ -482,7 +482,7 @@ describe("custom tool routes discard uploads when rejecting before enqueue (#259
     });
   });
 
-  it("erase-object deletes uploads/<jobId>/ on missing mask, invalid settings, and missing inpaint-hq 501", async () => {
+  it("erase-object deletes uploads/<jobId>/ on missing mask, invalid settings, and missing inpaint-hq 409", async () => {
     const missingMaskReply = makeReply();
     await handlers["/api/v1/tools/image/erase-object"](
       makeRequest([{ type: "file", fieldname: "file", filename: "photo.png", file: {} }]),
@@ -513,7 +513,7 @@ describe("custom tool routes discard uploads when rejecting before enqueue (#259
       ]),
       missingHqReply,
     );
-    expect(missingHqReply.statusCode).toBe(501);
+    expect(missingHqReply.statusCode).toBe(409);
     expect(mocks.deletePrefix).toHaveBeenCalledTimes(1);
   });
 

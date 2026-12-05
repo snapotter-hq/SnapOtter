@@ -1,8 +1,9 @@
 ---
 description: "Ganti latar belakang gambar dengan warna solid atau gradien menggunakan AI."
-i18n_source_hash: 03d2298daaa3
+i18n_source_hash: 9c7b9075583a
 i18n_provenance: human
-i18n_output_hash: 1aa421bb864f
+i18n_output_hash: ad398caa7d99
+i18n_hash_version: 2
 ---
 
 # Ganti Latar Belakang {#background-replace}
@@ -50,6 +51,6 @@ Lacak progres melalui SSE di `GET /api/v1/jobs/{jobId}/progress`. Ketika pekerja
 ## Catatan {#notes}
 
 - Ini adalah alat bertenaga AI yang mengembalikan `202 Accepted` dan memproses secara asinkron. Sambungkan ke endpoint SSE untuk menerima pembaruan progres dan hasil akhir.
-- Memerlukan bundel fitur **background-removal** untuk dipasang. Mengembalikan `501` jika bundel tidak tersedia.
+- Memerlukan bundel fitur **background-removal** untuk dipasang. Mengembalikan `409` jika bundel tidak tersedia.
 - Input HEIC, RAW, PSD, dan SVG didekode secara otomatis sebelum diproses.
 - Keluaran bawaan ke PNG untuk mempertahankan transparansi di sekitar subjek.

@@ -1,7 +1,7 @@
 /**
  * Focused sidecar-free integration coverage for OCR PDF route branches.
  *
- * The standard ocr-pdf integration file documents the local 501 bundle gate.
+ * The standard ocr-pdf integration file documents the local 409 bundle gate.
  * These tests force the gate open and mock enqueueing so route validation and
  * async job submission are exercised without running PDF OCR.
  */
@@ -383,7 +383,7 @@ describe("ocr-pdf route coverage", () => {
       { name: "settings", content: JSON.stringify({ language: "ko" }) },
     ]);
 
-    expect(res.statusCode).toBe(501);
+    expect(res.statusCode).toBe(409);
     expect(JSON.parse(res.body)).toMatchObject({
       code: "FEATURE_NOT_INSTALLED",
       requestedQuality: "best",

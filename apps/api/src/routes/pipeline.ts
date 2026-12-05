@@ -80,7 +80,7 @@ import {
   normalizeOperationalWriteError,
   putObject,
 } from "../lib/object-storage.js";
-import { resolveOcrIngressSettings } from "../lib/ocr-capability.js";
+import { ocrIngressStatus, resolveOcrIngressSettings } from "../lib/ocr-capability.js";
 import { prepareOcrIngressImage } from "../lib/ocr-image-input.js";
 import {
   findOcrEncodedInputViolation,
@@ -794,7 +794,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
             });
             if (!ocrResolution.ok) {
               const bundle = FEATURE_BUNDLES.ocr;
-              return reply.status(501).send({
+              return reply.status(ocrIngressStatus(ocrResolution.code)).send({
                 error: `Step ${i + 1} (${step.toolId}): Feature "${bundle?.name}" is ${
                   ocrResolution.code === "FEATURE_INCOMPATIBLE" ? "incompatible" : "not installed"
                 }`,
@@ -812,7 +812,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
             const missingBundleId = getFirstMissingBundleForTool(resolvedToolId);
             if (missingBundleId) {
               const bundle = FEATURE_BUNDLES[missingBundleId];
-              return reply.status(501).send({
+              return reply.status(409).send({
                 error: `Step ${i + 1} (${step.toolId}): Feature "${bundle?.name}" is not installed`,
                 code: "FEATURE_NOT_INSTALLED",
                 feature: missingBundleId,
@@ -1537,7 +1537,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
             });
             if (!ocrResolution.ok) {
               const bundle = FEATURE_BUNDLES.ocr;
-              return reply.status(501).send({
+              return reply.status(ocrIngressStatus(ocrResolution.code)).send({
                 error: `Step ${i + 1} (${step.toolId}): Feature "${bundle?.name}" is ${
                   ocrResolution.code === "FEATURE_INCOMPATIBLE" ? "incompatible" : "not installed"
                 }`,
@@ -1554,7 +1554,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
             const missingBundleId = getFirstMissingBundleForTool(resolvedToolId);
             if (missingBundleId) {
               const bundle = FEATURE_BUNDLES[missingBundleId];
-              return reply.status(501).send({
+              return reply.status(409).send({
                 error: `Step ${i + 1} (${step.toolId}): Feature "${bundle?.name}" is not installed`,
                 code: "FEATURE_NOT_INSTALLED",
                 feature: missingBundleId,

@@ -40,7 +40,7 @@ import {
  * Every registered tool is exercised against every input format fixture with
  * its minimal valid settings. The invariant is the factory's error contract:
  * success (200/202), clean rejection (400/413/415/422), or AI-not-installed
- * (501). A 500 or an undecodable "successful" output is a bug.
+ * (409). A 500 or an undecodable "successful" output is a bug.
  *
  * PR runs use the core web formats; FULL_MATRIX=1 (nightly) unlocks all
  * fixtures in tests/fixtures/image/formats/.
@@ -226,7 +226,7 @@ export function registerToolFormatMatrix(part: number): void {
           accounting.attempt();
 
           if (
-            res.statusCode === 501 &&
+            (res.statusCode === 409 || res.statusCode === 501) &&
             (PYTHON_SIDECAR_TOOLS as readonly string[]).includes(toolId)
           ) {
             const payload = JSON.parse(res.body) as { code?: unknown };

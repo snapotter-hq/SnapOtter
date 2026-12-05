@@ -1,8 +1,9 @@
 ---
 description: "Remplace l'arrière-plan d'une image par une couleur unie ou un dégradé grâce à l'IA."
-i18n_source_hash: 03d2298daaa3
+i18n_source_hash: 9c7b9075583a
 i18n_provenance: human
-i18n_output_hash: bebdb66a0221
+i18n_output_hash: 53a774709378
+i18n_hash_version: 2
 ---
 
 # Remplacer l'arrière-plan {#background-replace}
@@ -50,6 +51,6 @@ Suivez la progression via SSE sur `GET /api/v1/jobs/{jobId}/progress`. Une fois 
 ## Remarques {#notes}
 
 - Il s'agit d'un outil assisté par IA qui renvoie `202 Accepted` et traite de façon asynchrone. Connectez-vous au point de terminaison SSE pour recevoir les mises à jour de progression et le résultat final.
-- Nécessite l'installation du bundle de fonctionnalités **background-removal**. Renvoie `501` si le bundle n'est pas disponible.
+- Nécessite l'installation du bundle de fonctionnalités **background-removal**. Renvoie `409` si le bundle n'est pas disponible.
 - Les entrées HEIC, RAW, PSD et SVG sont automatiquement décodées avant le traitement.
 - La sortie est par défaut au format PNG afin de préserver la transparence autour du sujet.

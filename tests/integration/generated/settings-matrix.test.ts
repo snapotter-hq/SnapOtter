@@ -1234,7 +1234,7 @@ const SETTINGS_VARIATIONS: Record<string, Variation[]> = {
 
 // ---------------------------------------------------------------------------
 // Tools that are AI-gated (need an installed bundle). These tools will
-// return 501 FEATURE_NOT_INSTALLED when their prerequisite is absent.
+// return 409 FEATURE_NOT_INSTALLED when their prerequisite is absent.
 // Default campaigns report that as a skip; installed-feature campaigns fail.
 // ---------------------------------------------------------------------------
 const AI_GATED_TOOLS = new Set([
@@ -1354,7 +1354,7 @@ describe("settings variation matrix", () => {
           });
           accounting.attempt();
 
-          if (res.statusCode === 501 && AI_GATED_TOOLS.has(toolId)) {
+          if ((res.statusCode === 409 || res.statusCode === 501) && AI_GATED_TOOLS.has(toolId)) {
             const payload = JSON.parse(res.body) as { code?: unknown };
             const disposition = featureUnavailableDisposition({
               toolId,

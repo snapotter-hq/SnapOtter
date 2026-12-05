@@ -1,8 +1,9 @@
 ---
 description: "使用內建 Tesseract 或可選的高精度 RapidOCR 運行時從本機圖像中提取文字。"
-i18n_output_hash: 8e9c0c578a2d
-i18n_source_hash: 1e098dbb5a20
+i18n_source_hash: 35634bba1ddf
 i18n_provenance: human
+i18n_output_hash: 9ab6839d4265
+i18n_hash_version: 2
 ---
 
 # OCR／文字擷取 {#ocr-text-extraction}
@@ -90,7 +91,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/ocr \
 - 內建 Tesseract 在官方鏡像上增加了約25個 MiB。準確的套件儲存在 `/data/ai` 中，而不是烘焙到映像中。
 - 官方 Linux amd64 和 arm64 容器的準確包裝已發布。 它特意使用 ONNX Runtime 的 CPU 提供者（包括在 NVIDIA 主機上），因此它不依賴 CUDA 庫或 GPU 相容性。 來源和預先建置的 bare-metal 安裝使用 Fast OCR，除非它們提供自己的相容運行時間。
 - 成功的最終 `result` 同時包含 `text` 中的擷取文字和 `downloadUrl` 中可下載的 `.txt` 成品。
-- SnapOtter 遵循明確要求的等級。如果`balanced`或`best`不可用，則 API 傳回`501`和`FEATURE_NOT_INSTALLED`或`FEATURE_INCOMPATIBLE`；它永遠不會默默地將請求降級到另一層。
+- SnapOtter 遵循明確要求的等級。如果`balanced`或`best`不可用，則 API 傳回`409` (`FEATURE_NOT_INSTALLED`) / `501` (`FEATURE_INCOMPATIBLE`)；它永遠不會默默地將請求降級到另一層。
 - 成功的空結果仍然是空結果。運行時失敗會傳回錯誤，而不是使用較低品質的引擎重試。
 - 成功的最終 `result` 會報告 `requestedQuality` 和 `actualQuality`，以及引擎、設備、提供者、執行時間和模型版本及所有警告。
 - 透過自動解碼支援 HEIC/HEIF、RAW、TGA、PSD、EXR 與 HDR 輸入格式。

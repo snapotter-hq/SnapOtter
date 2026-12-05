@@ -1,8 +1,8 @@
 ---
 description: "Référence complète de l'API REST. Points de terminaison des outils, traitement par lots, pipelines, bibliothèque de fichiers, authentification, équipes et opérations d'administration."
-i18n_source_hash: b13479a3e642
+i18n_source_hash: 6295eca76f49
 i18n_provenance: human
-i18n_output_hash: 6996a6a080cc
+i18n_output_hash: a0b5047f4183
 i18n_hash_version: 2
 ---
 
@@ -778,5 +778,5 @@ Toutes les erreurs renvoient du JSON :
 | 413 | Fichier trop volumineux (voir `MAX_UPLOAD_SIZE_MB`) |
 | 422 | Échec du traitement après validation |
 | 429 | Débit limité (voir `RATE_LIMIT_PER_MIN`) |
-| 501 | Le bundle de fonctionnalités d'IA requis n'est pas installé (`FEATURE_NOT_INSTALLED`) |
+| 409 | Le bundle de fonctionnalités d'IA requis n'est pas installé (`FEATURE_NOT_INSTALLED`) |
 | 500 | Erreur interne du serveur |

@@ -1,8 +1,9 @@
 ---
 description: "내장된 Tesseract 또는 선택적인 고정밀 RapidOCR 런타임을 사용하여 스캔한 PDF에서 로컬로 텍스트를 추출합니다."
-i18n_output_hash: 9cb7a87663a9
-i18n_source_hash: b38be1c1cfcf
+i18n_source_hash: 58d5924fce80
 i18n_provenance: human
+i18n_output_hash: b2be13d0dcf0
+i18n_hash_version: 2
 ---
 
 # PDF OCR {#pdf-ocr}
@@ -59,7 +60,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
 - 허용되는 입력 형식: `.pdf`.
 - `fast`가 내장되어 있으며 공식 이미지에 약 25개의 MiB 를 추가합니다. `balanced` 및 `best`에는 선택 사항인 정확한 OCR 팩(대상에 따라 약 208-234 MiB 다운로드 및 409-488 MiB 설치)이 필요합니다.
 - 정확한 팩은 Linux amd64 및 arm64 를 지원하고 NVIDIA 호스트를 포함하여 CPU 에서 ONNX Runtime 를 사용합니다.
-- 명시적으로 요청된 계층은 자동으로 다운그레이드되지 않습니다. `balanced` 또는 `best`를 사용할 수 없는 경우 API 는 `FEATURE_NOT_INSTALLED` 또는 `FEATURE_INCOMPATIBLE`와 함께 `501`를 반환합니다.
+- 명시적으로 요청된 계층은 자동으로 다운그레이드되지 않습니다. `balanced` 또는 `best`를 사용할 수 없는 경우 API 는 `409` (`FEATURE_NOT_INSTALLED`) / `501` (`FEATURE_INCOMPATIBLE`)를 반환합니다.
 - PDF 페이지는 이전에 고해상도로 래스터화됩니다. OCR. `best` 더 높은 정확도의 매체를 실행합니다. PP-OCRv6 모델 및 점수 방향 및 향상 변형, 속도를 희생하면서 인식을 향상시킵니다.
 - `auto` 언어 설정을 사용하면 지원되는 스크립트 세트 전체에서 인식이 가능합니다. 명시적인 힌트는 알려진 문서 언어에 대한 결과를 향상시킬 수 있습니다.
 - 범위(`"1-3"`), 쉼표로 구분된 목록(`"1,3,5"`), 또는 모든 페이지를 뜻하는 `"all"`을(를) 사용하여 특정 페이지를 지정할 수 있습니다.

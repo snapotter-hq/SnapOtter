@@ -51,7 +51,7 @@ describe("transcribe-audio", () => {
   // -- Missing-capability contract --
 
   it.skipIf(!AI_CAPABILITY.runUnavailableContract)(
-    "returns 501 FEATURE_NOT_INSTALLED when bundle is absent",
+    "returns 409 FEATURE_NOT_INSTALLED when bundle is absent",
     async () => {
       const { body, contentType } = createMultipartPayload([
         {
@@ -73,7 +73,7 @@ describe("transcribe-audio", () => {
         body,
       });
 
-      expect(res.statusCode).toBe(501);
+      expect(res.statusCode).toBe(409);
       const json = JSON.parse(res.body);
       expect(json.code).toBe("FEATURE_NOT_INSTALLED");
       expect(json.feature).toBe("transcription");

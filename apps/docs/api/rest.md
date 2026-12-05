@@ -774,5 +774,5 @@ All errors return JSON:
 | 413 | File too large (see `MAX_UPLOAD_SIZE_MB`) |
 | 422 | Processing failed after validation |
 | 429 | Rate limited (see `RATE_LIMIT_PER_MIN`) |
-| 501 | Required AI feature bundle is not installed (`FEATURE_NOT_INSTALLED`) |
+| 409 | Required AI feature bundle is not installed (`FEATURE_NOT_INSTALLED`) |
 | 500 | Internal server error |

@@ -2,7 +2,7 @@
  * Integration tests for the transparency-fixer tool (/api/v1/tools/image/transparency-fixer).
  *
  * This tool requires the Python sidecar (rembg with BiRefNet HR-matting model).
- * Tests accept 200, 202 (sidecar running), and 501 (not installed) for
+ * Tests accept 200, 202 (sidecar running), and 409 (not installed) for
  * processing paths while fully testing validation paths that don't depend on
  * the sidecar.
  */
@@ -96,7 +96,7 @@ async function postWithRawSettings(fileBuffer: Buffer, filename: string, rawSett
 describe("PNG Transparency Fixer - Happy path", () => {
   it("processes fake-transparency PNG with default settings", async (context) => {
     const res = await postTransparencyFixer(FAKE_TRANSPARENCY, "test-fake-transparency.png", {});
-    expectOutcomeOrSkip(res, [200, 202, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 409], context);
 
     if (res.statusCode === 202) {
       const result = JSON.parse(res.body);
@@ -104,7 +104,7 @@ describe("PNG Transparency Fixer - Happy path", () => {
       expect(result.async).toBe(true);
     }
 
-    if (res.statusCode === 501) {
+    if (res.statusCode === 409) {
       const result = JSON.parse(res.body);
       expect(result.code).toBe("FEATURE_NOT_INSTALLED");
     }
@@ -112,7 +112,7 @@ describe("PNG Transparency Fixer - Happy path", () => {
 
   it("processes standard PNG with default settings", async (context) => {
     const res = await postTransparencyFixer(PNG, "test-200x150.png", {});
-    expectOutcomeOrSkip(res, [200, 202, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 409], context);
   }, 120_000);
 });
 
@@ -122,22 +122,22 @@ describe("PNG Transparency Fixer - Happy path", () => {
 describe("PNG Transparency Fixer - Advanced settings", () => {
   it("accepts defringe at 0", async (context) => {
     const res = await postTransparencyFixer(PNG, "test.png", { defringe: 0 });
-    expectOutcomeOrSkip(res, [200, 202, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 409], context);
   }, 120_000);
 
   it("accepts defringe at 50", async (context) => {
     const res = await postTransparencyFixer(PNG, "test.png", { defringe: 50 });
-    expectOutcomeOrSkip(res, [200, 202, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 409], context);
   }, 120_000);
 
   it("accepts defringe at 100", async (context) => {
     const res = await postTransparencyFixer(PNG, "test.png", { defringe: 100 });
-    expectOutcomeOrSkip(res, [200, 202, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 409], context);
   }, 120_000);
 
   it("accepts output format webp", async (context) => {
     const res = await postTransparencyFixer(PNG, "test.png", { outputFormat: "webp" });
-    expectOutcomeOrSkip(res, [200, 202, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 409], context);
   }, 120_000);
 });
 
@@ -147,27 +147,27 @@ describe("PNG Transparency Fixer - Advanced settings", () => {
 describe("PNG Transparency Fixer - Input format coverage", () => {
   it("accepts JPEG input", async (context) => {
     const res = await postTransparencyFixer(JPG, "photo.jpg", {});
-    expectOutcomeOrSkip(res, [200, 202, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 409], context);
   }, 120_000);
 
   it("accepts PNG input", async (context) => {
     const res = await postTransparencyFixer(PNG, "image.png", {});
-    expectOutcomeOrSkip(res, [200, 202, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 409], context);
   }, 120_000);
 
   it("accepts WebP input", async (context) => {
     const res = await postTransparencyFixer(WEBP, "image.webp", {});
-    expectOutcomeOrSkip(res, [200, 202, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 409], context);
   }, 120_000);
 
   it("accepts SVG input", async (context) => {
     const res = await postTransparencyFixer(SVG, "image.svg", {});
-    expectOutcomeOrSkip(res, [200, 202, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 409], context);
   }, 120_000);
 
   it("accepts HEIC input", async (context) => {
     const res = await postTransparencyFixer(HEIC, "photo.heic", {});
-    expectOutcomeOrSkip(res, [200, 202, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 409], context);
   }, 120_000);
 });
 
@@ -190,7 +190,7 @@ describe("PNG Transparency Fixer - Error handling", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/no image/i);
@@ -200,7 +200,7 @@ describe("PNG Transparency Fixer - Error handling", () => {
   it("rejects invalid settings JSON", async (context) => {
     const res = await postWithRawSettings(PNG, "test.png", "not valid json{{{");
 
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/json/i);
@@ -210,7 +210,7 @@ describe("PNG Transparency Fixer - Error handling", () => {
   it("rejects defringe out of range (negative)", async (context) => {
     const res = await postTransparencyFixer(PNG, "test.png", { defringe: -5 });
 
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);
@@ -220,7 +220,7 @@ describe("PNG Transparency Fixer - Error handling", () => {
   it("rejects defringe out of range (>100)", async (context) => {
     const res = await postTransparencyFixer(PNG, "test.png", { defringe: 200 });
 
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);
@@ -230,7 +230,7 @@ describe("PNG Transparency Fixer - Error handling", () => {
   it("rejects invalid output format", async (context) => {
     const res = await postTransparencyFixer(PNG, "test.png", { outputFormat: "bmp" });
 
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);
@@ -244,7 +244,7 @@ describe("PNG Transparency Fixer - Error handling", () => {
 describe("PNG Transparency Fixer - Edge cases", () => {
   it("handles 1x1 pixel image", async (context) => {
     const res = await postTransparencyFixer(TINY, "tiny.png", {});
-    expectOutcomeOrSkip(res, [200, 202, 422, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 422, 409], context);
   }, 120_000);
 
   it("handles already-transparent PNG", async (context) => {
@@ -261,7 +261,7 @@ describe("PNG Transparency Fixer - Edge cases", () => {
       .toBuffer();
 
     const res = await postTransparencyFixer(semiTransparent, "semi-transparent.png", {});
-    expectOutcomeOrSkip(res, [200, 202, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 409], context);
   }, 120_000);
 });
 
@@ -271,22 +271,22 @@ describe("PNG Transparency Fixer - Edge cases", () => {
 describe("PNG Transparency Fixer - Watermark removal settings", () => {
   it("accepts removeWatermark: true", async (context) => {
     const res = await postTransparencyFixer(PNG, "test.png", { removeWatermark: true });
-    expectOutcomeOrSkip(res, [200, 202, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 409], context);
   }, 120_000);
 
   it("accepts removeWatermark: false", async (context) => {
     const res = await postTransparencyFixer(PNG, "test.png", { removeWatermark: false });
-    expectOutcomeOrSkip(res, [200, 202, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 409], context);
   }, 120_000);
 
   it("defaults removeWatermark to false when omitted", async (context) => {
     const res = await postTransparencyFixer(PNG, "test.png", { defringe: 30 });
-    expectOutcomeOrSkip(res, [200, 202, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 409], context);
   }, 120_000);
 
   it("rejects non-boolean removeWatermark", async (context) => {
     const res = await postTransparencyFixer(PNG, "test.png", { removeWatermark: "yes" });
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);
@@ -300,7 +300,7 @@ describe("PNG Transparency Fixer - Watermark removal settings", () => {
     ];
     for (const { buf, name } of formats) {
       const res = await postTransparencyFixer(buf, name, { removeWatermark: true });
-      expectOutcomeOrSkip(res, [200, 202, 501], context);
+      expectOutcomeOrSkip(res, [200, 202, 409], context);
     }
   }, 120_000);
 });
@@ -312,7 +312,7 @@ describe("PNG Transparency Fixer - Large file", () => {
   it("handles stress-large.jpg input", async (context) => {
     const LARGE = readFixture(fixtures.image.stressLarge);
     const res = await postTransparencyFixer(LARGE, "stress-large.jpg", {});
-    expectOutcomeOrSkip(res, [200, 202, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 409], context);
   }, 120_000);
 });
 
@@ -322,12 +322,12 @@ describe("PNG Transparency Fixer - Large file", () => {
 describe("PNG Transparency Fixer - Empty file", () => {
   it("rejects empty file buffer", async (context) => {
     const res = await postTransparencyFixer(Buffer.alloc(0), "empty.png", {});
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
   });
 
   it("rejects corrupt image data", async (context) => {
     const res = await postTransparencyFixer(Buffer.from("not an image at all"), "corrupt.png", {});
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
   });
 });
 
@@ -359,7 +359,7 @@ describe("PNG Transparency Fixer - HEIF input", () => {
   it("accepts HEIF (sample.heif) input", { timeout: 120_000 }, async (context) => {
     const HEIF = readFixture(fixtures.image.formats("heif"));
     const res = await postTransparencyFixer(HEIF, "sample.heif", {});
-    expectOutcomeOrSkip(res, [200, 202, 422, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 422, 409], context);
   });
 });
 
@@ -373,7 +373,7 @@ describe("PNG Transparency Fixer - Combined settings", () => {
       outputFormat: "webp",
       removeWatermark: true,
     });
-    expectOutcomeOrSkip(res, [200, 202, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 409], context);
   }, 120_000);
 
   it("accepts all settings at minimum values", async (context) => {
@@ -382,7 +382,7 @@ describe("PNG Transparency Fixer - Combined settings", () => {
       outputFormat: "png",
       removeWatermark: false,
     });
-    expectOutcomeOrSkip(res, [200, 202, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 409], context);
   }, 120_000);
 
   it("accepts all settings at maximum values", async (context) => {
@@ -391,7 +391,7 @@ describe("PNG Transparency Fixer - Combined settings", () => {
       outputFormat: "webp",
       removeWatermark: true,
     });
-    expectOutcomeOrSkip(res, [200, 202, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 409], context);
   }, 120_000);
 });
 
@@ -401,6 +401,6 @@ describe("PNG Transparency Fixer - Combined settings", () => {
 describe("PNG Transparency Fixer - Default settings", () => {
   it("processes with omitted settings field", async (context) => {
     const res = await postTransparencyFixer(PNG, "test.png");
-    expectOutcomeOrSkip(res, [200, 202, 501], context);
+    expectOutcomeOrSkip(res, [200, 202, 409], context);
   }, 120_000);
 });

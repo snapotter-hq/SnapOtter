@@ -1,8 +1,8 @@
 ---
 description: "บันทึกประจำรุ่นและประวัติเวอร์ชันของ SnapOtter ดูว่ามีอะไรใหม่ ปรับปรุง และแก้ไขในแต่ละรุ่น"
-i18n_source_hash: c3b221e3bdf2
+i18n_source_hash: 7569f8b732cc
 i18n_provenance: machine
-i18n_output_hash: 22737de2613f
+i18n_output_hash: 435acd867a8c
 i18n_hash_version: 2
 ---
 
@@ -12,6 +12,7 @@ i18n_hash_version: 2
 
 ### เปลี่ยนแปลง {#unreleased-changed}
 
+- **บันเดิล AI ที่ยังไม่ได้ติดตั้งจะส่งคืน `409`** เนื้อหาการตอบกลับไม่เปลี่ยน: `code: "FEATURE_NOT_INSTALLED"` พร้อม `feature`, `featureName` และ `estimatedSize` ไคลเอนต์ที่แยกตาม `code` ไม่ต้องแก้ไข ติดตั้งบันเดิลแล้วลองใหม่ (#4354)
 - **การปฏิเสธเพราะไลเซนส์ enterprise มีรหัสข้อผิดพลาดของตัวเอง** การตอบกลับ 403 จากการตรวจสอบไลเซนส์ enterprise ตอนนี้มี `code: "ENTERPRISE_REQUIRED"` แทน `FORBIDDEN` ไคลเอนต์จึงแยกจากสิทธิ์ที่ขาดได้โดยไม่ต้องแยกวิเคราะห์ข้อความ สถานะยังเป็น 403 ไคลเอนต์ที่ตรวจเพียงสถานะไม่ต้องเปลี่ยนแปลง (#5557)
 
 ## v2.4.0 {#v2-4-0}

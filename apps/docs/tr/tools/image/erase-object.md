@@ -1,8 +1,8 @@
 ---
 description: "AI boyama (LaMa) ile görüntülerden istenmeyen nesneleri, silinecek bölgenin bir maskesiyle yönlendirilerek kaldırın."
-i18n_source_hash: 81253766fc4a
+i18n_source_hash: b286a8a48659
 i18n_provenance: human
-i18n_output_hash: 0b1f09dbb517
+i18n_output_hash: 0af370701153
 i18n_hash_version: 2
 ---
 
@@ -77,6 +77,6 @@ data: {"phase":"processing","stage":"Inpainting...","percent":70}
 - `object-eraser-colorize` model paketinin kurulu olmasını gerektirir (1-2 GB).
 - Maske, kaynak görüntüyle aynı boyutlarda olmalıdır. Beyaz pikseller silinecek alanları gösterir; AI bunları makul içerikle doldurur.
 - Varsayılan olarak LaMa (Large Mask Inpainting) kullanır.
-- `qualityMode=hq` önce maskelenen alanı çevresinden doldurur, ardından Stable Diffusion 1.5 inpainting ile inceltir. `inpaint-hq` paketi yoksa `code: "FEATURE_NOT_INSTALLED"` ile `501` döndürür. Bellek sınırı modele yetmeyen yalnızca CPU'lu bir ana makinede, çalışmadan önce `422` döndürür. Model ayarları [`SD15_INPAINT_*`](/tr/guide/configuration#env-sd15-inpaint-dir) değişkenleridir.
+- `qualityMode=hq` önce maskelenen alanı çevresinden doldurur, ardından Stable Diffusion 1.5 inpainting ile inceltir. `inpaint-hq` paketi yoksa `code: "FEATURE_NOT_INSTALLED"` ile `409` döndürür. Bellek sınırı modele yetmeyen yalnızca CPU'lu bir ana makinede, çalışmadan önce `422` döndürür. Model ayarları [`SD15_INPAINT_*`](/tr/guide/configuration#env-sd15-inpaint-dir) değişkenleridir.
 - Tarayıcıda önizlenemeyen çıktı biçimleri için ana çıktının yanı sıra bir WebP önizlemesi oluşturulur.
 - Otomatik çözme yoluyla HEIC/HEIF, RAW, TGA, PSD, EXR ve HDR giriş biçimlerini destekler.

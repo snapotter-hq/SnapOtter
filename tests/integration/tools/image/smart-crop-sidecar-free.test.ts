@@ -123,14 +123,14 @@ describe("smart-crop without the face-detection bundle (#4303)", () => {
     ["legacy content", { mode: "content" }],
   ])("runs %s mode", async (_label, settings) => {
     const res = await postSmartCrop(settings);
-    expect(res.statusCode).not.toBe(501);
+    expect(res.statusCode).not.toBe(409);
     await expect(outputUrlFor(res)).resolves.toContain("_smartcrop.");
     expect(mocks.detectFaces).not.toHaveBeenCalled();
   });
 
-  it("answers face mode with 501 naming the bundle, before any job", async () => {
+  it("answers face mode with 409 naming the bundle, before any job", async () => {
     const res = await postSmartCrop({ mode: "face", width: 64, height: 64 });
-    expect(res.statusCode).toBe(501);
+    expect(res.statusCode).toBe(409);
     expect(JSON.parse(res.body)).toMatchObject({
       code: "FEATURE_NOT_INSTALLED",
       feature: "face-detection",

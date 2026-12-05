@@ -1,8 +1,9 @@
 ---
 description: "Generera undertextfiler från videons ljudspår med AI."
-i18n_source_hash: 35b1e78501ad
+i18n_source_hash: fa6ca1d376da
 i18n_provenance: human
-i18n_output_hash: e073c48141c0
+i18n_output_hash: c3b2a9551b81
+i18n_hash_version: 2
 ---
 
 # Auto Subtitles {#auto-subtitles}
@@ -42,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/auto-subtitles \
 
 ## Notes {#notes}
 
-- Detta är ett AI-verktyg som kräver att funktionspaketet **transcription** är installerat. Om paketet inte är installerat returnerar API:et `501 Feature Not Installed` med instruktioner om hur du installerar det via administratörsgränssnittet.
+- Detta är ett AI-verktyg som kräver att funktionspaketet **transcription** är installerat. Om paketet inte är installerat returnerar API:et `409 Feature Not Installed` med instruktioner om hur du installerar det via administratörsgränssnittet.
 - Språkalternativet `auto` använder whispers inbyggda språkigenkänning. Att ange språket uttryckligen förbättrar träffsäkerheten och hastigheten.
 - SRT är det bredast stödda undertextformatet. VTT (WebVTT) är standarden för webbvideospelare.
 - Förloppsuppdateringar finns tillgängliga via SSE på `GET /api/v1/jobs/{jobId}/progress` tills jobbet är klart.

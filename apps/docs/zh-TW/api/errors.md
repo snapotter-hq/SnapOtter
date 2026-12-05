@@ -1,9 +1,9 @@
 ---
 title: "錯誤碼"
 description: "錯誤回應的內容結構、穩定的錯誤碼，以及各項錯誤的處理方式。"
-i18n_source_hash: 82bb7d867017
+i18n_source_hash: abef7cb9a1df
 i18n_provenance: machine
-i18n_output_hash: c11dfc44194a
+i18n_output_hash: 4c881d950865
 i18n_hash_version: 2
 ---
 
@@ -142,7 +142,7 @@ SCIM 路由傳回 RFC 7644 錯誤封套（`schemas`、`detail`、`status`，有�
 
 | `code` | 狀態碼 | 說明 | 處理方式 |
 |--------|--------|---------|------------|
-| `FEATURE_NOT_INSTALLED` | 501，或智慧裁切的人臉模式為 400 | 工具，或管線或批次中的某個步驟，需要尚未安裝的套件。內容包含 `feature`（套件 ID）與 `featureName`。 | 請在設定中安裝該套件，然後重試。 |
+| `FEATURE_NOT_INSTALLED` | 409，或智慧裁切的人臉模式為 400 | 工具，或管線或批次中的某個步驟，需要尚未安裝的套件。內容包含 `feature`（套件 ID）與 `featureName`。 | 請在設定中安裝該套件，然後重試。 |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | 安裝或離線匯入遭到拒絕，因為該套件的 x86-64 函式庫需要 AVX，而此伺服器的 CPU 不支援。沒有下載或安裝任何內容。內容包含 `feature`（套件 ID）與 `reason`（`cpu-no-avx`）。`GET /api/v1/features` 會以 `compatibility: "incompatible"` 與 `compatibilityReason: "cpu-no-avx"` 回報同一個套件。 | 請在支援 AVX 的 CPU 或 arm64 上執行 SnapOtter。其他套件仍可安裝。 |
 | `FEATURE_INSTALL_BUSY` | 409 | 取消遭到拒絕，因為安裝程式正在寫入共用的 AI 環境，在此時停止它會破壞所有已安裝的 AI 工具。 | 請等待安裝完成，若不想保留該套件，再將其解除安裝。 |
 | `FEATURE_INCOMPATIBLE` | 501，或快速 OCR 收到它無法讀取的語言時為 400 | 已安裝的功能無法提供所要求的品質或語言。 | 請變更設定，或安裝支援該項目的套件。 |

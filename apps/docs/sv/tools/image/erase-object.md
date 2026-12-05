@@ -1,8 +1,8 @@
 ---
 description: "Ta bort oönskade objekt från bilder med AI-inpainting (LaMa), styrt av en mask över området som ska raderas."
-i18n_source_hash: 81253766fc4a
+i18n_source_hash: b286a8a48659
 i18n_provenance: human
-i18n_output_hash: 64425394f0c5
+i18n_output_hash: 2a30e7d558ef
 i18n_hash_version: 2
 ---
 
@@ -77,6 +77,6 @@ data: {"phase":"processing","stage":"Inpainting...","percent":70}
 - Kräver att modellpaketet `object-eraser-colorize` är installerat (1-2 GB).
 - Masken måste ha samma dimensioner som källbilden. Vita pixlar anger områden att radera; AI:n fyller dem med troligt innehåll.
 - Använder LaMa (Large Mask Inpainting) som standard.
-- `qualityMode=hq` fyller först det maskerade området utifrån omgivningen och förfinar det sedan med Stable Diffusion 1.5-inpainting. Utan paketet `inpaint-hq` svarar det med `501` och `code: "FEATURE_NOT_INSTALLED"`. På en CPU-värd vars minnesgräns inte rymmer modellen svarar det med `422` innan körningen startar. Modellinställningarna är variablerna [`SD15_INPAINT_*`](/sv/guide/configuration#env-sd15-inpaint-dir).
+- `qualityMode=hq` fyller först det maskerade området utifrån omgivningen och förfinar det sedan med Stable Diffusion 1.5-inpainting. Utan paketet `inpaint-hq` svarar det med `409` och `code: "FEATURE_NOT_INSTALLED"`. På en CPU-värd vars minnesgräns inte rymmer modellen svarar det med `422` innan körningen startar. Modellinställningarna är variablerna [`SD15_INPAINT_*`](/sv/guide/configuration#env-sd15-inpaint-dir).
 - För utdataformat som inte kan förhandsgranskas i webbläsaren genereras en WebP-förhandsgranskning vid sidan av huvudutdatan.
 - Stöder indataformaten HEIC/HEIF, RAW, TGA, PSD, EXR och HDR via automatisk avkodning.

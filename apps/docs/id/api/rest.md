@@ -1,8 +1,8 @@
 ---
 description: "Referensi REST API lengkap. Endpoint tool, pemrosesan batch, pipeline, pustaka file, autentikasi, tim, dan operasi admin."
-i18n_source_hash: b13479a3e642
+i18n_source_hash: 6295eca76f49
 i18n_provenance: human
-i18n_output_hash: 58bc7087b7a0
+i18n_output_hash: 0f818ac0e3ae
 i18n_hash_version: 2
 ---
 
@@ -778,5 +778,5 @@ Semua kesalahan mengembalikan JSON:
 | 413 | File terlalu besar (lihat `MAX_UPLOAD_SIZE_MB`) |
 | 422 | Pemrosesan gagal setelah validasi |
 | 429 | Terkena batas laju (lihat `RATE_LIMIT_PER_MIN`) |
-| 501 | Bundle fitur AI yang diperlukan tidak terpasang (`FEATURE_NOT_INSTALLED`) |
+| 409 | Bundle fitur AI yang diperlukan tidak terpasang (`FEATURE_NOT_INSTALLED`) |
 | 500 | Kesalahan server internal |

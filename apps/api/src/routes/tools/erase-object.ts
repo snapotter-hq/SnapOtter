@@ -204,7 +204,7 @@ export function registerEraseObject(app: FastifyInstance) {
 
         if (!isToolInstalled(toolId)) {
           const bundle = getBundleForTool(toolId);
-          return reply.status(501).send({
+          return reply.status(409).send({
             error: "Feature not installed",
             code: "FEATURE_NOT_INSTALLED",
             feature: TOOL_BUNDLE_MAP[toolId],
@@ -218,7 +218,7 @@ export function registerEraseObject(app: FastifyInstance) {
         // contract; never silently downgrade HQ to the fast path.
         if (qualityMode === "hq" && !isFeatureInstalled(HQ_BUNDLE_ID)) {
           const hqBundle = FEATURE_BUNDLES[HQ_BUNDLE_ID];
-          return reply.status(501).send({
+          return reply.status(409).send({
             error: "Feature not installed",
             code: "FEATURE_NOT_INSTALLED",
             feature: HQ_BUNDLE_ID,

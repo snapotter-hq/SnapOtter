@@ -950,7 +950,7 @@ describe("pipeline step error message formatting", () => {
           }),
         },
       ]);
-      expect(missingBundleReply.statusCode).toBe(501);
+      expect(missingBundleReply.statusCode).toBe(409);
       expect(missingBundleReply.payload).toEqual({
         error: `Step 2 (${stepErrorTestToolId}): Feature "Background Removal" is not installed`,
         code: "FEATURE_NOT_INSTALLED",

@@ -1,8 +1,8 @@
 ---
 description: "ملاحظات الإصدار وسجل النسخ في SnapOtter. اطّلع على الجديد والمحسَّن والمُصلَح في كل إصدار."
-i18n_source_hash: c3b221e3bdf2
+i18n_source_hash: 7569f8b732cc
 i18n_provenance: machine
-i18n_output_hash: c32f6aff11a1
+i18n_output_hash: 9cffeffc5551
 i18n_hash_version: 2
 ---
 
@@ -12,6 +12,7 @@ i18n_hash_version: 2
 
 ### تغييرات {#unreleased-changed}
 
+- **حزم الذكاء الاصطناعي المفقودة تُرجع الآن `409`.** لم يتغير جسم الاستجابة: `code: "FEATURE_NOT_INSTALLED"` مع `feature` و`featureName` و`estimatedSize`. لا تحتاج العملاء التي تتفرّع على `code` إلى أي تغيير؛ ثبّت الحزمة ثم أعد المحاولة. (#4354)
 - **لرفض ترخيص enterprise رمز خطأ خاص به.** تستجيب 403 من فحص ترخيص enterprise الآن بـ `code: "ENTERPRISE_REQUIRED"` بدلاً من `FORBIDDEN`، ليتمكن العميل من تمييزه عن نقص الصلاحية دون تحليل الرسالة. تبقى الحالة 403، لذا لا يحتاج العملاء الذين يفحصون الحالة فقط إلى أي تغيير. (#5557)
 
 ## v2.4.0 {#v2-4-0}

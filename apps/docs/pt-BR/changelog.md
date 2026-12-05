@@ -1,8 +1,8 @@
 ---
 description: "Notas de versão e histórico de versões do SnapOtter. Veja o que há de novo, o que melhorou e o que foi corrigido em cada versão."
-i18n_source_hash: c3b221e3bdf2
+i18n_source_hash: 7569f8b732cc
 i18n_provenance: machine
-i18n_output_hash: 1664597d2554
+i18n_output_hash: f6f98baca49e
 i18n_hash_version: 2
 ---
 
@@ -12,6 +12,7 @@ i18n_hash_version: 2
 
 ### Alterações {#unreleased-changed}
 
+- **Pacotes de IA ausentes agora retornam `409`.** O corpo da resposta não muda: `code: "FEATURE_NOT_INSTALLED"` com `feature`, `featureName` e `estimatedSize`. Clientes que ramificam por `code` não precisam mudar; instale o pacote e tente novamente. (#4354)
 - **Recusas de licença enterprise têm seu próprio código de erro.** Um 403 de uma verificação de licença enterprise agora carrega `code: "ENTERPRISE_REQUIRED"` em vez de `FORBIDDEN`, para que um cliente possa diferenciá-lo de uma permissão ausente sem analisar a mensagem. O status continua 403, então clientes que só verificam o status não precisam mudar. (#5557)
 
 ## v2.4.0 {#v2-4-0}

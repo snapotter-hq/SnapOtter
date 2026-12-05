@@ -1,8 +1,8 @@
 ---
 description: "지울 영역을 나타내는 마스크로 안내되는 AI 인페인팅(LaMa)으로 이미지에서 원치 않는 물체를 제거합니다."
-i18n_source_hash: 81253766fc4a
+i18n_source_hash: b286a8a48659
 i18n_provenance: human
-i18n_output_hash: 50387059b821
+i18n_output_hash: 945290c530ff
 i18n_hash_version: 2
 ---
 
@@ -77,6 +77,6 @@ data: {"phase":"processing","stage":"Inpainting...","percent":70}
 - `object-eraser-colorize` 모델 번들이 설치되어 있어야 합니다(1~2 GB).
 - 마스크는 원본 이미지와 동일한 치수여야 합니다. 흰색 픽셀은 지울 영역을 나타내며, AI가 그럴듯한 콘텐츠로 채웁니다.
 - 기본적으로 LaMa(Large Mask Inpainting)를 사용합니다.
-- `qualityMode=hq`는 마스크 영역을 먼저 주변 픽셀로 채운 다음 Stable Diffusion 1.5 인페인팅으로 다듬습니다. `inpaint-hq` 번들이 없으면 `code: "FEATURE_NOT_INSTALLED"`와 함께 `501`로 응답합니다. 메모리 제한으로 모델을 올릴 수 없는 CPU 호스트에서는 실행 전에 `422`로 응답합니다. 모델 설정은 [`SD15_INPAINT_*`](/ko/guide/configuration#env-sd15-inpaint-dir) 변수입니다.
+- `qualityMode=hq`는 마스크 영역을 먼저 주변 픽셀로 채운 다음 Stable Diffusion 1.5 인페인팅으로 다듬습니다. `inpaint-hq` 번들이 없으면 `code: "FEATURE_NOT_INSTALLED"`와 함께 `409`로 응답합니다. 메모리 제한으로 모델을 올릴 수 없는 CPU 호스트에서는 실행 전에 `422`로 응답합니다. 모델 설정은 [`SD15_INPAINT_*`](/ko/guide/configuration#env-sd15-inpaint-dir) 변수입니다.
 - 브라우저에서 미리 볼 수 없는 출력 형식의 경우, 주 출력과 함께 WebP 미리 보기가 생성됩니다.
 - HEIC/HEIF, RAW, TGA, PSD, EXR, HDR 입력 형식을 자동 디코딩으로 지원합니다.

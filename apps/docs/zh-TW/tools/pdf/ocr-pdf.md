@@ -1,8 +1,9 @@
 ---
 description: "使用內建 Tesseract 或可選的高精度 RapidOCR 運行時從本地掃描的 PDF 中提取文字。"
-i18n_output_hash: 01d4565a7e86
-i18n_source_hash: b38be1c1cfcf
+i18n_source_hash: 58d5924fce80
 i18n_provenance: human
+i18n_output_hash: 62ae3e2bc580
+i18n_hash_version: 2
 ---
 
 # PDF OCR {#pdf-ocr}
@@ -59,7 +60,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
 - 接受的輸入格式：`.pdf`。
 - 內建`fast`，並在官方鏡像中添加了約25個 MiB。 `balanced` 和 `best` 需要選購的精確 OCR 套件（大約下載 208-234 MiB 並安裝 409-488 MiB，取決於目標）。
 - 準確套件支援 Linux amd64 和 arm64，並在 CPU（包括 NVIDIA 主機）上使用 ONNX Runtime。
-- 明確請求的等級絕不會默默降級。如果 `balanced` 或 `best` 不可用，則 API 傳回 `501` 和 `FEATURE_NOT_INSTALLED` 或 `FEATURE_INCOMPATIBLE`。
+- 明確請求的等級絕不會默默降級。如果 `balanced` 或 `best` 不可用，則 API 傳回 `409` (`FEATURE_NOT_INSTALLED`) / `501` (`FEATURE_INCOMPATIBLE`)。
 - PDF 頁面在 OCR 之前以高解析度進行光柵化。 `best` 運行更精確的中型 PP-OCRv6 模型，並對方向和增強變體進行評分，以速度為代價提高識別能力。
 - `auto` 語言設定可以跨支援的腳本集進行識別；明確的提示可以改善已知文件語言的結果。
 - 你可以使用範圍（`"1-3"`）、逗號分隔的清單（`"1,3,5"`）或 `"all"` 來鎖定特定頁面（代表每一頁）。

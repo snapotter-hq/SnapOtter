@@ -53,7 +53,7 @@ describe("background-replace", () => {
   // -- Missing-capability contract --
 
   it.skipIf(!AI_CAPABILITY.runUnavailableContract)(
-    "returns 501 FEATURE_NOT_INSTALLED when bundle is absent",
+    "returns 409 FEATURE_NOT_INSTALLED when bundle is absent",
     async () => {
       const { body, contentType } = createMultipartPayload([
         { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
@@ -70,7 +70,7 @@ describe("background-replace", () => {
         body,
       });
 
-      expect(res.statusCode).toBe(501);
+      expect(res.statusCode).toBe(409);
       const json = JSON.parse(res.body);
       expect(json.code).toBe("FEATURE_NOT_INSTALLED");
       expect(json.feature).toBe("background-removal");
@@ -126,7 +126,7 @@ describe("background-replace", () => {
   );
 
   it.skipIf(!AI_CAPABILITY.runUnavailableContract)(
-    "returns 501 with valid gradient settings (still gated)",
+    "returns 409 with valid gradient settings (still gated)",
     async () => {
       const { body, contentType } = createMultipartPayload([
         { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
@@ -151,14 +151,14 @@ describe("background-replace", () => {
         body,
       });
 
-      expect(res.statusCode).toBe(501);
+      expect(res.statusCode).toBe(409);
       const json = JSON.parse(res.body);
       expect(json.code).toBe("FEATURE_NOT_INSTALLED");
     },
   );
 
   it.skipIf(!AI_CAPABILITY.runUnavailableContract)(
-    "returns 501 with feather and webp format (still gated)",
+    "returns 409 with feather and webp format (still gated)",
     async () => {
       const { body, contentType } = createMultipartPayload([
         { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
@@ -183,7 +183,7 @@ describe("background-replace", () => {
         body,
       });
 
-      expect(res.statusCode).toBe(501);
+      expect(res.statusCode).toBe(409);
       const json = JSON.parse(res.body);
       expect(json.code).toBe("FEATURE_NOT_INSTALLED");
     },

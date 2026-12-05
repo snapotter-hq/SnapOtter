@@ -1,8 +1,9 @@
 ---
 description: "Omvandla tal till text med AI-driven transkribering."
-i18n_source_hash: ae98c4c0aed2
+i18n_source_hash: ae8c6162f871
 i18n_provenance: human
-i18n_output_hash: 2c0cc1fc4468
+i18n_output_hash: 5790204c5e7c
+i18n_hash_version: 2
 ---
 
 # Transcribe Audio {#transcribe-audio}
@@ -46,7 +47,7 @@ Följ förloppet via SSE på `GET /api/v1/jobs/{jobId}/progress`. När jobbet ä
 
 ## Notes {#notes}
 
-- Kräver att funktionspaketet **transcription** är installerat. Returnerar `501` med koden `FEATURE_NOT_INSTALLED`, det saknade `feature`, `featureName` och `estimatedSize` om paketet inte är tillgängligt.
+- Kräver att funktionspaketet **transcription** är installerat. Returnerar `409` med koden `FEATURE_NOT_INSTALLED`, det saknade `feature`, `featureName` och `estimatedSize` om paketet inte är tillgängligt.
 - Använder faster-whisper för transkribering. Språket `auto` identifierar det talade språket automatiskt.
 - Formaten `srt` och `vtt` innehåller tidsstämplar för varje segment, lämpliga för undertexter.
 - Formatet `txt` returnerar oformaterad text utan tidsstämplar.

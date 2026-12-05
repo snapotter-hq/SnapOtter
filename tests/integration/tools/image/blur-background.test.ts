@@ -52,7 +52,7 @@ describe("blur-background", () => {
   // -- Missing-capability contract --
 
   it.skipIf(!AI_CAPABILITY.runUnavailableContract)(
-    "returns 501 FEATURE_NOT_INSTALLED when bundle is absent",
+    "returns 409 FEATURE_NOT_INSTALLED when bundle is absent",
     async () => {
       const { body, contentType } = createMultipartPayload([
         { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
@@ -69,7 +69,7 @@ describe("blur-background", () => {
         body,
       });
 
-      expect(res.statusCode).toBe(501);
+      expect(res.statusCode).toBe(409);
       const json = JSON.parse(res.body);
       expect(json.code).toBe("FEATURE_NOT_INSTALLED");
       expect(json.feature).toBe("background-removal");
@@ -124,10 +124,10 @@ describe("blur-background", () => {
     },
   );
 
-  // -- 501 with webp format (still gated) --
+  // -- 409 with webp format (still gated) --
 
   it.skipIf(!AI_CAPABILITY.runUnavailableContract)(
-    "returns 501 with webp format and feather settings",
+    "returns 409 with webp format and feather settings",
     async () => {
       const { body, contentType } = createMultipartPayload([
         { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
@@ -147,16 +147,16 @@ describe("blur-background", () => {
         body,
       });
 
-      expect(res.statusCode).toBe(501);
+      expect(res.statusCode).toBe(409);
       const json = JSON.parse(res.body);
       expect(json.code).toBe("FEATURE_NOT_INSTALLED");
     },
   );
 
-  // -- 501 with defaults (empty settings object, Zod fills defaults) --
+  // -- 409 with defaults (empty settings object, Zod fills defaults) --
 
   it.skipIf(!AI_CAPABILITY.runUnavailableContract)(
-    "returns 501 with empty settings (defaults applied by Zod)",
+    "returns 409 with empty settings (defaults applied by Zod)",
     async () => {
       const { body, contentType } = createMultipartPayload([
         { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
@@ -173,7 +173,7 @@ describe("blur-background", () => {
         body,
       });
 
-      expect(res.statusCode).toBe(501);
+      expect(res.statusCode).toBe(409);
       const json = JSON.parse(res.body);
       expect(json.code).toBe("FEATURE_NOT_INSTALLED");
     },

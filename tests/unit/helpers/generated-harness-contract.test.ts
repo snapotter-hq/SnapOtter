@@ -55,7 +55,7 @@ describe("generated QA harness contract", () => {
   });
 
   // #4443: under REQUIRE_AI_FEATURES=1 a bundle missing from DATA_DIR must
-  // fail the tool by name, not skip it or hide behind per-request 501s.
+  // fail the tool by name, not skip it or hide behind per-request 409s.
   it.each([
     "format-matrix-generated.shared.ts",
     "format-matrix-multimodal.test.ts",
@@ -68,7 +68,7 @@ describe("generated QA harness contract", () => {
   });
 
   // #5206: the image format matrix must leave optional-bundle-only tools to
-  // the per-request 501 handling instead of skipping the whole tool.
+  // the per-request 409 handling instead of skipping the whole tool.
   it("image format matrix gates optional-bundle-only tools per request, not per tool", () => {
     const text = source("format-matrix-generated.shared.ts");
     expect(text).toContain("PER_REQUEST_AI_GATED_TOOLS");
@@ -78,7 +78,7 @@ describe("generated QA harness contract", () => {
   // #5196: smart-crop's face-detection bundle is optional, so a whole-tool skip
   // hid its subject and trim cases from every CI run. A tool that bypasses the
   // gate must stay AI-gated so its bundle-needing cases still meet the
-  // per-request 501 handling.
+  // per-request 409 handling.
   it("settings matrix gates optional-bundle-only tools per request, not per tool", () => {
     const text = source("settings-matrix.test.ts");
     const body = text.match(/const AI_GATED_TOOLS = new Set\(\[([^\]]*)\]\)/)?.[1];
@@ -96,7 +96,7 @@ describe("generated QA harness contract", () => {
 
   // #5207: OCR's Fast tier needs no bundle, so the settings matrix runs it. The
   // shared set stays smart-crop only because the format matrix and fuzz baseline
-  // send OCR's "balanced" default, which 501s without the pack.
+  // send OCR's "balanced" default, which 409s without the pack.
   it("settings matrix runs ocr's Fast tier without sharing the gate bypass", () => {
     const text = source("settings-matrix.test.ts");
     const body = text.match(/const FAST_TIER_AI_GATED_TOOLS = new Set\(\[([^\]]*)\]\)/)?.[1];

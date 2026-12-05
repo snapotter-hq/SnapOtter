@@ -1,8 +1,8 @@
 ---
 description: "使用 AI 图像修复（LaMa）从图片中移除不需要的对象，由标注要擦除区域的蒙版引导。"
-i18n_source_hash: 81253766fc4a
+i18n_source_hash: b286a8a48659
 i18n_provenance: human
-i18n_output_hash: f3bbe286b950
+i18n_output_hash: f83413977d90
 i18n_hash_version: 2
 ---
 
@@ -77,6 +77,6 @@ data: {"phase":"processing","stage":"Inpainting...","percent":70}
 - 需要安装 `object-eraser-colorize` 模型包（1-2 GB）。
 - 蒙版必须与源图片尺寸相同。白色像素表示要擦除的区域；AI 会用合理的内容填充这些区域。
 - 默认使用 LaMa（Large Mask Inpainting，大蒙版图像修复）。
-- `qualityMode=hq` 会先根据周围内容填充蒙版区域，再用 Stable Diffusion 1.5 图像修复进行精修。没有 `inpaint-hq` 包时，它会返回 `501` 和 `code: "FEATURE_NOT_INSTALLED"`。在内存限制容不下该模型的 CPU 主机上，它会在运行前返回 `422`。模型设置为 [`SD15_INPAINT_*`](/zh-CN/guide/configuration#env-sd15-inpaint-dir) 变量。
+- `qualityMode=hq` 会先根据周围内容填充蒙版区域，再用 Stable Diffusion 1.5 图像修复进行精修。没有 `inpaint-hq` 包时，它会返回 `409` 和 `code: "FEATURE_NOT_INSTALLED"`。在内存限制容不下该模型的 CPU 主机上，它会在运行前返回 `422`。模型设置为 [`SD15_INPAINT_*`](/zh-CN/guide/configuration#env-sd15-inpaint-dir) 变量。
 - 对于无法在浏览器中预览的输出格式，会在主输出旁一并生成 WebP 预览。
 - 通过自动解码支持 HEIC/HEIF、RAW、TGA、PSD、EXR 和 HDR 输入格式。

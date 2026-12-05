@@ -1855,7 +1855,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-        "501":
+        "409":
           description: Feature not installed
           content:
             application/json:
@@ -1951,7 +1951,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-        "501":
+        "409":
           description: Feature not installed
           content:
             application/json:
@@ -2050,7 +2050,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-        "501":
+        "409":
           description: Feature not installed
           content:
             application/json:
@@ -2219,7 +2219,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-        "501":
+        "409":
           description: Feature not installed
           content:
             application/json:
@@ -2523,7 +2523,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-        "501":
+        "409":
           description: Feature not installed
           content:
             application/json:
@@ -2619,7 +2619,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-        "501":
+        "409":
           description: Feature not installed
           content:
             application/json:
@@ -4546,7 +4546,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-        "501":
+        "409":
           description: Feature not installed
           content:
             application/json:
@@ -4648,7 +4648,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-        "501":
+        "409":
           description: Feature not installed
           content:
             application/json:
@@ -4895,7 +4895,7 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
-        "501":
+        "409":
           description: Feature not installed
           content:
             application/json:
@@ -4988,7 +4988,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-        "501":
+        "409":
           description: Feature not installed
           content:
             application/json:
@@ -5159,7 +5159,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-        "501":
+        "409":
           description: Feature not installed
           content:
             application/json:
@@ -5254,7 +5254,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-        "501":
+        "409":
           description: Feature not installed
           content:
             application/json:
@@ -5345,7 +5345,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-        "501":
+        "409":
           description: Feature not installed
           content:
             application/json:
@@ -5449,8 +5449,14 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        "409":
+          description: Requested Balanced/Best runtime is not installed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeatureNotInstalledError"
         "501":
-          description: Requested Balanced/Best runtime is not installed or is incompatible
+          description: Requested Balanced/Best runtime is incompatible with this host
           content:
             application/json:
               schema:
@@ -6378,6 +6384,18 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        "409":
+          description: Feature not installed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeatureNotInstalledError"
+        "501":
+          description: Feature incompatible with this host
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeatureNotInstalledError"
         "429":
           $ref: "#/components/responses/RateLimited"
 
@@ -6466,8 +6484,14 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-        "501":
+        "409":
           description: Feature not installed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeatureNotInstalledError"
+        "501":
+          description: Feature incompatible with this host
           content:
             application/json:
               schema:
@@ -11941,7 +11965,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-        "501":
+        "409":
           description: Feature not installed
           content:
             application/json:
@@ -13014,7 +13038,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-        "501":
+        "409":
           description: Feature not installed
           content:
             application/json:
@@ -15965,8 +15989,14 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        "409":
+          description: Requested Balanced/Best runtime is not installed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeatureNotInstalledError"
         "501":
-          description: Requested Balanced/Best runtime is not installed or is incompatible
+          description: Requested Balanced/Best runtime is incompatible with this host
           content:
             application/json:
               schema:
@@ -16957,7 +16987,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-        "501":
+        "409":
           description: Feature not installed
           content:
             application/json:
@@ -17052,7 +17082,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-        "501":
+        "409":
           description: Feature not installed
           content:
             application/json:
@@ -18048,7 +18078,7 @@ paths:
         `/api/v1/tools/image/passport-photo/analyze` to analyze an image,
         then `/api/v1/tools/image/passport-photo/generate` to create the final
         passport photo. This base route returns a 400 guidance error when the
-        required feature bundles are installed, or 501 when they are missing.
+        required feature bundles are installed, or 409 when they are missing.
       security:
         - bearerAuth: []
       responses:
@@ -18064,7 +18094,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
-        "501":
+        "409":
           description: Feature not installed
           content:
             application/json:

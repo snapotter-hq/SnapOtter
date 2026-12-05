@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter のリリースノートとバージョン履歴です。各リリースの新機能、改善点、修正内容を確認できます。"
-i18n_source_hash: c3b221e3bdf2
+i18n_source_hash: 7569f8b732cc
 i18n_provenance: machine
-i18n_output_hash: 9998d9b2d5bb
+i18n_output_hash: 027997a4d06b
 i18n_hash_version: 2
 ---
 
@@ -12,6 +12,7 @@ i18n_hash_version: 2
 
 ### 変更 {#unreleased-changed}
 
+- **不足している AI バンドルは `409` を返すようになりました。** レスポンス本文は変わりません: `code: "FEATURE_NOT_INSTALLED"`、`feature`、`featureName`、`estimatedSize` を含みます。`code` で分岐するクライアントは変更不要です。バンドルをインストールしてから再試行してください。(#4354)
 - **エンタープライズライセンスの拒否に専用のエラーコードを追加。** エンタープライズライセンス検査からの 403 は `FORBIDDEN` ではなく `code: "ENTERPRISE_REQUIRED"` を持つようになり、メッセージを解析せずに権限不足と区別できます。ステータスは 403 のままなので、ステータスだけを確認するクライアントの変更は不要です。(#5557)
 
 ## v2.4.0 {#v2-4-0}

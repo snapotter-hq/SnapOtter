@@ -1,8 +1,8 @@
 ---
 description: "Kompletna dokumentacja API REST. Punkty końcowe narzędzi, przetwarzanie wsadowe, potoki, biblioteka plików, uwierzytelnianie, zespoły i operacje administracyjne."
-i18n_source_hash: b13479a3e642
+i18n_source_hash: 6295eca76f49
 i18n_provenance: human
-i18n_output_hash: 3dea179695cf
+i18n_output_hash: d44c4a92edaa
 i18n_hash_version: 2
 ---
 
@@ -778,5 +778,5 @@ Wszystkie błędy zwracają JSON:
 | 413 | Plik zbyt duży (zobacz `MAX_UPLOAD_SIZE_MB`) |
 | 422 | Przetwarzanie nie powiodło się po walidacji |
 | 429 | Ograniczenie liczby żądań (zobacz `RATE_LIMIT_PER_MIN`) |
-| 501 | Wymagany pakiet funkcji AI nie jest zainstalowany (`FEATURE_NOT_INSTALLED`) |
+| 409 | Wymagany pakiet funkcji AI nie jest zainstalowany (`FEATURE_NOT_INSTALLED`) |
 | 500 | Wewnętrzny błąd serwera |

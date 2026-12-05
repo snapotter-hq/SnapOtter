@@ -1,8 +1,9 @@
 ---
 description: "Zamienia mowę na tekst dzięki transkrypcji opartej na AI."
-i18n_source_hash: ae98c4c0aed2
+i18n_source_hash: ae8c6162f871
 i18n_provenance: human
-i18n_output_hash: 79648d4d6f47
+i18n_output_hash: 096d52e44275
+i18n_hash_version: 2
 ---
 
 # Transcribe Audio {#transcribe-audio}
@@ -46,7 +47,7 @@ To jest narzędzie asynchroniczne. API natychmiast zwraca `202 Accepted`:
 
 ## Notes {#notes}
 
-- Wymaga zainstalowania pakietu funkcji **transcription**. Zwraca `501` z kodem `FEATURE_NOT_INSTALLED`, brakującym `feature`, `featureName` oraz `estimatedSize`, jeśli pakiet nie jest dostępny.
+- Wymaga zainstalowania pakietu funkcji **transcription**. Zwraca `409` z kodem `FEATURE_NOT_INSTALLED`, brakującym `feature`, `featureName` oraz `estimatedSize`, jeśli pakiet nie jest dostępny.
 - Do transkrypcji używa faster-whisper. Język `auto` automatycznie wykrywa mówiony język.
 - Formaty `srt` i `vtt` zawierają znaczniki czasu dla każdego segmentu, odpowiednie do napisów.
 - Format `txt` zwraca zwykły tekst bez znaczników czasu.

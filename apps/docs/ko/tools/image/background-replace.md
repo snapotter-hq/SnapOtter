@@ -1,8 +1,9 @@
 ---
 description: "AI를 사용하여 이미지 배경을 단색 또는 그라디언트로 교체합니다."
-i18n_source_hash: 03d2298daaa3
+i18n_source_hash: 9c7b9075583a
 i18n_provenance: human
-i18n_output_hash: cf63800fad7d
+i18n_output_hash: 93aaa0b47c76
+i18n_hash_version: 2
 ---
 
 # Background Replace {#background-replace}
@@ -50,6 +51,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/background-replace \
 ## 참고 사항 {#notes}
 
 - 이 도구는 `202 Accepted`을(를) 반환하고 비동기적으로 처리하는 AI 기반 도구입니다. 진행 상황 업데이트와 최종 결과를 받으려면 SSE 엔드포인트에 연결하세요.
-- **background-removal** 기능 번들이 설치되어 있어야 합니다. 번들을 사용할 수 없는 경우 `501`을(를) 반환합니다.
+- **background-removal** 기능 번들이 설치되어 있어야 합니다. 번들을 사용할 수 없는 경우 `409`을(를) 반환합니다.
 - HEIC, RAW, PSD, SVG 입력은 처리 전에 자동으로 디코딩됩니다.
 - 피사체 주변의 투명도를 유지하기 위해 출력은 기본적으로 PNG로 설정됩니다.

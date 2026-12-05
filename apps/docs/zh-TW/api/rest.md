@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 參考。工具端點、批次處理、管線、檔案庫、驗證、團隊與管理操作。"
-i18n_source_hash: b13479a3e642
+i18n_source_hash: 6295eca76f49
 i18n_provenance: human
-i18n_output_hash: 3dc26ad98a80
+i18n_output_hash: 2725f83f2676
 i18n_hash_version: 2
 ---
 
@@ -778,5 +778,5 @@ SCIM 探索端點為公開。使用者與群組端點需要上方產生的 SCIM 
 | 413 | 檔案太大（見 `MAX_UPLOAD_SIZE_MB`） |
 | 422 | 通過驗證後處理失敗 |
 | 429 | 受速率限制（見 `RATE_LIMIT_PER_MIN`） |
-| 501 | 未安裝所需的 AI 功能 bundle（`FEATURE_NOT_INSTALLED`） |
+| 409 | 未安裝所需的 AI 功能 bundle（`FEATURE_NOT_INSTALLED`） |
 | 500 | 內部伺服器錯誤 |

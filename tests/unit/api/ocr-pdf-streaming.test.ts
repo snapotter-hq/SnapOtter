@@ -1232,7 +1232,7 @@ describe("OCR PDF path-backed processing", () => {
           yield { type: "field", fieldname: "settings", value: '{"quality":"best"}' };
         },
         undefined,
-        501,
+        409,
         { error: "Feature not installed" },
       ],
       [
@@ -1422,7 +1422,7 @@ describe("OCR PDF path-backed processing", () => {
           yield { type: "field", fieldname: "settings", value: '{"quality":"best"}' };
         },
         undefined,
-        501,
+        409,
       ],
       [
         "PDF validation failure",

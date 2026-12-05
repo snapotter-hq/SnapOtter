@@ -1,8 +1,9 @@
 ---
 description: "Floute l'arrière-plan tout en gardant le sujet net grâce à l'IA."
-i18n_source_hash: 9073f10e6e9d
+i18n_source_hash: b48c76c97662
 i18n_provenance: human
-i18n_output_hash: 042227e69a5b
+i18n_output_hash: b7b51aecfee0
+i18n_hash_version: 2
 ---
 
 # Flouter l'arrière-plan {#blur-background}
@@ -46,6 +47,6 @@ Suivez la progression via SSE sur `GET /api/v1/jobs/{jobId}/progress`. Une fois 
 ## Remarques {#notes}
 
 - Il s'agit d'un outil assisté par IA qui renvoie `202 Accepted` et traite de façon asynchrone. Connectez-vous au point de terminaison SSE pour recevoir les mises à jour de progression et le résultat final.
-- Nécessite l'installation du bundle de fonctionnalités **background-removal**. Renvoie `501` si le bundle n'est pas disponible.
+- Nécessite l'installation du bundle de fonctionnalités **background-removal**. Renvoie `409` si le bundle n'est pas disponible.
 - Des valeurs d'intensité plus élevées produisent un effet de flou plus prononcé. Les valeurs supérieures à 80 créent une séparation prononcée de type bokeh.
 - Les entrées HEIC, RAW, PSD et SVG sont automatiquement décodées avant le traitement.

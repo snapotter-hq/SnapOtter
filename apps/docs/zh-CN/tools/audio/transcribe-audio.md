@@ -1,8 +1,9 @@
 ---
 description: "使用 AI 驱动的转写将语音转换为文本。"
-i18n_source_hash: ae98c4c0aed2
+i18n_source_hash: ae8c6162f871
 i18n_provenance: human
-i18n_output_hash: 85e9922f3b8c
+i18n_output_hash: e67996fe3b92
+i18n_hash_version: 2
 ---
 
 # Transcribe Audio {#transcribe-audio}
@@ -46,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/transcribe-audio \
 
 ## Notes {#notes}
 
-- 需要安装 **transcription** 功能包。如果该功能包不可用，会返回 `501`，其代码为 `FEATURE_NOT_INSTALLED`，并包含缺失的 `feature`、`featureName` 和 `estimatedSize`。
+- 需要安装 **transcription** 功能包。如果该功能包不可用，会返回 `409`，其代码为 `FEATURE_NOT_INSTALLED`，并包含缺失的 `feature`、`featureName` 和 `estimatedSize`。
 - 使用 faster-whisper 进行转写。语言设为 `auto` 时会自动检测所说的语言。
 - `srt` 和 `vtt` 格式为每个片段包含时间戳，适合用作字幕。
 - `txt` 格式返回不带时间戳的纯文本。

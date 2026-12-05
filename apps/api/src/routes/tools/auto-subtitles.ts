@@ -188,7 +188,7 @@ export function registerAutoSubtitles(app: FastifyInstance) {
 
         if (!isToolInstalled(toolId)) {
           const bundle = getBundleForTool(toolId);
-          return reply.status(501).send({
+          return reply.status(409).send({
             error: "Feature not installed",
             code: "FEATURE_NOT_INSTALLED",
             feature: TOOL_BUNDLE_MAP[toolId],
@@ -198,7 +198,7 @@ export function registerAutoSubtitles(app: FastifyInstance) {
         }
 
         // The media ingress check needs ffprobe. It stays after the gate so a
-        // missing engine cannot turn a valid request into 503 ahead of the 501.
+        // missing engine cannot turn a valid request into 503 ahead of the 409.
         const rejection = await validateStagedMedia({
           key: inputKey,
           filename,

@@ -1,8 +1,9 @@
 ---
 description: "Trích xuất văn bản từ hình ảnh cục bộ bằng Tesseract tích hợp sẵn hoặc thời gian chạy RapidOCR có độ chính xác cao tùy chọn."
-i18n_output_hash: 583a45347d7f
-i18n_source_hash: 1e098dbb5a20
+i18n_source_hash: 35634bba1ddf
 i18n_provenance: human
+i18n_output_hash: 93831cb1ec98
+i18n_hash_version: 2
 ---
 
 # OCR / Text Extraction {#ocr-text-extraction}
@@ -90,7 +91,7 @@ Lỗi xử lý được gửi trong trường `error` của sự kiện cuối `
 - Tích hợp sẵn Tesseract thêm khoảng 25 MiB đến hình ảnh chính thức. Gói chính xác được lưu trữ trong `/data/ai`, không được nướng vào hình ảnh.
 - Gói chính xác được xuất bản cho các thùng chứa Linux amd64 và arm64 chính thức. Nó cố tình sử dụng nhà cung cấp CPU của ONNX Runtime, bao gồm cả trên máy chủ NVIDIA, vì vậy nó không phụ thuộc vào thư viện CUDA hoặc khả năng tương thích GPU. Các bản cài đặt bare-metal nguồn và dựng sẵn sử dụng Fast OCR trừ khi chúng cung cấp thời gian chạy tương thích của riêng chúng.
 - `result` cuối thành công bao gồm cả văn bản đã trích xuất trong `text` và tệp `.txt` có thể tải xuống trong `downloadUrl`.
-- SnapOtter tôn vinh cấp độ được yêu cầu rõ ràng. Nếu `balanced` hoặc `best` không có sẵn thì API trả về `501` với `FEATURE_NOT_INSTALLED` hoặc `FEATURE_INCOMPATIBLE`; nó không bao giờ âm thầm hạ cấp yêu cầu xuống cấp khác.
+- SnapOtter tôn vinh cấp độ được yêu cầu rõ ràng. Nếu `balanced` hoặc `best` không có sẵn thì API trả về `409` (`FEATURE_NOT_INSTALLED`) / `501` (`FEATURE_INCOMPATIBLE`); nó không bao giờ âm thầm hạ cấp yêu cầu xuống cấp khác.
 - Kết quả trống thành công vẫn là kết quả trống. Lỗi thời gian chạy sẽ trả về lỗi thay vì thử lại bằng công cụ có chất lượng thấp hơn.
 - `result` cuối thành công báo cáo cả `requestedQuality` và `actualQuality`, cùng với các phiên bản động cơ, thiết bị, nhà cung cấp, thời gian chạy và kiểu máy cũng như mọi cảnh báo.
 - Hỗ trợ các định dạng đầu vào HEIC/HEIF, RAW, TGA, PSD, EXR và HDR thông qua giải mã tự động.

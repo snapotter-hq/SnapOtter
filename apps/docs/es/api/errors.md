@@ -1,9 +1,9 @@
 ---
 title: "Códigos de error"
 description: "La estructura del cuerpo de error, los códigos estables y qué hacer ante cada uno."
-i18n_source_hash: 82bb7d867017
+i18n_source_hash: abef7cb9a1df
 i18n_provenance: machine
-i18n_output_hash: 52914ee40a82
+i18n_output_hash: 79c809578d07
 i18n_hash_version: 2
 ---
 
@@ -142,7 +142,7 @@ Las herramientas, ejecuciones por lotes y pipelines que necesitan un paquete de 
 
 | `code` | Estado | Significado | Qué hacer |
 |--------|--------|---------|------------|
-| `FEATURE_NOT_INSTALLED` | 501, o 400 desde el modo de rostros de Smart Crop | La herramienta, o un paso de un pipeline o lote, necesita un paquete que no está instalado. El cuerpo incluye `feature` (el ID del paquete) y `featureName`. | Instale el paquete en Configuración y reintente. |
+| `FEATURE_NOT_INSTALLED` | 409, o 400 desde el modo de rostros de Smart Crop | La herramienta, o un paso de un pipeline o lote, necesita un paquete que no está instalado. El cuerpo incluye `feature` (el ID del paquete) y `featureName`. | Instale el paquete en Configuración y reintente. |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | Se rechazó una instalación o importación sin conexión porque las bibliotecas x86-64 del paquete necesitan AVX y la CPU de este servidor no lo tiene. No se descargó ni se instaló nada. El cuerpo incluye `feature` (el ID del paquete) y `reason` (`cpu-no-avx`). `GET /api/v1/features` informa del mismo paquete con `compatibility: "incompatible"` y `compatibilityReason: "cpu-no-avx"`. | Ejecute SnapOtter en una CPU con AVX, o en arm64. Los demás paquetes se siguen instalando. |
 | `FEATURE_INSTALL_BUSY` | 409 | Se rechazó una cancelación porque el instalador está escribiendo en el entorno de IA compartido, y detenerlo en ese punto dejaría inservibles todas las herramientas de IA instaladas. | Espere a que termine la instalación y luego desinstale el paquete si no lo quiere. |
 | `FEATURE_INCOMPATIBLE` | 501, o 400 cuando Fast OCR recibe un idioma que no puede leer | La función instalada no puede ofrecer la calidad o el idioma solicitados. | Cambie la configuración o instale un paquete que lo admita. |

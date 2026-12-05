@@ -1,8 +1,8 @@
 ---
 description: "完全な REST API リファレンス。ツールエンドポイント、バッチ処理、パイプライン、ファイルライブラリ、認証、チーム、管理者操作。"
-i18n_source_hash: b13479a3e642
+i18n_source_hash: 6295eca76f49
 i18n_provenance: human
-i18n_output_hash: 80ae1639dd11
+i18n_output_hash: 183add60a0d3
 i18n_hash_version: 2
 ---
 
@@ -778,5 +778,5 @@ SCIM のディスカバリエンドポイントは公開されています。ユ
 | 413 | ファイルが大きすぎる（`MAX_UPLOAD_SIZE_MB` を参照） |
 | 422 | 検証後に処理が失敗 |
 | 429 | レート制限（`RATE_LIMIT_PER_MIN` を参照） |
-| 501 | 必要な AI 機能バンドルがインストールされていない（`FEATURE_NOT_INSTALLED`） |
+| 409 | 必要な AI 機能バンドルがインストールされていない（`FEATURE_NOT_INSTALLED`） |
 | 500 | 内部サーバーエラー |

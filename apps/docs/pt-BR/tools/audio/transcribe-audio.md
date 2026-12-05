@@ -1,8 +1,9 @@
 ---
 description: "Converta fala em texto com transcrição por IA."
-i18n_source_hash: ae98c4c0aed2
+i18n_source_hash: ae8c6162f871
 i18n_provenance: human
-i18n_output_hash: 5d605f2aff6c
+i18n_output_hash: e90b6c38ce1b
+i18n_hash_version: 2
 ---
 
 # Transcrever Áudio {#transcribe-audio}
@@ -46,7 +47,7 @@ Acompanhe o progresso via SSE em `GET /api/v1/jobs/{jobId}/progress`. Quando o j
 
 ## Notas {#notes}
 
-- Requer que o pacote de recursos **transcription** esteja instalado. Retorna `501` com o código `FEATURE_NOT_INSTALLED`, o `feature` ausente, `featureName` e `estimatedSize` se o pacote não estiver disponível.
+- Requer que o pacote de recursos **transcription** esteja instalado. Retorna `409` com o código `FEATURE_NOT_INSTALLED`, o `feature` ausente, `featureName` e `estimatedSize` se o pacote não estiver disponível.
 - Usa faster-whisper para a transcrição. O idioma `auto` detecta o idioma falado automaticamente.
 - Os formatos `srt` e `vtt` incluem marcações de tempo para cada segmento, adequados para legendas.
 - O formato `txt` retorna texto simples sem marcações de tempo.

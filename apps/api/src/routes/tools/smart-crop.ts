@@ -196,7 +196,7 @@ async function planFace(
   settings: z.output<typeof settingsSchema>,
   signal?: AbortSignal,
 ): Promise<PageCrop> {
-  // The route answers 501 first; batch and pipeline runs reach this directly.
+  // The route answers 409 first; batch and pipeline runs reach this directly.
   if (!isFeatureInstalled(FACE_BUNDLE_ID)) {
     throw new ToolInputError(
       "Face mode needs the Face Detection feature bundle. Install it, or use another mode.",

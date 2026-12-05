@@ -1,8 +1,9 @@
 ---
 description: "Sostituisce lo sfondo dell'immagine con un colore pieno o un gradiente usando l'IA."
-i18n_source_hash: 03d2298daaa3
+i18n_source_hash: 9c7b9075583a
 i18n_provenance: human
-i18n_output_hash: 53618a2fe839
+i18n_output_hash: d5ef35397b43
+i18n_hash_version: 2
 ---
 
 # Sostituzione sfondo {#background-replace}
@@ -50,6 +51,6 @@ Monitora l'avanzamento tramite SSE su `GET /api/v1/jobs/{jobId}/progress`. Al co
 ## Note {#notes}
 
 - Questo è uno strumento basato su IA che restituisce `202 Accepted` ed elabora in modo asincrono. Connettiti all'endpoint SSE per ricevere gli aggiornamenti di avanzamento e il risultato finale.
-- Richiede l'installazione del bundle di funzionalità **background-removal**. Restituisce `501` se il bundle non è disponibile.
+- Richiede l'installazione del bundle di funzionalità **background-removal**. Restituisce `409` se il bundle non è disponibile.
 - Gli input HEIC, RAW, PSD e SVG vengono decodificati automaticamente prima dell'elaborazione.
 - L'output è predefinito a PNG per preservare la trasparenza attorno al soggetto.

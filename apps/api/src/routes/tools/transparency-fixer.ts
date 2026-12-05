@@ -344,7 +344,7 @@ export function registerTransparencyFixer(app: FastifyInstance) {
 
         if (!isToolInstalled(TOOL_ID)) {
           const bundle = getBundleForTool(TOOL_ID);
-          return reply.status(501).send({
+          return reply.status(409).send({
             error: "Feature not installed",
             code: "FEATURE_NOT_INSTALLED",
             feature: TOOL_BUNDLE_MAP[TOOL_ID],

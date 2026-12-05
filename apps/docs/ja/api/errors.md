@@ -1,9 +1,9 @@
 ---
 title: "エラーコード"
 description: "エラーボディの形式、安定したコード、そして各コードへの対処方法です。"
-i18n_source_hash: 82bb7d867017
+i18n_source_hash: abef7cb9a1df
 i18n_provenance: machine
-i18n_output_hash: c6ab510cbda9
+i18n_output_hash: 305b53a93227
 i18n_hash_version: 2
 ---
 
@@ -142,7 +142,7 @@ SCIM ルートは RFC 7644 のエラーエンベロープ（`schemas`、`detail`
 
 | `code` | ステータス | 意味 | 対処 |
 |--------|--------|---------|------------|
-| `FEATURE_NOT_INSTALLED` | 501、またはスマートクロップの顔モードでは 400 | ツール、またはパイプラインやバッチの 1 ステップに、インストールされていないバンドルが必要です。ボディには `feature` (バンドル ID) と `featureName` が含まれます。 | 設定でバンドルをインストールしてから再試行してください。 |
+| `FEATURE_NOT_INSTALLED` | 409、またはスマートクロップの顔モードでは 400 | ツール、またはパイプラインやバッチの 1 ステップに、インストールされていないバンドルが必要です。ボディには `feature` (バンドル ID) と `featureName` が含まれます。 | 設定でバンドルをインストールしてから再試行してください。 |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | バンドルの x86-64 ライブラリが AVX を必要とし、このサーバーの CPU が対応していないため、インストールまたはオフラインインポートが拒否されました。ダウンロードもインストールも行われていません。ボディには `feature` (バンドル ID) と `reason` (`cpu-no-avx`) が含まれます。`GET /api/v1/features` は同じバンドルを `compatibility: "incompatible"` と `compatibilityReason: "cpu-no-avx"` で報告します。 | AVX 対応の CPU か arm64 で SnapOtter を実行してください。他のバンドルは引き続きインストールできます。 |
 | `FEATURE_INSTALL_BUSY` | 409 | インストーラーが共有の AI 環境に書き込み中で、そこで停止すると、インストール済みのすべての AI ツールが壊れてしまうため、キャンセルが拒否されました。 | インストールが終わるまで待ち、不要であればその後でバンドルをアンインストールしてください。 |
 | `FEATURE_INCOMPATIBLE` | 501、または高速 OCR が読み取れない言語を受け取った場合は 400 | インストール済みの機能では、要求された品質または言語に対応できません。 | 設定を変更するか、対応するバンドルをインストールしてください。 |

@@ -1,8 +1,8 @@
 ---
 description: "消去したい領域のマスクに従い、AIインペインティング（LaMa）で画像から不要なオブジェクトを削除します。"
-i18n_source_hash: 81253766fc4a
+i18n_source_hash: b286a8a48659
 i18n_provenance: human
-i18n_output_hash: 64826ec098a5
+i18n_output_hash: 6eaf75d6f45a
 i18n_hash_version: 2
 ---
 
@@ -77,6 +77,6 @@ data: {"phase":"processing","stage":"Inpainting...","percent":70}
 - `object-eraser-colorize` モデルバンドル（1〜2 GB）のインストールが必要です。
 - マスクはソース画像と同じ寸法でなければなりません。白いピクセルは消去する領域を示し、AIがそれらをもっともらしい内容で埋めます。
 - デフォルトでは LaMa（Large Mask Inpainting）を使用します。
-- `qualityMode=hq` は、まずマスクされた領域を周囲から埋め、次に Stable Diffusion 1.5 のインペインティングで仕上げます。`inpaint-hq` バンドルがない場合は、`code: "FEATURE_NOT_INSTALLED"` とともに `501` を返します。メモリ上限がモデルに足りない CPU ホストでは、実行前に `422` を返します。モデルの設定は [`SD15_INPAINT_*`](/ja/guide/configuration#env-sd15-inpaint-dir) 変数です。
+- `qualityMode=hq` は、まずマスクされた領域を周囲から埋め、次に Stable Diffusion 1.5 のインペインティングで仕上げます。`inpaint-hq` バンドルがない場合は、`code: "FEATURE_NOT_INSTALLED"` とともに `409` を返します。メモリ上限がモデルに足りない CPU ホストでは、実行前に `422` を返します。モデルの設定は [`SD15_INPAINT_*`](/ja/guide/configuration#env-sd15-inpaint-dir) 変数です。
 - ブラウザでプレビューできない出力形式の場合、メイン出力と併せてWebPプレビューが生成されます。
 - HEIC/HEIF、RAW、TGA、PSD、EXR、HDR の入力形式に自動デコードで対応します。

@@ -1,8 +1,9 @@
 ---
 description: "Yapay zeka destekli transkripsiyon ile konuşmayı metne dönüştürün."
-i18n_source_hash: ae98c4c0aed2
+i18n_source_hash: ae8c6162f871
 i18n_provenance: human
-i18n_output_hash: ff100c40114a
+i18n_output_hash: 15ade8d343c4
+i18n_hash_version: 2
 ---
 
 # Transcribe Audio {#transcribe-audio}
@@ -46,7 +47,7 @@ Bu asenkron bir araçtır. API hemen `202 Accepted` döndürür:
 
 ## Notes {#notes}
 
-- **transcription** özellik paketinin kurulu olmasını gerektirir. Paket kullanılabilir değilse `FEATURE_NOT_INSTALLED` koduyla `501`, eksik `feature`, `featureName` ve `estimatedSize` döndürür.
+- **transcription** özellik paketinin kurulu olmasını gerektirir. Paket kullanılabilir değilse `FEATURE_NOT_INSTALLED` koduyla `409`, eksik `feature`, `featureName` ve `estimatedSize` döndürür.
 - Transkripsiyon için faster-whisper kullanır. `auto` dili konuşulan dili otomatik olarak algılar.
 - `srt` ve `vtt` formatları her segment için zaman damgaları içerir ve altyazılar için uygundur.
 - `txt` formatı zaman damgası olmadan düz metin döndürür.

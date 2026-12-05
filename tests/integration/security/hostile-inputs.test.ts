@@ -17,8 +17,8 @@ import {
 
 /**
  * Hostile-input matrix: every tool route must reject malformed, truncated,
- * lying, or bomb-shaped files with a clean 4xx (or 501 for uninstalled AI
- * bundles). A 500, a hang, or a success response for garbage is a bug in the
+ * lying, or bomb-shaped files with a clean 4xx (409 for uninstalled AI
+ * bundles, 501 for incompatible ones). A 500, a hang, or a success response for garbage is a bug in the
  * tool, not in this test.
  *
  * Fixtures come from scripts/generate-hostile-fixtures.mjs (committed).
@@ -31,7 +31,7 @@ const GARBAGE_FIXTURES = ["truncated.jpg", "zero-byte.png", "garbage.jpg", "bomb
  * fine (tools sniff content, some require a specific input type); 5xx is not. */
 const MISMATCH_FIXTURE = "png-bytes.jpg";
 
-const REJECT_STATUSES = new Set([400, 413, 415, 422, 501]);
+const REJECT_STATUSES = new Set([400, 409, 413, 415, 422, 501]);
 
 // Tools that never decode the uploaded pixel data: no-dropzone generators take
 // input from settings, bulk-rename checks only the header before zipping the
@@ -47,7 +47,7 @@ INPUT_AGNOSTIC.add("strip-metadata");
 INPUT_AGNOSTIC.add("info");
 INPUT_AGNOSTIC.add("image-to-base64");
 
-/** Server-error statuses; 501 (feature not installed) is a clean rejection. */
+/** Server-error statuses; 409 (feature not installed) is a clean rejection. */
 const SERVER_ERRORS = [500, 502, 503, 504];
 
 describe("hostile input matrix", () => {

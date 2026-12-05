@@ -149,7 +149,7 @@ export function generateLlmsTxt(spec: OpenAPISpec): string {
     '- Progress streams from `GET /api/v1/jobs/:jobId/progress` as SSE frames with `type: "single"` or `type: "batch"`.',
   );
   lines.push(
-    "- Missing AI bundles return `501` with code `FEATURE_NOT_INSTALLED`, feature id, feature name, and estimated size.",
+    "- Missing AI bundles return `409` with code `FEATURE_NOT_INSTALLED`, feature id, feature name, and estimated size.",
   );
   lines.push("");
   lines.push("## Surrounding APIs");

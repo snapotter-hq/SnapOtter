@@ -1,8 +1,9 @@
 ---
 description: "Перетворення мовлення на текст за допомогою транскрипції на основі ШІ."
-i18n_source_hash: ae98c4c0aed2
+i18n_source_hash: ae8c6162f871
 i18n_provenance: human
-i18n_output_hash: 6a7a86bae8da
+i18n_output_hash: fd8f93a5e46d
+i18n_hash_version: 2
 ---
 
 # Transcribe Audio {#transcribe-audio}
@@ -46,7 +47,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/transcribe-audio \
 
 ## Notes {#notes}
 
-- Потребує встановлення набору функцій **transcription**. Повертає `501` із кодом `FEATURE_NOT_INSTALLED`, відсутнім `feature`, `featureName` та `estimatedSize`, якщо набір недоступний.
+- Потребує встановлення набору функцій **transcription**. Повертає `409` із кодом `FEATURE_NOT_INSTALLED`, відсутнім `feature`, `featureName` та `estimatedSize`, якщо набір недоступний.
 - Використовує faster-whisper для транскрипції. Мова `auto` визначає мову мовлення автоматично.
 - Формати `srt` та `vtt` включають часові позначки для кожного сегмента, придатні для субтитрів.
 - Формат `txt` повертає простий текст без часових позначок.

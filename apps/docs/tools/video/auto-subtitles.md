@@ -39,7 +39,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/auto-subtitles \
 
 ## Notes {#notes}
 
-- This is an AI tool that requires the **transcription** feature bundle to be installed. If the bundle is not installed, the API returns `501 Feature Not Installed` with instructions to install it via the admin UI.
+- This is an AI tool that requires the **transcription** feature bundle to be installed. If the bundle is not installed, the API returns `409 Feature Not Installed` with instructions to install it via the admin UI.
 - The `auto` language option uses whisper's built-in language detection. Specifying the language explicitly improves accuracy and speed.
 - SRT is the most widely supported subtitle format. VTT (WebVTT) is the standard for web video players.
 - Progress updates are available via SSE at `GET /api/v1/jobs/{jobId}/progress` until the job completes.

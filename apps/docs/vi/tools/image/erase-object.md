@@ -1,8 +1,8 @@
 ---
 description: "Xóa các đối tượng không mong muốn khỏi ảnh bằng AI inpainting (LaMa), được dẫn hướng bởi một mặt nạ của vùng cần xóa."
-i18n_source_hash: 81253766fc4a
+i18n_source_hash: b286a8a48659
 i18n_provenance: human
-i18n_output_hash: dfbfcce3c80b
+i18n_output_hash: 224ea1a07056
 i18n_hash_version: 2
 ---
 
@@ -77,6 +77,6 @@ data: {"phase":"processing","stage":"Inpainting...","percent":70}
 - Yêu cầu cài đặt bộ mô hình `object-eraser-colorize` (1-2 GB).
 - Mặt nạ phải có cùng kích thước với ảnh nguồn. Các pixel trắng chỉ định vùng cần xóa; AI sẽ lấp đầy chúng bằng nội dung hợp lý.
 - Mặc định sử dụng LaMa (Large Mask Inpainting).
-- `qualityMode=hq` trước tiên lấp vùng mặt nạ từ phần xung quanh, rồi tinh chỉnh bằng inpainting Stable Diffusion 1.5. Nếu thiếu gói `inpaint-hq`, nó trả lời `501` với `code: "FEATURE_NOT_INSTALLED"`. Trên máy chủ CPU có giới hạn bộ nhớ không đủ chứa mô hình, nó trả lời `422` trước khi chạy. Các thiết lập mô hình là các biến [`SD15_INPAINT_*`](/vi/guide/configuration#env-sd15-inpaint-dir).
+- `qualityMode=hq` trước tiên lấp vùng mặt nạ từ phần xung quanh, rồi tinh chỉnh bằng inpainting Stable Diffusion 1.5. Nếu thiếu gói `inpaint-hq`, nó trả lời `409` với `code: "FEATURE_NOT_INSTALLED"`. Trên máy chủ CPU có giới hạn bộ nhớ không đủ chứa mô hình, nó trả lời `422` trước khi chạy. Các thiết lập mô hình là các biến [`SD15_INPAINT_*`](/vi/guide/configuration#env-sd15-inpaint-dir).
 - Với các định dạng đầu ra không xem trước được trên trình duyệt, một bản xem trước WebP được tạo cùng với đầu ra chính.
 - Hỗ trợ định dạng đầu vào HEIC/HEIF, RAW, TGA, PSD, EXR và HDR thông qua giải mã tự động.

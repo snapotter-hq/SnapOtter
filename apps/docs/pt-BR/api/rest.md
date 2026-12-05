@@ -1,8 +1,8 @@
 ---
 description: "Referência completa da API REST. Endpoints de ferramentas, processamento em lote, pipelines, biblioteca de arquivos, autenticação, times e operações administrativas."
-i18n_source_hash: b13479a3e642
+i18n_source_hash: 6295eca76f49
 i18n_provenance: human
-i18n_output_hash: d53e5fb33d3a
+i18n_output_hash: 87ea2b2f7022
 i18n_hash_version: 2
 ---
 
@@ -778,5 +778,5 @@ Todos os erros retornam JSON:
 | 413 | Arquivo grande demais (consulte `MAX_UPLOAD_SIZE_MB`) |
 | 422 | O processamento falhou após a validação |
 | 429 | Limite de taxa atingido (consulte `RATE_LIMIT_PER_MIN`) |
-| 501 | O pacote de recursos de IA necessário não está instalado (`FEATURE_NOT_INSTALLED`) |
+| 409 | O pacote de recursos de IA necessário não está instalado (`FEATURE_NOT_INSTALLED`) |
 | 500 | Erro interno do servidor |

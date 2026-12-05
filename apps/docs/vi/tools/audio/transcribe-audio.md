@@ -1,8 +1,9 @@
 ---
 description: "Chuyển giọng nói thành văn bản bằng phiên âm hỗ trợ AI."
-i18n_source_hash: ae98c4c0aed2
+i18n_source_hash: ae8c6162f871
 i18n_provenance: human
-i18n_output_hash: 1d62713737af
+i18n_output_hash: 200217499b66
+i18n_hash_version: 2
 ---
 
 # Transcribe Audio {#transcribe-audio}
@@ -46,7 +47,7 @@ Theo dõi tiến trình qua SSE tại `GET /api/v1/jobs/{jobId}/progress`. Khi t
 
 ## Notes {#notes}
 
-- Yêu cầu cài đặt gói tính năng **transcription**. Trả về `501` với mã `FEATURE_NOT_INSTALLED`, cùng `feature`, `featureName` và `estimatedSize` còn thiếu nếu gói không khả dụng.
+- Yêu cầu cài đặt gói tính năng **transcription**. Trả về `409` với mã `FEATURE_NOT_INSTALLED`, cùng `feature`, `featureName` và `estimatedSize` còn thiếu nếu gói không khả dụng.
 - Sử dụng faster-whisper để phiên âm. Ngôn ngữ `auto` tự động phát hiện ngôn ngữ được nói.
 - Các định dạng `srt` và `vtt` bao gồm dấu thời gian cho từng đoạn, phù hợp làm phụ đề.
 - Định dạng `txt` trả về văn bản thuần túy không có dấu thời gian.

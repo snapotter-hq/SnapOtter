@@ -1,8 +1,8 @@
 ---
 description: "전체 REST API 레퍼런스. 도구 엔드포인트, 배치 처리, 파이프라인, 파일 라이브러리, 인증, 팀, 관리 작업."
-i18n_source_hash: b13479a3e642
+i18n_source_hash: 6295eca76f49
 i18n_provenance: human
-i18n_output_hash: bb7319c9cc0f
+i18n_output_hash: d6b4a74f0bff
 i18n_hash_version: 2
 ---
 
@@ -778,5 +778,5 @@ SCIM 디스커버리 엔드포인트는 공개입니다. 사용자 및 그룹 �
 | 413 | 파일이 너무 큼(`MAX_UPLOAD_SIZE_MB` 참고) |
 | 422 | 검증 후 처리 실패 |
 | 429 | 속도 제한(`RATE_LIMIT_PER_MIN` 참고) |
-| 501 | 필수 AI 기능 번들이 설치되지 않음(`FEATURE_NOT_INSTALLED`) |
+| 409 | 필수 AI 기능 번들이 설치되지 않음(`FEATURE_NOT_INSTALLED`) |
 | 500 | 내부 서버 오류 |

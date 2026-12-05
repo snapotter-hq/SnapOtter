@@ -5,10 +5,10 @@
  *   - No tool returns 500 (server crash) for any format
  *   - Validation layer works: missing file -> 400, bad settings -> 400
  *   - Auth enforcement: unauthenticated -> 401
- *   - Format acceptance/rejection is graceful (200, 202, 400, 422, or 501)
+ *   - Format acceptance/rejection is graceful (200, 202, 400, 422, or 409)
  *
  * The Python AI sidecar is NOT running during integration tests.
- * AI tools will return 501 (FEATURE_NOT_INSTALLED) or 202 (accepted for
+ * AI tools will return 409 (FEATURE_NOT_INSTALLED) or 202 (accepted for
  * async processing). This is expected -- we are testing the validation
  * layer, NOT that AI processing succeeds.
  *
@@ -196,10 +196,10 @@ interface AiToolDef {
   /** Settings JSON sent as the "settings" multipart field */
   settings: Record<string, unknown>;
   /**
-   * Whether this tool uses the 501 FEATURE_NOT_INSTALLED guard.
+   * Whether this tool uses the 409 FEATURE_NOT_INSTALLED guard.
    * Tools using createToolRoute factory (smart-crop) do not have it.
    */
-  has501Guard: boolean;
+  has409Guard: boolean;
   /**
    * Whether this tool requires a mask file (e.g. erase-object).
    */
@@ -216,7 +216,7 @@ const AI_TOOLS: AiToolDef[] = [
     id: "remove-background",
     label: "Remove Background",
     settings: {},
-    has501Guard: true,
+    has409Guard: true,
     requiresMask: false,
     invalidSettings: { blurIntensity: 999 },
   },
@@ -224,7 +224,7 @@ const AI_TOOLS: AiToolDef[] = [
     id: "upscale",
     label: "Upscale",
     settings: { scale: 2 },
-    has501Guard: true,
+    has409Guard: true,
     requiresMask: false,
     invalidSettings: { scale: "not-a-number", format: 12345 },
   },
@@ -235,7 +235,7 @@ const AI_TOOLS: AiToolDef[] = [
     // exercise the built-in Fast runtime; keeping that work out of this 17x14
     // matrix prevents long jobs from starving unrelated format conversions.
     settings: { quality: "balanced" },
-    has501Guard: true,
+    has409Guard: true,
     requiresMask: false,
     invalidSettings: { quality: "invalid-enum", language: "xx" },
   },
@@ -243,7 +243,7 @@ const AI_TOOLS: AiToolDef[] = [
     id: "blur-faces",
     label: "Blur Faces",
     settings: {},
-    has501Guard: true,
+    has409Guard: true,
     requiresMask: false,
     invalidSettings: { blurRadius: 999 },
   },
@@ -251,7 +251,7 @@ const AI_TOOLS: AiToolDef[] = [
     id: "enhance-faces",
     label: "Enhance Faces",
     settings: {},
-    has501Guard: true,
+    has409Guard: true,
     requiresMask: false,
     invalidSettings: { model: "nonexistent-model" },
   },
@@ -259,7 +259,7 @@ const AI_TOOLS: AiToolDef[] = [
     id: "smart-crop",
     label: "Smart Crop",
     settings: { mode: "subject", width: 100, height: 100 },
-    has501Guard: false,
+    has409Guard: false,
     requiresMask: false,
     invalidSettings: { mode: "invalid-mode-xyz" },
   },
@@ -267,7 +267,7 @@ const AI_TOOLS: AiToolDef[] = [
     id: "colorize",
     label: "Colorize",
     settings: {},
-    has501Guard: true,
+    has409Guard: true,
     requiresMask: false,
     invalidSettings: { model: "nonexistent-model", intensity: 999 },
   },
@@ -275,7 +275,7 @@ const AI_TOOLS: AiToolDef[] = [
     id: "noise-removal",
     label: "Noise Removal",
     settings: {},
-    has501Guard: true,
+    has409Guard: true,
     requiresMask: false,
     invalidSettings: { tier: "nonexistent-tier" },
   },
@@ -283,7 +283,7 @@ const AI_TOOLS: AiToolDef[] = [
     id: "red-eye-removal",
     label: "Red Eye Removal",
     settings: {},
-    has501Guard: true,
+    has409Guard: true,
     requiresMask: false,
     invalidSettings: { sensitivity: -5 },
   },
@@ -291,7 +291,7 @@ const AI_TOOLS: AiToolDef[] = [
     id: "restore-photo",
     label: "Restore Photo",
     settings: {},
-    has501Guard: true,
+    has409Guard: true,
     requiresMask: false,
     invalidSettings: { mode: "nonexistent-mode" },
   },
@@ -299,7 +299,7 @@ const AI_TOOLS: AiToolDef[] = [
     id: "passport-photo",
     label: "Passport Photo (Analyze)",
     settings: {},
-    has501Guard: true,
+    has409Guard: true,
     requiresMask: false,
     invalidSettings: {},
   },
@@ -307,7 +307,7 @@ const AI_TOOLS: AiToolDef[] = [
     id: "erase-object",
     label: "Erase Object",
     settings: {},
-    has501Guard: true,
+    has409Guard: true,
     requiresMask: true,
     invalidSettings: {},
   },
@@ -315,7 +315,7 @@ const AI_TOOLS: AiToolDef[] = [
     id: "content-aware-resize",
     label: "Content-Aware Resize",
     settings: { width: 50, square: false },
-    has501Guard: false,
+    has409Guard: false,
     requiresMask: false,
     invalidSettings: { blurRadius: 999 },
   },
@@ -323,7 +323,7 @@ const AI_TOOLS: AiToolDef[] = [
     id: "ai-canvas-expand",
     label: "AI Canvas Expand",
     settings: { extendTop: 50, extendRight: 0, extendBottom: 50, extendLeft: 0 },
-    has501Guard: true,
+    has409Guard: true,
     requiresMask: false,
     invalidSettings: { extendTop: -1 },
   },
@@ -339,7 +339,7 @@ const AI_TOOLS: AiToolDef[] = [
  * - 202: accepted for async processing (tools that reply early)
  * - 400: format/validation rejected
  * - 422: processing error (format decode failure, etc.)
- * - 501: AI feature not installed (FEATURE_NOT_INSTALLED)
+ * - 409: AI feature not installed (FEATURE_NOT_INSTALLED)
  */
 const ACCEPTABLE_AI_CODES = [200, 202, 400, 422];
 const REQUIRE_AI_FEATURES = process.env.REQUIRE_AI_FEATURES === "1";
