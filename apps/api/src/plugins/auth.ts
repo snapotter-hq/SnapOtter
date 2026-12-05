@@ -31,7 +31,10 @@ import { logger } from "../lib/logger.js";
 import {
   checkLoginThrottle,
   clearLoginFailures,
+  LOGIN_THROTTLE_MESSAGE,
+  LOGIN_THROTTLED,
   type LoginThrottleConfig,
+  loginRateLimitError,
   recordLoginFailure,
 } from "../lib/login-throttle.js";
 import { authAttempts } from "../lib/metrics.js";
@@ -652,7 +655,13 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     "/api/auth/login",
     {
       bodyLimit: AUTH_BODY_LIMIT_BYTES,
-      config: { rateLimit: { max: getLoginAttemptLimit, timeWindow: "1 minute" } },
+      config: {
+        rateLimit: {
+          max: getLoginAttemptLimit,
+          timeWindow: "1 minute",
+          errorResponseBuilder: loginRateLimitError,
+        },
+      },
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
       if (!env.AUTH_ENABLED) {
@@ -711,8 +720,8 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
         trackPasswordFailure("rate_limited");
         reply.header("Retry-After", String(throttle.retryAfterS));
         return reply.status(429).send({
-          error: "Too many failed login attempts. Try again later.",
-          code: "LOGIN_THROTTLED",
+          error: LOGIN_THROTTLE_MESSAGE,
+          code: LOGIN_THROTTLED,
           retryAfter: throttle.retryAfterS,
         });
       }

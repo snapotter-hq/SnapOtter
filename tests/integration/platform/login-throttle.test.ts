@@ -8,10 +8,14 @@
  * DB-backed setting override to keep the remaining scenarios fast.
  */
 import { randomUUID } from "node:crypto";
+import rateLimit from "@fastify/rate-limit";
 import { eq } from "drizzle-orm";
+import Fastify, { type FastifyInstance } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db, schema } from "../../../apps/api/src/db/index.js";
 import { upsertSetting } from "../../../apps/api/src/lib/settings-helpers.js";
+import { authRoutes } from "../../../apps/api/src/plugins/auth.js";
+import { registerErrorHandler } from "../../../apps/api/src/plugins/error-handler.js";
 import { buildTestApp, loginAsAdmin, type TestApp } from "../test-server.js";
 
 let testApp: TestApp;
@@ -88,6 +92,8 @@ describe("default thresholds", () => {
     expect(retryAfter).toBeLessThanOrEqual(900);
     const body = JSON.parse(res.body);
     expect(body.code).toBe("LOGIN_THROTTLED");
+    expect(body.error).toBe("Too many failed login attempts. Try again later.");
+    expect(body.retryAfter).toBe(retryAfter);
     realUserThrottle = { statusCode: res.statusCode, body };
   });
 
@@ -156,5 +162,78 @@ describe("lowered threshold via the DB setting override", () => {
 
     const res = await attemptLogin(base.toLowerCase(), "WrongPass1");
     expect(res.statusCode).toBe(429);
+  });
+});
+
+describe("the route-level limiter while the username window is armed (#4358)", () => {
+  let app: FastifyInstance;
+
+  beforeAll(async () => {
+    // Four logins per minute and three failures per 15-minute window: the
+    // fourth request is answered by the username lockout, the fifth (a correct
+    // password) by the per-IP limiter before the handler can check the window.
+    await upsertSetting("loginThrottleMaxFailures", "3");
+    await upsertSetting("loginThrottleWindowSeconds", "900");
+    await upsertSetting("loginAttemptLimit", "4");
+
+    // Same order as index.ts: the limiter plugin first, then the error handler,
+    // then the routes whose config.rateLimit it reads.
+    app = Fastify({ logger: false });
+    await app.register(rateLimit, { max: 50_000, timeWindow: "1 minute" });
+    registerErrorHandler(app);
+    await authRoutes(app);
+    await app.ready();
+  });
+
+  afterAll(async () => {
+    for (const key of [
+      "loginThrottleMaxFailures",
+      "loginThrottleWindowSeconds",
+      "loginAttemptLimit",
+    ]) {
+      await db.delete(schema.settings).where(eq(schema.settings.key, key));
+    }
+    await app.close();
+  });
+
+  it("returns the lockout's 429 body, with the per-IP window's own countdown", async () => {
+    const { username, password } = await createUser();
+
+    for (let i = 0; i < 3; i++) {
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/auth/login",
+        payload: { username, password: "WrongPass1" },
+      });
+      expect(res.statusCode).toBe(401);
+    }
+
+    const lockout = await app.inject({
+      method: "POST",
+      url: "/api/auth/login",
+      payload: { username, password },
+    });
+    expect(lockout.statusCode).toBe(429);
+    const lockoutBody = JSON.parse(lockout.body);
+    expect(lockoutBody.code).toBe("LOGIN_THROTTLED");
+    expect(lockoutBody.retryAfter).toBeGreaterThan(60);
+
+    const limited = await app.inject({
+      method: "POST",
+      url: "/api/auth/login",
+      payload: { username, password },
+    });
+    expect(limited.statusCode).toBe(429);
+
+    const body = JSON.parse(limited.body);
+    expect(body.code).toBe("LOGIN_THROTTLED");
+    expect(body.error).toBe("Too many failed login attempts. Try again later.");
+    expect(Number.isInteger(body.retryAfter)).toBe(true);
+    expect(body.retryAfter).toBeGreaterThanOrEqual(1);
+    // The limiter's own one-minute window, not the lockout's 900-second one:
+    // the two waits must not be merged into one wrong number.
+    expect(body.retryAfter).toBeLessThanOrEqual(60);
+    expect(body.retryAfter).toBeLessThan(lockoutBody.retryAfter);
+    expect(limited.headers["retry-after"]).toBe(String(body.retryAfter));
   });
 });

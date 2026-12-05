@@ -113,6 +113,31 @@ describe("registerErrorHandler", () => {
     await app.close();
   });
 
+  it("keeps a rate limiter's retryAfter on a 4xx SafeError", async () => {
+    // @fastify/rate-limit throws the error its errorResponseBuilder returns.
+    // The login route wraps that in a SafeError carrying retryAfter, so the
+    // handler must serialize it or the 429 body has no countdown (#4358).
+    const app = await appThrowing(() =>
+      Object.assign(
+        new SafeError("Too many failed login attempts. Try again later.", {
+          code: "LOGIN_THROTTLED",
+          statusCode: 429,
+        }),
+        { retryAfter: 34 },
+      ),
+    );
+    const res = await app.inject({ method: "GET", url: "/boom" });
+    expect(res.statusCode).toBe(429);
+    expect(JSON.parse(res.body)).toEqual({
+      error: "Too many failed login attempts. Try again later.",
+      details: "Too many failed login attempts. Try again later.",
+      code: "LOGIN_THROTTLED",
+      retryAfter: 34,
+      requestId: expect.any(String),
+    });
+    await app.close();
+  });
+
   it("masks every other 5xx behind the generic message", async () => {
     const app = await appThrowing(() => new Error("ENOENT: /srv/data/secret.bin"));
     const res = await app.inject({ method: "GET", url: "/boom" });
