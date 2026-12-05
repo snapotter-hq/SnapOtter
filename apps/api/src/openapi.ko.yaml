@@ -9698,11 +9698,10 @@ paths:
           example: 1
         - name: limit
           in: query
-          description: 페이지당 결과 수(1-100, 기본값 50)
+          description: 페이지당 결과 수(최소 1, 기본값 50)입니다. 기본값이 100인 AUDIT_LOG_MAX_LIMIT로 제한되며, 이 값을 높이거나 0으로 설정하면 제한이 없습니다. 제한을 초과하는 값은 제한을 명시한 400을 반환합니다.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
             default: 50
           example: 50
         - name: action
@@ -35965,9 +35964,9 @@ x-i18n:
       provenance: machine
       outputHash: 94d04f6a7599
     ptr:/paths/~1api~1v1~1audit-log/get/parameters/1/description:
-      sourceHash: 908cb38f47a8
+      sourceHash: e91f669b7132
       provenance: machine
-      outputHash: bde9b87ac4a0
+      outputHash: fd5cd21e7935
     ptr:/paths/~1api~1v1~1audit-log/get/parameters/2/description:
       sourceHash: 1ea8b69c7646
       provenance: machine

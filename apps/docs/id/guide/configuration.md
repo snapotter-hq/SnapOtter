@@ -1,8 +1,8 @@
 ---
 description: "Semua environment variable SnapOtter beserta nilai defaultnya. Atur auth, storage, model AI, analytics, dan lainnya."
-i18n_source_hash: d1b4f9ef7465
+i18n_source_hash: 7a4ff191a511
 i18n_provenance: machine
-i18n_output_hash: 7d256a72cc98
+i18n_output_hash: 52cdd9b509f4
 i18n_hash_version: 2
 ---
 
@@ -101,6 +101,7 @@ Catatan telemetri: embedded mode mewarisi default analytics dari image seperti k
 | `MAX_UPLOAD_SIZE_MB` | `0` (tanpa batas) | Ukuran file maksimum per unggahan dalam megabyte. Atur ke 0 untuk tanpa batas. Image yang dipublikasikan dikirim dengan `0`; build dari source dimulai di 100. |
 | `MAX_BATCH_SIZE` | `0` (tanpa batas) | Jumlah file maksimum dalam satu permintaan batch. Atur ke 0 untuk tanpa batas. Image yang dipublikasikan dikirim dengan `0`; build dari source dimulai di 100. |
 | `MAX_URLS_PER_REQUEST` | `50` | Jumlah URL maksimum yang dapat diambil satu permintaan impor URL (`/api/v1/fetch-urls`). Permintaan yang melebihinya mendapat `400` yang menyebutkan batasnya. Atur ke 0 untuk tanpa batas. |
+| `AUDIT_LOG_MAX_LIMIT` | `100` | Halaman terbesar yang diterima `GET /api/v1/audit-log`. Permintaan di atasnya mendapat `400` yang menyebutkan batasnya. Naikkan untuk ekspor massal, atau atur ke 0 tanpa batas. |
 | `CONCURRENT_JOBS` | `0` (otomatis) | Jumlah job batch yang berjalan paralel. Atur ke 0 untuk mendeteksi otomatis berdasarkan core CPU yang tersedia. |
 | `MAX_MEGAPIXELS` | `0` (tanpa batas aplikasi) | Resolusi gambar maksimum yang diizinkan dalam megapiksel. Atur ke 0 untuk menghapus batas milik SnapOtter sendiri. Decoder gambar tetap menolak apa pun di atas sekitar 268 MP (16383 x 16383 piksel), sehingga nilai di atas 268 tidak berpengaruh tambahan. |
 | `MAX_CPU_UPSCALE_MP` | `4` | Input terbesar, dalam megapiksel, yang diterima upscaling AI pada host tanpa GPU. Output hasil upscale juga dibatasi 16 kali nilai ini (64 MP secara default), sehingga faktor skala yang tinggi menurunkan batas input lebih jauh. Gambar yang lebih besar diperkecil agar muat sebelum upscaling; jika itu membuat hasilnya tidak lebih besar dari aslinya, permintaan ditolak. Lanczos melewati batas input tetapi tidak batas output. Atur ke 0 untuk tanpa batas, yang membutuhkan banyak RAM: RealESRGAN selalu membuat buffer 4x secara internal. |

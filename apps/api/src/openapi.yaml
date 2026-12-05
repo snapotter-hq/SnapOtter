@@ -9562,11 +9562,13 @@ paths:
           example: 1
         - name: limit
           in: query
-          description: Results per page (1-100, default 50)
+          description: >-
+            Results per page (minimum 1, default 50). Capped at
+            AUDIT_LOG_MAX_LIMIT, which defaults to 100 and can be raised, or set
+            to 0 for no cap. A value over the cap returns 400 naming it.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
             default: 50
           example: 50
         - name: action

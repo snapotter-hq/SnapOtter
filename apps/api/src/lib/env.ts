@@ -336,6 +336,9 @@ const envSchema = z
     INSTALL_MAX_MS: z.coerce.number().default(7_200_000),
     JOBS_RETENTION_DAYS: z.coerce.number().default(30),
     AUDIT_RETENTION_DAYS: z.coerce.number().default(0),
+    // Largest page GET /api/v1/audit-log returns. A request over it gets a 400
+    // that names the bound. 0 = unlimited, matching the other MAX_* vars.
+    AUDIT_LOG_MAX_LIMIT: z.coerce.number().int().min(0).default(100),
     LOG_DIR: z.string().default("./data/logs"),
     SCRATCH_PATH: z.string().default(""),
     DATA_ENCRYPTION_KEY: z.string().default(""),

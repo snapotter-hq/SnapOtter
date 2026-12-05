@@ -9699,11 +9699,10 @@ paths:
           example: 1
         - name: limit
           in: query
-          description: Số kết quả mỗi trang (1-100, mặc định 50)
+          description: Kết quả mỗi trang (tối thiểu 1, mặc định 50). Giới hạn bởi AUDIT_LOG_MAX_LIMIT, mặc định là 100 và có thể tăng lên, hoặc đặt thành 0 để không giới hạn. Giá trị vượt quá giới hạn trả về 400 nêu rõ giới hạn.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
             default: 50
           example: 50
         - name: action
@@ -35969,9 +35968,9 @@ x-i18n:
       provenance: machine
       outputHash: 882f5711bedf
     ptr:/paths/~1api~1v1~1audit-log/get/parameters/1/description:
-      sourceHash: 908cb38f47a8
+      sourceHash: e91f669b7132
       provenance: machine
-      outputHash: a0475307e94f
+      outputHash: 477496f876f1
     ptr:/paths/~1api~1v1~1audit-log/get/parameters/2/description:
       sourceHash: 1ea8b69c7646
       provenance: machine

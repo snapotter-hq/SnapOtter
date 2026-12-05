@@ -9700,11 +9700,10 @@ paths:
           example: 1
         - name: limit
           in: query
-          description: Hasil per halaman (1-100, default 50)
+          description: Hasil per halaman (minimal 1, default 50). Dibatasi oleh AUDIT_LOG_MAX_LIMIT, yang default-nya 100 dan dapat dinaikkan, atau diatur ke 0 tanpa batas. Nilai di atas batas mengembalikan 400 yang menyebutkan batasnya.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
             default: 50
           example: 50
         - name: action
@@ -35971,9 +35970,9 @@ x-i18n:
       provenance: machine
       outputHash: cc160b748a68
     ptr:/paths/~1api~1v1~1audit-log/get/parameters/1/description:
-      sourceHash: 908cb38f47a8
+      sourceHash: e91f669b7132
       provenance: machine
-      outputHash: 581b4d99034e
+      outputHash: 6ca0ae037f6a
     ptr:/paths/~1api~1v1~1audit-log/get/parameters/2/description:
       sourceHash: 1ea8b69c7646
       provenance: machine

@@ -9659,11 +9659,10 @@ paths:
           example: 1
         - name: limit
           in: query
-          description: Resultaten per pagina (1-100, standaard 50)
+          description: Resultaten per pagina (minimaal 1, standaard 50). Begrensd door AUDIT_LOG_MAX_LIMIT, dat standaard 100 is en verhoogd kan worden, of op 0 gezet voor geen limiet. Een waarde boven de limiet geeft een 400 die hem noemt.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
             default: 50
           example: 50
         - name: action
@@ -35901,9 +35900,9 @@ x-i18n:
       provenance: machine
       outputHash: 7515decdc464
     ptr:/paths/~1api~1v1~1audit-log/get/parameters/1/description:
-      sourceHash: 908cb38f47a8
+      sourceHash: e91f669b7132
       provenance: machine
-      outputHash: e80f86e70f42
+      outputHash: 72b6f61854a4
     ptr:/paths/~1api~1v1~1audit-log/get/parameters/2/description:
       sourceHash: 1ea8b69c7646
       provenance: machine

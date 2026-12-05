@@ -9700,11 +9700,10 @@ paths:
           example: 1
         - name: limit
           in: query
-          description: Risultati per pagina (1-100, predefinito 50)
+          description: Risultati per pagina (minimo 1, predefinito 50). Limitato da AUDIT_LOG_MAX_LIMIT, che vale 100 per impostazione predefinita e può essere aumentato, oppure impostato a 0 per nessun limite. Un valore oltre il limite restituisce un 400 che lo nomina.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
             default: 50
           example: 50
         - name: action
@@ -35971,9 +35970,9 @@ x-i18n:
       provenance: machine
       outputHash: 4154a94bb28f
     ptr:/paths/~1api~1v1~1audit-log/get/parameters/1/description:
-      sourceHash: 908cb38f47a8
+      sourceHash: e91f669b7132
       provenance: machine
-      outputHash: 0e0ec6ddee83
+      outputHash: f60b136426fd
     ptr:/paths/~1api~1v1~1audit-log/get/parameters/2/description:
       sourceHash: 1ea8b69c7646
       provenance: machine

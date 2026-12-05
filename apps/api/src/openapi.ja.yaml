@@ -9660,11 +9660,10 @@ paths:
           example: 1
         - name: limit
           in: query
-          description: 1 ページあたりの結果数（1-100、デフォルト 50）
+          description: 1 ページあたりの結果数（最小 1、既定 50）。AUDIT_LOG_MAX_LIMIT で上限が決まり、既定値は 100 です。引き上げるか、0 に設定すると上限なしになります。上限を超える値は、上限を示す 400 を返します。
           schema:
             type: integer
             minimum: 1
-            maximum: 100
             default: 50
           example: 50
         - name: action
@@ -35902,9 +35901,9 @@ x-i18n:
       provenance: machine
       outputHash: 3fb5ac6fb307
     ptr:/paths/~1api~1v1~1audit-log/get/parameters/1/description:
-      sourceHash: 908cb38f47a8
+      sourceHash: e91f669b7132
       provenance: machine
-      outputHash: 49bf0f6e1fad
+      outputHash: 340e3adfc4f4
     ptr:/paths/~1api~1v1~1audit-log/get/parameters/2/description:
       sourceHash: 1ea8b69c7646
       provenance: machine

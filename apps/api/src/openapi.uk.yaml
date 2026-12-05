@@ -9700,11 +9700,10 @@ paths:
           example: 1
         - name: limit
           in: query
-          description: Результатів на сторінку (від 1 до 100, за замовчуванням 50)
+          description: Результатів на сторінку (мінімум 1, типово 50). Обмежено AUDIT_LOG_MAX_LIMIT, яке типово дорівнює 100 і його можна збільшити або встановити 0, щоб зняти обмеження. Значення понад межу повертає 400 із зазначенням межі.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
             default: 50
           example: 50
         - name: action
@@ -35971,9 +35970,9 @@ x-i18n:
       provenance: machine
       outputHash: e5713f38b449
     ptr:/paths/~1api~1v1~1audit-log/get/parameters/1/description:
-      sourceHash: 908cb38f47a8
+      sourceHash: e91f669b7132
       provenance: machine
-      outputHash: 72272e81b7d8
+      outputHash: e76f2b6c9820
     ptr:/paths/~1api~1v1~1audit-log/get/parameters/2/description:
       sourceHash: 1ea8b69c7646
       provenance: machine

@@ -9658,11 +9658,10 @@ paths:
           example: 1
         - name: limit
           in: query
-          description: จำนวนผลลัพธ์ต่อหน้า (1-100, ค่าเริ่มต้น 50)
+          description: ผลลัพธ์ต่อหน้า (ขั้นต่ำ 1 ค่าเริ่มต้น 50) จำกัดด้วย AUDIT_LOG_MAX_LIMIT ซึ่งมีค่าเริ่มต้น 100 และเพิ่มได้ หรือตั้งเป็น 0 เพื่อไม่จำกัด ค่าที่เกินขีดจำกัดจะได้รับ 400 ซึ่งระบุขีดจำกัด
           schema:
             type: integer
             minimum: 1
-            maximum: 100
             default: 50
           example: 50
         - name: action
@@ -35900,9 +35899,9 @@ x-i18n:
       provenance: machine
       outputHash: '795429655390'
     ptr:/paths/~1api~1v1~1audit-log/get/parameters/1/description:
-      sourceHash: 908cb38f47a8
+      sourceHash: e91f669b7132
       provenance: machine
-      outputHash: c13f878bbbec
+      outputHash: a057d372eb71
     ptr:/paths/~1api~1v1~1audit-log/get/parameters/2/description:
       sourceHash: 1ea8b69c7646
       provenance: machine
