@@ -14274,8 +14274,81 @@
     "outputModality": "image",
     "isAI": false,
     "registered": true,
-    "axes": [],
-    "invalidProbes": []
+    "axes": [
+      {
+        "key": "fps",
+        "values": [1, 16, 30, null]
+      },
+      {
+        "key": "width",
+        "values": [64, 672, 1280, null]
+      },
+      {
+        "key": "startS",
+        "values": [0, 50, 100, null]
+      },
+      {
+        "key": "durationS",
+        "values": [1, 30.5, 60, null]
+      }
+    ],
+    "invalidProbes": [
+      {
+        "key": "fps",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "fps",
+        "value": 31,
+        "why": "above declared max"
+      },
+      {
+        "key": "fps",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "width",
+        "value": 63,
+        "why": "below declared min"
+      },
+      {
+        "key": "width",
+        "value": 1281,
+        "why": "above declared max"
+      },
+      {
+        "key": "width",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "startS",
+        "value": -1,
+        "why": "below declared min"
+      },
+      {
+        "key": "startS",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "durationS",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "durationS",
+        "value": 61,
+        "why": "above declared max"
+      },
+      {
+        "key": "durationS",
+        "value": "not-a-number",
+        "why": "wrong type"
+      }
+    ]
   },
   {
     "id": "mov-to-gif",
@@ -14287,8 +14360,81 @@
     "outputModality": "image",
     "isAI": false,
     "registered": true,
-    "axes": [],
-    "invalidProbes": []
+    "axes": [
+      {
+        "key": "fps",
+        "values": [1, 16, 30, null]
+      },
+      {
+        "key": "width",
+        "values": [64, 672, 1280, null]
+      },
+      {
+        "key": "startS",
+        "values": [0, 50, 100, null]
+      },
+      {
+        "key": "durationS",
+        "values": [1, 30.5, 60, null]
+      }
+    ],
+    "invalidProbes": [
+      {
+        "key": "fps",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "fps",
+        "value": 31,
+        "why": "above declared max"
+      },
+      {
+        "key": "fps",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "width",
+        "value": 63,
+        "why": "below declared min"
+      },
+      {
+        "key": "width",
+        "value": 1281,
+        "why": "above declared max"
+      },
+      {
+        "key": "width",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "startS",
+        "value": -1,
+        "why": "below declared min"
+      },
+      {
+        "key": "startS",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "durationS",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "durationS",
+        "value": 61,
+        "why": "above declared max"
+      },
+      {
+        "key": "durationS",
+        "value": "not-a-number",
+        "why": "wrong type"
+      }
+    ]
   },
   {
     "id": "mkv-to-gif",
@@ -14300,8 +14446,81 @@
     "outputModality": "image",
     "isAI": false,
     "registered": true,
-    "axes": [],
-    "invalidProbes": []
+    "axes": [
+      {
+        "key": "fps",
+        "values": [1, 16, 30, null]
+      },
+      {
+        "key": "width",
+        "values": [64, 672, 1280, null]
+      },
+      {
+        "key": "startS",
+        "values": [0, 50, 100, null]
+      },
+      {
+        "key": "durationS",
+        "values": [1, 30.5, 60, null]
+      }
+    ],
+    "invalidProbes": [
+      {
+        "key": "fps",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "fps",
+        "value": 31,
+        "why": "above declared max"
+      },
+      {
+        "key": "fps",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "width",
+        "value": 63,
+        "why": "below declared min"
+      },
+      {
+        "key": "width",
+        "value": 1281,
+        "why": "above declared max"
+      },
+      {
+        "key": "width",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "startS",
+        "value": -1,
+        "why": "below declared min"
+      },
+      {
+        "key": "startS",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "durationS",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "durationS",
+        "value": 61,
+        "why": "above declared max"
+      },
+      {
+        "key": "durationS",
+        "value": "not-a-number",
+        "why": "wrong type"
+      }
+    ]
   },
   {
     "id": "avi-to-gif",
@@ -14313,8 +14532,81 @@
     "outputModality": "image",
     "isAI": false,
     "registered": true,
-    "axes": [],
-    "invalidProbes": []
+    "axes": [
+      {
+        "key": "fps",
+        "values": [1, 16, 30, null]
+      },
+      {
+        "key": "width",
+        "values": [64, 672, 1280, null]
+      },
+      {
+        "key": "startS",
+        "values": [0, 50, 100, null]
+      },
+      {
+        "key": "durationS",
+        "values": [1, 30.5, 60, null]
+      }
+    ],
+    "invalidProbes": [
+      {
+        "key": "fps",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "fps",
+        "value": 31,
+        "why": "above declared max"
+      },
+      {
+        "key": "fps",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "width",
+        "value": 63,
+        "why": "below declared min"
+      },
+      {
+        "key": "width",
+        "value": 1281,
+        "why": "above declared max"
+      },
+      {
+        "key": "width",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "startS",
+        "value": -1,
+        "why": "below declared min"
+      },
+      {
+        "key": "startS",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "durationS",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "durationS",
+        "value": 61,
+        "why": "above declared max"
+      },
+      {
+        "key": "durationS",
+        "value": "not-a-number",
+        "why": "wrong type"
+      }
+    ]
   },
   {
     "id": "gif-to-mp4",
