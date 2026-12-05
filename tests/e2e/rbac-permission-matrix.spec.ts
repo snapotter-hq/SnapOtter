@@ -46,8 +46,11 @@ interface Probe {
   deniedError?: RegExp;
   /**
    * Enterprise routes check the permission first and the licence second, so a
-   * permitted caller on an unlicensed instance still gets 403. The permission
-   * gate stays observable because only the permission denial carries FORBIDDEN.
+   * permitted caller on an unlicensed instance still gets 403. The two refusals
+   * share status and, since the shared error envelope (#4398) stamps a
+   * status-derived code on every 403 body, they share `code: "FORBIDDEN"` too.
+   * The message is the discriminator: only the permission guard says
+   * "Insufficient permissions".
    */
   licenceGated?: boolean;
 }
@@ -170,12 +173,14 @@ test.describe("RBAC permission matrix", () => {
         granted.status,
       );
       if (entry.licenceGated) {
-        // Same status, different reason. Without this the granted case would be
-        // indistinguishable from the denied one.
+        // Same status and code, different reason. The envelope gives every 403
+        // body the generic FORBIDDEN code, so the refusal message is what tells
+        // the licence gate apart from the permission guard (#5552).
         expect(
-          granted.code,
+          granted.error,
           "an unlicensed instance must refuse on the licence, not the permission",
-        ).not.toBe("FORBIDDEN");
+        ).not.toMatch(/insufficient permissions/i);
+        expect(granted.error, "the refusal must name the licence").toMatch(/license/i);
       }
     });
   }
