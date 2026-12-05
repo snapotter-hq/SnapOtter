@@ -706,7 +706,13 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
               } catch (err) {
                 if (err instanceof InputValidationError) {
                   reportEngineUnavailable(err, firstToolId ?? "pipeline", request.log);
-                  const body: Record<string, string> = { error: err.message };
+                  // Step 1 rejects its input before the pipeline is enqueued, so
+                  // name the step and tool here the way route-level step errors
+                  // and later-step failures do (#4344).
+                  const stepLabel = firstToolId ? `Step 1 (${firstToolId})` : "Step 1";
+                  const body: Record<string, string> = {
+                    error: `${stepLabel}: ${err.message}`,
+                  };
                   if (err.details) body.details = err.details;
                   if (err.code) body.code = err.code;
                   return reply.status(err.statusCode).send(body);
