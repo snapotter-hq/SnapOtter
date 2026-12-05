@@ -5506,7 +5506,8 @@ export const ar: TranslationKeys = {
     auditLog: {
       heading: "سجل التدقيق",
       allActionsFilter: "جميع الإجراءات",
-      emptyState: "لا توجد سجلات تدقيق.",
+      emptyState:
+        "لا توجد إدخالات في سجل التدقيق. ستظهر الإدخالات هنا عندما يسجل الأشخاص الدخول ويغيرون الإعدادات.",
       loadFailed: "تعذّر تحميل سجل التدقيق.",
       tableHeaderTime: "الوقت",
       tableHeaderUser: "المستخدم",
@@ -5818,6 +5819,7 @@ export const ar: TranslationKeys = {
     templatesLabel: "القوالب",
     importButton: "استيراد",
     noSavedPipelines: "لا توجد Pipeline محفوظة",
+    browseTemplates: "تصفح القوالب",
     stepCount: "({count} خطوة)",
     stepCountPlural: "({count} خطوات)",
     exportPipeline: "تصدير Pipeline",
@@ -5884,6 +5886,8 @@ export const ar: TranslationKeys = {
     fileCount: "{count} ملفات",
     fileCountSingular: "{count} ملف",
     noFilesFound: "لم يتم العثور على ملفات",
+    noMatchingFiles: "لا توجد ملفات مطابقة",
+    clearSearch: "مسح البحث",
     loadFailed: "تعذّر تحميل ملفاتك.",
     selectFilePrompt: "اختر ملفًا لعرض التفاصيل",
     openFile: "فتح الملف",

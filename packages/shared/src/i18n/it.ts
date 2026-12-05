@@ -5569,7 +5569,8 @@ export const it: TranslationKeys = {
     auditLog: {
       heading: "Registro di audit",
       allActionsFilter: "Tutte le azioni",
-      emptyState: "Nessuna voce nel registro di audit.",
+      emptyState:
+        "Nessuna voce nel registro di controllo. Le voci appaiono qui quando gli utenti accedono e modificano le impostazioni.",
       loadFailed: "Impossibile caricare il registro di audit.",
       tableHeaderTime: "Ora",
       tableHeaderUser: "Utente",
@@ -5893,6 +5894,7 @@ export const it: TranslationKeys = {
     templatesLabel: "Modelli",
     importButton: "Importa",
     noSavedPipelines: "Nessun Pipeline salvato",
+    browseTemplates: "Sfoglia modelli",
     stepCount: "({count} passaggio)",
     stepCountPlural: "({count} passaggi)",
     exportPipeline: "Esporta Pipeline",
@@ -5959,6 +5961,8 @@ export const it: TranslationKeys = {
     fileCount: "{count} file",
     fileCountSingular: "{count} file",
     noFilesFound: "Nessun file trovato",
+    noMatchingFiles: "Nessun file corrispondente",
+    clearSearch: "Cancella ricerca",
     loadFailed: "Impossibile caricare i tuoi file.",
     selectFilePrompt: "Seleziona un file per visualizzare i dettagli",
     openFile: "Apri file",

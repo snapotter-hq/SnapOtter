@@ -5287,7 +5287,8 @@ export const hi: TranslationKeys = {
     auditLog: {
       heading: "ऑडिट लॉग",
       allActionsFilter: "सभी कार्रवाइयां",
-      emptyState: "कोई ऑडिट लॉग प्रविष्टि नहीं।",
+      emptyState:
+        "कोई ऑडिट लॉग प्रविष्टि नहीं। जब लोग साइन इन करते हैं और सेटिंग्स बदलते हैं, तो प्रविष्टियाँ यहाँ दिखाई देती हैं।",
       loadFailed: "ऑडिट लॉग लोड नहीं हो सका।",
       tableHeaderTime: "समय",
       tableHeaderUser: "उपयोगकर्ता",
@@ -5597,6 +5598,7 @@ export const hi: TranslationKeys = {
     templatesLabel: "टेम्पलेट",
     importButton: "इम्पोर्ट",
     noSavedPipelines: "कोई सहेजा गया Pipeline नहीं",
+    browseTemplates: "टेम्पलेट ब्राउज़ करें",
     stepCount: "({count} स्टेप)",
     stepCountPlural: "({count} स्टेप्स)",
     exportPipeline: "Pipeline एक्सपोर्ट करें",
@@ -5663,6 +5665,8 @@ export const hi: TranslationKeys = {
     fileCount: "{count} फ़ाइलें",
     fileCountSingular: "{count} फ़ाइल",
     noFilesFound: "कोई फ़ाइल नहीं मिली",
+    noMatchingFiles: "कोई मेल खाने वाली फ़ाइल नहीं",
+    clearSearch: "खोज साफ़ करें",
     loadFailed: "आपकी फ़ाइलें लोड नहीं हो सकीं।",
     selectFilePrompt: "विवरण देखने के लिए फ़ाइल चुनें",
     openFile: "फ़ाइल खोलें",

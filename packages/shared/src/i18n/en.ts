@@ -5480,7 +5480,8 @@ export const en = {
     auditLog: {
       heading: "Audit Log",
       allActionsFilter: "All actions",
-      emptyState: "No audit log entries.",
+      emptyState:
+        "No audit log entries. Entries appear here as people sign in and change settings.",
       loadFailed: "Couldn't load the audit log.",
       tableHeaderTime: "Time",
       tableHeaderUser: "User",
@@ -5793,6 +5794,7 @@ export const en = {
     templatesLabel: "Templates",
     importButton: "Import",
     noSavedPipelines: "No saved pipelines",
+    browseTemplates: "Browse templates",
     stepCount: "({count} step)",
     stepCountPlural: "({count} steps)",
     exportPipeline: "Export pipeline",
@@ -5859,6 +5861,8 @@ export const en = {
     fileCount: "{count} files",
     fileCountSingular: "{count} file",
     noFilesFound: "No files found",
+    noMatchingFiles: "No matching files",
+    clearSearch: "Clear search",
     loadFailed: "Couldn't load your files.",
     selectFilePrompt: "Select a file to view details",
     openFile: "Open File",

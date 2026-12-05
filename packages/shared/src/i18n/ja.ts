@@ -5500,7 +5500,8 @@ export const ja: TranslationKeys = {
     auditLog: {
       heading: "監査ログ",
       allActionsFilter: "すべてのアクション",
-      emptyState: "監査ログエントリーはありません。",
+      emptyState:
+        "監査ログのエントリはありません。ユーザーがサインインして設定を変更すると、ここにエントリが表示されます。",
       loadFailed: "監査ログを読み込めませんでした。",
       tableHeaderTime: "時刻",
       tableHeaderUser: "ユーザー",
@@ -5821,6 +5822,7 @@ export const ja: TranslationKeys = {
     templatesLabel: "テンプレート",
     importButton: "インポート",
     noSavedPipelines: "保存されたPipelineはありません",
+    browseTemplates: "テンプレートを参照",
     stepCount: "（{count}ステップ）",
     stepCountPlural: "（{count}ステップ）",
     exportPipeline: "Pipelineをエクスポート",
@@ -5887,6 +5889,8 @@ export const ja: TranslationKeys = {
     fileCount: "{count} ファイル",
     fileCountSingular: "{count} ファイル",
     noFilesFound: "ファイルが見つかりません",
+    noMatchingFiles: "一致するファイルがありません",
+    clearSearch: "検索をクリア",
     loadFailed: "ファイルを読み込めませんでした。",
     selectFilePrompt: "ファイルを選択して詳細を表示",
     openFile: "ファイルを開く",

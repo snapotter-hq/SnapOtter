@@ -1,5 +1,6 @@
 import { Check, FolderOpen, ImageIcon, Loader2, Search, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useInRouterContext, useNavigate } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
 import {
@@ -11,6 +12,7 @@ import {
 } from "@/lib/api";
 import { format } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { useFilesPageStore } from "@/stores/files-page-store";
 
 export function AuthImage({
   src,
@@ -83,8 +85,26 @@ interface FileLibraryModalProps {
   onImport: (files: File[]) => boolean | undefined;
 }
 
+function RouterUploadFilesButton({ onClose, label }: { onClose: () => void; label: string }) {
+  const navigate = useNavigate();
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        onClose();
+        useFilesPageStore.getState().setActiveTab("upload");
+        navigate("/files");
+      }}
+      className="px-3 py-1.5 text-sm rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+    >
+      {label}
+    </button>
+  );
+}
+
 export function FileLibraryModal({ open, onClose, onImport }: FileLibraryModalProps) {
   const { t } = useTranslation();
+  const inRouter = useInRouterContext();
   const dialogRef = useRef<HTMLDivElement>(null);
   useFocusTrap(dialogRef, open);
   const onImportRef = useRef(onImport);
@@ -335,8 +355,44 @@ export function FileLibraryModal({ open, onClose, onImport }: FileLibraryModalPr
             </div>
           )}
           {!loading && !loadFailed && files.length === 0 && (
-            <div className="flex items-center justify-center h-32">
-              <p className="text-sm text-muted-foreground">{t.files.noFilesFound}</p>
+            <div className="flex flex-col items-center justify-center gap-2 h-32 px-4 text-center">
+              {searchQuery.trim().length > 0 ? (
+                <>
+                  <p className="text-sm text-muted-foreground">{t.files.noMatchingFiles}</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (debounceRef.current) {
+                        clearTimeout(debounceRef.current);
+                        debounceRef.current = null;
+                      }
+                      setSearchQuery("");
+                      fetchFiles("");
+                    }}
+                    className="px-3 py-1.5 text-sm rounded-lg border border-border text-foreground hover:bg-muted transition-colors"
+                  >
+                    {t.files.clearSearch}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <p className="text-sm text-muted-foreground">{t.files.noFilesFound}</p>
+                  {inRouter ? (
+                    <RouterUploadFilesButton onClose={onClose} label={t.files.uploadTab} />
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        useFilesPageStore.getState().setActiveTab("upload");
+                      }}
+                      className="px-3 py-1.5 text-sm rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                    >
+                      {t.files.uploadTab}
+                    </button>
+                  )}
+                </>
+              )}
             </div>
           )}
           {!loading && files.length > 0 && (

@@ -5549,7 +5549,8 @@ export const sv: TranslationKeys = {
     auditLog: {
       heading: "Granskningslogg",
       allActionsFilter: "Alla åtgärder",
-      emptyState: "Inga granskningsloggposter.",
+      emptyState:
+        "Inga granskningsloggposter. Poster visas här när personer loggar in och ändrar inställningar.",
       loadFailed: "Kunde inte läsa in granskningsloggen.",
       tableHeaderTime: "Tid",
       tableHeaderUser: "Användare",
@@ -5869,6 +5870,7 @@ export const sv: TranslationKeys = {
     templatesLabel: "Mallar",
     importButton: "Importera",
     noSavedPipelines: "Inga sparade pipelines",
+    browseTemplates: "Bläddra bland mallar",
     stepCount: "({count} steg)",
     stepCountPlural: "({count} steg)",
     exportPipeline: "Exportera pipeline",
@@ -5935,6 +5937,8 @@ export const sv: TranslationKeys = {
     fileCount: "{count} filer",
     fileCountSingular: "{count} fil",
     noFilesFound: "Inga filer hittades",
+    noMatchingFiles: "Inga matchande filer",
+    clearSearch: "Rensa sökning",
     loadFailed: "Kunde inte läsa in dina filer.",
     selectFilePrompt: "Välj en fil för att visa detaljer",
     openFile: "Öppna fil",

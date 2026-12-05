@@ -5540,7 +5540,8 @@ export const vi: TranslationKeys = {
     auditLog: {
       heading: "Nhật ký kiểm tra",
       allActionsFilter: "Tất cả hành động",
-      emptyState: "Không có mục nhật ký kiểm tra.",
+      emptyState:
+        "Không có mục nhật ký kiểm tra nào. Các mục sẽ xuất hiện tại đây khi người dùng đăng nhập và thay đổi cài đặt.",
       loadFailed: "Không thể tải nhật ký kiểm tra.",
       tableHeaderTime: "Thời gian",
       tableHeaderUser: "Người dùng",
@@ -5855,6 +5856,7 @@ export const vi: TranslationKeys = {
     templatesLabel: "Mẫu",
     importButton: "Nhập",
     noSavedPipelines: "Không có Pipeline đã lưu",
+    browseTemplates: "Duyệt mẫu",
     stepCount: "({count} bước)",
     stepCountPlural: "({count} bước)",
     exportPipeline: "Xuất Pipeline",
@@ -5921,6 +5923,8 @@ export const vi: TranslationKeys = {
     fileCount: "{count} tệp",
     fileCountSingular: "{count} tệp",
     noFilesFound: "Không tìm thấy tệp",
+    noMatchingFiles: "Không có tệp nào khớp",
+    clearSearch: "Xóa tìm kiếm",
     loadFailed: "Không thể tải tệp của bạn.",
     selectFilePrompt: "Chọn tệp để xem chi tiết",
     openFile: "Mở tệp",

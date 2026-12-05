@@ -5560,7 +5560,8 @@ export const ru: TranslationKeys = {
     auditLog: {
       heading: "Журнал аудита",
       allActionsFilter: "Все действия",
-      emptyState: "Записей в журнале аудита нет.",
+      emptyState:
+        "Записей в журнале аудита нет. Записи появляются здесь, когда пользователи входят в систему и меняют настройки.",
       loadFailed: "Не удалось загрузить журнал аудита.",
       tableHeaderTime: "Время",
       tableHeaderUser: "Пользователь",
@@ -5884,6 +5885,7 @@ export const ru: TranslationKeys = {
     templatesLabel: "Шаблоны",
     importButton: "Импорт",
     noSavedPipelines: "Нет сохранённых Pipeline",
+    browseTemplates: "Просмотреть шаблоны",
     stepCount: "({count} шаг)",
     stepCountPlural: "({count} шагов)",
     exportPipeline: "Экспортировать Pipeline",
@@ -5950,6 +5952,8 @@ export const ru: TranslationKeys = {
     fileCount: "{count} файлов",
     fileCountSingular: "{count} файл",
     noFilesFound: "Файлы не найдены",
+    noMatchingFiles: "Подходящих файлов не найдено",
+    clearSearch: "Очистить поиск",
     loadFailed: "Не удалось загрузить ваши файлы.",
     selectFilePrompt: "Выберите файл для просмотра информации",
     openFile: "Открыть файл",

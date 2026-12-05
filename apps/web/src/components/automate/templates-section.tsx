@@ -8,9 +8,10 @@ const MODALITY_ORDER: Modality[] = ["image", "document", "audio", "video", "file
 interface TemplatesSectionProps {
   onUse: (template: PipelineTemplate) => void;
   emphasized: boolean;
+  sectionRef?: React.Ref<HTMLDivElement>;
 }
 
-export function TemplatesSection({ onUse, emphasized }: TemplatesSectionProps) {
+export function TemplatesSection({ onUse, emphasized, sectionRef }: TemplatesSectionProps) {
   const { t } = useTranslation();
 
   const groups = MODALITY_ORDER.map((modality) => ({
@@ -20,6 +21,7 @@ export function TemplatesSection({ onUse, emphasized }: TemplatesSectionProps) {
 
   return (
     <div
+      ref={sectionRef}
       data-testid="templates-section"
       className={`px-3 py-2 border-t border-border shrink-0 ${emphasized ? "bg-muted/30" : ""}`}
     >

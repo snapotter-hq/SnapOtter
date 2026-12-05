@@ -5562,7 +5562,8 @@ export const ptBR: TranslationKeys = {
     auditLog: {
       heading: "Registro de auditoria",
       allActionsFilter: "Todas as ações",
-      emptyState: "Nenhuma entrada no registro de auditoria.",
+      emptyState:
+        "Nenhuma entrada no registro de auditoria. As entradas aparecem aqui quando as pessoas entram e alteram as configurações.",
       loadFailed: "Não foi possível carregar o registro de auditoria.",
       tableHeaderTime: "Hora",
       tableHeaderUser: "Usuário",
@@ -5887,6 +5888,7 @@ export const ptBR: TranslationKeys = {
     templatesLabel: "Modelos",
     importButton: "Importar",
     noSavedPipelines: "Nenhum Pipeline salvo",
+    browseTemplates: "Explorar modelos",
     stepCount: "({count} passo)",
     stepCountPlural: "({count} passos)",
     exportPipeline: "Exportar Pipeline",
@@ -5953,6 +5955,8 @@ export const ptBR: TranslationKeys = {
     fileCount: "{count} arquivos",
     fileCountSingular: "{count} arquivo",
     noFilesFound: "Nenhum arquivo encontrado",
+    noMatchingFiles: "Nenhum arquivo correspondente",
+    clearSearch: "Limpar pesquisa",
     loadFailed: "Não foi possível carregar seus arquivos.",
     selectFilePrompt: "Selecione um arquivo para ver os detalhes",
     openFile: "Abrir arquivo",

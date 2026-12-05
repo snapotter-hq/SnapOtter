@@ -5558,7 +5558,8 @@ export const uk: TranslationKeys = {
     auditLog: {
       heading: "Журнал аудиту",
       allActionsFilter: "Усі дії",
-      emptyState: "Записів у журналі аудиту немає.",
+      emptyState:
+        "Немає записів у журналі аудиту. Записи з'являються тут, коли користувачі входять у систему та змінюють налаштування.",
       loadFailed: "Не вдалося завантажити журнал аудиту.",
       tableHeaderTime: "Час",
       tableHeaderUser: "Користувач",
@@ -5880,6 +5881,7 @@ export const uk: TranslationKeys = {
     templatesLabel: "Шаблони",
     importButton: "Імпорт",
     noSavedPipelines: "Немає збережених Pipeline",
+    browseTemplates: "Переглянути шаблони",
     stepCount: "({count} крок)",
     stepCountPlural: "({count} кроків)",
     exportPipeline: "Експортувати Pipeline",
@@ -5946,6 +5948,8 @@ export const uk: TranslationKeys = {
     fileCount: "{count} файлів",
     fileCountSingular: "{count} файл",
     noFilesFound: "Файлів не знайдено",
+    noMatchingFiles: "Відповідних файлів не знайдено",
+    clearSearch: "Очистити пошук",
     loadFailed: "Не вдалося завантажити ваші файли.",
     selectFilePrompt: "Виберіть файл для перегляду деталей",
     openFile: "Відкрити файл",
