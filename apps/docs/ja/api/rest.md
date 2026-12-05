@@ -1,8 +1,8 @@
 ---
 description: "完全な REST API リファレンス。ツールエンドポイント、バッチ処理、パイプライン、ファイルライブラリ、認証、チーム、管理者操作。"
-i18n_source_hash: 462a2696c40d
+i18n_source_hash: b13479a3e642
 i18n_provenance: human
-i18n_output_hash: d5c9a134e4e7
+i18n_output_hash: 80ae1639dd11
 i18n_hash_version: 2
 ---
 
@@ -316,7 +316,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `trim-audio` | 音声のトリミング | `mode`（range/ends）, `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | 音量調整 | `gainDb`（-30 から 30） |
 | `normalize-audio` | 音声のノーマライズ | -（EBU R128、-16 LUFS） |
-| `fade-audio` | 音声のフェード | `fadeInS`（0-30）, `fadeOutS`（0-30） |
+| `fade-audio` | 音声のフェード | `fadeInS`（0-30）, `fadeOutS`（0-30）、少なくとも一方は 0 より大きくする必要があります |
 | `reverse-audio` | 音声の逆再生 | - |
 | `audio-speed` | 音声の速度 | `factor`（0.25-4） |
 | `pitch-shift` | ピッチシフト | `semitones`（-12 から 12） |

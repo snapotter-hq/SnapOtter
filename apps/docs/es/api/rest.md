@@ -1,8 +1,8 @@
 ---
 description: "Referencia completa de la API REST. Endpoints de herramientas, procesamiento por lotes, pipelines, biblioteca de archivos, autenticación, equipos y operaciones de administración."
-i18n_source_hash: 462a2696c40d
+i18n_source_hash: b13479a3e642
 i18n_provenance: human
-i18n_output_hash: 6038b9cb66e7
+i18n_output_hash: 064e250eb690
 i18n_hash_version: 2
 ---
 
@@ -316,7 +316,7 @@ Todas las herramientas de IA se ejecutan en tu hardware: CPU por defecto, o NVID
 | `trim-audio` | Recortar audio | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Ajustar volumen | `gainDb` (-30 a 30) |
 | `normalize-audio` | Normalizar audio | - (EBU R128, -16 LUFS) |
-| `fade-audio` | Fundido de audio | `fadeInS` (0-30), `fadeOutS` (0-30) |
+| `fade-audio` | Fundido de audio | `fadeInS` (0-30), `fadeOutS` (0-30); al menos uno debe ser mayor que 0 |
 | `reverse-audio` | Invertir audio | - |
 | `audio-speed` | Velocidad de audio | `factor` (0.25-4) |
 | `pitch-shift` | Cambio de tono | `semitones` (-12 a 12) |

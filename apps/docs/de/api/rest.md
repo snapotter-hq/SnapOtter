@@ -1,8 +1,8 @@
 ---
 description: "Vollständige REST-API-Referenz. Tool-Endpunkte, Stapelverarbeitung, Pipelines, Dateibibliothek, Authentifizierung, Teams und Admin-Operationen."
-i18n_source_hash: 462a2696c40d
+i18n_source_hash: b13479a3e642
 i18n_provenance: human
-i18n_output_hash: 532f7b2124a1
+i18n_output_hash: d87efaa6dc54
 i18n_hash_version: 2
 ---
 
@@ -316,7 +316,7 @@ Alle KI-Tools laufen auf Ihrer Hardware: standardmäßig auf der CPU oder auf NV
 | `trim-audio` | Audio zuschneiden | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Lautstärke anpassen | `gainDb` (-30 bis 30) |
 | `normalize-audio` | Audio normalisieren | - (EBU R128, -16 LUFS) |
-| `fade-audio` | Audio ein-/ausblenden | `fadeInS` (0-30), `fadeOutS` (0-30) |
+| `fade-audio` | Audio ein-/ausblenden | `fadeInS` (0-30), `fadeOutS` (0-30); mindestens einer der Werte muss über 0 liegen |
 | `reverse-audio` | Audio umkehren | - |
 | `audio-speed` | Audio-Geschwindigkeit | `factor` (0.25-4) |
 | `pitch-shift` | Tonhöhe verschieben | `semitones` (-12 bis 12) |

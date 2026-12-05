@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_source_hash: 462a2696c40d
+i18n_source_hash: b13479a3e642
 i18n_provenance: human
-i18n_output_hash: 0d61b5d10ed0
+i18n_output_hash: 6ba09ffda2e5
 i18n_hash_version: 2
 ---
 
@@ -316,7 +316,7 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `trim-audio` | Cắt âm thanh | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Điều chỉnh âm lượng | `gainDb` (-30 đến 30) |
 | `normalize-audio` | Chuẩn hóa âm thanh | - (EBU R128, -16 LUFS) |
-| `fade-audio` | Làm mờ dần âm thanh | `fadeInS` (0-30), `fadeOutS` (0-30) |
+| `fade-audio` | Làm mờ dần âm thanh | `fadeInS` (0-30), `fadeOutS` (0-30); ít nhất một trong hai phải lớn hơn 0 |
 | `reverse-audio` | Đảo ngược âm thanh | - |
 | `audio-speed` | Tốc độ âm thanh | `factor` (0.25-4) |
 | `pitch-shift` | Dịch cao độ | `semitones` (-12 đến 12) |

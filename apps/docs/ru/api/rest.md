@@ -1,8 +1,8 @@
 ---
 description: "Полный справочник REST API. Эндпоинты инструментов, пакетная обработка, конвейеры, файловая библиотека, аутентификация, команды и административные операции."
-i18n_source_hash: 462a2696c40d
+i18n_source_hash: b13479a3e642
 i18n_provenance: human
-i18n_output_hash: 0dd379ddc1ae
+i18n_output_hash: a43c931ac5b6
 i18n_hash_version: 2
 ---
 
@@ -316,7 +316,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `trim-audio` | Обрезка аудио | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Регулировка громкости | `gainDb` (-30 до 30) |
 | `normalize-audio` | Нормализация звука | - (EBU R128, -16 LUFS) |
-| `fade-audio` | Затухание аудио | `fadeInS` (0-30), `fadeOutS` (0-30) |
+| `fade-audio` | Затухание аудио | `fadeInS` (0-30), `fadeOutS` (0-30); хотя бы одно из значений должно быть больше 0 |
 | `reverse-audio` | Реверс аудио | - |
 | `audio-speed` | Скорость аудио | `factor` (0.25-4) |
 | `pitch-shift` | Сдвиг тона | `semitones` (-12 до 12) |
