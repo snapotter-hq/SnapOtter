@@ -1,9 +1,9 @@
 ---
 title: "Felkoder"
 description: "Felsvarets form, de stabila koderna och vad du ska göra åt var och en."
-i18n_source_hash: 7e48ef36024d
+i18n_source_hash: ec464db4d97c
 i18n_provenance: machine
-i18n_output_hash: 45d5795e2fb7
+i18n_output_hash: 47d9b693cb20
 i18n_hash_version: 2
 ---
 
@@ -69,7 +69,11 @@ Administratörskontot vid första körningen är `admin` med lösenordet `admin`
 
 Ett jobb som misslyckas rapporterar orsaken på själva jobbet, inte i HTTP-felet. Läs `error.code` och `error.message` från `GET /api/v1/jobs/{jobId}`. Se [Förloppsspårning](/sv/api/rest#progress-tracking).
 
-Ett misslyckat jobb behåller `error.code` endast när felet är ett indatafel eller ett serverfel. Andra fel innehåller bara meddelandet.
+Ett misslyckat jobb behåller `error.code` och `error.httpStatus` när workern skapade felet: ett verktygsindatafel (400), en indata som försvunnit (`INPUT_MISSING`, 410), en bearbetningstimeout (`PROCESSING_TIMEOUT`, 422), ett avvisat sparat filnamn (`INVALID_STORED_NAME`, 400) eller ett serverfel (5xx). Rutten som väntar på jobbet svarar också med den statusen och koden. Andra fel innehåller bara meddelandet, och rutten svarar `422 Processing failed`.
+
+::: info Uppgraderingsnotis
+Före den här ändringen behöll en worker som misslyckades med ett 4xx-fel bara meddelandet, så `INPUT_MISSING`, `PROCESSING_TIMEOUT` och `INVALID_STORED_NAME` kom alla tillbaka som `422 Processing failed` utan `code`. Förgrena på `code`, inte på statusen: den angivna statusen förs nu vidare, och koden med den.
+:::
 
 | `code` | Betydelse | Vad du ska göra |
 |--------|--------|------------|
@@ -160,6 +164,7 @@ Verktyg, batchkörningar och pipelines som behöver ett valfritt AI-paket använ
 | `IMAGE_TOO_LARGE` | 400 | Bilden har fler pixlar än avkodaren accepterar. | Skicka en mindre bild. |
 | `SVG_TOO_COMPLEX` | 400 | SVG-filen blev inte färdigrastrerad inom `JOB_TIMEOUT_FAST_S`. Filter på former som `<use>` upprepar är den vanliga orsaken, eftersom varje kopia ritar om filtret. | Förenkla filtren eller de upprepade formerna, eller be en administratör höja gränsen. |
 | `RESULT_TOO_LARGE` | 400 | Inställningarna skulle ge en bild som är större än kodaren eller pixelgränsen tillåter. | Använd en mindre bild eller inställningar som ger ett mindre resultat. |
+| `PROCESSING_TIMEOUT` | 422 | Content-aware resize överskred motorns tidsgräns för den här bilden. | Prova en mindre bild eller en större målstorlek. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice eller pandoc kunde inte öppna dokumentet. Det kan vara skadat, lösenordsskyddat eller inte ha det format som filändelsen anger. | Kontrollera att filen öppnas i ett kontorsprogram och skicka den sedan igen. |
 | `PDF_DAMAGED` | 400 | PDF-motorn hittade trasig dokumentstruktur. | Kör filen genom Repair PDF och försök sedan igen. |
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF-filen är krypterad och det här verktyget kan inte öppna den. | Lås upp den med Unlock PDF först. |

@@ -33,6 +33,7 @@ import {
 } from "../../../apps/api/src/lib/format-decoders.js";
 import * as heicConverter from "../../../apps/api/src/lib/heic-converter.js";
 import { logger } from "../../../apps/api/src/lib/logger.js";
+import { deleteObject } from "../../../apps/api/src/lib/object-storage.js";
 import { InputValidationError } from "../../../apps/api/src/modality/contract.js";
 import { DocumentInputHandler } from "../../../apps/api/src/modality/document-input.js";
 import { ImageInputHandler } from "../../../apps/api/src/modality/image-input.js";
@@ -150,6 +151,20 @@ function helperSawEngineDown(toolId: string): boolean {
 
 function pdfPart(filename = "scan.pdf") {
   return { name: "file", filename, contentType: "application/pdf", content: PDF };
+}
+
+/** Poll a probe until it returns a value, then hand that value back. */
+async function waitFor<T>(
+  probe: () => Promise<T | undefined>,
+  attempts = 150,
+  delayMs = 100,
+): Promise<T> {
+  for (let i = 0; i < attempts; i++) {
+    const value = await probe();
+    if (value !== undefined) return value;
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+  }
+  throw new Error("condition not met before the deadline");
 }
 
 /** The reportError calls that carried an engine-unavailable error for this tool. */
@@ -684,7 +699,7 @@ describe("a batch whose files all fail in the worker on one engine fault (#1627)
       expect(row?.error).toMatchObject({ code: "storage-full", httpStatus: 503 });
     });
 
-    it("keeps the single-file 422 for a SafeError that is not a server fault", async () => {
+    it("carries a 4xx SafeError's authored status and code to the client (#5505)", async () => {
       failInWorker(
         "resize",
         new SafeError("That setting is not allowed.", { statusCode: 400, code: "BAD_SETTING" }),
@@ -694,8 +709,17 @@ describe("a batch whose files all fail in the worker on one engine fault (#1627)
         { name: "settings", content: JSON.stringify({ width: 50 }) },
       ]);
 
-      expect(res.statusCode, res.body).toBe(422);
-      expect(res.json().code).toBeUndefined();
+      // Before #5505 the row kept only the message for a 4xx SafeError, so the
+      // route fell through to 422 "Processing failed" with no code. The row
+      // now carries the authored status and code, matching what the error
+      // handler sends when a route raises the same SafeError directly. This is
+      // the contract change pinned here: a client-visible 4xx SafeError no
+      // longer turns into a generic 422 on the way back from the worker.
+      expect(res.statusCode, res.body).toBe(400);
+      expect(res.json()).toMatchObject({
+        error: "That setting is not allowed.",
+        code: "BAD_SETTING",
+      });
     });
 
     it("keeps the single-file 422 for a plain error with no status", async () => {
@@ -706,6 +730,59 @@ describe("a batch whose files all fail in the worker on one engine fault (#1627)
       ]);
 
       expect(res.statusCode, res.body).toBe(422);
+    });
+  });
+
+  // #5505: a queued input can disappear between enqueue and pickup (TTL sweep,
+  // team deleteAfter, GDPR erase). The worker authors INPUT_MISSING as a 410
+  // SafeError, and now the failed row carries that status and code to the sync
+  // route instead of answering a generic 422. This runs the whole path: upload
+  // through the factory, delete the stored object while the queue is paused,
+  // then let the worker pick the job up.
+  describe("a queued input that vanishes answers 410 INPUT_MISSING (#5505)", () => {
+    it("keeps the status and code on the failed row and the sync answer", async () => {
+      const queue = getQueue("image");
+      await queue.pause();
+      const clientJobId = randomUUID();
+      // Not awaited yet: the route uploads, enqueues and then waits on the job.
+      const pending = post("/api/v1/tools/image/resize", [
+        pngPart("vanished.png"),
+        { name: "settings", content: JSON.stringify({ width: 50 }) },
+        { name: "clientJobId", content: clientJobId },
+      ]);
+      try {
+        const job = await waitFor(async () => {
+          const [alias] = await db
+            .select()
+            .from(schema.jobs)
+            .where(eq(schema.jobs.id, clientJobId));
+          const artifactJobId = (alias?.settings as { artifactJobId?: string } | null)
+            ?.artifactJobId;
+          if (!artifactJobId) return undefined;
+          const [row] = await db
+            .select()
+            .from(schema.jobs)
+            .where(eq(schema.jobs.id, artifactJobId));
+          return row?.status === "queued" ? row : undefined;
+        });
+        const inputRef = job.inputRefs?.[0];
+        if (!inputRef) throw new Error("queued job has no input ref to remove");
+        await deleteObject(inputRef);
+        await queue.resume();
+
+        const res = await pending;
+        expect(res.statusCode, res.body).toBe(410);
+        expect(res.json()).toMatchObject({
+          error: "Input file is no longer available. Upload it again.",
+          code: "INPUT_MISSING",
+        });
+
+        const [row] = await db.select().from(schema.jobs).where(eq(schema.jobs.id, job.id));
+        expect(row?.status).toBe("failed");
+        expect(row?.error).toMatchObject({ code: "INPUT_MISSING", httpStatus: 410 });
+      } finally {
+        await queue.resume();
+      }
     });
   });
 

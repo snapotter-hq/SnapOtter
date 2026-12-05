@@ -1,9 +1,9 @@
 ---
 title: "Mã lỗi"
 description: "Cấu trúc nội dung lỗi, các mã ổn định và cách xử lý từng mã."
-i18n_source_hash: 7e48ef36024d
+i18n_source_hash: ec464db4d97c
 i18n_provenance: machine
-i18n_output_hash: 29c84d50c9f3
+i18n_output_hash: e28f3cd4b989
 i18n_hash_version: 2
 ---
 
@@ -69,7 +69,11 @@ Tài khoản quản trị viên chạy lần đầu là `admin` với mật kh�
 
 Một tác vụ thất bại sẽ báo lý do ngay trên tác vụ đó, không phải trong lỗi HTTP. Hãy đọc `error.code` và `error.message` từ `GET /api/v1/jobs/{jobId}`. Xem [Theo dõi tiến trình](/vi/api/rest#progress-tracking).
 
-Một tác vụ thất bại chỉ giữ lại `error.code` khi lỗi là lỗi đầu vào hoặc lỗi của máy chủ. Các lỗi khác chỉ mang thông báo.
+Một tác vụ thất bại giữ lại `error.code` và `error.httpStatus` khi worker tạo ra lỗi: lỗi đầu vào của công cụ (400), đầu vào biến mất (`INPUT_MISSING`, 410), quá thời gian xử lý (`PROCESSING_TIMEOUT`, 422), tên tệp đã lưu bị từ chối (`INVALID_STORED_NAME`, 400) hoặc lỗi máy chủ (5xx). Tuyến chờ tác vụ cũng trả về đúng trạng thái và mã đó. Các lỗi khác chỉ mang thông báo, và tuyến trả về `422 Processing failed`.
+
+::: info Ghi chú nâng cấp
+Trước thay đổi này, worker thất bại với lỗi 4xx chỉ giữ lại thông báo, nên `INPUT_MISSING`, `PROCESSING_TIMEOUT` và `INVALID_STORED_NAME` đều trả về `422 Processing failed` mà không có `code`. Hãy phân nhánh theo `code`, không theo trạng thái: trạng thái được chỉ định giờ được chuyển tiếp, cùng với mã.
+:::
 
 | `code` | Ý nghĩa | Cần làm gì |
 |--------|---------|------------|
@@ -160,6 +164,7 @@ Các công cụ, lần chạy hàng loạt và pipeline cần một gói AI tùy
 | `IMAGE_TOO_LARGE` | 400 | Ảnh có nhiều điểm ảnh hơn mức bộ giải mã chấp nhận. | Gửi ảnh nhỏ hơn. |
 | `SVG_TOO_COMPLEX` | 400 | SVG không hoàn tất việc rasterize trong vòng `JOB_TIMEOUT_FAST_S`. Nguyên nhân thường gặp là các bộ lọc trên những hình mà `<use>` lặp lại, vì mỗi bản sao vẽ lại bộ lọc. | Đơn giản hóa các bộ lọc hoặc hình lặp lại, hoặc nhờ quản trị viên nâng giới hạn. |
 | `RESULT_TOO_LARGE` | 400 | Các thiết lập sẽ tạo ra ảnh lớn hơn mức bộ mã hóa hoặc giới hạn điểm ảnh cho phép. | Dùng ảnh nhỏ hơn hoặc các thiết lập cho kết quả nhỏ hơn. |
+| `PROCESSING_TIMEOUT` | 422 | Content-aware resize vượt quá giới hạn thời gian của công cụ xử lý cho ảnh này. | Hãy thử ảnh nhỏ hơn hoặc kích thước đích lớn hơn. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice hoặc pandoc không mở được tài liệu. Tài liệu có thể bị hỏng, được bảo vệ bằng mật khẩu, hoặc không đúng định dạng như phần mở rộng cho biết. | Kiểm tra tệp mở được trong ứng dụng văn phòng, rồi gửi lại. |
 | `PDF_DAMAGED` | 400 | Engine PDF phát hiện cấu trúc tài liệu bị hỏng. | Chạy tệp qua Repair PDF, rồi thử lại. |
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF bị mã hóa và công cụ này không mở được. | Hãy mở khóa bằng Unlock PDF trước. |

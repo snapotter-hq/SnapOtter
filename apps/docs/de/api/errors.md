@@ -1,9 +1,9 @@
 ---
 description: "Das Format des Fehlerkörpers, die stabilen Codes und was bei jedem Code zu tun ist."
 title: "Fehlercodes"
-i18n_source_hash: 7e48ef36024d
+i18n_source_hash: ec464db4d97c
 i18n_provenance: machine
-i18n_output_hash: 46920d0e7515
+i18n_output_hash: 7a46127da5bd
 i18n_hash_version: 2
 ---
 
@@ -69,7 +69,11 @@ Das Administratorkonto der Ersteinrichtung ist `admin` mit dem Passwort `admin`,
 
 Ein fehlgeschlagener Job meldet seinen Grund am Job selbst, nicht im HTTP-Fehler. Lesen Sie `error.code` und `error.message` aus `GET /api/v1/jobs/{jobId}`. Siehe [Fortschrittsverfolgung](/de/api/rest#progress-tracking).
 
-Ein fehlgeschlagener Job behält `error.code` nur, wenn der Fehler ein Eingabefehler oder ein Serverfehler ist. Andere Fehler enthalten nur die Meldung.
+Ein fehlgeschlagener Job behält `error.code` und `error.httpStatus`, wenn der Worker den Fehler verursacht hat: ein Werkzeug-Eingabefehler (400), eine verschwundene Eingabe (`INPUT_MISSING`, 410), eine Zeitüberschreitung bei der Verarbeitung (`PROCESSING_TIMEOUT`, 422), ein abgelehnter gespeicherter Dateiname (`INVALID_STORED_NAME`, 400) oder ein Serverfehler (5xx). Auch die Route, die auf den Job wartet, antwortet mit diesem Status und Code. Andere Fehler enthalten nur die Meldung, und die Route antwortet mit `422 Processing failed`.
+
+::: info Hinweis zum Upgrade
+Vor dieser Änderung behielt ein Worker, der an einem 4xx-Fehler scheiterte, nur die Meldung, sodass `INPUT_MISSING`, `PROCESSING_TIMEOUT` und `INVALID_STORED_NAME` alle als `422 Processing failed` ohne `code` zurückkamen. Prüfen Sie `code`, nicht den Status: Der festgelegte Status wird jetzt durchgereicht, und mit ihm der Code.
+:::
 
 | `code` | Bedeutung | Was zu tun ist |
 |--------|--------|------------|
@@ -160,6 +164,7 @@ Tools, Batch-Läufe und Pipelines, die ein optionales KI-Bundle benötigen, verw
 | `IMAGE_TOO_LARGE` | 400 | Das Bild hat mehr Pixel, als der Decoder akzeptiert. | Senden Sie ein kleineres Bild. |
 | `SVG_TOO_COMPLEX` | 400 | Die SVG-Rasterisierung wurde nicht innerhalb von `JOB_TIMEOUT_FAST_S` abgeschlossen. Meist sind Filter auf Formen schuld, die `<use>` wiederholt, da jede Kopie den Filter neu zeichnet. | Vereinfachen Sie die Filter oder die wiederholten Formen, oder bitten Sie einen Administrator, das Limit zu erhöhen. |
 | `RESULT_TOO_LARGE` | 400 | Die Einstellungen würden ein Bild erzeugen, das größer ist, als das Encoder- oder Pixellimit erlaubt. | Verwenden Sie ein kleineres Bild oder Einstellungen, die ein kleineres Ergebnis liefern. |
+| `PROCESSING_TIMEOUT` | 422 | Content-aware resize hat für dieses Bild das Zeitlimit der Engine überschritten. | Verwenden Sie ein kleineres Bild oder eine größere Zielgröße. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice oder pandoc konnte das Dokument nicht öffnen. Es ist möglicherweise beschädigt, passwortgeschützt oder nicht im Format, das seine Dateiendung angibt. | Prüfen Sie, ob sich die Datei in einer Office-App öffnen lässt, und senden Sie sie dann erneut. |
 | `PDF_DAMAGED` | 400 | Die PDF-Engine hat eine beschädigte Dokumentstruktur gefunden. | Lassen Sie die Datei durch Repair PDF laufen und versuchen Sie es dann erneut. |
 | `PDF_PASSWORD_PROTECTED` | 400 | Die PDF ist verschlüsselt, und dieses Tool kann sie nicht öffnen. | Entsperren Sie sie zuerst mit Unlock PDF. |

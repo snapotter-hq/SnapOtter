@@ -1,9 +1,9 @@
 ---
 title: "Codes d'erreur"
 description: "La forme du corps d'erreur, les codes stables et la marche à suivre pour chacun."
-i18n_source_hash: 7e48ef36024d
+i18n_source_hash: ec464db4d97c
 i18n_provenance: machine
-i18n_output_hash: 079e0cfe4390
+i18n_output_hash: e18c06c0926e
 i18n_hash_version: 2
 ---
 
@@ -69,7 +69,11 @@ Le compte administrateur du premier démarrage est `admin` avec le mot de passe 
 
 Une tâche qui échoue indique sa raison sur la tâche elle-même, pas dans l'erreur HTTP. Lisez `error.code` et `error.message` depuis `GET /api/v1/jobs/{jobId}`. Voir [Suivi de la progression](/fr/api/rest#progress-tracking).
 
-Une tâche échouée conserve `error.code` uniquement quand l'échec est une erreur d'entrée ou une panne du serveur. Les autres échecs ne portent que le message.
+Une tâche échouée conserve `error.code` et `error.httpStatus` lorsque le worker a produit l'échec : une erreur d'entrée d'outil (400), une entrée disparue (`INPUT_MISSING`, 410), un dépassement du délai de traitement (`PROCESSING_TIMEOUT`, 422), un nom de fichier stocké refusé (`INVALID_STORED_NAME`, 400) ou une panne du serveur (5xx). La route qui attend la tâche renvoie aussi ce statut et ce code. Les autres échecs ne portent que le message, et la route répond `422 Processing failed`.
+
+::: info Note de mise à niveau
+Avant ce changement, un worker qui échouait sur une erreur 4xx ne conservait que le message, donc `INPUT_MISSING`, `PROCESSING_TIMEOUT` et `INVALID_STORED_NAME` revenaient tous en `422 Processing failed` sans `code`. Branchez sur `code`, pas sur le statut : le statut défini est désormais transmis, et le code avec lui.
+:::
 
 | `code` | Signification | Que faire |
 |--------|---------|------------|
@@ -160,6 +164,7 @@ Les outils, les exécutions par lot et les pipelines qui nécessitent un bundle 
 | `IMAGE_TOO_LARGE` | 400 | L'image a plus de pixels que le décodeur n'en accepte. | Envoyez une image plus petite. |
 | `SVG_TOO_COMPLEX` | 400 | Le SVG n'a pas fini d'être rastérisé dans le délai `JOB_TIMEOUT_FAST_S`. La cause habituelle est un filtre appliqué à des formes que `<use>` répète, car chaque copie repeint le filtre. | Simplifiez les filtres ou les formes répétées, ou demandez à un administrateur d'augmenter la limite. |
 | `RESULT_TOO_LARGE` | 400 | Les paramètres produiraient une image plus grande que ne le permet la limite de l'encodeur ou de pixels. | Utilisez une image plus petite ou des paramètres qui donnent un résultat plus petit. |
+| `PROCESSING_TIMEOUT` | 422 | Content-aware resize a dépassé la limite de temps du moteur pour cette image. | Essayez une image plus petite ou une taille cible plus grande. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice ou pandoc n'a pas pu ouvrir le document. Il est peut-être endommagé, protégé par mot de passe, ou n'est pas au format indiqué par son extension. | Vérifiez que le fichier s'ouvre dans une application bureautique, puis renvoyez-le. |
 | `PDF_DAMAGED` | 400 | Le moteur PDF a trouvé une structure de document corrompue. | Passez le fichier dans Repair PDF, puis réessayez. |
 | `PDF_PASSWORD_PROTECTED` | 400 | Le PDF est chiffré et cet outil ne peut pas l'ouvrir. | Déverrouillez-le d'abord avec Unlock PDF. |

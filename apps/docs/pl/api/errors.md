@@ -1,9 +1,9 @@
 ---
 title: "Kody błędów"
 description: "Kształt treści błędu, stabilne kody i co zrobić w przypadku każdego z nich."
-i18n_source_hash: 7e48ef36024d
+i18n_source_hash: ec464db4d97c
 i18n_provenance: machine
-i18n_output_hash: 6799c6693ab7
+i18n_output_hash: 74fb934ddb2f
 i18n_hash_version: 2
 ---
 
@@ -69,7 +69,11 @@ Konto administratora tworzone przy pierwszym uruchomieniu to `admin` z hasłem `
 
 Zadanie, które się nie powiodło, zgłasza przyczynę w samym zadaniu, a nie w błędzie HTTP. Należy odczytać `error.code` i `error.message` z `GET /api/v1/jobs/{jobId}`. Zobacz [Śledzenie postępu](/pl/api/rest#progress-tracking).
 
-Nieudane zadanie zachowuje `error.code` tylko wtedy, gdy porażka wynika z błędu danych wejściowych lub awarii serwera. Pozostałe porażki zawierają wyłącznie komunikat.
+Nieudane zadanie zachowuje `error.code` i `error.httpStatus`, gdy błąd powstał w workerze: błąd danych wejściowych narzędzia (400), zniknięte dane wejściowe (`INPUT_MISSING`, 410), przekroczenie limitu czasu przetwarzania (`PROCESSING_TIMEOUT`, 422), odrzucona zapisana nazwa pliku (`INVALID_STORED_NAME`, 400) lub awaria serwera (5xx). Trasa oczekująca na zadanie również odpowiada tym statusem i kodem. Pozostałe błędy zawierają wyłącznie komunikat, a trasa odpowiada `422 Processing failed`.
+
+::: info Uwaga o aktualizacji
+Przed tą zmianą worker, który kończył się błędem 4xx, zachowywał tylko komunikat, więc `INPUT_MISSING`, `PROCESSING_TIMEOUT` i `INVALID_STORED_NAME` wracały jako `422 Processing failed` bez `code`. Rozgałęziaj po `code`, a nie po statusie: określony status jest teraz przekazywany razem z kodem.
+:::
 
 | `code` | Znaczenie | Co zrobić |
 |--------|---------|------------|
@@ -160,6 +164,7 @@ Narzędzia, uruchomienia wsadowe i potoki, które wymagają opcjonalnego pakietu
 | `IMAGE_TOO_LARGE` | 400 | Obraz ma więcej pikseli, niż akceptuje dekoder. | Wysłać mniejszy obraz. |
 | `SVG_TOO_COMPLEX` | 400 | Rasteryzacja SVG nie zakończyła się w ciągu `JOB_TIMEOUT_FAST_S`. Zwykle przyczyną są filtry na kształtach, które powtarza `<use>`, ponieważ każda kopia ponownie rysuje filtr. | Uprościć filtry lub powtarzane kształty albo poprosić administratora o podniesienie limitu. |
 | `RESULT_TOO_LARGE` | 400 | Ustawienia dałyby obraz większy, niż dopuszcza enkoder lub limit pikseli. | Użyć mniejszego obrazu lub ustawień dających mniejszy wynik. |
+| `PROCESSING_TIMEOUT` | 422 | Content-aware resize przekroczył limit czasu silnika dla tego obrazu. | Spróbuj mniejszego obrazu lub większego docelowego rozmiaru. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice lub pandoc nie mogły otworzyć dokumentu. Może być uszkodzony, chroniony hasłem lub w innym formacie, niż wskazuje rozszerzenie. | Sprawdzić, czy plik otwiera się w aplikacji biurowej, a następnie wysłać go ponownie. |
 | `PDF_DAMAGED` | 400 | Silnik PDF wykrył uszkodzoną strukturę dokumentu. | Przepuścić plik przez Repair PDF, a następnie spróbować ponownie. |
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF jest zaszyfrowany i to narzędzie nie może go otworzyć. | Najpierw odblokować go za pomocą Unlock PDF. |

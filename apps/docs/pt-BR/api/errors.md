@@ -1,9 +1,9 @@
 ---
 title: "Códigos de erro"
 description: "O formato do corpo de erro, os códigos estáveis e o que fazer em cada caso."
-i18n_source_hash: 7e48ef36024d
+i18n_source_hash: ec464db4d97c
 i18n_provenance: machine
-i18n_output_hash: e3584e2a7488
+i18n_output_hash: e520ab0bf8e5
 i18n_hash_version: 2
 ---
 
@@ -69,7 +69,11 @@ A conta de administrador do primeiro uso é `admin` com a senha `admin`, a menos
 
 Um job que falha informa o motivo no próprio job, não no erro HTTP. Leia `error.code` e `error.message` em `GET /api/v1/jobs/{jobId}`. Veja [Acompanhamento de progresso](/pt-BR/api/rest#progress-tracking).
 
-Um job com falha mantém `error.code` apenas quando a falha é um erro de entrada ou uma falha do servidor. As demais falhas trazem somente a mensagem.
+Um job com falha mantém `error.code` e `error.httpStatus` quando o worker gerou a falha: um erro de entrada da ferramenta (400), uma entrada que sumiu (`INPUT_MISSING`, 410), um tempo limite de processamento (`PROCESSING_TIMEOUT`, 422), um nome de arquivo armazenado recusado (`INVALID_STORED_NAME`, 400) ou uma falha do servidor (5xx). A rota que aguarda o job também responde com esse status e código. As demais falhas trazem somente a mensagem, e a rota responde `422 Processing failed`.
+
+::: info Nota de atualização
+Antes desta mudança, um worker que falhava com um erro 4xx mantinha apenas a mensagem, então `INPUT_MISSING`, `PROCESSING_TIMEOUT` e `INVALID_STORED_NAME` voltavam todos como `422 Processing failed` sem `code`. Ramifique por `code`, não pelo status: agora o status definido é repassado, junto com o código.
+:::
 
 | `code` | Significado | O que fazer |
 |--------|---------|------------|
@@ -160,6 +164,7 @@ Ferramentas, execuções em lote e pipelines que precisam de um pacote de IA opc
 | `IMAGE_TOO_LARGE` | 400 | A imagem tem mais pixels do que o decodificador aceita. | Envie uma imagem menor. |
 | `SVG_TOO_COMPLEX` | 400 | O SVG não terminou de ser rasterizado dentro de `JOB_TIMEOUT_FAST_S`. Filtros em formas que `<use>` repete são a causa mais comum, já que cada cópia repinta o filtro. | Simplifique os filtros ou as formas repetidas, ou peça a um administrador que aumente o limite. |
 | `RESULT_TOO_LARGE` | 400 | As configurações produziriam uma imagem maior do que o codificador ou o limite de pixels permite. | Use uma imagem menor ou configurações que gerem um resultado menor. |
+| `PROCESSING_TIMEOUT` | 422 | O Content-aware resize ultrapassou o limite de tempo do motor para esta imagem. | Tente uma imagem menor ou um tamanho de destino maior. |
 | `DOCUMENT_UNREADABLE` | 400 | O LibreOffice ou o pandoc não conseguiu abrir o documento. Ele pode estar danificado, protegido por senha ou não estar no formato indicado pela extensão. | Verifique se o arquivo abre em um aplicativo de escritório e envie novamente. |
 | `PDF_DAMAGED` | 400 | O mecanismo de PDF encontrou uma estrutura de documento corrompida. | Passe o arquivo pelo Repair PDF e tente novamente. |
 | `PDF_PASSWORD_PROTECTED` | 400 | O PDF está criptografado e esta ferramenta não consegue abri-lo. | Desbloqueie-o primeiro com o Unlock PDF. |

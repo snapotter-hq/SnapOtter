@@ -1293,6 +1293,8 @@ describe("worker result payload behavior", () => {
           status: "failed",
           error: {
             message: "Input file is no longer available. Upload it again.",
+            code: "INPUT_MISSING",
+            httpStatus: 410,
           },
         }),
       );
