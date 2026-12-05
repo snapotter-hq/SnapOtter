@@ -9,6 +9,7 @@ import {
   videoCodecArgs,
   withVaapiEncodeArgs,
 } from "@snapotter/media-engine";
+import { InputValidationError } from "../modality/contract.js";
 import type { ToolProcessCtxV2 } from "../routes/tool-factory.js";
 
 const EXT_VIDEO_CONTENT_TYPES: Record<string, string> = {
@@ -333,6 +334,22 @@ export async function runMediaTool(
     opts,
   );
   return { outPath, durationS: info.durationS };
+}
+
+/**
+ * Throws when a start offset is at or past the end, with the message the tools
+ * use. Both the pre-enqueue check (which reads the intake probe) and the job
+ * (batch and pipeline runs skip preValidate) call it, so they answer alike.
+ * A null duration is an unknown end, not a zero one, so it stays permissive.
+ */
+export function assertStartWithinDuration(
+  startS: number,
+  durationS: number | null,
+  noun: "video" | "audio" = "video",
+): void {
+  if (startS >= (durationS ?? Infinity)) {
+    throw new InputValidationError(`Start is beyond the end of the ${noun}`);
+  }
 }
 
 export const TARGETS = {

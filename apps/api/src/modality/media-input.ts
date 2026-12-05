@@ -123,7 +123,7 @@ export class MediaInputHandler implements InputHandler {
         if (!isStillImage) {
           throw new InputValidationError("File is not a still image");
         }
-        return { buffer: raw, filename };
+        return { buffer: raw, filename, durationS: info.durationS };
       }
 
       if (this.kind === "video" && !hasVideo) {
@@ -154,7 +154,7 @@ export class MediaInputHandler implements InputHandler {
           `Bitrate ${info.bitrateKbps}kbps exceeds the maximum of ${env.MAX_VIDEO_BITRATE_KBPS}kbps`,
         );
       }
-      return { buffer: raw, filename };
+      return { buffer: raw, filename, durationS: info.durationS };
     } catch (err) {
       opts.signal?.throwIfAborted();
       throw err;

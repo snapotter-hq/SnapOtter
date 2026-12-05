@@ -98,7 +98,7 @@ describe("MediaInputHandler AbortSignal handling (#3709)", () => {
         scratchDir,
         signal: controller.signal,
       }),
-    ).resolves.toEqual({ buffer: input, filename: "clip.mp4" });
+    ).resolves.toEqual({ buffer: input, filename: "clip.mp4", durationS: 1.5 });
 
     expect(fsPromisesSpy.writeFile).toHaveBeenCalledWith(expect.stringMatching(/input$/), input, {
       signal: controller.signal,

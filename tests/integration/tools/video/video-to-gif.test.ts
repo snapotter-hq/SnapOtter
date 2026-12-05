@@ -83,6 +83,47 @@ describe.skipIf(!ffmpegAvailable())("video-to-gif (requires ffmpeg)", () => {
     }
   });
 
+  it("rejects a start past the end at submit, before a job is queued", async () => {
+    const { body, contentType } = createMultipartPayload([
+      { name: "file", filename: "tiny.mp4", contentType: "video/mp4", content: MP4 },
+      {
+        name: "settings",
+        content: JSON.stringify({ fps: 8, width: 120, startS: 2, durationS: 1 }),
+      },
+    ]);
+    const res = await testApp.app.inject({
+      method: "POST",
+      url: "/api/v1/tools/video/video-to-gif",
+      headers: { authorization: `Bearer ${adminToken}`, "content-type": contentType },
+      body,
+    });
+    expect(res.statusCode).toBe(400);
+    const payload = JSON.parse(res.body);
+    expect(payload.error).toBe("Start is beyond the end of the video");
+    // A pre-enqueue rejection answers at once; the async shape names a job.
+    expect(payload.jobId).toBeUndefined();
+  });
+
+  it("accepts a start inside the clip and produces a GIF", async () => {
+    const { body, contentType } = createMultipartPayload([
+      { name: "file", filename: "tiny.mp4", contentType: "video/mp4", content: MP4 },
+      {
+        name: "settings",
+        content: JSON.stringify({ fps: 8, width: 120, startS: 0.5, durationS: 1 }),
+      },
+    ]);
+    const res = await testApp.app.inject({
+      method: "POST",
+      url: "/api/v1/tools/video/video-to-gif",
+      headers: { authorization: `Bearer ${adminToken}`, "content-type": contentType },
+      body,
+    });
+    expect(res.statusCode).toBe(202);
+    const { jobId } = JSON.parse(res.body);
+    const row = await pollJob(jobId);
+    expect(row?.status).toBe("completed");
+  }, 90_000);
+
   it("returns 202 (long hint) and produces a GIF with GIF8 magic", async () => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "tiny.mp4", contentType: "video/mp4", content: MP4 },

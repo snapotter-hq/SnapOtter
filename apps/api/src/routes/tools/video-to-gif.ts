@@ -1,7 +1,10 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { formatFfmpegSeconds, runMediaTool } from "../../lib/media-tool.js";
-import { InputValidationError } from "../../modality/contract.js";
+import {
+  assertStartWithinDuration,
+  formatFfmpegSeconds,
+  runMediaTool,
+} from "../../lib/media-tool.js";
 import { createToolRoute } from "../tool-factory.js";
 
 const settingsSchema = z.object({
@@ -15,6 +18,11 @@ export function registerVideoToGif(app: FastifyInstance) {
   createToolRoute(app, {
     toolId: "video-to-gif",
     settingsSchema,
+    // The intake probe already read the duration, so a start past the end is
+    // refused before enqueue instead of failing the job a client must poll.
+    preValidate: ({ inputs, settings }) => {
+      assertStartWithinDuration(settings.startS, inputs[0]?.durationS ?? null);
+    },
     process: async () => {
       throw new Error("video-to-gif is v2-only");
     },
@@ -24,9 +32,8 @@ export function registerVideoToGif(app: FastifyInstance) {
       const outName = `${base}.gif`;
 
       const { outPath } = await runMediaTool(ctx, outName, (inPath, out, info) => {
-        if (settings.startS >= (info.durationS ?? Infinity)) {
-          throw new InputValidationError("Start is beyond the end of the video");
-        }
+        // Batch and pipeline runs skip preValidate, so keep the guard here too.
+        assertStartWithinDuration(settings.startS, info.durationS);
         // Place -ss/-t AFTER -i (output-side seeking) so ffmpeg decodes
         // from the start.  Input-side seeking relies on a keyframe index
         // which FLV (and some other legacy containers) often lack, causing
