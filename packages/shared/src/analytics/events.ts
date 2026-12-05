@@ -1,3 +1,11 @@
+import type { Modality } from "../modality.js";
+import type { ToolCategory } from "../types.js";
+import type {
+  FeedbackDismissKind,
+  FeedbackPromptVariant,
+  FeedbackSource,
+  FeedbackSurveyId,
+} from "./feedback.js";
 import type { DeployMode } from "./types.js";
 
 export const ANALYTICS_EVENTS = {
@@ -45,6 +53,32 @@ export const ANALYTICS_EVENTS = {
 } as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[keyof typeof ANALYTICS_EVENTS];
+
+export interface ToolOpenedProperties {
+  tool_id: string;
+  category: ToolCategory;
+  modality: Modality;
+}
+
+export interface FileAddedProperties {
+  /** Present only when files arrive on a tool page. */
+  tool_id?: string;
+  file_count: number;
+}
+
+export interface ToolStartedProperties {
+  tool_id: string;
+  is_batch: boolean;
+  file_count: number;
+}
+
+export interface ResultDownloadedProperties {
+  tool_id: string;
+}
+
+export interface ResultSavedProperties {
+  tool_id: string;
+}
 
 /**
  * Steps of a multi-request tool that report their own outcome without being a
@@ -126,6 +160,12 @@ export interface AiBundleActionProperties {
   error_kind?: AiInstallErrorKind;
 }
 
+export interface AiBundlePromptedProperties {
+  bundle_id: string;
+  /** Present when the prompt was shown on a tool page. */
+  tool_id?: string;
+}
+
 export interface InstanceStartedProperties {
   arch: "arm64" | "amd64";
   os_platform: string;
@@ -169,6 +209,20 @@ export interface PipelineSavedProperties {
 
 export interface PipelineTemplateSelectedProperties {
   template_id: string;
+}
+
+export interface StarterJobClickedProperties {
+  tool_id: string;
+}
+
+export interface FeedbackPromptShownProperties {
+  source: FeedbackSource;
+  survey_id: FeedbackSurveyId;
+  prompt_variant: FeedbackPromptVariant;
+}
+
+export interface FeedbackPromptDismissedProperties extends FeedbackPromptShownProperties {
+  dismiss_kind: FeedbackDismissKind;
 }
 
 export interface ToolRunDegradedProperties {
