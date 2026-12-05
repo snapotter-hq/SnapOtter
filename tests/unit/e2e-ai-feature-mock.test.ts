@@ -13,7 +13,11 @@ describe("e2e AI feature gate (#5253)", () => {
     const helpers = read("helpers.ts");
     expect(helpers).toContain("export async function mockAllAiFeaturesInstalled");
     expect(helpers).toMatch(/Object\.values\(FEATURE_BUNDLES\)/);
-    expect(Object.keys(FEATURE_BUNDLES).length).toBeGreaterThan(0);
+    // Pins the six-plus shipped set, including inpaint-hq and transcription (#5529).
+    expect(Object.keys(FEATURE_BUNDLES).length).toBeGreaterThanOrEqual(6);
+    expect(Object.keys(FEATURE_BUNDLES)).toEqual(
+      expect.arrayContaining(["inpaint-hq", "transcription"]),
+    );
   });
 
   test.each([
