@@ -1,8 +1,8 @@
 ---
 description: "Toutes les variables d'environnement de SnapOtter avec leurs valeurs par défaut. Configurez l'authentification, le stockage, les modèles d'IA, l'analytique et plus encore."
-i18n_source_hash: 5181217f324e
+i18n_source_hash: 1d1df91b5786
 i18n_provenance: machine
-i18n_output_hash: 75a7081b911e
+i18n_output_hash: c97ff0423f6d
 i18n_hash_version: 2
 ---
 
@@ -99,6 +99,7 @@ Note sur la télémétrie : le mode intégré hérite de la valeur d'analytique 
 |---|---|---|
 | `MAX_UPLOAD_SIZE_MB` | `0` (illimité) | Taille maximale de fichier par téléversement en mégaoctets. Mettez 0 pour illimité. L'image publiée est livrée avec `0` ; une compilation depuis les sources démarre à 100. |
 | `MAX_BATCH_SIZE` | `0` (illimité) | Nombre maximal de fichiers dans une seule requête par lots. Mettez 0 pour illimité. L'image publiée est livrée avec `0` ; une compilation depuis les sources démarre à 100. |
+| `MAX_URLS_PER_REQUEST` | `50` | Nombre maximal d'URL qu'une requête d'import par URL (`/api/v1/fetch-urls`) peut récupérer. Une requête qui le dépasse reçoit un `400` qui indique la limite. Mettez 0 pour illimité. |
 | `CONCURRENT_JOBS` | `0` (auto) | Nombre de tâches par lots exécutées en parallèle. Mettez 0 pour détecter automatiquement selon les cœurs CPU disponibles. |
 | `MAX_MEGAPIXELS` | `0` (aucune limite de l'application) | Résolution d'image maximale autorisée en mégapixels. Mettez 0 pour supprimer la limite propre à SnapOtter. Le décodeur d'images refuse toujours tout ce qui dépasse environ 268 MP (16383 x 16383 pixels) : une valeur supérieure à 268 n'a donc aucun effet supplémentaire. |
 | `MAX_CPU_UPSCALE_MP` | `4` | Plus grande entrée, en mégapixels, que l'agrandissement par IA accepte sur un hôte sans GPU. La sortie agrandie est également plafonnée à 16 fois cette valeur (64 MP par défaut), si bien qu'un facteur d'échelle élevé abaisse encore la limite d'entrée. Une image plus grande est réduite pour tenir avant l'agrandissement ; si le résultat n'était alors pas plus grand que l'original, la requête est refusée. Lanczos ignore la limite d'entrée mais pas le plafond de sortie. Mettez 0 pour aucune limite, ce qui demande beaucoup de RAM : RealESRGAN construit toujours en interne un tampon 4x. |
