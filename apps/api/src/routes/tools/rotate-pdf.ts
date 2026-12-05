@@ -1,6 +1,7 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { qpdfPageCount, qpdfRotate } from "@snapotter/doc-engine";
+import { MAX_PAGE_SPEC_LENGTH } from "@snapotter/shared";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { assertPageSpecInRange } from "../../lib/page-spec.js";
@@ -10,7 +11,7 @@ const settingsSchema = z.object({
   angle: z.union([z.literal(90), z.literal(180), z.literal(270)]).default(90),
   range: z
     .string()
-    .max(200)
+    .max(MAX_PAGE_SPEC_LENGTH)
     .regex(/^[0-9rz][0-9rz,-]*$/i, "Invalid page range")
     .default("1-z"),
 });

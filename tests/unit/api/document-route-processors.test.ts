@@ -1,6 +1,7 @@
 import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { MAX_PAGE_SPEC_LENGTH } from "@snapotter/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../../apps/api/src/db/index.js", () => ({
@@ -2108,6 +2109,35 @@ describe("qpdf routes reject the user's own input as coded 400s", () => {
       expect(qpdfPagesSpecUnchecked).not.toHaveBeenCalled();
     });
   });
+
+  it.each([
+    ["extract-pages", "range"],
+    ["organize-pdf", "order"],
+    ["rotate-pdf", "range"],
+    ["split-pdf", "range"],
+    ["remove-pages", "pages"],
+  ])(
+    "%s accepts 70 single pages and rejects a spec over MAX_PAGE_SPEC_LENGTH (#4440)",
+    (toolId, field) => {
+      registerExtractPages(createMockApp());
+      registerOrganizePdf(createMockApp());
+      registerRotatePdf(createMockApp());
+      registerSplitPdf(createMockApp());
+      registerRemovePages(createMockApp());
+
+      const schema = getToolConfig(toolId)?.settingsSchema;
+      expect(schema).toBeDefined();
+      if (!schema) return;
+
+      const seventy = Array.from({ length: 70 }, (_, i) => i * 2 + 1).join(",");
+      expect(seventy.length).toBe(224);
+      const base = toolId === "split-pdf" ? { mode: "range" } : {};
+      expect(schema.safeParse({ ...base, [field]: seventy }).success).toBe(true);
+
+      const overCap = `1${",1".repeat(MAX_PAGE_SPEC_LENGTH / 2)}`;
+      expect(schema.safeParse({ ...base, [field]: overCap }).success).toBe(false);
+    },
+  );
 
   it("remove-pages refuses to remove every page with its own code", async () => {
     registerRemovePages(createMockApp());
