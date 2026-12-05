@@ -109,6 +109,22 @@ components:
             $ref: "#/components/schemas/Error"
           example:
             error: File exceeds the 100 MB upload limit
+    PdfBatchArchive:
+      description: ZIP archive holding one ZIP of page images per input, in upload order.
+      headers:
+        X-Job-Id:
+          description: Job identifier for progress tracking and cancel.
+          schema:
+            type: string
+        X-File-Results:
+          description: URL-encoded JSON object mapping each input index to its output ZIP filename.
+          schema:
+            type: string
+      content:
+        application/zip:
+          schema:
+            type: string
+            format: binary
 
   schemas:
     Error:
@@ -3613,6 +3629,82 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+
+  /api/v1/tools/pdf/pdf-to-image/batch:
+    post:
+      operationId: pdfToImageBatch
+      tags: [PDF]
+      summary: PDF to image (batch)
+      description: >-
+        Convert several PDFs in one request. Each input produces a ZIP of its
+        page images, and the response is a ZIP holding one archive per input, in
+        upload order. Use the single-file endpoint for a JSON result.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: PDF files to convert (one or more).
+                settings:
+                  type: string
+                  description: Same settings as the single-file endpoint. The output format is locked on preset paths.
+                clientJobId:
+                  type: string
+                  pattern: '^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$'
+                  maxLength: 128
+                  description: Optional client-generated job ID for progress tracking.
+            example:
+              file:
+                - photo.pdf
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        "200":
+          $ref: "#/components/responses/PdfBatchArchive"
+        "400":
+          description: Invalid input or settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "403":
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
+        "409":
+          description: clientJobId is already in use
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConflictError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "422":
+          description: All files failed processing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/v1/tools/pdf/pdf-to-image/info:
     post:
@@ -9286,6 +9378,71 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /api/v1/admin/features/{bundleId}/install/cancel:
+    post:
+      operationId: cancelFeatureInstall
+      tags: [Features]
+      summary: Cancel a feature bundle install
+      description: |
+        Cancel a queued or running install for an AI feature bundle. Returns
+        canceled=true with the job id when an install was stopped. Returns 409
+        when nothing is installing, or when the install is in a phase it cannot
+        be interrupted (code FEATURE_INSTALL_BUSY). Requires features:manage permission.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: bundleId
+          in: path
+          required: true
+          description: Feature bundle identifier
+          schema:
+            type: string
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        "200":
+          description: Install canceled
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  canceled:
+                    type: boolean
+                  jobId:
+                    type: string
+                    description: Job ID of the canceled install. Absent when nothing was running.
+              example:
+                canceled: true
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "403":
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
+        "404":
+          description: Unknown bundle ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: >-
+            No install is in progress for this bundle, or the install is in a
+            phase that cannot be stopped (code FEATURE_INSTALL_BUSY)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConflictError"
         "429":
           $ref: "#/components/responses/RateLimited"
 
@@ -20950,6 +21107,82 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
 
+  /api/v1/tools/pdf/pdf-to-jpg/batch:
+    post:
+      operationId: pdfToJpgBatch
+      tags: [PDF]
+      summary: PDF to JPG (batch)
+      description: >-
+        Convert several PDFs to JPG in one request. Each input produces a ZIP of
+        its page images, and the response is a ZIP holding one archive per
+        input, in upload order. The output format is locked to JPG.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: PDF files to convert (one or more).
+                settings:
+                  type: string
+                  description: Same settings as the single-file endpoint. The output format is locked on preset paths.
+                clientJobId:
+                  type: string
+                  pattern: '^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$'
+                  maxLength: 128
+                  description: Optional client-generated job ID for progress tracking.
+            example:
+              file:
+                - photo.pdf
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        "200":
+          $ref: "#/components/responses/PdfBatchArchive"
+        "400":
+          description: Invalid input or settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "403":
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
+        "409":
+          description: clientJobId is already in use
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConflictError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "422":
+          description: All files failed processing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
   /api/v1/tools/pdf/pdf-to-png:
     post:
       operationId: pdfToPngTool
@@ -21015,6 +21248,82 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
 
+  /api/v1/tools/pdf/pdf-to-png/batch:
+    post:
+      operationId: pdfToPngBatch
+      tags: [PDF]
+      summary: PDF to PNG (batch)
+      description: >-
+        Convert several PDFs to PNG in one request. Each input produces a ZIP of
+        its page images, and the response is a ZIP holding one archive per
+        input, in upload order. The output format is locked to PNG.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: PDF files to convert (one or more).
+                settings:
+                  type: string
+                  description: Same settings as the single-file endpoint. The output format is locked on preset paths.
+                clientJobId:
+                  type: string
+                  pattern: '^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$'
+                  maxLength: 128
+                  description: Optional client-generated job ID for progress tracking.
+            example:
+              file:
+                - photo.pdf
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        "200":
+          $ref: "#/components/responses/PdfBatchArchive"
+        "400":
+          description: Invalid input or settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "403":
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
+        "409":
+          description: clientJobId is already in use
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConflictError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "422":
+          description: All files failed processing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
   /api/v1/tools/pdf/pdf-to-tiff:
     post:
       operationId: pdfToTiffTool
@@ -21079,6 +21388,82 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+
+  /api/v1/tools/pdf/pdf-to-tiff/batch:
+    post:
+      operationId: pdfToTiffBatch
+      tags: [PDF]
+      summary: PDF to TIFF (batch)
+      description: >-
+        Convert several PDFs to TIFF in one request. Each input produces a ZIP of
+        its page images, and the response is a ZIP holding one archive per
+        input, in upload order. The output format is locked to TIFF.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: PDF files to convert (one or more).
+                settings:
+                  type: string
+                  description: Same settings as the single-file endpoint. The output format is locked on preset paths.
+                clientJobId:
+                  type: string
+                  pattern: '^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$'
+                  maxLength: 128
+                  description: Optional client-generated job ID for progress tracking.
+            example:
+              file:
+                - photo.pdf
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        "200":
+          $ref: "#/components/responses/PdfBatchArchive"
+        "400":
+          description: Invalid input or settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "403":
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
+        "409":
+          description: clientJobId is already in use
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConflictError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "422":
+          description: All files failed processing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/v1/tools/video/mov-to-mp4:
     post:

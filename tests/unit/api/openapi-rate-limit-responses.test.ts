@@ -11,7 +11,7 @@
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
-import { SUPPORTED_LOCALES } from "@snapotter/shared";
+import { apiToolPath, CONVERSION_PRESETS, SUPPORTED_LOCALES } from "@snapotter/shared";
 import { load } from "js-yaml";
 import { describe, expect, it } from "vitest";
 
@@ -19,17 +19,24 @@ const SPEC_DIR = path.resolve(import.meta.dirname, "../../../apps/api/src");
 const ROUTES_DIR = path.join(SPEC_DIR, "routes");
 const METHODS = ["get", "post", "put", "patch", "delete"] as const;
 
-// Routes whose path is a template literal, so the literal-path scan below
-// cannot name their operation. The generic batch operation covers the
-// pdf-to-image batch route; the tool routes take toolRateLimit from the tool
-// factory and are deliberately left to #4387; /llms.<locale>.txt is not in the
-// spec.
-//
-// A literal-path route with no operation in the spec yet. Adding the operation
-// needs its full request and response schema, which is a separate change (#5533).
-const KNOWN_UNDOCUMENTED: Record<string, string> = {
-  "POST /api/v1/admin/features/{bundleId}/install/cancel": "#5533",
+// Routes whose path interpolates a tool base path, so the plain literal scan
+// cannot name their operation. The ids come from the registrars that drive the
+// route: pdf-to-image registers itself plus one route per preset in its group,
+// and every one of them gets the same explicit batch limit. The tool routes
+// that take toolRateLimit from the tool factory are deliberately left to #4387;
+// /llms.<locale>.txt is not in the spec.
+const TEMPLATE_TOOL_IDS: Record<string, string[]> = {
+  [path.join("routes", "tools", "pdf-to-image.ts")]: [
+    "pdf-to-image",
+    ...CONVERSION_PRESETS.filter((preset) => preset.base === "pdf-to-image").map(
+      (preset) => preset.id,
+    ),
+  ],
 };
+
+// Rate-limited templated routes that are not served by the API reference:
+// /llms.<locale>.txt is a docs assistant surface, not an API operation.
+const TEMPLATED_NOT_IN_SPEC = new Set([`GET /llms.\${code}.txt (apps/api/src/routes/docs.ts)`]);
 
 interface Operation {
   responses?: Record<string, unknown>;
@@ -54,7 +61,7 @@ const LIMIT_CONFIG_RE =
   /config:\s*\{[^}]*rateLimit|rateLimit:\s*(?:API_KEYS_RATE_LIMIT|localizedDocsRateLimit|\{)/;
 
 /** Literal-path `METHOD /path` pairs for every route with its own rateLimit. */
-function explicitRateLimitedRoutes(source: string): string[] {
+function explicitRateLimitedRoutes(source: string, file: string): string[] {
   const lines = source.split("\n");
   const out: string[] = [];
   for (let i = 0; i < lines.length; i++) {
@@ -70,15 +77,31 @@ function explicitRateLimitedRoutes(source: string): string[] {
     const method = lines[call].match(/\.(get|post|put|patch|delete)/)?.[1];
     const between = lines.slice(call, i + 1).join("\n");
     const literal = between.match(/\(\s*(?:\n\s*)?["'`]([^"'`]+)["'`]/)?.[1];
-    if (!method || !literal || literal.includes("${")) continue;
-    out.push(`${method.toUpperCase()} ${literal.replace(/:([A-Za-z0-9_]+)/g, "{$1}")}`);
+    if (!method || !literal) continue;
+    const paths = /\$\{/.test(literal)
+      ? (TEMPLATE_TOOL_IDS[file] ?? []).map((id) =>
+          literal.replace(/\$\{basePath\}/g, apiToolPath(id)),
+        )
+      : [literal];
+    const resolved = paths.filter((routePath) => !routePath.includes("${"));
+    if (resolved.length !== paths.length || resolved.length === 0) {
+      const id = `${method.toUpperCase()} ${literal} (apps/api/src/${file})`;
+      if (!TEMPLATED_NOT_IN_SPEC.has(id)) unresolved.push(id);
+    }
+    for (const routePath of resolved) {
+      out.push(`${method.toUpperCase()} ${routePath.replace(/:([A-Za-z0-9_]+)/g, "{$1}")}`);
+    }
   }
   return out;
 }
 
+const unresolved: string[] = [];
 const rateLimited = new Map<string, string>();
 for (const file of walk(ROUTES_DIR)) {
-  for (const id of explicitRateLimitedRoutes(readFileSync(file, "utf8"))) {
+  for (const id of explicitRateLimitedRoutes(
+    readFileSync(file, "utf8"),
+    path.relative(SPEC_DIR, file),
+  )) {
     rateLimited.set(id, path.relative(SPEC_DIR, file));
   }
 }
@@ -93,6 +116,15 @@ describe("rate-limit responses in the API reference (#5475)", () => {
     expect(rateLimited.size).toBeGreaterThan(40);
     expect(rateLimited.has("POST /api/v1/fetch-urls")).toBe(true);
     expect(rateLimited.has("POST /api/v1/upload")).toBe(true);
+    expect(rateLimited.has("POST /api/v1/admin/features/{bundleId}/install/cancel")).toBe(true);
+    expect(rateLimited.has("POST /api/v1/tools/pdf/pdf-to-image/batch")).toBe(true);
+    expect(rateLimited.has("POST /api/v1/tools/pdf/pdf-to-jpg/batch")).toBe(true);
+    expect(rateLimited.has("POST /api/v1/tools/pdf/pdf-to-png/batch")).toBe(true);
+    expect(rateLimited.has("POST /api/v1/tools/pdf/pdf-to-tiff/batch")).toBe(true);
+  });
+
+  it("resolves every templated rate-limited route", () => {
+    expect(unresolved).toEqual([]);
   });
 
   it("documents 429 on every operation that sets its own rate limit", () => {
@@ -100,7 +132,6 @@ describe("rate-limit responses in the API reference (#5475)", () => {
     const missing: string[] = [];
     const undocumented: string[] = [];
     for (const [id, file] of rateLimited) {
-      if (id in KNOWN_UNDOCUMENTED) continue;
       const [method, url] = splitId(id);
       const op = spec.paths[url]?.[method.toLowerCase() as (typeof METHODS)[number]];
       if (!op) {
@@ -121,7 +152,6 @@ describe("rate-limit responses in the API reference (#5475)", () => {
     for (const file of files) {
       const spec = readSpec(file);
       for (const [id] of rateLimited) {
-        if (id in KNOWN_UNDOCUMENTED) continue;
         const [method, url] = splitId(id);
         const op = spec.paths[url]?.[method.toLowerCase() as (typeof METHODS)[number]];
         if (!op?.responses?.["429"]) missing.push(`${file}: ${id}`);
