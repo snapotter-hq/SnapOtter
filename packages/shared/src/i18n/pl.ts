@@ -5562,7 +5562,8 @@ export const pl: TranslationKeys = {
     auditLog: {
       heading: "Dziennik audytu",
       allActionsFilter: "Wszystkie akcje",
-      emptyState: "Brak wpisów w dzienniku audytu.",
+      emptyState:
+        "Brak wpisów w dzienniku audytu. Wpisy pojawiają się tutaj, gdy użytkownicy logują się i zmieniają ustawienia.",
       loadFailed: "Nie udało się wczytać dziennika audytu.",
       tableHeaderTime: "Czas",
       tableHeaderUser: "Użytkownik",
@@ -5887,6 +5888,7 @@ export const pl: TranslationKeys = {
     templatesLabel: "Szablony",
     importButton: "Importuj",
     noSavedPipelines: "Brak zapisanych Pipeline",
+    browseTemplates: "Przeglądaj szablony",
     stepCount: "({count} krok)",
     stepCountPlural: "({count} kroków)",
     exportPipeline: "Eksportuj Pipeline",
@@ -5953,6 +5955,8 @@ export const pl: TranslationKeys = {
     fileCount: "{count} plików",
     fileCountSingular: "{count} plik",
     noFilesFound: "Nie znaleziono plików",
+    noMatchingFiles: "Brak pasujących plików",
+    clearSearch: "Wyczyść wyszukiwanie",
     loadFailed: "Nie udało się wczytać Twoich plików.",
     selectFilePrompt: "Wybierz plik, aby zobaczyć szczegóły",
     openFile: "Otwórz plik",

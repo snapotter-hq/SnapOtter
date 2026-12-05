@@ -5554,7 +5554,8 @@ export const es: TranslationKeys = {
     auditLog: {
       heading: "Registro de auditoría",
       allActionsFilter: "Todas las acciones",
-      emptyState: "No hay entradas en el registro de auditoría.",
+      emptyState:
+        "No hay entradas en el registro de auditoría. Las entradas aparecen aquí cuando las personas inician sesión y cambian la configuración.",
       loadFailed: "No se pudo cargar el registro de auditoría.",
       tableHeaderTime: "Hora",
       tableHeaderUser: "Usuario",
@@ -5882,6 +5883,7 @@ export const es: TranslationKeys = {
     templatesLabel: "Plantillas",
     importButton: "Importar",
     noSavedPipelines: "No hay Pipelines guardados",
+    browseTemplates: "Explorar plantillas",
     stepCount: "({count} paso)",
     stepCountPlural: "({count} pasos)",
     exportPipeline: "Exportar Pipeline",
@@ -5948,6 +5950,8 @@ export const es: TranslationKeys = {
     fileCount: "{count} archivos",
     fileCountSingular: "{count} archivo",
     noFilesFound: "No se encontraron archivos",
+    noMatchingFiles: "No hay archivos coincidentes",
+    clearSearch: "Limpiar búsqueda",
     loadFailed: "No se pudieron cargar tus archivos.",
     selectFilePrompt: "Selecciona un archivo para ver detalles",
     openFile: "Abrir archivo",

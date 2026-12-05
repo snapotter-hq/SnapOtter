@@ -5579,7 +5579,8 @@ export const fr: TranslationKeys = {
     auditLog: {
       heading: "Journal d'audit",
       allActionsFilter: "Toutes les actions",
-      emptyState: "Aucune entrée dans le journal d'audit.",
+      emptyState:
+        "Aucune entrée dans le journal d'audit. Les entrées apparaissent ici lorsque les utilisateurs se connectent et modifient les paramètres.",
       loadFailed: "Impossible de charger le journal d'audit.",
       tableHeaderTime: "Heure",
       tableHeaderUser: "Utilisateur",
@@ -5907,6 +5908,7 @@ export const fr: TranslationKeys = {
     templatesLabel: "Modèles",
     importButton: "Importer",
     noSavedPipelines: "Aucun Pipeline enregistré",
+    browseTemplates: "Parcourir les modèles",
     stepCount: "({count} étape)",
     stepCountPlural: "({count} étapes)",
     exportPipeline: "Exporter le Pipeline",
@@ -5973,6 +5975,8 @@ export const fr: TranslationKeys = {
     fileCount: "{count} fichiers",
     fileCountSingular: "{count} fichier",
     noFilesFound: "Aucun fichier trouvé",
+    noMatchingFiles: "Aucun fichier correspondant",
+    clearSearch: "Effacer la recherche",
     loadFailed: "Impossible de charger vos fichiers.",
     selectFilePrompt: "Sélectionnez un fichier pour voir les détails",
     openFile: "Ouvrir le fichier",

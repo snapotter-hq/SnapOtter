@@ -2967,6 +2967,8 @@ export function ApiKeysSection() {
 
 export function TeamsSection() {
   const { t } = useTranslation();
+  const { hasPermission } = useAuth();
+  const canManageTeams = hasPermission("teams:manage");
   const later = useTimeouts();
   const isMobile = useMobile();
   const [teams, setTeams] = useState<TeamEntry[]>([]);
@@ -3191,18 +3193,20 @@ export function TeamsSection() {
         </div>
       )}
 
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={() => setShowCreateForm(!showCreateForm)}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
-        >
-          <UsersRound className="h-4 w-4" />
-          {t.settings.teams.createButton}
-        </button>
-      </div>
+      {canManageTeams && (
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setShowCreateForm(!showCreateForm)}
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
+          >
+            <UsersRound className="h-4 w-4" />
+            {t.settings.teams.createButton}
+          </button>
+        </div>
+      )}
 
-      {showCreateForm && (
+      {canManageTeams && showCreateForm && (
         <form
           onSubmit={handleCreate}
           className="p-4 rounded-lg border border-border bg-muted/20 space-y-3"
@@ -3256,8 +3260,18 @@ export function TeamsSection() {
             }}
           />
         ) : teams.length === 0 ? (
-          <div className="px-4 py-8 text-center text-sm text-muted-foreground rounded-b-lg">
-            {t.settings.teams.emptyState}
+          <div className="flex flex-col items-center justify-center gap-3 px-4 py-8 text-center text-sm text-muted-foreground rounded-b-lg">
+            <p>{t.settings.teams.emptyState}</p>
+            {canManageTeams && (
+              <button
+                type="button"
+                onClick={() => setShowCreateForm(true)}
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
+              >
+                <UsersRound className="h-4 w-4" />
+                {t.settings.teams.createButton}
+              </button>
+            )}
           </div>
         ) : (
           teams.map((tm) => (
@@ -3856,9 +3870,19 @@ export function RolesSection() {
             }}
           />
         ) : roles.length === 0 ? (
-          <p className="text-sm text-muted-foreground text-center py-8">
-            {t.settings.roles.emptyState}
-          </p>
+          <div className="flex flex-col items-center justify-center gap-3 py-8 text-center">
+            <p className="text-sm text-muted-foreground">{t.settings.roles.emptyState}</p>
+            {canManageRoles && (
+              <button
+                type="button"
+                onClick={() => setShowCreateForm(true)}
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
+              >
+                <Plus className="h-4 w-4" />
+                {t.settings.roles.createButton}
+              </button>
+            )}
+          </div>
         ) : (
           roles.map((role) => (
             <div

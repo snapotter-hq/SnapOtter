@@ -5570,7 +5570,8 @@ export const nl: TranslationKeys = {
     auditLog: {
       heading: "Auditlog",
       allActionsFilter: "Alle acties",
-      emptyState: "Geen auditlog-vermeldingen.",
+      emptyState:
+        "Geen auditlogvermeldingen. Vermeldingen verschijnen hier wanneer mensen inloggen en instellingen wijzigen.",
       loadFailed: "Auditlog laden mislukt.",
       tableHeaderTime: "Tijd",
       tableHeaderUser: "Gebruiker",
@@ -5894,6 +5895,7 @@ export const nl: TranslationKeys = {
     templatesLabel: "Sjablonen",
     importButton: "Importeren",
     noSavedPipelines: "Geen opgeslagen pipelines",
+    browseTemplates: "Sjablonen bekijken",
     stepCount: "({count} stap)",
     stepCountPlural: "({count} stappen)",
     exportPipeline: "Pipeline exporteren",
@@ -5960,6 +5962,8 @@ export const nl: TranslationKeys = {
     fileCount: "{count} bestanden",
     fileCountSingular: "{count} bestand",
     noFilesFound: "Geen bestanden gevonden",
+    noMatchingFiles: "Geen overeenkomende bestanden",
+    clearSearch: "Zoekopdracht wissen",
     loadFailed: "Je bestanden laden mislukt.",
     selectFilePrompt: "Selecteer een bestand om details te bekijken",
     openFile: "Bestand openen",
