@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { waitForRevealsSettled } from "./helpers.js";
+import { waitForEntranceSettled } from "./helpers.js";
 
 // #4297: an unlayered `.section-dark span` rule beat Tailwind's layered utilities,
 // so spans styled with an explicit text colour rendered the muted band colour.
@@ -12,7 +12,7 @@ for (const path of ["/", "/enterprise"]) {
   test(`landing ${path} dark bands keep utility text colours on spans`, async ({ page }) => {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
-    await waitForRevealsSettled(page);
+    await waitForEntranceSettled(page);
     for (const { selector, rgb } of EXPECTED) {
       const colors = await page
         .locator(selector)
