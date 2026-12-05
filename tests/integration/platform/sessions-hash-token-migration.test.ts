@@ -8,10 +8,13 @@ import { randomUUID } from "node:crypto";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import pg from "pg";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { db, schema } from "../../../apps/api/src/db/index.js";
+import { runMigrations } from "../../../apps/api/src/db/migrate.js";
 import { hashSessionToken } from "../../../apps/api/src/lib/session-token.js";
 
 const MIGRATIONS = join(process.cwd(), "apps/api/drizzle");
@@ -119,5 +122,92 @@ describe("migration 0013: hash stored session tokens (#4579)", () => {
     await migrate(drizzle(pool), { migrationsFolder: MIGRATIONS });
 
     expect(await readSessionIds(pool)).toEqual([hashSessionToken(token), digest].sort());
+  });
+});
+
+/**
+ * A rollback to 2.3 after 0013 was recorded lets the old image write raw tokens
+ * again. 0013 will not run a second time, so the boot path has to repeat the
+ * same idempotent statement every start (#5425). These tests run the real
+ * runMigrations() against this fork's database, whose journal already records
+ * 0013, exactly like an upgrade from 2.3 on a volume that saw 2.4 before.
+ */
+describe("startup rehash of raw session ids (#5425)", () => {
+  let teamId: string;
+  let userId: string;
+
+  beforeAll(async () => {
+    const suffix = randomUUID();
+    teamId = `t-${suffix}`;
+    userId = `u-${suffix}`;
+    await db.insert(schema.teams).values({ id: teamId, name: `team-${suffix}` });
+    await db.insert(schema.users).values({ id: userId, username: `user-${suffix}`, team: teamId });
+  });
+
+  afterEach(async () => {
+    await db.delete(schema.sessions).where(eq(schema.sessions.userId, userId));
+  });
+
+  afterAll(async () => {
+    await db.delete(schema.users).where(eq(schema.users.id, userId));
+    await db.delete(schema.teams).where(eq(schema.teams.id, teamId));
+  });
+
+  async function insertSession(id: string): Promise<void> {
+    await db.insert(schema.sessions).values({
+      id,
+      userId,
+      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+    });
+  }
+
+  async function sessionIds(): Promise<string[]> {
+    const rows = await db
+      .select({ id: schema.sessions.id })
+      .from(schema.sessions)
+      .where(eq(schema.sessions.userId, userId))
+      .orderBy(schema.sessions.id);
+    return rows.map((row) => row.id);
+  }
+
+  it("rehashes a raw 36-character id written after 0013 was recorded", async () => {
+    const raw = randomUUID();
+    await insertSession(raw);
+
+    await runMigrations();
+
+    expect(await sessionIds()).toEqual([hashSessionToken(raw)]);
+  });
+
+  it("leaves an already-hashed id untouched", async () => {
+    const digest = hashSessionToken(randomUUID());
+    await insertSession(digest);
+
+    await runMigrations();
+
+    expect(await sessionIds()).toEqual([digest]);
+  });
+
+  it("rehashes only the raw rows in a mixed table", async () => {
+    const raw = randomUUID();
+    const digest = hashSessionToken(randomUUID());
+    await insertSession(raw);
+    await insertSession(digest);
+
+    await runMigrations();
+
+    expect(await sessionIds()).toEqual([hashSessionToken(raw), digest].sort());
+  });
+
+  it("is a no-op on a second startup", async () => {
+    const raw = randomUUID();
+    await insertSession(raw);
+
+    await runMigrations();
+    const afterFirstStart = await sessionIds();
+    await runMigrations();
+
+    expect(afterFirstStart).toEqual([hashSessionToken(raw)]);
+    expect(await sessionIds()).toEqual(afterFirstStart);
   });
 });
