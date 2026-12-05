@@ -1,8 +1,8 @@
 ---
 description: "Docker로 명령 한 줄에 SnapOtter를 설치하고, 로그인한 뒤 첫 번째 도구를 열어 봅니다. GPU 가속, 저사양 장비, Docker Compose, 소스 빌드도 다룹니다."
-i18n_source_hash: c3c096b45015
+i18n_source_hash: fe1b76b26968
 i18n_provenance: machine
-i18n_output_hash: f8fa7b258dec
+i18n_output_hash: 720d00dd9e5d
 i18n_hash_version: 2
 ---
 

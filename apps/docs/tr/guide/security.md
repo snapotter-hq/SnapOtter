@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter için güvenlik sıkılaştırma rehberi. Kapsayıcı güvenliği, ağ yalıtımı, Docker secrets, Kubernetes dağıtımı ve uyumluluk çıktıları."
-i18n_source_hash: 0336cde90b42
+i18n_source_hash: 713345eed317
 i18n_provenance: machine
-i18n_output_hash: 96bfea278a40
+i18n_output_hash: 07b687d18fad
 i18n_hash_version: 2
 ---
 

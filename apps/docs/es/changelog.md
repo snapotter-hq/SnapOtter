@@ -1,12 +1,167 @@
 ---
 description: "Notas de versión e historial de versiones de SnapOtter. Vea qué hay de nuevo, qué se ha mejorado y qué se ha corregido en cada versión."
-i18n_source_hash: 952098c65251
+i18n_source_hash: 7ca2b30b8d8b
 i18n_provenance: machine
-i18n_output_hash: 674f81cc1a04
+i18n_output_hash: 6a50569bf3df
 i18n_hash_version: 2
 ---
 
 # Registro de cambios {#changelog}
+
+## v2.4.0 {#v2-4-0}
+
+Actualice si más de una persona usa su instancia. 2.4.0 cierra un aviso de alta gravedad: los resultados de lotes, pipelines y de PDF a imagen podían ser descargados por cualquiera que tuviera el id del trabajo.
+
+La mayoría de las herramientas nuevas surgieron de sus comentarios: Optimize SVG, PDF to Markdown, Convert Font, Convert Subtitles, cambiar el tamaño de páginas PDF para etiquetas de envío de 4x6, unir archivos de texto, Base64, Convert Case y calculadoras de relación de aspecto y proporción. La conversión a AVIF ahora conserva la animación, y hay una nueva de vídeo a AVIF. Crop PDF puede recortar una página a una región.
+
+Los hosts con GPU son más rápidos. Las instalaciones nativas y en LXC que solo tenían cuDNN desde pip ejecutaban modelos ONNX en la CPU sin avisar, y eso está corregido. Las GPU NVIDIA en WSL2 se detectan. El sidecar de IA ahora arranca en el primer uso y se cierra cuando está inactivo, lo que devuelve unos 2 GB de RAM en un servidor tranquilo.
+
+Las instalaciones nuevas ya no fuerzan reglas de complejidad de contraseñas. Las existentes conservan las suyas.
+
+> [!IMPORTANT]
+> GHSA-jh4x-x7c5-v6vh afecta a 2.3.0 y anteriores. Si otras personas usan su instancia, o es accesible desde fuera de su red, actualice.
+
+### Seguridad {#v2-4-0-security}
+
+- **Los resultados de lotes, pipelines y de PDF a imagen se podían descargar con un id de trabajo elegido por el cliente (GHSA-jh4x-x7c5-v6vh, alta).** Estas rutas usaban el `clientJobId` que enviaba el navegador como clave de almacenamiento, y la ruta de descarga no requiere inicio de sesión, así que cualquiera que adivinara u obtuviera el id de lote de otro usuario podía recuperar sus resultados. Ahora el servidor elige el id, y la ruta de descarga rechaza los archivos de carga interna. Afecta a: 2.3.0 y anteriores. (#4476)
+- **Los tokens de sesión se almacenan como hash SHA-256.** La tabla de sesiones antes guardaba el token en claro, así que cualquiera que pudiera leer la base de datos, un volcado o una instantánea de volumen podía reutilizar todas las sesiones activas. Las sesiones existentes se vuelven a hashear durante la actualización, así que nadie queda desconectado. (#4986)
+- **Los parámetros de las consultas a la base de datos ya no llegan a Sentry (corrección de privacidad).** En 2.3.0, una consulta fallida podía incluir sus parámetros en el título del informe de error, incluidos ids de sesión, que funcionan como credenciales bearer. Los informes ahora solo conservan el texto SQL, y una conexión perdida se notifica como caída, no como error. (#4676)
+- **Las solicitudes se autentican antes de leer sus cuerpos.** Las solicitudes anónimas se rechazan antes de analizarlas, los cuerpos de inicio de sesión y MFA se limitan a 16 KiB, y los de SCIM y cancelación de trabajos tienen sus propios límites pequeños. (#4633, #4562, #4650, #4635)
+- **Correcciones menores**: se aplica la puerta de webhooks empresariales, y la ruta de estado de exportación GDPR rechaza al usuario anónimo. (#4459, #5398)
+- **Dependencias parcheadas**: la imagen ejecuta Node 22.23.4 por CVE-2026-111497 (#4464), y los paquetes de OpenTelemetry en el venv de IA pasan a 1.45.2 por CVE-2026-126360 (#4654). Se actualizaron tar, ws y minimatch a versiones parcheadas. (#5413)
+
+### Nuevas funciones {#v2-4-0-new-features}
+
+- **Optimize SVG**: minimiza SVG con svgo y lo mantiene como SVG. Compress y Optimize for Web rasterizan el SVG, así que antes no había forma de hacerlo. (#5076, #5299)
+- **PDF to Markdown**, para quien traslade documentos a una wiki, un sitio estático o un pipeline de LLM. (#5075)
+- **Convert Font** entre TTF, OTF, WOFF y WOFF2, con preajustes de un clic como OTF a TTF y TTF a WOFF2. (#5079, #5175)
+- **Convert Subtitles** entre SRT, WebVTT y ASS, además de preajustes de SRT a VTT y una elección de formato de salida en Extract Subtitles. (#5073, #5171)
+- **Cambiar el tamaño de páginas PDF**: ajusta cada página a un tamaño objetivo, pensado para convertir una etiqueta de envío Letter o A4 en una etiqueta térmica de 4x6. (#5078)
+- **Crop PDF a una región o a márgenes por lado**, para recortar una página a la etiqueta de una esquina. (#5144, #5307)
+- **Unir archivos de texto**: combina archivos de texto, Markdown, CSV y registros en el orden que indique. (#5070)
+- **Utilidades de texto**: codificar y decodificar Base64, Convert Case, una calculadora de relación de aspecto y una de proporción (regla de tres). (#4996, #5025, #5068, #5067)
+- **AVIF animado**: convertir un GIF o WebP a AVIF conserva cada fotograma, y la conversión de vídeo a AVIF es nueva. (#5033)
+- **Imágenes a GIF o WebP animado**: Images to Video ahora puede crear una animación en vez de solo un MP4. (#5062)
+- **Cada combinación de formatos de audio tiene su propio conversor**, así que búsquedas como «opus to mp3» o «mp3 to ogg» encuentran una herramienta. (#5066)
+- **Text Overlay ajusta los pies de foto largos**, permite una posición personalizada y deja arrastrar el cuadro de texto sobre la vista previa. (#5044, #5285, #5333)
+- **Trim Video y Trim Audio aceptan códigos de tiempo** como `1:30` o `1:02:03.5`, y tienen un modo que recorta por ambos extremos a la vez. (#4977)
+- **Eliminar todos los metadatos de un PDF**: campos Info, XMP en páginas e imágenes y, de forma opcional, archivos adjuntos incrustados. (#4998, #5224, #5318)
+- **El modo de recorte de Smart Crop tiene un control de margen.** (#4971)
+- **Una cuadrícula de nivel al enderezar** en la herramienta Rotate. (#4962)
+- **Se aceptan fotos Sony `.hif`** como HEIF. (#5023)
+- **Cancelar la instalación de un paquete de IA**, en cola o en ejecución, y también la de Accurate OCR. Tras una instalación, SnapOtter le indica las herramientas que desbloqueó. (#4990, #5238, #5050)
+- **Las fotos grandes en el escalado por CPU se reducen para ajustarse** en vez de rechazarse, y la herramienta avisa antes de la ejecución. (#5041, #5140)
+- **pdf-to-text ofrece OCR después** cuando algunas páginas no tenían texto legible. (#5169)
+- **Un bloque de primeros pasos en la página de inicio** para instalaciones nuevas, y la pantalla de inicio de sesión del primer arranque muestra el acceso predeterminado `admin` / `admin`. (#4976, #4852)
+- **API de estado de trabajos**: `GET /api/v1/jobs/:jobId` devuelve estado, progreso, resultado y error. Cada error JSON ahora lleva un `code` estable y un `requestId`, y cada respuesta 202 tiene una cabecera `Location`. La referencia de la API está traducida a los 21 idiomas. (#4398, #4390)
+- **Puertos y contraseñas de la base de datos integrada**: la imagen todo en uno puede mover sus puertos de Postgres y Redis y generar contraseñas por instalación, para configuraciones con `--network host`. (#4581)
+- **`HOST`** define la dirección en la que escucha la API, para que una instalación nativa pueda enlazar `127.0.0.1`. (#4574)
+
+### Mejoras {#v2-4-0-improvements}
+
+- **Las herramientas ONNX usan la GPU en instalaciones nativas y LXC.** Cuando cuDNN solo venía de paquetes pip, onnxruntime volvía a la CPU sin avisar, así que la eliminación de fondos y las demás herramientas ONNX iban lentas y recargaban su modelo en cada solicitud. Una llamada de eliminación de fondos en una RTX 4070 pasó de 14,8 s a 0,9 s. Si una GPU pequeña ahora se queda sin memoria a mitad de un trabajo, configure `SNAPOTTER_GPU=0` para mantener las herramientas de IA en la CPU. (#5375, #4924, #5377, #5378, #5388)
+- **Se detectan las GPU NVIDIA en WSL2**, igual que los contenedores a los que se asigna solo una GPU distinta de la primera. Por eso, la proporción de instancias que informan de una GPU en nuestras analíticas anónimas sube con esta versión. Es una corrección de medición, no crecimiento. (#4572, #4449)
+- **Las herramientas de IA dejan de retener memoria cuando están inactivas.** El sidecar de Python y el entorno de Accurate OCR ocupaban unos 2 GB desde el arranque. Ahora arrancan en la primera solicitud de IA y salen tras 10 minutos inactivos (`AI_SIDECAR_IDLE_TIMEOUT`). (#4802, #4814)
+- **Las herramientas de rostro funcionan en CPU x86-64 sin AVX.** MediaPipe está fijado a una versión que no necesita AVX, y los paquetes se reconstruyeron. SnapOtter ahora también puede rechazar un paquete por adelantado cuando una CPU no puede ejecutarlo, en vez de tras una descarga de varios GB. (#4772, #4722, #4680)
+- **Erase Object de alta calidad deja de inventar objetos.** Primero rellena la zona enmascarada con su entorno y luego la refina a fuerza 0,95, así que el agua clara ya no hace crecer una moto acuática. Sus ajustes `SD15_INPAINT_*` ahora llegan de verdad al modelo. (#5374, #5000, #5388)
+- **Los rellenos de Erase Object son más nítidos** y se funden con la unión. (#4905, #5016, #4643)
+- **Eliminación de fondos en GPU**: Ultra baja a General en vez de fallar cuando se queda sin memoria, y el matting HR ya no desborda la VRAM de una GPU pequeña. (#4761, #4754)
+- **Transcribe Audio y Auto Subtitles reintentan en la CPU cuando la GPU se queda sin memoria**, por ejemplo en una tarjeta compartida con otra aplicación, en vez de fallar el trabajo. (#5421)
+- **Las descargas de modelos respetan `HF_ENDPOINT`**, para hosts que necesitan un espejo de Hugging Face. (#4967, #5243)
+- **Las conversiones de Office conservan su diseño**: la imagen incluye Carlito y Caladea, sustitutos métricamente compatibles con Calibri y Cambria, y asigna Aptos a Carlito. (#4880, #4927)
+- **Resize usa Fit inside por defecto**, así que una anchura y altura fuera de proporción crean barras en vez de recortar los bordes. Fit inside rellena con transparencia en los formatos que lo admiten. Los preajustes siguen recortando. (#4866, #4868)
+- **La mejora automática de imágenes ha mejorado**: aplica su exposición y contraste, ilumina sujetos a contraluz, corrige dominantes de color en ambas direcciones y deja intactas las fotos grises neutras. (#4873, #4992, #5130, #5251)
+- **Los TIFF de varias páginas conservan todas sus páginas** al cambiar el tamaño, dividir, girar, aplicar OCR, recortar de forma inteligente y con las demás herramientas de salida TIFF. (#4851, #4865, #4883, #4931, #5105, #5108)
+- **El audio conserva su profundidad de bits**: la salida WAV y las herramientas de filtros de audio mantienen las fuentes de 24 bits a 24 bits. (#5147, #5173)
+- **La entrada SVG se renderiza al tamaño solicitado**, incluidos SVG en pt, porcentaje y solo viewBox, y el renderizado SVG se ejecuta en un proceso aparte con límite de tiempo. (#4949, #5086, #5212, #5286, #5349, #5350)
+- **Eliminar un solo archivo de una herramienta de varios archivos** y reordenar páginas de Imagen a PDF. Descargar varios archivos de la biblioteca ahora da un solo ZIP; Safari antes solo guardaba el último. (#4876, #4891)
+- **Ajustes > Herramientas oculta los preajustes cuya herramienta base está desactivada**, y las herramientas desactivadas siguen desactivadas para sus preajustes. (#4630, #4638, #4465)
+- **El estado del administrador informa de trabajos retrasados y subidas aún en curso**, y las instancias inactivas dejan de despertarse cada uno o dos segundos por trabajos que no hacen nada. (#4797, #4803)
+- **Los errores dicen qué pasó** con motores ausentes, decodificadores caídos, límites de memoria, fuentes PDF ilegibles, demasiados píxeles y renderizados demasiado grandes. Los errores de entrada de las herramientas llevan un código que la interfaz traduce. (#4725, #4697, #4735, #4728, #4893, #4898, #5152)
+- **La página de inicio de sesión pasa del nombre de usuario a la contraseña**, y las contraseñas generadas son más fáciles de usar y conservar. (#5389, #5088)
+
+### Correcciones {#v2-4-0-bug-fixes}
+
+- **Stabilize Video se caía o escribía fotogramas corruptos**, casi siempre con entrada WebM, por un error de búfer en libvidstab. Los fotogramas ahora se copian antes de llegar a él. (#4717, #4371)
+- **Algunos archivos de audio no se transcribían** por un error del decodificador. Las subidas ahora se convierten primero a WAV de 16 kHz. Cuando no hay voz ni texto que encontrar, Transcribe Audio, Auto Subtitles y OCR lo dicen en vez de devolver un archivo vacío. (#5106, #5132)
+- **Auto Subtitles fallaba como error de servidor en un vídeo sin pista de audio.** Ahora responde 400 y dice que el vídeo no tiene audio. (#5422)
+- **Accurate PDF OCR agotaba el tiempo en documentos largos.** Su plazo ahora escala con el número de páginas. (#4674, #4730)
+- **Los SVG transparentes se convertían en JPEG totalmente negros.** (#4844)
+- **Los archivos TGA se decodificaban del revés**, y las vistas previas rotadas por EXIF salían de lado. (#4862, #5163)
+- **Compress Video ampliaba las fuentes pequeñas** a la resolución objetivo. (#4520)
+- **El modo rápido de Trim Video devolvía clips más largos que el rango pedido**, y las ventanas de menos de 0,1 s ahora se rechazan con un mensaje claro. (#5032, #5229)
+- **Las marcas de agua más altas que la imagen base fallaban.** (#4858, #5021)
+- **csv-excel podía agotar la memoria** con un CSV o XLSX grande. Ahora ambas direcciones usan streaming. (#4848, #4860, #4897)
+- **json-xml escribía XML inválido** para arrays de nivel superior y claves que no son nombres XML válidos, y el XML mal formado se convertía en salida parcial. (#4864, #4993, #4928)
+- **La eliminación de ojos rojos y de ruido ignoraban el formato de salida.** (#4933, #4881, #4845)
+- **Collage descartaba imágenes extra en silencio.** Ahora rechaza si hay muy pocas y avisa de las sobrantes. (#4918)
+- **Bulk Rename aceptaba archivos que no eran imágenes.** (#4925)
+- **Los PDF escaneados en pdf-to-word** producían documentos vacíos. Ahora se rechazan con una oferta de OCR, y los PDF con fuentes ilegibles ya no se confunden con escaneos. (#4875, #5151, #5002)
+- **Los lotes de más de 2 GiB no podían leer sus entradas.** (#4682)
+- **Las herramientas PDF no funcionaban en navegadores antiguos.** (#4686)
+- **Los pipelines aceptaban pasos que no podían leer la salida del paso anterior**, y el progreso saltaba de 0 a 100. (#4958, #4944, #4544)
+- **Los atajos del editor no hacían nada en escritorio remoto** ni en otras herramientas que envían teclas sin un código de tecla físico. (#4915)
+- **El generador de códigos de barras fallaba con la autenticación activada.** (#5116)
+- **Los archivos de subtítulos UTF-16 se rechazaban** como inválidos. (#5091)
+- **Una variable numérica vacía como `PORT=` significaba 0**, lo que fijaba un puerto aleatorio o levantaba un límite. Vacío ahora significa sin definir. (#4588)
+- **`LOGIN_ATTEMPT_LIMIT=0` y `API_KEYS_RATE_LIMIT_PER_MIN=0` bloqueaban todas las solicitudes**, y `LIBREOFFICE_TIMEOUT_S=0` significaba 120 segundos. Las tres ahora tratan 0 como sin límite. (#5226)
+- **La imagen rechazaba subidas cuando el espacio de trabajo superaba los 10 GB.** La imagen publicada ahora se distribuye sin límite de espacio de trabajo, como sus otros límites. (#4867)
+- **Los mensajes de tiempo de espera de herramientas no de IA hablaban de GPU y descargas de modelos.** (#4538)
+- **La comprobación de salud de Docker ignoraba `PORT`**, así que un contenedor en otro puerto se marcaba como no saludable. (#4533)
+- **Postgres por un socket Unix** nunca pasaba de la espera de arranque. (#4973, #5198)
+- **Las herramientas de rostro fallaban en un sistema de archivos raíz de solo lectura.** (#4711)
+- **Eliminar un rol movía a sus miembros al rol de usuario sin decirlo.** La respuesta y el registro de auditoría ahora indican quién se movió. (#5005)
+
+### Notas de actualización {#v2-4-0-upgrade-notes}
+
+Las migraciones se ejecutan solas al arrancar. Hay dos nuevas:
+
+- **0013 vuelve a hashear los tokens de sesión** en el sitio, así que nadie queda desconectado. Si después vuelve a 2.3.0, todos tendrán que iniciar sesión de nuevo.
+- **0014 conserva sus reglas de contraseñas.** Las instalaciones nuevas aceptan cualquier contraseña no vacía hasta que un administrador active las reglas en Ajustes > Seguridad. Una instalación que ya tiene usuarios conserva los valores predeterminados antiguos (8 caracteres, mayúscula, minúscula, dígito), y las reglas guardadas por un administrador no se tocan. (#5089)
+
+Otros cambios:
+
+- **Las analíticas de uso anónimas siguen activadas por defecto**, sin aviso en el primer arranque. Un administrador puede desactivarlas para toda la instancia en Ajustes > Sistema > Privacidad, y eso detiene todo lo que se envía a PostHog y Sentry. Mientras están activas, SnapOtter envía qué herramientas y pipelines se ejecutan, cuánto tardan, si tienen éxito, códigos de error y recuentos de archivos, además del id anónimo de la instancia, la versión, la arquitectura de CPU, el sistema operativo, el tipo de instalación y si tiene GPU. Nunca envía sus archivos, sus nombres o rutas, su contenido, texto de OCR o extraído, metadatos de imágenes ni la identidad de la cuenta. Para iniciar una instancia nueva con las analíticas desactivadas, configure `SNAPOTTER_ANALYTICS_DEFAULT=off` antes de su primer arranque. Si el servidor no puede leer el ajuste al arrancar, ahora trata las analíticas como desactivadas. Los detalles están en la [guía de telemetría](https://docs.snapotter.com/guide/telemetry). (#5386, #4574)
+- **`HOST` debe ser una dirección IP.** tcsh define `HOST` con el nombre de la máquina, así que una instalación nativa iniciada desde tcsh se detiene al arrancar con un mensaje. Elimine la variable o defínala como `0.0.0.0` o `127.0.0.1`.
+- **`PUID` y `PGID` detienen el contenedor si no se pueden aplicar**, por ejemplo en un sistema raíz de solo lectura, en vez de entregar `/data` en silencio al uid 999. (#4894)
+- **Más rutas de herramientas pasan por la cola de trabajos.** html-to-image, el paso de generación de fotos de pasaporte y vectorize siguen respondiendo 200 cuando terminan dentro de la ventana síncrona, y 202 con un id de trabajo cuando no. Content-aware resize ahora siempre responde 202. Su fotograma final de progreso lleva los mismos campos que el antiguo cuerpo 200, y una entrada que no puede aceptar (más de 25 MP o más de 2x de ampliación) falla en el flujo con un 400 en vez de un 422. Los scripts que solo gestionan 200 deberían seguir el trabajo. Las páginas de [content-aware resize](https://docs.snapotter.com/tools/image/content-aware-resize), [vectorize](https://docs.snapotter.com/tools/image/vectorize), [foto de pasaporte](https://docs.snapotter.com/tools/image/passport-photo) y [HTML to image](https://docs.snapotter.com/tools/image/html-to-image) muestran las respuestas. (#5035, #5118, #5019, #5060)
+- **Las rutas de API `compress-image-to-{20,50,100,200,500}kb` están obsoletas.** Siguen funcionando. Use `compress` con `{"mode":"targetSize","targetSizeKb":N}`. (#4475)
+- **Nuevas variables opcionales**: `HOST`, `SNAPOTTER_ANALYTICS_DEFAULT`, `AI_SIDECAR_IDLE_TIMEOUT` (600, `0` mantiene el sidecar en marcha), `EMBEDDED_PG_PORT`, `EMBEDDED_REDIS_PORT`, `EMBEDDED_DB_PASSWORDS`, `MAX_SETTINGS_PAYLOAD_KB` (64), `MAX_SUBTITLE_SIZE_MB` (1) y `MAX_METADATA_TAG_LENGTH` (10000). `SNAPOTTER_GPU` y los ajustes `SD15_INPAINT_*` ahora están documentados en la [guía de configuración](https://docs.snapotter.com/guide/configuration).
+
+### Agradecimientos {#v2-4-0-acknowledgements}
+
+La mayoría de las herramientas nuevas de esta versión empezaron como una petición de alguien que usa SnapOtter.
+
+Código y contribuciones:
+
+- **@theeaashish** ❤️: Hizo que los atajos del editor funcionen en escritorio remoto y otras herramientas que envían teclas sin un código de tecla físico, e hizo que Resize rellene con transparencia en los formatos que lo admiten. (#4915, #4868, #5289)
+- **@mayuriphad** ❤️: Hizo que las herramientas de subtítulos acepten archivos UTF-16, y dio a json-xml un 400 claro para un valor `#text` no escalar. (#5091, #5090)
+- **@SuranaSanyam** ❤️: Reescribió el mensaje de comentarios offline en los 21 idiomas para que ya no dependa del ajuste de analíticas, y reforzó el arnés de pruebas sin autenticación. (#4584, #4780, #4455, #4278)
+- **@RClaudiuM** ❤️: Hizo que las variables numéricas vacías como `PORT=` vuelvan a sus valores predeterminados en vez de convertirse en 0. (#4588, #4499)
+- **@CloudCorpRecords** ❤️: Evitó que los tiempos de espera de trabajos no de IA hablen de GPU y descargas de modelos, y nombró el ajuste que aplica. (#4538)
+- **@dltsum** ❤️: Hizo que las rutas SCIM y de cancelación de trabajos comprueben la autenticación antes de leer el cuerpo de la solicitud. (#4635)
+- **@hetbhalani** ❤️: Corrigió que el generador de códigos de barras perdiera su cabecera de autenticación. (#5116)
+- **@OpenLucasKaka** ❤️: Volvió a alinear las 20 guías de telemetría traducidas con la página en inglés. (#4636)
+- **zgy** ❤️: Hizo que la comprobación de salud de Docker y los ejemplos de Compose sigan `PORT`. (#4533)
+- **@mvanhorn** ❤️: Renombró el script e2e de imágenes externas para que no se confunda con la vía de pruebas de Docker. (#4281)
+- **@albanobattistella** ❤️: Correcciones de la traducción al italiano. (#5250)
+
+Informes de errores:
+
+- **@mahfuz-rahman007** ❤️: Señaló que la imagen incluía Node 22.23.1, afectado por CVE-2026-111497, lo que llevó a la actualización a Node 22.23.4. (#4254, #4464)
+
+Peticiones de funciones y comentarios:
+
+- **@gravelfreeman** ❤️: Pidió la calculadora de relación de aspecto, Convert Case, la calculadora de proporciones y Base64, para dejar de pegar texto en sitios de terceros. Las cuatro llegaron. (#762, #763, #764, #880)
+- **@pxlnic** ❤️: Pidió que Text Overlay ajustara textos largos y dejara mover el cuadro libremente, lo que se convirtió en el ajuste de pies de foto y el cuadro de texto arrastrable. (#749, #5044, #5285)
+- **@Morethanevil** ❤️: Pidió conexiones por socket Unix a Postgres, que ahora funcionan a través de la espera de arranque. (#460, #4973)
+- **@OpenLucasKaka** ❤️: Detectó que el guardián de secretos del repositorio marcaba referencias de entorno que terminan en coma o punto y coma. La corrección llegó mediante un PR de mantenimiento. (#4591, #4596)
+
+Gracias también a todos los que pidieron cosas mediante los comentarios de la aplicación y cuyos nombres no tenemos: PDF to Markdown (#1096), los conversores de audio (#1099), unir archivos de texto (#1101), códigos de tiempo en Trim Video (#728), la cuadrícula de enderezado (#732), compatibilidad con Sony `.hif` (#4825), imágenes a GIF (#4826), AVIF animado (#4827), Convert Subtitles (#4828), Optimize SVG (#4829), Convert Font (#4830), etiquetas de envío de 4x6 (#4831) y eliminar metadatos de PDF (#4837).
+
+[Diferencia completa en GitHub](https://github.com/snapotter-hq/SnapOtter/compare/v2.3.0...v2.4.0)
+
+---
 
 ## v2.3.0 {#v2-3-0}
 

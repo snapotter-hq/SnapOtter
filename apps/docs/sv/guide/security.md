@@ -1,8 +1,8 @@
 ---
 description: "Säkerhetshärdningsguide för SnapOtter. Containersäkerhet, nätverksisolering, Docker-hemligheter, Kubernetes-driftsättning och efterlevnadsartefakter."
-i18n_source_hash: 0336cde90b42
+i18n_source_hash: 713345eed317
 i18n_provenance: machine
-i18n_output_hash: c965b9db42b7
+i18n_output_hash: 52049a6ada83
 i18n_hash_version: 2
 ---
 

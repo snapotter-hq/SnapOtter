@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 安全加固指南。容器安全、网络隔离、Docker 密钥、Kubernetes 部署以及合规产物。"
-i18n_source_hash: 0336cde90b42
+i18n_source_hash: 713345eed317
 i18n_provenance: machine
-i18n_output_hash: 7cf42ecf4ce4
+i18n_output_hash: 270f33d84cf8
 i18n_hash_version: 2
 ---
 

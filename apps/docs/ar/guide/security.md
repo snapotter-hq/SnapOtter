@@ -1,8 +1,8 @@
 ---
 description: "دليل تحصين الأمان لـ SnapOtter. أمان الحاويات، وعزل الشبكة، وأسرار Docker، والنشر على Kubernetes، وأدلة الامتثال."
-i18n_source_hash: 0336cde90b42
+i18n_source_hash: 713345eed317
 i18n_provenance: machine
-i18n_output_hash: 45a7ab071d4c
+i18n_output_hash: a8daf7092cd1
 i18n_hash_version: 2
 ---
 

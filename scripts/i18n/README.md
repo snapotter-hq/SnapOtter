@@ -111,12 +111,12 @@ guarantee, and it imports the same `adapters/registry.mjs` the CLI does.
 Run it before committing regenerated translations. `--surface=<key>` (or a comma
 list) checks only those surfaces, and an unknown key exits 2 instead of passing.
 
-CI runs `pnpm i18n:check --surface=api` as the required `API translations` job
-in `ci.yml`, on PRs that touch `apps/api/src/openapi*.yaml` or `scripts/i18n/`
-or the locale list. On other PRs the job skips at job level, which reports
-"skipped" and satisfies the required check (a workflow-level path filter would
-not; see the header of `.github/workflows/ci.yml`). Landing and docs still
-report problems on main, so they aren't gated. The job is a required context in
+CI runs `pnpm i18n:check --surface=api,docs` as the required `API translations`
+job in `ci.yml`, on PRs that touch `apps/api/src/openapi*.yaml`, `apps/docs/`,
+`scripts/i18n/` or the locale list. On other PRs the job skips at job level,
+which reports "skipped" and satisfies the required check (a workflow-level path
+filter would not; see the header of `.github/workflows/ci.yml`). Landing still
+reports problems on main, so it isn't gated. The job is a required context in
 the `main` ruleset, so renaming it needs the ruleset updated first.
 
 ## Deliberately no translation CI job

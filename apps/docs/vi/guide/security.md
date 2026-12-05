@@ -1,8 +1,8 @@
 ---
 description: "Hướng dẫn tăng cường bảo mật cho SnapOtter. Bảo mật container, cô lập mạng, Docker secrets, triển khai Kubernetes và các tài liệu tuân thủ."
-i18n_source_hash: 0336cde90b42
+i18n_source_hash: 713345eed317
 i18n_provenance: machine
-i18n_output_hash: d6c0bb3c2791
+i18n_output_hash: 3bd8eb31d2d5
 i18n_hash_version: 2
 ---
 

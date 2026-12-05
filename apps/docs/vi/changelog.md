@@ -1,12 +1,167 @@
 ---
 description: "Ghi chú phát hành và lịch sử phiên bản của SnapOtter. Xem những gì mới, được cải thiện và được sửa trong từng bản phát hành."
-i18n_source_hash: 952098c65251
+i18n_source_hash: 7ca2b30b8d8b
 i18n_provenance: machine
-i18n_output_hash: b066c244efc7
+i18n_output_hash: 45d3b35a30ea
 i18n_hash_version: 2
 ---
 
 # Nhật ký thay đổi {#changelog}
+
+## v2.4.0 {#v2-4-0}
+
+Hãy nâng cấp nếu có nhiều hơn một người dùng phiên bản của bạn. 2.4.0 đóng một thông báo bảo mật mức cao: kết quả của hàng loạt, pipeline và PDF sang ảnh có thể bị bất kỳ ai biết id công việc tải xuống.
+
+Phần lớn công cụ mới đến từ phản hồi của các bạn: Optimize SVG, PDF to Markdown, Convert Font, Convert Subtitles, đổi kích thước trang PDF cho nhãn vận chuyển 4x6, gộp tệp văn bản, Base64, Convert Case, cùng máy tính tỷ lệ khung hình và tỷ lệ. Chuyển sang AVIF giờ giữ lại hoạt ảnh, và có tính năng mới chuyển video sang AVIF. Crop PDF có thể cắt một trang về một vùng.
+
+Các máy chủ GPU nhanh hơn. Các bản cài đặt native và LXC chỉ có cuDNN từ pip đã âm thầm chạy mô hình ONNX trên CPU, và điều đó đã được sửa. GPU NVIDIA dưới WSL2 được phát hiện. Sidecar AI giờ khởi động ở lần dùng đầu tiên và thoát khi rảnh, trả lại khoảng 2 GB RAM trên một máy chủ yên tĩnh.
+
+Các bản cài đặt mới không còn ép buộc quy tắc độ phức tạp mật khẩu. Các bản cài đặt hiện có giữ nguyên quy tắc của mình.
+
+> [!IMPORTANT]
+> GHSA-jh4x-x7c5-v6vh ảnh hưởng đến 2.3.0 và các phiên bản trước. Nếu người khác dùng phiên bản của bạn, hoặc nó truy cập được từ ngoài mạng của bạn, hãy nâng cấp.
+
+### Bảo mật {#v2-4-0-security}
+
+- **Kết quả của hàng loạt, pipeline và PDF sang ảnh có thể tải xuống dưới một id công việc do máy khách chọn (GHSA-jh4x-x7c5-v6vh, cao).** Các tuyến này dùng `clientJobId` do trình duyệt gửi làm khóa lưu trữ, và tuyến tải xuống không cần đăng nhập, nên bất kỳ ai đoán hoặc lấy được id hàng loạt của người dùng khác đều có thể lấy kết quả của người đó. Máy chủ giờ tự chọn id, và tuyến tải xuống từ chối các tệp tải trọng nội bộ. Bị ảnh hưởng: 2.3.0 và trước đó. (#4476)
+- **Mã phiên được lưu dưới dạng hash SHA-256.** Bảng phiên trước đây lưu mã thô, nên bất kỳ ai đọc được cơ sở dữ liệu, một bản kết xuất hoặc ảnh chụp nhanh ổ đĩa đều có thể dùng lại mọi phiên đang hoạt động. Các phiên hiện có được băm lại trong quá trình nâng cấp, nên không ai bị đăng xuất. (#4986)
+- **Tham số truy vấn cơ sở dữ liệu không còn đến Sentry (sửa lỗi quyền riêng tư).** Trên 2.3.0, một truy vấn thất bại có thể đưa tham số của nó vào tiêu đề báo cáo sự cố, kể cả id phiên, vốn hoạt động như thông tin xác thực bearer. Báo cáo sự cố giờ chỉ giữ văn bản SQL, và mất kết nối cơ sở dữ liệu được báo là sự cố ngừng dịch vụ, không phải lỗi. (#4676)
+- **Yêu cầu được xác thực trước khi đọc phần thân.** Yêu cầu ẩn danh bị từ chối trước khi phân tích, phần thân đăng nhập và MFA giới hạn 16 KiB, còn phần thân SCIM và hủy công việc có giới hạn nhỏ riêng. (#4633, #4562, #4650, #4635)
+- **Sửa lỗi nhỏ**: cổng webhook doanh nghiệp được thực thi, và tuyến trạng thái xuất GDPR từ chối người dùng ẩn danh. (#4459, #5398)
+- **Phụ thuộc đã vá**: ảnh chạy Node 22.23.4 cho CVE-2026-111497 (#4464), và các gói OpenTelemetry trong venv AI chuyển sang 1.45.2 cho CVE-2026-126360 (#4654). tar, ws và minimatch được cập nhật lên phiên bản đã vá. (#5413)
+
+### Tính năng mới {#v2-4-0-new-features}
+
+- **Optimize SVG**: thu nhỏ SVG bằng svgo và giữ nguyên định dạng SVG. Compress và Optimize for Web raster hóa SVG, nên trước đây không có cách nào làm việc này. (#5076, #5299)
+- **PDF to Markdown**, cho những ai chuyển tài liệu sang wiki, trang tĩnh hoặc pipeline LLM. (#5075)
+- **Convert Font** giữa TTF, OTF, WOFF và WOFF2, với các cài đặt sẵn một cú nhấp như OTF sang TTF và TTF sang WOFF2. (#5079, #5175)
+- **Convert Subtitles** giữa SRT, WebVTT và ASS, cùng các cài đặt sẵn SRT sang VTT và lựa chọn định dạng đầu ra trong Extract Subtitles. (#5073, #5171)
+- **Đổi kích thước trang PDF**: vừa mọi trang vào một kích thước đích, được làm để biến nhãn vận chuyển Letter hoặc A4 thành nhãn nhiệt 4x6. (#5078)
+- **Crop PDF về một vùng hoặc lề theo từng cạnh**, để bạn có thể cắt một trang về nhãn ở một góc. (#5144, #5307)
+- **Gộp tệp văn bản**: nối tệp văn bản, Markdown, CSV và nhật ký theo thứ tự bạn đặt. (#5070)
+- **Tiện ích văn bản**: mã hóa và giải mã Base64, Convert Case, máy tính tỷ lệ khung hình và máy tính tỷ lệ (quy tắc ba). (#4996, #5025, #5068, #5067)
+- **AVIF động**: chuyển GIF hoặc WebP sang AVIF giữ mọi khung hình, và chuyển video sang AVIF là tính năng mới. (#5033)
+- **Ảnh sang GIF hoặc WebP động**: Images to Video giờ có thể tạo hoạt ảnh thay vì chỉ MP4. (#5062)
+- **Mỗi cặp định dạng âm thanh có bộ chuyển đổi riêng**, nên các tìm kiếm như "opus to mp3" hoặc "mp3 to ogg" đều tìm thấy công cụ. (#5066)
+- **Text Overlay ngắt dòng chú thích dài**, nhận vị trí tùy chỉnh và cho phép kéo hộp văn bản trên bản xem trước. (#5044, #5285, #5333)
+- **Trim Video và Trim Audio nhận mã thời gian** như `1:30` hoặc `1:02:03.5`, và có chế độ cắt từ cả hai đầu cùng lúc. (#4977)
+- **Xóa toàn bộ siêu dữ liệu khỏi PDF**: trường Info, XMP trên trang và hình ảnh, và tùy chọn tệp đính kèm nhúng. (#4998, #5224, #5318)
+- **Chế độ cắt của Smart Crop có điều khiển lề.** (#4971)
+- **Lưới cân bằng khi làm thẳng** trong công cụ Rotate. (#4962)
+- **Ảnh Sony `.hif` được chấp nhận** dưới dạng HEIF. (#5023)
+- **Hủy cài đặt gói AI**, dù đang chờ hay đang chạy, và cả cài đặt Accurate OCR. Sau khi cài, SnapOtter chỉ cho bạn các công cụ đã mở khóa. (#4990, #5238, #5050)
+- **Ảnh lớn khi phóng to trên CPU được thu nhỏ để vừa** thay vì bị từ chối, và công cụ cảnh báo bạn trước khi chạy. (#5041, #5140)
+- **pdf-to-text đề nghị OCR sau đó** khi một số trang không có văn bản đọc được. (#5169)
+- **Khối Bắt đầu trên trang chủ** cho bản cài đặt mới, và màn hình đăng nhập lần đầu hiển thị đăng nhập mặc định `admin` / `admin`. (#4976, #4852)
+- **API trạng thái công việc**: `GET /api/v1/jobs/:jobId` trả về trạng thái, tiến độ, kết quả và lỗi. Mỗi lỗi JSON giờ mang một `code` ổn định và một `requestId`, và mỗi phản hồi 202 có header `Location`. Tài liệu API được dịch sang tất cả 21 ngôn ngữ. (#4398, #4390)
+- **Cổng và mật khẩu cơ sở dữ liệu nhúng**: ảnh tất-cả-trong-một có thể di chuyển cổng Postgres và Redis và tạo mật khẩu theo từng bản cài đặt, cho các thiết lập `--network host`. (#4581)
+- **`HOST`** đặt địa chỉ API lắng nghe, để bản cài đặt native có thể liên kết với `127.0.0.1`. (#4574)
+
+### Cải tiến {#v2-4-0-improvements}
+
+- **Công cụ ONNX dùng GPU trên bản cài đặt native và LXC.** Khi cuDNN chỉ đến từ bánh xe pip, onnxruntime lặng lẽ quay về CPU, nên xóa nền và các công cụ ONNX khác chạy chậm và tải lại mô hình ở mỗi yêu cầu. Một lần gọi xóa nền trên RTX 4070 giảm từ 14,8 giây xuống 0,9 giây. Nếu GPU nhỏ giờ hết bộ nhớ giữa chừng một công việc, hãy đặt `SNAPOTTER_GPU=0` để giữ công cụ AI trên CPU. (#5375, #4924, #5377, #5378, #5388)
+- **GPU NVIDIA dưới WSL2 được phát hiện**, cũng như các container chỉ được cấp một GPU không phải GPU đầu tiên. Vì vậy, tỷ lệ phiên bản báo cáo có GPU trong phân tích ẩn danh của chúng tôi tăng trong bản phát hành này. Đây là sửa lỗi đo lường, không phải tăng trưởng. (#4572, #4449)
+- **Công cụ AI ngừng giữ bộ nhớ khi rảnh.** Sidecar Python và runtime Accurate OCR trước đây chiếm khoảng 2 GB từ lúc khởi động. Giờ chúng khởi động ở yêu cầu AI đầu tiên và thoát sau 10 phút rảnh (`AI_SIDECAR_IDLE_TIMEOUT`). (#4802, #4814)
+- **Công cụ khuôn mặt chạy trên CPU x86-64 không có AVX.** MediaPipe được ghim vào bản phát hành không cần AVX, và các gói được xây dựng lại. SnapOtter giờ cũng có thể từ chối một gói ngay từ đầu khi CPU không chạy được nó, thay vì sau khi tải xuống nhiều GB. (#4772, #4722, #4680)
+- **Erase Object chất lượng cao thôi tạo ra vật thể.** Nó lấp đầy vùng được mặt nạ từ môi trường xung quanh trước rồi tinh chỉnh ở cường độ 0,95, nên nước phẳng không còn mọc ra mô tô nước. Cài đặt `SD15_INPAINT_*` của nó giờ thực sự đến mô hình. (#5374, #5000, #5388)
+- **Các vùng lấp của Erase Object sắc nét hơn** và hòa vào đường nối. (#4905, #5016, #4643)
+- **Xóa nền trên GPU**: Ultra hạ xuống General thay vì thất bại khi hết bộ nhớ, và matting HR không còn vượt VRAM của GPU nhỏ. (#4761, #4754)
+- **Transcribe Audio và Auto Subtitles thử lại trên CPU khi GPU hết bộ nhớ**, ví dụ trên một card dùng chung với ứng dụng khác, thay vì làm công việc thất bại. (#5421)
+- **Tải mô hình tuân theo `HF_ENDPOINT`**, cho các máy chủ cần gương Hugging Face. (#4967, #5243)
+- **Chuyển đổi Office giữ bố cục**: ảnh đi kèm Carlito và Caladea, phông thay thế tương thích số đo cho Calibri và Cambria, và ánh xạ Aptos thành Carlito. (#4880, #4927)
+- **Resize mặc định dùng Fit inside**, nên chiều rộng và chiều cao lệch tỷ lệ tạo viền thay vì cắt mất cạnh. Fit inside lấp bằng độ trong suốt trên các định dạng hỗ trợ. Các cài đặt sẵn vẫn cắt. (#4866, #4868)
+- **Tăng cường ảnh tự động tốt hơn**: áp dụng độ phơi sáng và độ tương phản, làm sáng chủ thể ngược sáng, sửa lệch màu theo cả hai hướng và để yên ảnh xám trung tính. (#4873, #4992, #5130, #5251)
+- **TIFF nhiều trang giữ mọi trang** qua đổi kích thước, tách, xoay, OCR, cắt thông minh và các công cụ đầu ra TIFF khác. (#4851, #4865, #4883, #4931, #5105, #5108)
+- **Âm thanh giữ độ sâu bit**: đầu ra WAV và các công cụ bộ lọc âm thanh giữ nguồn 24-bit ở 24 bit. (#5147, #5173)
+- **Đầu vào SVG được kết xuất đúng kích thước bạn yêu cầu**, gồm SVG tính bằng pt, phần trăm và chỉ viewBox, và kết xuất SVG chạy trong tiến trình riêng có giới hạn thời gian. (#4949, #5086, #5212, #5286, #5349, #5350)
+- **Xóa một tệp khỏi công cụ nhiều tệp** và sắp xếp lại trang trong Ảnh sang PDF. Tải nhiều tệp từ thư viện giờ cho một ZIP; Safari trước đây chỉ lưu tệp cuối. (#4876, #4891)
+- **Cài đặt > Công cụ ẩn các cài đặt sẵn có công cụ gốc đang tắt**, và công cụ bị vô hiệu hóa vẫn tắt cho các cài đặt sẵn của nó. (#4630, #4638, #4465)
+- **Tình trạng quản trị báo cáo công việc bị trễ và tải lên vẫn đang đến**, và phiên bản rảnh thôi thức dậy mỗi một hoặc hai giây cho những công việc không làm gì. (#4797, #4803)
+- **Lỗi nói rõ chuyện gì đã xảy ra** với công cụ thiếu, bộ giải mã bị treo, giới hạn bộ nhớ, phông PDF không đọc được, quá nhiều điểm ảnh và kết xuất quá lớn. Lỗi đầu vào công cụ mang một mã mà giao diện dịch. (#4725, #4697, #4735, #4728, #4893, #4898, #5152)
+- **Trang đăng nhập chuyển từ tên người dùng sang mật khẩu**, và mật khẩu được tạo dễ dùng và dễ giữ hơn. (#5389, #5088)
+
+### Sửa lỗi {#v2-4-0-bug-fixes}
+
+- **Stabilize Video bị treo hoặc ghi khung hình hỏng**, thường gặp nhất với đầu vào WebM, do lỗi bộ đệm trong libvidstab. Khung hình giờ được sao chép trước khi đến nó. (#4717, #4371)
+- **Một số tệp âm thanh không được phiên âm** với lỗi bộ giải mã. Tải lên giờ được chuyển sang WAV 16 kHz trước. Khi không có lời nói hoặc văn bản để tìm, Transcribe Audio, Auto Subtitles và OCR nói rõ điều đó thay vì trả về tệp trống. (#5106, #5132)
+- **Auto Subtitles trên video không có rãnh âm thanh thất bại như lỗi máy chủ.** Giờ nó trả về 400 và nói rằng video không có âm thanh. (#5422)
+- **Accurate PDF OCR hết thời gian trên tài liệu dài.** Thời hạn của nó giờ co giãn theo số trang. (#4674, #4730)
+- **SVG trong suốt biến thành JPEG đen hoàn toàn.** (#4844)
+- **Tệp TGA được giải mã lộn ngược**, và bản xem trước xoay theo EXIF hiển thị nghiêng. (#4862, #5163)
+- **Compress Video phóng to nguồn nhỏ** lên độ phân giải đích. (#4520)
+- **Chế độ nhanh của Trim Video trả về clip dài hơn phạm vi yêu cầu**, và cửa sổ dưới 0,1 giây giờ bị từ chối với thông báo rõ ràng. (#5032, #5229)
+- **Hình mờ cao hơn ảnh gốc bị thất bại.** (#4858, #5021)
+- **csv-excel có thể cạn bộ nhớ** trên CSV hoặc XLSX lớn. Cả hai chiều giờ dùng truyền phát. (#4848, #4860, #4897)
+- **json-xml ghi XML không hợp lệ** cho mảng cấp cao nhất và khóa không phải tên XML hợp lệ, và XML sai định dạng được chuyển thành đầu ra một phần. (#4864, #4993, #4928)
+- **Xóa mắt đỏ và giảm nhiễu bỏ qua định dạng đầu ra.** (#4933, #4881, #4845)
+- **Collage âm thầm bỏ ảnh thừa.** Giờ nó từ chối khi quá ít và cảnh báo về phần thừa. (#4918)
+- **Bulk Rename chấp nhận tệp không phải ảnh.** (#4925)
+- **PDF quét trong pdf-to-word** tạo tài liệu trống. Giờ chúng bị từ chối kèm đề nghị OCR, và PDF có phông không đọc được không còn bị nhầm là bản quét. (#4875, #5151, #5002)
+- **Hàng loạt trên 2 GiB không đọc được đầu vào.** (#4682)
+- **Công cụ PDF không hoạt động trên trình duyệt cũ.** (#4686)
+- **Pipeline chấp nhận các bước không đọc được đầu ra của bước trước**, và tiến độ nhảy từ 0 lên 100. (#4958, #4944, #4544)
+- **Phím tắt của trình chỉnh sửa không làm gì qua máy tính từ xa** và các công cụ khác gửi phím mà không có mã phím vật lý. (#4915)
+- **Trình tạo mã vạch thất bại khi bật xác thực.** (#5116)
+- **Tệp phụ đề UTF-16 bị từ chối** là không hợp lệ. (#5091)
+- **Một biến số trống như `PORT=` có nghĩa là 0**, khiến nó liên kết một cổng ngẫu nhiên hoặc gỡ bỏ giới hạn. Trống giờ có nghĩa là chưa đặt. (#4588)
+- **`LOGIN_ATTEMPT_LIMIT=0` và `API_KEYS_RATE_LIMIT_PER_MIN=0` chặn mọi yêu cầu**, và `LIBREOFFICE_TIMEOUT_S=0` có nghĩa là 120 giây. Cả ba giờ đều coi 0 là không giới hạn. (#5226)
+- **Ảnh từ chối tải lên khi không gian làm việc vượt 10 GB.** Ảnh phát hành giờ không có giới hạn không gian làm việc, giống các giới hạn khác. (#4867)
+- **Thông báo hết thời gian cho công cụ không phải AI nói về GPU và tải mô hình.** (#4538)
+- **Kiểm tra sức khỏe Docker bỏ qua `PORT`**, nên container trên cổng khác bị báo là không khỏe. (#4533)
+- **Postgres qua socket Unix** không bao giờ vượt qua thời gian chờ khởi động. (#4973, #5198)
+- **Công cụ khuôn mặt thất bại trên hệ thống tệp gốc chỉ đọc.** (#4711)
+- **Xóa một vai trò chuyển thành viên của nó sang vai trò người dùng mà không nói gì.** Phản hồi và nhật ký kiểm toán giờ liệt kê ai đã bị chuyển. (#5005)
+
+### Ghi chú nâng cấp {#v2-4-0-upgrade-notes}
+
+Các migration tự chạy khi khởi động. Có hai migration mới:
+
+- **0013 băm lại mã phiên** tại chỗ, nên không ai bị đăng xuất. Nếu sau đó bạn quay lại 2.3.0, mọi người phải đăng nhập lại.
+- **0014 giữ quy tắc mật khẩu của bạn.** Bản cài đặt mới chấp nhận mọi mật khẩu không rỗng cho đến khi quản trị viên bật quy tắc trong Cài đặt > Bảo mật. Bản cài đặt đã có người dùng giữ các mặc định cũ (8 ký tự, chữ hoa, chữ thường, chữ số), và quy tắc do quản trị viên lưu được giữ nguyên. (#5089)
+
+Thay đổi khác:
+
+- **Phân tích sử dụng ẩn danh vẫn bật theo mặc định**, không có lời nhắc lần chạy đầu. Quản trị viên có thể tắt cho toàn bộ phiên bản trong Cài đặt > Hệ thống > Quyền riêng tư, và điều đó dừng mọi thứ gửi đến PostHog và Sentry. Khi bật, SnapOtter gửi công cụ và pipeline nào chạy, mất bao lâu, có thành công không, mã lỗi và số lượng tệp, cùng id ẩn danh của phiên bản, phiên bản, kiến trúc CPU, hệ điều hành, loại cài đặt và có GPU hay không. Nó không bao giờ gửi tệp của bạn, tên hoặc đường dẫn, nội dung, văn bản OCR hoặc trích xuất, siêu dữ liệu ảnh hay danh tính tài khoản. Để khởi động phiên bản mới với phân tích tắt, hãy đặt `SNAPOTTER_ANALYTICS_DEFAULT=off` trước lần khởi động đầu. Nếu máy chủ không đọc được cài đặt khi khởi động, giờ nó coi phân tích là tắt. Chi tiết có trong [hướng dẫn telemetry](https://docs.snapotter.com/guide/telemetry). (#5386, #4574)
+- **`HOST` phải là địa chỉ IP.** tcsh đặt `HOST` thành tên máy, nên bản cài đặt native khởi động từ tcsh sẽ dừng khi khởi động kèm thông báo. Hãy bỏ đặt biến hoặc đặt `0.0.0.0` hoặc `127.0.0.1`.
+- **`PUID` và `PGID` dừng container nếu không áp dụng được**, ví dụ trên gốc chỉ đọc, thay vì lặng lẽ trao `/data` cho uid 999. (#4894)
+- **Nhiều tuyến công cụ chạy trên hàng đợi công việc.** html-to-image, bước tạo ảnh hộ chiếu và vectorize vẫn trả 200 khi xong trong cửa sổ đồng bộ, và 202 kèm id công việc khi không. Content-aware resize giờ luôn trả 202. Khung tiến độ hoàn tất mang các trường giống phần thân 200 cũ, và đầu vào nó không nhận được (trên 25 MP, hoặc phóng to hơn 2 lần) thất bại trên luồng với 400 thay vì 422. Các script chỉ xử lý 200 nên theo dõi công việc. Trang công cụ [content-aware resize](https://docs.snapotter.com/tools/image/content-aware-resize), [vectorize](https://docs.snapotter.com/tools/image/vectorize), [ảnh hộ chiếu](https://docs.snapotter.com/tools/image/passport-photo) và [HTML to image](https://docs.snapotter.com/tools/image/html-to-image) hiển thị các phản hồi. (#5035, #5118, #5019, #5060)
+- **Các đường dẫn API `compress-image-to-{20,50,100,200,500}kb` đã lỗi thời.** Chúng vẫn hoạt động. Hãy dùng `compress` với `{"mode":"targetSize","targetSizeKb":N}`. (#4475)
+- **Biến tùy chọn mới**: `HOST`, `SNAPOTTER_ANALYTICS_DEFAULT`, `AI_SIDECAR_IDLE_TIMEOUT` (600, `0` giữ sidecar chạy), `EMBEDDED_PG_PORT`, `EMBEDDED_REDIS_PORT`, `EMBEDDED_DB_PASSWORDS`, `MAX_SETTINGS_PAYLOAD_KB` (64), `MAX_SUBTITLE_SIZE_MB` (1) và `MAX_METADATA_TAG_LENGTH` (10000). `SNAPOTTER_GPU` và các cài đặt `SD15_INPAINT_*` giờ được ghi trong [hướng dẫn cấu hình](https://docs.snapotter.com/guide/configuration).
+
+### Lời cảm ơn {#v2-4-0-acknowledgements}
+
+Phần lớn công cụ mới trong bản phát hành này bắt đầu từ yêu cầu của một người dùng SnapOtter.
+
+Mã và đóng góp:
+
+- **@theeaashish** ❤️: Làm cho phím tắt của trình chỉnh sửa hoạt động qua máy tính từ xa và các công cụ khác gửi phím không có mã phím vật lý, và làm Resize lấp bằng độ trong suốt trên các định dạng hỗ trợ. (#4915, #4868, #5289)
+- **@mayuriphad** ❤️: Làm cho công cụ phụ đề nhận tệp UTF-16, và cho json-xml trả 400 rõ ràng cho giá trị `#text` không vô hướng. (#5091, #5090)
+- **@SuranaSanyam** ❤️: Viết lại thông điệp phản hồi ngoại tuyến bằng tất cả 21 ngôn ngữ để không còn phụ thuộc vào cài đặt phân tích, và siết chặt bộ kiểm thử không xác thực. (#4584, #4780, #4455, #4278)
+- **@RClaudiuM** ❤️: Làm cho các biến số trống như `PORT=` quay về mặc định thay vì thành 0. (#4588, #4499)
+- **@CloudCorpRecords** ❤️: Ngăn thông báo hết thời gian của công việc không phải AI nói về GPU và tải mô hình, và nêu cài đặt áp dụng. (#4538)
+- **@dltsum** ❤️: Làm cho tuyến SCIM và hủy công việc kiểm tra xác thực trước khi đọc phần thân yêu cầu. (#4635)
+- **@hetbhalani** ❤️: Sửa lỗi trình tạo mã vạch làm rơi header xác thực. (#5116)
+- **@OpenLucasKaka** ❤️: Đưa 20 hướng dẫn telemetry đã dịch trở lại khớp với trang tiếng Anh. (#4636)
+- **zgy** ❤️: Làm cho kiểm tra sức khỏe Docker và các ví dụ Compose tuân theo `PORT`. (#4533)
+- **@mvanhorn** ❤️: Đổi tên script e2e ảnh bên ngoài để không bị nhầm với làn kiểm thử Docker. (#4281)
+- **@albanobattistella** ❤️: Sửa bản dịch tiếng Ý. (#5250)
+
+Báo cáo lỗi:
+
+- **@mahfuz-rahman007** ❤️: Chỉ ra rằng ảnh đi kèm Node 22.23.1, bị ảnh hưởng bởi CVE-2026-111497, dẫn đến việc nâng lên Node 22.23.4. (#4254, #4464)
+
+Yêu cầu tính năng và phản hồi:
+
+- **@gravelfreeman** ❤️: Yêu cầu máy tính tỷ lệ khung hình, Convert Case, máy tính tỷ lệ và Base64, để không phải dán văn bản vào trang của bên thứ ba nữa. Cả bốn đều đã ra mắt. (#762, #763, #764, #880)
+- **@pxlnic** ❤️: Yêu cầu Text Overlay ngắt dòng văn bản dài và cho hộp di chuyển tự do, điều đã trở thành ngắt dòng chú thích và hộp văn bản kéo được. (#749, #5044, #5285)
+- **@Morethanevil** ❤️: Yêu cầu kết nối socket Unix đến Postgres, giờ hoạt động qua thời gian chờ khởi động. (#460, #4973)
+- **@OpenLucasKaka** ❤️: Phát hiện rằng lớp bảo vệ bí mật của kho đánh dấu các tham chiếu môi trường kết thúc bằng dấu phẩy hoặc dấu chấm phẩy. Bản sửa được đưa vào qua PR của người bảo trì. (#4591, #4596)
+
+Cảm ơn cả những người đã yêu cầu qua phản hồi trong ứng dụng mà chúng tôi không biết tên: PDF to Markdown (#1096), bộ chuyển đổi âm thanh (#1099), gộp tệp văn bản (#1101), mã thời gian trong Trim Video (#728), lưới làm thẳng (#732), hỗ trợ Sony `.hif` (#4825), ảnh sang GIF (#4826), AVIF động (#4827), Convert Subtitles (#4828), Optimize SVG (#4829), Convert Font (#4830), nhãn vận chuyển 4x6 (#4831) và xóa siêu dữ liệu PDF (#4837).
+
+[Diff đầy đủ trên GitHub](https://github.com/snapotter-hq/SnapOtter/compare/v2.3.0...v2.4.0)
+
+---
 
 ## v2.3.0 {#v2-3-0}
 

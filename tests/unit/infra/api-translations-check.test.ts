@@ -20,14 +20,20 @@ describe("API translations required check", () => {
     expect(job?.name).toBe("API translations");
   });
 
-  it("checks only the api surface", () => {
-    expect(job?.steps?.some((s) => s.run === "pnpm i18n:check --surface=api")).toBe(true);
+  it("checks the api and docs surfaces", () => {
+    expect(job?.steps?.some((s) => s.run === "pnpm i18n:check --surface=api,docs")).toBe(true);
+  });
+
+  // The docs surface must run whenever a docs page changes, or it can drift
+  // again the way #5470 reported.
+  it("runs when the API reference or a docs page changes", () => {
+    expect(workflowText).toContain("apps/api/src/openapi*.yaml|apps/docs/*|");
   });
 
   // A job-level skip reports "skipped", which satisfies a required check. A
   // workflow-level paths filter would leave the context "expected" forever.
-  it("skips at job level when the API reference is untouched", () => {
-    expect(job?.if).toContain("needs.changes.outputs.apii18n == 'true'");
+  it("skips at job level when the translated surfaces are untouched", () => {
+    expect(job?.if).toContain("needs.changes.outputs.i18n == 'true'");
     expect(workflowText).not.toMatch(/^\s+paths(-ignore)?:/m);
   });
 

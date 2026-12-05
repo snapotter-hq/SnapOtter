@@ -1,12 +1,167 @@
 ---
 description: "Versionsanteckningar och versionshistorik för SnapOtter. Se vad som är nytt, förbättrat och åtgärdat i varje version."
-i18n_source_hash: 952098c65251
+i18n_source_hash: 7ca2b30b8d8b
 i18n_provenance: machine
-i18n_output_hash: a280f74a26b9
+i18n_output_hash: 25a4f13f88e3
 i18n_hash_version: 2
 ---
 
 # Ändringslogg {#changelog}
+
+## v2.4.0 {#v2-4-0}
+
+Uppgradera om fler än en person använder din instans. 2.4.0 stänger en säkerhetsavisering med hög allvarlighetsgrad: resultat från batchar, pipelines och PDF-till-bild kunde laddas ner av alla som kände till jobb-id:t.
+
+De flesta nya verktygen kom från er feedback: Optimize SVG, PDF to Markdown, Convert Font, Convert Subtitles, storleksändring av PDF-sidor för fraktetiketter i 4x6, sammanslagning av textfiler, Base64, Convert Case samt kalkylatorer för bildförhållande och proportioner. Konvertering till AVIF behåller nu animering, och det finns en ny video-till-AVIF. Crop PDF kan beskära en sida till ett område.
+
+GPU-värdar blev snabbare. Inbyggda installationer och LXC-installationer som bara hade cuDNN från pip körde ONNX-modeller på processorn utan att säga till, och det är åtgärdat. NVIDIA-GPU:er under WSL2 upptäcks. AI-sidokarret startar nu vid första användning och avslutas när det är inaktivt, vilket ger tillbaka cirka 2 GB RAM på en tyst server.
+
+Nya installationer tvingar inte längre på lösenordskomplexitetsregler. Befintliga installationer behåller sina.
+
+> [!IMPORTANT]
+> GHSA-jh4x-x7c5-v6vh påverkar 2.3.0 och tidigare. Om andra personer använder din instans, eller den nås utanför ditt nätverk, uppgradera.
+
+### Säkerhet {#v2-4-0-security}
+
+- **Resultat från batchar, pipelines och PDF-till-bild kunde laddas ner under ett klientvalt jobb-id (GHSA-jh4x-x7c5-v6vh, hög).** Dessa rutter använde `clientJobId` som webbläsaren skickade som lagringsnyckel, och nedladdningsrutten kräver ingen inloggning, så den som gissade eller fick tag i en annan användares batch-id kunde hämta den användarens resultat. Servern väljer nu id:t själv, och nedladdningsrutten avvisar interna nyttolastfiler. Drabbade: 2.3.0 och tidigare. (#4476)
+- **Sessionstoken lagras som SHA-256-hash.** Sessionstabellen innehöll tidigare den råa token, så den som kunde läsa databasen, en dump eller en volymögonblicksbild kunde återanvända alla aktiva sessioner. Befintliga sessioner hashas om under uppgraderingen, så ingen loggas ut. (#4986)
+- **Databasfrågeparametrar når inte längre Sentry (integritetsfix).** I 2.3.0 kunde en misslyckad databasfråga lägga sina parametrar i rubriken på en kraschrapport, inklusive sessions-id:n som fungerar som bearer-uppgifter. Kraschrapporter behåller nu bara SQL-texten, och en förlorad databasanslutning rapporteras som ett avbrott, inte en bugg. (#4676)
+- **Förfrågningar autentiseras innan deras brödtext läses.** Anonyma förfrågningar avvisas före parsning, inloggnings- och MFA-brödtexter begränsas till 16 KiB, och SCIM- och jobbavbrytningsbrödtexter har egna små gränser. (#4633, #4562, #4650, #4635)
+- **Mindre fixar**: företagswebhookarnas grind verkställs, och GDPR-exportens statusrutt avvisar den anonyma användaren. (#4459, #5398)
+- **Patchade beroenden**: imagen kör Node 22.23.4 för CVE-2026-111497 (#4464), och OpenTelemetry-paketen i AI-venv:n flyttas till 1.45.2 för CVE-2026-126360 (#4654). tar, ws och minimatch uppdaterades till patchade versioner. (#5413)
+
+### Nya funktioner {#v2-4-0-new-features}
+
+- **Optimize SVG**: förminskar SVG med svgo och behåller det som SVG. Compress och Optimize for Web rastrerar SVG, så det fanns inget sätt att göra detta tidigare. (#5076, #5299)
+- **PDF to Markdown**, för alla som flyttar dokument till en wiki, en statisk site eller en LLM-pipeline. (#5075)
+- **Convert Font** mellan TTF, OTF, WOFF och WOFF2, med ett-klicks-förval som OTF till TTF och TTF till WOFF2. (#5079, #5175)
+- **Convert Subtitles** mellan SRT, WebVTT och ASS, plus SRT-till-VTT-förval och ett val av utdataformat i Extract Subtitles. (#5073, #5171)
+- **Storleksändra PDF-sidor**: anpassar varje sida till en målstorlek, byggt för att göra om en Letter- eller A4-fraktetikett till en termisk 4x6-etikett. (#5078)
+- **Crop PDF till ett område eller marginaler per sida**, så du kan beskära en sida till etiketten i ett hörn. (#5144, #5307)
+- **Slå ihop textfiler**: sammanfogar text-, Markdown-, CSV- och loggfiler i den ordning du anger. (#5070)
+- **Textverktyg**: Base64-kodning och avkodning, Convert Case, en kalkylator för bildförhållande och en för proportioner (regel om tre). (#4996, #5025, #5068, #5067)
+- **Animerad AVIF**: att konvertera en GIF eller WebP till AVIF behåller varje bildruta, och video-till-AVIF är nytt. (#5033)
+- **Bilder till animerad GIF eller WebP**: Images to Video kan nu bygga en animering i stället för bara en MP4. (#5062)
+- **Varje ljudformatpar har sin egen konverterare**, så sökningar som "opus to mp3" eller "mp3 to ogg" hittar ett verktyg. (#5066)
+- **Text Overlay radbryter långa bildtexter**, tar en anpassad position och låter dig dra textrutan över förhandsvisningen. (#5044, #5285, #5333)
+- **Trim Video och Trim Audio accepterar tidskoder** som `1:30` eller `1:02:03.5`, och har ett läge som klipper från båda ändarna samtidigt. (#4977)
+- **Ta bort all metadata från en PDF**: Info-fält, XMP på sidor och bilder och valfritt inbäddade bilagor. (#4998, #5224, #5318)
+- **Smart Crops trimläge har en marginalkontroll.** (#4971)
+- **Ett vågrätt rutnät vid uträtning** i Rotate-verktyget. (#4962)
+- **Sony-`.hif`-foton accepteras** som HEIF. (#5023)
+- **Avbryt en AI-bundleinstallation**, i kö eller pågående, och även Accurate OCR-installationen. Efter en installation visar SnapOtter vilka verktyg den låste upp. (#4990, #5238, #5050)
+- **Stora foton vid CPU-uppskalning förminskas för att passa** i stället för att avvisas, och verktyget varnar före körningen. (#5041, #5140)
+- **pdf-to-text erbjuder OCR efteråt** när vissa sidor saknade läsbar text. (#5169)
+- **Ett Getting Started-block på startsidan** för nya installationer, och inloggningsskärmen vid första körningen visar standardinloggningen `admin` / `admin`. (#4976, #4852)
+- **API för jobbstatus**: `GET /api/v1/jobs/:jobId` returnerar status, förlopp, resultat och fel. Varje JSON-fel bär nu en stabil `code` och ett `requestId`, och varje 202-svar har en `Location`-header. API-referensen är översatt till alla 21 språk. (#4398, #4390)
+- **Portar och lösenord för den inbyggda databasen**: allt-i-ett-imagen kan flytta sina Postgres- och Redis-portar och generera lösenord per installation, för `--network host`-uppsättningar. (#4581)
+- **`HOST`** anger adressen som API:t lyssnar på, så en inbyggd installation kan binda till `127.0.0.1`. (#4574)
+
+### Förbättringar {#v2-4-0-improvements}
+
+- **ONNX-verktyg använder GPU:n vid inbyggda installationer och LXC.** När cuDNN bara kom från pip-hjul föll onnxruntime tillbaka till CPU:n utan att säga det, så bakgrundsborttagning och de andra ONNX-verktygen gick långsamt och laddade om sin modell vid varje förfrågan. Ett bakgrundsborttagningsanrop på ett RTX 4070 gick från 14,8 s till 0,9 s. Om ett litet GPU nu får slut på minne mitt i ett jobb, sätt `SNAPOTTER_GPU=0` för att hålla AI-verktygen på CPU:n. (#5375, #4924, #5377, #5378, #5388)
+- **NVIDIA-GPU:er under WSL2 upptäcks**, liksom containrar som bara får en annan GPU än den första. Därför stiger andelen instanser som rapporterar en GPU i vår anonyma analys med den här utgåvan. Det är en mätfix, inte tillväxt. (#4572, #4449)
+- **AI-verktyg slutar hålla minne när de är inaktiva.** Python-sidokarret och Accurate OCR-runtime:n använde cirka 2 GB från start. De startar nu vid den första AI-förfrågan och avslutas efter 10 minuters inaktivitet (`AI_SIDECAR_IDLE_TIMEOUT`). (#4802, #4814)
+- **Ansiktsverktyg körs på x86-64-CPU:er utan AVX.** MediaPipe är fäst vid en utgåva som inte behöver AVX, och bundlearna byggdes om. SnapOtter kan nu också avvisa en bundle i förväg när en CPU inte kan köra den, i stället för efter en nedladdning på flera GB. (#4772, #4722, #4680)
+- **Högkvalitativ Erase Object slutar hitta på objekt.** Den fyller det maskerade området från omgivningen först och förfinar det sedan vid styrka 0,95, så klart vatten växer inte längre en vattenskoter. Dess `SD15_INPAINT_*`-inställningar når nu faktiskt modellen. (#5374, #5000, #5388)
+- **Erase Object-fyllningar är skarpare** och smälter in i sömmen. (#4905, #5016, #4643)
+- **Bakgrundsborttagning på GPU**: Ultra trappar ner till General i stället för att misslyckas när minnet tar slut, och HR-mattning överskrider inte längre ett litet GPU:s VRAM. (#4761, #4754)
+- **Transcribe Audio och Auto Subtitles försöker igen på CPU:n när GPU:n får slut på minne**, till exempel på ett kort som delas med en annan app, i stället för att misslyckas med jobbet. (#5421)
+- **Modellnedladdningar respekterar `HF_ENDPOINT`**, för värdar som behöver en Hugging Face-spegel. (#4967, #5243)
+- **Office-konverteringar behåller sin layout**: imagen levereras med Carlito och Caladea, metriskt kompatibla ersättare för Calibri och Cambria, och aliaserar Aptos till Carlito. (#4880, #4927)
+- **Resize använder Fit inside som standard**, så en bredd och höjd utanför förhållandet ger letterboxning i stället för att skära av kanter. Fit inside fyller med transparens i format som stöder det. Förval beskär fortfarande. (#4866, #4868)
+- **Automatisk bildförbättring har blivit bättre**: den tillämpar exponering och kontrast, lyfter motljusmotiv, korrigerar färgstick i båda riktningarna och lämnar neutralt grå foton i fred. (#4873, #4992, #5130, #5251)
+- **Flersidiga TIFF-filer behåller varje sida** genom storleksändring, delning, rotation, OCR, smart beskärning och de andra TIFF-utdataverktygen. (#4851, #4865, #4883, #4931, #5105, #5108)
+- **Ljud behåller sin bitdjup**: WAV-utdata och ljudfilterverktygen behåller 24-bitarskällor på 24 bitar. (#5147, #5173)
+- **SVG-indata renderas i den storlek du begär**, inklusive SVG:er i pt, procent och endast viewBox, och SVG-rendering körs i en separat process med tidsgräns. (#4949, #5086, #5212, #5286, #5349, #5350)
+- **Ta bort en enskild fil från ett verktyg med flera filer** och ordna om sidor i Bilder till PDF. Att ladda ner flera biblioteksfiler ger nu en ZIP; Safari sparade tidigare bara den sista. (#4876, #4891)
+- **Inställningar > Verktyg döljer förval vars basverktyg är avstängt**, och avstängda verktyg förblir avstängda för sina förval. (#4630, #4638, #4465)
+- **Adminhälsan rapporterar försenade jobb och uppladdningar som fortfarande kommer in**, och inaktiva instanser slutar vakna varje eller varannan sekund för jobb som inte gör något. (#4797, #4803)
+- **Fel säger vad som hände** för saknade motorer, kraschade avkodare, minnesgränser, oläsliga PDF-teckensnitt, för många pixlar och för stora renderingar. Verktygsindatafel bär en kod som gränssnittet översätter. (#4725, #4697, #4735, #4728, #4893, #4898, #5152)
+- **Inloggningssidan tabbar från användarnamn till lösenord**, och genererade lösenord är lättare att använda och behålla. (#5389, #5088)
+
+### Buggfixar {#v2-4-0-bug-fixes}
+
+- **Stabilize Video kraschade eller skrev korrupta bildrutor**, oftast vid WebM-indata, på grund av en buffertbugg i libvidstab. Bildrutorna kopieras nu innan de når den. (#4717, #4371)
+- **Vissa ljudfiler kunde inte transkriberas** på grund av ett avkodarfel. Uppladdningar konverteras nu först till 16 kHz WAV. När det inte finns tal eller text att hitta säger Transcribe Audio, Auto Subtitles och OCR det i stället för att lämna tillbaka en tom fil. (#5106, #5132)
+- **Auto Subtitles på en video utan ljudspår misslyckades som ett serverfel.** Det svarar nu 400 och säger att videon saknar ljud. (#5422)
+- **Accurate PDF OCR tog timeout på långa dokument.** Dess tidsgräns skalas nu med sidantalet. (#4674, #4730)
+- **Transparenta SVG:er blev helsvarta JPEG:er.** (#4844)
+- **TGA-filer avkodades upp och ner**, och EXIF-roterade förhandsvisningar visades i sidled. (#4862, #5163)
+- **Compress Video skalförstorade små källor** till målupplösningen. (#4520)
+- **Trim Videos snabbläge returnerade klipp längre än det begärda intervallet**, och fönster under 0,1 s avvisas nu med ett tydligt meddelande. (#5032, #5229)
+- **Vattenstämplar högre än basbilden misslyckades.** (#4858, #5021)
+- **csv-excel kunde göra slut på minnet** vid en stor CSV eller XLSX. Båda riktningarna streamar nu. (#4848, #4860, #4897)
+- **json-xml skrev ogiltig XML** för arrayer på toppnivå och nycklar som inte är giltiga XML-namn, och felaktig XML konverterades till delvis utdata. (#4864, #4993, #4928)
+- **Rödögonborttagning och brusreducering ignorerade utdataformatet.** (#4933, #4881, #4845)
+- **Collage tappade tyst extra bilder.** Det avvisar nu för få och varnar om extra. (#4918)
+- **Bulk Rename accepterade filer som inte var bilder.** (#4925)
+- **Skannade PDF:er i pdf-to-word** gav tomma dokument. De avvisas nu med ett OCR-erbjudande, och PDF:er med oläsliga teckensnitt misstas inte längre för skanningar. (#4875, #5151, #5002)
+- **Batchar över 2 GiB kunde inte läsa sina indata.** (#4682)
+- **PDF-verktyg fungerade inte i äldre webbläsare.** (#4686)
+- **Pipelines accepterade steg som inte kunde läsa föregående stegs utdata**, och förloppet hoppade från 0 till 100. (#4958, #4944, #4544)
+- **Redigerarens kortkommandon gjorde inget över fjärrskrivbord** och i andra verktyg som skickar tangenter utan fysisk tangentkod. (#4915)
+- **Streckkodgeneratorn misslyckades med autentisering på.** (#5116)
+- **Undertextfiler i UTF-16 avvisades** som ogiltiga. (#5091)
+- **En tom numerisk variabel som `PORT=` betydde 0**, vilket band en slumpmässig port eller hävde en gräns. Tom betyder nu oinställd. (#4588)
+- **`LOGIN_ATTEMPT_LIMIT=0` och `API_KEYS_RATE_LIMIT_PER_MIN=0` blockerade varje förfrågan**, och `LIBREOFFICE_TIMEOUT_S=0` betydde 120 sekunder. Alla tre behandlar nu 0 som ingen gräns. (#5226)
+- **Imagen vägrade uppladdningar när arbetsytan passerade 10 GB.** Den publicerade imagen levereras nu utan arbetsytegräns, som sina andra gränser. (#4867)
+- **Timeout-meddelanden för icke-AI-verktyg pratade om GPU:er och modellnedladdningar.** (#4538)
+- **Docker-hälsokontrollen ignorerade `PORT`**, så en container på en annan port rapporterades som ohälsosam. (#4533)
+- **Postgres över en Unix-socket** kom aldrig förbi startväntan. (#4973, #5198)
+- **Ansiktsverktyg misslyckades på ett skrivskyddat rotfilsystem.** (#4711)
+- **Att ta bort en roll flyttade dess medlemmar till användarrollen utan att säga det.** Svaret och granskningsloggen listar nu vilka som flyttades. (#5005)
+
+### Uppgraderingsanteckningar {#v2-4-0-upgrade-notes}
+
+Migreringar körs själva vid start. Två är nya:
+
+- **0013 hashar om sessionstoken** på plats, så ingen loggas ut. Om du sedan rullar tillbaka till 2.3.0 måste alla logga in igen.
+- **0014 behåller dina lösenordsregler.** Nya installationer accepterar vilket icke-tomt lösenord som helst tills en administratör slår på reglerna under Inställningar > Säkerhet. En installation som redan har användare behåller de gamla standardvärdena (8 tecken, versal, gemen, siffra), och regler som en administratör sparat lämnas orörda. (#5089)
+
+Andra ändringar:
+
+- **Anonym användningsanalys är fortfarande på som standard**, utan fråga vid första start. En administratör kan stänga av den för hela instansen under Inställningar > System > Integritet, och det stoppar allt som skickas till PostHog och Sentry. Medan den är på skickar SnapOtter vilka verktyg och pipelines som körs, hur länge de tar, om de lyckas, felkoder och filantal, plus instansens anonyma id, version, CPU-arkitektur, operativsystem, installationstyp och om den har en GPU. Den skickar aldrig dina filer, deras namn eller sökvägar, deras innehåll, OCR- eller extraherad text, bildmetadata eller kontots identitet. För att starta en ny instans med analysen avstängd, sätt `SNAPOTTER_ANALYTICS_DEFAULT=off` före dess första start. Om servern inte kan läsa inställningen vid start behandlar den nu analysen som avstängd. Detaljerna finns i [telemetriguiden](https://docs.snapotter.com/guide/telemetry). (#5386, #4574)
+- **`HOST` måste vara en IP-adress.** tcsh sätter `HOST` till maskinnamnet, så en inbyggd installation som startas från tcsh stannar vid start med ett meddelande. Ta bort variabeln, eller sätt `0.0.0.0` eller `127.0.0.1`.
+- **`PUID` och `PGID` stoppar containern om de inte kan tillämpas**, till exempel på en skrivskyddad rot, i stället för att tyst ge `/data` till uid 999. (#4894)
+- **Fler verktygsrutter körs på jobbkön.** html-to-image, passfotots genereringssteg och vectorize svarar fortfarande 200 när de blir klara inom det synkrona fönstret, och 202 med ett jobb-id när de inte gör det. Content-aware resize svarar nu alltid 202. Dess avslutade förloppsbildruta bär samma fält som den gamla 200-brödtexten, och indata den inte kan ta emot (över 25 MP, eller mer än 2x förstoring) misslyckas på strömmen med 400 i stället för 422. Skript som bara hanterar 200 bör följa jobbet. Verktygssidorna för [content-aware resize](https://docs.snapotter.com/tools/image/content-aware-resize), [vectorize](https://docs.snapotter.com/tools/image/vectorize), [passfoto](https://docs.snapotter.com/tools/image/passport-photo) och [HTML to image](https://docs.snapotter.com/tools/image/html-to-image) visar svaren. (#5035, #5118, #5019, #5060)
+- **API-sökvägarna `compress-image-to-{20,50,100,200,500}kb` är föråldrade.** De fungerar fortfarande. Använd `compress` med `{"mode":"targetSize","targetSizeKb":N}`. (#4475)
+- **Nya valfria variabler**: `HOST`, `SNAPOTTER_ANALYTICS_DEFAULT`, `AI_SIDECAR_IDLE_TIMEOUT` (600, `0` håller sidokarret igång), `EMBEDDED_PG_PORT`, `EMBEDDED_REDIS_PORT`, `EMBEDDED_DB_PASSWORDS`, `MAX_SETTINGS_PAYLOAD_KB` (64), `MAX_SUBTITLE_SIZE_MB` (1) och `MAX_METADATA_TAG_LENGTH` (10000). `SNAPOTTER_GPU` och inställningarna `SD15_INPAINT_*` finns nu dokumenterade i [konfigurationsguiden](https://docs.snapotter.com/guide/configuration).
+
+### Tack {#v2-4-0-acknowledgements}
+
+De flesta nya verktyg i den här utgåvan började som en förfrågan från någon som använder SnapOtter.
+
+Kod och bidrag:
+
+- **@theeaashish** ❤️: Fick redigerarens kortkommandon att fungera över fjärrskrivbord och andra verktyg som skickar tangenter utan fysisk tangentkod, och fick Resize att fylla med transparens i format som stöder det. (#4915, #4868, #5289)
+- **@mayuriphad** ❤️: Fick undertextverktygen att acceptera UTF-16-filer och gav json-xml ett tydligt 400 för ett icke-skalärt `#text`-värde. (#5091, #5090)
+- **@SuranaSanyam** ❤️: Skrev om offline-feedbackmeddelandet på alla 21 språk så att det inte längre beror på analysinställningen, och skärpte testramen utan autentisering. (#4584, #4780, #4455, #4278)
+- **@RClaudiuM** ❤️: Fick tomma numeriska variabler som `PORT=` att falla tillbaka på sina standardvärden i stället för att bli 0. (#4588, #4499)
+- **@CloudCorpRecords** ❤️: Slutade låta timeout-meddelanden för icke-AI-jobb prata om GPU:er och modellnedladdningar, och namngav inställningen som gäller. (#4538)
+- **@dltsum** ❤️: Fick SCIM- och jobbavbrytningsrutterna att kontrollera autentisering innan de läser förfrågans brödtext. (#4635)
+- **@hetbhalani** ❤️: Fixade att streckkodgeneratorn tappade sin autentiseringsheader. (#5116)
+- **@OpenLucasKaka** ❤️: Fick de 20 översatta telemetriguiderna i linje med den engelska sidan igen. (#4636)
+- **zgy** ❤️: Fick Docker-hälsokontrollen och Compose-exemplen att följa `PORT`. (#4533)
+- **@mvanhorn** ❤️: Döpte om e2e-skriptet för externa bilder så att det inte kan förväxlas med Docker-testbanan. (#4281)
+- **@albanobattistella** ❤️: Italienska översättningsfixar. (#5250)
+
+Buggrapporter:
+
+- **@mahfuz-rahman007** ❤️: Påpekade att imagen levererades med Node 22.23.1, påverkat av CVE-2026-111497, vilket ledde till uppdateringen till Node 22.23.4. (#4254, #4464)
+
+Funktionsförfrågningar och feedback:
+
+- **@gravelfreeman** ❤️: Bad om kalkylatorn för bildförhållande, Convert Case, proportionskalkylatorn och Base64, så att hen kunde sluta klistra in text på tredjepartssajter. Alla fyra levererades. (#762, #763, #764, #880)
+- **@pxlnic** ❤️: Bad att Text Overlay skulle radbryta lång text och låta rutan röra sig fritt, vilket blev radbrytning av bildtexter och den dragbara textrutan. (#749, #5044, #5285)
+- **@Morethanevil** ❤️: Bad om Unix-socketanslutningar till Postgres, som nu fungerar genom startväntan. (#460, #4973)
+- **@OpenLucasKaka** ❤️: Upptäckte att repots hemlighetsvakt flaggade miljöreferenser som slutar med komma eller semikolon. Fixen landade via en maintainer-PR. (#4591, #4596)
+
+Tack också till alla som bad om saker via feedback i appen och vars namn vi inte har: PDF to Markdown (#1096), ljudkonverterarna (#1099), sammanslagning av textfiler (#1101), tidskoder i Trim Video (#728), uträtningsrutnätet (#732), Sony-`.hif`-stöd (#4825), bilder till GIF (#4826), animerad AVIF (#4827), Convert Subtitles (#4828), Optimize SVG (#4829), Convert Font (#4830), fraktetiketter i 4x6 (#4831) och borttagning av PDF-metadata (#4837).
+
+[Full diff på GitHub](https://github.com/snapotter-hq/SnapOtter/compare/v2.3.0...v2.4.0)
+
+---
 
 ## v2.3.0 {#v2-3-0}
 

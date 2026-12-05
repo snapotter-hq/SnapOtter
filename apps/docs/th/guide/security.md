@@ -1,8 +1,8 @@
 ---
 description: "คู่มือการเสริมความปลอดภัยสำหรับ SnapOtter ครอบคลุมความปลอดภัยของคอนเทนเนอร์ การแยกเครือข่าย Docker secrets การติดตั้งบน Kubernetes และเอกสารด้านการปฏิบัติตามข้อกำหนด"
-i18n_source_hash: 0336cde90b42
+i18n_source_hash: 713345eed317
 i18n_provenance: machine
-i18n_output_hash: a5fd58efd0b0
+i18n_output_hash: fb9f51563941
 i18n_hash_version: 2
 ---
 
