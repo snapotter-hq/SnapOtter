@@ -1,8 +1,8 @@
 ---
 description: "Déployez SnapOtter en production avec Docker. Configuration matérielle requise, configuration GPU et configurations de reverse proxy pour Nginx, Traefik et Cloudflare."
-i18n_source_hash: bb8c7cb85f04
-i18n_provenance: human
-i18n_output_hash: f684d857da8a
+i18n_source_hash: 369567b42fad
+i18n_provenance: machine
+i18n_output_hash: f6b8935dcbbd
 i18n_hash_version: 2
 ---
 
@@ -330,10 +330,10 @@ Certains outils dépendent de plusieurs bundles partagés. Par exemple, Passport
 
 Stockage des packs d'IA optionnels et seuils de mémoire CPU (SnapOtter vérifie la mémoire disponible avant d'envoyer une tâche au sidecar Python et refuse immédiatement les exécutions sous le seuil de mémoire libre du bundle) :
 
-| Bundle | Taille sur disque | Seuil de mémoire CPU |
+| Bundle | Taille du téléchargement | Seuil de mémoire CPU |
 |---|---|---|
-| Détection de visages | 200-300 Mo | 2 Go de RAM hôte (~0,5 Go libre) |
-| Transcription | ~600 Mo | 4 Go de RAM hôte (~2 Go libres) |
+| Détection de visages | 30-60 Mo | 2 Go de RAM hôte (~0,5 Go libre) |
+| Transcription | 800-900 Mo | 4 Go de RAM hôte (~2 Go libres) |
 | Gomme d'objets + Colorisation | 1-2 Go | 4 Go de RAM hôte (~2 Go libres) |
 | OCR précis (`balanced`/`best`) | ~208-234 MiB téléchargés / ~409-488 MiB installés | 4 GiB de mémoire effective configurée (`fast` fonctionne avec 2 Go) |
 | Suppression d'arrière-plan | 4-5 Go | 4 Go de RAM hôte (~2,5 Go libres) |

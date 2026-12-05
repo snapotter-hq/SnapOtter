@@ -1,8 +1,9 @@
 ---
 description: "Formaatwijziging met seam carving die pixels toevoegt of verwijdert langs paden van laag belang om belangrijke inhoud en gezichten te behouden."
-i18n_source_hash: a4adf011b2bd
-i18n_provenance: human
-i18n_output_hash: 370e03960f5f
+i18n_source_hash: 80f3a367ed3a
+i18n_provenance: machine
+i18n_output_hash: e81ed141e07e
+i18n_hash_version: 2
 ---
 
 # Inhoudsbewuste formaatwijziging {#content-aware-resize}
@@ -15,7 +16,7 @@ Formaatwijziging met seam carving die op intelligente wijze pixels verwijdert of
 
 **Verwerking:** Asynchroon (retourneert 202, poll `/api/v1/jobs/{jobId}/progress` voor de status via SSE)
 
-**Modelbundel:** Geen vereist voor de basisbewerking. Gezichtsbescherming gebruikt de bundel `face-detection` (200-300 MB) indien ingeschakeld.
+**Modelbundel:** Geen vereist voor de basisbewerking. Gezichtsbescherming gebruikt de bundel `face-detection` (30-60 MB) indien ingeschakeld.
 
 ## Parameters {#parameters}
 

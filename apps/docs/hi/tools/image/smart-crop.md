@@ -1,8 +1,8 @@
 ---
 description: "सब्जेक्ट-, फ़ेस-, और एन्ट्रॉपी-अवेयर क्रॉपिंग जो Sharp और AI फ़ेस डिटेक्शन का उपयोग करके छवियों को बुद्धिमानी से फ़्रेम करती है।"
-i18n_source_hash: 0ed18f86d4b6
-i18n_provenance: human
-i18n_output_hash: c755775a51dc
+i18n_source_hash: 7982e2c0ccf6
+i18n_provenance: machine
+i18n_output_hash: b9c9240d5707
 i18n_hash_version: 2
 ---
 
@@ -16,7 +16,7 @@ i18n_hash_version: 2
 
 **Processing:** असिंक्रोनस (202 लौटाता है, SSE के माध्यम से स्थिति के लिए `/api/v1/jobs/{jobId}/progress` को पोल करें)
 
-**Model bundle:** `face-detection` (200-300 MB) - केवल `face` मोड के लिए आवश्यक
+**Model bundle:** `face-detection` (30-60 MB) - केवल `face` मोड के लिए आवश्यक
 
 ## Parameters {#parameters}
 
@@ -32,7 +32,7 @@ i18n_hash_version: 2
 | sensitivity | number | No | `0.5` | फ़ेस डिटेक्शन संवेदनशीलता (0-1) |
 | threshold | integer | No | `30` | बैकग्राउंड डिटेक्शन के लिए ट्रिम मोड थ्रेशोल्ड (0-255) |
 | padToSquare | boolean | No | `false` | ट्रिम किए गए परिणाम को वर्ग में पैड करें |
-| padColor | string | No | `"#ffffff"` | पैडिंग के लिए बैकग्राउंड रंग |
+| padColor | string | No | `"#ffffff"` | पैडिंग के लिए बैकग्राउंड रंग (`#rrggbb`) |
 | targetSize | integer | No | - | पैड किए गए आउटपुट के लिए लक्ष्य आकार (पिक्सेल) |
 | quality | integer | No | - | आउटपुट गुणवत्ता (1-100) |
 
@@ -90,8 +90,8 @@ AI का उपयोग करके चेहरों का पता ल�
 
 ## Notes {#notes}
 
-- यह टूल `executionHint: "long"` के साथ `createToolRoute` फ़ैक्टरी का उपयोग करता है, इसलिए यह SSE प्रगति के साथ 202 लौटाता है।
-- फ़ेस मोड के लिए `face-detection` मॉडल बंडल (200-300 MB) आवश्यक है।
+- यह टूल `createToolRoute` के साथ `executionHint: "long"` फ़ैक्टरी का उपयोग करता है, इसलिए यह SSE प्रगति के साथ 202 लौटाता है।
+- फ़ेस मोड के लिए `face-detection` मॉडल बंडल (30-60 MB) आवश्यक है।
 - सब्जेक्ट और ट्रिम मोड बिना किसी AI मॉडल बंडल के काम करते हैं।
 - `facePreset` यह निर्धारित करता है कि क्रॉप पहचाने गए चेहरों को कितनी कसकर फ़्रेम करता है: `closeup` सबसे कसा हुआ है, `half-body` सबसे चौड़ा है।
 - यदि कोई चौड़ाई/ऊँचाई निर्दिष्ट नहीं है, तो डिफ़ॉल्ट 1080x1080 है।

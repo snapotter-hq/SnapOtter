@@ -1,8 +1,9 @@
 ---
 description: "縫隙裁剪（seam-carving）縮放，沿低重要度路徑增減像素，以保留關鍵內容與臉部。"
-i18n_source_hash: a4adf011b2bd
-i18n_provenance: human
-i18n_output_hash: c169c3b2696e
+i18n_source_hash: 80f3a367ed3a
+i18n_provenance: machine
+i18n_output_hash: 82c4fb394703
+i18n_hash_version: 2
 ---
 
 # 內容感知縮放 {#content-aware-resize}
@@ -15,7 +16,7 @@ i18n_output_hash: c169c3b2696e
 
 **處理方式：** 非同步（回傳 202，透過 SSE 輪詢 `/api/v1/jobs/{jobId}/progress` 取得狀態）
 
-**模型套件：** 基本操作不需要。若啟用臉部保護，則使用 `face-detection` 套件（200-300 MB）。
+**模型套件：** 基本操作不需要。若啟用臉部保護，則使用 `face-detection` 套件（30-60 MB）。
 
 ## 參數 {#parameters}
 

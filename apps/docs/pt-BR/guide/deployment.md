@@ -1,8 +1,8 @@
 ---
 description: "Implante o SnapOtter em produção com Docker. Requisitos de hardware, configuração de GPU e configurações de proxy reverso para Nginx, Traefik e Cloudflare."
-i18n_source_hash: bb8c7cb85f04
-i18n_provenance: human
-i18n_output_hash: 3bccf8a6d0fe
+i18n_source_hash: 369567b42fad
+i18n_provenance: machine
+i18n_output_hash: 19ee8f1eaabf
 i18n_hash_version: 2
 ---
 
@@ -330,10 +330,10 @@ Algumas ferramentas dependem de mais de um pacote compartilhado. Por exemplo, o 
 
 Armazenamento dos pacotes de IA opcionais e pisos de memória da CPU (o SnapOtter verifica a memória disponível antes de despachar para o sidecar Python e recusa imediatamente execuções abaixo do piso de memória livre do pacote):
 
-| Pacote | Tamanho em disco | Piso de memória da CPU |
+| Pacote | Tamanho do download | Piso de memória da CPU |
 |---|---|---|
-| Detecção de rostos | 200-300 MB | 2 GB de RAM do host (~0,5 GB livres) |
-| Transcrição | ~600 MB | 4 GB de RAM do host (~2 GB livres) |
+| Detecção de rostos | 30-60 MB | 2 GB de RAM do host (~0,5 GB livres) |
+| Transcrição | 800-900 MB | 4 GB de RAM do host (~2 GB livres) |
 | Borracha de objetos + Colorização | 1-2 GB | 4 GB de RAM do host (~2 GB livres) |
 | OCR preciso (`balanced`/`best`) | ~208-234 MiB de download / ~409-488 MiB instalado | 4 GiB de memória efetiva configurada (`fast` roda em 2 GB) |
 | Remoção de fundo | 4-5 GB | 4 GB de RAM do host (~2,5 GB livres) |

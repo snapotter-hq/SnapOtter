@@ -1,8 +1,8 @@
 ---
 description: "مرجع محرك الذكاء الاصطناعي مع جميع أدوات التعلم الآلي المحلية. إزالة الخلفية، وتحسين الدقة، وقراءة النصوص (OCR)، واكتشاف الوجوه، وترميم الصور، والمزيد."
-i18n_source_hash: fcc8c1726e5b
+i18n_source_hash: 36a73ff881fa
 i18n_provenance: machine
-i18n_output_hash: db131400b11d
+i18n_output_hash: 39f5d7000d07
 i18n_hash_version: 2
 ---
 
@@ -62,13 +62,13 @@ Node.js Tool Route
 | الحزمة | الحجم | الحد الأدنى لذاكرة CPU | مجموعة التبعيات المشتركة | الأدوات التي تستخدمها |
 |--------|------|-------------------------|-------------------------|-------------------|
 | `background-removal` | 4-5 GB | 4 GB RAM (~2.5 GB متاحة) | تنعيم الخلفية rembg / BiRefNet | remove-background, passport-photo, transparency-fixer, background-replace, blur-background |
-| `face-detection` | 200-300 MB | 2 GB RAM (~0.5 GB متاحة) | اكتشاف الوجوه والمعالم في MediaPipe | blur-faces, red-eye-removal, smart-crop |
+| `face-detection` | 30-60 MB | 2 GB RAM (~0.5 GB متاحة) | اكتشاف الوجوه والمعالم في MediaPipe | blur-faces, red-eye-removal, smart-crop |
 | `object-eraser-colorize` | 1-2 GB | 4 GB RAM (~2 GB متاحة) | الرسم الداخلي/الخارجي بـ LaMa و DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | 8 GB RAM (~6 GB متاحة) | رسم داخلي عالي الجودة بـ Stable Diffusion 1.5 | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 GB | 4 GB RAM (~2.5 GB متاحة) | RealESRGAN و GFPGAN / CodeFormer وإزالة التشويش | upscale, enhance-faces, noise-removal |
 | `photo-restoration` | 4-5 GB | 4 GB RAM (~3 GB متاحة) | مسار إصلاح الخدوش والترميم | restore-photo |
 | `ocr` | ~208-234 MiB تنزيل / ~409-488 MiB مثبتة | 4 GiB ذاكرة فعلية مهيأة (`fast` يعمل على 2 GB) | اختياري RapidOCR 3.9.1، ONNX Runtime 1.20.1، ونماذج PP-OCR المثبتة | ocr وocr-pdf (`balanced` و`best` فقط) |
-| `transcription` | ~600 MB | 4 GB RAM (~2 GB متاحة) | نماذج تحويل الكلام إلى نص faster-whisper | transcribe-audio, auto-subtitles |
+| `transcription` | 800-900 MB | 4 GB RAM (~2 GB متاحة) | نماذج تحويل الكلام إلى نص faster-whisper | transcribe-audio, auto-subtitles |
 
 أدوات ذات تبعيات عبر عدة حزم:
 

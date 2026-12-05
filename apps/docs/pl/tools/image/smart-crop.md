@@ -1,8 +1,8 @@
 ---
 description: "Kadrowanie uwzględniające obiekt, twarze i entropię, które inteligentnie komponuje obrazy przy użyciu Sharp i wykrywania twarzy przez AI."
-i18n_source_hash: 0ed18f86d4b6
-i18n_provenance: human
-i18n_output_hash: c18400a0b1c4
+i18n_source_hash: 7982e2c0ccf6
+i18n_provenance: machine
+i18n_output_hash: 53904d5c3fa4
 i18n_hash_version: 2
 ---
 
@@ -16,7 +16,7 @@ Inteligentne kadrowanie uwzględniające obiekt, twarze lub przycinanie tła. Wy
 
 **Przetwarzanie:** Asynchroniczne (zwraca 202, odpytuj `/api/v1/jobs/{jobId}/progress` o status przez SSE)
 
-**Pakiet modeli:** `face-detection` (200-300 MB) - wymagany tylko dla trybu `face`
+**Pakiet modeli:** `face-detection` (30-60 MB) - wymagany tylko dla trybu `face`
 
 ## Parametry {#parameters}
 
@@ -32,7 +32,7 @@ Inteligentne kadrowanie uwzględniające obiekt, twarze lub przycinanie tła. Wy
 | sensitivity | number | Nie | `0.5` | Czułość wykrywania twarzy (0-1) |
 | threshold | integer | Nie | `30` | Próg trybu przycinania dla wykrywania tła (0-255) |
 | padToSquare | boolean | Nie | `false` | Uzupełnij przycięty wynik do kwadratu |
-| padColor | string | Nie | `"#ffffff"` | Kolor tła dla uzupełnienia |
+| padColor | string | Nie | `"#ffffff"` | Kolor tła dla uzupełnienia (`#rrggbb`) |
 | targetSize | integer | Nie | - | Docelowy rozmiar uzupełnionego wyniku (piksele) |
 | quality | integer | Nie | - | Jakość wyjściowa (1-100) |
 
@@ -91,7 +91,7 @@ Usuwa jednolite obramowania/tło z obrazu. Opcjonalnie uzupełnia wynik do kwadr
 ## Uwagi {#notes}
 
 - To narzędzie używa fabryki `createToolRoute` z `executionHint: "long"`, więc zwraca 202 z postępem przez SSE.
-- Tryb twarzy wymaga pakietu modeli `face-detection` (200-300 MB).
+- Tryb twarzy wymaga pakietu modeli `face-detection` (30-60 MB).
 - Tryby obiektu i przycinania działają bez żadnego pakietu modeli AI.
 - `facePreset` określa, jak ciasno kadr obejmuje wykryte twarze: `closeup` jest najciaśniejszy, a `half-body` najszerszy.
 - Jeśli nie określono szerokości/wysokości, domyślnie przyjmuje 1080x1080.

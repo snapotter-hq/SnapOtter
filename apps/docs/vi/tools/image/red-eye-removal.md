@@ -1,8 +1,9 @@
 ---
 description: "Phát hiện và sửa mắt đỏ do đèn flash máy ảnh gây ra, do AI hỗ trợ."
-i18n_source_hash: 647c6ff1ef7c
-i18n_provenance: human
-i18n_output_hash: d839f0139ddd
+i18n_source_hash: d193f30901d9
+i18n_provenance: machine
+i18n_output_hash: e2ac5cd3dc6c
+i18n_hash_version: 2
 ---
 
 # Red Eye Removal {#red-eye-removal}
@@ -15,7 +16,7 @@ Phát hiện và sửa mắt đỏ do đèn flash máy ảnh gây ra, do AI hỗ
 
 **Processing:** Bất đồng bộ (trả về 202, thăm dò `/api/v1/jobs/{jobId}/progress` để lấy trạng thái qua SSE)
 
-**Model bundle:** `face-detection` (200-300 MB)
+**Model bundle:** `face-detection` (30-60 MB)
 
 ## Parameters {#parameters}
 
@@ -72,7 +73,7 @@ data: {"phase":"processing","stage":"Detecting red eyes...","percent":40}
 
 ## Notes {#notes}
 
-- Yêu cầu cài đặt model bundle `face-detection` (200-300 MB).
+- Yêu cầu cài đặt model bundle `face-detection` (30-60 MB).
 - Trước tiên phát hiện khuôn mặt, sau đó xác định các vùng mắt trong mỗi khuôn mặt, và cuối cùng nhận dạng và sửa các pixel mắt đỏ.
 - Số lượng `facesDetected` cho biết đã tìm thấy bao nhiêu khuôn mặt; `eyesCorrected` là tổng số mắt riêng lẻ đã được sửa mắt đỏ.
 - Đầu ra luôn là PNG để bảo toàn chất lượng tối đa.

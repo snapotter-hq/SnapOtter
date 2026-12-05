@@ -1,8 +1,8 @@
 ---
 description: "Справочник по AI-движку со всеми локальными ML-инструментами. Удаление фона, апскейлинг, OCR, распознавание лиц, реставрация фотографий и другое."
-i18n_source_hash: fcc8c1726e5b
+i18n_source_hash: 36a73ff881fa
 i18n_provenance: machine
-i18n_output_hash: 0bac2c32daaf
+i18n_output_hash: 6ebca51e4655
 i18n_hash_version: 2
 ---
 
@@ -62,13 +62,13 @@ Docker-образ поставляется вместе с приложение�
 | Пакет | Размер | Минимум памяти CPU | Общая группа зависимостей | Инструменты, использующие его |
 |--------|------|------------------|-------------------------|-------------------|
 | `background-removal` | 4-5 GB | 4 ГБ RAM (~2,5 ГБ свободно) | матирование фона rembg / BiRefNet | remove-background, passport-photo, transparency-fixer, background-replace, blur-background |
-| `face-detection` | 200-300 MB | 2 ГБ RAM (~0,5 ГБ свободно) | распознавание лиц и ключевых точек MediaPipe | blur-faces, red-eye-removal, smart-crop |
+| `face-detection` | 30-60 MB | 2 ГБ RAM (~0,5 ГБ свободно) | распознавание лиц и ключевых точек MediaPipe | blur-faces, red-eye-removal, smart-crop |
 | `object-eraser-colorize` | 1-2 GB | 4 ГБ RAM (~2 ГБ свободно) | инпейнтинг/аутпейнтинг LaMa и DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | 8 ГБ RAM (~6 ГБ свободно) | высококачественный инпейнтинг Stable Diffusion 1.5 | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 GB | 4 ГБ RAM (~2,5 ГБ свободно) | RealESRGAN, GFPGAN / CodeFormer, шумоподавление | upscale, enhance-faces, noise-removal |
 | `photo-restoration` | 4-5 GB | 4 ГБ RAM (~3 ГБ свободно) | конвейер устранения царапин и реставрации | restore-photo |
 | `ocr` | ~208-234 MiB для загрузки / ~409-488 MiB после установки | 4 GiB настроенной эффективной памяти (`fast` работает на 2 ГБ) | Дополнительные модели RapidOCR 3.9.1, ONNX Runtime 1.20.1 и закрепленные модели PP-OCR | ocr, ocr-pdf (только `balanced` и `best`) |
-| `transcription` | ~600 MB | 4 ГБ RAM (~2 ГБ свободно) | модели преобразования речи в текст faster-whisper | transcribe-audio, auto-subtitles |
+| `transcription` | 800-900 MB | 4 ГБ RAM (~2 ГБ свободно) | модели преобразования речи в текст faster-whisper | transcribe-audio, auto-subtitles |
 
 Инструменты с межпакетными зависимостями:
 

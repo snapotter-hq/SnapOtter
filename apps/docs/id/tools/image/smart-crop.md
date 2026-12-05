@@ -1,8 +1,8 @@
 ---
 description: "Pemangkasan yang sadar-subjek, sadar-wajah, dan sadar-entropi yang membingkai gambar secara cerdas menggunakan Sharp dan deteksi wajah AI."
-i18n_source_hash: 0ed18f86d4b6
-i18n_provenance: human
-i18n_output_hash: 3c9e3302e892
+i18n_source_hash: 7982e2c0ccf6
+i18n_provenance: machine
+i18n_output_hash: a64d842f367e
 i18n_hash_version: 2
 ---
 
@@ -16,7 +16,7 @@ Pemangkasan cerdas yang sadar-subjek, sadar-wajah, atau berbasis trim. Menggunak
 
 **Processing:** Asinkron (mengembalikan 202, poll `/api/v1/jobs/{jobId}/progress` untuk status melalui SSE)
 
-**Model bundle:** `face-detection` (200-300 MB) - hanya diperlukan untuk mode `face`
+**Model bundle:** `face-detection` (30-60 MB) - hanya diperlukan untuk mode `face`
 
 ## Parameters {#parameters}
 
@@ -32,7 +32,7 @@ Pemangkasan cerdas yang sadar-subjek, sadar-wajah, atau berbasis trim. Menggunak
 | sensitivity | number | No | `0.5` | Sensitivitas deteksi wajah (0-1) |
 | threshold | integer | No | `30` | Ambang mode trim untuk deteksi latar belakang (0-255) |
 | padToSquare | boolean | No | `false` | Melapisi hasil yang di-trim menjadi persegi |
-| padColor | string | No | `"#ffffff"` | Warna latar belakang untuk padding |
+| padColor | string | No | `"#ffffff"` | Warna latar belakang untuk padding (`#rrggbb`) |
 | targetSize | integer | No | - | Ukuran target untuk keluaran yang dipadding (piksel) |
 | quality | integer | No | - | Kualitas keluaran (1-100) |
 
@@ -91,7 +91,7 @@ Menghapus tepi/latar belakang yang seragam dari gambar. Secara opsional melapisi
 ## Notes {#notes}
 
 - Alat ini menggunakan factory `createToolRoute` dengan `executionHint: "long"`, sehingga mengembalikan 202 dengan progres SSE.
-- Mode face memerlukan model bundle `face-detection` (200-300 MB).
+- Mode face memerlukan model bundle `face-detection` (30-60 MB).
 - Mode subject dan trim bekerja tanpa model bundle AI apa pun.
 - `facePreset` menentukan seberapa ketat pemangkasan membingkai wajah yang terdeteksi: `closeup` adalah yang paling ketat, `half-body` adalah yang paling luas.
 - Jika tidak ada width/height yang ditentukan, default ke 1080x1080.

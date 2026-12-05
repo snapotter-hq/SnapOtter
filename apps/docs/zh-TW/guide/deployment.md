@@ -1,8 +1,8 @@
 ---
 description: "使用 Docker 將 SnapOtter 部署到正式環境。包含硬體需求、GPU 設定，以及 Nginx、Traefik 與 Cloudflare 的反向代理設定。"
-i18n_source_hash: bb8c7cb85f04
-i18n_provenance: human
-i18n_output_hash: 4d0dff933def
+i18n_source_hash: 369567b42fad
+i18n_provenance: machine
+i18n_output_hash: 9ddeaa4648fb
 i18n_hash_version: 2
 ---
 
@@ -330,10 +330,10 @@ SnapOtter 刻意不把這些模型下載內容內建於 Docker 映像檔中。AI
 
 選用 AI 套件的儲存空間與 CPU 記憶體下限（SnapOtter 在分派到 Python sidecar 之前會檢查可用記憶體，並在低於套件的可用記憶體下限時立即拒絕執行）：
 
-| 套件 | 磁碟大小 | CPU 記憶體下限 |
+| 套件 | 下載大小 | CPU 記憶體下限 |
 |---|---|---|
-| 臉部偵測 | 200-300 MB | 2 GB 主機 RAM（約 0.5 GB 可用） |
-| 轉錄 | 約 600 MB | 4 GB 主機 RAM（約 2 GB 可用） |
+| 臉部偵測 | 30-60 MB | 2 GB 主機 RAM（約 0.5 GB 可用） |
+| 轉錄 | 800-900 MB | 4 GB 主機 RAM（約 2 GB 可用） |
 | 物件橡皮擦 + 上色 | 1-2 GB | 4 GB 主機 RAM（約 2 GB 可用） |
 | 精準 OCR（`balanced`/`best`） | 約 208-234 MiB 下載 / 約 409-488 MiB 安裝後 | 4 GiB 設定的有效記憶體（`fast` 可在 2 GB 上執行） |
 | 背景移除 | 4-5 GB | 4 GB 主機 RAM（約 2.5 GB 可用） |

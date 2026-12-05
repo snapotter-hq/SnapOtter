@@ -1,8 +1,9 @@
 ---
 description: "AI 顔検出で画像内の顔を自動検出してぼかし、プライバシー保護と GDPR に準拠した匿名化を行います。"
-i18n_source_hash: 314e3e16a422
-i18n_provenance: human
-i18n_output_hash: a863b71fd7e4
+i18n_source_hash: b20c3adb62e6
+i18n_provenance: machine
+i18n_output_hash: 4d4760ff69fa
+i18n_hash_version: 2
 ---
 
 # 顔と個人情報のぼかし {#face-pii-blur}
@@ -15,7 +16,7 @@ AI 対応の顔検出 (MediaPipe) を使用して、画像内の顔を自動検�
 
 **処理:** 非同期 (202 を返し、SSE でステータスを `/api/v1/jobs/{jobId}/progress` からポーリング)
 
-**モデルバンドル:** `face-detection` (200 ～ 300 MB)
+**モデルバンドル:** `face-detection` (30 ～ 60 MB)
 
 ## Parameters {#parameters}
 
@@ -89,7 +90,7 @@ data: {"phase":"processing","stage":"Detecting faces...","percent":40}
 
 ## Notes {#notes}
 
-- `face-detection` モデルバンドルのインストールが必要です (200 ～ 300 MB)。
+- `face-detection` モデルバンドルのインストールが必要です (30 ～ 60 MB)。
 - 出力形式は入力形式に自動的に一致します。
 - `faces` 配列には、検出された各顔のバウンディングボックス座標 (x、y、width、height) が含まれます。
 - 部分的に隠れている顔を含め、より多くの顔を検出するには `sensitivity` を上げてください (1.0 に近づける)。

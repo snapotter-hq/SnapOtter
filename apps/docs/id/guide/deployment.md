@@ -1,8 +1,8 @@
 ---
 description: "Deploy SnapOtter ke produksi dengan Docker. Kebutuhan perangkat keras, pengaturan GPU, dan konfigurasi reverse proxy untuk Nginx, Traefik, dan Cloudflare."
-i18n_source_hash: bb8c7cb85f04
-i18n_provenance: human
-i18n_output_hash: 5adf53b84a07
+i18n_source_hash: 369567b42fad
+i18n_provenance: machine
+i18n_output_hash: b9f21b03fb35
 i18n_hash_version: 2
 ---
 
@@ -330,10 +330,10 @@ Beberapa alat bergantung pada lebih dari satu bundel bersama. Misalnya, Passport
 
 Penyimpanan paket AI opsional dan batas bawah memori CPU (SnapOtter memeriksa memori yang tersedia sebelum mengirim ke sidecar Python dan langsung menolak proses di bawah batas memori bebas bundel):
 
-| Bundel | Ukuran Disk | Batas Bawah Memori CPU |
+| Bundel | Ukuran Unduhan | Batas Bawah Memori CPU |
 |---|---|---|
-| Deteksi wajah | 200-300 MB | RAM host 2 GB (~0,5 GB bebas) |
-| Transkripsi | ~600 MB | RAM host 4 GB (~2 GB bebas) |
+| Deteksi wajah | 30-60 MB | RAM host 2 GB (~0,5 GB bebas) |
+| Transkripsi | 800-900 MB | RAM host 4 GB (~2 GB bebas) |
 | Object eraser + Colorize | 1-2 GB | RAM host 4 GB (~2 GB bebas) |
 | OCR akurat (`balanced`/`best`) | unduhan ~208-234 MiB / terpasang ~409-488 MiB | Memori efektif terkonfigurasi 4 GiB (`fast` berjalan di 2 GB) |
 | Penghapusan latar belakang | 4-5 GB | RAM host 4 GB (~2,5 GB bebas) |

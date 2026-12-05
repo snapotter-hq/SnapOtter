@@ -1,8 +1,9 @@
 ---
 description: "Zmiana rozmiaru metodą wycinania szwów, która dodaje lub usuwa piksele wzdłuż ścieżek o niskim znaczeniu, aby zachować kluczową zawartość i twarze."
-i18n_source_hash: a4adf011b2bd
-i18n_provenance: human
-i18n_output_hash: 263de1fa814b
+i18n_source_hash: 80f3a367ed3a
+i18n_provenance: machine
+i18n_output_hash: db3ab16f374e
+i18n_hash_version: 2
 ---
 
 # Zmiana rozmiaru uwzględniająca treść {#content-aware-resize}
@@ -15,7 +16,7 @@ Zmiana rozmiaru metodą wycinania szwów, która inteligentnie usuwa lub dodaje 
 
 **Przetwarzanie:** asynchroniczne (zwraca 202, odpytuj `/api/v1/jobs/{jobId}/progress` o status przez SSE)
 
-**Pakiet modelu:** żaden nie jest wymagany do podstawowego działania. Ochrona twarzy używa pakietu `face-detection` (200-300 MB), jeśli jest włączona.
+**Pakiet modelu:** żaden nie jest wymagany do podstawowego działania. Ochrona twarzy używa pakietu `face-detection` (30-60 MB), jeśli jest włączona.
 
 ## Parametry {#parameters}
 

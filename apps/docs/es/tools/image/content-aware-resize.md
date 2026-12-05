@@ -1,8 +1,9 @@
 ---
 description: "Redimensionado por seam carving que añade o elimina píxeles a lo largo de rutas de baja importancia para preservar el contenido clave y las caras."
-i18n_source_hash: a4adf011b2bd
-i18n_provenance: human
-i18n_output_hash: fa90abf96729
+i18n_source_hash: 80f3a367ed3a
+i18n_provenance: machine
+i18n_output_hash: 7bddd832708a
+i18n_hash_version: 2
 ---
 
 # Redimensionado con reconocimiento de contenido {#content-aware-resize}
@@ -15,7 +16,7 @@ Redimensionado por seam carving que elimina o añade de forma inteligente píxel
 
 **Procesamiento:** Asíncrono (devuelve 202, consulta `/api/v1/jobs/{jobId}/progress` para conocer el estado mediante SSE)
 
-**Paquete de modelo:** Ninguno necesario para la operación básica. La protección de caras usa el paquete `face-detection` (200-300 MB) si se activa.
+**Paquete de modelo:** Ninguno necesario para la operación básica. La protección de caras usa el paquete `face-detection` (30-60 MB) si se activa.
 
 ## Parámetros {#parameters}
 

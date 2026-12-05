@@ -1,8 +1,8 @@
 ---
 description: "Implementeer SnapOtter in productie met Docker. Hardwarevereisten, GPU-installatie en reverse proxy-configuraties voor Nginx, Traefik en Cloudflare."
-i18n_source_hash: bb8c7cb85f04
-i18n_provenance: human
-i18n_output_hash: 08bca2677252
+i18n_source_hash: 369567b42fad
+i18n_provenance: machine
+i18n_output_hash: 55872eeea570
 i18n_hash_version: 2
 ---
 
@@ -330,10 +330,10 @@ Sommige tools hangen van meer dan één gedeelde bundel af. Pasfoto heeft bijvoo
 
 Opslag en CPU-geheugenondergrens van optionele AI-pakketten (SnapOtter controleert het beschikbare geheugen voordat het naar de Python-sidecar stuurt en weigert uitvoeringen onder de ondergrens voor vrij geheugen van de bundel onmiddellijk):
 
-| Bundel | Schijfgrootte | CPU-geheugenondergrens |
+| Bundel | Downloadgrootte | CPU-geheugenondergrens |
 |---|---|---|
-| Gezichtsdetectie | 200-300 MB | 2 GB host-RAM (~0,5 GB vrij) |
-| Transcriptie | ~600 MB | 4 GB host-RAM (~2 GB vrij) |
+| Gezichtsdetectie | 30-60 MB | 2 GB host-RAM (~0,5 GB vrij) |
+| Transcriptie | 800-900 MB | 4 GB host-RAM (~2 GB vrij) |
 | Objectwisser + Inkleuren | 1-2 GB | 4 GB host-RAM (~2 GB vrij) |
 | Nauwkeurige OCR (`balanced`/`best`) | ~208-234 MiB download / ~409-488 MiB geïnstalleerd | 4 GiB geconfigureerd effectief geheugen (`fast` draait op 2 GB) |
 | Achtergrondverwijdering | 4-5 GB | 4 GB host-RAM (~2,5 GB vrij) |

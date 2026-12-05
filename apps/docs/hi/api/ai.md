@@ -1,8 +1,8 @@
 ---
 description: "सभी लोकल ML टूल के साथ AI इंजन संदर्भ। बैकग्राउंड हटाना, अपस्केलिंग, OCR, फेस डिटेक्शन, फोटो रिस्टोरेशन, और बहुत कुछ।"
-i18n_source_hash: fcc8c1726e5b
+i18n_source_hash: 36a73ff881fa
 i18n_provenance: machine
-i18n_output_hash: bb7ac2479883
+i18n_output_hash: ec405f4c93f6
 i18n_hash_version: 2
 ---
 
@@ -62,13 +62,13 @@ Docker इमेज एप्लिकेशन के साथ-साथ स�
 | बंडल | आकार | CPU मेमोरी न्यूनतम | साझा डिपेंडेंसी समूह | इसका उपयोग करने वाले टूल |
 |--------|------|------------------|-------------------------|-------------------|
 | `background-removal` | 4-5 GB | 4 GB RAM (~2.5 GB मुक्त) | rembg / BiRefNet बैकग्राउंड मैटिंग | remove-background, passport-photo, transparency-fixer, background-replace, blur-background |
-| `face-detection` | 200-300 MB | 2 GB RAM (~0.5 GB मुक्त) | MediaPipe फेस डिटेक्शन और लैंडमार्क | blur-faces, red-eye-removal, smart-crop |
+| `face-detection` | 30-60 MB | 2 GB RAM (~0.5 GB मुक्त) | MediaPipe फेस डिटेक्शन और लैंडमार्क | blur-faces, red-eye-removal, smart-crop |
 | `object-eraser-colorize` | 1-2 GB | 4 GB RAM (~2 GB मुक्त) | LaMa इनपेंटिंग/आउटपेंटिंग और DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | 8 GB RAM (~6 GB मुक्त) | Stable Diffusion 1.5 उच्च-गुणवत्ता इनपेंटिंग | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 GB | 4 GB RAM (~2.5 GB मुक्त) | RealESRGAN, GFPGAN / CodeFormer, डीनॉइज़िंग | upscale, enhance-faces, noise-removal |
 | `photo-restoration` | 4-5 GB | 4 GB RAM (~3 GB मुक्त) | स्क्रैच रिपेयर और रिस्टोरेशन पाइपलाइन | restore-photo |
 | `ocr` | ~208-234 MiB डाउनलोड / ~409-488 MiB स्थापित | 4 GiB कॉन्फ़िगर प्रभावी मेमोरी (`fast` 2 GB पर चलता है) | वैकल्पिक RapidOCR 3.9.1, ONNX Runtime 1.20.1, और पिन किए गए PP-OCR मॉडल | ओसीआर, ओसीआर-पीडीएफ (केवल `balanced` और `best`) |
-| `transcription` | ~600 MB | 4 GB RAM (~2 GB मुक्त) | faster-whisper स्पीच-टू-टेक्स्ट मॉडल | transcribe-audio, auto-subtitles |
+| `transcription` | 800-900 MB | 4 GB RAM (~2 GB मुक्त) | faster-whisper स्पीच-टू-टेक्स्ट मॉडल | transcribe-audio, auto-subtitles |
 
 क्रॉस-बंडल डिपेंडेंसी वाले टूल:
 

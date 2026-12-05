@@ -1,8 +1,8 @@
 ---
 description: "Tüm yerel ML araçlarını içeren AI motoru referansı. Arka plan kaldırma, büyütme, OCR, yüz algılama, fotoğraf onarımı ve daha fazlası."
-i18n_source_hash: fcc8c1726e5b
+i18n_source_hash: 36a73ff881fa
 i18n_provenance: machine
-i18n_output_hash: 134b6fd40bfb
+i18n_output_hash: 77e5cb168f40
 i18n_hash_version: 2
 ---
 
@@ -62,13 +62,13 @@ Docker imajı, uygulamayı artı ortak çalışma zamanını içerir. Büyük mo
 | Paket | Boyut | CPU bellek tabanı | Paylaşılan bağımlılık grubu | Onu kullanan araçlar |
 |--------|------|------------------|-------------------------|-------------------|
 | `background-removal` | 4-5 GB | 4 GB RAM (~2,5 GB boş) | rembg / BiRefNet arka plan matlama | remove-background, passport-photo, transparency-fixer, background-replace, blur-background |
-| `face-detection` | 200-300 MB | 2 GB RAM (~0,5 GB boş) | MediaPipe yüz algılama ve işaret noktaları | blur-faces, red-eye-removal, smart-crop |
+| `face-detection` | 30-60 MB | 2 GB RAM (~0,5 GB boş) | MediaPipe yüz algılama ve işaret noktaları | blur-faces, red-eye-removal, smart-crop |
 | `object-eraser-colorize` | 1-2 GB | 4 GB RAM (~2 GB boş) | LaMa inpainting/outpainting ve DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | 8 GB RAM (~6 GB boş) | Stable Diffusion 1.5 yüksek kaliteli inpainting | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 GB | 4 GB RAM (~2,5 GB boş) | RealESRGAN, GFPGAN / CodeFormer, gürültü giderme | upscale, enhance-faces, noise-removal |
 | `photo-restoration` | 4-5 GB | 4 GB RAM (~3 GB boş) | çizik onarımı ve restorasyon hattı | restore-photo |
 | `ocr` | ~208-234 MiB indirme / ~409-488 MiB kurulu | Yapılandırılmış 4 GiB etkin bellek (`fast` 2 GB ile çalışır) | İsteğe bağlı RapidOCR 3.9.1, ONNX Runtime 1.20.1 ve sabitlenmiş PP-OCR modelleri | ocr, ocr-pdf (yalnızca `balanced` ve `best`) |
-| `transcription` | ~600 MB | 4 GB RAM (~2 GB boş) | faster-whisper konuşmadan metne modelleri | transcribe-audio, auto-subtitles |
+| `transcription` | 800-900 MB | 4 GB RAM (~2 GB boş) | faster-whisper konuşmadan metne modelleri | transcribe-audio, auto-subtitles |
 
 Çapraz paket bağımlılıkları olan araçlar:
 

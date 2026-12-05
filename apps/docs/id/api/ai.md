@@ -1,8 +1,8 @@
 ---
 description: "Referensi mesin AI dengan semua alat ML lokal. Penghapusan latar belakang, upscaling, OCR, deteksi wajah, restorasi foto, dan lainnya."
-i18n_source_hash: fcc8c1726e5b
+i18n_source_hash: 36a73ff881fa
 i18n_provenance: machine
-i18n_output_hash: f4cc89001d42
+i18n_output_hash: 9c3deafbd3b0
 i18n_hash_version: 2
 ---
 
@@ -62,13 +62,13 @@ Sebagian besar alat AI memerlukan satu atau lebih paket fitur sebelum dapat dija
 | Bundel | Ukuran | Batas minimum memori CPU | Grup dependensi bersama | Alat yang memakainya |
 |--------|------|------------------|-------------------------|-------------------|
 | `background-removal` | 4-5 GB | 4 GB RAM (~2.5 GB bebas) | matting latar belakang rembg / BiRefNet | remove-background, passport-photo, transparency-fixer, background-replace, blur-background |
-| `face-detection` | 200-300 MB | 2 GB RAM (~0.5 GB bebas) | deteksi wajah dan landmark MediaPipe | blur-faces, red-eye-removal, smart-crop |
+| `face-detection` | 30-60 MB | 2 GB RAM (~0.5 GB bebas) | deteksi wajah dan landmark MediaPipe | blur-faces, red-eye-removal, smart-crop |
 | `object-eraser-colorize` | 1-2 GB | 4 GB RAM (~2 GB bebas) | inpainting/outpainting LaMa dan DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | 8 GB RAM (~6 GB bebas) | inpainting kualitas tinggi Stable Diffusion 1.5 | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 GB | 4 GB RAM (~2.5 GB bebas) | RealESRGAN, GFPGAN / CodeFormer, denoising | upscale, enhance-faces, noise-removal |
 | `photo-restoration` | 4-5 GB | 4 GB RAM (~3 GB bebas) | pipeline perbaikan goresan dan restorasi | restore-photo |
 | `ocr` | ~208-234 MiB unduhan / ~409-488 MiB terpasang | 4 GiB memori efektif yang dikonfigurasi (`fast` berjalan pada 2 GB) | Opsional RapidOCR 3.9.1, ONNX Runtime 1.20.1, dan model PP-OCR yang disematkan | ocr, ocr-pdf (hanya `balanced` dan `best`) |
-| `transcription` | ~600 MB | 4 GB RAM (~2 GB bebas) | model speech-to-text faster-whisper | transcribe-audio, auto-subtitles |
+| `transcription` | 800-900 MB | 4 GB RAM (~2 GB bebas) | model speech-to-text faster-whisper | transcribe-audio, auto-subtitles |
 
 Alat dengan dependensi lintas bundel:
 

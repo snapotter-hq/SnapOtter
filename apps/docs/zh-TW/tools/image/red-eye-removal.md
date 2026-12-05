@@ -1,8 +1,9 @@
 ---
 description: "AI 驅動的偵測與更正，處理相機閃光燈造成的紅眼。"
-i18n_source_hash: 647c6ff1ef7c
-i18n_provenance: human
-i18n_output_hash: a2e5e426a371
+i18n_source_hash: d193f30901d9
+i18n_provenance: machine
+i18n_output_hash: 527fbe2ac4c0
+i18n_hash_version: 2
 ---
 
 # 紅眼移除 {#red-eye-removal}
@@ -15,7 +16,7 @@ AI 驅動的偵測與更正，處理相機閃光燈造成的紅眼。
 
 **處理方式：** 非同步（傳回 202，透過 SSE 輪詢 `/api/v1/jobs/{jobId}/progress` 以取得狀態）
 
-**模型套件包：** `face-detection`（200-300 MB）
+**模型套件包：** `face-detection`（30-60 MB）
 
 ## 參數 {#parameters}
 
@@ -72,7 +73,7 @@ data: {"phase":"processing","stage":"Detecting red eyes...","percent":40}
 
 ## 注意事項 {#notes}
 
-- 需要安裝 `face-detection` 模型套件包（200-300 MB）。
+- 需要安裝 `face-detection` 模型套件包（30-60 MB）。
 - 會先偵測臉部，接著在每張臉部中定位眼睛區域，最後辨識並更正紅眼像素。
 - `facesDetected` 計數表示找到多少張臉；`eyesCorrected` 是完成紅眼更正的個別眼睛總數。
 - 輸出一律為 PNG，以達到最佳品質保留。

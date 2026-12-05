@@ -12,7 +12,7 @@ Smart subject-aware, face-aware, or trim-based cropping. Uses Sharp's attention/
 
 **Processing:** Asynchronous (returns 202, poll `/api/v1/jobs/{jobId}/progress` for status via SSE)
 
-**Model bundle:** `face-detection` (200-300 MB) - required only for `face` mode
+**Model bundle:** `face-detection` (30-60 MB) - required only for `face` mode
 
 ## Parameters {#parameters}
 
@@ -87,7 +87,7 @@ Removes uniform borders/background from the image. Optionally pads the result to
 ## Notes {#notes}
 
 - This tool uses the `createToolRoute` factory with `executionHint: "long"`, so it returns 202 with SSE progress.
-- Face mode requires the `face-detection` model bundle (200-300 MB).
+- Face mode requires the `face-detection` model bundle (30-60 MB).
 - Subject and trim modes work without any AI model bundle.
 - The `facePreset` determines how tightly the crop frames detected faces: `closeup` is the tightest, `half-body` is the widest.
 - If no width/height are specified, defaults to 1080x1080.

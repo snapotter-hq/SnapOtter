@@ -1,8 +1,9 @@
 ---
 description: "Återställ och skärp suddiga eller lågkvalitativa ansikten i bilder med AI-modellerna GFPGAN och CodeFormer."
-i18n_source_hash: 7f9f6af8ebda
-i18n_provenance: human
-i18n_output_hash: 4bd242dad04e
+i18n_source_hash: f31067aa7ad7
+i18n_provenance: machine
+i18n_output_hash: da56adbe80af
+i18n_hash_version: 2
 ---
 
 # Ansiktsförbättring {#face-enhancement}
@@ -15,7 +16,7 @@ i18n_output_hash: 4bd242dad04e
 
 **Bearbetning:** Asynkron (returnerar 202, hämta status via SSE på `/api/v1/jobs/{jobId}/progress`)
 
-**Modellpaket:** `upscale-enhance` (5-6 GB) och `face-detection` (200-300 MB)
+**Modellpaket:** `upscale-enhance` (5-6 GB) och `face-detection` (30-60 MB)
 
 ## Parametrar {#parameters}
 
@@ -77,7 +78,7 @@ data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 
 ## Anteckningar {#notes}
 
-- Kräver både modellpaketet `upscale-enhance` (5-6 GB) och modellpaketet `face-detection` (200-300 MB).
+- Kräver både modellpaketet `upscale-enhance` (5-6 GB) och modellpaketet `face-detection` (30-60 MB).
 - GFPGAN ger mer aggressiv förbättring; CodeFormer bevarar identiteten bättre. `auto` väljer den bästa modellen för indatan.
 - Utdatan är alltid i PNG-format för maximal kvalitet.
 - En WebP-förhandsgranskning genereras vid sidan av utdatan i full upplösning för snabbare visning i frontend.

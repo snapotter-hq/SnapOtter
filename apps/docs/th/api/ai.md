@@ -1,8 +1,8 @@
 ---
 description: "เอกสารอ้างอิงเอนจิน AI พร้อมเครื่องมือ ML ในเครื่องทั้งหมด การลบพื้นหลัง การขยายภาพ OCR การตรวจจับใบหน้า การกู้คืนภาพถ่าย และอื่น ๆ"
-i18n_source_hash: fcc8c1726e5b
+i18n_source_hash: 36a73ff881fa
 i18n_provenance: machine
-i18n_output_hash: 6c8bda96e863
+i18n_output_hash: d8f2d3f6f9b9
 i18n_hash_version: 2
 ---
 
@@ -62,13 +62,13 @@ Docker image มาพร้อมกับแอปพลิเคชันบ�
 | ชุดฟีเจอร์ | ขนาด | หน่วยความจำ CPU ขั้นต่ำ | กลุ่ม dependency ที่ใช้ร่วมกัน | เครื่องมือที่ใช้ |
 |--------|------|------------------|-------------------------|-------------------|
 | `background-removal` | 4-5 GB | RAM 4 GB (เหลือว่าง ~2.5 GB) | rembg / BiRefNet background matting | remove-background, passport-photo, transparency-fixer, background-replace, blur-background |
-| `face-detection` | 200-300 MB | RAM 2 GB (เหลือว่าง ~0.5 GB) | การตรวจจับใบหน้าและจุดสังเกต MediaPipe | blur-faces, red-eye-removal, smart-crop |
+| `face-detection` | 30-60 MB | RAM 2 GB (เหลือว่าง ~0.5 GB) | การตรวจจับใบหน้าและจุดสังเกต MediaPipe | blur-faces, red-eye-removal, smart-crop |
 | `object-eraser-colorize` | 1-2 GB | RAM 4 GB (เหลือว่าง ~2 GB) | LaMa inpainting/outpainting และ DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | RAM 8 GB (เหลือว่าง ~6 GB) | Stable Diffusion 1.5 inpainting คุณภาพสูง | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 GB | RAM 4 GB (เหลือว่าง ~2.5 GB) | RealESRGAN, GFPGAN / CodeFormer, denoising | upscale, enhance-faces, noise-removal |
 | `photo-restoration` | 4-5 GB | RAM 4 GB (เหลือว่าง ~3 GB) | ไปป์ไลน์ซ่อมรอยขีดข่วนและกู้คืน | restore-photo |
 | `ocr` | ดาวน์โหลด ~208-234 MiB / ติดตั้ง ~409-488 MiB | หน่วยความจำที่มีผลจริง 4 GiB ตามที่กำหนดค่าไว้ (`fast` ทำงานที่ 2 GB) | อุปกรณ์เสริม RapidOCR 3.9.1, ONNX Runtime 1.20.1 และรุ่น PP-OCR ที่ปักหมุดไว้ | ocr, ocr-pdf (`balanced` และ `best` เท่านั้น) |
-| `transcription` | ~600 MB | RAM 4 GB (เหลือว่าง ~2 GB) | โมเดลแปลงเสียงเป็นข้อความ faster-whisper | transcribe-audio, auto-subtitles |
+| `transcription` | 800-900 MB | RAM 4 GB (เหลือว่าง ~2 GB) | โมเดลแปลงเสียงเป็นข้อความ faster-whisper | transcribe-audio, auto-subtitles |
 
 เครื่องมือที่มี dependency ข้ามชุดฟีเจอร์:
 

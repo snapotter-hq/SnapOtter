@@ -1,8 +1,9 @@
 ---
 description: "Deteksi dan koreksi mata merah bertenaga AI yang disebabkan oleh flash kamera."
-i18n_source_hash: 647c6ff1ef7c
-i18n_provenance: human
-i18n_output_hash: ca509f56b766
+i18n_source_hash: d193f30901d9
+i18n_provenance: machine
+i18n_output_hash: bda9da70e9a9
+i18n_hash_version: 2
 ---
 
 # Red Eye Removal {#red-eye-removal}
@@ -15,7 +16,7 @@ Deteksi dan koreksi mata merah bertenaga AI yang disebabkan oleh flash kamera.
 
 **Processing:** Asinkron (mengembalikan 202, polling `/api/v1/jobs/{jobId}/progress` untuk status via SSE)
 
-**Model bundle:** `face-detection` (200-300 MB)
+**Model bundle:** `face-detection` (30-60 MB)
 
 ## Parameters {#parameters}
 
@@ -72,7 +73,7 @@ data: {"phase":"processing","stage":"Detecting red eyes...","percent":40}
 
 ## Notes {#notes}
 
-- Membutuhkan model bundle `face-detection` terpasang (200-300 MB).
+- Membutuhkan model bundle `face-detection` terpasang (30-60 MB).
 - Pertama mendeteksi wajah, lalu menemukan area mata dalam setiap wajah, dan akhirnya mengidentifikasi serta mengoreksi piksel mata merah.
 - Jumlah `facesDetected` menunjukkan berapa banyak wajah yang ditemukan; `eyesCorrected` adalah jumlah total mata individu yang mata merahnya dikoreksi.
 - Output selalu PNG untuk pelestarian kualitas maksimum.

@@ -1,8 +1,8 @@
 ---
 description: "Distribuisci SnapOtter in produzione con Docker. Requisiti hardware, configurazione GPU e configurazioni reverse proxy per Nginx, Traefik e Cloudflare."
-i18n_source_hash: bb8c7cb85f04
-i18n_provenance: human
-i18n_output_hash: dd144ea4b3ef
+i18n_source_hash: 369567b42fad
+i18n_provenance: machine
+i18n_output_hash: 6a699410605e
 i18n_hash_version: 2
 ---
 
@@ -330,10 +330,10 @@ Alcuni strumenti dipendono da più di un bundle condiviso. Per esempio, Foto tes
 
 Archiviazione dei pacchetti AI opzionali e soglie di memoria CPU (SnapOtter controlla la memoria disponibile prima di inviare al sidecar Python e rifiuta subito le esecuzioni sotto la soglia di memoria libera del bundle):
 
-| Bundle | Dimensione su disco | Soglia di memoria CPU |
+| Bundle | Dimensione del download | Soglia di memoria CPU |
 |---|---|---|
-| Rilevamento dei volti | 200-300 MB | 2 GB di RAM host (~0,5 GB liberi) |
-| Trascrizione | ~600 MB | 4 GB di RAM host (~2 GB liberi) |
+| Rilevamento dei volti | 30-60 MB | 2 GB di RAM host (~0,5 GB liberi) |
+| Trascrizione | 800-900 MB | 4 GB di RAM host (~2 GB liberi) |
 | Cancellazione oggetti + Colorizzazione | 1-2 GB | 4 GB di RAM host (~2 GB liberi) |
 | OCR accurato (`balanced`/`best`) | ~208-234 MiB di download / ~409-488 MiB installati | 4 GiB di memoria effettiva configurata (`fast` gira con 2 GB) |
 | Rimozione dello sfondo | 4-5 GB | 4 GB di RAM host (~2,5 GB liberi) |

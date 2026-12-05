@@ -1,8 +1,9 @@
 ---
 description: "Détection et correction assistées par IA des yeux rouges causés par le flash de l'appareil photo."
-i18n_source_hash: 647c6ff1ef7c
-i18n_provenance: human
-i18n_output_hash: cea6069635e3
+i18n_source_hash: d193f30901d9
+i18n_provenance: machine
+i18n_output_hash: 3c4f71a85f42
+i18n_hash_version: 2
 ---
 
 # Suppression des yeux rouges {#red-eye-removal}
@@ -15,7 +16,7 @@ Détection et correction assistées par IA des yeux rouges causés par le flash 
 
 **Traitement :** asynchrone (renvoie 202, interrogez `/api/v1/jobs/{jobId}/progress` pour connaître l'état via SSE)
 
-**Ensemble de modèles :** `face-detection` (200-300 Mo)
+**Ensemble de modèles :** `face-detection` (30-60 Mo)
 
 ## Paramètres {#parameters}
 
@@ -72,7 +73,7 @@ data: {"phase":"processing","stage":"Detecting red eyes...","percent":40}
 
 ## Remarques {#notes}
 
-- Nécessite l'installation de l'ensemble de modèles `face-detection` (200-300 Mo).
+- Nécessite l'installation de l'ensemble de modèles `face-detection` (30-60 Mo).
 - Détecte d'abord les visages, puis localise les zones oculaires dans chaque visage, et enfin identifie et corrige les pixels affectés par les yeux rouges.
 - Le nombre `facesDetected` indique combien de visages ont été trouvés ; `eyesCorrected` est le nombre total d'yeux individuels dont les yeux rouges ont été corrigés.
 - La sortie est toujours en PNG pour une préservation maximale de la qualité.

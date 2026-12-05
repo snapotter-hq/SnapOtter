@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter'ı Docker ile üretime dağıtın. Donanım gereksinimleri, GPU kurulumu ve Nginx, Traefik ile Cloudflare için ters proxy yapılandırmaları."
-i18n_source_hash: bb8c7cb85f04
-i18n_provenance: human
-i18n_output_hash: 68adfac5ddc4
+i18n_source_hash: 369567b42fad
+i18n_provenance: machine
+i18n_output_hash: df7e9fad4709
 i18n_hash_version: 2
 ---
 
@@ -330,10 +330,10 @@ Bazı araçlar birden fazla paylaşılan pakete bağlıdır. Örneğin Passport 
 
 İsteğe bağlı AI paketi depolaması ve CPU bellek alt sınırları (SnapOtter, işi Python sidecar'a göndermeden önce kullanılabilir belleği denetler ve paketin boş bellek alt sınırının altındaki çalıştırmaları hemen reddeder):
 
-| Paket | Disk Boyutu | CPU Bellek Alt Sınırı |
+| Paket | İndirme Boyutu | CPU Bellek Alt Sınırı |
 |---|---|---|
-| Yüz algılama | 200-300 MB | 2 GB ana makine RAM'i (~0,5 GB boş) |
-| Transkripsiyon | ~600 MB | 4 GB ana makine RAM'i (~2 GB boş) |
+| Yüz algılama | 30-60 MB | 2 GB ana makine RAM'i (~0,5 GB boş) |
+| Transkripsiyon | 800-900 MB | 4 GB ana makine RAM'i (~2 GB boş) |
 | Nesne silgisi + Renklendirme | 1-2 GB | 4 GB ana makine RAM'i (~2 GB boş) |
 | Doğru OCR (`balanced`/`best`) | ~208-234 MiB indirme / ~409-488 MiB kurulu | 4 GiB yapılandırılmış etkin bellek (`fast` 2 GB'ta çalışır) |
 | Arka plan kaldırma | 4-5 GB | 4 GB ana makine RAM'i (~2,5 GB boş) |

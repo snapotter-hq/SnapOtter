@@ -1,8 +1,9 @@
 ---
 description: "Restaure e nitidez rostos borrados ou de baixa qualidade em imagens com os modelos de IA GFPGAN e CodeFormer."
-i18n_source_hash: 7f9f6af8ebda
-i18n_provenance: human
-i18n_output_hash: 9784e733a3f3
+i18n_source_hash: f31067aa7ad7
+i18n_provenance: machine
+i18n_output_hash: d829c8abf258
+i18n_hash_version: 2
 ---
 
 # Aprimoramento de Rostos {#face-enhancement}
@@ -15,7 +16,7 @@ Restaure e aprimore rostos em imagens usando modelos de IA (GFPGAN/CodeFormer).
 
 **Processamento:** Assíncrono (retorna 202, consulte `/api/v1/jobs/{jobId}/progress` para o status via SSE)
 
-**Pacotes de modelo:** `upscale-enhance` (5-6 GB) e `face-detection` (200-300 MB)
+**Pacotes de modelo:** `upscale-enhance` (5-6 GB) e `face-detection` (30-60 MB)
 
 ## Parâmetros {#parameters}
 
@@ -77,7 +78,7 @@ data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 
 ## Notas {#notes}
 
-- Requer tanto o pacote do modelo `upscale-enhance` (5-6 GB) quanto o pacote do modelo `face-detection` (200-300 MB).
+- Requer tanto o pacote do modelo `upscale-enhance` (5-6 GB) quanto o pacote do modelo `face-detection` (30-60 MB).
 - O GFPGAN produz um aprimoramento mais agressivo; o CodeFormer preserva melhor a identidade. `auto` seleciona o melhor modelo para a entrada.
 - A saída é sempre no formato PNG para a máxima qualidade.
 - Uma pré-visualização WebP é gerada junto com a saída em resolução completa para uma exibição mais rápida no frontend.

@@ -1,8 +1,8 @@
 ---
 description: "AI 引擎參考，涵蓋所有本機 ML 工具。去背、放大、OCR、人臉偵測、相片修復等。"
-i18n_source_hash: fcc8c1726e5b
+i18n_source_hash: 36a73ff881fa
 i18n_provenance: machine
-i18n_output_hash: aae9fed94269
+i18n_output_hash: 98825b899de3
 i18n_hash_version: 2
 ---
 
@@ -62,13 +62,13 @@ Docker 映像隨附應用程式加上共用執行環境。大型模型封存檔�
 | 套件包 | 大小 | CPU 記憶體下限 | 共用相依群組 | 使用它的工具 |
 |--------|------|------------------|-------------------------|-------------------|
 | `background-removal` | 4-5 GB | 4 GB RAM（約 2.5 GB 可用） | rembg / BiRefNet 背景去背 | remove-background、passport-photo、transparency-fixer、background-replace、blur-background |
-| `face-detection` | 200-300 MB | 2 GB RAM（約 0.5 GB 可用） | MediaPipe 人臉偵測與特徵點 | blur-faces、red-eye-removal、smart-crop |
+| `face-detection` | 30-60 MB | 2 GB RAM（約 0.5 GB 可用） | MediaPipe 人臉偵測與特徵點 | blur-faces、red-eye-removal、smart-crop |
 | `object-eraser-colorize` | 1-2 GB | 4 GB RAM（約 2 GB 可用） | LaMa 影像修補/外延與 DDColor | erase-object、colorize、ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | 8 GB RAM（約 6 GB 可用） | Stable Diffusion 1.5 高品質影像修補 | erase-object（`qualityMode: "hq"`） |
 | `upscale-enhance` | 5-6 GB | 4 GB RAM（約 2.5 GB 可用） | RealESRGAN、GFPGAN / CodeFormer、去雜訊 | upscale、enhance-faces、noise-removal |
 | `photo-restoration` | 4-5 GB | 4 GB RAM（約 3 GB 可用） | 刮痕修復與修復流程 | restore-photo |
 | `ocr` | ~208-234 MiB 下載 / ~409-488 MiB 安裝 | 4 GiB 已設定的有效記憶體（`fast` 可在 2 GB 上執行） | 選配 RapidOCR 3.9.1、ONNX Runtime 1.20.1 和固定 PP-OCR 模型 | ocr、ocr-pdf（僅限 `balanced` 和 `best`） |
-| `transcription` | ~600 MB | 4 GB RAM（約 2 GB 可用） | faster-whisper 語音轉文字模型 | transcribe-audio、auto-subtitles |
+| `transcription` | 800-900 MB | 4 GB RAM（約 2 GB 可用） | faster-whisper 語音轉文字模型 | transcribe-audio、auto-subtitles |
 
 具有跨套件包相依性的工具：
 

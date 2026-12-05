@@ -1,8 +1,9 @@
 ---
 description: "Detecte e desfoque rostos em imagens automaticamente com detecção de rostos por IA para privacidade e anonimização em conformidade com o GDPR."
-i18n_source_hash: 314e3e16a422
-i18n_provenance: human
-i18n_output_hash: 62a67ea12e80
+i18n_source_hash: b20c3adb62e6
+i18n_provenance: machine
+i18n_output_hash: 21bb03d0bde1
+i18n_hash_version: 2
 ---
 
 # Desfocar Rostos e Dados Sensíveis {#face-pii-blur}
@@ -15,7 +16,7 @@ Detecte e desfoque rostos em imagens automaticamente usando detecção de rostos
 
 **Processamento:** Assíncrono (retorna 202, consulte `/api/v1/jobs/{jobId}/progress` para o status via SSE)
 
-**Pacote de modelo:** `face-detection` (200-300 MB)
+**Pacote de modelo:** `face-detection` (30-60 MB)
 
 ## Parâmetros {#parameters}
 
@@ -89,7 +90,7 @@ Se nenhum rosto for encontrado, o resultado inclui um aviso:
 
 ## Observações {#notes}
 
-- Requer que o pacote de modelo `face-detection` esteja instalado (200-300 MB).
+- Requer que o pacote de modelo `face-detection` esteja instalado (30-60 MB).
 - O formato de saída corresponde automaticamente ao formato de entrada.
 - O array `faces` contém as coordenadas da caixa delimitadora (x, y, largura, altura) para cada rosto detectado.
 - Aumente `sensitivity` (mais próximo de 1.0) para detectar mais rostos, incluindo os parcialmente ocultos.

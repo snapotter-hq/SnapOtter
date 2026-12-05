@@ -1,8 +1,8 @@
 ---
 description: "Referens för AI-motorn med alla lokala ML-verktyg. Bakgrundsborttagning, uppskalning, OCR, ansiktsdetektering, fotorestaurering och mer."
-i18n_source_hash: fcc8c1726e5b
+i18n_source_hash: 36a73ff881fa
 i18n_provenance: machine
-i18n_output_hash: 287442c28b5a
+i18n_output_hash: 4f16bcbeb179
 i18n_hash_version: 2
 ---
 
@@ -62,13 +62,13 @@ De flesta AI-verktyg kräver ett eller flera funktionspaket innan de kan köras.
 | Paket | Storlek | Minsta CPU-minne | Delad beroendegrupp | Verktyg som använder det |
 |--------|------|------------------|-------------------------|-------------------|
 | `background-removal` | 4-5 GB | 4 GB RAM (~2,5 GB ledigt) | rembg / BiRefNet bakgrundsmattning | remove-background, passport-photo, transparency-fixer, background-replace, blur-background |
-| `face-detection` | 200-300 MB | 2 GB RAM (~0,5 GB ledigt) | MediaPipe ansiktsdetektering och landmärken | blur-faces, red-eye-removal, smart-crop |
+| `face-detection` | 30-60 MB | 2 GB RAM (~0,5 GB ledigt) | MediaPipe ansiktsdetektering och landmärken | blur-faces, red-eye-removal, smart-crop |
 | `object-eraser-colorize` | 1-2 GB | 4 GB RAM (~2 GB ledigt) | LaMa inpainting/outpainting och DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | 8 GB RAM (~6 GB ledigt) | högkvalitativ inpainting med Stable Diffusion 1.5 | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 GB | 4 GB RAM (~2,5 GB ledigt) | RealESRGAN, GFPGAN / CodeFormer, brusreducering | upscale, enhance-faces, noise-removal |
 | `photo-restoration` | 4-5 GB | 4 GB RAM (~3 GB ledigt) | pipeline för reparation av repor och restaurering | restore-photo |
 | `ocr` | ~208-234 MiB nedladdning / ~409-488 MiB installerad | 4 GiB konfigurerat effektivt minne (`fast` körs på 2 GB) | Tillval RapidOCR 3.9.1, ONNX Runtime 1.20.1 och stiftade PP-OCR-modeller | ocr, ocr-pdf (endast `balanced` och `best`) |
-| `transcription` | ~600 MB | 4 GB RAM (~2 GB ledigt) | faster-whisper tal-till-text-modeller | transcribe-audio, auto-subtitles |
+| `transcription` | 800-900 MB | 4 GB RAM (~2 GB ledigt) | faster-whisper tal-till-text-modeller | transcribe-audio, auto-subtitles |
 
 Verktyg med beroenden över flera paket:
 

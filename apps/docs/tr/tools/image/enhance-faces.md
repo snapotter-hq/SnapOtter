@@ -1,8 +1,9 @@
 ---
 description: "GFPGAN ve CodeFormer AI modelleriyle görüntülerdeki bulanık veya düşük kaliteli yüzleri geri yükleyin ve keskinleştirin."
-i18n_source_hash: 7f9f6af8ebda
-i18n_provenance: human
-i18n_output_hash: 8d35bc621921
+i18n_source_hash: f31067aa7ad7
+i18n_provenance: machine
+i18n_output_hash: 5935f39da170
+i18n_hash_version: 2
 ---
 
 # Yüz İyileştirme {#face-enhancement}
@@ -15,7 +16,7 @@ AI modelleri (GFPGAN/CodeFormer) kullanarak görüntülerdeki yüzleri geri yük
 
 **İşleme:** Eşzamansız (202 döndürür, durum için SSE aracılığıyla `/api/v1/jobs/{jobId}/progress` yoklaması yapın)
 
-**Model paketleri:** `upscale-enhance` (5-6 GB) ve `face-detection` (200-300 MB)
+**Model paketleri:** `upscale-enhance` (5-6 GB) ve `face-detection` (30-60 MB)
 
 ## Parametreler {#parameters}
 
@@ -77,7 +78,7 @@ data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 
 ## Notlar {#notes}
 
-- Hem `upscale-enhance` model paketini (5-6 GB) hem de `face-detection` model paketini (200-300 MB) gerektirir.
+- Hem `upscale-enhance` model paketini (5-6 GB) hem de `face-detection` model paketini (30-60 MB) gerektirir.
 - GFPGAN daha agresif iyileştirme üretir; CodeFormer kimliği daha iyi korur. `auto`, giriş için en iyi modeli seçer.
 - Çıktı, maksimum kalite için her zaman PNG biçimindedir.
 - Daha hızlı ön uç görüntüleme için tam çözünürlüklü çıktının yanı sıra bir WebP önizlemesi oluşturulur.

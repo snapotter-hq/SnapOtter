@@ -1,8 +1,8 @@
 ---
 description: "Onderwerp-, gezichts- en entropiebewust bijsnijden dat afbeeldingen slim kadreert met Sharp en AI-gezichtsherkenning."
-i18n_source_hash: 0ed18f86d4b6
-i18n_provenance: human
-i18n_output_hash: 9f4359c7a4d2
+i18n_source_hash: 7982e2c0ccf6
+i18n_provenance: machine
+i18n_output_hash: a1a2fb6e4305
 i18n_hash_version: 2
 ---
 
@@ -16,7 +16,7 @@ Slim bijsnijden op basis van onderwerp, gezicht of trim. Gebruikt de attention/e
 
 **Verwerking:** Asynchroon (retourneert 202, poll `/api/v1/jobs/{jobId}/progress` voor de status via SSE)
 
-**Modelbundel:** `face-detection` (200-300 MB) - alleen vereist voor de modus `face`
+**Modelbundel:** `face-detection` (30-60 MB) - alleen vereist voor de modus `face`
 
 ## Parameters {#parameters}
 
@@ -32,7 +32,7 @@ Slim bijsnijden op basis van onderwerp, gezicht of trim. Gebruikt de attention/e
 | sensitivity | number | Nee | `0.5` | Gevoeligheid van gezichtsherkenning (0-1) |
 | threshold | integer | Nee | `30` | Trimmodusdrempel voor achtergronddetectie (0-255) |
 | padToSquare | boolean | Nee | `false` | Getrimd resultaat opvullen tot een vierkant |
-| padColor | string | Nee | `"#ffffff"` | Achtergrondkleur voor de opvulling |
+| padColor | string | Nee | `"#ffffff"` | Achtergrondkleur voor de opvulling (`#rrggbb`) |
 | targetSize | integer | Nee | - | Doelgrootte voor de opgevulde uitvoer (pixels) |
 | quality | integer | Nee | - | Uitvoerkwaliteit (1-100) |
 
@@ -91,7 +91,7 @@ Verwijdert uniforme randen/achtergrond uit de afbeelding. Vult het resultaat opt
 ## Opmerkingen {#notes}
 
 - Dit gereedschap gebruikt de factory `createToolRoute` met `executionHint: "long"`, dus het retourneert 202 met SSE-voortgang.
-- De gezichtsmodus vereist de modelbundel `face-detection` (200-300 MB).
+- De gezichtsmodus vereist de modelbundel `face-detection` (30-60 MB).
 - De onderwerp- en trimmodi werken zonder enige AI-modelbundel.
 - De `facePreset` bepaalt hoe strak de uitsnede gedetecteerde gezichten kadreert: `closeup` is het strakst, `half-body` is het ruimst.
 - Als er geen breedte/hoogte is opgegeven, is de standaard 1080x1080.

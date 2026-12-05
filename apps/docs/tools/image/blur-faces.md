@@ -12,7 +12,7 @@ Auto-detect and blur faces in images using AI-powered face detection (MediaPipe)
 
 **Processing:** Asynchronous (returns 202, poll `/api/v1/jobs/{jobId}/progress` for status via SSE)
 
-**Model bundle:** `face-detection` (200-300 MB)
+**Model bundle:** `face-detection` (30-60 MB)
 
 ## Parameters {#parameters}
 
@@ -86,7 +86,7 @@ If no faces are found, the result includes a warning:
 
 ## Notes {#notes}
 
-- Requires the `face-detection` model bundle to be installed (200-300 MB).
+- Requires the `face-detection` model bundle to be installed (30-60 MB).
 - Output format matches the input format automatically.
 - The `faces` array contains bounding box coordinates (x, y, width, height) for each detected face.
 - Increase `sensitivity` (closer to 1.0) to detect more faces, including partially occluded ones.

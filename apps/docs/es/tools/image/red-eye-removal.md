@@ -1,8 +1,9 @@
 ---
 description: "Detección y corrección con IA de los ojos rojos causados por el flash de la cámara."
-i18n_source_hash: 647c6ff1ef7c
-i18n_provenance: human
-i18n_output_hash: 200bc64cd839
+i18n_source_hash: d193f30901d9
+i18n_provenance: machine
+i18n_output_hash: 038372108f90
+i18n_hash_version: 2
 ---
 
 # Eliminación de ojos rojos {#red-eye-removal}
@@ -15,7 +16,7 @@ Detección y corrección con IA de los ojos rojos causados por el flash de la c�
 
 **Procesamiento:** asíncrono (devuelve 202, consulta `/api/v1/jobs/{jobId}/progress` para conocer el estado vía SSE)
 
-**Paquete del modelo:** `face-detection` (200-300 MB)
+**Paquete del modelo:** `face-detection` (30-60 MB)
 
 ## Parámetros {#parameters}
 
@@ -72,7 +73,7 @@ data: {"phase":"processing","stage":"Detecting red eyes...","percent":40}
 
 ## Notas {#notes}
 
-- Requiere que el paquete del modelo `face-detection` esté instalado (200-300 MB).
+- Requiere que el paquete del modelo `face-detection` esté instalado (30-60 MB).
 - Primero detecta los rostros, luego localiza las regiones de los ojos dentro de cada rostro y, por último, identifica y corrige los píxeles de ojos rojos.
 - El recuento `facesDetected` indica cuántos rostros se encontraron; `eyesCorrected` es el número total de ojos individuales a los que se corrigieron los ojos rojos.
 - La salida es siempre PNG para conservar la máxima calidad.

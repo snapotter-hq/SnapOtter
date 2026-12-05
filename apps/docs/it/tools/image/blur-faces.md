@@ -1,8 +1,9 @@
 ---
 description: "Rileva e sfoca automaticamente i volti nelle immagini con il rilevamento facciale basato su IA per la privacy e l'anonimizzazione conforme al GDPR."
-i18n_source_hash: 314e3e16a422
-i18n_provenance: human
-i18n_output_hash: d32c51859f58
+i18n_source_hash: b20c3adb62e6
+i18n_provenance: machine
+i18n_output_hash: 3b737ff388c3
+i18n_hash_version: 2
 ---
 
 # Sfoca volti e dati sensibili {#face-pii-blur}
@@ -15,7 +16,7 @@ Rileva e sfoca automaticamente i volti nelle immagini usando il rilevamento facc
 
 **Elaborazione:** asincrona (restituisce 202, interroga `/api/v1/jobs/{jobId}/progress` per lo stato tramite SSE)
 
-**Bundle del modello:** `face-detection` (200-300 MB)
+**Bundle del modello:** `face-detection` (30-60 MB)
 
 ## Parametri {#parameters}
 
@@ -89,7 +90,7 @@ Se non viene trovato alcun volto, il risultato include un avviso:
 
 ## Note {#notes}
 
-- Richiede l'installazione del bundle del modello `face-detection` (200-300 MB).
+- Richiede l'installazione del bundle del modello `face-detection` (30-60 MB).
 - Il formato di output corrisponde automaticamente a quello di input.
 - L'array `faces` contiene le coordinate del riquadro delimitante (x, y, width, height) per ogni volto rilevato.
 - Aumenta `sensitivity` (più vicino a 1.0) per rilevare più volti, inclusi quelli parzialmente occlusi.

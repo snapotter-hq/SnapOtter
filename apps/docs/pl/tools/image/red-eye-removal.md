@@ -1,8 +1,9 @@
 ---
 description: "Wykrywanie i korekcja efektu czerwonych oczu spowodowanego lampą błyskową, wspomagane AI."
-i18n_source_hash: 647c6ff1ef7c
-i18n_provenance: human
-i18n_output_hash: 1f5d29f39bb0
+i18n_source_hash: d193f30901d9
+i18n_provenance: machine
+i18n_output_hash: 321d165ae4ac
+i18n_hash_version: 2
 ---
 
 # Usuwanie efektu czerwonych oczu {#red-eye-removal}
@@ -15,7 +16,7 @@ Wykrywanie i korekcja efektu czerwonych oczu spowodowanego lampą błyskową, ws
 
 **Przetwarzanie:** Asynchroniczne (zwraca 202, odpytuj `/api/v1/jobs/{jobId}/progress` o status przez SSE)
 
-**Pakiet modeli:** `face-detection` (200-300 MB)
+**Pakiet modeli:** `face-detection` (30-60 MB)
 
 ## Parametry {#parameters}
 
@@ -72,7 +73,7 @@ data: {"phase":"processing","stage":"Detecting red eyes...","percent":40}
 
 ## Uwagi {#notes}
 
-- Wymaga zainstalowania pakietu modeli `face-detection` (200-300 MB).
+- Wymaga zainstalowania pakietu modeli `face-detection` (30-60 MB).
 - Najpierw wykrywa twarze, następnie lokalizuje obszary oczu w każdej twarzy, a na końcu identyfikuje i koryguje piksele czerwonych oczu.
 - Licznik `facesDetected` wskazuje, ile twarzy znaleziono; `eyesCorrected` to łączna liczba pojedynczych oczu, w których skorygowano efekt czerwonych oczu.
 - Wyjściem jest zawsze PNG dla maksymalnego zachowania jakości.

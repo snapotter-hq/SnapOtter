@@ -1,8 +1,8 @@
 ---
 description: "모든 로컬 ML 도구를 다루는 AI 엔진 레퍼런스. 배경 제거, 업스케일링, OCR, 얼굴 감지, 사진 복원 등."
-i18n_source_hash: fcc8c1726e5b
+i18n_source_hash: 36a73ff881fa
 i18n_provenance: machine
-i18n_output_hash: 3d755c0b5b83
+i18n_output_hash: 7f72947c3954
 i18n_hash_version: 2
 ---
 
@@ -62,13 +62,13 @@ Docker 이미지는 애플리케이션과 공통 런타임을 함께 제공한�
 | 번들 | 크기 | CPU 메모리 하한 | 공유 의존성 그룹 | 사용하는 도구 |
 |--------|------|------------------|-------------------------|-------------------|
 | `background-removal` | 4-5 GB | 4 GB RAM (여유 메모리 ~2.5 GB) | rembg / BiRefNet 배경 매팅 | remove-background, passport-photo, transparency-fixer, background-replace, blur-background |
-| `face-detection` | 200-300 MB | 2 GB RAM (여유 메모리 ~0.5 GB) | MediaPipe 얼굴 감지 및 랜드마크 | blur-faces, red-eye-removal, smart-crop |
+| `face-detection` | 30-60 MB | 2 GB RAM (여유 메모리 ~0.5 GB) | MediaPipe 얼굴 감지 및 랜드마크 | blur-faces, red-eye-removal, smart-crop |
 | `object-eraser-colorize` | 1-2 GB | 4 GB RAM (여유 메모리 ~2 GB) | LaMa 인페인팅/아웃페인팅 및 DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | 8 GB RAM (여유 메모리 ~6 GB) | Stable Diffusion 1.5 고품질 인페인팅 | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 GB | 4 GB RAM (여유 메모리 ~2.5 GB) | RealESRGAN, GFPGAN / CodeFormer, 노이즈 제거 | upscale, enhance-faces, noise-removal |
 | `photo-restoration` | 4-5 GB | 4 GB RAM (여유 메모리 ~3 GB) | 스크래치 복구 및 복원 파이프라인 | restore-photo |
 | `ocr` | ~208-234 MiB 다운로드 / ~409-488 MiB 설치됨 | 구성된 유효 메모리 4 GiB (`fast`는 2 GB에서 실행) | 옵션 RapidOCR 3.9.1, ONNX Runtime 1.20.1 및 고정형 PP-OCR 모델 | ocr, ocr-pdf(`balanced` 및 `best`에만 해당) |
-| `transcription` | ~600 MB | 4 GB RAM (여유 메모리 ~2 GB) | faster-whisper 음성-텍스트 변환 모델 | transcribe-audio, auto-subtitles |
+| `transcription` | 800-900 MB | 4 GB RAM (여유 메모리 ~2 GB) | faster-whisper 음성-텍스트 변환 모델 | transcribe-audio, auto-subtitles |
 
 교차 번들 의존성을 갖는 도구:
 

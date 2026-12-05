@@ -1,8 +1,8 @@
 ---
 description: "主體、臉部與熵感知裁切，使用 Sharp 與 AI 臉部偵測智慧地取景。"
-i18n_source_hash: 0ed18f86d4b6
-i18n_provenance: human
-i18n_output_hash: 6ad43a45df2b
+i18n_source_hash: 7982e2c0ccf6
+i18n_provenance: machine
+i18n_output_hash: 079e08cfc837
 i18n_hash_version: 2
 ---
 
@@ -16,7 +16,7 @@ i18n_hash_version: 2
 
 **處理方式：** 非同步（回傳 202，透過 SSE 輪詢 `/api/v1/jobs/{jobId}/progress` 以取得狀態）
 
-**模型套件：** `face-detection`（200-300 MB）- 僅在 `face` 模式下需要
+**模型套件：** `face-detection`（30-60 MB）- 僅在 `face` 模式下需要
 
 ## 參數 {#parameters}
 
@@ -32,7 +32,7 @@ i18n_hash_version: 2
 | sensitivity | number | 否 | `0.5` | 臉部偵測靈敏度（0-1） |
 | threshold | integer | 否 | `30` | 修剪模式用於背景偵測的閾值（0-255） |
 | padToSquare | boolean | 否 | `false` | 將修剪後的結果補滿成正方形 |
-| padColor | string | 否 | `"#ffffff"` | 內距的背景顏色 |
+| padColor | string | 否 | `"#ffffff"` | 內距的背景顏色 (`#rrggbb`) |
 | targetSize | integer | 否 | - | 補滿後輸出的目標大小（像素） |
 | quality | integer | 否 | - | 輸出品質（1-100） |
 
@@ -91,7 +91,7 @@ data: {"phase":"processing","percent":50}
 ## 注意事項 {#notes}
 
 - 此工具使用 `createToolRoute` 工廠並搭配 `executionHint: "long"`，因此會回傳 202 並附帶 SSE 進度。
-- 臉部模式需要 `face-detection` 模型套件（200-300 MB）。
+- 臉部模式需要 `face-detection` 模型套件（30-60 MB）。
 - 主體與修剪模式無需任何 AI 模型套件即可運作。
 - `facePreset` 決定裁切對偵測到的臉部取景的緊密程度：`closeup` 最緊，`half-body` 最寬。
 - 若未指定寬度/高度，則預設為 1080x1080。

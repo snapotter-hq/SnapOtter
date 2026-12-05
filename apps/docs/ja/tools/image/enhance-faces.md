@@ -1,8 +1,9 @@
 ---
 description: "GFPGAN と CodeFormer のAIモデルで、画像内のぼやけた低品質な顔を復元・シャープ化します。"
-i18n_source_hash: 7f9f6af8ebda
-i18n_provenance: human
-i18n_output_hash: ce5c9ffb5210
+i18n_source_hash: f31067aa7ad7
+i18n_provenance: machine
+i18n_output_hash: 641967caba55
+i18n_hash_version: 2
 ---
 
 # 顔の高画質化 {#face-enhancement}
@@ -15,7 +16,7 @@ AIモデル（GFPGAN/CodeFormer）を使って画像内の顔を復元・強調�
 
 **処理:** 非同期（202を返し、SSE経由でステータスを取得するには `/api/v1/jobs/{jobId}/progress` をポーリング）
 
-**モデルバンドル:** `upscale-enhance`（5〜6 GB）および `face-detection`（200〜300 MB）
+**モデルバンドル:** `upscale-enhance`（5〜6 GB）および `face-detection`（30〜60 MB）
 
 ## パラメータ {#parameters}
 
@@ -77,7 +78,7 @@ data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 
 ## 補足 {#notes}
 
-- `upscale-enhance` モデルバンドル（5〜6 GB）と `face-detection` モデルバンドル（200〜300 MB）の両方が必要です。
+- `upscale-enhance` モデルバンドル（5〜6 GB）と `face-detection` モデルバンドル（30〜60 MB）の両方が必要です。
 - GFPGANはより積極的な強調を生成し、CodeFormerは本人らしさをより保持します。`auto` は入力に最適なモデルを選択します。
 - 出力は最大品質のため常にPNG形式です。
 - フロントエンドの表示を高速化するため、フル解像度の出力と併せてWebPプレビューが生成されます。

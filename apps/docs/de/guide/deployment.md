@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter in der Produktion mit Docker bereitstellen. Hardwareanforderungen, GPU-Einrichtung und Reverse-Proxy-Konfigurationen für Nginx, Traefik und Cloudflare."
-i18n_source_hash: bb8c7cb85f04
-i18n_provenance: human
-i18n_output_hash: 540424e821f0
+i18n_source_hash: 369567b42fad
+i18n_provenance: machine
+i18n_output_hash: ccae7abf5635
 i18n_hash_version: 2
 ---
 
@@ -330,10 +330,10 @@ Manche Tools hängen von mehr als einem gemeinsamen Bundle ab. Passbild benötig
 
 Speicherbedarf der optionalen KI-Pakete und CPU-Speichergrenzen (SnapOtter prüft den verfügbaren Speicher, bevor es an den Python-Sidecar übergibt, und lehnt Läufe unterhalb der Freispeichergrenze des Bundles sofort ab):
 
-| Bundle | Größe auf der Festplatte | CPU-Speichergrenze |
+| Bundle | Downloadgröße | CPU-Speichergrenze |
 |---|---|---|
-| Gesichtserkennung | 200-300 MB | 2 GB Host-RAM (~0,5 GB frei) |
-| Transkription | ~600 MB | 4 GB Host-RAM (~2 GB frei) |
+| Gesichtserkennung | 30-60 MB | 2 GB Host-RAM (~0,5 GB frei) |
+| Transkription | 800-900 MB | 4 GB Host-RAM (~2 GB frei) |
 | Objektradierer + Kolorieren | 1-2 GB | 4 GB Host-RAM (~2 GB frei) |
 | Genaue OCR (`balanced`/`best`) | ~208-234 MiB Download / ~409-488 MiB installiert | 4 GiB konfigurierter effektiver Speicher (`fast` läuft mit 2 GB) |
 | Hintergrundentfernung | 4-5 GB | 4 GB Host-RAM (~2,5 GB frei) |
