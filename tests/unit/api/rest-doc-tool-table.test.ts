@@ -29,9 +29,47 @@ function missingFrom(relPath: string): { rows: string[]; presets: string[] } {
   };
 }
 
+function fadeAudioSettings(relPath: string): string {
+  const doc = readFileSync(path.join(DOCS_DIR, relPath), "utf8");
+  const rows = doc.split("\n").filter((line) => line.startsWith("| `fade-audio` |"));
+  if (rows.length !== 1) {
+    throw new Error(`${relPath} expected 1 fade-audio row, found ${rows.length}`);
+  }
+  const cells = rows[0].split("|").map((cell) => cell.trim());
+  if (cells.length < 5) {
+    throw new Error(`${relPath} has malformed fade-audio row: ${rows[0]}`);
+  }
+  return cells[3];
+}
+
 describe("REST guide tool tables (#5047)", () => {
   it.each(["en", ...LOCALES])("%s rest.md names every catalog tool", (locale) => {
     const relPath = locale === "en" ? "api/rest.md" : `${locale}/api/rest.md`;
     expect(missingFrom(relPath)).toEqual({ rows: [], presets: [] });
+  });
+});
+
+// #5588: the fade-audio route rejects fadeInS: 0 with fadeOutS: 0, and #4414
+// fixed only the OpenAPI description. Pin the docs table's pair constraint
+// across every locale so a re-stamp without the translated clause fails here.
+describe("REST guide fade-audio pair constraint (#5588)", () => {
+  it("documents the rule in the English row", () => {
+    expect(fadeAudioSettings("api/rest.md")).toContain("at least one must be above 0");
+  });
+
+  it.each(["en", ...LOCALES])("%s rest.md states the constraint past both ranges", (locale) => {
+    const relPath = locale === "en" ? "api/rest.md" : `${locale}/api/rest.md`;
+    const settings = fadeAudioSettings(relPath);
+    expect(settings).toContain("`fadeInS`");
+    expect(settings).toContain("`fadeOutS`");
+    expect(settings).toMatch(/`fadeInS`\s*[（(]0-30[)）]/);
+    expect(settings).toMatch(/`fadeOutS`\s*[（(]0-30[)）]/);
+
+    // The translated clause follows the second range, so a row that still ends
+    // at fadeOutS (0-30) has only punctuation left after stripping.
+    const clause = settings
+      .slice(settings.lastIndexOf("0-30") + "0-30".length)
+      .replaceAll(/[\s.,;:،؛、。/）)]/g, "");
+    expect(clause.length).toBeGreaterThan(0);
   });
 });

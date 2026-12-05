@@ -1,8 +1,8 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_source_hash: 462a2696c40d
+i18n_source_hash: b13479a3e642
 i18n_provenance: human
-i18n_output_hash: ba8ac53b8393
+i18n_output_hash: 187687848176
 i18n_hash_version: 2
 ---
 
@@ -316,7 +316,7 @@ Alle AI-tools draaien op je eigen hardware: standaard op CPU, of op NVIDIA CUDA 
 | `trim-audio` | Audio inkorten | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Volume aanpassen | `gainDb` (-30 tot 30) |
 | `normalize-audio` | Audio normaliseren | - (EBU R128, -16 LUFS) |
-| `fade-audio` | Audio faden | `fadeInS` (0-30), `fadeOutS` (0-30) |
+| `fade-audio` | Audio faden | `fadeInS` (0-30), `fadeOutS` (0-30); ten minste één van de twee moet boven 0 liggen |
 | `reverse-audio` | Audio omkeren | - |
 | `audio-speed` | Audiosnelheid | `factor` (0.25-4) |
 | `pitch-shift` | Toonhoogte verschuiven | `semitones` (-12 tot 12) |

@@ -1,8 +1,8 @@
 ---
 description: "Kompletna dokumentacja API REST. Punkty końcowe narzędzi, przetwarzanie wsadowe, potoki, biblioteka plików, uwierzytelnianie, zespoły i operacje administracyjne."
-i18n_source_hash: 462a2696c40d
+i18n_source_hash: b13479a3e642
 i18n_provenance: human
-i18n_output_hash: d85a4fe7e2ec
+i18n_output_hash: 3dea179695cf
 i18n_hash_version: 2
 ---
 
@@ -316,7 +316,7 @@ Wszystkie narzędzia AI działają na Twoim sprzęcie: domyślnie na CPU lub na 
 | `trim-audio` | Przycinanie dźwięku | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Regulacja głośności | `gainDb` (-30 do 30) |
 | `normalize-audio` | Normalizacja dźwięku | - (EBU R128, -16 LUFS) |
-| `fade-audio` | Wyciszanie/wzmacnianie dźwięku | `fadeInS` (0-30), `fadeOutS` (0-30) |
+| `fade-audio` | Wyciszanie/wzmacnianie dźwięku | `fadeInS` (0-30), `fadeOutS` (0-30); co najmniej jedna wartość musi być większa od 0 |
 | `reverse-audio` | Odwracanie dźwięku | - |
 | `audio-speed` | Prędkość dźwięku | `factor` (0.25-4) |
 | `pitch-shift` | Przesunięcie tonacji | `semitones` (-12 do 12) |

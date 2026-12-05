@@ -1,8 +1,8 @@
 ---
 description: "전체 REST API 레퍼런스. 도구 엔드포인트, 배치 처리, 파이프라인, 파일 라이브러리, 인증, 팀, 관리 작업."
-i18n_source_hash: 462a2696c40d
+i18n_source_hash: b13479a3e642
 i18n_provenance: human
-i18n_output_hash: f288ef82309f
+i18n_output_hash: bb7319c9cc0f
 i18n_hash_version: 2
 ---
 
@@ -316,7 +316,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `trim-audio` | 오디오 자르기 | `mode`(range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | 볼륨 조정 | `gainDb`(-30 ~ 30) |
 | `normalize-audio` | 오디오 정규화 | - (EBU R128, -16 LUFS) |
-| `fade-audio` | 오디오 페이드 | `fadeInS`(0-30), `fadeOutS`(0-30) |
+| `fade-audio` | 오디오 페이드 | `fadeInS`(0-30), `fadeOutS`(0-30); 둘 중 적어도 하나는 0보다 커야 합니다 |
 | `reverse-audio` | 오디오 역재생 | - |
 | `audio-speed` | 오디오 속도 | `factor`(0.25-4) |
 | `pitch-shift` | 피치 시프트 | `semitones`(-12 ~ 12) |

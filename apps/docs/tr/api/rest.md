@@ -1,8 +1,8 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_source_hash: 462a2696c40d
+i18n_source_hash: b13479a3e642
 i18n_provenance: human
-i18n_output_hash: c85cac948cb0
+i18n_output_hash: afc9b43d76f3
 i18n_hash_version: 2
 ---
 
@@ -316,7 +316,7 @@ Tüm yapay zeka araçları kendi donanımınızda çalışır: varsayılan olara
 | `trim-audio` | Sesi Kırp | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Ses Düzeyini Ayarla | `gainDb` (-30 ile 30 arası) |
 | `normalize-audio` | Sesi Normalleştir | - (EBU R128, -16 LUFS) |
-| `fade-audio` | Sesi Soldur | `fadeInS` (0-30), `fadeOutS` (0-30) |
+| `fade-audio` | Sesi Soldur | `fadeInS` (0-30), `fadeOutS` (0-30); en az biri 0'dan büyük olmalı |
 | `reverse-audio` | Sesi Ters Çevir | - |
 | `audio-speed` | Ses Hızı | `factor` (0.25-4) |
 | `pitch-shift` | Perde Kaydırma | `semitones` (-12 ile 12 arası) |
