@@ -101,7 +101,9 @@ export function textBlockOrigin(
     };
   }
   const left = Math.round((canvas.width - block.width) / 2);
-  const margin = layout.fontSize;
+  // A fractional fontSize is valid (the schema takes any number), but Pango
+  // metrics and composite offsets must be integers or Sharp rejects the layer.
+  const margin = Math.round(layout.fontSize);
   switch (layout.position) {
     case "top":
       return { left, top: margin };

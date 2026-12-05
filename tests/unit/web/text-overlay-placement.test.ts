@@ -34,6 +34,12 @@ describe("text-overlay placement", () => {
     expect(clampCentre({ x: 10, y: 30 }, { width: 120, height: 10 })).toEqual({ x: 10, y: 30 });
   });
 
+  it("rounds a fractional font size into the pixel margin like the server", () => {
+    const blockPct = { width: 20, height: 10 };
+    const centre = blockCentre({ ...layout, fontSize: 50.6, position: "top" }, blockPct, image);
+    expect(centre.y).toBeCloseTo((51 / image.height) * 100 + blockPct.height / 2);
+  });
+
   it("agrees with the server's textBlockOrigin for custom, top, center and bottom", () => {
     const blockPct = { width: 20, height: 10 };
     const blockPx = { width: 200, height: 50 };
