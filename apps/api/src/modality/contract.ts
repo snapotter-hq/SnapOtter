@@ -78,6 +78,13 @@ export interface InputHandler {
        * to page 1 (#5133). Built by orientOutputFormat in the tool factory.
        */
       outputFormat?: (input: Buffer) => Promise<string | undefined>;
+      /**
+       * Source extensions this tool promises (a conversion preset's
+       * sourceInputs). Media handlers compare them with the probed container,
+       * so m4a-to-mp3 refuses an MP3 instead of transcoding it (#4412).
+       * Generic converters leave this unset and accept any decodable input.
+       */
+      acceptedSourceInputs?: readonly string[];
     },
   ): Promise<PreparedInput>;
 }

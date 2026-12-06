@@ -212,6 +212,18 @@ describe("probeMedia: stream parsing", () => {
     });
   });
 
+  it("marks cover art as an attached picture", async () => {
+    const info = await probeWith({
+      streams: [{ codec_type: "video", codec_name: "mjpeg", disposition: { attached_pic: 1 } }],
+    });
+    expect(info.streams[0].attachedPic).toBe(true);
+
+    const plain = await probeWith({
+      streams: [{ codec_type: "video", codec_name: "h264", disposition: { attached_pic: 0 } }],
+    });
+    expect(plain.streams[0].attachedPic).toBeUndefined();
+  });
+
   it("classifies a subtitle stream (neither video nor audio) as 'other'", async () => {
     const info = await probeWith({ streams: [{ codec_type: "subtitle", codec_name: "mov_text" }] });
     expect(info.streams[0].type).toBe("other");
