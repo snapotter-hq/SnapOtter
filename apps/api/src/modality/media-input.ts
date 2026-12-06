@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { extname, join } from "node:path";
-import { FfprobeTimeoutError, probeMedia } from "@snapotter/media-engine";
+import { FfprobeTimeoutError, type MediaInfo, probeMedia } from "@snapotter/media-engine";
 import { isEngineCrash, SUBTITLE_INPUTS } from "@snapotter/shared";
 import { env } from "../config.js";
 import { isBinarySpawnFailure } from "../lib/binary-overrides.js";
@@ -44,6 +44,106 @@ function isEngineUnavailable(err: unknown): boolean {
   return isBinarySpawnFailure(err);
 }
 
+/** Codecs WebM permits. Matroska holds anything, so only these keep the WebM name. */
+const WEBM_VIDEO_CODECS = new Set(["vp8", "vp9", "av1"]);
+const WEBM_AUDIO_CODECS = new Set(["vorbis", "opus"]);
+
+const ISO_BMFF_CONTAINERS = new Set(["mov", "mp4", "m4a", "3gp", "3g2", "mj2"]);
+
+/**
+ * The source extensions a probed file could carry. ffprobe names containers,
+ * not extensions: m4a, mp4 and mov share one ISO BMFF name, Opus arrives in an
+ * Ogg container, and WebM is a Matroska subset. Map the probe to every
+ * extension the content is a valid member of; the caller's sourceInputs decide
+ * which of them a preset accepts. Cover art is an attached picture, not video.
+ */
+export function detectedMediaExtensions(info: MediaInfo): Set<string> {
+  const found = new Set<string>();
+  const families = new Set(
+    info.container
+      .toLowerCase()
+      .split(",")
+      .map((token) => token.trim()),
+  );
+  const videoStreams = info.streams.filter((s) => s.type === "video" && !s.attachedPic);
+  const audioStreams = info.streams.filter((s) => s.type === "audio");
+  const videoCodecs = videoStreams.map((s) => s.codec.toLowerCase());
+  const audioCodecs = audioStreams.map((s) => s.codec.toLowerCase());
+
+  if (families.has("mp3")) found.add(".mp3");
+  if (families.has("wav") || families.has("w64")) found.add(".wav");
+  if (families.has("flac")) found.add(".flac");
+  if (families.has("aac")) found.add(".aac");
+  if (families.has("aiff")) {
+    found.add(".aiff");
+    found.add(".aif");
+  }
+  if (families.has("amr")) found.add(".amr");
+  if (families.has("ac3")) found.add(".ac3");
+  if (families.has("avi")) found.add(".avi");
+  if (families.has("flv")) found.add(".flv");
+  if (families.has("gif")) found.add(".gif");
+  if (families.has("asf")) {
+    found.add(".wma");
+    if (videoStreams.length) found.add(".wmv");
+  }
+  if (families.has("mpegts")) {
+    found.add(".ts");
+    found.add(".mts");
+    found.add(".m2ts");
+  }
+  if (families.has("mpeg") || families.has("mpegvideo")) {
+    found.add(".mpg");
+    found.add(".mpeg");
+  }
+  if (families.has("ogg")) {
+    found.add(".ogg");
+    if (videoStreams.length) found.add(".ogv");
+    if (audioCodecs.includes("opus")) found.add(".opus");
+  }
+  if ([...families].some((family) => ISO_BMFF_CONTAINERS.has(family))) {
+    // The family is one container: an audio-only member is an m4a, one with a
+    // real video stream is an mp4/mov/m4v/3gp.
+    if (videoStreams.length) {
+      found.add(".mp4");
+      found.add(".mov");
+      found.add(".m4v");
+      found.add(".3gp");
+    } else if (audioStreams.length) {
+      found.add(".m4a");
+    }
+  }
+  if (families.has("matroska") || families.has("webm")) {
+    found.add(".mkv");
+    const webmVideo = videoCodecs.every((codec) => WEBM_VIDEO_CODECS.has(codec));
+    const webmAudio = audioCodecs.every((codec) => WEBM_AUDIO_CODECS.has(codec));
+    if (webmVideo && webmAudio && (videoStreams.length || audioStreams.length)) found.add(".webm");
+  }
+  return found;
+}
+
+/**
+ * True when a probed file is one of the source formats the tool accepts. An
+ * unmapped container falls back to the declared extension: the handler has
+ * already probed it as media of the right kind, and a few exotic containers
+ * (e.g. a video-kind GIF) have no stable extension mapping.
+ */
+export function acceptsSourceFormat(
+  info: MediaInfo,
+  accepted: readonly string[],
+  filename: string,
+): boolean {
+  const detected = detectedMediaExtensions(info);
+  if (detected.size === 0) return accepted.includes(extname(filename).toLowerCase());
+  return accepted.some((ext) => detected.has(ext.toLowerCase()));
+}
+
+function describeDetectedFormat(info: MediaInfo, filename: string): string {
+  const detected = [...detectedMediaExtensions(info)].sort();
+  if (detected.length > 0) return detected.join(" or ");
+  return extname(filename).toLowerCase() || "an unsupported format";
+}
+
 /**
  * Video/audio/image/subtitle validation via capped ffprobe (spec 4.7).
  * ffprobe needs a real file (mp4 moov atoms may trail), so the buffer
@@ -56,7 +156,11 @@ export class MediaInputHandler implements InputHandler {
   async prepare(
     raw: Buffer,
     filename: string,
-    opts: { scratchDir: string; signal?: AbortSignal },
+    opts: {
+      scratchDir: string;
+      signal?: AbortSignal;
+      acceptedSourceInputs?: readonly string[];
+    },
   ): Promise<PreparedInput> {
     opts.signal?.throwIfAborted();
     if (this.kind === "subtitle") {
@@ -137,6 +241,23 @@ export class MediaInputHandler implements InputHandler {
       if (this.kind === "audio" && !hasAudio) {
         throw noAudioTrackError();
       }
+
+      // A conversion preset promises one source format. Generic converters
+      // leave acceptedSourceInputs unset and take any decodable input.
+      const acceptedSourceInputs = opts.acceptedSourceInputs;
+      if (
+        (this.kind === "video" || this.kind === "audio") &&
+        acceptedSourceInputs?.length &&
+        !acceptsSourceFormat(info, acceptedSourceInputs, filename)
+      ) {
+        throw new InputValidationError(
+          `This preset accepts ${acceptedSourceInputs.join(", ")} inputs; this file is detected as ${describeDetectedFormat(info, filename)}.`,
+          415,
+          undefined,
+          "UNSUPPORTED_SOURCE_FORMAT",
+        );
+      }
+
       const durationCap =
         this.kind === "video" ? env.MAX_VIDEO_DURATION_S : env.MAX_AUDIO_DURATION_S;
       if (durationCap > 0 && info.durationS !== null && info.durationS > durationCap) {

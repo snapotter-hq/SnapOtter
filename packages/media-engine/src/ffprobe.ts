@@ -14,6 +14,11 @@ export interface MediaStreamInfo {
   sampleFmt?: string;
   /** Source bit depth. Unset for lossy codecs, which have none. */
   bitsPerSample?: number;
+  /**
+   * True for cover art, which ffprobe reports as a video stream on an audio
+   * file. A preset that promises an audio container must not read it as video.
+   */
+  attachedPic?: boolean;
 }
 
 export interface MediaInfo {
@@ -169,6 +174,7 @@ export async function probeMedia(filePath: string, opts: ProbeOptions = {}): Pro
       sample_fmt?: string;
       bits_per_sample?: number;
       bits_per_raw_sample?: string;
+      disposition?: { attached_pic?: number };
     }>;
   };
   const duration = parsed.format?.duration ? Number(parsed.format.duration) : null;
@@ -197,6 +203,7 @@ export async function probeMedia(filePath: string, opts: ProbeOptions = {}): Pro
         channels: typeof s.channels === "number" && s.channels > 0 ? s.channels : undefined,
         sampleFmt: s.sample_fmt,
         bitsPerSample: bits > 0 ? bits : undefined,
+        ...(s.disposition?.attached_pic ? { attachedPic: true } : {}),
       } as MediaStreamInfo;
     }),
     tags: Object.keys(tags).length > 0 ? tags : undefined,

@@ -35,7 +35,9 @@ vi.mock("@snapotter/media-engine", async (importOriginal) => ({
 
 import { env } from "../../../apps/api/src/config.js";
 import {
+  acceptsSourceFormat,
   decodeUtf16WithBom,
+  detectedMediaExtensions,
   MediaInputHandler,
 } from "../../../apps/api/src/modality/media-input.js";
 
@@ -460,6 +462,205 @@ describe("subtitle size cap (MAX_SUBTITLE_SIZE_MB, #4434)", () => {
     await expect(
       new MediaInputHandler("subtitle").prepare(srtOfSize(100), "subs.txt", { scratchDir }),
     ).rejects.toMatchObject({ message: "Not a valid subtitle file (.srt, .vtt, .ass)" });
+  });
+});
+
+describe("conversion preset source formats (#4412)", () => {
+  const info = (overrides: Partial<Parameters<typeof detectedMediaExtensions>[0]>) => ({
+    container: "unknown",
+    durationS: 1,
+    bitrateKbps: 128,
+    streams: [],
+    ...overrides,
+  });
+
+  it("reads an ISO BMFF file with only audio as m4a, even with cover art", () => {
+    const detected = detectedMediaExtensions(
+      info({
+        container: "mov,mp4,m4a,3gp,3g2,mj2",
+        streams: [
+          { type: "audio", codec: "aac" },
+          { type: "video", codec: "mjpeg", attachedPic: true },
+        ],
+      }),
+    );
+    expect(detected.has(".m4a")).toBe(true);
+    expect(detected.has(".mp4")).toBe(false);
+  });
+
+  it("keeps WebM only for the codecs WebM permits", () => {
+    const webm = detectedMediaExtensions(
+      info({
+        container: "matroska,webm",
+        streams: [
+          { type: "video", codec: "vp9" },
+          { type: "audio", codec: "opus" },
+        ],
+      }),
+    );
+    expect(webm.has(".webm")).toBe(true);
+    expect(webm.has(".mkv")).toBe(true);
+
+    const matroska = detectedMediaExtensions(
+      info({
+        container: "matroska,webm",
+        streams: [
+          { type: "video", codec: "h264" },
+          { type: "audio", codec: "aac" },
+        ],
+      }),
+    );
+    expect(matroska.has(".mkv")).toBe(true);
+    expect(matroska.has(".webm")).toBe(false);
+  });
+
+  it("separates Ogg Vorbis from Ogg Opus by codec", () => {
+    const vorbis = detectedMediaExtensions(
+      info({ container: "ogg", streams: [{ type: "audio", codec: "vorbis" }] }),
+    );
+    expect([...vorbis]).toEqual([".ogg"]);
+
+    const opus = detectedMediaExtensions(
+      info({ container: "ogg", streams: [{ type: "audio", codec: "opus" }] }),
+    );
+    expect(opus.has(".ogg")).toBe(true);
+    expect(opus.has(".opus")).toBe(true);
+  });
+
+  it("maps single-container formats to their extension", () => {
+    const cases: Array<[string, string, string[]]> = [
+      ["mp3", ".mp3", [".mp3"]],
+      ["flac", ".flac", [".flac"]],
+      ["wav", ".wav", [".wav"]],
+      ["aac", ".aac", [".aac"]],
+      ["aiff", ".aiff", [".aif", ".aiff"]],
+      ["asf", ".wma", [".wma"]],
+      ["avi", ".avi", [".avi"]],
+    ];
+    for (const [container, codec, expected] of cases) {
+      const detected = detectedMediaExtensions(
+        info({ container, streams: [{ type: "audio", codec }] }),
+      );
+      expect([...detected].sort(), container).toEqual(expected);
+    }
+  });
+
+  it("falls back to the declared extension when the container is unmapped", () => {
+    const unmapped = info({ container: "exotic", streams: [{ type: "audio", codec: "pcm" }] });
+    expect(acceptsSourceFormat(unmapped, [".m4a"], "song.m4a")).toBe(true);
+    expect(acceptsSourceFormat(unmapped, [".m4a"], "song.mp3")).toBe(false);
+  });
+
+  it("refuses an MP3 sent to m4a-to-mp3 with a 415 naming the accepted inputs", async () => {
+    mediaEngine.probeMedia.mockResolvedValueOnce({
+      container: "mp3",
+      durationS: 1.5,
+      bitrateKbps: 128,
+      streams: [{ type: "audio", codec: "mp3" }],
+    });
+
+    await expect(
+      new MediaInputHandler("audio").prepare(Buffer.from("fake-mp3"), "tiny.mp3", {
+        scratchDir,
+        acceptedSourceInputs: [".m4a"],
+      }),
+    ).rejects.toMatchObject({
+      name: "InputValidationError",
+      statusCode: 415,
+      code: "UNSUPPORTED_SOURCE_FORMAT",
+      message: "This preset accepts .m4a inputs; this file is detected as .mp3.",
+    });
+  });
+
+  it("refuses a FLAC sent to wav-to-mp3", async () => {
+    mediaEngine.probeMedia.mockResolvedValueOnce({
+      container: "flac",
+      durationS: 1.5,
+      bitrateKbps: 128,
+      streams: [{ type: "audio", codec: "flac" }],
+    });
+
+    await expect(
+      new MediaInputHandler("audio").prepare(Buffer.from("fake-flac"), "tiny.flac", {
+        scratchDir,
+        acceptedSourceInputs: [".wav"],
+      }),
+    ).rejects.toMatchObject({ statusCode: 415, code: "UNSUPPORTED_SOURCE_FORMAT" });
+  });
+
+  it("refuses a WebM video sent to mp4-to-mp3", async () => {
+    mediaEngine.probeMedia.mockResolvedValueOnce({
+      container: "matroska,webm",
+      durationS: 1.5,
+      bitrateKbps: 128,
+      streams: [
+        { type: "video", codec: "vp9" },
+        { type: "audio", codec: "opus" },
+      ],
+    });
+
+    await expect(
+      new MediaInputHandler("video").prepare(Buffer.from("fake-webm"), "hero.webm", {
+        scratchDir,
+        acceptedSourceInputs: [".mp4"],
+      }),
+    ).rejects.toMatchObject({ statusCode: 415, code: "UNSUPPORTED_SOURCE_FORMAT" });
+  });
+
+  it("accepts each preset's own source format", async () => {
+    mediaEngine.probeMedia.mockResolvedValueOnce({
+      container: "mov,mp4,m4a,3gp,3g2,mj2",
+      durationS: 1.5,
+      bitrateKbps: 128,
+      streams: [{ type: "audio", codec: "aac" }],
+    });
+    await expect(
+      new MediaInputHandler("audio").prepare(Buffer.from("fake-m4a"), "tiny.m4a", {
+        scratchDir,
+        acceptedSourceInputs: [".m4a"],
+      }),
+    ).resolves.toMatchObject({ filename: "tiny.m4a" });
+
+    mediaEngine.probeMedia.mockResolvedValueOnce({
+      container: "wav",
+      durationS: 1.5,
+      bitrateKbps: 128,
+      streams: [{ type: "audio", codec: "pcm_s16le" }],
+    });
+    await expect(
+      new MediaInputHandler("audio").prepare(Buffer.from("fake-wav"), "tiny.wav", {
+        scratchDir,
+        acceptedSourceInputs: [".wav"],
+      }),
+    ).resolves.toMatchObject({ filename: "tiny.wav" });
+
+    mediaEngine.probeMedia.mockResolvedValueOnce({
+      container: "mov,mp4,m4a,3gp,3g2,mj2",
+      durationS: 1.5,
+      bitrateKbps: 128,
+      streams: [
+        { type: "video", codec: "h264" },
+        { type: "audio", codec: "aac" },
+      ],
+    });
+    await expect(
+      new MediaInputHandler("video").prepare(Buffer.from("fake-mp4"), "tiny.mp4", {
+        scratchDir,
+        acceptedSourceInputs: [".mp4"],
+      }),
+    ).resolves.toMatchObject({ filename: "tiny.mp4" });
+  });
+
+  it("keeps generic conversion accepting any decodable audio", async () => {
+    mediaEngine.probeMedia.mockResolvedValueOnce({
+      container: "mp3",
+      durationS: 1.5,
+      bitrateKbps: 128,
+      streams: [{ type: "audio", codec: "mp3" }],
+    });
+    await expect(
+      new MediaInputHandler("audio").prepare(Buffer.from("fake-mp3"), "tiny.mp3", { scratchDir }),
+    ).resolves.toMatchObject({ filename: "tiny.mp3" });
   });
 });
 

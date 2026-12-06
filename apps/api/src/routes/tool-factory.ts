@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
 import {
   apiToolPath,
+  CONVERSION_PRESET_BY_ID,
   FEATURE_BUNDLES,
   isToolInputError,
   type Section,
@@ -562,6 +563,17 @@ export function createToolRoute<T>(app: FastifyInstance, config: ToolRouteConfig
           }
         }
 
+        // Video and audio presets skip the extension gate because ffprobe is
+        // the authority on what the file is. Hand the preset's promise to the
+        // media handler so it can compare the probed container against it
+        // (#4412). Generic converters (`convert-audio`, `extract-audio`, ...)
+        // are not presets, so they keep accepting any decodable input.
+        const preset = CONVERSION_PRESET_BY_ID[config.toolId];
+        const acceptedSourceInputs =
+          preset && (modality === "video" || modality === "audio")
+            ? preset.sourceInputs
+            : undefined;
+
         // Prepare all files through the modality input handler
         const inputRefs: string[] = [];
         const preparedInputs: {
@@ -592,6 +604,7 @@ export function createToolRoute<T>(app: FastifyInstance, config: ToolRouteConfig
                 // normalization warn joinable to the job row, and filename says
                 // which of a multi-input upload it was (#1417).
                 log: request.log.child({ jobId, toolId: config.toolId, filename: fname }),
+                acceptedSourceInputs,
                 outputFormat: orientOutputFormat(
                   config.toolId,
                   () => (settingsRaw ? JSON.parse(settingsRaw) : {}),

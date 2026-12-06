@@ -172,6 +172,7 @@ vi.mock("sharp", () => ({
 
 // ── Imports ─────────────────────────────────────────────────────────────
 
+import { probeMedia } from "@snapotter/media-engine";
 import { apiToolPath } from "@snapotter/shared";
 import { env } from "../../../apps/api/src/config.js";
 import { db } from "../../../apps/api/src/db/index.js";
@@ -532,6 +533,68 @@ describe("createToolRoute", () => {
           error: expect.stringContaining("Invalid image"),
         }),
       );
+    });
+
+    it("returns 415 when a preset's upload is not its source format (#4412)", async () => {
+      vi.mocked(probeMedia).mockResolvedValueOnce({
+        container: "mp3",
+        durationS: 1,
+        bitrateKbps: 128,
+        streams: [{ type: "audio", codec: "mp3" }],
+      });
+      vi.mocked(receiveUpload).mockResolvedValueOnce({
+        key: "uploads/job/tiny.mp3",
+        filename: "tiny.mp3",
+        size: 9,
+      });
+      const app = createMockApp();
+      const id = "m4a-to-mp3";
+      createToolRoute(app as never, makeMockConfig(id));
+      const handler = app.routes[apiToolPath(id)];
+      const reply = createMockReply();
+      const req = createMockRequest({
+        fileBuffer: Buffer.from("mp3-bytes"),
+        filename: "tiny.mp3",
+      });
+
+      await handler(req, reply);
+
+      expect(reply.status).toHaveBeenCalledWith(415);
+      expect(reply.send).toHaveBeenCalledWith(
+        expect.objectContaining({
+          code: "UNSUPPORTED_SOURCE_FORMAT",
+          error: expect.stringContaining(".m4a"),
+        }),
+      );
+      expect(enqueueToolJob).not.toHaveBeenCalled();
+    });
+
+    it("leaves generic convert-audio accepting any decodable audio", async () => {
+      vi.mocked(probeMedia).mockResolvedValueOnce({
+        container: "mp3",
+        durationS: 1,
+        bitrateKbps: 128,
+        streams: [{ type: "audio", codec: "mp3" }],
+      });
+      vi.mocked(receiveUpload).mockResolvedValueOnce({
+        key: "uploads/job/tiny.mp3",
+        filename: "tiny.mp3",
+        size: 9,
+      });
+      const app = createMockApp();
+      const id = "convert-audio";
+      createToolRoute(app as never, makeMockConfig(id));
+      const handler = app.routes[apiToolPath(id)];
+      const reply = createMockReply();
+      const req = createMockRequest({
+        fileBuffer: Buffer.from("mp3-bytes"),
+        filename: "tiny.mp3",
+      });
+
+      await handler(req, reply);
+
+      expect(reply.status).not.toHaveBeenCalledWith(415);
+      expect(enqueueToolJob).toHaveBeenCalled();
     });
 
     it("returns 400 when settings JSON is invalid", async () => {
