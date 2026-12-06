@@ -84,34 +84,35 @@ async function decryptIfNeeded(
 
 export async function settingsRoutes(app: FastifyInstance): Promise<void> {
   // GET /api/v1/settings: Get all settings as a key-value object
-  app.get(
-    "/api/v1/settings",
-    { config: { rateLimit: { max: 300, timeWindow: "1 minute" } } },
-    async (request: FastifyRequest, reply: FastifyReply) => {
-      const user = await requirePermission("settings:read")(request, reply);
-      if (!user) return reply;
+  //
+  // The read has no route-level limit. Registering one replaces the global
+  // RATE_LIMIT_PER_MIN limiter in index.ts for this route, which pinned a
+  // 300/min cap that ignored the operator setting and 429'd normal page
+  // loads (#5418). Writes below keep their tighter route limit.
+  app.get("/api/v1/settings", async (request: FastifyRequest, reply: FastifyReply) => {
+    const user = await requirePermission("settings:read")(request, reply);
+    if (!user) return reply;
 
-      const effectivePermissions = new Set<string>(await getEffectivePermissions(user));
-      const fullAdmin = await isFullEffectiveAdmin(user);
-      const rows = await db.select().from(schema.settings);
+    const effectivePermissions = new Set<string>(await getEffectivePermissions(user));
+    const fullAdmin = await isFullEffectiveAdmin(user);
+    const rows = await db.select().from(schema.settings);
 
-      const settings: Record<string, string> = {};
-      for (const row of rows) {
-        const policy = getSettingPolicy(row.key);
-        if (!policy || !hasSettingAuthority(policy.read, effectivePermissions, fullAdmin)) continue;
-        if (policy.storageKey && policy.storageKey !== row.key) continue;
-        if (policy.redacted) {
-          settings[row.key] = "********";
-          continue;
-        }
-        const decrypted = await decryptIfNeeded(request, row.key, row.value);
-        if (decrypted === null) continue;
-        settings[row.key] = decrypted;
+    const settings: Record<string, string> = {};
+    for (const row of rows) {
+      const policy = getSettingPolicy(row.key);
+      if (!policy || !hasSettingAuthority(policy.read, effectivePermissions, fullAdmin)) continue;
+      if (policy.storageKey && policy.storageKey !== row.key) continue;
+      if (policy.redacted) {
+        settings[row.key] = "********";
+        continue;
       }
+      const decrypted = await decryptIfNeeded(request, row.key, row.value);
+      if (decrypted === null) continue;
+      settings[row.key] = decrypted;
+    }
 
-      return reply.send({ settings });
-    },
-  );
+    return reply.send({ settings });
+  });
 
   // PUT /api/v1/settings: Save settings (admin only)
   const updateSettings = async (request: FastifyRequest, reply: FastifyReply) => {
@@ -316,9 +317,10 @@ export async function settingsRoutes(app: FastifyInstance): Promise<void> {
   );
 
   // GET /api/v1/settings/:key: Get a specific setting
+  //
+  // Same as the list read above: the global limiter is the ceiling.
   app.get(
     "/api/v1/settings/:key",
-    { config: { rateLimit: { max: 300, timeWindow: "1 minute" } } },
     async (request: FastifyRequest<{ Params: { key: string } }>, reply: FastifyReply) => {
       const user = await requirePermission("settings:read")(request, reply);
       if (!user) return reply;

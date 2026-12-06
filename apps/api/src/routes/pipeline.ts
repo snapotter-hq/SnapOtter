@@ -1255,30 +1255,28 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
    *
    * List all saved pipelines.
    */
-  app.get(
-    "/api/v1/pipeline/list",
-    { config: { rateLimit: { max: 300, timeWindow: "1 minute" } } },
-    async (request: FastifyRequest, reply: FastifyReply) => {
-      const user = await requirePipelineAccess(request, reply);
-      if (!user) return reply;
+  // Reads rely on the global RATE_LIMIT_PER_MIN limiter. A route limit here
+  // would replace it and ignore the operator setting (#5418).
+  app.get("/api/v1/pipeline/list", async (request: FastifyRequest, reply: FastifyReply) => {
+    const user = await requirePipelineAccess(request, reply);
+    if (!user) return reply;
 
-      // Admins see all pipelines; regular users see their own + legacy (no owner)
-      const allRows = await db.select().from(schema.pipelines);
-      const rows = (await hasEffectivePermission(user, "pipelines:all"))
-        ? allRows
-        : allRows.filter((row) => !row.userId || row.userId === user.id);
+    // Admins see all pipelines; regular users see their own + legacy (no owner)
+    const allRows = await db.select().from(schema.pipelines);
+    const rows = (await hasEffectivePermission(user, "pipelines:all"))
+      ? allRows
+      : allRows.filter((row) => !row.userId || row.userId === user.id);
 
-      const pipelines = rows.map((row) => ({
-        id: row.id,
-        name: row.name,
-        description: row.description,
-        steps: row.steps,
-        createdAt: row.createdAt.toISOString(),
-      }));
+    const pipelines = rows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      description: row.description,
+      steps: row.steps,
+      createdAt: row.createdAt.toISOString(),
+    }));
 
-      return reply.send({ pipelines });
-    },
-  );
+    return reply.send({ pipelines });
+  });
 
   /**
    * DELETE /api/v1/pipeline/:id

@@ -966,8 +966,10 @@ describe("registerProgressRoutes idle unknown-job stream closure (#3853)", () =>
       | ((req: Record<string, unknown>, rep: Record<string, unknown>) => Promise<unknown>)
       | undefined;
     await registerProgressRoutes({
-      get: (_url: string, _opts: unknown, handler: typeof routeHandler) => {
-        routeHandler = handler;
+      // The route takes no options object, so the handler is the second
+      // argument (#5418).
+      get: (_url: string, handlerOrOpts: unknown, optsHandler?: typeof routeHandler) => {
+        routeHandler = (optsHandler ?? handlerOrOpts) as typeof routeHandler;
       },
     } as never);
 
