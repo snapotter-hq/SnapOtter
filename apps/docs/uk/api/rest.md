@@ -1,8 +1,8 @@
 ---
 description: "Повний довідник REST API. Кінцеві точки інструментів, пакетна обробка, конвеєри, бібліотека файлів, автентифікація, команди й адміністративні операції."
-i18n_source_hash: daa6ed6894fa
+i18n_source_hash: d3ca404afb18
 i18n_provenance: human
-i18n_output_hash: 6ecdb0cbea40
+i18n_output_hash: 15d9e66b5353
 i18n_hash_version: 2
 ---
 
@@ -253,7 +253,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | ID інструмента | Назва | Ключові налаштування |
 |---------|------|-------------|
-| `collage` | Колаж / Сітка | `template` (25+ макетів), `gap`, `backgroundColor`, `borderRadius` - багатофайловий |
+| `collage` | Колаж / Сітка | `template`, `gap`, `backgroundColor`, `borderRadius` - багатофайловий |
 | `stitch` | Зшивання / Об'єднання | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - багатофайловий |
 | `split` | Розділення зображення | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
 | `border` | Рамка й обрамлення | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |

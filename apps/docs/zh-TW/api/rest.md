@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 參考。工具端點、批次處理、管線、檔案庫、驗證、團隊與管理操作。"
-i18n_source_hash: daa6ed6894fa
+i18n_source_hash: d3ca404afb18
 i18n_provenance: human
-i18n_output_hash: bdd54a540822
+i18n_output_hash: f703f6fae07d
 i18n_hash_version: 2
 ---
 
@@ -253,7 +253,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | Tool ID | 名稱 | 主要設定 |
 |---------|------|-------------|
-| `collage` | 拼貼／網格 | `template`（25+ 種版面）、`gap`、`backgroundColor`、`borderRadius` - 多檔案 |
+| `collage` | 拼貼／網格 | `template`、`gap`、`backgroundColor`、`borderRadius` - 多檔案 |
 | `stitch` | 拼接／合併 | `direction`（horizontal/vertical/grid）、`gap`、`backgroundColor`、`alignment` - 多檔案 |
 | `split` | 影像分割 | `mode`（grid/rows/cols）、`rows`、`cols`、`tileWidth`、`tileHeight` |
 | `border` | 邊框與框架 | `width`、`color`、`style`（solid/gradient/pattern）、`borderRadius`、`padding`、`shadow` |
