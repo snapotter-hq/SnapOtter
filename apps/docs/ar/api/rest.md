@@ -1,8 +1,8 @@
 ---
 description: "مرجع REST API الكامل. نقاط نهاية الأدوات، والمعالجة الدفعية، وخطوط المعالجة، ومكتبة الملفات، والمصادقة، والفرق، وعمليات الإدارة."
-i18n_source_hash: d3ca404afb18
+i18n_source_hash: 96b08f8af906
 i18n_provenance: human
-i18n_output_hash: 6c54e4fd8fe6
+i18n_output_hash: 6d06d7a86853
 i18n_hash_version: 2
 ---
 
@@ -88,7 +88,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 | `PUT` | `/api/auth/users/:id` | مسؤول (`users:manage`؛ صلاحية الهدف) | تحديث دور المستخدم أو فريقه |
 | `POST` | `/api/auth/users/:id/reset-password` | مسؤول (`users:manage`؛ صلاحية الهدف) | إعادة تعيين كلمة مرور المستخدم |
 | `DELETE` | `/api/auth/users/:id` | مسؤول (`users:manage`؛ صلاحية الهدف) | حذف مستخدم |
-| `GET` | `/api/v1/config/auth` | عام | التحقق مما إذا كانت المصادقة مُفعَّلة (`{ authEnabled: bool }`) |
+| `GET` | `/api/v1/config/auth` | عام | التحقق مما إذا كانت المصادقة مُفعَّلة وأي طرق SSO متاحة |
 | `POST` | `/api/auth/mfa/enroll` | مصادَق | بدء تسجيل المصادقة متعددة العوامل TOTP MFA. يتطلب ميزة `mfa` للمؤسسات |
 | `POST` | `/api/auth/mfa/verify` | مصادَق | تأكيد تسجيل MFA باستخدام رمز TOTP |
 | `POST` | `/api/auth/mfa/complete` | عام | إكمال تحدي تسجيل دخول MFA معلّق |
@@ -101,6 +101,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 | `POST` | `/api/auth/saml/callback` | عام | خدمة استهلاك تأكيدات SAML |
 
 عند تفعيل MFA لمستخدم، يُرجع `POST /api/auth/login` القيمة `{"requiresMfa":true,"mfaToken":"..."}` بدلًا من رمز الجلسة. أرسل ذلك `mfaToken` إضافةً إلى رمز TOTP أو رمز استرداد إلى `/api/auth/mfa/complete`.
+
+يعيد `GET /api/v1/config/auth` القيمتين `authEnabled` و`ssoEnforced` على كل مثيل. تضيف OIDC المفاتيح `oidcEnabled` و`oidcProviderName` (بقيمة null عند عدم التعيين) و`oidcLoginUrl` فقط عند تفعيل OIDC. تضيف SAML المفاتيح `samlEnabled` و`samlProviderName` و`samlLoginUrl` فقط عند تفعيل SAML وترخيصه. يكون `defaultCredentialsActive` موجودًا فقط عند تفعيل المصادقة. تبقى قيمة `ssoEnforced` هي false ما لم يكن المثيل مرخّصًا لفرض SSO.
 
 ### الأذونات {#permissions}
 

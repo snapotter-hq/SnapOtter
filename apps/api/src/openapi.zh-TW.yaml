@@ -8774,7 +8774,10 @@ paths:
       tags:
         - System
       summary: 驗證設定
-      description: 檢查此執行個體是否啟用驗證。前端用於判斷登入流程的公開端點。
+      description: |-
+        檢查此執行個體是否啟用驗證。前端用於判斷登入流程的公開端點。
+
+        `authEnabled` 與 `ssoEnforced` 一律存在。OIDC 金鑰（`oidcEnabled`、`oidcProviderName`、`oidcLoginUrl`）僅在啟用 OIDC 時出現；未設定提供者名稱時 `oidcProviderName` 為 null。SAML 金鑰（`samlEnabled`、`samlProviderName`、`samlLoginUrl`）僅在啟用 SAML 並取得授權時出現。`defaultCredentialsActive` 僅在啟用驗證時出現。除非執行個體取得強制 SSO 的授權，否則 `ssoEnforced` 為 false。
       security: []
       responses:
         '200':
@@ -8783,11 +8786,33 @@ paths:
             application/json:
               schema:
                 type: object
+                required:
+                  - authEnabled
+                  - ssoEnforced
                 properties:
                   authEnabled:
                     type: boolean
+                  oidcEnabled:
+                    type: boolean
+                  oidcProviderName:
+                    type:
+                      - string
+                      - 'null'
+                  oidcLoginUrl:
+                    type: string
+                  samlEnabled:
+                    type: boolean
+                  samlProviderName:
+                    type: string
+                  samlLoginUrl:
+                    type: string
+                  ssoEnforced:
+                    type: boolean
+                  defaultCredentialsActive:
+                    type: boolean
               example:
                 authEnabled: true
+                ssoEnforced: false
   /api/v1/jobs/{jobId}:
     get:
       operationId: getJobStatus
@@ -30107,9 +30132,9 @@ x-i18n:
       provenance: machine
       outputHash: d2c111d61f35
     paths./api/v1/config/auth.get.description:
-      sourceHash: 404909083a24
+      sourceHash: 3e372f99b08b
       provenance: machine
-      outputHash: 5164d49cc74b
+      outputHash: 48511fd8460c
     paths./api/v1/jobs/{jobId}.get.summary:
       sourceHash: ea2c3f05a19a
       provenance: machine

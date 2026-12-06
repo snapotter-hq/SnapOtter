@@ -1,8 +1,8 @@
 ---
 description: "Référence complète de l'API REST. Points de terminaison des outils, traitement par lots, pipelines, bibliothèque de fichiers, authentification, équipes et opérations d'administration."
-i18n_source_hash: d3ca404afb18
+i18n_source_hash: 96b08f8af906
 i18n_provenance: human
-i18n_output_hash: dee37732b982
+i18n_output_hash: a809115cec95
 i18n_hash_version: 2
 ---
 
@@ -88,7 +88,7 @@ Les clés sont préfixées par `si_` et stockées sous forme de hachages scrypt 
 | `PUT` | `/api/auth/users/:id` | Admin (`users:manage` ; autorité sur la cible) | Mettre à jour le rôle ou l'équipe d'un utilisateur |
 | `POST` | `/api/auth/users/:id/reset-password` | Admin (`users:manage` ; autorité sur la cible) | Réinitialiser le mot de passe d'un utilisateur |
 | `DELETE` | `/api/auth/users/:id` | Admin (`users:manage` ; autorité sur la cible) | Supprimer un utilisateur |
-| `GET` | `/api/v1/config/auth` | Public | Vérifier si l'authentification est activée (`{ authEnabled: bool }`) |
+| `GET` | `/api/v1/config/auth` | Public | Vérifier si l'authentification est activée et quelles méthodes SSO sont proposées |
 | `POST` | `/api/auth/mfa/enroll` | Auth | Démarrer l'inscription à l'authentification multifacteur TOTP. Nécessite la fonctionnalité entreprise `mfa` |
 | `POST` | `/api/auth/mfa/verify` | Auth | Confirmer l'inscription à l'authentification multifacteur avec un code TOTP |
 | `POST` | `/api/auth/mfa/complete` | Public | Terminer un défi de connexion multifacteur en attente |
@@ -101,6 +101,8 @@ Les clés sont préfixées par `si_` et stockées sous forme de hachages scrypt 
 | `POST` | `/api/auth/saml/callback` | Public | Service consommateur d'assertions SAML |
 
 Lorsque l'authentification multifacteur est activée pour un utilisateur, `POST /api/auth/login` renvoie `{"requiresMfa":true,"mfaToken":"..."}` au lieu d'un jeton de session. Envoyez ce `mfaToken` accompagné d'un code TOTP ou d'un code de récupération à `/api/auth/mfa/complete`.
+
+`GET /api/v1/config/auth` renvoie `authEnabled` et `ssoEnforced` sur chaque instance. OIDC ajoute `oidcEnabled`, `oidcProviderName` (null s'il n'est pas défini) et `oidcLoginUrl` uniquement lorsque OIDC est activé. SAML ajoute `samlEnabled`, `samlProviderName` et `samlLoginUrl` uniquement lorsque SAML est activé et sous licence. `defaultCredentialsActive` n'est présent que lorsque l'authentification est activée. `ssoEnforced` reste false sauf si l'instance est sous licence pour l'application du SSO.
 
 ### Autorisations {#permissions}
 

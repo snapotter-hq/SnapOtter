@@ -1,8 +1,8 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_source_hash: d3ca404afb18
+i18n_source_hash: 96b08f8af906
 i18n_provenance: human
-i18n_output_hash: b555dff53344
+i18n_output_hash: d1a749201017
 i18n_hash_version: 2
 ---
 
@@ -88,7 +88,7 @@ Sleutels krijgen het voorvoegsel `si_` en worden opgeslagen als scrypt-hashes. D
 | `PUT` | `/api/auth/users/:id` | Admin (`users:manage`; doelbevoegdheid) | Rol of team van gebruiker bijwerken |
 | `POST` | `/api/auth/users/:id/reset-password` | Admin (`users:manage`; doelbevoegdheid) | Wachtwoord van gebruiker opnieuw instellen |
 | `DELETE` | `/api/auth/users/:id` | Admin (`users:manage`; doelbevoegdheid) | Een gebruiker verwijderen |
-| `GET` | `/api/v1/config/auth` | Publiek | Controleren of authenticatie is ingeschakeld (`{ authEnabled: bool }`) |
+| `GET` | `/api/v1/config/auth` | Publiek | Controleren of authenticatie is ingeschakeld en welke SSO-methoden worden aangeboden |
 | `POST` | `/api/auth/mfa/enroll` | Auth | TOTP MFA-registratie starten. Vereist de enterprise-functie `mfa` |
 | `POST` | `/api/auth/mfa/verify` | Auth | MFA-registratie bevestigen met een TOTP-code |
 | `POST` | `/api/auth/mfa/complete` | Publiek | Een openstaande MFA-inlogverificatie voltooien |
@@ -101,6 +101,8 @@ Sleutels krijgen het voorvoegsel `si_` en worden opgeslagen als scrypt-hashes. D
 | `POST` | `/api/auth/saml/callback` | Publiek | SAML assertion consumer service |
 
 Wanneer MFA is ingeschakeld voor een gebruiker, retourneert `POST /api/auth/login` een `{"requiresMfa":true,"mfaToken":"..."}` in plaats van een sessietoken. Stuur die `mfaToken` samen met een TOTP- of herstelcode naar `/api/auth/mfa/complete`.
+
+`GET /api/v1/config/auth` retourneert `authEnabled` en `ssoEnforced` op elke instantie. OIDC voegt `oidcEnabled`, `oidcProviderName` (null wanneer niet ingesteld) en `oidcLoginUrl` alleen toe wanneer OIDC is ingeschakeld. SAML voegt `samlEnabled`, `samlProviderName` en `samlLoginUrl` alleen toe wanneer SAML is ingeschakeld en gelicentieerd. `defaultCredentialsActive` is alleen aanwezig wanneer authenticatie is ingeschakeld. `ssoEnforced` blijft false tenzij de instantie is gelicentieerd voor SSO-afdwinging.
 
 ### Permissies {#permissions}
 

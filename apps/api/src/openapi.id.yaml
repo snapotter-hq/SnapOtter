@@ -8808,7 +8808,10 @@ paths:
       tags:
         - System
       summary: Konfigurasi auth
-      description: Periksa apakah autentikasi diaktifkan pada instance ini. Endpoint publik yang digunakan oleh frontend untuk menentukan alur login.
+      description: |-
+        Periksa apakah autentikasi diaktifkan pada instance ini. Endpoint publik yang digunakan oleh frontend untuk menentukan alur login.
+
+        `authEnabled` dan `ssoEnforced` selalu ada. Kunci OIDC (`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`) hanya muncul saat OIDC diaktifkan, dan `oidcProviderName` bernilai null bila nama penyedia belum ditetapkan. Kunci SAML (`samlEnabled`, `samlProviderName`, `samlLoginUrl`) hanya muncul saat SAML diaktifkan dan berlisensi. `defaultCredentialsActive` hanya muncul saat autentikasi diaktifkan. `ssoEnforced` bernilai false kecuali instance berlisensi untuk penegakan SSO.
       security: []
       responses:
         '200':
@@ -8817,11 +8820,33 @@ paths:
             application/json:
               schema:
                 type: object
+                required:
+                  - authEnabled
+                  - ssoEnforced
                 properties:
                   authEnabled:
                     type: boolean
+                  oidcEnabled:
+                    type: boolean
+                  oidcProviderName:
+                    type:
+                      - string
+                      - 'null'
+                  oidcLoginUrl:
+                    type: string
+                  samlEnabled:
+                    type: boolean
+                  samlProviderName:
+                    type: string
+                  samlLoginUrl:
+                    type: string
+                  ssoEnforced:
+                    type: boolean
+                  defaultCredentialsActive:
+                    type: boolean
               example:
                 authEnabled: true
+                ssoEnforced: false
   /api/v1/jobs/{jobId}:
     get:
       operationId: getJobStatus
@@ -30195,9 +30220,9 @@ x-i18n:
       provenance: machine
       outputHash: dcfe9ab3af85
     paths./api/v1/config/auth.get.description:
-      sourceHash: 404909083a24
+      sourceHash: 3e372f99b08b
       provenance: machine
-      outputHash: bedff9625ec5
+      outputHash: 18f314ceed42
     paths./api/v1/jobs/{jobId}.get.summary:
       sourceHash: ea2c3f05a19a
       provenance: machine

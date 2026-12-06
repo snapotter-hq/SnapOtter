@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_source_hash: d3ca404afb18
+i18n_source_hash: 96b08f8af906
 i18n_provenance: human
-i18n_output_hash: 18c613bc0100
+i18n_output_hash: fae41c9d6b49
 i18n_hash_version: 2
 ---
 
@@ -88,7 +88,7 @@ Khóa có tiền tố `si_` và được lưu dưới dạng hash scrypt - khóa
 | `PUT` | `/api/auth/users/:id` | Admin (`users:manage`; thẩm quyền với mục tiêu) | Cập nhật vai trò hoặc nhóm của người dùng |
 | `POST` | `/api/auth/users/:id/reset-password` | Admin (`users:manage`; thẩm quyền với mục tiêu) | Đặt lại mật khẩu của người dùng |
 | `DELETE` | `/api/auth/users/:id` | Admin (`users:manage`; thẩm quyền với mục tiêu) | Xóa một người dùng |
-| `GET` | `/api/v1/config/auth` | Công khai | Kiểm tra xác thực có được bật hay không (`{ authEnabled: bool }`) |
+| `GET` | `/api/v1/config/auth` | Công khai | Kiểm tra xác thực có được bật hay không và những phương thức SSO nào được cung cấp |
 | `POST` | `/api/auth/mfa/enroll` | Xác thực | Bắt đầu đăng ký TOTP MFA. Yêu cầu tính năng enterprise `mfa` |
 | `POST` | `/api/auth/mfa/verify` | Xác thực | Xác nhận đăng ký MFA bằng mã TOTP |
 | `POST` | `/api/auth/mfa/complete` | Công khai | Hoàn tất thử thách đăng nhập MFA đang chờ |
@@ -101,6 +101,8 @@ Khóa có tiền tố `si_` và được lưu dưới dạng hash scrypt - khóa
 | `POST` | `/api/auth/saml/callback` | Công khai | Dịch vụ tiêu thụ khẳng định SAML |
 
 Khi MFA được bật cho một người dùng, `POST /api/auth/login` trả về `{"requiresMfa":true,"mfaToken":"..."}` thay vì token phiên. Gửi `mfaToken` đó cùng mã TOTP hoặc mã khôi phục tới `/api/auth/mfa/complete`.
+
+`GET /api/v1/config/auth` trả về `authEnabled` và `ssoEnforced` trên mọi phiên bản. OIDC chỉ thêm `oidcEnabled`, `oidcProviderName` (null khi chưa đặt) và `oidcLoginUrl` khi OIDC được bật. SAML chỉ thêm `samlEnabled`, `samlProviderName` và `samlLoginUrl` khi SAML được bật và có giấy phép. `defaultCredentialsActive` chỉ xuất hiện khi xác thực được bật. `ssoEnforced` vẫn là false trừ khi phiên bản được cấp phép áp dụng SSO.
 
 ### Quyền hạn {#permissions}
 

@@ -1,8 +1,8 @@
 ---
 description: "전체 REST API 레퍼런스. 도구 엔드포인트, 배치 처리, 파이프라인, 파일 라이브러리, 인증, 팀, 관리 작업."
-i18n_source_hash: d3ca404afb18
+i18n_source_hash: 96b08f8af906
 i18n_provenance: human
-i18n_output_hash: 0d1538a62fda
+i18n_output_hash: 89993f6c8f16
 i18n_hash_version: 2
 ---
 
@@ -88,7 +88,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 | `PUT` | `/api/auth/users/:id` | 관리자(`users:manage`; 대상 권한) | 사용자 역할 또는 팀 업데이트 |
 | `POST` | `/api/auth/users/:id/reset-password` | 관리자(`users:manage`; 대상 권한) | 사용자 비밀번호 재설정 |
 | `DELETE` | `/api/auth/users/:id` | 관리자(`users:manage`; 대상 권한) | 사용자 삭제 |
-| `GET` | `/api/v1/config/auth` | 공개 | 인증 활성화 여부 확인(`{ authEnabled: bool }`) |
+| `GET` | `/api/v1/config/auth` | 공개 | 인증 활성화 여부와 제공되는 SSO 방식을 확인 |
 | `POST` | `/api/auth/mfa/enroll` | 인증 | TOTP MFA 등록 시작. 엔터프라이즈 `mfa` 기능 필요 |
 | `POST` | `/api/auth/mfa/verify` | 인증 | TOTP 코드로 MFA 등록 확인 |
 | `POST` | `/api/auth/mfa/complete` | 공개 | 대기 중인 MFA 로그인 챌린지 완료 |
@@ -101,6 +101,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 | `POST` | `/api/auth/saml/callback` | 공개 | SAML 어설션 컨슈머 서비스 |
 
 사용자에 대해 MFA가 활성화되면 `POST /api/auth/login`는 세션 토큰 대신 `{"requiresMfa":true,"mfaToken":"..."}`를 반환합니다. 해당 `mfaToken`와 함께 TOTP 또는 복구 코드를 `/api/auth/mfa/complete`로 전송하세요.
+
+`GET /api/v1/config/auth`는 모든 인스턴스에서 `authEnabled`와 `ssoEnforced`를 반환합니다. OIDC는 OIDC가 활성화된 경우에만 `oidcEnabled`, `oidcProviderName`(설정되지 않으면 null), `oidcLoginUrl`을 추가합니다. SAML은 SAML이 활성화되고 라이선스가 있는 경우에만 `samlEnabled`, `samlProviderName`, `samlLoginUrl`을 추가합니다. `defaultCredentialsActive`는 인증이 활성화된 경우에만 포함됩니다. `ssoEnforced`는 인스턴스에 SSO 강제 적용 라이선스가 없으면 false로 유지됩니다.
 
 ### 권한 {#permissions}
 
