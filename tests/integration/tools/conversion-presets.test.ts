@@ -341,6 +341,90 @@ describe("conversion preset source formats (#4412)", () => {
   });
 });
 
+describe("image preset source formats (#5622)", () => {
+  // Image presets promise one source format too; the validator decides what
+  // the bytes are, so the filename cannot smuggle another format through.
+  async function postImagePreset(
+    toolId: string,
+    filename: string,
+    mime: string,
+    fixturePath: string,
+  ) {
+    const { body, contentType } = createMultipartPayload([
+      { name: "file", filename, contentType: mime, content: readFixture(fixturePath) },
+      { name: "settings", content: JSON.stringify({}) },
+    ]);
+    return testApp.app.inject({
+      method: "POST",
+      url: `/api/v1/tools/image/${toolId}`,
+      headers: { authorization: `Bearer ${token}`, "content-type": contentType },
+      body,
+    });
+  }
+
+  it.each([
+    {
+      toolId: "jpg-to-png",
+      fixture: fixtures.image.base.png200,
+      filename: "photo.png",
+      mime: "image/png",
+      accepted: ".jpg, .jpeg",
+    },
+    {
+      toolId: "png-to-jpg",
+      fixture: fixtures.image.base.jpg100,
+      filename: "photo.jpg",
+      mime: "image/jpeg",
+      accepted: ".png",
+    },
+    {
+      toolId: "png-to-svg",
+      fixture: fixtures.image.base.jpg100,
+      filename: "photo.jpg",
+      mime: "image/jpeg",
+      accepted: ".png",
+    },
+  ])(
+    "$toolId refuses $filename and names $accepted",
+    async ({ toolId, fixture, filename, mime, accepted }) => {
+      const res = await postImagePreset(toolId, filename, mime, fixture);
+      expect(res.statusCode, res.body.slice(0, 500)).toBe(415);
+      const body = JSON.parse(res.body);
+      expect(body.code).toBe("UNSUPPORTED_SOURCE_FORMAT");
+      expect(body.error).toContain(accepted);
+    },
+    30_000,
+  );
+
+  it.each([
+    {
+      toolId: "jpg-to-png",
+      fixture: fixtures.image.base.jpg100,
+      filename: "photo.jpg",
+      mime: "image/jpeg",
+    },
+    {
+      toolId: "png-to-jpg",
+      fixture: fixtures.image.base.png200,
+      filename: "photo.png",
+      mime: "image/png",
+    },
+  ])(
+    "$toolId still accepts $filename",
+    async ({ toolId, fixture, filename, mime }) => {
+      const res = await postImagePreset(toolId, filename, mime, fixture);
+      expect([200, 202], res.body.slice(0, 500)).toContain(res.statusCode);
+      const { jobId } = JSON.parse(res.body);
+      expect(jobId).toBeTruthy();
+      if (res.statusCode === 202) {
+        const jobRow = await pollJob(jobId);
+        expect(jobRow?.status, JSON.stringify(jobRow?.error)).toBe("completed");
+      }
+    },
+    90_000,
+  );
+});
+
 describe("Sony .hif input (#4825)", () => {
   // Sony cameras name HEIF files .HIF; the bytes are the same ISO BMFF HEIF.
   it("heic-to-jpg converts a HEIF file named .HIF", async () => {

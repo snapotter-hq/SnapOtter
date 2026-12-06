@@ -80,9 +80,11 @@ export interface InputHandler {
       outputFormat?: (input: Buffer) => Promise<string | undefined>;
       /**
        * Source extensions this tool promises (a conversion preset's
-       * sourceInputs). Media handlers compare them with the probed container,
-       * so m4a-to-mp3 refuses an MP3 instead of transcoding it (#4412).
-       * Generic converters leave this unset and accept any decodable input.
+       * sourceInputs). Media handlers compare them with the probed container
+       * and the image handler with the validated format, so m4a-to-mp3
+       * refuses an MP3 and jpg-to-png refuses a PNG instead of transcoding
+       * them (#4412, #5622). Generic converters leave this unset and accept
+       * any decodable input.
        */
       acceptedSourceInputs?: readonly string[];
     },
