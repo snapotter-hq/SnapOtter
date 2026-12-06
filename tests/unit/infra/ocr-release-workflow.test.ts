@@ -176,6 +176,7 @@ describe("OCR v3 bundle release workflow", () => {
         "  docker/ocr-runtime-requirements-amd64.txt \\",
         "  docker/ocr-runtime-requirements-arm64.txt \\",
         "  docker/hf-release-requirements.txt; do",
+        '  node scripts/check-audited-lock-markers.mjs "${requirements}"',
         '  pip-audit -r "${requirements}" --no-deps --disable-pip --aliases --strict',
         "done",
         "",
