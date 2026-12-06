@@ -6134,6 +6134,8 @@ export const vi: TranslationKeys = {
       USER_DISABLED: "Tài khoản này đã bị vô hiệu hóa.",
       MFA_EXPIRED: "Phiên xác minh của bạn đã hết hạn. Hãy bắt đầu lại.",
       ENGINE_UNAVAILABLE: "Bộ xử lý này hiện không khả dụng.",
+      OCR_RUNTIME_UNAVAILABLE:
+        "Môi trường chạy OCR không khả dụng. Hãy cài đặt hoặc cập nhật gói OCR Accurate trong Cài đặt > Tính năng AI, rồi thử lại.",
       STORAGE_QUOTA_EXCEEDED: "Đã vượt quá hạn mức lưu trữ.",
       TARGET_SIZE_EXCEEDED: "Kết quả không thể đạt kích thước mục tiêu.",
       TOO_MANY_FRAMES: "Tệp này có quá nhiều khung hình để xử lý.",

@@ -6200,6 +6200,8 @@ export const fr: TranslationKeys = {
       USER_DISABLED: "Ce compte est désactivé.",
       MFA_EXPIRED: "Votre vérification a expiré. Recommencez.",
       ENGINE_UNAVAILABLE: "Ce moteur de traitement n'est pas disponible pour le moment.",
+      OCR_RUNTIME_UNAVAILABLE:
+        "L'environnement d'exécution OCR n'est pas disponible. Installez ou mettez à jour le pack OCR Accurate dans Paramètres > Fonctions IA, puis réessayez.",
       STORAGE_QUOTA_EXCEEDED: "Quota de stockage dépassé.",
       TARGET_SIZE_EXCEEDED: "Le résultat ne peut pas atteindre la taille cible.",
       TOO_MANY_FRAMES: "Ce fichier contient trop d'images pour être traité.",

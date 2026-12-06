@@ -5769,6 +5769,8 @@ export const zhCN: TranslationKeys = {
       USER_DISABLED: "此账户已被停用。",
       MFA_EXPIRED: "你的验证已过期。请重新开始。",
       ENGINE_UNAVAILABLE: "此处理引擎当前不可用。",
+      OCR_RUNTIME_UNAVAILABLE:
+        "OCR 运行时不可用。请在“设置”>“AI 功能”中安装或更新 Accurate OCR 包，然后重试。",
       STORAGE_QUOTA_EXCEEDED: "已超出存储配额。",
       TARGET_SIZE_EXCEEDED: "结果无法达到目标大小。",
       TOO_MANY_FRAMES: "此文件的帧数过多，无法处理。",

@@ -6173,6 +6173,8 @@ export const es: TranslationKeys = {
       USER_DISABLED: "Esta cuenta está desactivada.",
       MFA_EXPIRED: "Tu verificación ha caducado. Empieza de nuevo.",
       ENGINE_UNAVAILABLE: "Este motor de procesamiento no está disponible en este momento.",
+      OCR_RUNTIME_UNAVAILABLE:
+        "El entorno de ejecución de OCR no está disponible. Instala o actualiza el paquete OCR Accurate en Ajustes > Funciones de IA y vuelve a intentarlo.",
       STORAGE_QUOTA_EXCEEDED: "Se superó la cuota de almacenamiento.",
       TARGET_SIZE_EXCEEDED: "El resultado no puede alcanzar el tamaño objetivo.",
       TOO_MANY_FRAMES: "Este archivo tiene demasiados fotogramas para procesarlo.",

@@ -6176,6 +6176,8 @@ export const pl: TranslationKeys = {
       USER_DISABLED: "To konto jest wyłączone.",
       MFA_EXPIRED: "Weryfikacja wygasła. Zacznij od nowa.",
       ENGINE_UNAVAILABLE: "Ten silnik przetwarzania jest teraz niedostępny.",
+      OCR_RUNTIME_UNAVAILABLE:
+        "Środowisko OCR jest niedostępne. Zainstaluj lub zaktualizuj pakiet Accurate OCR w Ustawienia > Funkcje AI, a następnie spróbuj ponownie.",
       STORAGE_QUOTA_EXCEEDED: "Przekroczono limit miejsca.",
       TARGET_SIZE_EXCEEDED: "Wynik nie może osiągnąć docelowego rozmiaru.",
       TOO_MANY_FRAMES: "Ten plik ma zbyt wiele klatek, aby go przetworzyć.",

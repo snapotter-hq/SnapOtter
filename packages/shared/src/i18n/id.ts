@@ -6155,6 +6155,8 @@ export const id: TranslationKeys = {
       USER_DISABLED: "Akun ini dinonaktifkan.",
       MFA_EXPIRED: "Verifikasi Anda telah kedaluwarsa. Mulai lagi.",
       ENGINE_UNAVAILABLE: "Mesin pemrosesan ini sedang tidak tersedia.",
+      OCR_RUNTIME_UNAVAILABLE:
+        "Runtime OCR tidak tersedia. Instal atau perbarui paket OCR Accurate di Pengaturan > Fitur AI, lalu coba lagi.",
       STORAGE_QUOTA_EXCEEDED: "Kuota penyimpanan terlampaui.",
       TARGET_SIZE_EXCEEDED: "Hasilnya tidak dapat mencapai ukuran target.",
       TOO_MANY_FRAMES: "File ini memiliki terlalu banyak frame untuk diproses.",

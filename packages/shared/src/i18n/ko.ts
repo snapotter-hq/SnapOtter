@@ -6060,6 +6060,8 @@ export const ko: TranslationKeys = {
       USER_DISABLED: "이 계정은 비활성화되었습니다.",
       MFA_EXPIRED: "인증이 만료되었습니다. 처음부터 다시 시작하세요.",
       ENGINE_UNAVAILABLE: "이 처리 엔진은 지금 사용할 수 없습니다.",
+      OCR_RUNTIME_UNAVAILABLE:
+        "OCR 런타임을 사용할 수 없습니다. 설정 > AI 기능에서 Accurate OCR 팩을 설치하거나 업데이트한 후 다시 시도하세요.",
       STORAGE_QUOTA_EXCEEDED: "저장 공간 한도를 초과했습니다.",
       TARGET_SIZE_EXCEEDED: "결과물이 목표 크기에 도달할 수 없습니다.",
       TOO_MANY_FRAMES: "이 파일은 프레임이 너무 많아 처리할 수 없습니다.",

@@ -6173,6 +6173,8 @@ export const ptBR: TranslationKeys = {
       USER_DISABLED: "Esta conta está desativada.",
       MFA_EXPIRED: "Sua verificação expirou. Comece de novo.",
       ENGINE_UNAVAILABLE: "Este mecanismo de processamento não está disponível no momento.",
+      OCR_RUNTIME_UNAVAILABLE:
+        "O runtime de OCR não está disponível. Instale ou atualize o pacote OCR Accurate em Configurações > Recursos de IA e tente novamente.",
       STORAGE_QUOTA_EXCEEDED: "Cota de armazenamento excedida.",
       TARGET_SIZE_EXCEEDED: "O resultado não consegue atingir o tamanho desejado.",
       TOO_MANY_FRAMES: "Este arquivo tem quadros demais para processar.",

@@ -43,6 +43,24 @@ describe("rebuildErrorValue", () => {
     expect(rebuildErrorValue(sysErr("EACCES", "mkdir"))).toBe("EACCES mkdir");
     expect(rebuildErrorValue(sysErr("ENOSPC"))).toBe("ENOSPC");
   });
+  it("keeps an OCR runtime reason instead of collapsing it to a bare code (#2214)", () => {
+    const ocr = Object.assign(
+      new Error("OCR best runtime is unavailable (artifact-incompatible)"),
+      {
+        name: "InputValidationError",
+        statusCode: 503,
+        code: "OCR_RUNTIME_UNAVAILABLE",
+      },
+    );
+    expect(rebuildErrorValue(ocr)).toBe("OCR best runtime is unavailable (artifact-incompatible)");
+    // The shared engine code still looks like an errno, so it stays a bare code.
+    const engine = Object.assign(new Error("engine down"), {
+      name: "InputValidationError",
+      statusCode: 503,
+      code: "ENGINE_UNAVAILABLE",
+    });
+    expect(rebuildErrorValue(engine)).toBe("ENGINE_UNAVAILABLE");
+  });
   it("keeps only the verb of a spawn syscall, never the binary path (#1588)", () => {
     expect(rebuildErrorValue(sysErr("EACCES", "spawn /opt/bin/notexec.sh"))).toBe("EACCES spawn");
     expect(rebuildErrorValue(sysErr("ENOENT", "spawn ffmpeg"))).toBe("ENOENT spawn");

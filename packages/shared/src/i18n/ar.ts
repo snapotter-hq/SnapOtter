@@ -6095,6 +6095,8 @@ export const ar: TranslationKeys = {
       USER_DISABLED: "هذا الحساب معطّل.",
       MFA_EXPIRED: "انتهت صلاحية التحقق. ابدأ من جديد.",
       ENGINE_UNAVAILABLE: "محرك المعالجة هذا غير متاح حاليًا.",
+      OCR_RUNTIME_UNAVAILABLE:
+        "بيئة تشغيل OCR غير متاحة. ثبّت حزمة OCR Accurate أو حدّثها من الإعدادات > ميزات الذكاء الاصطناعي، ثم أعد المحاولة.",
       STORAGE_QUOTA_EXCEEDED: "تم تجاوز حصة التخزين.",
       TARGET_SIZE_EXCEEDED: "لا يمكن أن تصل النتيجة إلى الحجم المستهدف.",
       TOO_MANY_FRAMES: "يحتوي هذا الملف على عدد كبير جدًا من الإطارات للمعالجة.",

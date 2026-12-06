@@ -6071,6 +6071,8 @@ export const en = {
       USER_DISABLED: "This account is disabled.",
       MFA_EXPIRED: "Your verification expired. Start again.",
       ENGINE_UNAVAILABLE: "This processing engine isn't available right now.",
+      OCR_RUNTIME_UNAVAILABLE:
+        "The OCR runtime isn't available. Install or update the Accurate OCR pack in Settings > AI Features, then try again.",
       STORAGE_QUOTA_EXCEEDED: "Storage quota exceeded.",
       TARGET_SIZE_EXCEEDED: "The result can't reach the target size.",
       TOO_MANY_FRAMES: "This file has too many frames to process.",

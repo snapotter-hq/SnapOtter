@@ -5772,6 +5772,8 @@ export const zhTW: TranslationKeys = {
       USER_DISABLED: "此帳號已停用。",
       MFA_EXPIRED: "你的驗證已過期。請重新開始。",
       ENGINE_UNAVAILABLE: "此處理引擎目前無法使用。",
+      OCR_RUNTIME_UNAVAILABLE:
+        "OCR 執行環境無法使用。請在「設定」>「AI 功能」中安裝或更新 Accurate OCR 套件，然後再試一次。",
       STORAGE_QUOTA_EXCEEDED: "已超出儲存空間配額。",
       TARGET_SIZE_EXCEEDED: "結果無法達到目標大小。",
       TOO_MANY_FRAMES: "此檔案的影格數過多，無法處理。",

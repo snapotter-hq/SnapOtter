@@ -6043,6 +6043,8 @@ export const th: TranslationKeys = {
       USER_DISABLED: "บัญชีนี้ถูกปิดใช้งาน",
       MFA_EXPIRED: "การยืนยันตัวตนหมดอายุ เริ่มใหม่อีกครั้ง",
       ENGINE_UNAVAILABLE: "เอนจินประมวลผลนี้ไม่พร้อมใช้งานในขณะนี้",
+      OCR_RUNTIME_UNAVAILABLE:
+        "OCR รันไทม์ไม่พร้อมใช้งาน โปรดติดตั้งหรืออัปเดตแพ็ก OCR Accurate ในการตั้งค่า > ฟีเจอร์ AI แล้วลองอีกครั้ง",
       STORAGE_QUOTA_EXCEEDED: "เกินโควตาพื้นที่จัดเก็บ",
       TARGET_SIZE_EXCEEDED: "ผลลัพธ์ไม่สามารถถึงขนาดเป้าหมายได้",
       TOO_MANY_FRAMES: "ไฟล์นี้มีเฟรมมากเกินไปที่จะประมวลผล",
