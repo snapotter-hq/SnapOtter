@@ -1257,20 +1257,21 @@ async function writeBoundedUpload(
 
 export async function registerFeatureRoutes(app: FastifyInstance): Promise<void> {
   // GET /api/v1/features - List feature bundles and their statuses
-  app.get(
-    "/api/v1/features",
-    { config: { rateLimit: { max: 300, timeWindow: "1 minute" } } },
-    async (request: FastifyRequest, reply: FastifyReply) => {
-      const user = requireAuth(request, reply);
-      if (!user) return reply;
+  //
+  // No route-level limit: it would replace the global RATE_LIMIT_PER_MIN
+  // limiter and pin 300/min regardless of the operator setting (#5630). The
+  // web app reads this on load, so the global limiter is the only ceiling.
+  // The admin installs below are writes and keep their limits.
+  app.get("/api/v1/features", async (request: FastifyRequest, reply: FastifyReply) => {
+    const user = requireAuth(request, reply);
+    if (!user) return reply;
 
-      // The upscale panel warns before the run that a large photo will be
-      // reduced on a CPU host (#5036). Null means a GPU may run it uncapped;
-      // the server stays the source of truth at run time.
-      const upscaleCpuMaxMp = gpuMayBeAvailable("torch") ? null : resolveMaxCpuUpscaleMp();
-      return reply.send({ bundles: getFeatureStates(), upscaleCpuMaxMp });
-    },
-  );
+    // The upscale panel warns before the run that a large photo will be
+    // reduced on a CPU host (#5036). Null means a GPU may run it uncapped;
+    // the server stays the source of truth at run time.
+    const upscaleCpuMaxMp = gpuMayBeAvailable("torch") ? null : resolveMaxCpuUpscaleMp();
+    return reply.send({ bundles: getFeatureStates(), upscaleCpuMaxMp });
+  });
 
   // POST /api/v1/admin/features/:bundleId/install - Install a feature bundle
   app.post(
