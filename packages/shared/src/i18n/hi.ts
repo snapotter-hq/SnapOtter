@@ -3442,7 +3442,7 @@ export const hi: TranslationKeys = {
       progressLabel: "गति बदल रही है",
     },
     "reverse-video": {
-      hint: "5 मिनट तक की क्लिप के लिए सीमित",
+      hint: "डिफ़ॉल्ट रूप से 5 मिनट तक की क्लिप के लिए सीमित",
       submit: "रिवर्स करें",
       submitBatch: "रिवर्स करें ({count} फ़ाइलें)",
       progressLabel: "रिवर्स हो रहा है",

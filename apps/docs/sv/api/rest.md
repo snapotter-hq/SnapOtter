@@ -1,8 +1,8 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
-i18n_source_hash: 6295eca76f49
+i18n_source_hash: daa6ed6894fa
 i18n_provenance: human
-i18n_output_hash: 1d2cffc685da
+i18n_output_hash: 9985404176ef
 i18n_hash_version: 2
 ---
 
@@ -287,7 +287,7 @@ Alla AI-verktyg körs på din hårdvara: CPU som standard, eller NVIDIA CUDA nä
 | `change-fps` | Ändra FPS | `fps` (1-120) |
 | `video-color` | Videofärg | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Videohastighet | `factor` (0.25-4), `keepPitch` (bool) |
-| `reverse-video` | Baklänges video | - (max 5 minuter) |
+| `reverse-video` | Baklänges video | - (högst 5 minuter som standard; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | Normalisera ljud | - (EBU R128) |
 | `aspect-pad` | Bildförhållandeutfyllnad | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
 | `blur-pad` | Oskärpeutfyllnad | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |

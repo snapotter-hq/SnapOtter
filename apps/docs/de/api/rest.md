@@ -1,8 +1,8 @@
 ---
 description: "Vollständige REST-API-Referenz. Tool-Endpunkte, Stapelverarbeitung, Pipelines, Dateibibliothek, Authentifizierung, Teams und Admin-Operationen."
-i18n_source_hash: 6295eca76f49
+i18n_source_hash: daa6ed6894fa
 i18n_provenance: human
-i18n_output_hash: f6563ff5483d
+i18n_output_hash: 9d079066945a
 i18n_hash_version: 2
 ---
 
@@ -287,7 +287,7 @@ Alle KI-Tools laufen auf Ihrer Hardware: standardmäßig auf der CPU oder auf NV
 | `change-fps` | FPS ändern | `fps` (1-120) |
 | `video-color` | Video-Farbe | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Video-Geschwindigkeit | `factor` (0.25-4), `keepPitch` (bool) |
-| `reverse-video` | Video umkehren | - (max. 5 Minuten) |
+| `reverse-video` | Video umkehren | - (standardmäßig max. 5 Minuten; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | Audio normalisieren | - (EBU R128) |
 | `aspect-pad` | Seitenverhältnis auffüllen | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
 | `blur-pad` | Unschärfe-Auffüllung | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |

@@ -3708,7 +3708,7 @@ export const nl: TranslationKeys = {
       progressLabel: "Snelheid wijzigen",
     },
     "reverse-video": {
-      hint: "Beperkt tot clips van maximaal 5 minuten",
+      hint: "Standaard beperkt tot clips van maximaal 5 minuten",
       submit: "Omkeren",
       submitBatch: "Omkeren ({count} bestanden)",
       progressLabel: "Omkeren",

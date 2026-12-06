@@ -3366,7 +3366,7 @@ export const zhTW: TranslationKeys = {
       progressLabel: "正在變更速度",
     },
     "reverse-video": {
-      hint: "限制最長 5 分鐘的片段",
+      hint: "預設限制最長 5 分鐘的片段",
       submit: "倒轉",
       submitBatch: "倒轉（{count} 個檔案）",
       progressLabel: "正在倒轉",

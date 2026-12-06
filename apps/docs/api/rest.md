@@ -283,7 +283,7 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 | `change-fps` | Change FPS | `fps` (1-120) |
 | `video-color` | Video Color | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Video Speed | `factor` (0.25-4), `keepPitch` (bool) |
-| `reverse-video` | Reverse Video | - (max 5 minutes) |
+| `reverse-video` | Reverse Video | - (default max 5 minutes; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | Normalize Audio | - (EBU R128) |
 | `aspect-pad` | Aspect Pad | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
 | `blur-pad` | Blur Pad | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |

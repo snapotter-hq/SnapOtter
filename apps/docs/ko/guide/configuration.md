@@ -1,8 +1,8 @@
 ---
 description: "기본값과 함께 정리한 SnapOtter 환경 변수 전체 목록입니다. 인증, 스토리지, AI 모델, 분석 등을 설정합니다."
-i18n_source_hash: 6ea3c7f378b1
+i18n_source_hash: 19ceb058ec66
 i18n_provenance: machine
-i18n_output_hash: 2ce7c1dbc8d0
+i18n_output_hash: 3c57162159be
 i18n_hash_version: 2
 ---
 
@@ -127,6 +127,7 @@ i18n_hash_version: 2
 | `MAX_VIDEO_DURATION_S` | `0` (무제한) | 동영상 도구가 받아들이는 가장 긴 동영상의 길이(초)입니다. 더 긴 파일은 처리 전에 거부되며, 오류에 동영상 길이와 한도가 표시됩니다. 0으로 설정하면 무제한입니다. |
 | `MAX_AUDIO_DURATION_S` | `0` (무제한) | 오디오 도구에 대한 같은 한도입니다. |
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (무제한) | 동영상 도구가 받아들이는 전체 비트레이트의 최댓값(킬로비트/초)입니다. 0으로 설정하면 무제한입니다. |
+| `REVERSE_VIDEO_MAX_DURATION_S` | `300` | 비디오 역재생이 받아들이는 가장 긴 클립 길이(초)입니다. 역재생 필터는 프레임을 쓰기 전에 클립 전체를 버퍼링하므로 긴 업로드는 파일 크기에 비해 훨씬 많은 메모리를 사용합니다. 더 긴 클립은 클립 길이와 설정된 한도를 알려 주는 `400`을 받습니다. 역재생 전용 한도를 없애려면 0으로 설정하세요. `MAX_VIDEO_DURATION_S`와 작업 기한은 계속 적용됩니다. |
 | `PREVIEW_TIMEOUT_S` | `300` | 동영상 또는 오디오 파일의 브라우저 내 미리보기 클립 하나를 인코딩하는 제한 시간(초)입니다. 문서 미리보기는 대신 `LIBREOFFICE_TIMEOUT_S`를 사용합니다. 0으로 설정하면 제한이 없습니다. |
 | `LIBREOFFICE_TIMEOUT_S` | `120` | LibreOffice 변환 한 번(Word, Excel, PowerPoint에서 PDF로의 변환, 문서 변환기, 문서 미리보기)의 제한 시간(초)입니다. 제한을 없애려면 `0`으로 설정하세요. |
 | `GS_TIMEOUT_S` | `120` | Grayscale PDF, PDF/A Convert, Compress PDF에서 PDF를 변환할 때 Ghostscript 처리 한 번의 제한 시간(초)입니다. 제한을 없애려면 `0`으로 설정하세요. 작업 제한 시간도 적용됩니다(Grayscale PDF와 PDF/A Convert는 `JOB_TIMEOUT_FAST_S`). |

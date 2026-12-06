@@ -10891,7 +10891,7 @@ paths:
       tags:
         - Video
       summary: Video rückwärts
-      description: Einen Videoclip rückwärts abspielen. Begrenzt auf Clips bis zu 5 Minuten.
+      description: Einen Videoclip rückwärts abspielen. Standardmäßig auf Clips bis zu 5 Minuten begrenzt; mit `REVERSE_VIDEO_MAX_DURATION_S` lässt sich das Limit erhöhen, 0 hebt es auf.
       security:
         - bearerAuth: []
       requestBody:
@@ -30383,9 +30383,9 @@ x-i18n:
       provenance: machine
       outputHash: d1f180187fea
     paths./api/v1/tools/video/reverse-video.post.description:
-      sourceHash: 77abcb48d823
+      sourceHash: fd3070825544
       provenance: machine
-      outputHash: e6a852eb8c48
+      outputHash: 9829bf388157
     paths./api/v1/tools/video/video-loudnorm.post.summary:
       sourceHash: e502f3536632
       provenance: machine

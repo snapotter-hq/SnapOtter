@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_source_hash: 6295eca76f49
+i18n_source_hash: daa6ed6894fa
 i18n_provenance: human
-i18n_output_hash: ea42c132f4f2
+i18n_output_hash: 4ae69e9150d9
 i18n_hash_version: 2
 ---
 
@@ -287,7 +287,7 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `change-fps` | Đổi FPS | `fps` (1-120) |
 | `video-color` | Màu Video | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Tốc độ Video | `factor` (0.25-4), `keepPitch` (bool) |
-| `reverse-video` | Đảo ngược Video | - (tối đa 5 phút) |
+| `reverse-video` | Đảo ngược Video | - (mặc định tối đa 5 phút; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | Chuẩn hóa âm thanh | - (EBU R128) |
 | `aspect-pad` | Đệm tỷ lệ khung hình | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
 | `blur-pad` | Đệm mờ | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |

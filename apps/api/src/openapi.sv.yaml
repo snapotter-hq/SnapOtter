@@ -10894,7 +10894,7 @@ paths:
       tags:
         - Video
       summary: Backa video
-      description: Spela ett videoklipp baklänges. Begränsat till klipp upp till 5 minuter.
+      description: Spela ett videoklipp baklänges. Som standard begränsat till klipp upp till 5 minuter; ange `REVERSE_VIDEO_MAX_DURATION_S` för att höja gränsen, eller 0 för obegränsat.
       security:
         - bearerAuth: []
       requestBody:
@@ -30382,9 +30382,9 @@ x-i18n:
       provenance: machine
       outputHash: e5851195cb2d
     paths./api/v1/tools/video/reverse-video.post.description:
-      sourceHash: 77abcb48d823
+      sourceHash: fd3070825544
       provenance: machine
-      outputHash: 0ffcca7c6f9b
+      outputHash: f2adff72a4f9
     paths./api/v1/tools/video/video-loudnorm.post.summary:
       sourceHash: e502f3536632
       provenance: machine

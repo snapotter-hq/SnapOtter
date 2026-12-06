@@ -3696,7 +3696,7 @@ export const tr: TranslationKeys = {
       progressLabel: "Hız değiştiriliyor",
     },
     "reverse-video": {
-      hint: "En fazla 5 dakikalık kliplerle sınırlıdır",
+      hint: "Varsayılan olarak en fazla 5 dakikalık kliplerle sınırlıdır",
       submit: "Ters Çevir",
       submitBatch: "Ters Çevir ({count} dosya)",
       progressLabel: "Ters çevriliyor",

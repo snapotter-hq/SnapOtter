@@ -3709,7 +3709,7 @@ export const fr: TranslationKeys = {
       progressLabel: "Modification de la vitesse",
     },
     "reverse-video": {
-      hint: "Limité aux clips de 5 minutes maximum",
+      hint: "Limité à 5 minutes par défaut",
       submit: "Inverser",
       submitBatch: "Inverser ({count} fichiers)",
       progressLabel: "Inversion",

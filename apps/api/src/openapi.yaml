@@ -10734,7 +10734,7 @@ paths:
       operationId: reverseVideo
       tags: [Video]
       summary: Reverse Video
-      description: Play a video clip backwards. Limited to clips up to 5 minutes.
+      description: Play a video clip backwards. Limited to clips up to 5 minutes by default; set `REVERSE_VIDEO_MAX_DURATION_S` to raise the limit, or to 0 for unlimited.
       security:
         - bearerAuth: []
       requestBody:

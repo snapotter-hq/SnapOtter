@@ -10894,7 +10894,7 @@ paths:
       tags:
         - Video
       summary: Reverse Video
-      description: एक video क्लिप को पीछे की ओर चलाएं। 5 मिनट तक की क्लिप तक सीमित।
+      description: एक video क्लिप को पीछे की ओर चलाएं। डिफ़ॉल्ट रूप से 5 मिनट तक की क्लिप तक सीमित; सीमा बढ़ाने के लिए `REVERSE_VIDEO_MAX_DURATION_S` सेट करें, या असीमित के लिए 0 करें।
       security:
         - bearerAuth: []
       requestBody:
@@ -30383,9 +30383,9 @@ x-i18n:
       provenance: machine
       outputHash: 4f0d7b5ea9ae
     paths./api/v1/tools/video/reverse-video.post.description:
-      sourceHash: 77abcb48d823
+      sourceHash: fd3070825544
       provenance: machine
-      outputHash: 72ccf1d6d787
+      outputHash: f4efe8630f4b
     paths./api/v1/tools/video/video-loudnorm.post.summary:
       sourceHash: e502f3536632
       provenance: machine

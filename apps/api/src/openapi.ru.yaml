@@ -10897,7 +10897,7 @@ paths:
       tags:
         - Video
       summary: Реверс видео
-      description: Воспроизведение видеоклипа задом наперёд. Ограничено клипами до 5 минут.
+      description: Воспроизведение видеоклипа задом наперёд. По умолчанию ограничено клипами до 5 минут; задайте `REVERSE_VIDEO_MAX_DURATION_S`, чтобы поднять лимит, или 0, чтобы его снять.
       security:
         - bearerAuth: []
       requestBody:
@@ -30389,9 +30389,9 @@ x-i18n:
       provenance: machine
       outputHash: 1e6c15184f7b
     paths./api/v1/tools/video/reverse-video.post.description:
-      sourceHash: 77abcb48d823
+      sourceHash: fd3070825544
       provenance: machine
-      outputHash: c43a796f0ebe
+      outputHash: 4a162644f763
     paths./api/v1/tools/video/video-loudnorm.post.summary:
       sourceHash: e502f3536632
       provenance: machine

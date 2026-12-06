@@ -3663,7 +3663,7 @@ export const ar: TranslationKeys = {
       progressLabel: "جارٍ تغيير السرعة",
     },
     "reverse-video": {
-      hint: "مقيد بمقاطع حتى 5 دقائق",
+      hint: "مقيد بمقاطع حتى 5 دقائق افتراضيًا",
       submit: "عكس",
       submitBatch: "عكس ({count} ملفات)",
       progressLabel: "جارٍ العكس",

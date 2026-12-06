@@ -1,8 +1,8 @@
 ---
 description: "Полный справочник REST API. Эндпоинты инструментов, пакетная обработка, конвейеры, файловая библиотека, аутентификация, команды и административные операции."
-i18n_source_hash: 6295eca76f49
+i18n_source_hash: daa6ed6894fa
 i18n_provenance: human
-i18n_output_hash: 9c0a5f40d8d7
+i18n_output_hash: be7275fb6546
 i18n_hash_version: 2
 ---
 
@@ -287,7 +287,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `change-fps` | Изменение FPS | `fps` (1-120) |
 | `video-color` | Цвет видео | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Скорость видео | `factor` (0.25-4), `keepPitch` (bool) |
-| `reverse-video` | Реверс видео | - (макс. 5 минут) |
+| `reverse-video` | Реверс видео | - (по умолчанию макс. 5 минут; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | Нормализация звука | - (EBU R128) |
 | `aspect-pad` | Отступы по соотношению сторон | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
 | `blur-pad` | Отступы с размытием | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |

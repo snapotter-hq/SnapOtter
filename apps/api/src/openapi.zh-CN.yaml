@@ -10850,7 +10850,7 @@ paths:
       tags:
         - Video
       summary: 倒放视频
-      description: 倒放视频片段。限于 5 分钟以内的片段。
+      description: 倒放视频片段。默认限于 5 分钟以内的片段；设置 `REVERSE_VIDEO_MAX_DURATION_S` 可提高上限，设为 0 则不限制。
       security:
         - bearerAuth: []
       requestBody:
@@ -30312,9 +30312,9 @@ x-i18n:
       provenance: machine
       outputHash: 8307a8bf61bf
     paths./api/v1/tools/video/reverse-video.post.description:
-      sourceHash: 77abcb48d823
+      sourceHash: fd3070825544
       provenance: machine
-      outputHash: f1b73d9f1efb
+      outputHash: 7eb191031429
     paths./api/v1/tools/video/video-loudnorm.post.summary:
       sourceHash: e502f3536632
       provenance: machine

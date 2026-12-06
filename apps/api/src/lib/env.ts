@@ -244,6 +244,10 @@ const envSchema = z
     MAX_PDF_PAGES: z.coerce.number().default(0),
     MAX_VIDEO_DURATION_S: z.coerce.number().default(0),
     MAX_AUDIO_DURATION_S: z.coerce.number().default(0),
+    // Reverse holds the whole clip in memory while the filter buffers frames,
+    // so it has a cap of its own; 0 = unlimited. MAX_VIDEO_DURATION_S and the
+    // job deadline still apply on top of it.
+    REVERSE_VIDEO_MAX_DURATION_S: z.coerce.number().min(0).default(300),
     MAX_VIDEO_BITRATE_KBPS: z.coerce.number().default(0),
     // Per-pass deadline for Ghostscript PDF tools (grayscale, PDF/A, compress).
     // 0 lifts it, matching LIBREOFFICE_TIMEOUT_S.

@@ -1,8 +1,8 @@
 ---
 description: "Tutte le variabili d'ambiente di SnapOtter con i valori predefiniti. Configuri autenticazione, storage, modelli AI, analytics e altro."
-i18n_source_hash: 6ea3c7f378b1
+i18n_source_hash: 19ceb058ec66
 i18n_provenance: machine
-i18n_output_hash: c36fcb639d03
+i18n_output_hash: d2e4f114b4ac
 i18n_hash_version: 2
 ---
 
@@ -127,6 +127,7 @@ Nota sulla telemetria: la modalità embedded eredita l'impostazione predefinita 
 | `MAX_VIDEO_DURATION_S` | `0` (illimitato) | Video più lungo che gli strumenti video accettano, in secondi. I file più lunghi vengono rifiutati prima dell'elaborazione, con la durata e il limite nell'errore. Imposti 0 per nessun limite. |
 | `MAX_AUDIO_DURATION_S` | `0` (illimitato) | Lo stesso, per gli strumenti audio. |
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (illimitato) | Bitrate complessivo più alto che gli strumenti video accettano, in kilobit al secondo. Imposti 0 per nessun limite. |
+| `REVERSE_VIDEO_MAX_DURATION_S` | `300` | Clip più lungo che Inverti video accetta, in secondi. Il filtro di inversione memorizza l'intero clip prima di scrivere i fotogrammi, quindi un caricamento lungo consuma memoria molto superiore alla sua dimensione. Un clip più lungo riceve un `400` che indica la durata del clip e il limite configurato. Imposti 0 per nessun limite specifico dell'inversione; `MAX_VIDEO_DURATION_S` e la scadenza del job restano validi. |
 | `PREVIEW_TIMEOUT_S` | `300` | Limite di tempo per la codifica di una clip di anteprima nel browser di un file video o audio, in secondi. Le anteprime dei documenti usano invece `LIBREOFFICE_TIMEOUT_S`. Imposti 0 per nessun limite. |
 | `LIBREOFFICE_TIMEOUT_S` | `120` | Limite di tempo per una conversione LibreOffice (Word, Excel e PowerPoint in PDF, i convertitori di documenti e le anteprime dei documenti), in secondi. Imposti `0` per nessun limite. |
 | `GS_TIMEOUT_S` | `120` | Limite di tempo per una passata di Ghostscript durante la conversione di PDF in Grayscale PDF, PDF/A Convert e Compress PDF, in secondi. Imposti `0` per nessun limite. Si applica anche il limite del job (`JOB_TIMEOUT_FAST_S` per Grayscale PDF e PDF/A Convert). |

@@ -1,8 +1,8 @@
 ---
 description: "Todas las variables de entorno de SnapOtter con sus valores predeterminados. Configura autenticación, almacenamiento, modelos de IA, analítica y más."
-i18n_source_hash: 6ea3c7f378b1
+i18n_source_hash: 19ceb058ec66
 i18n_provenance: machine
-i18n_output_hash: 493a8e8805af
+i18n_output_hash: 5d64a7b9abcb
 i18n_hash_version: 2
 ---
 
@@ -127,6 +127,7 @@ Nota sobre telemetría: el modo embebido hereda el valor predeterminado de anal�
 | `MAX_VIDEO_DURATION_S` | `0` (ilimitado) | Vídeo más largo que aceptan las herramientas de vídeo, en segundos. Los archivos más largos se rechazan antes de procesarse, con la duración y el límite en el error. Ponlo a 0 para ilimitado. |
 | `MAX_AUDIO_DURATION_S` | `0` (ilimitado) | Lo mismo, para las herramientas de audio. |
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (ilimitado) | Mayor tasa de bits total que aceptan las herramientas de vídeo, en kilobits por segundo. Ponlo a 0 para ilimitado. |
+| `REVERSE_VIDEO_MAX_DURATION_S` | `300` | Clip más largo que acepta Invertir vídeo, en segundos. El filtro de inversión almacena en búfer todo el clip antes de escribir fotogramas, así que una subida larga consume memoria muy por encima de su tamaño. Un clip más largo recibe un `400` que indica la duración del clip y el límite configurado. Ponlo a 0 para no tener límite específico de inversión; `MAX_VIDEO_DURATION_S` y el plazo del trabajo siguen aplicándose. |
 | `PREVIEW_TIMEOUT_S` | `300` | Límite de tiempo para codificar un clip de vista previa en el navegador de un archivo de vídeo o audio, en segundos. Las vistas previas de documentos usan en su lugar `LIBREOFFICE_TIMEOUT_S`. Ponlo a 0 para que no haya límite. |
 | `LIBREOFFICE_TIMEOUT_S` | `120` | Límite de tiempo para una conversión de LibreOffice (Word, Excel y PowerPoint a PDF, los convertidores de documentos y las vistas previas de documentos), en segundos. Ponlo a `0` para que no haya límite. |
 | `GS_TIMEOUT_S` | `120` | Límite de tiempo para una pasada de Ghostscript durante la conversión de PDF en Grayscale PDF, PDF/A Convert y Compress PDF, en segundos. Ponlo a `0` para que no haya límite. El plazo del trabajo también se aplica (`JOB_TIMEOUT_FAST_S` para Grayscale PDF y PDF/A Convert). |

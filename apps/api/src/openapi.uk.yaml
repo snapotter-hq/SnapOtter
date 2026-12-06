@@ -10895,7 +10895,7 @@ paths:
       tags:
         - Video
       summary: Реверсувати відео
-      description: Відтворити відеокліп у зворотному напрямку. Обмежено кліпами до 5 хвилин.
+      description: Відтворити відеокліп у зворотному напрямку. Типово обмежено кліпами до 5 хвилин; задайте `REVERSE_VIDEO_MAX_DURATION_S`, щоб підняти ліміт, або 0, щоб його зняти.
       security:
         - bearerAuth: []
       requestBody:
@@ -30387,9 +30387,9 @@ x-i18n:
       provenance: machine
       outputHash: 9406c24df38b
     paths./api/v1/tools/video/reverse-video.post.description:
-      sourceHash: 77abcb48d823
+      sourceHash: fd3070825544
       provenance: machine
-      outputHash: ce044167ff5d
+      outputHash: 0da523578bb7
     paths./api/v1/tools/video/video-loudnorm.post.summary:
       sourceHash: e502f3536632
       provenance: machine

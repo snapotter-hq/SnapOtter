@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 參考。工具端點、批次處理、管線、檔案庫、驗證、團隊與管理操作。"
-i18n_source_hash: 6295eca76f49
+i18n_source_hash: daa6ed6894fa
 i18n_provenance: human
-i18n_output_hash: 2725f83f2676
+i18n_output_hash: bdd54a540822
 i18n_hash_version: 2
 ---
 
@@ -287,7 +287,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `change-fps` | 變更 FPS | `fps`（1-120） |
 | `video-color` | 影片色彩 | `brightness`、`contrast`、`saturation`、`gamma` |
 | `video-speed` | 影片速度 | `factor`（0.25-4）、`keepPitch`（bool） |
-| `reverse-video` | 倒轉影片 | - （最多 5 分鐘） |
+| `reverse-video` | 倒轉影片 | - （預設最多 5 分鐘，`REVERSE_VIDEO_MAX_DURATION_S`） |
 | `video-loudnorm` | 正規化音訊 | - （EBU R128） |
 | `aspect-pad` | 比例填充 | `target`（16:9/9:16/1:1/4:3/3:4）、`color`（hex） |
 | `blur-pad` | 模糊填充 | `target`（16:9/9:16/1:1/4:3/3:4）、`blur`（2-50） |

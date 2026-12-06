@@ -3691,7 +3691,7 @@ export const id: TranslationKeys = {
       progressLabel: "Mengubah kecepatan",
     },
     "reverse-video": {
-      hint: "Terbatas untuk klip hingga 5 menit",
+      hint: "Secara default terbatas untuk klip hingga 5 menit",
       submit: "Balikkan",
       submitBatch: "Balikkan ({count} file)",
       progressLabel: "Membalikkan",

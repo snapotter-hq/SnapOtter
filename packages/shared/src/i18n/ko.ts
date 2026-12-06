@@ -3619,7 +3619,7 @@ export const ko: TranslationKeys = {
       progressLabel: "속도 변경 중",
     },
     "reverse-video": {
-      hint: "5분 이하의 클립만 지원됩니다",
+      hint: "기본적으로 5분 이하의 클립만 지원됩니다",
       submit: "역재생",
       submitBatch: "역재생 ({count}개 파일)",
       progressLabel: "역재생 중",

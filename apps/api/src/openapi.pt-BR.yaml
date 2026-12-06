@@ -10895,7 +10895,7 @@ paths:
       tags:
         - Video
       summary: Inverter Vídeo
-      description: Reproduz um trecho de vídeo de trás para frente. Limitado a trechos de até 5 minutos.
+      description: Reproduz um trecho de vídeo de trás para frente. Por padrão, limitado a trechos de até 5 minutos; defina `REVERSE_VIDEO_MAX_DURATION_S` para aumentar o limite, ou 0 para ilimitado.
       security:
         - bearerAuth: []
       requestBody:
@@ -30387,9 +30387,9 @@ x-i18n:
       provenance: machine
       outputHash: 6208940c5282
     paths./api/v1/tools/video/reverse-video.post.description:
-      sourceHash: 77abcb48d823
+      sourceHash: fd3070825544
       provenance: machine
-      outputHash: 9fff1f645454
+      outputHash: 3f7270150a4a
     paths./api/v1/tools/video/video-loudnorm.post.summary:
       sourceHash: e502f3536632
       provenance: machine

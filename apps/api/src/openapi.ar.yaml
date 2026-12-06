@@ -10897,7 +10897,7 @@ paths:
       tags:
         - Video
       summary: عكس الفيديو
-      description: تشغيل مقطع فيديو بالعكس. محدود بمقاطع تصل إلى 5 دقائق.
+      description: تشغيل مقطع فيديو بالعكس. محدود بمقاطع تصل إلى 5 دقائق افتراضيًا؛ اضبط `REVERSE_VIDEO_MAX_DURATION_S` لرفع الحد، أو 0 لعدم التحديد.
       security:
         - bearerAuth: []
       requestBody:
@@ -30389,9 +30389,9 @@ x-i18n:
       provenance: machine
       outputHash: ea25d149564e
     paths./api/v1/tools/video/reverse-video.post.description:
-      sourceHash: 77abcb48d823
+      sourceHash: fd3070825544
       provenance: machine
-      outputHash: 35a87b4f16b0
+      outputHash: 4aaeb63a74ee
     paths./api/v1/tools/video/video-loudnorm.post.summary:
       sourceHash: e502f3536632
       provenance: machine

@@ -10853,7 +10853,7 @@ paths:
       tags:
         - Video
       summary: Video omkeren
-      description: Speel een videofragment achterwaarts af. Beperkt tot fragmenten van maximaal 5 minuten.
+      description: Speel een videofragment achterwaarts af. Standaard beperkt tot fragmenten van maximaal 5 minuten; stel `REVERSE_VIDEO_MAX_DURATION_S` in om de limiet te verhogen, of 0 voor onbeperkt.
       security:
         - bearerAuth: []
       requestBody:
@@ -30317,9 +30317,9 @@ x-i18n:
       provenance: machine
       outputHash: 1ed24bc43031
     paths./api/v1/tools/video/reverse-video.post.description:
-      sourceHash: 77abcb48d823
+      sourceHash: fd3070825544
       provenance: machine
-      outputHash: 8296098831a2
+      outputHash: f5b109feca61
     paths./api/v1/tools/video/video-loudnorm.post.summary:
       sourceHash: e502f3536632
       provenance: machine
