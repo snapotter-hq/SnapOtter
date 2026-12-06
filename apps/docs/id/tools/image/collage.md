@@ -1,13 +1,13 @@
 ---
-description: "Gabungkan beberapa gambar menjadi kolase grid dengan 25+ template, jarak dan sudut yang dapat disesuaikan, serta pan dan zoom per sel."
+description: "Gabungkan beberapa gambar menjadi kolase grid dengan berbagai template, jarak dan sudut yang dapat disesuaikan, serta pan dan zoom per sel."
 i18n_source_hash: ea97ca9060ed
 i18n_provenance: human
-i18n_output_hash: e7c79856f0ca
+i18n_output_hash: 19c7b6e418d4
 ---
 
 # Kolase & Grid {#collage-grid}
 
-Gabungkan beberapa gambar menjadi kolase grid yang indah dengan 25+ template. Mendukung tata letak 2-9 gambar dengan kontrol jarak, radius sudut, warna latar belakang, dan pan/zoom per sel yang dapat disesuaikan.
+Gabungkan beberapa gambar menjadi kolase grid yang indah dengan berbagai template. Mendukung tata letak 2-9 gambar dengan kontrol jarak, radius sudut, warna latar belakang, dan pan/zoom per sel yang dapat disesuaikan.
 
 ## API Endpoint {#api-endpoint}
 

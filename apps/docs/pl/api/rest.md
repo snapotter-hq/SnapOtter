@@ -1,8 +1,8 @@
 ---
 description: "Kompletna dokumentacja API REST. Punkty końcowe narzędzi, przetwarzanie wsadowe, potoki, biblioteka plików, uwierzytelnianie, zespoły i operacje administracyjne."
-i18n_source_hash: daa6ed6894fa
+i18n_source_hash: d3ca404afb18
 i18n_provenance: human
-i18n_output_hash: 6876e1b39a87
+i18n_output_hash: 0b5396ab60eb
 i18n_hash_version: 2
 ---
 
@@ -253,7 +253,7 @@ Wszystkie narzędzia AI działają na Twoim sprzęcie: domyślnie na CPU lub na 
 
 | ID narzędzia | Nazwa | Kluczowe ustawienia |
 |---------|------|-------------|
-| `collage` | Kolaż / Siatka | `template` (25+ układów), `gap`, `backgroundColor`, `borderRadius` - wieloplikowe |
+| `collage` | Kolaż / Siatka | `template`, `gap`, `backgroundColor`, `borderRadius` - wieloplikowe |
 | `stitch` | Zszywanie / Łączenie | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - wieloplikowe |
 | `split` | Dzielenie obrazu | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
 | `border` | Obramowanie i ramka | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |

@@ -1,8 +1,8 @@
 ---
 description: "مرجع REST API الكامل. نقاط نهاية الأدوات، والمعالجة الدفعية، وخطوط المعالجة، ومكتبة الملفات، والمصادقة، والفرق، وعمليات الإدارة."
-i18n_source_hash: daa6ed6894fa
+i18n_source_hash: d3ca404afb18
 i18n_provenance: human
-i18n_output_hash: f9ad46e26bb3
+i18n_output_hash: 6c54e4fd8fe6
 i18n_hash_version: 2
 ---
 
@@ -253,7 +253,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | معرّف الأداة | الاسم | الإعدادات الرئيسية |
 |---------|------|-------------|
-| `collage` | كولاج / شبكة | `template` (أكثر من 25 تخطيطًا)، `gap`، `backgroundColor`، `borderRadius` - متعدد الملفات |
+| `collage` | كولاج / شبكة | `template`، `gap`، `backgroundColor`، `borderRadius` - متعدد الملفات |
 | `stitch` | خياطة / دمج | `direction` (horizontal/vertical/grid)، `gap`، `backgroundColor`، `alignment` - متعدد الملفات |
 | `split` | تقسيم الصورة | `mode` (grid/rows/cols)، `rows`، `cols`، `tileWidth`، `tileHeight` |
 | `border` | حدود وإطار | `width`، `color`، `style` (solid/gradient/pattern)، `borderRadius`، `padding`، `shadow` |

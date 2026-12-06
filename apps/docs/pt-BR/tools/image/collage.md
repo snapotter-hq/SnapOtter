@@ -1,13 +1,13 @@
 ---
-description: "Combine várias imagens em colagens em grade com mais de 25 modelos, espaçamentos e cantos ajustáveis, além de deslocamento e zoom por célula."
+description: "Combine várias imagens em colagens em grade com muitos modelos, espaçamentos e cantos ajustáveis, além de deslocamento e zoom por célula."
 i18n_source_hash: ea97ca9060ed
 i18n_provenance: human
-i18n_output_hash: 5d70719c40fc
+i18n_output_hash: f266f5126941
 ---
 
 # Collage e Grade {#collage-grid}
 
-Combine várias imagens em colagens em grade com mais de 25 modelos. Suporta layouts de 2 a 9 imagens com espaçamento, raio de canto, cor de fundo e controles de deslocamento/zoom por célula personalizáveis.
+Combine várias imagens em colagens em grade com muitos modelos. Suporta layouts de 2 a 9 imagens com espaçamento, raio de canto, cor de fundo e controles de deslocamento/zoom por célula personalizáveis.
 
 ## Endpoint da API {#api-endpoint}
 

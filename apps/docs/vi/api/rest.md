@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_source_hash: daa6ed6894fa
+i18n_source_hash: d3ca404afb18
 i18n_provenance: human
-i18n_output_hash: 4ae69e9150d9
+i18n_output_hash: 18c613bc0100
 i18n_hash_version: 2
 ---
 
@@ -253,7 +253,7 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 
 | ID công cụ | Tên | Cài đặt chính |
 |---------|------|-------------|
-| `collage` | Ghép ảnh / Lưới | `template` (25+ bố cục), `gap`, `backgroundColor`, `borderRadius` - đa tệp |
+| `collage` | Ghép ảnh / Lưới | `template`, `gap`, `backgroundColor`, `borderRadius` - đa tệp |
 | `stitch` | Ghép nối / Kết hợp | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - đa tệp |
 | `split` | Chia ảnh | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
 | `border` | Viền & Khung | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |

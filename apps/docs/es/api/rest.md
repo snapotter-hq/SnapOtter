@@ -1,8 +1,8 @@
 ---
 description: "Referencia completa de la API REST. Endpoints de herramientas, procesamiento por lotes, pipelines, biblioteca de archivos, autenticación, equipos y operaciones de administración."
-i18n_source_hash: daa6ed6894fa
+i18n_source_hash: d3ca404afb18
 i18n_provenance: human
-i18n_output_hash: 52201c4f07e5
+i18n_output_hash: 0c030eec448b
 i18n_hash_version: 2
 ---
 
@@ -253,7 +253,7 @@ Todas las herramientas de IA se ejecutan en tu hardware: CPU por defecto, o NVID
 
 | ID de herramienta | Nombre | Ajustes clave |
 |---------|------|-------------|
-| `collage` | Collage / Cuadrícula | `template` (más de 25 diseños), `gap`, `backgroundColor`, `borderRadius` - multiarchivo |
+| `collage` | Collage / Cuadrícula | `template`, `gap`, `backgroundColor`, `borderRadius` - multiarchivo |
 | `stitch` | Unir / Combinar | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - multiarchivo |
 | `split` | División de imagen | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
 | `border` | Borde y marco | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |

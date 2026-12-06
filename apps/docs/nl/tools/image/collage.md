@@ -1,13 +1,13 @@
 ---
-description: "Combineer meerdere afbeeldingen tot rastercollages met meer dan 25 sjablonen, aanpasbare tussenruimtes en hoeken, en pannen en zoomen per cel."
+description: "Combineer meerdere afbeeldingen tot rastercollages met veel sjablonen, aanpasbare tussenruimtes en hoeken, en pannen en zoomen per cel."
 i18n_source_hash: ea97ca9060ed
 i18n_provenance: human
-i18n_output_hash: a9345e0095b7
+i18n_output_hash: d8dd28dc3557
 ---
 
 # Collage & Raster {#collage-grid}
 
-Combineer meerdere afbeeldingen tot fraaie rastercollages met meer dan 25 sjablonen. Ondersteunt lay-outs van 2 tot 9 afbeeldingen met aanpasbare tussenruimte, hoekstraal, achtergrondkleur en pan/zoom-instellingen per cel.
+Combineer meerdere afbeeldingen tot fraaie rastercollages met veel sjablonen. Ondersteunt lay-outs van 2 tot 9 afbeeldingen met aanpasbare tussenruimte, hoekstraal, achtergrondkleur en pan/zoom-instellingen per cel.
 
 ## API-eindpunt {#api-endpoint}
 

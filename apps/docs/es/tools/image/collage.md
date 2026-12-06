@@ -1,13 +1,13 @@
 ---
-description: "Combina varias imágenes en collages de cuadrícula con más de 25 plantillas, espacios y esquinas ajustables, y desplazamiento y zoom por celda."
+description: "Combina varias imágenes en collages de cuadrícula con muchas plantillas, espacios y esquinas ajustables, y desplazamiento y zoom por celda."
 i18n_source_hash: ea97ca9060ed
 i18n_provenance: human
-i18n_output_hash: 76d7bdb22d30
+i18n_output_hash: c35518b1db2e
 ---
 
 # Collage y cuadrícula {#collage-grid}
 
-Combina varias imágenes en collages de cuadrícula atractivos con más de 25 plantillas. Admite diseños de 2 a 9 imágenes con espacio, radio de esquina, color de fondo y controles de desplazamiento/zoom por celda personalizables.
+Combina varias imágenes en collages de cuadrícula atractivos con muchas plantillas. Admite diseños de 2 a 9 imágenes con espacio, radio de esquina, color de fondo y controles de desplazamiento/zoom por celda personalizables.
 
 ## Endpoint de la API {#api-endpoint}
 
