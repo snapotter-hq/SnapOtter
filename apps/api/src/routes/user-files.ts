@@ -221,10 +221,13 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
    *   search: filter on originalName (SQL LIKE)
    *   limit: default 50
    *   offset: default 0
+   *
+   * Library reads use the global RATE_LIMIT_PER_MIN limiter. A route limit
+   * here would replace it and pin a fixed cap regardless of the operator
+   * setting (#5623). Writes keep their own tighter limits.
    */
   app.get(
     "/api/v1/files",
-    { config: { rateLimit: { max: 300, timeWindow: "1 minute" } } },
     async (
       request: FastifyRequest<{
         Querystring: { search?: string; limit?: string; offset?: string };
@@ -577,7 +580,6 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
    */
   app.get(
     "/api/v1/files/:id",
-    { config: { rateLimit: { max: 300, timeWindow: "1 minute" } } },
     async (request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
       const user = await requireFileAccess(request, reply);
       if (!user) return reply;
@@ -669,7 +671,6 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
    */
   app.get(
     "/api/v1/files/:id/download",
-    { config: { rateLimit: { max: 300, timeWindow: "1 minute" } } },
     async (request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
       const user = await requireFileAccess(request, reply);
       if (!user) return reply;
@@ -860,10 +861,15 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
    * GET /api/v1/files/:id/thumbnail
    *
    * Generate and return a 300px-wide JPEG thumbnail on the fly via Sharp.
+   *
+   * No route-level limit. It would replace the global RATE_LIMIT_PER_MIN
+   * limiter and pin 300/min regardless of the operator setting (#5623).
+   * Thumbnails are cached on disk and served with immutable headers, so only
+   * the first request for a file pays for the resize; the global limiter still
+   * caps a genuinely abusive rate.
    */
   app.get(
     "/api/v1/files/:id/thumbnail",
-    { config: { rateLimit: { max: 300, timeWindow: "1 minute" } } },
     async (request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
       const user = await requireFileAccess(request, reply);
       if (!user) return reply;
