@@ -7,6 +7,10 @@ import { useThemeStore } from "./theme-store";
 type Theme = "light" | "dark" | "system";
 
 interface SettingsState {
+  /** The raw settings payload from the last successful fetch. Components that
+   * need keys the typed fields don't expose (the 1.x migration marker) read
+   * this rather than issuing their own /v1/settings request. */
+  settings: Record<string, string>;
   disabledTools: string[];
   experimentalEnabled: boolean;
   defaultToolView: "sidebar" | "fullscreen";
@@ -17,6 +21,9 @@ interface SettingsState {
   loaded: boolean;
   loadError: boolean;
   fetch: () => Promise<void>;
+  /** Merge one key into the cached payload after a successful write, so a
+   * component can hide immediately without refetching. */
+  setSetting: (key: string, value: string) => void;
 }
 
 const VALID_THEMES = new Set(["light", "dark", "system"]);
@@ -28,6 +35,7 @@ const VALID_THEMES = new Set(["light", "dark", "system"]);
 let inFlight: Promise<void> | null = null;
 
 export const useSettingsStore = create<SettingsState>((set, get) => ({
+  settings: {},
   disabledTools: [],
   experimentalEnabled: false,
   defaultToolView: "sidebar",
@@ -35,6 +43,10 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   instanceHasProcessed: false,
   loaded: false,
   loadError: false,
+
+  setSetting: (key, value) => {
+    set((state) => ({ settings: { ...state.settings, [key]: value } }));
+  },
 
   fetch: async () => {
     if (get().loaded && !get().loadError) return;
@@ -51,6 +63,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
           : "light";
 
         set({
+          settings: data.settings,
           disabledTools: parseStringArray(data.settings.disabledTools),
           experimentalEnabled: data.settings.enableExperimentalTools === "true",
           defaultToolView:
