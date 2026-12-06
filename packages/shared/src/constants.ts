@@ -44,9 +44,11 @@ export const MAX_RESIZE_OUTPUT_PIXELS = 67_108_864;
 export const MAX_RESIZE_PERCENTAGE = 1000;
 
 /**
- * Largest width x height product the content-aware resize route accepts, in pixels
- * (25 MP). Seam carving is far more expensive than a plain resize, so it cannot use
- * the full MAX_RESIZE_OUTPUT_PIXELS budget.
+ * Default largest width x height product the content-aware resize route accepts,
+ * in pixels (25 MP). Seam carving is far more expensive than a plain resize, so
+ * it cannot use the full MAX_RESIZE_OUTPUT_PIXELS budget. The API reads
+ * CONTENT_AWARE_MAX_PIXELS, which can raise this or lift it with 0 (#4365); the
+ * shared value remains the default and bounds the web panels.
  */
 export const MAX_CONTENT_AWARE_RESIZE_PIXELS = 25_000_000;
 

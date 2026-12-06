@@ -1,8 +1,8 @@
 ---
 description: "Toutes les variables d'environnement de SnapOtter avec leurs valeurs par défaut. Configurez l'authentification, le stockage, les modèles d'IA, l'analytique et plus encore."
-i18n_source_hash: 19ceb058ec66
+i18n_source_hash: 93eacee336a3
 i18n_provenance: machine
-i18n_output_hash: 34653be3d4d2
+i18n_output_hash: 33fc09654949
 i18n_hash_version: 2
 ---
 
@@ -120,6 +120,8 @@ Note sur la télémétrie : le mode intégré hérite de la valeur d'analytique 
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Plus grande sortie qu'une étape de pipeline peut demander, en largeur fois hauteur en pixels (la valeur par défaut correspond à 8192 x 8192). Une étape dont les paramètres en demandent davantage est rejetée avant l'exécution du pipeline. Mettez 0 pour aucune limite. |
 | `MAX_CANVAS_PIXELS` | `0` (aucune limite) | Taille de canevas maximale en pixels pour les images de sortie. Mettez 0 pour aucune limite. |
 | `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Plus grande sortie que l'outil Resize peut produire, en largeur fois hauteur en pixels (la valeur par défaut correspond à 8192 x 8192). Une sortie plus grande reçoit un `400` qui nomme la limite. Mettez 0 pour aucune limite de pixels ; le plafond de 16383 par côté s'applique toujours, donc 0 plafonne vers 268 MP. Une exécution de pipeline vérifie aussi `MAX_PIPELINE_STEP_PIXELS`, augmentez donc les deux quand une étape en demande davantage. |
+| `CONTENT_AWARE_MAX_PIXELS` | `25000000` | Largeur fois hauteur maximale, en pixels, que le redimensionnement adapté au contenu accepte en entrée ou en sortie (25 MP par défaut). Une entrée ou une cible plus grande reçoit un `400` qui nomme la limite configurée. La découpe de coutures coûte bien plus cher qu'un redimensionnement simple, cette valeur est donc inférieure à `MAX_RESIZE_OUTPUT_PIXELS`. Mettez 0 pour aucune limite de pixels ; le plafond de 16383 par côté et la limite d'agrandissement de 2x restent applicables. |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `10` | Secondes ajoutées au délai d'expiration du redimensionnement adapté au contenu pour chaque mégapixel source, avec un plancher de 120 s. Le message d'expiration indique les mégapixels de l'image, le budget obtenu et ce réglage. Mettez 0 pour aucun délai par image ; l'échéance des tâches longues (`JOB_TIMEOUT_LONG_S`) s'applique toujours. |
 | `MAX_SVG_SIZE_MB` | `50` | Plus grand SVG accepté avant l'assainissement, en mégaoctets. Ici, `0` se comporte différemment des lignes voisines. Il supprime entièrement le plafond de taille appliqué avant l'analyse au lieu de le relever, laissez donc cette valeur définie. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Plus grande image de filigrane acceptée par Watermark Image, en kilooctets. Un fichier plus gros reçoit un `400` qui indique sa taille et la limite. Mettez 0 pour ne pas avoir de limite. |
 | `MAX_SPLIT_GRID` | `100` | Nombre maximal de colonnes ou de lignes accepté par Image Split sur chaque axe. Une grille plus grande reçoit un `400` qui indique la limite. Une requête reste plafonnée à 400 tuiles quelle que soit cette valeur. Mettez 0 pour ne pas limiter les axes. |

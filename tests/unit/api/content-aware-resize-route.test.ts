@@ -5,11 +5,27 @@
  * the process fn the worker, pipelines and batch all call.
  */
 
-import { isSafeMessageError, isToolInputError, SafeError, ToolInputError } from "@snapotter/shared";
+import {
+  isSafeMessageError,
+  isToolInputError,
+  resolveContentAwareTarget,
+  SafeError,
+  ToolInputError,
+} from "@snapotter/shared";
 import type { FastifyBaseLogger, FastifyInstance } from "fastify";
 import sharp from "sharp";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { failureStatus } from "../../../apps/api/src/jobs/worker-shared.js";
+
+// Spy on the shared resolver without changing its behaviour, so the preValidate
+// wiring can be checked against the operator's env settings (#4365).
+vi.mock("@snapotter/shared", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@snapotter/shared")>();
+  return {
+    ...actual,
+    resolveContentAwareTarget: vi.fn(actual.resolveContentAwareTarget),
+  };
+});
 
 const seamCarve = vi.fn();
 const prepareRouteImage = vi.hoisted(() => vi.fn());
@@ -42,6 +58,7 @@ vi.mock("../../../apps/api/src/routes/tool-factory.js", async (importOriginal) =
   };
 });
 
+import { env } from "../../../apps/api/src/config.js";
 import { getToolConfig } from "../../../apps/api/src/routes/tool-factory.js";
 import { registerContentAwareResize } from "../../../apps/api/src/routes/tools/content-aware-resize.js";
 
@@ -75,6 +92,7 @@ beforeAll(() => {
 beforeEach(() => {
   seamCarve.mockReset();
   prepareRouteImage.mockReset();
+  vi.mocked(resolveContentAwareTarget).mockClear();
   prepareRouteImage.mockImplementation(async (buffer: Buffer, filename: string) => ({
     buffer,
     filename,
@@ -107,7 +125,35 @@ describe("content-aware-resize route", () => {
       contentType: "image/png",
       resultPayload: { width: 7, height: 5 },
     });
-    expect(seamCarve.mock.calls[0]?.[2]).toMatchObject({ signal: controller.signal });
+    expect(seamCarve.mock.calls[0]?.[2]).toMatchObject({
+      signal: controller.signal,
+      maxPixels: env.CONTENT_AWARE_MAX_PIXELS,
+      timeoutPerMegapixelS: env.CONTENT_AWARE_TIMEOUT_S_PER_MP,
+    });
+  });
+
+  it("passes the operator cap into the decoded-image preValidate (#4365)", async () => {
+    const buffer = await png(2, 2);
+    const preValidate = toolConfig().preValidate;
+    if (!preValidate) throw new Error("content-aware-resize has no preValidate");
+
+    await preValidate({
+      inputs: [{ filename: "in.png", buffer }],
+      settings: {
+        width: 1,
+        protectFaces: false,
+        blurRadius: 4,
+        sobelThreshold: 2,
+        square: false,
+      },
+    });
+
+    expect(vi.mocked(resolveContentAwareTarget)).toHaveBeenLastCalledWith(
+      2,
+      2,
+      expect.objectContaining({ width: 1 }),
+      { maxPixels: env.CONTENT_AWARE_MAX_PIXELS },
+    );
   });
 
   it("forwards the worker log into image preparation so autoOrient warns carry the job binding (#1621)", async () => {
@@ -137,7 +183,7 @@ describe("content-aware-resize route", () => {
 
   it("preserves operational SafeError timeout message in the process fn (#2997)", async () => {
     const timeoutErr = new SafeError(
-      "Content-aware resize timed out on this image. Try a smaller image or a larger target size.",
+      "Content-aware resize timed out after 120s on this 0.5 MP image. Raise CONTENT_AWARE_TIMEOUT_S_PER_MP for a longer budget, or use a smaller image.",
       { kind: "operational", code: "PROCESSING_TIMEOUT", statusCode: 422 },
     );
     seamCarve.mockRejectedValueOnce(timeoutErr);
@@ -215,6 +261,38 @@ const settingsBase = {
   sobelThreshold: 2,
   square: false,
 };
+
+describe("content-aware-resize configured cap (#4365)", () => {
+  it("reads CONTENT_AWARE_MAX_PIXELS for the settings pre-check", () => {
+    const original = env.CONTENT_AWARE_MAX_PIXELS;
+    try {
+      env.CONTENT_AWARE_MAX_PIXELS = 30_000_000;
+      expect(
+        toolConfig().settingsSchema.safeParse({ ...settingsBase, width: 6000, height: 4500 })
+          .success,
+      ).toBe(true);
+
+      env.CONTENT_AWARE_MAX_PIXELS = 25_000_000;
+      const rejected = toolConfig().settingsSchema.safeParse({
+        ...settingsBase,
+        width: 6000,
+        height: 4500,
+      });
+      expect(rejected.success).toBe(false);
+      if (!rejected.success) {
+        expect(JSON.stringify(rejected.error.issues)).toContain("25000000");
+      }
+
+      env.CONTENT_AWARE_MAX_PIXELS = 0;
+      expect(
+        toolConfig().settingsSchema.safeParse({ ...settingsBase, width: 6000, height: 4500 })
+          .success,
+      ).toBe(true);
+    } finally {
+      env.CONTENT_AWARE_MAX_PIXELS = original;
+    }
+  });
+});
 
 describe("content-aware-resize preValidate (#4366)", () => {
   it("rejects a target over 2x the source width before a job is enqueued", async () => {

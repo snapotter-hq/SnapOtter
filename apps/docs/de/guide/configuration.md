@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-Umgebungsvariablen mit Standardwerten. Konfigurieren Sie Authentifizierung, Speicher, KI-Modelle, Analytics und mehr."
-i18n_source_hash: 19ceb058ec66
+i18n_source_hash: 93eacee336a3
 i18n_provenance: machine
-i18n_output_hash: 990dc7d914a4
+i18n_output_hash: 964b7a2c68f4
 i18n_hash_version: 2
 ---
 
@@ -120,6 +120,8 @@ Hinweis zur Telemetrie: Der eingebettete Modus übernimmt den Analytics-Standard
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Größte Ausgabe, die ein Pipeline-Schritt anfordern darf, als Breite mal Höhe in Pixeln (der Standardwert entspricht 8192 x 8192). Ein Schritt, dessen Einstellungen mehr verlangen, wird abgelehnt, bevor die Pipeline läuft. Auf 0 setzen für kein Limit. |
 | `MAX_CANVAS_PIXELS` | `0` (kein Limit) | Maximale Canvas-Größe in Pixeln für Ausgabebilder. Auf 0 setzen für kein Limit. |
 | `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Größte Ausgabe, die das Resize-Tool erzeugen darf, als Breite mal Höhe in Pixeln (der Standardwert entspricht 8192 x 8192). Eine größere Ausgabe erhält ein `400`, das das Limit nennt. Auf 0 setzen für kein Pixel-Limit; die Obergrenze von 16383 pro Seite gilt weiterhin, 0 endet also bei etwa 268 MP. Ein Pipeline-Lauf prüft außerdem `MAX_PIPELINE_STEP_PIXELS`, erhöhen Sie also beide, wenn ein Schritt mehr verlangt. |
+| `CONTENT_AWARE_MAX_PIXELS` | `25000000` | Größte Breite mal Höhe in Pixeln, die die inhaltsbasierte Skalierung als Eingabe oder Ausgabe akzeptiert (standardmäßig 25 MP). Eine größere Eingabe oder ein größeres Ziel erhält einen `400`, der das konfigurierte Limit nennt. Seam Carving ist deutlich teurer als eine einfache Größenänderung, daher liegt dieser Wert unter `MAX_RESIZE_OUTPUT_PIXELS`. Auf 0 setzen für kein Pixellimit; die Obergrenze von 16383 pro Seite und die 2x-Vergrößerungsgrenze gelten weiterhin. |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `10` | Sekunden, die pro Quellmegapixel zum Timeout der inhaltsbasierten Skalierung hinzukommen, mit einer Untergrenze von 120 s. Die Timeout-Meldung nennt die Megapixel des Bildes, das resultierende Budget und diese Einstellung. Auf 0 setzen für kein Timeout pro Bild; die Frist für lange Jobs (`JOB_TIMEOUT_LONG_S`) gilt weiterhin. |
 | `MAX_SVG_SIZE_MB` | `50` | Größte vor dem Bereinigen akzeptierte SVG-Datei in Megabyte. `0` verhält sich hier anders als in den Zeilen darum herum. Es hebt die Größenobergrenze vor dem Parsen vollständig auf, statt sie anzuheben, also lassen Sie diesen Wert gesetzt. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Größtes Wasserzeichenbild, das Watermark Image akzeptiert, in Kilobytes. Eine größere Datei erhält ein `400`, das ihre Größe und das Limit nennt. Auf 0 setzen für kein Limit. |
 | `MAX_SPLIT_GRID` | `100` | Höchste Spalten- oder Zeilenzahl, die Image Split pro Achse akzeptiert. Ein größeres Raster erhält ein `400`, das das Limit nennt. Eine Anfrage bleibt unabhängig davon auf 400 Kacheln begrenzt. Auf 0 setzen für kein Achsenlimit. |

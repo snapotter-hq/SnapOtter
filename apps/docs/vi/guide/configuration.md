@@ -1,8 +1,8 @@
 ---
 description: "Tất cả biến môi trường của SnapOtter cùng giá trị mặc định. Cấu hình xác thực, lưu trữ, mô hình AI, analytics và nhiều hơn nữa."
-i18n_source_hash: 19ceb058ec66
+i18n_source_hash: 93eacee336a3
 i18n_provenance: machine
-i18n_output_hash: e7ff5a6128e7
+i18n_output_hash: 9bd804a96fda
 i18n_hash_version: 2
 ---
 
@@ -120,6 +120,8 @@ Lưu ý về telemetry: chế độ nhúng thừa hưởng mặc định analyti
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Đầu ra lớn nhất mà một bước pipeline có thể yêu cầu, tính bằng chiều rộng nhân chiều cao theo pixel (mặc định là 8192 x 8192). Một bước có cài đặt yêu cầu nhiều hơn sẽ bị từ chối trước khi pipeline chạy. Đặt là 0 để không giới hạn. |
 | `MAX_CANVAS_PIXELS` | `0` (không giới hạn) | Kích thước canvas tối đa tính bằng pixel cho hình ảnh đầu ra. Đặt là 0 để không giới hạn. |
 | `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Đầu ra lớn nhất mà công cụ Resize có thể tạo, tính bằng chiều rộng nhân chiều cao theo pixel (mặc định là 8192 x 8192). Đầu ra lớn hơn sẽ nhận `400` nêu rõ giới hạn. Đặt là 0 để không giới hạn pixel; giới hạn 16383 mỗi cạnh vẫn áp dụng, nên 0 chỉ đạt tối đa khoảng 268 MP. Chạy pipeline cũng kiểm tra `MAX_PIPELINE_STEP_PIXELS`, vì vậy hãy tăng cả hai khi một bước yêu cầu nhiều hơn. |
+| `CONTENT_AWARE_MAX_PIXELS` | `25000000` | Chiều rộng nhân chiều cao tối đa, tính bằng pixel, mà Thay đổi kích thước theo nội dung chấp nhận làm đầu vào hoặc đầu ra (25 MP theo mặc định). Đầu vào hoặc đích lớn hơn sẽ nhận `400` nêu rõ giới hạn đã cấu hình. Khắc đường nối tốn kém hơn nhiều so với thay đổi kích thước thường, nên giá trị này thấp hơn `MAX_RESIZE_OUTPUT_PIXELS`. Đặt 0 để không giới hạn pixel; giới hạn 16383 mỗi cạnh và giới hạn phóng to 2x vẫn áp dụng. |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `10` | Số giây cộng vào thời gian chờ của Thay đổi kích thước theo nội dung cho mỗi megapixel nguồn, với mức tối thiểu 120 s. Thông báo hết thời gian nêu rõ megapixel của ảnh, ngân sách kết quả và cài đặt này. Đặt 0 để không có thời gian chờ cho mỗi ảnh; thời hạn của tác vụ dài (`JOB_TIMEOUT_LONG_S`) vẫn áp dụng. |
 | `MAX_SVG_SIZE_MB` | `50` | SVG lớn nhất được chấp nhận trước khi làm sạch, tính bằng megabyte. `0` hoạt động khác ở đây so với các dòng xung quanh. Nó loại bỏ hoàn toàn giới hạn kích thước trước khi phân tích thay vì nâng nó lên, nên hãy để biến này được đặt. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Hình ảnh hình mờ lớn nhất mà Watermark Image chấp nhận, tính bằng kilobyte. Tệp lớn hơn nhận `400` nêu kích thước và giới hạn. Đặt thành 0 để không giới hạn. |
 | `MAX_SPLIT_GRID` | `100` | Số cột hoặc hàng lớn nhất mà Image Split chấp nhận trên mỗi trục. Lưới lớn hơn nhận `400` nêu giới hạn. Một yêu cầu vẫn bị giới hạn ở 400 ô bất kể giá trị này. Đặt thành 0 để không giới hạn trục. |

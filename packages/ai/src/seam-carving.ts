@@ -3,7 +3,11 @@ import { randomUUID } from "node:crypto";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { resolveContentAwareTarget, SafeError } from "@snapotter/shared";
+import {
+  resolveContentAwareTarget,
+  resolveContentAwareTimeoutMs,
+  SafeError,
+} from "@snapotter/shared";
 import sharp from "sharp";
 import { readScratchOutput, writeScratchInput } from "./scratch-io.js";
 
@@ -16,6 +20,10 @@ export interface SeamCarveOptions {
   blurRadius?: number;
   sobelThreshold?: number;
   square?: boolean;
+  /** Largest input/output width x height in pixels; 0 lifts the cap (#4365). */
+  maxPixels?: number;
+  /** Seconds added to the caire timeout per source megapixel; 0 disables it (#4365). */
+  timeoutPerMegapixelS?: number;
   /** Kills the caire process when the job is canceled. */
   signal?: AbortSignal;
 }
@@ -82,7 +90,9 @@ export async function seamCarve(
     const meta = await sharp(inputBuffer).metadata();
     const width = meta.width ?? 0;
     const height = meta.height ?? 0;
-    const { width: targetW, height: targetH } = resolveContentAwareTarget(width, height, options);
+    const { width: targetW, height: targetH } = resolveContentAwareTarget(width, height, options, {
+      maxPixels: options.maxPixels,
+    });
 
     const wRatio = targetW / width;
     const hRatio = targetH / height;
@@ -133,9 +143,15 @@ export async function seamCarve(
     if (options.sobelThreshold !== undefined) args.push("-sobel", String(options.sobelThreshold));
 
     const currentMp = (currentW * currentH) / 1_000_000;
-    const timeoutMs = Math.ceil(Math.max(120_000, currentMp * 10_000));
+    const timeoutMs = resolveContentAwareTimeoutMs(
+      currentW * currentH,
+      options.timeoutPerMegapixelS,
+    );
     try {
-      await execFileAsync(cairePath, args, { timeout: timeoutMs, signal: options.signal });
+      await execFileAsync(cairePath, args, {
+        ...(timeoutMs > 0 ? { timeout: timeoutMs } : {}),
+        signal: options.signal,
+      });
     } catch (err) {
       // A cancel kills the child too, so it must be checked before the
       // timeout branch or it would read as "timed out on this image".
@@ -144,8 +160,9 @@ export async function seamCarve(
       // Replace the raw caire terminal output (ANSI/spinner control chars) with
       // an actionable message; keep the original as `cause` for server logs.
       if ((err as { killed?: boolean }).killed) {
+        const budgetS = Math.round(timeoutMs / 1000);
         throw new SafeError(
-          "Content-aware resize timed out on this image. Try a smaller image or a larger target size.",
+          `Content-aware resize timed out after ${budgetS}s on this ${currentMp.toFixed(1)} MP image. Raise CONTENT_AWARE_TIMEOUT_S_PER_MP for a longer budget, or use a smaller image.`,
           { kind: "operational", code: "PROCESSING_TIMEOUT", statusCode: 422, cause: err },
         );
       }
