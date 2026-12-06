@@ -3,6 +3,11 @@ import { AlertCircle, ArrowLeft, CheckCircle2, Download, FileText, FolderPlus } 
 import { useCallback, useMemo } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
+import {
+  ariaKeyShortcuts,
+  DOWNLOAD_SHORTCUT,
+  formatShortcut,
+} from "@/hooks/use-keyboard-shortcuts";
 import { captureHandledError } from "@/lib/analytics";
 import { formatHeaders } from "@/lib/api";
 import { appUrl } from "@/lib/app-url";
@@ -268,6 +273,8 @@ export function ReviewPanel({
           type="button"
           data-download-button
           onClick={handleDownload}
+          title={`${t.help.keyboardShortcuts.downloadResult} (${formatShortcut(DOWNLOAD_SHORTCUT)})`}
+          aria-keyshortcuts={ariaKeyShortcuts(DOWNLOAD_SHORTCUT)}
           className="w-full py-2.5 rounded-lg bg-primary text-primary-foreground font-medium text-sm flex items-center justify-center gap-2 hover:bg-primary/90"
         >
           <Download className="h-4 w-4" />

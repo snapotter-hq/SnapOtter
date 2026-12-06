@@ -6082,6 +6082,7 @@ export const tr: TranslationKeys = {
       goToImageInfo: "Görüntü Bilgisine git",
       processFile: "Dosyayı işle",
       downloadResult: "Sonucu indir",
+      showShortcuts: "Klavye kısayollarını göster",
     },
     resources: {
       heading: "Kaynaklar",

@@ -6082,6 +6082,7 @@ export const uk: TranslationKeys = {
       goToImageInfo: "Перейти до інформації про зображення",
       processFile: "Обробити файл",
       downloadResult: "Завантажити результат",
+      showShortcuts: "Показати комбінації клавіш",
     },
     resources: {
       heading: "Ресурси",

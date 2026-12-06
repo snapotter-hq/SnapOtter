@@ -5697,6 +5697,7 @@ export const zhTW: TranslationKeys = {
       goToImageInfo: "前往影像資訊",
       processFile: "處理檔案",
       downloadResult: "下載結果",
+      showShortcuts: "顯示鍵盤快速鍵",
     },
     resources: {
       heading: "資源",

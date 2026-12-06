@@ -6022,6 +6022,7 @@ export const ja: TranslationKeys = {
       goToImageInfo: "画像情報へ移動",
       processFile: "ファイルを処理",
       downloadResult: "結果をダウンロード",
+      showShortcuts: "キーボードショートカットを表示",
     },
     resources: {
       heading: "リソース",

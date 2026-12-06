@@ -6075,6 +6075,7 @@ export const id: TranslationKeys = {
       goToImageInfo: "Ke Info Gambar",
       processFile: "Proses file",
       downloadResult: "Unduh hasil",
+      showShortcuts: "Tampilkan pintasan keyboard",
     },
     resources: {
       heading: "Sumber Daya",

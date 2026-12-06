@@ -6089,6 +6089,7 @@ export const ptBR: TranslationKeys = {
       goToImageInfo: "Ir para Info da imagem",
       processFile: "Processar arquivo",
       downloadResult: "Baixar resultado",
+      showShortcuts: "Mostrar atalhos de teclado",
     },
     resources: {
       heading: "Recursos",
