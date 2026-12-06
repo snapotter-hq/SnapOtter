@@ -75,6 +75,7 @@ const schemaMock = vi.hoisted(() => ({
     createdAt: "jobs.createdAt",
     completedAt: "jobs.completedAt",
     deleteAfter: "jobs.deleteAfter",
+    purgedAt: "jobs.purgedAt",
     status: "jobs.status",
     toolId: "jobs.toolId",
     type: "jobs.type",
@@ -646,6 +647,51 @@ describe("storageTtlSweep", () => {
     logSpy.mockRestore();
   });
 
+  it("marks a cleaned job purged after both prefixes go and selects only unmarked rows (#1526)", async () => {
+    delete process.env.SENTRY_CRON_MONITORS;
+    const { SYSTEM_JOBS, runSystemJob } = await loadSystemJobs();
+    const drizzle = await import("drizzle-orm");
+
+    seedNoLegalHold();
+    queueSelect("jobs", [{ id: "job-marked", userId: null }]);
+    getMaxAgeMsMock.mockResolvedValue(0);
+
+    const result = await runSystemJob({ name: SYSTEM_JOBS.storageTtl } as never);
+
+    expect(result).toEqual({ removed: 1, failed: 0 });
+    // The candidate query skips rows a previous sweep already emptied.
+    expect(drizzle.isNull).toHaveBeenCalledWith("jobs.purgedAt");
+    // And the row is stamped so the next run cannot recount it.
+    expect(updateCalls).toContainEqual({ set: { purgedAt: expect.any(Date) } });
+  });
+
+  it("leaves a job unmarked when a prefix delete fails, so the next sweep retries it (#1526)", async () => {
+    delete process.env.SENTRY_CRON_MONITORS;
+    const { SYSTEM_JOBS, runSystemJob } = await loadSystemJobs();
+
+    seedNoLegalHold();
+    queueSelect("jobs", [{ id: "job-retry", userId: null }]);
+    deletePrefixMock.mockImplementation(async (prefix: string) => {
+      if (prefix === "outputs/job-retry") throw new Error("S3 down");
+    });
+    getMaxAgeMsMock.mockResolvedValue(0);
+
+    const first = await runSystemJob({ name: SYSTEM_JOBS.storageTtl } as never);
+
+    expect(first).toEqual({ removed: 0, failed: 1 });
+    expect(updateCalls.some((c) => (c.set as { purgedAt?: unknown }).purgedAt)).toBe(false);
+
+    // The row is still selectable: the next sweep deletes again and marks it.
+    seedNoLegalHold();
+    queueSelect("jobs", [{ id: "job-retry", userId: null }]);
+    deletePrefixMock.mockResolvedValue(undefined);
+
+    const second = await runSystemJob({ name: SYSTEM_JOBS.storageTtl } as never);
+
+    expect(second).toEqual({ removed: 1, failed: 0 });
+    expect(updateCalls).toContainEqual({ set: { purgedAt: expect.any(Date) } });
+  });
+
   it("logs the error and skips the global sweep when reading tempFileMaxAgeHours fails (#1525)", async () => {
     delete process.env.SENTRY_CRON_MONITORS;
     const errSpy = loggerCalls("error");
@@ -811,7 +857,7 @@ describe("storageTtlSweep", () => {
 
     expect(result).toEqual({ removed: 0, failed: 30 });
     const logged = errSpy.mock.calls.map((c) => String(c[0])).join("\n");
-    expect(logged).toContain("30 deleteAfter dir(s) failed to delete");
+    expect(logged).toContain("30 deleteAfter cleanup failure(s)");
     expect(logged.match(/: S3 down/g)).toHaveLength(20);
     expect(logged).toContain("...and 10 more");
     errSpy.mockRestore();
