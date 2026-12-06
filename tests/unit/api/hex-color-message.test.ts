@@ -8,6 +8,7 @@
 
 import type { FastifyInstance } from "fastify";
 import { beforeAll, describe, expect, it, vi } from "vitest";
+import type { ZodIssue } from "zod";
 import { formatZodErrors } from "../../../apps/api/src/lib/errors.js";
 import { getToolConfig } from "../../../apps/api/src/routes/tool-factory.js";
 import { registerBorder } from "../../../apps/api/src/routes/tools/border.js";
@@ -18,15 +19,10 @@ import { registerWaveformImage } from "../../../apps/api/src/routes/tools/wavefo
 const MESSAGE = "Use a six-digit hex color like #000000";
 const TRANSPARENT_MESSAGE = `${MESSAGE} or transparent`;
 
-interface Issue {
-  path: (string | number)[];
-  message: string;
-}
-
 interface Parsed {
   success: boolean;
   data?: Record<string, unknown>;
-  error?: { issues: Issue[] };
+  error?: { issues: ZodIssue[] };
 }
 
 type SettingsSchema = { safeParse: (value: unknown) => Parsed };
