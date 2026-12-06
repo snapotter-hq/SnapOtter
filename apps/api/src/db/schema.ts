@@ -147,6 +147,10 @@ export const jobs = pgTable(
     startedAt: timestamp("started_at", { withTimezone: true }),
     completedAt: timestamp("completed_at", { withTimezone: true }),
     deleteAfter: timestamp("delete_after", { withTimezone: true }),
+    // Set once the storage TTL sweep has deleted this job's files. The row
+    // survives until the retention sweep prunes it, and stays out of the
+    // deleteAfter candidate set so its count is not recounted every sweep.
+    purgedAt: timestamp("purged_at", { withTimezone: true }),
   },
   (table) => [
     index("jobs_created_at_idx").on(table.createdAt),

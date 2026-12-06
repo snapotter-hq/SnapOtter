@@ -989,6 +989,128 @@ describe("storageTtl clears deadlines no team override backs (#5121)", () => {
   });
 });
 
+// #1526: the deleteAfter sweep left delete_after set, so every finished job
+// past its deadline was selected and deleted again on every sweep, and the
+// "cleaned up N jobs" line recounted the same rows until retention pruned them.
+describe("storageTtl deleteAfter purge marker (#1526)", () => {
+  const testUserId = `purge-user-${randomUUID().slice(0, 8)}`;
+  const jobIds: string[] = [];
+  const dirs: string[] = [];
+
+  beforeAll(async () => {
+    await db.insert(schema.users).values({
+      id: testUserId,
+      username: `purge-${randomUUID().slice(0, 8)}`,
+      passwordHash: "hash",
+      role: "user",
+      team: "Default",
+      mustChangePassword: false,
+    });
+  });
+
+  afterAll(async () => {
+    vi.restoreAllMocks();
+    for (const d of dirs) await rm(d, { recursive: true, force: true }).catch(() => {});
+    if (jobIds.length > 0) await db.delete(schema.jobs).where(inArray(schema.jobs.id, jobIds));
+    await db
+      .delete(schema.users)
+      .where(eq(schema.users.id, testUserId))
+      .catch(() => {});
+  });
+
+  /** A finished job past its deadline with a fresh dir only the deadline can remove. */
+  async function insertExpiredJob(): Promise<{ id: string; dir: string }> {
+    const id = `purge-${randomUUID()}`;
+    jobIds.push(id);
+    await db.insert(schema.jobs).values({
+      id,
+      userId: testUserId,
+      toolId: "resize",
+      type: "single",
+      status: "completed",
+      createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
+      deleteAfter: new Date(Date.now() - 60_000),
+    });
+    const dir = join(env.WORKSPACE_PATH, "uploads", id);
+    dirs.push(dir);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "f.bin"), "x");
+    return { id, dir };
+  }
+
+  async function purgedAtOf(id: string): Promise<Date | null> {
+    const [row] = await db
+      .select({ purgedAt: schema.jobs.purgedAt })
+      .from(schema.jobs)
+      .where(eq(schema.jobs.id, id));
+    return row.purgedAt;
+  }
+
+  function deleteAfterLogs(spy: ReturnType<typeof vi.spyOn>): string[] {
+    return spy.mock.calls
+      .map((c) => String(c[0]))
+      .filter((m) => /cleaned up \d+ jobs by deleteAfter/.test(m));
+  }
+
+  it("deletes and counts once, then selects nothing on the next sweep", async () => {
+    const { id, dir } = await insertExpiredJob();
+    const infoSpy = vi.spyOn(logger, "info").mockImplementation(() => {});
+
+    try {
+      const first = await runSystemJob({ name: SYSTEM_JOBS.storageTtl } as unknown as Job);
+      expect((first as { removed: number }).removed).toBeGreaterThanOrEqual(1);
+      expect(existsSync(dir)).toBe(false);
+      expect(await purgedAtOf(id)).not.toBeNull();
+      expect(deleteAfterLogs(infoSpy)).toEqual(["Storage TTL: cleaned up 1 jobs by deleteAfter"]);
+
+      const second = await runSystemJob({ name: SYSTEM_JOBS.storageTtl } as unknown as Job);
+      // The row is still there (retention prunes it later) but not a candidate,
+      // so the deadline sweep neither deletes nor recounts it.
+      expect(await purgedAtOf(id)).not.toBeNull();
+      expect(deleteAfterLogs(infoSpy)).toHaveLength(1);
+      expect((second as { failed: number }).failed).toBe(0);
+    } finally {
+      infoSpy.mockRestore();
+    }
+  });
+
+  it("keeps a job retryable when one prefix fails, then marks it once the retry succeeds", async () => {
+    const { id, dir } = await insertExpiredJob();
+    const errSpy = vi.spyOn(logger, "error").mockImplementation(() => {});
+    const realDeletePrefix = objectStorage.deletePrefix;
+    const spy = vi
+      .spyOn(objectStorage, "deletePrefix")
+      .mockImplementation(async (prefix: string) => {
+        if (prefix === `uploads/${id}`) throw new Error("S3 partial failure");
+        return realDeletePrefix(prefix);
+      });
+
+    try {
+      const first = await runSystemJob({ name: SYSTEM_JOBS.storageTtl } as unknown as Job);
+
+      expect((first as { failed: number }).failed).toBeGreaterThanOrEqual(1);
+      expect(existsSync(dir)).toBe(true);
+      expect(await purgedAtOf(id)).toBeNull();
+      const logged = errSpy.mock.calls.map((c) => String(c[0])).join("\n");
+      expect(logged).toContain(`uploads/${id}: S3 partial failure`);
+
+      spy.mockRestore();
+      const infoSpy = vi.spyOn(logger, "info").mockImplementation(() => {});
+      try {
+        await runSystemJob({ name: SYSTEM_JOBS.storageTtl } as unknown as Job);
+        expect(existsSync(dir)).toBe(false);
+        expect(await purgedAtOf(id)).not.toBeNull();
+        expect(deleteAfterLogs(infoSpy)).toEqual(["Storage TTL: cleaned up 1 jobs by deleteAfter"]);
+      } finally {
+        infoSpy.mockRestore();
+      }
+    } finally {
+      spy.mockRestore();
+      errSpy.mockRestore();
+    }
+  });
+});
+
 // -- scheduleSystemJobs -------------------------------------------------------
 
 describe("scheduleSystemJobs", () => {

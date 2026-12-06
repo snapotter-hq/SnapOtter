@@ -106,6 +106,13 @@
       "when": 1795157887376,
       "tag": "0014_settings_password_policy_relaxed",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796525475517,
+      "tag": "0015_jobs_purged_at",
+      "breakpoints": true
     }
   ]
 }
