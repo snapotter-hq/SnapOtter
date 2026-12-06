@@ -1479,26 +1479,28 @@ describe("OCR worker: the runtime vanished after the upload", () => {
   beforeEach(() => {
     mocks.getOcrRuntimeCapability.mockReturnValue({
       available: false,
+      status: "missing",
+      reason: "descriptor-missing",
       qualities: [],
       providers: [],
     });
   });
 
-  it("answers an image OCR for an accurate tier as ENGINE_UNAVAILABLE (503)", async () => {
+  it("answers an image OCR for an accurate tier as OCR_RUNTIME_UNAVAILABLE (503)", async () => {
     const data = job();
     data.settings = { quality: "best", language: "en" };
 
     await expect(runAiToolJob(data, INPUT, ctx())).rejects.toMatchObject({
       name: "InputValidationError",
       statusCode: 503,
-      code: "ENGINE_UNAVAILABLE",
-      message: "OCR best runtime is no longer available",
-      details: "Repair or reinstall OCR in Settings > AI Features, then run it again.",
+      code: "OCR_RUNTIME_UNAVAILABLE",
+      message: "OCR best runtime is unavailable (descriptor-missing)",
+      details: "Install the Accurate OCR pack in Settings > AI Features, then run it again.",
     });
     expect(mocks.extractText).not.toHaveBeenCalled();
   });
 
-  it("answers a PDF OCR for an accurate tier as ENGINE_UNAVAILABLE (503)", async () => {
+  it("answers a PDF OCR for an accurate tier as OCR_RUNTIME_UNAVAILABLE (503)", async () => {
     const data = { ...job(), toolId: "ocr-pdf", settings: { quality: "balanced", language: "en" } };
 
     await expect(
@@ -1506,10 +1508,29 @@ describe("OCR worker: the runtime vanished after the upload", () => {
     ).rejects.toMatchObject({
       name: "InputValidationError",
       statusCode: 503,
-      code: "ENGINE_UNAVAILABLE",
-      message: "OCR balanced runtime is no longer available",
+      code: "OCR_RUNTIME_UNAVAILABLE",
+      message: "OCR balanced runtime is unavailable (descriptor-missing)",
     });
     expect(mocks.extractPdfText).not.toHaveBeenCalled();
+  });
+
+  it("keeps the artifact mismatch reason after a container upgrade", async () => {
+    mocks.getOcrRuntimeCapability.mockReturnValue({
+      available: false,
+      status: "incompatible",
+      reason: "artifact-incompatible",
+      qualities: [],
+      providers: [],
+    });
+    const data = job();
+    data.settings = { quality: "best", language: "en" };
+
+    await expect(runAiToolJob(data, INPUT, ctx())).rejects.toMatchObject({
+      code: "OCR_RUNTIME_UNAVAILABLE",
+      message: "OCR best runtime is unavailable (artifact-incompatible)",
+      details:
+        "Update the Accurate OCR pack in Settings > AI Features so it matches this server version, then run it again.",
+    });
   });
 
   it("keeps the Fast tier running, it needs no accurate runtime", async () => {

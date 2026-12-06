@@ -71,7 +71,7 @@ registerAiPathJobHandler("ocr-pdf", async (input, data, ctx) => {
   if (quality !== "fast") {
     const capability = getOcrRuntimeCapability();
     if (!capability.available || !capability.qualities.includes(quality)) {
-      throw ocrRuntimeUnavailable(quality);
+      throw ocrRuntimeUnavailable(quality, capability);
     }
   }
 

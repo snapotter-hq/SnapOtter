@@ -6107,6 +6107,8 @@ export const ja: TranslationKeys = {
       USER_DISABLED: "このアカウントは無効になっています。",
       MFA_EXPIRED: "認証の有効期限が切れました。最初からやり直してください。",
       ENGINE_UNAVAILABLE: "この処理エンジンは現在利用できません。",
+      OCR_RUNTIME_UNAVAILABLE:
+        "OCR ランタイムを利用できません。設定 > AI 機能で Accurate OCR パックをインストールまたは更新してから、もう一度お試しください。",
       STORAGE_QUOTA_EXCEEDED: "ストレージの容量を超えました。",
       TARGET_SIZE_EXCEEDED: "結果を目標サイズに収めることができません。",
       TOO_MANY_FRAMES: "このファイルはフレーム数が多すぎて処理できません。",

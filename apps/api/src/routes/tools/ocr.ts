@@ -78,7 +78,7 @@ async function processOcrJob(
   if (quality !== "fast") {
     const capability = getOcrRuntimeCapability();
     if (!capability.available || !capability.qualities.includes(quality)) {
-      throw ocrRuntimeUnavailable(quality);
+      throw ocrRuntimeUnavailable(quality, capability);
     }
   }
 

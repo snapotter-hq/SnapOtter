@@ -6162,6 +6162,8 @@ export const tr: TranslationKeys = {
       USER_DISABLED: "Bu hesap devre dışı.",
       MFA_EXPIRED: "Doğrulamanızın süresi doldu. Baştan başlayın.",
       ENGINE_UNAVAILABLE: "Bu işleme motoru şu anda kullanılamıyor.",
+      OCR_RUNTIME_UNAVAILABLE:
+        "OCR çalışma zamanı kullanılamıyor. Ayarlar > Yapay Zekâ Özellikleri bölümünden Accurate OCR paketini yükleyin veya güncelleyin, sonra tekrar deneyin.",
       STORAGE_QUOTA_EXCEEDED: "Depolama kotası aşıldı.",
       TARGET_SIZE_EXCEEDED: "Sonuç hedef boyuta ulaşamıyor.",
       TOO_MANY_FRAMES: "Bu dosyada işlenemeyecek kadar çok kare var.",

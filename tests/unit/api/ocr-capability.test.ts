@@ -1,7 +1,10 @@
 import type { OcrRuntimeCapability } from "@snapotter/ai";
 import { OCR_FAST_UNSUPPORTED_LANGUAGES } from "@snapotter/shared";
 import { describe, expect, it, vi } from "vitest";
-import { resolveOcrIngressSettings } from "../../../apps/api/src/lib/ocr-capability.js";
+import {
+  ocrRuntimeUnavailable,
+  resolveOcrIngressSettings,
+} from "../../../apps/api/src/lib/ocr-capability.js";
 
 const missingCapability: OcrRuntimeCapability = {
   available: false,
@@ -15,6 +18,14 @@ const incompatibleCapability: OcrRuntimeCapability = {
   available: false,
   status: "invalid",
   reason: "descriptor-invalid",
+  qualities: [],
+  providers: [],
+};
+
+const artifactIncompatibleCapability: OcrRuntimeCapability = {
+  available: false,
+  status: "incompatible",
+  reason: "artifact-incompatible",
   qualities: [],
   providers: [],
 };
@@ -383,5 +394,53 @@ describe("resolveOcrIngressSettings", () => {
       reason: "quality-not-supported",
       requestedQuality: "best",
     });
+  });
+});
+
+describe("ocrRuntimeUnavailable (#2214)", () => {
+  const reasons = [
+    ["descriptor-missing", "missing"],
+    ["descriptor-invalid", "invalid"],
+    ["artifact-incompatible", "incompatible"],
+    ["insufficient-memory", "invalid"],
+    ["memory-capacity-unknown", "invalid"],
+    ["unsupported-host", "missing"],
+  ] as const;
+
+  const unavailable = (
+    status: "missing" | "invalid" | "incompatible",
+    reason: Extract<OcrRuntimeCapability, { available: false }>["reason"],
+  ): OcrRuntimeCapability => ({ available: false, status, reason, qualities: [], providers: [] });
+
+  it.each(reasons)("names the %s reason on a 503 with its own code", (reason, status) => {
+    const err = ocrRuntimeUnavailable("best", unavailable(status, reason));
+
+    expect(err).toMatchObject({ statusCode: 503, code: "OCR_RUNTIME_UNAVAILABLE" });
+    expect(err.message).toContain(reason);
+    expect(err.details).toBeTruthy();
+  });
+
+  it("gives each reason its own hint", () => {
+    const hints = reasons.map(
+      ([reason, status]) => ocrRuntimeUnavailable("best", unavailable(status, reason)).details,
+    );
+    expect(new Set(hints).size).toBe(reasons.length);
+  });
+
+  it("distinguishes a missing pack from an artifact mismatch in the message", () => {
+    const missing = ocrRuntimeUnavailable("best", missingCapability);
+    const artifact = ocrRuntimeUnavailable("best", artifactIncompatibleCapability);
+
+    expect(missing.message).toContain("descriptor-missing");
+    expect(artifact.message).toContain("artifact-incompatible");
+    expect(missing.details).not.toBe(artifact.details);
+  });
+
+  it("names the missing tier when the runtime is healthy without it", () => {
+    const err = ocrRuntimeUnavailable("best", readyCapability(["balanced"]));
+
+    expect(err).toMatchObject({ statusCode: 503, code: "OCR_RUNTIME_UNAVAILABLE" });
+    expect(err.message).toContain("quality-not-supported");
+    expect(err.details).toMatch(/tier/i);
   });
 });

@@ -6214,6 +6214,8 @@ export const de: TranslationKeys = {
       USER_DISABLED: "Dieses Konto ist deaktiviert.",
       MFA_EXPIRED: "Ihre Bestätigung ist abgelaufen. Beginnen Sie von vorn.",
       ENGINE_UNAVAILABLE: "Diese Verarbeitungs-Engine ist derzeit nicht verfügbar.",
+      OCR_RUNTIME_UNAVAILABLE:
+        "Die OCR-Laufzeit ist nicht verfügbar. Installiere oder aktualisiere das Accurate-OCR-Paket unter Einstellungen > KI-Funktionen und versuche es erneut.",
       STORAGE_QUOTA_EXCEEDED: "Speicherkontingent überschritten.",
       TARGET_SIZE_EXCEEDED: "Das Ergebnis kann die Zielgröße nicht erreichen.",
       TOO_MANY_FRAMES: "Diese Datei hat zu viele Frames, um verarbeitet zu werden.",

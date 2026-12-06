@@ -110,6 +110,7 @@ export type {
   OcrRuntimeCapability,
   OcrRuntimeQuality,
   OcrRuntimeTarget,
+  OcrRuntimeUnavailableReason,
   RuntimeIntegrityFile,
   RuntimeIntegrityFileId,
   RuntimePlatformOptions,

@@ -5874,6 +5874,8 @@ export const hi: TranslationKeys = {
       USER_DISABLED: "यह खाता अक्षम है।",
       MFA_EXPIRED: "आपका सत्यापन समाप्त हो गया है। फिर से शुरू करें।",
       ENGINE_UNAVAILABLE: "यह प्रोसेसिंग इंजन अभी उपलब्ध नहीं है।",
+      OCR_RUNTIME_UNAVAILABLE:
+        "OCR रनटाइम उपलब्ध नहीं है। सेटिंग्स > AI सुविधाओं में Accurate OCR पैक इंस्टॉल या अपडेट करें, फिर दोबारा प्रयास करें।",
       STORAGE_QUOTA_EXCEEDED: "स्टोरेज कोटा पार हो गया।",
       TARGET_SIZE_EXCEEDED: "नतीजा लक्ष्य आकार तक नहीं पहुँच सकता।",
       TOO_MANY_FRAMES: "इस फ़ाइल में प्रोसेस करने के लिए बहुत ज़्यादा फ़्रेम हैं।",

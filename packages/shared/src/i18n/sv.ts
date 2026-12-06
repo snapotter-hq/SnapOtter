@@ -6153,6 +6153,8 @@ export const sv: TranslationKeys = {
       USER_DISABLED: "Det här kontot är inaktiverat.",
       MFA_EXPIRED: "Din verifiering har gått ut. Börja om.",
       ENGINE_UNAVAILABLE: "Den här bearbetningsmotorn är inte tillgänglig just nu.",
+      OCR_RUNTIME_UNAVAILABLE:
+        "OCR-körtiden är inte tillgänglig. Installera eller uppdatera Accurate OCR-paketet under Inställningar > AI-funktioner och försök igen.",
       STORAGE_QUOTA_EXCEEDED: "Lagringskvoten har överskridits.",
       TARGET_SIZE_EXCEEDED: "Resultatet kan inte nå målstorleken.",
       TOO_MANY_FRAMES: "Den här filen har för många bildrutor för att bearbetas.",

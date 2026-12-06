@@ -6181,6 +6181,8 @@ export const nl: TranslationKeys = {
       USER_DISABLED: "Dit account is uitgeschakeld.",
       MFA_EXPIRED: "Je verificatie is verlopen. Begin opnieuw.",
       ENGINE_UNAVAILABLE: "Deze verwerkingsengine is op dit moment niet beschikbaar.",
+      OCR_RUNTIME_UNAVAILABLE:
+        "De OCR-runtime is niet beschikbaar. Installeer of werk het Accurate OCR-pakket bij in Instellingen > AI-functies en probeer het opnieuw.",
       STORAGE_QUOTA_EXCEEDED: "Opslagquotum overschreden.",
       TARGET_SIZE_EXCEEDED: "Het resultaat kan de doelgrootte niet halen.",
       TOO_MANY_FRAMES: "Dit bestand heeft te veel frames om te verwerken.",
