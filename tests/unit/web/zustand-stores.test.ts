@@ -2597,6 +2597,7 @@ const mockApiGet = vi.mocked(apiGet);
 describe("useSettingsStore", () => {
   beforeEach(() => {
     useSettingsStore.setState({
+      settings: {},
       disabledTools: [],
       experimentalEnabled: false,
       defaultToolView: "sidebar",

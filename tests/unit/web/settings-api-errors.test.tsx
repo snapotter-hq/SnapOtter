@@ -68,6 +68,9 @@ import { ApiError } from "@/lib/api";
 import { format } from "@/lib/format";
 import { useAnalyticsStore } from "@/stores/analytics-store";
 import { useConnectionStore } from "@/stores/connection-store";
+import { useSettingsStore } from "@/stores/settings-store";
+
+const initialSettingsFetch = useSettingsStore.getState().fetch;
 
 const s = de.settings;
 const SERVER_TEXT = "SERVER-TEXT";
@@ -157,6 +160,16 @@ beforeEach(() => {
   // findByText's 1 s budget (#5193); i18n-context.test.tsx covers the real load.
   vi.spyOn(localeLoaders, "de").mockResolvedValue({ de });
   useConnectionStore.setState({ status: "connected", failedSince: null, lastHealthCheck: null });
+  // ToolPalette now reads useSettingsStore, so each test starts from a fresh
+  // cached payload and the real fetch action.
+  useSettingsStore.setState({
+    settings: {},
+    disabledTools: [],
+    experimentalEnabled: false,
+    loaded: false,
+    loadError: false,
+    fetch: initialSettingsFetch,
+  });
   useAuth.mockReturnValue({
     loading: false,
     permissions: [],

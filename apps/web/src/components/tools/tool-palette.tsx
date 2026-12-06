@@ -6,9 +6,9 @@ import { useTranslation } from "@/contexts/i18n-context";
 import { useFuseSearch } from "@/hooks/use-fuse-search";
 import { apiGet } from "@/lib/api";
 import { ICON_MAP } from "@/lib/icon-map";
-import { parseStringArray } from "@/lib/settings-payload";
 import { getCategoryName, getToolDescription, getToolName } from "@/lib/tool-i18n";
 import { cn } from "@/lib/utils";
+import { useSettingsStore } from "@/stores/settings-store";
 
 const EXCLUDED_TOOLS = new Set(["pipeline", "compare", "find-duplicates", "collage", "compose"]);
 
@@ -20,22 +20,20 @@ interface ToolPaletteProps {
 export function ToolPalette({ onAddStep, className }: ToolPaletteProps) {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
-  const [disabledTools, setDisabledTools] = useState<string[]>([]);
-  const [experimentalEnabled, setExperimentalEnabled] = useState(false);
+  const disabledTools = useSettingsStore((s) => s.disabledTools);
+  const experimentalEnabled = useSettingsStore((s) => s.experimentalEnabled);
+  const fetchSettings = useSettingsStore((s) => s.fetch);
   const [pipelineToolIds, setPipelineToolIds] = useState<string[] | null>(null);
 
   useEffect(() => {
-    apiGet<{ settings: Record<string, string> }>("/v1/settings")
-      .then((data) => {
-        setDisabledTools(parseStringArray(data.settings.disabledTools));
-        setExperimentalEnabled(data.settings.enableExperimentalTools === "true");
-      })
-      .catch(() => {});
+    // Shares the store's in-flight request with the rest of the page instead of
+    // issuing a second /v1/settings on mount.
+    void fetchSettings();
 
     apiGet<{ toolIds: string[] }>("/v1/pipeline/tools")
       .then((data) => setPipelineToolIds(data.toolIds))
       .catch(() => {});
-  }, []);
+  }, [fetchSettings]);
 
   const preFiltered = useMemo(() => {
     return TOOLS.filter((t) => {

@@ -22,6 +22,10 @@ import { HomePage } from "@/pages/home-page";
 import { usePinnedToolsStore } from "@/stores/pinned-tools-store";
 import { useSettingsStore } from "@/stores/settings-store";
 
+// The palette now reads useSettingsStore, so each test starts from a fresh
+// store and the real fetch action (some cases stub it for the home page).
+const initialSettingsFetch = useSettingsStore.getState().fetch;
+
 const storageMap = new Map<string, string>();
 const localStorageMock = {
   getItem: (key: string) => storageMap.get(key) ?? null,
@@ -38,6 +42,14 @@ beforeEach(() => {
   storageMap.clear();
   vi.stubGlobal("localStorage", localStorageMock);
   usePinnedToolsStore.setState({ fetch: async () => {} });
+  useSettingsStore.setState({
+    settings: {},
+    disabledTools: [],
+    experimentalEnabled: false,
+    loaded: false,
+    loadError: false,
+    fetch: initialSettingsFetch,
+  });
 });
 
 afterEach(() => {
