@@ -364,9 +364,13 @@ const OFFICE_MIMES = new Set([
 ]);
 
 export async function filePreviewRoutes(app: FastifyInstance): Promise<void> {
+  // No route-level limit. It would replace the global RATE_LIMIT_PER_MIN
+  // limiter and pin 60/min regardless of the operator setting (#5623). A
+  // generated preview is cached on disk and served with immutable headers, so
+  // only the first request for a file pays for the encode; the global limiter
+  // still caps a genuinely abusive rate.
   app.get(
     "/api/v1/files/:id/preview",
-    { config: { rateLimit: { max: 60, timeWindow: "1 minute" } } },
     async (request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
       const user = requireAuth(request, reply);
       if (!user) return reply;
