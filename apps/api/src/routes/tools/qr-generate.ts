@@ -5,6 +5,7 @@ import QRCode from "qrcode";
 import sharp from "sharp";
 import { z } from "zod";
 import { formatZodErrors, stripInternalPaths } from "../../lib/errors.js";
+import { hexColor } from "../../lib/hex-color.js";
 import { imageSizeLimitError } from "../../lib/image-error.js";
 import { putObject } from "../../lib/object-storage.js";
 
@@ -40,14 +41,8 @@ const settingsSchema = z.object({
   text: z.string().min(1).max(2000),
   size: z.number().min(100).max(10000).default(400),
   errorCorrection: z.enum(["L", "M", "Q", "H"]).default("M"),
-  foreground: z
-    .string()
-    .regex(/^#[0-9a-fA-F]{6}$/)
-    .default("#000000"),
-  background: z
-    .string()
-    .regex(/^#[0-9a-fA-F]{6}$/)
-    .default("#FFFFFF"),
+  foreground: hexColor.default("#000000"),
+  background: hexColor.default("#FFFFFF"),
   logoDataUri: z
     .string()
     .regex(/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/)

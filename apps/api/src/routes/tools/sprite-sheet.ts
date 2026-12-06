@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import sharp, { type Metadata, type OverlayOptions } from "sharp";
 import { z } from "zod";
+import { hexColor } from "../../lib/hex-color.js";
 import { asInputErrorIfUndecodable, withImageEncodeContextV2 } from "../../lib/image-error.js";
 import { InputValidationError } from "../../modality/contract.js";
 import { createToolRoute } from "../tool-factory.js";
@@ -8,10 +9,7 @@ import { createToolRoute } from "../tool-factory.js";
 const settingsSchema = z.object({
   columns: z.number().int().min(1).max(16).default(4),
   padding: z.number().int().min(0).max(64).default(0),
-  background: z
-    .string()
-    .regex(/^#[0-9a-fA-F]{6}$/)
-    .default("#ffffff"),
+  background: hexColor.default("#ffffff"),
   format: z.enum(["png", "webp", "jpeg"]).default("png"),
   quality: z.number().int().min(1).max(100).default(90),
 });

@@ -22,6 +22,7 @@ import {
 } from "../../lib/format-decoders.js";
 import { encodeMultiIco, hasMagick } from "../../lib/format-encoders.js";
 import { decodeHeic } from "../../lib/heic-converter.js";
+import { hexColor } from "../../lib/hex-color.js";
 import { imageSizeLimitError } from "../../lib/image-error.js";
 import { rasterizeSanitizedSvg } from "../../lib/image-input-prep.js";
 import { multipartFailure } from "../../lib/multipart-parts.js";
@@ -30,17 +31,11 @@ import { decompressSvgz, isSvgClientError, sanitizeSvg } from "../../lib/svg-san
 import { emitInlineRequestAuditIfNeeded } from "../../lib/tool-audit.js";
 
 const settingsSchema = z.object({
-  background: z
-    .string()
-    .regex(/^#[0-9a-fA-F]{6}$/)
-    .optional(),
+  background: hexColor.optional(),
   padding: z.number().int().min(0).max(40).default(0),
   radius: z.number().int().min(0).max(50).default(0),
   sizes: z.array(z.number().int()).optional(),
-  themeColor: z
-    .string()
-    .regex(/^#[0-9a-fA-F]{6}$/)
-    .default("#ffffff"),
+  themeColor: hexColor.default("#ffffff"),
 });
 
 type FaviconSettings = z.infer<typeof settingsSchema>;

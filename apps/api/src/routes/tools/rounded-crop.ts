@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import sharp, { type OverlayOptions } from "sharp";
 import { z } from "zod";
+import { hexColor, transparentOrHexColor } from "../../lib/hex-color.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
 import { createToolRoute } from "../tool-factory.js";
 
@@ -16,15 +17,9 @@ const settingsSchema = z.object({
   offsetY: z.number().min(0).max(1).default(0.5),
   // Styling.
   borderWidth: z.number().int().min(0).max(200).default(0),
-  borderColor: z
-    .string()
-    .regex(/^#[0-9a-fA-F]{6}$/)
-    .default("#ffffff"),
+  borderColor: hexColor.default("#ffffff"),
   // "transparent" leaves the corners clear; a hex fills them.
-  background: z
-    .string()
-    .regex(/^(transparent|#[0-9a-fA-F]{6})$/)
-    .default("transparent"),
+  background: transparentOrHexColor.default("transparent"),
   // Final output dimension in px (square). Omitted = native size.
   outputSize: z.number().int().min(16).max(4096).optional(),
 });

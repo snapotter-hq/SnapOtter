@@ -2,6 +2,7 @@ import { extname, join } from "node:path";
 import { probeMedia } from "@snapotter/media-engine";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { hexColor } from "../../lib/hex-color.js";
 import {
   canvasFor,
   runFfmpegWithProgress,
@@ -15,10 +16,7 @@ import { createToolRoute } from "../tool-factory.js";
 
 const settingsSchema = z.object({
   target: z.enum(["16:9", "9:16", "1:1", "4:3", "3:4"]).default("9:16"),
-  color: z
-    .string()
-    .regex(/^#[0-9a-fA-F]{6}$/)
-    .default("#000000"),
+  color: hexColor.default("#000000"),
 });
 
 export function registerAspectPad(app: FastifyInstance) {
