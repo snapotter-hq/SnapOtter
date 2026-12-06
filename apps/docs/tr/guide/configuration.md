@@ -1,8 +1,8 @@
 ---
 description: "Varsayılan değerleriyle tüm SnapOtter ortam değişkenleri. Kimlik doğrulamayı, depolamayı, AI modellerini, analitiği ve daha fazlasını yapılandırın."
-i18n_source_hash: 19ceb058ec66
+i18n_source_hash: 93eacee336a3
 i18n_provenance: machine
-i18n_output_hash: 3e96b48ffc72
+i18n_output_hash: fabb1c1eac94
 i18n_hash_version: 2
 ---
 
@@ -120,6 +120,8 @@ Telemetri notu: gömülü mod, diğer tüm yapılandırmalar gibi imajın analit
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Bir işlem hattı adımının isteyebileceği en büyük çıktı, piksel cinsinden genişlik çarpı yükseklik olarak (varsayılan 8192 x 8192'dir). Ayarları bundan fazlasını isteyen bir adım, işlem hattı çalışmadan önce reddedilir. Sınır olmaması için 0 yapın. |
 | `MAX_CANVAS_PIXELS` | `0` (sınır yok) | Çıktı görselleri için piksel cinsinden en büyük tuval boyutu. Sınır olmaması için 0 yapın. |
 | `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Resize aracının üretebileceği en büyük çıktı, piksel cinsinden genişlik çarpı yükseklik olarak (varsayılan 8192 x 8192'dir). Daha büyük bir çıktı, sınırı belirten bir `400` alır. Piksel sınırı olmaması için 0 yapın; kenar başına 16383 sınırı hâlâ geçerlidir, bu yüzden 0 en fazla yaklaşık 268 MP'ye çıkar. Bir işlem hattı çalıştırması `MAX_PIPELINE_STEP_PIXELS` değerini de denetler; bir adım daha fazlasını istediğinde ikisini de yükseltin. |
+| `CONTENT_AWARE_MAX_PIXELS` | `25000000` | İçerik Duyarlı Yeniden Boyutlandırma'nın girdi veya çıktı olarak kabul ettiği en büyük genişlik çarpı yükseklik değeri, piksel cinsinden (varsayılan 25 MP). Daha büyük bir girdi veya hedef, yapılandırılmış sınırı belirten bir `400` alır. Dikiş oyma, düz yeniden boyutlandırmadan çok daha pahalıdır, bu yüzden bu değer `MAX_RESIZE_OUTPUT_PIXELS` değerinin altındadır. Piksel sınırı olmaması için 0 yapın; 16383'lük kenar sınırı ve 2x büyütme sınırı hâlâ geçerlidir. |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `10` | İçerik Duyarlı Yeniden Boyutlandırma zaman aşımına kaynak megapiksel başına eklenen saniye, 120 s tabanla. Zaman aşımı mesajı görselin megapiksellerini, ortaya çıkan bütçeyi ve bu ayarı belirtir. Görsel başına zaman aşımı olmaması için 0 yapın; uzun işlerin süresi (`JOB_TIMEOUT_LONG_S`) hâlâ geçerlidir. |
 | `MAX_SVG_SIZE_MB` | `50` | Temizlemeden önce kabul edilen en büyük SVG, megabayt cinsinden. `0` burada çevresindeki satırlardan farklı davranır. Ön ayrıştırma boyut sınırını yükseltmek yerine tamamen kaldırır, bu yüzden bunu ayarlı bırakın. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Watermark Image'ın kabul ettiği en büyük filigran görseli, kilobayt cinsinden. Daha büyük bir dosya boyutunu ve sınırı belirten bir `400` alır. Sınır olmaması için 0 yapın. |
 | `MAX_SPLIT_GRID` | `100` | Image Split'in her eksende kabul ettiği en fazla sütun veya satır sayısı. Daha büyük bir ızgara sınırı belirten bir `400` alır. Bu değer ne olursa olsun bir istek yine 400 karoyla sınırlıdır. Eksen sınırı olmaması için 0 yapın. |

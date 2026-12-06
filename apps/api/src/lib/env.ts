@@ -215,6 +215,15 @@ const envSchema = z
     // pixel cap; the 16383-per-side ceiling still applies. Pipeline runs also
     // check MAX_PIPELINE_STEP_PIXELS, so raise both there.
     MAX_RESIZE_OUTPUT_PIXELS: z.coerce.number().int().min(0).default(67_108_864),
+    // Largest width x height content-aware resize accepts as input or output,
+    // in pixels (25 MP). 0 lifts the pixel cap; the 16383-per-side ceiling and
+    // the 2x enlargement ceiling still apply. See
+    // packages/shared/src/content-aware-limits.ts.
+    CONTENT_AWARE_MAX_PIXELS: z.coerce.number().int().min(0).default(25_000_000),
+    // Seconds added to caire's timeout per source megapixel, with a 120 s
+    // floor. 0 removes the per-image timeout; JOB_TIMEOUT_LONG_S still bounds
+    // the job.
+    CONTENT_AWARE_TIMEOUT_S_PER_MP: z.coerce.number().min(0).default(10),
     MAX_CANVAS_PIXELS: z.coerce.number().default(0),
     MAX_SVG_SIZE_MB: z.coerce.number().default(50),
     MAX_SETTINGS_PAYLOAD_KB: z.coerce.number().int().min(0).default(64),

@@ -1,8 +1,8 @@
 ---
 description: "Todas as variáveis de ambiente do SnapOtter com seus valores padrão. Configure autenticação, armazenamento, modelos de IA, análises e mais."
-i18n_source_hash: 19ceb058ec66
+i18n_source_hash: 93eacee336a3
 i18n_provenance: machine
-i18n_output_hash: 70747b94fc1d
+i18n_output_hash: 7aacf8c0876f
 i18n_hash_version: 2
 ---
 
@@ -120,6 +120,8 @@ Nota sobre telemetria: o modo embutido herda o padrão de análises da imagem co
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Maior saída que uma etapa do pipeline pode pedir, como largura vezes altura em pixels (o padrão é 8192 x 8192). Uma etapa cujas configurações pedem mais é rejeitada antes de o pipeline rodar. Defina como 0 para não ter limite. |
 | `MAX_CANVAS_PIXELS` | `0` (sem limite) | Tamanho máximo do canvas em pixels para imagens de saída. Defina como 0 para não ter limite. |
 | `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Maior saída que a ferramenta Resize pode produzir, como largura vezes altura em pixels (o padrão é 8192 x 8192). Uma saída maior recebe um `400` que nomeia o limite. Defina como 0 para não ter limite de pixels; o teto de 16383 por lado continua valendo, então 0 chega a cerca de 268 MP. Uma execução de pipeline também verifica `MAX_PIPELINE_STEP_PIXELS`, então aumente os dois quando uma etapa pedir mais. |
+| `CONTENT_AWARE_MAX_PIXELS` | `25000000` | Largura vezes altura máxima, em pixels, que o redimensionamento com reconhecimento de conteúdo aceita como entrada ou saída (25 MP por padrão). Uma entrada ou um destino maior recebe um `400` que informa o limite configurado. O corte de costura custa muito mais que um redimensionamento simples, por isso este valor é menor que `MAX_RESIZE_OUTPUT_PIXELS`. Defina 0 para nenhum limite de pixels; o teto de 16383 por lado e o limite de ampliação de 2x continuam valendo. |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `10` | Segundos adicionados ao tempo limite do redimensionamento com reconhecimento de conteúdo para cada megapixel de origem, com um piso de 120 s. A mensagem de tempo esgotado informa os megapixels da imagem, o orçamento resultante e esta configuração. Defina 0 para nenhum tempo limite por imagem; o prazo dos jobs longos (`JOB_TIMEOUT_LONG_S`) continua valendo. |
 | `MAX_SVG_SIZE_MB` | `50` | Maior SVG aceito antes da sanitização, em megabytes. `0` se comporta de forma diferente aqui do que nas linhas ao redor. Ele remove por completo o limite de tamanho anterior à análise, em vez de elevá-lo, então deixe este definido. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Maior imagem de marca d'água aceita pelo Watermark Image, em kilobytes. Um arquivo maior recebe um `400` que informa o tamanho e o limite. Defina como 0 para não ter limite. |
 | `MAX_SPLIT_GRID` | `100` | Maior número de colunas ou linhas aceito pelo Image Split em cada eixo. Uma grade maior recebe um `400` que informa o limite. Uma solicitação continua limitada a 400 blocos qualquer que seja este valor. Defina como 0 para não limitar os eixos. |

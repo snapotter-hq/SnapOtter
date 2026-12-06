@@ -912,6 +912,80 @@ describe("seamCarve", () => {
     expect(caireCalls).toHaveLength(0);
   });
 
+  it("rejects a 27 MP input under the default 25 MP cap (#4365)", async () => {
+    const { seamCarve } = await importFresh();
+    vi.mocked(sharp).mockImplementation(
+      () =>
+        ({
+          png: vi.fn().mockReturnThis(),
+          jpeg: vi.fn().mockReturnThis(),
+          resize: vi.fn().mockReturnThis(),
+          toBuffer: vi.fn().mockResolvedValue(Buffer.from("mock-jpeg-data")),
+          metadata: vi.fn().mockResolvedValue({ width: 6000, height: 4500 }),
+        }) as unknown as ReturnType<typeof sharp>,
+    );
+
+    const run = seamCarve(FAKE_INPUT, FAKE_OUTPUT_DIR, { width: 3000 });
+    await expect(run).rejects.toSatisfy(isToolInputError);
+    await expect(run).rejects.toThrow(/27\.0 MP, max 25 MP/);
+  });
+
+  it("accepts a 27 MP input when the operator cap is raised or lifted (#4365)", async () => {
+    const { seamCarve } = await importFresh();
+    vi.mocked(sharp).mockImplementation(
+      () =>
+        ({
+          png: vi.fn().mockReturnThis(),
+          jpeg: vi.fn().mockReturnThis(),
+          resize: vi.fn().mockReturnThis(),
+          toBuffer: vi.fn().mockResolvedValue(Buffer.from("mock-jpeg-data")),
+          metadata: vi.fn().mockResolvedValue({ width: 6000, height: 4500 }),
+        }) as unknown as ReturnType<typeof sharp>,
+    );
+
+    await expect(
+      seamCarve(FAKE_INPUT, FAKE_OUTPUT_DIR, { width: 3000, maxPixels: 30_000_000 }),
+    ).resolves.toBeDefined();
+    await expect(
+      seamCarve(FAKE_INPUT, FAKE_OUTPUT_DIR, { width: 3000, maxPixels: 0 }),
+    ).resolves.toBeDefined();
+  });
+
+  it("derives the caire timeout from the source megapixels (#4365)", async () => {
+    const { seamCarve } = await importFresh();
+    vi.mocked(sharp).mockImplementation(
+      () =>
+        ({
+          png: vi.fn().mockReturnThis(),
+          jpeg: vi.fn().mockReturnThis(),
+          resize: vi.fn().mockReturnThis(),
+          toBuffer: vi.fn().mockResolvedValue(Buffer.from("mock-jpeg-data")),
+          metadata: vi.fn().mockResolvedValue({ width: 5000, height: 4000 }),
+        }) as unknown as ReturnType<typeof sharp>,
+    );
+    const caireCall = () =>
+      mockExecFileAsync.mock.calls.find(
+        (c: unknown[]) => Array.isArray(c[1]) && c[1].includes("-preview=false"),
+      );
+
+    await seamCarve(FAKE_INPUT, FAKE_OUTPUT_DIR, { width: 4000 });
+    expect(caireCall()?.[2]).toEqual(expect.objectContaining({ timeout: 200_000 }));
+
+    mockExecFileAsync.mockClear();
+    await seamCarve(FAKE_INPUT, FAKE_OUTPUT_DIR, {
+      width: 4000,
+      timeoutPerMegapixelS: 30,
+    });
+    expect(caireCall()?.[2]).toEqual(expect.objectContaining({ timeout: 600_000 }));
+
+    mockExecFileAsync.mockClear();
+    await seamCarve(FAKE_INPUT, FAKE_OUTPUT_DIR, {
+      width: 4000,
+      timeoutPerMegapixelS: 0,
+    });
+    expect(caireCall()?.[2]).not.toHaveProperty("timeout");
+  });
+
   it("rejects seam-insertion enlargement beyond 2x on either axis with ToolInputError (#2997)", async () => {
     const { seamCarve } = await importFresh();
     // Default metadata is 800x600: 1600x1200 (2x) is allowed, 1601 width or 1201 height is rejected
@@ -952,7 +1026,7 @@ describe("seamCarve", () => {
     expect((err as SafeError).code).toBe("PROCESSING_TIMEOUT");
     expect((err as SafeError).statusCode).toBe(422);
     expect((err as SafeError).message).toBe(
-      "Content-aware resize timed out on this image. Try a smaller image or a larger target size.",
+      "Content-aware resize timed out after 120s on this 0.5 MP image. Raise CONTENT_AWARE_TIMEOUT_S_PER_MP for a longer budget, or use a smaller image.",
     );
     expect((err as SafeError).cause).toBe(killedErr);
   });
