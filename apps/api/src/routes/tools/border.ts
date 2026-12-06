@@ -3,6 +3,7 @@ import type { FastifyInstance } from "fastify";
 import sharp from "sharp";
 import { z } from "zod";
 import { isAnimated, isMultiPageTiff, runPerFrame } from "../../lib/animated-image.js";
+import { hexColor } from "../../lib/hex-color.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
 import {
   inputOutputFormat,
@@ -10,8 +11,6 @@ import {
   resolveOutputFormat,
 } from "../../lib/output-format.js";
 import { createToolRoute } from "../tool-factory.js";
-
-const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
 const settingsSchema = z.object({
   borderWidth: z.number().int().min(0).max(2000).default(10),

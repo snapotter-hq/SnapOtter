@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import sharp from "sharp";
 import { z } from "zod";
 import { runPerFrame } from "../../lib/animated-image.js";
+import { hexColor } from "../../lib/hex-color.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
 import { inputOutputFormat, resolveOutputFormat } from "../../lib/output-format.js";
 import { createToolRoute } from "../tool-factory.js";
@@ -9,10 +10,7 @@ import { createToolRoute } from "../tool-factory.js";
 const settingsSchema = z.object({
   text: z.string().min(1).max(500),
   fontSize: z.number().min(8).max(1000).default(48),
-  color: z
-    .string()
-    .regex(/^#[0-9a-fA-F]{6}$/)
-    .default("#000000"),
+  color: hexColor.default("#000000"),
   opacity: z.number().min(0).max(100).default(50),
   position: z
     .enum(["center", "top-left", "top-right", "bottom-left", "bottom-right", "tiled"])

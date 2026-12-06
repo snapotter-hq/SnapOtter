@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import sharp, { type OverlayOptions } from "sharp";
 import { z } from "zod";
 import { runPerFrame } from "../../lib/animated-image.js";
+import { hexColor } from "../../lib/hex-color.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
 import { inputOutputFormat, resolveOutputFormat } from "../../lib/output-format.js";
 import { renderTextOverlays } from "../../lib/text-overlay-render.js";
@@ -10,20 +11,14 @@ import { createToolRoute } from "../tool-factory.js";
 const settingsSchema = z.object({
   text: z.string().min(1).max(500),
   fontSize: z.number().min(8).max(200).default(48),
-  color: z
-    .string()
-    .regex(/^#[0-9a-fA-F]{6}$/)
-    .default("#FFFFFF"),
+  color: hexColor.default("#FFFFFF"),
   position: z.enum(["top", "center", "bottom", "custom"]).default("bottom"),
   x: z.number().min(0).max(100).default(50),
   y: z.number().min(0).max(100).default(50),
   wrap: z.boolean().default(true),
   maxWidth: z.number().min(10).max(100).default(90),
   backgroundBox: z.boolean().default(false),
-  backgroundColor: z
-    .string()
-    .regex(/^#[0-9a-fA-F]{6}$/)
-    .default("#000000"),
+  backgroundColor: hexColor.default("#000000"),
   shadow: z.boolean().default(true),
 });
 
