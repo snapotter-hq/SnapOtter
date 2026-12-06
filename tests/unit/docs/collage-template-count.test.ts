@@ -27,7 +27,7 @@ function read(locale: string, relPath: string): string {
 // The description frontmatter value plus the opening paragraph: the two places
 // the retired template count appeared.
 function collageIntro(markdown: string): string {
-  const { fm, body } = splitFrontmatter(markdown);
+  const { fm, body } = splitFrontmatter(markdown) as { fm: string | null; body: string };
   const description = fm?.match(/^description:\s*(.*)$/m)?.[1] ?? "";
   const paragraph =
     body
@@ -73,7 +73,9 @@ describe("collage docs state no template count (#4488)", () => {
     const adapter = createDocsAdapter({ root: docsRoot });
     const units = await adapter.extract();
     const loaded = new Map(
-      await Promise.all(localeCodes.map(async (l) => [l, await adapter.load(l)])),
+      await Promise.all(
+        localeCodes.map(async (locale) => [locale, await adapter.load(locale)] as const),
+      ),
     );
     for (const unitId of ["tools/image/collage.md", "api/rest.md"]) {
       const source = units.find((u: { id: string }) => u.id === unitId);
