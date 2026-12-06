@@ -8536,6 +8536,20 @@ paths:
                           type: string
                         name:
                           type: string
+                        storageQuota:
+                          type:
+                            - integer
+                            - 'null'
+                          minimum: 1
+                          maximum: 9007199254740991
+                          description: Tüm üyeler genelinde kitaplık depolaması için ekip çapında sınır (bayt). null sınırı kaldırır.
+                        retentionHours:
+                          type:
+                            - integer
+                            - 'null'
+                          minimum: 1
+                          maximum: 2147483647
+                          description: Ekibin iş sonuçlarının silinmeden önce tutulacağı saat sayısı. null, örnek varsayılanını (FILE_MAX_AGE_HOURS) kullanır. Yalnızca team_retention_overrides kurumsal özelliği açıkken geçerlidir.
                         memberCount:
                           type: integer
                         createdAt:
@@ -8545,6 +8559,8 @@ paths:
                 teams:
                   - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
                     name: example
+                    storageQuota: 1
+                    retentionHours: 1
                     memberCount: 1
                     createdAt: '2026-11-04T09:00:00.000Z'
         '401':
@@ -8579,8 +8595,24 @@ paths:
               properties:
                 name:
                   type: string
+                storageQuota:
+                  type:
+                    - integer
+                    - 'null'
+                  minimum: 1
+                  maximum: 9007199254740991
+                  description: Tüm üyeler genelinde kitaplık depolaması için ekip çapında sınır (bayt). null sınırı kaldırır.
+                retentionHours:
+                  type:
+                    - integer
+                    - 'null'
+                  minimum: 1
+                  maximum: 2147483647
+                  description: Ekibin iş sonuçlarının silinmeden önce tutulacağı saat sayısı. null, örnek varsayılanını (FILE_MAX_AGE_HOURS) kullanır. Yalnızca team_retention_overrides kurumsal özelliği açıkken geçerlidir.
             example:
               name: example
+              storageQuota: 1
+              retentionHours: 1
       responses:
         '201':
           description: Ekip oluşturuldu
@@ -8593,9 +8625,25 @@ paths:
                     type: string
                   name:
                     type: string
+                  storageQuota:
+                    type:
+                      - integer
+                      - 'null'
+                    minimum: 1
+                    maximum: 9007199254740991
+                    description: Tüm üyeler genelinde kitaplık depolaması için ekip çapında sınır (bayt). null sınırı kaldırır.
+                  retentionHours:
+                    type:
+                      - integer
+                      - 'null'
+                    minimum: 1
+                    maximum: 2147483647
+                    description: Ekibin iş sonuçlarının silinmeden önce tutulacağı saat sayısı. null, örnek varsayılanını (FILE_MAX_AGE_HOURS) kullanır. Yalnızca team_retention_overrides kurumsal özelliği açıkken geçerlidir.
               example:
                 id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
                 name: example
+                storageQuota: 1
+                retentionHours: 1
         '400':
           description: Geçersiz giriş
           content:
@@ -35641,6 +35689,14 @@ x-i18n:
       sourceHash: 089523b34f2e
       provenance: machine
       outputHash: 00cc80f27e4a
+    ptr:/paths/~1api~1v1~1teams/get/responses/200/content/application~1json/schema/properties/teams/items/properties/storageQuota/description:
+      sourceHash: 16e984824a16
+      provenance: machine
+      outputHash: c74312c9e168
+    ptr:/paths/~1api~1v1~1teams/get/responses/200/content/application~1json/schema/properties/teams/items/properties/retentionHours/description:
+      sourceHash: 24a979400ed6
+      provenance: machine
+      outputHash: 63c8e2765c77
     ptr:/paths/~1api~1v1~1teams/get/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
@@ -35649,10 +35705,26 @@ x-i18n:
       sourceHash: 37e6815bb7fd
       provenance: machine
       outputHash: 433a4db881fd
+    ptr:/paths/~1api~1v1~1teams/post/requestBody/content/application~1json/schema/properties/storageQuota/description:
+      sourceHash: 16e984824a16
+      provenance: machine
+      outputHash: c74312c9e168
+    ptr:/paths/~1api~1v1~1teams/post/requestBody/content/application~1json/schema/properties/retentionHours/description:
+      sourceHash: 24a979400ed6
+      provenance: machine
+      outputHash: 63c8e2765c77
     ptr:/paths/~1api~1v1~1teams/post/responses/201/description:
       sourceHash: 8f77ca90c522
       provenance: machine
       outputHash: 6c047878041f
+    ptr:/paths/~1api~1v1~1teams/post/responses/201/content/application~1json/schema/properties/storageQuota/description:
+      sourceHash: 16e984824a16
+      provenance: machine
+      outputHash: c74312c9e168
+    ptr:/paths/~1api~1v1~1teams/post/responses/201/content/application~1json/schema/properties/retentionHours/description:
+      sourceHash: 24a979400ed6
+      provenance: machine
+      outputHash: 63c8e2765c77
     ptr:/paths/~1api~1v1~1teams/post/responses/400/description:
       sourceHash: c9bbbe834722
       provenance: machine

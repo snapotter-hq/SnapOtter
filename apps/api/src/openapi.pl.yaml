@@ -8536,6 +8536,20 @@ paths:
                           type: string
                         name:
                           type: string
+                        storageQuota:
+                          type:
+                            - integer
+                            - 'null'
+                          minimum: 1
+                          maximum: 9007199254740991
+                          description: Limit miejsca w bibliotece dla całego zespołu, w bajtach, liczony łącznie dla wszystkich członków. null usuwa limit.
+                        retentionHours:
+                          type:
+                            - integer
+                            - 'null'
+                          minimum: 1
+                          maximum: 2147483647
+                          description: Liczba godzin przechowywania wyników zadań zespołu przed ich usunięciem. null oznacza domyślną wartość instancji (FILE_MAX_AGE_HOURS). Dotyczy tylko wtedy, gdy włączona jest funkcja enterprise team_retention_overrides.
                         memberCount:
                           type: integer
                         createdAt:
@@ -8545,6 +8559,8 @@ paths:
                 teams:
                   - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
                     name: example
+                    storageQuota: 1
+                    retentionHours: 1
                     memberCount: 1
                     createdAt: '2026-11-04T09:00:00.000Z'
         '401':
@@ -8579,8 +8595,24 @@ paths:
               properties:
                 name:
                   type: string
+                storageQuota:
+                  type:
+                    - integer
+                    - 'null'
+                  minimum: 1
+                  maximum: 9007199254740991
+                  description: Limit miejsca w bibliotece dla całego zespołu, w bajtach, liczony łącznie dla wszystkich członków. null usuwa limit.
+                retentionHours:
+                  type:
+                    - integer
+                    - 'null'
+                  minimum: 1
+                  maximum: 2147483647
+                  description: Liczba godzin przechowywania wyników zadań zespołu przed ich usunięciem. null oznacza domyślną wartość instancji (FILE_MAX_AGE_HOURS). Dotyczy tylko wtedy, gdy włączona jest funkcja enterprise team_retention_overrides.
             example:
               name: example
+              storageQuota: 1
+              retentionHours: 1
       responses:
         '201':
           description: Zespół utworzony
@@ -8593,9 +8625,25 @@ paths:
                     type: string
                   name:
                     type: string
+                  storageQuota:
+                    type:
+                      - integer
+                      - 'null'
+                    minimum: 1
+                    maximum: 9007199254740991
+                    description: Limit miejsca w bibliotece dla całego zespołu, w bajtach, liczony łącznie dla wszystkich członków. null usuwa limit.
+                  retentionHours:
+                    type:
+                      - integer
+                      - 'null'
+                    minimum: 1
+                    maximum: 2147483647
+                    description: Liczba godzin przechowywania wyników zadań zespołu przed ich usunięciem. null oznacza domyślną wartość instancji (FILE_MAX_AGE_HOURS). Dotyczy tylko wtedy, gdy włączona jest funkcja enterprise team_retention_overrides.
               example:
                 id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
                 name: example
+                storageQuota: 1
+                retentionHours: 1
         '400':
           description: Nieprawidłowe dane wejściowe
           content:
@@ -35642,6 +35690,14 @@ x-i18n:
       sourceHash: 089523b34f2e
       provenance: machine
       outputHash: 321aba758238
+    ptr:/paths/~1api~1v1~1teams/get/responses/200/content/application~1json/schema/properties/teams/items/properties/storageQuota/description:
+      sourceHash: 16e984824a16
+      provenance: machine
+      outputHash: 7353511f5553
+    ptr:/paths/~1api~1v1~1teams/get/responses/200/content/application~1json/schema/properties/teams/items/properties/retentionHours/description:
+      sourceHash: 24a979400ed6
+      provenance: machine
+      outputHash: 270d2e3e0635
     ptr:/paths/~1api~1v1~1teams/get/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
@@ -35650,10 +35706,26 @@ x-i18n:
       sourceHash: 37e6815bb7fd
       provenance: machine
       outputHash: 344bae8f6c96
+    ptr:/paths/~1api~1v1~1teams/post/requestBody/content/application~1json/schema/properties/storageQuota/description:
+      sourceHash: 16e984824a16
+      provenance: machine
+      outputHash: 7353511f5553
+    ptr:/paths/~1api~1v1~1teams/post/requestBody/content/application~1json/schema/properties/retentionHours/description:
+      sourceHash: 24a979400ed6
+      provenance: machine
+      outputHash: 270d2e3e0635
     ptr:/paths/~1api~1v1~1teams/post/responses/201/description:
       sourceHash: 8f77ca90c522
       provenance: machine
       outputHash: 6d64097dc845
+    ptr:/paths/~1api~1v1~1teams/post/responses/201/content/application~1json/schema/properties/storageQuota/description:
+      sourceHash: 16e984824a16
+      provenance: machine
+      outputHash: 7353511f5553
+    ptr:/paths/~1api~1v1~1teams/post/responses/201/content/application~1json/schema/properties/retentionHours/description:
+      sourceHash: 24a979400ed6
+      provenance: machine
+      outputHash: 270d2e3e0635
     ptr:/paths/~1api~1v1~1teams/post/responses/400/description:
       sourceHash: c9bbbe834722
       provenance: machine

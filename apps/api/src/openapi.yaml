@@ -8422,6 +8422,16 @@ paths:
                           type: string
                         name:
                           type: string
+                        storageQuota:
+                          type: [integer, "null"]
+                          minimum: 1
+                          maximum: 9007199254740991
+                          description: Team-wide limit on library storage, in bytes, counted across all members. null removes the limit.
+                        retentionHours:
+                          type: [integer, "null"]
+                          minimum: 1
+                          maximum: 2147483647
+                          description: Hours to keep the team's job results before they are deleted. null uses the instance default (FILE_MAX_AGE_HOURS). Only applies when the team_retention_overrides enterprise feature is on.
                         memberCount:
                           type: integer
                         createdAt:
@@ -8431,6 +8441,8 @@ paths:
                 teams:
                   - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
                     name: example
+                    storageQuota: 1
+                    retentionHours: 1
                     memberCount: 1
                     createdAt: '2026-11-04T09:00:00.000Z'
         "401":
@@ -8463,8 +8475,20 @@ paths:
               properties:
                 name:
                   type: string
+                storageQuota:
+                  type: [integer, "null"]
+                  minimum: 1
+                  maximum: 9007199254740991
+                  description: Team-wide limit on library storage, in bytes, counted across all members. null removes the limit.
+                retentionHours:
+                  type: [integer, "null"]
+                  minimum: 1
+                  maximum: 2147483647
+                  description: Hours to keep the team's job results before they are deleted. null uses the instance default (FILE_MAX_AGE_HOURS). Only applies when the team_retention_overrides enterprise feature is on.
             example:
               name: example
+              storageQuota: 1
+              retentionHours: 1
       responses:
         "201":
           description: Team created
@@ -8477,9 +8501,21 @@ paths:
                     type: string
                   name:
                     type: string
+                  storageQuota:
+                    type: [integer, "null"]
+                    minimum: 1
+                    maximum: 9007199254740991
+                    description: Team-wide limit on library storage, in bytes, counted across all members. null removes the limit.
+                  retentionHours:
+                    type: [integer, "null"]
+                    minimum: 1
+                    maximum: 2147483647
+                    description: Hours to keep the team's job results before they are deleted. null uses the instance default (FILE_MAX_AGE_HOURS). Only applies when the team_retention_overrides enterprise feature is on.
               example:
                 id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
                 name: example
+                storageQuota: 1
+                retentionHours: 1
         "400":
           description: Invalid input
           content:
