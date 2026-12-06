@@ -55,13 +55,18 @@ export function registerEpubConvert(app: FastifyInstance) {
         };
       }
 
-      // Direct pandoc conversion for docx, html, md
+      // Direct pandoc conversion for docx, html, md.
+      // Pandoc's EPUB reader wraps each chapter in a span whose id is the
+      // chapter href, and the default markdown writer renders it as
+      // `[]{#chapter.xhtml}` (or a raw <span id=...>) at the top of the
+      // output. GFM with raw HTML disabled drops those span and header ids
+      // while keeping headings, lists and tables (#4381).
       const outPath = join(ctx.scratchDir, `${base}.${format}`);
-      await runPandoc(
-        inPath,
-        outPath,
-        format === "html" ? { selfContained: true, signal: ctx.signal } : { signal: ctx.signal },
-      );
+      await runPandoc(inPath, outPath, {
+        ...(format === "html" ? { selfContained: true } : {}),
+        ...(format === "md" ? { extraArgs: ["-t", "gfm-raw_html"] } : {}),
+        signal: ctx.signal,
+      });
       ctx.report(90, "Done");
 
       return {

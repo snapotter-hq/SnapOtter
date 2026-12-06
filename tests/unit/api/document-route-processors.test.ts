@@ -456,7 +456,7 @@ describe("document route processors", () => {
     });
   });
 
-  it("epub-convert passes selfContained only for html and forwards ctx.signal for html, docx, and md", async () => {
+  it("epub-convert passes selfContained only for html, uses the anchor-free gfm writer for md, and forwards ctx.signal", async () => {
     registerEpubConvert(createMockApp());
     const config = getToolConfig("epub-convert");
 
@@ -482,7 +482,7 @@ describe("document route processors", () => {
       expect(runPandoc).toHaveBeenLastCalledWith(
         join(scratchDir, "in-novel.epub"),
         join(scratchDir, "novel.md"),
-        { signal: mdCtx.signal },
+        { extraArgs: ["-t", "gfm-raw_html"], signal: mdCtx.signal },
       );
     });
   });
