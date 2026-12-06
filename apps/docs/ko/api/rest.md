@@ -1,8 +1,8 @@
 ---
 description: "전체 REST API 레퍼런스. 도구 엔드포인트, 배치 처리, 파이프라인, 파일 라이브러리, 인증, 팀, 관리 작업."
-i18n_source_hash: 6295eca76f49
+i18n_source_hash: daa6ed6894fa
 i18n_provenance: human
-i18n_output_hash: d6b4a74f0bff
+i18n_output_hash: bb80da2d1189
 i18n_hash_version: 2
 ---
 
@@ -287,7 +287,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `change-fps` | FPS 변경 | `fps`(1-120) |
 | `video-color` | 비디오 색상 | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | 비디오 속도 | `factor`(0.25-4), `keepPitch`(bool) |
-| `reverse-video` | 비디오 역재생 | - (최대 5분) |
+| `reverse-video` | 비디오 역재생 | - (기본 최대 5분, `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | 오디오 정규화 | - (EBU R128) |
 | `aspect-pad` | 화면비 패딩 | `target`(16:9/9:16/1:1/4:3/3:4), `color`(hex) |
 | `blur-pad` | 블러 패딩 | `target`(16:9/9:16/1:1/4:3/3:4), `blur`(2-50) |

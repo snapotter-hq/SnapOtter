@@ -3686,7 +3686,7 @@ export const sv: TranslationKeys = {
       progressLabel: "Ändrar hastighet",
     },
     "reverse-video": {
-      hint: "Begränsat till klipp upp till 5 minuter",
+      hint: "Som standard begränsat till klipp upp till 5 minuter",
       submit: "Reversera",
       submitBatch: "Reversera ({count} filer)",
       progressLabel: "Reverserar",

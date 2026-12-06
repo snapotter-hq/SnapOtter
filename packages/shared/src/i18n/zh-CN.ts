@@ -3365,7 +3365,7 @@ export const zhCN: TranslationKeys = {
       progressLabel: "正在更改速度",
     },
     "reverse-video": {
-      hint: "仅限 5 分钟以内的片段",
+      hint: "默认仅限 5 分钟以内的片段",
       submit: "倒放",
       submitBatch: "倒放（{count} 个文件）",
       progressLabel: "正在倒放",

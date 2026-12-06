@@ -10895,7 +10895,7 @@ paths:
       tags:
         - Video
       summary: Odwróć wideo
-      description: Odtwórz klip wideo wstecz. Ograniczone do klipów do 5 minut.
+      description: Odtwórz klip wideo wstecz. Domyślnie ograniczone do klipów do 5 minut; ustaw `REVERSE_VIDEO_MAX_DURATION_S`, aby podnieść limit, lub 0, aby go usunąć.
       security:
         - bearerAuth: []
       requestBody:
@@ -30387,9 +30387,9 @@ x-i18n:
       provenance: machine
       outputHash: 36b63ccd5b33
     paths./api/v1/tools/video/reverse-video.post.description:
-      sourceHash: 77abcb48d823
+      sourceHash: fd3070825544
       provenance: machine
-      outputHash: 398f216dc416
+      outputHash: ff27bcfe406d
     paths./api/v1/tools/video/video-loudnorm.post.summary:
       sourceHash: e502f3536632
       provenance: machine

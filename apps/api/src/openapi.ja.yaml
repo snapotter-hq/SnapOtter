@@ -10854,7 +10854,7 @@ paths:
       tags:
         - Video
       summary: 動画の逆再生
-      description: 動画クリップを逆再生します。最大 5 分のクリップまでに制限されます。
+      description: 動画クリップを逆再生します。既定では最大 5 分のクリップまでに制限されます。上限を上げるには `REVERSE_VIDEO_MAX_DURATION_S` を設定し、無制限にするには 0 にします。
       security:
         - bearerAuth: []
       requestBody:
@@ -30318,9 +30318,9 @@ x-i18n:
       provenance: machine
       outputHash: 02d6e9727b35
     paths./api/v1/tools/video/reverse-video.post.description:
-      sourceHash: 77abcb48d823
+      sourceHash: fd3070825544
       provenance: machine
-      outputHash: 65146799daca
+      outputHash: 46c3cc1afcf7
     paths./api/v1/tools/video/video-loudnorm.post.summary:
       sourceHash: e502f3536632
       provenance: machine

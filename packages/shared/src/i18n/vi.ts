@@ -3685,7 +3685,7 @@ export const vi: TranslationKeys = {
       progressLabel: "Đang đổi tốc độ",
     },
     "reverse-video": {
-      hint: "Giới hạn cho các đoạn dưới 5 phút",
+      hint: "Mặc định giới hạn cho các đoạn dưới 5 phút",
       submit: "Đảo ngược",
       submitBatch: "Đảo ngược ({count} tệp)",
       progressLabel: "Đang đảo ngược",

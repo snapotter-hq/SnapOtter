@@ -1,8 +1,8 @@
 ---
 description: "संपूर्ण REST API संदर्भ। टूल एंडपॉइंट, बैच प्रोसेसिंग, पाइपलाइन, फ़ाइल लाइब्रेरी, प्रमाणीकरण, टीमें और एडमिन संचालन।"
-i18n_source_hash: 6295eca76f49
+i18n_source_hash: daa6ed6894fa
 i18n_provenance: human
-i18n_output_hash: 34725882b5d4
+i18n_output_hash: 63e06ef52488
 i18n_hash_version: 2
 ---
 
@@ -287,7 +287,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `change-fps` | FPS बदलें | `fps` (1-120) |
 | `video-color` | वीडियो रंग | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | वीडियो गति | `factor` (0.25-4), `keepPitch` (bool) |
-| `reverse-video` | वीडियो रिवर्स करें | - (अधिकतम 5 मिनट) |
+| `reverse-video` | वीडियो रिवर्स करें | - (डिफ़ॉल्ट रूप से अधिकतम 5 मिनट; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | ऑडियो नॉर्मलाइज़ करें | - (EBU R128) |
 | `aspect-pad` | एस्पेक्ट पैड | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
 | `blur-pad` | ब्लर पैड | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |

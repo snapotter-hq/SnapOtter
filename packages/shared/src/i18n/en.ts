@@ -3629,7 +3629,7 @@ export const en = {
       progressLabel: "Changing speed",
     },
     "reverse-video": {
-      hint: "Limited to clips up to 5 minutes",
+      hint: "Limited to 5 minutes by default",
       submit: "Reverse",
       submitBatch: "Reverse ({count} files)",
       progressLabel: "Reversing",

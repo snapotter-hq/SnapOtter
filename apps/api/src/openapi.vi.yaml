@@ -10894,7 +10894,7 @@ paths:
       tags:
         - Video
       summary: Đảo ngược video
-      description: Phát một đoạn video ngược lại. Giới hạn cho các đoạn tối đa 5 phút.
+      description: Phát một đoạn video ngược lại. Mặc định giới hạn cho các đoạn tối đa 5 phút; đặt `REVERSE_VIDEO_MAX_DURATION_S` để tăng giới hạn, hoặc 0 để không giới hạn.
       security:
         - bearerAuth: []
       requestBody:
@@ -30385,9 +30385,9 @@ x-i18n:
       provenance: machine
       outputHash: d9395e8df087
     paths./api/v1/tools/video/reverse-video.post.description:
-      sourceHash: 77abcb48d823
+      sourceHash: fd3070825544
       provenance: machine
-      outputHash: c221f0239a4f
+      outputHash: 44276981bbc2
     paths./api/v1/tools/video/video-loudnorm.post.summary:
       sourceHash: e502f3536632
       provenance: machine

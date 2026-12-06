@@ -10895,7 +10895,7 @@ paths:
       tags:
         - Video
       summary: Inverti video
-      description: Riproduci una clip video al contrario. Limitato a clip fino a 5 minuti.
+      description: Riproduci una clip video al contrario. Limitato per impostazione predefinita a clip fino a 5 minuti; imposta `REVERSE_VIDEO_MAX_DURATION_S` per alzare il limite, o 0 per illimitato.
       security:
         - bearerAuth: []
       requestBody:
@@ -30387,9 +30387,9 @@ x-i18n:
       provenance: machine
       outputHash: 31e19cf688ed
     paths./api/v1/tools/video/reverse-video.post.description:
-      sourceHash: 77abcb48d823
+      sourceHash: fd3070825544
       provenance: machine
-      outputHash: 07dddce0d8bc
+      outputHash: 10860c085e58
     paths./api/v1/tools/video/video-loudnorm.post.summary:
       sourceHash: e502f3536632
       provenance: machine

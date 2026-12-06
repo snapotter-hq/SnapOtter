@@ -10895,7 +10895,7 @@ paths:
       tags:
         - Video
       summary: Videoyu Ters Çevir
-      description: Bir video klibini geriye doğru oynatın. 5 dakikaya kadar kliplerle sınırlıdır.
+      description: Bir video klibini geriye doğru oynatın. Varsayılan olarak 5 dakikaya kadar kliplerle sınırlıdır; sınırı yükseltmek için `REVERSE_VIDEO_MAX_DURATION_S` ayarlayın, sınırsız için 0 yapın.
       security:
         - bearerAuth: []
       requestBody:
@@ -30386,9 +30386,9 @@ x-i18n:
       provenance: machine
       outputHash: 614d56365bc1
     paths./api/v1/tools/video/reverse-video.post.description:
-      sourceHash: 77abcb48d823
+      sourceHash: fd3070825544
       provenance: machine
-      outputHash: 91e6ee9df513
+      outputHash: a44024aa5aa8
     paths./api/v1/tools/video/video-loudnorm.post.summary:
       sourceHash: e502f3536632
       provenance: machine

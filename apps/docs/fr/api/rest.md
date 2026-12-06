@@ -1,8 +1,8 @@
 ---
 description: "Référence complète de l'API REST. Points de terminaison des outils, traitement par lots, pipelines, bibliothèque de fichiers, authentification, équipes et opérations d'administration."
-i18n_source_hash: 6295eca76f49
+i18n_source_hash: daa6ed6894fa
 i18n_provenance: human
-i18n_output_hash: a0b5047f4183
+i18n_output_hash: f7c8123360d1
 i18n_hash_version: 2
 ---
 
@@ -287,7 +287,7 @@ Tous les outils d'IA s'exécutent sur votre matériel : CPU par défaut, ou NVID
 | `change-fps` | Modifier les images par seconde | `fps` (1-120) |
 | `video-color` | Couleur de la vidéo | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Vitesse de la vidéo | `factor` (0.25-4), `keepPitch` (bool) |
-| `reverse-video` | Inverser une vidéo | - (max 5 minutes) |
+| `reverse-video` | Inverser une vidéo | - (max 5 minutes par défaut ; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | Normaliser l'audio | - (EBU R128) |
 | `aspect-pad` | Marges au format | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
 | `blur-pad` | Marges floutées | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |

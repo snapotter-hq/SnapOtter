@@ -1,8 +1,8 @@
 ---
 description: "Tất cả biến môi trường của SnapOtter cùng giá trị mặc định. Cấu hình xác thực, lưu trữ, mô hình AI, analytics và nhiều hơn nữa."
-i18n_source_hash: 6ea3c7f378b1
+i18n_source_hash: 19ceb058ec66
 i18n_provenance: machine
-i18n_output_hash: 759155c378c4
+i18n_output_hash: e7ff5a6128e7
 i18n_hash_version: 2
 ---
 
@@ -127,6 +127,7 @@ Lưu ý về telemetry: chế độ nhúng thừa hưởng mặc định analyti
 | `MAX_VIDEO_DURATION_S` | `0` (không giới hạn) | Video dài nhất mà các công cụ video chấp nhận, tính bằng giây. Các tệp dài hơn bị từ chối trước khi xử lý, kèm thời lượng và giới hạn trong thông báo lỗi. Đặt là 0 để không giới hạn. |
 | `MAX_AUDIO_DURATION_S` | `0` (không giới hạn) | Tương tự, cho các công cụ âm thanh. |
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (không giới hạn) | Bitrate tổng thể cao nhất mà các công cụ video chấp nhận, tính bằng kilobit mỗi giây. Đặt là 0 để không giới hạn. |
+| `REVERSE_VIDEO_MAX_DURATION_S` | `300` | Clip dài nhất mà Đảo ngược Video chấp nhận, tính bằng giây. Bộ lọc đảo ngược đệm toàn bộ clip trước khi ghi khung hình, nên một lần tải lên dài tốn bộ nhớ vượt xa kích thước tệp. Clip dài hơn nhận `400` ghi rõ thời lượng clip và giới hạn đã cấu hình. Đặt là 0 để không giới hạn riêng cho đảo ngược; `MAX_VIDEO_DURATION_S` và hạn chót của tác vụ vẫn áp dụng. |
 | `PREVIEW_TIMEOUT_S` | `300` | Giới hạn thời gian để mã hóa một đoạn xem trước trong trình duyệt của tệp video hoặc âm thanh, tính bằng giây. Bản xem trước tài liệu dùng `LIBREOFFICE_TIMEOUT_S` thay thế. Đặt là 0 để không giới hạn. |
 | `LIBREOFFICE_TIMEOUT_S` | `120` | Giới hạn thời gian cho một lần chuyển đổi bằng LibreOffice (Word, Excel và PowerPoint sang PDF, các bộ chuyển đổi tài liệu và bản xem trước tài liệu), tính bằng giây. Đặt là `0` để không giới hạn. |
 | `GS_TIMEOUT_S` | `120` | Giới hạn thời gian cho một lượt Ghostscript khi chuyển đổi PDF trong Grayscale PDF, PDF/A Convert và Compress PDF, tính bằng giây. Đặt là `0` để không giới hạn. Giới hạn thời gian của tác vụ cũng áp dụng (`JOB_TIMEOUT_FAST_S` cho Grayscale PDF và PDF/A Convert). |

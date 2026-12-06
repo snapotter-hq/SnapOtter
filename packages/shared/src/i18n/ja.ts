@@ -3644,7 +3644,7 @@ export const ja: TranslationKeys = {
       progressLabel: "速度を変更中",
     },
     "reverse-video": {
-      hint: "5分以内のクリップに限られます",
+      hint: "既定では5分以内のクリップに限られます",
       submit: "逆再生",
       submitBatch: "逆再生 ({count} ファイル)",
       progressLabel: "逆再生処理中",

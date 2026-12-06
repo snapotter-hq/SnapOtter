@@ -3695,7 +3695,7 @@ export const ptBR: TranslationKeys = {
       progressLabel: "Alterando velocidade",
     },
     "reverse-video": {
-      hint: "Limitado a clipes de até 5 minutos",
+      hint: "Por padrão, limitado a clipes de até 5 minutos",
       submit: "Inverter",
       submitBatch: "Inverter ({count} arquivos)",
       progressLabel: "Invertendo",

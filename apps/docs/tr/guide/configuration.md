@@ -1,8 +1,8 @@
 ---
 description: "Varsayılan değerleriyle tüm SnapOtter ortam değişkenleri. Kimlik doğrulamayı, depolamayı, AI modellerini, analitiği ve daha fazlasını yapılandırın."
-i18n_source_hash: 6ea3c7f378b1
+i18n_source_hash: 19ceb058ec66
 i18n_provenance: machine
-i18n_output_hash: ed47e95312e7
+i18n_output_hash: 3e96b48ffc72
 i18n_hash_version: 2
 ---
 
@@ -127,6 +127,7 @@ Telemetri notu: gömülü mod, diğer tüm yapılandırmalar gibi imajın analit
 | `MAX_VIDEO_DURATION_S` | `0` (sınırsız) | Video araçlarının kabul ettiği en uzun video, saniye cinsinden. Daha uzun dosyalar işlenmeden önce reddedilir; hatada süre ve sınır belirtilir. Sınırsız için 0 yapın. |
 | `MAX_AUDIO_DURATION_S` | `0` (sınırsız) | Aynısı, ses araçları için. |
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (sınırsız) | Video araçlarının kabul ettiği en yüksek toplam bit hızı, saniyedeki kilobit cinsinden. Sınırsız için 0 yapın. |
+| `REVERSE_VIDEO_MAX_DURATION_S` | `300` | Videoyu Ters Çevir aracının kabul ettiği en uzun klip, saniye cinsinden. Ters çevirme filtresi kareleri yazmadan önce tüm klibi tamponlar, bu yüzden uzun bir yükleme boyutunun çok üzerinde bellek kullanır. Daha uzun bir klip, klip süresini ve yapılandırılmış sınırı belirten bir `400` alır. Ters çevirmeye özel sınır olmaması için 0 yapın; `MAX_VIDEO_DURATION_S` ve işin son tarihi geçerli olmaya devam eder. |
 | `PREVIEW_TIMEOUT_S` | `300` | Bir video veya ses dosyasının tarayıcı içi önizleme klibini kodlamak için zaman sınırı, saniye cinsinden. Belge önizlemeleri bunun yerine `LIBREOFFICE_TIMEOUT_S` kullanır. Sınır olmaması için 0 yapın. |
 | `LIBREOFFICE_TIMEOUT_S` | `120` | Tek bir LibreOffice dönüştürmesi için zaman sınırı (Word, Excel ve PowerPoint'ten PDF'ye, belge dönüştürücüleri ve belge önizlemeleri), saniye cinsinden. Sınır olmaması için `0` yapın. |
 | `GS_TIMEOUT_S` | `120` | Grayscale PDF, PDF/A Convert ve Compress PDF'te PDF dönüştürürken tek bir Ghostscript geçişi için zaman sınırı, saniye cinsinden. Sınır olmaması için `0` yapın. İşin zaman sınırı da geçerlidir (Grayscale PDF ve PDF/A Convert için `JOB_TIMEOUT_FAST_S`). |

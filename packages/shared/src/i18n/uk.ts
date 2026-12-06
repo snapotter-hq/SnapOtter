@@ -3697,7 +3697,7 @@ export const uk: TranslationKeys = {
       progressLabel: "Зміна швидкості",
     },
     "reverse-video": {
-      hint: "Обмежено кліпами до 5 хвилин",
+      hint: "Типово обмежено кліпами до 5 хвилин",
       submit: "Реверс",
       submitBatch: "Реверс ({count} файлів)",
       progressLabel: "Реверсування",

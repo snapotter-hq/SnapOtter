@@ -3634,7 +3634,7 @@ export const th: TranslationKeys = {
       progressLabel: "กำลังเปลี่ยนความเร็ว",
     },
     "reverse-video": {
-      hint: "จำกัดเฉพาะคลิปไม่เกิน 5 นาที",
+      hint: "โดยค่าเริ่มต้นจำกัดเฉพาะคลิปไม่เกิน 5 นาที",
       submit: "กลับด้าน",
       submitBatch: "กลับด้าน ({count} ไฟล์)",
       progressLabel: "กำลังกลับด้าน",

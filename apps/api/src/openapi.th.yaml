@@ -10852,7 +10852,7 @@ paths:
       tags:
         - Video
       summary: ย้อนวิดีโอ
-      description: เล่นคลิปวิดีโอย้อนกลับ จำกัดคลิปได้ไม่เกิน 5 นาที
+      description: เล่นคลิปวิดีโอย้อนกลับ โดยค่าเริ่มต้นจำกัดคลิปไม่เกิน 5 นาที ตั้ง `REVERSE_VIDEO_MAX_DURATION_S` เพื่อเพิ่มขีดจำกัด หรือ 0 เพื่อไม่จำกัด
       security:
         - bearerAuth: []
       requestBody:
@@ -30316,9 +30316,9 @@ x-i18n:
       provenance: machine
       outputHash: 4a3ea6f55eb7
     paths./api/v1/tools/video/reverse-video.post.description:
-      sourceHash: 77abcb48d823
+      sourceHash: fd3070825544
       provenance: machine
-      outputHash: c33a52e0e265
+      outputHash: 2fd952dbf7c3
     paths./api/v1/tools/video/video-loudnorm.post.summary:
       sourceHash: e502f3536632
       provenance: machine

@@ -10871,7 +10871,7 @@ paths:
       tags:
         - Video
       summary: Inverser la vidéo
-      description: Lit un clip vidéo à l'envers. Limité aux clips jusqu'à 5 minutes.
+      description: Lit un clip vidéo à l'envers. Limité à 5 minutes par défaut ; `REVERSE_VIDEO_MAX_DURATION_S` relève la limite, 0 la supprime.
       security:
         - bearerAuth: []
       requestBody:
@@ -30361,9 +30361,9 @@ x-i18n:
       provenance: machine
       outputHash: b1080341a478
     paths./api/v1/tools/video/reverse-video.post.description:
-      sourceHash: 77abcb48d823
+      sourceHash: fd3070825544
       provenance: machine
-      outputHash: 8dde064e43d8
+      outputHash: a9ab6245c6da
     paths./api/v1/tools/video/video-loudnorm.post.summary:
       sourceHash: e502f3536632
       provenance: machine

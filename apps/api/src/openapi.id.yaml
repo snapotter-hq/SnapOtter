@@ -10895,7 +10895,7 @@ paths:
       tags:
         - Video
       summary: Balik Video
-      description: Putar klip video secara terbalik. Dibatasi hingga klip 5 menit.
+      description: Putar klip video secara terbalik. Dibatasi hingga klip 5 menit secara default; atur `REVERSE_VIDEO_MAX_DURATION_S` untuk menaikkan batas, atau 0 untuk tanpa batas.
       security:
         - bearerAuth: []
       requestBody:
@@ -30387,9 +30387,9 @@ x-i18n:
       provenance: machine
       outputHash: 73b50551e88f
     paths./api/v1/tools/video/reverse-video.post.description:
-      sourceHash: 77abcb48d823
+      sourceHash: fd3070825544
       provenance: machine
-      outputHash: 9257a7b58093
+      outputHash: 14521923a21b
     paths./api/v1/tools/video/video-loudnorm.post.summary:
       sourceHash: e502f3536632
       provenance: machine
