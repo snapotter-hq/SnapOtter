@@ -1046,7 +1046,7 @@ describe("storageTtl deleteAfter purge marker (#1526)", () => {
     return row.purgedAt;
   }
 
-  function deleteAfterLogs(spy: ReturnType<typeof vi.spyOn>): string[] {
+  function deleteAfterLogs(spy: { mock: { calls: unknown[][] } }): string[] {
     return spy.mock.calls
       .map((c) => String(c[0]))
       .filter((m) => /cleaned up \d+ jobs by deleteAfter/.test(m));
