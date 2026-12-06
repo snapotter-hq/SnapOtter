@@ -11,6 +11,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { ZodIssue } from "zod";
 import { formatZodErrors } from "../../../apps/api/src/lib/errors.js";
 import { getToolConfig } from "../../../apps/api/src/routes/tool-factory.js";
+import { registerBeautify } from "../../../apps/api/src/routes/tools/beautify.js";
 import { registerBorder } from "../../../apps/api/src/routes/tools/border.js";
 import { registerRoundedCrop } from "../../../apps/api/src/routes/tools/rounded-crop.js";
 import { registerWatermarkVideo } from "../../../apps/api/src/routes/tools/watermark-video.js";
@@ -30,6 +31,7 @@ type SettingsSchema = { safeParse: (value: unknown) => Parsed };
 const fakeApp = { post: vi.fn() } as unknown as FastifyInstance;
 
 beforeAll(() => {
+  registerBeautify(fakeApp);
   registerBorder(fakeApp);
   registerRoundedCrop(fakeApp);
   registerWatermarkVideo(fakeApp);
@@ -125,5 +127,33 @@ describe("hex colour settings name the shape (#2286)", () => {
     expect(rejection("rounded-crop", { background: "#fff" }, "background").message).toBe(
       TRANSPARENT_MESSAGE,
     );
+  });
+
+  it("beautify names the shape on its three colour settings", () => {
+    expect(rejection("beautify", { backgroundColor: "#fff" }, "backgroundColor").message).toBe(
+      MESSAGE,
+    );
+    expect(rejection("beautify", { shadowColor: "#fff" }, "shadowColor").message).toBe(MESSAGE);
+
+    const gradient = schemaFor("beautify").safeParse({
+      gradientStops: [
+        { color: "#fff", position: 0 },
+        { color: "#000000", position: 100 },
+      ],
+    });
+    expect(gradient.success).toBe(false);
+    expect(gradient.error?.issues.map((issue) => issue.path)).toEqual([
+      ["gradientStops", 0, "color"],
+    ]);
+    expect(gradient.error?.issues[0]?.message).toBe(MESSAGE);
+  });
+
+  it("beautify still accepts six-digit colours", () => {
+    const result = schemaFor("beautify").safeParse({
+      backgroundColor: "#1a2B3c",
+      shadowColor: "#FFAA00",
+    });
+    expect(result.success).toBe(true);
+    expect(result.data?.backgroundColor).toBe("#1a2B3c");
   });
 });
