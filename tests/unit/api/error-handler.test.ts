@@ -223,6 +223,49 @@ describe("a storage fault reaching the handler", () => {
   });
 });
 
+// #1601: routes that rethrow a decoder or storage fault rely on the global
+// handler to report 5xx faults (#795, #1428, #1595). Pin that wiring for a
+// SafeError: one report with the route's full context and the original error,
+// and none for a SafeError the caller caused.
+describe("the global handler's reportError wiring (#1601)", () => {
+  it("reports a 5xx SafeError once with the route's context and the original error", async () => {
+    const fault = new SafeError("No HEIF decoder found.", {
+      kind: "operational",
+      code: "ENGINE_UNAVAILABLE",
+      statusCode: 503,
+    });
+    const app = await appThrowing(() => fault);
+    try {
+      const res = await app.inject({ method: "GET", url: "/boom" });
+
+      expect(res.statusCode).toBe(503);
+      expect(reportError).toHaveBeenCalledTimes(1);
+      expect(reportError).toHaveBeenCalledWith(fault, {
+        source: "http",
+        route: "/boom",
+        method: "GET",
+        statusCode: 503,
+      });
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("doesn't report a 4xx SafeError", async () => {
+    const app = await appThrowing(
+      () => new SafeError("Unsupported input", { code: "unsupported", statusCode: 415 }),
+    );
+    try {
+      const res = await app.inject({ method: "GET", url: "/boom" });
+
+      expect(res.statusCode).toBe(415);
+      expect(reportError).not.toHaveBeenCalled();
+    } finally {
+      await app.close();
+    }
+  });
+});
+
 // #2225: the library upload, save and preview routes let an over-limit file's
 // error escape their multipart read to this handler, which passed its
 // "request file too large" through, while every route that catches the same
