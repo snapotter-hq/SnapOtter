@@ -674,12 +674,16 @@ jobs:
       # as is. --strict here and above (#1950): without it pip-audit skips an
       # entry it can't check (a URL pin, a package PyPI no longer lists) and
       # still exits 0, and pip's --require-hashes installs a hashed URL pin.
+      # --strict does not cover an environment marker that is false on the audit
+      # interpreter: pip-audit drops that requirement outright (#1985). The
+      # guard below refuses markers in these locks before the audit runs.
       - name: Audit exact OCR runtime and HF release dependency locks
         run: |
           for requirements in \
             docker/ocr-runtime-requirements-amd64.txt \
             docker/ocr-runtime-requirements-arm64.txt \
             docker/hf-release-requirements.txt; do
+            node scripts/check-audited-lock-markers.mjs "${requirements}"
             pip-audit -r "${requirements}" --no-deps --disable-pip --aliases --strict
           done
 
