@@ -106,6 +106,9 @@ describe("collage settingsSchema validation (#3857)", () => {
       error: "Invalid settings",
       details: expect.stringContaining("backgroundColor"),
     });
+    // The details have to say what shape the field wants, not just "Invalid"
+    // (#5613).
+    expect((reply.payload as { details: string }).details).toContain("six-digit hex color");
     expect(mocks.putObject).not.toHaveBeenCalled();
   });
 
