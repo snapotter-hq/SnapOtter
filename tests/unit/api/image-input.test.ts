@@ -1188,3 +1188,68 @@ describe("ImageInputHandler operational tmpdir write faults (#2800)", () => {
     ).rejects.toBe("validate-canceled");
   });
 });
+
+describe("ImageInputHandler source format gate (#5622)", () => {
+  const prepare = (filename: string, acceptedSourceInputs: readonly string[]) =>
+    new ImageInputHandler().prepare(RAW, filename, {
+      scratchDir: "/tmp/in",
+      acceptedSourceInputs,
+    });
+
+  it("refuses a PNG when the preset promises JPEG, before decoding or orienting", async () => {
+    mocks.validateImageBuffer.mockResolvedValue({
+      valid: true,
+      format: "png",
+      width: 1,
+      height: 1,
+    });
+
+    await expect(prepare("photo.png", [".jpg", ".jpeg"])).rejects.toMatchObject({
+      name: "InputValidationError",
+      statusCode: 415,
+      code: "UNSUPPORTED_SOURCE_FORMAT",
+      message: expect.stringContaining(".jpg, .jpeg"),
+    });
+    expect(mocks.autoOrient).not.toHaveBeenCalled();
+    expect(mocks.decodeHeic).not.toHaveBeenCalled();
+  });
+
+  it("accepts the JPEG family whichever extension the caller used", async () => {
+    mocks.validateImageBuffer.mockResolvedValue({
+      valid: true,
+      format: "jpeg",
+      width: 1,
+      height: 1,
+    });
+
+    for (const filename of ["photo.jpg", "photo.jpeg", "photo.JPG"]) {
+      await expect(prepare(filename, [".jpg", ".jpeg"])).resolves.toMatchObject({ filename });
+    }
+  });
+
+  it("matches HEIF, TIFF and RAW through their extension families", async () => {
+    for (const [format, filename, accepted] of [
+      ["heif", "photo.hif", [".heic", ".heif", ".hif"]],
+      ["tiff", "scan.tif", [".tiff", ".tif"]],
+      ["raw", "scan.cr3", [".cr2", ".cr3", ".nef", ".raw"]],
+    ] as const) {
+      mocks.validateImageBuffer.mockResolvedValue({
+        valid: true,
+        format,
+        width: 1,
+        height: 1,
+      });
+      await expect(prepare(filename, accepted)).resolves.toBeTruthy();
+    }
+  });
+
+  it("lets a generic tool with no promised source take any decodable image", async () => {
+    mocks.validateImageBuffer.mockResolvedValue({
+      valid: true,
+      format: "avif",
+      width: 1,
+      height: 1,
+    });
+    await expect(prepare("photo.avif", [])).resolves.toBeTruthy();
+  });
+});

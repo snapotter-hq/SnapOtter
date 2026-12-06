@@ -563,14 +563,15 @@ export function createToolRoute<T>(app: FastifyInstance, config: ToolRouteConfig
           }
         }
 
-        // Video and audio presets skip the extension gate because ffprobe is
-        // the authority on what the file is. Hand the preset's promise to the
-        // media handler so it can compare the probed container against it
-        // (#4412). Generic converters (`convert-audio`, `extract-audio`, ...)
-        // are not presets, so they keep accepting any decodable input.
+        // Image, video and audio presets skip the extension gate because the
+        // decoder is the authority on what the file is. Hand the preset's
+        // promise to the input handler so it can compare the decoded format
+        // (image) or probed container (media) against it (#4412, #5622).
+        // Generic converters (`convert`, `convert-audio`, ...) are not
+        // presets, so they keep accepting any decodable input.
         const preset = CONVERSION_PRESET_BY_ID[config.toolId];
         const acceptedSourceInputs =
-          preset && (modality === "video" || modality === "audio")
+          preset && (modality === "image" || modality === "video" || modality === "audio")
             ? preset.sourceInputs
             : undefined;
 

@@ -1,5 +1,6 @@
 import { extname } from "node:path";
 import {
+  CAMERA_RAW_INPUTS,
   hasServerErrorStatus,
   isSafeMessageError,
   isToolInputError,
@@ -33,6 +34,71 @@ import {
 import { type InputHandler, InputValidationError, type PreparedInput } from "./contract.js";
 
 /**
+ * The source extensions the validator's decoded format could arrive under.
+ * Sharp folds extension families into one name: jpeg covers .jpg and .jpeg,
+ * heif covers .heic, .heif and .hif, and every camera RAW is "raw".
+ */
+const IMAGE_FORMAT_EXTENSIONS: Record<string, readonly string[]> = {
+  avif: [".avif"],
+  bmp: [".bmp"],
+  cur: [".cur"],
+  dds: [".dds"],
+  dpx: [".dpx"],
+  eps: [".eps"],
+  exr: [".exr"],
+  fits: [".fits"],
+  gif: [".gif"],
+  hdr: [".hdr"],
+  heif: [".heic", ".heif", ".hif"],
+  ico: [".ico"],
+  jp2: [".jp2"],
+  jpeg: [".jpg", ".jpeg"],
+  jxl: [".jxl"],
+  pbm: [".pbm"],
+  pfm: [".pfm"],
+  pgm: [".pgm"],
+  png: [".png"],
+  ppm: [".ppm"],
+  psd: [".psd"],
+  qoi: [".qoi"],
+  raw: CAMERA_RAW_INPUTS,
+  svg: [".svg", ".svgz"],
+  tga: [".tga"],
+  tiff: [".tiff", ".tif"],
+  webp: [".webp"],
+};
+
+function detectedImageExtensions(format: string, filename: string): readonly string[] {
+  // An unmapped format falls back to the declared extension, matching the
+  // media handler: the validator already accepted the bytes as an image.
+  return IMAGE_FORMAT_EXTENSIONS[format] ?? [extname(filename).toLowerCase()];
+}
+
+/**
+ * True when the decoded image is one of the source formats the tool accepts.
+ * A conversion preset promises one source format, so jpg-to-png refuses a PNG
+ * instead of quietly re-encoding it (#5622).
+ */
+export function acceptsImageSourceFormat(
+  format: string,
+  accepted: readonly string[],
+  filename: string,
+): boolean {
+  const detected = detectedImageExtensions(format, filename);
+  return accepted.some((ext) => detected.includes(ext.toLowerCase()));
+}
+
+function describeDetectedFormat(format: string, filename: string): string {
+  const detected = [...new Set(detectedImageExtensions(format, filename))].filter(Boolean);
+  if (detected.length === 0) return "an unsupported format";
+  // Camera RAW alone has 23 extensions; naming the family's first one keeps
+  // the message readable while still saying what arrived.
+  return detected.length <= 2
+    ? detected.sort().join(" or ")
+    : (detected[0] ?? "an unsupported format");
+}
+
+/**
  * Image input handler: validateImageBuffer, HEIC decode, CLI decode,
  * SVG sanitize, AVIF probe fallback, autoOrient. Extracted verbatim
  * from the tool-factory validation/decode chain.
@@ -50,6 +116,7 @@ export class ImageInputHandler implements InputHandler {
       signal?: AbortSignal;
       log?: FastifyBaseLogger;
       outputFormat?: (input: Buffer) => Promise<string | undefined>;
+      acceptedSourceInputs?: readonly string[];
     },
   ): Promise<PreparedInput> {
     let fileBuffer = raw;
@@ -77,6 +144,22 @@ export class ImageInputHandler implements InputHandler {
       throw new InputValidationError(`Invalid image: ${validation.reason}`);
     }
     assertImageWithinLimits(validation.width, validation.height, opts.maxPixels, opts.maxDimension);
+
+    // A conversion preset promises one source format. The validator has
+    // already proved what the bytes are, so compare before any decoding or
+    // orientation; generic tools leave acceptedSourceInputs unset (#5622).
+    const acceptedSourceInputs = opts.acceptedSourceInputs;
+    if (
+      acceptedSourceInputs?.length &&
+      !acceptsImageSourceFormat(validation.format, acceptedSourceInputs, name)
+    ) {
+      throw new InputValidationError(
+        `This preset accepts ${acceptedSourceInputs.join(", ")} inputs; this file is detected as ${describeDetectedFormat(validation.format, name)}.`,
+        415,
+        undefined,
+        "UNSUPPORTED_SOURCE_FORMAT",
+      );
+    }
 
     // Decode HEIC/HEIF input via system heif-dec (Sharp's bundled libheif
     // lacks the HEVC decoder needed for iPhone photos).
