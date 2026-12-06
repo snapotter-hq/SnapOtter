@@ -1,8 +1,8 @@
 ---
 description: "संपूर्ण REST API संदर्भ। टूल एंडपॉइंट, बैच प्रोसेसिंग, पाइपलाइन, फ़ाइल लाइब्रेरी, प्रमाणीकरण, टीमें और एडमिन संचालन।"
-i18n_source_hash: d3ca404afb18
+i18n_source_hash: 96b08f8af906
 i18n_provenance: human
-i18n_output_hash: 8b2fa5b8e683
+i18n_output_hash: 8a4b2c6c4d80
 i18n_hash_version: 2
 ---
 
@@ -88,7 +88,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 | `PUT` | `/api/auth/users/:id` | एडमिन (`users:manage`; लक्ष्य प्राधिकार) | उपयोगकर्ता की भूमिका या टीम अपडेट करें |
 | `POST` | `/api/auth/users/:id/reset-password` | एडमिन (`users:manage`; लक्ष्य प्राधिकार) | उपयोगकर्ता का पासवर्ड रीसेट करें |
 | `DELETE` | `/api/auth/users/:id` | एडमिन (`users:manage`; लक्ष्य प्राधिकार) | एक उपयोगकर्ता हटाएँ |
-| `GET` | `/api/v1/config/auth` | सार्वजनिक | जाँचें कि प्रमाणीकरण सक्षम है या नहीं (`{ authEnabled: bool }`) |
+| `GET` | `/api/v1/config/auth` | सार्वजनिक | जाँचें कि प्रमाणीकरण सक्षम है या नहीं और कौन-सी SSO विधियाँ उपलब्ध हैं |
 | `POST` | `/api/auth/mfa/enroll` | प्रमाणित | TOTP MFA नामांकन शुरू करें। एंटरप्राइज़ `mfa` फ़ीचर आवश्यक है |
 | `POST` | `/api/auth/mfa/verify` | प्रमाणित | TOTP कोड के साथ MFA नामांकन की पुष्टि करें |
 | `POST` | `/api/auth/mfa/complete` | सार्वजनिक | एक लंबित MFA लॉगिन चुनौती पूरी करें |
@@ -101,6 +101,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 | `POST` | `/api/auth/saml/callback` | सार्वजनिक | SAML असर्शन कंज़्यूमर सर्विस |
 
 जब किसी उपयोगकर्ता के लिए MFA सक्षम होता है, तो `POST /api/auth/login` सेशन टोकन के बजाय `{"requiresMfa":true,"mfaToken":"..."}` लौटाता है। उस `mfaToken` के साथ एक TOTP या रिकवरी कोड `/api/auth/mfa/complete` को भेजें।
+
+`GET /api/v1/config/auth` हर instance पर `authEnabled` और `ssoEnforced` लौटाता है। OIDC केवल तब `oidcEnabled`, `oidcProviderName` (सेट न होने पर null) और `oidcLoginUrl` जोड़ता है जब OIDC सक्षम हो। SAML केवल तब `samlEnabled`, `samlProviderName` और `samlLoginUrl` जोड़ता है जब SAML सक्षम और लाइसेंस प्राप्त हो। `defaultCredentialsActive` केवल तब मौजूद होता है जब authentication सक्षम हो। `ssoEnforced` तब तक false रहता है जब तक instance SSO प्रवर्तन के लिए लाइसेंस प्राप्त न हो।
 
 ### अनुमतियाँ {#permissions}
 

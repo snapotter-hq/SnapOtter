@@ -8775,7 +8775,10 @@ paths:
       tags:
         - System
       summary: 認証の設定
-      description: このインスタンスで認証が有効かどうかを確認します。ログインフローを判断するためにフロントエンドが使用するパブリックエンドポイントです。
+      description: |-
+        このインスタンスで認証が有効かどうかを確認します。ログインフローを判断するためにフロントエンドが使用するパブリックエンドポイントです。
+
+        `authEnabled` と `ssoEnforced` は常に含まれます。OIDC のキー (`oidcEnabled`、`oidcProviderName`、`oidcLoginUrl`) は OIDC が有効な場合にのみ現れ、プロバイダー名が設定されていない場合 `oidcProviderName` は null になります。SAML のキー (`samlEnabled`、`samlProviderName`、`samlLoginUrl`) は SAML が有効かつライセンス済みの場合にのみ現れます。`defaultCredentialsActive` は認証が有効な場合にのみ現れます。`ssoEnforced` は、インスタンスが SSO 強制のライセンスを持たない限り false です。
       security: []
       responses:
         '200':
@@ -8784,11 +8787,33 @@ paths:
             application/json:
               schema:
                 type: object
+                required:
+                  - authEnabled
+                  - ssoEnforced
                 properties:
                   authEnabled:
                     type: boolean
+                  oidcEnabled:
+                    type: boolean
+                  oidcProviderName:
+                    type:
+                      - string
+                      - 'null'
+                  oidcLoginUrl:
+                    type: string
+                  samlEnabled:
+                    type: boolean
+                  samlProviderName:
+                    type: string
+                  samlLoginUrl:
+                    type: string
+                  ssoEnforced:
+                    type: boolean
+                  defaultCredentialsActive:
+                    type: boolean
               example:
                 authEnabled: true
+                ssoEnforced: false
   /api/v1/jobs/{jobId}:
     get:
       operationId: getJobStatus
@@ -30126,9 +30151,9 @@ x-i18n:
       provenance: machine
       outputHash: 3724c1b98ff9
     paths./api/v1/config/auth.get.description:
-      sourceHash: 404909083a24
+      sourceHash: 3e372f99b08b
       provenance: machine
-      outputHash: c2b81c6c48fa
+      outputHash: 22c11a028b87
     paths./api/v1/jobs/{jobId}.get.summary:
       sourceHash: ea2c3f05a19a
       provenance: machine

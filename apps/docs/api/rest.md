@@ -84,7 +84,7 @@ Keys are prefixed `si_` and stored as scrypt hashes - the raw key is shown once 
 | `PUT` | `/api/auth/users/:id` | Admin (`users:manage`; target authority) | Update user role or team |
 | `POST` | `/api/auth/users/:id/reset-password` | Admin (`users:manage`; target authority) | Reset user's password |
 | `DELETE` | `/api/auth/users/:id` | Admin (`users:manage`; target authority) | Delete a user |
-| `GET` | `/api/v1/config/auth` | Public | Check if authentication is enabled (`{ authEnabled: bool }`) |
+| `GET` | `/api/v1/config/auth` | Public | Check if authentication is enabled and which SSO methods are offered |
 | `POST` | `/api/auth/mfa/enroll` | Auth | Start TOTP MFA enrollment. Requires the enterprise `mfa` feature |
 | `POST` | `/api/auth/mfa/verify` | Auth | Confirm MFA enrollment with a TOTP code |
 | `POST` | `/api/auth/mfa/complete` | Public | Complete a pending MFA login challenge |
@@ -97,6 +97,8 @@ Keys are prefixed `si_` and stored as scrypt hashes - the raw key is shown once 
 | `POST` | `/api/auth/saml/callback` | Public | SAML assertion consumer service |
 
 When MFA is enabled for a user, `POST /api/auth/login` returns `{"requiresMfa":true,"mfaToken":"..."}` instead of a session token. Send that `mfaToken` plus a TOTP or recovery code to `/api/auth/mfa/complete`.
+
+`GET /api/v1/config/auth` returns `authEnabled` and `ssoEnforced` on every instance. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### Permissions {#permissions}
 

@@ -8807,7 +8807,10 @@ paths:
       tags:
         - System
       summary: प्रमाणीकरण कॉन्फ़िगरेशन
-      description: जाँचें कि इस instance पर authentication सक्षम है या नहीं। login फ़्लो निर्धारित करने के लिए frontend द्वारा उपयोग किया जाने वाला सार्वजनिक endpoint।
+      description: |-
+        जाँचें कि इस instance पर authentication सक्षम है या नहीं। login फ़्लो निर्धारित करने के लिए frontend द्वारा उपयोग किया जाने वाला सार्वजनिक endpoint।
+
+        `authEnabled` और `ssoEnforced` हमेशा मौजूद रहते हैं। OIDC कुंजियाँ (`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`) केवल तब दिखती हैं जब OIDC सक्षम हो, और जब कोई provider नाम सेट न हो तो `oidcProviderName` null होता है। SAML कुंजियाँ (`samlEnabled`, `samlProviderName`, `samlLoginUrl`) केवल तब दिखती हैं जब SAML सक्षम और लाइसेंस प्राप्त हो। `defaultCredentialsActive` केवल तब दिखता है जब authentication सक्षम हो। `ssoEnforced` तब तक false रहता है जब तक instance SSO प्रवर्तन के लिए लाइसेंस प्राप्त न हो।
       security: []
       responses:
         '200':
@@ -8816,11 +8819,33 @@ paths:
             application/json:
               schema:
                 type: object
+                required:
+                  - authEnabled
+                  - ssoEnforced
                 properties:
                   authEnabled:
                     type: boolean
+                  oidcEnabled:
+                    type: boolean
+                  oidcProviderName:
+                    type:
+                      - string
+                      - 'null'
+                  oidcLoginUrl:
+                    type: string
+                  samlEnabled:
+                    type: boolean
+                  samlProviderName:
+                    type: string
+                  samlLoginUrl:
+                    type: string
+                  ssoEnforced:
+                    type: boolean
+                  defaultCredentialsActive:
+                    type: boolean
               example:
                 authEnabled: true
+                ssoEnforced: false
   /api/v1/jobs/{jobId}:
     get:
       operationId: getJobStatus
@@ -30191,9 +30216,9 @@ x-i18n:
       provenance: machine
       outputHash: 1d78acd4739b
     paths./api/v1/config/auth.get.description:
-      sourceHash: 404909083a24
+      sourceHash: 3e372f99b08b
       provenance: machine
-      outputHash: de8bf378259a
+      outputHash: 83f2be6342c6
     paths./api/v1/jobs/{jobId}.get.summary:
       sourceHash: ea2c3f05a19a
       provenance: machine

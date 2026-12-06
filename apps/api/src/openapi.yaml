@@ -8677,7 +8677,10 @@ paths:
       operationId: getAuthConfig
       tags: [System]
       summary: Auth configuration
-      description: Check whether authentication is enabled on this instance. Public endpoint used by the frontend to determine login flow.
+      description: |
+        Check whether authentication is enabled on this instance and which sign-in methods the login page should offer. Public endpoint used by the frontend to determine the login flow.
+
+        `authEnabled` and `ssoEnforced` are always present. The OIDC keys (`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`) appear only when OIDC is enabled, and `oidcProviderName` is null when no provider name is set. The SAML keys (`samlEnabled`, `samlProviderName`, `samlLoginUrl`) appear only when SAML is enabled and licensed. `defaultCredentialsActive` appears only when authentication is enabled. `ssoEnforced` is false unless the instance is licensed for SSO enforcement.
       security: []
       responses:
         "200":
@@ -8686,11 +8689,33 @@ paths:
             application/json:
               schema:
                 type: object
+                required:
+                  - authEnabled
+                  - ssoEnforced
                 properties:
                   authEnabled:
                     type: boolean
+                  oidcEnabled:
+                    type: boolean
+                  oidcProviderName:
+                    type:
+                      - string
+                      - "null"
+                  oidcLoginUrl:
+                    type: string
+                  samlEnabled:
+                    type: boolean
+                  samlProviderName:
+                    type: string
+                  samlLoginUrl:
+                    type: string
+                  ssoEnforced:
+                    type: boolean
+                  defaultCredentialsActive:
+                    type: boolean
               example:
                 authEnabled: true
+                ssoEnforced: false
 
   /api/v1/jobs/{jobId}:
     get:

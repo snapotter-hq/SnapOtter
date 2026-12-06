@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 參考。工具端點、批次處理、管線、檔案庫、驗證、團隊與管理操作。"
-i18n_source_hash: d3ca404afb18
+i18n_source_hash: 96b08f8af906
 i18n_provenance: human
-i18n_output_hash: f703f6fae07d
+i18n_output_hash: 7c25c1fa6964
 i18n_hash_version: 2
 ---
 
@@ -88,7 +88,7 @@ Key 以 `si_` 為前綴並以 scrypt 雜湊儲存，原始 key 只會顯示一�
 | `PUT` | `/api/auth/users/:id` | Admin（`users:manage`；目標權限） | 更新使用者角色或團隊 |
 | `POST` | `/api/auth/users/:id/reset-password` | Admin（`users:manage`；目標權限） | 重設使用者密碼 |
 | `DELETE` | `/api/auth/users/:id` | Admin（`users:manage`；目標權限） | 刪除使用者 |
-| `GET` | `/api/v1/config/auth` | Public | 檢查是否已啟用驗證（`{ authEnabled: bool }`） |
+| `GET` | `/api/v1/config/auth` | Public | 檢查是否已啟用驗證以及提供哪些 SSO 方式 |
 | `POST` | `/api/auth/mfa/enroll` | Auth | 啟動 TOTP MFA 註冊。需要企業版 `mfa` 功能 |
 | `POST` | `/api/auth/mfa/verify` | Auth | 以 TOTP 代碼確認 MFA 註冊 |
 | `POST` | `/api/auth/mfa/complete` | Public | 完成待處理的 MFA 登入挑戰 |
@@ -101,6 +101,8 @@ Key 以 `si_` 為前綴並以 scrypt 雜湊儲存，原始 key 只會顯示一�
 | `POST` | `/api/auth/saml/callback` | Public | SAML assertion consumer service |
 
 當使用者啟用 MFA 時，`POST /api/auth/login` 會回傳 `{"requiresMfa":true,"mfaToken":"..."}` 而非 session token。將該 `mfaToken` 加上 TOTP 或復原代碼送至 `/api/auth/mfa/complete`。
+
+`GET /api/v1/config/auth` 在每個執行個體上傳回 `authEnabled` 與 `ssoEnforced`。OIDC 僅在啟用 OIDC 時加入 `oidcEnabled`、`oidcProviderName`（未設定時為 null）與 `oidcLoginUrl`。SAML 僅在啟用 SAML 並取得授權時加入 `samlEnabled`、`samlProviderName` 與 `samlLoginUrl`。`defaultCredentialsActive` 僅在啟用驗證時存在。除非執行個體取得強制 SSO 的授權，否則 `ssoEnforced` 維持 false。
 
 ### 權限 {#permissions}
 

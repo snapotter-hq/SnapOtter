@@ -1,8 +1,8 @@
 ---
 description: "เอกสารอ้างอิง REST API ฉบับสมบูรณ์ เอนด์พอยต์ของเครื่องมือ การประมวลผลแบบแบตช์ ไปป์ไลน์ คลังไฟล์ การยืนยันตัวตน ทีม และการดำเนินงานของผู้ดูแลระบบ"
-i18n_source_hash: d3ca404afb18
+i18n_source_hash: 96b08f8af906
 i18n_provenance: human
-i18n_output_hash: eb88c06d89c8
+i18n_output_hash: f7ab2b8dcaba
 i18n_hash_version: 2
 ---
 
@@ -88,7 +88,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 | `PUT` | `/api/auth/users/:id` | ผู้ดูแลระบบ (`users:manage`; อำนาจเหนือเป้าหมาย) | อัปเดตบทบาทหรือทีมของผู้ใช้ |
 | `POST` | `/api/auth/users/:id/reset-password` | ผู้ดูแลระบบ (`users:manage`; อำนาจเหนือเป้าหมาย) | รีเซ็ตรหัสผ่านของผู้ใช้ |
 | `DELETE` | `/api/auth/users/:id` | ผู้ดูแลระบบ (`users:manage`; อำนาจเหนือเป้าหมาย) | ลบผู้ใช้ |
-| `GET` | `/api/v1/config/auth` | สาธารณะ | ตรวจสอบว่าเปิดใช้งานการยืนยันตัวตนอยู่หรือไม่ (`{ authEnabled: bool }`) |
+| `GET` | `/api/v1/config/auth` | สาธารณะ | ตรวจสอบว่าเปิดใช้งานการยืนยันตัวตนอยู่หรือไม่และมีวิธี SSO ใดบ้าง |
 | `POST` | `/api/auth/mfa/enroll` | ยืนยันตัวตน | เริ่มการลงทะเบียน TOTP MFA ต้องใช้ฟีเจอร์ `mfa` ระดับ enterprise |
 | `POST` | `/api/auth/mfa/verify` | ยืนยันตัวตน | ยืนยันการลงทะเบียน MFA ด้วยรหัส TOTP |
 | `POST` | `/api/auth/mfa/complete` | สาธารณะ | ทำ MFA login challenge ที่ค้างอยู่ให้เสร็จสมบูรณ์ |
@@ -101,6 +101,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 | `POST` | `/api/auth/saml/callback` | สาธารณะ | บริการ SAML assertion consumer |
 
 เมื่อเปิดใช้งาน MFA สำหรับผู้ใช้ `POST /api/auth/login` จะคืนค่า `{"requiresMfa":true,"mfaToken":"..."}` แทนโทเคนเซสชัน ส่ง `mfaToken` นั้นพร้อมรหัส TOTP หรือรหัสกู้คืนไปยัง `/api/auth/mfa/complete`
+
+`GET /api/v1/config/auth` ส่งคืน `authEnabled` และ `ssoEnforced` ในทุก instance OIDC จะเพิ่ม `oidcEnabled`, `oidcProviderName` (เป็น null เมื่อไม่ได้ตั้งค่า) และ `oidcLoginUrl` เฉพาะเมื่อเปิดใช้ OIDC SAML จะเพิ่ม `samlEnabled`, `samlProviderName` และ `samlLoginUrl` เฉพาะเมื่อเปิดใช้ SAML และได้รับสิทธิ์แล้ว `defaultCredentialsActive` จะมีเฉพาะเมื่อเปิดใช้การยืนยันตัวตน `ssoEnforced` ยังคงเป็น false เว้นแต่ instance จะได้รับสิทธิ์ให้บังคับใช้ SSO
 
 ### สิทธิ์ {#permissions}
 

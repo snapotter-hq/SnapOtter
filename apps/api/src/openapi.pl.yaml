@@ -8808,7 +8808,10 @@ paths:
       tags:
         - System
       summary: Konfiguracja uwierzytelniania
-      description: Sprawdź, czy uwierzytelnianie jest włączone w tej instancji. Endpoint publiczny używany przez frontend do określenia przepływu logowania.
+      description: |-
+        Sprawdź, czy uwierzytelnianie jest włączone w tej instancji. Endpoint publiczny używany przez frontend do określenia przepływu logowania.
+
+        `authEnabled` i `ssoEnforced` są zawsze obecne. Klucze OIDC (`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`) pojawiają się tylko po włączeniu OIDC, a `oidcProviderName` ma wartość null, gdy nie ustawiono nazwy dostawcy. Klucze SAML (`samlEnabled`, `samlProviderName`, `samlLoginUrl`) pojawiają się tylko wtedy, gdy SAML jest włączony i objęty licencją. `defaultCredentialsActive` pojawia się tylko po włączeniu uwierzytelniania. `ssoEnforced` ma wartość false, chyba że instancja ma licencję na wymuszanie SSO.
       security: []
       responses:
         '200':
@@ -8817,11 +8820,33 @@ paths:
             application/json:
               schema:
                 type: object
+                required:
+                  - authEnabled
+                  - ssoEnforced
                 properties:
                   authEnabled:
                     type: boolean
+                  oidcEnabled:
+                    type: boolean
+                  oidcProviderName:
+                    type:
+                      - string
+                      - 'null'
+                  oidcLoginUrl:
+                    type: string
+                  samlEnabled:
+                    type: boolean
+                  samlProviderName:
+                    type: string
+                  samlLoginUrl:
+                    type: string
+                  ssoEnforced:
+                    type: boolean
+                  defaultCredentialsActive:
+                    type: boolean
               example:
                 authEnabled: true
+                ssoEnforced: false
   /api/v1/jobs/{jobId}:
     get:
       operationId: getJobStatus
@@ -30195,9 +30220,9 @@ x-i18n:
       provenance: machine
       outputHash: 73c10b840630
     paths./api/v1/config/auth.get.description:
-      sourceHash: 404909083a24
+      sourceHash: 3e372f99b08b
       provenance: machine
-      outputHash: 94f9275a4dfc
+      outputHash: 9b86e5cb4049
     paths./api/v1/jobs/{jobId}.get.summary:
       sourceHash: ea2c3f05a19a
       provenance: machine

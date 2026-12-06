@@ -8808,7 +8808,10 @@ paths:
       tags:
         - System
       summary: Kimlik doğrulama yapılandırması
-      description: Bu örnekte kimlik doğrulamanın etkin olup olmadığını kontrol edin. Ön uç tarafından oturum akışını belirlemek için kullanılan genel uç nokta.
+      description: |-
+        Bu örnekte kimlik doğrulamanın etkin olup olmadığını kontrol edin. Ön uç tarafından oturum akışını belirlemek için kullanılan genel uç nokta.
+
+        `authEnabled` ve `ssoEnforced` her zaman bulunur. OIDC anahtarları (`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`) yalnızca OIDC etkinleştirildiğinde görünür ve sağlayıcı adı ayarlanmadığında `oidcProviderName` null olur. SAML anahtarları (`samlEnabled`, `samlProviderName`, `samlLoginUrl`) yalnızca SAML etkinleştirildiğinde ve lisanslandığında görünür. `defaultCredentialsActive` yalnızca kimlik doğrulama etkinleştirildiğinde görünür. Örnek SSO zorlaması için lisanslı değilse `ssoEnforced` false olur.
       security: []
       responses:
         '200':
@@ -8817,11 +8820,33 @@ paths:
             application/json:
               schema:
                 type: object
+                required:
+                  - authEnabled
+                  - ssoEnforced
                 properties:
                   authEnabled:
                     type: boolean
+                  oidcEnabled:
+                    type: boolean
+                  oidcProviderName:
+                    type:
+                      - string
+                      - 'null'
+                  oidcLoginUrl:
+                    type: string
+                  samlEnabled:
+                    type: boolean
+                  samlProviderName:
+                    type: string
+                  samlLoginUrl:
+                    type: string
+                  ssoEnforced:
+                    type: boolean
+                  defaultCredentialsActive:
+                    type: boolean
               example:
                 authEnabled: true
+                ssoEnforced: false
   /api/v1/jobs/{jobId}:
     get:
       operationId: getJobStatus
@@ -30194,9 +30219,9 @@ x-i18n:
       provenance: machine
       outputHash: 7704ed0cc6fc
     paths./api/v1/config/auth.get.description:
-      sourceHash: 404909083a24
+      sourceHash: 3e372f99b08b
       provenance: machine
-      outputHash: d51cfb50ae2e
+      outputHash: 61a987b67291
     paths./api/v1/jobs/{jobId}.get.summary:
       sourceHash: ea2c3f05a19a
       provenance: machine

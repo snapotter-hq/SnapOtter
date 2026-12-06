@@ -1,8 +1,8 @@
 ---
 description: "Referensi REST API lengkap. Endpoint tool, pemrosesan batch, pipeline, pustaka file, autentikasi, tim, dan operasi admin."
-i18n_source_hash: d3ca404afb18
+i18n_source_hash: 96b08f8af906
 i18n_provenance: human
-i18n_output_hash: f93d8c3609ce
+i18n_output_hash: 442192271636
 i18n_hash_version: 2
 ---
 
@@ -88,7 +88,7 @@ Kunci diberi awalan `si_` dan disimpan sebagai hash scrypt - kunci mentah ditamp
 | `PUT` | `/api/auth/users/:id` | Admin (`users:manage`; otoritas target) | Perbarui peran atau tim pengguna |
 | `POST` | `/api/auth/users/:id/reset-password` | Admin (`users:manage`; otoritas target) | Atur ulang kata sandi pengguna |
 | `DELETE` | `/api/auth/users/:id` | Admin (`users:manage`; otoritas target) | Hapus pengguna |
-| `GET` | `/api/v1/config/auth` | Publik | Periksa apakah autentikasi diaktifkan (`{ authEnabled: bool }`) |
+| `GET` | `/api/v1/config/auth` | Publik | Periksa apakah autentikasi diaktifkan dan metode SSO mana yang tersedia |
 | `POST` | `/api/auth/mfa/enroll` | Auth | Mulai pendaftaran TOTP MFA. Memerlukan fitur enterprise `mfa` |
 | `POST` | `/api/auth/mfa/verify` | Auth | Konfirmasi pendaftaran MFA dengan kode TOTP |
 | `POST` | `/api/auth/mfa/complete` | Publik | Selesaikan tantangan login MFA yang tertunda |
@@ -101,6 +101,8 @@ Kunci diberi awalan `si_` dan disimpan sebagai hash scrypt - kunci mentah ditamp
 | `POST` | `/api/auth/saml/callback` | Publik | Layanan konsumen asersi SAML |
 
 Ketika MFA diaktifkan untuk seorang pengguna, `POST /api/auth/login` mengembalikan `{"requiresMfa":true,"mfaToken":"..."}` alih-alih token sesi. Kirim `mfaToken` tersebut ditambah kode TOTP atau kode pemulihan ke `/api/auth/mfa/complete`.
+
+`GET /api/v1/config/auth` mengembalikan `authEnabled` dan `ssoEnforced` pada setiap instance. OIDC menambahkan `oidcEnabled`, `oidcProviderName` (null bila belum ditetapkan) dan `oidcLoginUrl` hanya saat OIDC diaktifkan. SAML menambahkan `samlEnabled`, `samlProviderName` dan `samlLoginUrl` hanya saat SAML diaktifkan dan berlisensi. `defaultCredentialsActive` hanya ada saat autentikasi diaktifkan. `ssoEnforced` tetap false kecuali instance berlisensi untuk penegakan SSO.
 
 ### Izin {#permissions}
 

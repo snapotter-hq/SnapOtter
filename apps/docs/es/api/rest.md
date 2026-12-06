@@ -1,8 +1,8 @@
 ---
 description: "Referencia completa de la API REST. Endpoints de herramientas, procesamiento por lotes, pipelines, biblioteca de archivos, autenticación, equipos y operaciones de administración."
-i18n_source_hash: d3ca404afb18
+i18n_source_hash: 96b08f8af906
 i18n_provenance: human
-i18n_output_hash: 0c030eec448b
+i18n_output_hash: 3428840e9a6d
 i18n_hash_version: 2
 ---
 
@@ -88,7 +88,7 @@ Las claves llevan el prefijo `si_` y se almacenan como hashes scrypt; la clave e
 | `PUT` | `/api/auth/users/:id` | Admin (`users:manage`; autoridad sobre el objetivo) | Actualizar el rol o el equipo de un usuario |
 | `POST` | `/api/auth/users/:id/reset-password` | Admin (`users:manage`; autoridad sobre el objetivo) | Restablecer la contraseña de un usuario |
 | `DELETE` | `/api/auth/users/:id` | Admin (`users:manage`; autoridad sobre el objetivo) | Eliminar un usuario |
-| `GET` | `/api/v1/config/auth` | Público | Comprobar si la autenticación está habilitada (`{ authEnabled: bool }`) |
+| `GET` | `/api/v1/config/auth` | Público | Comprobar si la autenticación está habilitada y qué métodos SSO se ofrecen |
 | `POST` | `/api/auth/mfa/enroll` | Auth | Iniciar la inscripción de MFA con TOTP. Requiere la función enterprise `mfa` |
 | `POST` | `/api/auth/mfa/verify` | Auth | Confirmar la inscripción de MFA con un código TOTP |
 | `POST` | `/api/auth/mfa/complete` | Público | Completar un desafío de inicio de sesión de MFA pendiente |
@@ -101,6 +101,8 @@ Las claves llevan el prefijo `si_` y se almacenan como hashes scrypt; la clave e
 | `POST` | `/api/auth/saml/callback` | Público | Servicio consumidor de aserciones SAML |
 
 Cuando MFA está habilitado para un usuario, `POST /api/auth/login` devuelve `{"requiresMfa":true,"mfaToken":"..."}` en lugar de un token de sesión. Envía ese `mfaToken` junto con un código TOTP o de recuperación a `/api/auth/mfa/complete`.
+
+`GET /api/v1/config/auth` devuelve `authEnabled` y `ssoEnforced` en todas las instancias. OIDC añade `oidcEnabled`, `oidcProviderName` (null si no se define) y `oidcLoginUrl` solo cuando OIDC está habilitado. SAML añade `samlEnabled`, `samlProviderName` y `samlLoginUrl` solo cuando SAML está habilitado y tiene licencia. `defaultCredentialsActive` solo está presente cuando la autenticación está habilitada. `ssoEnforced` permanece en false salvo que la instancia tenga licencia para la aplicación de SSO.
 
 ### Permisos {#permissions}
 

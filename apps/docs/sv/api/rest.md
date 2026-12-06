@@ -1,8 +1,8 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
-i18n_source_hash: d3ca404afb18
+i18n_source_hash: 96b08f8af906
 i18n_provenance: human
-i18n_output_hash: d32159519081
+i18n_output_hash: 789f15234293
 i18n_hash_version: 2
 ---
 
@@ -88,7 +88,7 @@ Nycklar har prefixet `si_` och lagras som scrypt-hashar - den råa nyckeln visas
 | `PUT` | `/api/auth/users/:id` | Admin (`users:manage`; målbehörighet) | Uppdatera användarroll eller team |
 | `POST` | `/api/auth/users/:id/reset-password` | Admin (`users:manage`; målbehörighet) | Återställ användarens lösenord |
 | `DELETE` | `/api/auth/users/:id` | Admin (`users:manage`; målbehörighet) | Ta bort en användare |
-| `GET` | `/api/v1/config/auth` | Publik | Kontrollera om autentisering är aktiverad (`{ authEnabled: bool }`) |
+| `GET` | `/api/v1/config/auth` | Publik | Kontrollera om autentisering är aktiverad och vilka SSO-metoder som erbjuds |
 | `POST` | `/api/auth/mfa/enroll` | Auth | Starta TOTP MFA-registrering. Kräver enterprise-funktionen `mfa` |
 | `POST` | `/api/auth/mfa/verify` | Auth | Bekräfta MFA-registrering med en TOTP-kod |
 | `POST` | `/api/auth/mfa/complete` | Publik | Slutför en väntande MFA-inloggningsutmaning |
@@ -101,6 +101,8 @@ Nycklar har prefixet `si_` och lagras som scrypt-hashar - den råa nyckeln visas
 | `POST` | `/api/auth/saml/callback` | Publik | SAML assertion consumer service |
 
 När MFA är aktiverat för en användare returnerar `POST /api/auth/login` `{"requiresMfa":true,"mfaToken":"..."}` istället för en sessionstoken. Skicka den `mfaToken` plus en TOTP- eller återställningskod till `/api/auth/mfa/complete`.
+
+`GET /api/v1/config/auth` returnerar `authEnabled` och `ssoEnforced` på varje instans. OIDC lägger till `oidcEnabled`, `oidcProviderName` (null när det inte är angett) och `oidcLoginUrl` endast när OIDC är aktiverat. SAML lägger till `samlEnabled`, `samlProviderName` och `samlLoginUrl` endast när SAML är aktiverat och licensierat. `defaultCredentialsActive` finns endast när autentisering är aktiverad. `ssoEnforced` förblir false om instansen inte är licensierad för att framtvinga SSO.
 
 ### Behörigheter {#permissions}
 
