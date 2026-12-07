@@ -22,6 +22,7 @@ import { UsageSurveyOverlay } from "./components/onboarding/usage-survey-overlay
 import { I18nProvider } from "./contexts/i18n-context";
 import { useAuth } from "./hooks/use-auth";
 import { useMobile } from "./hooks/use-mobile";
+import { fetchRecentTools } from "./hooks/use-recent-tools";
 import { applyInstanceAnalytics } from "./lib/analytics";
 import { AUTH_GUARD_UNGATED_PATHS } from "./lib/auth-routes";
 import { reportRenderError } from "./lib/report-render-error";
@@ -96,6 +97,15 @@ class ErrorBoundary extends Component<
 function AuthGuard({ children }: { children: React.ReactNode }) {
   const { loading, authEnabled, isAuthenticated, mustChangePassword } = useAuth();
   const location = useLocation();
+
+  // Recent tools follow the account like pins (#5454). Start the sync as soon
+  // as the auth mode is known on any route, so a direct tool link records
+  // recents too; with auth off it is a no-op and the list stays local.
+  useEffect(() => {
+    if (loading) return;
+    if (authEnabled && !isAuthenticated) return;
+    void fetchRecentTools(authEnabled);
+  }, [authEnabled, isAuthenticated, loading]);
 
   // When auth is disabled, redirect away from login/change-password to prevent escalation
   if (
