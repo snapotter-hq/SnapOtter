@@ -12,7 +12,7 @@
 //
 // Usage: node scripts/api-examples/generate.mjs [--check]
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import yaml from "js-yaml";
@@ -273,4 +273,8 @@ function main() {
   console.log(JSON.stringify({ added, unfilled }, null, 2));
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) main();
+if (
+  process.argv[1] &&
+  realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))
+)
+  main();

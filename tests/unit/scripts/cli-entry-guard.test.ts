@@ -16,6 +16,7 @@ type EntryCase = {
   script: string;
   args: string[];
   command?: string;
+  env?: NodeJS.ProcessEnv;
   status: number;
   stream: "stdout" | "stderr";
   contains: string;
@@ -80,6 +81,98 @@ const cases: EntryCase[] = [
     stream: "stderr",
     contains: 'Unknown --surface "bogus"',
   },
+  {
+    script: "scripts/check-audited-lock-markers.mjs",
+    args: [],
+    status: 2,
+    stream: "stderr",
+    contains: "Usage: node scripts/check-audited-lock-markers.mjs",
+  },
+  {
+    script: "scripts/api-examples/generate.mjs",
+    args: ["--check"],
+    status: 0,
+    stream: "stdout",
+    contains: '"unfilled"',
+  },
+  {
+    // Imports the shared TypeScript i18n sources, so it runs under tsx.
+    script: "scripts/i18n/check-release-changelog.mjs",
+    args: [],
+    command: tsx,
+    status: 0,
+    stream: "stdout",
+    contains: "Release changelog translations are in sync.",
+  },
+  {
+    script: "scripts/update-readme-sponsors.mjs",
+    args: [],
+    env: { SPONSORS_TOKEN: "" },
+    status: 1,
+    stream: "stderr",
+    contains: "SPONSORS_TOKEN is required",
+  },
+  {
+    script: "scripts/rembg-test-pins.mjs",
+    args: [],
+    status: 2,
+    stream: "stderr",
+    contains: "usage: node scripts/rembg-test-pins.mjs",
+  },
+  {
+    // Imports the shared TypeScript tool catalog, so it runs under tsx.
+    script: "apps/landing/scripts/generate-redirects.mjs",
+    args: [],
+    command: tsx,
+    status: 0,
+    stream: "stdout",
+    contains: "redirect lines",
+  },
+  {
+    // The recovery scripts import the API's TypeScript sources, so they run under tsx.
+    script: "apps/api/src/scripts/mfa-recover.ts",
+    args: ["--help"],
+    command: tsx,
+    status: 0,
+    stream: "stdout",
+    contains: "offline account and MFA recovery",
+  },
+  {
+    script: "apps/api/src/scripts/admin-recovery.ts",
+    args: ["--help"],
+    command: tsx,
+    status: 0,
+    stream: "stdout",
+    contains: "offline account and MFA recovery",
+  },
+  {
+    script: "tests/playwright-docs-preview.mjs",
+    args: ["--host"],
+    status: 1,
+    stream: "stderr",
+    contains: "Docs preview --host requires a value",
+  },
+  {
+    script: "tests/playwright-api-lifecycle.mjs",
+    args: [],
+    status: 1,
+    stream: "stderr",
+    contains: "Usage: node tests/playwright-api-lifecycle.mjs",
+  },
+  {
+    script: "tests/benchmark/lib/job-aware.mjs",
+    args: ["--bogus"],
+    status: 1,
+    stream: "stderr",
+    contains: "invalid argument --bogus",
+  },
+  {
+    script: "tests/benchmark/perf-suite.mjs",
+    args: [],
+    status: 2,
+    stream: "stderr",
+    contains: "unknown command (none)",
+  },
 ];
 
 let fixtureRoot: string;
@@ -104,12 +197,13 @@ describe("script entry guards", () => {
         {
           cwd: linkedRoot,
           encoding: "utf8",
+          env: { ...process.env, ...entry.env },
         },
       );
 
       expect(result.error).toBeUndefined();
       expect(result.status).toBe(entry.status);
       expect(result[entry.stream]).toContain(entry.contains);
-    });
+    }, 30_000);
   }
 });
