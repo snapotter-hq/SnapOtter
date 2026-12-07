@@ -4537,6 +4537,7 @@ export const uk: TranslationKeys = {
     nextImage: "Наступний файл",
     imageCounter: "{current} / {total}",
     settingsLabel: "Налаштування",
+    docsLink: "Документація",
     downloadAllZip: "Завантажити все (ZIP)",
     hideSettings: "Сховати налаштування",
     imageArea: "Область попереднього перегляду",

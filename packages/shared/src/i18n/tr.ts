@@ -4537,6 +4537,7 @@ export const tr: TranslationKeys = {
     nextImage: "Sonraki dosya",
     imageCounter: "{current} / {total}",
     settingsLabel: "Ayarlar",
+    docsLink: "Belgeler",
     downloadAllZip: "Tümünü İndir (ZIP)",
     hideSettings: "Ayarları Gizle",
     imageArea: "Önizleme alanı",

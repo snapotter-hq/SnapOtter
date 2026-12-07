@@ -4528,6 +4528,7 @@ export const sv: TranslationKeys = {
     nextImage: "Nästa fil",
     imageCounter: "{current} / {total}",
     settingsLabel: "Inställningar",
+    docsLink: "Docs",
     downloadAllZip: "Ladda ner alla (ZIP)",
     hideSettings: "Dölj inställningar",
     imageArea: "Förhandsvisningsområde",

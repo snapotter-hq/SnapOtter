@@ -4524,6 +4524,7 @@ export const vi: TranslationKeys = {
     nextImage: "Tệp tiếp theo",
     imageCounter: "{current} / {total}",
     settingsLabel: "Cài đặt",
+    docsLink: "Tài liệu",
     downloadAllZip: "Tải tất cả (ZIP)",
     hideSettings: "Ẩn cài đặt",
     imageArea: "Vùng xem trước",

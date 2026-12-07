@@ -4459,6 +4459,7 @@ export const ko: TranslationKeys = {
     nextImage: "다음 이미지",
     imageCounter: "{current} / {total}",
     settingsLabel: "설정",
+    docsLink: "문서",
     downloadAllZip: "전체 다운로드 (ZIP)",
     hideSettings: "설정 숨기기",
     imageArea: "이미지 영역",

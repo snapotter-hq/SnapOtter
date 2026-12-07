@@ -4533,6 +4533,7 @@ export const id: TranslationKeys = {
     nextImage: "Gambar berikutnya",
     imageCounter: "{current} / {total}",
     settingsLabel: "Pengaturan",
+    docsLink: "Dokumen",
     downloadAllZip: "Unduh Semua (ZIP)",
     hideSettings: "Sembunyikan Pengaturan",
     imageArea: "Area gambar",
