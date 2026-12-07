@@ -4539,6 +4539,7 @@ export const ru: TranslationKeys = {
     nextImage: "Следующий файл",
     imageCounter: "{current} / {total}",
     settingsLabel: "Настройки",
+    docsLink: "Документация",
     downloadAllZip: "Скачать всё (ZIP)",
     hideSettings: "Скрыть настройки",
     imageArea: "Область предпросмотра",

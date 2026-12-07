@@ -4482,6 +4482,7 @@ export const ja: TranslationKeys = {
     nextImage: "次の画像",
     imageCounter: "{current} / {total}",
     settingsLabel: "設定",
+    docsLink: "ドキュメント",
     downloadAllZip: "一括ダウンロード（ZIP）",
     hideSettings: "設定を隠す",
     imageArea: "画像エリア",

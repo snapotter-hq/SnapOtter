@@ -4550,6 +4550,7 @@ export const nl: TranslationKeys = {
     nextImage: "Volgende afbeelding",
     imageCounter: "{current} / {total}",
     settingsLabel: "Instellingen",
+    docsLink: "Docs",
     downloadAllZip: "Alles downloaden (ZIP)",
     hideSettings: "Instellingen verbergen",
     imageArea: "Afbeeldingsgebied",

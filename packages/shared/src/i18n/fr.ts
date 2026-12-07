@@ -4553,6 +4553,7 @@ export const fr: TranslationKeys = {
     nextImage: "Fichier suivant",
     imageCounter: "{current} / {total}",
     settingsLabel: "Paramètres",
+    docsLink: "Docs",
     downloadAllZip: "Tout télécharger (ZIP)",
     hideSettings: "Masquer les paramètres",
     imageArea: "Zone d'aperçu",

@@ -4537,6 +4537,7 @@ export const ptBR: TranslationKeys = {
     nextImage: "Próximo arquivo",
     imageCounter: "{current} / {total}",
     settingsLabel: "Configurações",
+    docsLink: "Docs",
     downloadAllZip: "Baixar tudo (ZIP)",
     hideSettings: "Ocultar configurações",
     imageArea: "Área de visualização",

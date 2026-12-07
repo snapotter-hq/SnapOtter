@@ -4198,6 +4198,7 @@ export const zhTW: TranslationKeys = {
     nextImage: "下一個檔案",
     imageCounter: "{current} / {total}",
     settingsLabel: "設定",
+    docsLink: "說明",
     downloadAllZip: "全部下載（ZIP）",
     hideSettings: "隱藏設定",
     imageArea: "預覽區域",

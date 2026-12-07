@@ -31,6 +31,7 @@ export * from "./search/relevance.js";
 export * from "./section.js";
 export * from "./subprocess-limit.js";
 export * from "./target-size.js";
+export * from "./tool-docs.js";
 export * from "./tool-errors.js";
 export * from "./trim-window.js";
 export * from "./types.js";

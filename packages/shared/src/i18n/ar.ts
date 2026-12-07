@@ -4499,6 +4499,7 @@ export const ar: TranslationKeys = {
     nextImage: "الملف التالي",
     imageCounter: "{current} / {total}",
     settingsLabel: "الإعدادات",
+    docsLink: "التوثيق",
     downloadAllZip: "تحميل الكل (ZIP)",
     hideSettings: "إخفاء الإعدادات",
     imageArea: "منطقة المعاينة",

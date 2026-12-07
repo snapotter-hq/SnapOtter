@@ -4197,6 +4197,7 @@ export const zhCN: TranslationKeys = {
     nextImage: "下一个文件",
     imageCounter: "{current} / {total}",
     settingsLabel: "设置",
+    docsLink: "文档",
     downloadAllZip: "全部下载（ZIP）",
     hideSettings: "隐藏设置",
     imageArea: "预览区域",

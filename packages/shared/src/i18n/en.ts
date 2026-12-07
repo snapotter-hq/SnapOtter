@@ -4465,6 +4465,7 @@ export const en = {
     nextImage: "Next file",
     imageCounter: "{current} / {total}",
     settingsLabel: "Settings",
+    docsLink: "Docs",
     downloadAllZip: "Download All (ZIP)",
     hideSettings: "Hide Settings",
     imageArea: "Preview area",

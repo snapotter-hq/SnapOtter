@@ -6,6 +6,7 @@ import {
   PYTHON_SIDECAR_TOOLS,
   SECTIONS,
   TOOLS,
+  toolDocsUrl,
   toolSection,
 } from "@snapotter/shared";
 import {
@@ -16,6 +17,7 @@ import {
   ChevronUp,
   Circle,
   Download,
+  ExternalLink,
   FileImage,
   Loader2,
   MessageSquare,
@@ -377,6 +379,24 @@ function ToolPageUnmountReset({
   );
 }
 
+/**
+ * Opens the tool's English docs page in a new tab. Renders nothing when the
+ * tool has no page, because toolDocsUrl returns null for those.
+ */
+function ToolDocsLink({ url, label }: { url: string; label: string }) {
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-border px-2 py-1.5 text-xs text-muted-foreground hover:bg-muted"
+    >
+      {label}
+      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+    </a>
+  );
+}
+
 export function ToolPage() {
   const { toolId } = useParams<{ toolId: string }>();
   const location = useLocation();
@@ -409,6 +429,7 @@ function ToolPageContent({
     [section, toolId],
   );
   const registryEntry = useMemo(() => (tool ? getToolRegistryEntry(tool.id) : undefined), [tool]);
+  const docsUrl = useMemo(() => (tool ? toolDocsUrl(tool) : null), [tool]);
   const isAiTool = toolId ? (PYTHON_SIDECAR_TOOLS as readonly string[]).includes(toolId) : false;
   const featuresLoaded = useFeaturesStore((s) => s.loaded);
   const featureBundles = useFeaturesStore((s) => s.bundles);
@@ -1795,6 +1816,7 @@ function ToolPageContent({
             <h1 className="font-semibold text-lg text-foreground flex-1">
               {getToolName(t, tool.id, tool.name)}
             </h1>
+            {docsUrl && <ToolDocsLink url={docsUrl} label={t.toolPage.docsLink} />}
             <button
               type="button"
               onClick={() => setMobileSettingsOpen(!mobileSettingsOpen)}
@@ -1936,6 +1958,7 @@ function ToolPageContent({
               <h1 className="font-semibold text-lg text-foreground">
                 {getToolName(t, tool.id, tool.name)}
               </h1>
+              {docsUrl && <ToolDocsLink url={docsUrl} label={t.toolPage.docsLink} />}
             </div>
 
             {renderSettingsContent()}

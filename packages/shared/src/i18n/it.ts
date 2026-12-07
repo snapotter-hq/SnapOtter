@@ -4542,6 +4542,7 @@ export const it: TranslationKeys = {
     nextImage: "Immagine successiva",
     imageCounter: "{current} / {total}",
     settingsLabel: "Impostazioni",
+    docsLink: "Docs",
     downloadAllZip: "Scarica tutto (ZIP)",
     hideSettings: "Nascondi impostazioni",
     imageArea: "Area immagine",

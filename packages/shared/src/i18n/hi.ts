@@ -4277,6 +4277,7 @@ export const hi: TranslationKeys = {
     nextImage: "अगली फ़ाइल",
     imageCounter: "{current} / {total}",
     settingsLabel: "सेटिंग्स",
+    docsLink: "दस्तावेज़",
     downloadAllZip: "सभी डाउनलोड करें (ZIP)",
     hideSettings: "सेटिंग्स छुपाएं",
     imageArea: "पूर्वावलोकन क्षेत्र",

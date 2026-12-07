@@ -4467,6 +4467,7 @@ export const th: TranslationKeys = {
     nextImage: "ไฟล์ถัดไป",
     imageCounter: "{current} / {total}",
     settingsLabel: "ตั้งค่า",
+    docsLink: "เอกสาร",
     downloadAllZip: "ดาวน์โหลดทั้งหมด (ZIP)",
     hideSettings: "ซ่อนการตั้งค่า",
     imageArea: "พื้นที่แสดงตัวอย่าง",
