@@ -5,6 +5,7 @@
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { imageXObjects } from "../../../helpers/pdf-image-xobjects.js";
 import { hasWeasyprint } from "../../../helpers/python-gate.js";
 import { startRequestRecorder } from "../../../helpers/request-recorder.js";
 import { waitForDownloadedJobArtifact } from "../../settle-job.js";
@@ -102,12 +103,13 @@ describe.skipIf(!hasWeasyprint)("html-to-pdf (requires weasyprint)", () => {
       convertToPdf("upper.html", upperPage),
     ]);
     // The worker's Producer scrub rewrites WeasyPrint's output with PyMuPDF
-    // when it's installed, and MuPDF writes "/Subtype/Image" where pydyf
-    // writes "/Subtype /Image", so the space has to be optional (#4737).
-    const imageObjRe = /<<[^\n]*\/Subtype\s*\/Image[\s\S]*?\nendobj/g;
-    const lowerImages = lowerPdf.buffer.toString("latin1").match(imageObjRe);
-    const upperImages = upperPdf.buffer.toString("latin1").match(imageObjRe);
-    expect(lowerImages).not.toBeNull();
+    // when it's installed, and the two serializers lay the image dictionaries
+    // out differently (#4737). Read the XObjects from the object structure
+    // instead of matching raw bytes, which also covers dictionaries that span
+    // lines (#4207).
+    const lowerImages = imageXObjects(lowerPdf.buffer);
+    const upperImages = imageXObjects(upperPdf.buffer);
+    expect(lowerImages.length).toBeGreaterThan(0);
     expect(upperImages).toEqual(lowerImages);
   }, 90_000);
 });
