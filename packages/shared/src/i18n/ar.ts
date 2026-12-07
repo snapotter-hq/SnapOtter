@@ -5927,6 +5927,8 @@ export const ar: TranslationKeys = {
     addUrlButton: "إضافة",
     importMultipleUrls: "استيراد روابط متعددة...",
     filesSelected: "تم اختيار {count} ملف",
+    maxFileSize: "حتى {limit} لكل ملف",
+    fileTooLarge: "{file} أكبر من حد الرفع البالغ {limit}.",
     dropToAdd: "أفلت لإضافة ملفات",
     dropToReplace: "أفلت لاستبدال الملف",
     ignoredWhileRunning: "هناك عملية قيد التشغيل. انتظر حتى تنتهي قبل إضافة الملفات.",
@@ -6153,6 +6155,8 @@ export const ar: TranslationKeys = {
     connectionError: "خطأ في الاتصال",
     fileTooLarge:
       "هذا الملف أكبر من الحد المسموح لرفعه. جرّب ملفاً أصغر أو اطلب من مسؤول الخادم رفع حد الحجم.",
+    fileTooLargeWithLimit:
+      "هذا الملف أكبر من حد الرفع البالغ {limit}. جرّب ملفاً أصغر أو اطلب من مسؤول الخادم رفع حد الرفع.",
     featureNotInstalledForTool:
       'تتطلب أداة {tool} ميزة "{feature}". فعّلها من الإعدادات ← ميزات AI.',
     featureNotInstalled: 'ميزة "{feature}" غير مثبتة. فعّلها من الإعدادات ← ميزات AI.',

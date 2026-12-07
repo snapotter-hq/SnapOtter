@@ -7653,6 +7653,33 @@ paths:
                     example: en
               example:
                 defaultLocale: en
+  /api/v1/config/limits:
+    get:
+      operationId: getUploadLimits
+      tags:
+        - System
+      summary: 取得上傳上限
+      description: |
+        此執行個體的每檔案上傳上限，會在嘗試上傳前顯示。
+        當操作者設定 `MAX_UPLOAD_SIZE_MB=0`
+        （不限）時，`maxUploadSizeMb` 為 0。公開端點；此值不具敏感性。
+      security: []
+      responses:
+        '200':
+          description: 上傳上限
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - maxUploadSizeMb
+                properties:
+                  maxUploadSizeMb:
+                    type: number
+                    description: 每檔案上傳上限（MB）。0 表示不限。
+                    example: 100
+              example:
+                maxUploadSizeMb: 100
   /api/auth/login:
     post:
       operationId: login
@@ -30000,6 +30027,14 @@ x-i18n:
       sourceHash: b9967e400d09
       provenance: machine
       outputHash: d339e9a61641
+    paths./api/v1/config/limits.get.summary:
+      sourceHash: 84a0c317b2b9
+      provenance: machine
+      outputHash: f7bfc189192b
+    paths./api/v1/config/limits.get.description:
+      sourceHash: 8818cefe665e
+      provenance: machine
+      outputHash: 8551b69dfef2
     paths./api/auth/login.post.summary:
       sourceHash: c189840cf7e2
       provenance: machine
@@ -35432,6 +35467,14 @@ x-i18n:
       sourceHash: 52ca01c61e4b
       provenance: machine
       outputHash: 81dde14dc9b0
+    ptr:/paths/~1api~1v1~1config~1limits/get/responses/200/description:
+      sourceHash: 420f44225f5e
+      provenance: machine
+      outputHash: 28f9f58f95b9
+    ptr:/paths/~1api~1v1~1config~1limits/get/responses/200/content/application~1json/schema/properties/maxUploadSizeMb/description:
+      sourceHash: beae5d25dfd8
+      provenance: machine
+      outputHash: e9912fdc1564
     ptr:/paths/~1api~1auth~1login/post/responses/200/description:
       sourceHash: 8864989e62fd
       provenance: machine

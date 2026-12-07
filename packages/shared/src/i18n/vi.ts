@@ -5964,6 +5964,8 @@ export const vi: TranslationKeys = {
     addUrlButton: "Thêm",
     importMultipleUrls: "Nhập nhiều URL...",
     filesSelected: "Đã chọn {count} tệp",
+    maxFileSize: "Tối đa {limit} mỗi tệp",
+    fileTooLarge: "{file} lớn hơn giới hạn tải lên {limit}.",
     dropToAdd: "Thả để thêm tệp",
     dropToReplace: "Thả để thay thế tệp",
     ignoredWhileRunning: "Đang xử lý. Hãy đợi hoàn tất trước khi thêm tệp.",
@@ -6196,6 +6198,8 @@ export const vi: TranslationKeys = {
     connectionError: "Lỗi kết nối",
     fileTooLarge:
       "Tệp này quá lớn để tải lên. Hãy thử tệp nhỏ hơn hoặc nhờ quản trị viên máy chủ tăng giới hạn tải lên.",
+    fileTooLargeWithLimit:
+      "Tệp này lớn hơn giới hạn tải lên {limit}. Hãy thử tệp nhỏ hơn hoặc nhờ quản trị viên máy chủ tăng giới hạn tải lên.",
     featureNotInstalledForTool:
       '{tool} cần tính năng "{feature}". Hãy bật trong Cài đặt → Tính năng AI.',
     featureNotInstalled:

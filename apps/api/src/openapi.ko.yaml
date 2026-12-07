@@ -7686,6 +7686,33 @@ paths:
                     example: en
               example:
                 defaultLocale: en
+  /api/v1/config/limits:
+    get:
+      operationId: getUploadLimits
+      tags:
+        - System
+      summary: 업로드 제한 가져오기
+      description: |
+        이 인스턴스의 파일당 업로드 제한으로, 업로드를 시도하기 전에 표시됩니다.
+        `maxUploadSizeMb`은 운영자가 `MAX_UPLOAD_SIZE_MB=0`
+        (무제한)을 설정한 경우 0입니다. 공개 엔드포인트이며 값은 민감하지 않습니다.
+      security: []
+      responses:
+        '200':
+          description: 업로드 제한
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - maxUploadSizeMb
+                properties:
+                  maxUploadSizeMb:
+                    type: number
+                    description: 파일당 업로드 제한(MB). 0은 무제한을 의미합니다.
+                    example: 100
+              example:
+                maxUploadSizeMb: 100
   /api/auth/login:
     post:
       operationId: login
@@ -30082,6 +30109,14 @@ x-i18n:
       sourceHash: b9967e400d09
       provenance: machine
       outputHash: 62cc30de4391
+    paths./api/v1/config/limits.get.summary:
+      sourceHash: 84a0c317b2b9
+      provenance: machine
+      outputHash: 52c59f871c70
+    paths./api/v1/config/limits.get.description:
+      sourceHash: 8818cefe665e
+      provenance: machine
+      outputHash: eb64a7a1887e
     paths./api/auth/login.post.summary:
       sourceHash: c189840cf7e2
       provenance: machine
@@ -35514,6 +35549,14 @@ x-i18n:
       sourceHash: 52ca01c61e4b
       provenance: machine
       outputHash: 4f317009858c
+    ptr:/paths/~1api~1v1~1config~1limits/get/responses/200/description:
+      sourceHash: 420f44225f5e
+      provenance: machine
+      outputHash: f9f87c3e606c
+    ptr:/paths/~1api~1v1~1config~1limits/get/responses/200/content/application~1json/schema/properties/maxUploadSizeMb/description:
+      sourceHash: beae5d25dfd8
+      provenance: machine
+      outputHash: 6b3703fdde00
     ptr:/paths/~1api~1auth~1login/post/responses/200/description:
       sourceHash: 8864989e62fd
       provenance: machine

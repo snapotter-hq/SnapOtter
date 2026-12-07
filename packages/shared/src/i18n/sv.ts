@@ -5978,6 +5978,8 @@ export const sv: TranslationKeys = {
     addUrlButton: "Lägg till",
     importMultipleUrls: "Importera flera URL:er...",
     filesSelected: "{count} filer valda",
+    maxFileSize: "Upp till {limit} per fil",
+    fileTooLarge: "{file} är större än uppladdningsgränsen på {limit}.",
     dropToAdd: "Släpp för att lägga till filer",
     dropToReplace: "Släpp för att ersätta fil",
     ignoredWhileRunning: "En körning pågår. Vänta tills den är klar innan du lägger till filer.",
@@ -6217,6 +6219,8 @@ export const sv: TranslationKeys = {
     connectionError: "Anslutningsfel",
     fileTooLarge:
       "Den här filen är för stor för att laddas upp. Prova en mindre fil eller be serveradministratören att höja uppladdningsgränsen.",
+    fileTooLargeWithLimit:
+      "Den här filen är större än uppladdningsgränsen på {limit}. Prova en mindre fil eller be serveradministratören att höja uppladdningsgränsen.",
     featureNotInstalledForTool:
       '{tool} kräver funktionen "{feature}". Aktivera den under Inställningar → AI-funktioner.',
     featureNotInstalled:

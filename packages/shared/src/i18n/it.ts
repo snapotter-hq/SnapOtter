@@ -6002,6 +6002,8 @@ export const it: TranslationKeys = {
     addUrlButton: "Aggiungi",
     importMultipleUrls: "Importa più URL...",
     filesSelected: "{count} file selezionati",
+    maxFileSize: "Fino a {limit} per file",
+    fileTooLarge: "{file} supera il limite di caricamento di {limit}.",
     dropToAdd: "Rilascia per aggiungere file",
     dropToReplace: "Rilascia per sostituire il file",
     ignoredWhileRunning: "Elaborazione in corso. Attendi che finisca prima di aggiungere file.",
@@ -6242,6 +6244,8 @@ export const it: TranslationKeys = {
     connectionError: "Errore di connessione",
     fileTooLarge:
       "Questo file è troppo grande per essere caricato. Prova con un file più piccolo o chiedi all'amministratore del server di aumentare il limite di caricamento.",
+    fileTooLargeWithLimit:
+      "Questo file supera il limite di caricamento di {limit}. Prova con un file più piccolo o chiedi all'amministratore del server di aumentare il limite di caricamento.",
     featureNotInstalledForTool:
       '{tool} richiede la funzionalità "{feature}". Attivala in Impostazioni → Funzionalità AI.',
     featureNotInstalled:

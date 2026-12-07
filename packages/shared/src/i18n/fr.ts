@@ -6018,6 +6018,8 @@ export const fr: TranslationKeys = {
     addUrlButton: "Ajouter",
     importMultipleUrls: "Importer plusieurs URLs...",
     filesSelected: "{count} fichiers sélectionnés",
+    maxFileSize: "Jusqu'à {limit} par fichier",
+    fileTooLarge: "{file} dépasse la limite d'envoi de {limit}.",
     dropToAdd: "Déposer pour ajouter des fichiers",
     dropToReplace: "Déposer pour remplacer le fichier",
     ignoredWhileRunning:
@@ -6266,6 +6268,8 @@ export const fr: TranslationKeys = {
     connectionError: "Erreur de connexion",
     fileTooLarge:
       "Ce fichier est trop volumineux pour être envoyé. Essayez avec un fichier plus léger ou demandez à l'administrateur du serveur d'augmenter la limite d'envoi.",
+    fileTooLargeWithLimit:
+      "Ce fichier dépasse la limite d'envoi de {limit}. Essayez avec un fichier plus léger ou demandez à l'administrateur du serveur d'augmenter la limite d'envoi.",
     featureNotInstalledForTool:
       "{tool} nécessite la fonctionnalité « {feature} ». Activez-la dans Paramètres → Fonctionnalités AI.",
     featureNotInstalled:

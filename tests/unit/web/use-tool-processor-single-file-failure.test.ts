@@ -201,10 +201,23 @@ describe("useToolProcessor single-file failure settle (#799)", () => {
 
   // #1341: a 413 reads the same to the user whether our API or a reverse
   // proxy sent it, and in their language, not "error" or "Processing failed".
+  // When our API names the limit in `details`, the message carries it (#5435).
   it.each([
-    ["our API's JSON body", JSON.stringify({ error: "File exceeds the 10 MB upload limit" })],
-    ["a proxy's HTML page", "<html>413 Request Entity Too Large</html>"],
-  ])("shows the translated too-large message for a 413 with %s", (_label, body) => {
+    [
+      "our API's body with the limit",
+      JSON.stringify({
+        error: "File exceeds the 10 MB upload limit",
+        details: { maxUploadSizeMb: 10 },
+      }),
+      en.errors.fileTooLargeWithLimit.replace("{limit}", "10 MB"),
+    ],
+    [
+      "our API's JSON body without a limit",
+      JSON.stringify({ error: "File exceeds the 10 MB upload limit" }),
+      en.errors.fileTooLarge,
+    ],
+    ["a proxy's HTML page", "<html>413 Request Entity Too Large</html>", en.errors.fileTooLarge],
+  ])("shows the translated too-large message for a 413 with %s", (_label, body, expected) => {
     const { unmount } = startRun();
 
     act(() => {
@@ -215,11 +228,11 @@ describe("useToolProcessor single-file failure settle (#799)", () => {
 
     expect(useFileStore.getState().entries[0]).toMatchObject({
       status: "failed",
-      error: en.errors.fileTooLarge,
+      error: expected,
       // The message is translated, so feedback reads the cause from here (#1596).
       errorCategory: "upload_error",
     });
-    expect(useFileStore.getState().error).toBe(en.errors.fileTooLarge);
+    expect(useFileStore.getState().error).toBe(expected);
 
     unmount();
   });

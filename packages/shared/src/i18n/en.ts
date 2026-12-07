@@ -5902,6 +5902,8 @@ export const en = {
     addUrlButton: "Add",
     importMultipleUrls: "Import multiple URLs...",
     filesSelected: "{count} files selected",
+    maxFileSize: "Up to {limit} per file",
+    fileTooLarge: "{file} is larger than the {limit} upload limit.",
     dropToAdd: "Drop to add files",
     dropToReplace: "Drop to replace file",
     ignoredWhileRunning: "A run is in progress. Wait for it to finish before adding files.",
@@ -6130,6 +6132,8 @@ export const en = {
     connectionError: "Connection error",
     fileTooLarge:
       "This file is too large to upload. Try a smaller file, or ask your server admin to raise the upload limit.",
+    fileTooLargeWithLimit:
+      "This file is larger than the {limit} upload limit. Try a smaller file, or ask your server admin to raise the upload limit.",
     featureNotInstalledForTool:
       '{tool} requires the "{feature}" feature. Enable it in Settings → AI Features.',
     featureNotInstalled:

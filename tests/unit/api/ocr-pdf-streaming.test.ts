@@ -311,7 +311,10 @@ describe("OCR PDF path-backed processing", () => {
     await routeHandler?.(request, reply);
 
     expect(reply.statusCode).toBe(413);
-    expect(reply.payload).toEqual({ error: "File exceeds the 512 MB upload limit" });
+    expect(reply.payload).toEqual({
+      error: "File exceeds the 512 MB upload limit",
+      details: { maxUploadSizeMb: 512 },
+    });
     expect(mocks.deleteObject).toHaveBeenCalledWith("uploads/ocr-pdf-job/scan.pdf");
   });
 

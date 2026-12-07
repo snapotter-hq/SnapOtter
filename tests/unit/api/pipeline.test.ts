@@ -2153,6 +2153,7 @@ describe("POST /api/v1/pipeline/batch ingress (#2684, #2685, #2879)", () => {
       expect(ocrReply.statusCode).toBe(413);
       expect(ocrReply.payload).toEqual({
         error: "File exceeds the 100 MB upload limit",
+        details: { maxUploadSizeMb: 100 },
       });
       expect(spoolMultipartFileSpy.mock.calls[0]?.[3]?.maxBytes).toBe(100 * 1024 * 1024);
 
@@ -2169,6 +2170,7 @@ describe("POST /api/v1/pipeline/batch ingress (#2684, #2685, #2879)", () => {
       expect(resizeReply.statusCode).toBe(413);
       expect(resizeReply.payload).toEqual({
         error: "File exceeds the 100 MB upload limit",
+        details: { maxUploadSizeMb: 100 },
       });
       expect(spoolMultipartFileSpy.mock.calls[1]?.[3]?.maxBytes).toBe(100 * 1024 * 1024);
     } finally {
@@ -3492,7 +3494,10 @@ describe("POST /api/v1/pipeline/execute upload faults (#1642, #2860)", () => {
         },
       ]);
       expect(reply.statusCode).toBe(413);
-      expect(reply.payload).toEqual({ error: "File exceeds the 512 MB upload limit" });
+      expect(reply.payload).toEqual({
+        error: "File exceeds the 512 MB upload limit",
+        details: { maxUploadSizeMb: 512 },
+      });
       expect(
         rmSpy.mock.calls.some((call: unknown[]) => String(call[0]).endsWith("/0-scan.pdf")),
       ).toBe(true);

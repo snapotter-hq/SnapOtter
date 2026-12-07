@@ -5996,6 +5996,8 @@ export const ptBR: TranslationKeys = {
     addUrlButton: "Adicionar",
     importMultipleUrls: "Importar múltiplas URLs...",
     filesSelected: "{count} arquivos selecionados",
+    maxFileSize: "Até {limit} por arquivo",
+    fileTooLarge: "{file} é maior que o limite de envio de {limit}.",
     dropToAdd: "Solte para adicionar arquivos",
     dropToReplace: "Solte para substituir arquivo",
     ignoredWhileRunning:
@@ -6239,6 +6241,8 @@ export const ptBR: TranslationKeys = {
     connectionError: "Erro de conexão",
     fileTooLarge:
       "Este arquivo é grande demais para ser enviado. Tente um arquivo menor ou peça ao administrador do servidor para aumentar o limite de envio.",
+    fileTooLargeWithLimit:
+      "Este arquivo é maior que o limite de envio de {limit}. Tente um arquivo menor ou peça ao administrador do servidor para aumentar o limite de envio.",
     featureNotInstalledForTool:
       '{tool} requer o recurso "{feature}". Ative-o em Configurações → Recursos de AI.',
     featureNotInstalled:

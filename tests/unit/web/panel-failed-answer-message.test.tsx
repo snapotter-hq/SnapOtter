@@ -732,29 +732,40 @@ describe.each(PANELS)("$panel: a failed answer", (row) => {
 });
 
 describe.each(PANELS)("$panel: a 413", (row) => {
-  const shapes: Array<[string, unknown]> = [
-    ["the API's JSON body", { error: "File too large", details: "Max 100 MB" }],
-    ["a proxy's HTML page", NOT_JSON],
+  const shapes: Array<[string, unknown, string]> = [
+    [
+      "the API's JSON body with a limit",
+      { error: "File too large", details: { maxUploadSizeMb: 100 } },
+      de.errors.fileTooLargeWithLimit.replace("{limit}", "100 MB"),
+    ],
+    [
+      "the API's JSON body without a limit",
+      { error: "File too large", details: "Max 100 MB" },
+      de.errors.fileTooLarge,
+    ],
+    ["a proxy's HTML page", NOT_JSON, de.errors.fileTooLarge],
   ];
 
-  it.each(shapes)("shows %s as the translated file-too-large message", async (_label, body) => {
-    const message = de.errors.fileTooLarge;
-    const expected = row.framed ? row.framed(message) : message;
-    answer = { status: 413, body };
-    await row.start();
-    if (row.transport === "xhr") {
-      await waitFor(() => expect(FakeXhr.instances.length).toBeGreaterThan(0));
-      FakeXhr.instances[0].respond(413, body);
-    }
+  it.each(shapes)(
+    "shows %s as the translated file-too-large message",
+    async (_label, body, message) => {
+      const expected = row.framed ? row.framed(message) : message;
+      answer = { status: 413, body };
+      await row.start();
+      if (row.transport === "xhr") {
+        await waitFor(() => expect(FakeXhr.instances.length).toBeGreaterThan(0));
+        FakeXhr.instances[0].respond(413, body);
+      }
 
-    if (row.shown) {
-      await waitFor(() => expect(row.shown?.()).toBe(expected), { timeout: 3000 });
-    } else {
-      await waitFor(() => expect(screen.getByText(expected)).toBeInTheDocument(), {
-        timeout: 3000,
-      });
-    }
-  });
+      if (row.shown) {
+        await waitFor(() => expect(row.shown?.()).toBe(expected), { timeout: 3000 });
+      } else {
+        await waitFor(() => expect(screen.getByText(expected)).toBeInTheDocument(), {
+          timeout: 3000,
+        });
+      }
+    },
+  );
 });
 
 describe.each(

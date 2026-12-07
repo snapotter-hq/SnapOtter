@@ -3,6 +3,7 @@ import { getDistinctId } from "@/lib/analytics";
 import { appUrl } from "@/lib/app-url";
 import { featureIncompatibleMessage, featureNotInstalledMessage } from "@/lib/bundle-i18n";
 import { currentTranslations } from "@/lib/current-translations";
+import { fileTooLargeMessage } from "@/lib/upload-limit";
 import { createXhrWatchdog } from "@/lib/xhr-watchdog";
 import { useConnectionStore } from "@/stores/connection-store";
 
@@ -107,6 +108,7 @@ export function parseApiError(
  * parse. A 413 reads as the translated file-too-large message whatever the
  * body: the API's own 413 and a reverse proxy's HTML body-size page mean the
  * same thing to the user, as they do in useToolProcessor (#1341, #1916). A
+ * body that names the limit in `details` still gets it named (#5435). A
  * caller on a route whose 413 means something else (the storage quota's
  * STORAGE_QUOTA_EXCEEDED) handles it before calling this, as review-panel.tsx
  * does.
@@ -118,7 +120,7 @@ export function failedAnswerMessage(
   fallback: string,
   toolName?: string,
 ): string {
-  if (status === 413) return t.errors.fileTooLarge;
+  if (status === 413) return fileTooLargeMessage(t, body);
   if (!body || typeof body !== "object" || Array.isArray(body)) return fallback;
   const record = body as Record<string, unknown>;
   if (record.canceled === true) return t.errors.canceled;

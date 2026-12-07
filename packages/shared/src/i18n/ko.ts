@@ -5889,6 +5889,8 @@ export const ko: TranslationKeys = {
     addUrlButton: "추가",
     importMultipleUrls: "여러 URL 가져오기...",
     filesSelected: "{count}개 파일 선택됨",
+    maxFileSize: "파일당 최대 {limit}",
+    fileTooLarge: "{file} 파일이 업로드 제한({limit})을 초과합니다.",
     dropToAdd: "파일을 추가하려면 놓기",
     dropToReplace: "파일을 교체하려면 놓기",
     ignoredWhileRunning: "실행 중입니다. 파일을 추가하려면 완료될 때까지 기다리세요.",
@@ -6121,6 +6123,8 @@ export const ko: TranslationKeys = {
     connectionError: "연결 오류",
     fileTooLarge:
       "이 파일은 너무 커서 업로드할 수 없습니다. 더 작은 파일을 시도하거나 서버 관리자에게 업로드 용량 제한을 늘려달라고 요청하세요.",
+    fileTooLargeWithLimit:
+      "이 파일은 업로드 제한({limit})을 초과합니다. 더 작은 파일을 시도하거나 서버 관리자에게 업로드 용량 제한을 늘려달라고 요청하세요.",
     featureNotInstalledForTool:
       '{tool}에는 "{feature}" 기능이 필요합니다. 설정 → AI 기능에서 활성화하세요.',
     featureNotInstalled: '"{feature}" 기능이 설치되지 않았습니다. 설정 → AI 기능에서 활성화하세요.',

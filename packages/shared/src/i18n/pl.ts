@@ -5999,6 +5999,8 @@ export const pl: TranslationKeys = {
     addUrlButton: "Dodaj",
     importMultipleUrls: "Importuj wiele adresów URL...",
     filesSelected: "Wybrano plików: {count}",
+    maxFileSize: "Do {limit} na plik",
+    fileTooLarge: "Plik {file} przekracza limit przesyłania {limit}.",
     dropToAdd: "Upuść, aby dodać pliki",
     dropToReplace: "Upuść, aby zastąpić plik",
     ignoredWhileRunning: "Trwa przetwarzanie. Poczekaj, aż się zakończy, zanim dodasz pliki.",
@@ -6240,6 +6242,8 @@ export const pl: TranslationKeys = {
     connectionError: "Błąd połączenia",
     fileTooLarge:
       "Ten plik jest za duży, aby go przesłać. Spróbuj użyć mniejszego pliku lub poproś administratora serwera o zwiększenie limitu przesyłania.",
+    fileTooLargeWithLimit:
+      "Ten plik przekracza limit przesyłania {limit}. Spróbuj użyć mniejszego pliku lub poproś administratora serwera o zwiększenie limitu przesyłania.",
     featureNotInstalledForTool:
       '{tool} wymaga funkcji "{feature}". Włącz ją w Ustawienia → Funkcje AI.',
     featureNotInstalled:

@@ -7653,6 +7653,33 @@ paths:
                     example: en
               example:
                 defaultLocale: en
+  /api/v1/config/limits:
+    get:
+      operationId: getUploadLimits
+      tags:
+        - System
+      summary: ดูขีดจำกัดการอัปโหลด
+      description: |
+        ขีดจำกัดการอัปโหลดต่อไฟล์ของอินสแตนซ์นี้ แสดงก่อนลองอัปโหลด
+        `maxUploadSizeMb` เป็น 0 เมื่อผู้ดูแลตั้ง `MAX_UPLOAD_SIZE_MB=0`
+        (ไม่จำกัด) ปลายทางสาธารณะ ค่าไม่ถือเป็นข้อมูลอ่อนไหว
+      security: []
+      responses:
+        '200':
+          description: ขีดจำกัดการอัปโหลด
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - maxUploadSizeMb
+                properties:
+                  maxUploadSizeMb:
+                    type: number
+                    description: ขีดจำกัดการอัปโหลดต่อไฟล์เป็น MB 0 หมายถึงไม่จำกัด
+                    example: 100
+              example:
+                maxUploadSizeMb: 100
   /api/auth/login:
     post:
       operationId: login
@@ -30017,6 +30044,14 @@ x-i18n:
       sourceHash: b9967e400d09
       provenance: machine
       outputHash: c8a006c39ac9
+    paths./api/v1/config/limits.get.summary:
+      sourceHash: 84a0c317b2b9
+      provenance: machine
+      outputHash: 6092f2c6a0b1
+    paths./api/v1/config/limits.get.description:
+      sourceHash: 8818cefe665e
+      provenance: machine
+      outputHash: 6335a1d1d78e
     paths./api/auth/login.post.summary:
       sourceHash: c189840cf7e2
       provenance: machine
@@ -35449,6 +35484,14 @@ x-i18n:
       sourceHash: 52ca01c61e4b
       provenance: machine
       outputHash: 57e3875673d7
+    ptr:/paths/~1api~1v1~1config~1limits/get/responses/200/description:
+      sourceHash: 420f44225f5e
+      provenance: machine
+      outputHash: 8d6f87a29633
+    ptr:/paths/~1api~1v1~1config~1limits/get/responses/200/content/application~1json/schema/properties/maxUploadSizeMb/description:
+      sourceHash: beae5d25dfd8
+      provenance: machine
+      outputHash: 13f488756251
     ptr:/paths/~1api~1auth~1login/post/responses/200/description:
       sourceHash: 8864989e62fd
       provenance: machine

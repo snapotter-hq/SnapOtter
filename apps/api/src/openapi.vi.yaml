@@ -7686,6 +7686,33 @@ paths:
                     example: en
               example:
                 defaultLocale: en
+  /api/v1/config/limits:
+    get:
+      operationId: getUploadLimits
+      tags:
+        - System
+      summary: Lấy giới hạn tải lên
+      description: |
+        Giới hạn tải lên mỗi tệp của phiên bản này, được hiển thị trước khi thử tải lên.
+        `maxUploadSizeMb` là 0 khi người vận hành đặt `MAX_UPLOAD_SIZE_MB=0`
+        (không giới hạn). Điểm cuối công khai; giá trị không nhạy cảm.
+      security: []
+      responses:
+        '200':
+          description: Giới hạn tải lên
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - maxUploadSizeMb
+                properties:
+                  maxUploadSizeMb:
+                    type: number
+                    description: Giới hạn tải lên mỗi tệp tính bằng MB. 0 nghĩa là không giới hạn.
+                    example: 100
+              example:
+                maxUploadSizeMb: 100
   /api/auth/login:
     post:
       operationId: login
@@ -30086,6 +30113,14 @@ x-i18n:
       sourceHash: b9967e400d09
       provenance: machine
       outputHash: 74dd72a7ea03
+    paths./api/v1/config/limits.get.summary:
+      sourceHash: 84a0c317b2b9
+      provenance: machine
+      outputHash: 60048ee30419
+    paths./api/v1/config/limits.get.description:
+      sourceHash: 8818cefe665e
+      provenance: machine
+      outputHash: edb5a9d90b22
     paths./api/auth/login.post.summary:
       sourceHash: c189840cf7e2
       provenance: machine
@@ -35518,6 +35553,14 @@ x-i18n:
       sourceHash: 52ca01c61e4b
       provenance: machine
       outputHash: 35f530f6fb64
+    ptr:/paths/~1api~1v1~1config~1limits/get/responses/200/description:
+      sourceHash: 420f44225f5e
+      provenance: machine
+      outputHash: 6178cbf02ff7
+    ptr:/paths/~1api~1v1~1config~1limits/get/responses/200/content/application~1json/schema/properties/maxUploadSizeMb/description:
+      sourceHash: beae5d25dfd8
+      provenance: machine
+      outputHash: 35be70652a33
     ptr:/paths/~1api~1auth~1login/post/responses/200/description:
       sourceHash: 8864989e62fd
       provenance: machine

@@ -5982,6 +5982,8 @@ export const id: TranslationKeys = {
     addUrlButton: "Tambah",
     importMultipleUrls: "Impor beberapa URL...",
     filesSelected: "{count} file dipilih",
+    maxFileSize: "Hingga {limit} per file",
+    fileTooLarge: "{file} lebih besar dari batas unggahan {limit}.",
     dropToAdd: "Lepas untuk menambahkan file",
     dropToReplace: "Lepas untuk mengganti file",
     ignoredWhileRunning: "Proses sedang berjalan. Tunggu hingga selesai sebelum menambahkan file.",
@@ -6218,6 +6220,8 @@ export const id: TranslationKeys = {
     connectionError: "Kesalahan koneksi",
     fileTooLarge:
       "File ini terlalu besar untuk diunggah. Coba file yang lebih kecil, atau minta admin server Anda untuk menaikkan batas unggahan.",
+    fileTooLargeWithLimit:
+      "File ini lebih besar dari batas unggahan {limit}. Coba file yang lebih kecil, atau minta admin server Anda untuk menaikkan batas unggahan.",
     featureNotInstalledForTool:
       '{tool} memerlukan fitur "{feature}". Aktifkan di Pengaturan → Fitur AI.',
     featureNotInstalled: 'Fitur "{feature}" belum terpasang. Aktifkan di Pengaturan → Fitur AI.',

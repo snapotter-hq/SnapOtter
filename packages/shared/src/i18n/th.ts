@@ -5878,6 +5878,8 @@ export const th: TranslationKeys = {
     addUrlButton: "เพิ่ม",
     importMultipleUrls: "นำเข้าหลาย URL...",
     filesSelected: "เลือกแล้ว {count} ไฟล์",
+    maxFileSize: "สูงสุด {limit} ต่อไฟล์",
+    fileTooLarge: "{file} มีขนาดใหญ่เกินขีดจำกัดการอัปโหลด {limit}",
     dropToAdd: "วางเพื่อเพิ่มไฟล์",
     dropToReplace: "วางเพื่อแทนที่ไฟล์",
     ignoredWhileRunning: "กำลังประมวลผลอยู่ รอให้เสร็จก่อนเพิ่มไฟล์",
@@ -6091,6 +6093,8 @@ export const th: TranslationKeys = {
     connectionError: "ข้อผิดพลาดในการเชื่อมต่อ",
     fileTooLarge:
       "ไฟล์นี้มีขนาดใหญ่เกินกว่าจะอัปโหลดได้ ลองใช้ไฟล์ที่เล็กลง หรือขอให้ผู้ดูแลเซิร์ฟเวอร์เพิ่มขีดจำกัดการอัปโหลด",
+    fileTooLargeWithLimit:
+      "ไฟล์นี้มีขนาดใหญ่เกินขีดจำกัดการอัปโหลด {limit} ลองใช้ไฟล์ที่เล็กลง หรือขอให้ผู้ดูแลเซิร์ฟเวอร์เพิ่มขีดจำกัดการอัปโหลด",
     featureNotInstalledForTool: '{tool} ต้องใช้ฟีเจอร์ "{feature}" เปิดใช้ได้ที่ ตั้งค่า → ฟีเจอร์ AI',
     featureNotInstalled: 'ยังไม่ได้ติดตั้งฟีเจอร์ "{feature}" เปิดใช้ได้ที่ ตั้งค่า → ฟีเจอร์ AI',
     featureIncompatible: 'ฟีเจอร์ "{feature}" ไม่สามารถทำงานบนฮาร์ดแวร์ของเซิร์ฟเวอร์นี้ได้',

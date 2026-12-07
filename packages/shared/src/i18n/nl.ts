@@ -6006,6 +6006,8 @@ export const nl: TranslationKeys = {
     addUrlButton: "Toevoegen",
     importMultipleUrls: "Meerdere URLs importeren...",
     filesSelected: "{count} bestanden geselecteerd",
+    maxFileSize: "Maximaal {limit} per bestand",
+    fileTooLarge: "{file} is groter dan de uploadlimiet van {limit}.",
     dropToAdd: "Laat los om bestanden toe te voegen",
     dropToReplace: "Laat los om bestand te vervangen",
     ignoredWhileRunning:
@@ -6246,6 +6248,8 @@ export const nl: TranslationKeys = {
     connectionError: "Verbindingsfout",
     fileTooLarge:
       "Dit bestand is te groot om te uploaden. Probeer een kleiner bestand of vraag de serverbeheerder om de uploadlimiet te verhogen.",
+    fileTooLargeWithLimit:
+      "Dit bestand is groter dan de uploadlimiet van {limit}. Probeer een kleiner bestand of vraag de serverbeheerder om de uploadlimiet te verhogen.",
     featureNotInstalledForTool:
       '{tool} heeft de functie "{feature}" nodig. Schakel deze in via Instellingen → AI-functies.',
     featureNotInstalled:

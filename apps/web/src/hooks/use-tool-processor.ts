@@ -28,6 +28,7 @@ import { reportRunEndFailure } from "@/lib/run-end-report";
 import { runEndWrites } from "@/lib/run-teardown";
 import { MULTI_FILE_TOOLS } from "@/lib/tool-display-modes";
 import { getToolName } from "@/lib/tool-i18n";
+import { fileTooLargeMessage } from "@/lib/upload-limit";
 import { generateId } from "@/lib/utils";
 import { displayStoredError, useFileStore } from "@/stores/file-store";
 
@@ -1620,8 +1621,10 @@ export function useToolProcessor(toolId: string) {
           } else {
             let message: string;
             let code: string | undefined;
+            let errorBody: unknown;
             try {
               const body = JSON.parse(xhr.responseText);
+              errorBody = body;
               const bodyCode = (body as { code?: unknown } | null)?.code;
               if (typeof bodyCode === "string" && bodyCode.length > 0) code = bodyCode;
               // Store the canonical "Canceled" sentinel so displayStoredError
@@ -1646,9 +1649,10 @@ export function useToolProcessor(toolId: string) {
             } catch {
               message = format(t.errors.processingFailedWithStatus, { status: xhr.status });
             }
-            // Our API's 413 and a reverse proxy's (an HTML body-size page) mean
-            // the same thing to the user, in their language (#1341).
-            if (xhr.status === 413) message = t.errors.fileTooLarge;
+            // Our API's 413 names the limit in `details`; a reverse proxy's HTML
+            // body-size page does not, so that keeps the generic sentence (#1341,
+            // #5435).
+            if (xhr.status === 413) message = fileTooLargeMessage(t, errorBody);
             failure = {
               message,
               category: xhr.status === 413 ? "upload_error" : undefined,
@@ -2535,8 +2539,9 @@ export function useToolProcessor(toolId: string) {
                 errorMsg = parsed as string;
               }
             }
-            // Our API's 413 and a reverse proxy's mean the same thing (#1341).
-            if (xhr.status === 413) errorMsg = t.errors.fileTooLarge;
+            // Our API's 413 names the limit in `details`; a reverse proxy's does
+            // not, so that keeps the generic sentence (#1341, #5435).
+            if (xhr.status === 413) errorMsg = fileTooLargeMessage(t, parsedJson ? body : null);
             // "Canceled" (not the route's message) so the existing i18n
             // mapping renders it localized.
             failRun(

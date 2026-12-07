@@ -7654,6 +7654,33 @@ paths:
                     example: en
               example:
                 defaultLocale: en
+  /api/v1/config/limits:
+    get:
+      operationId: getUploadLimits
+      tags:
+        - System
+      summary: アップロード上限を取得
+      description: |
+        このインスタンスの1ファイルあたりのアップロード上限。アップロードを試みる前に表示されます。
+        `maxUploadSizeMb` は、運営者が `MAX_UPLOAD_SIZE_MB=0`
+        （無制限）を設定した場合に 0 になります。公開エンドポイントであり、この値は機密情報ではありません。
+      security: []
+      responses:
+        '200':
+          description: アップロード上限
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - maxUploadSizeMb
+                properties:
+                  maxUploadSizeMb:
+                    type: number
+                    description: 1ファイルあたりのアップロード上限（MB）。0 は無制限を意味します。
+                    example: 100
+              example:
+                maxUploadSizeMb: 100
   /api/auth/login:
     post:
       operationId: login
@@ -30019,6 +30046,14 @@ x-i18n:
       sourceHash: b9967e400d09
       provenance: machine
       outputHash: 003be504d344
+    paths./api/v1/config/limits.get.summary:
+      sourceHash: 84a0c317b2b9
+      provenance: machine
+      outputHash: bb0dc76dcc51
+    paths./api/v1/config/limits.get.description:
+      sourceHash: 8818cefe665e
+      provenance: machine
+      outputHash: 5ddcda333de1
     paths./api/auth/login.post.summary:
       sourceHash: c189840cf7e2
       provenance: machine
@@ -35451,6 +35486,14 @@ x-i18n:
       sourceHash: 52ca01c61e4b
       provenance: machine
       outputHash: 236446699da1
+    ptr:/paths/~1api~1v1~1config~1limits/get/responses/200/description:
+      sourceHash: 420f44225f5e
+      provenance: machine
+      outputHash: d4f424103b49
+    ptr:/paths/~1api~1v1~1config~1limits/get/responses/200/content/application~1json/schema/properties/maxUploadSizeMb/description:
+      sourceHash: beae5d25dfd8
+      provenance: machine
+      outputHash: 12b034a73f68
     ptr:/paths/~1api~1auth~1login/post/responses/200/description:
       sourceHash: 8864989e62fd
       provenance: machine
