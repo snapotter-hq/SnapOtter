@@ -1,4 +1,4 @@
-import { expect, test } from "./helpers";
+import { expect, hideServerRecentTools, test } from "./helpers";
 
 const MOD = process.platform === "darwin" ? "Meta" : "Control";
 
@@ -207,7 +207,9 @@ test.describe("Home Page", () => {
 
   test("first-run starter block links to a tool and can be dismissed (#4909)", async ({ page }) => {
     // Earlier tests may already have run a tool, so strip the processed marker
-    // and the saved dismissal to get a fresh instance's view.
+    // and the saved dismissal to get a fresh instance's view. Recents sync to
+    // the account now (#5454), so hide those from the answer too: clearing
+    // localStorage alone no longer makes a returning account look new.
     await page.route("**/api/v1/settings", async (route) => {
       if (route.request().method() !== "GET") return route.continue();
       const response = await route.fetch();
@@ -215,6 +217,7 @@ test.describe("Home Page", () => {
       delete body.settings["onboarding.firstProcessedAt"];
       await route.fulfill({ response, json: body });
     });
+    await hideServerRecentTools(page);
     await page.addInitScript(() => {
       if (sessionStorage.getItem("starter-e2e-cleared")) return;
       sessionStorage.setItem("starter-e2e-cleared", "1");

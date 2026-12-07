@@ -248,6 +248,22 @@ export async function putPreferences(
 }
 
 /**
+ * Make the shared admin look like it has never opened a tool (#5454). Recent
+ * tools live on the server now, so clearing localStorage is not enough. The
+ * interception is read-only: the GET answer loses `recentTools`, and writes
+ * pass through.
+ */
+export async function hideServerRecentTools(page: Page): Promise<void> {
+  await page.route("**/api/v1/preferences", async (route) => {
+    if (route.request().method() !== "GET") return route.continue();
+    const response = await route.fetch();
+    const body = (await response.json()) as { preferences: Record<string, unknown> };
+    delete body.preferences.recentTools;
+    await route.fulfill({ response, json: body });
+  });
+}
+
+/**
  * expectNoPinnedSection(): call right before a screenshot of the home page.
  * Every spec shares one admin, and pinned tools are a server-side preference
  * of that admin, so a pin left by another spec puts a Pinned section in the
