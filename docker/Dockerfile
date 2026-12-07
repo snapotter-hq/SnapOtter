@@ -372,6 +372,10 @@ RUN corepack enable && corepack prepare pnpm@9.15.4 --activate && \
 # fontconfig is installed so the apt layer's fc-match guard below can check it.
 COPY docker/fontconfig/35-snapotter-aptos.conf /etc/fonts/conf.d/
 
+# Shared with CI and the test image: the EXR coder and libx265 probes, fallback
+# order and bounded installs live in one script (#4191).
+COPY scripts/install-image-codecs.sh /usr/local/bin/install-image-codecs.sh
+
 # System dependencies (all platforms)
 # Split into runtime deps and build deps to minimize final image size.
 # Retry apt-get update with backoff — Ubuntu mirrors can be flaky on CI runners
@@ -416,19 +420,7 @@ RUN for i in 1 2 3; do apt-get -o Acquire::Retries=3 update && break || sleep $(
     && fc-match Cambria | grep -q Caladea \
     && fc-match Aptos | grep -q Carlito \
     && fc-match "Aptos Display" | grep -q Carlito \
-    && if apt-cache show libmagickcore-6.q16-7-extra >/dev/null 2>&1; then \
-         timeout -k 30 300 apt-get install -y --no-install-recommends libmagickcore-6.q16-7-extra; \
-       elif apt-cache show libmagickcore-6.q16-6-extra >/dev/null 2>&1; then \
-         timeout -k 30 300 apt-get install -y --no-install-recommends libmagickcore-6.q16-6-extra; \
-       else \
-         echo "No supported ImageMagick EXR coder package found" >&2; exit 1; \
-       fi \
-    && convert -list format | grep -Eq '^[[:space:]]*EXR([*[:space:]]|$)' \
-    && if apt-cache show libx265-199 >/dev/null 2>&1; then \
-         timeout -k 30 300 apt-get install -y --no-install-recommends libx265-199; \
-       elif apt-cache show libx265-209 >/dev/null 2>&1; then \
-         timeout -k 30 300 apt-get install -y --no-install-recommends libx265-209; \
-       fi \
+    && install-image-codecs.sh all \
     && if apt-cache show libcublas-12-6 >/dev/null 2>&1; then \
          apt-get install -y --no-install-recommends libcublas-12-6; \
        fi \
