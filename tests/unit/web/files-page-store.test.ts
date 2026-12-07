@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { en } from "@snapotter/shared";
 import { de } from "@snapotter/shared/i18n/de.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -734,7 +735,7 @@ describe("useFilesPageStore", () => {
 
     await useFilesPageStore.getState().deleteChecked();
 
-    expect(useFilesPageStore.getState().error).toBe("Delete failed");
+    expect(useFilesPageStore.getState().error).toBe(en.errors.deleteFailed);
   });
 
   it("uploadFiles tracks uploading separately from list-fetch loading and invalidates overlapping fetchFiles (#3310)", async () => {

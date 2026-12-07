@@ -352,7 +352,7 @@ describe("apiUploadUserFiles", () => {
     });
     (xhr.onload as () => void)();
 
-    await expect(promise).rejects.toThrow("Storage quota exceeded");
+    await expect(promise).rejects.toThrow(en.errors.codes.STORAGE_QUOTA_EXCEEDED);
   });
 
   it("shows the translated fallback for non-413 failures whatever the server details say", async () => {
@@ -453,7 +453,7 @@ describe("throwWithMessage error extraction", () => {
         json: () => Promise.resolve({ error: "Bad request" }),
       }),
     );
-    await expect(apiGet("/v1/test")).rejects.toThrow("An error occurred");
+    await expect(apiGet("/v1/test")).rejects.toThrow(en.errors.generic);
   });
 
   it("shows the generic message when the body only has a message field", async () => {
@@ -465,7 +465,7 @@ describe("throwWithMessage error extraction", () => {
         json: () => Promise.resolve({ message: "Not found" }),
       }),
     );
-    await expect(apiGet("/v1/test")).rejects.toThrow("An error occurred");
+    await expect(apiGet("/v1/test")).rejects.toThrow(en.errors.generic);
   });
 
   it("shows the generic message when JSON parsing fails", async () => {
@@ -479,7 +479,7 @@ describe("throwWithMessage error extraction", () => {
       }),
     );
     try {
-      await expect(apiGet("/v1/test")).rejects.toThrow("An error occurred");
+      await expect(apiGet("/v1/test")).rejects.toThrow(en.errors.generic);
     } finally {
       warn.mockRestore();
     }
@@ -498,7 +498,7 @@ describe("throwWithMessage error extraction", () => {
     );
 
     try {
-      await expect(apiGet("/v1/test")).rejects.toThrow("An error occurred");
+      await expect(apiGet("/v1/test")).rejects.toThrow(en.errors.generic);
       expect(warn).toHaveBeenCalledWith(
         "Failed to parse non-2xx API response (status: 502):",
         parseError,

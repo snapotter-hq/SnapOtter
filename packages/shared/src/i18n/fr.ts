@@ -6152,17 +6152,18 @@ export const fr: TranslationKeys = {
     versionLabel: "SnapOtter v{version}",
   },
   errors: {
-    networkFailed: "Erreur réseau",
+    networkFailed: "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
     loadTemplatesFailed: "Impossible de charger les modèles",
     memeGenerationFailed: "Échec de la création du mème",
     loadFilesFailed: "Impossible de charger les fichiers",
-    deleteFailed: "Échec de la suppression",
+    deleteFailed: "Impossible de supprimer cet élément. Actualisez la liste et réessayez.",
     readPdfFailed: "Impossible de lire le PDF",
     conversionFailed: "Échec de la conversion",
     installFailed: "Impossible de lancer l'installation",
     uninstallFailed: "Échec de la désinstallation",
     cancelInstallFailed: "Impossible d'annuler l'installation",
-    resetFailed: "Échec de la réinitialisation",
+    resetFailed:
+      "Impossible de réinitialiser. Réessayez et demandez à votre administrateur du serveur de consulter les journaux si le problème persiste.",
     codes: {
       MFA_ENROLLMENT_REQUIRED:
         "Votre administrateur exige la double authentification. Configurez-la pour continuer.",
@@ -6178,10 +6179,11 @@ export const fr: TranslationKeys = {
       ENCODED_TEXT_INVALID:
         "Ce n'est pas du Base64 valide. Vérifiez qu'il n'y a pas de caractères parasites ni de fin tronquée.",
       FEATURE_CPU_UNSUPPORTED:
-        "Cette fonctionnalité nécessite un processeur compatible AVX, et celui de ce serveur ne l'est pas.",
+        "Cette fonctionnalité nécessite un processeur compatible AVX, et celui de ce serveur ne l'est pas. Utilisez un serveur doté d'un processeur plus récent ou choisissez un autre outil.",
       FEATURE_INCOMPATIBLE:
         "Cette fonctionnalité ne peut pas s'exécuter avec les paramètres actuels.",
-      FST_REQ_FILE_TOO_LARGE: "Ce fichier est trop volumineux pour être téléversé.",
+      FST_REQ_FILE_TOO_LARGE:
+        "Ce fichier est trop volumineux pour être téléversé. Essayez un fichier plus petit ou demandez à votre administrateur du serveur d'augmenter la limite de téléversement.",
       IDLE_TIMEOUT: "Vous avez été déconnecté après une période d'inactivité. Reconnectez-vous.",
       INPUT_MISSING: "Un fichier ou un paramètre nécessaire à cette étape est manquant.",
       INVALID_CIDR: "Cette plage d'adresses IP n'est pas valide.",
@@ -6210,7 +6212,8 @@ export const fr: TranslationKeys = {
       OIDC_NO_PASSWORD:
         "Ce compte se connecte par authentification unique, il n'a donc pas de mot de passe.",
       PASSWORD_CHANGED: "Votre mot de passe a été modifié. Reconnectez-vous.",
-      READONLY_SETTING: "Ce paramètre est en lecture seule.",
+      READONLY_SETTING:
+        "Ce paramètre est géré par le serveur et ne peut pas être modifié ici. Demandez à votre administrateur du serveur de le modifier si nécessaire.",
       SELF_DELETE: "Vous ne pouvez pas supprimer votre propre compte.",
       SELF_DEMOTE: "Vous ne pouvez pas retirer votre propre rôle d'administrateur.",
       SELF_LOCKOUT: "Cette modification vous verrouillerait l'accès.",
@@ -6231,8 +6234,10 @@ export const fr: TranslationKeys = {
       ENGINE_UNAVAILABLE: "Ce moteur de traitement n'est pas disponible pour le moment.",
       OCR_RUNTIME_UNAVAILABLE:
         "L'environnement d'exécution OCR n'est pas disponible. Installez ou mettez à jour le pack OCR Accurate dans Paramètres > Fonctions IA, puis réessayez.",
-      STORAGE_QUOTA_EXCEEDED: "Quota de stockage dépassé.",
-      TARGET_SIZE_EXCEEDED: "Le résultat ne peut pas atteindre la taille cible.",
+      STORAGE_QUOTA_EXCEEDED:
+        "Votre espace de stockage est plein. Supprimez des fichiers enregistrés ou demandez à un administrateur d'augmenter votre quota.",
+      TARGET_SIZE_EXCEEDED:
+        "Le résultat ne peut pas atteindre la taille cible. Choisissez une cible plus grande ou une qualité inférieure.",
       TOO_MANY_FRAMES: "Ce fichier contient trop d'images pour être traité.",
       FEATURE_INSTALL_BUSY:
         "L'installation met à jour l'environnement AI et ne peut pas être arrêtée maintenant. Elle se terminera sous peu.",
@@ -6284,7 +6289,8 @@ export const fr: TranslationKeys = {
       FONT_UNSUPPORTED:
         "Cette police ne peut pas être convertie. Elle est peut-être endommagée, trop volumineuse, une collection de polices (.ttc) ou une police variable que ce format ne prend pas en charge.",
     },
-    generic: "Une erreur est survenue",
+    generic:
+      "Une erreur est survenue. Réessayez et, si le problème persiste, demandez à votre administrateur du serveur de consulter les journaux.",
     offline: "Vous êtes hors ligne",
     reconnecting: "Reconnexion au serveur...",
     connected: "Connecté",

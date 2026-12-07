@@ -6032,17 +6032,18 @@ export const en = {
     versionLabel: "SnapOtter v{version}",
   },
   errors: {
-    networkFailed: "Network error",
+    networkFailed: "Can't reach the server. Check your connection and try again.",
     loadTemplatesFailed: "Failed to load templates",
     memeGenerationFailed: "Meme generation failed",
     loadFilesFailed: "Failed to load files",
-    deleteFailed: "Delete failed",
+    deleteFailed: "Couldn't delete that. Refresh the list and try again.",
     readPdfFailed: "Failed to read PDF",
     conversionFailed: "Conversion failed",
     installFailed: "Failed to start installation",
     uninstallFailed: "Uninstall failed",
     cancelInstallFailed: "Couldn't cancel the install",
-    resetFailed: "Reset failed",
+    resetFailed:
+      "Couldn't reset. Try again, and ask your server admin to check the logs if it keeps failing.",
     codes: {
       ANALYSIS_EXPIRED: "This analysis has expired. Start again.",
       BACKGROUND_REMOVAL_EXPIRED: "This background removal has expired. Start again.",
@@ -6053,9 +6054,10 @@ export const en = {
       DEPENDENCY_VALIDATION_FAILED: "This setting depends on another setting that isn't valid.",
       ENCODED_TEXT_INVALID: "That isn't valid Base64. Check for stray characters or a cut-off end.",
       FEATURE_CPU_UNSUPPORTED:
-        "This feature needs a CPU with AVX support, and this server's CPU doesn't have it.",
+        "This feature needs a CPU with AVX support, and this server's CPU doesn't have it. Use a server with a newer CPU, or pick a different tool.",
       FEATURE_INCOMPATIBLE: "This feature can't run with the current settings.",
-      FST_REQ_FILE_TOO_LARGE: "This file is too large to upload.",
+      FST_REQ_FILE_TOO_LARGE:
+        "This file is too large to upload. Try a smaller file, or ask your server admin to raise the upload limit.",
       IDLE_TIMEOUT: "You were signed out after being idle. Sign in again.",
       INPUT_MISSING: "A file or setting this step needs is missing.",
       INVALID_CIDR: "That IP address range isn't valid.",
@@ -6080,7 +6082,8 @@ export const en = {
       OIDC_ISSUER_SCHEME_MISMATCH: "The single sign-on issuer address doesn't match its scheme.",
       OIDC_NO_PASSWORD: "This account signs in with single sign-on, so it has no password.",
       PASSWORD_CHANGED: "Your password was changed. Sign in again.",
-      READONLY_SETTING: "This setting is read-only.",
+      READONLY_SETTING:
+        "The server manages this setting, so it can't be changed here. Ask your server admin if you need it changed.",
       SELF_DELETE: "You can't delete your own account.",
       SELF_DEMOTE: "You can't remove your own administrator role.",
       SELF_LOCKOUT: "This change would lock you out.",
@@ -6101,8 +6104,10 @@ export const en = {
       ENGINE_UNAVAILABLE: "This processing engine isn't available right now.",
       OCR_RUNTIME_UNAVAILABLE:
         "The OCR runtime isn't available. Install or update the Accurate OCR pack in Settings > AI Features, then try again.",
-      STORAGE_QUOTA_EXCEEDED: "Storage quota exceeded.",
-      TARGET_SIZE_EXCEEDED: "The result can't reach the target size.",
+      STORAGE_QUOTA_EXCEEDED:
+        "You're out of storage space. Delete some saved files, or ask an admin to raise your quota.",
+      TARGET_SIZE_EXCEEDED:
+        "The result can't reach the target size. Choose a larger target or a lower quality setting.",
       TOO_MANY_FRAMES: "This file has too many frames to process.",
       FEATURE_INSTALL_BUSY:
         "The install is updating the AI environment and can't be stopped right now. It will finish shortly.",
@@ -6147,7 +6152,8 @@ export const en = {
       FONT_UNSUPPORTED:
         "This font can't be converted. It may be damaged, too large, a font collection (.ttc), or a variable font this format can't hold.",
     },
-    generic: "An error occurred",
+    generic:
+      "Something went wrong. Try again, and if it keeps happening, ask your server admin to check the logs.",
     offline: "You're offline",
     reconnecting: "Reconnecting to server...",
     connected: "Connected",

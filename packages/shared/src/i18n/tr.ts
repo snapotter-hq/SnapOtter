@@ -6122,17 +6122,18 @@ export const tr: TranslationKeys = {
     versionLabel: "SnapOtter v{version}",
   },
   errors: {
-    networkFailed: "Ağ hatası",
+    networkFailed: "Sunucuya ulaşılamıyor. Bağlantınızı kontrol edip tekrar deneyin.",
     loadTemplatesFailed: "Şablonlar yüklenemedi",
     memeGenerationFailed: "Meme oluşturulamadı",
     loadFilesFailed: "Dosyalar yüklenemedi",
-    deleteFailed: "Silme başarısız oldu",
+    deleteFailed: "Silinemedi. Listeyi yenileyip tekrar deneyin.",
     readPdfFailed: "PDF okunamadı",
     conversionFailed: "Dönüştürme başarısız oldu",
     installFailed: "Kurulum başlatılamadı",
     uninstallFailed: "Kaldırma başarısız oldu",
     cancelInstallFailed: "Kurulum iptal edilemedi",
-    resetFailed: "Sıfırlama başarısız oldu",
+    resetFailed:
+      "Sıfırlanamadı. Tekrar deneyin; sorun sürerse sunucu yöneticinizden günlükleri kontrol etmesini isteyin.",
     codes: {
       MFA_ENROLLMENT_REQUIRED:
         "Yöneticiniz iki adımlı girişi gerektiriyor. Devam etmek için kurun.",
@@ -6146,9 +6147,10 @@ export const tr: TranslationKeys = {
       ENCODED_TEXT_INVALID:
         "Bu geçerli bir Base64 değil. Fazladan karakter ya da kesik bir son olup olmadığını kontrol edin.",
       FEATURE_CPU_UNSUPPORTED:
-        "Bu özellik AVX destekli bir işlemci gerektirir ve bu sunucunun işlemcisinde bu destek yok.",
+        "Bu özellik AVX destekli bir işlemci gerektirir ve bu sunucunun işlemcisinde bu destek yok. Daha yeni CPU'lu bir sunucu kullanın veya başka bir araç seçin.",
       FEATURE_INCOMPATIBLE: "Bu özellik mevcut ayarlarla çalışamaz.",
-      FST_REQ_FILE_TOO_LARGE: "Bu dosya yüklenemeyecek kadar büyük.",
+      FST_REQ_FILE_TOO_LARGE:
+        "Bu dosya yüklenemeyecek kadar büyük. Daha küçük bir dosya deneyin veya sunucu yöneticinizden yükleme sınırını artırmasını isteyin.",
       IDLE_TIMEOUT: "Hareketsiz kaldığınız için oturumunuz kapatıldı. Yeniden giriş yapın.",
       INPUT_MISSING: "Bu adımın ihtiyaç duyduğu bir dosya veya ayar eksik.",
       INVALID_CIDR: "Bu IP adresi aralığı geçerli değil.",
@@ -6172,7 +6174,8 @@ export const tr: TranslationKeys = {
         "Çoklu oturum açma yayımcı adresi, kullandığı şemayla uyuşmuyor.",
       OIDC_NO_PASSWORD: "Bu hesap çoklu oturum açmayla giriş yapıyor, bu yüzden parolası yok.",
       PASSWORD_CHANGED: "Parolanız değiştirildi. Yeniden giriş yapın.",
-      READONLY_SETTING: "Bu ayar salt okunur.",
+      READONLY_SETTING:
+        "Bu ayar sunucu tarafından yönetiliyor, bu yüzden burada değiştirilemez. Değiştirilmesi gerekiyorsa sunucu yöneticinizden isteyin.",
       SELF_DELETE: "Kendi hesabınızı silemezsiniz.",
       SELF_DEMOTE: "Kendi yönetici rolünüzü kaldıramazsınız.",
       SELF_LOCKOUT: "Bu değişiklik erişiminizi kilitler.",
@@ -6193,8 +6196,10 @@ export const tr: TranslationKeys = {
       ENGINE_UNAVAILABLE: "Bu işleme motoru şu anda kullanılamıyor.",
       OCR_RUNTIME_UNAVAILABLE:
         "OCR çalışma zamanı kullanılamıyor. Ayarlar > Yapay Zekâ Özellikleri bölümünden Accurate OCR paketini yükleyin veya güncelleyin, sonra tekrar deneyin.",
-      STORAGE_QUOTA_EXCEEDED: "Depolama kotası aşıldı.",
-      TARGET_SIZE_EXCEEDED: "Sonuç hedef boyuta ulaşamıyor.",
+      STORAGE_QUOTA_EXCEEDED:
+        "Depolama alanınız doldu. Kayıtlı dosyalardan bazılarını silin veya bir yöneticiden kotanızı artırmasını isteyin.",
+      TARGET_SIZE_EXCEEDED:
+        "Sonuç hedef boyuta ulaşamıyor. Daha büyük bir hedef veya daha düşük bir kalite seçin.",
       TOO_MANY_FRAMES: "Bu dosyada işlenemeyecek kadar çok kare var.",
       FEATURE_INSTALL_BUSY:
         "Kurulum AI ortamını güncelliyor ve şu anda durdurulamaz. Kısa süre içinde tamamlanacak.",
@@ -6239,7 +6244,8 @@ export const tr: TranslationKeys = {
       FONT_UNSUPPORTED:
         "Bu yazı tipi dönüştürülemiyor. Hasarlı, çok büyük, bir yazı tipi koleksiyonu (.ttc) ya da bu biçimin desteklemediği bir değişken yazı tipi olabilir.",
     },
-    generic: "Bir hata oluştu",
+    generic:
+      "Bir şeyler ters gitti. Tekrar deneyin; sorun sürerse sunucu yöneticinizden günlükleri kontrol etmesini isteyin.",
     offline: "Çevrimdışısınız",
     reconnecting: "Sunucuya yeniden bağlanılıyor...",
     connected: "Bağlandı",

@@ -28,7 +28,7 @@ describe("ApiError (#1445)", () => {
     expect(err).toBeInstanceOf(ApiError);
     expect(err).toBeInstanceOf(Error);
     expect(err).toMatchObject({
-      message: "An error occurred",
+      message: en.errors.generic,
       status: 409,
       code: "CONFLICT",
       body: { error: "Team name already exists", code: "CONFLICT" },
@@ -41,7 +41,7 @@ describe("ApiError (#1445)", () => {
     const err = await apiPost("/v1/teams").catch((e: unknown) => e);
 
     expect(err).toMatchObject({
-      message: "An error occurred",
+      message: en.errors.generic,
       status: 502,
       code: undefined,
       body: {},

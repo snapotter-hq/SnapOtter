@@ -6139,17 +6139,18 @@ export const nl: TranslationKeys = {
     versionLabel: "SnapOtter v{version}",
   },
   errors: {
-    networkFailed: "Netwerkfout",
+    networkFailed: "De server is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.",
     loadTemplatesFailed: "Sjablonen laden mislukt",
     memeGenerationFailed: "Meme genereren mislukt",
     loadFilesFailed: "Bestanden laden mislukt",
-    deleteFailed: "Verwijderen mislukt",
+    deleteFailed: "Verwijderen is niet gelukt. Vernieuw de lijst en probeer het opnieuw.",
     readPdfFailed: "PDF lezen mislukt",
     conversionFailed: "Conversie mislukt",
     installFailed: "Installatie starten mislukt",
     uninstallFailed: "Verwijderen van de installatie mislukt",
     cancelInstallFailed: "Installatie annuleren mislukt",
-    resetFailed: "Resetten mislukt",
+    resetFailed:
+      "Resetten is niet gelukt. Probeer het opnieuw en vraag je serverbeheerder de logs te controleren als het blijft mislukken.",
     codes: {
       MFA_ENROLLMENT_REQUIRED:
         "Uw beheerder vereist tweefactorauthenticatie. Stel dit in om door te gaan.",
@@ -6164,9 +6165,10 @@ export const nl: TranslationKeys = {
       ENCODED_TEXT_INVALID:
         "Dat is geen geldige Base64. Controleer op losse tekens of een afgekapt einde.",
       FEATURE_CPU_UNSUPPORTED:
-        "Deze functie heeft een processor met AVX-ondersteuning nodig, en de processor van deze server heeft dat niet.",
+        "Deze functie heeft een processor met AVX-ondersteuning nodig, en de processor van deze server heeft dat niet. Gebruik een server met een nieuwere CPU of kies een andere tool.",
       FEATURE_INCOMPATIBLE: "Deze functie kan niet draaien met de huidige instellingen.",
-      FST_REQ_FILE_TOO_LARGE: "Dit bestand is te groot om te uploaden.",
+      FST_REQ_FILE_TOO_LARGE:
+        "Dit bestand is te groot om te uploaden. Probeer een kleiner bestand of vraag je serverbeheerder de uploadlimiet te verhogen.",
       IDLE_TIMEOUT: "Je bent afgemeld wegens inactiviteit. Log opnieuw in.",
       INPUT_MISSING: "Een bestand of instelling die deze stap nodig heeft ontbreekt.",
       INVALID_CIDR: "Dit IP-adresbereik is niet geldig.",
@@ -6191,7 +6193,8 @@ export const nl: TranslationKeys = {
         "Het issuer-adres van de single sign-on komt niet overeen met het schema.",
       OIDC_NO_PASSWORD: "Dit account logt in met single sign-on en heeft dus geen wachtwoord.",
       PASSWORD_CHANGED: "Je wachtwoord is gewijzigd. Log opnieuw in.",
-      READONLY_SETTING: "Deze instelling is alleen-lezen.",
+      READONLY_SETTING:
+        "Deze instelling wordt door de server beheerd en kan hier niet worden gewijzigd. Vraag je serverbeheerder hem te wijzigen als dat nodig is.",
       SELF_DELETE: "Je kunt je eigen account niet verwijderen.",
       SELF_DEMOTE: "Je kunt je eigen beheerdersrol niet verwijderen.",
       SELF_LOCKOUT: "Door deze wijziging zou je buitengesloten worden.",
@@ -6212,8 +6215,10 @@ export const nl: TranslationKeys = {
       ENGINE_UNAVAILABLE: "Deze verwerkingsengine is op dit moment niet beschikbaar.",
       OCR_RUNTIME_UNAVAILABLE:
         "De OCR-runtime is niet beschikbaar. Installeer of werk het Accurate OCR-pakket bij in Instellingen > AI-functies en probeer het opnieuw.",
-      STORAGE_QUOTA_EXCEEDED: "Opslagquotum overschreden.",
-      TARGET_SIZE_EXCEEDED: "Het resultaat kan de doelgrootte niet halen.",
+      STORAGE_QUOTA_EXCEEDED:
+        "Je opslag is vol. Verwijder een paar opgeslagen bestanden of vraag een beheerder je quotum te verhogen.",
+      TARGET_SIZE_EXCEEDED:
+        "Het resultaat kan de doelgrootte niet halen. Kies een grotere doelgrootte of een lagere kwaliteit.",
       TOO_MANY_FRAMES: "Dit bestand heeft te veel frames om te verwerken.",
       FEATURE_INSTALL_BUSY:
         "De installatie werkt de AI-omgeving bij en kan nu niet worden gestopt. Ze is zo klaar.",
@@ -6264,7 +6269,8 @@ export const nl: TranslationKeys = {
       FONT_UNSUPPORTED:
         "Dit lettertype kan niet worden geconverteerd. Het is mogelijk beschadigd, te groot, een lettertypeverzameling (.ttc) of een variabel lettertype dat dit formaat niet ondersteunt.",
     },
-    generic: "Er is een fout opgetreden",
+    generic:
+      "Er is iets misgegaan. Probeer het opnieuw en vraag je serverbeheerder de logs te controleren als het blijft gebeuren.",
     offline: "Je bent offline",
     reconnecting: "Opnieuw verbinden met server...",
     connected: "Verbonden",

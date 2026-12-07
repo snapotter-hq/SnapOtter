@@ -6115,17 +6115,18 @@ export const id: TranslationKeys = {
     versionLabel: "SnapOtter v{version}",
   },
   errors: {
-    networkFailed: "Kesalahan jaringan",
+    networkFailed: "Tidak dapat menjangkau server. Periksa koneksi Anda dan coba lagi.",
     loadTemplatesFailed: "Gagal memuat templat",
     memeGenerationFailed: "Pembuatan meme gagal",
     loadFilesFailed: "Gagal memuat file",
-    deleteFailed: "Penghapusan gagal",
+    deleteFailed: "Tidak dapat menghapus. Segarkan daftar dan coba lagi.",
     readPdfFailed: "Gagal membaca PDF",
     conversionFailed: "Konversi gagal",
     installFailed: "Gagal memulai instalasi",
     uninstallFailed: "Pencopotan gagal",
     cancelInstallFailed: "Tidak dapat membatalkan instalasi",
-    resetFailed: "Pengaturan ulang gagal",
+    resetFailed:
+      "Tidak dapat mengatur ulang. Coba lagi, dan minta admin server memeriksa log jika terus gagal.",
     codes: {
       MFA_ENROLLMENT_REQUIRED:
         "Administrator Anda mewajibkan masuk dua faktor. Atur untuk melanjutkan.",
@@ -6140,9 +6141,10 @@ export const id: TranslationKeys = {
       ENCODED_TEXT_INVALID:
         "Itu bukan Base64 yang valid. Periksa karakter yang nyasar atau bagian akhir yang terpotong.",
       FEATURE_CPU_UNSUPPORTED:
-        "Fitur ini memerlukan CPU yang mendukung AVX, dan CPU server ini tidak mendukungnya.",
+        "Fitur ini memerlukan CPU yang mendukung AVX, dan CPU server ini tidak mendukungnya. Gunakan server dengan CPU yang lebih baru atau pilih alat lain.",
       FEATURE_INCOMPATIBLE: "Fitur ini tidak dapat berjalan dengan pengaturan saat ini.",
-      FST_REQ_FILE_TOO_LARGE: "File ini terlalu besar untuk diunggah.",
+      FST_REQ_FILE_TOO_LARGE:
+        "File ini terlalu besar untuk diunggah. Coba file yang lebih kecil atau minta admin server menaikkan batas unggahan.",
       IDLE_TIMEOUT: "Anda keluar karena tidak aktif. Masuk lagi.",
       INPUT_MISSING: "File atau pengaturan yang dibutuhkan langkah ini tidak ada.",
       INVALID_CIDR: "Rentang alamat IP itu tidak valid.",
@@ -6165,7 +6167,8 @@ export const id: TranslationKeys = {
       OIDC_ISSUER_SCHEME_MISMATCH: "Alamat penerbit single sign-on tidak cocok dengan skemanya.",
       OIDC_NO_PASSWORD: "Akun ini masuk dengan single sign-on, jadi tidak memiliki kata sandi.",
       PASSWORD_CHANGED: "Kata sandi Anda telah diubah. Masuk lagi.",
-      READONLY_SETTING: "Pengaturan ini hanya dapat dibaca.",
+      READONLY_SETTING:
+        "Setelan ini dikelola server, jadi tidak dapat diubah di sini. Minta admin server mengubahnya jika perlu.",
       SELF_DELETE: "Anda tidak dapat menghapus akun Anda sendiri.",
       SELF_DEMOTE: "Anda tidak dapat mencabut peran administrator Anda sendiri.",
       SELF_LOCKOUT: "Perubahan ini akan mengunci akses Anda.",
@@ -6186,8 +6189,10 @@ export const id: TranslationKeys = {
       ENGINE_UNAVAILABLE: "Mesin pemrosesan ini sedang tidak tersedia.",
       OCR_RUNTIME_UNAVAILABLE:
         "Runtime OCR tidak tersedia. Instal atau perbarui paket OCR Accurate di Pengaturan > Fitur AI, lalu coba lagi.",
-      STORAGE_QUOTA_EXCEEDED: "Kuota penyimpanan terlampaui.",
-      TARGET_SIZE_EXCEEDED: "Hasilnya tidak dapat mencapai ukuran target.",
+      STORAGE_QUOTA_EXCEEDED:
+        "Ruang penyimpanan Anda habis. Hapus beberapa file tersimpan atau minta admin menaikkan kuota Anda.",
+      TARGET_SIZE_EXCEEDED:
+        "Hasilnya tidak dapat mencapai ukuran target. Pilih target yang lebih besar atau kualitas yang lebih rendah.",
       TOO_MANY_FRAMES: "File ini memiliki terlalu banyak frame untuk diproses.",
       FEATURE_INSTALL_BUSY:
         "Instalasi sedang memperbarui lingkungan AI dan tidak dapat dihentikan sekarang. Instalasi akan segera selesai.",
@@ -6236,7 +6241,8 @@ export const id: TranslationKeys = {
       FONT_UNSUPPORTED:
         "Font ini tidak dapat dikonversi. Font mungkin rusak, terlalu besar, berupa koleksi font (.ttc), atau font variabel yang tidak didukung format ini.",
     },
-    generic: "Terjadi kesalahan",
+    generic:
+      "Terjadi kesalahan. Coba lagi, dan jika terus terjadi, minta admin server memeriksa log.",
     offline: "Anda sedang offline",
     reconnecting: "Menghubungkan ulang ke server...",
     connected: "Terhubung",
