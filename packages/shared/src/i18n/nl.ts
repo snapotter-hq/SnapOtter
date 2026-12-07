@@ -6446,7 +6446,7 @@ export const nl: TranslationKeys = {
     notInstalled: "Niet geïnstalleerd",
     queued: "In wachtrij voor installatie",
     installing: "Installeren",
-    imageNOfTotal: "Afbeelding {n} van {total}",
+    fileNOfTotal: "Bestand {n} van {total}",
     processingComplete: "Verwerking voltooid",
     fileStatusCompleted: "Voltooid",
     fileStatusFailed: "Mislukt",

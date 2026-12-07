@@ -6371,7 +6371,7 @@ export const ja: TranslationKeys = {
     notInstalled: "未インストール",
     queued: "インストール待ち",
     installing: "インストール中",
-    imageNOfTotal: "画像 {n}/{total}",
+    fileNOfTotal: "ファイル {n}/{total}",
     processingComplete: "処理が完了しました",
     fileStatusCompleted: "完了",
     fileStatusFailed: "失敗",

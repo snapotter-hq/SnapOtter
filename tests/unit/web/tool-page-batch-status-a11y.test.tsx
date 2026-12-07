@@ -46,6 +46,14 @@ function png(name: string): File {
   return new File([new ArrayBuffer(64)], name, { type: "image/png" });
 }
 
+function mp3(name: string): File {
+  return new File([new ArrayBuffer(64)], name, { type: "audio/mpeg" });
+}
+
+function pdf(name: string): File {
+  return new File([new ArrayBuffer(64)], name, { type: "application/pdf" });
+}
+
 function liveRegionText(): string {
   return document.querySelector('[aria-live="polite"]')?.textContent ?? "";
 }
@@ -207,5 +215,35 @@ describe("ToolPage batch status for assistive tech (#5453)", () => {
     });
 
     expect(liveRegionText()).toBe("Processing complete");
+  });
+});
+
+describe("ToolPage batch position label for assistive tech (#5675)", () => {
+  it("announces a media-neutral position for an audio batch", async () => {
+    renderToolPage("/audio/convert-audio");
+    await act(async () => {
+      useFileStore.getState().setFiles([mp3("a.mp3"), mp3("b.mp3")]);
+    });
+
+    expect(screen.getByRole("status", { name: "File 1 of 2" })).toBeDefined();
+  });
+
+  it("announces a media-neutral position for a PDF batch", async () => {
+    renderToolPage("/pdf/merge-pdf");
+    await act(async () => {
+      useFileStore.getState().setFiles([pdf("a.pdf"), pdf("b.pdf")]);
+    });
+
+    expect(screen.getByRole("status", { name: "File 1 of 2" })).toBeDefined();
+  });
+
+  it("keeps the visible pill as a bare position and only the name says file", async () => {
+    renderToolPage("/audio/convert-audio");
+    await act(async () => {
+      useFileStore.getState().setFiles([mp3("a.mp3"), mp3("b.mp3")]);
+    });
+
+    const pill = screen.getByRole("status", { name: "File 1 of 2" });
+    expect(pill.textContent).toBe("1 / 2");
   });
 });

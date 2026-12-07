@@ -6438,7 +6438,7 @@ export const ptBR: TranslationKeys = {
     notInstalled: "Não instalado",
     queued: "Na fila para instalação",
     installing: "Instalando",
-    imageNOfTotal: "Imagem {n} de {total}",
+    fileNOfTotal: "Arquivo {n} de {total}",
     processingComplete: "Processamento concluído",
     fileStatusCompleted: "Concluído",
     fileStatusFailed: "Falhou",

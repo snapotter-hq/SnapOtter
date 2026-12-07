@@ -6438,7 +6438,7 @@ export const pl: TranslationKeys = {
     notInstalled: "Niezainstalowane",
     queued: "W kolejce do instalacji",
     installing: "Instalowanie",
-    imageNOfTotal: "Obraz {n} z {total}",
+    fileNOfTotal: "Plik {n} z {total}",
     processingComplete: "Przetwarzanie zakończone",
     fileStatusCompleted: "Ukończone",
     fileStatusFailed: "Niepowodzenie",

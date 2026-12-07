@@ -6344,7 +6344,7 @@ export const ar: TranslationKeys = {
     notInstalled: "غير مُثبَّت",
     queued: "في قائمة انتظار التثبيت",
     installing: "جارٍ التثبيت",
-    imageNOfTotal: "الصورة {n} من {total}",
+    fileNOfTotal: "الملف {n} من {total}",
     processingComplete: "اكتملت المعالجة",
     fileStatusCompleted: "اكتمل",
     fileStatusFailed: "فشل",

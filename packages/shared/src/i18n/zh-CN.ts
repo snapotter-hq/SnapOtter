@@ -6001,7 +6001,7 @@ export const zhCN: TranslationKeys = {
     notInstalled: "未安装",
     queued: "排队安装中",
     installing: "安装中",
-    imageNOfTotal: "图片 {n}/{total}",
+    fileNOfTotal: "文件 {n}/{total}",
     processingComplete: "处理完成",
     fileStatusCompleted: "已完成",
     fileStatusFailed: "失败",

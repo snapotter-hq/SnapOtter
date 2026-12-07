@@ -6417,7 +6417,7 @@ export const tr: TranslationKeys = {
     notInstalled: "Kurulu değil",
     queued: "Kurulum sırasında",
     installing: "Kuruluyor",
-    imageNOfTotal: "{total} görselden {n}. görsel",
+    fileNOfTotal: "{total} dosyadan {n}. dosya",
     processingComplete: "İşlem tamamlandı",
     fileStatusCompleted: "Tamamlandı",
     fileStatusFailed: "Başarısız",

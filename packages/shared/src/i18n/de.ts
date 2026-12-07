@@ -6489,7 +6489,7 @@ export const de: TranslationKeys = {
     notInstalled: "Nicht installiert",
     queued: "In Warteschlange zur Installation",
     installing: "Wird installiert",
-    imageNOfTotal: "Bild {n} von {total}",
+    fileNOfTotal: "Datei {n} von {total}",
     processingComplete: "Verarbeitung abgeschlossen",
     fileStatusCompleted: "Abgeschlossen",
     fileStatusFailed: "Fehlgeschlagen",

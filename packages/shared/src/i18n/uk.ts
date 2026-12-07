@@ -6424,7 +6424,7 @@ export const uk: TranslationKeys = {
     notInstalled: "Не встановлено",
     queued: "У черзі на встановлення",
     installing: "Встановлення",
-    imageNOfTotal: "Зображення {n} з {total}",
+    fileNOfTotal: "Файл {n} з {total}",
     processingComplete: "Обробку завершено",
     fileStatusCompleted: "Готово",
     fileStatusFailed: "Помилка",

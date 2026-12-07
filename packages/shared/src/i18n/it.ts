@@ -6442,7 +6442,7 @@ export const it: TranslationKeys = {
     notInstalled: "Non installato",
     queued: "In coda per l'installazione",
     installing: "Installazione in corso",
-    imageNOfTotal: "Immagine {n} di {total}",
+    fileNOfTotal: "File {n} di {total}",
     processingComplete: "Elaborazione completata",
     fileStatusCompleted: "Completato",
     fileStatusFailed: "Non riuscito",
