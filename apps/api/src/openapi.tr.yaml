@@ -7593,8 +7593,7 @@ paths:
                     type: string
                     format: uri
                   minItems: 1
-                  maxItems: 50
-                  description: Getirilecek görüntülerin URL'leri (1-50)
+                  description: Getirilecek görüntülerin URL'leri (en az 1). İstek başına üst sınır, sunucunun MAX_URLS_PER_REQUEST ortam değişkeniyle belirlenir (varsayılan 50).
             example:
               urls:
                 - https://example.com/
@@ -35527,9 +35526,9 @@ x-i18n:
       provenance: machine
       outputHash: 2edd05032309
     ptr:/paths/~1api~1v1~1fetch-urls/post/requestBody/content/application~1json/schema/properties/urls/description:
-      sourceHash: cb362e6771e5
+      sourceHash: d858dfbd1492
       provenance: machine
-      outputHash: f38a4dfb8fe7
+      outputHash: 219ca7e2dedd
     ptr:/paths/~1api~1v1~1fetch-urls/post/responses/200/description:
       sourceHash: ec3e29284c4d
       provenance: machine

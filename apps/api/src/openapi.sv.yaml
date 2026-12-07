@@ -7593,8 +7593,7 @@ paths:
                     type: string
                     format: uri
                   minItems: 1
-                  maxItems: 50
-                  description: URL:er till bilder att hämta (1-50)
+                  description: URL:er till bilder att hämta (minst 1). Maxantalet per begäran styrs av serverns miljövariabel MAX_URLS_PER_REQUEST (standard 50).
             example:
               urls:
                 - https://example.com/
@@ -35523,9 +35522,9 @@ x-i18n:
       provenance: machine
       outputHash: f98af6265f68
     ptr:/paths/~1api~1v1~1fetch-urls/post/requestBody/content/application~1json/schema/properties/urls/description:
-      sourceHash: cb362e6771e5
+      sourceHash: d858dfbd1492
       provenance: machine
-      outputHash: 16e3e3beeba5
+      outputHash: aa82f922b624
     ptr:/paths/~1api~1v1~1fetch-urls/post/responses/200/description:
       sourceHash: ec3e29284c4d
       provenance: machine

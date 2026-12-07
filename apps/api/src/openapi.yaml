@@ -7486,8 +7486,10 @@ paths:
                     type: string
                     format: uri
                   minItems: 1
-                  maxItems: 50
-                  description: URLs of images to fetch (1-50)
+                  description: >-
+                    URLs of images to fetch (at least 1). The maximum per request
+                    is set by the server's MAX_URLS_PER_REQUEST environment
+                    variable (default 50).
             example:
               urls:
                 - https://example.com/

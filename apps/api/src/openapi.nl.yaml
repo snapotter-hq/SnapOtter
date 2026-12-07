@@ -7560,8 +7560,7 @@ paths:
                     type: string
                     format: uri
                   minItems: 1
-                  maxItems: 50
-                  description: URL's van op te halen afbeeldingen (1-50)
+                  description: URL's van op te halen afbeeldingen (minimaal 1). Het maximum per verzoek wordt bepaald door de omgevingsvariabele MAX_URLS_PER_REQUEST van de server (standaard 50).
             example:
               urls:
                 - https://example.com/
@@ -35458,9 +35457,9 @@ x-i18n:
       provenance: machine
       outputHash: fb176874c562
     ptr:/paths/~1api~1v1~1fetch-urls/post/requestBody/content/application~1json/schema/properties/urls/description:
-      sourceHash: cb362e6771e5
+      sourceHash: d858dfbd1492
       provenance: machine
-      outputHash: a9b6769e86fb
+      outputHash: 6e8626cc5b99
     ptr:/paths/~1api~1v1~1fetch-urls/post/responses/200/description:
       sourceHash: ec3e29284c4d
       provenance: machine

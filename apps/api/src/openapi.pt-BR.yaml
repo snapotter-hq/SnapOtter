@@ -7593,8 +7593,7 @@ paths:
                     type: string
                     format: uri
                   minItems: 1
-                  maxItems: 50
-                  description: URLs das imagens a buscar (1 a 50)
+                  description: URLs das imagens a buscar (pelo menos 1). O máximo por requisição é definido pela variável de ambiente MAX_URLS_PER_REQUEST do servidor (padrão 50).
             example:
               urls:
                 - https://example.com/
@@ -35528,9 +35527,9 @@ x-i18n:
       provenance: machine
       outputHash: 5cd6b52b28cf
     ptr:/paths/~1api~1v1~1fetch-urls/post/requestBody/content/application~1json/schema/properties/urls/description:
-      sourceHash: cb362e6771e5
+      sourceHash: d858dfbd1492
       provenance: machine
-      outputHash: 42c888ab48c5
+      outputHash: 28381765446e
     ptr:/paths/~1api~1v1~1fetch-urls/post/responses/200/description:
       sourceHash: ec3e29284c4d
       provenance: machine

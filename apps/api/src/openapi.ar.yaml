@@ -7592,8 +7592,7 @@ paths:
                     type: string
                     format: uri
                   minItems: 1
-                  maxItems: 50
-                  description: عناوين URL للصور المراد جلبها (من 1 إلى 50)
+                  description: عناوين URL للصور المراد جلبها (واحد على الأقل). يحدد الحد الأقصى لكل طلب متغير البيئة MAX_URLS_PER_REQUEST على الخادم (القيمة الافتراضية 50).
             example:
               urls:
                 - https://example.com/
@@ -35530,9 +35529,9 @@ x-i18n:
       provenance: machine
       outputHash: 703a4ff2b036
     ptr:/paths/~1api~1v1~1fetch-urls/post/requestBody/content/application~1json/schema/properties/urls/description:
-      sourceHash: cb362e6771e5
+      sourceHash: d858dfbd1492
       provenance: machine
-      outputHash: 352d0d7d131b
+      outputHash: 23b1316a6f30
     ptr:/paths/~1api~1v1~1fetch-urls/post/responses/200/description:
       sourceHash: ec3e29284c4d
       provenance: machine

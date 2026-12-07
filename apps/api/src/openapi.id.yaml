@@ -7593,8 +7593,7 @@ paths:
                     type: string
                     format: uri
                   minItems: 1
-                  maxItems: 50
-                  description: URL gambar yang akan diambil (1-50)
+                  description: URL gambar yang akan diambil (minimal 1). Batas maksimum per permintaan ditentukan oleh variabel lingkungan MAX_URLS_PER_REQUEST di server (default 50).
             example:
               urls:
                 - https://example.com/
@@ -35528,9 +35527,9 @@ x-i18n:
       provenance: machine
       outputHash: 8e422cd1de51
     ptr:/paths/~1api~1v1~1fetch-urls/post/requestBody/content/application~1json/schema/properties/urls/description:
-      sourceHash: cb362e6771e5
+      sourceHash: d858dfbd1492
       provenance: machine
-      outputHash: 1d0b5d764634
+      outputHash: 5c218553fd11
     ptr:/paths/~1api~1v1~1fetch-urls/post/responses/200/description:
       sourceHash: ec3e29284c4d
       provenance: machine
