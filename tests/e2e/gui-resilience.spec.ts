@@ -160,10 +160,10 @@ test.describe("Error Boundaries", () => {
   test("error boundary fallback has Go Home button that navigates to /", async ({
     loggedInPage: page,
   }) => {
-    // Trigger the REAL ErrorBoundary (App.tsx) rather than fabricating its
-    // markup. Abort the Automate page's lazy chunk so its dynamic import()
-    // rejects; React.lazy turns that rejection into a thrown error during
-    // render, which propagates to the nearest error boundary.
+    // Trigger the REAL ErrorBoundary (components/common/error-boundary.tsx)
+    // rather than fabricating its markup. Abort the Automate page's lazy chunk
+    // so its dynamic import() rejects; React.lazy turns that rejection into a
+    // thrown error during render, which propagates to the nearest error boundary.
     await page.route("**/automate-page-*.js", (route) => route.abort());
 
     await page.goto("/");
