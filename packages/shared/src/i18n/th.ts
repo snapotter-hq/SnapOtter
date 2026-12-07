@@ -6278,7 +6278,7 @@ export const th: TranslationKeys = {
     notInstalled: "ยังไม่ได้ติดตั้ง",
     queued: "อยู่ในคิวรอติดตั้ง",
     installing: "กำลังติดตั้ง",
-    imageNOfTotal: "รูปภาพที่ {n} จาก {total}",
+    fileNOfTotal: "ไฟล์ที่ {n} จาก {total}",
     processingComplete: "ประมวลผลเสร็จแล้ว",
     fileStatusCompleted: "เสร็จสิ้น",
     fileStatusFailed: "ล้มเหลว",

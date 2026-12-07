@@ -6003,7 +6003,7 @@ export const zhTW: TranslationKeys = {
     notInstalled: "未安裝",
     queued: "等待安裝中",
     installing: "安裝中",
-    imageNOfTotal: "圖片 {n}/{total}",
+    fileNOfTotal: "檔案 {n}/{total}",
     processingComplete: "處理完成",
     fileStatusCompleted: "已完成",
     fileStatusFailed: "失敗",

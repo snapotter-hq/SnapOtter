@@ -6392,7 +6392,7 @@ export const vi: TranslationKeys = {
     notInstalled: "Chưa cài đặt",
     queued: "Đang chờ cài đặt",
     installing: "Đang cài đặt",
-    imageNOfTotal: "Ảnh {n} / {total}",
+    fileNOfTotal: "Tệp {n} / {total}",
     processingComplete: "Xử lý hoàn tất",
     fileStatusCompleted: "Hoàn tất",
     fileStatusFailed: "Thất bại",

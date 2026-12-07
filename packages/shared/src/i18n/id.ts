@@ -6415,7 +6415,7 @@ export const id: TranslationKeys = {
     notInstalled: "Belum terpasang",
     queued: "Mengantre untuk dipasang",
     installing: "Memasang",
-    imageNOfTotal: "Gambar {n} dari {total}",
+    fileNOfTotal: "File {n} dari {total}",
     processingComplete: "Pemrosesan selesai",
     fileStatusCompleted: "Selesai",
     fileStatusFailed: "Gagal",

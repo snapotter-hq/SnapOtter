@@ -6324,7 +6324,7 @@ export const en = {
     notInstalled: "Not installed",
     queued: "Queued for install",
     installing: "Installing",
-    imageNOfTotal: "Image {n} of {total}",
+    fileNOfTotal: "File {n} of {total}",
     processingComplete: "Processing complete",
     processingFailed: "Processing failed",
     fileStatusCompleted: "Completed",

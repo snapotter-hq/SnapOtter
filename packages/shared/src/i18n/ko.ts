@@ -6316,7 +6316,7 @@ export const ko: TranslationKeys = {
     notInstalled: "설치되지 않음",
     queued: "설치 대기 중",
     installing: "설치 중",
-    imageNOfTotal: "이미지 {n}/{total}",
+    fileNOfTotal: "파일 {n}/{total}",
     processingComplete: "처리가 완료되었습니다",
     fileStatusCompleted: "완료",
     fileStatusFailed: "실패",

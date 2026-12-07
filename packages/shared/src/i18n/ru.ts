@@ -6427,7 +6427,7 @@ export const ru: TranslationKeys = {
     notInstalled: "Не установлено",
     queued: "В очереди на установку",
     installing: "Установка",
-    imageNOfTotal: "Изображение {n} из {total}",
+    fileNOfTotal: "Файл {n} из {total}",
     processingComplete: "Обработка завершена",
     fileStatusCompleted: "Готово",
     fileStatusFailed: "Ошибка",

@@ -6126,7 +6126,7 @@ export const hi: TranslationKeys = {
     notInstalled: "इंस्टॉल नहीं है",
     queued: "इंस्टॉल के लिए कतार में",
     installing: "इंस्टॉल हो रहा है",
-    imageNOfTotal: "छवि {n} / {total}",
+    fileNOfTotal: "फ़ाइल {n} / {total}",
     processingComplete: "प्रोसेसिंग पूरी हुई",
     fileStatusCompleted: "पूर्ण",
     fileStatusFailed: "विफल",

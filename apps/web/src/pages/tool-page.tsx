@@ -1698,7 +1698,7 @@ function ToolPageContent({
         {hasBatchUi && (
           <div
             role="status"
-            aria-label={format(t.a11y.imageNOfTotal, {
+            aria-label={format(t.a11y.fileNOfTotal, {
               n: selectedIndex + 1,
               total: entries.length,
             })}

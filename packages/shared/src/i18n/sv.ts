@@ -6413,7 +6413,7 @@ export const sv: TranslationKeys = {
     notInstalled: "Ej installerad",
     queued: "Köad för installation",
     installing: "Installerar",
-    imageNOfTotal: "Bild {n} av {total}",
+    fileNOfTotal: "Fil {n} av {total}",
     processingComplete: "Bearbetningen är klar",
     fileStatusCompleted: "Klar",
     fileStatusFailed: "Misslyckades",
