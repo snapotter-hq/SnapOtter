@@ -29,13 +29,6 @@ vi.mock("@/lib/api", async (importOriginal) => {
   };
 });
 
-vi.mock("qr-code-styling", () => ({
-  default: class {
-    append() {}
-    update() {}
-  },
-}));
-
 import { AvatarDropdown } from "@/components/layout/avatar-dropdown";
 import { SettingsDialog } from "@/components/settings/settings-dialog";
 import { I18nProvider } from "@/contexts/i18n-context";
