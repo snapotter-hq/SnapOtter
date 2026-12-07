@@ -41,6 +41,8 @@ describe("cross-platform image decoder dependencies", () => {
     expect(action).toMatch(/install-image-codecs\.sh"?[\s]+exr/);
 
     const workflow = read(".github/workflows/ci.yml");
+    // The docker build check must run when the script changes.
+    expect(workflow).toContain(sharedScript);
     for (const job of [
       workflowJob(workflow, "test-unit", "test-integration"),
       workflowJob(workflow, "test-integration", "test-e2e-smoke"),
@@ -52,6 +54,16 @@ describe("cross-platform image decoder dependencies", () => {
         job.indexOf("uses: ./.github/actions/imagemagick-exr"),
       );
     }
+  });
+
+  it("keeps the shared script inside the production build context (#4191)", () => {
+    // The production .dockerignore strips scripts/* except an explicit list; a
+    // missing negation turns the Dockerfile COPY into a build failure.
+    const patterns = read(".dockerignore")
+      .split("\n")
+      .map((line) => line.trim());
+    expect(patterns).toContain("scripts/*");
+    expect(patterns).toContain(`!${sharedScript}`);
   });
 
   it("installs the same coders in production and test containers through the shared script", () => {

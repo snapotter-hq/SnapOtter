@@ -150,7 +150,7 @@ jobs:
               docker=false
               for f in $changed; do
                 case "$f" in
-                  docker/*|.dockerignore|package.json|pnpm-lock.yaml|pnpm-workspace.yaml|turbo.json|tsconfig.base.json|LICENSE|patches/*|apps/*/package.json|apps/*/tsconfig.json|apps/*/vite.config.ts|apps/web/index.html|apps/web/postcss.config.js|packages/*/package.json|packages/*/tsconfig.json|scripts/bake-analytics.mjs|packages/ai/python/*) docker=true; break ;;
+                  docker/*|.dockerignore|package.json|pnpm-lock.yaml|pnpm-workspace.yaml|turbo.json|tsconfig.base.json|LICENSE|patches/*|apps/*/package.json|apps/*/tsconfig.json|apps/*/vite.config.ts|apps/web/index.html|apps/web/postcss.config.js|packages/*/package.json|packages/*/tsconfig.json|scripts/bake-analytics.mjs|scripts/install-image-codecs.sh|packages/ai/python/*) docker=true; break ;;
                 esac
               done
             else
