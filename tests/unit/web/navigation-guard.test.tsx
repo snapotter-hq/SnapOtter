@@ -20,6 +20,7 @@ import { track } from "@/lib/analytics";
 import { useEditorStore } from "@/stores/editor-store";
 import { useFileStore } from "@/stores/file-store";
 import { useSplitStore } from "@/stores/split-store";
+import { MockURL, stubNavigationGlobals } from "../../helpers/jsdom-globals.js";
 
 const TOOL_ROUTE = "/image/compress-image";
 
@@ -28,38 +29,6 @@ function makeFile(name: string): File {
 }
 
 let mintedObjectUrls = 0;
-
-/**
- * jsdom ships no URL.createObjectURL and the file store needs one. A subclass,
- * not the usual plain-object stub: the router builds `new URL(...)` on every
- * navigation, so the global has to stay constructable.
- *
- * Both halves are mocks, and every mint is a distinct string, so a test can say
- * WHICH url was revoked and WHEN. Against a constant url and a silent no-op
- * revoke, an assertion about blob lifetimes passes whatever the component does.
- */
-class MockURL extends URL {
-  static createObjectURL = vi.fn<() => string>();
-  static revokeObjectURL = vi.fn<(url: string) => void>();
-}
-
-const NodeRequest = globalThis.Request;
-
-/**
- * jsdom implements no fetch, so the `Request` in scope is Node's, and Node's
- * refuses jsdom's AbortSignal as a foreign brand. react-router builds one
- * Request per navigation, so without this every navigation throws. Node's
- * Request for everything else; only the signal is swapped past the check.
- */
-class MockRequest extends NodeRequest {
-  constructor(input: RequestInfo | URL, init: RequestInit = {}) {
-    const { signal, ...rest } = init;
-    super(input, rest);
-    Object.defineProperty(this, "signal", {
-      value: signal ?? new AbortController().signal,
-    });
-  }
-}
 
 /**
  * A data router, not MemoryRouter: the guard calls useBlocker, which only
@@ -192,10 +161,10 @@ let removeSpy: ReturnType<typeof vi.spyOn>;
 beforeEach(() => {
   mintedObjectUrls = 0;
   vi.mocked(track).mockClear();
-  MockURL.createObjectURL.mockReset().mockImplementation(() => `blob:mock-${++mintedObjectUrls}`);
-  MockURL.revokeObjectURL.mockReset();
-  vi.stubGlobal("URL", MockURL);
-  vi.stubGlobal("Request", MockRequest);
+  // Every mint is distinct, so a test can say WHICH url was revoked and WHEN.
+  stubNavigationGlobals({
+    createObjectURL: () => `blob:mock-${++mintedObjectUrls}`,
+  });
   useFileStore.getState().reset();
   useEditorStore.setState({ isDirty: false });
   useSplitStore.getState().reset();
