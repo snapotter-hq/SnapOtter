@@ -10,7 +10,16 @@
 
 import "@testing-library/jest-dom/vitest";
 import { en } from "@snapotter/shared/i18n/en.js";
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  createEvent,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const storage = vi.hoisted(() => new Map<string, string>());
@@ -342,5 +351,49 @@ describe("the mobile layout is guarded too", () => {
 
     fireEvent.click(screen.getByRole("button", { name: s.discardConfirm }));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  // The mobile root traps focus on the whole layout, and the confirm traps its
+  // own dialog inside it. Both used to answer the same Shift+Tab, so focus left
+  // the prompt through the Settings chrome behind it (#5686).
+  it("wraps Shift+Tab inside the nested confirm instead of leaving for the Settings chrome", async () => {
+    mobile.value = true;
+    renderDialog();
+    await waitForGeneral();
+    changeDefaultView("fullscreen");
+    pressEscape();
+
+    const dialog = prompt() as HTMLElement;
+    const keepEditing = within(dialog).getByRole("button", { name: s.discardKeepEditing });
+    const save = within(dialog).getByRole("button", { name: s.discardSave });
+    await waitFor(() => expect(keepEditing).toHaveFocus());
+
+    fireEvent.keyDown(keepEditing, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(save);
+
+    fireEvent.keyDown(save, { key: "Tab" });
+    expect(document.activeElement).toBe(keepEditing);
+  });
+
+  // WebKit's own Shift+Tab default can leave the prompt from its last answer.
+  // The trap has to walk back itself, and the outer mobile trap must not then
+  // jump focus to the close button behind the prompt.
+  it("handles Shift+Tab from the prompt's last answer itself", async () => {
+    mobile.value = true;
+    renderDialog();
+    await waitForGeneral();
+    changeDefaultView("fullscreen");
+    pressEscape();
+
+    const dialog = prompt() as HTMLElement;
+    const discard = within(dialog).getByRole("button", { name: s.discardConfirm });
+    const save = within(dialog).getByRole("button", { name: s.discardSave });
+
+    save.focus();
+    const event = createEvent.keyDown(save, { key: "Tab", shiftKey: true, cancelable: true });
+    save.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(discard);
   });
 });
