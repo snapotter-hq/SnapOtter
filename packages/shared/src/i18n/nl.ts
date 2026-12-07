@@ -6044,10 +6044,11 @@ export const nl: TranslationKeys = {
     nextStepsHint: "Doorgaan met hetzelfde bestand",
   },
   features: {
-    notEnabledTitle: "Functie niet ingeschakeld",
     notEnabledDescription:
       "Deze functie is niet ingeschakeld. Vraag je beheerder om het in te schakelen bij Instellingen.",
     requiresDownload: "Deze functie vereist een extra download (~{size})",
+    notInstalledTitle: "{name} is nog niet geïnstalleerd",
+    adminCanInstall: "Een beheerder kan het installeren via Instellingen > AI-functies.",
     retryButton: "Opnieuw proberen",
     queued: "In wachtrij voor installatie...",
     enableButton: "{name} inschakelen",
@@ -6338,6 +6339,10 @@ export const nl: TranslationKeys = {
   toolCard: {
     pin: "Vastzetten",
     unpin: "Losmaken",
+    aiStatusNotInstalled: "AI-functie niet geïnstalleerd",
+    aiStatusQueued: "AI-functie in wachtrij voor installatie",
+    aiStatusInstalling: "AI-functie wordt geïnstalleerd",
+    needsAdmin: "Beheerder nodig",
   },
   appLayout: {
     mobileNavTools: "Tools",

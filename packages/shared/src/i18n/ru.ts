@@ -6030,10 +6030,11 @@ export const ru: TranslationKeys = {
     nextStepsHint: "Продолжить с тем же файлом",
   },
   features: {
-    notEnabledTitle: "Функция не активирована",
     notEnabledDescription:
       "Эта функция не активирована. Попросите администратора включить её в Настройках.",
     requiresDownload: "Для этой функции требуется дополнительная загрузка (~{size})",
+    notInstalledTitle: "{name} ещё не установлен",
+    adminCanInstall: "Администратор может установить его в Настройках > AI-функции.",
     retryButton: "Повторить",
     queued: "В очереди на установку...",
     enableButton: "Включить {name}",
@@ -6320,6 +6321,10 @@ export const ru: TranslationKeys = {
   toolCard: {
     pin: "Закрепить",
     unpin: "Открепить",
+    aiStatusNotInstalled: "AI-функция не установлена",
+    aiStatusQueued: "AI-функция в очереди на установку",
+    aiStatusInstalling: "AI-функция устанавливается",
+    needsAdmin: "Нужен администратор",
   },
   appLayout: {
     mobileNavTools: "Инструменты",

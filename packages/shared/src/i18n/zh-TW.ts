@@ -5644,9 +5644,10 @@ export const zhTW: TranslationKeys = {
     nextStepsHint: "繼續使用同一個檔案",
   },
   features: {
-    notEnabledTitle: "功能未啟用",
     notEnabledDescription: "此功能未啟用。請讓管理員在設定中啟用。",
     requiresDownload: "此功能需要額外下載（約{size}）",
+    notInstalledTitle: "{name} 尚未安裝",
+    adminCanInstall: "管理員可以在設定 > AI功能中安裝。",
     retryButton: "重試",
     queued: "已加入安裝佇列...",
     enableButton: "啟用{name}",
@@ -5901,6 +5902,10 @@ export const zhTW: TranslationKeys = {
   toolCard: {
     pin: "釘選",
     unpin: "取消釘選",
+    aiStatusNotInstalled: "AI 功能未安裝",
+    aiStatusQueued: "AI 功能已加入安裝佇列",
+    aiStatusInstalling: "正在安裝 AI 功能",
+    needsAdmin: "需要管理員",
   },
   appLayout: {
     mobileNavTools: "工具",

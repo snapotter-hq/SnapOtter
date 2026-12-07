@@ -6058,10 +6058,11 @@ export const fr: TranslationKeys = {
     nextStepsHint: "Continuer avec le même fichier",
   },
   features: {
-    notEnabledTitle: "Fonctionnalité non activée",
     notEnabledDescription:
       "Cette fonctionnalité n'est pas activée. Demandez à votre administrateur de l'activer dans les Paramètres.",
     requiresDownload: "Cette fonctionnalité nécessite un téléchargement supplémentaire (~{size})",
+    notInstalledTitle: "{name} n'est pas encore installé",
+    adminCanInstall: "Un administrateur peut l'installer depuis Paramètres > Fonctionnalités AI.",
     retryButton: "Réessayer",
     queued: "En file d'attente pour l'installation...",
     enableButton: "Activer {name}",
@@ -6358,6 +6359,10 @@ export const fr: TranslationKeys = {
   toolCard: {
     pin: "Épingler",
     unpin: "Détacher",
+    aiStatusNotInstalled: "Fonctionnalité AI non installée",
+    aiStatusQueued: "Fonctionnalité AI en attente d'installation",
+    aiStatusInstalling: "Installation de la fonctionnalité AI",
+    needsAdmin: "Admin requis",
   },
   appLayout: {
     mobileNavTools: "Outils",

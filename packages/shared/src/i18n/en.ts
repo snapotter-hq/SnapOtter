@@ -5939,10 +5939,11 @@ export const en = {
     nextStepsHint: "Continue with the same file",
   },
   features: {
-    notEnabledTitle: "Feature Not Enabled",
     notEnabledDescription:
       "This feature is not enabled. Ask your administrator to enable it in Settings.",
     requiresDownload: "This feature requires an additional download (~{size})",
+    notInstalledTitle: "{name} isn't installed yet",
+    adminCanInstall: "An administrator can install it from Settings > AI Features.",
     retryButton: "Retry",
     queued: "Queued for installation...",
     enableButton: "Enable {name}",
@@ -6218,6 +6219,10 @@ export const en = {
   toolCard: {
     pin: "Pin",
     unpin: "Unpin",
+    aiStatusNotInstalled: "AI feature not installed",
+    aiStatusQueued: "AI feature queued for installation",
+    aiStatusInstalling: "AI feature installing",
+    needsAdmin: "Needs admin",
   },
   appLayout: {
     mobileNavTools: "Tools",

@@ -5743,9 +5743,10 @@ export const hi: TranslationKeys = {
     nextStepsHint: "उसी फ़ाइल के साथ जारी रखें",
   },
   features: {
-    notEnabledTitle: "फीचर सक्रिय नहीं है",
     notEnabledDescription: "यह फीचर सक्रिय नहीं है। अपने एडमिनिस्ट्रेटर से इसे सेटिंग्स में सक्रिय करने को कहें।",
     requiresDownload: "इस फीचर के लिए अतिरिक्त डाउनलोड आवश्यक है (~{size})",
+    notInstalledTitle: "{name} अभी इंस्टॉल नहीं है",
+    adminCanInstall: "एक एडमिनिस्ट्रेटर इसे सेटिंग्स > AI फीचर्स से इंस्टॉल कर सकता है।",
     retryButton: "पुनः प्रयास",
     queued: "इंस्टॉलेशन की कतार में...",
     enableButton: "{name} सक्रिय करें",
@@ -6019,6 +6020,10 @@ export const hi: TranslationKeys = {
   toolCard: {
     pin: "पिन करें",
     unpin: "अनपिन करें",
+    aiStatusNotInstalled: "AI फीचर इंस्टॉल नहीं है",
+    aiStatusQueued: "AI फीचर इंस्टॉलेशन के लिए कतार में है",
+    aiStatusInstalling: "AI फीचर इंस्टॉल हो रहा है",
+    needsAdmin: "एडमिन आवश्यक",
   },
   appLayout: {
     mobileNavTools: "टूल्स",

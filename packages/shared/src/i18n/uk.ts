@@ -6027,10 +6027,11 @@ export const uk: TranslationKeys = {
     nextStepsHint: "Продовжити з тим самим файлом",
   },
   features: {
-    notEnabledTitle: "Функція не активована",
     notEnabledDescription:
       "Ця функція не активована. Попросіть адміністратора увімкнути її у Налаштуваннях.",
     requiresDownload: "Для цієї функції потрібне додаткове завантаження (~{size})",
+    notInstalledTitle: "{name} ще не встановлено",
+    adminCanInstall: "Адміністратор може встановити його в Налаштуваннях > AI-функції.",
     retryButton: "Повторити",
     queued: "У черзі на встановлення...",
     enableButton: "Увімкнути {name}",
@@ -6317,6 +6318,10 @@ export const uk: TranslationKeys = {
   toolCard: {
     pin: "Закріпити",
     unpin: "Відкріпити",
+    aiStatusNotInstalled: "AI-функцію не встановлено",
+    aiStatusQueued: "AI-функція в черзі на встановлення",
+    aiStatusInstalling: "AI-функція встановлюється",
+    needsAdmin: "Потрібен адміністратор",
   },
   appLayout: {
     mobileNavTools: "Інструменти",

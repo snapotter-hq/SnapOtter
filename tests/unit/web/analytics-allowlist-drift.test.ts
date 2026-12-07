@@ -17,6 +17,7 @@ const MIRROR: Record<string, string[]> = {
   result_saved: ["tool_id"],
   search: ["results_count", "clicked_tool_id"],
   ai_bundle_prompted: ["bundle_id", "tool_id"],
+  ai_bundle_requested: ["bundle_id", "tool_id"],
   batch_processed: ["tool_id", "file_count", "status", "reason", "total_bytes", "failed_count"],
   editor_opened: [],
   editor_tool_used: ["editor_tool"],

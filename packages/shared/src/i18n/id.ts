@@ -6020,10 +6020,11 @@ export const id: TranslationKeys = {
     nextStepsHint: "Lanjutkan dengan file yang sama",
   },
   features: {
-    notEnabledTitle: "Fitur Tidak Diaktifkan",
     notEnabledDescription:
       "Fitur ini tidak diaktifkan. Minta administrator Anda untuk mengaktifkannya di Pengaturan.",
     requiresDownload: "Fitur ini memerlukan unduhan tambahan (~{size})",
+    notInstalledTitle: "{name} belum diinstal",
+    adminCanInstall: "Administrator dapat menginstalnya dari Pengaturan > Fitur AI.",
     retryButton: "Coba Lagi",
     queued: "Mengantre untuk instalasi...",
     enableButton: "Aktifkan {name}",
@@ -6307,6 +6308,10 @@ export const id: TranslationKeys = {
   toolCard: {
     pin: "Sematkan",
     unpin: "Lepas sematan",
+    aiStatusNotInstalled: "Fitur AI belum diinstal",
+    aiStatusQueued: "Fitur AI dalam antrean instalasi",
+    aiStatusInstalling: "Fitur AI sedang diinstal",
+    needsAdmin: "Butuh admin",
   },
   appLayout: {
     mobileNavTools: "Alat",

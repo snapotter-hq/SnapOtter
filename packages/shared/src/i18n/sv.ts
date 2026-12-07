@@ -6015,10 +6015,11 @@ export const sv: TranslationKeys = {
     nextStepsHint: "Fortsätt med samma fil",
   },
   features: {
-    notEnabledTitle: "Funktionen inte aktiverad",
     notEnabledDescription:
       "Denna funktion är inte aktiverad. Be din administrator att aktivera den i Inställningar.",
     requiresDownload: "Denna funktion kräver en extra nedladdning (~{size})",
+    notInstalledTitle: "{name} är inte installerad än",
+    adminCanInstall: "En administratör kan installera den under Inställningar > AI-funktioner.",
     retryButton: "Försök igen",
     queued: "I kö för installation...",
     enableButton: "Aktivera {name}",
@@ -6305,6 +6306,10 @@ export const sv: TranslationKeys = {
   toolCard: {
     pin: "Fäst",
     unpin: "Ta bort",
+    aiStatusNotInstalled: "AI-funktionen är inte installerad",
+    aiStatusQueued: "AI-funktionen väntar på installation",
+    aiStatusInstalling: "AI-funktionen installeras",
+    needsAdmin: "Admin krävs",
   },
   appLayout: {
     mobileNavTools: "Verktyg",

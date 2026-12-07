@@ -2,8 +2,8 @@ import { ANALYTICS_EVENTS } from "@snapotter/shared";
 import { describe, expect, it } from "vitest";
 
 describe("ANALYTICS_EVENTS", () => {
-  it("has exactly 29 event keys", () => {
-    expect(Object.keys(ANALYTICS_EVENTS)).toHaveLength(30);
+  it("has exactly 31 event keys", () => {
+    expect(Object.keys(ANALYTICS_EVENTS)).toHaveLength(31);
   });
 
   it("contains the expected keys", () => {
@@ -18,6 +18,7 @@ describe("ANALYTICS_EVENTS", () => {
     expect(ANALYTICS_EVENTS).toHaveProperty("PIPELINE_EXECUTED");
     expect(ANALYTICS_EVENTS).toHaveProperty("AI_BUNDLE_ACTION");
     expect(ANALYTICS_EVENTS).toHaveProperty("AI_BUNDLE_PROMPTED");
+    expect(ANALYTICS_EVENTS).toHaveProperty("AI_BUNDLE_REQUESTED");
     expect(ANALYTICS_EVENTS).toHaveProperty("BATCH_PROCESSED");
     expect(ANALYTICS_EVENTS).toHaveProperty("FEEDBACK_SUBMITTED");
     expect(ANALYTICS_EVENTS).toHaveProperty("ONBOARDING_SURVEY_SUBMITTED");
