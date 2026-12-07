@@ -6034,10 +6034,11 @@ export const ptBR: TranslationKeys = {
     nextStepsHint: "Continuar com o mesmo arquivo",
   },
   features: {
-    notEnabledTitle: "Recurso não ativado",
     notEnabledDescription:
       "Este recurso não está ativado. Peça ao administrador para ativá-lo nas Configurações.",
     requiresDownload: "Este recurso requer um download adicional (~{size})",
+    notInstalledTitle: "{name} ainda não está instalado",
+    adminCanInstall: "Um administrador pode instalá-lo em Configurações > Recursos de AI.",
     retryButton: "Tentar novamente",
     queued: "Na fila para instalação...",
     enableButton: "Ativar {name}",
@@ -6330,6 +6331,10 @@ export const ptBR: TranslationKeys = {
   toolCard: {
     pin: "Fixar",
     unpin: "Desafixar",
+    aiStatusNotInstalled: "Recurso de AI não instalado",
+    aiStatusQueued: "Recurso de AI na fila para instalação",
+    aiStatusInstalling: "Instalando recurso de AI",
+    needsAdmin: "Precisa de admin",
   },
   appLayout: {
     mobileNavTools: "Ferramentas",

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import type { FeatureBundleState } from "@snapotter/shared";
-import { TOOLS } from "@snapotter/shared";
+import { en, TOOLS } from "@snapotter/shared";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -111,5 +111,50 @@ describe("ToolCard AI bundle status", () => {
 
     // One SVG is the tool icon, the second is the missing-AI-bundle indicator.
     expect(container.querySelectorAll("svg")).toHaveLength(2);
+  });
+
+  it("gives the download indicator an accessible name for admins", () => {
+    render(
+      <MemoryRouter>
+        <ToolCard tool={passportPhoto} variant="descriptive" canInstall />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole("img", { name: en.toolCard.aiStatusNotInstalled })).toBeTruthy();
+  });
+
+  it("shows a Needs admin badge instead of the download indicator without settings:write", () => {
+    const { container } = render(
+      <MemoryRouter>
+        <ToolCard tool={passportPhoto} variant="descriptive" canInstall={false} />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText(en.toolCard.needsAdmin)).toBeTruthy();
+    expect(screen.queryByRole("img", { name: en.toolCard.aiStatusNotInstalled })).toBeNull();
+    // Only the tool icon remains; the download indicator is gone.
+    expect(container.querySelectorAll("svg")).toHaveLength(1);
+  });
+
+  it("labels the queued and installing indicators", () => {
+    useFeaturesStore.setState({ queued: ["background-removal"] });
+    const queued = render(
+      <MemoryRouter>
+        <ToolCard tool={passportPhoto} variant="descriptive" />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("img", { name: en.toolCard.aiStatusQueued })).toBeTruthy();
+    queued.unmount();
+
+    useFeaturesStore.setState({
+      queued: [],
+      installing: { "background-removal": { percent: 10, stage: "" } },
+    });
+    render(
+      <MemoryRouter>
+        <ToolCard tool={passportPhoto} variant="descriptive" />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("img", { name: en.toolCard.aiStatusInstalling })).toBeTruthy();
   });
 });

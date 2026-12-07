@@ -5964,9 +5964,10 @@ export const ar: TranslationKeys = {
     nextStepsHint: "تابع بالملف نفسه",
   },
   features: {
-    notEnabledTitle: "الميزة غير مفعّلة",
     notEnabledDescription: "هذه الميزة غير مفعّلة. اطلب من المسؤول تفعيلها في الإعدادات.",
     requiresDownload: "تتطلب هذه الميزة تحميلًا إضافيًا (~{size})",
+    notInstalledTitle: "{name} غير مثبّت بعد",
+    adminCanInstall: "يمكن للمسؤول تثبيته من الإعدادات > ميزات AI.",
     retryButton: "إعادة المحاولة",
     queued: "في انتظار التثبيت...",
     enableButton: "تفعيل {name}",
@@ -6238,6 +6239,10 @@ export const ar: TranslationKeys = {
   toolCard: {
     pin: "تثبيت",
     unpin: "إلغاء التثبيت",
+    aiStatusNotInstalled: "ميزة AI غير مثبّتة",
+    aiStatusQueued: "ميزة AI في قائمة انتظار التثبيت",
+    aiStatusInstalling: "جارٍ تثبيت ميزة AI",
+    needsAdmin: "تحتاج إلى مسؤول",
   },
   appLayout: {
     mobileNavTools: "الأدوات",

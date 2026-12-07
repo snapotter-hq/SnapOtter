@@ -5967,10 +5967,11 @@ export const ja: TranslationKeys = {
     nextStepsHint: "同じファイルで続ける",
   },
   features: {
-    notEnabledTitle: "機能が無効です",
     notEnabledDescription:
       "この機能は有効になっていません。管理者に設定からの有効化をご依頼ください。",
     requiresDownload: "この機能には追加ダウンロードが必要です（約{size}）",
+    notInstalledTitle: "{name}はまだインストールされていません",
+    adminCanInstall: "管理者が設定 > AI機能からインストールできます。",
     retryButton: "再試行",
     queued: "インストール待ちです...",
     enableButton: "{name}を有効化",
@@ -6262,6 +6263,10 @@ export const ja: TranslationKeys = {
   toolCard: {
     pin: "ピン留め",
     unpin: "ピン留め解除",
+    aiStatusNotInstalled: "AI機能は未インストールです",
+    aiStatusQueued: "AI機能はインストール待ちです",
+    aiStatusInstalling: "AI機能をインストールしています",
+    needsAdmin: "管理者が必要",
   },
   appLayout: {
     mobileNavTools: "ツール",

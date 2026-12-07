@@ -115,16 +115,25 @@ export function FeatureInstallPrompt({
   }, [isInstalling, t]);
 
   useEffect(() => {
-    if (!isAdmin || bundle.status === "installed") return;
-    // Install-prompt impression: the top of the AI-adoption funnel
-    // (prompted -> ai_bundle_action install -> tool_used is_ai_tool). Non-admins
-    // see a different "not enabled" message, not this prompt. tool_id splits a
-    // tool's opens into "stopped at the bundle gate" and the rest (#4819).
-    withAnalytics(({ track }) => {
-      track(ANALYTICS_EVENTS.AI_BUNDLE_PROMPTED, {
-        bundle_id: bundle.id,
-        ...(toolId && { tool_id: toolId }),
+    if (bundle.status === "installed") return;
+    const properties = {
+      bundle_id: bundle.id,
+      ...(toolId && { tool_id: toolId }),
+    };
+    if (isAdmin) {
+      // Install-prompt impression: the top of the AI-adoption funnel
+      // (prompted -> ai_bundle_action install -> tool_used is_ai_tool). tool_id
+      // splits a tool's opens into "stopped at the bundle gate" and the rest
+      // (#4819).
+      withAnalytics(({ track }) => {
+        track(ANALYTICS_EVENTS.AI_BUNDLE_PROMPTED, properties);
       });
+      return;
+    }
+    // A separate event from the admin prompt, so demand from people who cannot
+    // install does not land in the install funnel's counts (#5446).
+    withAnalytics(({ track }) => {
+      track(ANALYTICS_EVENTS.AI_BUNDLE_REQUESTED, properties);
     });
   }, [bundle.id, bundle.status, isAdmin, toolId]);
 
@@ -157,16 +166,25 @@ export function FeatureInstallPrompt({
   if (!isAdmin) {
     return (
       <div className="flex flex-col items-center justify-center h-full gap-4 text-center px-4">
-        <Download className="h-16 w-16 text-muted-foreground" />
-        <h2 className="text-xl font-semibold text-foreground">{t.features.notEnabledTitle}</h2>
-        <p className="text-muted-foreground max-w-md">{t.features.notEnabledDescription}</p>
+        <Download className="h-16 w-16 text-muted-foreground" aria-hidden="true" />
+        <div className="space-y-2">
+          <h2 className="text-xl font-semibold text-foreground">
+            {format(t.features.notInstalledTitle, { name: displayName })}
+          </h2>
+          <p className="text-muted-foreground max-w-md">{t.features.adminCanInstall}</p>
+          {downloadSizeLabel && (
+            <p className="text-sm text-muted-foreground">
+              {format(t.features.requiresDownload, { size: downloadSizeLabel })}
+            </p>
+          )}
+        </div>
       </div>
     );
   }
 
   return (
     <div className="flex flex-col items-center justify-center h-full gap-6 text-center px-4">
-      <Download className="h-16 w-16 text-muted-foreground" />
+      <Download className="h-16 w-16 text-muted-foreground" aria-hidden="true" />
       <div className="space-y-2">
         <h2 className="text-xl font-semibold text-foreground">
           {isRepair ? t.features.repairRequired : displayName}

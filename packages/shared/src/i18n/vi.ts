@@ -6001,10 +6001,11 @@ export const vi: TranslationKeys = {
     nextStepsHint: "Tiếp tục với tệp này",
   },
   features: {
-    notEnabledTitle: "Tính năng chưa được bật",
     notEnabledDescription:
       "Tính năng này chưa được bật. Hãy yêu cầu quản trị viên bật trong Cài đặt.",
     requiresDownload: "Tính năng này cần tải thêm (~{size})",
+    notInstalledTitle: "{name} chưa được cài đặt",
+    adminCanInstall: "Quản trị viên có thể cài đặt tại Cài đặt > Tính năng AI.",
     retryButton: "Thử lại",
     queued: "Đang xếp hàng để cài đặt...",
     enableButton: "Bật {name}",
@@ -6284,6 +6285,10 @@ export const vi: TranslationKeys = {
   toolCard: {
     pin: "Ghim",
     unpin: "Bỏ ghim",
+    aiStatusNotInstalled: "Tính năng AI chưa được cài đặt",
+    aiStatusQueued: "Tính năng AI đang chờ cài đặt",
+    aiStatusInstalling: "Đang cài đặt tính năng AI",
+    needsAdmin: "Cần quản trị viên",
   },
   appLayout: {
     mobileNavTools: "Công cụ",

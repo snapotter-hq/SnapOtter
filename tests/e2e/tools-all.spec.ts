@@ -33,9 +33,7 @@ test.describe("All tool pages render", () => {
       if (isAiTool) {
         const uploadVisible = await page.getByText("Upload from computer").isVisible();
         if (!uploadVisible) {
-          await expect(
-            page.getByText(/additional download|Feature Not Enabled/i).first(),
-          ).toBeVisible();
+          await expect(page.getByText(/additional download|installed yet/i).first()).toBeVisible();
           return;
         }
       }

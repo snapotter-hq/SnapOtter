@@ -6028,10 +6028,11 @@ export const tr: TranslationKeys = {
     nextStepsHint: "Aynı dosyayla devam et",
   },
   features: {
-    notEnabledTitle: "Özellik Etkin Değil",
     notEnabledDescription:
       "Bu özellik etkin değil. Yöneticinizden Ayarlar'dan etkinleştirmesini isteyin.",
     requiresDownload: "Bu özellik ek bir indirme gerektiriyor (~{size})",
+    notInstalledTitle: "{name} henüz yüklenmedi",
+    adminCanInstall: "Bir yönetici bunu Ayarlar > AI Özellikleri bölümünden yükleyebilir.",
     retryButton: "Yeniden Dene",
     queued: "Kurulum için sıraya alındı...",
     enableButton: "{name} Etkinleştir",
@@ -6310,6 +6311,10 @@ export const tr: TranslationKeys = {
   toolCard: {
     pin: "Sabitle",
     unpin: "Kaldır",
+    aiStatusNotInstalled: "AI özelliği yüklü değil",
+    aiStatusQueued: "AI özelliği kurulum için sırada",
+    aiStatusInstalling: "AI özelliği yükleniyor",
+    needsAdmin: "Yönetici gerekli",
   },
   appLayout: {
     mobileNavTools: "Araçlar",

@@ -20,6 +20,10 @@ export const ANALYTICS_EVENTS = {
   PIPELINE_EXECUTED: "pipeline_executed",
   AI_BUNDLE_ACTION: "ai_bundle_action",
   AI_BUNDLE_PROMPTED: "ai_bundle_prompted",
+  // A user without settings:write opened a tool whose bundle is not installed.
+  // Separate from AI_BUNDLE_PROMPTED so demand from people who cannot install
+  // is measurable without the admin funnel's counts (#5446).
+  AI_BUNDLE_REQUESTED: "ai_bundle_requested",
   BATCH_PROCESSED: "batch_processed",
   FEEDBACK_SUBMITTED: "feedback_submitted",
   // The onboarding usage survey (source: "onboarding") is a profiling survey,
@@ -165,6 +169,12 @@ export interface AiBundleActionProperties {
 export interface AiBundlePromptedProperties {
   bundle_id: string;
   /** Present when the prompt was shown on a tool page. */
+  tool_id?: string;
+}
+
+export interface AiBundleRequestedProperties {
+  bundle_id: string;
+  /** Present when the request came from a tool page. */
   tool_id?: string;
 }
 

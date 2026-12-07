@@ -1,5 +1,6 @@
 import {
   type AiBundlePromptedProperties,
+  type AiBundleRequestedProperties,
   type AnalyticsConfig,
   APP_VERSION,
   type BatchProcessedProperties,
@@ -91,6 +92,7 @@ const ALLOWED: Record<string, ReadonlySet<string>> = {
   result_saved: allowedKeys<ResultSavedProperties>({ tool_id: 1 }),
   search: allowedKeys<SearchProperties>({ results_count: 1, clicked_tool_id: 1 }),
   ai_bundle_prompted: allowedKeys<AiBundlePromptedProperties>({ bundle_id: 1, tool_id: 1 }),
+  ai_bundle_requested: allowedKeys<AiBundleRequestedProperties>({ bundle_id: 1, tool_id: 1 }),
   batch_processed: allowedKeys<BatchProcessedProperties>({
     tool_id: 1,
     file_count: 1,

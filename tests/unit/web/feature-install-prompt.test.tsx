@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import type { FeatureBundleState } from "@snapotter/shared";
+import { en } from "@snapotter/shared";
 import { de } from "@snapotter/shared/i18n/de.js";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -313,6 +314,66 @@ describe("FeatureInstallPrompt download ETA (#1050)", () => {
 
     expect(await screen.findByText(de.features.progressMessages[0])).toBeTruthy();
     expect(screen.queryByText("Almost there... probably...")).toBeNull();
+  });
+});
+
+describe("FeatureInstallPrompt non-admin branch (#5446)", () => {
+  beforeEach(() => {
+    trackMock.mockClear();
+    useFeaturesStore.setState({ installing: {}, errors: {}, queued: [] });
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("names the tool, points to Settings > AI Features, and shows the size", () => {
+    render(<FeatureInstallPrompt bundle={makeBundleState()} isAdmin={false} />);
+
+    expect(
+      screen.getByText(en.features.notInstalledTitle.replace("{name}", "Background Removal")),
+    ).toBeTruthy();
+    expect(screen.getByText(en.features.adminCanInstall)).toBeTruthy();
+    expect(screen.getByText(en.features.requiresDownload.replace("{size}", "4-5 GB"))).toBeTruthy();
+    expect(screen.queryByText(en.features.notEnabledDescription)).toBeNull();
+  });
+
+  it("uses the tool name when one is provided", () => {
+    render(
+      <FeatureInstallPrompt bundle={makeBundleState()} isAdmin={false} toolName="Passport Photo" />,
+    );
+
+    expect(
+      screen.getByText(en.features.notInstalledTitle.replace("{name}", "Passport Photo")),
+    ).toBeTruthy();
+  });
+
+  it("records a non-admin request that is distinct from the admin prompt", () => {
+    render(
+      <FeatureInstallPrompt
+        bundle={makeBundleState({ id: "face-detection" })}
+        isAdmin={false}
+        toolId="passport-photo"
+      />,
+    );
+
+    expect(trackMock).toHaveBeenCalledWith("ai_bundle_requested", {
+      bundle_id: "face-detection",
+      tool_id: "passport-photo",
+    });
+    expect(trackMock).not.toHaveBeenCalledWith("ai_bundle_prompted", expect.anything());
+  });
+
+  it("records nothing once the bundle is installed", () => {
+    render(
+      <FeatureInstallPrompt
+        bundle={makeBundleState({ status: "installed" })}
+        isAdmin={false}
+        toolId="passport-photo"
+      />,
+    );
+
+    expect(trackMock).not.toHaveBeenCalled();
   });
 });
 

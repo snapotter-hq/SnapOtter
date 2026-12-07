@@ -5915,9 +5915,10 @@ export const th: TranslationKeys = {
     nextStepsHint: "ทำต่อกับไฟล์เดิม",
   },
   features: {
-    notEnabledTitle: "ฟีเจอร์ยังไม่ได้เปิดใช้",
     notEnabledDescription: "ฟีเจอร์นี้ยังไม่ได้เปิดใช้ กรุณาขอให้ผู้ดูแลระบบเปิดในการตั้งค่า",
     requiresDownload: "ฟีเจอร์นี้ต้องดาวน์โหลดเพิ่มเติม (~{size})",
+    notInstalledTitle: "{name} ยังไม่ได้ติดตั้ง",
+    adminCanInstall: "ผู้ดูแลระบบสามารถติดตั้งได้ที่การตั้งค่า > ฟีเจอร์ AI",
     retryButton: "ลองอีกครั้ง",
     queued: "อยู่ในคิวรอติดตั้ง...",
     enableButton: "เปิดใช้ {name}",
@@ -6174,6 +6175,10 @@ export const th: TranslationKeys = {
   toolCard: {
     pin: "ปักหมุด",
     unpin: "เลิกปักหมุด",
+    aiStatusNotInstalled: "ฟีเจอร์ AI ยังไม่ได้ติดตั้ง",
+    aiStatusQueued: "ฟีเจอร์ AI อยู่ในคิวรอติดตั้ง",
+    aiStatusInstalling: "กำลังติดตั้งฟีเจอร์ AI",
+    needsAdmin: "ต้องใช้ผู้ดูแลระบบ",
   },
   appLayout: {
     mobileNavTools: "เครื่องมือ",

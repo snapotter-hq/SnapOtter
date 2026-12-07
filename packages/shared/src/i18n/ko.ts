@@ -5926,10 +5926,11 @@ export const ko: TranslationKeys = {
     nextStepsHint: "같은 파일로 계속하기",
   },
   features: {
-    notEnabledTitle: "기능이 활성화되지 않았습니다",
     notEnabledDescription:
       "이 기능이 활성화되지 않았습니다. 관리자에게 설정에서 활성화를 요청하세요.",
     requiresDownload: "이 기능은 추가 다운로드가 필요합니다 (약 {size})",
+    notInstalledTitle: "{name}: 아직 설치되지 않았습니다",
+    adminCanInstall: "관리자가 설정 > AI 기능에서 설치할 수 있습니다.",
     retryButton: "재시도",
     queued: "설치 대기 중...",
     enableButton: "{name} 활성화",
@@ -6208,6 +6209,10 @@ export const ko: TranslationKeys = {
   toolCard: {
     pin: "고정",
     unpin: "고정 해제",
+    aiStatusNotInstalled: "AI 기능이 설치되지 않았습니다",
+    aiStatusQueued: "AI 기능이 설치 대기 중입니다",
+    aiStatusInstalling: "AI 기능을 설치하는 중입니다",
+    needsAdmin: "관리자 필요",
   },
   appLayout: {
     mobileNavTools: "도구",
