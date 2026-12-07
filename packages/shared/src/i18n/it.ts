@@ -5272,6 +5272,11 @@ export const it: TranslationKeys = {
   },
   settings: {
     heading: "Impostazioni",
+    discardTitle: "Scartare le modifiche non salvate?",
+    discardBody: "Questa sezione ha modifiche che non hai salvato.",
+    discardKeepEditing: "Continua a modificare",
+    discardConfirm: "Scarta",
+    discardSave: "Salva",
     nav: {
       general: "Generali",
       systemSettings: "Impostazioni di sistema",

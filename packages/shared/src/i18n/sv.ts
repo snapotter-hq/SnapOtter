@@ -5255,6 +5255,11 @@ export const sv: TranslationKeys = {
   },
   settings: {
     heading: "Inställningar",
+    discardTitle: "Förkasta osparade ändringar?",
+    discardBody: "Det här avsnittet har ändringar som du inte har sparat.",
+    discardKeepEditing: "Fortsätt redigera",
+    discardConfirm: "Förkasta",
+    discardSave: "Spara",
     nav: {
       general: "Allmänt",
       systemSettings: "Systeminställningar",

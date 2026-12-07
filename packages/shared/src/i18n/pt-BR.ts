@@ -5266,6 +5266,11 @@ export const ptBR: TranslationKeys = {
   },
   settings: {
     heading: "Configurações",
+    discardTitle: "Descartar as alterações não salvas?",
+    discardBody: "Esta seção tem alterações que você não salvou.",
+    discardKeepEditing: "Continuar editando",
+    discardConfirm: "Descartar",
+    discardSave: "Salvar",
     nav: {
       general: "Geral",
       systemSettings: "Configurações do sistema",

@@ -4916,6 +4916,11 @@ export const zhCN: TranslationKeys = {
   },
   settings: {
     heading: "设置",
+    discardTitle: "放弃未保存的更改？",
+    discardBody: "此部分有尚未保存的更改。",
+    discardKeepEditing: "继续编辑",
+    discardConfirm: "放弃",
+    discardSave: "保存",
     nav: {
       general: "通用",
       systemSettings: "系统设置",

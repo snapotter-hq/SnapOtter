@@ -5257,6 +5257,11 @@ export const es: TranslationKeys = {
   },
   settings: {
     heading: "Configuración",
+    discardTitle: "¿Descartar los cambios sin guardar?",
+    discardBody: "Esta sección tiene cambios que no has guardado.",
+    discardKeepEditing: "Seguir editando",
+    discardConfirm: "Descartar",
+    discardSave: "Guardar",
     nav: {
       general: "General",
       systemSettings: "Configuración del sistema",

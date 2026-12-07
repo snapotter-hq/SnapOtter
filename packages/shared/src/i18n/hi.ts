@@ -5001,6 +5001,11 @@ export const hi: TranslationKeys = {
   },
   settings: {
     heading: "सेटिंग्स",
+    discardTitle: "बिना सहेजे बदलाव छोड़ दें?",
+    discardBody: "इस अनुभाग में ऐसे बदलाव हैं जिन्हें आपने सहेजा नहीं है।",
+    discardKeepEditing: "संपादन जारी रखें",
+    discardConfirm: "छोड़ दें",
+    discardSave: "सहेजें",
     nav: {
       general: "सामान्य",
       systemSettings: "सिस्टम सेटिंग्स",

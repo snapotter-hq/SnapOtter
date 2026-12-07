@@ -52,8 +52,6 @@ import {
   ApiKeysSection,
   PeopleSection,
   RolesSection,
-  SettingsDialog,
-  SystemSection,
   TeamsSection,
 } from "@/components/settings/settings-dialog";
 import { TwoFactorSettings } from "@/components/settings/two-factor-settings";
@@ -137,33 +135,6 @@ afterEach(() => {
 type Flow = [name: string, run: () => Promise<void>];
 
 const flows: Flow[] = [
-  [
-    "General: saving preferences (via the dialog)",
-    async () => {
-      apiPut.mockResolvedValueOnce({});
-      renderDe(<SettingsDialog open onClose={() => {}} />);
-      fireEvent.click(await screen.findByRole("button", { name: s.general.saveButton }));
-      await screen.findByText(s.general.saveSuccess);
-    },
-  ],
-  [
-    "System: saving settings",
-    async () => {
-      apiPut.mockResolvedValueOnce({});
-      renderDe(<SystemSection />);
-      fireEvent.click(await screen.findByRole("button", { name: s.system.saveButton }));
-      await screen.findByText(s.system.saveSuccess);
-    },
-  ],
-  [
-    "Admin security: saving settings",
-    async () => {
-      apiPut.mockResolvedValueOnce({});
-      renderDe(<AdminSecuritySettings />);
-      fireEvent.click(await screen.findByRole("button", { name: s.system.saveButton }));
-      await screen.findByText(s.security.securitySettingsSaved);
-    },
-  ],
   [
     "People: adding a user",
     async () => {
@@ -285,16 +256,19 @@ describe("Settings timers are cancelled when Settings closes", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it("still clears the success message after 3 seconds while Settings stays open", async () => {
+  it("keeps the success message up while the form is clean and schedules no timer (#5440)", async () => {
     apiPut.mockResolvedValueOnce({});
     renderDe(<AdminSecuritySettings />);
     fireEvent.click(await screen.findByRole("button", { name: s.system.saveButton }));
     await screen.findByText(s.security.securitySettingsSaved);
 
+    // Nothing clears it but the next edit, so a user who looks away can still
+    // tell the save landed.
+    expect(vi.getTimerCount()).toBe(0);
     await act(async () => {
       vi.advanceTimersByTime(3000);
     });
-    expect(screen.queryByText(s.security.securitySettingsSaved)).toBeNull();
+    expect(screen.getByText(s.security.securitySettingsSaved)).toBeInTheDocument();
     expect(vi.getTimerCount()).toBe(0);
   });
 
@@ -344,51 +318,6 @@ type Race = {
 const has = (text: string) => () => screen.queryByText(text) !== null;
 
 const races: Race[] = [
-  {
-    name: "General: saveMsg",
-    ms: 3000,
-    first: async () => {
-      apiPut.mockRejectedValueOnce(new Error("down")).mockResolvedValueOnce({});
-      renderDe(<SettingsDialog open onClose={() => {}} />);
-      fireEvent.click(await screen.findByRole("button", { name: s.general.saveButton }));
-      await screen.findByText(s.general.saveFailed);
-    },
-    second: async () => {
-      fireEvent.click(screen.getByRole("button", { name: s.general.saveButton }));
-      await screen.findByText(s.general.saveSuccess);
-    },
-    shown: has(s.general.saveSuccess),
-  },
-  {
-    name: "System: saveMsg",
-    ms: 3000,
-    first: async () => {
-      apiPut.mockRejectedValueOnce(new Error("down")).mockResolvedValueOnce({});
-      renderDe(<SystemSection />);
-      fireEvent.click(await screen.findByRole("button", { name: s.system.saveButton }));
-      await screen.findByText(s.system.saveFailed);
-    },
-    second: async () => {
-      fireEvent.click(screen.getByRole("button", { name: s.system.saveButton }));
-      await screen.findByText(s.system.saveSuccess);
-    },
-    shown: has(s.system.saveSuccess),
-  },
-  {
-    name: "Admin security: saveMsg",
-    ms: 3000,
-    first: async () => {
-      apiPut.mockRejectedValueOnce(new Error("down")).mockResolvedValueOnce({});
-      renderDe(<AdminSecuritySettings />);
-      fireEvent.click(await screen.findByRole("button", { name: s.system.saveButton }));
-      await screen.findByText(s.security.securitySettingsFailed);
-    },
-    second: async () => {
-      fireEvent.click(screen.getByRole("button", { name: s.system.saveButton }));
-      await screen.findByText(s.security.securitySettingsSaved);
-    },
-    shown: has(s.security.securitySettingsSaved),
-  },
   {
     name: "People: actionMsg",
     ms: 3000,

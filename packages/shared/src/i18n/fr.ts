@@ -5282,6 +5282,11 @@ export const fr: TranslationKeys = {
   },
   settings: {
     heading: "Paramètres",
+    discardTitle: "Abandonner les modifications non enregistrées ?",
+    discardBody: "Cette section contient des modifications que vous n'avez pas enregistrées.",
+    discardKeepEditing: "Continuer à modifier",
+    discardConfirm: "Abandonner",
+    discardSave: "Enregistrer",
     nav: {
       general: "Général",
       systemSettings: "Paramètres système",

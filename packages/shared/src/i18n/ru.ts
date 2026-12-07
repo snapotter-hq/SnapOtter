@@ -5266,6 +5266,11 @@ export const ru: TranslationKeys = {
   },
   settings: {
     heading: "Настройки",
+    discardTitle: "Отклонить несохранённые изменения?",
+    discardBody: "В этом разделе есть изменения, которые не сохранены.",
+    discardKeepEditing: "Продолжить редактирование",
+    discardConfirm: "Отклонить",
+    discardSave: "Сохранить",
     nav: {
       general: "Общие",
       systemSettings: "Системные настройки",

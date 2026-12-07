@@ -5248,6 +5248,11 @@ export const vi: TranslationKeys = {
   },
   settings: {
     heading: "Cài đặt",
+    discardTitle: "Bỏ qua các thay đổi chưa lưu?",
+    discardBody: "Phần này có những thay đổi bạn chưa lưu.",
+    discardKeepEditing: "Tiếp tục chỉnh sửa",
+    discardConfirm: "Bỏ qua",
+    discardSave: "Lưu",
     nav: {
       general: "Chung",
       systemSettings: "Cài đặt hệ thống",

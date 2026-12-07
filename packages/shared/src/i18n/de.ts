@@ -5290,6 +5290,11 @@ export const de: TranslationKeys = {
   },
   settings: {
     heading: "Einstellungen",
+    discardTitle: "Nicht gespeicherte Änderungen verwerfen?",
+    discardBody: "In diesem Bereich gibt es Änderungen, die noch nicht gespeichert sind.",
+    discardKeepEditing: "Weiter bearbeiten",
+    discardConfirm: "Verwerfen",
+    discardSave: "Speichern",
     nav: {
       general: "Allgemein",
       systemSettings: "Systemeinstellungen",

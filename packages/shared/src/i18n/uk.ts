@@ -5265,6 +5265,11 @@ export const uk: TranslationKeys = {
   },
   settings: {
     heading: "Налаштування",
+    discardTitle: "Відкинути незбережені зміни?",
+    discardBody: "У цьому розділі є зміни, які не збережено.",
+    discardKeepEditing: "Продовжити редагування",
+    discardConfirm: "Відкинути",
+    discardSave: "Зберегти",
     nav: {
       general: "Загальні",
       systemSettings: "Системні налаштування",
