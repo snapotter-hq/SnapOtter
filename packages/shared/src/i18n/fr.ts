@@ -6053,6 +6053,7 @@ export const fr: TranslationKeys = {
     downloadAllZipSize: "Tout télécharger (ZIP, {size})",
     downloadFilesZipSize: "Télécharger {count} fichiers (ZIP, {size})",
     downloadTypeSize: "Télécharger {type} ({size})",
+    copyImage: "Copier l'image",
   },
   features: {
     notEnabledTitle: "Fonctionnalité non activée",

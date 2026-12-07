@@ -5637,6 +5637,7 @@ export const zhCN: TranslationKeys = {
     downloadAllZipSize: "全部下载（ZIP，{size}）",
     downloadFilesZipSize: "下载 {count} 个文件（ZIP，{size}）",
     downloadTypeSize: "下载 {type}（{size}）",
+    copyImage: "复制图片",
   },
   features: {
     notEnabledTitle: "功能未启用",

@@ -6023,6 +6023,7 @@ export const tr: TranslationKeys = {
     downloadAllZipSize: "Tümünü İndir (ZIP, {size})",
     downloadFilesZipSize: "{count} dosya indir (ZIP, {size})",
     downloadTypeSize: "{type} indir ({size})",
+    copyImage: "Resmi kopyala",
   },
   features: {
     notEnabledTitle: "Özellik Etkin Değil",

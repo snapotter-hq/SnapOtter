@@ -6032,6 +6032,7 @@ export const pl: TranslationKeys = {
     downloadAllZipSize: "Pobierz wszystko (ZIP, {size})",
     downloadFilesZipSize: "Pobierz {count} plików (ZIP, {size})",
     downloadTypeSize: "Pobierz {type} ({size})",
+    copyImage: "Kopiuj obraz",
   },
   features: {
     notEnabledTitle: "Funkcja nieaktywna",

@@ -5962,6 +5962,7 @@ export const ja: TranslationKeys = {
     downloadAllZipSize: "一括ダウンロード（ZIP、{size}）",
     downloadFilesZipSize: "{count} 件のファイルをダウンロード（ZIP、{size}）",
     downloadTypeSize: "{type} をダウンロード（{size}）",
+    copyImage: "画像をコピー",
   },
   features: {
     notEnabledTitle: "機能が無効です",

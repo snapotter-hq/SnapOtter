@@ -5934,6 +5934,7 @@ export const en = {
     downloadAllZipSize: "Download All (ZIP, {size})",
     downloadFilesZipSize: "Download {count} files (ZIP, {size})",
     downloadTypeSize: "Download {type} ({size})",
+    copyImage: "Copy image",
   },
   features: {
     notEnabledTitle: "Feature Not Enabled",

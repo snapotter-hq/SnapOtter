@@ -1,20 +1,35 @@
 import { ANALYTICS_EVENTS, isSafeMessageError, SafeError } from "@snapotter/shared";
-import { AlertCircle, ArrowLeft, CheckCircle2, Download, FileText, FolderPlus } from "lucide-react";
-import { useCallback, useMemo } from "react";
+import {
+  AlertCircle,
+  ArrowLeft,
+  CheckCircle2,
+  Copy,
+  Download,
+  FileText,
+  FolderPlus,
+} from "lucide-react";
+import { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
+import { useTimeouts } from "@/hooks/use-timeouts";
 import { captureHandledError } from "@/lib/analytics";
 import { formatHeaders } from "@/lib/api";
 import { appUrl } from "@/lib/app-url";
+import {
+  buildClipboardImageBlob,
+  canCopyImagesToClipboard,
+  clipboardImageMode,
+} from "@/lib/copy-image";
 import { formatFileSize, triggerDownload } from "@/lib/download";
 import { classifyFeedbackError } from "@/lib/feedback";
 import { format } from "@/lib/format";
 import { withAnalytics } from "@/lib/lazy-analytics";
 import { isIgnoredError } from "@/lib/sentry-scrub";
-import { cn } from "@/lib/utils";
+import { cn, copyImageToClipboard } from "@/lib/utils";
 import { useFileStore } from "@/stores/file-store";
 import { type SaveFailure, useSaveToFilesStore } from "@/stores/save-to-files-store";
 import { ToolFeedbackPrompt } from "../feedback/tool-feedback-prompt";
+import { CopyFeedback, type CopyFeedbackStatus, useCopyNonce } from "./copy-feedback";
 
 /** Tools whose primary output is text/data, not a downloadable file. */
 const DATA_OUTPUT_TOOLS = new Set([
@@ -100,6 +115,22 @@ export function ReviewPanel({
 
   const isDataOutput = DATA_OUTPUT_TOOLS.has(currentToolId);
   const isMultiOutput = MULTI_OUTPUT_TOOLS.has(currentToolId);
+  const copyMode = clipboardImageMode(fileType);
+  // Copy is only meaningful for one image: batch results and multi-file ZIPs
+  // have no single image, and non-image or non-decodable formats would need a
+  // conversion the browser cannot do. Insecure installs have no clipboard API,
+  // so the button is hidden instead of failing after the click.
+  const canCopyImage =
+    copyMode !== null &&
+    downloadUrl != null &&
+    !isDataOutput &&
+    !isMultiOutput &&
+    (totalCount == null || totalCount <= 1) &&
+    canCopyImagesToClipboard();
+
+  const [copyStatus, setCopyStatus] = useState<CopyFeedbackStatus>("idle");
+  const [copyNonce, bumpCopyNonce] = useCopyNonce();
+  const later = useTimeouts();
 
   const sizeDelta = useMemo(() => {
     if (fileSize == null) return 0;
@@ -114,6 +145,23 @@ export function ReviewPanel({
     if (downloadUrl) triggerDownload(downloadUrl, filename);
     useFileStore.getState().claimSelected();
   };
+
+  const handleCopyImage = useCallback(() => {
+    const url = downloadUrl;
+    if (!url || copyMode === null) return;
+    // The promise goes straight into copyImageToClipboard so the clipboard
+    // write starts inside this click: WebKit drops the gesture across an await
+    // (#1979). Capture the entry before that await for the same reason the save
+    // handler does (#1777).
+    const entry = useFileStore.getState().entries.find((e) => e.processedUrl === url);
+    later.cancel("copyStatus");
+    void copyImageToClipboard(buildClipboardImageBlob(url, copyMode), "image/png").then((ok) => {
+      if (ok && entry) useFileStore.getState().markClaimedById(entry.id, url);
+      setCopyStatus(ok ? "copied" : "failed");
+      bumpCopyNonce();
+      later(() => setCopyStatus("idle"), 2000, "copyStatus");
+    });
+  }, [downloadUrl, copyMode, later, bumpCopyNonce]);
 
   // Per result, keyed by its URL, in a store that outlives this panel (#1502).
   const saveState = useSaveToFilesStore((s) => (downloadUrl ? s.byUrl[downloadUrl] : undefined));
@@ -197,6 +245,13 @@ export function ReviewPanel({
   const hasBatchStats =
     totalCount != null && totalCount > 1 && successCount != null && failedCount != null;
 
+  const copyLabel =
+    copyStatus === "copied"
+      ? t.common.copied
+      : copyStatus === "failed"
+        ? t.common.copyFailed
+        : t.reviewPanel.copyImage;
+
   return (
     <div className="space-y-3">
       <div className="border-t border-border" />
@@ -264,26 +319,55 @@ export function ReviewPanel({
 
       {/* Download button -- primary for non-data tools */}
       {!isDataOutput && downloadUrl != null && (
-        <button
-          type="button"
-          data-download-button
-          onClick={handleDownload}
-          className="w-full py-2.5 rounded-lg bg-primary text-primary-foreground font-medium text-sm flex items-center justify-center gap-2 hover:bg-primary/90"
-        >
-          <Download className="h-4 w-4" />
-          {isMultiOutput
-            ? format(t.reviewPanel.downloadAllZipSize, { size: formatFileSize(fileSize ?? 0) })
-            : hasBatchStats && successCount != null && successCount > 1
-              ? format(t.reviewPanel.downloadFilesZipSize, {
-                  count: successCount,
-                  size: formatFileSize(fileSize ?? 0),
-                })
-              : format(t.reviewPanel.downloadTypeSize, {
-                  type: fileType,
-                  size: formatFileSize(fileSize ?? 0),
-                })}
-        </button>
+        <div className="flex items-stretch gap-2">
+          <button
+            type="button"
+            data-download-button
+            onClick={handleDownload}
+            className="flex-1 py-2.5 rounded-lg bg-primary text-primary-foreground font-medium text-sm flex items-center justify-center gap-2 hover:bg-primary/90"
+          >
+            <Download className="h-4 w-4 shrink-0" />
+            {isMultiOutput
+              ? format(t.reviewPanel.downloadAllZipSize, { size: formatFileSize(fileSize ?? 0) })
+              : hasBatchStats && successCount != null && successCount > 1
+                ? format(t.reviewPanel.downloadFilesZipSize, {
+                    count: successCount,
+                    size: formatFileSize(fileSize ?? 0),
+                  })
+                : format(t.reviewPanel.downloadTypeSize, {
+                    type: fileType,
+                    size: formatFileSize(fileSize ?? 0),
+                  })}
+          </button>
+          {canCopyImage && (
+            <button
+              type="button"
+              data-copy-image-button
+              onClick={handleCopyImage}
+              title={copyLabel}
+              aria-label={copyLabel}
+              className={cn(
+                "shrink-0 py-2.5 px-3 rounded-lg border border-border font-medium text-sm flex items-center justify-center gap-2 transition-colors",
+                copyStatus === "copied"
+                  ? "text-success-ink"
+                  : copyStatus === "failed"
+                    ? "text-destructive-ink"
+                    : "text-foreground hover:bg-muted",
+              )}
+            >
+              {copyStatus === "copied" ? (
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+              ) : copyStatus === "failed" ? (
+                <AlertCircle className="h-4 w-4 shrink-0" />
+              ) : (
+                <Copy className="h-4 w-4 shrink-0" />
+              )}
+              <span className="whitespace-nowrap">{copyLabel}</span>
+            </button>
+          )}
+        </div>
       )}
+      <CopyFeedback status={copyStatus} nonce={copyNonce} />
 
       {/* Result already auto-saved to the library: show where it went
           instead of the manual save link (avoids duplicate saves). */}

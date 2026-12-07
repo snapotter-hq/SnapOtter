@@ -6010,6 +6010,7 @@ export const sv: TranslationKeys = {
     downloadAllZipSize: "Ladda ner alla (ZIP, {size})",
     downloadFilesZipSize: "Ladda ner {count} filer (ZIP, {size})",
     downloadTypeSize: "Ladda ner {type} ({size})",
+    copyImage: "Kopiera bild",
   },
   features: {
     notEnabledTitle: "Funktionen inte aktiverad",

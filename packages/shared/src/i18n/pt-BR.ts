@@ -6029,6 +6029,7 @@ export const ptBR: TranslationKeys = {
     downloadAllZipSize: "Baixar tudo (ZIP, {size})",
     downloadFilesZipSize: "Baixar {count} arquivos (ZIP, {size})",
     downloadTypeSize: "Baixar {type} ({size})",
+    copyImage: "Copiar imagem",
   },
   features: {
     notEnabledTitle: "Recurso não ativado",

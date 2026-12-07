@@ -5639,6 +5639,7 @@ export const zhTW: TranslationKeys = {
     downloadAllZipSize: "全部下載（ZIP，{size}）",
     downloadFilesZipSize: "下載 {count} 個檔案（ZIP，{size}）",
     downloadTypeSize: "下載 {type}（{size}）",
+    copyImage: "複製圖片",
   },
   features: {
     notEnabledTitle: "功能未啟用",
