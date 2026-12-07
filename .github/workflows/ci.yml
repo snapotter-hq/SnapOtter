@@ -195,6 +195,37 @@ jobs:
         # tests that execute these scripts cover their behavior better than a
         # lint rule. actionlint still validates syntax, expressions and actions.
         run: actionlint -shellcheck=
+      - name: Install shellcheck
+        env:
+          # Pinned release, verified against the upstream archive checksum. The
+          # hosted runner ships a shellcheck, but the self-hosted fleet runners
+          # that cover main do not, and the distro build differs between them,
+          # so both paths run the same binary.
+          SHELLCHECK_VERSION: 0.11.0
+        run: |
+          case "$(uname -m)" in
+            x86_64) asset=x86_64; sha=b7af85e41cc99489dcc21d66c6d5f3685138f06d34651e6d34b42ec6d54fe6f6 ;;
+            aarch64|arm64) asset=aarch64; sha=68a8133197a50beb8803f8d42f9908d1af1c5540d4bb05fdfca8c1fa47decefc ;;
+            *) echo "::error::unsupported architecture: $(uname -m)"; exit 1 ;;
+          esac
+          url="https://github.com/koalaman/shellcheck/releases/download/v${SHELLCHECK_VERSION}/shellcheck-v${SHELLCHECK_VERSION}.linux.${asset}.tar.gz"
+          curl --fail --location --silent --show-error --retry 3 \
+            --proto '=https' --tlsv1.2 --output "$RUNNER_TEMP/shellcheck.tar.gz" "$url"
+          printf '%s  %s\n' "$sha" "$RUNNER_TEMP/shellcheck.tar.gz" | sha256sum --check --strict -
+          tar -xzf "$RUNNER_TEMP/shellcheck.tar.gz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/shellcheck-v${SHELLCHECK_VERSION}" >> "$GITHUB_PATH"
+      - name: Lint shell scripts
+        # --severity=warning keeps the first pass on findings that can break the
+        # boot path. The .sh files carry sh or bash shebangs, so shellcheck
+        # picks the dialect per file; the s6 services use an s6 shebang it
+        # cannot read, hence -s sh. The s6 `up` units are execline, not sh, and
+        # are left out, except postgres-init/up, which is a shell script.
+        run: |
+          find docker -name '*.sh' -print0 | xargs -0 shellcheck --severity=warning
+          shellcheck --severity=warning --shell=sh \
+            docker/s6/s6-rc.d/*/run \
+            docker/s6/s6-rc.d/*/finish \
+            docker/s6/s6-rc.d/postgres-init/up
       - uses: ./.github/actions/setup
       - run: pnpm lint
       - name: License boundary check (D15)

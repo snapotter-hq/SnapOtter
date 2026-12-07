@@ -1,6 +1,6 @@
 #!/command/with-contenv sh
 . /usr/local/bin/embedded-lib.sh
-cd /app/apps/api
+cd /app/apps/api || exit 1
 # s6-setuidgid preserves the environment and does not set HOME, so the app would
 # inherit root's HOME=/root. Scope a writable HOME to this service only (not a
 # global export before /init) so postgres/redis do not inherit a snapotter-owned
