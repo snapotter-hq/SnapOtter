@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const root = process.cwd();
@@ -95,3 +96,74 @@ describe("cross-platform image decoder dependencies", () => {
     expect(result.stderr).toContain("usage: install-image-codecs.sh");
   });
 });
+
+/**
+ * Runs the shared script with stubbed apt and a stub convert that emits a long
+ * format list, so the EXR line is far from the end of the producer's output.
+ * That is the shape that made `convert -list format | grep -q EXR` racy: grep
+ * exits on the match, convert takes SIGPIPE mid-write, and pipefail reports 141
+ * (#5697).
+ */
+function runWithStubConvert(opts: { exr?: boolean; fillerLines?: number } = {}) {
+  const dir = mkdtempSync(join(tmpdir(), "image-codecs-"));
+  const bin = join(dir, "bin");
+  mkdirSync(bin);
+  const stubs: Record<string, string> = {
+    // The Docker builds are root, so the script installs without sudo.
+    id: "echo 0",
+    // timeout -k <grace> <budget> cmd...: run cmd as-is.
+    timeout: 'shift 3; exec "$@"',
+    // Both coder packages resolve, so the EXR probe always runs.
+    "apt-cache": "exit 0",
+    "apt-get": "exit 0",
+    convert: [
+      "printf '  PNG  rw-  Portable Network Graphics\\n'",
+      opts.exr === false ? "" : "printf '  EXR* rw-  High Dynamic Range\\n'",
+      // Well past any pipe buffer, so a grep that exits on the EXR line would
+      // close the pipe on the still-writing producer.
+      `for _ in $(seq 1 ${opts.fillerLines ?? 4000}); do`,
+      "  printf '  ABC  ---   filler filler filler filler filler filler filler filler\\n'",
+      "done",
+    ]
+      .filter(Boolean)
+      .join("\n"),
+  };
+  for (const [name, body] of Object.entries(stubs)) {
+    const path = join(bin, name);
+    writeFileSync(path, `#!/bin/bash\n${body}\n`);
+    chmodSync(path, 0o755);
+  }
+  const result = spawnSync("bash", [resolve(root, sharedScript), "all"], {
+    encoding: "utf8",
+    timeout: 30_000,
+    env: { PATH: `${bin}:${process.env.PATH}` },
+  });
+  return {
+    status: result.status,
+    output: `${result.stdout}${result.stderr}`,
+  };
+}
+
+describe.skipIf(process.platform === "win32")(
+  "EXR probe survives a long format list (#5697)",
+  () => {
+    it("tests a captured format list instead of piping convert into grep -q", () => {
+      const script = read(sharedScript);
+      expect(script).toMatch(/formats="\$\(convert -list format\)"/);
+      expect(script).toMatch(/grep -Eq '[^']*EXR[^']*' <<<"\$formats"/);
+      // The old shape lets grep -q close the pipe while convert is still writing.
+      expect(script).not.toMatch(/convert -list format\s*\|/);
+    });
+
+    it("passes when the EXR coder is listed early in a long output", () => {
+      const run = runWithStubConvert({ exr: true });
+      expect(run.status, run.output).toBe(0);
+    });
+
+    it("still fails when the coder is not listed", () => {
+      // Capture-then-test must keep the probe's verdict, not just avoid the race.
+      const run = runWithStubConvert({ exr: false });
+      expect(run.status, run.output).toBe(1);
+    });
+  },
+);
