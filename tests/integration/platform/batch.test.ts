@@ -24,6 +24,7 @@ import { bullPrefix } from "../../../apps/api/src/jobs/types.js";
 import { isToolInstalled } from "../../../apps/api/src/lib/feature-status.js";
 import { objectExists } from "../../../apps/api/src/lib/object-storage.js";
 import { fixtureDir, fixtures, readFixture } from "../../fixtures/index.js";
+import { hasWeasyprint } from "../../helpers/python-gate.js";
 import { expectOutcome } from "../../helpers/response-oracle.js";
 import { waitForTerminalFrame } from "../../helpers/terminal-frame.js";
 import { batchJobIdFor, resolveBatchJobId } from "../batch-alias.js";
@@ -1835,4 +1836,44 @@ describe("X-File-Notes header (#1292)", () => {
     expect(res.statusCode).toBe(200);
     expect(JSON.parse(decodeURIComponent(res.headers["x-file-notes"] as string))).toEqual({});
   }, 60_000);
+});
+
+// #5704: a batch child's result already carried the tool's warnings (#5699),
+// but the note rebuild dropped them, so a batch of pages that refused remote
+// resources looked clean. Needs WeasyPrint for the same reason the html-to-pdf
+// suite does.
+describe.skipIf(!hasWeasyprint)("X-File-Notes header: tool warnings (#5704)", () => {
+  it("carries each page's refusal notice through the batch", async () => {
+    const page = (url: string) =>
+      Buffer.from(`<!doctype html><html><body><img src="${url}" alt="cover"></body></html>`);
+    const { body, contentType } = createMultipartPayload([
+      {
+        name: "file",
+        filename: "one.html",
+        contentType: "text/html",
+        content: page("https://example.com/one.png"),
+      },
+      {
+        name: "file",
+        filename: "two.html",
+        contentType: "text/html",
+        content: page("https://example.com/two.png"),
+      },
+      { name: "settings", content: JSON.stringify({}) },
+    ]);
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/v1/tools/files/html-to-pdf/batch",
+      headers: { "content-type": contentType, authorization: `Bearer ${adminToken}` },
+      body,
+    });
+
+    expect(res.statusCode, res.body.slice(0, 300)).toBe(200);
+    const notes = JSON.parse(decodeURIComponent(res.headers["x-file-notes"] as string));
+    expect(notes["0"].warnings).toHaveLength(1);
+    expect(notes["0"].warnings[0]).toContain("https://example.com/one.png");
+    expect(notes["1"].warnings).toHaveLength(1);
+    expect(notes["1"].warnings[0]).toContain("https://example.com/two.png");
+  }, 180_000);
 });
