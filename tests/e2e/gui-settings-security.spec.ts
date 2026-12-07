@@ -283,8 +283,8 @@ test.describe("GUI Settings - API Keys Tab", () => {
     // Clean up: delete the key we just created
     const deleteBtn = page.locator("button[title='Delete key']").first();
     if (await deleteBtn.isVisible()) {
-      page.on("dialog", (d) => d.accept());
       await deleteBtn.click();
+      await page.getByTestId("confirm-dialog").getByRole("button", { name: "Delete key" }).click();
     }
   });
 
@@ -304,9 +304,9 @@ test.describe("GUI Settings - API Keys Tab", () => {
     await expect(page.getByText(keyName)).toBeVisible();
 
     // Clean up
-    page.on("dialog", (d) => d.accept());
     await page.locator("button[title='Delete key']").first().click();
-    await page.waitForTimeout(500);
+    await page.getByTestId("confirm-dialog").getByRole("button", { name: "Delete key" }).click();
+    await expect(page.getByTestId("confirm-dialog")).toHaveCount(0);
   });
 
   test("permission scoping toggle reveals checkboxes", async ({ loggedInPage: page }) => {
@@ -338,8 +338,8 @@ test.describe("GUI Settings - API Keys Tab", () => {
     await expect(page.getByText(keyName)).toBeVisible();
 
     // Delete it
-    page.on("dialog", (d) => d.accept());
     await page.locator("button[title='Delete key']").first().click();
+    await page.getByTestId("confirm-dialog").getByRole("button", { name: "Delete key" }).click();
 
     // Key name should disappear
     await expect(page.getByText(keyName)).not.toBeVisible({ timeout: 5_000 });

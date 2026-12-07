@@ -15,6 +15,7 @@ export const fr: TranslationKeys = {
     process: "Traiter",
     download: "Télécharger",
     cancel: "Annuler",
+    typeToConfirm: "Saisissez « {text} » pour confirmer",
     save: "Enregistrer",
     delete: "Supprimer",
     settings: "Paramètres",
@@ -5468,7 +5469,10 @@ export const fr: TranslationKeys = {
       createSuccess: "Utilisateur créé avec succès",
       createFailed: "Échec de la création de l'utilisateur",
       userLimitReached: "Limite d'utilisateurs atteinte ({max} maximum)",
-      deleteConfirm: 'Supprimer l\'utilisateur "{username}" ? Cette action est irréversible.',
+      deleteTitle: "Supprimer l'utilisateur",
+      deleteBody:
+        'Supprimer "{username}" efface ses fichiers et ferme toutes ses sessions. Cette action est irréversible.',
+      deleteConfirmLabel: "Supprimer l'utilisateur",
       deleteSuccess: 'Utilisateur "{username}" supprimé',
       deleteFailed: "Échec de la suppression de l'utilisateur",
       editHeading: "Modifier {username}",
@@ -5520,7 +5524,9 @@ export const fr: TranslationKeys = {
       duplicateTeamError: "Une équipe avec ce nom existe déjà",
       renameSuccess: "Équipe renommée",
       renameFailed: "Échec du renommage de l'équipe",
-      deleteConfirm: 'Supprimer l\'équipe "{name}" ? Les membres seront désaffectés.',
+      deleteTitle: "Supprimer l'équipe",
+      deleteBody: 'Supprimer "{name}" désaffecte ses membres. Cette action est irréversible.',
+      deleteConfirmLabel: "Supprimer l'équipe",
       deleteSuccess: 'Équipe "{name}" supprimée',
       deleteFailed: "Échec de la suppression de l'équipe",
       cannotDeleteDefault:
@@ -5565,9 +5571,11 @@ export const fr: TranslationKeys = {
       editCancelButton: "Annuler",
       updateSuccess: "Rôle mis à jour",
       updateFailed: "Échec de la mise à jour du rôle",
-      deleteConfirm:
-        'Supprimer le rôle "{name}" ? Ses {count} utilisateur(s) passeront au rôle intégré "user".',
-      deleteConfirmSimple: 'Supprimer le rôle "{name}" ?',
+      deleteTitle: "Supprimer le rôle",
+      deleteBody:
+        'Supprimer "{name}" déplace ses {count} utilisateurs vers le rôle intégré « user ». Cette action est irréversible.',
+      deleteBodySimple: 'La suppression de "{name}" est irréversible.',
+      deleteConfirmLabel: "Supprimer le rôle",
       deleteSuccess: 'Rôle "{name}" supprimé',
       deleteFailed: "Échec de la suppression du rôle",
       emptyState: "Aucun rôle trouvé.",
@@ -5658,8 +5666,10 @@ export const fr: TranslationKeys = {
       scopedPrefix: "Portée :",
       expiresPrefix: "Expire le {date}",
       deleteKeyTitle: "Supprimer la clé",
-      deleteConfirm:
-        "Supprimer cette clé API ? Les intégrations qui l'utilisent cesseront de fonctionner.",
+      deleteTitle: "Supprimer la clé API",
+      deleteBody:
+        'Supprimer "{name}" arrête toute intégration qui l\'utilise. Cette action est irréversible.',
+      deleteConfirmLabel: "Supprimer la clé",
       emptyState: "Aucune clé API pour le moment. Générez-en une pour commencer.",
       loadFailed: "Impossible de charger les clés API.",
     },
