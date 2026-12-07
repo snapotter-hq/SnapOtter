@@ -7560,8 +7560,7 @@ paths:
                     type: string
                     format: uri
                   minItems: 1
-                  maxItems: 50
-                  description: 取得する画像の URL（1-50 件）
+                  description: 取得する画像の URL（1 件以上）。リクエストあたりの上限はサーバーの環境変数 MAX_URLS_PER_REQUEST で設定します（既定値 50）。
             example:
               urls:
                 - https://example.com/
@@ -35459,9 +35458,9 @@ x-i18n:
       provenance: machine
       outputHash: 45581bc160c9
     ptr:/paths/~1api~1v1~1fetch-urls/post/requestBody/content/application~1json/schema/properties/urls/description:
-      sourceHash: cb362e6771e5
+      sourceHash: d858dfbd1492
       provenance: machine
-      outputHash: df005a722dec
+      outputHash: 2bbb4a0e5c40
     ptr:/paths/~1api~1v1~1fetch-urls/post/responses/200/description:
       sourceHash: ec3e29284c4d
       provenance: machine

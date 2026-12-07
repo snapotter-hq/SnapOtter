@@ -7559,8 +7559,7 @@ paths:
                     type: string
                     format: uri
                   minItems: 1
-                  maxItems: 50
-                  description: URL ของภาพที่ต้องการดึง (1-50)
+                  description: URL ของภาพที่ต้องการดึง (อย่างน้อย 1) จำนวนสูงสุดต่อคำขอถูกกำหนดโดยตัวแปรสภาพแวดล้อม MAX_URLS_PER_REQUEST ของเซิร์ฟเวอร์ (ค่าเริ่มต้น 50)
             example:
               urls:
                 - https://example.com/
@@ -35457,9 +35456,9 @@ x-i18n:
       provenance: machine
       outputHash: 3343a6d941cd
     ptr:/paths/~1api~1v1~1fetch-urls/post/requestBody/content/application~1json/schema/properties/urls/description:
-      sourceHash: cb362e6771e5
+      sourceHash: d858dfbd1492
       provenance: machine
-      outputHash: 460c8ed46c64
+      outputHash: e7c035cec890
     ptr:/paths/~1api~1v1~1fetch-urls/post/responses/200/description:
       sourceHash: ec3e29284c4d
       provenance: machine

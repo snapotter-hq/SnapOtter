@@ -7559,8 +7559,7 @@ paths:
                     type: string
                     format: uri
                   minItems: 1
-                  maxItems: 50
-                  description: 要擷取的影像 URL（1-50 個）
+                  description: 要擷取的影像 URL（至少 1 個）。每個請求的上限由伺服器的 MAX_URLS_PER_REQUEST 環境變數設定（預設 50）。
             example:
               urls:
                 - https://example.com/
@@ -35440,9 +35439,9 @@ x-i18n:
       provenance: machine
       outputHash: 4479119923b3
     ptr:/paths/~1api~1v1~1fetch-urls/post/requestBody/content/application~1json/schema/properties/urls/description:
-      sourceHash: cb362e6771e5
+      sourceHash: d858dfbd1492
       provenance: machine
-      outputHash: b580ac24f0b4
+      outputHash: 4aca20b5b385
     ptr:/paths/~1api~1v1~1fetch-urls/post/responses/200/description:
       sourceHash: ec3e29284c4d
       provenance: machine

@@ -7593,8 +7593,7 @@ paths:
                     type: string
                     format: uri
                   minItems: 1
-                  maxItems: 50
-                  description: URL зображень для отримання (від 1 до 50)
+                  description: URL зображень для отримання (щонайменше 1). Максимум на запит задає змінна середовища сервера MAX_URLS_PER_REQUEST (типово 50).
             example:
               urls:
                 - https://example.com/
@@ -35528,9 +35527,9 @@ x-i18n:
       provenance: machine
       outputHash: 99f05fccbde7
     ptr:/paths/~1api~1v1~1fetch-urls/post/requestBody/content/application~1json/schema/properties/urls/description:
-      sourceHash: cb362e6771e5
+      sourceHash: d858dfbd1492
       provenance: machine
-      outputHash: bb4ae5be72fc
+      outputHash: 58d029bd9348
     ptr:/paths/~1api~1v1~1fetch-urls/post/responses/200/description:
       sourceHash: ec3e29284c4d
       provenance: machine

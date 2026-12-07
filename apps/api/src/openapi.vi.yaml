@@ -7592,8 +7592,7 @@ paths:
                     type: string
                     format: uri
                   minItems: 1
-                  maxItems: 50
-                  description: Các URL ảnh cần tải (1-50)
+                  description: Các URL ảnh cần tải (ít nhất 1). Số lượng tối đa mỗi yêu cầu do biến môi trường MAX_URLS_PER_REQUEST của máy chủ quy định (mặc định 50).
             example:
               urls:
                 - https://example.com/
@@ -35526,9 +35525,9 @@ x-i18n:
       provenance: machine
       outputHash: 94e1d2363b23
     ptr:/paths/~1api~1v1~1fetch-urls/post/requestBody/content/application~1json/schema/properties/urls/description:
-      sourceHash: cb362e6771e5
+      sourceHash: d858dfbd1492
       provenance: machine
-      outputHash: a3c9581d946a
+      outputHash: 90b5f7e9e653
     ptr:/paths/~1api~1v1~1fetch-urls/post/responses/200/description:
       sourceHash: ec3e29284c4d
       provenance: machine
