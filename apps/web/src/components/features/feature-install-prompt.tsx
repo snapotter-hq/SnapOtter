@@ -3,25 +3,17 @@ import {
   FEATURE_BUNDLES,
   type FeatureBundleState,
   getRequiredBundlesForTool,
-  type TranslationKeys,
 } from "@snapotter/shared";
 import { AlertCircle, Clock, Download, Loader2, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { bundleDescription, bundleName } from "@/lib/bundle-i18n";
+import { formatTimeRemaining } from "@/lib/feature-eta";
 import { format, formatFileSize } from "@/lib/format";
 import { withAnalytics } from "@/lib/lazy-analytics";
 import { useFeaturesStore } from "@/stores/features-store";
 
-export function formatTimeRemaining(ms: number, t: TranslationKeys, locale: string): string {
-  if (ms < 60000) return t.features.lessThanMinute;
-  const mins = Math.round(ms / 60000);
-  const rule = new Intl.PluralRules(locale).select(mins);
-  if (rule === "one") return format(t.features.oneMinuteLeft, { mins });
-  if (rule === "two") return format(t.features.minutesLeftTwo, { mins });
-  if (rule === "few") return format(t.features.minutesLeftFew, { mins });
-  return format(t.features.minutesLeft, { mins });
-}
+export { formatTimeRemaining } from "@/lib/feature-eta";
 
 interface FeatureInstallPromptProps {
   bundle: FeatureBundleState;
@@ -62,14 +54,13 @@ export function FeatureInstallPrompt({
     clearError,
     installing,
     errors,
-    startTimes,
+    downloadEtaMs,
     queued,
   } = useFeaturesStore();
   const progress = installing[bundle.id] ?? null;
   const error = errors[bundle.id] ?? null;
   const isInstalling = !!progress;
   const isQueued = queued.includes(bundle.id);
-  const startTime = startTimes[bundle.id] ?? null;
   const displayName = toolName || bundleName(t, bundle);
   const displayDescription = toolDescription || bundleDescription(t, bundle);
   const isRepair = bundle.status === "error";
@@ -114,16 +105,14 @@ export function FeatureInstallPrompt({
   const [messageIndex, setMessageIndex] = useState(() =>
     Math.floor(Math.random() * t.features.progressMessages.length),
   );
-  const [now, setNow] = useState(Date.now());
 
   useEffect(() => {
     if (!isInstalling) return;
     const interval = setInterval(() => {
       setMessageIndex((prev) => (prev + 1) % t.features.progressMessages.length);
-      setNow(Date.now());
     }, 3000);
     return () => clearInterval(interval);
-  }, [isInstalling]);
+  }, [isInstalling, t]);
 
   useEffect(() => {
     if (!isAdmin || bundle.status === "installed") return;
@@ -139,14 +128,16 @@ export function FeatureInstallPrompt({
     });
   }, [bundle.id, bundle.status, isAdmin, toolId]);
 
-  const eta = (() => {
-    if (!progress || !startTime || progress.percent <= 2) return null;
-    const elapsed = now - startTime;
-    const rate = progress.percent / elapsed;
-    if (rate <= 0) return null;
-    const remaining = (100 - progress.percent) / rate;
-    return formatTimeRemaining(remaining, t, locale);
-  })();
+  // A byte rate only exists while the download frames carry bytes (#1050).
+  // Every later stage parks the percent at a marker, so the estimate goes
+  // away rather than extrapolating from it.
+  const etaMs = downloadEtaMs(bundle.id);
+  const eta = etaMs === null ? null : formatTimeRemaining(etaMs, t, locale);
+  // The stage text is the only real information once the download ends.
+  const progressLine =
+    progress?.bytes !== undefined
+      ? t.features.progressMessages[messageIndex]
+      : progress?.stage || t.features.progressMessages[messageIndex];
 
   function handleInstall() {
     clearError(bundle.id);
@@ -265,7 +256,7 @@ export function FeatureInstallPrompt({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm text-muted-foreground min-w-0">
               <Loader2 className="h-4 w-4 animate-spin shrink-0" />
-              <span className="italic truncate">{t.features.progressMessages[messageIndex]}</span>
+              <span className="italic truncate">{progressLine}</span>
             </div>
             {eta && <p className="text-xs text-muted-foreground shrink-0 ms-2">{eta}</p>}
           </div>

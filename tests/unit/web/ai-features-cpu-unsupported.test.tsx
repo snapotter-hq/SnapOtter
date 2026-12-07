@@ -50,7 +50,6 @@ beforeEach(() => {
     errors: {},
     queued: [],
     installAllActive: false,
-    startTimes: {},
     fetch: vi.fn(),
     installBundle,
   });

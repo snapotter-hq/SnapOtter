@@ -68,6 +68,13 @@ export interface SingleFileProgress {
   phase: "processing" | "complete" | "failed";
   stage?: string;
   percent: number;
+  /**
+   * Bytes transferred so far, with the expected total, on a download frame.
+   * A client estimates the time left from their rate; both are absent on
+   * frames whose percent is a stage marker (#1050).
+   */
+  bytes?: number;
+  total?: number;
   error?: string;
   /** Machine-readable reason for a failed frame, such as ENGINE_UNAVAILABLE. */
   code?: string;

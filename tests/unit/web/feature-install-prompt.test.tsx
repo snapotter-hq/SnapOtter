@@ -21,9 +21,39 @@ vi.mock("@/lib/lazy-analytics", () => ({
     use({ track: trackMock }),
 }));
 
+const apiPostMock = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/api", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/api")>();
+  return { ...actual, apiPost: apiPostMock };
+});
+
+const esInstances = vi.hoisted(() => ({
+  list: [] as Array<{
+    onmessage: ((event: { data: string }) => void) | null;
+    onerror: (() => void) | null;
+    close: () => void;
+  }>,
+}));
+vi.stubGlobal(
+  "EventSource",
+  class {
+    onmessage: ((event: { data: string }) => void) | null = null;
+    onerror: (() => void) | null = null;
+    readyState = 1;
+    constructor() {
+      esInstances.list.push(this);
+    }
+    close() {}
+  },
+);
+
 import { FeatureInstallPrompt } from "@/components/features/feature-install-prompt";
 import { I18nProvider, localeLoaders } from "@/contexts/i18n-context";
 import { useFeaturesStore } from "@/stores/features-store";
+
+// The earlier tests here replace store actions with vi.fn()s to assert the
+// click wiring; the ETA tests drive the real install flow.
+const realInstallBundle = useFeaturesStore.getState().installBundle;
 
 function makeBundleState(overrides: Partial<FeatureBundleState> = {}): FeatureBundleState {
   return {
@@ -50,7 +80,6 @@ describe("FeatureInstallPrompt", () => {
       errors: {},
       queued: [],
       installAllActive: false,
-      startTimes: {},
     });
   });
 
@@ -157,32 +186,87 @@ describe("FeatureInstallPrompt", () => {
 // Without a provider `t` defaults to `en`, where the pre-#1145 hardcoded
 // literals and the catalog values are byte-identical, so an English assertion
 // can't tell them apart. Render under a stored `de` choice instead.
-describe("FeatureInstallPrompt download ETA (#1145)", () => {
+describe("FeatureInstallPrompt download ETA (#1050)", () => {
   const NOW = 1_700_000_000_000;
+  const MB = 1024 * 1024;
   const BUNDLE_ID = "background-removal";
 
   beforeEach(() => {
     storage.set("snapotter-locale", "de");
     // The real de chunk import can outlast findBy's 1 s budget on a slow host (#5202).
     vi.spyOn(localeLoaders, "de").mockResolvedValue({ de });
-    vi.spyOn(Date, "now").mockReturnValue(NOW);
+    apiPostMock.mockResolvedValue({ jobId: "job-eta" });
+    useFeaturesStore.setState({ installBundle: realInstallBundle });
   });
 
   afterEach(() => {
     storage.clear();
+    esInstances.list.length = 0;
+    useFeaturesStore.setState({ installing: {}, errors: {}, queued: [] });
     vi.restoreAllMocks();
   });
 
-  // At 50% the remaining estimate equals the elapsed time, so elapsedMs picks
-  // the branch directly: under a minute, rounds to one minute, rounds to N.
-  it.each([
-    ["under a minute", 30_000, de.features.lessThanMinute],
-    ["about one minute", 75_000, de.features.oneMinuteLeft],
-    ["several minutes", 180_000, de.features.minutesLeft.replace("{mins}", "3")],
-  ])("renders the %s ETA from the active locale", async (_label, elapsedMs, expected) => {
+  /** Start a real install and replay the given download frames into its stream. */
+  async function startInstallWithFrames(
+    frames: Array<{ at: number; percent: number; bytes: number; total: number; stage: string }>,
+  ) {
+    const install = useFeaturesStore.getState().installBundle(BUNDLE_ID);
+    await vi.waitFor(() => expect(esInstances.list).toHaveLength(1));
+    const es = esInstances.list[0];
+    const nowSpy = vi.spyOn(Date, "now");
+    let last = NOW;
+    for (const frame of frames) {
+      last = frame.at;
+      nowSpy.mockReturnValue(frame.at);
+      es.onmessage?.({
+        data: JSON.stringify({
+          phase: "processing",
+          percent: frame.percent,
+          stage: frame.stage,
+          bytes: frame.bytes,
+          total: frame.total,
+        }),
+      });
+    }
+    await install;
+    nowSpy.mockReturnValue(last);
+  }
+
+  it("renders the ETA the byte rate implies while a download streams", async () => {
+    // 100 MB in 10 s is 10 MB/s; 1200 MB of the 1400 MB left is two minutes.
+    await startInstallWithFrames([
+      { at: NOW, percent: 40, bytes: 100 * MB, total: 1400 * MB, stage: "Downloading... 0.1 GB" },
+      {
+        at: NOW + 10_000,
+        percent: 60,
+        bytes: 200 * MB,
+        total: 1400 * MB,
+        stage: "Downloading... 0.2 GB",
+      },
+    ]);
+
+    render(
+      <I18nProvider>
+        <FeatureInstallPrompt bundle={makeBundleState()} isAdmin />
+      </I18nProvider>,
+    );
+
+    expect(await screen.findByText(de.features.minutesLeft.replace("{mins}", "2"))).toBeTruthy();
+    expect(screen.queryByText(/\{mins\}/)).toBeNull();
+  });
+
+  it("shows no estimate for a recovered install with no rate history", () => {
+    // The reload path gets one frame from the server and no samples, so the
+    // old straight-line estimate read "less than a minute" at 60%.
     useFeaturesStore.setState({
-      installing: { [BUNDLE_ID]: { percent: 50, stage: "Downloading" } },
-      startTimes: { [BUNDLE_ID]: NOW - elapsedMs },
+      installing: {
+        [BUNDLE_ID]: {
+          percent: 60,
+          stage: "Downloading... 2.0 GB",
+          bytes: 2_000 * MB,
+          total: 5_000 * MB,
+        },
+      },
     });
 
     render(
@@ -191,17 +275,34 @@ describe("FeatureInstallPrompt download ETA (#1145)", () => {
       </I18nProvider>,
     );
 
-    expect(await screen.findByText(expected)).toBeTruthy();
-    expect(screen.queryByText(/minutes? left/)).toBeNull();
-    expect(screen.queryByText(/\{mins\}/)).toBeNull();
+    expect(screen.queryByText(/verbleibend/)).toBeNull();
+    expect(screen.queryByText(de.features.lessThanMinute)).toBeNull();
+  });
+
+  it("shows the stage text and no estimate once the download ends", () => {
+    useFeaturesStore.setState({
+      installing: {
+        [BUNDLE_ID]: { percent: 88, stage: "Extracting packages and models..." },
+      },
+    });
+
+    render(
+      <I18nProvider>
+        <FeatureInstallPrompt bundle={makeBundleState()} isAdmin />
+      </I18nProvider>,
+    );
+
+    expect(screen.getByText("Extracting packages and models...")).toBeTruthy();
+    expect(screen.queryByText(/verbleibend/)).toBeNull();
   });
 
   // #1254: the rotating line used to be a hardcoded English array.
   it("renders the rotating progress line from the active locale", async () => {
     vi.spyOn(Math, "random").mockReturnValue(0);
+    // Byte counts mark this as a live download, which is when the rotating
+    // line shows; the stage text takes over for the later stages.
     useFeaturesStore.setState({
-      installing: { [BUNDLE_ID]: { percent: 50, stage: "Downloading" } },
-      startTimes: { [BUNDLE_ID]: NOW - 30_000 },
+      installing: { [BUNDLE_ID]: { percent: 50, stage: "", bytes: 1, total: 2 } },
     });
 
     render(
@@ -220,7 +321,7 @@ describe("FeatureInstallPrompt download ETA (#1145)", () => {
 describe("FeatureInstallPrompt impression analytics (#4819)", () => {
   beforeEach(() => {
     trackMock.mockClear();
-    useFeaturesStore.setState({ installing: {}, errors: {}, queued: [], startTimes: {} });
+    useFeaturesStore.setState({ installing: {}, errors: {}, queued: [] });
   });
 
   afterEach(() => {

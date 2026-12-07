@@ -74,7 +74,6 @@ beforeEach(() => {
     errors: {},
     queued: [],
     installAllActive: false,
-    startTimes: {},
     installBundle: vi.fn(),
   });
 });
