@@ -77,6 +77,30 @@ describe("CompressSettings default mode (#5439)", () => {
 
     expect(screen.getByTestId("compress-submit")).toBeDisabled();
   });
+
+  it("says why Compress is disabled in target size mode", () => {
+    render(<CompressSettings />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Target Size" }));
+
+    const submit = screen.getByTestId("compress-submit");
+    const reason = screen.getByTestId("compress-submit-reason");
+    expect(reason.textContent).toBe("Enter a target size");
+    expect(submit.getAttribute("aria-describedby")).toBe(reason.id);
+  });
+});
+
+describe("CompressSettings disabled reason with no file", () => {
+  beforeEach(() => {
+    useFileStore.getState().reset();
+  });
+
+  it("does not name a reason when only the file is missing", () => {
+    render(<CompressSettings />);
+
+    expect(screen.getByTestId("compress-submit")).toBeDisabled();
+    expect(screen.queryByTestId("compress-submit-reason")).toBeNull();
+  });
 });
 
 describe("CompressControls preloaded settings (#5439)", () => {

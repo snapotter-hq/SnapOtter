@@ -51,6 +51,17 @@ export const ru: TranslationKeys = {
     pageNotFound: "Страница не найдена",
     pageNotFoundDescription: "Запрашиваемая страница не существует или была перемещена.",
   },
+  toolSubmit: {
+    enterWidthOrHeight: "Укажите ширину или высоту",
+    enterPercentage: "Укажите процент масштабирования",
+    percentageTooLarge: "Процент масштабирования превышает максимум",
+    enterTargetSize: "Укажите целевой размер",
+    enterCropSize: "Укажите ширину и высоту обрезки",
+    enterPageRange: "Укажите диапазон страниц",
+    invalidDimensions: "Укажите ширину или высоту в допустимом диапазоне",
+    areaTooLarge: "Ширина и высота охватывают слишком много пикселей",
+    enterContentAwareSize: "Укажите ширину или высоту либо включите квадратное изменение размера",
+  },
   feedback: {
     navLabel: "Поделиться отзывом",
     navButtonLabel: "Отзыв",

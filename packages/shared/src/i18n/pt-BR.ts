@@ -50,6 +50,17 @@ export const ptBR: TranslationKeys = {
     pageNotFound: "Página não encontrada",
     pageNotFoundDescription: "A página que você procura não existe ou foi movida.",
   },
+  toolSubmit: {
+    enterWidthOrHeight: "Informe uma largura ou altura",
+    enterPercentage: "Informe uma porcentagem de escala",
+    percentageTooLarge: "A porcentagem de escala excede o máximo",
+    enterTargetSize: "Informe um tamanho desejado",
+    enterCropSize: "Informe a largura e a altura do recorte",
+    enterPageRange: "Informe um intervalo de páginas",
+    invalidDimensions: "Informe uma largura ou altura dentro do intervalo permitido",
+    areaTooLarge: "A largura e a altura cobrem pixels demais",
+    enterContentAwareSize: "Informe uma largura ou altura, ou ative o redimensionamento quadrado",
+  },
   feedback: {
     navLabel: "Compartilhar feedback",
     navButtonLabel: "Feedback",

@@ -51,6 +51,17 @@ export const de: TranslationKeys = {
     pageNotFound: "Seite nicht gefunden",
     pageNotFoundDescription: "Die gesuchte Seite existiert nicht oder wurde verschoben.",
   },
+  toolSubmit: {
+    enterWidthOrHeight: "Breite oder Höhe eingeben",
+    enterPercentage: "Skalierungsprozentsatz eingeben",
+    percentageTooLarge: "Der Skalierungsprozentsatz überschreitet das Maximum",
+    enterTargetSize: "Zielgröße eingeben",
+    enterCropSize: "Zuschnittbreite und -höhe eingeben",
+    enterPageRange: "Seitenbereich eingeben",
+    invalidDimensions: "Breite oder Höhe im zulässigen Bereich eingeben",
+    areaTooLarge: "Breite und Höhe umfassen zu viele Pixel",
+    enterContentAwareSize: "Breite oder Höhe eingeben oder quadratische Größenanpassung aktivieren",
+  },
   feedback: {
     navLabel: "Feedback geben",
     navButtonLabel: "Feedback",

@@ -50,6 +50,17 @@ export const vi: TranslationKeys = {
     pageNotFound: "Không tìm thấy trang",
     pageNotFoundDescription: "Trang bạn đang tìm không tồn tại hoặc đã được di chuyển.",
   },
+  toolSubmit: {
+    enterWidthOrHeight: "Nhập chiều rộng hoặc chiều cao",
+    enterPercentage: "Nhập phần trăm tỉ lệ",
+    percentageTooLarge: "Phần trăm tỉ lệ vượt quá mức tối đa",
+    enterTargetSize: "Nhập kích thước mục tiêu",
+    enterCropSize: "Nhập chiều rộng và chiều cao vùng cắt",
+    enterPageRange: "Nhập phạm vi trang",
+    invalidDimensions: "Nhập chiều rộng hoặc chiều cao trong phạm vi cho phép",
+    areaTooLarge: "Chiều rộng và chiều cao chiếm quá nhiều điểm ảnh",
+    enterContentAwareSize: "Nhập chiều rộng hoặc chiều cao, hoặc bật đổi kích thước vuông",
+  },
   feedback: {
     navLabel: "Chia sẻ phản hồi",
     navButtonLabel: "Phản hồi",

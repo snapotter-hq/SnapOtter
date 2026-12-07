@@ -51,6 +51,17 @@ export const pl: TranslationKeys = {
     pageNotFound: "Nie znaleziono strony",
     pageNotFoundDescription: "Strona, której szukasz, nie istnieje lub została przeniesiona.",
   },
+  toolSubmit: {
+    enterWidthOrHeight: "Podaj szerokość lub wysokość",
+    enterPercentage: "Podaj procent skalowania",
+    percentageTooLarge: "Procent skalowania przekracza maksimum",
+    enterTargetSize: "Podaj docelowy rozmiar",
+    enterCropSize: "Podaj szerokość i wysokość przycięcia",
+    enterPageRange: "Podaj zakres stron",
+    invalidDimensions: "Podaj szerokość lub wysokość w dozwolonym zakresie",
+    areaTooLarge: "Szerokość i wysokość obejmują zbyt wiele pikseli",
+    enterContentAwareSize: "Podaj szerokość lub wysokość albo włącz kwadratową zmianę rozmiaru",
+  },
   feedback: {
     navLabel: "Podziel się opinią",
     navButtonLabel: "Opinie",

@@ -49,6 +49,17 @@ export const zhCN: TranslationKeys = {
     pageNotFound: "页面未找到",
     pageNotFoundDescription: "您查找的页面不存在或已被移动。",
   },
+  toolSubmit: {
+    enterWidthOrHeight: "请输入宽度或高度",
+    enterPercentage: "请输入缩放百分比",
+    percentageTooLarge: "缩放百分比超过上限",
+    enterTargetSize: "请输入目标大小",
+    enterCropSize: "请输入裁剪宽度和高度",
+    enterPageRange: "请输入页码范围",
+    invalidDimensions: "请输入允许范围内的宽度或高度",
+    areaTooLarge: "宽度和高度覆盖的像素过多",
+    enterContentAwareSize: "请输入宽度或高度，或启用方形缩放",
+  },
   feedback: {
     navLabel: "分享反馈",
     navButtonLabel: "反馈",

@@ -50,6 +50,17 @@ export const sv: TranslationKeys = {
     pageNotFound: "Sidan hittades inte",
     pageNotFoundDescription: "Sidan du letar efter finns inte eller har flyttats.",
   },
+  toolSubmit: {
+    enterWidthOrHeight: "Ange en bredd eller höjd",
+    enterPercentage: "Ange en skalningsprocent",
+    percentageTooLarge: "Skalningsprocenten överstiger maxvärdet",
+    enterTargetSize: "Ange en målstorlek",
+    enterCropSize: "Ange bredd och höjd för beskärningen",
+    enterPageRange: "Ange ett sidintervall",
+    invalidDimensions: "Ange en bredd eller höjd inom det tillåtna intervallet",
+    areaTooLarge: "Bredden och höjden täcker för många pixlar",
+    enterContentAwareSize: "Ange en bredd eller höjd, eller aktivera kvadratisk storleksändring",
+  },
   feedback: {
     navLabel: "Dela feedback",
     navButtonLabel: "Feedback",

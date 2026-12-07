@@ -51,6 +51,17 @@ export const uk: TranslationKeys = {
     pageNotFound: "Сторінку не знайдено",
     pageNotFoundDescription: "Сторінка, яку ви шукаєте, не існує або була переміщена.",
   },
+  toolSubmit: {
+    enterWidthOrHeight: "Укажіть ширину або висоту",
+    enterPercentage: "Укажіть відсоток масштабування",
+    percentageTooLarge: "Відсоток масштабування перевищує максимум",
+    enterTargetSize: "Укажіть цільовий розмір",
+    enterCropSize: "Укажіть ширину й висоту обрізання",
+    enterPageRange: "Укажіть діапазон сторінок",
+    invalidDimensions: "Укажіть ширину або висоту в дозволеному діапазоні",
+    areaTooLarge: "Ширина й висота охоплюють забагато пікселів",
+    enterContentAwareSize: "Укажіть ширину або висоту чи ввімкніть квадратну зміну розміру",
+  },
   feedback: {
     navLabel: "Поділитися відгуком",
     navButtonLabel: "Відгук",

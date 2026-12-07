@@ -50,6 +50,17 @@ export const th: TranslationKeys = {
     pageNotFound: "ไม่พบหน้านี้",
     pageNotFoundDescription: "หน้าที่คุณกำลังมองหาไม่มีอยู่หรือถูกย้ายแล้ว",
   },
+  toolSubmit: {
+    enterWidthOrHeight: "ป้อนความกว้างหรือความสูง",
+    enterPercentage: "ป้อนเปอร์เซ็นต์การย่อขยาย",
+    percentageTooLarge: "เปอร์เซ็นต์การย่อขยายเกินค่าสูงสุด",
+    enterTargetSize: "ป้อนขนาดเป้าหมาย",
+    enterCropSize: "ป้อนความกว้างและความสูงของพื้นที่ครอป",
+    enterPageRange: "ป้อนช่วงหน้า",
+    invalidDimensions: "ป้อนความกว้างหรือความสูงในช่วงที่อนุญาต",
+    areaTooLarge: "ความกว้างและความสูงครอบคลุมพิกเซลมากเกินไป",
+    enterContentAwareSize: "ป้อนความกว้างหรือความสูง หรือเปิดการปรับขนาดเป็นสี่เหลี่ยม",
+  },
   feedback: {
     navLabel: "แสดงความคิดเห็น",
     navButtonLabel: "ความคิดเห็น",

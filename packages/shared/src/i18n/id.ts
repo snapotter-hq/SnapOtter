@@ -50,6 +50,17 @@ export const id: TranslationKeys = {
     pageNotFound: "Halaman tidak ditemukan",
     pageNotFoundDescription: "Halaman yang Anda cari tidak ada atau telah dipindahkan.",
   },
+  toolSubmit: {
+    enterWidthOrHeight: "Masukkan lebar atau tinggi",
+    enterPercentage: "Masukkan persentase skala",
+    percentageTooLarge: "Persentase skala melebihi batas maksimum",
+    enterTargetSize: "Masukkan ukuran target",
+    enterCropSize: "Masukkan lebar dan tinggi pangkasan",
+    enterPageRange: "Masukkan rentang halaman",
+    invalidDimensions: "Masukkan lebar atau tinggi dalam rentang yang diizinkan",
+    areaTooLarge: "Lebar dan tinggi mencakup terlalu banyak piksel",
+    enterContentAwareSize: "Masukkan lebar atau tinggi, atau aktifkan pengubahan ukuran persegi",
+  },
   feedback: {
     navLabel: "Bagikan masukan",
     navButtonLabel: "Masukan",

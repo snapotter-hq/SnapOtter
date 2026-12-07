@@ -51,6 +51,17 @@ export const ja: TranslationKeys = {
     pageNotFound: "ページが見つかりません",
     pageNotFoundDescription: "お探しのページは存在しないか、移動された可能性があります。",
   },
+  toolSubmit: {
+    enterWidthOrHeight: "幅または高さを入力してください",
+    enterPercentage: "拡大率を入力してください",
+    percentageTooLarge: "拡大率が上限を超えています",
+    enterTargetSize: "目標サイズを入力してください",
+    enterCropSize: "切り抜きの幅と高さを入力してください",
+    enterPageRange: "ページ範囲を入力してください",
+    invalidDimensions: "許容範囲内の幅または高さを入力してください",
+    areaTooLarge: "幅と高さのピクセル数が多すぎます",
+    enterContentAwareSize: "幅または高さを入力するか、正方形リサイズを有効にしてください",
+  },
   feedback: {
     navLabel: "フィードバックを送る",
     navButtonLabel: "フィードバック",

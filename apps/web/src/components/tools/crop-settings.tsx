@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Crop } from "react-image-crop";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { ToolSubmitButton } from "@/components/common/tool-submit-button";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -225,6 +226,7 @@ export function CropSettings({
   })?.id;
 
   const canSubmit = hasFile && hasSize && !processing;
+  const disabledReason = hasFile && !hasSize ? t.toolSubmit.enterCropSize : undefined;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" data-crop-form>
@@ -398,16 +400,16 @@ export function CropSettings({
           elapsed={progress.elapsed}
         />
       ) : (
-        <button
-          type="submit"
-          data-testid="crop-submit"
+        <ToolSubmitButton
           disabled={!canSubmit}
-          className="w-full py-2.5 rounded-lg bg-primary text-primary-foreground font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          disabledReason={disabledReason}
+          processing={processing}
+          testId="crop-submit"
         >
           {files.length > 1
             ? format(t.toolSettings.crop.submitBatch, { count: files.length })
             : t.toolSettings.crop.submit}
-        </button>
+        </ToolSubmitButton>
       )}
 
       {/* Download */}
