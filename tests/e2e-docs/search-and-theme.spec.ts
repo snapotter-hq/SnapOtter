@@ -166,4 +166,26 @@ test.describe("Localized nav stays inside the viewport", () => {
       });
     }
   }
+
+  // #5646: at 1440px the Star button has already hidden and the cluster's Fund
+  // button still holds the ru nav 12px past the edge. The theme toggle is the
+  // control that has to survive: the cluster carries the only one above 1440px,
+  // because github-stars.css hides VitePress's own inline toggle there.
+  test("/ru/guide/getting-started fits at 1440px with the theme toggle intact", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/ru/guide/getting-started");
+    await waitForHydration(page);
+    await expect(page.locator("html")).toHaveAttribute("data-star-fit", /\S/);
+
+    const right = await page
+      .locator(".VPNavBar .content-body")
+      .evaluate((el) => el.getBoundingClientRect().right);
+    expect(right).toBeLessThanOrEqual(1440.5);
+
+    await expect(page.locator(".nav-bar-right button[role=switch]")).toBeVisible();
+    await expect(page.locator(".VPNavBarMenu")).toBeVisible();
+    await expect(page.locator(".nav-search-btn-wait")).toBeVisible();
+  });
 });
