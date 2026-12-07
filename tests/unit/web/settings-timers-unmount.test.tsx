@@ -47,13 +47,6 @@ vi.mock("@/lib/utils", async (importOriginal) => {
 
 vi.mock("@/hooks/use-auth", () => ({ useAuth }));
 
-vi.mock("qr-code-styling", () => ({
-  default: class {
-    append() {}
-    update() {}
-  },
-}));
-
 import {
   AdminSecuritySettings,
   ApiKeysSection,

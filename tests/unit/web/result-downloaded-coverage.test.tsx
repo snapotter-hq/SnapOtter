@@ -18,13 +18,6 @@ vi.mock("@/lib/image-preview", () => ({
   fetchDecodedPreview: vi.fn(() => Promise.resolve(null)),
   revokePreviewUrl: vi.fn(),
 }));
-vi.mock("qr-code-styling", () => ({
-  default: class FakeQRCodeStyling {
-    download = vi.fn();
-    append = vi.fn();
-    update = vi.fn();
-  },
-}));
 
 import { BarcodeGenerateSettings } from "@/components/tools/barcode-generate-settings";
 import { BarcodeReadSettings, resetBarcodeResults } from "@/components/tools/barcode-read-settings";

@@ -28,13 +28,6 @@ vi.mock("@/lib/api", async (importOriginal) => {
   return { ...actual, apiGet, apiPut };
 });
 
-vi.mock("qr-code-styling", () => ({
-  default: class {
-    append() {}
-    update() {}
-  },
-}));
-
 import { ToolsSection } from "@/components/settings/settings-dialog";
 import { I18nProvider } from "@/contexts/i18n-context";
 import { format } from "@/lib/format";

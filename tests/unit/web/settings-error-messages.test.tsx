@@ -39,13 +39,6 @@ vi.mock("@/lib/analytics", async (importOriginal) => {
   return { ...actual, captureHandledError };
 });
 
-vi.mock("qr-code-styling", () => ({
-  default: class {
-    append() {}
-    update() {}
-  },
-}));
-
 import {
   AdminSecuritySettings,
   GeneralSection,

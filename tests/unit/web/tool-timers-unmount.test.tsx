@@ -62,13 +62,6 @@ vi.mock("@/components/editor/stage-capture", async (importOriginal) => ({
   }),
 }));
 
-vi.mock("qr-code-styling", () => ({
-  default: class {
-    append() {}
-    update() {}
-  },
-}));
-
 import { FileLibraryModal } from "@/components/common/file-library-modal";
 import { ExportDialog } from "@/components/editor/common/export-dialog";
 import { BarcodeReadSettings } from "@/components/tools/barcode-read-settings";
