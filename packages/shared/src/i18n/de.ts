@@ -15,6 +15,7 @@ export const de: TranslationKeys = {
     process: "Verarbeiten",
     download: "Herunterladen",
     cancel: "Abbrechen",
+    typeToConfirm: 'Gib "{text}" zur Bestätigung ein',
     save: "Speichern",
     delete: "Löschen",
     settings: "Einstellungen",
@@ -5475,7 +5476,10 @@ export const de: TranslationKeys = {
       createSuccess: "Benutzer erfolgreich erstellt",
       createFailed: "Benutzer konnte nicht erstellt werden",
       userLimitReached: "Benutzerlimit erreicht (maximal {max})",
-      deleteConfirm: 'Benutzer "{username}" löschen? Dies kann nicht rückgängig gemacht werden.',
+      deleteTitle: "Benutzer löschen",
+      deleteBody:
+        'Beim Löschen von "{username}" werden die Dateien entfernt und alle Sitzungen abgemeldet. Dies kann nicht rückgängig gemacht werden.',
+      deleteConfirmLabel: "Benutzer löschen",
       deleteSuccess: 'Benutzer "{username}" gelöscht',
       deleteFailed: "Benutzer konnte nicht gelöscht werden",
       editHeading: "{username} bearbeiten",
@@ -5528,7 +5532,10 @@ export const de: TranslationKeys = {
       duplicateTeamError: "Ein Team mit diesem Namen existiert bereits",
       renameSuccess: "Team umbenannt",
       renameFailed: "Team konnte nicht umbenannt werden",
-      deleteConfirm: 'Team "{name}" löschen? Mitglieder werden abgemeldet.',
+      deleteTitle: "Team löschen",
+      deleteBody:
+        'Beim Löschen von "{name}" verlieren die Mitglieder ihre Teamzuordnung. Dies kann nicht rückgängig gemacht werden.',
+      deleteConfirmLabel: "Team löschen",
       deleteSuccess: 'Team "{name}" gelöscht',
       deleteFailed: "Team konnte nicht gelöscht werden",
       cannotDeleteDefault:
@@ -5573,9 +5580,11 @@ export const de: TranslationKeys = {
       editCancelButton: "Abbrechen",
       updateSuccess: "Rolle aktualisiert",
       updateFailed: "Rolle konnte nicht aktualisiert werden",
-      deleteConfirm:
-        'Rolle "{name}" löschen? Die {count} Benutzer dieser Rolle werden in die integrierte Rolle "user" verschoben.',
-      deleteConfirmSimple: 'Rolle "{name}" löschen?',
+      deleteTitle: "Rolle löschen",
+      deleteBody:
+        'Beim Löschen von "{name}" werden die {count} Benutzer der integrierten Rolle "user" zugewiesen. Dies kann nicht rückgängig gemacht werden.',
+      deleteBodySimple: 'Das Löschen von "{name}" kann nicht rückgängig gemacht werden.',
+      deleteConfirmLabel: "Rolle löschen",
       deleteSuccess: 'Rolle "{name}" gelöscht',
       deleteFailed: "Rolle konnte nicht gelöscht werden",
       emptyState: "Keine Rollen gefunden.",
@@ -5666,8 +5675,10 @@ export const de: TranslationKeys = {
       scopedPrefix: "Beschränkt:",
       expiresPrefix: "Läuft ab {date}",
       deleteKeyTitle: "Schlüssel löschen",
-      deleteConfirm:
-        "Diesen API-Schlüssel löschen? Alle Integrationen, die ihn nutzen, werden nicht mehr funktionieren.",
+      deleteTitle: "API-Schlüssel löschen",
+      deleteBody:
+        'Beim Löschen von "{name}" funktionieren Integrationen, die ihn verwenden, nicht mehr. Dies kann nicht rückgängig gemacht werden.',
+      deleteConfirmLabel: "Schlüssel löschen",
       emptyState: "Noch keine API-Schlüssel. Generieren Sie einen, um zu beginnen.",
       loadFailed: "API-Schlüssel konnten nicht geladen werden.",
     },

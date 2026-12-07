@@ -183,7 +183,6 @@ beforeEach(() => {
     if (path.startsWith("/v1/api-keys")) return { apiKeys: [apiKey] };
     throw new Error(`unexpected GET ${path}`);
   });
-  vi.stubGlobal("confirm", () => true);
   // A fallback logs the server's reason; keep the run's output clean.
   vi.spyOn(console, "warn").mockImplementation(() => {});
 });
@@ -837,6 +836,9 @@ describe("People", () => {
   ])("deleting a user: %s", async (_name, err, expected) => {
     apiDelete.mockRejectedValueOnce(err);
     await openUserMenu(s.people.deleteUserAction);
+    const dialog = screen.getByTestId("confirm-dialog");
+    fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: user.username } });
+    fireEvent.click(within(dialog).getByRole("button", { name: s.people.deleteConfirmLabel }));
     await expectShown(expected);
   });
 });
@@ -901,6 +903,11 @@ describe("Teams", () => {
     apiDelete.mockRejectedValueOnce(err);
     const menu = await openTeamMenu();
     fireEvent.click(within(menu).getByText(s.teams.deleteAction));
+    fireEvent.click(
+      within(screen.getByTestId("confirm-dialog")).getByRole("button", {
+        name: s.teams.deleteConfirmLabel,
+      }),
+    );
     await expectShown(expected);
   });
 
@@ -908,6 +915,11 @@ describe("Teams", () => {
     apiDelete.mockResolvedValueOnce({});
     const menu = await openTeamMenu();
     fireEvent.click(within(menu).getByText(s.teams.deleteAction));
+    fireEvent.click(
+      within(screen.getByTestId("confirm-dialog")).getByRole("button", {
+        name: s.teams.deleteConfirmLabel,
+      }),
+    );
     await expectShown(format(s.teams.deleteSuccess, { name: "Design" }));
   });
 
@@ -1019,13 +1031,15 @@ describe("Roles", () => {
   });
 
   it("deleting a role asks and reports in the UI language", async () => {
-    const confirm = vi.fn(() => true);
-    vi.stubGlobal("confirm", confirm);
     apiDelete.mockResolvedValueOnce({});
     renderDe(<RolesSection />);
     fireEvent.click(await screen.findByRole("button", { name: de.a11y.deleteRole }));
 
-    expect(confirm).toHaveBeenCalledWith(format(s.roles.deleteConfirmSimple, { name: "auditor" }));
+    const dialog = screen.getByTestId("confirm-dialog");
+    expect(
+      within(dialog).getByText(format(s.roles.deleteBodySimple, { name: "auditor" })),
+    ).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: s.roles.deleteConfirmLabel }));
     await expectShown(format(s.roles.deleteSuccess, { name: "auditor" }));
   });
 
@@ -1036,6 +1050,11 @@ describe("Roles", () => {
     apiDelete.mockRejectedValueOnce(err);
     renderDe(<RolesSection />);
     fireEvent.click(await screen.findByRole("button", { name: de.a11y.deleteRole }));
+    fireEvent.click(
+      within(screen.getByTestId("confirm-dialog")).getByRole("button", {
+        name: s.roles.deleteConfirmLabel,
+      }),
+    );
     await expectShown(expected);
   });
 });
@@ -1252,6 +1271,11 @@ describe("API keys (#2713)", () => {
     apiDelete.mockRejectedValueOnce(err);
     renderDe(<ApiKeysSection />);
     fireEvent.click(await screen.findByRole("button", { name: de.a11y.deleteKey }));
+    fireEvent.click(
+      within(screen.getByTestId("confirm-dialog")).getByRole("button", {
+        name: s.apiKeys.deleteConfirmLabel,
+      }),
+    );
     await expectAlert(expected);
   });
 
@@ -1266,6 +1290,11 @@ describe("API keys (#2713)", () => {
     expect(console.warn).toHaveBeenCalledWith(expect.any(String), genErr);
 
     fireEvent.click(screen.getByRole("button", { name: de.a11y.deleteKey }));
+    fireEvent.click(
+      within(screen.getByTestId("confirm-dialog")).getByRole("button", {
+        name: s.apiKeys.deleteConfirmLabel,
+      }),
+    );
     await expectAlert(de.common.somethingWentWrong);
     expect(console.warn).toHaveBeenCalledWith(expect.any(String), delErr);
   });

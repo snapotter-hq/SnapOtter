@@ -90,6 +90,14 @@ function renderDe(ui: ReactElement) {
   return render(<I18nProvider>{ui}</I18nProvider>);
 }
 
+function confirmDeletion(username?: string) {
+  const dialog = screen.getByTestId("confirm-dialog");
+  if (username !== undefined) {
+    fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: username } });
+  }
+  fireEvent.click(within(dialog).getByRole("button", { name: /löschen/i }));
+}
+
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"], shouldAdvanceTime: true });
   storage.clear();
@@ -114,7 +122,6 @@ beforeEach(() => {
     if (path.startsWith("/v1/api-keys")) return { apiKeys: [] };
     throw new Error(`unexpected GET ${path}`);
   });
-  vi.stubGlobal("confirm", () => true);
   vi.spyOn(console, "warn").mockImplementation(() => {});
 });
 
@@ -180,6 +187,7 @@ const flows: Flow[] = [
       renderDe(<PeopleSection />);
       fireEvent.click(await screen.findByRole("button", { name: de.common.actions }));
       fireEvent.click(screen.getByText(s.people.deleteUserAction));
+      confirmDeletion("ada");
       await screen.findByText(format(s.people.deleteSuccess, { username: "ada" }));
     },
   ],
@@ -220,6 +228,7 @@ const flows: Flow[] = [
       renderDe(<TeamsSection />);
       fireEvent.click(await screen.findByRole("button", { name: de.common.actions }));
       fireEvent.click(within(screen.getByRole("menu")).getByText(s.teams.deleteAction));
+      confirmDeletion();
       await screen.findByText(format(s.teams.deleteSuccess, { name: "Design" }));
     },
   ],
@@ -229,6 +238,7 @@ const flows: Flow[] = [
       apiDelete.mockResolvedValueOnce({});
       renderDe(<RolesSection />);
       fireEvent.click(await screen.findByRole("button", { name: de.a11y.deleteRole }));
+      confirmDeletion();
       await screen.findByText(format(s.roles.deleteSuccess, { name: "auditor" }));
     },
   ],
@@ -313,9 +323,10 @@ async function copyAgain(button: HTMLElement) {
 }
 
 /** Opens a row's actions menu in People or Teams and picks an entry. */
-async function pickRowAction(label: string) {
+async function pickRowAction(label: string, username?: string) {
   fireEvent.click(await screen.findByRole("button", { name: de.common.actions }));
   fireEvent.click(within(screen.getByRole("menu")).getByText(label));
+  confirmDeletion(username);
 }
 
 type Race = {
@@ -384,11 +395,11 @@ const races: Race[] = [
     first: async () => {
       apiDelete.mockRejectedValueOnce(new Error("down")).mockResolvedValueOnce({});
       renderDe(<PeopleSection />);
-      await pickRowAction(s.people.deleteUserAction);
+      await pickRowAction(s.people.deleteUserAction, "ada");
       await screen.findByText(s.people.deleteFailed);
     },
     second: async () => {
-      await pickRowAction(s.people.deleteUserAction);
+      await pickRowAction(s.people.deleteUserAction, "ada");
       await screen.findByText(format(s.people.deleteSuccess, { username: "ada" }));
     },
     shown: has(format(s.people.deleteSuccess, { username: "ada" })),
@@ -451,10 +462,12 @@ const races: Race[] = [
       apiDelete.mockRejectedValueOnce(new Error("down")).mockResolvedValueOnce({});
       renderDe(<RolesSection />);
       fireEvent.click(await screen.findByRole("button", { name: de.a11y.deleteRole }));
+      confirmDeletion();
       await screen.findByText(s.roles.deleteFailed);
     },
     second: async () => {
       fireEvent.click(screen.getByRole("button", { name: de.a11y.deleteRole }));
+      confirmDeletion();
       await screen.findByText(format(s.roles.deleteSuccess, { name: "auditor" }));
     },
     shown: has(format(s.roles.deleteSuccess, { name: "auditor" })),

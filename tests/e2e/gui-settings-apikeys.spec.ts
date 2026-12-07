@@ -15,12 +15,10 @@ const deleteKeyButton = (page: Page) => page.getByRole("button", { name: "Delete
 // can momentarily be absent. Cleanup must never fail an otherwise-passing test,
 // so this only clicks when the button is actually present.
 async function cleanupApiKey(page: Page): Promise<void> {
-  page.removeAllListeners("dialog");
-  page.on("dialog", (d) => d.accept());
   const btn = deleteKeyButton(page);
   if (await btn.isVisible({ timeout: 1000 }).catch(() => false)) {
     await btn.click();
-    await page.waitForTimeout(300);
+    await page.getByTestId("confirm-dialog").getByRole("button", { name: "Delete key" }).click();
   }
 }
 
@@ -132,11 +130,10 @@ test.describe("GUI Settings - API Keys Tab", () => {
     await expect(page.getByText(keyName)).toBeVisible();
 
     // Delete it (the row's delete control must be present after the key lists)
-    page.removeAllListeners("dialog");
-    page.on("dialog", (d) => d.accept());
     const deleteBtn = deleteKeyButton(page);
     await expect(deleteBtn).toBeVisible({ timeout: 5_000 });
     await deleteBtn.click();
+    await page.getByTestId("confirm-dialog").getByRole("button", { name: "Delete key" }).click();
 
     // Key name should disappear
     await expect(page.getByText(keyName)).not.toBeVisible({ timeout: 5_000 });
@@ -285,12 +282,11 @@ test.describe("GUI Settings - API Keys Tab", () => {
     await page.getByRole("button", { name: /generate api key/i }).click();
     await expect(page.locator("code.font-mono")).toBeVisible({ timeout: 5_000 });
 
-    // Dismiss the confirm dialog to cancel deletion
-    page.removeAllListeners("dialog");
-    page.on("dialog", (d) => d.dismiss());
+    // Cancel the confirmation dialog to keep the key
     const deleteBtn = deleteKeyButton(page);
     await expect(deleteBtn).toBeVisible({ timeout: 5_000 });
     await deleteBtn.click();
+    await page.getByTestId("confirm-dialog").getByRole("button", { name: "Cancel" }).click();
 
     // Key should still be present
     await expect(page.getByText(keyName)).toBeVisible();

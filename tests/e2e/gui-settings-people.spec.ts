@@ -258,10 +258,12 @@ test.describe("GUI Settings - People Tab", () => {
 
     // The admin row should have an Actions button
     await page.getByTitle("Actions").first().click();
-
-    // Accept the confirm dialog
-    page.on("dialog", (d) => d.accept());
     await page.getByText("Delete User").click();
+
+    // Type the username and confirm, as the destructive dialog requires
+    const dialog = page.getByTestId("confirm-dialog");
+    await dialog.getByRole("textbox").fill("admin");
+    await dialog.getByRole("button", { name: "Delete user" }).click();
 
     // Should show an error message since admin cannot delete themselves
     await expect(page.getByText(/failed to delete|cannot/i).first()).toBeVisible({
@@ -290,10 +292,12 @@ test.describe("GUI Settings - People Tab", () => {
 
       // Open the actions menu for the test user (last Actions button)
       await page.getByTitle("Actions").last().click();
-
-      // Accept the confirm dialog and click Delete User
-      page.on("dialog", (d) => d.accept());
       await page.getByText("Delete User").click();
+
+      // Confirm the dialog and click Delete User
+      const dialog = page.getByTestId("confirm-dialog");
+      await dialog.getByRole("textbox").fill(username);
+      await dialog.getByRole("button", { name: "Delete user" }).click();
 
       // User should be removed from the list. A success toast briefly repeats the
       // username, so a bare not.toBeVisible() can match both the toast and the
@@ -498,9 +502,9 @@ test.describe("GUI Settings - Teams Tab", () => {
       const moreButtons = page.locator("button:has(svg.lucide-ellipsis-vertical)");
       await moreButtons.last().click();
 
-      // Click Delete in the dropdown and accept the confirm dialog
-      page.on("dialog", (d) => d.accept());
+      // Click Delete in the dropdown, then confirm in the dialog
       await page.locator("[role='menu']").getByText("Delete").click();
+      await page.getByTestId("confirm-dialog").getByRole("button", { name: "Delete team" }).click();
 
       // The success toast repeats the team name, so for a moment both the toast
       // and the row match and a bare not.toBeVisible() hits a strict-mode
@@ -570,9 +574,9 @@ test.describe("GUI Settings - Teams Tab", () => {
     const moreButtons = page.locator("button:has(svg.lucide-ellipsis-vertical)");
     await moreButtons.first().click();
 
-    // Accept the confirm dialog and click Delete
-    page.on("dialog", (d) => d.accept());
+    // Confirm in the dialog and click Delete
     await page.locator("[role='menu']").getByText("Delete").click();
+    await page.getByTestId("confirm-dialog").getByRole("button", { name: "Delete team" }).click();
 
     // Should show an error about not being able to delete the default team
     await expect(page.getByText(/cannot delete|default/i).first()).toBeVisible({ timeout: 5_000 });
@@ -843,9 +847,9 @@ test.describe("GUI Settings - Roles Tab", () => {
       await page.getByRole("button", { name: /^roles$/i }).click();
       await expect(page.getByText(roleName)).toBeVisible({ timeout: 5_000 });
 
-      // Click the delete button for the custom role
-      page.on("dialog", (d) => d.accept());
+      // Click the delete button for the custom role, then confirm
       await page.locator("button[title='Delete role']").first().click();
+      await page.getByTestId("confirm-dialog").getByRole("button", { name: "Delete role" }).click();
 
       // Assert the success toast first (it auto-clears after 3s), then confirm the
       // role card is gone. The toast text contains the role name, so scope the

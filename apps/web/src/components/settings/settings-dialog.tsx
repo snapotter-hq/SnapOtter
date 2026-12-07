@@ -76,6 +76,7 @@ import { useConnectionStore } from "@/stores/connection-store";
 import { useSettingsStore } from "@/stores/settings-store";
 import { useThemeStore } from "@/stores/theme-store";
 import { AlertMessages } from "../common/alert-messages";
+import { ConfirmDialog } from "../common/confirm-dialog";
 import { CopyFeedback, useCopyNonce } from "../common/copy-feedback";
 import { OtterLogo } from "../common/otter-logo";
 import { AdminInstallFeedbackCard } from "../feedback/admin-install-feedback-card";
@@ -1774,6 +1775,7 @@ export function PeopleSection() {
   const [editingUser, setEditingUser] = useState<UserEntry | null>(null);
   const [editRole, setEditRole] = useState("");
   const [editTeam, setEditTeam] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; username: string } | null>(null);
   const [resetPasswordUser, setResetPasswordUser] = useState<UserEntry | null>(null);
   const [resetPassword, setResetPassword] = useState("");
   const [resetting, setResetting] = useState(false);
@@ -1856,10 +1858,16 @@ export function PeopleSection() {
     loadAll();
   }, [loadAll]);
 
-  // Close dropdown when clicking outside
+  // Close dropdown when clicking outside. A click inside the confirmation
+  // dialog is not outside: the menu has to stay mounted so focus can return to
+  // its delete item when the dialog closes.
   useEffect(() => {
     if (!openMenuId) return;
-    const handler = () => setOpenMenuId(null);
+    const handler = (e: MouseEvent) => {
+      const target = e.target;
+      if (target instanceof Element && target.closest("[data-testid='confirm-dialog']")) return;
+      setOpenMenuId(null);
+    };
     window.addEventListener("click", handler);
     return () => window.removeEventListener("click", handler);
   }, [openMenuId]);
@@ -1935,9 +1943,8 @@ export function PeopleSection() {
     [newUsername, newPassword, newRole, newTeam, maxUsers, loadUsers, t, later],
   );
 
-  const handleDeleteUser = useCallback(
+  const deleteUser = useCallback(
     async (id: string, username: string) => {
-      if (!confirm(format(t.settings.people.deleteConfirm, { username }))) return;
       setActionMsg(null);
       later.cancel("actionMsg");
       try {
@@ -2638,7 +2645,14 @@ export function PeopleSection() {
                     <div className="border-t border-border my-1" />
                     <button
                       type="button"
-                      onClick={() => handleDeleteUser(u.id, u.username)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        // Some browsers do not focus a button on click. The
+                        // trap captures the opener when it mounts, so put the
+                        // focus here while the item still exists.
+                        e.currentTarget.focus();
+                        setDeleteTarget({ id: u.id, username: u.username });
+                      }}
                       className="flex items-center gap-2 w-full px-3 py-2 text-sm text-destructive hover:bg-destructive/10 transition-colors"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -2651,6 +2665,22 @@ export function PeopleSection() {
           ))
         )}
       </div>
+
+      {deleteTarget && (
+        <ConfirmDialog
+          title={t.settings.people.deleteTitle}
+          body={format(t.settings.people.deleteBody, { username: deleteTarget.username })}
+          confirmLabel={t.settings.people.deleteConfirmLabel}
+          requireText={deleteTarget.username}
+          onConfirm={() => {
+            if (!deleteTarget) return;
+            const target = deleteTarget;
+            setDeleteTarget(null);
+            void deleteUser(target.id, target.username);
+          }}
+          onCancel={() => setDeleteTarget(null)}
+        />
+      )}
     </div>
   );
 }
@@ -2672,6 +2702,7 @@ export function ApiKeysSection() {
   const [expiresAt, setExpiresAt] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<ApiKeyEntry | null>(null);
   const { permissions } = useAuth();
 
   const loadKeys = useCallback(async () => {
@@ -2751,7 +2782,6 @@ export function ApiKeysSection() {
 
   const deleteKey = useCallback(
     async (id: number) => {
-      if (!confirm(t.settings.apiKeys.deleteConfirm)) return;
       setError(null);
       try {
         await apiDelete(`/v1/api-keys/${id}`);
@@ -2935,7 +2965,10 @@ export function ApiKeysSection() {
               </div>
               <button
                 type="button"
-                onClick={() => deleteKey(k.id)}
+                onClick={(e) => {
+                  e.currentTarget.focus();
+                  setDeleteTarget(k);
+                }}
                 className="p-1.5 rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
                 title={t.a11y.deleteKey}
                 aria-label={t.a11y.deleteKey}
@@ -2958,6 +2991,21 @@ export function ApiKeysSection() {
       ) : (
         keys.length === 0 &&
         !newKey && <p className="text-sm text-muted-foreground">{t.settings.apiKeys.emptyState}</p>
+      )}
+
+      {deleteTarget && (
+        <ConfirmDialog
+          title={t.settings.apiKeys.deleteTitle}
+          body={format(t.settings.apiKeys.deleteBody, { name: deleteTarget.name })}
+          confirmLabel={t.settings.apiKeys.deleteConfirmLabel}
+          onConfirm={() => {
+            if (!deleteTarget) return;
+            const target = deleteTarget;
+            setDeleteTarget(null);
+            void deleteKey(target.id);
+          }}
+          onCancel={() => setDeleteTarget(null)}
+        />
       )}
     </div>
   );
@@ -2987,6 +3035,7 @@ export function TeamsSection() {
     null,
   );
   const [loadFailed, setLoadFailed] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
 
   const loadTeams = useCallback(async () => {
     try {
@@ -3005,10 +3054,16 @@ export function TeamsSection() {
     loadTeams();
   }, [loadTeams]);
 
-  // Close dropdown when clicking outside
+  // Close dropdown when clicking outside. A click inside the confirmation
+  // dialog is not outside: the menu has to stay mounted so focus can return to
+  // its delete item when the dialog closes.
   useEffect(() => {
     if (!openMenuId) return;
-    const handler = () => setOpenMenuId(null);
+    const handler = (e: MouseEvent) => {
+      const target = e.target;
+      if (target instanceof Element && target.closest("[data-testid='confirm-dialog']")) return;
+      setOpenMenuId(null);
+    };
     window.addEventListener("click", handler);
     return () => window.removeEventListener("click", handler);
   }, [openMenuId]);
@@ -3082,7 +3137,6 @@ export function TeamsSection() {
 
   const handleDelete = useCallback(
     async (id: string, name: string) => {
-      if (!confirm(format(t.settings.teams.deleteConfirm, { name }))) return;
       setActionMsg(null);
       later.cancel("actionMsg");
       try {
@@ -3388,7 +3442,11 @@ export function TeamsSection() {
                       <div className="border-t border-border my-1" />
                       <button
                         type="button"
-                        onClick={() => handleDelete(tm.id, tm.name)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          e.currentTarget.focus();
+                          setDeleteTarget({ id: tm.id, name: tm.name });
+                        }}
                         className="flex items-center gap-2 w-full px-3 py-2 text-sm text-destructive hover:bg-destructive/10 transition-colors"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -3468,6 +3526,21 @@ export function TeamsSection() {
           ))
         )}
       </div>
+
+      {deleteTarget && (
+        <ConfirmDialog
+          title={t.settings.teams.deleteTitle}
+          body={format(t.settings.teams.deleteBody, { name: deleteTarget.name })}
+          confirmLabel={t.settings.teams.deleteConfirmLabel}
+          onConfirm={() => {
+            if (!deleteTarget) return;
+            const target = deleteTarget;
+            setDeleteTarget(null);
+            void handleDelete(target.id, target.name);
+          }}
+          onCancel={() => setDeleteTarget(null)}
+        />
+      )}
     </div>
   );
 }
@@ -3512,6 +3585,7 @@ export function RolesSection() {
   );
 
   const [loadFailed, setLoadFailed] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<RoleEntry | null>(null);
 
   const loadRoles = useCallback(async () => {
     try {
@@ -3626,11 +3700,6 @@ export function RolesSection() {
 
   const handleDelete = useCallback(
     async (role: RoleEntry) => {
-      const question =
-        role.userCount > 0
-          ? format(t.settings.roles.deleteConfirm, { name: role.name, count: role.userCount })
-          : format(t.settings.roles.deleteConfirmSimple, { name: role.name });
-      if (!confirm(question)) return;
       setActionMsg(null);
       later.cancel("actionMsg");
       try {
@@ -3928,7 +3997,10 @@ export function RolesSection() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleDelete(role)}
+                      onClick={(e) => {
+                        e.currentTarget.focus();
+                        setDeleteTarget(role);
+                      }}
                       className="p-1.5 rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
                       title={t.a11y.deleteRole}
                       aria-label={t.a11y.deleteRole}
@@ -3955,6 +4027,28 @@ export function RolesSection() {
           ))
         )}
       </div>
+
+      {deleteTarget && (
+        <ConfirmDialog
+          title={t.settings.roles.deleteTitle}
+          body={
+            deleteTarget.userCount > 0
+              ? format(t.settings.roles.deleteBody, {
+                  name: deleteTarget.name,
+                  count: deleteTarget.userCount,
+                })
+              : format(t.settings.roles.deleteBodySimple, { name: deleteTarget.name })
+          }
+          confirmLabel={t.settings.roles.deleteConfirmLabel}
+          onConfirm={() => {
+            if (!deleteTarget) return;
+            const target = deleteTarget;
+            setDeleteTarget(null);
+            void handleDelete(target);
+          }}
+          onCancel={() => setDeleteTarget(null)}
+        />
+      )}
     </div>
   );
 }
