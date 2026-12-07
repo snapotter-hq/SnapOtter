@@ -32,7 +32,7 @@ describe("cross-platform image decoder dependencies", () => {
 
     // Bounded so a degraded mirror cannot hang the caller until its ceiling
     // (#4124), and a failure has to reach the caller's && / if chain.
-    expect(script).toContain("timeout -k 30 300 apt-get install");
+    expect(script).toContain("timeout -k 30 300 apt-get install -y --no-install-recommends");
     expect(script).toContain("set -euo pipefail");
   });
 
