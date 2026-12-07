@@ -6196,6 +6196,12 @@ export const en = {
     fileNotFoundInBatch: "File not found in batch results",
     noFilesSelected: "No files selected",
   },
+  commandPalette: {
+    placeholder: "Search tools...",
+    empty: "No tools found",
+    hint: "Type a tool or task to search",
+  },
+
   sidebar: {
     tools: "Tools",
     grid: "Grid",

@@ -42,6 +42,7 @@ export const DOCUMENT_TOOLS: Tool[] = [
     // its own, the base tool lost "shrink pdf" to them (#1070, same as #1322).
     keywords: [
       "compress pdf",
+      "compress pdf size",
       "shrink pdf",
       "reduce pdf size",
       "pdf compressor",

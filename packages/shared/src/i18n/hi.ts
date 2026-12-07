@@ -5997,6 +5997,12 @@ export const hi: TranslationKeys = {
     fileNotFoundInBatch: "बैच परिणामों में फ़ाइल नहीं मिली",
     noFilesSelected: "कोई फ़ाइल नहीं चुनी गई",
   },
+  commandPalette: {
+    placeholder: "टूल्स खोजें...",
+    empty: "कोई टूल नहीं मिला",
+    hint: "खोजने के लिए टूल या काम लिखें",
+  },
+
   sidebar: {
     sponsor: "हमारा समर्थन करें",
     tools: "टूल्स",

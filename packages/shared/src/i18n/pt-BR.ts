@@ -6308,6 +6308,12 @@ export const ptBR: TranslationKeys = {
     fileNotFoundInBatch: "Arquivo não encontrado nos resultados do lote",
     noFilesSelected: "Nenhum arquivo selecionado",
   },
+  commandPalette: {
+    placeholder: "Buscar ferramentas...",
+    empty: "Nenhuma ferramenta encontrada",
+    hint: "Digite uma ferramenta ou tarefa para buscar",
+  },
+
   sidebar: {
     sponsor: "Apoie-nos",
     tools: "Ferramentas",

@@ -6295,6 +6295,12 @@ export const uk: TranslationKeys = {
     fileNotFoundInBatch: "Файл не знайдено в результатах пакетної обробки",
     noFilesSelected: "Файли не вибрано",
   },
+  commandPalette: {
+    placeholder: "Пошук інструментів...",
+    empty: "Інструменти не знайдено",
+    hint: "Введіть інструмент або завдання для пошуку",
+  },
+
   sidebar: {
     sponsor: "Підтримайте нас",
     tools: "Інструменти",

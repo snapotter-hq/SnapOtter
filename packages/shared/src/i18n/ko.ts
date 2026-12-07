@@ -6186,6 +6186,12 @@ export const ko: TranslationKeys = {
     fileNotFoundInBatch: "일괄 처리 결과에서 파일을 찾을 수 없습니다",
     noFilesSelected: "선택된 파일이 없습니다",
   },
+  commandPalette: {
+    placeholder: "도구 검색...",
+    empty: "도구를 찾을 수 없습니다",
+    hint: "도구나 작업을 입력해 검색하세요",
+  },
+
   sidebar: {
     sponsor: "후원하기",
     tools: "도구",

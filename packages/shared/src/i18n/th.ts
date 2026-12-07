@@ -6152,6 +6152,12 @@ export const th: TranslationKeys = {
     fileNotFoundInBatch: "ไม่พบไฟล์ในผลลัพธ์ชุดงาน",
     noFilesSelected: "ไม่ได้เลือกไฟล์",
   },
+  commandPalette: {
+    placeholder: "ค้นหาเครื่องมือ...",
+    empty: "ไม่พบเครื่องมือ",
+    hint: "พิมพ์ชื่อเครื่องมือหรือสิ่งที่ต้องการทำเพื่อค้นหา",
+  },
+
   sidebar: {
     sponsor: "สนับสนุนเรา",
     tools: "เครื่องมือ",

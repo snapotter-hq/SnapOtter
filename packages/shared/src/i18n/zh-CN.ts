@@ -5877,6 +5877,12 @@ export const zhCN: TranslationKeys = {
     fileNotFoundInBatch: "在批量处理结果中未找到文件",
     noFilesSelected: "未选择文件",
   },
+  commandPalette: {
+    placeholder: "搜索工具...",
+    empty: "未找到工具",
+    hint: "输入工具或任务名称进行搜索",
+  },
+
   sidebar: {
     sponsor: "支持我们",
     tools: "工具",
