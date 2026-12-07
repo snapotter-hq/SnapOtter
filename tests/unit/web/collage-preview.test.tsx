@@ -12,6 +12,7 @@ vi.mock("@/lib/image-preview", () => ({
 import { CollagePreview } from "@/components/tools/collage-preview";
 import { CollageSettings } from "@/components/tools/collage-settings";
 import { beginCollageRun, useCollageStore } from "@/stores/collage-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 function imageFile(name: string) {
   return new File([new ArrayBuffer(64)], name, { type: "image/png" });
@@ -43,13 +44,7 @@ function touchInit(x: number, y: number, identifier = 0) {
 describe("CollagePreview touch and mouse cell reordering (#2596)", () => {
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
-    vi.stubGlobal(
-      "URL",
-      Object.assign(URL, {
-        createObjectURL: vi.fn(() => "blob:collage-img"),
-        revokeObjectURL: vi.fn(),
-      }),
-    );
+    stubBlobUrls({ createObjectURL: () => "blob:collage-img" });
     Element.prototype.setPointerCapture = vi.fn();
     Element.prototype.releasePointerCapture = vi.fn();
     Element.prototype.hasPointerCapture = vi.fn(() => false);

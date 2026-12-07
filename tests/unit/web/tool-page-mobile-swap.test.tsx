@@ -114,6 +114,7 @@ import { ToolPage } from "@/pages/tool-page";
 import { useFeaturesStore } from "@/stores/features-store";
 import { useFileStore } from "@/stores/file-store";
 import { useOrganizeStore } from "@/stores/organize-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 const storageMap = new Map<string, string>();
 const localStorageMock = {
@@ -164,13 +165,7 @@ beforeEach(() => {
   konvaImages.length = 0;
 
   vi.stubGlobal("localStorage", localStorageMock);
-  vi.stubGlobal(
-    "URL",
-    Object.assign(URL, {
-      createObjectURL: vi.fn(() => "blob:original-input"),
-      revokeObjectURL: vi.fn(),
-    }),
-  );
+  stubBlobUrls({ createObjectURL: () => "blob:original-input" });
   vi.stubGlobal(
     "fetch",
     vi.fn(() =>

@@ -15,6 +15,7 @@ import { apiGetFileDetails, apiListFiles, type UserFileDetail } from "@/lib/api"
 import { fileFormatLabel } from "@/lib/file-format-label";
 import { useFileStore } from "@/stores/file-store";
 import { useFilesPageStore } from "@/stores/files-page-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 /**
  * #1783: since #1784 the library stores real MIME types for PSD, RAW, SVG,
@@ -158,8 +159,7 @@ describe("fileFormatLabel", () => {
 describe("FileDetails handleOpenInTool deferred serverFileId (#1114)", () => {
   it("attaches each library file's serverFileId by entry id even when reordered before the timer runs", async () => {
     try {
-      URL.createObjectURL = vi.fn(() => "blob:mock");
-      URL.revokeObjectURL = vi.fn();
+      stubBlobUrls();
       const fileA = entry("first.png", "image/png");
       const fileB = entry("second.png", "image/png");
       vi.mocked(apiGetFileDetails).mockResolvedValue(fileA);
@@ -222,8 +222,7 @@ function LocationProbe() {
 
 describe("FileDetails hidden checked files and error states (#2904)", () => {
   beforeEach(() => {
-    URL.createObjectURL = vi.fn(() => "blob:mock");
-    URL.revokeObjectURL = vi.fn();
+    stubBlobUrls();
     useFileStore.getState().reset();
     useFilesPageStore.setState({
       files: [],

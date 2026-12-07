@@ -38,6 +38,7 @@ import { useMemeStore } from "@/stores/meme-store";
 import { type AnalyzeResult, usePassportPhotoStore } from "@/stores/passport-photo-store";
 import { usePdfToImageStore } from "@/stores/pdf-to-image-store";
 import { useSplitStore } from "@/stores/split-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 /**
  * #2304 & #2636: panels that run their request themselves abort it when they
@@ -139,8 +140,7 @@ beforeEach(() => {
   FakeXhr.instances = [];
   fetchSignals.length = 0;
   pendingFetches.length = 0;
-  URL.createObjectURL = vi.fn(() => "blob:mock");
-  URL.revokeObjectURL = vi.fn();
+  stubBlobUrls();
   vi.stubGlobal("XMLHttpRequest", FakeXhr);
   // A request that never answers on its own and rejects when aborted, as the real one does.
   vi.stubGlobal(

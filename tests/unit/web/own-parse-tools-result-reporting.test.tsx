@@ -18,6 +18,7 @@ import { captureHandledError } from "@/lib/analytics";
 import { format } from "@/lib/format";
 import { useCollageStore } from "@/stores/collage-store";
 import { useFileStore } from "@/stores/file-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 /**
  * Stitch, Collage, Barcode Read, Image to PDF, and Favicon post with their own
@@ -154,8 +155,7 @@ const HTML_BODY = "<html>secret-token</html>";
 
 beforeEach(() => {
   let blobCount = 0;
-  URL.createObjectURL = vi.fn(() => `blob:mock-${++blobCount}`);
-  URL.revokeObjectURL = vi.fn();
+  stubBlobUrls({ createObjectURL: () => `blob:mock-${++blobCount}` });
   FakeXhr.instances = [];
   vi.stubGlobal("XMLHttpRequest", FakeXhr);
   vi.mocked(captureHandledError).mockClear();

@@ -22,6 +22,7 @@ import { EraseObjectSettings } from "@/components/tools/erase-object-settings";
 import type { EraserCanvasRef } from "@/components/tools/eraser-canvas";
 import { useFeaturesStore } from "@/stores/features-store";
 import { useFileStore } from "@/stores/file-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 /**
  * #1945: the hint under the Erase Object canvas said "Use Ctrl+Z to undo" on
@@ -88,8 +89,7 @@ function hqBundle(overrides: Partial<FeatureBundleState> = {}): FeatureBundleSta
 }
 
 beforeEach(() => {
-  URL.createObjectURL = vi.fn(() => "blob:mock-1");
-  URL.revokeObjectURL = vi.fn();
+  stubBlobUrls({ createObjectURL: () => "blob:mock-1" });
   hasPermission.mockReturnValue(true);
   useFeaturesStore.setState({
     bundles: [hqBundle()],
@@ -109,6 +109,7 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   useFileStore.getState().reset();
+  vi.unstubAllGlobals();
 });
 
 describe("erase-object undo hint (#1945)", () => {

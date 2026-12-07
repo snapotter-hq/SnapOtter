@@ -38,11 +38,11 @@ vi.mock("@/hooks/use-tool-processor", () => ({
 
 import { RemoveBgControls, RemoveBgSettings } from "@/components/tools/remove-bg-settings";
 import { useFileStore } from "@/stores/file-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 beforeEach(() => {
   // jsdom has no object-URL support; the file store mints preview URLs.
-  URL.createObjectURL = vi.fn(() => "blob:mock");
-  URL.revokeObjectURL = vi.fn();
+  stubBlobUrls();
   // One local (non-library) file, so fromLibrary is false and the output
   // format is the only thing that can route the download through Phase 2.
   useFileStore
