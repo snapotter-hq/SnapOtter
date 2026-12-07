@@ -25,7 +25,7 @@ install_package() {
 }
 
 install_exr() {
-  local candidate package=""
+  local candidate package="" formats
   # The package name follows the ImageMagick major the base image carries, so
   # both the 7 and 6 names are probed, newest first.
   for candidate in libmagickcore-6.q16-7-extra libmagickcore-6.q16-6-extra; do
@@ -39,7 +39,11 @@ install_exr() {
     exit 1
   fi
   install_package "$package"
-  convert -list format | grep -Eq '^[[:space:]]*EXR([*[:space:]]|$)'
+  # Capture the list first. Piping convert into grep -q lets grep exit on the
+  # match while convert is still writing, and pipefail then reports the
+  # producer's SIGPIPE (141) as a probe failure (#5697).
+  formats="$(convert -list format)"
+  grep -Eq '^[[:space:]]*EXR([*[:space:]]|$)' <<<"$formats"
 }
 
 install_x265() {
