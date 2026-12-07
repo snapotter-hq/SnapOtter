@@ -6131,17 +6131,18 @@ export const pl: TranslationKeys = {
     versionLabel: "SnapOtter v{version}",
   },
   errors: {
-    networkFailed: "Błąd sieci",
+    networkFailed: "Nie można połączyć się z serwerem. Sprawdź połączenie i spróbuj ponownie.",
     loadTemplatesFailed: "Nie udało się wczytać szablonów",
     memeGenerationFailed: "Nie udało się wygenerować mema",
     loadFilesFailed: "Nie udało się wczytać plików",
-    deleteFailed: "Nie udało się usunąć",
+    deleteFailed: "Nie udało się usunąć. Odśwież listę i spróbuj ponownie.",
     readPdfFailed: "Nie udało się odczytać pliku PDF",
     conversionFailed: "Konwersja nie powiodła się",
     installFailed: "Nie udało się rozpocząć instalacji",
     uninstallFailed: "Odinstalowanie nie powiodło się",
     cancelInstallFailed: "Nie udało się anulować instalacji",
-    resetFailed: "Resetowanie nie powiodło się",
+    resetFailed:
+      "Nie udało się zresetować. Spróbuj ponownie, a jeśli nadal się nie udaje, poproś administratora serwera o sprawdzenie logów.",
     codes: {
       MFA_ENROLLMENT_REQUIRED:
         "Administrator wymaga logowania dwuskładnikowego. Skonfiguruj je, aby kontynuować.",
@@ -6156,9 +6157,10 @@ export const pl: TranslationKeys = {
       ENCODED_TEXT_INVALID:
         "To nie jest poprawne Base64. Sprawdź, czy nie ma zbędnych znaków lub uciętej końcówki.",
       FEATURE_CPU_UNSUPPORTED:
-        "Ta funkcja wymaga procesora z obsługą AVX, a procesor tego serwera jej nie ma.",
+        "Ta funkcja wymaga procesora z obsługą AVX, a procesor tego serwera jej nie ma. Użyj serwera z nowszym procesorem lub wybierz inne narzędzie.",
       FEATURE_INCOMPATIBLE: "Ta funkcja nie może działać z bieżącymi ustawieniami.",
-      FST_REQ_FILE_TOO_LARGE: "Ten plik jest zbyt duży, aby go przesłać.",
+      FST_REQ_FILE_TOO_LARGE:
+        "Ten plik jest zbyt duży, aby go przesłać. Spróbuj mniejszego pliku lub poproś administratora serwera o zwiększenie limitu przesyłania.",
       IDLE_TIMEOUT: "Wylogowano Cię z powodu braku aktywności. Zaloguj się ponownie.",
       INPUT_MISSING: "Brakuje pliku lub ustawienia potrzebnego w tym kroku.",
       INVALID_CIDR: "Ten zakres adresów IP jest nieprawidłowy.",
@@ -6185,7 +6187,8 @@ export const pl: TranslationKeys = {
         "Adres wystawcy logowania jednokrotnego nie pasuje do swojego protokołu.",
       OIDC_NO_PASSWORD: "To konto loguje się przez logowanie jednokrotne, więc nie ma hasła.",
       PASSWORD_CHANGED: "Twoje hasło zostało zmienione. Zaloguj się ponownie.",
-      READONLY_SETTING: "To ustawienie jest tylko do odczytu.",
+      READONLY_SETTING:
+        "To ustawienie jest zarządzane przez serwer i nie można go tu zmienić. Jeśli chcesz je zmienić, poproś administratora serwera.",
       SELF_DELETE: "Nie możesz usunąć własnego konta.",
       SELF_DEMOTE: "Nie możesz odebrać sobie roli administratora.",
       SELF_LOCKOUT: "Ta zmiana zablokowałaby Ci dostęp.",
@@ -6206,8 +6209,10 @@ export const pl: TranslationKeys = {
       ENGINE_UNAVAILABLE: "Ten silnik przetwarzania jest teraz niedostępny.",
       OCR_RUNTIME_UNAVAILABLE:
         "Środowisko OCR jest niedostępne. Zainstaluj lub zaktualizuj pakiet Accurate OCR w Ustawienia > Funkcje AI, a następnie spróbuj ponownie.",
-      STORAGE_QUOTA_EXCEEDED: "Przekroczono limit miejsca.",
-      TARGET_SIZE_EXCEEDED: "Wynik nie może osiągnąć docelowego rozmiaru.",
+      STORAGE_QUOTA_EXCEEDED:
+        "Skończyło się miejsce na dane. Usuń kilka zapisanych plików lub poproś administratora o zwiększenie limitu.",
+      TARGET_SIZE_EXCEEDED:
+        "Wynik nie może osiągnąć docelowego rozmiaru. Wybierz większy rozmiar docelowy lub niższą jakość.",
       TOO_MANY_FRAMES: "Ten plik ma zbyt wiele klatek, aby go przetworzyć.",
       FEATURE_INSTALL_BUSY:
         "Instalacja aktualizuje środowisko AI i nie można jej teraz zatrzymać. Wkrótce się zakończy.",
@@ -6257,7 +6262,8 @@ export const pl: TranslationKeys = {
       FONT_UNSUPPORTED:
         "Nie można przekonwertować tej czcionki. Może być uszkodzona, zbyt duża, być kolekcją czcionek (.ttc) lub czcionką zmienną, której ten format nie obsługuje.",
     },
-    generic: "Wystąpił błąd",
+    generic:
+      "Coś poszło nie tak. Spróbuj ponownie, a jeśli problem się powtarza, poproś administratora serwera o sprawdzenie logów.",
     offline: "Jesteś offline",
     reconnecting: "Ponowne łączenie z serwerem...",
     connected: "Połączono",

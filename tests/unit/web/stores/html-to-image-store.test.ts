@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/api", async (importOriginal) => ({
@@ -214,7 +215,7 @@ describe("useHtmlToImageStore", () => {
 
     fetchMock.mockRejectedValueOnce("offline");
     await state().capture();
-    expect(state().error).toBe("Network error");
+    expect(state().error).toBe(en.errors.networkFailed);
     expect(state().capturing).toBe(false);
   });
 

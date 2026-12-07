@@ -6021,17 +6021,18 @@ export const ko: TranslationKeys = {
     versionLabel: "SnapOtter v{version}",
   },
   errors: {
-    networkFailed: "네트워크 오류",
+    networkFailed: "서버에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.",
     loadTemplatesFailed: "템플릿을 불러오지 못했습니다",
     memeGenerationFailed: "밈 생성에 실패했습니다",
     loadFilesFailed: "파일을 불러오지 못했습니다",
-    deleteFailed: "삭제에 실패했습니다",
+    deleteFailed: "삭제하지 못했습니다. 목록을 새로 고치고 다시 시도하세요.",
     readPdfFailed: "PDF를 읽지 못했습니다",
     conversionFailed: "변환에 실패했습니다",
     installFailed: "설치를 시작하지 못했습니다",
     uninstallFailed: "제거에 실패했습니다",
     cancelInstallFailed: "설치를 취소하지 못했습니다",
-    resetFailed: "초기화에 실패했습니다",
+    resetFailed:
+      "초기화하지 못했습니다. 다시 시도하고, 계속 실패하면 서버 관리자에게 로그 확인을 요청하세요.",
     codes: {
       MFA_ENROLLMENT_REQUIRED: "관리자가 2단계 로그인을 요구합니다. 계속하려면 설정하세요.",
       ANALYSIS_EXPIRED: "이 분석이 만료되었습니다. 처음부터 다시 시작하세요.",
@@ -6044,9 +6045,10 @@ export const ko: TranslationKeys = {
       ENCODED_TEXT_INVALID:
         "올바른 Base64가 아닙니다. 불필요한 문자나 잘린 끝부분이 없는지 확인하세요.",
       FEATURE_CPU_UNSUPPORTED:
-        "이 기능에는 AVX를 지원하는 CPU가 필요하지만 이 서버의 CPU는 AVX를 지원하지 않습니다.",
+        "이 기능에는 AVX를 지원하는 CPU가 필요하지만 이 서버의 CPU는 AVX를 지원하지 않습니다. 더 새로운 CPU가 있는 서버를 사용하거나 다른 도구를 선택하세요.",
       FEATURE_INCOMPATIBLE: "현재 설정에서는 이 기능을 실행할 수 없습니다.",
-      FST_REQ_FILE_TOO_LARGE: "파일이 너무 커서 업로드할 수 없습니다.",
+      FST_REQ_FILE_TOO_LARGE:
+        "파일이 너무 커서 업로드할 수 없습니다. 더 작은 파일을 사용하거나 서버 관리자에게 업로드 한도 상향을 요청하세요.",
       IDLE_TIMEOUT: "활동이 없어 로그아웃되었습니다. 다시 로그인하세요.",
       INPUT_MISSING: "이 단계에 필요한 파일 또는 설정이 없습니다.",
       INVALID_CIDR: "올바르지 않은 IP 주소 범위입니다.",
@@ -6070,7 +6072,8 @@ export const ko: TranslationKeys = {
       OIDC_ISSUER_SCHEME_MISMATCH: "싱글 사인온 발급자 주소가 해당 스킴과 일치하지 않습니다.",
       OIDC_NO_PASSWORD: "이 계정은 싱글 사인온으로 로그인하므로 비밀번호가 없습니다.",
       PASSWORD_CHANGED: "비밀번호가 변경되었습니다. 다시 로그인하세요.",
-      READONLY_SETTING: "이 설정은 읽기 전용입니다.",
+      READONLY_SETTING:
+        "이 설정은 서버에서 관리하므로 여기서 변경할 수 없습니다. 변경이 필요하면 서버 관리자에게 요청하세요.",
       SELF_DELETE: "자신의 계정은 삭제할 수 없습니다.",
       SELF_DEMOTE: "자신의 관리자 역할은 제거할 수 없습니다.",
       SELF_LOCKOUT: "이 변경을 적용하면 접근할 수 없게 됩니다.",
@@ -6091,8 +6094,10 @@ export const ko: TranslationKeys = {
       ENGINE_UNAVAILABLE: "이 처리 엔진은 지금 사용할 수 없습니다.",
       OCR_RUNTIME_UNAVAILABLE:
         "OCR 런타임을 사용할 수 없습니다. 설정 > AI 기능에서 Accurate OCR 팩을 설치하거나 업데이트한 후 다시 시도하세요.",
-      STORAGE_QUOTA_EXCEEDED: "저장 공간 한도를 초과했습니다.",
-      TARGET_SIZE_EXCEEDED: "결과물이 목표 크기에 도달할 수 없습니다.",
+      STORAGE_QUOTA_EXCEEDED:
+        "저장 공간이 부족합니다. 저장된 파일 일부를 삭제하거나 관리자에게 할당량 증설을 요청하세요.",
+      TARGET_SIZE_EXCEEDED:
+        "결과물이 목표 크기에 도달할 수 없습니다. 목표 크기를 늘리거나 품질을 낮추세요.",
       TOO_MANY_FRAMES: "이 파일은 프레임이 너무 많아 처리할 수 없습니다.",
       FEATURE_INSTALL_BUSY:
         "설치가 AI 환경을 업데이트하는 중이라 지금은 중지할 수 없습니다. 곧 완료됩니다.",
@@ -6139,7 +6144,8 @@ export const ko: TranslationKeys = {
       FONT_UNSUPPORTED:
         "이 글꼴은 변환할 수 없습니다. 손상되었거나, 너무 크거나, 글꼴 컬렉션(.ttc)이거나, 이 형식이 지원하지 않는 가변 글꼴일 수 있습니다.",
     },
-    generic: "오류가 발생했습니다",
+    generic:
+      "문제가 발생했습니다. 다시 시도하고, 계속 발생하면 서버 관리자에게 로그 확인을 요청하세요.",
     offline: "오프라인 상태입니다",
     reconnecting: "서버에 재연결 중...",
     connected: "연결됨",

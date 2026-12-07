@@ -6109,17 +6109,18 @@ export const sv: TranslationKeys = {
     versionLabel: "SnapOtter v{version}",
   },
   errors: {
-    networkFailed: "Nätverksfel",
+    networkFailed: "Det går inte att nå servern. Kontrollera anslutningen och försök igen.",
     loadTemplatesFailed: "Det gick inte att läsa in mallarna",
     memeGenerationFailed: "Det gick inte att skapa memet",
     loadFilesFailed: "Det gick inte att läsa in filerna",
-    deleteFailed: "Det gick inte att ta bort",
+    deleteFailed: "Det gick inte att ta bort. Uppdatera listan och försök igen.",
     readPdfFailed: "Det gick inte att läsa PDF-filen",
     conversionFailed: "Konverteringen misslyckades",
     installFailed: "Det gick inte att starta installationen",
     uninstallFailed: "Avinstallationen misslyckades",
     cancelInstallFailed: "Det gick inte att avbryta installationen",
-    resetFailed: "Återställningen misslyckades",
+    resetFailed:
+      "Det gick inte att återställa. Försök igen och be serveradministratören kontrollera loggarna om det fortsätter att misslyckas.",
     codes: {
       MFA_ENROLLMENT_REQUIRED:
         "Din administratör kräver tvåfaktorsinloggning. Konfigurera den för att fortsätta.",
@@ -6135,9 +6136,10 @@ export const sv: TranslationKeys = {
       ENCODED_TEXT_INVALID:
         "Det är inte giltig Base64. Leta efter lösa tecken eller ett avklippt slut.",
       FEATURE_CPU_UNSUPPORTED:
-        "Den här funktionen kräver en processor med AVX-stöd, och den här serverns processor saknar det.",
+        "Den här funktionen kräver en processor med AVX-stöd, och den här serverns processor saknar det. Använd en server med en nyare CPU eller välj ett annat verktyg.",
       FEATURE_INCOMPATIBLE: "Den här funktionen kan inte köras med de nuvarande inställningarna.",
-      FST_REQ_FILE_TOO_LARGE: "Filen är för stor för att laddas upp.",
+      FST_REQ_FILE_TOO_LARGE:
+        "Filen är för stor för att laddas upp. Prova en mindre fil eller be serveradministratören höja uppladdningsgränsen.",
       IDLE_TIMEOUT: "Du loggades ut efter att ha varit inaktiv. Logga in igen.",
       INPUT_MISSING: "En fil eller inställning som det här steget behöver saknas.",
       INVALID_CIDR: "Det IP-adressintervallet är inte giltigt.",
@@ -6163,7 +6165,8 @@ export const sv: TranslationKeys = {
       OIDC_NO_PASSWORD:
         "Det här kontot loggar in med enkel inloggning och har därför inget lösenord.",
       PASSWORD_CHANGED: "Ditt lösenord har ändrats. Logga in igen.",
-      READONLY_SETTING: "Den här inställningen är skrivskyddad.",
+      READONLY_SETTING:
+        "Den här inställningen hanteras av servern och kan inte ändras här. Be serveradministratören ändra den om du behöver det.",
       SELF_DELETE: "Du kan inte radera ditt eget konto.",
       SELF_DEMOTE: "Du kan inte ta bort din egen administratörsroll.",
       SELF_LOCKOUT: "Den här ändringen skulle låsa ute dig.",
@@ -6184,8 +6187,10 @@ export const sv: TranslationKeys = {
       ENGINE_UNAVAILABLE: "Den här bearbetningsmotorn är inte tillgänglig just nu.",
       OCR_RUNTIME_UNAVAILABLE:
         "OCR-körtiden är inte tillgänglig. Installera eller uppdatera Accurate OCR-paketet under Inställningar > AI-funktioner och försök igen.",
-      STORAGE_QUOTA_EXCEEDED: "Lagringskvoten har överskridits.",
-      TARGET_SIZE_EXCEEDED: "Resultatet kan inte nå målstorleken.",
+      STORAGE_QUOTA_EXCEEDED:
+        "Lagringsutrymmet är fullt. Ta bort några sparade filer eller be en administratör höja din kvot.",
+      TARGET_SIZE_EXCEEDED:
+        "Resultatet kan inte nå målstorleken. Välj en större målstorlek eller en lägre kvalitet.",
       TOO_MANY_FRAMES: "Den här filen har för många bildrutor för att bearbetas.",
       FEATURE_INSTALL_BUSY:
         "Installationen uppdaterar AI-miljön och kan inte stoppas just nu. Den blir klar snart.",
@@ -6235,7 +6240,8 @@ export const sv: TranslationKeys = {
       FONT_UNSUPPORTED:
         "Det här typsnittet kan inte konverteras. Det kan vara skadat, för stort, en typsnittssamling (.ttc) eller ett variabelt typsnitt som det här formatet inte stöder.",
     },
-    generic: "Ett fel uppstod",
+    generic:
+      "Något gick fel. Försök igen och be serveradministratören kontrollera loggarna om det fortsätter att hända.",
     offline: "Du är offline",
     reconnecting: "Återansluter till servern...",
     connected: "Ansluten",

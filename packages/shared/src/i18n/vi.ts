@@ -6095,17 +6095,18 @@ export const vi: TranslationKeys = {
     versionLabel: "SnapOtter v{version}",
   },
   errors: {
-    networkFailed: "Lỗi mạng",
+    networkFailed: "Không thể kết nối đến máy chủ. Kiểm tra kết nối của bạn và thử lại.",
     loadTemplatesFailed: "Không thể tải mẫu",
     memeGenerationFailed: "Tạo meme thất bại",
     loadFilesFailed: "Không thể tải tệp",
-    deleteFailed: "Xóa thất bại",
+    deleteFailed: "Không thể xóa. Làm mới danh sách và thử lại.",
     readPdfFailed: "Không thể đọc PDF",
     conversionFailed: "Chuyển đổi thất bại",
     installFailed: "Không thể bắt đầu cài đặt",
     uninstallFailed: "Gỡ cài đặt thất bại",
     cancelInstallFailed: "Không thể hủy cài đặt",
-    resetFailed: "Đặt lại thất bại",
+    resetFailed:
+      "Không thể đặt lại. Hãy thử lại, và nếu vẫn thất bại, hãy nhờ quản trị viên máy chủ kiểm tra nhật ký.",
     codes: {
       MFA_ENROLLMENT_REQUIRED: "Quản trị viên yêu cầu đăng nhập hai bước. Thiết lập để tiếp tục.",
       ANALYSIS_EXPIRED: "Bản phân tích này đã hết hạn. Hãy bắt đầu lại.",
@@ -6118,9 +6119,10 @@ export const vi: TranslationKeys = {
       ENCODED_TEXT_INVALID:
         "Đây không phải Base64 hợp lệ. Hãy kiểm tra ký tự thừa hoặc phần cuối bị cắt.",
       FEATURE_CPU_UNSUPPORTED:
-        "Tính năng này cần CPU hỗ trợ AVX, nhưng CPU của máy chủ này không hỗ trợ.",
+        "Tính năng này cần CPU hỗ trợ AVX, nhưng CPU của máy chủ này không hỗ trợ. Hãy dùng máy chủ có CPU mới hơn hoặc chọn công cụ khác.",
       FEATURE_INCOMPATIBLE: "Tính năng này không thể chạy với các cài đặt hiện tại.",
-      FST_REQ_FILE_TOO_LARGE: "Tệp này quá lớn để tải lên.",
+      FST_REQ_FILE_TOO_LARGE:
+        "Tệp này quá lớn để tải lên. Hãy thử tệp nhỏ hơn hoặc nhờ quản trị viên máy chủ tăng giới hạn tải lên.",
       IDLE_TIMEOUT: "Bạn đã bị đăng xuất do không hoạt động. Hãy đăng nhập lại.",
       INPUT_MISSING: "Thiếu một tệp hoặc cài đặt mà bước này cần.",
       INVALID_CIDR: "Dải địa chỉ IP đó không hợp lệ.",
@@ -6144,7 +6146,8 @@ export const vi: TranslationKeys = {
         "Địa chỉ nhà phát hành của đăng nhập một lần không khớp với giao thức của nó.",
       OIDC_NO_PASSWORD: "Tài khoản này đăng nhập bằng đăng nhập một lần nên không có mật khẩu.",
       PASSWORD_CHANGED: "Mật khẩu của bạn đã được đổi. Hãy đăng nhập lại.",
-      READONLY_SETTING: "Cài đặt này chỉ có thể đọc.",
+      READONLY_SETTING:
+        "Cài đặt này do máy chủ quản lý nên không thể thay đổi tại đây. Hãy nhờ quản trị viên máy chủ thay đổi nếu bạn cần.",
       SELF_DELETE: "Bạn không thể xóa tài khoản của chính mình.",
       SELF_DEMOTE: "Bạn không thể gỡ vai trò quản trị viên của chính mình.",
       SELF_LOCKOUT: "Thay đổi này sẽ khiến bạn bị khóa quyền truy cập.",
@@ -6165,8 +6168,10 @@ export const vi: TranslationKeys = {
       ENGINE_UNAVAILABLE: "Bộ xử lý này hiện không khả dụng.",
       OCR_RUNTIME_UNAVAILABLE:
         "Môi trường chạy OCR không khả dụng. Hãy cài đặt hoặc cập nhật gói OCR Accurate trong Cài đặt > Tính năng AI, rồi thử lại.",
-      STORAGE_QUOTA_EXCEEDED: "Đã vượt quá hạn mức lưu trữ.",
-      TARGET_SIZE_EXCEEDED: "Kết quả không thể đạt kích thước mục tiêu.",
+      STORAGE_QUOTA_EXCEEDED:
+        "Bạn đã hết dung lượng lưu trữ. Hãy xóa một số tệp đã lưu hoặc nhờ quản trị viên tăng hạn mức của bạn.",
+      TARGET_SIZE_EXCEEDED:
+        "Kết quả không thể đạt kích thước mục tiêu. Hãy chọn mục tiêu lớn hơn hoặc chất lượng thấp hơn.",
       TOO_MANY_FRAMES: "Tệp này có quá nhiều khung hình để xử lý.",
       FEATURE_INSTALL_BUSY:
         "Quá trình cài đặt đang cập nhật môi trường AI và không thể dừng lúc này. Sẽ sớm hoàn tất.",
@@ -6214,7 +6219,8 @@ export const vi: TranslationKeys = {
       FONT_UNSUPPORTED:
         "Không thể chuyển đổi phông chữ này. Phông chữ có thể bị hỏng, quá lớn, là bộ sưu tập phông chữ (.ttc) hoặc phông chữ biến thiên mà định dạng này không hỗ trợ.",
     },
-    generic: "Đã xảy ra lỗi",
+    generic:
+      "Đã xảy ra sự cố. Hãy thử lại, và nếu vẫn tiếp diễn, hãy nhờ quản trị viên máy chủ kiểm tra nhật ký.",
     offline: "Bạn đang ngoại tuyến",
     reconnecting: "Đang kết nối lại với máy chủ...",
     connected: "Đã kết nối",

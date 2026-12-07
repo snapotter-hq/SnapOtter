@@ -6165,17 +6165,20 @@ export const de: TranslationKeys = {
     versionLabel: "SnapOtter v{version}",
   },
   errors: {
-    networkFailed: "Netzwerkfehler",
+    networkFailed:
+      "Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
     loadTemplatesFailed: "Vorlagen konnten nicht geladen werden",
     memeGenerationFailed: "Meme-Erstellung fehlgeschlagen",
     loadFilesFailed: "Dateien konnten nicht geladen werden",
-    deleteFailed: "Löschen fehlgeschlagen",
+    deleteFailed:
+      "Das konnte nicht gelöscht werden. Aktualisieren Sie die Liste und versuchen Sie es erneut.",
     readPdfFailed: "PDF konnte nicht gelesen werden",
     conversionFailed: "Konvertierung fehlgeschlagen",
     installFailed: "Installation konnte nicht gestartet werden",
     uninstallFailed: "Deinstallation fehlgeschlagen",
     cancelInstallFailed: "Installation konnte nicht abgebrochen werden",
-    resetFailed: "Zurücksetzen fehlgeschlagen",
+    resetFailed:
+      "Das Zurücksetzen ist fehlgeschlagen. Versuchen Sie es erneut und bitten Sie Ihren Server-Administrator, die Logs zu prüfen, falls es weiterhin fehlschlägt.",
     codes: {
       MFA_ENROLLMENT_REQUIRED:
         "Ihr Administrator verlangt eine Zwei-Faktor-Anmeldung. Richten Sie sie ein, um fortzufahren.",
@@ -6192,10 +6195,11 @@ export const de: TranslationKeys = {
       ENCODED_TEXT_INVALID:
         "Das ist kein gültiges Base64. Prüfe auf fremde Zeichen oder ein abgeschnittenes Ende.",
       FEATURE_CPU_UNSUPPORTED:
-        "Diese Funktion braucht einen Prozessor mit AVX-Unterstützung, und der Prozessor dieses Servers hat sie nicht.",
+        "Diese Funktion braucht einen Prozessor mit AVX-Unterstützung, und der Prozessor dieses Servers hat sie nicht. Verwenden Sie einen Server mit neuerer CPU oder wählen Sie ein anderes Tool.",
       FEATURE_INCOMPATIBLE:
         "Diese Funktion kann mit den aktuellen Einstellungen nicht ausgeführt werden.",
-      FST_REQ_FILE_TOO_LARGE: "Diese Datei ist zu groß zum Hochladen.",
+      FST_REQ_FILE_TOO_LARGE:
+        "Diese Datei ist zu groß zum Hochladen. Versuchen Sie eine kleinere Datei oder bitten Sie Ihren Server-Administrator, das Upload-Limit zu erhöhen.",
       IDLE_TIMEOUT: "Sie wurden wegen Inaktivität abgemeldet. Melden Sie sich erneut an.",
       INPUT_MISSING: "Eine Datei oder Einstellung, die dieser Schritt benötigt, fehlt.",
       INVALID_CIDR: "Dieser IP-Adressbereich ist ungültig.",
@@ -6222,7 +6226,8 @@ export const de: TranslationKeys = {
       OIDC_NO_PASSWORD:
         "Dieses Konto meldet sich per Single Sign-on an und hat daher kein Passwort.",
       PASSWORD_CHANGED: "Ihr Passwort wurde geändert. Melden Sie sich erneut an.",
-      READONLY_SETTING: "Diese Einstellung ist schreibgeschützt.",
+      READONLY_SETTING:
+        "Diese Einstellung wird vom Server verwaltet und kann hier nicht geändert werden. Bitten Sie Ihren Server-Administrator um eine Änderung, falls nötig.",
       SELF_DELETE: "Sie können Ihr eigenes Konto nicht löschen.",
       SELF_DEMOTE: "Sie können Ihre eigene Administratorrolle nicht entfernen.",
       SELF_LOCKOUT: "Diese Änderung würde Sie aussperren.",
@@ -6245,8 +6250,10 @@ export const de: TranslationKeys = {
       ENGINE_UNAVAILABLE: "Diese Verarbeitungs-Engine ist derzeit nicht verfügbar.",
       OCR_RUNTIME_UNAVAILABLE:
         "Die OCR-Laufzeit ist nicht verfügbar. Installiere oder aktualisiere das Accurate-OCR-Paket unter Einstellungen > KI-Funktionen und versuche es erneut.",
-      STORAGE_QUOTA_EXCEEDED: "Speicherkontingent überschritten.",
-      TARGET_SIZE_EXCEEDED: "Das Ergebnis kann die Zielgröße nicht erreichen.",
+      STORAGE_QUOTA_EXCEEDED:
+        "Der Speicherplatz ist voll. Löschen Sie einige gespeicherte Dateien oder bitten Sie einen Administrator, Ihr Kontingent zu erhöhen.",
+      TARGET_SIZE_EXCEEDED:
+        "Das Ergebnis kann die Zielgröße nicht erreichen. Wählen Sie eine größere Zielgröße oder eine niedrigere Qualitätsstufe.",
       TOO_MANY_FRAMES: "Diese Datei hat zu viele Frames, um verarbeitet zu werden.",
       FEATURE_INSTALL_BUSY:
         "Die Installation aktualisiert gerade die AI-Umgebung und kann jetzt nicht gestoppt werden. Sie ist gleich fertig.",
@@ -6300,7 +6307,8 @@ export const de: TranslationKeys = {
       FONT_UNSUPPORTED:
         "Diese Schrift kann nicht konvertiert werden. Sie ist möglicherweise beschädigt, zu groß, eine Schriftsammlung (.ttc) oder eine variable Schrift, die dieses Format nicht unterstützt.",
     },
-    generic: "Ein Fehler ist aufgetreten",
+    generic:
+      "Etwas ist schiefgelaufen. Versuchen Sie es erneut und bitten Sie Ihren Server-Administrator, die Logs zu prüfen, falls es weiterhin auftritt.",
     offline: "Sie sind offline",
     reconnecting: "Verbindung zum Server wird wiederhergestellt...",
     connected: "Verbunden",

@@ -6129,17 +6129,18 @@ export const ptBR: TranslationKeys = {
     versionLabel: "SnapOtter v{version}",
   },
   errors: {
-    networkFailed: "Erro de rede",
+    networkFailed: "Não é possível acessar o servidor. Verifique sua conexão e tente novamente.",
     loadTemplatesFailed: "Falha ao carregar os modelos",
     memeGenerationFailed: "Falha ao gerar o meme",
     loadFilesFailed: "Falha ao carregar os arquivos",
-    deleteFailed: "Falha ao excluir",
+    deleteFailed: "Não foi possível excluir. Atualize a lista e tente novamente.",
     readPdfFailed: "Falha ao ler o PDF",
     conversionFailed: "Falha na conversão",
     installFailed: "Falha ao iniciar a instalação",
     uninstallFailed: "Falha ao desinstalar",
     cancelInstallFailed: "Não foi possível cancelar a instalação",
-    resetFailed: "Falha ao redefinir",
+    resetFailed:
+      "Não foi possível redefinir. Tente novamente e peça ao administrador do servidor para verificar os logs se continuar falhando.",
     codes: {
       MFA_ENROLLMENT_REQUIRED:
         "Seu administrador exige login em duas etapas. Configure-o para continuar.",
@@ -6155,9 +6156,10 @@ export const ptBR: TranslationKeys = {
       ENCODED_TEXT_INVALID:
         "Isso não é Base64 válido. Verifique se há caracteres soltos ou um final cortado.",
       FEATURE_CPU_UNSUPPORTED:
-        "Este recurso precisa de um processador com suporte a AVX, e o processador deste servidor não tem.",
+        "Este recurso precisa de um processador com suporte a AVX, e o processador deste servidor não tem. Use um servidor com uma CPU mais recente ou escolha outra ferramenta.",
       FEATURE_INCOMPATIBLE: "Este recurso não pode ser executado com as configurações atuais.",
-      FST_REQ_FILE_TOO_LARGE: "Este arquivo é grande demais para ser enviado.",
+      FST_REQ_FILE_TOO_LARGE:
+        "Este arquivo é grande demais para ser enviado. Tente um arquivo menor ou peça ao administrador do servidor para aumentar o limite de envio.",
       IDLE_TIMEOUT: "Você foi desconectado por inatividade. Entre novamente.",
       INPUT_MISSING: "Falta um arquivo ou uma configuração de que esta etapa precisa.",
       INVALID_CIDR: "Esse intervalo de endereços IP não é válido.",
@@ -6183,7 +6185,8 @@ export const ptBR: TranslationKeys = {
         "O endereço do emissor do login único não corresponde ao seu esquema.",
       OIDC_NO_PASSWORD: "Esta conta entra com login único, por isso não tem senha.",
       PASSWORD_CHANGED: "Sua senha foi alterada. Entre novamente.",
-      READONLY_SETTING: "Esta configuração é somente leitura.",
+      READONLY_SETTING:
+        "Esta configuração é gerenciada pelo servidor e não pode ser alterada aqui. Peça ao administrador do servidor para alterá-la se precisar.",
       SELF_DELETE: "Você não pode excluir sua própria conta.",
       SELF_DEMOTE: "Você não pode remover sua própria função de administrador.",
       SELF_LOCKOUT: "Esta alteração bloquearia seu acesso.",
@@ -6204,8 +6207,10 @@ export const ptBR: TranslationKeys = {
       ENGINE_UNAVAILABLE: "Este mecanismo de processamento não está disponível no momento.",
       OCR_RUNTIME_UNAVAILABLE:
         "O runtime de OCR não está disponível. Instale ou atualize o pacote OCR Accurate em Configurações > Recursos de IA e tente novamente.",
-      STORAGE_QUOTA_EXCEEDED: "Cota de armazenamento excedida.",
-      TARGET_SIZE_EXCEEDED: "O resultado não consegue atingir o tamanho desejado.",
+      STORAGE_QUOTA_EXCEEDED:
+        "Você ficou sem espaço de armazenamento. Exclua alguns arquivos salvos ou peça a um administrador para aumentar sua cota.",
+      TARGET_SIZE_EXCEEDED:
+        "O resultado não consegue atingir o tamanho desejado. Escolha um tamanho maior ou uma qualidade menor.",
       TOO_MANY_FRAMES: "Este arquivo tem quadros demais para processar.",
       FEATURE_INSTALL_BUSY:
         "A instalação está atualizando o ambiente de IA e não pode ser interrompida agora. Ela terminará em breve.",
@@ -6257,7 +6262,8 @@ export const ptBR: TranslationKeys = {
       FONT_UNSUPPORTED:
         "Esta fonte não pode ser convertida. Ela pode estar danificada, ser grande demais, ser uma coleção de fontes (.ttc) ou uma fonte variável que este formato não suporta.",
     },
-    generic: "Ocorreu um erro",
+    generic:
+      "Algo deu errado. Tente novamente e, se continuar acontecendo, peça ao administrador do servidor para verificar os logs.",
     offline: "Você está offline",
     reconnecting: "Reconectando ao servidor...",
     connected: "Conectado",

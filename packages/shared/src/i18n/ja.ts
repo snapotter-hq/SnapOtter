@@ -6063,17 +6063,18 @@ export const ja: TranslationKeys = {
     versionLabel: "SnapOtter v{version}",
   },
   errors: {
-    networkFailed: "ネットワークエラー",
+    networkFailed: "サーバーに接続できません。接続を確認して、もう一度お試しください。",
     loadTemplatesFailed: "テンプレートを読み込めませんでした",
     memeGenerationFailed: "ミームの生成に失敗しました",
     loadFilesFailed: "ファイルを読み込めませんでした",
-    deleteFailed: "削除に失敗しました",
+    deleteFailed: "削除できませんでした。一覧を更新して、もう一度お試しください。",
     readPdfFailed: "PDFを読み取れませんでした",
     conversionFailed: "変換に失敗しました",
     installFailed: "インストールを開始できませんでした",
     uninstallFailed: "アンインストールに失敗しました",
     cancelInstallFailed: "インストールをキャンセルできませんでした",
-    resetFailed: "リセットに失敗しました",
+    resetFailed:
+      "リセットできませんでした。もう一度お試しください。それでも失敗する場合は、サーバー管理者にログの確認を依頼してください。",
     codes: {
       MFA_ENROLLMENT_REQUIRED: "管理者により二要素認証が必要です。続けるには設定してください。",
       ANALYSIS_EXPIRED: "この分析は期限切れです。最初からやり直してください。",
@@ -6086,9 +6087,10 @@ export const ja: TranslationKeys = {
       ENCODED_TEXT_INVALID:
         "有効な Base64 ではありません。余分な文字や末尾の欠けがないか確認してください。",
       FEATURE_CPU_UNSUPPORTED:
-        "この機能には AVX に対応した CPU が必要ですが、このサーバーの CPU は対応していません。",
+        "この機能には AVX に対応した CPU が必要ですが、このサーバーの CPU は対応していません。より新しい CPU のサーバーを使うか、別のツールを選んでください。",
       FEATURE_INCOMPATIBLE: "この機能は現在の設定では実行できません。",
-      FST_REQ_FILE_TOO_LARGE: "このファイルはサイズが大きすぎるためアップロードできません。",
+      FST_REQ_FILE_TOO_LARGE:
+        "このファイルはサイズが大きすぎるためアップロードできません。小さいファイルをお試しいただくか、サーバー管理者にアップロード上限の引き上げを依頼してください。",
       IDLE_TIMEOUT:
         "一定時間操作がなかったためサインアウトしました。もう一度サインインしてください。",
       INPUT_MISSING: "この手順に必要なファイルまたは設定がありません。",
@@ -6117,7 +6119,8 @@ export const ja: TranslationKeys = {
       OIDC_NO_PASSWORD:
         "このアカウントはシングルサインオンでサインインするため、パスワードはありません。",
       PASSWORD_CHANGED: "パスワードが変更されました。もう一度サインインしてください。",
-      READONLY_SETTING: "この設定は読み取り専用です。",
+      READONLY_SETTING:
+        "この設定はサーバーが管理しているため、ここでは変更できません。変更が必要な場合は、サーバー管理者に依頼してください。",
       SELF_DELETE: "自分のアカウントは削除できません。",
       SELF_DEMOTE: "自分の管理者ロールは解除できません。",
       SELF_LOCKOUT: "この変更を行うと、あなた自身がアクセスできなくなります。",
@@ -6139,8 +6142,10 @@ export const ja: TranslationKeys = {
       ENGINE_UNAVAILABLE: "この処理エンジンは現在利用できません。",
       OCR_RUNTIME_UNAVAILABLE:
         "OCR ランタイムを利用できません。設定 > AI 機能で Accurate OCR パックをインストールまたは更新してから、もう一度お試しください。",
-      STORAGE_QUOTA_EXCEEDED: "ストレージの容量を超えました。",
-      TARGET_SIZE_EXCEEDED: "結果を目標サイズに収めることができません。",
+      STORAGE_QUOTA_EXCEEDED:
+        "ストレージの空き容量がありません。保存済みのファイルをいくつか削除するか、管理者に容量の上限を増やしてもらってください。",
+      TARGET_SIZE_EXCEEDED:
+        "結果を目標サイズに収めることができません。目標サイズを大きくするか、品質を下げてください。",
       TOO_MANY_FRAMES: "このファイルはフレーム数が多すぎて処理できません。",
       FEATURE_INSTALL_BUSY:
         "インストールが AI 環境を更新中のため、今は停止できません。まもなく完了します。",
@@ -6191,7 +6196,8 @@ export const ja: TranslationKeys = {
       FONT_UNSUPPORTED:
         "このフォントは変換できません。破損している、大きすぎる、フォントコレクション（.ttc）である、またはこの形式が対応していないバリアブルフォントである可能性があります。",
     },
-    generic: "エラーが発生しました",
+    generic:
+      "問題が発生しました。もう一度お試しください。それでも解決しない場合は、サーバー管理者にログの確認を依頼してください。",
     offline: "オフラインです",
     reconnecting: "サーバーに再接続中...",
     connected: "接続しました",

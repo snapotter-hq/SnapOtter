@@ -6135,17 +6135,18 @@ export const it: TranslationKeys = {
     versionLabel: "SnapOtter v{version}",
   },
   errors: {
-    networkFailed: "Errore di rete",
+    networkFailed: "Impossibile raggiungere il server. Controlla la connessione e riprova.",
     loadTemplatesFailed: "Impossibile caricare i modelli",
     memeGenerationFailed: "Generazione del meme non riuscita",
     loadFilesFailed: "Impossibile caricare i file",
-    deleteFailed: "Eliminazione non riuscita",
+    deleteFailed: "Impossibile eliminare. Aggiorna l'elenco e riprova.",
     readPdfFailed: "Impossibile leggere il PDF",
     conversionFailed: "Conversione non riuscita",
     installFailed: "Impossibile avviare l'installazione",
     uninstallFailed: "Disinstallazione non riuscita",
     cancelInstallFailed: "Impossibile annullare l'installazione",
-    resetFailed: "Reimpostazione non riuscita",
+    resetFailed:
+      "Impossibile reimpostare. Riprova e chiedi al tuo amministratore del server di controllare i log se il problema persiste.",
     codes: {
       MFA_ENROLLMENT_REQUIRED:
         "L’amministratore richiede l’accesso a due fattori. Configuralo per continuare.",
@@ -6161,9 +6162,10 @@ export const it: TranslationKeys = {
       ENCODED_TEXT_INVALID:
         "Questo non è Base64 valido. Controlla che non ci siano caratteri estranei o una fine troncata.",
       FEATURE_CPU_UNSUPPORTED:
-        "Questa funzione richiede una CPU con supporto AVX, e la CPU di questo server non ce l'ha.",
+        "Questa funzione richiede una CPU con supporto AVX, e la CPU di questo server non ce l'ha. Usa un server con una CPU più recente o scegli un altro strumento.",
       FEATURE_INCOMPATIBLE: "Questa funzione non può essere eseguita con le impostazioni attuali.",
-      FST_REQ_FILE_TOO_LARGE: "Questo file è troppo grande per essere caricato.",
+      FST_REQ_FILE_TOO_LARGE:
+        "Questo file è troppo grande per essere caricato. Prova con un file più piccolo o chiedi al tuo amministratore del server di aumentare il limite di caricamento.",
       IDLE_TIMEOUT: "Sei stato disconnesso per inattività. Accedi di nuovo.",
       INPUT_MISSING: "Manca un file o un'impostazione necessaria a questo passaggio.",
       INVALID_CIDR: "Questo intervallo di indirizzi IP non è valido.",
@@ -6188,7 +6190,8 @@ export const it: TranslationKeys = {
         "L'indirizzo dell'emittente dell'accesso singolo non corrisponde al suo schema.",
       OIDC_NO_PASSWORD: "Questo account accede con l'accesso singolo, quindi non ha una password.",
       PASSWORD_CHANGED: "La tua password è stata cambiata. Accedi di nuovo.",
-      READONLY_SETTING: "Questa impostazione è di sola lettura.",
+      READONLY_SETTING:
+        "Questa impostazione è gestita dal server e non può essere modificata qui. Chiedi al tuo amministratore del server di modificarla se ti serve.",
       SELF_DELETE: "Non puoi eliminare il tuo account.",
       SELF_DEMOTE: "Non puoi rimuovere il tuo ruolo di amministratore.",
       SELF_LOCKOUT: "Questa modifica ti bloccherebbe l'accesso.",
@@ -6211,8 +6214,10 @@ export const it: TranslationKeys = {
       ENGINE_UNAVAILABLE: "Questo motore di elaborazione non è disponibile al momento.",
       OCR_RUNTIME_UNAVAILABLE:
         "Il runtime OCR non è disponibile. Installa o aggiorna il pacchetto OCR Accurate in Impostazioni > Funzioni IA, poi riprova.",
-      STORAGE_QUOTA_EXCEEDED: "Quota di archiviazione superata.",
-      TARGET_SIZE_EXCEEDED: "Il risultato non può raggiungere la dimensione richiesta.",
+      STORAGE_QUOTA_EXCEEDED:
+        "Hai esaurito lo spazio di archiviazione. Elimina alcuni file salvati o chiedi a un amministratore di aumentare la tua quota.",
+      TARGET_SIZE_EXCEEDED:
+        "Il risultato non può raggiungere la dimensione richiesta. Scegli una dimensione maggiore o una qualità inferiore.",
       TOO_MANY_FRAMES: "Questo file ha troppi fotogrammi da elaborare.",
       FEATURE_INSTALL_BUSY:
         "L'installazione sta aggiornando l'ambiente IA e non può essere interrotta ora. Terminerà a breve.",
@@ -6261,7 +6266,8 @@ export const it: TranslationKeys = {
       FONT_UNSUPPORTED:
         "Questo font non può essere convertito. Potrebbe essere danneggiato, troppo grande, una raccolta di font (.ttc) o un font variabile che questo formato non supporta.",
     },
-    generic: "Si è verificato un errore",
+    generic:
+      "Qualcosa è andato storto. Riprova e, se il problema persiste, chiedi al tuo amministratore del server di controllare i log.",
     offline: "Sei offline",
     reconnecting: "Riconnessione al server...",
     connected: "Connesso",
