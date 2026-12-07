@@ -264,6 +264,36 @@ export async function hideServerRecentTools(page: Page): Promise<void> {
 }
 
 /**
+ * Make the shared admin look like it has never opened a tool (#5454) or
+ * dismissed the first-run starter block (#5447), both of which live on the
+ * server now. The GET answer loses `recentTools` and `starterJobsDismissedAt`.
+ * A starter dismissal write is answered here and replayed on later GETs
+ * instead of reaching the shared account, so a parallel spec cannot inherit
+ * it; every other write passes through.
+ */
+export async function hideServerFirstRunState(page: Page): Promise<void> {
+  let starterDismissedAt: string | null = null;
+  await page.route("**/api/v1/preferences", async (route) => {
+    const request = route.request();
+    if (request.method() === "PUT") {
+      const body = request.postDataJSON() as Record<string, unknown>;
+      if (typeof body.starterJobsDismissedAt === "string") {
+        starterDismissedAt = body.starterJobsDismissedAt;
+        return route.fulfill({ status: 200, json: { ok: true } });
+      }
+      return route.continue();
+    }
+    if (request.method() !== "GET") return route.continue();
+    const response = await route.fetch();
+    const body = (await response.json()) as { preferences: Record<string, unknown> };
+    delete body.preferences.recentTools;
+    if (starterDismissedAt === null) delete body.preferences.starterJobsDismissedAt;
+    else body.preferences.starterJobsDismissedAt = starterDismissedAt;
+    await route.fulfill({ response, json: body });
+  });
+}
+
+/**
  * expectNoPinnedSection(): call right before a screenshot of the home page.
  * Every spec shares one admin, and pinned tools are a server-side preference
  * of that admin, so a pin left by another spec puts a Pinned section in the

@@ -1,17 +1,21 @@
 import type { Tool } from "@snapotter/shared";
 import { ANALYTICS_EVENTS } from "@snapotter/shared";
 import { X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useAuth } from "@/hooks/use-auth";
 import { useRecentTools } from "@/hooks/use-recent-tools";
 import { ICON_MAP } from "@/lib/icon-map";
 import { withAnalytics } from "@/lib/lazy-analytics";
+import {
+  readLegacyStarterDismissal,
+  shouldMigrateStarterDismissal,
+  shouldShowStarterJobs,
+} from "@/lib/starter-jobs";
 import { getToolName } from "@/lib/tool-i18n";
 import { useSettingsStore } from "@/stores/settings-store";
-
-export const STARTER_DISMISSED_STORAGE_KEY = "snapotter-starter-jobs-dismissed";
+import { useStarterJobsStore } from "@/stores/starter-jobs-store";
 
 type StarterJobKey = "starterImage" | "starterPdf" | "starterBackground";
 
@@ -23,45 +27,39 @@ export const STARTER_JOBS: ReadonlyArray<{ key: StarterJobKey; toolIds: readonly
   { key: "starterBackground", toolIds: ["remove-background"] },
 ];
 
-interface StarterVisibility {
-  loaded: boolean;
-  role: string | null;
-  instanceHasProcessed: boolean;
-  hasRecentTools: boolean;
-  dismissed: boolean;
-}
-
-/**
- * Show the starter block to an admin on an instance that has never finished a
- * tool run. The processed marker is only readable by full admins, so other
- * roles never see it. Recent tools cover the same-tab case: the settings store
- * loads once, so after a first run the marker it holds is stale.
- */
-export function shouldShowStarterJobs({
-  loaded,
-  role,
-  instanceHasProcessed,
-  hasRecentTools,
-  dismissed,
-}: StarterVisibility): boolean {
-  return loaded && role === "admin" && !instanceHasProcessed && !hasRecentTools && !dismissed;
-}
-
-function readDismissed(): boolean {
-  try {
-    return localStorage.getItem(STARTER_DISMISSED_STORAGE_KEY) !== null;
-  } catch {
-    return false;
-  }
-}
-
 export function StarterJobs({ visibleTools }: { visibleTools: Tool[] }) {
   const { t } = useTranslation();
-  const { role } = useAuth();
-  const loaded = useSettingsStore((s) => s.loaded);
+  const { authEnabled, loading: authLoading } = useAuth();
   const instanceHasProcessed = useSettingsStore((s) => s.instanceHasProcessed);
   const recentToolIds = useRecentTools();
-  const [dismissed, setDismissed] = useState(readDismissed);
+  const prefDismissed = useStarterJobsStore((s) => s.dismissed);
+  const prefLoaded = useStarterJobsStore((s) => s.loaded);
+  const fetchDismissal = useStarterJobsStore((s) => s.fetch);
+  const dismissPreference = useStarterJobsStore((s) => s.dismiss);
+  // Read once at mount: the legacy marker is a one-way migration source, and
+  // the store's dismiss() writes the same key when it persists.
+  const [legacyDismissed] = useState(readLegacyStarterDismissal);
+
+  useEffect(() => {
+    if (authLoading) return;
+    void fetchDismissal(authEnabled);
+  }, [authEnabled, authLoading, fetchDismissal]);
+
+  const hasRecentTools = recentToolIds.length > 0;
+  // A returning user past first-run guidance (recents, a processed instance, or
+  // the legacy per-browser dismissal) gets the preference seeded once. This is
+  // why the live rule itself no longer checks the role or the processed marker.
+  const shouldMigrate = shouldMigrateStarterDismissal({
+    preferenceSet: prefDismissed,
+    legacyDismissed,
+    instanceHasProcessed,
+    hasRecentTools,
+  });
+
+  useEffect(() => {
+    if (!prefLoaded || !shouldMigrate) return;
+    dismissPreference();
+  }, [prefLoaded, shouldMigrate, dismissPreference]);
 
   const jobs = useMemo(() => {
     const byId = new Map(visibleTools.map((tool) => [tool.id, tool]));
@@ -72,22 +70,13 @@ export function StarterJobs({ visibleTools }: { visibleTools: Tool[] }) {
   }, [visibleTools]);
 
   const visible = shouldShowStarterJobs({
-    loaded,
-    role,
-    instanceHasProcessed,
-    hasRecentTools: recentToolIds.length > 0,
-    dismissed,
+    loaded: prefLoaded,
+    // A migration that has not reached the server yet still counts as done for
+    // this render, so the card never flashes for someone past first-run.
+    dismissed: prefDismissed || legacyDismissed || shouldMigrate,
+    hasRecentTools,
   });
   if (!visible || jobs.length === 0) return null;
-
-  const dismiss = () => {
-    try {
-      localStorage.setItem(STARTER_DISMISSED_STORAGE_KEY, new Date().toISOString());
-    } catch {
-      // Storage blocked: hide for this page view only.
-    }
-    setDismissed(true);
-  };
 
   return (
     <section
@@ -105,7 +94,7 @@ export function StarterJobs({ visibleTools }: { visibleTools: Tool[] }) {
         <button
           type="button"
           data-testid="starter-jobs-dismiss"
-          onClick={dismiss}
+          onClick={dismissPreference}
           aria-label={t.homePage.starterDismiss}
           title={t.homePage.starterDismiss}
           className="p-1 rounded text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
