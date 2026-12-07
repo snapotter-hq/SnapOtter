@@ -6039,6 +6039,7 @@ export const nl: TranslationKeys = {
     downloadAllZipSize: "Alles downloaden (ZIP, {size})",
     downloadFilesZipSize: "{count} bestanden downloaden (ZIP, {size})",
     downloadTypeSize: "{type} downloaden ({size})",
+    copyImage: "Afbeelding kopiëren",
   },
   features: {
     notEnabledTitle: "Functie niet ingeschakeld",

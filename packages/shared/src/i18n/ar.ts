@@ -5959,6 +5959,7 @@ export const ar: TranslationKeys = {
     downloadAllZipSize: "تحميل الكل (ZIP، {size})",
     downloadFilesZipSize: "تحميل {count} ملفات (ZIP، {size})",
     downloadTypeSize: "تحميل {type} ({size})",
+    copyImage: "نسخ الصورة",
   },
   features: {
     notEnabledTitle: "الميزة غير مفعّلة",

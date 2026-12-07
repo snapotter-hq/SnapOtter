@@ -5921,6 +5921,7 @@ export const ko: TranslationKeys = {
     downloadAllZipSize: "전체 다운로드 (ZIP, {size})",
     downloadFilesZipSize: "{count}개 파일 다운로드 (ZIP, {size})",
     downloadTypeSize: "{type} 다운로드 ({size})",
+    copyImage: "이미지 복사",
   },
   features: {
     notEnabledTitle: "기능이 활성화되지 않았습니다",

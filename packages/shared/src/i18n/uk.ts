@@ -6022,6 +6022,7 @@ export const uk: TranslationKeys = {
     downloadAllZipSize: "Завантажити все (ZIP, {size})",
     downloadFilesZipSize: "Завантажити {count} файлів (ZIP, {size})",
     downloadTypeSize: "Завантажити {type} ({size})",
+    copyImage: "Копіювати зображення",
   },
   features: {
     notEnabledTitle: "Функція не активована",

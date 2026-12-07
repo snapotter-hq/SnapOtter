@@ -5738,6 +5738,7 @@ export const hi: TranslationKeys = {
     downloadAllZipSize: "सभी डाउनलोड करें (ZIP, {size})",
     downloadFilesZipSize: "{count} फ़ाइलें डाउनलोड करें (ZIP, {size})",
     downloadTypeSize: "{type} डाउनलोड करें ({size})",
+    copyImage: "छवि कॉपी करें",
   },
   features: {
     notEnabledTitle: "फीचर सक्रिय नहीं है",

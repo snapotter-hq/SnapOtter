@@ -5910,6 +5910,7 @@ export const th: TranslationKeys = {
     downloadAllZipSize: "ดาวน์โหลดทั้งหมด (ZIP, {size})",
     downloadFilesZipSize: "ดาวน์โหลด {count} ไฟล์ (ZIP, {size})",
     downloadTypeSize: "ดาวน์โหลด {type} ({size})",
+    copyImage: "คัดลอกรูปภาพ",
   },
   features: {
     notEnabledTitle: "ฟีเจอร์ยังไม่ได้เปิดใช้",
