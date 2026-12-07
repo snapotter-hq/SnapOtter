@@ -275,6 +275,15 @@ async function dispatchSystemJob(job: Job): Promise<unknown> {
     case SYSTEM_JOBS.gdprExport: {
       const { gdprExportJob } = await import("./gdpr-export.js");
       const exportData = job.data as unknown as { userId: string; jobId: string };
+      // Move the row to processing before the work, mirroring processToolJob, so
+      // the status route and job history show a start time instead of "queued,
+      // 0%" for the whole run (#1499). Guarded on queued so a cancel or purge
+      // that already settled the row is not reopened; gdprExportJob checks the
+      // row itself and returns null for a row that is no longer live.
+      await db
+        .update(schema.jobs)
+        .set({ status: "processing", startedAt: new Date() })
+        .where(and(eq(schema.jobs.id, exportData.jobId), eq(schema.jobs.status, "queued")));
       const { outputRef } = await gdprExportJob(exportData.userId, exportData.jobId);
       if (!outputRef) {
         await db

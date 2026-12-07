@@ -265,6 +265,36 @@ describe("system jobs behavior", () => {
     expect(loggerWarnMock).not.toHaveBeenCalled();
   });
 
+  it("moves a GDPR export row to processing with a start time before the export runs (#1499)", async () => {
+    const updateWhere = vi.fn().mockResolvedValue(undefined);
+    const updateSet = vi.fn(() => ({ where: updateWhere }));
+    const { SYSTEM_JOBS, runSystemJob } = await loadSystemJobs();
+    dbUpdateMock.mockReturnValue({ set: updateSet });
+    // A null output keeps the dispatch to the one status write this test is
+    // about; the canceled branch is covered separately below.
+    gdprExportJobMock.mockResolvedValue({ outputRef: null });
+
+    await runSystemJob({
+      name: SYSTEM_JOBS.gdprExport,
+      data: { userId: "user-1", jobId: "export-start" },
+    } as never);
+
+    expect(updateSet).toHaveBeenNthCalledWith(1, {
+      status: "processing",
+      startedAt: expect.any(Date),
+    });
+    expect(updateWhere).toHaveBeenNthCalledWith(1, {
+      op: "and",
+      conds: [
+        { op: "eq", col: "jobs.id", val: "export-start" },
+        { op: "eq", col: "jobs.status", val: "queued" },
+      ],
+    });
+    expect(updateSet.mock.invocationCallOrder[0]).toBeLessThan(
+      gdprExportJobMock.mock.invocationCallOrder[0] as number,
+    );
+  });
+
   it("marks a GDPR export canceled rather than completed when gdprExportJob bails out (#1496)", async () => {
     const updateWhere = vi.fn().mockResolvedValue(undefined);
     const updateSet = vi.fn(() => ({ where: updateWhere }));

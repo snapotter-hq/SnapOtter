@@ -331,7 +331,10 @@ describe("stranded-job reconciliation", () => {
             },
           );
         });
-        expect((await readJob(id)).status, "precondition: terminal write was lost").toBe("queued");
+        expect(
+          (await readJob(id)).status,
+          "precondition: terminal write was lost after the dispatcher moved the row to processing",
+        ).toBe("processing");
 
         const summary = await reconcileStrandedJobs({ graceMs: 0 });
         expect(summary.outcomes.find((o) => o.jobId === id)?.resolution).toBe("failed");
