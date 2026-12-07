@@ -46,7 +46,7 @@
   "tests/e2e/enhance-faces.spec.ts": 1,
   "tests/e2e/erase-object.spec.ts": 10,
   "tests/e2e/gui-accessibility.spec.ts": 10,
-  "tests/e2e/gui-batch.spec.ts": 37,
+  "tests/e2e/gui-batch.spec.ts": 36,
   "tests/e2e/gui-cross-browser.spec.ts": 37,
   "tests/e2e/gui-format-support.spec.ts": 1,
   "tests/e2e/gui-keyboard.spec.ts": 21,

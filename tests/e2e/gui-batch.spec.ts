@@ -239,7 +239,11 @@ test.describe("Multi-file upload", () => {
   test("upload 3+ files via drag-and-drop and all appear", async ({ loggedInPage: page }) => {
     await page.goto("/image/resize");
 
-    const dropzone = page.locator("[class*='border-dashed']").first();
+    // The tool route loads lazily. dispatchEvent fires regardless of the
+    // target's visibility, so it can land on a node the lazy route is about to
+    // replace. Wait for the real dropzone to render before dropping.
+    const dropzone = page.locator("section[aria-label='File drop zone']");
+    await expect(dropzone).toBeVisible();
 
     // Playwright dispatchEvent simulates a drop by creating a DataTransfer
     // with the specified files. The Dropzone component uses onDrop to call onFiles.
@@ -261,7 +265,6 @@ test.describe("Multi-file upload", () => {
     );
 
     await dropzone.dispatchEvent("drop", { dataTransfer });
-    await page.waitForTimeout(1000);
 
     // All 3 files should be registered
     await expect(page.getByText("Files (3)")).toBeVisible();
