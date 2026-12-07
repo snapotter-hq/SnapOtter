@@ -1,7 +1,7 @@
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ENGINE_CRASHED_CODE,
   engineCrashError,
@@ -13,6 +13,23 @@ import { SafeError } from "../../../packages/shared/src/tool-errors.js";
 
 const KEY = "SUBPROCESS_MEMORY_LIMIT_MB";
 const orig = process.env[KEY];
+
+type BuiltinFs = typeof import("node:fs");
+
+/**
+ * The preflight resolves fs at call time (#1394), so a spy on
+ * `process.getBuiltinModule` can make the stat or the execute probe fail with
+ * an errno a real filesystem will not produce on demand.
+ */
+function fakeFs(overrides: Partial<Pick<BuiltinFs, "accessSync" | "statSync">>) {
+  const real = process.getBuiltinModule("node:fs") as BuiltinFs;
+  return vi.spyOn(process, "getBuiltinModule").mockReturnValue({
+    ...real,
+    statSync: () => ({ isFile: () => true }),
+    accessSync: () => {},
+    ...overrides,
+  } as BuiltinFs);
+}
 
 /**
  * #1310: under the shim the shell starts fine and a bad binary path only
@@ -48,6 +65,70 @@ describe("wrapWithMemoryLimit preflight", () => {
       expect.objectContaining({ code: "EACCES" }),
     );
     expect(() => wrapWithMemoryLimit(dir, [])).toThrow(expect.objectContaining({ code: "EACCES" }));
+  });
+
+  /**
+   * #1396: a symlink loop is not a missing file or a permission problem. The
+   * preflight has to surface the errno a direct spawn would so the operator
+   * looks in the right place.
+   */
+  it("throws ELOOP for a symlink loop, as a direct spawn would", () => {
+    const loop = join(dir, "loop");
+    symlinkSync("loop", loop);
+    expect(() => wrapWithMemoryLimit(loop, [])).toThrow(
+      expect.objectContaining({ code: "ELOOP", message: expect.stringContaining(loop) }),
+    );
+  });
+
+  /**
+   * #1396: the execute probe used to flatten every failure to EACCES. A real
+   * symlink loop fails statSync first, so stub the builtin fs to reach the
+   * probe and give it an I/O error.
+   */
+  it("propagates the errno of a failed execute probe instead of always saying EACCES", () => {
+    const ioError = Object.assign(new Error("EIO: i/o error, access"), { code: "EIO" });
+    const spy = fakeFs({
+      accessSync: () => {
+        throw ioError;
+      },
+    });
+    try {
+      expect(() => wrapWithMemoryLimit(join(dir, "qpdf"), [])).toThrow(
+        expect.objectContaining({ code: "EIO" }),
+      );
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("falls back to EACCES when the execute probe fails without a code", () => {
+    const spy = fakeFs({
+      accessSync: () => {
+        throw new Error("probe failed without an errno");
+      },
+    });
+    try {
+      expect(() => wrapWithMemoryLimit(join(dir, "qpdf"), [])).toThrow(
+        expect.objectContaining({ code: "EACCES" }),
+      );
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("falls back to ENOENT when the stat fails without a code", () => {
+    const spy = fakeFs({
+      statSync: () => {
+        throw new Error("stat failed without an errno");
+      },
+    });
+    try {
+      expect(() => wrapWithMemoryLimit(join(dir, "qpdf"), [])).toThrow(
+        expect.objectContaining({ code: "ENOENT" }),
+      );
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it("wraps an executable path", () => {
