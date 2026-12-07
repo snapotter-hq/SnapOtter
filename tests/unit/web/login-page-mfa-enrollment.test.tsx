@@ -10,16 +10,6 @@ const useAuth = vi.hoisted(() => vi.fn());
 
 vi.mock("@/hooks/use-auth", () => ({ useAuth }));
 
-// qr-code-styling reaches for canvas/DOM APIs jsdom doesn't implement, and the
-// QR image itself isn't what we're asserting on. Stub it so the enrollment
-// panel renders and we can check the recovery codes, manual secret, and code
-// input instead.
-vi.mock("qr-code-styling", () => ({
-  default: class {
-    append() {}
-  },
-}));
-
 import { LoginPage } from "@/pages/login-page";
 
 afterEach(() => {
