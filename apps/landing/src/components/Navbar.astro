@@ -47,8 +47,9 @@ const links: NavItem[] = [
       <span class="font-display text-lg font-bold tracking-tight">SnapOtter</span>
     </a>
 
-    <!-- Desktop nav links -->
-    <div class="hidden items-center gap-6 lg:flex">
+    <!-- Desktop nav links. The gap tightens from 1024 to 1279px, where the
+         longer localized labels leave least room (#4521). -->
+    <div class="hidden items-center gap-4 lg:flex xl:gap-6" data-nav-links>
       <!-- Product dropdown: hover opens it, and a click toggles data-open (see the
            script below). It used to open on :focus-within instead, but Safari
            doesn't focus a button on mouse click, so clicks did nothing there (#5080).
@@ -93,8 +94,11 @@ const links: NavItem[] = [
       ))}
     </div>
 
-    <!-- Desktop CTAs -->
-    <div class="hidden shrink-0 items-center gap-3 md:flex">
+    <!-- Desktop CTAs. Book a Demo duplicates the Talk to a human link, so it
+         steps aside between 1024 and 1535px where the localized desktop row
+         has no room for it (#4521). It still shows on tablets and in the
+         mobile menu. -->
+    <div class="hidden shrink-0 items-center gap-2 md:flex xl:gap-3" data-nav-ctas>
       <a
         href="https://github.com/snapotter-hq/snapotter"
         target="_blank"
@@ -114,7 +118,7 @@ const links: NavItem[] = [
       </a>
       <a
         href={localizeHref(locale, "/contact")}
-        class="whitespace-nowrap rounded-lg border border-border px-4 py-1.5 text-sm font-medium transition-colors hover:bg-background-alt"
+        class="hidden whitespace-nowrap rounded-lg border border-border px-4 py-1.5 text-sm font-medium transition-colors hover:bg-background-alt md:block lg:hidden 2xl:block"
       >
         {t(locale, "nav.bookDemo")}
       </a>
