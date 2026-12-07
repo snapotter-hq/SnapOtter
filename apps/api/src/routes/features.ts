@@ -667,6 +667,8 @@ function startInstall(bundleId: string, jobId: string, installLockFd: number): v
           const parsed = JSON.parse(trimmed) as {
             progress?: number;
             stage?: string;
+            bytes?: number;
+            total?: number;
             venvLock?: string;
           };
           if (parsed.venvLock === "acquire") {
@@ -683,17 +685,24 @@ function startInstall(bundleId: string, jobId: string, installLockFd: number): v
             continue;
           }
           if (typeof parsed.progress === "number") {
+            // Byte counts ride only on download frames; dropping them on the
+            // verify/extract/install frames is what lets the client stop
+            // extrapolating time from a parked stage percent (#1050).
+            const hasBytes =
+              typeof parsed.bytes === "number" &&
+              typeof parsed.total === "number" &&
+              parsed.total > 0;
+            const frame = {
+              percent: parsed.progress,
+              stage: parsed.stage ?? "",
+              ...(hasBytes ? { bytes: parsed.bytes, total: parsed.total } : {}),
+            };
             lastProgressAt = Date.now();
-            setInstallProgress(
-              bundleId,
-              { percent: parsed.progress, stage: parsed.stage ?? "" },
-              null,
-            );
+            setInstallProgress(bundleId, frame, null);
             void updateSingleFileProgress({
               jobId,
               phase: "processing",
-              percent: parsed.progress,
-              stage: parsed.stage,
+              ...frame,
             });
           }
         } catch {

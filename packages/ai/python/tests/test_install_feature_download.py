@@ -71,7 +71,9 @@ def test_download_with_hf_hub_uses_accelerated_client(monkeypatch, tmp_path):
     _install_fake_hub_with_seam(monkeypatch, fake_module)
 
     progress = []
-    monkeypatch.setattr(installer, "emit_progress", lambda p, s: progress.append((p, s)))
+    monkeypatch.setattr(
+        installer, "emit_progress", lambda p, s, *rest: progress.append((p, s, *rest))
+    )
 
     dest = tmp_path / "staging" / "object-eraser-colorize-amd64-gpu.tar.gz"
     dest.parent.mkdir()
@@ -92,7 +94,7 @@ def test_download_with_hf_hub_uses_accelerated_client(monkeypatch, tmp_path):
     assert calls["repo_id"] == "snapotter/feature-bundles"
     assert calls["repo_type"] == "model"
     assert calls["filename"] == "v2.0.0/object-eraser-colorize-amd64-gpu.tar.gz"
-    assert any("accelerated" in stage.lower() for _, stage in progress)
+    assert any("accelerated" in frame[1].lower() for frame in progress)
 
 
 def test_download_with_hf_hub_cleans_cache_when_download_raises(monkeypatch, tmp_path):
@@ -163,11 +165,11 @@ def test_download_with_hf_hub_reports_bytes_while_transfer_is_in_flight():
 
     inflight = scenarios.in_flight(result["frames"])
     assert len(inflight) >= 8, result["frames"]
-    percents = [p for p, _ in inflight]
+    percents = [frame[0] for frame in inflight]
     assert percents == sorted(percents), "download percent must be monotonic"
     assert all(2 <= p <= 85 for p in percents)
     assert percents[-1] >= 80, "reported percent must track the bytes received"
-    assert all(s.startswith("Downloading... ") and s.endswith(" GB") for _, s in inflight)
+    assert all(frame[1].startswith("Downloading... ") and frame[1].endswith(" GB") for frame in inflight)
     assert result["seamRestored"], "the library's tqdm class must come back"
 
 
@@ -175,9 +177,22 @@ def test_download_with_hf_hub_throttles_frames_by_bytes():
     # 12 x 10 MiB with a frozen clock: only the 1st, 5th and 9th updates
     # cross the 32 MiB threshold. Every frame is a DB write on the Node side.
     result = run("throttle")
-    percents = [p for p, _ in scenarios.in_flight(result["frames"])]
+    percents = [frame[0] for frame in scenarios.in_flight(result["frames"])]
     assert len(percents) == 3, result["frames"]
     assert percents == sorted(percents)
+
+
+def test_download_frames_carry_the_byte_counts_an_eta_needs():
+    """#1050: the client estimates the time left from a byte rate, so each
+    in-flight frame must carry both the bytes received and the expected total,
+    not just the percent and the stage text."""
+    result = run("inflight")
+    inflight = scenarios.in_flight(result["frames"])
+    assert all(len(frame) == 4 for frame in inflight), inflight
+    bytes_done = [frame[2] for frame in inflight]
+    assert bytes_done == sorted(bytes_done)
+    assert bytes_done[-1] > 0
+    assert all(frame[3] == scenarios.EXPECTED_SIZE for frame in inflight)
 
 
 def test_download_with_hf_hub_keeps_a_slow_link_alive_by_time():
@@ -190,13 +205,13 @@ def test_download_with_hf_hub_keeps_a_slow_link_alive_by_time():
 def test_download_with_hf_hub_counts_a_resumed_transfer_from_its_offset():
     # http_get hands tqdm initial=resume_size; 96 + 16 of 128 MiB is 87%.
     result = run("resume")
-    percents = [p for p, _ in scenarios.in_flight(result["frames"])]
+    percents = [frame[0] for frame in scenarios.in_flight(result["frames"])]
     assert percents == [74], result["frames"]
 
 
 def test_download_with_hf_hub_uses_the_bar_total_without_a_manifest_size():
     result = run("no_expected_size")
-    percents = [p for p, _ in scenarios.in_flight(result["frames"])]
+    percents = [frame[0] for frame in scenarios.in_flight(result["frames"])]
     assert percents == [22, 43, 64, 85], result["frames"]
 
 
@@ -232,7 +247,7 @@ def test_download_with_hf_hub_declines_a_transfer_it_cannot_watch(scenario):
     assert result["ok"] is False
     assert result["archive"] is None, "hf_hub_download must not have run"
     assert result["seamRestored"]
-    stages = [s for _, s in result["frames"]]
+    stages = [frame[1] for frame in result["frames"]]
     assert any("cannot report progress" in s and "resumable" in s for s in stages), stages
 
 
@@ -245,7 +260,7 @@ def test_download_with_hf_hub_seam_hooks_the_real_client():
     installer = load_installer()
     frames = []
     reporter = installer.make_download_reporter(100 * 1024 * 1024, 2, 85)
-    installer.emit_progress = lambda p, s: frames.append((p, s))
+    installer.emit_progress = lambda p, s, *rest: frames.append((p, s, *rest))
     os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
     try:
         with installer.hf_download_progress(reporter) as unhooked:
@@ -258,7 +273,7 @@ def test_download_with_hf_hub_seam_hooks_the_real_client():
                 bar.update(50 * 1024 * 1024)
     finally:
         os.environ.pop("HF_HUB_DISABLE_PROGRESS_BARS", None)
-    assert [p for p, _ in frames] == [43, 85], frames
+    assert [frame[0] for frame in frames] == [43, 85], frames
     assert hub_tqdm.tqdm.__name__ == "tqdm", "seam restored to the library class"
 
 

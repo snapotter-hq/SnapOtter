@@ -135,6 +135,9 @@ const hoisted = vi.hoisted(() => {
   // The progress phase whose update should throw, or null for none.
   const failProgressPhase = { value: null as string | null };
   const failRefreshStream = { value: false };
+  // Every frame the route hands to the SSE publisher, so the tests can read
+  // what a connected client would receive.
+  const progressUpdates: Array<Record<string, unknown>> = [];
 
   return {
     logErrorWithCausesMock,
@@ -142,6 +145,7 @@ const hoisted = vi.hoisted(() => {
     trackEventMock,
     failProgressPhase,
     failRefreshStream,
+    progressUpdates,
     spawnCalls,
     spawnMock,
     acquireVenvLockMock,
@@ -232,6 +236,7 @@ vi.mock("../../../apps/api/src/routes/progress.js", async (importOriginal) => {
     updateSingleFileProgress: async (
       update: Parameters<typeof actual.updateSingleFileProgress>[0],
     ) => {
+      hoisted.progressUpdates.push({ ...update });
       if (update.phase === hoisted.failProgressPhase.value) {
         throw new Error("progress store unavailable");
       }
@@ -1181,7 +1186,12 @@ describe("POST /api/v1/admin/features/:bundleId/install queue", () => {
   interface FeatureDetail {
     id: string;
     status: string;
-    progress: { percent: number; stage: string } | null;
+    progress: {
+      percent: number;
+      stage: string;
+      bytes?: number;
+      total?: number;
+    } | null;
     error: string | null;
   }
 
@@ -1227,6 +1237,41 @@ describe("POST /api/v1/admin/features/:bundleId/install queue", () => {
     child.stderr.emit("data", Buffer.from("1}\n"));
     detail = await getFeatureDetail("transcription");
     expect(detail?.progress).toEqual({ percent: 71, stage: "" });
+
+    child.emit("close", 0);
+    await waitFor(() => queue.getActiveBundleId() === null);
+  });
+
+  it("forwards a download frame's byte counts to the feature state and the stream", async () => {
+    // #1050: the web client's ETA divides bytes left by the rate of bytes
+    // moved, so a download frame has to carry both numbers through the
+    // in-memory state a reload reads and the SSE payload a live tab reads.
+    await postInstall("transcription");
+    await waitFor(() => hoisted.spawnCalls.length === 1);
+    const child = hoisted.spawnCalls[0];
+    hoisted.progressUpdates.length = 0;
+
+    child.stderr.emit(
+      "data",
+      Buffer.from(
+        '{"progress": 55, "stage": "Downloading... 2.0 GB", "bytes": 2000, "total": 5000}\n',
+      ),
+    );
+
+    const detail = await getFeatureDetail("transcription");
+    expect(detail?.progress).toEqual({
+      percent: 55,
+      stage: "Downloading... 2.0 GB",
+      bytes: 2000,
+      total: 5000,
+    });
+    expect(hoisted.progressUpdates.at(-1)).toMatchObject({ bytes: 2000, total: 5000 });
+
+    // A verify frame parks the percent at a stage marker, so the byte fields
+    // must not survive it and the client has to drop the estimate.
+    child.stderr.emit("data", Buffer.from('{"progress": 86, "stage": "Verifying integrity..."}\n'));
+    const verifying = await getFeatureDetail("transcription");
+    expect(verifying?.progress).toEqual({ percent: 86, stage: "Verifying integrity..." });
 
     child.emit("close", 0);
     await waitFor(() => queue.getActiveBundleId() === null);

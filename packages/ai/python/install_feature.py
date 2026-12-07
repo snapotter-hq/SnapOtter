@@ -44,8 +44,18 @@ DOWNLOAD_META_BYTES = 64 * 1024 * 1024
 _progress_pipe_broken = [False]
 
 
-def emit_progress(percent: int, stage: str) -> None:
+def emit_progress(
+    percent: int,
+    stage: str,
+    bytes_done: int | None = None,
+    total: int | None = None,
+) -> None:
     """Emit a progress update via stderr JSON line.
+
+    `bytes_done` and `total` ride along only on download frames, where they let
+    the client estimate the time left from a real byte rate (#1050). Every
+    other stage parks the percent at a fixed marker, so it must leave the byte
+    fields out rather than imply work that can be measured.
 
     Progress frames are advisory liveness. If the parent died and stderr is a
     broken pipe, the write raises BrokenPipeError (an OSError); letting that
@@ -55,8 +65,12 @@ def emit_progress(percent: int, stage: str) -> None:
     stop emitting instead."""
     if _progress_pipe_broken[0]:
         return
+    frame: dict[str, object] = {"progress": percent, "stage": stage}
+    if bytes_done is not None and total:
+        frame["bytes"] = max(0, int(bytes_done))
+        frame["total"] = int(total)
     try:
-        sys.stderr.write(json.dumps({"progress": percent, "stage": stage}) + "\n")
+        sys.stderr.write(json.dumps(frame) + "\n")
         sys.stderr.flush()
     except OSError:
         _progress_pipe_broken[0] = True
@@ -483,7 +497,7 @@ def make_download_reporter(
         else:
             progress = progress_start
         gb = done_bytes / (1024**3)
-        emit_progress(min(progress, progress_end), f"Downloading... {gb:.1f} GB")
+        emit_progress(min(progress, progress_end), f"Downloading... {gb:.1f} GB", done_bytes, size)
 
     return report
 
@@ -820,7 +834,7 @@ def download_with_resume(
                             )
                             progress = min(progress, progress_end)
                             stage = f"Downloading... {bytes_downloaded / (1024**3):.1f} GB"
-                            emit_progress(progress, stage)
+                            emit_progress(progress, stage, bytes_downloaded, expected_size)
 
                         # Write meta periodically so a crash can resume.
                         if bytes_downloaded >= next_meta_at:

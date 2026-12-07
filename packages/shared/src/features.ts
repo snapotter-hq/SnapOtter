@@ -14,6 +14,21 @@ export type FeatureCompatibility = "compatible" | "incompatible" | "invalid";
 
 export type OcrQualityTier = "fast" | "balanced" | "best";
 
+/**
+ * A bundle install's current progress frame. `bytes` and `total` are present
+ * only while a download is in flight; verify, extract and install frames carry
+ * a parked percent instead, so a client must not extrapolate time from them
+ * (#1050).
+ */
+export interface FeatureInstallProgress {
+  percent: number;
+  stage: string;
+  /** Bytes downloaded so far. */
+  bytes?: number;
+  /** Expected download size in bytes. */
+  total?: number;
+}
+
 export interface FeatureBundleState {
   id: string;
   name: string;
@@ -38,7 +53,7 @@ export interface FeatureBundleState {
   requiredMemoryBytes?: number | null;
   effectiveMemoryBytes?: number | null;
   enablesTools: string[];
-  progress: { percent: number; stage: string } | null;
+  progress: FeatureInstallProgress | null;
   error: string | null;
 }
 

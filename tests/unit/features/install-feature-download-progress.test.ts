@@ -20,7 +20,7 @@ const SCENARIOS = join(PYTHON_DIR, "tests", "hf_download_scenarios.py");
 
 interface ScenarioResult {
   ok: boolean;
-  frames: Array<[number, string]>;
+  frames: Array<[number, string, number?, number?]>;
   seamRestored: boolean;
   archive: string | null;
 }
@@ -35,7 +35,9 @@ function runScenario(name: string): ScenarioResult {
 }
 
 /** The frames between the "starting" and "downloaded" frames: the transfer itself. */
-function inFlight(frames: Array<[number, string]>): Array<[number, string]> {
+function inFlight(
+  frames: Array<[number, string, number?, number?]>,
+): Array<[number, string, number?, number?]> {
   const start = frames.findIndex(([, stage]) => /accelerated/i.test(stage));
   const end = frames.findIndex(([, stage]) => stage.startsWith("Downloaded"));
   expect(start).toBeGreaterThanOrEqual(0);
@@ -62,6 +64,17 @@ describe.skipIf(!hasPython)("install_feature.py accelerated download progress (#
 
     // The seam is scoped to the download: the library's class comes back.
     expect(result.seamRestored).toBe(true);
+  });
+
+  it("carries the byte counts the client's ETA divides", () => {
+    // #1050: the web store estimates the time left from the bytes moved over
+    // a short window, so every in-flight frame needs both numbers.
+    const inflight = inFlight(runScenario("inflight").frames);
+    expect(inflight.every((frame) => frame.length === 4)).toBe(true);
+    const bytes = inflight.map(([, , done]) => done as number);
+    expect(bytes).toEqual([...bytes].sort((a, b) => a - b));
+    expect(bytes[bytes.length - 1]).toBeGreaterThan(0);
+    for (const [, , , total] of inflight) expect(total).toBe(512 * 1024 * 1024);
   });
 
   it("throttles frames by bytes so a transfer does not flood the progress store", () => {
