@@ -7579,6 +7579,33 @@ paths:
               example:
                 defaultLocale: en
 
+  /api/v1/config/limits:
+    get:
+      operationId: getUploadLimits
+      tags: [System]
+      summary: Get upload limits
+      description: |
+        The instance's per-file upload cap, shown before an upload is attempted.
+        `maxUploadSizeMb` is 0 when the operator set `MAX_UPLOAD_SIZE_MB=0`
+        (unlimited). Public endpoint; the value is not sensitive.
+      security: []
+      responses:
+        "200":
+          description: Upload limits
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - maxUploadSizeMb
+                properties:
+                  maxUploadSizeMb:
+                    type: number
+                    description: Per-file upload cap in MB. 0 means unlimited.
+                    example: 100
+              example:
+                maxUploadSizeMb: 100
+
   # --- Auth -----------------------------------------------------------------
 
   /api/auth/login:

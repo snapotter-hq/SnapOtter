@@ -6031,6 +6031,8 @@ export const de: TranslationKeys = {
     addUrlButton: "Hinzufügen",
     importMultipleUrls: "Mehrere URLs importieren...",
     filesSelected: "{count} Dateien ausgewählt",
+    maxFileSize: "Bis zu {limit} pro Datei",
+    fileTooLarge: "{file} ist größer als das Upload-Limit von {limit}.",
     dropToAdd: "Ablegen, um Dateien hinzuzufügen",
     dropToReplace: "Ablegen, um Datei zu ersetzen",
     ignoredWhileRunning:
@@ -6283,6 +6285,8 @@ export const de: TranslationKeys = {
     connectionError: "Verbindungsfehler",
     fileTooLarge:
       "Diese Datei ist zu groß zum Hochladen. Versuchen Sie es mit einer kleineren Datei oder bitten Sie Ihren Server-Administrator, das Upload-Limit zu erhöhen.",
+    fileTooLargeWithLimit:
+      "Diese Datei ist größer als das Upload-Limit von {limit}. Versuchen Sie es mit einer kleineren Datei oder bitten Sie Ihren Server-Administrator, das Upload-Limit zu erhöhen.",
     featureNotInstalledForTool:
       "{tool} benötigt die Funktion „{feature}“. Aktivieren Sie sie unter Einstellungen → AI-Funktionen.",
     featureNotInstalled:

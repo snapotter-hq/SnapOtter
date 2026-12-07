@@ -5706,6 +5706,8 @@ export const hi: TranslationKeys = {
     addUrlButton: "जोड़ें",
     importMultipleUrls: "कई URL इम्पोर्ट करें...",
     filesSelected: "{count} फाइलें चुनी गईं",
+    maxFileSize: "प्रति फ़ाइल {limit} तक",
+    fileTooLarge: "{file} {limit} की अपलोड सीमा से बड़ी है।",
     dropToAdd: "फाइलें जोड़ने के लिए छोड़ें",
     dropToReplace: "फाइल बदलने के लिए छोड़ें",
     ignoredWhileRunning: "प्रोसेसिंग चल रही है। फाइलें जोड़ने से पहले उसके पूरा होने की प्रतीक्षा करें।",
@@ -5933,6 +5935,8 @@ export const hi: TranslationKeys = {
     connectionError: "कनेक्शन त्रुटि",
     fileTooLarge:
       "यह फ़ाइल अपलोड करने के लिए बहुत बड़ी है। छोटी फ़ाइल आज़माएँ या अपने सर्वर एडमिन से अपलोड सीमा बढ़ाने के लिए कहें।",
+    fileTooLargeWithLimit:
+      "यह फ़ाइल {limit} की अपलोड सीमा से बड़ी है। छोटी फ़ाइल आज़माएँ या अपने सर्वर एडमिन से अपलोड सीमा बढ़ाने के लिए कहें।",
     featureNotInstalledForTool:
       '{tool} के लिए "{feature}" फीचर ज़रूरी है। इसे सेटिंग्स → AI फीचर्स में सक्रिय करें।',
     featureNotInstalled: '"{feature}" फीचर इंस्टॉल नहीं है। इसे सेटिंग्स → AI फीचर्स में सक्रिय करें।',

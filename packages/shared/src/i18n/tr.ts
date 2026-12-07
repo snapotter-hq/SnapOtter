@@ -5989,6 +5989,8 @@ export const tr: TranslationKeys = {
     addUrlButton: "Ekle",
     importMultipleUrls: "Birden fazla URL içe aktar...",
     filesSelected: "{count} dosya seçildi",
+    maxFileSize: "Dosya başına en fazla {limit}",
+    fileTooLarge: "{file}, {limit} yükleme sınırından büyük.",
     dropToAdd: "Dosya eklemek için bırakın",
     dropToReplace: "Dosyayı değiştirmek için bırakın",
     ignoredWhileRunning: "İşlem devam ediyor. Dosya eklemeden önce bitmesini bekleyin.",
@@ -6221,6 +6223,8 @@ export const tr: TranslationKeys = {
     connectionError: "Bağlantı hatası",
     fileTooLarge:
       "Bu dosya yüklemek için çok büyük. Daha küçük bir dosya deneyin veya sunucu yöneticinizden yükleme sınırını artırmasını isteyin.",
+    fileTooLargeWithLimit:
+      "Bu dosya {limit} yükleme sınırından büyük. Daha küçük bir dosya deneyin veya sunucu yöneticinizden yükleme sınırını artırmasını isteyin.",
     featureNotInstalledForTool:
       '{tool} için "{feature}" özelliği gerekiyor. Ayarlar → AI Özellikleri bölümünden etkinleştirin.',
     featureNotInstalled:

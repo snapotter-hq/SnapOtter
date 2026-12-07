@@ -5605,6 +5605,8 @@ export const zhCN: TranslationKeys = {
     addUrlButton: "添加",
     importMultipleUrls: "导入多个 URL...",
     filesSelected: "已选择 {count} 个文件",
+    maxFileSize: "每个文件最大 {limit}",
+    fileTooLarge: "{file} 超过 {limit} 的上传大小限制。",
     dropToAdd: "放下以添加文件",
     dropToReplace: "放下以替换文件",
     ignoredWhileRunning: "正在运行。请等待完成后再添加文件。",
@@ -5817,6 +5819,8 @@ export const zhCN: TranslationKeys = {
     invalidCredentials: "用户名或密码错误",
     connectionError: "连接错误",
     fileTooLarge: "此文件太大，无法上传。请尝试较小的文件，或联系服务器管理员提高上传大小限制。",
+    fileTooLargeWithLimit:
+      "此文件超过 {limit} 的上传大小限制。请尝试较小的文件，或联系服务器管理员提高上传大小限制。",
     featureNotInstalledForTool: "{tool}需要「{feature}」功能。请在 设置 → AI 功能 中启用。",
     featureNotInstalled: "「{feature}」功能未安装。请在 设置 → AI 功能 中启用。",
     featureIncompatible: "「{feature}」功能无法在此服务器的硬件上运行。",

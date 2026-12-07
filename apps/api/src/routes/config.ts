@@ -78,6 +78,15 @@ export async function configRoutes(app: FastifyInstance): Promise<void> {
     return reply.send({ defaultLocale: row.value });
   });
 
+  // Public, non-sensitive: the dropzone shows the per-file cap before an
+  // upload is attempted, and 0 means unlimited (#5435).
+  app.get("/api/v1/config/limits", async () => ({
+    maxUploadSizeMb:
+      Number.isFinite(env.MAX_UPLOAD_SIZE_MB) && env.MAX_UPLOAD_SIZE_MB > 0
+        ? env.MAX_UPLOAD_SIZE_MB
+        : 0,
+  }));
+
   // Public config endpoint (for frontend to know if auth is required)
   app.get("/api/v1/config/auth", async (request) => {
     const config: Record<string, unknown> = {

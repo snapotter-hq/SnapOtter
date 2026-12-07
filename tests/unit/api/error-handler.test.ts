@@ -286,6 +286,7 @@ describe("an over-limit multipart file reaching the handler", () => {
     expect(res.statusCode).toBe(413);
     expect(JSON.parse(res.body)).toEqual({
       error: "File exceeds the 5 MB upload limit",
+      details: { maxUploadSizeMb: 5 },
       code: "PAYLOAD_TOO_LARGE",
       requestId: expect.any(String),
     });
@@ -380,6 +381,7 @@ describe("an over-limit multipart file reaching the handler", () => {
       expect(res.statusCode).toBe(413);
       expect(JSON.parse(res.body)).toEqual({
         error: "File exceeds the 1 KB upload limit",
+        details: { maxUploadSizeMb: 1024 / (1024 * 1024) },
         code: "PAYLOAD_TOO_LARGE",
         requestId: expect.any(String),
       });
@@ -397,6 +399,7 @@ describe("an over-limit multipart file reaching the handler", () => {
       expect(res.statusCode).toBe(413);
       expect(JSON.parse(res.body)).toEqual({
         error: "File exceeds the 10 MB upload limit",
+        details: { maxUploadSizeMb: 10 },
         code: "PAYLOAD_TOO_LARGE",
         requestId: expect.any(String),
       });

@@ -5993,6 +5993,8 @@ export const ru: TranslationKeys = {
     addUrlButton: "Добавить",
     importMultipleUrls: "Импорт нескольких URL...",
     filesSelected: "Выбрано файлов: {count}",
+    maxFileSize: "До {limit} на файл",
+    fileTooLarge: "Файл {file} превышает лимит загрузки {limit}.",
     dropToAdd: "Отпустите, чтобы добавить файлы",
     dropToReplace: "Отпустите, чтобы заменить файл",
     ignoredWhileRunning: "Идёт обработка. Дождитесь её завершения, прежде чем добавлять файлы.",
@@ -6231,6 +6233,8 @@ export const ru: TranslationKeys = {
     connectionError: "Ошибка подключения",
     fileTooLarge:
       "Этот файл слишком большой для загрузки. Попробуйте файл меньшего размера или попросите администратора сервера увеличить лимит загрузки.",
+    fileTooLargeWithLimit:
+      "Этот файл превышает лимит загрузки {limit}. Попробуйте файл меньшего размера или попросите администратора сервера увеличить лимит загрузки.",
     featureNotInstalledForTool:
       "Для «{tool}» нужна функция «{feature}». Включите её в Настройки → AI-функции.",
     featureNotInstalled:

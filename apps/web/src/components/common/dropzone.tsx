@@ -2,9 +2,11 @@ import { AlertCircle, Camera, FileImage, FileUp, Upload } from "lucide-react";
 import { type DragEvent, useCallback, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useTouchDevice } from "@/hooks/use-mobile";
+import { useUploadLimitMb } from "@/hooks/use-upload-limit";
 import { useUrlImport } from "@/hooks/use-url-import";
 import { format } from "@/lib/format";
 import { openFileInput } from "@/lib/open-file-input";
+import { BYTES_PER_MB, formatUploadLimitMb } from "@/lib/upload-limit";
 import { cn } from "@/lib/utils";
 import { UrlImportModal } from "./url-import-modal";
 
@@ -110,6 +112,8 @@ interface DropzoneProps {
   bulkModalOpen?: boolean;
   /** Controlled open-state change handler for the bulk URL import modal. */
   onBulkModalOpenChange?: (open: boolean) => void;
+  /** Override the instance's per-file upload cap (MB). 0 means unlimited. */
+  maxFileSizeMb?: number;
 }
 
 // Browsers may not map certain formats (HEIC, JXL, RAW, etc.) to image/* in file pickers.
@@ -135,12 +139,16 @@ export function Dropzone({
   enablePaste = true,
   bulkModalOpen,
   onBulkModalOpenChange,
+  maxFileSizeMb,
 }: DropzoneProps) {
   const { t } = useTranslation();
   // When no explicit filter is given, accept any file: the file picker still
   // restricts via `accept`, and the server validates per modality. Image tools
   // pass an explicit fileFilter, so they are unaffected.
   const checkFile = fileFilter ?? (() => true);
+  const instanceLimitMb = useUploadLimitMb();
+  const limitMb = maxFileSizeMb ?? instanceLimitMb;
+  const limitBytes = limitMb > 0 ? limitMb * BYTES_PER_MB : 0;
   const resolvedAccept = expandAccept(accept);
   const isTouchDevice = useTouchDevice();
   const unsupportedMessage = acceptDescription || t.dropzone.unsupportedFileType;
@@ -164,16 +172,30 @@ export function Dropzone({
     ],
   );
   const partitionFiles = useCallback(
-    (files: File[]): { valid: File[]; rejected: File[] } => {
+    (files: File[]): { valid: File[]; rejected: File[]; oversized: File[] } => {
       const valid: File[] = [];
       const rejected: File[] = [];
+      const oversized: File[] = [];
       for (const file of files) {
-        if (checkFile(file)) valid.push(file);
-        else rejected.push(file);
+        if (!checkFile(file)) rejected.push(file);
+        else if (limitBytes > 0 && file.size > limitBytes) oversized.push(file);
+        else valid.push(file);
       }
-      return { valid, rejected };
+      return { valid, rejected, oversized };
     },
-    [checkFile],
+    [checkFile, limitBytes],
+  );
+  const rejectionMessage = useCallback(
+    (oversized: File[], rejected: File[]): string | null => {
+      if (oversized.length > 0) {
+        return format(t.dropzone.fileTooLarge, {
+          file: oversized[0]?.name ?? "",
+          limit: formatUploadLimitMb(limitMb),
+        });
+      }
+      return rejected.length > 0 ? rejectedMessage(rejected) : null;
+    },
+    [limitMb, rejectedMessage, t.dropzone.fileTooLarge],
   );
   const [isDragging, setIsDragging] = useState(false);
   const formatsHintId = useId();
@@ -239,11 +261,14 @@ export function Dropzone({
       e.stopPropagation();
       setIsDragging(false);
       setError(null);
-      const { valid, rejected } = partitionFiles(Array.from(e.dataTransfer?.files ?? []));
-      if (rejected.length > 0) setError(rejectedMessage(rejected));
+      const { valid, rejected, oversized } = partitionFiles(
+        Array.from(e.dataTransfer?.files ?? []),
+      );
+      const message = rejectionMessage(oversized, rejected);
+      if (message) setError(message);
       if (valid.length > 0) onFiles?.(valid);
     },
-    [onFiles, partitionFiles, rejectedMessage],
+    [onFiles, partitionFiles, rejectionMessage],
   );
 
   const handleClick = useCallback(() => {
@@ -253,14 +278,15 @@ export function Dropzone({
     input.multiple = multiple;
     if (resolvedAccept) input.accept = resolvedAccept;
     input.onchange = (e) => {
-      const { valid, rejected } = partitionFiles(
+      const { valid, rejected, oversized } = partitionFiles(
         Array.from((e.target as HTMLInputElement).files || []),
       );
-      if (rejected.length > 0) setError(rejectedMessage(rejected));
+      const message = rejectionMessage(oversized, rejected);
+      if (message) setError(message);
       if (valid.length > 0) onFiles?.(valid);
     };
     openFileInput(input);
-  }, [multiple, resolvedAccept, partitionFiles, onFiles, rejectedMessage]);
+  }, [multiple, resolvedAccept, partitionFiles, onFiles, rejectionMessage]);
 
   const handleCameraClick = useCallback(() => {
     setError(null);
@@ -270,14 +296,15 @@ export function Dropzone({
     // Attribute, not property: jsdom and some engines do not reflect .capture.
     input.setAttribute("capture", "environment");
     input.onchange = (e) => {
-      const { valid, rejected } = partitionFiles(
+      const { valid, rejected, oversized } = partitionFiles(
         Array.from((e.target as HTMLInputElement).files || []),
       );
-      if (rejected.length > 0) setError(rejectedMessage(rejected));
+      const message = rejectionMessage(oversized, rejected);
+      if (message) setError(message);
       if (valid.length > 0) onFiles?.(valid);
     };
     openFileInput(input);
-  }, [partitionFiles, onFiles, rejectedMessage]);
+  }, [partitionFiles, onFiles, rejectionMessage]);
 
   useEffect(() => {
     if (!enablePaste) return;
@@ -298,9 +325,9 @@ export function Dropzone({
       }
       if (gathered.length === 0) return;
 
-      const { valid, rejected } = partitionFiles(gathered);
-      if (rejected.length > 0) setError(rejectedMessage(rejected));
-      else setError(null);
+      const { valid, rejected, oversized } = partitionFiles(gathered);
+      const message = rejectionMessage(oversized, rejected);
+      setError(message);
       if (valid.length > 0) {
         e.preventDefault();
         onFiles?.(valid);
@@ -308,7 +335,7 @@ export function Dropzone({
     };
     document.addEventListener("paste", handlePaste);
     return () => document.removeEventListener("paste", handlePaste);
-  }, [enablePaste, partitionFiles, onFiles, rejectedMessage]);
+  }, [enablePaste, partitionFiles, onFiles, rejectionMessage]);
 
   const hasMultipleFiles = currentFiles.length > 1;
 
@@ -407,6 +434,11 @@ export function Dropzone({
             >
               {formatsExpanded ? t.common.showLess : formatsMore}
             </button>
+          )}
+          {limitMb > 0 && (
+            <p className="text-xs text-muted-foreground">
+              {format(t.dropzone.maxFileSize, { limit: formatUploadLimitMb(limitMb) })}
+            </p>
           )}
         </div>
 

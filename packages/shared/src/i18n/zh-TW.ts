@@ -5607,6 +5607,8 @@ export const zhTW: TranslationKeys = {
     addUrlButton: "加入",
     importMultipleUrls: "匯入多個URL...",
     filesSelected: "已選取{count}個檔案",
+    maxFileSize: "每個檔案上限 {limit}",
+    fileTooLarge: "{file} 超過 {limit} 的上傳大小限制。",
     dropToAdd: "放下以新增檔案",
     dropToReplace: "放下以取代檔案",
     ignoredWhileRunning: "正在執行。請等待完成後再新增檔案。",
@@ -5819,6 +5821,8 @@ export const zhTW: TranslationKeys = {
     invalidCredentials: "使用者名稱或密碼無效",
     connectionError: "連線錯誤",
     fileTooLarge: "此檔案太大，無法上傳。請嘗試較小的檔案，或聯絡伺服器管理員提高上傳大小限制。",
+    fileTooLargeWithLimit:
+      "此檔案超過 {limit} 的上傳大小限制。請嘗試較小的檔案，或聯絡伺服器管理員提高上傳大小限制。",
     featureNotInstalledForTool: "{tool}需要「{feature}」功能。請在 設定 → AI功能 中啟用。",
     featureNotInstalled: "「{feature}」功能未安裝。請在 設定 → AI功能 中啟用。",
     featureIncompatible: "「{feature}」功能無法在此伺服器的硬體上執行。",

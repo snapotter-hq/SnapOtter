@@ -3718,3 +3718,84 @@ describe("Dropzone", () => {
     });
   });
 });
+
+describe("per-file upload size limit (#5435)", () => {
+  function fileWithSize(name: string, size: number, type = "image/png"): File {
+    const file = new File(["x"], name, { type });
+    Object.defineProperty(file, "size", { value: size });
+    return file;
+  }
+
+  it("shows the limit under the formats line", () => {
+    render(<Dropzone maxFileSizeMb={25} />);
+
+    expect(screen.getByText("Up to 25 MB per file")).toBeDefined();
+  });
+
+  it("shows nothing when the instance is unlimited", () => {
+    render(<Dropzone maxFileSizeMb={0} />);
+
+    expect(screen.queryByText(/per file/)).toBeNull();
+  });
+
+  it("rejects an oversized drop before upload, naming the file and limit", () => {
+    const onFiles = vi.fn();
+    render(<Dropzone onFiles={onFiles} maxFileSizeMb={10} />);
+    const zone = screen.getByLabelText("File drop zone");
+
+    fireEvent.drop(zone, {
+      dataTransfer: makeDataTransfer([fileWithSize("huge.png", 11 * 1024 * 1024)]),
+    });
+
+    expect(onFiles).not.toHaveBeenCalled();
+    expect(screen.getByText("huge.png is larger than the 10 MB upload limit.")).toBeDefined();
+  });
+
+  it("accepts a file exactly at the limit", () => {
+    const onFiles = vi.fn();
+    render(<Dropzone onFiles={onFiles} maxFileSizeMb={10} />);
+    const zone = screen.getByLabelText("File drop zone");
+    const atLimit = fileWithSize("exact.png", 10 * 1024 * 1024);
+
+    fireEvent.drop(zone, { dataTransfer: makeDataTransfer([atLimit]) });
+
+    expect(onFiles).toHaveBeenCalledWith([atLimit]);
+    expect(screen.queryByText(/upload limit/)).toBeNull();
+  });
+
+  it("checks files from the picker too", () => {
+    const onFiles = vi.fn();
+    const getInput = spyFileInput();
+    render(<Dropzone onFiles={onFiles} maxFileSizeMb={10} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Upload from computer" }));
+    const input = getInput();
+    if (!input) throw new Error("expected file input");
+    Object.defineProperty(input, "files", {
+      value: [fileWithSize("big.png", 12 * 1024 * 1024)],
+      configurable: true,
+    });
+    act(() => {
+      input.onchange?.({ target: input } as unknown as Event);
+    });
+
+    expect(onFiles).not.toHaveBeenCalled();
+    expect(screen.getByText("big.png is larger than the 10 MB upload limit.")).toBeDefined();
+  });
+
+  it("checks pasted files too", () => {
+    const onFiles = vi.fn();
+    render(<Dropzone onFiles={onFiles} maxFileSizeMb={10} />);
+
+    pasteViaFiles([fileWithSize("paste.png", 13 * 1024 * 1024)]);
+
+    expect(onFiles).not.toHaveBeenCalled();
+    expect(screen.getByText("paste.png is larger than the 10 MB upload limit.")).toBeDefined();
+  });
+
+  it("renders a sub-megabyte cap in KB instead of 0 MB", () => {
+    render(<Dropzone maxFileSizeMb={0.5} />);
+
+    expect(screen.getByText("Up to 512 KB per file")).toBeDefined();
+  });
+});

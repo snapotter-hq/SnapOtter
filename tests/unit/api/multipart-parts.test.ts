@@ -538,7 +538,10 @@ describe("multipartFailure (#1341)", () => {
     // limitError() reads with a route-specific 1024-byte cap, not the global one.
     expect(multipartFailure(await limitError())).toEqual({
       status: 413,
-      body: { error: "File exceeds the 1 KB upload limit" },
+      body: {
+        error: "File exceeds the 1 KB upload limit",
+        details: { maxUploadSizeMb: 1024 / (1024 * 1024) },
+      },
     });
   });
 
@@ -548,7 +551,10 @@ describe("multipartFailure (#1341)", () => {
       statusCode: 413,
       limitBytes: 25 * 1024 * 1024,
     });
-    expect(multipartFailure(err).body).toEqual({ error: "File exceeds the 25 MB upload limit" });
+    expect(multipartFailure(err).body).toEqual({
+      error: "File exceeds the 25 MB upload limit",
+      details: { maxUploadSizeMb: 25 },
+    });
   });
 
   it("falls back to MAX_UPLOAD_SIZE_MB when a 413 doesn't say its limit", () => {
@@ -556,7 +562,7 @@ describe("multipartFailure (#1341)", () => {
     const err = Object.assign(new Error("too large"), { statusCode: 413 });
     expect(multipartFailure(err)).toEqual({
       status: 413,
-      body: { error: "File exceeds the 10 MB upload limit" },
+      body: { error: "File exceeds the 10 MB upload limit", details: { maxUploadSizeMb: 10 } },
     });
   });
 
@@ -581,6 +587,7 @@ describe("multipartFailure (#1341)", () => {
         const named = Object.assign(new Error("too large"), { statusCode: 413, limitBytes: 1024 });
         expect(multipartFailure(named).body).toEqual({
           error: "File exceeds the 1 KB upload limit",
+          details: { maxUploadSizeMb: 1024 / (1024 * 1024) },
         });
       } finally {
         env.MAX_UPLOAD_SIZE_MB = configured;

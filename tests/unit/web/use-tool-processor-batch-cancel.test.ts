@@ -636,7 +636,8 @@ describe("useToolProcessor batch cancel (#767)", () => {
 });
 
 // #1341 made a batch 413 read in the user's language. That text can't be
-// classified for feedback, so the entry also stores the cause (#1596).
+// classified for feedback, so the entry also stores the cause (#1596). When the
+// API names the limit in `details`, the message carries it too (#5435).
 describe("useToolProcessor batch 413", () => {
   it("fails every file with the translated too-large text and an upload_error category", async () => {
     const hook = startBatchRun();
@@ -653,6 +654,32 @@ describe("useToolProcessor batch 413", () => {
     });
     for (const entry of useFileStore.getState().entries) {
       expect(entry).toMatchObject({ error: en.errors.fileTooLarge, errorCategory: "upload_error" });
+    }
+
+    hook.unmount();
+  });
+
+  it("names the API's limit when the 413 body carries one", async () => {
+    const hook = startBatchRun();
+    const expected = en.errors.fileTooLargeWithLimit.replace("{limit}", "10 MB");
+
+    act(() => {
+      xhrs[0].upload.onload?.();
+      xhrs[0].status = 413;
+      xhrs[0].response = new Blob([
+        JSON.stringify({
+          error: "File exceeds the 10 MB upload limit",
+          details: { maxUploadSizeMb: 10 },
+        }),
+      ]);
+      xhrs[0].onload?.();
+    });
+
+    await settled(() => {
+      expect(useFileStore.getState().entries.every((e) => e.status === "failed")).toBe(true);
+    });
+    for (const entry of useFileStore.getState().entries) {
+      expect(entry).toMatchObject({ error: expected, errorCategory: "upload_error" });
     }
 
     hook.unmount();

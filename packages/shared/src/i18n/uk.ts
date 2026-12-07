@@ -5989,6 +5989,8 @@ export const uk: TranslationKeys = {
     addUrlButton: "Додати",
     importMultipleUrls: "Імпорт кількох URL...",
     filesSelected: "Обрано файлів: {count}",
+    maxFileSize: "До {limit} на файл",
+    fileTooLarge: "Файл {file} перевищує ліміт завантаження {limit}.",
     dropToAdd: "Відпустіть, щоб додати файли",
     dropToReplace: "Відпустіть, щоб замінити файл",
     ignoredWhileRunning: "Триває обробка. Дочекайтеся її завершення, перш ніж додавати файли.",
@@ -6228,6 +6230,8 @@ export const uk: TranslationKeys = {
     connectionError: "Помилка з'єднання",
     fileTooLarge:
       "Цей файл занадто великий для завантаження. Спробуйте менший файл або попросіть адміністратора сервера збільшити ліміт завантаження.",
+    fileTooLargeWithLimit:
+      "Цей файл перевищує ліміт завантаження {limit}. Спробуйте менший файл або попросіть адміністратора сервера збільшити ліміт завантаження.",
     featureNotInstalledForTool:
       "Для «{tool}» потрібна функція «{feature}». Увімкніть її в Налаштування → AI-функції.",
     featureNotInstalled:

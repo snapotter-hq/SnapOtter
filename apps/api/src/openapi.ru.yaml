@@ -7689,6 +7689,33 @@ paths:
                     example: en
               example:
                 defaultLocale: en
+  /api/v1/config/limits:
+    get:
+      operationId: getUploadLimits
+      tags:
+        - System
+      summary: Получить лимиты загрузки
+      description: |
+        Лимит загрузки на файл для этой инстанции, показываемый перед попыткой загрузки.
+        `maxUploadSizeMb` равен 0, если оператор задал `MAX_UPLOAD_SIZE_MB=0`
+        (без ограничений). Публичная конечная точка; значение не является конфиденциальным.
+      security: []
+      responses:
+        '200':
+          description: Лимиты загрузки
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - maxUploadSizeMb
+                properties:
+                  maxUploadSizeMb:
+                    type: number
+                    description: Лимит загрузки на файл в MB. 0 означает без ограничений.
+                    example: 100
+              example:
+                maxUploadSizeMb: 100
   /api/auth/login:
     post:
       operationId: login
@@ -30090,6 +30117,14 @@ x-i18n:
       sourceHash: b9967e400d09
       provenance: machine
       outputHash: efa04fa2a88b
+    paths./api/v1/config/limits.get.summary:
+      sourceHash: 84a0c317b2b9
+      provenance: machine
+      outputHash: '051500360547'
+    paths./api/v1/config/limits.get.description:
+      sourceHash: 8818cefe665e
+      provenance: machine
+      outputHash: 3d9ecbcffbf4
     paths./api/auth/login.post.summary:
       sourceHash: c189840cf7e2
       provenance: machine
@@ -35522,6 +35557,14 @@ x-i18n:
       sourceHash: 52ca01c61e4b
       provenance: machine
       outputHash: 373447b5f3a9
+    ptr:/paths/~1api~1v1~1config~1limits/get/responses/200/description:
+      sourceHash: 420f44225f5e
+      provenance: machine
+      outputHash: 472659d9cbdb
+    ptr:/paths/~1api~1v1~1config~1limits/get/responses/200/content/application~1json/schema/properties/maxUploadSizeMb/description:
+      sourceHash: beae5d25dfd8
+      provenance: machine
+      outputHash: 43ef8695ad5a
     ptr:/paths/~1api~1auth~1login/post/responses/200/description:
       sourceHash: 8864989e62fd
       provenance: machine

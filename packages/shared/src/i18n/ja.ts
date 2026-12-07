@@ -5930,6 +5930,8 @@ export const ja: TranslationKeys = {
     addUrlButton: "追加",
     importMultipleUrls: "複数のURLをインポート...",
     filesSelected: "{count}ファイルを選択済み",
+    maxFileSize: "1ファイルあたり最大{limit}",
+    fileTooLarge: "{file}はアップロード上限の{limit}を超えています。",
     dropToAdd: "ファイルを追加するにはドロップ",
     dropToReplace: "ファイルを置き換えるにはドロップ",
     ignoredWhileRunning: "実行中です。ファイルを追加するには、完了するまでお待ちください。",
@@ -6173,6 +6175,8 @@ export const ja: TranslationKeys = {
     connectionError: "接続エラー",
     fileTooLarge:
       "このファイルは大きすぎるためアップロードできません。より小さいファイルを試すか、サーバー管理者にアップロード上限の引き上げを依頼してください。",
+    fileTooLargeWithLimit:
+      "このファイルはアップロード上限の{limit}を超えています。より小さいファイルを試すか、サーバー管理者にアップロード上限の引き上げを依頼してください。",
     featureNotInstalledForTool:
       "{tool}には「{feature}」機能が必要です。設定 → AI機能で有効にしてください。",
     featureNotInstalled:

@@ -1175,6 +1175,7 @@ describe("batch route spooled multipart ingress (#1239)", () => {
     expect(ocrReply.statusCode).toBe(413);
     expect(ocrReply.payload).toEqual({
       error: "File exceeds the 100 MB upload limit",
+      details: { maxUploadSizeMb: 100 },
     });
 
     const compressReply = await invokeBatchRoute({
@@ -1188,6 +1189,7 @@ describe("batch route spooled multipart ingress (#1239)", () => {
     expect(compressReply.statusCode).toBe(413);
     expect(compressReply.payload).toEqual({
       error: "File exceeds the 100 MB upload limit",
+      details: { maxUploadSizeMb: 100 },
     });
   });
 
