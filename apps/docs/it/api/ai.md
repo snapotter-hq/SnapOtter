@@ -1,8 +1,8 @@
 ---
 description: "Riferimento del motore AI con tutti gli strumenti ML locali. Rimozione dello sfondo, upscaling, OCR, rilevamento dei volti, restauro fotografico e altro ancora."
-i18n_source_hash: 36a73ff881fa
+i18n_source_hash: 110b61b1560b
 i18n_provenance: machine
-i18n_output_hash: 07c72254df59
+i18n_output_hash: 37434cc52888
 i18n_hash_version: 2
 ---
 
@@ -77,7 +77,7 @@ Strumenti con dipendenze tra più bundle:
 | `passport-photo` | `background-removal`, `face-detection` | Rimuove lo sfondo, poi usa i landmark del volto per inquadrare il ritaglio secondo le regole delle foto per passaporto e documenti di identità. |
 | `enhance-faces` | `upscale-enhance`, `face-detection` | Rileva i volti prima di eseguire il miglioramento GFPGAN o CodeFormer sulle regioni facciali selezionate. |
 
-Uno strumento è disponibile solo quando sono installati tutti i bundle richiesti, ad eccezione di OCR: il livello `fast` integrato rimane disponibile senza il pacchetto OCR opzionale. Le installazioni parziali sono valide e vengono gestite in modo incrementale: i bundle installati vengono riutilizzati, i bundle mancanti vengono visualizzati come download e le installazioni in coda vengono eseguite una alla volta in modo che l'ambiente Python condiviso non venga modificato contemporaneamente.
+Uno strumento è disponibile solo quando sono installati tutti i bundle richiesti. Due bundle sono opzionali anziché obbligatori: il livello `fast` integrato di OCR rimane disponibile senza il pacchetto OCR, e `erase-object` viene eseguito sul modello LaMa in `object-eraser-colorize` indipendentemente dall'installazione di `inpaint-hq`; il pacchetto opzionale `inpaint-hq` lo aggiorna soltanto alla modalità alta qualità basata su diffusion. Le installazioni parziali sono valide e vengono gestite in modo incrementale: i bundle installati vengono riutilizzati, i bundle mancanti vengono visualizzati come download e le installazioni in coda vengono eseguite una alla volta in modo che l'ambiente Python condiviso non venga modificato contemporaneamente.
 
 ### Download tramite mirror {#downloading-through-a-mirror}
 

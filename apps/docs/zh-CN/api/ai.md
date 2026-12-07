@@ -1,8 +1,8 @@
 ---
 description: "AI 引擎参考，涵盖所有本地 ML 工具。抠图、放大、OCR、人脸检测、照片修复等。"
-i18n_source_hash: 36a73ff881fa
+i18n_source_hash: 110b61b1560b
 i18n_provenance: machine
-i18n_output_hash: 5410b45a677c
+i18n_output_hash: d92e4f766c13
 i18n_hash_version: 2
 ---
 
@@ -77,7 +77,7 @@ Docker 镜像随附应用程序以及通用运行时。大型模型归档会按�
 | `passport-photo` | `background-removal`、`face-detection` | 先移除背景，然后使用人脸关键点将裁剪对齐到护照和证件照规则。 |
 | `enhance-faces` | `upscale-enhance`、`face-detection` | 在对选定的人脸区域运行 GFPGAN 或 CodeFormer 增强之前先检测人脸。 |
 
-仅当安装了工具所需的所有功能包（OCR 除外）后，该工具才可用：其内置 `fast` 层在没有可选 OCR 包的情况下仍然可用。部分安装是有效的，并且是增量处理的：已安装的功能包会被复用，缺少的功能包显示为下载，排队的安装一次运行一个，因此共享的 Python 环境不会被同时修改。
+仅当安装了工具所需的所有功能包后，该工具才可用。有两个功能包是可选的而非必需的：OCR 的内置 `fast` 层在没有 OCR 包的情况下仍然可用，而 `erase-object` 无论是否安装了 `inpaint-hq`，都在 `object-eraser-colorize` 中的 LaMa 模型上运行；可选的 `inpaint-hq` 包只会将其升级为基于 diffusion 的高质量模式。部分安装是有效的，并且是增量处理的：已安装的功能包会被复用，缺少的功能包显示为下载，排队的安装一次运行一个，因此共享的 Python 环境不会被同时修改。
 
 ### 通过镜像下载 {#downloading-through-a-mirror}
 

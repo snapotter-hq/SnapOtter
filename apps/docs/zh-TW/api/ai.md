@@ -1,8 +1,8 @@
 ---
 description: "AI 引擎參考，涵蓋所有本機 ML 工具。去背、放大、OCR、人臉偵測、相片修復等。"
-i18n_source_hash: 36a73ff881fa
+i18n_source_hash: 110b61b1560b
 i18n_provenance: machine
-i18n_output_hash: 98825b899de3
+i18n_output_hash: d47ec6c02263
 i18n_hash_version: 2
 ---
 
@@ -77,7 +77,7 @@ Docker 映像隨附應用程式加上共用執行環境。大型模型封存檔�
 | `passport-photo` | `background-removal`、`face-detection` | 先移除背景，再用人臉特徵點依護照與身分證照片規則框住裁切範圍。 |
 | `enhance-faces` | `upscale-enhance`、`face-detection` | 在對選定的人臉區域執行 GFPGAN 或 CodeFormer 增強之前，先偵測人臉。 |
 
-只有在工具所需的所有套件包都安裝後，工具才可使用；OCR 除外：其內建 `fast` 層在沒有選用 OCR 套件包的情況下仍可使用。部分安裝是有效的，且會以增量方式處理：已安裝的套件包會重複使用、缺少的套件包會顯示為待下載，而排入佇列的安裝一次只執行一個，以免共用的 Python 環境被同時修改。
+只有在工具所需的所有套件包都安裝後，工具才可使用。有兩個套件包是選用而非必要的：OCR 的內建 `fast` 層在沒有 OCR 套件包的情況下仍可使用，而 `erase-object` 無論是否安裝 `inpaint-hq`，都會在 `object-eraser-colorize` 中的 LaMa 模型上執行；選用的 `inpaint-hq` 套件包只會將其升級為以 diffusion 為基礎的高品質模式。部分安裝是有效的，且會以增量方式處理：已安裝的套件包會重複使用、缺少的套件包會顯示為待下載，而排入佇列的安裝一次只執行一個，以免共用的 Python 環境被同時修改。
 
 ### 透過鏡像下載 {#downloading-through-a-mirror}
 

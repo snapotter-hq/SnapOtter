@@ -1,8 +1,8 @@
 ---
 description: "Referência do motor de IA com todas as ferramentas de ML locais. Remoção de fundo, ampliação, OCR, detecção de rostos, restauração de fotos e muito mais."
-i18n_source_hash: 36a73ff881fa
+i18n_source_hash: 110b61b1560b
 i18n_provenance: machine
-i18n_output_hash: dc235ca0061a
+i18n_output_hash: 846124c270f9
 i18n_hash_version: 2
 ---
 
@@ -77,7 +77,7 @@ Ferramentas com dependências entre pacotes:
 | `passport-photo` | `background-removal`, `face-detection` | Remove o fundo e depois usa marcos faciais para enquadrar o recorte conforme as regras de fotos de passaporte e documentos de identidade. |
 | `enhance-faces` | `upscale-enhance`, `face-detection` | Detecta rostos antes de rodar o realce GFPGAN ou CodeFormer nas regiões de rosto selecionadas. |
 
-Uma ferramenta está disponível somente quando todos os seus pacotes necessários estão instalados, exceto OCR: sua camada `fast` integrada permanece disponível sem o pacote OCR opcional. As instalações parciais são válidas e tratadas de forma incremental: os pacotes configuráveis ​​instalados são reutilizados, os pacotes perdidos são mostrados como downloads e as instalações na fila são executadas uma de cada vez, para que o ambiente Python compartilhado não seja modificado simultaneamente.
+Uma ferramenta está disponível somente quando todos os seus pacotes necessários estão instalados. Dois pacotes são opcionais, não obrigatórios: a camada `fast` integrada do OCR permanece disponível sem o pacote OCR, e o `erase-object` é executado no modelo LaMa em `object-eraser-colorize` independentemente de o `inpaint-hq` estar instalado; o pacote opcional `inpaint-hq` apenas o atualiza para o modo de alta qualidade baseado em diffusion. As instalações parciais são válidas e tratadas de forma incremental: os pacotes configuráveis ​​instalados são reutilizados, os pacotes perdidos são mostrados como downloads e as instalações na fila são executadas uma de cada vez, para que o ambiente Python compartilhado não seja modificado simultaneamente.
 
 ### Baixando por um espelho {#downloading-through-a-mirror}
 

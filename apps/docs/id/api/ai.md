@@ -1,8 +1,8 @@
 ---
 description: "Referensi mesin AI dengan semua alat ML lokal. Penghapusan latar belakang, upscaling, OCR, deteksi wajah, restorasi foto, dan lainnya."
-i18n_source_hash: 36a73ff881fa
+i18n_source_hash: 110b61b1560b
 i18n_provenance: machine
-i18n_output_hash: 9c3deafbd3b0
+i18n_output_hash: 9381829b6b99
 i18n_hash_version: 2
 ---
 
@@ -77,7 +77,7 @@ Alat dengan dependensi lintas bundel:
 | `passport-photo` | `background-removal`, `face-detection` | Menghapus latar belakang, lalu memakai landmark wajah untuk membingkai crop sesuai aturan foto paspor dan KTP. |
 | `enhance-faces` | `upscale-enhance`, `face-detection` | Mendeteksi wajah sebelum menjalankan peningkatan GFPGAN atau CodeFormer pada wilayah wajah yang dipilih. |
 
-Alat hanya tersedia ketika semua bundel yang diperlukan telah diinstal, kecuali OCR: tingkat `fast` bawaannya tetap tersedia tanpa paket OCR opsional. Penginstalan sebagian valid dan ditangani secara bertahap: bundel yang terinstal digunakan kembali, bundel yang hilang ditampilkan sebagai unduhan, dan antrean penginstalan dijalankan satu per satu sehingga lingkungan Python yang dibagikan tidak diubah secara bersamaan.
+Alat hanya tersedia ketika semua bundel yang diperlukan telah diinstal. Dua bundel bersifat opsional, bukan wajib: tingkat `fast` bawaan OCR tetap tersedia tanpa paket OCR, dan `erase-object` berjalan pada model LaMa di `object-eraser-colorize` baik `inpaint-hq` terinstal maupun tidak; paket `inpaint-hq` opsional hanya meningkatkannya ke mode kualitas tinggi berbasis diffusion. Penginstalan sebagian valid dan ditangani secara bertahap: bundel yang terinstal digunakan kembali, bundel yang hilang ditampilkan sebagai unduhan, dan antrean penginstalan dijalankan satu per satu sehingga lingkungan Python yang dibagikan tidak diubah secara bersamaan.
 
 ### Mengunduh melalui mirror {#downloading-through-a-mirror}
 

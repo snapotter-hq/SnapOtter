@@ -1,8 +1,8 @@
 ---
 description: "모든 로컬 ML 도구를 다루는 AI 엔진 레퍼런스. 배경 제거, 업스케일링, OCR, 얼굴 감지, 사진 복원 등."
-i18n_source_hash: 36a73ff881fa
+i18n_source_hash: 110b61b1560b
 i18n_provenance: machine
-i18n_output_hash: 7f72947c3954
+i18n_output_hash: 1a5b55211ed4
 i18n_hash_version: 2
 ---
 
@@ -77,7 +77,7 @@ Docker 이미지는 애플리케이션과 공통 런타임을 함께 제공한�
 | `passport-photo` | `background-removal`, `face-detection` | 배경을 제거한 뒤, 얼굴 랜드마크를 사용해 여권 및 신분증 사진 규정에 맞게 크롭 구도를 잡는다. |
 | `enhance-faces` | `upscale-enhance`, `face-detection` | 선택된 얼굴 영역에 GFPGAN 또는 CodeFormer 보정을 적용하기 전에 얼굴을 감지한다. |
 
-도구는 OCR 를 제외하고 모든 필수 번들이 설치된 경우에만 사용할 수 있습니다. 내장된 `fast` 계층은 선택적 OCR 팩 없이도 계속 사용할 수 있습니다. 부분 설치는 유효하며 증분적으로 처리됩니다. 설치된 번들은 재사용되고, 누락된 번들은 다운로드로 표시되며, 대기 중인 설치는 한 번에 하나씩 실행되므로 공유 Python 환경이 동시에 수정되지 않습니다.
+도구는 모든 필수 번들이 설치된 경우에만 사용할 수 있습니다. 두 번들은 필수가 아니라 선택 사항입니다. OCR 의 내장 `fast` 계층은 OCR 팩 없이도 계속 사용할 수 있으며, `erase-object` 는 `inpaint-hq` 설치 여부와 관계없이 `object-eraser-colorize` 의 LaMa 모델에서 실행됩니다. 선택적 `inpaint-hq` 팩은 이를 diffusion 기반 고품질 모드로 업그레이드할 뿐입니다. 부분 설치는 유효하며 증분적으로 처리됩니다. 설치된 번들은 재사용되고, 누락된 번들은 다운로드로 표시되며, 대기 중인 설치는 한 번에 하나씩 실행되므로 공유 Python 환경이 동시에 수정되지 않습니다.
 
 ### 미러를 통한 다운로드 {#downloading-through-a-mirror}
 

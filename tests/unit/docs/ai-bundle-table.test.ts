@@ -68,4 +68,13 @@ describe("AI feature bundle docs table", () => {
     expect(tools).toContain("erase-object");
     expect(tools).toContain('`qualityMode: "hq"`');
   });
+
+  // The row alone still reads as a second required pack, so the paragraph under
+  // the cross-bundle table has to say it is optional (#5656).
+  it("says the inpaint-hq pack is optional rather than required", () => {
+    const start = source.indexOf("## Feature Bundles");
+    const section = source.slice(start);
+    expect(section).toContain("Two bundles are optional rather than required");
+    expect(section).toContain("whether or not `inpaint-hq` is installed");
+  });
 });

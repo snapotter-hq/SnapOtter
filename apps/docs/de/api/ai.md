@@ -1,8 +1,8 @@
 ---
 description: "KI-Engine-Referenz mit allen lokalen ML-Werkzeugen. Hintergrundentfernung, Hochskalierung, OCR, Gesichtserkennung, Fotorestaurierung und mehr."
-i18n_source_hash: 36a73ff881fa
+i18n_source_hash: 110b61b1560b
 i18n_provenance: machine
-i18n_output_hash: 4a638b6de6b4
+i18n_output_hash: bc20e3ce1539
 i18n_hash_version: 2
 ---
 
@@ -78,7 +78,7 @@ Werkzeuge mit bundleübergreifenden Abhängigkeiten:
 | `passport-photo` | `background-removal`, `face-detection` | Entfernt den Hintergrund und verwendet dann Gesichtslandmarken, um den Zuschnitt gemäß den Regeln für Pass- und Ausweisfotos auszurichten. |
 | `enhance-faces` | `upscale-enhance`, `face-detection` | Erkennt Gesichter, bevor es GFPGAN oder CodeFormer zur Verbesserung der ausgewählten Gesichtsbereiche ausführt. |
 
-Ein Tool ist nur verfügbar, wenn alle erforderlichen Bundles installiert sind, mit Ausnahme von OCR: Die integrierte `fast`-Stufe bleibt auch ohne das optionale OCR-Paket verfügbar. Teilinstallationen sind gültig und werden inkrementell verarbeitet: Installierte Bundles werden wiederverwendet, fehlende Bundles werden als Downloads angezeigt und Installationen in der Warteschlange werden einzeln ausgeführt, sodass die freigegebene Python-Umgebung nicht gleichzeitig geändert wird.
+Ein Tool ist nur verfügbar, wenn alle erforderlichen Bundles installiert sind. Zwei Bundles sind optional statt erforderlich: Die integrierte `fast`-Stufe von OCR bleibt ohne das OCR-Paket verfügbar, und `erase-object` läuft unabhängig von einer Installation von `inpaint-hq` auf dem LaMa-Modell in `object-eraser-colorize`; das optionale `inpaint-hq`-Paket erweitert es lediglich um den diffusionsbasierten Modus hoher Qualität. Teilinstallationen sind gültig und werden inkrementell verarbeitet: Installierte Bundles werden wiederverwendet, fehlende Bundles werden als Downloads angezeigt und Installationen in der Warteschlange werden einzeln ausgeführt, sodass die freigegebene Python-Umgebung nicht gleichzeitig geändert wird.
 
 ### Download über einen Mirror {#downloading-through-a-mirror}
 

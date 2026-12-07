@@ -1,8 +1,8 @@
 ---
 description: "Referens för AI-motorn med alla lokala ML-verktyg. Bakgrundsborttagning, uppskalning, OCR, ansiktsdetektering, fotorestaurering och mer."
-i18n_source_hash: 36a73ff881fa
+i18n_source_hash: 110b61b1560b
 i18n_provenance: machine
-i18n_output_hash: 4f16bcbeb179
+i18n_output_hash: eb3e80a85d23
 i18n_hash_version: 2
 ---
 
@@ -77,7 +77,7 @@ Verktyg med beroenden över flera paket:
 | `passport-photo` | `background-removal`, `face-detection` | Tar bort bakgrunden och använder sedan ansiktslandmärken för att beskära bilden enligt reglerna för pass- och ID-foton. |
 | `enhance-faces` | `upscale-enhance`, `face-detection` | Detekterar ansikten innan GFPGAN- eller CodeFormer-förbättring körs på de valda ansiktsregionerna. |
 
-Ett verktyg är endast tillgängligt när alla dess nödvändiga paket är installerade, förutom OCR: dess inbyggda `fast`-nivå förblir tillgänglig utan det valfria OCR-paketet. Delinstallationer är giltiga och hanteras inkrementellt: installerade paket återanvänds, saknade paket visas som nedladdningar och installationer i kö körs en i taget så att den delade Python-miljön inte ändras samtidigt.
+Ett verktyg är endast tillgängligt när alla dess nödvändiga paket är installerade. Två paket är valfria i stället för obligatoriska: OCR:s inbyggda `fast`-nivå förblir tillgänglig utan OCR-paketet, och `erase-object` körs på LaMa-modellen i `object-eraser-colorize` oavsett om `inpaint-hq` är installerat; det valfria `inpaint-hq`-paketet uppgraderar det bara till det diffusion-baserade läget för hög kvalitet. Delinstallationer är giltiga och hanteras inkrementellt: installerade paket återanvänds, saknade paket visas som nedladdningar och installationer i kö körs en i taget så att den delade Python-miljön inte ändras samtidigt.
 
 ### Ladda ned via en spegel {#downloading-through-a-mirror}
 

@@ -1,8 +1,8 @@
 ---
 description: "AI-engine-referentie met alle lokale ML-tools. Achtergrondverwijdering, upscaling, OCR, gezichtsdetectie, fotorestauratie en meer."
-i18n_source_hash: 36a73ff881fa
+i18n_source_hash: 110b61b1560b
 i18n_provenance: machine
-i18n_output_hash: 6ee319d97238
+i18n_output_hash: a65247e681f9
 i18n_hash_version: 2
 ---
 
@@ -77,7 +77,7 @@ Tools met bundeloverschrijdende afhankelijkheden:
 | `passport-photo` | `background-removal`, `face-detection` | Verwijdert de achtergrond en gebruikt vervolgens gezichtslandmarks om de uitsnede te kaderen volgens de regels voor pasfoto's en ID-foto's. |
 | `enhance-faces` | `upscale-enhance`, `face-detection` | Detecteert gezichten voordat GFPGAN- of CodeFormer-verbetering op de geselecteerde gezichtsregio's wordt uitgevoerd. |
 
-Een tool is alleen beschikbaar als alle vereiste bundels zijn geïnstalleerd, behalve OCR: de ingebouwde `fast`-laag blijft beschikbaar zonder het optionele OCR-pakket. Gedeeltelijke installaties zijn geldig en worden stapsgewijs afgehandeld: geïnstalleerde bundels worden hergebruikt, ontbrekende bundels worden weergegeven als downloads en installaties in de wachtrij worden één voor één uitgevoerd, zodat de gedeelde Python-omgeving niet tegelijkertijd wordt gewijzigd.
+Een tool is alleen beschikbaar als alle vereiste bundels zijn geïnstalleerd. Twee bundels zijn optioneel in plaats van vereist: de ingebouwde `fast`-laag van OCR blijft beschikbaar zonder het OCR-pakket, en `erase-object` draait op het LaMa-model in `object-eraser-colorize`, ongeacht of `inpaint-hq` is geïnstalleerd; het optionele `inpaint-hq`-pakket werkt het alleen bij naar de op diffusion gebaseerde modus voor hoge kwaliteit. Gedeeltelijke installaties zijn geldig en worden stapsgewijs afgehandeld: geïnstalleerde bundels worden hergebruikt, ontbrekende bundels worden weergegeven als downloads en installaties in de wachtrij worden één voor één uitgevoerd, zodat de gedeelde Python-omgeving niet tegelijkertijd wordt gewijzigd.
 
 ### Downloaden via een mirror {#downloading-through-a-mirror}
 
