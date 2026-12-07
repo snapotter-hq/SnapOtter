@@ -141,6 +141,33 @@ wait_for_postgres() {
   done
 }
 
+# pg_dump carries the GRANTs that name snapotter_app but not the role itself, so
+# a restore into a fresh cluster stops on the first GRANT with --exit-on-error.
+# Create and grant the role before both restores, matching the documented
+# procedure in apps/docs/guide/database.md. The password is the one in
+# DATABASE_URL in docker-compose.qa.yml; SnapOtter realigns it and reapplies
+# the grants on the next boot.
+ensure_runtime_role() {
+  local stage="$1"
+  compose exec -T postgres psql -v ON_ERROR_STOP=1 -U snapotter -d snapotter <<'SQL' >/dev/null \
+    || fail "$stage" "could not provision the snapotter_app runtime role"
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'snapotter_app') THEN
+    CREATE ROLE snapotter_app LOGIN PASSWORD 'snapotter_app'
+      NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+  END IF;
+END
+$$;
+GRANT CONNECT ON DATABASE snapotter TO snapotter_app;
+GRANT USAGE ON SCHEMA public TO snapotter_app;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public
+  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO snapotter_app;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public
+  GRANT USAGE, SELECT ON SEQUENCES TO snapotter_app;
+SQL
+}
+
 wait_for_app() {
   local attempts=0
   until compose exec -T app curl -fsS --max-time 5 http://localhost:1349/api/v1/health >/dev/null 2>&1; do
@@ -269,6 +296,7 @@ docker run --rm --entrypoint /bin/sh \
 
 compose up -d postgres redis >/dev/null
 wait_for_postgres || fail "restore" "postgres never became ready"
+ensure_runtime_role "restore"
 compose exec -T postgres pg_restore --exit-on-error --clean --if-exists --no-owner \
   -U snapotter -d snapotter < "$BACKUP_DIR/snapotter.dump" >/dev/null \
   || fail "restore" "pg_restore failed"
@@ -312,6 +340,7 @@ docker run --rm --entrypoint /bin/sh --volumes-from "$PG_CONTAINER" "$CANDIDATE_
   || fail "disaster-recovery" "could not wipe the data directory"
 compose up -d postgres >/dev/null
 wait_for_postgres || fail "disaster-recovery" "postgres did not reinitialise"
+ensure_runtime_role "disaster-recovery"
 compose exec -T postgres pg_restore --exit-on-error --clean --if-exists --no-owner \
   -U snapotter -d snapotter < "$BACKUP_DIR/snapotter.dump" >/dev/null \
   || fail "disaster-recovery" "pg_restore into the reinitialised cluster failed"
