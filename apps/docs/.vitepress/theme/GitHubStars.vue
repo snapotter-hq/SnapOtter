@@ -15,9 +15,14 @@ const repo = "https://github.com/snapotter-hq/snapotter";
 
 // Localized navs are often too full for the labelled button, and the fixed nav
 // clips rather than scrolls (#556). Step down to octocat + count, then to
-// nothing, until the nav fits. The state is an attribute on <html>, not Vue
-// state, so each step restyles synchronously before the next measurement, and
-// github-stars.css can bring back VitePress's own GitHub icon once hidden.
+// nothing, until the nav fits. From 1440px the cluster also carries the Fund
+// button, and on ru that alone still held the nav 12px past the viewport after
+// the Star button had hidden (#5646), so the last step drops Fund as well. The
+// appearance toggle stays at every step: above 1440px it is the only toggle
+// left, since github-stars.css hides VitePress's own inline one.
+// The state is an attribute on <html>, not Vue state, so each step restyles
+// synchronously before the next measurement, and github-stars.css can bring
+// back VitePress's own GitHub icon once hidden.
 // Edges, not scrollWidth: VitePress's closed flyout menus are absolutely
 // positioned and inflate scrollWidth even when everything fits.
 function navOverflows(): boolean {
@@ -32,6 +37,7 @@ function refit() {
   root.dataset.starFit = "full";
   if (navOverflows()) root.dataset.starFit = "compact";
   if (navOverflows()) root.dataset.starFit = "hidden";
+  if (navOverflows()) root.dataset.starFit = "minimal";
 }
 
 // The nav keeps settling after mount (web fonts, sibling components), so refit
