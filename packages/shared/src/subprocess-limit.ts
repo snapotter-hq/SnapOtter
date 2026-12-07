@@ -33,7 +33,10 @@ export function wrapWithMemoryLimit(bin: string, args: string[]): [string, strin
  * fine and a bad binary path only shows up as exit 126 or 127, so callers
  * that key on the errno of a spawn failure (a wrong QPDF_PATH, #1310) would
  * otherwise read it as the binary's own error. A bare command name is left
- * to the shell's PATH lookup, exactly as execvp would.
+ * to the shell's PATH lookup, exactly as execvp would. Each probe keeps the
+ * errno it failed with (ELOOP, EIO, ...) so a caller points the operator at
+ * the real fault; the generic code is only for an error that carries none
+ * (#1396).
  */
 function assertSpawnable(bin: string): void {
   if (!bin.includes("/")) return;
@@ -48,14 +51,20 @@ function assertSpawnable(bin: string): void {
   try {
     isFile = statSync(bin).isFile();
   } catch (err) {
-    throw spawnFailure(bin, (err as NodeJS.ErrnoException).code ?? "ENOENT");
+    throw spawnFailure(bin, errnoCode(err) ?? "ENOENT");
   }
   if (!isFile) throw spawnFailure(bin, "EACCES");
   try {
     accessSync(bin, constants.X_OK);
-  } catch {
-    throw spawnFailure(bin, "EACCES");
+  } catch (err) {
+    throw spawnFailure(bin, errnoCode(err) ?? "EACCES");
   }
+}
+
+/** The errno the fs call failed with, when it carried one. */
+function errnoCode(err: unknown): string | undefined {
+  const code = (err as NodeJS.ErrnoException).code;
+  return typeof code === "string" && code !== "" ? code : undefined;
 }
 
 function spawnFailure(bin: string, code: string): NodeJS.ErrnoException {
