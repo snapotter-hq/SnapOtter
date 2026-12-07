@@ -6048,6 +6048,11 @@ export const ptBR: TranslationKeys = {
     copyImage: "Copiar imagem",
     nextSteps: "Próximo",
     nextStepsHint: "Continuar com o mesmo arquivo",
+    automationPromptTitle: "Manter esta sequência?",
+    automationPromptBody:
+      "Você encadeou {count} etapas nesta sessão. Salve como uma automação que você pode executar de novo.",
+    automationPromptAccept: "Salvar como automação",
+    automationPromptDismiss: "Agora não",
     warningsTitle: "Concluído com avisos",
   },
   features: {

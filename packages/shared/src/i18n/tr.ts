@@ -6041,6 +6041,11 @@ export const tr: TranslationKeys = {
     copyImage: "Resmi kopyala",
     nextSteps: "Sonraki",
     nextStepsHint: "Aynı dosyayla devam et",
+    automationPromptTitle: "Bu sıra kaydedilsin mi?",
+    automationPromptBody:
+      "Bu oturumda {count} adımı zincirlediniz. Yeniden çalıştırabileceğiniz bir otomasyon olarak kaydedin.",
+    automationPromptAccept: "Otomasyon olarak kaydet",
+    automationPromptDismiss: "Şimdi değil",
     warningsTitle: "Uyarılarla tamamlandı",
   },
   features: {

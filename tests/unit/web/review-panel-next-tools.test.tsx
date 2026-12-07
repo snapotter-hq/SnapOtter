@@ -28,6 +28,7 @@ import { ReviewPanel } from "@/components/common/review-panel";
 import { useFeaturesStore } from "@/stores/features-store";
 import { useFileStore } from "@/stores/file-store";
 import { useSettingsStore } from "@/stores/settings-store";
+import { useToolChainStore } from "@/stores/tool-chain-store";
 
 function resultFile(name: string) {
   return new File(["original"], name, { type: "image/png" });
@@ -79,6 +80,7 @@ beforeEach(() => {
   });
   useSettingsStore.setState({ loaded: true, disabledTools: [], experimentalEnabled: false });
   useFeaturesStore.setState({ bundles: [], loaded: true });
+  useToolChainStore.getState().reset();
   navigate.mockClear();
   track.mockClear();
 });
@@ -90,6 +92,7 @@ afterEach(() => {
   useSettingsStore.setState({ loaded: false, disabledTools: [], experimentalEnabled: false });
   useFeaturesStore.setState({ bundles: [], loaded: false });
   useFileStore.getState().reset();
+  useToolChainStore.getState().reset();
 });
 
 describe("ReviewPanel next tools (issue #5433)", () => {

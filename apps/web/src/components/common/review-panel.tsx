@@ -15,8 +15,9 @@ import {
   Download,
   FileText,
   FolderPlus,
+  Workflow,
 } from "lucide-react";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useTimeouts } from "@/hooks/use-timeouts";
@@ -45,6 +46,7 @@ import { useFeaturesStore } from "@/stores/features-store";
 import { useFileStore } from "@/stores/file-store";
 import { type SaveFailure, useSaveToFilesStore } from "@/stores/save-to-files-store";
 import { useSettingsStore } from "@/stores/settings-store";
+import { AUTOMATION_PROMPT_MIN_STEPS, useToolChainStore } from "@/stores/tool-chain-store";
 import { ToolFeedbackPrompt } from "../feedback/tool-feedback-prompt";
 import { CopyFeedback, type CopyFeedbackStatus, useCopyNonce } from "./copy-feedback";
 
@@ -139,6 +141,8 @@ export function ReviewPanel({
   const featureBundles = useFeaturesStore((s) => s.bundles) ?? [];
   const processing = useFileStore((s) => s.processing);
   const [handoffTarget, setHandoffTarget] = useState<string | null>(null);
+  const chainSteps = useToolChainStore((s) => s.steps);
+  const chainPromptDismissed = useToolChainStore((s) => s.promptDismissed);
 
   const isBatch = (totalCount ?? 1) > 1;
   const resultExtension = outputExtension(fileType, filename, downloadUrl);
@@ -185,6 +189,10 @@ export function ReviewPanel({
         // the next page mounts so it never renders the old output as its own.
         store.undoProcessing();
         useFileStore.getState().setFiles(handedOff.map((item) => item.file));
+        // The chain lives outside the file store because setFiles resets it
+        // (#5665). It records only real handoffs, so a rerun after Adjust
+        // settings never adds the same tool twice.
+        useToolChainStore.getState().recordHandoff(currentToolId, target.id);
         // A library-saved result keeps its id, so the next run can auto-save
         // against it instead of treating the input as unknown.
         if (!isBatch && handedOff.length === 1 && savedLibraryFileId) {
@@ -202,6 +210,34 @@ export function ReviewPanel({
     },
     [currentToolId, downloadUrl, isBatch, navigate, savedLibraryFileId],
   );
+
+  const showAutomationPrompt =
+    !processing && !chainPromptDismissed && chainSteps.length >= AUTOMATION_PROMPT_MIN_STEPS;
+
+  // One shown event per mounted panel, not one per render.
+  const promptShownTracked = useRef(false);
+  useEffect(() => {
+    if (!showAutomationPrompt || promptShownTracked.current) return;
+    promptShownTracked.current = true;
+    withAnalytics(({ track }) => {
+      track(ANALYTICS_EVENTS.AUTOMATION_PROMPT_SHOWN, { step_count: chainSteps.length });
+    });
+  }, [showAutomationPrompt, chainSteps.length]);
+
+  const dismissAutomationPrompt = useCallback(() => {
+    useToolChainStore.getState().dismissPrompt();
+  }, []);
+
+  const handleSaveAsAutomation = useCallback(() => {
+    const steps = useToolChainStore.getState().steps;
+    withAnalytics(({ track }) => {
+      track(ANALYTICS_EVENTS.AUTOMATION_PROMPT_ACCEPTED, { step_count: steps.length });
+    });
+    useToolChainStore.getState().dismissPrompt();
+    // Same arrival-state pattern as the file library (#5665): no files, just
+    // the step list, which is a valid draft in the builder.
+    navigate("/automate", { state: { chainSteps: steps } });
+  }, [navigate]);
 
   const isDataOutput = DATA_OUTPUT_TOOLS.has(currentToolId);
   const isMultiOutput = MULTI_OUTPUT_TOOLS.has(currentToolId);
@@ -561,6 +597,43 @@ export function ReviewPanel({
                 {getToolName(t, tool.id, tool.name)}
               </button>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* A chain of two or more handoffs is a pipeline the person built by
+          hand. Offer to keep it, without touching Next, Download, or Save. */}
+      {showAutomationPrompt && (
+        <div
+          data-testid="automation-chain-prompt"
+          className="rounded-lg border border-border bg-muted/40 p-3"
+        >
+          <div className="flex items-start gap-2">
+            <Workflow className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <div className="min-w-0 flex-1 space-y-1">
+              <p className="text-sm font-medium text-foreground">
+                {t.reviewPanel.automationPromptTitle}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {format(t.reviewPanel.automationPromptBody, { count: chainSteps.length })}
+              </p>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={handleSaveAsAutomation}
+                  className="rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
+                >
+                  {t.reviewPanel.automationPromptAccept}
+                </button>
+                <button
+                  type="button"
+                  onClick={dismissAutomationPrompt}
+                  className="px-1 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+                >
+                  {t.reviewPanel.automationPromptDismiss}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

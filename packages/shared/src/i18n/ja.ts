@@ -5982,6 +5982,11 @@ export const ja: TranslationKeys = {
     copyImage: "画像をコピー",
     nextSteps: "次へ",
     nextStepsHint: "同じファイルで続ける",
+    automationPromptTitle: "この手順を保存しますか？",
+    automationPromptBody:
+      "このセッションで{count}つのステップをつなげました。繰り返し実行できる自動化として保存できます。",
+    automationPromptAccept: "自動化として保存",
+    automationPromptDismiss: "今はしない",
     warningsTitle: "警告ありで完了",
   },
   features: {

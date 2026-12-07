@@ -5952,6 +5952,11 @@ export const en = {
     copyImage: "Copy image",
     nextSteps: "Next",
     nextStepsHint: "Continue with the same file",
+    automationPromptTitle: "Keep this sequence?",
+    automationPromptBody:
+      "You chained {count} steps in this session. Save them as an automation you can run again.",
+    automationPromptAccept: "Save as automation",
+    automationPromptDismiss: "Not now",
     warningsTitle: "Finished with warnings",
   },
   features: {

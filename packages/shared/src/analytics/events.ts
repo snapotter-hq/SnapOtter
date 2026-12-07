@@ -43,6 +43,10 @@ export const ANALYTICS_EVENTS = {
   STARTER_JOB_CLICKED: "starter_job_clicked",
   // A next-tool chip on a finished result was clicked (#5433).
   TOOL_SUGGESTION_CLICKED: "tool_suggestion_clicked",
+  // The review panel offered to keep a chained sequence, and the person
+  // accepted that offer (#5665).
+  AUTOMATION_PROMPT_SHOWN: "automation_prompt_shown",
+  AUTOMATION_PROMPT_ACCEPTED: "automation_prompt_accepted",
   AUTH_LOGIN: "auth_login",
   AUTH_LOGIN_FAILED: "auth_login_failed",
   // Feedback prompt lifecycle (client-side). Fired when any feedback surface is
@@ -232,6 +236,11 @@ export interface ToolSuggestionClickedProperties {
   source_tool_id: string;
   /** The next tool the person chose. */
   target_tool_id: string;
+}
+
+export interface AutomationPromptProperties {
+  /** How many tools the session chained before the prompt appeared. */
+  step_count: number;
 }
 
 export interface FeedbackPromptShownProperties {

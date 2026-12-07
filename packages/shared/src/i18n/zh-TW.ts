@@ -5656,6 +5656,11 @@ export const zhTW: TranslationKeys = {
     copyImage: "複製圖片",
     nextSteps: "下一步",
     nextStepsHint: "繼續使用同一個檔案",
+    automationPromptTitle: "儲存這個流程？",
+    automationPromptBody:
+      "你在本次工作階段中串聯了 {count} 個步驟。將它們儲存為可重複執行的自動化。",
+    automationPromptAccept: "儲存為自動化",
+    automationPromptDismiss: "暫時不要",
     warningsTitle: "已完成，但有警告",
   },
   features: {

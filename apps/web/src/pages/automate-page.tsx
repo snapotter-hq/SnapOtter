@@ -2,6 +2,7 @@ import {
   ANALYTICS_EVENTS,
   modalityForExtension,
   type PipelineTemplate,
+  TOOLS,
   type TranslationKeys,
 } from "@snapotter/shared";
 import {
@@ -140,6 +141,21 @@ function ResultWarning({ notes }: { notes: ResultNotes | null | undefined }) {
   );
 }
 
+interface AutomateArrivalState {
+  libraryFileIds?: string[];
+  chainSteps?: string[];
+}
+
+/**
+ * Tool ids handed over by the review panel's chain prompt (#5665). Only tools
+ * Automate can build are kept, so an unknown id never renders as an empty step.
+ */
+function chainStepsFromState(state: AutomateArrivalState | null): string[] {
+  if (!state?.chainSteps || !Array.isArray(state.chainSteps)) return [];
+  const known = new Set(TOOLS.map((tool) => tool.id));
+  return state.chainSteps.filter((id): id is string => typeof id === "string" && known.has(id));
+}
+
 export function AutomatePage() {
   const libraryImportAbortRef = useRef<AbortController | null>(null);
   return (
@@ -204,6 +220,7 @@ function AutomatePageContent({
   const location = useLocation();
   const navigate = useNavigate();
   const libraryImportHandled = useRef(false);
+  const chainImportHandled = useRef(false);
 
   const [libraryModalOpen, setLibraryModalOpen] = useState(false);
   const [saveName, setSaveName] = useState("");
@@ -347,6 +364,18 @@ function AutomatePageContent({
       }
     })();
   }, [location.state, location.pathname, navigate, resetFiles, setFiles, libraryImportAbortRef]);
+
+  // A chain of handoffs from the review panel arrives as tool ids (#5665). It
+  // replaces the builder's draft, the same way the library import replaces the
+  // file store, so the person sees exactly the sequence they chose to keep.
+  useEffect(() => {
+    if (chainImportHandled.current) return;
+    const chainSteps = chainStepsFromState(location.state as AutomateArrivalState | null);
+    if (chainSteps.length === 0) return;
+    chainImportHandled.current = true;
+    navigate(location.pathname, { replace: true, state: null });
+    loadSteps(chainSteps.map((toolId) => ({ toolId, settings: {} })));
+  }, [location.state, location.pathname, navigate, loadSteps]);
 
   // Arrive with a clean file store, the way tool-page does on every tool change.
   //

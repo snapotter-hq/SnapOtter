@@ -6054,6 +6054,11 @@ export const it: TranslationKeys = {
     copyImage: "Copia immagine",
     nextSteps: "Avanti",
     nextStepsHint: "Continua con lo stesso file",
+    automationPromptTitle: "Vuoi conservare questa sequenza?",
+    automationPromptBody:
+      "Hai concatenato {count} passaggi in questa sessione. Salvali come automazione da riutilizzare.",
+    automationPromptAccept: "Salva come automazione",
+    automationPromptDismiss: "Non ora",
     warningsTitle: "Completato con avvisi",
   },
   features: {

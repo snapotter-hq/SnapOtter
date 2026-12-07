@@ -5977,6 +5977,10 @@ export const ar: TranslationKeys = {
     copyImage: "نسخ الصورة",
     nextSteps: "التالي",
     nextStepsHint: "تابع بالملف نفسه",
+    automationPromptTitle: "هل تريد حفظ هذا التسلسل؟",
+    automationPromptBody: "ربطت {count} خطوات في هذه الجلسة. احفظها كأتمتة يمكنك تشغيلها مرة أخرى.",
+    automationPromptAccept: "حفظ كأتمتة",
+    automationPromptDismiss: "ليس الآن",
     warningsTitle: "اكتمل مع تحذيرات",
   },
   features: {
