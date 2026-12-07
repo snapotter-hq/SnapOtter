@@ -101,6 +101,40 @@ describe("workflow validation (#4192)", () => {
   });
 });
 
+describe("Shell script lint (#1131)", () => {
+  it("pins and installs shellcheck for the lint job", () => {
+    const install = ci.jobs.lint.steps?.find((step) => step.name === "Install shellcheck");
+    expect(install, "lint must install shellcheck").toBeDefined();
+    const version = install?.env?.SHELLCHECK_VERSION ?? "";
+    // A floating tag (`latest`) or a moving branch is not a pin.
+    expect(version).toMatch(/^\d+\.\d+\.\d+$/);
+
+    const script = install?.run ?? "";
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: GitHub Actions approves the literal shell expansion
+    expect(script).toContain("shellcheck-v${SHELLCHECK_VERSION}.linux.${asset}.tar.gz");
+    expect(script).toContain("sha256sum --check --strict");
+    expect(script).toMatch(/x86_64\) asset=x86_64; sha=[0-9a-f]{64}/);
+    expect(script).toMatch(/aarch64\|arm64\) asset=aarch64; sha=[0-9a-f]{64}/);
+    expect(install?.if).toBeUndefined();
+  });
+
+  it("lints every docker .sh and the s6 shell services at warning severity", () => {
+    const step = ci.jobs.lint.steps?.find((step) => step.name === "Lint shell scripts");
+    expect(step, "lint must run shellcheck").toBeDefined();
+    const script = step?.run ?? "";
+    expect(script).toContain("find docker -name '*.sh' -print0");
+    expect(script).toContain("xargs -0 shellcheck --severity=warning");
+    // s6 shebangs are unrecognized, so those files are named and forced to sh.
+    expect(script).toContain("--severity=warning --shell=sh");
+    expect(script).toContain("docker/s6/s6-rc.d/*/run");
+    expect(script).toContain("docker/s6/s6-rc.d/*/finish");
+    expect(script).toContain("docker/s6/s6-rc.d/postgres-init/up");
+    // The execline `up` units are not sh and are excluded, not annotated.
+    expect(script).not.toContain("s6-rc.d/*/up");
+    expect(step?.if).toBeUndefined();
+  });
+});
+
 describe("Dockerfile build check (#4192)", () => {
   it("is gated by the changes job's docker output, not by code", () => {
     const job = ci.jobs["docker-build"];
