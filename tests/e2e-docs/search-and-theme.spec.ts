@@ -100,7 +100,7 @@ test.describe("GitHub Star button fit", () => {
       await expect(page.locator("html")).toHaveAttribute("data-star-fit", /\S/);
       const fit = await page.locator("html").getAttribute("data-star-fit");
       // A visible button must leave the nav fitting. Once it hides, any clipping
-      // left is the stock nav's own (#4522), which font metrics move around.
+      // left is the stock nav's own, guarded by the viewport test below.
       if (fit !== "hidden") {
         const right = await page
           .locator(".VPNavBar .content-body")
@@ -133,5 +133,37 @@ test.describe("Nav has no horizontal overflow", () => {
       // Allow a 1px sub-pixel rounding margin; the bug produced 300px+ scroll.
       expect(overflow).toBeLessThanOrEqual(1);
     });
+  }
+});
+
+// #4522: the fixed desktop nav clipped its rightmost controls (the translations
+// flyout, the version link) on the longest localized labels at 960-1023px. The
+// scrollWidth guard above can never see it, because a position:fixed nav does
+// not grow the document. Measure the nav's own right edge instead. ru is the
+// worst locale, es the widest of the rest that clip on main.
+test.describe("Localized nav stays inside the viewport", () => {
+  for (const path of ["/ru/guide/getting-started", "/es/guide/getting-started"]) {
+    for (const width of [960, 1024]) {
+      test(`${path} fits at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(path);
+        await waitForHydration(page);
+        // The Star button's fit logic settles on an attribute after mount; wait
+        // for it so the measurement is of the final layout, not a mid-fit one.
+        await expect(page.locator("html")).toHaveAttribute("data-star-fit", /\S/);
+
+        const right = await page
+          .locator(".VPNavBar .content-body")
+          .evaluate((el) => el.getBoundingClientRect().right);
+        expect(right).toBeLessThanOrEqual(width + 0.5);
+
+        // A fix that hides controls to make the edge fit would pass the check
+        // above while losing the nav. Everything to the right of the search box
+        // stays reachable at the desktop breakpoint.
+        await expect(page.locator(".VPNavBarMenu")).toBeVisible();
+        await expect(page.locator(".VPNavBarExtra")).toBeVisible();
+        await expect(page.locator(".nav-search-btn-wait")).toBeVisible();
+      });
+    }
   }
 });
