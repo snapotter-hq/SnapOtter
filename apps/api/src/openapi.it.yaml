@@ -8919,7 +8919,7 @@ paths:
       responses:
         '200':
           description: |
-            Stream SSE dei frame di avanzamento dei job. I frame di file singolo usano `phase`, `percent`, `stage` facoltativo e i campi terminali `result` o `error`. I frame batch usano `status`, contatori dei file e `errors`. I frame heartbeat mantengono attive le connessioni inattive.
+            Flusso SSE dei frame di avanzamento del job. I frame a file singolo usano `phase`, `percent`, `stage` facoltativo e i campi terminali `result`, `error`, `code`, `details` o `httpStatus`. I frame batch usano `status`, i contatori dei file, `errors` e, al termine, `result`, `code` o `details`. I frame di heartbeat mantengono vive le connessioni inattive.
           content:
             text/event-stream:
               schema:
@@ -8952,6 +8952,18 @@ paths:
                       error:
                         type: string
                         description: Presente nei frame terminali failed
+                      code:
+                        type: string
+                        description: |
+                          Motivo leggibile dalla macchina sui frame di errore terminali, come ENGINE_UNAVAILABLE quando un motore di elaborazione (ffmpeg, qpdf o LibreOffice) manca o si blocca. Corrisponde al codice trasportato da una risposta HTTP di errore sincrona.
+                      details:
+                        type: string
+                        description: |
+                          Suggerimento per l'operatore associato a code, come un percorso del binario mancante. Assente quando non c'è un suggerimento.
+                      httpStatus:
+                        type: integer
+                        description: |
+                          Stato HTTP per input rifiutato (per esempio 413 o 422) quando il job è stato risposto in modo asincrono. Assente altrimenti.
                       result:
                         type: object
                         additionalProperties: true
@@ -8989,6 +9001,19 @@ paths:
                         minimum: 0
                       currentFile:
                         type: string
+                      code:
+                        type: string
+                        description: |
+                          Solo frame di errore terminali. Il guasto condiviso che ha fatto fallire l'intero batch, come ENGINE_UNAVAILABLE quando un motore di elaborazione manca o si blocca. Corrisponde al codice trasportato da una risposta HTTP di errore sincrona; assente quando il guasto non aveva una causa unica.
+                      details:
+                        type: string
+                        description: |
+                          Suggerimento per l'operatore associato a code, come un percorso del binario mancante. La voce errors con nome vuoto legge già "<message>: <hint>".
+                      result:
+                        type: object
+                        additionalProperties: true
+                        description: |
+                          Solo frame terminali. Il risultato batch durevole (downloadUrl, fileResults) così un client che ha perso la risposta HTTP può concludere dal flusso.
                       errors:
                         type: array
                         items:
@@ -35848,17 +35873,41 @@ x-i18n:
       provenance: machine
       outputHash: fdbf1a14274f
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/description:
-      sourceHash: ee280773b35e
+      sourceHash: 209aae009b15
       provenance: machine
-      outputHash: 0283e664c9b1
+      outputHash: 2865a27aafec
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/error/description:
       sourceHash: 715c892c3186
       provenance: machine
       outputHash: 6760f945581e
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/code/description:
+      sourceHash: 1af2eae793bf
+      provenance: machine
+      outputHash: c7e0f3924978
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/details/description:
+      sourceHash: f4374d40b271
+      provenance: machine
+      outputHash: fbfaca2da407
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/httpStatus/description:
+      sourceHash: e83b6df4f497
+      provenance: machine
+      outputHash: 00c554edf71a
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/result/description:
       sourceHash: 760b47f8db11
       provenance: machine
       outputHash: f40b56fe5c11
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/code/description:
+      sourceHash: f34c9d6a9f7d
+      provenance: machine
+      outputHash: 4a5e089cf8d0
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/details/description:
+      sourceHash: 13e1c6785407
+      provenance: machine
+      outputHash: 9bbeb713142f
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/result/description:
+      sourceHash: 6c140ce30bf2
+      provenance: machine
+      outputHash: 6af60c9ace35
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine

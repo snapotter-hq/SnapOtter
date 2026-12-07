@@ -8918,7 +8918,7 @@ paths:
       responses:
         '200':
           description: |
-            작업 진행률 프레임의 SSE 스트림입니다. 단일 파일 프레임은 `phase`, `percent`, 선택적 `stage`, 그리고 최종 `result` 또는 `error` 필드를 사용합니다. 배치 프레임은 `status`, 파일 카운터, `errors`를 사용합니다. 하트비트 프레임은 유휴 연결을 유지합니다.
+            작업 진행 프레임의 SSE 스트림입니다. 단일 파일 프레임은 `phase`, `percent`, 선택적 `stage`, 그리고 종료 시 `result`, `error`, `code`, `details`, `httpStatus` 필드를 사용합니다. 배치 프레임은 `status`, 파일 카운터, `errors`, 그리고 종료 시 `result`, `code`, `details`를 사용합니다. 하트비트 프레임은 유휴 연결을 유지합니다.
           content:
             text/event-stream:
               schema:
@@ -8951,6 +8951,18 @@ paths:
                       error:
                         type: string
                         description: 최종 failed 프레임에만 포함됨
+                      code:
+                        type: string
+                        description: |
+                          종료 실패 프레임의 기계 판독 가능한 이유입니다. 처리 엔진(ffmpeg, qpdf 또는 LibreOffice)이 없거나 중단되면 ENGINE_UNAVAILABLE이 됩니다. 동기 HTTP 오류 응답이 전달하는 코드와 같습니다.
+                      details:
+                        type: string
+                        description: |
+                          code에 함께 오는 운영자 힌트입니다. 예를 들어 바이너리 경로가 없을 때입니다. 힌트가 없으면 표시되지 않습니다.
+                      httpStatus:
+                        type: integer
+                        description: |
+                          작업이 비동기로 응답되었을 때 거부된 입력의 HTTP 상태(예: 413 또는 422)입니다. 그 밖에는 표시되지 않습니다.
                       result:
                         type: object
                         additionalProperties: true
@@ -8988,6 +9000,19 @@ paths:
                         minimum: 0
                       currentFile:
                         type: string
+                      code:
+                        type: string
+                        description: |
+                          종료 실패 프레임에만 표시됩니다. 전체 배치가 실패한 공통 장애입니다. 처리 엔진이 없거나 중단되면 ENGINE_UNAVAILABLE이 됩니다. 동기 HTTP 오류 응답이 전달하는 코드와 같으며, 장애에 단일 원인이 없으면 표시되지 않습니다.
+                      details:
+                        type: string
+                        description: |
+                          code에 함께 오는 운영자 힌트입니다. 예를 들어 바이너리 경로가 없을 때입니다. 이름이 빈 errors 항목은 이미 "<message>: <hint>"로 읽힙니다.
+                      result:
+                        type: object
+                        additionalProperties: true
+                        description: |
+                          종료 프레임에만 표시됩니다. HTTP 응답을 잃은 클라이언트가 스트림에서 마무리할 수 있도록 하는 영속 배치 결과(downloadUrl, fileResults)입니다.
                       errors:
                         type: array
                         items:
@@ -35842,17 +35867,41 @@ x-i18n:
       provenance: machine
       outputHash: c5e3a89dc66b
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/description:
-      sourceHash: ee280773b35e
+      sourceHash: 209aae009b15
       provenance: machine
-      outputHash: 3341860e79e8
+      outputHash: 75840353e1cb
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/error/description:
       sourceHash: 715c892c3186
       provenance: machine
       outputHash: 70e5b647ccab
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/code/description:
+      sourceHash: 1af2eae793bf
+      provenance: machine
+      outputHash: caad78cd1e87
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/details/description:
+      sourceHash: f4374d40b271
+      provenance: machine
+      outputHash: 08e9b8be8e28
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/httpStatus/description:
+      sourceHash: e83b6df4f497
+      provenance: machine
+      outputHash: 0f56106e94fc
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/result/description:
       sourceHash: 760b47f8db11
       provenance: machine
       outputHash: 10330de44822
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/code/description:
+      sourceHash: f34c9d6a9f7d
+      provenance: machine
+      outputHash: 7255598ff7c2
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/details/description:
+      sourceHash: 13e1c6785407
+      provenance: machine
+      outputHash: 5287dfb01a10
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/result/description:
+      sourceHash: 6c140ce30bf2
+      provenance: machine
+      outputHash: 20e72c1e2d7c
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine

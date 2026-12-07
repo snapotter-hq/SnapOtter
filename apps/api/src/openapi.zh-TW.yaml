@@ -8885,7 +8885,7 @@ paths:
       responses:
         '200':
           description: |
-            工作進度的 SSE 串流影格。單檔影格使用 `phase`、`percent`、選填的 `stage`，以及終止的 `result` 或 `error` 欄位。批次影格使用 `status`、檔案計數器與 `errors`。心跳影格用於維持閒置連線。
+            作業進度影格的 SSE 串流。單一檔案影格使用 `phase`、`percent`、選用的 `stage`，以及終止時的 `result`、`error`、`code`、`details` 或 `httpStatus` 欄位。批次影格使用 `status`、檔案計數、`errors`，以及終止時的 `result`、`code` 或 `details`。心跳影格讓閒置連線保持存活。
           content:
             text/event-stream:
               schema:
@@ -8918,6 +8918,18 @@ paths:
                       error:
                         type: string
                         description: 出現在終止的 failed 影格上
+                      code:
+                        type: string
+                        description: |
+                          終止失敗影格上的機器可讀原因，例如處理引擎（ffmpeg、qpdf 或 LibreOffice）遺失或崩潰時為 ENGINE_UNAVAILABLE。與同步 HTTP 錯誤回應攜帶的代碼一致。
+                      details:
+                        type: string
+                        description: |
+                          與 code 一起回傳的維運提示，例如遺失的二進位檔路徑。沒有提示時不會出現。
+                      httpStatus:
+                        type: integer
+                        description: |
+                          作業以非同步方式回應時，被拒絕輸入的 HTTP 狀態（例如 413 或 422）。其他情況下不會出現。
                       result:
                         type: object
                         additionalProperties: true
@@ -8955,6 +8967,19 @@ paths:
                         minimum: 0
                       currentFile:
                         type: string
+                      code:
+                        type: string
+                        description: |
+                          僅出現在終止失敗影格上。導致整個批次失敗的共同故障，例如處理引擎遺失或崩潰時為 ENGINE_UNAVAILABLE。與同步 HTTP 錯誤回應攜帶的代碼一致；故障沒有單一原因時不會出現。
+                      details:
+                        type: string
+                        description: |
+                          與 code 一起回傳的維運提示，例如遺失的二進位檔路徑。名稱為空的 errors 項目已經讀作 "<message>: <hint>"。
+                      result:
+                        type: object
+                        additionalProperties: true
+                        description: |
+                          僅出現在終止影格上。持久化的批次結果（downloadUrl、fileResults），讓遺失 HTTP 回應的用戶端可以從串流完成結算。
                       errors:
                         type: array
                         items:
@@ -35760,17 +35785,41 @@ x-i18n:
       provenance: machine
       outputHash: 57bafa15184a
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/description:
-      sourceHash: ee280773b35e
+      sourceHash: 209aae009b15
       provenance: machine
-      outputHash: 69682e97ab7d
+      outputHash: b22285ed73ad
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/error/description:
       sourceHash: 715c892c3186
       provenance: machine
       outputHash: 69e0855c6025
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/code/description:
+      sourceHash: 1af2eae793bf
+      provenance: machine
+      outputHash: e7a4ef84ad4f
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/details/description:
+      sourceHash: f4374d40b271
+      provenance: machine
+      outputHash: 109bf309b070
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/httpStatus/description:
+      sourceHash: e83b6df4f497
+      provenance: machine
+      outputHash: 7ccb82774672
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/result/description:
       sourceHash: 760b47f8db11
       provenance: machine
       outputHash: 8add6d4cacc5
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/code/description:
+      sourceHash: f34c9d6a9f7d
+      provenance: machine
+      outputHash: 91a274cd9a08
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/details/description:
+      sourceHash: 13e1c6785407
+      provenance: machine
+      outputHash: 3684008b58b1
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/result/description:
+      sourceHash: 6c140ce30bf2
+      provenance: machine
+      outputHash: 8807b02e87a9
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine

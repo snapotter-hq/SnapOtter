@@ -8919,7 +8919,7 @@ paths:
       responses:
         '200':
           description: |
-            İş ilerlemesinin SSE akışı. Tek dosya çerçeveleri `phase`, `percent`, isteğe bağlı `stage` ve son `result` veya `error` alanlarını kullanır. Toplu çerçeveler `status`, dosya sayaçları ve `errors` alanlarını kullanır. Kalp atışı çerçeveleri boşta kalan bağlantıları canlı tutar.
+            İş ilerleme karelerinin SSE akışı. Tek dosya kareleri `phase`, `percent`, isteğe bağlı `stage` ve terminal `result`, `error`, `code`, `details` veya `httpStatus` alanlarını kullanır. Toplu kareler `status`, dosya sayaçları, `errors` ve terminal `result`, `code` veya `details` kullanır. Kalp atışı kareleri boşta bekleyen bağlantıları canlı tutar.
           content:
             text/event-stream:
               schema:
@@ -8952,6 +8952,18 @@ paths:
                       error:
                         type: string
                         description: Son failed çerçevelerinde bulunur
+                      code:
+                        type: string
+                        description: |
+                          Terminal hata karelerinde makine tarafından okunabilir neden; örneğin bir işleme motoru (ffmpeg, qpdf veya LibreOffice) eksikse ya da çöktüyse ENGINE_UNAVAILABLE. Eşzamanlı bir HTTP hata yanıtının taşıdığı kodla eşleşir.
+                      details:
+                        type: string
+                        description: |
+                          code ile birlikte gelen operatör ipucu, örneğin eksik bir ikili dosya yolu. İpucu yoksa bulunmaz.
+                      httpStatus:
+                        type: integer
+                        description: |
+                          İş eşzamanlı olarak yanıtlandığında reddedilen girdi için HTTP durumu (örneğin 413 veya 422). Aksi halde bulunmaz.
                       result:
                         type: object
                         additionalProperties: true
@@ -8989,6 +9001,19 @@ paths:
                         minimum: 0
                       currentFile:
                         type: string
+                      code:
+                        type: string
+                        description: |
+                          Yalnızca terminal hata kareleri. Tüm toplu işin başarısız olduğu ortak arıza; örneğin bir işleme motoru eksikse ya da çöktüyse ENGINE_UNAVAILABLE. Eşzamanlı bir HTTP hata yanıtının taşıdığı kodla eşleşir; arızanın tek bir nedeni yoksa bulunmaz.
+                      details:
+                        type: string
+                        description: |
+                          code ile birlikte gelen operatör ipucu, örneğin eksik bir ikili dosya yolu. Boş adlı errors girdisi zaten "<message>: <hint>" olarak okunur.
+                      result:
+                        type: object
+                        additionalProperties: true
+                        description: |
+                          Yalnızca terminal kareler. HTTP yanıtını kaybeden bir istemcinin akıştan sonuçlanabilmesi için kalıcı toplu iş sonucu (downloadUrl, fileResults).
                       errors:
                         type: array
                         items:
@@ -35847,17 +35872,41 @@ x-i18n:
       provenance: machine
       outputHash: 715910f05f88
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/description:
-      sourceHash: ee280773b35e
+      sourceHash: 209aae009b15
       provenance: machine
-      outputHash: da950970523b
+      outputHash: bddc36dc6f99
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/error/description:
       sourceHash: 715c892c3186
       provenance: machine
       outputHash: 3d8376033dae
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/code/description:
+      sourceHash: 1af2eae793bf
+      provenance: machine
+      outputHash: c7d644fa14ab
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/details/description:
+      sourceHash: f4374d40b271
+      provenance: machine
+      outputHash: da29df9b6f76
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/httpStatus/description:
+      sourceHash: e83b6df4f497
+      provenance: machine
+      outputHash: 9a08571925cb
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/result/description:
       sourceHash: 760b47f8db11
       provenance: machine
       outputHash: 6f963505a624
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/code/description:
+      sourceHash: f34c9d6a9f7d
+      provenance: machine
+      outputHash: 52b36bf394c4
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/details/description:
+      sourceHash: 13e1c6785407
+      provenance: machine
+      outputHash: f56dee33b410
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/result/description:
+      sourceHash: 6c140ce30bf2
+      provenance: machine
+      outputHash: 9b5922cffccd
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine

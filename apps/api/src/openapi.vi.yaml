@@ -8918,7 +8918,7 @@ paths:
       responses:
         '200':
           description: |
-            Luồng SSE các khung tiến trình của tác vụ. Khung một tệp dùng `phase`, `percent`, `stage` tùy chọn và trường cuối `result` hoặc `error`. Khung theo lô dùng `status`, bộ đếm tệp và `errors`. Khung nhịp giữ kết nối nhàn rỗi không bị đóng.
+            Luồng SSE các khung tiến độ của tác vụ. Khung một tệp dùng `phase`, `percent`, `stage` tùy chọn và các trường kết thúc `result`, `error`, `code`, `details` hoặc `httpStatus`. Khung lô dùng `status`, bộ đếm tệp, `errors` và khi kết thúc `result`, `code` hoặc `details`. Khung nhịp tim giữ kết nối nhàn rỗi luôn sống.
           content:
             text/event-stream:
               schema:
@@ -8951,6 +8951,18 @@ paths:
                       error:
                         type: string
                         description: Có trong khung failed cuối cùng
+                      code:
+                        type: string
+                        description: |
+                          Lý do máy đọc được trên các khung lỗi kết thúc, chẳng hạn ENGINE_UNAVAILABLE khi thiếu hoặc hỏng một công cụ xử lý (ffmpeg, qpdf hoặc LibreOffice). Khớp với mã mà một phản hồi HTTP lỗi đồng bộ mang theo.
+                      details:
+                        type: string
+                        description: |
+                          Gợi ý cho người vận hành đi kèm code, chẳng hạn đường dẫn tệp nhị phân bị thiếu. Không có khi không có gợi ý.
+                      httpStatus:
+                        type: integer
+                        description: |
+                          Trạng thái HTTP cho đầu vào bị từ chối (ví dụ 413 hoặc 422) khi tác vụ được trả lời bất đồng bộ. Không có trong trường hợp khác.
                       result:
                         type: object
                         additionalProperties: true
@@ -8988,6 +9000,19 @@ paths:
                         minimum: 0
                       currentFile:
                         type: string
+                      code:
+                        type: string
+                        description: |
+                          Chỉ các khung lỗi kết thúc. Lỗi chung khiến toàn bộ lô thất bại, chẳng hạn ENGINE_UNAVAILABLE khi thiếu hoặc hỏng một công cụ xử lý. Khớp với mã mà một phản hồi HTTP lỗi đồng bộ mang theo; không có khi lỗi không có một nguyên nhân duy nhất.
+                      details:
+                        type: string
+                        description: |
+                          Gợi ý cho người vận hành đi kèm code, chẳng hạn đường dẫn tệp nhị phân bị thiếu. Mục errors có tên trống đã đọc là "<message>: <hint>".
+                      result:
+                        type: object
+                        additionalProperties: true
+                        description: |
+                          Chỉ các khung kết thúc. Kết quả lô bền vững (downloadUrl, fileResults) để một ứng dụng đã mất phản hồi HTTP có thể kết thúc từ luồng.
                       errors:
                         type: array
                         items:
@@ -35846,17 +35871,41 @@ x-i18n:
       provenance: machine
       outputHash: 9428e0d0a061
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/description:
-      sourceHash: ee280773b35e
+      sourceHash: 209aae009b15
       provenance: machine
-      outputHash: 02d6ee749eea
+      outputHash: ee44e087ff87
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/error/description:
       sourceHash: 715c892c3186
       provenance: machine
       outputHash: 05fa63731a00
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/code/description:
+      sourceHash: 1af2eae793bf
+      provenance: machine
+      outputHash: a71b910bb5a6
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/details/description:
+      sourceHash: f4374d40b271
+      provenance: machine
+      outputHash: 3f3d9b5f9821
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/httpStatus/description:
+      sourceHash: e83b6df4f497
+      provenance: machine
+      outputHash: 52fe0aba9e44
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/result/description:
       sourceHash: 760b47f8db11
       provenance: machine
       outputHash: d33d98fdc5a4
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/code/description:
+      sourceHash: f34c9d6a9f7d
+      provenance: machine
+      outputHash: fe35b0e4d76b
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/details/description:
+      sourceHash: 13e1c6785407
+      provenance: machine
+      outputHash: 5e63961a14e8
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/result/description:
+      sourceHash: 6c140ce30bf2
+      provenance: machine
+      outputHash: aee8e87da4d5
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine

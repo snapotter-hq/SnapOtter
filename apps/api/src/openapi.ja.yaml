@@ -8886,7 +8886,7 @@ paths:
       responses:
         '200':
           description: |
-            ジョブの進捗を示す SSE ストリームのフレーム。単一ファイルのフレームでは `phase`、`percent`、省略可能な `stage`、そして終了時の `result` または `error` フィールドを使用します。バッチのフレームでは `status`、ファイルのカウンター、`errors` を使用します。ハートビートのフレームはアイドル状態の接続を維持します。
+            ジョブ進捗フレームの SSE ストリームです。単一ファイルのフレームは `phase`、`percent`、省略可能な `stage`、および終端の `result`、`error`、`code`、`details`、`httpStatus` フィールドを使います。バッチのフレームは `status`、ファイルカウンター、`errors`、および終端の `result`、`code`、`details` を使います。ハートビートフレームはアイドル接続を維持します。
           content:
             text/event-stream:
               schema:
@@ -8919,6 +8919,18 @@ paths:
                       error:
                         type: string
                         description: 終了時の failed フレームに含まれます
+                      code:
+                        type: string
+                        description: |
+                          終端の失敗フレームに付く機械可読な理由です。処理エンジン（ffmpeg、qpdf、LibreOffice）が見つからないかクラッシュした場合などに ENGINE_UNAVAILABLE になります。同期 HTTP エラー応答が返すコードと同じです。
+                      details:
+                        type: string
+                        description: |
+                          code に付く運用者向けのヒントです。たとえばバイナリのパスが見つからない場合など。ヒントがないときは付きません。
+                      httpStatus:
+                        type: integer
+                        description: |
+                          非同期で応答したジョブで入力が拒否されたときの HTTP ステータス（413 や 422 など）です。それ以外では付きません。
                       result:
                         type: object
                         additionalProperties: true
@@ -8956,6 +8968,19 @@ paths:
                         minimum: 0
                       currentFile:
                         type: string
+                      code:
+                        type: string
+                        description: |
+                          終端の失敗フレームだけに付きます。バッチ全体が失敗した共通の障害です。処理エンジンが見つからないかクラッシュした場合などに ENGINE_UNAVAILABLE になります。同期 HTTP エラー応答が返すコードと同じで、障害に単一の原因がないときは付きません。
+                      details:
+                        type: string
+                        description: |
+                          code に付く運用者向けのヒントです。たとえばバイナリのパスが見つからない場合など。名前が空の errors エントリはすでに "<message>: <hint>" として読まれます。
+                      result:
+                        type: object
+                        additionalProperties: true
+                        description: |
+                          終端のフレームだけに付きます。HTTP 応答を失ったクライアントがストリームから完了できるよう、永続化されたバッチ結果（downloadUrl、fileResults）です。
                       errors:
                         type: array
                         items:
@@ -35779,17 +35804,41 @@ x-i18n:
       provenance: machine
       outputHash: c0de16418e29
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/description:
-      sourceHash: ee280773b35e
+      sourceHash: 209aae009b15
       provenance: machine
-      outputHash: 573db15caec5
+      outputHash: 832aa22d4ed8
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/error/description:
       sourceHash: 715c892c3186
       provenance: machine
       outputHash: e428458178ee
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/code/description:
+      sourceHash: 1af2eae793bf
+      provenance: machine
+      outputHash: 52a7efeab7f3
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/details/description:
+      sourceHash: f4374d40b271
+      provenance: machine
+      outputHash: a2daec4abf0b
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/httpStatus/description:
+      sourceHash: e83b6df4f497
+      provenance: machine
+      outputHash: 1390065b6387
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/result/description:
       sourceHash: 760b47f8db11
       provenance: machine
       outputHash: d561131ea054
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/code/description:
+      sourceHash: f34c9d6a9f7d
+      provenance: machine
+      outputHash: f451f75fbd24
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/details/description:
+      sourceHash: 13e1c6785407
+      provenance: machine
+      outputHash: cbe35c802145
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/result/description:
+      sourceHash: 6c140ce30bf2
+      provenance: machine
+      outputHash: e2b35f1999f3
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
