@@ -139,16 +139,32 @@ const COLLAPSED_LIMIT = 5;
 
 /** Status icon for a file entry in the batch list. */
 function FileStatusIcon({ status }: { status: FileEntry["status"] }) {
+  const { t } = useTranslation();
+  const label = {
+    completed: t.a11y.fileStatusCompleted,
+    failed: t.a11y.fileStatusFailed,
+    processing: t.a11y.fileStatusProcessing,
+    pending: t.a11y.fileStatusWaiting,
+  }[status];
+  let icon: React.ReactNode;
   switch (status) {
     case "completed":
-      return <CheckCircle2 className="h-3 w-3 text-success-ink shrink-0" />;
+      icon = <CheckCircle2 className="h-3 w-3 text-success-ink shrink-0" aria-hidden="true" />;
+      break;
     case "failed":
-      return <XCircle className="h-3 w-3 text-destructive shrink-0" />;
+      icon = <XCircle className="h-3 w-3 text-destructive shrink-0" aria-hidden="true" />;
+      break;
     case "processing":
-      return <Loader2 className="h-3 w-3 text-primary shrink-0 animate-spin" />;
+      icon = <Loader2 className="h-3 w-3 text-primary shrink-0 animate-spin" aria-hidden="true" />;
+      break;
     default:
-      return <Circle className="h-3 w-3 text-muted-foreground/40 shrink-0" />;
+      icon = <Circle className="h-3 w-3 text-muted-foreground/40 shrink-0" aria-hidden="true" />;
   }
+  return (
+    <>
+      <span className="sr-only">{label}</span> {icon}
+    </>
+  );
 }
 
 /** File selection indicator shown in left panel */
@@ -522,12 +538,52 @@ function ToolPageContent({
   const hasPrev = selectedIndex > 0;
   const hasNext = selectedIndex < entries.length - 1;
 
+  // A batch announces only its final tally. Per-file updates would flood the
+  // live region, and navigating between files would repeat settled results.
+  const [batchSummary, setBatchSummary] = useState("");
+  const batchSawProcessingRef = useRef(false);
+
+  useEffect(() => {
+    if (entries.length <= 1) {
+      batchSawProcessingRef.current = false;
+      setBatchSummary("");
+      return;
+    }
+    if (entries.some((entry) => entry.status === "processing")) {
+      if (!batchSawProcessingRef.current) setBatchSummary("");
+      batchSawProcessingRef.current = true;
+      return;
+    }
+    if (!batchSawProcessingRef.current) return;
+    batchSawProcessingRef.current = false;
+    const completed = entries.filter((entry) => entry.status === "completed").length;
+    const failed = entries.filter((entry) => entry.status === "failed").length;
+    if (completed === 0 && failed === 0) return;
+    setBatchSummary(
+      failed > 0
+        ? format(t.a11y.batchRunCompleteWithFailures, {
+            completed,
+            total: entries.length,
+            failed,
+          })
+        : format(t.a11y.batchRunComplete, { completed, total: entries.length }),
+    );
+  }, [entries, t.a11y.batchRunComplete, t.a11y.batchRunCompleteWithFailures]);
+
   const liveMessage = useMemo(() => {
+    if (entries.length > 1) return batchSummary;
     if (!currentEntry) return "";
     if (currentEntry.status === "completed" && processedUrl) return t.a11y.processingComplete;
     if (currentEntry.status === "failed") return t.a11y.processingFailed;
     return "";
-  }, [currentEntry, processedUrl, t.a11y.processingComplete, t.a11y.processingFailed]);
+  }, [
+    batchSummary,
+    currentEntry,
+    entries.length,
+    processedUrl,
+    t.a11y.processingComplete,
+    t.a11y.processingFailed,
+  ]);
 
   const handleImageKeyDown = useCallback(
     (e: React.KeyboardEvent) => {

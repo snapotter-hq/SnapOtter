@@ -391,6 +391,7 @@ function ThemeToggle({ isDark }: { isDark: boolean }) {
           : "text-muted-foreground hover:text-foreground hover:bg-muted",
       )}
       title={t.appLayout.topNav.toggleTheme}
+      aria-label={t.appLayout.topNav.toggleTheme}
     >
       {resolvedTheme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
     </button>
