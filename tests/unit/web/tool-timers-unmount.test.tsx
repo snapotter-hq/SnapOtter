@@ -75,6 +75,7 @@ import { LoginPage } from "@/pages/login-page";
 import { useBase64Store } from "@/stores/base64-store";
 import { useFeaturesStore } from "@/stores/features-store";
 import { useFileStore } from "@/stores/file-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 const ts = en.toolSettings;
 
@@ -155,7 +156,7 @@ beforeEach(() => {
     toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"],
     shouldAdvanceTime: true,
   });
-  vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:otter" }));
+  stubBlobUrls({ createObjectURL: () => "blob:otter" });
   useAuth.mockReturnValue({
     hasPermission: () => true,
     oidcEnabled: false,
