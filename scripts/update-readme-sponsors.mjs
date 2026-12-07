@@ -9,8 +9,8 @@
 //   SPONSORS_TOKEN   classic PAT with read:user for the sponsored account.
 //                    GITHUB_TOKEN cannot read sponsorship data.
 
-import { readFileSync, writeFileSync } from "node:fs";
-import { pathToFileURL } from "node:url";
+import { readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { escapeXml } from "./lib/xml-escape.mjs";
 
 const MARKER = "<!-- sponsors -->";
@@ -141,7 +141,10 @@ async function main() {
   console.log(`README sponsors block rewritten (${sponsors.length} sponsors)`);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (
+  process.argv[1] &&
+  realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))
+) {
   main().catch((err) => {
     console.error(err instanceof Error ? err.message : err);
     process.exit(1);

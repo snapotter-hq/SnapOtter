@@ -1,3 +1,4 @@
+import { realpathSync } from "node:fs";
 import http from "node:http";
 import { createRequire } from "node:module";
 import net from "node:net";
@@ -242,7 +243,8 @@ async function main() {
 }
 
 const isCli =
-  process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
+  process.argv[1] !== undefined &&
+  realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
 if (isCli) {
   main().catch((error) => {
     console.error("[docs-preview] failed to start server:", error);

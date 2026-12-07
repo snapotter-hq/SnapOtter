@@ -24,7 +24,8 @@
  *   node scripts/check-audited-lock-markers.mjs <lock>...
  */
 
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 /** Strip a trailing `#` comment, which may contain a semicolon of its own. */
 function stripComment(line) {
@@ -88,4 +89,8 @@ function main(files) {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main(process.argv.slice(2));
+if (
+  process.argv[1] &&
+  realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))
+)
+  main(process.argv.slice(2));
