@@ -5997,6 +5997,8 @@ export const vi: TranslationKeys = {
     downloadFilesZipSize: "Tải xuống {count} tệp (ZIP, {size})",
     downloadTypeSize: "Tải xuống {type} ({size})",
     copyImage: "Sao chép ảnh",
+    nextSteps: "Tiếp theo",
+    nextStepsHint: "Tiếp tục với tệp này",
   },
   features: {
     notEnabledTitle: "Tính năng chưa được bật",

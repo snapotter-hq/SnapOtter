@@ -6016,6 +6016,8 @@ export const id: TranslationKeys = {
     downloadFilesZipSize: "Unduh {count} file (ZIP, {size})",
     downloadTypeSize: "Unduh {type} ({size})",
     copyImage: "Salin gambar",
+    nextSteps: "Berikutnya",
+    nextStepsHint: "Lanjutkan dengan file yang sama",
   },
   features: {
     notEnabledTitle: "Fitur Tidak Diaktifkan",

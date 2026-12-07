@@ -37,6 +37,8 @@ export const ANALYTICS_EVENTS = {
   PIPELINE_TEMPLATE_SELECTED: "pipeline_template_selected",
   // A tool link in the home page's first-run starter block was clicked (#4909).
   STARTER_JOB_CLICKED: "starter_job_clicked",
+  // A next-tool chip on a finished result was clicked (#5433).
+  TOOL_SUGGESTION_CLICKED: "tool_suggestion_clicked",
   AUTH_LOGIN: "auth_login",
   AUTH_LOGIN_FAILED: "auth_login_failed",
   // Feedback prompt lifecycle (client-side). Fired when any feedback surface is
@@ -213,6 +215,13 @@ export interface PipelineTemplateSelectedProperties {
 
 export interface StarterJobClickedProperties {
   tool_id: string;
+}
+
+export interface ToolSuggestionClickedProperties {
+  /** The tool whose result was on screen. */
+  source_tool_id: string;
+  /** The next tool the person chose. */
+  target_tool_id: string;
 }
 
 export interface FeedbackPromptShownProperties {

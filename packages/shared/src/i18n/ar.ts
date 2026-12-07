@@ -5960,6 +5960,8 @@ export const ar: TranslationKeys = {
     downloadFilesZipSize: "تحميل {count} ملفات (ZIP، {size})",
     downloadTypeSize: "تحميل {type} ({size})",
     copyImage: "نسخ الصورة",
+    nextSteps: "التالي",
+    nextStepsHint: "تابع بالملف نفسه",
   },
   features: {
     notEnabledTitle: "الميزة غير مفعّلة",

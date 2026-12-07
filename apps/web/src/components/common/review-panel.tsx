@@ -1,4 +1,11 @@
-import { ANALYTICS_EVENTS, isSafeMessageError, SafeError } from "@snapotter/shared";
+import {
+  ANALYTICS_EVENTS,
+  getRequiredBundlesForTool,
+  isSafeMessageError,
+  isToolDisabled,
+  SafeError,
+  type Tool,
+} from "@snapotter/shared";
 import {
   AlertCircle,
   ArrowLeft,
@@ -9,7 +16,7 @@ import {
   FolderPlus,
 } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useTimeouts } from "@/hooks/use-timeouts";
 import { captureHandledError } from "@/lib/analytics";
@@ -25,9 +32,18 @@ import { classifyFeedbackError } from "@/lib/feedback";
 import { format } from "@/lib/format";
 import { withAnalytics } from "@/lib/lazy-analytics";
 import { isIgnoredError } from "@/lib/sentry-scrub";
+import {
+  buildHandoffFiles,
+  compatibleSuggestedTools,
+  handoffEntries,
+  outputExtension,
+} from "@/lib/suggested-tool-handoff";
+import { getToolName } from "@/lib/tool-i18n";
 import { cn, copyImageToClipboard } from "@/lib/utils";
+import { useFeaturesStore } from "@/stores/features-store";
 import { useFileStore } from "@/stores/file-store";
 import { type SaveFailure, useSaveToFilesStore } from "@/stores/save-to-files-store";
+import { useSettingsStore } from "@/stores/settings-store";
 import { ToolFeedbackPrompt } from "../feedback/tool-feedback-prompt";
 import { CopyFeedback, type CopyFeedbackStatus, useCopyNonce } from "./copy-feedback";
 
@@ -112,6 +128,76 @@ export function ReviewPanel({
   savedLibraryFileId,
 }: ReviewPanelProps) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const settingsLoaded = useSettingsStore((s) => s.loaded);
+  const disabledTools = useSettingsStore((s) => s.disabledTools) ?? [];
+  const experimentalEnabled = useSettingsStore((s) => s.experimentalEnabled);
+  const featureBundles = useFeaturesStore((s) => s.bundles) ?? [];
+  const processing = useFileStore((s) => s.processing);
+  const [handoffTarget, setHandoffTarget] = useState<string | null>(null);
+
+  const isBatch = (totalCount ?? 1) > 1;
+  const resultExtension = outputExtension(fileType, filename, downloadUrl);
+  const nextTools = useMemo(() => {
+    if (!settingsLoaded) return [];
+    const bundlesById = new Map(featureBundles.map((bundle) => [bundle.id, bundle]));
+    const isVisible = (tool: Tool) => {
+      if (tool.disabled) return false;
+      if (isToolDisabled(tool.id, disabledTools)) return false;
+      if (tool.experimental && !experimentalEnabled) return false;
+      return getRequiredBundlesForTool(tool.id).every(
+        (bundleId) => bundlesById.get(bundleId)?.status === "installed",
+      );
+    };
+    return compatibleSuggestedTools(currentToolId, resultExtension, isVisible);
+  }, [
+    settingsLoaded,
+    featureBundles,
+    disabledTools,
+    experimentalEnabled,
+    currentToolId,
+    resultExtension,
+  ]);
+
+  const handleNextTool = useCallback(
+    async (target: Tool) => {
+      withAnalytics(({ track }) => {
+        track(ANALYTICS_EVENTS.TOOL_SUGGESTION_CLICKED, {
+          source_tool_id: currentToolId,
+          target_tool_id: target.id,
+        });
+      });
+      setHandoffTarget(target.id);
+      try {
+        const store = useFileStore.getState();
+        const sources = handoffEntries(store.entries, {
+          batch: isBatch,
+          selectedIndex: store.selectedIndex,
+          downloadUrl,
+        });
+        const handedOff = await buildHandoffFiles(sources);
+        if (handedOff.length === 0) return;
+        // Same handoff shape as the OCR flow: drop the finished result before
+        // the next page mounts so it never renders the old output as its own.
+        store.undoProcessing();
+        useFileStore.getState().setFiles(handedOff.map((item) => item.file));
+        // A library-saved result keeps its id, so the next run can auto-save
+        // against it instead of treating the input as unknown.
+        if (!isBatch && handedOff.length === 1 && savedLibraryFileId) {
+          const [entry] = useFileStore.getState().entries;
+          if (entry) {
+            useFileStore.getState().updateEntryById(entry.id, {
+              serverFileId: savedLibraryFileId,
+            });
+          }
+        }
+        navigate(target.route, { state: { fromLibrary: true } });
+      } finally {
+        setHandoffTarget(null);
+      }
+    },
+    [currentToolId, downloadUrl, isBatch, navigate, savedLibraryFileId],
+  );
 
   const isDataOutput = DATA_OUTPUT_TOOLS.has(currentToolId);
   const isMultiOutput = MULTI_OUTPUT_TOOLS.has(currentToolId);
@@ -423,6 +509,31 @@ export function ReviewPanel({
                     }[saveFailure]
                   : t.toolPage.saveToFiles}
           </button>
+        </div>
+      )}
+
+      {/* Next tools -- continue with the result the panel is showing */}
+      {!processing && nextTools.length > 0 && (
+        <div className="space-y-2" data-testid="next-tools">
+          <div className="space-y-0.5">
+            <p className="text-sm font-medium text-foreground">{t.reviewPanel.nextSteps}</p>
+            <p className="text-xs text-muted-foreground">{t.reviewPanel.nextStepsHint}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {nextTools.map((tool) => (
+              <button
+                key={tool.id}
+                type="button"
+                data-testid={`next-tool-${tool.id}`}
+                disabled={handoffTarget != null}
+                aria-busy={handoffTarget === tool.id}
+                onClick={() => void handleNextTool(tool)}
+                className="rounded-full border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted disabled:opacity-60"
+              >
+                {getToolName(t, tool.id, tool.name)}
+              </button>
+            ))}
+          </div>
         </div>
       )}
 

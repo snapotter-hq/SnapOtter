@@ -6023,6 +6023,8 @@ export const uk: TranslationKeys = {
     downloadFilesZipSize: "Завантажити {count} файлів (ZIP, {size})",
     downloadTypeSize: "Завантажити {type} ({size})",
     copyImage: "Копіювати зображення",
+    nextSteps: "Далі",
+    nextStepsHint: "Продовжити з тим самим файлом",
   },
   features: {
     notEnabledTitle: "Функція не активована",

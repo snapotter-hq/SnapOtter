@@ -6026,6 +6026,8 @@ export const ru: TranslationKeys = {
     downloadFilesZipSize: "Скачать {count} файлов (ZIP, {size})",
     downloadTypeSize: "Скачать {type} ({size})",
     copyImage: "Копировать изображение",
+    nextSteps: "Далее",
+    nextStepsHint: "Продолжить с тем же файлом",
   },
   features: {
     notEnabledTitle: "Функция не активирована",

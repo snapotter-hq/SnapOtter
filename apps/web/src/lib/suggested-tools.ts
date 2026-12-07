@@ -20,6 +20,19 @@ const TOOL_SUGGESTIONS: Record<string, string[]> = {
   border: ["compress", "convert", "resize"],
 };
 
-export function getSuggestedTools(currentToolId: string): string[] {
-  return TOOL_SUGGESTIONS[currentToolId] || ["resize", "compress", "convert"];
+const DEFAULT_SUGGESTIONS = ["resize", "compress", "convert"];
+
+/**
+ * The curated next tools for a result. `fallback` keeps the historical
+ * default for callers that can show a generic row; the review panel passes
+ * false because resize and compress are wrong follow-ups for audio, video,
+ * and PDF results.
+ */
+export function getSuggestedTools(
+  currentToolId: string,
+  { fallback = true }: { fallback?: boolean } = {},
+): string[] {
+  const suggestions = TOOL_SUGGESTIONS[currentToolId];
+  if (suggestions) return suggestions;
+  return fallback ? DEFAULT_SUGGESTIONS : [];
 }

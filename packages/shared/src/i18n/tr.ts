@@ -6024,6 +6024,8 @@ export const tr: TranslationKeys = {
     downloadFilesZipSize: "{count} dosya indir (ZIP, {size})",
     downloadTypeSize: "{type} indir ({size})",
     copyImage: "Resmi kopyala",
+    nextSteps: "Sonraki",
+    nextStepsHint: "Aynı dosyayla devam et",
   },
   features: {
     notEnabledTitle: "Özellik Etkin Değil",

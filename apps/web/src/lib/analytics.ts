@@ -24,6 +24,7 @@ import {
   type ToolOpenedProperties,
   type ToolRunDegradedProperties,
   type ToolStartedProperties,
+  type ToolSuggestionClickedProperties,
 } from "@snapotter/shared";
 import { appUrl } from "./app-url";
 import { discardEarlyErrors, flushEarlyErrors } from "./early-errors";
@@ -110,6 +111,10 @@ const ALLOWED: Record<string, ReadonlySet<string>> = {
   pipeline_saved: allowedKeys<PipelineSavedProperties>({ step_count: 1 }),
   pipeline_template_selected: allowedKeys<PipelineTemplateSelectedProperties>({ template_id: 1 }),
   starter_job_clicked: allowedKeys<StarterJobClickedProperties>({ tool_id: 1 }),
+  tool_suggestion_clicked: allowedKeys<ToolSuggestionClickedProperties>({
+    source_tool_id: 1,
+    target_tool_id: 1,
+  }),
   feedback_prompt_shown: allowedKeys<FeedbackPromptShownProperties>({
     source: 1,
     survey_id: 1,
