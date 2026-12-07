@@ -2,6 +2,7 @@ import { Minus, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { ToolSubmitButton } from "@/components/common/tool-submit-button";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -243,6 +244,10 @@ export function CompressSettings() {
   const canProcess =
     settings.mode === "quality" ||
     (settings.mode === "targetSize" && Number(settings.targetSizeKb) > 0);
+  const disabledReason =
+    hasFile && settings.mode === "targetSize" && !(Number(settings.targetSizeKb) > 0)
+      ? t.toolSubmit.enterTargetSize
+      : undefined;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -288,16 +293,16 @@ export function CompressSettings() {
           elapsed={progress.elapsed}
         />
       ) : (
-        <button
-          type="submit"
-          data-testid="compress-submit"
+        <ToolSubmitButton
           disabled={!hasFile || !canProcess || processing}
-          className="w-full py-2.5 rounded-lg bg-primary text-primary-foreground font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          disabledReason={disabledReason}
+          processing={processing}
+          testId="compress-submit"
         >
           {files.length > 1
             ? format(t.toolSettings.compress.submitBatch, { count: files.length })
             : t.toolSettings.compress.submit}
-        </button>
+        </ToolSubmitButton>
       )}
 
       {/* Download */}

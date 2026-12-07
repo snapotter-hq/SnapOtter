@@ -50,6 +50,17 @@ export const zhTW: TranslationKeys = {
     pageNotFound: "找不到頁面",
     pageNotFoundDescription: "您要找的頁面不存在或已被移動。",
   },
+  toolSubmit: {
+    enterWidthOrHeight: "請輸入寬度或高度",
+    enterPercentage: "請輸入縮放百分比",
+    percentageTooLarge: "縮放百分比超過上限",
+    enterTargetSize: "請輸入目標大小",
+    enterCropSize: "請輸入裁剪寬度和高度",
+    enterPageRange: "請輸入頁碼範圍",
+    invalidDimensions: "請輸入允許範圍內的寬度或高度",
+    areaTooLarge: "寬度和高度覆蓋的像素過多",
+    enterContentAwareSize: "請輸入寬度或高度，或啟用正方形縮放",
+  },
   feedback: {
     navLabel: "分享意見回饋",
     navButtonLabel: "意見回饋",

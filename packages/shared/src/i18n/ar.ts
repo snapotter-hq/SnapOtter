@@ -50,6 +50,17 @@ export const ar: TranslationKeys = {
     pageNotFound: "الصفحة غير موجودة",
     pageNotFoundDescription: "الصفحة التي تبحث عنها غير موجودة أو تم نقلها.",
   },
+  toolSubmit: {
+    enterWidthOrHeight: "أدخل العرض أو الارتفاع",
+    enterPercentage: "أدخل نسبة التحجيم",
+    percentageTooLarge: "نسبة التحجيم تتجاوز الحد الأقصى",
+    enterTargetSize: "أدخل الحجم المطلوب",
+    enterCropSize: "أدخل عرض وارتفاع الاقتصاص",
+    enterPageRange: "أدخل نطاق الصفحات",
+    invalidDimensions: "أدخل العرض أو الارتفاع ضمن النطاق المسموح",
+    areaTooLarge: "العرض والارتفاع يغطيان عددًا كبيرًا جدًا من البكسلات",
+    enterContentAwareSize: "أدخل العرض أو الارتفاع، أو فعّل تغيير الحجم المربع",
+  },
   feedback: {
     navLabel: "مشاركة الملاحظات",
     navButtonLabel: "ملاحظات",

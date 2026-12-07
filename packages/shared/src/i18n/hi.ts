@@ -50,6 +50,17 @@ export const hi: TranslationKeys = {
     pageNotFound: "पेज नहीं मिला",
     pageNotFoundDescription: "आप जो पेज ढूँढ रहे हैं वह मौजूद नहीं है या स्थानांतरित कर दिया गया है।",
   },
+  toolSubmit: {
+    enterWidthOrHeight: "चौड़ाई या ऊँचाई दर्ज करें",
+    enterPercentage: "स्केल प्रतिशत दर्ज करें",
+    percentageTooLarge: "स्केल प्रतिशत अधिकतम से अधिक है",
+    enterTargetSize: "लक्ष्य आकार दर्ज करें",
+    enterCropSize: "क्रॉप की चौड़ाई और ऊँचाई दर्ज करें",
+    enterPageRange: "पेज रेंज दर्ज करें",
+    invalidDimensions: "स्वीकार्य सीमा के भीतर चौड़ाई या ऊँचाई दर्ज करें।",
+    areaTooLarge: "चौड़ाई और ऊँचाई बहुत अधिक पिक्सेल घेरती हैं",
+    enterContentAwareSize: "चौड़ाई या ऊँचाई दर्ज करें, या वर्ग आकार बदलना चालू करें।",
+  },
   feedback: {
     navLabel: "प्रतिक्रिया साझा करें",
     navButtonLabel: "प्रतिक्रिया",

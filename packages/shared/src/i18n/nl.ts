@@ -51,6 +51,17 @@ export const nl: TranslationKeys = {
     pageNotFound: "Pagina niet gevonden",
     pageNotFoundDescription: "De pagina die je zoekt bestaat niet of is verplaatst.",
   },
+  toolSubmit: {
+    enterWidthOrHeight: "Voer een breedte of hoogte in",
+    enterPercentage: "Voer een schaalpercentage in",
+    percentageTooLarge: "Het schaalpercentage is hoger dan het maximum",
+    enterTargetSize: "Voer een doelgrootte in",
+    enterCropSize: "Voer een uitsnijbreedte en -hoogte in",
+    enterPageRange: "Voer een paginabereik in",
+    invalidDimensions: "Voer een breedte of hoogte binnen het toegestane bereik in",
+    areaTooLarge: "De breedte en hoogte beslaan te veel pixels",
+    enterContentAwareSize: "Voer een breedte of hoogte in, of schakel vierkant schalen in",
+  },
   feedback: {
     navLabel: "Feedback geven",
     navButtonLabel: "Feedback",

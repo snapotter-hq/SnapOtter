@@ -51,6 +51,17 @@ export const es: TranslationKeys = {
     pageNotFound: "Página no encontrada",
     pageNotFoundDescription: "La página que buscas no existe o ha sido movida.",
   },
+  toolSubmit: {
+    enterWidthOrHeight: "Introduce un ancho o una altura",
+    enterPercentage: "Introduce un porcentaje de escala",
+    percentageTooLarge: "El porcentaje de escala supera el máximo",
+    enterTargetSize: "Introduce un tamaño objetivo",
+    enterCropSize: "Introduce un ancho y una altura de recorte",
+    enterPageRange: "Introduce un rango de páginas",
+    invalidDimensions: "Introduce un ancho o una altura dentro del rango permitido",
+    areaTooLarge: "El ancho y la altura cubren demasiados píxeles",
+    enterContentAwareSize: "Introduce un ancho o una altura, o activa el redimensionado cuadrado",
+  },
   feedback: {
     navLabel: "Compartir comentarios",
     navButtonLabel: "Comentarios",

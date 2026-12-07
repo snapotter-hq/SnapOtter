@@ -50,6 +50,18 @@ export const tr: TranslationKeys = {
     pageNotFound: "Sayfa bulunamadı",
     pageNotFoundDescription: "Aradığınız sayfa mevcut değil veya taşınmış.",
   },
+  toolSubmit: {
+    enterWidthOrHeight: "Bir genişlik veya yükseklik girin",
+    enterPercentage: "Bir ölçekleme yüzdesi girin",
+    percentageTooLarge: "Ölçekleme yüzdesi üst sınırı aşıyor",
+    enterTargetSize: "Bir hedef boyut girin",
+    enterCropSize: "Kırpma genişliği ve yüksekliği girin",
+    enterPageRange: "Bir sayfa aralığı girin",
+    invalidDimensions: "İzin verilen aralıkta bir genişlik veya yükseklik girin",
+    areaTooLarge: "Genişlik ve yükseklik çok fazla piksel kaplıyor",
+    enterContentAwareSize:
+      "Bir genişlik veya yükseklik girin ya da kare yeniden boyutlandırmayı açın",
+  },
   feedback: {
     navLabel: "Geri bildirim paylaş",
     navButtonLabel: "Geri bildirim",

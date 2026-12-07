@@ -48,6 +48,17 @@ export const en = {
     pageNotFound: "Page not found",
     pageNotFoundDescription: "The page you are looking for does not exist or has been moved.",
   },
+  toolSubmit: {
+    enterWidthOrHeight: "Enter a width or height",
+    enterPercentage: "Enter a scale percentage",
+    percentageTooLarge: "The scale percentage is above the maximum",
+    enterTargetSize: "Enter a target size",
+    enterCropSize: "Enter a crop width and height",
+    enterPageRange: "Enter a page range",
+    invalidDimensions: "Enter a width or height within the allowed range",
+    areaTooLarge: "The width and height cover too many pixels",
+    enterContentAwareSize: "Enter a width or height, or enable square resize",
+  },
   feedback: {
     navLabel: "Share feedback",
     navButtonLabel: "Feedback",

@@ -50,6 +50,18 @@ export const it: TranslationKeys = {
     pageNotFound: "Pagina non trovata",
     pageNotFoundDescription: "La pagina che stai cercando non esiste o è stata spostata.",
   },
+  toolSubmit: {
+    enterWidthOrHeight: "Inserisci una larghezza o un'altezza",
+    enterPercentage: "Inserisci una percentuale di ridimensionamento",
+    percentageTooLarge: "La percentuale di ridimensionamento supera il massimo",
+    enterTargetSize: "Inserisci una dimensione target",
+    enterCropSize: "Inserisci larghezza e altezza del ritaglio",
+    enterPageRange: "Inserisci un intervallo di pagine",
+    invalidDimensions: "Inserisci una larghezza o un'altezza entro l'intervallo consentito",
+    areaTooLarge: "La larghezza e l'altezza coprono troppi pixel",
+    enterContentAwareSize:
+      "Inserisci una larghezza o un'altezza, oppure attiva il ridimensionamento quadrato",
+  },
   feedback: {
     navLabel: "Condividi feedback",
     navButtonLabel: "Feedback",

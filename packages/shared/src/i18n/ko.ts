@@ -50,6 +50,17 @@ export const ko: TranslationKeys = {
     pageNotFound: "페이지를 찾을 수 없음",
     pageNotFoundDescription: "요청하신 페이지가 존재하지 않거나 이동되었습니다.",
   },
+  toolSubmit: {
+    enterWidthOrHeight: "너비 또는 높이를 입력하세요",
+    enterPercentage: "확대 비율을 입력하세요",
+    percentageTooLarge: "확대 비율이 최대값을 초과했습니다",
+    enterTargetSize: "목표 크기를 입력하세요",
+    enterCropSize: "자르기 너비와 높이를 입력하세요",
+    enterPageRange: "페이지 범위를 입력하세요",
+    invalidDimensions: "허용 범위 내의 너비 또는 높이를 입력하세요",
+    areaTooLarge: "너비와 높이의 픽셀 수가 너무 많습니다",
+    enterContentAwareSize: "너비 또는 높이를 입력하거나 정사각형 크기 조정을 켜세요",
+  },
   feedback: {
     navLabel: "피드백 공유",
     navButtonLabel: "피드백",

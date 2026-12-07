@@ -8,6 +8,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { HintIcon } from "@/components/common/hint-icon";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { ToolSubmitButton } from "@/components/common/tool-submit-button";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { largestRatioBox, pairedDimension, RESIZE_RATIO_PRESETS } from "@/lib/aspect-ratio";
@@ -639,6 +640,24 @@ export function ResizeSettings() {
         ? Number(settings.percentage) > 0
         : Boolean(settings.width) || Boolean(settings.height));
 
+  // Only name a reason when a file is loaded; before that the dropzone is the
+  // obvious next step and a second instruction is noise.
+  const disabledReason = !hasFile
+    ? undefined
+    : dimensionInvalid
+      ? t.toolSubmit.invalidDimensions
+      : areaInvalid
+        ? t.toolSubmit.areaTooLarge
+        : percentageInvalid
+          ? typeof settings.percentage === "number" && settings.percentage > MAX_RESIZE_PERCENTAGE
+            ? t.toolSubmit.percentageTooLarge
+            : t.toolSubmit.enterPercentage
+          : isContentAware && !settings.square && !settings.width && !settings.height
+            ? t.toolSubmit.enterContentAwareSize
+            : tab !== "scale" && !isContentAware && !settings.width && !settings.height
+              ? t.toolSubmit.enterWidthOrHeight
+              : undefined;
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (canProcess) handleProcess();
@@ -662,16 +681,16 @@ export function ResizeSettings() {
           elapsed={progress.elapsed}
         />
       ) : (
-        <button
-          type="submit"
-          data-testid="resize-submit"
+        <ToolSubmitButton
           disabled={!canProcess}
-          className="w-full py-2.5 rounded-lg bg-primary text-primary-foreground font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          disabledReason={disabledReason}
+          processing={processing}
+          testId="resize-submit"
         >
           {files.length > 1
             ? format(t.toolSettings.resize.submitBatch, { count: files.length })
             : t.toolSettings.resize.submit}
-        </button>
+        </ToolSubmitButton>
       )}
 
       {/* Download */}
