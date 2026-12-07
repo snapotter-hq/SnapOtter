@@ -54,6 +54,27 @@ describe("pickResultNotes: partly unreadable PDF pages", () => {
   });
 });
 
+// #5699: a tool's non-fatal notices ride the same notes, one entry per line.
+describe("pickResultNotes: tool warnings", () => {
+  it("keeps non-empty warning strings in order", () => {
+    const warnings = [
+      "2 resources not fetched (remote access is disabled): https://cdn/a.png, https://cdn/b.css",
+      "1 resource not fetched (remote access is disabled): file:///x.png",
+    ];
+    expect(pickResultNotes({ jobId: "x", warnings })).toEqual({ warnings });
+  });
+
+  it("drops malformed entries and an empty list", () => {
+    expect(pickResultNotes({ warnings: "nope" })).toBeNull();
+    expect(pickResultNotes({ warnings: [] })).toBeNull();
+    expect(pickResultNotes({ warnings: ["kept", 2, "", "   "] })).toEqual({ warnings: ["kept"] });
+  });
+
+  it("doesn't put a resize badge on them", () => {
+    expect(hasResultWarning({ warnings: ["something was skipped"] })).toBe(false);
+  });
+});
+
 // #1292: the notes a result carries beyond the file itself.
 describe("pickResultNotes", () => {
   it("keeps resizedTo, targetKb and targetMet and nothing else", () => {

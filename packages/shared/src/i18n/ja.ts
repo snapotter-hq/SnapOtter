@@ -5982,6 +5982,7 @@ export const ja: TranslationKeys = {
     copyImage: "画像をコピー",
     nextSteps: "次へ",
     nextStepsHint: "同じファイルで続ける",
+    warningsTitle: "警告ありで完了",
   },
   features: {
     notEnabledDescription:

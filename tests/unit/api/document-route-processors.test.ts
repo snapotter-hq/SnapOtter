@@ -46,7 +46,7 @@ vi.mock("@snapotter/doc-engine", () => ({
   gsCompressPdfTuned: vi.fn(),
   gsGrayscalePdf: vi.fn(),
   gsPdfaConvert: vi.fn(),
-  htmlToPdfPy: vi.fn(),
+  htmlToPdfPy: vi.fn(async () => ({ warnings: [] as string[] })),
   pdfcpuBooklet: vi.fn(),
   pdfcpuCrop: vi.fn(),
   pdfcpuNup: vi.fn(),
@@ -452,6 +452,65 @@ describe("document route processors", () => {
         scratchPath: join(scratchDir, "My Book.pdf"),
         filename: "My Book.pdf",
         contentType: "application/pdf",
+      });
+    });
+  });
+
+  it("passes refused-resource warnings from htmlToPdfPy onto the HTML-to-PDF result (#5699)", async () => {
+    registerHtmlToPdf(createMockApp());
+    const config = getToolConfig("html-to-pdf");
+    const warnings = [
+      "2 resources not fetched (remote access is disabled): https://cdn/a.png, https://cdn/b.css",
+    ];
+    vi.mocked(htmlToPdfPy).mockResolvedValueOnce({ warnings });
+
+    await withScratch(async (scratchDir) => {
+      const ctx = createCtx(scratchDir, "page.html");
+      const result = await config?.processV2?.(ctx);
+
+      expect(result).toEqual({
+        scratchPath: join(scratchDir, "page.pdf"),
+        filename: "page.pdf",
+        contentType: "application/pdf",
+        warnings,
+      });
+    });
+  });
+
+  it("passes refused-resource warnings through the Markdown-to-PDF result (#5699)", async () => {
+    registerMarkdownToPdf(createMockApp());
+    const config = getToolConfig("markdown-to-pdf");
+    const warnings = ["1 resource not fetched (remote access is disabled): https://cdn/cover.png"];
+    vi.mocked(htmlToPdfPy).mockResolvedValueOnce({ warnings });
+
+    await withScratch(async (scratchDir) => {
+      const ctx = createCtx(scratchDir, "notes.md");
+      const result = await config?.processV2?.(ctx);
+
+      expect(result).toEqual({
+        scratchPath: join(scratchDir, "notes.pdf"),
+        filename: "notes.pdf",
+        contentType: "application/pdf",
+        warnings,
+      });
+    });
+  });
+
+  it("passes refused-resource warnings through the EPUB-to-PDF result (#5699)", async () => {
+    registerEpubConvert(createMockApp());
+    const config = getToolConfig("epub-convert");
+    const warnings = ["1 resource not fetched (remote access is disabled): https://cdn/cover.png"];
+    vi.mocked(htmlToPdfPy).mockResolvedValueOnce({ warnings });
+
+    await withScratch(async (scratchDir) => {
+      const ctx = { ...createCtx(scratchDir, "book.epub"), settings: { format: "pdf" } };
+      const result = await config?.processV2?.(ctx);
+
+      expect(result).toEqual({
+        scratchPath: join(scratchDir, "book.pdf"),
+        filename: "book.pdf",
+        contentType: "application/pdf",
+        warnings,
       });
     });
   });

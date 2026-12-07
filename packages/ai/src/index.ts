@@ -13,12 +13,13 @@ export {
   removeBackgroundAnimated,
   resolveGifBgFormat,
 } from "./background-removal-animated.js";
-export type { DispatcherRecycleReason, DispatcherStatus } from "./bridge.js";
+export type { DispatcherRecycleReason, DispatcherStatus, DocsScriptOutput } from "./bridge.js";
 export {
   buildInstallerEnv,
   buildOfflineInstallerEnv,
   enableLazyAiDispatcher,
   enableLazyDocsDispatcher,
+  extractSidecarWarnings,
   getDispatcherStatus,
   getDocsDispatcher,
   gpuMayBeAvailable,
@@ -27,6 +28,7 @@ export {
   isNvidiaDevicePresent,
   PythonDispatcher,
   runDocsScript,
+  runDocsScriptWithWarnings,
   shutdownDispatcher,
   shutdownDocsDispatcher,
 } from "./bridge.js";

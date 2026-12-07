@@ -5656,6 +5656,7 @@ export const zhTW: TranslationKeys = {
     copyImage: "複製圖片",
     nextSteps: "下一步",
     nextStepsHint: "繼續使用同一個檔案",
+    warningsTitle: "已完成，但有警告",
   },
   features: {
     notEnabledDescription: "此功能未啟用。請讓管理員在設定中啟用。",

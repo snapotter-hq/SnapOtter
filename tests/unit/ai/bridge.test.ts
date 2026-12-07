@@ -4162,6 +4162,61 @@ describe("bridge - per-request fallback edge cases", () => {
     expect(sink.warn.mock.calls.map((call) => call[0])).toEqual(["[python] fallback"]);
   });
 
+  it("keeps one warning entry per forwarded notice and ignores other stderr lines (#5699)", async () => {
+    const { extractSidecarWarnings } = await import("../../../packages/ai/src/bridge.js");
+
+    const stderr = [
+      "[doc_html_pdf] loading",
+      '{"warning": "2 resources not fetched (remote access is disabled): https://cdn/a.png, https://cdn/b.css"}',
+      '{"progress": 50, "stage": "layout"}',
+      '{"warning": "1 resource not fetched (remote access is disabled): file:///x.png"}',
+      "not json",
+      '{"info": "not a warning"}',
+    ].join("\n");
+
+    // The sidecar dedupes and caps its notice before printing it, so the comma
+    // separated URLs stay in one entry.
+    expect(extractSidecarWarnings(stderr)).toEqual([
+      "2 resources not fetched (remote access is disabled): https://cdn/a.png, https://cdn/b.css",
+      "1 resource not fetched (remote access is disabled): file:///x.png",
+    ]);
+  });
+
+  it("returns runDocsScriptWithWarnings stdout and warnings for a completed docs run (#5699)", async () => {
+    const mockDisp = createMockProcess();
+    const mockPerReq = createMockProcess();
+    let callCount = 0;
+
+    vi.mocked(spawn).mockImplementation(() => {
+      callCount++;
+      if (callCount === 1) return mockDisp.process;
+      return mockPerReq.process;
+    });
+
+    const { runDocsScriptWithWarnings, shutdownDocsDispatcher } = await import(
+      "../../../packages/ai/src/bridge.js"
+    );
+    onTestFinished(async () => {
+      await shutdownDocsDispatcher();
+    });
+
+    const warning = "1 resource not fetched (remote access is disabled): https://cdn/cover.png";
+    const promise = runDocsScriptWithWarnings("doc_html_pdf", {
+      path: "/in.html",
+      out: "/out.pdf",
+      mode: "html",
+    });
+
+    mockPerReq.stderr.emit(
+      "data",
+      Buffer.from(`[doc_html_pdf] loading\n${JSON.stringify({ warning })}\n`),
+    );
+    mockPerReq.stdout.emit("data", Buffer.from('{"ok": true}\n'));
+    mockPerReq.emitEvent("close", 0, null);
+
+    await expect(promise).resolves.toEqual({ stdout: '{"ok": true}', warnings: [warning] });
+  });
+
   it("ignores late stderr chunks after abort and suppresses trailing onProgress on timeout while still logging diagnostics (issue #2568)", async () => {
     vi.useFakeTimers();
     onTestFinished(() => {

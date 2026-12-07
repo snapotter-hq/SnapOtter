@@ -2,10 +2,11 @@ import type { ResultNotes } from "@/stores/file-store";
 
 /**
  * The per-file notes a result carries beyond the file itself (#1292): compress's
- * resizedTo, the target-size verdict from compress and compress-pdf, and Image
- * Enhancement's skipped Deep Enhance (#1303). Takes a single run's result or one
- * entry of a batch's fileNotes map; anything else in the object is ignored, and
- * malformed fields are dropped rather than trusted.
+ * resizedTo, the target-size verdict from compress and compress-pdf, Image
+ * Enhancement's skipped Deep Enhance (#1303), and the tool's own non-fatal
+ * warnings (#5699). Takes a single run's result or one entry of a batch's
+ * fileNotes map; anything else in the object is ignored, and malformed fields
+ * are dropped rather than trusted.
  */
 export function pickResultNotes(source: unknown): ResultNotes | null {
   if (!source || typeof source !== "object") return null;
@@ -33,6 +34,10 @@ export function pickResultNotes(source: unknown): ResultNotes | null {
   if (partly && typeof partly.count === "number" && typeof partly.total === "number") {
     notes.partlyUnreadablePages = { count: partly.count, total: partly.total };
   }
+  const warnings = Array.isArray(raw.warnings)
+    ? raw.warnings.filter((w): w is string => typeof w === "string" && w.trim() !== "")
+    : [];
+  if (warnings.length > 0) notes.warnings = warnings;
   return Object.keys(notes).length > 0 ? notes : null;
 }
 

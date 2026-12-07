@@ -6034,6 +6034,7 @@ export const id: TranslationKeys = {
     copyImage: "Salin gambar",
     nextSteps: "Berikutnya",
     nextStepsHint: "Lanjutkan dengan file yang sama",
+    warningsTitle: "Selesai dengan peringatan",
   },
   features: {
     notEnabledDescription:

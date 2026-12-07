@@ -102,6 +102,13 @@ export interface ToolJobResult {
   previewRef?: string;
   savedFileId?: string;
   autoSaveError?: string;
+  /**
+   * Non-fatal notices the tool wants the person to see beside the result: a
+   * document conversion that refused remote images, say (#5699). Any tool can
+   * return these without failing the job; they reach the result payload and
+   * the client renders one line per entry.
+   */
+  warnings?: string[];
   resultPayload?: Record<string, unknown>;
   audited?: boolean;
 }

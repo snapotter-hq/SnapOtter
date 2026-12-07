@@ -7,9 +7,18 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  * so parseDocsJson's error type is exercised faithfully.
  */
 const runDocsScript = vi.fn<(script: string, args: unknown, opts?: unknown) => Promise<string>>();
+// The docs helpers that need the sidecar's stderr warnings call this wrapper.
+// Delegating to runDocsScript keeps every existing stdout/timeout assertion
+// below meaningful, and a test that cares about warnings overrides it.
+const runDocsScriptWithWarnings = vi.fn(async (script: string, args: unknown, opts?: unknown) => ({
+  stdout: await runDocsScript(script, args, opts),
+  warnings: [] as string[],
+}));
 vi.mock("@snapotter/ai", () => ({
   runDocsScript: (script: string, args: unknown, opts?: unknown) =>
     runDocsScript(script, args, opts),
+  runDocsScriptWithWarnings: (script: string, args: unknown, opts?: unknown) =>
+    runDocsScriptWithWarnings(script, args, opts),
 }));
 
 function firstCall() {
@@ -18,6 +27,7 @@ function firstCall() {
 
 beforeEach(() => {
   runDocsScript.mockReset();
+  runDocsScriptWithWarnings.mockClear();
 });
 
 describe("pdfPageCountPy", () => {
@@ -727,6 +737,31 @@ describe("htmlToPdfPy", () => {
       { path: "/in.html", out: "/out.pdf", mode: "html" },
       { timeoutMs: 120_000, signal: ac.signal },
     ]);
+  });
+
+  it("returns the forwarded warnings alongside a successful conversion (#5699)", async () => {
+    const warning =
+      "2 resources not fetched (remote access is disabled): https://cdn/a.png, https://cdn/b.css";
+    runDocsScriptWithWarnings.mockResolvedValueOnce({
+      stdout: '{"ok": true}',
+      warnings: [warning],
+    });
+
+    const result = await import("../src/python-docs.js").then((m) =>
+      m.htmlToPdfPy("/in.html", "/out.pdf", "html"),
+    );
+
+    expect(result).toEqual({ warnings: [warning] });
+  });
+
+  it("returns an empty warnings list when the sidecar reported none", async () => {
+    runDocsScriptWithWarnings.mockResolvedValueOnce({ stdout: '{"ok": true}', warnings: [] });
+
+    const result = await import("../src/python-docs.js").then((m) =>
+      m.htmlToPdfPy("/in.html", "/out.pdf", "html"),
+    );
+
+    expect(result).toEqual({ warnings: [] });
   });
 });
 

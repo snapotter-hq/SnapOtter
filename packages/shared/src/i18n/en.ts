@@ -5952,6 +5952,7 @@ export const en = {
     copyImage: "Copy image",
     nextSteps: "Next",
     nextStepsHint: "Continue with the same file",
+    warningsTitle: "Finished with warnings",
   },
   features: {
     notEnabledDescription:

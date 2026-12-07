@@ -46,12 +46,15 @@ export function registerEpubConvert(app: FastifyInstance) {
           signal: ctx.signal,
         });
         const outPath = join(ctx.scratchDir, `${base}.pdf`);
-        await htmlToPdfPy(intermediateHtml, outPath, "html", { signal: ctx.signal });
+        const { warnings } = await htmlToPdfPy(intermediateHtml, outPath, "html", {
+          signal: ctx.signal,
+        });
         ctx.report(90, "Done");
         return {
           scratchPath: outPath,
           filename: `${base}.pdf`,
           contentType: CONTENT_TYPES.pdf,
+          ...(warnings.length > 0 ? { warnings } : {}),
         };
       }
 

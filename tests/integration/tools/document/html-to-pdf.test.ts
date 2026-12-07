@@ -57,6 +57,9 @@ describe.skipIf(!hasWeasyprint)("html-to-pdf (requires weasyprint)", () => {
   it("returns 202 (long hint) and the job completes with a PDF", async () => {
     const artifact = await convertToPdf("tiny.html", HTML);
     expect(artifact.buffer.subarray(0, 5).toString()).toBe("%PDF-");
+    // A document with no external references has nothing to warn about, so the
+    // result panel shows no warnings area (#5699).
+    expect(artifact.result.warnings).toBeUndefined();
   }, 90_000);
 
   it("converts a page whose only external reference is a hyperlink", async () => {
@@ -86,6 +89,11 @@ describe.skipIf(!hasWeasyprint)("html-to-pdf (requires weasyprint)", () => {
       expect(artifact.buffer.subarray(0, 5).toString()).toBe("%PDF-");
       expect(remote.requests).toEqual([]);
       expect(remote.connections()).toBe(0);
+      // The refusal reaches the person who ran the conversion, not only the
+      // server log (#5699). One entry names both refused resources.
+      expect(artifact.result.warnings).toHaveLength(1);
+      expect(artifact.result.warnings?.[0]).toContain(`${remote.origin}/tracker.png`);
+      expect(artifact.result.warnings?.[0]).toContain(`${remote.origin}/theme.css`);
     } finally {
       await remote.close();
     }

@@ -6050,6 +6050,7 @@ export const pl: TranslationKeys = {
     copyImage: "Kopiuj obraz",
     nextSteps: "Dalej",
     nextStepsHint: "Kontynuuj z tym samym plikiem",
+    warningsTitle: "Ukończono z ostrzeżeniami",
   },
   features: {
     notEnabledDescription:

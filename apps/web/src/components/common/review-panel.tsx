@@ -8,6 +8,7 @@ import {
 } from "@snapotter/shared";
 import {
   AlertCircle,
+  AlertTriangle,
   ArrowLeft,
   CheckCircle2,
   Copy,
@@ -111,6 +112,8 @@ interface ReviewPanelProps {
   failedCount?: number;
   /** Library id of the auto-saved result (#495); replaces the manual save link. */
   savedLibraryFileId?: string | null;
+  /** Non-fatal notices the tool attached to this result, one per line (#5699). */
+  warnings?: string[] | null;
 }
 
 export function ReviewPanel({
@@ -126,6 +129,7 @@ export function ReviewPanel({
   successCount,
   failedCount,
   savedLibraryFileId,
+  warnings,
 }: ReviewPanelProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -359,6 +363,30 @@ export function ReviewPanel({
               failed: failedCount,
             })}
           </span>
+        </div>
+      )}
+
+      {/* Non-fatal notices from the tool: the result is usable, something
+          was left out. One line per notice, as the tool wrote it (#5699). */}
+      {warnings && warnings.length > 0 && (
+        <div
+          data-testid="result-warnings"
+          className="rounded-lg bg-amber-50 p-2.5 text-xs dark:bg-amber-950/30"
+        >
+          <div className="flex items-center gap-2">
+            <AlertTriangle
+              className="h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-400"
+              aria-hidden="true"
+            />
+            <span className="font-medium text-amber-800 dark:text-amber-300">
+              {t.reviewPanel.warningsTitle}
+            </span>
+          </div>
+          <ul className="mt-1.5 list-disc space-y-1 ps-5 text-amber-800 dark:text-amber-300">
+            {warnings.map((warning, index) => (
+              <li key={`${index}-${warning}`}>{warning}</li>
+            ))}
+          </ul>
         </div>
       )}
 

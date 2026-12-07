@@ -1733,6 +1733,51 @@ describe("worker result payload behavior", () => {
     });
   });
 
+  it("carries a job's non-fatal warnings into the client result payload (#5699)", async () => {
+    const { buildLegacyResultPayload } = await loadWorker();
+    const warnings = [
+      "2 resources not fetched (remote access is disabled): https://cdn/a.png, https://cdn/b.css",
+    ];
+
+    expect(
+      buildLegacyResultPayload(
+        {
+          outputRefs: ["outputs/job-3/doc.pdf"],
+          filename: "doc.pdf",
+          contentType: "application/pdf",
+          originalSize: 100,
+          processedSize: 90,
+          warnings,
+        },
+        "job-3",
+      ),
+    ).toEqual({
+      jobId: "job-3",
+      downloadUrl: "/api/v1/download/job-3/doc.pdf",
+      originalSize: 100,
+      processedSize: 90,
+      warnings,
+    });
+  });
+
+  it("omits an empty warnings list from the client result payload (#5699)", async () => {
+    const { buildLegacyResultPayload } = await loadWorker();
+
+    const payload = buildLegacyResultPayload(
+      {
+        outputRefs: ["outputs/job-4/doc.pdf"],
+        filename: "doc.pdf",
+        contentType: "application/pdf",
+        originalSize: 100,
+        processedSize: 90,
+        warnings: [],
+      },
+      "job-4",
+    );
+
+    expect(payload).not.toHaveProperty("warnings");
+  });
+
   it("runs a route's direct-only process fn ahead of the tool's pipeline config, with the job id (#4337)", async () => {
     const configProcess = vi.fn();
     const directProcess = vi.fn(async () => ({

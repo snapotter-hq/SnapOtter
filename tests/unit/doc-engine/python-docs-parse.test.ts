@@ -4,8 +4,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // Stub the docs dispatcher so we control exactly what stdout the helpers parse.
 const runDocsScript = vi.fn();
+const runDocsScriptWithWarnings = vi.fn(async (...args: unknown[]) => ({
+  stdout: await runDocsScript(...args),
+  warnings: [] as string[],
+}));
 vi.mock("@snapotter/ai", () => ({
   runDocsScript: (...args: unknown[]) => runDocsScript(...args),
+  runDocsScriptWithWarnings: (...args: unknown[]) => runDocsScriptWithWarnings(...args),
 }));
 
 import { isSafeMessageError, isToolInputError, SafeError } from "@snapotter/shared";

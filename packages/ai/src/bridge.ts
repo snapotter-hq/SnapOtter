@@ -1815,11 +1815,35 @@ export function enableLazyDocsDispatcher(): void {
   getDocsDispatcher().enableLazyLifecycle();
 }
 
-export async function runDocsScript(
+/**
+ * Diagnostic notices a docs script forwarded as `{"warning": ...}` lines on
+ * stderr during one request, in arrival order. The sidecar that emits them
+ * already dedupes and caps its notice (#1203), so this keeps one entry per
+ * line and never splits a notice into its URLs. Every other stderr line
+ * (progress, `[python]` diagnostics, tracebacks) is ignored.
+ */
+export function extractSidecarWarnings(stderr: string): string[] {
+  const warnings: string[] = [];
+  for (const line of stderr.split("\n")) {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith("{")) continue;
+    try {
+      const parsed: unknown = JSON.parse(trimmed);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) continue;
+      const warning = (parsed as { warning?: unknown }).warning;
+      if (typeof warning === "string" && warning.trim()) warnings.push(warning);
+    } catch {
+      // Not a standalone JSON object line.
+    }
+  }
+  return warnings;
+}
+
+async function runDocsScriptRaw(
   script: string,
   args: Record<string, unknown>,
   opts?: { timeoutMs?: number; signal?: AbortSignal },
-): Promise<string> {
+): Promise<{ stdout: string; stderr: string }> {
   // Ensure .py extension: the dispatcher protocol strips it for the
   // in-process path, while the per-request fallback needs it for the
   // file path on disk.
@@ -1827,12 +1851,40 @@ export async function runDocsScript(
   const runOpts: PythonRunOptions = {};
   if (opts?.timeoutMs !== undefined) runOpts.timeout = opts.timeoutMs;
   if (opts?.signal !== undefined) runOpts.signal = opts.signal;
-  const result = await getDocsDispatcher().run(
+  return getDocsDispatcher().run(
     scriptFile,
     [JSON.stringify(args)],
     Object.keys(runOpts).length > 0 ? runOpts : undefined,
   );
+}
+
+export async function runDocsScript(
+  script: string,
+  args: Record<string, unknown>,
+  opts?: { timeoutMs?: number; signal?: AbortSignal },
+): Promise<string> {
+  const result = await runDocsScriptRaw(script, args, opts);
   return result.stdout;
+}
+
+/**
+ * What a docs script produced for one run: its JSON stdout line plus any
+ * warnings the sidecar forwarded on stderr. Callers that have somewhere to
+ * show a notice (a job result, a tool route) use this instead of
+ * runDocsScript, which drops stderr.
+ */
+export interface DocsScriptOutput {
+  stdout: string;
+  warnings: string[];
+}
+
+export async function runDocsScriptWithWarnings(
+  script: string,
+  args: Record<string, unknown>,
+  opts?: { timeoutMs?: number; signal?: AbortSignal },
+): Promise<DocsScriptOutput> {
+  const result = await runDocsScriptRaw(script, args, opts);
+  return { stdout: result.stdout, warnings: extractSidecarWarnings(result.stderr) };
 }
 
 export async function shutdownDocsDispatcher(): Promise<void> {

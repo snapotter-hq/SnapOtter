@@ -6029,6 +6029,7 @@ export const sv: TranslationKeys = {
     copyImage: "Kopiera bild",
     nextSteps: "Nästa",
     nextStepsHint: "Fortsätt med samma fil",
+    warningsTitle: "Klart med varningar",
   },
   features: {
     notEnabledDescription:

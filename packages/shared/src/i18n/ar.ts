@@ -5977,6 +5977,7 @@ export const ar: TranslationKeys = {
     copyImage: "نسخ الصورة",
     nextSteps: "التالي",
     nextStepsHint: "تابع بالملف نفسه",
+    warningsTitle: "اكتمل مع تحذيرات",
   },
   features: {
     notEnabledDescription: "هذه الميزة غير مفعّلة. اطلب من المسؤول تفعيلها في الإعدادات.",

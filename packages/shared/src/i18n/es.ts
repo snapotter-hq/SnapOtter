@@ -6044,6 +6044,7 @@ export const es: TranslationKeys = {
     copyImage: "Copiar imagen",
     nextSteps: "Siguiente",
     nextStepsHint: "Continuar con el mismo archivo",
+    warningsTitle: "Completado con advertencias",
   },
   features: {
     notEnabledDescription:
