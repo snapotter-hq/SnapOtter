@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo engine AI với tất cả công cụ ML chạy cục bộ. Xóa nền, upscale, OCR, phát hiện khuôn mặt, phục chế ảnh và nhiều tính năng khác."
-i18n_source_hash: 36a73ff881fa
+i18n_source_hash: 110b61b1560b
 i18n_provenance: machine
-i18n_output_hash: 3b50272ae4d0
+i18n_output_hash: ec19a870a8c4
 i18n_hash_version: 2
 ---
 
@@ -77,7 +77,7 @@ Các công cụ có phụ thuộc chéo giữa nhiều gói:
 | `passport-photo` | `background-removal`, `face-detection` | Xóa nền, rồi dùng mốc điểm khuôn mặt để căn khung cắt theo quy tắc ảnh hộ chiếu và ảnh thẻ. |
 | `enhance-faces` | `upscale-enhance`, `face-detection` | Phát hiện khuôn mặt trước khi chạy tăng cường GFPGAN hoặc CodeFormer trên các vùng khuôn mặt đã chọn. |
 
-Một công cụ chỉ khả dụng khi tất cả các gói yêu cầu của nó được cài đặt, ngoại trừ OCR: tầng `fast` tích hợp của nó vẫn khả dụng mà không cần gói OCR tùy chọn. Các lượt cài đặt một phần là hợp lệ và được xử lý tăng dần: các gói đã cài đặt được sử dụng lại, các gói bị thiếu được hiển thị dưới dạng tải xuống và các lượt cài đặt trong hàng đợi chạy lần lượt để môi trường Python dùng chung không bị sửa đổi đồng thời.
+Một công cụ chỉ khả dụng khi tất cả các gói yêu cầu của nó được cài đặt. Hai gói là tùy chọn thay vì bắt buộc: tầng `fast` tích hợp của OCR vẫn khả dụng mà không cần gói OCR, và `erase-object` chạy trên mô hình LaMa trong `object-eraser-colorize` dù `inpaint-hq` có được cài đặt hay không; gói `inpaint-hq` tùy chọn chỉ nâng cấp nó lên chế độ chất lượng cao dựa trên diffusion. Các lượt cài đặt một phần là hợp lệ và được xử lý tăng dần: các gói đã cài đặt được sử dụng lại, các gói bị thiếu được hiển thị dưới dạng tải xuống và các lượt cài đặt trong hàng đợi chạy lần lượt để môi trường Python dùng chung không bị sửa đổi đồng thời.
 
 ### Tải xuống qua mirror {#downloading-through-a-mirror}
 

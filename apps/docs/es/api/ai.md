@@ -1,8 +1,8 @@
 ---
 description: "Referencia del motor de IA con todas las herramientas de ML locales. Eliminación de fondo, escalado, OCR, detección de rostros, restauración de fotos y más."
-i18n_source_hash: 36a73ff881fa
+i18n_source_hash: 110b61b1560b
 i18n_provenance: machine
-i18n_output_hash: edbc7320daa7
+i18n_output_hash: 020e9541ac27
 i18n_hash_version: 2
 ---
 
@@ -77,7 +77,7 @@ Herramientas con dependencias entre paquetes:
 | `passport-photo` | `background-removal`, `face-detection` | Elimina el fondo y luego usa los puntos de referencia del rostro para encuadrar el recorte según las reglas de fotos de pasaporte y de identificación. |
 | `enhance-faces` | `upscale-enhance`, `face-detection` | Detecta rostros antes de ejecutar la mejora con GFPGAN o CodeFormer en las regiones de rostro seleccionadas. |
 
-Una herramienta está disponible solo cuando todos los paquetes requeridos están instalados, excepto OCR: su nivel `fast` integrado permanece disponible sin el paquete OCR opcional. Las instalaciones parciales son válidas y se manejan de forma incremental: los paquetes instalados se reutilizan, los paquetes faltantes se muestran como descargas y las instalaciones en cola se ejecutan una a la vez para que el entorno Python compartido no se modifique al mismo tiempo.
+Una herramienta está disponible solo cuando todos los paquetes requeridos están instalados. Dos paquetes son opcionales en lugar de obligatorios: el nivel `fast` integrado de OCR sigue disponible sin el paquete OCR, y `erase-object` se ejecuta con el modelo LaMa de `object-eraser-colorize` tanto si `inpaint-hq` está instalado como si no; el paquete opcional `inpaint-hq` solo lo actualiza al modo de alta calidad basado en difusión. Las instalaciones parciales son válidas y se manejan de forma incremental: los paquetes instalados se reutilizan, los paquetes faltantes se muestran como descargas y las instalaciones en cola se ejecutan una a la vez para que el entorno Python compartido no se modifique al mismo tiempo.
 
 ### Descarga a través de un mirror {#downloading-through-a-mirror}
 

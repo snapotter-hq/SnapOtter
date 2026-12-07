@@ -1,8 +1,8 @@
 ---
 description: "Référence du moteur d'IA avec tous les outils de ML locaux. Suppression d'arrière-plan, agrandissement, OCR, détection de visages, restauration de photos, et plus encore."
-i18n_source_hash: 36a73ff881fa
+i18n_source_hash: 110b61b1560b
 i18n_provenance: machine
-i18n_output_hash: 69dde2577acf
+i18n_output_hash: e9d881227710
 i18n_hash_version: 2
 ---
 
@@ -78,7 +78,7 @@ Outils avec des dépendances multi-groupes :
 | `passport-photo` | `background-removal`, `face-detection` | Supprime l'arrière-plan, puis utilise les points de repère du visage pour cadrer le recadrage selon les règles des photos de passeport et de pièce d'identité. |
 | `enhance-faces` | `upscale-enhance`, `face-detection` | Détecte les visages avant d'exécuter l'amélioration GFPGAN ou CodeFormer sur les régions de visage sélectionnées. |
 
-Un outil n'est disponible que lorsque tous ses bundles requis sont installés, à l'exception de OCR : son niveau `fast` intégré reste disponible sans le pack OCR en option. Les installations partielles sont valides et sont gérées de manière incrémentielle : les bundles installés sont réutilisés, les bundles manquants sont affichés sous forme de téléchargements et les installations en file d'attente s'exécutent une par une afin que l'environnement Python partagé ne soit pas modifié simultanément.
+Un outil n'est disponible que lorsque tous ses bundles requis sont installés. Deux bundles sont facultatifs plutôt que requis : le niveau `fast` intégré d'OCR reste disponible sans le pack OCR, et `erase-object` fonctionne sur le modèle LaMa de `object-eraser-colorize` que `inpaint-hq` soit installé ou non ; le pack `inpaint-hq` facultatif ne fait que le passer au mode haute qualité basé sur la diffusion. Les installations partielles sont valides et sont gérées de manière incrémentielle : les bundles installés sont réutilisés, les bundles manquants sont affichés sous forme de téléchargements et les installations en file d'attente s'exécutent une par une afin que l'environnement Python partagé ne soit pas modifié simultanément.
 
 ### Téléchargement via un miroir {#downloading-through-a-mirror}
 

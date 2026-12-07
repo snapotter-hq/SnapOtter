@@ -1,8 +1,8 @@
 ---
 description: "Tüm yerel ML araçlarını içeren AI motoru referansı. Arka plan kaldırma, büyütme, OCR, yüz algılama, fotoğraf onarımı ve daha fazlası."
-i18n_source_hash: 36a73ff881fa
+i18n_source_hash: 110b61b1560b
 i18n_provenance: machine
-i18n_output_hash: 77e5cb168f40
+i18n_output_hash: de58e3851691
 i18n_hash_version: 2
 ---
 
@@ -77,7 +77,7 @@ Docker imajı, uygulamayı artı ortak çalışma zamanını içerir. Büyük mo
 | `passport-photo` | `background-removal`, `face-detection` | Arka planı kaldırır, ardından kırpmayı pasaport ve kimlik fotoğrafı kurallarına göre çerçevelemek için yüz işaret noktalarını kullanır. |
 | `enhance-faces` | `upscale-enhance`, `face-detection` | Seçilen yüz bölgelerinde GFPGAN veya CodeFormer iyileştirmesini çalıştırmadan önce yüzleri algılar. |
 
-Bir araç yalnızca gerekli tüm paketler yüklendiğinde kullanılabilir, OCR hariç: yerleşik `fast` katmanı, isteğe bağlı OCR paketi olmadan kullanılabilir durumda kalır. Kısmi kurulumlar geçerlidir ve artımlı olarak işlenir: kurulu paketler yeniden kullanılır, eksik paketler indirmeler olarak gösterilir ve sıraya alınmış kurulumlar birer birer çalıştırılır, böylece paylaşılan Python ortamı aynı anda değiştirilmez.
+Bir araç yalnızca gerekli tüm paketler yüklendiğinde kullanılabilir. İki paket zorunlu değil isteğe bağlıdır: OCR'nin yerleşik `fast` katmanı OCR paketi olmadan kullanılabilir durumda kalır ve `erase-object`, `inpaint-hq` yüklü olsun ya da olmasın `object-eraser-colorize` içindeki LaMa modeli üzerinde çalışır; isteğe bağlı `inpaint-hq` paketi onu yalnızca diffusion tabanlı yüksek kalite moduna yükseltir. Kısmi kurulumlar geçerlidir ve artımlı olarak işlenir: kurulu paketler yeniden kullanılır, eksik paketler indirmeler olarak gösterilir ve sıraya alınmış kurulumlar birer birer çalıştırılır, böylece paylaşılan Python ortamı aynı anda değiştirilmez.
 
 ### Ayna üzerinden indirme {#downloading-through-a-mirror}
 

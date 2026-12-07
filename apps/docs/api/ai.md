@@ -73,7 +73,7 @@ Tools with cross-bundle dependencies:
 | `passport-photo` | `background-removal`, `face-detection` | Removes the background, then uses face landmarks to frame the crop to passport and ID photo rules. |
 | `enhance-faces` | `upscale-enhance`, `face-detection` | Detects faces before running GFPGAN or CodeFormer enhancement on the selected face regions. |
 
-A tool is available only when all of its required bundles are installed, except OCR: its built-in `fast` tier remains available without the optional OCR pack. Partial installs are valid and are handled incrementally: installed bundles are reused, missing bundles are shown as downloads, and queued installs run one at a time so the shared Python environment is not modified concurrently.
+A tool is available only when all of its required bundles are installed. Two bundles are optional rather than required: OCR's built-in `fast` tier remains available without the OCR pack, and `erase-object` runs on the LaMa model in `object-eraser-colorize` whether or not `inpaint-hq` is installed; the optional `inpaint-hq` pack only upgrades it to the diffusion-based High Quality mode. Partial installs are valid and are handled incrementally: installed bundles are reused, missing bundles are shown as downloads, and queued installs run one at a time so the shared Python environment is not modified concurrently.
 
 ### Downloading through a mirror {#downloading-through-a-mirror}
 

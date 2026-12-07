@@ -1,8 +1,8 @@
 ---
 description: "Dokumentacja silnika AI ze wszystkimi lokalnymi narzędziami ML. Usuwanie tła, powiększanie, OCR, wykrywanie twarzy, renowacja zdjęć i więcej."
-i18n_source_hash: 36a73ff881fa
+i18n_source_hash: 110b61b1560b
 i18n_provenance: machine
-i18n_output_hash: afbab0944094
+i18n_output_hash: 62dcbf53f7c4
 i18n_hash_version: 2
 ---
 
@@ -77,7 +77,7 @@ Narzędzia z zależnościami międzypakietowymi:
 | `passport-photo` | `background-removal`, `face-detection` | Usuwa tło, a następnie używa punktów charakterystycznych twarzy do wykadrowania zgodnie z zasadami zdjęć paszportowych i dowodowych. |
 | `enhance-faces` | `upscale-enhance`, `face-detection` | Wykrywa twarze przed uruchomieniem ulepszenia GFPGAN lub CodeFormer na wybranych obszarach twarzy. |
 
-Narzędzie jest dostępne tylko wtedy, gdy zainstalowane są wszystkie wymagane pakiety, z wyjątkiem OCR: jego wbudowana warstwa `fast` pozostaje dostępna bez opcjonalnego pakietu OCR. Instalacje częściowe są ważne i obsługiwane przyrostowo: zainstalowane pakiety są ponownie wykorzystywane, brakujące pakiety są wyświetlane jako pliki do pobrania, a instalacje w kolejce są uruchamiane pojedynczo, więc współdzielone środowisko Python nie jest modyfikowane jednocześnie.
+Narzędzie jest dostępne tylko wtedy, gdy zainstalowane są wszystkie wymagane pakiety. Dwa pakiety są opcjonalne, a nie wymagane: wbudowana warstwa `fast` OCR pozostaje dostępna bez pakietu OCR, a `erase-object` działa na modelu LaMa w `object-eraser-colorize` niezależnie od tego, czy `inpaint-hq` jest zainstalowany; opcjonalny pakiet `inpaint-hq` jedynie aktualizuje go do trybu wysokiej jakości opartego na diffusion. Instalacje częściowe są ważne i obsługiwane przyrostowo: zainstalowane pakiety są ponownie wykorzystywane, brakujące pakiety są wyświetlane jako pliki do pobrania, a instalacje w kolejce są uruchamiane pojedynczo, więc współdzielone środowisko Python nie jest modyfikowane jednocześnie.
 
 ### Pobieranie przez serwer lustrzany {#downloading-through-a-mirror}
 
