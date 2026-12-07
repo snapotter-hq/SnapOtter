@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { buildSourceText } from "./i18n/lib/docs-md-text.mjs";
 import { restampLocalizedDocsPage } from "./i18n/lib/docs-restamp.mjs";
 import { hash } from "./i18n/lib/hash.mjs";
@@ -103,5 +103,8 @@ function main() {
   console.log(`Updated ${updated} published documentation version file(s) -> ${version}`);
 }
 
-if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url)
+if (
+  process.argv[1] &&
+  realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))
+)
   main();
