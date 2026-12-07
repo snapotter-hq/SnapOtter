@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 describe("ANALYTICS_EVENTS", () => {
   it("has exactly 29 event keys", () => {
-    expect(Object.keys(ANALYTICS_EVENTS)).toHaveLength(29);
+    expect(Object.keys(ANALYTICS_EVENTS)).toHaveLength(30);
   });
 
   it("contains the expected keys", () => {
@@ -31,6 +31,7 @@ describe("ANALYTICS_EVENTS", () => {
     expect(ANALYTICS_EVENTS).toHaveProperty("PIPELINE_SAVED");
     expect(ANALYTICS_EVENTS).toHaveProperty("PIPELINE_TEMPLATE_SELECTED");
     expect(ANALYTICS_EVENTS).toHaveProperty("STARTER_JOB_CLICKED");
+    expect(ANALYTICS_EVENTS).toHaveProperty("TOOL_SUGGESTION_CLICKED");
     expect(ANALYTICS_EVENTS).toHaveProperty("AUTH_LOGIN");
     expect(ANALYTICS_EVENTS).toHaveProperty("AUTH_LOGIN_FAILED");
     expect(ANALYTICS_EVENTS).toHaveProperty("FEEDBACK_PROMPT_SHOWN");

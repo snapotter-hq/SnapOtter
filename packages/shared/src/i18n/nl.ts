@@ -6040,6 +6040,8 @@ export const nl: TranslationKeys = {
     downloadFilesZipSize: "{count} bestanden downloaden (ZIP, {size})",
     downloadTypeSize: "{type} downloaden ({size})",
     copyImage: "Afbeelding kopiëren",
+    nextSteps: "Volgende",
+    nextStepsHint: "Doorgaan met hetzelfde bestand",
   },
   features: {
     notEnabledTitle: "Functie niet ingeschakeld",

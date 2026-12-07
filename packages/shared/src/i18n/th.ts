@@ -5911,6 +5911,8 @@ export const th: TranslationKeys = {
     downloadFilesZipSize: "ดาวน์โหลด {count} ไฟล์ (ZIP, {size})",
     downloadTypeSize: "ดาวน์โหลด {type} ({size})",
     copyImage: "คัดลอกรูปภาพ",
+    nextSteps: "ถัดไป",
+    nextStepsHint: "ทำต่อกับไฟล์เดิม",
   },
   features: {
     notEnabledTitle: "ฟีเจอร์ยังไม่ได้เปิดใช้",

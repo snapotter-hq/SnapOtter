@@ -6054,6 +6054,8 @@ export const fr: TranslationKeys = {
     downloadFilesZipSize: "Télécharger {count} fichiers (ZIP, {size})",
     downloadTypeSize: "Télécharger {type} ({size})",
     copyImage: "Copier l'image",
+    nextSteps: "Suivant",
+    nextStepsHint: "Continuer avec le même fichier",
   },
   features: {
     notEnabledTitle: "Fonctionnalité non activée",

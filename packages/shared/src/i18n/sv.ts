@@ -6011,6 +6011,8 @@ export const sv: TranslationKeys = {
     downloadFilesZipSize: "Ladda ner {count} filer (ZIP, {size})",
     downloadTypeSize: "Ladda ner {type} ({size})",
     copyImage: "Kopiera bild",
+    nextSteps: "Nästa",
+    nextStepsHint: "Fortsätt med samma fil",
   },
   features: {
     notEnabledTitle: "Funktionen inte aktiverad",
