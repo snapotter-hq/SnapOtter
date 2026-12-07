@@ -6015,6 +6015,7 @@ export const vi: TranslationKeys = {
     copyImage: "Sao chép ảnh",
     nextSteps: "Tiếp theo",
     nextStepsHint: "Tiếp tục với tệp này",
+    warningsTitle: "Hoàn tất với cảnh báo",
   },
   features: {
     notEnabledDescription:

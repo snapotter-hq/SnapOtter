@@ -6041,6 +6041,7 @@ export const tr: TranslationKeys = {
     copyImage: "Resmi kopyala",
     nextSteps: "Sonraki",
     nextStepsHint: "Aynı dosyayla devam et",
+    warningsTitle: "Uyarılarla tamamlandı",
   },
   features: {
     notEnabledDescription:

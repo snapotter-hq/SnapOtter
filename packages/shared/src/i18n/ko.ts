@@ -5940,6 +5940,7 @@ export const ko: TranslationKeys = {
     copyImage: "이미지 복사",
     nextSteps: "다음",
     nextStepsHint: "같은 파일로 계속하기",
+    warningsTitle: "경고와 함께 완료됨",
   },
   features: {
     notEnabledDescription:

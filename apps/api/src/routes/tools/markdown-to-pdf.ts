@@ -22,13 +22,14 @@ export function registerMarkdownToPdf(app: FastifyInstance) {
 
       const outPath = join(ctx.scratchDir, `${base}.pdf`);
       ctx.report(10, "Converting");
-      await htmlToPdfPy(inPath, outPath, "markdown", { signal: ctx.signal });
+      const { warnings } = await htmlToPdfPy(inPath, outPath, "markdown", { signal: ctx.signal });
       ctx.report(90, "Done");
 
       return {
         scratchPath: outPath,
         filename: `${base}.pdf`,
         contentType: "application/pdf",
+        ...(warnings.length > 0 ? { warnings } : {}),
       };
     },
   });

@@ -5654,6 +5654,7 @@ export const zhCN: TranslationKeys = {
     copyImage: "复制图片",
     nextSteps: "下一步",
     nextStepsHint: "继续使用同一文件",
+    warningsTitle: "已完成，但有警告",
   },
   features: {
     notEnabledDescription: "此功能未启用。请让管理员在设置中启用。",

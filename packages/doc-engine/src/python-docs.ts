@@ -1,4 +1,4 @@
-import { runDocsScript } from "@snapotter/ai";
+import { runDocsScript, runDocsScriptWithWarnings } from "@snapotter/ai";
 import {
   type FontFormat,
   isSafeMessageError,
@@ -412,26 +412,31 @@ export async function pdfMetadataStripPy(
   };
 }
 
-/** HTML or Markdown to PDF (WeasyPrint, SSRF-hardened). 2 min default timeout. */
+/**
+ * HTML or Markdown to PDF (WeasyPrint, SSRF-hardened). 2 min default timeout.
+ * Returns any notices the sidecar forwarded about resources it refused to
+ * fetch: the conversion still succeeds, the PDF is just missing them (#1203).
+ */
 export async function htmlToPdfPy(
   inPath: string,
   outPath: string,
   mode: "html" | "markdown",
   opts?: DocsScriptOptions,
-): Promise<void> {
-  const stdout = await runDocsScript(
+): Promise<{ warnings: string[] }> {
+  const result = await runDocsScriptWithWarnings(
     "doc_html_pdf",
     { path: inPath, out: outPath, mode },
     buildDocsRunOpts(opts, 120_000),
   ).catch(withDamageClassification);
-  const parsed = parseDocsJson<{ ok?: boolean; error?: string }>("doc_html_pdf", stdout);
+  const parsed = parseDocsJson<{ ok?: boolean; error?: string }>("doc_html_pdf", result.stdout);
   if ("error" in parsed) {
-    const detail = formatDocsError(parsed.error, stdout);
+    const detail = formatDocsError(parsed.error, result.stdout);
     if (detail.startsWith("remote resources are disabled")) {
       throw new ToolInputError(detail, { code: "REMOTE_RESOURCES_DISABLED" });
     }
     throw new Error(`doc_html_pdf failed: ${detail}`);
   }
+  return { warnings: result.warnings };
 }
 
 /** Stamp signature images onto a PDF (PyMuPDF insert_image), flattened. */

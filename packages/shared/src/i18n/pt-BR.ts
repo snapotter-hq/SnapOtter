@@ -6048,6 +6048,7 @@ export const ptBR: TranslationKeys = {
     copyImage: "Copiar imagem",
     nextSteps: "Próximo",
     nextStepsHint: "Continuar com o mesmo arquivo",
+    warningsTitle: "Concluído com avisos",
   },
   features: {
     notEnabledDescription:

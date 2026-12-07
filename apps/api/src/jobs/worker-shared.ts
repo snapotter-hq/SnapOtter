@@ -41,6 +41,9 @@ export function buildLegacyResultPayload(
   if (jobResult.autoSaveError) {
     payload.autoSaveError = jobResult.autoSaveError;
   }
+  if (jobResult.warnings && jobResult.warnings.length > 0) {
+    payload.warnings = jobResult.warnings;
+  }
   if (jobResult.resultPayload) {
     Object.assign(payload, jobResult.resultPayload);
   }

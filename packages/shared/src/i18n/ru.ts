@@ -6043,6 +6043,7 @@ export const ru: TranslationKeys = {
     copyImage: "Копировать изображение",
     nextSteps: "Далее",
     nextStepsHint: "Продолжить с тем же файлом",
+    warningsTitle: "Завершено с предупреждениями",
   },
   features: {
     notEnabledDescription:

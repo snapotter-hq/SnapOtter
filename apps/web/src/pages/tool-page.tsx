@@ -1788,6 +1788,7 @@ function ToolPageContent({
               successCount={batchSuccess}
               failedCount={batchFailed}
               savedLibraryFileId={lastSavedLibraryFileId}
+              warnings={currentEntry?.resultNotes?.warnings ?? null}
             />
           </div>
         )}

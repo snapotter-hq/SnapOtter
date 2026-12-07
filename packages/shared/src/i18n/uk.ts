@@ -6040,6 +6040,7 @@ export const uk: TranslationKeys = {
     copyImage: "Копіювати зображення",
     nextSteps: "Далі",
     nextStepsHint: "Продовжити з тим самим файлом",
+    warningsTitle: "Завершено з попередженнями",
   },
   features: {
     notEnabledDescription:

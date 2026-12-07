@@ -5928,6 +5928,7 @@ export const th: TranslationKeys = {
     copyImage: "คัดลอกรูปภาพ",
     nextSteps: "ถัดไป",
     nextStepsHint: "ทำต่อกับไฟล์เดิม",
+    warningsTitle: "เสร็จสิ้นพร้อมคำเตือน",
   },
   features: {
     notEnabledDescription: "ฟีเจอร์นี้ยังไม่ได้เปิดใช้ กรุณาขอให้ผู้ดูแลระบบเปิดในการตั้งค่า",

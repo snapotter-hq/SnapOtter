@@ -67,6 +67,15 @@ describe.skipIf(!hasWeasyprint || !hasMarkdownMod)(
       const artifact = await convertToPdf("linked.md", note);
       expect(artifact.buffer.subarray(0, 5).toString()).toBe("%PDF-");
     }, 90_000);
+
+    it("reports a refused remote image in the job result (#5699)", async () => {
+      // The fetcher refuses by scheme before any DNS or connection work, so
+      // this makes no outbound request.
+      const note = Buffer.from("# Cover\n\n![cover](https://cdn.invalid/cover.png)\n");
+      const artifact = await convertToPdf("cover.md", note);
+      expect(artifact.result.warnings).toHaveLength(1);
+      expect(artifact.result.warnings?.[0]).toContain("https://cdn.invalid/cover.png");
+    }, 90_000);
   },
 );
 

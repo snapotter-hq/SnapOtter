@@ -96,6 +96,11 @@ export interface ToolProcessResultV2 {
   scratchPath?: string;
   filename: string;
   contentType: string;
+  /**
+   * Non-fatal notices to show beside the result; carried into the job result
+   * and the client's result payload without failing the job.
+   */
+  warnings?: string[];
   resultPayload?: Record<string, unknown>;
   extraOutputs?: Array<{
     name: string;
@@ -908,6 +913,7 @@ export async function enqueueAndAwaitToolJob(
         processedSize: result.processedSize,
         savedFileId: result.savedFileId,
         autoSaveError: result.autoSaveError,
+        ...(result.warnings && result.warnings.length > 0 ? { warnings: result.warnings } : {}),
         ...result.resultPayload,
       });
     }

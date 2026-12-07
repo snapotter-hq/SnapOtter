@@ -5757,6 +5757,7 @@ export const hi: TranslationKeys = {
     copyImage: "छवि कॉपी करें",
     nextSteps: "अगला",
     nextStepsHint: "उसी फ़ाइल के साथ जारी रखें",
+    warningsTitle: "चेतावनियों के साथ पूरा हुआ",
   },
   features: {
     notEnabledDescription: "यह फीचर सक्रिय नहीं है। अपने एडमिनिस्ट्रेटर से इसे सेटिंग्स में सक्रिय करने को कहें।",

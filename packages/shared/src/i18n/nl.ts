@@ -6058,6 +6058,7 @@ export const nl: TranslationKeys = {
     copyImage: "Afbeelding kopiëren",
     nextSteps: "Volgende",
     nextStepsHint: "Doorgaan met hetzelfde bestand",
+    warningsTitle: "Voltooid met waarschuwingen",
   },
   features: {
     notEnabledDescription:
