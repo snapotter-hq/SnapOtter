@@ -8919,7 +8919,7 @@ paths:
       responses:
         '200':
           description: |
-            Strumień SSE ramek postępu zadania. Ramki dla pojedynczego pliku używają pól `phase`, `percent`, opcjonalnego `stage` oraz końcowych pól `result` lub `error`. Ramki wsadowe używają pól `status`, liczników plików oraz `errors`. Ramki heartbeat utrzymują bezczynne połączenia.
+            Strumień SSE z ramkami postępu zadania. Ramki pojedynczego pliku używają `phase`, `percent`, opcjonalnego `stage` oraz terminalnych pól `result`, `error`, `code`, `details` lub `httpStatus`. Ramki wsadowe używają `status`, liczników plików, `errors` oraz terminalnych `result`, `code` lub `details`. Ramki pulsu utrzymują bezczynne połączenia.
           content:
             text/event-stream:
               schema:
@@ -8952,6 +8952,18 @@ paths:
                       error:
                         type: string
                         description: Obecne w końcowych ramkach failed
+                      code:
+                        type: string
+                        description: |
+                          Czytelny maszynowo powód w terminalnych ramkach błędu, taki jak ENGINE_UNAVAILABLE, gdy brakuje silnika przetwarzania (ffmpeg, qpdf lub LibreOffice) albo uległ awarii. Odpowiada kodowi, który niesie synchroniczna odpowiedź HTTP z błędem.
+                      details:
+                        type: string
+                        description: |
+                          Wskazówka dla operatora powiązana z code, na przykład brakująca ścieżka pliku binarnego. Nieobecna, gdy nie ma wskazówki.
+                      httpStatus:
+                        type: integer
+                        description: |
+                          Status HTTP dla odrzuconych danych wejściowych (na przykład 413 lub 422), gdy zadanie odpowiedziano asynchronicznie. W przeciwnym razie nieobecny.
                       result:
                         type: object
                         additionalProperties: true
@@ -8989,6 +9001,19 @@ paths:
                         minimum: 0
                       currentFile:
                         type: string
+                      code:
+                        type: string
+                        description: |
+                          Tylko terminalne ramki błędu. Wspólna usterka, na której nie powiodło się całe zadanie wsadowe, taka jak ENGINE_UNAVAILABLE, gdy brakuje silnika przetwarzania albo uległ awarii. Odpowiada kodowi, który niesie synchroniczna odpowiedź HTTP z błędem; nieobecna, gdy usterka nie miała jednej przyczyny.
+                      details:
+                        type: string
+                        description: |
+                          Wskazówka dla operatora powiązana z code, na przykład brakująca ścieżka pliku binarnego. Wpis errors z pustą nazwą już brzmi "<message>: <hint>".
+                      result:
+                        type: object
+                        additionalProperties: true
+                        description: |
+                          Tylko ramki terminalne. Trwały wynik wsadu (downloadUrl, fileResults), aby klient, który utracił odpowiedź HTTP, mógł zakończyć ze strumienia.
                       errors:
                         type: array
                         items:
@@ -35848,17 +35873,41 @@ x-i18n:
       provenance: machine
       outputHash: 3a07d0bce1ad
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/description:
-      sourceHash: ee280773b35e
+      sourceHash: 209aae009b15
       provenance: machine
-      outputHash: 96fed6a213e5
+      outputHash: 58fb2563414b
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/error/description:
       sourceHash: 715c892c3186
       provenance: machine
       outputHash: 88315a2a3730
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/code/description:
+      sourceHash: 1af2eae793bf
+      provenance: machine
+      outputHash: df416aee9358
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/details/description:
+      sourceHash: f4374d40b271
+      provenance: machine
+      outputHash: 914688410c12
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/httpStatus/description:
+      sourceHash: e83b6df4f497
+      provenance: machine
+      outputHash: 9500b75a25ee
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/result/description:
       sourceHash: 760b47f8db11
       provenance: machine
       outputHash: 589e23404e76
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/code/description:
+      sourceHash: f34c9d6a9f7d
+      provenance: machine
+      outputHash: 56a6304d8dab
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/details/description:
+      sourceHash: 13e1c6785407
+      provenance: machine
+      outputHash: 65b7699b228e
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/result/description:
+      sourceHash: 6c140ce30bf2
+      provenance: machine
+      outputHash: d962967dac41
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine

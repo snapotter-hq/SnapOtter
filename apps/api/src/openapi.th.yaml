@@ -8885,7 +8885,7 @@ paths:
       responses:
         '200':
           description: |
-            สตรีม SSE ของเฟรมความคืบหน้างาน เฟรมของไฟล์เดียวใช้ `phase`, `percent`, `stage` (ไม่บังคับ) และฟิลด์สุดท้าย `result` หรือ `error` เฟรมแบบ batch ใช้ `status` ตัวนับไฟล์ และ `errors` เฟรม heartbeat ช่วยให้การเชื่อมต่อที่ว่างยังคงทำงานอยู่
+            สตรีม SSE ของเฟรมความคืบหน้างาน เฟรมไฟล์เดียวใช้ `phase`, `percent`, `stage` แบบไม่บังคับ และฟิลด์สุดท้าย `result`, `error`, `code`, `details` หรือ `httpStatus` เฟรมแบตช์ใช้ `status`, ตัวนับไฟล์, `errors` และเฟรมสุดท้าย `result`, `code` หรือ `details` เฟรมฮาร์ตบีตทำให้การเชื่อมต่อที่ไม่ได้ใช้งานยังคงอยู่
           content:
             text/event-stream:
               schema:
@@ -8918,6 +8918,18 @@ paths:
                       error:
                         type: string
                         description: มีในเฟรม failed สุดท้าย
+                      code:
+                        type: string
+                        description: |
+                          เหตุผลที่เครื่องอ่านได้บนเฟรมความล้มเหลวสุดท้าย เช่น ENGINE_UNAVAILABLE เมื่อเอนจินประมวลผล (ffmpeg, qpdf หรือ LibreOffice) หายไปหรือพัง โค้ดนี้ตรงกับที่การตอบกลับ HTTP ข้อผิดพลาดแบบซิงโครนัสส่งมา
+                      details:
+                        type: string
+                        description: |
+                          คำใบ้สำหรับผู้ดูแลที่มาพร้อมกับ code เช่น พาธไบนารีที่หายไป ไม่มีเมื่อไม่มีคำใบ้
+                      httpStatus:
+                        type: integer
+                        description: |
+                          สถานะ HTTP สำหรับอินพุตที่ถูกปฏิเสธ (เช่น 413 หรือ 422) เมื่อตอบงานแบบอะซิงโครนัส ไม่มีในกรณีอื่น
                       result:
                         type: object
                         additionalProperties: true
@@ -8955,6 +8967,19 @@ paths:
                         minimum: 0
                       currentFile:
                         type: string
+                      code:
+                        type: string
+                        description: |
+                          เฉพาะเฟรมความล้มเหลวสุดท้าย ข้อผิดพลาดร่วมที่ทำให้แบตช์ทั้งหมดล้มเหลว เช่น ENGINE_UNAVAILABLE เมื่อเอนจินประมวลผลหายไปหรือพัง โค้ดนี้ตรงกับที่การตอบกลับ HTTP ข้อผิดพลาดแบบซิงโครนัสส่งมา และไม่มีเมื่อความล้มเหลวไม่ได้มีสาเหตุเดียว
+                      details:
+                        type: string
+                        description: |
+                          คำใบ้สำหรับผู้ดูแลที่มาพร้อมกับ code เช่น พาธไบนารีที่หายไป รายการ errors ที่ชื่อว่างอ่านเป็น "<message>: <hint>" อยู่แล้ว
+                      result:
+                        type: object
+                        additionalProperties: true
+                        description: |
+                          เฉพาะเฟรมสุดท้าย ผลลัพธ์แบตช์ที่คงอยู่ (downloadUrl, fileResults) เพื่อให้ไคลเอนต์ที่สูญเสียการตอบกลับ HTTP สามารถสรุปจากสตรีมได้
                       errors:
                         type: array
                         items:
@@ -35777,17 +35802,41 @@ x-i18n:
       provenance: machine
       outputHash: 837c9375f1ab
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/description:
-      sourceHash: ee280773b35e
+      sourceHash: 209aae009b15
       provenance: machine
-      outputHash: 936ea12cdcd4
+      outputHash: c3adbdddbc62
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/error/description:
       sourceHash: 715c892c3186
       provenance: machine
       outputHash: 8db2159fd9aa
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/code/description:
+      sourceHash: 1af2eae793bf
+      provenance: machine
+      outputHash: 380ade704f80
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/details/description:
+      sourceHash: f4374d40b271
+      provenance: machine
+      outputHash: 18402f07fd2a
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/httpStatus/description:
+      sourceHash: e83b6df4f497
+      provenance: machine
+      outputHash: 9c4273fc305e
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/result/description:
       sourceHash: 760b47f8db11
       provenance: machine
       outputHash: 65720bc2bd5a
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/code/description:
+      sourceHash: f34c9d6a9f7d
+      provenance: machine
+      outputHash: 4d3b7a7ffc9c
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/details/description:
+      sourceHash: 13e1c6785407
+      provenance: machine
+      outputHash: ba9f36533643
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/result/description:
+      sourceHash: 6c140ce30bf2
+      provenance: machine
+      outputHash: 709c919e27aa
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine

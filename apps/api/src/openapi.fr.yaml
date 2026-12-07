@@ -8919,7 +8919,7 @@ paths:
       responses:
         '200':
           description: |
-            Flux SSE des trames de progression de la tâche. Les trames d'un fichier unique utilisent `phase`, `percent`, `stage` facultatif, et les champs finaux `result` ou `error`. Les trames de lot utilisent `status`, des compteurs de fichiers et `errors`. Les trames de pulsation maintiennent les connexions inactives ouvertes.
+            Flux SSE de trames de progression d'un job. Les trames mono-fichier utilisent `phase`, `percent`, `stage` facultatif et les champs terminaux `result`, `error`, `code`, `details` ou `httpStatus`. Les trames de lot utilisent `status`, les compteurs de fichiers, `errors` et, en fin de traitement, `result`, `code` ou `details`. Les trames de battement de cœur maintiennent les connexions inactives.
           content:
             text/event-stream:
               schema:
@@ -8952,6 +8952,18 @@ paths:
                       error:
                         type: string
                         description: Présent dans les trames finales failed
+                      code:
+                        type: string
+                        description: |
+                          Motif lisible par machine sur les trames d'échec terminales, comme ENGINE_UNAVAILABLE lorsqu'un moteur de traitement (ffmpeg, qpdf ou LibreOffice) est absent ou a planté. Correspond au code porté par une réponse HTTP d'erreur synchrone.
+                      details:
+                        type: string
+                        description: |
+                          Indication pour l'opérateur associée à code, comme un chemin binaire manquant. Absente lorsqu'il n'y a pas d'indication.
+                      httpStatus:
+                        type: integer
+                        description: |
+                          Statut HTTP pour une entrée rejetée (par exemple 413 ou 422) lorsque le job a été traité de façon asynchrone. Absent sinon.
                       result:
                         type: object
                         additionalProperties: true
@@ -8989,6 +9001,19 @@ paths:
                         minimum: 0
                       currentFile:
                         type: string
+                      code:
+                        type: string
+                        description: |
+                          Trames d'échec terminales uniquement. La panne partagée qui a fait échouer tout le lot, comme ENGINE_UNAVAILABLE lorsqu'un moteur de traitement est absent ou a planté. Correspond au code porté par une réponse HTTP d'erreur synchrone ; absent lorsque la panne n'a pas de cause unique.
+                      details:
+                        type: string
+                        description: |
+                          Indication pour l'opérateur associée à code, comme un chemin binaire manquant. L'entrée errors au nom vide se lit déjà "<message>: <hint>".
+                      result:
+                        type: object
+                        additionalProperties: true
+                        description: |
+                          Trames terminales uniquement. Le résultat de lot durable (downloadUrl, fileResults) pour qu'un client ayant perdu sa réponse HTTP puisse conclure depuis le flux.
                       errors:
                         type: array
                         items:
@@ -35822,17 +35847,41 @@ x-i18n:
       provenance: machine
       outputHash: 0498ef9232eb
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/description:
-      sourceHash: ee280773b35e
+      sourceHash: 209aae009b15
       provenance: machine
-      outputHash: c68368acca2a
+      outputHash: 38e370826ac0
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/error/description:
       sourceHash: 715c892c3186
       provenance: machine
       outputHash: addd68756538
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/code/description:
+      sourceHash: 1af2eae793bf
+      provenance: machine
+      outputHash: 61f53716ac57
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/details/description:
+      sourceHash: f4374d40b271
+      provenance: machine
+      outputHash: c6aee9765e24
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/httpStatus/description:
+      sourceHash: e83b6df4f497
+      provenance: machine
+      outputHash: cefc48d642e6
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/result/description:
       sourceHash: 760b47f8db11
       provenance: machine
       outputHash: b4d54bbf8c4e
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/code/description:
+      sourceHash: f34c9d6a9f7d
+      provenance: machine
+      outputHash: f26baf0a499a
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/details/description:
+      sourceHash: 13e1c6785407
+      provenance: machine
+      outputHash: 7e204a3a0a68
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/result/description:
+      sourceHash: 6c140ce30bf2
+      provenance: machine
+      outputHash: a2e18e8c8fb1
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine

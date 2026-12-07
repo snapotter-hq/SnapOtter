@@ -49,6 +49,8 @@ interface BatchProgressFrame {
   currentFile?: string;
   /** Terminal frames carry the durable batch result (#750). */
   result?: Record<string, unknown>;
+  /** A failed frame's shared reason, such as ENGINE_UNAVAILABLE (#2207). */
+  code?: string;
 }
 
 export interface PipelineProgress {

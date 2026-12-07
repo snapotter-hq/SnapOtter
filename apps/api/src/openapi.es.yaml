@@ -8919,7 +8919,7 @@ paths:
       responses:
         '200':
           description: |
-            Flujo SSE de tramas de progreso del trabajo. Las tramas de un solo archivo usan `phase`, `percent`, `stage` opcional y los campos finales `result` o `error`. Las tramas por lotes usan `status`, contadores de archivos y `errors`. Las tramas de latido mantienen activas las conexiones inactivas.
+            Flujo SSE de frames de progreso del trabajo. Los frames de archivo único usan `phase`, `percent`, `stage` opcional y los campos terminales `result`, `error`, `code`, `details` o `httpStatus`. Los frames de lote usan `status`, contadores de archivos, `errors` y, al terminar, `result`, `code` o `details`. Los frames de latido mantienen vivas las conexiones inactivas.
           content:
             text/event-stream:
               schema:
@@ -8952,6 +8952,18 @@ paths:
                       error:
                         type: string
                         description: Presente en las tramas finales failed
+                      code:
+                        type: string
+                        description: |
+                          Motivo legible por máquina en frames de fallo terminales, como ENGINE_UNAVAILABLE cuando falta un motor de procesamiento (ffmpeg, qpdf o LibreOffice) o se bloquea. Coincide con el código que lleva una respuesta HTTP de error síncrona.
+                      details:
+                        type: string
+                        description: |
+                          Sugerencia para el operador que acompaña a code, como una ruta binaria ausente. No aparece cuando no hay sugerencia.
+                      httpStatus:
+                        type: integer
+                        description: |
+                          Estado HTTP para entradas rechazadas (por ejemplo 413 o 422) cuando el trabajo se respondió de forma asíncrona. No aparece en caso contrario.
                       result:
                         type: object
                         additionalProperties: true
@@ -8989,6 +9001,19 @@ paths:
                         minimum: 0
                       currentFile:
                         type: string
+                      code:
+                        type: string
+                        description: |
+                          Solo frames de fallo terminales. El fallo compartido por el que falló todo el lote, como ENGINE_UNAVAILABLE cuando falta un motor de procesamiento o se bloquea. Coincide con el código que lleva una respuesta HTTP de error síncrona; no aparece cuando el fallo no tuvo una única causa.
+                      details:
+                        type: string
+                        description: |
+                          Sugerencia para el operador que acompaña a code, como una ruta binaria ausente. La entrada de errors con nombre en blanco ya se lee como "<message>: <hint>".
+                      result:
+                        type: object
+                        additionalProperties: true
+                        description: |
+                          Solo frames terminales. El resultado duradero del lote (downloadUrl, fileResults) para que un cliente que perdió su respuesta HTTP pueda cerrar desde el flujo.
                       errors:
                         type: array
                         items:
@@ -35850,17 +35875,41 @@ x-i18n:
       provenance: machine
       outputHash: 107d100b2b3f
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/description:
-      sourceHash: ee280773b35e
+      sourceHash: 209aae009b15
       provenance: machine
-      outputHash: 3775dd4f2cff
+      outputHash: 164c65333f26
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/error/description:
       sourceHash: 715c892c3186
       provenance: machine
       outputHash: f1d52b78048e
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/code/description:
+      sourceHash: 1af2eae793bf
+      provenance: machine
+      outputHash: 1880b76d3196
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/details/description:
+      sourceHash: f4374d40b271
+      provenance: machine
+      outputHash: aceab6760e38
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/httpStatus/description:
+      sourceHash: e83b6df4f497
+      provenance: machine
+      outputHash: 41ef62b5d6a0
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/result/description:
       sourceHash: 760b47f8db11
       provenance: machine
       outputHash: 36f190a60c81
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/code/description:
+      sourceHash: f34c9d6a9f7d
+      provenance: machine
+      outputHash: 1e6e99397148
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/details/description:
+      sourceHash: 13e1c6785407
+      provenance: machine
+      outputHash: a2b6177d6adc
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/result/description:
+      sourceHash: 6c140ce30bf2
+      provenance: machine
+      outputHash: 1ebd68e67858
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine

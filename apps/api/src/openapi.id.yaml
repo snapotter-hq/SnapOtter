@@ -8919,7 +8919,7 @@ paths:
       responses:
         '200':
           description: |
-            Aliran SSE berisi frame progres pekerjaan. Frame satu file menggunakan kolom `phase`, `percent`, `stage` opsional, dan `result` atau `error` terminal. Frame batch menggunakan `status`, penghitung file, dan `errors`. Frame heartbeat menjaga koneksi idle tetap hidup.
+            Aliran SSE frame progres pekerjaan. Frame berkas tunggal memakai `phase`, `percent`, `stage` opsional, dan bidang terminal `result`, `error`, `code`, `details`, atau `httpStatus`. Frame batch memakai `status`, penghitung berkas, `errors`, dan terminal `result`, `code`, atau `details`. Frame detak menjaga koneksi menganggur tetap hidup.
           content:
             text/event-stream:
               schema:
@@ -8952,6 +8952,18 @@ paths:
                       error:
                         type: string
                         description: Ada pada frame failed terminal
+                      code:
+                        type: string
+                        description: |
+                          Alasan yang dapat dibaca mesin pada frame gagal terminal, seperti ENGINE_UNAVAILABLE saat mesin pemrosesan (ffmpeg, qpdf, atau LibreOffice) hilang atau mogok. Cocok dengan kode yang dibawa balasan HTTP galat sinkron.
+                      details:
+                        type: string
+                        description: |
+                          Petunjuk operator yang menyertai code, seperti jalur biner yang hilang. Tidak ada bila tidak ada petunjuk.
+                      httpStatus:
+                        type: integer
+                        description: |
+                          Status HTTP untuk masukan yang ditolak (misalnya 413 atau 422) saat pekerjaan dijawab secara asinkron. Tidak ada jika tidak.
                       result:
                         type: object
                         additionalProperties: true
@@ -8989,6 +9001,19 @@ paths:
                         minimum: 0
                       currentFile:
                         type: string
+                      code:
+                        type: string
+                        description: |
+                          Hanya frame gagal terminal. Kesalahan bersama yang membuat seluruh batch gagal, seperti ENGINE_UNAVAILABLE saat mesin pemrosesan hilang atau mogok. Cocok dengan kode yang dibawa balasan HTTP galat sinkron; tidak ada bila kegagalan tidak punya satu penyebab.
+                      details:
+                        type: string
+                        description: |
+                          Petunjuk operator yang menyertai code, seperti jalur biner yang hilang. Entri errors bernama kosong sudah terbaca sebagai "<message>: <hint>".
+                      result:
+                        type: object
+                        additionalProperties: true
+                        description: |
+                          Hanya frame terminal. Hasil batch yang tahan lama (downloadUrl, fileResults) agar klien yang kehilangan balasan HTTP dapat menyelesaikan dari aliran.
                       errors:
                         type: array
                         items:
@@ -35848,17 +35873,41 @@ x-i18n:
       provenance: machine
       outputHash: a474786a207b
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/description:
-      sourceHash: ee280773b35e
+      sourceHash: 209aae009b15
       provenance: machine
-      outputHash: ea303331d8b7
+      outputHash: ff2469f8675f
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/error/description:
       sourceHash: 715c892c3186
       provenance: machine
       outputHash: e35ebc807777
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/code/description:
+      sourceHash: 1af2eae793bf
+      provenance: machine
+      outputHash: 7ae34fd699f6
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/details/description:
+      sourceHash: f4374d40b271
+      provenance: machine
+      outputHash: 6ef0e24b6ebe
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/httpStatus/description:
+      sourceHash: e83b6df4f497
+      provenance: machine
+      outputHash: 8d8d733de4d2
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/result/description:
       sourceHash: 760b47f8db11
       provenance: machine
       outputHash: 718673e89354
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/code/description:
+      sourceHash: f34c9d6a9f7d
+      provenance: machine
+      outputHash: 62b2ae4e4a34
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/details/description:
+      sourceHash: 13e1c6785407
+      provenance: machine
+      outputHash: c8a737cd2296
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/result/description:
+      sourceHash: 6c140ce30bf2
+      provenance: machine
+      outputHash: 835a5f12a5ba
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine

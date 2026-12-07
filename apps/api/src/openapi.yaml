@@ -8791,8 +8791,9 @@ paths:
         "200":
           description: >
             SSE stream of job progress frames. Single-file frames use `phase`, `percent`,
-            optional `stage`, and terminal `result` or `error` fields. Batch frames use
-            `status`, file counters, and `errors`. Heartbeat frames keep idle connections alive.
+            optional `stage`, and terminal `result`, `error`, `code`, `details`, or
+            `httpStatus` fields. Batch frames use `status`, file counters, `errors`, and
+            terminal `result`, `code`, or `details`. Heartbeat frames keep idle connections alive.
           content:
             text/event-stream:
               schema:
@@ -8818,6 +8819,23 @@ paths:
                       error:
                         type: string
                         description: Present on terminal failed frames
+                      code:
+                        type: string
+                        description: >
+                          Machine-readable reason on terminal failed frames, such as
+                          ENGINE_UNAVAILABLE when a processing engine (ffmpeg, qpdf, or
+                          LibreOffice) is missing or crashed. Matches the code a synchronous
+                          HTTP error reply carries.
+                      details:
+                        type: string
+                        description: >
+                          Operator hint that goes with code, such as a missing binary path.
+                          Absent when there is no hint.
+                      httpStatus:
+                        type: integer
+                        description: >
+                          HTTP status for rejected input (for example 413 or 422) when the
+                          job was answered asynchronously. Absent otherwise.
                       result:
                         type: object
                         additionalProperties: true
@@ -8845,6 +8863,25 @@ paths:
                         minimum: 0
                       currentFile:
                         type: string
+                      code:
+                        type: string
+                        description: >
+                          Terminal failed frames only. The shared fault the whole batch
+                          failed on, such as ENGINE_UNAVAILABLE when a processing engine is
+                          missing or crashed. Matches the code a synchronous HTTP error reply
+                          carries; absent when the failure had no single cause.
+                      details:
+                        type: string
+                        description: >
+                          Operator hint that goes with code, such as a missing binary path.
+                          The blank-name errors entry already reads "<message>: <hint>".
+                      result:
+                        type: object
+                        additionalProperties: true
+                        description: >
+                          Terminal frames only. The durable batch result (downloadUrl,
+                          fileResults) so a client that lost its HTTP response can settle
+                          from the stream.
                       errors:
                         type: array
                         items:

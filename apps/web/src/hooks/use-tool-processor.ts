@@ -2308,9 +2308,13 @@ export function useToolProcessor(toolId: string) {
             // errors entry (packaging failure, expired result).
             const syntheticError = frame.errors?.find((e) => e.filename === "")?.error;
             const allFilesFailed = frame.totalFiles > 0 && frame.failedFiles >= frame.totalFiles;
+            // The HTTP path labels the same fault with the server's code, so a
+            // frame that carries one uses it here too (#2207). The message
+            // stays the human text either way.
             failRun(
               syntheticError ?? (allFilesFailed ? t.errors.allFilesFailed : t.errors.batchFailed),
-              !syntheticError && allFilesFailed ? "all-files-failed" : "server-failed",
+              frame.code ||
+                (!syntheticError && allFilesFailed ? "all-files-failed" : "server-failed"),
               undefined,
               frame.code,
             );

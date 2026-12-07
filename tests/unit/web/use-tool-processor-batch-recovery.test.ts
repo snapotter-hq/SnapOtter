@@ -351,6 +351,69 @@ describe("useToolProcessor batch recovery (#750)", () => {
     unmount();
   });
 
+  it("labels a failed batch frame with its code, matching the HTTP path (#2207)", () => {
+    const { unmount } = startBatchRun();
+
+    act(() => {
+      xhrs[0].upload.onload?.();
+      xhrs[0].onerror?.();
+    });
+
+    act(() => {
+      sendBatchFrame({
+        status: "failed",
+        totalFiles: 2,
+        completedFiles: 2,
+        failedFiles: 2,
+        errors: [],
+        code: "ENGINE_UNAVAILABLE",
+      });
+    });
+
+    // The fault is the same one the HTTP path labels with the code; only the
+    // channel differs, so PostHog sees one reason for it either way.
+    expect(useFileStore.getState().error).toBe("All files failed processing");
+    expect(vi.mocked(track)).toHaveBeenCalledWith("batch_processed", {
+      tool_id: "resize",
+      file_count: 2,
+      status: "failed",
+      reason: "ENGINE_UNAVAILABLE",
+      total_bytes: 32,
+    });
+
+    unmount();
+  });
+
+  it("keeps all-files-failed when a failed batch frame has no code (#2207)", () => {
+    const { unmount } = startBatchRun();
+
+    act(() => {
+      xhrs[0].upload.onload?.();
+      xhrs[0].onerror?.();
+    });
+
+    act(() => {
+      sendBatchFrame({
+        status: "failed",
+        totalFiles: 2,
+        completedFiles: 2,
+        failedFiles: 2,
+        errors: [],
+      });
+    });
+
+    expect(useFileStore.getState().error).toBe("All files failed processing");
+    expect(vi.mocked(track)).toHaveBeenCalledWith("batch_processed", {
+      tool_id: "resize",
+      file_count: 2,
+      status: "failed",
+      reason: "all-files-failed",
+      total_bytes: 32,
+    });
+
+    unmount();
+  });
+
   it("still fails immediately when the socket dies mid-upload", () => {
     const { unmount } = startBatchRun();
 

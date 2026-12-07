@@ -8918,7 +8918,7 @@ paths:
       responses:
         '200':
           description: |
-            जॉब प्रगति फ़्रेम का SSE स्ट्रीम। सिंगल-फ़ाइल फ़्रेम `phase`, `percent`, वैकल्पिक `stage`, और अंतिम `result` या `error` फ़ील्ड उपयोग करते हैं। बैच फ़्रेम `status`, फ़ाइल काउंटर और `errors` उपयोग करते हैं। Heartbeat फ़्रेम निष्क्रिय कनेक्शन चालू रखते हैं।
+            जॉब प्रगति फ़्रेम की SSE स्ट्रीम। सिंगल-फ़ाइल फ़्रेम `phase`, `percent`, वैकल्पिक `stage`, और टर्मिनल `result`, `error`, `code`, `details` या `httpStatus` फ़ील्ड का उपयोग करते हैं। बैच फ़्रेम `status`, फ़ाइल काउंटर, `errors`, और टर्मिनल `result`, `code` या `details` का उपयोग करते हैं। हार्टबीट फ़्रेम निष्क्रिय कनेक्शन जीवित रखते हैं।
           content:
             text/event-stream:
               schema:
@@ -8951,6 +8951,18 @@ paths:
                       error:
                         type: string
                         description: अंतिम failed फ़्रेम पर मौजूद
+                      code:
+                        type: string
+                        description: |
+                          टर्मिनल विफलता फ़्रेम पर मशीन-पठनीय कारण, जैसे ENGINE_UNAVAILABLE जब कोई प्रोसेसिंग इंजन (ffmpeg, qpdf या LibreOffice) अनुपस्थित हो या क्रैश हो जाए। सिंक्रोनस HTTP त्रुटि उत्तर में आने वाले कोड से मेल खाता है।
+                      details:
+                        type: string
+                        description: |
+                          code के साथ आने वाला ऑपरेटर संकेत, जैसे अनुपस्थित बाइनरी पथ। संकेत न होने पर अनुपस्थित रहता है।
+                      httpStatus:
+                        type: integer
+                        description: |
+                          अस्वीकृत इनपुट के लिए HTTP स्थिति (उदाहरण के लिए 413 या 422) जब जॉब का उत्तर अतुल्यकालिक रूप से दिया गया हो। अन्यथा अनुपस्थित।
                       result:
                         type: object
                         additionalProperties: true
@@ -8988,6 +9000,19 @@ paths:
                         minimum: 0
                       currentFile:
                         type: string
+                      code:
+                        type: string
+                        description: |
+                          केवल टर्मिनल विफलता फ़्रेम। वह साझा खराबी जिससे पूरा बैच विफल हुआ, जैसे ENGINE_UNAVAILABLE जब कोई प्रोसेसिंग इंजन अनुपस्थित हो या क्रैश हो जाए। सिंक्रोनस HTTP त्रुटि उत्तर में आने वाले कोड से मेल खाता है; विफलता का एक भी कारण न होने पर अनुपस्थित रहता है।
+                      details:
+                        type: string
+                        description: |
+                          code के साथ आने वाला ऑपरेटर संकेत, जैसे अनुपस्थित बाइनरी पथ। खाली नाम वाली errors प्रविष्टि पहले से "<message>: <hint>" पढ़ी जाती है।
+                      result:
+                        type: object
+                        additionalProperties: true
+                        description: |
+                          केवल टर्मिनल फ़्रेम। स्थायी बैच परिणाम (downloadUrl, fileResults) ताकि HTTP उत्तर खो चुका क्लाइंट स्ट्रीम से पूरा कर सके।
                       errors:
                         type: array
                         items:
@@ -35844,17 +35869,41 @@ x-i18n:
       provenance: machine
       outputHash: 34d106890c32
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/description:
-      sourceHash: ee280773b35e
+      sourceHash: 209aae009b15
       provenance: machine
-      outputHash: 19d094c9b7cb
+      outputHash: 693b4b8d12c7
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/error/description:
       sourceHash: 715c892c3186
       provenance: machine
       outputHash: 5d5554a1ea12
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/code/description:
+      sourceHash: 1af2eae793bf
+      provenance: machine
+      outputHash: ab0c1b41ffdd
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/details/description:
+      sourceHash: f4374d40b271
+      provenance: machine
+      outputHash: 242fec4fc829
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/httpStatus/description:
+      sourceHash: e83b6df4f497
+      provenance: machine
+      outputHash: a6c09bb8ee3f
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/0/properties/result/description:
       sourceHash: 760b47f8db11
       provenance: machine
       outputHash: 75188b5bd55d
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/code/description:
+      sourceHash: f34c9d6a9f7d
+      provenance: machine
+      outputHash: 86233f96b823
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/details/description:
+      sourceHash: 13e1c6785407
+      provenance: machine
+      outputHash: 16a7a35fccc4
+    ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/result/description:
+      sourceHash: 6c140ce30bf2
+      provenance: machine
+      outputHash: 97f9dce30bf2
     ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
