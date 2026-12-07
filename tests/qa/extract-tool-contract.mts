@@ -19,9 +19,9 @@
  * Run: ./apps/api/node_modules/.bin/tsx tests/qa/extract-tool-contract.mts
  */
 
-import { writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { realpathSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { FastifyInstance } from "fastify";
 import { phase1SettingsSchema } from "../../apps/api/src/routes/tools/remove-background.js";
 import { PYTHON_SIDECAR_TOOLS, TOOLS } from "../../packages/shared/src/constants.js";
@@ -372,7 +372,8 @@ async function main(): Promise<void> {
 }
 
 const isMain =
-  process.argv[1] !== undefined && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
+  process.argv[1] !== undefined &&
+  realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
 if (isMain) {
   main().catch((error) => {
     console.error("FATAL:", error);

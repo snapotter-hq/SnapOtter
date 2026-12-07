@@ -5,9 +5,9 @@
 // Usage:
 //   QA_BASE_URL=http://localhost:13599 QA_USERNAME=admin QA_PASSWORD=admin \
 //     apps/api/node_modules/.bin/tsx tests/qa/verify-ai-install-complete.mts
-import fs from "node:fs";
+import fs, { realpathSync } from "node:fs";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 import { apiToolPath } from "../../packages/shared/src/constants.js";
 
@@ -207,7 +207,7 @@ async function main() {
 
 const isMain =
   process.argv[1] !== undefined &&
-  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+  realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
 if (isMain) {
   main().catch((err) => {
     console.error("FAILED:", err);
