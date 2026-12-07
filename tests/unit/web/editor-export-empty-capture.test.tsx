@@ -98,6 +98,7 @@ import {
   useEditorStore,
 } from "@/stores/editor-store";
 import type { CanvasObject } from "@/types/editor";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 // Only image objects carry a src; the union members have no common field.
 function imageSrcOf(object: CanvasObject | undefined): string | undefined {
@@ -154,8 +155,7 @@ beforeEach(() => {
       json: async () => ({ downloadUrl: "/api/v1/download/job/export.avif" }),
     })),
   );
-  URL.createObjectURL = vi.fn(() => "blob:export");
-  URL.revokeObjectURL = vi.fn();
+  stubBlobUrls({ createObjectURL: () => "blob:export" });
 });
 
 afterEach(() => {

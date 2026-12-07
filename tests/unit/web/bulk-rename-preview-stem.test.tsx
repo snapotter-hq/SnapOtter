@@ -25,6 +25,7 @@ vi.mock("@/contexts/i18n-context", async (importOriginal) => {
 
 import { BulkRenameSettings } from "@/components/tools/bulk-rename-settings";
 import { useFileStore } from "@/stores/file-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 function makeFile(name: string, type = "image/png"): File {
   return new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], name, { type });
@@ -33,14 +34,14 @@ function makeFile(name: string, type = "image/png"): File {
 describe("BulkRenameSettings {{original}} preview stem (#3034)", () => {
   beforeEach(() => {
     let blobCount = 0;
-    URL.createObjectURL = vi.fn(() => `blob:mock-${++blobCount}`);
-    URL.revokeObjectURL = vi.fn();
+    stubBlobUrls({ createObjectURL: () => `blob:mock-${++blobCount}` });
     useFileStore.getState().reset();
   });
 
   afterEach(() => {
     cleanup();
     useFileStore.getState().reset();
+    vi.unstubAllGlobals();
   });
 
   it("strips only the trailing extension when the filename stem contains the extension substring", () => {
@@ -73,8 +74,7 @@ describe("BulkRenameSettings {{original}} preview stem (#3034)", () => {
 describe("BulkRenameSettings collision preview and React keys (#3035)", () => {
   beforeEach(() => {
     let blobCount = 0;
-    URL.createObjectURL = vi.fn(() => `blob:mock-${++blobCount}`);
-    URL.revokeObjectURL = vi.fn();
+    stubBlobUrls({ createObjectURL: () => `blob:mock-${++blobCount}` });
     useFileStore.getState().reset();
   });
 
@@ -82,6 +82,7 @@ describe("BulkRenameSettings collision preview and React keys (#3035)", () => {
     cleanup();
     useFileStore.getState().reset();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it("appends _1, _2 collision suffixes for a static pattern without logging duplicate React keys", () => {

@@ -18,6 +18,7 @@ vi.mock("@/hooks/use-tool-processor", () => ({
 
 import { PdfToTextSettings } from "@/components/tools/pdf-to-text-settings";
 import { useFileStore } from "@/stores/file-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 const pdf = () => new File(["%PDF-1.4"], "invoice.pdf", { type: "application/pdf" });
 
@@ -30,14 +31,14 @@ function renderPanel() {
 }
 
 beforeEach(() => {
-  URL.createObjectURL = vi.fn(() => "blob:mock");
-  URL.revokeObjectURL = vi.fn();
+  stubBlobUrls();
   useFileStore.getState().setFiles([pdf()]);
 });
 
 afterEach(() => {
   cleanup();
   useFileStore.getState().reset();
+  vi.unstubAllGlobals();
 });
 
 describe("PDF to Text says when some pages had no readable text (#954)", () => {

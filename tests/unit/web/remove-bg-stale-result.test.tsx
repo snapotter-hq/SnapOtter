@@ -35,14 +35,14 @@ vi.mock("@/hooks/use-tool-processor", () => ({
 import { RemoveBgSettings } from "@/components/tools/remove-bg-settings";
 import { track } from "@/lib/analytics";
 import { useFileStore } from "@/stores/file-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 const png = (name: string) => new File([new Uint8Array([1, 2, 3])], name, { type: "image/png" });
 const download = () => screen.queryByTestId("remove-background-download");
 
 beforeEach(() => {
   vi.mocked(track).mockClear();
-  URL.createObjectURL = vi.fn(() => "blob:mock");
-  URL.revokeObjectURL = vi.fn();
+  stubBlobUrls();
   processor.processFiles.mockClear();
   processor.processing = false;
   processor.downloadUrl = "/api/v1/download/JOBA/a_mask.png";

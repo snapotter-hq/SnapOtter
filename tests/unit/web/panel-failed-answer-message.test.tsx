@@ -64,6 +64,7 @@ import { useCollageStore } from "@/stores/collage-store";
 import { useFileStore } from "@/stores/file-store";
 import { type AnalyzeResult, usePassportPhotoStore } from "@/stores/passport-photo-store";
 import { useSplitStore } from "@/stores/split-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 /**
  * Tool panels that post with their own XHR or fetch used to read a failed
@@ -677,8 +678,7 @@ function answers(fallback: string): Array<[string, unknown, string, string | und
 
 beforeEach(() => {
   let blobCount = 0;
-  URL.createObjectURL = vi.fn(() => `blob:mock-${++blobCount}`);
-  URL.revokeObjectURL = vi.fn();
+  stubBlobUrls({ createObjectURL: () => `blob:mock-${++blobCount}` });
   FakeXhr.instances = [];
   vi.stubGlobal("XMLHttpRequest", FakeXhr);
   vi.stubGlobal("EventSource", FakeEventSource);

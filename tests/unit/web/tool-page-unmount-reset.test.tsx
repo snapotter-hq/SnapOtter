@@ -39,6 +39,7 @@ import { usePassportPhotoStore } from "@/stores/passport-photo-store";
 import { usePdfToImageStore } from "@/stores/pdf-to-image-store";
 import { useQrStore } from "@/stores/qr-store";
 import { useSplitStore } from "@/stores/split-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 const JOB_ID = "44444444-4444-4444-8444-444444444444";
 const CANCEL_URL = `/api/v1/jobs/${JOB_ID}/cancel`;
@@ -137,13 +138,7 @@ beforeEach(() => {
   MockEventSource.instances = [];
   vi.stubGlobal("localStorage", localStorageMock);
   let blobSeq = 0;
-  vi.stubGlobal(
-    "URL",
-    Object.assign(URL, {
-      createObjectURL: vi.fn(() => `blob:tool-page-input-${++blobSeq}`),
-      revokeObjectURL: vi.fn(),
-    }),
-  );
+  stubBlobUrls({ createObjectURL: () => `blob:tool-page-input-${++blobSeq}` });
   Element.prototype.scrollIntoView = vi.fn();
   fetchMock = vi.fn(async (input: RequestInfo | URL) => {
     const url = String(input);
