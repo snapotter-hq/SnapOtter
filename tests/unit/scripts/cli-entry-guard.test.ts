@@ -173,6 +173,35 @@ const cases: EntryCase[] = [
     stream: "stderr",
     contains: "unknown command (none)",
   },
+  {
+    // The QA scripts import the shared TypeScript sources, so they run under tsx.
+    // Each is pointed at a closed port so it fails before writing anything.
+    script: "tests/qa/verify-ai-install-complete.mts",
+    args: [],
+    command: tsx,
+    env: { QA_BASE_URL: "http://127.0.0.1:1" },
+    status: 1,
+    stream: "stderr",
+    contains: "FAILED:",
+  },
+  {
+    script: "tests/qa/extract-tool-contract.mts",
+    args: [],
+    command: tsx,
+    env: { DATABASE_URL: "postgres://snapotter:snapotter@127.0.0.1:1/snapotter" },
+    status: 2,
+    stream: "stderr",
+    contains: "FATAL:",
+  },
+  {
+    script: "tests/qa/verify-installed-ai-production.mts",
+    args: [],
+    command: tsx,
+    env: { QA_BASE_URL: "", QA_USERNAME: "", QA_PASSWORD: "" },
+    status: 1,
+    stream: "stderr",
+    contains: "QA_BASE_URL is required",
+  },
 ];
 
 let fixtureRoot: string;

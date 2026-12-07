@@ -1,6 +1,6 @@
+import { realpathSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { apiToolPath } from "../../packages/shared/src/constants.js";
 import {
   expectBackgroundBlurEnergyReduced,
@@ -455,7 +455,8 @@ function requiredEnv(name: string): string {
 }
 
 const isMain =
-  process.argv[1] !== undefined && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
+  process.argv[1] !== undefined &&
+  realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
 if (isMain) {
   verifyInstalledAiProduction({
     baseUrl: requiredEnv("QA_BASE_URL"),
