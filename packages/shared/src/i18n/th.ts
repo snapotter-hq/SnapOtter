@@ -5187,6 +5187,11 @@ export const th: TranslationKeys = {
   },
   settings: {
     heading: "ตั้งค่า",
+    discardTitle: "ทิ้งการเปลี่ยนแปลงที่ยังไม่ได้บันทึกหรือไม่",
+    discardBody: "ส่วนนี้มีการเปลี่ยนแปลงที่คุณยังไม่ได้บันทึก",
+    discardKeepEditing: "แก้ไขต่อ",
+    discardConfirm: "ทิ้ง",
+    discardSave: "บันทึก",
     nav: {
       general: "ทั่วไป",
       systemSettings: "ตั้งค่าระบบ",

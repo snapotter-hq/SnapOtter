@@ -104,6 +104,50 @@ test.describe("GUI Settings - Dialog Navigation", () => {
     await expect(page.locator("h2").filter({ hasText: "Settings" })).not.toBeVisible();
   });
 
+  test("Escape asks before discarding an unsaved General edit (#5440)", async ({
+    loggedInPage: page,
+  }) => {
+    await openSettings(page);
+
+    const select = page.locator("select").first();
+    const originalValue = await select.inputValue();
+    await select.selectOption(originalValue === "sidebar" ? "fullscreen" : "sidebar");
+
+    await page.keyboard.press("Escape");
+
+    const prompt = page.getByTestId("confirm-dialog");
+    await expect(prompt).toBeVisible();
+    await expect(prompt.getByRole("button", { name: "Keep editing" })).toBeFocused();
+
+    // Keep editing answers the prompt only, not the settings dialog behind it.
+    await prompt.getByRole("button", { name: "Keep editing" }).click();
+    await expect(prompt).not.toBeVisible();
+    await expect(page.locator("h2").filter({ hasText: "Settings" })).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await page.getByTestId("confirm-dialog").getByRole("button", { name: "Discard" }).click();
+    await expect(page.locator("h2").filter({ hasText: "Settings" })).not.toBeVisible();
+  });
+
+  test("switching tabs asks before discarding an unsaved System edit (#5440)", async ({
+    loggedInPage: page,
+  }) => {
+    await openSettings(page);
+    await page.getByRole("button", { name: /system settings/i }).click();
+    await expect(page.getByText("File Upload Limit (MB)")).toBeVisible();
+
+    const uploadInput = page.locator("input[type='number']").first();
+    const originalValue = await uploadInput.inputValue();
+    await uploadInput.fill(originalValue === "100" ? "200" : "100");
+
+    await page.getByRole("button", { name: "Tools", exact: true }).click();
+    const prompt = page.getByTestId("confirm-dialog");
+    await expect(prompt).toBeVisible();
+
+    await prompt.getByRole("button", { name: "Discard" }).click();
+    await expect(page.locator("h3").filter({ hasText: "Tools" })).toBeVisible();
+  });
+
   test("closes dialog by clicking the backdrop", async ({ loggedInPage: page }) => {
     await openSettings(page);
 

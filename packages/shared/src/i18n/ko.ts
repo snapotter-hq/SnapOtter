@@ -5183,6 +5183,11 @@ export const ko: TranslationKeys = {
   },
   settings: {
     heading: "설정",
+    discardTitle: "저장하지 않은 변경 사항을 버릴까요?",
+    discardBody: "이 섹션에는 저장하지 않은 변경 사항이 있습니다.",
+    discardKeepEditing: "계속 편집",
+    discardConfirm: "버리기",
+    discardSave: "저장",
     nav: {
       general: "일반",
       systemSettings: "시스템 설정",

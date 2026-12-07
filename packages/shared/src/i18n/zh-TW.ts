@@ -4917,6 +4917,11 @@ export const zhTW: TranslationKeys = {
   },
   settings: {
     heading: "設定",
+    discardTitle: "捨棄未儲存的變更？",
+    discardBody: "此部分有尚未儲存的變更。",
+    discardKeepEditing: "繼續編輯",
+    discardConfirm: "捨棄",
+    discardSave: "儲存",
     nav: {
       general: "一般",
       systemSettings: "系統設定",

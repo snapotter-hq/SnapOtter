@@ -44,7 +44,7 @@ import {
   Wrench,
   X,
 } from "lucide-react";
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useAuth } from "@/hooks/use-auth";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
@@ -88,6 +88,18 @@ import { UsageSection } from "./usage-section";
 interface SettingsDialogProps {
   open: boolean;
   onClose: () => void;
+}
+
+/**
+ * The wiring the four Save-backed sections use to hand SettingsDialog their
+ * draft. Closing or switching sections unmounts the draft, so the dialog asks
+ * before it throws one away.
+ */
+interface DraftSectionProps {
+  /** Reports whether this section holds edits the user has not saved. */
+  onDirtyChange?: (dirty: boolean) => void;
+  /** The save the discard prompt's Save answer runs. Resolves true when it landed. */
+  saveHandlerRef?: RefObject<(() => Promise<boolean>) | null>;
 }
 
 type Section =
@@ -212,17 +224,140 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
     }
   }, [activeSection, section]);
 
-  // Close on Escape
+  const [dirtySections, setDirtySections] = useState<ReadonlySet<Section>>(() => new Set());
+  // The mounted section registers its save here; the discard prompt runs it, so
+  // Save can persist and then leave only once it resolves true.
+  const saveHandlerRef = useRef<(() => Promise<boolean>) | null>(null);
+  // A close or section switch held back until the user answers the prompt.
+  const [pendingIntent, setPendingIntent] = useState<(() => void) | null>(null);
+  const [promptSaving, setPromptSaving] = useState(false);
+
+  const markDirty = useCallback((target: Section, dirty: boolean) => {
+    setDirtySections((prev) => {
+      // Same set identity when nothing changed, so a section re-reporting its
+      // state on every render cannot loop through the dialog.
+      if (prev.has(target) === dirty) return prev;
+      const next = new Set(prev);
+      if (dirty) next.add(target);
+      else next.delete(target);
+      return next;
+    });
+  }, []);
+
+  const markGeneralDirty = useCallback(
+    (dirty: boolean) => markDirty("general", dirty),
+    [markDirty],
+  );
+  const markSystemDirty = useCallback((dirty: boolean) => markDirty("system", dirty), [markDirty]);
+  const markSecurityDirty = useCallback(
+    (dirty: boolean) => markDirty("security", dirty),
+    [markDirty],
+  );
+  const markToolsDirty = useCallback((dirty: boolean) => markDirty("tools", dirty), [markDirty]);
+
+  const sectionIsDirty = dirtySections.has(activeSection);
+
+  const requestClose = useCallback(() => {
+    if (sectionIsDirty) {
+      setPendingIntent(() => onClose);
+      return;
+    }
+    onClose();
+  }, [onClose, sectionIsDirty]);
+
+  const requestSwitch = useCallback(
+    (next: Section) => {
+      if (next === activeSection) return;
+      if (sectionIsDirty) {
+        setPendingIntent(() => () => setSection(next));
+        return;
+      }
+      setSection(next);
+    },
+    [activeSection, sectionIsDirty],
+  );
+
+  const clearActiveDirty = useCallback(() => {
+    setDirtySections((prev) => {
+      if (!prev.has(activeSection)) return prev;
+      const next = new Set(prev);
+      next.delete(activeSection);
+      return next;
+    });
+  }, [activeSection]);
+
+  const keepEditing = useCallback(() => {
+    // A save already in flight owns the answer; it decides where the dialog goes.
+    if (promptSaving) return;
+    setPendingIntent(null);
+  }, [promptSaving]);
+
+  const discardAndProceed = useCallback(() => {
+    if (promptSaving) return;
+    const intent = pendingIntent;
+    setPendingIntent(null);
+    clearActiveDirty();
+    intent?.();
+  }, [pendingIntent, clearActiveDirty, promptSaving]);
+
+  const saveAndProceed = useCallback(async () => {
+    const intent = pendingIntent;
+    if (!intent) return;
+    const save = saveHandlerRef.current;
+    if (!save) {
+      discardAndProceed();
+      return;
+    }
+    setPromptSaving(true);
+    let saved = false;
+    try {
+      saved = await save();
+    } catch {
+      saved = false;
+    } finally {
+      setPromptSaving(false);
+    }
+    if (!saved) {
+      // Dismiss only the prompt. The section keeps its own save error on
+      // screen, where the user can read it without the modal in the way.
+      setPendingIntent(null);
+      return;
+    }
+    setPendingIntent(null);
+    clearActiveDirty();
+    intent();
+  }, [pendingIntent, discardAndProceed, clearActiveDirty]);
+
+  // Close on Escape, unless the section has a draft. A nested dialog answers
+  // Escape in its capture phase and stops the event there, so this handler
+  // never sees the press that dismisses the prompt.
   useEffect(() => {
     if (!open) return;
     const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") requestClose();
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [open, onClose]);
+  }, [open, requestClose]);
 
   if (!open) return null;
+
+  const discardPrompt = pendingIntent ? (
+    <ConfirmDialog
+      title={t.settings.discardTitle}
+      body={t.settings.discardBody}
+      // Cancel is first in DOM order, so useFocusTrap puts focus on the answer
+      // that keeps the draft.
+      onCancel={keepEditing}
+      cancelLabel={t.settings.discardKeepEditing}
+      secondaryAction={{ label: t.settings.discardConfirm, onClick: discardAndProceed }}
+      confirmLabel={t.settings.discardSave}
+      confirmTone="primary"
+      confirmDisabled={promptSaving}
+      cancelDisabled={promptSaving}
+      onConfirm={() => void saveAndProceed()}
+    />
+  ) : null;
 
   if (isMobile) {
     return (
@@ -240,7 +375,7 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
           </h2>
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             className="p-2.5 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
             aria-label={t.a11y.closeSettings}
           >
@@ -254,7 +389,7 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
             <button
               key={item.id}
               type="button"
-              onClick={() => setSection(item.id)}
+              onClick={() => requestSwitch(item.id)}
               className={cn(
                 "flex items-center gap-1.5 px-3 py-2.5 rounded-full text-xs font-medium whitespace-nowrap shrink-0",
                 activeSection === item.id
@@ -270,20 +405,29 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
 
         {/* Mobile content */}
         <div className="flex-1 overflow-y-auto p-4">
-          {activeSection === "general" && <GeneralSection />}
-          {activeSection === "system" && <SystemSection />}
-          {activeSection === "security" && <SecuritySection />}
+          {activeSection === "general" && (
+            <GeneralSection onDirtyChange={markGeneralDirty} saveHandlerRef={saveHandlerRef} />
+          )}
+          {activeSection === "system" && (
+            <SystemSection onDirtyChange={markSystemDirty} saveHandlerRef={saveHandlerRef} />
+          )}
+          {activeSection === "security" && (
+            <SecuritySection onDirtyChange={markSecurityDirty} saveHandlerRef={saveHandlerRef} />
+          )}
           {activeSection === "people" && <PeopleSection />}
           {activeSection === "teams" && <TeamsSection />}
           {activeSection === "roles" && <RolesSection />}
           {activeSection === "audit-log" && <AuditLogSection />}
           {activeSection === "usage" && <UsageSection />}
           {activeSection === "api-keys" && <ApiKeysSection />}
-          {activeSection === "ai-features" && <AiFeaturesSection onNavigate={onClose} />}
-          {activeSection === "tools" && <ToolsSection />}
+          {activeSection === "ai-features" && <AiFeaturesSection onNavigate={requestClose} />}
+          {activeSection === "tools" && (
+            <ToolsSection onDirtyChange={markToolsDirty} saveHandlerRef={saveHandlerRef} />
+          )}
 
           {activeSection === "about" && <AboutSection />}
         </div>
+        {discardPrompt}
       </div>
     );
   }
@@ -294,7 +438,7 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
       <div
         aria-hidden="true"
         className="absolute inset-0 bg-black/50 backdrop-blur-sm cursor-default"
-        onClick={onClose}
+        onClick={requestClose}
       />
 
       {/* Dialog */}
@@ -316,7 +460,7 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
             <button
               key={item.id}
               type="button"
-              onClick={() => setSection(item.id)}
+              onClick={() => requestSwitch(item.id)}
               className={cn(
                 "flex items-center gap-2 w-full px-3 py-2 rounded-lg text-sm transition-colors",
                 activeSection === item.id
@@ -334,28 +478,37 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
         <div className="flex-1 overflow-y-auto p-6">
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             className="absolute top-3 right-3 p-1.5 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
             aria-label={t.a11y.closeSettings}
           >
             <X className="h-4 w-4" />
           </button>
 
-          {activeSection === "general" && <GeneralSection />}
-          {activeSection === "system" && <SystemSection />}
-          {activeSection === "security" && <SecuritySection />}
+          {activeSection === "general" && (
+            <GeneralSection onDirtyChange={markGeneralDirty} saveHandlerRef={saveHandlerRef} />
+          )}
+          {activeSection === "system" && (
+            <SystemSection onDirtyChange={markSystemDirty} saveHandlerRef={saveHandlerRef} />
+          )}
+          {activeSection === "security" && (
+            <SecuritySection onDirtyChange={markSecurityDirty} saveHandlerRef={saveHandlerRef} />
+          )}
           {activeSection === "people" && <PeopleSection />}
           {activeSection === "teams" && <TeamsSection />}
           {activeSection === "roles" && <RolesSection />}
           {activeSection === "audit-log" && <AuditLogSection />}
           {activeSection === "usage" && <UsageSection />}
           {activeSection === "api-keys" && <ApiKeysSection />}
-          {activeSection === "ai-features" && <AiFeaturesSection onNavigate={onClose} />}
-          {activeSection === "tools" && <ToolsSection />}
+          {activeSection === "ai-features" && <AiFeaturesSection onNavigate={requestClose} />}
+          {activeSection === "tools" && (
+            <ToolsSection onDirtyChange={markToolsDirty} saveHandlerRef={saveHandlerRef} />
+          )}
 
           {activeSection === "about" && <AboutSection />}
         </div>
       </div>
+      {discardPrompt}
     </div>
   );
 }
@@ -417,13 +570,15 @@ function readStoredUsername(): string {
   }
 }
 
-export function GeneralSection() {
+export function GeneralSection({ onDirtyChange, saveHandlerRef }: DraftSectionProps = {}) {
   const { t, locale, setLocale, supportedLocales } = useTranslation();
-  const later = useTimeouts();
   const { authEnabled } = useAuth();
   const [user, setUser] = useState<SessionUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [defaultToolView, setDefaultToolView] = useState<"sidebar" | "fullscreen">("sidebar");
+  // The last value the server confirmed, so the dialog can tell a draft from
+  // an unchanged form.
+  const originalDefaultToolViewRef = useRef<"sidebar" | "fullscreen">("sidebar");
   const [prefsLoadFailed, setPrefsLoadFailed] = useState(false);
   const [prefsRetrying, setPrefsRetrying] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -434,9 +589,9 @@ export function GeneralSection() {
     if (retrying) setPrefsRetrying(true);
     return apiGet<{ preferences: Record<string, unknown> }>("/v1/preferences")
       .then((data) => {
-        setDefaultToolView(
-          data.preferences.defaultToolView === "fullscreen" ? "fullscreen" : "sidebar",
-        );
+        const view = data.preferences.defaultToolView === "fullscreen" ? "fullscreen" : "sidebar";
+        setDefaultToolView(view);
+        originalDefaultToolViewRef.current = view;
         setPrefsLoadFailed(false);
       })
       .catch(() => {
@@ -476,30 +631,51 @@ export function GeneralSection() {
   };
 
   const handleSave = useCallback(async () => {
-    if (prefsLoadFailed) return;
+    if (prefsLoadFailed) return false;
     setSaving(true);
     setSaveMsg(null);
-    later.cancel("saveMsg");
     try {
       // The default home view is a per-user preference, not instance config, so
       // it saves to /v1/preferences (writable by any authenticated user) rather
       // than the admin-only /v1/settings.
       await apiPut("/v1/preferences", { defaultToolView });
+      originalDefaultToolViewRef.current = defaultToolView;
       setSaveMsg({ type: "success", text: t.settings.general.saveSuccess });
       useSettingsStore.setState({
         defaultToolView,
       });
-      later(() => setSaveMsg(null), 3000, "saveMsg");
+      return true;
     } catch (err) {
-      later.cancel("saveMsg");
       setSaveMsg({
         type: "error",
         text: apiErrorMessage(t, err, {}, t.settings.general.saveFailed),
       });
+      return false;
     } finally {
       setSaving(false);
     }
-  }, [defaultToolView, prefsLoadFailed, t, later]);
+  }, [defaultToolView, prefsLoadFailed, t]);
+
+  const dirty = !prefsLoadFailed && defaultToolView !== originalDefaultToolViewRef.current;
+
+  useEffect(() => {
+    onDirtyChange?.(dirty);
+  }, [dirty, onDirtyChange]);
+
+  // The draft dies with the unmount, so the next section starts clean.
+  useEffect(() => () => onDirtyChange?.(false), [onDirtyChange]);
+
+  useEffect(() => {
+    if (!saveHandlerRef) return;
+    saveHandlerRef.current = handleSave;
+    return () => {
+      if (saveHandlerRef.current === handleSave) saveHandlerRef.current = null;
+    };
+  }, [handleSave, saveHandlerRef]);
+
+  const clearSavedMessage = useCallback(() => {
+    setSaveMsg((prev) => (prev?.type === "success" ? null : prev));
+  }, []);
 
   const username = user?.username || "admin";
   const role = user?.role || t.settings.general.roleUnknown;
@@ -565,6 +741,7 @@ export function GeneralSection() {
             value={defaultToolView}
             onChange={(e) => {
               if (e.target.value === "sidebar" || e.target.value === "fullscreen") {
+                clearSavedMessage();
                 setDefaultToolView(e.target.value);
               }
             }}
@@ -626,10 +803,7 @@ export function GeneralSection() {
             {saveMsg.type === "error" && (
               <button
                 type="button"
-                onClick={() => {
-                  setSaveMsg(null);
-                  later.cancel("saveMsg");
-                }}
+                onClick={() => setSaveMsg(null)}
                 aria-label={t.common.close}
                 className="p-0.5 rounded hover:bg-destructive/10 text-destructive shrink-0"
               >
@@ -664,7 +838,7 @@ function systemSettingLabel(t: TranslationKeys, key: string): string | undefined
 const VALID_DEFAULT_THEMES = new Set<string>(["light", "dark", "system"]);
 const SUPPORTED_LOCALE_CODES = new Set<string>(SUPPORTED_LOCALES.map((l) => l.code));
 
-export function SystemSection() {
+export function SystemSection({ onDirtyChange, saveHandlerRef }: DraftSectionProps = {}) {
   const { t } = useTranslation();
   const later = useTimeouts();
   const { role, hasPermission } = useAuth();
@@ -700,6 +874,7 @@ export function SystemSection() {
   }, [loadSettings]);
 
   const updateSetting = useCallback((key: string, value: string) => {
+    setSaveMsg((prev) => (prev?.type === "success" ? null : prev));
     setSettings((prev) => ({ ...prev, [key]: value }));
   }, []);
 
@@ -709,6 +884,8 @@ export function SystemSection() {
       later.cancel("installFeedbackError");
       try {
         await apiPut("/v1/settings", { [key]: value });
+        // This row saved on its own, so it is not part of the draft.
+        originalSettingsRef.current = { ...originalSettingsRef.current, [key]: value };
         setSettings((prev) => ({ ...prev, [key]: value }));
       } catch (error) {
         const statusCode = error instanceof ApiError ? error.status : undefined;
@@ -750,7 +927,6 @@ export function SystemSection() {
   const handleSave = useCallback(async () => {
     setSaving(true);
     setSaveMsg(null);
-    later.cancel("saveMsg");
     try {
       const changed = changedSettings(originalSettingsRef.current, settings);
       await apiPut("/v1/settings", writableSettings(changed));
@@ -769,9 +945,8 @@ export function SystemSection() {
         useThemeStore.getState().setTheme(theme);
       }
       setSaveMsg({ type: "success", text: t.settings.system.saveSuccess });
-      later(() => setSaveMsg(null), 3000, "saveMsg");
+      return true;
     } catch (err) {
-      later.cancel("saveMsg");
       // A refused value comes back with the setting's key: name its row and put
       // the row back where it was, so the tab doesn't keep showing a value the
       // server never accepted (and doesn't send it again on the next save).
@@ -805,10 +980,28 @@ export function SystemSection() {
           t.settings.system.saveFailed,
         ),
       });
+      return false;
     } finally {
       setSaving(false);
     }
-  }, [settings, t, later]);
+  }, [settings, t]);
+
+  const dirty = Object.keys(changedSettings(originalSettingsRef.current, settings)).length > 0;
+
+  useEffect(() => {
+    onDirtyChange?.(dirty);
+  }, [dirty, onDirtyChange]);
+
+  // The draft dies with the unmount, so the next section starts clean.
+  useEffect(() => () => onDirtyChange?.(false), [onDirtyChange]);
+
+  useEffect(() => {
+    if (!saveHandlerRef) return;
+    saveHandlerRef.current = handleSave;
+    return () => {
+      if (saveHandlerRef.current === handleSave) saveHandlerRef.current = null;
+    };
+  }, [handleSave, saveHandlerRef]);
 
   if (loading) {
     return (
@@ -1074,10 +1267,7 @@ export function SystemSection() {
             {saveMsg.type === "error" && (
               <button
                 type="button"
-                onClick={() => {
-                  setSaveMsg(null);
-                  later.cancel("saveMsg");
-                }}
+                onClick={() => setSaveMsg(null)}
                 aria-label={t.common.close}
                 className="p-0.5 rounded hover:bg-destructive/10 text-destructive shrink-0"
               >
@@ -1147,7 +1337,7 @@ export function SystemSection() {
 
 /* ────────────────────── Security ────────────────────── */
 
-export function SecuritySection() {
+export function SecuritySection({ onDirtyChange, saveHandlerRef }: DraftSectionProps = {}) {
   const { t } = useTranslation();
   const { hasPermission, hasLocalPassword, loading: authLoading } = useAuth();
   const [currentPassword, setCurrentPassword] = useState("");
@@ -1318,7 +1508,9 @@ export function SecuritySection() {
 
       {hasPermission("settings:read") &&
         hasPermission("settings:write") &&
-        hasPermission("security:manage") && <AdminSecuritySettings />}
+        hasPermission("security:manage") && (
+          <AdminSecuritySettings onDirtyChange={onDirtyChange} saveHandlerRef={saveHandlerRef} />
+        )}
     </div>
   );
 }
@@ -1342,9 +1534,8 @@ function securitySettingLabel(t: TranslationKeys, key: string): string | undefin
 
 const VALID_MFA_POLICIES = new Set<string>(["optional", "admins_only", "required"]);
 
-export function AdminSecuritySettings() {
+export function AdminSecuritySettings({ onDirtyChange, saveHandlerRef }: DraftSectionProps = {}) {
   const { t } = useTranslation();
-  const later = useTimeouts();
   const [settings, setSettings] = useState<Record<string, string>>({});
   // Snapshot of the last server state; a save sends only the fields this tab changed
   // so an unrelated edit here can never echo (and revert) another admin's change,
@@ -1372,13 +1563,13 @@ export function AdminSecuritySettings() {
   }, [loadSettings]);
 
   const updateSetting = useCallback((key: string, value: string) => {
+    setSaveMsg((prev) => (prev?.type === "success" ? null : prev));
     setSettings((prev) => ({ ...prev, [key]: value }));
   }, []);
 
   const handleSave = useCallback(async () => {
     setSaving(true);
     setSaveMsg(null);
-    later.cancel("saveMsg");
     try {
       await apiPut(
         "/v1/settings",
@@ -1386,9 +1577,8 @@ export function AdminSecuritySettings() {
       );
       originalSettingsRef.current = { ...settings };
       setSaveMsg({ type: "success", text: t.settings.security.securitySettingsSaved });
-      later(() => setSaveMsg(null), 3000, "saveMsg");
+      return true;
     } catch (err) {
-      later.cancel("saveMsg");
       // A refused value comes back with the setting's key: name its row and put
       // the row back where it was, so the tab doesn't keep showing a value the
       // server never accepted (and doesn't send it again on the next save).
@@ -1417,10 +1607,28 @@ export function AdminSecuritySettings() {
           t.settings.security.securitySettingsFailed,
         ),
       });
+      return false;
     } finally {
       setSaving(false);
     }
-  }, [settings, t, later]);
+  }, [settings, t]);
+
+  const dirty = Object.keys(changedSettings(originalSettingsRef.current, settings)).length > 0;
+
+  useEffect(() => {
+    onDirtyChange?.(dirty);
+  }, [dirty, onDirtyChange]);
+
+  // The draft dies with the unmount, so the next section starts clean.
+  useEffect(() => () => onDirtyChange?.(false), [onDirtyChange]);
+
+  useEffect(() => {
+    if (!saveHandlerRef) return;
+    saveHandlerRef.current = handleSave;
+    return () => {
+      if (saveHandlerRef.current === handleSave) saveHandlerRef.current = null;
+    };
+  }, [handleSave, saveHandlerRef]);
 
   if (loading) {
     return (
@@ -1734,10 +1942,7 @@ export function AdminSecuritySettings() {
             {saveMsg.type === "error" && (
               <button
                 type="button"
-                onClick={() => {
-                  setSaveMsg(null);
-                  later.cancel("saveMsg");
-                }}
+                onClick={() => setSaveMsg(null)}
                 aria-label={t.common.close}
                 className="p-0.5 rounded hover:bg-destructive/10 text-destructive shrink-0"
               >
@@ -4302,9 +4507,18 @@ export function AuditLogSection() {
 
 /* ────────────────────── Tools ────────────────────── */
 
-export function ToolsSection() {
+/** Same set of disabled tool ids, whatever order the toggles left them in. */
+function sameToolSelection(a: readonly string[], b: readonly string[]): boolean {
+  if (a.length !== b.length) return false;
+  const seen = new Set(a);
+  return b.every((id) => seen.has(id));
+}
+
+export function ToolsSection({ onDirtyChange, saveHandlerRef }: DraftSectionProps = {}) {
   const { t } = useTranslation();
   const [disabledTools, setDisabledTools] = useState<string[]>([]);
+  // The last selection the server confirmed, so re-enabling a tool is clean.
+  const originalDisabledToolsRef = useRef<string[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -4315,7 +4529,9 @@ export function ToolsSection() {
   useEffect(() => {
     apiGet<{ settings: Record<string, string> }>("/v1/settings")
       .then((data) => {
-        setDisabledTools(parseStringArray(data.settings.disabledTools));
+        const loaded = parseStringArray(data.settings.disabledTools);
+        originalDisabledToolsRef.current = loaded;
+        setDisabledTools(loaded);
         setLoadFailed(false);
       })
       .catch(() => setLoadFailed(true))
@@ -4352,13 +4568,36 @@ export function ToolsSection() {
     setShowRestartBanner(false);
     try {
       await apiPut("/v1/settings", { disabledTools: JSON.stringify(disabledTools) });
+      originalDisabledToolsRef.current = disabledTools;
       setShowRestartBanner(true);
+      return true;
     } catch (err) {
       setSaveError(apiErrorMessage(t, err, {}, t.common.somethingWentWrong));
+      return false;
     } finally {
       setSaving(false);
     }
   }, [disabledTools, t]);
+
+  const dirty =
+    !loadFailed &&
+    originalDisabledToolsRef.current !== null &&
+    !sameToolSelection(originalDisabledToolsRef.current, disabledTools);
+
+  useEffect(() => {
+    onDirtyChange?.(dirty);
+  }, [dirty, onDirtyChange]);
+
+  // The draft dies with the unmount, so the next section starts clean.
+  useEffect(() => () => onDirtyChange?.(false), [onDirtyChange]);
+
+  useEffect(() => {
+    if (!saveHandlerRef) return;
+    saveHandlerRef.current = handleSave;
+    return () => {
+      if (saveHandlerRef.current === handleSave) saveHandlerRef.current = null;
+    };
+  }, [handleSave, saveHandlerRef]);
 
   if (loading) {
     return (

@@ -5211,6 +5211,11 @@ export const ja: TranslationKeys = {
   },
   settings: {
     heading: "設定",
+    discardTitle: "保存していない変更を破棄しますか？",
+    discardBody: "このセクションには保存していない変更があります。",
+    discardKeepEditing: "編集を続ける",
+    discardConfirm: "破棄",
+    discardSave: "保存",
     nav: {
       general: "一般",
       systemSettings: "システム設定",

@@ -163,7 +163,7 @@ describe("Settings error messages persistence and accessibility (#1583)", () => 
       expect(screen.queryByRole("alert")).toBeNull();
     });
 
-    it("success message has role='status' and clears after 3s", async () => {
+    it("success message has role='status' and stays until the next edit (#5440)", async () => {
       apiPut.mockResolvedValueOnce({});
       renderDe(<GeneralSection />);
       fireEvent.click(await screen.findByRole("button", { name: s.general.saveButton }));
@@ -173,6 +173,9 @@ describe("Settings error messages persistence and accessibility (#1583)", () => 
       await act(async () => {
         vi.advanceTimersByTime(3000);
       });
+      expect(screen.getByRole("status")).toHaveTextContent(s.general.saveSuccess);
+
+      fireEvent.change(screen.getAllByRole("combobox")[0], { target: { value: "fullscreen" } });
       expect(screen.queryByRole("status")).toBeNull();
     });
   });
@@ -197,7 +200,7 @@ describe("Settings error messages persistence and accessibility (#1583)", () => 
       expect(screen.queryByRole("alert")).toBeNull();
     });
 
-    it("success message has role='status' and clears after 3s", async () => {
+    it("success message has role='status' and stays until the next edit (#5440)", async () => {
       apiPut.mockResolvedValueOnce({});
       renderDe(<SystemSection />);
       fireEvent.click(await screen.findByRole("button", { name: s.system.saveButton }));
@@ -207,6 +210,9 @@ describe("Settings error messages persistence and accessibility (#1583)", () => 
       await act(async () => {
         vi.advanceTimersByTime(3000);
       });
+      expect(screen.getByRole("status")).toHaveTextContent(s.system.saveSuccess);
+
+      fireEvent.change(screen.getAllByRole("spinbutton")[0], { target: { value: "101" } });
       expect(screen.queryByRole("status")).toBeNull();
     });
 
@@ -251,7 +257,7 @@ describe("Settings error messages persistence and accessibility (#1583)", () => 
       expect(screen.queryByRole("alert")).toBeNull();
     });
 
-    it("success message has role='status' and clears after 3s", async () => {
+    it("success message has role='status' and stays until the next edit (#5440)", async () => {
       apiPut.mockResolvedValueOnce({});
       renderDe(<AdminSecuritySettings />);
       fireEvent.click(await screen.findByRole("button", { name: s.system.saveButton }));
@@ -261,6 +267,9 @@ describe("Settings error messages persistence and accessibility (#1583)", () => 
       await act(async () => {
         vi.advanceTimersByTime(3000);
       });
+      expect(screen.getByRole("status")).toHaveTextContent(s.security.securitySettingsSaved);
+
+      fireEvent.click(screen.getAllByRole("switch")[0]);
       expect(screen.queryByRole("status")).toBeNull();
     });
   });

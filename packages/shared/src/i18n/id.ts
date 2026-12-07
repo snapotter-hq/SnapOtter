@@ -5258,6 +5258,11 @@ export const id: TranslationKeys = {
   },
   settings: {
     heading: "Pengaturan",
+    discardTitle: "Buang perubahan yang belum disimpan?",
+    discardBody: "Bagian ini memiliki perubahan yang belum Anda simpan.",
+    discardKeepEditing: "Lanjut mengedit",
+    discardConfirm: "Buang",
+    discardSave: "Simpan",
     nav: {
       general: "Umum",
       systemSettings: "Pengaturan Sistem",

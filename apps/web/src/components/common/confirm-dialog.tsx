@@ -12,6 +12,19 @@ export type ConfirmDialogProps = {
   onCancel: () => void;
   /** When set, the confirm button stays disabled until the user types it. */
   requireText?: string;
+  /** Overrides the shared Cancel label, e.g. when the safe answer is "Keep editing". */
+  cancelLabel?: string;
+  /** An optional middle answer, rendered between cancel and confirm. */
+  secondaryAction?: { label: string; onClick: () => void };
+  /**
+   * Destructive by default. Answering "keep my work" with a save is not a
+   * destroy, so that prompt keeps the primary fill.
+   */
+  confirmTone?: "destructive" | "primary";
+  /** Holds the confirm answer back while the action it starts is in flight. */
+  confirmDisabled?: boolean;
+  /** Holds the two ways out back as well, so a running save owns the answer. */
+  cancelDisabled?: boolean;
 };
 
 /**
@@ -29,6 +42,11 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
   requireText,
+  cancelLabel,
+  secondaryAction,
+  confirmTone = "destructive",
+  confirmDisabled = false,
+  cancelDisabled = false,
 }: ConfirmDialogProps) {
   const { t } = useTranslation();
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -54,7 +72,7 @@ export function ConfirmDialog({
     return () => window.removeEventListener("keydown", handler, true);
   }, [onCancel]);
 
-  const canConfirm = requireText === undefined || typed === requireText;
+  const canConfirm = (requireText === undefined || typed === requireText) && !confirmDisabled;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,16 +116,29 @@ export function ConfirmDialog({
               <button
                 type="button"
                 onClick={onCancel}
-                className="w-full rounded-lg border border-border px-4 py-2 text-sm text-foreground hover:bg-muted"
+                disabled={cancelDisabled}
+                className="w-full rounded-lg border border-border px-4 py-2 text-sm text-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {t.common.cancel}
+                {cancelLabel ?? t.common.cancel}
               </button>
+              {secondaryAction && (
+                <button
+                  type="button"
+                  onClick={secondaryAction.onClick}
+                  disabled={cancelDisabled}
+                  className="w-full rounded-lg border border-border px-4 py-2 text-sm text-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {secondaryAction.label}
+                </button>
+              )}
               <button
                 type="submit"
                 disabled={!canConfirm}
                 className={cn(
-                  "w-full rounded-lg bg-destructive px-4 py-2 text-sm font-medium text-destructive-foreground transition-colors hover:bg-destructive/90",
-                  !canConfirm && "cursor-not-allowed opacity-50 hover:bg-destructive",
+                  "w-full rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+                  confirmTone === "primary"
+                    ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                    : "bg-destructive text-destructive-foreground hover:bg-destructive/90",
                 )}
               >
                 {confirmLabel}

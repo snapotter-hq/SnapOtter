@@ -5189,6 +5189,11 @@ export const en = {
   },
   settings: {
     heading: "Settings",
+    discardTitle: "Discard unsaved changes?",
+    discardBody: "This section has changes you haven't saved.",
+    discardKeepEditing: "Keep editing",
+    discardConfirm: "Discard",
+    discardSave: "Save",
     nav: {
       general: "General",
       systemSettings: "System Settings",

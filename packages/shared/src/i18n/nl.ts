@@ -5279,6 +5279,11 @@ export const nl: TranslationKeys = {
   },
   settings: {
     heading: "Instellingen",
+    discardTitle: "Niet-opgeslagen wijzigingen verwerpen?",
+    discardBody: "Deze sectie heeft wijzigingen die je nog niet hebt opgeslagen.",
+    discardKeepEditing: "Doorgaan met bewerken",
+    discardConfirm: "Verwerpen",
+    discardSave: "Opslaan",
     nav: {
       general: "Algemeen",
       systemSettings: "Systeeminstellingen",

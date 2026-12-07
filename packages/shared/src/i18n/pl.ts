@@ -5266,6 +5266,11 @@ export const pl: TranslationKeys = {
   },
   settings: {
     heading: "Ustawienia",
+    discardTitle: "Odrzucić niezapisane zmiany?",
+    discardBody: "Ta sekcja zawiera zmiany, których nie zapisano.",
+    discardKeepEditing: "Kontynuuj edycję",
+    discardConfirm: "Odrzuć",
+    discardSave: "Zapisz",
     nav: {
       general: "Ogólne",
       systemSettings: "Ustawienia systemowe",

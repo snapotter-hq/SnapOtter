@@ -5221,6 +5221,11 @@ export const ar: TranslationKeys = {
   },
   settings: {
     heading: "الإعدادات",
+    discardTitle: "تجاهل التغييرات غير المحفوظة؟",
+    discardBody: "يحتوي هذا القسم على تغييرات لم تحفظها.",
+    discardKeepEditing: "متابعة التحرير",
+    discardConfirm: "تجاهل",
+    discardSave: "حفظ",
     nav: {
       general: "عام",
       systemSettings: "إعدادات النظام",

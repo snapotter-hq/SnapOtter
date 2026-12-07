@@ -5264,6 +5264,11 @@ export const tr: TranslationKeys = {
   },
   settings: {
     heading: "Ayarlar",
+    discardTitle: "Kaydedilmemiş değişiklikler atılsın mı?",
+    discardBody: "Bu bölümde kaydetmediğiniz değişiklikler var.",
+    discardKeepEditing: "Düzenlemeye devam et",
+    discardConfirm: "Yoksay",
+    discardSave: "Kaydet",
     nav: {
       general: "Genel",
       systemSettings: "Sistem Ayarları",
