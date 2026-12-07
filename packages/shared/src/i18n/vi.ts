@@ -6262,6 +6262,12 @@ export const vi: TranslationKeys = {
     fileNotFoundInBatch: "Không tìm thấy tệp trong kết quả hàng loạt",
     noFilesSelected: "Chưa chọn tệp nào",
   },
+  commandPalette: {
+    placeholder: "Tìm kiếm công cụ...",
+    empty: "Không tìm thấy công cụ",
+    hint: "Nhập công cụ hoặc tác vụ để tìm kiếm",
+  },
+
   sidebar: {
     sponsor: "Ủng hộ chúng tôi",
     tools: "Công cụ",

@@ -13,6 +13,7 @@ import {
 import { RouterProvider } from "react-router/dom";
 import { Toaster, toast } from "sonner";
 import { appUrl, BASE_PATH } from "@/lib/app-url";
+import { CommandPalette } from "./components/common/command-palette";
 import { ConnectionMonitor } from "./components/common/connection-monitor";
 import { KeyboardShortcutProvider } from "./components/common/keyboard-shortcut-provider";
 import { MigrationBanner } from "./components/common/migration-banner";
@@ -186,6 +187,7 @@ function RootLayout() {
           <NavigationGuard />
           <MigrationBanner />
           <UsageSurveyOverlay />
+          {!AUTH_GUARD_UNGATED_PATHS.has(pathname) && <CommandPalette />}
           <Suspense fallback={<PageLoader />}>
             <Outlet />
           </Suspense>

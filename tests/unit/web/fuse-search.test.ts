@@ -77,6 +77,22 @@ describe("a base tool outranks its presets on its own name (#1322)", () => {
   });
 });
 
+describe("verb synonyms reach the tool that does the task (#5442)", () => {
+  it.each([
+    ["shrink pdf", "compress-pdf"],
+    ["lighter pdf", "compress-pdf"],
+    ["enlarge photo", "resize"],
+    ["bigger image", "resize"],
+  ])("%s leads with %s", (q, id) => {
+    expect(search(q)[0]).toBe(id);
+  });
+
+  it("finds compress for 'make it smaller'", () => {
+    expect(search("make it smaller")).toContain("compress-pdf");
+    expect(search("make it smaller")).toContain("compress");
+  });
+});
+
 describe("compress-pdf outranks its size presets (#1070)", () => {
   it.each([
     ["compress pdf", "compress-pdf"],

@@ -6316,6 +6316,12 @@ export const nl: TranslationKeys = {
     fileNotFoundInBatch: "Bestand niet gevonden in batchresultaten",
     noFilesSelected: "Geen bestanden geselecteerd",
   },
+  commandPalette: {
+    placeholder: "Gereedschap zoeken...",
+    empty: "Geen gereedschap gevonden",
+    hint: "Typ een gereedschap of taak om te zoeken",
+  },
+
   sidebar: {
     sponsor: "Steun ons",
     tools: "Tools",

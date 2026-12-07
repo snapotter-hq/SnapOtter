@@ -5879,6 +5879,12 @@ export const zhTW: TranslationKeys = {
     fileNotFoundInBatch: "在批次處理結果中找不到檔案",
     noFilesSelected: "未選取檔案",
   },
+  commandPalette: {
+    placeholder: "搜尋工具...",
+    empty: "找不到工具",
+    hint: "輸入工具或任務名稱進行搜尋",
+  },
+
   sidebar: {
     sponsor: "支持我們",
     tools: "工具",

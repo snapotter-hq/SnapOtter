@@ -6283,6 +6283,12 @@ export const sv: TranslationKeys = {
     fileNotFoundInBatch: "Filen hittades inte i satsresultaten",
     noFilesSelected: "Inga filer valda",
   },
+  commandPalette: {
+    placeholder: "Sök verktyg...",
+    empty: "Inga verktyg hittades",
+    hint: "Skriv ett verktyg eller en uppgift för att söka",
+  },
+
   sidebar: {
     sponsor: "Stöd oss",
     tools: "Verktyg",

@@ -6216,6 +6216,12 @@ export const ar: TranslationKeys = {
     fileNotFoundInBatch: "لم يتم العثور على الملف في نتائج الدفعة",
     noFilesSelected: "لم يتم تحديد أي ملفات",
   },
+  commandPalette: {
+    placeholder: "البحث في الأدوات...",
+    empty: "لم يتم العثور على أدوات",
+    hint: "اكتب أداة أو مهمة للبحث",
+  },
+
   sidebar: {
     sponsor: "ادعمنا",
     tools: "الأدوات",

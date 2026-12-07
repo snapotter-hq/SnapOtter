@@ -6298,6 +6298,12 @@ export const ru: TranslationKeys = {
     fileNotFoundInBatch: "Файл не найден в результатах пакетной обработки",
     noFilesSelected: "Файлы не выбраны",
   },
+  commandPalette: {
+    placeholder: "Поиск инструментов...",
+    empty: "Инструменты не найдены",
+    hint: "Введите инструмент или задачу для поиска",
+  },
+
   sidebar: {
     sponsor: "Поддержите нас",
     tools: "Инструменты",

@@ -6288,6 +6288,12 @@ export const tr: TranslationKeys = {
     fileNotFoundInBatch: "Dosya toplu iş sonuçlarında bulunamadı",
     noFilesSelected: "Dosya seçilmedi",
   },
+  commandPalette: {
+    placeholder: "Araç ara...",
+    empty: "Araç bulunamadı",
+    hint: "Aramak için bir araç veya görev yazın",
+  },
+
   sidebar: {
     sponsor: "Bize destek olun",
     tools: "Araçlar",

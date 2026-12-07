@@ -140,11 +140,19 @@ test.describe("Keyboard Shortcuts", () => {
     await searchInput.click();
     await searchInput.fill("test");
 
-    // Cmd+K is the exception - it should still fire in inputs
+    // Cmd+K is the exception - it opens the palette over the input, keeping
+    // the page and the typed query where they were (#5442).
     await page.keyboard.press(`${MOD}+k`);
 
-    // The search input should be focused and selected
-    await expect(searchInput).toBeFocused();
+    await expect(page.getByTestId("command-palette-input")).toBeVisible();
+    await expect(page).toHaveURL("/files");
+    // The palette's own input also matches /search/i, so scope to the page.
+    await expect(
+      page
+        .locator("main")
+        .getByPlaceholder(/search/i)
+        .first(),
+    ).toHaveValue("test");
   });
 });
 
@@ -440,7 +448,9 @@ test.describe("Keyboard Accessibility", () => {
 // Cmd+K on different pages
 // ---------------------------------------------------------------------------
 test.describe("Keyboard Shortcuts - Cmd+K Cross-Page", () => {
-  test("Cmd/Ctrl+K focuses search on a tool page", async ({ loggedInPage: page }) => {
+  test("Cmd/Ctrl+K opens the palette on a tool page without navigating", async ({
+    loggedInPage: page,
+  }) => {
     await page.goto("/image/resize");
 
     // Wait for the app shell (and its global shortcut listener) to hydrate
@@ -448,33 +458,43 @@ test.describe("Keyboard Shortcuts - Cmd+K Cross-Page", () => {
     await expect(page.getByRole("heading", { name: "Resize Image", level: 1 })).toBeVisible();
     await page.keyboard.press(`${MOD}+k`);
 
-    // Tool pages do not render a search box. The global shortcut navigates to
-    // the tools index, whose focus query is consumed after focusing the input.
-    const searchInput = page.getByPlaceholder(/search/i).first();
-    await expect(searchInput).toBeFocused();
-    await expect(page).toHaveURL("/");
+    // The palette opens over the page instead of sending the user to the tools
+    // index and losing their upload (#5442).
+    await expect(page.getByTestId("command-palette-input")).toBeVisible();
+    await expect(page).toHaveURL("/image/resize");
+
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("command-palette-input")).not.toBeVisible();
+    await expect(page).toHaveURL("/image/resize");
   });
 
-  test("Cmd/Ctrl+K focuses search on /automate", async ({ loggedInPage: page }) => {
+  test("Cmd/Ctrl+K opens the palette on /automate", async ({ loggedInPage: page }) => {
     await page.goto("/automate");
 
     await page.keyboard.press(`${MOD}+k`);
 
-    const searchInput = page.getByPlaceholder(/search/i).first();
-    await expect(searchInput).toBeFocused();
+    await expect(page.getByTestId("command-palette-input")).toBeVisible();
+    await expect(page).toHaveURL("/automate");
   });
 
-  test("Cmd/Ctrl+K focuses search on /files", async ({ loggedInPage: page }) => {
+  test("Cmd/Ctrl+K opens the palette on /files", async ({ loggedInPage: page }) => {
     await page.goto("/files");
 
     await page.keyboard.press(`${MOD}+k`);
 
-    // The search bar may or may not exist on the files page;
-    // if it does, it should be focused
-    const searchInput = page.getByPlaceholder(/search/i).first();
-    if (await searchInput.isVisible({ timeout: 2000 }).catch(() => false)) {
-      await expect(searchInput).toBeFocused();
-    }
+    await expect(page.getByTestId("command-palette-input")).toBeVisible();
+    await expect(page).toHaveURL("/files");
+  });
+
+  test("the top nav search button opens the palette on touch-sized layouts", async ({
+    loggedInPage: page,
+  }) => {
+    await page.goto("/automate");
+
+    await page.getByTestId("top-nav-search").click();
+
+    await expect(page.getByTestId("command-palette-input")).toBeVisible();
+    await expect(page).toHaveURL("/automate");
   });
 });
 

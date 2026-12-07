@@ -6240,6 +6240,12 @@ export const ja: TranslationKeys = {
     fileNotFoundInBatch: "バッチ結果にファイルが見つかりません",
     noFilesSelected: "ファイルが選択されていません",
   },
+  commandPalette: {
+    placeholder: "ツールを検索...",
+    empty: "ツールが見つかりません",
+    hint: "ツール名や作業内容を入力して検索",
+  },
+
   sidebar: {
     sponsor: "支援する",
     tools: "ツール",

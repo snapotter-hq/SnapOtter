@@ -6285,6 +6285,12 @@ export const id: TranslationKeys = {
     fileNotFoundInBatch: "File tidak ditemukan dalam hasil batch",
     noFilesSelected: "Tidak ada file yang dipilih",
   },
+  commandPalette: {
+    placeholder: "Cari alat...",
+    empty: "Tidak ada alat ditemukan",
+    hint: "Ketik alat atau tugas untuk mencari",
+  },
+
   sidebar: {
     sponsor: "Dukung kami",
     tools: "Alat",

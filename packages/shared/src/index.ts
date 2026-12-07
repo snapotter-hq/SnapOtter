@@ -28,6 +28,7 @@ export * from "./permissions.js";
 export * from "./pipeline-templates.js";
 export * from "./search/format-aliases.js";
 export * from "./search/relevance.js";
+export * from "./search/verb-aliases.js";
 export * from "./section.js";
 export * from "./subprocess-limit.js";
 export * from "./target-size.js";

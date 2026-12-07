@@ -6309,6 +6309,12 @@ export const es: TranslationKeys = {
     fileNotFoundInBatch: "Archivo no encontrado en los resultados del lote",
     noFilesSelected: "No se han seleccionado archivos",
   },
+  commandPalette: {
+    placeholder: "Buscar herramientas...",
+    empty: "No se encontraron herramientas",
+    hint: "Escribe una herramienta o tarea para buscar",
+  },
+
   sidebar: {
     sponsor: "Apóyanos",
     tools: "Herramientas",

@@ -6357,6 +6357,12 @@ export const de: TranslationKeys = {
     fileNotFoundInBatch: "Datei nicht in den Stapelergebnissen gefunden",
     noFilesSelected: "Keine Dateien ausgewählt",
   },
+  commandPalette: {
+    placeholder: "Werkzeuge suchen...",
+    empty: "Keine Werkzeuge gefunden",
+    hint: "Werkzeug oder Aufgabe eingeben, um zu suchen",
+  },
+
   sidebar: {
     sponsor: "Uns unterstützen",
     tools: "Werkzeuge",

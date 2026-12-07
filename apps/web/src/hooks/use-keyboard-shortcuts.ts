@@ -1,11 +1,9 @@
-import { TOOLS } from "@snapotter/shared";
 import { useCallback, useEffect } from "react";
 import { useNavigate } from "react-router";
 import { isApplePlatform } from "@/lib/platform";
+import { routeOf } from "@/lib/tool-route";
+import { useCommandPaletteStore } from "@/stores/command-palette-store";
 import { useTheme } from "./use-theme";
-
-/** A tool's section-prefixed page route (e.g. "/image/resize"), or "/" if unknown. */
-const routeOf = (id: string): string => TOOLS.find((t) => t.id === id)?.route ?? "/";
 
 interface ShortcutDef {
   /** Keys: "mod" = Cmd on Mac, Ctrl on others. Plus key names separated by "+" */
@@ -54,17 +52,19 @@ export function useKeyboardShortcuts() {
   const { toggleTheme } = useTheme();
 
   const focusSearchBar = useCallback(() => {
-    const searchInput = document.querySelector<HTMLInputElement>(
-      '[data-search-input], input[placeholder*="Search"]',
-    );
+    // The palette is already the search surface; Cmd+K should not pull focus
+    // back to a box behind its overlay.
+    if (useCommandPaletteStore.getState().open) return;
+    const searchInput = document.querySelector<HTMLInputElement>("[data-search-input]");
     if (searchInput) {
       searchInput.focus();
       searchInput.select();
-    } else {
-      // Navigate to home with focus param so the search input gets focused on mount
-      navigate("/?focus=search");
+      return;
     }
-  }, [navigate]);
+    // No inline search box on this page: open the palette over it instead of
+    // navigating to the home page and losing the work in progress (#5442).
+    useCommandPaletteStore.getState().openPalette();
+  }, []);
 
   const triggerProcess = useCallback(() => {
     // Try submitting a form inside the settings panel first

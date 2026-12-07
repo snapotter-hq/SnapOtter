@@ -9,6 +9,7 @@ import {
   LayoutGrid,
   MessageSquare,
   Moon,
+  Search,
   Sun,
   Workflow,
 } from "lucide-react";
@@ -19,6 +20,7 @@ import { useMobile } from "@/hooks/use-mobile";
 import { useTheme } from "@/hooks/use-theme";
 import { withAnalytics } from "@/lib/lazy-analytics";
 import { cn } from "@/lib/utils";
+import { useCommandPaletteStore } from "@/stores/command-palette-store";
 import { ImageEditIcon } from "../common/image-edit-icon";
 import { OtterLogo } from "../common/otter-logo";
 import { AvatarDropdown } from "./avatar-dropdown.js";
@@ -64,6 +66,7 @@ export function TopNav({
   const isMobile = useMobile();
   const { t } = useTranslation();
   const navLinks = useNavLinks();
+  const openPalette = useCommandPaletteStore((s) => s.openPalette);
 
   const isDark = variant === "dark";
 
@@ -114,6 +117,21 @@ export function TopNav({
         )}
 
         <div className="flex-1" />
+
+        <button
+          type="button"
+          onClick={openPalette}
+          className={cn(
+            "p-2.5 rounded-md transition-colors",
+            isDark
+              ? "text-[#aaa] hover:text-[#e0e0e0] hover:bg-[#333]"
+              : "text-muted-foreground hover:text-foreground hover:bg-muted",
+          )}
+          aria-label={t.commandPalette.placeholder}
+          data-testid="top-nav-search"
+        >
+          <Search className="h-5 w-5" />
+        </button>
 
         {onFeedbackClick && (
           <button
@@ -250,8 +268,23 @@ export function TopNav({
       {/* Spacer */}
       <div className="flex-1" />
 
-      {/* Right: theme + language + help + avatar */}
+      {/* Right: search + theme + language + help + avatar */}
       <div className="flex items-center gap-0.5">
+        <button
+          type="button"
+          onClick={openPalette}
+          className={cn(
+            "p-1.5 pointer-coarse:p-3 rounded-md transition-colors",
+            isDark
+              ? "text-[#aaa] hover:text-[#e0e0e0] hover:bg-[#333]"
+              : "text-muted-foreground hover:text-foreground hover:bg-muted",
+          )}
+          aria-label={t.commandPalette.placeholder}
+          data-testid="top-nav-search"
+        >
+          <Search className="h-4 w-4" />
+        </button>
+
         {!isMobile && <ThemeToggle isDark={isDark} />}
         {!isMobile && <LanguageSelector isDark={isDark} />}
 

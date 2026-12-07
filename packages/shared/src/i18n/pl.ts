@@ -6309,6 +6309,12 @@ export const pl: TranslationKeys = {
     fileNotFoundInBatch: "Nie znaleziono pliku w wynikach partii",
     noFilesSelected: "Nie wybrano plików",
   },
+  commandPalette: {
+    placeholder: "Szukaj narzędzi...",
+    empty: "Nie znaleziono narzędzi",
+    hint: "Wpisz narzędzie lub zadanie, aby szukać",
+  },
+
   sidebar: {
     sponsor: "Wesprzyj nas",
     tools: "Narzędzia",
