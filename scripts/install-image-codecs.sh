@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Installs the ImageMagick EXR coder and the libx265 runtime, which Ubuntu's
-# imagemagick package leaves out. CI (through .github/actions/imagemagick-exr)
-# and both Docker images call this, so the package names, the fallback order and
-# the bounded install live in one place (#4191, #4777).
+# Installs the ImageMagick EXR coder and the libx265 runtime that the base
+# images leave out. CI (through .github/actions/imagemagick-exr) and both Docker
+# images call this, so the package names, the fallback order and the bounded
+# install live in one place (#4191, #4777).
 #
 # Usage: install-image-codecs.sh <exr|x265|all>
 #
@@ -44,8 +44,8 @@ install_exr() {
 
 install_x265() {
   local candidate
-  # Neither package missing is not an error: the images run without h265 when
-  # the distro does not carry it, as before.
+  # Missing both packages is not an error: the images run without h265 when the
+  # distro does not carry it, as before.
   for candidate in libx265-199 libx265-209; do
     if apt-cache show "$candidate" >/dev/null 2>&1; then
       install_package "$candidate"
