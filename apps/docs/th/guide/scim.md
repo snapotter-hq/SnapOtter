@@ -1,8 +1,8 @@
 ---
 description: "ตั้งค่าการจัดสรร SCIM 2.0 เพื่อซิงก์ผู้ใช้และกลุ่มจากผู้ให้บริการข้อมูลประจำตัว (identity provider) ของคุณไปยัง SnapOtter ครอบคลุม Okta, Azure AD / Entra ID และการผสานรวมแบบกำหนดเอง"
-i18n_source_hash: 759181ef0fba
+i18n_source_hash: 23d21f09c0e0
 i18n_provenance: machine
-i18n_output_hash: 4f3b836f075a
+i18n_output_hash: 2540c171f8a8
 i18n_hash_version: 2
 ---
 
@@ -112,7 +112,7 @@ Groups ใน SCIM แมปกับ **teams** ของ SnapOtter ไม่ใ
 
 `PUT /api/v1/scim/v2/Users/:id`
 
-แทนที่แอตทริบิวต์ของผู้ใช้ รองรับ `userName`, `externalId`, `emails` และ `active` การเปลี่ยนชื่อผู้ใช้จะถูกตรวจสอบความขัดแย้ง (409 หากชื่อผู้ใช้ใหม่ถูกใช้โดยผู้ใช้อื่นแล้ว)
+แทนที่แอตทริบิวต์ของผู้ใช้ รองรับ `userName`, `externalId`, `emails` และ `active` ทั้ง `userName` และ `externalId` จะถูกตรวจสอบความขัดแย้งกับผู้ใช้ SCIM รายอื่น ชื่อผู้ใช้ที่ผู้ใช้รายอื่นถืออยู่แล้วจะคืนค่า 409 พร้อม `detail: "userName already taken"` ส่วน `externalId` ที่ผู้ใช้รายอื่นถืออยู่แล้วจะคืนค่า 409 พร้อม `detail: "externalId already assigned to another user"` ทั้งสองมี `scimType: "uniqueness"`
 
 ### แพตช์ผู้ใช้ {#patch-user}
 
@@ -290,9 +290,11 @@ Azure จัดสรรผู้ใช้และกลุ่มตามร�
 
 ยังไม่มีการสร้างโทเคน SCIM ใช้ปลายทาง `POST /api/v1/enterprise/scim/token` เพื่อสร้างโทเคน
 
-### 409 "User already exists" / "userName already taken" {#_409-user-already-exists-username-already-taken}
+### 409 "User already exists" / "userName already taken" / "externalId already assigned to another user" {#_409-user-already-exists-username-already-taken}
 
-มีผู้ใช้ที่มีชื่อผู้ใช้เดียวกันอยู่แล้ว กรณีนี้สามารถเกิดขึ้นได้เมื่อ IdP ลองสร้างใหม่หลังจากที่ล้มเหลว ตรวจสอบชื่อผู้ใช้ที่ซ้ำกันในแผงผู้ดูแลระบบของ SnapOtter
+การสร้าง (`POST`) คืนค่า 409 พร้อม `detail: "User already exists"` เมื่อชื่อผู้ใช้หรือ `externalId` ถูกจัดสรรไว้แล้ว ซึ่งมักหมายความว่า IdP กำลังลองสร้างใหม่ในสิ่งที่สำเร็จไปแล้ว ให้ค้นหาผู้ใช้ที่มีอยู่ก่อนส่งอีกครั้ง
+
+การอัปเดต (`PUT` หรือ `PATCH`) จะระบุฟิลด์ที่ขัดแย้ง ชื่อผู้ใช้ที่ผู้ใช้รายอื่นถืออยู่แล้วจะคืนค่า 409 พร้อม `detail: "userName already taken"` ส่วน `externalId` ที่ผู้ใช้รายอื่นถืออยู่แล้วจะคืนค่า 409 พร้อม `detail: "externalId already assigned to another user"` ทั้งสองมี `scimType: "uniqueness"` ค้นหาผู้ใช้ที่ถือค่าที่ซ้ำใน IdP ของคุณแล้วเปลี่ยนหรือล้างค่าก่อนลองใหม่
 
 ### 429 "SCIM rate limit exceeded" {#_429-scim-rate-limit-exceeded}
 

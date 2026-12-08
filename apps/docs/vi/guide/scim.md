@@ -1,8 +1,8 @@
 ---
 description: "Thiết lập cung cấp tài khoản SCIM 2.0 để đồng bộ người dùng và nhóm từ nhà cung cấp danh tính của bạn sang SnapOtter. Bao gồm Okta, Azure AD / Entra ID, và các tích hợp tùy chỉnh."
-i18n_source_hash: 759181ef0fba
+i18n_source_hash: 23d21f09c0e0
 i18n_provenance: machine
-i18n_output_hash: 4f3288085da4
+i18n_output_hash: 0ed41a101452
 i18n_hash_version: 2
 ---
 
@@ -112,7 +112,7 @@ Trả về một người dùng duy nhất theo ID người dùng SnapOtter củ
 
 `PUT /api/v1/scim/v2/Users/:id`
 
-Thay thế các thuộc tính của người dùng. Hỗ trợ `userName`, `externalId`, `emails`, và `active`. Việc thay đổi tên người dùng được kiểm tra xung đột (409 nếu tên người dùng mới đã bị người dùng khác chiếm dụng).
+Thay thế các thuộc tính của người dùng. Hỗ trợ `userName`, `externalId`, `emails`, và `active`. Cả `userName` và `externalId` đều được kiểm tra xung đột với những người dùng SCIM khác. Tên người dùng đã bị người dùng khác chiếm dụng trả về 409 với `detail: "userName already taken"`; `externalId` đã bị người dùng khác chiếm dụng trả về 409 với `detail: "externalId already assigned to another user"`. Cả hai đều mang `scimType: "uniqueness"`.
 
 ### Vá người dùng {#patch-user}
 
@@ -290,9 +290,11 @@ Mã thông báo không đúng định dạng, sử dụng định dạng không 
 
 Chưa có token SCIM nào được tạo. Hãy sử dụng endpoint `POST /api/v1/enterprise/scim/token` để tạo một token.
 
-### 409 "User already exists" / "userName already taken" {#_409-user-already-exists-username-already-taken}
+### 409 "User already exists" / "userName already taken" / "externalId already assigned to another user" {#_409-user-already-exists-username-already-taken}
 
-Một người dùng có cùng tên người dùng đã tồn tại. Điều này có thể xảy ra khi một IdP thử lại một thao tác tạo bị thất bại. Hãy kiểm tra tên người dùng trùng lặp trong bảng điều khiển admin của SnapOtter.
+Thao tác tạo (`POST`) trả về 409 với `detail: "User already exists"` khi tên người dùng hoặc `externalId` đã được cấp phát. Điều này thường có nghĩa là IdP đang thử lại một thao tác tạo đã thành công, vì vậy hãy tra người dùng hiện có trước khi gửi lại.
+
+Thao tác cập nhật (`PUT` hoặc `PATCH`) nêu rõ trường bị xung đột. Tên người dùng đã bị người dùng khác chiếm dụng trả về 409 với `detail: "userName already taken"`; `externalId` đã bị người dùng khác chiếm dụng trả về 409 với `detail: "externalId already assigned to another user"`. Cả hai đều mang `scimType: "uniqueness"`. Tìm người dùng đang giữ giá trị trùng lặp trong IdP của bạn và thay đổi hoặc xóa giá trị đó trước khi thử lại.
 
 ### 429 "SCIM rate limit exceeded" {#_429-scim-rate-limit-exceeded}
 
