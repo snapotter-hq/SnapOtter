@@ -1,8 +1,8 @@
 ---
 description: "إعداد توفير SCIM 2.0 لمزامنة المستخدمين والمجموعات من موفّر الهوية لديك إلى SnapOtter. يغطي Okta وAzure AD / Entra ID والتكاملات المخصّصة."
-i18n_source_hash: 759181ef0fba
+i18n_source_hash: 23d21f09c0e0
 i18n_provenance: machine
-i18n_output_hash: 2ebd2f512f95
+i18n_output_hash: 452d4ac2cdb1
 i18n_hash_version: 2
 ---
 
@@ -112,7 +112,7 @@ curl -X POST https://photos.example.com/api/v1/enterprise/scim/token \
 
 `PUT /api/v1/scim/v2/Users/:id`
 
-يستبدل سمات المستخدم. يدعم `userName` و`externalId` و`emails` و`active`. تُفحَص تغييرات اسم المستخدم بحثاً عن التعارضات (409 إذا كان اسم المستخدم الجديد مأخوذاً من قِبل مستخدم آخر).
+يستبدل سمات المستخدم. يدعم `userName` و`externalId` و`emails` و`active`. يُفحَص كل من `userName` و`externalId` بحثاً عن التعارضات مع مستخدمي SCIM الآخرين. اسم المستخدم الذي يملكه مستخدم آخر بالفعل يُرجع 409 مع `detail: "userName already taken"`؛ و`externalId` الذي يملكه مستخدم آخر بالفعل يُرجع 409 مع `detail: "externalId already assigned to another user"`. يحمل كلاهما `scimType: "uniqueness"`.
 
 ### تصحيح مستخدم {#patch-user}
 
@@ -290,9 +290,11 @@ curl -X POST https://photos.example.com/api/v1/enterprise/scim/token \
 
 لم يُنشأ أي رمز SCIM بعد. استخدم نقطة النهاية `POST /api/v1/enterprise/scim/token` لإنشاء واحد.
 
-### 409 "User already exists" / "userName already taken" {#_409-user-already-exists-username-already-taken}
+### 409 "User already exists" / "userName already taken" / "externalId already assigned to another user" {#_409-user-already-exists-username-already-taken}
 
-يوجد مستخدم بنفس اسم المستخدم بالفعل. يمكن أن يحدث هذا عندما يعيد موفّر الهوية محاولة إنشاء فاشل. تحقّق من أسماء المستخدمين المكرّرة في لوحة مسؤول SnapOtter.
+يُرجع إنشاء (`POST`) رمز 409 مع `detail: "User already exists"` عندما يكون اسم المستخدم أو `externalId` مُزوّداً بالفعل. يعني هذا عادةً أن موفّر الهوية يعيد محاولة إنشاء نجح بالفعل، لذا ابحث عن المستخدم الموجود قبل إرساله مرة أخرى.
+
+تسمّي عملية التحديث (`PUT` أو `PATCH`) الحقل الذي تعارض. اسم المستخدم الذي يملكه مستخدم آخر بالفعل يُرجع 409 مع `detail: "userName already taken"`؛ و`externalId` الذي يملكه مستخدم آخر بالفعل يُرجع 409 مع `detail: "externalId already assigned to another user"`. يحمل كلاهما `scimType: "uniqueness"`. ابحث في موفّر الهوية لديك عن المستخدم الذي يحمل القيمة المكرّرة وغيّرها أو امسحها قبل إعادة المحاولة.
 
 ### 429 "SCIM rate limit exceeded" {#_429-scim-rate-limit-exceeded}
 
