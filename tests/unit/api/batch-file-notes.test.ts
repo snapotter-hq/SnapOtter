@@ -79,6 +79,63 @@ describe("pickBatchFileNotes: partly unreadable PDF pages (#4947)", () => {
   });
 });
 
+// #5704: a batch child's result carries the tool's own warnings, as a single
+// run does (#5699), so a refused-resource notice survives the note rebuild.
+describe("pickBatchFileNotes: tool warnings (#5704)", () => {
+  const notice = (detail: string) =>
+    `2 resources not fetched (remote access is disabled): ${detail}`;
+
+  it("keeps a tool's warnings", () => {
+    expect(pickBatchFileNotes({ warnings: [notice("https://example.com/x.png")] })).toEqual({
+      warnings: [notice("https://example.com/x.png")],
+    });
+  });
+
+  it("keeps warnings next to another note", () => {
+    expect(
+      pickBatchFileNotes({
+        targetKb: 20,
+        targetMet: false,
+        warnings: [notice("https://example.com/x.png")],
+      }),
+    ).toEqual({
+      targetKb: 20,
+      targetMet: false,
+      warnings: [notice("https://example.com/x.png")],
+    });
+  });
+
+  it.each([
+    ["a non-array", { warnings: "not a list" }],
+    ["an empty list", { warnings: [] }],
+    ["only blank strings", { warnings: ["", "   "] }],
+    ["only non-strings", { warnings: [1, null, { note: "x" }] }],
+  ])("gives nothing for %s", (_label, result) => {
+    expect(pickBatchFileNotes(result as Record<string, unknown>)).toBeUndefined();
+  });
+
+  it("drops blank and non-string entries, keeping the rest", () => {
+    expect(pickBatchFileNotes({ warnings: ["", 7, notice("kept")] })).toEqual({
+      warnings: [notice("kept")],
+    });
+  });
+
+  it("truncates a long notice so one entry stays header-sized", () => {
+    const long = notice(`https://example.com/${"a".repeat(180)}.png`);
+    const notes = pickBatchFileNotes({ warnings: [long] });
+    expect(notes?.warnings).toHaveLength(1);
+    expect(notes?.warnings?.[0]).toHaveLength(240);
+    expect(notes?.warnings?.[0]?.endsWith("...")).toBe(true);
+  });
+
+  it("caps how many warnings one file carries", () => {
+    const notes = pickBatchFileNotes({
+      warnings: [1, 2, 3, 4, 5].map((n) => notice(`https://example.com/${n}.png`)),
+    });
+    expect(notes?.warnings).toHaveLength(3);
+  });
+});
+
 describe("compactFileNotes", () => {
   const skip = { deepEnhanceSkipped: "unavailable" as const };
   const results = { "0": "a.png", "1": "b.png", "2": "c.png" };
@@ -103,6 +160,50 @@ describe("compactFileNotes", () => {
   it("leaves a single-file batch alone", () => {
     const notes = { "0": skip };
     expect(compactFileNotes(notes, { "0": "a.png" })).toBe(notes);
+  });
+
+  // #5704: a notice names its own URLs, so distinct files rarely share one and
+  // compaction can't shrink the map. Each entry is capped, and a map that is
+  // still too big for a header drops warnings instead of the response.
+  it("keeps distinct warnings while the map fits a header", () => {
+    const notes = {
+      "0": { warnings: ["2 resources not fetched: https://example.com/a.png"] },
+      "1": { warnings: ["2 resources not fetched: https://example.com/b.png"] },
+    };
+    expect(compactFileNotes(notes, { "0": "a.pdf", "1": "b.pdf" })).toBe(notes);
+  });
+
+  it("drops warnings when the per-file map would overflow the header", () => {
+    const results: Record<string, string> = {};
+    const notes: Record<string, { warnings: string[] }> = {};
+    for (let i = 0; i < 40; i++) {
+      results[String(i)] = `file-${i}.pdf`;
+      notes[String(i)] = {
+        warnings: [
+          `2 resources not fetched (remote access is disabled): https://example.com/${i}/${"a".repeat(120)}.png`,
+        ],
+      };
+    }
+    const compacted = compactFileNotes(notes, results);
+    expect(JSON.stringify(compacted).length).toBeLessThanOrEqual(6_000);
+    expect(Object.values(compacted).every((note) => note.warnings === undefined)).toBe(true);
+  });
+
+  it("keeps the other note fields when warnings overflow the header", () => {
+    const results: Record<string, string> = {};
+    const notes: Record<string, { targetMet?: boolean; warnings: string[] }> = {};
+    for (let i = 0; i < 40; i++) {
+      results[String(i)] = `file-${i}.pdf`;
+      notes[String(i)] = {
+        targetMet: false,
+        warnings: [
+          `2 resources not fetched (remote access is disabled): https://example.com/${i}/${"a".repeat(120)}.png`,
+        ],
+      };
+    }
+    const compacted = compactFileNotes(notes, results);
+    expect(compacted["0"]).toEqual({ targetMet: false });
+    expect(JSON.stringify(compacted).length).toBeLessThanOrEqual(6_000);
   });
 });
 
@@ -182,5 +283,16 @@ describe("pickChildFileNotes", () => {
       targetMet: false,
     });
     expect(pickChildFileNotes(null)).toBeUndefined();
+  });
+
+  it("lifts a step's warnings onto the pipeline child's note (#5704)", () => {
+    expect(
+      pickChildFileNotes({
+        steps: [
+          { step: 1, toolId: "html-to-pdf", notes: { warnings: ["2 resources not fetched"] } },
+          { step: 2, toolId: "rotate-pdf" },
+        ],
+      }),
+    ).toEqual({ warnings: ["2 resources not fetched"] });
   });
 });
