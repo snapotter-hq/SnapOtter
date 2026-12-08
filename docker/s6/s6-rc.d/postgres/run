@@ -1,4 +1,5 @@
 #!/command/with-contenv sh
+# shellcheck source=docker/embedded-lib.sh
 . /usr/local/bin/embedded-lib.sh
 # The postmaster gets only the allowlisted environment (exec_with_server_env),
 # never the app's secrets. It needs the port from here, which this shell still

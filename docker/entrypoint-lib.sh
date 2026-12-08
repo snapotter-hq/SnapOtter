@@ -114,7 +114,7 @@ remap_user_ids() {
     {
       echo "FATAL: PGID=$_ru_pgid belongs to the system group \"$_ru_group\" in the container image; refusing to delete it."
       if [ -n "$_ru_members" ]; then
-        echo "  Deleting it would also remove the users on that primary group: $(echo $_ru_members)."
+        echo "  Deleting it would also remove the users on that primary group: $_ru_members."
       fi
       echo "  System ids (below 1000, plus 65534) belong to accounts the base image ships (nobody, www-data, ...)."
       echo "  Pick a PGID of 1000 or above, or run the container as that user instead"

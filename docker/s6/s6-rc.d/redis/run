@@ -1,4 +1,5 @@
 #!/command/with-contenv sh
+# shellcheck source=docker/embedded-lib.sh
 . /usr/local/bin/embedded-lib.sh
 # A secured install's requirepass lives in this file, never on the command line.
 REDIS_CONF=/run/snapotter-redis.conf

@@ -4,6 +4,7 @@
 # data dir that already exists it guards the version, reapplies the per-install
 # passwords on secured installs, and fixes ownership.
 set -e
+# shellcheck source=docker/embedded-lib.sh
 . /usr/local/bin/embedded-lib.sh
 
 PGDATA=/data/postgres

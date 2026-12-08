@@ -1,4 +1,5 @@
 #!/command/with-contenv sh
+# shellcheck source=docker/embedded-lib.sh
 . /usr/local/bin/embedded-lib.sh
 cd /app/apps/api || exit 1
 # s6-setuidgid preserves the environment and does not set HOME, so the app would

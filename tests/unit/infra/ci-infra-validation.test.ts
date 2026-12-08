@@ -118,20 +118,57 @@ describe("Shell script lint (#1131)", () => {
     expect(install?.if).toBeUndefined();
   });
 
-  it("lints every docker .sh and the s6 shell services at warning severity", () => {
+  it("lints every docker .sh and the s6 shell services at the default severity", () => {
     const step = ci.jobs.lint.steps?.find((step) => step.name === "Lint shell scripts");
     expect(step, "lint must run shellcheck").toBeDefined();
     const script = step?.run ?? "";
     expect(script).toContain("find docker -name '*.sh' -print0");
-    expect(script).toContain("xargs -0 shellcheck --severity=warning");
+    expect(script).toContain("xargs -0 shellcheck\n");
+    // A severity flag would let style and info findings back below the gate.
+    expect(script).not.toContain("--severity");
     // s6 shebangs are unrecognized, so those files are named and forced to sh.
-    expect(script).toContain("--severity=warning --shell=sh");
+    expect(script).toContain("shellcheck --shell=sh");
+    expect(script).toContain("docker/embedded-lib.sh");
     expect(script).toContain("docker/s6/s6-rc.d/*/run");
     expect(script).toContain("docker/s6/s6-rc.d/*/finish");
     expect(script).toContain("docker/s6/s6-rc.d/postgres-init/up");
     // The execline `up` units are not sh and are excluded, not annotated.
     expect(script).not.toContain("s6-rc.d/*/up");
     expect(step?.if).toBeUndefined();
+  });
+
+  // The libs are copied to /usr/local/bin in the image, so shellcheck cannot
+  // resolve the `.` argument from the checkout. Each source line carries a
+  // repo-relative directive instead, which is also why the s6 command names
+  // embedded-lib.sh: a source target must be an input for the directive to
+  // resolve without -x.
+  it.each([
+    [
+      "docker/entrypoint.sh",
+      ["/usr/local/bin/entrypoint-lib.sh", "/usr/local/bin/embedded-lib.sh"],
+    ],
+    ["docker/entrypoint-lib.sh", []],
+    ["docker/embedded-lib.sh", []],
+    ["docker/reseed-ai-venv.sh", ["/usr/local/bin/entrypoint-lib.sh"]],
+    ["docker/embedded/postgres-bootstrap.sh", ["/usr/local/bin/embedded-lib.sh"]],
+    ["docker/s6/s6-rc.d/postgres/run", ["/usr/local/bin/embedded-lib.sh"]],
+    ["docker/s6/s6-rc.d/redis/run", ["/usr/local/bin/embedded-lib.sh"]],
+    ["docker/s6/s6-rc.d/snapotter/run", ["/usr/local/bin/embedded-lib.sh"]],
+    ["docker/s6/s6-rc.d/snapotter/finish", ["/usr/local/bin/embedded-lib.sh"]],
+  ])("pins the image-only sources in %s", (file, expected) => {
+    const lines = readFileSync(path.join(root, file), "utf8").split("\n");
+    const sources = lines.flatMap((line, index) => {
+      const match = line.match(/^\s*\.\s+(\/usr\/local\/bin\/\S+)$/);
+      return match ? [{ line: index + 1, path: match[1], directive: lines[index - 1] }] : [];
+    });
+
+    expect(sources.map((source) => source.path)).toEqual(expected);
+    for (const source of sources) {
+      expect(
+        source.directive,
+        `${file}:${source.line} must pin ${source.path} for shellcheck`,
+      ).toBe(`# shellcheck source=docker/${path.posix.basename(source.path)}`);
+    }
   });
 });
 
