@@ -43,8 +43,13 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
 
 ## Notes {#notes}
 
-- Input must be a `.csv` or `.json` file. CSV files should have a header row with column names.
-- The first column is used as the category label; the second column must be numeric and provides the data values. Only two columns are used.
-- JSON input should be an array of `{label, value}` objects, or a plain object whose keys become labels and values become data points.
+- Upload a `.csv` or `.json` file. The data format is read from the file's content, so a CSV file named `.json` still parses.
+- The value column is the rightmost column that holds numbers in more than half its rows. A rightmost column of negative values is passed over, since chart values cannot be negative.
+- The label column is the leftmost column that does not hold numbers in more than half its rows.
+- When every column is numeric, the first column is used for labels and the last for values.
+- A single column of numbers charts with the rows numbered 1, 2, 3.
+- The first row is treated as a header when none of its cells is a number.
+- JSON input can be an array of objects (`label` and `value` when present, otherwise the columns are detected as for CSV), an object of name to number, or an array wrapped in one property such as `{"data": [...]}`.
+- Numbers written for display, such as `"1,200"` and `$40`, are read as numbers.
 - Up to 100 data points by default, raised with `MAX_CHART_DATA_POINTS` (0 removes the cap). All values must be zero or greater.
 - Output is always a PNG image regardless of input format.

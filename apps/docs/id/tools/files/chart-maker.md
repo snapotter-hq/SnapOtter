@@ -1,8 +1,9 @@
 ---
 description: "Buat grafik batang, garis, atau lingkaran dari data CSV atau JSON."
-i18n_source_hash: 18d4f4a5b298
-i18n_provenance: human
-i18n_output_hash: d6e29322db52
+i18n_source_hash: 91941b1e86f7
+i18n_provenance: machine
+i18n_output_hash: c26c42ca5a98
+i18n_hash_version: 2
 ---
 
 # Chart Maker {#chart-maker}
@@ -46,8 +47,13 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
 
 ## Notes {#notes}
 
-- Input harus berupa file `.csv` atau `.json`. File CSV sebaiknya memiliki baris header dengan nama kolom.
-- Kolom pertama digunakan sebagai label kategori; kolom kedua harus numerik dan menyediakan nilai data. Hanya dua kolom yang digunakan.
-- Input JSON harus berupa array objek `{label, value}`, atau objek biasa yang key-nya menjadi label dan value-nya menjadi titik data.
+- Unggah file `.csv` atau `.json`. Format data dibaca dari isi file, sehingga file CSV bernama `.json` tetap diuraikan.
+- Kolom nilai adalah kolom paling kanan yang berisi angka di lebih dari separuh barisnya. Kolom paling kanan yang berisi nilai negatif dilewati, karena nilai diagram tidak boleh negatif.
+- Kolom label adalah kolom paling kiri yang tidak berisi angka di lebih dari separuh barisnya.
+- Jika semua kolom numerik, kolom pertama digunakan untuk label dan kolom terakhir untuk nilai.
+- Satu kolom angka dibuatkan diagram dengan baris bernomor 1, 2, 3.
+- Baris pertama diperlakukan sebagai header jika tidak ada sel di dalamnya yang berupa angka.
+- Input JSON dapat berupa array objek (`label` dan `value` jika ada, jika tidak kolom dideteksi seperti pada CSV), objek nama ke angka, atau array yang dibungkus dalam satu properti seperti `{"data": [...]}`.
+- Angka yang ditulis untuk tampilan, seperti `"1,200"` dan `$40`, dibaca sebagai angka.
 - Maksimum 100 titik data secara default, dapat dinaikkan dengan `MAX_CHART_DATA_POINTS` (0 menghapus batas). Semua nilai harus nol atau lebih besar.
 - Output selalu berupa gambar PNG terlepas dari format input.

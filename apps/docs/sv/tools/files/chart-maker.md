@@ -1,8 +1,9 @@
 ---
 description: "Skapa stapel-, linje- eller cirkeldiagram från CSV- eller JSON-data."
-i18n_source_hash: 18d4f4a5b298
-i18n_provenance: human
-i18n_output_hash: 7f34b37730f0
+i18n_source_hash: 91941b1e86f7
+i18n_provenance: machine
+i18n_output_hash: fe74bb0cc278
+i18n_hash_version: 2
 ---
 
 # Chart Maker {#chart-maker}
@@ -46,8 +47,13 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
 
 ## Notes {#notes}
 
-- Indata måste vara en `.csv`- eller `.json`-fil. CSV-filer bör ha en rubrikrad med kolumnnamn.
-- Den första kolumnen används som kategorietikett; den andra kolumnen måste vara numerisk och tillhandahåller datavärdena. Endast två kolumner används.
-- JSON-indata bör vara en array av `{label, value}`-objekt, eller ett enkelt objekt vars nycklar blir etiketter och vars värden blir datapunkter.
+- Ladda upp en `.csv`- eller `.json`-fil. Dataformatet läses från filens innehåll, så en CSV-fil med namnet `.json` bearbetas ändå.
+- Värdekolumnen är den kolumn längst till höger som innehåller tal i mer än hälften av sina rader. En kolumn längst till höger med negativa värden hoppas över, eftersom diagramvärden inte kan vara negativa.
+- Etikettkolumnen är den kolumn längst till vänster som inte innehåller tal i mer än hälften av sina rader.
+- När varje kolumn är numerisk används den första kolumnen för etiketter och den sista för värden.
+- En enda kolumn med tal ritas med raderna numrerade 1, 2, 3.
+- Den första raden behandlas som en rubrikrad när ingen av dess celler är ett tal.
+- JSON-indata kan vara en array av objekt (`label` och `value` om de finns, annars identifieras kolumnerna som för CSV), ett objekt från namn till tal, eller en array inslagen i en egenskap, som `{"data": [...]}`.
+- Tal skrivna för visning, som `"1,200"` och `$40`, läses som tal.
 - Högst 100 datapunkter som standard, höjs med `MAX_CHART_DATA_POINTS` (0 tar bort gränsen). Alla värden måste vara noll eller större.
 - Utdata är alltid en PNG-bild oavsett indataformat.
