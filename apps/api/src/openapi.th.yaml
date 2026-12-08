@@ -16205,7 +16205,7 @@ paths:
         แยกข้อความจากเอกสาร PDF ที่สแกนทีละหน้า Fast ใช้
         รันไทม์ Tesseract ในตัว Balanced และ Best ใช้ลายเซ็นเสริม
         รันไทม์ RapidOCR พร้อมด้วยรุ่น PP-OCR ONNX ที่ปักหมุดไว้ คำขอระดับที่ชัดเจน
-        ไม่เคยดาวน์เกรดอย่างเงียบ ๆ คำขอสามารถเลือกได้สูงสุด 50 หน้า
+        ไม่เคยดาวน์เกรดอย่างเงียบ ๆ คำขอสามารถเลือกได้สูงสุด MAX_OCR_PDF_PAGES หน้า (ค่าเริ่มต้น 50; 0 หมายถึงไม่จำกัด)
       security:
         - bearerAuth: []
       requestBody:
@@ -31089,9 +31089,9 @@ x-i18n:
       provenance: machine
       outputHash: 2d9dfe74b2d1
     paths./api/v1/tools/pdf/ocr-pdf.post.description:
-      sourceHash: fbed951c39df
+      sourceHash: 212e86bf8e8f
       provenance: machine
-      outputHash: 7a749c170833
+      outputHash: 3d030662e772
     paths./api/v1/tools/files/chart-maker.post.summary:
       sourceHash: dbcca76ccbf5
       provenance: machine

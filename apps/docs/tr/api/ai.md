@@ -1,8 +1,8 @@
 ---
 description: "Tüm yerel ML araçlarını içeren AI motoru referansı. Arka plan kaldırma, büyütme, OCR, yüz algılama, fotoğraf onarımı ve daha fazlası."
-i18n_source_hash: 110b61b1560b
+i18n_source_hash: d696ea6a23cf
 i18n_provenance: machine
-i18n_output_hash: de58e3851691
+i18n_output_hash: 5228a08892fc
 i18n_hash_version: 2
 ---
 
@@ -210,7 +210,7 @@ Yapay zeka destekli OCR kullanarak taranmış PDF belgelerinden sayfa sayfa meti
 | `enhance` | boolean | Seviyeye bağlı | Yerel kontrastı iyileştirin. Fast doğrudan uygular; doğru katmanlar, yalnızca kalibre edilmiş puanlama OCR'yi iyileştirdiğinde varyantı korur. Best için varsayılan olarak açıktır |
 | `engine` | string | - | Kullanımdan kaldırılmış uyumluluk takma adı. `tesseract` değerini `fast` değerine ve eski `paddleocr` değerini `balanced` değerine eşler; PaddlePaddle yüklemez |
 
-Aynı sürüm düşürmeme ve Korece ile Arapça uyumluluk kuralları PDF OCR için de geçerlidir. PDF sayfaları tanımadan önce rasterleştirilir ve bir istek en fazla 50 sayfa seçebilir.
+Aynı sürüm düşürmeme ve Korece ile Arapça uyumluluk kuralları PDF OCR için de geçerlidir. PDF sayfaları tanımadan önce rasterleştirilir ve bir istek en fazla `MAX_OCR_PDF_PAGES` sayfa seçebilir (varsayılan 50; 0 sınırsız demektir).
 
 ## Yüz / PII Bulanıklaştırma {#face-pii-blur}
 

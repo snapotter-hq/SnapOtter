@@ -206,7 +206,7 @@ Extracts text from scanned PDF documents using AI-powered OCR, page by page.
 | `enhance` | boolean | Tier-dependent | Improve local contrast. Fast applies it directly; accurate tiers keep the variant only when calibrated scoring improves OCR. Defaults on for Best |
 | `engine` | string | - | Deprecated compatibility alias. Maps `tesseract` to `fast` and the legacy `paddleocr` value to `balanced`; it does not load PaddlePaddle |
 
-The same no-downgrade and Korean and Arabic compatibility rules apply to PDF OCR. PDF pages are rasterized before recognition, and one request can select at most 50 pages.
+The same no-downgrade and Korean and Arabic compatibility rules apply to PDF OCR. PDF pages are rasterized before recognition, and one request can select at most `MAX_OCR_PDF_PAGES` pages (50 by default; 0 means unlimited).
 
 ## Face / PII Blur {#face-pii-blur}
 

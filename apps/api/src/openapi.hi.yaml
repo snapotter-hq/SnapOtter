@@ -16260,7 +16260,7 @@ paths:
         स्कैन किए गए PDF दस्तावेज़ों से पेज दर पेज टेक्स्ट निकालें। Fast का उपयोग करता है
         अंतर्निहित Tesseract रनटाइम। Balanced और Best हस्ताक्षरित वैकल्पिक का उपयोग करें
         पिन किए गए PP-OCR ONNX मॉडल के साथ RapidOCR रनटाइम। स्पष्ट स्तरीय अनुरोध
-        कभी भी चुपचाप डाउनग्रेड न करें। एक अनुरोध अधिकतम 50 पृष्ठों का चयन कर सकता है।
+        कभी भी चुपचाप डाउनग्रेड न करें। एक अनुरोध अधिकतम MAX_OCR_PDF_PAGES पृष्ठों का चयन कर सकता है (डिफ़ॉल्ट 50; 0 का अर्थ असीमित है)।
       security:
         - bearerAuth: []
       requestBody:
@@ -31156,9 +31156,9 @@ x-i18n:
       provenance: machine
       outputHash: 2d9dfe74b2d1
     paths./api/v1/tools/pdf/ocr-pdf.post.description:
-      sourceHash: fbed951c39df
+      sourceHash: 212e86bf8e8f
       provenance: machine
-      outputHash: b79f6864833b
+      outputHash: 6aee0ee59023
     paths./api/v1/tools/files/chart-maker.post.summary:
       sourceHash: dbcca76ccbf5
       provenance: machine

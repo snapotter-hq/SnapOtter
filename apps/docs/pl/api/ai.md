@@ -1,8 +1,8 @@
 ---
 description: "Dokumentacja silnika AI ze wszystkimi lokalnymi narzędziami ML. Usuwanie tła, powiększanie, OCR, wykrywanie twarzy, renowacja zdjęć i więcej."
-i18n_source_hash: 110b61b1560b
+i18n_source_hash: d696ea6a23cf
 i18n_provenance: machine
-i18n_output_hash: 62dcbf53f7c4
+i18n_output_hash: 737ba91e8a13
 i18n_hash_version: 2
 ---
 
@@ -210,7 +210,7 @@ Wyodrębnia tekst ze skanowanych dokumentów PDF przy użyciu OCR wspieranego pr
 | `enhance` | boolean | Zależne od poziomu | Popraw lokalny kontrast. Fast stosuje go bezpośrednio; dokładne poziomy utrzymują wariant tylko wtedy, gdy skalibrowana punktacja poprawia OCR. Domyślnie włączone dla Best |
 | `engine` | string | - | Przestarzały alias zgodności. Mapuje `tesseract` na `fast` i starszą wartość `paddleocr` na `balanced`; nie ładuje PaddlePaddle |
 
-Te same zasady braku przechodzenia na niższy poziom i zgodności z językiem koreańskim i arabskim mają zastosowanie do OCR PDF. Strony PDF są rasteryzowane przed rozpoznaniem, a jedno żądanie może wybrać maksymalnie 50 stron.
+Te same zasady braku przechodzenia na niższy poziom i zgodności z językiem koreańskim i arabskim mają zastosowanie do OCR PDF. Strony PDF są rasteryzowane przed rozpoznaniem, a jedno żądanie może wybrać maksymalnie `MAX_OCR_PDF_PAGES` stron (domyślnie 50; 0 oznacza brak limitu).
 
 ## Rozmycie twarzy / danych osobowych {#face-pii-blur}
 

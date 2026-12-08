@@ -16207,7 +16207,7 @@ paths:
         スキャンした PDF ドキュメントからページごとにテキストを抽出します。 Fast は、
         組み込みの Tesseract ランタイム。 Balanced および Best は、オプションの署名付き
         固定された PP-OCR ONNX モデルを使用した RapidOCR ランタイム。 明示的な階層リクエスト
-        決して黙ってダウングレードしないでください。 リクエストでは最大 50 ページを選択できます。
+        決して黙ってダウングレードしないでください。 リクエストでは最大 MAX_OCR_PDF_PAGES ページを選択できます (デフォルトは 50、0 は無制限)。
       security:
         - bearerAuth: []
       requestBody:
@@ -31091,9 +31091,9 @@ x-i18n:
       provenance: machine
       outputHash: 2d9dfe74b2d1
     paths./api/v1/tools/pdf/ocr-pdf.post.description:
-      sourceHash: fbed951c39df
+      sourceHash: 212e86bf8e8f
       provenance: machine
-      outputHash: 7be0ddb62f0f
+      outputHash: 255c4a281f84
     paths./api/v1/tools/files/chart-maker.post.summary:
       sourceHash: dbcca76ccbf5
       provenance: machine

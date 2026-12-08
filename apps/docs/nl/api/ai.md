@@ -1,8 +1,8 @@
 ---
 description: "AI-engine-referentie met alle lokale ML-tools. Achtergrondverwijdering, upscaling, OCR, gezichtsdetectie, fotorestauratie en meer."
-i18n_source_hash: 110b61b1560b
+i18n_source_hash: d696ea6a23cf
 i18n_provenance: machine
-i18n_output_hash: a65247e681f9
+i18n_output_hash: c99ac477f0e6
 i18n_hash_version: 2
 ---
 
@@ -210,7 +210,7 @@ Extraheert tekst uit gescande PDF-documenten met AI-gestuurde OCR, pagina voor p
 | `enhance` | boolean | Niveau-afhankelijk | Verbeter het lokale contrast. Fast past het direct toe; nauwkeurige niveaus behouden de variant alleen als de gekalibreerde score OCR verbetert. Standaard ingeschakeld voor best |
 | `engine` | string | - | Verouderde compatibiliteitsalias. Wijst `tesseract` toe aan `fast` en de oude `paddleocr`-waarde aan `balanced`; PaddlePaddle wordt niet geladen |
 
-Dezelfde regels voor het niet terugvallen op een lager niveau en de Koreaanse en Arabische compatibiliteit gelden voor PDF-OCR. PDF-pagina's worden vóór herkenning gerasterd, en één verzoek kan maximaal 50 pagina's selecteren.
+Dezelfde regels voor het niet terugvallen op een lager niveau en de Koreaanse en Arabische compatibiliteit gelden voor PDF-OCR. PDF-pagina's worden vóór herkenning gerasterd, en één verzoek kan maximaal `MAX_OCR_PDF_PAGES` pagina's selecteren (standaard 50; 0 betekent onbeperkt).
 
 ## Gezicht / PII vervagen {#face-pii-blur}
 

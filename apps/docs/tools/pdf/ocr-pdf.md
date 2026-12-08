@@ -55,5 +55,5 @@ Returns `202 Accepted`. Track progress via SSE at `/api/v1/jobs/{jobId}/progress
 - PDF pages are rasterized at high resolution before OCR. `best` runs the higher-accuracy medium PP-OCRv6 models and scores orientation and enhancement variants, improving recognition at the cost of speed.
 - The `auto` language setting enables recognition across the supported script set; an explicit hint can improve results for a known document language.
 - You can target specific pages using ranges (`"1-3"`), comma-separated lists (`"1,3,5"`), or `"all"` for every page.
-- A request can process at most 50 pages. Rasterized scratch data is capped at 512 MiB and the aggregate UTF-8 OCR response is capped at 1,000,000 bytes; over-limit jobs fail rather than returning partial text.
+- A request can process at most `MAX_OCR_PDF_PAGES` pages (50 by default; set the server variable to 0 for no page limit). Rasterized scratch data is capped at 512 MiB and the aggregate UTF-8 OCR response is capped at 1,000,000 bytes; over-limit jobs fail rather than returning partial text.
 - For PDFs that already contain selectable text, consider using the faster [PDF to Text](./pdf-to-text) tool instead.

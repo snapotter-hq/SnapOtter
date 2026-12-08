@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo engine AI với tất cả công cụ ML chạy cục bộ. Xóa nền, upscale, OCR, phát hiện khuôn mặt, phục chế ảnh và nhiều tính năng khác."
-i18n_source_hash: 110b61b1560b
+i18n_source_hash: d696ea6a23cf
 i18n_provenance: machine
-i18n_output_hash: ec19a870a8c4
+i18n_output_hash: 077da0c4dd32
 i18n_hash_version: 2
 ---
 
@@ -210,7 +210,7 @@ Trích xuất văn bản từ tài liệu PDF đã quét bằng OCR chạy trên
 | `enhance` | boolean | Phụ thuộc vào bậc | Cải thiện độ tương phản cục bộ. Fast áp dụng trực tiếp; các bậc chính xác chỉ giữ lại biến thể khi điểm số đã hiệu chỉnh cải thiện OCR. Mặc định bật cho Best |
 | `engine` | string | - | Bí danh tương thích không được dùng nữa. Ánh xạ `tesseract` thành `fast` và giá trị `paddleocr` kế thừa thành `balanced`; nó không tải PaddlePaddle |
 
-Quy tắc không hạ cấp và tương thích tiếng Hàn và tiếng Ả Rập tương tự cũng áp dụng cho PDF OCR. Các trang PDF được rasterized trước khi nhận dạng và một yêu cầu có thể chọn tối đa 50 trang.
+Quy tắc không hạ cấp và tương thích tiếng Hàn và tiếng Ả Rập tương tự cũng áp dụng cho PDF OCR. Các trang PDF được rasterized trước khi nhận dạng và một yêu cầu có thể chọn tối đa `MAX_OCR_PDF_PAGES` trang (mặc định 50; 0 nghĩa là không giới hạn).
 
 ## Làm mờ khuôn mặt / PII {#face-pii-blur}
 

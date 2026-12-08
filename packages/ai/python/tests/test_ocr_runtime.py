@@ -1509,6 +1509,39 @@ class OcrRuntimeTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "rasterized"):
             runtime.recognize_pages(((1, pdf),), {"quality": "balanced"})
 
+    def test_pdf_mode_honors_a_lowered_page_cap(self):
+        small = FakeBackend(
+            lambda path: candidate([(Path(path).stem, 0.9, box(0, 0))])
+        )
+        runtime = self.runtime(RecordingFactory({("small", "unified"): small}))
+
+        with self.assertRaisesRegex(ocr_runtime.OcrLimitError, "at most 2 rasterized pages"):
+            runtime.recognize_pages(
+                ((1, self.image), (2, self.image), (3, self.image)),
+                {"quality": "balanced", "language": "en", "maxPages": 2},
+            )
+
+    def test_pdf_mode_keeps_the_50_page_default(self):
+        small = FakeBackend(lambda path: candidate([("page", 0.9, box(0, 0))]))
+        runtime = self.runtime(RecordingFactory({("small", "unified"): small}))
+
+        with self.assertRaisesRegex(ocr_runtime.OcrLimitError, "at most 50 rasterized pages"):
+            runtime.recognize_pages(
+                tuple((page, self.image) for page in range(1, 52)),
+                {"quality": "balanced", "language": "en"},
+            )
+
+    def test_pdf_mode_lifts_the_page_cap_at_zero(self):
+        small = FakeBackend(lambda path: candidate([("page", 0.9, box(0, 0))]))
+        runtime = self.runtime(RecordingFactory({("small", "unified"): small}))
+
+        result = runtime.recognize_pages(
+            tuple((page, self.image) for page in range(1, 52)),
+            {"quality": "balanced", "language": "en", "maxPages": 0},
+        )
+
+        self.assertEqual(result["pages"], 51)
+
     def test_pdf_mixed_balanced_provenance_never_claims_best(self):
         first = self.root / "page-1.png"
         second = self.root / "page-2.png"

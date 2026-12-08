@@ -381,6 +381,8 @@ export interface PdfOcrOptions {
   language?: string;
   pages?: string;
   enhance?: boolean;
+  /** Most pages a selection may span. Omitted keeps the 50-page default; 0 lifts it. */
+  maxPages?: number;
   signal?: AbortSignal;
   /**
    * Called once the accurate runtime's budget is known, just before it starts,
@@ -433,6 +435,7 @@ export async function extractPdfText(
           pages: opts.pages ?? "all",
           language: (opts.language ?? "auto") as TesseractLanguage,
           enhance: opts.enhance ?? false,
+          maxPages: opts.maxPages,
           signal: opts.signal,
           onProgress: heartbeatProgress,
         }),
@@ -457,6 +460,7 @@ export async function extractPdfText(
     (heartbeatProgress) =>
       preparePdfOcrPages(inputPath, dirname(inputPath), {
         pages: opts.pages ?? "all",
+        maxPages: opts.maxPages,
         signal: opts.signal,
         onProgress: heartbeatProgress,
       }),
@@ -482,6 +486,7 @@ export async function extractPdfText(
               quality,
               language: opts.language ?? "auto",
               enhance: opts.enhance ?? quality === "best",
+              maxPages: opts.maxPages,
             }),
           ],
           { timeoutMs: runtimeTimeoutMs, signal: opts.signal },

@@ -16261,7 +16261,7 @@ paths:
         Extraia texto de documentos PDF digitalizados página por página. Fast usa o
         tempo de execução Tesseract integrado. Balanced e Best usam o sinal opcional
         Tempo de execução RapidOCR com modelos PP-OCR ONNX fixados. Solicitações de nível explícito
-        nunca faça downgrade silenciosamente. Uma solicitação pode selecionar no máximo 50 páginas.
+        nunca faça downgrade silenciosamente. Uma solicitação pode selecionar no máximo MAX_OCR_PDF_PAGES páginas (50 por padrão; 0 significa ilimitado).
       security:
         - bearerAuth: []
       requestBody:
@@ -31160,9 +31160,9 @@ x-i18n:
       provenance: machine
       outputHash: 0303d41d5976
     paths./api/v1/tools/pdf/ocr-pdf.post.description:
-      sourceHash: fbed951c39df
+      sourceHash: 212e86bf8e8f
       provenance: machine
-      outputHash: d08ca179dcc4
+      outputHash: ae2a54881227
     paths./api/v1/tools/files/chart-maker.post.summary:
       sourceHash: dbcca76ccbf5
       provenance: machine

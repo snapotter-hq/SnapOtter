@@ -853,7 +853,11 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
               await assertOcrPdfPageSelection(
                 file.path,
                 ocrPdfPagesSetting(parsedSteps[0]?.parsedSettings),
-                { signal: ingressSignal, log: request.log },
+                {
+                  maxPages: env.MAX_OCR_PDF_PAGES,
+                  signal: ingressSignal,
+                  log: request.log,
+                },
               );
               await storeValidatedOcrPdf(file, uploadKey, {
                 maxBytes: resolveOcrEncodedInputLimit(env.MAX_UPLOAD_SIZE_MB),
@@ -1741,7 +1745,11 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                 await assertOcrPdfPageSelection(
                   file.path,
                   ocrPdfPagesSetting(parsedSteps[0]?.parsedSettings),
-                  { signal: ingressSignal, log: request.log },
+                  {
+                    maxPages: env.MAX_OCR_PDF_PAGES,
+                    signal: ingressSignal,
+                    log: request.log,
+                  },
                 );
                 await storeValidatedOcrPdf(file, uploadKey, {
                   maxBytes: resolveOcrEncodedInputLimit(env.MAX_UPLOAD_SIZE_MB),

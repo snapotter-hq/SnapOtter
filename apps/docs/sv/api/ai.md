@@ -1,8 +1,8 @@
 ---
 description: "Referens för AI-motorn med alla lokala ML-verktyg. Bakgrundsborttagning, uppskalning, OCR, ansiktsdetektering, fotorestaurering och mer."
-i18n_source_hash: 110b61b1560b
+i18n_source_hash: d696ea6a23cf
 i18n_provenance: machine
-i18n_output_hash: eb3e80a85d23
+i18n_output_hash: 503608a2bb22
 i18n_hash_version: 2
 ---
 
@@ -210,7 +210,7 @@ Extraherar text från inskannade PDF-dokument med AI-driven OCR, sida för sida.
 | `enhance` | boolean | Tierberoende | Förbättra den lokala kontrasten. Fast applicerar det direkt; exakta nivåer behåller varianten endast när kalibrerad poängsättning förbättrar OCR. Aktiverat som standard för Best |
 | `engine` | string | - | Utfasat kompatibilitetsalias. Mappar `tesseract` till `fast` och det äldre `paddleocr`-värdet till `balanced`; det laddar inte PaddlePaddle |
 
-Samma regler om ingen nedgradering och koreansk och arabisk kompatibilitet gäller för PDF-OCR. PDF-sidor rastreras före igenkänning, och en begäran kan välja högst 50 sidor.
+Samma regler om ingen nedgradering och koreansk och arabisk kompatibilitet gäller för PDF-OCR. PDF-sidor rastreras före igenkänning, och en begäran kan välja högst `MAX_OCR_PDF_PAGES` sidor (50 som standard; 0 betyder obegränsat).
 
 ## Oskärp ansikten / PII {#face-pii-blur}
 

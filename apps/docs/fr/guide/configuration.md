@@ -1,8 +1,8 @@
 ---
 description: "Toutes les variables d'environnement de SnapOtter avec leurs valeurs par défaut. Configurez l'authentification, le stockage, les modèles d'IA, l'analytique et plus encore."
-i18n_source_hash: 93eacee336a3
+i18n_source_hash: cbe14e3bcc5c
 i18n_provenance: machine
-i18n_output_hash: 33fc09654949
+i18n_output_hash: bd5ceb3d00bf
 i18n_hash_version: 2
 ---
 
@@ -105,6 +105,7 @@ Note sur la télémétrie : le mode intégré hérite de la valeur d'analytique 
 | `CONCURRENT_JOBS` | `0` (auto) | Nombre de tâches par lots exécutées en parallèle. Mettez 0 pour détecter automatiquement selon les cœurs CPU disponibles. |
 | `MAX_MEGAPIXELS` | `0` (aucune limite de l'application) | Résolution d'image maximale autorisée en mégapixels. Mettez 0 pour supprimer la limite propre à SnapOtter. Le décodeur d'images refuse toujours tout ce qui dépasse environ 268 MP (16383 x 16383 pixels) : une valeur supérieure à 268 n'a donc aucun effet supplémentaire. |
 | `MAX_OCR_INPUT_PIXELS` | `40000000` | Image la plus grande, en pixels, que l'OCR d'images accepte. Un envoi plus grand reçoit un `400` avant la mise en file du travail, et l'erreur indique la limite et les dimensions de l'image. Mettez 0 pour supprimer la limite propre à l'OCR ; le décodeur d'images refuse toujours tout ce qui dépasse environ 268 MP. |
+| `MAX_OCR_PDF_PAGES` | `50` | Nombre maximal de pages qu'une demande d'OCR de PDF peut sélectionner. Une sélection plus grande reçoit un `400` qui nomme la limite. Définissez-le sur 0 pour ne pas avoir de limite de pages ; le plafond d'octets de sortie et la limite de temps du travail s'appliquent toujours. |
 | `MAX_CPU_UPSCALE_MP` | `4` | Plus grande entrée, en mégapixels, que l'agrandissement par IA accepte sur un hôte sans GPU. La sortie agrandie est également plafonnée à 16 fois cette valeur (64 MP par défaut), si bien qu'un facteur d'échelle élevé abaisse encore la limite d'entrée. Une image plus grande est réduite pour tenir avant l'agrandissement ; si le résultat n'était alors pas plus grand que l'original, la requête est refusée. Lanczos ignore la limite d'entrée mais pas le plafond de sortie. Mettez 0 pour aucune limite, ce qui demande beaucoup de RAM : RealESRGAN construit toujours en interne un tampon 4x. |
 | `MAX_WORKSPACE_SIZE_GB` | `0` (illimité) | Plafond en Go de la taille cumulée des téléversements et des résultats stockés dans l'espace de travail. Une fois dépassé, les téléversements et les requêtes d'outils reçoivent un 503 jusqu'à l'expiration des fichiers après `FILE_MAX_AGE_HOURS`. Mettez 0 pour illimité ; le stockage local refuse toujours les écritures avec un 503 lorsqu'il reste moins de 0,5 Go libre sur le disque. L'image publiée est livrée avec `0` ; une compilation depuis les sources démarre à 10. |
 | `MAX_WORKER_THREADS` | `0` (auto) | Nombre maximal de threads de travail pour le traitement d'images. Mettez 0 pour détecter automatiquement selon les cœurs CPU disponibles. |

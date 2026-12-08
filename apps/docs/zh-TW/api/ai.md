@@ -1,8 +1,8 @@
 ---
 description: "AI 引擎參考，涵蓋所有本機 ML 工具。去背、放大、OCR、人臉偵測、相片修復等。"
-i18n_source_hash: 110b61b1560b
+i18n_source_hash: d696ea6a23cf
 i18n_provenance: machine
-i18n_output_hash: d47ec6c02263
+i18n_output_hash: f1d99d7a516a
 i18n_hash_version: 2
 ---
 
@@ -210,7 +210,7 @@ done
 | `enhance` | boolean | 取決於層級 | 提升局部對比。Fast 會直接套用；精確層級只有在校準評分能改善 OCR 時才會保留該變體。Best 預設為開啟 |
 | `engine` | string | - | 已棄用的相容性別名。將 `tesseract` 對應到 `fast`，並將舊版 `paddleocr` 值對應到 `balanced`；它不會載入 PaddlePaddle |
 
-PDF OCR 也適用相同的不降級與韓語和阿拉伯語相容性規則。PDF 頁面會在辨識前先點陣化，且一次請求最多可選取 50 頁。
+PDF OCR 也適用相同的不降級與韓語和阿拉伯語相容性規則。PDF 頁面會在辨識前先點陣化，且一次請求最多可選取 `MAX_OCR_PDF_PAGES` 頁（預設 50；0 表示無限制）。
 
 ## 人臉 / PII 模糊 {#face-pii-blur}
 

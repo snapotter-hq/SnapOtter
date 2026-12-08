@@ -123,10 +123,31 @@ describe("parsePdfPageSpec", () => {
     expect(() => parsePdfPageSpec("1,11", 10)).toThrow("document has 10 pages");
   });
 
-  it("rejects selections over the fixed safety cap before rasterization", () => {
+  it("defaults to the fixed 50-page safety cap before rasterization", () => {
     expect(MAX_PDF_OCR_PAGES).toBe(50);
     expect(() => parsePdfPageSpec("1-51", 100)).toThrow("Too many pages for OCR (max 50)");
     expect(() => parsePdfPageSpec("all", 51)).toThrow("Too many pages for OCR (max 50)");
+  });
+
+  it("accepts a selection over 50 pages when the caller raises the cap", () => {
+    expect(parsePdfPageSpec("all", 120, 120)).toHaveLength(120);
+    expect(parsePdfPageSpec("1-51", 100, 60)).toHaveLength(51);
+  });
+
+  it("names the caller's lowered cap in the error", () => {
+    expect(() => parsePdfPageSpec("all", 30, 10)).toThrow(
+      "Too many pages for OCR (max 10), selection has 30",
+    );
+  });
+
+  it("lifts the cap when the caller passes 0", () => {
+    expect(parsePdfPageSpec("all", 300, 0)).toHaveLength(300);
+  });
+
+  it("rejects a negative page cap", () => {
+    expect(() => parsePdfPageSpec("all", 3, -1)).toThrow(
+      "PDF OCR page cap must be a non-negative integer",
+    );
   });
 
   it("reports the resolved selection size in the cap error", () => {
@@ -163,6 +184,23 @@ describe("parsePdfPageSpec", () => {
 });
 
 describe("runTesseractPdf", () => {
+  it("honors a caller-lowered page cap before rasterizing", async () => {
+    mockSuccessfulGhostscript(3);
+
+    await expect(
+      preparePdfOcrPages(inputPath, scratchDir, { pages: "all", maxPages: 2 }),
+    ).rejects.toThrow("Too many pages for OCR (max 2), selection has 3");
+  });
+
+  it("lifts the default page cap when the caller passes 0", async () => {
+    mockSuccessfulGhostscript(60);
+
+    const result = await runTesseractPdf(inputPath, scratchDir, { pages: "all", maxPages: 0 });
+
+    expect(result.pages).toBe(60);
+    expect(mockRunAdaptiveTesseract).toHaveBeenCalledTimes(60);
+  });
+
   it("can prepare ordered raster pages for the isolated accurate runtime", async () => {
     mockSuccessfulGhostscript(3);
 
