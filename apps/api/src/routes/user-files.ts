@@ -132,7 +132,7 @@ export function thumbnailContentType(mimeType: string): "image/webp" | "image/pn
  * actually measured.
  *
  * validateImageBuffer() reports {width: 0, height: 0} by design for
- * CLI_DECODED_FORMATS members (HEIC, RAW, PSD, TGA, ...): it intentionally
+ * SKIPS_SHARP_METADATA members (HEIC, RAW, PSD, TGA, ...): it intentionally
  * skips decoding on upload, so 0 there means "unknown", not a real size.
  * 0x0 is never a genuine image dimension, so treat it the same as an
  * invalid/failed validation and store null instead of the literal 0.
