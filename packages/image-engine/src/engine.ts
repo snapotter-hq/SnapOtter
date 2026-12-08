@@ -48,6 +48,12 @@ export function configureSharpConcurrency(threads: number): number {
   return sharp.concurrency(threads);
 }
 
+/**
+ * Handlers for `processImage` only. This is not the production dispatch seam:
+ * image tools call the operations in `./operations/` directly from their route
+ * process function, which the tool registry registers. Adding a key here
+ * exposes nothing to the API, pipelines, or batch runs.
+ */
 const OPERATION_MAP: Record<
   string,
   (image: Sharp, options: Record<string, unknown>) => Promise<Sharp>
@@ -238,6 +244,11 @@ async function materializeStage(
 
 /**
  * Process an image through a pipeline of operations.
+ *
+ * Library and test only: no API route, pipeline, or batch run calls this.
+ * Production image tools import the individual operations in `./operations/`
+ * and call them from their route process function, which the tool registry
+ * registers. Adding an `OPERATION_MAP` entry on its own reaches no tool.
  *
  * @param input - The raw image buffer
  * @param operations - Array of operations to apply in sequence
