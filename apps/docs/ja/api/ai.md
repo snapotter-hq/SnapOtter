@@ -1,8 +1,8 @@
 ---
 description: "すべてのローカル ML ツールを網羅した AI エンジンリファレンス。背景除去、アップスケーリング、OCR、顔検出、写真復元など。"
-i18n_source_hash: 110b61b1560b
+i18n_source_hash: d696ea6a23cf
 i18n_provenance: machine
-i18n_output_hash: 0c68db59a699
+i18n_output_hash: e0f6c175d53f
 i18n_hash_version: 2
 ---
 
@@ -210,7 +210,7 @@ AI ベースの OCR を使用して、スキャンされた PDF ドキュメン�
 | `enhance` | boolean | ティアに依存 | 局所的なコントラストを改善します。Fast では直接適用し、高精度ティアでは調整済みスコアリングによって OCR が改善する場合にのみバリアントを採用します。Best ではデフォルトで有効です。 |
 | `engine` | string | - | 非推奨の互換性エイリアス。`tesseract` を `fast` に、従来の `paddleocr` 値を `balanced` にマッピングします。PaddlePaddle は読み込みません。 |
 
-同じダウングレードなしのルールと、韓国語とアラビア語の互換性ルールが PDF OCR にも適用されます。 PDF ページは認識前にラスタライズされ、1 つのリクエストで最大 50 ページを選択できます。
+同じダウングレードなしのルールと、韓国語とアラビア語の互換性ルールが PDF OCR にも適用されます。 PDF ページは認識前にラスタライズされ、1 つのリクエストで最大 `MAX_OCR_PDF_PAGES` ページを選択できます (デフォルトは 50、0 は無制限)。
 
 ## 顔 / 個人情報のぼかし {#face-pii-blur}
 

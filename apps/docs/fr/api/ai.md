@@ -1,8 +1,8 @@
 ---
 description: "Référence du moteur d'IA avec tous les outils de ML locaux. Suppression d'arrière-plan, agrandissement, OCR, détection de visages, restauration de photos, et plus encore."
-i18n_source_hash: 110b61b1560b
+i18n_source_hash: d696ea6a23cf
 i18n_provenance: machine
-i18n_output_hash: e9d881227710
+i18n_output_hash: 5c19c4ea2e9b
 i18n_hash_version: 2
 ---
 
@@ -211,7 +211,7 @@ Extrait le texte de documents PDF numérisés à l'aide d'un OCR alimenté par I
 | `enhance` | booléen | Dépend du niveau | Améliorer le contraste local. Fast l'applique directement ; les niveaux précis conservent la variante uniquement lorsque la notation calibrée améliore OCR. Activé par défaut pour le meilleur |
 | `engine` | chaîne | - | Alias ​​de compatibilité obsolète. Mappe `tesseract` à `fast` et la valeur `paddleocr` héritée à `balanced` ; il ne charge pas PaddlePaddle |
 
-Les mêmes règles de non-rétrogradation et de compatibilité pour le coréen et l'arabe s'appliquent à PDF OCR. Les pages PDF sont rastérisées avant la reconnaissance, et une requête peut sélectionner au maximum 50 pages.
+Les mêmes règles de non-rétrogradation et de compatibilité pour le coréen et l'arabe s'appliquent à PDF OCR. Les pages PDF sont rastérisées avant la reconnaissance, et une requête peut sélectionner au maximum `MAX_OCR_PDF_PAGES` pages (50 par défaut ; 0 signifie illimité).
 
 ## Floutage de visages / PII {#face-pii-blur}
 

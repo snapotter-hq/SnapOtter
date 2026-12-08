@@ -526,7 +526,11 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
                 await assertOcrPdfPageSelection(
                   file.path,
                   ocrPdfPagesSetting(resolvedSettingsList[i]),
-                  { signal: ingressSignal, log: request.log },
+                  {
+                    maxPages: env.MAX_OCR_PDF_PAGES,
+                    signal: ingressSignal,
+                    log: request.log,
+                  },
                 );
                 await storeValidatedOcrPdf(file, key, {
                   maxBytes: ocrUploadLimits?.fileBytes ?? file.size,

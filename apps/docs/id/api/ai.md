@@ -1,8 +1,8 @@
 ---
 description: "Referensi mesin AI dengan semua alat ML lokal. Penghapusan latar belakang, upscaling, OCR, deteksi wajah, restorasi foto, dan lainnya."
-i18n_source_hash: 110b61b1560b
+i18n_source_hash: d696ea6a23cf
 i18n_provenance: machine
-i18n_output_hash: 9381829b6b99
+i18n_output_hash: 8a82ca98a22f
 i18n_hash_version: 2
 ---
 
@@ -210,7 +210,7 @@ Mengekstrak teks dari dokumen PDF hasil pindaian menggunakan OCR bertenaga AI, h
 | `enhance` | boolean | Bergantung pada tingkatan | Tingkatkan kontras lokal. Fast menerapkannya secara langsung; tingkatan akurat mempertahankan varian hanya ketika skor yang dikalibrasi meningkatkan OCR. Defaultnya aktif untuk yang Terbaik |
 | `engine` | string | - | Alias kompatibilitas yang tidak digunakan lagi. Memetakan `tesseract` ke `fast` dan nilai `paddleocr` lama ke `balanced`; tidak memuat PaddlePaddle |
 
-Aturan larangan penurunan versi dan kompatibilitas bahasa Korea dan Arab yang sama juga berlaku untuk PDF OCR. Halaman PDF diraster sebelum dikenali, dan satu permintaan dapat memilih maksimal 50 halaman.
+Aturan larangan penurunan versi dan kompatibilitas bahasa Korea dan Arab yang sama juga berlaku untuk PDF OCR. Halaman PDF diraster sebelum dikenali, dan satu permintaan dapat memilih maksimal `MAX_OCR_PDF_PAGES` halaman (default 50; 0 berarti tanpa batas).
 
 ## Blur Wajah / PII {#face-pii-blur}
 

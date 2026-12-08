@@ -16020,7 +16020,8 @@ paths:
         Extract text from scanned PDF documents page by page. Fast uses the
         built-in Tesseract runtime. Balanced and Best use the optional signed
         RapidOCR runtime with pinned PP-OCR ONNX models. Explicit tier requests
-        never silently downgrade. A request can select at most 50 pages.
+        never silently downgrade. A request can select at most
+        MAX_OCR_PDF_PAGES pages (default 50; 0 means unlimited).
       security:
         - bearerAuth: []
       requestBody:

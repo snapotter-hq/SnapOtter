@@ -1,8 +1,8 @@
 ---
 description: "Varsayılan değerleriyle tüm SnapOtter ortam değişkenleri. Kimlik doğrulamayı, depolamayı, AI modellerini, analitiği ve daha fazlasını yapılandırın."
-i18n_source_hash: 93eacee336a3
+i18n_source_hash: cbe14e3bcc5c
 i18n_provenance: machine
-i18n_output_hash: fabb1c1eac94
+i18n_output_hash: c78ec2fbad81
 i18n_hash_version: 2
 ---
 
@@ -105,6 +105,7 @@ Telemetri notu: gömülü mod, diğer tüm yapılandırmalar gibi imajın analit
 | `CONCURRENT_JOBS` | `0` (otomatik) | Paralel çalışan toplu iş sayısı. Kullanılabilir CPU çekirdeklerine göre otomatik algılamak için 0 yapın. |
 | `MAX_MEGAPIXELS` | `0` (uygulama sınırı yok) | İzin verilen en yüksek görsel çözünürlük, megapiksel cinsinden. SnapOtter'ın kendi sınırını kaldırmak için 0 yapın. Görsel kod çözücü yine de yaklaşık 268 MP (16383 x 16383 piksel) üzerindeki her şeyi reddeder; bu yüzden 268'in üzerinde bir değerin ek bir etkisi olmaz. |
 | `MAX_OCR_INPUT_PIXELS` | `40000000` | Görsel OCR'ın kabul ettiği en büyük görsel, piksel cinsinden. Daha büyük bir yükleme, iş kuyruğa alınmadan önce `400` alır ve hata, sınırı ve görsel boyutlarını belirtir. OCR'ya özgü sınırı kaldırmak için 0 yapın; görsel kod çözücü yine de yaklaşık 268 MP üzerindeki her şeyi reddeder. |
+| `MAX_OCR_PDF_PAGES` | `50` | PDF OCR isteğinin seçebileceği en fazla sayfa sayısı. Daha büyük bir seçim, sınırı belirten bir `400` alır. Sayfa sınırı olmaması için 0 olarak ayarlayın; çıktı bayt üst sınırı ve iş son tarihi yine de geçerlidir. |
 | `MAX_CPU_UPSCALE_MP` | `4` | GPU'su olmayan bir ana makinede yapay zekâ ile büyütmenin kabul ettiği en büyük girdi, megapiksel cinsinden. Büyütülmüş çıktı da bu değerin 16 katıyla sınırlanır (varsayılan olarak 64 MP); bu yüzden yüksek bir ölçek çarpanı girdi sınırını daha da düşürür. Daha büyük bir görsel, büyütmeden önce sığacak şekilde küçültülür; bu işlem sonucu özgün görselden büyük yapmayacaksa istek bunun yerine reddedilir. Lanczos girdi sınırını atlar ama çıktı sınırını atlamaz. Sınırsız için 0 yapın; bu çok fazla RAM gerektirir: RealESRGAN içeride her zaman 4x bir tampon oluşturur. |
 | `MAX_WORKSPACE_SIZE_GB` | `0` (sınırsız) | Çalışma alanındaki yüklemelerin ve saklanan sonuçların toplam boyutu için sınır, GB cinsinden. Sınır aşıldığında, dosyalar `FILE_MAX_AGE_HOURS` sonunda silinene kadar yüklemeler ve araç istekleri 503 alır. Sınırsız için 0 yapın; yerel depolama, diskte 0,5 GB'tan az boş alan kaldığında yine de yazmaları 503 ile reddeder. Yayımlanan imaj `0` ile gelir; kaynaktan derlemede değer 10 ile başlar. |
 | `MAX_WORKER_THREADS` | `0` (otomatik) | Görsel işleme için en fazla worker thread sayısı. Kullanılabilir CPU çekirdeklerine göre otomatik algılamak için 0 yapın. |

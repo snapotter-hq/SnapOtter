@@ -1,6 +1,6 @@
 ---
 description: "Extrahera text från skannade PDF-filer lokalt med inbyggd Tesseract eller den valfria RapidOCR-körtiden med hög precision."
-i18n_source_hash: 58d5924fce80
+i18n_source_hash: fbca73e3a6e8
 i18n_provenance: human
 i18n_output_hash: 713974de0dfc
 i18n_hash_version: 2
@@ -64,5 +64,5 @@ Returnerar `202 Accepted`. Följ förloppet via SSE på `/api/v1/jobs/{jobId}/pr
 - PDF-sidor rastreras i hög upplösning före OCR. `best` använder PP-OCRv6-modellerna med högre precision och ger orienterings- och förbättringsvarianter, vilket förbättrar igenkänningen till priset av hastighet.
 - Språkinställningen `auto` möjliggör igenkänning över den skriptuppsättning som stöds; en explicit ledtråd kan förbättra resultaten för ett känt dokumentspråk.
 - Du kan rikta in dig på specifika sidor med intervall (`"1-3"`), kommaseparerade listor (`"1,3,5"`) eller `"all"` för varje sida.
-– En förfrågan kan behandla som mest 50 sidor. Rasteriserade skrapdata är begränsade till 512 MiB och det sammanlagda UTF-8 OCR-svaret är begränsat till 1 000 000 byte; over-limit jobb misslyckas snarare än att returnera deltext.
+– En förfrågan kan behandla som mest `MAX_OCR_PDF_PAGES` sidor (50 som standard; ställ in servervariabeln på 0 för ingen sidgräns). Rasteriserade skrapdata är begränsade till 512 MiB och det sammanlagda UTF-8 OCR-svaret är begränsat till 1 000 000 byte; over-limit jobb misslyckas snarare än att returnera deltext.
 - För PDF-filer som redan innehåller markerbar text bör du överväga att använda det snabbare verktyget [PDF to Text](./pdf-to-text) istället.

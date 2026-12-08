@@ -1,6 +1,6 @@
 ---
 description: "使用内置 Tesseract 或可选的高精度 RapidOCR 运行时从本地扫描的 PDF 中提取文本。"
-i18n_source_hash: 58d5924fce80
+i18n_source_hash: fbca73e3a6e8
 i18n_provenance: human
 i18n_output_hash: af8de0568758
 i18n_hash_version: 2
@@ -64,5 +64,5 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
 - PDF 页面在 OCR 之前以高分辨率进行光栅化。 `best` 运行更高精度的中型 PP-OCRv6 模型，并对方向和增强变体进行评分，以速度为代价提高识别能力。
 - `auto` 语言设置可以跨支持的脚本集进行识别；明确的提示可以改善已知文档语言的结果。
 - 你可以使用范围（`"1-3"`）、逗号分隔的列表（`"1,3,5"`）或 `"all"` 来针对特定页面处理所有页面。
-- 一个请求最多可以处理 50 个页面。光栅化暂存数据的上限为 512 MiB，聚合 UTF-8 OCR 响应的上限为 1,000,000 字节；超出限制的作业失败而不是返回部分文本。
+- 一个请求最多可以处理 `MAX_OCR_PDF_PAGES` 个页面（默认 50；将服务器变量设为 0 可取消页面限制）。光栅化暂存数据的上限为 512 MiB，聚合 UTF-8 OCR 响应的上限为 1,000,000 字节；超出限制的作业失败而不是返回部分文本。
 - 对于已经包含可选择文本的 PDF，请考虑改用更快的 [PDF to Text](./pdf-to-text) 工具。

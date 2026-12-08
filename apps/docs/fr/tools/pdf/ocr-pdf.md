@@ -1,6 +1,6 @@
 ---
 description: "Extrayez localement le texte des PDF numérisés avec Tesseract intégré ou le runtime RapidOCR haute précision en option."
-i18n_source_hash: 58d5924fce80
+i18n_source_hash: fbca73e3a6e8
 i18n_provenance: human
 i18n_output_hash: 2ee0da7a3ec4
 i18n_hash_version: 2
@@ -64,5 +64,5 @@ Renvoie `202 Accepted`. Suivez la progression via SSE à `/api/v1/jobs/{jobId}/p
 - Les pages PDF sont pixellisées en haute résolution avant OCR. `best` exécute les modèles PP-OCRv6 moyens de plus haute précision et note des variantes d'orientation et d'amélioration, améliorant ainsi la reconnaissance au détriment de la vitesse.
 - Le paramètre de langue `auto` permet la reconnaissance dans l'ensemble de scripts pris en charge ; une indication explicite peut améliorer les résultats pour un langage de document connu.
 - Vous pouvez cibler des pages spécifiques à l'aide de plages (`"1-3"`), de listes séparées par des virgules (`"1,3,5"`), ou de `"all"` pour chaque page.
-- Une demande peut traiter au maximum 50 pages. Les données de travail rastérisées sont limitées à 512 MiB et la réponse UTF-8 OCR globale est limitée à 1 000 000 octets ; les tâches dépassant la limite échouent plutôt que de renvoyer un texte partiel.
+- Une demande peut traiter au maximum `MAX_OCR_PDF_PAGES` pages (50 par défaut ; définissez la variable du serveur sur 0 pour ne pas avoir de limite de pages). Les données de travail rastérisées sont limitées à 512 MiB et la réponse UTF-8 OCR globale est limitée à 1 000 000 octets ; les tâches dépassant la limite échouent plutôt que de renvoyer un texte partiel.
 - Pour les PDF qui contiennent déjà du texte sélectionnable, envisagez plutôt d'utiliser l'outil [PDF vers texte](./pdf-to-text), plus rapide.

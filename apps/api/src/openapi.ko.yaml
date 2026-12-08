@@ -16255,7 +16255,7 @@ paths:
         스캔한 PDF 문서에서 페이지별로 텍스트를 추출합니다. Fast는
         내장 Tesseract 런타임. Balanced 및 Best는 서명된 옵션을 사용합니다.
         고정된 PP-OCR ONNX 모델이 있는 RapidOCR 런타임. 명시적 등급 요청
-        절대 조용히 다운그레이드하지 마세요. 요청은 최대 50페이지를 선택할 수 있습니다.
+        절대 조용히 다운그레이드하지 마세요. 요청은 최대 MAX_OCR_PDF_PAGES페이지를 선택할 수 있습니다(기본값 50, 0은 무제한).
       security:
         - bearerAuth: []
       requestBody:
@@ -31154,9 +31154,9 @@ x-i18n:
       provenance: machine
       outputHash: 2d9dfe74b2d1
     paths./api/v1/tools/pdf/ocr-pdf.post.description:
-      sourceHash: fbed951c39df
+      sourceHash: 212e86bf8e8f
       provenance: machine
-      outputHash: f4e28e91d0ba
+      outputHash: ab928fd4e77d
     paths./api/v1/tools/files/chart-maker.post.summary:
       sourceHash: dbcca76ccbf5
       provenance: machine

@@ -16260,7 +16260,7 @@ paths:
         Trích xuất văn bản từ từng trang tài liệu PDF được quét. Fast sử dụng
         thời gian chạy Tesseract tích hợp. Balanced và Best sử dụng chữ ký tùy chọn
         Thời gian chạy RapidOCR với các mô hình PP-OCR ONNX được ghim. Yêu cầu cấp độ rõ ràng
-        không bao giờ âm thầm hạ cấp. Một yêu cầu có thể chọn tối đa 50 trang.
+        không bao giờ âm thầm hạ cấp. Một yêu cầu có thể chọn tối đa MAX_OCR_PDF_PAGES trang (mặc định 50; 0 nghĩa là không giới hạn).
       security:
         - bearerAuth: []
       requestBody:
@@ -31158,9 +31158,9 @@ x-i18n:
       provenance: machine
       outputHash: 316bc0bd206a
     paths./api/v1/tools/pdf/ocr-pdf.post.description:
-      sourceHash: fbed951c39df
+      sourceHash: 212e86bf8e8f
       provenance: machine
-      outputHash: 62933646d938
+      outputHash: d2b66bc69959
     paths./api/v1/tools/files/chart-maker.post.summary:
       sourceHash: dbcca76ccbf5
       provenance: machine

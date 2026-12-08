@@ -1,8 +1,8 @@
 ---
 description: "KI-Engine-Referenz mit allen lokalen ML-Werkzeugen. Hintergrundentfernung, Hochskalierung, OCR, Gesichtserkennung, Fotorestaurierung und mehr."
-i18n_source_hash: 110b61b1560b
+i18n_source_hash: d696ea6a23cf
 i18n_provenance: machine
-i18n_output_hash: bc20e3ce1539
+i18n_output_hash: 5032865fdd95
 i18n_hash_version: 2
 ---
 
@@ -211,7 +211,7 @@ Extrahiert Text aus gescannten PDF-Dokumenten mittels KI-gestützter OCR, Seite 
 | `enhance` | Boolescher Wert | Tierabhängig | Verbessern Sie den lokalen Kontrast. Fast wendet es direkt an; Genaue Stufen behalten die Variante nur bei, wenn die kalibrierte Bewertung OCR verbessert. Standardmäßig ist „Best“ aktiviert |
 | `engine` | Zeichenfolge | - | Veralteter Kompatibilitätsalias. Ordnet `tesseract` `fast` und den alten `paddleocr`-Wert `balanced` zu; PaddlePaddle wird nicht geladen |
 
-Die gleiche No-Downgrade-Regel und die gleichen Kompatibilitätsregeln für Koreanisch und Arabisch gelten für PDF OCR. PDF Seiten werden vor der Erkennung gerastert und eine Anfrage kann höchstens 50 Seiten auswählen.
+Die gleiche No-Downgrade-Regel und die gleichen Kompatibilitätsregeln für Koreanisch und Arabisch gelten für PDF OCR. PDF Seiten werden vor der Erkennung gerastert und eine Anfrage kann höchstens `MAX_OCR_PDF_PAGES` Seiten auswählen (Standard 50; 0 bedeutet unbegrenzt).
 
 ## Gesichts- / PII-Weichzeichnung {#face-pii-blur}
 

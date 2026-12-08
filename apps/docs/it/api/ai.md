@@ -1,8 +1,8 @@
 ---
 description: "Riferimento del motore AI con tutti gli strumenti ML locali. Rimozione dello sfondo, upscaling, OCR, rilevamento dei volti, restauro fotografico e altro ancora."
-i18n_source_hash: 110b61b1560b
+i18n_source_hash: d696ea6a23cf
 i18n_provenance: machine
-i18n_output_hash: 37434cc52888
+i18n_output_hash: d31e0d675bfa
 i18n_hash_version: 2
 ---
 
@@ -210,7 +210,7 @@ Estrae il testo dai documenti PDF scansionati usando l'OCR basato su AI, pagina 
 | `enhance` | boolean | Dipendente dal livello | Migliora il contrasto locale. Fast lo applica direttamente; i livelli accurati mantengono la variante solo quando il punteggio calibrato migliora OCR. L'impostazione predefinita è Migliore |
 | `engine` | string | - | Alias di compatibilità deprecato. Mappa `tesseract` su `fast` e il valore `paddleocr` legacy su `balanced`; non carica PaddlePaddle |
 
-La stessa regola di non downgrade e le stesse regole di compatibilità per il coreano e l'arabo si applicano a PDF OCR. Le pagine PDF vengono rasterizzate prima del riconoscimento e una richiesta può selezionare un massimo di 50 pagine.
+La stessa regola di non downgrade e le stesse regole di compatibilità per il coreano e l'arabo si applicano a PDF OCR. Le pagine PDF vengono rasterizzate prima del riconoscimento e una richiesta può selezionare un massimo di `MAX_OCR_PDF_PAGES` pagine (50 per impostazione predefinita; 0 significa illimitato).
 
 ## Sfocatura di volti / PII {#face-pii-blur}
 

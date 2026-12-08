@@ -11,6 +11,7 @@ import {
   type TesseractRuntimeMetadata,
 } from "./tesseract.js";
 
+/** Default page cap for the OCR PDF tool. The API derives this from MAX_OCR_PDF_PAGES. */
 export const MAX_PDF_OCR_PAGES = 50;
 /** Shared Fast/accurate UTF-8 text ceiling, including PDF page headings. */
 export const MAX_PDF_OCR_OUTPUT_BYTES = 1_000_000;
@@ -37,6 +38,11 @@ export interface RunTesseractPdfOptions {
   enhance?: boolean;
   /** Requested raster resolution. Oversized pages are automatically rendered lower. */
   dpi?: number;
+  /**
+   * Most pages a selection may span. Omitted keeps MAX_PDF_OCR_PAGES; 0 lifts
+   * the cap, though the output byte cap and timeout still bound a run.
+   */
+  maxPages?: number;
   timeoutMs?: number;
   signal?: AbortSignal;
   onProgress?: (progress: number, stage: string) => void;
@@ -97,8 +103,15 @@ function validatePositiveInteger(value: number, label: string, maximum?: number)
  * plain Errors these were reported to Sentry as bug-class events and reached
  * the user as opaque failures (NODE-55).
  */
-export function parsePdfPageSpec(spec: string, totalPages: number): number[] {
+export function parsePdfPageSpec(
+  spec: string,
+  totalPages: number,
+  maxPages: number = MAX_PDF_OCR_PAGES,
+): number[] {
   validatePositiveInteger(totalPages, "PDF page count");
+  if (!Number.isInteger(maxPages) || maxPages < 0) {
+    throw new Error("PDF OCR page cap must be a non-negative integer");
+  }
   const normalized = spec.trim();
   if (!normalized) throw new ToolInputError("No pages specified", { code: "INVALID_PAGE_RANGE" });
 
@@ -142,12 +155,14 @@ export function parsePdfPageSpec(spec: string, totalPages: number): number[] {
     }
   }
 
-  const selectedCount = countSelectedPages(ranges);
-  if (selectedCount > MAX_PDF_OCR_PAGES) {
-    throw new ToolInputError(
-      `Too many pages for OCR (max ${MAX_PDF_OCR_PAGES}), selection has ${selectedCount}`,
-      { code: "TOO_MANY_PAGES" },
-    );
+  if (maxPages > 0) {
+    const selectedCount = countSelectedPages(ranges);
+    if (selectedCount > maxPages) {
+      throw new ToolInputError(
+        `Too many pages for OCR (max ${maxPages}), selection has ${selectedCount}`,
+        { code: "TOO_MANY_PAGES" },
+      );
+    }
   }
 
   const selected = new Set<number>();
@@ -417,7 +432,7 @@ export async function preparePdfOcrPages(
   scratchDir: string,
   options: Pick<
     RunTesseractPdfOptions,
-    "pages" | "dpi" | "timeoutMs" | "signal" | "onProgress" | "ghostscriptPath"
+    "pages" | "dpi" | "maxPages" | "timeoutMs" | "signal" | "onProgress" | "ghostscriptPath"
   > = {},
 ): Promise<PreparedPdfOcrPages> {
   if (options.signal?.aborted) throw abortError();
@@ -448,7 +463,7 @@ export async function preparePdfOcrPages(
       options.signal,
     );
     const totalPages = parsePageCount(countResult.stdout);
-    const pageNumbers = parsePdfPageSpec(options.pages ?? "all", totalPages);
+    const pageNumbers = parsePdfPageSpec(options.pages ?? "all", totalPages, options.maxPages);
     const pages: PreparedPdfOcrPage[] = [];
     let retainedRasterBytes = 0n;
 
@@ -547,7 +562,7 @@ export async function runTesseractPdf(
       options.signal,
     );
     const totalPages = parsePageCount(pageCountResult.stdout);
-    const pageNumbers = parsePdfPageSpec(options.pages ?? "all", totalPages);
+    const pageNumbers = parsePdfPageSpec(options.pages ?? "all", totalPages, options.maxPages);
     const pageTexts: string[] = [];
     let retainedOutputBytes = 0;
 

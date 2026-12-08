@@ -16263,7 +16263,7 @@ paths:
         قم باستخراج النص من مستندات PDF الممسوحة ضوئيًا صفحة تلو الأخرى. يستخدم Fast
         المدمج في وقت التشغيل Tesseract. يستخدم Balanced وBest التوقيع الاختياري
         وقت تشغيل RapidOCR مع نماذج PP-OCR ONNX المثبتة. طلبات الطبقة الصريحة
-        أبدا خفض مستوى بصمت. يمكن للطلب تحديد 50 صفحة على الأكثر.
+        أبدا خفض مستوى بصمت. يمكن للطلب تحديد MAX_OCR_PDF_PAGES صفحة على الأكثر (الافتراضي 50؛ 0 يعني بلا حد).
       security:
         - bearerAuth: []
       requestBody:
@@ -31162,9 +31162,9 @@ x-i18n:
       provenance: machine
       outputHash: 1f34d54bc63c
     paths./api/v1/tools/pdf/ocr-pdf.post.description:
-      sourceHash: fbed951c39df
+      sourceHash: 212e86bf8e8f
       provenance: machine
-      outputHash: 80a479ff2930
+      outputHash: 46f113d2220a
     paths./api/v1/tools/files/chart-maker.post.summary:
       sourceHash: dbcca76ccbf5
       provenance: machine

@@ -16261,7 +16261,7 @@ paths:
         Taranan PDF belgelerinden metni sayfa sayfa çıkarın. Fast şunu kullanır:
         yerleşik Tesseract çalışma zamanı. Balanced ve Best isteğe bağlı imzalıyı kullanır
         Sabitlenmiş PP-OCR ONNX modelleriyle RapidOCR çalışma zamanı. Açık katman istekleri
-        asla sessizce sürüm düşürmeyin. Bir istek en fazla 50 sayfa seçebilir.
+        asla sessizce sürüm düşürmeyin. Bir istek en fazla MAX_OCR_PDF_PAGES sayfa seçebilir (varsayılan 50; 0 sınırsız demektir).
       security:
         - bearerAuth: []
       requestBody:
@@ -31159,9 +31159,9 @@ x-i18n:
       provenance: machine
       outputHash: 2d9dfe74b2d1
     paths./api/v1/tools/pdf/ocr-pdf.post.description:
-      sourceHash: fbed951c39df
+      sourceHash: 212e86bf8e8f
       provenance: machine
-      outputHash: 124021bcb63c
+      outputHash: 0c91ed5aa909
     paths./api/v1/tools/files/chart-maker.post.summary:
       sourceHash: dbcca76ccbf5
       provenance: machine

@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-Umgebungsvariablen mit Standardwerten. Konfigurieren Sie Authentifizierung, Speicher, KI-Modelle, Analytics und mehr."
-i18n_source_hash: 93eacee336a3
+i18n_source_hash: cbe14e3bcc5c
 i18n_provenance: machine
-i18n_output_hash: 964b7a2c68f4
+i18n_output_hash: 1bbd397edc4d
 i18n_hash_version: 2
 ---
 
@@ -105,6 +105,7 @@ Hinweis zur Telemetrie: Der eingebettete Modus übernimmt den Analytics-Standard
 | `CONCURRENT_JOBS` | `0` (automatisch) | Anzahl der Batch-Jobs, die parallel laufen. Auf 0 setzen, um sie anhand der verfügbaren CPU-Kerne automatisch zu ermitteln. |
 | `MAX_MEGAPIXELS` | `0` (kein App-Limit) | Maximal zulässige Bildauflösung in Megapixeln. Auf 0 setzen, um das eigene Limit von SnapOtter aufzuheben. Der Bilddecoder lehnt weiterhin alles über etwa 268 MP (16383 x 16383 Pixel) ab, sodass ein Wert über 268 keine zusätzliche Wirkung hat. |
 | `MAX_OCR_INPUT_PIXELS` | `40000000` | Größtes Bild in Pixeln, das die Bild-OCR akzeptiert. Ein größerer Upload erhält eine `400`, bevor der Auftrag eingereiht wird, und die Fehlermeldung nennt Limit und Bildabmessungen. Auf 0 setzen, um die OCR-spezifische Grenze aufzuheben; der Bilddecoder lehnt weiterhin alles über etwa 268 MP ab. |
+| `MAX_OCR_PDF_PAGES` | `50` | Maximale Anzahl Seiten, die eine PDF-OCR-Anfrage auswählen darf. Eine größere Auswahl erhält ein `400`, das das Limit nennt. Auf 0 setzen für kein Seitenlimit; die Obergrenze für Ausgabebytes und die Jobfrist gelten weiterhin. |
 | `MAX_CPU_UPSCALE_MP` | `4` | Größte Eingabe in Megapixeln, die die KI-Hochskalierung auf einem Host ohne GPU annimmt. Die hochskalierte Ausgabe ist zudem auf das 16-Fache dieses Werts begrenzt (standardmäßig 64 MP), sodass ein hoher Skalierungsfaktor das Eingabelimit weiter senkt. Ein größeres Bild wird vor dem Hochskalieren verkleinert, bis es passt; wenn das Ergebnis dadurch nicht größer als das Original wäre, wird die Anfrage stattdessen abgelehnt. Lanczos überspringt das Eingabelimit, nicht aber die Ausgabegrenze. Auf 0 setzen für kein Limit, was viel RAM benötigt: RealESRGAN baut intern immer einen 4x-Puffer auf. |
 | `MAX_WORKSPACE_SIZE_GB` | `0` (unbegrenzt) | Obergrenze in GB für die Gesamtgröße von Uploads und gespeicherten Ergebnissen im Workspace. Ist sie überschritten, erhalten Uploads und Tool-Anfragen ein 503, bis Dateien nach `FILE_MAX_AGE_HOURS` ablaufen. Auf 0 setzen für unbegrenzt; lokaler Speicher lehnt Schreibvorgänge weiterhin mit einem 503 ab, sobald auf dem Datenträger weniger als 0,5 GB frei sind. Das veröffentlichte Image liefert `0` aus; ein Build aus dem Quellcode beginnt bei 10. |
 | `MAX_WORKER_THREADS` | `0` (automatisch) | Maximale Anzahl an Worker-Threads für die Bildverarbeitung. Auf 0 setzen, um sie anhand der verfügbaren CPU-Kerne automatisch zu ermitteln. |

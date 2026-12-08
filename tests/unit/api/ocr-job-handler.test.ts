@@ -1463,6 +1463,43 @@ describe("OCR PDF worker: the job deadline follows the runtime budget", () => {
       expect.any(Function),
     );
   });
+
+  it("passes the configured MAX_OCR_PDF_PAGES cap to extractPdfText", async () => {
+    mocks.extractPdfText.mockResolvedValueOnce({
+      text: "ok",
+      pages: 1,
+      engine: "tesseract",
+      requestedQuality: "fast",
+      actualQuality: "fast",
+      degraded: false,
+      warnings: [],
+    });
+    const originalCap = env.MAX_OCR_PDF_PAGES;
+    env.MAX_OCR_PDF_PAGES = 7;
+    try {
+      const data = { ...job(), toolId: "ocr-pdf", settings: { quality: "fast", language: "en" } };
+      const pdf = join(__dirname, "../../fixtures/document/valid/test-3page.pdf");
+
+      await runAiPathToolJob(
+        data,
+        { path: pdf, size: statSync(pdf).size },
+        {
+          scratchDir: "/tmp/ocr-job",
+          signal: new AbortController().signal,
+          report: vi.fn(),
+          extendDeadline: vi.fn(),
+        },
+      );
+
+      expect(mocks.extractPdfText).toHaveBeenCalledWith(
+        pdf,
+        expect.objectContaining({ maxPages: 7 }),
+        expect.any(Function),
+      );
+    } finally {
+      env.MAX_OCR_PDF_PAGES = originalCap;
+    }
+  });
 });
 
 // The accurate OCR runtime can disappear between the upload (which checked it)

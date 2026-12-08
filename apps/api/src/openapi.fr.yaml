@@ -16237,7 +16237,7 @@ paths:
         Extrayez le texte des documents PDF numérisés page par page. Fast utilise le
         Runtime Tesseract intégré. Balanced et Best utilisent le signe facultatif
         Runtime RapidOCR avec modèles PP-OCR ONNX épinglés. Demandes de niveau explicites
-        ne jamais rétrograder silencieusement. Une demande peut sélectionner au maximum 50 pages.
+        ne jamais rétrograder silencieusement. Une demande peut sélectionner au maximum MAX_OCR_PDF_PAGES pages (50 par défaut ; 0 signifie illimité).
       security:
         - bearerAuth: []
       requestBody:
@@ -31134,9 +31134,9 @@ x-i18n:
       provenance: machine
       outputHash: 316bc0bd206a
     paths./api/v1/tools/pdf/ocr-pdf.post.description:
-      sourceHash: fbed951c39df
+      sourceHash: 212e86bf8e8f
       provenance: machine
-      outputHash: 3a7f5b7ade4e
+      outputHash: 83bddecd8d22
     paths./api/v1/tools/files/chart-maker.post.summary:
       sourceHash: dbcca76ccbf5
       provenance: machine

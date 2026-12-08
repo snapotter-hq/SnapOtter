@@ -16261,7 +16261,7 @@ paths:
         Wyodrębnij tekst ze zeskanowanych dokumentów PDF strona po stronie. Fast wykorzystuje
         wbudowane środowisko uruchomieniowe Tesseract. Balanced i Best używają opcjonalnego podpisu
         Środowisko wykonawcze RapidOCR z przypiętymi modelami PP-OCR ONNX. Wyraźne żądania dotyczące poziomu
-        nigdy po cichu nie obniżaj wersji. Żądanie może obejmować maksymalnie 50 stron.
+        nigdy po cichu nie obniżaj wersji. Żądanie może obejmować maksymalnie MAX_OCR_PDF_PAGES stron (domyślnie 50; 0 oznacza brak limitu).
       security:
         - bearerAuth: []
       requestBody:
@@ -31160,9 +31160,9 @@ x-i18n:
       provenance: machine
       outputHash: 316bc0bd206a
     paths./api/v1/tools/pdf/ocr-pdf.post.description:
-      sourceHash: fbed951c39df
+      sourceHash: 212e86bf8e8f
       provenance: machine
-      outputHash: 78694a6538e1
+      outputHash: 3b074f1868a3
     paths./api/v1/tools/files/chart-maker.post.summary:
       sourceHash: dbcca76ccbf5
       provenance: machine

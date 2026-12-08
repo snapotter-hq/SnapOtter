@@ -16190,7 +16190,7 @@ paths:
         從掃描的 PDF 文件中逐頁擷取文字。 Fast 使用
         內建 Tesseract 運行時。 Balanced 和 Best 使用選購的簽名
         具有固定 PP-OCR ONNX 模型的 RapidOCR 運行時。 顯式層請求
-        絕不默默降級。 一個請求最多可以選擇 50 個頁面。
+        絕不默默降級。 一個請求最多可以選擇 MAX_OCR_PDF_PAGES 個頁面（預設 50；0 表示無限制）。
       security:
         - bearerAuth: []
       requestBody:
@@ -31072,9 +31072,9 @@ x-i18n:
       provenance: machine
       outputHash: 2d9dfe74b2d1
     paths./api/v1/tools/pdf/ocr-pdf.post.description:
-      sourceHash: fbed951c39df
+      sourceHash: 212e86bf8e8f
       provenance: machine
-      outputHash: 710fcbcacd08
+      outputHash: 24d024d77caf
     paths./api/v1/tools/files/chart-maker.post.summary:
       sourceHash: dbcca76ccbf5
       provenance: machine

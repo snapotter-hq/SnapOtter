@@ -1,8 +1,8 @@
 ---
 description: "Referencia del motor de IA con todas las herramientas de ML locales. Eliminación de fondo, escalado, OCR, detección de rostros, restauración de fotos y más."
-i18n_source_hash: 110b61b1560b
+i18n_source_hash: d696ea6a23cf
 i18n_provenance: machine
-i18n_output_hash: 020e9541ac27
+i18n_output_hash: 5e5b8867312e
 i18n_hash_version: 2
 ---
 
@@ -210,7 +210,7 @@ Extrae texto de documentos PDF escaneados usando OCR con IA, página por página
 | `enhance` | booleano | Dependiente del nivel | Mejorar el contraste local. Fast lo aplica directamente; los niveles precisos mantienen la variante solo cuando la puntuación calibrada mejora OCR. Valor predeterminado activado para Mejor |
 | `engine` | cadena | - | Alias de compatibilidad obsoleto. Asigna `tesseract` a `fast` y el valor heredado de `paddleocr` a `balanced`; no carga PaddlePaddle |
 
-Se aplican a PDF OCR las mismas reglas de no degradación y de compatibilidad con el coreano y el árabe. Las páginas PDF se rasterizan antes del reconocimiento y una solicitud puede seleccionar como máximo 50 páginas.
+Se aplican a PDF OCR las mismas reglas de no degradación y de compatibilidad con el coreano y el árabe. Las páginas PDF se rasterizan antes del reconocimiento y una solicitud puede seleccionar como máximo `MAX_OCR_PDF_PAGES` páginas (50 por defecto; 0 significa ilimitado).
 
 ## Desenfoque de rostros / PII {#face-pii-blur}
 

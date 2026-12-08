@@ -92,6 +92,7 @@ registerAiPathJobHandler("ocr-pdf", async (input, data, ctx) => {
       language: settings.language,
       pages: settings.pages,
       enhance: settings.enhance ?? quality === "best",
+      maxPages: env.MAX_OCR_PDF_PAGES,
       signal: ctx.signal,
       onTimeBudget: ctx.extendDeadline,
     },
@@ -273,6 +274,7 @@ export function registerOcrPdf(app: FastifyInstance) {
           // queueing so an over-limit request is a 400 instead of a 202 that
           // fails in the worker. The worker keeps the same guard as a backstop.
           await assertOcrPdfPageSelection(validationPath, settings.pages, {
+            maxPages: env.MAX_OCR_PDF_PAGES,
             signal: disconnect.signal,
             log: request.log,
           });

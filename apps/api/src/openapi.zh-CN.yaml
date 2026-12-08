@@ -16203,7 +16203,7 @@ paths:
         从扫描的 PDF 文档中逐页提取文本。 Fast 使用
         内置 Tesseract 运行时。 Balanced 和 Best 使用可选的签名
         带有固定 PP-OCR ONNX 模型的 RapidOCR 运行时。 显式层请求
-        绝不默默降级。 一个请求最多可以选择 50 个页面。
+        绝不默默降级。 一个请求最多可以选择 MAX_OCR_PDF_PAGES 个页面（默认 50；0 表示不限制）。
       security:
         - bearerAuth: []
       requestBody:
@@ -31085,9 +31085,9 @@ x-i18n:
       provenance: machine
       outputHash: 2d9dfe74b2d1
     paths./api/v1/tools/pdf/ocr-pdf.post.description:
-      sourceHash: fbed951c39df
+      sourceHash: 212e86bf8e8f
       provenance: machine
-      outputHash: 2544862a9600
+      outputHash: b45f211a726c
     paths./api/v1/tools/files/chart-maker.post.summary:
       sourceHash: dbcca76ccbf5
       provenance: machine

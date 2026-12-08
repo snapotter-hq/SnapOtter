@@ -1,8 +1,8 @@
 ---
 description: "모든 로컬 ML 도구를 다루는 AI 엔진 레퍼런스. 배경 제거, 업스케일링, OCR, 얼굴 감지, 사진 복원 등."
-i18n_source_hash: 110b61b1560b
+i18n_source_hash: d696ea6a23cf
 i18n_provenance: machine
-i18n_output_hash: 1a5b55211ed4
+i18n_output_hash: d079c82657d0
 i18n_hash_version: 2
 ---
 
@@ -210,7 +210,7 @@ AI 기반 OCR을 사용해 스캔된 PDF 문서에서 페이지별로 텍스트�
 | `enhance` | boolean | 등급에 따라 다름 | 로컬 대비를 개선합니다. Fast는 이를 직접 적용하고, 정확한 등급은 보정된 점수가 OCR을 개선할 때만 변형을 유지합니다. Best에서는 기본으로 켜져 있습니다 |
 | `engine` | string | - | 더 이상 사용되지 않는 호환성 별칭입니다. `tesseract`를 `fast`에 매핑하고 레거시 `paddleocr` 값을 `balanced`에 매핑합니다. PaddlePaddle은 로드하지 않습니다 |
 
-PDF OCR에도 동일한 다운그레이드 금지 규칙과 한국어 및 아랍어 호환성 규칙이 적용됩니다. PDF 페이지는 인식되기 전에 래스터화되며, 한 요청으로 최대 50페이지를 선택할 수 있습니다.
+PDF OCR에도 동일한 다운그레이드 금지 규칙과 한국어 및 아랍어 호환성 규칙이 적용됩니다. PDF 페이지는 인식되기 전에 래스터화되며, 한 요청으로 최대 `MAX_OCR_PDF_PAGES`페이지를 선택할 수 있습니다(기본값 50, 0은 무제한).
 
 ## 얼굴 / PII 블러 {#face-pii-blur}
 
