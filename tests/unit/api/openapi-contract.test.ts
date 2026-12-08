@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { parseLatestRelease, TOOLS, toolSection } from "@snapotter/shared";
+import { DEPLOY_MODES, parseLatestRelease, TOOLS, toolSection } from "@snapotter/shared";
 import { load } from "js-yaml";
 import { describe, expect, it } from "vitest";
 
@@ -188,5 +188,20 @@ describe("openapi.yaml contract", () => {
       type: "array",
       items: { type: "string" },
     });
+  });
+
+  // The install-type tag is a closed enum. Sharing DEPLOY_MODES keeps the
+  // analytics config response and the Sentry scrubber from accepting a value
+  // the API spec does not document (or the reverse).
+  it("pins the deployMode enum to the shared install-type list", () => {
+    const op = spec.paths["/api/v1/config/analytics"]?.get as {
+      responses: Record<
+        string,
+        { content: { "application/json": { schema: { properties: Record<string, unknown> } } } }
+      >;
+    };
+    const deployMode = op.responses["200"].content["application/json"].schema.properties
+      .deployMode as { enum: string[] };
+    expect(deployMode.enum).toEqual([...DEPLOY_MODES]);
   });
 });

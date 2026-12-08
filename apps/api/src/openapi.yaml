@@ -9044,7 +9044,7 @@ paths:
                     type: string
                   deployMode:
                     type: string
-                    enum: [embedded, external, native]
+                    enum: [embedded, external, native, desktop]
               example:
                 enabled: true
                 posthogApiKey: example
