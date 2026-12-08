@@ -1,8 +1,8 @@
 ---
 description: "AI-engine-referentie met alle lokale ML-tools. Achtergrondverwijdering, upscaling, OCR, gezichtsdetectie, fotorestauratie en meer."
-i18n_source_hash: d696ea6a23cf
+i18n_source_hash: 9122508b9025
 i18n_provenance: machine
-i18n_output_hash: c99ac477f0e6
+i18n_output_hash: 4ea16de74801
 i18n_hash_version: 2
 ---
 
@@ -106,7 +106,7 @@ Twee dingen die je kunt verwachten. De `ocr`-bundel voert een preflight op hostc
 
 ### Nauwkeurige OCR runtime-installatie {#accurate-ocr-runtime-installation}
 
-Het nauwkeurige OCR-pakket is een platformspecifieke runtime voor de officiële Linux amd64 of Linux arm64-container. Beide builds maken gebruik van Python 3.12. Beide builds draaien RapidOCR via ONNX Runtime's `CPUExecutionProvider`, dus hetzelfde pakket werkt zowel op hosts met alleen een CPU als op NVIDIA Docker-hosts. De nauwkeurige runtime vereist minimaal 4 GiB effectief geheugen: de geconfigureerde container cgroup-limiet, anders hostgeheugen. Een systeem onder het ondertekende compatibiliteitsminimum wordt vóór het downloaden afgewezen. Deze vereiste geldt niet voor ingebouwde Fast OCR. Bare-metal-builds worden afgewezen omdat hun libc en Python ABI niet veilig kunnen worden afgeleid; Snelle OCR blijft beschikbaar wanneer de host Tesseract en Ghostscript biedt. Snelle OCR ondersteunt `auto`, `en`, `de`, `es`, `fr`, `zh` en `ja`, maar geen Koreaans (`ko`). Koreaans vereist daarom een ondersteunde nauwkeurige runtime en een `balanced`- of `best`-niveau; niet-ondersteunde hosts krijgen een expliciete incompatibiliteitsrespons in plaats van een stille terugval op fast.
+Het nauwkeurige OCR-pakket is een platformspecifieke runtime voor de officiële Linux amd64 of Linux arm64-container. Beide builds maken gebruik van Python 3.12. Beide builds draaien RapidOCR via ONNX Runtime's `CPUExecutionProvider`, dus hetzelfde pakket werkt zowel op hosts met alleen een CPU als op NVIDIA Docker-hosts. De nauwkeurige runtime vereist minimaal 4 GiB effectief geheugen: de geconfigureerde container cgroup-limiet, anders hostgeheugen. Een systeem onder het ondertekende compatibiliteitsminimum wordt vóór het downloaden afgewezen. Deze vereiste geldt niet voor ingebouwde Fast OCR. Bare-metal-builds worden afgewezen omdat hun libc en Python ABI niet veilig kunnen worden afgeleid; Snelle OCR blijft beschikbaar wanneer de host Tesseract en Ghostscript biedt. Snelle OCR ondersteunt `auto`, `en`, `de`, `es`, `fr`, `zh` en `ja`, maar geen Koreaans (`ko`) of Arabisch (`ar`). Koreaans en Arabisch vereisen daarom een ondersteunde nauwkeurige runtime en een `balanced`- of `best`-niveau; niet-ondersteunde hosts krijgen een expliciete incompatibiliteitsrespons in plaats van een stille terugval op fast.
 
 Het optionele artefact is ongeveer 208-234 MiB gecomprimeerd en 409-488 MiB geëxtraheerd, afhankelijk van de architectuur. De ondertekende index bindt de exacte gecomprimeerde en geëxtraheerde bytetellingen die door het installatieprogramma worden afgedwongen. Ingebouwde Tesseract voegt ongeveer 25 MiB toe aan de officiële image en heeft geen bestanden nodig in `/data/ai`.
 

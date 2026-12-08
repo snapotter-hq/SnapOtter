@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo engine AI với tất cả công cụ ML chạy cục bộ. Xóa nền, upscale, OCR, phát hiện khuôn mặt, phục chế ảnh và nhiều tính năng khác."
-i18n_source_hash: d696ea6a23cf
+i18n_source_hash: 9122508b9025
 i18n_provenance: machine
-i18n_output_hash: 077da0c4dd32
+i18n_output_hash: 7beaea71b040
 i18n_hash_version: 2
 ---
 
@@ -106,7 +106,7 @@ Có hai điều cần lưu ý. Gói `ocr` chạy kiểm tra trước về khả 
 
 ### Cài đặt thời gian chạy OCR chính xác {#accurate-ocr-runtime-installation}
 
-Gói OCR chính xác là thời gian chạy dành riêng cho nền tảng cho vùng chứa Linux amd64 hoặc Linux arm64 chính thức. Cả hai bản dựng đều sử dụng Python 3.12. Cả hai bản dựng đều chạy RapidOCR thông qua `CPUExecutionProvider` của ONNX Runtime, do đó cùng một gói hoạt động trên cả máy chủ chỉ có CPU lẫn máy chủ NVIDIA Docker. Thời gian chạy chính xác yêu cầu ít nhất 4 GiB bộ nhớ hiệu dụng: giới hạn cgroup của vùng chứa được định cấu hình, nếu không thì bộ nhớ máy chủ. Hệ thống dưới mức tương thích tối thiểu đã được ký sẽ bị từ chối trước khi tải xuống. Yêu cầu này không áp dụng cho OCR nhanh được tích hợp sẵn. Các bản dựng Bare-metal bị từ chối vì libc và Python ABI của chúng không thể được suy ra một cách an toàn; OCR nhanh vẫn khả dụng khi máy chủ cung cấp Tesseract và Ghostscript. Fast hỗ trợ `auto`, `en`, `de`, `es`, `fr`, `zh` và `ja`, nhưng không hỗ trợ tiếng Hàn (`ko`). Do đó tiếng Hàn cần một thời gian chạy chính xác được hỗ trợ cùng bậc `balanced` hoặc `best`; máy chủ không được hỗ trợ sẽ nhận phản hồi không tương thích rõ ràng thay vì âm thầm quay về Fast.
+Gói OCR chính xác là thời gian chạy dành riêng cho nền tảng cho vùng chứa Linux amd64 hoặc Linux arm64 chính thức. Cả hai bản dựng đều sử dụng Python 3.12. Cả hai bản dựng đều chạy RapidOCR thông qua `CPUExecutionProvider` của ONNX Runtime, do đó cùng một gói hoạt động trên cả máy chủ chỉ có CPU lẫn máy chủ NVIDIA Docker. Thời gian chạy chính xác yêu cầu ít nhất 4 GiB bộ nhớ hiệu dụng: giới hạn cgroup của vùng chứa được định cấu hình, nếu không thì bộ nhớ máy chủ. Hệ thống dưới mức tương thích tối thiểu đã được ký sẽ bị từ chối trước khi tải xuống. Yêu cầu này không áp dụng cho OCR nhanh được tích hợp sẵn. Các bản dựng Bare-metal bị từ chối vì libc và Python ABI của chúng không thể được suy ra một cách an toàn; OCR nhanh vẫn khả dụng khi máy chủ cung cấp Tesseract và Ghostscript. Fast hỗ trợ `auto`, `en`, `de`, `es`, `fr`, `zh` và `ja`, nhưng không hỗ trợ tiếng Hàn (`ko`) hoặc tiếng Ả Rập (`ar`). Do đó tiếng Hàn và tiếng Ả Rập cần một thời gian chạy chính xác được hỗ trợ cùng bậc `balanced` hoặc `best`; máy chủ không được hỗ trợ sẽ nhận phản hồi không tương thích rõ ràng thay vì âm thầm quay về Fast.
 
 Artifact tùy chọn có khoảng 208-234 MiB được nén và 409-488 MiB được trích xuất, tùy thuộc vào kiến trúc. Chỉ mục đã ký liên kết số byte được nén và trích xuất chính xác được thực thi bởi trình cài đặt. Tesseract tích hợp thêm khoảng 25 MiB vào image chính thức và không cần tệp trong `/data/ai`.
 

@@ -1,8 +1,8 @@
 ---
 description: "Referensi mesin AI dengan semua alat ML lokal. Penghapusan latar belakang, upscaling, OCR, deteksi wajah, restorasi foto, dan lainnya."
-i18n_source_hash: d696ea6a23cf
+i18n_source_hash: 9122508b9025
 i18n_provenance: machine
-i18n_output_hash: 8a82ca98a22f
+i18n_output_hash: 3d1b3a686739
 i18n_hash_version: 2
 ---
 
@@ -106,7 +106,7 @@ Dua hal yang perlu diantisipasi. Bundel `ocr` menjalankan preflight kompatibilit
 
 ### Instalasi runtime OCR yang akurat {#accurate-ocr-runtime-installation}
 
-Paket OCR yang akurat adalah runtime khusus platform untuk kontainer resmi Linux amd64 atau Linux arm64. Kedua build menggunakan Python 3.12. Kedua build menjalankan RapidOCR melalui `CPUExecutionProvider` ONNX Runtime, sehingga paket yang sama berfungsi pada host yang hanya memakai CPU maupun host NVIDIA Docker. Runtime yang akurat memerlukan setidaknya 4 GiB memori efektif: batas cgroup kontainer yang dikonfigurasi, jika tidak, memori host. Sistem di bawah minimum kompatibilitas yang ditandatangani akan ditolak sebelum diunduh. Persyaratan ini tidak berlaku untuk Fast OCR bawaan. Build Bare-metal ditolak karena libc dan Python ABI tidak dapat disimpulkan dengan aman; OCR cepat tetap tersedia ketika host menyediakan Tesseract dan Ghostscript. Fast mendukung `auto`, `en`, `de`, `es`, `fr`, `zh`, dan `ja`, tetapi tidak mendukung bahasa Korea (`ko`). Karena itu bahasa Korea memerlukan runtime akurat yang didukung dan tingkatan `balanced` atau `best`; host yang tidak didukung menerima respons ketidakcocokan yang eksplisit, bukan fallback Fast secara diam-diam.
+Paket OCR yang akurat adalah runtime khusus platform untuk kontainer resmi Linux amd64 atau Linux arm64. Kedua build menggunakan Python 3.12. Kedua build menjalankan RapidOCR melalui `CPUExecutionProvider` ONNX Runtime, sehingga paket yang sama berfungsi pada host yang hanya memakai CPU maupun host NVIDIA Docker. Runtime yang akurat memerlukan setidaknya 4 GiB memori efektif: batas cgroup kontainer yang dikonfigurasi, jika tidak, memori host. Sistem di bawah minimum kompatibilitas yang ditandatangani akan ditolak sebelum diunduh. Persyaratan ini tidak berlaku untuk Fast OCR bawaan. Build Bare-metal ditolak karena libc dan Python ABI tidak dapat disimpulkan dengan aman; OCR cepat tetap tersedia ketika host menyediakan Tesseract dan Ghostscript. Fast mendukung `auto`, `en`, `de`, `es`, `fr`, `zh`, dan `ja`, tetapi tidak mendukung bahasa Korea (`ko`) atau Arab (`ar`). Karena itu bahasa Korea dan Arab memerlukan runtime akurat yang didukung dan tingkatan `balanced` atau `best`; host yang tidak didukung menerima respons ketidakcocokan yang eksplisit, bukan fallback Fast secara diam-diam.
 
 Artefak opsional adalah sekitar 208-234 MiB yang dikompresi dan 409-488 MiB yang diekstraksi, bergantung pada arsitektur. Indeks yang ditandatangani mengikat jumlah byte yang dikompresi dan diekstraksi secara tepat yang diterapkan oleh penginstal. Tesseract bawaan menambahkan sekitar 25 MiB ke image resmi dan tidak memerlukan file di `/data/ai`.
 

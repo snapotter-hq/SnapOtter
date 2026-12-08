@@ -1,8 +1,8 @@
 ---
 description: "Tüm yerel ML araçlarını içeren AI motoru referansı. Arka plan kaldırma, büyütme, OCR, yüz algılama, fotoğraf onarımı ve daha fazlası."
-i18n_source_hash: d696ea6a23cf
+i18n_source_hash: 9122508b9025
 i18n_provenance: machine
-i18n_output_hash: 5228a08892fc
+i18n_output_hash: 0832a174ad97
 i18n_hash_version: 2
 ---
 
@@ -77,7 +77,7 @@ Docker imajı, uygulamayı artı ortak çalışma zamanını içerir. Büyük mo
 | `passport-photo` | `background-removal`, `face-detection` | Arka planı kaldırır, ardından kırpmayı pasaport ve kimlik fotoğrafı kurallarına göre çerçevelemek için yüz işaret noktalarını kullanır. |
 | `enhance-faces` | `upscale-enhance`, `face-detection` | Seçilen yüz bölgelerinde GFPGAN veya CodeFormer iyileştirmesini çalıştırmadan önce yüzleri algılar. |
 
-Bir araç yalnızca gerekli tüm paketler yüklendiğinde kullanılabilir. İki paket zorunlu değil isteğe bağlıdır: OCR'nin yerleşik `fast` katmanı OCR paketi olmadan kullanılabilir durumda kalır ve `erase-object`, `inpaint-hq` yüklü olsun ya da olmasın `object-eraser-colorize` içindeki LaMa modeli üzerinde çalışır; isteğe bağlı `inpaint-hq` paketi onu yalnızca diffusion tabanlı yüksek kalite moduna yükseltir. Kısmi kurulumlar geçerlidir ve artımlı olarak işlenir: kurulu paketler yeniden kullanılır, eksik paketler indirmeler olarak gösterilir ve sıraya alınmış kurulumlar birer birer çalıştırılır, böylece paylaşılan Python ortamı aynı anda değiştirilmez.
+Bir araç yalnızca gerekli tüm paketler yüklendiğinde kullanılabilir. İki paket zorunlu değil isteğe bağlıdır: OCR'nin yerleşik `fast` katmanı OCR paketi olmadan kullanılabilir durumda kalır ve `erase-object`, `object-eraser-colorize` yüklü olsun ya da olmasın `inpaint-hq` içindeki LaMa modeli üzerinde çalışır; isteğe bağlı `inpaint-hq` paketi onu yalnızca diffusion tabanlı yüksek kalite moduna yükseltir. Kısmi kurulumlar geçerlidir ve artımlı olarak işlenir: kurulu paketler yeniden kullanılır, eksik paketler indirmeler olarak gösterilir ve sıraya alınmış kurulumlar birer birer çalıştırılır, böylece paylaşılan Python ortamı aynı anda değiştirilmez.
 
 ### Ayna üzerinden indirme {#downloading-through-a-mirror}
 
@@ -106,7 +106,7 @@ Beklemeniz gereken iki şey var. `ocr` paketi bir ana bilgisayar uyumluluğu ön
 
 ### Doğru OCR çalışma zamanı kurulumu {#accurate-ocr-runtime-installation}
 
-Doğru OCR paketi, resmi Linux amd64 veya Linux arm64 konteyneri için platforma özel bir çalışma zamanıdır. Her iki yapı da Python 3.12'yi kullanır. Her iki yapı da ONNX Runtime'ın `CPUExecutionProvider` bileşeni aracılığıyla RapidOCR'yi çalıştırır, dolayısıyla aynı paket yalnızca CPU ve NVIDIA Docker ana bilgisayarlarında çalışır. Doğru çalışma zamanı en az 4 GiB etkili bellek gerektirir: yapılandırılmış konteyner cgroup sınırı, aksi takdirde ana bilgisayar belleği. İmzalı uyumluluk minimumunun altındaki bir sistem indirmeden önce reddedilir. Bu gereksinim yerleşik Fast OCR için geçerli değildir. Bare-metal yapıları, libc ve Python ABI güvenli bir şekilde çıkarılamadığından reddedilir; ana bilgisayar Tesseract ve Ghostscript sağladığında Fast OCR kullanılabilir durumda kalır. Fast; `auto`, `en`, `de`, `es`, `fr`, `zh` ve `ja` dillerini destekler, ancak Koreceyi (`ko`) desteklemez. Bu yüzden Korece, desteklenen bir doğru çalışma zamanı ve `balanced` ya da `best` katmanı gerektirir; desteklenmeyen ana bilgisayarlar sessiz bir Fast yedeği yerine açık bir uyumsuzluk yanıtı alır.
+Doğru OCR paketi, resmi Linux amd64 veya Linux arm64 konteyneri için platforma özel bir çalışma zamanıdır. Her iki yapı da Python 3.12'yi kullanır. Her iki yapı da ONNX Runtime'ın `CPUExecutionProvider` bileşeni aracılığıyla RapidOCR'yi çalıştırır, dolayısıyla aynı paket yalnızca CPU ve NVIDIA Docker ana bilgisayarlarında çalışır. Doğru çalışma zamanı en az 4 GiB etkili bellek gerektirir: yapılandırılmış konteyner cgroup sınırı, aksi takdirde ana bilgisayar belleği. İmzalı uyumluluk minimumunun altındaki bir sistem indirmeden önce reddedilir. Bu gereksinim yerleşik Fast OCR için geçerli değildir. Bare-metal yapıları, libc ve Python ABI güvenli bir şekilde çıkarılamadığından reddedilir; ana bilgisayar Tesseract ve Ghostscript sağladığında Fast OCR kullanılabilir durumda kalır. Fast; `auto`, `en`, `de`, `es`, `fr`, `zh` ve `ja` dillerini destekler, ancak Koreceyi (`ko`) veya Arapçayı (`ar`) desteklemez. Bu yüzden Korece ve Arapça, desteklenen bir doğru çalışma zamanı ve `balanced` ya da `best` katmanı gerektirir; desteklenmeyen ana bilgisayarlar sessiz bir Fast yedeği yerine açık bir uyumsuzluk yanıtı alır.
 
 İsteğe bağlı yapıt, mimariye bağlı olarak yaklaşık 208-234 MiB sıkıştırılmış ve 409-488 MiB çıkartılmıştır. İmzalı dizin, yükleyici tarafından zorunlu kılınan sıkıştırılmış ve çıkartılmış bayt sayılarını tam olarak bağlar. Yerleşik Tesseract, resmi imaja yaklaşık 25 MiB ekler ve `/data/ai` içinde hiçbir dosyaya ihtiyaç duymaz.
 
