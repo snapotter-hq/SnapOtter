@@ -98,6 +98,43 @@ describe("collectPending", () => {
     expect(stats.stale).toBe(1);
     expect(merged.get("a")).toMatchObject({ provenance: "human", stale: true, text: "menschlich" });
   });
+
+  it("marks an explicit human-provenance unit stale by default when source changes", () => {
+    const units = [{ id: "a", sourceText: "hello" }];
+    const stored = new Map([
+      [
+        "a",
+        {
+          text: "menschlich",
+          sourceHash: hash("hi"),
+          provenance: "human",
+          outputHash: hash("menschlich"),
+        },
+      ],
+    ]);
+    const { pending, merged, stats } = collectPending(units, stored);
+    expect(pending).toEqual([]);
+    expect(stats.stale).toBe(1);
+    expect(merged.get("a")).toMatchObject({ provenance: "human", stale: true, text: "menschlich" });
+  });
+
+  it("marks a stale human-provenance unit pending when refreshStale is true", () => {
+    const units = [{ id: "a", sourceText: "hello" }];
+    const stored = new Map([
+      [
+        "a",
+        {
+          text: "menschlich",
+          sourceHash: hash("hi"),
+          provenance: "human",
+          outputHash: hash("menschlich"),
+        },
+      ],
+    ]);
+    const { pending, stats } = collectPending(units, stored, { refreshStale: true });
+    expect(pending.map((p: { unit: { id: string } }) => p.unit.id)).toEqual(["a"]);
+    expect(stats.stale).toBe(0);
+  });
 });
 
 describe("reportPending", () => {
