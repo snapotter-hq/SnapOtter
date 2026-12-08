@@ -215,14 +215,18 @@ jobs:
           tar -xzf "$RUNNER_TEMP/shellcheck.tar.gz" -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/shellcheck-v${SHELLCHECK_VERSION}" >> "$GITHUB_PATH"
       - name: Lint shell scripts
-        # --severity=warning keeps the first pass on findings that can break the
-        # boot path. The .sh files carry sh or bash shebangs, so shellcheck
-        # picks the dialect per file; the s6 services use an s6 shebang it
-        # cannot read, hence -s sh. The s6 `up` units are execline, not sh, and
-        # are left out, except postgres-init/up, which is a shell script.
+        # Runs at shellcheck's default severity: the style and info findings
+        # below the old warning floor were cleared in #5696, so a new one fails
+        # the build instead of piling up. The .sh files carry sh or bash
+        # shebangs, so shellcheck picks the dialect per file; the s6 services
+        # use an s6 shebang it cannot read, hence -s sh. The s6 `up` units are
+        # execline, not sh, and are left out, except postgres-init/up, which is
+        # a shell script. embedded-lib.sh is named again so the s6 files'
+        # source directives resolve without -x.
         run: |
-          find docker -name '*.sh' -print0 | xargs -0 shellcheck --severity=warning
-          shellcheck --severity=warning --shell=sh \
+          find docker -name '*.sh' -print0 | xargs -0 shellcheck
+          shellcheck --shell=sh \
+            docker/embedded-lib.sh \
             docker/s6/s6-rc.d/*/run \
             docker/s6/s6-rc.d/*/finish \
             docker/s6/s6-rc.d/postgres-init/up

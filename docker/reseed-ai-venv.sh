@@ -13,6 +13,7 @@ set -e
 # venv (uninstall alone only removes model weights, never the shared
 # site-packages) have a real, working venv to reinstall bundles into
 # afterward instead of an empty directory with no python3 binary.
+# shellcheck source=docker/entrypoint-lib.sh
 . /usr/local/bin/entrypoint-lib.sh
 
 AI_VENV="/data/ai/venv"

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2016 # the tsx -e snippets below are TypeScript in single quotes; shell expansion is not wanted
 set -euo pipefail
 
 # Verify an immutable OCR v3 artifact on its native Linux architecture. This
