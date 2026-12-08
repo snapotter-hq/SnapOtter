@@ -1,8 +1,8 @@
 ---
 description: "Référence complète de l'API REST. Points de terminaison des outils, traitement par lots, pipelines, bibliothèque de fichiers, authentification, équipes et opérations d'administration."
-i18n_source_hash: a8fa195865f3
+i18n_source_hash: aaf2dd713e34
 i18n_provenance: human
-i18n_output_hash: 89a03c569472
+i18n_output_hash: 0194f23a5c0e
 i18n_hash_version: 2
 ---
 
@@ -520,8 +520,10 @@ La sortie de chaque étape constitue l'entrée de l'étape suivante. Les pipelin
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | Enregistre un pipeline nommé (`name`, `description`, `steps[]`) |
 | `GET` | `/api/v1/pipeline/list` | Liste les pipelines enregistrés (les administrateurs voient tout ; les utilisateurs voient les leurs) |
+| `GET` | `/api/v1/pipeline/:id` | Lire un pipeline enregistré (propriétaire, administrateur ou pipeline hérité sans propriétaire) |
+| `PUT` | `/api/v1/pipeline/:id` | Mettre à jour le nom, la description et les étapes d'un pipeline (propriétaire ou administrateur) |
 | `DELETE` | `/api/v1/pipeline/:id` | Supprime (propriétaire ou administrateur) |
-| `GET` | `/api/v1/pipeline/tools` | Liste les ID d'outils valides pour les étapes de pipeline |
+| `GET` | `/api/v1/pipeline/tools` | Liste les ID d'outils valides pour les étapes de pipeline, avec le nom, la modalité et les entrées acceptées lorsque l'outil possède des métadonnées de catalogue |
 
 ## Suivi de la progression {#progress-tracking}
 

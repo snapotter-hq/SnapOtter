@@ -1,8 +1,8 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_source_hash: a8fa195865f3
+i18n_source_hash: aaf2dd713e34
 i18n_provenance: human
-i18n_output_hash: 131822515958
+i18n_output_hash: 1e56e379b022
 i18n_hash_version: 2
 ---
 
@@ -520,8 +520,10 @@ De uitvoer van elke stap is de invoer van de volgende stap. Pipelines staan stan
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | Een benoemde pipeline opslaan (`name`, `description`, `steps[]`) |
 | `GET` | `/api/v1/pipeline/list` | Opgeslagen pipelines weergeven (admins zien alles; gebruikers zien de eigen) |
+| `GET` | `/api/v1/pipeline/:id` | Een opgeslagen pipeline lezen (eigenaar, admin of een oudere pipeline zonder eigenaar) |
+| `PUT` | `/api/v1/pipeline/:id` | De naam, beschrijving en stappen van een pipeline bijwerken (eigenaar of admin) |
 | `DELETE` | `/api/v1/pipeline/:id` | Verwijderen (eigenaar of admin) |
-| `GET` | `/api/v1/pipeline/tools` | Tool-ID's weergeven die geldig zijn voor pipelinestappen |
+| `GET` | `/api/v1/pipeline/tools` | Tool-ID's weergeven die geldig zijn voor pipelinestappen, met naam, modaliteit en geaccepteerde invoer wanneer de tool catalogusmetadata heeft |
 
 ## Voortgang volgen {#progress-tracking}
 

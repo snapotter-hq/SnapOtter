@@ -1,8 +1,8 @@
 ---
 description: "전체 REST API 레퍼런스. 도구 엔드포인트, 배치 처리, 파이프라인, 파일 라이브러리, 인증, 팀, 관리 작업."
-i18n_source_hash: a8fa195865f3
+i18n_source_hash: aaf2dd713e34
 i18n_provenance: human
-i18n_output_hash: ca913d2388b7
+i18n_output_hash: 8160fc2ede66
 i18n_hash_version: 2
 ---
 
@@ -520,8 +520,10 @@ curl -X POST http://localhost:1349/api/v1/pipeline/batch \
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | 이름이 지정된 파이프라인 저장(`name`, `description`, `steps[]`) |
 | `GET` | `/api/v1/pipeline/list` | 저장된 파이프라인 목록(관리자는 전체, 사용자는 본인 것 조회) |
+| `GET` | `/api/v1/pipeline/:id` | 저장된 파이프라인 읽기(소유자, 관리자 또는 소유자가 없는 레거시 파이프라인) |
+| `PUT` | `/api/v1/pipeline/:id` | 파이프라인의 이름, 설명, 단계 업데이트(소유자 또는 관리자) |
 | `DELETE` | `/api/v1/pipeline/:id` | 삭제(소유자 또는 관리자) |
-| `GET` | `/api/v1/pipeline/tools` | 파이프라인 단계에 유효한 도구 ID 목록 |
+| `GET` | `/api/v1/pipeline/tools` | 파이프라인 단계에 유효한 도구 ID 목록(도구에 카탈로그 메타데이터가 있으면 이름, 모달리티, 허용되는 입력 포함) |
 
 ## 진행률 추적 {#progress-tracking}
 

@@ -1,8 +1,8 @@
 ---
 description: "Referência completa da API REST. Endpoints de ferramentas, processamento em lote, pipelines, biblioteca de arquivos, autenticação, times e operações administrativas."
-i18n_source_hash: a8fa195865f3
+i18n_source_hash: aaf2dd713e34
 i18n_provenance: human
-i18n_output_hash: 2e4df9c4375b
+i18n_output_hash: 7ec53e22bb8d
 i18n_hash_version: 2
 ---
 
@@ -520,8 +520,10 @@ A saída de cada etapa é a entrada da etapa seguinte. Os pipelines permitem 20 
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | Salva um pipeline nomeado (`name`, `description`, `steps[]`) |
 | `GET` | `/api/v1/pipeline/list` | Lista os pipelines salvos (admins veem todos; usuários veem os próprios) |
+| `GET` | `/api/v1/pipeline/:id` | Ler um pipeline salvo (dono, admin ou pipeline legado sem dono) |
+| `PUT` | `/api/v1/pipeline/:id` | Atualizar o nome, a descrição e as etapas de um pipeline (dono ou admin) |
 | `DELETE` | `/api/v1/pipeline/:id` | Exclui (proprietário ou admin) |
-| `GET` | `/api/v1/pipeline/tools` | Lista os IDs de ferramentas válidos para etapas de pipeline |
+| `GET` | `/api/v1/pipeline/tools` | Lista os IDs de ferramentas válidos para etapas de pipeline, com nome, modalidade e entradas aceitas quando a ferramenta tem metadados de catálogo |
 
 ## Acompanhamento de Progresso {#progress-tracking}
 

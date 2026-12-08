@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 参考。工具端点、批处理、流水线、文件库、身份验证、团队以及管理操作。"
-i18n_source_hash: a8fa195865f3
+i18n_source_hash: aaf2dd713e34
 i18n_provenance: human
-i18n_output_hash: befec73dbb7b
+i18n_output_hash: a8ee52b4702f
 i18n_hash_version: 2
 ---
 
@@ -520,8 +520,10 @@ curl -X POST http://localhost:1349/api/v1/pipeline/batch \
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | 保存一个命名流水线（`name`、`description`、`steps[]`） |
 | `GET` | `/api/v1/pipeline/list` | 列出已保存的流水线（管理员看到全部；用户看到自己的） |
+| `GET` | `/api/v1/pipeline/:id` | 读取已保存的流水线（所有者、管理员或无所有者的旧流水线） |
+| `PUT` | `/api/v1/pipeline/:id` | 更新流水线的名称、说明和步骤（所有者或管理员） |
 | `DELETE` | `/api/v1/pipeline/:id` | 删除（所有者或管理员） |
-| `GET` | `/api/v1/pipeline/tools` | 列出可用于流水线步骤的工具 ID |
+| `GET` | `/api/v1/pipeline/tools` | 列出可用于流水线步骤的工具 ID，并在工具具有目录元数据时附带名称、模态和可接受的输入 |
 
 ## 进度跟踪 {#progress-tracking}
 

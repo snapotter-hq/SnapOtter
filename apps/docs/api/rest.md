@@ -516,8 +516,10 @@ Each step's output is the next step's input. Pipelines allow 20 steps by default
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | Save a named pipeline (`name`, `description`, `steps[]`) |
 | `GET` | `/api/v1/pipeline/list` | List saved pipelines (admins see all; users see own) |
+| `GET` | `/api/v1/pipeline/:id` | Read one saved pipeline (owner, admin, or a legacy pipeline without an owner) |
+| `PUT` | `/api/v1/pipeline/:id` | Update a pipeline's name, description and steps (owner or admin) |
 | `DELETE` | `/api/v1/pipeline/:id` | Delete (owner or admin) |
-| `GET` | `/api/v1/pipeline/tools` | List tool IDs valid for pipeline steps |
+| `GET` | `/api/v1/pipeline/tools` | List tool IDs valid for pipeline steps, with name, modality and accepted inputs where the tool has catalog metadata |
 
 ## Progress Tracking {#progress-tracking}
 

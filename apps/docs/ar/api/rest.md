@@ -1,8 +1,8 @@
 ---
 description: "مرجع REST API الكامل. نقاط نهاية الأدوات، والمعالجة الدفعية، وخطوط المعالجة، ومكتبة الملفات، والمصادقة، والفرق، وعمليات الإدارة."
-i18n_source_hash: a8fa195865f3
+i18n_source_hash: aaf2dd713e34
 i18n_provenance: human
-i18n_output_hash: 06e03555b651
+i18n_output_hash: 35ade082a388
 i18n_hash_version: 2
 ---
 
@@ -520,8 +520,10 @@ curl -X POST http://localhost:1349/api/v1/pipeline/batch \
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | حفظ خط معالجة مُسمّى (`name`، `description`، `steps[]`) |
 | `GET` | `/api/v1/pipeline/list` | سرد خطوط المعالجة المحفوظة (يرى المسؤولون الكل؛ ويرى المستخدمون ما يخصهم) |
+| `GET` | `/api/v1/pipeline/:id` | قراءة خط معالجة محفوظ (المالك أو المسؤول أو خط معالجة قديم بلا مالك) |
+| `PUT` | `/api/v1/pipeline/:id` | تحديث اسم خط معالجة ووصفه وخطواته (المالك أو المسؤول) |
 | `DELETE` | `/api/v1/pipeline/:id` | حذف (المالك أو المسؤول) |
-| `GET` | `/api/v1/pipeline/tools` | سرد معرّفات الأدوات الصالحة لخطوات خط المعالجة |
+| `GET` | `/api/v1/pipeline/tools` | سرد معرّفات الأدوات الصالحة لخطوات خط المعالجة، مع الاسم والوسائط والمدخلات المقبولة عندما تمتلك الأداة بيانات وصفية من الكتالوج |
 
 ## تتبع التقدم {#progress-tracking}
 

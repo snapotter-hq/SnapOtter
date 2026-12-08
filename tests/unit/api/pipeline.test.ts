@@ -547,6 +547,7 @@ async function invokePipelineExecuteRoute(
       if (url === "/api/v1/pipeline/execute") handler = fn;
     }),
     get: vi.fn(),
+    put: vi.fn(),
     delete: vi.fn(),
     log: { info: vi.fn() },
   } as never);
@@ -623,6 +624,7 @@ async function invokePipelineBatchRoute(
       if (url === "/api/v1/pipeline/batch") handler = fn;
     }),
     get: vi.fn(),
+    put: vi.fn(),
     delete: vi.fn(),
     log: { info: vi.fn() },
   } as never);

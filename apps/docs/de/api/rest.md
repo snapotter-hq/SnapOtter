@@ -1,8 +1,8 @@
 ---
 description: "Vollständige REST-API-Referenz. Tool-Endpunkte, Stapelverarbeitung, Pipelines, Dateibibliothek, Authentifizierung, Teams und Admin-Operationen."
-i18n_source_hash: a8fa195865f3
+i18n_source_hash: aaf2dd713e34
 i18n_provenance: human
-i18n_output_hash: e5d7215d4b04
+i18n_output_hash: 98fb4a9e6bb5
 i18n_hash_version: 2
 ---
 
@@ -520,8 +520,10 @@ Die Ausgabe jedes Schritts ist die Eingabe des nächsten Schritts. Pipelines erl
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | Eine benannte Pipeline speichern (`name`, `description`, `steps[]`) |
 | `GET` | `/api/v1/pipeline/list` | Gespeicherte Pipelines auflisten (Admins sehen alle; Benutzer sehen eigene) |
+| `GET` | `/api/v1/pipeline/:id` | Eine gespeicherte Pipeline lesen (Eigentümer, Admin oder eine ältere Pipeline ohne Eigentümer) |
+| `PUT` | `/api/v1/pipeline/:id` | Name, Beschreibung und Schritte einer Pipeline aktualisieren (Eigentümer oder Admin) |
 | `DELETE` | `/api/v1/pipeline/:id` | Löschen (Eigentümer oder Admin) |
-| `GET` | `/api/v1/pipeline/tools` | Tool-IDs auflisten, die für Pipeline-Schritte gültig sind |
+| `GET` | `/api/v1/pipeline/tools` | Tool-IDs auflisten, die für Pipeline-Schritte gültig sind, mit Name, Modalität und akzeptierten Eingaben, sofern das Tool Katalogmetadaten hat |
 
 ## Fortschrittsverfolgung {#progress-tracking}
 
