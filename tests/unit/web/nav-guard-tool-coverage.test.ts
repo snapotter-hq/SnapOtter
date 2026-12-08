@@ -30,6 +30,7 @@ const REGISTRY = path.join(WEB_SRC, "lib/tool-registry.tsx");
 const registrySource = readFileSync(REGISTRY, "utf8");
 const TOOL_PAGE = path.join(WEB_SRC, "pages/tool-page.tsx");
 const WORK_IN_FLIGHT = path.join(WEB_SRC, "hooks/use-work-in-flight.ts");
+const CLAIM_CONTROLS_TEST = path.join(HERE, "tool-result-claim-controls.test.tsx");
 
 /**
  * Tools that bypass useToolProcessor and still have nothing for the guard to
@@ -175,6 +176,12 @@ function webSources(dir: string = WEB_SRC): string[] {
  * counting one turns this whole file green while the tool stays unguarded.
  * Block comments go entirely; line comments only where the line is one, so a
  * url inside a string keeps its `//`.
+ *
+ * Known miss, accepted: a trailing `foo(); // claimToolResult("split", ...)`
+ * survives, because finding it needs a tokenizer that tracks string and regex
+ * literals. Every own-store tool also needs a rendered-control case below, and
+ * that clicks the control itself, so a call site hidden in a trailing comment
+ * cannot pass for a tool that has one.
  */
 function withoutComments(source: string): string {
   return source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^[ \t]*(?:\/\/|\*).*$/gm, "");
@@ -361,6 +368,32 @@ describe("navigation guard tool coverage", () => {
         "control that hands over the whole result: a download click, a copy that succeeded, the " +
         "zip of everything a run produced. A per-item control calls claimToolResultItem " +
         "instead, which answers for that item alone.",
+    ).toEqual([]);
+  });
+
+  /**
+   * The check above scans source for a claim call. A call in a branch nothing
+   * runs, or on a handler no control is wired to, reads exactly the same, so
+   * the string can be there while the user has no way to say the result was
+   * taken (#1126).
+   *
+   * The rendered-control suite is the one that proves the wiring: it mounts the
+   * panel, clicks the control, and asks the guard what it would say next. Every
+   * own-store tool has to have a case there, or the scan above is the only
+   * thing standing between a dead claim and a green run.
+   */
+  it("proves every own-store tool's claim through a rendered control", () => {
+    const controls = readFileSync(CLAIM_CONTROLS_TEST, "utf8");
+    const unproven = [...OWN_STORE_TOOL_IDS].filter(
+      (id) => !controls.includes(`routeFor("${id}")`),
+    );
+
+    expect(
+      unproven,
+      `tool-result-claim-controls.test.tsx has no case for these own-store tools. Add one that ` +
+        "renders the panel, clicks the control that hands the result over, and asserts the guard " +
+        "goes quiet on the key it reads. The scan above only proves a call site exists; a claim " +
+        "nothing can reach still reads as coverage there (#1126).",
     ).toEqual([]);
   });
 
