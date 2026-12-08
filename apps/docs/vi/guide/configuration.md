@@ -1,8 +1,8 @@
 ---
 description: "Tất cả biến môi trường của SnapOtter cùng giá trị mặc định. Cấu hình xác thực, lưu trữ, mô hình AI, analytics và nhiều hơn nữa."
-i18n_source_hash: cbe14e3bcc5c
+i18n_source_hash: 0e2d19103f7b
 i18n_provenance: machine
-i18n_output_hash: 7e22a45640e3
+i18n_output_hash: d95a4aa7e463
 i18n_hash_version: 2
 ---
 
@@ -139,6 +139,7 @@ Lưu ý về telemetry: chế độ nhúng thừa hưởng mặc định analyti
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Kích thước lớn nhất của trường `settings` mà một yêu cầu công cụ có thể mang, tính bằng kilobyte, đếm theo byte UTF-8. Yêu cầu vượt giới hạn sẽ nhận `400`. Đặt là 0 để không giới hạn. Cài đặt công cụ thực tế nhỏ hơn 64 KB rất nhiều, nên chỉ tăng giá trị này nếu một client gửi cài đặt lớn bất thường. |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | Tệp phụ đề lớn nhất (`.srt`, `.vtt`, `.ass`) mà Burn Subtitles và Embed Subtitles chấp nhận, tính bằng megabyte. Tệp lớn hơn nhận `400` nêu kích thước tệp và giới hạn. Đặt là 0 để không giới hạn. Một tệp phụ đề phim dài thường nhỏ hơn 1 MB rất nhiều. |
 | `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | Đầu vào lớn nhất mà YAML sang JSON, JSON sang YAML và XML to CSV chấp nhận, tính bằng megabyte. Tệp lớn hơn nhận `400` nêu giới hạn đã cấu hình. Đặt là 0 để không giới hạn riêng cho chuyển đổi; giới hạn tải lên chung (`MAX_UPLOAD_SIZE_MB`) vẫn áp dụng. |
+| `MAX_CHART_DATA_POINTS` | `100` | Số điểm dữ liệu tối đa mà Chart Maker vẽ từ một đầu vào CSV hoặc JSON. Đầu vào lớn hơn nhận `400` nêu giới hạn đã cấu hình. Đặt là 0 để không giới hạn; SVG lớn dần theo số điểm, nên chỉ nâng đến mức máy chủ của bạn có thể tạo PNG. |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | Giá trị dài nhất mà Edit Metadata ghi vào một thẻ đơn (nghệ sĩ, mô tả, từ khóa, v.v.), tính bằng ký tự. Giá trị dài hơn nhận `400` nêu thẻ và giới hạn. Đặt là 0 để không giới hạn. Hãy tăng giá trị này nếu bạn lưu chú thích hoặc mô tả dài. Giá trị thẻ cũng phải nằm trong `MAX_SETTINGS_PAYLOAD_KB` và giới hạn trên mỗi đối số của hệ điều hành (128 KB trên Linux). |
 
 ### Công cụ AI {#ai-tools}

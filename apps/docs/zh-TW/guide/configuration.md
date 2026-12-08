@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 所有環境變數及其預設值。可設定驗證、儲存空間、AI 模型、分析等項目。"
-i18n_source_hash: cbe14e3bcc5c
+i18n_source_hash: 0e2d19103f7b
 i18n_provenance: machine
-i18n_output_hash: 07b54c8b4727
+i18n_output_hash: b8aff13c59ca
 i18n_hash_version: 2
 ---
 
@@ -139,6 +139,7 @@ i18n_hash_version: 2
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | 工具請求可攜帶的 `settings` 欄位大小上限，單位為 KB，以 UTF-8 位元組計算。超過上限的請求會收到 `400`。設為 0 表示無限制。實際的工具設定遠小於 64 KB，因此只有在用戶端傳送異常龐大的設定時才需要調高此值。 |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | 燒錄字幕與嵌入字幕接受的最大字幕檔（`.srt`、`.vtt`、`.ass`），單位為 MB。更大的檔案會收到 `400`，其中包含檔案大小與上限。設為 0 表示不設上限。一部長片的字幕檔通常遠小於 1 MB。 |
 | `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | 轉換 YAML / JSON 與 XML to CSV 接受的最大輸入，單位為 MB。更大的檔案會收到 `400`，其中包含設定的上限。設為 0 表示不設轉換專用上限；共用上傳上限（`MAX_UPLOAD_SIZE_MB`）仍然適用。 |
+| `MAX_CHART_DATA_POINTS` | `100` | Chart Maker 從單一 CSV 或 JSON 輸入中繪製的最大資料點數。更大的輸入會收到 `400`，其中包含設定的上限。設為 0 表示不設上限；SVG 會隨資料點數量增大，因此只提高到伺服器能夠產生 PNG 的程度。 |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | 編輯中繼資料寫入單一標籤（演出者、描述、關鍵字等）的最長值，單位為字元。更長的值會收到 `400`，其中包含標籤與上限。設為 0 表示不設上限。如果您儲存較長的說明或描述，請調高它。標籤值還必須能放入 `MAX_SETTINGS_PAYLOAD_KB` 與作業系統的單一引數上限（Linux 上為 128 KB）。 |
 
 ### AI 工具 {#ai-tools}

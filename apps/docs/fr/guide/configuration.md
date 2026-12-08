@@ -1,8 +1,8 @@
 ---
 description: "Toutes les variables d'environnement de SnapOtter avec leurs valeurs par défaut. Configurez l'authentification, le stockage, les modèles d'IA, l'analytique et plus encore."
-i18n_source_hash: cbe14e3bcc5c
+i18n_source_hash: 0e2d19103f7b
 i18n_provenance: machine
-i18n_output_hash: bd5ceb3d00bf
+i18n_output_hash: 2c9d233ba0e4
 i18n_hash_version: 2
 ---
 
@@ -139,6 +139,7 @@ Note sur la télémétrie : le mode intégré hérite de la valeur d'analytique 
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Taille maximale du champ `settings` qu'une requête d'outil peut transporter, en kilo-octets, comptée en octets UTF-8. Les requêtes au-delà de la limite reçoivent une `400`. Définissez 0 pour aucune limite. Les paramètres réels des outils sont bien inférieurs à 64 KB, n'augmentez donc cette valeur que si un client envoie des paramètres inhabituellement volumineux. |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | Plus gros fichier de sous-titres (`.srt`, `.vtt`, `.ass`) accepté par Incruster des sous-titres et Intégrer des sous-titres, en mégaoctets. Les fichiers plus gros reçoivent un `400` qui indique la taille du fichier et la limite. Mettez 0 pour aucune limite. Un fichier de sous-titres de long métrage reste en général bien en dessous de 1 Mo. |
 | `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | Plus grosse entrée acceptée par YAML vers JSON, JSON vers YAML et XML vers CSV, en mégaoctets. Les fichiers plus gros reçoivent un `400` qui indique la limite configurée. Mettez 0 pour aucune limite propre à la conversion ; la limite de téléversement commune (`MAX_UPLOAD_SIZE_MB`) s'applique toujours. |
+| `MAX_CHART_DATA_POINTS` | `100` | Nombre maximal de points de données que Chart Maker trace à partir d'une entrée CSV ou JSON. Une entrée plus grosse reçoit un `400` qui indique la limite configurée. Mettez 0 pour aucune limite ; le SVG grandit avec le nombre de points, ne l'augmentez donc que dans la mesure où votre serveur peut produire le PNG. |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | Valeur la plus longue que Modifier les métadonnées écrit dans une seule balise (artiste, description, mots-clés, etc.), en caractères. Les valeurs plus longues reçoivent un `400` qui indique la balise et la limite. Mettez 0 pour aucune limite. Augmentez-la si vous stockez de longues légendes ou descriptions. La valeur d'une balise doit aussi tenir dans `MAX_SETTINGS_PAYLOAD_KB` et dans la limite par argument du système d'exploitation (128 Ko sous Linux). |
 
 ### Outils d'IA {#ai-tools}

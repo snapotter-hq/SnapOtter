@@ -1,8 +1,8 @@
 ---
 description: "Semua environment variable SnapOtter beserta nilai defaultnya. Atur auth, storage, model AI, analytics, dan lainnya."
-i18n_source_hash: cbe14e3bcc5c
+i18n_source_hash: 0e2d19103f7b
 i18n_provenance: machine
-i18n_output_hash: aedd0174fcde
+i18n_output_hash: 8e6bb9d5a1b2
 i18n_hash_version: 2
 ---
 
@@ -139,6 +139,7 @@ Catatan telemetri: embedded mode mewarisi default analytics dari image seperti k
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Field `settings` terbesar yang boleh dibawa permintaan tool, dalam kilobyte, dihitung dalam byte UTF-8. Permintaan yang melebihi batas mendapat `400`. Atur ke 0 untuk tanpa batas. Setting tool yang sebenarnya jauh lebih kecil dari 64 KB, jadi naikkan ini hanya jika klien mengirim setting yang luar biasa besar. |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | File subtitle terbesar (`.srt`, `.vtt`, `.ass`) yang diterima Burn Subtitles dan Embed Subtitles, dalam megabyte. File yang lebih besar mendapat `400` yang menyebutkan ukuran file dan batasnya. Atur ke 0 untuk tanpa batas. File subtitle film berdurasi penuh biasanya jauh di bawah 1 MB. |
 | `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | Input terbesar yang diterima oleh YAML ke JSON, JSON ke YAML, dan XML ke CSV, dalam megabyte. File yang lebih besar mendapat `400` yang menyebutkan batas yang dikonfigurasi. Atur ke 0 untuk tanpa batas khusus konversi; batas unggah bersama (`MAX_UPLOAD_SIZE_MB`) tetap berlaku. |
+| `MAX_CHART_DATA_POINTS` | `100` | Jumlah maksimum titik data yang digambar Chart Maker dari satu input CSV atau JSON. Input yang lebih besar mendapat `400` yang menyebutkan batas yang dikonfigurasi. Atur ke 0 untuk tanpa batas; SVG membesar seiring jumlah titik, jadi naikkan hanya sejauh server Anda dapat membuat PNG. |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | Nilai terpanjang yang ditulis Edit Metadata ke satu tag (artist, description, keywords, dan seterusnya), dalam karakter. Nilai yang lebih panjang mendapat `400` yang menyebutkan tag dan batasnya. Atur ke 0 untuk tanpa batas. Naikkan jika Anda menyimpan caption atau deskripsi panjang. Nilai tag juga harus muat dalam `MAX_SETTINGS_PAYLOAD_KB` dan batas per argumen sistem operasi (128 KB di Linux). |
 
 ### Alat AI {#ai-tools}

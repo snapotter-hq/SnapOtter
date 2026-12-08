@@ -1,8 +1,8 @@
 ---
 description: "기본값과 함께 정리한 SnapOtter 환경 변수 전체 목록입니다. 인증, 스토리지, AI 모델, 분석 등을 설정합니다."
-i18n_source_hash: cbe14e3bcc5c
+i18n_source_hash: 0e2d19103f7b
 i18n_provenance: machine
-i18n_output_hash: f1b205bab414
+i18n_output_hash: 4c0b15a10e40
 i18n_hash_version: 2
 ---
 
@@ -139,6 +139,7 @@ i18n_hash_version: 2
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | 도구 요청에 담을 수 있는 `settings` 필드의 최대 크기(킬로바이트)이며, UTF-8 바이트 기준으로 계산합니다. 한도를 넘는 요청은 `400`를 받습니다. 0으로 설정하면 제한이 없습니다. 실제 도구 설정은 64 KB보다 훨씬 작으므로, 클라이언트가 비정상적으로 큰 설정을 보내는 경우에만 이 값을 늘리세요. |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | Burn Subtitles와 Embed Subtitles가 받아들이는 가장 큰 자막 파일(`.srt`, `.vtt`, `.ass`)의 크기(MB)입니다. 더 큰 파일은 파일 크기와 한도를 알려 주는 `400`를 받습니다. 0으로 설정하면 제한이 없습니다. 장편 영화 자막 파일은 보통 1 MB보다 훨씬 작습니다. |
 | `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | YAML에서 JSON, JSON에서 YAML, XML to CSV가 받아들이는 가장 큰 입력의 크기(MB)입니다. 더 큰 파일은 설정된 한도를 알려 주는 `400`를 받습니다. 0으로 설정하면 변환 전용 제한이 없습니다. 공유 업로드 한도(`MAX_UPLOAD_SIZE_MB`)는 계속 적용됩니다. |
+| `MAX_CHART_DATA_POINTS` | `100` | Chart Maker가 하나의 CSV 또는 JSON 입력에서 그리는 최대 데이터 포인트 수입니다. 더 많은 입력은 설정된 한도를 알려 주는 `400`를 받습니다. 0으로 설정하면 제한이 없습니다. SVG는 데이터 포인트 수에 따라 커지므로 서버가 PNG를 렌더링할 수 있는 만큼만 올리세요. |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | Edit Metadata가 태그 하나(아티스트, 설명, 키워드 등)에 쓸 수 있는 가장 긴 값(글자 수)입니다. 더 긴 값은 태그 이름과 한도를 알려 주는 `400`를 받습니다. 0으로 설정하면 제한이 없습니다. 긴 캡션이나 설명을 저장한다면 이 값을 늘리세요. 태그 값은 `MAX_SETTINGS_PAYLOAD_KB`와 운영 체제의 인수당 한도(Linux에서는 128 KB) 안에도 들어와야 합니다. |
 
 ### AI 도구 {#ai-tools}

@@ -1,8 +1,8 @@
 ---
 description: "Todas as variáveis de ambiente do SnapOtter com seus valores padrão. Configure autenticação, armazenamento, modelos de IA, análises e mais."
-i18n_source_hash: cbe14e3bcc5c
+i18n_source_hash: 0e2d19103f7b
 i18n_provenance: machine
-i18n_output_hash: b42f7efa951b
+i18n_output_hash: b50fa7706058
 i18n_hash_version: 2
 ---
 
@@ -139,6 +139,7 @@ Nota sobre telemetria: o modo embutido herda o padrão de análises da imagem co
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Maior campo `settings` que uma requisição de ferramenta pode conter, em kilobytes, contados em bytes UTF-8. Requisições acima do limite recebem `400`. Defina como 0 para não ter limite. As configurações reais das ferramentas são bem menores que 64 KB, então aumente este valor apenas se um cliente enviar configurações excepcionalmente grandes. |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | Maior arquivo de legendas (`.srt`, `.vtt`, `.ass`) que Gravar Legendas e Incorporar Legendas aceitam, em megabytes. Arquivos maiores recebem `400` com o tamanho do arquivo e o limite. Defina como 0 para não ter limite. Um arquivo de legendas de um longa-metragem costuma ter bem menos de 1 MB. |
 | `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | Maior entrada que as conversões YAML para JSON, JSON para YAML e XML para CSV aceitam, em megabytes. Arquivos maiores recebem `400` com o limite configurado. Defina como 0 para não ter limite específico de conversão; o limite de upload compartilhado (`MAX_UPLOAD_SIZE_MB`) continua valendo. |
+| `MAX_CHART_DATA_POINTS` | `100` | Máximo de pontos de dados que o Chart Maker desenha de uma entrada CSV ou JSON. Uma entrada maior recebe `400` com o limite configurado. Defina como 0 para não ter limite; o SVG cresce com o número de pontos, então aumente só até onde seu servidor consegue gerar o PNG. |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | Maior valor que Editar Metadados grava em uma única tag (artista, descrição, palavras-chave etc.), em caracteres. Valores mais longos recebem `400` com o nome da tag e o limite. Defina como 0 para não ter limite. Aumente se você guarda legendas ou descrições longas. O valor de uma tag também precisa caber em `MAX_SETTINGS_PAYLOAD_KB` e no limite por argumento do sistema operacional (128 KB no Linux). |
 
 ### Ferramentas de IA {#ai-tools}

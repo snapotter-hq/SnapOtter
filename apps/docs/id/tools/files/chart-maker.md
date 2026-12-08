@@ -1,6 +1,6 @@
 ---
 description: "Buat grafik batang, garis, atau lingkaran dari data CSV atau JSON."
-i18n_source_hash: d3c39384457b
+i18n_source_hash: 18d4f4a5b298
 i18n_provenance: human
 i18n_output_hash: d6e29322db52
 ---
@@ -49,5 +49,5 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
 - Input harus berupa file `.csv` atau `.json`. File CSV sebaiknya memiliki baris header dengan nama kolom.
 - Kolom pertama digunakan sebagai label kategori; kolom kedua harus numerik dan menyediakan nilai data. Hanya dua kolom yang digunakan.
 - Input JSON harus berupa array objek `{label, value}`, atau objek biasa yang key-nya menjadi label dan value-nya menjadi titik data.
-- Maksimum 100 titik data. Semua nilai harus nol atau lebih besar.
+- Maksimum 100 titik data secara default, dapat dinaikkan dengan `MAX_CHART_DATA_POINTS` (0 menghapus batas). Semua nilai harus nol atau lebih besar.
 - Output selalu berupa gambar PNG terlepas dari format input.

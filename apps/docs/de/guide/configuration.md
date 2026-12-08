@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-Umgebungsvariablen mit Standardwerten. Konfigurieren Sie Authentifizierung, Speicher, KI-Modelle, Analytics und mehr."
-i18n_source_hash: cbe14e3bcc5c
+i18n_source_hash: 0e2d19103f7b
 i18n_provenance: machine
-i18n_output_hash: 1bbd397edc4d
+i18n_output_hash: bcb365db4bfd
 i18n_hash_version: 2
 ---
 
@@ -139,6 +139,7 @@ Hinweis zur Telemetrie: Der eingebettete Modus übernimmt den Analytics-Standard
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Größtes `settings`-Feld, das eine Tool-Anfrage enthalten darf, in Kilobyte, gezählt in UTF-8-Bytes. Anfragen über dem Limit erhalten ein `400`. Auf 0 setzen für kein Limit. Echte Tool-Einstellungen sind weit kleiner als 64 KB, erhöhen Sie diesen Wert also nur, wenn ein Client ungewöhnlich große Einstellungen sendet. |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | Größte Untertiteldatei (`.srt`, `.vtt`, `.ass`), die Untertitel einbrennen und Untertitel einbetten akzeptieren, in Megabyte. Größere Dateien erhalten ein `400`, das Dateigröße und Limit nennt. Auf 0 setzen für kein Limit. Eine Untertiteldatei in Spielfilmlänge liegt meist deutlich unter 1 MB. |
 | `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | Größte Eingabe, die YAML nach JSON, JSON nach YAML und XML nach CSV akzeptieren, in Megabyte. Größere Dateien erhalten ein `400`, das das konfigurierte Limit nennt. Auf 0 setzen für kein konvertierungsspezifisches Limit; das gemeinsame Upload-Limit (`MAX_UPLOAD_SIZE_MB`) gilt weiterhin. |
+| `MAX_CHART_DATA_POINTS` | `100` | Höchstzahl der Datenpunkte, die Chart Maker aus einer CSV- oder JSON-Eingabe darstellt. Eine größere Eingabe erhält ein `400`, das das konfigurierte Limit nennt. Auf 0 setzen für kein Limit; das SVG wächst mit der Punktzahl, also nur so weit erhöhen, wie Ihr Server das PNG erzeugen kann. |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | Längster Wert, den Metadaten bearbeiten in ein einzelnes Tag schreibt (Künstler, Beschreibung, Schlüsselwörter usw.), in Zeichen. Längere Werte erhalten ein `400`, das Tag und Limit nennt. Auf 0 setzen für kein Limit. Erhöhen Sie ihn, wenn Sie lange Bildunterschriften oder Beschreibungen speichern. Ein Tag-Wert muss außerdem in `MAX_SETTINGS_PAYLOAD_KB` und in das Argumentlimit des Betriebssystems pro Argument passen (128 KB unter Linux). |
 
 ### KI-Tools {#ai-tools}
