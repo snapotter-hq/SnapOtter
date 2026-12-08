@@ -1,6 +1,6 @@
 ---
 description: "Configura el inicio de sesión único SAML 2.0 para SnapOtter. Guías paso a paso para Okta, Azure AD / Entra ID, Google Workspace y otros proveedores de identidad SAML."
-i18n_source_hash: 49babb70ce2d
+i18n_source_hash: 8d63b7255b4a
 i18n_provenance: human
 i18n_output_hash: d9b009b9466c
 i18n_hash_version: 2
@@ -115,6 +115,9 @@ Algunos IdP pueden importar directamente la URL de metadatos del SP, lo que rell
 6. Define `SAML_IDP_SSO_URL` con la Login URL y `SAML_IDP_CERTIFICATE` con el contenido del certificado descargado.
 7. Asigna usuarios o grupos a la aplicación en **Users and groups**.
 
+::: tip Alternativa OIDC gratuita
+SAML con Entra ID requiere una licencia empresarial, pero el SSO con OIDC y Entra ID es gratuito. Si solo necesitas iniciar sesión con Entra ID y no necesitas SAML en sí, usa [Azure AD / Entra ID](/es/guide/oidc#azure-ad-entra-id) en la guía de OIDC.
+:::
 ### Google Workspace {#google-workspace}
 
 1. En la consola de administración de Google, ve a **Apps > Web and mobile apps > Add app > Add custom SAML app**.
