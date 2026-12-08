@@ -1,7 +1,7 @@
 ---
 description: "ติดตั้ง SnapOtter ในระบบจริงด้วย Docker ครอบคลุมความต้องการด้านฮาร์ดแวร์ การตั้งค่า GPU และการกำหนดค่า reverse proxy สำหรับ Nginx, Traefik และ Cloudflare"
 i18n_source_hash: 369567b42fad
-i18n_provenance: machine
+i18n_provenance: human
 i18n_output_hash: 750e1774ce36
 i18n_hash_version: 2
 ---
@@ -446,7 +446,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data -v SnapOtter
 
 ### Bind mount เทียบกับ named volume {#bind-mounts-vs-named-volumes}
 
-
+**Named volume** (แนะนำ): Docker จัดการสิทธิ์ให้โดยอัตโนมัติ:
 ```yaml
 volumes:
   - SnapOtter-data:/data

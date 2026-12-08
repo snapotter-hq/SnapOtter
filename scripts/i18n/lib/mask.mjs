@@ -10,6 +10,8 @@ const INLINE = /`[^`\n]+`/g; // inline code spans
 const LINK_URL = /(!?\[[^\]]*\]\()((?:[^()]|\([^()]*\))*)(\))/g;
 // {{double}} first so it is captured whole, then {single} interpolation.
 const PLACEHOLDER = /\{\{[^{}\n]+\}\}|\{[^{}\n]+\}/g;
+// Mask tokens from both layers: docs (⟦DOCSn⟧) and shared (⸤I18Nn⸥).
+const MASK_TOKEN = /⟦DOCS\d+⟧|⸤I18N\d+⸥/g;
 
 const TOKEN = (i) => `⸤I18N${i}⸥`; // uncommon delimiters, restored 1:1
 const TOKEN_RE = /⸤I18N\d+⸥/g;
@@ -61,6 +63,23 @@ export function countStructures(text) {
     links: count(LINK_URL),
     placeholders: count(PLACEHOLDER),
   };
+}
+
+/**
+ * Count prose blocks (paragraphs, headings, list runs) in a markdown unit.
+ * Fenced blocks and mask tokens become block boundaries, so a fenced example
+ * never glues the paragraph above it to the one below: dropping the sentence
+ * that introduces a fenced block leaves an empty block where it was (#5715).
+ * @param {string} text
+ * @returns {number}
+ */
+export function countParagraphs(text) {
+  return String(text)
+    .replace(/\r\n/g, "\n")
+    .replace(FENCE, "\n\n")
+    .replace(MASK_TOKEN, "\n\n")
+    .split(/\n[ \t]*\n+/)
+    .filter((block) => block.trim().length > 0).length;
 }
 
 export { TOKEN_RE };

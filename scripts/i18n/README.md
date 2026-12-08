@@ -26,7 +26,7 @@ Translation is a three-step handoff, not a headless API call. There is no
    into `.i18n-batches/<surface>.<locale>.done.json`, a flat
    `{ [id]: translatedMaskedText }` map. Every `⸤I18N…⸥` mask token must survive
    verbatim; the import step validates this and rejects a unit that drops or
-   reorders one.
+   reorders one, or that drops a paragraph.
 3. **Import.** `--import` reads the done files, restores each mask token to its
    original code/URL/placeholder, validates structure, and writes the result
    through the surface adapters (landing JSON + `.meta.json`, per-locale docs
