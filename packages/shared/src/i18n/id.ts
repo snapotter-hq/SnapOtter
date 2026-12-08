@@ -6034,6 +6034,11 @@ export const id: TranslationKeys = {
     copyImage: "Salin gambar",
     nextSteps: "Berikutnya",
     nextStepsHint: "Lanjutkan dengan file yang sama",
+    automationPromptTitle: "Simpan urutan ini?",
+    automationPromptBody:
+      "Anda merangkai {count} langkah di sesi ini. Simpan sebagai otomatisasi yang dapat dijalankan lagi.",
+    automationPromptAccept: "Simpan sebagai otomatisasi",
+    automationPromptDismiss: "Nanti saja",
     warningsTitle: "Selesai dengan peringatan",
   },
   features: {

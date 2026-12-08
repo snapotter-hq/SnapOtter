@@ -6040,6 +6040,11 @@ export const uk: TranslationKeys = {
     copyImage: "Копіювати зображення",
     nextSteps: "Далі",
     nextStepsHint: "Продовжити з тим самим файлом",
+    automationPromptTitle: "Зберегти цю послідовність?",
+    automationPromptBody:
+      "У цьому сеансі ви поєднали кілька кроків ({count}). Збережіть їх як автоматизацію, яку можна запускати знову.",
+    automationPromptAccept: "Зберегти як автоматизацію",
+    automationPromptDismiss: "Не зараз",
     warningsTitle: "Завершено з попередженнями",
   },
   features: {

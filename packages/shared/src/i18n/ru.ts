@@ -6043,6 +6043,11 @@ export const ru: TranslationKeys = {
     copyImage: "Копировать изображение",
     nextSteps: "Далее",
     nextStepsHint: "Продолжить с тем же файлом",
+    automationPromptTitle: "Сохранить эту цепочку?",
+    automationPromptBody:
+      "В этом сеансе вы связали несколько шагов ({count}). Сохраните их как автоматизацию, которую можно запускать снова.",
+    automationPromptAccept: "Сохранить как автоматизацию",
+    automationPromptDismiss: "Не сейчас",
     warningsTitle: "Завершено с предупреждениями",
   },
   features: {

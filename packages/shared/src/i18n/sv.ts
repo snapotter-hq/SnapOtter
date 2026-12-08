@@ -6029,6 +6029,11 @@ export const sv: TranslationKeys = {
     copyImage: "Kopiera bild",
     nextSteps: "Nästa",
     nextStepsHint: "Fortsätt med samma fil",
+    automationPromptTitle: "Spara den här sekvensen?",
+    automationPromptBody:
+      "Du kedjade ihop {count} steg i den här sessionen. Spara dem som en automatisering du kan köra igen.",
+    automationPromptAccept: "Spara som automatisering",
+    automationPromptDismiss: "Inte nu",
     warningsTitle: "Klart med varningar",
   },
   features: {

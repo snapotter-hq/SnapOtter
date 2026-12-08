@@ -5928,6 +5928,10 @@ export const th: TranslationKeys = {
     copyImage: "คัดลอกรูปภาพ",
     nextSteps: "ถัดไป",
     nextStepsHint: "ทำต่อกับไฟล์เดิม",
+    automationPromptTitle: "บันทึกลำดับนี้ไหม",
+    automationPromptBody: "คุณเชื่อมต่อ {count} ขั้นตอนในเซสชันนี้ บันทึกเป็นระบบอัตโนมัติเพื่อเรียกใช้ซ้ำได้",
+    automationPromptAccept: "บันทึกเป็นระบบอัตโนมัติ",
+    automationPromptDismiss: "ไว้ก่อน",
     warningsTitle: "เสร็จสิ้นพร้อมคำเตือน",
   },
   features: {

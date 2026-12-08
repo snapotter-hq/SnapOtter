@@ -6058,6 +6058,11 @@ export const nl: TranslationKeys = {
     copyImage: "Afbeelding kopiëren",
     nextSteps: "Volgende",
     nextStepsHint: "Doorgaan met hetzelfde bestand",
+    automationPromptTitle: "Deze volgorde bewaren?",
+    automationPromptBody:
+      "Je hebt in deze sessie {count} stappen aan elkaar gekoppeld. Bewaar ze als automatisering die je opnieuw kunt uitvoeren.",
+    automationPromptAccept: "Opslaan als automatisering",
+    automationPromptDismiss: "Niet nu",
     warningsTitle: "Voltooid met waarschuwingen",
   },
   features: {

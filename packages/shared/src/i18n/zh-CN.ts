@@ -5654,6 +5654,10 @@ export const zhCN: TranslationKeys = {
     copyImage: "复制图片",
     nextSteps: "下一步",
     nextStepsHint: "继续使用同一文件",
+    automationPromptTitle: "保存这个流程？",
+    automationPromptBody: "你在本次会话中串联了 {count} 个步骤。将它们保存为可重复运行的自动化。",
+    automationPromptAccept: "保存为自动化",
+    automationPromptDismiss: "暂不",
     warningsTitle: "已完成，但有警告",
   },
   features: {

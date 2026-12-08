@@ -3,6 +3,7 @@ import {
   type AiBundleRequestedProperties,
   type AnalyticsConfig,
   APP_VERSION,
+  type AutomationPromptProperties,
   type BatchProcessedProperties,
   type EditorExportedProperties,
   type EditorToolUsedProperties,
@@ -117,6 +118,8 @@ const ALLOWED: Record<string, ReadonlySet<string>> = {
     source_tool_id: 1,
     target_tool_id: 1,
   }),
+  automation_prompt_shown: allowedKeys<AutomationPromptProperties>({ step_count: 1 }),
+  automation_prompt_accepted: allowedKeys<AutomationPromptProperties>({ step_count: 1 }),
   feedback_prompt_shown: allowedKeys<FeedbackPromptShownProperties>({
     source: 1,
     survey_id: 1,

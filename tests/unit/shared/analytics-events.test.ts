@@ -2,8 +2,8 @@ import { ANALYTICS_EVENTS } from "@snapotter/shared";
 import { describe, expect, it } from "vitest";
 
 describe("ANALYTICS_EVENTS", () => {
-  it("has exactly 31 event keys", () => {
-    expect(Object.keys(ANALYTICS_EVENTS)).toHaveLength(31);
+  it("has exactly 33 event keys", () => {
+    expect(Object.keys(ANALYTICS_EVENTS)).toHaveLength(33);
   });
 
   it("contains the expected keys", () => {

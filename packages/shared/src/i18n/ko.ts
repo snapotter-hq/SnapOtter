@@ -5940,6 +5940,11 @@ export const ko: TranslationKeys = {
     copyImage: "이미지 복사",
     nextSteps: "다음",
     nextStepsHint: "같은 파일로 계속하기",
+    automationPromptTitle: "이 순서를 저장할까요?",
+    automationPromptBody:
+      "이 세션에서 {count}단계를 이어서 실행했습니다. 다시 실행할 수 있는 자동화로 저장하세요.",
+    automationPromptAccept: "자동화로 저장",
+    automationPromptDismiss: "나중에",
     warningsTitle: "경고와 함께 완료됨",
   },
   features: {

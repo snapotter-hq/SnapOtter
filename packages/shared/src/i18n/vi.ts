@@ -6015,6 +6015,11 @@ export const vi: TranslationKeys = {
     copyImage: "Sao chép ảnh",
     nextSteps: "Tiếp theo",
     nextStepsHint: "Tiếp tục với tệp này",
+    automationPromptTitle: "Lưu chuỗi này?",
+    automationPromptBody:
+      "Bạn đã nối {count} bước trong phiên này. Lưu thành quy trình tự động để chạy lại.",
+    automationPromptAccept: "Lưu thành quy trình tự động",
+    automationPromptDismiss: "Để sau",
     warningsTitle: "Hoàn tất với cảnh báo",
   },
   features: {

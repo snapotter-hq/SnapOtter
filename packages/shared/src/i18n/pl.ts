@@ -6050,6 +6050,11 @@ export const pl: TranslationKeys = {
     copyImage: "Kopiuj obraz",
     nextSteps: "Dalej",
     nextStepsHint: "Kontynuuj z tym samym plikiem",
+    automationPromptTitle: "Zachować tę sekwencję?",
+    automationPromptBody:
+      "W tej sesji połączono {count} kroki. Zapisz je jako automatyzację, którą możesz uruchomić ponownie.",
+    automationPromptAccept: "Zapisz jako automatyzację",
+    automationPromptDismiss: "Nie teraz",
     warningsTitle: "Ukończono z ostrzeżeniami",
   },
   features: {

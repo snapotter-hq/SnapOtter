@@ -5757,6 +5757,11 @@ export const hi: TranslationKeys = {
     copyImage: "छवि कॉपी करें",
     nextSteps: "अगला",
     nextStepsHint: "उसी फ़ाइल के साथ जारी रखें",
+    automationPromptTitle: "यह क्रम सहेजें?",
+    automationPromptBody:
+      "आपने इस सत्र में {count} चरण जोड़े। इन्हें ऐसी ऑटोमेशन के रूप में सहेजें जिसे आप फिर चला सकें।",
+    automationPromptAccept: "ऑटोमेशन के रूप में सहेजें",
+    automationPromptDismiss: "अभी नहीं",
     warningsTitle: "चेतावनियों के साथ पूरा हुआ",
   },
   features: {
