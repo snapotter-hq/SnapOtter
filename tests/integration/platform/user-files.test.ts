@@ -88,7 +88,7 @@ const PNG = readFixture(fixtures.image.base.png200);
 const JPG = readFixture(fixtures.image.base.jpg100);
 const WEBP = readFixture(fixtures.image.base.webp50);
 const TINY_PNG = readFixture(fixtures.image.edge.px1);
-// BMP is a CLI_DECODED_FORMATS member (see file-validation.ts): validateImageBuffer()
+// BMP is a SKIPS_SHARP_METADATA member (see file-validation.ts): validateImageBuffer()
 // intentionally returns {valid: true, width: 0, height: 0} for it without decoding,
 // since real decoding happens lazily elsewhere. Used to cover the 0x0-vs-null bug.
 const BMP = readFixture(fixtures.image.formats("bmp"));
@@ -181,7 +181,7 @@ describe("File upload", () => {
   });
 
   // Regression test for #635: validateImageBuffer() reports {width: 0, height: 0}
-  // by design for CLI_DECODED_FORMATS members (never decoded on upload), and the
+  // by design for SKIPS_SHARP_METADATA members (never decoded on upload), and the
   // route must treat that sentinel as "unknown" (null), not write the literal 0x0.
   it("stores null dimensions (not 0x0) for a CLI-decoded format upload", async () => {
     const { body, contentType } = createMultipartPayload([

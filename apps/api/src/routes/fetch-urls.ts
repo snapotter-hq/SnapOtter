@@ -440,7 +440,7 @@ async function fetchSingleUrl(
       : unverifiedMime(responseContentType || "application/octet-stream");
     const downloadUrl = `/api/v1/download/${jobId}/${encodeURIComponent(filename)}`;
 
-    // Formats in CLI_DECODED_FORMATS (HEIC, RAW, PSD, TGA, ...) validate
+    // Formats in SKIPS_SHARP_METADATA (HEIC, RAW, PSD, TGA, ...) validate
     // successfully without Sharp ever decoding pixels: validateImageBuffer
     // reports width/height as 0 for them by design. Decode once here (to a
     // Sharp-compatible PNG buffer) so both the preview and the real

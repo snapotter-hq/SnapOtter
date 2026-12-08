@@ -175,8 +175,19 @@ export interface ValidationError {
 /** Camera RAW extensions that share TIFF magic bytes. */
 const RAW_EXTENSIONS = new Set(CAMERA_RAW_INPUTS.map((ext) => ext.slice(1)));
 
-/** Formats that Sharp cannot decode natively; skip dimension check. */
-const CLI_DECODED_FORMATS = new Set([
+/**
+ * Formats this prebuilt Sharp cannot probe here, so the validator skips its
+ * metadata read and one-pixel decode and lets the tool's decoder have the
+ * bytes.
+ *
+ * This is `format-decoders.ts`'s `CLI_DECODED_FORMATS` plus `heif`, on purpose.
+ * HEIC/HEIF is decoded by `decodeHeic()` upstream of `needsCliDecode()`, so it
+ * stays out of that set, but `sharp.metadata()` still can't read a HEVC
+ * bitstream and must be skipped (#622). The gap is pinned by
+ * `tests/unit/api/cli-decoded-formats-parity.test.ts`; don't fold the two lists
+ * together.
+ */
+export const SKIPS_SHARP_METADATA: ReadonlySet<string> = new Set([
   "raw",
   "ico",
   "tga",
@@ -329,7 +340,7 @@ export async function validateImageBuffer(
   // 4. Dimensions check via sharp metadata
   // For formats Sharp can't decode natively, skip the dimension check.
   // The actual decoding happens later in the tool pipeline.
-  if (CLI_DECODED_FORMATS.has(detectedFormat)) {
+  if (SKIPS_SHARP_METADATA.has(detectedFormat)) {
     return nameOnly
       ? { valid: true, format: detectedFormat, width: 0, height: 0, nameOnly: true }
       : { valid: true, format: detectedFormat, width: 0, height: 0 };
@@ -384,14 +395,12 @@ export async function validateImageBuffer(
 
 /**
  * Whether a validated format's pixels can be decoded here to prove the bytes
- * really are an image. Formats Sharp can't decode natively
- * (CLI_DECODED_FORMATS) are skipped: a decode would fail on a real file, and a
- * tool decodes them later. SVG is skipped because intake sanitizes it and a
- * tool renders it; AVIF is skipped because a Sharp codec gap there is not
- * evidence the file is bad, and the tool route falls back to a CLI decoder.
+ * really are an image. Formats in SKIPS_SHARP_METADATA are skipped: a decode
+ * would fail on a real file, and a tool decodes them later. SVG is skipped
+ * because intake sanitizes it and a tool renders it; AVIF is skipped because a
  */
 function hasNativeDecode(format: string): boolean {
-  return format !== "svg" && format !== "avif" && !CLI_DECODED_FORMATS.has(format);
+  return format !== "svg" && format !== "avif" && !SKIPS_SHARP_METADATA.has(format);
 }
 
 /**
