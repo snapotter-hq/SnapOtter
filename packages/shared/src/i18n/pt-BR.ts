@@ -4570,6 +4570,8 @@ export const ptBR: TranslationKeys = {
       "O ffmpeg deste servidor não tem o codificador {encoder}, por isso não é possível gerar a pré-visualização. Entre em contato com o administrador.",
     previewEngineUnavailable:
       "O ffmpeg não está instalado neste servidor, por isso não é possível gerar a pré-visualização. Peça ao administrador para instalar o ffmpeg ou definir FFMPEG_PATH.",
+    previewStorageFull:
+      "O armazenamento do servidor está cheio, por isso não é possível gerar a pré-visualização. Peça ao administrador para liberar espaço.",
     previewProgressMessages: [
       "A lontra está se aquecendo...",
       "Triturando pixels...",

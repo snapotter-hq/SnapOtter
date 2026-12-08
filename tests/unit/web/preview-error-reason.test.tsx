@@ -240,3 +240,82 @@ describe("preview error reason when ffmpeg is missing (#4149)", () => {
     },
   );
 });
+
+/**
+ * #4546: a preview that runs out of disk answers 503 with code storage-full
+ * (lowercase kebab, unlike ENGINE_UNAVAILABLE). Both surfaces showed the generic
+ * failure, which reads like a broken file, and a retry can't clear a full disk.
+ */
+const STORAGE_FULL = {
+  error: "The server's storage is full.",
+  code: "storage-full",
+};
+
+describe("preview error reason when the server's storage is full (#4546)", () => {
+  it("NonNativePreview says the server's storage is full", async () => {
+    stubFetch(503, STORAGE_FULL);
+    render(
+      <NonNativePreview
+        file={new File(["x"], "clip.wma")}
+        filename="clip.wma"
+        fileSize={1}
+        modality="audio"
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /generate preview/i }));
+    expect(await screen.findByText(/storage is full/i)).toHaveTextContent(/administrator/i);
+    expect(screen.queryByText("Preview generation failed")).not.toBeInTheDocument();
+  });
+
+  it("NonNativePreview hides the retry button, since a full disk clears only for the admin", async () => {
+    stubFetch(503, STORAGE_FULL);
+    render(
+      <NonNativePreview
+        file={new File(["x"], "clip.wma")}
+        filename="clip.wma"
+        fileSize={1}
+        modality="audio"
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /generate preview/i }));
+    expect(await screen.findByText(/storage is full/i)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /retry/i })).not.toBeInTheDocument();
+  });
+
+  it("FilePreview says the server's storage is full", async () => {
+    stubFetch(503, STORAGE_FULL);
+    render(<FilePreview fileId="f1" mimeType="audio/x-ms-wma" name="clip.wma" />);
+    fireEvent.click(screen.getByRole("button", { name: /generate preview/i }));
+    expect(await screen.findByText(/storage is full/i)).toHaveTextContent(/administrator/i);
+    expect(screen.queryByText("Preview generation failed. Try again.")).not.toBeInTheDocument();
+  });
+
+  it("keeps the generic message for the server's other storage faults", async () => {
+    stubFetch(503, {
+      error: "The server can't write to its storage.",
+      code: "storage-not-writable",
+    });
+    render(
+      <NonNativePreview
+        file={new File(["x"], "clip.wma")}
+        filename="clip.wma"
+        fileSize={1}
+        modality="audio"
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /generate preview/i }));
+    expect(await screen.findByText("Preview generation failed")).toBeInTheDocument();
+  });
+
+  it.each(SUPPORTED_LOCALES.map((l) => l.code))(
+    "%s translates the storage-full message",
+    async (code) => {
+      const t = await loadTranslations(code);
+      if (code !== "en") expect(t).not.toBe(en);
+      const message = t.toolPage.previewStorageFull;
+      expect(message, code).toBeTruthy();
+      expect(message, code).not.toBe(t.toolPage.previewFailed);
+      if (code !== "en") expect(message, code).not.toBe(en.toolPage.previewStorageFull);
+    },
+  );
+});

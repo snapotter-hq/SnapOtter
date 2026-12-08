@@ -4565,6 +4565,8 @@ export const id: TranslationKeys = {
       "ffmpeg di server ini tidak memiliki encoder {encoder}, jadi pratinjau tidak dapat dibuat. Hubungi administrator Anda.",
     previewEngineUnavailable:
       "ffmpeg tidak terpasang di server ini, jadi pratinjau tidak dapat dibuat. Minta administrator Anda untuk memasang ffmpeg atau mengatur FFMPEG_PATH.",
+    previewStorageFull:
+      "Penyimpanan server penuh, jadi pratinjau tidak dapat dibuat. Minta administrator Anda untuk mengosongkan ruang.",
     previewProgressMessages: [
       "Berang-berang sedang pemanasan...",
       "Mengunyah piksel...",

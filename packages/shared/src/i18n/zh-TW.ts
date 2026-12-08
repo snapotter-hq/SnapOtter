@@ -4229,6 +4229,7 @@ export const zhTW: TranslationKeys = {
     previewEncoderMissing: "此伺服器的 ffmpeg 缺少 {encoder} 編碼器，無法產生預覽。請聯絡管理員。",
     previewEngineUnavailable:
       "此伺服器未安裝 ffmpeg，無法產生預覽。請聯絡管理員安裝 ffmpeg 或設定 FFMPEG_PATH。",
+    previewStorageFull: "伺服器儲存空間已滿，無法產生預覽。請聯絡管理員釋放空間。",
     previewProgressMessages: [
       "水獺正在暖身...",
       "正在嚼碎像素...",

@@ -4228,6 +4228,7 @@ export const zhCN: TranslationKeys = {
     previewEncoderMissing: "此服务器的 ffmpeg 缺少 {encoder} 编码器，无法生成预览。请联系管理员。",
     previewEngineUnavailable:
       "此服务器未安装 ffmpeg，无法生成预览。请让管理员安装 ffmpeg 或设置 FFMPEG_PATH。",
+    previewStorageFull: "服务器存储空间已满，无法生成预览。请联系管理员释放空间。",
     previewProgressMessages: [
       "水獭正在热身...",
       "正在嚼碎像素...",
