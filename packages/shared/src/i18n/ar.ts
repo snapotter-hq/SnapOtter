@@ -1688,6 +1688,7 @@ export const ar: TranslationKeys = {
       flip: "عكس",
       horizontal: "أفقي",
       vertical: "عمودي",
+      transparentBackground: "خلفية شفافة",
       resetAllChanges: "إعادة تعيين جميع التغييرات",
       submit: "تطبيق",
       submitBatch: "تطبيق ({count} ملف)",

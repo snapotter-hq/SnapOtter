@@ -1702,6 +1702,7 @@ export const uk: TranslationKeys = {
       flip: "Відобразити",
       horizontal: "Горизонтально",
       vertical: "Вертикально",
+      transparentBackground: "Прозорий фон",
       resetAllChanges: "Скинути всі зміни",
       submit: "Застосувати",
       submitBatch: "Застосувати ({count} файлів)",

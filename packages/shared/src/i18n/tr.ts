@@ -1706,6 +1706,7 @@ export const tr: TranslationKeys = {
       flip: "Çevir",
       horizontal: "Yatay",
       vertical: "Dikey",
+      transparentBackground: "Saydam arka plan",
       resetAllChanges: "Tüm değişiklikleri sıfırla",
       submit: "Uygula",
       submitBatch: "Uygula ({count} dosya)",

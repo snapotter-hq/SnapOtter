@@ -1706,6 +1706,7 @@ export const it: TranslationKeys = {
       flip: "Capovolgi",
       horizontal: "Orizzontale",
       vertical: "Verticale",
+      transparentBackground: "Sfondo trasparente",
       resetAllChanges: "Ripristina tutte le modifiche",
       submit: "Applica",
       submitBatch: "Applica ({count} file)",

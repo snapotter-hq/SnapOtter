@@ -1710,6 +1710,7 @@ export const nl: TranslationKeys = {
       flip: "Spiegelen",
       horizontal: "Horizontaal",
       vertical: "Verticaal",
+      transparentBackground: "Transparante achtergrond",
       resetAllChanges: "Alle wijzigingen resetten",
       submit: "Toepassen",
       submitBatch: "Toepassen ({count} bestanden)",

@@ -1661,6 +1661,7 @@ export const ja: TranslationKeys = {
       flip: "反転",
       horizontal: "水平",
       vertical: "垂直",
+      transparentBackground: "透明な背景",
       resetAllChanges: "すべてリセット",
       submit: "適用",
       submitBatch: "適用（{count}ファイル）",

@@ -1704,6 +1704,7 @@ export const ru: TranslationKeys = {
       flip: "Отразить",
       horizontal: "Горизонтально",
       vertical: "Вертикально",
+      transparentBackground: "Прозрачный фон",
       resetAllChanges: "Сбросить все изменения",
       submit: "Применить",
       submitBatch: "Применить ({count} файлов)",

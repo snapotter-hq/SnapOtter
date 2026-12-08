@@ -1699,6 +1699,7 @@ export const pl: TranslationKeys = {
       flip: "Odbij",
       horizontal: "Poziomo",
       vertical: "Pionowo",
+      transparentBackground: "Przezroczyste tło",
       resetAllChanges: "Resetuj wszystkie zmiany",
       submit: "Zastosuj",
       submitBatch: "Zastosuj ({count} plików)",

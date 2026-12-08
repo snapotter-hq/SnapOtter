@@ -69,6 +69,12 @@ export interface CropOptions {
 export interface RotateOptions {
   angle: number;
   background?: string;
+  /**
+   * Fill the corners an off-quarter rotation expands into with transparency
+   * instead of the opaque black default. Encoders that cannot carry an alpha
+   * channel flatten it, so the caller decides by output format.
+   */
+  transparent?: boolean;
 }
 
 export interface FlipOptions {

@@ -360,4 +360,10 @@ describe("Sharp-backed image settings schemas", () => {
     expect(parses("rotate", { angle: 10_000_000.000000002 })).toBe(true);
     expect(parses("rotate", { angle: Number.POSITIVE_INFINITY })).toBe(false);
   });
+
+  it("accepts a boolean transparent background on rotate and rejects non-booleans", () => {
+    expect(parses("rotate", { transparent: true })).toBe(true);
+    expect(parses("rotate", { transparent: false })).toBe(true);
+    expect(parses("rotate", { transparent: "yes" })).toBe(false);
+  });
 });

@@ -1415,6 +1415,7 @@ export const zhTW: TranslationKeys = {
       flip: "翻轉",
       horizontal: "水平",
       vertical: "垂直",
+      transparentBackground: "透明背景",
       resetAllChanges: "重設所有變更",
       submit: "套用",
       submitBatch: "套用（{count}個檔案）",
