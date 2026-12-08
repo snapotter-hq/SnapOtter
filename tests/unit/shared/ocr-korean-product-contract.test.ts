@@ -144,8 +144,9 @@ describe("Korean OCR product contract", () => {
       "tools/image/ocr.md",
       "tools/pdf/ocr-pdf.md",
     ];
+    // README is a short install guide since #4274 and no longer states the
+    // footprint. DOCKERHUB, the LLM summaries, and the docs keep the claim.
     const files = [
-      "README.md",
       "DOCKERHUB.md",
       "llms.txt",
       "apps/landing/public/llms.txt",
@@ -155,7 +156,7 @@ describe("Korean OCR product contract", () => {
       ),
     ];
 
-    expect(files).toHaveLength(88);
+    expect(files).toHaveLength(87);
     for (const file of files) {
       const footprintLines = readFileSync(join(root, file), "utf8")
         .split("\n")

@@ -5,22 +5,25 @@ import { SECTIONS, TOOLS, toolSection } from "@snapotter/shared";
 import { describe, expect, it } from "vitest";
 
 /**
- * README and DOCKERHUB carry the only exact numbers allowed on a public
- * surface: per-section tool counts derived from toolSection(). Both had Image at
- * 105 against a live 107, DOCKERHUB had PDF at 28 against 29, both claimed 14
- * output formats against a convert enum of 17, and DOCKERHUB advertised
- * pipelines with unlimited steps against a Zod .max() of 20.
+ * DOCKERHUB carries the only exact numbers allowed on a public surface:
+ * per-section tool counts derived from toolSection(). It had Image at 105
+ * against a live 107, PDF at 28 against 29, claimed 14 output formats against a
+ * convert enum of 17, and advertised pipelines with unlimited steps against a
+ * Zod .max() of 20.
  *
  * The counts move on every tool added, so they get derived here rather than
- * restated. The headline claim stays "200+ tools" on both files.
+ * restated. README is a short install guide that keeps only the "200+ tools"
+ * headline (#4274); the per-section numbers and capability limits live on
+ * DOCKERHUB and the docs site.
  */
 
 const ROOT = path.resolve(__dirname, "../../..");
 const read = (rel: string) => readFileSync(path.join(ROOT, rel), "utf8");
 
-const SURFACES = ["README.md", "DOCKERHUB.md"] as const;
+const HEADLINE_SURFACES = ["README.md", "DOCKERHUB.md"] as const;
+const COUNT_SURFACES = ["DOCKERHUB.md"] as const;
 
-/** README writes "Image (107)", DOCKERHUB writes "Documents / PDF (29)". */
+/** DOCKERHUB writes "Image (107)" and "Documents / PDF (29)". */
 const SECTION_LABELS: Record<string, RegExp> = {
   image: /\*\*Image \((\d+)\)/,
   video: /\*\*Video \((\d+)\)/,
@@ -56,7 +59,7 @@ describe("public per-section tool counts", () => {
     expect(SECTIONS.length).toBe(5);
   });
 
-  it.each(SURFACES.flatMap((file) => SECTIONS.map((s) => [file, s.id] as const)))(
+  it.each(COUNT_SURFACES.flatMap((file) => SECTIONS.map((s) => [file, s.id] as const)))(
     "%s states the live %s count",
     (file, sectionId) => {
       const match = read(file).match(SECTION_LABELS[sectionId]);
@@ -65,21 +68,28 @@ describe("public per-section tool counts", () => {
     },
   );
 
-  it.each(SURFACES)("%s keeps the 200+ headline and no exact total", (file) => {
+  it.each(HEADLINE_SURFACES)("%s keeps the 200+ headline and no exact total", (file) => {
     const text = read(file);
     expect(text).toContain("200+ tools");
     expect(text.replaceAll("200+ tools", "")).not.toMatch(/\b\d+\+? tools\b/);
   });
+
+  it("README leaves the exact per-section counts to DOCKERHUB", () => {
+    const text = read("README.md");
+    for (const [sectionId, pattern] of Object.entries(SECTION_LABELS)) {
+      expect(text, `README must not restate the ${sectionId} count`).not.toMatch(pattern);
+    }
+  });
 });
 
 describe("public capability claims", () => {
-  it.each(SURFACES)("%s states the live output-format count", (file) => {
+  it.each(COUNT_SURFACES)("%s states the live output-format count", (file) => {
     const match = read(file).match(/(\d+) output formats/);
     expect(match).not.toBeNull();
     expect(Number(match?.[1])).toBe(outputFormatCount());
   });
 
-  it.each(SURFACES)("%s does not promise unlimited pipeline steps", (file) => {
+  it.each(COUNT_SURFACES)("%s does not promise unlimited pipeline steps", (file) => {
     const text = read(file);
     const bullet = text.split("\n").find((l) => l.includes("**Pipelines:**"));
     expect(bullet).toBeDefined();

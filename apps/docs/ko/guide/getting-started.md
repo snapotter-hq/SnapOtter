@@ -1,8 +1,8 @@
 ---
 description: "Docker로 명령 한 줄에 SnapOtter를 설치하고, 로그인한 뒤 첫 번째 도구를 열어 봅니다. GPU 가속, 저사양 장비, Docker Compose, 소스 빌드도 다룹니다."
-i18n_source_hash: fe1b76b26968
+i18n_source_hash: ff805974340c
 i18n_provenance: machine
-i18n_output_hash: 720d00dd9e5d
+i18n_output_hash: f341914a5e2f
 i18n_hash_version: 2
 ---
 
@@ -189,6 +189,14 @@ API 키는 **설정 → API 키**에서 생성합니다. 모든 엔드포인트�
 **설정 → 팀**에서 팀을 만들어 사용자를 묶을 수 있습니다.
 
 [`AUTH_ENABLED=true`](/ko/guide/configuration#env-auth-enabled)를 설정하세요(로그인 없이 혼자 사용하는 경우에는 `false`).
+
+### 언어 {#languages}
+
+인터페이스는 아랍어의 오른쪽에서 왼쪽 쓰기 지원을 포함해 21개 언어로 제공됩니다. 각 사용자는 설정, 바닥글의 지구본 선택기 또는 로그인 페이지에서 언어를 선택할 수 있습니다. 관리자는 설정 → 시스템에서 인스턴스 전체 기본값을 지정합니다. 지원되는 모든 언어는 번역 가이드에 나열되어 있습니다.
+
+### 플랫폼 {#platforms}
+
+앱 이미지는 x86-64와 arm64에서 네이티브로 실행됩니다. Intel 및 AMD 서버, Apple Silicon Mac, 64비트 ARM 호스트를 지원합니다. 32비트 ARM(armv7)은 지원되지 않습니다. 머신을 선택하기 전에 배포 가이드의 하드웨어 요구 사항을 확인하세요.
 
 ## 휴대폰에서 사용하기 {#use-it-from-your-phone}
 

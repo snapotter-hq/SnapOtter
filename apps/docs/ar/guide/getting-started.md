@@ -1,8 +1,8 @@
 ---
 description: "ثبّت SnapOtter باستخدام Docker بأمر واحد، وسجّل الدخول، وافتح أول أداة. يشمل تسريع GPU والأجهزة الصغيرة وDocker Compose والبناء من المصدر."
-i18n_source_hash: fe1b76b26968
+i18n_source_hash: ff805974340c
 i18n_provenance: machine
-i18n_output_hash: 16785bd93fb3
+i18n_output_hash: f470f400d6b4
 i18n_hash_version: 2
 ---
 
@@ -189,6 +189,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 أنشئ الفرق من **Settings → Teams** لتجميع المستخدمين.
 
 اضبط [`AUTH_ENABLED=true`](/ar/guide/configuration#env-auth-enabled) (أو `false` للاستخدام الفردي/الذاتي دون تسجيل دخول).
+
+### اللغات {#languages}
+
+الواجهة متاحة بـ 21 لغة، بما في ذلك دعم الكتابة من اليمين إلى اليسار للغة العربية. يختار كل مستخدم لغته من الإعدادات، أو من محدد الكرة الأرضية في التذييل، أو من صفحة تسجيل الدخول. يضبط المسؤولون اللغة الافتراضية للنظام من الإعدادات → النظام. يسرد دليل الترجمة جميع اللغات المدعومة.
+
+### المنصات {#platforms}
+
+تعمل صورة التطبيق أصلاً على x86-64 وarm64: خوادم Intel وAMD، وأجهزة Mac المزودة بـ Apple Silicon، ومضيفات ARM 64 بت. لا يتم دعم ARM 32 بت (armv7). راجع متطلبات الأجهزة في دليل النشر قبل اختيار الجهاز.
 
 ## استخدمه من هاتفك {#use-it-from-your-phone}
 
