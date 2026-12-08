@@ -4585,6 +4585,8 @@ export const fr: TranslationKeys = {
       "Il manque l'encodeur {encoder} au ffmpeg de ce serveur, l'aperçu ne peut donc pas être généré. Contactez votre administrateur.",
     previewEngineUnavailable:
       "ffmpeg n'est pas installé sur ce serveur, l'aperçu ne peut donc pas être généré. Demandez à votre administrateur d'installer ffmpeg ou de définir FFMPEG_PATH.",
+    previewStorageFull:
+      "Le stockage du serveur est plein, l'aperçu ne peut donc pas être généré. Demandez à votre administrateur de libérer de l'espace.",
     previewProgressMessages: [
       "La loutre s'échauffe...",
       "On mouline les pixels...",

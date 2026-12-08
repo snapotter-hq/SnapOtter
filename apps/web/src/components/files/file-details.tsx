@@ -114,7 +114,8 @@ export function FilePreview({
   const [previewSrc, setPreviewSrc] = useState<string | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
   // Set when generating a preview failed; `reason` says why when the server
-  // named it: a missing encoder (#1290) or no ffmpeg at all (#4149).
+  // named it: a missing encoder (#1290), no ffmpeg at all (#4149), or full
+  // storage (#4546).
   const [previewError, setPreviewError] = useState<{
     reason: PreviewFailureReason | null;
   } | null>(null);

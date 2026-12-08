@@ -4570,6 +4570,8 @@ export const pl: TranslationKeys = {
       "W ffmpeg na tym serwerze brakuje kodera {encoder}, więc nie można wygenerować podglądu. Skontaktuj się z administratorem.",
     previewEngineUnavailable:
       "Na tym serwerze nie zainstalowano ffmpeg, więc nie można wygenerować podglądu. Poproś administratora o zainstalowanie ffmpeg lub ustawienie FFMPEG_PATH.",
+    previewStorageFull:
+      "Pamięć serwera jest pełna, więc nie można wygenerować podglądu. Poproś administratora o zwolnienie miejsca.",
     previewProgressMessages: [
       "Wydra się rozgrzewa...",
       "Mielimy piksele...",

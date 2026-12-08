@@ -4593,6 +4593,8 @@ export const de: TranslationKeys = {
       "Dem ffmpeg dieses Servers fehlt der Encoder {encoder}, daher kann keine Vorschau erzeugt werden. Kontaktieren Sie Ihren Administrator.",
     previewEngineUnavailable:
       "Auf diesem Server ist ffmpeg nicht installiert, daher kann keine Vorschau erzeugt werden. Bitten Sie Ihren Administrator, ffmpeg zu installieren oder FFMPEG_PATH zu setzen.",
+    previewStorageFull:
+      "Der Speicher des Servers ist voll, daher kann keine Vorschau erzeugt werden. Bitten Sie Ihren Administrator, Speicherplatz freizugeben.",
     previewProgressMessages: [
       "Der Otter wärmt sich auf...",
       "Pixel werden zerkaut...",

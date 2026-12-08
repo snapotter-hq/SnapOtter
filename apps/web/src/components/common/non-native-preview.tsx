@@ -36,7 +36,8 @@ export function NonNativePreview({
   const [state, setState] = useState<PreviewState>("idle");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   // Set when the server names why the preview failed: its ffmpeg lacks the
-  // encoder this preview needs (#1290), or it has no ffmpeg at all (#4149).
+  // encoder this preview needs (#1290), it has no ffmpeg at all (#4149), or its
+  // storage is full (#4546).
   const [failureReason, setFailureReason] = useState<PreviewFailureReason | null>(null);
   // Set when the upload is over the server's size limit (#1280).
   const [tooLarge, setTooLarge] = useState(false);
@@ -257,6 +258,9 @@ export function NonNativePreview({
 
   // Error state: retry button
   if (state === "error") {
+    // The same file hits the same limit, and a gone result or a full server
+    // disk stays that way until someone else acts, so a retry can't help.
+    const retryHelps = !tooLarge && !sourceExpired && failureReason?.kind !== "storage-full";
     return (
       <div className="flex min-h-0 max-h-full flex-1 overflow-auto">
         <div className="m-auto text-center p-8 max-w-xs">
@@ -276,7 +280,7 @@ export function NonNativePreview({
           </p>
           {/* The same file hits the same limit, and a gone result stays gone,
               so a retry can't help either. */}
-          {!tooLarge && !sourceExpired && (
+          {retryHelps && (
             <button
               type="button"
               onClick={generatePreview}

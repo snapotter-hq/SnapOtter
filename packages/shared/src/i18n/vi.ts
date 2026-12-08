@@ -4556,6 +4556,8 @@ export const vi: TranslationKeys = {
       "ffmpeg trên máy chủ này thiếu bộ mã hóa {encoder} nên không thể tạo xem trước. Liên hệ quản trị viên.",
     previewEngineUnavailable:
       "Máy chủ này chưa cài ffmpeg nên không thể tạo xem trước. Hãy nhờ quản trị viên cài ffmpeg hoặc đặt FFMPEG_PATH.",
+    previewStorageFull:
+      "Dung lượng lưu trữ của máy chủ đã đầy nên không thể tạo xem trước. Hãy nhờ quản trị viên giải phóng dung lượng.",
     previewProgressMessages: [
       "Rái cá đang khởi động...",
       "Đang nghiền điểm ảnh...",

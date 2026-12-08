@@ -4574,6 +4574,8 @@ export const it: TranslationKeys = {
       "Al ffmpeg di questo server manca l'encoder {encoder}, quindi non è possibile generare l'anteprima. Contatta l'amministratore.",
     previewEngineUnavailable:
       "ffmpeg non è installato su questo server, quindi non è possibile generare l'anteprima. Chiedi all'amministratore di installare ffmpeg o di impostare FFMPEG_PATH.",
+    previewStorageFull:
+      "Lo spazio di archiviazione del server è esaurito, quindi non è possibile generare l'anteprima. Chiedi all'amministratore di liberare spazio.",
     previewProgressMessages: [
       "La lontra si sta scaldando...",
       "Macinando pixel...",

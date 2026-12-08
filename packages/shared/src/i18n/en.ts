@@ -4497,6 +4497,8 @@ export const en = {
       "This server's ffmpeg is missing the {encoder} encoder, so the preview can't be generated. Contact your administrator.",
     previewEngineUnavailable:
       "ffmpeg isn't installed on this server, so the preview can't be generated. Ask your administrator to install ffmpeg or set FFMPEG_PATH.",
+    previewStorageFull:
+      "The server's storage is full, so the preview can't be generated. Contact your administrator to free up space.",
     previewProgressMessages: [
       "Warming up the otter...",
       "Crunching pixels...",

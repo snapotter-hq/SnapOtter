@@ -4582,6 +4582,8 @@ export const nl: TranslationKeys = {
       "De ffmpeg van deze server mist de encoder {encoder}, dus het voorbeeld kan niet worden gemaakt. Neem contact op met je beheerder.",
     previewEngineUnavailable:
       "ffmpeg is niet geïnstalleerd op deze server, dus het voorbeeld kan niet worden gemaakt. Vraag je beheerder om ffmpeg te installeren of FFMPEG_PATH in te stellen.",
+    previewStorageFull:
+      "De opslag van de server is vol, dus het voorbeeld kan niet worden gemaakt. Vraag je beheerder om ruimte vrij te maken.",
     previewProgressMessages: [
       "De otter warmt op...",
       "Pixels worden vermalen...",

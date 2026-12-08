@@ -4569,6 +4569,8 @@ export const tr: TranslationKeys = {
       "Bu sunucudaki ffmpeg'de {encoder} kodlayıcısı yok, bu yüzden önizleme oluşturulamıyor. Yöneticinizle iletişime geçin.",
     previewEngineUnavailable:
       "Bu sunucuda ffmpeg yüklü değil, bu yüzden önizleme oluşturulamıyor. Yöneticinizden ffmpeg'i yüklemesini veya FFMPEG_PATH'i ayarlamasını isteyin.",
+    previewStorageFull:
+      "Sunucunun depolama alanı dolu, bu yüzden önizleme oluşturulamıyor. Yöneticinizden alan boşaltmasını isteyin.",
     previewProgressMessages: [
       "Su samuru ısınıyor...",
       "Pikseller öğütülüyor...",
