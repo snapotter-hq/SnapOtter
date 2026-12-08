@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getFirstMissingBundleForTool } from "../../../apps/api/src/lib/feature-status.js";
 import { getRegisteredToolIds, getToolConfig } from "../../../apps/api/src/routes/tool-factory.js";
 import { fixtureDir } from "../../fixtures/index.js";
+import { CUSTOM_ROUTE_TOOLS } from "../../helpers/custom-route-tools.js";
 import {
   featureUnavailableDisposition,
   GeneratedCaseAccounting,
@@ -62,14 +63,6 @@ const fixtureFiles = process.env.FULL_MATRIX ? ALL_FIXTURE_FILES : CORE_FORMATS;
 
 const ALLOWED_STATUSES = new Set([200, 202, 400, 413, 415, 422]);
 const REQUIRE_AI_FEATURES = process.env.REQUIRE_AI_FEATURES === "1";
-const CUSTOM_ROUTE_TOOLS = new Set([
-  "aspect-ratio-calculator",
-  "barcode-generate",
-  "chart-maker",
-  "html-to-image",
-  "passport-photo",
-  "qr-generate",
-]);
 
 /**
  * Raster content types this libvips/Sharp build is guaranteed to decode. Used

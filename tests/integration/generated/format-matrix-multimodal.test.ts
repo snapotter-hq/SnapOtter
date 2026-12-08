@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { apiToolPath, PYTHON_SIDECAR_TOOLS, TOOLS } from "@snapotter/shared";
+import { apiToolPath, PYTHON_SIDECAR_TOOLS } from "@snapotter/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getFirstMissingBundleForTool } from "../../../apps/api/src/lib/feature-status.js";
+import { nonImageFactoryTools } from "../../helpers/custom-route-tools.js";
 import {
   featureUnavailableDisposition,
   GeneratedCaseAccounting,
@@ -49,18 +50,6 @@ const ALL_FIXTURES = [...FIXTURES_BY_EXT.values()].flat();
 
 // ── Tool classification helpers ──────────────────────────────────
 
-/** Tools that do NOT use the standard factory POST endpoint. */
-const CUSTOM_ROUTE_TOOLS = new Set([
-  "base64",
-  "barcode-generate",
-  "chart-maker",
-  "convert-case",
-  "proportion-calculator",
-  "qr-generate",
-  "passport-photo",
-  "html-to-image",
-]);
-
 /** Tools that require multiple input files. */
 const MULTI_INPUT_TOOLS = new Set([
   "merge-pdf",
@@ -86,13 +75,7 @@ const VIDEO_EXTENSIONS = new Set([".mp4", ".mov", ".webm", ".mkv", ".avi", ".m4v
 const MIXED_INPUT_TOOLS = new Set(["burn-subtitles", "embed-subtitles", "replace-audio"]);
 
 // ── Select only non-image tools ──────────────────────────────────
-const NON_IMAGE_TOOLS = TOOLS.filter((t) => {
-  // Skip image-modality tools (covered by format-matrix-generated)
-  if (t.modality === "image") return false;
-  // Skip custom-route tools that don't support the factory POST
-  if (CUSTOM_ROUTE_TOOLS.has(t.id)) return false;
-  return true;
-});
+const NON_IMAGE_TOOLS = nonImageFactoryTools();
 
 /**
  * For a given tool, find ALL fixture files that match its acceptedInputs.
