@@ -186,6 +186,14 @@ Create teams under **Settings → Teams** to group users.
 
 Set [`AUTH_ENABLED=true`](/guide/configuration#env-auth-enabled) (or `false` for single-user/self-use without login).
 
+### Languages
+
+The interface is available in 21 languages, including right-to-left support for Arabic. Each user picks a language in Settings, from the globe selector in the footer, or on the login page. Admins set the instance-wide default under Settings → System. The Translation guide lists every supported language.
+
+### Platforms
+
+The app image runs natively on x86-64 and arm64: Intel and AMD servers, Apple Silicon Macs, and 64-bit ARM hosts. 32-bit ARM (armv7) is not supported. Check the hardware requirements in the Deployment guide before you pick a machine.
+
 ## Use It From Your Phone {#use-it-from-your-phone}
 
 SnapOtter works in mobile browsers, and you can install it as an app. Open your instance on the phone, then:
