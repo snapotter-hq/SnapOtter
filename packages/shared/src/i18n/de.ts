@@ -4,10 +4,10 @@ export const de: TranslationKeys = {
   migrationBanner: {
     successTitle: "SnapOtter 1.x-Daten importiert.",
     successBody:
-      "{users} Benutzer und {files} gespeicherte Dateien aus deiner vorherigen Version übernommen.",
+      "{users} Benutzer und {files} gespeicherte Dateien aus Ihrer vorherigen Version übernommen.",
     warningTitle: "1.x-Datenbank gefunden, aber nicht importiert.",
     warningBody:
-      "Diese Instanz enthält bereits Daten, daher wurde deine 1.x-Datenbank nicht importiert. Der Import erfordert eine leere Instanz. Siehe die Upgrade-Anleitung.",
+      "Diese Instanz enthält bereits Daten, daher wurde Ihre 1.x-Datenbank nicht importiert. Der Import erfordert eine leere Instanz. Siehe die Upgrade-Anleitung.",
     dismiss: "Schließen",
   },
   common: {
@@ -15,7 +15,7 @@ export const de: TranslationKeys = {
     process: "Verarbeiten",
     download: "Herunterladen",
     cancel: "Abbrechen",
-    typeToConfirm: 'Gib "{text}" zur Bestätigung ein',
+    typeToConfirm: 'Geben Sie "{text}" zur Bestätigung ein',
     save: "Speichern",
     delete: "Löschen",
     settings: "Einstellungen",
@@ -72,31 +72,32 @@ export const de: TranslationKeys = {
     adminDialogTitle: "Wie lief die Einrichtung?",
     closeLabel: "Feedback-Dialog schließen",
     privacyNote:
-      "Feedback wird nur gesendet, wenn du es absendest. SnapOtter überträgt dabei keine Dateien, Dateiinhalte, Dateinamen oder privaten Ergebnisse.",
+      "Feedback wird nur gesendet, wenn Sie es absenden. SnapOtter überträgt dabei keine Dateien, Dateiinhalte, Dateinamen oder privaten Ergebnisse.",
     typeLabel: "Art des Feedbacks",
     sentimentLabel: "Schnellbewertung",
     messageLabel: "Feedback",
     messagePlaceholder:
-      "Sag uns, was gut lief, was nicht funktioniert hat oder was SnapOtter besser machen würde.",
+      "Sagen Sie uns, was gut lief, was nicht funktioniert hat oder was SnapOtter besser machen würde.",
     improveFirstLabel: "Was sollten wir zuerst verbessern?",
-    improveFirstPlaceholder: "Sag uns, was die Einrichtung schwieriger gemacht hat als nötig.",
-    contactOkLabel: "Ihr dürft mich zu diesem Feedback kontaktieren.",
+    improveFirstPlaceholder:
+      "Sagen Sie uns, was die Einrichtung schwieriger gemacht hat als nötig.",
+    contactOkLabel: "Sie dürfen mich zu diesem Feedback kontaktieren.",
     emailPlaceholder: "E-Mail (optional)",
     namePlaceholder: "Name (optional)",
     companyPlaceholder: "Firma oder Organisation (optional)",
     submit: "Feedback senden",
     submitting: "Wird gesendet...",
-    submitFailed: "Feedback konnte nicht gesendet werden. Bitte versuche es erneut.",
+    submitFailed: "Feedback konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
     searchMissTitle: "Tool anfragen",
-    searchMissContext: "Du hast gesucht nach: {query}",
+    searchMissContext: "Sie haben gesucht nach: {query}",
     searchMissDiscussionsFallback:
-      "Das konnten wir nicht speichern. Stelle eine Anfrage in Discussions.",
+      "Das konnten wir nicht speichern. Stellen Sie eine Anfrage in Discussions.",
     offlineDescription:
-      "Diese Instanz kann derzeit kein Feedback erfassen. Du kannst das SnapOtter-Team weiterhin direkt erreichen.",
+      "Diese Instanz kann derzeit kein Feedback erfassen. Sie können das SnapOtter-Team weiterhin direkt erreichen.",
     offlinePublicNote: "GitHub-Issues sind öffentlich.",
     offlineGithubButton: "Ein GitHub-Issue öffnen",
-    offlineEmailButton: "Schreib uns",
-    thanksTitle: "Danke für dein Feedback.",
+    offlineEmailButton: "Schreiben Sie uns",
+    thanksTitle: "Danke für Ihr Feedback.",
     thanksDescription:
       "Es hilft uns, SnapOtter zu verbessern, ohne Dateien oder private Inhalte zu erfassen.",
     quickThanks: "Danke für die Rückmeldung.",
@@ -186,10 +187,10 @@ export const de: TranslationKeys = {
     },
   },
   onboarding: {
-    usageSurveyTitle: "Wie nutzt du SnapOtter?",
-    priorToolLabel: "Was hast du vorher verwendet?",
+    usageSurveyTitle: "Wie nutzen Sie SnapOtter?",
+    priorToolLabel: "Was haben Sie vorher verwendet?",
     selfHostMotivationLabel: "Warum selbst hosten?",
-    discoverySourceLabel: "Wie hast du von uns erfahren?",
+    discoverySourceLabel: "Wie haben Sie von uns erfahren?",
     optionalHint: "(optional)",
     continueLabel: "Weiter",
   },
@@ -1671,8 +1672,8 @@ export const de: TranslationKeys = {
       submit: "Größe ändern",
       submitBatch: "Größe ändern ({count} Dateien)",
       progressLabel: "Größe wird geändert",
-      maxDimensionExceeded: "Verwende eine Größe von 1 bis {max} px.",
-      maxPercentageExceeded: "Verwende eine Skalierung von 1 bis {max} %.",
+      maxDimensionExceeded: "Verwenden Sie eine Größe von 1 bis {max} px.",
+      maxPercentageExceeded: "Verwenden Sie eine Skalierung von 1 bis {max} %.",
     },
     crop: {
       width: "Breite",
@@ -2239,9 +2240,9 @@ export const de: TranslationKeys = {
       enhanceHint:
         "Verbessert den lokalen Kontrast vor der Erkennung. Schnell wendet dies direkt an; Ausgewogen und Beste Qualität übernehmen die Variante nur, wenn die kalibrierte Bewertung das Ergebnis verbessert.",
       fastKoreanUnsupported:
-        "Schnelles OCR unterstützt Koreanisch nicht. Installiere das Paket für präzises OCR und wähle Ausgewogen oder Beste Qualität.",
+        "Schnelles OCR unterstützt Koreanisch nicht. Installieren Sie das Paket für präzises OCR und wählen Sie Ausgewogen oder Beste Qualität.",
       fastArabicUnsupported:
-        "Schnelles OCR unterstützt Arabisch nicht. Installiere das Paket für präzises OCR und wähle Ausgewogen oder Beste Qualität.",
+        "Schnelles OCR unterstützt Arabisch nicht. Installieren Sie das Paket für präzises OCR und wählen Sie Ausgewogen oder Beste Qualität.",
       language: "Sprache",
       autoDetect: "Automatisch erkennen",
       extractedText: "Extrahierter Text",
@@ -2340,9 +2341,9 @@ export const de: TranslationKeys = {
       submitSubject: "Intelligenter Zuschnitt",
       submitFace: "Gesichtszuschnitt",
       submitTrim: "Ränder beschneiden",
-      maxDimensionExceeded: "Verwende eine Größe von 1 bis {max} px.",
+      maxDimensionExceeded: "Verwenden Sie eine Größe von 1 bis {max} px.",
       cropAreaExceeded:
-        "Dieser Zuschnitt überschreitet das Limit von {max} Pixeln. Verringere Breite, Höhe oder Abstand.",
+        "Dieser Zuschnitt überschreitet das Limit von {max} Pixeln. Verringern Sie Breite, Höhe oder Abstand.",
     },
     imageEnhancement: {
       enhancementMode: "Verbesserungsmodus",
@@ -2475,9 +2476,9 @@ export const de: TranslationKeys = {
       submit: "Größe ändern",
       submitBatch: "Größe ändern ({count} Dateien)",
       progressLabel: "Inhaltsabhängige Größenänderung",
-      maxDimensionExceeded: "Verwende eine Größe von 1 bis {max} px.",
+      maxDimensionExceeded: "Verwenden Sie eine Größe von 1 bis {max} px.",
       areaExceeded:
-        "Die inhaltsabhängige Größenänderung ist auf insgesamt {max} Pixel begrenzt. Verringere Breite oder Höhe.",
+        "Die inhaltsabhängige Größenänderung ist auf insgesamt {max} Pixel begrenzt. Verringern Sie Breite oder Höhe.",
     },
     "ai-canvas-expand": {
       quality: "Qualität",
@@ -3549,7 +3550,7 @@ export const de: TranslationKeys = {
       submit: "GIF verarbeiten",
       submitBatch: "Verarbeiten ({count} Dateien)",
       progressLabel: "GIF wird verarbeitet",
-      maxDimensionExceeded: "Verwende eine Größe von 1 bis {max} px.",
+      maxDimensionExceeded: "Verwenden Sie eine Größe von 1 bis {max} px.",
     },
     "image-to-base64": {
       converting: "Wird konvertiert...",
@@ -3651,8 +3652,8 @@ export const de: TranslationKeys = {
       cutStart: "Am Anfang kürzen",
       cutEnd: "Am Ende kürzen",
       endsHint: "Entfernt so viel Zeit vom Anfang und Ende jeder Datei.",
-      timeFormatHint: "Gib Sekunden, MM:SS oder HH:MM:SS ein.",
-      nothingToCut: "Gib für mindestens ein Ende eine Zeit an",
+      timeFormatHint: "Geben Sie Sekunden, MM:SS oder HH:MM:SS ein.",
+      nothingToCut: "Geben Sie für mindestens ein Ende eine Zeit an",
       windowTooShort: "Zwischen Start und Ende müssen mindestens 0,1 Sekunden liegen",
       start: "Start",
       end: "Ende",
@@ -3905,8 +3906,8 @@ export const de: TranslationKeys = {
       cutStart: "Am Anfang kürzen",
       cutEnd: "Am Ende kürzen",
       endsHint: "Entfernt so viel Zeit vom Anfang und Ende jeder Datei.",
-      timeFormatHint: "Gib Sekunden, MM:SS oder HH:MM:SS ein.",
-      nothingToCut: "Gib für mindestens ein Ende eine Zeit an",
+      timeFormatHint: "Geben Sie Sekunden, MM:SS oder HH:MM:SS ein.",
+      nothingToCut: "Geben Sie für mindestens ein Ende eine Zeit an",
       windowTooShort: "Zwischen Start und Ende müssen mindestens 0,1 Sekunden liegen",
       start: "Start",
       end: "Ende",
@@ -4129,7 +4130,7 @@ export const de: TranslationKeys = {
       resetOrder: "Reihenfolge zurücksetzen",
       pageLabel: "Seite {n}",
       orderTooLong:
-        "Zu viele einzelne Verschiebungen zum Senden. Setze zurück und versuche es mit weniger Änderungen.",
+        "Zu viele einzelne Verschiebungen zum Senden. Setzen Sie zurück und versuchen Sie es mit weniger Änderungen.",
     },
     "multi-tool-pdf": {
       limitsHint: "Maximal {docs} PDFs und {pages} Ausgabeseiten.",
@@ -4138,9 +4139,9 @@ export const de: TranslationKeys = {
       allPages: "Alle im Plan",
       addPage: "Seite {n} hinzufügen",
       dragHint:
-        "Zum Neuanordnen, Drehen oder Entfernen ziehen. Füge PDFs hinzu, um deren Seiten zu übernehmen.",
+        "Zum Neuanordnen, Drehen oder Entfernen ziehen. Fügen Sie PDFs hinzu, um deren Seiten zu übernehmen.",
       reset: "Plan zurücksetzen",
-      emptyPlan: "Noch keine Seiten im Plan. Füge Seiten aus den Dokumenten oben hinzu.",
+      emptyPlan: "Noch keine Seiten im Plan. Fügen Sie Seiten aus den Dokumenten oben hinzu.",
       docFailed: "Ein Dokument konnte nicht gelesen werden.",
       skippedNotPdf: "{count} Datei(en) übersprungen: Nur PDFs können hinzugefügt werden.",
       skippedOverLimit: "{count} PDF(s) nicht hinzugefügt: Der Editor fasst höchstens {docs} PDFs.",
@@ -4576,11 +4577,11 @@ export const de: TranslationKeys = {
     resultExpired: "Dieses Ergebnis ist abgelaufen. Führen Sie das Werkzeug erneut aus.",
     libraryFull:
       "Ihr Dateispeicher ist voll. Löschen Sie einige Dateien und versuchen Sie es dann erneut.",
-    librarySaveTitle: "Diese Datei stammt aus deinen Dateien",
+    librarySaveTitle: "Diese Datei stammt aus Ihren Dateien",
     librarySaveAsNew: "Ergebnis als neue Datei speichern",
-    librarySaveAsNewHint: "Das Original bleibt in deinen Dateien erhalten",
+    librarySaveAsNewHint: "Das Original bleibt in Ihren Dateien erhalten",
     libraryOverwrite: "Original überschreiben",
-    libraryOverwriteHint: "Das Ergebnis ersetzt das Original in deinen Dateien",
+    libraryOverwriteHint: "Das Ergebnis ersetzt das Original in Ihren Dateien",
     viewInFiles: "In Dateien anzeigen",
     adjustSettings: "Einstellungen anpassen",
     startOver: "Mit einer neuen Datei neu beginnen",
@@ -4648,7 +4649,7 @@ export const de: TranslationKeys = {
     browseByCategory: "Nach Kategorie durchsuchen",
     gettingStarted: "Erste Schritte",
     starterHint:
-      "Nicht sicher, wo du anfangen sollst? Wähle eine häufige Aufgabe für deine erste Datei.",
+      "Nicht sicher, wo Sie anfangen sollen? Wählen Sie eine häufige Aufgabe für Ihre erste Datei.",
     starterImage: "Bild konvertieren oder komprimieren",
     starterPdf: "PDF zusammenführen oder komprimieren",
     starterBackground: "Hintergrund entfernen",
@@ -5231,7 +5232,7 @@ export const de: TranslationKeys = {
         restore: "Wiederherstellen",
         discard: "Verwerfen",
         saveFailed:
-          "Deine Arbeit konnte in diesem Browser nicht gespeichert werden. Exportiere sie oder nutze „Projekt speichern“, um eine Kopie zu behalten.",
+          "Ihre Arbeit konnte in diesem Browser nicht gespeichert werden. Exportieren Sie sie oder nutzen Sie „Projekt speichern“, um eine Kopie zu behalten.",
       },
       fillDialog: {
         heading: "Füllen",
@@ -6066,7 +6067,7 @@ export const de: TranslationKeys = {
     ignoredWhileRunning:
       "Es läuft gerade eine Verarbeitung. Warten Sie, bis sie fertig ist, bevor Sie Dateien hinzufügen.",
     reorderHint:
-      "Miniaturen zum Neuordnen ziehen oder die Reihenfolge umkehren, bevor du startest.",
+      "Miniaturen zum Neuordnen ziehen oder die Reihenfolge umkehren, bevor Sie starten.",
   },
   reviewPanel: {
     processedResultAlt: "Verarbeitetes Ergebnis",
@@ -6086,7 +6087,7 @@ export const de: TranslationKeys = {
     nextStepsHint: "Mit derselben Datei fortfahren",
     automationPromptTitle: "Diese Abfolge behalten?",
     automationPromptBody:
-      "Du hast in dieser Sitzung {count} Schritte verkettet. Speichere sie als Automatisierung, die du erneut ausführen kannst.",
+      "Sie haben in dieser Sitzung {count} Schritte verkettet. Speichern Sie sie als Automatisierung, die Sie erneut ausführen können.",
     automationPromptAccept: "Als Automatisierung speichern",
     automationPromptDismiss: "Nicht jetzt",
     warningsTitle: "Mit Warnungen abgeschlossen",
@@ -6204,7 +6205,7 @@ export const de: TranslationKeys = {
       DEPENDENCY_VALIDATION_FAILED:
         "Diese Einstellung hängt von einer anderen Einstellung ab, die nicht gültig ist. Korrigieren Sie die Einstellung, von der sie abhängt, und versuchen Sie es erneut.",
       ENCODED_TEXT_INVALID:
-        "Das ist kein gültiges Base64. Prüfe auf fremde Zeichen oder ein abgeschnittenes Ende.",
+        "Das ist kein gültiges Base64. Prüfen Sie auf fremde Zeichen oder ein abgeschnittenes Ende.",
       FEATURE_CPU_UNSUPPORTED:
         "Diese Funktion braucht einen Prozessor mit AVX-Unterstützung, und der Prozessor dieses Servers hat sie nicht. Verwenden Sie einen Server mit neuerer CPU oder wählen Sie ein anderes Tool.",
       FEATURE_INCOMPATIBLE:
@@ -6273,7 +6274,7 @@ export const de: TranslationKeys = {
       ENGINE_UNAVAILABLE:
         "Diese Verarbeitungs-Engine ist derzeit nicht verfügbar. Versuchen Sie es gleich noch einmal, oder wählen Sie ein anderes Werkzeug.",
       OCR_RUNTIME_UNAVAILABLE:
-        "Die OCR-Laufzeit ist nicht verfügbar. Installiere oder aktualisiere das Accurate-OCR-Paket unter Einstellungen > KI-Funktionen und versuche es erneut.",
+        "Die OCR-Laufzeit ist nicht verfügbar. Installieren oder aktualisieren Sie das Accurate-OCR-Paket unter Einstellungen > KI-Funktionen und versuchen Sie es erneut.",
       STORAGE_QUOTA_EXCEEDED:
         "Der Speicherplatz ist voll. Löschen Sie einige gespeicherte Dateien oder bitten Sie einen Administrator, Ihr Kontingent zu erhöhen.",
       TARGET_SIZE_EXCEEDED:
@@ -6287,7 +6288,7 @@ export const de: TranslationKeys = {
       SVG_TOO_LARGE:
         "Diese SVG-Datei ist zu groß oder zu komplex, um verarbeitet zu werden. Vereinfachen Sie das SVG oder verwenden Sie ein kleineres, und versuchen Sie es dann erneut.",
       SVG_ENCODING_UNSUPPORTED:
-        "Diese SVG-Datei muss als UTF-8 codiert sein. Speichere sie als UTF-8 und versuche es erneut.",
+        "Diese SVG-Datei muss als UTF-8 codiert sein. Speichern Sie sie als UTF-8 und versuchen Sie es erneut.",
       CANCELED: "Der Vorgang wurde abgebrochen.",
       PAGE_OUT_OF_RANGE:
         "Dieser Seitenbereich enthält eine Seite, die es in diesem PDF nicht gibt. Prüfen Sie die Seitenzahl, und geben Sie einen Bereich darin ein.",
@@ -6299,35 +6300,35 @@ export const de: TranslationKeys = {
       DOCUMENT_UNREADABLE:
         "Dieses Dokument konnte nicht geöffnet werden. Es ist möglicherweise beschädigt, passwortgeschützt oder hat nicht das Format, das seine Endung angibt.",
       PDF_DAMAGED:
-        "Dieses PDF ist beschädigt. Lass es durch das Tool „PDF reparieren“ laufen und versuche es dann erneut.",
+        "Dieses PDF ist beschädigt. Lassen Sie es durch das Tool „PDF reparieren“ laufen und versuchen Sie es dann erneut.",
       PDF_PASSWORD_PROTECTED:
-        "Dieses PDF ist passwortgeschützt. Entsperre es mit dem Tool „PDF entsperren“ und versuche es dann erneut.",
+        "Dieses PDF ist passwortgeschützt. Entsperren Sie es mit dem Tool „PDF entsperren“ und versuchen Sie es dann erneut.",
       SVG_TOO_COMPLEX:
-        "Dieses SVG braucht zu lange zum Rendern. Vereinfache seine Filter oder wiederholten Formen und versuche es erneut.",
+        "Dieses SVG braucht zu lange zum Rendern. Vereinfachen Sie seine Filter oder wiederholten Formen und versuchen Sie es erneut.",
       IMAGE_TOO_LARGE:
-        "Dieses Bild ist zu groß für die Verarbeitung. Verringere seine Abmessungen und versuche es erneut.",
+        "Dieses Bild ist zu groß für die Verarbeitung. Verringern Sie seine Abmessungen und versuchen Sie es erneut.",
       RESULT_TOO_LARGE:
-        "Das Ergebnis dieser Einstellungen wäre zu groß. Verwende ein kleineres Bild oder Einstellungen, die ein kleineres Ergebnis erzeugen.",
+        "Das Ergebnis dieser Einstellungen wäre zu groß. Verwenden Sie ein kleineres Bild oder Einstellungen, die ein kleineres Ergebnis erzeugen.",
       NO_AUDIO_TRACK:
-        "Diese Datei hat keine Audiospur. Wähle eine Datei mit Audio und versuche es erneut.",
+        "Diese Datei hat keine Audiospur. Wählen Sie eine Datei mit Audio und versuchen Sie es erneut.",
       IMAGE_UNDECODABLE:
         "Dieses Bild kann nicht gelesen werden. Die Datei ist möglicherweise beschädigt oder nutzt eine Kodierung, die dieses Werkzeug nicht unterstützt.",
       INVALID_SETTINGS:
-        "Diese Einstellungen passen nicht zu dieser Datei. Prüfe die Werte und versuche es erneut.",
+        "Diese Einstellungen passen nicht zu dieser Datei. Prüfen Sie die Werte und versuchen Sie es erneut.",
       CHART_DATA_INVALID:
-        "Der Diagramm-Ersteller konnte aus dieser Datei keine Diagrammdaten lesen. Verwende CSV oder JSON mit höchstens 100 Zeilen, jeweils mit einer Beschriftung und einer Zahl von null oder mehr.",
+        "Der Diagramm-Ersteller konnte aus dieser Datei keine Diagrammdaten lesen. Verwenden Sie CSV oder JSON mit höchstens 100 Zeilen, jeweils mit einer Beschriftung und einer Zahl von null oder mehr.",
       NO_FACE_DETECTED:
-        "Es wurde kein Gesicht gefunden. Lade ein klares Foto von vorne mit guter Beleuchtung hoch.",
+        "Es wurde kein Gesicht gefunden. Laden Sie ein klares Foto von vorne mit guter Beleuchtung hoch.",
       TARGET_SIZE_UNREACHABLE:
-        "Diese Datei lässt sich nicht auf die Zielgröße verkleinern. Versuche eine größere Zielgröße.",
+        "Diese Datei lässt sich nicht auf die Zielgröße verkleinern. Versuchen Sie es mit einer größeren Zielgröße.",
       TOO_MANY_PAGES:
-        "Dieses PDF hat zu viele Seiten, um sie auf einmal zu verarbeiten. Wähle weniger Seiten aus und versuche es erneut.",
+        "Dieses PDF hat zu viele Seiten, um sie auf einmal zu verarbeiten. Wählen Sie weniger Seiten aus und versuchen Sie es erneut.",
       METADATA_DAMAGED:
         "Die vorhandenen Metadaten dieses Bildes sind beschädigt, daher können sie nicht sicher bearbeitet werden. Entfernen Sie zuerst die Metadaten, und versuchen Sie es dann erneut.",
       REMOTE_RESOURCES_DISABLED:
-        "Diese Datei lädt Bilder oder Stile aus dem Internet, was dieser Server nicht erlaubt. Bette sie in die Datei ein und versuche es erneut.",
+        "Diese Datei lädt Bilder oder Stile aus dem Internet, was dieser Server nicht erlaubt. Betten Sie sie in die Datei ein und versuchen Sie es erneut.",
       TOO_MANY_PIXELS:
-        "Diese Animation hat über alle Frames hinweg zu viele Pixel. Verwende weniger Frames oder eine kleinere Größe.",
+        "Diese Animation hat über alle Frames hinweg zu viele Pixel. Verwenden Sie weniger Frames oder eine kleinere Größe.",
       MEDIA_UNDECODABLE:
         "Diese Datei kann nicht gelesen werden. Sie ist möglicherweise beschädigt, hat keine Audio- oder Videospur oder nutzt ein Format, das dieses Werkzeug nicht unterstützt.",
       FONT_UNSUPPORTED:
@@ -6372,7 +6373,8 @@ export const de: TranslationKeys = {
     invalidSetting: "Ungültiger Wert für {setting}.",
     network: "Netzwerkfehler",
     invalidResponse: "Ungültige Antwort",
-    staleVersionReload: "Die App wurde aktualisiert. Lade die Seite neu und versuche es erneut.",
+    staleVersionReload:
+      "Die App wurde aktualisiert. Laden Sie die Seite neu und versuchen Sie es erneut.",
     failedWithStatus:
       "Die Anfrage konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.",
     processingFailedWithStatus:
@@ -6449,7 +6451,7 @@ export const de: TranslationKeys = {
       bundlesQueued: "{count} in Warteschlange",
     },
     updateNotice: {
-      available: "SnapOtter {version} ist verfügbar. Du nutzt {current}.",
+      available: "SnapOtter {version} ist verfügbar. Sie nutzen {current}.",
       whatsNew: "Neuerungen ansehen",
       dismiss: "Update-Hinweis schließen",
     },
