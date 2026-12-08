@@ -1,5 +1,5 @@
 /** Fixed install-type enum; the only values that may become a Sentry or PostHog tag. */
-export const DEPLOY_MODES = ["embedded", "external", "native"] as const;
+export const DEPLOY_MODES = ["embedded", "external", "native", "desktop"] as const;
 export type DeployMode = (typeof DEPLOY_MODES)[number];
 
 export interface AnalyticsConfig {
