@@ -1678,6 +1678,7 @@ export const th: TranslationKeys = {
       flip: "พลิก",
       horizontal: "แนวนอน",
       vertical: "แนวตั้ง",
+      transparentBackground: "พื้นหลังโปร่งใส",
       resetAllChanges: "รีเซ็ตการเปลี่ยนแปลงทั้งหมด",
       submit: "ใช้งาน",
       submitBatch: "ใช้งาน ({count} ไฟล์)",

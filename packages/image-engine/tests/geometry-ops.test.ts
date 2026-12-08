@@ -110,6 +110,7 @@ function marker6x2(): Sharp {
 
 interface Sampled {
   rgb: [number, number, number];
+  alpha: number;
   width: number;
   height: number;
 }
@@ -120,6 +121,7 @@ async function sample(image: Sharp, x: number, y: number): Promise<Sampled> {
   const i = (y * info.width + x) * info.channels;
   return {
     rgb: [data[i], data[i + 1], data[i + 2]],
+    alpha: info.channels === 4 ? data[i + 3] : 255,
     width: info.width,
     height: info.height,
   };
@@ -469,6 +471,19 @@ describe("rotate (mutation-killing)", () => {
   it("defaults the arbitrary-angle background to black when none is given", async () => {
     const s = await sample(await rotate(solid(4, 4, { r: 255, g: 0, b: 0 }), { angle: 45 }), 0, 0);
     expect(s.rgb).toEqual([0, 0, 0]);
+    expect(s.alpha).toBe(255);
+  });
+
+  it("fills the expanded corners with transparency when asked", async () => {
+    // 45deg on a 4x4 grows the canvas to 6x6; the (0,0) corner is background.
+    const s = await sample(
+      await rotate(solid(4, 4, { r: 255, g: 0, b: 0 }), { angle: 45, transparent: true }),
+      0,
+      0,
+    );
+    expect(s.width).toBe(6);
+    expect(s.height).toBe(6);
+    expect(s.alpha).toBe(0);
   });
 
   it("treats a 0-degree rotation as a multiple of 90 (dimensions unchanged)", async () => {

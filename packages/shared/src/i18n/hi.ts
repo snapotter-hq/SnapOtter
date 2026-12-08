@@ -1468,6 +1468,7 @@ export const hi: TranslationKeys = {
       flip: "फ्लिप",
       horizontal: "क्षैतिज",
       vertical: "लंबवत",
+      transparentBackground: "पारदर्शी पृष्ठभूमि",
       resetAllChanges: "सभी बदलाव रीसेट करें",
       submit: "लागू करें",
       submitBatch: "लागू करें ({count} फाइलें)",

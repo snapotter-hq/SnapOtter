@@ -1703,6 +1703,7 @@ export const ptBR: TranslationKeys = {
       flip: "Espelhar",
       horizontal: "Horizontal",
       vertical: "Vertical",
+      transparentBackground: "Fundo transparente",
       resetAllChanges: "Redefinir todas as alterações",
       submit: "Aplicar",
       submitBatch: "Aplicar ({count} arquivos)",

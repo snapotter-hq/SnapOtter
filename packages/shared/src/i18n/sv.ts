@@ -1701,6 +1701,7 @@ export const sv: TranslationKeys = {
       flip: "Vänd",
       horizontal: "Horisontell",
       vertical: "Vertikal",
+      transparentBackground: "Transparent bakgrund",
       resetAllChanges: "Återställ alla ändringar",
       submit: "Tillämpa",
       submitBatch: "Tillämpa ({count} filer)",

@@ -1414,6 +1414,7 @@ export const zhCN: TranslationKeys = {
       flip: "翻转",
       horizontal: "水平",
       vertical: "垂直",
+      transparentBackground: "透明背景",
       resetAllChanges: "重置所有更改",
       submit: "应用",
       submitBatch: "应用（{count} 个文件）",

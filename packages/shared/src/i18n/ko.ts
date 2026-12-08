@@ -1641,6 +1641,7 @@ export const ko: TranslationKeys = {
       flip: "뒤집기",
       horizontal: "수평",
       vertical: "수직",
+      transparentBackground: "투명한 배경",
       resetAllChanges: "모든 변경 초기화",
       submit: "적용",
       submitBatch: "적용 ({count}개 파일)",

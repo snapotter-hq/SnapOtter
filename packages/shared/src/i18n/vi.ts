@@ -1700,6 +1700,7 @@ export const vi: TranslationKeys = {
       flip: "Lật",
       horizontal: "Ngang",
       vertical: "Dọc",
+      transparentBackground: "Nền trong suốt",
       resetAllChanges: "Đặt lại tất cả thay đổi",
       submit: "Áp dụng",
       submitBatch: "Áp dụng ({count} tệp)",

@@ -1711,6 +1711,7 @@ export const fr: TranslationKeys = {
       flip: "Miroir",
       horizontal: "Horizontal",
       vertical: "Vertical",
+      transparentBackground: "Fond transparent",
       resetAllChanges: "Réinitialiser toutes les modifications",
       submit: "Appliquer",
       submitBatch: "Appliquer ({count} fichiers)",

@@ -1649,6 +1649,7 @@ export const en = {
       flip: "Flip",
       horizontal: "Horizontal",
       vertical: "Vertical",
+      transparentBackground: "Transparent background",
       resetAllChanges: "Reset all changes",
       submit: "Apply",
       submitBatch: "Apply ({count} files)",

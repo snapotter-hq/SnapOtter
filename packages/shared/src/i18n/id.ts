@@ -1701,6 +1701,7 @@ export const id: TranslationKeys = {
       flip: "Balik",
       horizontal: "Horizontal",
       vertical: "Vertikal",
+      transparentBackground: "Latar belakang transparan",
       resetAllChanges: "Reset semua perubahan",
       submit: "Terapkan",
       submitBatch: "Terapkan ({count} file)",
