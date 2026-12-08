@@ -6118,10 +6118,12 @@ export const vi: TranslationKeys = {
       ANALYSIS_EXPIRED: "Bản phân tích này đã hết hạn. Hãy bắt đầu lại.",
       BACKGROUND_REMOVAL_EXPIRED: "Kết quả xóa nền này đã hết hạn. Hãy bắt đầu lại.",
       BROWSER_CRASHED: "Trình duyệt đã gặp sự cố khi kết xuất. Hãy thử lại.",
-      BROWSER_NOT_AVAILABLE: "Trình duyệt mà công cụ này cần hiện không khả dụng.",
+      BROWSER_NOT_AVAILABLE:
+        "Trình duyệt mà công cụ này cần hiện không khả dụng. Hãy thử lại sau giây lát hoặc nhờ quản trị viên máy chủ kiểm tra bản cài trình duyệt.",
       DECODED_DATA_NOT_TEXT:
-        "Base64 này giải mã ra dữ liệu nhị phân, không phải văn bản, nên không thể hiển thị ở đây.",
-      DEPENDENCY_VALIDATION_FAILED: "Cài đặt này phụ thuộc vào một cài đặt khác không hợp lệ.",
+        "Base64 này giải mã ra dữ liệu nhị phân, không phải văn bản, nên không thể hiển thị ở đây. Hãy kiểm tra xem bạn đã dán Base64 của một giá trị văn bản chưa, rồi thử lại.",
+      DEPENDENCY_VALIDATION_FAILED:
+        "Cài đặt này phụ thuộc vào một cài đặt khác không hợp lệ. Hãy sửa cài đặt mà nó phụ thuộc vào, rồi thử lại.",
       ENCODED_TEXT_INVALID:
         "Đây không phải Base64 hợp lệ. Hãy kiểm tra ký tự thừa hoặc phần cuối bị cắt.",
       FEATURE_CPU_UNSUPPORTED:
@@ -6130,11 +6132,13 @@ export const vi: TranslationKeys = {
       FST_REQ_FILE_TOO_LARGE:
         "Tệp này quá lớn để tải lên. Hãy thử tệp nhỏ hơn hoặc nhờ quản trị viên máy chủ tăng giới hạn tải lên.",
       IDLE_TIMEOUT: "Bạn đã bị đăng xuất do không hoạt động. Hãy đăng nhập lại.",
-      INPUT_MISSING: "Thiếu một tệp hoặc cài đặt mà bước này cần.",
-      INVALID_CIDR: "Dải địa chỉ IP đó không hợp lệ.",
+      INPUT_MISSING:
+        "Thiếu một tệp hoặc cài đặt mà bước này cần. Hãy thêm tệp hoặc cài đặt còn thiếu, rồi thử lại.",
+      INVALID_CIDR: "Dải địa chỉ IP đó không hợp lệ. Hãy nhập ở dạng CIDR, ví dụ 10.0.0.0/8.",
       INVALID_CODE: "Mã đó không hợp lệ. Hãy thử lại.",
       INVALID_PASSWORD: "Mật khẩu đó không đúng.",
-      INVALID_STORED_NAME: "Tên tệp đã lưu đó không hợp lệ.",
+      INVALID_STORED_NAME:
+        "Tên tệp đã lưu đó không hợp lệ. Hãy làm mới danh sách tệp, rồi thử lại.",
       LOGIN_THROTTLED: "Quá nhiều lần đăng nhập. Hãy đợi vài phút rồi thử lại.",
       MFA_ALREADY_ENABLED: "Đăng nhập hai lớp đã được bật cho tài khoản này.",
       MFA_ATTEMPTS_EXHAUSTED: "Nhập sai mã quá nhiều lần. Hãy đăng nhập lại từ đầu.",
@@ -6142,7 +6146,7 @@ export const vi: TranslationKeys = {
       MFA_NOT_ENABLED: "Đăng nhập hai lớp chưa được bật cho tài khoản này.",
       MFA_POLICY_UNAVAILABLE: "Không thể kiểm tra chính sách hai lớp. Hãy thử lại.",
       MUST_CHANGE_PASSWORD: "Bạn phải đổi mật khẩu trước khi tiếp tục.",
-      NOT_ANIMATED: "Tệp này không phải ảnh GIF động.",
+      NOT_ANIMATED: "Tệp này không phải ảnh GIF động. Hãy chọn một ảnh GIF động, rồi thử lại.",
       NO_PENDING_ENROLLMENT: "Không có thiết lập hai lớp nào đang diễn ra. Hãy bắt đầu lại.",
       OIDC_DISCOVERY_FAILED: "Không thể kết nối tới nhà cung cấp đăng nhập một lần.",
       OIDC_DISCOVERY_TIMEOUT: "Nhà cung cấp đăng nhập một lần không phản hồi kịp thời.",
@@ -6158,36 +6162,47 @@ export const vi: TranslationKeys = {
       SELF_DEMOTE: "Bạn không thể gỡ vai trò quản trị viên của chính mình.",
       SELF_LOCKOUT: "Thay đổi này sẽ khiến bạn bị khóa quyền truy cập.",
       SETTING_DECRYPTION_FAILED: "Không thể đọc cài đặt này. Hãy nhập lại.",
-      STAGED_DISCARD_FAILED: "Không thể loại bỏ tệp tạm.",
-      UNKNOWN_ROLE: "Vai trò đó không tồn tại.",
-      UNKNOWN_SETTING: "Cài đặt đó không tồn tại.",
-      UNKNOWN_TEAM: "Nhóm đó không tồn tại.",
+      STAGED_DISCARD_FAILED:
+        "Không thể loại bỏ tệp tạm. Hãy làm mới trang và thử lại; nếu vẫn lỗi, nhờ quản trị viên máy chủ kiểm tra nhật ký.",
+      UNKNOWN_ROLE: "Vai trò đó không tồn tại. Hãy chọn một vai trò trong danh sách.",
+      UNKNOWN_SETTING: "Cài đặt đó không tồn tại. Hãy làm mới trang, rồi thử lại.",
+      UNKNOWN_TEAM: "Nhóm đó không tồn tại. Hãy chọn một nhóm trong danh sách.",
       USERNAME_RACE_EXHAUSTED: "Tên người dùng đó đã được sử dụng. Hãy chọn tên khác.",
-      USER_LIMIT_REACHED: "Phiên bản này đã đạt giới hạn người dùng.",
+      USER_LIMIT_REACHED:
+        "Phiên bản này đã đạt giới hạn người dùng. Hãy nhờ quản trị viên máy chủ nâng giới hạn.",
       WEBHOOK_DECRYPTION_FAILED: "Không thể đọc khóa bí mật của webhook. Hãy nhập lại.",
-      FEATURE_NOT_INSTALLED: "Tính năng này chưa được cài đặt.",
-      FEATURE_NOT_LICENSED: "Tính năng này cần có giấy phép.",
-      ESCALATION_DENIED: "Bạn không thể cấp nhiều quyền truy cập hơn quyền bạn có.",
-      LAST_ADMIN: "Phải còn lại ít nhất một quản trị viên.",
-      USER_DISABLED: "Tài khoản này đã bị vô hiệu hóa.",
+      FEATURE_NOT_INSTALLED:
+        "Tính năng này chưa được cài đặt. Hãy cài đặt trong Cài đặt > Tính năng AI, hoặc nhờ quản trị viên máy chủ cài đặt.",
+      FEATURE_NOT_LICENSED:
+        "Tính năng này cần có giấy phép. Hãy nhờ quản trị viên máy chủ thêm giấy phép, rồi thử lại.",
+      ESCALATION_DENIED:
+        "Bạn không thể cấp nhiều quyền truy cập hơn quyền bạn có. Hãy nhờ quản trị viên thực hiện thay đổi này cho bạn.",
+      LAST_ADMIN:
+        "Phải còn lại ít nhất một quản trị viên. Trước tiên hãy cấp quyền quản trị cho người dùng khác, rồi thử lại.",
+      USER_DISABLED:
+        "Tài khoản này đã bị vô hiệu hóa. Hãy nhờ quản trị viên máy chủ bật lại tài khoản.",
       MFA_EXPIRED: "Phiên xác minh của bạn đã hết hạn. Hãy bắt đầu lại.",
-      ENGINE_UNAVAILABLE: "Bộ xử lý này hiện không khả dụng.",
+      ENGINE_UNAVAILABLE:
+        "Bộ xử lý này hiện không khả dụng. Hãy thử lại sau giây lát hoặc chọn công cụ khác.",
       OCR_RUNTIME_UNAVAILABLE:
         "Môi trường chạy OCR không khả dụng. Hãy cài đặt hoặc cập nhật gói OCR Accurate trong Cài đặt > Tính năng AI, rồi thử lại.",
       STORAGE_QUOTA_EXCEEDED:
         "Bạn đã hết dung lượng lưu trữ. Hãy xóa một số tệp đã lưu hoặc nhờ quản trị viên tăng hạn mức của bạn.",
       TARGET_SIZE_EXCEEDED:
         "Kết quả không thể đạt kích thước mục tiêu. Hãy chọn mục tiêu lớn hơn hoặc chất lượng thấp hơn.",
-      TOO_MANY_FRAMES: "Tệp này có quá nhiều khung hình để xử lý.",
+      TOO_MANY_FRAMES:
+        "Tệp này có quá nhiều khung hình để xử lý. Hãy dùng ít khung hình hơn hoặc ảnh động ngắn hơn, rồi thử lại.",
       FEATURE_INSTALL_BUSY:
         "Quá trình cài đặt đang cập nhật môi trường AI và không thể dừng lúc này. Sẽ sớm hoàn tất.",
       MULTI_FRAME_UNSUPPORTED:
         "Công cụ này chỉ chỉnh sửa từng ảnh một. Hãy tách các trang hoặc khung hình thành các ảnh riêng trước.",
-      SVG_TOO_LARGE: "SVG này quá lớn hoặc quá phức tạp để xử lý.",
+      SVG_TOO_LARGE:
+        "SVG này quá lớn hoặc quá phức tạp để xử lý. Hãy đơn giản hóa SVG hoặc dùng tệp nhỏ hơn, rồi thử lại.",
       SVG_ENCODING_UNSUPPORTED:
         "SVG này phải được mã hóa UTF-8. Hãy lưu dưới dạng UTF-8 rồi thử lại.",
       CANCELED: "Thao tác đã bị hủy.",
-      PAGE_OUT_OF_RANGE: "Phạm vi trang đó có một trang mà PDF này không có.",
+      PAGE_OUT_OF_RANGE:
+        "Phạm vi trang đó có một trang mà PDF này không có. Hãy kiểm tra số trang và nhập một phạm vi nằm trong đó.",
       INVALID_PAGE_RANGE: "Phạm vi trang đó không hợp lệ. Hãy dùng số trang như 1-3,5.",
       CANNOT_REMOVE_ALL_PAGES: "Bạn không thể xóa tất cả các trang. Hãy giữ lại ít nhất một trang.",
       NESTING_TOO_DEEP: "Tệp này lồng nhau quá sâu để chuyển đổi.",
@@ -6215,7 +6230,7 @@ export const vi: TranslationKeys = {
       TOO_MANY_PAGES:
         "Tệp PDF này có quá nhiều trang để xử lý cùng lúc. Hãy chọn ít trang hơn rồi thử lại.",
       METADATA_DAMAGED:
-        "Siêu dữ liệu hiện có của hình ảnh này bị hỏng nên không thể chỉnh sửa an toàn.",
+        "Siêu dữ liệu hiện có của hình ảnh này bị hỏng nên không thể chỉnh sửa an toàn. Trước tiên hãy xóa siêu dữ liệu, rồi thử lại.",
       REMOTE_RESOURCES_DISABLED:
         "Tệp này tải hình ảnh hoặc kiểu dáng từ internet, điều mà máy chủ này không cho phép. Hãy nhúng chúng vào tệp rồi thử lại.",
       TOO_MANY_PIXELS:

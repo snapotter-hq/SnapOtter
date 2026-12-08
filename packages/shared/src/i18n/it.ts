@@ -6160,11 +6160,11 @@ export const it: TranslationKeys = {
       BACKGROUND_REMOVAL_EXPIRED: "Questa rimozione dello sfondo è scaduta. Ricomincia.",
       BROWSER_CRASHED: "Il browser si è arrestato durante il rendering. Riprova.",
       BROWSER_NOT_AVAILABLE:
-        "Il browser richiesto da questo strumento non è disponibile al momento.",
+        "Il browser richiesto da questo strumento non è disponibile al momento. Riprova tra poco oppure chiedi all'amministratore del tuo server di controllare l'installazione del browser.",
       DECODED_DATA_NOT_TEXT:
-        "Questo Base64 contiene dati binari, non testo, quindi non può essere mostrato qui.",
+        "Questo Base64 contiene dati binari, non testo, quindi non può essere mostrato qui. Controlla di aver incollato Base64 di un valore di testo e riprova.",
       DEPENDENCY_VALIDATION_FAILED:
-        "Questa impostazione dipende da un'altra impostazione non valida.",
+        "Questa impostazione dipende da un'altra impostazione non valida. Correggi l'impostazione da cui dipende e riprova.",
       ENCODED_TEXT_INVALID:
         "Questo non è Base64 valido. Controlla che non ci siano caratteri estranei o una fine troncata.",
       FEATURE_CPU_UNSUPPORTED:
@@ -6173,11 +6173,14 @@ export const it: TranslationKeys = {
       FST_REQ_FILE_TOO_LARGE:
         "Questo file è troppo grande per essere caricato. Prova con un file più piccolo o chiedi al tuo amministratore del server di aumentare il limite di caricamento.",
       IDLE_TIMEOUT: "Sei stato disconnesso per inattività. Accedi di nuovo.",
-      INPUT_MISSING: "Manca un file o un'impostazione necessaria a questo passaggio.",
-      INVALID_CIDR: "Questo intervallo di indirizzi IP non è valido.",
+      INPUT_MISSING:
+        "Manca un file o un'impostazione necessaria a questo passaggio. Aggiungi il file o l'impostazione mancante e riprova.",
+      INVALID_CIDR:
+        "Questo intervallo di indirizzi IP non è valido. Inseriscila in formato CIDR, ad esempio 10.0.0.0/8.",
       INVALID_CODE: "Questo codice non è valido. Riprova.",
       INVALID_PASSWORD: "Questa password non è corretta.",
-      INVALID_STORED_NAME: "Questo nome di file salvato non è valido.",
+      INVALID_STORED_NAME:
+        "Questo nome di file salvato non è valido. Aggiorna l'elenco dei file e riprova.",
       LOGIN_THROTTLED: "Troppi tentativi di accesso. Attendi qualche minuto e riprova.",
       MFA_ALREADY_ENABLED: "L'accesso a due fattori è già attivo per questo account.",
       MFA_ATTEMPTS_EXHAUSTED: "Troppi codici errati. Ricomincia l'accesso.",
@@ -6185,7 +6188,7 @@ export const it: TranslationKeys = {
       MFA_NOT_ENABLED: "L'accesso a due fattori non è attivo per questo account.",
       MFA_POLICY_UNAVAILABLE: "Non è stato possibile verificare la policy a due fattori. Riprova.",
       MUST_CHANGE_PASSWORD: "Devi cambiare la password prima di continuare.",
-      NOT_ANIMATED: "Questo file non è una GIF animata.",
+      NOT_ANIMATED: "Questo file non è una GIF animata. Scegli una GIF animata e riprova.",
       NO_PENDING_ENROLLMENT: "Nessuna configurazione a due fattori in corso. Ricominciala.",
       OIDC_DISCOVERY_FAILED: "Impossibile raggiungere il provider di accesso singolo.",
       OIDC_DISCOVERY_TIMEOUT: "Il provider di accesso singolo non ha risposto in tempo.",
@@ -6203,37 +6206,48 @@ export const it: TranslationKeys = {
       SELF_LOCKOUT: "Questa modifica ti bloccherebbe l'accesso.",
       SETTING_DECRYPTION_FAILED:
         "Non è stato possibile leggere questa impostazione. Inseriscila di nuovo.",
-      STAGED_DISCARD_FAILED: "Non è stato possibile scartare il file in sospeso.",
-      UNKNOWN_ROLE: "Questo ruolo non esiste.",
-      UNKNOWN_SETTING: "Questa impostazione non esiste.",
-      UNKNOWN_TEAM: "Questo team non esiste.",
+      STAGED_DISCARD_FAILED:
+        "Non è stato possibile scartare il file in sospeso. Aggiorna la pagina e riprova; se continua a non funzionare, chiedi all'amministratore del tuo server di controllare i log.",
+      UNKNOWN_ROLE: "Questo ruolo non esiste. Scegli un ruolo dall'elenco.",
+      UNKNOWN_SETTING: "Questa impostazione non esiste. Aggiorna la pagina e riprova.",
+      UNKNOWN_TEAM: "Questo team non esiste. Scegli un team dall'elenco.",
       USERNAME_RACE_EXHAUSTED: "Questo nome utente è già in uso. Scegline un altro.",
-      USER_LIMIT_REACHED: "Questa istanza ha raggiunto il limite di utenti.",
+      USER_LIMIT_REACHED:
+        "Questa istanza ha raggiunto il limite di utenti. Chiedi all'amministratore del tuo server di alzare il limite.",
       WEBHOOK_DECRYPTION_FAILED:
         "Non è stato possibile leggere il segreto del webhook. Inseriscilo di nuovo.",
-      FEATURE_NOT_INSTALLED: "Questa funzione non è ancora installata.",
-      FEATURE_NOT_LICENSED: "Questa funzione richiede una licenza.",
-      ESCALATION_DENIED: "Non puoi concedere più accessi di quelli che hai.",
-      LAST_ADMIN: "Deve rimanere almeno un amministratore.",
-      USER_DISABLED: "Questo account è disattivato.",
+      FEATURE_NOT_INSTALLED:
+        "Questa funzione non è ancora installata. Installala da Impostazioni > Funzioni IA oppure chiedi all'amministratore del tuo server di installarla.",
+      FEATURE_NOT_LICENSED:
+        "Questa funzione richiede una licenza. Chiedi all'amministratore del tuo server di aggiungere una licenza e riprova.",
+      ESCALATION_DENIED:
+        "Non puoi concedere più accessi di quelli che hai. Chiedi a un amministratore di fare questa modifica per te.",
+      LAST_ADMIN:
+        "Deve rimanere almeno un amministratore. Rendi prima amministratore un altro utente e riprova.",
+      USER_DISABLED:
+        "Questo account è disattivato. Chiedi all'amministratore del tuo server di riattivare l'account.",
       MFA_EXPIRED: "La verifica è scaduta. Ricomincia.",
-      ENGINE_UNAVAILABLE: "Questo motore di elaborazione non è disponibile al momento.",
+      ENGINE_UNAVAILABLE:
+        "Questo motore di elaborazione non è disponibile al momento. Riprova tra poco oppure scegli un altro strumento.",
       OCR_RUNTIME_UNAVAILABLE:
         "Il runtime OCR non è disponibile. Installa o aggiorna il pacchetto OCR Accurate in Impostazioni > Funzioni IA, poi riprova.",
       STORAGE_QUOTA_EXCEEDED:
         "Hai esaurito lo spazio di archiviazione. Elimina alcuni file salvati o chiedi a un amministratore di aumentare la tua quota.",
       TARGET_SIZE_EXCEEDED:
         "Il risultato non può raggiungere la dimensione richiesta. Scegli una dimensione maggiore o una qualità inferiore.",
-      TOO_MANY_FRAMES: "Questo file ha troppi fotogrammi da elaborare.",
+      TOO_MANY_FRAMES:
+        "Questo file ha troppi fotogrammi da elaborare. Usa meno fotogrammi o un'animazione più breve e riprova.",
       FEATURE_INSTALL_BUSY:
         "L'installazione sta aggiornando l'ambiente IA e non può essere interrotta ora. Terminerà a breve.",
       MULTI_FRAME_UNSUPPORTED:
         "Questo strumento modifica un'immagine alla volta. Prima dividi le pagine o i fotogrammi in immagini separate.",
-      SVG_TOO_LARGE: "Questo SVG è troppo grande o complesso da elaborare.",
+      SVG_TOO_LARGE:
+        "Questo SVG è troppo grande o complesso da elaborare. Semplifica l'SVG o usane uno più piccolo e riprova.",
       SVG_ENCODING_UNSUPPORTED:
         "Questo SVG deve essere codificato in UTF-8. Salvalo come UTF-8 e riprova.",
       CANCELED: "L'operazione è stata annullata.",
-      PAGE_OUT_OF_RANGE: "Questo intervallo include una pagina che questo PDF non ha.",
+      PAGE_OUT_OF_RANGE:
+        "Questo intervallo include una pagina che questo PDF non ha. Controlla il numero di pagine e inserisci un intervallo al suo interno.",
       INVALID_PAGE_RANGE:
         "Questo intervallo di pagine non è valido. Usa numeri di pagina come 1-3,5.",
       CANNOT_REMOVE_ALL_PAGES: "Non puoi rimuovere tutte le pagine. Tienine almeno una.",
@@ -6262,7 +6276,7 @@ export const it: TranslationKeys = {
       TOO_MANY_PAGES:
         "Questo PDF ha troppe pagine da elaborare in una volta. Scegli meno pagine e riprova.",
       METADATA_DAMAGED:
-        "I metadati esistenti di questa immagine sono danneggiati, quindi non possono essere modificati in sicurezza.",
+        "I metadati esistenti di questa immagine sono danneggiati, quindi non possono essere modificati in sicurezza. Rimuovi prima i metadati e riprova.",
       REMOTE_RESOURCES_DISABLED:
         "Questo file carica immagini o stili da internet, cosa che questo server non consente. Incorporali nel file e riprova.",
       TOO_MANY_PIXELS:

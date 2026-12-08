@@ -6044,10 +6044,12 @@ export const ko: TranslationKeys = {
       ANALYSIS_EXPIRED: "이 분석이 만료되었습니다. 처음부터 다시 시작하세요.",
       BACKGROUND_REMOVAL_EXPIRED: "이 배경 제거 작업이 만료되었습니다. 처음부터 다시 시작하세요.",
       BROWSER_CRASHED: "렌더링 중 브라우저가 종료되었습니다. 다시 시도하세요.",
-      BROWSER_NOT_AVAILABLE: "이 도구에 필요한 브라우저를 지금은 사용할 수 없습니다.",
+      BROWSER_NOT_AVAILABLE:
+        "이 도구에 필요한 브라우저를 지금은 사용할 수 없습니다. 잠시 후 다시 시도하거나 서버 관리자에게 브라우저 설치 상태를 확인해 달라고 하세요.",
       DECODED_DATA_NOT_TEXT:
-        "이 Base64는 텍스트가 아닌 바이너리 데이터라서 여기에 표시할 수 없습니다.",
-      DEPENDENCY_VALIDATION_FAILED: "이 설정이 의존하는 다른 설정이 올바르지 않습니다.",
+        "이 Base64는 텍스트가 아닌 바이너리 데이터라서 여기에 표시할 수 없습니다. 텍스트 값의 Base64를 붙여넣었는지 확인한 후 다시 시도하세요.",
+      DEPENDENCY_VALIDATION_FAILED:
+        "이 설정이 의존하는 다른 설정이 올바르지 않습니다. 의존하는 설정을 수정한 후 다시 시도하세요.",
       ENCODED_TEXT_INVALID:
         "올바른 Base64가 아닙니다. 불필요한 문자나 잘린 끝부분이 없는지 확인하세요.",
       FEATURE_CPU_UNSUPPORTED:
@@ -6056,11 +6058,13 @@ export const ko: TranslationKeys = {
       FST_REQ_FILE_TOO_LARGE:
         "파일이 너무 커서 업로드할 수 없습니다. 더 작은 파일을 사용하거나 서버 관리자에게 업로드 한도 상향을 요청하세요.",
       IDLE_TIMEOUT: "활동이 없어 로그아웃되었습니다. 다시 로그인하세요.",
-      INPUT_MISSING: "이 단계에 필요한 파일 또는 설정이 없습니다.",
-      INVALID_CIDR: "올바르지 않은 IP 주소 범위입니다.",
+      INPUT_MISSING:
+        "이 단계에 필요한 파일 또는 설정이 없습니다. 누락된 파일이나 설정을 추가한 후 다시 시도하세요.",
+      INVALID_CIDR: "올바르지 않은 IP 주소 범위입니다. 10.0.0.0/8 같은 CIDR 형식으로 입력하세요.",
       INVALID_CODE: "올바르지 않은 코드입니다. 다시 시도하세요.",
       INVALID_PASSWORD: "비밀번호가 올바르지 않습니다.",
-      INVALID_STORED_NAME: "저장된 파일 이름이 올바르지 않습니다.",
+      INVALID_STORED_NAME:
+        "저장된 파일 이름이 올바르지 않습니다. 파일 목록을 새로 고친 후 다시 시도하세요.",
       LOGIN_THROTTLED: "로그인 시도가 너무 많습니다. 몇 분 후에 다시 시도하세요.",
       MFA_ALREADY_ENABLED: "이 계정에는 이미 2단계 인증이 켜져 있습니다.",
       MFA_ATTEMPTS_EXHAUSTED:
@@ -6069,7 +6073,8 @@ export const ko: TranslationKeys = {
       MFA_NOT_ENABLED: "이 계정에는 2단계 인증이 켜져 있지 않습니다.",
       MFA_POLICY_UNAVAILABLE: "2단계 인증 정책을 확인하지 못했습니다. 다시 시도하세요.",
       MUST_CHANGE_PASSWORD: "계속하려면 비밀번호를 변경해야 합니다.",
-      NOT_ANIMATED: "이 파일은 애니메이션 GIF가 아닙니다.",
+      NOT_ANIMATED:
+        "이 파일은 애니메이션 GIF가 아닙니다. 애니메이션 GIF를 선택한 후 다시 시도하세요.",
       NO_PENDING_ENROLLMENT: "진행 중인 2단계 인증 설정이 없습니다. 처음부터 다시 시작하세요.",
       OIDC_DISCOVERY_FAILED: "싱글 사인온 제공자에 연결할 수 없습니다.",
       OIDC_DISCOVERY_TIMEOUT: "싱글 사인온 제공자가 시간 내에 응답하지 않았습니다.",
@@ -6084,36 +6089,47 @@ export const ko: TranslationKeys = {
       SELF_DEMOTE: "자신의 관리자 역할은 제거할 수 없습니다.",
       SELF_LOCKOUT: "이 변경을 적용하면 접근할 수 없게 됩니다.",
       SETTING_DECRYPTION_FAILED: "이 설정을 읽지 못했습니다. 다시 입력하세요.",
-      STAGED_DISCARD_FAILED: "준비된 파일을 삭제하지 못했습니다.",
-      UNKNOWN_ROLE: "해당 역할이 존재하지 않습니다.",
-      UNKNOWN_SETTING: "해당 설정이 존재하지 않습니다.",
-      UNKNOWN_TEAM: "해당 팀이 존재하지 않습니다.",
+      STAGED_DISCARD_FAILED:
+        "준비된 파일을 삭제하지 못했습니다. 페이지를 새로 고치고 다시 시도하세요. 계속 실패하면 서버 관리자에게 로그 확인을 요청하세요.",
+      UNKNOWN_ROLE: "해당 역할이 존재하지 않습니다. 목록에서 역할을 선택하세요.",
+      UNKNOWN_SETTING: "해당 설정이 존재하지 않습니다. 페이지를 새로 고친 후 다시 시도하세요.",
+      UNKNOWN_TEAM: "해당 팀이 존재하지 않습니다. 목록에서 팀을 선택하세요.",
       USERNAME_RACE_EXHAUSTED: "이미 사용 중인 사용자 이름입니다. 다른 이름을 선택하세요.",
-      USER_LIMIT_REACHED: "이 인스턴스는 사용자 한도에 도달했습니다.",
+      USER_LIMIT_REACHED:
+        "이 인스턴스는 사용자 한도에 도달했습니다. 서버 관리자에게 한도 상향을 요청하세요.",
       WEBHOOK_DECRYPTION_FAILED: "웹훅 시크릿을 읽지 못했습니다. 다시 입력하세요.",
-      FEATURE_NOT_INSTALLED: "이 기능은 아직 설치되지 않았습니다.",
-      FEATURE_NOT_LICENSED: "이 기능을 사용하려면 라이선스가 필요합니다.",
-      ESCALATION_DENIED: "본인이 가진 권한보다 높은 권한은 부여할 수 없습니다.",
-      LAST_ADMIN: "관리자가 최소 한 명은 남아 있어야 합니다.",
-      USER_DISABLED: "이 계정은 비활성화되었습니다.",
+      FEATURE_NOT_INSTALLED:
+        "이 기능은 아직 설치되지 않았습니다. 설정 > AI 기능에서 설치하거나 서버 관리자에게 설치를 요청하세요.",
+      FEATURE_NOT_LICENSED:
+        "이 기능을 사용하려면 라이선스가 필요합니다. 서버 관리자에게 라이선스 추가를 요청한 후 다시 시도하세요.",
+      ESCALATION_DENIED:
+        "본인이 가진 권한보다 높은 권한은 부여할 수 없습니다. 이 변경은 관리자에게 요청하세요.",
+      LAST_ADMIN:
+        "관리자가 최소 한 명은 남아 있어야 합니다. 먼저 다른 사용자를 관리자로 지정한 후 다시 시도하세요.",
+      USER_DISABLED:
+        "이 계정은 비활성화되었습니다. 서버 관리자에게 계정을 다시 활성화해 달라고 하세요.",
       MFA_EXPIRED: "인증이 만료되었습니다. 처음부터 다시 시작하세요.",
-      ENGINE_UNAVAILABLE: "이 처리 엔진은 지금 사용할 수 없습니다.",
+      ENGINE_UNAVAILABLE:
+        "이 처리 엔진은 지금 사용할 수 없습니다. 잠시 후 다시 시도하거나 다른 도구를 선택하세요.",
       OCR_RUNTIME_UNAVAILABLE:
         "OCR 런타임을 사용할 수 없습니다. 설정 > AI 기능에서 Accurate OCR 팩을 설치하거나 업데이트한 후 다시 시도하세요.",
       STORAGE_QUOTA_EXCEEDED:
         "저장 공간이 부족합니다. 저장된 파일 일부를 삭제하거나 관리자에게 할당량 증설을 요청하세요.",
       TARGET_SIZE_EXCEEDED:
         "결과물이 목표 크기에 도달할 수 없습니다. 목표 크기를 늘리거나 품질을 낮추세요.",
-      TOO_MANY_FRAMES: "이 파일은 프레임이 너무 많아 처리할 수 없습니다.",
+      TOO_MANY_FRAMES:
+        "이 파일은 프레임이 너무 많아 처리할 수 없습니다. 프레임 수를 줄이거나 더 짧은 애니메이션을 사용한 후 다시 시도하세요.",
       FEATURE_INSTALL_BUSY:
         "설치가 AI 환경을 업데이트하는 중이라 지금은 중지할 수 없습니다. 곧 완료됩니다.",
       MULTI_FRAME_UNSUPPORTED:
         "이 도구는 한 번에 이미지 하나만 편집합니다. 먼저 페이지나 프레임을 개별 이미지로 나누세요.",
-      SVG_TOO_LARGE: "이 SVG는 너무 크거나 복잡해서 처리할 수 없습니다.",
+      SVG_TOO_LARGE:
+        "이 SVG는 너무 크거나 복잡해서 처리할 수 없습니다. SVG를 단순하게 만들거나 더 작은 파일을 사용한 후 다시 시도하세요.",
       SVG_ENCODING_UNSUPPORTED:
         "이 SVG는 UTF-8로 인코딩되어야 합니다. UTF-8로 저장한 뒤 다시 시도하세요.",
       CANCELED: "작업이 취소되었습니다.",
-      PAGE_OUT_OF_RANGE: "이 페이지 범위에 이 PDF에 없는 페이지가 포함되어 있습니다.",
+      PAGE_OUT_OF_RANGE:
+        "이 페이지 범위에 이 PDF에 없는 페이지가 포함되어 있습니다. 페이지 수를 확인하고 그 범위 안의 페이지를 입력하세요.",
       INVALID_PAGE_RANGE: "이 페이지 범위는 올바르지 않습니다. 1-3,5처럼 페이지 번호를 입력하세요.",
       CANNOT_REMOVE_ALL_PAGES: "모든 페이지를 삭제할 수는 없습니다. 최소 한 페이지는 남겨 두세요.",
       NESTING_TOO_DEEP: "이 파일은 중첩이 너무 깊어 변환할 수 없습니다.",
@@ -6140,7 +6156,8 @@ export const ko: TranslationKeys = {
         "이 파일은 목표 크기만큼 줄일 수 없습니다. 더 큰 목표 크기를 시도하세요.",
       TOO_MANY_PAGES:
         "이 PDF는 페이지가 너무 많아 한 번에 처리할 수 없습니다. 페이지를 줄이고 다시 시도하세요.",
-      METADATA_DAMAGED: "이 이미지의 기존 메타데이터가 손상되어 안전하게 편집할 수 없습니다.",
+      METADATA_DAMAGED:
+        "이 이미지의 기존 메타데이터가 손상되어 안전하게 편집할 수 없습니다. 먼저 메타데이터를 제거한 후 다시 시도하세요.",
       REMOTE_RESOURCES_DISABLED:
         "이 파일은 인터넷에서 이미지나 스타일을 불러오는데, 이 서버에서는 허용되지 않습니다. 파일에 포함한 뒤 다시 시도하세요.",
       TOO_MANY_PIXELS:

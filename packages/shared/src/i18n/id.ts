@@ -6139,11 +6139,12 @@ export const id: TranslationKeys = {
       ANALYSIS_EXPIRED: "Analisis ini telah kedaluwarsa. Mulai lagi.",
       BACKGROUND_REMOVAL_EXPIRED: "Penghapusan latar belakang ini telah kedaluwarsa. Mulai lagi.",
       BROWSER_CRASHED: "Peramban mengalami crash saat merender. Coba lagi.",
-      BROWSER_NOT_AVAILABLE: "Peramban yang dibutuhkan alat ini sedang tidak tersedia.",
+      BROWSER_NOT_AVAILABLE:
+        "Peramban yang dibutuhkan alat ini sedang tidak tersedia. Coba lagi sebentar lagi, atau minta admin server memeriksa pemasangan peramban.",
       DECODED_DATA_NOT_TEXT:
-        "Base64 ini berisi data biner, bukan teks, jadi tidak bisa ditampilkan di sini.",
+        "Base64 ini berisi data biner, bukan teks, jadi tidak bisa ditampilkan di sini. Pastikan Anda menempelkan Base64 dari nilai teks, lalu coba lagi.",
       DEPENDENCY_VALIDATION_FAILED:
-        "Pengaturan ini bergantung pada pengaturan lain yang tidak valid.",
+        "Pengaturan ini bergantung pada pengaturan lain yang tidak valid. Perbaiki pengaturan yang menjadi dependensinya, lalu coba lagi.",
       ENCODED_TEXT_INVALID:
         "Itu bukan Base64 yang valid. Periksa karakter yang nyasar atau bagian akhir yang terpotong.",
       FEATURE_CPU_UNSUPPORTED:
@@ -6152,11 +6153,14 @@ export const id: TranslationKeys = {
       FST_REQ_FILE_TOO_LARGE:
         "File ini terlalu besar untuk diunggah. Coba file yang lebih kecil atau minta admin server menaikkan batas unggahan.",
       IDLE_TIMEOUT: "Anda keluar karena tidak aktif. Masuk lagi.",
-      INPUT_MISSING: "File atau pengaturan yang dibutuhkan langkah ini tidak ada.",
-      INVALID_CIDR: "Rentang alamat IP itu tidak valid.",
+      INPUT_MISSING:
+        "File atau pengaturan yang dibutuhkan langkah ini tidak ada. Tambahkan file atau pengaturan yang hilang, lalu coba lagi.",
+      INVALID_CIDR:
+        "Rentang alamat IP itu tidak valid. Masukkan dalam format CIDR, misalnya 10.0.0.0/8.",
       INVALID_CODE: "Kode itu tidak valid. Coba lagi.",
       INVALID_PASSWORD: "Kata sandi itu salah.",
-      INVALID_STORED_NAME: "Nama file tersimpan itu tidak valid.",
+      INVALID_STORED_NAME:
+        "Nama file tersimpan itu tidak valid. Segarkan daftar file, lalu coba lagi.",
       LOGIN_THROTTLED: "Terlalu banyak percobaan masuk. Tunggu beberapa menit lalu coba lagi.",
       MFA_ALREADY_ENABLED: "Masuk dua faktor sudah aktif untuk akun ini.",
       MFA_ATTEMPTS_EXHAUSTED: "Terlalu banyak kode yang salah. Mulai proses masuk lagi.",
@@ -6164,7 +6168,7 @@ export const id: TranslationKeys = {
       MFA_NOT_ENABLED: "Masuk dua faktor tidak aktif untuk akun ini.",
       MFA_POLICY_UNAVAILABLE: "Kebijakan dua faktor tidak dapat diperiksa. Coba lagi.",
       MUST_CHANGE_PASSWORD: "Anda harus mengubah kata sandi sebelum melanjutkan.",
-      NOT_ANIMATED: "File ini bukan GIF animasi.",
+      NOT_ANIMATED: "File ini bukan GIF animasi. Pilih GIF animasi, lalu coba lagi.",
       NO_PENDING_ENROLLMENT: "Tidak ada penyiapan dua faktor yang sedang berlangsung. Mulai lagi.",
       OIDC_DISCOVERY_FAILED: "Penyedia single sign-on tidak dapat dihubungi.",
       OIDC_DISCOVERY_TIMEOUT: "Penyedia single sign-on tidak merespons tepat waktu.",
@@ -6179,36 +6183,46 @@ export const id: TranslationKeys = {
       SELF_DEMOTE: "Anda tidak dapat mencabut peran administrator Anda sendiri.",
       SELF_LOCKOUT: "Perubahan ini akan mengunci akses Anda.",
       SETTING_DECRYPTION_FAILED: "Pengaturan ini tidak dapat dibaca. Masukkan lagi.",
-      STAGED_DISCARD_FAILED: "File yang disiapkan tidak dapat dibuang.",
-      UNKNOWN_ROLE: "Peran itu tidak ada.",
-      UNKNOWN_SETTING: "Pengaturan itu tidak ada.",
-      UNKNOWN_TEAM: "Tim itu tidak ada.",
+      STAGED_DISCARD_FAILED:
+        "File yang disiapkan tidak dapat dibuang. Segarkan halaman dan coba lagi; jika terus gagal, minta admin server memeriksa log.",
+      UNKNOWN_ROLE: "Peran itu tidak ada. Pilih peran dari daftar.",
+      UNKNOWN_SETTING: "Pengaturan itu tidak ada. Segarkan halaman, lalu coba lagi.",
+      UNKNOWN_TEAM: "Tim itu tidak ada. Pilih tim dari daftar.",
       USERNAME_RACE_EXHAUSTED: "Nama pengguna itu sudah dipakai. Pilih yang lain.",
-      USER_LIMIT_REACHED: "Instans ini telah mencapai batas pengguna.",
+      USER_LIMIT_REACHED:
+        "Instans ini telah mencapai batas pengguna. Minta admin server menaikkan batas.",
       WEBHOOK_DECRYPTION_FAILED: "Rahasia webhook tidak dapat dibaca. Masukkan lagi.",
-      FEATURE_NOT_INSTALLED: "Fitur ini belum terpasang.",
-      FEATURE_NOT_LICENSED: "Fitur ini memerlukan lisensi.",
-      ESCALATION_DENIED: "Anda tidak dapat memberikan akses lebih besar dari yang Anda miliki.",
-      LAST_ADMIN: "Setidaknya satu administrator harus tetap ada.",
-      USER_DISABLED: "Akun ini dinonaktifkan.",
+      FEATURE_NOT_INSTALLED:
+        "Fitur ini belum terpasang. Pasang dari Pengaturan > Fitur AI, atau minta admin server memasangnya.",
+      FEATURE_NOT_LICENSED:
+        "Fitur ini memerlukan lisensi. Minta admin server menambahkan lisensi, lalu coba lagi.",
+      ESCALATION_DENIED:
+        "Anda tidak dapat memberikan akses lebih besar dari yang Anda miliki. Minta admin melakukan perubahan ini untuk Anda.",
+      LAST_ADMIN:
+        "Setidaknya satu administrator harus tetap ada. Jadikan pengguna lain admin terlebih dahulu, lalu coba lagi.",
+      USER_DISABLED: "Akun ini dinonaktifkan. Minta admin server mengaktifkan kembali akun.",
       MFA_EXPIRED: "Verifikasi Anda telah kedaluwarsa. Mulai lagi.",
-      ENGINE_UNAVAILABLE: "Mesin pemrosesan ini sedang tidak tersedia.",
+      ENGINE_UNAVAILABLE:
+        "Mesin pemrosesan ini sedang tidak tersedia. Coba lagi sebentar lagi, atau pilih alat lain.",
       OCR_RUNTIME_UNAVAILABLE:
         "Runtime OCR tidak tersedia. Instal atau perbarui paket OCR Accurate di Pengaturan > Fitur AI, lalu coba lagi.",
       STORAGE_QUOTA_EXCEEDED:
         "Ruang penyimpanan Anda habis. Hapus beberapa file tersimpan atau minta admin menaikkan kuota Anda.",
       TARGET_SIZE_EXCEEDED:
         "Hasilnya tidak dapat mencapai ukuran target. Pilih target yang lebih besar atau kualitas yang lebih rendah.",
-      TOO_MANY_FRAMES: "File ini memiliki terlalu banyak frame untuk diproses.",
+      TOO_MANY_FRAMES:
+        "File ini memiliki terlalu banyak frame untuk diproses. Gunakan lebih sedikit frame atau animasi yang lebih pendek, lalu coba lagi.",
       FEATURE_INSTALL_BUSY:
         "Instalasi sedang memperbarui lingkungan AI dan tidak dapat dihentikan sekarang. Instalasi akan segera selesai.",
       MULTI_FRAME_UNSUPPORTED:
         "Alat ini mengedit satu gambar dalam satu waktu. Pisahkan halaman atau frame menjadi gambar terpisah terlebih dahulu.",
-      SVG_TOO_LARGE: "SVG ini terlalu besar atau rumit untuk diproses.",
+      SVG_TOO_LARGE:
+        "SVG ini terlalu besar atau rumit untuk diproses. Sederhanakan SVG atau gunakan yang lebih kecil, lalu coba lagi.",
       SVG_ENCODING_UNSUPPORTED:
         "SVG ini harus dienkode sebagai UTF-8. Simpan sebagai UTF-8 lalu coba lagi.",
       CANCELED: "Operasi dibatalkan.",
-      PAGE_OUT_OF_RANGE: "Rentang halaman itu mencakup halaman yang tidak ada di PDF ini.",
+      PAGE_OUT_OF_RANGE:
+        "Rentang halaman itu mencakup halaman yang tidak ada di PDF ini. Periksa jumlah halaman dan masukkan rentang di dalamnya.",
       INVALID_PAGE_RANGE: "Rentang halaman itu tidak valid. Gunakan nomor halaman seperti 1-3,5.",
       CANNOT_REMOVE_ALL_PAGES: "Anda tidak bisa menghapus semua halaman. Sisakan setidaknya satu.",
       NESTING_TOO_DEEP: "File ini bersarang terlalu dalam untuk dikonversi.",
@@ -6237,7 +6251,7 @@ export const id: TranslationKeys = {
       TOO_MANY_PAGES:
         "PDF ini memiliki terlalu banyak halaman untuk diproses sekaligus. Pilih lebih sedikit halaman dan coba lagi.",
       METADATA_DAMAGED:
-        "Metadata yang ada pada gambar ini rusak, jadi tidak dapat diedit dengan aman.",
+        "Metadata yang ada pada gambar ini rusak, jadi tidak dapat diedit dengan aman. Hapus metadata terlebih dahulu, lalu coba lagi.",
       REMOTE_RESOURCES_DISABLED:
         "File ini memuat gambar atau gaya dari internet, yang tidak diizinkan server ini. Sematkan ke dalam file dan coba lagi.",
       TOO_MANY_PIXELS:

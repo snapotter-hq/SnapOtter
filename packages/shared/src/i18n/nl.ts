@@ -6163,11 +6163,12 @@ export const nl: TranslationKeys = {
       ANALYSIS_EXPIRED: "Deze analyse is verlopen. Begin opnieuw.",
       BACKGROUND_REMOVAL_EXPIRED: "Deze achtergrondverwijdering is verlopen. Begin opnieuw.",
       BROWSER_CRASHED: "De browser is gecrasht tijdens het renderen. Probeer het opnieuw.",
-      BROWSER_NOT_AVAILABLE: "De browser die dit hulpprogramma nodig heeft is nu niet beschikbaar.",
+      BROWSER_NOT_AVAILABLE:
+        "De browser die dit hulpprogramma nodig heeft is nu niet beschikbaar. Probeer het zo opnieuw, of vraag je serverbeheerder om de browserinstallatie te controleren.",
       DECODED_DATA_NOT_TEXT:
-        "Deze Base64 bevat binaire gegevens, geen tekst, dus die kan hier niet worden getoond.",
+        "Deze Base64 bevat binaire gegevens, geen tekst, dus die kan hier niet worden getoond. Controleer of je Base64 van een tekstwaarde hebt geplakt en probeer het opnieuw.",
       DEPENDENCY_VALIDATION_FAILED:
-        "Deze instelling hangt af van een andere instelling die niet geldig is.",
+        "Deze instelling hangt af van een andere instelling die niet geldig is. Herstel de instelling waarvan deze afhangt en probeer het opnieuw.",
       ENCODED_TEXT_INVALID:
         "Dat is geen geldige Base64. Controleer op losse tekens of een afgekapt einde.",
       FEATURE_CPU_UNSUPPORTED:
@@ -6176,11 +6177,14 @@ export const nl: TranslationKeys = {
       FST_REQ_FILE_TOO_LARGE:
         "Dit bestand is te groot om te uploaden. Probeer een kleiner bestand of vraag je serverbeheerder de uploadlimiet te verhogen.",
       IDLE_TIMEOUT: "Je bent afgemeld wegens inactiviteit. Log opnieuw in.",
-      INPUT_MISSING: "Een bestand of instelling die deze stap nodig heeft ontbreekt.",
-      INVALID_CIDR: "Dit IP-adresbereik is niet geldig.",
+      INPUT_MISSING:
+        "Een bestand of instelling die deze stap nodig heeft ontbreekt. Voeg het ontbrekende bestand of de ontbrekende instelling toe en probeer het opnieuw.",
+      INVALID_CIDR:
+        "Dit IP-adresbereik is niet geldig. Voer het in CIDR-vorm in, bijvoorbeeld 10.0.0.0/8.",
       INVALID_CODE: "Deze code is niet geldig. Probeer het opnieuw.",
       INVALID_PASSWORD: "Dit wachtwoord is niet juist.",
-      INVALID_STORED_NAME: "Deze opgeslagen bestandsnaam is niet geldig.",
+      INVALID_STORED_NAME:
+        "Deze opgeslagen bestandsnaam is niet geldig. Vernieuw de bestandslijst en probeer het opnieuw.",
       LOGIN_THROTTLED: "Te veel inlogpogingen. Wacht een paar minuten en probeer het opnieuw.",
       MFA_ALREADY_ENABLED: "Tweestapsverificatie staat al aan voor dit account.",
       MFA_ATTEMPTS_EXHAUSTED: "Te veel foute codes. Begin het inloggen opnieuw.",
@@ -6189,7 +6193,8 @@ export const nl: TranslationKeys = {
       MFA_POLICY_UNAVAILABLE:
         "Het tweestapsbeleid kon niet worden gecontroleerd. Probeer het opnieuw.",
       MUST_CHANGE_PASSWORD: "Je moet je wachtwoord wijzigen voordat je verdergaat.",
-      NOT_ANIMATED: "Dit bestand is geen geanimeerde GIF.",
+      NOT_ANIMATED:
+        "Dit bestand is geen geanimeerde GIF. Kies een geanimeerde GIF en probeer het opnieuw.",
       NO_PENDING_ENROLLMENT: "Er is geen tweestapsinstelling bezig. Begin opnieuw.",
       OIDC_DISCOVERY_FAILED: "De single sign-on-provider kon niet worden bereikt.",
       OIDC_DISCOVERY_TIMEOUT: "De single sign-on-provider reageerde niet op tijd.",
@@ -6205,36 +6210,47 @@ export const nl: TranslationKeys = {
       SELF_DEMOTE: "Je kunt je eigen beheerdersrol niet verwijderen.",
       SELF_LOCKOUT: "Door deze wijziging zou je buitengesloten worden.",
       SETTING_DECRYPTION_FAILED: "Deze instelling kon niet worden gelezen. Voer hem opnieuw in.",
-      STAGED_DISCARD_FAILED: "Het voorbereide bestand kon niet worden verwijderd.",
-      UNKNOWN_ROLE: "Deze rol bestaat niet.",
-      UNKNOWN_SETTING: "Deze instelling bestaat niet.",
-      UNKNOWN_TEAM: "Dit team bestaat niet.",
+      STAGED_DISCARD_FAILED:
+        "Het voorbereide bestand kon niet worden verwijderd. Vernieuw de pagina en probeer het opnieuw; vraag je serverbeheerder om de logboeken te bekijken als het blijft mislukken.",
+      UNKNOWN_ROLE: "Deze rol bestaat niet. Kies een rol uit de lijst.",
+      UNKNOWN_SETTING: "Deze instelling bestaat niet. Vernieuw de pagina en probeer het opnieuw.",
+      UNKNOWN_TEAM: "Dit team bestaat niet. Kies een team uit de lijst.",
       USERNAME_RACE_EXHAUSTED: "Deze gebruikersnaam is al in gebruik. Kies een andere.",
-      USER_LIMIT_REACHED: "Deze instantie heeft de gebruikerslimiet bereikt.",
+      USER_LIMIT_REACHED:
+        "Deze instantie heeft de gebruikerslimiet bereikt. Vraag je serverbeheerder om de limiet te verhogen.",
       WEBHOOK_DECRYPTION_FAILED: "Het webhookgeheim kon niet worden gelezen. Voer het opnieuw in.",
-      FEATURE_NOT_INSTALLED: "Deze functie is nog niet geïnstalleerd.",
-      FEATURE_NOT_LICENSED: "Voor deze functie is een licentie nodig.",
-      ESCALATION_DENIED: "Je kunt niet meer toegang geven dan je zelf hebt.",
-      LAST_ADMIN: "Er moet minstens één beheerder overblijven.",
-      USER_DISABLED: "Dit account is uitgeschakeld.",
+      FEATURE_NOT_INSTALLED:
+        "Deze functie is nog niet geïnstalleerd. Installeer het via Instellingen > AI-functies, of vraag je serverbeheerder om het te installeren.",
+      FEATURE_NOT_LICENSED:
+        "Voor deze functie is een licentie nodig. Vraag je serverbeheerder om een licentie toe te voegen en probeer het opnieuw.",
+      ESCALATION_DENIED:
+        "Je kunt niet meer toegang geven dan je zelf hebt. Vraag een beheerder om deze wijziging voor je te doen.",
+      LAST_ADMIN:
+        "Er moet minstens één beheerder overblijven. Maak eerst een andere gebruiker beheerder en probeer het opnieuw.",
+      USER_DISABLED:
+        "Dit account is uitgeschakeld. Vraag je serverbeheerder om het account weer in te schakelen.",
       MFA_EXPIRED: "Je verificatie is verlopen. Begin opnieuw.",
-      ENGINE_UNAVAILABLE: "Deze verwerkingsengine is op dit moment niet beschikbaar.",
+      ENGINE_UNAVAILABLE:
+        "Deze verwerkingsengine is op dit moment niet beschikbaar. Probeer het zo opnieuw, of kies een ander hulpprogramma.",
       OCR_RUNTIME_UNAVAILABLE:
         "De OCR-runtime is niet beschikbaar. Installeer of werk het Accurate OCR-pakket bij in Instellingen > AI-functies en probeer het opnieuw.",
       STORAGE_QUOTA_EXCEEDED:
         "Je opslag is vol. Verwijder een paar opgeslagen bestanden of vraag een beheerder je quotum te verhogen.",
       TARGET_SIZE_EXCEEDED:
         "Het resultaat kan de doelgrootte niet halen. Kies een grotere doelgrootte of een lagere kwaliteit.",
-      TOO_MANY_FRAMES: "Dit bestand heeft te veel frames om te verwerken.",
+      TOO_MANY_FRAMES:
+        "Dit bestand heeft te veel frames om te verwerken. Gebruik minder frames of een kortere animatie en probeer het opnieuw.",
       FEATURE_INSTALL_BUSY:
         "De installatie werkt de AI-omgeving bij en kan nu niet worden gestopt. Ze is zo klaar.",
       MULTI_FRAME_UNSUPPORTED:
         "Deze tool bewerkt één afbeelding tegelijk. Splits de pagina's of frames eerst in losse afbeeldingen.",
-      SVG_TOO_LARGE: "Deze SVG is te groot of te complex om te verwerken.",
+      SVG_TOO_LARGE:
+        "Deze SVG is te groot of te complex om te verwerken. Vereenvoudig de SVG of gebruik een kleinere en probeer het opnieuw.",
       SVG_ENCODING_UNSUPPORTED:
         "Deze SVG moet als UTF-8 zijn gecodeerd. Sla hem op als UTF-8 en probeer het opnieuw.",
       CANCELED: "De bewerking is geannuleerd.",
-      PAGE_OUT_OF_RANGE: "Dat paginabereik bevat een pagina die deze PDF niet heeft.",
+      PAGE_OUT_OF_RANGE:
+        "Dat paginabereik bevat een pagina die deze PDF niet heeft. Controleer het aantal pagina's en voer een bereik daarbinnen in.",
       INVALID_PAGE_RANGE: "Dat paginabereik is ongeldig. Gebruik paginanummers zoals 1-3,5.",
       CANNOT_REMOVE_ALL_PAGES: "Je kunt niet alle pagina's verwijderen. Houd er minstens één over.",
       NESTING_TOO_DEEP: "Dit bestand is te diep genest om te converteren.",
@@ -6265,7 +6281,7 @@ export const nl: TranslationKeys = {
       TOO_MANY_PAGES:
         "Deze pdf heeft te veel pagina's om in één keer te verwerken. Kies minder pagina's en probeer het opnieuw.",
       METADATA_DAMAGED:
-        "De bestaande metadata van deze afbeelding zijn beschadigd, dus ze kunnen niet veilig worden bewerkt.",
+        "De bestaande metadata van deze afbeelding zijn beschadigd, dus ze kunnen niet veilig worden bewerkt. Verwijder eerst de metadata en probeer het opnieuw.",
       REMOTE_RESOURCES_DISABLED:
         "Dit bestand laadt afbeeldingen of stijlen van internet, wat deze server niet toestaat. Sluit ze in het bestand in en probeer het opnieuw.",
       TOO_MANY_PIXELS:

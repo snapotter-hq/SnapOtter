@@ -6193,11 +6193,11 @@ export const de: TranslationKeys = {
         "Diese Hintergrundentfernung ist abgelaufen. Beginnen Sie von vorn.",
       BROWSER_CRASHED: "Der Browser ist beim Rendern abgestürzt. Versuchen Sie es erneut.",
       BROWSER_NOT_AVAILABLE:
-        "Der Browser, den dieses Werkzeug benötigt, ist derzeit nicht verfügbar.",
+        "Der Browser, den dieses Werkzeug benötigt, ist derzeit nicht verfügbar. Versuchen Sie es gleich noch einmal, oder bitten Sie Ihren Server-Administrator, die Browser-Installation zu prüfen.",
       DECODED_DATA_NOT_TEXT:
-        "Dieses Base64 ergibt Binärdaten statt Text und kann hier nicht angezeigt werden.",
+        "Dieses Base64 ergibt Binärdaten statt Text und kann hier nicht angezeigt werden. Prüfen Sie, ob Sie Base64 für einen Textwert eingefügt haben, und versuchen Sie es erneut.",
       DEPENDENCY_VALIDATION_FAILED:
-        "Diese Einstellung hängt von einer anderen Einstellung ab, die nicht gültig ist.",
+        "Diese Einstellung hängt von einer anderen Einstellung ab, die nicht gültig ist. Korrigieren Sie die Einstellung, von der sie abhängt, und versuchen Sie es erneut.",
       ENCODED_TEXT_INVALID:
         "Das ist kein gültiges Base64. Prüfe auf fremde Zeichen oder ein abgeschnittenes Ende.",
       FEATURE_CPU_UNSUPPORTED:
@@ -6207,11 +6207,14 @@ export const de: TranslationKeys = {
       FST_REQ_FILE_TOO_LARGE:
         "Diese Datei ist zu groß zum Hochladen. Versuchen Sie eine kleinere Datei oder bitten Sie Ihren Server-Administrator, das Upload-Limit zu erhöhen.",
       IDLE_TIMEOUT: "Sie wurden wegen Inaktivität abgemeldet. Melden Sie sich erneut an.",
-      INPUT_MISSING: "Eine Datei oder Einstellung, die dieser Schritt benötigt, fehlt.",
-      INVALID_CIDR: "Dieser IP-Adressbereich ist ungültig.",
+      INPUT_MISSING:
+        "Eine Datei oder Einstellung, die dieser Schritt benötigt, fehlt. Fügen Sie die fehlende Datei oder Einstellung hinzu, und versuchen Sie es erneut.",
+      INVALID_CIDR:
+        "Dieser IP-Adressbereich ist ungültig. Geben Sie sie in CIDR-Form ein, zum Beispiel 10.0.0.0/8.",
       INVALID_CODE: "Dieser Code ist ungültig. Versuchen Sie es erneut.",
       INVALID_PASSWORD: "Dieses Passwort ist nicht korrekt.",
-      INVALID_STORED_NAME: "Dieser gespeicherte Dateiname ist ungültig.",
+      INVALID_STORED_NAME:
+        "Dieser gespeicherte Dateiname ist ungültig. Aktualisieren Sie die Dateiliste, und versuchen Sie es erneut.",
       LOGIN_THROTTLED:
         "Zu viele Anmeldeversuche. Warten Sie einige Minuten und versuchen Sie es erneut.",
       MFA_ALREADY_ENABLED: "Die Zwei-Faktor-Anmeldung ist für dieses Konto bereits aktiviert.",
@@ -6221,7 +6224,8 @@ export const de: TranslationKeys = {
       MFA_POLICY_UNAVAILABLE:
         "Die Zwei-Faktor-Richtlinie konnte nicht geprüft werden. Versuchen Sie es erneut.",
       MUST_CHANGE_PASSWORD: "Sie müssen Ihr Passwort ändern, bevor Sie fortfahren.",
-      NOT_ANIMATED: "Diese Datei ist kein animiertes GIF.",
+      NOT_ANIMATED:
+        "Diese Datei ist kein animiertes GIF. Wählen Sie ein animiertes GIF, und versuchen Sie es erneut.",
       NO_PENDING_ENROLLMENT: "Es läuft keine Zwei-Faktor-Einrichtung. Starten Sie sie erneut.",
       OIDC_DISCOVERY_FAILED: "Der Single-Sign-on-Anbieter konnte nicht erreicht werden.",
       OIDC_DISCOVERY_TIMEOUT: "Der Single-Sign-on-Anbieter hat nicht rechtzeitig geantwortet.",
@@ -6239,38 +6243,49 @@ export const de: TranslationKeys = {
       SELF_LOCKOUT: "Diese Änderung würde Sie aussperren.",
       SETTING_DECRYPTION_FAILED:
         "Diese Einstellung konnte nicht gelesen werden. Geben Sie sie erneut ein.",
-      STAGED_DISCARD_FAILED: "Die bereitgestellte Datei konnte nicht verworfen werden.",
-      UNKNOWN_ROLE: "Diese Rolle existiert nicht.",
-      UNKNOWN_SETTING: "Diese Einstellung existiert nicht.",
-      UNKNOWN_TEAM: "Dieses Team existiert nicht.",
+      STAGED_DISCARD_FAILED:
+        "Die bereitgestellte Datei konnte nicht verworfen werden. Aktualisieren Sie die Seite und versuchen Sie es erneut; wenn es weiterhin fehlschlägt, bitten Sie Ihren Server-Administrator, die Protokolle zu prüfen.",
+      UNKNOWN_ROLE: "Diese Rolle existiert nicht. Wählen Sie eine Rolle aus der Liste.",
+      UNKNOWN_SETTING:
+        "Diese Einstellung existiert nicht. Aktualisieren Sie die Seite, und versuchen Sie es erneut.",
+      UNKNOWN_TEAM: "Dieses Team existiert nicht. Wählen Sie ein Team aus der Liste.",
       USERNAME_RACE_EXHAUSTED: "Dieser Benutzername ist vergeben. Wählen Sie einen anderen.",
-      USER_LIMIT_REACHED: "Diese Instanz hat ihr Benutzerlimit erreicht.",
+      USER_LIMIT_REACHED:
+        "Diese Instanz hat ihr Benutzerlimit erreicht. Bitten Sie Ihren Server-Administrator, das Limit zu erhöhen.",
       WEBHOOK_DECRYPTION_FAILED:
         "Das Webhook-Geheimnis konnte nicht gelesen werden. Geben Sie es erneut ein.",
-      FEATURE_NOT_INSTALLED: "Diese Funktion ist noch nicht installiert.",
-      FEATURE_NOT_LICENSED: "Für diese Funktion ist eine Lizenz erforderlich.",
-      ESCALATION_DENIED: "Sie können nicht mehr Zugriff vergeben, als Sie selbst haben.",
-      LAST_ADMIN: "Mindestens ein Administrator muss erhalten bleiben.",
-      USER_DISABLED: "Dieses Konto ist deaktiviert.",
+      FEATURE_NOT_INSTALLED:
+        "Diese Funktion ist noch nicht installiert. Installieren Sie sie unter Einstellungen > KI-Funktionen, oder bitten Sie Ihren Server-Administrator darum.",
+      FEATURE_NOT_LICENSED:
+        "Für diese Funktion ist eine Lizenz erforderlich. Bitten Sie Ihren Server-Administrator, eine Lizenz hinzuzufügen, und versuchen Sie es dann erneut.",
+      ESCALATION_DENIED:
+        "Sie können nicht mehr Zugriff vergeben, als Sie selbst haben. Bitten Sie einen Administrator, diese Änderung für Sie vorzunehmen.",
+      LAST_ADMIN:
+        "Mindestens ein Administrator muss erhalten bleiben. Machen Sie zuerst einen anderen Benutzer zum Administrator, und versuchen Sie es dann erneut.",
+      USER_DISABLED:
+        "Dieses Konto ist deaktiviert. Bitten Sie Ihren Server-Administrator, das Konto wieder zu aktivieren.",
       MFA_EXPIRED: "Ihre Bestätigung ist abgelaufen. Beginnen Sie von vorn.",
-      ENGINE_UNAVAILABLE: "Diese Verarbeitungs-Engine ist derzeit nicht verfügbar.",
+      ENGINE_UNAVAILABLE:
+        "Diese Verarbeitungs-Engine ist derzeit nicht verfügbar. Versuchen Sie es gleich noch einmal, oder wählen Sie ein anderes Werkzeug.",
       OCR_RUNTIME_UNAVAILABLE:
         "Die OCR-Laufzeit ist nicht verfügbar. Installiere oder aktualisiere das Accurate-OCR-Paket unter Einstellungen > KI-Funktionen und versuche es erneut.",
       STORAGE_QUOTA_EXCEEDED:
         "Der Speicherplatz ist voll. Löschen Sie einige gespeicherte Dateien oder bitten Sie einen Administrator, Ihr Kontingent zu erhöhen.",
       TARGET_SIZE_EXCEEDED:
         "Das Ergebnis kann die Zielgröße nicht erreichen. Wählen Sie eine größere Zielgröße oder eine niedrigere Qualitätsstufe.",
-      TOO_MANY_FRAMES: "Diese Datei hat zu viele Frames, um verarbeitet zu werden.",
+      TOO_MANY_FRAMES:
+        "Diese Datei hat zu viele Frames, um verarbeitet zu werden. Verwenden Sie weniger Frames oder eine kürzere Animation, und versuchen Sie es erneut.",
       FEATURE_INSTALL_BUSY:
         "Die Installation aktualisiert gerade die AI-Umgebung und kann jetzt nicht gestoppt werden. Sie ist gleich fertig.",
       MULTI_FRAME_UNSUPPORTED:
         "Dieses Werkzeug bearbeitet jeweils nur ein Bild. Teilen Sie die Seiten oder Frames zuerst in einzelne Bilder auf.",
-      SVG_TOO_LARGE: "Diese SVG-Datei ist zu groß oder zu komplex, um verarbeitet zu werden.",
+      SVG_TOO_LARGE:
+        "Diese SVG-Datei ist zu groß oder zu komplex, um verarbeitet zu werden. Vereinfachen Sie das SVG oder verwenden Sie ein kleineres, und versuchen Sie es dann erneut.",
       SVG_ENCODING_UNSUPPORTED:
         "Diese SVG-Datei muss als UTF-8 codiert sein. Speichere sie als UTF-8 und versuche es erneut.",
       CANCELED: "Der Vorgang wurde abgebrochen.",
       PAGE_OUT_OF_RANGE:
-        "Dieser Seitenbereich enthält eine Seite, die es in diesem PDF nicht gibt.",
+        "Dieser Seitenbereich enthält eine Seite, die es in diesem PDF nicht gibt. Prüfen Sie die Seitenzahl, und geben Sie einen Bereich darin ein.",
       INVALID_PAGE_RANGE:
         "Dieser Seitenbereich ist ungültig. Verwenden Sie Seitenzahlen wie 1-3,5.",
       CANNOT_REMOVE_ALL_PAGES:
@@ -6303,7 +6318,7 @@ export const de: TranslationKeys = {
       TOO_MANY_PAGES:
         "Dieses PDF hat zu viele Seiten, um sie auf einmal zu verarbeiten. Wähle weniger Seiten aus und versuche es erneut.",
       METADATA_DAMAGED:
-        "Die vorhandenen Metadaten dieses Bildes sind beschädigt, daher können sie nicht sicher bearbeitet werden.",
+        "Die vorhandenen Metadaten dieses Bildes sind beschädigt, daher können sie nicht sicher bearbeitet werden. Entfernen Sie zuerst die Metadaten, und versuchen Sie es dann erneut.",
       REMOTE_RESOURCES_DISABLED:
         "Diese Datei lädt Bilder oder Stile aus dem Internet, was dieser Server nicht erlaubt. Bette sie in die Datei ein und versuche es erneut.",
       TOO_MANY_PIXELS:

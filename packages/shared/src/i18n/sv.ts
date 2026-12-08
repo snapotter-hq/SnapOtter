@@ -6134,11 +6134,11 @@ export const sv: TranslationKeys = {
       BACKGROUND_REMOVAL_EXPIRED: "Den här bakgrundsborttagningen har gått ut. Börja om.",
       BROWSER_CRASHED: "Webbläsaren kraschade under renderingen. Försök igen.",
       BROWSER_NOT_AVAILABLE:
-        "Webbläsaren som det här verktyget behöver är inte tillgänglig just nu.",
+        "Webbläsaren som det här verktyget behöver är inte tillgänglig just nu. Försök igen om en stund, eller be serveradministratören att kontrollera webbläsarinstallationen.",
       DECODED_DATA_NOT_TEXT:
-        "Den här Base64-texten innehåller binärdata, inte text, så den kan inte visas här.",
+        "Den här Base64-texten innehåller binärdata, inte text, så den kan inte visas här. Kontrollera att du klistrade in Base64 för ett textvärde och försök igen.",
       DEPENDENCY_VALIDATION_FAILED:
-        "Den här inställningen beror på en annan inställning som inte är giltig.",
+        "Den här inställningen beror på en annan inställning som inte är giltig. Rätta inställningen som den beror på och försök igen.",
       ENCODED_TEXT_INVALID:
         "Det är inte giltig Base64. Leta efter lösa tecken eller ett avklippt slut.",
       FEATURE_CPU_UNSUPPORTED:
@@ -6147,11 +6147,14 @@ export const sv: TranslationKeys = {
       FST_REQ_FILE_TOO_LARGE:
         "Filen är för stor för att laddas upp. Prova en mindre fil eller be serveradministratören höja uppladdningsgränsen.",
       IDLE_TIMEOUT: "Du loggades ut efter att ha varit inaktiv. Logga in igen.",
-      INPUT_MISSING: "En fil eller inställning som det här steget behöver saknas.",
-      INVALID_CIDR: "Det IP-adressintervallet är inte giltigt.",
+      INPUT_MISSING:
+        "En fil eller inställning som det här steget behöver saknas. Lägg till filen eller inställningen som saknas och försök igen.",
+      INVALID_CIDR:
+        "Det IP-adressintervallet är inte giltigt. Ange den i CIDR-form, till exempel 10.0.0.0/8.",
       INVALID_CODE: "Den koden är inte giltig. Försök igen.",
       INVALID_PASSWORD: "Det lösenordet är inte korrekt.",
-      INVALID_STORED_NAME: "Det lagrade filnamnet är inte giltigt.",
+      INVALID_STORED_NAME:
+        "Det lagrade filnamnet är inte giltigt. Uppdatera fillistan och försök igen.",
       LOGIN_THROTTLED: "För många inloggningsförsök. Vänta några minuter och försök igen.",
       MFA_ALREADY_ENABLED: "Tvåfaktorsinloggning är redan aktiverad för det här kontot.",
       MFA_ATTEMPTS_EXHAUSTED: "För många felaktiga koder. Starta inloggningen igen.",
@@ -6160,7 +6163,7 @@ export const sv: TranslationKeys = {
       MFA_POLICY_UNAVAILABLE:
         "Policyn för tvåfaktorsinloggning kunde inte kontrolleras. Försök igen.",
       MUST_CHANGE_PASSWORD: "Du måste byta lösenord innan du fortsätter.",
-      NOT_ANIMATED: "Den här filen är inte en animerad GIF.",
+      NOT_ANIMATED: "Den här filen är inte en animerad GIF. Välj en animerad GIF och försök igen.",
       NO_PENDING_ENROLLMENT: "Ingen konfiguration av tvåfaktorsinloggning pågår. Starta den igen.",
       OIDC_DISCOVERY_FAILED: "Det gick inte att nå leverantören för enkel inloggning.",
       OIDC_DISCOVERY_TIMEOUT: "Leverantören för enkel inloggning svarade inte i tid.",
@@ -6177,36 +6180,47 @@ export const sv: TranslationKeys = {
       SELF_DEMOTE: "Du kan inte ta bort din egen administratörsroll.",
       SELF_LOCKOUT: "Den här ändringen skulle låsa ute dig.",
       SETTING_DECRYPTION_FAILED: "Den här inställningen kunde inte läsas. Ange den igen.",
-      STAGED_DISCARD_FAILED: "Den mellanlagrade filen kunde inte kasseras.",
-      UNKNOWN_ROLE: "Den rollen finns inte.",
-      UNKNOWN_SETTING: "Den inställningen finns inte.",
-      UNKNOWN_TEAM: "Det teamet finns inte.",
+      STAGED_DISCARD_FAILED:
+        "Den mellanlagrade filen kunde inte kasseras. Uppdatera sidan och försök igen; be serveradministratören att granska loggarna om det fortsätter att misslyckas.",
+      UNKNOWN_ROLE: "Den rollen finns inte. Välj en roll i listan.",
+      UNKNOWN_SETTING: "Den inställningen finns inte. Uppdatera sidan och försök igen.",
+      UNKNOWN_TEAM: "Det teamet finns inte. Välj ett team i listan.",
       USERNAME_RACE_EXHAUSTED: "Det användarnamnet är upptaget. Välj ett annat.",
-      USER_LIMIT_REACHED: "Den här instansen har nått sin användargräns.",
+      USER_LIMIT_REACHED:
+        "Den här instansen har nått sin användargräns. Be serveradministratören att höja gränsen.",
       WEBHOOK_DECRYPTION_FAILED: "Webhook-hemligheten kunde inte läsas. Ange den igen.",
-      FEATURE_NOT_INSTALLED: "Den här funktionen är inte installerad än.",
-      FEATURE_NOT_LICENSED: "Den här funktionen kräver en licens.",
-      ESCALATION_DENIED: "Du kan inte ge mer åtkomst än du själv har.",
-      LAST_ADMIN: "Minst en administratör måste finnas kvar.",
-      USER_DISABLED: "Det här kontot är inaktiverat.",
+      FEATURE_NOT_INSTALLED:
+        "Den här funktionen är inte installerad än. Installera den under Inställningar > AI-funktioner, eller be serveradministratören att installera den.",
+      FEATURE_NOT_LICENSED:
+        "Den här funktionen kräver en licens. Be serveradministratören att lägga till en licens och försök igen.",
+      ESCALATION_DENIED:
+        "Du kan inte ge mer åtkomst än du själv har. Be en administratör att göra den här ändringen åt dig.",
+      LAST_ADMIN:
+        "Minst en administratör måste finnas kvar. Gör först en annan användare till administratör och försök igen.",
+      USER_DISABLED:
+        "Det här kontot är inaktiverat. Be serveradministratören att aktivera kontot igen.",
       MFA_EXPIRED: "Din verifiering har gått ut. Börja om.",
-      ENGINE_UNAVAILABLE: "Den här bearbetningsmotorn är inte tillgänglig just nu.",
+      ENGINE_UNAVAILABLE:
+        "Den här bearbetningsmotorn är inte tillgänglig just nu. Försök igen om en stund, eller välj ett annat verktyg.",
       OCR_RUNTIME_UNAVAILABLE:
         "OCR-körtiden är inte tillgänglig. Installera eller uppdatera Accurate OCR-paketet under Inställningar > AI-funktioner och försök igen.",
       STORAGE_QUOTA_EXCEEDED:
         "Lagringsutrymmet är fullt. Ta bort några sparade filer eller be en administratör höja din kvot.",
       TARGET_SIZE_EXCEEDED:
         "Resultatet kan inte nå målstorleken. Välj en större målstorlek eller en lägre kvalitet.",
-      TOO_MANY_FRAMES: "Den här filen har för många bildrutor för att bearbetas.",
+      TOO_MANY_FRAMES:
+        "Den här filen har för många bildrutor för att bearbetas. Använd färre bildrutor eller en kortare animation och försök igen.",
       FEATURE_INSTALL_BUSY:
         "Installationen uppdaterar AI-miljön och kan inte stoppas just nu. Den blir klar snart.",
       MULTI_FRAME_UNSUPPORTED:
         "Det här verktyget redigerar en bild åt gången. Dela först upp sidorna eller bildrutorna i separata bilder.",
-      SVG_TOO_LARGE: "Den här SVG-filen är för stor eller komplex för att bearbetas.",
+      SVG_TOO_LARGE:
+        "Den här SVG-filen är för stor eller komplex för att bearbetas. Förenkla SVG-filen eller använd en mindre och försök igen.",
       SVG_ENCODING_UNSUPPORTED:
         "Den här SVG-filen måste vara kodad som UTF-8. Spara den som UTF-8 och försök igen.",
       CANCELED: "Åtgärden avbröts.",
-      PAGE_OUT_OF_RANGE: "Sidintervallet innehåller en sida som den här PDF-filen inte har.",
+      PAGE_OUT_OF_RANGE:
+        "Sidintervallet innehåller en sida som den här PDF-filen inte har. Kontrollera sidantalet och ange ett intervall inom det.",
       INVALID_PAGE_RANGE: "Sidintervallet är ogiltigt. Använd sidnummer som 1-3,5.",
       CANNOT_REMOVE_ALL_PAGES: "Du kan inte ta bort alla sidor. Behåll minst en.",
       NESTING_TOO_DEEP: "Den här filen är för djupt nästlad för att konverteras.",
@@ -6236,7 +6250,7 @@ export const sv: TranslationKeys = {
       TOO_MANY_PAGES:
         "Den här PDF-filen har för många sidor för att bearbetas på en gång. Välj färre sidor och försök igen.",
       METADATA_DAMAGED:
-        "Bildens befintliga metadata är skadade, så de kan inte redigeras på ett säkert sätt.",
+        "Bildens befintliga metadata är skadade, så de kan inte redigeras på ett säkert sätt. Ta bort metadata först och försök igen.",
       REMOTE_RESOURCES_DISABLED:
         "Filen laddar bilder eller stilar från internet, vilket den här servern inte tillåter. Bädda in dem i filen och försök igen.",
       TOO_MANY_PIXELS:
