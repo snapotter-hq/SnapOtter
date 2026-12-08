@@ -67,5 +67,5 @@ if (broken.length > 0) {
   console.error(
     `Landing build failed: ${broken.length} stat source answered without its figure, so the page would ship a stale constant.`,
   );
-  process.exit(1);
+  process.exitCode = 1;
 }

@@ -93,5 +93,5 @@ if (process.env.GITHUB_STEP_SUMMARY) {
 
 if (failed) {
   console.error("Stat fallbacks are stale or a source broke its contract. See the lines above.");
-  process.exit(1);
+  process.exitCode = 1;
 }
