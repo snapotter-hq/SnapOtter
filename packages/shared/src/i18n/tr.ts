@@ -6146,10 +6146,12 @@ export const tr: TranslationKeys = {
       ANALYSIS_EXPIRED: "Bu analizin süresi doldu. Baştan başlayın.",
       BACKGROUND_REMOVAL_EXPIRED: "Bu arka plan kaldırma işleminin süresi doldu. Baştan başlayın.",
       BROWSER_CRASHED: "Tarayıcı oluşturma sırasında çöktü. Yeniden deneyin.",
-      BROWSER_NOT_AVAILABLE: "Bu aracın ihtiyaç duyduğu tarayıcı şu anda kullanılamıyor.",
+      BROWSER_NOT_AVAILABLE:
+        "Bu aracın ihtiyaç duyduğu tarayıcı şu anda kullanılamıyor. Birazdan tekrar deneyin veya sunucu yöneticinizden tarayıcı kurulumunu kontrol etmesini isteyin.",
       DECODED_DATA_NOT_TEXT:
-        "Bu Base64 metin değil, ikili veri içeriyor; bu yüzden burada gösterilemiyor.",
-      DEPENDENCY_VALIDATION_FAILED: "Bu ayar, geçerli olmayan başka bir ayara bağlı.",
+        "Bu Base64 metin değil, ikili veri içeriyor; bu yüzden burada gösterilemiyor. Bir metin değerinin Base64'ünü yapıştırdığınızdan emin olun ve tekrar deneyin.",
+      DEPENDENCY_VALIDATION_FAILED:
+        "Bu ayar, geçerli olmayan başka bir ayara bağlı. Bağlı olduğu ayarı düzeltin ve tekrar deneyin.",
       ENCODED_TEXT_INVALID:
         "Bu geçerli bir Base64 değil. Fazladan karakter ya da kesik bir son olup olmadığını kontrol edin.",
       FEATURE_CPU_UNSUPPORTED:
@@ -6158,11 +6160,14 @@ export const tr: TranslationKeys = {
       FST_REQ_FILE_TOO_LARGE:
         "Bu dosya yüklenemeyecek kadar büyük. Daha küçük bir dosya deneyin veya sunucu yöneticinizden yükleme sınırını artırmasını isteyin.",
       IDLE_TIMEOUT: "Hareketsiz kaldığınız için oturumunuz kapatıldı. Yeniden giriş yapın.",
-      INPUT_MISSING: "Bu adımın ihtiyaç duyduğu bir dosya veya ayar eksik.",
-      INVALID_CIDR: "Bu IP adresi aralığı geçerli değil.",
+      INPUT_MISSING:
+        "Bu adımın ihtiyaç duyduğu bir dosya veya ayar eksik. Eksik dosyayı veya ayarı ekleyin ve tekrar deneyin.",
+      INVALID_CIDR:
+        "Bu IP adresi aralığı geçerli değil. Örneğin 10.0.0.0/8 gibi CIDR biçiminde girin.",
       INVALID_CODE: "Bu kod geçerli değil. Yeniden deneyin.",
       INVALID_PASSWORD: "Bu parola doğru değil.",
-      INVALID_STORED_NAME: "Bu kayıtlı dosya adı geçerli değil.",
+      INVALID_STORED_NAME:
+        "Bu kayıtlı dosya adı geçerli değil. Dosya listesini yenileyin ve tekrar deneyin.",
       LOGIN_THROTTLED: "Çok fazla giriş denemesi yapıldı. Birkaç dakika bekleyip yeniden deneyin.",
       MFA_ALREADY_ENABLED: "Bu hesapta iki adımlı giriş zaten açık.",
       MFA_ATTEMPTS_EXHAUSTED: "Çok fazla yanlış kod girildi. Girişe baştan başlayın.",
@@ -6170,7 +6175,8 @@ export const tr: TranslationKeys = {
       MFA_NOT_ENABLED: "Bu hesapta iki adımlı giriş açık değil.",
       MFA_POLICY_UNAVAILABLE: "İki adımlı giriş ilkesi denetlenemedi. Yeniden deneyin.",
       MUST_CHANGE_PASSWORD: "Devam etmeden önce parolanızı değiştirmeniz gerekiyor.",
-      NOT_ANIMATED: "Bu dosya animasyonlu bir GIF değil.",
+      NOT_ANIMATED:
+        "Bu dosya animasyonlu bir GIF değil. Animasyonlu bir GIF seçin ve tekrar deneyin.",
       NO_PENDING_ENROLLMENT: "Devam eden bir iki adımlı giriş kurulumu yok. Yeniden başlatın.",
       OIDC_DISCOVERY_FAILED: "Çoklu oturum açma sağlayıcısına ulaşılamadı.",
       OIDC_DISCOVERY_TIMEOUT: "Çoklu oturum açma sağlayıcısı zamanında yanıt vermedi.",
@@ -6186,36 +6192,47 @@ export const tr: TranslationKeys = {
       SELF_DEMOTE: "Kendi yönetici rolünüzü kaldıramazsınız.",
       SELF_LOCKOUT: "Bu değişiklik erişiminizi kilitler.",
       SETTING_DECRYPTION_FAILED: "Bu ayar okunamadı. Yeniden girin.",
-      STAGED_DISCARD_FAILED: "Hazırlanan dosya silinemedi.",
-      UNKNOWN_ROLE: "Böyle bir rol yok.",
-      UNKNOWN_SETTING: "Böyle bir ayar yok.",
-      UNKNOWN_TEAM: "Böyle bir ekip yok.",
+      STAGED_DISCARD_FAILED:
+        "Hazırlanan dosya silinemedi. Sayfayı yenileyin ve tekrar deneyin; sorun sürerse sunucu yöneticinizden günlükleri kontrol etmesini isteyin.",
+      UNKNOWN_ROLE: "Böyle bir rol yok. Listeden bir rol seçin.",
+      UNKNOWN_SETTING: "Böyle bir ayar yok. Sayfayı yenileyin ve tekrar deneyin.",
+      UNKNOWN_TEAM: "Böyle bir ekip yok. Listeden bir ekip seçin.",
       USERNAME_RACE_EXHAUSTED: "Bu kullanıcı adı alınmış. Başka bir ad seçin.",
-      USER_LIMIT_REACHED: "Bu örnek kullanıcı sınırına ulaştı.",
+      USER_LIMIT_REACHED:
+        "Bu örnek kullanıcı sınırına ulaştı. Sunucu yöneticinizden sınırı yükseltmesini isteyin.",
       WEBHOOK_DECRYPTION_FAILED: "Webhook gizli anahtarı okunamadı. Yeniden girin.",
-      FEATURE_NOT_INSTALLED: "Bu özellik henüz yüklenmedi.",
-      FEATURE_NOT_LICENSED: "Bu özellik için lisans gerekiyor.",
-      ESCALATION_DENIED: "Sahip olduğunuzdan fazla erişim veremezsiniz.",
-      LAST_ADMIN: "En az bir yönetici kalmalıdır.",
-      USER_DISABLED: "Bu hesap devre dışı.",
+      FEATURE_NOT_INSTALLED:
+        "Bu özellik henüz yüklenmedi. Ayarlar > Yapay Zekâ Özellikleri bölümünden yükleyin veya sunucu yöneticinizden yüklemesini isteyin.",
+      FEATURE_NOT_LICENSED:
+        "Bu özellik için lisans gerekiyor. Sunucu yöneticinizden lisans eklemesini isteyin ve tekrar deneyin.",
+      ESCALATION_DENIED:
+        "Sahip olduğunuzdan fazla erişim veremezsiniz. Bu değişikliği sizin için bir yöneticinin yapmasını isteyin.",
+      LAST_ADMIN:
+        "En az bir yönetici kalmalıdır. Önce başka bir kullanıcıyı yönetici yapın ve tekrar deneyin.",
+      USER_DISABLED:
+        "Bu hesap devre dışı. Sunucu yöneticinizden hesabı yeniden etkinleştirmesini isteyin.",
       MFA_EXPIRED: "Doğrulamanızın süresi doldu. Baştan başlayın.",
-      ENGINE_UNAVAILABLE: "Bu işleme motoru şu anda kullanılamıyor.",
+      ENGINE_UNAVAILABLE:
+        "Bu işleme motoru şu anda kullanılamıyor. Birazdan tekrar deneyin veya başka bir araç seçin.",
       OCR_RUNTIME_UNAVAILABLE:
         "OCR çalışma zamanı kullanılamıyor. Ayarlar > Yapay Zekâ Özellikleri bölümünden Accurate OCR paketini yükleyin veya güncelleyin, sonra tekrar deneyin.",
       STORAGE_QUOTA_EXCEEDED:
         "Depolama alanınız doldu. Kayıtlı dosyalardan bazılarını silin veya bir yöneticiden kotanızı artırmasını isteyin.",
       TARGET_SIZE_EXCEEDED:
         "Sonuç hedef boyuta ulaşamıyor. Daha büyük bir hedef veya daha düşük bir kalite seçin.",
-      TOO_MANY_FRAMES: "Bu dosyada işlenemeyecek kadar çok kare var.",
+      TOO_MANY_FRAMES:
+        "Bu dosyada işlenemeyecek kadar çok kare var. Daha az kare veya daha kısa bir animasyon kullanın ve tekrar deneyin.",
       FEATURE_INSTALL_BUSY:
         "Kurulum AI ortamını güncelliyor ve şu anda durdurulamaz. Kısa süre içinde tamamlanacak.",
       MULTI_FRAME_UNSUPPORTED:
         "Bu araç aynı anda tek bir görseli düzenler. Önce sayfaları veya kareleri ayrı görsellere bölün.",
-      SVG_TOO_LARGE: "Bu SVG işlenemeyecek kadar büyük veya karmaşık.",
+      SVG_TOO_LARGE:
+        "Bu SVG işlenemeyecek kadar büyük veya karmaşık. SVG'yi basitleştirin veya daha küçüğünü kullanın ve tekrar deneyin.",
       SVG_ENCODING_UNSUPPORTED:
         "Bu SVG UTF-8 olarak kodlanmış olmalı. UTF-8 olarak kaydedip tekrar deneyin.",
       CANCELED: "İşlem iptal edildi.",
-      PAGE_OUT_OF_RANGE: "Bu sayfa aralığı, bu PDF'de olmayan bir sayfa içeriyor.",
+      PAGE_OUT_OF_RANGE:
+        "Bu sayfa aralığı, bu PDF'de olmayan bir sayfa içeriyor. Sayfa sayısını kontrol edin ve bu sayının içinde bir aralık girin.",
       INVALID_PAGE_RANGE: "Bu sayfa aralığı geçersiz. 1-3,5 gibi sayfa numaraları kullanın.",
       CANNOT_REMOVE_ALL_PAGES: "Tüm sayfaları kaldıramazsınız. En az bir sayfa bırakın.",
       NESTING_TOO_DEEP: "Bu dosya dönüştürülemeyecek kadar derin iç içe geçmiş.",
@@ -6240,7 +6257,8 @@ export const tr: TranslationKeys = {
         "Bu dosya hedef boyuta kadar küçültülemiyor. Daha büyük bir hedef deneyin.",
       TOO_MANY_PAGES:
         "Bu PDF'de tek seferde işlenemeyecek kadar çok sayfa var. Daha az sayfa seçip tekrar deneyin.",
-      METADATA_DAMAGED: "Bu görüntünün mevcut meta verileri bozuk, bu yüzden güvenle düzenlenemez.",
+      METADATA_DAMAGED:
+        "Bu görüntünün mevcut meta verileri bozuk, bu yüzden güvenle düzenlenemez. Önce meta verileri kaldırın ve tekrar deneyin.",
       REMOTE_RESOURCES_DISABLED:
         "Bu dosya internetten görüntü veya stil yüklüyor ve bu sunucu buna izin vermiyor. Bunları dosyanın içine gömüp tekrar deneyin.",
       TOO_MANY_PIXELS:

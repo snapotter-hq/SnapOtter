@@ -6155,11 +6155,12 @@ export const pl: TranslationKeys = {
       ANALYSIS_EXPIRED: "Ta analiza wygasła. Zacznij od nowa.",
       BACKGROUND_REMOVAL_EXPIRED: "To usuwanie tła wygasło. Zacznij od nowa.",
       BROWSER_CRASHED: "Przeglądarka uległa awarii podczas renderowania. Spróbuj ponownie.",
-      BROWSER_NOT_AVAILABLE: "Przeglądarka potrzebna temu narzędziu jest teraz niedostępna.",
+      BROWSER_NOT_AVAILABLE:
+        "Przeglądarka potrzebna temu narzędziu jest teraz niedostępna. Spróbuj ponownie za chwilę lub poproś administratora serwera o sprawdzenie instalacji przeglądarki.",
       DECODED_DATA_NOT_TEXT:
-        "To Base64 zawiera dane binarne, a nie tekst, więc nie da się go tu wyświetlić.",
+        "To Base64 zawiera dane binarne, a nie tekst, więc nie da się go tu wyświetlić. Sprawdź, czy wklejono Base64 wartości tekstowej, i spróbuj ponownie.",
       DEPENDENCY_VALIDATION_FAILED:
-        "To ustawienie zależy od innego ustawienia, które jest nieprawidłowe.",
+        "To ustawienie zależy od innego ustawienia, które jest nieprawidłowe. Popraw ustawienie, od którego to zależy, i spróbuj ponownie.",
       ENCODED_TEXT_INVALID:
         "To nie jest poprawne Base64. Sprawdź, czy nie ma zbędnych znaków lub uciętej końcówki.",
       FEATURE_CPU_UNSUPPORTED:
@@ -6168,11 +6169,14 @@ export const pl: TranslationKeys = {
       FST_REQ_FILE_TOO_LARGE:
         "Ten plik jest zbyt duży, aby go przesłać. Spróbuj mniejszego pliku lub poproś administratora serwera o zwiększenie limitu przesyłania.",
       IDLE_TIMEOUT: "Wylogowano Cię z powodu braku aktywności. Zaloguj się ponownie.",
-      INPUT_MISSING: "Brakuje pliku lub ustawienia potrzebnego w tym kroku.",
-      INVALID_CIDR: "Ten zakres adresów IP jest nieprawidłowy.",
+      INPUT_MISSING:
+        "Brakuje pliku lub ustawienia potrzebnego w tym kroku. Dodaj brakujący plik lub ustawienie i spróbuj ponownie.",
+      INVALID_CIDR:
+        "Ten zakres adresów IP jest nieprawidłowy. Wpisz go w formacie CIDR, na przykład 10.0.0.0/8.",
       INVALID_CODE: "Ten kod jest nieprawidłowy. Spróbuj ponownie.",
       INVALID_PASSWORD: "To hasło jest nieprawidłowe.",
-      INVALID_STORED_NAME: "Ta zapisana nazwa pliku jest nieprawidłowa.",
+      INVALID_STORED_NAME:
+        "Ta zapisana nazwa pliku jest nieprawidłowa. Odśwież listę plików i spróbuj ponownie.",
       LOGIN_THROTTLED: "Zbyt wiele prób logowania. Poczekaj kilka minut i spróbuj ponownie.",
       MFA_ALREADY_ENABLED: "Logowanie dwuskładnikowe jest już włączone dla tego konta.",
       MFA_ATTEMPTS_EXHAUSTED: "Zbyt wiele błędnych kodów. Zacznij logowanie od nowa.",
@@ -6181,7 +6185,8 @@ export const pl: TranslationKeys = {
       MFA_POLICY_UNAVAILABLE:
         "Nie udało się sprawdzić zasad uwierzytelniania dwuskładnikowego. Spróbuj ponownie.",
       MUST_CHANGE_PASSWORD: "Musisz zmienić hasło, aby kontynuować.",
-      NOT_ANIMATED: "Ten plik nie jest animowanym GIF-em.",
+      NOT_ANIMATED:
+        "Ten plik nie jest animowanym GIF-em. Wybierz animowany GIF i spróbuj ponownie.",
       NO_PENDING_ENROLLMENT:
         "Konfiguracja logowania dwuskładnikowego nie jest w toku. Zacznij ją od nowa.",
       OIDC_DISCOVERY_FAILED: "Nie udało się połączyć z dostawcą logowania jednokrotnego.",
@@ -6199,36 +6204,47 @@ export const pl: TranslationKeys = {
       SELF_DEMOTE: "Nie możesz odebrać sobie roli administratora.",
       SELF_LOCKOUT: "Ta zmiana zablokowałaby Ci dostęp.",
       SETTING_DECRYPTION_FAILED: "Nie udało się odczytać tego ustawienia. Wprowadź je ponownie.",
-      STAGED_DISCARD_FAILED: "Nie udało się odrzucić przygotowanego pliku.",
-      UNKNOWN_ROLE: "Ta rola nie istnieje.",
-      UNKNOWN_SETTING: "To ustawienie nie istnieje.",
-      UNKNOWN_TEAM: "Ten zespół nie istnieje.",
+      STAGED_DISCARD_FAILED:
+        "Nie udało się odrzucić przygotowanego pliku. Odśwież stronę i spróbuj ponownie; jeśli problem nadal występuje, poproś administratora serwera o sprawdzenie dzienników.",
+      UNKNOWN_ROLE: "Ta rola nie istnieje. Wybierz rolę z listy.",
+      UNKNOWN_SETTING: "To ustawienie nie istnieje. Odśwież stronę i spróbuj ponownie.",
+      UNKNOWN_TEAM: "Ten zespół nie istnieje. Wybierz zespół z listy.",
       USERNAME_RACE_EXHAUSTED: "Ta nazwa użytkownika jest zajęta. Wybierz inną.",
-      USER_LIMIT_REACHED: "Ta instancja osiągnęła limit użytkowników.",
+      USER_LIMIT_REACHED:
+        "Ta instancja osiągnęła limit użytkowników. Poproś administratora serwera o podniesienie limitu.",
       WEBHOOK_DECRYPTION_FAILED: "Nie udało się odczytać sekretu webhooka. Wprowadź go ponownie.",
-      FEATURE_NOT_INSTALLED: "Ta funkcja nie jest jeszcze zainstalowana.",
-      FEATURE_NOT_LICENSED: "Ta funkcja wymaga licencji.",
-      ESCALATION_DENIED: "Nie możesz przyznać większego dostępu, niż sam masz.",
-      LAST_ADMIN: "Musi pozostać co najmniej jeden administrator.",
-      USER_DISABLED: "To konto jest wyłączone.",
+      FEATURE_NOT_INSTALLED:
+        "Ta funkcja nie jest jeszcze zainstalowana. Zainstaluj ją w Ustawienia > Funkcje AI lub poproś administratora serwera o instalację.",
+      FEATURE_NOT_LICENSED:
+        "Ta funkcja wymaga licencji. Poproś administratora serwera o dodanie licencji i spróbuj ponownie.",
+      ESCALATION_DENIED:
+        "Nie możesz przyznać większego dostępu, niż sam masz. Poproś administratora o wykonanie tej zmiany za Ciebie.",
+      LAST_ADMIN:
+        "Musi pozostać co najmniej jeden administrator. Najpierw nadaj innemu użytkownikowi uprawnienia administratora, a potem spróbuj ponownie.",
+      USER_DISABLED:
+        "To konto jest wyłączone. Poproś administratora serwera o ponowne włączenie konta.",
       MFA_EXPIRED: "Weryfikacja wygasła. Zacznij od nowa.",
-      ENGINE_UNAVAILABLE: "Ten silnik przetwarzania jest teraz niedostępny.",
+      ENGINE_UNAVAILABLE:
+        "Ten silnik przetwarzania jest teraz niedostępny. Spróbuj ponownie za chwilę lub wybierz inne narzędzie.",
       OCR_RUNTIME_UNAVAILABLE:
         "Środowisko OCR jest niedostępne. Zainstaluj lub zaktualizuj pakiet Accurate OCR w Ustawienia > Funkcje AI, a następnie spróbuj ponownie.",
       STORAGE_QUOTA_EXCEEDED:
         "Skończyło się miejsce na dane. Usuń kilka zapisanych plików lub poproś administratora o zwiększenie limitu.",
       TARGET_SIZE_EXCEEDED:
         "Wynik nie może osiągnąć docelowego rozmiaru. Wybierz większy rozmiar docelowy lub niższą jakość.",
-      TOO_MANY_FRAMES: "Ten plik ma zbyt wiele klatek, aby go przetworzyć.",
+      TOO_MANY_FRAMES:
+        "Ten plik ma zbyt wiele klatek, aby go przetworzyć. Użyj mniejszej liczby klatek lub krótszej animacji i spróbuj ponownie.",
       FEATURE_INSTALL_BUSY:
         "Instalacja aktualizuje środowisko AI i nie można jej teraz zatrzymać. Wkrótce się zakończy.",
       MULTI_FRAME_UNSUPPORTED:
         "To narzędzie edytuje jeden obraz naraz. Najpierw podziel strony lub klatki na osobne obrazy.",
-      SVG_TOO_LARGE: "Ten plik SVG jest zbyt duży lub złożony, aby go przetworzyć.",
+      SVG_TOO_LARGE:
+        "Ten plik SVG jest zbyt duży lub złożony, aby go przetworzyć. Uprość SVG lub użyj mniejszego i spróbuj ponownie.",
       SVG_ENCODING_UNSUPPORTED:
         "Ten plik SVG musi być zakodowany w UTF-8. Zapisz go jako UTF-8 i spróbuj ponownie.",
       CANCELED: "Operację anulowano.",
-      PAGE_OUT_OF_RANGE: "Ten zakres zawiera stronę, której nie ma w tym pliku PDF.",
+      PAGE_OUT_OF_RANGE:
+        "Ten zakres zawiera stronę, której nie ma w tym pliku PDF. Sprawdź liczbę stron i wpisz zakres w jej granicach.",
       INVALID_PAGE_RANGE: "Ten zakres stron jest nieprawidłowy. Użyj numerów stron, np. 1-3,5.",
       CANNOT_REMOVE_ALL_PAGES: "Nie możesz usunąć wszystkich stron. Zostaw co najmniej jedną.",
       NESTING_TOO_DEEP: "Ten plik jest zbyt głęboko zagnieżdżony, aby go przekonwertować.",
@@ -6258,7 +6274,7 @@ export const pl: TranslationKeys = {
       TOO_MANY_PAGES:
         "Ten plik PDF ma zbyt wiele stron, aby przetworzyć je naraz. Wybierz mniej stron i spróbuj ponownie.",
       METADATA_DAMAGED:
-        "Istniejące metadane tego obrazu są uszkodzone, więc nie można ich bezpiecznie edytować.",
+        "Istniejące metadane tego obrazu są uszkodzone, więc nie można ich bezpiecznie edytować. Najpierw usuń metadane, a potem spróbuj ponownie.",
       REMOTE_RESOURCES_DISABLED:
         "Ten plik wczytuje obrazy lub style z internetu, na co ten serwer nie pozwala. Osadź je w pliku i spróbuj ponownie.",
       TOO_MANY_PIXELS:

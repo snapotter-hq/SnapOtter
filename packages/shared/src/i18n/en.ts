@@ -6054,10 +6054,12 @@ export const en = {
       ANALYSIS_EXPIRED: "This analysis has expired. Start again.",
       BACKGROUND_REMOVAL_EXPIRED: "This background removal has expired. Start again.",
       BROWSER_CRASHED: "The browser crashed while rendering. Try again.",
-      BROWSER_NOT_AVAILABLE: "The browser this tool needs isn't available right now.",
+      BROWSER_NOT_AVAILABLE:
+        "The browser this tool needs isn't available right now. Try again in a moment, or ask your server admin to check the browser install.",
       DECODED_DATA_NOT_TEXT:
-        "This Base64 decodes to binary data, not text, so it can't be shown here.",
-      DEPENDENCY_VALIDATION_FAILED: "This setting depends on another setting that isn't valid.",
+        "This Base64 decodes to binary data, not text, so it can't be shown here. Check that you pasted Base64 for a text value and try again.",
+      DEPENDENCY_VALIDATION_FAILED:
+        "This setting depends on another setting that isn't valid. Fix the setting it depends on and try again.",
       ENCODED_TEXT_INVALID: "That isn't valid Base64. Check for stray characters or a cut-off end.",
       FEATURE_CPU_UNSUPPORTED:
         "This feature needs a CPU with AVX support, and this server's CPU doesn't have it. Use a server with a newer CPU, or pick a different tool.",
@@ -6065,11 +6067,13 @@ export const en = {
       FST_REQ_FILE_TOO_LARGE:
         "This file is too large to upload. Try a smaller file, or ask your server admin to raise the upload limit.",
       IDLE_TIMEOUT: "You were signed out after being idle. Sign in again.",
-      INPUT_MISSING: "A file or setting this step needs is missing.",
-      INVALID_CIDR: "That IP address range isn't valid.",
+      INPUT_MISSING:
+        "A file or setting this step needs is missing. Add the missing file or setting and try again.",
+      INVALID_CIDR: "That IP address range isn't valid. Enter it in CIDR form, like 10.0.0.0/8.",
       INVALID_CODE: "That code isn't valid. Try again.",
       INVALID_PASSWORD: "That password isn't correct.",
-      INVALID_STORED_NAME: "That stored file name isn't valid.",
+      INVALID_STORED_NAME:
+        "That stored file name isn't valid. Refresh the file list and try again.",
       LOGIN_THROTTLED: "Too many sign-in attempts. Wait a few minutes and try again.",
       MFA_ALREADY_ENABLED: "Two-factor sign-in is already on for this account.",
       MFA_ATTEMPTS_EXHAUSTED: "Too many wrong codes. Start the sign-in again.",
@@ -6079,7 +6083,7 @@ export const en = {
       MFA_NOT_ENABLED: "Two-factor sign-in isn't on for this account.",
       MFA_POLICY_UNAVAILABLE: "The two-factor policy couldn't be checked. Try again.",
       MUST_CHANGE_PASSWORD: "You must change your password before continuing.",
-      NOT_ANIMATED: "This file isn't an animated GIF.",
+      NOT_ANIMATED: "This file isn't an animated GIF. Choose an animated GIF and try again.",
       NO_PENDING_ENROLLMENT: "No two-factor setup is in progress. Start it again.",
       OIDC_DISCOVERY_FAILED: "The single sign-on provider couldn't be reached.",
       OIDC_DISCOVERY_TIMEOUT: "The single sign-on provider didn't respond in time.",
@@ -6094,36 +6098,46 @@ export const en = {
       SELF_DEMOTE: "You can't remove your own administrator role.",
       SELF_LOCKOUT: "This change would lock you out.",
       SETTING_DECRYPTION_FAILED: "This setting couldn't be read. Enter it again.",
-      STAGED_DISCARD_FAILED: "The staged file couldn't be discarded.",
-      UNKNOWN_ROLE: "That role doesn't exist.",
-      UNKNOWN_SETTING: "That setting doesn't exist.",
-      UNKNOWN_TEAM: "That team doesn't exist.",
+      STAGED_DISCARD_FAILED:
+        "The staged file couldn't be discarded. Refresh the page and try again, and ask your server admin to check the logs if it keeps happening.",
+      UNKNOWN_ROLE: "That role doesn't exist. Pick a role from the list.",
+      UNKNOWN_SETTING: "That setting doesn't exist. Refresh the page and try again.",
+      UNKNOWN_TEAM: "That team doesn't exist. Pick a team from the list.",
       USERNAME_RACE_EXHAUSTED: "That username is taken. Choose another.",
-      USER_LIMIT_REACHED: "This instance has reached its user limit.",
+      USER_LIMIT_REACHED:
+        "This instance has reached its user limit. Ask your server admin to raise the limit.",
       WEBHOOK_DECRYPTION_FAILED: "The webhook secret couldn't be read. Enter it again.",
-      FEATURE_NOT_INSTALLED: "This feature isn't installed yet.",
-      FEATURE_NOT_LICENSED: "This feature needs a license.",
-      ESCALATION_DENIED: "You can't grant more access than you have.",
-      LAST_ADMIN: "At least one administrator must remain.",
-      USER_DISABLED: "This account is disabled.",
+      FEATURE_NOT_INSTALLED:
+        "This feature isn't installed yet. Install it from Settings > AI Features, or ask your server admin to install it.",
+      FEATURE_NOT_LICENSED:
+        "This feature needs a license. Ask your server admin to add a license, then try again.",
+      ESCALATION_DENIED:
+        "You can't grant more access than you have. Ask an admin to make this change for you.",
+      LAST_ADMIN:
+        "At least one administrator must remain. Make another user an admin first, then try again.",
+      USER_DISABLED: "This account is disabled. Ask your server admin to re-enable the account.",
       MFA_EXPIRED: "Your verification expired. Start again.",
-      ENGINE_UNAVAILABLE: "This processing engine isn't available right now.",
+      ENGINE_UNAVAILABLE:
+        "This processing engine isn't available right now. Try again in a moment, or choose a different tool.",
       OCR_RUNTIME_UNAVAILABLE:
         "The OCR runtime isn't available. Install or update the Accurate OCR pack in Settings > AI Features, then try again.",
       STORAGE_QUOTA_EXCEEDED:
         "You're out of storage space. Delete some saved files, or ask an admin to raise your quota.",
       TARGET_SIZE_EXCEEDED:
         "The result can't reach the target size. Choose a larger target or a lower quality setting.",
-      TOO_MANY_FRAMES: "This file has too many frames to process.",
+      TOO_MANY_FRAMES:
+        "This file has too many frames to process. Use fewer frames or a shorter animation and try again.",
       FEATURE_INSTALL_BUSY:
         "The install is updating the AI environment and can't be stopped right now. It will finish shortly.",
       MULTI_FRAME_UNSUPPORTED:
         "This tool edits one image at a time. Split the pages or frames into separate images first.",
-      SVG_TOO_LARGE: "This SVG is too large or complex to process.",
+      SVG_TOO_LARGE:
+        "This SVG is too large or complex to process. Simplify the SVG or use a smaller one, then try again.",
       SVG_ENCODING_UNSUPPORTED:
         "This SVG must be encoded as UTF-8. Save it as UTF-8 and try again.",
       CANCELED: "The operation was canceled.",
-      PAGE_OUT_OF_RANGE: "That page range includes a page this PDF doesn't have.",
+      PAGE_OUT_OF_RANGE:
+        "That page range includes a page this PDF doesn't have. Check the page count and enter a range within it.",
       INVALID_PAGE_RANGE: "That page range isn't valid. Use page numbers like 1-3,5.",
       CANNOT_REMOVE_ALL_PAGES: "You can't remove every page. Keep at least one.",
       NESTING_TOO_DEEP: "This file is nested too deeply to convert.",
@@ -6148,7 +6162,8 @@ export const en = {
         "This file can't be made small enough for the target size. Try a larger target.",
       TOO_MANY_PAGES:
         "This PDF has too many pages to process at once. Choose fewer pages and try again.",
-      METADATA_DAMAGED: "This image's existing metadata is damaged, so it can't be edited safely.",
+      METADATA_DAMAGED:
+        "This image's existing metadata is damaged, so it can't be edited safely. Remove the metadata first, then try again.",
       REMOTE_RESOURCES_DISABLED:
         "This file loads images or styles from the internet, which this server doesn't allow. Embed them in the file and try again.",
       TOO_MANY_PIXELS:

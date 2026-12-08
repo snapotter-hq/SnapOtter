@@ -5,12 +5,17 @@
  * message in `errors.codes`, plus the plain `errors.*` entries #5441 names,
  * must either carry a second sentence or contain a recognised next-step verb.
  *
- * The codes in LEGACY_NO_NEXT_STEP predate this guard and are single-sentence
- * state reports whose next step lives in the surrounding UI (an invalid form
- * field, a disabled account, a terminal cancellation). #5441 scoped itself to
- * nine strings, so the rest are recorded here as debt tracked in #5681. Delete
- * an entry once its code gains a next step; never add one instead of writing
- * copy.
+ * NO_NEXT_STEP_EXEMPTIONS holds the two codes that deliberately carry no next
+ * step. Both are single-sentence state reports that need no action line:
+ *
+ * - CANCELED: the operation was stopped on purpose. There is no action for the
+ *   reader to take, so adding one would invent work.
+ * - INVALID_PASSWORD: shown in the change-password form under the current
+ *   password field and in Unlock PDF under the PDF password field, so the next
+ *   step is the adjacent input. A sentence here would repeat it.
+ *
+ * Never add an entry instead of writing copy; add one only with a reason of
+ * that shape. Delete an entry once its code gains a next step.
  */
 
 import { en } from "@snapotter/shared";
@@ -88,36 +93,10 @@ function hasNextStepSentence(message: string): boolean {
 }
 
 /**
- * Pre-existing codes that report a state without a user-side action. This is a
- * debt register, not an escape hatch: each entry should be removed as the copy
- * is brought up to the #5441 bar.
+ * Codes that report a state without a user-side action. A deliberate
+ * exemption list, not an escape hatch: see the header for why each is here.
  */
-const LEGACY_NO_NEXT_STEP = new Set([
-  "BROWSER_NOT_AVAILABLE",
-  "CANCELED",
-  "DECODED_DATA_NOT_TEXT",
-  "DEPENDENCY_VALIDATION_FAILED",
-  "ENGINE_UNAVAILABLE",
-  "ESCALATION_DENIED",
-  "FEATURE_NOT_INSTALLED",
-  "FEATURE_NOT_LICENSED",
-  "INPUT_MISSING",
-  "INVALID_CIDR",
-  "INVALID_PASSWORD",
-  "INVALID_STORED_NAME",
-  "LAST_ADMIN",
-  "METADATA_DAMAGED",
-  "NOT_ANIMATED",
-  "PAGE_OUT_OF_RANGE",
-  "STAGED_DISCARD_FAILED",
-  "SVG_TOO_LARGE",
-  "TOO_MANY_FRAMES",
-  "UNKNOWN_ROLE",
-  "UNKNOWN_SETTING",
-  "UNKNOWN_TEAM",
-  "USER_DISABLED",
-  "USER_LIMIT_REACHED",
-]);
+const NO_NEXT_STEP_EXEMPTIONS = new Set(["CANCELED", "INVALID_PASSWORD"]);
 
 /** The plain `errors.*` entries #5441 requires to carry a next step. */
 const PLAIN_ERROR_KEYS = ["deleteFailed", "generic", "networkFailed", "resetFailed"] as const;
@@ -145,28 +124,28 @@ describe("error messages give a next step", () => {
     expect(hasNextStepSentence(message), `${code}: ${JSON.stringify(message)}`).toBe(true);
   });
 
-  it("walks every code in errors.codes, allowing only documented legacy entries", () => {
+  it("walks every code in errors.codes, allowing only documented exemptions", () => {
     const offenders = Object.entries(codes)
-      .filter(([code, message]) => !LEGACY_NO_NEXT_STEP.has(code) && !hasNextStep(message))
+      .filter(([code, message]) => !NO_NEXT_STEP_EXEMPTIONS.has(code) && !hasNextStep(message))
       .map(([code, message]) => `${code}: ${JSON.stringify(message)}`);
     expect(
       offenders,
-      "give these codes a next step, or document them in LEGACY_NO_NEXT_STEP",
+      "give these codes a next step, or document them in NO_NEXT_STEP_EXEMPTIONS",
     ).toEqual([]);
   });
 
-  it("keeps the legacy list honest", () => {
-    const stale = [...LEGACY_NO_NEXT_STEP].filter((code) => !(code in codes));
-    expect(stale, "LEGACY_NO_NEXT_STEP names codes that no longer exist").toEqual([]);
+  it("keeps the exemption list honest", () => {
+    const stale = [...NO_NEXT_STEP_EXEMPTIONS].filter((code) => !(code in codes));
+    expect(stale, "NO_NEXT_STEP_EXEMPTIONS names codes that no longer exist").toEqual([]);
 
-    const alreadyFixed = [...LEGACY_NO_NEXT_STEP].filter((code) => hasNextStep(codes[code]));
+    const alreadyFixed = [...NO_NEXT_STEP_EXEMPTIONS].filter((code) => hasNextStep(codes[code]));
     expect(
       alreadyFixed,
-      "these codes now give a next step, so remove them from the legacy list",
+      "these codes now give a next step, so remove them from the exemption list",
     ).toEqual([]);
 
     const scoped = [...ACTIONABLE_CODES, ...PLAIN_ERROR_KEYS].filter((code) =>
-      LEGACY_NO_NEXT_STEP.has(code),
+      NO_NEXT_STEP_EXEMPTIONS.has(code),
     );
     expect(scoped, "#5441's keys must not be exempted").toEqual([]);
   });

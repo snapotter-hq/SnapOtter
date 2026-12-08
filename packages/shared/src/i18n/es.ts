@@ -6151,10 +6151,11 @@ export const es: TranslationKeys = {
       BACKGROUND_REMOVAL_EXPIRED: "Esta eliminación de fondo ha caducado. Empieza de nuevo.",
       BROWSER_CRASHED: "El navegador se bloqueó durante el renderizado. Inténtalo de nuevo.",
       BROWSER_NOT_AVAILABLE:
-        "El navegador que necesita esta herramienta no está disponible en este momento.",
+        "El navegador que necesita esta herramienta no está disponible en este momento. Vuelve a intentarlo en un momento o pide al administrador de tu servidor que revise la instalación del navegador.",
       DECODED_DATA_NOT_TEXT:
-        "Este Base64 contiene datos binarios, no texto, así que no se puede mostrar aquí.",
-      DEPENDENCY_VALIDATION_FAILED: "Este ajuste depende de otro ajuste que no es válido.",
+        "Este Base64 contiene datos binarios, no texto, así que no se puede mostrar aquí. Comprueba que has pegado Base64 de un valor de texto y vuelve a intentarlo.",
+      DEPENDENCY_VALIDATION_FAILED:
+        "Este ajuste depende de otro ajuste que no es válido. Corrige el ajuste del que depende y vuelve a intentarlo.",
       ENCODED_TEXT_INVALID:
         "Eso no es Base64 válido. Revisa si hay caracteres sueltos o si el final está cortado.",
       FEATURE_CPU_UNSUPPORTED:
@@ -6163,11 +6164,14 @@ export const es: TranslationKeys = {
       FST_REQ_FILE_TOO_LARGE:
         "Este archivo es demasiado grande para subirlo. Prueba con un archivo más pequeño o pide a tu administrador del servidor que aumente el límite de subida.",
       IDLE_TIMEOUT: "Se cerró tu sesión por inactividad. Vuelve a iniciar sesión.",
-      INPUT_MISSING: "Falta un archivo o un ajuste que necesita este paso.",
-      INVALID_CIDR: "Ese rango de direcciones IP no es válido.",
+      INPUT_MISSING:
+        "Falta un archivo o un ajuste que necesita este paso. Añade el archivo o ajuste que falta y vuelve a intentarlo.",
+      INVALID_CIDR:
+        "Ese rango de direcciones IP no es válido. Escríbela en formato CIDR, por ejemplo 10.0.0.0/8.",
       INVALID_CODE: "Ese código no es válido. Inténtalo de nuevo.",
       INVALID_PASSWORD: "Esa contraseña no es correcta.",
-      INVALID_STORED_NAME: "Ese nombre de archivo almacenado no es válido.",
+      INVALID_STORED_NAME:
+        "Ese nombre de archivo almacenado no es válido. Actualiza la lista de archivos y vuelve a intentarlo.",
       LOGIN_THROTTLED:
         "Demasiados intentos de inicio de sesión. Espera unos minutos e inténtalo de nuevo.",
       MFA_ALREADY_ENABLED: "El inicio de sesión en dos pasos ya está activado en esta cuenta.",
@@ -6177,7 +6181,8 @@ export const es: TranslationKeys = {
       MFA_NOT_ENABLED: "El inicio de sesión en dos pasos no está activado en esta cuenta.",
       MFA_POLICY_UNAVAILABLE: "No se pudo comprobar la política de dos pasos. Inténtalo de nuevo.",
       MUST_CHANGE_PASSWORD: "Debes cambiar tu contraseña antes de continuar.",
-      NOT_ANIMATED: "Este archivo no es un GIF animado.",
+      NOT_ANIMATED:
+        "Este archivo no es un GIF animado. Elige un GIF animado y vuelve a intentarlo.",
       NO_PENDING_ENROLLMENT:
         "No hay ninguna configuración de dos pasos en curso. Empieza de nuevo.",
       OIDC_DISCOVERY_FAILED: "No se pudo contactar con el proveedor de inicio de sesión único.",
@@ -6197,36 +6202,47 @@ export const es: TranslationKeys = {
       SELF_DEMOTE: "No puedes quitarte a ti mismo el rol de administrador.",
       SELF_LOCKOUT: "Este cambio te bloquearía el acceso.",
       SETTING_DECRYPTION_FAILED: "No se pudo leer este ajuste. Introdúcelo de nuevo.",
-      STAGED_DISCARD_FAILED: "No se pudo descartar el archivo preparado.",
-      UNKNOWN_ROLE: "Ese rol no existe.",
-      UNKNOWN_SETTING: "Ese ajuste no existe.",
-      UNKNOWN_TEAM: "Ese equipo no existe.",
+      STAGED_DISCARD_FAILED:
+        "No se pudo descartar el archivo preparado. Actualiza la página y vuelve a intentarlo; si sigue fallando, pide al administrador de tu servidor que revise los registros.",
+      UNKNOWN_ROLE: "Ese rol no existe. Elige un rol de la lista.",
+      UNKNOWN_SETTING: "Ese ajuste no existe. Actualiza la página y vuelve a intentarlo.",
+      UNKNOWN_TEAM: "Ese equipo no existe. Elige un equipo de la lista.",
       USERNAME_RACE_EXHAUSTED: "Ese nombre de usuario ya está en uso. Elige otro.",
-      USER_LIMIT_REACHED: "Esta instancia ha alcanzado su límite de usuarios.",
+      USER_LIMIT_REACHED:
+        "Esta instancia ha alcanzado su límite de usuarios. Pide al administrador de tu servidor que suba el límite.",
       WEBHOOK_DECRYPTION_FAILED: "No se pudo leer el secreto del webhook. Introdúcelo de nuevo.",
-      FEATURE_NOT_INSTALLED: "Esta función aún no está instalada.",
-      FEATURE_NOT_LICENSED: "Esta función requiere una licencia.",
-      ESCALATION_DENIED: "No puedes conceder más acceso del que tienes.",
-      LAST_ADMIN: "Debe quedar al menos un administrador.",
-      USER_DISABLED: "Esta cuenta está desactivada.",
+      FEATURE_NOT_INSTALLED:
+        "Esta función aún no está instalada. Instálala en Ajustes > Funciones de IA o pide al administrador de tu servidor que la instale.",
+      FEATURE_NOT_LICENSED:
+        "Esta función requiere una licencia. Pide al administrador de tu servidor que añada una licencia y vuelve a intentarlo.",
+      ESCALATION_DENIED:
+        "No puedes conceder más acceso del que tienes. Pide a un administrador que haga este cambio por ti.",
+      LAST_ADMIN:
+        "Debe quedar al menos un administrador. Haz primero administrador a otro usuario y vuelve a intentarlo.",
+      USER_DISABLED:
+        "Esta cuenta está desactivada. Pide al administrador de tu servidor que reactive la cuenta.",
       MFA_EXPIRED: "Tu verificación ha caducado. Empieza de nuevo.",
-      ENGINE_UNAVAILABLE: "Este motor de procesamiento no está disponible en este momento.",
+      ENGINE_UNAVAILABLE:
+        "Este motor de procesamiento no está disponible en este momento. Vuelve a intentarlo en un momento o elige otra herramienta.",
       OCR_RUNTIME_UNAVAILABLE:
         "El entorno de ejecución de OCR no está disponible. Instala o actualiza el paquete OCR Accurate en Ajustes > Funciones de IA y vuelve a intentarlo.",
       STORAGE_QUOTA_EXCEEDED:
         "Te has quedado sin espacio de almacenamiento. Elimina algunos archivos guardados o pide a un administrador que aumente tu cuota.",
       TARGET_SIZE_EXCEEDED:
         "El resultado no puede alcanzar el tamaño objetivo. Elige un objetivo mayor o una calidad más baja.",
-      TOO_MANY_FRAMES: "Este archivo tiene demasiados fotogramas para procesarlo.",
+      TOO_MANY_FRAMES:
+        "Este archivo tiene demasiados fotogramas para procesarlo. Usa menos fotogramas o una animación más corta y vuelve a intentarlo.",
       FEATURE_INSTALL_BUSY:
         "La instalación está actualizando el entorno de AI y no se puede detener ahora. Terminará en breve.",
       MULTI_FRAME_UNSUPPORTED:
         "Esta herramienta edita una imagen cada vez. Divide primero las páginas o fotogramas en imágenes separadas.",
-      SVG_TOO_LARGE: "Este SVG es demasiado grande o complejo para procesarlo.",
+      SVG_TOO_LARGE:
+        "Este SVG es demasiado grande o complejo para procesarlo. Simplifica el SVG o usa uno más pequeño y vuelve a intentarlo.",
       SVG_ENCODING_UNSUPPORTED:
         "Este SVG debe estar codificado en UTF-8. Guárdalo como UTF-8 e inténtalo de nuevo.",
       CANCELED: "Se canceló la operación.",
-      PAGE_OUT_OF_RANGE: "Ese rango incluye una página que este PDF no tiene.",
+      PAGE_OUT_OF_RANGE:
+        "Ese rango incluye una página que este PDF no tiene. Comprueba el número de páginas e introduce un rango dentro de él.",
       INVALID_PAGE_RANGE: "Ese rango de páginas no es válido. Usa números de página como 1-3,5.",
       CANNOT_REMOVE_ALL_PAGES: "No puedes quitar todas las páginas. Deja al menos una.",
       NESTING_TOO_DEEP: "Este archivo tiene demasiados niveles de anidación para convertirlo.",
@@ -6257,7 +6273,7 @@ export const es: TranslationKeys = {
       TOO_MANY_PAGES:
         "Este PDF tiene demasiadas páginas para procesarlas a la vez. Elige menos páginas y vuelve a intentarlo.",
       METADATA_DAMAGED:
-        "Los metadatos actuales de esta imagen están dañados, así que no se pueden editar de forma segura.",
+        "Los metadatos actuales de esta imagen están dañados, así que no se pueden editar de forma segura. Quita primero los metadatos y vuelve a intentarlo.",
       REMOTE_RESOURCES_DISABLED:
         "Este archivo carga imágenes o estilos de internet, algo que este servidor no permite. Incrústalos en el archivo y vuelve a intentarlo.",
       TOO_MANY_PIXELS:

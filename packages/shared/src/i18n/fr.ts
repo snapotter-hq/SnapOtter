@@ -6177,11 +6177,11 @@ export const fr: TranslationKeys = {
       BACKGROUND_REMOVAL_EXPIRED: "Cette suppression d'arrière-plan a expiré. Recommencez.",
       BROWSER_CRASHED: "Le navigateur a planté pendant le rendu. Réessayez.",
       BROWSER_NOT_AVAILABLE:
-        "Le navigateur dont cet outil a besoin n'est pas disponible pour le moment.",
+        "Le navigateur dont cet outil a besoin n'est pas disponible pour le moment. Réessayez dans un instant, ou demandez à l'administrateur de votre serveur de vérifier l'installation du navigateur.",
       DECODED_DATA_NOT_TEXT:
-        "Ce Base64 contient des données binaires, pas du texte : impossible de l'afficher ici.",
+        "Ce Base64 contient des données binaires, pas du texte : impossible de l'afficher ici. Vérifiez que vous avez collé du Base64 pour une valeur texte, puis réessayez.",
       DEPENDENCY_VALIDATION_FAILED:
-        "Ce paramètre dépend d'un autre paramètre qui n'est pas valide.",
+        "Ce paramètre dépend d'un autre paramètre qui n'est pas valide. Corrigez le paramètre dont il dépend, puis réessayez.",
       ENCODED_TEXT_INVALID:
         "Ce n'est pas du Base64 valide. Vérifiez qu'il n'y a pas de caractères parasites ni de fin tronquée.",
       FEATURE_CPU_UNSUPPORTED:
@@ -6191,11 +6191,14 @@ export const fr: TranslationKeys = {
       FST_REQ_FILE_TOO_LARGE:
         "Ce fichier est trop volumineux pour être téléversé. Essayez un fichier plus petit ou demandez à votre administrateur du serveur d'augmenter la limite de téléversement.",
       IDLE_TIMEOUT: "Vous avez été déconnecté après une période d'inactivité. Reconnectez-vous.",
-      INPUT_MISSING: "Un fichier ou un paramètre nécessaire à cette étape est manquant.",
-      INVALID_CIDR: "Cette plage d'adresses IP n'est pas valide.",
+      INPUT_MISSING:
+        "Un fichier ou un paramètre nécessaire à cette étape est manquant. Ajoutez le fichier ou le paramètre manquant, puis réessayez.",
+      INVALID_CIDR:
+        "Cette plage d'adresses IP n'est pas valide. Saisissez-la au format CIDR, par exemple 10.0.0.0/8.",
       INVALID_CODE: "Ce code n'est pas valide. Réessayez.",
       INVALID_PASSWORD: "Ce mot de passe est incorrect.",
-      INVALID_STORED_NAME: "Ce nom de fichier stocké n'est pas valide.",
+      INVALID_STORED_NAME:
+        "Ce nom de fichier stocké n'est pas valide. Actualisez la liste des fichiers, puis réessayez.",
       LOGIN_THROTTLED: "Trop de tentatives de connexion. Patientez quelques minutes et réessayez.",
       MFA_ALREADY_ENABLED: "La connexion en deux étapes est déjà activée pour ce compte.",
       MFA_ATTEMPTS_EXHAUSTED: "Trop de codes erronés. Recommencez la connexion.",
@@ -6204,7 +6207,7 @@ export const fr: TranslationKeys = {
       MFA_POLICY_UNAVAILABLE:
         "La politique d'authentification en deux étapes n'a pas pu être vérifiée. Réessayez.",
       MUST_CHANGE_PASSWORD: "Vous devez changer votre mot de passe avant de continuer.",
-      NOT_ANIMATED: "Ce fichier n'est pas un GIF animé.",
+      NOT_ANIMATED: "Ce fichier n'est pas un GIF animé. Choisissez un GIF animé, puis réessayez.",
       NO_PENDING_ENROLLMENT:
         "Aucune configuration de l'authentification en deux étapes n'est en cours. Recommencez.",
       OIDC_DISCOVERY_FAILED: "Le fournisseur d'authentification unique est injoignable.",
@@ -6224,36 +6227,47 @@ export const fr: TranslationKeys = {
       SELF_DEMOTE: "Vous ne pouvez pas retirer votre propre rôle d'administrateur.",
       SELF_LOCKOUT: "Cette modification vous verrouillerait l'accès.",
       SETTING_DECRYPTION_FAILED: "Ce paramètre n'a pas pu être lu. Saisissez-le à nouveau.",
-      STAGED_DISCARD_FAILED: "Le fichier en attente n'a pas pu être supprimé.",
-      UNKNOWN_ROLE: "Ce rôle n'existe pas.",
-      UNKNOWN_SETTING: "Ce paramètre n'existe pas.",
-      UNKNOWN_TEAM: "Cette équipe n'existe pas.",
+      STAGED_DISCARD_FAILED:
+        "Le fichier en attente n'a pas pu être supprimé. Actualisez la page et réessayez ; si le problème persiste, demandez à l'administrateur de votre serveur de consulter les journaux.",
+      UNKNOWN_ROLE: "Ce rôle n'existe pas. Choisissez un rôle dans la liste.",
+      UNKNOWN_SETTING: "Ce paramètre n'existe pas. Actualisez la page, puis réessayez.",
+      UNKNOWN_TEAM: "Cette équipe n'existe pas. Choisissez une équipe dans la liste.",
       USERNAME_RACE_EXHAUSTED: "Ce nom d'utilisateur est déjà pris. Choisissez-en un autre.",
-      USER_LIMIT_REACHED: "Cette instance a atteint sa limite d'utilisateurs.",
+      USER_LIMIT_REACHED:
+        "Cette instance a atteint sa limite d'utilisateurs. Demandez à l'administrateur de votre serveur d'augmenter la limite.",
       WEBHOOK_DECRYPTION_FAILED: "Le secret du webhook n'a pas pu être lu. Saisissez-le à nouveau.",
-      FEATURE_NOT_INSTALLED: "Cette fonctionnalité n'est pas encore installée.",
-      FEATURE_NOT_LICENSED: "Cette fonctionnalité nécessite une licence.",
-      ESCALATION_DENIED: "Vous ne pouvez pas accorder plus d'accès que vous n'en avez.",
-      LAST_ADMIN: "Au moins un administrateur doit rester.",
-      USER_DISABLED: "Ce compte est désactivé.",
+      FEATURE_NOT_INSTALLED:
+        "Cette fonctionnalité n'est pas encore installée. Installez-la dans Paramètres > Fonctions IA, ou demandez à l'administrateur de votre serveur de l'installer.",
+      FEATURE_NOT_LICENSED:
+        "Cette fonctionnalité nécessite une licence. Demandez à l'administrateur de votre serveur d'ajouter une licence, puis réessayez.",
+      ESCALATION_DENIED:
+        "Vous ne pouvez pas accorder plus d'accès que vous n'en avez. Demandez à un administrateur d'effectuer ce changement pour vous.",
+      LAST_ADMIN:
+        "Au moins un administrateur doit rester. Nommez d'abord un autre utilisateur administrateur, puis réessayez.",
+      USER_DISABLED:
+        "Ce compte est désactivé. Demandez à l'administrateur de votre serveur de réactiver le compte.",
       MFA_EXPIRED: "Votre vérification a expiré. Recommencez.",
-      ENGINE_UNAVAILABLE: "Ce moteur de traitement n'est pas disponible pour le moment.",
+      ENGINE_UNAVAILABLE:
+        "Ce moteur de traitement n'est pas disponible pour le moment. Réessayez dans un instant, ou choisissez un autre outil.",
       OCR_RUNTIME_UNAVAILABLE:
         "L'environnement d'exécution OCR n'est pas disponible. Installez ou mettez à jour le pack OCR Accurate dans Paramètres > Fonctions IA, puis réessayez.",
       STORAGE_QUOTA_EXCEEDED:
         "Votre espace de stockage est plein. Supprimez des fichiers enregistrés ou demandez à un administrateur d'augmenter votre quota.",
       TARGET_SIZE_EXCEEDED:
         "Le résultat ne peut pas atteindre la taille cible. Choisissez une cible plus grande ou une qualité inférieure.",
-      TOO_MANY_FRAMES: "Ce fichier contient trop d'images pour être traité.",
+      TOO_MANY_FRAMES:
+        "Ce fichier contient trop d'images pour être traité. Utilisez moins d'images ou une animation plus courte, puis réessayez.",
       FEATURE_INSTALL_BUSY:
         "L'installation met à jour l'environnement AI et ne peut pas être arrêtée maintenant. Elle se terminera sous peu.",
       MULTI_FRAME_UNSUPPORTED:
         "Cet outil modifie une seule image à la fois. Séparez d'abord les pages ou les images en fichiers distincts.",
-      SVG_TOO_LARGE: "Ce SVG est trop volumineux ou trop complexe pour être traité.",
+      SVG_TOO_LARGE:
+        "Ce SVG est trop volumineux ou trop complexe pour être traité. Simplifiez le SVG ou utilisez-en un plus petit, puis réessayez.",
       SVG_ENCODING_UNSUPPORTED:
         "Ce SVG doit être encodé en UTF-8. Enregistrez-le en UTF-8 et réessayez.",
       CANCELED: "L'opération a été annulée.",
-      PAGE_OUT_OF_RANGE: "Cette plage contient une page que ce PDF n'a pas.",
+      PAGE_OUT_OF_RANGE:
+        "Cette plage contient une page que ce PDF n'a pas. Vérifiez le nombre de pages et saisissez une plage comprise dedans.",
       INVALID_PAGE_RANGE:
         "Cette plage de pages n'est pas valide. Utilisez des numéros comme 1-3,5.",
       CANNOT_REMOVE_ALL_PAGES:
@@ -6285,7 +6299,7 @@ export const fr: TranslationKeys = {
       TOO_MANY_PAGES:
         "Ce PDF a trop de pages pour être traité en une fois. Choisissez moins de pages et réessayez.",
       METADATA_DAMAGED:
-        "Les métadonnées existantes de cette image sont endommagées, elles ne peuvent donc pas être modifiées en toute sécurité.",
+        "Les métadonnées existantes de cette image sont endommagées, elles ne peuvent donc pas être modifiées en toute sécurité. Supprimez d'abord les métadonnées, puis réessayez.",
       REMOTE_RESOURCES_DISABLED:
         "Ce fichier charge des images ou des styles depuis Internet, ce que ce serveur n'autorise pas. Intégrez-les au fichier et réessayez.",
       TOO_MANY_PIXELS:
