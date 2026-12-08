@@ -1,8 +1,8 @@
 ---
 description: "Instalacja SnapOtter z Docker jednym poleceniem, logowanie i otwarcie pierwszego narzędzia. Obejmuje akcelerację GPU, małe maszyny, Docker Compose i budowanie ze źródeł."
-i18n_source_hash: fe1b76b26968
+i18n_source_hash: ff805974340c
 i18n_provenance: machine
-i18n_output_hash: 9c77378f68a1
+i18n_output_hash: b3f98e0d2674
 i18n_hash_version: 2
 ---
 
@@ -189,6 +189,14 @@ Wielu użytkowników można włączyć z kontrolą dostępu opartą na rolach:
 Zespoły tworzy się w **Settings → Teams**, aby grupować użytkowników.
 
 Należy ustawić [`AUTH_ENABLED=true`](/pl/guide/configuration#env-auth-enabled) (lub `false` dla użytku jednoosobowego bez logowania).
+
+### Języki {#languages}
+
+Interfejs jest dostępny w 21 językach, z obsługą pisma od prawej do lewej dla arabskiego. Każdy użytkownik wybiera język w ustawieniach, za pomocą selektora globusa w stopce lub na stronie logowania. Administratorzy ustawiają domyślny język instancji w sekcji Ustawienia → System. Przewodnik po tłumaczeniach zawiera listę wszystkich obsługiwanych języków.
+
+### Platformy {#platforms}
+
+Obraz aplikacji działa natywnie na x86-64 i arm64: serwerach Intel i AMD, komputerach Mac z Apple Silicon oraz hostach ARM 64-bitowych. ARM 32-bitowy (armv7) nie jest obsługiwany. Przed wyborem maszyny sprawdź wymagania sprzętowe w przewodniku wdrożeniowym.
 
 ## Użycie na telefonie {#use-it-from-your-phone}
 

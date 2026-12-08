@@ -1,8 +1,8 @@
 ---
 description: "Instal SnapOtter dengan Docker hanya dengan satu perintah, masuk, lalu buka alat pertama Anda. Mencakup akselerasi GPU, mesin kecil, Docker Compose, dan build dari source."
-i18n_source_hash: fe1b76b26968
+i18n_source_hash: ff805974340c
 i18n_provenance: machine
-i18n_output_hash: 3040902dbe9a
+i18n_output_hash: 8b2ef3d33393
 i18n_hash_version: 2
 ---
 
@@ -189,6 +189,14 @@ Aktifkan banyak pengguna dengan kontrol akses berbasis peran:
 Buat tim di bawah **Settings → Teams** untuk mengelompokkan pengguna.
 
 Atur [`AUTH_ENABLED=true`](/id/guide/configuration#env-auth-enabled) (atau `false` untuk satu pengguna/penggunaan pribadi tanpa login).
+
+### Bahasa {#languages}
+
+Antarmuka tersedia dalam 21 bahasa, termasuk dukungan kanan ke kiri untuk bahasa Arab. Setiap pengguna memilih bahasa di Pengaturan, dari pemilih globe di footer, atau di halaman masuk. Admin menetapkan bahasa bawaan instans di Pengaturan → Sistem. Panduan terjemahan mencantumkan semua bahasa yang didukung.
+
+### Platform {#platforms}
+
+Image aplikasi berjalan native di x86-64 dan arm64: server Intel dan AMD, Mac Apple Silicon, serta host ARM 64-bit. ARM 32-bit (armv7) tidak didukung. Periksa persyaratan perangkat keras di panduan penerapan sebelum memilih mesin.
 
 ## Gunakan dari Ponsel Anda {#use-it-from-your-phone}
 

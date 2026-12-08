@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter को Docker के साथ एक ही कमांड में इंस्टॉल करें, साइन इन करें और अपना पहला tool खोलें। इसमें GPU acceleration, छोटी मशीनें, Docker Compose और source से build शामिल हैं।"
-i18n_source_hash: fe1b76b26968
+i18n_source_hash: ff805974340c
 i18n_provenance: machine
-i18n_output_hash: 357f36f8d5b0
+i18n_output_hash: 82e7e24770f0
 i18n_hash_version: 2
 ---
 
@@ -189,6 +189,14 @@ Role-based access control के साथ कई उपयोगकर्ता
 उपयोगकर्ताओं को समूहित करने के लिए **Settings → Teams** में teams बनाएँ।
 
 [`AUTH_ENABLED=true`](/hi/guide/configuration#env-auth-enabled) सेट करें (या बिना login के अकेले/निजी उपयोग के लिए `false`)।
+
+### भाषाएँ {#languages}
+
+इंटरफ़ेस 21 भाषाओं में उपलब्ध है, जिसमें अरबी के लिए दाएँ से बाएँ लिखने का समर्थन भी शामिल है। प्रत्येक उपयोगकर्ता सेटिंग्स में, फ़ुटर के ग्लोब चयनकर्ता से, या लॉगिन पेज से भाषा चुनता है। व्यवस्थापक सेटिंग्स → सिस्टम में इंस्टेंस-व्यापी डिफ़ॉल्ट सेट करते हैं। अनुवाद गाइड में सभी समर्थित भाषाओं की सूची दी गई है।
+
+### प्लेटफ़ॉर्म {#platforms}
+
+ऐप इमेज x86-64 और arm64 पर मूल रूप से चलती है: Intel और AMD सर्वर, Apple Silicon वाले Mac, और 64-बिट ARM होस्ट। 32-बिट ARM (armv7) समर्थित नहीं है। मशीन चुनने से पहले डिप्लॉयमेंट गाइड में हार्डवेयर आवश्यकताएँ देखें।
 
 ## इसे अपने फ़ोन से उपयोग करें {#use-it-from-your-phone}
 

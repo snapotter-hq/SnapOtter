@@ -1,8 +1,8 @@
 ---
 description: "以單一指令透過 Docker 安裝 SnapOtter，登入並開啟您的第一個工具。內容涵蓋 GPU 加速、小型機器、Docker Compose，以及從原始碼建置。"
-i18n_source_hash: fe1b76b26968
+i18n_source_hash: ff805974340c
 i18n_provenance: machine
-i18n_output_hash: 7fc20d4bd15f
+i18n_output_hash: 390226305380
 i18n_hash_version: 2
 ---
 
@@ -189,6 +189,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 在 **設定 → 團隊** 下建立團隊，以將使用者分組。
 
 設定 [`AUTH_ENABLED=true`](/zh-TW/guide/configuration#env-auth-enabled)（或設定 `false`，供單人或自用且無須登入的情境）。
+
+### 語言 {#languages}
+
+介面提供 21 種語言，包括對阿拉伯語由右至左書寫的支援。每位使用者可以在設定中、頁尾的地球圖示選擇器中或登入頁上選擇語言。管理員可在設定 → 系統中設定執行個體範圍的預設語言。翻譯指南列出了所有支援的語言。
+
+### 平台 {#platforms}
+
+應用程式映像原生執行於 x86-64 和 arm64：Intel 和 AMD 伺服器、Apple Silicon Mac 以及 64 位元 ARM 主機。不支援 32 位元 ARM（armv7）。選擇機器前，請查看部署指南中的硬體需求。
 
 ## 在手機上使用 {#use-it-from-your-phone}
 

@@ -1,8 +1,8 @@
 ---
 description: "Cài đặt SnapOtter bằng Docker chỉ với một lệnh, đăng nhập và mở công cụ đầu tiên. Bao gồm tăng tốc GPU, máy cấu hình thấp, Docker Compose và build từ mã nguồn."
-i18n_source_hash: fe1b76b26968
+i18n_source_hash: ff805974340c
 i18n_provenance: machine
-i18n_output_hash: 8d6428d2c2bb
+i18n_output_hash: 518cfbe551ae
 i18n_hash_version: 2
 ---
 
@@ -189,6 +189,14 @@ Bật nhiều người dùng với kiểm soát truy cập theo vai trò:
 Tạo nhóm tại **Settings → Teams** để gom người dùng.
 
 Đặt [`AUTH_ENABLED=true`](/vi/guide/configuration#env-auth-enabled) (hoặc `false` cho trường hợp một người dùng/tự dùng, không cần đăng nhập).
+
+### Ngôn ngữ {#languages}
+
+Giao diện có sẵn bằng 21 ngôn ngữ, bao gồm hỗ trợ viết từ phải sang trái cho tiếng Ả Rập. Mỗi người dùng chọn ngôn ngữ trong Cài đặt, từ bộ chọn quả địa cầu ở chân trang hoặc trên trang đăng nhập. Quản trị viên đặt ngôn ngữ mặc định cho toàn bộ phiên bản trong Cài đặt → Hệ thống. Hướng dẫn dịch liệt kê mọi ngôn ngữ được hỗ trợ.
+
+### Nền tảng {#platforms}
+
+Ảnh ứng dụng chạy gốc trên x86-64 và arm64: máy chủ Intel và AMD, Mac Apple Silicon và máy chủ ARM 64-bit. ARM 32-bit (armv7) không được hỗ trợ. Hãy xem yêu cầu phần cứng trong hướng dẫn triển khai trước khi chọn máy.
 
 ## Dùng trên điện thoại {#use-it-from-your-phone}
 
