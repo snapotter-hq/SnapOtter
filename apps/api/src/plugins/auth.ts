@@ -1555,6 +1555,12 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       }
 
       if (inserted === "limit") {
+        await auditFromRequest(request)("USER_CREATE_FAILED", {
+          adminId: admin.id,
+          username: admin.username,
+          newUsername: body.username,
+          reason: "user_limit_reached",
+        });
         return reply.status(403).send({
           error: `User limit reached (${env.MAX_USERS} max)`,
           code: "USER_LIMIT_REACHED",

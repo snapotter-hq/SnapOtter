@@ -8,7 +8,7 @@
  * insert, the resolver has username/team lookups, so both requests pass the
  * count before either insert commits unless the two are serialized.
  */
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { env } from "../../../apps/api/src/config.js";
 import { db, schema } from "../../../apps/api/src/db/index.js";
@@ -63,6 +63,49 @@ describe("MAX_USERS under concurrency (issue #928)", () => {
       });
 
       expect(await userCount()).toBe(cap);
+    } finally {
+      (env as Record<string, unknown>).MAX_USERS = origMaxUsers;
+    }
+  });
+
+  it("a create refused by MAX_USERS writes a USER_CREATE_FAILED audit row (#1011)", async () => {
+    // One non-anonymous account already exists (the admin), so a cap of 1
+    // always refuses this create regardless of whether an anonymous user
+    // row is present.
+    (env as Record<string, unknown>).MAX_USERS = 1;
+    try {
+      const [admin] = await db
+        .select({ id: schema.users.id, username: schema.users.username })
+        .from(schema.users)
+        .where(eq(schema.users.username, "admin"));
+      expect(admin).toBeTruthy();
+
+      const attempted = uid();
+      const res = await testApp.app.inject({
+        method: "POST",
+        url: "/api/auth/register",
+        headers: { authorization: `Bearer ${adminToken}` },
+        payload: { username: attempted, password: "ValidPass1" },
+      });
+      expect(res.statusCode).toBe(403);
+      expect(JSON.parse(res.body).code).toBe("USER_LIMIT_REACHED");
+
+      const rows = await db
+        .select()
+        .from(schema.auditLog)
+        .where(eq(schema.auditLog.action, "USER_CREATE_FAILED"));
+      const row = rows.find(
+        (r) => (r.details as Record<string, unknown> | null)?.newUsername === attempted,
+      );
+      expect(row).toBeTruthy();
+      const details = row?.details as Record<string, unknown>;
+      expect(details.adminId).toBe(admin?.id);
+      expect(details.username).toBe(admin?.username);
+      expect(details.newUsername).toBe(attempted);
+      expect(details.reason).toBe("user_limit_reached");
+      expect(row?.actorId).toBe(admin?.id);
+      expect(row?.actorUsername).toBe(admin?.username);
+      expect(row?.targetType).toBe("user");
     } finally {
       (env as Record<string, unknown>).MAX_USERS = origMaxUsers;
     }
