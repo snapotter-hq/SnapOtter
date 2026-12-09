@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "docs:dev": "vitepress dev .",
-    "docs:build": "vitepress build .",
+    "docs:build": "NODE_OPTIONS=--max-old-space-size=6144 vitepress build .",
     "lint": "biome check .vitepress/config.mts .vitepress/env-anchors.mts .vitepress/jsonld.mts .vitepress/i18n .vitepress/llms-sidebar.mjs .vitepress/theme",
     "docs:preview": "vitepress preview ."
   },
