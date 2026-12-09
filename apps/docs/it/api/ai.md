@@ -1,8 +1,8 @@
 ---
 description: "Riferimento del motore AI con tutti gli strumenti ML locali. Rimozione dello sfondo, upscaling, OCR, rilevamento dei volti, restauro fotografico e altro ancora."
-i18n_source_hash: d696ea6a23cf
+i18n_source_hash: 9122508b9025
 i18n_provenance: machine
-i18n_output_hash: d31e0d675bfa
+i18n_output_hash: b0ebc05e6c5c
 i18n_hash_version: 2
 ---
 
@@ -106,7 +106,7 @@ Due cose da aspettarsi. Il bundle `ocr` esegue un preflight di compatibilità co
 
 ### Installazione runtime OCR accurata {#accurate-ocr-runtime-installation}
 
-Il pacchetto OCR accurato è un runtime specifico della piattaforma per il contenitore ufficiale Linux amd64 o Linux arm64. Entrambe le build utilizzano Python 3.12. Entrambe le build eseguono RapidOCR tramite `CPUExecutionProvider` di ONNX Runtime, quindi lo stesso pacchetto funziona sia su host solo CPU sia su host Docker NVIDIA. Il runtime accurato richiede almeno 4 GiB di memoria effettiva: il limite cgroup del contenitore configurato, altrimenti memoria host. Un sistema al di sotto del minimo di compatibilità firmato viene rifiutato prima del download. Questo requisito non si applica al modello Fast OCR integrato. Le build Bare-metal vengono rifiutate perché i relativi libc e Python ABI non possono essere dedotti in modo sicuro; OCR veloce rimane disponibile quando l'host fornisce Tesseract e Ghostscript. Fast supporta `auto`, `en`, `de`, `es`, `fr`, `zh` e `ja`, ma non il coreano (`ko`). Il coreano richiede quindi un runtime accurato supportato e un livello `balanced` o `best`; gli host non supportati ricevono una risposta esplicita di incompatibilità invece di un ripiego silenzioso su Fast.
+Il pacchetto OCR accurato è un runtime specifico della piattaforma per il contenitore ufficiale Linux amd64 o Linux arm64. Entrambe le build utilizzano Python 3.12. Entrambe le build eseguono RapidOCR tramite `CPUExecutionProvider` di ONNX Runtime, quindi lo stesso pacchetto funziona sia su host solo CPU sia su host Docker NVIDIA. Il runtime accurato richiede almeno 4 GiB di memoria effettiva: il limite cgroup del contenitore configurato, altrimenti memoria host. Un sistema al di sotto del minimo di compatibilità firmato viene rifiutato prima del download. Questo requisito non si applica al modello Fast OCR integrato. Le build Bare-metal vengono rifiutate perché i relativi libc e Python ABI non possono essere dedotti in modo sicuro; OCR veloce rimane disponibile quando l'host fornisce Tesseract e Ghostscript. Fast supporta `auto`, `en`, `de`, `es`, `fr`, `zh` e `ja`, ma non il coreano (`ko`) né l'arabo (`ar`). Il coreano e l'arabo richiedono quindi un runtime accurato supportato e un livello `balanced` o `best`; gli host non supportati ricevono una risposta esplicita di incompatibilità invece di un ripiego silenzioso su Fast.
 
 L'artefatto opzionale è di circa 208-234 MiB compresso e 409-488 MiB estratto, a seconda dell'architettura. L'indice firmato associa l'esatto conteggio dei byte compressi ed estratti imposti dal programma di installazione. Tesseract integrato aggiunge circa 25 MiB all'immagine ufficiale e non necessita di file in `/data/ai`.
 

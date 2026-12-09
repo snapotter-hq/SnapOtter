@@ -1,8 +1,8 @@
 ---
 description: "KI-Engine-Referenz mit allen lokalen ML-Werkzeugen. Hintergrundentfernung, Hochskalierung, OCR, Gesichtserkennung, Fotorestaurierung und mehr."
-i18n_source_hash: d696ea6a23cf
+i18n_source_hash: 9122508b9025
 i18n_provenance: machine
-i18n_output_hash: 5032865fdd95
+i18n_output_hash: ac1c8e089b99
 i18n_hash_version: 2
 ---
 
@@ -78,7 +78,7 @@ Werkzeuge mit bundleübergreifenden Abhängigkeiten:
 | `passport-photo` | `background-removal`, `face-detection` | Entfernt den Hintergrund und verwendet dann Gesichtslandmarken, um den Zuschnitt gemäß den Regeln für Pass- und Ausweisfotos auszurichten. |
 | `enhance-faces` | `upscale-enhance`, `face-detection` | Erkennt Gesichter, bevor es GFPGAN oder CodeFormer zur Verbesserung der ausgewählten Gesichtsbereiche ausführt. |
 
-Ein Tool ist nur verfügbar, wenn alle erforderlichen Bundles installiert sind. Zwei Bundles sind optional statt erforderlich: Die integrierte `fast`-Stufe von OCR bleibt ohne das OCR-Paket verfügbar, und `erase-object` läuft unabhängig von einer Installation von `inpaint-hq` auf dem LaMa-Modell in `object-eraser-colorize`; das optionale `inpaint-hq`-Paket erweitert es lediglich um den diffusionsbasierten Modus hoher Qualität. Teilinstallationen sind gültig und werden inkrementell verarbeitet: Installierte Bundles werden wiederverwendet, fehlende Bundles werden als Downloads angezeigt und Installationen in der Warteschlange werden einzeln ausgeführt, sodass die freigegebene Python-Umgebung nicht gleichzeitig geändert wird.
+Ein Tool ist nur verfügbar, wenn alle erforderlichen Bundles installiert sind. Zwei Bundles sind optional statt erforderlich: Die integrierte `fast`-Stufe von OCR bleibt ohne das OCR-Paket verfügbar, und `erase-object` läuft unabhängig von einer Installation von `object-eraser-colorize` auf dem LaMa-Modell in `inpaint-hq`; das optionale `inpaint-hq`-Paket erweitert es lediglich um den diffusionsbasierten Modus hoher Qualität. Teilinstallationen sind gültig und werden inkrementell verarbeitet: Installierte Bundles werden wiederverwendet, fehlende Bundles werden als Downloads angezeigt und Installationen in der Warteschlange werden einzeln ausgeführt, sodass die freigegebene Python-Umgebung nicht gleichzeitig geändert wird.
 
 ### Download über einen Mirror {#downloading-through-a-mirror}
 
@@ -107,7 +107,7 @@ Zwei Dinge sollten Sie erwarten. Das Bundle `ocr` führt eine Host-Kompatibilit�
 
 ### Genaue OCR-Laufzeitinstallation {#accurate-ocr-runtime-installation}
 
-Das genaue OCR-Paket ist eine plattformspezifische Laufzeit für den offiziellen Linux amd64- oder Linux arm64-Container. Beide Builds verwenden Python 3.12. Beide Builds führen RapidOCR über den `CPUExecutionProvider` von ONNX Runtime aus, sodass dasselbe Paket auf Nur-CPU- und NVIDIA Docker-Hosts funktioniert. Die genaue Laufzeit erfordert mindestens 4 GiB effektiven Speicher: das konfigurierte Container-cgroup-Limit, andernfalls Host-Speicher. Ein System unterhalb dieses signierten Kompatibilitätsminimums wird vor dem Download abgelehnt. Diese Anforderung gilt nicht für integrierte Fast OCR. Bare-metal-Builds werden abgelehnt, da ihre libc und Python ABI nicht sicher abgeleitet werden können. Schnelles OCR bleibt verfügbar, wenn der Host Tesseract und Ghostscript bereitstellt. Fast unterstützt `auto`, `en`, `de`, `es`, `fr`, `zh` und `ja`, aber nicht Koreanisch (`ko`). Koreanisch erfordert daher eine unterstützte genaue Laufzeit und die Stufe `balanced` oder `best`; nicht unterstützte Hosts erhalten eine explizite Inkompatibilitätsantwort statt eines stillen Fast-Rückfalls.
+Das genaue OCR-Paket ist eine plattformspezifische Laufzeit für den offiziellen Linux amd64- oder Linux arm64-Container. Beide Builds verwenden Python 3.12. Beide Builds führen RapidOCR über den `CPUExecutionProvider` von ONNX Runtime aus, sodass dasselbe Paket auf Nur-CPU- und NVIDIA Docker-Hosts funktioniert. Die genaue Laufzeit erfordert mindestens 4 GiB effektiven Speicher: das konfigurierte Container-cgroup-Limit, andernfalls Host-Speicher. Ein System unterhalb dieses signierten Kompatibilitätsminimums wird vor dem Download abgelehnt. Diese Anforderung gilt nicht für integrierte Fast OCR. Bare-metal-Builds werden abgelehnt, da ihre libc und Python ABI nicht sicher abgeleitet werden können. Schnelles OCR bleibt verfügbar, wenn der Host Tesseract und Ghostscript bereitstellt. Fast unterstützt `auto`, `en`, `de`, `es`, `fr`, `zh` und `ja`, aber nicht Koreanisch (`ko`) oder Arabisch (`ar`). Koreanisch und Arabisch erfordern daher eine unterstützte genaue Laufzeit und die Stufe `balanced` oder `best`; nicht unterstützte Hosts erhalten eine explizite Inkompatibilitätsantwort statt eines stillen Fast-Rückfalls.
 
 Das optionale Artefakt ist je nach Architektur etwa 208–234 MiB komprimiert und 409–488 MiB extrahiert. Der signierte Index bindet die genauen komprimierten und extrahierten Bytezahlen, die vom Installationsprogramm erzwungen werden. Das integrierte Tesseract fügt etwa 25 MiB zum offiziellen Image hinzu und benötigt keine Dateien in `/data/ai`.
 
