@@ -2595,6 +2595,9 @@ export const ja: TranslationKeys = {
       language: "言語",
       autoDetect: "自動検出",
       outputFormat: "出力形式",
+      model: "モデル",
+      modelHelp:
+        "既定は Small です。大きいモデルほど高精度ですが遅くなります。CPU では、長いファイルの処理に音声の長さの数倍かかることがあります。",
       plainText: "プレーンテキスト",
       submit: "文字起こし",
       submitBatch: "文字起こし ({count}ファイル)",

@@ -2645,6 +2645,9 @@ export const uk: TranslationKeys = {
       language: "Мова",
       autoDetect: "Автовизначення",
       outputFormat: "Формат виводу",
+      model: "Модель",
+      modelHelp:
+        "Small типово. Більші моделі точніші, але повільніші; на ЦП обробка довгого файлу може тривати в кілька разів довше за його тривалість.",
       plainText: "Звичайний текст",
       submit: "Транскрибувати",
       submitBatch: "Транскрибувати ({count} файлiв)",

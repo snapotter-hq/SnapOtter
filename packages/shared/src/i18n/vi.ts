@@ -2636,6 +2636,9 @@ export const vi: TranslationKeys = {
       language: "Ngôn ngữ",
       autoDetect: "Tự động phát hiện",
       outputFormat: "Định dạng đầu ra",
+      model: "Mô hình",
+      modelHelp:
+        "Small là mặc định. Mô hình lớn hơn chính xác hơn nhưng chậm hơn; trên CPU, một tệp dài có thể mất gấp nhiều lần thời lượng của nó.",
       plainText: "Văn bản thuần",
       submit: "Phiên âm",
       submitBatch: "Phiên âm ({count} tệp)",

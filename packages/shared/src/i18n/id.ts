@@ -2638,6 +2638,9 @@ export const id: TranslationKeys = {
       language: "Bahasa",
       autoDetect: "Deteksi otomatis",
       outputFormat: "Format Output",
+      model: "Model",
+      modelHelp:
+        "Small adalah default. Model yang lebih besar lebih akurat tetapi lebih lambat; di CPU, berkas panjang bisa memakan waktu beberapa kali durasinya.",
       plainText: "Teks Biasa",
       submit: "Transkripsi",
       submitBatch: "Transkripsi ({count} file)",

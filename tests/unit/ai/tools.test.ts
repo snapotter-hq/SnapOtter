@@ -2105,7 +2105,7 @@ describe("toolId forwarding to runPythonWithProgress (issue #2524)", () => {
 
     expect(runPythonWithProgress).toHaveBeenCalledWith(
       "transcribe.py",
-      ["/tmp/in.wav", JSON.stringify({ language: "en", task: "transcribe" })],
+      ["/tmp/in.wav", JSON.stringify({ language: "en", model: "small", task: "transcribe" })],
       expect.objectContaining({ toolId: "auto-subtitles" }),
     );
   });

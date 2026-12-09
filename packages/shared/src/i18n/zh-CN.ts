@@ -2322,6 +2322,9 @@ export const zhCN: TranslationKeys = {
       language: "语言",
       autoDetect: "自动检测",
       outputFormat: "输出格式",
+      model: "模型",
+      modelHelp:
+        "默认使用 Small。更大的模型更准确但更慢；在 CPU 上，长文件可能需要数倍于其时长的处理时间。",
       plainText: "纯文本",
       submit: "转录",
       submitBatch: "转录 ({count} 个文件)",

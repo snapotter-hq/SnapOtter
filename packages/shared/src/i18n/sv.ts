@@ -2636,6 +2636,9 @@ export const sv: TranslationKeys = {
       language: "Språk",
       autoDetect: "Automatisk identifiering",
       outputFormat: "Utdataformat",
+      model: "Modell",
+      modelHelp:
+        "Small är standard. Större modeller är mer exakta men långsammare; på en CPU kan en lång fil ta flera gånger sin längd.",
       plainText: "Ren text",
       submit: "Transkribera",
       submitBatch: "Transkribera ({count} filer)",

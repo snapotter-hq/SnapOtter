@@ -41,7 +41,7 @@ describe("transcribeAudio", () => {
 
       expect(runPythonWithProgress).toHaveBeenCalledWith(
         "transcribe.py",
-        [FAKE_AUDIO, JSON.stringify({ language: "auto", task: "transcribe" })],
+        [FAKE_AUDIO, JSON.stringify({ language: "auto", model: "small", task: "transcribe" })],
         expect.objectContaining({ timeout: 30 * 60_000 }),
       );
     });
@@ -50,7 +50,21 @@ describe("transcribeAudio", () => {
       await transcribeAudio(FAKE_AUDIO, { language: "de" });
 
       const args = vi.mocked(runPythonWithProgress).mock.calls[0][1];
-      expect(JSON.parse(args[1])).toEqual({ language: "de", task: "transcribe" });
+      expect(JSON.parse(args[1])).toEqual({ language: "de", model: "small", task: "transcribe" });
+    });
+
+    it("defaults the model to the bundled small size", async () => {
+      await transcribeAudio(FAKE_AUDIO, { language: "auto" });
+
+      const args = vi.mocked(runPythonWithProgress).mock.calls[0][1];
+      expect(JSON.parse(args[1]).model).toBe("small");
+    });
+
+    it("serializes a selected model size", async () => {
+      await transcribeAudio(FAKE_AUDIO, { language: "auto", model: "medium" });
+
+      const args = vi.mocked(runPythonWithProgress).mock.calls[0][1];
+      expect(JSON.parse(args[1]).model).toBe("medium");
     });
 
     it("always includes task: transcribe", async () => {

@@ -85,6 +85,39 @@ describe("transcribe-audio", () => {
   // -- Validation (settings are parsed before the bundle gate, so these are 400) --
 
   it.skipIf(!AI_CAPABILITY.runUnavailableContract)(
+    "returns 400 for an unsupported model size (validates before the gate)",
+    async () => {
+      const { body, contentType } = createMultipartPayload([
+        {
+          name: "file",
+          filename: "tiny.mp3",
+          contentType: "audio/mpeg",
+          content: MP3,
+        },
+        {
+          name: "settings",
+          content: JSON.stringify({ model: "huge" }),
+        },
+      ]);
+
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/v1/tools/audio/transcribe-audio",
+        headers: {
+          authorization: `Bearer ${adminToken}`,
+          "content-type": contentType,
+        },
+        body,
+      });
+
+      expect(res.statusCode).toBe(400);
+      const json = JSON.parse(res.body);
+      expect(json.error).toBe("Invalid settings");
+      expect(json.code).not.toBe("FEATURE_NOT_INSTALLED");
+    },
+  );
+
+  it.skipIf(!AI_CAPABILITY.runUnavailableContract)(
     "returns 400 even with invalid outputFormat (validates before the gate)",
     async () => {
       const { body, contentType } = createMultipartPayload([

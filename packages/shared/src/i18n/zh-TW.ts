@@ -2323,6 +2323,9 @@ export const zhTW: TranslationKeys = {
       language: "語言",
       autoDetect: "自動偵測",
       outputFormat: "輸出格式",
+      model: "模型",
+      modelHelp:
+        "預設為 Small。較大的模型更準確但更慢；在 CPU 上，長檔案可能需要數倍於其時長的處理時間。",
       plainText: "純文字",
       submit: "轉錄",
       submitBatch: "轉錄 ({count} 個檔案)",
