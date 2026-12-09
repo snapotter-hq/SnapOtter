@@ -193,7 +193,7 @@ describe("AI tools process fn and handler payload parity", () => {
         expect(processRes.resultPayload, `Tool ${toolId} resultPayload mismatch`).toEqual(
           handlerRes.resultPayload,
         );
-      } catch (e) {
+      } catch {
         mismatches.push(toolId);
       }
     }

@@ -2412,7 +2412,7 @@ describe("useToolProcessor leaves a live run alone when a later start throws ear
   // the earlier run's late answer finds no run to land on (#944).
   it("ends the run it took over when a start throws after its claim", () => {
     const file = clipFile();
-    const { result, unmount } = startLiveRun([file]);
+    const { result } = startLiveRun([file]);
 
     // JSON.stringify throws on a BigInt, after the claim and the stream.
     expect(() => act(() => result.current.processFiles([file], { startS: 0, endS: 2n }))).toThrow(

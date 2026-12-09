@@ -148,7 +148,7 @@ describe("Library saveMode: default (save as new file)", () => {
     // Both the original and the new file remain visible in the library list
     const listed = await listFileIds("lsmdef");
     expect(listed).toContain(originalId);
-    expect(listed).toContain(run.savedFileId!);
+    expect(listed).toContain(run.savedFileId);
   });
 
   it("treats an explicit saveMode=new like the default", async () => {
@@ -164,7 +164,7 @@ describe("Library saveMode: default (save as new file)", () => {
 
     const listed = await listFileIds("lsmexp");
     expect(listed).toContain(originalId);
-    expect(listed).toContain(run.savedFileId!);
+    expect(listed).toContain(run.savedFileId);
   });
 
   it("carries the parent's toolChain into the new file for provenance", async () => {
@@ -182,7 +182,7 @@ describe("Library saveMode: default (save as new file)", () => {
     // Second edit saves as new from the version; chain accumulates
     const second = await runResize({
       filename: "lsmchain.png",
-      fileId: first.savedFileId!,
+      fileId: first.savedFileId,
       saveMode: "new",
       toolPath: "/api/v1/tools/image/compress",
       settings: { mode: "quality", quality: 90 },
@@ -238,7 +238,7 @@ describe("Library saveMode: overwrite", () => {
 
     // The original is superseded: only the new version appears in the list
     const listed = await listFileIds("lsmover");
-    expect(listed).toContain(run.savedFileId!);
+    expect(listed).toContain(run.savedFileId);
     expect(listed).not.toContain(originalId);
   });
 });

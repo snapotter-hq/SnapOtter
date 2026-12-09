@@ -28,10 +28,6 @@ async function createNewDocument(page: Page, _width = 1920, _height = 1080): Pro
   }
 }
 
-async function waitForCanvas(page: Page): Promise<void> {
-  await page.locator("canvas").first().waitFor({ state: "visible", timeout: 10_000 });
-}
-
 async function selectTool(page: Page, toolName: string): Promise<void> {
   await page.locator(`[data-tool="${toolName}"]`).click();
   await page.waitForTimeout(300);
@@ -285,7 +281,7 @@ test.describe("Editor Drawing Tools", () => {
   });
 
   test("brush tool activates and draws", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await selectTool(page, "brush");
     await expect(page.locator("[data-tool='brush']")).toHaveAttribute("data-tool-active", "true");
 

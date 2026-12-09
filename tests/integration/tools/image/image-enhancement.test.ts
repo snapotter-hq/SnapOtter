@@ -595,7 +595,7 @@ describe("Alpha channel preservation", () => {
       url: result.downloadUrl,
       headers: { authorization: `Bearer ${adminToken}` },
     });
-    const { data, info } = await sharp(dlRes.rawPayload)
+    const { data } = await sharp(dlRes.rawPayload)
       .ensureAlpha()
       .raw()
       .toBuffer({ resolveWithObject: true });

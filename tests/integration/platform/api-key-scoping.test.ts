@@ -109,7 +109,7 @@ describe("API key permission scoping", () => {
     });
     const body = JSON.parse(res.body);
     expect(body.apiKeys.length).toBeGreaterThan(0);
-    const scopedKey = body.apiKeys.find((k: any) => k.name === "scoped-key");
+    const scopedKey = body.apiKeys.find((k: { name: string }) => k.name === "scoped-key");
     expect(scopedKey).toBeDefined();
     expect(scopedKey.permissions).toEqual(["tools:use", "files:own"]);
   });
@@ -172,7 +172,7 @@ describe("API key expiration", () => {
       headers: { authorization: `Bearer ${adminToken}` },
     });
     const body = JSON.parse(res.body);
-    const expiringKey = body.apiKeys.find((k: any) => k.name === "expiring-key");
+    const expiringKey = body.apiKeys.find((k: { name: string }) => k.name === "expiring-key");
     expect(expiringKey).toBeDefined();
     expect(expiringKey.expiresAt).toBeTruthy();
   });

@@ -98,7 +98,7 @@ describe.skipIf(!minioAvailable)("S3 storage backend", () => {
       const objects = await s3Client.send(new ListObjectsV2Command({ Bucket: BUCKET }));
       if (objects.Contents) {
         for (const obj of objects.Contents) {
-          await s3Client.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: obj.Key! }));
+          await s3Client.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: obj.Key }));
         }
       }
       await s3Client.send(new DeleteBucketCommand({ Bucket: BUCKET }));

@@ -572,8 +572,6 @@ describe("validateImageBuffer", () => {
   // -- Exotic formats from fixture files ------------------------------------
 
   describe("validates exotic formats", () => {
-    const { readFileSync } = require("node:fs");
-
     it("accepts PBM file", async () => {
       const buf = readFixture(fixtures.image.formats("pbm"));
       const result = await validateImageBuffer(buf, "sample.pbm");

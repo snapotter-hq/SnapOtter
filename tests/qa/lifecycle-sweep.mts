@@ -44,7 +44,6 @@ const OUT_DIR =
 const PNG = resolveFixture(".png", "image") as string;
 const JPG = resolveFixture(".jpg", "image") as string;
 const MP4 = resolveFixture(".mp4", "video") as string;
-const MP3 = resolveFixture(".mp3", "audio") as string;
 const PDF = resolveFixture(".pdf", "document") as string;
 
 /**

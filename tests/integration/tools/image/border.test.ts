@@ -213,8 +213,8 @@ describe("Border", () => {
     });
     const meta = await sharp(dlRes.rawPayload).metadata();
     // Image + border + shadow spread means larger than original + border
-    expect(meta.width!).toBeGreaterThan(200 + 5 * 2);
-    expect(meta.height!).toBeGreaterThan(150 + 5 * 2);
+    expect(meta.width).toBeGreaterThan(200 + 5 * 2);
+    expect(meta.height).toBeGreaterThan(150 + 5 * 2);
   });
 
   it("works with JPEG input", async () => {
@@ -1000,8 +1000,8 @@ describe("Border", () => {
     expect(meta.format).toBe("png");
     expect(meta.channels).toBe(4);
     // Canvas should be larger than original + padding + border due to shadow spread
-    expect(meta.width!).toBeGreaterThan(200 + 10 * 2 + 15 * 2);
-    expect(meta.height!).toBeGreaterThan(150 + 10 * 2 + 15 * 2);
+    expect(meta.width).toBeGreaterThan(200 + 10 * 2 + 15 * 2);
+    expect(meta.height).toBeGreaterThan(150 + 10 * 2 + 15 * 2);
   });
 
   it("rejects shadow offset exceeding max (+51)", async () => {
