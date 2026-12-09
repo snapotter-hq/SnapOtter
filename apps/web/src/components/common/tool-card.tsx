@@ -151,6 +151,7 @@ export function ToolCard({
       <Link
         to={tool.route}
         onClick={onNavigate}
+        data-tool-id={tool.id}
         className={cn(
           "flex items-start gap-3 p-3 rounded-lg border border-border/60 bg-card transition-all",
           "hover:border-border hover:shadow-sm",
@@ -198,6 +199,7 @@ export function ToolCard({
     <Link
       to={tool.route}
       onClick={onNavigate}
+      data-tool-id={tool.id}
       className={cn(
         "flex items-center gap-3 p-2.5 px-3 rounded-lg transition-colors",
         "hover:bg-muted",
