@@ -9,6 +9,8 @@ i18n_output_hash: 7f0e414f0a32
 
 Reduza o tamanho do arquivo de imagem especificando um nível de qualidade ou um tamanho de arquivo alvo em kilobytes. A ferramenta usa busca binária iterativa para atingir os tamanhos alvo com precisão.
 
+Os tamanhos alvo contam 1 KB como 1000 bytes, como fazem os formulários de upload, então um alvo de 20 KB nunca retorna mais de 20.000 bytes. A ferramenta reduz a qualidade primeiro. Se isso não bastar, ela diminui a imagem passo a passo, e a resposta então inclui `resizedTo` com a largura e a altura finais. Se nem o menor passo alcançar o alvo, a requisição falha com uma mensagem dizendo isso.
+
 ## Endpoint da API {#api-endpoint}
 
 `POST /api/v1/tools/image/compress`

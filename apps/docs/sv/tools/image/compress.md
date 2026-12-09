@@ -9,6 +9,8 @@ i18n_output_hash: 3eccb093997f
 
 Minska bildfilstorleken genom att ange en kvalitetsnivå eller en målfilstorlek i kilobyte. Verktyget använder iterativ binärsökning för att träffa storleksmål exakt.
 
+Målstorlekar räknar 1 KB som 1000 byte, precis som uppladdningsformulär gör, så ett mål på 20 KB returnerar aldrig mer än 20 000 byte. Verktyget sänker kvaliteten först. Räcker inte det minskar det bilden steg för steg, och svaret innehåller då `resizedTo` med den slutliga bredden och höjden. Om inte ens det minsta steget når målet misslyckas begäran med ett meddelande som säger det.
+
 ## API-slutpunkt {#api-endpoint}
 
 `POST /api/v1/tools/image/compress`

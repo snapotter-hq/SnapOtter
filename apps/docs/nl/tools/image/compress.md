@@ -9,6 +9,8 @@ i18n_output_hash: c556a6d13f9f
 
 Verklein de bestandsgrootte van afbeeldingen door een kwaliteitsniveau of een doelbestandsgrootte in kilobytes op te geven. De tool gebruikt iteratieve binaire zoekopdrachten om doelgroottes nauwkeurig te bereiken.
 
+Doelgroottes rekenen 1 KB als 1000 bytes, zoals uploadformulieren doen, dus een doel van 20 KB levert nooit meer dan 20.000 bytes op. De tool verlaagt eerst de kwaliteit. Is dat niet genoeg, dan verkleint hij de afbeelding stap voor stap, en de respons bevat dan `resizedTo` met de uiteindelijke breedte en hoogte. Lukt het zelfs met de kleinste stap niet om het doel te halen, dan mislukt het verzoek met een melding die dat zegt.
+
 ## API-eindpunt {#api-endpoint}
 
 `POST /api/v1/tools/image/compress`

@@ -9,6 +9,8 @@ i18n_output_hash: 5518fb5e2f68
 
 Riduci la dimensione del file immagine specificando un livello di qualità o una dimensione file di destinazione in kilobyte. Lo strumento usa una ricerca binaria iterativa per raggiungere con precisione le dimensioni di destinazione.
 
+Le dimensioni di destinazione contano 1 KB come 1000 byte, come fanno i moduli di caricamento, quindi una destinazione di 20 KB non restituisce mai più di 20.000 byte. Lo strumento abbassa prima la qualità. Se non basta, riduce l'immagine passo dopo passo e la risposta include allora `resizedTo` con la larghezza e l'altezza finali. Se nemmeno il passo più piccolo raggiunge la destinazione, la richiesta fallisce con un messaggio che lo indica.
+
 ## Endpoint API {#api-endpoint}
 
 `POST /api/v1/tools/image/compress`

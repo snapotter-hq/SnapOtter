@@ -9,6 +9,8 @@ i18n_output_hash: f52fc9641e64
 
 Verringert die Dateigröße eines Bildes durch Angabe einer Qualitätsstufe oder einer Zieldateigröße in Kilobyte. Das Werkzeug verwendet eine iterative binäre Suche, um Größenvorgaben präzise zu treffen.
 
+Zielgrößen zählen 1 KB als 1000 Byte, wie es Upload-Formulare tun, sodass ein Ziel von 20 KB nie mehr als 20.000 Byte zurückgibt. Das Werkzeug senkt zuerst die Qualität. Reicht das nicht aus, verkleinert es das Bild schrittweise, und die Antwort enthält dann `resizedTo` mit der endgültigen Breite und Höhe. Lässt sich das Ziel selbst mit dem kleinsten Schritt nicht erreichen, schlägt die Anfrage mit einer entsprechenden Meldung fehl.
+
 ## API-Endpunkt {#api-endpoint}
 
 `POST /api/v1/tools/image/compress`

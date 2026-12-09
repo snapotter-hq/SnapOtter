@@ -9,6 +9,8 @@ i18n_output_hash: ad5235390f3f
 
 Zmniejsz rozmiar pliku obrazu, określając poziom jakości lub docelowy rozmiar pliku w kilobajtach. Narzędzie wykorzystuje iteracyjne wyszukiwanie binarne, aby dokładnie trafić w docelowy rozmiar.
 
+Docelowe rozmiary liczą 1 KB jako 1000 bajtów, tak jak robią to formularze wysyłania, więc cel 20 KB nigdy nie zwraca więcej niż 20 000 bajtów. Narzędzie najpierw obniża jakość. Jeśli to nie wystarczy, zmniejsza obraz krok po kroku, a odpowiedź zawiera wtedy `resizedTo` z końcową szerokością i wysokością. Jeśli nawet najmniejszy krok nie pozwoli osiągnąć celu, żądanie kończy się niepowodzeniem z komunikatem, który to wyjaśnia.
+
 ## Punkt końcowy API {#api-endpoint}
 
 `POST /api/v1/tools/image/compress`
