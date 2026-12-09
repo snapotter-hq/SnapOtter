@@ -1,9 +1,9 @@
 ---
 description: "Das Format des Fehlerkörpers, die stabilen Codes und was bei jedem Code zu tun ist."
 title: "Fehlercodes"
-i18n_source_hash: abef7cb9a1df
+i18n_source_hash: fc63c2358d4c
 i18n_provenance: machine
-i18n_output_hash: 6dd1e4733114
+i18n_output_hash: 3a4258430397
 i18n_hash_version: 2
 ---
 
@@ -178,7 +178,7 @@ Tools, Batch-Läufe und Pipelines, die ein optionales KI-Bundle benötigen, verw
 | `NESTING_TOO_DEEP` | 400 | Das JSON oder XML ist mehr als 100 Ebenen tief verschachtelt. | Flachen Sie das Dokument ab und konvertieren Sie es dann. |
 | `IMAGE_UNDECODABLE` | 400 | Das Bild kann nicht dekodiert werden, oder seine Abmessungen können nicht gelesen werden. Die Datei ist möglicherweise beschädigt oder verwendet eine Kodierung, die der Decoder nicht unterstützt. | Exportieren Sie das Bild aus einer anderen App neu oder konvertieren Sie es zuerst in PNG oder JPEG. |
 | `INVALID_SETTINGS` | 400 | Eine Einstellung liegt außerhalb des gültigen Bereichs oder passt nicht zu dieser Datei: ein Zuschnitt außerhalb des Bildes, eine Größenänderung auf null, ein GIF-Frame, den die Animation nicht hat, eine Passfoto-Vorgabe, die nicht existiert. Der Text von `error` benennt die Einstellung. | Korrigieren Sie die in `error` genannte Einstellung und versuchen Sie es dann erneut. |
-| `CHART_DATA_INVALID` | 400 | Chart Maker konnte keine Diagrammdaten aus der Datei lesen: Die CSV oder das JSON lässt sich nicht parsen, hat keine numerische Spalte, hat mehr als 100 Zeilen oder enthält einen negativen Wert. Der Text von `error` gibt an, was zutrifft. | Senden Sie CSV oder JSON mit bis zu 100 Zeilen, jeweils ein Label und eine Zahl von null oder mehr. |
+| `CHART_DATA_INVALID` | 400 | Chart Maker konnte keine Diagrammdaten aus der Datei lesen: Die CSV oder das JSON lässt sich nicht parsen, hat keine numerische Spalte, hat mehr Zeilen als die Datenpunkt-Obergrenze des Servers oder enthält einen negativen Wert. Der Text von `error` gibt an, was zutrifft. | Senden Sie CSV oder JSON mit Zeilen unterhalb der Obergrenze, jeweils ein Label und eine Zahl von null oder mehr. |
 | `NO_FACE_DETECTED` | 400 | Passport Photo hat kein Gesicht im Bild gefunden. | Senden Sie ein klares Foto von vorn mit guter Beleuchtung. |
 | `TARGET_SIZE_UNREACHABLE` | 400 | Die Komprimierung oder das Größenlimit eines Passfotos kann die Datei selbst nach dem Verkleinern nicht unter die angeforderte Größe bringen. | Fordern Sie eine größere Zielgröße an oder schneiden Sie das Bild zuerst zu. |
 | `TOO_MANY_PAGES` | 400 | Für OCR wurden mehr Seiten angefordert, als es in einem Job verarbeitet. | Wählen Sie mit dem Seitenbereich weniger Seiten aus. |

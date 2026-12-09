@@ -1,9 +1,9 @@
 ---
 title: "Codici di errore"
 description: "La struttura del corpo dell'errore, i codici stabili e cosa fare per ciascuno."
-i18n_source_hash: abef7cb9a1df
+i18n_source_hash: fc63c2358d4c
 i18n_provenance: machine
-i18n_output_hash: 1f79cc686bd6
+i18n_output_hash: 53431e8439b9
 i18n_hash_version: 2
 ---
 
@@ -178,7 +178,7 @@ Gli strumenti, le esecuzioni batch e le pipeline che richiedono un bundle AI opz
 | `NESTING_TOO_DEEP` | 400 | Il JSON o l'XML è annidato per più di 100 livelli. | Appiattisca il documento, quindi lo converta. |
 | `IMAGE_UNDECODABLE` | 400 | L'immagine non può essere decodificata, oppure non è possibile leggerne le dimensioni. Il file potrebbe essere danneggiato o usare una codifica che il decoder non supporta. | Riesporti l'immagine da un'altra applicazione, oppure la converta prima in PNG o JPEG. |
 | `INVALID_SETTINGS` | 400 | Un'impostazione è fuori intervallo o non è adatta a questo file: un ritaglio fuori dall'immagine, un ridimensionamento a zero, un fotogramma GIF che l'animazione non ha, una specifica di foto tessera che non esiste. Il testo di `error` indica l'impostazione. | Corregga l'impostazione indicata in `error`, quindi riprovi. |
-| `CHART_DATA_INVALID` | 400 | Chart Maker non è riuscito a leggere i dati del grafico dal file: il CSV o il JSON non viene analizzato, non ha colonne numeriche, ha più di 100 righe oppure contiene un valore negativo. Il testo di `error` indica quale. | Invii un CSV o un JSON con al massimo 100 righe, ciascuna con un'etichetta e un numero maggiore o uguale a zero. |
+| `CHART_DATA_INVALID` | 400 | Chart Maker non è riuscito a leggere i dati del grafico dal file: il CSV o il JSON non viene analizzato, non ha colonne numeriche, ha più righe del limite di punti dati del server oppure contiene un valore negativo. Il testo di `error` indica quale. | Invii un CSV o un JSON con un numero di righe entro il limite, ciascuna con un'etichetta e un numero maggiore o uguale a zero. |
 | `NO_FACE_DETECTED` | 400 | Passport Photo non ha trovato alcun volto nell'immagine. | Invii una foto nitida, frontale e ben illuminata. |
 | `TARGET_SIZE_UNREACHABLE` | 400 | La compressione, o il limite di dimensione di una foto tessera, non riesce a portare il file sotto la dimensione richiesta, nemmeno riducendone la scala. | Richieda una dimensione di destinazione maggiore, oppure ritagli prima l'immagine. |
 | `TOO_MANY_PAGES` | 400 | All'OCR sono state richieste più pagine di quante ne elabori in un solo job. | Selezioni meno pagine con l'intervallo di pagine. |

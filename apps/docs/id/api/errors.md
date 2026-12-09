@@ -1,9 +1,9 @@
 ---
 title: "Kode error"
 description: "Bentuk isi error, kode-kode yang stabil, dan apa yang perlu dilakukan untuk masing-masing kode."
-i18n_source_hash: abef7cb9a1df
+i18n_source_hash: fc63c2358d4c
 i18n_provenance: machine
-i18n_output_hash: 57ecbf81a4c9
+i18n_output_hash: c7a216457748
 i18n_hash_version: 2
 ---
 
@@ -178,7 +178,7 @@ Alat, proses batch, dan pipeline yang memerlukan bundel AI opsional menggunakan 
 | `NESTING_TOO_DEEP` | 400 | JSON atau XML bersarang lebih dari 100 tingkat. | Ratakan dokumen, lalu konversi. |
 | `IMAGE_UNDECODABLE` | 400 | Gambar tidak dapat didekode, atau dimensinya tidak dapat dibaca. File mungkin rusak atau menggunakan encoding yang tidak didukung decoder. | Ekspor ulang gambar dari aplikasi lain, atau konversi ke PNG atau JPEG terlebih dahulu. |
 | `INVALID_SETTINGS` | 400 | Sebuah pengaturan di luar rentang atau tidak cocok dengan file ini: pemotongan di luar gambar, perubahan ukuran menjadi nol, frame GIF yang tidak ada pada animasi, spesifikasi paspor yang tidak ada. Teks `error` menyebutkan pengaturannya. | Perbaiki pengaturan yang disebutkan di `error`, lalu coba lagi. |
-| `CHART_DATA_INVALID` | 400 | Chart Maker tidak dapat membaca data grafik dari file: CSV atau JSON tidak dapat di-parse, tidak memiliki kolom numerik, memiliki lebih dari 100 baris, atau memiliki nilai negatif. Teks `error` menjelaskan yang mana. | Kirim CSV atau JSON dengan hingga 100 baris, masing-masing berisi label dan angka nol atau lebih. |
+| `CHART_DATA_INVALID` | 400 | Chart Maker tidak dapat membaca data grafik dari file: CSV atau JSON tidak dapat di-parse, tidak memiliki kolom numerik, memiliki lebih banyak baris daripada batas titik data server, atau memiliki nilai negatif. Teks `error` menjelaskan yang mana. | Kirim CSV atau JSON dengan jumlah baris di bawah batas, masing-masing berisi label dan angka nol atau lebih. |
 | `NO_FACE_DETECTED` | 400 | Passport Photo tidak menemukan wajah pada gambar. | Kirim foto yang jelas, menghadap ke depan, dengan pencahayaan yang baik. |
 | `TARGET_SIZE_UNREACHABLE` | 400 | Kompresi, atau batas ukuran foto paspor, tidak dapat membuat file lebih kecil dari ukuran yang diminta, bahkan setelah diperkecil. | Minta ukuran target yang lebih besar, atau potong gambar terlebih dahulu. |
 | `TOO_MANY_PAGES` | 400 | OCR diminta memproses lebih banyak halaman daripada yang diproses dalam satu job. | Pilih lebih sedikit halaman dengan rentang halaman. |

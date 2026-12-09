@@ -1,9 +1,9 @@
 ---
 title: "Códigos de error"
 description: "La estructura del cuerpo de error, los códigos estables y qué hacer ante cada uno."
-i18n_source_hash: abef7cb9a1df
+i18n_source_hash: fc63c2358d4c
 i18n_provenance: machine
-i18n_output_hash: 79c809578d07
+i18n_output_hash: e680a6efdccd
 i18n_hash_version: 2
 ---
 
@@ -178,7 +178,7 @@ Las herramientas, ejecuciones por lotes y pipelines que necesitan un paquete de 
 | `NESTING_TOO_DEEP` | 400 | El JSON o XML está anidado a más de 100 niveles de profundidad. | Aplane el documento y luego conviértalo. |
 | `IMAGE_UNDECODABLE` | 400 | No se puede decodificar la imagen, o no se pueden leer sus dimensiones. El archivo puede estar dañado o usar una codificación que el decodificador no admite. | Exporte la imagen de nuevo desde otra aplicación, o conviértala primero a PNG o JPEG. |
 | `INVALID_SETTINGS` | 400 | Una configuración está fuera de rango o no se ajusta a este archivo: un recorte fuera de la imagen, un cambio de tamaño a cero, un fotograma GIF que la animación no tiene, una especificación de pasaporte que no existe. El texto de `error` nombra la configuración. | Corrija la configuración indicada en `error` y reintente. |
-| `CHART_DATA_INVALID` | 400 | Chart Maker no pudo leer los datos del gráfico del archivo: el CSV o JSON no se analiza, no tiene columna numérica, tiene más de 100 filas o tiene un valor negativo. El texto de `error` indica cuál. | Envíe un CSV o JSON con hasta 100 filas, cada una con una etiqueta y un número mayor o igual a cero. |
+| `CHART_DATA_INVALID` | 400 | Chart Maker no pudo leer los datos del gráfico del archivo: el CSV o JSON no se analiza, no tiene columna numérica, tiene más filas que el límite de puntos de datos del servidor o tiene un valor negativo. El texto de `error` indica cuál. | Envíe un CSV o JSON con filas por debajo del límite, cada una con una etiqueta y un número mayor o igual a cero. |
 | `NO_FACE_DETECTED` | 400 | Passport Photo no encontró ningún rostro en la imagen. | Envíe una foto nítida, de frente y con buena iluminación. |
 | `TARGET_SIZE_UNREACHABLE` | 400 | La compresión, o el límite de tamaño de una foto de pasaporte, no puede dejar el archivo por debajo del tamaño solicitado, ni siquiera reduciendo su escala. | Pida un tamaño objetivo mayor o recorte primero la imagen. |
 | `TOO_MANY_PAGES` | 400 | Se pidió a OCR más páginas de las que procesa en un solo trabajo. | Seleccione menos páginas con el rango de páginas. |

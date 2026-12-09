@@ -1,9 +1,9 @@
 ---
 title: "Codes d'erreur"
 description: "La forme du corps d'erreur, les codes stables et la marche à suivre pour chacun."
-i18n_source_hash: abef7cb9a1df
+i18n_source_hash: fc63c2358d4c
 i18n_provenance: machine
-i18n_output_hash: bc0cc91ddb16
+i18n_output_hash: ec81873da353
 i18n_hash_version: 2
 ---
 
@@ -178,7 +178,7 @@ Les outils, les exécutions par lot et les pipelines qui nécessitent un bundle 
 | `NESTING_TOO_DEEP` | 400 | Le JSON ou le XML est imbriqué sur plus de 100 niveaux. | Aplatissez le document, puis convertissez-le. |
 | `IMAGE_UNDECODABLE` | 400 | L'image ne peut pas être décodée, ou ses dimensions ne peuvent pas être lues. Le fichier est peut-être endommagé ou utilise un encodage que le décodeur ne prend pas en charge. | Réexportez l'image depuis une autre application, ou convertissez-la d'abord en PNG ou JPEG. |
 | `INVALID_SETTINGS` | 400 | Un paramètre est hors plage ou ne convient pas à ce fichier : un recadrage hors de l'image, un redimensionnement à zéro, une image de GIF que l'animation n'a pas, une spécification de photo d'identité qui n'existe pas. Le texte de `error` nomme le paramètre. | Corrigez le paramètre nommé dans `error`, puis réessayez. |
-| `CHART_DATA_INVALID` | 400 | Chart Maker n'a pas pu lire les données du graphique dans le fichier : le CSV ou le JSON ne s'analyse pas, n'a aucune colonne numérique, a plus de 100 lignes, ou a une valeur négative. Le texte de `error` précise lequel. | Envoyez un CSV ou un JSON de 100 lignes au maximum, chacune avec une étiquette et un nombre supérieur ou égal à zéro. |
+| `CHART_DATA_INVALID` | 400 | Chart Maker n'a pas pu lire les données du graphique dans le fichier : le CSV ou le JSON ne s'analyse pas, n'a aucune colonne numérique, a plus de lignes que la limite de points de données du serveur, ou a une valeur négative. Le texte de `error` précise lequel. | Envoyez un CSV ou un JSON avec un nombre de lignes sous la limite, chacune avec une étiquette et un nombre supérieur ou égal à zéro. |
 | `NO_FACE_DETECTED` | 400 | Passport Photo n'a trouvé aucun visage dans l'image. | Envoyez une photo nette, de face, bien éclairée. |
 | `TARGET_SIZE_UNREACHABLE` | 400 | La compression, ou la limite de taille d'une photo d'identité, ne peut pas amener le fichier sous la taille demandée, même après réduction. | Demandez une taille cible plus grande, ou recadrez d'abord l'image. |
 | `TOO_MANY_PAGES` | 400 | L'OCR a reçu la demande de traiter plus de pages qu'il n'en traite en une tâche. | Sélectionnez moins de pages avec la plage de pages. |

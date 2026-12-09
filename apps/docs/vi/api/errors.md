@@ -1,9 +1,9 @@
 ---
 title: "Mã lỗi"
 description: "Cấu trúc nội dung lỗi, các mã ổn định và cách xử lý từng mã."
-i18n_source_hash: abef7cb9a1df
+i18n_source_hash: fc63c2358d4c
 i18n_provenance: machine
-i18n_output_hash: 1848ed1612e7
+i18n_output_hash: 9a6acfec9f48
 i18n_hash_version: 2
 ---
 
@@ -178,7 +178,7 @@ Các công cụ, lần chạy hàng loạt và pipeline cần một gói AI tùy
 | `NESTING_TOO_DEEP` | 400 | JSON hoặc XML lồng nhau sâu hơn 100 cấp. | Làm phẳng tài liệu, rồi chuyển đổi. |
 | `IMAGE_UNDECODABLE` | 400 | Không giải mã được ảnh, hoặc không đọc được kích thước của ảnh. Tệp có thể bị hỏng hoặc dùng một kiểu mã hóa mà bộ giải mã không hỗ trợ. | Xuất lại ảnh từ ứng dụng khác, hoặc chuyển sang PNG hay JPEG trước. |
 | `INVALID_SETTINGS` | 400 | Một thiết lập nằm ngoài phạm vi hoặc không phù hợp với tệp này: vùng cắt nằm ngoài ảnh, thay đổi kích thước bằng không, một khung hình GIF mà ảnh động không có, một quy cách ảnh hộ chiếu không tồn tại. Văn bản `error` nêu rõ thiết lập đó. | Sửa thiết lập được nêu trong `error`, rồi thử lại. |
-| `CHART_DATA_INVALID` | 400 | Chart Maker không đọc được dữ liệu biểu đồ từ tệp: CSV hoặc JSON không phân tích được, không có cột số, có hơn 100 dòng, hoặc có giá trị âm. Văn bản `error` cho biết lỗi cụ thể. | Gửi CSV hoặc JSON tối đa 100 dòng, mỗi dòng gồm một nhãn và một số không âm. |
+| `CHART_DATA_INVALID` | 400 | Chart Maker không đọc được dữ liệu biểu đồ từ tệp: CSV hoặc JSON không phân tích được, không có cột số, có nhiều dòng hơn giới hạn điểm dữ liệu của máy chủ, hoặc có giá trị âm. Văn bản `error` cho biết lỗi cụ thể. | Gửi CSV hoặc JSON với số dòng trong giới hạn, mỗi dòng gồm một nhãn và một số không âm. |
 | `NO_FACE_DETECTED` | 400 | Passport Photo không tìm thấy khuôn mặt trong ảnh. | Gửi ảnh chụp rõ, nhìn thẳng, đủ sáng. |
 | `TARGET_SIZE_UNREACHABLE` | 400 | Nén ảnh, hoặc giới hạn kích thước của ảnh hộ chiếu, không thể đưa tệp xuống dưới kích thước yêu cầu, ngay cả sau khi thu nhỏ. | Yêu cầu kích thước mục tiêu lớn hơn, hoặc cắt ảnh trước. |
 | `TOO_MANY_PAGES` | 400 | OCR được yêu cầu xử lý nhiều trang hơn mức nó xử lý trong một tác vụ. | Chọn ít trang hơn bằng phạm vi trang. |

@@ -1,9 +1,9 @@
 ---
 title: "错误码"
 description: "错误响应体的结构、稳定的错误码，以及每种错误的处理方式。"
-i18n_source_hash: abef7cb9a1df
+i18n_source_hash: fc63c2358d4c
 i18n_provenance: machine
-i18n_output_hash: a624ee30766d
+i18n_output_hash: 9c35460a62ee
 i18n_hash_version: 2
 ---
 
@@ -178,7 +178,7 @@ SCIM 路由返回 RFC 7644 错误信封（`schemas`、`detail`、`status`，有�
 | `NESTING_TOO_DEEP` | 400 | JSON 或 XML 的嵌套层级超过 100 层。 | 将文档扁平化，然后再转换。 |
 | `IMAGE_UNDECODABLE` | 400 | 无法解码该图片，或无法读取其尺寸。文件可能已损坏，或使用了解码器不支持的编码。 | 用其他应用重新导出该图片，或先将其转换为 PNG 或 JPEG。 |
 | `INVALID_SETTINGS` | 400 | 某项设置超出范围或不适用于此文件：裁剪区域超出图片、缩放尺寸为零、动画中不存在的 GIF 帧、不存在的证件照规格。`error` 文本会指出具体设置。 | 修正 `error` 中指出的设置，然后重试。 |
-| `CHART_DATA_INVALID` | 400 | 图表制作器无法从文件中读取图表数据：CSV 或 JSON 无法解析、没有数值列、超过 100 行，或包含负值。`error` 文本会说明具体原因。 | 发送最多 100 行的 CSV 或 JSON，每行包含一个标签和一个大于等于零的数字。 |
+| `CHART_DATA_INVALID` | 400 | 图表制作器无法从文件中读取图表数据：CSV 或 JSON 无法解析、没有数值列、行数超过服务器的数据点上限，或包含负值。`error` 文本会说明具体原因。 | 发送行数在上限以内的 CSV 或 JSON，每行包含一个标签和一个大于等于零的数字。 |
 | `NO_FACE_DETECTED` | 400 | 证件照在图片中未检测到人脸。 | 发送光线良好、正面清晰的照片。 |
 | `TARGET_SIZE_UNREACHABLE` | 400 | 压缩或证件照的大小限制，即使缩小尺寸后也无法使文件小于所要求的大小。 | 请求更大的目标大小，或先裁剪图片。 |
 | `TOO_MANY_PAGES` | 400 | OCR 被要求处理的页数超过了单个任务可处理的上限。 | 通过页码范围选择更少的页。 |
