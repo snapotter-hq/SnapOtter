@@ -66,6 +66,26 @@ describe.skipIf(!pdfcpuAvailable())("nup-pdf (requires pdfcpu)", () => {
       rmSync(dir, { recursive: true, force: true });
     }
   }, 60_000);
+
+  it("draws the page border by default and drops it when border is false", async () => {
+    const download = async (settings: Record<string, unknown>) => {
+      const res = await runTool(settings);
+      expect(res.statusCode).toBe(200);
+      const envelope = JSON.parse(res.body);
+      const dl = await testApp.app.inject({ method: "GET", url: envelope.downloadUrl });
+      expect(dl.statusCode).toBe(200);
+      return dl.rawPayload;
+    };
+
+    const defaultPayload = await download({ perSheet: 2 });
+    const borderOn = await download({ perSheet: 2, border: true });
+    const borderOff = await download({ perSheet: 2, border: false });
+
+    // border:true matches the old default, and border:false writes fewer bytes
+    // because pdfcpu's per-sheet border rectangle is gone.
+    expect(borderOn.length).toBe(defaultPayload.length);
+    expect(borderOff.length).toBeLessThan(borderOn.length);
+  }, 60_000);
 });
 
 describe("nup-pdf validation (ungated)", () => {

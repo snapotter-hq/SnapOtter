@@ -1076,6 +1076,7 @@ const SETTINGS_VARIATIONS: Record<string, Variation[]> = {
     { label: "4 per sheet", settings: { perSheet: 4 } },
     { label: "9 per sheet", settings: { perSheet: 9 } },
     { label: "16 per sheet", settings: { perSheet: 16 } },
+    { label: "4 per sheet without borders", settings: { perSheet: 4, border: false } },
   ],
 
   "booklet-pdf": [

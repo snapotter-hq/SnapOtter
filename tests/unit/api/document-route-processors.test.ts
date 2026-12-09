@@ -1897,7 +1897,7 @@ describe("ghostscript, libreoffice, pdfcpu, and qpdf route signal forwarding (#3
         join(scratchDir, "in-doc.pdf"),
         4,
         join(scratchDir, "doc_nup.pdf"),
-        { signal: nupCtx.signal },
+        { signal: nupCtx.signal, border: true },
       );
 
       const bookletCtx = { ...createCtx(scratchDir, "doc.pdf"), settings: { perSheet: 2 } };

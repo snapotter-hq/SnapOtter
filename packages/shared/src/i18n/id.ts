@@ -4211,6 +4211,7 @@ export const id: TranslationKeys = {
     },
     "nup-pdf": {
       perSheet: "Halaman per lembar",
+      border: "Batas halaman",
       submit: "Susun",
       submitBatch: "Susun ({count} file)",
       progressLabel: "Menyusun",

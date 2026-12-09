@@ -619,6 +619,30 @@ describe("pdfcpuNup", () => {
     expect(h.lastArgs()).toEqual(["-c", "disable", "nup", "/out.pdf", "4", "/in.pdf"]);
   });
 
+  it("passes border:off in the description when borders are disabled", async () => {
+    h.nextClose({ code: 0 });
+    await import("../src/pdfcpu.js").then((m) =>
+      m.pdfcpuNup("/in.pdf", 4, "/out.pdf", { border: false }),
+    );
+    expect(h.lastArgs()).toEqual([
+      "-c",
+      "disable",
+      "nup",
+      "border:off",
+      "/out.pdf",
+      "4",
+      "/in.pdf",
+    ]);
+  });
+
+  it("passes border:on in the description when borders are enabled", async () => {
+    h.nextClose({ code: 0 });
+    await import("../src/pdfcpu.js").then((m) =>
+      m.pdfcpuNup("/in.pdf", 4, "/out.pdf", { border: true }),
+    );
+    expect(h.lastArgs()).toEqual(["-c", "disable", "nup", "border:on", "/out.pdf", "4", "/in.pdf"]);
+  });
+
   it("accepts each valid n-up value", async () => {
     for (const n of [2, 3, 4, 8, 9, 12, 16] as const) {
       h.nextClose({ code: 0 });

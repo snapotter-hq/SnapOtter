@@ -4149,6 +4149,7 @@ export const th: TranslationKeys = {
     },
     "nup-pdf": {
       perSheet: "จำนวนหน้าต่อแผ่น",
+      border: "เส้นขอบหน้า",
       submit: "จัดเรียง",
       submitBatch: "จัดเรียง ({count} ไฟล์)",
       progressLabel: "กำลังจัดเรียง",

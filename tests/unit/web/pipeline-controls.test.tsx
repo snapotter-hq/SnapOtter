@@ -181,6 +181,14 @@ describe("NupPdfControls", async () => {
     const onChange = vi.fn();
     render(<NupPdfControls onChange={onChange} />);
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ perSheet: 2 }));
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ border: true }));
+  });
+
+  it("emits border=false after the page border checkbox is cleared", async () => {
+    const onChange = vi.fn();
+    render(<NupPdfControls onChange={onChange} />);
+    await userEvent.click(screen.getByRole("checkbox"));
+    expect(onChange).toHaveBeenLastCalledWith({ perSheet: 2, border: false });
   });
 });
 

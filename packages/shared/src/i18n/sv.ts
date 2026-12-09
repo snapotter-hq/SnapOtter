@@ -4206,6 +4206,7 @@ export const sv: TranslationKeys = {
     },
     "nup-pdf": {
       perSheet: "Sidor per ark",
+      border: "Sidramar",
       submit: "Ordna",
       submitBatch: "Ordna ({count} filer)",
       progressLabel: "Ordnar",
