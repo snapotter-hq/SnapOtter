@@ -118,11 +118,29 @@ test.describe("Organize PDF page grid", () => {
 
     // Keyboard is steadier than a pointer drag in CI. Space picks the tile up,
     // two ArrowLeft presses move it ahead of pages 1 and 2, Space drops it.
+    // The keyboard sensor attaches its move listener a tick after the drag
+    // starts, so each step waits on an explicit signal instead of pressing all
+    // four keys back to back: the drag overlay proves the pickup landed, and
+    // its position proves each ArrowLeft was consumed.
+    const overlay = page.getByTestId("organize-drag-overlay");
+    const overlayLeft = async () => {
+      const box = await overlay.boundingBox();
+      return box ? Math.round(box.x) : Number.NaN;
+    };
+
     await page.getByTestId("organize-page-3").focus();
     await page.keyboard.press("Space");
+    await expect(overlay).toBeVisible();
+
+    const pickupX = await overlayLeft();
     await page.keyboard.press("ArrowLeft");
+    await expect.poll(overlayLeft).toBeLessThan(pickupX);
+    const firstMoveX = await overlayLeft();
     await page.keyboard.press("ArrowLeft");
+    await expect.poll(overlayLeft).toBeLessThan(firstMoveX);
+
     await page.keyboard.press("Space");
+    await expect(overlay).toBeHidden();
 
     const orderInput = page.locator("#op-order");
     await expect(orderInput).toHaveAttribute("readonly", "");
