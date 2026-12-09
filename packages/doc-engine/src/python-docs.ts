@@ -264,6 +264,119 @@ export async function pdfTextPy(
   };
 }
 
+/** One image object lifted out of a PDF, already written to `outDir`. */
+export interface PdfExtractedImage {
+  page: number;
+  name: string;
+  width: number;
+  height: number;
+  size: number;
+  ext: string;
+}
+
+/** What one extraction run produced and what it deliberately left behind. */
+export interface PdfExtractImagesResult {
+  pages: number;
+  selectedPages: number[];
+  images: PdfExtractedImage[];
+  skippedSmall: number;
+  skippedLarge: number;
+  skippedMasks: number;
+  duplicates: number;
+}
+
+export type PdfImageFormat = "original" | "png" | "jpg";
+
+export interface PdfExtractImagesOptions {
+  /** 1-based pages to read, or null for every page. */
+  pages: number[] | null;
+  /** Skip images narrower or shorter than this, in pixels. 0 keeps every size. */
+  minSize: number;
+  format: PdfImageFormat;
+}
+
+function isExtractedImage(value: unknown): value is PdfExtractedImage {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const image = value as Record<string, unknown>;
+  return (
+    typeof image.page === "number" &&
+    typeof image.name === "string" &&
+    image.name.length > 0 &&
+    typeof image.width === "number" &&
+    typeof image.height === "number" &&
+    typeof image.size === "number"
+  );
+}
+
+/**
+ * Extract the image objects a PDF embeds, at their native resolution
+ * (PyMuPDF `get_page_images` / `extract_image`), writing one file per image
+ * into `outDir`. The script reports what it skipped so the caller can say it
+ * rather than hand back a shorter list with no explanation.
+ */
+export async function pdfExtractImagesPy(
+  inPath: string,
+  outDir: string,
+  options: PdfExtractImagesOptions,
+  opts?: DocsScriptOptions,
+): Promise<PdfExtractImagesResult> {
+  const runOpts = buildDocsRunOpts(opts, 300_000);
+  const stdout = await runDocsScript(
+    "doc_extract_images",
+    {
+      path: inPath,
+      outDir,
+      pages: options.pages,
+      minSize: options.minSize,
+      format: options.format,
+    },
+    runOpts,
+  ).catch(withDamageClassification);
+  const parsed = parseDocsJson<{
+    ok?: boolean;
+    error?: unknown;
+    code?: unknown;
+    pages?: unknown;
+    selectedPages?: unknown;
+    images?: unknown;
+    skippedSmall?: unknown;
+    skippedLarge?: unknown;
+    skippedMasks?: unknown;
+    duplicates?: unknown;
+  }>("doc_extract_images", stdout);
+  if ("error" in parsed) {
+    const detail = formatDocsError(parsed.error, stdout);
+    // A build without PyMuPDF is the operator's container, not the caller's
+    // file: say which engine is missing instead of a 422 "Processing failed".
+    if (detail.includes("PyMuPDF not installed")) {
+      throw new SafeError(
+        "Image extraction is unavailable on this server because PyMuPDF is not installed.",
+        { kind: "operational", code: "ENGINE_UNAVAILABLE", statusCode: 503 },
+      );
+    }
+    // The script's codes describe something the caller can fix (an empty
+    // selection, an encrypted file, too many images), so they answer 400
+    // instead of becoming a worker fault.
+    if (typeof parsed.code === "string" && parsed.code) {
+      throw new ToolInputError(detail, { code: parsed.code });
+    }
+    throw new Error(`doc_extract_images failed: ${detail}`);
+  }
+  if (!Array.isArray(parsed.images) || !parsed.images.every(isExtractedImage)) {
+    throw new Error(`doc_extract_images failed: ${stdout.slice(0, 200)}`);
+  }
+  const count = (value: unknown) => (typeof value === "number" ? value : 0);
+  return {
+    pages: count(parsed.pages),
+    selectedPages: Array.isArray(parsed.selectedPages) ? parsed.selectedPages.map(Number) : [],
+    images: parsed.images,
+    skippedSmall: count(parsed.skippedSmall),
+    skippedLarge: count(parsed.skippedLarge),
+    skippedMasks: count(parsed.skippedMasks),
+    duplicates: count(parsed.duplicates),
+  };
+}
+
 /** PDF to Markdown with inferred headings, lists and tables (PyMuPDF). Long-running: 5 min timeout. */
 export async function pdfToMarkdownPy(
   inPath: string,

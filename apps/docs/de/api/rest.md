@@ -1,8 +1,8 @@
 ---
 description: "Vollständige REST-API-Referenz. Tool-Endpunkte, Stapelverarbeitung, Pipelines, Dateibibliothek, Authentifizierung, Teams und Admin-Operationen."
-i18n_source_hash: 96e0b4b21ba3
+i18n_source_hash: c5a73fca84eb
 i18n_provenance: human
-i18n_output_hash: 5b011e5489a3
+i18n_output_hash: ba81d7b86a2e
 i18n_hash_version: 2
 ---
 
@@ -365,6 +365,7 @@ Alle KI-Tools laufen auf Ihrer Hardware: standardmäßig auf der CPU oder auf NV
 | `pdf-to-text` | PDF zu Text | - |
 | `pdf-to-excel` | PDF zu Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF zu Word | - |
+| `extract-pdf-images` | Bilder aus PDF extrahieren | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF zu Markdown | - (gibt eine `.md`-Datei aus) |
 | `pdf-metadata` | PDF-Metadaten | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | Dokument konvertieren | `format` (docx/odt/rtf/txt) |

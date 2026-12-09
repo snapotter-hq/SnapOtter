@@ -1,8 +1,8 @@
 ---
 description: "Riferimento completo dell'API REST. Endpoint degli strumenti, elaborazione batch, pipeline, libreria file, autenticazione, team e operazioni di amministrazione."
-i18n_source_hash: 96e0b4b21ba3
+i18n_source_hash: c5a73fca84eb
 i18n_provenance: human
-i18n_output_hash: 9f5781e92e7c
+i18n_output_hash: c88aeb23870c
 i18n_hash_version: 2
 ---
 
@@ -365,6 +365,7 @@ Tutti gli strumenti AI vengono eseguiti sul tuo hardware: CPU per impostazione p
 | `pdf-to-text` | PDF in testo | - |
 | `pdf-to-excel` | PDF in Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF in Word | - |
+| `extract-pdf-images` | Estrai immagini da PDF | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF in Markdown | - (produce un file `.md`) |
 | `pdf-metadata` | Metadati PDF | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | Converti documento | `format` (docx/odt/rtf/txt) |

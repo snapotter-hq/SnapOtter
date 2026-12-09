@@ -12820,6 +12820,54 @@
     "invalidProbes": []
   },
   {
+    "id": "extract-pdf-images",
+    "name": "Extract Images from PDF",
+    "modality": "document",
+    "section": "pdf",
+    "acceptedInputs": [".pdf"],
+    "executionHint": "fast",
+    "outputModality": "image",
+    "isAI": false,
+    "registered": true,
+    "axes": [
+      {
+        "key": "minSize",
+        "values": [0, 8192, 16383, null]
+      },
+      {
+        "key": "format",
+        "values": ["original", "png", "jpg", null]
+      }
+    ],
+    "invalidProbes": [
+      {
+        "key": "minSize",
+        "value": -1,
+        "why": "below declared min"
+      },
+      {
+        "key": "minSize",
+        "value": 16384,
+        "why": "above declared max"
+      },
+      {
+        "key": "minSize",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "format",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "format",
+        "value": 12345,
+        "why": "wrong type"
+      }
+    ]
+  },
+  {
     "id": "pdf-metadata",
     "name": "PDF Metadata",
     "modality": "document",

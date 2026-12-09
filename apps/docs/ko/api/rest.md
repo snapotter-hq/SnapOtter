@@ -1,8 +1,8 @@
 ---
 description: "전체 REST API 레퍼런스. 도구 엔드포인트, 배치 처리, 파이프라인, 파일 라이브러리, 인증, 팀, 관리 작업."
-i18n_source_hash: 96e0b4b21ba3
+i18n_source_hash: c5a73fca84eb
 i18n_provenance: human
-i18n_output_hash: be23dce37dc1
+i18n_output_hash: fb00a702b5fa
 i18n_hash_version: 2
 ---
 
@@ -365,6 +365,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `pdf-to-text` | PDF를 텍스트로 | - |
 | `pdf-to-excel` | PDF를 Excel로 | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF를 Word로 | - |
+| `extract-pdf-images` | PDF에서 이미지 추출 | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF를 Markdown으로 | - (`.md` 파일 출력) |
 | `pdf-metadata` | PDF 메타데이터 | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | 문서 변환 | `format`(docx/odt/rtf/txt) |

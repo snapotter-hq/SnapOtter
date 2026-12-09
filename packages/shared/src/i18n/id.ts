@@ -1377,6 +1377,10 @@ export const id: TranslationKeys = {
       name: "PDF ke Word",
       description: "Terbaik untuk PDF berbasis teks; halaman pindaian memerlukan OCR",
     },
+    "extract-pdf-images": {
+      name: "Ekstrak Gambar dari PDF",
+      description: "Mengambil gambar yang tertanam dalam PDF pada resolusi aslinya",
+    },
     "pdf-metadata": {
       name: "Metadata PDF",
       description: "Baca dan tulis metadata dokumen PDF",
@@ -2034,6 +2038,35 @@ export const id: TranslationKeys = {
         other: "Konversi {count} halaman",
       },
       downloadAllZip: "Unduh Semua (ZIP)",
+    },
+    "extract-pdf-images": {
+      pages: "Halaman",
+      allPages: "Semua halaman",
+      pagesHint: "mis. 1-3, 5, 8-10. Biarkan kosong untuk membaca setiap halaman.",
+      minSize: "Ukuran minimum (px)",
+      minSizeHint:
+        "Lewati gambar yang lebih sempit atau lebih pendek dari ini. 0 menyimpan semua ukuran.",
+      outputFormat: "Format keluaran",
+      formatOriginal: "Pertahankan asli",
+      formatPng: "PNG",
+      formatJpg: "JPEG",
+      formatHint:
+        "Pertahankan asli memakai byte yang tersimpan di PDF. Gambar CMYK dan bermasker dikonversi ke PNG agar terbuka dengan benar.",
+      submit: "Ekstrak gambar",
+      submitBatch: "Ekstrak gambar dari {count} PDF",
+      progressLabel: "Mengekstrak gambar",
+      resultCount: {
+        one: "{count} gambar diekstrak",
+        other: "{count} gambar diekstrak",
+      },
+      skippedSmall: {
+        one: "{count} gambar lebih kecil dilewati",
+        other: "{count} gambar lebih kecil dilewati",
+      },
+      skippedLarge: {
+        one: "{count} gambar terlalu besar untuk diekstrak",
+        other: "{count} gambar terlalu besar untuk diekstrak",
+      },
     },
     favicon: {
       preview: "Pratinjau",

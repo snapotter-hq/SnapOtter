@@ -1104,6 +1104,10 @@ export const zhTW: TranslationKeys = {
       name: "PDF 轉 Word",
       description: "適用於文字型 PDF；掃描頁面需使用 OCR",
     },
+    "extract-pdf-images": {
+      name: "從 PDF 擷取圖片",
+      description: "以原始解析度擷取 PDF 中內嵌的圖片",
+    },
     "pdf-metadata": {
       name: "PDF 中繼資料",
       description: "讀取及寫入 PDF 文件中繼資料",
@@ -1737,6 +1741,34 @@ export const zhTW: TranslationKeys = {
         other: "轉換{count}頁",
       },
       downloadAllZip: "全部下載（ZIP）",
+    },
+    "extract-pdf-images": {
+      pages: "頁面",
+      allPages: "所有頁面",
+      pagesHint: "例如 1-3、5、8-10。留空則讀取每一頁。",
+      minSize: "最小尺寸 (px)",
+      minSizeHint: "略過比此值更窄或更矮的圖片。0 保留所有尺寸。",
+      outputFormat: "輸出格式",
+      formatOriginal: "保留原圖",
+      formatPng: "PNG",
+      formatJpg: "JPEG",
+      formatHint:
+        "保留原圖使用 PDF 中儲存的位元組。CMYK 圖片與含遮罩的圖片會轉為 PNG，以便正常開啟。",
+      submit: "擷取圖片",
+      submitBatch: "從 {count} 個 PDF 擷取圖片",
+      progressLabel: "正在擷取圖片",
+      resultCount: {
+        one: "已擷取 {count} 張圖片",
+        other: "已擷取 {count} 張圖片",
+      },
+      skippedSmall: {
+        one: "已略過 {count} 張較小的圖片",
+        other: "已略過 {count} 張較小的圖片",
+      },
+      skippedLarge: {
+        one: "{count} 張圖片過大，無法擷取",
+        other: "{count} 張圖片過大，無法擷取",
+      },
     },
     favicon: {
       preview: "預覽",

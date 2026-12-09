@@ -1,8 +1,8 @@
 ---
 description: "संपूर्ण REST API संदर्भ। टूल एंडपॉइंट, बैच प्रोसेसिंग, पाइपलाइन, फ़ाइल लाइब्रेरी, प्रमाणीकरण, टीमें और एडमिन संचालन।"
-i18n_source_hash: 96e0b4b21ba3
+i18n_source_hash: c5a73fca84eb
 i18n_provenance: human
-i18n_output_hash: 86d2a56a681a
+i18n_output_hash: 60ab9e8ed03d
 i18n_hash_version: 2
 ---
 
@@ -365,6 +365,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `pdf-to-text` | PDF से टेक्स्ट | - |
 | `pdf-to-excel` | PDF से Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF से Word | - |
+| `extract-pdf-images` | PDF से इमेज निकालें | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF से Markdown | - (`.md` फ़ाइल लौटाता है) |
 | `pdf-metadata` | PDF मेटाडेटा | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | डॉक्यूमेंट कन्वर्ट करें | `format` (docx/odt/rtf/txt) |

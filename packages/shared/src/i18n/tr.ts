@@ -1383,6 +1383,10 @@ export const tr: TranslationKeys = {
       name: "PDF'den Word'e",
       description: "Metin tabanlı PDF'ler için idealdir; taranmış sayfalar OCR gerektirir",
     },
+    "extract-pdf-images": {
+      name: "PDF'ten Görsel Çıkar",
+      description: "PDF içine gömülü görselleri özgün çözünürlüklerinde çıkarır",
+    },
     "pdf-metadata": {
       name: "PDF Meta Verisi",
       description: "PDF belge meta verilerini oku ve yaz",
@@ -2043,6 +2047,34 @@ export const tr: TranslationKeys = {
         other: "{count} sayfayı dönüştür",
       },
       downloadAllZip: "Tümünü İndir (ZIP)",
+    },
+    "extract-pdf-images": {
+      pages: "Sayfalar",
+      allPages: "Tüm sayfalar",
+      pagesHint: "örn. 1-3, 5, 8-10. Her sayfayı okumak için boş bırakın.",
+      minSize: "En küçük boyut (px)",
+      minSizeHint: "Bundan dar veya kısa görselleri atlar. 0 tüm boyutları korur.",
+      outputFormat: "Çıktı biçimi",
+      formatOriginal: "Orijinali koru",
+      formatPng: "PNG",
+      formatJpg: "JPEG",
+      formatHint:
+        "Orijinali koru, PDF içinde saklanan baytları kullanır. CMYK ve maskeli görseller doğru açılması için PNG'ye dönüştürülür.",
+      submit: "Görselleri çıkar",
+      submitBatch: "{count} PDF'ten görsel çıkar",
+      progressLabel: "Görseller çıkarılıyor",
+      resultCount: {
+        one: "{count} görsel çıkarıldı",
+        other: "{count} görsel çıkarıldı",
+      },
+      skippedSmall: {
+        one: "{count} daha küçük görsel atlandı",
+        other: "{count} daha küçük görsel atlandı",
+      },
+      skippedLarge: {
+        one: "{count} görsel çıkarmak için çok büyüktü",
+        other: "{count} görsel çıkarmak için çok büyüktü",
+      },
     },
     favicon: {
       preview: "Önizleme",

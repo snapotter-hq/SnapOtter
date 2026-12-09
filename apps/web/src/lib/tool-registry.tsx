@@ -940,6 +940,11 @@ const ExtractZipSettings = lazy(() =>
     default: m.ExtractZipSettings,
   })),
 );
+const ExtractPdfImagesSettings = lazy(() =>
+  import("@/components/tools/extract-pdf-images-settings").then((m) => ({
+    default: m.ExtractPdfImagesSettings,
+  })),
+);
 
 // Wave 5a: Image gap-fill tools
 const AspectRatioCalculatorSettings = lazy(() =>
@@ -1279,6 +1284,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["pdf-to-text", { accept: ".pdf", Settings: PdfToTextSettings }],
   ["pdf-to-markdown", { accept: ".pdf", Settings: PdfToMarkdownSettings }],
   ["pdf-to-word", { accept: ".pdf", Settings: PdfToWordSettings }],
+  ["extract-pdf-images", { accept: ".pdf", Settings: ExtractPdfImagesSettings }],
   ["pdf-metadata", { accept: ".pdf", Settings: PdfMetadataSettings }],
   ["html-to-pdf", { accept: ".html,.htm", Settings: HtmlToPdfSettings }],
   ["markdown-to-pdf", { accept: ".md,.markdown", Settings: MarkdownToPdfSettings }],

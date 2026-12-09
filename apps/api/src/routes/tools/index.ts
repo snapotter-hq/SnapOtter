@@ -63,6 +63,7 @@ import { registerEraseObject } from "./erase-object.js";
 import { registerExcelToPdf } from "./excel-to-pdf.js";
 import { registerExtractAudio } from "./extract-audio.js";
 import { registerExtractPages } from "./extract-pages.js";
+import { registerExtractPdfImages } from "./extract-pdf-images.js";
 import { registerExtractSubtitles } from "./extract-subtitles.js";
 import { registerExtractZip } from "./extract-zip.js";
 import { registerFadeAudio } from "./fade-audio.js";
@@ -394,6 +395,7 @@ export async function registerToolRoutes(app: FastifyInstance): Promise<void> {
     { id: "pdf-to-text", register: registerPdfToText },
     { id: "pdf-to-markdown", register: registerPdfToMarkdown },
     { id: "pdf-to-word", register: registerPdfToWord },
+    { id: "extract-pdf-images", register: registerExtractPdfImages },
     { id: "pdf-metadata", register: registerPdfMetadata },
     { id: "powerpoint-to-pdf", register: registerPowerpointToPdf },
     { id: "html-to-pdf", register: registerHtmlToPdf },

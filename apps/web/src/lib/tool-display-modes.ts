@@ -201,6 +201,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   "pdf-to-text": "no-comparison",
   "pdf-to-markdown": "no-comparison",
   "pdf-to-word": "no-comparison",
+  "extract-pdf-images": "no-comparison",
   "pdf-metadata": "no-comparison",
   "powerpoint-to-pdf": "document",
   "html-to-pdf": "document",

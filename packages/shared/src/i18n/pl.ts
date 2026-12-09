@@ -1376,6 +1376,10 @@ export const pl: TranslationKeys = {
       name: "PDF na Word",
       description: "Najlepszy dla tekstowych PDF; zeskanowane strony wymagają OCR",
     },
+    "extract-pdf-images": {
+      name: "Wyodrębnij obrazy z PDF",
+      description: "Wyciąga osadzone obrazy z PDF w ich natywnej rozdzielczości",
+    },
     "pdf-metadata": {
       name: "Metadane PDF",
       description: "Odczytuj i zapisuj metadane dokumentu PDF",
@@ -2049,6 +2053,40 @@ export const pl: TranslationKeys = {
         other: "Konwertuj {count} stron",
       },
       downloadAllZip: "Pobierz wszystko (ZIP)",
+    },
+    "extract-pdf-images": {
+      pages: "Strony",
+      allPages: "Wszystkie strony",
+      pagesHint: "np. 1-3, 5, 8-10. Pozostaw puste, aby odczytać każdą stronę.",
+      minSize: "Minimalny rozmiar (px)",
+      minSizeHint: "Pomija obrazy węższe lub niższe niż ta wartość. 0 zachowuje każdy rozmiar.",
+      outputFormat: "Format wyjściowy",
+      formatOriginal: "Zachowaj oryginał",
+      formatPng: "PNG",
+      formatJpg: "JPEG",
+      formatHint:
+        "Zachowaj oryginał używa bajtów zapisanych w PDF. Obrazy CMYK i z maską są konwertowane do PNG, aby otwierały się poprawnie.",
+      submit: "Wyodrębnij obrazy",
+      submitBatch: "Wyodrębnij obrazy z {count} plików PDF",
+      progressLabel: "Wyodrębnianie obrazów",
+      resultCount: {
+        one: "Wyodrębniono {count} obraz",
+        few: "Wyodrębniono {count} obrazy",
+        many: "Wyodrębniono {count} obrazów",
+        other: "Wyodrębniono {count} obrazu",
+      },
+      skippedSmall: {
+        one: "Pominięto {count} mniejszy obraz",
+        few: "Pominięto {count} mniejsze obrazy",
+        many: "Pominięto {count} mniejszych obrazów",
+        other: "Pominięto {count} mniejszego obrazu",
+      },
+      skippedLarge: {
+        one: "{count} obraz był zbyt duży do wyodrębnienia",
+        few: "{count} obrazy były zbyt duże do wyodrębnienia",
+        many: "{count} obrazów było zbyt dużych do wyodrębnienia",
+        other: "{count} obrazu było zbyt dużego do wyodrębnienia",
+      },
     },
     favicon: {
       preview: "Podgląd",

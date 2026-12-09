@@ -16774,6 +16774,125 @@ paths:
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
 
+  /api/v1/tools/pdf/extract-pdf-images:
+    post:
+      operationId: extractPdfImages
+      tags: [PDF]
+      summary: Extract images from PDF
+      description: Extract the image objects a PDF embeds at their native resolution. Returns the single image when one is found, otherwise a ZIP of every image. Soft masks are merged into alpha and CMYK or indexed streams are written as PNG.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: PDF file to process (.pdf)
+                settings:
+                  type: string
+                  description: |
+                    JSON string with options:
+                    - `pages` (string, default "all") - Pages to read, all or a list such as 1-3, 5, 8-10
+                    - `minSize` (integer, default 0) - Skip pictures narrower or shorter than this many pixels (0-16383). 0 keeps every size
+                    - `format` (string, default "original") - original keeps the bytes stored in the PDF; png or jpg re-encodes every picture
+            example:
+              file: photo.png
+              settings: '{"minSize": 64, "format": "original"}'
+      responses:
+        "200":
+          description: Extracted image, or a ZIP when more than one image is found
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ToolResponse"
+                  - type: object
+                    properties:
+                      count:
+                        type: integer
+                        description: Images extracted
+                      pages:
+                        type: integer
+                        description: Pages in the PDF
+                      format:
+                        type: string
+                        description: Format requested for this run
+                      images:
+                        type: array
+                        description: One entry per extracted image, in page order
+                        items:
+                          type: object
+                          properties:
+                            page:
+                              type: integer
+                              description: 1-based page the image was found on
+                            name:
+                              type: string
+                              description: Entry name inside the ZIP, or the output name when a single image was found
+                            width:
+                              type: integer
+                              description: Native width in pixels
+                            height:
+                              type: integer
+                              description: Native height in pixels
+                            size:
+                              type: integer
+                              description: Output bytes
+                            ext:
+                              type: string
+                              description: Output file extension
+                      skippedSmall:
+                        type: integer
+                        description: Images left out because they were under minSize
+                      skippedLarge:
+                        type: integer
+                        description: Images left out because they exceeded the 100 megapixel cap
+                      duplicates:
+                        type: integer
+                        description: Repeat uses of an image already extracted, skipped
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                count: 1
+                pages: 1
+                format: original
+                images:
+                  - page: 1
+                    name: page-1-img-1.jpg
+                    width: 1600
+                    height: 1200
+                    size: 420000
+                    ext: jpg
+                skippedSmall: 0
+                skippedLarge: 0
+                duplicates: 0
+        "400":
+          description: Invalid input, or a PDF with no embedded images
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+
   /api/v1/tools/pdf/pdf-to-word:
     post:
       operationId: pdfToWord

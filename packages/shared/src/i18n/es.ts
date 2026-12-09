@@ -1366,6 +1366,10 @@ export const es: TranslationKeys = {
       name: "PDF a Word",
       description: "Ideal para PDFs con texto; las páginas escaneadas necesitan OCR",
     },
+    "extract-pdf-images": {
+      name: "Extraer imágenes de PDF",
+      description: "Saca las imágenes incrustadas de un PDF a su resolución original",
+    },
     "pdf-metadata": {
       name: "Metadatos de PDF",
       description: "Lee y edita los metadatos del documento PDF",
@@ -2028,6 +2032,35 @@ export const es: TranslationKeys = {
         other: "Convertir {count} páginas",
       },
       downloadAllZip: "Descargar todo (ZIP)",
+    },
+    "extract-pdf-images": {
+      pages: "Páginas",
+      allPages: "Todas las páginas",
+      pagesHint: "p. ej. 1-3, 5, 8-10. Déjalo vacío para leer todas las páginas.",
+      minSize: "Tamaño mínimo (px)",
+      minSizeHint:
+        "Omite las imágenes más estrechas o bajas que este valor. 0 conserva todos los tamaños.",
+      outputFormat: "Formato de salida",
+      formatOriginal: "Mantener original",
+      formatPng: "PNG",
+      formatJpg: "JPEG",
+      formatHint:
+        "Mantener original usa los bytes guardados en el PDF. Las imágenes CMYK y con máscara se convierten a PNG para que se abran bien.",
+      submit: "Extraer imágenes",
+      submitBatch: "Extraer imágenes de {count} PDF",
+      progressLabel: "Extrayendo imágenes",
+      resultCount: {
+        one: "{count} imagen extraída",
+        other: "{count} imágenes extraídas",
+      },
+      skippedSmall: {
+        one: "{count} imagen más pequeña omitida",
+        other: "{count} imágenes más pequeñas omitidas",
+      },
+      skippedLarge: {
+        one: "{count} imagen era demasiado grande para extraerla",
+        other: "{count} imágenes eran demasiado grandes para extraerlas",
+      },
     },
     favicon: {
       preview: "Vista previa",

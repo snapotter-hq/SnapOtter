@@ -1363,6 +1363,10 @@ export const th: TranslationKeys = {
       name: "PDF เป็น Word",
       description: "เหมาะกับ PDF ที่มีข้อความ หน้าสแกนต้องใช้ OCR",
     },
+    "extract-pdf-images": {
+      name: "แยกภาพออกจาก PDF",
+      description: "ดึงภาพที่ฝังอยู่ใน PDF ออกมาที่ความละเอียดดั้งเดิม",
+    },
     "pdf-metadata": {
       name: "ข้อมูลเมตา PDF",
       description: "อ่านและแก้ไขข้อมูลเมตาของเอกสาร PDF",
@@ -2000,6 +2004,33 @@ export const th: TranslationKeys = {
         other: "แปลง {count} หน้า",
       },
       downloadAllZip: "ดาวน์โหลดทั้งหมด (ZIP)",
+    },
+    "extract-pdf-images": {
+      pages: "หน้า",
+      allPages: "ทุกหน้า",
+      pagesHint: "เช่น 1-3, 5, 8-10 เว้นว่างเพื่ออ่านทุกหน้า",
+      minSize: "ขนาดต่ำสุด (px)",
+      minSizeHint: "ข้ามภาพที่แคบหรือเตี้ยกว่านี้ 0 คือเก็บทุกขนาด",
+      outputFormat: "รูปแบบเอาต์พุต",
+      formatOriginal: "คงต้นฉบับ",
+      formatPng: "PNG",
+      formatJpg: "JPEG",
+      formatHint: "คงต้นฉบับใช้ไบต์ที่เก็บอยู่ใน PDF ภาพ CMYK และภาพที่มีมาสก์จะถูกแปลงเป็น PNG เพื่อให้เปิดได้ถูกต้อง",
+      submit: "แยกภาพ",
+      submitBatch: "แยกภาพจาก PDF {count} ไฟล์",
+      progressLabel: "กำลังแยกภาพ",
+      resultCount: {
+        one: "แยกได้ {count} ภาพ",
+        other: "แยกได้ {count} ภาพ",
+      },
+      skippedSmall: {
+        one: "ข้ามภาพเล็กกว่า {count} ภาพ",
+        other: "ข้ามภาพเล็กกว่า {count} ภาพ",
+      },
+      skippedLarge: {
+        one: "มี {count} ภาพใหญ่เกินกว่าจะแยก",
+        other: "มี {count} ภาพใหญ่เกินกว่าจะแยก",
+      },
     },
     favicon: {
       preview: "ตัวอย่าง",

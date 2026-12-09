@@ -62,6 +62,7 @@ with tempfile.TemporaryDirectory() as scratch:
         fh.write(b"%PDF-1.4")
 
     PAYLOADS = {
+        "doc_extract_images.py": {"path": dummy_in, "outDir": scratch, "pages": None, "minSize": 0, "format": "original"},
         "doc_flatten.py": {"path": dummy_in, "out": dummy_out},
         "doc_markdown.py": {"path": dummy_in, "out": dummy_out},
         "doc_redact.py": {"path": dummy_in, "out": dummy_out, "terms": ["x"], "caseSensitive": False},
@@ -147,6 +148,7 @@ with tempfile.TemporaryDirectory() as scratch:
         fh.write(b"%PDF-1.4")
 
     PAYLOADS = {
+        "doc_extract_images.py": {"path": dummy_in, "outDir": scratch, "pages": None, "minSize": 0, "format": "original"},
         "doc_flatten.py": {"path": dummy_in, "out": dummy_out},
         "doc_markdown.py": {"path": dummy_in, "out": dummy_out},
         "doc_redact.py": {"path": dummy_in, "out": dummy_out, "terms": ["x"], "caseSensitive": False},

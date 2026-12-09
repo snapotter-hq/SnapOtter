@@ -1343,6 +1343,10 @@ export const ja: TranslationKeys = {
       name: "PDF を Word に変換",
       description: "テキストベースの PDF に最適。スキャンページには OCR が必要です。",
     },
+    "extract-pdf-images": {
+      name: "PDFから画像を抽出",
+      description: "PDFに埋め込まれた画像を元の解像度で取り出します",
+    },
     "pdf-metadata": {
       name: "PDF メタデータ",
       description: "PDF 文書のメタデータを読み書き",
@@ -1993,6 +1997,34 @@ export const ja: TranslationKeys = {
         other: "{count}ページを変換",
       },
       downloadAllZip: "一括ダウンロード（ZIP）",
+    },
+    "extract-pdf-images": {
+      pages: "ページ",
+      allPages: "すべてのページ",
+      pagesHint: "例: 1-3, 5, 8-10。空欄にすると全ページを読み取ります。",
+      minSize: "最小サイズ (px)",
+      minSizeHint: "これより幅または高さが小さい画像は除外します。0 ですべてのサイズを保持します。",
+      outputFormat: "出力形式",
+      formatOriginal: "元のまま",
+      formatPng: "PNG",
+      formatJpg: "JPEG",
+      formatHint:
+        "元のままではPDFに保存されたバイト列を使用します。CMYK画像とマスク付き画像は正しく開けるようPNGに変換されます。",
+      submit: "画像を抽出",
+      submitBatch: "{count}個のPDFから画像を抽出",
+      progressLabel: "画像を抽出しています",
+      resultCount: {
+        one: "{count}件の画像を抽出しました",
+        other: "{count}件の画像を抽出しました",
+      },
+      skippedSmall: {
+        one: "小さい画像を{count}件除外しました",
+        other: "小さい画像を{count}件除外しました",
+      },
+      skippedLarge: {
+        one: "{count}件の画像は大きすぎて抽出できませんでした",
+        other: "{count}件の画像は大きすぎて抽出できませんでした",
+      },
     },
     favicon: {
       preview: "プレビュー",
