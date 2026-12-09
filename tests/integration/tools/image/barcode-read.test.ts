@@ -1228,23 +1228,23 @@ describe("Barcode Read server-side failures", () => {
     expect(JSON.parse(next.body).barcodes[0]?.text).toBe(QR_TEXT);
   });
 
-  it("answers 503 when Node can't allocate the decoder's copy of the image", async () => {
-    // Before handing the image to wasm, zxing copies it into a one-byte
-    // grayscale Uint8Array in JS. Under memory pressure V8 throws
-    // "Array buffer allocation failed" there; before #1469 that was a 422.
-    // Fail exactly that allocation (400x400 = 160000 bytes) and nothing else.
-    const RealUint8Array = globalThis.Uint8Array;
-    globalThis.Uint8Array = new Proxy(RealUint8Array, {
-      construct(target, args, newTarget) {
-        if (args[0] === 400 * 400) throw new RangeError("Array buffer allocation failed");
-        return Reflect.construct(target, args, newTarget);
-      },
-    });
+  it("answers 503 when the decoder can't allocate its grayscale copy, then recovers", async () => {
+    // zxing copies the image to a one-byte grayscale buffer before the read.
+    // Since zxing-wasm 3.1.6 that buffer is allocated in wasm memory (a
+    // `_malloc` of width * height bytes) instead of in a JS Uint8Array, so a
+    // full heap surfaces as "Failed to allocate ... in WASM memory" and no
+    // longer as V8's "Array buffer allocation failed" (#1469). Fail exactly
+    // that allocation (400x400 = 160000 bytes) and nothing else.
+    const { getZXingModule } = await zxing();
+    await readQr(); // make sure the decoder is instantiated
+    const heap = await getZXingModule();
+    const realMalloc = heap._malloc;
+    heap._malloc = (bytes: number) => (bytes === 400 * 400 ? 0 : realMalloc(bytes));
     let res: Awaited<ReturnType<typeof readQr>>;
     try {
       res = await readQr();
     } finally {
-      globalThis.Uint8Array = RealUint8Array;
+      heap._malloc = realMalloc;
     }
     expect(res.statusCode).toBe(503);
     expect(JSON.parse(res.body).code).toBe("ENGINE_UNAVAILABLE");
