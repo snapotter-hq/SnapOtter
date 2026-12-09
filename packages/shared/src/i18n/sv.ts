@@ -720,7 +720,8 @@ export const sv: TranslationKeys = {
     // END conversion-presets
     resize: {
       name: "Ändra bildstorlek",
-      description: "Ändra storlek efter pixlar, procent eller sociala medier-mallar",
+      description:
+        "Ändra storlek med pixlar, procent eller förinställningar för sociala medier och examensfoton",
     },
     crop: {
       name: "Beskär bild",
@@ -1663,6 +1664,17 @@ export const sv: TranslationKeys = {
       progressLabel: "Ändrar storlek",
       maxDimensionExceeded: "Använd en storlek från 1 till {max} px.",
       maxPercentageExceeded: "Använd en skala från 1 till {max} %.",
+    },
+    examPresets: {
+      title: "Examens- och id-foto",
+      note: "Officiella foto- och signaturstorlekar för jobbansökningar, antagningar och visum. Komprimera till KB-gränsen före uppladdning.",
+      photo: "Foto",
+      signature: "Signatur",
+      noPixels: "Ingen pixelstorlek",
+      kbRange: "{min}-{max} KB",
+      kbMax: "Upp till {max} KB",
+      source: "Källa:",
+      checked: "kontrollerad {date}",
     },
     crop: {
       width: "Bredd",

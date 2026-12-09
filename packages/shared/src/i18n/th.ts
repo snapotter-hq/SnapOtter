@@ -716,7 +716,7 @@ export const th: TranslationKeys = {
     // END conversion-presets
     resize: {
       name: "ปรับขนาดภาพ",
-      description: "ปรับขนาดตามพิกเซล เปอร์เซ็นต์ หรือพรีเซ็ตสื่อสังคม",
+      description: "ปรับขนาดตามพิกเซล เปอร์เซ็นต์ หรือพรีเซ็ตสื่อสังคมและรูปถ่ายสอบ",
     },
     crop: {
       name: "ครอปภาพ",
@@ -1641,6 +1641,17 @@ export const th: TranslationKeys = {
       progressLabel: "กำลังปรับขนาด",
       maxDimensionExceeded: "ใช้ขนาดตั้งแต่ 1 ถึง {max} px",
       maxPercentageExceeded: "ใช้มาตราส่วนตั้งแต่ 1 ถึง {max}%",
+    },
+    examPresets: {
+      title: "รูปถ่ายสอบและบัตรประชาชน",
+      note: "ขนาดรูปถ่ายและลายเซ็นตามทางการสำหรับสมัครงาน การรับเข้า และวีซ่า บีบอัดให้ถึงขีดจำกัด KB ก่อนอัปโหลด",
+      photo: "รูปถ่าย",
+      signature: "ลายเซ็น",
+      noPixels: "ไม่ระบุขนาดพิกเซล",
+      kbRange: "{min}-{max} KB",
+      kbMax: "ไม่เกิน {max} KB",
+      source: "ที่มา:",
+      checked: "ตรวจสอบเมื่อ {date}",
     },
     crop: {
       width: "ความกว้าง",

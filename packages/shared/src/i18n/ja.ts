@@ -721,7 +721,7 @@ export const ja: TranslationKeys = {
     // END conversion-presets
     resize: {
       name: "画像リサイズ",
-      description: "ピクセル、パーセント、SNSプリセットでリサイズ",
+      description: "ピクセル、パーセント、SNS・証明写真プリセットでリサイズ",
     },
     crop: {
       name: "画像クロップ",
@@ -1624,6 +1624,17 @@ export const ja: TranslationKeys = {
       progressLabel: "リサイズ中",
       maxDimensionExceeded: "1〜{max} px のサイズを指定してください。",
       maxPercentageExceeded: "1〜{max}% の倍率を指定してください。",
+    },
+    examPresets: {
+      title: "試験・証明写真",
+      note: "応募・入学・ビザ用の公式な写真と署名のサイズです。アップロード前に KB 上限まで圧縮してください。",
+      photo: "写真",
+      signature: "署名",
+      noPixels: "ピクセル指定なし",
+      kbRange: "{min}〜{max} KB",
+      kbMax: "最大 {max} KB",
+      source: "出典:",
+      checked: "{date} 確認",
     },
     crop: {
       width: "幅",

@@ -717,7 +717,7 @@ export const ar: TranslationKeys = {
     // END conversion-presets
     resize: {
       name: "تغيير حجم الصورة",
-      description: "تغيير الحجم بالبكسل أو النسبة المئوية أو قوالب وسائل التواصل",
+      description: "تغيير الحجم بالبكسل أو النسبة المئوية أو قوالب وسائل التواصل وصور الاختبارات",
     },
     crop: {
       name: "اقتصاص الصورة",
@@ -1651,6 +1651,17 @@ export const ar: TranslationKeys = {
       progressLabel: "جاري تغيير الحجم",
       maxDimensionExceeded: "استخدم مقاسًا من 1 إلى {max} بكسل.",
       maxPercentageExceeded: "استخدم نسبة تكبير من 1 إلى {max}%.",
+    },
+    examPresets: {
+      title: "صورة الاختبار والهوية",
+      note: "أحجام الصورة والتوقيع الرسمية لطلبات العمل والقبول والتأشيرات. اضغط الملف إلى حد الكيلوبايت قبل الرفع.",
+      photo: "صورة",
+      signature: "توقيع",
+      noPixels: "لا يوجد حجم بالبكسل",
+      kbRange: "{min}-{max} كيلوبايت",
+      kbMax: "حتى {max} كيلوبايت",
+      source: "المصدر:",
+      checked: "تم التحقق في {date}",
     },
     crop: {
       width: "العرض",

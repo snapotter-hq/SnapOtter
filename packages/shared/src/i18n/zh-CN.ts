@@ -498,7 +498,7 @@ export const zhCN: TranslationKeys = {
     // END conversion-presets
     resize: {
       name: "调整图片尺寸",
-      description: "按像素、百分比或社交媒体预设调整大小",
+      description: "按像素、百分比或社交媒体及证件照预设调整尺寸",
     },
     crop: { name: "裁剪图片", description: "自由裁剪、预设比例、形状裁剪" },
     rotate: { name: "旋转和翻转图片", description: "旋转、翻转和校正图片" },
@@ -1377,6 +1377,17 @@ export const zhCN: TranslationKeys = {
       progressLabel: "调整中",
       maxDimensionExceeded: "请使用 1 到 {max} px 之间的尺寸。",
       maxPercentageExceeded: "请使用 1% 到 {max}% 之间的缩放比例。",
+    },
+    examPresets: {
+      title: "考试与证件照",
+      note: "求职、入学和签证的官方照片和签名尺寸。上传前请压缩到 KB 上限。",
+      photo: "照片",
+      signature: "签名",
+      noPixels: "无像素尺寸",
+      kbRange: "{min}-{max} KB",
+      kbMax: "最大 {max} KB",
+      source: "来源：",
+      checked: "核对于 {date}",
     },
     crop: {
       width: "宽度",

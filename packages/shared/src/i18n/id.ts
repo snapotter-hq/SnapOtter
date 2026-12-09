@@ -719,7 +719,7 @@ export const id: TranslationKeys = {
     // END conversion-presets
     resize: {
       name: "Ubah Ukuran Gambar",
-      description: "Ubah ukuran berdasarkan piksel, persentase, atau preset media sosial",
+      description: "Ubah ukuran dengan piksel, persentase, atau preset media sosial dan foto ujian",
     },
     crop: {
       name: "Potong Gambar",
@@ -1663,6 +1663,17 @@ export const id: TranslationKeys = {
       progressLabel: "Mengubah ukuran",
       maxDimensionExceeded: "Gunakan ukuran 1 hingga {max} px.",
       maxPercentageExceeded: "Gunakan skala dari 1 hingga {max}%.",
+    },
+    examPresets: {
+      title: "Foto ujian dan identitas",
+      note: "Ukuran foto dan tanda tangan resmi untuk lamaran kerja, penerimaan, dan visa. Kompres hingga batas KB sebelum mengunggah.",
+      photo: "Foto",
+      signature: "Tanda tangan",
+      noPixels: "Tanpa ukuran piksel",
+      kbRange: "{min}-{max} KB",
+      kbMax: "Maksimal {max} KB",
+      source: "Sumber:",
+      checked: "diperiksa {date}",
     },
     crop: {
       width: "Lebar",

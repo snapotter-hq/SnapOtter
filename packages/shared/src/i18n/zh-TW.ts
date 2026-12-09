@@ -499,7 +499,7 @@ export const zhTW: TranslationKeys = {
     // END conversion-presets
     resize: {
       name: "調整影像大小",
-      description: "依像素、百分比或社群媒體預設調整大小",
+      description: "依像素、百分比或社群媒體與證件照預設調整尺寸",
     },
     crop: { name: "裁切影像", description: "自由裁切、預設比例、形狀裁切" },
     rotate: { name: "旋轉與翻轉影像", description: "旋轉、翻轉和校正影像" },
@@ -1378,6 +1378,17 @@ export const zhTW: TranslationKeys = {
       progressLabel: "調整大小中",
       maxDimensionExceeded: "請使用 1 到 {max} px 之間的尺寸。",
       maxPercentageExceeded: "請使用 1% 到 {max}% 之間的縮放比例。",
+    },
+    examPresets: {
+      title: "考試與證件照",
+      note: "求職、入學與簽證的官方照片和簽名尺寸。上傳前請壓縮到 KB 上限。",
+      photo: "照片",
+      signature: "簽名",
+      noPixels: "無像素尺寸",
+      kbRange: "{min}-{max} KB",
+      kbMax: "最大 {max} KB",
+      source: "來源：",
+      checked: "核對於 {date}",
     },
     crop: {
       width: "寬度",

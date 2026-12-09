@@ -720,7 +720,7 @@ export const en = {
     // END conversion-presets
     resize: {
       name: "Resize Image",
-      description: "Resize by pixels, percentage, or social media presets",
+      description: "Resize by pixels, percentage, or social media and exam photo presets",
     },
     crop: { name: "Crop Image", description: "Freeform crop, aspect ratio presets, shape crop" },
     rotate: { name: "Rotate & Flip Image", description: "Rotate, flip, and straighten images" },
@@ -1612,6 +1612,17 @@ export const en = {
       progressLabel: "Resizing",
       maxDimensionExceeded: "Use a size from 1 to {max} px.",
       maxPercentageExceeded: "Use a scale from 1 to {max}%.",
+    },
+    examPresets: {
+      title: "Exam & ID photo",
+      note: "Official photo and signature sizes for job applications, admissions and visas. Compress to the KB limit before uploading.",
+      photo: "Photo",
+      signature: "Signature",
+      noPixels: "No pixel size",
+      kbRange: "{min}-{max} KB",
+      kbMax: "Up to {max} KB",
+      source: "Source:",
+      checked: "checked {date}",
     },
     crop: {
       yOfMax: "Y (of {max})",

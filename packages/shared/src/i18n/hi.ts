@@ -501,7 +501,7 @@ export const hi: TranslationKeys = {
     // END conversion-presets
     resize: {
       name: "इमेज रीसाइज़",
-      description: "पिक्सेल, प्रतिशत, या सोशल मीडिया प्रीसेट से रीसाइज़ करें",
+      description: "पिक्सेल, प्रतिशत, या सोशल मीडिया और परीक्षा फ़ोटो प्रीसेट से साइज़ बदलें",
     },
     crop: {
       name: "इमेज क्रॉप",
@@ -1431,6 +1431,17 @@ export const hi: TranslationKeys = {
       progressLabel: "रीसाइज़ हो रहा है",
       maxDimensionExceeded: "1 से {max} px तक का आकार इस्तेमाल करें।",
       maxPercentageExceeded: "1 से {max}% तक का स्केल इस्तेमाल करें।",
+    },
+    examPresets: {
+      title: "परीक्षा और पहचान फ़ोटो",
+      note: "नौकरी आवेदन, प्रवेश और वीज़ा के लिए आधिकारिक फ़ोटो और हस्ताक्षर आकार। अपलोड करने से पहले KB सीमा तक कंप्रेस करें।",
+      photo: "फ़ोटो",
+      signature: "हस्ताक्षर",
+      noPixels: "पिक्सेल आकार नहीं",
+      kbRange: "{min}-{max} KB",
+      kbMax: "{max} KB तक",
+      source: "स्रोत:",
+      checked: "{date} को जाँचा गया",
     },
     crop: {
       width: "चौड़ाई",

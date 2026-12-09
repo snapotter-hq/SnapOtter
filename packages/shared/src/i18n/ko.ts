@@ -719,7 +719,7 @@ export const ko: TranslationKeys = {
     // END conversion-presets
     resize: {
       name: "이미지 크기 조정",
-      description: "픽셀, 퍼센트 또는 소셜 미디어 프리셋으로 리사이즈",
+      description: "픽셀, 퍼센트, 소셜 미디어 및 시험 사진 프리셋으로 크기 조정",
     },
     crop: { name: "이미지 크롭", description: "자유 크롭, 비율 프리셋, 도형 크롭" },
     rotate: { name: "이미지 회전 및 뒤집기", description: "이미지 회전, 뒤집기 및 기울기 보정" },
@@ -1604,6 +1604,17 @@ export const ko: TranslationKeys = {
       progressLabel: "리사이즈 중",
       maxDimensionExceeded: "1~{max} px 사이의 크기를 사용하세요.",
       maxPercentageExceeded: "1~{max}% 사이의 배율을 사용하세요.",
+    },
+    examPresets: {
+      title: "시험·증명사진",
+      note: "입사 지원, 입학, 비자용 공식 사진 및 서명 크기입니다. 업로드 전에 KB 제한까지 압축하세요.",
+      photo: "사진",
+      signature: "서명",
+      noPixels: "픽셀 크기 없음",
+      kbRange: "{min}-{max} KB",
+      kbMax: "최대 {max} KB",
+      source: "출처:",
+      checked: "{date} 확인",
     },
     crop: {
       width: "너비",

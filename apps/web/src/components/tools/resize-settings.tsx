@@ -1,4 +1,7 @@
 import {
+  EXAM_PRESETS,
+  type ExamPreset,
+  examPresetPixels,
   MAX_CONTENT_AWARE_RESIZE_PIXELS,
   MAX_RESIZE_OUTPUT_DIMENSION,
   MAX_RESIZE_PERCENTAGE,
@@ -214,6 +217,46 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
     }
   };
 
+  // Exam presets use the same selection slot as the platform presets, so only
+  // one row can be active and clicking the active one clears the box. A portal
+  // that publishes no pixel size selects for its KB band and source only; it
+  // never invents a box, and Submit stays disabled until one is set.
+  const handleExamPreset = (
+    preset: ExamPreset,
+    pixels: { width: number; height: number } | null,
+  ) => {
+    const key = `exam:${preset.id}`;
+    if (selectedPreset === key) {
+      setSelectedPreset(null);
+      if (pixels) {
+        setWidth("");
+        setHeight("");
+      }
+      return;
+    }
+    setSelectedPreset(key);
+    if (pixels) {
+      setWidth(String(pixels.width));
+      setHeight(String(pixels.height));
+    }
+  };
+
+  const selectedExamPreset =
+    EXAM_PRESETS.find((preset) => `exam:${preset.id}` === selectedPreset) ?? null;
+
+  const examKindLabel = (preset: ExamPreset) =>
+    preset.kind === "photo"
+      ? t.toolSettings.examPresets.photo
+      : t.toolSettings.examPresets.signature;
+
+  const examKbLabel = (preset: ExamPreset) =>
+    preset.minKb === undefined
+      ? format(t.toolSettings.examPresets.kbMax, { max: preset.maxKb })
+      : format(t.toolSettings.examPresets.kbRange, {
+          min: preset.minKb,
+          max: preset.maxKb,
+        });
+
   const tabClass = (t: ResizeTab) =>
     `flex-1 text-xs py-1.5 rounded ${tab === t ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`;
 
@@ -385,6 +428,78 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
         <div className="space-y-3 max-h-[50dvh] overflow-y-auto pe-1">
           <p className="text-xs text-muted-foreground">{t.toolSettings.resize.presetsCropNote}</p>
           {dimensionError}
+
+          {/* Government exam and portal photo/signature specs (#1073) */}
+          <div>
+            <p className="text-xs font-medium text-muted-foreground mb-1.5">
+              {t.toolSettings.examPresets.title}
+            </p>
+            <p className="text-[10px] text-muted-foreground mb-1.5">
+              {t.toolSettings.examPresets.note}
+            </p>
+            <div className="space-y-1">
+              {EXAM_PRESETS.map((preset) => {
+                const pixels = examPresetPixels(preset);
+                const name = `${preset.authority} · ${examKindLabel(preset)}`;
+                const body = (
+                  <>
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="truncate">{name}</span>
+                      <span className="text-xs tabular-nums whitespace-nowrap">
+                        {pixels
+                          ? `${pixels.width} x ${pixels.height}`
+                          : t.toolSettings.examPresets.noPixels}
+                      </span>
+                    </span>
+                    <span className="block text-[10px] text-muted-foreground tabular-nums">
+                      {examKbLabel(preset)}
+                    </span>
+                  </>
+                );
+                // A row is selectable whether or not it publishes a pixel box:
+                // selecting a KB-only row shows its ceiling and source, which
+                // is the whole spec, and leaves the width and height alone.
+                const isSelected = selectedPreset === `exam:${preset.id}`;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`exam-preset-${preset.id}`}
+                    aria-pressed={isSelected}
+                    onClick={() => handleExamPreset(preset, pixels)}
+                    className={`w-full text-start px-2.5 py-1.5 rounded border text-sm transition-colors ${
+                      isSelected
+                        ? "border-primary bg-primary/10 text-foreground"
+                        : "border-border text-muted-foreground hover:border-primary/50 hover:text-foreground"
+                    }`}
+                  >
+                    {body}
+                  </button>
+                );
+              })}
+            </div>
+            {selectedExamPreset && (
+              <p
+                data-testid="exam-preset-source"
+                className="mt-1.5 text-[10px] text-muted-foreground"
+              >
+                {t.toolSettings.examPresets.source}{" "}
+                <a
+                  href={selectedExamPreset.source.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline hover:text-foreground"
+                >
+                  {selectedExamPreset.source.label}
+                </a>{" "}
+                ·{" "}
+                {format(t.toolSettings.examPresets.checked, {
+                  date: selectedExamPreset.source.lastChecked,
+                })}
+              </p>
+            )}
+          </div>
+
           {platforms.map((platform) => (
             <div key={platform}>
               <p className="text-xs font-medium text-muted-foreground mb-1.5">{platform}</p>

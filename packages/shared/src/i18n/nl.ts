@@ -720,7 +720,8 @@ export const nl: TranslationKeys = {
     // END conversion-presets
     resize: {
       name: "Afbeelding herschalen",
-      description: "Formaat wijzigen op pixels, percentage of social media-presets",
+      description:
+        "Formaat wijzigen op pixels, percentage of presets voor social media en examenpasfoto's",
     },
     crop: {
       name: "Afbeelding bijsnijden",
@@ -1672,6 +1673,17 @@ export const nl: TranslationKeys = {
       progressLabel: "Formaat wijzigen",
       maxDimensionExceeded: "Gebruik een formaat van 1 tot {max} px.",
       maxPercentageExceeded: "Gebruik een schaal van 1 tot {max}%.",
+    },
+    examPresets: {
+      title: "Examen- en identiteitsfoto",
+      note: "Officiële foto- en handtekeningformaten voor sollicitaties, toelatingen en visa. Comprimeer tot de KB-limiet voordat je uploadt.",
+      photo: "Foto",
+      signature: "Handtekening",
+      noPixels: "Geen pixelformaat",
+      kbRange: "{min}-{max} KB",
+      kbMax: "Tot {max} KB",
+      source: "Bron:",
+      checked: "gecontroleerd op {date}",
     },
     crop: {
       width: "Breedte",

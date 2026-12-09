@@ -722,7 +722,8 @@ export const de: TranslationKeys = {
     // END conversion-presets
     resize: {
       name: "Bildgröße ändern",
-      description: "Größe nach Pixeln, Prozent oder Social-Media-Vorlagen ändern",
+      description:
+        "Größe nach Pixeln, Prozent oder Vorlagen für Social Media und Prüfungsfotos ändern",
     },
     crop: {
       name: "Bild zuschneiden",
@@ -1673,6 +1674,17 @@ export const de: TranslationKeys = {
       progressLabel: "Größe wird geändert",
       maxDimensionExceeded: "Verwenden Sie eine Größe von 1 bis {max} px.",
       maxPercentageExceeded: "Verwenden Sie eine Skalierung von 1 bis {max} %.",
+    },
+    examPresets: {
+      title: "Prüfungs- und Ausweisfoto",
+      note: "Offizielle Foto- und Unterschriftgrößen für Bewerbungen, Zulassungen und Visa. Vor dem Hochladen auf das KB-Limit komprimieren.",
+      photo: "Foto",
+      signature: "Unterschrift",
+      noPixels: "Keine Pixelgröße",
+      kbRange: "{min}-{max} KB",
+      kbMax: "Bis zu {max} KB",
+      source: "Quelle:",
+      checked: "geprüft am {date}",
     },
     crop: {
       width: "Breite",
