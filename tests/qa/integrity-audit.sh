@@ -12,9 +12,37 @@
 set -uo pipefail
 
 PROJECT="${1:-snapotter-qa-f4c2bde9}"
-APP="${PROJECT}-app"
 PG="${PROJECT}-postgres"
 REDIS="${PROJECT}-redis"
+
+# Resolve the app container for this compose project. The QA compose file names
+# it `${QA_PROJECT_NAME}` with no service suffix, so deriving `${PROJECT}-app`
+# missed it and every check below ran against a container that does not exist.
+# Compose labels identify the service whatever its container_name is; the name
+# fallbacks cover a stack started outside compose, where those labels are absent.
+resolve_app() {
+  local id name
+  id=$(docker ps \
+    --filter "label=com.docker.compose.project=$PROJECT" \
+    --filter "label=com.docker.compose.service=app" \
+    -q 2>/dev/null | head -n 1)
+  if [ -n "$id" ]; then
+    printf '%s\n' "$id"
+    return 0
+  fi
+  for name in "$PROJECT" "${PROJECT}-app"; do
+    if docker inspect --format '{{.Id}}' "$name" >/dev/null 2>&1; then
+      printf '%s\n' "$name"
+      return 0
+    fi
+  done
+  return 1
+}
+
+APP=$(resolve_app) || {
+  echo "app container not found for compose project $PROJECT" >&2
+  exit 1
+}
 
 psql() { docker exec "$PG" psql -U snapotter -d snapotter -tAc "$1"; }
 redis() { docker exec "$REDIS" redis-cli "$@"; }
