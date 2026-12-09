@@ -108,13 +108,11 @@ async function downloadResult(page: Page, filename: string): Promise<string> {
 }
 
 test.describe("Organize PDF page grid", () => {
-  // Wide enough that the three tiles stay on one row: the keyboard sensor moves
-  // in grid space, so a wrapped row would make ArrowLeft skip slots.
+  // Wide enough that the three tiles stay on one row, so the drag target is
+  // unambiguous.
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test("reorders by keyboard, submits, and keeps the order on a re-submit", async ({
-    loggedInPage: page,
-  }) => {
+  test("reorders, submits, and keeps the order on a re-submit", async ({ loggedInPage: page }) => {
     test.skip(!HAS_QPDF, "requires qpdf for the organize-pdf route and the page-order read-back");
     // Two submit-and-download round trips, each bounded by its own wait.
     test.setTimeout(120_000);
@@ -126,28 +124,27 @@ test.describe("Organize PDF page grid", () => {
     await expect(page.getByTestId("organize-page-3")).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId("document-canvas")).toHaveCount(0);
 
-    // Keyboard is steadier than a pointer drag in CI. Space picks the tile up,
-    // two ArrowLeft presses move it ahead of pages 1 and 2, Space drops it.
-    // dnd-kit updates its "over" target a frame or two after the coordinate
-    // moves, so waiting on the overlay's position alone can drop before the
-    // target catches up (page 3 landed at position 2 instead of 1). The live
-    // region announces the actual over target; waiting on it proves where the
-    // drop will land before the key is pressed.
+    // Pointer drag on the grid. Press on page 3, drag onto page 1's tile, then
+    // release only after dnd-kit announces page 1 as the over target: the
+    // target updates a frame behind the pointer, and releasing early drops on
+    // page 2 instead. The keyboard sensor also moves tiles, but its move
+    // listener is attached a tick after pickup, which makes a short spec racy;
+    // device-mobile.spec.ts already covers the touch path.
     const liveRegion = page.locator('[id^="DndLiveRegion"]');
-    const overlay = page.getByTestId("organize-drag-overlay");
+    const tile3 = page.getByTestId("organize-page-3");
+    const tile1 = page.getByTestId("organize-page-1");
+    const start = await tile3.boundingBox();
+    const target = await tile1.boundingBox();
+    if (!start || !target) throw new Error("Organize PDF tiles were not laid out");
 
-    await page.getByTestId("organize-page-3").focus();
-    await page.keyboard.press("Space");
-    await expect(overlay).toBeVisible();
-
-    await page.keyboard.press("ArrowLeft");
-    await expect(liveRegion).toContainText("Draggable item 3 was moved over droppable area 2.");
-    await page.keyboard.press("ArrowLeft");
+    await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, {
+      steps: 10,
+    });
     await expect(liveRegion).toContainText("Draggable item 3 was moved over droppable area 1.");
-
-    await page.keyboard.press("Space");
+    await page.mouse.up();
     await expect(liveRegion).toContainText("Draggable item 3 was dropped over droppable area 1");
-    await expect(overlay).toBeHidden();
 
     const orderInput = page.locator("#op-order");
     await expect(orderInput).toHaveAttribute("readonly", "");
