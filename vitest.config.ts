@@ -86,41 +86,23 @@ export default defineConfig({
     // Vitest's default include is **/*.{test,spec}.* over the entire checkout,
     // which collects stray files anywhere in the working tree (untracked
     // scratch dirs included) and fails the run when one is not a vitest suite
-    // (issue #947). Pin collection to the three roots vitest tests live in;
-    // the filename pattern is vitest's own default.
+    // (issues #947 and #1154). An allowlist is the fix, not a growing exclude
+    // list: it names the roots vitest tests live in, so scratch directories,
+    // worktrees, Playwright suites, and Stryker sandboxes stay out of
+    // collection by construction rather than by remembering to deny each one.
+    // tests/benchmark holds node:test harnesses run by its own shell scripts,
+    // not vitest suites, so it is not a root. The filename pattern is vitest's
+    // own default. A test file that lands outside these roots is caught by
+    // tests/unit/infra/vitest-collection-scope.test.ts.
     include: [
       "tests/unit/**/*.{test,spec}.?(c|m)[jt]s?(x)",
       "tests/integration/**/*.{test,spec}.?(c|m)[jt]s?(x)",
       "packages/*/tests/**/*.{test,spec}.?(c|m)[jt]s?(x)",
     ],
-    exclude: [
-      "tests/e2e/**",
-      "tests/e2e-demo/**",
-      "tests/e2e-docs/**",
-      "tests/e2e-editor/**",
-      "tests/e2e-landing/**",
-      "tests/e2e-docker/**",
-      "tests/e2e-analytics/**",
-      "tests/e2e-noauth/**",
-      // tests/qa/* are Playwright QA-sweep specs (and .mts harnesses), not
-      // vitest tests; they import @playwright/test and break a bare `vitest run`.
-      "tests/qa/**",
-      "**/node_modules/**",
-      "**/dist/**",
-      "**/.{idea,git,cache,output,temp}/**",
-      ".worktrees/**",
-      ".claude/**",
-      // Stryker copies the whole project into .stryker-tmp*/sandbox-XXXX while a
-      // mutation run is in flight, and leaves it behind entirely if that run
-      // crashes. Without this, a concurrent `vitest run` discovers the copies and
-      // reports "Cannot find module" failures from a directory that is gitignored
-      // build scratch. Those phantom failures are indistinguishable from real
-      // ones at a glance, which is exactly the wrong thing to hand a release
-      // verdict. The configs also set cleanTempDir: "always" so the scratch does
-      // not survive a crash in the first place.
-      ".stryker-tmp*/**",
-      "**/.stryker-tmp*/**",
-    ],
+    // Only entries that still matter with an allowlist: setting exclude
+    // replaces vitest's defaults, so these re-state the ones collection relies
+    // on (a vendored node_modules or build output inside a collected root).
+    exclude: ["**/node_modules/**", "**/dist/**", "**/.{idea,git,cache,output,temp}/**"],
     env: {
       AUTH_ENABLED: "true",
       DEFAULT_USERNAME: "admin",
