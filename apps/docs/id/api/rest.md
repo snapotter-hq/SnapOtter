@@ -1,8 +1,8 @@
 ---
 description: "Referensi REST API lengkap. Endpoint tool, pemrosesan batch, pipeline, pustaka file, autentikasi, tim, dan operasi admin."
-i18n_source_hash: afdb5f803e63
+i18n_source_hash: 7b659794738c
 i18n_provenance: human
-i18n_output_hash: 90aa87d7aa48
+i18n_output_hash: 784d4c52b47f
 i18n_hash_version: 2
 ---
 
@@ -352,7 +352,7 @@ Semua tool AI berjalan di perangkat keras Anda: CPU secara default, atau NVIDIA 
 | `pdfa-convert` | PDF/A Convert | - (PDF/A-2 arsip) |
 | `crop-pdf` | Crop PDF | `mode` (uniform/sides/region), `margin` (0-2000 poin), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | Ubah Ukuran Halaman PDF | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16) |
+| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16), `border` (default: true) |
 | `booklet-pdf` | Booklet PDF | `perSheet` (2/4/6/8) |
 | `watermark-pdf` | Watermark PDF | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | PDF Page Numbers | `position` (bl/bc/br/tl/tc/tr), `fontSize` |

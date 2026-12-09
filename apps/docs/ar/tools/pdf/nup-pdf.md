@@ -1,8 +1,9 @@
 ---
 description: "ترتيب عدة صفحات PDF في كل ورقة (صفحتان لكل ورقة، أربع صفحات لكل ورقة، وهكذا)."
-i18n_source_hash: 972bf997c95c
+i18n_source_hash: 2ddbaac339de
 i18n_provenance: human
-i18n_output_hash: 903fc659cd1e
+i18n_output_hash: a08b97e53058
+i18n_hash_version: 2
 ---
 
 # صفحات لكل ورقة (N-up) {#n-up-pdf}
@@ -20,6 +21,7 @@ i18n_output_hash: 903fc659cd1e
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | perSheet | integer | No | `2` | عدد الصفحات لكل ورقة: `2` أو `3` أو `4` أو `8` أو `9` أو `12` أو `16` |
+| border | boolean | No | `true` | رسم حد حول كل صفحة. اضبطه على `false` للطباعة دون الخطوط بين الصفحات |
 
 ## Example Request {#example-request}
 
@@ -46,3 +48,4 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
 - تُرتَّب الصفحات بترتيب القراءة (من اليسار إلى اليمين، ومن الأعلى إلى الأسفل).
 - يتطابق حجم صفحة المخرجات مع الأصل؛ تُصغَّر الصفحات الفردية لتناسب الشبكة.
 - يُنتِج مستند من 20 صفحة مع `perSheet: 4` مخرجات من 5 صفحات.
+- اضبط `"border": false` لحذف الإطار حول كل صفحة مرتّبة.

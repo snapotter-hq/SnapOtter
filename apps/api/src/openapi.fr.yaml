@@ -15332,6 +15332,7 @@ paths:
                   description: |
                     Chaîne JSON avec les options :
                     - `perSheet` (entier, par défaut 2) - Une valeur parmi : 2, 3, 4, 8, 9, 12, 16
+                    - `border` (booléen, par défaut true) - Dessine une bordure autour de chaque page ; définissez-la sur false pour laisser les pages sans cadre
             example:
               file: photo.png
               settings: '{}'
@@ -38910,9 +38911,9 @@ x-i18n:
       provenance: machine
       outputHash: af749f5b9ac7
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 1ad8d1cc5e4a
+      sourceHash: 62ddae23cede
       provenance: machine
-      outputHash: b5cbadad3ded
+      outputHash: c212ca135e63
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine

@@ -15300,6 +15300,7 @@ paths:
                   description: |
                     สตริง JSON พร้อมตัวเลือก:
                     - `perSheet` (จำนวนเต็ม, ค่าเริ่มต้น 2) - หนึ่งใน: 2, 3, 4, 8, 9, 12, 16
+                    - `border` (boolean, ค่าเริ่มต้น true) - วาดเส้นขอบรอบแต่ละหน้า ตั้งค่าเป็น false เพื่อให้หน้าไม่มีเส้นขอบ
             example:
               file: photo.png
               settings: '{}'
@@ -38865,9 +38866,9 @@ x-i18n:
       provenance: machine
       outputHash: 98b5d003ba6a
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 1ad8d1cc5e4a
+      sourceHash: 62ddae23cede
       provenance: machine
-      outputHash: 1ddef6b165ba
+      outputHash: c976f3c7cf13
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine

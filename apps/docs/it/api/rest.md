@@ -1,8 +1,8 @@
 ---
 description: "Riferimento completo dell'API REST. Endpoint degli strumenti, elaborazione batch, pipeline, libreria file, autenticazione, team e operazioni di amministrazione."
-i18n_source_hash: afdb5f803e63
+i18n_source_hash: 7b659794738c
 i18n_provenance: human
-i18n_output_hash: 9191144b0430
+i18n_output_hash: 46b4a2e46888
 i18n_hash_version: 2
 ---
 
@@ -352,7 +352,7 @@ Tutti gli strumenti AI vengono eseguiti sul tuo hardware: CPU per impostazione p
 | `pdfa-convert` | Converti in PDF/A | - (PDF/A-2 di archiviazione) |
 | `crop-pdf` | Ritaglia PDF | `mode` (uniform/sides/region), `margin` (0-2000 punti), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | Ridimensiona pagine PDF | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | PDF N-up | `perSheet` (2/3/4/8/9/12/16) |
+| `nup-pdf` | PDF N-up | `perSheet` (2/3/4/8/9/12/16), `border` (predefinito: true) |
 | `booklet-pdf` | PDF opuscolo | `perSheet` (2/4/6/8) |
 | `watermark-pdf` | Filigrana PDF | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | Numeri di pagina PDF | `position` (bl/bc/br/tl/tc/tr), `fontSize` |

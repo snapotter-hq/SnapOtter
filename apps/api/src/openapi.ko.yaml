@@ -15350,6 +15350,7 @@ paths:
                   description: |
                     옵션이 담긴 JSON 문자열:
                     - `perSheet` (정수, 기본값 2) - 다음 중 하나: 2, 3, 4, 8, 9, 12, 16
+                    - `border` (불리언, 기본값 true) - 각 페이지 주위에 테두리를 그립니다. 페이지를 테두리 없이 두려면 false로 설정하세요
             example:
               file: photo.png
               settings: '{}'
@@ -38930,9 +38931,9 @@ x-i18n:
       provenance: machine
       outputHash: c9249d8d549f
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 1ad8d1cc5e4a
+      sourceHash: 62ddae23cede
       provenance: machine
-      outputHash: 45e751bc56ca
+      outputHash: d2b1700cc1a0
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine

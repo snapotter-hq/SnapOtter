@@ -15140,6 +15140,7 @@ paths:
                   description: |
                     JSON string with options:
                     - `perSheet` (integer, default 2) - One of: 2, 3, 4, 8, 9, 12, 16
+                    - `border` (boolean, default true) - Draw a border around each page; set to false to leave the pages unframed
             example:
               file: photo.png
               settings: '{}'

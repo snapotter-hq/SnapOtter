@@ -1,8 +1,9 @@
 ---
 description: "Mehrere PDF-Seiten pro Blatt anordnen (2-fach, 4-fach usw.)."
-i18n_source_hash: 972bf997c95c
+i18n_source_hash: 2ddbaac339de
 i18n_provenance: human
-i18n_output_hash: 6a57859bbdc9
+i18n_output_hash: dd40c20334f0
+i18n_hash_version: 2
 ---
 
 # Seiten pro Blatt (N-up) {#n-up-pdf}
@@ -20,6 +21,7 @@ Akzeptiert Multipart-Formulardaten mit einer PDF-Datei und einem JSON-Feld `sett
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
 | perSheet | integer | Nein | `2` | Seiten pro Blatt: `2`, `3`, `4`, `8`, `9`, `12` oder `16` |
+| border | boolean | Nein | `true` | Zeichnet einen Rahmen um jede Seite. Auf `false` setzen, um ohne Linien zwischen den Seiten zu drucken |
 
 ## Example Request {#example-request}
 
@@ -46,3 +48,4 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
 - Seiten werden in Leserichtung angeordnet (von links nach rechts, von oben nach unten).
 - Die Ausgabeseitengröße entspricht dem Original; einzelne Seiten werden verkleinert, um in das Raster zu passen.
 - Ein 20-seitiges Dokument mit `perSheet: 4` erzeugt eine 5-seitige Ausgabe.
+- Setzen Sie `"border": false`, um den Rahmen um jede angeordnete Seite wegzulassen.

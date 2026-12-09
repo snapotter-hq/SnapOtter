@@ -15352,6 +15352,7 @@ paths:
                   description: |
                     JSON-sträng med alternativ:
                     - `perSheet` (heltal, standard 2) - Ett av: 2, 3, 4, 8, 9, 12, 16
+                    - `border` (boolean, standard true) - Ritar en ram runt varje sida; ställ in på false för att lämna sidorna utan ram
             example:
               file: photo.png
               settings: '{}'
@@ -38931,9 +38932,9 @@ x-i18n:
       provenance: machine
       outputHash: 88a30a8a2a49
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 1ad8d1cc5e4a
+      sourceHash: 62ddae23cede
       provenance: machine
-      outputHash: e06e2fdafd5c
+      outputHash: b66cd1e8c12b
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine

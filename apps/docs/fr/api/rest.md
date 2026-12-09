@@ -1,8 +1,8 @@
 ---
 description: "Référence complète de l'API REST. Points de terminaison des outils, traitement par lots, pipelines, bibliothèque de fichiers, authentification, équipes et opérations d'administration."
-i18n_source_hash: afdb5f803e63
+i18n_source_hash: 7b659794738c
 i18n_provenance: human
-i18n_output_hash: 0ff46b9d05ba
+i18n_output_hash: 66c20d5fdfa5
 i18n_hash_version: 2
 ---
 
@@ -352,7 +352,7 @@ Tous les outils d'IA s'exécutent sur votre matériel : CPU par défaut, ou NVID
 | `pdfa-convert` | Convertir en PDF/A | - (PDF/A-2 d'archivage) |
 | `crop-pdf` | Rogner un PDF | `mode` (uniform/sides/region), `margin` (0-2000 points), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | Redimensionner les pages PDF | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | PDF N pages par feuille | `perSheet` (2/3/4/8/9/12/16) |
+| `nup-pdf` | PDF N pages par feuille | `perSheet` (2/3/4/8/9/12/16), `border` (par défaut : true) |
 | `booklet-pdf` | PDF en livret | `perSheet` (2/4/6/8) |
 | `watermark-pdf` | Filigrane sur PDF | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | Numéros de page du PDF | `position` (bl/bc/br/tl/tc/tr), `fontSize` |

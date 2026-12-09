@@ -1,8 +1,9 @@
 ---
 description: "Yaprak başına birden fazla PDF sayfasını düzenleyin (2'li, 4'lü vb.)."
-i18n_source_hash: 972bf997c95c
+i18n_source_hash: 2ddbaac339de
 i18n_provenance: human
-i18n_output_hash: 5fd7f68b9845
+i18n_output_hash: 3ac238be136e
+i18n_hash_version: 2
 ---
 
 # Yaprak Başına Sayfa (N-up) {#n-up-pdf}
@@ -20,6 +21,7 @@ Bir PDF dosyası ve bir JSON `settings` alanı içeren multipart form verisini k
 | Parametre | Tür | Zorunlu | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
 | perSheet | integer | Hayır | `2` | Yaprak başına sayfa: `2`, `3`, `4`, `8`, `9`, `12` veya `16` |
+| border | boolean | Hayır | `true` | Her sayfanın çevresine kenarlık çizer. Sayfalar arasındaki çizgiler olmadan yazdırmak için `false` olarak ayarlayın |
 
 ## Örnek İstek {#example-request}
 
@@ -46,3 +48,4 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
 - Sayfalar okuma sırasına göre düzenlenir (soldan sağa, yukarıdan aşağıya).
 - Çıktı sayfa boyutu orijinalle eşleşir; her bir sayfa ızgaraya sığacak şekilde küçültülür.
 - `perSheet: 4` ile 20 sayfalık bir belge 5 sayfalık bir çıktı üretir.
+- Yerleştirilen her sayfanın çevresindeki çerçeveyi kaldırmak için `"border": false` olarak ayarlayın.

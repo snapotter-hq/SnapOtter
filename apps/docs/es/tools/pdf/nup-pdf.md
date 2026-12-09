@@ -1,8 +1,9 @@
 ---
 description: "Organiza varias páginas de PDF por hoja (2 por hoja, 4 por hoja, etc.)."
-i18n_source_hash: 972bf997c95c
+i18n_source_hash: 2ddbaac339de
 i18n_provenance: human
-i18n_output_hash: b48b0f902104
+i18n_output_hash: 7a347928b178
+i18n_hash_version: 2
 ---
 
 # Páginas por hoja (N-up) {#n-up-pdf}
@@ -20,6 +21,7 @@ Acepta datos de formulario multipart con un archivo PDF y un campo JSON `setting
 | Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
 | perSheet | integer | No | `2` | Páginas por hoja: `2`, `3`, `4`, `8`, `9`, `12` o `16` |
+| border | boolean | No | `true` | Dibuja un borde alrededor de cada página. Establécelo en `false` para imprimir sin las líneas entre páginas |
 
 ## Example Request {#example-request}
 
@@ -46,3 +48,4 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
 - Las páginas se organizan en orden de lectura (de izquierda a derecha, de arriba abajo).
 - El tamaño de la página de salida coincide con el original; las páginas individuales se reducen para ajustarse a la cuadrícula.
 - Un documento de 20 páginas con `perSheet: 4` produce una salida de 5 páginas.
+- Establece `"border": false` para omitir el marco alrededor de cada página organizada.

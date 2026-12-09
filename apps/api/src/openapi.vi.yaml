@@ -15355,6 +15355,7 @@ paths:
                   description: |
                     Chuỗi JSON với các tùy chọn:
                     - `perSheet` (số nguyên, mặc định 2) - Một trong: 2, 3, 4, 8, 9, 12, 16
+                    - `border` (boolean, mặc định true) - Vẽ đường viền quanh mỗi trang; đặt thành false để giữ các trang không có khung
             example:
               file: photo.png
               settings: '{}'
@@ -38934,9 +38935,9 @@ x-i18n:
       provenance: machine
       outputHash: 8f5a67e02b3a
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 1ad8d1cc5e4a
+      sourceHash: 62ddae23cede
       provenance: machine
-      outputHash: 7f36a13a87c1
+      outputHash: a2e1b1ee90f7
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine

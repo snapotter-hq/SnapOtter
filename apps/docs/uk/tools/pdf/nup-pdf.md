@@ -1,8 +1,9 @@
 ---
 description: "Розміщення кількох сторінок PDF на аркуші (2-up, 4-up тощо)."
-i18n_source_hash: 972bf997c95c
+i18n_source_hash: 2ddbaac339de
 i18n_provenance: human
-i18n_output_hash: e73fe9651fd8
+i18n_output_hash: 61a1f8125e36
+i18n_hash_version: 2
 ---
 
 # Сторінок на аркуш (N-up) {#n-up-pdf}
@@ -20,6 +21,7 @@ i18n_output_hash: e73fe9651fd8
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | perSheet | integer | No | `2` | Сторінок на аркуш: `2`, `3`, `4`, `8`, `9`, `12` або `16` |
+| border | boolean | No | `true` | Малює рамку навколо кожної сторінки. Установіть `false`, щоб друкувати без ліній між сторінками |
 
 ## Example Request {#example-request}
 
@@ -46,3 +48,4 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
 - Сторінки розміщуються в порядку читання (зліва направо, зверху вниз).
 - Розмір вихідної сторінки відповідає оригіналу; окремі сторінки масштабуються, щоб вкластися в сітку.
 - 20-сторінковий документ з `perSheet: 4` дає 5-сторінковий результат.
+- Установіть `"border": false`, щоб прибрати рамку навколо кожної розміщеної сторінки.

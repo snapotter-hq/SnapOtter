@@ -1,8 +1,9 @@
 ---
 description: "प्रति शीट कई PDF पृष्ठ व्यवस्थित करें (2-up, 4-up, आदि)।"
-i18n_source_hash: 972bf997c95c
+i18n_source_hash: 2ddbaac339de
 i18n_provenance: human
-i18n_output_hash: 733e3a2ddc60
+i18n_output_hash: 394d7186f756
+i18n_hash_version: 2
 ---
 
 # प्रति शीट पेज (N-up) {#n-up-pdf}
@@ -20,6 +21,7 @@ i18n_output_hash: 733e3a2ddc60
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | perSheet | integer | No | `2` | प्रति शीट पृष्ठ: `2`, `3`, `4`, `8`, `9`, `12`, या `16` |
+| border | boolean | No | `true` | हर पृष्ठ के चारों ओर बॉर्डर बनाएं। पृष्ठों के बीच रेखाओं के बिना प्रिंट करने के लिए इसे `false` पर सेट करें |
 
 ## Example Request {#example-request}
 
@@ -46,3 +48,4 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
 - पृष्ठ पढ़ने के क्रम में व्यवस्थित किए जाते हैं (बाएं से दाएं, ऊपर से नीचे)।
 - आउटपुट पृष्ठ आकार मूल से मेल खाता है; अलग-अलग पृष्ठों को ग्रिड में फिट करने के लिए छोटा किया जाता है।
 - `perSheet: 4` के साथ एक 20-पृष्ठ का दस्तावेज़ 5-पृष्ठ का आउटपुट बनाता है।
+- हर व्यवस्थित पृष्ठ के चारों ओर फ़्रेम हटाने के लिए `"border": false` सेट करें।

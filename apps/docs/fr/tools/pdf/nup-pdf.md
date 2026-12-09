@@ -1,8 +1,9 @@
 ---
 description: "Disposer plusieurs pages PDF par feuille (2-up, 4-up, etc.)."
-i18n_source_hash: 972bf997c95c
+i18n_source_hash: 2ddbaac339de
 i18n_provenance: human
-i18n_output_hash: 4f094c78685e
+i18n_output_hash: 00b9b95e70e0
+i18n_hash_version: 2
 ---
 
 # Pages par feuille (N-up) {#n-up-pdf}
@@ -20,6 +21,7 @@ Accepte des données de formulaire multipart avec un fichier PDF et un champ `se
 | Paramètre | Type | Requis | Par défaut | Description |
 |-----------|------|----------|---------|-------------|
 | perSheet | integer | Non | `2` | Pages par feuille : `2`, `3`, `4`, `8`, `9`, `12`, ou `16` |
+| border | boolean | Non | `true` | Dessine une bordure autour de chaque page. Définissez-la sur `false` pour imprimer sans les lignes entre les pages |
 
 ## Exemple de requête {#example-request}
 
@@ -46,3 +48,4 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
 - Les pages sont disposées dans l'ordre de lecture (de gauche à droite, de haut en bas).
 - La taille de la page de sortie correspond à celle de l'original ; les pages individuelles sont réduites pour tenir dans la grille.
 - Un document de 20 pages avec `perSheet: 4` produit une sortie de 5 pages.
+- Définissez `"border": false` pour omettre le cadre autour de chaque page disposée.
