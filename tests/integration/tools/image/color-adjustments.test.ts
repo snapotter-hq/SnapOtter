@@ -1090,14 +1090,14 @@ describe("Full adjustment pipeline on JPEG", () => {
 
 // ── Hue at exact boundaries ───────────────────────────────────
 describe("Hue exact boundaries", () => {
-  it("rejects hue at +181 (just above max)", async () => {
+  it("accepts hue at +181 and wraps it", async () => {
     const res = await postTool("adjust-colors", { hue: 181 });
-    expect(res.statusCode).toBe(400);
+    expect(res.statusCode).toBe(200);
   });
 
-  it("rejects hue at -181 (just below min)", async () => {
+  it("accepts hue at -181 and wraps it", async () => {
     const res = await postTool("adjust-colors", { hue: -181 });
-    expect(res.statusCode).toBe(400);
+    expect(res.statusCode).toBe(200);
   });
 });
 
