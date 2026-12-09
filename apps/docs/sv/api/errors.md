@@ -1,9 +1,9 @@
 ---
 title: "Felkoder"
 description: "Felsvarets form, de stabila koderna och vad du ska göra åt var och en."
-i18n_source_hash: fc63c2358d4c
+i18n_source_hash: a39c9f874b28
 i18n_provenance: machine
-i18n_output_hash: e8e1acdd6717
+i18n_output_hash: cdc78539ce94
 i18n_hash_version: 2
 ---
 
@@ -192,6 +192,19 @@ Verktyg, batchkörningar och pipelines som behöver ett valfritt AI-paket använ
 |--------|--------|---------|------------|
 | `STORAGE_QUOTA_EXCEEDED` | 413 | Att spara i Filer skulle överskrida användarens lagringskvot. | Radera filer, eller be en administratör om mer utrymme. |
 | `INVALID_STORED_NAME` | 400 | Servern avvisade ett lagrat filnamn. | Ladda upp filen igen. |
+
+## Lagring {#storage-codes}
+
+En verktygs- eller uppladdningsrutt svarar 503 när servern inte kan lagra uppladdningen eller resultatet. `code` anger lagringstillståndet. Ett 503 kan också bära `ENGINE_UNAVAILABLE`, som listas under [Funktioner och AI-paket](#feature-codes).
+
+| `code` | Status | Betydelse | Vad du ska göra |
+|--------|--------|---------|------------|
+| `workspace-cap` | 503 | Lagrade uppladdningar och resultat har nått `MAX_WORKSPACE_SIZE_GB`. De räknas mot gränsen tills de löper ut efter `FILE_MAX_AGE_HOURS`, så att avsluta ett jobb ger inte tillbaka utrymmet. | Radera lagrade filer, eller be en administratör att höja `MAX_WORKSPACE_SIZE_GB`. Värdet `0` tar bort gränsen. |
+| `disk-free-floor` | 503 | Serverns disk har mindre ledigt utrymme än sin undre gräns, så den avvisar nya skrivningar innan den försöker. | Frigör utrymme på serverns lagringsvolym och försök igen. |
+| `storage-full` | 503 | Den lokala skrivningen misslyckades eftersom lagringen rapporterade att den är full: `ENOSPC` eller `EDQUOT`. | Frigör utrymme på serverns lagringsvolym och försök igen. |
+| `storage-not-writable` | 503 | Den lokala skrivningen misslyckades eftersom lagringen är skrivskyddad eller servern inte får skriva där: `EROFS`, `EACCES` eller `EPERM`. | Be en administratör att åtgärda volymens montering eller behörigheter och försök igen. |
+| `storage-write-failed` | 503 | En annan lokal skrivning misslyckades, till exempel på grund av en tidsgräns eller ett fel som inte är något av villkoren ovan. | Försök igen. Om det fortsätter misslyckas kontrollerar en administratör lagringsvolymen. |
+| `storage-unavailable` | 503 | Lagringstjänsten går inte att nå. Det lokala filsystemet returnerade ett I/O-fel, eller S3-slutpunkten svarade inte. | Försök igen efter en kort stund. Om det fortsätter misslyckas kontrollerar en administratör S3-slutpunkten och inloggningsuppgifterna. |
 
 ## Pipelines och batch {#pipeline-codes}
 

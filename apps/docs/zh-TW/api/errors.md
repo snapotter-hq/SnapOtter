@@ -1,9 +1,9 @@
 ---
 title: "錯誤碼"
 description: "錯誤回應的內容結構、穩定的錯誤碼，以及各項錯誤的處理方式。"
-i18n_source_hash: fc63c2358d4c
+i18n_source_hash: a39c9f874b28
 i18n_provenance: machine
-i18n_output_hash: 1530be4d4c4e
+i18n_output_hash: 1067ec7a4ebb
 i18n_hash_version: 2
 ---
 
@@ -192,6 +192,19 @@ SCIM 路由傳回 RFC 7644 錯誤封套（`schemas`、`detail`、`status`，有�
 |--------|--------|---------|------------|
 | `STORAGE_QUOTA_EXCEEDED` | 413 | 儲存到檔案會超出使用者的儲存空間配額。 | 請刪除檔案，或請管理員提供更多空間。 |
 | `INVALID_STORED_NAME` | 400 | 伺服器拒絕了儲存的檔案名稱。 | 請重新上傳檔案。 |
+
+## 儲存空間 {#storage-codes}
+
+當伺服器無法儲存上傳內容或結果時，工具或上傳路由會傳回 503。`code` 指出儲存狀況。503 也可能帶有 `ENGINE_UNAVAILABLE`，請見[功能與 AI 套件](#feature-codes)。
+
+| `code` | 狀態碼 | 說明 | 處理方式 |
+|--------|--------|---------|------------|
+| `workspace-cap` | 503 | 已儲存的上傳內容與結果已達到 `MAX_WORKSPACE_SIZE_GB`。它們會計入上限，直到在 `FILE_MAX_AGE_HOURS` 之後過期，因此完成工作不會歸還空間。 | 刪除已儲存的檔案，或請管理員提高 `MAX_WORKSPACE_SIZE_GB`。設為 `0` 可取消上限。 |
+| `disk-free-floor` | 503 | 伺服器磁碟的可用空間低於下限，因此會在嘗試寫入之前拒絕新的寫入。 | 在伺服器的儲存磁碟區上釋出空間，然後重試。 |
+| `storage-full` | 503 | 本機寫入失敗，因為儲存空間回報已滿：`ENOSPC` 或 `EDQUOT`。 | 在伺服器的儲存磁碟區上釋出空間，然後重試。 |
+| `storage-not-writable` | 503 | 本機寫入失敗，因為儲存空間為唯讀，或伺服器無權在其中寫入：`EROFS`、`EACCES` 或 `EPERM`。 | 請管理員修正磁碟區的掛載或權限，然後重試。 |
+| `storage-write-failed` | 503 | 另一次本機寫入失敗，例如逾時或不屬於上述任何狀況的錯誤。 | 重試。若持續失敗，管理員會檢查儲存磁碟區。 |
+| `storage-unavailable` | 503 | 無法連線到儲存服務。本機檔案系統傳回 I/O 錯誤，或 S3 端點沒有回應。 | 稍候片刻再重試。若持續失敗，管理員會檢查 S3 端點與認證資訊。 |
 
 ## 管線與批次 {#pipeline-codes}
 

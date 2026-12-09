@@ -1,9 +1,9 @@
 ---
 title: "Kody błędów"
 description: "Kształt treści błędu, stabilne kody i co zrobić w przypadku każdego z nich."
-i18n_source_hash: fc63c2358d4c
+i18n_source_hash: a39c9f874b28
 i18n_provenance: machine
-i18n_output_hash: 7b7b11095939
+i18n_output_hash: 0937fc815c99
 i18n_hash_version: 2
 ---
 
@@ -192,6 +192,19 @@ Narzędzia, uruchomienia wsadowe i potoki, które wymagają opcjonalnego pakietu
 |--------|--------|---------|------------|
 | `STORAGE_QUOTA_EXCEEDED` | 413 | Zapis do Plików przekroczyłby limit miejsca użytkownika. | Usunąć pliki lub poprosić administratora o więcej miejsca. |
 | `INVALID_STORED_NAME` | 400 | Serwer odrzucił zapisaną nazwę pliku. | Wgrać plik ponownie. |
+
+## Pamięć masowa {#storage-codes}
+
+Trasa narzędzia lub przesyłania odpowiada 503, gdy serwer nie może zapisać przesyłanego pliku ani wyniku. `code` wskazuje stan pamięci masowej. Odpowiedź 503 może też zawierać `ENGINE_UNAVAILABLE`, opisany w sekcji [Funkcje i pakiety AI](#feature-codes).
+
+| `code` | Status | Znaczenie | Co zrobić |
+|--------|--------|---------|------------|
+| `workspace-cap` | 503 | Zapisane pliki i wyniki osiągnęły `MAX_WORKSPACE_SIZE_GB`. Liczą się do limitu, dopóki nie wygasną po `FILE_MAX_AGE_HOURS`, więc zakończenie zadania nie zwraca miejsca. | Usunąć zapisane pliki lub poprosić administratora o podniesienie `MAX_WORKSPACE_SIZE_GB`. Wartość `0` usuwa limit. |
+| `disk-free-floor` | 503 | Dysk serwera ma mniej wolnego miejsca niż jego próg, więc odmawia nowych zapisów, zanim spróbuje je wykonać. | Zwolnić miejsce na wolumenie pamięci masowej serwera i ponowić próbę. |
+| `storage-full` | 503 | Lokalny zapis nie powiódł się, bo pamięć masowa zgłosiła brak miejsca: `ENOSPC` lub `EDQUOT`. | Zwolnić miejsce na wolumenie pamięci masowej serwera i ponowić próbę. |
+| `storage-not-writable` | 503 | Lokalny zapis nie powiódł się, bo pamięć masowa jest tylko do odczytu albo serwer nie ma prawa tam zapisywać: `EROFS`, `EACCES` lub `EPERM`. | Poprosić administratora o naprawę montowania lub uprawnień wolumenu i ponowić próbę. |
+| `storage-write-failed` | 503 | Inny lokalny zapis nie powiódł się, na przykład z powodu przekroczenia limitu czasu lub błędu, który nie jest żadnym z powyższych warunków. | Ponowić próbę. Jeśli nadal się nie udaje, administrator sprawdza wolumen pamięci masowej. |
+| `storage-unavailable` | 503 | Usługa pamięci masowej jest nieosiągalna. Lokalny system plików zwrócił błąd wejścia/wyjścia albo punkt końcowy S3 nie odpowiedział. | Ponowić próbę po krótkiej chwili. Jeśli nadal się nie udaje, administrator sprawdza punkt końcowy i poświadczenia S3. |
 
 ## Potoki i przetwarzanie wsadowe {#pipeline-codes}
 

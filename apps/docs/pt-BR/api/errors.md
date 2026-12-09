@@ -1,9 +1,9 @@
 ---
 title: "Códigos de erro"
 description: "O formato do corpo de erro, os códigos estáveis e o que fazer em cada caso."
-i18n_source_hash: fc63c2358d4c
+i18n_source_hash: a39c9f874b28
 i18n_provenance: machine
-i18n_output_hash: b80dd0bb8c16
+i18n_output_hash: c29eecf0183b
 i18n_hash_version: 2
 ---
 
@@ -192,6 +192,19 @@ Ferramentas, execuções em lote e pipelines que precisam de um pacote de IA opc
 |--------|--------|---------|------------|
 | `STORAGE_QUOTA_EXCEEDED` | 413 | Salvar em Arquivos excederia a cota de armazenamento do usuário. | Exclua arquivos ou peça mais espaço a um administrador. |
 | `INVALID_STORED_NAME` | 400 | O servidor rejeitou o nome de um arquivo armazenado. | Envie o arquivo novamente. |
+
+## Armazenamento {#storage-codes}
+
+Uma rota de ferramenta ou de upload responde 503 quando o servidor não consegue armazenar o upload ou o resultado. `code` indica a condição de armazenamento. Um 503 também pode trazer `ENGINE_UNAVAILABLE`, listado em [Recursos e pacotes de IA](#feature-codes).
+
+| `code` | Status | Significado | O que fazer |
+|--------|--------|---------|------------|
+| `workspace-cap` | 503 | Os uploads e resultados armazenados atingiram `MAX_WORKSPACE_SIZE_GB`. Eles contam para o limite até expirarem após `FILE_MAX_AGE_HOURS`, então concluir um job não devolve o espaço. | Exclua arquivos armazenados, ou peça a um administrador para aumentar `MAX_WORKSPACE_SIZE_GB`. O valor `0` remove o limite. |
+| `disk-free-floor` | 503 | O disco do servidor tem menos espaço livre que o limite mínimo, então ele recusa novas gravações antes de tentá-las. | Libere espaço no volume de armazenamento do servidor e tente novamente. |
+| `storage-full` | 503 | A gravação local falhou porque o armazenamento informou que está cheio: `ENOSPC` ou `EDQUOT`. | Libere espaço no volume de armazenamento do servidor e tente novamente. |
+| `storage-not-writable` | 503 | A gravação local falhou porque o armazenamento é somente leitura ou o servidor não pode gravar nele: `EROFS`, `EACCES` ou `EPERM`. | Peça a um administrador para corrigir a montagem ou as permissões do volume e tente novamente. |
+| `storage-write-failed` | 503 | Outra gravação local falhou, como um timeout ou um erro que não é nenhuma das condições acima. | Tente novamente. Se continuar falhando, um administrador verifica o volume de armazenamento. |
+| `storage-unavailable` | 503 | O serviço de armazenamento não pode ser acessado. O sistema de arquivos local retornou um erro de E/S, ou o endpoint S3 não respondeu. | Tente novamente após uma breve espera. Se continuar falhando, um administrador verifica o endpoint e as credenciais do S3. |
 
 ## Pipelines e lote {#pipeline-codes}
 

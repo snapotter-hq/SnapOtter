@@ -1,9 +1,9 @@
 ---
 title: "Codes d'erreur"
 description: "La forme du corps d'erreur, les codes stables et la marche à suivre pour chacun."
-i18n_source_hash: fc63c2358d4c
+i18n_source_hash: a39c9f874b28
 i18n_provenance: machine
-i18n_output_hash: ec81873da353
+i18n_output_hash: 82c0c247c6f6
 i18n_hash_version: 2
 ---
 
@@ -192,6 +192,19 @@ Les outils, les exécutions par lot et les pipelines qui nécessitent un bundle 
 |--------|--------|---------|------------|
 | `STORAGE_QUOTA_EXCEEDED` | 413 | L'enregistrement dans Fichiers dépasserait le quota de stockage de l'utilisateur. | Supprimez des fichiers, ou demandez plus d'espace à un administrateur. |
 | `INVALID_STORED_NAME` | 400 | Le serveur a rejeté un nom de fichier stocké. | Téléversez à nouveau le fichier. |
+
+## Stockage {#storage-codes}
+
+Une route d'outil ou de téléversement répond 503 lorsque le serveur ne peut pas stocker le téléversement ou le résultat. `code` nomme la condition de stockage. Un 503 peut aussi porter `ENGINE_UNAVAILABLE`, listé sous [Fonctionnalités et bundles d'IA](#feature-codes).
+
+| `code` | Statut | Signification | Que faire |
+|--------|--------|---------|------------|
+| `workspace-cap` | 503 | Les téléversements et résultats stockés ont atteint `MAX_WORKSPACE_SIZE_GB`. Ils comptent dans la limite jusqu'à leur expiration après `FILE_MAX_AGE_HOURS`, donc terminer une tâche ne rend pas l'espace. | Supprimez des fichiers stockés, ou demandez à un administrateur d'augmenter `MAX_WORKSPACE_SIZE_GB`. La valeur `0` supprime la limite. |
+| `disk-free-floor` | 503 | Le disque du serveur a moins d'espace libre que son seuil, il refuse donc les nouvelles écritures avant de les tenter. | Libérez de l'espace sur le volume de stockage du serveur, puis réessayez. |
+| `storage-full` | 503 | L'écriture locale a échoué parce que le stockage a signalé qu'il est plein : `ENOSPC` ou `EDQUOT`. | Libérez de l'espace sur le volume de stockage du serveur, puis réessayez. |
+| `storage-not-writable` | 503 | L'écriture locale a échoué parce que le stockage est en lecture seule ou que le serveur n'a pas le droit d'y écrire : `EROFS`, `EACCES` ou `EPERM`. | Demandez à un administrateur de corriger le montage ou les permissions du volume, puis réessayez. |
+| `storage-write-failed` | 503 | Une autre écriture locale a échoué, par exemple un délai d'attente ou une erreur qui ne relève d'aucune condition ci-dessus. | Réessayez. Si l'échec persiste, un administrateur vérifie le volume de stockage. |
+| `storage-unavailable` | 503 | Le service de stockage est injoignable. Le système de fichiers local a renvoyé une erreur d'E/S, ou le point de terminaison S3 n'a pas répondu. | Réessayez après un court délai. Si l'échec persiste, un administrateur vérifie le point de terminaison et les identifiants S3. |
 
 ## Pipelines et lots {#pipeline-codes}
 

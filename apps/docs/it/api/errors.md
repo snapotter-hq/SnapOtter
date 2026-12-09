@@ -1,9 +1,9 @@
 ---
 title: "Codici di errore"
 description: "La struttura del corpo dell'errore, i codici stabili e cosa fare per ciascuno."
-i18n_source_hash: fc63c2358d4c
+i18n_source_hash: a39c9f874b28
 i18n_provenance: machine
-i18n_output_hash: 53431e8439b9
+i18n_output_hash: ad29912dc2bc
 i18n_hash_version: 2
 ---
 
@@ -192,6 +192,19 @@ Gli strumenti, le esecuzioni batch e le pipeline che richiedono un bundle AI opz
 |--------|--------|---------|------------|
 | `STORAGE_QUOTA_EXCEEDED` | 413 | Il salvataggio in File supererebbe la quota di archiviazione dell'utente. | Elimini dei file, oppure chieda più spazio a un amministratore. |
 | `INVALID_STORED_NAME` | 400 | Il server ha rifiutato il nome di un file memorizzato. | Carichi di nuovo il file. |
+
+## Archiviazione {#storage-codes}
+
+Una route di uno strumento o di caricamento risponde 503 quando il server non riesce a memorizzare il caricamento o il risultato. `code` indica la condizione di archiviazione. Una 503 può anche riportare `ENGINE_UNAVAILABLE`, elencato in [Funzionalità e bundle AI](#feature-codes).
+
+| `code` | Stato | Significato | Cosa fare |
+|--------|--------|---------|------------|
+| `workspace-cap` | 503 | I caricamenti e i risultati memorizzati hanno raggiunto `MAX_WORKSPACE_SIZE_GB`. Contano sul limite finché non scadono dopo `FILE_MAX_AGE_HOURS`, quindi concludere un job non restituisce lo spazio. | Elimini i file memorizzati, oppure chieda a un amministratore di aumentare `MAX_WORKSPACE_SIZE_GB`. Il valore `0` rimuove il limite. |
+| `disk-free-floor` | 503 | Il disco del server ha meno spazio libero della sua soglia, quindi rifiuta le nuove scritture prima di tentarle. | Liberi spazio sul volume di archiviazione del server, poi riprovi. |
+| `storage-full` | 503 | La scrittura locale non è riuscita perché l'archiviazione ha segnalato che è piena: `ENOSPC` o `EDQUOT`. | Liberi spazio sul volume di archiviazione del server, poi riprovi. |
+| `storage-not-writable` | 503 | La scrittura locale non è riuscita perché l'archiviazione è di sola lettura o il server non può scrivervi: `EROFS`, `EACCES` o `EPERM`. | Chieda a un amministratore di correggere il mount o i permessi del volume, poi riprovi. |
+| `storage-write-failed` | 503 | Un'altra scrittura locale non è riuscita, ad esempio per un timeout o per un errore che non rientra nelle condizioni sopra. | Riprovi. Se continua a fallire, un amministratore controlla il volume di archiviazione. |
+| `storage-unavailable` | 503 | Il servizio di archiviazione non è raggiungibile. Il filesystem locale ha restituito un errore di I/O, oppure l'endpoint S3 non ha risposto. | Riprovi dopo una breve attesa. Se continua a fallire, un amministratore controlla l'endpoint e le credenziali S3. |
 
 ## Pipeline e batch {#pipeline-codes}
 

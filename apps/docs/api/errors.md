@@ -190,6 +190,19 @@ Tools, batch runs, and pipelines that need an optional AI bundle use these codes
 | `STORAGE_QUOTA_EXCEEDED` | 413 | Saving to Files would exceed the user's storage quota. | Delete files, or ask an administrator for more space. |
 | `INVALID_STORED_NAME` | 400 | The server rejected a stored file name. | Upload the file again. |
 
+## Storage {#storage-codes}
+
+A tool or upload route answers 503 when the server cannot store the upload or the result. The `code` names the storage condition. A 503 can also carry `ENGINE_UNAVAILABLE`, listed under [Features and AI bundles](#feature-codes).
+
+| `code` | Status | Meaning | What to do |
+|--------|--------|---------|------------|
+| `workspace-cap` | 503 | Stored uploads and results have reached `MAX_WORKSPACE_SIZE_GB`. They count against the cap until they expire after `FILE_MAX_AGE_HOURS`, so finishing a job does not return the space. | Delete stored files, or ask an administrator to raise `MAX_WORKSPACE_SIZE_GB`. Setting it to `0` removes the cap. |
+| `disk-free-floor` | 503 | The server's disk has less free space than its floor, so it refuses new writes before trying them. | Free space on the server's storage volume, then retry. |
+| `storage-full` | 503 | The local write failed because the storage reported it is out of space: `ENOSPC` or `EDQUOT`. | Free space on the server's storage volume, then retry. |
+| `storage-not-writable` | 503 | The local write failed because the storage is read-only or the server may not write there: `EROFS`, `EACCES`, or `EPERM`. | Ask an administrator to fix the volume's mount or permissions, then retry. |
+| `storage-write-failed` | 503 | Another local write failed, such as a timeout or an error that is not one of the conditions above. | Retry. If it keeps failing, an administrator checks the storage volume. |
+| `storage-unavailable` | 503 | The storage service cannot be reached. The local filesystem returned an I/O error, or the S3 endpoint did not answer. | Retry after a short wait. If it keeps failing, an administrator checks the S3 endpoint and credentials. |
+
 ## Pipelines and batch {#pipeline-codes}
 
 Pipeline and batch requests return the feature codes above for each step that needs a bundle. A job ID that is already in use returns `CONFLICT` with status 409. Send a new job ID.

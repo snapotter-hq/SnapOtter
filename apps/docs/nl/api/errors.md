@@ -1,9 +1,9 @@
 ---
 title: "Foutcodes"
 description: "De structuur van de foutbody, de stabiele codes en wat u bij elke code kunt doen."
-i18n_source_hash: fc63c2358d4c
+i18n_source_hash: a39c9f874b28
 i18n_provenance: machine
-i18n_output_hash: e1a626cae64e
+i18n_output_hash: ff4d27881a28
 i18n_hash_version: 2
 ---
 
@@ -192,6 +192,19 @@ Tools, batchruns en pipelines die een optionele AI-bundel nodig hebben, gebruike
 |--------|--------|---------|------------|
 | `STORAGE_QUOTA_EXCEEDED` | 413 | Opslaan in Bestanden zou het opslagquotum van de gebruiker overschrijden. | Verwijder bestanden, of vraag een beheerder om meer ruimte. |
 | `INVALID_STORED_NAME` | 400 | De server heeft een opgeslagen bestandsnaam afgewezen. | Upload het bestand opnieuw. |
+
+## Opslag {#storage-codes}
+
+Een tool- of uploadroute antwoordt 503 wanneer de server de upload of het resultaat niet kan opslaan. `code` noemt de opslagconditie. Een 503 kan ook `ENGINE_UNAVAILABLE` bevatten, vermeld onder [Functies en AI-bundels](#feature-codes).
+
+| `code` | Status | Betekenis | Wat te doen |
+|--------|--------|---------|------------|
+| `workspace-cap` | 503 | Opgeslagen uploads en resultaten hebben `MAX_WORKSPACE_SIZE_GB` bereikt. Ze tellen mee voor de limiet tot ze na `FILE_MAX_AGE_HOURS` verlopen, dus een job afronden geeft de ruimte niet terug. | Verwijder opgeslagen bestanden, of vraag een beheerder om `MAX_WORKSPACE_SIZE_GB` te verhogen. De waarde `0` heft de limiet op. |
+| `disk-free-floor` | 503 | De schijf van de server heeft minder vrije ruimte dan de ondergrens, dus weigert hij nieuwe schrijfacties voordat hij ze probeert. | Maak ruimte vrij op het opslagvolume van de server en probeer het opnieuw. |
+| `storage-full` | 503 | De lokale schrijfactie mislukte omdat de opslag meldde dat deze vol is: `ENOSPC` of `EDQUOT`. | Maak ruimte vrij op het opslagvolume van de server en probeer het opnieuw. |
+| `storage-not-writable` | 503 | De lokale schrijfactie mislukte omdat de opslag alleen-lezen is of de server er niet mag schrijven: `EROFS`, `EACCES` of `EPERM`. | Vraag een beheerder om de mount of de rechten van het volume te herstellen en probeer het opnieuw. |
+| `storage-write-failed` | 503 | Een andere lokale schrijfactie mislukte, bijvoorbeeld door een time-out of een fout die geen van de bovenstaande condities is. | Probeer het opnieuw. Als het blijft mislukken, controleert een beheerder het opslagvolume. |
+| `storage-unavailable` | 503 | De opslagdienst is niet bereikbaar. Het lokale bestandssysteem gaf een I/O-fout, of het S3-eindpunt antwoordde niet. | Probeer het na een korte pauze opnieuw. Als het blijft mislukken, controleert een beheerder het S3-eindpunt en de inloggegevens. |
 
 ## Pipelines en batch {#pipeline-codes}
 

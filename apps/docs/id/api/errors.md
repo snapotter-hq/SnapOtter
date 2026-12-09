@@ -1,9 +1,9 @@
 ---
 title: "Kode error"
 description: "Bentuk isi error, kode-kode yang stabil, dan apa yang perlu dilakukan untuk masing-masing kode."
-i18n_source_hash: fc63c2358d4c
+i18n_source_hash: a39c9f874b28
 i18n_provenance: machine
-i18n_output_hash: c7a216457748
+i18n_output_hash: ac4daf683c2d
 i18n_hash_version: 2
 ---
 
@@ -192,6 +192,19 @@ Alat, proses batch, dan pipeline yang memerlukan bundel AI opsional menggunakan 
 |--------|--------|---------|------------|
 | `STORAGE_QUOTA_EXCEEDED` | 413 | Menyimpan ke Files akan melebihi kuota penyimpanan pengguna. | Hapus file, atau minta ruang tambahan kepada administrator. |
 | `INVALID_STORED_NAME` | 400 | Server menolak nama file yang tersimpan. | Unggah file lagi. |
+
+## Penyimpanan {#storage-codes}
+
+Rute alat atau unggahan menjawab 503 ketika server tidak dapat menyimpan unggahan atau hasil. `code` menunjukkan kondisi penyimpanan. Respons 503 juga dapat membawa `ENGINE_UNAVAILABLE`, yang tercantum di [Fitur dan bundel AI](#feature-codes).
+
+| `code` | Status | Arti | Yang perlu dilakukan |
+|--------|--------|---------|------------|
+| `workspace-cap` | 503 | Unggahan dan hasil yang disimpan telah mencapai `MAX_WORKSPACE_SIZE_GB`. Keduanya dihitung terhadap batas hingga kedaluwarsa setelah `FILE_MAX_AGE_HOURS`, jadi menyelesaikan pekerjaan tidak mengembalikan ruangnya. | Hapus file yang tersimpan, atau minta administrator menaikkan `MAX_WORKSPACE_SIZE_GB`. Nilai `0` menghapus batas. |
+| `disk-free-floor` | 503 | Disk server memiliki ruang kosong kurang dari batas bawahnya, jadi server menolak penulisan baru sebelum mencobanya. | Kosongkan ruang pada volume penyimpanan server, lalu coba lagi. |
+| `storage-full` | 503 | Penulisan lokal gagal karena penyimpanan melaporkan penuh: `ENOSPC` atau `EDQUOT`. | Kosongkan ruang pada volume penyimpanan server, lalu coba lagi. |
+| `storage-not-writable` | 503 | Penulisan lokal gagal karena penyimpanan hanya-baca atau server tidak diizinkan menulis di sana: `EROFS`, `EACCES`, atau `EPERM`. | Minta administrator memperbaiki mount atau izin volume, lalu coba lagi. |
+| `storage-write-failed` | 503 | Penulisan lokal lain gagal, misalnya karena waktu tunggu habis atau kesalahan yang bukan salah satu kondisi di atas. | Coba lagi. Jika terus gagal, administrator memeriksa volume penyimpanan. |
+| `storage-unavailable` | 503 | Layanan penyimpanan tidak dapat dijangkau. Sistem berkas lokal mengembalikan kesalahan I/O, atau endpoint S3 tidak menjawab. | Coba lagi setelah beberapa saat. Jika terus gagal, administrator memeriksa endpoint dan kredensial S3. |
 
 ## Pipeline dan batch {#pipeline-codes}
 

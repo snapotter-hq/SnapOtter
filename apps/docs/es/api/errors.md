@@ -1,9 +1,9 @@
 ---
 title: "Códigos de error"
 description: "La estructura del cuerpo de error, los códigos estables y qué hacer ante cada uno."
-i18n_source_hash: fc63c2358d4c
+i18n_source_hash: a39c9f874b28
 i18n_provenance: machine
-i18n_output_hash: e680a6efdccd
+i18n_output_hash: 0ccefdf4d9e0
 i18n_hash_version: 2
 ---
 
@@ -192,6 +192,19 @@ Las herramientas, ejecuciones por lotes y pipelines que necesitan un paquete de 
 |--------|--------|---------|------------|
 | `STORAGE_QUOTA_EXCEEDED` | 413 | Guardar en Archivos superaría la cuota de almacenamiento del usuario. | Elimine archivos o pida más espacio a un administrador. |
 | `INVALID_STORED_NAME` | 400 | El servidor rechazó el nombre de un archivo almacenado. | Suba el archivo de nuevo. |
+
+## Almacenamiento {#storage-codes}
+
+Una ruta de herramienta o de subida responde 503 cuando el servidor no puede almacenar la subida o el resultado. `code` indica la condición de almacenamiento. Una respuesta 503 también puede llevar `ENGINE_UNAVAILABLE`, que figura en [Funciones y paquetes de IA](#feature-codes).
+
+| `code` | Estado | Significado | Qué hacer |
+|--------|--------|---------|------------|
+| `workspace-cap` | 503 | Las subidas y resultados almacenados han alcanzado `MAX_WORKSPACE_SIZE_GB`. Cuentan para el límite hasta que caducan tras `FILE_MAX_AGE_HOURS`, así que terminar un trabajo no devuelve el espacio. | Elimine archivos almacenados, o pida a un administrador que aumente `MAX_WORKSPACE_SIZE_GB`. El valor `0` elimina el límite. |
+| `disk-free-floor` | 503 | El disco del servidor tiene menos espacio libre que su umbral, así que rechaza las escrituras nuevas antes de intentarlas. | Libere espacio en el volumen de almacenamiento del servidor y reintente. |
+| `storage-full` | 503 | La escritura local falló porque el almacenamiento informó de que está lleno: `ENOSPC` o `EDQUOT`. | Libere espacio en el volumen de almacenamiento del servidor y reintente. |
+| `storage-not-writable` | 503 | La escritura local falló porque el almacenamiento es de solo lectura o el servidor no puede escribir allí: `EROFS`, `EACCES` o `EPERM`. | Pida a un administrador que corrija el montaje o los permisos del volumen y reintente. |
+| `storage-write-failed` | 503 | Otra escritura local falló, por ejemplo por un tiempo de espera agotado o un error que no es ninguna de las condiciones anteriores. | Reintente. Si sigue fallando, un administrador revisa el volumen de almacenamiento. |
+| `storage-unavailable` | 503 | No se puede acceder al servicio de almacenamiento. El sistema de archivos local devolvió un error de E/S, o el punto de enlace de S3 no respondió. | Reintente tras una breve espera. Si sigue fallando, un administrador revisa el punto de enlace y las credenciales de S3. |
 
 ## Pipelines y lotes {#pipeline-codes}
 
