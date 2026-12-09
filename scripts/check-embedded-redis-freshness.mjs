@@ -4,12 +4,12 @@
  *
  * #734 moved the embedded Redis off the packages.redis.io deb onto a source
  * build in docker/Dockerfile. That stopped the jemalloc page-size crash, but it
- * also removed the two mechanisms that used to notice a stale Redis: the deb's
- * dpkg metadata (so Redis dropped out of the syft SBOM and Trivy's package
- * findings) and Dependabot's docker ecosystem, which only bumps FROM digests
- * and never sees `ARG REDIS_VERSION` (#961).
+ * also removed the deb's dpkg metadata, so Redis left Trivy's package findings,
+ * and Dependabot's docker ecosystem only bumps FROM digests and never sees
+ * `ARG REDIS_VERSION` (#961). syft still records the binary through its
+ * classifier, and release.yml asserts that component (#5834).
  *
- * This is the missing signal. It reads the pin out of the Dockerfile, compares
+ * This is the staleness signal. It reads the pin out of the Dockerfile, compares
  * it with the newest stable redis/redis release, and fails when upstream has
  * moved ahead. The scheduled "Embedded Redis Freshness" workflow runs it daily;
  * a red run is the alarm. Nothing here writes an issue or touches the repo.

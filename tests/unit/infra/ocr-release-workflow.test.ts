@@ -1244,8 +1244,10 @@ describe("OCR v3 bundle release workflow", () => {
 
     expect(releaseJob).toContain("release_commit: ${{ steps.check.outputs.release_commit }}");
     expect(releaseJob).toContain('git rev-parse "refs/tags/v${version}^{commit}"');
+    // One per downstream checkout, including the SBOM job's read of the
+    // embedded Redis pin (#5834).
     expect(release.match(/ref: \$\{\{ needs\.release\.outputs\.release_commit \}\}/g)).toHaveLength(
-      8,
+      9,
     );
     expect(bundles).toContain("release_commit:");
     expect(bundles).toContain("required: true");
