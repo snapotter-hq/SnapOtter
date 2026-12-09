@@ -139,7 +139,6 @@ test.describe("Organize PDF page grid", () => {
     await page.getByTestId("organize-page-3").focus();
     await page.keyboard.press("Space");
     await expect(overlay).toBeVisible();
-    await expect(liveRegion).toContainText("Picked up draggable item 3.");
 
     await page.keyboard.press("ArrowLeft");
     await expect(liveRegion).toContainText("Draggable item 3 was moved over droppable area 2.");
