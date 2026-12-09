@@ -44,7 +44,7 @@ import {
   type OutputFacts,
   SEMANTIC_ORACLES,
 } from "./lib/oracles.js";
-import { clampEnlargeAxesToSource } from "./lib/size-axes.js";
+import { clampSizeAxesToSource } from "./lib/size-axes.js";
 import { clampStartAxesToDuration, probeMediaDurationS, START_AXIS_KEYS } from "./lib/time-axes.js";
 
 // ── Configuration ─────────────────────────────────────────────────
@@ -238,10 +238,10 @@ const PASSTHROUGH_TOOLS = new Set([
 const TEXT_EXTRACTION_TOOLS = new Set(["ocr", "ocr-pdf", "transcribe-audio"]);
 
 /**
- * Tools whose engine caps how far a target side may grow past the source, so
- * their size axes need clamping to the fixture before a pairwise case is sent.
+ * Tools whose engine bounds a target side against the source, so their size
+ * axes need clamping to the fixture before a pairwise case is sent.
  */
-const ENLARGE_LIMITED_TOOLS = new Set(["content-aware-resize"]);
+const SIZE_LIMITED_TOOLS = new Set(["content-aware-resize"]);
 
 /** Extensions whose format has no structure to violate. */
 const TEXTUAL_EXTS = new Set([
@@ -834,18 +834,18 @@ async function fixtureTimeAxes(tool: ToolContract, fixturePath: string): Promise
 }
 
 /**
- * The settings axes with size values pulled inside the fixture's enlargement
- * ceiling. content-aware-resize refuses a target more than 2x the source on
- * either side, and the schema-derived axes do not know the source size (#5415).
+ * The settings axes with size values pulled inside the fixture's safe band.
+ * content-aware-resize caps each side at 2x the source and its engine panics on
+ * a degenerate narrow side, and the schema-derived axes know neither (#5415).
  */
 async function fixtureSizeAxes(tool: ToolContract, fixturePath: string): Promise<PictAxis[]> {
-  if (!ENLARGE_LIMITED_TOOLS.has(tool.id)) return tool.axes;
+  if (!SIZE_LIMITED_TOOLS.has(tool.id)) return tool.axes;
   const facts = await inspectOutput(readFileSync(fixturePath), basename(fixturePath));
   if (!facts.image) {
     console.warn(`could not read ${fixturePath}; ${tool.id} size axes are not clamped`);
     return tool.axes;
   }
-  return clampEnlargeAxesToSource(tool.axes, {
+  return clampSizeAxesToSource(tool.axes, {
     width: facts.image.width,
     height: facts.image.height,
   });
@@ -869,8 +869,8 @@ async function laneSettings(tools: ToolContract[]): Promise<void> {
     if (!fixture) continue;
     const base = await canonicalSettingsFor(tool.id, fixture);
     // The two clamps apply to disjoint tool sets: content-aware-resize has no
-    // time axes and the media tools have no enlargement ceiling.
-    const axes = ENLARGE_LIMITED_TOOLS.has(tool.id)
+    // time axes and the media tools have no source-relative size bounds.
+    const axes = SIZE_LIMITED_TOOLS.has(tool.id)
       ? await fixtureSizeAxes(tool, fixture)
       : await fixtureTimeAxes(tool, fixture);
 
