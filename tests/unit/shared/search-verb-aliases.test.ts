@@ -19,9 +19,15 @@ describe("verb synonyms (#5442)", () => {
     expect(normalizeSearchQuery("watermark")).toBe("watermark");
   });
 
-  it("keeps the table keyed by locale, English only for now", () => {
+  it("keeps the table keyed by locale, and canonicalizes the native compress words", () => {
     expect(VERB_ALIASES.compress).toContain("shrink");
     expect(verbAliasFor("shrink")).toBe("compress");
     expect(verbAliasFor("shrink", "de")).toBeUndefined();
+    expect(verbAliasFor("komprimieren", "de")).toBe("compress");
+    expect(verbAliasFor("圧縮", "ja")).toBe("compress");
+    expect(verbAliasFor("compresser", "fr")).toBe("compress");
+    expect(verbAliasFor("comprimir", "es")).toBe("compress");
+    expect(normalizeSearchQuery("komprimieren", "de")).toBe("compress");
+    expect(normalizeSearchQuery("圧縮", "ja")).toBe("compress");
   });
 });

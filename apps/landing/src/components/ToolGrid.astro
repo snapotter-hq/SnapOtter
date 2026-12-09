@@ -191,7 +191,7 @@ const safeDefaultToolIdsJson = JSON.stringify(defaultToolIds).replace(/</g, "\\u
 const safeStringsJson = JSON.stringify(toolGridStrings).replace(/</g, "\\u003c");
 ---
 
-<section class="bg-background-alt px-6 py-20 md:py-28" id="features">
+<section class="bg-background-alt px-6 py-20 md:py-28" id="features" data-locale={locale}>
   <SectionHeading
     title={t(locale, "home.toolGrid.title")}
     subtitle={t(locale, "home.toolGrid.subtitle")}
@@ -455,6 +455,8 @@ const safeStringsJson = JSON.stringify(toolGridStrings).replace(/</g, "\\u003c")
   const defaultIdsEl = document.getElementById("tool-command-default-ids");
   const stringsEl = document.getElementById("tool-command-strings");
   const searchInput = document.getElementById("tool-command-search") as HTMLInputElement | null;
+  const gridSection = document.getElementById("features");
+  const searchLocale = gridSection?.dataset.locale ?? "en";
   const clearButton = document.getElementById("tool-command-clear") as HTMLButtonElement | null;
   const resetWorkflowButton = document.getElementById(
     "tool-command-reset-workflow",
@@ -648,7 +650,12 @@ const safeStringsJson = JSON.stringify(toolGridStrings).replace(/</g, "\\u003c")
         return;
       }
 
-      const response = searchTools(tools, { query, modality: activeModality, limit: 12 });
+      const response = searchTools(tools, {
+        query,
+        modality: activeModality,
+        limit: 12,
+        locale: searchLocale,
+      });
 
       if (response.hasConfidentMatch && response.results.length > 0) {
         titleNode.textContent = activeWorkflowLabel || strings.recommended;

@@ -132,6 +132,18 @@ describe("filterRelevantTools", () => {
       expect(filterRelevantTools("combine pdf", [merge])).toEqual([]);
     });
   });
+
+  // #5796: the required word has to be the English one the tools carry, or a
+  // native query drops every tool before ranking starts.
+  it.each([
+    ["komprimieren", "de"],
+    ["圧縮", "ja"],
+    ["compresser", "fr"],
+    ["comprimir", "es"],
+  ])("canonicalizes %j before requiring it in %s", (query, locale) => {
+    const compress = tool("compress", { name: "Compress Image", keywords: ["compress"] });
+    expect(filterRelevantTools(query, [compress], [], locale)).toEqual([compress]);
+  });
 });
 
 describe("withConverterFallback", () => {

@@ -72,8 +72,8 @@ function toolWords(tool: SearchableTool): string[] {
 }
 
 /** Query words that must each find a match in a tool for it to stay in the results. */
-function requiredWords(query: string): string[] {
-  return requiredOf(splitWords(normalizeSearchQuery(query)));
+function requiredWords(query: string, locale: string): string[] {
+  return requiredOf(splitWords(normalizeSearchQuery(query, locale)));
 }
 
 function requiredOf(words: string[]): string[] {
@@ -133,11 +133,15 @@ export type SearchAliasGroups = readonly (readonly string[])[];
  * contains, the other phrases of that alias group, each as its required words.
  * "combine pdf" maps "combine" to [["merge"], ["combine"], ["join"]].
  */
-function aliasAlternatives(query: string, aliasGroups: SearchAliasGroups): Map<string, string[][]> {
+function aliasAlternatives(
+  query: string,
+  aliasGroups: SearchAliasGroups,
+  locale: string,
+): Map<string, string[][]> {
   const alternatives = new Map<string, string[][]>();
-  const queryText = ` ${splitWords(normalizeSearchQuery(query)).join(" ")} `;
+  const queryText = ` ${splitWords(normalizeSearchQuery(query, locale)).join(" ")} `;
   for (const group of aliasGroups) {
-    const phrases = group.map((alias) => splitWords(normalizeSearchQuery(alias)));
+    const phrases = group.map((alias) => splitWords(normalizeSearchQuery(alias, locale)));
     const others = phrases.map(requiredOf).filter((words) => words.length > 0);
     for (const phrase of phrases) {
       if (phrase.length === 0 || !queryText.includes(` ${phrase.join(" ")} `)) continue;
@@ -176,16 +180,19 @@ function matchesEveryWord(
  *
  * With `aliasGroups`, a query word inside one of the group's phrases also
  * matches a tool that has every word of another phrase in the group, so
- * "combine pdf" keeps merge-pdf (#4899).
+ * "combine pdf" keeps merge-pdf (#4899). `locale` canonicalizes a native task
+ * word before it is required, so a Japanese or German query demands the English
+ * word the tools actually carry (#5796).
  */
 export function filterRelevantTools<T extends SearchableTool>(
   query: string,
   results: T[],
   aliasGroups: SearchAliasGroups = [],
+  locale = "en",
 ): T[] {
-  const required = requiredWords(query);
+  const required = requiredWords(query, locale);
   if (required.length === 0) return results;
-  const alternatives = aliasAlternatives(query, aliasGroups);
+  const alternatives = aliasAlternatives(query, aliasGroups, locale);
   const exact = results.filter((tool) =>
     matchesEveryWord(required, tool, exactMatch, alternatives),
   );
