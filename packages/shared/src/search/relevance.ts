@@ -1,4 +1,5 @@
-import { isFormatConverter, normalizeSearchQuery } from "./format-aliases.js";
+import { isCompressPresetId } from "../compress-presets.js";
+import { isBareModalityQuery, isFormatConverter, normalizeSearchQuery } from "./format-aliases.js";
 
 /** The tool fields search reads. Both the app's Tool and the landing's search item fit. */
 export interface SearchableTool {
@@ -197,6 +198,29 @@ export function filterRelevantTools<T extends SearchableTool>(
       alternatives,
     ),
   );
+}
+
+/**
+ * A bare modality query ("image", "photo") asks for the modality's general
+ * tools, not one narrow variant of them. The compress-image size presets repeat
+ * the word across name, keywords and description, so "Compress Image to 100 KB"
+ * scores level with "Convert Image" and the five presets fill the top of the
+ * list (#1365). Move locked size presets behind the general tools for a bare
+ * modality query only, so a sized query ("compress image to 50kb") keeps its
+ * preset first.
+ */
+export function preferGeneralToolsForBareModality<T>(
+  query: string,
+  results: T[],
+  toolOf: (result: T) => SearchableTool,
+): T[] {
+  if (!isBareModalityQuery(query)) return results;
+  const general: T[] = [];
+  const presets: T[] = [];
+  for (const result of results) {
+    (isCompressPresetId(toolOf(result).id) ? presets : general).push(result);
+  }
+  return presets.length === 0 ? results : [...general, ...presets];
 }
 
 /**
