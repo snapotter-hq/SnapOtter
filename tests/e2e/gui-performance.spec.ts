@@ -1217,7 +1217,7 @@ test.describe("Processing Throughput", () => {
 
     await uploadTestImage(page);
 
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
 
     const start = Date.now();
     await page.getByTestId("resize-submit").click();
@@ -1238,7 +1238,7 @@ test.describe("Processing Throughput", () => {
     await uploadTestImage(page);
 
     // First process
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
     const start1 = Date.now();
     await page.getByTestId("resize-submit").click();
     await waitForProcessing(page);
@@ -1248,7 +1248,7 @@ test.describe("Processing Throughput", () => {
     const time1 = Date.now() - start1;
 
     // Second process with different settings
-    await page.locator("input[placeholder='Auto']").first().fill("75");
+    await page.locator("#resize-width").fill("75");
     const start2 = Date.now();
     await page.getByTestId("resize-submit").click();
     await waitForProcessing(page);

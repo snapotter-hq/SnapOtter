@@ -56,7 +56,7 @@ async function importIntoResize(page: Page, filename: string) {
 }
 
 async function processResize(page: Page) {
-  await page.locator("input[placeholder='Auto']").first().fill("200");
+  await page.locator("#resize-width").fill("200");
   await page.getByTestId("resize-submit").click();
   await waitForProcessing(page);
   await expect(page.getByTestId("resize-download")).toBeVisible({ timeout: 15_000 });

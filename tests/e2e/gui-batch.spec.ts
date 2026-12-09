@@ -310,6 +310,35 @@ test.describe("Multi-file upload", () => {
 // Batch processing tests
 // ---------------------------------------------------------------------------
 test.describe("Batch processing", () => {
+  test("batch resize dimension input stays editable once files are loaded", async ({
+    loggedInPage: page,
+  }) => {
+    await page.goto("/image/resize");
+
+    const fileChooserPromise = page.waitForEvent("filechooser");
+    const dropzone = page.locator("[class*='border-dashed']").first();
+    await dropzone.click();
+    const fileChooser = await fileChooserPromise;
+    await fileChooser.setFiles([FIXTURE_JPG, FIXTURE_PNG]);
+    await expect(page.getByText("Files (2)")).toBeVisible();
+
+    // Once a file is loaded the width field shows the selected image's size as
+    // its placeholder instead of "Auto", so select it by its stable id. It must
+    // stay visible, enabled, and editable in batch mode (#5605).
+    const widthInput = page.locator("#resize-width");
+    await expect(widthInput).toBeVisible();
+    await expect(widthInput).toBeEnabled();
+    await expect(widthInput).toBeEditable();
+    await widthInput.fill("50");
+    await expect(widthInput).toHaveValue("50");
+
+    await page.getByRole("button", { name: /resize.*2 files/i }).click();
+    await waitForProcessing(page, 30_000);
+    await expect(page.locator("section[aria-label='Preview area'] img").first()).toBeVisible({
+      timeout: 15_000,
+    });
+  });
+
   test("upload 3 images, process resize, all 3 results available", async ({
     loggedInPage: page,
   }) => {
@@ -326,7 +355,7 @@ test.describe("Batch processing", () => {
     await expect(page.getByText("Files (3)")).toBeVisible();
 
     // Set resize width to 50px
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
 
     // Click the batch process button (should mention file count)
     const processBtn = page.getByRole("button", { name: /resize.*3 files/i });
@@ -353,7 +382,7 @@ test.describe("Batch processing", () => {
     await page.waitForTimeout(1000);
 
     // Set resize width
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
 
     // Process batch
     await page.getByRole("button", { name: /resize.*2 files/i }).click();
@@ -380,7 +409,7 @@ test.describe("Batch processing", () => {
     await page.waitForTimeout(1000);
 
     // Set resize width
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
 
     // Process batch
     await page.getByRole("button", { name: /resize.*2 files/i }).click();
@@ -415,7 +444,7 @@ test.describe("Batch processing", () => {
     await page.waitForTimeout(1000);
 
     // Set resize width
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
 
     // Process batch
     await page.getByRole("button", { name: /resize.*2 files/i }).click();
@@ -459,7 +488,7 @@ test.describe("Batch processing", () => {
     await page.waitForTimeout(1000);
 
     // Set resize width
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
 
     // Process batch
     await page.getByRole("button", { name: /resize.*2 files/i }).click();
@@ -494,7 +523,7 @@ test.describe("Batch processing", () => {
     await page.waitForTimeout(1000);
 
     // Set resize width
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
 
     // Process batch
     await page.getByRole("button", { name: /resize.*2 files/i }).click();
@@ -526,7 +555,7 @@ test.describe("Batch processing", () => {
     await page.waitForTimeout(1000);
 
     // Set resize width
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
 
     // Process batch
     await page.getByRole("button", { name: /resize.*2 files/i }).click();
@@ -565,7 +594,7 @@ test.describe("Batch processing", () => {
     await page.waitForTimeout(1000);
 
     // Set resize width
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
 
     // Process batch
     await page.getByRole("button", { name: /resize.*2 files/i }).click();
@@ -654,7 +683,7 @@ test.describe("Mixed formats", () => {
     await expect(page.getByText("Files (3)")).toBeVisible();
 
     // Set resize width
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
 
     // Process batch with mixed formats
     await page.getByRole("button", { name: /resize.*3 files/i }).click();

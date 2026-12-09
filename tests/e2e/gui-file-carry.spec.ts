@@ -40,7 +40,7 @@ test.describe("Cross-tool navigation", () => {
     // Go to resize, upload, and process so a download/processed state exists
     await page.goto("/image/resize");
     await uploadTestImage(page);
-    await page.locator("input[placeholder='Auto']").first().fill("200");
+    await page.locator("#resize-width").fill("200");
     await page.getByTestId("resize-submit").click();
     await waitForProcessing(page);
     await expect(page.getByTestId("resize-download")).toBeVisible({ timeout: 15_000 });
