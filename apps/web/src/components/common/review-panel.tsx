@@ -378,6 +378,22 @@ export function ReviewPanel({
         ? t.common.copyFailed
         : t.reviewPanel.copyImage;
 
+  // A missing result size is unknown, not zero. Coercing it to 0 read
+  // "Download PNG (0 KB)", so omit the size and keep the count, ZIP, and type
+  // that still apply (#746).
+  const sizeLabel = fileSize != null ? formatFileSize(fileSize) : null;
+  const downloadLabel = isMultiOutput
+    ? sizeLabel
+      ? format(t.reviewPanel.downloadAllZipSize, { size: sizeLabel })
+      : t.toolPage.downloadAllZip
+    : hasBatchStats && successCount != null && successCount > 1
+      ? sizeLabel
+        ? format(t.reviewPanel.downloadFilesZipSize, { count: successCount, size: sizeLabel })
+        : format(t.toolPage.downloadFiles, { count: successCount })
+      : sizeLabel
+        ? format(t.reviewPanel.downloadTypeSize, { type: fileType, size: sizeLabel })
+        : t.reviewPanel.downloadButton;
+
   return (
     <div className="space-y-3">
       <div className="border-t border-border" />
@@ -477,17 +493,7 @@ export function ReviewPanel({
             className="flex-1 py-2.5 rounded-lg bg-primary text-primary-foreground font-medium text-sm flex items-center justify-center gap-2 hover:bg-primary/90"
           >
             <Download className="h-4 w-4 shrink-0" />
-            {isMultiOutput
-              ? format(t.reviewPanel.downloadAllZipSize, { size: formatFileSize(fileSize ?? 0) })
-              : hasBatchStats && successCount != null && successCount > 1
-                ? format(t.reviewPanel.downloadFilesZipSize, {
-                    count: successCount,
-                    size: formatFileSize(fileSize ?? 0),
-                  })
-                : format(t.reviewPanel.downloadTypeSize, {
-                    type: fileType,
-                    size: formatFileSize(fileSize ?? 0),
-                  })}
+            {downloadLabel}
           </button>
           {canCopyImage && (
             <button

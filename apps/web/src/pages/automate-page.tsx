@@ -879,7 +879,6 @@ function AutomatePageContent({
       }
       // document / data: success card with filename + size
       const fname = currentEntry?.processedFilename ?? selectedFileName ?? files[0]?.name ?? "";
-      const fsize = processedSize ?? 0;
       const ext = fname.split(".").pop()?.toUpperCase() ?? "";
       return (
         <div className="flex items-center justify-center h-full">
@@ -888,9 +887,11 @@ function AutomatePageContent({
               <CheckCircle2 className="h-7 w-7 text-success-ink" />
             </div>
             <p className="font-medium text-foreground mb-1">{fname}</p>
-            <p className="text-xs text-muted-foreground">
-              {ext} &middot; {formatFileSize(fsize)}
-            </p>
+            {processedSize != null && (
+              <p className="text-xs text-muted-foreground">
+                {ext} &middot; {formatFileSize(processedSize)}
+              </p>
+            )}
           </div>
         </div>
       );
