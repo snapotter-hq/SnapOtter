@@ -1,10 +1,16 @@
-import { sql } from "drizzle-orm";
+import { type SQL, sql } from "drizzle-orm";
+import { uniqueViolationConstraint } from "../lib/pg-errors.js";
 import { db } from "./index.js";
 import { runMigrations } from "./migrate.js";
 import { DEFAULT_TEAM_ID } from "./schema.js";
 
 // Advisory lock: 7_421_xxx reserved for SnapOtter app locks (7_421_001 = schema migrate).
 const SQLITE_IMPORT_LOCK_KEY = 7_421_002;
+
+// The partial index heldIdentities() pre-scans for. Only this constraint means a
+// login took an identity between the pre-scan and the INSERT; every other unique
+// violation on users stays a hard failure.
+const USERS_IDENTITY_UNIQUE = "users_auth_provider_external_id_unique";
 
 type SqliteRow = Record<string, unknown>;
 export interface MigrationResult {
@@ -14,6 +20,26 @@ export interface MigrationResult {
 
 /** Thrown when the target became non-empty (e.g. another replica imported first). */
 export class TargetNonEmptyError extends Error {}
+
+/**
+ * Thrown when a login commits an external identity between heldIdentities()'s
+ * read and the users INSERT, so the partial unique index refuses a row the
+ * pre-scan believed free (issue #1216). The advisory lock serializes imports,
+ * not logins, and the transaction is READ COMMITTED, so the pre-scan cannot
+ * close this window. The transaction rolls back; `identity` names the row that
+ * lost and the (provider, external_id) that took it.
+ */
+export class IdentityClaimedByLoginError extends Error {
+  readonly identity: { id: string; username: string; authProvider: string; externalId: string };
+
+  constructor(identity: IdentityClaimedByLoginError["identity"]) {
+    super(
+      `1.x import: user "${identity.username}" (id ${identity.id}) lost the ${identity.authProvider} identity "${identity.externalId}" to a login that committed during the import. Re-run the import: the account that signed in keeps the identity, and this user arrives without it.`,
+    );
+    this.name = "IdentityClaimedByLoginError";
+    this.identity = identity;
+  }
+}
 
 // columns storing epoch-seconds integers in 1.x
 const TS = new Set(["created_at", "updated_at", "expires_at", "completed_at", "last_used_at"]);
@@ -261,6 +287,20 @@ export function detachedIdentityWarning(d: DetachedIdentity): string {
 }
 
 /**
+ * A users row described the way the identity index keys it, for #1216's error.
+ * Provider defaults the same way identityKey() does, so a source predating the
+ * auth_provider column reports the identity Postgres actually stores.
+ */
+function claimedIdentity(row: SqliteRow): IdentityClaimedByLoginError["identity"] {
+  return {
+    id: String(row.id),
+    username: String(row.username),
+    authProvider: row.auth_provider == null ? "local" : String(row.auth_provider),
+    externalId: String(row.external_id),
+  };
+}
+
+/**
  * External identities the target already answers for. Empty on a fresh import.
  * SCIM ids live in scim_external_id since #1510 but arrive from 1.x as a scim
  * row's external_id, so they are keyed as scim identities here, whatever the
@@ -405,6 +445,36 @@ async function targetColumns(
   return new Set(res.rows.map((r) => r.column_name as string));
 }
 
+/**
+ * One row INSERT, translating only the users identity index's 23505 into the
+ * named #1216 error. A login committing inside the pre-scan window is the only
+ * way that index can refuse a row here; the other unique constraints (username,
+ * primary key, SCIM externalId) keep their own hard failure rather than being
+ * hidden behind it.
+ */
+async function insertRow(
+  tx: { execute: typeof db.execute },
+  table: string,
+  colList: SQL,
+  values: SQL,
+  converted: SqliteRow,
+): Promise<{ rowCount: number | null }> {
+  try {
+    return await tx.execute(
+      sql`INSERT INTO ${sql.raw(`"${table}"`)} (${colList}) VALUES (${values})`,
+    );
+  } catch (err) {
+    if (
+      table === "users" &&
+      converted.external_id != null &&
+      uniqueViolationConstraint(err) === USERS_IDENTITY_UNIQUE
+    ) {
+      throw new IdentityClaimedByLoginError(claimedIdentity(converted));
+    }
+    throw err;
+  }
+}
+
 export async function migrateFromSqlite(
   sqlitePath: string,
   // The boot import passes the pino logger here; the CLI keeps the console default.
@@ -480,9 +550,7 @@ export async function migrateFromSqlite(
             }),
             sql.raw(", "),
           );
-          const res = await tx.execute(
-            sql`INSERT INTO ${sql.raw(`"${table}"`)} (${colList}) VALUES (${values})`,
-          );
+          const res = await insertRow(tx, table, colList, values, converted);
           inserted += res.rowCount ?? 0;
         }
         if (inserted < rows.length) {
