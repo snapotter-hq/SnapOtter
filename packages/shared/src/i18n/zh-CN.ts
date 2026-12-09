@@ -5440,6 +5440,7 @@ export const zhCN: TranslationKeys = {
     mfaThrottledPlural: "尝试次数过多。请在 {minutes} 分钟后重试。",
     mfaThrottledUnknownWait: "尝试次数过多。请稍后重试。",
     methodSaml: "SAML",
+    methodSamlLocal: "本地 + SAML",
     passwordManagedByProvider: "密码修改由您的身份提供商管理。",
     enterUsername: "输入用户名",
     enterPassword: "输入密码",

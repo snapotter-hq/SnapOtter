@@ -2765,6 +2765,16 @@ export function PeopleSection() {
                           {t.auth.methodOidc}
                         </span>
                       )}
+                      {u.authProvider === "saml" && u.hasLocalPassword !== false && (
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                          {t.auth.methodSamlLocal}
+                        </span>
+                      )}
+                      {u.authProvider === "saml" && u.hasLocalPassword === false && (
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                          {t.auth.methodSaml}
+                        </span>
+                      )}
                     </div>
                     <div className="flex items-center gap-2 mt-0.5">
                       <span
@@ -2799,6 +2809,16 @@ export function PeopleSection() {
                     {u.hasOidcLink && u.hasLocalPassword === false && (
                       <span className="ms-1.5 text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
                         {t.auth.methodOidc}
+                      </span>
+                    )}
+                    {u.authProvider === "saml" && u.hasLocalPassword !== false && (
+                      <span className="ms-1.5 text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                        {t.auth.methodSamlLocal}
+                      </span>
+                    )}
+                    {u.authProvider === "saml" && u.hasLocalPassword === false && (
+                      <span className="ms-1.5 text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                        {t.auth.methodSaml}
                       </span>
                     )}
                   </div>

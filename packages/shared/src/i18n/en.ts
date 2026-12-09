@@ -5735,6 +5735,7 @@ export const en = {
     mfaThrottledPlural: "Too many attempts. Try again in {minutes} minutes.",
     mfaThrottledUnknownWait: "Too many attempts. Please wait before trying again.",
     methodSaml: "SAML",
+    methodSamlLocal: "Local + SAML",
     passwordManagedByProvider: "Password changes are managed by your identity provider.",
     enterUsername: "Enter username",
     enterPassword: "Enter your password",

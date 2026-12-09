@@ -5723,6 +5723,7 @@ export const ko: TranslationKeys = {
     mfaThrottledPlural: "시도 횟수가 너무 많습니다. {minutes}분 후에 다시 시도해 주세요.",
     mfaThrottledUnknownWait: "시도 횟수가 너무 많습니다. 잠시 후 다시 시도해 주세요.",
     methodSaml: "SAML",
+    methodSamlLocal: "로컬 + SAML",
     passwordManagedByProvider: "비밀번호는 ID 제공자에서 관리됩니다.",
     enterUsername: "사용자명 입력",
     enterPassword: "비밀번호 입력",

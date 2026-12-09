@@ -5861,6 +5861,7 @@ export const de: TranslationKeys = {
     mfaThrottledPlural: "Zu viele Versuche. Versuchen Sie es in {minutes} Minuten erneut.",
     mfaThrottledUnknownWait: "Zu viele Versuche. Bitte warten Sie, bevor Sie es erneut versuchen.",
     methodSaml: "SAML",
+    methodSamlLocal: "Lokal + SAML",
     passwordManagedByProvider: "Passwortänderungen werden von Ihrem Identitätsanbieter verwaltet.",
     enterUsername: "Benutzernamen eingeben",
     enterPassword: "Passwort eingeben",

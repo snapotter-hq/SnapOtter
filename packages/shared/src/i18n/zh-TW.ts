@@ -5442,6 +5442,7 @@ export const zhTW: TranslationKeys = {
     mfaThrottledPlural: "嘗試次數過多。請在{minutes}分鐘後重試。",
     mfaThrottledUnknownWait: "嘗試次數過多。請稍後重試。",
     methodSaml: "SAML",
+    methodSamlLocal: "本機 + SAML",
     passwordManagedByProvider: "密碼由您的身分提供者管理。",
     enterUsername: "輸入使用者名稱",
     enterPassword: "輸入密碼",

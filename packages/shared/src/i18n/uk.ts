@@ -5819,6 +5819,7 @@ export const uk: TranslationKeys = {
     mfaThrottledPlural: "Забагато спроб. Повторіть спробу через {minutes} хв.",
     mfaThrottledUnknownWait: "Забагато спроб. Зачекайте, перш ніж повторювати спробу.",
     methodSaml: "SAML",
+    methodSamlLocal: "Локальний + SAML",
     passwordManagedByProvider: "Керування паролем здійснюється Вашим постачальником ідентифікації.",
     enterUsername: "Введіть ім'я користувача",
     enterPassword: "Введіть пароль",

@@ -5823,6 +5823,7 @@ export const ru: TranslationKeys = {
     mfaThrottledPlural: "Слишком много попыток. Повторите попытку через {minutes} мин.",
     mfaThrottledUnknownWait: "Слишком много попыток. Подождите, прежде чем повторять попытку.",
     methodSaml: "SAML",
+    methodSamlLocal: "Локальный + SAML",
     passwordManagedByProvider: "Управление паролем осуществляется Вашим провайдером идентификации.",
     enterUsername: "Введите имя пользователя",
     enterPassword: "Введите пароль",

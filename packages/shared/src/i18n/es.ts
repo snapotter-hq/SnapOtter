@@ -5823,6 +5823,7 @@ export const es: TranslationKeys = {
     mfaThrottledPlural: "Demasiados intentos. Inténtalo de nuevo en {minutes} minutos.",
     mfaThrottledUnknownWait: "Demasiados intentos. Espera antes de volver a intentarlo.",
     methodSaml: "SAML",
+    methodSamlLocal: "Local + SAML",
     passwordManagedByProvider:
       "Los cambios de contraseña son administrados por tu proveedor de identidad.",
     enterUsername: "Ingresa tu nombre de usuario",

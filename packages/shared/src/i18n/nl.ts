@@ -5837,6 +5837,7 @@ export const nl: TranslationKeys = {
     mfaThrottledPlural: "Te veel pogingen. Probeer het over {minutes} minuten opnieuw.",
     mfaThrottledUnknownWait: "Te veel pogingen. Wacht even voordat u het opnieuw probeert.",
     methodSaml: "SAML",
+    methodSamlLocal: "Lokaal + SAML",
     passwordManagedByProvider: "Wachtwoordwijzigingen worden beheerd door je identiteitsprovider.",
     enterUsername: "Voer gebruikersnaam in",
     enterPassword: "Voer je wachtwoord in",
