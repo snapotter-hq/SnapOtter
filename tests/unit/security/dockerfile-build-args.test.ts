@@ -471,7 +471,9 @@ describe("Dockerfile build args", () => {
       ["docker-compose.yml", composeCpu],
       ["docker-compose-gpu.yml", composeGpu],
     ] as const) {
-      const fallback = compose.match(/RATE_LIMIT_PER_MIN:-(\d+)/);
+      // Anchored to a live list item: BATCH_RATE_LIMIT_PER_MIN also ends in
+      // RATE_LIMIT_PER_MIN, and an unanchored match read its fallback instead.
+      const fallback = compose.match(/^\s*- RATE_LIMIT_PER_MIN=\$\{RATE_LIMIT_PER_MIN:-(\d+)\}/m);
       expect(fallback, `${name} should set a RATE_LIMIT_PER_MIN fallback`).not.toBeNull();
       expect(Number(fallback?.[1])).toBeGreaterThanOrEqual(dockerfileDefault);
     }

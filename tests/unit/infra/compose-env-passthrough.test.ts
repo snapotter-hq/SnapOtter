@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { load } from "js-yaml";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { dockerfileEnv, zodSchema } from "../../helpers/env-defaults.js";
 
 /**
  * The published Compose files list every variable explicitly under
@@ -273,4 +274,143 @@ describe("engine resolvers treat an empty override as unset", () => {
     expect(status.requested).toBe("nvenc");
     expect(status.recognized).toBe(true);
   });
+});
+
+/**
+ * The engine block is only one part of `.env.example`. Every other documented
+ * variable was still host-only: `MAX_PDF_PAGES`, `SNAPOTTER_TELEMETRY`, the
+ * `OTEL_*` set, `SYNC_WAIT_MS` and the rest never entered the container from
+ * `docker compose up` (#1306). The list below is derived from the whole file,
+ * so a documented variable is either forwarded by both published files or
+ * named here with the reason it cannot be.
+ */
+const NOT_FORWARDED: Record<string, string> = {
+  APP_NAME: "nothing in the app reads it; it is not a supported runtime knob",
+  HOST: "the image binds every interface, and narrowing it breaks the published port mapping",
+  LOG_DIR: "the image fixes /data/logs inside the /data volume",
+  FILES_STORAGE_PATH: "the image fixes /data/files inside the /data volume",
+  PORT: "the image and its healthcheck fix 1349",
+  WORKSPACE_PATH: "the image fixes /tmp/workspace, which the workspace volume mounts",
+};
+
+/**
+ * Vars `.env.example` documents that neither the image nor the schema declares
+ * a default for. An empty value is not a placeholder here: the reader treats it
+ * as unset and falls back to the code's own default. That is the only safe
+ * value for a kill switch that defaults to on, and for the OTLP endpoint whose
+ * non-empty default would switch tracing on for every deployment.
+ */
+const OUTSIDE_SCHEMA_DEFAULTS = new Map<string, string>([
+  ["AI_SIDECAR_IDLE_TIMEOUT", "600"],
+  ["ANALYTICS_ENABLED", ""],
+  ["OTEL_EXPORTER_OTLP_ENDPOINT", ""],
+  ["OTEL_EXPORTER_OTLP_HEADERS", ""],
+  ["OTEL_EXPORTER_OTLP_PROTOCOL", "http/protobuf"],
+  ["OTEL_SERVICE_NAME", "snapotter-api"],
+  ["OTEL_TRACES_EXPORTER", "otlp"],
+  ["OTEL_TRACES_SAMPLER", "parentbased_always_on"],
+  ["SENTRY_TRACES_SAMPLE_RATE", ""],
+  ["SNAPOTTER_ALLOW_MODEL_DOWNLOAD", "0"],
+  ["SNAPOTTER_ENV", ""],
+  ["SNAPOTTER_POSTHOG_PROXY", ""],
+  ["SNAPOTTER_SENTRY_DIAGNOSTIC", ""],
+  ["SNAPOTTER_SENTRY_DSN_OVERRIDE", ""],
+  ["SNAPOTTER_TELEMETRY", ""],
+]);
+
+/**
+ * Connection strings the Compose files build from the POSTGRES_* and REDIS_*
+ * values so the container always points at its own datastores, whatever the
+ * host's `.env` says. They are deliberately not a copy of the schema default.
+ */
+const COMPUTED_VALUES = new Set(["DATABASE_URL", "DATABASE_MIGRATION_URL", "REDIS_URL"]);
+
+/** Every `NAME=` line `.env.example` documents, commented or not. */
+function documentedEnvNames(): string[] {
+  const names: string[] = [];
+  for (const line of read(".env.example").split(/\r?\n/)) {
+    const match = line.match(/^#?\s*([A-Z][A-Z0-9_]*)=/);
+    if (match) names.push(match[1]);
+  }
+  return names;
+}
+
+describe("published Compose files forward every documented runtime variable", () => {
+  const documented = documentedEnvNames();
+  const schema = zodSchema(root);
+  const image = dockerfileEnv(root);
+
+  /** The value the image or the schema produces when the admin sets nothing. */
+  function expectedDefault(name: string): string | undefined {
+    return image.get(name) ?? schema.get(name)?.default ?? OUTSIDE_SCHEMA_DEFAULTS.get(name);
+  }
+
+  it("parsed .env.example", () => {
+    expect(documented.length).toBeGreaterThanOrEqual(90);
+    expect(documented).toEqual(
+      expect.arrayContaining([
+        "BASE_PATH",
+        "MAX_PDF_PAGES",
+        "MAX_UPLOAD_SIZE_MB",
+        "OTEL_EXPORTER_OTLP_ENDPOINT",
+        "SNAPOTTER_TELEMETRY",
+        "SYNC_WAIT_MS",
+      ]),
+    );
+  });
+
+  for (const file of PUBLISHED_COMPOSE_FILES) {
+    it(`${file} forwards every documented variable, or lists why not`, () => {
+      const env = composeEnv(file, "SnapOtter");
+      const missing = documented.filter((name) => !env.has(name) && !(name in NOT_FORWARDED));
+      expect(
+        missing,
+        `${file} must carry NAME=... for each of these, or explain it in NOT_FORWARDED`,
+      ).toEqual([]);
+    });
+  }
+
+  it("the not-forwarded list stays honest", () => {
+    for (const file of PUBLISHED_COMPOSE_FILES) {
+      const env = composeEnv(file, "SnapOtter");
+      const wired = Object.keys(NOT_FORWARDED).filter((name) => env.has(name));
+      expect(wired, `${file} now forwards these; drop them from NOT_FORWARDED`).toEqual([]);
+    }
+    const stale = Object.keys(NOT_FORWARDED).filter((name) => !documented.includes(name));
+    expect(stale, "these are no longer documented; drop them from NOT_FORWARDED").toEqual([]);
+    for (const [name, reason] of Object.entries(NOT_FORWARDED)) {
+      expect(reason.trim(), `${name} needs a reason`).not.toBe("");
+    }
+  });
+
+  for (const file of PUBLISHED_COMPOSE_FILES) {
+    it(`${file} mirrors the real default for every forwarded variable`, () => {
+      const env = composeEnv(file, "SnapOtter");
+      // The engine overrides are pinned to an empty default by the spec above.
+      const engineOverrides = new Set(documentedEngineOverrides());
+      const unpinned: string[] = [];
+      const wrong: string[] = [];
+      for (const name of documented) {
+        if (name in NOT_FORWARDED || engineOverrides.has(name)) continue;
+        const value = env.get(name);
+        if (value === undefined) continue; // the forwarding test above names it
+        if (COMPUTED_VALUES.has(name)) {
+          if (!value.includes("${")) wrong.push(`${name}: ${value} is not computed from the stack`);
+          continue;
+        }
+        const expected = expectedDefault(name);
+        if (expected === undefined) {
+          unpinned.push(name);
+          continue;
+        }
+        // Either the literal image/schema value or the host override with that
+        // value as its fallback; both produce the same environment unset.
+        if (value !== expected && value !== `\${${name}:-${expected}}`) {
+          wrong.push(`${name}: ${value} does not default to ${JSON.stringify(expected)}`);
+        }
+      }
+      expect(unpinned, "add these to OUTSIDE_SCHEMA_DEFAULTS with their code default").toEqual([]);
+      expect(wrong, `${file} defaults drifted from the image and the schema`).toEqual([]);
+    });
+  }
 });
