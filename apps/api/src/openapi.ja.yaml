@@ -1201,7 +1201,7 @@ paths:
                   type: string
                   description: |
                     オプションを含む JSON 文字列:
-                    - `borderWidth` (number 0-2000, デフォルト 10) - 枠線の太さ（ピクセル）
+                    - `borderWidth` (number 0-16383, デフォルト 10) - 枠線の太さ（ピクセル）
                     - `borderColor` (hex string, デフォルト "#000000") - 枠線の色
                     - `padding` (number 0-200, デフォルト 0) - 内側の余白（ピクセル）
                     - `paddingColor` (hex string, デフォルト "#FFFFFF") - 余白の塗りつぶし色
@@ -1358,7 +1358,7 @@ paths:
                     - `saturation` (number -100 to 100, デフォルト 0) - 色の彩度
                     - `temperature` (number -100 to 100, デフォルト 0) - 色温度（寒色から暖色）
                     - `tint` (number -100 to 100, デフォルト 0) - 色合いのシフト（緑からマゼンタ）
-                    - `hue` (number -180 to 180, デフォルト 0) - 色相の回転（度）
+                    - `hue` (整数, デフォルト 0) - 色相の回転（度）。任意の整数を受け付け、-180～180 の範囲に折り返します。
                     - `sharpness` (number 0 to 100, デフォルト 0) - シャープネスの強調
                     - `red` (number 0-200, デフォルト 100) - 赤チャンネルの乗数
                     - `green` (number 0-200, デフォルト 100) - 緑チャンネルの乗数
@@ -1428,7 +1428,7 @@ paths:
                     - `x1` (number 0-10, デフォルト 2.0) - 平坦部とギザギザ部のしきい値（adaptive）
                     - `y2` (number 0-50, デフォルト 12) - 最大の明るさ補正（adaptive）
                     - `y3` (number 0-50, デフォルト 20) - 最大の暗さ補正（adaptive）
-                    - `amount` (number 0-1000, デフォルト 100) - シャープ化の量（unsharp-mask）
+                    - `amount` (number 0-100000000, デフォルト 100) - シャープ化の量（unsharp-mask）
                     - `radius` (number 0.1-5, デフォルト 1.0) - ぼかし半径（unsharp-mask）
                     - `threshold` (number 0-255, デフォルト 0) - 輝度のしきい値（unsharp-mask）
                     - `strength` (number 0-100, デフォルト 50) - ブレンドの強さ（high-pass）
@@ -2771,7 +2771,7 @@ paths:
                   description: |
                     オプションを含む JSON 文字列:
                     - `text` (string 1-500, 必須) - ウォーターマークの文字列
-                    - `fontSize` (number 8-1000, デフォルト 48) - フォントサイズ（ピクセル）
+                    - `fontSize` (number 8-16383, デフォルト 48) - フォントサイズ（ピクセル）
                     - `color` (hex string, デフォルト "#000000") - 文字の色
                     - `opacity` (number 0-100, デフォルト 50) - 不透明度（%）
                     - `position` (string, デフォルト "center") - 次のいずれか: center, top-left, top-right, bottom-left, bottom-right, tiled
@@ -2833,7 +2833,7 @@ paths:
                   type: string
                   description: |
                     オプションを含む JSON 文字列:
-                    - `text` (string 1-500, 必須) - オーバーレイする文字列
+                    - `text` (string, 必須) - オーバーレイする文字列。固定の長さ上限はありません。設定ペイロードのサイズが上限です。
                     - `fontSize` (number 8-200, デフォルト 48) - フォントサイズ（ピクセル）
                     - `color` (hex string, デフォルト "#FFFFFF") - 文字の色
                     - `position` (string, デフォルト "bottom") - 次のいずれか: top, center, bottom, custom
@@ -5969,8 +5969,8 @@ paths:
               properties:
                 text:
                   type: string
-                  maxLength: 2000
-                  description: QR コードに埋め込む文字列
+                  maxLength: 7089
+                  description: QR コードに埋め込む文字列。最大 7089 文字です。実際の容量は誤り訂正レベルとエンコードによって異なります。
                 size:
                   type: integer
                   minimum: 100
@@ -17672,8 +17672,7 @@ paths:
                 text:
                   type: string
                   minLength: 1
-                  maxLength: 256
-                  description: バーコードに埋め込む文字列
+                  description: バーコードに埋め込む文字列。固定の長さ上限はありません。各形式は収容できないテキストを拒否します。
                 type:
                   type: string
                   enum:
@@ -17858,7 +17857,7 @@ paths:
                     - `borderWidth` (integer 0-200, デフォルト 0) - 枠線の幅（ピクセル）
                     - `borderColor` (string, デフォルト "#ffffff") - 枠線の 16 進数カラー
                     - `background` (string, デフォルト "transparent") - 角の色。"transparent" または 16 進数カラー
-                    - `outputSize` (integer 16-4096, 省略可) - 最終的な正方形の辺の長さ（ピクセル）
+                    - `outputSize` (integer 16-16383, 省略可) - 最終的な正方形の辺の長さ（ピクセル）
             example:
               file: photo.png
               settings: '{}'
@@ -18469,7 +18468,7 @@ paths:
                   type: string
                   description: |
                     オプションを含む JSON 文字列:
-                    - `width` (integer 4-64, デフォルト 16) - 目標の幅（ピクセル）
+                    - `width` (integer 4-16383, デフォルト 16) - 目標の幅（ピクセル）
                     - `blur` (number 0-20, デフォルト 2) - ぼかし半径（blur 戦略用）
                     - `strategy` (string, デフォルト "blur") - 次のいずれか: blur, pixelate, solid
                     - `format` (string, デフォルト "webp") - 次のいずれか: webp, png, jpeg
@@ -33531,9 +33530,9 @@ x-i18n:
       provenance: machine
       outputHash: dd6fb5b4a9b3
     ptr:/paths/~1api~1v1~1tools~1image~1border/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: e1234b3eef6a
+      sourceHash: b9bb5842d59d
       provenance: machine
-      outputHash: 69bfe8434cee
+      outputHash: 69dde3f6d5f2
     ptr:/paths/~1api~1v1~1tools~1image~1border/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -33575,9 +33574,9 @@ x-i18n:
       provenance: machine
       outputHash: dd6fb5b4a9b3
     ptr:/paths/~1api~1v1~1tools~1image~1adjust-colors/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 8f44d08288d0
+      sourceHash: e7e10a40e7c7
       provenance: machine
-      outputHash: 24ca29ddfa6e
+      outputHash: 9b3038967dee
     ptr:/paths/~1api~1v1~1tools~1image~1adjust-colors/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -33595,9 +33594,9 @@ x-i18n:
       provenance: machine
       outputHash: dd6fb5b4a9b3
     ptr:/paths/~1api~1v1~1tools~1image~1sharpening/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 25afda04d5b2
+      sourceHash: 88f18bdd8c71
       provenance: machine
-      outputHash: b0a60d0dfe23
+      outputHash: 21e90a8d37ea
     ptr:/paths/~1api~1v1~1tools~1image~1sharpening/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -34087,9 +34086,9 @@ x-i18n:
       provenance: machine
       outputHash: dd6fb5b4a9b3
     ptr:/paths/~1api~1v1~1tools~1image~1watermark-text/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 28959b724e2e
+      sourceHash: 86728d8f2ac7
       provenance: machine
-      outputHash: aea556640d21
+      outputHash: cc8614fe6911
     ptr:/paths/~1api~1v1~1tools~1image~1watermark-text/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -34107,9 +34106,9 @@ x-i18n:
       provenance: machine
       outputHash: dd6fb5b4a9b3
     ptr:/paths/~1api~1v1~1tools~1image~1text-overlay/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 65bb5c60d917
+      sourceHash: eba364583937
       provenance: machine
-      outputHash: 420d12032213
+      outputHash: c06b7fdacc33
     ptr:/paths/~1api~1v1~1tools~1image~1text-overlay/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -35135,9 +35134,9 @@ x-i18n:
       provenance: machine
       outputHash: 7ba4aeef9ddf
     ptr:/paths/~1api~1v1~1tools~1image~1qr-generate/post/requestBody/content/application~1json/schema/properties/text/description:
-      sourceHash: 3eebbcefc8ea
+      sourceHash: 88ef25cd3536
       provenance: machine
-      outputHash: 709064924f5f
+      outputHash: 5089eaae286d
     ptr:/paths/~1api~1v1~1tools~1image~1qr-generate/post/requestBody/content/application~1json/schema/properties/size/description:
       sourceHash: c81c289e5931
       provenance: machine
@@ -39075,9 +39074,9 @@ x-i18n:
       provenance: machine
       outputHash: 7ba4aeef9ddf
     ptr:/paths/~1api~1v1~1tools~1image~1barcode-generate/post/requestBody/content/application~1json/schema/properties/text/description:
-      sourceHash: 03a090cf1809
+      sourceHash: 318d6495e464
       provenance: machine
-      outputHash: ca974ac6602c
+      outputHash: a21f9aa08cc4
     ptr:/paths/~1api~1v1~1tools~1image~1barcode-generate/post/requestBody/content/application~1json/schema/properties/type/description:
       sourceHash: 3e764c92de8f
       provenance: machine
@@ -39147,9 +39146,9 @@ x-i18n:
       provenance: machine
       outputHash: dd6fb5b4a9b3
     ptr:/paths/~1api~1v1~1tools~1image~1circle-crop/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b588149028d1
+      sourceHash: 92528ceb5ea1
       provenance: machine
-      outputHash: d361b7cdbf3a
+      outputHash: 7d31ad93e7f4
     ptr:/paths/~1api~1v1~1tools~1image~1circle-crop/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -39323,9 +39322,9 @@ x-i18n:
       provenance: machine
       outputHash: dd6fb5b4a9b3
     ptr:/paths/~1api~1v1~1tools~1image~1lqip-placeholder/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 648dfbee4588
+      sourceHash: e3a6cab18f5b
       provenance: machine
-      outputHash: 3ddcbfd89682
+      outputHash: 695c70f12b02
     ptr:/paths/~1api~1v1~1tools~1image~1lqip-placeholder/post/responses/200/description:
       sourceHash: 2c0132ad56f8
       provenance: machine

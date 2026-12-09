@@ -1201,7 +1201,7 @@ paths:
                   type: string
                   description: |
                     JSON 字符串，包含以下选项：
-                    - `borderWidth`（数字 0-2000，默认 10）- 边框厚度（像素）
+                    - `borderWidth`（数字 0-16383，默认 10）- 边框厚度（像素）
                     - `borderColor`（十六进制字符串，默认 "#000000"）- 边框颜色
                     - `padding`（数字 0-200，默认 0）- 内边距（像素）
                     - `paddingColor`（十六进制字符串，默认 "#FFFFFF"）- 内边距填充颜色
@@ -1358,7 +1358,7 @@ paths:
                     - `saturation`（数字 -100 至 100，默认 0）- 色彩饱和度
                     - `temperature`（数字 -100 至 100，默认 0）- 色温（冷到暖）
                     - `tint`（数字 -100 至 100，默认 0）- 色调偏移（绿到品红）
-                    - `hue`（数字 -180 至 180，默认 0）- 色相旋转角度（度）
+                    - `hue`（整数，默认 0）- 色相旋转角度（度）。接受任意整数，并折算到 -180 到 180 的范围内。
                     - `sharpness`（数字 0 至 100，默认 0）- 锐化增强
                     - `red`（数字 0-200，默认 100）- 红色通道倍数
                     - `green`（数字 0-200，默认 100）- 绿色通道倍数
@@ -1428,7 +1428,7 @@ paths:
                     - `x1`（数字 0-10，默认 2.0）- 平坦/锯齿阈值（adaptive）
                     - `y2`（数字 0-50，默认 12）- 最大提亮值（adaptive）
                     - `y3`（数字 0-50，默认 20）- 最大压暗值（adaptive）
-                    - `amount`（数字 0-1000，默认 100）- 锐化强度（unsharp-mask）
+                    - `amount`（数字 0-100000000，默认 100）- 锐化强度（unsharp-mask）
                     - `radius`（数字 0.1-5，默认 1.0）- 模糊半径（unsharp-mask）
                     - `threshold`（数字 0-255，默认 0）- 亮度阈值（unsharp-mask）
                     - `strength`（数字 0-100，默认 50）- 混合强度（high-pass）
@@ -2771,7 +2771,7 @@ paths:
                   description: |
                     JSON 字符串，包含以下选项：
                     - `text`（字符串 1-500，必填）- 水印文字
-                    - `fontSize`（数字 8-1000，默认 48）- 字体大小（像素）
+                    - `fontSize`（数字 8-16383，默认 48）- 字体大小（像素）
                     - `color`（十六进制字符串，默认 "#000000"）- 文字颜色
                     - `opacity`（数字 0-100，默认 50）- 不透明度百分比
                     - `position`（字符串，默认 "center"）- 可选值：center、top-left、top-right、bottom-left、bottom-right、tiled
@@ -2833,7 +2833,7 @@ paths:
                   type: string
                   description: |
                     JSON 字符串，包含以下选项：
-                    - `text`（字符串 1-500，必填）- 叠加文字
+                    - `text`（字符串，必填）- 叠加文字。没有固定长度上限；设置负载的大小是上限。
                     - `fontSize`（数字 8-200，默认 48）- 字体大小（像素）
                     - `color`（十六进制字符串，默认 "#FFFFFF"）- 文字颜色
                     - `position`（字符串，默认 "bottom"）- 可选值：top、center、bottom、custom
@@ -5968,8 +5968,8 @@ paths:
               properties:
                 text:
                   type: string
-                  maxLength: 2000
-                  description: 要编码进二维码的文本
+                  maxLength: 7089
+                  description: 要编码进二维码的文本。最多 7089 个字符；实际容量取决于纠错级别和编码。
                 size:
                   type: integer
                   minimum: 100
@@ -17668,8 +17668,7 @@ paths:
                 text:
                   type: string
                   minLength: 1
-                  maxLength: 256
-                  description: 要编码进条形码的文本
+                  description: 要编码进条形码的文本。没有固定长度上限；每种格式都会拒绝其无法容纳的文本。
                 type:
                   type: string
                   enum:
@@ -17854,7 +17853,7 @@ paths:
                     - `borderWidth`（整数 0-200，默认 0）- 边框宽度（像素）
                     - `borderColor`（字符串，默认 "#ffffff"）- 边框十六进制颜色
                     - `background`（字符串，默认 "transparent"）- "transparent" 或用于四角的十六进制颜色
-                    - `outputSize`（整数 16-4096，可选）- 最终正方形边长（像素）
+                    - `outputSize`（整数 16-16383，可选）- 最终正方形边长（像素）
             example:
               file: photo.png
               settings: '{}'
@@ -18465,7 +18464,7 @@ paths:
                   type: string
                   description: |
                     JSON 字符串，包含以下选项：
-                    - `width`（整数 4-64，默认 16）- 目标宽度（像素）
+                    - `width`（整数 4-16383，默认 16）- 目标宽度（像素）
                     - `blur`（数字 0-20，默认 2）- 模糊半径（用于 blur 策略）
                     - `strategy`（字符串，默认 "blur"）- 可选值：blur、pixelate、solid
                     - `format`（字符串，默认 "webp"）- 可选值：webp、png、jpeg
@@ -33525,9 +33524,9 @@ x-i18n:
       provenance: machine
       outputHash: 5f529c01624e
     ptr:/paths/~1api~1v1~1tools~1image~1border/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: e1234b3eef6a
+      sourceHash: b9bb5842d59d
       provenance: machine
-      outputHash: e215578e0fee
+      outputHash: a7c3c187ef7b
     ptr:/paths/~1api~1v1~1tools~1image~1border/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -33569,9 +33568,9 @@ x-i18n:
       provenance: machine
       outputHash: 5f529c01624e
     ptr:/paths/~1api~1v1~1tools~1image~1adjust-colors/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 8f44d08288d0
+      sourceHash: e7e10a40e7c7
       provenance: machine
-      outputHash: 67b6d18a821b
+      outputHash: 1be4a03862e6
     ptr:/paths/~1api~1v1~1tools~1image~1adjust-colors/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -33589,9 +33588,9 @@ x-i18n:
       provenance: machine
       outputHash: 5f529c01624e
     ptr:/paths/~1api~1v1~1tools~1image~1sharpening/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 25afda04d5b2
+      sourceHash: 88f18bdd8c71
       provenance: machine
-      outputHash: fb5af8477f6a
+      outputHash: 4d0203017fac
     ptr:/paths/~1api~1v1~1tools~1image~1sharpening/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -34081,9 +34080,9 @@ x-i18n:
       provenance: machine
       outputHash: 5f529c01624e
     ptr:/paths/~1api~1v1~1tools~1image~1watermark-text/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 28959b724e2e
+      sourceHash: 86728d8f2ac7
       provenance: machine
-      outputHash: 2de3fef8db61
+      outputHash: 18a11e595bc8
     ptr:/paths/~1api~1v1~1tools~1image~1watermark-text/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -34101,9 +34100,9 @@ x-i18n:
       provenance: machine
       outputHash: 5f529c01624e
     ptr:/paths/~1api~1v1~1tools~1image~1text-overlay/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 65bb5c60d917
+      sourceHash: eba364583937
       provenance: machine
-      outputHash: 778a10dac467
+      outputHash: d9ba03838f32
     ptr:/paths/~1api~1v1~1tools~1image~1text-overlay/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -35129,9 +35128,9 @@ x-i18n:
       provenance: machine
       outputHash: ae173945fb80
     ptr:/paths/~1api~1v1~1tools~1image~1qr-generate/post/requestBody/content/application~1json/schema/properties/text/description:
-      sourceHash: 3eebbcefc8ea
+      sourceHash: 88ef25cd3536
       provenance: machine
-      outputHash: f6b2659af1ee
+      outputHash: dbfa8325b87c
     ptr:/paths/~1api~1v1~1tools~1image~1qr-generate/post/requestBody/content/application~1json/schema/properties/size/description:
       sourceHash: c81c289e5931
       provenance: machine
@@ -39069,9 +39068,9 @@ x-i18n:
       provenance: machine
       outputHash: ae173945fb80
     ptr:/paths/~1api~1v1~1tools~1image~1barcode-generate/post/requestBody/content/application~1json/schema/properties/text/description:
-      sourceHash: 03a090cf1809
+      sourceHash: 318d6495e464
       provenance: machine
-      outputHash: d3b44ee25e72
+      outputHash: 8f3024eddef7
     ptr:/paths/~1api~1v1~1tools~1image~1barcode-generate/post/requestBody/content/application~1json/schema/properties/type/description:
       sourceHash: 3e764c92de8f
       provenance: machine
@@ -39141,9 +39140,9 @@ x-i18n:
       provenance: machine
       outputHash: 5f529c01624e
     ptr:/paths/~1api~1v1~1tools~1image~1circle-crop/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b588149028d1
+      sourceHash: 92528ceb5ea1
       provenance: machine
-      outputHash: e4784ecd6406
+      outputHash: 109075638d59
     ptr:/paths/~1api~1v1~1tools~1image~1circle-crop/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -39317,9 +39316,9 @@ x-i18n:
       provenance: machine
       outputHash: 5f529c01624e
     ptr:/paths/~1api~1v1~1tools~1image~1lqip-placeholder/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 648dfbee4588
+      sourceHash: e3a6cab18f5b
       provenance: machine
-      outputHash: cd890936a1c2
+      outputHash: 0b8c32f7b0d5
     ptr:/paths/~1api~1v1~1tools~1image~1lqip-placeholder/post/responses/200/description:
       sourceHash: 2c0132ad56f8
       provenance: machine

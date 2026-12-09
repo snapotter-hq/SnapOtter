@@ -1,6 +1,6 @@
 ---
 description: "드롭 섀도우와 배경 상자가 있는 스타일 텍스트 오버레이를 추가합니다."
-i18n_source_hash: c8f0cda8c53a
+i18n_source_hash: b4ee89d77bca
 i18n_provenance: human
 i18n_output_hash: c4ce9aecc620
 i18n_hash_version: 2
@@ -20,7 +20,7 @@ i18n_hash_version: 2
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | 오버레이할 텍스트 (1 ~ 500자) |
+| text | string | Yes | - | 오버레이할 텍스트. 고정된 길이 제한은 없습니다. 설정 페이로드 크기가 한도입니다. |
 | fontSize | number | No | `48` | 글꼴 크기(픽셀) (8 ~ 200) |
 | color | string | No | `"#FFFFFF"` | 텍스트 색상(hex 형식, `#RRGGBB`) |
 | position | string | No | `"bottom"` | 배치: `top`, `center`, `bottom` 또는 `custom`(텍스트를 `x`와 `y`에 배치) |

@@ -1,6 +1,6 @@
 ---
 description: "Generiere QR-Codes mit eigenen Farben und Fehlerkorrekturstufen."
-i18n_source_hash: 096ef4d90da5
+i18n_source_hash: b732b55411c7
 i18n_provenance: human
 i18n_output_hash: 1a4049bb6caa
 ---
@@ -19,7 +19,7 @@ Akzeptiert einen **JSON-Body** (nicht multipart). Kein Datei-Upload nötig.
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
-| text | string | Ja | - | Im QR-Code zu kodierender Inhalt (1 bis 2000 Zeichen) |
+| text | string | Ja | - | Im QR-Code zu kodierender Inhalt (1 bis 7089 Zeichen) |
 | size | number | Nein | `400` | Breite/Höhe des Ausgabebildes in Pixeln (100 bis 10000) |
 | errorCorrection | string | Nein | `"M"` | Fehlerkorrekturstufe: `L` (7 %), `M` (15 %), `Q` (25 %), `H` (30 %) |
 | foreground | string | Nein | `"#000000"` | Vordergrund-/Modulfarbe des QR-Codes als Hex (`#RRGGBB`) |
@@ -71,6 +71,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/qr-generate \
 - Der Ausgabedateiname ist immer `qrcode.png`.
 - `originalSize` ist immer 0, da dieses Werkzeug Bilder von Grund auf generiert.
 - Um den QR-Code herum ist eine 2 Module breite Ruhezone (Rand) enthalten.
-- Die maximale Textlänge beträgt 2000 Zeichen. Die tatsächliche Kapazität hängt von der Fehlerkorrekturstufe und der Zeichenkodierung ab.
+- Die maximale Textlänge beträgt 7089 Zeichen. Die tatsächliche Kapazität hängt von der Fehlerkorrekturstufe und der Zeichenkodierung ab.
 - Höhere Fehlerkorrekturstufen ermöglichen, dass der QR-Code auch bei teilweiser Verdeckung scanbar bleibt, verringern jedoch die Datenkapazität.
 - Wenn ein `logoDataUri` angegeben ist, wird die Fehlerkorrektur automatisch auf `H` (30 %) erzwungen, damit der QR-Code trotz des mittig verdeckenden Logos scanbar bleibt.

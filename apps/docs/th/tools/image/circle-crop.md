@@ -1,6 +1,6 @@
 ---
 description: "ครอบตัดรูปภาพเป็นวงกลมที่อยู่กึ่งกลางพร้อมมุมโปร่งใส"
-i18n_source_hash: 06c50ccd96b2
+i18n_source_hash: c84f6759837b
 i18n_provenance: human
 i18n_output_hash: 3c84574ccda3
 ---
@@ -25,7 +25,7 @@ i18n_output_hash: 3c84574ccda3
 | borderWidth | integer | No | `0` | ความกว้างของขอบเป็นพิกเซล (0-200) |
 | borderColor | string | No | `"#ffffff"` | สีขอบเป็น hex |
 | background | string | No | `"transparent"` | การเติมมุม: `"transparent"` หรือสี hex |
-| outputSize | integer | No | - | มิติสี่เหลี่ยมจัตุรัสสุดท้ายเป็นพิกเซล (16-4096) |
+| outputSize | integer | No | - | มิติสี่เหลี่ยมจัตุรัสสุดท้ายเป็นพิกเซล (16-16383) เอาต์พุตยังถูกจำกัดด้วยขีดจำกัดพิกเซลของเอาต์พุต |
 
 ## Example Request {#example-request}
 

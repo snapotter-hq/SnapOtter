@@ -1,6 +1,6 @@
 ---
 description: "Enfoca imágenes mediante métodos adaptativos, de máscara de enfoque o de paso alto, con reducción de ruido opcional."
-i18n_source_hash: 66dce4068899
+i18n_source_hash: f0421e15f0da
 i18n_provenance: human
 i18n_output_hash: 1be8c72c3aa0
 ---
@@ -26,7 +26,7 @@ Acepta datos de formulario multipart con un archivo de imagen y un campo `settin
 | x1 | number | No | `2.0` | Adaptativo: umbral plano/irregular (0 a 10) |
 | y2 | number | No | `12` | Adaptativo: enfoque máximo de áreas planas (0 a 50) |
 | y3 | number | No | `20` | Adaptativo: enfoque máximo de áreas irregulares (0 a 50) |
-| amount | number | No | `100` | Máscara de enfoque: cantidad de enfoque (0 a 1000) |
+| amount | number | No | `100` | Máscara de enfoque: cantidad de enfoque (0 a 100000000) |
 | radius | number | No | `1.0` | Máscara de enfoque: radio de desenfoque en píxeles (0.1 a 5) |
 | threshold | number | No | `0` | Máscara de enfoque: diferencia mínima de brillo para enfocar (0 a 255) |
 | strength | number | No | `50` | Paso alto: intensidad del filtro (0 a 100) |

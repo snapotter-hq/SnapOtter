@@ -1,6 +1,6 @@
 ---
 description: "Thêm lớp phủ văn bản có kiểu dáng với bóng đổ và hộp nền."
-i18n_source_hash: c8f0cda8c53a
+i18n_source_hash: b4ee89d77bca
 i18n_provenance: human
 i18n_output_hash: 75b9cc9efeaf
 i18n_hash_version: 2
@@ -20,7 +20,7 @@ Chấp nhận dữ liệu form multipart với một tệp ảnh và một trư�
 
 | Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| text | string | Có | - | Văn bản để phủ (1 đến 500 ký tự) |
+| text | string | Có | - | Văn bản để phủ. Không có giới hạn độ dài cố định; kích thước payload cài đặt là giới hạn. |
 | fontSize | number | Không | `48` | Cỡ chữ tính bằng pixel (8 đến 200) |
 | color | string | Không | `"#FFFFFF"` | Màu chữ dạng hex (`#RRGGBB`) |
 | position | string | Không | `"bottom"` | Vị trí đặt: `top`, `center`, `bottom`, hoặc `custom` để đặt văn bản tại `x` và `y` |

@@ -1,6 +1,6 @@
 ---
 description: "İsteğe bağlı gürültü azaltma ile uyarlanabilir, unsharp mask veya high-pass yöntemlerini kullanarak görüntüleri keskinleştirin."
-i18n_source_hash: 66dce4068899
+i18n_source_hash: f0421e15f0da
 i18n_provenance: human
 i18n_output_hash: 9951348a9731
 ---
@@ -26,7 +26,7 @@ Bir görüntü dosyası ve bir JSON `settings` alanı içeren multipart form ver
 | x1 | number | Hayır | `2.0` | Uyarlanabilir: düz/pürüzlü eşiği (0 ile 10 arası) |
 | y2 | number | Hayır | `12` | Uyarlanabilir: maksimum düz keskinleştirme (0 ile 50 arası) |
 | y3 | number | Hayır | `20` | Uyarlanabilir: maksimum pürüzlü keskinleştirme (0 ile 50 arası) |
-| amount | number | Hayır | `100` | Unsharp mask: keskinleştirme miktarı (0 ile 1000 arası) |
+| amount | number | Hayır | `100` | Unsharp mask: keskinleştirme miktarı (0 ile 100000000 arası) |
 | radius | number | Hayır | `1.0` | Unsharp mask: piksel cinsinden bulanıklık yarıçapı (0.1 ile 5 arası) |
 | threshold | number | Hayır | `0` | Unsharp mask: keskinleştirmek için minimum parlaklık farkı (0 ile 255 arası) |
 | strength | number | Hayır | `50` | High-pass: filtre gücü (0 ile 100 arası) |

@@ -1,6 +1,6 @@
 ---
 description: "Aggiunge filigrane di testo con posizione, opacità, rotazione e ripetizione a mosaico configurabili."
-i18n_source_hash: b80f12f410e4
+i18n_source_hash: cb3f5ec300c8
 i18n_provenance: human
 i18n_output_hash: 543a5613c780
 ---
@@ -20,7 +20,7 @@ Accetta dati di form multipart con un file immagine e un campo JSON `settings`.
 | Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
 | text | string | Sì | - | Testo della filigrana (da 1 a 500 caratteri) |
-| fontSize | number | No | `48` | Dimensione del carattere in pixel (da 8 a 1000) |
+| fontSize | number | No | `48` | Dimensione del carattere in pixel (da 8 a 16383) |
 | color | string | No | `"#000000"` | Colore del testo in formato esadecimale (`#RRGGBB`) |
 | opacity | number | No | `50` | Percentuale di opacità del testo (da 0 a 100) |
 | position | string | No | `"center"` | Posizionamento: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `tiled` |

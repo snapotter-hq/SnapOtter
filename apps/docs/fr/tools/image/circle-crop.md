@@ -1,6 +1,6 @@
 ---
 description: "Recadre une image en un cercle centré avec des coins transparents."
-i18n_source_hash: 06c50ccd96b2
+i18n_source_hash: c84f6759837b
 i18n_provenance: human
 i18n_output_hash: 2b7d2698264d
 ---
@@ -25,7 +25,7 @@ Accepte des données de formulaire multipart contenant un fichier image et un ch
 | borderWidth | entier | Non | `0` | Épaisseur de la bordure en pixels (0 à 200) |
 | borderColor | chaîne | Non | `"#ffffff"` | Couleur hex de la bordure |
 | background | chaîne | Non | `"transparent"` | Remplissage des coins : `"transparent"` ou une couleur hex |
-| outputSize | entier | Non | - | Dimension carrée finale en pixels (16 à 4096) |
+| outputSize | entier | Non | - | Dimension carrée finale en pixels (16 à 16383). La sortie est aussi limitée par la limite de pixels de sortie. |
 
 ## Exemple de requête {#example-request}
 

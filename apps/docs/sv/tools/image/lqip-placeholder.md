@@ -1,6 +1,6 @@
 ---
 description: "Generera en pytteliten lågkvalitativ bildplatshållare med base64-data-URI."
-i18n_source_hash: f8a27c8021f5
+i18n_source_hash: dc388faa5c9f
 i18n_provenance: human
 i18n_output_hash: b6ff4f324029
 ---
@@ -19,7 +19,7 @@ Tar emot multipart-formulärdata med en bildfil och ett JSON-fält `settings`.
 
 | Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| width | integer | Nej | `16` | Målbredd i pixlar (4-64) |
+| width | integer | Nej | `16` | Målbredd i pixlar (4-16383). Utdata begränsas också av utdatapixelgränsen. |
 | blur | number | Nej | `2` | Suddighetsradie för suddighetsstrategin (0-20) |
 | strategy | string | Nej | `"blur"` | Platshållarstrategi: `blur`, `pixelate` eller `solid` |
 | format | string | Nej | `"webp"` | Utdataformat: `webp`, `png` eller `jpeg` |

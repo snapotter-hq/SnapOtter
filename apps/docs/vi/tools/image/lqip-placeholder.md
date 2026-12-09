@@ -1,6 +1,6 @@
 ---
 description: "Tạo một ảnh giữ chỗ chất lượng thấp cực nhỏ với data URI base64."
-i18n_source_hash: f8a27c8021f5
+i18n_source_hash: dc388faa5c9f
 i18n_provenance: human
 i18n_output_hash: d4af6608825f
 ---
@@ -19,7 +19,7 @@ Chấp nhận dữ liệu biểu mẫu multipart với một tệp ảnh và m�
 
 | Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
-| width | integer | Không | `16` | Chiều rộng đích tính bằng pixel (4-64) |
+| width | integer | Không | `16` | Chiều rộng đích tính bằng pixel (4-16383). Đầu ra cũng bị giới hạn bởi giới hạn pixel đầu ra. |
 | blur | number | Không | `2` | Bán kính làm mờ cho chiến lược blur (0-20) |
 | strategy | string | Không | `"blur"` | Chiến lược giữ chỗ: `blur`, `pixelate`, hoặc `solid` |
 | format | string | Không | `"webp"` | Định dạng đầu ra: `webp`, `png`, hoặc `jpeg` |

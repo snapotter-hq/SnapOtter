@@ -1,6 +1,6 @@
 ---
 description: "明るさ、コントラスト、彩度、色温度、色相、チャンネルを調整し、カラーエフェクトを適用します。"
-i18n_source_hash: 41b35fe5c2ba
+i18n_source_hash: 5fd808dd4bfc
 i18n_provenance: human
 i18n_output_hash: 6d1d3100b874
 ---
@@ -25,7 +25,7 @@ i18n_output_hash: 6d1d3100b874
 | saturation | number | No | `0` | 色の彩度 (-100 ～ 100) |
 | temperature | number | No | `0` | ホワイトバランス: 寒色/青から暖色/オレンジ (-100 ～ 100) |
 | tint | number | No | `0` | ティントのシフト: 緑からマゼンタ (-100 ～ 100) |
-| hue | number | No | `0` | 色相回転 (度) (-180 ～ 180) |
+| hue | number | No | `0` | 色相回転 (度)。任意の整数を受け付け、-180～180 の範囲に折り返します。 |
 | sharpness | number | No | `0` | シャープ化の強度 (0 ～ 100) |
 | red | number | No | `100` | 赤チャンネルのレベル (0 ～ 200、100 = 変更なし) |
 | green | number | No | `100` | 緑チャンネルのレベル (0 ～ 200、100 = 変更なし) |

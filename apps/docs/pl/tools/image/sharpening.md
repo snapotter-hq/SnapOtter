@@ -1,6 +1,6 @@
 ---
 description: "Wyostrzaj obrazy metodami adaptacyjną, maski wyostrzającej lub filtra górnoprzepustowego z opcjonalną redukcją szumów."
-i18n_source_hash: 66dce4068899
+i18n_source_hash: f0421e15f0da
 i18n_provenance: human
 i18n_output_hash: 6d8a1b16e180
 ---
@@ -26,7 +26,7 @@ Przyjmuje dane formularza multipart z plikiem obrazu i polem JSON `settings`.
 | x1 | number | Nie | `2.0` | Adaptacyjny: próg gładki/postrzępiony (0 do 10) |
 | y2 | number | Nie | `12` | Adaptacyjny: maksymalne wyostrzanie obszarów gładkich (0 do 50) |
 | y3 | number | Nie | `20` | Adaptacyjny: maksymalne wyostrzanie obszarów postrzępionych (0 do 50) |
-| amount | number | Nie | `100` | Maska wyostrzająca: siła wyostrzania (0 do 1000) |
+| amount | number | Nie | `100` | Maska wyostrzająca: siła wyostrzania (0 do 100000000) |
 | radius | number | Nie | `1.0` | Maska wyostrzająca: promień rozmycia w pikselach (0.1 do 5) |
 | threshold | number | Nie | `0` | Maska wyostrzająca: minimalna różnica jasności do wyostrzenia (0 do 255) |
 | strength | number | Nie | `50` | Filtr górnoprzepustowy: siła filtra (0 do 100) |

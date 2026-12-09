@@ -1,6 +1,6 @@
 ---
 description: "Tambahkan bingkai, padding, sudut membulat, dan bayangan jatuh ke gambar dalam urutan yang dapat diprediksi dan dikendalikan."
-i18n_source_hash: 8845150736a9
+i18n_source_hash: 4ab0ed2853bd
 i18n_provenance: human
 i18n_output_hash: 5945278283d8
 ---
@@ -17,7 +17,7 @@ Tambahkan bingkai, padding, sudut membulat, dan bayangan jatuh ke gambar. Alat i
 
 | Parameter | Tipe | Wajib | Bawaan | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| borderWidth | number | Tidak | 10 | Ketebalan bingkai dalam piksel (0 hingga 2000) |
+| borderWidth | number | Tidak | 10 | Ketebalan bingkai dalam piksel (0 hingga 16383). Keluaran juga dibatasi oleh batas piksel keluaran. |
 | borderColor | string | Tidak | `"#000000"` | Warna bingkai sebagai hex (mis. `#FF0000`) |
 | padding | number | Tidak | 0 | Padding dalam antara gambar dan bingkai dalam piksel (0 hingga 200) |
 | paddingColor | string | Tidak | `"#FFFFFF"` | Warna isian padding sebagai hex |

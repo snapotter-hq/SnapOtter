@@ -1,6 +1,6 @@
 ---
 description: "Voeg randen, opvulling, afgeronde hoeken en slagschaduwen toe aan afbeeldingen in een voorspelbare, beheersbare volgorde."
-i18n_source_hash: 8845150736a9
+i18n_source_hash: 4ab0ed2853bd
 i18n_provenance: human
 i18n_output_hash: 7e6b498b0d4e
 ---
@@ -17,7 +17,7 @@ Voeg randen, opvulling, afgeronde hoeken en slagschaduwen toe aan afbeeldingen. 
 
 | Parameter | Type | Vereist | Standaard | Beschrijving |
 |-----------|------|----------|---------|-------------|
-| borderWidth | number | Nee | 10 | Randdikte in pixels (0 tot 2000) |
+| borderWidth | number | Nee | 10 | Randdikte in pixels (0 tot 16383). De uitvoer is ook beperkt door de uitvoerpixellimiet. |
 | borderColor | string | Nee | `"#000000"` | Randkleur als hex (bijv. `#FF0000`) |
 | padding | number | Nee | 0 | Binnenopvulling tussen afbeelding en rand in pixels (0 tot 200) |
 | paddingColor | string | Nee | `"#FFFFFF"` | Opvulkleur als hex |

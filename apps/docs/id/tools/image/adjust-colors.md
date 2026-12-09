@@ -1,6 +1,6 @@
 ---
 description: "Sesuaikan kecerahan, kontras, saturasi, temperatur, rona, kanal, dan terapkan efek warna."
-i18n_source_hash: 41b35fe5c2ba
+i18n_source_hash: 5fd808dd4bfc
 i18n_provenance: human
 i18n_output_hash: bec12c2434ea
 ---
@@ -25,7 +25,7 @@ Menerima data formulir multipart dengan berkas gambar dan bidang JSON `settings`
 | saturation | number | Tidak | `0` | Saturasi warna (-100 hingga 100) |
 | temperature | number | Tidak | `0` | Keseimbangan putih: dingin/biru hingga hangat/oranye (-100 hingga 100) |
 | tint | number | Tidak | `0` | Pergeseran tint: hijau hingga magenta (-100 hingga 100) |
-| hue | number | Tidak | `0` | Rotasi rona dalam derajat (-180 hingga 180) |
+| hue | number | Tidak | `0` | Rotasi rona dalam derajat. Bilangan bulat apa pun diterima dan dilipat ke rentang -180 hingga 180. |
 | sharpness | number | Tidak | `0` | Kekuatan penajaman (0 hingga 100) |
 | red | number | Tidak | `100` | Level kanal merah (0 hingga 200, 100 = tidak berubah) |
 | green | number | Tidak | `100` | Level kanal hijau (0 hingga 200, 100 = tidak berubah) |

@@ -1201,7 +1201,7 @@ paths:
                   type: string
                   description: |
                     String JSON dengan opsi:
-                    - `borderWidth` (angka 0-2000, default 10) - Ketebalan bingkai dalam piksel
+                    - `borderWidth` (angka 0-16383, default 10) - Ketebalan bingkai dalam piksel
                     - `borderColor` (string heksadesimal, default "#000000") - Warna bingkai
                     - `padding` (angka 0-200, default 0) - Padding bagian dalam dalam piksel
                     - `paddingColor` (string heksadesimal, default "#FFFFFF") - Warna isian padding
@@ -1362,7 +1362,7 @@ paths:
                     - `saturation` (angka -100 sampai 100, default 0) - Saturasi warna
                     - `temperature` (angka -100 sampai 100, default 0) - Suhu warna (dingin ke hangat)
                     - `tint` (angka -100 sampai 100, default 0) - Pergeseran tint (hijau ke magenta)
-                    - `hue` (angka -180 sampai 180, default 0) - Rotasi hue dalam derajat
+                    - `hue` (bilangan bulat, default 0) - Rotasi hue dalam derajat. Bilangan bulat apa pun diterima dan dilipat ke rentang -180 hingga 180.
                     - `sharpness` (angka 0 sampai 100, default 0) - Peningkatan ketajaman
                     - `red` (angka 0-200, default 100) - Pengali kanal merah
                     - `green` (angka 0-200, default 100) - Pengali kanal hijau
@@ -1432,7 +1432,7 @@ paths:
                     - `x1` (angka 0-10, default 2.0) - Ambang datar/bergerigi (adaptive)
                     - `y2` (angka 0-50, default 12) - Pencerahan maksimum (adaptive)
                     - `y3` (angka 0-50, default 20) - Pengelapan maksimum (adaptive)
-                    - `amount` (angka 0-1000, default 100) - Jumlah penajaman (unsharp-mask)
+                    - `amount` (angka 0-100000000, default 100) - Jumlah penajaman (unsharp-mask)
                     - `radius` (angka 0.1-5, default 1.0) - Radius blur (unsharp-mask)
                     - `threshold` (angka 0-255, default 0) - Ambang luminansi (unsharp-mask)
                     - `strength` (angka 0-100, default 50) - Kekuatan campuran (high-pass)
@@ -2795,7 +2795,7 @@ paths:
                   description: |
                     String JSON dengan opsi:
                     - `text` (string 1-500, wajib) - Teks watermark
-                    - `fontSize` (angka 8-1000, default 48) - Ukuran font dalam piksel
+                    - `fontSize` (angka 8-16383, default 48) - Ukuran font dalam piksel
                     - `color` (string heksadesimal, default "#000000") - Warna teks
                     - `opacity` (angka 0-100, default 50) - Persentase opasitas
                     - `position` (string, default "center") - Salah satu dari: center, top-left, top-right, bottom-left, bottom-right, tiled
@@ -2857,7 +2857,7 @@ paths:
                   type: string
                   description: |
                     String JSON dengan opsi:
-                    - `text` (string 1-500, wajib) - Teks overlay
+                    - `text` (string, wajib) - Teks overlay. Tidak ada batas panjang tetap; ukuran payload pengaturan adalah batasnya.
                     - `fontSize` (angka 8-200, default 48) - Ukuran font dalam piksel
                     - `color` (string hex, default "#FFFFFF") - Warna teks
                     - `position` (string, default "bottom") - Salah satu dari: top, center, bottom, custom
@@ -6000,8 +6000,8 @@ paths:
               properties:
                 text:
                   type: string
-                  maxLength: 2000
-                  description: Teks yang akan dikodekan dalam kode QR
+                  maxLength: 7089
+                  description: Teks yang akan dikodekan dalam kode QR. Maksimumnya 7089 karakter; kapasitas sebenarnya bergantung pada tingkat koreksi kesalahan dan pengodean.
                 size:
                   type: integer
                   minimum: 100
@@ -17730,8 +17730,7 @@ paths:
                 text:
                   type: string
                   minLength: 1
-                  maxLength: 256
-                  description: Teks yang akan dikodekan dalam barcode
+                  description: Teks yang akan dikodekan dalam barcode. Tidak ada batas panjang tetap; setiap format menolak teks yang tidak dapat ditampungnya.
                 type:
                   type: string
                   enum:
@@ -17916,7 +17915,7 @@ paths:
                     - `borderWidth` (bilangan bulat 0-200, default 0) - Lebar bingkai dalam piksel
                     - `borderColor` (string, default "#ffffff") - Warna heksadesimal bingkai
                     - `background` (string, default "transparent") - "transparent" atau warna heksadesimal untuk sudut
-                    - `outputSize` (bilangan bulat 16-4096, opsional) - Dimensi persegi akhir dalam piksel
+                    - `outputSize` (bilangan bulat 16-16383, opsional) - Dimensi persegi akhir dalam piksel
             example:
               file: photo.png
               settings: '{}'
@@ -18531,7 +18530,7 @@ paths:
                   type: string
                   description: |
                     String JSON dengan opsi:
-                    - `width` (bilangan bulat 4-64, default 16) - Lebar target dalam piksel
+                    - `width` (bilangan bulat 4-16383, default 16) - Lebar target dalam piksel
                     - `blur` (angka 0-20, default 2) - Radius blur (untuk strategi blur)
                     - `strategy` (string, default "blur") - Salah satu dari: blur, pixelate, solid
                     - `format` (string, default "webp") - Salah satu dari: webp, png, jpeg
@@ -33600,9 +33599,9 @@ x-i18n:
       provenance: machine
       outputHash: 85733563b36d
     ptr:/paths/~1api~1v1~1tools~1image~1border/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: e1234b3eef6a
+      sourceHash: b9bb5842d59d
       provenance: machine
-      outputHash: 262bb6494997
+      outputHash: a8bdd0bde2df
     ptr:/paths/~1api~1v1~1tools~1image~1border/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -33644,9 +33643,9 @@ x-i18n:
       provenance: machine
       outputHash: 85733563b36d
     ptr:/paths/~1api~1v1~1tools~1image~1adjust-colors/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 8f44d08288d0
+      sourceHash: e7e10a40e7c7
       provenance: machine
-      outputHash: 8f13e4b493ed
+      outputHash: c9cb4a9933d4
     ptr:/paths/~1api~1v1~1tools~1image~1adjust-colors/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -33664,9 +33663,9 @@ x-i18n:
       provenance: machine
       outputHash: 85733563b36d
     ptr:/paths/~1api~1v1~1tools~1image~1sharpening/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 25afda04d5b2
+      sourceHash: 88f18bdd8c71
       provenance: machine
-      outputHash: 685070d31b12
+      outputHash: ad154b949741
     ptr:/paths/~1api~1v1~1tools~1image~1sharpening/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -34156,9 +34155,9 @@ x-i18n:
       provenance: machine
       outputHash: 85733563b36d
     ptr:/paths/~1api~1v1~1tools~1image~1watermark-text/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 28959b724e2e
+      sourceHash: 86728d8f2ac7
       provenance: machine
-      outputHash: 14ef2deb9344
+      outputHash: 124bf5bd2df9
     ptr:/paths/~1api~1v1~1tools~1image~1watermark-text/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -34176,9 +34175,9 @@ x-i18n:
       provenance: machine
       outputHash: 85733563b36d
     ptr:/paths/~1api~1v1~1tools~1image~1text-overlay/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 65bb5c60d917
+      sourceHash: eba364583937
       provenance: machine
-      outputHash: e682485bcb35
+      outputHash: 6325f9564d14
     ptr:/paths/~1api~1v1~1tools~1image~1text-overlay/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -35204,9 +35203,9 @@ x-i18n:
       provenance: machine
       outputHash: 1a211f07115d
     ptr:/paths/~1api~1v1~1tools~1image~1qr-generate/post/requestBody/content/application~1json/schema/properties/text/description:
-      sourceHash: 3eebbcefc8ea
+      sourceHash: 88ef25cd3536
       provenance: machine
-      outputHash: 2ddb0309b5af
+      outputHash: c59bb3b3b978
     ptr:/paths/~1api~1v1~1tools~1image~1qr-generate/post/requestBody/content/application~1json/schema/properties/size/description:
       sourceHash: c81c289e5931
       provenance: machine
@@ -39144,9 +39143,9 @@ x-i18n:
       provenance: machine
       outputHash: 1a211f07115d
     ptr:/paths/~1api~1v1~1tools~1image~1barcode-generate/post/requestBody/content/application~1json/schema/properties/text/description:
-      sourceHash: 03a090cf1809
+      sourceHash: 318d6495e464
       provenance: machine
-      outputHash: 2b48f8d79d8a
+      outputHash: 153751e18a9c
     ptr:/paths/~1api~1v1~1tools~1image~1barcode-generate/post/requestBody/content/application~1json/schema/properties/type/description:
       sourceHash: 3e764c92de8f
       provenance: machine
@@ -39216,9 +39215,9 @@ x-i18n:
       provenance: machine
       outputHash: 85733563b36d
     ptr:/paths/~1api~1v1~1tools~1image~1circle-crop/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b588149028d1
+      sourceHash: 92528ceb5ea1
       provenance: machine
-      outputHash: b6ddc22c7cd9
+      outputHash: bd5b93f1705d
     ptr:/paths/~1api~1v1~1tools~1image~1circle-crop/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -39392,9 +39391,9 @@ x-i18n:
       provenance: machine
       outputHash: 85733563b36d
     ptr:/paths/~1api~1v1~1tools~1image~1lqip-placeholder/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 648dfbee4588
+      sourceHash: e3a6cab18f5b
       provenance: machine
-      outputHash: d8c90312f296
+      outputHash: 84a2aac2477e
     ptr:/paths/~1api~1v1~1tools~1image~1lqip-placeholder/post/responses/200/description:
       sourceHash: 2c0132ad56f8
       provenance: machine

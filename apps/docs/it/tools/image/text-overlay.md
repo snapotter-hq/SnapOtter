@@ -1,6 +1,6 @@
 ---
 description: "Aggiunge sovrapposizioni di testo stilizzate con ombre esterne e riquadri di sfondo."
-i18n_source_hash: c8f0cda8c53a
+i18n_source_hash: b4ee89d77bca
 i18n_provenance: human
 i18n_output_hash: 0219c2226446
 i18n_hash_version: 2
@@ -20,7 +20,7 @@ Accetta dati di form multipart con un file immagine e un campo JSON `settings`.
 
 | Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
-| text | string | Sì | - | Testo da sovrapporre (da 1 a 500 caratteri) |
+| text | string | Sì | - | Testo da sovrapporre. Non esiste un limite di lunghezza fisso; la dimensione del payload delle impostazioni è il limite. |
 | fontSize | number | No | `48` | Dimensione del carattere in pixel (da 8 a 200) |
 | color | string | No | `"#FFFFFF"` | Colore del testo in formato esadecimale (`#RRGGBB`) |
 | position | string | No | `"bottom"` | Posizionamento: `top`, `center`, `bottom`, oppure `custom` per collocare il testo in `x` e `y` |

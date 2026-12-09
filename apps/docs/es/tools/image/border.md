@@ -1,6 +1,6 @@
 ---
 description: "Añade bordes, relleno, esquinas redondeadas y sombras paralelas a las imágenes en un orden predecible y controlable."
-i18n_source_hash: 8845150736a9
+i18n_source_hash: 4ab0ed2853bd
 i18n_provenance: human
 i18n_output_hash: 2605f8c6463f
 ---
@@ -17,7 +17,7 @@ Añade bordes, relleno, esquinas redondeadas y sombras paralelas a las imágenes
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| borderWidth | number | No | 10 | Grosor del borde en píxeles (0 a 2000) |
+| borderWidth | number | No | 10 | Grosor del borde en píxeles (0 a 16383). La salida también está limitada por el límite de píxeles de salida. |
 | borderColor | string | No | `"#000000"` | Color del borde en hex (por ejemplo, `#FF0000`) |
 | padding | number | No | 0 | Relleno interior entre la imagen y el borde en píxeles (0 a 200) |
 | paddingColor | string | No | `"#FFFFFF"` | Color de relleno del padding en hex |

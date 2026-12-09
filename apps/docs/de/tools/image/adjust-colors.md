@@ -1,6 +1,6 @@
 ---
 description: "Helligkeit, Kontrast, Sättigung, Temperatur, Farbton und Kanäle anpassen sowie Farbeffekte anwenden."
-i18n_source_hash: 41b35fe5c2ba
+i18n_source_hash: 5fd808dd4bfc
 i18n_provenance: human
 i18n_output_hash: 3e38e2150286
 ---
@@ -25,7 +25,7 @@ Nimmt Multipart-Formulardaten mit einer Bilddatei und einem JSON-Feld `settings`
 | saturation | number | Nein | `0` | Farbsättigung (-100 bis 100) |
 | temperature | number | Nein | `0` | Weißabgleich: kühl/blau bis warm/orange (-100 bis 100) |
 | tint | number | Nein | `0` | Tönungsverschiebung: grün bis magenta (-100 bis 100) |
-| hue | number | Nein | `0` | Farbtonrotation in Grad (-180 bis 180) |
+| hue | number | Nein | `0` | Farbtonrotation in Grad. Jede ganze Zahl wird akzeptiert und in den Bereich -180 bis 180 umgerechnet. |
 | sharpness | number | Nein | `0` | Schärfungsstärke (0 bis 100) |
 | red | number | Nein | `100` | Pegel des Rotkanals (0 bis 200, 100 = unverändert) |
 | green | number | Nein | `100` | Pegel des Grünkanals (0 bis 200, 100 = unverändert) |

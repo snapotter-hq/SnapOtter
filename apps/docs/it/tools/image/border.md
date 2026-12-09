@@ -1,6 +1,6 @@
 ---
 description: "Aggiunge bordi, spaziatura, angoli arrotondati e ombre esterne alle immagini in un ordine prevedibile e controllabile."
-i18n_source_hash: 8845150736a9
+i18n_source_hash: 4ab0ed2853bd
 i18n_provenance: human
 i18n_output_hash: 89bef5dab03b
 ---
@@ -17,7 +17,7 @@ Aggiunge bordi, spaziatura, angoli arrotondati e ombre esterne alle immagini. Lo
 
 | Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
-| borderWidth | number | No | 10 | Spessore del bordo in pixel (da 0 a 2000) |
+| borderWidth | number | No | 10 | Spessore del bordo in pixel (da 0 a 16383). L'output è limitato anche dal limite di pixel dell'output. |
 | borderColor | string | No | `"#000000"` | Colore del bordo in esadecimale (ad es. `#FF0000`) |
 | padding | number | No | 0 | Spaziatura interna tra immagine e bordo in pixel (da 0 a 200) |
 | paddingColor | string | No | `"#FFFFFF"` | Colore di riempimento della spaziatura in esadecimale |

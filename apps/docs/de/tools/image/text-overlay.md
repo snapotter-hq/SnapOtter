@@ -1,6 +1,6 @@
 ---
 description: "Formatierte Textüberlagerungen mit Schlagschatten und Hintergrundflächen hinzufügen."
-i18n_source_hash: c8f0cda8c53a
+i18n_source_hash: b4ee89d77bca
 i18n_provenance: human
 i18n_output_hash: 0ea356a104d3
 i18n_hash_version: 2
@@ -20,7 +20,7 @@ Nimmt Multipart-Formulardaten mit einer Bilddatei und einem JSON-Feld `settings`
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
-| text | string | Ja | - | Zu überlagernder Text (1 bis 500 Zeichen) |
+| text | string | Ja | - | Zu überlagernder Text. Es gibt keine feste Längenbegrenzung; die Größe der Einstellungsnutzlast ist die Grenze. |
 | fontSize | number | Nein | `48` | Schriftgröße in Pixeln (8 bis 200) |
 | color | string | Nein | `"#FFFFFF"` | Textfarbe im Hexformat (`#RRGGBB`) |
 | position | string | Nein | `"bottom"` | Platzierung: `top`, `center`, `bottom` oder `custom`, um den Text bei `x` und `y` zu platzieren |

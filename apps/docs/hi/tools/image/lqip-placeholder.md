@@ -1,6 +1,6 @@
 ---
 description: "base64 data URI के साथ एक छोटा low-quality image placeholder जनरेट करें।"
-i18n_source_hash: f8a27c8021f5
+i18n_source_hash: dc388faa5c9f
 i18n_provenance: human
 i18n_output_hash: c12b5df79b78
 ---
@@ -19,7 +19,7 @@ i18n_output_hash: c12b5df79b78
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| width | integer | नहीं | `16` | लक्ष्य चौड़ाई पिक्सेल में (4-64) |
+| width | integer | नहीं | `16` | लक्ष्य चौड़ाई पिक्सेल में (4-16383). आउटपुट आउटपुट पिक्सेल सीमा से भी सीमित है। |
 | blur | number | नहीं | `2` | blur रणनीति के लिए Blur त्रिज्या (0-20) |
 | strategy | string | नहीं | `"blur"` | Placeholder रणनीति: `blur`, `pixelate`, या `solid` |
 | format | string | नहीं | `"webp"` | आउटपुट प्रारूप: `webp`, `png`, या `jpeg` |

@@ -1,6 +1,6 @@
 ---
 description: "Cắt một hình ảnh thành một hình tròn được căn giữa với các góc trong suốt."
-i18n_source_hash: 06c50ccd96b2
+i18n_source_hash: c84f6759837b
 i18n_provenance: human
 i18n_output_hash: c9705aadd685
 ---
@@ -25,7 +25,7 @@ Chấp nhận dữ liệu biểu mẫu multipart với một tệp hình ảnh v
 | borderWidth | integer | No | `0` | Độ rộng viền tính bằng pixel (0-200) |
 | borderColor | string | No | `"#ffffff"` | Màu hex của viền |
 | background | string | No | `"transparent"` | Lấp góc: `"transparent"` hoặc một màu hex |
-| outputSize | integer | No | - | Kích thước vuông cuối cùng tính bằng pixel (16-4096) |
+| outputSize | integer | No | - | Kích thước vuông cuối cùng tính bằng pixel (16-16383). Đầu ra cũng bị giới hạn bởi giới hạn pixel đầu ra. |
 
 ## Example Request {#example-request}
 

@@ -1,6 +1,6 @@
 ---
 description: "產生 Code 128、EAN-13、UPC-A、Code 39、ITF-14 及 Data Matrix 格式的條碼。"
-i18n_source_hash: e84b1df40c7e
+i18n_source_hash: aea474dad85c
 i18n_provenance: human
 i18n_output_hash: 58e94499f352
 ---
@@ -19,7 +19,7 @@ i18n_output_hash: 58e94499f352
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | 要編碼於條碼中的文字（1-256 個字元） |
+| text | string | Yes | - | 要編碼於條碼中的文字。沒有固定長度上限；每種格式都會拒絕其無法容納的文字。 |
 | type | string | No | `"code128"` | 條碼格式：`code128`、`ean13`、`upca`、`code39`、`itf14`、`datamatrix` |
 | scale | integer | No | `3` | 影像縮放係數（1-8） |
 | includeText | boolean | No | `true` | 是否在條碼下方算繪文字 |

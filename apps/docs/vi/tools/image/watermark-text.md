@@ -1,6 +1,6 @@
 ---
 description: "Thêm watermark văn bản với vị trí, độ mờ đục, xoay, và lặp lát có thể cấu hình."
-i18n_source_hash: b80f12f410e4
+i18n_source_hash: cb3f5ec300c8
 i18n_provenance: human
 i18n_output_hash: 0667e16cd73a
 ---
@@ -20,7 +20,7 @@ Chấp nhận dữ liệu form multipart với một tệp ảnh và một trư�
 | Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
 | text | string | Có | - | Văn bản watermark (1 đến 500 ký tự) |
-| fontSize | number | Không | `48` | Cỡ chữ tính bằng pixel (8 đến 1000) |
+| fontSize | number | Không | `48` | Cỡ chữ tính bằng pixel (8 đến 16383) |
 | color | string | Không | `"#000000"` | Màu chữ dạng hex (`#RRGGBB`) |
 | opacity | number | Không | `50` | Phần trăm độ mờ đục văn bản (0 đến 100) |
 | position | string | Không | `"center"` | Vị trí: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `tiled` |

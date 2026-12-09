@@ -1,6 +1,6 @@
 ---
 description: "Justera ljusstyrka, kontrast, mättnad, temperatur, nyans, kanaler och tillämpa färgeffekter."
-i18n_source_hash: 41b35fe5c2ba
+i18n_source_hash: 5fd808dd4bfc
 i18n_provenance: human
 i18n_output_hash: de89d38e5a20
 ---
@@ -25,7 +25,7 @@ Tar emot multipart-formulärdata med en bildfil och ett JSON-fält `settings`.
 | saturation | tal | Nej | `0` | Färgmättnad (-100 till 100) |
 | temperature | tal | Nej | `0` | Vitbalans: kall/blå till varm/orange (-100 till 100) |
 | tint | tal | Nej | `0` | Färgskiftning: grön till magenta (-100 till 100) |
-| hue | tal | Nej | `0` | Nyansrotation i grader (-180 till 180) |
+| hue | tal | Nej | `0` | Nyansrotation i grader. Alla heltal accepteras och lindas in i intervallet -180 till 180. |
 | sharpness | tal | Nej | `0` | Skärpningsstyrka (0 till 100) |
 | red | tal | Nej | `100` | Nivå för röd kanal (0 till 200, 100 = oförändrad) |
 | green | tal | Nej | `100` | Nivå för grön kanal (0 till 200, 100 = oförändrad) |

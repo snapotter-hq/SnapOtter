@@ -1,6 +1,6 @@
 ---
 description: "छवियों में एक पूर्वानुमेय, नियंत्रित क्रम में बॉर्डर, पैडिंग, गोल कोने, और ड्रॉप शैडो जोड़ें।"
-i18n_source_hash: 8845150736a9
+i18n_source_hash: 4ab0ed2853bd
 i18n_provenance: human
 i18n_output_hash: a21d8e52d047
 ---
@@ -17,7 +17,7 @@ i18n_output_hash: a21d8e52d047
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| borderWidth | number | No | 10 | पिक्सेल में बॉर्डर मोटाई (0 से 2000) |
+| borderWidth | number | No | 10 | पिक्सेल में बॉर्डर मोटाई (0 से 16383). आउटपुट आउटपुट पिक्सेल सीमा से भी सीमित है। |
 | borderColor | string | No | `"#000000"` | hex के रूप में बॉर्डर रंग (उदा. `#FF0000`) |
 | padding | number | No | 0 | पिक्सेल में छवि और बॉर्डर के बीच आंतरिक पैडिंग (0 से 200) |
 | paddingColor | string | No | `"#FFFFFF"` | hex के रूप में पैडिंग फिल रंग |

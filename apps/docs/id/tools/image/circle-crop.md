@@ -1,6 +1,6 @@
 ---
 description: "Pangkas gambar menjadi lingkaran terpusat dengan sudut transparan."
-i18n_source_hash: 06c50ccd96b2
+i18n_source_hash: c84f6759837b
 i18n_provenance: human
 i18n_output_hash: 47639e7d5704
 ---
@@ -25,7 +25,7 @@ Menerima data formulir multipart dengan berkas gambar dan bidang JSON `settings`
 | borderWidth | integer | Tidak | `0` | Lebar bingkai dalam piksel (0-200) |
 | borderColor | string | Tidak | `"#ffffff"` | Warna hex bingkai |
 | background | string | Tidak | `"transparent"` | Isian sudut: `"transparent"` atau warna hex |
-| outputSize | integer | Tidak | - | Dimensi persegi akhir dalam piksel (16-4096) |
+| outputSize | integer | Tidak | - | Dimensi persegi akhir dalam piksel (16-16383). Keluaran juga dibatasi oleh batas piksel keluaran. |
 
 ## Contoh Permintaan {#example-request}
 

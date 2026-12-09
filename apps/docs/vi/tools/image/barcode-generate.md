@@ -1,6 +1,6 @@
 ---
 description: "Tạo mã vạch ở các định dạng Code 128, EAN-13, UPC-A, Code 39, ITF-14 và Data Matrix."
-i18n_source_hash: e84b1df40c7e
+i18n_source_hash: aea474dad85c
 i18n_provenance: human
 i18n_output_hash: bcf7285a8bf0
 ---
@@ -19,7 +19,7 @@ Chấp nhận một phần thân `application/json` (không phải multipart). M
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | Văn bản để mã hóa trong mã vạch (1-256 ký tự) |
+| text | string | Yes | - | Văn bản để mã hóa trong mã vạch. Không có giới hạn độ dài cố định; mỗi định dạng từ chối văn bản mà nó không chứa được. |
 | type | string | No | `"code128"` | Định dạng mã vạch: `code128`, `ean13`, `upca`, `code39`, `itf14`, `datamatrix` |
 | scale | integer | No | `3` | Hệ số tỉ lệ hình ảnh (1-8) |
 | includeText | boolean | No | `true` | Có kết xuất văn bản bên dưới mã vạch hay không |

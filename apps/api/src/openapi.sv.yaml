@@ -1201,7 +1201,7 @@ paths:
                   type: string
                   description: |
                     JSON-sträng med alternativ:
-                    - `borderWidth` (number 0-2000, standard 10) - Ramtjocklek i pixlar
+                    - `borderWidth` (number 0-16383, standard 10) - Ramtjocklek i pixlar
                     - `borderColor` (hex-sträng, standard "#000000") - Ramfärg
                     - `padding` (number 0-200, standard 0) - Innerfyllnad i pixlar
                     - `paddingColor` (hex-sträng, standard "#FFFFFF") - Fyllnadsfärg för innerfyllnaden
@@ -1362,7 +1362,7 @@ paths:
                     - `saturation` (number -100 till 100, standard 0) - Färgmättnad
                     - `temperature` (number -100 till 100, standard 0) - Färgtemperatur (från kall till varm)
                     - `tint` (number -100 till 100, standard 0) - Tonförskjutning (från grönt till magenta)
-                    - `hue` (number -180 till 180, standard 0) - Färgtonsrotation i grader
+                    - `hue` (heltal, standard 0) - Färgtonsrotation i grader. Alla heltal accepteras och lindas in i intervallet -180 till 180.
                     - `sharpness` (number 0 till 100, standard 0) - Skärpeförbättring
                     - `red` (number 0-200, standard 100) - Multiplikator för rött
                     - `green` (number 0-200, standard 100) - Multiplikator för grönt
@@ -1432,7 +1432,7 @@ paths:
                     - `x1` (number 0-10, standard 2.0) - Tröskelvärde mellan plana och kantiga ytor (adaptive)
                     - `y2` (number 0-50, standard 12) - Högsta uppljusning (adaptive)
                     - `y3` (number 0-50, standard 20) - Högsta mörkning (adaptive)
-                    - `amount` (number 0-1000, standard 100) - Skärpningsmängd (unsharp-mask)
+                    - `amount` (number 0-100000000, standard 100) - Skärpningsmängd (unsharp-mask)
                     - `radius` (number 0.1-5, standard 1.0) - Oskärperadie (unsharp-mask)
                     - `threshold` (number 0-255, standard 0) - Tröskelvärde för luminans (unsharp-mask)
                     - `strength` (number 0-100, standard 50) - Blandningsstyrka (high-pass)
@@ -2795,7 +2795,7 @@ paths:
                   description: |
                     JSON-sträng med alternativ:
                     - `text` (string 1-500, krävs) - Vattenstämpeltext
-                    - `fontSize` (number 8-1000, standard 48) - Teckenstorlek i pixlar
+                    - `fontSize` (number 8-16383, standard 48) - Teckenstorlek i pixlar
                     - `color` (hex-sträng, standard "#000000") - Textfärg
                     - `opacity` (number 0-100, standard 50) - Opacitet i procent
                     - `position` (string, standard "center") - Ett av: center, top-left, top-right, bottom-left, bottom-right, tiled
@@ -2857,7 +2857,7 @@ paths:
                   type: string
                   description: |
                     JSON-sträng med alternativ:
-                    - `text` (string 1-500, krävs) - Överlagringstext
+                    - `text` (sträng, obligatorisk) - Överlagringstext. Det finns ingen fast längdgräns; storleken på inställningsnyttolasten är gränsen.
                     - `fontSize` (number 8-200, standard 48) - Teckenstorlek i pixlar
                     - `color` (hex-sträng, standard "#FFFFFF") - Textfärg
                     - `position` (string, standard "bottom") - Ett av: top, center, bottom, custom
@@ -6000,8 +6000,8 @@ paths:
               properties:
                 text:
                   type: string
-                  maxLength: 2000
-                  description: Text att koda i QR-koden
+                  maxLength: 7089
+                  description: Text att koda i QR-koden. Maximalt 7089 tecken; den faktiska kapaciteten beror på felkorrigeringsnivån och kodningen.
                 size:
                   type: integer
                   minimum: 100
@@ -17726,8 +17726,7 @@ paths:
                 text:
                   type: string
                   minLength: 1
-                  maxLength: 256
-                  description: Text att koda i streckkoden
+                  description: Text att koda i streckkoden. Det finns ingen fast längdgräns; varje format avvisar text som det inte rymmer.
                 type:
                   type: string
                   enum:
@@ -17912,7 +17911,7 @@ paths:
                     - `borderWidth` (heltal 0-200, standard 0) - Kantlinjens bredd i pixlar
                     - `borderColor` (string, standard "#ffffff") - Kantlinjens hex-färg
                     - `background` (string, standard "transparent") - "transparent" eller en hex-färg för hörnen
-                    - `outputSize` (heltal 16-4096, valfri) - Slutlig kvadratisk dimension i pixlar
+                    - `outputSize` (heltal 16-16383, valfri) - Slutlig kvadratisk dimension i pixlar
             example:
               file: photo.png
               settings: '{}'
@@ -18527,7 +18526,7 @@ paths:
                   type: string
                   description: |
                     JSON-sträng med alternativ:
-                    - `width` (heltal 4-64, standard 16) - Målbredd i pixlar
+                    - `width` (heltal 4-16383, standard 16) - Målbredd i pixlar
                     - `blur` (number 0-20, standard 2) - Oskärpans radie (för strategin blur)
                     - `strategy` (string, standard "blur") - Ett av: blur, pixelate, solid
                     - `format` (string, standard "webp") - Ett av: webp, png, jpeg
@@ -33595,9 +33594,9 @@ x-i18n:
       provenance: machine
       outputHash: 00d9d9cb4b97
     ptr:/paths/~1api~1v1~1tools~1image~1border/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: e1234b3eef6a
+      sourceHash: b9bb5842d59d
       provenance: machine
-      outputHash: 6e6c5f3addfe
+      outputHash: 266b7f7b146e
     ptr:/paths/~1api~1v1~1tools~1image~1border/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -33639,9 +33638,9 @@ x-i18n:
       provenance: machine
       outputHash: 00d9d9cb4b97
     ptr:/paths/~1api~1v1~1tools~1image~1adjust-colors/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 8f44d08288d0
+      sourceHash: e7e10a40e7c7
       provenance: machine
-      outputHash: d52f986381d4
+      outputHash: a1e3d540f08b
     ptr:/paths/~1api~1v1~1tools~1image~1adjust-colors/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -33659,9 +33658,9 @@ x-i18n:
       provenance: machine
       outputHash: 00d9d9cb4b97
     ptr:/paths/~1api~1v1~1tools~1image~1sharpening/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 25afda04d5b2
+      sourceHash: 88f18bdd8c71
       provenance: machine
-      outputHash: cc5be6d62124
+      outputHash: 5522b1fa6c81
     ptr:/paths/~1api~1v1~1tools~1image~1sharpening/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -34151,9 +34150,9 @@ x-i18n:
       provenance: machine
       outputHash: 00d9d9cb4b97
     ptr:/paths/~1api~1v1~1tools~1image~1watermark-text/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 28959b724e2e
+      sourceHash: 86728d8f2ac7
       provenance: machine
-      outputHash: e9b05117b8b1
+      outputHash: e5881691f3f2
     ptr:/paths/~1api~1v1~1tools~1image~1watermark-text/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -34171,9 +34170,9 @@ x-i18n:
       provenance: machine
       outputHash: 00d9d9cb4b97
     ptr:/paths/~1api~1v1~1tools~1image~1text-overlay/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 65bb5c60d917
+      sourceHash: eba364583937
       provenance: machine
-      outputHash: 25f7585ce3a5
+      outputHash: 9f588c702499
     ptr:/paths/~1api~1v1~1tools~1image~1text-overlay/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -35199,9 +35198,9 @@ x-i18n:
       provenance: machine
       outputHash: ff52aafafb6b
     ptr:/paths/~1api~1v1~1tools~1image~1qr-generate/post/requestBody/content/application~1json/schema/properties/text/description:
-      sourceHash: 3eebbcefc8ea
+      sourceHash: 88ef25cd3536
       provenance: machine
-      outputHash: 9434db3add23
+      outputHash: 11ed6fc4bd8d
     ptr:/paths/~1api~1v1~1tools~1image~1qr-generate/post/requestBody/content/application~1json/schema/properties/size/description:
       sourceHash: c81c289e5931
       provenance: machine
@@ -39139,9 +39138,9 @@ x-i18n:
       provenance: machine
       outputHash: ff52aafafb6b
     ptr:/paths/~1api~1v1~1tools~1image~1barcode-generate/post/requestBody/content/application~1json/schema/properties/text/description:
-      sourceHash: 03a090cf1809
+      sourceHash: 318d6495e464
       provenance: machine
-      outputHash: e83041c0ac3b
+      outputHash: 4f71d0b413ce
     ptr:/paths/~1api~1v1~1tools~1image~1barcode-generate/post/requestBody/content/application~1json/schema/properties/type/description:
       sourceHash: 3e764c92de8f
       provenance: machine
@@ -39211,9 +39210,9 @@ x-i18n:
       provenance: machine
       outputHash: 00d9d9cb4b97
     ptr:/paths/~1api~1v1~1tools~1image~1circle-crop/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b588149028d1
+      sourceHash: 92528ceb5ea1
       provenance: machine
-      outputHash: 6b6363c563b5
+      outputHash: 83b53e91e9cf
     ptr:/paths/~1api~1v1~1tools~1image~1circle-crop/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -39387,9 +39386,9 @@ x-i18n:
       provenance: machine
       outputHash: 00d9d9cb4b97
     ptr:/paths/~1api~1v1~1tools~1image~1lqip-placeholder/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 648dfbee4588
+      sourceHash: e3a6cab18f5b
       provenance: machine
-      outputHash: b47525836764
+      outputHash: ab775d8ad845
     ptr:/paths/~1api~1v1~1tools~1image~1lqip-placeholder/post/responses/200/description:
       sourceHash: 2c0132ad56f8
       provenance: machine

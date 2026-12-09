@@ -1179,7 +1179,7 @@ paths:
                   type: string
                   description: |
                     JSON string with options:
-                    - `borderWidth` (number 0-2000, default 10) - Border thickness in pixels
+                    - `borderWidth` (number 0-16383, default 10) - Border thickness in pixels
                     - `borderColor` (hex string, default "#000000") - Border color
                     - `padding` (number 0-200, default 0) - Inner padding in pixels
                     - `paddingColor` (hex string, default "#FFFFFF") - Padding fill color
@@ -1340,7 +1340,7 @@ paths:
                     - `saturation` (number -100 to 100, default 0) - Color saturation
                     - `temperature` (number -100 to 100, default 0) - Color temperature (cool to warm)
                     - `tint` (number -100 to 100, default 0) - Tint shift (green to magenta)
-                    - `hue` (number -180 to 180, default 0) - Hue rotation in degrees
+                    - `hue` (integer, default 0) - Hue rotation in degrees. Any integer is accepted and wrapped into -180 to 180
                     - `sharpness` (number 0 to 100, default 0) - Sharpness enhancement
                     - `red` (number 0-200, default 100) - Red channel multiplier
                     - `green` (number 0-200, default 100) - Green channel multiplier
@@ -1409,7 +1409,7 @@ paths:
                     - `x1` (number 0-10, default 2.0) - Flat/jagged threshold (adaptive)
                     - `y2` (number 0-50, default 12) - Maximum brightening (adaptive)
                     - `y3` (number 0-50, default 20) - Maximum darkening (adaptive)
-                    - `amount` (number 0-1000, default 100) - Sharpen amount (unsharp-mask)
+                    - `amount` (number 0-100000000, default 100) - Sharpen amount (unsharp-mask)
                     - `radius` (number 0.1-5, default 1.0) - Blur radius (unsharp-mask)
                     - `threshold` (number 0-255, default 0) - Luminance threshold (unsharp-mask)
                     - `strength` (number 0-100, default 50) - Blend strength (high-pass)
@@ -2763,7 +2763,7 @@ paths:
                   description: |
                     JSON string with options:
                     - `text` (string 1-500, required) - Watermark text
-                    - `fontSize` (number 8-1000, default 48) - Font size in pixels
+                    - `fontSize` (number 8-16383, default 48) - Font size in pixels
                     - `color` (hex string, default "#000000") - Text color
                     - `opacity` (number 0-100, default 50) - Opacity percentage
                     - `position` (string, default "center") - One of: center, top-left, top-right, bottom-left, bottom-right, tiled
@@ -2824,7 +2824,7 @@ paths:
                   type: string
                   description: |
                     JSON string with options:
-                    - `text` (string 1-500, required) - Overlay text
+                    - `text` (string, required) - Overlay text. There is no fixed length limit; the settings payload size is the bound
                     - `fontSize` (number 8-200, default 48) - Font size in pixels
                     - `color` (hex string, default "#FFFFFF") - Text color
                     - `position` (string, default "bottom") - One of: top, center, bottom, custom
@@ -5907,8 +5907,8 @@ paths:
               properties:
                 text:
                   type: string
-                  maxLength: 2000
-                  description: Text to encode in the QR code
+                  maxLength: 7089
+                  description: Text to encode in the QR code (up to 7089 characters; actual capacity depends on the error correction level and encoding)
                 size:
                   type: integer
                   minimum: 100
@@ -17437,8 +17437,7 @@ paths:
                 text:
                   type: string
                   minLength: 1
-                  maxLength: 256
-                  description: Text to encode in the barcode
+                  description: Text to encode in the barcode. There is no fixed limit; each format rejects text it cannot hold
                 type:
                   type: string
                   enum: [code128, ean13, upca, code39, itf14, datamatrix]
@@ -17604,7 +17603,7 @@ paths:
                     - `borderWidth` (integer 0-200, default 0) - Border width in pixels
                     - `borderColor` (string, default "#ffffff") - Border hex color
                     - `background` (string, default "transparent") - "transparent" or a hex color for corners
-                    - `outputSize` (integer 16-4096, optional) - Final square dimension in pixels
+                    - `outputSize` (integer 16-16383, optional) - Final square dimension in pixels
             example:
               file: photo.png
               settings: '{}'
@@ -18211,7 +18210,7 @@ paths:
                   type: string
                   description: |
                     JSON string with options:
-                    - `width` (integer 4-64, default 16) - Target width in pixels
+                    - `width` (integer 4-16383, default 16) - Target width in pixels
                     - `blur` (number 0-20, default 2) - Blur radius (for blur strategy)
                     - `strategy` (string, default "blur") - One of: blur, pixelate, solid
                     - `format` (string, default "webp") - One of: webp, png, jpeg

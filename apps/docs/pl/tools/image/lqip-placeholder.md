@@ -1,6 +1,6 @@
 ---
 description: "Generuj maleńki symbol zastępczy obrazu niskiej jakości z identyfikatorem URI danych Base64."
-i18n_source_hash: f8a27c8021f5
+i18n_source_hash: dc388faa5c9f
 i18n_provenance: human
 i18n_output_hash: 2fc223c7c2e9
 ---
@@ -19,7 +19,7 @@ Przyjmuje dane formularza multipart z plikiem obrazu oraz polem JSON `settings`.
 
 | Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
-| width | integer | Nie | `16` | Docelowa szerokość w pikselach (4-64) |
+| width | integer | Nie | `16` | Docelowa szerokość w pikselach (4-16383). Wynik jest również ograniczony limitem pikseli wyjściowych. |
 | blur | number | Nie | `2` | Promień rozmycia dla strategii rozmycia (0-20) |
 | strategy | string | Nie | `"blur"` | Strategia symbolu zastępczego: `blur`, `pixelate` lub `solid` |
 | format | string | Nie | `"webp"` | Format wyjściowy: `webp`, `png` lub `jpeg` |

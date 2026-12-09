@@ -1,6 +1,6 @@
 ---
 description: "Recorte uma imagem em um círculo centralizado com cantos transparentes."
-i18n_source_hash: 06c50ccd96b2
+i18n_source_hash: c84f6759837b
 i18n_provenance: human
 i18n_output_hash: 185deacd8a14
 ---
@@ -25,7 +25,7 @@ Aceita dados de formulário multipart com um arquivo de imagem e um campo JSON `
 | borderWidth | integer | Não | `0` | Largura da borda em pixels (0-200) |
 | borderColor | string | Não | `"#ffffff"` | Cor hex da borda |
 | background | string | Não | `"transparent"` | Preenchimento dos cantos: `"transparent"` ou uma cor hex |
-| outputSize | integer | Não | - | Dimensão quadrada final em pixels (16-4096) |
+| outputSize | integer | Não | - | Dimensão quadrada final em pixels (16-16383). A saída também é limitada pelo limite de pixels da saída. |
 
 ## Exemplo de Requisição {#example-request}
 

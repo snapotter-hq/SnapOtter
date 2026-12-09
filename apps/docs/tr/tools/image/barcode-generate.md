@@ -1,6 +1,6 @@
 ---
 description: "Code 128, EAN-13, UPC-A, Code 39, ITF-14 ve Data Matrix biçimlerinde barkod oluşturun."
-i18n_source_hash: e84b1df40c7e
+i18n_source_hash: aea474dad85c
 i18n_provenance: human
 i18n_output_hash: 40bd623b2d96
 ---
@@ -19,7 +19,7 @@ Bir `application/json` gövdesi kabul eder (multipart değil). Barkod, yüklenen
 
 | Parametre | Tür | Zorunlu | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
-| text | dize | Evet | - | Barkodda kodlanacak metin (1-256 karakter) |
+| text | dize | Evet | - | Barkodda kodlanacak metin. Sabit bir uzunluk sınırı yoktur; her biçim sığdıramadığı metni reddeder. |
 | type | dize | Hayır | `"code128"` | Barkod biçimi: `code128`, `ean13`, `upca`, `code39`, `itf14`, `datamatrix` |
 | scale | tam sayı | Hayır | `3` | Görsel ölçek faktörü (1-8) |
 | includeText | boole | Hayır | `true` | Metnin barkodun altında görüntülenip görüntülenmeyeceği |

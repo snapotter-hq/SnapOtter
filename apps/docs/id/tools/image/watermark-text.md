@@ -1,6 +1,6 @@
 ---
 description: "Menambahkan watermark teks dengan posisi, opasitas, rotasi, dan pengubinan yang dapat dikonfigurasi."
-i18n_source_hash: b80f12f410e4
+i18n_source_hash: cb3f5ec300c8
 i18n_provenance: human
 i18n_output_hash: 7baab029b033
 ---
@@ -20,7 +20,7 @@ Menerima data formulir multipart dengan sebuah file gambar dan field JSON `setti
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | text | string | Yes | - | Teks watermark (1 hingga 500 karakter) |
-| fontSize | number | No | `48` | Ukuran font dalam piksel (8 hingga 1000) |
+| fontSize | number | No | `48` | Ukuran font dalam piksel (8 hingga 16383) |
 | color | string | No | `"#000000"` | Warna teks dalam format hex (`#RRGGBB`) |
 | opacity | number | No | `50` | Persentase opasitas teks (0 hingga 100) |
 | position | string | No | `"center"` | Penempatan: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `tiled` |

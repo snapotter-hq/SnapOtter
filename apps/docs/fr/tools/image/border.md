@@ -1,6 +1,6 @@
 ---
 description: "Ajoute des bordures, des marges, des coins arrondis et des ombres portées aux images dans un ordre prévisible et contrôlable."
-i18n_source_hash: 8845150736a9
+i18n_source_hash: 4ab0ed2853bd
 i18n_provenance: human
 i18n_output_hash: ac03317786ec
 ---
@@ -17,7 +17,7 @@ Ajoute des bordures, des marges, des coins arrondis et des ombres portées aux i
 
 | Paramètre | Type | Requis | Par défaut | Description |
 |-----------|------|----------|---------|-------------|
-| borderWidth | nombre | Non | 10 | Épaisseur de la bordure en pixels (0 à 2000) |
+| borderWidth | nombre | Non | 10 | Épaisseur de la bordure en pixels (0 à 16383). La sortie est aussi limitée par la limite de pixels de sortie. |
 | borderColor | chaîne | Non | `"#000000"` | Couleur de la bordure en hex (par exemple `#FF0000`) |
 | padding | nombre | Non | 0 | Marge intérieure entre l'image et la bordure en pixels (0 à 200) |
 | paddingColor | chaîne | Non | `"#FFFFFF"` | Couleur de remplissage de la marge en hex |

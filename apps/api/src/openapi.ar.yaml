@@ -1201,7 +1201,7 @@ paths:
                   type: string
                   description: |
                     سلسلة JSON تحتوي على الخيارات:
-                    - `borderWidth` (رقم من 0 إلى 2000، الافتراضي 10) - سمك الحد بالبكسل
+                    - `borderWidth` (رقم من 0 إلى 16383، الافتراضي 10) - سمك الحد بالبكسل
                     - `borderColor` (سلسلة سداسية، الافتراضي "#000000") - لون الحد
                     - `padding` (رقم من 0 إلى 200، الافتراضي 0) - الحشو الداخلي بالبكسل
                     - `paddingColor` (سلسلة سداسية، الافتراضي "#FFFFFF") - لون تعبئة الحشو
@@ -1362,7 +1362,7 @@ paths:
                     - `saturation` (رقم من -100 إلى 100، الافتراضي 0) - تشبع الألوان
                     - `temperature` (رقم من -100 إلى 100، الافتراضي 0) - حرارة الألوان (من البارد إلى الدافئ)
                     - `tint` (رقم من -100 إلى 100، الافتراضي 0) - انزياح اللون (من الأخضر إلى الأرجواني)
-                    - `hue` (رقم من -180 إلى 180، الافتراضي 0) - تدوير الدرجة اللونية بالدرجات
+                    - `hue` (عدد صحيح، الافتراضي 0) - تدوير الدرجة اللونية بالدرجات. يُقبل أي عدد صحيح ويُلف إلى النطاق -180 إلى 180.
                     - `sharpness` (رقم من 0 إلى 100، الافتراضي 0) - تعزيز الحدة
                     - `red` (رقم من 0 إلى 200، الافتراضي 100) - مضاعف القناة الحمراء
                     - `green` (رقم من 0 إلى 200، الافتراضي 100) - مضاعف القناة الخضراء
@@ -1432,7 +1432,7 @@ paths:
                     - `x1` (رقم من 0 إلى 10، الافتراضي 2.0) - عتبة التمييز بين المسطح والخشن (adaptive)
                     - `y2` (رقم من 0 إلى 50، الافتراضي 12) - أقصى تفتيح (adaptive)
                     - `y3` (رقم من 0 إلى 50، الافتراضي 20) - أقصى تعتيم (adaptive)
-                    - `amount` (رقم من 0 إلى 1000، الافتراضي 100) - كمية التحديد (unsharp-mask)
+                    - `amount` (رقم من 0 إلى 100000000، الافتراضي 100) - كمية التحديد (unsharp-mask)
                     - `radius` (رقم من 0.1 إلى 5، الافتراضي 1.0) - نصف قطر الطمس (unsharp-mask)
                     - `threshold` (رقم من 0 إلى 255، الافتراضي 0) - عتبة السطوع (unsharp-mask)
                     - `strength` (رقم من 0 إلى 100، الافتراضي 50) - قوة المزج (high-pass)
@@ -2794,7 +2794,7 @@ paths:
                   description: |
                     سلسلة JSON تحتوي على الخيارات:
                     - `text` (نص من 1 إلى 500 حرف، مطلوب) - نص العلامة المائية
-                    - `fontSize` (رقم من 8 إلى 1000، الافتراضي 48) - حجم الخط بالبكسل
+                    - `fontSize` (رقم من 8 إلى 16383، الافتراضي 48) - حجم الخط بالبكسل
                     - `color` (سلسلة سداسية، الافتراضي "#000000") - لون النص
                     - `opacity` (رقم من 0 إلى 100، الافتراضي 50) - نسبة العتامة
                     - `position` (نص، الافتراضي "center") - واحد من: center، top-left، top-right، bottom-left، bottom-right، tiled
@@ -2856,7 +2856,7 @@ paths:
                   type: string
                   description: |
                     سلسلة JSON تحتوي على الخيارات:
-                    - `text` (نص من 1 إلى 500 حرف، مطلوب) - نص التراكب
+                    - `text` (نص، مطلوب) - نص التراكب. لا يوجد حد ثابت للطول؛ حجم حمولة الإعدادات هو الحد.
                     - `fontSize` (رقم من 8 إلى 200، الافتراضي 48) - حجم الخط بالبكسل
                     - `color` (سلسلة سداسية، الافتراضي "#FFFFFF") - لون النص
                     - `position` (نص، الافتراضي "bottom") - واحد من: top، center، bottom، custom
@@ -5999,8 +5999,8 @@ paths:
               properties:
                 text:
                   type: string
-                  maxLength: 2000
-                  description: النص المراد ترميزه في رمز QR
+                  maxLength: 7089
+                  description: النص المراد ترميزه في رمز QR. الحد الأقصى 7089 حرفًا؛ تعتمد السعة الفعلية على مستوى تصحيح الخطأ والترميز.
                 size:
                   type: integer
                   minimum: 100
@@ -17732,8 +17732,7 @@ paths:
                 text:
                   type: string
                   minLength: 1
-                  maxLength: 256
-                  description: النص المراد ترميزه في الباركود
+                  description: النص المراد ترميزه في الباركود. لا يوجد حد ثابت للطول؛ كل تنسيق يرفض النص الذي لا يتسع له.
                 type:
                   type: string
                   enum:
@@ -17918,7 +17917,7 @@ paths:
                     - `borderWidth` (عدد صحيح من 0 إلى 200، الافتراضي 0) - عرض الحد بالبكسل
                     - `borderColor` (نص، الافتراضي "#ffffff") - لون الحد السداسي
                     - `background` (نص، الافتراضي "transparent") - "transparent" أو لون سداسي للزوايا
-                    - `outputSize` (عدد صحيح من 16 إلى 4096، اختياري) - البعد المربع النهائي بالبكسل
+                    - `outputSize` (عدد صحيح من 16 إلى 16383، اختياري) - البعد المربع النهائي بالبكسل
             example:
               file: photo.png
               settings: '{}'
@@ -18533,7 +18532,7 @@ paths:
                   type: string
                   description: |
                     سلسلة JSON تحتوي على الخيارات:
-                    - `width` (عدد صحيح من 4 إلى 64، الافتراضي 16) - العرض المستهدف بالبكسل
+                    - `width` (عدد صحيح من 4 إلى 16383، الافتراضي 16) - العرض المستهدف بالبكسل
                     - `blur` (رقم من 0 إلى 20، الافتراضي 2) - نصف قطر الطمس (لاستراتيجية blur)
                     - `strategy` (نص، الافتراضي "blur") - واحد من: blur، pixelate، solid
                     - `format` (نص، الافتراضي "webp") - واحد من: webp، png، jpeg
@@ -33602,9 +33601,9 @@ x-i18n:
       provenance: machine
       outputHash: abaabab8c67f
     ptr:/paths/~1api~1v1~1tools~1image~1border/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: e1234b3eef6a
+      sourceHash: b9bb5842d59d
       provenance: machine
-      outputHash: 078d23213922
+      outputHash: 86bf4d193ae0
     ptr:/paths/~1api~1v1~1tools~1image~1border/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -33646,9 +33645,9 @@ x-i18n:
       provenance: machine
       outputHash: abaabab8c67f
     ptr:/paths/~1api~1v1~1tools~1image~1adjust-colors/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 8f44d08288d0
+      sourceHash: e7e10a40e7c7
       provenance: machine
-      outputHash: f39617c7fa91
+      outputHash: edd86d63a09b
     ptr:/paths/~1api~1v1~1tools~1image~1adjust-colors/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -33666,9 +33665,9 @@ x-i18n:
       provenance: machine
       outputHash: abaabab8c67f
     ptr:/paths/~1api~1v1~1tools~1image~1sharpening/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 25afda04d5b2
+      sourceHash: 88f18bdd8c71
       provenance: machine
-      outputHash: b04440ccebe2
+      outputHash: 464a224e7d7d
     ptr:/paths/~1api~1v1~1tools~1image~1sharpening/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -34158,9 +34157,9 @@ x-i18n:
       provenance: machine
       outputHash: abaabab8c67f
     ptr:/paths/~1api~1v1~1tools~1image~1watermark-text/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 28959b724e2e
+      sourceHash: 86728d8f2ac7
       provenance: machine
-      outputHash: a63f4ff92d0f
+      outputHash: 2522ca06af02
     ptr:/paths/~1api~1v1~1tools~1image~1watermark-text/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -34178,9 +34177,9 @@ x-i18n:
       provenance: machine
       outputHash: abaabab8c67f
     ptr:/paths/~1api~1v1~1tools~1image~1text-overlay/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 65bb5c60d917
+      sourceHash: eba364583937
       provenance: machine
-      outputHash: 93edcdb79f73
+      outputHash: 8bf5743b511c
     ptr:/paths/~1api~1v1~1tools~1image~1text-overlay/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -35206,9 +35205,9 @@ x-i18n:
       provenance: machine
       outputHash: adc5cf023656
     ptr:/paths/~1api~1v1~1tools~1image~1qr-generate/post/requestBody/content/application~1json/schema/properties/text/description:
-      sourceHash: 3eebbcefc8ea
+      sourceHash: 88ef25cd3536
       provenance: machine
-      outputHash: 668243749f20
+      outputHash: f9f8ef88b51e
     ptr:/paths/~1api~1v1~1tools~1image~1qr-generate/post/requestBody/content/application~1json/schema/properties/size/description:
       sourceHash: c81c289e5931
       provenance: machine
@@ -39146,9 +39145,9 @@ x-i18n:
       provenance: machine
       outputHash: adc5cf023656
     ptr:/paths/~1api~1v1~1tools~1image~1barcode-generate/post/requestBody/content/application~1json/schema/properties/text/description:
-      sourceHash: 03a090cf1809
+      sourceHash: 318d6495e464
       provenance: machine
-      outputHash: 9159e269b701
+      outputHash: 7e4a8dd509b7
     ptr:/paths/~1api~1v1~1tools~1image~1barcode-generate/post/requestBody/content/application~1json/schema/properties/type/description:
       sourceHash: 3e764c92de8f
       provenance: machine
@@ -39218,9 +39217,9 @@ x-i18n:
       provenance: machine
       outputHash: abaabab8c67f
     ptr:/paths/~1api~1v1~1tools~1image~1circle-crop/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b588149028d1
+      sourceHash: 92528ceb5ea1
       provenance: machine
-      outputHash: 63c89043e500
+      outputHash: 35fdfa44853d
     ptr:/paths/~1api~1v1~1tools~1image~1circle-crop/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -39394,9 +39393,9 @@ x-i18n:
       provenance: machine
       outputHash: abaabab8c67f
     ptr:/paths/~1api~1v1~1tools~1image~1lqip-placeholder/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 648dfbee4588
+      sourceHash: e3a6cab18f5b
       provenance: machine
-      outputHash: f1b9dad21124
+      outputHash: 62761a212a38
     ptr:/paths/~1api~1v1~1tools~1image~1lqip-placeholder/post/responses/200/description:
       sourceHash: 2c0132ad56f8
       provenance: machine

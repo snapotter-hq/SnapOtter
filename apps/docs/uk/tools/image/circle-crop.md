@@ -1,6 +1,6 @@
 ---
 description: "Обрізання зображення до центрованого кола з прозорими кутами."
-i18n_source_hash: 06c50ccd96b2
+i18n_source_hash: c84f6759837b
 i18n_provenance: human
 i18n_output_hash: 7d99593a8739
 ---
@@ -25,7 +25,7 @@ i18n_output_hash: 7d99593a8739
 | borderWidth | integer | Ні | `0` | Ширина рамки в пікселях (0-200) |
 | borderColor | string | Ні | `"#ffffff"` | Шістнадцятковий колір рамки |
 | background | string | Ні | `"transparent"` | Заповнення кутів: `"transparent"` або шістнадцятковий колір |
-| outputSize | integer | Ні | - | Кінцевий квадратний розмір у пікселях (16-4096) |
+| outputSize | integer | Ні | - | Кінцевий квадратний розмір у пікселях (16-16383). Вивід також обмежений лімітом пікселів виводу. |
 
 ## Приклад запиту {#example-request}
 

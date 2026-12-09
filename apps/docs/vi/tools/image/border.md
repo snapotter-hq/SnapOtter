@@ -1,6 +1,6 @@
 ---
 description: "Thêm viền, khoảng đệm, góc bo tròn và bóng đổ vào hình ảnh theo một thứ tự có thể dự đoán và kiểm soát được."
-i18n_source_hash: 8845150736a9
+i18n_source_hash: 4ab0ed2853bd
 i18n_provenance: human
 i18n_output_hash: 61e787776e5d
 ---
@@ -17,7 +17,7 @@ Thêm viền, khoảng đệm, góc bo tròn và bóng đổ vào hình ảnh. C
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| borderWidth | number | No | 10 | Độ dày viền tính bằng pixel (0 đến 2000) |
+| borderWidth | number | No | 10 | Độ dày viền tính bằng pixel (0 đến 16383). Đầu ra cũng bị giới hạn bởi giới hạn pixel đầu ra. |
 | borderColor | string | No | `"#000000"` | Màu viền dạng hex (ví dụ `#FF0000`) |
 | padding | number | No | 0 | Khoảng đệm bên trong giữa hình ảnh và viền tính bằng pixel (0 đến 200) |
 | paddingColor | string | No | `"#FFFFFF"` | Màu lấp khoảng đệm dạng hex |

@@ -1,6 +1,6 @@
 ---
 description: "Bildern in einer vorhersehbaren, steuerbaren Reihenfolge Rahmen, Abstände, abgerundete Ecken und Schlagschatten hinzufügen."
-i18n_source_hash: 8845150736a9
+i18n_source_hash: 4ab0ed2853bd
 i18n_provenance: human
 i18n_output_hash: d78cfae90fa8
 ---
@@ -17,7 +17,7 @@ Fügt Bildern Rahmen, Abstände, abgerundete Ecken und Schlagschatten hinzu. Das
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
-| borderWidth | number | Nein | 10 | Rahmenstärke in Pixeln (0 bis 2000) |
+| borderWidth | number | Nein | 10 | Rahmenstärke in Pixeln (0 bis 16383). Die Ausgabe ist außerdem durch das Ausgabepixel-Limit begrenzt. |
 | borderColor | string | Nein | `"#000000"` | Rahmenfarbe als hex (z. B. `#FF0000`) |
 | padding | number | Nein | 0 | Innenabstand zwischen Bild und Rahmen in Pixeln (0 bis 200) |
 | paddingColor | string | Nein | `"#FFFFFF"` | Füllfarbe des Abstands als hex |

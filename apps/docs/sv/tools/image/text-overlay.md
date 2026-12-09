@@ -1,6 +1,6 @@
 ---
 description: "Lägg till stilsatta textöverlägg med slagskuggor och bakgrundsrutor."
-i18n_source_hash: c8f0cda8c53a
+i18n_source_hash: b4ee89d77bca
 i18n_provenance: human
 i18n_output_hash: 26f696ce2d26
 i18n_hash_version: 2
@@ -20,7 +20,7 @@ Tar emot multipart-formulärdata med en bildfil och ett JSON-fält `settings`.
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | Text att lägga över (1 till 500 tecken) |
+| text | string | Yes | - | Text att lägga över. Det finns ingen fast längdgräns; storleken på inställningsnyttolasten är gränsen. |
 | fontSize | number | No | `48` | Teckenstorlek i pixlar (8 till 200) |
 | color | string | No | `"#FFFFFF"` | Textfärg i hex-format (`#RRGGBB`) |
 | position | string | No | `"bottom"` | Placering: `top`, `center`, `bottom` eller `custom` för att placera texten vid `x` och `y` |

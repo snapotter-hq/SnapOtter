@@ -1,6 +1,6 @@
 ---
 description: "Genera codici a barre nei formati Code 128, EAN-13, UPC-A, Code 39, ITF-14 e Data Matrix."
-i18n_source_hash: e84b1df40c7e
+i18n_source_hash: aea474dad85c
 i18n_provenance: human
 i18n_output_hash: ca62ce96912b
 ---
@@ -19,7 +19,7 @@ Accetta un corpo `application/json` (non multipart). Il codice a barre viene gen
 
 | Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
-| text | string | Sì | - | Testo da codificare nel codice a barre (1-256 caratteri) |
+| text | string | Sì | - | Testo da codificare nel codice a barre. Non esiste un limite di lunghezza fisso; ogni formato rifiuta il testo che non può contenere. |
 | type | string | No | `"code128"` | Formato del codice a barre: `code128`, `ean13`, `upca`, `code39`, `itf14`, `datamatrix` |
 | scale | integer | No | `3` | Fattore di scala dell'immagine (1-8) |
 | includeText | boolean | No | `true` | Se rendere il testo sotto il codice a barre |

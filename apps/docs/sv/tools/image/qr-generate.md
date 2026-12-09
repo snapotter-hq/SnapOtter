@@ -1,6 +1,6 @@
 ---
 description: "Generera QR-koder med egna färger och nivåer för felkorrigering."
-i18n_source_hash: 096ef4d90da5
+i18n_source_hash: b732b55411c7
 i18n_provenance: human
 i18n_output_hash: 5e88ce0b834f
 ---
@@ -19,7 +19,7 @@ Tar emot en **JSON-kropp** (inte multipart). Ingen filuppladdning behövs.
 
 | Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| text | string | Ja | - | Innehåll att koda i QR-koden (1 till 2000 tecken) |
+| text | string | Ja | - | Innehåll att koda i QR-koden (1 till 7089 tecken) |
 | size | number | Nej | `400` | Utdatabildens bredd/höjd i pixlar (100 till 10000) |
 | errorCorrection | string | Nej | `"M"` | Felkorrigeringsnivå: `L` (7 %), `M` (15 %), `Q` (25 %), `H` (30 %) |
 | foreground | string | Nej | `"#000000"` | QR-kodens för-/modulfärg i hex (`#RRGGBB`) |
@@ -71,6 +71,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/qr-generate \
 - Utdatafilnamnet är alltid `qrcode.png`.
 - `originalSize` är alltid 0 eftersom detta verktyg genererar bilder från grunden.
 - En tyst zon (marginal) på 2 moduler inkluderas runt QR-koden.
-- Maximal textlängd är 2000 tecken. Faktisk kapacitet beror på felkorrigeringsnivå och teckenkodning.
+- Maximal textlängd är 7089 tecken. Faktisk kapacitet beror på felkorrigeringsnivå och teckenkodning.
 - Högre felkorrigeringsnivåer gör att QR-koden förblir skanningsbar även om den är delvis skymd, men minskar datakapaciteten.
 - När en `logoDataUri` anges tvingas felkorrigeringen automatiskt till `H` (30 %) så att QR-koden förblir skanningsbar trots att logotypen skymmer mitten.

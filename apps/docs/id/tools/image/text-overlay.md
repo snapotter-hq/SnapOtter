@@ -1,6 +1,6 @@
 ---
 description: "Menambahkan overlay teks bergaya dengan bayangan jatuh dan kotak latar belakang."
-i18n_source_hash: c8f0cda8c53a
+i18n_source_hash: b4ee89d77bca
 i18n_provenance: human
 i18n_output_hash: 39464a0d4fd3
 i18n_hash_version: 2
@@ -20,7 +20,7 @@ Menerima data formulir multipart dengan sebuah file gambar dan field JSON `setti
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | Teks yang di-overlay (1 hingga 500 karakter) |
+| text | string | Yes | - | Teks yang di-overlay. Tidak ada batas panjang tetap; ukuran payload pengaturan adalah batasnya. |
 | fontSize | number | No | `48` | Ukuran font dalam piksel (8 hingga 200) |
 | color | string | No | `"#FFFFFF"` | Warna teks dalam format hex (`#RRGGBB`) |
 | position | string | No | `"bottom"` | Penempatan: `top`, `center`, `bottom`, atau `custom` untuk menempatkan teks di `x` dan `y` |

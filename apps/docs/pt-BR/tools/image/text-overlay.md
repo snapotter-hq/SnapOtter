@@ -1,6 +1,6 @@
 ---
 description: "Adiciona sobreposições de texto estilizadas com sombras projetadas e caixas de fundo."
-i18n_source_hash: c8f0cda8c53a
+i18n_source_hash: b4ee89d77bca
 i18n_provenance: human
 i18n_output_hash: f7bb1d5378b7
 i18n_hash_version: 2
@@ -20,7 +20,7 @@ Aceita dados de formulário multipart com um arquivo de imagem e um campo JSON `
 
 | Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
 |-----------|------|----------|---------|-------------|
-| text | string | Sim | - | Texto a sobrepor (1 a 500 caracteres) |
+| text | string | Sim | - | Texto a sobrepor. Não há limite fixo de comprimento; o tamanho do payload de configurações é o limite. |
 | fontSize | number | Não | `48` | Tamanho da fonte em pixels (8 a 200) |
 | color | string | Não | `"#FFFFFF"` | Cor do texto em formato hexadecimal (`#RRGGBB`) |
 | position | string | Não | `"bottom"` | Posicionamento: `top`, `center`, `bottom` ou `custom` para colocar o texto em `x` e `y` |

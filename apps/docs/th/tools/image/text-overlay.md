@@ -1,6 +1,6 @@
 ---
 description: "เพิ่มข้อความซ้อนทับที่จัดสไตล์แล้วพร้อมเงาตกกระทบและกล่องพื้นหลัง"
-i18n_source_hash: c8f0cda8c53a
+i18n_source_hash: b4ee89d77bca
 i18n_provenance: human
 i18n_output_hash: ae302d590ad8
 i18n_hash_version: 2
@@ -20,7 +20,7 @@ i18n_hash_version: 2
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | ข้อความที่จะซ้อนทับ (1 ถึง 500 อักขระ) |
+| text | string | Yes | - | ข้อความที่จะซ้อนทับ ไม่มีการจำกัดความยาวแบบตายตัว ขนาดเพย์โหลดการตั้งค่าเป็นขีดจำกัด |
 | fontSize | number | No | `48` | ขนาดฟอนต์เป็นพิกเซล (8 ถึง 200) |
 | color | string | No | `"#FFFFFF"` | สีข้อความในรูปแบบ hex (`#RRGGBB`) |
 | position | string | No | `"bottom"` | ตำแหน่ง: `top`, `center`, `bottom` หรือ `custom` เพื่อวางข้อความที่ `x` และ `y` |

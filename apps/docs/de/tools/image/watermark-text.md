@@ -1,6 +1,6 @@
 ---
 description: "Text-Wasserzeichen mit konfigurierbarer Position, Deckkraft, Rotation und Kachelung hinzufügen."
-i18n_source_hash: b80f12f410e4
+i18n_source_hash: cb3f5ec300c8
 i18n_provenance: human
 i18n_output_hash: 5ceba5ba09eb
 ---
@@ -20,7 +20,7 @@ Nimmt Multipart-Formulardaten mit einer Bilddatei und einem JSON-Feld `settings`
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
 | text | string | Ja | - | Wasserzeichentext (1 bis 500 Zeichen) |
-| fontSize | number | Nein | `48` | Schriftgröße in Pixeln (8 bis 1000) |
+| fontSize | number | Nein | `48` | Schriftgröße in Pixeln (8 bis 16383) |
 | color | string | Nein | `"#000000"` | Textfarbe im Hexformat (`#RRGGBB`) |
 | opacity | number | Nein | `50` | Deckkraft des Textes in Prozent (0 bis 100) |
 | position | string | Nein | `"center"` | Platzierung: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `tiled` |

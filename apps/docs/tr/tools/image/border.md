@@ -1,6 +1,6 @@
 ---
 description: "Görsellere kenarlıklar, dolgu, yuvarlatılmış köşeler ve gölgeler öngörülebilir, kontrol edilebilir bir sırayla ekleyin."
-i18n_source_hash: 8845150736a9
+i18n_source_hash: 4ab0ed2853bd
 i18n_provenance: human
 i18n_output_hash: 8a6edc9ba0e2
 ---
@@ -17,7 +17,7 @@ Görsellere kenarlıklar, dolgu, yuvarlatılmış köşeler ve gölgeler ekleyin
 
 | Parametre | Tür | Zorunlu | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
-| borderWidth | sayı | Hayır | 10 | Piksel cinsinden kenarlık kalınlığı (0 ile 2000 arası) |
+| borderWidth | sayı | Hayır | 10 | Piksel cinsinden kenarlık kalınlığı (0 ile 16383 arası). Çıktı ayrıca çıktı piksel sınırıyla da sınırlıdır. |
 | borderColor | dize | Hayır | `"#000000"` | Onaltılık olarak kenarlık rengi (ör. `#FF0000`) |
 | padding | sayı | Hayır | 0 | Görsel ile kenarlık arasındaki piksel cinsinden iç dolgu (0 ile 200 arası) |
 | paddingColor | dize | Hayır | `"#FFFFFF"` | Onaltılık olarak dolgu doldurma rengi |

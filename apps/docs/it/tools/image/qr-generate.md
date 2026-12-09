@@ -1,6 +1,6 @@
 ---
 description: "Genera codici QR con colori personalizzati e livelli di correzione degli errori."
-i18n_source_hash: 096ef4d90da5
+i18n_source_hash: b732b55411c7
 i18n_provenance: human
 i18n_output_hash: e05c559949e1
 ---
@@ -19,7 +19,7 @@ Accetta un **corpo JSON** (non multipart). Non serve caricare alcun file.
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | Contenuto da codificare nel codice QR (da 1 a 2000 caratteri) |
+| text | string | Yes | - | Contenuto da codificare nel codice QR (da 1 a 7089 caratteri) |
 | size | number | No | `400` | Larghezza/altezza dell'immagine di output in pixel (da 100 a 10000) |
 | errorCorrection | string | No | `"M"` | Livello di correzione degli errori: `L` (7%), `M` (15%), `Q` (25%), `H` (30%) |
 | foreground | string | No | `"#000000"` | Colore di primo piano/modulo del codice QR in esadecimale (`#RRGGBB`) |
@@ -71,6 +71,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/qr-generate \
 - Il nome file di output è sempre `qrcode.png`.
 - `originalSize` è sempre 0 poiché questo strumento genera immagini da zero.
 - Attorno al codice QR è inclusa una zona di silenzio (margine) di 2 moduli.
-- La lunghezza massima del testo è 2000 caratteri. La capacità effettiva dipende dal livello di correzione degli errori e dalla codifica dei caratteri.
+- La lunghezza massima del testo è 7089 caratteri. La capacità effettiva dipende dal livello di correzione degli errori e dalla codifica dei caratteri.
 - Livelli di correzione degli errori più alti consentono al codice QR di rimanere scansionabile anche se parzialmente oscurato, ma riducono la capacità di dati.
 - Quando viene fornito un `logoDataUri`, la correzione degli errori viene automaticamente forzata a `H` (30%) affinché il codice QR rimanga scansionabile nonostante il logo occluda il centro.
