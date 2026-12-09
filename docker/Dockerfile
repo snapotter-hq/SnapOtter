@@ -472,7 +472,9 @@ RUN install -d /usr/share/postgresql-common/pgdg \
 # Being a source build rather than a deb has two costs worth knowing. Redis
 # carries no package metadata now, so it drops out of the syft SBOM and Trivy's
 # package findings, and Dependabot only bumps FROM digests, never REDIS_VERSION.
-# Nothing will tell us the embedded Redis is stale; that needs a bump (#961).
+# The scheduled Embedded Redis Freshness workflow compares that pin with upstream
+# and fails when it falls behind (#961); a bump changes the ARG and the checksum
+# literal above together.
 COPY --from=redis-builder /usr/local/bin/redis-server /usr/local/bin/redis-cli /usr/local/bin/
 # redis-server dispatches on argv[0], so these cost a symlink each. --appendonly
 # is on, and a truncated AOF makes redis-server tell the operator to run

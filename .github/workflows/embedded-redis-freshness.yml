@@ -1,0 +1,44 @@
+name: Embedded Redis Freshness
+
+# #734 replaced the packages.redis.io deb with a source build (ARG REDIS_VERSION)
+# to escape the 4 KiB jemalloc page-size crash. That also removed both things
+# that used to notice a stale Redis: the deb's dpkg metadata (so it dropped out
+# of the syft SBOM and Trivy's package findings) and Dependabot's docker
+# ecosystem, which only bumps FROM digests. This compares the pin with the
+# newest stable redis/redis release daily. A red run is the signal (#961), and
+# a bump changes the ARG and the coupled inline sha256 in docker/Dockerfile.
+#
+# Scheduled only on purpose: an upstream release must not turn unrelated pull
+# requests red. Network failures are warnings in the script, so an API outage
+# does not alarm either.
+
+on:
+  schedule:
+    - cron: "37 6 * * *" # 06:37 UTC, off the hour so it isn't dropped under load
+  workflow_dispatch:
+
+concurrency:
+  group: embedded-redis-freshness
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  freshness:
+    name: Compare the embedded Redis pin with upstream
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      # The token lifts the 60 req/hr unauthenticated GitHub limit that would
+      # otherwise make the comparison inconclusive.
+      - name: Check embedded Redis freshness
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/check-embedded-redis-freshness.mjs
