@@ -110,6 +110,8 @@ for bundle_id in ${BUNDLE_IDS}; do
     # verify the state users actually end up with.
     # INSTALL_FEATURE_PY can point at a repo checkout mounted over an older
     # image (same pattern as the install_runtime.py mounts in ai-bundles.yml).
+    # Mount its venv_state.py sibling beside it too: the installer imports the
+    # reseed probe from there.
     "${VENV}/bin/python3" - "${staging}/site-packages" "${SITE_PACKAGES}" "${MANIFEST}" \
       "${PLACED_DIR}/${bundle_id}.json" <<'PYMERGE'
 import importlib.util, json, os, shutil, sys
