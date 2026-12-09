@@ -1,10 +1,60 @@
 import fs from "node:fs";
 import path from "node:path";
-import { test as setup } from "@playwright/test";
+import { type Page, test as setup } from "@playwright/test";
 
 const authFile = process.env.PLAYWRIGHT_AUTH_FILE;
 if (!authFile) {
   throw new Error("PLAYWRIGHT_AUTH_FILE was not initialized by playwright.config.ts");
+}
+
+// The Windows WSL2 fleet host never fires requestAnimationFrame (0 frames in a
+// measured second, #5655) even though the page reports itself visible and the
+// submit button's box is constant. A normal click waits for "visible, enabled
+// and stable", and the stable half needs two animation frames, so it hangs
+// until the test times out. The form is fine: the fields hold their values and
+// the button is enabled. Verify that state and use `force: true` to skip the
+// actionability gate this host cannot satisfy, retried a bounded number of
+// times so a transient detach still recovers. A real failure names the state
+// instead of a bare locator timeout.
+const LOGIN_SUBMIT_ATTEMPTS = 3;
+const LOGIN_CLICK_TIMEOUT_MS = 5_000;
+
+async function submitLogin(page: Page): Promise<void> {
+  const username = page.getByLabel("Username");
+  const password = page.getByLabel("Password");
+  const submit = page.getByRole("button", { name: /login/i });
+  let lastError: unknown;
+
+  for (let attempt = 1; attempt <= LOGIN_SUBMIT_ATTEMPTS; attempt++) {
+    await username.fill("admin");
+    await password.fill("admin");
+    const [usernameValue, passwordValue, enabled] = await Promise.all([
+      username.inputValue(),
+      password.inputValue(),
+      submit.isEnabled(),
+    ]);
+    // A force click would land on an empty or disabled form without complaint.
+    if (usernameValue !== "admin" || passwordValue !== "admin" || !enabled) {
+      continue;
+    }
+    try {
+      await submit.click({ force: true, timeout: LOGIN_CLICK_TIMEOUT_MS });
+      return;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+
+  const [usernameValue, enabled] = await Promise.all([
+    username.inputValue().catch(() => "<unreadable>"),
+    submit.isEnabled().catch(() => false),
+  ]);
+  throw new Error(
+    `Login submit did not land after ${LOGIN_SUBMIT_ATTEMPTS} attempts ` +
+      `(submit enabled: ${enabled}, username field: ${JSON.stringify(usernameValue)}). ` +
+      `This is the #5655 WSL host where requestAnimationFrame never fires, so a ` +
+      `normal click's stability check hangs. Last error: ${String(lastError)}`,
+  );
 }
 
 setup("authenticate", async ({ page }) => {
@@ -13,9 +63,7 @@ setup("authenticate", async ({ page }) => {
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 
   await page.goto("/login");
-  await page.getByLabel("Username").fill("admin");
-  await page.getByLabel("Password").fill("admin");
-  await page.getByRole("button", { name: /login/i }).click();
+  await submitLogin(page);
 
   // Wait for login to complete (the token lands in localStorage)
   await page.waitForFunction(() => localStorage.getItem("snapotter-token"), null, {
