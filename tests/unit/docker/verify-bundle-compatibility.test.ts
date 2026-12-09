@@ -4,12 +4,20 @@
 // under test rewrites those two paths to scratch locations.
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const SCRIPT = resolve("docker/verify-bundle-compatibility.sh");
+const HELPER = resolve("docker/bundle-archive-name.sh");
 const INSTALLER = resolve("packages/ai/python/install_feature.py");
 const FIXTURE = "snapotter-verify-fixture";
 
@@ -29,6 +37,10 @@ interface Fixture {
   pythonDir?: string;
   /** A second lib/<dir>/site-packages, which leaves the venv ambiguous. */
   extraPythonDir?: string;
+  /** Revision suffix for every fixture archive: 1 (or omitted) leaves it off. */
+  archiveRevision?: number;
+  /** Extra archives, keyed by filename without .tar.gz. */
+  extraArchives?: Record<string, Array<[string, string, Record<string, string>, boolean]>>;
 }
 
 function writeRecordedDist(
@@ -82,10 +94,20 @@ function buildFixture(opts: Fixture) {
 
   const bundlesDir = join(dir, "bundles");
   mkdirSync(bundlesDir);
+  const revision = (opts.archiveRevision ?? 1) >= 2 ? `-r${opts.archiveRevision}` : "";
   for (const [id, dists] of Object.entries(opts.bundles ?? {})) {
     const build = join(dir, `build-${id}`);
     for (const d of dists) writeRecordedDist(join(build, "site-packages"), d);
-    execFileSync("tar", ["czf", join(bundlesDir, `${id}-amd64-gpu.tar.gz`), "-C", build, "."], {
+    execFileSync(
+      "tar",
+      ["czf", join(bundlesDir, `${id}-amd64-gpu${revision}.tar.gz`), "-C", build, "."],
+      { env: { ...process.env, COPYFILE_DISABLE: "1" } },
+    );
+  }
+  for (const [name, dists] of Object.entries(opts.extraArchives ?? {})) {
+    const build = join(dir, `build-${name}`);
+    for (const d of dists) writeRecordedDist(join(build, "site-packages"), d);
+    execFileSync("tar", ["czf", join(bundlesDir, `${name}.tar.gz`), "-C", build, "."], {
       env: { ...process.env, COPYFILE_DISABLE: "1" },
     });
   }
@@ -113,13 +135,17 @@ function buildFixture(opts: Fixture) {
   }
   writeFileSync(script, source);
   chmodSync(script, 0o755);
+  // The script sources its archive-naming helper from its own directory.
+  copyFileSync(HELPER, join(dir, "bundle-archive-name.sh"));
 
   return { dir, script };
 }
 
-function runVerify(opts: Fixture) {
+function runVerify(opts: Fixture, revision?: number) {
   const { dir, script } = buildFixture(opts);
-  const result = spawnSync("bash", [script, "amd64-gpu", join(dir, "bundles")], {
+  const args = [script, "amd64-gpu", join(dir, "bundles")];
+  if (revision !== undefined) args.push(String(revision));
+  const result = spawnSync("bash", args, {
     encoding: "utf8",
     env: { ...process.env, INSTALL_FEATURE_PY: INSTALLER },
   });
@@ -259,6 +285,59 @@ describe("verify-bundle-compatibility.sh exit codes", () => {
     const run = runVerify({ extraPythonDir: "python3.11" });
     expect(run.status).toBe(1);
     expect(run.output).toContain("Expected exactly one");
+  });
+
+  it("layers a revision-suffixed archive (#4315)", () => {
+    const run = runVerify({
+      archiveRevision: 3,
+      bundles: {
+        "background-removal": [
+          ["protobuf", "7.36.2", { "google/protobuf/__init__.py": "# 7.36.2" }, true],
+        ],
+      },
+    });
+    expect(run.status, run.output).toBe(0);
+    expect(run.output).toContain("Installed background-removal");
+    expect(run.output).not.toContain("SKIP background-removal");
+  });
+
+  it("exits 1 instead of guessing when a bundle/arch has two revisions", () => {
+    const dist: [string, string, Record<string, string>, boolean] = [
+      "protobuf",
+      "7.36.2",
+      { "google/protobuf/__init__.py": "# 7.36.2" },
+      true,
+    ];
+    const run = runVerify({
+      archiveRevision: 3,
+      bundles: { "background-removal": [dist] },
+      extraArchives: { "background-removal-amd64-gpu-r4": [dist] },
+    });
+    expect(run.status, run.output).toBe(1);
+    expect(run.output).toContain("more than one archive for background-removal (amd64-gpu)");
+  });
+
+  it("reads only the requested revision when one is given", () => {
+    const run = runVerify(
+      {
+        archiveRevision: 3,
+        bundles: {
+          "background-removal": [
+            ["protobuf", "7.36.2", { "google/protobuf/__init__.py": "# 7.36.2" }, true],
+          ],
+        },
+        extraArchives: {
+          "background-removal-amd64-gpu-r4": [
+            ["protobuf", "9.9.9", { "google/protobuf/__init__.py": "# 9.9.9" }, true],
+          ],
+        },
+        constraints: ["protobuf==7.36.2"],
+      },
+      3,
+    );
+    expect(run.status, run.output).toBe(0);
+    expect(run.output).toContain("Installed background-removal");
+    expect(run.output).toContain("protobuf: version(s) ['7.36.2']");
   });
 
   it("exits 1 when the manifest is missing (integrity failure)", () => {
