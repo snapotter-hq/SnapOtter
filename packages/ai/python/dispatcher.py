@@ -267,6 +267,21 @@ def _run_script_main(script_name, args):
     os.dup2(write_fd, 1)
     os.close(write_fd)
 
+    # ── Isolate the request stream ──
+    # Scripts run in this process and may start helpers of their own. Anything
+    # reading fd 0 would take the next request line out of the pipe, or block
+    # on it waiting for one, and the request loop below would then wait forever
+    # for input that a script already consumed (#5800). Point stdin at the null
+    # device for the run so every reader sees EOF instead. The text wrapper is
+    # swapped too: its buffer can hold request bytes the loop read ahead.
+    saved_stdin_fd = os.dup(0)
+    devnull_fd = os.open(os.devnull, os.O_RDONLY)
+    os.dup2(devnull_fd, 0)
+    os.close(devnull_fd)
+    old_sys_stdin = sys.stdin
+    isolated_stdin = open(os.devnull, "r")
+    sys.stdin = isolated_stdin
+
     # Also redirect sys.stdout to the same fd
     old_sys_stdout = sys.stdout
     sys.stdout = os.fdopen(1, "w", closefd=False)
@@ -333,6 +348,14 @@ def _run_script_main(script_name, args):
 
         # Restore sys.argv
         sys.argv = old_argv
+
+        # Restore the request stream last, once the script's output is flushed:
+        # a script that reads stdin during its final write still sees the null
+        # device, and fd 0 points back at the request pipe for the next line.
+        sys.stdin = old_sys_stdin
+        os.dup2(saved_stdin_fd, 0)
+        os.close(saved_stdin_fd)
+        isolated_stdin.close()
 
     drain_thread.join(timeout=10)
     captured = "".join(captured_chunks)
