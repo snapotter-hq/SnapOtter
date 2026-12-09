@@ -25,7 +25,13 @@ export const VERB_ALIASES: VerbAliasTable = {
  * the query word here makes the native search rank like the English one.
  */
 const LOCALIZED_VERB_ALIASES: Readonly<Record<string, VerbAliasTable>> = {
-  de: { compress: ["komprimieren", "komprimiere", "komprimiert", "kompression"] },
+  de: {
+    compress: ["komprimieren", "komprimiere", "komprimiert", "kompression"],
+    // The German name says "zusammenführen", and people type "zusammenfügen"
+    // for the same task (#5410). Both have to reach the English "merge" the
+    // tools carry.
+    merge: ["zusammenfügen", "zusammenführen", "zusammenfassen", "verbinden", "kombinieren"],
+  },
   ja: { compress: ["圧縮", "圧縮する"] },
   fr: { compress: ["compresser", "comprimer", "compression"] },
   es: { compress: ["comprimir", "comprime", "compresión", "compresion"] },

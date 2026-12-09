@@ -62,7 +62,7 @@ function saveCollapsedSections(collapsed: Set<string>) {
 const SECTION_TABS = new Set<string>(["all", ...SECTIONS.map((s) => s.id)]);
 
 export function HomePage() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { loading: authLoading, hasPermission } = useAuth();
   // Unknown while the session loads, so an admin never sees a Needs admin badge
   // flash before permissions arrive.
@@ -135,7 +135,7 @@ export function HomePage() {
     });
   }, [disabledTools, experimentalEnabled, loaded]);
 
-  const searchResults = useFuseSearch(visibleTools, search);
+  const searchResults = useFuseSearch(visibleTools, search, locale, t);
 
   useEffect(() => {
     if (!search || search.length < 2) return;
