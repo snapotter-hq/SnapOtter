@@ -1,6 +1,6 @@
 ---
 description: "使用自适应、USM 锐化或高通方法锐化图像，并可选降噪。"
-i18n_source_hash: 66dce4068899
+i18n_source_hash: f0421e15f0da
 i18n_provenance: human
 i18n_output_hash: 8096d6bf1ecd
 ---
@@ -26,7 +26,7 @@ i18n_output_hash: 8096d6bf1ecd
 | x1 | number | 否 | `2.0` | 自适应：平坦/锯齿阈值（0 到 10） |
 | y2 | number | 否 | `12` | 自适应：最大平坦锐化（0 到 50） |
 | y3 | number | 否 | `20` | 自适应：最大锯齿锐化（0 到 50） |
-| amount | number | 否 | `100` | USM 锐化：锐化强度（0 到 1000） |
+| amount | number | 否 | `100` | USM 锐化：锐化强度（0 到 100000000） |
 | radius | number | 否 | `1.0` | USM 锐化：模糊半径（像素，0.1 到 5） |
 | threshold | number | 否 | `0` | USM 锐化：触发锐化的最小亮度差（0 到 255） |
 | strength | number | 否 | `50` | 高通：滤波强度（0 到 100） |

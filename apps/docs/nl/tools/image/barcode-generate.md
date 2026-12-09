@@ -1,6 +1,6 @@
 ---
 description: "Genereer barcodes in de formaten Code 128, EAN-13, UPC-A, Code 39, ITF-14 en Data Matrix."
-i18n_source_hash: e84b1df40c7e
+i18n_source_hash: aea474dad85c
 i18n_provenance: human
 i18n_output_hash: b87b19b9d405
 ---
@@ -19,7 +19,7 @@ Accepteert een `application/json`-body (geen multipart). De barcode wordt gegene
 
 | Parameter | Type | Vereist | Standaard | Beschrijving |
 |-----------|------|----------|---------|-------------|
-| text | string | Ja | - | Tekst die in de barcode wordt gecodeerd (1-256 tekens) |
+| text | string | Ja | - | Tekst die in de barcode wordt gecodeerd. Er is geen vaste lengtelimiet; elk formaat weigert tekst die het niet kan bevatten. |
 | type | string | Nee | `"code128"` | Barcodeformaat: `code128`, `ean13`, `upca`, `code39`, `itf14`, `datamatrix` |
 | scale | integer | Nee | `3` | Schaalfactor van de afbeelding (1-8) |
 | includeText | boolean | Nee | `true` | Of de tekst onder de barcode wordt weergegeven |

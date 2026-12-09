@@ -1,6 +1,6 @@
 ---
 description: "以可预测、可控的顺序为图像添加边框、内边距、圆角和投影。"
-i18n_source_hash: 8845150736a9
+i18n_source_hash: 4ab0ed2853bd
 i18n_provenance: human
 i18n_output_hash: 55125f0d3031
 ---
@@ -17,7 +17,7 @@ i18n_output_hash: 55125f0d3031
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| borderWidth | number | 否 | 10 | 边框厚度（像素，0 到 2000） |
+| borderWidth | number | 否 | 10 | 边框厚度（像素，0 到 16383）。输出还受输出像素上限限制。 |
 | borderColor | string | 否 | `"#000000"` | 边框颜色（十六进制，例如 `#FF0000`） |
 | padding | number | 否 | 0 | 图像与边框之间的内边距（像素，0 到 200） |
 | paddingColor | string | 否 | `"#FFFFFF"` | 内边距填充颜色（十六进制） |

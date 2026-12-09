@@ -1,6 +1,6 @@
 ---
 description: "예측 가능하고 제어 가능한 순서로 이미지에 테두리, 여백, 둥근 모서리, 드롭 섀도를 추가합니다."
-i18n_source_hash: 8845150736a9
+i18n_source_hash: 4ab0ed2853bd
 i18n_provenance: human
 i18n_output_hash: 66fd89f80522
 ---
@@ -17,7 +17,7 @@ i18n_output_hash: 66fd89f80522
 
 | 매개변수 | 유형 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| borderWidth | number | 아니요 | 10 | 테두리 두께 픽셀 (0 ~ 2000) |
+| borderWidth | number | 아니요 | 10 | 테두리 두께 픽셀 (0 ~ 16383). 출력은 출력 픽셀 한도를 통해서도 제한됩니다. |
 | borderColor | string | 아니요 | `"#000000"` | 16진수 형식의 테두리 색상 (예: `#FF0000`) |
 | padding | number | 아니요 | 0 | 이미지와 테두리 사이의 안쪽 여백 픽셀 (0 ~ 200) |
 | paddingColor | string | 아니요 | `"#FFFFFF"` | 16진수 형식의 여백 채우기 색상 |

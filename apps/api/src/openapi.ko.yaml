@@ -1201,7 +1201,7 @@ paths:
                   type: string
                   description: |
                     옵션이 담긴 JSON 문자열:
-                    - `borderWidth` (숫자 0-2000, 기본값 10) - 테두리 두께(픽셀)
+                    - `borderWidth` (숫자 0-16383, 기본값 10) - 테두리 두께(픽셀)
                     - `borderColor` (16진수 문자열, 기본값 "#000000") - 테두리 색상
                     - `padding` (숫자 0-200, 기본값 0) - 안쪽 여백(픽셀)
                     - `paddingColor` (16진수 문자열, 기본값 "#FFFFFF") - 여백 채우기 색상
@@ -1362,7 +1362,7 @@ paths:
                     - `saturation` (숫자 -100~100, 기본값 0) - 색 채도
                     - `temperature` (숫자 -100~100, 기본값 0) - 색온도(차가움에서 따뜻함으로)
                     - `tint` (숫자 -100~100, 기본값 0) - 색조 이동(초록에서 자홍으로)
-                    - `hue` (숫자 -180~180, 기본값 0) - 색상환 회전(도)
+                    - `hue` (정수, 기본값 0) - 색상환 회전(도). 모든 정수를 허용하고 -180~180 범위로 감쌉니다.
                     - `sharpness` (숫자 0~100, 기본값 0) - 선명도 향상
                     - `red` (숫자 0-200, 기본값 100) - 빨강 채널 배율
                     - `green` (숫자 0-200, 기본값 100) - 초록 채널 배율
@@ -1432,7 +1432,7 @@ paths:
                     - `x1` (숫자 0-10, 기본값 2.0) - 평탄/거친 영역 임계값(adaptive)
                     - `y2` (숫자 0-50, 기본값 12) - 최대 밝기 증가량(adaptive)
                     - `y3` (숫자 0-50, 기본값 20) - 최대 어둡기 증가량(adaptive)
-                    - `amount` (숫자 0-1000, 기본값 100) - 선명화 강도(unsharp-mask)
+                    - `amount` (숫자 0-100000000, 기본값 100) - 선명화 강도(unsharp-mask)
                     - `radius` (숫자 0.1-5, 기본값 1.0) - 흐림 반경(unsharp-mask)
                     - `threshold` (숫자 0-255, 기본값 0) - 휘도 임계값(unsharp-mask)
                     - `strength` (숫자 0-100, 기본값 50) - 혼합 강도(high-pass)
@@ -2794,7 +2794,7 @@ paths:
                   description: |
                     옵션이 담긴 JSON 문자열:
                     - `text` (문자열 1-500, 필수) - 워터마크 텍스트
-                    - `fontSize` (숫자 8-1000, 기본값 48) - 글꼴 크기(픽셀)
+                    - `fontSize` (숫자 8-16383, 기본값 48) - 글꼴 크기(픽셀)
                     - `color` (16진수 문자열, 기본값 "#000000") - 텍스트 색상
                     - `opacity` (숫자 0-100, 기본값 50) - 불투명도(%)
                     - `position` (문자열, 기본값 "center") - 다음 중 하나: center, top-left, top-right, bottom-left, bottom-right, tiled
@@ -2856,7 +2856,7 @@ paths:
                   type: string
                   description: |
                     옵션이 담긴 JSON 문자열:
-                    - `text` (문자열 1-500, 필수) - 오버레이 텍스트
+                    - `text` (문자열, 필수) - 오버레이 텍스트. 고정된 길이 제한은 없습니다. 설정 페이로드 크기가 한도입니다.
                     - `fontSize` (숫자 8-200, 기본값 48) - 글꼴 크기(픽셀)
                     - `color` (16진수 문자열, 기본값 "#FFFFFF") - 텍스트 색상
                     - `position` (문자열, 기본값 "bottom") - 다음 중 하나: top, center, bottom, custom
@@ -5999,8 +5999,8 @@ paths:
               properties:
                 text:
                   type: string
-                  maxLength: 2000
-                  description: QR 코드에 담을 텍스트
+                  maxLength: 7089
+                  description: QR 코드에 담을 텍스트. 최대 7089자이며, 실제 용량은 오류 정정 수준과 인코딩에 따라 달라집니다.
                 size:
                   type: integer
                   minimum: 100
@@ -17724,8 +17724,7 @@ paths:
                 text:
                   type: string
                   minLength: 1
-                  maxLength: 256
-                  description: 바코드에 담을 텍스트
+                  description: 바코드에 담을 텍스트. 고정된 길이 제한은 없습니다. 각 형식은 담을 수 없는 텍스트를 거부합니다.
                 type:
                   type: string
                   enum:
@@ -17910,7 +17909,7 @@ paths:
                     - `borderWidth` (정수 0-200, 기본값 0) - 테두리 너비(픽셀)
                     - `borderColor` (문자열, 기본값 "#ffffff") - 테두리 16진수 색상
                     - `background` (문자열, 기본값 "transparent") - 모서리용 "transparent" 또는 16진수 색상
-                    - `outputSize` (정수 16-4096, 선택) - 최종 정사각형 크기(픽셀)
+                    - `outputSize` (정수 16-16383, 선택) - 최종 정사각형 크기(픽셀)
             example:
               file: photo.png
               settings: '{}'
@@ -18525,7 +18524,7 @@ paths:
                   type: string
                   description: |
                     옵션이 담긴 JSON 문자열:
-                    - `width` (정수 4-64, 기본값 16) - 목표 너비(픽셀)
+                    - `width` (정수 4-16383, 기본값 16) - 목표 너비(픽셀)
                     - `blur` (숫자 0-20, 기본값 2) - 흐림 반경(blur 전략용)
                     - `strategy` (문자열, 기본값 "blur") - 다음 중 하나: blur, pixelate, solid
                     - `format` (문자열, 기본값 "webp") - 다음 중 하나: webp, png, jpeg
@@ -33594,9 +33593,9 @@ x-i18n:
       provenance: machine
       outputHash: fd3e9709774e
     ptr:/paths/~1api~1v1~1tools~1image~1border/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: e1234b3eef6a
+      sourceHash: b9bb5842d59d
       provenance: machine
-      outputHash: 9f48dc65376e
+      outputHash: c6d8f4a9c48d
     ptr:/paths/~1api~1v1~1tools~1image~1border/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -33638,9 +33637,9 @@ x-i18n:
       provenance: machine
       outputHash: fd3e9709774e
     ptr:/paths/~1api~1v1~1tools~1image~1adjust-colors/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 8f44d08288d0
+      sourceHash: e7e10a40e7c7
       provenance: machine
-      outputHash: bb3f399b2f4a
+      outputHash: 16bdb93d9abe
     ptr:/paths/~1api~1v1~1tools~1image~1adjust-colors/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -33658,9 +33657,9 @@ x-i18n:
       provenance: machine
       outputHash: fd3e9709774e
     ptr:/paths/~1api~1v1~1tools~1image~1sharpening/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 25afda04d5b2
+      sourceHash: 88f18bdd8c71
       provenance: machine
-      outputHash: 26fa3b284897
+      outputHash: 56e7b33b1e56
     ptr:/paths/~1api~1v1~1tools~1image~1sharpening/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -34150,9 +34149,9 @@ x-i18n:
       provenance: machine
       outputHash: fd3e9709774e
     ptr:/paths/~1api~1v1~1tools~1image~1watermark-text/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 28959b724e2e
+      sourceHash: 86728d8f2ac7
       provenance: machine
-      outputHash: 4273bcf2fc76
+      outputHash: 864daef58516
     ptr:/paths/~1api~1v1~1tools~1image~1watermark-text/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -34170,9 +34169,9 @@ x-i18n:
       provenance: machine
       outputHash: fd3e9709774e
     ptr:/paths/~1api~1v1~1tools~1image~1text-overlay/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 65bb5c60d917
+      sourceHash: eba364583937
       provenance: machine
-      outputHash: 579b54d8b080
+      outputHash: 9fc97079f11d
     ptr:/paths/~1api~1v1~1tools~1image~1text-overlay/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -35198,9 +35197,9 @@ x-i18n:
       provenance: machine
       outputHash: 5b493f828da9
     ptr:/paths/~1api~1v1~1tools~1image~1qr-generate/post/requestBody/content/application~1json/schema/properties/text/description:
-      sourceHash: 3eebbcefc8ea
+      sourceHash: 88ef25cd3536
       provenance: machine
-      outputHash: 8df4dfab5b6f
+      outputHash: a67e2c8ffe5d
     ptr:/paths/~1api~1v1~1tools~1image~1qr-generate/post/requestBody/content/application~1json/schema/properties/size/description:
       sourceHash: c81c289e5931
       provenance: machine
@@ -39138,9 +39137,9 @@ x-i18n:
       provenance: machine
       outputHash: 5b493f828da9
     ptr:/paths/~1api~1v1~1tools~1image~1barcode-generate/post/requestBody/content/application~1json/schema/properties/text/description:
-      sourceHash: 03a090cf1809
+      sourceHash: 318d6495e464
       provenance: machine
-      outputHash: 67cf115e91f5
+      outputHash: ca628d3d4450
     ptr:/paths/~1api~1v1~1tools~1image~1barcode-generate/post/requestBody/content/application~1json/schema/properties/type/description:
       sourceHash: 3e764c92de8f
       provenance: machine
@@ -39210,9 +39209,9 @@ x-i18n:
       provenance: machine
       outputHash: fd3e9709774e
     ptr:/paths/~1api~1v1~1tools~1image~1circle-crop/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b588149028d1
+      sourceHash: 92528ceb5ea1
       provenance: machine
-      outputHash: 2e1dba0ad7fc
+      outputHash: 75a6c666fbaa
     ptr:/paths/~1api~1v1~1tools~1image~1circle-crop/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -39386,9 +39385,9 @@ x-i18n:
       provenance: machine
       outputHash: fd3e9709774e
     ptr:/paths/~1api~1v1~1tools~1image~1lqip-placeholder/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 648dfbee4588
+      sourceHash: e3a6cab18f5b
       provenance: machine
-      outputHash: f7ff2ecb98df
+      outputHash: c151cf339caa
     ptr:/paths/~1api~1v1~1tools~1image~1lqip-placeholder/post/responses/200/description:
       sourceHash: 2c0132ad56f8
       provenance: machine

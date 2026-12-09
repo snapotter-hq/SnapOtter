@@ -1,6 +1,6 @@
 ---
 description: "Gölge düşürme ve arka plan kutularıyla stilize metin katmanları ekleyin."
-i18n_source_hash: c8f0cda8c53a
+i18n_source_hash: b4ee89d77bca
 i18n_provenance: human
 i18n_output_hash: 6a9495948a24
 i18n_hash_version: 2
@@ -20,7 +20,7 @@ Bir görüntü dosyası ve bir JSON `settings` alanı içeren multipart form ver
 
 | Parametre | Tür | Zorunlu | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
-| text | string | Evet | - | Katman metni (1 ile 500 karakter arası) |
+| text | string | Evet | - | Katman metni. Sabit bir uzunluk sınırı yoktur; ayarlar yükünün boyutu sınırdır. |
 | fontSize | number | Hayır | `48` | Piksel cinsinden yazı tipi boyutu (8 ile 200 arası) |
 | color | string | Hayır | `"#FFFFFF"` | Hex biçiminde metin rengi (`#RRGGBB`) |
 | position | string | Hayır | `"bottom"` | Yerleşim: `top`, `center`, `bottom` veya metni `x` ve `y` konumuna yerleştirmek için `custom` |

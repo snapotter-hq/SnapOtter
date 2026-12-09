@@ -1,6 +1,6 @@
 ---
 description: "Bir görseli, köşeleri saydam olacak şekilde ortalanmış bir daireye kırpın."
-i18n_source_hash: 06c50ccd96b2
+i18n_source_hash: c84f6759837b
 i18n_provenance: human
 i18n_output_hash: c9ea430aab8c
 ---
@@ -25,7 +25,7 @@ Bir görsel dosyası ve bir JSON `settings` alanı içeren multipart form verisi
 | borderWidth | tam sayı | Hayır | `0` | Piksel cinsinden kenarlık genişliği (0-200) |
 | borderColor | dize | Hayır | `"#ffffff"` | Onaltılık kenarlık rengi |
 | background | dize | Hayır | `"transparent"` | Köşe doldurma: `"transparent"` veya bir onaltılık renk |
-| outputSize | tam sayı | Hayır | - | Piksel cinsinden nihai kare boyutu (16-4096) |
+| outputSize | tam sayı | Hayır | - | Piksel cinsinden nihai kare boyutu (16-16383). Çıktı ayrıca çıktı piksel sınırıyla da sınırlıdır. |
 
 ## Örnek İstek {#example-request}
 

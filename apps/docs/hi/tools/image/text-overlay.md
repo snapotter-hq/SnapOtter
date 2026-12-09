@@ -1,6 +1,6 @@
 ---
 description: "ड्रॉप शैडो और बैकग्राउंड बॉक्स के साथ स्टाइल किए गए टेक्स्ट ओवरले जोड़ें।"
-i18n_source_hash: c8f0cda8c53a
+i18n_source_hash: b4ee89d77bca
 i18n_provenance: human
 i18n_output_hash: 9d0d90920336
 i18n_hash_version: 2
@@ -20,7 +20,7 @@ i18n_hash_version: 2
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | ओवरले करने के लिए टेक्स्ट (1 से 500 वर्ण) |
+| text | string | Yes | - | ओवरले करने के लिए टेक्स्ट। लंबाई की कोई निश्चित सीमा नहीं है; सेटिंग्स पेलोड का आकार सीमा है। |
 | fontSize | number | No | `48` | पिक्सेल में फ़ॉन्ट आकार (8 से 200) |
 | color | string | No | `"#FFFFFF"` | हेक्स फ़ॉर्मेट में टेक्स्ट रंग (`#RRGGBB`) |
 | position | string | No | `"bottom"` | स्थान: `top`, `center`, `bottom`, या टेक्स्ट को `x` और `y` पर रखने के लिए `custom` |

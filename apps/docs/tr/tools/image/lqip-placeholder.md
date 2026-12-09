@@ -1,6 +1,6 @@
 ---
 description: "Base64 veri URI'siyle birlikte küçük bir düşük kaliteli görsel yer tutucu üretin."
-i18n_source_hash: f8a27c8021f5
+i18n_source_hash: dc388faa5c9f
 i18n_provenance: human
 i18n_output_hash: 6be095dcbe73
 ---
@@ -19,7 +19,7 @@ Bir görsel dosyası ve bir JSON `settings` alanı içeren multipart form verisi
 
 | Parametre | Tür | Zorunlu | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
-| width | integer | Hayır | `16` | Piksel cinsinden hedef genişlik (4-64) |
+| width | integer | Hayır | `16` | Piksel cinsinden hedef genişlik (4-16383). Çıktı ayrıca çıktı piksel sınırıyla da sınırlıdır. |
 | blur | number | Hayır | `2` | Bulanıklık stratejisi için bulanıklık yarıçapı (0-20) |
 | strategy | string | Hayır | `"blur"` | Yer tutucu stratejisi: `blur`, `pixelate` veya `solid` |
 | format | string | Hayır | `"webp"` | Çıktı biçimi: `webp`, `png` veya `jpeg` |

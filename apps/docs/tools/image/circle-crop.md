@@ -22,7 +22,7 @@ Accepts multipart form data with an image file and a JSON `settings` field.
 | borderWidth | integer | No | `0` | Border width in pixels (0-200) |
 | borderColor | string | No | `"#ffffff"` | Border hex color |
 | background | string | No | `"transparent"` | Corner fill: `"transparent"` or a hex color |
-| outputSize | integer | No | - | Final square dimension in pixels (16-4096) |
+| outputSize | integer | No | - | Final square dimension in pixels (16-16383). The output is also limited by the output pixel limit |
 
 ## Example Request {#example-request}
 

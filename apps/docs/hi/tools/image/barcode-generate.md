@@ -1,6 +1,6 @@
 ---
 description: "Code 128, EAN-13, UPC-A, Code 39, ITF-14, और Data Matrix प्रारूपों में बारकोड उत्पन्न करें।"
-i18n_source_hash: e84b1df40c7e
+i18n_source_hash: aea474dad85c
 i18n_provenance: human
 i18n_output_hash: 662d4fa71be5
 ---
@@ -19,7 +19,7 @@ i18n_output_hash: 662d4fa71be5
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | बारकोड में एनकोड करने के लिए टेक्स्ट (1-256 वर्ण) |
+| text | string | Yes | - | बारकोड में एनकोड करने के लिए टेक्स्ट। लंबाई की कोई निश्चित सीमा नहीं है; प्रत्येक प्रारूप उस टेक्स्ट को अस्वीकार करता है जिसे वह नहीं रख सकता। |
 | type | string | No | `"code128"` | बारकोड प्रारूप: `code128`, `ean13`, `upca`, `code39`, `itf14`, `datamatrix` |
 | scale | integer | No | `3` | छवि स्केल कारक (1-8) |
 | includeText | boolean | No | `true` | बारकोड के नीचे टेक्स्ट रेंडर करना है या नहीं |

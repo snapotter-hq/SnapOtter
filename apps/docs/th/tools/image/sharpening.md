@@ -1,6 +1,6 @@
 ---
 description: "เพิ่มความคมชัดของภาพด้วยวิธี adaptive, unsharp mask หรือ high-pass พร้อมตัวเลือกการลดสัญญาณรบกวน"
-i18n_source_hash: 66dce4068899
+i18n_source_hash: f0421e15f0da
 i18n_provenance: human
 i18n_output_hash: ef763699aca0
 ---
@@ -26,7 +26,7 @@ i18n_output_hash: ef763699aca0
 | x1 | number | No | `2.0` | Adaptive: เกณฑ์แบ่งพื้นที่เรียบ/ขรุขระ (0 ถึง 10) |
 | y2 | number | No | `12` | Adaptive: การเพิ่มความคมชัดสูงสุดในพื้นที่เรียบ (0 ถึง 50) |
 | y3 | number | No | `20` | Adaptive: การเพิ่มความคมชัดสูงสุดในพื้นที่ขรุขระ (0 ถึง 50) |
-| amount | number | No | `100` | Unsharp mask: ปริมาณการเพิ่มความคมชัด (0 ถึง 1000) |
+| amount | number | No | `100` | Unsharp mask: ปริมาณการเพิ่มความคมชัด (0 ถึง 100000000) |
 | radius | number | No | `1.0` | Unsharp mask: รัศมีการเบลอเป็นพิกเซล (0.1 ถึง 5) |
 | threshold | number | No | `0` | Unsharp mask: ความต่างของความสว่างขั้นต่ำที่จะเพิ่มความคมชัด (0 ถึง 255) |
 | strength | number | No | `50` | High-pass: ความแรงของฟิลเตอร์ (0 ถึง 100) |

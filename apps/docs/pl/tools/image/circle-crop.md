@@ -1,6 +1,6 @@
 ---
 description: "Przytnij obraz do wyśrodkowanego koła z przezroczystymi narożnikami."
-i18n_source_hash: 06c50ccd96b2
+i18n_source_hash: c84f6759837b
 i18n_provenance: human
 i18n_output_hash: 9033f4215f42
 ---
@@ -25,7 +25,7 @@ Przyjmuje dane formularza multipart z plikiem obrazu oraz polem JSON `settings`.
 | borderWidth | integer | Nie | `0` | Szerokość obramowania w pikselach (0-200) |
 | borderColor | string | Nie | `"#ffffff"` | Kolor obramowania w formacie hex |
 | background | string | Nie | `"transparent"` | Wypełnienie narożników: `"transparent"` lub kolor w formacie hex |
-| outputSize | integer | Nie | - | Ostateczny wymiar kwadratu w pikselach (16-4096) |
+| outputSize | integer | Nie | - | Ostateczny wymiar kwadratu w pikselach (16-16383). Wynik jest również ograniczony limitem pikseli wyjściowych. |
 
 ## Przykładowe żądanie {#example-request}
 

@@ -1201,7 +1201,7 @@ paths:
                   type: string
                   description: |
                     Chuỗi JSON với các tùy chọn:
-                    - `borderWidth` (số 0-2000, mặc định 10) - Độ dày viền tính bằng pixel
+                    - `borderWidth` (số 0-16383, mặc định 10) - Độ dày viền tính bằng pixel
                     - `borderColor` (chuỗi hex, mặc định "#000000") - Màu viền
                     - `padding` (số 0-200, mặc định 0) - Khoảng đệm bên trong tính bằng pixel
                     - `paddingColor` (chuỗi hex, mặc định "#FFFFFF") - Màu nền vùng đệm
@@ -1362,7 +1362,7 @@ paths:
                     - `saturation` (số -100 đến 100, mặc định 0) - Độ bão hòa màu
                     - `temperature` (số -100 đến 100, mặc định 0) - Nhiệt độ màu (từ lạnh đến ấm)
                     - `tint` (số -100 đến 100, mặc định 0) - Dịch tông màu (từ xanh lá sang đỏ tía)
-                    - `hue` (số -180 đến 180, mặc định 0) - Xoay sắc độ tính bằng độ
+                    - `hue` (số nguyên, mặc định 0) - Xoay sắc độ tính bằng độ. Mọi số nguyên đều được chấp nhận và quấn vào khoảng -180 đến 180.
                     - `sharpness` (số 0 đến 100, mặc định 0) - Tăng độ sắc nét
                     - `red` (số 0-200, mặc định 100) - Hệ số kênh đỏ
                     - `green` (số 0-200, mặc định 100) - Hệ số kênh xanh lá
@@ -1432,7 +1432,7 @@ paths:
                     - `x1` (số 0-10, mặc định 2.0) - Ngưỡng phân biệt vùng phẳng và vùng răng cưa (adaptive)
                     - `y2` (số 0-50, mặc định 12) - Mức làm sáng tối đa (adaptive)
                     - `y3` (số 0-50, mặc định 20) - Mức làm tối tối đa (adaptive)
-                    - `amount` (số 0-1000, mặc định 100) - Cường độ làm sắc (unsharp-mask)
+                    - `amount` (số 0-100000000, mặc định 100) - Cường độ làm sắc (unsharp-mask)
                     - `radius` (số 0.1-5, mặc định 1.0) - Bán kính làm mờ (unsharp-mask)
                     - `threshold` (số 0-255, mặc định 0) - Ngưỡng độ sáng (unsharp-mask)
                     - `strength` (số 0-100, mặc định 50) - Cường độ trộn (high-pass)
@@ -2795,7 +2795,7 @@ paths:
                   description: |
                     Chuỗi JSON với các tùy chọn:
                     - `text` (chuỗi 1-500, bắt buộc) - Văn bản hình mờ
-                    - `fontSize` (số 8-1000, mặc định 48) - Cỡ chữ tính bằng pixel
+                    - `fontSize` (số 8-16383, mặc định 48) - Cỡ chữ tính bằng pixel
                     - `color` (chuỗi hex, mặc định "#000000") - Màu chữ
                     - `opacity` (số 0-100, mặc định 50) - Độ mờ tính theo phần trăm
                     - `position` (chuỗi, mặc định "center") - Một trong: center, top-left, top-right, bottom-left, bottom-right, tiled
@@ -2857,7 +2857,7 @@ paths:
                   type: string
                   description: |
                     Chuỗi JSON với các tùy chọn:
-                    - `text` (chuỗi 1-500, bắt buộc) - Văn bản đè lên ảnh
+                    - `text` (chuỗi, bắt buộc) - Văn bản đè lên ảnh. Không có giới hạn độ dài cố định; kích thước payload cài đặt là giới hạn.
                     - `fontSize` (số 8-200, mặc định 48) - Cỡ chữ tính bằng pixel
                     - `color` (chuỗi hex, mặc định "#FFFFFF") - Màu chữ
                     - `position` (chuỗi, mặc định "bottom") - Một trong: top, center, bottom, custom
@@ -5999,8 +5999,8 @@ paths:
               properties:
                 text:
                   type: string
-                  maxLength: 2000
-                  description: Văn bản cần mã hóa trong mã QR
+                  maxLength: 7089
+                  description: Văn bản cần mã hóa trong mã QR. Tối đa là 7089 ký tự; dung lượng thực tế phụ thuộc vào mức sửa lỗi và cách mã hóa.
                 size:
                   type: integer
                   minimum: 100
@@ -17729,8 +17729,7 @@ paths:
                 text:
                   type: string
                   minLength: 1
-                  maxLength: 256
-                  description: Văn bản cần mã hóa trong mã vạch
+                  description: Văn bản cần mã hóa trong mã vạch. Không có giới hạn độ dài cố định; mỗi định dạng từ chối văn bản mà nó không chứa được.
                 type:
                   type: string
                   enum:
@@ -17915,7 +17914,7 @@ paths:
                     - `borderWidth` (số nguyên 0-200, mặc định 0) - Độ rộng viền tính bằng pixel
                     - `borderColor` (chuỗi, mặc định "#ffffff") - Màu hex của viền
                     - `background` (chuỗi, mặc định "transparent") - "transparent" hoặc màu hex cho các góc
-                    - `outputSize` (số nguyên 16-4096, tùy chọn) - Kích thước cạnh vuông đầu ra tính bằng pixel
+                    - `outputSize` (số nguyên 16-16383, tùy chọn) - Kích thước cạnh vuông đầu ra tính bằng pixel
             example:
               file: photo.png
               settings: '{}'
@@ -18530,7 +18529,7 @@ paths:
                   type: string
                   description: |
                     Chuỗi JSON với các tùy chọn:
-                    - `width` (số nguyên 4-64, mặc định 16) - Chiều rộng đích tính bằng pixel
+                    - `width` (số nguyên 4-16383, mặc định 16) - Chiều rộng đích tính bằng pixel
                     - `blur` (số 0-20, mặc định 2) - Bán kính làm mờ (cho chiến lược blur)
                     - `strategy` (chuỗi, mặc định "blur") - Một trong: blur, pixelate, solid
                     - `format` (chuỗi, mặc định "webp") - Một trong: webp, png, jpeg
@@ -33598,9 +33597,9 @@ x-i18n:
       provenance: machine
       outputHash: 739e46e1c697
     ptr:/paths/~1api~1v1~1tools~1image~1border/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: e1234b3eef6a
+      sourceHash: b9bb5842d59d
       provenance: machine
-      outputHash: c4c982f5d2d4
+      outputHash: 0cccabbb4d2f
     ptr:/paths/~1api~1v1~1tools~1image~1border/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -33642,9 +33641,9 @@ x-i18n:
       provenance: machine
       outputHash: 739e46e1c697
     ptr:/paths/~1api~1v1~1tools~1image~1adjust-colors/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 8f44d08288d0
+      sourceHash: e7e10a40e7c7
       provenance: machine
-      outputHash: ecb563564e84
+      outputHash: 32202def02d7
     ptr:/paths/~1api~1v1~1tools~1image~1adjust-colors/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -33662,9 +33661,9 @@ x-i18n:
       provenance: machine
       outputHash: 739e46e1c697
     ptr:/paths/~1api~1v1~1tools~1image~1sharpening/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 25afda04d5b2
+      sourceHash: 88f18bdd8c71
       provenance: machine
-      outputHash: dbbcc083c2e0
+      outputHash: 97cfa4554e33
     ptr:/paths/~1api~1v1~1tools~1image~1sharpening/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -34154,9 +34153,9 @@ x-i18n:
       provenance: machine
       outputHash: 739e46e1c697
     ptr:/paths/~1api~1v1~1tools~1image~1watermark-text/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 28959b724e2e
+      sourceHash: 86728d8f2ac7
       provenance: machine
-      outputHash: 51fc5d2e4d53
+      outputHash: b12b6d20813d
     ptr:/paths/~1api~1v1~1tools~1image~1watermark-text/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -34174,9 +34173,9 @@ x-i18n:
       provenance: machine
       outputHash: 739e46e1c697
     ptr:/paths/~1api~1v1~1tools~1image~1text-overlay/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 65bb5c60d917
+      sourceHash: eba364583937
       provenance: machine
-      outputHash: cf2241a3eba4
+      outputHash: 4abc559eb90a
     ptr:/paths/~1api~1v1~1tools~1image~1text-overlay/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -35202,9 +35201,9 @@ x-i18n:
       provenance: machine
       outputHash: b37c5ac0ab61
     ptr:/paths/~1api~1v1~1tools~1image~1qr-generate/post/requestBody/content/application~1json/schema/properties/text/description:
-      sourceHash: 3eebbcefc8ea
+      sourceHash: 88ef25cd3536
       provenance: machine
-      outputHash: af7743bcbd63
+      outputHash: 9be371f4a7d0
     ptr:/paths/~1api~1v1~1tools~1image~1qr-generate/post/requestBody/content/application~1json/schema/properties/size/description:
       sourceHash: c81c289e5931
       provenance: machine
@@ -39142,9 +39141,9 @@ x-i18n:
       provenance: machine
       outputHash: b37c5ac0ab61
     ptr:/paths/~1api~1v1~1tools~1image~1barcode-generate/post/requestBody/content/application~1json/schema/properties/text/description:
-      sourceHash: 03a090cf1809
+      sourceHash: 318d6495e464
       provenance: machine
-      outputHash: 0f47f4166c18
+      outputHash: 4270a9bb01d8
     ptr:/paths/~1api~1v1~1tools~1image~1barcode-generate/post/requestBody/content/application~1json/schema/properties/type/description:
       sourceHash: 3e764c92de8f
       provenance: machine
@@ -39214,9 +39213,9 @@ x-i18n:
       provenance: machine
       outputHash: 739e46e1c697
     ptr:/paths/~1api~1v1~1tools~1image~1circle-crop/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b588149028d1
+      sourceHash: 92528ceb5ea1
       provenance: machine
-      outputHash: 51a51d20fce2
+      outputHash: 052ed08acd6e
     ptr:/paths/~1api~1v1~1tools~1image~1circle-crop/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -39390,9 +39389,9 @@ x-i18n:
       provenance: machine
       outputHash: 739e46e1c697
     ptr:/paths/~1api~1v1~1tools~1image~1lqip-placeholder/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 648dfbee4588
+      sourceHash: e3a6cab18f5b
       provenance: machine
-      outputHash: 5d6c80afd1d0
+      outputHash: d83560ac9475
     ptr:/paths/~1api~1v1~1tools~1image~1lqip-placeholder/post/responses/200/description:
       sourceHash: 2c0132ad56f8
       provenance: machine

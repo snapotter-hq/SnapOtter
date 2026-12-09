@@ -1,6 +1,6 @@
 ---
 description: "Recorta una imagen a un círculo centrado con esquinas transparentes."
-i18n_source_hash: 06c50ccd96b2
+i18n_source_hash: c84f6759837b
 i18n_provenance: human
 i18n_output_hash: 2278500ec38e
 ---
@@ -25,7 +25,7 @@ Acepta datos de formulario multipart con un archivo de imagen y un campo JSON `s
 | borderWidth | integer | No | `0` | Ancho del borde en píxeles (0-200) |
 | borderColor | string | No | `"#ffffff"` | Color hexadecimal del borde |
 | background | string | No | `"transparent"` | Relleno de las esquinas: `"transparent"` o un color hexadecimal |
-| outputSize | integer | No | - | Dimensión cuadrada final en píxeles (16-4096) |
+| outputSize | integer | No | - | Dimensión cuadrada final en píxeles (16-16383). La salida también está limitada por el límite de píxeles de salida. |
 
 ## Example Request {#example-request}
 

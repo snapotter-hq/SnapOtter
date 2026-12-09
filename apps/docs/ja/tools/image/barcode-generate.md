@@ -1,6 +1,6 @@
 ---
 description: "Code 128、EAN-13、UPC-A、Code 39、ITF-14、Data Matrix 形式のバーコードを生成します。"
-i18n_source_hash: e84b1df40c7e
+i18n_source_hash: aea474dad85c
 i18n_provenance: human
 i18n_output_hash: 8c99b0662912
 ---
@@ -19,7 +19,7 @@ i18n_output_hash: 8c99b0662912
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | バーコードにエンコードするテキスト (1 ～ 256 文字) |
+| text | string | Yes | - | バーコードにエンコードするテキスト。固定の長さ上限はありません。各形式は収容できないテキストを拒否します。 |
 | type | string | No | `"code128"` | バーコード形式: `code128`、`ean13`、`upca`、`code39`、`itf14`、`datamatrix` |
 | scale | integer | No | `3` | 画像のスケール係数 (1 ～ 8) |
 | includeText | boolean | No | `true` | バーコードの下にテキストをレンダリングするかどうか |

@@ -22,7 +22,7 @@ Accepts multipart form data with an image file and a JSON `settings` field.
 | saturation | number | No | `0` | Color saturation (-100 to 100) |
 | temperature | number | No | `0` | White balance: cool/blue to warm/orange (-100 to 100) |
 | tint | number | No | `0` | Tint shift: green to magenta (-100 to 100) |
-| hue | number | No | `0` | Hue rotation in degrees (-180 to 180) |
+| hue | number | No | `0` | Hue rotation in degrees. Any integer is accepted and wrapped into -180 to 180 |
 | sharpness | number | No | `0` | Sharpening strength (0 to 100) |
 | red | number | No | `100` | Red channel level (0 to 200, 100 = unchanged) |
 | green | number | No | `100` | Green channel level (0 to 200, 100 = unchanged) |

@@ -1201,7 +1201,7 @@ paths:
                   type: string
                   description: |
                     選項的 JSON 字串：
-                    - `borderWidth`（number 0-2000，預設 10）- 邊框粗細（像素）
+                    - `borderWidth`（number 0-16383，預設 10）- 邊框粗細（像素）
                     - `borderColor`（十六進位字串，預設 "#000000"）- 邊框顏色
                     - `padding`（number 0-200，預設 0）- 內距（像素）
                     - `paddingColor`（十六進位字串，預設 "#FFFFFF"）- 內距填滿顏色
@@ -1358,7 +1358,7 @@ paths:
                     - `saturation`（number -100 至 100，預設 0）- 色彩飽和度
                     - `temperature`（number -100 至 100，預設 0）- 色溫（冷到暖）
                     - `tint`（number -100 至 100，預設 0）- 色調偏移（綠到洋紅）
-                    - `hue`（number -180 至 180，預設 0）- 色相旋轉（度）
+                    - `hue`（整數，預設 0）- 色相旋轉（度）。接受任意整數，並折算到 -180 至 180 的範圍內。
                     - `sharpness`（number 0 至 100，預設 0）- 銳化強化
                     - `red`（number 0-200，預設 100）- 紅色通道倍率
                     - `green`（number 0-200，預設 100）- 綠色通道倍率
@@ -1428,7 +1428,7 @@ paths:
                     - `x1`（number 0-10，預設 2.0）- 平坦／鋸齒區域閾值（adaptive）
                     - `y2`（number 0-50，預設 12）- 最大提亮量（adaptive）
                     - `y3`（number 0-50，預設 20）- 最大壓暗量（adaptive）
-                    - `amount`（number 0-1000，預設 100）- 銳化強度（unsharp-mask）
+                    - `amount`（number 0-100000000，預設 100）- 銳化強度（unsharp-mask）
                     - `radius`（number 0.1-5，預設 1.0）- 模糊半徑（unsharp-mask）
                     - `threshold`（number 0-255，預設 0）- 亮度閾值（unsharp-mask）
                     - `strength`（number 0-100，預設 50）- 混合強度（high-pass）
@@ -2771,7 +2771,7 @@ paths:
                   description: |
                     選項的 JSON 字串：
                     - `text`（string 1-500，必填）- 浮水印文字
-                    - `fontSize`（number 8-1000，預設 48）- 字型大小（像素）
+                    - `fontSize`（number 8-16383，預設 48）- 字型大小（像素）
                     - `color`（十六進位字串，預設 "#000000"）- 文字顏色
                     - `opacity`（number 0-100，預設 50）- 不透明度百分比
                     - `position`（string，預設 "center"）- 可為：center、top-left、top-right、bottom-left、bottom-right、tiled
@@ -2833,7 +2833,7 @@ paths:
                   type: string
                   description: |
                     選項的 JSON 字串：
-                    - `text`（string 1-500，必填）- 疊加文字
+                    - `text`（字串，必填）- 疊加文字。沒有固定長度上限；設定承載的大小是上限。
                     - `fontSize`（number 8-200，預設 48）- 字型大小（像素）
                     - `color`（十六進位字串，預設 "#FFFFFF"）- 文字顏色
                     - `position`（string，預設 "bottom"）- 可為：top、center、bottom、custom
@@ -5968,8 +5968,8 @@ paths:
               properties:
                 text:
                   type: string
-                  maxLength: 2000
-                  description: 要編碼至 QR code 的文字
+                  maxLength: 7089
+                  description: 要編碼至 QR code 的文字。最多 7089 個字元；實際容量取決於錯誤更正等級與編碼。
                 size:
                   type: integer
                   minimum: 100
@@ -17655,8 +17655,7 @@ paths:
                 text:
                   type: string
                   minLength: 1
-                  maxLength: 256
-                  description: 要編碼至條碼的文字
+                  description: 要編碼至條碼的文字。沒有固定長度上限；每種格式都會拒絕其無法容納的文字。
                 type:
                   type: string
                   enum:
@@ -17841,7 +17840,7 @@ paths:
                     - `borderWidth`（integer 0-200，預設 0）- 邊框寬度（像素）
                     - `borderColor`（string，預設 "#ffffff"）- 邊框十六進位顏色
                     - `background`（string，預設 "transparent"）- "transparent" 或四角的十六進位顏色
-                    - `outputSize`（integer 16-4096，選填）- 最終正方形尺寸（像素）
+                    - `outputSize`（integer 16-16383，選填）- 最終正方形尺寸（像素）
             example:
               file: photo.png
               settings: '{}'
@@ -18452,7 +18451,7 @@ paths:
                   type: string
                   description: |
                     選項的 JSON 字串：
-                    - `width`（integer 4-64，預設 16）- 目標寬度（像素）
+                    - `width`（integer 4-16383，預設 16）- 目標寬度（像素）
                     - `blur`（number 0-20，預設 2）- 模糊半徑（用於 blur 策略）
                     - `strategy`（string，預設 "blur"）- 可為：blur、pixelate、solid
                     - `format`（string，預設 "webp"）- 可為：webp、png、jpeg
@@ -33512,9 +33511,9 @@ x-i18n:
       provenance: machine
       outputHash: 1107e6bbb0c1
     ptr:/paths/~1api~1v1~1tools~1image~1border/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: e1234b3eef6a
+      sourceHash: b9bb5842d59d
       provenance: machine
-      outputHash: cf33a111e8a3
+      outputHash: 189f808c3263
     ptr:/paths/~1api~1v1~1tools~1image~1border/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -33556,9 +33555,9 @@ x-i18n:
       provenance: machine
       outputHash: 1107e6bbb0c1
     ptr:/paths/~1api~1v1~1tools~1image~1adjust-colors/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 8f44d08288d0
+      sourceHash: e7e10a40e7c7
       provenance: machine
-      outputHash: d52c9edeaf6a
+      outputHash: 58ed3c2f1a49
     ptr:/paths/~1api~1v1~1tools~1image~1adjust-colors/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -33576,9 +33575,9 @@ x-i18n:
       provenance: machine
       outputHash: 1107e6bbb0c1
     ptr:/paths/~1api~1v1~1tools~1image~1sharpening/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 25afda04d5b2
+      sourceHash: 88f18bdd8c71
       provenance: machine
-      outputHash: 949a36e5d4b2
+      outputHash: 9bf110a0f845
     ptr:/paths/~1api~1v1~1tools~1image~1sharpening/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -34068,9 +34067,9 @@ x-i18n:
       provenance: machine
       outputHash: 1107e6bbb0c1
     ptr:/paths/~1api~1v1~1tools~1image~1watermark-text/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 28959b724e2e
+      sourceHash: 86728d8f2ac7
       provenance: machine
-      outputHash: d54e93b67fad
+      outputHash: ac887d126d39
     ptr:/paths/~1api~1v1~1tools~1image~1watermark-text/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -34088,9 +34087,9 @@ x-i18n:
       provenance: machine
       outputHash: 1107e6bbb0c1
     ptr:/paths/~1api~1v1~1tools~1image~1text-overlay/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 65bb5c60d917
+      sourceHash: eba364583937
       provenance: machine
-      outputHash: 98ff56c1f9fb
+      outputHash: fa88aa963937
     ptr:/paths/~1api~1v1~1tools~1image~1text-overlay/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -35116,9 +35115,9 @@ x-i18n:
       provenance: machine
       outputHash: 416c99115a04
     ptr:/paths/~1api~1v1~1tools~1image~1qr-generate/post/requestBody/content/application~1json/schema/properties/text/description:
-      sourceHash: 3eebbcefc8ea
+      sourceHash: 88ef25cd3536
       provenance: machine
-      outputHash: d6c95892bec1
+      outputHash: 235a7011e103
     ptr:/paths/~1api~1v1~1tools~1image~1qr-generate/post/requestBody/content/application~1json/schema/properties/size/description:
       sourceHash: c81c289e5931
       provenance: machine
@@ -39056,9 +39055,9 @@ x-i18n:
       provenance: machine
       outputHash: 416c99115a04
     ptr:/paths/~1api~1v1~1tools~1image~1barcode-generate/post/requestBody/content/application~1json/schema/properties/text/description:
-      sourceHash: 03a090cf1809
+      sourceHash: 318d6495e464
       provenance: machine
-      outputHash: fc2b488a5919
+      outputHash: 9da11fb2c5f9
     ptr:/paths/~1api~1v1~1tools~1image~1barcode-generate/post/requestBody/content/application~1json/schema/properties/type/description:
       sourceHash: 3e764c92de8f
       provenance: machine
@@ -39128,9 +39127,9 @@ x-i18n:
       provenance: machine
       outputHash: 1107e6bbb0c1
     ptr:/paths/~1api~1v1~1tools~1image~1circle-crop/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b588149028d1
+      sourceHash: 92528ceb5ea1
       provenance: machine
-      outputHash: e148c4022034
+      outputHash: f12dabd422db
     ptr:/paths/~1api~1v1~1tools~1image~1circle-crop/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -39304,9 +39303,9 @@ x-i18n:
       provenance: machine
       outputHash: 1107e6bbb0c1
     ptr:/paths/~1api~1v1~1tools~1image~1lqip-placeholder/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 648dfbee4588
+      sourceHash: e3a6cab18f5b
       provenance: machine
-      outputHash: 2a7cbe3468ea
+      outputHash: 4f6416a0f6e0
     ptr:/paths/~1api~1v1~1tools~1image~1lqip-placeholder/post/responses/200/description:
       sourceHash: 2c0132ad56f8
       provenance: machine

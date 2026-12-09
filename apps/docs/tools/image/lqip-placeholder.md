@@ -16,7 +16,7 @@ Accepts multipart form data with an image file and a JSON `settings` field.
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | `16` | Target width in pixels (4-64) |
+| width | integer | No | `16` | Target width in pixels (4-16383). The output is also limited by the output pixel limit |
 | blur | number | No | `2` | Blur radius for the blur strategy (0-20) |
 | strategy | string | No | `"blur"` | Placeholder strategy: `blur`, `pixelate`, or `solid` |
 | format | string | No | `"webp"` | Output format: `webp`, `png`, or `jpeg` |

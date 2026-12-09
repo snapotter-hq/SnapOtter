@@ -1,6 +1,6 @@
 ---
 description: "قصّ صورة إلى دائرة موسّطة بزوايا شفّافة."
-i18n_source_hash: 06c50ccd96b2
+i18n_source_hash: c84f6759837b
 i18n_provenance: human
 i18n_output_hash: 1a1acaa9d988
 ---
@@ -25,7 +25,7 @@ i18n_output_hash: 1a1acaa9d988
 | borderWidth | integer | لا | `0` | عرض الحدّ بالبكسل (0-200) |
 | borderColor | string | لا | `"#ffffff"` | لون الحدّ بصيغة hex |
 | background | string | لا | `"transparent"` | تعبئة الزوايا: `"transparent"` أو لون بصيغة hex |
-| outputSize | integer | لا | - | البُعد المربّع النهائي بالبكسل (16-4096) |
+| outputSize | integer | لا | - | البُعد المربّع النهائي بالبكسل (16-16383). كما يخضع الإخراج لحد وحدات البكسل للإخراج. |
 
 ## مثال على الطلب {#example-request}
 

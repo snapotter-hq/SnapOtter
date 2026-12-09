@@ -16,7 +16,7 @@ Accepts multipart form data with an image file and a JSON `settings` field.
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | Text to overlay (1 to 500 characters) |
+| text | string | Yes | - | Text to overlay. There is no fixed length limit; the settings payload size is the bound |
 | fontSize | number | No | `48` | Font size in pixels (8 to 200) |
 | color | string | No | `"#FFFFFF"` | Text color in hex format (`#RRGGBB`) |
 | position | string | No | `"bottom"` | Placement: `top`, `center`, `bottom`, or `custom` to place the text at `x` and `y` |

@@ -1,6 +1,6 @@
 ---
 description: "Parlaklık, kontrast, doygunluk, sıcaklık, ton, kanallar ayarlayın ve renk efektleri uygulayın."
-i18n_source_hash: 41b35fe5c2ba
+i18n_source_hash: 5fd808dd4bfc
 i18n_provenance: human
 i18n_output_hash: 31104c563c12
 ---
@@ -25,7 +25,7 @@ Bir görsel dosyası ve bir JSON `settings` alanı içeren multipart form verisi
 | saturation | sayı | Hayır | `0` | Renk doygunluğu (-100 ile 100 arası) |
 | temperature | sayı | Hayır | `0` | Beyaz dengesi: soğuk/mavi ile sıcak/turuncu arası (-100 ile 100 arası) |
 | tint | sayı | Hayır | `0` | Renk tonu kayması: yeşil ile macenta arası (-100 ile 100 arası) |
-| hue | sayı | Hayır | `0` | Derece cinsinden ton döndürme (-180 ile 180 arası) |
+| hue | sayı | Hayır | `0` | Derece cinsinden ton döndürme. Herhangi bir tam sayı kabul edilir ve -180 ile 180 aralığına sarılır. |
 | sharpness | sayı | Hayır | `0` | Keskinleştirme gücü (0 ile 100 arası) |
 | red | sayı | Hayır | `100` | Kırmızı kanal seviyesi (0 ile 200 arası, 100 = değişmemiş) |
 | green | sayı | Hayır | `100` | Yeşil kanal seviyesi (0 ile 200 arası, 100 = değişmemiş) |

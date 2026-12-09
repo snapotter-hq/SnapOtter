@@ -1,6 +1,6 @@
 ---
 description: "Generuj kody QR z niestandardowymi kolorami i poziomami korekcji błędów."
-i18n_source_hash: 096ef4d90da5
+i18n_source_hash: b732b55411c7
 i18n_provenance: human
 i18n_output_hash: d9030f17e1ca
 ---
@@ -19,7 +19,7 @@ Przyjmuje **treść JSON** (nie multipart). Nie jest potrzebne przesyłanie plik
 
 | Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
-| text | string | Tak | - | Treść do zakodowania w kodzie QR (od 1 do 2000 znaków) |
+| text | string | Tak | - | Treść do zakodowania w kodzie QR (od 1 do 7089 znaków) |
 | size | number | Nie | `400` | Szerokość/wysokość obrazu wynikowego w pikselach (100 do 10000) |
 | errorCorrection | string | Nie | `"M"` | Poziom korekcji błędów: `L` (7%), `M` (15%), `Q` (25%), `H` (30%) |
 | foreground | string | Nie | `"#000000"` | Kolor pierwszego planu/modułów kodu QR w hex (`#RRGGBB`) |
@@ -71,6 +71,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/qr-generate \
 - Nazwa pliku wynikowego to zawsze `qrcode.png`.
 - `originalSize` zawsze wynosi 0, ponieważ to narzędzie generuje obrazy od zera.
 - Wokół kodu QR uwzględniana jest 2-modułowa strefa cichej (margines).
-- Maksymalna długość tekstu to 2000 znaków. Rzeczywista pojemność zależy od poziomu korekcji błędów i kodowania znaków.
+- Maksymalna długość tekstu to 7089 znaków. Rzeczywista pojemność zależy od poziomu korekcji błędów i kodowania znaków.
 - Wyższe poziomy korekcji błędów pozwalają, by kod QR pozostał skanowalny nawet przy częściowym zasłonięciu, ale zmniejszają pojemność danych.
 - Gdy podano `logoDataUri`, korekcja błędów jest automatycznie wymuszana na `H` (30%), aby kod QR pozostał skanowalny mimo zasłonięcia środka przez logo.

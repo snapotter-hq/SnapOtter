@@ -1,6 +1,6 @@
 ---
 description: "Genera códigos de barras en los formatos Code 128, EAN-13, UPC-A, Code 39, ITF-14 y Data Matrix."
-i18n_source_hash: e84b1df40c7e
+i18n_source_hash: aea474dad85c
 i18n_provenance: human
 i18n_output_hash: c6f58796c11d
 ---
@@ -19,7 +19,7 @@ Acepta un cuerpo `application/json` (no multipart). El código de barras se gene
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| text | string | Sí | - | Texto a codificar en el código de barras (1-256 caracteres) |
+| text | string | Sí | - | Texto a codificar en el código de barras. No hay un límite de longitud fijo; cada formato rechaza el texto que no puede contener. |
 | type | string | No | `"code128"` | Formato del código de barras: `code128`, `ean13`, `upca`, `code39`, `itf14`, `datamatrix` |
 | scale | integer | No | `3` | Factor de escala de la imagen (1-8) |
 | includeText | boolean | No | `true` | Si se debe mostrar el texto debajo del código de barras |

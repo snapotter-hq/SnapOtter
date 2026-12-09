@@ -1,6 +1,6 @@
 ---
 description: "Ritaglia un'immagine in un cerchio centrato con angoli trasparenti."
-i18n_source_hash: 06c50ccd96b2
+i18n_source_hash: c84f6759837b
 i18n_provenance: human
 i18n_output_hash: cd71d5db62cd
 ---
@@ -25,7 +25,7 @@ Accetta dati di form multipart con un file immagine e un campo JSON `settings`.
 | borderWidth | integer | No | `0` | Larghezza del bordo in pixel (0-200) |
 | borderColor | string | No | `"#ffffff"` | Colore esadecimale del bordo |
 | background | string | No | `"transparent"` | Riempimento degli angoli: `"transparent"` o un colore esadecimale |
-| outputSize | integer | No | - | Dimensione finale quadrata in pixel (16-4096) |
+| outputSize | integer | No | - | Dimensione finale quadrata in pixel (16-16383). L'output è limitato anche dal limite di pixel dell'output. |
 
 ## Esempio di richiesta {#example-request}
 

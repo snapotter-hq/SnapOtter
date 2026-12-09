@@ -1,6 +1,6 @@
 ---
 description: "Обрезка изображения по центрированному кругу с прозрачными углами."
-i18n_source_hash: 06c50ccd96b2
+i18n_source_hash: c84f6759837b
 i18n_provenance: human
 i18n_output_hash: 80e33d07f23d
 ---
@@ -25,7 +25,7 @@ i18n_output_hash: 80e33d07f23d
 | borderWidth | integer | Нет | `0` | Ширина рамки в пикселях (0–200) |
 | borderColor | string | Нет | `"#ffffff"` | Hex-цвет рамки |
 | background | string | Нет | `"transparent"` | Заливка углов: `"transparent"` или hex-цвет |
-| outputSize | integer | Нет | - | Итоговый квадратный размер в пикселях (16–4096) |
+| outputSize | integer | Нет | - | Итоговый квадратный размер в пикселях (16–16383). Вывод также ограничен лимитом пикселей вывода. |
 
 ## Пример запроса {#example-request}
 

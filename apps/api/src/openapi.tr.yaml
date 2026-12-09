@@ -1201,7 +1201,7 @@ paths:
                   type: string
                   description: |
                     Seçenekleri içeren JSON dizgesi:
-                    - `borderWidth` (sayı 0-2000, varsayılan 10) - Piksel cinsinden kenarlık kalınlığı
+                    - `borderWidth` (sayı 0-16383, varsayılan 10) - Piksel cinsinden kenarlık kalınlığı
                     - `borderColor` (onaltılık dizgi, varsayılan "#000000") - Kenarlık rengi
                     - `padding` (sayı 0-200, varsayılan 0) - Piksel cinsinden iç dolgu
                     - `paddingColor` (onaltılık dizgi, varsayılan "#FFFFFF") - Dolgu rengi
@@ -1362,7 +1362,7 @@ paths:
                     - `saturation` (sayı -100 ile 100 arası, varsayılan 0) - Renk doygunluğu
                     - `temperature` (sayı -100 ile 100 arası, varsayılan 0) - Renk sıcaklığı (soğuktan sıcağa)
                     - `tint` (sayı -100 ile 100 arası, varsayılan 0) - Ton kayması (yeşilden macentaya)
-                    - `hue` (sayı -180 ile 180 arası, varsayılan 0) - Derece cinsinden ton döndürme
+                    - `hue` (tam sayı, varsayılan 0) - Derece cinsinden ton döndürme. Herhangi bir tam sayı kabul edilir ve -180 ile 180 aralığına sarılır.
                     - `sharpness` (sayı 0 ile 100 arası, varsayılan 0) - Keskinlik artırma
                     - `red` (sayı 0-200, varsayılan 100) - Kırmızı kanal çarpanı
                     - `green` (sayı 0-200, varsayılan 100) - Yeşil kanal çarpanı
@@ -1432,7 +1432,7 @@ paths:
                     - `x1` (sayı 0-10, varsayılan 2.0) - Düz/tırtıklı eşiği (adaptive)
                     - `y2` (sayı 0-50, varsayılan 12) - Azami aydınlatma (adaptive)
                     - `y3` (sayı 0-50, varsayılan 20) - Azami karartma (adaptive)
-                    - `amount` (sayı 0-1000, varsayılan 100) - Keskinleştirme miktarı (unsharp-mask)
+                    - `amount` (sayı 0-100000000, varsayılan 100) - Keskinleştirme miktarı (unsharp-mask)
                     - `radius` (sayı 0.1-5, varsayılan 1.0) - Bulanıklık yarıçapı (unsharp-mask)
                     - `threshold` (sayı 0-255, varsayılan 0) - Parlaklık eşiği (unsharp-mask)
                     - `strength` (sayı 0-100, varsayılan 50) - Karıştırma gücü (high-pass)
@@ -2795,7 +2795,7 @@ paths:
                   description: |
                     Seçenekleri içeren JSON dizgesi:
                     - `text` (dizgi 1-500, zorunlu) - Filigran metni
-                    - `fontSize` (sayı 8-1000, varsayılan 48) - Piksel cinsinden yazı tipi boyutu
+                    - `fontSize` (sayı 8-16383, varsayılan 48) - Piksel cinsinden yazı tipi boyutu
                     - `color` (onaltılık dizgi, varsayılan "#000000") - Metin rengi
                     - `opacity` (sayı 0-100, varsayılan 50) - Opaklık yüzdesi
                     - `position` (dizgi, varsayılan "center") - Şunlardan biri: center, top-left, top-right, bottom-left, bottom-right, tiled
@@ -2857,7 +2857,7 @@ paths:
                   type: string
                   description: |
                     Seçenekleri içeren JSON dizesi:
-                    - `text` (dize 1-500, zorunlu) - Bindirme metni
+                    - `text` (dize, gerekli) - Bindirme metni. Sabit bir uzunluk sınırı yoktur; ayarlar yükünün boyutu sınırdır.
                     - `fontSize` (sayı 8-200, varsayılan 48) - Piksel cinsinden yazı tipi boyutu
                     - `color` (onaltılık dize, varsayılan "#FFFFFF") - Metin rengi
                     - `position` (dize, varsayılan "bottom") - Şunlardan biri: top, center, bottom, custom
@@ -6000,8 +6000,8 @@ paths:
               properties:
                 text:
                   type: string
-                  maxLength: 2000
-                  description: QR kodda kodlanacak metin
+                  maxLength: 7089
+                  description: QR kodda kodlanacak metin. En fazla 7089 karakterdir; gerçek kapasite hata düzeltme düzeyine ve kodlamaya bağlıdır.
                 size:
                   type: integer
                   minimum: 100
@@ -17730,8 +17730,7 @@ paths:
                 text:
                   type: string
                   minLength: 1
-                  maxLength: 256
-                  description: Barkoda kodlanacak metin
+                  description: Barkoda kodlanacak metin. Sabit bir uzunluk sınırı yoktur; her biçim sığdıramadığı metni reddeder.
                 type:
                   type: string
                   enum:
@@ -17916,7 +17915,7 @@ paths:
                     - `borderWidth` (tam sayı 0-200, varsayılan 0) - Piksel cinsinden kenarlık genişliği
                     - `borderColor` (dizgi, varsayılan "#ffffff") - Kenarlık onaltılık rengi
                     - `background` (dizgi, varsayılan "transparent") - Köşeler için "transparent" veya onaltılık renk
-                    - `outputSize` (tam sayı 16-4096, isteğe bağlı) - Piksel cinsinden son kare boyutu
+                    - `outputSize` (tam sayı 16-16383, isteğe bağlı) - Piksel cinsinden son kare boyutu
             example:
               file: photo.png
               settings: '{}'
@@ -18531,7 +18530,7 @@ paths:
                   type: string
                   description: |
                     Seçenekleri içeren JSON dizgesi:
-                    - `width` (tam sayı 4-64, varsayılan 16) - Piksel cinsinden hedef genişlik
+                    - `width` (tam sayı 4-16383, varsayılan 16) - Piksel cinsinden hedef genişlik
                     - `blur` (sayı 0-20, varsayılan 2) - Bulanıklık yarıçapı (blur stratejisi için)
                     - `strategy` (dizgi, varsayılan "blur") - Şunlardan biri: blur, pixelate, solid
                     - `format` (dizgi, varsayılan "webp") - Şunlardan biri: webp, png, jpeg
@@ -33599,9 +33598,9 @@ x-i18n:
       provenance: machine
       outputHash: 64e84aeca3c3
     ptr:/paths/~1api~1v1~1tools~1image~1border/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: e1234b3eef6a
+      sourceHash: b9bb5842d59d
       provenance: machine
-      outputHash: 6057eaad4e74
+      outputHash: 4817bea9d9a0
     ptr:/paths/~1api~1v1~1tools~1image~1border/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -33643,9 +33642,9 @@ x-i18n:
       provenance: machine
       outputHash: 64e84aeca3c3
     ptr:/paths/~1api~1v1~1tools~1image~1adjust-colors/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 8f44d08288d0
+      sourceHash: e7e10a40e7c7
       provenance: machine
-      outputHash: b2e76b2ab3bb
+      outputHash: 0dca73749bdc
     ptr:/paths/~1api~1v1~1tools~1image~1adjust-colors/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -33663,9 +33662,9 @@ x-i18n:
       provenance: machine
       outputHash: 64e84aeca3c3
     ptr:/paths/~1api~1v1~1tools~1image~1sharpening/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 25afda04d5b2
+      sourceHash: 88f18bdd8c71
       provenance: machine
-      outputHash: 8470bcbdadfe
+      outputHash: bb402cb56684
     ptr:/paths/~1api~1v1~1tools~1image~1sharpening/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -34155,9 +34154,9 @@ x-i18n:
       provenance: machine
       outputHash: 64e84aeca3c3
     ptr:/paths/~1api~1v1~1tools~1image~1watermark-text/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 28959b724e2e
+      sourceHash: 86728d8f2ac7
       provenance: machine
-      outputHash: cf0540478726
+      outputHash: d919be4c8c1a
     ptr:/paths/~1api~1v1~1tools~1image~1watermark-text/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -34175,9 +34174,9 @@ x-i18n:
       provenance: machine
       outputHash: 64e84aeca3c3
     ptr:/paths/~1api~1v1~1tools~1image~1text-overlay/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 65bb5c60d917
+      sourceHash: eba364583937
       provenance: machine
-      outputHash: e896c943ac05
+      outputHash: df8b8c41afa7
     ptr:/paths/~1api~1v1~1tools~1image~1text-overlay/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -35203,9 +35202,9 @@ x-i18n:
       provenance: machine
       outputHash: d2340a7d6c39
     ptr:/paths/~1api~1v1~1tools~1image~1qr-generate/post/requestBody/content/application~1json/schema/properties/text/description:
-      sourceHash: 3eebbcefc8ea
+      sourceHash: 88ef25cd3536
       provenance: machine
-      outputHash: 0301634f052e
+      outputHash: 701e446d5b6d
     ptr:/paths/~1api~1v1~1tools~1image~1qr-generate/post/requestBody/content/application~1json/schema/properties/size/description:
       sourceHash: c81c289e5931
       provenance: machine
@@ -39143,9 +39142,9 @@ x-i18n:
       provenance: machine
       outputHash: d2340a7d6c39
     ptr:/paths/~1api~1v1~1tools~1image~1barcode-generate/post/requestBody/content/application~1json/schema/properties/text/description:
-      sourceHash: 03a090cf1809
+      sourceHash: 318d6495e464
       provenance: machine
-      outputHash: a0051ca21aa6
+      outputHash: 795292a0521d
     ptr:/paths/~1api~1v1~1tools~1image~1barcode-generate/post/requestBody/content/application~1json/schema/properties/type/description:
       sourceHash: 3e764c92de8f
       provenance: machine
@@ -39215,9 +39214,9 @@ x-i18n:
       provenance: machine
       outputHash: 64e84aeca3c3
     ptr:/paths/~1api~1v1~1tools~1image~1circle-crop/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b588149028d1
+      sourceHash: 92528ceb5ea1
       provenance: machine
-      outputHash: 39311acedb94
+      outputHash: 2b1926cab137
     ptr:/paths/~1api~1v1~1tools~1image~1circle-crop/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -39391,9 +39390,9 @@ x-i18n:
       provenance: machine
       outputHash: 64e84aeca3c3
     ptr:/paths/~1api~1v1~1tools~1image~1lqip-placeholder/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 648dfbee4588
+      sourceHash: e3a6cab18f5b
       provenance: machine
-      outputHash: 3ea9e4759421
+      outputHash: f3b0c0e714aa
     ptr:/paths/~1api~1v1~1tools~1image~1lqip-placeholder/post/responses/200/description:
       sourceHash: 2c0132ad56f8
       provenance: machine

@@ -1,6 +1,6 @@
 ---
 description: "Adicione bordas, espaçamento, cantos arredondados e sombras às imagens em uma ordem previsível e controlável."
-i18n_source_hash: 8845150736a9
+i18n_source_hash: 4ab0ed2853bd
 i18n_provenance: human
 i18n_output_hash: 3f91f78162f2
 ---
@@ -17,7 +17,7 @@ Adicione bordas, espaçamento, cantos arredondados e sombras às imagens. A ferr
 
 | Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
 |-----------|------|----------|---------|-------------|
-| borderWidth | number | Não | 10 | Espessura da borda em pixels (0 a 2000) |
+| borderWidth | number | Não | 10 | Espessura da borda em pixels (0 a 16383). A saída também é limitada pelo limite de pixels da saída. |
 | borderColor | string | Não | `"#000000"` | Cor da borda em hex (por exemplo, `#FF0000`) |
 | padding | number | Não | 0 | Espaçamento interno entre a imagem e a borda em pixels (0 a 200) |
 | paddingColor | string | Não | `"#FFFFFF"` | Cor de preenchimento do espaçamento em hex |

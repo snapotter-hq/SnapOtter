@@ -1,6 +1,6 @@
 ---
 description: "किसी छवि को पारदर्शी कोनों के साथ एक केंद्रित वृत्त में क्रॉप करें।"
-i18n_source_hash: 06c50ccd96b2
+i18n_source_hash: c84f6759837b
 i18n_provenance: human
 i18n_output_hash: caf5c56d1c6e
 ---
@@ -25,7 +25,7 @@ i18n_output_hash: caf5c56d1c6e
 | borderWidth | integer | No | `0` | पिक्सेल में बॉर्डर चौड़ाई (0-200) |
 | borderColor | string | No | `"#ffffff"` | बॉर्डर हेक्स रंग |
 | background | string | No | `"transparent"` | कोना फिल: `"transparent"` या एक हेक्स रंग |
-| outputSize | integer | No | - | पिक्सेल में अंतिम वर्गाकार आयाम (16-4096) |
+| outputSize | integer | No | - | पिक्सेल में अंतिम वर्गाकार आयाम (16-16383). आउटपुट आउटपुट पिक्सेल सीमा से भी सीमित है। |
 
 ## Example Request {#example-request}
 

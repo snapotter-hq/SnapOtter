@@ -1201,7 +1201,7 @@ paths:
                   type: string
                   description: |
                     JSON-рядок з параметрами:
-                    - `borderWidth` (число 0-2000, за замовчуванням 10) - Товщина рамки в пікселях
+                    - `borderWidth` (число 0-16383, за замовчуванням 10) - Товщина рамки в пікселях
                     - `borderColor` (рядок у hex, за замовчуванням "#000000") - Колір рамки
                     - `padding` (число 0-200, за замовчуванням 0) - Внутрішній відступ у пікселях
                     - `paddingColor` (рядок у hex, за замовчуванням "#FFFFFF") - Колір заливки відступу
@@ -1362,7 +1362,7 @@ paths:
                     - `saturation` (число від -100 до 100, за замовчуванням 0) - Насиченість кольорів
                     - `temperature` (число від -100 до 100, за замовчуванням 0) - Колірна температура (від холодних до теплих тонів)
                     - `tint` (число від -100 до 100, за замовчуванням 0) - Зсув відтінку (від зеленого до пурпурового)
-                    - `hue` (число від -180 до 180, за замовчуванням 0) - Поворот відтінку в градусах
+                    - `hue` (ціле число, за замовчуванням 0) - Поворот відтінку в градусах. Приймається будь-яке ціле число й приводиться до діапазону від -180 до 180.
                     - `sharpness` (число від 0 до 100, за замовчуванням 0) - Підсилення різкості
                     - `red` (число 0-200, за замовчуванням 100) - Множник червоного каналу
                     - `green` (число 0-200, за замовчуванням 100) - Множник зеленого каналу
@@ -1432,7 +1432,7 @@ paths:
                     - `x1` (число 0-10, за замовчуванням 2.0) - Поріг між плоскими та нерівними ділянками (adaptive)
                     - `y2` (число 0-50, за замовчуванням 12) - Максимальне освітлення (adaptive)
                     - `y3` (число 0-50, за замовчуванням 20) - Максимальне затемнення (adaptive)
-                    - `amount` (число 0-1000, за замовчуванням 100) - Сила різкості (unsharp-mask)
+                    - `amount` (число 0-100000000, за замовчуванням 100) - Сила різкості (unsharp-mask)
                     - `radius` (число 0.1-5, за замовчуванням 1.0) - Радіус розмиття (unsharp-mask)
                     - `threshold` (число 0-255, за замовчуванням 0) - Поріг яскравості (unsharp-mask)
                     - `strength` (число 0-100, за замовчуванням 50) - Сила змішування (high-pass)
@@ -2795,7 +2795,7 @@ paths:
                   description: |
                     JSON-рядок з параметрами:
                     - `text` (рядок 1-500, обов'язково) - Текст водяного знака
-                    - `fontSize` (число 8-1000, за замовчуванням 48) - Розмір шрифту в пікселях
+                    - `fontSize` (число 8-16383, за замовчуванням 48) - Розмір шрифту в пікселях
                     - `color` (рядок у hex, за замовчуванням "#000000") - Колір тексту
                     - `opacity` (число 0-100, за замовчуванням 50) - Непрозорість у відсотках
                     - `position` (рядок, за замовчуванням "center") - Одне з: center, top-left, top-right, bottom-left, bottom-right, tiled
@@ -2857,7 +2857,7 @@ paths:
                   type: string
                   description: |
                     JSON-рядок з параметрами:
-                    - `text` (рядок 1-500, обов'язково) - Текст накладання
+                    - `text` (рядок, обов'язковий) - Текст накладання. Фіксованого обмеження довжини немає; межею є розмір навантаження налаштувань.
                     - `fontSize` (число 8-200, за замовчуванням 48) - Розмір шрифту в пікселях
                     - `color` (рядок у hex, за замовчуванням "#FFFFFF") - Колір тексту
                     - `position` (рядок, за замовчуванням "bottom") - Одне з: top, center, bottom, custom
@@ -6000,8 +6000,8 @@ paths:
               properties:
                 text:
                   type: string
-                  maxLength: 2000
-                  description: Текст для кодування у QR-коді
+                  maxLength: 7089
+                  description: Текст для кодування у QR-коді. Максимум становить 7089 символів; фактична ємність залежить від рівня виправлення помилок і кодування.
                 size:
                   type: integer
                   minimum: 100
@@ -17730,8 +17730,7 @@ paths:
                 text:
                   type: string
                   minLength: 1
-                  maxLength: 256
-                  description: Текст для кодування у штрихкоді
+                  description: Текст для кодування у штрихкоді. Фіксованого обмеження довжини немає; кожен формат відхиляє текст, який не може вмістити.
                 type:
                   type: string
                   enum:
@@ -17916,7 +17915,7 @@ paths:
                     - `borderWidth` (ціле число 0-200, за замовчуванням 0) - Товщина рамки в пікселях
                     - `borderColor` (рядок, за замовчуванням "#ffffff") - Колір рамки у hex
                     - `background` (рядок, за замовчуванням "transparent") - "transparent" або колір у hex для кутів
-                    - `outputSize` (ціле число 16-4096, необов'язково) - Остаточний розмір квадрата в пікселях
+                    - `outputSize` (ціле число 16-16383, необов'язково) - Остаточний розмір квадрата в пікселях
             example:
               file: photo.png
               settings: '{}'
@@ -18531,7 +18530,7 @@ paths:
                   type: string
                   description: |
                     JSON-рядок з параметрами:
-                    - `width` (ціле число 4-64, за замовчуванням 16) - Цільова ширина в пікселях
+                    - `width` (ціле число 4-16383, за замовчуванням 16) - Цільова ширина в пікселях
                     - `blur` (число 0-20, за замовчуванням 2) - Радіус розмиття (для стратегії blur)
                     - `strategy` (рядок, за замовчуванням "blur") - Одне з: blur, pixelate, solid
                     - `format` (рядок, за замовчуванням "webp") - Одне з: webp, png, jpeg
@@ -33600,9 +33599,9 @@ x-i18n:
       provenance: machine
       outputHash: e380942ff92e
     ptr:/paths/~1api~1v1~1tools~1image~1border/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: e1234b3eef6a
+      sourceHash: b9bb5842d59d
       provenance: machine
-      outputHash: 1131ee442fb6
+      outputHash: 1d0d3a698d43
     ptr:/paths/~1api~1v1~1tools~1image~1border/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -33644,9 +33643,9 @@ x-i18n:
       provenance: machine
       outputHash: e380942ff92e
     ptr:/paths/~1api~1v1~1tools~1image~1adjust-colors/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 8f44d08288d0
+      sourceHash: e7e10a40e7c7
       provenance: machine
-      outputHash: 34edaea6688e
+      outputHash: 334a8e79308d
     ptr:/paths/~1api~1v1~1tools~1image~1adjust-colors/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -33664,9 +33663,9 @@ x-i18n:
       provenance: machine
       outputHash: e380942ff92e
     ptr:/paths/~1api~1v1~1tools~1image~1sharpening/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 25afda04d5b2
+      sourceHash: 88f18bdd8c71
       provenance: machine
-      outputHash: 4e4eb6219e25
+      outputHash: cc26483ee335
     ptr:/paths/~1api~1v1~1tools~1image~1sharpening/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -34156,9 +34155,9 @@ x-i18n:
       provenance: machine
       outputHash: e380942ff92e
     ptr:/paths/~1api~1v1~1tools~1image~1watermark-text/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 28959b724e2e
+      sourceHash: 86728d8f2ac7
       provenance: machine
-      outputHash: 8642b57448a7
+      outputHash: fc68481ffb16
     ptr:/paths/~1api~1v1~1tools~1image~1watermark-text/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -34176,9 +34175,9 @@ x-i18n:
       provenance: machine
       outputHash: e380942ff92e
     ptr:/paths/~1api~1v1~1tools~1image~1text-overlay/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 65bb5c60d917
+      sourceHash: eba364583937
       provenance: machine
-      outputHash: 9705ae079b66
+      outputHash: 4883f1aae976
     ptr:/paths/~1api~1v1~1tools~1image~1text-overlay/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -35204,9 +35203,9 @@ x-i18n:
       provenance: machine
       outputHash: da239a9dcbf3
     ptr:/paths/~1api~1v1~1tools~1image~1qr-generate/post/requestBody/content/application~1json/schema/properties/text/description:
-      sourceHash: 3eebbcefc8ea
+      sourceHash: 88ef25cd3536
       provenance: machine
-      outputHash: f7285bc04e54
+      outputHash: caf129c149fe
     ptr:/paths/~1api~1v1~1tools~1image~1qr-generate/post/requestBody/content/application~1json/schema/properties/size/description:
       sourceHash: c81c289e5931
       provenance: machine
@@ -39144,9 +39143,9 @@ x-i18n:
       provenance: machine
       outputHash: da239a9dcbf3
     ptr:/paths/~1api~1v1~1tools~1image~1barcode-generate/post/requestBody/content/application~1json/schema/properties/text/description:
-      sourceHash: 03a090cf1809
+      sourceHash: 318d6495e464
       provenance: machine
-      outputHash: 77abb8a0ab70
+      outputHash: 5f99bb18149f
     ptr:/paths/~1api~1v1~1tools~1image~1barcode-generate/post/requestBody/content/application~1json/schema/properties/type/description:
       sourceHash: 3e764c92de8f
       provenance: machine
@@ -39216,9 +39215,9 @@ x-i18n:
       provenance: machine
       outputHash: e380942ff92e
     ptr:/paths/~1api~1v1~1tools~1image~1circle-crop/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b588149028d1
+      sourceHash: 92528ceb5ea1
       provenance: machine
-      outputHash: b144953e62f0
+      outputHash: 250ef2c113c4
     ptr:/paths/~1api~1v1~1tools~1image~1circle-crop/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -39392,9 +39391,9 @@ x-i18n:
       provenance: machine
       outputHash: e380942ff92e
     ptr:/paths/~1api~1v1~1tools~1image~1lqip-placeholder/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 648dfbee4588
+      sourceHash: e3a6cab18f5b
       provenance: machine
-      outputHash: d11777a78963
+      outputHash: ea2f77b83324
     ptr:/paths/~1api~1v1~1tools~1image~1lqip-placeholder/post/responses/200/description:
       sourceHash: 2c0132ad56f8
       provenance: machine

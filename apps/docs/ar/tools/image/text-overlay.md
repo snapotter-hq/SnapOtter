@@ -1,6 +1,6 @@
 ---
 description: "إضافة تراكبات نصية منسّقة مع ظلال ساقطة وصناديق خلفية."
-i18n_source_hash: c8f0cda8c53a
+i18n_source_hash: b4ee89d77bca
 i18n_provenance: human
 i18n_output_hash: 2c1964e98ada
 i18n_hash_version: 2
@@ -20,7 +20,7 @@ i18n_hash_version: 2
 
 | المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| text | string | نعم | - | النص المراد تراكبه (1 إلى 500 حرف) |
+| text | string | نعم | - | النص المراد تراكبه. لا يوجد حد ثابت للطول؛ حجم حمولة الإعدادات هو الحد. |
 | fontSize | number | لا | `48` | حجم الخط بالبكسل (8 إلى 200) |
 | color | string | لا | `"#FFFFFF"` | لون النص بصيغة hex (`#RRGGBB`) |
 | position | string | لا | `"bottom"` | الموضع: `top` أو `center` أو `bottom`، أو `custom` لوضع النص عند `x` و`y` |

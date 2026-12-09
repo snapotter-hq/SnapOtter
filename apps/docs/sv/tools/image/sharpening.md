@@ -1,6 +1,6 @@
 ---
 description: "Skärp bilder med adaptiva metoder, oskarp mask eller högpass, med valfri brusreducering."
-i18n_source_hash: 66dce4068899
+i18n_source_hash: f0421e15f0da
 i18n_provenance: human
 i18n_output_hash: ddc9e7b2c36e
 ---
@@ -26,7 +26,7 @@ Tar emot multipart-formulärdata med en bildfil och ett JSON-fält `settings`.
 | x1 | number | No | `2.0` | Adaptiv: tröskel plana/ojämna (0 till 10) |
 | y2 | number | No | `12` | Adaptiv: maximal skärpning i plana områden (0 till 50) |
 | y3 | number | No | `20` | Adaptiv: maximal skärpning i ojämna områden (0 till 50) |
-| amount | number | No | `100` | Oskarp mask: skärpningsmängd (0 till 1000) |
+| amount | number | No | `100` | Oskarp mask: skärpningsmängd (0 till 100000000) |
 | radius | number | No | `1.0` | Oskarp mask: oskärperadie i pixlar (0.1 till 5) |
 | threshold | number | No | `0` | Oskarp mask: minsta ljusstyrkeskillnad för att skärpa (0 till 255) |
 | strength | number | No | `50` | Högpass: filterstyrka (0 till 100) |

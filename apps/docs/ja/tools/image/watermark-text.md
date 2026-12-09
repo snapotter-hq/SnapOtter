@@ -1,6 +1,6 @@
 ---
 description: "位置、不透明度、回転、タイリングを設定できるテキストウォーターマークを追加します。"
-i18n_source_hash: b80f12f410e4
+i18n_source_hash: cb3f5ec300c8
 i18n_provenance: human
 i18n_output_hash: 472dcfef6f9f
 ---
@@ -20,7 +20,7 @@ i18n_output_hash: 472dcfef6f9f
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | text | string | Yes | - | ウォーターマークのテキスト（1〜500文字） |
-| fontSize | number | No | `48` | フォントサイズ（ピクセル、8〜1000） |
+| fontSize | number | No | `48` | フォントサイズ（ピクセル、8〜16383） |
 | color | string | No | `"#000000"` | テキストの色（16進形式、`#RRGGBB`） |
 | opacity | number | No | `50` | テキストの不透明度の割合（0〜100） |
 | position | string | No | `"center"` | 配置: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `tiled` |

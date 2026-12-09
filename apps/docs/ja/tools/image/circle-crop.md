@@ -1,6 +1,6 @@
 ---
 description: "画像を中央揃えの円形に切り抜き、四隅を透明にします。"
-i18n_source_hash: 06c50ccd96b2
+i18n_source_hash: c84f6759837b
 i18n_provenance: human
 i18n_output_hash: fc42eb0f3f5b
 ---
@@ -25,7 +25,7 @@ i18n_output_hash: fc42eb0f3f5b
 | borderWidth | integer | No | `0` | ボーダーの幅 (ピクセル) (0 ～ 200) |
 | borderColor | string | No | `"#ffffff"` | ボーダーの 16 進カラー |
 | background | string | No | `"transparent"` | 四隅の塗りつぶし: `"transparent"` または 16 進カラー |
-| outputSize | integer | No | - | 最終的な正方形のサイズ (ピクセル) (16 ～ 4096) |
+| outputSize | integer | No | - | 最終的な正方形のサイズ (ピクセル) (16 ～ 16383)。出力は出力ピクセル上限によっても制限されます。 |
 
 ## Example Request {#example-request}
 

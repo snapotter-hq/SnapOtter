@@ -16,7 +16,7 @@ Accepts a **JSON body** (not multipart). No file upload is needed.
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | Content to encode in the QR code (1 to 2000 characters) |
+| text | string | Yes | - | Content to encode in the QR code (1 to 7089 characters) |
 | size | number | No | `400` | Output image width/height in pixels (100 to 10000) |
 | errorCorrection | string | No | `"M"` | Error correction level: `L` (7%), `M` (15%), `Q` (25%), `H` (30%) |
 | foreground | string | No | `"#000000"` | QR code foreground/module color in hex (`#RRGGBB`) |
@@ -68,6 +68,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/qr-generate \
 - The output filename is always `qrcode.png`.
 - `originalSize` is always 0 since this tool generates images from scratch.
 - A 2-module quiet zone (margin) is included around the QR code.
-- Maximum text length is 2000 characters. Actual capacity depends on error correction level and character encoding.
+- Maximum text length is 7089 characters, the densest numeric-mode capacity. Actual capacity depends on error correction level and character encoding.
 - Higher error correction levels allow the QR code to remain scannable even if partially obscured but reduce data capacity.
 - When a `logoDataUri` is provided, error correction is automatically forced to `H` (30%) so the QR code remains scannable despite the logo occluding the center.

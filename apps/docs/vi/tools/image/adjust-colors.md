@@ -1,6 +1,6 @@
 ---
 description: "Điều chỉnh độ sáng, độ tương phản, độ bão hòa, nhiệt độ, sắc độ, kênh màu và áp dụng hiệu ứng màu."
-i18n_source_hash: 41b35fe5c2ba
+i18n_source_hash: 5fd808dd4bfc
 i18n_provenance: human
 i18n_output_hash: 38aff163a3e0
 ---
@@ -25,7 +25,7 @@ Chấp nhận dữ liệu biểu mẫu multipart với một tệp hình ảnh v
 | saturation | number | No | `0` | Độ bão hòa màu (-100 đến 100) |
 | temperature | number | No | `0` | Cân bằng trắng: lạnh/xanh dương đến ấm/cam (-100 đến 100) |
 | tint | number | No | `0` | Dịch tông màu: xanh lá đến hồng tím (-100 đến 100) |
-| hue | number | No | `0` | Xoay sắc độ theo độ (-180 đến 180) |
+| hue | number | No | `0` | Xoay sắc độ theo độ. Mọi số nguyên đều được chấp nhận và quấn vào khoảng -180 đến 180. |
 | sharpness | number | No | `0` | Cường độ làm sắc nét (0 đến 100) |
 | red | number | No | `100` | Mức kênh đỏ (0 đến 200, 100 = không đổi) |
 | green | number | No | `100` | Mức kênh xanh lá (0 đến 200, 100 = không đổi) |

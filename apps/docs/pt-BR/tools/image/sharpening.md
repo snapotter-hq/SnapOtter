@@ -1,6 +1,6 @@
 ---
 description: "Realce imagens usando os métodos adaptativo, máscara de nitidez (unsharp mask) ou passa-alta, com redução de ruído opcional."
-i18n_source_hash: 66dce4068899
+i18n_source_hash: f0421e15f0da
 i18n_provenance: human
 i18n_output_hash: 4d24bdae0af1
 ---
@@ -26,7 +26,7 @@ Aceita dados de formulário multipart com um arquivo de imagem e um campo JSON `
 | x1 | number | Não | `2.0` | Adaptativo: limiar plano/irregular (0 a 10) |
 | y2 | number | Não | `12` | Adaptativo: nitidez máxima em áreas planas (0 a 50) |
 | y3 | number | Não | `20` | Adaptativo: nitidez máxima em áreas irregulares (0 a 50) |
-| amount | number | Não | `100` | Máscara de nitidez: quantidade de nitidez (0 a 1000) |
+| amount | number | Não | `100` | Máscara de nitidez: quantidade de nitidez (0 a 100000000) |
 | radius | number | Não | `1.0` | Máscara de nitidez: raio de desfoque em pixels (0.1 a 5) |
 | threshold | number | Não | `0` | Máscara de nitidez: diferença mínima de brilho para aplicar nitidez (0 a 255) |
 | strength | number | Não | `50` | Passa-alta: intensidade do filtro (0 a 100) |

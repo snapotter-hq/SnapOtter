@@ -1,6 +1,6 @@
 ---
 description: "이미지를 투명한 모서리를 가진 중앙 정렬된 원으로 자릅니다."
-i18n_source_hash: 06c50ccd96b2
+i18n_source_hash: c84f6759837b
 i18n_provenance: human
 i18n_output_hash: 0ce2b2232702
 ---
@@ -25,7 +25,7 @@ i18n_output_hash: 0ce2b2232702
 | borderWidth | integer | 아니요 | `0` | 테두리 너비 픽셀 (0-200) |
 | borderColor | string | 아니요 | `"#ffffff"` | 테두리 16진수 색상 |
 | background | string | 아니요 | `"transparent"` | 모서리 채우기: `"transparent"` 또는 16진수 색상 |
-| outputSize | integer | 아니요 | - | 최종 정사각형 크기 픽셀 (16-4096) |
+| outputSize | integer | 아니요 | - | 최종 정사각형 크기 픽셀 (16-16383). 출력은 출력 픽셀 한도를 통해서도 제한됩니다. |
 
 ## 요청 예시 {#example-request}
 
