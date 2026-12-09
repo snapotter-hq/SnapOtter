@@ -760,6 +760,10 @@ export const vi: TranslationKeys = {
       name: "Nén ảnh xuống 500 KB",
       description: "Giảm dung lượng tệp ảnh xuống dưới 500 KB",
     },
+    "signature-for-forms": {
+      name: "Chữ ký cho biểu mẫu",
+      description: "Cắt chữ ký sát nét mực, đặt đúng kích thước pixel và giữ dưới giới hạn KB",
+    },
     "optimize-for-web": {
       name: "Tối ưu cho Web",
       description:
@@ -1644,6 +1648,30 @@ export const vi: TranslationKeys = {
       original: "Gốc: {size} KB",
       processed: "Đã xử lý: {size} KB",
       saved: "Tiết kiệm: {percent}%",
+    },
+    "signature-for-forms": {
+      description:
+        "Làm trắng giấy, cắt sát nét mực và vừa đúng kích thước pixel mà biểu mẫu yêu cầu. Lần chạy bị từ chối nếu kết quả không nằm dưới giới hạn dung lượng.",
+      preset: "Kích thước cổng",
+      presetCustom: "Kích thước tùy chỉnh",
+      width: "Chiều rộng (px)",
+      height: "Chiều cao (px)",
+      background: "Nền",
+      white: "Trắng",
+      transparent: "Trong suốt",
+      format: "Định dạng",
+      transparentNeedsPng: "Nền trong suốt cần PNG, nên tệp được lưu dưới dạng PNG.",
+      maxSizeKb: "Kích thước tối đa (KB)",
+      capHint:
+        "Nếu chữ ký không xuống dưới giới hạn này ở đúng kích thước pixel, lần chạy sẽ thất bại kèm các con số thay vì trả về tệp quá lớn.",
+      threshold: "Ngưỡng mực",
+      thresholdHint: "Giá trị thấp chỉ giữ nét đậm; tăng lên để giữ nét bút mờ.",
+      enterSize: "Nhập đúng kích thước pixel và giới hạn dung lượng trước.",
+      submit: "Chuẩn bị chữ ký",
+      submitBatch: "Chuẩn bị {count} chữ ký",
+      progressLabel: "Đang chuẩn bị chữ ký",
+      progressLabelBatch: "Đang chuẩn bị {count} chữ ký",
+      resultSize: "{size} KB ở {width} x {height} px",
     },
     resize: {
       auto: "Tự động",

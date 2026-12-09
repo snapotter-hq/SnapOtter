@@ -753,6 +753,11 @@ export const es: TranslationKeys = {
       name: "Comprimir imagen a 500 KB",
       description: "Reduce el tamaño del archivo de imagen a menos de 500 KB",
     },
+    "signature-for-forms": {
+      name: "Firma para formularios",
+      description:
+        "Recorta la firma a la tinta, fija el tamaño exacto en píxeles y mantenla bajo el límite de KB",
+    },
     "optimize-for-web": {
       name: "Optimizar para web",
       description:
@@ -1634,6 +1639,32 @@ export const es: TranslationKeys = {
       original: "Original: {size} KB",
       processed: "Procesado: {size} KB",
       saved: "Ahorro: {percent}%",
+    },
+    "signature-for-forms": {
+      description:
+        "Aclara el papel, recorta hasta la tinta y ajusta el tamaño exacto en píxeles que pide el formulario. La ejecución se rechaza si el resultado no cabe bajo el límite de tamaño.",
+      preset: "Tamaño del portal",
+      presetCustom: "Tamaño personalizado",
+      width: "Ancho (px)",
+      height: "Alto (px)",
+      background: "Fondo",
+      white: "Blanco",
+      transparent: "Transparente",
+      format: "Formato",
+      transparentNeedsPng:
+        "Un fondo transparente necesita PNG, así que el archivo se guarda como PNG.",
+      maxSizeKb: "Tamaño máximo (KB)",
+      capHint:
+        "Si la firma no cabe bajo este límite con el tamaño exacto en píxeles, la ejecución falla con las cifras en vez de devolver un archivo demasiado grande.",
+      threshold: "Umbral de tinta",
+      thresholdHint:
+        "Un valor bajo conserva solo los trazos oscuros; súbelo para conservar trazos tenues.",
+      enterSize: "Introduce primero el tamaño exacto en píxeles y un límite de tamaño.",
+      submit: "Preparar firma",
+      submitBatch: "Preparar {count} firmas",
+      progressLabel: "Preparando firma",
+      progressLabelBatch: "Preparando {count} firmas",
+      resultSize: "{size} KB a {width} x {height} px",
     },
     resize: {
       auto: "Automático",

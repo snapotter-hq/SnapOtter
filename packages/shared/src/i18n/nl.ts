@@ -760,6 +760,11 @@ export const nl: TranslationKeys = {
       name: "Afbeelding comprimeren tot 500 KB",
       description: "Bestandsgrootte van een afbeelding verkleinen tot onder 500 KB",
     },
+    "signature-for-forms": {
+      name: "Handtekening voor formulieren",
+      description:
+        "Snijd de handtekening tot de inkt bij, zet de exacte pixelmaat en blijf onder de KB-limiet",
+    },
     "optimize-for-web": {
       name: "Optimaliseren voor web",
       description:
@@ -1653,6 +1658,31 @@ export const nl: TranslationKeys = {
       original: "Origineel: {size} KB",
       processed: "Verwerkt: {size} KB",
       saved: "Bespaard: {percent}%",
+    },
+    "signature-for-forms": {
+      description:
+        "Maak het papier wit, snijd tot de inkt bij en zet de handtekening op de exacte pixelmaat die het formulier vraagt. De run wordt geweigerd als het resultaat niet onder de groottelimiet past.",
+      preset: "Portaalformaat",
+      presetCustom: "Aangepast formaat",
+      width: "Breedte (px)",
+      height: "Hoogte (px)",
+      background: "Achtergrond",
+      white: "Wit",
+      transparent: "Transparant",
+      format: "Formaat",
+      transparentNeedsPng:
+        "Een transparante achtergrond vereist PNG, dus het bestand wordt als PNG opgeslagen.",
+      maxSizeKb: "Maximale grootte (KB)",
+      capHint:
+        "Past de handtekening op de exacte pixelmaat niet onder deze limiet, dan mislukt de run met de getallen in plaats van een te groot bestand terug te geven.",
+      threshold: "Inktdrempel",
+      thresholdHint: "Lager houdt alleen donkere streken; hoger houdt ook vage penstreken.",
+      enterSize: "Voer eerst de exacte pixelmaat en een groottelimiet in.",
+      submit: "Handtekening voorbereiden",
+      submitBatch: "{count} handtekeningen voorbereiden",
+      progressLabel: "Handtekening voorbereiden",
+      progressLabelBatch: "{count} handtekeningen voorbereiden",
+      resultSize: "{size} KB op {width} x {height} px",
     },
     resize: {
       auto: "Automatisch",

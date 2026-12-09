@@ -760,6 +760,11 @@ export const sv: TranslationKeys = {
       name: "Komprimera bild till 500 KB",
       description: "Minska bildens filstorlek till under 500 KB",
     },
+    "signature-for-forms": {
+      name: "Signatur för formulär",
+      description:
+        "Beskär signaturen till bläcket, ställ in exakt pixelstorlek och håll den under KB-gränsen",
+    },
     "optimize-for-web": {
       name: "Optimera för webb",
       description:
@@ -1645,6 +1650,30 @@ export const sv: TranslationKeys = {
       original: "Original: {size} KB",
       processed: "Bearbetat: {size} KB",
       saved: "Besparat: {percent}%",
+    },
+    "signature-for-forms": {
+      description:
+        "Gör papperet vitt, beskär till bläcket och passa in i den exakta pixelstorlek formuläret kräver. Körningen avvisas om resultatet inte ryms under storleksgränsen.",
+      preset: "Portalsstorlek",
+      presetCustom: "Anpassad storlek",
+      width: "Bredd (px)",
+      height: "Höjd (px)",
+      background: "Bakgrund",
+      white: "Vit",
+      transparent: "Transparent",
+      format: "Format",
+      transparentNeedsPng: "En transparent bakgrund kräver PNG, så filen sparas som PNG.",
+      maxSizeKb: "Maximal storlek (KB)",
+      capHint:
+        "Om signaturen inte ryms under gränsen vid exakt pixelstorlek misslyckas körningen med siffrorna i stället för att lämna en för stor fil.",
+      threshold: "Bläcktröskel",
+      thresholdHint: "Lägre behåller bara mörka streck; höj för att behålla bleka pennstreck.",
+      enterSize: "Ange först den exakta pixelstorleken och en storleksgräns.",
+      submit: "Förbered signatur",
+      submitBatch: "Förbered {count} signaturer",
+      progressLabel: "Förbereder signatur",
+      progressLabelBatch: "Förbereder {count} signaturer",
+      resultSize: "{size} KB vid {width} x {height} px",
     },
     resize: {
       auto: "Automatisk",

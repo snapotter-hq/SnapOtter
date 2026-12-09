@@ -30,6 +30,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   rotate: "side-by-side",
   convert: "no-comparison",
   compress: "before-after",
+  "signature-for-forms": "before-after",
   "strip-metadata": "no-comparison",
   "edit-metadata": "no-comparison",
   "image-dpi": "no-comparison",

@@ -762,6 +762,11 @@ export const de: TranslationKeys = {
       name: "Bild auf 500 KB komprimieren",
       description: "Dateigröße des Bildes auf unter 500 KB reduzieren",
     },
+    "signature-for-forms": {
+      name: "Unterschrift für Formulare",
+      description:
+        "Unterschrift auf die Tinte zuschneiden, exaktes Pixelmaß setzen und unter der KB-Grenze halten",
+    },
     "optimize-for-web": {
       name: "Für Web optimieren",
       description:
@@ -1655,6 +1660,31 @@ export const de: TranslationKeys = {
       original: "Original: {size} KB",
       processed: "Verarbeitet: {size} KB",
       saved: "Gespart: {percent}%",
+    },
+    "signature-for-forms": {
+      description:
+        "Papier aufhellen, auf die Tinte zuschneiden und exakt in das Pixelmaß des Portals setzen. Der Lauf wird abgelehnt, wenn das Ergebnis nicht unter die Größenobergrenze passt.",
+      preset: "Portalgröße",
+      presetCustom: "Eigene Größe",
+      width: "Breite (px)",
+      height: "Höhe (px)",
+      background: "Hintergrund",
+      white: "Weiß",
+      transparent: "Transparent",
+      format: "Format",
+      transparentNeedsPng:
+        "Ein transparenter Hintergrund braucht PNG, deshalb wird die Datei als PNG gespeichert.",
+      maxSizeKb: "Maximale Größe (KB)",
+      capHint:
+        "Passt die Unterschrift bei exaktem Pixelmaß nicht unter diese Grenze, schlägt der Lauf mit den Zahlen fehl, statt eine zu große Datei zurückzugeben.",
+      threshold: "Tintenschwelle",
+      thresholdHint: "Niedriger behält nur dunkle Striche; höher behält auch blasse Federstriche.",
+      enterSize: "Geben Sie zuerst das genaue Pixelmaß und eine Größenobergrenze ein.",
+      submit: "Unterschrift vorbereiten",
+      submitBatch: "{count} Unterschriften vorbereiten",
+      progressLabel: "Unterschrift wird vorbereitet",
+      progressLabelBatch: "{count} Unterschriften werden vorbereitet",
+      resultSize: "{size} KB bei {width} x {height} px",
     },
     resize: {
       auto: "Automatisch",

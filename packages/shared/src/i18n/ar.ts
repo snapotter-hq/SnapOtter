@@ -755,6 +755,10 @@ export const ar: TranslationKeys = {
       name: "ضغط الصورة إلى 500 KB",
       description: "تقليل حجم ملف الصورة إلى أقل من 500 KB",
     },
+    "signature-for-forms": {
+      name: "توقيع للنماذج",
+      description: "اقتطاع التوقيع عند الحبر وضبط المقاس الدقيق بالبكسل وإبقاؤه ضمن حدّ الكيلوبايت",
+    },
     "optimize-for-web": {
       name: "تحسين للويب",
       description: "تحسين الصور للويب مع تحويل الصيغة والتحكم بالجودة والمعاينة المباشرة",
@@ -1631,6 +1635,30 @@ export const ar: TranslationKeys = {
       original: "الأصلي: {size} KB",
       processed: "المعالج: {size} KB",
       saved: "التوفير: {percent}%",
+    },
+    "signature-for-forms": {
+      description:
+        "بيّض الورق، واقتصّ التوقيع عند الحبر، واضبط المقاس بالبكسل الذي يطلبه النموذج. يُرفض التشغيل إذا تعذّر أن يبقى الناتج ضمن حدّ الحجم.",
+      preset: "مقاس النموذج",
+      presetCustom: "مقاس مخصص",
+      width: "العرض (px)",
+      height: "الارتفاع (px)",
+      background: "الخلفية",
+      white: "أبيض",
+      transparent: "شفاف",
+      format: "الصيغة",
+      transparentNeedsPng: "الخلفية الشفافة تحتاج إلى PNG، لذا يُحفظ الملف بصيغة PNG.",
+      maxSizeKb: "أقصى حجم (KB)",
+      capHint:
+        "إذا تعذّر إنزال التوقيع تحت هذا الحد بالمقاس الدقيق، يفشل التشغيل ويعرض الأرقام بدلًا من إرجاع ملف أكبر.",
+      threshold: "عتبة الحبر",
+      thresholdHint: "القيمة الأقل تحتفظ بالخطوط الداكنة فقط؛ ارفعها للاحتفاظ بخطوط القلم الباهتة.",
+      enterSize: "أدخل المقاس الدقيق بالبكسل وحدّ الحجم أولًا.",
+      submit: "تحضير التوقيع",
+      submitBatch: "تحضير {count} توقيعات",
+      progressLabel: "جارٍ تحضير التوقيع",
+      progressLabelBatch: "جارٍ تحضير {count} توقيعات",
+      resultSize: "{size} KB بمقاس {width} x {height} px",
     },
     resize: {
       auto: "تلقائي",

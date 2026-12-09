@@ -140,6 +140,7 @@ import { registerRotateVideo } from "./rotate-video.js";
 import { registerRoundedCrop } from "./rounded-crop.js";
 import { registerSharpening } from "./sharpening.js";
 import { registerSignPdf } from "./sign-pdf.js";
+import { registerSignatureForForms } from "./signature-for-forms.js";
 import { registerSilenceRemoval } from "./silence-removal.js";
 import { registerSmartCrop } from "./smart-crop.js";
 import { registerSplit } from "./split.js";
@@ -246,6 +247,7 @@ export async function registerToolRoutes(app: FastifyInstance): Promise<void> {
     { id: "rotate", register: registerRotate },
     { id: "convert", register: registerConvert },
     { id: "compress", register: registerCompress },
+    { id: "signature-for-forms", register: registerSignatureForForms },
     { id: "strip-metadata", register: registerStripMetadata },
     { id: "edit-metadata", register: registerEditMetadata },
     { id: "image-dpi", register: registerImageDpi },

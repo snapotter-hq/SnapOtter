@@ -759,6 +759,11 @@ export const fr: TranslationKeys = {
       name: "Compresser une image à 500 KB",
       description: "Réduisez la taille du fichier image sous 500 KB",
     },
+    "signature-for-forms": {
+      name: "Signature pour formulaires",
+      description:
+        "Recadrer la signature sur l'encre, fixer la taille exacte en pixels et rester sous la limite de KB",
+    },
     "optimize-for-web": {
       name: "Optimiser pour le web",
       description:
@@ -1657,6 +1662,32 @@ export const fr: TranslationKeys = {
       original: "Original : {size} KB",
       processed: "Traité : {size} KB",
       saved: "Économie : {percent}%",
+    },
+    "signature-for-forms": {
+      description:
+        "Éclaircissez le papier, recadrez sur l'encre et ajustez la taille exacte en pixels demandée par le formulaire. Le traitement est refusé si le résultat ne tient pas sous la limite de taille.",
+      preset: "Taille du portail",
+      presetCustom: "Taille personnalisée",
+      width: "Largeur (px)",
+      height: "Hauteur (px)",
+      background: "Arrière-plan",
+      white: "Blanc",
+      transparent: "Transparent",
+      format: "Format",
+      transparentNeedsPng:
+        "Un arrière-plan transparent exige le PNG, le fichier est donc enregistré en PNG.",
+      maxSizeKb: "Taille maximale (KB)",
+      capHint:
+        "Si la signature ne tient pas sous cette limite à la taille exacte en pixels, le traitement échoue avec les chiffres au lieu de renvoyer un fichier trop lourd.",
+      threshold: "Seuil d'encre",
+      thresholdHint:
+        "Plus bas ne garde que les traits sombres ; montez-le pour garder les traits de stylo pâles.",
+      enterSize: "Saisissez d'abord la taille exacte en pixels et une limite de taille.",
+      submit: "Préparer la signature",
+      submitBatch: "Préparer {count} signatures",
+      progressLabel: "Préparation de la signature",
+      progressLabelBatch: "Préparation de {count} signatures",
+      resultSize: "{size} KB en {width} x {height} px",
     },
     resize: {
       auto: "Automatique",

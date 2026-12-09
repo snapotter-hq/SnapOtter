@@ -729,6 +729,11 @@ export const en = {
       name: "Compress Image",
       description: "Reduce file size by quality or target size, or raise it to a minimum",
     },
+    "signature-for-forms": {
+      name: "Signature for Forms",
+      description:
+        "Crop a signature to its ink, set the exact pixel box, and keep it under a KB cap",
+    },
     "compress-image-to-20kb": {
       name: "Compress Image to 20 KB",
       description: "Compress image file size to under 20 KB",
@@ -1595,6 +1600,30 @@ export const en = {
       original: "Original: {size} KB",
       processed: "Processed: {size} KB",
       saved: "Saved: {percent}%",
+    },
+    "signature-for-forms": {
+      description:
+        "Whiten the paper, crop to the ink, and fit the exact pixel box a portal asks for. The run is refused if the result cannot fit under the size cap.",
+      preset: "Portal size",
+      presetCustom: "Custom size",
+      width: "Width (px)",
+      height: "Height (px)",
+      background: "Background",
+      white: "White",
+      transparent: "Transparent",
+      format: "Format",
+      transparentNeedsPng: "A transparent background needs PNG, so the file is saved as PNG.",
+      maxSizeKb: "Maximum size (KB)",
+      capHint:
+        "If the signature cannot get under this cap at the exact pixel size, the run fails with the numbers instead of returning an oversized file.",
+      threshold: "Ink threshold",
+      thresholdHint: "Lower keeps only dark strokes; raise it to keep faint pen lines.",
+      enterSize: "Enter the exact pixel size and a size cap first.",
+      submit: "Prepare Signature",
+      submitBatch: "Prepare {count} signatures",
+      progressLabel: "Preparing signature",
+      progressLabelBatch: "Preparing {count} signatures",
+      resultSize: "{size} KB at {width} x {height} px",
     },
     resize: {
       auto: "Auto",

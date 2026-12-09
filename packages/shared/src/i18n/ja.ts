@@ -753,6 +753,10 @@ export const ja: TranslationKeys = {
       name: "画像を500 KBに圧縮",
       description: "画像のファイルサイズを500 KB未満に削減",
     },
+    "signature-for-forms": {
+      name: "フォーム用署名",
+      description: "署名をインクまでトリミングし、正確なピクセルサイズに収めてKB上限内に保ちます",
+    },
     "optimize-for-web": {
       name: "Web最適化",
       description: "フォーマット変換、品質調整、ライブプレビューでWeb向けに画像を最適化",
@@ -1608,6 +1612,30 @@ export const ja: TranslationKeys = {
       original: "元：{size} KB",
       processed: "処理後：{size} KB",
       saved: "削減：{percent}%",
+    },
+    "signature-for-forms": {
+      description:
+        "紙を白く整え、インクまでトリミングし、フォームが求める正確なピクセルサイズに収めます。サイズ上限を満たせない場合は、大きなファイルを返さずに処理を拒否します。",
+      preset: "ポータルサイズ",
+      presetCustom: "カスタムサイズ",
+      width: "幅（px）",
+      height: "高さ（px）",
+      background: "背景",
+      white: "白",
+      transparent: "透明",
+      format: "形式",
+      transparentNeedsPng: "透明な背景にはPNGが必要なため、ファイルはPNGで保存されます。",
+      maxSizeKb: "最大サイズ（KB）",
+      capHint:
+        "正確なピクセルサイズでこの上限に収まらない場合、大きすぎるファイルを返さず、数値を示して失敗します。",
+      threshold: "インクのしきい値",
+      thresholdHint: "低い値では濃い線だけを残します。薄いペン線を残すには上げてください。",
+      enterSize: "先に正確なピクセルサイズとサイズ上限を入力してください。",
+      submit: "署名を準備",
+      submitBatch: "{count}件の署名を準備",
+      progressLabel: "署名を準備中",
+      progressLabelBatch: "{count}件の署名を準備中",
+      resultSize: "{width} x {height} px で {size} KB",
     },
     resize: {
       auto: "自動",
