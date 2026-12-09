@@ -1,8 +1,8 @@
 ---
 description: "使用 AI 驱动的转写将语音转换为文本。"
-i18n_source_hash: ae8c6162f871
+i18n_source_hash: 359eab312bad
 i18n_provenance: human
-i18n_output_hash: e67996fe3b92
+i18n_output_hash: 6bbf43537ad3
 i18n_hash_version: 2
 ---
 
@@ -21,6 +21,7 @@ i18n_hash_version: 2
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | language | string | No | `"auto"` | 语言：`auto`、`en`、`de`、`fr`、`es`、`zh`、`ja`、`ko`、`id`、`th`、`vi` |
+| model | string | No | `"small"` | Whisper 模型大小：`tiny`、`base`、`small`、`medium`。转录包中仅附带 `small`；其他大小需要在 `<MODELS_PATH>/faster-whisper-<size>` 下放置模型目录，或设置 `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`，并且在 CPU 上更慢 |
 | outputFormat | string | No | `"txt"` | 输出格式：`txt`、`srt`、`vtt` |
 
 ## Example Request {#example-request}

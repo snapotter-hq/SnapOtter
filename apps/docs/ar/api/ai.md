@@ -1,8 +1,8 @@
 ---
 description: "مرجع محرك الذكاء الاصطناعي مع جميع أدوات التعلم الآلي المحلية. إزالة الخلفية، وتحسين الدقة، وقراءة النصوص (OCR)، واكتشاف الوجوه، وترميم الصور، والمزيد."
-i18n_source_hash: 70bea3e0d4e9
+i18n_source_hash: 899cea891885
 i18n_provenance: machine
-i18n_output_hash: 76c3b986af2b
+i18n_output_hash: f6e7397b4dd6
 i18n_hash_version: 2
 ---
 
@@ -406,6 +406,7 @@ done
 | المعامل | النوع | الافتراضي | الوصف |
 |-----------|------|---------|-------------|
 | `language` | نص | `"auto"` | اللغة: `auto`، `en`، `de`، `fr`، `es`، `zh`، `ja`، `ko`، `id`، `th`، `vi` |
+| `model` | `"tiny"` \| `"base"` \| `"small"` \| `"medium"` | `"small"` | حجم نموذج Whisper: `tiny`، `base`، `small`، `medium`. يتوفر `small` فقط في حزمة النسخ؛ تحتاج الأحجام الأخرى إلى دليل في `<MODELS_PATH>/faster-whisper-<size>` أو `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`، وهي أبطأ على CPU |
 | `outputFormat` | `"txt"` \| `"srt"` \| `"vtt"` | `"txt"` | تنسيق الإخراج |
 
 ## الترجمات التلقائية {#auto-subtitles}

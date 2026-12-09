@@ -1,8 +1,8 @@
 ---
 description: "Référence du moteur d'IA avec tous les outils de ML locaux. Suppression d'arrière-plan, agrandissement, OCR, détection de visages, restauration de photos, et plus encore."
-i18n_source_hash: 70bea3e0d4e9
+i18n_source_hash: 899cea891885
 i18n_provenance: machine
-i18n_output_hash: afc23aa1e2b7
+i18n_output_hash: 203aa90f2379
 i18n_hash_version: 2
 ---
 
@@ -407,6 +407,7 @@ Convertit la parole en texte. Prend en charge les formats de sortie texte brut, 
 | Paramètre | Type | Par défaut | Description |
 |-----------|------|---------|-------------|
 | `language` | string | `"auto"` | Langue : `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| `model` | `"tiny"` \| `"base"` \| `"small"` \| `"medium"` | `"small"` | Taille du modèle Whisper : `tiny`, `base`, `small`, `medium`. Seul `small` est fourni dans le bundle de transcription ; les autres tailles nécessitent un répertoire dans `<MODELS_PATH>/faster-whisper-<size>` ou `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`, et sont plus lentes sur un CPU |
 | `outputFormat` | `"txt"` \| `"srt"` \| `"vtt"` | `"txt"` | Format de sortie |
 
 ## Sous-titres automatiques {#auto-subtitles}

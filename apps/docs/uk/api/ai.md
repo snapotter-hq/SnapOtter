@@ -1,8 +1,8 @@
 ---
 description: "Довідник рушія ШІ з усіма локальними інструментами ML. Видалення фону, збільшення роздільної здатності, OCR, розпізнавання облич, реставрація фото та інше."
-i18n_source_hash: 70bea3e0d4e9
+i18n_source_hash: 899cea891885
 i18n_provenance: machine
-i18n_output_hash: 25645e04a3a1
+i18n_output_hash: 3e9792909a03
 i18n_hash_version: 2
 ---
 
@@ -406,6 +406,7 @@ done
 | Параметр | Тип | За замовчуванням | Опис |
 |-----------|------|---------|-------------|
 | `language` | string | `"auto"` | Мова: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| `model` | `"tiny"` \| `"base"` \| `"small"` \| `"medium"` | `"small"` | Розмір моделі Whisper: `tiny`, `base`, `small`, `medium`. У пакеті транскрипції постачається лише `small`; іншим розмірам потрібен каталог у `<MODELS_PATH>/faster-whisper-<size>` або `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`, і вони повільніші на CPU |
 | `outputFormat` | `"txt"` \| `"srt"` \| `"vtt"` | `"txt"` | Формат виводу |
 
 ## Автосубтитри {#auto-subtitles}

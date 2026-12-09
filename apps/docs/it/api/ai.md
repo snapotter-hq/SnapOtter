@@ -1,8 +1,8 @@
 ---
 description: "Riferimento del motore AI con tutti gli strumenti ML locali. Rimozione dello sfondo, upscaling, OCR, rilevamento dei volti, restauro fotografico e altro ancora."
-i18n_source_hash: 70bea3e0d4e9
+i18n_source_hash: 899cea891885
 i18n_provenance: machine
-i18n_output_hash: 5ab8c6bbdb97
+i18n_output_hash: 8eeca6954bfc
 i18n_hash_version: 2
 ---
 
@@ -406,6 +406,7 @@ Converte il parlato in testo. Supporta i formati di output testo semplice, SRT e
 | Parametro | Tipo | Predefinito | Descrizione |
 |-----------|------|---------|-------------|
 | `language` | string | `"auto"` | Lingua: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| `model` | `"tiny"` \| `"base"` \| `"small"` \| `"medium"` | `"small"` | Dimensione del modello Whisper: `tiny`, `base`, `small`, `medium`. Solo `small` è incluso nel bundle di trascrizione; le altre dimensioni richiedono una directory in `<MODELS_PATH>/faster-whisper-<size>` o `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1` e sono più lente su CPU |
 | `outputFormat` | `"txt"` \| `"srt"` \| `"vtt"` | `"txt"` | Formato di output |
 
 ## Sottotitoli automatici {#auto-subtitles}

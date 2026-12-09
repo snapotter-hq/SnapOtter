@@ -1,8 +1,8 @@
 ---
 description: "Zamienia mowę na tekst dzięki transkrypcji opartej na AI."
-i18n_source_hash: ae8c6162f871
+i18n_source_hash: 359eab312bad
 i18n_provenance: human
-i18n_output_hash: 096d52e44275
+i18n_output_hash: 9b74195993d6
 i18n_hash_version: 2
 ---
 
@@ -21,6 +21,7 @@ Przyjmuje dane formularza multipart z plikiem audio oraz polem JSON `settings`.
 | Parametr | Typ | Wymagany | Domyślny | Opis |
 |-----------|------|----------|---------|-------------|
 | language | string | Nie | `"auto"` | Język: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| model | string | Nie | `"small"` | Rozmiar modelu Whisper: `tiny`, `base`, `small`, `medium`. W pakiecie transkrypcji jest tylko `small`; pozostałe rozmiary wymagają katalogu w `<MODELS_PATH>/faster-whisper-<size>` lub `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1` i są wolniejsze na CPU |
 | outputFormat | string | Nie | `"txt"` | Format wyjściowy: `txt`, `srt`, `vtt` |
 
 ## Example Request {#example-request}

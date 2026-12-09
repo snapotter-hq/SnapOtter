@@ -1,8 +1,8 @@
 ---
 description: "Ubah ucapan menjadi teks dengan transkripsi bertenaga AI."
-i18n_source_hash: ae8c6162f871
+i18n_source_hash: 359eab312bad
 i18n_provenance: human
-i18n_output_hash: d631e04941c0
+i18n_output_hash: 98ae72cbc1c3
 i18n_hash_version: 2
 ---
 
@@ -21,6 +21,7 @@ Menerima multipart form data berisi file audio dan field JSON `settings`.
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | language | string | No | `"auto"` | Bahasa: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| model | string | No | `"small"` | Ukuran model Whisper: `tiny`, `base`, `small`, `medium`. Hanya `small` yang disertakan dalam bundel transkripsi; ukuran lain memerlukan direktori di `<MODELS_PATH>/faster-whisper-<size>` atau `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`, dan lebih lambat di CPU |
 | outputFormat | string | No | `"txt"` | Format output: `txt`, `srt`, `vtt` |
 
 ## Example Request {#example-request}

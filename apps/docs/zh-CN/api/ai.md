@@ -1,8 +1,8 @@
 ---
 description: "AI 引擎参考，涵盖所有本地 ML 工具。抠图、放大、OCR、人脸检测、照片修复等。"
-i18n_source_hash: 70bea3e0d4e9
+i18n_source_hash: 899cea891885
 i18n_provenance: machine
-i18n_output_hash: add1ba3d2bc6
+i18n_output_hash: 733249d9aad6
 i18n_hash_version: 2
 ---
 
@@ -406,6 +406,7 @@ done
 | 参数 | 类型 | 默认值 | 说明 |
 |-----------|------|---------|-------------|
 | `language` | string | `"auto"` | 语言：`auto`、`en`、`de`、`fr`、`es`、`zh`、`ja`、`ko`、`id`、`th`、`vi` |
+| `model` | `"tiny"` \| `"base"` \| `"small"` \| `"medium"` | `"small"` | Whisper 模型大小：`tiny`、`base`、`small`、`medium`。转录包中仅附带 `small`；其他大小需要在 `<MODELS_PATH>/faster-whisper-<size>` 下放置模型目录，或设置 `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`，并且在 CPU 上更慢 |
 | `outputFormat` | `"txt"` \| `"srt"` \| `"vtt"` | `"txt"` | 输出格式 |
 
 ## 自动字幕 {#auto-subtitles}
