@@ -1,3 +1,4 @@
+import { TOOL_SETTING_LIMITS } from "@snapotter/shared";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import type React from "react";
 import { useState } from "react";
@@ -190,7 +191,7 @@ export function SharpeningSettings() {
               clearPreset();
             }}
             min={0}
-            max={500}
+            max={TOOL_SETTING_LIMITS.sharpening.amount}
             step={1}
             hint="%"
           />

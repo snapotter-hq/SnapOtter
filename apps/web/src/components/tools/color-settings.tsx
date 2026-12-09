@@ -243,6 +243,8 @@ export function ColorControls({
           max={100}
           hint="green / magenta"
         />
+        {/* Hue is periodic: the route wraps any integer into -180..180, so this
+            one-period slider reaches every distinct rotation (#5766). */}
         <SliderControl
           label={t.toolSettings.color.hue}
           id="hue"

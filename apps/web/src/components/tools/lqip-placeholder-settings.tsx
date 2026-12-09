@@ -1,3 +1,4 @@
+import { TOOL_SETTING_LIMITS } from "@snapotter/shared";
 import { Check, Copy, X } from "lucide-react";
 import { useState } from "react";
 import { CopyFeedback, useCopyNonce } from "@/components/common/copy-feedback";
@@ -101,7 +102,7 @@ export function LqipPlaceholderSettings() {
           id="lqip-width"
           type="range"
           min={4}
-          max={64}
+          max={TOOL_SETTING_LIMITS["lqip-placeholder"].width}
           value={width}
           onChange={(e) => setWidth(Number(e.target.value))}
           className="w-full mt-1"

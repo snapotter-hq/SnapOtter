@@ -1,4 +1,8 @@
-import { MAX_RESIZE_OUTPUT_DIMENSION, ToolInputError } from "@snapotter/shared";
+import {
+  MAX_RESIZE_OUTPUT_DIMENSION,
+  TOOL_SETTING_LIMITS,
+  ToolInputError,
+} from "@snapotter/shared";
 import type { FastifyInstance } from "fastify";
 import { beforeAll, describe, expect, it } from "vitest";
 import { assertOutputRasterFits } from "../../../apps/api/src/lib/output-budget.js";
@@ -80,6 +84,14 @@ describe("per-tool settings caps accept values the engine handles (#4406)", () =
     expect(parses("sharpening", { amount: 100_000_001 })).toBe(false);
     expect(qrSettingsSchema.safeParse({ text: "1".repeat(7089) }).success).toBe(true);
     expect(qrSettingsSchema.safeParse({ text: "1".repeat(7090) }).success).toBe(false);
+    expect(
+      qrSettingsSchema.safeParse({ text: "1", size: TOOL_SETTING_LIMITS["qr-generate"].size })
+        .success,
+    ).toBe(true);
+    expect(
+      qrSettingsSchema.safeParse({ text: "1", size: TOOL_SETTING_LIMITS["qr-generate"].size + 1 })
+        .success,
+    ).toBe(false);
   });
 
   it("leaves settings with no engine limit uncapped", () => {

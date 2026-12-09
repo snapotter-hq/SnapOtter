@@ -1,3 +1,4 @@
+import { TOOL_SETTING_LIMITS } from "@snapotter/shared";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
@@ -366,7 +367,7 @@ export function BorderControls({
           id="border-width"
           type="range"
           min={0}
-          max={200}
+          max={TOOL_SETTING_LIMITS.border.borderWidth}
           value={borderWidth}
           onChange={(e) => {
             setBorderWidth(Number(e.target.value));
