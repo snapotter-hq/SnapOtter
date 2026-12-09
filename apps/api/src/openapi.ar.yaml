@@ -5746,7 +5746,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/FeatureNotInstalledError'
         '503':
-          description: تعذّرت إضافة OCR إلى الطابور
+          description: تعذّر على الخادم إضافة مهمة OCR إلى طابوره (`OCR_QUEUE_FAILED`). أعد المحاولة بعد قليل؛ وإذا استمر الأمر، فتحقّق من أن Redis يعمل ويمكن الوصول إليه.
           content:
             application/json:
               schema:
@@ -17038,7 +17038,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/FeatureNotInstalledError'
         '503':
-          description: تعذّرت إضافة OCR لملف PDF إلى الطابور
+          description: تعذّر على الخادم إضافة مهمة OCR لملف PDF إلى طابوره (`OCR_QUEUE_FAILED`). أعد المحاولة بعد قليل؛ وإذا استمر الأمر، فتحقّق من أن Redis يعمل ويمكن الوصول إليه.
           content:
             application/json:
               schema:
@@ -35874,9 +35874,9 @@ x-i18n:
       provenance: machine
       outputHash: fee6c090ad6e
     ptr:/paths/~1api~1v1~1tools~1image~1ocr/post/responses/503/description:
-      sourceHash: 8577793223fe
+      sourceHash: b49382a17f77
       provenance: machine
-      outputHash: eb68e0aeb5e7
+      outputHash: 5580d19e65b5
     ptr:/paths/~1api~1v1~1tools~1image~1info/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 9c9522ae2cb1
       provenance: machine
@@ -39526,9 +39526,9 @@ x-i18n:
       provenance: machine
       outputHash: fee6c090ad6e
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/responses/503/description:
-      sourceHash: 88465ae2500b
+      sourceHash: e0cd30e33d15
       provenance: machine
-      outputHash: ad412adbdbab
+      outputHash: f8216db3de4a
     ptr:/paths/~1api~1v1~1tools~1files~1chart-maker/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 3ed997a967f0
       provenance: machine

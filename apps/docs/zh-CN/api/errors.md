@@ -1,9 +1,9 @@
 ---
 title: "错误码"
 description: "错误响应体的结构、稳定的错误码，以及每种错误的处理方式。"
-i18n_source_hash: a39c9f874b28
+i18n_source_hash: 661c32f661f9
 i18n_provenance: machine
-i18n_output_hash: f9c8ad181fb5
+i18n_output_hash: ebb60049fc63
 i18n_hash_version: 2
 ---
 
@@ -183,6 +183,7 @@ SCIM 路由返回 RFC 7644 错误信封（`schemas`、`detail`、`status`，有�
 | `TARGET_SIZE_UNREACHABLE` | 400 | 压缩或证件照的大小限制，即使缩小尺寸后也无法使文件小于所要求的大小。 | 请求更大的目标大小，或先裁剪图片。 |
 | `TOO_MANY_PAGES` | 400 | OCR 被要求处理的页数超过了单个任务可处理的上限。 | 通过页码范围选择更少的页。 |
 | `OCR_OUTPUT_TOO_LARGE` | 500 | 对多页 TIFF 做 OCR 时，各页读取的文本超过 1,000,000 字节，超出了单个结果可存储的大小。 | 将 TIFF 拆分为更小的文件，并分别运行 OCR。 |
+| `OCR_QUEUE_FAILED` | 503 | 服务器无法将 OCR 任务加入队列，通常是因为无法访问 Redis 或队列服务。 | 请稍后重试。如果问题持续，请检查 Redis 是否正在运行且可访问。 |
 | `METADATA_DAMAGED` | 400 | 编辑元数据发现图片现有的 EXIF 数据已损坏，因此无法安全地重写。 | 先用移除图片元数据清除元数据，然后再编辑。 |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML 或 Markdown 转 PDF 发现了对网络上图片、样式表或字体的引用，而服务器不会获取这些资源。 | 将资源嵌入文件中（例如使用 `data:` URI），然后重试。 |
 

@@ -5716,7 +5716,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/FeatureNotInstalledError'
         '503':
-          description: OCR をキューに登録できませんでした
+          description: サーバーは OCR ジョブをキューに追加できませんでした（`OCR_QUEUE_FAILED`）。しばらくしてから再試行してください。解消しない場合は、Redis が起動していて到達可能か確認してください。
           content:
             application/json:
               schema:
@@ -16982,7 +16982,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/FeatureNotInstalledError'
         '503':
-          description: PDF の OCR をキューに登録できませんでした
+          description: サーバーは PDF OCR ジョブをキューに追加できませんでした（`OCR_QUEUE_FAILED`）。しばらくしてから再試行してください。解消しない場合は、Redis が起動していて到達可能か確認してください。
           content:
             application/json:
               schema:
@@ -35803,9 +35803,9 @@ x-i18n:
       provenance: machine
       outputHash: 36664c26898c
     ptr:/paths/~1api~1v1~1tools~1image~1ocr/post/responses/503/description:
-      sourceHash: 8577793223fe
+      sourceHash: b49382a17f77
       provenance: machine
-      outputHash: b614fcb31753
+      outputHash: 62d23e7ce2c1
     ptr:/paths/~1api~1v1~1tools~1image~1info/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 9c9522ae2cb1
       provenance: machine
@@ -39455,9 +39455,9 @@ x-i18n:
       provenance: machine
       outputHash: 36664c26898c
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/responses/503/description:
-      sourceHash: 88465ae2500b
+      sourceHash: e0cd30e33d15
       provenance: machine
-      outputHash: 157543638ed1
+      outputHash: df1f346b4ded
     ptr:/paths/~1api~1v1~1tools~1files~1chart-maker/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 3ed997a967f0
       provenance: machine

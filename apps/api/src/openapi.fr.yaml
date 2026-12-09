@@ -5747,7 +5747,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/FeatureNotInstalledError'
         '503':
-          description: L'OCR n'a pas pu être mis en file d'attente
+          description: Le serveur n'a pas pu ajouter la tâche OCR à sa file d'attente (`OCR_QUEUE_FAILED`). Réessayez sous peu ; si le problème persiste, vérifiez que Redis est en cours d'exécution et accessible.
           content:
             application/json:
               schema:
@@ -17012,7 +17012,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/FeatureNotInstalledError'
         '503':
-          description: L'OCR du PDF n'a pas pu être mis en file d'attente
+          description: Le serveur n'a pas pu ajouter la tâche OCR du PDF à sa file d'attente (`OCR_QUEUE_FAILED`). Réessayez sous peu ; si le problème persiste, vérifiez que Redis est en cours d'exécution et accessible.
           content:
             application/json:
               schema:
@@ -35846,9 +35846,9 @@ x-i18n:
       provenance: machine
       outputHash: eaaa58bd21cb
     ptr:/paths/~1api~1v1~1tools~1image~1ocr/post/responses/503/description:
-      sourceHash: 8577793223fe
+      sourceHash: b49382a17f77
       provenance: machine
-      outputHash: af3efebeb226
+      outputHash: 75e92e202e86
     ptr:/paths/~1api~1v1~1tools~1image~1info/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 9c9522ae2cb1
       provenance: machine
@@ -39498,9 +39498,9 @@ x-i18n:
       provenance: machine
       outputHash: eaaa58bd21cb
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/responses/503/description:
-      sourceHash: 88465ae2500b
+      sourceHash: e0cd30e33d15
       provenance: machine
-      outputHash: 07226f980e33
+      outputHash: 4c604a8b87da
     ptr:/paths/~1api~1v1~1tools~1files~1chart-maker/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 3ed997a967f0
       provenance: machine

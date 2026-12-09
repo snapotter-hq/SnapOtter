@@ -388,8 +388,9 @@ describe("OCR route enqueue safety", () => {
       },
     };
 
+    let enqueueErr: unknown;
     try {
-      await expect(routeHandler?.(request, reply)).resolves.toBeDefined();
+      enqueueErr = await routeHandler?.(request, reply).catch((e: unknown) => e);
     } finally {
       env.MAX_UPLOAD_SIZE_MB = originalLimit;
     }
@@ -400,8 +401,8 @@ describe("OCR route enqueue safety", () => {
     });
     expect(mocks.hasPersistedJobRow).toHaveBeenCalledWith(enqueuedJobId, request.log);
     expect(mocks.deleteObject).toHaveBeenCalledWith("uploads/ocr-job/scan.png");
-    expect(reply.statusCode).toBe(503);
-    expect(reply.payload).toMatchObject({ error: "Failed to queue OCR" });
+    expect(enqueueErr).toMatchObject({ statusCode: 503, code: "OCR_QUEUE_FAILED" });
+    expect(reply.payload).toBeUndefined();
   });
 
   it("rethrows a 429 quota rejection from enqueueToolJob after deleting the upload when no jobs row was persisted (#2616)", async () => {
@@ -497,12 +498,11 @@ describe("OCR route enqueue safety", () => {
       },
     };
 
-    await expect(routeHandler?.(request, reply)).resolves.toBeDefined();
+    const enqueueErr = await routeHandler?.(request, reply).catch((e: unknown) => e);
     const enqueuedJobId = mocks.enqueueToolJob.mock.calls[0]?.[0]?.jobId as string;
     expect(mocks.hasPersistedJobRow).toHaveBeenCalledWith(enqueuedJobId, request.log);
     expect(mocks.deleteObject).not.toHaveBeenCalled();
-    expect(reply.statusCode).toBe(503);
-    expect(reply.payload).toMatchObject({ error: "Failed to queue OCR" });
+    expect(enqueueErr).toMatchObject({ statusCode: 503, code: "OCR_QUEUE_FAILED" });
   });
 
   it("keeps the uploaded image when the client disconnected during enqueue after the durable jobs row was committed (#2616)", async () => {
@@ -988,7 +988,7 @@ describe("OCR route enqueue safety", () => {
           mocks.enqueueToolJob.mockRejectedValueOnce(new Error("Redis unavailable"));
         },
         503,
-        { error: "Failed to queue OCR" },
+        { code: "OCR_QUEUE_FAILED" },
       ],
     ])(
       "logs a warning with { err, jobId, key } and keeps the primary %s response when deleteObject rejects",
@@ -1023,10 +1023,19 @@ describe("OCR route enqueue safety", () => {
           },
         };
 
-        await routeHandler?.(request, reply);
+        const outcome = await routeHandler?.(request, reply).catch((e: unknown) => e);
 
-        expect(reply.statusCode).toBe(expectedStatus);
-        expect(reply.payload).toMatchObject(expectedPayload);
+        // The enqueue failure is thrown to the global handler; the rest reply.
+        if (outcome instanceof Error) {
+          expect(outcome).toMatchObject({
+            statusCode: expectedStatus,
+            ...expectedPayload,
+          });
+          expect(reply.payload).toBeUndefined();
+        } else {
+          expect(reply.statusCode).toBe(expectedStatus);
+          expect(reply.payload).toMatchObject(expectedPayload);
+        }
         expect(mocks.deleteObject).toHaveBeenCalledWith("uploads/ocr-job/scan.png");
         expect(warn).toHaveBeenCalledTimes(1);
         expect(warn).toHaveBeenCalledWith(
@@ -1141,9 +1150,17 @@ describe("OCR route enqueue safety", () => {
           },
         };
 
-        await routeHandler?.(request, reply);
+        const outcome = await routeHandler?.(request, reply).catch((e: unknown) => e);
 
-        expect(reply.statusCode).toBe(expectedStatus);
+        // The enqueue failure is thrown to the global handler; the rest reply.
+        if (outcome instanceof Error) {
+          expect(outcome).toMatchObject({
+            statusCode: expectedStatus,
+            code: "OCR_QUEUE_FAILED",
+          });
+        } else {
+          expect(reply.statusCode).toBe(expectedStatus);
+        }
         expect(mocks.insertToolJobAlias).toHaveBeenCalledTimes(1);
         const stampedJobId = mocks.insertToolJobAlias.mock.calls[0][0].jobId as string;
         expect(mocks.cancelSingleJobGuarded).toHaveBeenCalledWith({
@@ -1218,8 +1235,8 @@ describe("OCR route enqueue safety", () => {
           return payload;
         },
       };
-      await routeHandler?.(req2, reply2);
-      expect(reply2.statusCode).toBe(503);
+      const enqueueErr = await routeHandler?.(req2, reply2).catch((e: unknown) => e);
+      expect(enqueueErr).toMatchObject({ statusCode: 503, code: "OCR_QUEUE_FAILED" });
       expect(mocks.cancelSingleJobGuarded).not.toHaveBeenCalled();
     });
 

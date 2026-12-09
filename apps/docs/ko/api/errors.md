@@ -1,9 +1,9 @@
 ---
 title: "오류 코드"
 description: "오류 본문의 형식, 안정적인 코드, 그리고 각 코드에 대한 대응 방법입니다."
-i18n_source_hash: a39c9f874b28
+i18n_source_hash: 661c32f661f9
 i18n_provenance: machine
-i18n_output_hash: 6589e77ee43c
+i18n_output_hash: aff3a0614857
 i18n_hash_version: 2
 ---
 
@@ -183,6 +183,7 @@ SCIM 경로는 RFC 7644 오류 봉투(`schemas`, `detail`, `status`, 때로는 `
 | `TARGET_SIZE_UNREACHABLE` | 400 | 압축 또는 여권 사진의 크기 제한이 크기를 줄여도 파일을 요청한 크기 이하로 만들 수 없습니다. | 목표 크기를 더 크게 지정하거나 먼저 이미지를 자르세요. |
 | `TOO_MANY_PAGES` | 400 | OCR이 한 작업에서 처리하는 것보다 많은 페이지를 요청받았습니다. | 페이지 범위로 더 적은 페이지를 선택하세요. |
 | `OCR_OUTPUT_TOO_LARGE` | 500 | 여러 페이지 TIFF의 OCR이 페이지 전체에서 1,000,000바이트를 넘는 텍스트를 읽었으며, 이는 하나의 결과에 저장할 수 있는 양보다 많습니다. | TIFF를 더 작은 파일로 나눈 뒤 각각 OCR을 실행하세요. |
+| `OCR_QUEUE_FAILED` | 503 | 서버가 OCR 작업을 대기열에 추가하지 못했습니다. 보통 Redis 또는 대기열 서비스에 연결할 수 없기 때문입니다. | 잠시 후 다시 시도하세요. 계속되면 Redis가 실행 중이고 연결 가능한지 확인하세요. |
 | `METADATA_DAMAGED` | 400 | 메타데이터 편집에서 이미지의 기존 EXIF 데이터가 손상된 것을 발견해 안전하게 다시 쓸 수 없습니다. | 먼저 이미지 메타데이터 제거로 메타데이터를 제거한 후 편집하세요. |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML 또는 Markdown을 PDF로 변환하는 중 네트워크에 있는 이미지, 스타일시트 또는 글꼴에 대한 참조를 발견했으며, 서버는 이를 가져오지 않습니다. | 리소스를 파일에 포함한(예: `data:` URI로) 후 다시 시도하세요. |
 

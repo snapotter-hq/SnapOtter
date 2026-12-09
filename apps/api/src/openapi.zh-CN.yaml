@@ -5715,7 +5715,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/FeatureNotInstalledError'
         '503':
-          description: 无法将 OCR 任务加入队列
+          description: 服务器无法将 OCR 任务加入队列（`OCR_QUEUE_FAILED`）。请稍后重试；如果问题持续，请检查 Redis 是否正在运行且可访问。
           content:
             application/json:
               schema:
@@ -16978,7 +16978,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/FeatureNotInstalledError'
         '503':
-          description: 无法将 PDF OCR 任务加入队列
+          description: 服务器无法将 PDF OCR 任务加入队列（`OCR_QUEUE_FAILED`）。请稍后重试；如果问题持续，请检查 Redis 是否正在运行且可访问。
           content:
             application/json:
               schema:
@@ -35797,9 +35797,9 @@ x-i18n:
       provenance: machine
       outputHash: e79596bc61b9
     ptr:/paths/~1api~1v1~1tools~1image~1ocr/post/responses/503/description:
-      sourceHash: 8577793223fe
+      sourceHash: b49382a17f77
       provenance: machine
-      outputHash: ad526c492cd5
+      outputHash: 2d9b207a49d5
     ptr:/paths/~1api~1v1~1tools~1image~1info/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 9c9522ae2cb1
       provenance: machine
@@ -39449,9 +39449,9 @@ x-i18n:
       provenance: machine
       outputHash: e79596bc61b9
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/responses/503/description:
-      sourceHash: 88465ae2500b
+      sourceHash: e0cd30e33d15
       provenance: machine
-      outputHash: 91895be2be55
+      outputHash: 332769673c58
     ptr:/paths/~1api~1v1~1tools~1files~1chart-maker/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 3ed997a967f0
       provenance: machine

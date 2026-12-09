@@ -5685,7 +5685,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/FeatureNotInstalledError"
         "503":
-          description: OCR could not be queued
+          description: >-
+            The server could not add the OCR job to its queue
+            (`OCR_QUEUE_FAILED`). Retry shortly; if it persists, check that
+            Redis is running and reachable.
           content:
             application/json:
               schema:
@@ -16798,7 +16801,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/FeatureNotInstalledError"
         "503":
-          description: PDF OCR could not be queued
+          description: >-
+            The server could not add the PDF OCR job to its queue
+            (`OCR_QUEUE_FAILED`). Retry shortly; if it persists, check that
+            Redis is running and reachable.
           content:
             application/json:
               schema:

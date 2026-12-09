@@ -180,6 +180,7 @@ Tools, batch runs, and pipelines that need an optional AI bundle use these codes
 | `TARGET_SIZE_EXCEEDED` | 400 | Target-size compression returned a file larger than the requested target. | Ask for a larger target size, or crop the image first. |
 | `TOO_MANY_PAGES` | 400 | OCR was asked for more pages than it processes in one job. | Select fewer pages with the page range. |
 | `OCR_OUTPUT_TOO_LARGE` | 500 | OCR on a multi-page TIFF read more than 1,000,000 bytes of text across its pages, which is more than one result can store. | Split the TIFF into smaller files and run OCR on each. |
+| `OCR_QUEUE_FAILED` | 503 | The server could not add the OCR job to its queue, usually because Redis or the queue service is unreachable. | Retry shortly. If it keeps happening, check that Redis is running and reachable. |
 | `METADATA_DAMAGED` | 400 | Edit Metadata found the image's existing EXIF data damaged, so it can't rewrite it safely. | Strip the metadata with Remove Image Metadata first, then edit. |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML or Markdown to PDF found a reference to an image, stylesheet, or font on the network, which the server doesn't fetch. | Embed the resource in the file (for example as a `data:` URI), then retry. |
 

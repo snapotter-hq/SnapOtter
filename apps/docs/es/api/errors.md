@@ -1,9 +1,9 @@
 ---
 title: "Códigos de error"
 description: "La estructura del cuerpo de error, los códigos estables y qué hacer ante cada uno."
-i18n_source_hash: a39c9f874b28
+i18n_source_hash: 661c32f661f9
 i18n_provenance: machine
-i18n_output_hash: 0ccefdf4d9e0
+i18n_output_hash: dcbfe591fbd5
 i18n_hash_version: 2
 ---
 
@@ -183,6 +183,7 @@ Las herramientas, ejecuciones por lotes y pipelines que necesitan un paquete de 
 | `TARGET_SIZE_UNREACHABLE` | 400 | La compresión, o el límite de tamaño de una foto de pasaporte, no puede dejar el archivo por debajo del tamaño solicitado, ni siquiera reduciendo su escala. | Pida un tamaño objetivo mayor o recorte primero la imagen. |
 | `TOO_MANY_PAGES` | 400 | Se pidió a OCR más páginas de las que procesa en un solo trabajo. | Seleccione menos páginas con el rango de páginas. |
 | `OCR_OUTPUT_TOO_LARGE` | 500 | El OCR de un TIFF de varias páginas leyó más de 1,000,000 de bytes de texto entre sus páginas, más de lo que puede almacenar un solo resultado. | Divida el TIFF en archivos más pequeños y ejecute OCR en cada uno. |
+| `OCR_QUEUE_FAILED` | 503 | El servidor no pudo añadir el trabajo de OCR a su cola, normalmente porque Redis o el servicio de colas no es accesible. | Vuelva a intentarlo en breve. Si persiste, compruebe que Redis esté en ejecución y sea accesible. |
 | `METADATA_DAMAGED` | 400 | Edit Metadata encontró dañados los datos EXIF existentes de la imagen, por lo que no puede reescribirlos de forma segura. | Elimine primero los metadatos con Remove Image Metadata y luego edite. |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML o Markdown a PDF encontró una referencia a una imagen, hoja de estilos o fuente en la red, que el servidor no descarga. | Incruste el recurso en el archivo (por ejemplo como URI `data:`) y reintente. |
 

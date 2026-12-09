@@ -1,9 +1,9 @@
 ---
 title: "Hata kodları"
 description: "Hata gövdesinin yapısı, kararlı kodlar ve her biri için yapılması gerekenler."
-i18n_source_hash: a39c9f874b28
+i18n_source_hash: 661c32f661f9
 i18n_provenance: machine
-i18n_output_hash: 79c7d7ccda85
+i18n_output_hash: 5cf73ec23cf2
 i18n_hash_version: 2
 ---
 
@@ -183,6 +183,7 @@ Yinelenen ekip veya rol adları genel `CONFLICT` döndürür, eksik bir ekip vey
 | `TARGET_SIZE_UNREACHABLE` | 400 | Sıkıştırma veya vesikalık fotoğrafın boyut sınırı, ölçeği küçültülse bile dosyayı istenen boyutun altına indiremiyor. | Daha büyük bir hedef boyut isteyin veya önce görüntüyü kırpın. |
 | `TOO_MANY_PAGES` | 400 | OCR'den, bir işte işlediğinden daha fazla sayfa istendi. | Sayfa aralığıyla daha az sayfa seçin. |
 | `OCR_OUTPUT_TOO_LARGE` | 500 | Çok sayfalı bir TIFF üzerindeki OCR, sayfaları boyunca 1.000.000 bayttan fazla metin okudu; bu, tek bir sonucun saklayabileceğinden fazladır. | TIFF'i daha küçük dosyalara bölün ve her birinde OCR çalıştırın. |
+| `OCR_QUEUE_FAILED` | 503 | Sunucu OCR işini kuyruğa ekleyemedi; genellikle Redis'e veya kuyruk hizmetine ulaşılamıyor. | Kısa süre sonra tekrar deneyin. Sorun sürerse Redis'in çalıştığını ve erişilebilir olduğunu kontrol edin. |
 | `METADATA_DAMAGED` | 400 | Edit Metadata, görüntünün mevcut EXIF verisini hasarlı buldu, bu yüzden güvenli şekilde yeniden yazamıyor. | Önce Remove Image Metadata ile meta verileri temizleyin, ardından düzenleyin. |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML veya Markdown'dan PDF'ye dönüştürme, ağdaki bir görüntüye, stil sayfasına veya yazı tipine başvuru buldu; sunucu bunları getirmez. | Kaynağı dosyaya gömün (örneğin `data:` URI olarak), ardından yeniden deneyin. |
 
