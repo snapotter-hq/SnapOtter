@@ -679,9 +679,9 @@ describe("feature bundle route contracts", () => {
       const res = await postInstall("transcription");
 
       expect(res.statusCode).toBe(500);
-      // A plain Error with no status is masked by the production handler
-      // (#1243); the cause is in the operator-facing row below.
-      expect(JSON.parse(res.body).error).toBe("Internal server error");
+      // This spec runs its routes on a bespoke Fastify app with no production
+      // error handler, so Fastify's default body carries the message.
+      expect(JSON.parse(res.body).message).toMatch(/Unable to acquire the AI install lock/);
       expect(hoisted.spawnMock).not.toHaveBeenCalled();
 
       const row = await getBundleRow("transcription");
