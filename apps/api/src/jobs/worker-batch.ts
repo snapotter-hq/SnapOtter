@@ -5,7 +5,11 @@ import type { Job } from "bullmq";
 import { and, eq, notInArray } from "drizzle-orm";
 import { env } from "../config.js";
 import { db, schema } from "../db/index.js";
-import { type BatchFileError, buildFileErrors } from "../lib/batch-file-errors.js";
+import {
+  type BatchFileError,
+  buildFileErrors,
+  mergePreFailureFileErrors,
+} from "../lib/batch-file-errors.js";
 import { type BatchFileNotes, pickChildFileNotes } from "../lib/batch-file-notes.js";
 import { allFailedFault, allFailedInputCode, type BatchFault } from "../lib/engine-unavailable.js";
 import { reportError } from "../lib/error-report.js";
@@ -572,8 +576,13 @@ export async function processBatchFinalize(job: Job<ToolJobData>): Promise<ToolJ
   const fileNotes: Record<string, BatchFileNotes> = {};
   // Why each upload that failed did so (#4199). Without it the client can only
   // see the gap in fileResults and falls back to "not found in batch results",
-  // which hides the tool's own reason and the code a panel keys on.
-  const fileErrors: Record<string, BatchFileError> = buildFileErrors(manifest, fileIndexMap);
+  // which hides the tool's own reason and the code a panel keys on. Inputs that
+  // failed before the flow never reach the manifest, so their reasons travel in
+  // the finalize settings and are folded in here (#5737).
+  const fileErrors: Record<string, BatchFileError> = mergePreFailureFileErrors(
+    buildFileErrors(manifest, fileIndexMap),
+    settings.preFailureFaults,
+  );
   const successEntries: Array<{ filename: string; outputRef: string }> = [];
   for (const entry of manifest) {
     if (!entry.outputRef) continue;

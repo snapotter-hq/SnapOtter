@@ -304,6 +304,13 @@ describe("X-File-Results header", () => {
     expect(fileResults["0"]).toBeUndefined();
     expect(fileResults["1"]).toMatch(/real/);
 
+    // The empty upload's reason and code ride on X-File-Errors, keyed like
+    // X-File-Results, so the client says "File is empty" instead of the
+    // generic "not found in batch results" (#5737).
+    const fileErrors = JSON.parse(decodeURIComponent(res.headers["x-file-errors"] as string));
+    expect(fileErrors["0"]).toEqual({ error: "File is empty" });
+    expect(fileErrors["1"]).toBeUndefined();
+
     const zip = new AdmZip(res.rawPayload);
     expect(zip.getEntries()).toHaveLength(1);
   });

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { buildFileErrors, compactFileErrors } from "../../../apps/api/src/lib/batch-file-errors.js";
+import {
+  buildFileErrors,
+  compactFileErrors,
+  mergePreFailureFileErrors,
+} from "../../../apps/api/src/lib/batch-file-errors.js";
 
 describe("buildFileErrors (#4199)", () => {
   it("keys each failure by the upload index, not the flow index", () => {
@@ -26,6 +30,53 @@ describe("buildFileErrors (#4199)", () => {
 
   it("is empty when every file succeeded", () => {
     expect(buildFileErrors([{ index: 0, outputRef: "outputs/a/out.png" }], [0])).toEqual({});
+  });
+});
+
+describe("mergePreFailureFileErrors (#5737)", () => {
+  it("adds an ingress failure's reason and code under its upload index", () => {
+    // Upload 0 was empty, so flow index 0 is upload 1: the pre-failure's own
+    // index is the only thing that puts its reason on the right entry.
+    const merged = mergePreFailureFileErrors(
+      { "2": { error: "No text layer", code: "NO_TEXT_LAYER" } },
+      [
+        { originalIndex: 0, filename: "empty.png", error: "File is empty" },
+        { originalIndex: 1, filename: "scan.pdf", error: "No text layer", code: "NO_TEXT_LAYER" },
+      ],
+    );
+
+    expect(merged).toEqual({
+      "0": { error: "File is empty" },
+      "1": { error: "No text layer", code: "NO_TEXT_LAYER" },
+      "2": { error: "No text layer", code: "NO_TEXT_LAYER" },
+    });
+  });
+
+  it("skips a fault a route queued before it recorded the upload index", () => {
+    const fileErrors = { "1": { error: "Corrupt image" } };
+
+    expect(
+      mergePreFailureFileErrors(fileErrors, [
+        { filename: "legacy.png", error: "File is empty" },
+        { originalIndex: "0", error: "not an index" },
+        { originalIndex: 2 },
+      ]),
+    ).toEqual(fileErrors);
+  });
+
+  it("strips internal paths, matching the batch's own error list", () => {
+    const merged = mergePreFailureFileErrors({}, [
+      { originalIndex: 0, error: "qpdf failed on /data/workspace/uploads/a.pdf" },
+    ]);
+
+    expect(merged).toEqual({ "0": { error: "qpdf failed on [internal]" } });
+  });
+
+  it("returns the map unchanged for a job with no pre-failures", () => {
+    const fileErrors = { "0": { error: "Corrupt image" } };
+
+    expect(mergePreFailureFileErrors(fileErrors, undefined)).toBe(fileErrors);
+    expect(mergePreFailureFileErrors(fileErrors, [])).toEqual(fileErrors);
   });
 });
 
