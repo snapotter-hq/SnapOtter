@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_source_hash: aaf2dd713e34
+i18n_source_hash: afdb5f803e63
 i18n_provenance: human
-i18n_output_hash: 32422c7117a6
+i18n_output_hash: 819b901dddf0
 i18n_hash_version: 2
 ---
 
@@ -786,3 +786,4 @@ Mọi lỗi đều trả về JSON:
 | 429 | Bị giới hạn tốc độ (xem `RATE_LIMIT_PER_MIN`) |
 | 409 | Bundle tính năng AI cần thiết chưa được cài đặt (`FEATURE_NOT_INSTALLED`) |
 | 500 | Lỗi máy chủ nội bộ |
+| 503 | Máy chủ không thể lưu tệp tải lên hoặc kết quả, hoặc không thể chạy công cụ xử lý cần thiết. `code` cho biết trường hợp nào. Lỗi lưu trữ là một trong các mã `workspace-cap` (tệp tải lên không vừa với dung lượng lưu trữ còn lại của không gian làm việc), `disk-free-floor` (đĩa dưới ngưỡng dung lượng trống), `storage-full`, `storage-not-writable`, `storage-write-failed` hoặc `storage-unavailable` (không thể kết nối tới hệ thống tệp cục bộ hoặc dịch vụ S3). `ENGINE_UNAVAILABLE` nghĩa là bộ giải mã, ffprobe hoặc qpdf không thể chạy. Hãy thử lại sau một lát. Lỗi lưu trữ sẽ hết khi dung lượng được giải phóng hoặc dịch vụ lưu trữ phục hồi; `ENGINE_UNAVAILABLE` sẽ hết khi quản trị viên sửa chữa hoặc cài đặt lại công cụ xử lý. |

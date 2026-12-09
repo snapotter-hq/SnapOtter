@@ -1,8 +1,8 @@
 ---
 description: "전체 REST API 레퍼런스. 도구 엔드포인트, 배치 처리, 파이프라인, 파일 라이브러리, 인증, 팀, 관리 작업."
-i18n_source_hash: aaf2dd713e34
+i18n_source_hash: afdb5f803e63
 i18n_provenance: human
-i18n_output_hash: 8160fc2ede66
+i18n_output_hash: daad47ced6a9
 i18n_hash_version: 2
 ---
 
@@ -786,3 +786,4 @@ SCIM 디스커버리 엔드포인트는 공개입니다. 사용자 및 그룹 �
 | 429 | 속도 제한(`RATE_LIMIT_PER_MIN` 참고) |
 | 409 | 필수 AI 기능 번들이 설치되지 않음(`FEATURE_NOT_INSTALLED`) |
 | 500 | 내부 서버 오류 |
+| 503 | 서버가 업로드나 결과를 저장할 수 없거나 필요한 엔진을 실행할 수 없습니다. `code`이 어느 경우인지 알려 줍니다. 저장소 오류는 `workspace-cap`(업로드가 남은 작업 공간 저장소에 들어가지 않음), `disk-free-floor`(디스크 여유 공간이 하한 미만), `storage-full`, `storage-not-writable`, `storage-write-failed`, `storage-unavailable`(로컬 파일 시스템이나 S3 서비스에 연결할 수 없음) 중 하나입니다. `ENGINE_UNAVAILABLE`은 디코더, ffprobe 또는 qpdf가 실행되지 못했음을 뜻합니다. 잠시 후 다시 시도하세요. 저장소 오류는 공간이 확보되거나 저장소 서비스가 복구되면 사라지고, `ENGINE_UNAVAILABLE`는 관리자가 엔진을 수리하거나 다시 설치하면 사라집니다. |

@@ -1,8 +1,8 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
-i18n_source_hash: aaf2dd713e34
+i18n_source_hash: afdb5f803e63
 i18n_provenance: human
-i18n_output_hash: f487e0a07243
+i18n_output_hash: 5205e6e63950
 i18n_hash_version: 2
 ---
 
@@ -786,3 +786,4 @@ Alla fel returnerar JSON:
 | 429 | Hastighetsbegränsad (se `RATE_LIMIT_PER_MIN`) |
 | 409 | Nödvändig AI-funktionsbunt är inte installerad (`FEATURE_NOT_INSTALLED`) |
 | 500 | Internt serverfel |
+| 503 | Servern kan inte lagra uppladdningen eller resultatet, eller kan inte köra motorn den behöver. `code` anger vilket. Ett lagringsfel är ett av `workspace-cap` (uppladdningen får inte plats i det återstående lagringsutrymmet för arbetsytan), `disk-free-floor` (disken ligger under gränsen för ledigt utrymme), `storage-full`, `storage-not-writable`, `storage-write-failed` eller `storage-unavailable` (det lokala filsystemet eller S3-tjänsten går inte att nå). `ENGINE_UNAVAILABLE` betyder att en avkodare, ffprobe eller qpdf inte kunde köras. Försök igen efter en kort stund. Ett lagringsfel försvinner när utrymme frigörs eller lagringstjänsten återhämtar sig; `ENGINE_UNAVAILABLE` försvinner när en administratör reparerar eller installerar om motorn. |

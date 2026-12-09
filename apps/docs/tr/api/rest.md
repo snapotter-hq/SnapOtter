@@ -1,8 +1,8 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_source_hash: aaf2dd713e34
+i18n_source_hash: afdb5f803e63
 i18n_provenance: human
-i18n_output_hash: a384f5b95a1d
+i18n_output_hash: 6f2d6a48e2bd
 i18n_hash_version: 2
 ---
 
@@ -786,3 +786,4 @@ Tüm hatalar JSON döndürür:
 | 429 | Hız sınırlaması (`RATE_LIMIT_PER_MIN` bölümüne bakın) |
 | 409 | Gerekli yapay zeka özellik paketi kurulu değil (`FEATURE_NOT_INSTALLED`) |
 | 500 | Dahili sunucu hatası |
+| 503 | Sunucu yüklemeyi veya sonucu saklayamıyor ya da ihtiyaç duyduğu motoru çalıştıramıyor. `code` hangisi olduğunu söyler. Bir depolama hatası şunlardan biridir: `workspace-cap` (yükleme kalan çalışma alanı depolamasına sığmıyor), `disk-free-floor` (disk boş alan eşiğinin altında), `storage-full`, `storage-not-writable`, `storage-write-failed` veya `storage-unavailable` (yerel dosya sistemi veya S3 hizmetine ulaşılamıyor). `ENGINE_UNAVAILABLE` bir kod çözücünün, ffprobe'un veya qpdf'in çalışamadığı anlamına gelir. Kısa bir süre sonra yeniden deneyin. Depolama hatası alan açıldığında veya depolama hizmeti düzeldiğinde ortadan kalkar; `ENGINE_UNAVAILABLE` yönetici motoru onardığında veya yeniden kurduğunda ortadan kalkar. |

@@ -782,3 +782,4 @@ All errors return JSON:
 | 429 | Rate limited (see `RATE_LIMIT_PER_MIN`) |
 | 409 | Required AI feature bundle is not installed (`FEATURE_NOT_INSTALLED`) |
 | 500 | Internal server error |
+| 503 | The server cannot store the upload or result, or cannot run the engine it needs. `code` names which: a storage fault (`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed`, or `storage-unavailable`) or `ENGINE_UNAVAILABLE`. Retry after a short wait. A storage fault clears when space is freed or the storage service recovers; `ENGINE_UNAVAILABLE` clears when an administrator repairs or reinstalls the engine. |

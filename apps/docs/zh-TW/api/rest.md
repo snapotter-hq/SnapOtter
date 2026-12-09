@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 參考。工具端點、批次處理、管線、檔案庫、驗證、團隊與管理操作。"
-i18n_source_hash: aaf2dd713e34
+i18n_source_hash: afdb5f803e63
 i18n_provenance: human
-i18n_output_hash: f8d8e4ca666a
+i18n_output_hash: ee2204bed13f
 i18n_hash_version: 2
 ---
 
@@ -786,3 +786,4 @@ SCIM 探索端點為公開。使用者與群組端點需要上方產生的 SCIM 
 | 429 | 受速率限制（見 `RATE_LIMIT_PER_MIN`） |
 | 409 | 未安裝所需的 AI 功能 bundle（`FEATURE_NOT_INSTALLED`） |
 | 500 | 內部伺服器錯誤 |
+| 503 | 伺服器無法儲存上傳內容或結果，或無法執行所需的引擎。`code` 指出是哪一種情況。儲存故障是下列之一：`workspace-cap`（上傳內容放不進剩餘的工作區儲存空間）、`disk-free-floor`（磁碟可用空間低於下限）、`storage-full`、`storage-not-writable`、`storage-write-failed` 或 `storage-unavailable`（無法連線到本機檔案系統或 S3 服務）。`ENGINE_UNAVAILABLE` 表示解碼器、ffprobe 或 qpdf 無法執行。請稍後再試。儲存故障會在釋出空間或儲存服務恢復後消失；`ENGINE_UNAVAILABLE` 會在管理員修復或重新安裝引擎後消失。 |

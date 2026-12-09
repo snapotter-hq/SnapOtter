@@ -1,8 +1,8 @@
 ---
 description: "Référence complète de l'API REST. Points de terminaison des outils, traitement par lots, pipelines, bibliothèque de fichiers, authentification, équipes et opérations d'administration."
-i18n_source_hash: aaf2dd713e34
+i18n_source_hash: afdb5f803e63
 i18n_provenance: human
-i18n_output_hash: 0194f23a5c0e
+i18n_output_hash: 0ff46b9d05ba
 i18n_hash_version: 2
 ---
 
@@ -786,3 +786,4 @@ Toutes les erreurs renvoient du JSON :
 | 429 | Débit limité (voir `RATE_LIMIT_PER_MIN`) |
 | 409 | Le bundle de fonctionnalités d'IA requis n'est pas installé (`FEATURE_NOT_INSTALLED`) |
 | 500 | Erreur interne du serveur |
+| 503 | Le serveur ne peut pas stocker le téléversement ou le résultat, ou ne peut pas exécuter le moteur dont il a besoin. `code` indique lequel. Une panne de stockage est l'une des suivantes : `workspace-cap` (le téléversement ne tient pas dans l'espace de travail restant), `disk-free-floor` (le disque est sous son seuil d'espace libre), `storage-full`, `storage-not-writable`, `storage-write-failed` ou `storage-unavailable` (le système de fichiers local ou le service S3 est injoignable). `ENGINE_UNAVAILABLE` signifie qu'un décodeur, ffprobe ou qpdf n'a pas pu s'exécuter. Réessayez après un court délai. Une panne de stockage disparaît lorsque de l'espace est libéré ou que le service de stockage se rétablit ; `ENGINE_UNAVAILABLE` disparaît lorsqu'un administrateur répare ou réinstalle le moteur. |

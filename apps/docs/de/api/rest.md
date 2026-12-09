@@ -1,8 +1,8 @@
 ---
 description: "Vollständige REST-API-Referenz. Tool-Endpunkte, Stapelverarbeitung, Pipelines, Dateibibliothek, Authentifizierung, Teams und Admin-Operationen."
-i18n_source_hash: aaf2dd713e34
+i18n_source_hash: afdb5f803e63
 i18n_provenance: human
-i18n_output_hash: 98fb4a9e6bb5
+i18n_output_hash: 0591816cf505
 i18n_hash_version: 2
 ---
 
@@ -786,3 +786,4 @@ Alle Fehler geben JSON zurück:
 | 429 | Ratenbegrenzt (siehe `RATE_LIMIT_PER_MIN`) |
 | 409 | Erforderliches KI-Feature-Bundle ist nicht installiert (`FEATURE_NOT_INSTALLED`) |
 | 500 | Interner Serverfehler |
+| 503 | Der Server kann den Upload oder das Ergebnis nicht speichern oder die benötigte Engine nicht ausführen. `code` nennt den Grund. Ein Speicherfehler ist einer von `workspace-cap` (der Upload passt nicht mehr in den verbleibenden Workspace-Speicher), `disk-free-floor` (die Festplatte liegt unter ihrer Mindestmenge an freiem Speicher), `storage-full`, `storage-not-writable`, `storage-write-failed` oder `storage-unavailable` (das lokale Dateisystem oder der S3-Dienst ist nicht erreichbar). `ENGINE_UNAVAILABLE` bedeutet, dass ein Decoder, ffprobe oder qpdf nicht ausgeführt werden konnte. Versuchen Sie es nach kurzer Wartezeit erneut. Ein Speicherfehler verschwindet, wenn Speicher freigegeben wird oder sich der Speicherdienst erholt; `ENGINE_UNAVAILABLE` verschwindet, wenn ein Administrator die Engine repariert oder neu installiert. |

@@ -1,8 +1,8 @@
 ---
 description: "完全な REST API リファレンス。ツールエンドポイント、バッチ処理、パイプライン、ファイルライブラリ、認証、チーム、管理者操作。"
-i18n_source_hash: aaf2dd713e34
+i18n_source_hash: afdb5f803e63
 i18n_provenance: human
-i18n_output_hash: 17763ed7a183
+i18n_output_hash: c05ddbe3f68a
 i18n_hash_version: 2
 ---
 
@@ -786,3 +786,4 @@ SCIM のディスカバリエンドポイントは公開されています。ユ
 | 429 | レート制限（`RATE_LIMIT_PER_MIN` を参照） |
 | 409 | 必要な AI 機能バンドルがインストールされていない（`FEATURE_NOT_INSTALLED`） |
 | 500 | 内部サーバーエラー |
+| 503 | サーバーがアップロードまたは結果を保存できないか、必要なエンジンを実行できません。どちらかは`code`で示されます。ストレージ障害は`workspace-cap`（アップロードが残りのワークスペースストレージに収まらない）、`disk-free-floor`（ディスクの空き容量が下限を下回っている）、`storage-full`、`storage-not-writable`、`storage-write-failed`、`storage-unavailable`（ローカルファイルシステムまたは S3 サービスに到達できない）のいずれかです。`ENGINE_UNAVAILABLE`はデコーダー、ffprobe、または qpdf を実行できなかったことを意味します。しばらく待ってから再試行してください。ストレージ障害は容量が解放されるかストレージサービスが復旧すると解消されます。`ENGINE_UNAVAILABLE`は管理者がエンジンを修復または再インストールすると解消されます。 |
