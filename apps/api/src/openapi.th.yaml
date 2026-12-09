@@ -595,6 +595,7 @@ paths:
                     - `angle` (ตัวเลข, ค่าเริ่มต้น 0) - มุมหมุนเป็นองศา
                     - `horizontal` (boolean, ค่าเริ่มต้น false) - พลิกในแนวนอน
                     - `vertical` (boolean, ค่าเริ่มต้น false) - พลิกในแนวตั้ง
+                    - `transparent` (boolean, ค่าเริ่มต้น false) - เติมความโปร่งใสให้มุมที่เกิดจากการหมุนที่ไม่ใช่มุมฉาก รูปแบบ PNG, WebP, AVIF, TIFF และ JXL เก็บช่องอัลฟาได้ ส่วน JPEG และ GIF ไม่มีช่องอัลฟาจึงยังเป็นสีดำทึบ สีพื้นหลังที่ระบุไว้อย่างชัดเจนยังคงมีความสำคัญกว่า
             example:
               file: photo.png
               settings: '{}'
@@ -33061,9 +33062,9 @@ x-i18n:
       provenance: machine
       outputHash: 16c57a5cdff7
     ptr:/paths/~1api~1v1~1tools~1image~1rotate/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 832c7e023e50
+      sourceHash: 0e38bea17775
       provenance: machine
-      outputHash: 1ee7d8e3f770
+      outputHash: 312f7f99aa44
     ptr:/paths/~1api~1v1~1tools~1image~1rotate/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

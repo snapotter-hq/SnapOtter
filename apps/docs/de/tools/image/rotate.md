@@ -1,8 +1,9 @@
 ---
 description: "Drehe Bilder um jeden beliebigen Winkel und spiegle sie horizontal oder vertikal."
-i18n_source_hash: c4ed5f7e270b
+i18n_source_hash: acd7099eef06
 i18n_provenance: human
-i18n_output_hash: b73dc2e4ca1c
+i18n_output_hash: f1d4d4fe972d
+i18n_hash_version: 2
 ---
 
 # Bild drehen & spiegeln {#rotate-flip}
@@ -22,6 +23,7 @@ Akzeptiert Multipart-Formulardaten mit einer Bilddatei und einem JSON-Feld `sett
 | angle | number | Nein | `0` | Drehwinkel in Grad (im Uhrzeigersinn). Akzeptiert jeden numerischen Wert. |
 | horizontal | boolean | Nein | `false` | Das Bild horizontal spiegeln (Spiegelbild) |
 | vertical | boolean | Nein | `false` | Das Bild vertikal spiegeln |
+| transparent | boolean | Nein | `false` | Die Ecken, die eine Drehung um einen Winkel ungleich eines Vielfachen von 90 Grad hinzufügt, mit Transparenz füllen. Nur PNG, WebP, AVIF, TIFF und JXL können einen Alphakanal speichern; JPEG und GIF bleiben deckend schwarz. Eine ausdrücklich gesetzte Hintergrundfarbe hat weiterhin Vorrang. |
 
 ## Beispielanfrage {#example-request}
 
@@ -66,6 +68,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/rotate \
 ## Hinweise {#notes}
 
 - Zuerst wird die Drehung angewendet, dann die Spiegeloperationen.
-- Drehungen, die nicht 90 Grad betragen (z. B. 45 Grad), vergrößern die Leinwand, damit das gedrehte Bild passt, mit transparenter oder schwarzer Füllung je nach Ausgabeformat.
+- Drehungen, die nicht 90 Grad betragen (z. B. 45 Grad), vergrößern die Leinwand, damit das gedrehte Bild passt. Die freiliegenden Ecken sind transparent, wenn `transparent` true ist und das Ausgabeformat einen Alphakanal unterstützt (PNG, WebP, AVIF, TIFF, JXL); JPEG und GIF behalten die deckend schwarzen Ecken.
 - Gängige Werte: 90, 180, 270 für Vierteldrehungen.
 - Die EXIF-Orientierung wird vor der Verarbeitung automatisch angewendet, sodass die Drehung relativ zur visuellen Orientierung erfolgt.

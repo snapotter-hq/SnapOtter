@@ -595,6 +595,7 @@ paths:
                     - `angle` (number, standaard 0) - Draaihoek in graden
                     - `horizontal` (boolean, standaard false) - Horizontaal spiegelen
                     - `vertical` (boolean, standaard false) - Verticaal spiegelen
+                    - `transparent` (boolean, standaard false) - Vul de hoeken die een draaiing over een hoek die geen veelvoud van 90 graden is toevoegt met transparantie. PNG-, WebP-, AVIF-, TIFF- en JXL-uitvoer behouden het alfakanaal; JPEG en GIF hebben er geen en blijven dekkend zwart. Een expliciet ingestelde achtergrondkleur heeft nog steeds voorrang.
             example:
               file: photo.png
               settings: '{}'
@@ -33062,9 +33063,9 @@ x-i18n:
       provenance: machine
       outputHash: 3203ead50b37
     ptr:/paths/~1api~1v1~1tools~1image~1rotate/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 832c7e023e50
+      sourceHash: 0e38bea17775
       provenance: machine
-      outputHash: be9c0c289cf1
+      outputHash: fbb80a961f1c
     ptr:/paths/~1api~1v1~1tools~1image~1rotate/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

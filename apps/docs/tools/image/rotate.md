@@ -19,6 +19,7 @@ Accepts multipart form data with an image file and a JSON `settings` field.
 | angle | number | No | `0` | Rotation angle in degrees (clockwise). Accepts any numeric value. |
 | horizontal | boolean | No | `false` | Flip the image horizontally (mirror) |
 | vertical | boolean | No | `false` | Flip the image vertically |
+| transparent | boolean | No | `false` | Fill the corners a non-right-angle rotation adds with transparency. Only PNG, WebP, AVIF, TIFF and JXL output can carry alpha; JPEG and GIF stay opaque black. An explicit background color still wins. |
 
 ## Example Request {#example-request}
 
@@ -63,6 +64,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/rotate \
 ## Notes {#notes}
 
 - Rotation is applied first, then flip operations.
-- Non-90-degree rotations (e.g. 45 degrees) will enlarge the canvas to fit the rotated image, with transparent or black fill depending on the output format.
+- Non-90-degree rotations (e.g. 45 degrees) will enlarge the canvas to fit the rotated image. The exposed corners are transparent when `transparent` is true and the output format supports alpha (PNG, WebP, AVIF, TIFF, JXL); JPEG and GIF keep the opaque black corners.
 - Common values: 90, 180, 270 for quarter-turn rotations.
 - EXIF orientation is auto-applied before processing, so the rotation is relative to the visual orientation.

@@ -595,6 +595,7 @@ paths:
                     - `angle`（number，預設 0）- 旋轉角度（度）
                     - `horizontal`（boolean，預設 false）- 水平翻轉
                     - `vertical`（boolean，預設 false）- 垂直翻轉
+                    - `transparent`（boolean，預設 false）- 以透明填滿非直角旋轉新增的角落。PNG、WebP、AVIF、TIFF 與 JXL 輸出會保留 Alpha 通道；JPEG 與 GIF 沒有 Alpha 通道，仍為不透明黑色。明確指定背景色時仍以背景色為準。
             example:
               file: photo.png
               settings: '{}'
@@ -33044,9 +33045,9 @@ x-i18n:
       provenance: machine
       outputHash: 1107e6bbb0c1
     ptr:/paths/~1api~1v1~1tools~1image~1rotate/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 832c7e023e50
+      sourceHash: 0e38bea17775
       provenance: machine
-      outputHash: dd2872d9ffb4
+      outputHash: 9cb32d0a0236
     ptr:/paths/~1api~1v1~1tools~1image~1rotate/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

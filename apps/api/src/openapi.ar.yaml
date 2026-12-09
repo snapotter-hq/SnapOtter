@@ -595,6 +595,7 @@ paths:
                     - `angle` (رقم، الافتراضي 0) - زاوية الدوران بالدرجات
                     - `horizontal` (منطقي، الافتراضي false) - القلب الأفقي
                     - `vertical` (منطقي، الافتراضي false) - القلب الرأسي
+                    - `transparent` (منطقي، الافتراضي false) - تعبئة الزوايا التي تضيفها عملية التدوير بزاوية غير قائمة بالشفافية. صيغ PNG وWebP وAVIF وTIFF وJXL تحتفظ بقناة ألفا؛ أما JPEG وGIF فلا تحتوي عليها وتبقى سوداء معتمة. وتبقى الخلفية الصريحة، عند تحديدها، هي الأولوية.
             example:
               file: photo.png
               settings: '{}'
@@ -33134,9 +33135,9 @@ x-i18n:
       provenance: machine
       outputHash: abaabab8c67f
     ptr:/paths/~1api~1v1~1tools~1image~1rotate/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 832c7e023e50
+      sourceHash: 0e38bea17775
       provenance: machine
-      outputHash: 11d5d147f014
+      outputHash: 56ac5bea6d7f
     ptr:/paths/~1api~1v1~1tools~1image~1rotate/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

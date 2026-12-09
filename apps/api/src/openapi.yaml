@@ -582,6 +582,7 @@ paths:
                     - `angle` (number, default 0) - Rotation angle in degrees
                     - `horizontal` (boolean, default false) - Flip horizontally
                     - `vertical` (boolean, default false) - Flip vertically
+                    - `transparent` (boolean, default false) - Fill the corners a non-right-angle rotation adds with transparency. PNG, WebP, AVIF, TIFF, and JXL outputs carry the alpha channel; JPEG and GIF have none and stay opaque black. An explicit background color still wins.
             example:
               file: photo.png
               settings: '{}'

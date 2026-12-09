@@ -595,6 +595,7 @@ paths:
                     - `angle` (sayı, varsayılan 0) - Derece cinsinden döndürme açısı
                     - `horizontal` (boolean, varsayılan false) - Yatay çevir
                     - `vertical` (boolean, varsayılan false) - Dikey çevir
+                    - `transparent` (boolean, varsayılan false) - 90 derecenin katı olmayan bir döndürmenin eklediği köşeleri saydamlıkla doldurur. PNG, WebP, AVIF, TIFF ve JXL çıktıları alfa kanalını korur; JPEG ve GIF'te alfa yoktur ve opak siyah kalır. Açıkça verilen arka plan rengi yine de önceliklidir.
             example:
               file: photo.png
               settings: '{}'
@@ -33131,9 +33132,9 @@ x-i18n:
       provenance: machine
       outputHash: 64e84aeca3c3
     ptr:/paths/~1api~1v1~1tools~1image~1rotate/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 832c7e023e50
+      sourceHash: 0e38bea17775
       provenance: machine
-      outputHash: 26fd691282f9
+      outputHash: 8f7cce912aa9
     ptr:/paths/~1api~1v1~1tools~1image~1rotate/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

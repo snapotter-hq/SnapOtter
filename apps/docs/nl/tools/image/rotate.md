@@ -1,8 +1,9 @@
 ---
 description: "Draai afbeeldingen onder elke hoek en spiegel ze horizontaal of verticaal."
-i18n_source_hash: c4ed5f7e270b
+i18n_source_hash: acd7099eef06
 i18n_provenance: human
-i18n_output_hash: 5fd343c155c7
+i18n_output_hash: fff9a39dabc0
+i18n_hash_version: 2
 ---
 
 # Afbeelding draaien & spiegelen {#rotate-flip}
@@ -22,6 +23,7 @@ Accepteert multipart form data met een afbeeldingsbestand en een JSON `settings`
 | angle | number | Nee | `0` | Draaihoek in graden (met de klok mee). Accepteert elke numerieke waarde. |
 | horizontal | boolean | Nee | `false` | De afbeelding horizontaal spiegelen |
 | vertical | boolean | Nee | `false` | De afbeelding verticaal spiegelen |
+| transparent | boolean | Nee | `false` | Vul de hoeken die een draaiing over een hoek die geen veelvoud van 90 graden is toevoegt met transparantie. Alleen PNG-, WebP-, AVIF-, TIFF- en JXL-uitvoer kan een alfakanaal opslaan; JPEG en GIF blijven dekkend zwart. Een expliciet ingestelde achtergrondkleur heeft nog steeds voorrang. |
 
 ## Example Request {#example-request}
 
@@ -66,6 +68,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/rotate \
 ## Notes {#notes}
 
 - De draaiing wordt eerst toegepast, daarna de spiegelbewerkingen.
-- Draaiingen die geen veelvoud van 90 graden zijn (bijv. 45 graden) vergroten het canvas om de gedraaide afbeelding te laten passen, met een transparante of zwarte vulling afhankelijk van het uitvoerformaat.
+- Draaiingen die geen veelvoud van 90 graden zijn (bijv. 45 graden) vergroten het canvas om de gedraaide afbeelding te laten passen. De blootgelegde hoeken zijn transparant wanneer `transparent` true is en het uitvoerformaat alfa ondersteunt (PNG, WebP, AVIF, TIFF, JXL); JPEG en GIF behouden de dekkend zwarte hoeken.
 - Veelgebruikte waarden: 90, 180, 270 voor kwartslagdraaiingen.
 - EXIF-oriëntatie wordt automatisch toegepast voordat er verwerkt wordt, dus de draaiing is relatief ten opzichte van de visuele oriëntatie.

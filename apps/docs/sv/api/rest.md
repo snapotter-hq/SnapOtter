@@ -1,8 +1,8 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
-i18n_source_hash: cb255a5129d0
+i18n_source_hash: a8fa195865f3
 i18n_provenance: human
-i18n_output_hash: 531e1b919d13
+i18n_output_hash: 22ab2017f692
 i18n_hash_version: 2
 ---
 
@@ -170,7 +170,7 @@ Komprimeringsförinställningar fungerar på samma sätt. `compress-image-to-20k
 |---------|------|-------------|
 | `resize` | Ändra storlek | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, plus 23 förinställningar för sociala medier |
 | `crop` | Beskär | `left`, `top`, `width`, `height`, `unit` (px/procent) |
-| `rotate` | Rotera och vänd | `angle`, `horizontal` (bool), `vertical` (bool) |
+| `rotate` | Rotera och vänd | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; endast PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF förblir svarta) |
 | `convert` | Konvertera | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | Komprimera | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |
 

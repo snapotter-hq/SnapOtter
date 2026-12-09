@@ -595,6 +595,7 @@ paths:
                     - `angle` (số, mặc định 0) - Góc xoay tính bằng độ
                     - `horizontal` (boolean, mặc định false) - Lật theo chiều ngang
                     - `vertical` (boolean, mặc định false) - Lật theo chiều dọc
+                    - `transparent` (boolean, mặc định false) - Tô trong suốt các góc mà phép xoay ở góc không phải bội số của 90 độ tạo thêm. Đầu ra PNG, WebP, AVIF, TIFF và JXL giữ kênh alpha; JPEG và GIF không có kênh này nên vẫn đen đặc. Màu nền được chỉ định rõ ràng vẫn được ưu tiên.
             example:
               file: photo.png
               settings: '{}'
@@ -33130,9 +33131,9 @@ x-i18n:
       provenance: machine
       outputHash: 739e46e1c697
     ptr:/paths/~1api~1v1~1tools~1image~1rotate/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 832c7e023e50
+      sourceHash: 0e38bea17775
       provenance: machine
-      outputHash: 9eafb66af5d7
+      outputHash: b7728e7db505
     ptr:/paths/~1api~1v1~1tools~1image~1rotate/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

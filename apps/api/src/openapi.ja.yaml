@@ -595,6 +595,7 @@ paths:
                     - `angle` (number, デフォルト 0) - 回転角度（度）
                     - `horizontal` (boolean, デフォルト false) - 左右反転
                     - `vertical` (boolean, デフォルト false) - 上下反転
+                    - `transparent` (boolean, デフォルト false) - 90 度の倍数以外の回転で追加される角を透明で埋めます。PNG、WebP、AVIF、TIFF、JXL の出力はアルファチャンネルを保持します。JPEG と GIF にはアルファがなく、不透明な黒のままです。明示的な背景色が指定された場合はそちらが優先されます。
             example:
               file: photo.png
               settings: '{}'
@@ -33063,9 +33064,9 @@ x-i18n:
       provenance: machine
       outputHash: dd6fb5b4a9b3
     ptr:/paths/~1api~1v1~1tools~1image~1rotate/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 832c7e023e50
+      sourceHash: 0e38bea17775
       provenance: machine
-      outputHash: 3c051f9ff1cf
+      outputHash: 764f962f4972
     ptr:/paths/~1api~1v1~1tools~1image~1rotate/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

@@ -595,6 +595,7 @@ paths:
                     - `angle` (nombre, par défaut 0) - Angle de rotation en degrés
                     - `horizontal` (booléen, par défaut false) - Retourner horizontalement
                     - `vertical` (booléen, par défaut false) - Retourner verticalement
+                    - `transparent` (booléen, par défaut false) - Remplir de transparence les coins ajoutés par une rotation selon un angle qui n'est pas un multiple de 90 degrés. Les sorties PNG, WebP, AVIF, TIFF et JXL conservent le canal alpha ; JPEG et GIF n'en ont pas et restent noirs opaques. Une couleur de fond explicite reste prioritaire.
             example:
               file: photo.png
               settings: '{}'
@@ -33106,9 +33107,9 @@ x-i18n:
       provenance: machine
       outputHash: 72f551330212
     ptr:/paths/~1api~1v1~1tools~1image~1rotate/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 832c7e023e50
+      sourceHash: 0e38bea17775
       provenance: machine
-      outputHash: d3213722b6a1
+      outputHash: d03541e2e823
     ptr:/paths/~1api~1v1~1tools~1image~1rotate/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

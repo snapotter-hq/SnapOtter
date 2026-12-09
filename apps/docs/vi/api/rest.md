@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_source_hash: cb255a5129d0
+i18n_source_hash: a8fa195865f3
 i18n_provenance: human
-i18n_output_hash: 53f2fd9171f8
+i18n_output_hash: 2889a18ac630
 i18n_hash_version: 2
 ---
 
@@ -170,7 +170,7 @@ Các preset nén hoạt động theo cách tương tự. `compress-image-to-20kb
 |---------|------|-------------|
 | `resize` | Đổi kích thước | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, cùng 23 cấu hình mạng xã hội sẵn |
 | `crop` | Cắt | `left`, `top`, `width`, `height`, `unit` (px/percent) |
-| `rotate` | Xoay & Lật | `angle`, `horizontal` (bool), `vertical` (bool) |
+| `rotate` | Xoay & Lật | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; chỉ PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF vẫn đen) |
 | `convert` | Chuyển đổi | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | Nén | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |
 
