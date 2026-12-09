@@ -2395,6 +2395,9 @@ export const hi: TranslationKeys = {
       language: "भाषा",
       autoDetect: "स्वतः पहचान",
       outputFormat: "आउटपुट प्रारूप",
+      model: "मॉडल",
+      modelHelp:
+        "Small डिफ़ॉल्ट है। बड़े मॉडल अधिक सटीक पर धीमे होते हैं; CPU पर लंबी फ़ाइल को उसकी अवधि से कई गुना समय लग सकता है।",
       plainText: "सादा टेक्स्ट",
       submit: "ट्रांसक्राइब करें",
       submitBatch: "ट्रांसक्राइब करें ({count} फ़ाइलें)",

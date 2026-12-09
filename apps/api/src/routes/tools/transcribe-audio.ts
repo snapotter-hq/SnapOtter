@@ -3,7 +3,12 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { transcribeAudio } from "@snapotter/ai";
 import { runFfmpeg } from "@snapotter/media-engine";
-import { getBundleForTool, TOOL_BUNDLE_MAP } from "@snapotter/shared";
+import {
+  DEFAULT_WHISPER_MODEL,
+  getBundleForTool,
+  TOOL_BUNDLE_MAP,
+  WHISPER_MODEL_SIZES,
+} from "@snapotter/shared";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { registerAiJobHandler } from "../../jobs/ai-handlers.js";
@@ -34,6 +39,7 @@ const settingsSchema = z.object({
   language: z
     .enum(["auto", "en", "de", "fr", "es", "zh", "ja", "ko", "id", "th", "vi"])
     .default("auto"),
+  model: z.enum(WHISPER_MODEL_SIZES).default(DEFAULT_WHISPER_MODEL),
   outputFormat: z.enum(["txt", "srt", "vtt"]).default("txt"),
 });
 
@@ -68,7 +74,12 @@ registerAiJobHandler("transcribe-audio", async (input, data, ctx) => {
 
   const result = await transcribeAudio(
     wavPath,
-    { language: settings.language, signal: ctx.signal, toolId: "transcribe-audio" },
+    {
+      language: settings.language,
+      model: settings.model,
+      signal: ctx.signal,
+      toolId: "transcribe-audio",
+    },
     (percent, stage) => ctx.report(percent, stage),
   );
 

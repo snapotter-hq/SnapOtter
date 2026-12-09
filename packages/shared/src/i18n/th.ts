@@ -2592,6 +2592,9 @@ export const th: TranslationKeys = {
       language: "ภาษา",
       autoDetect: "ตรวจจับอัตโนมัติ",
       outputFormat: "รูปแบบผลลัพธ์",
+      model: "โมเดล",
+      modelHelp:
+        "ค่าเริ่มต้นคือ Small โมเดลที่ใหญ่กว่าจะแม่นยำกว่าแต่ช้ากว่า บน CPU ไฟล์ยาวอาจใช้เวลาหลายเท่าของความยาวไฟล์",
       plainText: "ข้อความธรรมดา",
       submit: "ถอดเสียง",
       submitBatch: "ถอดเสียง ({count} ไฟล์)",

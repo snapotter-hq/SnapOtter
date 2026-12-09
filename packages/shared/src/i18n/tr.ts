@@ -2645,6 +2645,9 @@ export const tr: TranslationKeys = {
       language: "Dil",
       autoDetect: "Otomatik algılama",
       outputFormat: "Çıktı Formatı",
+      model: "Model",
+      modelHelp:
+        "Varsayılan Small'dır. Daha büyük modeller daha doğru ama daha yavaştır; CPU'da uzun bir dosya süresinin birkaç katını alabilir.",
       plainText: "Düz Metin",
       submit: "Transkribe Et",
       submitBatch: "Transkribe Et ({count} dosya)",

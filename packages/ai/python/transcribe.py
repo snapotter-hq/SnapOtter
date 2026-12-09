@@ -18,6 +18,18 @@ MODELS_PATH = os.environ.get(
 CUDA_COMPUTE_PREFERENCE = ("float16", "int8_float16", "int8_float32", "int8", "float32")
 CPU_COMPUTE_PREFERENCE = ("int8", "int8_float32", "float32")
 
+# Sizes the bundle can install and the settings may select. Only `small` ships
+# with the transcription bundle; the others resolve to a model directory an
+# operator added or to a Hugging Face download when that is explicitly enabled.
+WHISPER_MODEL_SIZES = ("tiny", "base", "small", "medium")
+DEFAULT_WHISPER_MODEL = "small"
+
+# Progress while the segments stream: starts at the "Transcribing" frame and
+# stops one point short of the final "Done" frame.
+SEGMENT_PROGRESS_START = 20
+SEGMENT_PROGRESS_END = 94
+SEGMENT_PROGRESS_FALLBACK_CAP = 90
+
 
 def pick_compute_type(device, supported):
     """The preferred compute type the device supports, or None when none match.
@@ -55,6 +67,43 @@ def select_device_and_compute_type(ct2, cuda_available):
 def emit_progress(percent, stage):
     """Emit structured progress to stderr for bridge.ts to capture."""
     print(json.dumps({"progress": percent, "stage": stage}), file=sys.stderr, flush=True)
+
+
+def normalize_whisper_model(value):
+    """The selected size, defaulting to the bundled small model.
+
+    Settings come through the route's enum, but the sidecar is also called from
+    auto-subtitles and scripts, so an unknown size fails with a readable error
+    instead of silently loading a different model than the caller asked for.
+    """
+    model = value or DEFAULT_WHISPER_MODEL
+    if model not in WHISPER_MODEL_SIZES:
+        raise ValueError(
+            f"Unsupported transcription model {model!r}; expected one of "
+            f"{', '.join(WHISPER_MODEL_SIZES)}"
+        )
+    return model
+
+
+def whisper_model_dir(models_path, model):
+    return os.path.join(models_path, f"faster-whisper-{model}")
+
+
+def whisper_model_repo(model):
+    return f"Systran/faster-whisper-{model}"
+
+
+def segment_progress(segment_end, duration):
+    """Progress percent for a segment ending `segment_end` seconds into `duration`.
+
+    Whisper's segment `end` is the audio position, so this tracks how much of
+    the file is done. Returns None when the container reported no duration, so
+    the caller can fall back to counting segments.
+    """
+    if not duration or duration <= 0:
+        return None
+    ratio = max(0.0, min(segment_end / duration, 1.0))
+    return int(SEGMENT_PROGRESS_START + (SEGMENT_PROGRESS_END - SEGMENT_PROGRESS_START) * ratio)
 
 
 def is_cuda_oom(err):
@@ -105,14 +154,18 @@ def main():
         # py_compile succeed without the dependency.
         from faster_whisper import WhisperModel
 
-        model_dir = os.path.join(MODELS_PATH, "faster-whisper-small")
+        model = normalize_whisper_model(settings.get("model"))
+        model_dir = whisper_model_dir(MODELS_PATH, model)
 
-        # When the bundled model dir is absent, faster-whisper treats the
-        # argument as a Hugging Face repo id and downloads it; strict offline
-        # mode blocks that fallback with a clear error.
+        # When the selected model directory is absent, faster-whisper treats
+        # the argument as a Hugging Face repo id and downloads it; strict
+        # offline mode blocks that fallback with a clear error naming the size.
         from offline_guard import downloads_allowed, ensure_download_allowed
-        if not os.path.isdir(model_dir):
-            ensure_download_allowed("Whisper transcription model (faster-whisper-small)")
+        if os.path.isdir(model_dir):
+            model_ref = model_dir
+        else:
+            ensure_download_allowed(f"Whisper transcription model (faster-whisper-{model})")
+            model_ref = whisper_model_repo(model)
 
         import ctranslate2
         device, compute_type = select_device_and_compute_type(
@@ -122,31 +175,44 @@ def main():
         lang_arg = None if language == "auto" else language
 
         def run(device, compute_type):
-            model = WhisperModel(
-                model_dir,
+            model_runner = WhisperModel(
+                model_ref,
                 device=device,
                 compute_type=compute_type,
                 local_files_only=not downloads_allowed(),
             )
 
-            emit_progress(20, "Transcribing")
+            emit_progress(SEGMENT_PROGRESS_START, "Transcribing")
 
             # The segments iterator decodes lazily, so a GPU allocation can
             # still fail while it is consumed; collect inside the retry.
-            segments_iter, info = model.transcribe(
+            segments_iter, info = model_runner.transcribe(
                 input_path,
                 language=lang_arg,
                 vad_filter=True,
             )
+            duration = getattr(info, "duration", None) if info else None
             segments = []
+            last_progress = SEGMENT_PROGRESS_START
             for seg in segments_iter:
                 segments.append({
                     "start": round(seg.start, 3),
                     "end": round(seg.end, 3),
                     "text": seg.text.strip(),
                 })
-                if len(segments) % 5 == 0:
-                    emit_progress(min(20 + len(segments), 90), "Transcribing")
+                percent = segment_progress(seg.end, duration)
+                if percent is None:
+                    # No container duration: keep the old count cadence so a
+                    # file that still yields segments keeps moving toward 90.
+                    if len(segments) % 5 != 0:
+                        continue
+                    percent = min(
+                        SEGMENT_PROGRESS_START + len(segments), SEGMENT_PROGRESS_FALLBACK_CAP
+                    )
+                # One frame per percent: a segment can advance less than a point.
+                if percent > last_progress:
+                    last_progress = percent
+                    emit_progress(percent, "Transcribing")
             return segments, info
 
         segments, info = run_with_cpu_fallback(run, device, compute_type, cpu_compute_type)

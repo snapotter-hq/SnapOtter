@@ -2571,6 +2571,9 @@ export const ko: TranslationKeys = {
       language: "언어",
       autoDetect: "자동 감지",
       outputFormat: "출력 형식",
+      model: "모델",
+      modelHelp:
+        "기본값은 Small입니다. 더 큰 모델은 정확하지만 느립니다. CPU에서는 긴 파일을 처리하는 데 파일 길이의 몇 배가 걸릴 수 있습니다.",
       plainText: "일반 텍스트",
       submit: "전사",
       submitBatch: "전사 ({count}개 파일)",

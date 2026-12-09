@@ -2581,6 +2581,9 @@ export const en = {
       language: "Language",
       autoDetect: "Auto-detect",
       outputFormat: "Output Format",
+      model: "Model",
+      modelHelp:
+        "Small is the default. Larger models are more accurate but slower; on a CPU, a long file can take several times its length to transcribe.",
       plainText: "Plain Text",
       submit: "Transcribe",
       submitBatch: "Transcribe ({count} files)",

@@ -2643,6 +2643,9 @@ export const ptBR: TranslationKeys = {
       language: "Idioma",
       autoDetect: "Detecção automática",
       outputFormat: "Formato de saída",
+      model: "Modelo",
+      modelHelp:
+        "Small é o padrão. Modelos maiores são mais precisos, mas mais lentos; em uma CPU, um arquivo longo pode levar várias vezes a sua duração.",
       plainText: "Texto simples",
       submit: "Transcrever",
       submitBatch: "Transcrever ({count} arquivos)",

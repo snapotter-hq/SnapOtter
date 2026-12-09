@@ -2652,6 +2652,9 @@ export const nl: TranslationKeys = {
       language: "Taal",
       autoDetect: "Automatisch detecteren",
       outputFormat: "Uitvoerformaat",
+      model: "Model",
+      modelHelp:
+        "Small is de standaard. Grotere modellen zijn nauwkeuriger maar langzamer; op een CPU kan een lang bestand meerdere keren zijn lengte kosten.",
       plainText: "Platte tekst",
       submit: "Transcriberen",
       submitBatch: "Transcriberen ({count} bestanden)",

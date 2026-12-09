@@ -2656,6 +2656,9 @@ export const fr: TranslationKeys = {
       language: "Langue",
       autoDetect: "Détection automatique",
       outputFormat: "Format de sortie",
+      model: "Modèle",
+      modelHelp:
+        "Small est le modèle par défaut. Les modèles plus grands sont plus précis mais plus lents ; sur un processeur, un long fichier peut prendre plusieurs fois sa durée.",
       plainText: "Texte brut",
       submit: "Transcrire",
       submitBatch: "Transcrire ({count} fichiers)",

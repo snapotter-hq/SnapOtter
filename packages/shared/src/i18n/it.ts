@@ -2648,6 +2648,9 @@ export const it: TranslationKeys = {
       language: "Lingua",
       autoDetect: "Rilevamento automatico",
       outputFormat: "Formato di output",
+      model: "Modello",
+      modelHelp:
+        "Small è il valore predefinito. I modelli più grandi sono più precisi ma più lenti; su una CPU, un file lungo può richiedere diverse volte la sua durata.",
       plainText: "Testo semplice",
       submit: "Trascrivi",
       submitBatch: "Trascrivi ({count} file)",

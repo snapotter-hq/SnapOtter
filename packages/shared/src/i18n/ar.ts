@@ -2617,6 +2617,9 @@ export const ar: TranslationKeys = {
       language: "اللغة",
       autoDetect: "اكتشاف تلقائي",
       outputFormat: "صيغة الإخراج",
+      model: "الطراز",
+      modelHelp:
+        "الطراز الصغير هو الافتراضي. الطُرز الأكبر أدقّ لكنها أبطأ؛ على المعالج المركزي قد يستغرق ملف طويل عدة أضعاف مدته للنسخ.",
       plainText: "نص عادي",
       submit: "تحويل إلى نص",
       submitBatch: "تحويل إلى نص ({count} ملف)",
