@@ -1,6 +1,6 @@
 import { test as base, expect } from "@playwright/test";
 import { authFile } from "../../playwright.config";
-import { login, openSettings } from "./helpers";
+import { login, openSettings, settingsTab } from "./helpers";
 
 const API = process.env.API_URL || "http://localhost:13490";
 
@@ -118,7 +118,7 @@ base.describe("RBAC - Admin sees all tabs", () => {
     await expect(page.getByRole("button", { name: /^usage$/i })).toBeVisible();
     await expect(page.getByRole("button", { name: /api keys/i })).toBeVisible();
     await expect(page.getByRole("button", { name: /ai features/i })).toBeVisible();
-    await expect(page.getByRole("button", { name: /tools/i })).toBeVisible();
+    await expect(settingsTab(page, "Tools")).toBeVisible();
     await expect(page.getByRole("button", { name: /about/i })).toBeVisible();
 
     // Exactly 12 nav buttons in the settings sidebar.
@@ -162,7 +162,7 @@ base.describe("RBAC - User sees restricted tabs", () => {
     // AI Features requires settings:write.
     await expect(page.getByRole("button", { name: /ai features/i })).not.toBeVisible();
     // Tools requires settings:write, so it is admin-only.
-    await expect(page.getByRole("button", { name: /tools/i })).not.toBeVisible();
+    await expect(settingsTab(page, "Tools")).not.toBeVisible();
 
     // Exactly 4 nav buttons for the user role.
     expect(await page.locator(".w-48 button").count()).toBe(4);
@@ -266,7 +266,7 @@ base.describe("RBAC - Editor sees collaborative tabs", () => {
     // Usage requires audit:read, AI Features and Tools require settings:write.
     await expect(page.getByRole("button", { name: /^usage$/i })).not.toBeVisible();
     await expect(page.getByRole("button", { name: /ai features/i })).not.toBeVisible();
-    await expect(page.getByRole("button", { name: /tools/i })).not.toBeVisible();
+    await expect(settingsTab(page, "Tools")).not.toBeVisible();
 
     // Exactly 4 nav buttons for the editor role.
     expect(await page.locator(".w-48 button").count()).toBe(4);
