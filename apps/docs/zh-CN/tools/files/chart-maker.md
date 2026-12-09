@@ -1,8 +1,9 @@
 ---
 description: "根据 CSV 或 JSON 数据创建柱状图、折线图或饼图。"
-i18n_source_hash: 18d4f4a5b298
-i18n_provenance: human
-i18n_output_hash: f386d98f072b
+i18n_source_hash: 91941b1e86f7
+i18n_provenance: machine
+i18n_output_hash: 0ec127054e4a
+i18n_hash_version: 2
 ---
 
 # Chart Maker {#chart-maker}
@@ -46,8 +47,13 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
 
 ## Notes {#notes}
 
-- 输入必须是 `.csv` 或 `.json` 文件。CSV 文件应带有包含列名的表头行。
-- 第一列用作类别标签；第二列必须为数值，用于提供数据值。只使用两列。
-- JSON 输入应为一组 `{label, value}` 对象，或一个普通对象，其键成为标签、值成为数据点。
+- 上传 `.csv` 或 `.json` 文件。数据格式从文件内容读取，因此名为 `.json` 的 CSV 文件仍会被解析。
+- 数值列是行中超过一半含有数字的最右侧列。最右侧的列若含负值会被跳过，因为图表值不能为负。
+- 标签列是行中超过一半不含数字的最左侧列。
+- 当所有列都是数值时，第一列用于标签，最后一列用于数值。
+- 单列数字会以编号 1、2、3 的行绘制图表。
+- 当第一行没有任何单元格是数字时，该行被视为表头。
+- JSON 输入可以是对象数组（存在 `label` 和 `value` 时使用它们，否则按 CSV 的方式检测列）、名称到数值的对象，或包裹在单个属性中的数组，例如 `{"data": [...]}`。
+- 为显示而写的数字，例如 `"1,200"` 和 `$40`，会作为数字读取。
 - 默认最多 100 个数据点，可通过 `MAX_CHART_DATA_POINTS` 提高（0 表示取消上限）。所有值必须大于或等于零。
 - 无论输入格式如何，输出始终是 PNG 图片。

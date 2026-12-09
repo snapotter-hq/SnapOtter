@@ -1,8 +1,9 @@
 ---
 description: "Tạo biểu đồ cột, đường hoặc tròn từ dữ liệu CSV hoặc JSON."
-i18n_source_hash: 18d4f4a5b298
-i18n_provenance: human
-i18n_output_hash: d8ec09c12867
+i18n_source_hash: 91941b1e86f7
+i18n_provenance: machine
+i18n_output_hash: 52ed0acbda02
+i18n_hash_version: 2
 ---
 
 # Chart Maker {#chart-maker}
@@ -46,8 +47,13 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
 
 ## Notes {#notes}
 
-- Đầu vào phải là một tệp `.csv` hoặc `.json`. Tệp CSV nên có một hàng tiêu đề chứa tên cột.
-- Cột đầu tiên được dùng làm nhãn danh mục; cột thứ hai phải là số và cung cấp các giá trị dữ liệu. Chỉ hai cột được dùng.
-- Đầu vào JSON nên là một mảng các đối tượng `{label, value}`, hoặc một đối tượng thuần túy mà các khóa trở thành nhãn và các giá trị trở thành điểm dữ liệu.
+- Tải lên tệp `.csv` hoặc `.json`. Định dạng dữ liệu được đọc từ nội dung tệp, nên tệp CSV có tên `.json` vẫn được xử lý.
+- Cột giá trị là cột ngoài cùng bên phải có số trong hơn một nửa số hàng. Cột ngoài cùng bên phải chứa giá trị âm sẽ bị bỏ qua, vì giá trị biểu đồ không thể âm.
+- Cột nhãn là cột ngoài cùng bên trái không có số trong hơn một nửa số hàng.
+- Khi mọi cột đều là số, cột đầu tiên dùng cho nhãn và cột cuối cùng dùng cho giá trị.
+- Một cột số duy nhất được vẽ biểu đồ với các hàng được đánh số 1, 2, 3.
+- Hàng đầu tiên được coi là hàng tiêu đề khi không có ô nào trong đó là số.
+- Đầu vào JSON có thể là một mảng các đối tượng (`label` và `value` nếu có, nếu không các cột được phát hiện như với CSV), một đối tượng ánh xạ tên sang số, hoặc một mảng được bọc trong một thuộc tính như `{"data": [...]}`.
+- Các số được viết để hiển thị, như `"1,200"` và `$40`, được đọc là số.
 - Tối đa 100 điểm dữ liệu theo mặc định, tăng bằng `MAX_CHART_DATA_POINTS` (0 bỏ giới hạn). Tất cả giá trị phải bằng 0 hoặc lớn hơn.
 - Đầu ra luôn là một ảnh PNG bất kể định dạng đầu vào.
