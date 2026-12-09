@@ -136,6 +136,6 @@ describe("Settings > Tools: presets follow their base tool (#4624)", () => {
     await renderTools();
 
     const footer = screen.getByRole("button", { name: s.saveButton }).parentElement as HTMLElement;
-    expect(within(footer).getByText(format(s.disabledCountOne, { count: 1 }))).toBeInTheDocument();
+    expect(within(footer).getByText(format(s.disabledCount.one, { count: 1 }))).toBeInTheDocument();
   });
 });

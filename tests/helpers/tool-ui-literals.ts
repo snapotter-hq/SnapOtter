@@ -90,24 +90,43 @@ function skip(s: string): boolean {
 }
 
 /**
- * Template arguments of the two i18n composition helpers. `format(template,
- * values)` substitutes into argument 0; `plural(count, one, other)` picks
- * between arguments 1 and 2. A literal in one of those slots renders verbatim,
- * so it has to be reported: this sweep made both helpers the standard way to
- * build a sentence that carries an expression.
+ * Template arguments of the i18n composition helpers. `format(template,
+ * values)` substitutes into argument 0; `plural(count, forms, locale)` picks a
+ * form from the `{ one, few, many, other }` object in argument 1. A literal in
+ * one of those slots renders verbatim, so it has to be reported: this sweep
+ * made both helpers the standard way to build a sentence that carries an
+ * expression.
  */
 function isComposedTemplateArgument(call: ts.CallExpression, arg: ts.Node): boolean {
   if (!ts.isIdentifier(call.expression)) return false;
   const index = call.arguments.indexOf(arg as ts.Expression);
   if (call.expression.text === "format") return index === 0;
-  if (call.expression.text === "plural") return index === 1 || index === 2;
+  if (call.expression.text === "plural") return index === 1;
   return false;
+}
+
+/** `plural(count, { one: "…", other: "…" }, locale)`: the inline forms object. */
+function isPluralFormsObject(node: ts.Node): boolean {
+  if (!ts.isObjectLiteralExpression(node)) return false;
+  const call = node.parent;
+  return (
+    !!call &&
+    ts.isCallExpression(call) &&
+    ts.isIdentifier(call.expression) &&
+    call.expression.text === "plural" &&
+    call.arguments[1] === node
+  );
 }
 
 /** Parent hops that keep a literal on its way to being rendered verbatim. */
 function transparentParent(cur: ts.Node, parent: ts.Node): ts.Node | null {
   if (ts.isParenthesizedExpression(parent)) return parent;
   if (ts.isTemplateSpan(parent) || ts.isTemplateExpression(parent)) return parent;
+  if (ts.isPropertyAssignment(parent)) {
+    const object = parent.parent;
+    return ts.isObjectLiteralExpression(object) && isPluralFormsObject(object) ? parent : null;
+  }
+  if (ts.isObjectLiteralExpression(parent)) return isPluralFormsObject(parent) ? parent : null;
   if (ts.isCallExpression(parent)) return isComposedTemplateArgument(parent, cur) ? parent : null;
   if (ts.isConditionalExpression(parent)) return parent.condition === cur ? null : parent;
   if (ts.isBinaryExpression(parent)) {

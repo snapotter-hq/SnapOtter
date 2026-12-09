@@ -1,7 +1,7 @@
 import type { TranslationKeys } from "./en.js";
 import { en } from "./en.js";
 
-export type { TranslationKeys } from "./en.js";
+export type { PluralForms, TranslationKeys } from "./en.js";
 export { en };
 
 export type SupportedLocale = {

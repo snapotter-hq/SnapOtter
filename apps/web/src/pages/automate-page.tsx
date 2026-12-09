@@ -171,7 +171,7 @@ function AutomatePageContent({
 }: {
   libraryImportAbortRef: RefObject<AbortController | null>;
 }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const templatesRef = useRef<HTMLDivElement>(null);
   usePageTitle(t.sidebar.automate);
 
@@ -960,7 +960,7 @@ function AutomatePageContent({
             <h1 className="text-base font-semibold text-foreground flex-1">{t.automate.title}</h1>
             {hasFile && (
               <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
-                {format(plural(files.length, t.automate.fileCount, t.automate.fileCountPlural), {
+                {format(plural(files.length, t.automate.fileCount, locale), {
                   count: files.length,
                 })}
               </span>
@@ -1277,10 +1277,9 @@ function AutomatePageContent({
                     >
                       {p.name}
                       <span className="text-muted-foreground ms-1">
-                        {format(
-                          plural(p.steps.length, t.automate.stepCount, t.automate.stepCountPlural),
-                          { count: p.steps.length },
-                        )}
+                        {format(plural(p.steps.length, t.automate.stepCount, locale), {
+                          count: p.steps.length,
+                        })}
                       </span>
                     </button>
                     <button
@@ -1320,10 +1319,9 @@ function AutomatePageContent({
                     >
                       {p.name}
                       <span className="text-muted-foreground ms-1">
-                        {format(
-                          plural(p.steps.length, t.automate.stepCount, t.automate.stepCountPlural),
-                          { count: p.steps.length },
-                        )}
+                        {format(plural(p.steps.length, t.automate.stepCount, locale), {
+                          count: p.steps.length,
+                        })}
                       </span>
                     </button>
                     <button
@@ -1370,14 +1368,9 @@ function AutomatePageContent({
               <p className="text-xs text-muted-foreground">
                 {steps.length === 0
                   ? t.automate.addToolsPrompt
-                  : format(
-                      plural(
-                        steps.length,
-                        t.automate.stepsConfigured,
-                        t.automate.stepsConfiguredPlural,
-                      ),
-                      { count: steps.length },
-                    )}
+                  : format(plural(steps.length, t.automate.stepsConfigured, locale), {
+                      count: steps.length,
+                    })}
               </p>
             </div>
 
@@ -1388,7 +1381,9 @@ function AutomatePageContent({
                   <CheckCircle2 className="h-3.5 w-3.5 text-success-ink" />
                   <span className="text-foreground max-w-[120px] truncate">
                     {files.length > 1
-                      ? format(t.automate.fileCountPlural, { count: files.length })
+                      ? format(plural(files.length, t.automate.fileCount, locale), {
+                          count: files.length,
+                        })
                       : (selectedFileName ?? files[0].name)}
                   </span>
                   <span className="text-muted-foreground">

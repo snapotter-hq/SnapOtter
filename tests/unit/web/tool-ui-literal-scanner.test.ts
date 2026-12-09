@@ -149,11 +149,11 @@ describe("scanToolUiLiterals", () => {
     expect(texts(dir).sort()).toEqual(["Delete {count} items", "Removed {count} pages"]);
   });
 
-  it("reports both branches of a rendered plural()", () => {
+  it("reports both forms of a rendered plural()", () => {
     const dir = fixture({
       "a.tsx": `import { plural } from "@/lib/format";
       export const A = ({ n }: { n: number }) => (
-        <span>{plural(n, "One file selected", "Many files selected")}</span>
+        <span>{plural(n, { one: "One file selected", other: "Many files selected" }, "en")}</span>
       );`,
     });
     expect(texts(dir).sort()).toEqual(["Many files selected", "One file selected"]);

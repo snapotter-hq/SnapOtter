@@ -1775,8 +1775,10 @@ export const de: TranslationKeys = {
       viewOnMap: "Auf Karte anzeigen",
       locationWarning:
         "Dieses Bild enthält Ihren genauen Standort. Erwägen Sie, GPS-Daten vor dem Teilen zu entfernen.",
-      metadataSections: "{count} Metadaten-Abschnitt gefunden",
-      metadataSectionsPlural: "{count} Metadaten-Abschnitte gefunden",
+      metadataSections: {
+        one: "{count} Metadaten-Abschnitt gefunden",
+        other: "{count} Metadaten-Abschnitte gefunden",
+      },
       metadataRemoved: "Metadaten entfernt: {size} KB",
       submit: "Metadaten entfernen",
       progressLabel: "Metadaten werden entfernt",
@@ -1860,8 +1862,10 @@ export const de: TranslationKeys = {
     "image-to-pdf": {
       preview: "Vorschau",
       targetMetWithQuality: "Ziel erreicht (JPEG-Qualität: {quality}%)",
-      imageCount: "{count} Bild wird in {mode} konvertiert",
-      imageCountPlural: "{count} Bilder werden in {mode} konvertiert",
+      imageCount: {
+        one: "{count} Bild wird in {mode} konvertiert",
+        other: "{count} Bilder werden in {mode} konvertiert",
+      },
       singlePdfMode: "ein einzelnes PDF, ein Bild pro Seite",
       separatePdfMode: "separate PDFs, eines pro Bild",
       combineAllImages: "Alle Bilder in ein PDF zusammenfügen",
@@ -1899,17 +1903,25 @@ export const de: TranslationKeys = {
       generatingPagePreviews: "Seitenvorschauen werden erstellt...",
       selectAll: "Alle auswählen",
       deselectAll: "Alle abwählen",
-      convertingSelected: "{count} Seite wird konvertiert...",
-      convertingSelectedPlural: "{count} Seiten werden konvertiert...",
-      pagesConverted: "{count} Seite konvertiert",
-      pagesConvertedPlural: "{count} Seiten konvertiert",
-      selectedOfPages: "{selected} von {total} Seite ausgewählt",
-      selectedOfPagesPlural: "{selected} von {total} Seiten ausgewählt",
+      convertingSelected: {
+        one: "{count} Seite wird konvertiert...",
+        other: "{count} Seiten werden konvertiert...",
+      },
+      pagesConverted: {
+        one: "{count} Seite konvertiert",
+        other: "{count} Seiten konvertiert",
+      },
+      selectedOfPages: {
+        one: "{selected} von {total} Seite ausgewählt",
+        other: "{selected} von {total} Seiten ausgewählt",
+      },
       pageAlt: "Seite {page}",
       dropPdf: "PDF hierher ziehen oder zum Auswählen klicken",
       readingPdf: "PDF wird gelesen...",
-      pageCount: "{count} Seite",
-      pageCountPlural: "{count} Seiten",
+      pageCount: {
+        one: "{count} Seite",
+        other: "{count} Seiten",
+      },
       outputFormat: "Ausgabeformat",
       quality: "Qualität",
       resolutionDpi: "Auflösung (DPI)",
@@ -1925,8 +1937,10 @@ export const de: TranslationKeys = {
       allPages: "Alle Seiten",
       pagesHint: "z. B. 1-3, 5, 8-10 (Dokument hat {count} Seiten)",
       converting: "Wird konvertiert...",
-      submit: "{count} Seite konvertieren",
-      submitPlural: "{count} Seiten konvertieren",
+      submit: {
+        one: "{count} Seite konvertieren",
+        other: "{count} Seiten konvertieren",
+      },
       downloadAllZip: "Alle herunterladen (ZIP)",
     },
     favicon: {
@@ -1946,8 +1960,10 @@ export const de: TranslationKeys = {
       multipleHint: "Jedes der {count} Bilder erhält einen eigenen Ordner im ZIP.",
       generatedSizes: "Generierte Größen (pro Bild)",
       plusManifest: "+ manifest.json + HTML-Snippet",
-      submit: "Favicons generieren ({count} Bild)",
-      submitPlural: "Favicons generieren ({count} Bilder)",
+      submit: {
+        one: "Favicons generieren ({count} Bild)",
+        other: "Favicons generieren ({count} Bilder)",
+      },
       downloadZip: "Favicons-ZIP herunterladen",
       progressLabel: "Favicons werden generiert",
       generationFailed:
@@ -1955,8 +1971,10 @@ export const de: TranslationKeys = {
       networkError: "Netzwerkfehler bei der Favicon-Erstellung",
       timeout: "Zeitüberschreitung der Anfrage: Der Server ist möglicherweise überlastet",
       uploadingImages: "Bilder werden hochgeladen...",
-      processingImagesOne: "{count} Bild wird verarbeitet...",
-      processingImagesOther: "{count} Bilder werden verarbeitet...",
+      processingImages: {
+        one: "{count} Bild wird verarbeitet...",
+        other: "{count} Bilder werden verarbeitet...",
+      },
     },
     "adjust-colors": {
       light: "Licht",
@@ -2895,8 +2913,10 @@ export const de: TranslationKeys = {
       downloadGrouped: "Gruppiert herunterladen",
       downloadUniqueOnly: "Nur Einzigartige herunterladen",
       reScanWithDifferentSettings: "Mit anderen Einstellungen erneut scannen",
-      skippedFileOne: "{count} Datei konnte nicht analysiert werden",
-      skippedFileOther: "{count} Dateien konnten nicht analysiert werden",
+      skippedFile: {
+        one: "{count} Datei konnte nicht analysiert werden",
+        other: "{count} Dateien konnten nicht analysiert werden",
+      },
       uploadingPercent: "Wird hochgeladen... {percent}%",
       scanImages: "{count} Bilder scannen",
       preset: "Vorlage",
@@ -3044,8 +3064,10 @@ export const de: TranslationKeys = {
       copyAll: "Alles kopieren",
       copyValue: "Wert kopieren",
       scanBarcodesBatch: "Barcodes scannen ({count} Dateien)",
-      foundBarcode: "{count} Barcode gefunden",
-      foundBarcodePlural: "{count} Barcodes gefunden",
+      foundBarcode: {
+        one: "{count} Barcode gefunden",
+        other: "{count} Barcodes gefunden",
+      },
       submit: "Barcodes scannen",
       submitBatch: "Scannen ({count} Dateien)",
       scanning: "Wird gescannt...",
@@ -3092,8 +3114,10 @@ export const de: TranslationKeys = {
       creating: "Wird erstellt...",
       sizeKbIn: "{size} KB Eingabe",
       sizeKbOut: "{size} KB Ausgabe",
-      imagesLoadedOne: "{count} Bild geladen",
-      imagesLoadedOther: "{count} Bilder geladen",
+      imagesLoaded: {
+        one: "{count} Bild geladen",
+        other: "{count} Bilder geladen",
+      },
       bestForImages: "Am besten für {count} Bilder",
       inputTotalKb: "Eingabe gesamt: {size} KB",
       collageKb: "Collage: {size} KB",
@@ -5470,8 +5494,10 @@ export const de: TranslationKeys = {
     people: {
       heading: "Personen",
       description: "Arbeitsbereich-Mitglieder und deren Berechtigungen verwalten",
-      userCount: "{count} Benutzer",
-      userCountPlural: "{count} Benutzer",
+      userCount: {
+        one: "{count} Benutzer",
+        other: "{count} Benutzer",
+      },
       searchPlaceholder: "Mitglieder suchen...",
       addMembersButton: "Mitglieder hinzufügen",
       newMemberHeading: "Neues Mitglied",
@@ -5523,8 +5549,10 @@ export const de: TranslationKeys = {
       passwordCopied: "Kopiert!",
       copyPasswordWarning:
         "Kopieren Sie dieses Passwort jetzt. Nach dem Erstellen des Benutzers ist es nicht mehr sichtbar.",
-      memberCount: "{count} Mitglied",
-      memberCountPlural: "{count} Mitglieder",
+      memberCount: {
+        one: "{count} Mitglied",
+        other: "{count} Mitglieder",
+      },
       usernameTaken: "Dieser Benutzername ist bereits vergeben",
       lastAdmin: "Es muss immer mindestens einen Administrator geben",
       cannotDeleteSelf: "Sie können Ihr eigenes Konto nicht löschen",
@@ -5709,9 +5737,10 @@ export const de: TranslationKeys = {
       loadFailedError:
         "Werkzeugeinstellungen konnten nicht geladen werden. Speichern ist deaktiviert, um Datenverlust zu vermeiden.",
       saveButton: "Werkzeugeinstellungen speichern",
-      disabledCount: "{count} Werkzeug(e) deaktiviert",
-      disabledCountOne: "{count} Werkzeug deaktiviert",
-      disabledCountOther: "{count} Werkzeuge deaktiviert",
+      disabledCount: {
+        one: "{count} Werkzeug deaktiviert",
+        other: "{count} Werkzeuge deaktiviert",
+      },
       offWithBase: "Deaktiviert, weil {base} deaktiviert ist.",
     },
     experimental: {
@@ -5860,12 +5889,16 @@ export const de: TranslationKeys = {
       "Die MFA-Richtlinie konnte nicht überprüft werden. Bitte versuchen Sie es gleich erneut.",
     accountDisabled: "Dieses Konto ist deaktiviert. Wenden Sie sich an einen Administrator.",
     ipNotAllowed: "Ihre IP-Adresse ist nicht zugelassen. Wenden Sie sich an einen Administrator.",
-    loginThrottled: "Zu viele Anmeldeversuche. Versuchen Sie es in {minutes} Minute erneut.",
-    loginThrottledPlural: "Zu viele Anmeldeversuche. Versuchen Sie es in {minutes} Minuten erneut.",
+    loginThrottled: {
+      one: "Zu viele Anmeldeversuche. Versuchen Sie es in {minutes} Minute erneut.",
+      other: "Zu viele Anmeldeversuche. Versuchen Sie es in {minutes} Minuten erneut.",
+    },
     loginThrottledUnknownWait:
       "Zu viele Anmeldeversuche. Bitte warten Sie, bevor Sie es erneut versuchen.",
-    mfaThrottled: "Zu viele Versuche. Versuchen Sie es in {minutes} Minute erneut.",
-    mfaThrottledPlural: "Zu viele Versuche. Versuchen Sie es in {minutes} Minuten erneut.",
+    mfaThrottled: {
+      one: "Zu viele Versuche. Versuchen Sie es in {minutes} Minute erneut.",
+      other: "Zu viele Versuche. Versuchen Sie es in {minutes} Minuten erneut.",
+    },
     mfaThrottledUnknownWait: "Zu viele Versuche. Bitte warten Sie, bevor Sie es erneut versuchen.",
     methodSaml: "SAML",
     methodSamlLocal: "Lokal + SAML",
@@ -5948,8 +5981,10 @@ export const de: TranslationKeys = {
       "Pipeline gespeichert, aber die gespeicherte Liste wurde nicht aktualisiert. Laden Sie die Seite neu, um sie zu sehen.",
     deleteListRefreshFailed:
       "Pipeline gelöscht, aber die gespeicherte Liste wurde nicht aktualisiert. Laden Sie die Seite neu, um die Änderung zu sehen.",
-    fileCount: "{count} Datei",
-    fileCountPlural: "{count} Dateien",
+    fileCount: {
+      one: "{count} Datei",
+      other: "{count} Dateien",
+    },
     importFromLibrary: "Aus Bibliothek importieren",
     addButton: "+ Hinzufügen",
     libraryButton: "Bibliothek",
@@ -5968,15 +6003,19 @@ export const de: TranslationKeys = {
     importButton: "Importieren",
     noSavedPipelines: "Keine gespeicherten Pipelines",
     browseTemplates: "Vorlagen durchsuchen",
-    stepCount: "({count} Schritt)",
-    stepCountPlural: "({count} Schritte)",
+    stepCount: {
+      one: "({count} Schritt)",
+      other: "({count} Schritte)",
+    },
     exportPipeline: "Pipeline exportieren",
     deletePipeline: "Pipeline löschen",
     moreCount: "+{count} weitere",
     pipelineBuilder: "Pipeline-Builder",
     addToolsPrompt: "Fügen Sie Werkzeuge aus der Palette hinzu, um zu beginnen",
-    stepsConfigured: "{count} Schritt konfiguriert",
-    stepsConfiguredPlural: "{count} Schritte konfiguriert",
+    stepsConfigured: {
+      one: "{count} Schritt konfiguriert",
+      other: "{count} Schritte konfiguriert",
+    },
     noFilesLoaded: "Keine Dateien geladen",
     downloadZip: "ZIP herunterladen",
     saveButton: "Speichern",
@@ -6408,8 +6447,10 @@ export const de: TranslationKeys = {
     batchFailedWithStatus:
       "Die Stapelverarbeitung konnte nicht abgeschlossen werden. Bitte starten Sie den Durchlauf erneut.",
     allFilesFailed: "Verarbeitung aller Dateien fehlgeschlagen",
-    filesFailedSuffix_one: " (1 Datei fehlgeschlagen)",
-    filesFailedSuffix_other: " ({count} Dateien fehlgeschlagen)",
+    filesFailedSuffix: {
+      one: " (1 Datei fehlgeschlagen)",
+      other: " ({count} Dateien fehlgeschlagen)",
+    },
     uploadTimeout:
       "Zeitüberschreitung beim Hochladen. Überprüfen Sie Ihre Verbindung oder versuchen Sie es mit einer kleineren Datei.",
     processingInterrupted:

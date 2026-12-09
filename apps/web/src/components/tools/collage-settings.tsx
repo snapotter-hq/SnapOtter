@@ -58,7 +58,7 @@ let activeCollageWatchdog: XhrWatchdog | null = null;
 let collagePanelPaused = false;
 
 export function CollageSettings() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const bgPresetLabels: Record<(typeof BG_PRESETS)[number]["id"], string> = {
     white: t.toolSettings.collage.bgWhite,
     black: t.toolSettings.collage.bgBlack,
@@ -346,11 +346,9 @@ export function CollageSettings() {
       {hasImages && (
         <div className="flex items-center justify-between">
           <span className="text-xs text-muted-foreground">
-            {plural(
-              imageCount,
-              format(t.toolSettings.collage.imagesLoadedOne, { count: imageCount }),
-              format(t.toolSettings.collage.imagesLoadedOther, { count: imageCount }),
-            )}
+            {format(plural(imageCount, t.toolSettings.collage.imagesLoaded, locale), {
+              count: imageCount,
+            })}
           </span>
           <button
             type="button"
