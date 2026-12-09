@@ -369,6 +369,34 @@ export async function isAiSidecarRunning(page: Page): Promise<boolean> {
 // ---------------------------------------------------------------------------
 // openSettings(): reliably open the Settings dialog across all viewports
 // ---------------------------------------------------------------------------
+/**
+ * Click a control without Playwright's "stable" gate. The windows fleet host
+ * sometimes fires no requestAnimationFrame callbacks (measured 0 over a second,
+ * #5655) even though the page is visible, and the stable half of the default
+ * click waits for two frames, so the click hangs until the test times out.
+ * Confirm the element is present and enabled, then force the click. Retried a
+ * bounded number of times so a transient detach recovers.
+ */
+async function clickWithoutStability(locator: Locator, label: string): Promise<void> {
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    if ((await locator.count()) === 0 || !(await locator.isEnabled().catch(() => false))) {
+      continue;
+    }
+    try {
+      await locator.click({ force: true, timeout: 5_000 });
+      return;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw new Error(
+    `Could not click ${label} after 3 attempts; it was detached or disabled. ` +
+      `The windows fleet host can stop firing requestAnimationFrame (#5655). ` +
+      `Last error: ${String(lastError)}`,
+  );
+}
+
 export async function openSettings(page: Page): Promise<void> {
   // 2.0 removed the desktop sidebar. Settings now opens from the mobile bottom
   // nav (below the 768px breakpoint) or the top-nav avatar (user) dropdown
@@ -379,10 +407,10 @@ export async function openSettings(page: Page): Promise<void> {
   const width = page.viewportSize()?.width ?? 1280;
   if (width < 768) {
     // Mobile: Settings lives in the fixed bottom nav.
-    await page.getByTestId("open-settings").click();
+    await clickWithoutStability(page.getByTestId("open-settings"), "the mobile settings button");
   } else {
-    await page.getByTestId("user-menu").click();
-    await page.getByTestId("open-settings").click();
+    await clickWithoutStability(page.getByTestId("user-menu"), "the user menu");
+    await clickWithoutStability(page.getByTestId("open-settings"), "the settings menu item");
   }
   await page.getByRole("dialog").waitFor({ state: "visible", timeout: 5000 });
 }

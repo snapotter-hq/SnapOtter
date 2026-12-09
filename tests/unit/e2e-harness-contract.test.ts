@@ -473,6 +473,36 @@ test("auth setup proves the web endpoint proxies to the run-owned API", () => {
   expect(preview).toContain("process.env.VITE_API_URL");
 });
 
+test("auth setup retries the slow-host login submit a bounded number of times (#5655)", () => {
+  const authSetup = fs.readFileSync(authSetupPath, "utf8");
+
+  // The Windows WSL2 fleet host never fires requestAnimationFrame, so the
+  // stable half of Playwright's click actionability check hangs forever. Pin
+  // the bounded retry, the enabled/value guard, and the forced click that
+  // skips that check, so a later cleanup cannot quietly go back to a single
+  // unbounded click.
+  expect(authSetup).toContain("const LOGIN_SUBMIT_ATTEMPTS = 3;");
+  expect(authSetup).toMatch(
+    /for \(let attempt = 1; attempt <= LOGIN_SUBMIT_ATTEMPTS; attempt\+\+\)/,
+  );
+  expect(authSetup).toContain("submit.isEnabled()");
+  expect(authSetup).toContain(
+    "await submit.click({ force: true, timeout: LOGIN_CLICK_TIMEOUT_MS });",
+  );
+  expect(authSetup).toContain("Login submit did not land after");
+});
+
+test("openSettings skips the rAF-gated click on the slow host (#5655)", () => {
+  const source = fs.readFileSync(helpersPath, "utf8");
+
+  // The same missing animation frames that hang the login click also hang the
+  // avatar and menu clicks in openSettings. Pin the forced, validated click and
+  // that every branch uses it.
+  expect(source).toContain("async function clickWithoutStability");
+  expect(source).toContain("locator.click({ force: true, timeout: 5_000 })");
+  expect(source.match(/await clickWithoutStability\(/g)).toHaveLength(3);
+});
+
 test("canonical external-server and production commands collect their complete suites", () => {
   const packageJson = JSON.parse(fs.readFileSync(packagePath, "utf8")) as {
     scripts: Record<string, string>;
