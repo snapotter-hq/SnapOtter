@@ -109,6 +109,7 @@ import { registerOrganizePdf } from "./organize-pdf.js";
 import { registerPassportPhoto } from "./passport-photo.js";
 import { registerPdfMetadata } from "./pdf-metadata.js";
 import { registerPdfPageNumbers } from "./pdf-page-numbers.js";
+import { registerPdfToExcel } from "./pdf-to-excel.js";
 import { registerPdfToImage } from "./pdf-to-image.js";
 import { registerPdfToMarkdown } from "./pdf-to-markdown.js";
 import { registerPdfToText } from "./pdf-to-text.js";
@@ -389,6 +390,7 @@ export async function registerToolRoutes(app: FastifyInstance): Promise<void> {
     { id: "pdf-page-numbers", register: registerPdfPageNumbers },
     { id: "flatten-pdf", register: registerFlattenPdf },
     { id: "redact-pdf", register: registerRedactPdf },
+    { id: "pdf-to-excel", register: registerPdfToExcel },
     { id: "pdf-to-text", register: registerPdfToText },
     { id: "pdf-to-markdown", register: registerPdfToMarkdown },
     { id: "pdf-to-word", register: registerPdfToWord },

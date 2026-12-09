@@ -1370,6 +1370,10 @@ export const nl: TranslationKeys = {
       name: "PDF naar tekst",
       description: "Extraheer platte tekst uit een PDF",
     },
+    "pdf-to-excel": {
+      name: "PDF naar Excel",
+      description: "Tabellen uit een pdf naar een werkmap exporteren, een blad per tabel",
+    },
     "pdf-to-markdown": {
       name: "PDF naar Markdown",
       description: "Behoudt koppen, lijsten en tabellen waar de PDF ze heeft",
@@ -4468,6 +4472,29 @@ export const nl: TranslationKeys = {
         "{count} van de {total} pagina's hebben geen leesbare tekstlaag, dus hun deel van de .txt kan onleesbaar zijn. OCR kan die pagina's lezen.",
       partlyUnreadablePages:
         "Op {count} van de {total} pagina's staat een deel van de tekst in een lettertype dat niet naar leesbare tekens verwijst, dus die regels kunnen onleesbaar zijn in de .txt. OCR kan ze lezen.",
+    },
+    "pdf-to-excel": {
+      mode: "Extractie",
+      modeTables: "Alleen tabellen",
+      modeTablesHint:
+        "Een blad per gevonden tabel. Vindt tabellen die met lijnen zijn getekend; een tabel die alleen met witruimte is opgebouwd kan cellen samenvoegen of splitsen.",
+      modeText: "Alle tekst",
+      modeTextHint:
+        "Een blad per pagina, een rij per tekstregel. Gebruik dit als de tabellen geen lijnen hebben en de modus alleen tabellen niets vindt.",
+      output: "Uitvoer",
+      outputXlsx: "Excel-werkmap (.xlsx)",
+      outputCsv: "CSV-bestanden (.zip)",
+      pages: "Pagina's",
+      pagesPlaceholder: "Alle pagina's",
+      pagesHint: "bijv. 1-3, 5, 8-10",
+      submit: "Naar Excel exporteren",
+      submitBatch: "Naar Excel exporteren ({count} bestanden)",
+      progressLabel: "Tabellen extraheren",
+      scannedHint:
+        "Deze pdf bevat geen leesbare tekst om te extraheren. OCR kan hem lezen, maar dat duurt langer en vereist dat het OCR-AI-pakket is geïnstalleerd.",
+      runOcr: "OCR uitvoeren op deze pdf",
+      scannedPages:
+        "{count} van de {total} pagina's bevatte geen tekst en is overgeslagen. Voer eerst OCR uit op die pagina's als ze tabellen bevatten.",
     },
     "pdf-to-markdown": {
       submit: "Converteren naar Markdown",

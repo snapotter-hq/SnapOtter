@@ -16737,6 +16737,126 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/pdf/pdf-to-excel:
+    post:
+      operationId: pdfToExcel
+      tags:
+        - PDF
+      summary: PDF から Excel
+      description: PDF の表をスプレッドシートに抽出します。検出した表はそれぞれ独立したシートになり、元のページ名が付きます。テキストレイヤーのないスキャン PDF は 422 とコード NO_TEXT_LAYER で拒否されるため、先に OCR を実行してください。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 処理する PDF ファイル（.pdf）
+                settings:
+                  type: string
+                  description: |-
+                    オプションを含む JSON 文字列:
+                    - `mode` (文字列、既定値 "tables") - tables または text。tables は検出した表のみを抽出し、text はページごとに 1 シート、テキスト行ごとに 1 行を書き出します
+                    - `output` (文字列、既定値 "xlsx") - xlsx または csv。csv はシートごとに 1 ファイルを返し、複数ある場合は ZIP にまとめます
+                    - `pages` (文字列、既定値 "") - 1-3, 5, 8-10 のようなページ指定。空ならすべてのページ
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: SSE による進捗追跡用にクライアントが指定するジョブ ID
+            example:
+              file: statement.pdf
+              settings: '{"mode":"tables","output":"xlsx","pages":"1-5"}'
+      responses:
+        '200':
+          description: Excel ブックまたは CSV ファイル
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ToolResponse'
+                  - type: object
+                    properties:
+                      sheets:
+                        type: integer
+                        description: ブック内のシート数、または CSV ZIP 内のファイル数
+                      tables:
+                        type: integer
+                        description: 検出した表の数 (tables モード)
+                      pages:
+                        type: integer
+                        description: 読み込んだページ数
+                      scannedPages:
+                        type: object
+                        description: 選択したページの一部にテキストがなくスキップされた場合のみ含まれます
+                        properties:
+                          count:
+                            type: integer
+                            description: 抽出できるテキストがないページ数
+                          total:
+                            type: integer
+                            description: 読み込んだページ数
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/statement.xlsx
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                sheets: 1
+                tables: 1
+                pages: 1
+        '202':
+          description: 非同期処理として受け付けました。/api/v1/jobs/{jobId}/progress の SSE で進捗を確認できます。
+          headers:
+            Location:
+              description: ジョブのステータス URL（statusUrl と同じ値）。
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: 入力が無効です
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 認証が必要です
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/pdf/pdf-to-markdown:
     post:
       operationId: pdfToMarkdown
@@ -32335,6 +32455,14 @@ x-i18n:
       sourceHash: f107a4082454
       provenance: machine
       outputHash: c6837636896e
+    paths./api/v1/tools/pdf/pdf-to-excel.post.summary:
+      sourceHash: 401e68c7d331
+      provenance: machine
+      outputHash: 14f84823ffbf
+    paths./api/v1/tools/pdf/pdf-to-excel.post.description:
+      sourceHash: f4549b1febd9
+      provenance: machine
+      outputHash: 46aef40ec267
     paths./api/v1/tools/pdf/pdf-to-markdown.post.summary:
       sourceHash: 0fdb5364d95b
       provenance: machine
@@ -39640,6 +39768,62 @@ x-i18n:
       provenance: machine
       outputHash: 80d946358d20
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-text/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 687cdf386c50
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: b1a16c108fff
+      provenance: machine
+      outputHash: ef092b1371fc
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 8a78506d40bf
+      provenance: machine
+      outputHash: 6ee8778ca4f9
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 129eb7ccebec
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/description:
+      sourceHash: edd1340c01aa
+      provenance: machine
+      outputHash: eaf752c14513
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/content/application~1json/schema/allOf/1/properties/sheets/description:
+      sourceHash: 2fde8986d083
+      provenance: machine
+      outputHash: 7cd4478f771f
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/content/application~1json/schema/allOf/1/properties/tables/description:
+      sourceHash: 063bd55a9d54
+      provenance: machine
+      outputHash: 9c9fc27724a1
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/content/application~1json/schema/allOf/1/properties/pages/description:
+      sourceHash: cdbff05472c9
+      provenance: machine
+      outputHash: 74b460e4da64
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/content/application~1json/schema/allOf/1/properties/scannedPages/description:
+      sourceHash: 1b9feead5849
+      provenance: machine
+      outputHash: da14ddb260bd
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/content/application~1json/schema/allOf/1/properties/scannedPages/properties/count/description:
+      sourceHash: c3fcf2e9899a
+      provenance: machine
+      outputHash: d2b01a8bb004
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/content/application~1json/schema/allOf/1/properties/scannedPages/properties/total/description:
+      sourceHash: cdbff05472c9
+      provenance: machine
+      outputHash: 74b460e4da64
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: bd0d8b89b514
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: cc09bc03305b
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 80d946358d20
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 687cdf386c50

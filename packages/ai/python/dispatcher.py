@@ -96,6 +96,7 @@ DOCS_SCRIPTS = {
     "doc_redact",
     "doc_text",
     "doc_markdown",
+    "doc_tables",
     "doc_to_word",
     "doc_metadata",
     "doc_html_pdf",

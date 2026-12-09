@@ -16791,6 +16791,126 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/pdf/pdf-to-excel:
+    post:
+      operationId: pdfToExcel
+      tags:
+        - PDF
+      summary: PDF'den Excel'e
+      description: PDF'deki tabloları elektronik tabloya aktarır. Bulunan her tablo, geldiği sayfanın adını taşıyan ayrı bir sayfa olur. Metin katmanı olmayan taranmış bir PDF, 422 ve NO_TEXT_LAYER koduyla reddedilir; önce OCR çalıştırın.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: İşlenecek PDF dosyası (.pdf)
+                settings:
+                  type: string
+                  description: |-
+                    Seçenekleri içeren JSON dizesi:
+                    - `mode` (dize, varsayılan "tables") - Şunlardan biri: tables, text. tables yalnızca bulunan tabloları çıkarır; text sayfa başına bir sayfa ve metin satırı başına bir satır yazar
+                    - `output` (dize, varsayılan "xlsx") - Şunlardan biri: xlsx, csv. csv sayfa başına bir dosya döndürür, birden fazlaysa sıkıştırılmış olarak
+                    - `pages` (dize, varsayılan "") - 1-3, 5, 8-10 gibi sayfa aralığı. Boş, tüm sayfalar demektir
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: SSE ilerleme takibi için istemci tarafından verilen işlem kimliği
+            example:
+              file: statement.pdf
+              settings: '{"mode":"tables","output":"xlsx","pages":"1-5"}'
+      responses:
+        '200':
+          description: Excel çalışma kitabı veya CSV dosyaları
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ToolResponse'
+                  - type: object
+                    properties:
+                      sheets:
+                        type: integer
+                        description: Çalışma kitabındaki sayfalar veya CSV ZIP'indeki dosyalar
+                      tables:
+                        type: integer
+                        description: Bulunan tablolar, tables modunda
+                      pages:
+                        type: integer
+                        description: Okunan sayfalar
+                      scannedPages:
+                        type: object
+                        description: Yalnızca seçilen bazı sayfalarda metin yoksa ve atlandıysa bulunur
+                        properties:
+                          count:
+                            type: integer
+                            description: Çıkarılabilir metni olmayan sayfalar
+                          total:
+                            type: integer
+                            description: Okunan sayfalar
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/statement.xlsx
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                sheets: 1
+                tables: 1
+                pages: 1
+        '202':
+          description: Eşzamansız işlem için kabul edildi. İlerlemeyi /api/v1/jobs/{jobId}/progress adresindeki SSE üzerinden izleyin.
+          headers:
+            Location:
+              description: İş için durum URL'si (statusUrl ile aynı değer).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: Geçersiz giriş
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Kimlik doğrulama gerekli
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/pdf/pdf-to-markdown:
     post:
       operationId: pdfToMarkdown
@@ -32403,6 +32523,14 @@ x-i18n:
       sourceHash: f107a4082454
       provenance: machine
       outputHash: 9075e1062a69
+    paths./api/v1/tools/pdf/pdf-to-excel.post.summary:
+      sourceHash: 401e68c7d331
+      provenance: machine
+      outputHash: f460bbd9afcc
+    paths./api/v1/tools/pdf/pdf-to-excel.post.description:
+      sourceHash: f4549b1febd9
+      provenance: machine
+      outputHash: 0270d0dacbb3
     paths./api/v1/tools/pdf/pdf-to-markdown.post.summary:
       sourceHash: 0fdb5364d95b
       provenance: machine
@@ -39708,6 +39836,62 @@ x-i18n:
       provenance: machine
       outputHash: b5c825dbe620
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-text/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 71487691d646
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: b1a16c108fff
+      provenance: machine
+      outputHash: 3790c9de06ca
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 8a78506d40bf
+      provenance: machine
+      outputHash: 8399f956327f
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: b32286bacaf9
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/description:
+      sourceHash: edd1340c01aa
+      provenance: machine
+      outputHash: 526b5fcfbc85
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/content/application~1json/schema/allOf/1/properties/sheets/description:
+      sourceHash: 2fde8986d083
+      provenance: machine
+      outputHash: 93f3fd3e3869
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/content/application~1json/schema/allOf/1/properties/tables/description:
+      sourceHash: 063bd55a9d54
+      provenance: machine
+      outputHash: 05e2ac211615
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/content/application~1json/schema/allOf/1/properties/pages/description:
+      sourceHash: cdbff05472c9
+      provenance: machine
+      outputHash: e5659680d00a
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/content/application~1json/schema/allOf/1/properties/scannedPages/description:
+      sourceHash: 1b9feead5849
+      provenance: machine
+      outputHash: 99d0746e52d1
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/content/application~1json/schema/allOf/1/properties/scannedPages/properties/count/description:
+      sourceHash: c3fcf2e9899a
+      provenance: machine
+      outputHash: 99f30cfcc734
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/content/application~1json/schema/allOf/1/properties/scannedPages/properties/total/description:
+      sourceHash: cdbff05472c9
+      provenance: machine
+      outputHash: e5659680d00a
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: c289e3a71a45
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: a7a5ead9001c
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: b5c825dbe620
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 71487691d646

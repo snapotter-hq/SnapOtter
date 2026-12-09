@@ -41,6 +41,10 @@ export function pickResultNotes(source: unknown): ResultNotes | null {
   if (partly && typeof partly.count === "number" && typeof partly.total === "number") {
     notes.partlyUnreadablePages = { count: partly.count, total: partly.total };
   }
+  const scanned = raw.scannedPages as { count?: unknown; total?: unknown } | undefined;
+  if (scanned && typeof scanned.count === "number" && typeof scanned.total === "number") {
+    notes.scannedPages = { count: scanned.count, total: scanned.total };
+  }
   const warnings = Array.isArray(raw.warnings)
     ? raw.warnings.filter((w): w is string => typeof w === "string" && w.trim() !== "")
     : [];

@@ -1331,6 +1331,10 @@ export const ja: TranslationKeys = {
       name: "PDF からテキスト",
       description: "PDF からプレーンテキストを抽出",
     },
+    "pdf-to-excel": {
+      name: "PDF から Excel",
+      description: "PDF の表をスプレッドシートに抽出します。表ごとに 1 シート",
+    },
     "pdf-to-markdown": {
       name: "PDF から Markdown",
       description: "PDF にある見出し、リスト、表を保持します",
@@ -4398,6 +4402,29 @@ export const ja: TranslationKeys = {
         "{total}ページ中{count}ページに読み取れるテキストレイヤーがないため、.txtのその部分は文字化けしている可能性があります。OCRならそれらのページを読み取れます。",
       partlyUnreadablePages:
         "{total}ページ中{count}ページで、一部のテキストが読み取れる文字に対応しないフォントで書かれているため、.txtのその行は文字化けしている可能性があります。OCRなら読み取れます。",
+    },
+    "pdf-to-excel": {
+      mode: "抽出",
+      modeTables: "表のみ",
+      modeTablesHint:
+        "検出した表ごとに 1 シート。罫線で描かれた表を検出します。空白だけで区切られた表は、セルが結合されたり分割されたりすることがあります。",
+      modeText: "すべてのテキスト",
+      modeTextHint:
+        "ページごとに 1 シート、テキスト行ごとに 1 行。表に罫線がなく、表のみモードで何も見つからない場合に使います。",
+      output: "出力",
+      outputXlsx: "Excel ブック (.xlsx)",
+      outputCsv: "CSV ファイル (.zip)",
+      pages: "ページ",
+      pagesPlaceholder: "すべてのページ",
+      pagesHint: "例: 1-3, 5, 8-10",
+      submit: "Excel に抽出",
+      submitBatch: "Excel に抽出 ({count} ファイル)",
+      progressLabel: "表を抽出中",
+      scannedHint:
+        "このPDFには、抽出できる読み取り可能なテキストがありません。OCRなら読み取れますが、時間がかかり、OCR用AIバンドルのインストールが必要です。",
+      runOcr: "このPDFでOCRを実行",
+      scannedPages:
+        "{total} ページのうち {count} ページにテキストがないためスキップしました。表がある場合は、先にそれらのページで OCR を実行してください。",
     },
     "pdf-to-markdown": {
       submit: "Markdownに変換",

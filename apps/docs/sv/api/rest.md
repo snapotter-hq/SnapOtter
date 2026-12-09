@@ -1,8 +1,8 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
-i18n_source_hash: eebb0ca5dbf2
+i18n_source_hash: 96e0b4b21ba3
 i18n_provenance: human
-i18n_output_hash: 9e4f90cbae0f
+i18n_output_hash: 19567fcf94ab
 i18n_hash_version: 2
 ---
 
@@ -363,6 +363,7 @@ Alla AI-verktyg körs på din hårdvara: CPU som standard, eller NVIDIA CUDA nä
 | `redact-pdf` | Redigera bort i PDF | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | Signera PDF | Anpassad multipart-rutt med PDF `file`, signaturfiler `sig0`, `sig1` och `placements` JSON-array |
 | `pdf-to-text` | PDF till text | - |
+| `pdf-to-excel` | PDF till Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF till Word | - |
 | `pdf-to-markdown` | PDF till Markdown | - (ger en `.md`-fil) |
 | `pdf-metadata` | PDF-metadata | `title`, `author`, `subject`, `keywords`, `stripAll` |

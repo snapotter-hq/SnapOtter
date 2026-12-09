@@ -1,8 +1,8 @@
 ---
 description: "Kompletna dokumentacja API REST. Punkty końcowe narzędzi, przetwarzanie wsadowe, potoki, biblioteka plików, uwierzytelnianie, zespoły i operacje administracyjne."
-i18n_source_hash: eebb0ca5dbf2
+i18n_source_hash: 96e0b4b21ba3
 i18n_provenance: human
-i18n_output_hash: 4885c4800b62
+i18n_output_hash: 9b19defbfbe6
 i18n_hash_version: 2
 ---
 
@@ -363,6 +363,7 @@ Wszystkie narzędzia AI działają na Twoim sprzęcie: domyślnie na CPU lub na 
 | `redact-pdf` | Redakcja PDF | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | Podpisywanie PDF | Niestandardowa trasa multipart z plikiem PDF `file`, plikami podpisu `sig0`, `sig1` oraz tablicą JSON `placements` |
 | `pdf-to-text` | PDF do tekstu | - |
+| `pdf-to-excel` | PDF na Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF do Word | - |
 | `pdf-to-markdown` | PDF na Markdown | - (zwraca plik `.md`) |
 | `pdf-metadata` | Metadane PDF | `title`, `author`, `subject`, `keywords`, `stripAll` |

@@ -1,8 +1,8 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_source_hash: eebb0ca5dbf2
+i18n_source_hash: 96e0b4b21ba3
 i18n_provenance: human
-i18n_output_hash: 122e36e0f140
+i18n_output_hash: 6db092413f2b
 i18n_hash_version: 2
 ---
 
@@ -363,6 +363,7 @@ Alle AI-tools draaien op je eigen hardware: standaard op CPU, of op NVIDIA CUDA 
 | `redact-pdf` | PDF redigeren | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | PDF ondertekenen | Aangepaste multipart-route met PDF `file`, handtekeningbestanden `sig0`, `sig1` en `placements` JSON-array |
 | `pdf-to-text` | PDF naar tekst | - |
+| `pdf-to-excel` | PDF naar Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF naar Word | - |
 | `pdf-to-markdown` | PDF naar Markdown | - (levert een `.md`-bestand) |
 | `pdf-metadata` | PDF-metadata | `title`, `author`, `subject`, `keywords`, `stripAll` |

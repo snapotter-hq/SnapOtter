@@ -810,6 +810,11 @@ const RedactPdfSettings = lazy(() =>
 const SignPdfSettings = lazy(() =>
   import("@/components/tools/sign-pdf-settings").then((m) => ({ default: m.SignPdfSettings })),
 );
+const PdfToExcelSettings = lazy(() =>
+  import("@/components/tools/pdf-to-excel-settings").then((m) => ({
+    default: m.PdfToExcelSettings,
+  })),
+);
 const PdfToTextSettings = lazy(() =>
   import("@/components/tools/pdf-to-text-settings").then((m) => ({
     default: m.PdfToTextSettings,
@@ -1270,6 +1275,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["flatten-pdf", { accept: ".pdf", Settings: FlattenPdfSettings }],
   ["redact-pdf", { accept: ".pdf", Settings: RedactPdfSettings }],
   ["sign-pdf", { accept: ".pdf", Settings: SignPdfSettings }],
+  ["pdf-to-excel", { accept: ".pdf", Settings: PdfToExcelSettings }],
   ["pdf-to-text", { accept: ".pdf", Settings: PdfToTextSettings }],
   ["pdf-to-markdown", { accept: ".pdf", Settings: PdfToMarkdownSettings }],
   ["pdf-to-word", { accept: ".pdf", Settings: PdfToWordSettings }],

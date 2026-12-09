@@ -1,8 +1,8 @@
 ---
 description: "Полный справочник REST API. Эндпоинты инструментов, пакетная обработка, конвейеры, файловая библиотека, аутентификация, команды и административные операции."
-i18n_source_hash: eebb0ca5dbf2
+i18n_source_hash: 96e0b4b21ba3
 i18n_provenance: human
-i18n_output_hash: 3fb15f237eae
+i18n_output_hash: 97a3bb4ddac4
 i18n_hash_version: 2
 ---
 
@@ -363,6 +363,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `redact-pdf` | Редактирование (редакция) PDF | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | Подписание PDF | Пользовательский multipart-маршрут с PDF `file`, файлами подписи `sig0`, `sig1` и JSON-массивом `placements` |
 | `pdf-to-text` | PDF в текст | - |
+| `pdf-to-excel` | PDF в Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF в Word | - |
 | `pdf-to-markdown` | PDF в Markdown | - (возвращает файл `.md`) |
 | `pdf-metadata` | Метаданные PDF | `title`, `author`, `subject`, `keywords`, `stripAll` |

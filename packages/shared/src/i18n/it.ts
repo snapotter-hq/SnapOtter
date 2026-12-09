@@ -1373,6 +1373,10 @@ export const it: TranslationKeys = {
       name: "PDF in Testo",
       description: "Estrae testo semplice da un PDF",
     },
+    "pdf-to-excel": {
+      name: "PDF in Excel",
+      description: "Estrai le tabelle di un PDF in un foglio di calcolo, un foglio per tabella",
+    },
     "pdf-to-markdown": {
       name: "PDF in Markdown",
       description: "Mantiene titoli, elenchi e tabelle quando il PDF li contiene",
@@ -4461,6 +4465,29 @@ export const it: TranslationKeys = {
         "{count} pagine su {total} non hanno un livello di testo leggibile, quindi la loro parte del .txt potrebbe risultare illeggibile. L'OCR può leggere quelle pagine.",
       partlyUnreadablePages:
         "In {count} pagine su {total}, parte del testo usa un font che non corrisponde a caratteri leggibili, quindi quelle righe potrebbero risultare illeggibili nel .txt. L'OCR può leggerle.",
+    },
+    "pdf-to-excel": {
+      mode: "Estrazione",
+      modeTables: "Solo tabelle",
+      modeTablesHint:
+        "Un foglio per ogni tabella rilevata. Trova le tabelle disegnate con linee; una tabella divisa solo da spazi può unire o separare le celle.",
+      modeText: "Tutto il testo",
+      modeTextHint:
+        "Un foglio per pagina, una riga per ogni riga di testo. Usalo quando le tabelle non hanno linee e la modalità solo tabelle non trova nulla.",
+      output: "Output",
+      outputXlsx: "Cartella di lavoro Excel (.xlsx)",
+      outputCsv: "File CSV (.zip)",
+      pages: "Pagine",
+      pagesPlaceholder: "Tutte le pagine",
+      pagesHint: "es. 1-3, 5, 8-10",
+      submit: "Estrai in Excel",
+      submitBatch: "Estrai in Excel ({count} file)",
+      progressLabel: "Estrazione delle tabelle",
+      scannedHint:
+        "Questo PDF non contiene testo leggibile da estrarre. L'OCR può leggerlo, ma richiede più tempo e il pacchetto IA per l'OCR installato.",
+      runOcr: "Esegui l'OCR su questo PDF",
+      scannedPages:
+        "{count} pagine su {total} non contenevano testo e sono state saltate. Esegui prima l'OCR su quelle pagine se contengono tabelle.",
     },
     "pdf-to-markdown": {
       submit: "Converti in Markdown",

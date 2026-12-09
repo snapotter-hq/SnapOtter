@@ -1366,6 +1366,10 @@ export const sv: TranslationKeys = {
       name: "PDF till text",
       description: "Extrahera ren text från en PDF",
     },
+    "pdf-to-excel": {
+      name: "PDF till Excel",
+      description: "Extrahera tabellerna i en PDF till en arbetsbok, ett blad per tabell",
+    },
     "pdf-to-markdown": {
       name: "PDF till Markdown",
       description: "Behåller rubriker, listor och tabeller där PDF:en har dem",
@@ -4442,6 +4446,29 @@ export const sv: TranslationKeys = {
         "{count} av {total} sidor saknar ett läsbart textlager, så deras del av .txt-filen kan bli oläslig. OCR kan läsa de sidorna.",
       partlyUnreadablePages:
         "På {count} av {total} sidor står en del av texten i ett typsnitt som inte motsvarar läsbara tecken, så de raderna kan bli oläsliga i .txt-filen. OCR kan läsa dem.",
+    },
+    "pdf-to-excel": {
+      mode: "Extrahering",
+      modeTables: "Endast tabeller",
+      modeTablesHint:
+        "Ett blad per hittad tabell. Hittar tabeller som är ritade med linjer; en tabell som bara är uppdelad med blanksteg kan slå ihop eller dela celler.",
+      modeText: "All text",
+      modeTextHint:
+        "Ett blad per sida, en rad per textrad. Använd när tabellerna saknar linjer och läget endast tabeller inte hittar något.",
+      output: "Utdata",
+      outputXlsx: "Excel-arbetsbok (.xlsx)",
+      outputCsv: "CSV-filer (.zip)",
+      pages: "Sidor",
+      pagesPlaceholder: "Alla sidor",
+      pagesHint: "t.ex. 1-3, 5, 8-10",
+      submit: "Extrahera till Excel",
+      submitBatch: "Extrahera till Excel ({count} filer)",
+      progressLabel: "Extraherar tabeller",
+      scannedHint:
+        "Den här PDF:en innehåller ingen läsbar text att extrahera. OCR kan läsa den, men det tar längre tid och kräver att OCR-AI-paketet är installerat.",
+      runOcr: "Kör OCR på den här PDF:en",
+      scannedPages:
+        "{count} av {total} sidor saknade text och hoppades över. Kör OCR på de sidorna först om de innehåller tabeller.",
     },
     "pdf-to-markdown": {
       submit: "Konvertera till Markdown",

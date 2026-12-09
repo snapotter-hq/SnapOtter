@@ -1323,6 +1323,10 @@ export const en = {
       name: "PDF to Text",
       description: "Extract plain text from a PDF",
     },
+    "pdf-to-excel": {
+      name: "PDF to Excel",
+      description: "Extract a PDF's tables into a spreadsheet, one sheet per table",
+    },
     "pdf-to-markdown": {
       name: "PDF to Markdown",
       description: "Keeps headings, lists and tables where the PDF has them",
@@ -4379,6 +4383,29 @@ export const en = {
         "{count} of {total} pages have no readable text layer, so their part of the .txt may come out garbled. OCR can read those pages.",
       partlyUnreadablePages:
         "On {count} of {total} pages, some text is in a font that doesn't map to readable characters, so those lines may come out garbled in the .txt. OCR can read them.",
+    },
+    "pdf-to-excel": {
+      mode: "Extract",
+      modeTables: "Tables only",
+      modeTablesHint:
+        "One sheet per detected table. Finds tables drawn with ruling lines; a table laid out only with spacing can merge or split cells.",
+      modeText: "All text",
+      modeTextHint:
+        "One sheet per page, one row per line. Use this when the tables have no ruling lines and the tables-only mode finds nothing.",
+      output: "Output",
+      outputXlsx: "Excel workbook (.xlsx)",
+      outputCsv: "CSV files (.zip)",
+      pages: "Pages",
+      pagesPlaceholder: "All pages",
+      pagesHint: "e.g. 1-3, 5, 8-10",
+      submit: "Extract to Excel",
+      submitBatch: "Extract to Excel ({count} files)",
+      progressLabel: "Extracting tables",
+      scannedHint:
+        "This PDF has no readable text to extract. OCR can read it, but it takes longer and needs the OCR AI bundle installed.",
+      runOcr: "Run OCR on this PDF",
+      scannedPages:
+        "{count} of {total} pages had no text and were skipped. Run OCR on those pages first if they hold tables.",
     },
     "pdf-to-markdown": {
       submit: "Convert to Markdown",

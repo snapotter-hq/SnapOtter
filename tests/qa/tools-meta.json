@@ -5777,6 +5777,15 @@
     "isAI": false
   },
   {
+    "id": "pdf-to-excel",
+    "name": "PDF to Excel",
+    "modality": "document",
+    "route": "/pdf/pdf-to-excel",
+    "acceptedInputs": [".pdf"],
+    "executionHint": "long",
+    "isAI": false
+  },
+  {
     "id": "pdf-to-markdown",
     "name": "PDF to Markdown",
     "modality": "document",

@@ -1,8 +1,8 @@
 ---
 description: "完全な REST API リファレンス。ツールエンドポイント、バッチ処理、パイプライン、ファイルライブラリ、認証、チーム、管理者操作。"
-i18n_source_hash: eebb0ca5dbf2
+i18n_source_hash: 96e0b4b21ba3
 i18n_provenance: human
-i18n_output_hash: 704e83e54e42
+i18n_output_hash: a8448b4595d3
 i18n_hash_version: 2
 ---
 
@@ -363,6 +363,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `redact-pdf` | PDF の墨消し | `terms`（string[]）, `caseSensitive`（bool） |
 | `sign-pdf` | PDF の署名 | PDF `file`、署名ファイル `sig0`、`sig1`、`placements` JSON 配列を含むカスタムマルチパートルート |
 | `pdf-to-text` | PDF からテキスト | - |
+| `pdf-to-excel` | PDF から Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF から Word | - |
 | `pdf-to-markdown` | PDF から Markdown | -（`.md` ファイルを出力） |
 | `pdf-metadata` | PDF メタデータ | `title`, `author`, `subject`, `keywords`, `stripAll` |

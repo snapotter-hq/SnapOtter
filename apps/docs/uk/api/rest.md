@@ -1,8 +1,8 @@
 ---
 description: "Повний довідник REST API. Кінцеві точки інструментів, пакетна обробка, конвеєри, бібліотека файлів, автентифікація, команди й адміністративні операції."
-i18n_source_hash: eebb0ca5dbf2
+i18n_source_hash: 96e0b4b21ba3
 i18n_provenance: human
-i18n_output_hash: 7f47308e3939
+i18n_output_hash: af548a65abf2
 i18n_hash_version: 2
 ---
 
@@ -363,6 +363,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `redact-pdf` | Редагування PDF | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | Підпис PDF | Власний multipart-маршрут з PDF `file`, файлами підписів `sig0`, `sig1` і JSON-масивом `placements` |
 | `pdf-to-text` | PDF у текст | - |
+| `pdf-to-excel` | PDF в Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF у Word | - |
 | `pdf-to-markdown` | PDF у Markdown | - (повертає файл `.md`) |
 | `pdf-metadata` | Метадані PDF | `title`, `author`, `subject`, `keywords`, `stripAll` |

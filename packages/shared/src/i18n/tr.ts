@@ -1371,6 +1371,10 @@ export const tr: TranslationKeys = {
       name: "PDF'den Metne",
       description: "PDF'den düz metin çıkar",
     },
+    "pdf-to-excel": {
+      name: "PDF'den Excel'e",
+      description: "PDF'deki tabloları elektronik tabloya aktarır, her tablo için bir sayfa",
+    },
     "pdf-to-markdown": {
       name: "PDF'den Markdown'a",
       description: "PDF'de varsa başlıkları, listeleri ve tabloları korur",
@@ -4456,6 +4460,29 @@ export const tr: TranslationKeys = {
         "{total} sayfanın {count} tanesinde okunabilir bir metin katmanı yok, bu yüzden .txt dosyasındaki bu kısım bozuk çıkabilir. OCR bu sayfaları okuyabilir.",
       partlyUnreadablePages:
         "{total} sayfanın {count} tanesinde metnin bir kısmı okunabilir karakterlere eşlenmeyen bir yazı tipinde, bu yüzden bu satırlar .txt dosyasında bozuk çıkabilir. OCR bunları okuyabilir.",
+    },
+    "pdf-to-excel": {
+      mode: "Çıkarma",
+      modeTables: "Yalnızca tablolar",
+      modeTablesHint:
+        "Bulunan her tablo için bir sayfa. Çizgilerle oluşturulmuş tabloları bulur; yalnızca boşlukla ayrılan bir tabloda hücreler birleşebilir veya bölünebilir.",
+      modeText: "Tüm metin",
+      modeTextHint:
+        "Her sayfa için bir sayfa, her metin satırı için bir satır. Tablolarda çizgi yoksa ve yalnızca tablolar modu hiçbir şey bulamıyorsa bunu kullanın.",
+      output: "Çıktı",
+      outputXlsx: "Excel çalışma kitabı (.xlsx)",
+      outputCsv: "CSV dosyaları (.zip)",
+      pages: "Sayfalar",
+      pagesPlaceholder: "Tüm sayfalar",
+      pagesHint: "ör. 1-3, 5, 8-10",
+      submit: "Excel'e aktar",
+      submitBatch: "Excel'e aktar ({count} dosya)",
+      progressLabel: "Tablolar çıkarılıyor",
+      scannedHint:
+        "Bu PDF'de çıkarılacak okunabilir metin yok. OCR okuyabilir, ancak daha uzun sürer ve OCR yapay zeka paketinin kurulu olmasını gerektirir.",
+      runOcr: "Bu PDF'de OCR çalıştır",
+      scannedPages:
+        "{total} sayfanın {count} tanesinde metin yoktu ve atlandı. Bu sayfalarda tablo varsa önce OCR çalıştırın.",
     },
     "pdf-to-markdown": {
       submit: "Markdown'a Dönüştür",

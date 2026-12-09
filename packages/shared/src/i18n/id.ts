@@ -1365,6 +1365,10 @@ export const id: TranslationKeys = {
       name: "PDF ke Teks",
       description: "Ekstrak teks biasa dari PDF",
     },
+    "pdf-to-excel": {
+      name: "PDF ke Excel",
+      description: "Ekstrak tabel PDF ke spreadsheet, satu lembar per tabel",
+    },
     "pdf-to-markdown": {
       name: "PDF ke Markdown",
       description: "Mempertahankan judul, daftar, dan tabel jika ada di PDF",
@@ -4449,6 +4453,29 @@ export const id: TranslationKeys = {
         "{count} dari {total} halaman tidak punya lapisan teks yang bisa dibaca, jadi bagiannya di file .txt mungkin kacau. OCR bisa membaca halaman-halaman itu.",
       partlyUnreadablePages:
         "Di {count} dari {total} halaman, sebagian teks memakai font yang tidak cocok dengan karakter yang bisa dibaca, jadi baris-baris itu mungkin kacau di file .txt. OCR bisa membacanya.",
+    },
+    "pdf-to-excel": {
+      mode: "Ekstrak",
+      modeTables: "Hanya tabel",
+      modeTablesHint:
+        "Satu lembar per tabel yang terdeteksi. Menemukan tabel yang digambar dengan garis; tabel yang hanya dipisah spasi bisa menggabungkan atau memecah sel.",
+      modeText: "Semua teks",
+      modeTextHint:
+        "Satu lembar per halaman, satu baris per baris teks. Gunakan ini saat tabel tidak bergaris dan mode tabel tidak menemukan apa pun.",
+      output: "Keluaran",
+      outputXlsx: "Buku kerja Excel (.xlsx)",
+      outputCsv: "File CSV (.zip)",
+      pages: "Halaman",
+      pagesPlaceholder: "Semua halaman",
+      pagesHint: "mis. 1-3, 5, 8-10",
+      submit: "Ekstrak ke Excel",
+      submitBatch: "Ekstrak ke Excel ({count} file)",
+      progressLabel: "Mengekstrak tabel",
+      scannedHint:
+        "PDF ini tidak punya teks yang bisa dibaca untuk diekstrak. OCR bisa membacanya, tetapi butuh waktu lebih lama dan paket AI OCR harus terpasang.",
+      runOcr: "Jalankan OCR pada PDF ini",
+      scannedPages:
+        "{count} dari {total} halaman tidak memiliki teks dan dilewati. Jalankan OCR pada halaman itu dulu jika berisi tabel.",
     },
     "pdf-to-markdown": {
       submit: "Konversi ke Markdown",
