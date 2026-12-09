@@ -66,6 +66,9 @@ function outputPageOrder(downloadPath: string): number[] {
   return pageStreams(downloadPath).map((stream) => source.indexOf(stream) + 1);
 }
 
+// The dropzone opens a native file chooser on click rather than exposing a
+// persistent <input type="file">, so upload through the chooser event (same
+// pattern as sign-pdf.spec.ts).
 async function uploadPdf(page: Page): Promise<void> {
   const chooser = page.waitForEvent("filechooser");
   await page
@@ -74,9 +77,6 @@ async function uploadPdf(page: Page): Promise<void> {
     .click();
   await (await chooser).setFiles(PDF_FIXTURE);
 }
-
-// The dropzone has no persistent <input type="file">, so every upload goes
-// through the chooser event (same pattern as sign-pdf.spec.ts).
 
 async function submitAndWaitForResult(page: Page): Promise<void> {
   const response = page.waitForResponse(
@@ -98,10 +98,16 @@ async function downloadResult(page: Page, filename: string): Promise<string> {
 }
 
 test.describe("Organize PDF page grid", () => {
+  // Wide enough that the three tiles stay on one row: the keyboard sensor moves
+  // in grid space, so a wrapped row would make ArrowLeft skip slots.
+  test.use({ viewport: { width: 1440, height: 900 } });
+
   test("reorders by keyboard, submits, and keeps the order on a re-submit", async ({
     loggedInPage: page,
   }) => {
     test.skip(!HAS_QPDF, "requires qpdf for the organize-pdf route and the page-order read-back");
+    // Two submit-and-download round trips, each bounded by its own wait.
+    test.setTimeout(120_000);
 
     await page.goto("/pdf/organize-pdf");
     await uploadPdf(page);
