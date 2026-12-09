@@ -9,8 +9,13 @@
  * built on it passes whether or not the tool does anything (issue #678).
  */
 
+import { tmpdir } from "node:os";
 import sharp from "sharp";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import {
+  getToolConfig,
+  type ToolProcessCtx,
+} from "../../../../apps/api/src/routes/tool-factory.js";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
 import {
   buildTestApp,
@@ -48,16 +53,21 @@ interface Box {
 }
 
 /** Run a fixture through the tool, returning the encoded file and its RGBA pixels. */
-async function pixelate(content: Buffer, settings: Record<string, unknown>) {
-  const { body, contentType } = createMultipartPayload([
-    { name: "file", filename: "input.png", contentType: "image/png", content },
+async function pixelate(
+  content: Buffer,
+  settings: Record<string, unknown>,
+  filename = "input.png",
+  contentType = "image/png",
+) {
+  const { body, contentType: multipartType } = createMultipartPayload([
+    { name: "file", filename, contentType, content },
     { name: "settings", content: JSON.stringify(settings) },
   ]);
 
   const res = await app.inject({
     method: "POST",
     url: "/api/v1/tools/image/pixelate",
-    headers: { authorization: `Bearer ${adminToken}`, "content-type": contentType },
+    headers: { authorization: `Bearer ${adminToken}`, "content-type": multipartType },
     body,
   });
   expect(res.statusCode).toBe(200);
@@ -129,6 +139,60 @@ const maxDelta = (a: Buffer, b: Buffer) => {
 
 const WHOLE_SCENE: Box = { left: 0, top: 0, width: SCENE_W, height: SCENE_H };
 
+/**
+ * A 4000x3000 image with fine detail everywhere: coarse colour bands plus a 2x2
+ * checker, so a block at the 12 px default has real texture to flatten. The
+ * #4219 repro was a large photo at the default size, which the 800x500 scene
+ * never covered.
+ */
+async function largeTexturedImage(): Promise<Buffer> {
+  const width = 4000;
+  const height = 3000;
+  const pixels = Buffer.alloc(width * height * 3);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const shade = ((x >> 1) + (y >> 1)) % 2 === 0 ? 35 : -35;
+      const i = (y * width + x) * 3;
+      const clamp = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
+      pixels[i] = clamp(128 + 80 * Math.sin(x / 180) * Math.cos(y / 240) + shade);
+      pixels[i + 1] = clamp(128 + 80 * Math.sin((x + y) / 260) + shade);
+      pixels[i + 2] = clamp(128 + 80 * Math.cos(x / 200 - y / 300) + shade);
+    }
+  }
+  // q95 keeps the upload near 3 MB. The comparison below decodes both sides, so
+  // this encode's own noise never counts as change.
+  return sharp(pixels, { raw: { width, height, channels: 3 } })
+    .jpeg({ quality: 95 })
+    .toBuffer();
+}
+
+/** Mean absolute per-channel difference between two same-geometry pixel buffers. */
+function meanAbsDiff(a: Buffer, b: Buffer): number {
+  let total = 0;
+  for (let i = 0; i < a.length; i++) total += Math.abs(a[i] - b[i]);
+  return total / a.length;
+}
+
+/** Run the route's process function directly, capturing the job log it writes to. */
+function processWithLog(content: Buffer, settings: Record<string, unknown>) {
+  const config = getToolConfig("pixelate");
+  if (!config) throw new Error("pixelate is not registered");
+  const warn = vi.fn();
+  const log = {
+    warn,
+    info: vi.fn(),
+    error: vi.fn(),
+    debug: vi.fn(),
+  } as unknown as ToolProcessCtx["log"];
+  const ctx: ToolProcessCtx = {
+    signal: new AbortController().signal,
+    scratchDir: tmpdir(),
+    report: () => {},
+    log,
+  };
+  return { run: config.process(content, settings, "input.png", ctx), warn };
+}
+
 describe("Pixelate", () => {
   it("flattens the image into uniform blocks", async () => {
     // 20 divides the 800x500 scene into an exact 40x25 grid, so block borders
@@ -166,6 +230,50 @@ describe("Pixelate", () => {
     const delta = maxDelta(await lowFrequency(SCENE), await lowFrequency(file));
     // Measured: 9 with fill, 66 with cover.
     expect(delta).toBeLessThan(20);
+  });
+
+  it("changes a 4000x3000 image at the default block size", async () => {
+    const large = await largeTexturedImage();
+    const { pixels, source } = await pixelate(large, {}, "large.jpg", "image/jpeg");
+
+    const delta = meanAbsDiff(pixels, source);
+    // Measured 34.6 through the mosaic and 0.05 for a plain q95 re-encode of
+    // this fixture. The threshold is well above the 7.04 encoder noise the
+    // #4219 write-up measured, so a pipeline that returns the input with a
+    // fresh encode cannot pass by accident.
+    expect(delta).toBeGreaterThan(20);
+  });
+
+  it("logs when the output is byte-identical to the input", async () => {
+    // A 2x2 flat tile is one block at the 12 px default, so its mosaic is the
+    // same picture. Encoding it with the same encoder the route ends on makes
+    // the output byte-identical, which is exactly the #678 passthrough shape
+    // and the one case where an unchanged output is legitimate. The log line is
+    // the only trace, and the write-up behind #4219 asks for that signal.
+    const flat = await sharp({
+      create: { width: 2, height: 2, channels: 3, background: { r: 51, g: 102, b: 204 } },
+    })
+      .png()
+      .toBuffer();
+    const { run, warn } = processWithLog(flat, { blockSize: 12 });
+    const result = await run;
+
+    expect(result.buffer.equals(flat)).toBe(true);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toMatchObject({
+      toolId: "pixelate",
+      blockSize: 12,
+      width: 2,
+      height: 2,
+    });
+  });
+
+  it("stays quiet when the mosaic changes the picture", async () => {
+    const { run, warn } = processWithLog(SCENE, { blockSize: 20 });
+    const result = await run;
+
+    expect(result.buffer.equals(SCENE)).toBe(false);
+    expect(warn).not.toHaveBeenCalled();
   });
 
   it("pixelates only the requested region", async () => {
