@@ -5440,6 +5440,9 @@ export const ko: TranslationKeys = {
       renameAction: "이름 변경",
       deleteAction: "삭제",
       totalMembers: "총 멤버 수",
+      orphanedMembersWarning:
+        "{count}명의 사용자가 더 이상 존재하지 않는 팀에 배정되어 있습니다. 기존 팀으로 이동할 때까지 팀 할당량, 보존 규칙, 법적 보존이 적용되지 않습니다.",
+      orphanedMembersAffected: "영향받은 사용자: {usernames}",
       nameRequired: "팀 이름은 필수입니다",
       nameTooLong: "팀 이름은 50자 이내여야 합니다",
       duplicateName: "같은 이름의 팀이 이미 존재합니다",

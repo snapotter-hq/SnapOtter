@@ -5450,6 +5450,9 @@ export const en = {
       renameAction: "Rename",
       deleteAction: "Delete",
       totalMembers: "Total Members",
+      orphanedMembersWarning:
+        "{count} user(s) are assigned to a team that no longer exists. Team quotas, retention rules, and legal holds do not cover them until you move them to an existing team.",
+      orphanedMembersAffected: "Affected users: {usernames}",
       nameRequired: "Team name is required",
       nameTooLong: "Team name must be 50 characters or less",
       duplicateName: "A team with this name already exists",

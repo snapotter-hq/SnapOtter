@@ -14,6 +14,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { db, schema } from "../db/index.js";
 import { isUniqueViolation } from "../lib/pg-errors.js";
+import { findOrphanedTeamMembers } from "../lib/team-orphans.js";
 import { requirePermission } from "../permissions.js";
 
 const teamNameField = z
@@ -70,11 +71,17 @@ export async function teamsRoutes(app: FastifyInstance): Promise<void> {
       })
       .from(schema.teams);
 
+    // Surface members whose team is gone rather than leaving an id in the team
+    // column as the only clue (#1518). The page that manages teams is the
+    // natural place for an admin to fix them.
+    const orphanedMembers = await findOrphanedTeamMembers();
+
     return reply.send({
       teams: teams.map((t) => ({
         ...t,
         createdAt: t.createdAt.toISOString(),
       })),
+      orphanedMembers,
     });
   });
 

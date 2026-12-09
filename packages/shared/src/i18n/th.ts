@@ -5438,6 +5438,9 @@ export const th: TranslationKeys = {
       renameAction: "เปลี่ยนชื่อ",
       deleteAction: "ลบ",
       totalMembers: "สมาชิกทั้งหมด",
+      orphanedMembersWarning:
+        "ผู้ใช้ {count} คนถูกกำหนดให้กับทีมที่ไม่มีอยู่แล้ว โควตา กฎการเก็บรักษา และการระงับทางกฎหมายของทีมจะไม่ครอบคลุมพวกเขาจนกว่าคุณจะย้ายไปยังทีมที่มีอยู่",
+      orphanedMembersAffected: "ผู้ใช้ที่ได้รับผลกระทบ: {usernames}",
       nameRequired: "ต้องระบุชื่อทีม",
       nameTooLong: "ชื่อทีมต้องไม่เกิน 50 ตัวอักษร",
       duplicateName: "มีทีมชื่อนี้อยู่แล้ว",

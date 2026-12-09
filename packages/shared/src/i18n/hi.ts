@@ -5258,6 +5258,9 @@ export const hi: TranslationKeys = {
       renameAction: "नाम बदलें",
       deleteAction: "हटाएं",
       totalMembers: "कुल सदस्य",
+      orphanedMembersWarning:
+        "{count} उपयोगकर्ता ऐसी टीम में असाइन हैं जो अब मौजूद नहीं है। जब तक आप उन्हें किसी मौजूदा टीम में नहीं ले जाते, टीम कोटा, रिटेंशन नियम और कानूनी होल्ड उन पर लागू नहीं होते।",
+      orphanedMembersAffected: "प्रभावित उपयोगकर्ता: {usernames}",
       nameRequired: "टीम का नाम आवश्यक है",
       nameTooLong: "टीम का नाम 50 अक्षरों से कम होना चाहिए",
       duplicateName: "इस नाम की टीम पहले से मौजूद है",

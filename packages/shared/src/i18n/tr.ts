@@ -5528,6 +5528,9 @@ export const tr: TranslationKeys = {
       renameAction: "Yeniden Adlandır",
       deleteAction: "Sil",
       totalMembers: "Toplam Üye",
+      orphanedMembersWarning:
+        "{count} kullanıcı artık var olmayan bir ekibe atanmış. Onları mevcut bir ekibe taşıyana kadar ekip kotaları, saklama kuralları ve yasal saklamalar onları kapsamaz.",
+      orphanedMembersAffected: "Etkilenen kullanıcılar: {usernames}",
       nameRequired: "Takım adı gereklidir",
       nameTooLong: "Takım adı en fazla 50 karakter olmalıdır",
       duplicateName: "Bu isimde bir takım zaten var",

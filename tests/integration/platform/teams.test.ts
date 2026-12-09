@@ -80,6 +80,40 @@ describe("GET /api/v1/teams", () => {
     });
     expect(res.statusCode).toBe(401);
   });
+
+  it("reports members assigned to a team that no longer exists (#1518)", async () => {
+    const userId = randomUUID();
+    await db.insert(schema.users).values({
+      id: userId,
+      username: "orphaned-team-member",
+      role: "user",
+      team: "team-that-does-not-exist",
+    });
+    try {
+      const res = await app.inject({
+        method: "GET",
+        url: "/api/v1/teams",
+        headers: { authorization: `Bearer ${adminToken}` },
+      });
+      expect(res.statusCode).toBe(200);
+      const body = JSON.parse(res.body);
+      expect(body.orphanedMembers.count).toBeGreaterThanOrEqual(1);
+      expect(body.orphanedMembers.usernames).toContain("orphaned-team-member");
+    } finally {
+      await db.delete(schema.users).where(eq(schema.users.id, userId));
+    }
+  });
+
+  it("reports no orphans when every member points at a real team", async () => {
+    const res = await app.inject({
+      method: "GET",
+      url: "/api/v1/teams",
+      headers: { authorization: `Bearer ${adminToken}` },
+    });
+    expect(res.statusCode).toBe(200);
+    const body = JSON.parse(res.body);
+    expect(body.orphanedMembers).toEqual({ count: 0, usernames: [] });
+  });
 });
 
 // ═══════════════════════════════════════════════════════════════════════════

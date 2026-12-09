@@ -5520,6 +5520,9 @@ export const id: TranslationKeys = {
       renameAction: "Ganti Nama",
       deleteAction: "Hapus",
       totalMembers: "Total Anggota",
+      orphanedMembersWarning:
+        "{count} pengguna ditugaskan ke tim yang sudah tidak ada. Kuota, aturan retensi, dan penahanan hukum tim tidak berlaku bagi mereka sampai Anda memindahkan mereka ke tim yang ada.",
+      orphanedMembersAffected: "Pengguna terdampak: {usernames}",
       nameRequired: "Nama tim wajib diisi",
       nameTooLong: "Nama tim maksimal 50 karakter",
       duplicateName: "Tim dengan nama ini sudah ada",

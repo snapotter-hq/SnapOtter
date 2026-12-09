@@ -5518,6 +5518,9 @@ export const sv: TranslationKeys = {
       renameAction: "Byt namn",
       deleteAction: "Radera",
       totalMembers: "Totalt medlemmar",
+      orphanedMembersWarning:
+        "{count} användare är tilldelade ett team som inte längre finns. Teamkvoter, bevaranderegler och juridiska spärrar gäller inte för dem förrän du flyttar dem till ett befintligt team.",
+      orphanedMembersAffected: "Berörda användare: {usernames}",
       nameRequired: "Teamnamn krävs",
       nameTooLong: "Teamnamn får vara högst 50 tecken",
       duplicateName: "Ett team med detta namn finns redan",

@@ -5523,6 +5523,9 @@ export const es: TranslationKeys = {
       renameAction: "Renombrar",
       deleteAction: "Eliminar",
       totalMembers: "Total de miembros",
+      orphanedMembersWarning:
+        "{count} usuario(s) están asignados a un equipo que ya no existe. Las cuotas, las reglas de retención y las retenciones legales del equipo no los cubren hasta que los muevas a un equipo existente.",
+      orphanedMembersAffected: "Usuarios afectados: {usernames}",
       nameRequired: "El nombre del equipo es obligatorio",
       nameTooLong: "El nombre del equipo debe tener 50 caracteres o menos",
       duplicateName: "Ya existe un equipo con este nombre",

@@ -5542,6 +5542,9 @@ export const nl: TranslationKeys = {
       renameAction: "Hernoemen",
       deleteAction: "Verwijderen",
       totalMembers: "Totaal leden",
+      orphanedMembersWarning:
+        "{count} gebruiker(s) zijn toegewezen aan een team dat niet meer bestaat. Teamquota's, bewaartermijnen en juridische blokkades gelden niet voor hen totdat je ze aan een bestaand team toewijst.",
+      orphanedMembersAffected: "Betrokken gebruikers: {usernames}",
       nameRequired: "Teamnaam is verplicht",
       nameTooLong: "Teamnaam mag maximaal 50 tekens zijn",
       duplicateName: "Er bestaat al een team met deze naam",

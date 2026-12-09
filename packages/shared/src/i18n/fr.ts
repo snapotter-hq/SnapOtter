@@ -5551,6 +5551,9 @@ export const fr: TranslationKeys = {
       renameAction: "Renommer",
       deleteAction: "Supprimer",
       totalMembers: "Nombre total de membres",
+      orphanedMembersWarning:
+        "{count} utilisateur(s) sont affectés à une équipe qui n'existe plus. Les quotas, les règles de conservation et les conservations légales de l'équipe ne les couvrent pas tant que vous ne les déplacez pas vers une équipe existante.",
+      orphanedMembersAffected: "Utilisateurs concernés : {usernames}",
       nameRequired: "Le nom de l'équipe est requis",
       nameTooLong: "Le nom de l'équipe doit contenir 50 caractères ou moins",
       duplicateName: "Une équipe avec ce nom existe déjà",

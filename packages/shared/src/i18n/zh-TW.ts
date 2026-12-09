@@ -5167,6 +5167,9 @@ export const zhTW: TranslationKeys = {
       renameAction: "重新命名",
       deleteAction: "刪除",
       totalMembers: "總成員數",
+      orphanedMembersWarning:
+        "有 {count} 位使用者被指派到已不存在的團隊。在將他們移到現有團隊之前，團隊配額、保留規則與法律保存不會涵蓋他們。",
+      orphanedMembersAffected: "受影響的使用者：{usernames}",
       nameRequired: "需要團隊名稱",
       nameTooLong: "團隊名稱不超過50個字元",
       duplicateName: "已存在同名團隊",

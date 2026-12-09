@@ -5473,6 +5473,9 @@ export const ja: TranslationKeys = {
       renameAction: "名前変更",
       deleteAction: "削除",
       totalMembers: "合計メンバー数",
+      orphanedMembersWarning:
+        "{count} 人のユーザーが存在しないチームに割り当てられています。既存のチームに移動するまで、チームのクォータ、保持ルール、法的保留は適用されません。",
+      orphanedMembersAffected: "影響を受けるユーザー: {usernames}",
       nameRequired: "チーム名は必須です",
       nameTooLong: "チーム名は50文字以内にしてください",
       duplicateName: "同じ名前のチームが既にあります",

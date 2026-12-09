@@ -38,6 +38,7 @@ import {
   Shield,
   Sparkles,
   Trash2,
+  TriangleAlert,
   UserPlus,
   Users,
   UsersRound,
@@ -3287,14 +3288,23 @@ export function TeamsSection() {
   );
   const [loadFailed, setLoadFailed] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
+  const [orphanedMembers, setOrphanedMembers] = useState<{
+    count: number;
+    usernames: string[];
+  }>({ count: 0, usernames: [] });
 
   const loadTeams = useCallback(async () => {
     try {
-      const data = await apiGet<{ teams: TeamEntry[] }>("/v1/teams");
+      const data = await apiGet<{
+        teams: TeamEntry[];
+        orphanedMembers?: { count: number; usernames: string[] };
+      }>("/v1/teams");
       setTeams(data.teams);
+      setOrphanedMembers(data.orphanedMembers ?? { count: 0, usernames: [] });
       setLoadFailed(false);
     } catch {
       setTeams([]);
+      setOrphanedMembers({ count: 0, usernames: [] });
       setLoadFailed(true);
     } finally {
       setLoading(false);
@@ -3470,6 +3480,28 @@ export function TeamsSection() {
         <h3 className="text-lg font-semibold text-foreground">{t.settings.teams.heading}</h3>
         <p className="text-sm text-muted-foreground mt-1">{t.settings.teams.description}</p>
       </div>
+
+      {orphanedMembers.count > 0 && (
+        <div
+          role="alert"
+          data-testid="orphaned-team-warning"
+          className="flex items-start gap-2 px-4 py-3 rounded-lg border border-amber-500/30 bg-amber-500/10 text-sm text-amber-700 dark:text-amber-400"
+        >
+          <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <div className="space-y-1">
+            <p>
+              {format(t.settings.teams.orphanedMembersWarning, { count: orphanedMembers.count })}
+            </p>
+            {orphanedMembers.usernames.length > 0 && (
+              <p className="text-xs">
+                {format(t.settings.teams.orphanedMembersAffected, {
+                  usernames: orphanedMembers.usernames.join(", "),
+                })}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
 
       {actionMsg && (
         <div

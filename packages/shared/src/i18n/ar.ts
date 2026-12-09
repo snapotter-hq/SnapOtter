@@ -5476,6 +5476,9 @@ export const ar: TranslationKeys = {
       renameAction: "إعادة تسمية",
       deleteAction: "حذف",
       totalMembers: "إجمالي الأعضاء",
+      orphanedMembersWarning:
+        "{count} مستخدمًا معيّنون في فريق لم يعد موجودًا. لا تشملهم حصص الفريق ولا قواعد الاحتفاظ ولا الحجوزات القانونية حتى تنقلهم إلى فريق موجود.",
+      orphanedMembersAffected: "المستخدمون المتأثرون: {usernames}",
       nameRequired: "اسم الفريق مطلوب",
       nameTooLong: "يجب ألا يتجاوز اسم الفريق 50 حرفًا",
       duplicateName: "يوجد فريق بهذا الاسم بالفعل",
