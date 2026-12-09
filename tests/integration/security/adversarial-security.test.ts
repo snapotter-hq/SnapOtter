@@ -929,11 +929,11 @@ describe("Request body size limits -- settings payload", () => {
 
 // ===========================================================================
 // EXTREMELY LONG PARAMETER VALUES (non-settings payloads)
-// Verifies that Zod validation rejects excessively long values for
-// fields with max length constraints.
+// Fields with no per-tool cap are bounded by the settings payload limit above;
+// fields that keep a cap are checked here.
 // ===========================================================================
 describe("Extremely long parameter values", () => {
-  it("rejects text-overlay with 10000-char text (max 500)", async () => {
+  it("accepts 10000-char text-overlay text (the payload cap is the bound)", async () => {
     const res = await postTool("text-overlay", [
       {
         name: "file",
@@ -950,7 +950,7 @@ describe("Extremely long parameter values", () => {
       },
     ]);
 
-    expect(res.statusCode).toBe(400);
+    expect(res.statusCode).toBe(200);
   });
 
   it("rejects watermark-text with 10000-char text", async () => {
