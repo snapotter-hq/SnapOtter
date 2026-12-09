@@ -177,6 +177,7 @@ function toToolSearchItem(tool: (typeof TOOLS)[number]): ToolSearchItem {
     outputModality: tool.outputModality as ToolModality | undefined,
     keywords: [...(tool.keywords ?? [])],
     workflowAliases: workflowAliasesByToolId[tool.id] ?? [],
+    englishName: tool.name,
   };
 }
 

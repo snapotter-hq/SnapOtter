@@ -29,6 +29,12 @@ export type ToolSearchItem = {
   outputModality?: ToolModality;
   keywords?: string[];
   workflowAliases?: string[];
+  /**
+   * The locale-independent name from TOOLS. `name` is translated, and keywords
+   * stay English, so the exact-keyword bonus needs the English name to see the
+   * tool the word names on a translated page (#1363).
+   */
+  englishName?: string;
 };
 
 export type ToolSearchResult = {
@@ -905,6 +911,7 @@ function queryHasIdWords(queryTokens: string[], id: string): boolean {
 type ItemFields = {
   inputField: SearchField;
   nameField: SearchField;
+  englishNameText: string;
   fields: SearchField[];
   strongConversionFields: SearchField[];
   idField: SearchField;
@@ -972,6 +979,7 @@ function itemFieldsFor(item: ToolSearchItem): ItemFields {
   const itemFields = {
     inputField,
     nameField,
+    englishNameText: makeSearchText([item.englishName ?? item.name]),
     fields,
     strongConversionFields,
     idField,
@@ -998,6 +1006,7 @@ function scoreBuiltQuery(query: SearchQuery, item: ToolSearchItem): ToolSearchRe
   const {
     inputField,
     nameField,
+    englishNameText,
     fields,
     strongConversionFields,
     idField,
@@ -1053,7 +1062,8 @@ function scoreBuiltQuery(query: SearchQuery, item: ToolSearchItem): ToolSearchRe
     reasons.add("name exact match");
   } else if (
     !query.tokens.every(isKnownConversionFormatToken) &&
-    containsPhrase(nameField.text, query.normalized) &&
+    (containsPhrase(nameField.text, query.normalized) ||
+      containsPhrase(englishNameText, query.normalized)) &&
     (item.keywords ?? []).some((k) => normalizeForField(k).includes(query.normalized))
   ) {
     // The whole query is one of this tool's keywords AND appears in its name,
@@ -1062,7 +1072,10 @@ function scoreBuiltQuery(query: SearchQuery, item: ToolSearchItem): ToolSearchRe
     // compress-image-to-N-kb presets) outscored it (#1326). Requiring the name
     // keeps a related keyword ("favicon" on rounded-crop) from winning. Format
     // words are excluded: every converter preset names its formats, so "pdf"
-    // would lift ten converters over the base PDF tools.
+    // would lift ten converters over the base PDF tools. Names are translated
+    // but keywords stay English, so the English name is checked too; without
+    // it, a bare "compress" left every compress tool tied on translated pages
+    // (#1363).
     score += 100;
     reasons.add("keyword exact match");
   }
