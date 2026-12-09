@@ -95,7 +95,7 @@ const JOINABLE_FORMATS = [
     ...["ass", "srt", "vtt"],
     // Documents and data.
     ...["csv", "epub", "htm", "html", "json", "odp", "ods", "odt", "pdf", "rtf", "text", "tsv"],
-    ...["txt", "xml", "yaml", "yml", "zip", "log"],
+    ...["txt", "xml", "yaml", "yml", "zip", "log", "eml"],
     // Fonts.
     ...["otf", "ttf", "woff", "woff2"],
     // Words from the x-to-y tool ids (html-to-image, video-to-gif, ...).
