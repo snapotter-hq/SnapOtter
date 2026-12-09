@@ -20,7 +20,7 @@ const file = (filename: string, text: string | Buffer) => ({
 });
 
 const sampleEml = () =>
-  readFileSync(join(import.meta.dirname, "../../fixtures/data/email/sample.eml"));
+  readFileSync(join(import.meta.dirname, "../../fixtures/data/valid/sample.eml"));
 
 describe("mergeTexts", () => {
   it("joins files in the given order with a blank line between them", async () => {
