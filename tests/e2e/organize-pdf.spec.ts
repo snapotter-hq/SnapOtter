@@ -85,6 +85,26 @@ async function uploadPdf(page: Page): Promise<void> {
 // viewer fetching the processed PDF, and a re-submit loads a new download URL.
 let lastResultUrl: string | null = null;
 
+// dnd-kit swallows any click that lands within 50 ms of a drag ending: it
+// removes its document-level click suppressor on a 50 ms timer. Playwright
+// clicks the submit button a few milliseconds after the drop, so that first
+// click can be eaten (a person takes far longer to reach the button). Click
+// until the run visibly starts; the submit button is replaced by the progress
+// card the moment a click lands, and a click that was swallowed changes
+// nothing. The retry interval is what puts the next click past the timer.
+async function clickSubmitUntilRunStarts(page: Page): Promise<void> {
+  const submit = page.getByTestId("organize-pdf-submit");
+  await expect
+    .poll(
+      async () => {
+        await submit.click();
+        return (await submit.isVisible()) === false;
+      },
+      { message: "the submit click should start a run", timeout: 15_000 },
+    )
+    .toBe(true);
+}
+
 async function submitAndWaitForResult(page: Page): Promise<void> {
   const loaded = page.waitForResponse(
     (res) =>
@@ -93,7 +113,7 @@ async function submitAndWaitForResult(page: Page): Promise<void> {
       res.url().includes("/api/v1/download/") &&
       res.url() !== lastResultUrl,
   );
-  await page.getByTestId("organize-pdf-submit").click();
+  await clickSubmitUntilRunStarts(page);
   lastResultUrl = (await loaded).url();
   await expect(page.locator("[data-download-button]")).toBeVisible({ timeout: 60_000 });
 }
