@@ -77,6 +77,53 @@ async function resizeTwoFiles(page: Page) {
   });
 }
 
+/**
+ * Start a resize whose request never reaches the server, so the run is still in
+ * flight for as long as the test needs it to be.
+ *
+ * A real encode long enough to race the click would cost a minute every run and
+ * still flake on a fast host. Holding the request instead makes "processing"
+ * last exactly as long as the assertions do, and the app sees an ordinary run:
+ * the same XHR whose pending state sets file-store `processing`.
+ *
+ * Call release() once the dialog assertions are done. It aborts the request and
+ * removes the route, so nothing outlives the test.
+ */
+async function holdResizeRequest(
+  page: Page,
+): Promise<{ requestSeen: Promise<void>; release: () => Promise<void> }> {
+  let release!: () => void;
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let intercepted!: () => void;
+  const requestSeen = new Promise<void>((resolve) => {
+    intercepted = resolve;
+  });
+  let finished!: () => void;
+  const settled = new Promise<void>((resolve) => {
+    finished = resolve;
+  });
+
+  await page.route("**/api/v1/tools/image/resize", async (route) => {
+    intercepted();
+    await released;
+    // The panel aborts the XHR when it unmounts, so aborting the held request
+    // afterwards can find it already gone. Either way it is settled.
+    await route.abort().catch(() => {});
+    finished();
+  });
+
+  return {
+    requestSeen,
+    release: async () => {
+      release();
+      await settled;
+      await page.unroute("**/api/v1/tools/image/resize");
+    },
+  };
+}
+
 test.describe("Navigation guard", () => {
   test("an unsaved result blocks an in-app navigation, and Stay here keeps the page", async ({
     loggedInPage: page,
@@ -112,6 +159,50 @@ test.describe("Navigation guard", () => {
 
     await expect(page).toHaveURL("/");
     await expect(page.getByRole("dialog")).toHaveCount(0);
+    // Abandoning is only safe if the destination is clean: the unclaimed result
+    // must not bleed through as a stale download control or a surviving blob.
+    await expect(page.locator("[data-search-input]")).toBeVisible({ timeout: 5_000 });
+    await expect(page.getByRole("link", { name: /download/i })).not.toBeVisible();
+    await expect(page.locator("img[src^='blob:']")).toHaveCount(0);
+    expect(pageErrors).toEqual([]);
+  });
+
+  test("a run in flight blocks an in-app navigation", async ({ loggedInPage: page }) => {
+    const pageErrors = watchForPageErrors(page);
+    const heldResize = await holdResizeRequest(page);
+
+    await page.goto("/image/resize");
+    await uploadTestImage(page);
+    await page.locator("#resize-width").fill("50");
+    await page.getByRole("button", { name: "Resize" }).click();
+    await heldResize.requestSeen;
+
+    // The progress card is the app saying the run is live. The held request
+    // keeps it that way until the test lets go.
+    const progress = page.getByRole("status").filter({ hasText: "Resizing" });
+    await expect(progress).toBeVisible();
+
+    await toolsLink(page).click();
+
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("heading", { name: /run isn.t finished/i })).toBeVisible();
+
+    await dialog.getByRole("button", { name: /stay here/i }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page).toHaveURL("/image/resize");
+    // Staying keeps the run going, not just the page.
+    await expect(progress).toBeVisible();
+
+    await toolsLink(page).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: /leave anyway/i })
+      .click();
+    await expect(page).toHaveURL("/");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+
+    await heldResize.release();
     expect(pageErrors).toEqual([]);
   });
 
