@@ -2337,9 +2337,11 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
               settings: {
                 flowChildCount: perFileChildren.length,
                 fileIndexMap,
-                // Every file's fault, for the finalize's all-failed verdict (#1627).
+                // Every file's fault, for the finalize's all-failed verdict and
+                // its per-upload fileErrors (#1627, #5737).
                 preFailureFaults: preFailures.map(
-                  ({ filename, error, statusCode, code, details }): BatchFault => ({
+                  ({ originalIndex, filename, error, statusCode, code, details }): BatchFault => ({
+                    originalIndex,
                     filename,
                     error,
                     ...(statusCode !== undefined && { statusCode }),

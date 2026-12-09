@@ -954,9 +954,11 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
                 flowChildCount: flowChildren.length,
                 fileIndexMap,
                 // So the finalize weighs every file when deciding whether one
-                // engine fault failed them all (#1627).
+                // engine fault failed them all (#1627), and keys each reason
+                // alongside fileResults (#5737).
                 preFailureFaults: preFailures.map(
-                  ({ filename, error, statusCode, code, details }): BatchFault => ({
+                  ({ originalIndex, filename, error, statusCode, code, details }): BatchFault => ({
+                    originalIndex,
                     filename,
                     error,
                     ...(statusCode !== undefined && { statusCode }),

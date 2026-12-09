@@ -72,6 +72,13 @@ export function sendInputValidationError(
  */
 export interface BatchFault {
   filename?: string;
+  /**
+   * The upload slot the file arrived in. Only the route can know it: a file
+   * that fails input preparation never becomes a flow child, so the finalize
+   * needs this to key its reason alongside `fileResults` (#5737). Ignored by
+   * the all-failed verdict, which weighs faults by count and code.
+   */
+  originalIndex?: number;
   error: string;
   statusCode?: number;
   code?: string;

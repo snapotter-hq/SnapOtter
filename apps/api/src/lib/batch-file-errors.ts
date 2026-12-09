@@ -1,3 +1,5 @@
+import { stripInternalPaths } from "./errors.js";
+
 /**
  * One file's batch failure, keyed like `fileResults` so the web app can attach
  * the reason to the upload that produced it (#4199). The code is what a panel
@@ -28,6 +30,35 @@ export function buildFileErrors(
     };
   }
   return fileErrors;
+}
+
+/**
+ * Fold the uploads that failed input preparation into the map. They never
+ * became flow children, so `buildFileErrors` (which reads the finalize
+ * manifest) cannot see them; their reason and upload index ride in the
+ * finalize's `preFailureFaults` instead (#5737). A fault without an index
+ * comes from a job queued before the route recorded one, and is skipped
+ * rather than guessed at.
+ */
+export function mergePreFailureFileErrors(
+  fileErrors: Record<string, BatchFileError>,
+  preFailureFaults: unknown,
+): Record<string, BatchFileError> {
+  if (!Array.isArray(preFailureFaults)) return fileErrors;
+  const merged = { ...fileErrors };
+  for (const fault of preFailureFaults as Array<{
+    originalIndex?: unknown;
+    error?: unknown;
+    code?: unknown;
+  }>) {
+    if (!Number.isInteger(fault?.originalIndex)) continue;
+    if (typeof fault.error !== "string" || fault.error === "") continue;
+    merged[String(fault.originalIndex)] = {
+      error: stripInternalPaths(fault.error),
+      ...(typeof fault.code === "string" && fault.code !== "" && { code: fault.code }),
+    };
+  }
+  return merged;
 }
 
 /** A single friendlyError message is a sentence or two; keep the header finite. */

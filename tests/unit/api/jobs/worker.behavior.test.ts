@@ -4079,6 +4079,70 @@ describe("processBatchFinalize durable error recovery (#2629)", () => {
     });
   });
 
+  it("carries an ingress pre-failure's reason into the durable result alongside the successful uploads (#5737)", async () => {
+    const { Readable } = await import("node:stream");
+    objectStorageMocks.getObjectStream.mockImplementation(async () =>
+      Readable.from(Buffer.from("ok")),
+    );
+    objectStorageMocks.putObject.mockResolvedValue(undefined);
+    objectStorageMocks.putObjectStream.mockResolvedValue(42);
+
+    const { processor, completeBatchJobMock } = await setupSystemProcessor({
+      rowsById: {
+        "batch-ingress-f0": {
+          id: "batch-ingress-f0",
+          status: "completed",
+          inputRefs: ["uploads/batch-ingress-f0/real.png"],
+          outputRefs: ["outputs/batch-ingress-f0/real.png"],
+        },
+      },
+    });
+
+    await processor({
+      id: "batch-ingress",
+      name: "batch-finalize",
+      data: {
+        kind: "batch-finalize",
+        jobId: "batch-ingress",
+        toolId: "resize",
+        userId: null,
+        pool: "system",
+        totalFiles: 2,
+        inputRefs: [],
+        filename: "",
+        settings: {
+          flowChildCount: 1,
+          fileIndexMap: [1],
+          // The zero-byte upload never became a flow child, so its reason and
+          // upload index travel in the finalize settings instead (#5737).
+          preFailureFaults: [{ originalIndex: 0, filename: "empty.png", error: "File is empty" }],
+        },
+      },
+    });
+
+    // Upload 1 succeeded; upload 0's reason rides alongside it so the web app
+    // says "File is empty" instead of "not found in batch results".
+    expect(completeBatchJobMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        jobId: "batch-ingress",
+        result: expect.objectContaining({
+          fileResults: { "1": "real.png" },
+          fileErrors: { "0": { error: "File is empty" } },
+        }),
+      }),
+    );
+    const sidecarCall = objectStorageMocks.putObject.mock.calls.find(
+      ([key]) => key === "outputs/batch-ingress/.result-payload.json",
+    );
+    expect(sidecarCall).toBeDefined();
+    expect(JSON.parse(String(sidecarCall?.[1]))).toEqual(
+      expect.objectContaining({
+        fileResults: { "1": "real.png" },
+        fileErrors: { "0": { error: "File is empty" } },
+      }),
+    );
+  });
+
   it("carries a mixed batch's per-file failure reason and code into the durable result (#4199)", async () => {
     const { Readable } = await import("node:stream");
     objectStorageMocks.getObjectStream.mockImplementation(async () =>

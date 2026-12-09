@@ -1884,7 +1884,7 @@ describe("POST /api/v1/pipeline/batch ingress (#2684, #2685, #2879)", () => {
           settings: expect.objectContaining({
             flowChildCount: 1,
             fileIndexMap: [1],
-            preFailureFaults: [{ filename: "empty.png", error: "File is empty" }],
+            preFailureFaults: [{ originalIndex: 0, filename: "empty.png", error: "File is empty" }],
           }),
         }),
       }),
@@ -2350,10 +2350,12 @@ describe("POST /api/v1/pipeline/batch ingress (#2684, #2685, #2879)", () => {
               fileIndexMap: [0, 3],
               preFailureFaults: [
                 {
+                  originalIndex: 1,
                   filename: "bad.svgz",
                   error: "SVGZ file does not contain valid SVG content after decompression",
                 },
                 {
+                  originalIndex: 2,
                   filename: "too-many.svg",
                   error: "SVG exceeds maximum element count of 5000",
                   code: "SVG_TOO_LARGE",
@@ -2537,12 +2539,14 @@ describe("POST /api/v1/pipeline/batch ingress (#2684, #2685, #2879)", () => {
               fileIndexMap: [2],
               preFailureFaults: [
                 {
+                  originalIndex: 0,
                   filename: "decompress-oom.svgz",
                   error: oomMessage,
                   statusCode: 503,
                   code: "ENGINE_UNAVAILABLE",
                 },
                 {
+                  originalIndex: 1,
                   filename: "sanitize-oom.svg",
                   error: oomMessage,
                   statusCode: 503,
@@ -3370,6 +3374,7 @@ describe("POST /api/v1/pipeline/batch ingress (#2684, #2685, #2879)", () => {
             fileIndexMap: [1],
             preFailureFaults: [
               {
+                originalIndex: 0,
                 filename: "broken.pdf",
                 error: "PDF engine is not available",
                 statusCode: 503,
@@ -4840,12 +4845,14 @@ describe("POST /api/v1/pipeline/execute upload faults (#1642, #2860)", () => {
               fileIndexMap: [2],
               preFailureFaults: [
                 {
+                  originalIndex: 0,
                   filename: "validate-oom.png",
                   error: oomMessage,
                   statusCode: 503,
                   code: "ENGINE_UNAVAILABLE",
                 },
                 {
+                  originalIndex: 1,
                   filename: "orient-oom.png",
                   error: oomMessage,
                   statusCode: 503,

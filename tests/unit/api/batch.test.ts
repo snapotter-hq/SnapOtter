@@ -791,7 +791,7 @@ describe("batch route spooled multipart ingress (#1239)", () => {
           settings: expect.objectContaining({
             flowChildCount: 1,
             fileIndexMap: [1],
-            preFailureFaults: [{ filename: "empty.png", error: "File is empty" }],
+            preFailureFaults: [{ originalIndex: 0, filename: "empty.png", error: "File is empty" }],
           }),
         }),
       }),
@@ -942,6 +942,7 @@ describe("batch route spooled multipart ingress (#1239)", () => {
             fileIndexMap: [1],
             preFailureFaults: [
               expect.objectContaining({
+                originalIndex: 0,
                 filename: "big.pdf",
                 error: "Too many pages for OCR (max 50), selection has 51",
                 statusCode: 400,
@@ -1484,10 +1485,12 @@ describe("batch route spooled multipart ingress (#1239)", () => {
             fileIndexMap: [2],
             preFailureFaults: [
               {
+                originalIndex: 0,
                 filename: "bad.svgz",
                 error: "SVGZ file does not contain valid SVG content after decompression",
               },
               {
+                originalIndex: 1,
                 filename: "too-many.svg",
                 error: "SVG exceeds maximum element count of 5000",
                 code: "SVG_TOO_LARGE",
@@ -1596,12 +1599,14 @@ describe("batch route spooled multipart ingress (#1239)", () => {
               fileIndexMap: [2],
               preFailureFaults: [
                 {
+                  originalIndex: 0,
                   filename: "decompress-oom.svgz",
                   error: oomMessage,
                   statusCode: 503,
                   code: "ENGINE_UNAVAILABLE",
                 },
                 {
+                  originalIndex: 1,
                   filename: "sanitize-oom.svg",
                   error: oomMessage,
                   statusCode: 503,
@@ -2220,6 +2225,7 @@ describe("batch route spooled multipart ingress (#1239)", () => {
             fileIndexMap: [1],
             preFailureFaults: [
               {
+                originalIndex: 0,
                 filename: "broken.pdf",
                 error: "PDF engine is not available",
                 statusCode: 503,
@@ -2327,6 +2333,7 @@ describe("batch route spooled multipart ingress (#1239)", () => {
               fileIndexMap: [1],
               preFailureFaults: [
                 {
+                  originalIndex: 0,
                   filename: "oom.png",
                   error: oomMessage,
                   statusCode: 503,
@@ -2372,6 +2379,7 @@ describe("batch route spooled multipart ingress (#1239)", () => {
               fileIndexMap: [1],
               preFailureFaults: [
                 {
+                  originalIndex: 0,
                   filename: "orient-oom.png",
                   error: oomMessage,
                   statusCode: 503,
