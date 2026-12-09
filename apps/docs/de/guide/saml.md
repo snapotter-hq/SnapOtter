@@ -118,6 +118,7 @@ Manche IdPs können die SP-Metadaten-URL direkt importieren, wodurch die ACS-URL
 ::: tip Kostenlose OIDC-Alternative
 SAML mit Entra ID erfordert eine Enterprise-Lizenz, aber einfaches OIDC-SSO mit Entra ID ist kostenlos. Wenn Sie nur die Anmeldung über Entra ID benötigen und SAML selbst nicht brauchen, verwenden Sie stattdessen [Azure AD / Entra ID](/de/guide/oidc#azure-ad-entra-id) in der OIDC-Anleitung.
 :::
+
 ### Google Workspace {#google-workspace}
 
 1. Gehen Sie in der Google-Admin-Konsole zu **Apps > Web and mobile apps > Add app > Add custom SAML app**.
