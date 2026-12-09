@@ -1,8 +1,9 @@
 ---
 description: "Xoay ảnh theo bất kỳ góc nào và lật ngang hoặc dọc."
-i18n_source_hash: c4ed5f7e270b
+i18n_source_hash: acd7099eef06
 i18n_provenance: human
-i18n_output_hash: 6da34b96b804
+i18n_output_hash: 63bde86073a0
+i18n_hash_version: 2
 ---
 
 # Xoay & Lật ảnh {#rotate-flip}
@@ -22,6 +23,7 @@ Chấp nhận multipart form data với một tệp ảnh và một trường JS
 | angle | number | No | `0` | Góc xoay tính bằng độ (theo chiều kim đồng hồ). Chấp nhận bất kỳ giá trị số nào. |
 | horizontal | boolean | No | `false` | Lật ảnh theo chiều ngang (đối xứng gương) |
 | vertical | boolean | No | `false` | Lật ảnh theo chiều dọc |
+| transparent | boolean | No | `false` | Tô trong suốt các góc mà phép xoay ở góc không phải bội số của 90 độ tạo thêm. Chỉ đầu ra PNG, WebP, AVIF, TIFF và JXL mới giữ được kênh alpha; JPEG và GIF vẫn đen đặc. Màu nền được chỉ định rõ ràng vẫn được ưu tiên. |
 
 ## Example Request {#example-request}
 
@@ -66,6 +68,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/rotate \
 ## Notes {#notes}
 
 - Xoay được áp dụng trước, rồi đến các thao tác lật.
-- Các góc xoay không phải 90 độ (ví dụ 45 độ) sẽ mở rộng khung để vừa với ảnh đã xoay, với phần tô trong suốt hoặc đen tùy theo định dạng đầu ra.
+- Các góc xoay không phải 90 độ (ví dụ 45 độ) sẽ mở rộng khung để vừa với ảnh đã xoay. Các góc lộ ra sẽ trong suốt khi `transparent` là true và định dạng đầu ra hỗ trợ alpha (PNG, WebP, AVIF, TIFF, JXL); JPEG và GIF vẫn giữ các góc đen đặc.
 - Các giá trị thường dùng: 90, 180, 270 cho các phép xoay một phần tư.
 - Hướng EXIF được tự động áp dụng trước khi xử lý, nên phép xoay là tương đối với hướng hiển thị.

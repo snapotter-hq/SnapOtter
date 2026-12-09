@@ -595,6 +595,7 @@ paths:
                     - `angle` (numero, predefinito 0) - Angolo di rotazione in gradi
                     - `horizontal` (booleano, predefinito false) - Capovolgi orizzontalmente
                     - `vertical` (booleano, predefinito false) - Capovolgi verticalmente
+                    - `transparent` (booleano, predefinito false) - Riempie di trasparenza gli angoli aggiunti da una rotazione con un angolo non multiplo di 90 gradi. Le uscite PNG, WebP, AVIF, TIFF e JXL mantengono il canale alfa; JPEG e GIF non lo hanno e restano neri opachi. Un colore di sfondo esplicito ha comunque la precedenza.
             example:
               file: photo.png
               settings: '{}'
@@ -33132,9 +33133,9 @@ x-i18n:
       provenance: machine
       outputHash: a2513322bdb8
     ptr:/paths/~1api~1v1~1tools~1image~1rotate/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 832c7e023e50
+      sourceHash: 0e38bea17775
       provenance: machine
-      outputHash: ec3a8bee587c
+      outputHash: 970cd6d0bde1
     ptr:/paths/~1api~1v1~1tools~1image~1rotate/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

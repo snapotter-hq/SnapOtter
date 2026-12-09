@@ -595,6 +595,7 @@ paths:
                     - `angle` (angka, default 0) - Sudut rotasi dalam derajat
                     - `horizontal` (boolean, default false) - Balik horizontal
                     - `vertical` (boolean, default false) - Balik vertikal
+                    - `transparent` (boolean, default false) - Isi sudut yang ditambahkan rotasi non-90 derajat dengan transparansi. Output PNG, WebP, AVIF, TIFF, dan JXL menyimpan kanal alfa; JPEG dan GIF tidak memilikinya dan tetap hitam buram. Warna latar eksplisit tetap menang.
             example:
               file: photo.png
               settings: '{}'
@@ -33132,9 +33133,9 @@ x-i18n:
       provenance: machine
       outputHash: 85733563b36d
     ptr:/paths/~1api~1v1~1tools~1image~1rotate/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 832c7e023e50
+      sourceHash: 0e38bea17775
       provenance: machine
-      outputHash: 89900450e778
+      outputHash: dd272cdc06f2
     ptr:/paths/~1api~1v1~1tools~1image~1rotate/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

@@ -595,6 +595,7 @@ paths:
                     - `angle` (liczba, domyślnie 0) - Kąt obrotu w stopniach
                     - `horizontal` (wartość logiczna, domyślnie false) - Odbicie poziome
                     - `vertical` (wartość logiczna, domyślnie false) - Odbicie pionowe
+                    - `transparent` (wartość logiczna, domyślnie false) - Wypełnia przezroczystością narożniki dodane przez obrót o kąt, który nie jest wielokrotnością 90 stopni. Formaty PNG, WebP, AVIF, TIFF i JXL zachowują kanał alfa; JPEG i GIF go nie mają i pozostają nieprzezroczystej czerni. Jawnie podany kolor tła nadal ma pierwszeństwo.
             example:
               file: photo.png
               settings: '{}'
@@ -33132,9 +33133,9 @@ x-i18n:
       provenance: machine
       outputHash: e638d58ef1e4
     ptr:/paths/~1api~1v1~1tools~1image~1rotate/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 832c7e023e50
+      sourceHash: 0e38bea17775
       provenance: machine
-      outputHash: f61e3f790dd1
+      outputHash: 7d22acffeeb4
     ptr:/paths/~1api~1v1~1tools~1image~1rotate/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

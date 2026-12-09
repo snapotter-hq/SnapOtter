@@ -1,8 +1,8 @@
 ---
 description: "เอกสารอ้างอิง REST API ฉบับสมบูรณ์ เอนด์พอยต์ของเครื่องมือ การประมวลผลแบบแบตช์ ไปป์ไลน์ คลังไฟล์ การยืนยันตัวตน ทีม และการดำเนินงานของผู้ดูแลระบบ"
-i18n_source_hash: cb255a5129d0
+i18n_source_hash: a8fa195865f3
 i18n_provenance: human
-i18n_output_hash: 036efcabb8a5
+i18n_output_hash: 14679e17f247
 i18n_hash_version: 2
 ---
 
@@ -170,7 +170,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 |---------|------|-------------|
 | `resize` | ปรับขนาด | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement` พร้อมพรีเซ็ตโซเชียลมีเดีย 23 รายการ |
 | `crop` | ครอป | `left`, `top`, `width`, `height`, `unit` (px/percent) |
-| `rotate` | หมุนและพลิก | `angle`, `horizontal` (bool), `vertical` (bool) |
+| `rotate` | หมุนและพลิก | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; เฉพาะ PNG/WebP/AVIF/TIFF/JXL ส่วน JPEG/GIF ยังเป็นสีดำ) |
 | `convert` | แปลง | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | บีบอัด | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |
 

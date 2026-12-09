@@ -595,6 +595,7 @@ paths:
                     - `angle` (число, по умолчанию 0) - Угол поворота в градусах
                     - `horizontal` (логическое значение, по умолчанию false) - Отразить по горизонтали
                     - `vertical` (логическое значение, по умолчанию false) - Отразить по вертикали
+                    - `transparent` (логическое значение, по умолчанию false) - Заполнять прозрачностью углы, которые добавляет поворот на угол, не кратный 90 градусам. Выходные форматы PNG, WebP, AVIF, TIFF и JXL сохраняют альфа-канал; в JPEG и GIF его нет, поэтому они остаются непрозрачно чёрными. Явно заданный цвет фона по-прежнему имеет приоритет.
             example:
               file: photo.png
               settings: '{}'
@@ -33134,9 +33135,9 @@ x-i18n:
       provenance: machine
       outputHash: 00bec0d2fe8c
     ptr:/paths/~1api~1v1~1tools~1image~1rotate/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 832c7e023e50
+      sourceHash: 0e38bea17775
       provenance: machine
-      outputHash: abd6492bafc6
+      outputHash: 03466536c835
     ptr:/paths/~1api~1v1~1tools~1image~1rotate/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

@@ -1,8 +1,8 @@
 ---
 description: "Référence complète de l'API REST. Points de terminaison des outils, traitement par lots, pipelines, bibliothèque de fichiers, authentification, équipes et opérations d'administration."
-i18n_source_hash: cb255a5129d0
+i18n_source_hash: a8fa195865f3
 i18n_provenance: human
-i18n_output_hash: e8f9d4514d8c
+i18n_output_hash: 89a03c569472
 i18n_hash_version: 2
 ---
 
@@ -170,7 +170,7 @@ Les préréglages de compression fonctionnent de la même manière. `compress-im
 |---------|------|-------------|
 | `resize` | Redimensionner | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, plus 23 préréglages pour les réseaux sociaux |
 | `crop` | Rogner | `left`, `top`, `width`, `height`, `unit` (px/pourcentage) |
-| `rotate` | Pivoter et retourner | `angle`, `horizontal` (bool), `vertical` (bool) |
+| `rotate` | Pivoter et retourner | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool ; PNG/WebP/AVIF/TIFF/JXL uniquement, JPEG/GIF restent noirs) |
 | `convert` | Convertir | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | Compresser | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |
 

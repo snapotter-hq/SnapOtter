@@ -595,6 +595,7 @@ paths:
                     - `angle` (Zahl, Standard 0) - Drehwinkel in Grad
                     - `horizontal` (boolean, Standard false) - Horizontal spiegeln
                     - `vertical` (boolean, Standard false) - Vertikal spiegeln
+                    - `transparent` (boolean, Standard false) - Die Ecken, die eine Drehung um einen Winkel ungleich eines Vielfachen von 90 Grad hinzufügt, mit Transparenz füllen. Die Formate PNG, WebP, AVIF, TIFF und JXL behalten den Alphakanal; JPEG und GIF haben keinen und bleiben deckend schwarz. Eine ausdrücklich gesetzte Hintergrundfarbe hat weiterhin Vorrang.
             example:
               file: photo.png
               settings: '{}'
@@ -33128,9 +33129,9 @@ x-i18n:
       provenance: machine
       outputHash: 095ab6e288a0
     ptr:/paths/~1api~1v1~1tools~1image~1rotate/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 832c7e023e50
+      sourceHash: 0e38bea17775
       provenance: machine
-      outputHash: 815a8f802f7e
+      outputHash: d48e0771f35a
     ptr:/paths/~1api~1v1~1tools~1image~1rotate/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

@@ -595,6 +595,7 @@ paths:
                     - `angle` (number, default 0) - घुमाव का कोण डिग्री में
                     - `horizontal` (boolean, default false) - क्षैतिज रूप से पलटें
                     - `vertical` (boolean, default false) - लंबवत रूप से पलटें
+                    - `transparent` (boolean, default false) - गैर-90-डिग्री घुमाव से जुड़े कोनों को पारदर्शिता से भरें। PNG, WebP, AVIF, TIFF और JXL आउटपुट अल्फा चैनल रखते हैं; JPEG और GIF में यह नहीं होता और वे अपारदर्शी काले रहते हैं। स्पष्ट रूप से दिया गया बैकग्राउंड रंग फिर भी प्राथमिकता पाता है।
             example:
               file: photo.png
               settings: '{}'
@@ -33128,9 +33129,9 @@ x-i18n:
       provenance: machine
       outputHash: 0ccdbf3a2dac
     ptr:/paths/~1api~1v1~1tools~1image~1rotate/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 832c7e023e50
+      sourceHash: 0e38bea17775
       provenance: machine
-      outputHash: 756fd4532182
+      outputHash: c1f120d7d153
     ptr:/paths/~1api~1v1~1tools~1image~1rotate/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
