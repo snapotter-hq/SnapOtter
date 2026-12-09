@@ -7,8 +7,11 @@
  * path traversal, missing auth, type confusion, and boundary conditions.
  */
 
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { apiToolPath } from "@snapotter/shared";
 import { eq } from "drizzle-orm";
+import { load } from "js-yaml";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db, schema } from "../../../apps/api/src/db/index.js";
 import { decideExpiry } from "../../../apps/api/src/jobs/system-jobs.js";
@@ -37,6 +40,50 @@ const EXIF_JPG = readFixture(fixtures.image.exifGps);
 let testApp: TestApp;
 let app: TestApp["app"];
 let adminToken: string;
+
+// ---------------------------------------------------------------------------
+// Admin health contract (#5845)
+// ---------------------------------------------------------------------------
+// The route in apps/api/src/index.ts is the source of truth for the payload;
+// tests/integration/test-server.ts mirrors it. Every key the endpoint sends has
+// to be in AdminHealthResponse, or the reference and generated clients skip it.
+const ADMIN_HEALTH_KEYS = [
+  "status",
+  "version",
+  "uptime",
+  "storage",
+  "database",
+  "queue",
+  "requestsInFlight",
+  "pools",
+  "libraryStorage",
+  "lastBackup",
+  "ai",
+  "media",
+  "enterprise",
+];
+
+interface JsonSchema {
+  properties?: Record<string, JsonSchema>;
+  additionalProperties?: JsonSchema;
+}
+
+function loadAdminHealthSchema(): JsonSchema {
+  const spec = load(
+    readFileSync(resolve(import.meta.dirname, "../../../apps/api/src/openapi.yaml"), "utf8"),
+  ) as { components: { schemas: Record<string, JsonSchema> } };
+  return spec.components.schemas.AdminHealthResponse;
+}
+
+const schemaKeys = (schema: JsonSchema): string[] => Object.keys(schema.properties ?? {}).sort();
+
+/** Every key in the response must have a property in the schema. */
+function expectDocumented(value: unknown, schema: JsonSchema, label: string): void {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return;
+  for (const key of Object.keys(value)) {
+    expect(schema.properties?.[key], `${label}.${key}`).toBeDefined();
+  }
+}
 
 beforeAll(async () => {
   testApp = await buildTestApp();
@@ -1300,6 +1347,39 @@ describe("Health & Config", () => {
         consecutiveScriptFailures: expect.any(Number),
         lastRecycleReason: null,
       });
+    });
+
+    it("documents every key the route returns (#5845)", async () => {
+      const res = await app.inject({
+        method: "GET",
+        url: "/api/v1/admin/health",
+        headers: { authorization: `Bearer ${adminToken}` },
+      });
+      expect(res.statusCode).toBe(200);
+      const body = JSON.parse(res.body) as Record<string, unknown>;
+      const schema = loadAdminHealthSchema();
+
+      // Both directions at the top level: a key the route adds without the
+      // schema fails, and a documented key the route stops sending fails too.
+      expect(schemaKeys(schema)).toEqual([...ADMIN_HEALTH_KEYS].sort());
+      expect(Object.keys(body).sort()).toEqual([...ADMIN_HEALTH_KEYS].sort());
+
+      for (const key of ["storage", "queue", "ai", "media", "enterprise"]) {
+        expectDocumented(body[key], schema.properties?.[key] ?? {}, key);
+      }
+
+      const ai = body.ai as Record<string, unknown>;
+      expectDocumented(
+        ai.dispatcher,
+        schema.properties?.ai?.properties?.dispatcher ?? {},
+        "ai.dispatcher",
+      );
+
+      const pools = body.pools as Record<string, Record<string, unknown>>;
+      const poolSchema = schema.properties?.pools?.additionalProperties ?? {};
+      for (const [pool, entry] of Object.entries(pools)) {
+        expectDocumented(entry, poolSchema, `pools.${pool}`);
+      }
     });
 
     it("rejects unauthenticated requests", async () => {
