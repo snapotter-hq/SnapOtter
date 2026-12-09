@@ -48,10 +48,13 @@ describe("PDF OCR and AI docs give Arabic its Fast reason code (#5757)", () => {
   });
 
   it.each(LOCALES)("names both Fast reason codes in the localized %s pages", (locale: string) => {
-    const pdfLine = lineWith(readPage(`${locale}/${PDF_UNIT}`), "`fast-korean-unsupported`");
+    const page = readPage(`${locale}/${PDF_UNIT}`);
+    const pdfLine = lineWith(page, "`fast-korean-unsupported`");
     expect(pdfLine, `no Fast reason line in ${locale}/${PDF_UNIT}`).toBeDefined();
-    expect(pdfLine).toContain("`ar`");
     expect(pdfLine).toContain("`fast-arabic-unsupported`");
+    // The reason-code sentence names Arabic in prose; the `ar` code sits in the
+    // Fast restriction bullet and the language table row (#5777).
+    expect(page).toContain("`ar`");
 
     const aiLine = lineWith(readPage(`${locale}/${AI_UNIT}`), "`fast-korean-unsupported`");
     expect(aiLine, `no Fast reason line in ${locale}/${AI_UNIT}`).toBeDefined();
