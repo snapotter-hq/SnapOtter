@@ -1,5 +1,8 @@
 import { isJoinableFormat, normalizeSearchQuery } from "@snapotter/shared/search/format-aliases.js";
-import { filterRelevantTools } from "@snapotter/shared/search/relevance.js";
+import {
+  filterRelevantTools,
+  preferGeneralToolsForBareModality,
+} from "@snapotter/shared/search/relevance.js";
 
 export type ModalityFilter =
   | "all"
@@ -1240,7 +1243,11 @@ export function searchTools(
   const candidates = withAliasFallback(query, scored)
     .sort(compareResults)
     .filter((result) => result.score >= RELATED_SCORE_THRESHOLD);
-  const sorted = relevantResults(query, candidates);
+  const sorted = preferGeneralToolsForBareModality(
+    query,
+    relevantResults(query, candidates),
+    (result) => result.item,
+  );
   const resultMatches = sorted.filter((result) => result.score >= RESULT_SCORE_THRESHOLD);
   const relatedMatches = sorted.filter((result) => result.score < RESULT_SCORE_THRESHOLD);
 

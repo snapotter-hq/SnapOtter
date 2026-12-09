@@ -77,6 +77,30 @@ describe("a base tool outranks its presets on its own name (#1322)", () => {
   });
 });
 
+describe("a bare modality word leads with a general tool, not the size presets (#1365)", () => {
+  // The five presets repeat "image" across name, keywords and description, so
+  // Fuse ranked them above the general image tools for a bare "image".
+  it.each([
+    ["image", "compress"],
+    ["photo", "compress"],
+    ["picture", "compress"],
+  ])("%s leads with %s", (q, id) => {
+    expect(search(q)[0]).toBe(id);
+  });
+
+  it("keeps every size preset out of the top five for a bare image query", () => {
+    expect(
+      search("image")
+        .slice(0, 5)
+        .filter((id) => id.startsWith("compress-image-to-")),
+    ).toEqual([]);
+  });
+
+  it("still leads with a size preset when the query names one", () => {
+    expect(search("compress image to 50kb")[0]).toBe("compress-image-to-50kb");
+  });
+});
+
 describe("verb synonyms reach the tool that does the task (#5442)", () => {
   it.each([
     ["shrink pdf", "compress-pdf"],

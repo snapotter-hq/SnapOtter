@@ -1,5 +1,6 @@
 import {
   filterRelevantTools,
+  preferGeneralToolsForBareModality,
   type SearchableTool,
   TOOLS,
   unnamedFormatKeywords,
@@ -166,6 +167,47 @@ describe("withConverterFallback", () => {
   it("ignores queries that aren't a pair", () => {
     expect(withConverterFallback("opus", [mp4ToMp3], all)).toEqual([mp4ToMp3]);
     expect(withConverterFallback("mp3 to mp3", [mp4ToMp3], all)).toEqual([mp4ToMp3]);
+  });
+});
+
+describe("preferGeneralToolsForBareModality", () => {
+  const convert = tool("convert", { name: "Convert Image" });
+  const compress = tool("compress", { name: "Compress Image" });
+  const to20 = tool("compress-image-to-20kb", { name: "Compress Image to 20 KB" });
+  const to50 = tool("compress-image-to-50kb", { name: "Compress Image to 50 KB" });
+  const identity = (entry: SearchableTool) => entry;
+
+  it("moves size presets behind the general tools for a bare modality word", () => {
+    expect(
+      preferGeneralToolsForBareModality("image", [to20, convert, to50, compress], identity),
+    ).toEqual([convert, compress, to20, to50]);
+  });
+
+  it.each(["photo", "picture"])("reads %s as the image modality", (query) => {
+    expect(preferGeneralToolsForBareModality(query, [to20, convert], identity)).toEqual([
+      convert,
+      to20,
+    ]);
+  });
+
+  it("leaves a sized query alone so its preset still leads", () => {
+    expect(
+      preferGeneralToolsForBareModality("compress image to 50kb", [to20, convert], identity),
+    ).toEqual([to20, convert]);
+  });
+
+  it("leaves a query that isn't a bare modality word alone", () => {
+    expect(preferGeneralToolsForBareModality("compress image", [to20, convert], identity)).toEqual([
+      to20,
+      convert,
+    ]);
+  });
+
+  it("returns the same order when there is no preset to move", () => {
+    expect(preferGeneralToolsForBareModality("video", [compress, convert], identity)).toEqual([
+      compress,
+      convert,
+    ]);
   });
 });
 

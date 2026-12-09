@@ -410,6 +410,33 @@ describe("landing searchTools with real catalog metadata", () => {
     expect(result.results[0]?.item.id).toBe(id);
   });
 
+  // #1365: the same five presets also repeat "image", so a bare modality word
+  // ranked all of them above the general image tools. A bare word asks for the
+  // general tools; the sized variants only lead a sized query.
+  it.each([
+    ["image", "convert"],
+    ["picture", "convert"],
+  ])("a bare modality word %j leads with %s", (query, id) => {
+    const result = searchTools(realTools, { query, modality: "all", limit: 8 });
+    expect(result.results[0]?.item.id).toBe(id);
+  });
+
+  it("keeps every size preset out of the top five for a bare image query", () => {
+    const ids = searchTools(realTools, { query: "image", modality: "all", limit: 5 }).results.map(
+      (result) => result.item.id,
+    );
+    expect(ids.filter((id) => id.startsWith("compress-image-to-"))).toEqual([]);
+  });
+
+  it("still leads with a size preset when the query names one", () => {
+    const result = searchTools(realTools, {
+      query: "compress image to 50kb",
+      modality: "all",
+      limit: 8,
+    });
+    expect(result.results[0]?.item.id).toBe("compress-image-to-50kb");
+  });
+
   it("does not let a related keyword outrank the tool the word names", () => {
     // rounded-crop lists "favicon" as a keyword; the exact-keyword bonus must
     // not hand it the query the Favicon Generator is named for.

@@ -137,6 +137,11 @@ const BARE_MODALITY_WORDS = new Set([
   "documents",
 ]);
 
+/** Whether the query normalizes to one, so "photo" and "picture" count too. */
+export function isBareModalityQuery(raw: string): boolean {
+  return BARE_MODALITY_WORDS.has(normalizeSearchQuery(raw));
+}
+
 /** Filler words stripped from queries so "convert mp4 to mp3 file" reduces to "mp4 to mp3". */
 const FILLER = new Set([
   "convert",

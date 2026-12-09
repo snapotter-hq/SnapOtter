@@ -2,6 +2,7 @@ import type { Tool } from "@snapotter/shared";
 import {
   filterRelevantTools,
   normalizeSearchQuery,
+  preferGeneralToolsForBareModality,
   withConverterFallback,
 } from "@snapotter/shared";
 import type { IFuseOptions } from "fuse.js";
@@ -33,7 +34,8 @@ export const FUSE_OPTIONS: IFuseOptions<Tool> = {
 export function searchToolList(fuse: Fuse<Tool>, tools: Tool[], query: string): Tool[] {
   const normalized = normalizeSearchQuery(query);
   const hits = fuse.search(normalized || query).map((r) => r.item);
-  return withConverterFallback(query, filterRelevantTools(query, hits), tools);
+  const relevant = withConverterFallback(query, filterRelevantTools(query, hits), tools);
+  return preferGeneralToolsForBareModality(query, relevant, (tool) => tool);
 }
 
 /**
