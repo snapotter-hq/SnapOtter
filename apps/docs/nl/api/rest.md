@@ -1,8 +1,8 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_source_hash: 40cc9ac9468f
+i18n_source_hash: eebb0ca5dbf2
 i18n_provenance: human
-i18n_output_hash: 11259ca45f7c
+i18n_output_hash: 122e36e0f140
 i18n_hash_version: 2
 ---
 
@@ -391,6 +391,7 @@ Alle AI-tools draaien op je eigen hardware: standaard op CPU, of op NVIDIA CUDA 
 | `chart-maker` | Grafiekmaker | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV naar Excel | `sheet` (werkbladnummer voor XLSX-invoer) - bidirectioneel |
 | `csv-json` | CSV naar JSON | `pretty` (bool) - bidirectioneel |
+| `csv-to-sql` | CSV / Excel naar SQL | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (XLSX-werkblad) |
 | `json-xml` | JSON naar XML | `pretty` (bool) - bidirectioneel |
 | `split-csv` | CSV splitsen | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | CSV's samenvoegen | - (meerdere bestanden, overeenkomende kolommen) |

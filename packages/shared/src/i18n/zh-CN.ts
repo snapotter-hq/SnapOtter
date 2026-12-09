@@ -1139,6 +1139,10 @@ export const zhCN: TranslationKeys = {
       name: "CSV 转 JSON",
       description: "在 CSV 和 JSON 之间双向转换",
     },
+    "csv-to-sql": {
+      name: "CSV / Excel 转 SQL",
+      description: "将 CSV、TSV 或 Excel 数据转换为 SQL 的 CREATE TABLE 和 INSERT 语句",
+    },
     "json-xml": {
       name: "JSON 转 XML",
       description: "在 JSON 和 XML 之间双向转换",
@@ -4184,6 +4188,19 @@ export const zhCN: TranslationKeys = {
       submit: "转换",
       submitBatch: "转换（{count} 个文件）",
       progressLabel: "正在转换",
+    },
+    "csv-to-sql": {
+      tableName: "表名",
+      dialect: "SQL 方言",
+      dialectPostgres: "PostgreSQL",
+      dialectMysql: "MySQL",
+      dialectSqlite: "SQLite",
+      createTable: "包含 CREATE TABLE",
+      rowsPerInsert: "每个 INSERT 的行数",
+      sheet: "工作表编号",
+      submit: "转换为 SQL",
+      submitBatch: "转换为 SQL（{count} 个文件）",
+      progressLabel: "转换中",
     },
     "json-xml": {
       pretty: "美化输出",

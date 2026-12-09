@@ -1422,6 +1422,11 @@ export const tr: TranslationKeys = {
       name: "CSV - JSON",
       description: "CSV ile JSON arasında çift yönlü dönüştürme yap",
     },
+    "csv-to-sql": {
+      name: "CSV / Excel'den SQL'e",
+      description:
+        "CSV, TSV veya Excel verilerini SQL CREATE TABLE ve INSERT ifadelerine dönüştürün",
+    },
     "json-xml": {
       name: "JSON - XML",
       description: "JSON ile XML arasında çift yönlü dönüştürme yap",
@@ -4532,6 +4537,19 @@ export const tr: TranslationKeys = {
         "Sayıları ve true/false değerlerini JSON sayısı ve mantıksal değeri olarak, boş hücreleri null olarak yazar. Baştaki sıfırlar ve JavaScript için fazla büyük sayılar metin olarak kalır.",
       submit: "Dönüştür",
       submitBatch: "Dönüştür ({count} dosya)",
+      progressLabel: "Dönüştürülüyor",
+    },
+    "csv-to-sql": {
+      tableName: "Tablo adı",
+      dialect: "SQL lehçesi",
+      dialectPostgres: "PostgreSQL",
+      dialectMysql: "MySQL",
+      dialectSqlite: "SQLite",
+      createTable: "CREATE TABLE ekle",
+      rowsPerInsert: "INSERT başına satır",
+      sheet: "Çalışma sayfası numarası",
+      submit: "SQL'e dönüştür",
+      submitBatch: "SQL'e dönüştür ({count} dosya)",
       progressLabel: "Dönüştürülüyor",
     },
     "json-xml": {

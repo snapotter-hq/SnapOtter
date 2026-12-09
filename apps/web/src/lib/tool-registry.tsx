@@ -692,6 +692,11 @@ const CsvJsonSettings = lazy(() =>
     default: m.CsvJsonSettings,
   })),
 );
+const CsvToSqlSettings = lazy(() =>
+  import("@/components/tools/csv-to-sql-settings").then((m) => ({
+    default: m.CsvToSqlSettings,
+  })),
+);
 const JsonXmlSettings = lazy(() =>
   import("@/components/tools/json-xml-settings").then((m) => ({
     default: m.JsonXmlSettings,
@@ -1276,6 +1281,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["chart-maker", { accept: ".csv,.json", Settings: ChartMakerSettings }],
   ["csv-excel", { accept: ".csv,.tsv,.xlsx", Settings: CsvExcelSettings }],
   ["csv-json", { accept: ".csv,.tsv,.json", Settings: CsvJsonSettings }],
+  ["csv-to-sql", { accept: ".csv,.tsv,.xlsx", Settings: CsvToSqlSettings }],
   ["json-xml", { accept: ".json,.xml", Settings: JsonXmlSettings }],
   ["split-csv", { accept: ".csv,.tsv", Settings: SplitCsvSettings }],
   ["merge-csvs", { accept: ".csv,.tsv", Settings: MergeCsvsSettings }],

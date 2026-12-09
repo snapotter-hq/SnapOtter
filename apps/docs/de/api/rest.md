@@ -1,8 +1,8 @@
 ---
 description: "Vollständige REST-API-Referenz. Tool-Endpunkte, Stapelverarbeitung, Pipelines, Dateibibliothek, Authentifizierung, Teams und Admin-Operationen."
-i18n_source_hash: 40cc9ac9468f
+i18n_source_hash: eebb0ca5dbf2
 i18n_provenance: human
-i18n_output_hash: 91c73b30b0d1
+i18n_output_hash: eeac3230933a
 i18n_hash_version: 2
 ---
 
@@ -391,6 +391,7 @@ Alle KI-Tools laufen auf Ihrer Hardware: standardmäßig auf der CPU oder auf NV
 | `chart-maker` | Diagramm-Ersteller | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV zu Excel | `sheet` (Arbeitsblattnummer für XLSX-Eingabe) - bidirektional |
 | `csv-json` | CSV zu JSON | `pretty` (bool) - bidirektional |
+| `csv-to-sql` | CSV / Excel zu SQL | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (XLSX-Arbeitsblatt) |
 | `json-xml` | JSON zu XML | `pretty` (bool) - bidirektional |
 | `split-csv` | CSV aufteilen | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | CSVs zusammenführen | - (Mehrfachdatei, übereinstimmende Spalten) |

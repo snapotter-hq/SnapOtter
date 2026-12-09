@@ -647,6 +647,7 @@ function buildBaseTheme() {
               { text: "Chart Maker", link: "/tools/files/chart-maker" },
               { text: "CSV to Excel", link: "/tools/files/csv-excel" },
               { text: "CSV to JSON", link: "/tools/files/csv-json" },
+              { text: "CSV / Excel to SQL", link: "/tools/files/csv-to-sql" },
               { text: "JSON to XML", link: "/tools/files/json-xml" },
               { text: "Split CSV", link: "/tools/files/split-csv" },
               { text: "Merge CSVs", link: "/tools/files/merge-csvs" },

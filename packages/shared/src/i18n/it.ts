@@ -1424,6 +1424,10 @@ export const it: TranslationKeys = {
       name: "CSV in JSON",
       description: "Converte tra CSV e JSON in entrambe le direzioni",
     },
+    "csv-to-sql": {
+      name: "CSV / Excel in SQL",
+      description: "Converti dati CSV, TSV o Excel in istruzioni SQL CREATE TABLE e INSERT",
+    },
     "json-xml": {
       name: "JSON in XML",
       description: "Converte tra JSON e XML in entrambe le direzioni",
@@ -4538,6 +4542,19 @@ export const it: TranslationKeys = {
         "Scrive numeri e true/false come numeri e booleani JSON, e le celle vuote come null. Gli zeri iniziali e i numeri troppo grandi per JavaScript restano testo.",
       submit: "Converti",
       submitBatch: "Converti ({count} file)",
+      progressLabel: "Conversione",
+    },
+    "csv-to-sql": {
+      tableName: "Nome della tabella",
+      dialect: "Dialetto SQL",
+      dialectPostgres: "PostgreSQL",
+      dialectMysql: "MySQL",
+      dialectSqlite: "SQLite",
+      createTable: "Includi CREATE TABLE",
+      rowsPerInsert: "Righe per INSERT",
+      sheet: "Numero di foglio",
+      submit: "Converti in SQL",
+      submitBatch: "Converti in SQL ({count} file)",
       progressLabel: "Conversione",
     },
     "json-xml": {

@@ -1,8 +1,8 @@
 ---
 description: "Referensi REST API lengkap. Endpoint tool, pemrosesan batch, pipeline, pustaka file, autentikasi, tim, dan operasi admin."
-i18n_source_hash: 40cc9ac9468f
+i18n_source_hash: eebb0ca5dbf2
 i18n_provenance: human
-i18n_output_hash: 3c3179964d5a
+i18n_output_hash: c4d56c0be8cc
 i18n_hash_version: 2
 ---
 
@@ -391,6 +391,7 @@ Semua tool AI berjalan di perangkat keras Anda: CPU secara default, atau NVIDIA 
 | `chart-maker` | Chart Maker | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV to Excel | `sheet` (nomor lembar kerja untuk input XLSX) - dua arah |
 | `csv-json` | CSV to JSON | `pretty` (bool) - dua arah |
+| `csv-to-sql` | CSV / Excel ke SQL | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (lembar kerja XLSX) |
 | `json-xml` | JSON to XML | `pretty` (bool) - dua arah |
 | `split-csv` | Split CSV | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | Merge CSVs | - (multi-file, kolom yang cocok) |

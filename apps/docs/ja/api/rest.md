@@ -1,8 +1,8 @@
 ---
 description: "完全な REST API リファレンス。ツールエンドポイント、バッチ処理、パイプライン、ファイルライブラリ、認証、チーム、管理者操作。"
-i18n_source_hash: 40cc9ac9468f
+i18n_source_hash: eebb0ca5dbf2
 i18n_provenance: human
-i18n_output_hash: f40f4eaf4bd4
+i18n_output_hash: 704e83e54e42
 i18n_hash_version: 2
 ---
 
@@ -391,6 +391,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `chart-maker` | チャートメーカー | `kind`（bar/line/pie）, `title`, `width`, `height` |
 | `csv-excel` | CSV から Excel | `sheet`（XLSX 入力のワークシート番号） - 双方向 |
 | `csv-json` | CSV から JSON | `pretty`（bool） - 双方向 |
+| `csv-to-sql` | CSV / Excel → SQL | `tableName`、`dialect` (postgres/mysql/sqlite)、`createTable` (bool)、`rowsPerInsert` (1-1000)、`sheet` (XLSX ワークシート) |
 | `json-xml` | JSON から XML | `pretty`（bool） - 双方向 |
 | `split-csv` | CSV の分割 | `rowsPerFile`（1-1000000）, `keepHeader`（bool） |
 | `merge-csvs` | CSV の結合 | -（複数ファイル、列が一致するもの） |

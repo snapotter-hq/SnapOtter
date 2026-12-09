@@ -325,6 +325,8 @@
 /tools/csv-excel /tools/files/csv-excel/ 301
 /tools/csv-json/ /tools/files/csv-json/ 301
 /tools/csv-json /tools/files/csv-json/ 301
+/tools/csv-to-sql/ /tools/files/csv-to-sql/ 301
+/tools/csv-to-sql /tools/files/csv-to-sql/ 301
 /tools/json-xml/ /tools/files/json-xml/ 301
 /tools/json-xml /tools/files/json-xml/ 301
 /tools/split-csv/ /tools/files/split-csv/ 301

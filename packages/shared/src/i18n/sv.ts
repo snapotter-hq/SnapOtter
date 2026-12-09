@@ -1418,6 +1418,10 @@ export const sv: TranslationKeys = {
       name: "CSV till JSON",
       description: "Konvertera mellan CSV och JSON, båda riktningar",
     },
+    "csv-to-sql": {
+      name: "CSV / Excel till SQL",
+      description: "Omvandla CSV-, TSV- eller Excel-data till SQL-satserna CREATE TABLE och INSERT",
+    },
     "json-xml": {
       name: "JSON till XML",
       description: "Konvertera mellan JSON och XML, båda riktningar",
@@ -4520,6 +4524,19 @@ export const sv: TranslationKeys = {
       submit: "Konvertera",
       submitBatch: "Konvertera ({count} filer)",
       progressLabel: "Konverterar",
+    },
+    "csv-to-sql": {
+      tableName: "Tabellnamn",
+      dialect: "SQL-dialekt",
+      dialectPostgres: "PostgreSQL",
+      dialectMysql: "MySQL",
+      dialectSqlite: "SQLite",
+      createTable: "Inkludera CREATE TABLE",
+      rowsPerInsert: "Rader per INSERT",
+      sheet: "Bladnummer",
+      submit: "Omvandla till SQL",
+      submitBatch: "Omvandla till SQL ({count} filer)",
+      progressLabel: "Omvandlar",
     },
     "json-xml": {
       pretty: "Formaterad utskrift",

@@ -5894,6 +5894,15 @@
     "isAI": false
   },
   {
+    "id": "csv-to-sql",
+    "name": "CSV / Excel to SQL",
+    "modality": "file",
+    "route": "/files/csv-to-sql",
+    "acceptedInputs": [".csv", ".tsv", ".xlsx"],
+    "executionHint": "fast",
+    "isAI": false
+  },
+  {
     "id": "json-xml",
     "name": "JSON to XML",
     "modality": "file",

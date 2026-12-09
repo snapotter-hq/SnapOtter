@@ -1382,6 +1382,10 @@ export const ja: TranslationKeys = {
       name: "CSV / JSON 変換",
       description: "CSV と JSON を双方向で変換",
     },
+    "csv-to-sql": {
+      name: "CSV / Excel → SQL",
+      description: "CSV、TSV、Excel のデータを SQL の CREATE TABLE と INSERT 文に変換します",
+    },
     "json-xml": {
       name: "JSON / XML 変換",
       description: "JSON と XML を双方向で変換",
@@ -4475,6 +4479,19 @@ export const ja: TranslationKeys = {
         "数値と true/false を JSON の数値と真偽値として、空のセルを null として出力します。先頭のゼロと JavaScript で扱えない大きさの数値は文字列のまま残します。",
       submit: "変換",
       submitBatch: "変換 ({count}ファイル)",
+      progressLabel: "変換中",
+    },
+    "csv-to-sql": {
+      tableName: "テーブル名",
+      dialect: "SQL ダイアレクト",
+      dialectPostgres: "PostgreSQL",
+      dialectMysql: "MySQL",
+      dialectSqlite: "SQLite",
+      createTable: "CREATE TABLE を含める",
+      rowsPerInsert: "INSERT あたりの行数",
+      sheet: "ワークシート番号",
+      submit: "SQL に変換",
+      submitBatch: "SQL に変換（{count} ファイル）",
       progressLabel: "変換中",
     },
     "json-xml": {

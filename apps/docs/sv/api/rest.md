@@ -1,8 +1,8 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
-i18n_source_hash: 40cc9ac9468f
+i18n_source_hash: eebb0ca5dbf2
 i18n_provenance: human
-i18n_output_hash: 750ccae6e905
+i18n_output_hash: 9e4f90cbae0f
 i18n_hash_version: 2
 ---
 
@@ -391,6 +391,7 @@ Alla AI-verktyg körs på din hårdvara: CPU som standard, eller NVIDIA CUDA nä
 | `chart-maker` | Diagramskapare | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV till Excel | `sheet` (kalkylbladsnummer för XLSX-indata) - dubbelriktad |
 | `csv-json` | CSV till JSON | `pretty` (bool) - dubbelriktad |
+| `csv-to-sql` | CSV / Excel till SQL | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (XLSX-blad) |
 | `json-xml` | JSON till XML | `pretty` (bool) - dubbelriktad |
 | `split-csv` | Dela CSV | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | Slå ihop CSV:er | - (flerfil, matchande kolumner) |

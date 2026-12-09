@@ -1,8 +1,8 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_source_hash: 40cc9ac9468f
+i18n_source_hash: eebb0ca5dbf2
 i18n_provenance: human
-i18n_output_hash: 6a87224dddb0
+i18n_output_hash: 89298e71f2a9
 i18n_hash_version: 2
 ---
 
@@ -391,6 +391,7 @@ Tüm yapay zeka araçları kendi donanımınızda çalışır: varsayılan olara
 | `chart-maker` | Grafik Oluşturucu | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV'den Excel'e | `sheet` (XLSX girişi için çalışma sayfası numarası) - çift yönlü |
 | `csv-json` | CSV'den JSON'a | `pretty` (bool) - çift yönlü |
+| `csv-to-sql` | CSV / Excel'den SQL'e | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (XLSX çalışma sayfası) |
 | `json-xml` | JSON'dan XML'e | `pretty` (bool) - çift yönlü |
 | `split-csv` | CSV'yi Böl | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | CSV'leri Birleştir | - (çok dosyalı, eşleşen sütunlar) |

@@ -213,6 +213,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   "chart-maker": "no-comparison",
   "csv-excel": "no-comparison",
   "csv-json": "no-comparison",
+  "csv-to-sql": "no-comparison",
   "json-xml": "no-comparison",
   "split-csv": "no-comparison",
   "merge-csvs": "no-comparison",

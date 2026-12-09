@@ -1,8 +1,8 @@
 ---
 description: "เอกสารอ้างอิง REST API ฉบับสมบูรณ์ เอนด์พอยต์ของเครื่องมือ การประมวลผลแบบแบตช์ ไปป์ไลน์ คลังไฟล์ การยืนยันตัวตน ทีม และการดำเนินงานของผู้ดูแลระบบ"
-i18n_source_hash: 40cc9ac9468f
+i18n_source_hash: eebb0ca5dbf2
 i18n_provenance: human
-i18n_output_hash: d4aa2097ddf8
+i18n_output_hash: 78ec87815af9
 i18n_hash_version: 2
 ---
 
@@ -391,6 +391,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `chart-maker` | ตัวสร้างแผนภูมิ | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV เป็น Excel | `sheet` (หมายเลขเวิร์กชีตสำหรับอินพุต XLSX) - แบบสองทิศทาง |
 | `csv-json` | CSV เป็น JSON | `pretty` (bool) - แบบสองทิศทาง |
+| `csv-to-sql` | CSV / Excel เป็น SQL | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (เวิร์กชีต XLSX) |
 | `json-xml` | JSON เป็น XML | `pretty` (bool) - แบบสองทิศทาง |
 | `split-csv` | แยก CSV | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | รวม CSV | - (หลายไฟล์ คอลัมน์ตรงกัน) |

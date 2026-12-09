@@ -1419,6 +1419,10 @@ export const vi: TranslationKeys = {
       name: "CSV sang JSON",
       description: "Chuyển đổi hai chiều giữa CSV và JSON",
     },
+    "csv-to-sql": {
+      name: "CSV / Excel sang SQL",
+      description: "Chuyển dữ liệu CSV, TSV hoặc Excel thành câu lệnh SQL CREATE TABLE và INSERT",
+    },
     "json-xml": {
       name: "JSON sang XML",
       description: "Chuyển đổi hai chiều giữa JSON và XML",
@@ -4515,6 +4519,19 @@ export const vi: TranslationKeys = {
         "Ghi số và true/false dưới dạng số và boolean JSON, ô trống thành null. Số 0 ở đầu và số quá lớn với JavaScript vẫn là văn bản.",
       submit: "Chuyển đổi",
       submitBatch: "Chuyển đổi ({count} tệp)",
+      progressLabel: "Đang chuyển đổi",
+    },
+    "csv-to-sql": {
+      tableName: "Tên bảng",
+      dialect: "Phương ngữ SQL",
+      dialectPostgres: "PostgreSQL",
+      dialectMysql: "MySQL",
+      dialectSqlite: "SQLite",
+      createTable: "Bao gồm CREATE TABLE",
+      rowsPerInsert: "Số hàng mỗi INSERT",
+      sheet: "Số trang tính",
+      submit: "Chuyển sang SQL",
+      submitBatch: "Chuyển sang SQL ({count} tệp)",
       progressLabel: "Đang chuyển đổi",
     },
     "json-xml": {
