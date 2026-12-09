@@ -753,6 +753,10 @@ Package authors retain all rights granted by their respective licenses.
 - [zwitch@2.0.4](https://github.com/wooorm/zwitch#readme)
 - [zxing-wasm@3.1.6](https://github.com/Sec-ant/zxing-wasm)
 
+## MIT-0
+
+- [postal-mime@4.2.1](https://postal-mime.postalsys.com)
+
 ## MPL-2.0
 
 - [lightningcss@1.33.0](https://github.com/parcel-bundler/lightningcss#readme)

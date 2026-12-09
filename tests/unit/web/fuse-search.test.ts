@@ -223,12 +223,13 @@ describe("a remove query doesn't rank the tools that add the thing (#4818)", () 
 
 describe("a query with no real match reaches the empty state (#4818)", () => {
   // Tools we don't have: the empty state's feedback prompt is how we hear about them.
-  it.each(["email", "discord", "youtube", "curve text", "text to audio"])(
-    "%s finds nothing",
-    (q) => {
-      expect(search(q)).toEqual([]);
-    },
-  );
+  it.each(["discord", "youtube", "curve text", "text to audio"])("%s finds nothing", (q) => {
+    expect(search(q)).toEqual([]);
+  });
+
+  it("email finds merge-text now that it accepts .eml", () => {
+    expect(search("email")[0]).toBe("merge-text");
+  });
 
   it.each([
     ["crp image", "crop"],
