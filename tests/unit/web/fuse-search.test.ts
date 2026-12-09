@@ -246,6 +246,10 @@ describe("a query with no real match reaches the empty state (#4818)", () => {
     ["make pdf smaller", "compress-pdf"],
     ["make video smaller", "compress-video"],
     ["jpg naar png", "jpg-to-png"],
+    // #5857: the connective mapping is locale-independent, so the English
+    // catalog answers a native "x to y" too.
+    ["jpg nach bmp", "convert"],
+    ["jpg naar bmp", "convert"],
     ["ttf to otf", "convert-font"],
     ["base64 decode", "base64"],
   ])("a typo or synonym like %s still finds %s", (q, id) => {
