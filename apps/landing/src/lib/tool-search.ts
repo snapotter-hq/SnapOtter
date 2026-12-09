@@ -1275,6 +1275,7 @@ export function searchTools(
     query,
     relevantResults(query, candidates, locale),
     (result) => result.item,
+    locale,
   );
   const resultMatches = sorted.filter((result) => result.score >= RESULT_SCORE_THRESHOLD);
   const relatedMatches = sorted.filter((result) => result.score < RESULT_SCORE_THRESHOLD);

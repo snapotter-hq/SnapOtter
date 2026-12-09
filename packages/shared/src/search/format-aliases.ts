@@ -1,3 +1,4 @@
+import { modalityAliasFor } from "./modality-aliases.js";
 import { verbAliasFor } from "./verb-aliases.js";
 
 /** Format synonyms: canonical -> equivalent spellings. Used both ways during normalization. */
@@ -126,20 +127,22 @@ const JOINED_CONVERSION_DIGIT = new RegExp(
   "g",
 );
 
-/** Words that name a whole modality, too broad to search on their own. */
-const BARE_MODALITY_WORDS = new Set([
-  "image",
-  "images",
-  "video",
-  "videos",
-  "audio",
-  "document",
-  "documents",
-]);
+/**
+ * The "to" of an "x to y" query as the other Latin-script locales write it:
+ * German "nach", Swedish "till", Dutch "naar", French "vers", Indonesian
+ * "menjadi", Spanish and Portuguese "para". Not keyed by locale: a query in one
+ * language arrives in every UI language (the English catalog answers "jpg naar
+ * png" too), and none of these words means anything but a direction.
+ */
+const DIRECTION_CONNECTIVES = new Set(["nach", "till", "naar", "vers", "menjadi", "para"]);
 
-/** Whether the query normalizes to one, so "photo" and "picture" count too. */
-export function isBareModalityQuery(raw: string): boolean {
-  return BARE_MODALITY_WORDS.has(normalizeSearchQuery(raw));
+/**
+ * Whether the query normalizes to one, so "photo" and "picture" count too. The
+ * locale decides the native words: "Bild" is a bare image query in German and a
+ * meaningless one in English (#5857).
+ */
+export function isBareModalityQuery(raw: string, locale = "en"): boolean {
+  return modalityAliasFor(normalizeSearchQuery(raw, locale), locale) !== undefined;
 }
 
 /** Filler words stripped from queries so "convert mp4 to mp3 file" reduces to "mp4 to mp3". */
@@ -159,9 +162,10 @@ const FILLER = new Set([
 /**
  * Normalize a search query to a canonical token string. Lowercases, collapses
  * separators, splits joined forms (jpg2png, jpgtopng), maps the standalone
- * digit 2 to "to", expands format and verb synonyms, fixes misspellings and
- * drops filler. Returns a space-joined token string (filler-stripped except
- * the connective). `locale` selects the verb table; only English has one today.
+ * digit 2 and the other locales' connectives to "to", expands format and verb
+ * synonyms, fixes misspellings and drops filler. Returns a space-joined token
+ * string (filler-stripped except the connective). `locale` selects the verb
+ * table, so a native task word canonicalizes like its English one.
  */
 export function normalizeSearchQuery(raw: string, locale = "en"): string {
   let s = raw.toLowerCase().trim();
@@ -176,6 +180,7 @@ export function normalizeSearchQuery(raw: string, locale = "en"): string {
   let droppedConvert = false;
   for (let tok of tokens) {
     if (tok === "2") tok = "to";
+    if (DIRECTION_CONNECTIVES.has(tok)) tok = "to";
     // Own-property checks: "constructor" must not resolve to Object's.
     if (Object.hasOwn(MISSPELLINGS, tok)) tok = MISSPELLINGS[tok];
     if (Object.hasOwn(ALIAS_TO_CANONICAL, tok)) {
@@ -205,7 +210,9 @@ export function normalizeSearchQuery(raw: string, locale = "en"): string {
   // half the tool's name: dropping it leaves "image", which ranks the
   // compress-image presets first (#1327). Keep it when nothing but a bare
   // modality word would be left.
-  if (droppedConvert && out.length === 1 && BARE_MODALITY_WORDS.has(out[0])) out.unshift("convert");
+  if (droppedConvert && out.length === 1 && modalityAliasFor(out[0]) !== undefined) {
+    out.unshift("convert");
+  }
   return out.join(" ");
 }
 

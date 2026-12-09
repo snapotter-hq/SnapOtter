@@ -95,7 +95,7 @@ export function searchToolList(
     filterRelevantTools(query, hits, [], locale),
     tools,
   );
-  return preferGeneralToolsForBareModality(query, relevant, (tool) => tool);
+  return preferGeneralToolsForBareModality(query, relevant, (tool) => tool, locale);
 }
 
 /**
