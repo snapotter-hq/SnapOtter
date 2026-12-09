@@ -53,7 +53,7 @@ export const pl: TranslationKeys = {
     pageNotFoundDescription: "Strona, której szukasz, nie istnieje lub została przeniesiona.",
   },
   toolSubmit: {
-    enterWidthOrHeight: "Podaj szerokość lub wysokość",
+    enterWidthOrHeight: "Podaj szerokość, wysokość lub ustawienie wstępne",
     enterPercentage: "Podaj procent skalowania",
     percentageTooLarge: "Procent skalowania przekracza maksimum",
     enterTargetSize: "Podaj docelowy rozmiar",

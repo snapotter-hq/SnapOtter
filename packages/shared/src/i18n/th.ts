@@ -52,7 +52,7 @@ export const th: TranslationKeys = {
     pageNotFoundDescription: "หน้าที่คุณกำลังมองหาไม่มีอยู่หรือถูกย้ายแล้ว",
   },
   toolSubmit: {
-    enterWidthOrHeight: "ป้อนความกว้างหรือความสูง",
+    enterWidthOrHeight: "ป้อนความกว้าง ความสูง หรือพรีเซ็ต",
     enterPercentage: "ป้อนเปอร์เซ็นต์การย่อขยาย",
     percentageTooLarge: "เปอร์เซ็นต์การย่อขยายเกินค่าสูงสุด",
     enterTargetSize: "ป้อนขนาดเป้าหมาย",

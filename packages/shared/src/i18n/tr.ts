@@ -52,7 +52,7 @@ export const tr: TranslationKeys = {
     pageNotFoundDescription: "Aradığınız sayfa mevcut değil veya taşınmış.",
   },
   toolSubmit: {
-    enterWidthOrHeight: "Bir genişlik veya yükseklik girin",
+    enterWidthOrHeight: "Bir genişlik, yükseklik veya ön ayar girin",
     enterPercentage: "Bir ölçekleme yüzdesi girin",
     percentageTooLarge: "Ölçekleme yüzdesi üst sınırı aşıyor",
     enterTargetSize: "Bir hedef boyut girin",

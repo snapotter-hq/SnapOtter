@@ -53,7 +53,7 @@ export const ru: TranslationKeys = {
     pageNotFoundDescription: "Запрашиваемая страница не существует или была перемещена.",
   },
   toolSubmit: {
-    enterWidthOrHeight: "Укажите ширину или высоту",
+    enterWidthOrHeight: "Укажите ширину, высоту или пресет",
     enterPercentage: "Укажите процент масштабирования",
     percentageTooLarge: "Процент масштабирования превышает максимум",
     enterTargetSize: "Укажите целевой размер",

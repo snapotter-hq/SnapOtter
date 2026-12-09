@@ -101,9 +101,27 @@ describe("Resize panel fit default (#4824)", () => {
     fireEvent.click(screen.getByTestId("resize-submit"));
 
     expect(processFiles.mock.calls[0][1]).toMatchObject({
-      width: 1080,
-      height: 1080,
+      preset: "instagram-post-square",
       fit: "cover",
+    });
+  });
+
+  it("sends a preset with Fit inside and the chosen background colour", () => {
+    open(<ResizeSettings />);
+    fireEvent.click(screen.getByRole("button", { name: copy.presets }));
+    fireEvent.click(screen.getAllByRole("button", { name: /1080 x 1080/ })[0]);
+    fireEvent.click(screen.getByRole("button", { name: copy.fitInside }));
+
+    expect(screen.queryByText(copy.presetsCropNote)).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(en.toolSettings["image-pad"].color), {
+      target: { value: "#00ff00" },
+    });
+    fireEvent.click(screen.getByTestId("resize-submit"));
+
+    expect(processFiles.mock.calls[0][1]).toMatchObject({
+      preset: "instagram-post-square",
+      fit: "contain",
+      background: "#00ff00",
     });
   });
 

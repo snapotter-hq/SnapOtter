@@ -52,7 +52,7 @@ export const vi: TranslationKeys = {
     pageNotFoundDescription: "Trang bạn đang tìm không tồn tại hoặc đã được di chuyển.",
   },
   toolSubmit: {
-    enterWidthOrHeight: "Nhập chiều rộng hoặc chiều cao",
+    enterWidthOrHeight: "Nhập chiều rộng, chiều cao hoặc mẫu đặt trước",
     enterPercentage: "Nhập phần trăm tỉ lệ",
     percentageTooLarge: "Phần trăm tỉ lệ vượt quá mức tối đa",
     enterTargetSize: "Nhập kích thước mục tiêu",

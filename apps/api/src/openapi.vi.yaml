@@ -478,9 +478,11 @@ paths:
                     Chuỗi JSON với các tùy chọn:
                     - `width` (số, tùy chọn) - Chiều rộng đích tính bằng pixel
                     - `height` (số, tùy chọn) - Chiều cao đích tính bằng pixel
-                    - `fit` (chuỗi, mặc định "contain") - Một trong: contain, cover, fill, inside, outside
+                    - `fit` (chuỗi, mặc định "contain", hoặc "cover" với mẫu đặt trước) - Một trong: contain, cover, fill, inside, outside
                     - `withoutEnlargement` (boolean, mặc định false) - Chặn phóng to
                     - `percentage` (số, tùy chọn) - Thu theo phần trăm thay vì kích thước cố định
+                    - `preset` (chuỗi, tùy chọn) - Khung vẽ nền tảng, một trong: instagram-post-square, instagram-story, instagram-portrait-post, instagram-landscape-post, instagram-profile, x-post-image, x-header, x-profile, facebook-post-image, facebook-cover, facebook-profile, facebook-event-cover, youtube-thumbnail, youtube-channel-banner, youtube-profile, linkedin-post-image, linkedin-banner, linkedin-profile, tiktok-video-cover, tiktok-profile, whatsapp-profile, pinterest-pin, threads-post-image. Đặt chiều rộng và chiều cao; fit mặc định là cover
+                    - `background` (chuỗi, tùy chọn) - Màu đệm hex sáu chữ số cho `fit: "contain"`, ví dụ #ffffff
             example:
               file: photo.png
               settings: '{}'
@@ -34491,9 +34493,9 @@ x-i18n:
       provenance: machine
       outputHash: 739e46e1c697
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b1d409050286
+      sourceHash: c14d29f40add
       provenance: machine
-      outputHash: a5fed705b717
+      outputHash: b32f3d5d0692
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

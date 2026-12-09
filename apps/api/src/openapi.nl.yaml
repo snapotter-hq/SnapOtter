@@ -478,9 +478,11 @@ paths:
                     JSON-string met opties:
                     - `width` (number, optioneel) - Doelbreedte in pixels
                     - `height` (number, optioneel) - Doelhoogte in pixels
-                    - `fit` (string, standaard "contain") - Een van: contain, cover, fill, inside, outside
+                    - `fit` (string, standaard "contain", of "cover" met een voorinstelling) - Een van: contain, cover, fill, inside, outside
                     - `withoutEnlargement` (boolean, standaard false) - Vergroten voorkomen
                     - `percentage` (number, optioneel) - Schalen op percentage in plaats van vaste afmetingen
+                    - `preset` (string, optioneel) - Platformcanvas, een van: instagram-post-square, instagram-story, instagram-portrait-post, instagram-landscape-post, instagram-profile, x-post-image, x-header, x-profile, facebook-post-image, facebook-cover, facebook-profile, facebook-event-cover, youtube-thumbnail, youtube-channel-banner, youtube-profile, linkedin-post-image, linkedin-banner, linkedin-profile, tiktok-video-cover, tiktok-profile, whatsapp-profile, pinterest-pin, threads-post-image. Stelt breedte en hoogte in; fit is standaard cover
+                    - `background` (string, optioneel) - Zescijferige hex-opvulkleur voor `fit: "contain"`, zoals #ffffff
             example:
               file: photo.png
               settings: '{}'
@@ -34423,9 +34425,9 @@ x-i18n:
       provenance: machine
       outputHash: 3203ead50b37
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b1d409050286
+      sourceHash: c14d29f40add
       provenance: machine
-      outputHash: 7c1452475529
+      outputHash: 78ca55b1c406
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

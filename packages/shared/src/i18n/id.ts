@@ -52,7 +52,7 @@ export const id: TranslationKeys = {
     pageNotFoundDescription: "Halaman yang Anda cari tidak ada atau telah dipindahkan.",
   },
   toolSubmit: {
-    enterWidthOrHeight: "Masukkan lebar atau tinggi",
+    enterWidthOrHeight: "Masukkan lebar, tinggi, atau preset",
     enterPercentage: "Masukkan persentase skala",
     percentageTooLarge: "Persentase skala melebihi batas maksimum",
     enterTargetSize: "Masukkan ukuran target",

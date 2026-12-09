@@ -478,9 +478,11 @@ paths:
                     Seçenekleri içeren JSON dizgesi:
                     - `width` (sayı, isteğe bağlı) - Hedef genişlik (piksel)
                     - `height` (sayı, isteğe bağlı) - Hedef yükseklik (piksel)
-                    - `fit` (dizgi, varsayılan "contain") - Şunlardan biri: contain, cover, fill, inside, outside
+                    - `fit` (dizgi, varsayılan "contain" veya ön ayarla "cover") - Şunlardan biri: contain, cover, fill, inside, outside
                     - `withoutEnlargement` (boolean, varsayılan false) - Büyütmeyi engelle
                     - `percentage` (sayı, isteğe bağlı) - Sabit boyut yerine yüzdeyle ölçekle
+                    - `preset` (dizgi, isteğe bağlı) - Platform tuvali, şunlardan biri: instagram-post-square, instagram-story, instagram-portrait-post, instagram-landscape-post, instagram-profile, x-post-image, x-header, x-profile, facebook-post-image, facebook-cover, facebook-profile, facebook-event-cover, youtube-thumbnail, youtube-channel-banner, youtube-profile, linkedin-post-image, linkedin-banner, linkedin-profile, tiktok-video-cover, tiktok-profile, whatsapp-profile, pinterest-pin, threads-post-image. Genişliği ve yüksekliği ayarlar; fit varsayılan olarak cover'dır
+                    - `background` (dizgi, isteğe bağlı) - `fit: "contain"` için altı haneli hex dolgu rengi, örneğin #ffffff
             example:
               file: photo.png
               settings: '{}'
@@ -34492,9 +34494,9 @@ x-i18n:
       provenance: machine
       outputHash: 64e84aeca3c3
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b1d409050286
+      sourceHash: c14d29f40add
       provenance: machine
-      outputHash: 71ffa18cdb65
+      outputHash: 619e9c71523f
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

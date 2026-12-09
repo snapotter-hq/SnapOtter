@@ -194,6 +194,12 @@ const SETTINGS_VARIATIONS: Record<string, Variation[]> = {
     { label: "percentage 25", settings: { percentage: 25 } },
     { label: "percentage 50", settings: { percentage: 50 } },
     { label: "percentage 200", settings: { percentage: 200 } },
+    { label: "social preset cover", settings: { preset: "instagram-story" } },
+    {
+      label: "social preset contain",
+      settings: { preset: "linkedin-banner", fit: "contain", background: "#ffffff" },
+    },
+    { label: "social preset fill", settings: { preset: "youtube-thumbnail", fit: "fill" } },
   ],
 
   compress: [

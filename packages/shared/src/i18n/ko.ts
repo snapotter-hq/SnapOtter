@@ -52,7 +52,7 @@ export const ko: TranslationKeys = {
     pageNotFoundDescription: "요청하신 페이지가 존재하지 않거나 이동되었습니다.",
   },
   toolSubmit: {
-    enterWidthOrHeight: "너비 또는 높이를 입력하세요",
+    enterWidthOrHeight: "너비, 높이 또는 프리셋을 입력하세요",
     enterPercentage: "확대 비율을 입력하세요",
     percentageTooLarge: "확대 비율이 최대값을 초과했습니다",
     enterTargetSize: "목표 크기를 입력하세요",

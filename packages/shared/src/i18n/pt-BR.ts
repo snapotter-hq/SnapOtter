@@ -52,7 +52,7 @@ export const ptBR: TranslationKeys = {
     pageNotFoundDescription: "A página que você procura não existe ou foi movida.",
   },
   toolSubmit: {
-    enterWidthOrHeight: "Informe uma largura ou altura",
+    enterWidthOrHeight: "Informe uma largura, altura ou predefinição",
     enterPercentage: "Informe uma porcentagem de escala",
     percentageTooLarge: "A porcentagem de escala excede o máximo",
     enterTargetSize: "Informe um tamanho desejado",
