@@ -282,6 +282,41 @@ test.describe("@mobile Sign PDF on a phone", () => {
       .getByRole("button", { name: "Settings", exact: true })
       .click({ trial: true, timeout: 5_000 });
   });
+
+  // #2250: the pager and the "1 / N" count sat below the page, and a phone page is
+  // taller than the 384px-tall preview area, so a user who never panned never
+  // learned the PDF had more pages. They now sit above the page, pinned.
+  test("shows the page count and pager above the page, without panning", async ({
+    loggedInPage: page,
+  }) => {
+    await page.goto("/pdf/sign-pdf");
+    const chooser = page.waitForEvent("filechooser");
+    await page
+      .getByRole("button", { name: /upload from computer/i })
+      .first()
+      .click();
+    await (await chooser).setFiles(SIGN_PDF_FIXTURE);
+
+    const canvas = page.getByTestId("sign-pdf-canvas");
+    await expect(canvas).toBeVisible({ timeout: 15_000 });
+    await expect
+      .poll(async () => (await canvas.boundingBox())?.height ?? 0, { timeout: 15_000 })
+      .toBeGreaterThan(160);
+
+    const pager = page.getByTestId("sign-pdf-pager");
+    await expect(pager).toBeVisible();
+    // Three pages in the fixture, so the count also proves the document loaded.
+    await expect(pager).toContainText("1 / 3");
+
+    const pagerBox = await pager.boundingBox();
+    const canvasBox = await canvas.boundingBox();
+    if (!pagerBox || !canvasBox) throw new Error("the pager or the page never laid out");
+    // Above the page...
+    expect(pagerBox.y + pagerBox.height).toBeLessThanOrEqual(canvasBox.y);
+    // ...and inside the 664px-tall phone without scrolling to it.
+    expect(pagerBox.y).toBeGreaterThanOrEqual(0);
+    expect(pagerBox.y + pagerBox.height).toBeLessThanOrEqual(664);
+  });
 });
 
 // ---------------------------------------------------------------------------
