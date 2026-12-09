@@ -3906,6 +3906,7 @@ export const zhTW: TranslationKeys = {
     "nup-pdf": {
       perSheet: "每張頁數",
       border: "頁面邊框",
+      margin: "邊距（點）",
       submit: "排列",
       submitBatch: "排列（{count} 個檔案）",
       progressLabel: "正在排列",

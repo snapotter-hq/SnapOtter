@@ -366,7 +366,19 @@ export interface PdfNupOptions extends PdfcpuOptions {
    * description string is given, so leave this undefined to keep that shape.
    */
   border?: boolean;
+  /**
+   * Margin in points around each imposed page inside its cell. Leave
+   * undefined or 0 to omit the description argument and keep pdfcpu's default.
+   */
+  margin?: number;
 }
+
+/**
+ * Largest margin that still leaves room for content in the smallest grid cell.
+ * pdfcpu defaults to A4 for the output sheet, so a 16-up cell is about
+ * 149x211 points; half its shorter side is 74 points.
+ */
+export const MAX_NUP_MARGIN_POINTS = 72;
 
 /**
  * N-up imposition: arrange multiple pages per sheet.
@@ -374,7 +386,7 @@ export interface PdfNupOptions extends PdfcpuOptions {
  * Verified CLI shape (pdfcpu v0.13.0):
  *   pdfcpu nup [description] outFile n inFile
  * Note: outFile comes BEFORE n and inFile, and the optional description
- * (e.g. "border:off") comes before outFile.
+ * (e.g. "border:off, margin:10") comes before outFile.
  */
 export async function pdfcpuNup(
   inputPath: string,
@@ -385,8 +397,18 @@ export async function pdfcpuNup(
   if (!VALID_NUP.has(n)) {
     throw new Error(`Invalid n-up value: ${n}. Must be one of: 2, 3, 4, 8, 9, 12, 16`);
   }
-  const { border, ...runOpts } = opts ?? {};
-  const description = border === undefined ? [] : [`border:${border ? "on" : "off"}`];
+  const { border, margin, ...runOpts } = opts ?? {};
+  if (
+    margin !== undefined &&
+    (!Number.isFinite(margin) || margin < 0 || margin > MAX_NUP_MARGIN_POINTS)
+  ) {
+    throw new Error(`N-up margin must be 0-${MAX_NUP_MARGIN_POINTS} points`);
+  }
+  const parts: string[] = [];
+  if (border !== undefined) parts.push(`border:${border ? "on" : "off"}`);
+  // 0 omits the margin so saved pipelines keep pdfcpu's own default.
+  if (margin !== undefined && margin > 0) parts.push(`margin:${margin}`);
+  const description = parts.length > 0 ? [parts.join(", ")] : [];
   await runPdfcpu(["nup", ...description, outPath, String(n), inputPath], runOpts);
 }
 

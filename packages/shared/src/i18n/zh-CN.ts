@@ -3905,6 +3905,7 @@ export const zhCN: TranslationKeys = {
     "nup-pdf": {
       perSheet: "每张纸的页数",
       border: "页面边框",
+      margin: "边距（点）",
       submit: "排列",
       submitBatch: "排列（{count} 个文件）",
       progressLabel: "正在排列",

@@ -4170,6 +4170,7 @@ export const en = {
     "nup-pdf": {
       perSheet: "Pages per sheet",
       border: "Page borders",
+      margin: "Margin (points)",
       submit: "Arrange",
       submitBatch: "Arrange ({count} files)",
       progressLabel: "Arranging",

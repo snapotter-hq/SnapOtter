@@ -4241,6 +4241,7 @@ export const ptBR: TranslationKeys = {
     "nup-pdf": {
       perSheet: "Páginas por folha",
       border: "Bordas da página",
+      margin: "Margem (pontos)",
       submit: "Organizar",
       submitBatch: "Organizar ({count} arquivos)",
       progressLabel: "Organizando",

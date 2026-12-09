@@ -4241,6 +4241,7 @@ export const tr: TranslationKeys = {
     "nup-pdf": {
       perSheet: "Yaprak başına sayfa",
       border: "Sayfa kenarlıkları",
+      margin: "Kenar boşluğu (punto)",
       submit: "Yerleştir",
       submitBatch: "Yerleştir ({count} dosya)",
       progressLabel: "Yerleştiriliyor",

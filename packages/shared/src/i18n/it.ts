@@ -4246,6 +4246,7 @@ export const it: TranslationKeys = {
     "nup-pdf": {
       perSheet: "Pagine per foglio",
       border: "Bordi della pagina",
+      margin: "Margine (punti)",
       submit: "Disponi",
       submitBatch: "Disponi ({count} file)",
       progressLabel: "Disposizione",

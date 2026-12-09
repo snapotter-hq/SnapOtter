@@ -38,6 +38,7 @@ export {
   assertCropFits,
   assertCropMarginFits,
   type BookletValue,
+  MAX_NUP_MARGIN_POINTS,
   type NupValue,
   type PdfCropBox,
   type PdfcpuOptions,

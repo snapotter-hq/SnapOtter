@@ -182,13 +182,23 @@ describe("NupPdfControls", async () => {
     render(<NupPdfControls onChange={onChange} />);
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ perSheet: 2 }));
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ border: true }));
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ margin: 0 }));
   });
 
   it("emits border=false after the page border checkbox is cleared", async () => {
     const onChange = vi.fn();
     render(<NupPdfControls onChange={onChange} />);
     await userEvent.click(screen.getByRole("checkbox"));
-    expect(onChange).toHaveBeenLastCalledWith({ perSheet: 2, border: false });
+    expect(onChange).toHaveBeenLastCalledWith({ perSheet: 2, border: false, margin: 0 });
+  });
+
+  it("emits the chosen page margin", async () => {
+    const onChange = vi.fn();
+    render(<NupPdfControls onChange={onChange} />);
+    const input = screen.getByLabelText(/margin/i);
+    await userEvent.clear(input);
+    await userEvent.type(input, "12");
+    expect(onChange).toHaveBeenLastCalledWith({ perSheet: 2, border: true, margin: 12 });
   });
 });
 

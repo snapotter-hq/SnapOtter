@@ -73,8 +73,12 @@ describe("nup-pdf border setting is documented everywhere (#5831)", () => {
       Record<string, z.ZodTypeAny> & { border: z.ZodDefault<z.ZodBoolean> }
     >;
     expect(Object.keys(schema.shape)).toContain("border");
-    expect(schema.parse({})).toEqual({ perSheet: 2, border: true });
-    expect(schema.parse({ perSheet: 4, border: false })).toEqual({ perSheet: 4, border: false });
+    expect(schema.parse({})).toEqual({ perSheet: 2, border: true, margin: 0 });
+    expect(schema.parse({ perSheet: 4, border: false })).toEqual({
+      perSheet: 4,
+      border: false,
+      margin: 0,
+    });
   });
 
   it("names border in the English OpenAPI settings description", () => {

@@ -4230,6 +4230,7 @@ export const es: TranslationKeys = {
     "nup-pdf": {
       perSheet: "Páginas por hoja",
       border: "Bordes de página",
+      margin: "Margen (puntos)",
       submit: "Organizar",
       submitBatch: "Organizar ({count} archivos)",
       progressLabel: "Organizando",
