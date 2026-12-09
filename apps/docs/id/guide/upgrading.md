@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 959cca5c298c
+i18n_source_hash: c9fc8c1572d4
 i18n_provenance: machine
-i18n_output_hash: 01457d7cc933
+i18n_output_hash: d8238534be41
 i18n_hash_version: 2
 ---
 # Upgrade dari 1.x ke 2.0 {#upgrading-from-1-x-to-2-0}
@@ -87,6 +87,8 @@ pnpm --filter @snapotter/api migrate:sqlite -- /path/to/snapotter.db --dry-run
 ```
 
 Perintah ini mencetak jumlah baris per tabel, berapa banyak file pustaka tersimpan yang ditemukan di disk, dan status job apa pun yang akan dinormalisasi. Tidak memerlukan Postgres yang berjalan.
+
+Perintah ini juga melaporkan identitas SSO yang dipakai bersama oleh lebih dari satu pengguna: baris mana yang menyimpannya, dan pengguna mana yang diimpor tanpanya. Pemeriksaan ini hanya mencakup duplikat di dalam file 1.x. Identitas yang sudah dimiliki database 2.0 dilaporkan setelah impor berjalan, jadi periksa log impor meskipun uji coba terlihat bersih.
 
 ## Apa yang terbawa, dan apa yang tidak {#what-carries-over-and-what-does-not}
 

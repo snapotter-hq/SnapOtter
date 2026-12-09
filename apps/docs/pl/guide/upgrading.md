@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 959cca5c298c
+i18n_source_hash: c9fc8c1572d4
 i18n_provenance: machine
-i18n_output_hash: 27c0170930b5
+i18n_output_hash: 6767eba3e632
 i18n_hash_version: 2
 ---
 # Aktualizacja z 1.x do 2.0 {#upgrading-from-1-x-to-2-0}
@@ -87,6 +87,8 @@ pnpm --filter @snapotter/api migrate:sqlite -- /path/to/snapotter.db --dry-run
 ```
 
 Wypisuje liczbę wierszy w każdej tabeli, liczbę znalezionych na dysku plików zapisanej biblioteki oraz statusy zadań, które zostaną znormalizowane. Nie wymaga działającego Postgres.
+
+Raportuje też każdą tożsamość SSO współdzieloną przez więcej niż jednego użytkownika: który wiersz ją zachowuje i którzy użytkownicy są importowani bez niej. To sprawdzenie obejmuje tylko duplikaty w pliku 1.x. Tożsamość, którą baza 2.0 już zawiera, jest zgłaszana po uruchomieniu importu, więc sprawdź dziennik importu, nawet gdy próba wygląda czysto.
 
 ## Co zostaje przeniesione, a co nie {#what-carries-over-and-what-does-not}
 

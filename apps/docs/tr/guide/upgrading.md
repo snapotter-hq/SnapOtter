@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 959cca5c298c
+i18n_source_hash: c9fc8c1572d4
 i18n_provenance: machine
-i18n_output_hash: 72896606027e
+i18n_output_hash: 35ff2355f51b
 i18n_hash_version: 2
 ---
 # 1.x Sürümünden 2.0'a Yükseltme {#upgrading-from-1-x-to-2-0}
@@ -87,6 +87,8 @@ pnpm --filter @snapotter/api migrate:sqlite -- /path/to/snapotter.db --dry-run
 ```
 
 Tablo başına satır sayılarını, diskte bulduğu kayıtlı kitaplık dosyası sayısını ve normalleştireceği iş durumlarını yazdırır. Çalışan bir Postgres gerektirmez.
+
+Ayrıca birden fazla kullanıcının paylaştığı her SSO kimliğini bildirir: hangi satırın onu koruduğunu ve hangi kullanıcıların o olmadan içe aktarıldığını gösterir. Bu denetim yalnızca 1.x dosyasındaki kopyaları kapsar. 2.0 veritabanında zaten bulunan bir kimlik, içe aktarma çalıştıktan sonra bildirilir; bu yüzden deneme temiz görünse bile içe aktarma günlüğünü kontrol edin.
 
 ## Nelerin taşındığı ve nelerin taşınmadığı {#what-carries-over-and-what-does-not}
 
