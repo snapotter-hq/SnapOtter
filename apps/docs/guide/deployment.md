@@ -421,6 +421,10 @@ See the [complete format list](/guide/supported-formats) for details on every su
 
 Change AI bundles with only one replica running. Installing a bundle, importing one offline, or resetting the AI environment rewrites the shared Python environment in `/data/ai/venv`. An install waits for AI jobs on its own replica and every one of these restarts that replica's sidecar afterwards, but none of them can see AI jobs on the other replicas. Their sidecars keep torch and ONNX Runtime loaded from that directory while it's rewritten, and can crash mid-job. Scale the deployment down to one replica (or stop the others), make the change, then scale back up.
 
+### AI bundles after an image upgrade {#ai-bundles-after-an-image-upgrade}
+
+AI bundles live inside the Python environment at `/data/ai/venv`, which the container seeds from the image on first start. When an update changes the image's base Python packages, the `/opt/venv/.venv-version` stamp (a hash of the interpreter version and `pip freeze`) stops matching the copy on the volume. The next start rebuilds `/data/ai/venv` from the image and resets `/data/ai/installed.json`, so installed bundles stop working until you reinstall them from **Settings → AI Features**. If bundles were installed, the container log prints `WARNING: Installed AI feature bundles were reset after base venv upgrade. Reinstall them from the Settings page.`, which is expected on those releases and not a failure. Models under `/data/ai/models` are kept, and only an update that moves the stamp triggers this, so most upgrades leave your bundles in place.
+
 ## Volumes {#volumes}
 
 | Mount / Volume | Purpose | Required? |

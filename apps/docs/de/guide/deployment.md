@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter in der Produktion mit Docker bereitstellen. Hardwareanforderungen, GPU-Einrichtung und Reverse-Proxy-Konfigurationen für Nginx, Traefik und Cloudflare."
-i18n_source_hash: 369567b42fad
+i18n_source_hash: 6e6ff036c633
 i18n_provenance: machine
-i18n_output_hash: ccae7abf5635
+i18n_output_hash: 77076011340c
 i18n_hash_version: 2
 ---
 
@@ -424,6 +424,10 @@ Die [vollständige Formatliste](/de/guide/supported-formats) enthält Details zu
 ### KI-Bundle-Installationen mit mehreren Replikaten {#ai-bundle-installs-with-several-replicas}
 
 Ändern Sie KI-Bundles nur, wenn genau ein Replikat läuft. Das Installieren eines Bundles, der Offline-Import eines Bundles oder das Zurücksetzen der KI-Umgebung schreibt die gemeinsame Python-Umgebung in `/data/ai/venv` neu. Eine Installation wartet auf KI-Aufträge des eigenen Replikats, und jede dieser Aktionen startet danach den Sidecar dieses Replikats neu, doch keine davon sieht KI-Aufträge auf den anderen Replikaten. Deren Sidecars halten torch und ONNX Runtime weiter aus diesem Verzeichnis geladen, während es neu geschrieben wird, und können mitten im Auftrag abstürzen. Skalieren Sie das Deployment auf ein Replikat herunter (oder stoppen Sie die anderen), nehmen Sie die Änderung vor und skalieren Sie dann wieder hoch.
+
+### KI-Bundles nach einem Image-Upgrade {#ai-bundles-after-an-image-upgrade}
+
+KI-Bundles liegen in der Python-Umgebung unter `/data/ai/venv`, die der Container beim ersten Start aus dem Image befüllt. Ändert ein Update die Python-Basispakete des Images, passt der Stempel `/opt/venv/.venv-version` (ein Hash aus Interpreterversion und `pip freeze`) nicht mehr zur Kopie auf dem Volume. Beim nächsten Start baut SnapOtter `/data/ai/venv` aus dem Image neu auf und setzt `/data/ai/installed.json` zurück, sodass installierte Bundles nicht mehr funktionieren, bis Sie sie unter **Einstellungen → KI-Funktionen** neu installieren. Waren Bundles installiert, gibt das Container-Log `WARNING: Installed AI feature bundles were reset after base venv upgrade. Reinstall them from the Settings page.` aus; das ist bei solchen Releases zu erwarten und kein Fehler. Modelle unter `/data/ai/models` bleiben erhalten, und nur ein Update, das den Stempel verschiebt, löst das aus, sodass die meisten Upgrades Ihre Bundles unangetastet lassen.
 
 ## Volumes {#volumes}
 

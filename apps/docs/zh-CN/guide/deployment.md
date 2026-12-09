@@ -1,8 +1,8 @@
 ---
 description: "使用 Docker 将 SnapOtter 部署到生产环境。包含硬件要求、GPU 设置，以及 Nginx、Traefik 和 Cloudflare 的反向代理配置。"
-i18n_source_hash: 369567b42fad
+i18n_source_hash: 6e6ff036c633
 i18n_provenance: machine
-i18n_output_hash: a32e64034d02
+i18n_output_hash: c82a2aaedd2c
 i18n_hash_version: 2
 ---
 
@@ -424,6 +424,10 @@ SnapOtter 支持 **55 种以上输入格式**和 **14 种输出格式**，包括
 ### 多副本部署下安装 AI 功能包 {#ai-bundle-installs-with-several-replicas}
 
 更改 AI 功能包时，只保留一个副本运行。安装功能包、离线导入功能包或重置 AI 环境，都会重写 `/data/ai/venv` 中共享的 Python 环境。安装会等待自身副本上的 AI 任务完成，这些操作随后都会重启该副本的 sidecar，但它们都看不到其他副本上的 AI 任务。其他副本的 sidecar 在该目录被重写期间，仍保持从中加载的 torch 和 ONNX Runtime，可能在任务中途崩溃。请先把部署缩减到一个副本（或停止其他副本），完成更改后再扩容回去。
+
+### 镜像升级后的 AI 功能包 {#ai-bundles-after-an-image-upgrade}
+
+AI 功能包位于 `/data/ai/venv` 的 Python 环境内，容器会在首次启动时从镜像填充该环境。当更新改变镜像的基础 Python 包时，`/opt/venv/.venv-version` 标记（解释器版本与 `pip freeze` 的哈希）将不再与卷上的副本匹配。下次启动时 SnapOtter 会从镜像重建 `/data/ai/venv` 并重置 `/data/ai/installed.json`，因此在 **设置 → AI 功能** 中重新安装之前，已安装的功能包会停止工作。如果安装过功能包，容器日志会输出 `WARNING: Installed AI feature bundles were reset after base venv upgrade. Reinstall them from the Settings page.`，这在那些版本中是预期行为，并非故障。`/data/ai/models` 下的模型会保留，只有改变该标记的更新才会触发此行为，因此大多数升级不会影响你的功能包。
 
 ## 卷 {#volumes}
 

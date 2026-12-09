@@ -1,8 +1,8 @@
 ---
 description: "Docker로 SnapOtter를 프로덕션에 배포합니다. 하드웨어 요구 사항, GPU 설정, Nginx, Traefik, Cloudflare용 리버스 프록시 설정을 다룹니다."
-i18n_source_hash: 369567b42fad
+i18n_source_hash: 6e6ff036c633
 i18n_provenance: machine
-i18n_output_hash: 11dd75857d5e
+i18n_output_hash: f1c58f3e0e0a
 i18n_hash_version: 2
 ---
 
@@ -424,6 +424,10 @@ SnapOtter는 **55개 이상의 입력 형식**과 **14개의 출력 형식**을 
 ### 여러 레플리카에서 AI 번들 설치 {#ai-bundle-installs-with-several-replicas}
 
 AI 번들은 레플리카를 하나만 실행한 상태에서 변경하세요. 번들 설치, 오프라인 가져오기, AI 환경 초기화는 모두 `/data/ai/venv`의 공유 Python 환경을 다시 씁니다. 설치는 자기 레플리카의 AI 작업이 끝나기를 기다리고, 이 작업들은 모두 끝난 뒤 해당 레플리카의 사이드카를 재시작하지만, 다른 레플리카의 AI 작업은 볼 수 없습니다. 다른 레플리카의 사이드카는 해당 디렉터리가 다시 쓰이는 동안에도 그 디렉터리에서 torch와 ONNX Runtime을 로드한 상태로 유지하므로 작업 도중 충돌할 수 있습니다. 배포를 레플리카 하나로 줄이거나 나머지를 중지한 다음 변경하고, 다시 원래대로 늘리세요.
+
+### 이미지 업그레이드 후 AI 번들 {#ai-bundles-after-an-image-upgrade}
+
+AI 번들은 `/data/ai/venv`의 Python 환경 안에 있으며, 컨테이너가 첫 시작 시 이미지에서 채웁니다. 업데이트로 이미지의 기본 Python 패키지가 바뀌면 `/opt/venv/.venv-version` 스탬프(인터프리터 버전과 `pip freeze`의 해시)가 볼륨의 사본과 더 이상 일치하지 않습니다. 다음 시작 시 SnapOtter는 이미지에서 `/data/ai/venv`를 다시 만들고 `/data/ai/installed.json`을 초기화하므로, 설치된 번들은 **Settings → AI Features**에서 다시 설치할 때까지 동작하지 않습니다. 번들이 설치되어 있었다면 컨테이너 로그에 `WARNING: Installed AI feature bundles were reset after base venv upgrade. Reinstall them from the Settings page.`가 출력되며, 이는 해당 릴리스에서 예상되는 동작이고 실패가 아닙니다. `/data/ai/models`의 모델은 유지되고, 스탬프를 바꾸는 업데이트에서만 발생하므로 대부분의 업그레이드에서는 번들이 그대로 남습니다.
 
 ## 볼륨 {#volumes}
 
