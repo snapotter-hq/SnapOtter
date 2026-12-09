@@ -3661,6 +3661,204 @@ describe("SCIM licensed Users and Groups CRUD", () => {
       });
     });
 
+    // The row only carried the final memberCount, so an IdP that emptied a
+    // group with `members: []` left no record of who left, and a move was filed
+    // only under the team that gained the user (#1764).
+    describe("Groups sync audit: removed members and source teams (#1764)", () => {
+      async function lastSync(teamId: string): Promise<Record<string, unknown>> {
+        const [row] = await db
+          .select({ details: schema.auditLog.details })
+          .from(schema.auditLog)
+          .where(
+            and(
+              eq(schema.auditLog.action, "SCIM_GROUP_SYNCED"),
+              sql`${schema.auditLog.details}->>'teamId' = ${teamId}`,
+            ),
+          )
+          .orderBy(desc(schema.auditLog.createdAt))
+          .limit(1);
+        return (row?.details ?? {}) as Record<string, unknown>;
+      }
+
+      it("records the users a PUT emptied out of the group", async () => {
+        const first = await createScimUser({ userName: uniqueName("scim-1764-put-a") });
+        const second = await createScimUser({ userName: uniqueName("scim-1764-put-b") });
+        const group = await createScimGroup({
+          displayName: uniqueName("scim-1764-put"),
+          members: [{ value: first.id }, { value: second.id }],
+        });
+
+        // The repro from the issue: a buggy IdP sends an empty list and the
+        // row only says memberCount: 0.
+        const res = await send("PUT", `Groups/${group.id}`, {
+          displayName: group.displayName,
+          members: [],
+        });
+
+        expect(res.statusCode, res.body).toBe(200);
+        expect((await userRow(first.id))?.team).toBe(DEFAULT_TEAM_ID);
+        expect((await userRow(second.id))?.team).toBe(DEFAULT_TEAM_ID);
+        const details = await lastSync(group.id);
+        expect(details.action).toBe("replaced");
+        expect(details.memberCount).toBe(0);
+        expect((details.removedMembers as string[]).sort()).toEqual([first.id, second.id].sort());
+        expect(details.removedCount).toBe(2);
+      });
+
+      it("records the users a PATCH remove took out of the group", async () => {
+        const stays = await createScimUser({ userName: uniqueName("scim-1764-rm-stays") });
+        const leaves = await createScimUser({ userName: uniqueName("scim-1764-rm-leaves") });
+        const group = await createScimGroup({
+          displayName: uniqueName("scim-1764-rm"),
+          members: [{ value: stays.id }, { value: leaves.id }],
+        });
+        const res = await send("PATCH", `Groups/${group.id}`, {
+          Operations: [{ op: "remove", path: "members", value: [{ value: leaves.id }] }],
+        });
+
+        expect(res.statusCode, res.body).toBe(200);
+        const details = await lastSync(group.id);
+        expect(details.action).toBe("patched");
+        expect(details.memberCount).toBe(1);
+        expect(details.removedMembers).toEqual([leaves.id]);
+        expect(details.removedCount).toBe(1);
+        expect(details).not.toHaveProperty("movedMembers");
+      });
+
+      it("records the users a PATCH member replace removed", async () => {
+        const keeps = await createScimUser({ userName: uniqueName("scim-1764-rp-keeps") });
+        const leaves = await createScimUser({ userName: uniqueName("scim-1764-rp-leaves") });
+        const group = await createScimGroup({
+          displayName: uniqueName("scim-1764-rp"),
+          members: [{ value: keeps.id }, { value: leaves.id }],
+        });
+        const res = await send("PATCH", `Groups/${group.id}`, {
+          Operations: [{ op: "replace", path: "members", value: [{ value: keeps.id }] }],
+        });
+
+        expect(res.statusCode, res.body).toBe(200);
+        const details = await lastSync(group.id);
+        expect(details.removedMembers).toEqual([leaves.id]);
+        expect(details.removedCount).toBe(1);
+      });
+
+      it("doesn't record a user removed and re-added in the same PATCH", async () => {
+        const user = await createScimUser({ userName: uniqueName("scim-1764-back") });
+        const group = await createScimGroup({
+          displayName: uniqueName("scim-1764-back"),
+          members: [{ value: user.id }],
+        });
+        const res = await send("PATCH", `Groups/${group.id}`, {
+          Operations: [
+            { op: "remove", path: "members" },
+            { op: "add", path: "members", value: [{ value: user.id }] },
+          ],
+        });
+
+        expect(res.statusCode, res.body).toBe(200);
+        expect(await lastSync(group.id)).not.toHaveProperty("removedMembers");
+      });
+
+      it("leaves removedMembers off a sync that removed nobody", async () => {
+        const user = await createScimUser({ userName: uniqueName("scim-1764-clean") });
+        const group = await createScimGroup({
+          displayName: uniqueName("scim-1764-clean"),
+          members: [{ value: user.id }],
+        });
+        const res = await send("PUT", `Groups/${group.id}`, {
+          displayName: group.displayName,
+          members: [{ value: user.id }],
+        });
+
+        expect(res.statusCode, res.body).toBe(200);
+        expect(await lastSync(group.id)).not.toHaveProperty("removedMembers");
+      });
+
+      it("caps the removed list but keeps the full count", async () => {
+        const group = await createScimGroup({ displayName: uniqueName("scim-1764-cap") });
+        const now = new Date();
+        const ids = Array.from({ length: 60 }, () => randomUUID());
+        await db.insert(schema.users).values(
+          ids.map((id, i) => ({
+            id,
+            username: uniqueName(`scim-1764-cap-${i}`),
+            team: group.id,
+            createdAt: now,
+            updatedAt: now,
+          })),
+        );
+        const res = await send("PATCH", `Groups/${group.id}`, {
+          Operations: [{ op: "remove", path: "members" }],
+        });
+
+        expect(res.statusCode, res.body).toBe(200);
+        const details = await lastSync(group.id);
+        expect(details.removedMembers).toHaveLength(50);
+        expect(details.removedCount).toBe(60);
+      });
+
+      it("files the move under the team that lost the user too", async () => {
+        const user = await createScimUser({ userName: uniqueName("scim-1764-src") });
+        const from = await createScimGroup({
+          displayName: uniqueName("scim-1764-src-from"),
+          members: [{ value: user.id }],
+        });
+        const to = await createScimGroup({ displayName: uniqueName("scim-1764-src-to") });
+        const res = await send("PATCH", `Groups/${to.id}`, {
+          Operations: [{ op: "add", path: "members", value: [{ value: user.id }] }],
+        });
+
+        expect(res.statusCode, res.body).toBe(200);
+        const destination = await lastSync(to.id);
+        expect(destination.movedMembers).toEqual([{ userId: user.id, fromTeam: from.id }]);
+
+        // The team that lost the user gets its own row, so its history names
+        // the departure instead of leaving an admin with nothing.
+        const source = await lastSync(from.id);
+        expect(source.action).toBe("members_moved_out");
+        expect(source.teamId).toBe(from.id);
+        expect(source.teamName).toBe(from.displayName);
+        expect(source.movedMembers).toEqual([
+          { userId: user.id, fromTeam: from.id, toTeam: to.id },
+        ]);
+        expect(source.movedCount).toBe(1);
+      });
+
+      it("files a source row for a create and for a PUT's incoming members", async () => {
+        const createUser = await createScimUser({ userName: uniqueName("scim-1764-post-u") });
+        const createFrom = await createScimGroup({
+          displayName: uniqueName("scim-1764-post-from"),
+          members: [{ value: createUser.id }],
+        });
+        const created = await send("POST", "Groups", {
+          displayName: uniqueName("scim-1764-post-to"),
+          members: [{ value: createUser.id }],
+        });
+        expect(created.statusCode, created.body).toBe(201);
+        const createTo = JSON.parse(created.body).id as string;
+        expect((await lastSync(createFrom.id)).action).toBe("members_moved_out");
+        expect((await lastSync(createTo)).movedMembers).toEqual([
+          { userId: createUser.id, fromTeam: createFrom.id },
+        ]);
+
+        const putUser = await createScimUser({ userName: uniqueName("scim-1764-put-u") });
+        const putFrom = await createScimGroup({
+          displayName: uniqueName("scim-1764-put-from"),
+          members: [{ value: putUser.id }],
+        });
+        const putTo = await createScimGroup({ displayName: uniqueName("scim-1764-put-to") });
+        const put = await send("PUT", `Groups/${putTo.id}`, {
+          displayName: putTo.displayName,
+          members: [{ value: putUser.id }],
+        });
+        expect(put.statusCode, put.body).toBe(200);
+        expect((await lastSync(putFrom.id)).action).toBe("members_moved_out");
+        expect((await lastSync(putTo.id)).movedMembers).toEqual([
+          { userId: putUser.id, fromTeam: putFrom.id },
+        ]);
+      });
+    });
+
     it("Groups PATCH refuses an object displayName", async () => {
       const group = await createScimGroup({ displayName: uniqueName("scim-typed-grp-patch") });
       const res = await send("PATCH", `Groups/${group.id}`, {

@@ -175,10 +175,12 @@ interface MemberSync {
   unknown: string[];
   /** Users taken out of another (non-Default) team to join this one (#1747). */
   moved: { userId: string; fromTeam: string }[];
+  /** Users this sync took out of this team and left in Default (#1764). */
+  removed: string[];
 }
 
 function emptyMemberSync(): MemberSync {
-  return { unknown: [], moved: [] };
+  return { unknown: [], moved: [], removed: [] };
 }
 
 /**
@@ -232,18 +234,59 @@ async function addMembers(
 }
 
 /**
- * The sync as it stands once the request is done: each skipped id once, and
- * only moves into users who are still members. An add followed by a remove in
- * one PATCH moved the user out of their team but not into this one.
+ * Move some or all of a team's members to the Default team. The audit row used
+ * to carry only the final memberCount, so an IdP that emptied a 500-person
+ * group with `members: []` left nothing naming who left (#1764). The returned
+ * ids are settled against the final members, because a remove followed by a
+ * re-add in one request isn't a removal.
+ *
+ * `only` limits the move to those ids; absent, the whole team moves. An empty
+ * list moves nobody (RFC 7644 3.5.2.2).
+ */
+async function removeMembers(
+  executor: Pick<typeof db, "select" | "update">,
+  teamId: string,
+  only: string[] | undefined,
+  into: MemberSync,
+): Promise<void> {
+  if (only !== undefined && only.length === 0) return;
+  const [defaultTeam] = await executor
+    .select({ id: schema.teams.id })
+    .from(schema.teams)
+    .where(eq(schema.teams.name, "Default"));
+  const inGroup = eq(schema.users.team, teamId);
+  const removed = await executor
+    .update(schema.users)
+    .set({ team: defaultTeam?.id ?? "default-team-00000000", updatedAt: new Date() })
+    .where(only === undefined ? inGroup : and(inGroup, inArray(schema.users.id, only)))
+    .returning({ id: schema.users.id });
+  into.removed.push(...removed.map((row) => row.id));
+}
+
+/**
+ * The sync as it stands once the request is done: each id once, only moves into
+ * users who are still members, and only removals of users who didn't come back.
+ * An add followed by a remove in one PATCH moved the user out of their team but
+ * not into this one; a remove followed by an add left them a member.
  */
 function settleMemberSync(sync: MemberSync, finalMembers: { id: string }[]): MemberSync {
   const stayed = new Set(finalMembers.map((member) => member.id));
   const seen = new Set<string>();
+  const removedSeen = new Set<string>();
   return {
     unknown: [...new Set(sync.unknown)],
     moved: sync.moved.filter((move) => {
       if (!stayed.has(move.userId) || seen.has(move.userId)) return false;
       seen.add(move.userId);
+      return true;
+    }),
+    removed: sync.removed.filter((userId) => {
+      // Removed and re-added in one request isn't a removal, and the synthetic
+      // anonymous row is never one of a group's listed members.
+      if (stayed.has(userId) || userId === ANONYMOUS_USER_ID || removedSeen.has(userId)) {
+        return false;
+      }
+      removedSeen.add(userId);
       return true;
     }),
   };
@@ -253,7 +296,7 @@ function settleMemberSync(sync: MemberSync, finalMembers: { id: string }[]): Mem
 // the full count, and the log line carries the same.
 const AUDIT_MEMBER_CAP = 50;
 
-/** The audit fields for a sync's skips and moves, absent when there were none (#1748). */
+/** The audit fields for a sync's skips, moves, and removals, absent when there were none (#1748, #1764). */
 function memberSyncDetails(sync: MemberSync): Record<string, unknown> {
   return {
     ...(sync.unknown.length > 0 && {
@@ -263,6 +306,10 @@ function memberSyncDetails(sync: MemberSync): Record<string, unknown> {
     ...(sync.moved.length > 0 && {
       movedMembers: sync.moved.slice(0, AUDIT_MEMBER_CAP),
       movedCount: sync.moved.length,
+    }),
+    ...(sync.removed.length > 0 && {
+      removedMembers: sync.removed.slice(0, AUDIT_MEMBER_CAP),
+      removedCount: sync.removed.length,
     }),
   };
 }
@@ -294,6 +341,71 @@ function warnMemberSync(
         movedMembers: sync.moved.slice(0, AUDIT_MEMBER_CAP),
       },
       "SCIM group sync moved users out of another team; users belong to one team",
+    );
+  }
+  if (sync.removed.length > 0) {
+    log.warn(
+      {
+        teamId,
+        action,
+        removedCount: sync.removed.length,
+        removedMembers: sync.removed.slice(0, AUDIT_MEMBER_CAP),
+      },
+      "SCIM group sync removed users from the team; they moved to the Default team",
+    );
+  }
+}
+
+/**
+ * Write one SCIM_GROUP_SYNCED row per team this sync pulled members out of. The
+ * destination team's row names where they went, but that list is capped and an
+ * admin looking at the team that lost a member's quota or policy finds nothing
+ * there (#1764). Same event and member entry as the destination row, so one
+ * audit filter finds both ends of a move.
+ */
+async function auditSourceTeams(
+  log: FastifyBaseLogger,
+  destinationTeamId: string,
+  sync: MemberSync,
+  ip: string | null,
+  requestId: string | null,
+): Promise<void> {
+  const byTeam = new Map<string, string[]>();
+  for (const move of sync.moved) {
+    const ids = byTeam.get(move.fromTeam);
+    if (ids) {
+      ids.push(move.userId);
+    } else {
+      byTeam.set(move.fromTeam, [move.userId]);
+    }
+  }
+  if (byTeam.size === 0) return;
+
+  const names = new Map(
+    (
+      await db
+        .select({ id: schema.teams.id, name: schema.teams.name })
+        .from(schema.teams)
+        .where(inArray(schema.teams.id, [...byTeam.keys()]))
+    ).map((team) => [team.id, team.name]),
+  );
+
+  for (const [teamId, userIds] of byTeam) {
+    const teamName = names.get(teamId);
+    await auditLog(
+      log,
+      "SCIM_GROUP_SYNCED",
+      {
+        teamId,
+        ...(teamName !== undefined && { teamName }),
+        action: "members_moved_out",
+        movedMembers: userIds
+          .slice(0, AUDIT_MEMBER_CAP)
+          .map((userId) => ({ userId, fromTeam: teamId, toTeam: destinationTeamId })),
+        movedCount: userIds.length,
+      },
+      ip,
+      requestId,
     );
   }
 }
@@ -1334,6 +1446,7 @@ async function registerScimProtocolRoutes(app: FastifyInstance): Promise<void> {
         request.ip,
         request.id,
       );
+      await auditSourceTeams(request.log, id, settled, request.ip, request.id);
 
       return reply
         .status(201)
@@ -1522,18 +1635,8 @@ async function registerScimProtocolRoutes(app: FastifyInstance): Promise<void> {
             if (id === schema.DEFAULT_TEAM_ID || updatedTeam.name === "Default") {
               throw new DefaultTeamMemberRemovalError();
             }
-            // Find the default team to move removed members to
-            const [defaultTeam] = await tx
-              .select()
-              .from(schema.teams)
-              .where(eq(schema.teams.name, "Default"));
-            const fallbackTeamId = defaultTeam?.id ?? "default-team-00000000";
-
-            // Move current members out of this team
-            await tx
-              .update(schema.users)
-              .set({ team: fallbackTeamId, updatedAt: new Date() })
-              .where(eq(schema.users.team, id));
+            // Move current members out to the Default team, on record
+            await removeMembers(tx, id, undefined, sync);
 
             // Add new members
             await addMembers(tx, id, members, sync);
@@ -1581,6 +1684,7 @@ async function registerScimProtocolRoutes(app: FastifyInstance): Promise<void> {
         request.ip,
         request.id,
       );
+      await auditSourceTeams(request.log, id, settled, request.ip, request.id);
 
       return reply.send(toScimGroup(updatedTeam, teamMembers));
     },
@@ -1669,19 +1773,11 @@ async function registerScimProtocolRoutes(app: FastifyInstance): Promise<void> {
               if (id === schema.DEFAULT_TEAM_ID || updatedTeam.name === "Default") {
                 throw new DefaultTeamMemberRemovalError();
               }
-              // Removed members go to the Default team. A member list removes
-              // those; no list removes every member (RFC 7644 3.5.2.2).
+              // Removed members go to the Default team, on record. A member
+              // list removes those; no list removes every member
+              // (RFC 7644 3.5.2.2).
               const listed = (op.value as ScimMember[] | undefined)?.map((member) => member.value);
-              if (listed?.length === 0) continue;
-              const [defaultTeam] = await tx
-                .select()
-                .from(schema.teams)
-                .where(eq(schema.teams.name, "Default"));
-              const inGroup = eq(schema.users.team, id);
-              await tx
-                .update(schema.users)
-                .set({ team: defaultTeam?.id ?? "default-team-00000000", updatedAt: new Date() })
-                .where(listed ? and(inGroup, inArray(schema.users.id, listed)) : inGroup);
+              await removeMembers(tx, id, listed, sync);
             } else if (opType === "replace") {
               if (isGroupRename(op)) {
                 const nextName = groupRenameTarget(op);
@@ -1696,17 +1792,9 @@ async function registerScimProtocolRoutes(app: FastifyInstance): Promise<void> {
                 }
                 // Full member replacement
                 const members = op.value as ScimMember[];
-                const [defaultTeam] = await tx
-                  .select()
-                  .from(schema.teams)
-                  .where(eq(schema.teams.name, "Default"));
-                const fallbackTeamId = defaultTeam?.id ?? "default-team-00000000";
 
-                // Remove all current members
-                await tx
-                  .update(schema.users)
-                  .set({ team: fallbackTeamId, updatedAt: new Date() })
-                  .where(eq(schema.users.team, id));
+                // Remove all current members, on record
+                await removeMembers(tx, id, undefined, sync);
 
                 // Add new members
                 await addMembers(tx, id, members, sync);
@@ -1758,6 +1846,7 @@ async function registerScimProtocolRoutes(app: FastifyInstance): Promise<void> {
         request.ip,
         request.id,
       );
+      await auditSourceTeams(request.log, id, settled, request.ip, request.id);
 
       return reply.send(toScimGroup(updatedTeam, teamMembers));
     },
