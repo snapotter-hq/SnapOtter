@@ -573,6 +573,8 @@ function readStoredUsername(): string {
 export function GeneralSection({ onDirtyChange, saveHandlerRef }: DraftSectionProps = {}) {
   const { t, locale, setLocale, supportedLocales } = useTranslation();
   const { authEnabled } = useAuth();
+  const hideSponsor = useSettingsStore((s) => s.hideSponsor);
+  const setHideSponsor = useSettingsStore((s) => s.setHideSponsor);
   const [user, setUser] = useState<SessionUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [defaultToolView, setDefaultToolView] = useState<"sidebar" | "fullscreen">("sidebar");
@@ -752,6 +754,30 @@ export function GeneralSection({ onDirtyChange, saveHandlerRef }: DraftSectionPr
             <option value="fullscreen">{t.settings.general.fullscreenGridOption}</option>
           </select>
         )}
+      </SettingRow>
+
+      <SettingRow
+        label={t.settings.general.showSponsorButtonLabel}
+        description={t.settings.general.showSponsorButtonDescription}
+      >
+        <button
+          type="button"
+          role="switch"
+          aria-checked={!hideSponsor}
+          aria-label={t.settings.general.showSponsorButtonLabel}
+          onClick={() => setHideSponsor(!hideSponsor)}
+          className={cn(
+            "w-11 h-6 rounded-full transition-colors relative",
+            !hideSponsor ? "bg-primary" : "bg-muted-foreground/30",
+          )}
+        >
+          <span
+            className={cn(
+              "block w-4 h-4 rounded-full bg-white absolute top-1 start-1 transition-transform",
+              !hideSponsor && "translate-x-6 rtl:-translate-x-6",
+            )}
+          />
+        </button>
       </SettingRow>
 
       <SettingRow

@@ -5032,6 +5032,8 @@ export const hi: TranslationKeys = {
       defaultToolViewDescription: "होम पेज पर टूल्स कैसे दिखाए जाएं",
       sidebarOption: "साइडबार",
       fullscreenGridOption: "फुलस्क्रीन ग्रिड",
+      showSponsorButtonLabel: "सहायता बटन",
+      showSponsorButtonDescription: "शीर्ष नेविगेशन में सहायता बटन दिखाएँ",
       appVersionLabel: "ऐप वर्शन",
       appVersionDescription: "SnapOtter का वर्तमान वर्शन",
       saveButton: "सेटिंग्स सहेजें",

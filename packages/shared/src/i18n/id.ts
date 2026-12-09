@@ -5288,6 +5288,8 @@ export const id: TranslationKeys = {
       defaultToolViewDescription: "Cara alat ditampilkan di halaman beranda",
       sidebarOption: "Bilah Sisi",
       fullscreenGridOption: "Grid Layar Penuh",
+      showSponsorButtonLabel: "Tombol Dukungan",
+      showSponsorButtonDescription: "Tampilkan tombol dukungan di navigasi atas",
       appVersionLabel: "Versi Aplikasi",
       appVersionDescription: "Versi SnapOtter saat ini",
       saveButton: "Simpan Pengaturan",

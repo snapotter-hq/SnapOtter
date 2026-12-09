@@ -5296,6 +5296,8 @@ export const ru: TranslationKeys = {
       defaultToolViewDescription: "Как инструменты отображаются на главной странице",
       sidebarOption: "Боковая панель",
       fullscreenGridOption: "Полноэкранная сетка",
+      showSponsorButtonLabel: "Кнопка поддержки",
+      showSponsorButtonDescription: "Показывать кнопку поддержки в верхней панели навигации",
       appVersionLabel: "Версия приложения",
       appVersionDescription: "Текущая версия SnapOtter",
       saveButton: "Сохранить настройки",

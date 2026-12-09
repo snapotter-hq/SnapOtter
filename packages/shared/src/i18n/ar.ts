@@ -5252,6 +5252,8 @@ export const ar: TranslationKeys = {
       defaultToolViewDescription: "طريقة عرض الأدوات في الصفحة الرئيسية",
       sidebarOption: "الشريط الجانبي",
       fullscreenGridOption: "شبكة ملء الشاشة",
+      showSponsorButtonLabel: "زر الدعم",
+      showSponsorButtonDescription: "إظهار زر الدعم في شريط التنقل العلوي",
       appVersionLabel: "إصدار التطبيق",
       appVersionDescription: "الإصدار الحالي من SnapOtter",
       saveButton: "حفظ الإعدادات",

@@ -5279,6 +5279,8 @@ export const vi: TranslationKeys = {
       defaultToolViewDescription: "Cách hiển thị công cụ trên trang chủ",
       sidebarOption: "Thanh bên",
       fullscreenGridOption: "Lưới toàn màn hình",
+      showSponsorButtonLabel: "Nút ủng hộ",
+      showSponsorButtonDescription: "Hiển thị nút ủng hộ trên thanh điều hướng phía trên",
       appVersionLabel: "Phiên bản ứng dụng",
       appVersionDescription: "Phiên bản hiện tại của SnapOtter",
       saveButton: "Lưu cài đặt",

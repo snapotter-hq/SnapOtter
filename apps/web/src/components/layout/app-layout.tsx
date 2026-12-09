@@ -35,9 +35,11 @@ export function AppLayout({ children, breadcrumb, navVariant }: AppLayoutProps) 
   // renders normally instead of showing the disabled message. fetch() is a
   // no-op once loaded, so this is cheap on subsequent navigations.
   const fetchSettings = useSettingsStore((s) => s.fetch);
+  const loadHideSponsor = useSettingsStore((s) => s.loadHideSponsor);
   useEffect(() => {
     fetchSettings();
-  }, [fetchSettings]);
+    void loadHideSponsor();
+  }, [fetchSettings, loadHideSponsor]);
 
   return (
     // h-dvh (dynamic viewport height), not h-screen/100vh: on mobile browsers

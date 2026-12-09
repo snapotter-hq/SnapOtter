@@ -5309,6 +5309,8 @@ export const nl: TranslationKeys = {
       defaultToolViewDescription: "Hoe gereedschap wordt weergegeven op de startpagina",
       sidebarOption: "Zijbalk",
       fullscreenGridOption: "Volledig raster",
+      showSponsorButtonLabel: "Steunknop",
+      showSponsorButtonDescription: "Toon de steunknop in de bovenste navigatiebalk",
       appVersionLabel: "App-versie",
       appVersionDescription: "Huidige versie van SnapOtter",
       saveButton: "Instellingen opslaan",

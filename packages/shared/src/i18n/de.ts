@@ -5321,6 +5321,8 @@ export const de: TranslationKeys = {
       defaultToolViewDescription: "Wie Werkzeuge auf der Startseite angezeigt werden",
       sidebarOption: "Seitenleiste",
       fullscreenGridOption: "Vollbild-Raster",
+      showSponsorButtonLabel: "Support-Schaltfläche",
+      showSponsorButtonDescription: "Support-Schaltfläche in der oberen Navigationsleiste anzeigen",
       appVersionLabel: "App-Version",
       appVersionDescription: "Aktuelle Version von SnapOtter",
       saveButton: "Einstellungen speichern",

@@ -4947,6 +4947,8 @@ export const zhTW: TranslationKeys = {
       defaultToolViewDescription: "首頁上工具的顯示方式",
       sidebarOption: "側邊欄",
       fullscreenGridOption: "全螢幕格線",
+      showSponsorButtonLabel: "支持按鈕",
+      showSponsorButtonDescription: "在上方導覽列中顯示支持按鈕",
       appVersionLabel: "應用程式版本",
       appVersionDescription: "SnapOtter目前版本",
       saveButton: "儲存設定",

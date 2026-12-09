@@ -5285,6 +5285,8 @@ export const sv: TranslationKeys = {
       defaultToolViewDescription: "Hur verktyg visas på startsidan",
       sidebarOption: "Sidofält",
       fullscreenGridOption: "Helskärm-rutnät",
+      showSponsorButtonLabel: "Stödknapp",
+      showSponsorButtonDescription: "Visa stödknappen i det övre navigeringsfältet",
       appVersionLabel: "Appversion",
       appVersionDescription: "Aktuell version av SnapOtter",
       saveButton: "Spara inställningar",
