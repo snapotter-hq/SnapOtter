@@ -78,13 +78,23 @@ async function uploadPdf(page: Page): Promise<void> {
   await (await chooser).setFiles(PDF_FIXTURE);
 }
 
+// A run can finish from the SSE terminal frame before the sync HTTP answer,
+// and the client then aborts the request on purpose (use-tool-processor's
+// settle path). That abort is normal, so the POST response is not a usable
+// completion signal. What always happens once a result lands is the document
+// viewer fetching the processed PDF, and a re-submit loads a new download URL.
+let lastResultUrl: string | null = null;
+
 async function submitAndWaitForResult(page: Page): Promise<void> {
-  const response = page.waitForResponse(
+  const loaded = page.waitForResponse(
     (res) =>
-      res.url().includes("/api/v1/tools/pdf/organize-pdf") && res.request().method() === "POST",
+      res.request().method() === "GET" &&
+      res.status() === 200 &&
+      res.url().includes("/api/v1/download/") &&
+      res.url() !== lastResultUrl,
   );
   await page.getByTestId("organize-pdf-submit").click();
-  expect((await response).ok()).toBe(true);
+  lastResultUrl = (await loaded).url();
   await expect(page.locator("[data-download-button]")).toBeVisible({ timeout: 60_000 });
 }
 
