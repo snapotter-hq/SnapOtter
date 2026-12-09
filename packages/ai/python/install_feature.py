@@ -35,6 +35,11 @@ import urllib.request
 import zipfile
 from datetime import datetime, timezone
 
+# Sibling helper. A script gets its own directory on sys.path, but the tests
+# load this file through importlib, which does not add it, so insert it here.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from venv_state import can_reseed_venv  # noqa: E402
+
 DOWNLOAD_CHUNK_BYTES = 4 * 1024 * 1024
 DOWNLOAD_META_BYTES = 64 * 1024 * 1024
 
@@ -1345,11 +1350,6 @@ def reconcile_opencv(staging_sp: str, site_packages_dir: str) -> None:
             f"[install] dropped orphan OpenCV entries from bundle delta (no cv2/ in bundle): {', '.join(sorted(removed))}\n"
         )
         sys.stderr.flush()
-
-
-def can_reseed_venv() -> bool:
-    """True only when the official image's baked /opt/venv and reseed script exist."""
-    return os.path.exists("/usr/local/bin/reseed-ai-venv.sh") and os.path.exists("/opt/venv")
 
 
 def _venv_python_major_minor(venv_python: str) -> str:

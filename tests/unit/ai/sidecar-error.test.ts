@@ -150,7 +150,7 @@ describe("toSidecarError", () => {
 
   it("classifies a module missing from an installed bundle as operational (NODE-4W)", () => {
     const err = toSidecarError(
-      "Background removal is installed but its libraries did not load (No module named 'rembg'). Reinstall Background Removal from Settings > AI Features, or use Reset AI Environment if that does not help.",
+      "Background removal is installed but its libraries did not load (No module named 'rembg'). Reinstall Background Removal from Settings > AI Features. If that does not help, the AI Python environment needs rebuilding.",
       "Background removal failed",
     ) as SafeError;
     expect(err.kind).toBe("operational");
@@ -172,6 +172,9 @@ describe("toSidecarError", () => {
     const err = toSidecarError(res.stdout.trim(), "Background removal failed") as SafeError;
     expect(err.message).toContain("No module named 'rembg'");
     expect(err.message).toContain("Reinstall Background Removal");
+    // CI and the dev boxes are native installs, which Reset cannot fix (#5769).
+    expect(err.message).not.toContain("Reset AI Environment");
+    expect(err.message).toContain("AI Python environment needs rebuilding");
     expect(err.kind).toBe("operational");
     expect(err.code).toBe("ai-module-missing");
   });
