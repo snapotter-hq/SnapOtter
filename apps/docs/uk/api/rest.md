@@ -294,7 +294,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `video-speed` | Швидкість відео | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Реверс відео | - (типово макс. 5 хвилин; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | Нормалізація звуку | - (EBU R128) |
-| `aspect-pad` | Заповнення за співвідношенням | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
+| `aspect-pad` | Заповнення за співвідношенням | `target` (16:9/9:16/1:1/4:5/4:3/3:4/custom), `ratioW`, `ratioH`, `fill` (pad/blur/crop), `color` (hex), `blur` (2-50) |
 | `blur-pad` | Заповнення розмиттям | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |
 | `watermark-video` | Водяний знак на відео | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | Стабілізація відео | `smoothing` (5-60, у кадрах) |

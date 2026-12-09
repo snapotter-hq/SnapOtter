@@ -294,7 +294,7 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `video-speed` | Tốc độ Video | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Đảo ngược Video | - (mặc định tối đa 5 phút; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | Chuẩn hóa âm thanh | - (EBU R128) |
-| `aspect-pad` | Đệm tỷ lệ khung hình | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
+| `aspect-pad` | Đệm tỷ lệ khung hình | `target` (16:9/9:16/1:1/4:5/4:3/3:4/custom), `ratioW`, `ratioH`, `fill` (pad/blur/crop), `color` (hex), `blur` (2-50) |
 | `blur-pad` | Đệm mờ | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |
 | `watermark-video` | Đóng dấu Video | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | Ổn định Video | `smoothing` (5-60, theo khung hình) |

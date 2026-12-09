@@ -294,7 +294,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `video-speed` | 動画の速度 | `factor`（0.25-4）, `keepPitch`（bool） |
 | `reverse-video` | 動画の逆再生 | -（既定で最大 5 分、`REVERSE_VIDEO_MAX_DURATION_S`） |
 | `video-loudnorm` | 音声のノーマライズ | -（EBU R128） |
-| `aspect-pad` | アスペクトパディング | `target`（16:9/9:16/1:1/4:3/3:4）, `color`（hex） |
+| `aspect-pad` | アスペクトパディング | `target`（16:9/9:16/1:1/4:5/4:3/3:4/custom）, `ratioW`, `ratioH`, `fill`（pad/blur/crop）, `color`（hex）, `blur`（2-50） |
 | `blur-pad` | ぼかしパディング | `target`（16:9/9:16/1:1/4:3/3:4）, `blur`（2-50） |
 | `watermark-video` | 動画のウォーターマーク | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | 動画の手ぶれ補正 | `smoothing`（5-60、フレーム単位） |

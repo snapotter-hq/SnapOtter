@@ -11766,7 +11766,7 @@ paths:
       tags:
         - Video
       summary: Aspect Pad
-      description: एक लक्ष्य आस्पेक्ट अनुपात में फ़िट करने के लिए ठोस-रंग बार जोड़ें।
+      description: वीडियो को बार, धुंधली भराई या क्रॉप के साथ सोशल आस्पेक्ट अनुपात में फ़िट करें।
       security:
         - bearerAuth: []
       requestBody:
@@ -11785,9 +11785,13 @@ paths:
                 settings:
                   type: string
                   description: |
-                    विकल्पों वाली JSON स्ट्रिंग:
-                    - `target` (string, default "9:16") - इनमें से एक: 16:9, 9:16, 1:1, 4:3, 3:4
-                    - `color` (string, default "#000000") - पैडिंग बार के लिए hex रंग (जैसे "#000000")
+                    विकल्पों के साथ JSON स्ट्रिंग:
+                    - `target` (स्ट्रिंग, डिफ़ॉल्ट "9:16") - इनमें से एक: 16:9, 9:16, 1:1, 4:5, 4:3, 3:4, custom
+                    - `ratioW` (पूर्णांक 1-100, डिफ़ॉल्ट 1) - कस्टम अनुपात की चौड़ाई, जब target "custom" हो तब उपयोग होती है
+                    - `ratioH` (पूर्णांक 1-100, डिफ़ॉल्ट 1) - कस्टम अनुपात की ऊँचाई, जब target "custom" हो तब उपयोग होती है
+                    - `fill` (स्ट्रिंग, डिफ़ॉल्ट "pad") - इनमें से एक: pad, blur, crop
+                    - `color` (स्ट्रिंग, डिफ़ॉल्ट "#000000") - fill "pad" होने पर पैडिंग बार का HEX रंग (जैसे "#000000")
+                    - `blur` (संख्या 2-50, डिफ़ॉल्ट 20) - fill "blur" होने पर पृष्ठभूमि के लिए गॉसियन ब्लर सिग्मा
             example:
               file: photo.png
               settings: '{}'
@@ -32111,9 +32115,9 @@ x-i18n:
       provenance: machine
       outputHash: aa7c02eeacf1
     paths./api/v1/tools/video/aspect-pad.post.description:
-      sourceHash: 288b33cc62de
+      sourceHash: 9718d1646732
       provenance: machine
-      outputHash: f6172fa75baf
+      outputHash: edc226b0a90a
     paths./api/v1/tools/video/blur-pad.post.summary:
       sourceHash: 84af9c217d52
       provenance: machine
@@ -38387,9 +38391,9 @@ x-i18n:
       provenance: machine
       outputHash: 395e10e409db
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 064a86637c24
+      sourceHash: f0c79d9245f1
       provenance: machine
-      outputHash: 7722b98e4cf8
+      outputHash: 4f68de3c9ec9
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/responses/200/description:
       sourceHash: fb43034e42ed
       provenance: machine

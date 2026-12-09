@@ -11611,7 +11611,7 @@ paths:
       operationId: aspectPad
       tags: [Video]
       summary: Aspect Pad
-      description: Add solid-color bars to fit a target aspect ratio.
+      description: Fit a video to a social aspect ratio with bars, a blurred fill, or a crop.
       security:
         - bearerAuth: []
       requestBody:
@@ -11630,8 +11630,12 @@ paths:
                   type: string
                   description: |
                     JSON string with options:
-                    - `target` (string, default "9:16") - One of: 16:9, 9:16, 1:1, 4:3, 3:4
-                    - `color` (string, default "#000000") - Hex color for padding bars (e.g. "#000000")
+                    - `target` (string, default "9:16") - One of: 16:9, 9:16, 1:1, 4:5, 4:3, 3:4, custom
+                    - `ratioW` (integer 1-100, default 1) - Custom ratio width, used when target is "custom"
+                    - `ratioH` (integer 1-100, default 1) - Custom ratio height, used when target is "custom"
+                    - `fill` (string, default "pad") - One of: pad, blur, crop
+                    - `color` (string, default "#000000") - Hex color for padding bars when fill is "pad" (e.g. "#000000")
+                    - `blur` (number 2-50, default 20) - Gaussian blur sigma for the background when fill is "blur"
             example:
               file: photo.png
               settings: '{}'

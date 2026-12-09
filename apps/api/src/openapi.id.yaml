@@ -11767,7 +11767,7 @@ paths:
       tags:
         - Video
       summary: Padding Rasio
-      description: Tambahkan bilah berwarna solid agar sesuai dengan rasio aspek target.
+      description: Sesuaikan video ke rasio sosial dengan bilah, isian buram, atau potong.
       security:
         - bearerAuth: []
       requestBody:
@@ -11787,8 +11787,12 @@ paths:
                   type: string
                   description: |
                     String JSON dengan opsi:
-                    - `target` (string, default "9:16") - Salah satu dari: 16:9, 9:16, 1:1, 4:3, 3:4
-                    - `color` (string, default "#000000") - Warna heksadesimal untuk bilah padding (misalnya "#000000")
+                    - `target` (string, default "9:16") - Salah satu: 16:9, 9:16, 1:1, 4:5, 4:3, 3:4, custom
+                    - `ratioW` (bilangan bulat 1-100, default 1) - Lebar rasio khusus, dipakai saat target adalah "custom"
+                    - `ratioH` (bilangan bulat 1-100, default 1) - Tinggi rasio khusus, dipakai saat target adalah "custom"
+                    - `fill` (string, default "pad") - Salah satu: pad, blur, crop
+                    - `color` (string, default "#000000") - Warna HEX bilah saat fill adalah "pad" (mis. "#000000")
+                    - `blur` (angka 2-50, default 20) - Sigma buram Gaussian untuk latar saat fill adalah "blur"
             example:
               file: photo.png
               settings: '{}'
@@ -32115,9 +32119,9 @@ x-i18n:
       provenance: machine
       outputHash: 8b515ba87892
     paths./api/v1/tools/video/aspect-pad.post.description:
-      sourceHash: 288b33cc62de
+      sourceHash: 9718d1646732
       provenance: machine
-      outputHash: 33d7bcdc3ca4
+      outputHash: 70ec6700fc17
     paths./api/v1/tools/video/blur-pad.post.summary:
       sourceHash: 84af9c217d52
       provenance: machine
@@ -38391,9 +38395,9 @@ x-i18n:
       provenance: machine
       outputHash: b77dc8151757
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 064a86637c24
+      sourceHash: f0c79d9245f1
       provenance: machine
-      outputHash: 5adc23788662
+      outputHash: 06ee27a0ac64
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/responses/200/description:
       sourceHash: fb43034e42ed
       provenance: machine

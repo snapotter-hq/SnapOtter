@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ffmpegAvailable, probeMedia } from "@snapotter/media-engine";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { canvasFor } from "../../../../apps/api/src/lib/media-tool.js";
+import { canvasFor, coverCanvasFor } from "../../../../apps/api/src/lib/media-tool.js";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
 import {
   buildTestApp,
@@ -49,47 +49,86 @@ async function runTool(settings: Record<string, unknown>) {
   });
 }
 
+/** Runs the tool, downloads the result, and returns its probed video stream. */
+async function runAndProbe(settings: Record<string, unknown>, label: string) {
+  const res = await runTool(settings);
+  expect(res.statusCode).toBe(200);
+  const envelope = JSON.parse(res.body);
+  expect(envelope.downloadUrl).toBeDefined();
+
+  const dl = await testApp.app.inject({ method: "GET", url: envelope.downloadUrl });
+  expect(dl.statusCode).toBe(200);
+  expect(dl.rawPayload.length).toBeGreaterThan(100);
+
+  const tmpDir = mkdtempSync(join(tmpdir(), `apad-${label}-`));
+  const probeFile = join(tmpDir, "result.mp4");
+  writeFileSync(probeFile, dl.rawPayload);
+  const info = await probeMedia(probeFile);
+  return info.streams.find((s) => s.type === "video");
+}
+
 describe.skipIf(!ffmpegAvailable())("aspect-pad (requires ffmpeg)", () => {
-  it("pads to 1:1 producing a square output", async () => {
-    const res = await runTool({ target: "1:1" });
-    expect(res.statusCode).toBe(200);
-    const envelope = JSON.parse(res.body);
-    expect(envelope.downloadUrl).toBeDefined();
-
-    const dl = await testApp.app.inject({ method: "GET", url: envelope.downloadUrl });
-    expect(dl.statusCode).toBe(200);
-    expect(dl.rawPayload.length).toBeGreaterThan(100);
-
-    const tmpDir = mkdtempSync(join(tmpdir(), "apad-test-"));
-    const probeFile = join(tmpDir, "padded.mp4");
-    writeFileSync(probeFile, dl.rawPayload);
-    const info = await probeMedia(probeFile);
-    const v = info.streams.find((s) => s.type === "video");
-    expect(v?.width).toBe(v?.height);
+  it("pads the default 9:16 preset to the canvasFor canvas", async () => {
+    const v = await runAndProbe({}, "default-916");
+    const expected = canvasFor(sourceW, sourceH, 9, 16);
+    expect(v?.width).toBe(expected.cw);
+    expect(v?.height).toBe(expected.ch);
   }, 60_000);
 
-  it("pads to 9:16 with dims matching canvasFor output", async () => {
-    const res = await runTool({ target: "9:16" });
-    expect(res.statusCode).toBe(200);
-    const envelope = JSON.parse(res.body);
-    expect(envelope.downloadUrl).toBeDefined();
+  it("pads to 9:16, 4:5, 1:1, and 16:9 at their canvas dimensions", async () => {
+    const presets: Array<{ target: string; rw: number; rh: number }> = [
+      { target: "9:16", rw: 9, rh: 16 },
+      { target: "4:5", rw: 4, rh: 5 },
+      { target: "1:1", rw: 1, rh: 1 },
+      { target: "16:9", rw: 16, rh: 9 },
+    ];
+    for (const { target, rw, rh } of presets) {
+      const v = await runAndProbe({ target, fill: "pad" }, target.replace(":", "x"));
+      const expected = canvasFor(sourceW, sourceH, rw, rh);
+      expect({ target, width: v?.width, height: v?.height }).toEqual({
+        target,
+        width: expected.cw,
+        height: expected.ch,
+      });
+    }
+  }, 120_000);
 
-    const dl = await testApp.app.inject({ method: "GET", url: envelope.downloadUrl });
-    expect(dl.statusCode).toBe(200);
+  it("crops to fill at the largest canvas that fits inside the source", async () => {
+    for (const { target, rw, rh } of [
+      { target: "9:16", rw: 9, rh: 16 },
+      { target: "4:5", rw: 4, rh: 5 },
+    ]) {
+      const v = await runAndProbe({ target, fill: "crop" }, `crop-${target.replace(":", "x")}`);
+      const expected = coverCanvasFor(sourceW, sourceH, rw, rh);
+      expect({ target, width: v?.width, height: v?.height }).toEqual({
+        target,
+        width: expected.cw,
+        height: expected.ch,
+      });
+    }
+  }, 120_000);
 
-    const tmpDir = mkdtempSync(join(tmpdir(), "apad-test2-"));
-    const probeFile = join(tmpDir, "padded916.mp4");
-    writeFileSync(probeFile, dl.rawPayload);
-    const info = await probeMedia(probeFile);
-    const v = info.streams.find((s) => s.type === "video");
-
+  it("blur-fills the bars at the canvasFor canvas", async () => {
+    const v = await runAndProbe({ target: "9:16", fill: "blur", blur: 24 }, "blur-916");
     const expected = canvasFor(sourceW, sourceH, 9, 16);
+    expect(v?.width).toBe(expected.cw);
+    expect(v?.height).toBe(expected.ch);
+  }, 60_000);
+
+  it("pads to a custom ratio", async () => {
+    const v = await runAndProbe({ target: "custom", ratioW: 21, ratioH: 9 }, "custom-219");
+    const expected = canvasFor(sourceW, sourceH, 21, 9);
     expect(v?.width).toBe(expected.cw);
     expect(v?.height).toBe(expected.ch);
   }, 60_000);
 
   it("rejects invalid color with 400", async () => {
     const res = await runTool({ color: "red" });
+    expect(res.statusCode).toBe(400);
+  });
+
+  it("rejects an unknown fill mode with 400", async () => {
+    const res = await runTool({ fill: "stretch" });
     expect(res.statusCode).toBe(400);
   });
 });

@@ -1089,7 +1089,8 @@ export const es: TranslationKeys = {
     },
     "aspect-pad": {
       name: "Relleno de aspecto",
-      description: "Añade barras de color sólido para ajustar a una relación de aspecto",
+      description:
+        "Ajusta un video a una relación de aspecto social con barras, desenfoque o recorte",
     },
     "blur-pad": {
       name: "Relleno difuminado",
@@ -3912,11 +3913,23 @@ export const es: TranslationKeys = {
     },
     "aspect-pad": {
       target: "Proporción objetivo",
+      presetReels: "9:16 - Reels, TikTok, Shorts",
+      presetFeed: "4:5 - Feed de Instagram",
+      presetSquare: "1:1 - Cuadrado de Instagram",
+      presetYoutube: "16:9 - YouTube",
+      custom: "Relación personalizada",
+      fill: "Relleno",
+      fillPad: "Rellenar con color",
+      fillBlur: "Fondo desenfocado",
+      fillCrop: "Recortar para rellenar",
+      ratioW: "Proporción de ancho",
+      ratioH: "Proporción de alto",
+      blur: "Intensidad del desenfoque",
       color: "Color de fondo",
       colorHint: "Color hexadecimal, ej. #000000",
-      submit: "Rellenar",
-      submitBatch: "Rellenar ({count} archivos)",
-      progressLabel: "Rellenando",
+      submit: "Formatear",
+      submitBatch: "Formatear ({count} archivos)",
+      progressLabel: "Formateando",
     },
     "blur-pad": {
       target: "Proporción objetivo",

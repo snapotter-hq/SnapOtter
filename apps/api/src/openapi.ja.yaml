@@ -11726,7 +11726,7 @@ paths:
       tags:
         - Video
       summary: アスペクトパディング
-      description: 目標のアスペクト比に合わせるため単色のバーを追加します。
+      description: バー、ぼかし塗りつぶし、トリミングで動画をソーシャルの縦横比に合わせます。
       security:
         - bearerAuth: []
       requestBody:
@@ -11746,8 +11746,12 @@ paths:
                   type: string
                   description: |
                     オプションを含む JSON 文字列:
-                    - `target` (string, デフォルト "9:16") - 次のいずれか: 16:9, 9:16, 1:1, 4:3, 3:4
-                    - `color` (string, デフォルト "#000000") - 余白バーの 16 進数カラー（例: "#000000"）
+                    - `target` (文字列、既定 "9:16") - 次のいずれか: 16:9, 9:16, 1:1, 4:5, 4:3, 3:4, custom
+                    - `ratioW` (整数 1-100、既定 1) - カスタム比率の幅。target が "custom" のときに使用
+                    - `ratioH` (整数 1-100、既定 1) - カスタム比率の高さ。target が "custom" のときに使用
+                    - `fill` (文字列、既定 "pad") - 次のいずれか: pad, blur, crop
+                    - `color` (文字列、既定 "#000000") - fill が "pad" のときの余白バーの HEX 色 (例: "#000000")
+                    - `blur` (数値 2-50、既定 20) - fill が "blur" のときの背景のガウスぼかしシグマ
             example:
               file: photo.png
               settings: '{}'
@@ -32046,9 +32050,9 @@ x-i18n:
       provenance: machine
       outputHash: e99ace8f10e7
     paths./api/v1/tools/video/aspect-pad.post.description:
-      sourceHash: 288b33cc62de
+      sourceHash: 9718d1646732
       provenance: machine
-      outputHash: f7d88481415e
+      outputHash: c84144cce1d7
     paths./api/v1/tools/video/blur-pad.post.summary:
       sourceHash: 84af9c217d52
       provenance: machine
@@ -38322,9 +38326,9 @@ x-i18n:
       provenance: machine
       outputHash: 7e9661215f66
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 064a86637c24
+      sourceHash: f0c79d9245f1
       provenance: machine
-      outputHash: eada70bbf1af
+      outputHash: 3fe1b9ceb567
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/responses/200/description:
       sourceHash: fb43034e42ed
       provenance: machine

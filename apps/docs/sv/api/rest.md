@@ -294,7 +294,7 @@ Alla AI-verktyg körs på din hårdvara: CPU som standard, eller NVIDIA CUDA nä
 | `video-speed` | Videohastighet | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Baklänges video | - (högst 5 minuter som standard; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | Normalisera ljud | - (EBU R128) |
-| `aspect-pad` | Bildförhållandeutfyllnad | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
+| `aspect-pad` | Bildförhållandeutfyllnad | `target` (16:9/9:16/1:1/4:5/4:3/3:4/custom), `ratioW`, `ratioH`, `fill` (pad/blur/crop), `color` (hex), `blur` (2-50) |
 | `blur-pad` | Oskärpeutfyllnad | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |
 | `watermark-video` | Vattenstämpla video | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | Stabilisera video | `smoothing` (5-60, i bildrutor) |

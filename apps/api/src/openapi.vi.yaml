@@ -11766,7 +11766,7 @@ paths:
       tags:
         - Video
       summary: Đệm tỷ lệ khung hình
-      description: Thêm các thanh màu đơn để vừa với tỷ lệ khung hình mục tiêu.
+      description: Điều chỉnh video theo tỷ lệ mạng xã hội bằng thanh, nền mờ hoặc cắt.
       security:
         - bearerAuth: []
       requestBody:
@@ -11786,8 +11786,12 @@ paths:
                   type: string
                   description: |
                     Chuỗi JSON với các tùy chọn:
-                    - `target` (chuỗi, mặc định "9:16") - Một trong: 16:9, 9:16, 1:1, 4:3, 3:4
-                    - `color` (chuỗi, mặc định "#000000") - Màu hex cho thanh đệm (ví dụ "#000000")
+                    - `target` (chuỗi, mặc định "9:16") - Một trong: 16:9, 9:16, 1:1, 4:5, 4:3, 3:4, custom
+                    - `ratioW` (số nguyên 1-100, mặc định 1) - Chiều rộng tỷ lệ tùy chỉnh, dùng khi target là "custom"
+                    - `ratioH` (số nguyên 1-100, mặc định 1) - Chiều cao tỷ lệ tùy chỉnh, dùng khi target là "custom"
+                    - `fill` (chuỗi, mặc định "pad") - Một trong: pad, blur, crop
+                    - `color` (chuỗi, mặc định "#000000") - Màu HEX của thanh khi fill là "pad" (ví dụ "#000000")
+                    - `blur` (số 2-50, mặc định 20) - Sigma làm mờ Gauss cho nền khi fill là "blur"
             example:
               file: photo.png
               settings: '{}'
@@ -32113,9 +32117,9 @@ x-i18n:
       provenance: machine
       outputHash: 23f3428e1bf1
     paths./api/v1/tools/video/aspect-pad.post.description:
-      sourceHash: 288b33cc62de
+      sourceHash: 9718d1646732
       provenance: machine
-      outputHash: cfe031128b68
+      outputHash: f01491658efe
     paths./api/v1/tools/video/blur-pad.post.summary:
       sourceHash: 84af9c217d52
       provenance: machine
@@ -38389,9 +38393,9 @@ x-i18n:
       provenance: machine
       outputHash: c0c3871143a7
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 064a86637c24
+      sourceHash: f0c79d9245f1
       provenance: machine
-      outputHash: 69a7f70ecd9a
+      outputHash: 028d7033f15d
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/responses/200/description:
       sourceHash: fb43034e42ed
       provenance: machine

@@ -1106,7 +1106,8 @@ export const de: TranslationKeys = {
     },
     "aspect-pad": {
       name: "Seitenverhältnis auffüllen",
-      description: "Einfarbige Balken für ein bestimmtes Seitenverhältnis hinzufügen",
+      description:
+        "Ein Video auf ein Social-Media-Seitenverhältnis mit Balken, Unschärfe oder Zuschnitt anpassen",
     },
     "blur-pad": {
       name: "Weichzeichner-Auffüllung",
@@ -3942,11 +3943,23 @@ export const de: TranslationKeys = {
     },
     "aspect-pad": {
       target: "Zielverhältnis",
+      presetReels: "9:16 - Reels, TikTok, Shorts",
+      presetFeed: "4:5 - Instagram-Feed",
+      presetSquare: "1:1 - Instagram quadratisch",
+      presetYoutube: "16:9 - YouTube",
+      custom: "Eigenes Verhältnis",
+      fill: "Füllung",
+      fillPad: "Mit Farbe auffüllen",
+      fillBlur: "Unscharfer Hintergrund",
+      fillCrop: "Zuschneiden",
+      ratioW: "Breitenverhältnis",
+      ratioH: "Höhenverhältnis",
+      blur: "Unschärfestärke",
       color: "Hintergrundfarbe",
       colorHint: "HEX-Farbe, z. B. #000000",
-      submit: "Auffüllen",
-      submitBatch: "Auffüllen ({count} Dateien)",
-      progressLabel: "Wird aufgefüllt",
+      submit: "Formatieren",
+      submitBatch: "Formatieren ({count} Dateien)",
+      progressLabel: "Formatieren",
     },
     "blur-pad": {
       target: "Zielverhältnis",

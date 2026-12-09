@@ -11769,7 +11769,7 @@ paths:
       tags:
         - Video
       summary: Заполнение по пропорции
-      description: Добавление полос сплошного цвета для соответствия целевому соотношению сторон.
+      description: Подгоните видео под социальное соотношение сторон с полосами, размытой заливкой или обрезкой.
       security:
         - bearerAuth: []
       requestBody:
@@ -11789,8 +11789,12 @@ paths:
                   type: string
                   description: |
                     Строка JSON с параметрами:
-                    - `target` (строка, по умолчанию "9:16") - Одно из: 16:9, 9:16, 1:1, 4:3, 3:4
-                    - `color` (строка, по умолчанию "#000000") - Hex-цвет полос (например, "#000000")
+                    - `target` (строка, по умолчанию "9:16") - Одно из: 16:9, 9:16, 1:1, 4:5, 4:3, 3:4, custom
+                    - `ratioW` (целое 1-100, по умолчанию 1) - Ширина своего соотношения, используется когда target равен "custom"
+                    - `ratioH` (целое 1-100, по умолчанию 1) - Высота своего соотношения, используется когда target равен "custom"
+                    - `fill` (строка, по умолчанию "pad") - Одно из: pad, blur, crop
+                    - `color` (строка, по умолчанию "#000000") - HEX-цвет полос когда fill равен "pad" (например, "#000000")
+                    - `blur` (число 2-50, по умолчанию 20) - Сигма гауссова размытия фона когда fill равен "blur"
             example:
               file: photo.png
               settings: '{}'
@@ -32117,9 +32121,9 @@ x-i18n:
       provenance: machine
       outputHash: 248c0255d1d6
     paths./api/v1/tools/video/aspect-pad.post.description:
-      sourceHash: 288b33cc62de
+      sourceHash: 9718d1646732
       provenance: machine
-      outputHash: de0464ddb4a1
+      outputHash: 65051052ae12
     paths./api/v1/tools/video/blur-pad.post.summary:
       sourceHash: 84af9c217d52
       provenance: machine
@@ -38393,9 +38397,9 @@ x-i18n:
       provenance: machine
       outputHash: 43ecce2c2daf
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 064a86637c24
+      sourceHash: f0c79d9245f1
       provenance: machine
-      outputHash: 720dd51af4d6
+      outputHash: d9971babd20c
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/responses/200/description:
       sourceHash: fb43034e42ed
       provenance: machine

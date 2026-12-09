@@ -1103,7 +1103,8 @@ export const ru: TranslationKeys = {
     },
     "aspect-pad": {
       name: "Поля по соотношению",
-      description: "Добавление однотонных полос для целевого соотношения сторон",
+      description:
+        "Подгоните видео под социальное соотношение сторон с полосами, размытием или обрезкой",
     },
     "blur-pad": {
       name: "Размытые поля",
@@ -3954,11 +3955,23 @@ export const ru: TranslationKeys = {
     },
     "aspect-pad": {
       target: "Целевое соотношение",
+      presetReels: "9:16 - Reels, TikTok, Shorts",
+      presetFeed: "4:5 - Лента Instagram",
+      presetSquare: "1:1 - Квадрат Instagram",
+      presetYoutube: "16:9 - YouTube",
+      custom: "Своё соотношение",
+      fill: "Заполнение",
+      fillPad: "Заполнить цветом",
+      fillBlur: "Размытый фон",
+      fillCrop: "Обрезать до заполнения",
+      ratioW: "Соотношение ширины",
+      ratioH: "Соотношение высоты",
+      blur: "Сила размытия",
       color: "Цвет фона",
       colorHint: "HEX-цвет, например #000000",
-      submit: "Добавить поля",
-      submitBatch: "Добавить поля ({count} файлов)",
-      progressLabel: "Добавление полей",
+      submit: "Форматировать",
+      submitBatch: "Форматировать ({count} файлов)",
+      progressLabel: "Форматирование",
     },
     "blur-pad": {
       target: "Целевое соотношение",

@@ -4,7 +4,9 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { hexColor } from "../../lib/hex-color.js";
 import {
+  aspectFillFilter,
   canvasFor,
+  coverCanvasFor,
   runFfmpegWithProgress,
   stageMediaInputs,
   TARGETS,
@@ -14,20 +16,28 @@ import {
 } from "../../lib/media-tool.js";
 import { createToolRoute } from "../tool-factory.js";
 
-const settingsSchema = z.object({
-  target: z.enum(["16:9", "9:16", "1:1", "4:3", "3:4"]).default("9:16"),
+/**
+ * Aspect ratios that map to a fixed target. `custom` takes ratioW:ratioH.
+ * 4:5 is Instagram's feed canvas, 9:16 is Reels/TikTok/Shorts, 16:9 YouTube.
+ */
+export const aspectPadSettingsSchema = z.object({
+  target: z.enum(["16:9", "9:16", "1:1", "4:5", "4:3", "3:4", "custom"]).default("9:16"),
+  ratioW: z.number().int().min(1).max(100).default(1),
+  ratioH: z.number().int().min(1).max(100).default(1),
+  fill: z.enum(["pad", "blur", "crop"]).default("pad"),
   color: hexColor.default("#000000"),
+  blur: z.number().min(2).max(50).default(20),
 });
 
 export function registerAspectPad(app: FastifyInstance) {
   createToolRoute(app, {
     toolId: "aspect-pad",
-    settingsSchema,
+    settingsSchema: aspectPadSettingsSchema,
     process: async () => {
       throw new Error("aspect-pad is v2-only");
     },
     processV2: async (ctx) => {
-      const settings = settingsSchema.parse(ctx.settings);
+      const settings = aspectPadSettingsSchema.parse(ctx.settings);
       const origExt = extname(ctx.inputs[0].filename) || ".mp4";
       const base = ctx.inputs[0].filename.replace(/\.[^.]+$/, "");
       const outName = `${base}_padded${origExt}`;
@@ -39,10 +49,24 @@ export function registerAspectPad(app: FastifyInstance) {
       const srcW = v?.width ?? 0;
       const srcH = v?.height ?? 0;
 
-      const [rw, rh] = TARGETS[settings.target as TargetKey];
-      const { cw, ch } = canvasFor(srcW, srcH, rw, rh);
+      const [rw, rh] =
+        settings.target === "custom"
+          ? [settings.ratioW, settings.ratioH]
+          : TARGETS[settings.target as TargetKey];
+      // Padding keeps the native frame and grows the canvas around it; cropping
+      // fits the largest canvas inside the source so it never upscales.
+      const { cw, ch } =
+        settings.fill === "crop"
+          ? coverCanvasFor(srcW, srcH, rw, rh)
+          : canvasFor(srcW, srcH, rw, rh);
 
-      const c = settings.color.replace("#", "0x");
+      const { filter, complex } = aspectFillFilter(
+        cw,
+        ch,
+        settings.fill,
+        settings.color,
+        settings.blur,
+      );
 
       const outPath = join(ctx.scratchDir, "media", outName);
       await runFfmpegWithProgress(
@@ -50,8 +74,9 @@ export function registerAspectPad(app: FastifyInstance) {
         [
           "-i",
           inPath,
-          "-vf",
-          `pad=${cw}:${ch}:(ow-iw)/2:(oh-ih)/2:color=${c}`,
+          ...(complex
+            ? ["-filter_complex", filter, "-map", "[v]", "-map", "0:a?"]
+            : ["-vf", filter]),
           ...videoEncodeArgsForContainer(origExt),
           "-c:a",
           "copy",
@@ -60,7 +85,12 @@ export function registerAspectPad(app: FastifyInstance) {
         info.durationS,
       );
 
-      return { scratchPath: outPath, filename: outName, contentType };
+      return {
+        scratchPath: outPath,
+        filename: outName,
+        contentType,
+        resultPayload: { width: cw, height: ch, fill: settings.fill },
+      };
     },
   });
 }

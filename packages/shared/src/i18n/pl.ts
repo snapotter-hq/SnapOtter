@@ -1098,7 +1098,8 @@ export const pl: TranslationKeys = {
     },
     "aspect-pad": {
       name: "Dopełnienie proporcji",
-      description: "Dodaj jednolite paski, aby dopasować do docelowej proporcji",
+      description:
+        "Dopasuj wideo do proporcji społecznościowych za pomocą pasków, rozmycia lub przycięcia",
     },
     "blur-pad": {
       name: "Rozmyte dopełnienie",
@@ -3950,11 +3951,23 @@ export const pl: TranslationKeys = {
     },
     "aspect-pad": {
       target: "Docelowe proporcje",
+      presetReels: "9:16 - Reels, TikTok, Shorts",
+      presetFeed: "4:5 - Kanał Instagram",
+      presetSquare: "1:1 - Kwadrat Instagram",
+      presetYoutube: "16:9 - YouTube",
+      custom: "Własne proporcje",
+      fill: "Wypełnienie",
+      fillPad: "Wypełnij kolorem",
+      fillBlur: "Rozmyte tło",
+      fillCrop: "Przytnij, aby wypełnić",
+      ratioW: "Proporcja szerokości",
+      ratioH: "Proporcja wysokości",
+      blur: "Siła rozmycia",
       color: "Kolor tła",
       colorHint: "Kolor HEX, np. #000000",
-      submit: "Dodaj wypełnienie",
-      submitBatch: "Dodaj wypełnienie ({count} plików)",
-      progressLabel: "Dodawanie wypełnienia",
+      submit: "Formatuj",
+      submitBatch: "Formatuj ({count} plików)",
+      progressLabel: "Formatowanie",
     },
     "blur-pad": {
       target: "Docelowe proporcje",

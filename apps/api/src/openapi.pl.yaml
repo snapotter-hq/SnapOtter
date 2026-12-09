@@ -11767,7 +11767,7 @@ paths:
       tags:
         - Video
       summary: Wypełnienie proporcji
-      description: Dodaj jednolite kolorowe pasy, aby dopasować do docelowych proporcji obrazu.
+      description: Dopasuj wideo do proporcji społecznościowych za pomocą pasków, rozmytego wypełnienia lub przycięcia.
       security:
         - bearerAuth: []
       requestBody:
@@ -11787,8 +11787,12 @@ paths:
                   type: string
                   description: |
                     Ciąg JSON z opcjami:
-                    - `target` (ciąg, domyślnie "9:16") - Jedna z wartości: 16:9, 9:16, 1:1, 4:3, 3:4
-                    - `color` (ciąg, domyślnie "#000000") - Kolor szerokich pasów w formacie szesnastkowym (np. "#000000")
+                    - `target` (ciąg, domyślnie "9:16") - Jedna z: 16:9, 9:16, 1:1, 4:5, 4:3, 3:4, custom
+                    - `ratioW` (liczba całkowita 1-100, domyślnie 1) - Szerokość własnych proporcji, używana gdy target ma wartość "custom"
+                    - `ratioH` (liczba całkowita 1-100, domyślnie 1) - Wysokość własnych proporcji, używana gdy target ma wartość "custom"
+                    - `fill` (ciąg, domyślnie "pad") - Jedna z: pad, blur, crop
+                    - `color` (ciąg, domyślnie "#000000") - Kolor hex pasków wypełnienia gdy fill ma wartość "pad" (np. "#000000")
+                    - `blur` (liczba 2-50, domyślnie 20) - Sigma rozmycia gaussowskiego tła gdy fill ma wartość "blur"
             example:
               file: photo.png
               settings: '{}'
@@ -32115,9 +32119,9 @@ x-i18n:
       provenance: machine
       outputHash: 2e917d0fcf7e
     paths./api/v1/tools/video/aspect-pad.post.description:
-      sourceHash: 288b33cc62de
+      sourceHash: 9718d1646732
       provenance: machine
-      outputHash: 0a11671d1fc4
+      outputHash: bda226271f75
     paths./api/v1/tools/video/blur-pad.post.summary:
       sourceHash: 84af9c217d52
       provenance: machine
@@ -38391,9 +38395,9 @@ x-i18n:
       provenance: machine
       outputHash: ccc32aebd357
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 064a86637c24
+      sourceHash: f0c79d9245f1
       provenance: machine
-      outputHash: e9c73a08369d
+      outputHash: f4f23005cc63
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/responses/200/description:
       sourceHash: fb43034e42ed
       provenance: machine

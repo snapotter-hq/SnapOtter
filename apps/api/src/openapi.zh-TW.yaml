@@ -11709,7 +11709,7 @@ paths:
       tags:
         - Video
       summary: 長寬比填充
-      description: 加上純色邊條以符合目標長寬比。
+      description: 用色條、模糊填滿或裁切將影片調整為社群媒體比例。
       security:
         - bearerAuth: []
       requestBody:
@@ -11728,9 +11728,13 @@ paths:
                 settings:
                   type: string
                   description: |
-                    選項的 JSON 字串：
-                    - `target`（string，預設 "9:16"）- 可為：16:9、9:16、1:1、4:3、3:4
-                    - `color`（string，預設 "#000000"）- 留白黑邊的十六進位顏色（例如 "#000000"）
+                    JSON 字串，包含以下選項：
+                    - `target`（字串，預設 "9:16"）- 可選值：16:9、9:16、1:1、4:5、4:3、3:4、custom
+                    - `ratioW`（整數 1-100，預設 1）- 自訂比例的寬度，當 target 為 "custom" 時使用
+                    - `ratioH`（整數 1-100，預設 1）- 自訂比例的高度，當 target 為 "custom" 時使用
+                    - `fill`（字串，預設 "pad"）- 可選值：pad、blur、crop
+                    - `color`（字串，預設 "#000000"）- fill 為 "pad" 時填滿邊框的 HEX 顏色（例如 "#000000"）
+                    - `blur`（數字 2-50，預設 20）- fill 為 "blur" 時背景的高斯模糊 sigma
             example:
               file: photo.png
               settings: '{}'
@@ -32027,9 +32031,9 @@ x-i18n:
       provenance: machine
       outputHash: 610e96ff7d8a
     paths./api/v1/tools/video/aspect-pad.post.description:
-      sourceHash: 288b33cc62de
+      sourceHash: 9718d1646732
       provenance: machine
-      outputHash: ff3d1a279d6e
+      outputHash: cf40393c0e87
     paths./api/v1/tools/video/blur-pad.post.summary:
       sourceHash: 84af9c217d52
       provenance: machine
@@ -38303,9 +38307,9 @@ x-i18n:
       provenance: machine
       outputHash: a8bd3c97ee8d
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 064a86637c24
+      sourceHash: f0c79d9245f1
       provenance: machine
-      outputHash: '324314286765'
+      outputHash: 70138fb347cf
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/responses/200/description:
       sourceHash: fb43034e42ed
       provenance: machine

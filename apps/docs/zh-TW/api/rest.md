@@ -294,7 +294,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `video-speed` | 影片速度 | `factor`（0.25-4）、`keepPitch`（bool） |
 | `reverse-video` | 倒轉影片 | - （預設最多 5 分鐘，`REVERSE_VIDEO_MAX_DURATION_S`） |
 | `video-loudnorm` | 正規化音訊 | - （EBU R128） |
-| `aspect-pad` | 比例填充 | `target`（16:9/9:16/1:1/4:3/3:4）、`color`（hex） |
+| `aspect-pad` | 比例填充 | `target`（16:9/9:16/1:1/4:5/4:3/3:4/custom）、`ratioW`、`ratioH`、`fill`（pad/blur/crop）、`color`（hex）、`blur`（2-50） |
 | `blur-pad` | 模糊填充 | `target`（16:9/9:16/1:1/4:3/3:4）、`blur`（2-50） |
 | `watermark-video` | 影片浮水印 | `text`、`position`、`fontSize`、`opacity`、`color` |
 | `stabilize-video` | 影片穩定 | `smoothing`（5-60，以影格計） |
