@@ -5838,7 +5838,7 @@ export const zhCN: TranslationKeys = {
       IMAGE_UNDECODABLE: "无法读取此图片。文件可能已损坏，或使用了此工具不支持的编码。",
       INVALID_SETTINGS: "这些设置不适用于此文件。请检查数值后重试。",
       CHART_DATA_INVALID:
-        "图表制作器无法从此文件读取图表数据。请使用不超过 100 行的 CSV 或 JSON，每行包含一个标签和一个大于或等于零的数字。",
+        "图表制作器无法从此文件读取图表数据。请使用每行包含一个标签和一个大于或等于零的数字的 CSV 或 JSON，并在数据量过大时减少行数。",
       NO_FACE_DETECTED: "未检测到人脸。请上传一张光线充足、正面且清晰的照片。",
       TARGET_SIZE_UNREACHABLE: "此文件无法缩小到目标大小。请尝试更大的目标。",
       TOO_MANY_PAGES: "此 PDF 页数过多，无法一次处理。请选择更少的页面后重试。",

@@ -6274,7 +6274,7 @@ export const pl: TranslationKeys = {
       INVALID_SETTINGS:
         "Te ustawienia nie pasują do tego pliku. Sprawdź wartości i spróbuj ponownie.",
       CHART_DATA_INVALID:
-        "Kreator wykresów nie mógł odczytać danych z tego pliku. Użyj pliku CSV lub JSON z maksymalnie 100 wierszami, z których każdy ma etykietę i liczbę równą zero lub większą.",
+        "Kreator wykresów nie mógł odczytać danych z tego pliku. Użyj pliku CSV lub JSON, w którym każdy wiersz ma etykietę i liczbę równą zero lub większą, a przy bardzo dużym zbiorze danych użyj mniejszej liczby wierszy.",
       NO_FACE_DETECTED:
         "Nie znaleziono twarzy. Prześlij wyraźne zdjęcie zrobione od przodu przy dobrym oświetleniu.",
       TARGET_SIZE_UNREACHABLE:

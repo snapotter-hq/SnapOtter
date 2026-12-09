@@ -6277,7 +6277,7 @@ export const it: TranslationKeys = {
       INVALID_SETTINGS:
         "Queste impostazioni non funzionano con questo file. Controlla i valori e riprova.",
       CHART_DATA_INVALID:
-        "Il Generatore di Grafici non è riuscito a leggere dati da questo file. Usa un CSV o un JSON con al massimo 100 righe, ognuna con un'etichetta e un numero pari o superiore a zero.",
+        "Il Generatore di Grafici non è riuscito a leggere dati da questo file. Usa un CSV o un JSON in cui ogni riga abbia un'etichetta e un numero pari o superiore a zero, e usa meno righe se il set di dati è molto grande.",
       NO_FACE_DETECTED: "Nessun volto trovato. Carica una foto nitida, frontale e ben illuminata.",
       TARGET_SIZE_UNREACHABLE:
         "Questo file non può essere ridotto abbastanza per la dimensione obiettivo. Prova un obiettivo più grande.",

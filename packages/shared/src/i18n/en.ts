@@ -6164,7 +6164,7 @@ export const en = {
         "This image can't be read. The file may be damaged or use an encoding this tool doesn't support.",
       INVALID_SETTINGS: "These settings don't work with this file. Check the values and try again.",
       CHART_DATA_INVALID:
-        "Chart Maker couldn't read chart data from this file. Use CSV or JSON with up to 100 rows, each with a label and a number of zero or more.",
+        "Chart Maker couldn't read chart data from this file. Use CSV or JSON where each row has a label and a number of zero or more, and fewer rows if the data set is very large.",
       NO_FACE_DETECTED: "No face was found. Upload a clear, front-facing photo with good lighting.",
       TARGET_SIZE_UNREACHABLE:
         "This file can't be made small enough for the target size. Try a larger target.",

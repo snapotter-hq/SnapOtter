@@ -6272,7 +6272,7 @@ export const ptBR: TranslationKeys = {
       INVALID_SETTINGS:
         "Estas configurações não funcionam com este arquivo. Verifique os valores e tente novamente.",
       CHART_DATA_INVALID:
-        "O Criador de Gráficos não conseguiu ler dados deste arquivo. Use CSV ou JSON com até 100 linhas, cada uma com um rótulo e um número igual ou maior que zero.",
+        "O Criador de Gráficos não conseguiu ler dados deste arquivo. Use CSV ou JSON em que cada linha tenha um rótulo e um número igual ou maior que zero, e use menos linhas se o conjunto de dados for muito grande.",
       NO_FACE_DETECTED:
         "Nenhum rosto foi encontrado. Envie uma foto nítida, de frente e com boa iluminação.",
       TARGET_SIZE_UNREACHABLE:
