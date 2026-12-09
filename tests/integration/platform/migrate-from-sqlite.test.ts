@@ -9,10 +9,12 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db } from "../../../apps/api/src/db/index.js";
 import { runMigrations } from "../../../apps/api/src/db/migrate.js";
 import {
+  convertRow,
   type IdentityClaimedByLoginError,
   MIGRATED_TABLES,
   type MigrationResult,
   migrateFromSqlite,
+  twinIdentities,
 } from "../../../apps/api/src/db/migrate-from-sqlite.js";
 import { buildLegacySqlite, seedRealistic1xData } from "../../helpers/legacy-sqlite-fixture.js";
 import { raceRowLocks } from "../../helpers/pg-race.js";
@@ -104,6 +106,79 @@ function buildFixtureSqlite(path: string): void {
   ).run("uf1", "u1", "photo.png", "abc123.png", "image/png", 1024, 1, null, now);
   s.close();
 }
+
+/**
+ * Read-only preview of the duplication detachTwinIdentities settles on import
+ * (#1215). The grouping and the keep-rule must match the copy exactly, or the
+ * dry run would name the wrong row as the one that keeps the identity.
+ */
+describe("twinIdentities", () => {
+  const row = (
+    id: string,
+    username: string,
+    provider: string,
+    externalId: string | null,
+    createdAt: number,
+  ) =>
+    convertRow("users", {
+      id,
+      username,
+      auth_provider: provider,
+      external_id: externalId,
+      created_at: createdAt,
+    });
+
+  it("groups twins by provider and external id, oldest first", () => {
+    expect(
+      twinIdentities([
+        row("u-twin-a", "sso-user-2", "oidc", "ext-twin", 1748000060),
+        row("u-twin-b", "sso-user", "oidc", "ext-twin", 1748000000),
+        row("u-other", "other", "oidc", "ext-other", 1748000000),
+        row("u-local", "admin", "local", null, 1747000000),
+      ]),
+    ).toEqual([
+      {
+        provider: "oidc",
+        externalId: "ext-twin",
+        count: 2,
+        users: [
+          { id: "u-twin-b", username: "sso-user", keepsIdentity: true },
+          { id: "u-twin-a", username: "sso-user-2", keepsIdentity: false },
+        ],
+      },
+    ]);
+  });
+
+  it("breaks a created_at tie on the smallest id, as migration 0008 does", () => {
+    expect(
+      twinIdentities([
+        row("u-z", "younger-by-id", "oidc", "ext-tie", 1748000000),
+        row("u-a", "older-by-id", "oidc", "ext-tie", 1748000000),
+      ])[0].users,
+    ).toEqual([
+      { id: "u-a", username: "older-by-id", keepsIdentity: true },
+      { id: "u-z", username: "younger-by-id", keepsIdentity: false },
+    ]);
+  });
+
+  it("relabels a local row carrying an external id as oidc, like the import does", () => {
+    expect(
+      twinIdentities([
+        row("u-l-1", "one", "local", "sub-789", 1748000000),
+        row("u-l-2", "two", "local", "sub-789", 1748000060),
+      ])[0],
+    ).toMatchObject({ provider: "oidc", externalId: "sub-789", count: 2 });
+  });
+
+  it("returns nothing when every identity is unique", () => {
+    expect(
+      twinIdentities([
+        row("u-1", "one", "oidc", "ext-1", 1748000000),
+        row("u-2", "two", "oidc", "ext-2", 1748000000),
+      ]),
+    ).toEqual([]);
+  });
+});
 
 describe("migrate-from-sqlite", () => {
   const dir = mkdtempSync(join(tmpdir(), "snapotter-migrator-"));

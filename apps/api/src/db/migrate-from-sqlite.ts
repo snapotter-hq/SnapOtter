@@ -272,6 +272,70 @@ export function detachTwinIdentities(
   return detached;
 }
 
+/** One source row inside a `TwinIdentity` group. */
+export interface TwinIdentityUser {
+  id: string;
+  username: string;
+  /** True for the row that keeps the identity: the oldest, ties on the smallest id. */
+  keepsIdentity: boolean;
+}
+
+/** A (auth_provider, external_id) pair that more than one source row carries. */
+export interface TwinIdentity {
+  provider: string;
+  externalId: string;
+  count: number;
+  /** Oldest first, the order detachTwinIdentities applies, so users[0] keeps it. */
+  users: TwinIdentityUser[];
+}
+
+/**
+ * Duplicated identities inside a 1.x source, the read-only counterpart of
+ * detachTwinIdentities. `--dry-run` calls it so an operator sees which rows the
+ * import will detach before anything is written. Grouping and ordering follow
+ * the same keep-rule as the copy itself: one identity per (auth_provider,
+ * external_id), oldest row first, ties on the smallest id.
+ *
+ * Expects rows the way `convertRow` leaves them (created_at as a Date). Only
+ * twins inside the file are visible here; an identity the target already holds
+ * needs a live Postgres and is reported after the import runs.
+ */
+export function twinIdentities(rows: readonly SqliteRow[]): TwinIdentity[] {
+  const groups = new Map<string, SqliteRow[]>();
+  for (const row of rows) {
+    const key = identityKey(row);
+    if (key === null) continue;
+    const group = groups.get(key);
+    if (group) group.push(row);
+    else groups.set(key, [row]);
+  }
+
+  const twins: TwinIdentity[] = [];
+  for (const group of groups.values()) {
+    if (group.length < 2) continue;
+    group.sort(oldestFirst);
+    const keeper = group[0];
+    const rawProvider = keeper.auth_provider == null ? "local" : String(keeper.auth_provider);
+    twins.push({
+      // Same relabel detachTwinIdentities reports: a 1.x 'local' row carrying an
+      // external_id is a leftover OIDC email auto-link (#1613).
+      provider: rawProvider === "local" ? "oidc" : rawProvider,
+      externalId: String(keeper.external_id),
+      count: group.length,
+      users: group.map((row) => ({
+        id: String(row.id),
+        username: String(row.username),
+        keepsIdentity: row === keeper,
+      })),
+    });
+  }
+  return twins.sort((a, b) => {
+    if (a.provider !== b.provider) return a.provider < b.provider ? -1 : 1;
+    if (a.externalId !== b.externalId) return a.externalId < b.externalId ? -1 : 1;
+    return 0;
+  });
+}
+
 /**
  * One operator-facing line per detached row. It has to name the row that kept
  * the identity, because unpicking this afterwards means hand-written SQL against
