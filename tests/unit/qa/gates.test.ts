@@ -4,11 +4,14 @@
  * value runs on the stock container and the other needs a bundle (#5415). These
  * cases pin the shared gate reading so a paired success/gate is blocked, while
  * a real 5xx beside a gate stays a failure.
+ *
+ * They also pin the engine reading both lanes share: a failed async job whose
+ * SSE frame names a missing binary is a host gap, not a product failure (#5827).
  */
 
 import { describe, expect, it } from "vitest";
 import type { SubmitOutcome } from "../../qa/lib/container.js";
-import { differentialGate, gateFor } from "../../qa/lib/gates.js";
+import { differentialGate, engineUnavailableFor, gateFor } from "../../qa/lib/gates.js";
 
 function outcome(partial: Partial<SubmitOutcome>): SubmitOutcome {
   return {
@@ -70,6 +73,54 @@ describe("gateFor", () => {
   it("does not hide a plain 501 or a 500", () => {
     expect(gateFor(outcome({ httpStatus: 501, json: { error: "not implemented" } }))).toBeNull();
     expect(gateFor(outcome({ httpStatus: 500, bodyText: "boom" }))).toBeNull();
+  });
+});
+
+describe("engineUnavailableFor", () => {
+  const CAIRE =
+    "caire binary not found. Install via: go install github.com/esimov/caire/cmd/caire@v1.5.0";
+
+  function failedJob(error: string, asyncOutcome: "failed" | "timeout" | "complete" = "failed") {
+    return outcome({
+      path: "/api/v1/tools/image/content-aware-resize",
+      httpStatus: 202,
+      async: true,
+      asyncOutcome,
+      asyncError: error,
+      jobId: "job-a",
+      json: { jobId: "job-a" },
+    });
+  }
+
+  it("reads a failed single-run job naming a missing binary as blocked", () => {
+    const gate = engineUnavailableFor(failedJob(CAIRE));
+    expect(gate?.verdict).toBe("blocked");
+    expect(gate?.oracle).toBe("engine-unavailable");
+    expect(gate?.detail).toContain("caire binary not found");
+  });
+
+  it("reads the worker's own missing-engine phrasing as blocked", () => {
+    const gate = engineUnavailableFor(
+      failedJob("Media processing is unavailable on this server because ffmpeg is not installed."),
+    );
+    expect(gate?.verdict).toBe("blocked");
+  });
+
+  it("keeps a real job error a failure", () => {
+    expect(engineUnavailableFor(failedJob("worker crashed on corrupt input"))).toBeNull();
+  });
+
+  it("keeps a timeout a failure, since it does not prove the engine is missing", () => {
+    expect(engineUnavailableFor(failedJob("is not installed", "timeout"))).toBeNull();
+  });
+
+  it("leaves a completed job alone", () => {
+    expect(engineUnavailableFor(failedJob("is not installed", "complete"))).toBeNull();
+  });
+
+  it("is not reached through the HTTP gate, which only sees the 202", () => {
+    expect(gateFor(failedJob(CAIRE))).toBeNull();
+    expect(engineUnavailableFor(failedJob(CAIRE))).not.toBeNull();
   });
 });
 
