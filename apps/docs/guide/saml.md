@@ -111,6 +111,10 @@ Some IdPs can import the SP metadata URL directly, which auto-fills the ACS URL 
 6. Set `SAML_IDP_SSO_URL` to the Login URL and `SAML_IDP_CERTIFICATE` to the downloaded certificate contents.
 7. Assign users or groups to the application under **Users and groups**.
 
+::: tip Free OIDC alternative
+SAML with Entra ID requires an enterprise license, but plain OIDC SSO with Entra ID is free. If you only need Entra ID sign-in and don't need SAML itself, use [Azure AD / Entra ID](/guide/oidc#azure-ad-entra-id) in the OIDC guide instead.
+:::
+
 ### Google Workspace {#google-workspace}
 
 1. In the Google Admin console, go to **Apps > Web and mobile apps > Add app > Add custom SAML app**.

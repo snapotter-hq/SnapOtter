@@ -1,6 +1,6 @@
 ---
 description: "أعدّ الدخول الموحّد عبر SAML 2.0 لـ SnapOtter. أدلة تفصيلية خطوة بخطوة لـ Okta وAzure AD / Entra ID وGoogle Workspace ومزودي هوية SAML الآخرين."
-i18n_source_hash: 49babb70ce2d
+i18n_source_hash: 8d63b7255b4a
 i18n_provenance: human
 i18n_output_hash: 4c5666a1d0d9
 i18n_hash_version: 2
@@ -115,6 +115,9 @@ services:
 6. اضبط `SAML_IDP_SSO_URL` على Login URL و`SAML_IDP_CERTIFICATE` على محتويات الشهادة المنزَّلة.
 7. عيّن مستخدمين أو مجموعات للتطبيق ضمن **Users and groups**.
 
+::: tip بديل OIDC المجاني
+يتطلب SAML مع Entra ID ترخيصًا للمؤسسات، لكن الدخول الموحّد (SSO) عبر OIDC مع Entra ID مجاني. إذا كنت تحتاج فقط إلى تسجيل الدخول عبر Entra ID ولا تحتاج إلى SAML نفسه، فاستخدم [Azure AD / Entra ID](/ar/guide/oidc#azure-ad-entra-id) في دليل OIDC بدلاً من ذلك.
+:::
 ### Google Workspace {#google-workspace}
 
 1. في وحدة تحكم مسؤول Google، انتقل إلى **Apps > Web and mobile apps > Add app > Add custom SAML app**.
