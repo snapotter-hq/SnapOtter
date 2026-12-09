@@ -1,4 +1,4 @@
-import { expect, login, openSettings, putSettings, test } from "./helpers";
+import { expect, login, openSettings, putSettings, settingsTab, test } from "./helpers";
 
 // ---------------------------------------------------------------------------
 // Settings Dialog -- General, System Settings, About tabs
@@ -37,7 +37,7 @@ test.describe("GUI Settings - Dialog Navigation", () => {
       "Tools",
       "About",
     ]) {
-      await expect(page.getByRole("button", { name: new RegExp(label, "i") })).toBeVisible();
+      await expect(settingsTab(page, label)).toBeVisible();
     }
   });
 
@@ -594,7 +594,7 @@ test.describe("GUI Settings - AI Features Tab", () => {
 test.describe("GUI Settings - Tools Tab (deep)", () => {
   test("all tools are listed with enable/disable toggles", async ({ loggedInPage: page }) => {
     await openSettings(page);
-    await page.getByRole("button", { name: /tools/i }).click();
+    await settingsTab(page, "Tools").click();
 
     await expect(page.locator("h3").filter({ hasText: "Tools" }).first()).toBeVisible();
     // Wait for tools to finish loading (disabled counter appears when loaded)
@@ -609,7 +609,7 @@ test.describe("GUI Settings - Tools Tab (deep)", () => {
 
   test("toggling a tool changes the disabled counter", async ({ loggedInPage: page }) => {
     await openSettings(page);
-    await page.getByRole("button", { name: /tools/i }).click();
+    await settingsTab(page, "Tools").click();
 
     // Read initial disabled count
     const counterText = page.getByText(/\d+ tools? disabled/);
@@ -632,7 +632,7 @@ test.describe("GUI Settings - Tools Tab (deep)", () => {
 
   test("search filters tools in settings dialog", async ({ loggedInPage: page }) => {
     await openSettings(page);
-    await page.getByRole("button", { name: /tools/i }).click();
+    await settingsTab(page, "Tools").click();
 
     // Wait for the tools to load
     await expect(page.getByText(/\d+ tools? disabled/)).toBeVisible({ timeout: 5_000 });

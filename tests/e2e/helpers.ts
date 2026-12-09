@@ -387,6 +387,18 @@ export async function openSettings(page: Page): Promise<void> {
   await page.getByRole("dialog").waitFor({ state: "visible", timeout: 5000 });
 }
 
+/**
+ * A settings dialog nav button, matched by its exact visible label.
+ *
+ * Scoped to the dialog and exact-named on purpose: the top nav's search button
+ * is labelled "Search tools...", so a page-wide /tools/i matches two buttons
+ * and Playwright strict mode rejects the click. The absence assertions need
+ * the same scope; otherwise the always-visible search button makes them fail.
+ */
+export function settingsTab(page: Page, label: string): Locator {
+  return page.getByRole("dialog").getByRole("button", { name: label, exact: true });
+}
+
 // ---------------------------------------------------------------------------
 // Pipeline step settings: /pipeline/save validates each step against the
 // tool's schema, so a step left at its form defaults is rejected with a 400

@@ -1,6 +1,6 @@
 import { test as base, expect } from "@playwright/test";
 import { authFile } from "../../playwright.config";
-import { login, openSettings, test } from "./helpers";
+import { login, openSettings, settingsTab, test } from "./helpers";
 
 const API = process.env.API_URL || "http://localhost:13490";
 
@@ -151,7 +151,7 @@ test.describe("Settings Dialog - Dialog state management", () => {
     await expect(contentPane.first()).toBeVisible();
 
     // Navigate to a section with lots of content (Tools)
-    await page.getByRole("button", { name: /tools/i }).click();
+    await settingsTab(page, "Tools").click();
     await expect(page.locator("h3").filter({ hasText: "Tools" }).first()).toBeVisible();
   });
 
@@ -161,7 +161,7 @@ test.describe("Settings Dialog - Dialog state management", () => {
     // Quickly click through several tabs
     const tabs = ["Security", "About", "General", "Tools", "API Keys", "About"];
     for (const tab of tabs) {
-      await page.getByRole("button", { name: new RegExp(tab, "i") }).click();
+      await settingsTab(page, tab).click();
     }
 
     // Final tab should render correctly
@@ -1132,7 +1132,7 @@ test.describe("Settings AI Features Tab - Extended", () => {
 test.describe("Settings Tools Tab - Extended", () => {
   test("tools section has a search input", async ({ loggedInPage: page }) => {
     await openSettings(page);
-    await page.getByRole("button", { name: /tools/i }).click();
+    await settingsTab(page, "Tools").click();
     await expect(page.getByText(/\d+ tools? disabled/)).toBeVisible({ timeout: 5_000 });
 
     const dialogContent = page.locator(".flex-1.overflow-y-auto");
@@ -1142,7 +1142,7 @@ test.describe("Settings Tools Tab - Extended", () => {
 
   test("search for a specific tool shows only matching results", async ({ loggedInPage: page }) => {
     await openSettings(page);
-    await page.getByRole("button", { name: /tools/i }).click();
+    await settingsTab(page, "Tools").click();
     await expect(page.getByText(/\d+ tools? disabled/)).toBeVisible({ timeout: 5_000 });
 
     const dialogContent = page.locator(".flex-1.overflow-y-auto");
@@ -1160,7 +1160,7 @@ test.describe("Settings Tools Tab - Extended", () => {
 
   test("saving tool settings shows restart banner", async ({ loggedInPage: page }) => {
     await openSettings(page);
-    await page.getByRole("button", { name: /tools/i }).click();
+    await settingsTab(page, "Tools").click();
     await expect(page.getByText(/\d+ tools? disabled/)).toBeVisible({ timeout: 5_000 });
 
     await page.getByRole("button", { name: /save tool settings/i }).click();
@@ -1172,7 +1172,7 @@ test.describe("Settings Tools Tab - Extended", () => {
 
   test("tool descriptions are visible in the tool list", async ({ loggedInPage: page }) => {
     await openSettings(page);
-    await page.getByRole("button", { name: /tools/i }).click();
+    await settingsTab(page, "Tools").click();
     await expect(page.getByText(/\d+ tools? disabled/)).toBeVisible({ timeout: 5_000 });
 
     // Each tool row has a description in text-xs text-muted-foreground
@@ -1542,7 +1542,7 @@ base.describe("RBAC GUI - User tab content access", () => {
 
     // The Tools tab writes the admin-only /v1/settings endpoint, so it is gated
     // behind settings:write and hidden from the user role.
-    await expect(page.getByRole("button", { name: /tools/i })).not.toBeVisible();
+    await expect(settingsTab(page, "Tools")).not.toBeVisible();
   });
 
   base("user can generate API key from GUI", async ({ page }) => {
