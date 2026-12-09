@@ -1,8 +1,10 @@
+import { TOOL_SETTING_LIMITS } from "@snapotter/shared";
 import type { FastifyInstance } from "fastify";
 import sharp, { type OverlayOptions } from "sharp";
 import { z } from "zod";
 import { hexColor, transparentOrHexColor } from "../../lib/hex-color.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
+import { assertOutputRasterFits } from "../../lib/output-budget.js";
 import { createToolRoute } from "../tool-factory.js";
 
 const settingsSchema = z.object({
@@ -15,8 +17,14 @@ const settingsSchema = z.object({
   borderColor: hexColor.default("#ffffff"),
   // "transparent" leaves the corners clear; a hex fills them.
   background: transparentOrHexColor.default("transparent"),
-  // Final output dimension in px (square). Omitted = native size.
-  outputSize: z.number().int().min(16).max(4096).optional(),
+  // Final output dimension in px (square). Omitted = native size. Bounded by
+  // the shared image ceiling; MAX_RESIZE_OUTPUT_PIXELS still bounds the area.
+  outputSize: z
+    .number()
+    .int()
+    .min(16)
+    .max(TOOL_SETTING_LIMITS["circle-crop"].outputSize)
+    .optional(),
 });
 
 function hexToRgb(hex: string): { r: number; g: number; b: number } {
@@ -27,14 +35,29 @@ function hexToRgb(hex: string): { r: number; g: number; b: number } {
   };
 }
 
+function assertCircleCropOutput(outputSize: number): void {
+  assertOutputRasterFits(`An outputSize of ${outputSize}px`, outputSize, outputSize);
+}
+
 export function registerCircleCrop(app: FastifyInstance) {
   createToolRoute(app, {
     toolId: "circle-crop",
     settingsSchema,
+    // The square output's pixel count is only knowable from outputSize, so the
+    // cap cannot live in the schema. Check it before enqueueing, and again in
+    // the process fn for batch and pipeline runs that skip this hook.
+    preValidate: ({ settings }) => {
+      if (settings.outputSize) {
+        assertCircleCropOutput(settings.outputSize);
+      }
+    },
     process: withImageEncodeContext<z.infer<typeof settingsSchema>>(
       "Circle crop failed",
       () => "circle-crop",
       async (inputBuffer, settings, filename) => {
+        if (settings.outputSize) {
+          assertCircleCropOutput(settings.outputSize);
+        }
         const meta = await sharp(inputBuffer).metadata();
         const W = meta.width ?? 1;
         const H = meta.height ?? 1;

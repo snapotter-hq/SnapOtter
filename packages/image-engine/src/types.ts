@@ -152,7 +152,7 @@ export interface SharpenAdvancedOptions {
   y2?: number; // 0-50, max brightening (halo clamp)
   y3?: number; // 0-50, max darkening (halo clamp)
   // Unsharp mask params
-  amount?: number; // 0-500, intensity percentage
+  amount?: number; // 0-100000000, intensity percentage (Sharp's m1/m2 cap at 1,000,000)
   radius?: number; // 0.1-5.0, blur radius
   threshold?: number; // 0-255, minimum edge brightness
   // High-pass params

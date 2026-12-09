@@ -7,8 +7,10 @@ import { formatZodErrors, stripInternalPaths } from "../../lib/errors.js";
 import { asDecoderOutOfMemory, isDecoderUnavailable } from "../../lib/format-decoders.js";
 import { normalizeOperationalWriteError, putObject } from "../../lib/object-storage.js";
 
-const settingsSchema = z.object({
-  text: z.string().min(1).max(256),
+export const settingsSchema = z.object({
+  // No length cap: each symbology has its own capacity, and bwip-js already
+  // rejects text its format cannot hold with a 400 naming the reason (#4406).
+  text: z.string().min(1),
   type: z.enum(["code128", "ean13", "upca", "code39", "itf14", "datamatrix"]).default("code128"),
   scale: z.number().int().min(1).max(8).default(3),
   includeText: z.boolean().default(true),

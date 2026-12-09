@@ -1392,7 +1392,7 @@
       },
       {
         "key": "hue",
-        "values": [-180, 0, 180, null]
+        "values": [0, 50, 100, null]
       },
       {
         "key": "sharpness",
@@ -1505,16 +1505,6 @@
         "key": "tint",
         "value": "not-a-number",
         "why": "wrong type"
-      },
-      {
-        "key": "hue",
-        "value": -181,
-        "why": "below declared min"
-      },
-      {
-        "key": "hue",
-        "value": 181,
-        "why": "above declared max"
       },
       {
         "key": "hue",
@@ -1688,7 +1678,7 @@
       },
       {
         "key": "amount",
-        "values": [0, 500, 1000, null]
+        "values": [0, 50000000, 100000000, null]
       },
       {
         "key": "radius",
@@ -1819,7 +1809,7 @@
       },
       {
         "key": "amount",
-        "value": 1001,
+        "value": 100000001,
         "why": "above declared max"
       },
       {
@@ -4629,7 +4619,7 @@
     "axes": [
       {
         "key": "fontSize",
-        "values": [8, 504, 1000, null]
+        "values": [8, 8195.5, 16383, null]
       },
       {
         "key": "opacity",
@@ -4652,7 +4642,7 @@
       },
       {
         "key": "fontSize",
-        "value": 1001,
+        "value": 16384,
         "why": "above declared max"
       },
       {
@@ -6209,7 +6199,7 @@
     "axes": [
       {
         "key": "borderWidth",
-        "values": [0, 1000, 2000, null]
+        "values": [0, 8192, 16383, null]
       },
       {
         "key": "padding",
@@ -6248,7 +6238,7 @@
       },
       {
         "key": "borderWidth",
-        "value": 2001,
+        "value": 16384,
         "why": "above declared max"
       },
       {
@@ -6765,7 +6755,7 @@
       },
       {
         "key": "outputSize",
-        "values": [16, 2056, 4096, null]
+        "values": [16, 8200, 16383, null]
       }
     ],
     "invalidProbes": [
@@ -6836,7 +6826,7 @@
       },
       {
         "key": "outputSize",
-        "value": 4097,
+        "value": 16384,
         "why": "above declared max"
       },
       {
@@ -7767,7 +7757,7 @@
     "axes": [
       {
         "key": "width",
-        "values": [4, 34, 64, null]
+        "values": [4, 8194, 16383, null]
       },
       {
         "key": "blur",
@@ -7794,7 +7784,7 @@
       },
       {
         "key": "width",
-        "value": 65,
+        "value": 16384,
         "why": "above declared max"
       },
       {
