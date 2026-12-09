@@ -128,13 +128,15 @@ export function ChangePasswordPage() {
     if (showGenerated) copyButtonRef.current?.focus();
   }, [showGenerated]);
 
+  // A repeat click with the same outcome leaves copyStatus unchanged, so the
+  // per-click nonce is folded into the key that restarts the two-second window
+  // (#5492).
+  const copyStatusKey = copyStatus ? `${copyStatus}:${copyNonce}` : null;
   useEffect(() => {
-    if (!copyStatus) return;
+    if (!copyStatusKey) return;
     const timer = setTimeout(() => setCopyStatus(null), 2000);
     return () => clearTimeout(timer);
-    // A repeat click with the same outcome leaves copyStatus unchanged, so the
-    // per-click nonce is what restarts the window (#5492).
-  }, [copyStatus, copyNonce]);
+  }, [copyStatusKey]);
 
   const handleCopy = async () => {
     setCopyStatus((await copyToClipboard(newPassword)) ? "copied" : "failed");

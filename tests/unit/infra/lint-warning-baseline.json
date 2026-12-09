@@ -6,7 +6,6 @@
     "lint/suspicious/noExplicitAny": 127,
     "lint/suspicious/noUndeclaredEnvVars": 78,
     "lint/correctness/useHookAtTopLevel": 7,
-    "lint/correctness/useExhaustiveDependencies": 6,
     "lint/correctness/noUnusedImports": 5,
     "lint/suspicious/noTemplateCurlyInString": 3,
     "lint/suspicious/noAssignInExpressions": 2,

@@ -675,7 +675,7 @@ function ToolPageContent({
         setCropAspect(undefined);
       }
     }
-  }, [currentEntry?.id, perFileCropState]);
+  }, [currentEntry, perFileCropState]);
 
   const cropState = useMemo(
     () => ({
