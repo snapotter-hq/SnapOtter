@@ -128,28 +128,26 @@ test.describe("Organize PDF page grid", () => {
 
     // Keyboard is steadier than a pointer drag in CI. Space picks the tile up,
     // two ArrowLeft presses move it ahead of pages 1 and 2, Space drops it.
-    // The keyboard sensor attaches its move listener a tick after the drag
-    // starts, so each step waits on an explicit signal instead of pressing all
-    // four keys back to back: the drag overlay proves the pickup landed, and
-    // its position proves each ArrowLeft was consumed.
+    // dnd-kit updates its "over" target a frame or two after the coordinate
+    // moves, so waiting on the overlay's position alone can drop before the
+    // target catches up (page 3 landed at position 2 instead of 1). The live
+    // region announces the actual over target; waiting on it proves where the
+    // drop will land before the key is pressed.
+    const liveRegion = page.locator('[id^="DndLiveRegion"]');
     const overlay = page.getByTestId("organize-drag-overlay");
-    const overlayLeft = async () => {
-      const box = await overlay.boundingBox();
-      return box ? Math.round(box.x) : Number.NaN;
-    };
 
     await page.getByTestId("organize-page-3").focus();
     await page.keyboard.press("Space");
     await expect(overlay).toBeVisible();
+    await expect(liveRegion).toContainText("Picked up draggable item 3.");
 
-    const pickupX = await overlayLeft();
     await page.keyboard.press("ArrowLeft");
-    await expect.poll(overlayLeft).toBeLessThan(pickupX);
-    const firstMoveX = await overlayLeft();
+    await expect(liveRegion).toContainText("Draggable item 3 was moved over droppable area 2.");
     await page.keyboard.press("ArrowLeft");
-    await expect.poll(overlayLeft).toBeLessThan(firstMoveX);
+    await expect(liveRegion).toContainText("Draggable item 3 was moved over droppable area 1.");
 
     await page.keyboard.press("Space");
+    await expect(liveRegion).toContainText("Draggable item 3 was dropped over droppable area 1");
     await expect(overlay).toBeHidden();
 
     const orderInput = page.locator("#op-order");
