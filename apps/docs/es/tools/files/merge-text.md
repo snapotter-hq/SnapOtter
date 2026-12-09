@@ -1,14 +1,14 @@
 ---
-description: "Combina varios archivos de texto o Markdown en uno, en el orden que elijas."
-i18n_source_hash: 9b3ddd1eba68
+description: "Combina varios archivos de texto, Markdown o correo en uno, en el orden que elijas."
+i18n_source_hash: 8d6dfe233283
 i18n_provenance: machine
-i18n_output_hash: f37900ede756
+i18n_output_hash: 981b55968ae9
 i18n_hash_version: 2
 ---
 
 # Unir archivos de texto {#merge-text}
 
-Combina varios archivos de texto o Markdown en un único archivo. Los archivos se unen en el orden en que se suben, así que reordénalos en la lista de archivos antes de ejecutar si el orden importa.
+Combina varios archivos de texto, Markdown o correo en un solo archivo. Los archivos se unen en el orden en que se suben, así que reordénalos en la lista antes de ejecutar si el orden importa.
 
 ## API Endpoint {#api-endpoint}
 
@@ -45,10 +45,11 @@ curl -X POST http://localhost:1349/api/v1/tools/files/merge-text \
 
 ## Notes {#notes}
 
-- Acepta archivos `.txt`, `.md`, `.markdown`, `.csv` y `.log`, entre 2 y 50 por solicitud.
-- Todos los archivos deben ser texto UTF-8. Un archivo binario o que no sea UTF-8 se rechaza y su nombre aparece en el error.
-- Cuando todas las entradas tienen la misma extensión, la salida la conserva (`merged.md`, `merged.log`). Las entradas mixtas producen `merged.txt`.
+- Acepta archivos `.txt`, `.md`, `.markdown`, `.csv`, `.log` y `.eml`, entre 2 y 50 por solicitud.
+- Cada archivo de texto debe ser texto UTF-8. Un archivo binario o que no sea UTF-8 se rechaza y su nombre aparece en el error.
+- Cada archivo `.eml` se aplana antes de unirlo: un bloque corto de `From`, `To`, `Date` y `Subject` solo con las cabeceras que trae el mensaje, una línea `Attachments` con los nombres de los adjuntos cuando los haya y, después, el cuerpo del mensaje. El contenido de los adjuntos no se incluye.
+- La parte `text/plain` del correo tiene prioridad; un mensaje solo con HTML se convierte en texto legible. Un `.eml` que no se puede analizar se rechaza y su nombre aparece en el error.
+- Cuando todas las entradas tienen la misma extensión, la salida la conserva (`merged.md`, `merged.log`). Las entradas mixtas, y cualquier carga que incluya un `.eml`, producen `merged.txt`.
 - Con `filename-heading`, la salida Markdown usa encabezados `# name.md`; la salida de texto plano usa líneas marcadoras `==> name.txt <==`.
 - Se recortan las líneas en blanco al final de cada archivo para que el separador quede limpio entre documentos. Se elimina una marca de orden de bytes inicial.
 - Los archivos CSV se unen como texto plano. Usa [Combinar CSV](./merge-csvs) para combinar tablas con una única fila de encabezado.
-- Los archivos de correo `.eml` todavía no se admiten.

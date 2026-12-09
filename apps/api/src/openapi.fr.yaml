@@ -17384,7 +17384,7 @@ paths:
       tags:
         - Files
       summary: Fusionner des fichiers texte
-      description: Combine plusieurs fichiers texte ou Markdown en un seul, dans l'ordre d'envoi. Chaque fichier doit être du texte UTF-8. La sortie garde l'extension commune quand toutes les entrées ont la même, sinon c'est du texte brut. Les entrées CSV reviennent toujours en .txt, car chaque fichier apporte sa propre ligne d'en-tête.
+      description: Combinez plusieurs fichiers texte, Markdown ou e-mail en un seul, dans l'ordre d'envoi. Les fichiers texte doivent être en UTF-8 ; chaque message .eml est aplati en un court bloc d'en-têtes From, To, Date et Subject, une ligne Attachments avec les noms des pièces jointes, puis le corps du message (sa partie text/plain, ou le HTML converti en texte). La sortie conserve l'extension commune quand toutes les entrées ont la même, sinon elle est en texte brut. Les entrées CSV et tout envoi contenant un .eml reviennent en .txt, car chaque fichier CSV apporte sa propre ligne d'en-tête et un e-mail est aplati en texte.
       security:
         - bearerAuth: []
       requestBody:
@@ -17401,7 +17401,7 @@ paths:
                   items:
                     type: string
                     format: binary
-                  description: Deux fichiers .txt, .md, .markdown, .csv ou .log ou plus à fusionner (2 à 50 fichiers)
+                  description: Deux fichiers .txt, .md, .markdown, .csv, .log ou .eml ou plus à fusionner (2-50 fichiers)
                 settings:
                   type: string
                   description: |
@@ -32190,9 +32190,9 @@ x-i18n:
       provenance: machine
       outputHash: 8cc3b1d25542
     paths./api/v1/tools/files/merge-text.post.description:
-      sourceHash: eb21d6096cf1
+      sourceHash: 8c8b25d3fe82
       provenance: machine
-      outputHash: f9cc9c40be4d
+      outputHash: 77ba8e59fbf5
     paths./api/v1/tools/files/yaml-json.post.summary:
       sourceHash: cd3e06c3d51d
       provenance: machine
@@ -39618,9 +39618,9 @@ x-i18n:
       provenance: machine
       outputHash: 0db609b24b93
     ptr:/paths/~1api~1v1~1tools~1files~1merge-text/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: edb6ac1bcc24
+      sourceHash: aefa71238708
       provenance: machine
-      outputHash: e83c8183bf35
+      outputHash: b134e9e4423f
     ptr:/paths/~1api~1v1~1tools~1files~1merge-text/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 26b420f88b74
       provenance: machine

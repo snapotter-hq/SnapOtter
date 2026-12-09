@@ -17350,7 +17350,7 @@ paths:
       tags:
         - Files
       summary: 合并文本文件
-      description: 按上传顺序将多个文本或 Markdown 文件合并为一个。每个文件必须是 UTF-8 文本。所有输入扩展名相同时，输出保留该扩展名，否则为纯文本。CSV 输入始终以 .txt 返回，因为每个文件都带有自己的表头行。
+      description: 按上传顺序将多个文本、Markdown 或邮件文件合并为一个。文本文件必须是 UTF-8；每个 .eml 邮件会被展平为一个简短的 From、To、Date 和 Subject 头部块、一行列出附件文件名的 Attachments 行，以及邮件正文（其 text/plain 部分，或转换为文本的 HTML）。当所有输入的扩展名相同时，输出保留该公共扩展名，否则为纯文本。CSV 输入以及包含 .eml 的任何上传都会以 .txt 返回，因为每个 CSV 文件都带有自己的头部行，而邮件会被展平为文本。
       security:
         - bearerAuth: []
       requestBody:
@@ -17367,7 +17367,7 @@ paths:
                   items:
                     type: string
                     format: binary
-                  description: 要合并的两个或更多 .txt、.md、.markdown、.csv 或 .log 文件（2-50 个文件）
+                  description: 要合并的两个或更多 .txt、.md、.markdown、.csv、.log 或 .eml 文件（2-50 个文件）
                 settings:
                   type: string
                   description: |
@@ -32141,9 +32141,9 @@ x-i18n:
       provenance: machine
       outputHash: f51cec6a60af
     paths./api/v1/tools/files/merge-text.post.description:
-      sourceHash: eb21d6096cf1
+      sourceHash: 8c8b25d3fe82
       provenance: machine
-      outputHash: fcd27ff053f0
+      outputHash: fcb2beee3da0
     paths./api/v1/tools/files/yaml-json.post.summary:
       sourceHash: cd3e06c3d51d
       provenance: machine
@@ -39569,9 +39569,9 @@ x-i18n:
       provenance: machine
       outputHash: 7febe43544a1
     ptr:/paths/~1api~1v1~1tools~1files~1merge-text/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: edb6ac1bcc24
+      sourceHash: aefa71238708
       provenance: machine
-      outputHash: 5e986d02e14d
+      outputHash: e6b9d0b75e62
     ptr:/paths/~1api~1v1~1tools~1files~1merge-text/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 26b420f88b74
       provenance: machine

@@ -17407,7 +17407,7 @@ paths:
       tags:
         - Files
       summary: Ghép tệp văn bản
-      description: Gộp nhiều tệp văn bản hoặc Markdown thành một theo thứ tự tải lên. Mỗi tệp phải là văn bản UTF-8. Đầu ra giữ phần mở rộng chung khi mọi đầu vào có cùng phần mở rộng, nếu không sẽ là văn bản thuần. Đầu vào CSV luôn được trả về dưới dạng .txt, vì mỗi tệp có dòng tiêu đề riêng.
+      description: Ghép nhiều tệp văn bản, Markdown hoặc email thành một, theo thứ tự tải lên. Tệp văn bản phải là UTF-8; mỗi thư .eml được làm phẳng thành một khối tiêu đề ngắn From, To, Date và Subject, dòng Attachments liệt kê tên tệp đính kèm và nội dung thư (phần text/plain, hoặc HTML được chuyển thành văn bản). Đầu ra giữ nguyên phần mở rộng chung khi mọi đầu vào có cùng phần mở rộng đó, nếu không thì là văn bản thuần. Đầu vào CSV và mọi lần tải lên có chứa .eml đều trả về dưới dạng .txt, vì mỗi tệp CSV mang hàng tiêu đề riêng và email được làm phẳng thành văn bản.
       security:
         - bearerAuth: []
       requestBody:
@@ -17424,7 +17424,7 @@ paths:
                   items:
                     type: string
                     format: binary
-                  description: Hai tệp .txt, .md, .markdown, .csv hoặc .log trở lên để ghép (2-50 tệp)
+                  description: Hai hoặc nhiều tệp .txt, .md, .markdown, .csv, .log hoặc .eml để ghép (2-50 tệp)
                 settings:
                   type: string
                   description: |
@@ -32214,9 +32214,9 @@ x-i18n:
       provenance: machine
       outputHash: bc473764474e
     paths./api/v1/tools/files/merge-text.post.description:
-      sourceHash: eb21d6096cf1
+      sourceHash: 8c8b25d3fe82
       provenance: machine
-      outputHash: cfaf9f1b3dc2
+      outputHash: 6cb2ef44aac8
     paths./api/v1/tools/files/yaml-json.post.summary:
       sourceHash: cd3e06c3d51d
       provenance: machine
@@ -39642,9 +39642,9 @@ x-i18n:
       provenance: machine
       outputHash: 1f29415afcea
     ptr:/paths/~1api~1v1~1tools~1files~1merge-text/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: edb6ac1bcc24
+      sourceHash: aefa71238708
       provenance: machine
-      outputHash: 2a9b789f06da
+      outputHash: bc9ee054525b
     ptr:/paths/~1api~1v1~1tools~1files~1merge-text/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 26b420f88b74
       provenance: machine
