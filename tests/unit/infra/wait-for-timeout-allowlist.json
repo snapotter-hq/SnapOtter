@@ -57,7 +57,7 @@
   "tests/e2e/gui-resilience.spec.ts": 26,
   "tests/e2e/gui-settings-apikeys.spec.ts": 1,
   "tests/e2e/gui-settings-expanded.spec.ts": 12,
-  "tests/e2e/gui-settings-general.spec.ts": 9,
+  "tests/e2e/gui-settings-general.spec.ts": 7,
   "tests/e2e/gui-settings-people.spec.ts": 21,
   "tests/e2e/gui-settings-rbac.spec.ts": 1,
   "tests/e2e/gui-settings-tools.spec.ts": 2,
