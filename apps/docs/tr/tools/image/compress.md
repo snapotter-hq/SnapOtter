@@ -9,6 +9,8 @@ i18n_output_hash: abf4d9eb2451
 
 Bir kalite düzeyi veya kilobayt cinsinden hedef bir dosya boyutu belirterek görüntü dosyası boyutunu azaltın. Araç, boyut hedeflerine doğru bir şekilde ulaşmak için yinelemeli ikili arama kullanır.
 
+Hedef boyutlar, yükleme formlarının yaptığı gibi 1 KB'ı 1000 bayt olarak sayar; bu yüzden 20 KB'lık bir hedef hiçbir zaman 20.000 bayttan fazlasını döndürmez. Araç önce kaliteyi düşürür. Bu yetmezse görüntüyü adım adım küçültür ve yanıt bu durumda nihai genişlik ve yükseklikle birlikte `resizedTo` içerir. En küçük adım bile hedefe ulaşamazsa istek bunu belirten bir mesajla başarısız olur.
+
 ## API Uç Noktası {#api-endpoint}
 
 `POST /api/v1/tools/image/compress`

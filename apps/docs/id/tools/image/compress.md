@@ -9,6 +9,8 @@ i18n_output_hash: 327a0ac6cf15
 
 Kurangi ukuran file gambar dengan menentukan level kualitas atau ukuran file target dalam kilobyte. Alat ini menggunakan pencarian biner iteratif untuk mencapai target ukuran secara akurat.
 
+Ukuran target menghitung 1 KB sebagai 1000 byte, seperti yang dilakukan formulir unggah, sehingga target 20 KB tidak pernah mengembalikan lebih dari 20.000 byte. Alat ini menurunkan kualitas terlebih dahulu. Jika itu belum cukup, gambar diperkecil secara bertahap, dan responsnya menyertakan `resizedTo` dengan lebar dan tinggi akhir. Jika langkah terkecil pun tidak dapat mencapai target, permintaan gagal dengan pesan yang menjelaskannya.
+
 ## API Endpoint {#api-endpoint}
 
 `POST /api/v1/tools/image/compress`

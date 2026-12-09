@@ -9,6 +9,8 @@ i18n_output_hash: af62b2e13a07
 
 Giảm kích thước tệp ảnh bằng cách chỉ định mức chất lượng hoặc kích thước tệp mục tiêu tính bằng kilobyte. Công cụ dùng tìm kiếm nhị phân lặp để đạt mục tiêu kích thước một cách chính xác.
 
+Kích thước mục tiêu tính 1 KB bằng 1000 byte, giống như các biểu mẫu tải lên, nên mục tiêu 20 KB không bao giờ trả về quá 20.000 byte. Công cụ giảm chất lượng trước. Nếu vẫn chưa đủ, công cụ thu nhỏ ảnh từng bước, và khi đó phản hồi có `resizedTo` kèm chiều rộng và chiều cao cuối cùng. Nếu ngay cả bước nhỏ nhất cũng không đạt mục tiêu, yêu cầu sẽ thất bại kèm thông báo cho biết điều đó.
+
 ## API Endpoint {#api-endpoint}
 
 `POST /api/v1/tools/image/compress`

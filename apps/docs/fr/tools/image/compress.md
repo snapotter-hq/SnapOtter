@@ -9,6 +9,8 @@ i18n_output_hash: 2b5f8ab95198
 
 Réduisez la taille du fichier image en spécifiant un niveau de qualité ou une taille de fichier cible en kilo-octets. L'outil utilise une recherche binaire itérative pour atteindre précisément les cibles de taille.
 
+Les tailles cibles comptent 1 Ko comme 1000 octets, à la manière des formulaires d'envoi, si bien une cible de 20 Ko ne renvoie jamais plus de 20 000 octets. L'outil baisse d'abord la qualité. Si cela ne suffit pas, il réduit l'image progressivement, et la réponse contient alors `resizedTo` avec la largeur et la hauteur finales. Si même le plus petit palier n'atteint pas la cible, la requête échoue avec un message qui l'indique.
+
 ## API Endpoint {#api-endpoint}
 
 `POST /api/v1/tools/image/compress`
