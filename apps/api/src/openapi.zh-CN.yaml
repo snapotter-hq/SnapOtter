@@ -6710,6 +6710,178 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
   /api/v1/pipeline/{id}:
+    get:
+      operationId: getPipeline
+      tags:
+        - Pipelines
+      summary: 获取流水线
+      description: 按 ID 获取已保存的流水线。所有者或管理员可以读取，无所有者的旧流水线任何流水线用户都可读取。
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 流水线 UUID
+          schema:
+            type: string
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: 已保存的流水线
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  name:
+                    type: string
+                  description:
+                    type: string
+                    description: 流水线的说明文字
+                  steps:
+                    type: array
+                    items:
+                      type: object
+                  createdAt:
+                    type: string
+                    format: date-time
+              example:
+                id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                name: example
+                description: example
+                steps:
+                  - {}
+                createdAt: '2026-11-04T09:00:00.000Z'
+        '400':
+          description: 输入无效
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 需要身份验证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 无权查看此流水线
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: 未找到流水线
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    put:
+      operationId: updatePipeline
+      tags:
+        - Pipelines
+      summary: 更新流水线
+      description: 按 ID 替换已保存流水线的名称、说明和步骤。请求体使用与保存时相同的架构和步骤校验，只有所有者或管理员可以更新。
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 流水线 UUID
+          schema:
+            type: string
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - steps
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+                  description: 流水线的可选说明文字
+                steps:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      toolId:
+                        type: string
+                      settings:
+                        type: object
+            example:
+              name: example
+              description: example
+              steps:
+                - toolId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  settings: {}
+      responses:
+        '200':
+          description: 流水线已更新
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  name:
+                    type: string
+                  description:
+                    type: string
+                    description: 流水线的说明文字
+                  steps:
+                    type: array
+                    items:
+                      type: object
+                  createdAt:
+                    type: string
+                    format: date-time
+              example:
+                id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                name: example
+                description: example
+                steps:
+                  - {}
+                createdAt: '2026-11-04T09:00:00.000Z'
+        '400':
+          description: 输入无效
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 需要身份验证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 无权更新此流水线
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: 未找到流水线
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
     delete:
       operationId: deletePipeline
       tags:
@@ -6770,11 +6942,11 @@ paths:
       tags:
         - Pipelines
       summary: 列出兼容流水线的工具
-      description: 返回可用作流水线步骤的所有工具 ID。
+      description: 返回可用作流水线步骤的每个工具 ID，以及带有目录元数据的工具的名称、模态和可接受的输入扩展名。
       security: []
       responses:
         '200':
-          description: 工具 ID
+          description: 工具 ID 和元数据
           content:
             application/json:
               schema:
@@ -6784,9 +6956,38 @@ paths:
                     type: array
                     items:
                       type: string
+                  tools:
+                    type: array
+                    description: 具有该信息的 toolIds 子集的目录元数据；转换器仅列在 toolIds 中。
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string
+                        modality:
+                          type: string
+                          enum:
+                            - image
+                            - video
+                            - audio
+                            - document
+                            - file
+                        acceptedInputs:
+                          type: array
+                          items:
+                            type: string
               example:
                 toolIds:
-                  - example
+                  - resize
+                tools:
+                  - id: resize
+                    name: Resize Image
+                    modality: image
+                    acceptedInputs:
+                      - .jpg
+                      - .png
   /api/v1/pipeline/batch:
     post:
       operationId: batchPipeline
@@ -29913,6 +30114,22 @@ x-i18n:
       sourceHash: d11170073568
       provenance: machine
       outputHash: f583edde483a
+    paths./api/v1/pipeline/{id}.get.summary:
+      sourceHash: 40e77a770dc7
+      provenance: machine
+      outputHash: c9812270aac1
+    paths./api/v1/pipeline/{id}.get.description:
+      sourceHash: d0b166ccf070
+      provenance: machine
+      outputHash: d74a5777e8b6
+    paths./api/v1/pipeline/{id}.put.summary:
+      sourceHash: 6320047c2044
+      provenance: machine
+      outputHash: 7c83587b9798
+    paths./api/v1/pipeline/{id}.put.description:
+      sourceHash: 21fad99c31d0
+      provenance: machine
+      outputHash: 45e815f8aea5
     paths./api/v1/pipeline/{id}.delete.summary:
       sourceHash: 0a798831c1be
       provenance: machine
@@ -29926,9 +30143,9 @@ x-i18n:
       provenance: machine
       outputHash: 4de289088c56
     paths./api/v1/pipeline/tools.get.description:
-      sourceHash: 6f341cc670d3
+      sourceHash: 1738b8f0027b
       provenance: machine
-      outputHash: e8525bcd9606
+      outputHash: 1d98d8bc6385
     paths./api/v1/pipeline/batch.post.summary:
       sourceHash: 14abb819b562
       provenance: machine
@@ -35145,6 +35362,66 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 7febe43544a1
+    ptr:/paths/~1api~1v1~1pipeline~1{id}/get/parameters/0/description:
+      sourceHash: 53c3ed928d34
+      provenance: machine
+      outputHash: 166a11b7d644
+    ptr:/paths/~1api~1v1~1pipeline~1{id}/get/responses/200/description:
+      sourceHash: a6e5c1a007b8
+      provenance: machine
+      outputHash: 67b9e4ce2aa9
+    ptr:/paths/~1api~1v1~1pipeline~1{id}/get/responses/200/content/application~1json/schema/properties/description/description:
+      sourceHash: 295f11ce9bf8
+      provenance: machine
+      outputHash: 3c84229df362
+    ptr:/paths/~1api~1v1~1pipeline~1{id}/get/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 619fce373c81
+    ptr:/paths/~1api~1v1~1pipeline~1{id}/get/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 7febe43544a1
+    ptr:/paths/~1api~1v1~1pipeline~1{id}/get/responses/403/description:
+      sourceHash: 6c04679945f9
+      provenance: machine
+      outputHash: 52b55ecc9134
+    ptr:/paths/~1api~1v1~1pipeline~1{id}/get/responses/404/description:
+      sourceHash: a9a420ee5be3
+      provenance: machine
+      outputHash: ed94cf071d43
+    ptr:/paths/~1api~1v1~1pipeline~1{id}/put/parameters/0/description:
+      sourceHash: 53c3ed928d34
+      provenance: machine
+      outputHash: 166a11b7d644
+    ptr:/paths/~1api~1v1~1pipeline~1{id}/put/requestBody/content/application~1json/schema/properties/description/description:
+      sourceHash: 68f7e6435ff5
+      provenance: machine
+      outputHash: d7e05761b40a
+    ptr:/paths/~1api~1v1~1pipeline~1{id}/put/responses/200/description:
+      sourceHash: d3eb589be44d
+      provenance: machine
+      outputHash: 6391e3e6259d
+    ptr:/paths/~1api~1v1~1pipeline~1{id}/put/responses/200/content/application~1json/schema/properties/description/description:
+      sourceHash: 295f11ce9bf8
+      provenance: machine
+      outputHash: 3c84229df362
+    ptr:/paths/~1api~1v1~1pipeline~1{id}/put/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 619fce373c81
+    ptr:/paths/~1api~1v1~1pipeline~1{id}/put/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 7febe43544a1
+    ptr:/paths/~1api~1v1~1pipeline~1{id}/put/responses/403/description:
+      sourceHash: 8f54b04619eb
+      provenance: machine
+      outputHash: 9fad627711af
+    ptr:/paths/~1api~1v1~1pipeline~1{id}/put/responses/404/description:
+      sourceHash: a9a420ee5be3
+      provenance: machine
+      outputHash: ed94cf071d43
     ptr:/paths/~1api~1v1~1pipeline~1{id}/delete/parameters/0/description:
       sourceHash: 53c3ed928d34
       provenance: machine
@@ -35170,9 +35447,13 @@ x-i18n:
       provenance: machine
       outputHash: ed94cf071d43
     ptr:/paths/~1api~1v1~1pipeline~1tools/get/responses/200/description:
-      sourceHash: 7b32149f3008
+      sourceHash: b269e62f5612
       provenance: machine
-      outputHash: ed43e635829a
+      outputHash: d8e74690e47f
+    ptr:/paths/~1api~1v1~1pipeline~1tools/get/responses/200/content/application~1json/schema/properties/tools/description:
+      sourceHash: a69faeb10d03
+      provenance: machine
+      outputHash: 2a05831b8b1a
     ptr:/paths/~1api~1v1~1pipeline~1batch/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 968b07096358
       provenance: machine

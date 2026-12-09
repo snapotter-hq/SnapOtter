@@ -1,8 +1,8 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_source_hash: a8fa195865f3
+i18n_source_hash: aaf2dd713e34
 i18n_provenance: human
-i18n_output_hash: 3cfe3eb5ea0d
+i18n_output_hash: a384f5b95a1d
 i18n_hash_version: 2
 ---
 
@@ -520,8 +520,10 @@ Her adımın çıktısı bir sonraki adımın girdisidir. İşlem hatları varsa
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | Adlandırılmış bir işlem hattı kaydet (`name`, `description`, `steps[]`) |
 | `GET` | `/api/v1/pipeline/list` | Kayıtlı işlem hatlarını listele (yöneticiler tümünü görür; kullanıcılar kendilerininkini görür) |
+| `GET` | `/api/v1/pipeline/:id` | Kaydedilmiş bir işlem hattını oku (sahibi, yönetici veya sahibi olmayan eski bir işlem hattı) |
+| `PUT` | `/api/v1/pipeline/:id` | Bir işlem hattının adını, açıklamasını ve adımlarını güncelle (sahibi veya yöneticisi) |
 | `DELETE` | `/api/v1/pipeline/:id` | Sil (sahibi veya yöneticisi) |
-| `GET` | `/api/v1/pipeline/tools` | İşlem hattı adımları için geçerli araç kimliklerini listele |
+| `GET` | `/api/v1/pipeline/tools` | İşlem hattı adımları için geçerli araç kimliklerini; araçta katalog meta verisi varsa adı, modalitesi ve kabul edilen girişleriyle listele |
 
 ## İlerleme İzleme {#progress-tracking}
 

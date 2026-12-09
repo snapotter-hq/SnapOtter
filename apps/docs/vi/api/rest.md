@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_source_hash: a8fa195865f3
+i18n_source_hash: aaf2dd713e34
 i18n_provenance: human
-i18n_output_hash: 2889a18ac630
+i18n_output_hash: 32422c7117a6
 i18n_hash_version: 2
 ---
 
@@ -520,8 +520,10 @@ curl -X POST http://localhost:1349/api/v1/pipeline/batch \
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | Lưu một pipeline có tên (`name`, `description`, `steps[]`) |
 | `GET` | `/api/v1/pipeline/list` | Liệt kê pipeline đã lưu (admin thấy tất cả; người dùng thấy của riêng mình) |
+| `GET` | `/api/v1/pipeline/:id` | Đọc một pipeline đã lưu (chủ sở hữu, admin hoặc pipeline cũ không có chủ sở hữu) |
+| `PUT` | `/api/v1/pipeline/:id` | Cập nhật tên, mô tả và các bước của một pipeline (chủ sở hữu hoặc admin) |
 | `DELETE` | `/api/v1/pipeline/:id` | Xóa (chủ sở hữu hoặc admin) |
-| `GET` | `/api/v1/pipeline/tools` | Liệt kê các ID công cụ hợp lệ cho các bước pipeline |
+| `GET` | `/api/v1/pipeline/tools` | Liệt kê các ID công cụ hợp lệ cho các bước pipeline, kèm tên, phương thức và đầu vào được chấp nhận khi công cụ có siêu dữ liệu danh mục |
 
 ## Theo dõi tiến trình {#progress-tracking}
 

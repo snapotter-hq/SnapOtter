@@ -1,9 +1,11 @@
 /**
- * Pipeline execution, save, list, and delete routes.
+ * Pipeline execution, save, read, update, and delete routes.
  *
  * POST   /api/v1/pipeline/execute  -- Execute a pipeline (array of tool steps)
  * POST   /api/v1/pipeline/save     -- Save a pipeline definition
  * GET    /api/v1/pipeline/list     -- List saved pipelines
+ * GET    /api/v1/pipeline/:id      -- Read one saved pipeline
+ * PUT    /api/v1/pipeline/:id      -- Update one saved pipeline
  * DELETE /api/v1/pipeline/:id      -- Delete a saved pipeline
  * POST   /api/v1/pipeline/batch    -- Batch pipeline execution (ZIP output)
  */
@@ -276,6 +278,72 @@ function firstStepOutputFormat(raw: string | null, filename: string) {
  * via dbSettings).
  */
 const PASSWORD_TOOLS = new Set(["protect-pdf", "unlock-pdf"]);
+
+interface PipelineStepValidationError {
+  status: 400 | 403;
+  body: Record<string, unknown>;
+}
+
+/**
+ * Validate saved steps against the registry, the caller's per-tool access and
+ * the chain modality rule. Shared by save and update so an edited definition
+ * can't hold anything the runner would reject later.
+ */
+async function validateSavedPipelineSteps(
+  user: AuthUser,
+  steps: Array<{ toolId: string; settings: Record<string, unknown> }>,
+): Promise<PipelineStepValidationError | null> {
+  const resolvedSteps = resolvePipelineSteps(steps);
+  for (let i = 0; i < steps.length; i++) {
+    const step = steps[i];
+    const resolvedToolId = resolvedSteps[i].resolvedToolId;
+    const toolConfig = getToolConfig(resolvedToolId);
+    if (!toolConfig) {
+      return {
+        status: 400,
+        body: { error: `Step ${i + 1} (${step.toolId}): Tool not found or not available` },
+      };
+    }
+    if (!(await hasEffectiveToolAccess(user, resolvedToolId))) {
+      return {
+        status: 403,
+        body: {
+          error: `Step ${i + 1} (${step.toolId}): You don't have permission to use this tool`,
+        },
+      };
+    }
+    if (PASSWORD_TOOLS.has(step.toolId)) {
+      return {
+        status: 400,
+        body: {
+          error: `Step ${i + 1} (${step.toolId}): This tool cannot be used in pipelines because it requires a password`,
+        },
+      };
+    }
+    const modalityError = pipelineStepModalityError(resolvedSteps, i);
+    if (modalityError) {
+      return { status: 400, body: { error: modalityError } };
+    }
+    // Same schema the tool route and /execute use, so a saved step can't fail
+    // at run time on settings.
+    const settingsResult = toolConfig.settingsSchema.safeParse(step.settings);
+    if (!settingsResult.success) {
+      return {
+        status: 400,
+        body: {
+          error: `Step ${i + 1} (${step.toolId}): Invalid settings`,
+          details: settingsResult.error.issues.map(
+            (iss: { path: (string | number)[]; message: string }) => ({
+              path: iss.path.join("."),
+              message: iss.message,
+            }),
+          ),
+        },
+      };
+    }
+  }
+  return null;
+}
 
 /** Recursively inject OTel trace context into every node of a FlowJob tree. */
 function injectTraceContextIntoFlow(node: FlowJob): void {
@@ -1194,45 +1262,9 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
         });
       }
 
-      // Validate all tool IDs exist
-      const resolvedSteps = resolvePipelineSteps(steps);
-      for (let i = 0; i < steps.length; i++) {
-        const step = steps[i];
-        const resolvedToolId = resolvedSteps[i].resolvedToolId;
-        const toolConfig = getToolConfig(resolvedToolId);
-        if (!toolConfig) {
-          return reply.status(400).send({
-            error: `Step ${i + 1} (${step.toolId}): Tool not found or not available`,
-          });
-        }
-        if (!(await hasEffectiveToolAccess(user, resolvedToolId))) {
-          return reply.status(403).send({
-            error: `Step ${i + 1} (${step.toolId}): You don't have permission to use this tool`,
-          });
-        }
-        if (PASSWORD_TOOLS.has(step.toolId)) {
-          return reply.status(400).send({
-            error: `Step ${i + 1} (${step.toolId}): This tool cannot be used in pipelines because it requires a password`,
-          });
-        }
-        const modalityError = pipelineStepModalityError(resolvedSteps, i);
-        if (modalityError) {
-          return reply.status(400).send({ error: modalityError });
-        }
-        // Same schema the tool route and /execute use, so a saved step can't fail at run time on settings.
-        const settingsResult = toolConfig.settingsSchema.safeParse(step.settings);
-        if (!settingsResult.success) {
-          return reply.status(400).send({
-            error: `Step ${i + 1} (${step.toolId}): Invalid settings`,
-            details: settingsResult.error.issues.map(
-              (iss: { path: (string | number)[]; message: string }) => ({
-                path: iss.path.join("."),
-                message: iss.message,
-              }),
-            ),
-          });
-        }
-      }
+      // Validate every step against the registry, tool access, and settings.
+      const stepError = await validateSavedPipelineSteps(user, steps);
+      if (stepError) return reply.status(stepError.status).send(stepError.body);
 
       const id = randomUUID();
 
@@ -1283,6 +1315,120 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
   });
 
   /**
+   * GET /api/v1/pipeline/:id
+   *
+   * Read one saved pipeline definition by its ID.
+   */
+  app.get(
+    "/api/v1/pipeline/:id",
+    async (request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
+      const user = await requirePipelineAccess(request, reply);
+      if (!user) return reply;
+
+      const { id } = request.params;
+
+      const [existing] = await db
+        .select()
+        .from(schema.pipelines)
+        .where(eq(schema.pipelines.id, id));
+
+      if (!existing) {
+        return reply.status(404).send({ error: "Pipeline not found" });
+      }
+
+      // Same visibility as /list: the owner, an admin, or a legacy pipeline
+      // without an owner.
+      if (
+        existing.userId &&
+        existing.userId !== user.id &&
+        !(await hasEffectivePermission(user, "pipelines:all"))
+      ) {
+        return reply.status(403).send({ error: "Not authorized to view this pipeline" });
+      }
+
+      return reply.send({
+        id: existing.id,
+        name: existing.name,
+        description: existing.description,
+        steps: existing.steps,
+        createdAt: existing.createdAt.toISOString(),
+      });
+    },
+  );
+
+  /**
+   * PUT /api/v1/pipeline/:id
+   *
+   * Replace a saved pipeline's name, description and steps. Uses the same
+   * schema and step validation as save, so an edited definition is never
+   * looser than a freshly saved one.
+   */
+  app.put(
+    "/api/v1/pipeline/:id",
+    { config: { rateLimit: { max: 60, timeWindow: "1 minute" } } },
+    async (request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
+      const user = await requirePipelineAccess(request, reply);
+      if (!user) return reply;
+
+      const { id } = request.params;
+
+      const [existing] = await db
+        .select()
+        .from(schema.pipelines)
+        .where(eq(schema.pipelines.id, id));
+
+      if (!existing) {
+        return reply.status(404).send({ error: "Pipeline not found" });
+      }
+
+      if (
+        existing.userId &&
+        existing.userId !== user.id &&
+        !(await hasEffectivePermission(user, "pipelines:all"))
+      ) {
+        return reply.status(403).send({ error: "Not authorized to update this pipeline" });
+      }
+
+      const result = savePipelineSchema.safeParse(request.body as unknown);
+
+      if (!result.success) {
+        return reply.status(400).send({
+          error: "Invalid pipeline definition",
+          details: result.error.issues.map((i) => ({
+            path: i.path.join("."),
+            message: i.message,
+          })),
+        });
+      }
+
+      const { name, description, steps } = result.data;
+
+      if (!isStorableJson({ name, description, steps })) {
+        return reply.status(400).send({
+          error: "A pipeline can't contain NUL characters or unpaired surrogates",
+          code: "VALIDATION_ERROR",
+        });
+      }
+
+      const stepError = await validateSavedPipelineSteps(user, steps);
+      if (stepError) return reply.status(stepError.status).send(stepError.body);
+
+      await db
+        .update(schema.pipelines)
+        .set({ name, description: description ?? null, steps })
+        .where(eq(schema.pipelines.id, id));
+
+      return reply.send({
+        id,
+        name,
+        description: description ?? null,
+        steps,
+        createdAt: existing.createdAt.toISOString(),
+      });
+    },
+  );
+
+  /**
    * DELETE /api/v1/pipeline/:id
    *
    * Delete a saved pipeline by its ID.
@@ -1323,11 +1469,21 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
   /**
    * GET /api/v1/pipeline/tools
    *
-   * Returns the IDs of tools that can be used as pipeline steps.
-   * Only tools registered via createToolRoute() support pipeline execution.
+   * Returns the IDs of tools that can be used as pipeline steps plus the
+   * shared metadata for the ones that have it. Only tools registered via
+   * createToolRoute() support pipeline execution; `toolIds` stays the full
+   * list so existing clients keep working.
    */
   app.get("/api/v1/pipeline/tools", async (_request: FastifyRequest, reply: FastifyReply) => {
-    return reply.send({ toolIds: getRegisteredToolIds() });
+    const toolIds = getRegisteredToolIds();
+    const registered = new Set(toolIds);
+    const tools = TOOLS.filter((tool) => registered.has(tool.id)).map((tool) => ({
+      id: tool.id,
+      name: tool.name,
+      modality: tool.modality,
+      acceptedInputs: tool.acceptedInputs,
+    }));
+    return reply.send({ toolIds, tools });
   });
 
   /**

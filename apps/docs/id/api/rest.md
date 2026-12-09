@@ -1,8 +1,8 @@
 ---
 description: "Referensi REST API lengkap. Endpoint tool, pemrosesan batch, pipeline, pustaka file, autentikasi, tim, dan operasi admin."
-i18n_source_hash: a8fa195865f3
+i18n_source_hash: aaf2dd713e34
 i18n_provenance: human
-i18n_output_hash: 9f7f9bf661f0
+i18n_output_hash: 86a0ca75396d
 i18n_hash_version: 2
 ---
 
@@ -520,8 +520,10 @@ Keluaran setiap langkah adalah masukan langkah berikutnya. Pipeline mengizinkan 
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | Simpan pipeline bernama (`name`, `description`, `steps[]`) |
 | `GET` | `/api/v1/pipeline/list` | Daftar pipeline tersimpan (admin melihat semua; pengguna melihat milik sendiri) |
+| `GET` | `/api/v1/pipeline/:id` | Baca pipeline tersimpan (pemilik, admin, atau pipeline lama tanpa pemilik) |
+| `PUT` | `/api/v1/pipeline/:id` | Perbarui nama, deskripsi, dan langkah pipeline (pemilik atau admin) |
 | `DELETE` | `/api/v1/pipeline/:id` | Hapus (pemilik atau admin) |
-| `GET` | `/api/v1/pipeline/tools` | Daftar ID tool yang valid untuk langkah pipeline |
+| `GET` | `/api/v1/pipeline/tools` | Daftar ID tool yang valid untuk langkah pipeline, dengan nama, modalitas, dan input yang diterima jika tool memiliki metadata katalog |
 
 ## Pelacakan Progres {#progress-tracking}
 

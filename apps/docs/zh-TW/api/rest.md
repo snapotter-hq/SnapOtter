@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 參考。工具端點、批次處理、管線、檔案庫、驗證、團隊與管理操作。"
-i18n_source_hash: a8fa195865f3
+i18n_source_hash: aaf2dd713e34
 i18n_provenance: human
-i18n_output_hash: 7fdbc3a7b50a
+i18n_output_hash: f8d8e4ca666a
 i18n_hash_version: 2
 ---
 
@@ -520,8 +520,10 @@ curl -X POST http://localhost:1349/api/v1/pipeline/batch \
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | 儲存具名管線（`name`、`description`、`steps[]`） |
 | `GET` | `/api/v1/pipeline/list` | 列出已儲存的管線（管理員看全部；使用者看自己的） |
+| `GET` | `/api/v1/pipeline/:id` | 讀取已儲存的管線（擁有者、管理員或無擁有者的舊管線） |
+| `PUT` | `/api/v1/pipeline/:id` | 更新管線的名稱、說明與步驟（擁有者或管理員） |
 | `DELETE` | `/api/v1/pipeline/:id` | 刪除（擁有者或管理員） |
-| `GET` | `/api/v1/pipeline/tools` | 列出可用於管線步驟的工具 ID |
+| `GET` | `/api/v1/pipeline/tools` | 列出可用於管線步驟的工具 ID，並在工具具有目錄中繼資料時附上名稱、模態與可接受的輸入 |
 
 ## 進度追蹤 {#progress-tracking}
 

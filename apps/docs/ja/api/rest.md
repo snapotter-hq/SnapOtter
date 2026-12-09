@@ -1,8 +1,8 @@
 ---
 description: "完全な REST API リファレンス。ツールエンドポイント、バッチ処理、パイプライン、ファイルライブラリ、認証、チーム、管理者操作。"
-i18n_source_hash: a8fa195865f3
+i18n_source_hash: aaf2dd713e34
 i18n_provenance: human
-i18n_output_hash: b2c9f352f3a2
+i18n_output_hash: 17763ed7a183
 i18n_hash_version: 2
 ---
 
@@ -520,8 +520,10 @@ curl -X POST http://localhost:1349/api/v1/pipeline/batch \
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | 名前付きパイプラインを保存（`name`, `description`, `steps[]`） |
 | `GET` | `/api/v1/pipeline/list` | 保存済みパイプラインを一覧表示（管理者はすべて、ユーザーは自分のものを閲覧） |
+| `GET` | `/api/v1/pipeline/:id` | 保存済みパイプラインを取得（所有者、管理者、または所有者のない従来のパイプライン） |
+| `PUT` | `/api/v1/pipeline/:id` | パイプラインの名前、説明、ステップを更新（所有者または管理者） |
 | `DELETE` | `/api/v1/pipeline/:id` | 削除（所有者または管理者） |
-| `GET` | `/api/v1/pipeline/tools` | パイプラインステップに有効なツール ID を一覧表示 |
+| `GET` | `/api/v1/pipeline/tools` | パイプラインステップに有効なツール ID を、ツールがカタログメタデータを持つ場合は名前、モダリティ、受け入れられる入力とともに一覧表示 |
 
 ## 進捗トラッキング {#progress-tracking}
 

@@ -90,6 +90,37 @@ describe("openapi.yaml contract", () => {
     expect(spec.paths["/api/v1/jobs/{jobId}"]?.get).toBeDefined();
   });
 
+  // #4349: a client cannot pick valid steps from IDs alone, and a saved
+  // pipeline was delete-only in the spec.
+  it("documents pipeline tool metadata and the saved-pipeline get/update routes", () => {
+    const item = spec.paths["/api/v1/pipeline/{id}"] as Record<string, unknown>;
+    expect(item.get).toBeDefined();
+    expect(item.put).toBeDefined();
+
+    const ok = (spec.paths["/api/v1/pipeline/tools"].get as { responses: Record<string, unknown> })
+      .responses["200"] as {
+      content: {
+        "application/json": {
+          schema: {
+            properties: {
+              toolIds: unknown;
+              tools: { items: { properties: { modality: { enum: string[] } } } };
+            };
+          };
+        };
+      };
+    };
+    const properties = ok.content["application/json"].schema.properties;
+    expect(properties.toolIds).toBeDefined();
+    expect(properties.tools.items.properties.modality.enum).toEqual([
+      "image",
+      "video",
+      "audio",
+      "document",
+      "file",
+    ]);
+  });
+
   it("tags each catalog tool operation with its section", () => {
     const sectionTag: Record<string, string> = {
       image: "Image",

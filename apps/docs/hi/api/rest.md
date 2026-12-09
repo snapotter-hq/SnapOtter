@@ -1,8 +1,8 @@
 ---
 description: "संपूर्ण REST API संदर्भ। टूल एंडपॉइंट, बैच प्रोसेसिंग, पाइपलाइन, फ़ाइल लाइब्रेरी, प्रमाणीकरण, टीमें और एडमिन संचालन।"
-i18n_source_hash: a8fa195865f3
+i18n_source_hash: aaf2dd713e34
 i18n_provenance: human
-i18n_output_hash: 52280a771e6e
+i18n_output_hash: 8df95a6a969c
 i18n_hash_version: 2
 ---
 
@@ -520,8 +520,10 @@ curl -X POST http://localhost:1349/api/v1/pipeline/batch \
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | एक नामित पाइपलाइन सहेजें (`name`, `description`, `steps[]`) |
 | `GET` | `/api/v1/pipeline/list` | सहेजी गई पाइपलाइन की सूची बनाएँ (एडमिन सभी देखते हैं; उपयोगकर्ता अपनी देखते हैं) |
+| `GET` | `/api/v1/pipeline/:id` | सहेजी गई पाइपलाइन पढ़ें (स्वामी, एडमिन या स्वामी रहित पुरानी पाइपलाइन) |
+| `PUT` | `/api/v1/pipeline/:id` | पाइपलाइन का नाम, विवरण और चरण अपडेट करें (स्वामी या एडमिन) |
 | `DELETE` | `/api/v1/pipeline/:id` | हटाएँ (मालिक या एडमिन) |
-| `GET` | `/api/v1/pipeline/tools` | पाइपलाइन चरणों के लिए मान्य टूल ID की सूची बनाएँ |
+| `GET` | `/api/v1/pipeline/tools` | पाइपलाइन चरणों के लिए मान्य टूल ID की सूची बनाएँ, साथ में नाम, मोडैलिटी और स्वीकृत इनपुट जब टूल में कैटलॉग मेटाडेटा हो |
 
 ## प्रगति ट्रैकिंग {#progress-tracking}
 

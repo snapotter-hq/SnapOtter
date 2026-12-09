@@ -2618,6 +2618,147 @@ describe("Pipeline", () => {
       expect(body.pipelines.length).toBeGreaterThan(0);
     });
 
+    it("gets a saved pipeline by id", async () => {
+      const steps = [
+        { toolId: "resize", settings: { width: 320 } },
+        { toolId: "convert", settings: { format: "webp" } },
+      ];
+      const saveRes = await app.inject({
+        method: "POST",
+        url: "/api/v1/pipeline/save",
+        headers: { authorization: `Bearer ${adminToken}` },
+        payload: { name: "Fetchable Pipeline", description: "Read by id", steps },
+      });
+      expect(saveRes.statusCode).toBe(201);
+      const saved = JSON.parse(saveRes.body);
+
+      const res = await app.inject({
+        method: "GET",
+        url: `/api/v1/pipeline/${saved.id}`,
+        headers: { authorization: `Bearer ${adminToken}` },
+      });
+      expect(res.statusCode).toBe(200);
+      const body = JSON.parse(res.body);
+      expect(body.id).toBe(saved.id);
+      expect(body.name).toBe("Fetchable Pipeline");
+      expect(body.description).toBe("Read by id");
+      expect(body.steps).toEqual(steps);
+      expect(body.createdAt).toBeDefined();
+
+      await app.inject({
+        method: "DELETE",
+        url: `/api/v1/pipeline/${saved.id}`,
+        headers: { authorization: `Bearer ${adminToken}` },
+      });
+    });
+
+    it("returns 404 getting a non-existent pipeline", async () => {
+      const res = await app.inject({
+        method: "GET",
+        url: "/api/v1/pipeline/00000000-0000-0000-0000-000000000000",
+        headers: { authorization: `Bearer ${adminToken}` },
+      });
+      expect(res.statusCode).toBe(404);
+    });
+
+    it("updates a saved pipeline by id", async () => {
+      const saveRes = await app.inject({
+        method: "POST",
+        url: "/api/v1/pipeline/save",
+        headers: { authorization: `Bearer ${adminToken}` },
+        payload: {
+          name: "Before Update",
+          steps: [{ toolId: "resize", settings: { width: 100 } }],
+        },
+      });
+      expect(saveRes.statusCode).toBe(201);
+      const saved = JSON.parse(saveRes.body);
+
+      const steps = [
+        { toolId: "rotate", settings: { angle: 90 } },
+        { toolId: "convert", settings: { format: "png" } },
+      ];
+      const res = await app.inject({
+        method: "PUT",
+        url: `/api/v1/pipeline/${saved.id}`,
+        headers: { authorization: `Bearer ${adminToken}` },
+        payload: { name: "After Update", description: "Edited", steps },
+      });
+      expect(res.statusCode).toBe(200);
+      const body = JSON.parse(res.body);
+      expect(body.id).toBe(saved.id);
+      expect(body.name).toBe("After Update");
+      expect(body.description).toBe("Edited");
+      expect(body.steps).toEqual(steps);
+
+      const getRes = await app.inject({
+        method: "GET",
+        url: `/api/v1/pipeline/${saved.id}`,
+        headers: { authorization: `Bearer ${adminToken}` },
+      });
+      expect(getRes.statusCode).toBe(200);
+      const fetched = JSON.parse(getRes.body);
+      expect(fetched.name).toBe("After Update");
+      expect(fetched.steps).toEqual(steps);
+
+      await app.inject({
+        method: "DELETE",
+        url: `/api/v1/pipeline/${saved.id}`,
+        headers: { authorization: `Bearer ${adminToken}` },
+      });
+    });
+
+    it("returns 404 updating a non-existent pipeline", async () => {
+      const res = await app.inject({
+        method: "PUT",
+        url: "/api/v1/pipeline/00000000-0000-0000-0000-000000000000",
+        headers: { authorization: `Bearer ${adminToken}` },
+        payload: {
+          name: "Missing",
+          steps: [{ toolId: "resize", settings: { width: 100 } }],
+        },
+      });
+      expect(res.statusCode).toBe(404);
+    });
+
+    it("rejects an update with an invalid tool ID and leaves the row unchanged", async () => {
+      const saveRes = await app.inject({
+        method: "POST",
+        url: "/api/v1/pipeline/save",
+        headers: { authorization: `Bearer ${adminToken}` },
+        payload: {
+          name: "Guarded Update",
+          steps: [{ toolId: "resize", settings: { width: 100 } }],
+        },
+      });
+      expect(saveRes.statusCode).toBe(201);
+      const saved = JSON.parse(saveRes.body);
+
+      const res = await app.inject({
+        method: "PUT",
+        url: `/api/v1/pipeline/${saved.id}`,
+        headers: { authorization: `Bearer ${adminToken}` },
+        payload: {
+          name: "Broken Update",
+          steps: [{ toolId: "does-not-exist", settings: {} }],
+        },
+      });
+      expect(res.statusCode).toBe(400);
+
+      const getRes = await app.inject({
+        method: "GET",
+        url: `/api/v1/pipeline/${saved.id}`,
+        headers: { authorization: `Bearer ${adminToken}` },
+      });
+      expect(JSON.parse(getRes.body).name).toBe("Guarded Update");
+
+      await app.inject({
+        method: "DELETE",
+        url: `/api/v1/pipeline/${saved.id}`,
+        headers: { authorization: `Bearer ${adminToken}` },
+      });
+    });
+
     it("deletes a saved pipeline", async () => {
       const res = await app.inject({
         method: "DELETE",
@@ -2843,6 +2984,30 @@ describe("Pipeline", () => {
       expect(toolIds).toContain("convert");
       expect(toolIds).toContain("compress");
       expect(toolIds).toContain("rotate");
+    });
+
+    it("returns modality and accepted inputs for tools with shared metadata", async () => {
+      const res = await app.inject({
+        method: "GET",
+        url: "/api/v1/pipeline/tools",
+        headers: { authorization: `Bearer ${adminToken}` },
+      });
+      expect(res.statusCode).toBe(200);
+      const { toolIds, tools } = JSON.parse(res.body);
+      expect(Array.isArray(tools)).toBe(true);
+
+      const resize = tools.find((t: { id: string }) => t.id === "resize");
+      expect(resize).toMatchObject({ name: "Resize Image", modality: "image" });
+      expect(resize.acceptedInputs).toContain(".png");
+      expect(tools.find((t: { id: string }) => t.id === "trim-audio")?.modality).toBe("audio");
+
+      // The metadata list is a subset of the registered ids, so a client can
+      // still drive its picker from toolIds alone.
+      for (const tool of tools) {
+        expect(toolIds).toContain(tool.id);
+        expect(typeof tool.modality).toBe("string");
+        expect(Array.isArray(tool.acceptedInputs)).toBe(true);
+      }
     });
 
     it("includes AI tools registered for pipeline use", async () => {

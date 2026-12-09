@@ -1,8 +1,8 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
-i18n_source_hash: a8fa195865f3
+i18n_source_hash: aaf2dd713e34
 i18n_provenance: human
-i18n_output_hash: 22ab2017f692
+i18n_output_hash: f487e0a07243
 i18n_hash_version: 2
 ---
 
@@ -520,8 +520,10 @@ Varje stegs utdata är nästa stegs indata. Pipelines tillåter 20 steg som stan
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | Spara en namngiven pipeline (`name`, `description`, `steps[]`) |
 | `GET` | `/api/v1/pipeline/list` | Lista sparade pipelines (admins ser alla; användare ser sina egna) |
+| `GET` | `/api/v1/pipeline/:id` | Läs en sparad pipeline (ägare, admin eller en äldre pipeline utan ägare) |
+| `PUT` | `/api/v1/pipeline/:id` | Uppdatera en pipelines namn, beskrivning och steg (ägare eller admin) |
 | `DELETE` | `/api/v1/pipeline/:id` | Ta bort (ägare eller admin) |
-| `GET` | `/api/v1/pipeline/tools` | Lista verktygs-ID:n som är giltiga för pipeline-steg |
+| `GET` | `/api/v1/pipeline/tools` | Lista verktygs-ID:n som är giltiga för pipeline-steg, med namn, modalitet och accepterade indata när verktyget har katalogmetadata |
 
 ## Förloppsspårning {#progress-tracking}
 

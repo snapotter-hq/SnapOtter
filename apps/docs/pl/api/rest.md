@@ -1,8 +1,8 @@
 ---
 description: "Kompletna dokumentacja API REST. Punkty końcowe narzędzi, przetwarzanie wsadowe, potoki, biblioteka plików, uwierzytelnianie, zespoły i operacje administracyjne."
-i18n_source_hash: a8fa195865f3
+i18n_source_hash: aaf2dd713e34
 i18n_provenance: human
-i18n_output_hash: 097e581b35e9
+i18n_output_hash: 0e63193867bf
 i18n_hash_version: 2
 ---
 
@@ -520,8 +520,10 @@ Wyjście każdego kroku jest wejściem następnego kroku. Potoki domyślnie dopu
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | Zapisz nazwany potok (`name`, `description`, `steps[]`) |
 | `GET` | `/api/v1/pipeline/list` | Lista zapisanych potoków (administratorzy widzą wszystkie; użytkownicy widzą własne) |
+| `GET` | `/api/v1/pipeline/:id` | Odczytaj zapisany potok (właściciel, administrator lub starszy potok bez właściciela) |
+| `PUT` | `/api/v1/pipeline/:id` | Zaktualizuj nazwę, opis i kroki potoku (właściciel lub administrator) |
 | `DELETE` | `/api/v1/pipeline/:id` | Usuń (właściciel lub administrator) |
-| `GET` | `/api/v1/pipeline/tools` | Lista identyfikatorów narzędzi ważnych dla kroków potoku |
+| `GET` | `/api/v1/pipeline/tools` | Lista identyfikatorów narzędzi ważnych dla kroków potoku, z nazwą, modalnością i akceptowanymi danymi wejściowymi, jeśli narzędzie ma metadane katalogu |
 
 ## Śledzenie postępu {#progress-tracking}
 

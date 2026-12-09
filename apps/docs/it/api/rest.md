@@ -1,8 +1,8 @@
 ---
 description: "Riferimento completo dell'API REST. Endpoint degli strumenti, elaborazione batch, pipeline, libreria file, autenticazione, team e operazioni di amministrazione."
-i18n_source_hash: a8fa195865f3
+i18n_source_hash: aaf2dd713e34
 i18n_provenance: human
-i18n_output_hash: 21de695f8474
+i18n_output_hash: 39ff6f9d818e
 i18n_hash_version: 2
 ---
 
@@ -520,8 +520,10 @@ L'output di ogni fase è l'input della fase successiva. Le pipeline consentono 2
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | Salva una pipeline con nome (`name`, `description`, `steps[]`) |
 | `GET` | `/api/v1/pipeline/list` | Elenca le pipeline salvate (gli amministratori vedono tutte; gli utenti vedono le proprie) |
+| `GET` | `/api/v1/pipeline/:id` | Leggi una pipeline salvata (proprietario, amministratore o pipeline legacy senza proprietario) |
+| `PUT` | `/api/v1/pipeline/:id` | Aggiorna nome, descrizione e passaggi di una pipeline (proprietario o amministratore) |
 | `DELETE` | `/api/v1/pipeline/:id` | Elimina (proprietario o amministratore) |
-| `GET` | `/api/v1/pipeline/tools` | Elenca gli ID degli strumenti validi per le fasi della pipeline |
+| `GET` | `/api/v1/pipeline/tools` | Elenca gli ID degli strumenti validi per le fasi della pipeline, con nome, modalità e input accettati quando lo strumento ha metadati di catalogo |
 
 ## Tracciamento dell'avanzamento {#progress-tracking}
 
