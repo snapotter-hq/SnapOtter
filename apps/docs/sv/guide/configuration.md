@@ -1,8 +1,8 @@
 ---
 description: "Alla miljövariabler i SnapOtter med standardvärden. Konfigurera autentisering, lagring, AI-modeller, analys med mera."
-i18n_source_hash: cbe14e3bcc5c
+i18n_source_hash: 0e2d19103f7b
 i18n_provenance: machine
-i18n_output_hash: 3c51edfebec4
+i18n_output_hash: b88405297ae7
 i18n_hash_version: 2
 ---
 
@@ -139,6 +139,7 @@ Notering om telemetri: inbäddat läge ärver avbildens standardinställning fö
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Det största fältet `settings` som en verktygsförfrågan får innehålla, i kilobyte, räknat i UTF-8-byte. Förfrågningar över gränsen får `400`. Ange 0 för ingen gräns. Verkliga verktygsinställningar är mycket mindre än 64 KB, så höj detta bara om en klient skickar ovanligt stora inställningar. |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | Största undertextfil (`.srt`, `.vtt`, `.ass`) som Bränn in undertexter och Bädda in undertexter tar emot, i megabyte. Större filer får ett `400` som anger filstorleken och gränsen. Ange 0 för ingen gräns. En undertextfil till en långfilm är oftast långt under 1 MB. |
 | `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | Största indata som YAML till JSON, JSON till YAML och XML till CSV tar emot, i megabyte. Större filer får ett `400` som anger den konfigurerade gränsen. Ange 0 för ingen konverteringsspecifik gräns; den gemensamma uppladdningsgränsen (`MAX_UPLOAD_SIZE_MB`) gäller fortfarande. |
+| `MAX_CHART_DATA_POINTS` | `100` | Högsta antal datapunkter som Chart Maker ritar från en CSV- eller JSON-indata. Större indata får ett `400` som anger den konfigurerade gränsen. Ange 0 för ingen gräns; SVG:n växer med antalet punkter, så höj bara så långt servern kan skapa PNG:n. |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | Längsta värde som Redigera metadata skriver i en enskild tagg (artist, beskrivning, nyckelord och så vidare), i tecken. Längre värden får ett `400` som anger taggen och gränsen. Ange 0 för ingen gräns. Höj det om du lagrar långa bildtexter eller beskrivningar. Ett taggvärde måste också rymmas inom `MAX_SETTINGS_PAYLOAD_KB` och operativsystemets gräns per argument (128 KB på Linux). |
 
 ### AI-verktyg {#ai-tools}

@@ -1,6 +1,6 @@
 ---
 description: "Maak staaf-, lijn- of taartdiagrammen van CSV- of JSON-data."
-i18n_source_hash: d3c39384457b
+i18n_source_hash: 18d4f4a5b298
 i18n_provenance: human
 i18n_output_hash: 9092a99e8c0e
 ---
@@ -49,5 +49,5 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
 - De invoer moet een `.csv`- of `.json`-bestand zijn. CSV-bestanden moeten een koprij met kolomnamen hebben.
 - De eerste kolom wordt gebruikt als categorielabel; de tweede kolom moet numeriek zijn en levert de datawaarden. Slechts twee kolommen worden gebruikt.
 - JSON-invoer moet een array van `{label, value}`-objecten zijn, of een gewoon object waarvan de sleutels labels worden en de waarden datapunten.
-- Maximaal 100 datapunten. Alle waarden moeten nul of groter zijn.
+- Standaard maximaal 100 datapunten, te verhogen met `MAX_CHART_DATA_POINTS` (0 heft de limiet op). Alle waarden moeten nul of groter zijn.
 - De uitvoer is altijd een PNG-afbeelding, ongeacht het invoerformaat.

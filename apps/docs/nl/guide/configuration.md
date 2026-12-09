@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-omgevingsvariabelen met standaardwaarden. Configureer authenticatie, opslag, AI-modellen, analytics en meer."
-i18n_source_hash: cbe14e3bcc5c
+i18n_source_hash: 0e2d19103f7b
 i18n_provenance: machine
-i18n_output_hash: 698fe26e266a
+i18n_output_hash: ca2ede23e348
 i18n_hash_version: 2
 ---
 
@@ -139,6 +139,7 @@ Opmerking over telemetrie: de embedded-modus erft de analytics-standaard van de 
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Grootste `settings`-veld dat een toolverzoek mag bevatten, in kilobytes, geteld in UTF-8-bytes. Verzoeken boven de limiet krijgen een `400`. Stel in op 0 voor geen limiet. Echte toolinstellingen zijn veel kleiner dan 64 KB, dus verhoog dit alleen als een client ongebruikelijk grote instellingen verstuurt. |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | Grootste ondertitelbestand (`.srt`, `.vtt`, `.ass`) dat Burn Subtitles en Embed Subtitles accepteren, in megabytes. Grotere bestanden krijgen een `400` met de bestandsgrootte en de limiet. Stel in op 0 voor geen limiet. Een ondertitelbestand voor een speelfilm is meestal ruim onder 1 MB. |
 | `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | Grootste invoer die YAML naar JSON, JSON naar YAML en XML naar CSV accepteren, in megabytes. Grotere bestanden krijgen een `400` met de ingestelde limiet. Stel in op 0 voor geen conversiespecifieke limiet; de gedeelde uploadlimiet (`MAX_UPLOAD_SIZE_MB`) blijft van toepassing. |
+| `MAX_CHART_DATA_POINTS` | `100` | Maximaal aantal datapunten dat Chart Maker uit één CSV- of JSON-invoer tekent. Grotere invoer krijgt een `400` met de ingestelde limiet. Stel in op 0 voor geen limiet; de SVG groeit met het aantal punten, dus verhoog het alleen zover je server de PNG kan maken. |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | Langste waarde die Edit Metadata in één tag schrijft (artiest, beschrijving, trefwoorden enzovoort), in tekens. Langere waarden krijgen een `400` met de tag en de limiet. Stel in op 0 voor geen limiet. Verhoog dit als u lange bijschriften of beschrijvingen opslaat. Een tagwaarde moet ook passen binnen `MAX_SETTINGS_PAYLOAD_KB` en de limiet per argument van het besturingssysteem (128 KB op Linux). |
 
 ### AI-tools {#ai-tools}

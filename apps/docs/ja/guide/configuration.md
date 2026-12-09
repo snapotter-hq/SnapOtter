@@ -1,8 +1,8 @@
 ---
 description: "すべての SnapOtter 環境変数とデフォルト値。認証、ストレージ、AI モデル、分析などを設定します。"
-i18n_source_hash: cbe14e3bcc5c
+i18n_source_hash: 0e2d19103f7b
 i18n_provenance: machine
-i18n_output_hash: d29a6aac7d8a
+i18n_output_hash: 9940f73828ae
 i18n_hash_version: 2
 ---
 
@@ -139,6 +139,7 @@ i18n_hash_version: 2
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | ツールのリクエストに含めることができる `settings` フィールドの最大サイズ（キロバイト、UTF-8 のバイト数で計算）です。上限を超えるリクエストには `400` が返されます。0 に設定すると制限なしになります。実際のツール設定は 64 KB よりはるかに小さいため、クライアントが異常に大きな設定を送信する場合にのみこの値を引き上げてください。 |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | Burn Subtitles と Embed Subtitles が受け付ける字幕ファイル（`.srt`、`.vtt`、`.ass`）の最大サイズ（メガバイト単位）。これより大きいファイルには、ファイルサイズと上限値を示す `400` が返されます。制限なしにするには 0 に設定します。長編映画の字幕ファイルは通常 1 MB をはるかに下回ります。 |
 | `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | YAML から JSON、JSON から YAML、XML to CSV が受け付ける入力の最大サイズ（メガバイト単位）。これより大きいファイルには、設定された上限値を示す `400` が返されます。変換固有の制限なしにするには 0 に設定します。共通のアップロード上限（`MAX_UPLOAD_SIZE_MB`）は引き続き適用されます。 |
+| `MAX_CHART_DATA_POINTS` | `100` | Chart Maker が 1 つの CSV または JSON 入力から描画するデータポイントの最大数です。これより多い入力には、設定された上限値を示す `400` が返されます。制限なしにするには 0 に設定します。SVG はデータポイント数に応じて大きくなるため、サーバーが PNG を描画できる範囲でのみ上げてください。 |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | Edit Metadata が 1 つのタグ（アーティスト、説明、キーワードなど）に書き込める最長の値（文字数）。これより長い値には、タグ名と上限値を示す `400` が返されます。制限なしにするには 0 に設定します。長いキャプションや説明を保存する場合は引き上げてください。タグの値は `MAX_SETTINGS_PAYLOAD_KB` とオペレーティングシステムの引数ごとの上限（Linux では 128 KB）にも収まる必要があります。 |
 
 ### AI ツール {#ai-tools}

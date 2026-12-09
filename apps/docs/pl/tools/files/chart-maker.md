@@ -1,6 +1,6 @@
 ---
 description: "Tworzy wykresy słupkowe, liniowe lub kołowe z danych CSV lub JSON."
-i18n_source_hash: d3c39384457b
+i18n_source_hash: 18d4f4a5b298
 i18n_provenance: human
 i18n_output_hash: 25849f2b1af2
 ---
@@ -49,5 +49,5 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
 - Wejściem musi być plik `.csv` lub `.json`. Pliki CSV powinny mieć wiersz nagłówka z nazwami kolumn.
 - Pierwsza kolumna jest używana jako etykieta kategorii; druga kolumna musi być liczbowa i dostarcza wartości danych. Używane są tylko dwie kolumny.
 - Wejście JSON powinno być tablicą obiektów `{label, value}` lub zwykłym obiektem, którego klucze stają się etykietami, a wartości punktami danych.
-- Maksymalnie 100 punktów danych. Wszystkie wartości muszą być zerowe lub większe.
+- Domyślnie do 100 punktów danych, zwiększane przez `MAX_CHART_DATA_POINTS` (0 usuwa limit). Wszystkie wartości muszą być zerowe lub większe.
 - Wynikiem jest zawsze obraz PNG, niezależnie od formatu wejściowego.

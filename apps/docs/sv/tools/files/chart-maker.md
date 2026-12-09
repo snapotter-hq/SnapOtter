@@ -1,6 +1,6 @@
 ---
 description: "Skapa stapel-, linje- eller cirkeldiagram från CSV- eller JSON-data."
-i18n_source_hash: d3c39384457b
+i18n_source_hash: 18d4f4a5b298
 i18n_provenance: human
 i18n_output_hash: 7f34b37730f0
 ---
@@ -49,5 +49,5 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
 - Indata måste vara en `.csv`- eller `.json`-fil. CSV-filer bör ha en rubrikrad med kolumnnamn.
 - Den första kolumnen används som kategorietikett; den andra kolumnen måste vara numerisk och tillhandahåller datavärdena. Endast två kolumner används.
 - JSON-indata bör vara en array av `{label, value}`-objekt, eller ett enkelt objekt vars nycklar blir etiketter och vars värden blir datapunkter.
-- Högst 100 datapunkter. Alla värden måste vara noll eller större.
+- Högst 100 datapunkter som standard, höjs med `MAX_CHART_DATA_POINTS` (0 tar bort gränsen). Alla värden måste vara noll eller större.
 - Utdata är alltid en PNG-bild oavsett indataformat.

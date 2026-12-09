@@ -1,6 +1,6 @@
 ---
 description: "Crie gráficos de barras, de linhas ou de pizza a partir de dados CSV ou JSON."
-i18n_source_hash: d3c39384457b
+i18n_source_hash: 18d4f4a5b298
 i18n_provenance: human
 i18n_output_hash: fc015d596192
 ---
@@ -49,5 +49,5 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
 - A entrada deve ser um arquivo `.csv` ou `.json`. Arquivos CSV devem ter uma linha de cabeçalho com os nomes das colunas.
 - A primeira coluna é usada como rótulo de categoria; a segunda coluna deve ser numérica e fornece os valores dos dados. Apenas duas colunas são usadas.
 - A entrada JSON deve ser um array de objetos `{label, value}`, ou um objeto simples cujas chaves se tornam rótulos e cujos valores se tornam pontos de dados.
-- Máximo de 100 pontos de dados. Todos os valores devem ser zero ou maiores.
+- Até 100 pontos de dados por padrão, ampliado com `MAX_CHART_DATA_POINTS` (0 remove o limite). Todos os valores devem ser zero ou maiores.
 - A saída é sempre uma imagem PNG, independentemente do formato de entrada.

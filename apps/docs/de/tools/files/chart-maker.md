@@ -1,6 +1,6 @@
 ---
 description: "Erstellt Balken-, Linien- oder Kreisdiagramme aus CSV- oder JSON-Daten."
-i18n_source_hash: d3c39384457b
+i18n_source_hash: 18d4f4a5b298
 i18n_provenance: human
 i18n_output_hash: abda7f7fbe89
 ---
@@ -49,5 +49,5 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
 - Die Eingabe muss eine `.csv`- oder `.json`-Datei sein. CSV-Dateien sollten eine Kopfzeile mit Spaltennamen haben.
 - Die erste Spalte wird als Kategoriebezeichnung verwendet; die zweite Spalte muss numerisch sein und liefert die Datenwerte. Es werden nur zwei Spalten verwendet.
 - Die JSON-Eingabe sollte ein Array von `{label, value}`-Objekten sein oder ein einfaches Objekt, dessen Schlüssel zu Bezeichnungen und dessen Werte zu Datenpunkten werden.
-- Maximal 100 Datenpunkte. Alle Werte müssen null oder größer sein.
+- Standardmäßig bis zu 100 Datenpunkte, erhöhbar mit `MAX_CHART_DATA_POINTS` (0 hebt die Grenze auf). Alle Werte müssen null oder größer sein.
 - Die Ausgabe ist unabhängig vom Eingabeformat immer ein PNG-Bild.

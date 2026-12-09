@@ -1,6 +1,6 @@
 ---
 description: "根据 CSV 或 JSON 数据创建柱状图、折线图或饼图。"
-i18n_source_hash: d3c39384457b
+i18n_source_hash: 18d4f4a5b298
 i18n_provenance: human
 i18n_output_hash: f386d98f072b
 ---
@@ -49,5 +49,5 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
 - 输入必须是 `.csv` 或 `.json` 文件。CSV 文件应带有包含列名的表头行。
 - 第一列用作类别标签；第二列必须为数值，用于提供数据值。只使用两列。
 - JSON 输入应为一组 `{label, value}` 对象，或一个普通对象，其键成为标签、值成为数据点。
-- 最多 100 个数据点。所有值必须大于或等于零。
+- 默认最多 100 个数据点，可通过 `MAX_CHART_DATA_POINTS` 提高（0 表示取消上限）。所有值必须大于或等于零。
 - 无论输入格式如何，输出始终是 PNG 图片。

@@ -235,6 +235,9 @@ const envSchema = z
     // Largest input yaml-json and xml-to-csv accept, in MB; 0 = unlimited. The
     // shared upload limit still applies when this is 0.
     MAX_CONVERSION_INPUT_SIZE_MB: z.coerce.number().min(0).default(10),
+    // Points Chart Maker will plot. 0 = no cap; the SVG grows with the point
+    // count, so a large value costs memory and render time.
+    MAX_CHART_DATA_POINTS: z.coerce.number().int().min(0).default(100),
     // Longest value edit-metadata writes into one tag, in characters. 0 = unlimited.
     MAX_METADATA_TAG_LENGTH: z.coerce.number().int().min(0).default(10_000),
     // Each axis of the split grid; 0 lifts the cap (the tile-product limit

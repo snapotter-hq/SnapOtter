@@ -1,6 +1,6 @@
 ---
 description: "CSV veya JSON verilerinden çubuk, çizgi veya pasta grafikleri oluşturun."
-i18n_source_hash: d3c39384457b
+i18n_source_hash: 18d4f4a5b298
 i18n_provenance: human
 i18n_output_hash: a440e544d68e
 ---
@@ -49,5 +49,5 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
 - Giriş bir `.csv` veya `.json` dosyası olmalıdır. CSV dosyalarında sütun adlarını içeren bir başlık satırı bulunmalıdır.
 - İlk sütun kategori etiketi olarak kullanılır; ikinci sütun sayısal olmalı ve veri değerlerini sağlamalıdır. Yalnızca iki sütun kullanılır.
 - JSON girişi bir `{label, value}` nesneleri dizisi veya anahtarları etiketlere ve değerleri veri noktalarına dönüşen düz bir nesne olmalıdır.
-- Maksimum 100 veri noktası. Tüm değerler sıfır veya daha büyük olmalıdır.
+- Varsayılan olarak en fazla 100 veri noktası; `MAX_CHART_DATA_POINTS` ile artırılır (0 sınırı kaldırır). Tüm değerler sıfır veya daha büyük olmalıdır.
 - Giriş formatından bağımsız olarak çıktı her zaman bir PNG görüntüsüdür.

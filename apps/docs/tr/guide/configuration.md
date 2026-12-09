@@ -1,8 +1,8 @@
 ---
 description: "Varsayılan değerleriyle tüm SnapOtter ortam değişkenleri. Kimlik doğrulamayı, depolamayı, AI modellerini, analitiği ve daha fazlasını yapılandırın."
-i18n_source_hash: cbe14e3bcc5c
+i18n_source_hash: 0e2d19103f7b
 i18n_provenance: machine
-i18n_output_hash: c78ec2fbad81
+i18n_output_hash: 7ab6e55340b4
 i18n_hash_version: 2
 ---
 
@@ -139,6 +139,7 @@ Telemetri notu: gömülü mod, diğer tüm yapılandırmalar gibi imajın analit
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Bir araç isteğinin taşıyabileceği en büyük `settings` alanı, kilobayt cinsinden ve UTF-8 bayt olarak sayılır. Sınırı aşan istekler `400` alır. Sınır olmaması için 0 yapın. Gerçek araç ayarları 64 KB'tan çok daha küçüktür; bu yüzden bunu yalnızca bir istemci alışılmadık derecede büyük ayarlar gönderiyorsa artırın. |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | Altyazı Yak ve Altyazı Göm araçlarının kabul ettiği en büyük altyazı dosyası (`.srt`, `.vtt`, `.ass`), megabayt cinsinden. Daha büyük dosyalar, dosya boyutunu ve sınırı belirten bir `400` alır. Sınır olmaması için 0 yapın. Uzun metrajlı bir film altyazı dosyası genellikle 1 MB'ın çok altındadır. |
 | `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | YAML'den JSON'a, JSON'dan YAML'a ve XML'den CSV'ye dönüştürücülerin kabul ettiği en büyük girdi, megabayt cinsinden. Daha büyük dosyalar, yapılandırılmış sınırı belirten bir `400` alır. Dönüşüme özgü sınır olmaması için 0 yapın; paylaşılan yükleme sınırı (`MAX_UPLOAD_SIZE_MB`) yine geçerlidir. |
+| `MAX_CHART_DATA_POINTS` | `100` | Chart Maker'ın tek bir CSV veya JSON girdisinden çizdiği en fazla veri noktası sayısı. Daha büyük girdi, yapılandırılmış sınırı belirten bir `400` alır. Sınır olmaması için 0 yapın; SVG nokta sayısıyla büyür, bu yüzden yalnızca sunucunuzun PNG oluşturabildiği kadar yükseltin. |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | Meta Verileri Düzenle aracının tek bir etikete (sanatçı, açıklama, anahtar sözcükler vb.) yazdığı en uzun değer, karakter cinsinden. Daha uzun değerler, etiketi ve sınırı belirten bir `400` alır. Sınır olmaması için 0 yapın. Uzun başlıklar veya açıklamalar saklıyorsanız artırın. Bir etiket değerinin ayrıca `MAX_SETTINGS_PAYLOAD_KB` ve işletim sisteminin argüman başına sınırı (Linux'ta 128 KB) içine sığması gerekir. |
 
 ### Yapay zekâ araçları {#ai-tools}

@@ -1,8 +1,8 @@
 ---
 description: "Todas las variables de entorno de SnapOtter con sus valores predeterminados. Configura autenticación, almacenamiento, modelos de IA, analítica y más."
-i18n_source_hash: cbe14e3bcc5c
+i18n_source_hash: 0e2d19103f7b
 i18n_provenance: machine
-i18n_output_hash: 46bb8c2f6d38
+i18n_output_hash: 07a59929af41
 i18n_hash_version: 2
 ---
 
@@ -139,6 +139,7 @@ Nota sobre telemetría: el modo embebido hereda el valor predeterminado de anal�
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Tamaño máximo del campo `settings` que puede incluir una solicitud de herramienta, en kilobytes, contado en bytes UTF-8. Las solicitudes que superan el límite reciben un `400`. Ponlo a 0 para que no haya límite. Los ajustes reales de las herramientas son mucho menores de 64 KB, así que auméntalo solo si un cliente envía ajustes inusualmente grandes. |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | Archivo de subtítulos más grande (`.srt`, `.vtt`, `.ass`) que aceptan Grabar subtítulos e Incrustar subtítulos, en megabytes. Los archivos mayores reciben un `400` que indica el tamaño del archivo y el límite. Ponlo a 0 para que no haya límite. Un archivo de subtítulos de una película suele quedar muy por debajo de 1 MB. |
 | `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | Mayor entrada que aceptan YAML a JSON, JSON a YAML y XML a CSV, en megabytes. Los archivos mayores reciben un `400` que indica el límite configurado. Ponlo a 0 para que no haya límite específico de conversión; el límite de subida compartido (`MAX_UPLOAD_SIZE_MB`) sigue aplicándose. |
+| `MAX_CHART_DATA_POINTS` | `100` | Máximo de puntos de datos que Chart Maker dibuja de una entrada CSV o JSON. Una entrada mayor recibe un `400` que indica el límite configurado. Ponlo a 0 para que no haya límite; el SVG crece con el número de puntos, así que súbelo solo hasta donde tu servidor pueda generar el PNG. |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | Valor más largo que Editar metadatos escribe en una sola etiqueta (artista, descripción, palabras clave, etc.), en caracteres. Los valores más largos reciben un `400` que indica la etiqueta y el límite. Ponlo a 0 para que no haya límite. Súbelo si guardas pies de foto o descripciones largos. El valor de una etiqueta también tiene que caber en `MAX_SETTINGS_PAYLOAD_KB` y en el límite por argumento del sistema operativo (128 KB en Linux). |
 
 ### Herramientas de IA {#ai-tools}

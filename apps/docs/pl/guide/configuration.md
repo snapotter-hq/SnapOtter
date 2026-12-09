@@ -1,8 +1,8 @@
 ---
 description: "Wszystkie zmienne środowiskowe SnapOtter wraz z wartościami domyślnymi. Konfiguracja uwierzytelniania, przechowywania danych, modeli AI, analityki i nie tylko."
-i18n_source_hash: cbe14e3bcc5c
+i18n_source_hash: 0e2d19103f7b
 i18n_provenance: machine
-i18n_output_hash: 5859c5cd378d
+i18n_output_hash: a63282df5e5c
 i18n_hash_version: 2
 ---
 
@@ -139,6 +139,7 @@ Uwaga dotycząca telemetrii: tryb wbudowany dziedziczy domyślne ustawienie anal
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Największe pole `settings`, jakie może zawierać żądanie narzędzia, w kilobajtach, liczone w bajtach UTF-8. Żądania przekraczające limit otrzymują `400`. Ustawienie 0 oznacza brak limitu. Rzeczywiste ustawienia narzędzi są znacznie mniejsze niż 64 KB, więc tę wartość należy zwiększać tylko wtedy, gdy klient wysyła nietypowo duże ustawienia. |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | Największy plik napisów (`.srt`, `.vtt`, `.ass`), jaki przyjmują narzędzia Wypal napisy i Osadź napisy, w megabajtach. Większe pliki otrzymują `400` z podanym rozmiarem pliku i limitem. Ustawienie 0 oznacza brak limitu. Plik napisów do pełnometrażowego filmu zwykle ma znacznie mniej niż 1 MB. |
 | `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | Największa wejście, jakie przyjmują konwersje YAML na JSON, JSON na YAML i XML na CSV, w megabajtach. Większe pliki otrzymują `400` z podanym skonfigurowanym limitem. Ustawienie 0 oznacza brak limitu specyficznego dla konwersji; wspólny limit przesyłania (`MAX_UPLOAD_SIZE_MB`) nadal obowiązuje. |
+| `MAX_CHART_DATA_POINTS` | `100` | Maksymalna liczba punktów danych, które Chart Maker rysuje z jednego wejścia CSV lub JSON. Większe wejście otrzymuje `400` z podanym skonfigurowanym limitem. Ustawienie 0 oznacza brak limitu; SVG rośnie wraz z liczbą punktów, więc podnoś go tylko tak wysoko, jak renderuje Twój serwer. |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | Najdłuższa wartość, jaką Edytuj metadane zapisuje w pojedynczym tagu (wykonawca, opis, słowa kluczowe itd.), w znakach. Dłuższe wartości otrzymują `400` z nazwą tagu i limitem. Ustawienie 0 oznacza brak limitu. Zwiększ ją, jeśli przechowujesz długie podpisy lub opisy. Wartość tagu musi się też zmieścić w `MAX_SETTINGS_PAYLOAD_KB` i w limicie systemu operacyjnego na pojedynczy argument (128 KB w Linuksie). |
 
 ### Narzędzia AI {#ai-tools}
