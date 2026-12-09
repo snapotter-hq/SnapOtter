@@ -10,7 +10,7 @@
  */
 
 import type { SubmitOutcome } from "./container.js";
-import { differentialGate, type GateResult } from "./gates.js";
+import { differentialGate, engineUnavailableFor, type GateResult } from "./gates.js";
 
 export type DifferentialVerdict = "pass" | "fail" | "blocked" | "expected-reject" | "inert";
 
@@ -31,29 +31,6 @@ export interface DifferentialCase {
   values: readonly unknown[];
   /** Everything else held constant, for the inert detail. */
   base: Readonly<Record<string, unknown>>;
-}
-
-/**
- * Job errors that mean this container lacks the engine, not that the setting
- * broke something. The packages name the missing binary directly ("caire
- * binary not found", "ffmpeg binary not found", "soffice binary not found"),
- * the media and document input handlers say the engine "is not installed", and
- * the worker rewrites a failed spawn to its own phrasing. A missing feature
- * bundle in the same text is a gate too, which reads as blocked either way.
- */
-const ENGINE_UNAVAILABLE =
-  /binary not found|required engine binary could not be started|is not installed\b/i;
-
-/** The engine gate a failed job hit, or null when it failed for another reason. */
-function engineUnavailableFor(outcome: SubmitOutcome): GateResult | null {
-  if (!outcome.async || outcome.asyncOutcome !== "failed") return null;
-  const error = outcome.asyncError ?? "";
-  if (!ENGINE_UNAVAILABLE.test(error)) return null;
-  return {
-    verdict: "blocked",
-    oracle: "engine-unavailable",
-    detail: `engine unavailable on this host: ${error.slice(0, 160)}`,
-  };
 }
 
 /**

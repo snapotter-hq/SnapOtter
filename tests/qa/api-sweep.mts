@@ -35,7 +35,7 @@ import type { PictAxis } from "../helpers/zod-pict.js";
 import { login, QaClient, type SubmitOutcome } from "./lib/container.js";
 import { differentialHash, judgeDifferential } from "./lib/differential.js";
 import { fixturesFor, resolveFixture } from "./lib/fixture-index.js";
-import { gateFor } from "./lib/gates.js";
+import { engineUnavailableFor, gateFor } from "./lib/gates.js";
 import { JSON_BODY_TOOL_BODIES } from "./lib/json-body-tools.js";
 import { SECONDARY_INPUTS, SECONDARY_ONLY } from "./lib/multi-input.js";
 import {
@@ -418,6 +418,11 @@ async function classify(
     // rather than at ingress is a valid contract as long as the job reaches a
     // clean terminal failure, so judge the job, not the acknowledgement.
     if (outcome.async) {
+      // A job that died because the host lacks the engine never judged the
+      // input at all, so it can neither prove nor disprove the refusal. Report
+      // the host gap instead of counting it as a rejection (#5827).
+      const engine = engineUnavailableFor(outcome);
+      if (engine) return engine;
       if (outcome.asyncOutcome === "failed") {
         return {
           verdict: "expected-reject",
@@ -449,6 +454,11 @@ async function classify(
       };
     }
     if (outcome.asyncOutcome === "failed") {
+      // A missing engine (caire, ffmpeg, an uninstalled module) is a property
+      // of this host, not a product failure. The job names it in its SSE error
+      // frame, so read that before the generic async-failed verdict (#5827).
+      const engine = engineUnavailableFor(outcome);
+      if (engine) return engine;
       return {
         verdict: "fail",
         oracle: "async-completion",
