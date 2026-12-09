@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { APP_VERSION } from "@snapotter/shared";
-import Fastify from "fastify";
+import Fastify, { type FastifyInstance } from "fastify";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { stripBasePath } from "../../../apps/api/src/lib/base-path.js";
 import {
@@ -444,7 +444,7 @@ describe("index.html <base> rewrite", () => {
 });
 
 describe("SPA fallback disambiguation (#1275)", () => {
-  function captureWarnings(app: ReturnType<typeof Fastify>) {
+  function captureWarnings(app: FastifyInstance) {
     const warnings: string[] = [];
     vi.spyOn(app.log, "warn").mockImplementation((message: unknown) => {
       warnings.push(String(message));

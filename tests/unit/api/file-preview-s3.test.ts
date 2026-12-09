@@ -4,7 +4,7 @@ import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
-import Fastify from "fastify";
+import Fastify, { type FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const config = vi.hoisted(() => ({
@@ -149,7 +149,7 @@ vi.mock("@snapotter/media-engine", () => ({
 
 describe("GET /api/v1/files/:id/preview in S3 storage mode (#1575)", () => {
   let testDir: string;
-  let app: ReturnType<typeof Fastify>;
+  let app: FastifyInstance;
 
   beforeEach(async () => {
     testDir = join(tmpdir(), `snapotter-s3-preview-${randomUUID().slice(0, 8)}`);

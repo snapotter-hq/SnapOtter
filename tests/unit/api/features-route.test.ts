@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import multipartPlugin from "@fastify/multipart";
-import Fastify from "fastify";
+import Fastify, { type FastifyInstance } from "fastify";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const hoisted = vi.hoisted(() => {
@@ -456,7 +456,7 @@ function buildMultipartBody(fields: Array<{ name: string; filename: string; cont
 }
 
 describe("POST /api/v1/admin/features/import writeBoundedUpload close faults (#3739)", () => {
-  let app: ReturnType<typeof Fastify>;
+  let app: FastifyInstance;
 
   beforeAll(async () => {
     app = Fastify({ logger: false, bodyLimit: 32 * 1024 * 1024 });

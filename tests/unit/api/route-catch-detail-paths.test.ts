@@ -10,7 +10,7 @@ import { join } from "node:path";
 import multipart from "@fastify/multipart";
 import { apiToolPath, ToolInputError } from "@snapotter/shared";
 import AdmZip from "adm-zip";
-import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
+import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from "fastify";
 import sharp, { type Metadata, type Sharp } from "sharp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -148,7 +148,7 @@ function multipartBody(
   };
 }
 
-async function buildLoggedApp(register: (app: ReturnType<typeof Fastify>) => void | Promise<void>) {
+async function buildLoggedApp(register: (app: FastifyInstance) => void | Promise<void>) {
   const logLines: string[] = [];
   const app = Fastify({
     logger: { level: "warn", stream: { write: (line: string) => void logLines.push(line) } },
@@ -539,7 +539,7 @@ describe("route catches strip internal paths from details and log raw errors (#1
 
     const cases: {
       name: string;
-      register: (app: ReturnType<typeof Fastify>) => void | Promise<void>;
+      register: (app: FastifyInstance) => void | Promise<void>;
       url: string;
       files: () => { field?: string; name: string; type: string; data: Buffer }[];
       settings?: Record<string, unknown>;
