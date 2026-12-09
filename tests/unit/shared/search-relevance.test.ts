@@ -144,6 +144,38 @@ describe("filterRelevantTools", () => {
     const compress = tool("compress", { name: "Compress Image", keywords: ["compress"] });
     expect(filterRelevantTools(query, [compress], [], locale)).toEqual([compress]);
   });
+
+  // #5856: splitting on [^a-z0-9] left "größe" as ["gr", "e"], so neither
+  // fragment was required and every fuzzy hit survived.
+  it("keeps a diacritic query word whole and folds it for matching", () => {
+    const resize = tool("resize", { name: "Größe ändern" });
+    const crop = tool("crop");
+    expect(filterRelevantTools("größe", [resize, crop], [], "de")).toEqual([resize]);
+    expect(filterRelevantTools("größe", [crop], [], "de")).toEqual([]);
+    expect(filterRelevantTools("grosse", [resize], [], "de")).toEqual([resize]);
+  });
+
+  // #5856: a two-character CJK word names a whole task, so it gates a result
+  // even though a Latin connective of the same length never does.
+  it("requires a two-character Japanese word", () => {
+    const imageInfo = tool("image-info", { keywords: ["画像"] });
+    const crop = tool("crop");
+    expect(filterRelevantTools("画像", [imageInfo, crop], [], "ja")).toEqual([imageInfo]);
+    expect(filterRelevantTools("画像", [crop], [], "ja")).toEqual([]);
+  });
+
+  it("ignores a one-character Japanese particle", () => {
+    const merge = tool("merge-pdf", { keywords: ["結合"] });
+    const crop = tool("crop");
+    expect(filterRelevantTools("の 結合", [merge, crop], [], "ja")).toEqual([merge]);
+  });
+
+  it("leaves scripts whose vowel signs are combining marks alone", () => {
+    // Stripping Devanagari marks would reduce "हिंदी" and "हद" to the same word.
+    const hindi = tool("hindi-info", { keywords: ["हिंदी"] });
+    const other = tool("other", { keywords: ["हद"] });
+    expect(filterRelevantTools("हिंदी", [hindi, other], [], "hi")).toEqual([hindi]);
+  });
 });
 
 describe("withConverterFallback", () => {

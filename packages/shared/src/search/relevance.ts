@@ -39,7 +39,30 @@ const STOP_WORDS = new Set([
   ],
 ]);
 
-const splitWords = (text: string) => text.split(/[^a-z0-9]+/).filter(Boolean);
+/** A word made only of Latin letters, marks and numbers, where the marks are diacritics. */
+const isLatinWord = (word: string) => !/[^\p{Script=Latin}\p{M}\p{N}]/u.test(word);
+
+/**
+ * Split on anything that is not a Unicode letter, mark or number, so a word
+ * with a diacritic ("größe") or in another script ("画像") stays whole instead
+ * of leaving fragments too short to require (#5856). Marks stay with their base
+ * letter, since removing them from the split would break Devanagari and Thai
+ * words at every vowel sign. Latin diacritics then fold to their base letter
+ * and the German ß to "ss", so "größe" and "grosse" read alike; other scripts
+ * keep their marks because a vowel sign or tone changes the word.
+ */
+const splitWords = (text: string): string[] =>
+  text
+    .split(/[^\p{L}\p{M}\p{N}]+/u)
+    .filter(Boolean)
+    .map((word) =>
+      isLatinWord(word)
+        ? word
+            .normalize("NFD")
+            .replace(/\p{M}+/gu, "")
+            .replace(/ß/g, "ss")
+        : word,
+    );
 
 /**
  * Every word a tool can be found by, both as written ("spreadsheet") and as the
@@ -77,7 +100,20 @@ function requiredWords(query: string, locale: string): string[] {
 }
 
 function requiredOf(words: string[]): string[] {
-  return words.filter((word) => word !== "to" && word.length > 2 && !STOP_WORDS.has(word));
+  return words.filter((word) => word !== "to" && !STOP_WORDS.has(word) && !isShortConnective(word));
+}
+
+/**
+ * A word too short to require a match for. One- and two-letter ASCII words are
+ * the "zu", "en" and "do" of our Latin-script locales, and a single other
+ * character is usually a Japanese particle ("の"), so none of them gates a
+ * result. A two-character CJK word names a whole task ("圧縮", "画像"), so it
+ * does (#5856).
+ */
+function isShortConnective(word: string): boolean {
+  if (word.length > 2) return false;
+  if (word.length === 1) return true;
+  return /^\p{ASCII}+$/u.test(word);
 }
 
 /** Whether a and b are at most one insertion, deletion, substitution or adjacent swap apart. */
