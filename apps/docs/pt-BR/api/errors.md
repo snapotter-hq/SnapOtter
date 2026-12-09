@@ -1,9 +1,9 @@
 ---
 title: "Códigos de erro"
 description: "O formato do corpo de erro, os códigos estáveis e o que fazer em cada caso."
-i18n_source_hash: dcc32cca30d1
+i18n_source_hash: ff5f0f462e09
 i18n_provenance: machine
-i18n_output_hash: f135ee4060bb
+i18n_output_hash: 618cc38a88e1
 i18n_hash_version: 2
 ---
 
@@ -145,6 +145,7 @@ Ferramentas, execuções em lote e pipelines que precisam de um pacote de IA opc
 | `FEATURE_NOT_INSTALLED` | 409, ou 400 no modo de rosto do Smart Crop | A ferramenta, ou uma etapa de um pipeline ou lote, precisa de um pacote que não está instalado. O corpo inclui `feature` (o ID do pacote) e `featureName`. | Instale o pacote em Configurações e tente novamente. |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | Uma instalação ou importação offline foi recusada porque as bibliotecas x86-64 do pacote precisam de AVX e a CPU deste servidor não tem. Nada foi baixado nem instalado. O corpo inclui `feature` (o ID do pacote) e `reason` (`cpu-no-avx`). `GET /api/v1/features` informa o mesmo pacote com `compatibility: "incompatible"` e `compatibilityReason: "cpu-no-avx"`. | Execute o SnapOtter em uma CPU com AVX ou em arm64. Os outros pacotes continuam sendo instalados. |
 | `FEATURE_INSTALL_BUSY` | 409 | Um cancelamento foi recusado porque o instalador está gravando no ambiente de IA compartilhado, e interrompê-lo ali quebraria todas as ferramentas de IA instaladas. | Espere a instalação terminar e, se não quiser o pacote, desinstale-o depois. |
+| `install-lock-perms` | 503 | O arquivo de bloqueio da instalação de IA no volume de dados pertence a outro usuário e é acessível a todos, então o instalador não obtém o bloqueio. | Um administrador corrige a propriedade do volume de dados para que `PUID` e `PGID` correspondam ao usuário do aplicativo, ou exclui `<data>/ai/install.flock`, e tenta de novo. |
 | `FEATURE_INCOMPATIBLE` | 501, ou 400 quando o Fast OCR recebe um idioma que não consegue ler | O recurso instalado não consegue atender à qualidade ou ao idioma solicitado. | Altere a configuração ou instale um pacote que ofereça suporte. |
 | `ENGINE_UNAVAILABLE` | 503 | Um mecanismo necessário não pôde ser iniciado, ou um runtime de OCR foi removido depois que a requisição foi validada. | Tente novamente depois que um administrador reparar ou reinstalar o recurso. |
 | `BROWSER_NOT_AVAILABLE` | 503 | O Chromium não está instalado, então HTML para imagem não pode ser executado. | Peça a um administrador que instale o navegador. |
@@ -211,6 +212,12 @@ Uma rota de ferramenta ou de upload responde 503 quando o servidor não consegue
 ## Pipelines e lote {#pipeline-codes}
 
 Requisições de pipeline e de lote retornam os códigos de recurso acima para cada etapa que precisa de um pacote. Um ID de job que já está em uso retorna `CONFLICT` com status 409. Envie um novo ID de job.
+
+Um lote que termina mas não encontra um de seus arquivos processados na hora de empacotar faz o job de finalização falhar, e nenhum ZIP é gerado.
+
+| `code` | Status | Significado | O que fazer |
+|--------|--------|---------|------------|
+| `batch-output-missing` | 500 | Um arquivo processado desapareceu antes de o lote ser empacotado, normalmente porque foi excluído enquanto o lote ainda estava em execução. | Execute o lote de novo. |
 
 ## Configurações {#settings-codes}
 

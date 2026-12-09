@@ -1,9 +1,9 @@
 ---
 title: "錯誤碼"
 description: "錯誤回應的內容結構、穩定的錯誤碼，以及各項錯誤的處理方式。"
-i18n_source_hash: dcc32cca30d1
+i18n_source_hash: ff5f0f462e09
 i18n_provenance: machine
-i18n_output_hash: ecb2753028de
+i18n_output_hash: 6663eb6afd31
 i18n_hash_version: 2
 ---
 
@@ -145,6 +145,7 @@ SCIM 路由傳回 RFC 7644 錯誤封套（`schemas`、`detail`、`status`，有�
 | `FEATURE_NOT_INSTALLED` | 409，或智慧裁切的人臉模式為 400 | 工具，或管線或批次中的某個步驟，需要尚未安裝的套件。內容包含 `feature`（套件 ID）與 `featureName`。 | 請在設定中安裝該套件，然後重試。 |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | 安裝或離線匯入遭到拒絕，因為該套件的 x86-64 函式庫需要 AVX，而此伺服器的 CPU 不支援。沒有下載或安裝任何內容。內容包含 `feature`（套件 ID）與 `reason`（`cpu-no-avx`）。`GET /api/v1/features` 會以 `compatibility: "incompatible"` 與 `compatibilityReason: "cpu-no-avx"` 回報同一個套件。 | 請在支援 AVX 的 CPU 或 arm64 上執行 SnapOtter。其他套件仍可安裝。 |
 | `FEATURE_INSTALL_BUSY` | 409 | 取消遭到拒絕，因為安裝程式正在寫入共用的 AI 環境，在此時停止它會破壞所有已安裝的 AI 工具。 | 請等待安裝完成，若不想保留該套件，再將其解除安裝。 |
+| `install-lock-perms` | 503 | 資料磁碟區上的 AI 安裝鎖定檔案屬於其他使用者，且任何人都能存取，因此安裝程式不會取得鎖定。 | 由管理員調整資料磁碟區的擁有權，讓 `PUID` 和 `PGID` 與應用程式使用者一致，或刪除 `<data>/ai/install.flock`，然後重試。 |
 | `FEATURE_INCOMPATIBLE` | 501，或快速 OCR 收到它無法讀取的語言時為 400 | 已安裝的功能無法提供所要求的品質或語言。 | 請變更設定，或安裝支援該項目的套件。 |
 | `ENGINE_UNAVAILABLE` | 503 | 必要的引擎無法啟動，或在請求通過驗證後 OCR 執行環境被移除。 | 請在管理員修復或重新安裝該功能後重試。 |
 | `BROWSER_NOT_AVAILABLE` | 503 | 未安裝 Chromium，因此 HTML 轉圖片無法執行。 | 請管理員安裝該瀏覽器。 |
@@ -211,6 +212,12 @@ SCIM 路由傳回 RFC 7644 錯誤封套（`schemas`、`detail`、`status`，有�
 ## 管線與批次 {#pipeline-codes}
 
 管線與批次請求，對於每個需要套件的步驟，會回傳上述的功能代碼。已在使用中的工作 ID 會回傳 `CONFLICT`，狀態碼為 409。請傳送新的工作 ID。
+
+批次作業完成後，若在封裝時找不到某個已處理的檔案，finalize 作業就會失敗，且不會產生 ZIP。
+
+| `code` | 狀態碼 | 說明 | 處理方式 |
+|--------|--------|---------|------------|
+| `batch-output-missing` | 500 | 封裝批次作業之前，某個已處理的檔案不見了，通常是因為它在批次作業仍在執行時被刪除。 | 重新執行該批次作業。 |
 
 ## 設定 {#settings-codes}
 

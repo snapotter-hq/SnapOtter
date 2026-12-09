@@ -1,9 +1,9 @@
 ---
 title: "Felkoder"
 description: "Felsvarets form, de stabila koderna och vad du ska göra åt var och en."
-i18n_source_hash: dcc32cca30d1
+i18n_source_hash: ff5f0f462e09
 i18n_provenance: machine
-i18n_output_hash: 54eb2f9f8d54
+i18n_output_hash: b354cf3e55d3
 i18n_hash_version: 2
 ---
 
@@ -145,6 +145,7 @@ Verktyg, batchkörningar och pipelines som behöver ett valfritt AI-paket använ
 | `FEATURE_NOT_INSTALLED` | 409, eller 400 från Smart Crops ansiktsläge | Verktyget, eller ett steg i en pipeline eller batch, behöver ett paket som inte är installerat. Svaret innehåller `feature` (paketets ID) och `featureName`. | Installera paketet i Inställningar och försök sedan igen. |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | En installation eller offline-import nekades eftersom paketets x86-64-bibliotek kräver AVX och den här serverns CPU saknar det. Inget laddades ned eller installerades. Svaret innehåller `feature` (paketets ID) och `reason` (`cpu-no-avx`). `GET /api/v1/features` rapporterar samma paket med `compatibility: "incompatible"` och `compatibilityReason: "cpu-no-avx"`. | Kör SnapOtter på en CPU med AVX, eller på arm64. Andra paket kan fortfarande installeras. |
 | `FEATURE_INSTALL_BUSY` | 409 | Ett avbrott nekades eftersom installationsprogrammet skriver till den delade AI-miljön, och att stoppa det där skulle förstöra varje installerat AI-verktyg. | Vänta tills installationen är klar och avinstallera sedan paketet om du inte vill ha det. |
+| `install-lock-perms` | 503 | AI-installationens låsfil på datavolymen ägs av en annan användare och är åtkomlig för alla, så installationsprogrammet tar inte låset. | En administratör rättar ägandet av datavolymen så att `PUID` och `PGID` matchar appanvändaren, eller tar bort `<data>/ai/install.flock`, och försöker sedan igen. |
 | `FEATURE_INCOMPATIBLE` | 501, eller 400 när Fast OCR får ett språk den inte kan läsa | Den installerade funktionen kan inte hantera den begärda kvaliteten eller det begärda språket. | Ändra inställningen eller installera ett paket som stöder den. |
 | `ENGINE_UNAVAILABLE` | 503 | En nödvändig motor kunde inte starta, eller en OCR-körmiljö togs bort efter att begäran validerats. | Försök igen efter att en administratör har reparerat eller installerat om funktionen. |
 | `BROWSER_NOT_AVAILABLE` | 503 | Chromium är inte installerat, så HTML till bild kan inte köras. | Be en administratör installera webbläsaren. |
@@ -211,6 +212,12 @@ En verktygs- eller uppladdningsrutt svarar 503 när servern inte kan lagra uppla
 ## Pipelines och batch {#pipeline-codes}
 
 Pipeline- och batchbegäranden returnerar funktionskoderna ovan för varje steg som behöver ett paket. Ett jobb-ID som redan används returnerar `CONFLICT` med status 409. Skicka ett nytt jobb-ID.
+
+En batch som blir klar men inte hittar en av sina bearbetade filer vid paketeringen får finalize-jobbet att misslyckas, och ingen ZIP skapas.
+
+| `code` | Status | Betydelse | Vad du ska göra |
+|--------|--------|---------|------------|
+| `batch-output-missing` | 500 | En bearbetad fil försvann innan batchen kunde paketeras, oftast för att den raderades medan batchen fortfarande kördes. | Kör batchen igen. |
 
 ## Inställningar {#settings-codes}
 

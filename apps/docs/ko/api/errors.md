@@ -1,9 +1,9 @@
 ---
 title: "오류 코드"
 description: "오류 본문의 형식, 안정적인 코드, 그리고 각 코드에 대한 대응 방법입니다."
-i18n_source_hash: dcc32cca30d1
+i18n_source_hash: ff5f0f462e09
 i18n_provenance: machine
-i18n_output_hash: 87a53fe93445
+i18n_output_hash: d4cc6f9c9138
 i18n_hash_version: 2
 ---
 
@@ -145,6 +145,7 @@ SCIM 경로는 RFC 7644 오류 봉투(`schemas`, `detail`, `status`, 때로는 `
 | `FEATURE_NOT_INSTALLED` | 409, 또는 스마트 크롭의 얼굴 모드에서는 400 | 도구, 또는 파이프라인이나 배치의 한 단계에 설치되지 않은 번들이 필요합니다. 본문에는 `feature`(번들 ID)와 `featureName`가 포함됩니다. | 설정에서 번들을 설치한 후 다시 시도하세요. |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | 번들의 x86-64 라이브러리에 AVX가 필요한데 이 서버의 CPU에는 AVX가 없어 설치 또는 오프라인 가져오기가 거부되었습니다. 다운로드되거나 설치된 것은 없습니다. 본문에는 `feature`(번들 ID)과 `reason`(`cpu-no-avx`)이 포함됩니다. `GET /api/v1/features`는 같은 번들을 `compatibility: "incompatible"` 및 `compatibilityReason: "cpu-no-avx"`와 함께 보고합니다. | AVX가 있는 CPU 또는 arm64에서 SnapOtter를 실행하세요. 다른 번들은 계속 설치할 수 있습니다. |
 | `FEATURE_INSTALL_BUSY` | 409 | 설치 프로그램이 공유 AI 환경에 쓰는 중이라 취소가 거부되었습니다. 그 시점에 중단하면 설치된 모든 AI 도구가 깨지기 때문입니다. | 설치가 끝날 때까지 기다린 뒤, 번들이 필요 없으면 제거하세요. |
+| `install-lock-perms` | 503 | 데이터 볼륨의 AI 설치 잠금 파일이 다른 사용자 소유이며 누구나 접근할 수 있어 설치 프로그램이 잠금을 잡지 않습니다. | 관리자가 데이터 볼륨 소유권을 고쳐 `PUID`와 `PGID`를 앱 사용자와 맞추거나 `<data>/ai/install.flock`을 삭제한 뒤 다시 시도하세요. |
 | `FEATURE_INCOMPATIBLE` | 501, 또는 빠른 OCR이 읽을 수 없는 언어를 받으면 400 | 설치된 기능이 요청한 품질이나 언어를 처리할 수 없습니다. | 설정을 변경하거나 해당 설정을 지원하는 번들을 설치하세요. |
 | `ENGINE_UNAVAILABLE` | 503 | 필요한 엔진을 시작하지 못했거나, 요청이 검증된 후 OCR 런타임이 제거되었습니다. | 관리자가 기능을 복구하거나 다시 설치한 후 다시 시도하세요. |
 | `BROWSER_NOT_AVAILABLE` | 503 | Chromium이 설치되어 있지 않아 HTML을 이미지로 변환할 수 없습니다. | 관리자에게 브라우저 설치를 요청하세요. |
@@ -211,6 +212,12 @@ SCIM 경로는 RFC 7644 오류 봉투(`schemas`, `detail`, `status`, 때로는 `
 ## 파이프라인과 배치 {#pipeline-codes}
 
 파이프라인과 배치 요청은 번들이 필요한 각 단계에 대해 위의 기능 코드를 반환합니다. 이미 사용 중인 작업 ID는 상태 409와 함께 `CONFLICT`를 반환합니다. 새 작업 ID를 보내세요.
+
+배치가 끝났지만 패키징 시점에 처리된 파일 하나를 찾을 수 없으면 finalize 작업이 실패하고 ZIP은 만들어지지 않습니다.
+
+| `code` | 상태 | 의미 | 대응 방법 |
+|--------|--------|---------|------------|
+| `batch-output-missing` | 500 | 배치를 패키징하기 전에 처리된 파일이 사라졌습니다. 보통 배치가 아직 실행 중일 때 삭제된 경우입니다. | 배치를 다시 실행하세요. |
 
 ## 설정 {#settings-codes}
 
