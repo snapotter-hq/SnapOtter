@@ -5217,6 +5217,8 @@ export const th: TranslationKeys = {
       defaultToolViewDescription: "วิธีแสดงเครื่องมือบนหน้าหลัก",
       sidebarOption: "แถบข้าง",
       fullscreenGridOption: "กริดเต็มจอ",
+      showSponsorButtonLabel: "ปุ่มสนับสนุน",
+      showSponsorButtonDescription: "แสดงปุ่มสนับสนุนในแถบนำทางด้านบน",
       appVersionLabel: "เวอร์ชันแอป",
       appVersionDescription: "เวอร์ชันปัจจุบันของ SnapOtter",
       saveButton: "บันทึกการตั้งค่า",

@@ -5242,6 +5242,8 @@ export const ja: TranslationKeys = {
       defaultToolViewDescription: "ホームページでのツールの表示方法",
       sidebarOption: "サイドバー",
       fullscreenGridOption: "フルスクリーングリッド",
+      showSponsorButtonLabel: "支援ボタン",
+      showSponsorButtonDescription: "上部ナビゲーションに支援ボタンを表示します",
       appVersionLabel: "アプリバージョン",
       appVersionDescription: "SnapOtterの現在のバージョン",
       saveButton: "設定を保存",

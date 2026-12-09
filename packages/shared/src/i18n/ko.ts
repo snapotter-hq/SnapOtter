@@ -5214,6 +5214,8 @@ export const ko: TranslationKeys = {
       defaultToolViewDescription: "홈페이지에서 도구가 표시되는 방식",
       sidebarOption: "사이드바",
       fullscreenGridOption: "전체화면 그리드",
+      showSponsorButtonLabel: "후원 버튼",
+      showSponsorButtonDescription: "상단 탐색 모음에 후원 버튼 표시",
       appVersionLabel: "앱 버전",
       appVersionDescription: "SnapOtter 현재 버전",
       saveButton: "설정 저장",

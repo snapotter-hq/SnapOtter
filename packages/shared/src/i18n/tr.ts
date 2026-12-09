@@ -5294,6 +5294,8 @@ export const tr: TranslationKeys = {
       defaultToolViewDescription: "Ana sayfada araçların nasıl görüntüleneceği",
       sidebarOption: "Kenar Çubuğu",
       fullscreenGridOption: "Tam Ekran Izgara",
+      showSponsorButtonLabel: "Destek Düğmesi",
+      showSponsorButtonDescription: "Destek düğmesini üst gezinme çubuğunda göster",
       appVersionLabel: "Uygulama Sürümü",
       appVersionDescription: "SnapOtter'ın mevcut sürümü",
       saveButton: "Ayarları Kaydet",

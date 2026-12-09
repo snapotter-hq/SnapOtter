@@ -5220,6 +5220,8 @@ export const en = {
       defaultToolViewDescription: "How tools are displayed on the home page",
       sidebarOption: "Sidebar",
       fullscreenGridOption: "Fullscreen Grid",
+      showSponsorButtonLabel: "Support Button",
+      showSponsorButtonDescription: "Show the support button in the top navigation",
       appVersionLabel: "App Version",
       appVersionDescription: "Current version of SnapOtter",
       saveButton: "Save Settings",
