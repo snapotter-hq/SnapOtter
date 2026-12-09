@@ -86,6 +86,7 @@ beforeAll(() => {
 const ROUND_TRIP_TOOLS = [
   "adjust-colors",
   "border",
+  "circle-crop",
   "color-blindness",
   "compress",
   "crop",
@@ -97,20 +98,13 @@ const ROUND_TRIP_TOOLS = [
   "replace-color",
   "resize",
   "rotate",
+  "rounded-crop",
   "sharpening",
   "strip-metadata",
   "text-overlay",
   "vignette",
   "watermark-text",
 ] as const;
-
-/**
- * Tools that always encode PNG, which has no animation Sharp can write. These
- * are expected to return a still, and the point of pinning it is that the
- * still must be one frame at its own size, not the frames stacked into one
- * image `pages` times too tall.
- */
-const PNG_ONLY_TOOLS = ["circle-crop", "rounded-crop"] as const;
 
 async function runTool(toolId: string, buffer: Buffer, filename: string): Promise<Buffer> {
   const config = getToolConfig(toolId);
@@ -773,13 +767,50 @@ describe("converting an animation to a still format does not stack frames (#1083
   );
 });
 
-describe("PNG-only tools flatten instead of stacking frames (#1083)", () => {
-  it.each(PNG_ONLY_TOOLS)("%s returns a single frame at frame size", async (toolId) => {
-    const out = await runTool(toolId, await gifSource(), "frames.gif");
-    const shape = await frameShape(out);
+describe("circle-crop and rounded-crop keep animation by emitting WebP (#1182)", () => {
+  // Both tools punch transparent corners, so PNG is the right container for a
+  // still. PNG cannot hold frames, and Sharp cannot write APNG (#1181), so an
+  // animation switches to WebP, which carries 8-bit alpha. GIF is not an
+  // option: its 1-bit alpha would jag the circle edge.
+  it.each([
+    { toolId: "circle-crop", suffix: "_circle" },
+    { toolId: "rounded-crop", suffix: "_rounded" },
+  ])("$toolId returns an animated WebP for a multi-frame GIF", async ({ toolId, suffix }) => {
+    const config = getToolConfig(toolId);
+    if (!config) throw new Error(`${toolId} must be registered`);
 
-    // A stacked strip would be three times as tall.
-    expect(shape).toEqual({ pages: 1, width: FRAME_SIZE, pageHeight: FRAME_SIZE });
+    const result = await config.process(
+      await gifSource(),
+      config.settingsSchema.parse(defaultSettingsFor(toolId)),
+      "frames.gif",
+    );
+
+    expect(result.contentType).toBe("image/webp");
+    expect(result.filename).toBe(`frames${suffix}.webp`);
+    expect(await frameShape(result.buffer)).toEqual({
+      pages: 3,
+      width: FRAME_SIZE,
+      pageHeight: FRAME_SIZE,
+    });
+    expect(await frameTiming(result.buffer)).toEqual({ delay: FRAME_DELAYS, loop: FRAME_LOOP });
+  });
+
+  it.each([
+    { toolId: "circle-crop", expectedFilename: "test-200x150_circle.png" },
+    { toolId: "rounded-crop", expectedFilename: "test-200x150_rounded.png" },
+  ])("$toolId keeps PNG for a still", async ({ toolId, expectedFilename }) => {
+    const config = getToolConfig(toolId);
+    if (!config) throw new Error(`${toolId} must be registered`);
+
+    const result = await config.process(
+      readFixture(fixtures.image.base.png200),
+      config.settingsSchema.parse(defaultSettingsFor(toolId)),
+      "test-200x150.png",
+    );
+
+    expect(result.contentType).toBe("image/png");
+    expect(result.filename).toBe(expectedFilename);
+    expect((await frameShape(result.buffer)).pages).toBe(1);
   });
 });
 
