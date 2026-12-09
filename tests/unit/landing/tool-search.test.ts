@@ -1,4 +1,4 @@
-import { CATEGORIES, en, TOOLS, toolSection } from "@snapotter/shared";
+import { CATEGORIES, en, loadTranslations, TOOLS, toolSection } from "@snapotter/shared";
 import { describe, expect, it } from "vitest";
 import {
   buildToolRequestDiscussionUrl,
@@ -162,6 +162,19 @@ const realTools: ToolSearchItem[] = TOOLS.map((tool) => {
     workflowAliases: [],
   };
 });
+
+async function localizedRealTools(locale: string): Promise<ToolSearchItem[]> {
+  const dict = await loadTranslations(locale);
+  const toolStrings =
+    (dict as unknown as { tools?: Record<string, { name?: string; description?: string }> })
+      .tools ?? {};
+  return realTools.map((tool) => ({
+    ...tool,
+    name: toolStrings[tool.id]?.name ?? tool.name,
+    description: toolStrings[tool.id]?.description ?? tool.description,
+    englishName: tool.name,
+  }));
+}
 
 const genericConverterIds = ["convert", "convert-audio", "convert-video", "convert-spreadsheet"];
 const pdfConversionIds = new Set([
@@ -407,6 +420,34 @@ describe("landing searchTools with real catalog metadata", () => {
     ["20kb", "compress-image-to-20kb"],
   ])("a sized query %j still leads with %s", (query, id) => {
     const result = searchTools(realTools, { query, modality: "all", limit: 8 });
+    expect(result.results[0]?.item.id).toBe(id);
+  });
+
+  // #1363: the exact-keyword bonus compares the query against the translated
+  // name, but keywords stay English, so on a translated page the two never
+  // lined up and a bare "compress" left every compress tool tied. The name
+  // check falls back to the English name, so the ranking matches English.
+  it.each(["en", "de", "ja", "fr", "es"])(
+    'a bare "compress" leads with the base tool on the %s page',
+    async (locale) => {
+      const result = searchTools(await localizedRealTools(locale), {
+        query: "compress",
+        modality: "all",
+        limit: 8,
+      });
+      expect(result.results[0]?.item.id).toBe("compress");
+    },
+  );
+
+  it.each([
+    ["compress to 50kb", "compress-image-to-50kb"],
+    ["compress image to 50kb", "compress-image-to-50kb"],
+  ])("a sized query %j still leads with %s on a translated page", async (query, id) => {
+    const result = searchTools(await localizedRealTools("de"), {
+      query,
+      modality: "all",
+      limit: 8,
+    });
     expect(result.results[0]?.item.id).toBe(id);
   });
 
