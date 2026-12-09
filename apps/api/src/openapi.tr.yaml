@@ -854,6 +854,75 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/signature-for-forms:
+    post:
+      operationId: signatureForForms
+      tags:
+        - Image
+      summary: Formlar için İmza
+      description: İmzayı mürekkebe kadar kırpın, tam piksel boyutuna yerleştirin ve dosyayı bir boyut sınırının altında tutun. Boş veya mürekkepsiz bir tarama NO_SIGNATURE_INK ile reddedilir.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: İşlenecek imza fotoğrafı veya taraması
+                settings:
+                  type: string
+                  description: |-
+                    Seçenekleri içeren JSON dizesi:
+                    - `width` (tam sayı, varsayılan 140) ve `height` (tam sayı, varsayılan 60) - Piksel cinsinden tam çıktı kutusu
+                    - `background` (dize, varsayılan "white") - Şunlardan biri: white, transparent
+                    - `format` (dize, varsayılan "png") - Şunlardan biri: png, jpeg. Saydam çıktı her zaman PNG olur
+                    - `maxSizeKb` (sayı, varsayılan 10) - KB cinsinden bayt sınırı, burada 1 KB = 1000 bayt
+                    - `threshold` (tam sayı 1-254, varsayılan 180) - Gri tonlamalı mürekkep eşiği
+                    Yalnızca kutuyu küçülterek sığan bir sınır TARGET_SIZE_UNREACHABLE ile başarısız olur.
+            example:
+              file: signature.png
+              settings: '{}'
+      responses:
+        '200':
+          description: İşlenmiş imza
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/signature_signature.png
+                originalSize: 1
+                processedSize: 1
+                width: 140
+                height: 60
+                background: white
+                format: png
+                maxSizeKb: 10
+                byteSize: 1
+        '400':
+          description: Geçersiz giriş
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Kimlik doğrulama gerekli
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/compress-image-to-20kb:
     post:
       operationId: compressImageTo20KbTool
@@ -30448,6 +30517,14 @@ x-i18n:
       sourceHash: 229888fd01a8
       provenance: machine
       outputHash: 480c391511d1
+    paths./api/v1/tools/image/signature-for-forms.post.summary:
+      sourceHash: 5912f3936380
+      provenance: human
+      outputHash: 59e03e9f0160
+    paths./api/v1/tools/image/signature-for-forms.post.description:
+      sourceHash: 1e7903b6aaf0
+      provenance: human
+      outputHash: 0cb3d4dbe14b
     paths./api/v1/tools/image/compress-image-to-20kb.post.summary:
       sourceHash: 7b2b9d14367f
       provenance: machine
@@ -34267,6 +34344,26 @@ x-i18n:
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
+      outputHash: 71487691d646
+    ptr:/paths/~1api~1v1~1tools~1image~1signature-for-forms/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 93b9ed34e675
+      provenance: human
+      outputHash: a4de04645270
+    ptr:/paths/~1api~1v1~1tools~1image~1signature-for-forms/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 8fd8edfe6996
+      provenance: human
+      outputHash: 22bc7cb7b999
+    ptr:/paths/~1api~1v1~1tools~1image~1signature-for-forms/post/responses/200/description:
+      sourceHash: b7099b74ef88
+      provenance: human
+      outputHash: d8c64c0d4f61
+    ptr:/paths/~1api~1v1~1tools~1image~1signature-for-forms/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: human
+      outputHash: b5c825dbe620
+    ptr:/paths/~1api~1v1~1tools~1image~1signature-for-forms/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: human
       outputHash: 71487691d646
     ptr:/paths/~1api~1v1~1tools~1image~1compress-image-to-20kb/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: fc096ef1c0b6

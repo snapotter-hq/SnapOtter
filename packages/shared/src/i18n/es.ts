@@ -6330,6 +6330,8 @@ export const es: TranslationKeys = {
         "Este archivo no es un GIF animado. Elige un GIF animado y vuelve a intentarlo.",
       NO_PENDING_ENROLLMENT:
         "No hay ninguna configuración de dos pasos en curso. Empieza de nuevo.",
+      NO_SIGNATURE_INK:
+        "No se encontró tinta de firma con este umbral. Sube el umbral o sube un escaneo más oscuro.",
       OIDC_DISCOVERY_FAILED: "No se pudo contactar con el proveedor de inicio de sesión único.",
       OIDC_DISCOVERY_TIMEOUT: "El proveedor de inicio de sesión único no respondió a tiempo.",
       OIDC_END_SESSION_INVALID:

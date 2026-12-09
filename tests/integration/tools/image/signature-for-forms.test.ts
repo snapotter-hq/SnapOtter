@@ -167,10 +167,13 @@ describe("signature-for-forms", () => {
     expect(JSON.parse(res.body).code).toBe("NO_SIGNATURE_INK");
   });
 
-  it("rejects settings without a size or a cap", async () => {
-    const res = await postSignature({ background: "white" });
-    expect(res.statusCode).toBe(400);
-    const body = JSON.parse(res.body);
-    expect(body.error).toBe("Invalid settings");
+  it("rejects an invalid size or cap", async () => {
+    const badWidth = await postSignature({ ...BASE, width: -5 });
+    expect(badWidth.statusCode).toBe(400);
+    expect(JSON.parse(badWidth.body).error).toBe("Invalid settings");
+
+    const badCap = await postSignature({ ...BASE, maxSizeKb: 0 });
+    expect(badCap.statusCode).toBe(400);
+    expect(JSON.parse(badCap.body).error).toBe("Invalid settings");
   });
 });

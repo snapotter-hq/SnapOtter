@@ -6373,6 +6373,8 @@ export const de: TranslationKeys = {
       NOT_ANIMATED:
         "Diese Datei ist kein animiertes GIF. Wählen Sie ein animiertes GIF, und versuchen Sie es erneut.",
       NO_PENDING_ENROLLMENT: "Es läuft keine Zwei-Faktor-Einrichtung. Starten Sie sie erneut.",
+      NO_SIGNATURE_INK:
+        "Bei dieser Schwelle wurde keine Unterschriftentinte gefunden. Erhöhen Sie die Schwelle oder laden Sie einen dunkleren Scan hoch.",
       OIDC_DISCOVERY_FAILED: "Der Single-Sign-on-Anbieter konnte nicht erreicht werden.",
       OIDC_DISCOVERY_TIMEOUT: "Der Single-Sign-on-Anbieter hat nicht rechtzeitig geantwortet.",
       OIDC_END_SESSION_INVALID: "Die Abmeldeadresse des Single Sign-on ist ungültig.",

@@ -5915,6 +5915,7 @@ export const zhCN: TranslationKeys = {
       MUST_CHANGE_PASSWORD: "继续之前，你必须先修改密码。",
       NOT_ANIMATED: "此文件不是动态 GIF。请选择动态 GIF，然后重试。",
       NO_PENDING_ENROLLMENT: "当前没有进行中的两步验证设置。请重新开始设置。",
+      NO_SIGNATURE_INK: "在此阈值下未找到签名墨迹。请提高阈值或上传更深的扫描件。",
       OIDC_DISCOVERY_FAILED: "无法连接到单点登录提供方。",
       OIDC_DISCOVERY_TIMEOUT: "单点登录提供方未及时响应。",
       OIDC_END_SESSION_INVALID: "单点登录的退出地址无效。",

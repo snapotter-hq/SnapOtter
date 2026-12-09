@@ -854,6 +854,75 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/signature-for-forms:
+    post:
+      operationId: signatureForForms
+      tags:
+        - Image
+      summary: 양식용 서명
+      description: 서명을 잉크까지 잘라 정확한 픽셀 크기에 맞추고 파일을 크기 한도 아래로 유지합니다. 비어 있거나 잉크가 없는 스캔은 NO_SIGNATURE_INK로 거부됩니다.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 처리할 서명 사진 또는 스캔
+                settings:
+                  type: string
+                  description: |-
+                    옵션이 담긴 JSON 문자열:
+                    - `width`(정수, 기본값 140)와 `height`(정수, 기본값 60) - 픽셀 단위의 정확한 출력 상자
+                    - `background`(문자열, 기본값 "white") - white, transparent 중 하나
+                    - `format`(문자열, 기본값 "png") - png, jpeg 중 하나. 투명 출력은 항상 PNG
+                    - `maxSizeKb`(숫자, 기본값 10) - KB 단위 바이트 한도(1 KB = 1000바이트)
+                    - `threshold`(정수 1-254, 기본값 180) - 회색조 잉크 임계값
+                    상자를 줄여야만 맞출 수 있는 한도는 TARGET_SIZE_UNREACHABLE로 실패합니다.
+            example:
+              file: signature.png
+              settings: '{}'
+      responses:
+        '200':
+          description: 처리된 서명
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/signature_signature.png
+                originalSize: 1
+                processedSize: 1
+                width: 140
+                height: 60
+                background: white
+                format: png
+                maxSizeKb: 10
+                byteSize: 1
+        '400':
+          description: 잘못된 입력
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증 필요
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/compress-image-to-20kb:
     post:
       operationId: compressImageTo20KbTool
@@ -30443,6 +30512,14 @@ x-i18n:
       sourceHash: 229888fd01a8
       provenance: machine
       outputHash: b02050d59d0e
+    paths./api/v1/tools/image/signature-for-forms.post.summary:
+      sourceHash: 5912f3936380
+      provenance: human
+      outputHash: 0c65682ed1a2
+    paths./api/v1/tools/image/signature-for-forms.post.description:
+      sourceHash: 1e7903b6aaf0
+      provenance: human
+      outputHash: 46b94665eb8f
     paths./api/v1/tools/image/compress-image-to-20kb.post.summary:
       sourceHash: 7b2b9d14367f
       provenance: machine
@@ -34262,6 +34339,26 @@ x-i18n:
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
+      outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1tools~1image~1signature-for-forms/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 93b9ed34e675
+      provenance: human
+      outputHash: b3ca9a6188c7
+    ptr:/paths/~1api~1v1~1tools~1image~1signature-for-forms/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 8fd8edfe6996
+      provenance: human
+      outputHash: c5868166c5c2
+    ptr:/paths/~1api~1v1~1tools~1image~1signature-for-forms/post/responses/200/description:
+      sourceHash: b7099b74ef88
+      provenance: human
+      outputHash: 5ccbbed4fc79
+    ptr:/paths/~1api~1v1~1tools~1image~1signature-for-forms/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: human
+      outputHash: a65096e342c8
+    ptr:/paths/~1api~1v1~1tools~1image~1signature-for-forms/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: human
       outputHash: 3f38a45f6f11
     ptr:/paths/~1api~1v1~1tools~1image~1compress-image-to-20kb/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: fc096ef1c0b6

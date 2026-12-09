@@ -6360,6 +6360,8 @@ export const fr: TranslationKeys = {
       NOT_ANIMATED: "Ce fichier n'est pas un GIF animé. Choisissez un GIF animé, puis réessayez.",
       NO_PENDING_ENROLLMENT:
         "Aucune configuration de l'authentification en deux étapes n'est en cours. Recommencez.",
+      NO_SIGNATURE_INK:
+        "Aucune encre de signature n'a été trouvée à ce seuil. Augmentez le seuil ou importez un scan plus sombre.",
       OIDC_DISCOVERY_FAILED: "Le fournisseur d'authentification unique est injoignable.",
       OIDC_DISCOVERY_TIMEOUT: "Le fournisseur d'authentification unique n'a pas répondu à temps.",
       OIDC_END_SESSION_INVALID:

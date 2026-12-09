@@ -6373,6 +6373,8 @@ export const pl: TranslationKeys = {
         "Ten plik nie jest animowanym GIF-em. Wybierz animowany GIF i spróbuj ponownie.",
       NO_PENDING_ENROLLMENT:
         "Konfiguracja logowania dwuskładnikowego nie jest w toku. Zacznij ją od nowa.",
+      NO_SIGNATURE_INK:
+        "Przy tym progu nie znaleziono tuszu podpisu. Podnieś próg lub prześlij ciemniejszy skan.",
       OIDC_DISCOVERY_FAILED: "Nie udało się połączyć z dostawcą logowania jednokrotnego.",
       OIDC_DISCOVERY_TIMEOUT: "Dostawca logowania jednokrotnego nie odpowiedział na czas.",
       OIDC_END_SESSION_INVALID: "Adres wylogowania logowania jednokrotnego jest nieprawidłowy.",

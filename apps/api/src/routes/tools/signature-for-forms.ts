@@ -20,11 +20,11 @@ const TOOL_ID = "signature-for-forms";
 
 const settingsSchema = z
   .object({
-    width: z.number().int().positive().max(MAX_RESIZE_OUTPUT_DIMENSION),
-    height: z.number().int().positive().max(MAX_RESIZE_OUTPUT_DIMENSION),
+    width: z.number().int().positive().max(MAX_RESIZE_OUTPUT_DIMENSION).default(140),
+    height: z.number().int().positive().max(MAX_RESIZE_OUTPUT_DIMENSION).default(60),
     background: z.enum(["white", "transparent"]).default("white"),
     format: z.enum(["png", "jpeg"]).default("png"),
-    maxSizeKb: z.number().finite().positive().max(MAX_SIGNATURE_KB),
+    maxSizeKb: z.number().finite().positive().max(MAX_SIGNATURE_KB).default(10),
     threshold: z.number().int().min(1).max(254).default(180),
   })
   .refine((s) => s.width * s.height <= MAX_RESIZE_OUTPUT_PIXELS, {

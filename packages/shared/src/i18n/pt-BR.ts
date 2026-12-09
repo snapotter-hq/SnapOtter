@@ -6332,6 +6332,8 @@ export const ptBR: TranslationKeys = {
       NOT_ANIMATED: "Este arquivo não é um GIF animado. Escolha um GIF animado e tente de novo.",
       NO_PENDING_ENROLLMENT:
         "Nenhuma configuração de duas etapas está em andamento. Inicie-a novamente.",
+      NO_SIGNATURE_INK:
+        "Nenhuma tinta de assinatura foi encontrada neste limite. Aumente o limite ou envie uma digitalização mais escura.",
       OIDC_DISCOVERY_FAILED: "Não foi possível acessar o provedor de login único.",
       OIDC_DISCOVERY_TIMEOUT: "O provedor de login único não respondeu a tempo.",
       OIDC_END_SESSION_INVALID: "O endereço de saída do login único não é válido.",

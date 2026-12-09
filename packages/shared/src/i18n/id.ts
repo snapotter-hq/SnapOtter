@@ -6314,6 +6314,8 @@ export const id: TranslationKeys = {
       MUST_CHANGE_PASSWORD: "Anda harus mengubah kata sandi sebelum melanjutkan.",
       NOT_ANIMATED: "File ini bukan GIF animasi. Pilih GIF animasi, lalu coba lagi.",
       NO_PENDING_ENROLLMENT: "Tidak ada penyiapan dua faktor yang sedang berlangsung. Mulai lagi.",
+      NO_SIGNATURE_INK:
+        "Tinta tanda tangan tidak ditemukan pada ambang ini. Naikkan ambang atau unggah pindaian yang lebih gelap.",
       OIDC_DISCOVERY_FAILED: "Penyedia single sign-on tidak dapat dihubungi.",
       OIDC_DISCOVERY_TIMEOUT: "Penyedia single sign-on tidak merespons tepat waktu.",
       OIDC_END_SESSION_INVALID: "Alamat keluar single sign-on tidak valid.",

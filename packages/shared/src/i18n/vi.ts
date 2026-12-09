@@ -6290,6 +6290,8 @@ export const vi: TranslationKeys = {
       MUST_CHANGE_PASSWORD: "Bạn phải đổi mật khẩu trước khi tiếp tục.",
       NOT_ANIMATED: "Tệp này không phải ảnh GIF động. Hãy chọn một ảnh GIF động, rồi thử lại.",
       NO_PENDING_ENROLLMENT: "Không có thiết lập hai lớp nào đang diễn ra. Hãy bắt đầu lại.",
+      NO_SIGNATURE_INK:
+        "Không tìm thấy mực chữ ký ở ngưỡng này. Tăng ngưỡng hoặc tải lên bản quét đậm hơn.",
       OIDC_DISCOVERY_FAILED: "Không thể kết nối tới nhà cung cấp đăng nhập một lần.",
       OIDC_DISCOVERY_TIMEOUT: "Nhà cung cấp đăng nhập một lần không phản hồi kịp thời.",
       OIDC_END_SESSION_INVALID: "Địa chỉ đăng xuất của đăng nhập một lần không hợp lệ.",

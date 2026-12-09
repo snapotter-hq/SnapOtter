@@ -5919,6 +5919,7 @@ export const zhTW: TranslationKeys = {
       MUST_CHANGE_PASSWORD: "您必須先變更密碼才能繼續。",
       NOT_ANIMATED: "此檔案不是動態 GIF。請選擇動態 GIF，然後重試。",
       NO_PENDING_ENROLLMENT: "目前沒有進行中的雙重驗證設定。請重新開始設定。",
+      NO_SIGNATURE_INK: "在此閾值下未找到簽名墨跡。請提高閾值或上傳更深的掃描檔。",
       OIDC_DISCOVERY_FAILED: "無法連線到單一登入提供者。",
       OIDC_DISCOVERY_TIMEOUT: "單一登入提供者未在時限內回應。",
       OIDC_END_SESSION_INVALID: "單一登入的登出網址無效。",

@@ -6221,6 +6221,8 @@ export const ko: TranslationKeys = {
       NOT_ANIMATED:
         "이 파일은 애니메이션 GIF가 아닙니다. 애니메이션 GIF를 선택한 후 다시 시도하세요.",
       NO_PENDING_ENROLLMENT: "진행 중인 2단계 인증 설정이 없습니다. 처음부터 다시 시작하세요.",
+      NO_SIGNATURE_INK:
+        "이 임계값에서 서명 잉크를 찾지 못했습니다. 임계값을 높이거나 더 진한 스캔을 업로드하세요.",
       OIDC_DISCOVERY_FAILED: "싱글 사인온 제공자에 연결할 수 없습니다.",
       OIDC_DISCOVERY_TIMEOUT: "싱글 사인온 제공자가 시간 내에 응답하지 않았습니다.",
       OIDC_END_SESSION_INVALID: "싱글 사인온 로그아웃 주소가 올바르지 않습니다.",

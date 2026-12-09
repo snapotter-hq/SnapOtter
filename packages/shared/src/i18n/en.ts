@@ -6228,6 +6228,8 @@ export const en = {
       MUST_CHANGE_PASSWORD: "You must change your password before continuing.",
       NOT_ANIMATED: "This file isn't an animated GIF. Choose an animated GIF and try again.",
       NO_PENDING_ENROLLMENT: "No two-factor setup is in progress. Start it again.",
+      NO_SIGNATURE_INK:
+        "No signature ink found at this threshold. Raise the threshold or upload a darker scan.",
       OIDC_DISCOVERY_FAILED: "The single sign-on provider couldn't be reached.",
       OIDC_DISCOVERY_TIMEOUT: "The single sign-on provider didn't respond in time.",
       OIDC_END_SESSION_INVALID: "The single sign-on sign-out address isn't valid.",

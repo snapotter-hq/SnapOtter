@@ -6325,6 +6325,8 @@ export const tr: TranslationKeys = {
       NOT_ANIMATED:
         "Bu dosya animasyonlu bir GIF değil. Animasyonlu bir GIF seçin ve tekrar deneyin.",
       NO_PENDING_ENROLLMENT: "Devam eden bir iki adımlı giriş kurulumu yok. Yeniden başlatın.",
+      NO_SIGNATURE_INK:
+        "Bu eşikte imza mürekkebi bulunamadı. Eşiği yükseltin veya daha koyu bir tarama yükleyin.",
       OIDC_DISCOVERY_FAILED: "Çoklu oturum açma sağlayıcısına ulaşılamadı.",
       OIDC_DISCOVERY_TIMEOUT: "Çoklu oturum açma sağlayıcısı zamanında yanıt vermedi.",
       OIDC_END_SESSION_INVALID: "Çoklu oturum açma çıkış adresi geçerli değil.",

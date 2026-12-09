@@ -6342,6 +6342,8 @@ export const nl: TranslationKeys = {
       NOT_ANIMATED:
         "Dit bestand is geen geanimeerde GIF. Kies een geanimeerde GIF en probeer het opnieuw.",
       NO_PENDING_ENROLLMENT: "Er is geen tweestapsinstelling bezig. Begin opnieuw.",
+      NO_SIGNATURE_INK:
+        "Bij deze drempel is geen handtekeninginkt gevonden. Verhoog de drempel of upload een donkerdere scan.",
       OIDC_DISCOVERY_FAILED: "De single sign-on-provider kon niet worden bereikt.",
       OIDC_DISCOVERY_TIMEOUT: "De single sign-on-provider reageerde niet op tijd.",
       OIDC_END_SESSION_INVALID: "Het uitlogadres van de single sign-on is niet geldig.",

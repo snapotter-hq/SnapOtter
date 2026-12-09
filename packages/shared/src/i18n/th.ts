@@ -6190,6 +6190,7 @@ export const th: TranslationKeys = {
       MUST_CHANGE_PASSWORD: "คุณต้องเปลี่ยนรหัสผ่านก่อนดำเนินการต่อ",
       NOT_ANIMATED: "ไฟล์นี้ไม่ใช่ GIF แบบเคลื่อนไหว เลือก GIF แบบเคลื่อนไหว แล้วลองอีกครั้ง",
       NO_PENDING_ENROLLMENT: "ไม่มีการตั้งค่าสองขั้นตอนที่กำลังดำเนินอยู่ เริ่มใหม่อีกครั้ง",
+      NO_SIGNATURE_INK: "ไม่พบหมึกลายเซ็นที่เกณฑ์นี้ เพิ่มเกณฑ์หรืออัปโหลดสแกนที่เข้มขึ้น",
       OIDC_DISCOVERY_FAILED: "ไม่สามารถเชื่อมต่อกับผู้ให้บริการ single sign-on ได้",
       OIDC_DISCOVERY_TIMEOUT: "ผู้ให้บริการ single sign-on ไม่ตอบสนองภายในเวลาที่กำหนด",
       OIDC_END_SESSION_INVALID: "ที่อยู่ออกจากระบบของ single sign-on ไม่ถูกต้อง",

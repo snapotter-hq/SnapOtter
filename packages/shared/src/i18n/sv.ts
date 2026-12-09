@@ -6307,6 +6307,8 @@ export const sv: TranslationKeys = {
       MUST_CHANGE_PASSWORD: "Du måste byta lösenord innan du fortsätter.",
       NOT_ANIMATED: "Den här filen är inte en animerad GIF. Välj en animerad GIF och försök igen.",
       NO_PENDING_ENROLLMENT: "Ingen konfiguration av tvåfaktorsinloggning pågår. Starta den igen.",
+      NO_SIGNATURE_INK:
+        "Inget signaturbläck hittades vid denna tröskel. Höj tröskeln eller ladda upp en mörkare skanning.",
       OIDC_DISCOVERY_FAILED: "Det gick inte att nå leverantören för enkel inloggning.",
       OIDC_DISCOVERY_TIMEOUT: "Leverantören för enkel inloggning svarade inte i tid.",
       OIDC_END_SESSION_INVALID: "Utloggningsadressen för enkel inloggning är inte giltig.",

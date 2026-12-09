@@ -6338,6 +6338,8 @@ export const it: TranslationKeys = {
       MUST_CHANGE_PASSWORD: "Devi cambiare la password prima di continuare.",
       NOT_ANIMATED: "Questo file non è una GIF animata. Scegli una GIF animata e riprova.",
       NO_PENDING_ENROLLMENT: "Nessuna configurazione a due fattori in corso. Ricominciala.",
+      NO_SIGNATURE_INK:
+        "Nessun inchiostro di firma trovato con questa soglia. Alza la soglia o carica una scansione più scura.",
       OIDC_DISCOVERY_FAILED: "Impossibile raggiungere il provider di accesso singolo.",
       OIDC_DISCOVERY_TIMEOUT: "Il provider di accesso singolo non ha risposto in tempo.",
       OIDC_END_SESSION_INVALID: "L'indirizzo di disconnessione dell'accesso singolo non è valido.",

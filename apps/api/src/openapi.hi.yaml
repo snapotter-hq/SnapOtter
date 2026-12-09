@@ -854,6 +854,75 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/signature-for-forms:
+    post:
+      operationId: signatureForForms
+      tags:
+        - Image
+      summary: फ़ॉर्म के लिए हस्ताक्षर
+      description: हस्ताक्षर को स्याही तक क्रॉप करें, सटीक पिक्सेल आकार में रखें और फ़ाइल को आकार सीमा के अंदर रखें। खाली या स्याही-रहित स्कैन को NO_SIGNATURE_INK के साथ अस्वीकार किया जाता है।
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: प्रोसेस करने के लिए हस्ताक्षर की फ़ोटो या स्कैन
+                settings:
+                  type: string
+                  description: |-
+                    विकल्पों के साथ JSON स्ट्रिंग:
+                    - `width` (पूर्णांक, डिफ़ॉल्ट 140) और `height` (पूर्णांक, डिफ़ॉल्ट 60) - पिक्सेल में सटीक आउटपुट बॉक्स
+                    - `background` (स्ट्रिंग, डिफ़ॉल्ट "white") - इनमें से एक: white, transparent
+                    - `format` (स्ट्रिंग, डिफ़ॉल्ट "png") - इनमें से एक: png, jpeg. पारदर्शी आउटपुट हमेशा PNG होता है
+                    - `maxSizeKb` (संख्या, डिफ़ॉल्ट 10) - KB में बाइट सीमा, जहां 1 KB = 1000 बाइट
+                    - `threshold` (पूर्णांक 1-254, डिफ़ॉल्ट 180) - ग्रेस्केल स्याही कटऑफ
+                    जो सीमा सिर्फ़ बॉक्स छोटा करके पूरी होती है, वह TARGET_SIZE_UNREACHABLE के साथ विफल होती है।
+            example:
+              file: signature.png
+              settings: '{}'
+      responses:
+        '200':
+          description: प्रोसेस किया गया हस्ताक्षर
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/signature_signature.png
+                originalSize: 1
+                processedSize: 1
+                width: 140
+                height: 60
+                background: white
+                format: png
+                maxSizeKb: 10
+                byteSize: 1
+        '400':
+          description: अमान्य इनपुट
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: प्रमाणीकरण आवश्यक है
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/compress-image-to-20kb:
     post:
       operationId: compressImageTo20KbTool
@@ -30445,6 +30514,14 @@ x-i18n:
       sourceHash: 229888fd01a8
       provenance: machine
       outputHash: 66c7eed413e8
+    paths./api/v1/tools/image/signature-for-forms.post.summary:
+      sourceHash: 5912f3936380
+      provenance: human
+      outputHash: de995408bfc2
+    paths./api/v1/tools/image/signature-for-forms.post.description:
+      sourceHash: 1e7903b6aaf0
+      provenance: human
+      outputHash: 319576375b4b
     paths./api/v1/tools/image/compress-image-to-20kb.post.summary:
       sourceHash: 7b2b9d14367f
       provenance: machine
@@ -34264,6 +34341,26 @@ x-i18n:
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
+      outputHash: c2cc14123e88
+    ptr:/paths/~1api~1v1~1tools~1image~1signature-for-forms/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 93b9ed34e675
+      provenance: human
+      outputHash: 5cf2f1d0c229
+    ptr:/paths/~1api~1v1~1tools~1image~1signature-for-forms/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 8fd8edfe6996
+      provenance: human
+      outputHash: 64258d672720
+    ptr:/paths/~1api~1v1~1tools~1image~1signature-for-forms/post/responses/200/description:
+      sourceHash: b7099b74ef88
+      provenance: human
+      outputHash: a9b1bffa3394
+    ptr:/paths/~1api~1v1~1tools~1image~1signature-for-forms/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: human
+      outputHash: 793a6b875fe9
+    ptr:/paths/~1api~1v1~1tools~1image~1signature-for-forms/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: human
       outputHash: c2cc14123e88
     ptr:/paths/~1api~1v1~1tools~1image~1compress-image-to-20kb/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: fc096ef1c0b6
