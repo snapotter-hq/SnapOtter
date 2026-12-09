@@ -104,7 +104,7 @@ describe("llms.txt and llms-full.txt contents", () => {
     expect(config).toMatch(/ignoreFiles:\s*llmsIgnoreFiles\(NON_EN\.map\(\(l\) => l\.code\)\)/);
   });
 
-  it("gives the docs build 6 GB of heap in CI and in the deploy", () => {
+  it("gives the docs build 6 GB of heap wherever it runs", () => {
     const ci = readFileSync(resolve(root, ".github/workflows/ci.yml"), "utf8");
     const e2eDocs = ci.slice(ci.indexOf("  test-e2e-docs:"));
     expect(e2eDocs.slice(0, e2eDocs.indexOf("    steps:"))).toContain(
@@ -112,6 +112,12 @@ describe("llms.txt and llms-full.txt contents", () => {
     );
     const deploy = readFileSync(resolve(root, ".github/workflows/deploy-docs.yml"), "utf8");
     expect(deploy).toContain("NODE_OPTIONS: --max-old-space-size=6144");
+    // #5791: local runs go through the package script, which never saw the CI
+    // env, so `pnpm test:e2e:docs` aborted in the webServer build.
+    const docsPackage = JSON.parse(
+      readFileSync(resolve(root, "apps/docs/package.json"), "utf8"),
+    ) as { scripts: Record<string, string> };
+    expect(docsPackage.scripts["docs:build"]).toContain("NODE_OPTIONS=--max-old-space-size=6144");
   });
 
   it("strips explicit heading ids from titles and headings only", async () => {
