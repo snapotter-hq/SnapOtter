@@ -3843,7 +3843,7 @@ export const ko: TranslationKeys = {
     },
     "aspect-pad": {
       target: "목표 비율",
-      presetReels: "9:16 - Reels, TikTok, Shorts",
+      presetReels: "9:16 - Reels, TikTok, Shorts (세로)",
       presetFeed: "4:5 - Instagram 피드",
       presetSquare: "1:1 - Instagram 정사각형",
       presetYoutube: "16:9 - YouTube",

@@ -3924,7 +3924,7 @@ export const tr: TranslationKeys = {
     },
     "aspect-pad": {
       target: "Hedef oran",
-      presetReels: "9:16 - Reels, TikTok, Shorts",
+      presetReels: "9:16 - Reels, TikTok, Shorts (dikey)",
       presetFeed: "4:5 - Instagram akışı",
       presetSquare: "1:1 - Instagram kare",
       presetYoutube: "16:9 - YouTube",

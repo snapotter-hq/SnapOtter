@@ -3951,7 +3951,7 @@ export const pl: TranslationKeys = {
     },
     "aspect-pad": {
       target: "Docelowe proporcje",
-      presetReels: "9:16 - Reels, TikTok, Shorts",
+      presetReels: "9:16 - Reels, TikTok, Shorts (pionowo)",
       presetFeed: "4:5 - Kanał Instagram",
       presetSquare: "1:1 - Kwadrat Instagram",
       presetYoutube: "16:9 - YouTube",

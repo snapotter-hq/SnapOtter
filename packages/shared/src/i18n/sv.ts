@@ -3909,7 +3909,7 @@ export const sv: TranslationKeys = {
     },
     "aspect-pad": {
       target: "Målförhållande",
-      presetReels: "9:16 - Reels, TikTok, Shorts",
+      presetReels: "9:16 - Reels, TikTok, Shorts (stående)",
       presetFeed: "4:5 - Instagram-flöde",
       presetSquare: "1:1 - Instagram-kvadrat",
       presetYoutube: "16:9 - YouTube",

@@ -3955,7 +3955,7 @@ export const ru: TranslationKeys = {
     },
     "aspect-pad": {
       target: "Целевое соотношение",
-      presetReels: "9:16 - Reels, TikTok, Shorts",
+      presetReels: "9:16 - Reels, TikTok, Shorts (вертикально)",
       presetFeed: "4:5 - Лента Instagram",
       presetSquare: "1:1 - Квадрат Instagram",
       presetYoutube: "16:9 - YouTube",

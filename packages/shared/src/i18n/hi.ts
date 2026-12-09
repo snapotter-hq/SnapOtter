@@ -3656,7 +3656,7 @@ export const hi: TranslationKeys = {
     },
     "aspect-pad": {
       target: "लक्ष्य अनुपात",
-      presetReels: "9:16 - Reels, TikTok, Shorts",
+      presetReels: "9:16 - Reels, TikTok, Shorts (वर्टिकल)",
       presetFeed: "4:5 - Instagram फ़ीड",
       presetSquare: "1:1 - Instagram स्क्वायर",
       presetYoutube: "16:9 - YouTube",

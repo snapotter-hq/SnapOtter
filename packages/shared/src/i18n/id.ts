@@ -3915,7 +3915,7 @@ export const id: TranslationKeys = {
     },
     "aspect-pad": {
       target: "Rasio target",
-      presetReels: "9:16 - Reels, TikTok, Shorts",
+      presetReels: "9:16 - Reels, TikTok, Shorts (vertikal)",
       presetFeed: "4:5 - Feed Instagram",
       presetSquare: "1:1 - Persegi Instagram",
       presetYoutube: "16:9 - YouTube",
