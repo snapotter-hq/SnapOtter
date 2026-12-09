@@ -2,8 +2,14 @@ import { extname } from "node:path";
 import { MAX_RESIZE_OUTPUT_DIMENSION, optimizeForWeb } from "@snapotter/image-engine";
 import { hasServerErrorStatus, isToolInputError } from "@snapotter/shared";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import sharp from "sharp";
 import { z } from "zod";
-import { openAnimated, readAnimationFor } from "../../lib/animated-image.js";
+import {
+  needsPerFrame,
+  openAnimated,
+  readAnimationFor,
+  runPerFrame,
+} from "../../lib/animated-image.js";
 import { clientDisconnectSignal, dropIfClientGone } from "../../lib/client-disconnect-signal.js";
 import { sendInputValidationError } from "../../lib/engine-unavailable.js";
 import { formatZodErrors, stripInternalPaths } from "../../lib/errors.js";
@@ -11,10 +17,15 @@ import { validateImageBuffer } from "../../lib/file-validation.js";
 import { sanitizeFilename } from "../../lib/filename.js";
 import { asDecoderOutOfMemory, isDecoderUnavailable } from "../../lib/format-decoders.js";
 import { encodeJxl } from "../../lib/format-encoders.js";
-import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
+import {
+  asInputErrorIfUndecodable,
+  imageSizeLimitError,
+  withImageEncodeContext,
+} from "../../lib/image-error.js";
 import { prepareRouteImage } from "../../lib/image-input-prep.js";
 import { multipartFailure } from "../../lib/multipart-parts.js";
 import { normalizeOperationalWriteError } from "../../lib/object-storage.js";
+import { outputFormatFor } from "../../lib/output-format.js";
 import { InputValidationError } from "../../modality/contract.js";
 import { engineUnavailable } from "../../modality/image-input.js";
 import { createToolRoute } from "../tool-factory.js";
@@ -52,16 +63,42 @@ async function processImage(inputBuffer: Buffer, settings: Settings, filename: s
 
   // Only WebP among the target formats can hold an animation; the others
   // legitimately flatten to a still, and readAnimationFor keeps them there.
-  const image = openAnimated(
-    inputBuffer,
-    await readAnimationFor(inputBuffer, engineSettings.format),
-  );
-  const result = await optimizeForWeb(image, engineSettings);
+  // JXL is encoded from a still on purpose, so it is gated as a still too.
+  const frames = await readAnimationFor(inputBuffer, isJxl ? "jxl" : engineSettings.format);
   let buffer: Buffer;
-  try {
-    buffer = await result.toBuffer();
-  } catch (err) {
-    throw await asInputErrorIfUndecodable(inputBuffer, err);
+  if (needsPerFrame(frames)) {
+    // Sharp cannot stack APNG frames, so those are optimised one frame at a
+    // time and the join applies the target encoder (#1181). The intermediate is
+    // always a lossless PNG: optimizeForWeb's PNG arm quantises to a palette,
+    // and the APNG writer cannot share one palette across frames, so that pass
+    // would cost colour without shrinking anything.
+    const perFrame = await runPerFrame(
+      inputBuffer,
+      outputFormatFor(engineSettings.format, settings.quality),
+      async (frame) => {
+        let pipeline = sharp(frame);
+        if (settings.maxWidth || settings.maxHeight) {
+          pipeline = pipeline.resize({
+            width: settings.maxWidth,
+            height: settings.maxHeight,
+            fit: "inside",
+            withoutEnlargement: true,
+          });
+        }
+        if (!settings.stripMetadata) pipeline = pipeline.withMetadata();
+        return pipeline.png({ compressionLevel: 9 }).toBuffer();
+      },
+    );
+    if (!perFrame) throw new Error("APNG frames must optimise one at a time");
+    buffer = perFrame;
+  } else {
+    const image = openAnimated(inputBuffer, frames);
+    const result = await optimizeForWeb(image, engineSettings);
+    try {
+      buffer = await result.toBuffer();
+    } catch (err) {
+      throw await asInputErrorIfUndecodable(inputBuffer, err);
+    }
   }
 
   if (isJxl) {
@@ -196,6 +233,8 @@ export function registerOptimizeForWeb(app: FastifyInstance) {
           );
         }
         if (hasServerErrorStatus(err)) throw err;
+        const tooLarge = imageSizeLimitError(err);
+        if (tooLarge) return reply.status(400).send({ error: tooLarge.message });
         const message = stripInternalPaths(
           err instanceof Error ? err.message : "Preview processing failed",
         );

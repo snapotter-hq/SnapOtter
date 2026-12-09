@@ -11,7 +11,12 @@ import {
 import type { FastifyInstance } from "fastify";
 import sharp from "sharp";
 import { z } from "zod";
-import { openAnimated, readAnimationFor, runPerFrame } from "../../lib/animated-image.js";
+import {
+  needsPerFrame,
+  openAnimated,
+  readAnimationFor,
+  runPerFrame,
+} from "../../lib/animated-image.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
 import { inputOutputFormat, resolveOutputFormat } from "../../lib/output-format.js";
 import { createToolRoute } from "../tool-factory.js";
@@ -160,7 +165,15 @@ async function processColorAdjustments(
   // by frame; the rest keep the cheaper single pass over the whole animation
   // (#1083, #3120, #3133, #3469, #3473). TIFF output always materialises
   // through PNG at the end, so a multi-page TIFF goes page by page too (#4850).
-  if (settings.sharpness > 0 || needsRecombMaterialize || outputFormat.format === "tiff") {
+  // APNG never has a strip to pass over, so it always goes frame by frame
+  // (#1181).
+  const animation = await readAnimationFor(inputBuffer, outputFormat.format);
+  if (
+    settings.sharpness > 0 ||
+    needsRecombMaterialize ||
+    outputFormat.format === "tiff" ||
+    needsPerFrame(animation)
+  ) {
     try {
       const perFrame = await runPerFrame(inputBuffer, outputFormat, async (frame) => {
         const result = await processColorAdjustments(frame, settings, filename);
@@ -176,7 +189,7 @@ async function processColorAdjustments(
 
   let buffer: Buffer;
   try {
-    let image = openAnimated(inputBuffer, await readAnimationFor(inputBuffer, outputFormat.format));
+    let image = openAnimated(inputBuffer, animation);
 
     // Light
     if (settings.brightness !== 0) {

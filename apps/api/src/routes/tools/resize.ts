@@ -5,9 +5,16 @@ import {
   type SharpFormat,
 } from "@snapotter/image-engine";
 import type { FastifyInstance } from "fastify";
+import sharp from "sharp";
 import { z } from "zod";
 import { env } from "../../config.js";
-import { openAnimated, readAnimationFor, readTiffPagesFor } from "../../lib/animated-image.js";
+import {
+  needsPerFrame,
+  openAnimated,
+  readAnimationFor,
+  readTiffPagesFor,
+  runPerFrame,
+} from "../../lib/animated-image.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
 import { inputOutputFormat, resolveOutputFormat } from "../../lib/output-format.js";
 import { createToolRoute } from "../tool-factory.js";
@@ -52,6 +59,20 @@ export function registerResize(app: FastifyInstance) {
           outputFormat.format === "tiff"
             ? await readTiffPagesFor(inputBuffer, outputFormat.format)
             : await readAnimationFor(inputBuffer, outputFormat.format);
+        // Sharp cannot stack APNG frames, so those resize one frame at a time
+        // and go back out through the APNG writer (#1181).
+        if (needsPerFrame(frames)) {
+          const perFrame = await runPerFrame(inputBuffer, outputFormat, async (frame) => {
+            const result = await resize(sharp(frame), {
+              ...settings,
+              maxOutputPixels: env.MAX_RESIZE_OUTPUT_PIXELS,
+              ...(settings.fit === "contain" ? { background: TRANSPARENT_BACKGROUND } : {}),
+            });
+            return result.toFormat("png").toBuffer();
+          });
+          if (!perFrame) throw new Error("APNG frames must resize one at a time");
+          return { buffer: perFrame, filename, contentType: outputFormat.contentType };
+        }
         const image = openAnimated(inputBuffer, frames);
         // Sharp pads contain with opaque black. Use transparent padding when
         // the output format can carry alpha; JPEG keeps the opaque default.

@@ -1,10 +1,20 @@
 import { compressDetailed } from "@snapotter/image-engine";
 import { kbToBytes, ToolInputError } from "@snapotter/shared";
 import type { FastifyInstance } from "fastify";
+import sharp from "sharp";
 import { z } from "zod";
-import { openAnimated, readAnimationFor } from "../../lib/animated-image.js";
+import {
+  needsPerFrame,
+  openAnimated,
+  readAnimationFor,
+  runPerFrame,
+} from "../../lib/animated-image.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
-import { inputOutputFormat, resolveOutputFormat } from "../../lib/output-format.js";
+import {
+  inputOutputFormat,
+  outputFormatFor,
+  resolveOutputFormat,
+} from "../../lib/output-format.js";
 import { createToolRoute } from "../tool-factory.js";
 
 const settingsSchema = z
@@ -23,6 +33,31 @@ type CompressSettings = z.infer<typeof settingsSchema>;
 async function runCompress(inputBuffer: Buffer, settings: CompressSettings, filename: string) {
   const outputFormat = await resolveOutputFormat(inputBuffer, filename);
   const animation = await readAnimationFor(inputBuffer, outputFormat.format);
+  const targetKb = settings.mode === "targetSize" ? settings.targetSizeKb : undefined;
+
+  // APNG frames cannot travel through Sharp's animated pipeline, and PNG has no
+  // lossy knob, so each frame is re-encoded losslessly and the whole-file
+  // target is checked against the assembled result (#1181). That is the honest
+  // outcome for a container with no quality setting.
+  if (needsPerFrame(animation)) {
+    let buffer: Buffer;
+    try {
+      const perFrame = await runPerFrame(inputBuffer, outputFormatFor("png"), async (frame) =>
+        sharp(frame).png({ compressionLevel: 9, adaptiveFiltering: true }).toBuffer(),
+      );
+      if (!perFrame) throw new Error("APNG frames must compress one at a time");
+      buffer = perFrame;
+    } catch (err) {
+      throw await asInputErrorIfUndecodable(inputBuffer, err);
+    }
+    if (targetKb !== undefined && buffer.length > kbToBytes(targetKb)) {
+      throw new ToolInputError("Compressed image exceeded target size", {
+        code: "TARGET_SIZE_EXCEEDED",
+      });
+    }
+    return { buffer, filename, contentType: outputFormat.contentType };
+  }
+
   const image = openAnimated(inputBuffer, animation);
 
   const compressOptions: {
@@ -31,7 +66,6 @@ async function runCompress(inputBuffer: Buffer, settings: CompressSettings, file
     animated?: boolean;
   } = { animated: animation.animated };
 
-  const targetKb = settings.mode === "targetSize" ? settings.targetSizeKb : undefined;
   if (targetKb) {
     compressOptions.targetSizeBytes = kbToBytes(targetKb);
   } else {

@@ -2,7 +2,12 @@ import { flip, rotate, type SharpFormat } from "@snapotter/image-engine";
 import type { FastifyInstance } from "fastify";
 import sharp from "sharp";
 import { z } from "zod";
-import { openAnimated, readAnimationFor, runPerFrame } from "../../lib/animated-image.js";
+import {
+  needsPerFrame,
+  openAnimated,
+  readAnimationFor,
+  runPerFrame,
+} from "../../lib/animated-image.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
 import { inputOutputFormat, resolveOutputFormat } from "../../lib/output-format.js";
 import { createToolRoute } from "../tool-factory.js";
@@ -72,8 +77,13 @@ export function registerRotate(app: FastifyInstance) {
         // to 36 on a channel.
         let buffer: Buffer;
         try {
-          if (settings.angle === 0 && !settings.horizontal && !settings.vertical) {
-            const animation = await readAnimationFor(inputBuffer, outputFormat.format);
+          const animation = await readAnimationFor(inputBuffer, outputFormat.format);
+          if (
+            settings.angle === 0 &&
+            !settings.horizontal &&
+            !settings.vertical &&
+            !needsPerFrame(animation)
+          ) {
             buffer = await openAnimated(inputBuffer, animation)
               .toFormat(outputFormat.format, outputFormat.encoderOptions)
               .toBuffer();
