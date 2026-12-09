@@ -9,6 +9,7 @@ import {
   assertLocalCapacity,
   computeWorkspaceUsedBytes,
   deleteObject,
+  deletePrefix,
   isOverWorkspaceCap,
   putObject,
   putObjectStream,
@@ -296,6 +297,24 @@ describe("assertLocalCapacity capacity guard", () => {
     // request can go through; a cached "full" for 30 s after that would
     // refuse the retry the message asked for (#1161).
     await deleteObject("outputs/job1/big.bin");
+    await expect(assertLocalCapacity()).resolves.toBeUndefined();
+  });
+
+  it("counts a finished batch child's freed input immediately, so the rest of the batch still writes (#4179)", async () => {
+    root = await mkdtemp(join(tmpdir(), "snapotter-cap-batch-input-"));
+    await mkdir(join(root, "uploads", "batch1-f0"), { recursive: true });
+    await writeFile(join(root, "uploads", "batch1-f0", "big.bin"), Buffer.alloc(2 * 1024 * 1024));
+    (env as { WORKSPACE_PATH: string }).WORKSPACE_PATH = root;
+    (env as { MAX_WORKSPACE_SIZE_GB: number }).MAX_WORKSPACE_SIZE_GB = 0.001;
+    vi.spyOn(Date, "now").mockReturnValue(nowBase);
+
+    // The uploaded input alone trips the cap before the child can write.
+    await expect(assertLocalCapacity()).rejects.toMatchObject({ statusCode: 503 });
+
+    // processBatchChild reclaims exactly this prefix once the child is
+    // terminal. The cap must see the freed space inside its cache window, or
+    // every later child in the batch keeps failing on a total that is stale.
+    await deletePrefix("uploads/batch1-f0");
     await expect(assertLocalCapacity()).resolves.toBeUndefined();
   });
 

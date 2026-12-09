@@ -30,7 +30,11 @@ import {
 import { emitWorkerBatchAudit } from "../lib/tool-audit.js";
 import { cancelBatchJob, completeBatchJob, failBatchJob } from "../routes/progress.js";
 import { isBatchCanceled, readBatchCounters, recordChildOutcome } from "./batch-progress.js";
-import { batchChildDirs, reclaimBatchChildStorage } from "./batch-reclaim.js";
+import {
+  batchChildDirs,
+  reclaimBatchChildStorage,
+  reclaimFinishedBatchChildInput,
+} from "./batch-reclaim.js";
 import { resultPayloadKey, type ToolJobData, type ToolJobResult } from "./types.js";
 import { reportToolJobFailure } from "./worker-shared.js";
 import { processToolJob } from "./worker-tool-job.js";
@@ -75,6 +79,12 @@ export async function processBatchChild(job: Job<ToolJobData>): Promise<ToolJobR
             ),
           );
         jobsTotal.inc({ pool: job.data.pool, status: "canceled" });
+        // The skipped child is terminal, so its upload is dead too (#4179).
+        reclaimFinishedBatchChildInput({
+          parentId,
+          userId: job.data.userId,
+          childId: job.data.jobId,
+        });
         return {
           outputRefs: [],
           filename: job.data.filename,
@@ -118,6 +128,14 @@ export async function processBatchChild(job: Job<ToolJobData>): Promise<ToolJobR
         jobId: job.data.jobId,
       });
     }
+    // A failed child is terminal here (its marker below stops BullMQ from
+    // retrying), so its upload is dead and frees the cap while the rest of the
+    // batch runs (#4179).
+    reclaimFinishedBatchChildInput({
+      parentId,
+      userId: job.data.userId,
+      childId: job.data.jobId,
+    });
     // Return a completed job with a failure marker so the parent runs.
     return {
       outputRefs: [],
@@ -145,6 +163,13 @@ export async function processBatchChild(job: Job<ToolJobData>): Promise<ToolJobR
       jobId: job.data.jobId,
     });
   }
+  // The child row is completed, so nothing reads its upload again: the ZIP is
+  // built from the output kept here (#4179).
+  reclaimFinishedBatchChildInput({
+    parentId,
+    userId: job.data.userId,
+    childId: job.data.jobId,
+  });
   return result;
 }
 

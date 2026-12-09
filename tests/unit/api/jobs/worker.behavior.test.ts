@@ -5658,6 +5658,60 @@ describe("processPipelineFinalize (#3167, #2703)", () => {
       });
     });
   });
+
+  // #4179: a pipeline-batch child's step uploads and intermediate outputs are
+  // dead once its row is terminal. Only the copied output under
+  // outputs/<child> must survive for the batch ZIP.
+  it("frees a pipeline-batch child's step artifacts once it is terminal (#4179)", async () => {
+    const { processor, recordChildOutcomeMock } = await setupPipelineFinalizeProcessor({
+      "pb-free-s0": {
+        id: "pb-free-s0",
+        status: "completed",
+        toolId: "resize",
+        bytesIn: 200,
+        bytesOut: 150,
+        outputRefs: ["outputs/pb-free-s0/a.png"],
+      },
+      "pb-free-s1": {
+        id: "pb-free-s1",
+        status: "completed",
+        toolId: "compress",
+        bytesIn: 150,
+        bytesOut: 120,
+        outputRefs: ["outputs/pb-free-s1/a.webp"],
+      },
+    });
+    objectStorageMocks.getObjectBuffer.mockResolvedValue(Buffer.from("webp-out"));
+    objectStorageMocks.putObject.mockResolvedValue(undefined);
+    objectStorageMocks.deletePrefix.mockClear();
+
+    await processor({
+      id: "pb-free",
+      name: "pipeline-finalize",
+      data: {
+        kind: "pipeline-finalize",
+        jobId: "pb-free",
+        parentId: "pbatch-free",
+        totalFiles: 1,
+        toolId: "pipeline",
+        userId: null,
+        pool: "image",
+        totalSteps: 2,
+        inputRefs: [],
+        filename: "a.jpg",
+        settings: {},
+      },
+    });
+
+    expect(recordChildOutcomeMock).toHaveBeenCalledWith("pbatch-free", 1, "a.webp");
+    await vi.waitFor(() => expect(objectStorageMocks.deletePrefix).toHaveBeenCalledTimes(4));
+    expect(objectStorageMocks.deletePrefix.mock.calls.map(([p]) => p).sort()).toEqual([
+      "outputs/pb-free-s0",
+      "outputs/pb-free-s1",
+      "uploads/pb-free-s0",
+      "uploads/pb-free-s1",
+    ]);
+  });
 });
 
 describe("contentTypeForFilename (#2703)", () => {
@@ -7283,7 +7337,10 @@ describe("pipeline-step and batch-child failure reporting (#951)", () => {
     vi.restoreAllMocks();
   });
 
-  async function setupProcessor(prevRow?: Record<string, unknown>) {
+  async function setupProcessor(
+    prevRow?: Record<string, unknown>,
+    opts: { canceled?: boolean } = {},
+  ) {
     const processV2Mock = vi.fn();
     const reportErrorMock = vi.fn();
     const recordChildOutcomeMock = vi.fn().mockResolvedValue(undefined);
@@ -7332,8 +7389,16 @@ describe("pipeline-step and batch-child failure reporting (#951)", () => {
         runAiPathToolJob: vi.fn(),
       }));
       vi.doMock("../../../../apps/api/src/jobs/batch-progress.js", () => ({
-        isBatchCanceled: vi.fn(async () => false),
+        isBatchCanceled: vi.fn(async () => opts.canceled ?? false),
         recordChildOutcome: recordChildOutcomeMock,
+      }));
+      // A success path needs a real name and a resolved preview; the default
+      // loadWorker mocks return undefined and leave the output key blank.
+      vi.doMock("../../../../apps/api/src/jobs/postprocess.js", () => ({
+        autoSaveToLibrary: vi.fn(),
+        buildOutputName: vi.fn((name: string) => name),
+        generatePreview: vi.fn().mockResolvedValue(undefined),
+        stageAutoSaveToLibrary: vi.fn().mockResolvedValue({}),
       }));
       vi.doMock("../../../../apps/api/src/lib/error-report.js", () => ({
         classifyError: actualErrorReport.classifyError,
@@ -8324,6 +8389,76 @@ describe("pipeline-step and batch-child failure reporting (#951)", () => {
     });
     expect(callOrder).toEqual(["recordChildOutcome:Canceled", "db.update:canceled"]);
     expect(jobsTotalIncMock.mock.calls).toEqual([[{ pool: "image", status: "canceled" }]]);
+  });
+
+  // #4179: a batch child's upload is dead once its row is terminal, so the
+  // child frees it instead of holding it until batch-finalize. The child's own
+  // output stays because that is what the ZIP is built from.
+  async function runBatchChild(
+    processor: (job: unknown) => Promise<unknown>,
+    jobId: string,
+    parentId: string,
+  ) {
+    return processor({
+      id: jobId,
+      attemptsMade: 0,
+      opts: { attempts: 1 },
+      updateProgress: vi.fn(),
+      data: {
+        kind: "batch-child",
+        jobId,
+        parentId,
+        totalFiles: 2,
+        toolId: "upscale",
+        userId: null,
+        pool: "image",
+        inputRefs: [`uploads/${jobId}/frame.png`],
+        filename: "frame.png",
+        settings: {},
+      },
+    });
+  }
+
+  function deletedPrefixes() {
+    return objectStorageMocks.deletePrefix.mock.calls.map(([prefix]) => prefix);
+  }
+
+  it("frees a completed batch child's input at once, keeping its output for the ZIP (#4179)", async () => {
+    const { processor, processV2Mock } = await setupProcessor();
+    processV2Mock.mockResolvedValueOnce({
+      buffer: Buffer.from("out-bytes"),
+      filename: "frame.png",
+      contentType: "image/png",
+    });
+    objectStorageMocks.deletePrefix.mockClear();
+
+    const result = await runBatchChild(processor, "batch-in-f0", "batch-in");
+
+    expect(result).toMatchObject({
+      outputRefs: ["outputs/batch-in-f0/frame.png"],
+      filename: "frame.png",
+    });
+    expect(deletedPrefixes()).toEqual(["uploads/batch-in-f0"]);
+  });
+
+  it("frees a failed batch child's input, which no retry can need (#4179)", async () => {
+    const { processor, processV2Mock, recordChildOutcomeMock } = await setupProcessor();
+    processV2Mock.mockRejectedValueOnce(new Error("codec fault"));
+    objectStorageMocks.deletePrefix.mockClear();
+
+    await runBatchChild(processor, "batch-bad-f0", "batch-bad");
+
+    expect(recordChildOutcomeMock).toHaveBeenCalledWith("batch-bad", 2, "frame.png", "codec fault");
+    expect(deletedPrefixes()).toEqual(["uploads/batch-bad-f0"]);
+  });
+
+  it("frees the input of a child skipped by a cancel (#4179)", async () => {
+    const { processor } = await setupProcessor(undefined, { canceled: true });
+    objectStorageMocks.deletePrefix.mockClear();
+
+    await runBatchChild(processor, "batch-stop-f0", "batch-stop");
+
+    expect(deletedPrefixes()).toEqual(["uploads/batch-stop-f0"]);
   });
 });
 
