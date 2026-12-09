@@ -1,8 +1,8 @@
 ---
 description: "使用内置 Tesseract 或可选的高精度 RapidOCR 运行时从本地扫描的 PDF 中提取文本。"
-i18n_source_hash: fbca73e3a6e8
+i18n_source_hash: 0859ea97cd11
 i18n_provenance: human
-i18n_output_hash: af8de0568758
+i18n_output_hash: 53fdb48b8c85
 i18n_hash_version: 2
 ---
 
@@ -13,7 +13,7 @@ i18n_hash_version: 2
 
 <!-- korean-ocr-contract:start -->
 ::: info 韩语 OCR 兼容性
-快速 OCR 支持 `auto`、`en`、`de`、`es`、`fr`、`zh` 和 `ja`，但不支持韩语 (`ko`) 和阿拉伯语 (`ar`)。韩语和阿拉伯语需要精确 OCR 包以及 `balanced` 或 `best`。该包可在官方 Linux amd64 和 arm64 容器上运行；即使是 NVIDIA 主机，OCR 仍使用 CPU。不受支持的系统会返回明确的兼容性错误，绝不会静默回退到 `fast`。韩语或阿拉伯语与 `fast` 或旧版 `tesseract` 别名的组合会在入队前以 `FEATURE_INCOMPATIBLE` 和 `fast-korean-unsupported` 拒绝。
+快速 OCR 支持 `auto`、`en`、`de`、`es`、`fr`、`zh` 和 `ja`，但不支持韩语 (`ko`) 和阿拉伯语 (`ar`)。韩语和阿拉伯语需要精确 OCR 包以及 `balanced` 或 `best`。该包可在官方 Linux amd64 和 arm64 容器上运行；即使是 NVIDIA 主机，OCR 仍使用 CPU。不受支持的系统会返回明确的兼容性错误，绝不会静默回退到 `fast`。韩语或阿拉伯语与 `fast` 或旧版 `tesseract` 别名的组合会在入队前以 `FEATURE_INCOMPATIBLE` 和 `fast-korean-unsupported`/`fast-arabic-unsupported` 拒绝。
 :::
 <!-- korean-ocr-contract:end -->
 ## API Endpoint {#api-endpoint}
