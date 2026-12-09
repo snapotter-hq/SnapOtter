@@ -170,7 +170,7 @@ test.describe("VIDEO: convert-video", () => {
 
   for (const fmt of ["mp4", "webm"] as const) {
     test(`format=${fmt} -> output magic matches`, async ({ page }) => {
-      const issues = instrument(page);
+      instrument(page);
       await setupTool(page, "convert-video", VID);
       await selectOption(page, "cv-format", fmt);
       const dl = await processAndDownload(page, "convert-video", "long");
@@ -198,7 +198,7 @@ test.describe("VIDEO: convert-video", () => {
   }
 
   test("quality=small -> smaller output than quality=high", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "convert-video", VID);
     await selectOption(page, "cv-format", "mp4");
     await selectOption(page, "cv-quality", "high");
@@ -238,7 +238,7 @@ test.describe("VIDEO: compress-video", () => {
 
   for (const q of ["light", "balanced", "strong"] as const) {
     test(`quality=${q} -> valid video output`, async ({ page }) => {
-      const issues = instrument(page);
+      instrument(page);
       await setupTool(page, "compress-video", VID);
       await selectOption(page, "cpv-quality", q);
       const dl = await processAndDownload(page, "compress-video", "long");
@@ -264,7 +264,7 @@ test.describe("VIDEO: mute-video", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("mute -> output has no audio stream", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "mute-video", VID);
     const dl = await processAndDownload(page, "mute-video", "long");
     if (!dl.ok) {
@@ -297,7 +297,7 @@ test.describe("VIDEO: reverse-video", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("reverse -> valid video, duration preserved", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     const baseDur = mediaDuration(VID);
     await setupTool(page, "reverse-video", VID);
     const dl = await processAndDownload(page, "reverse-video", "long");
@@ -330,7 +330,7 @@ test.describe("VIDEO: video-color", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("brightness=0.5 -> valid video output", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "video-color", VID);
     await fillInput(page, "vc-brightness", 0.5);
     const dl = await processAndDownload(page, "video-color", "long");
@@ -348,7 +348,7 @@ test.describe("VIDEO: video-color", () => {
   });
 
   test("saturation=0 (grayscale) -> valid video output", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "video-color", VID);
     await fillInput(page, "vc-saturation", 0);
     const dl = await processAndDownload(page, "video-color", "long");
@@ -373,7 +373,7 @@ test.describe("VIDEO: extract-audio", () => {
 
   for (const fmt of ["mp3", "wav"] as const) {
     test(`format=${fmt} -> audio output with correct magic`, async ({ page }) => {
-      const issues = instrument(page);
+      instrument(page);
       await setupTool(page, "extract-audio", VID);
       await selectOption(page, "ea-format", fmt);
       const dl = await processAndDownload(page, "extract-audio", "long");
@@ -411,7 +411,7 @@ test.describe("VIDEO: video-to-gif", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("default settings -> gif magic bytes", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "video-to-gif", VID);
     await fillInput(page, "vtg-fps", 8);
     await fillInput(page, "vtg-width", 64);
@@ -445,7 +445,7 @@ test.describe("VIDEO: video-to-webp", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("default -> webp magic bytes", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "video-to-webp", VID);
     await fillInput(page, "v2w-fps", 8);
     await fillInput(page, "v2w-width", 64);
@@ -479,7 +479,7 @@ test.describe("VIDEO: video-to-frames", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("mode=all -> zip output", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "video-to-frames", VID);
     await selectOption(page, "v2f-mode", "all");
     const dl = await processAndDownload(page, "video-to-frames", "long");
@@ -512,7 +512,7 @@ test.describe("VIDEO: video-loudnorm", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("normalize -> valid video, duration preserved", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     const baseDur = mediaDuration(VID);
     await setupTool(page, "video-loudnorm", VID);
     const dl = await processAndDownload(page, "video-loudnorm", "long");
@@ -545,7 +545,7 @@ test.describe("VIDEO: aspect-pad", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("target=1:1 -> output is square", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "aspect-pad", VID);
     await selectOption(page, "ap-target", "1:1");
     const dl = await processAndDownload(page, "aspect-pad", "long");
@@ -573,7 +573,7 @@ test.describe("VIDEO: aspect-pad", () => {
   });
 
   test("target=16:9 -> output ratio ~16:9", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "aspect-pad", VID);
     await selectOption(page, "ap-target", "16:9");
     const dl = await processAndDownload(page, "aspect-pad", "long");
@@ -609,7 +609,7 @@ test.describe("VIDEO: blur-pad", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("target=1:1 -> output is square", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "blur-pad", VID);
     await selectOption(page, "bp-target", "1:1");
     const dl = await processAndDownload(page, "blur-pad", "long");
@@ -643,7 +643,7 @@ test.describe("VIDEO: gif-to-video", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("format=mp4 -> mp4 magic bytes", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "gif-to-video", GIF);
     await selectOption(page, "g2v-format", "mp4");
     const dl = await processAndDownload(page, "gif-to-video", "long");
@@ -681,7 +681,7 @@ test.describe("AUDIO: convert-audio", () => {
 
   for (const fmt of ["wav", "ogg", "flac"] as const) {
     test(`format=${fmt} -> output magic matches`, async ({ page }) => {
-      const issues = instrument(page);
+      instrument(page);
       await setupTool(page, "convert-audio", AUD);
       await selectOption(page, "ca-format", fmt);
       const dl = await processAndDownload(page, "convert-audio", "long");
@@ -715,7 +715,7 @@ test.describe("AUDIO: reverse-audio", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("reverse -> same duration, valid audio", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     const baseDur = mediaDuration(AUD);
     await setupTool(page, "reverse-audio", AUD);
     const dl = await processAndDownload(page, "reverse-audio", "long");
@@ -748,7 +748,7 @@ test.describe("AUDIO: pitch-shift", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("semitones=6 -> same duration, valid audio", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     const baseDur = mediaDuration(AUD);
     await setupTool(page, "pitch-shift", AUD);
     await fillInput(page, "ps-semi", 6);
@@ -777,7 +777,7 @@ test.describe("AUDIO: pitch-shift", () => {
   });
 
   test("semitones=-6 -> valid audio", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "pitch-shift", AUD);
     await fillInput(page, "ps-semi", -6);
     const dl = await processAndDownload(page, "pitch-shift", "long");
@@ -799,7 +799,7 @@ test.describe("AUDIO: silence-removal", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("default threshold on tone-gap -> valid audio output", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     // tone-gap.wav has silent gaps; removal should produce a shorter file
     await setupTool(page, "silence-removal", AUD_GAP);
     await fillInput(page, "sr-threshold", -40);
@@ -826,7 +826,7 @@ test.describe("AUDIO: noise-reduction", () => {
 
   for (const strength of ["light", "medium", "strong"] as const) {
     test(`strength=${strength} -> valid audio output`, async ({ page }) => {
-      const issues = instrument(page);
+      instrument(page);
       await setupTool(page, "noise-reduction", AUD);
       await selectOption(page, "nr-strength", strength);
       const dl = await processAndDownload(page, "noise-reduction", "long");
@@ -851,7 +851,7 @@ test.describe("AUDIO: split-audio", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("mode=parts, parts=2 -> zip output", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "split-audio", AUD_WAV);
     await selectOption(page, "sa-mode", "parts");
     // Wait for parts input to appear
@@ -887,7 +887,7 @@ test.describe("AUDIO: ringtone-maker", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("startS=0, durationS=1 -> output dur <= 2s", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "ringtone-maker", AUD);
     await fillInput(page, "rm-start", 0);
     await fillInput(page, "rm-duration", 1);
@@ -921,7 +921,7 @@ test.describe("AUDIO: waveform-image", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("width=512, height=128 -> image with specified dims", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "waveform-image", AUD);
     await fillInput(page, "wi-width", 512);
     await fillInput(page, "wi-height", 128);
@@ -960,7 +960,7 @@ test.describe("DOCUMENT: remove-pages", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("remove page 2 from 3-page PDF -> valid PDF", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "remove-pages", PDF3);
     await fillInput(page, "rp-pages", "2");
     const dl = await processAndDownload(page, "remove-pages", "long");
@@ -984,7 +984,7 @@ test.describe("DOCUMENT: protect-pdf", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("set password -> valid PDF output", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "protect-pdf", PDF3);
     await fillInput(page, "pp-user-pw", "test123");
     const dl = await processAndDownload(page, "protect-pdf", "long");
@@ -1010,7 +1010,7 @@ test.describe("DOCUMENT: unlock-pdf", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("unlock with correct password -> valid PDF", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "unlock-pdf", ENCRYPTED_PDF);
     await fillInput(page, "up-password", "test123");
     const dl = await processAndDownload(page, "unlock-pdf", "long");
@@ -1035,7 +1035,7 @@ test.describe("DOCUMENT: booklet-pdf", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("booklet from 3-page PDF -> valid PDF", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "booklet-pdf", PDF3);
     const dl = await processAndDownload(page, "booklet-pdf", "long");
     if (!dl.ok) {
@@ -1058,7 +1058,7 @@ test.describe("DOCUMENT: watermark-pdf", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("text=DRAFT, position=c -> valid PDF", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "watermark-pdf", PDF3);
     await fillInput(page, "wm-text", "DRAFT");
     const dl = await processAndDownload(page, "watermark-pdf", "long");
@@ -1085,7 +1085,7 @@ test.describe("DOCUMENT: pdf-page-numbers", () => {
 
   for (const pos of ["bc", "tr"] as const) {
     test(`position=${pos} -> valid PDF`, async ({ page }) => {
-      const issues = instrument(page);
+      instrument(page);
       await setupTool(page, "pdf-page-numbers", PDF3);
       await selectOption(page, "pn-position", pos);
       const dl = await processAndDownload(page, "pdf-page-numbers", "long");
@@ -1110,7 +1110,7 @@ test.describe("DOCUMENT: flatten-pdf", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("flatten -> valid PDF", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "flatten-pdf", PDF3);
     const dl = await processAndDownload(page, "flatten-pdf", "long");
     if (!dl.ok) {
@@ -1133,7 +1133,7 @@ test.describe("DOCUMENT: repair-pdf", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("repair -> valid PDF", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "repair-pdf", PDF3);
     const dl = await processAndDownload(page, "repair-pdf", "long");
     if (!dl.ok) {
@@ -1156,7 +1156,7 @@ test.describe("DOCUMENT: linearize-pdf", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("linearize -> valid PDF", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "linearize-pdf", PDF3);
     const dl = await processAndDownload(page, "linearize-pdf", "long");
     if (!dl.ok) {
@@ -1179,7 +1179,7 @@ test.describe("DOCUMENT: pdfa-convert", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("convert to PDF/A -> valid PDF", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "pdfa-convert", PDF3);
     const dl = await processAndDownload(page, "pdfa-convert", "long");
     if (!dl.ok) {
@@ -1202,7 +1202,7 @@ test.describe("DOCUMENT: crop-pdf", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("margin=20 -> valid PDF", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "crop-pdf", PDF3);
     await fillInput(page, "cpdf-margin", 20);
     const dl = await processAndDownload(page, "crop-pdf", "long");
@@ -1230,7 +1230,7 @@ test.describe("IMAGE: color-blindness", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("achromatopsia -> near-zero saturation", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "color-blindness", IMG);
     await selectOption(page, "cb-simulation-type", "achromatopsia");
     const dl = await processAndDownload(page, "color-blindness");
@@ -1257,8 +1257,7 @@ test.describe("IMAGE: color-blindness", () => {
   });
 
   test("protanopia -> valid image, saturation changes", async ({ page }) => {
-    const issues = instrument(page);
-    const baseSat = imageSaturation(IMG);
+    instrument(page);
     await setupTool(page, "color-blindness", IMG);
     await selectOption(page, "cb-simulation-type", "protanopia");
     const dl = await processAndDownload(page, "color-blindness");
@@ -1277,7 +1276,7 @@ test.describe("IMAGE: color-blindness", () => {
   });
 
   test("deuteranopia -> valid image", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "color-blindness", IMG);
     await selectOption(page, "cb-simulation-type", "deuteranopia");
     const dl = await processAndDownload(page, "color-blindness");
@@ -1293,7 +1292,7 @@ test.describe("IMAGE: color-blindness", () => {
   });
 
   test("tritanopia -> valid image", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "color-blindness", IMG);
     await selectOption(page, "cb-simulation-type", "tritanopia");
     const dl = await processAndDownload(page, "color-blindness");
@@ -1315,7 +1314,7 @@ test.describe("IMAGE: image-to-pdf", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("default -> PDF output", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "image-to-pdf", IMG);
     const dl = await processAndDownload(page, "image-to-pdf");
     if (!dl.ok) {
@@ -1347,7 +1346,7 @@ test.describe("IMAGE: image-enhancement", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("auto mode -> valid image, same dims", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "image-enhancement", IMG_JPG);
     // Auto mode is the default
     const dl = await processAndDownload(page, "image-enhancement");
@@ -1377,7 +1376,7 @@ test.describe("FILE: csv-json", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("pretty=true -> valid JSON output", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "csv-json", CSV);
     const dl = await processAndDownload(page, "csv-json");
     if (!dl.ok) {
@@ -1413,7 +1412,7 @@ test.describe("FILE: json-xml", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("default -> valid XML output", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "json-xml", JSON_F);
     const dl = await processAndDownload(page, "json-xml");
     if (!dl.ok) {
@@ -1446,7 +1445,7 @@ test.describe("FILE: yaml-json", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("yaml -> valid JSON output", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "yaml-json", YAML_F);
     const dl = await processAndDownload(page, "yaml-json");
     if (!dl.ok) {
@@ -1481,7 +1480,7 @@ test.describe("FILE: csv-excel", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("csv -> xlsx (zip magic)", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "csv-excel", CSV);
     // Process but check for inline errors too (the csv-excel tool surfaces
     // errors in a <p class="text-destructive-ink"> that waitForResult doesn't catch).
@@ -1561,7 +1560,7 @@ test.describe("FILE: split-csv", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("rowsPerFile=1 -> zip output", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "split-csv", CSV);
     await fillInput(page, "sc-rows", 1);
     const dl = await processAndDownload(page, "split-csv");
@@ -1575,7 +1574,6 @@ test.describe("FILE: split-csv", () => {
       });
       return;
     }
-    const isZip = magicMatches(dl.buf, "zip");
     // Could be a single CSV if only one row, or a zip
     expect(dl.size).toBeGreaterThan(0);
   });
@@ -1587,7 +1585,7 @@ test.describe("FILE: xml-to-csv", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("xml -> csv output", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "xml-to-csv", XML_F);
     const dl = await processAndDownload(page, "xml-to-csv");
     if (!dl.ok) {

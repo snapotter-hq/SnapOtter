@@ -120,8 +120,6 @@ async function assertNonPdfDocumentPreview(page: Page): Promise<void> {
  * img OR any visible canvas in the main content area.
  */
 async function assertInteractivePreview(page: Page, label: string): Promise<void> {
-  // Any img with decoded pixels (naturalWidth > 0)
-  const anyDecodedImg = page.locator("img").first();
   // Any canvas element (Konva, react-konva, native canvas)
   const anyCanvas = page.locator("canvas").first();
 

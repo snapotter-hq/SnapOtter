@@ -78,7 +78,7 @@ describe("BullMQ trace context injection", () => {
     expect(carrier.traceparent).toMatch(/^00-[0-9a-f]{32}-[0-9a-f]{16}-0[01]$/);
 
     // Verify traceparent contains the correct traceId and spanId
-    const parts = carrier.traceparent!.split("-");
+    const parts = carrier.traceparent.split("-");
     expect(parts[1]).toBe(span.spanContext().traceId);
     expect(parts[2]).toBe(span.spanContext().spanId);
 

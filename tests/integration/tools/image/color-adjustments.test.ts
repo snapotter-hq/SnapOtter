@@ -921,7 +921,6 @@ describe("Reset to defaults", () => {
 // ── Invalid settings JSON ────────────────────────────────────
 describe("Invalid settings JSON", () => {
   it("rejects malformed settings JSON string", async () => {
-    const { body: payload, contentType } = makePayload({ brightness: 50 });
     // Override the settings field to invalid JSON
     const { body: badPayload, contentType: badCt } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },

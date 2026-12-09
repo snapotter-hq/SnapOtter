@@ -53,10 +53,11 @@ describe("withDamageClassification (nonzero exit from sidecar)", () => {
     try {
       await pdfFlattenPy("/in.pdf", "/out.pdf");
       expect.fail("Should have thrown");
-    } catch (e: any) {
+    } catch (e) {
       expect(isToolInputError(e)).toBe(true);
-      expect(e.message).toContain("This PDF is damaged");
-      expect(e.cause).toBe(err);
+      const error = e as SafeError;
+      expect(error.message).toContain("This PDF is damaged");
+      expect(error.cause).toBe(err);
     }
   });
 
@@ -69,7 +70,7 @@ describe("withDamageClassification (nonzero exit from sidecar)", () => {
     try {
       await pdfFlattenPy("/in.pdf", "/out.pdf");
       expect.fail("Should have thrown");
-    } catch (e: any) {
+    } catch (e) {
       expect(e).toBe(err);
     }
   });
@@ -83,7 +84,7 @@ describe("withDamageClassification (nonzero exit from sidecar)", () => {
     try {
       await pdfFlattenPy("/in.pdf", "/out.pdf");
       expect.fail("Should have thrown");
-    } catch (e: any) {
+    } catch (e) {
       expect(e).toBe(err);
     }
   });

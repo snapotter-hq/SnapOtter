@@ -59,7 +59,7 @@ describe("role permissions", () => {
   });
 
   it("unknown role returns empty permissions", async () => {
-    const perms = await getPermissions("bogus" as any);
+    const perms = await getPermissions("bogus");
     expect(perms).toEqual([]);
   });
 

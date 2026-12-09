@@ -99,7 +99,7 @@
   "tests/qa/input-preview.qa.spec.ts": 12,
   "tests/qa/install-ai-bundles-ui.mts": 3,
   "tests/qa/multifile.qa.spec.ts": 29,
-  "tests/qa/output-preview.qa.spec.ts": 23,
+  "tests/qa/output-preview.qa.spec.ts": 22,
   "tests/qa/pipeline-ui.qa.spec.ts": 8,
   "tests/qa/qa-helpers.ts": 1,
   "tests/qa/settings-extended.qa.spec.ts": 1,

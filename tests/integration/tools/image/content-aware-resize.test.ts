@@ -587,8 +587,6 @@ describe("Content-Aware Resize", () => {
   }, 60_000);
 
   it("processes a 1x1 pixel image", async (context) => {
-    const { readFileSync } = await import("node:fs");
-    const { join } = await import("node:path");
     const TINY = readFixture(fixtures.image.edge.px1);
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "tiny.png", contentType: "image/png", content: TINY },
@@ -615,8 +613,6 @@ describe("Content-Aware Resize", () => {
   }, 60_000);
 
   it("processes a large stress image", async (context) => {
-    const { readFileSync } = await import("node:fs");
-    const { join } = await import("node:path");
     const LARGE = readFixture(fixtures.image.stressLarge);
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "large.jpg", contentType: "image/jpeg", content: LARGE },
@@ -649,8 +645,6 @@ describe("Content-Aware Resize", () => {
   }, 240_000);
 
   it("processes WebP input", async (context) => {
-    const { readFileSync } = await import("node:fs");
-    const { join } = await import("node:path");
     const WEBP = readFixture(fixtures.image.base.webp50);
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.webp", contentType: "image/webp", content: WEBP },
