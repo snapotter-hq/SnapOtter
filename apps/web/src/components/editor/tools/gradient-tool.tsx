@@ -146,7 +146,7 @@ export function useGradientTool() {
 
     useEditorStore.getState().addObject(obj);
     dragRef.current = null;
-  }, []);
+  }, [captureMessages]);
 
   return { handleMouseDown, handleMouseMove, handleMouseUp, preview };
 }
