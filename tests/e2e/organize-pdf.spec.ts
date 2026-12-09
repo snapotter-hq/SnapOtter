@@ -1,0 +1,144 @@
+import { execFileSync } from "node:child_process";
+import path from "node:path";
+import type { Page } from "@playwright/test";
+import { expect, getE2eRunRoot, test } from "./helpers";
+
+// #1265: the Organize PDF page grid (#1249) was only ever checked by hand.
+// This spec drives the whole wiring the unit tests can't see: the grid
+// replacing the read-only viewer, the settings field going read-only, and the
+// submitted order matching the pages that come back on the first submit and
+// again on a re-submit. test-3page.pdf draws "Page n" on each page, and the
+// pages differ only by their own content stream.
+
+const PDF_FIXTURE = path.join(
+  process.cwd(),
+  "tests",
+  "fixtures",
+  "document",
+  "valid",
+  "test-3page.pdf",
+);
+
+// The organize-pdf route shells out to qpdf to build the result, and the
+// read-back below shells out to it too. CI integration shards and the fleet
+// hosts carry qpdf; where it is missing the tool cannot run at all, so skip
+// instead of failing on an environment gap.
+function hasQpdf(): boolean {
+  try {
+    execFileSync("qpdf", ["--version"], { stdio: "ignore" });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const HAS_QPDF = hasQpdf();
+
+function qpdf(args: string[]): string {
+  return execFileSync("qpdf", args, { encoding: "utf8" });
+}
+
+/**
+ * Content stream bytes for every page, in document order. Each fixture page
+ * carries its own text, so a result page's stream names the source page that
+ * was placed there without needing a PDF text extractor on the host.
+ */
+function pageStreams(pdfPath: string): string[] {
+  const { pages } = JSON.parse(qpdf(["--json", "--json-key=pages", pdfPath])) as {
+    pages: Array<{ contents: string[] }>;
+  };
+  return pages.map((page) =>
+    page.contents
+      .map((ref) =>
+        qpdf([`--show-object=${ref.split(" ")[0]}`, "--filtered-stream-data", pdfPath]).trim(),
+      )
+      .join("\n"),
+  );
+}
+
+/** 1-based source page numbers of the downloaded PDF, in output order. */
+function outputPageOrder(downloadPath: string): number[] {
+  const source = pageStreams(PDF_FIXTURE);
+  expect(
+    new Set(source).size,
+    "fixture pages must have distinct content streams for the read-back",
+  ).toBe(source.length);
+  return pageStreams(downloadPath).map((stream) => source.indexOf(stream) + 1);
+}
+
+async function uploadPdf(page: Page): Promise<void> {
+  const chooser = page.waitForEvent("filechooser");
+  await page
+    .getByRole("button", { name: /upload from computer/i })
+    .first()
+    .click();
+  await (await chooser).setFiles(PDF_FIXTURE);
+}
+
+// The dropzone has no persistent <input type="file">, so every upload goes
+// through the chooser event (same pattern as sign-pdf.spec.ts).
+
+async function submitAndWaitForResult(page: Page): Promise<void> {
+  const response = page.waitForResponse(
+    (res) =>
+      res.url().includes("/api/v1/tools/pdf/organize-pdf") && res.request().method() === "POST",
+  );
+  await page.getByTestId("organize-pdf-submit").click();
+  expect((await response).ok()).toBe(true);
+  await expect(page.locator("[data-download-button]")).toBeVisible({ timeout: 60_000 });
+}
+
+async function downloadResult(page: Page, filename: string): Promise<string> {
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("[data-download-button]").click();
+  const download = await downloadPromise;
+  const target = path.join(getE2eRunRoot(), filename);
+  await download.saveAs(target);
+  return target;
+}
+
+test.describe("Organize PDF page grid", () => {
+  test("reorders by keyboard, submits, and keeps the order on a re-submit", async ({
+    loggedInPage: page,
+  }) => {
+    test.skip(!HAS_QPDF, "requires qpdf for the organize-pdf route and the page-order read-back");
+
+    await page.goto("/pdf/organize-pdf");
+    await uploadPdf(page);
+
+    // The grid takes over the image area from the read-only viewer.
+    await expect(page.getByTestId("organize-page-3")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId("document-canvas")).toHaveCount(0);
+
+    // Keyboard is steadier than a pointer drag in CI. Space picks the tile up,
+    // two ArrowLeft presses move it ahead of pages 1 and 2, Space drops it.
+    await page.getByTestId("organize-page-3").focus();
+    await page.keyboard.press("Space");
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("Space");
+
+    const orderInput = page.locator("#op-order");
+    await expect(orderInput).toHaveAttribute("readonly", "");
+    // serializePageOrder([3, 1, 2], 3): a lone last page is written as 3-z.
+    await expect(orderInput).toHaveValue("3-z,1,2");
+
+    await submitAndWaitForResult(page);
+
+    // A landed result must not snap the field back to the typed default; that
+    // was the #1249 regression that made the second submit return 1,2,3.
+    await expect(orderInput).toHaveValue("3-z,1,2");
+    await expect(page.getByTestId("document-canvas")).toBeVisible({ timeout: 15_000 });
+
+    const firstDownload = await downloadResult(page, "organize-first.pdf");
+    expect(outputPageOrder(firstDownload)).toEqual([3, 1, 2]);
+
+    // Re-submit without touching the order and confirm the grid's order still
+    // drives the second request and the second result.
+    await submitAndWaitForResult(page);
+    await expect(orderInput).toHaveValue("3-z,1,2");
+
+    const secondDownload = await downloadResult(page, "organize-second.pdf");
+    expect(outputPageOrder(secondDownload)).toEqual([3, 1, 2]);
+  });
+});
