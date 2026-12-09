@@ -329,6 +329,33 @@ components:
           properties:
             gpu:
               type: boolean
+        media:
+          type: object
+          properties:
+            requested:
+              type: string
+              nullable: true
+            recognized:
+              type: boolean
+            active:
+              type: array
+              items:
+                type: string
+            missing:
+              type: array
+              items:
+                type: string
+            unusable:
+              type: array
+              items:
+                type: string
+            unmapped:
+              type: array
+              items:
+                type: string
+            probeError:
+              type: string
+              nullable: true
 security:
   - bearerAuth: []
 paths:

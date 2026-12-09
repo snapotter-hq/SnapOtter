@@ -61,6 +61,7 @@ import { HEALTH_PROBE_ROUTE } from "./lib/health-probe.js";
 import { ensureInstanceId } from "./lib/instance-id.js";
 import { trackInstanceStarted } from "./lib/instance-started.js";
 import { logger } from "./lib/logger.js";
+import { mediaHealth } from "./lib/media-health.js";
 import { requestDuration } from "./lib/metrics.js";
 import { purgeOcrRuntimeDownloads, runOcrRuntimeMaintenance } from "./lib/ocr-runtime-install.js";
 import { posthogProxyEnabled } from "./lib/posthog-proxy.js";
@@ -667,6 +668,7 @@ app.get("/api/v1/admin/health", async (request, reply) => {
     libraryStorage,
     lastBackup,
     ai: { gpu: isGpuAvailable(), dispatcher: getDispatcherStatus() },
+    media: mediaHealth(),
     enterprise: enterpriseLicense
       ? { active: true, org: enterpriseLicense.org, plan: enterpriseLicense.plan }
       : { active: false },
