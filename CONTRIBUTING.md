@@ -68,20 +68,28 @@ pnpm dev
 
 ### Running Checks
 
-Before submitting a PR, ensure all checks pass locally:
+Run lint and typecheck on any change that touches code:
 
 ```bash
 pnpm lint          # Biome lint + format check
 pnpm typecheck     # TypeScript across monorepo
-pnpm test          # Vitest unit + integration tests
 ```
 
-To run a single test file:
+Then run the tests your change touches, and the tests of the code that calls
+it:
 
 ```bash
 pnpm vitest run tests/unit/my-test.test.ts
 pnpm vitest run tests/integration/my-test.test.ts
 ```
+
+Run the full `pnpm test` only when the change can break tests you did not think
+to run: `tests/setup/`, `tests/helpers/`, `vitest.config.ts`, or
+`pnpm-lock.yaml`. Anything else is a targeted run. CI runs the full suite on
+every PR that changes code (lint, typecheck, unit in two shards, integration in
+six shards), so a missed file fails the PR rather than `main`.
+
+See [tests/README.md](tests/README.md) for the full test guide.
 
 ### Code Style
 
@@ -132,7 +140,7 @@ For full architecture details, see the [Developer Guide](https://docs.snapotter.
 1. Fork the repo and create a branch from `main` (`feat/my-feature` or `fix/issue-123`)
 2. Make your changes in focused, reviewable commits using [conventional commits](https://www.conventionalcommits.org/)
 3. Add or update tests for your changes
-4. Run `pnpm lint && pnpm typecheck && pnpm test` locally
+4. Run `pnpm lint`, `pnpm typecheck`, and the tests your change touches locally (the full `pnpm test` for test-infrastructure or lockfile changes; see [Running Checks](#running-checks))
 5. Open a PR against `main` and fill out the template
 6. Sign the CLA if prompted
 7. Wait for CI to pass and a maintainer to review
