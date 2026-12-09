@@ -1,8 +1,8 @@
 ---
 description: "Configura el inicio de sesión único con OpenID Connect. Guías paso a paso para Keycloak, Authentik, Google, Microsoft Entra ID (Azure AD), Okta y otros proveedores OIDC."
-i18n_source_hash: 90f9721cae5c
+i18n_source_hash: c9233949fd39
 i18n_provenance: human
-i18n_output_hash: ed919192ab76
+i18n_output_hash: fb522c9c8678
 ---
 
 # OIDC / Inicio de sesión único {#oidc-single-sign-on}
@@ -52,6 +52,8 @@ Por ejemplo, si `EXTERNAL_URL` es `https://photos.example.com`, configura la URI
 | `OIDC_PROVIDER_NAME` | | Nombre visible que se muestra en el botón de inicio de sesión (p. ej. "Keycloak", "Google"). Si está vacío, el botón muestra "SSO". |
 | `OIDC_CLOCK_TOLERANCE` | `30` | Tolerancia de desfase de reloj en segundos para la validación de tokens. |
 | `OIDC_USERNAME_CLAIM` | `preferred_username` | Claim del token de ID usado como nombre de usuario para las cuentas nuevas. |
+| `OIDC_RP_LOGOUT` | `true` | Cierra la sesión del proveedor cuando un usuario sale de SnapOtter. Ponlo en `false` para mantener abierta la sesión del proveedor. En un equipo compartido, dejarla abierta permite que la siguiente persona entre directamente en la cuenta del usuario anterior. |
+| `OIDC_POST_LOGOUT_URL` | `${EXTERNAL_URL}/login` | Adónde envía el proveedor el navegador después de cerrar la sesión. Normalmente debe estar registrada en el proveedor como URI de redirección posterior al cierre de sesión. |
 | `EXTERNAL_URL` | | La URL pública donde SnapOtter es accesible. Necesaria para que OIDC construya la URI de redirección correcta. |
 | `COOKIE_SECRET` | autogenerado | Secreto para firmar las cookies de sesión. Defínelo explícitamente al ejecutar varias réplicas. |
 
@@ -132,6 +134,14 @@ Habilita la vinculación automática solo si confías en que tu proveedor OIDC v
 ### Desactivar el inicio de sesión local {#disabling-local-login}
 
 OIDC no desactiva el inicio de sesión local con usuario y contraseña. Ambos métodos siguen disponibles. Los administradores aún pueden iniciar sesión con credenciales locales si el proveedor OIDC es inaccesible.
+
+## Cerrar sesión {#signing-out}
+
+Al cerrar sesión en SnapOtter siempre se elimina la sesión local y se borra la cookie de sesión. De forma predeterminada, SnapOtter también envía el navegador al `end_session_endpoint` del proveedor, así que la sesión en el proveedor de identidad también termina.
+
+Pon `OIDC_RP_LOGOUT` en `false` para omitir ese cierre de sesión en el proveedor. La sesión local se destruye igualmente. Esto encaja en un equipo personal donde cerrar sesión en SnapOtter no debería cerrarte también la sesión en Microsoft, Google o el portal de tu empresa. No lo desactives en un equipo compartido o un kiosco: la sesión del proveedor sigue siendo válida, así que la siguiente persona que pulse **Iniciar sesión con SSO** entrará en la cuenta del usuario anterior sin introducir credenciales.
+
+`OIDC_POST_LOGOUT_URL` controla adónde envía el proveedor el navegador cuando termina su sesión. Su valor predeterminado es `${EXTERNAL_URL}/login`. La mayoría de los proveedores solo redirigen a una URI que hayas registrado con ellos, así que añade el valor allí antes de configurarlo. Si el proveedor rechaza la URI, muestra su propia página de error, y SnapOtter no puede interceptarla porque el cierre de sesión local ya ha terminado.
 
 ## Certificados autofirmados {#self-signed-certificates}
 

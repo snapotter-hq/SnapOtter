@@ -82,6 +82,8 @@ services:
       # - OIDC_PROVIDER_NAME=
       # - OIDC_USERNAME_CLAIM=preferred_username
       # - OIDC_CLOCK_TOLERANCE=30
+      # - OIDC_RP_LOGOUT=true
+      # - OIDC_POST_LOGOUT_URL=
       # - COOKIE_SECRET=
       #
       # Docker secrets (_FILE convention): mount secrets as files instead of
