@@ -27,6 +27,31 @@ describe("validate", () => {
     expect(validate(SRC, translated).ok).toBe(false);
   });
 
+  it("fails on an anchored token that no source literal matched", () => {
+    const translated = `${SRC}⸤I18N0:deadbeef⸥`;
+    const result = validate(SRC, translated);
+    expect(result.ok).toBe(false);
+    expect(result.errors.join(" ")).toMatch(/unrestored mask token/);
+  });
+
+  it("passes when docs tokens move but keep their fingerprints", () => {
+    const src = "⟦DOCS0:aaaaaaaa⟧ x ⟦DOCS1:bbbbbbbb⟧ y";
+    const moved = "⟦DOCS1:bbbbbbbb⟧ x ⟦DOCS0:aaaaaaaa⟧ y";
+    expect(validate(src, moved)).toEqual({ ok: true, errors: [] });
+  });
+
+  it("fails when a docs token carries a fingerprint the source does not have", () => {
+    const result = validate("⟦DOCS0:aaaaaaaa⟧ x", "⟦DOCS0:cccccccc⟧ x");
+    expect(result.ok).toBe(false);
+    expect(result.errors.join(" ")).toMatch(/docs mask token set changed/);
+  });
+
+  it("fails when a docs token is unanchored", () => {
+    const result = validate("⟦DOCS0:aaaaaaaa⟧ x", "⟦DOCS0⟧ x");
+    expect(result.ok).toBe(false);
+    expect(result.errors.join(" ")).toMatch(/unanchored docs mask token/);
+  });
+
   // A paragraph that introduces a fenced block has the same fences, inline code,
   // links, and placeholders whether or not it is translated, so the old checks
   // accepted a translation that dropped it entirely (#5715).
