@@ -20,6 +20,13 @@
  *   QA_BASE_URL=http://localhost:13492 QA_PASSWORD=... \
  *     ./apps/api/node_modules/.bin/tsx tests/qa/api-sweep.mts <mode> [--tools a,b] [--limit N]
  *
+ * The sweep logs in through /api/auth/login, so the stack must run with auth
+ * enabled. The stock tests/qa/docker-compose.qa.yml sets AUTH_ENABLED=false and
+ * answers that route with 403; add an override that sets AUTH_ENABLED=true,
+ * DEFAULT_PASSWORD, and SKIP_MUST_CHANGE_PASSWORD=true (the seeded admin is
+ * otherwise blocked with MUST_CHANGE_PASSWORD on every API route). Pass the
+ * same value to QA_PASSWORD.
+ *
  * The tool catalog, modalities, accepted inputs, execution hints, multi-input
  * arity and settings axes all come from tests/qa/tool-contract.json, which is
  * regenerated from live code by tests/qa/extract-tool-contract.mts. Nothing in
