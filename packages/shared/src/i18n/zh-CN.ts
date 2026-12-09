@@ -5355,9 +5355,13 @@ export const zhCN: TranslationKeys = {
       resetTitle: "重置 AI 环境",
       resetDescription:
         "删除所有已安装的 AI 功能和已下载的模型，然后重新开始。如果更新后 AI 工具出现异常，且重新安装包也无法解决问题，请使用此功能。",
+      resetDescriptionPartial:
+        "删除所有已安装的 AI 功能和已下载的模型，然后重新开始。此安装没有内置的 Python 基础环境，因此共享的 Python 环境会被保留，其中的过时包也会继续存在。如果问题就出在该环境上，请自行重建它。",
       resetButton: "重置",
       resetConfirmMessage:
         "此操作将删除所有已安装的 AI 功能和模型，你需要从 Hugging Face 重新安装它们。此操作无法撤销。",
+      resetConfirmMessagePartial:
+        "此操作将删除所有已安装的 AI 功能和模型，你需要从 Hugging Face 重新安装它们。共享的 Python 环境会被保留，其中的过时包也会继续存在。此操作无法撤销。",
       resetFailed: "重置失败：{error}",
       resetVenvKept:
         "共享的 Python 环境已原样保留：此安装没有可用于重建它的内置基础包。模型、下载缓存和安装记录已清除。如果问题出在其中某个过时的包上，请你自行重建该环境。",

@@ -9507,6 +9507,9 @@ paths:
                       - number
                       - 'null'
                     description: Input terbesar dalam megapiksel yang di-upscale host ini tanpa GPU sebelum diperkecil lebih dulu (0 berarti tanpa batas). Null ketika GPU dapat menjalankan upscale. Perkiraan saat boot sampai AI sidecar melaporkan; hasil upscale tetap menjadi acuan.
+                  canReseedVenv:
+                    type: boolean
+                    description: 'Menunjukkan apakah instalasi ini dapat membangun ulang lingkungan Python bersama dari basis bawaan, sehingga reset juga menghapusnya. Pada instalasi native nilainya false: reset mempertahankan lingkungan dan hanya menghapus model, cache unduhan, dan catatan instalasi.'
               example:
                 bundles:
                   - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
@@ -9533,6 +9536,7 @@ paths:
                       stage: example
                     error: example
                 upscaleCpuMaxMp: 4
+                canReseedVenv: true
         '401':
           description: Autentikasi diperlukan
           content:
@@ -36343,6 +36347,10 @@ x-i18n:
       sourceHash: 1d8f94521fa4
       provenance: machine
       outputHash: 3403831d14b6
+    ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/canReseedVenv/description:
+      sourceHash: cb2e4dbafd44
+      provenance: machine
+      outputHash: e8d44f830c79
     ptr:/paths/~1api~1v1~1features/get/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine

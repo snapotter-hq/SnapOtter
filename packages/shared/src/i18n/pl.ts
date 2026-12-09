@@ -5735,9 +5735,13 @@ export const pl: TranslationKeys = {
       resetTitle: "Zresetuj środowisko AI",
       resetDescription:
         "Usuwa wszystkie zainstalowane funkcje AI i pobrane modele, a następnie zaczyna od nowa. Użyj tej opcji, jeśli narzędzia AI zachowują się nieprawidłowo po aktualizacji, a ponowna instalacja pakietu nie rozwiązuje problemu.",
+      resetDescriptionPartial:
+        "Usuwa wszystkie zainstalowane funkcje AI i pobrane modele, a następnie zaczyna od nowa. Ta instalacja nie zawiera dołączonej bazy Python, więc współdzielone środowisko Python pozostaje, a nieaktualny pakiet w nim przetrwa. Odtwórz to środowisko samodzielnie, jeśli to ono jest problemem.",
       resetButton: "Resetuj",
       resetConfirmMessage:
         "Spowoduje to usunięcie wszystkich zainstalowanych funkcji i modeli AI. Konieczna będzie ich ponowna instalacja z Hugging Face. Tej operacji nie można cofnąć.",
+      resetConfirmMessagePartial:
+        "Spowoduje to usunięcie wszystkich zainstalowanych funkcji i modeli AI. Konieczna będzie ich ponowna instalacja z Hugging Face. Współdzielone środowisko Python pozostaje, więc nieaktualny pakiet w nim przetrwa. Tej operacji nie można cofnąć.",
       resetFailed: "Resetowanie nie powiodło się: {error}",
       resetVenvKept:
         "Współdzielone środowisko Python pozostało nietknięte: ta instalacja nie zawiera dołączonej bazy, z której można je odtworzyć. Modele, pamięć podręczna pobierania i wpisy instalacji zostały wyczyszczone. Odtwórz to środowisko samodzielnie, jeśli problemem jest nieaktualny pakiet w środku.",

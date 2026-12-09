@@ -5627,9 +5627,13 @@ export const en = {
       resetTitle: "Reset AI Environment",
       resetDescription:
         "Deletes every installed AI feature and downloaded model, then starts fresh. Use this if AI tools are behaving unexpectedly after an update and reinstalling a bundle doesn't fix it.",
+      resetDescriptionPartial:
+        "Deletes every installed AI feature and downloaded model, then starts fresh. This install has no packaged Python base, so the shared Python environment is kept and any stale package inside it survives. Rebuild that environment yourself if it is the problem.",
       resetButton: "Reset",
       resetConfirmMessage:
         "This deletes all installed AI features and models. You'll need to reinstall them from Hugging Face. This can't be undone.",
+      resetConfirmMessagePartial:
+        "This deletes all installed AI features and models. You'll need to reinstall them from Hugging Face. The shared Python environment is kept, so a stale package inside it survives. This can't be undone.",
       resetFailed: "Reset failed: {error}",
       resetVenvKept:
         "The shared Python environment was left in place: this install has no packaged base to rebuild it from. Models, the download cache and the install records were cleared. Recreate that environment yourself if a stale package in it is the problem.",

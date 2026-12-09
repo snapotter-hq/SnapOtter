@@ -5764,9 +5764,13 @@ export const de: TranslationKeys = {
       resetTitle: "AI-Umgebung zurücksetzen",
       resetDescription:
         "Löscht alle installierten AI-Funktionen und heruntergeladenen Modelle und beginnt anschließend neu. Verwenden Sie dies, wenn sich AI-Tools nach einem Update unerwartet verhalten und die Neuinstallation eines Pakets das Problem nicht behebt.",
+      resetDescriptionPartial:
+        "Löscht alle installierten AI-Funktionen und heruntergeladenen Modelle und beginnt anschließend neu. Diese Installation hat keine mitgelieferte Python-Basis, daher bleibt die gemeinsame Python-Umgebung erhalten und ein veraltetes Paket darin überlebt. Erstellen Sie diese Umgebung selbst neu, wenn sie das Problem ist.",
       resetButton: "Zurücksetzen",
       resetConfirmMessage:
         "Dadurch werden alle installierten AI-Funktionen und Modelle gelöscht. Sie müssen sie erneut von Hugging Face installieren. Dies kann nicht rückgängig gemacht werden.",
+      resetConfirmMessagePartial:
+        "Dadurch werden alle installierten AI-Funktionen und Modelle gelöscht. Sie müssen sie erneut von Hugging Face installieren. Die gemeinsame Python-Umgebung bleibt erhalten, sodass ein veraltetes Paket darin überlebt. Dies kann nicht rückgängig gemacht werden.",
       resetFailed: "Zurücksetzen fehlgeschlagen: {error}",
       resetVenvKept:
         "Die gemeinsame Python-Umgebung wurde beibehalten: Diese Installation hat keine mitgelieferte Basis, aus der sie neu aufgebaut werden könnte. Modelle, der Download-Cache und die Installationseinträge wurden gelöscht. Erstellen Sie diese Umgebung selbst neu, wenn ein veraltetes Paket darin das Problem ist.",

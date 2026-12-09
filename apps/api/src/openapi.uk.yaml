@@ -9507,6 +9507,9 @@ paths:
                       - number
                       - 'null'
                     description: Найбільший вхідний розмір у мегапікселях, який цей хост збільшує без GPU, перш ніж спершу зменшити його (0 означає відсутність обмеження). Null, коли збільшення може виконати GPU. Орієнтовна оцінка під час запуску, доки не відзвітує AI-сайдкар; остаточним лишається результат збільшення.
+                  canReseedVenv:
+                    type: boolean
+                    description: 'Указує, чи може ця інсталяція відтворити спільне середовище Python з вбудованої основи, тож скидання видалить і його. У нативній інсталяції значення false: скидання зберігає середовище й очищає лише моделі, кеш завантажень і записи про встановлення.'
               example:
                 bundles:
                   - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
@@ -9533,6 +9536,7 @@ paths:
                       stage: example
                     error: example
                 upscaleCpuMaxMp: 4
+                canReseedVenv: true
         '401':
           description: Потрібна автентифікація
           content:
@@ -36343,6 +36347,10 @@ x-i18n:
       sourceHash: 1d8f94521fa4
       provenance: machine
       outputHash: 26077df17d92
+    ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/canReseedVenv/description:
+      sourceHash: cb2e4dbafd44
+      provenance: machine
+      outputHash: 6f6038f5cd1c
     ptr:/paths/~1api~1v1~1features/get/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine

@@ -67,6 +67,7 @@ import {
   acquireInstallLock,
   advanceAiMutationEpoch,
   CPU_NO_AVX_INSTALL_MESSAGE,
+  canReseedFromBakedBase,
   cleanupInterruptedFeatureImports,
   getAiDir,
   getAiMutationEpoch,
@@ -1279,7 +1280,13 @@ export async function registerFeatureRoutes(app: FastifyInstance): Promise<void>
     // reduced on a CPU host (#5036). Null means a GPU may run it uncapped;
     // the server stays the source of truth at run time.
     const upscaleCpuMaxMp = gpuMayBeAvailable("torch") ? null : resolveMaxCpuUpscaleMp();
-    return reply.send({ bundles: getFeatureStates(), upscaleCpuMaxMp });
+    // Lets Settings pick reset copy that matches what this install can do: a
+    // native install keeps the shared venv, so it must not promise a full wipe.
+    return reply.send({
+      bundles: getFeatureStates(),
+      upscaleCpuMaxMp,
+      canReseedVenv: canReseedFromBakedBase(),
+    });
   });
 
   // POST /api/v1/admin/features/:bundleId/install - Install a feature bundle

@@ -5726,9 +5726,13 @@ export const es: TranslationKeys = {
       resetTitle: "Restablecer entorno de AI",
       resetDescription:
         "Elimina todas las funciones de AI instaladas y los modelos descargados, y vuelve a empezar desde cero. Utiliza esto si las herramientas de AI se comportan de forma inesperada tras una actualización y reinstalar un paquete no soluciona el problema.",
+      resetDescriptionPartial:
+        "Elimina todas las funciones de AI instaladas y los modelos descargados, y vuelve a empezar desde cero. Esta instalación no incluye una base de Python empaquetada, así que el entorno de Python compartido se mantiene y cualquier paquete obsoleto que contenga sobrevive. Recrea ese entorno tú mismo si es el problema.",
       resetButton: "Restablecer",
       resetConfirmMessage:
         "Esto elimina todas las funciones y modelos de AI instalados. Tendrás que reinstalarlos desde Hugging Face. Esta acción no se puede deshacer.",
+      resetConfirmMessagePartial:
+        "Esto elimina todas las funciones y modelos de AI instalados. Tendrás que reinstalarlos desde Hugging Face. El entorno de Python compartido se mantiene, así que un paquete obsoleto que contenga sobrevive. Esta acción no se puede deshacer.",
       resetFailed: "Error al restablecer: {error}",
       resetVenvKept:
         "El entorno de Python compartido se mantuvo: esta instalación no tiene una base incluida a partir de la cual reconstruirlo. Se borraron los modelos, la caché de descargas y los registros de instalación. Vuelve a crear ese entorno tú mismo si el problema es un paquete obsoleto que contiene.",

@@ -9509,6 +9509,9 @@ paths:
                       - number
                       - 'null'
                     description: Mayor entrada, en megapíxeles, que este host amplía sin GPU antes de reducirla primero (0 significa sin límite). Null cuando una GPU puede ejecutar la ampliación. Estimación al arrancar hasta que responda el sidecar de IA; el resultado de la ampliación sigue siendo el que prevalece.
+                  canReseedVenv:
+                    type: boolean
+                    description: 'Indica si esta instalación puede reconstruir el entorno de Python compartido a partir de una base empaquetada, de modo que Restablecer también lo borra. En una instalación nativa es false: Restablecer mantiene el entorno y solo borra los modelos, la caché de descargas y los registros de instalación.'
               example:
                 bundles:
                   - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
@@ -9535,6 +9538,7 @@ paths:
                       stage: example
                     error: example
                 upscaleCpuMaxMp: 4
+                canReseedVenv: true
         '401':
           description: Autenticación requerida
           content:
@@ -36345,6 +36349,10 @@ x-i18n:
       sourceHash: 1d8f94521fa4
       provenance: machine
       outputHash: 095d74b91787
+    ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/canReseedVenv/description:
+      sourceHash: cb2e4dbafd44
+      provenance: machine
+      outputHash: 17ce24f1b141
     ptr:/paths/~1api~1v1~1features/get/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine

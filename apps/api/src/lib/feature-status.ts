@@ -205,7 +205,7 @@ export function isManagedAiEnvironment(): boolean {
  * too, because /opt/venv is also where a native install puts its own venv when
  * PYTHON_VENV_PATH is unset (see resolveAiVenvPath in @snapotter/ai).
  */
-function canReseedFromBakedBase(): boolean {
+export function canReseedFromBakedBase(): boolean {
   return existsSync(RESEED_SCRIPT) && existsSync(BAKED_BASE_VENV);
 }
 

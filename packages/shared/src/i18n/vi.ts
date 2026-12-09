@@ -5706,9 +5706,13 @@ export const vi: TranslationKeys = {
       resetTitle: "Đặt lại môi trường AI",
       resetDescription:
         "Xóa mọi tính năng AI đã cài đặt và các mô hình đã tải xuống, sau đó bắt đầu lại từ đầu. Hãy dùng tùy chọn này nếu công cụ AI hoạt động bất thường sau khi cập nhật và việc cài đặt lại gói không khắc phục được sự cố.",
+      resetDescriptionPartial:
+        "Xóa mọi tính năng AI đã cài đặt và các mô hình đã tải xuống, sau đó bắt đầu lại từ đầu. Bản cài đặt này không có nền tảng Python đi kèm, nên môi trường Python dùng chung được giữ lại và mọi gói cũ bên trong vẫn tồn tại. Hãy tự tạo lại môi trường đó nếu nó là nguyên nhân.",
       resetButton: "Đặt lại",
       resetConfirmMessage:
         "Thao tác này sẽ xóa mọi tính năng và mô hình AI đã cài đặt. Bạn sẽ cần cài đặt lại chúng từ Hugging Face. Hành động này không thể hoàn tác.",
+      resetConfirmMessagePartial:
+        "Thao tác này sẽ xóa mọi tính năng và mô hình AI đã cài đặt. Bạn sẽ cần cài đặt lại chúng từ Hugging Face. Môi trường Python dùng chung được giữ lại, nên một gói cũ bên trong vẫn tồn tại. Hành động này không thể hoàn tác.",
       resetFailed: "Đặt lại thất bại: {error}",
       resetVenvKept:
         "Môi trường Python dùng chung được giữ nguyên: bản cài đặt này không có nền tảng đi kèm để dựng lại nó. Các mô hình, bộ nhớ đệm tải xuống và bản ghi cài đặt đã được xóa. Hãy tự tạo lại môi trường đó nếu một gói cũ bên trong là nguyên nhân.",

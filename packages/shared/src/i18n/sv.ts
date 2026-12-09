@@ -5718,9 +5718,13 @@ export const sv: TranslationKeys = {
       resetTitle: "Återställ AI-miljö",
       resetDescription:
         "Tar bort alla installerade AI-funktioner och nedladdade modeller, och börjar sedan om från grunden. Använd det här om AI-verktyg beter sig oväntat efter en uppdatering och det inte hjälper att installera om ett paket.",
+      resetDescriptionPartial:
+        "Tar bort alla installerade AI-funktioner och nedladdade modeller, och börjar sedan om från grunden. Den här installationen har ingen medföljande Python-bas, så den delade Python-miljön behålls och ett föråldrat paket i den överlever. Skapa om miljön själv om det är problemet.",
       resetButton: "Återställ",
       resetConfirmMessage:
         "Detta tar bort alla installerade AI-funktioner och modeller. Du måste installera om dem från Hugging Face. Det går inte att ångra.",
+      resetConfirmMessagePartial:
+        "Detta tar bort alla installerade AI-funktioner och modeller. Du måste installera om dem från Hugging Face. Den delade Python-miljön behålls, så ett föråldrat paket i den överlever. Det går inte att ångra.",
       resetFailed: "Återställning misslyckades: {error}",
       resetVenvKept:
         "Den delade Python-miljön lämnades orörd: den här installationen har ingen medföljande bas att bygga om den från. Modeller, nedladdningscachen och installationsposterna rensades. Skapa om miljön själv om ett föråldrat paket i den är problemet.",

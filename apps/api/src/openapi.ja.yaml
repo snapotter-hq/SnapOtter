@@ -9469,6 +9469,9 @@ paths:
                       - number
                       - 'null'
                     description: GPU なしでこのホストがアップスケールできる入力の最大サイズ（メガピクセル）。これを超える場合は先に縮小されます（0 は上限なし）。GPU がアップスケールを実行できる場合は null。AI サイドカーが報告するまでは起動時の推定値で、アップスケールの結果が常に正となります。
+                  canReseedVenv:
+                    type: boolean
+                    description: このインストールが同梱のベースから共有のPython環境を再構築できるかどうかを示します。再構築できる場合、リセットはその環境も削除します。ネイティブインストールでは false になり、リセットは環境を残し、モデル、ダウンロードキャッシュ、インストール記録だけを削除します。
               example:
                 bundles:
                   - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
@@ -9495,6 +9498,7 @@ paths:
                       stage: example
                     error: example
                 upscaleCpuMaxMp: 4
+                canReseedVenv: true
         '401':
           description: 認証が必要です
           content:
@@ -36274,6 +36278,10 @@ x-i18n:
       sourceHash: 1d8f94521fa4
       provenance: machine
       outputHash: d6dfa58db30e
+    ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/canReseedVenv/description:
+      sourceHash: cb2e4dbafd44
+      provenance: machine
+      outputHash: c0524bb53935
     ptr:/paths/~1api~1v1~1features/get/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine

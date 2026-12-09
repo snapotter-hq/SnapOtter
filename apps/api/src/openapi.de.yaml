@@ -9503,6 +9503,9 @@ paths:
                       - number
                       - 'null'
                     description: Größte Eingabe in Megapixeln, die dieser Host ohne GPU hochskaliert, bevor sie zuerst verkleinert wird (0 bedeutet keine Obergrenze). Null, wenn eine GPU das Hochskalieren übernehmen kann. Eine Schätzung beim Start, bis der KI-Sidecar sich meldet; das Ergebnis des Hochskalierens bleibt maßgeblich.
+                  canReseedVenv:
+                    type: boolean
+                    description: 'Gibt an, ob diese Installation die gemeinsame Python-Umgebung aus einer mitgelieferten Basis neu aufbauen kann, sodass Zurücksetzen sie ebenfalls löscht. Bei einer nativen Installation ist der Wert false: Zurücksetzen behält die Umgebung und löscht nur Modelle, den Download-Cache und die Installationseinträge.'
               example:
                 bundles:
                   - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
@@ -9529,6 +9532,7 @@ paths:
                       stage: example
                     error: example
                 upscaleCpuMaxMp: 4
+                canReseedVenv: true
         '401':
           description: Authentifizierung erforderlich
           content:
@@ -36339,6 +36343,10 @@ x-i18n:
       sourceHash: 1d8f94521fa4
       provenance: machine
       outputHash: 8d10c3ba838f
+    ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/canReseedVenv/description:
+      sourceHash: cb2e4dbafd44
+      provenance: machine
+      outputHash: b4a07e2321bf
     ptr:/paths/~1api~1v1~1features/get/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
