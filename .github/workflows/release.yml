@@ -758,6 +758,15 @@ jobs:
           }
           echo "sha=${sha}" >> "$GITHUB_OUTPUT"
 
+      # The SBOM check reads the pin from the Dockerfile, so it needs the
+      # immutable release commit, not the default branch.
+      - name: Check out the release commit for the embedded Redis pin
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release.outputs.release_commit }}
+          fetch-depth: 0
+          persist-credentials: false
+
       - name: Install pinned Syft 1.42.3 from verified release bytes
         env:
           SYFT_VERSION: "1.42.3"
@@ -800,6 +809,20 @@ jobs:
         run: |
           syft scan "$IMAGE" -o "cyclonedx-json=snapotter-v${VERSION}-image-${{ matrix.platform }}-sbom.cdx.json"
           syft scan "$IMAGE" -o "spdx-json=snapotter-v${VERSION}-image-${{ matrix.platform }}-sbom.spdx.json"
+
+      # The embedded Redis is a source build, so its only SBOM record is syft's
+      # binary classifier reading /usr/local/bin/redis-server (#5834). A syft
+      # bump or classifier change would drop it without any other signal, and
+      # Trivy cannot cover the binary from a package database. Fail the release
+      # instead of publishing an SBOM that lost the pin.
+      - name: Verify the SBOMs name the embedded Redis pin
+        env:
+          VERSION: ${{ needs.release.outputs.new_version }}
+        run: |
+          node scripts/release/verify-embedded-redis-sbom.mjs \
+            --summary "$GITHUB_STEP_SUMMARY" \
+            "snapotter-v${VERSION}-image-${{ matrix.platform }}-sbom.cdx.json" \
+            "snapotter-v${VERSION}-image-${{ matrix.platform }}-sbom.spdx.json"
 
       - name: Upload SBOMs to GitHub Release
         env:

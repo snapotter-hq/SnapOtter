@@ -469,12 +469,17 @@ RUN install -d /usr/share/postgresql-common/pgdg \
 # to drag in. Nothing here executes redis-server: PR #519 removed the one step
 # that did, because a cross-build emulates it and jemalloc is what falls over.
 #
-# Being a source build rather than a deb has two costs worth knowing. Redis
-# carries no package metadata now, so it drops out of the syft SBOM and Trivy's
-# package findings, and Dependabot only bumps FROM digests, never REDIS_VERSION.
-# The scheduled Embedded Redis Freshness workflow compares that pin with upstream
-# and fails when it falls behind (#961); a bump changes the ARG and the checksum
-# literal above together.
+# Being a source build rather than a deb changes how Redis is watched. syft
+# still finds it: its binary classifier reads the version out of
+# /usr/local/bin/redis-server, so the image SBOMs carry
+# pkg:generic/redis@<ARG REDIS_VERSION>. The release workflow asserts that
+# component is present at this pin, so a syft change cannot drop it silently
+# (#5834). The archive SBOM has no Redis entry because the archive ships no
+# Redis binary. Trivy has no data source for a binary outside a package
+# manager, so its vulnerability report does not cover Redis; the scheduled
+# Embedded Redis Freshness workflow is the drift alarm (#961). Dependabot only
+# bumps FROM digests, never REDIS_VERSION, and a bump changes the ARG and the
+# checksum literal above together.
 COPY --from=redis-builder /usr/local/bin/redis-server /usr/local/bin/redis-cli /usr/local/bin/
 # redis-server dispatches on argv[0], so these cost a symlink each. --appendonly
 # is on, and a truncated AOF makes redis-server tell the operator to run
