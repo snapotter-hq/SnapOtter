@@ -157,7 +157,7 @@ describe("compress route minimum-size mode (#1065)", () => {
         signal: new AbortController().signal,
         report: () => undefined,
       }),
-    ).rejects.toMatchObject({ code: "MIN_SIZE_UNREACHABLE" });
+    ).rejects.toMatchObject({ code: "MULTI_FRAME_UNSUPPORTED" });
     expect(increaseToMinSizeMock).not.toHaveBeenCalled();
   });
 

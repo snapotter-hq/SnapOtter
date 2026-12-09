@@ -405,7 +405,7 @@ describe("minimum size mode (#1065)", () => {
     );
     expect(res.statusCode).toBe(400);
     const body = JSON.parse(res.body);
-    expect(body.code).toBe("MIN_SIZE_UNREACHABLE");
+    expect(body.code).toBe("MULTI_FRAME_UNSUPPORTED");
     expect(body.error).toMatch(/animated PNG can't be raised/);
   });
 

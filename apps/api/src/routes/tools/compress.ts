@@ -55,7 +55,7 @@ async function runCompress(inputBuffer: Buffer, settings: CompressSettings, file
       }
       throw new ToolInputError(
         "This animated PNG can't be raised to a minimum size without losing its frames. Convert it to an animated GIF or WebP first.",
-        { code: "MIN_SIZE_UNREACHABLE" },
+        { code: "MULTI_FRAME_UNSUPPORTED" },
       );
     }
     let raised: Awaited<ReturnType<typeof increaseToMinSize>>;
