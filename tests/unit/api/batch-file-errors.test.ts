@@ -5,8 +5,8 @@ describe("buildFileErrors (#4199)", () => {
   it("keys each failure by the upload index, not the flow index", () => {
     // Upload 0 pre-failed at ingress, so the flow's index 0 is upload 1 (#645).
     const manifest = [
-      { index: 0, filename: "text.txt", outputRef: "outputs/a/text.txt" },
-      { index: 1, filename: "scan.pdf", error: "No text layer", code: "NO_TEXT_LAYER" },
+      { index: 0, outputRef: "outputs/a/text.txt" },
+      { index: 1, error: "No text layer", code: "NO_TEXT_LAYER" },
     ];
 
     expect(buildFileErrors(manifest, [1, 2])).toEqual({
@@ -16,18 +16,16 @@ describe("buildFileErrors (#4199)", () => {
 
   it("drops successes and failures with no message", () => {
     const manifest = [
-      { index: 0, filename: "out.png", outputRef: "outputs/a/out.png" },
-      { index: 1, filename: "bad.png" },
-      { index: 2, filename: "worse.png", error: "Corrupt image" },
+      { index: 0, outputRef: "outputs/a/out.png" },
+      { index: 1 },
+      { index: 2, error: "Corrupt image" },
     ];
 
     expect(buildFileErrors(manifest, null)).toEqual({ "2": { error: "Corrupt image" } });
   });
 
   it("is empty when every file succeeded", () => {
-    expect(
-      buildFileErrors([{ index: 0, filename: "out.png", outputRef: "outputs/a/out.png" }], [0]),
-    ).toEqual({});
+    expect(buildFileErrors([{ index: 0, outputRef: "outputs/a/out.png" }], [0])).toEqual({});
   });
 });
 
