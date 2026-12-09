@@ -707,6 +707,71 @@ class InstallRuntimeTests(unittest.TestCase):
         ):
             self.assertEqual(self._real_effective_memory_bytes(), 5 * gib)
 
+    def test_effective_memory_uses_the_v1_mount_on_a_hybrid_hierarchy(self) -> None:
+        # Hybrid host: a v1 memory controller plus the unified v2 hierarchy
+        # whose mount root is longer than the v1 mount root. The API reads the
+        # v1 limit because v1 owns memory; the installer used to pick the
+        # deeper-root v2 mount, find no memory.max there, and report physical
+        # RAM (#1678).
+        gib = 1024 * 1024 * 1024
+        files = {
+            "/proc/self/cgroup": "4:memory:/docker/abc\n0::/docker/abc\n",
+            "/proc/self/mountinfo": (
+                "30 23 0:27 / /sys/fs/cgroup/memory rw,nosuid,nodev,noexec,relatime "
+                "- cgroup cgroup rw,memory\n"
+                "29 23 0:26 /docker/abc /sys/fs/cgroup/unified "
+                "rw,nosuid,nodev,noexec,relatime - cgroup2 cgroup2 rw\n"
+            ),
+            "/sys/fs/cgroup/memory/docker/abc/memory.limit_in_bytes": str(3 * gib),
+            "/sys/fs/cgroup/memory/docker/memory.limit_in_bytes": str(4 * gib),
+            "/sys/fs/cgroup/memory/memory.limit_in_bytes": str(6 * gib),
+            # The unified tree has no memory.max, only cgroup.controllers.
+            "/sys/fs/cgroup/unified/cgroup.controllers": "cpuset cpu io pids\n",
+        }
+
+        def read_text(path, *args, **kwargs):
+            value = files.get(str(path))
+            if value is None:
+                raise FileNotFoundError(path)
+            return value
+
+        with mock.patch.object(os, "sysconf", side_effect=[8 * gib, 1]), mock.patch.object(
+            Path, "read_text", new=read_text
+        ):
+            self.assertEqual(self._real_effective_memory_bytes(), 3 * gib)
+
+    def test_effective_memory_refuses_a_cgroup_path_shadowed_by_another_mount(
+        self,
+    ) -> None:
+        # A tmpfs over the v1 cgroup directory means the limit file the path
+        # resolves to is not the cgroup's. The API refuses that path, so the
+        # installer must too (#1678).
+        gib = 1024 * 1024 * 1024
+        files = {
+            "/proc/self/cgroup": "4:memory:/docker/abc\n",
+            "/proc/self/mountinfo": (
+                "30 23 0:27 / /sys/fs/cgroup/memory rw,nosuid,nodev,noexec,relatime "
+                "- cgroup cgroup rw,memory\n"
+                "31 30 0:99 / /sys/fs/cgroup/memory/docker rw,relatime "
+                "- tmpfs tmpfs rw\n"
+            ),
+            "/sys/fs/cgroup/memory/docker/abc/memory.limit_in_bytes": str(3 * gib),
+            "/sys/fs/cgroup/memory/docker/memory.limit_in_bytes": str(4 * gib),
+            "/sys/fs/cgroup/memory/memory.limit_in_bytes": str(6 * gib),
+        }
+
+        def read_text(path, *args, **kwargs):
+            value = files.get(str(path))
+            if value is None:
+                raise FileNotFoundError(path)
+            return value
+
+        with mock.patch.object(os, "sysconf", side_effect=[8 * gib, 1]), mock.patch.object(
+            Path, "read_text", new=read_text
+        ):
+            with self.assertRaisesRegex(install_runtime.PreflightError, "cgroup memory"):
+                self._real_effective_memory_bytes()
+
     def test_effective_memory_treats_levels_without_the_memory_controller_as_unlimited(
         self,
     ) -> None:
