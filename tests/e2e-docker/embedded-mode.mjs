@@ -5,8 +5,8 @@
 // Unlike the Playwright e2e-docker specs (which talk to an already-running
 // container), these drive `docker run`/`stop` directly to exercise the container
 // lifecycle: bare-run boot, restart persistence, clean shutdown, the non-root and
-// partial-config fail-fast guards, the 1.x SQLite auto-detect upgrade, and a
-// read-only root with tmpfs on /run and /tmp.
+// partial-config fail-fast guards, the 1.x SQLite auto-detect upgrade, the
+// Postgres major-version refusal, and a read-only root with tmpfs on /run and /tmp.
 import { execFileSync, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -891,6 +891,76 @@ async function main() {
   } else {
     bad(`canary container never became healthy:\n${dockerLogs(NAME).slice(-3000)}`);
   }
+  cleanup();
+
+  // 13. A data dir from another Postgres major is refused, not upgraded in place
+  //     (#1133). postgres-bootstrap.sh's check_pg_version returns 1,
+  //     postgres-init fails, and S6_BEHAVIOUR_IF_STAGE2_FAILS=2 halts the
+  //     container with the manual upgrade guidance. The unit test only proves
+  //     the function's return value; this proves the s6 wiring and that the
+  //     refused boot leaves the old cluster untouched.
+  console.log("\n[13] a data dir from another Postgres major is refused");
+  cleanup();
+  createVolume();
+  docker([
+    "run",
+    "--rm",
+    "-v",
+    `${VOL}:/data`,
+    "alpine:3.20",
+    "sh",
+    "-c",
+    "mkdir -p /data/postgres && echo 16 > /data/postgres/PG_VERSION",
+  ]);
+  if (quiet(["inspect", NAME])) throw new Error(`Unique container name collision: ${NAME}`);
+  docker([
+    "run",
+    "-d",
+    "--name",
+    NAME,
+    "--label",
+    OWNER_LABEL,
+    "-v",
+    `${VOL}:/data`,
+    "-e",
+    "SNAPOTTER_TELEMETRY=0",
+    IMAGE,
+  ]);
+  if (!containerIsOwned()) {
+    throw new Error(`Created container failed ownership validation: ${NAME}`);
+  }
+  // The guard fires before initdb, so this halt is fast: only a few services start.
+  (await waitExited(120000))
+    ? ok("container halted instead of running 17 against a 16 data dir")
+    : bad("container still running against an incompatible data dir");
+  Number(quiet(["inspect", "--format", "{{.State.ExitCode}}", NAME]).trim()) !== 0
+    ? ok("exited non-zero, so restart policies see a failure")
+    : bad("exited 0; a refused upgrade would look like a clean stop");
+  const majorLogs = dockerLogs(NAME);
+  majorLogs.includes("/data/postgres was created by PostgreSQL 16") &&
+  majorLogs.includes("this image ships PostgreSQL 17")
+    ? ok("logs name the data dir and both majors")
+    : bad("missing the major-version mismatch guidance in the logs");
+  majorLogs.includes("Major-version upgrades are a manual procedure")
+    ? ok("logs point at the manual upgrade procedure")
+    : bad("no manual-upgrade guidance in the logs");
+  // Refusing is only safe if it changed nothing: no initdb into the old dir and
+  // no 17 server started. The volume is read back from a throwaway container.
+  const seeded = quiet([
+    "run",
+    "--rm",
+    "-v",
+    `${VOL}:/data`,
+    "alpine:3.20",
+    "sh",
+    "-c",
+    "cat /data/postgres/PG_VERSION; test -e /data/postgres/postmaster.pid && echo pid-present || echo pid-absent",
+  ])
+    .trim()
+    .split("\n");
+  seeded[0] === "16" && seeded[1] === "pid-absent"
+    ? ok("left the 16 cluster untouched (version 16, no postmaster.pid)")
+    : bad(`the refused boot modified the data dir: ${seeded.join(", ")}`);
   cleanup();
 
   console.log(`\n${failures === 0 ? "ALL PASSED" : `${failures} FAILED`}`);
