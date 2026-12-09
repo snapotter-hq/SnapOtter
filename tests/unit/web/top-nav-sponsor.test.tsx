@@ -7,7 +7,8 @@
  */
 
 import "@testing-library/jest-dom/vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { en } from "@snapotter/shared/i18n/en.js";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -22,6 +23,7 @@ vi.mock("@/lib/api", async (importOriginal) => {
 vi.mock("@/hooks/use-mobile", () => ({ useMobile: () => false }));
 
 import { TopNav } from "@/components/layout/top-nav";
+import { GeneralSection } from "@/components/settings/settings-dialog";
 import {
   HIDE_SPONSOR_PREFERENCE_KEY,
   HIDE_SPONSOR_STORAGE_KEY,
@@ -128,5 +130,30 @@ describe("hide sponsor preference plumbing (#731)", () => {
     await useSettingsStore.getState().loadHideSponsor();
 
     expect(useSettingsStore.getState().hideSponsor).toBe(true);
+  });
+});
+
+describe("General settings support button control (#731)", () => {
+  it("hides the button when the settings switch is turned off", async () => {
+    apiGetMock.mockImplementation(async (path: string) => {
+      if (path === "/auth/session") return { user: { id: 1, username: "ada", role: "user" } };
+      if (path === "/v1/preferences") return { preferences: {} };
+      throw new Error(`unexpected GET ${path}`);
+    });
+
+    render(<GeneralSection />);
+
+    const toggle = await screen.findByRole("switch", {
+      name: en.settings.general.showSponsorButtonLabel,
+    });
+    expect(toggle).toHaveAttribute("aria-checked", "true");
+
+    fireEvent.click(toggle);
+
+    expect(useSettingsStore.getState().hideSponsor).toBe(true);
+    expect(toggle).toHaveAttribute("aria-checked", "false");
+    expect(apiPutMock).toHaveBeenCalledWith("/v1/preferences", {
+      [HIDE_SPONSOR_PREFERENCE_KEY]: true,
+    });
   });
 });
