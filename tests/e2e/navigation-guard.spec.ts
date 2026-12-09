@@ -43,7 +43,7 @@ function toolsLink(page: Page) {
 async function resizeOneFile(page: Page) {
   await page.goto("/image/resize");
   await uploadTestImage(page);
-  await page.locator("input[placeholder='Auto']").first().fill("50");
+  await page.locator("#resize-width").fill("50");
   await page.getByRole("button", { name: "Resize" }).click();
   await waitForProcessing(page);
   await expect(page.locator("[data-download-button]").first()).toBeVisible({ timeout: 15_000 });
@@ -69,7 +69,7 @@ async function resizeTwoFiles(page: Page) {
   ]);
   await expect(page.getByText("Files (2)")).toBeVisible({ timeout: 10_000 });
 
-  await page.locator("input[placeholder='Auto']").first().fill("50");
+  await page.locator("#resize-width").fill("50");
   await page.getByRole("button", { name: /resize.*2 files/i }).click();
   await waitForProcessing(page, 30_000);
   await expect(page.getByRole("button", { name: /download all/i })).toBeVisible({

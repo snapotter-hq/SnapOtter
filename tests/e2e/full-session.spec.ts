@@ -20,10 +20,10 @@ test.describe("Full user session", () => {
     await expect(page.getByText("Upload from computer")).not.toBeVisible();
 
     // Set width to 200
-    await page.locator("input[placeholder='Auto']").first().fill("200");
+    await page.locator("#resize-width").fill("200");
 
     // Set height to 200
-    await page.locator("input[placeholder='Auto']").nth(1).fill("200");
+    await page.locator("#resize-height").fill("200");
 
     // Click resize button
     await page.getByRole("button", { name: "Resize" }).click();
@@ -170,7 +170,7 @@ test.describe("Full user session", () => {
     // Step 1: Resize
     await page.goto("/image/resize");
     await uploadTestImage(page);
-    await page.locator("input[placeholder='Auto']").first().fill("200");
+    await page.locator("#resize-width").fill("200");
     await page.getByTestId("resize-submit").click();
     await waitForProcessing(page);
 
@@ -195,7 +195,7 @@ test.describe("Full user session", () => {
     // Go to resize, upload, configure
     await page.goto("/image/resize");
     await uploadTestImage(page);
-    await page.locator("input[placeholder='Auto']").first().fill("300");
+    await page.locator("#resize-width").fill("300");
 
     // Navigate away to the home catalog. In 2.0 the home page is a tool
     // catalog (search + tabs + link cards), not a dropzone.

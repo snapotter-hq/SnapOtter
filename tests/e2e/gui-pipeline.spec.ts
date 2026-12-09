@@ -306,7 +306,7 @@ test.describe("Pipeline Builder - Step management", () => {
     await expect(page.locator(".border-primary").first()).toBeVisible({ timeout: 3_000 });
 
     // Modify a setting value in the Resize step (e.g., width input)
-    const widthInput = page.locator("input[placeholder='Auto']").first();
+    const widthInput = page.locator("#resize-width");
     if (await widthInput.isVisible({ timeout: 2_000 }).catch(() => false)) {
       await widthInput.fill("200");
     }
