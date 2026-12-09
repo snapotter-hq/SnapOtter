@@ -25,7 +25,9 @@ const settingsSchema = z.object({
   saturation: z.number().min(-100).max(100).default(0),
   temperature: z.number().min(-100).max(100).default(0),
   tint: z.number().min(-100).max(100).default(0),
-  hue: z.number().int().min(-180).max(180).default(0),
+  // Hue is periodic: 181 degrees is the same rotation as -179. Accept any
+  // integer and wrap it, instead of refusing values the engine handles (#4406).
+  hue: z.number().int().default(0),
   // Detail
   sharpness: z.number().min(0).max(100).default(0),
   // Channels
@@ -66,6 +68,16 @@ function readRecombMatrix(image: Sharp): Matrix3x3 | null {
     [flat[3], flat[4], flat[5]],
     [flat[6], flat[7], flat[8]],
   ];
+}
+
+/**
+ * Wrap a hue rotation into Sharp's -180..180 range. Hue is periodic, so 181 is
+ * -179 and 360 is 0; the route accepts any integer rather than refusing a value
+ * the engine applies unchanged (#4406).
+ */
+export function normalizeHue(hue: number): number {
+  const wrapped = ((hue % 360) + 360) % 360;
+  return wrapped > 180 ? wrapped - 360 : wrapped;
 }
 
 export function multiplyMatrix3x3(a: Matrix3x3, b: Matrix3x3): Matrix3x3 {
@@ -185,7 +197,7 @@ async function processColorAdjustments(
     if (hasColorModulate) {
       const modOpts: { saturation?: number; hue?: number } = {};
       if (settings.saturation !== 0) modOpts.saturation = 1 + settings.saturation / 100;
-      if (settings.hue !== 0) modOpts.hue = settings.hue;
+      if (settings.hue !== 0) modOpts.hue = normalizeHue(settings.hue);
       image = image.modulate(modOpts);
     }
 

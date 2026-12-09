@@ -405,7 +405,7 @@ describe("QR Generate", () => {
     expect(result.processedSize).toBeGreaterThan(0);
   });
 
-  it("handles very long text (approaching max 2000 chars)", async () => {
+  it("handles very long text (2000 characters)", async () => {
     const longText = "A".repeat(2000);
     const res = await app.inject({
       method: "POST",

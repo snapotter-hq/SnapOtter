@@ -328,12 +328,12 @@ describe("Border", () => {
     expect(result.error).toMatch(/invalid settings/i);
   });
 
-  it("rejects border width exceeding max", async () => {
+  it("rejects border width above the shared image ceiling", async () => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
         name: "settings",
-        content: JSON.stringify({ borderWidth: 3000, borderColor: "#000000" }),
+        content: JSON.stringify({ borderWidth: 16384, borderColor: "#000000" }),
       },
     ]);
 
@@ -399,12 +399,12 @@ describe("Border", () => {
     expect(meta.height).toBe(150);
   });
 
-  it("handles very large border (max 2000px)", async () => {
+  it("handles a border past the old 2000px cap", async () => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
         name: "settings",
-        content: JSON.stringify({ borderWidth: 2000, borderColor: "#FF0000" }),
+        content: JSON.stringify({ borderWidth: 2001, borderColor: "#FF0000" }),
       },
     ]);
 
@@ -423,8 +423,8 @@ describe("Border", () => {
       headers: { authorization: `Bearer ${adminToken}` },
     });
     const meta = await sharp(dlRes.rawPayload).metadata();
-    expect(meta.width).toBe(200 + 2000 * 2);
-    expect(meta.height).toBe(150 + 2000 * 2);
+    expect(meta.width).toBe(200 + 2001 * 2);
+    expect(meta.height).toBe(150 + 2001 * 2);
   });
 
   it("applies corner radius with rounded corners and shadow together", async () => {

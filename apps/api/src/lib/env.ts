@@ -215,9 +215,10 @@ const envSchema = z
     PROCESSING_TIMEOUT_S: z.coerce.number().default(0),
     MAX_PIPELINE_STEPS: z.coerce.number().default(20),
     MAX_PIPELINE_STEP_PIXELS: z.coerce.number().default(67_108_864),
-    // Largest width x height the Resize tool may output, in pixels. 0 lifts the
-    // pixel cap; the 16383-per-side ceiling still applies. Pipeline runs also
-    // check MAX_PIPELINE_STEP_PIXELS, so raise both there.
+    // Largest width x height the resize-style tools and other raster-output
+    // tools may produce, in pixels. 0 lifts the pixel cap; the
+    // 16383-per-side ceiling still applies. Pipeline runs also check
+    // MAX_PIPELINE_STEP_PIXELS, so raise both there.
     MAX_RESIZE_OUTPUT_PIXELS: z.coerce.number().int().min(0).default(67_108_864),
     // Largest width x height content-aware resize accepts as input or output,
     // in pixels (25 MP). 0 lifts the pixel cap; the 16383-per-side ceiling and

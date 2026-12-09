@@ -107,7 +107,7 @@ describe("LQIP Placeholder", () => {
     expect(dlRes.rawPayload.length).toBeLessThan(5 * 1024);
   });
 
-  it("rejects width above maximum (200)", async () => {
+  it("accepts width past the old 64 cap", async () => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       { name: "settings", content: JSON.stringify({ width: 200 }) },
@@ -123,6 +123,6 @@ describe("LQIP Placeholder", () => {
       body,
     });
 
-    expect(res.statusCode).toBe(400);
+    expect(res.statusCode).toBe(200);
   });
 });

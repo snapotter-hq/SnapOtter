@@ -37,11 +37,23 @@ const captureSettingsSchema = z.object({
   quality: z.number().min(1).max(100).default(90),
   fullPage: z.boolean().default(false),
   devicePreset: z.enum(["desktop", "tablet", "mobile", "custom"]).default("desktop"),
-  viewportWidth: z.number().min(320).max(3840).default(1280),
-  viewportHeight: z.number().min(320).max(2160).default(720),
+  // This is a real ceiling, not an arbitrary cap: every capture opens a page in
+  // the shared Chromium, and a viewport past 4K multiplies its memory. The
+  // service disables itself after five crashes, so one oversized request would
+  // take screenshots down for every user. The message says so (#4406).
+  viewportWidth: z
+    .number()
+    .min(320)
+    .max(3840, "the viewport is capped at 3840 px so a capture cannot exhaust the shared browser")
+    .default(1280),
+  viewportHeight: z
+    .number()
+    .min(320)
+    .max(2160, "the viewport is capped at 2160 px so a capture cannot exhaust the shared browser")
+    .default(720),
 });
 
-const settingsSchema = captureSettingsSchema
+export const settingsSchema = captureSettingsSchema
   .extend({
     html: z.string().min(1).max(5_000_000).optional(),
     clientJobId: z.string().optional(),

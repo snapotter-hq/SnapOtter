@@ -1,10 +1,12 @@
 import { extname } from "node:path";
+import { TOOL_SETTING_LIMITS } from "@snapotter/shared";
 import type { FastifyInstance } from "fastify";
 import sharp from "sharp";
 import { z } from "zod";
 import { isAnimated, isMultiPageTiff, runPerFrame } from "../../lib/animated-image.js";
 import { hexColor } from "../../lib/hex-color.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
+import { assertOutputRasterFits } from "../../lib/output-budget.js";
 import {
   inputOutputFormat,
   outputFormatFor,
@@ -13,7 +15,9 @@ import {
 import { createToolRoute } from "../tool-factory.js";
 
 const settingsSchema = z.object({
-  borderWidth: z.number().int().min(0).max(2000).default(10),
+  // Bounded by the shared image ceiling; the route still checks the final
+  // canvas because a border grows the input on every side.
+  borderWidth: z.number().int().min(0).max(TOOL_SETTING_LIMITS.border.borderWidth).default(10),
   borderColor: hexColor.default("#000000"),
   padding: z.number().int().min(0).max(200).default(0),
   paddingColor: hexColor.default("#FFFFFF"),
@@ -34,15 +38,57 @@ function parseHex(hex: string) {
   };
 }
 
+type BorderSettings = z.infer<typeof settingsSchema>;
+
+/**
+ * The final canvas is the input plus padding and border on every side, plus
+ * the shadow's spread and offset. Refuse it before the worker allocates
+ * (#4406). `height` is one frame's height, not an animated strip's.
+ */
+async function assertBorderOutputFits(buffer: Buffer, settings: BorderSettings): Promise<void> {
+  let width: number;
+  let height: number;
+  try {
+    const meta = await sharp(buffer).metadata();
+    if (!meta.width || !(meta.pageHeight ?? meta.height)) return;
+    width = meta.width;
+    height = meta.pageHeight ?? (meta.height as number);
+  } catch {
+    // Unreadable headers are the job's to classify as an undecodable input.
+    return;
+  }
+
+  const sides = settings.padding + settings.borderWidth;
+  width += sides * 2;
+  height += sides * 2;
+  if (settings.shadow) {
+    const spread = Math.ceil(settings.shadowBlur * 2);
+    width +=
+      Math.max(0, spread - settings.shadowOffsetX) + Math.max(0, spread + settings.shadowOffsetX);
+    height +=
+      Math.max(0, spread - settings.shadowOffsetY) + Math.max(0, spread + settings.shadowOffsetY);
+  }
+  assertOutputRasterFits(
+    `A ${settings.borderWidth}px border and ${settings.padding}px padding`,
+    width,
+    height,
+  );
+}
+
 export function registerBorder(app: FastifyInstance) {
   createToolRoute(app, {
     toolId: "border",
     settingsSchema,
     outputFormat: inputOutputFormat,
+    // The canvas depends on the decoded input, so the cap can only be checked
+    // after intake. Batch and pipeline runs skip this hook, so the process fn
+    // runs the same check.
+    preValidate: ({ inputs, settings }) => assertBorderOutputFits(inputs[0].buffer, settings),
     process: withImageEncodeContext<z.infer<typeof settingsSchema>>(
       "Image border failed",
       (s) => (s?.shadow ? "shadow" : "border"),
       async (inputBuffer, settings, filename) => {
+        await assertBorderOutputFits(inputBuffer, settings);
         const outputFormat = await resolveOutputFormat(inputBuffer, filename);
         const ALPHA_FORMATS = new Set(["png", "webp", "avif"]);
         const needsAlpha = settings.cornerRadius > 0 || settings.shadow;

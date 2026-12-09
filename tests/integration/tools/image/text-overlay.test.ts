@@ -379,9 +379,9 @@ describe("text-overlay", () => {
     expect(res.statusCode).toBe(200);
   });
 
-  // ── Rejects text exceeding max length ────────────────────────────
+  // ── Text past the old 500-character cap ───────────────────────────
 
-  it("rejects text exceeding max length (>500 chars)", async () => {
+  it("accepts text past the old 500-character cap", async () => {
     const longText = "B".repeat(501);
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
@@ -395,7 +395,7 @@ describe("text-overlay", () => {
       body,
     });
 
-    expect(res.statusCode).toBe(400);
+    expect(res.statusCode).toBe(200);
   });
 
   // ── WebP input ───────────────────────────────────────────────────
@@ -951,9 +951,9 @@ describe("text-overlay", () => {
     expect(json.downloadUrl).toBeDefined();
   });
 
-  // ── Text at max length (500 chars) ─────────────────────────────
+  // ── Text at 500 chars ───────────────────────────────────────────
 
-  it("accepts text at exactly max length (500 chars)", async () => {
+  it("accepts text at 500 chars", async () => {
     const maxText = "X".repeat(500);
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },

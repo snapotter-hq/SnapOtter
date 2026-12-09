@@ -9,7 +9,9 @@ import { renderTextOverlays } from "../../lib/text-overlay-render.js";
 import { createToolRoute } from "../tool-factory.js";
 
 const settingsSchema = z.object({
-  text: z.string().min(1).max(500),
+  // No length cap: the engine renders any text the settings payload can carry,
+  // and MAX_SETTINGS_PAYLOAD_KB is the real bound on that payload (#4406).
+  text: z.string().min(1),
   fontSize: z.number().min(8).max(200).default(48),
   color: hexColor.default("#FFFFFF"),
   position: z.enum(["top", "center", "bottom", "custom"]).default("bottom"),

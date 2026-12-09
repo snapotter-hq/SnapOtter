@@ -1,3 +1,4 @@
+import { TOOL_SETTING_LIMITS } from "@snapotter/shared";
 import type { FastifyInstance } from "fastify";
 import sharp from "sharp";
 import { z } from "zod";
@@ -9,7 +10,7 @@ import { createToolRoute } from "../tool-factory.js";
 
 const settingsSchema = z.object({
   text: z.string().min(1).max(500),
-  fontSize: z.number().min(8).max(1000).default(48),
+  fontSize: z.number().min(8).max(TOOL_SETTING_LIMITS["watermark-text"].fontSize).default(48),
   color: hexColor.default("#000000"),
   opacity: z.number().min(0).max(100).default(50),
   position: z

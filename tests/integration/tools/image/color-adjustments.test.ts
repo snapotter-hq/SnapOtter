@@ -296,8 +296,13 @@ describe("Error handling", () => {
     expect(res.statusCode).toBe(400);
   });
 
-  it("returns 400 for hue out of range", async () => {
+  it("accepts a hue rotation outside -180..180 and wraps it", async () => {
     const res = await postTool("adjust-colors", { hue: 360 });
+    expect(res.statusCode).toBe(200);
+  });
+
+  it("returns 400 for a fractional hue", async () => {
+    const res = await postTool("adjust-colors", { hue: 10.5 });
     expect(res.statusCode).toBe(400);
   });
 });
