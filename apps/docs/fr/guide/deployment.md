@@ -1,8 +1,8 @@
 ---
 description: "Déployez SnapOtter en production avec Docker. Configuration matérielle requise, configuration GPU et configurations de reverse proxy pour Nginx, Traefik et Cloudflare."
-i18n_source_hash: 369567b42fad
+i18n_source_hash: 6e6ff036c633
 i18n_provenance: machine
-i18n_output_hash: f6b8935dcbbd
+i18n_output_hash: ed6df5fcfb88
 i18n_hash_version: 2
 ---
 
@@ -424,6 +424,10 @@ Consultez la [liste complète des formats](/fr/guide/supported-formats) pour le 
 ### Installation de bundles d'IA avec plusieurs réplicas {#ai-bundle-installs-with-several-replicas}
 
 Modifiez les bundles d'IA avec une seule réplica en cours d'exécution. Installer un bundle, en importer un hors ligne ou réinitialiser l'environnement d'IA réécrit l'environnement Python partagé dans `/data/ai/venv`. Une installation attend les tâches d'IA de sa propre réplica, et chacune de ces actions redémarre ensuite le sidecar de cette réplica, mais aucune ne voit les tâches d'IA des autres réplicas. Leurs sidecars gardent torch et ONNX Runtime chargés depuis ce répertoire pendant sa réécriture et peuvent planter en pleine tâche. Réduisez le déploiement à une seule réplica (ou arrêtez les autres), faites la modification, puis remontez en charge.
+
+### Bundles d'IA après une mise à jour de l'image {#ai-bundles-after-an-image-upgrade}
+
+Les bundles d'IA se trouvent dans l'environnement Python situé sous `/data/ai/venv`, que le conteneur initialise depuis l'image au premier démarrage. Quand une mise à jour change les paquets Python de base de l'image, l'empreinte `/opt/venv/.venv-version` (un hachage de la version de l'interpréteur et de `pip freeze`) ne correspond plus à la copie présente sur le volume. Au démarrage suivant, SnapOtter reconstruit `/data/ai/venv` à partir de l'image et réinitialise `/data/ai/installed.json`, si bien que les bundles installés cessent de fonctionner jusqu'à ce que vous les réinstalliez depuis **Paramètres → Fonctionnalités d'IA**. Si des bundles étaient installés, le journal du conteneur affiche `WARNING: Installed AI feature bundles were reset after base venv upgrade. Reinstall them from the Settings page.`, ce qui est normal pour ces versions et ne signale pas un échec. Les modèles sous `/data/ai/models` sont conservés, et seule une mise à jour qui déplace l'empreinte déclenche cela, donc la plupart des mises à jour laissent vos bundles en place.
 
 ## Volumes {#volumes}
 

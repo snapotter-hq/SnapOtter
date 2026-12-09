@@ -1,8 +1,8 @@
 ---
 description: "Triển khai SnapOtter lên môi trường production bằng Docker. Yêu cầu phần cứng, thiết lập GPU và cấu hình reverse proxy cho Nginx, Traefik và Cloudflare."
-i18n_source_hash: 369567b42fad
+i18n_source_hash: 6e6ff036c633
 i18n_provenance: machine
-i18n_output_hash: 313a7f03cee6
+i18n_output_hash: 84912841ef99
 i18n_hash_version: 2
 ---
 
@@ -424,6 +424,10 @@ Xem [danh sách định dạng đầy đủ](/vi/guide/supported-formats) để 
 ### Cài đặt gói AI khi có nhiều replica {#ai-bundle-installs-with-several-replicas}
 
 Chỉ thay đổi các gói AI khi chỉ có một replica đang chạy. Việc cài một gói, nhập gói ngoại tuyến hoặc đặt lại môi trường AI sẽ ghi đè môi trường Python dùng chung trong `/data/ai/venv`. Bản cài đặt chờ các job AI trên replica của chính nó, và mỗi thao tác này sau đó đều khởi động lại sidecar của replica đó, nhưng không thao tác nào thấy được job AI trên các replica khác. Sidecar của các replica kia vẫn giữ torch và ONNX Runtime đã nạp từ thư mục đó trong lúc nó bị ghi đè, và có thể bị sập giữa chừng một job. Hãy giảm quy mô triển khai xuống một replica (hoặc dừng các replica còn lại), thực hiện thay đổi, rồi mở rộng trở lại.
+
+### Gói AI sau khi nâng cấp image {#ai-bundles-after-an-image-upgrade}
+
+Các gói AI nằm trong môi trường Python tại `/data/ai/venv`, nơi vùng chứa nạp từ image trong lần khởi động đầu tiên. Khi một bản cập nhật thay đổi các gói Python nền của image, dấu `/opt/venv/.venv-version` (một hàm băm của phiên bản trình thông dịch và `pip freeze`) không còn khớp với bản sao trên ổ đĩa. Lần khởi động tiếp theo, SnapOtter dựng lại `/data/ai/venv` từ image và đặt lại `/data/ai/installed.json`, nên các gói đã cài sẽ ngừng hoạt động cho đến khi bạn cài lại chúng từ **Settings → AI Features**. Nếu có gói đã cài, nhật ký vùng chứa in ra `WARNING: Installed AI feature bundles were reset after base venv upgrade. Reinstall them from the Settings page.`, đây là điều dự kiến ở những bản phát hành đó và không phải lỗi. Các mô hình dưới `/data/ai/models` được giữ lại, và chỉ bản cập nhật làm thay đổi dấu mới kích hoạt điều này, nên hầu hết các lần nâng cấp để nguyên các gói của bạn.
 
 ## Volume {#volumes}
 

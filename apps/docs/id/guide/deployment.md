@@ -1,8 +1,8 @@
 ---
 description: "Deploy SnapOtter ke produksi dengan Docker. Kebutuhan perangkat keras, pengaturan GPU, dan konfigurasi reverse proxy untuk Nginx, Traefik, dan Cloudflare."
-i18n_source_hash: 369567b42fad
+i18n_source_hash: 6e6ff036c633
 i18n_provenance: machine
-i18n_output_hash: b9f21b03fb35
+i18n_output_hash: 876ed228456e
 i18n_hash_version: 2
 ---
 
@@ -424,6 +424,10 @@ Lihat [daftar format lengkap](/id/guide/supported-formats) untuk detail setiap f
 ### Instalasi bundel AI dengan beberapa replika {#ai-bundle-installs-with-several-replicas}
 
 Ubah bundel AI hanya saat satu replika berjalan. Menginstal bundel, mengimpornya secara offline, atau mereset lingkungan AI akan menulis ulang lingkungan Python bersama di `/data/ai/venv`. Instalasi menunggu job AI di replikanya sendiri, dan setiap tindakan ini kemudian me-restart sidecar replika tersebut, tetapi tidak satu pun dapat melihat job AI di replika lain. Sidecar di replika itu tetap memuat torch dan ONNX Runtime dari direktori tersebut saat direktori ditulis ulang, sehingga dapat crash di tengah job. Turunkan skala deployment menjadi satu replika (atau hentikan yang lain), lakukan perubahan, lalu naikkan skala kembali.
+
+### Bundel AI setelah upgrade image {#ai-bundles-after-an-image-upgrade}
+
+Bundel AI berada di dalam lingkungan Python pada `/data/ai/venv`, yang diisi kontainer dari image saat pertama kali dijalankan. Saat pembaruan mengubah paket Python dasar image, stempel `/opt/venv/.venv-version` (hash dari versi interpreter dan `pip freeze`) tidak lagi cocok dengan salinan di volume. Saat start berikutnya, SnapOtter membangun ulang `/data/ai/venv` dari image dan mereset `/data/ai/installed.json`, sehingga bundel yang terpasang berhenti berfungsi sampai Anda memasangnya kembali dari **Settings → AI Features**. Jika ada bundel yang terpasang, log kontainer mencetak `WARNING: Installed AI feature bundles were reset after base venv upgrade. Reinstall them from the Settings page.`, yang memang diharapkan pada rilis tersebut dan bukan kegagalan. Model di `/data/ai/models` tetap disimpan, dan hanya pembaruan yang menggeser stempel yang memicunya, jadi sebagian besar upgrade membiarkan bundel Anda tetap ada.
 
 ## Volume {#volumes}
 

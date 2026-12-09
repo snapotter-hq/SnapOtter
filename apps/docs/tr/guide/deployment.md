@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter'ı Docker ile üretime dağıtın. Donanım gereksinimleri, GPU kurulumu ve Nginx, Traefik ile Cloudflare için ters proxy yapılandırmaları."
-i18n_source_hash: 369567b42fad
+i18n_source_hash: 6e6ff036c633
 i18n_provenance: machine
-i18n_output_hash: df7e9fad4709
+i18n_output_hash: 1389558b9f16
 i18n_hash_version: 2
 ---
 
@@ -424,6 +424,10 @@ Desteklenen her biçim, kullanılan çözücü ve mevcut kalite denetimleri hakk
 ### Birden fazla replikada AI paketi kurulumu {#ai-bundle-installs-with-several-replicas}
 
 AI paketlerini yalnızca tek bir replika çalışırken değiştirin. Bir paketi kurmak, çevrimdışı içe aktarmak veya AI ortamını sıfırlamak, `/data/ai/venv` içindeki paylaşılan Python ortamını yeniden yazar. Kurulum kendi replikasındaki AI işlerini bekler ve bu işlemlerin her biri sonrasında o replikanın sidecar'ını yeniden başlatır, ancak hiçbiri diğer replikalardaki AI işlerini göremez. Onların sidecar'ları, dizin yeniden yazılırken torch ve ONNX Runtime'ı o dizinden yüklü tutar ve iş ortasında çökebilir. Dağıtımı tek replikaya düşürün (veya diğerlerini durdurun), değişikliği yapın, sonra tekrar ölçeklendirin.
+
+### İmaj yükseltmesinden sonra AI paketleri {#ai-bundles-after-an-image-upgrade}
+
+AI paketleri, konteynerin ilk başlatmada imajdan doldurduğu `/data/ai/venv` altındaki Python ortamında bulunur. Bir güncelleme imajın temel Python paketlerini değiştirdiğinde, `/opt/venv/.venv-version` damgası (yorumlayıcı sürümü ve `pip freeze` değerinin karması) birimdeki kopyayla artık eşleşmez. Sonraki başlatmada SnapOtter `/data/ai/venv` dizinini imajdan yeniden oluşturur ve `/data/ai/installed.json` dosyasını sıfırlar, bu yüzden kurulu paketler siz onları **Settings → AI Features** bölümünden yeniden kurana kadar çalışmaz. Paketler kuruluysa konteyner günlüğü `WARNING: Installed AI feature bundles were reset after base venv upgrade. Reinstall them from the Settings page.` satırını yazar; bu, o sürümlerde beklenen bir durumdur ve hata değildir. `/data/ai/models` altındaki modeller korunur ve buna yalnızca damgayı kaydıran bir güncelleme yol açar, bu nedenle çoğu yükseltme paketlerinizi yerinde bırakır.
 
 ## Birimler {#volumes}
 

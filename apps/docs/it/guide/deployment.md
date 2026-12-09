@@ -1,8 +1,8 @@
 ---
 description: "Distribuisci SnapOtter in produzione con Docker. Requisiti hardware, configurazione GPU e configurazioni reverse proxy per Nginx, Traefik e Cloudflare."
-i18n_source_hash: 369567b42fad
+i18n_source_hash: 6e6ff036c633
 i18n_provenance: machine
-i18n_output_hash: 6a699410605e
+i18n_output_hash: 4aaa83318e54
 i18n_hash_version: 2
 ---
 
@@ -424,6 +424,10 @@ Consulta l'[elenco completo dei formati](/it/guide/supported-formats) per i dett
 ### Installazione dei bundle AI con più repliche {#ai-bundle-installs-with-several-replicas}
 
 Modifica i bundle AI con una sola replica in esecuzione. Installare un bundle, importarne uno offline o reimpostare l'ambiente AI riscrive l'ambiente Python condiviso in `/data/ai/venv`. Un'installazione attende i job AI della propria replica e ognuna di queste operazioni riavvia poi il sidecar di quella replica, ma nessuna può vedere i job AI delle altre repliche. I loro sidecar mantengono torch e ONNX Runtime caricati da quella directory mentre viene riscritta, e possono andare in crash a metà job. Riduci la distribuzione a una sola replica (o ferma le altre), esegui la modifica, poi riporta il numero di repliche al valore originale.
+
+### Bundle AI dopo l'aggiornamento dell'immagine {#ai-bundles-after-an-image-upgrade}
+
+I bundle AI risiedono nell'ambiente Python in `/data/ai/venv`, che il container popola dall'immagine al primo avvio. Quando un aggiornamento cambia i pacchetti Python di base dell'immagine, il timbro `/opt/venv/.venv-version` (un hash della versione dell'interprete e di `pip freeze`) non corrisponde più alla copia sul volume. Al successivo avvio SnapOtter ricostruisce `/data/ai/venv` dall'immagine e azzera `/data/ai/installed.json`, quindi i bundle installati smettono di funzionare finché non li reinstalli da **Impostazioni → Funzioni AI**. Se erano installati dei bundle, il log del container stampa `WARNING: Installed AI feature bundles were reset after base venv upgrade. Reinstall them from the Settings page.`, cosa attesa su quelle versioni e non un errore. I modelli in `/data/ai/models` vengono conservati, e solo un aggiornamento che sposta il timbro lo provoca, quindi la maggior parte degli aggiornamenti lascia i bundle al loro posto.
 
 ## Volumi {#volumes}
 
