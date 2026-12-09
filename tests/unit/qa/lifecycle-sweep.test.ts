@@ -842,41 +842,53 @@ describe("lifecycle-sweep checkPipelineCrossModality", () => {
 });
 
 describe("lifecycle-sweep checkWorkerRestartRecovery", () => {
+  const APP_CONTAINER = "qa-app-container";
+
   function setupRestartScenario(opts: {
-    beforeState: string;
-    afterState: string;
-    stuckStdout: string;
+    processingStdout?: string;
+    afterState?: string;
+    stuckStdout?: string;
+    appContainer?: string | null;
+    jobId?: string | undefined;
   }): void {
-    submitMock.mockResolvedValue({
-      path: "/api/v1/tools/pdf/ocr-pdf",
-      httpStatus: 202,
+    const jobId = "jobId" in opts ? opts.jobId : "restart-job-1";
+    submitMock.mockImplementation(async (req: SubmitRequest) => ({
+      path: req.path,
+      httpStatus: jobId ? 202 : 503,
       responseContentType: "application/json",
       async: false,
-      jobId: "restart-job-1",
+      jobId,
       sseFrames: [],
       durationMs: 1,
-    });
+    }));
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("ok", { status: 200 })));
 
-    let jobStatePolls = 0;
+    const appContainer = "appContainer" in opts ? opts.appContainer : APP_CONTAINER;
     getCustomExec().mockImplementation(async (_cmd: string, args: string[]) => {
+      if (args[0] === "ps" || args[0] === "inspect") {
+        return { stdout: appContainer ? `${appContainer}\n` : "\n", stderr: "" };
+      }
       if (args[0] === "restart") return { stdout: "", stderr: "" };
       const query = args[args.length - 1] ?? "";
-      if (query.includes("select count(*)")) {
-        return { stdout: opts.stuckStdout, stderr: "" };
+      if (query.includes("id in (")) {
+        return { stdout: opts.processingStdout ?? "restart-job-1|processing\n", stderr: "" };
       }
-      jobStatePolls++;
-      const state = jobStatePolls === 1 ? opts.beforeState : opts.afterState;
-      return { stdout: `${state}\n`, stderr: "" };
+      if (query.includes("select count(*)")) {
+        return { stdout: opts.stuckStdout ?? "0\n", stderr: "" };
+      }
+      return { stdout: `${opts.afterState ?? "completed"}\n`, stderr: "" };
     });
   }
 
-  it("passes both checks when before is active, after is terminal, and stuck count is 0", async () => {
-    setupRestartScenario({
-      beforeState: "processing",
-      afterState: "failed",
-      stuckStdout: "0\n",
-    });
+  function restartCalls(): number {
+    return getCustomExec().mock.calls.filter((call) => {
+      const args = call[1] as string[] | undefined;
+      return args?.[0] === "restart";
+    }).length;
+  }
+
+  it("passes when a job is caught processing at the kill and the row settles", async () => {
+    setupRestartScenario({ afterState: "failed", stuckStdout: "0\n" });
 
     const { checks, exitCode } = await executeSweep(["restart"]);
     expect(exitCode).toBe(0);
@@ -884,54 +896,68 @@ describe("lifecycle-sweep checkWorkerRestartRecovery", () => {
       expect.objectContaining({ id: "worker-restart-recovery", verdict: "pass" }),
       expect.objectContaining({ id: "stale-job-reconciliation", verdict: "pass" }),
     ]);
+    expect(restartCalls()).toBe(1);
   });
 
-  it("fails worker-restart-recovery when the job was already terminal before container restart", async () => {
-    setupRestartScenario({
-      beforeState: "completed",
-      afterState: "completed",
-      stuckStdout: "0\n",
-    });
+  it("reports blocked rather than fail when no job can be caught in processing", async () => {
+    setupRestartScenario({ processingStdout: "\n", afterState: "completed", stuckStdout: "0\n" });
+
+    const { checks, exitCode } = await executeSweep(["restart"]);
+    expect(exitCode).toBe(1);
+    expect(checks).toEqual([
+      expect.objectContaining({ id: "worker-restart-recovery", verdict: "blocked" }),
+      expect.objectContaining({ id: "stale-job-reconciliation", verdict: "blocked" }),
+    ]);
+    expect(checks[0]?.detail).toContain("no job reached");
+    expect(restartCalls()).toBe(0);
+  });
+
+  it("reports blocked when the app container cannot be resolved", async () => {
+    setupRestartScenario({ appContainer: null });
+
+    const { checks, exitCode } = await executeSweep(["restart"]);
+    expect(exitCode).toBe(1);
+    expect(checks).toEqual([
+      expect.objectContaining({ id: "worker-restart-recovery", verdict: "blocked" }),
+      expect.objectContaining({ id: "stale-job-reconciliation", verdict: "blocked" }),
+    ]);
+    expect(checks[0]?.detail).toContain("could not resolve the app container");
+    expect(submitMock).not.toHaveBeenCalled();
+    expect(restartCalls()).toBe(0);
+  });
+
+  it("fails worker-restart-recovery when the row never settles after the kill", async () => {
+    setupRestartScenario({ afterState: "processing", stuckStdout: "0\n" });
 
     const { checks, exitCode } = await executeSweep(["restart"]);
     expect(exitCode).toBe(1);
     expect(checks.find((c) => c.id === "worker-restart-recovery")?.verdict).toBe("fail");
+    expect(checks.find((c) => c.id === "stale-job-reconciliation")?.verdict).toBe("pass");
   });
 
-  it("fails stale-job-reconciliation when psql returns empty stdout or a non-zero stuck count, and fails worker-restart-recovery when afterState stays processing", async () => {
-    setupRestartScenario({
-      beforeState: "processing",
-      afterState: "failed",
-      stuckStdout: "\n",
-    });
+  it("fails stale-job-reconciliation when psql returns empty stdout or a non-zero stuck count", async () => {
+    setupRestartScenario({ afterState: "failed", stuckStdout: "\n" });
 
-    const { checks, exitCode } = await executeSweep(["restart"]);
-    expect(exitCode).toBe(1);
-    expect(checks.find((c) => c.id === "stale-job-reconciliation")?.verdict).toBe("fail");
+    const emptyRun = await executeSweep(["restart"]);
+    expect(emptyRun.exitCode).toBe(1);
+    expect(emptyRun.checks.find((c) => c.id === "stale-job-reconciliation")?.verdict).toBe("fail");
 
-    setupRestartScenario({
-      beforeState: "processing",
-      afterState: "failed",
-      stuckStdout: "2\n",
-    });
+    setupRestartScenario({ afterState: "failed", stuckStdout: "2\n" });
 
     const nonZeroStuckRun = await executeSweep(["restart"]);
     expect(nonZeroStuckRun.exitCode).toBe(1);
     expect(nonZeroStuckRun.checks.find((c) => c.id === "stale-job-reconciliation")?.verdict).toBe(
       "fail",
     );
+  });
 
-    setupRestartScenario({
-      beforeState: "processing",
-      afterState: "processing",
-      stuckStdout: "0\n",
-    });
+  it("reports blocked when the submit returns no jobId", async () => {
+    setupRestartScenario({ jobId: undefined });
 
-    const stuckAfterRun = await executeSweep(["restart"]);
-    expect(stuckAfterRun.exitCode).toBe(1);
-    expect(stuckAfterRun.checks.find((c) => c.id === "worker-restart-recovery")?.verdict).toBe(
-      "fail",
-    );
+    const { checks, exitCode } = await executeSweep(["restart"]);
+    expect(exitCode).toBe(1);
+    expect(checks.every((check) => check.verdict === "blocked")).toBe(true);
+    expect(checks[0]?.detail).toContain("could not start a job");
   });
 });
 
