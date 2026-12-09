@@ -3770,6 +3770,7 @@ describe("processBatchFinalize durable error recovery (#2629)", () => {
             size: 42,
             fileResults: { "0": "a.png" },
             fileNotes: { "0": { resizedTo: "10x10" } },
+            fileErrors: {},
           },
         },
       });
@@ -3979,6 +3980,12 @@ describe("processBatchFinalize durable error recovery (#2629)", () => {
         completedFiles: 2,
         failedFiles: 1,
         errors: [{ filename: "b.png", error: "corrupt at [internal]" }],
+        // The reason for the upload missing from fileResults reaches the
+        // durable result, so the web app can put it on that file's entry
+        // instead of the generic "not found in batch results" (#4199).
+        result: expect.objectContaining({
+          fileErrors: { "1": { error: "corrupt at [internal]" } },
+        }),
       }),
     );
     const partialSidecarCall = objectStorageMocks.putObject.mock.calls.find(
@@ -3989,6 +3996,7 @@ describe("processBatchFinalize durable error recovery (#2629)", () => {
       zipFilename: "batch-resize-batch-pa.zip",
       fileResults: { "0": "a.png" },
       fileNotes: {},
+      fileErrors: { "1": { error: "corrupt at [internal]" } },
       totalFiles: 2,
       completedFiles: 2,
       failedFiles: 1,
@@ -4029,6 +4037,7 @@ describe("processBatchFinalize durable error recovery (#2629)", () => {
       zipFilename: "batch-resize-batch-pa.zip",
       fileResults: { "0": "a.png" },
       fileNotes: {},
+      fileErrors: { "1": { error: "Canceled" } },
       totalFiles: 2,
       completedFiles: 2,
       failedFiles: 1,
@@ -4068,6 +4077,66 @@ describe("processBatchFinalize durable error recovery (#2629)", () => {
         { filename: "", error: "Failed to package batch results" },
       ],
     });
+  });
+
+  it("carries a mixed batch's per-file failure reason and code into the durable result (#4199)", async () => {
+    const { Readable } = await import("node:stream");
+    objectStorageMocks.getObjectStream.mockImplementation(async () =>
+      Readable.from(Buffer.from("ok")),
+    );
+    objectStorageMocks.putObject.mockResolvedValue(undefined);
+    objectStorageMocks.putObjectStream.mockResolvedValue(42);
+
+    const { processor, completeBatchJobMock } = await setupSystemProcessor({
+      rowsById: {
+        "batch-mixed-f0": {
+          id: "batch-mixed-f0",
+          status: "completed",
+          inputRefs: ["uploads/batch-mixed-f0/text.pdf"],
+          outputRefs: ["outputs/batch-mixed-f0/text.txt"],
+        },
+        "batch-mixed-f1": {
+          id: "batch-mixed-f1",
+          status: "failed",
+          inputRefs: ["uploads/batch-mixed-f1/scan.pdf"],
+          error: {
+            message: "This PDF has no extractable text layer.",
+            code: "NO_TEXT_LAYER",
+            httpStatus: 422,
+          },
+        },
+      },
+    });
+
+    await processor({
+      id: "batch-mixed",
+      name: "batch-finalize",
+      data: {
+        kind: "batch-finalize",
+        jobId: "batch-mixed",
+        toolId: "pdf-to-text",
+        userId: null,
+        pool: "system",
+        totalFiles: 2,
+        inputRefs: [],
+        filename: "",
+        settings: { flowChildCount: 2, fileIndexMap: [0, 1] },
+      },
+    });
+
+    // The scanned file is absent from fileResults; its reason and code ride
+    // alongside it so the web app can put them on that entry and offer OCR.
+    expect(completeBatchJobMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        jobId: "batch-mixed",
+        result: expect.objectContaining({
+          fileResults: { "0": "text.txt" },
+          fileErrors: {
+            "1": { error: "This PDF has no extractable text layer.", code: "NO_TEXT_LAYER" },
+          },
+        }),
+      }),
+    );
   });
 
   it("reconstructs step error, fault code, and cancel state from pipeline-step rows when a pipeline-batch child's terminal DB write rolled back (#3189)", async () => {

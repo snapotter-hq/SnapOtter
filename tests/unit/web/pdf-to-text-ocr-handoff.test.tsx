@@ -256,3 +256,64 @@ describe("pdf-to-text OCR handoff after a run with unreadable pages (#5150)", ()
     expect(entry.resultNotes).toBeNull();
   });
 });
+
+describe("pdf-to-text OCR handoff for a mixed batch (#4199)", () => {
+  it("offers OCR on the failed scanned entry and hands over only it", () => {
+    useFileStore.getState().setFiles([pdf("text.pdf"), pdf("scan.pdf")]);
+    act(() => {
+      const store = useFileStore.getState();
+      store.updateEntry(0, { status: "completed" });
+      store.updateEntry(1, {
+        status: "failed",
+        error: SCANNED_MESSAGE,
+        errorCode: NO_TEXT_LAYER_CODE,
+      });
+      store.setSelectedIndex(1);
+    });
+    renderPanel();
+
+    // The run completed, so the run-level offer is absent; the failed entry
+    // carries the code the server reported for it.
+    expect(screen.queryByTestId("pdf-to-text-run-ocr")).not.toBeInTheDocument();
+    expect(screen.getByTestId("pdf-to-text-run-ocr-failed")).toHaveTextContent(
+      en.toolSettings["pdf-to-text"].runOcr,
+    );
+
+    fireEvent.click(screen.getByTestId("pdf-to-text-run-ocr-failed"));
+
+    expect(screen.getByTestId("location")).toHaveTextContent('/pdf/ocr-pdf|{"fromLibrary":true}');
+    expect(useFileStore.getState().entries.map((entry) => entry.file.name)).toEqual(["scan.pdf"]);
+  });
+
+  it("offers nothing for a failure with another code", () => {
+    useFileStore.getState().setFiles([pdf("broken.pdf"), pdf("scan.pdf")]);
+    act(() => {
+      const store = useFileStore.getState();
+      store.updateEntry(0, { status: "completed" });
+      store.updateEntry(1, {
+        status: "failed",
+        error: "File is corrupt",
+        errorCode: "CORRUPT_INPUT",
+      });
+      store.setSelectedIndex(1);
+    });
+    renderPanel();
+
+    expect(screen.queryByTestId("pdf-to-text-run-ocr-failed")).not.toBeInTheDocument();
+  });
+
+  it("keeps the all-scanned batch on the run-level button only", () => {
+    useFileStore.getState().setFiles([pdf("a.pdf"), pdf("b.pdf")]);
+    act(() => {
+      const store = useFileStore.getState();
+      store.updateEntry(0, { status: "failed", error: SCANNED_MESSAGE });
+      store.updateEntry(1, { status: "failed", error: SCANNED_MESSAGE });
+      store.setSelectedIndex(0);
+      store.setError(SCANNED_MESSAGE, NO_TEXT_LAYER_CODE);
+    });
+    renderPanel();
+
+    expect(screen.getByTestId("pdf-to-text-run-ocr")).toBeInTheDocument();
+    expect(screen.queryByTestId("pdf-to-text-run-ocr-failed")).not.toBeInTheDocument();
+  });
+});

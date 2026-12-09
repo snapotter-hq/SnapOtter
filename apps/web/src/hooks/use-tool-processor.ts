@@ -12,6 +12,7 @@ import { useTranslation } from "@/contexts/i18n-context";
 import { track } from "@/lib/analytics";
 import { formatHeaders, parseApiError } from "@/lib/api";
 import { appUrl, resolveServerUrls, serverUrl } from "@/lib/app-url";
+import { asFileErrors, type BatchFileError, parseFileErrorsHeader } from "@/lib/batch-file-errors";
 import { parseFileResultsHeader, unpackBatchZip } from "@/lib/batch-zip";
 import { featureIncompatibleMessage, featureNotInstalledMessage } from "@/lib/bundle-i18n";
 import { CancelRefusedError, failedCancelRequest, readCancelAnswer } from "@/lib/cancel-refusal";
@@ -2043,6 +2044,8 @@ export function useToolProcessor(toolId: string) {
         interface ZipSettle {
           fileResults: Record<string, string>;
           fileNotes: Record<string, unknown>;
+          /** Why the uploads missing from fileResults failed (#4199). */
+          fileErrors: Record<string, BatchFileError>;
           status?: number;
         }
 
@@ -2055,7 +2058,7 @@ export function useToolProcessor(toolId: string) {
         let settling = false;
         const settleFromZip = async (
           zipBlob: Blob,
-          { fileResults, fileNotes, status }: ZipSettle,
+          { fileResults, fileNotes, fileErrors, status }: ZipSettle,
         ) => {
           settling = true;
           const entriesCount = useFileStore.getState().entries.length;
@@ -2139,6 +2142,10 @@ export function useToolProcessor(toolId: string) {
               // After a user cancel, a missing result is the cancel doing its
               // job, not a lookup failure.
               if (!canceledByUser) missingResults += 1;
+              // The server sends why each missing result failed (#4199), keyed
+              // like fileResults. The generic text is for a server that sent
+              // nothing (an older build) or a reason the header had no room for.
+              const failure = fileErrors[String(i)];
               updateEntryById(entryId, {
                 // Clear the result so hasProcessed goes false and the failure
                 // screen (guarded by !hasProcessed) renders instead of a stale
@@ -2147,7 +2154,12 @@ export function useToolProcessor(toolId: string) {
                 processedPreviewUrl: null,
                 resultNotes: null,
                 status: "failed",
-                error: canceledByUser ? "Canceled" : t.errors.fileNotFoundInBatch,
+                error: canceledByUser
+                  ? "Canceled"
+                  : (failure?.error ?? t.errors.fileNotFoundInBatch),
+                // A code such as NO_TEXT_LAYER lets this entry offer OCR, the
+                // mixed-batch twin of the run-level code (#4143, #4199).
+                errorCode: canceledByUser ? null : (failure?.code ?? null),
               });
             }
           }
@@ -2207,6 +2219,7 @@ export function useToolProcessor(toolId: string) {
           const url = serverUrl(String(result.downloadUrl));
           const fileResults = (result.fileResults ?? {}) as Record<string, string>;
           const fileNotes = asNotesMap(result.fileNotes);
+          const fileErrors = asFileErrors(result.fileErrors);
           let refusedStatus: number | null = null;
           let zipBlob: Blob | null = null;
           for (let attempt = 0; attempt < 3 && !zipBlob; attempt++) {
@@ -2248,7 +2261,7 @@ export function useToolProcessor(toolId: string) {
             failRun(t.errors.processingInterrupted, "download-failed", "processing_error");
             return;
           }
-          await settleOrFail(zipBlob, { fileResults, fileNotes });
+          await settleOrFail(zipBlob, { fileResults, fileNotes, fileErrors });
         };
 
         batchRunRef.current = {
@@ -2467,11 +2480,13 @@ export function useToolProcessor(toolId: string) {
             // results, but it's logged: silently dropping it would settle every
             // file as fine, the exact thing the notes exist to prevent.
             const fileNotes = parseFileNotesHeader(xhr.getResponseHeader("X-File-Notes"));
+            const fileErrors = parseFileErrorsHeader(xhr.getResponseHeader("X-File-Errors"));
             void settleOrFail(xhr.response as Blob, {
               // Only a canceled run reaches this with null, where an empty map
               // settles the entries as "Canceled" (see above).
               fileResults: fileResults ?? {},
               fileNotes,
+              fileErrors,
               status: xhr.status,
             });
             return;

@@ -45,6 +45,7 @@ import {
   type ToolJobResult,
 } from "../jobs/types.js";
 import { autoOrient } from "../lib/auto-orient.js";
+import { type BatchFileError, compactFileErrors } from "../lib/batch-file-errors.js";
 import { type BatchFileNotes, compactFileNotes } from "../lib/batch-file-notes.js";
 import { clientDisconnectSignal } from "../lib/client-disconnect-signal.js";
 import { getSecurityHeaders } from "../lib/csp.js";
@@ -1049,6 +1050,7 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
                   size: number;
                   fileResults: Record<string, string>;
                   fileNotes?: Record<string, unknown>;
+                  fileErrors?: Record<string, unknown>;
                 };
               }
             | undefined;
@@ -1121,6 +1123,14 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
                   (zip.fileNotes ?? {}) as Record<string, BatchFileNotes>,
                   zip.fileResults,
                 ),
+              ),
+            ),
+            // Why each upload missing from X-File-Results failed, keyed the
+            // same way (#4199). The client puts the reason on that file's entry
+            // and can offer OCR for one whose code is NO_TEXT_LAYER.
+            "X-File-Errors": encodeURIComponent(
+              JSON.stringify(
+                compactFileErrors((zip.fileErrors ?? {}) as Record<string, BatchFileError>),
               ),
             ),
             ...getSecurityHeaders(),
