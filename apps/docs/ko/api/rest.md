@@ -1,8 +1,8 @@
 ---
 description: "전체 REST API 레퍼런스. 도구 엔드포인트, 배치 처리, 파이프라인, 파일 라이브러리, 인증, 팀, 관리 작업."
-i18n_source_hash: 709e5f6e39a4
+i18n_source_hash: c24feb0e6873
 i18n_provenance: human
-i18n_output_hash: 34233a193d77
+i18n_output_hash: 995a0f56172d
 i18n_hash_version: 2
 ---
 
@@ -173,6 +173,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `rotate` | 회전 및 뒤집기 | `angle`, `horizontal`(bool), `vertical`(bool), `transparent`(bool; PNG/WebP/AVIF/TIFF/JXL만, JPEG/GIF는 검정 유지) |
 | `convert` | 변환 | `format`(jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | 압축 | `mode`(quality/targetSize), `quality`(1–100), `targetSizeKb` |
+| `signature-for-forms` | 양식용 서명 | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### 최적화 {#optimization}
 

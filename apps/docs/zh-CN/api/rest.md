@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 参考。工具端点、批处理、流水线、文件库、身份验证、团队以及管理操作。"
-i18n_source_hash: 709e5f6e39a4
+i18n_source_hash: c24feb0e6873
 i18n_provenance: human
-i18n_output_hash: 0b8624223ca4
+i18n_output_hash: 18c919e193cf
 i18n_hash_version: 2
 ---
 
@@ -173,6 +173,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `rotate` | 旋转与翻转 | `angle`、`horizontal`（bool）、`vertical`（bool）、`transparent`（bool；仅 PNG/WebP/AVIF/TIFF/JXL，JPEG/GIF 保持黑色） |
 | `convert` | 转换 | `format`（jpg/png/webp/avif/tiff/gif/heic/heif）、`quality` |
 | `compress` | 压缩 | `mode`（quality/targetSize）、`quality`（1–100）、`targetSizeKb` |
+| `signature-for-forms` | 表单签名 | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### 优化 {#optimization}
 

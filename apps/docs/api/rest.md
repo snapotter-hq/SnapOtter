@@ -169,6 +169,7 @@ Compression presets work the same way. `compress-image-to-20kb`, `compress-image
 | `rotate` | Rotate & Flip | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; PNG/WebP/AVIF/TIFF/JXL only, JPEG/GIF stay black) |
 | `convert` | Convert | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | Compress | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |
+| `signature-for-forms` | Signature for Forms | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### Optimization {#optimization}
 

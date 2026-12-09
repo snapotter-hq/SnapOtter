@@ -1,8 +1,8 @@
 ---
 description: "Référence complète de l'API REST. Points de terminaison des outils, traitement par lots, pipelines, bibliothèque de fichiers, authentification, équipes et opérations d'administration."
-i18n_source_hash: 709e5f6e39a4
+i18n_source_hash: c24feb0e6873
 i18n_provenance: human
-i18n_output_hash: ec495a8490bd
+i18n_output_hash: 9a4569bef7e7
 i18n_hash_version: 2
 ---
 
@@ -173,6 +173,7 @@ Les préréglages de compression fonctionnent de la même manière. `compress-im
 | `rotate` | Pivoter et retourner | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool ; PNG/WebP/AVIF/TIFF/JXL uniquement, JPEG/GIF restent noirs) |
 | `convert` | Convertir | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | Compresser | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |
+| `signature-for-forms` | Signature pour formulaires | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### Optimisation {#optimization}
 
