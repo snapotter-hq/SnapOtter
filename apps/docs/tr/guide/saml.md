@@ -118,6 +118,7 @@ Bazı IdP'ler, ACS URL'sini ve Entity ID'yi otomatik olarak dolduran SP meta ver
 ::: tip Ücretsiz OIDC alternatifi
 Entra ID ile SAML bir kurumsal lisans gerektirir, ancak Entra ID ile düz OIDC SSO ücretsizdir. Yalnızca Entra ID ile oturum açmaya ihtiyacınız varsa ve SAML'ın kendisine ihtiyacınız yoksa, OIDC kılavuzundaki [Azure AD / Entra ID](/tr/guide/oidc#azure-ad-entra-id) bölümünü kullanın.
 :::
+
 ### Google Workspace {#google-workspace}
 
 1. Google Admin konsolunda, **Apps > Web and mobile apps > Add app > Add custom SAML app** bölümüne gidin.

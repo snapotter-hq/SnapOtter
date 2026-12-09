@@ -118,6 +118,7 @@ IdP には SnapOtter から 3 つの値が必要です:
 ::: tip 無料の OIDC 代替手段
 Entra ID での SAML にはエンタープライズライセンスが必要ですが、Entra ID での通常の OIDC SSO は無料です。Entra ID でのサインインだけが必要で SAML 自体が不要な場合は、OIDC ガイドの [Azure AD / Entra ID](/ja/guide/oidc#azure-ad-entra-id) を使用してください。
 :::
+
 ### Google Workspace {#google-workspace}
 
 1. Google 管理コンソールで、**Apps > Web and mobile apps > Add app > Add custom SAML app** に移動します。

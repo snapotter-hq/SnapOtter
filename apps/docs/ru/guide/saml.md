@@ -118,6 +118,7 @@ services:
 ::: tip Бесплатная альтернатива OIDC
 SAML с Entra ID требует корпоративной лицензии, но обычный единый вход (SSO) через OIDC с Entra ID бесплатен. Если вам нужен только вход через Entra ID, а сам SAML не нужен, используйте [Azure AD / Entra ID](/ru/guide/oidc#azure-ad-entra-id) в руководстве по OIDC.
 :::
+
 ### Google Workspace {#google-workspace}
 
 1. В консоли администратора Google перейдите в **Apps > Web and mobile apps > Add app > Add custom SAML app**.

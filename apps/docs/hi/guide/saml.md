@@ -118,6 +118,7 @@ container को पुनः आरंभ करें। login page पर ए
 ::: tip मुफ़्त OIDC विकल्प
 Entra ID के साथ SAML के लिए एक enterprise license आवश्यक है, लेकिन Entra ID के साथ plain OIDC SSO मुफ़्त है। यदि आपको केवल Entra ID से sign-in चाहिए और SAML की आवश्यकता नहीं है, तो OIDC guide में [Azure AD / Entra ID](/hi/guide/oidc#azure-ad-entra-id) का उपयोग करें।
 :::
+
 ### Google Workspace {#google-workspace}
 
 1. Google Admin console में, **Apps > Web and mobile apps > Add app > Add custom SAML app** पर जाएँ।

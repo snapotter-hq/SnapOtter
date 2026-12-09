@@ -118,6 +118,7 @@ services:
 ::: tip 免費 OIDC 替代方案
 使用 Entra ID 的 SAML 需要企業授權，但使用 Entra ID 的一般 OIDC SSO 是免費的。若你只需要透過 Entra ID 登入，並不需要 SAML 本身，請改用 OIDC 指南中的 [Azure AD / Entra ID](/zh-TW/guide/oidc#azure-ad-entra-id)。
 :::
+
 ### Google Workspace {#google-workspace}
 
 1. 在 Google 管理主控台中，前往 **Apps > Web and mobile apps > Add app > Add custom SAML app**。

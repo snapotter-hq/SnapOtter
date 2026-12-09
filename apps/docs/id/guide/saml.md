@@ -118,6 +118,7 @@ Beberapa IdP dapat mengimpor URL metadata SP secara langsung, yang mengisi otoma
 ::: tip Alternatif OIDC gratis
 SAML dengan Entra ID memerlukan lisensi enterprise, tetapi SSO OIDC biasa dengan Entra ID gratis. Jika Anda hanya memerlukan login dengan Entra ID dan tidak memerlukan SAML itu sendiri, gunakan [Azure AD / Entra ID](/id/guide/oidc#azure-ad-entra-id) di panduan OIDC.
 :::
+
 ### Google Workspace {#google-workspace}
 
 1. Di konsol Google Admin, buka **Apps > Web and mobile apps > Add app > Add custom SAML app**.
