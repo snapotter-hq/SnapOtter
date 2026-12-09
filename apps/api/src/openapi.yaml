@@ -109,6 +109,27 @@ components:
             $ref: "#/components/schemas/Error"
           example:
             error: File exceeds the 100 MB upload limit
+    ServiceUnavailable:
+      description: >-
+        The server cannot store the upload or the result, or cannot run the
+        engine it needs. `code` says which. A storage fault is one of
+        `workspace-cap` (the upload does not fit in the remaining workspace
+        storage, `MAX_WORKSPACE_SIZE_GB`), `disk-free-floor` (the disk is below
+        its free space floor), `storage-full`, `storage-not-writable`,
+        `storage-write-failed`, or `storage-unavailable` (the local filesystem
+        or S3 service cannot be reached). `ENGINE_UNAVAILABLE` means a decoder,
+        ffprobe, or qpdf could not run. Retry after a short wait. A storage
+        fault clears when space is freed or the storage service recovers;
+        `ENGINE_UNAVAILABLE` clears when an administrator repairs or reinstalls
+        the engine.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: The server's storage is full.
+            code: storage-full
+            requestId: req-42
     PdfBatchArchive:
       description: ZIP archive holding one ZIP of page images per input, in upload order.
       headers:
@@ -489,6 +510,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/content-aware-resize:
     post:
@@ -574,6 +597,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/crop:
     post:
@@ -635,6 +660,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/rotate:
     post:
@@ -695,6 +722,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/convert:
     post:
@@ -753,6 +782,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/compress:
     post:
@@ -814,6 +845,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/compress-image-to-20kb:
     post:
@@ -880,6 +913,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -952,6 +987,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -1024,6 +1061,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -1096,6 +1135,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -1168,6 +1209,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -1235,6 +1278,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/border:
     post:
@@ -1302,6 +1347,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/beautify:
     post:
@@ -1387,6 +1434,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/adjust-colors:
     post:
@@ -1458,6 +1507,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/sharpening:
     post:
@@ -1527,6 +1578,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/optimize-for-web:
     post:
@@ -1589,6 +1642,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/optimize-for-web/preview:
     post:
@@ -1649,6 +1704,8 @@ paths:
                 $ref: "#/components/schemas/Error"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -1720,6 +1777,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/image-enhancement:
     post:
@@ -1789,6 +1848,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/image-enhancement/analyze:
     post:
@@ -1839,6 +1900,8 @@ paths:
                 $ref: "#/components/schemas/Error"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Analysis failed
           content:
@@ -1931,6 +1994,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -2027,6 +2092,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -2126,6 +2193,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -2295,6 +2364,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: No face detected or analysis failed
           content:
@@ -2599,6 +2670,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -2695,6 +2768,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -2818,6 +2893,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/watermark-text:
     post:
@@ -2880,6 +2957,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/text-overlay:
     post:
@@ -2947,6 +3026,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/replace-color:
     post:
@@ -3007,6 +3088,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/color-blindness:
     post:
@@ -3064,6 +3147,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/gif-tools:
     post:
@@ -3137,6 +3222,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/gif-tools/info:
     post:
@@ -3204,6 +3291,8 @@ paths:
                 $ref: "#/components/schemas/Error"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/smart-crop:
     post:
@@ -3272,6 +3361,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/vectorize:
     post:
@@ -3375,6 +3466,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -3443,6 +3536,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/svg-to-raster/batch:
     post:
@@ -3502,6 +3597,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: All files failed processing
           content:
@@ -3599,6 +3696,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -3711,6 +3810,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/pdf-to-image/batch:
     post:
@@ -3779,6 +3880,8 @@ paths:
                 $ref: "#/components/schemas/ConflictError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: All files failed processing
           content:
@@ -3829,6 +3932,8 @@ paths:
                 $ref: "#/components/schemas/Error"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/pdf-to-image/preview:
     post:
@@ -3890,6 +3995,8 @@ paths:
                 $ref: "#/components/schemas/Error"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/split:
     post:
@@ -3947,6 +4054,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/bulk-rename:
     post:
@@ -4003,6 +4112,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/favicon:
     post:
@@ -4049,6 +4160,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/watermark-image:
     post:
@@ -4113,6 +4226,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/compose:
     post:
@@ -4178,6 +4293,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/meme-generator:
     post:
@@ -4267,6 +4384,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -4526,6 +4645,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -4622,6 +4743,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -4724,6 +4847,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -4814,6 +4939,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/stitch:
     post:
@@ -4883,6 +5010,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/remove-gif-background:
     post:
@@ -4977,6 +5106,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "409":
           description: Feature not installed
           content:
@@ -5064,6 +5195,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -5150,6 +5283,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/transparency-fixer:
     post:
@@ -5235,6 +5370,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -5330,6 +5467,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -5421,6 +5560,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -5667,6 +5808,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -5732,6 +5875,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/barcode-read:
     post:
@@ -5841,6 +5986,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -5963,6 +6110,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -6247,6 +6396,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Failed to read image metadata
           content:
@@ -6331,6 +6482,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/edit-metadata/inspect:
     post:
@@ -6377,6 +6530,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Failed to read image metadata
           content:
@@ -6480,6 +6635,8 @@ paths:
                 $ref: "#/components/schemas/FeatureNotInstalledError"
         "429":
           $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   # --- Pipelines ------------------------------------------------------------
 
@@ -6580,6 +6737,8 @@ paths:
                 $ref: "#/components/schemas/FeatureNotInstalledError"
         "429":
           $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/pipeline/save:
     post:
@@ -7073,6 +7232,8 @@ paths:
                 $ref: "#/components/schemas/Error"
         "429":
           $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   # --- Files ----------------------------------------------------------------
 
@@ -7144,6 +7305,8 @@ paths:
                 $ref: "#/components/schemas/ForbiddenError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "429":
           $ref: "#/components/responses/RateLimited"
 
@@ -7224,6 +7387,8 @@ paths:
                 $ref: "#/components/schemas/Error"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/files:
     get:
@@ -7495,6 +7660,8 @@ paths:
                 code: STORAGE_QUOTA_EXCEEDED
         "429":
           $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/files/save-result:
     post:
@@ -7568,6 +7735,8 @@ paths:
               example:
                 error: Storage quota exceeded. Used 1030.0MB of 1024.0MB
                 code: STORAGE_QUOTA_EXCEEDED
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/files/{id}:
     get:
@@ -10533,6 +10702,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -10618,6 +10789,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -10683,6 +10856,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/video/mute-video:
     post:
@@ -10734,6 +10909,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/video/video-to-gif:
     post:
@@ -10815,6 +10992,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -10880,6 +11059,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/video/crop-video:
     post:
@@ -10940,6 +11121,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/video/rotate-video:
     post:
@@ -10997,6 +11180,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/video/change-fps:
     post:
@@ -11054,6 +11239,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/video/video-color:
     post:
@@ -11114,6 +11301,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/video/video-speed:
     post:
@@ -11172,6 +11361,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/video/reverse-video:
     post:
@@ -11223,6 +11414,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/video/video-loudnorm:
     post:
@@ -11274,6 +11467,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/video/aspect-pad:
     post:
@@ -11332,6 +11527,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/video/blur-pad:
     post:
@@ -11390,6 +11587,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/video/watermark-video:
     post:
@@ -11451,6 +11650,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/video/stabilize-video:
     post:
@@ -11529,6 +11730,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -11592,6 +11795,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/video/video-to-webp:
     post:
@@ -11652,6 +11857,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/video/video-to-avif:
     post:
@@ -11735,6 +11942,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -11801,6 +12010,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/video/merge-videos:
     post:
@@ -11878,6 +12089,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -11938,6 +12151,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/video/burn-subtitles:
     post:
@@ -12019,6 +12234,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -12085,6 +12302,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/video/extract-subtitles:
     post:
@@ -12141,6 +12360,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
   /api/v1/tools/video/convert-subtitles:
     post:
       operationId: convertSubtitles
@@ -12205,6 +12426,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/video/images-to-video:
     post:
@@ -12270,6 +12493,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/video/video-metadata:
     post:
@@ -12321,6 +12546,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/video/auto-subtitles:
     post:
@@ -12403,6 +12630,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -12472,6 +12701,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
   /api/v1/tools/audio/convert-audio:
     post:
       operationId: convertAudio
@@ -12529,6 +12760,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/audio/trim-audio:
     post:
@@ -12587,6 +12820,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/audio/volume-adjust:
     post:
@@ -12644,6 +12879,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/audio/normalize-audio:
     post:
@@ -12695,6 +12932,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/audio/fade-audio:
     post:
@@ -12754,6 +12993,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/audio/reverse-audio:
     post:
@@ -12805,6 +13046,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/audio/audio-speed:
     post:
@@ -12862,6 +13105,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/audio/pitch-shift:
     post:
@@ -12919,6 +13164,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/audio/audio-channels:
     post:
@@ -12976,6 +13223,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/audio/silence-removal:
     post:
@@ -13034,6 +13283,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/audio/noise-reduction:
     post:
@@ -13091,6 +13342,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/audio/merge-audio:
     post:
@@ -13151,6 +13404,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/audio/split-audio:
     post:
@@ -13214,6 +13469,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/audio/ringtone-maker:
     post:
@@ -13272,6 +13529,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/audio/waveform-image:
     post:
@@ -13331,6 +13590,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/audio/audio-metadata:
     post:
@@ -13394,6 +13655,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/audio/transcribe-audio:
     post:
@@ -13476,6 +13739,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -13541,6 +13806,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/split-pdf:
     post:
@@ -13603,6 +13870,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/compress-pdf:
     post:
@@ -13666,6 +13935,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/compress-pdf-to-100kb:
     post:
@@ -13748,6 +14019,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/compress-pdf-to-200kb:
     post:
@@ -13830,6 +14103,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/compress-pdf-to-500kb:
     post:
@@ -13912,6 +14187,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/compress-pdf-to-1mb:
     post:
@@ -13994,6 +14271,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/compress-pdf-to-2mb:
     post:
@@ -14076,6 +14355,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/rotate-pdf:
     post:
@@ -14134,6 +14415,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/extract-pages:
     post:
@@ -14191,6 +14474,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/remove-pages:
     post:
@@ -14248,6 +14533,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/organize-pdf:
     post:
@@ -14305,6 +14592,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/multi-tool-pdf:
     post:
@@ -14366,6 +14655,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/protect-pdf:
     post:
@@ -14424,6 +14715,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/unlock-pdf:
     post:
@@ -14481,6 +14774,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/repair-pdf:
     post:
@@ -14532,6 +14827,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/linearize-pdf:
     post:
@@ -14583,6 +14880,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/grayscale-pdf:
     post:
@@ -14634,6 +14933,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/pdfa-convert:
     post:
@@ -14685,6 +14986,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/crop-pdf:
     post:
@@ -14746,6 +15049,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/resize-pdf-pages:
     post:
@@ -14807,6 +15112,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/nup-pdf:
     post:
@@ -14864,6 +15171,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/booklet-pdf:
     post:
@@ -14921,6 +15230,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/watermark-pdf:
     post:
@@ -14982,6 +15293,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/pdf-page-numbers:
     post:
@@ -15040,6 +15353,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
   /api/v1/tools/files/convert-document:
     post:
       operationId: convertDocument
@@ -15117,6 +15432,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/files/convert-presentation:
     post:
@@ -15195,6 +15512,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/files/convert-spreadsheet:
     post:
@@ -15273,6 +15592,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/files/excel-to-pdf:
     post:
@@ -15345,6 +15666,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/files/word-to-pdf:
     post:
@@ -15417,6 +15740,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/files/powerpoint-to-pdf:
     post:
@@ -15489,6 +15814,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/files/html-to-pdf:
     post:
@@ -15561,6 +15888,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/files/markdown-to-docx:
     post:
@@ -15612,6 +15941,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/files/markdown-to-html:
     post:
@@ -15663,6 +15994,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/files/markdown-to-pdf:
     post:
@@ -15735,6 +16068,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/files/epub-convert:
     post:
@@ -15813,6 +16148,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/files/to-epub:
     post:
@@ -15885,6 +16222,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/flatten-pdf:
     post:
@@ -15936,6 +16275,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/redact-pdf:
     post:
@@ -16001,6 +16342,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/pdf-to-text:
     post:
@@ -16079,6 +16422,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/pdf-to-markdown:
     post:
@@ -16171,6 +16516,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/pdf-to-word:
     post:
@@ -16243,6 +16590,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/pdf-metadata:
     post:
@@ -16327,6 +16676,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/pdf/ocr-pdf:
     post:
@@ -16511,6 +16862,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/files/csv-excel:
     post:
@@ -16568,6 +16921,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/files/csv-json:
     post:
@@ -16625,6 +16980,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/files/json-xml:
     post:
@@ -16682,6 +17039,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/files/split-csv:
     post:
@@ -16740,6 +17099,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/files/merge-csvs:
     post:
@@ -16794,6 +17155,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/files/merge-text:
     post:
@@ -16855,6 +17218,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/files/yaml-json:
     post:
@@ -16906,6 +17271,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/files/xml-to-csv:
     post:
@@ -16957,6 +17324,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/files/proportion-calculator:
     post:
@@ -17087,6 +17456,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/files/convert-case:
     post:
@@ -17289,6 +17660,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/files/extract-zip:
     post:
@@ -17340,6 +17713,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
   /api/v1/tools/image/background-replace:
     post:
       operationId: backgroundReplace
@@ -17426,6 +17801,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -17521,6 +17898,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -17751,6 +18130,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/rounded-crop:
     post:
@@ -17816,6 +18197,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/duotone:
     post:
@@ -17875,6 +18258,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/image-pad:
     post:
@@ -17937,6 +18322,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/pixelate:
     post:
@@ -17999,6 +18386,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/vignette:
     post:
@@ -18062,6 +18451,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/gif-webp:
     post:
@@ -18121,6 +18512,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/histogram:
     post:
@@ -18298,6 +18691,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/lqip-placeholder:
     post:
@@ -18393,6 +18788,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/sprite-sheet:
     post:
@@ -18510,6 +18907,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   # Generated catalog and docs parity paths. Keep in sync with packages/shared/src/constants.ts.
   /api/v1/tools/image/passport-photo:
@@ -18642,6 +19041,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -18713,6 +19114,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -18784,6 +19187,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -18855,6 +19260,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -18926,6 +19333,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -18997,6 +19406,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -19068,6 +19479,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -19139,6 +19552,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -19210,6 +19625,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -19281,6 +19698,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -19352,6 +19771,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -19423,6 +19844,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -19494,6 +19917,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -19565,6 +19990,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -19636,6 +20063,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -19707,6 +20136,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -19778,6 +20209,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -19849,6 +20282,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -19920,6 +20355,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -19991,6 +20428,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -20062,6 +20501,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -20133,6 +20574,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -20204,6 +20647,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -20275,6 +20720,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -20346,6 +20793,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -20417,6 +20866,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -20488,6 +20939,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -20559,6 +21012,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -20630,6 +21085,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -20701,6 +21158,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -20772,6 +21231,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -20843,6 +21304,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -20914,6 +21377,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -20979,6 +21444,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -21044,6 +21511,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -21112,6 +21581,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -21180,6 +21651,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -21248,6 +21721,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -21316,6 +21791,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -21384,6 +21861,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -21452,6 +21931,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -21520,6 +22001,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -21585,6 +22068,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -21659,6 +22144,8 @@ paths:
                 $ref: "#/components/schemas/ConflictError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: All files failed processing
           content:
@@ -21726,6 +22213,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -21800,6 +22289,8 @@ paths:
                 $ref: "#/components/schemas/ConflictError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: All files failed processing
           content:
@@ -21867,6 +22358,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -21941,6 +22434,8 @@ paths:
                 $ref: "#/components/schemas/ConflictError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: All files failed processing
           content:
@@ -22029,6 +22524,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -22115,6 +22612,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -22201,6 +22700,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -22287,6 +22788,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -22373,6 +22876,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -22459,6 +22964,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -22545,6 +23052,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -22631,6 +23140,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -22717,6 +23228,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -22803,6 +23316,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -22889,6 +23404,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -22975,6 +23492,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -23061,6 +23580,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -23147,6 +23668,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -23233,6 +23756,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -23319,6 +23844,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -23405,6 +23932,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -23476,6 +24005,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -23547,6 +24078,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -23618,6 +24151,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -23689,6 +24224,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -23760,6 +24297,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -23831,6 +24370,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -23902,6 +24443,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -23973,6 +24516,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -24044,6 +24589,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -24115,6 +24662,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -24186,6 +24735,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -24257,6 +24808,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -24328,6 +24881,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -24399,6 +24954,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -24470,6 +25027,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -24541,6 +25100,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -24612,6 +25173,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -24683,6 +25246,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -24754,6 +25319,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -24825,6 +25392,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -24896,6 +25465,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -24967,6 +25538,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -25038,6 +25611,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -25109,6 +25684,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -25180,6 +25757,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -25251,6 +25830,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -25322,6 +25903,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -25393,6 +25976,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -25464,6 +26049,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -25535,6 +26122,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -25606,6 +26195,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -25677,6 +26268,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -25748,6 +26341,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -25819,6 +26414,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -25890,6 +26487,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -25961,6 +26560,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -26032,6 +26633,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -26103,6 +26706,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -26174,6 +26779,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -26245,6 +26852,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -26316,6 +26925,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -26387,6 +26998,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -26458,6 +27071,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -26529,6 +27144,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -26600,6 +27217,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -26671,6 +27290,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -26742,6 +27363,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -26813,6 +27436,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -26884,6 +27509,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -26955,6 +27582,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -27026,6 +27655,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -27097,6 +27728,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -27168,6 +27801,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -27239,6 +27874,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -27310,6 +27947,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -27396,6 +28035,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -27467,6 +28108,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -27538,6 +28181,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -27609,6 +28254,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -27680,6 +28327,8 @@ paths:
                 $ref: "#/components/schemas/UnauthorizedError"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Processing failed
           content:
@@ -28063,6 +28712,8 @@ paths:
           description: Unsupported file type or missing file
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "422":
           description: Could not generate preview
         "429":
@@ -28263,6 +28914,8 @@ paths:
           description: Insufficient storage for the authenticated archive and expanded runtime
         "429":
           $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/enterprise/scim/token:
     post:

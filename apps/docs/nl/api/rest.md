@@ -1,8 +1,8 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_source_hash: aaf2dd713e34
+i18n_source_hash: afdb5f803e63
 i18n_provenance: human
-i18n_output_hash: 1e56e379b022
+i18n_output_hash: 47a2a0243178
 i18n_hash_version: 2
 ---
 
@@ -786,3 +786,4 @@ Alle fouten retourneren JSON:
 | 429 | Rate-limited (zie `RATE_LIMIT_PER_MIN`) |
 | 409 | Vereiste AI-feature-bundel is niet geïnstalleerd (`FEATURE_NOT_INSTALLED`) |
 | 500 | Interne serverfout |
+| 503 | De server kan de upload of het resultaat niet opslaan, of kan de engine die nodig is niet uitvoeren. `code` geeft aan welke. Een opslagfout is een van `workspace-cap` (de upload past niet in de resterende werkruimteopslag), `disk-free-floor` (de schijf zit onder de vrije-ruimtegrens), `storage-full`, `storage-not-writable`, `storage-write-failed` of `storage-unavailable` (het lokale bestandssysteem of de S3-service is onbereikbaar). `ENGINE_UNAVAILABLE` betekent dat een decoder, ffprobe of qpdf niet kon starten. Probeer het na een korte wachttijd opnieuw. Een opslagfout verdwijnt wanneer ruimte vrijkomt of de opslagdienst herstelt; `ENGINE_UNAVAILABLE` verdwijnt wanneer een beheerder de engine repareert of opnieuw installeert. |

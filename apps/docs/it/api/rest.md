@@ -1,8 +1,8 @@
 ---
 description: "Riferimento completo dell'API REST. Endpoint degli strumenti, elaborazione batch, pipeline, libreria file, autenticazione, team e operazioni di amministrazione."
-i18n_source_hash: aaf2dd713e34
+i18n_source_hash: afdb5f803e63
 i18n_provenance: human
-i18n_output_hash: 39ff6f9d818e
+i18n_output_hash: 9191144b0430
 i18n_hash_version: 2
 ---
 
@@ -786,3 +786,4 @@ Tutti gli errori restituiscono JSON:
 | 429 | Frequenza limitata (vedi `RATE_LIMIT_PER_MIN`) |
 | 409 | Il bundle della funzionalità AI richiesto non è installato (`FEATURE_NOT_INSTALLED`) |
 | 500 | Errore interno del server |
+| 503 | Il server non riesce a memorizzare il caricamento o il risultato, oppure non riesce a eseguire il motore necessario. `code` indica quale. Un guasto di archiviazione è uno tra `workspace-cap` (il caricamento non entra nello spazio di lavoro rimanente), `disk-free-floor` (il disco è sotto la soglia di spazio libero), `storage-full`, `storage-not-writable`, `storage-write-failed` o `storage-unavailable` (il filesystem locale o il servizio S3 non è raggiungibile). `ENGINE_UNAVAILABLE` significa che un decoder, ffprobe o qpdf non è riuscito a partire. Riprova dopo una breve attesa. Un guasto di archiviazione si risolve quando si libera spazio o il servizio di archiviazione torna disponibile; `ENGINE_UNAVAILABLE` si risolve quando un amministratore ripara o reinstalla il motore. |

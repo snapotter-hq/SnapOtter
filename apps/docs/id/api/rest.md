@@ -1,8 +1,8 @@
 ---
 description: "Referensi REST API lengkap. Endpoint tool, pemrosesan batch, pipeline, pustaka file, autentikasi, tim, dan operasi admin."
-i18n_source_hash: aaf2dd713e34
+i18n_source_hash: afdb5f803e63
 i18n_provenance: human
-i18n_output_hash: 86a0ca75396d
+i18n_output_hash: 90aa87d7aa48
 i18n_hash_version: 2
 ---
 
@@ -786,3 +786,4 @@ Semua kesalahan mengembalikan JSON:
 | 429 | Terkena batas laju (lihat `RATE_LIMIT_PER_MIN`) |
 | 409 | Bundle fitur AI yang diperlukan tidak terpasang (`FEATURE_NOT_INSTALLED`) |
 | 500 | Kesalahan server internal |
+| 503 | Server tidak dapat menyimpan unggahan atau hasil, atau tidak dapat menjalankan mesin yang dibutuhkan. `code` menunjukkan yang mana. Kesalahan penyimpanan adalah salah satu dari `workspace-cap` (unggahan tidak muat di sisa penyimpanan ruang kerja), `disk-free-floor` (disk berada di bawah batas ruang kosong), `storage-full`, `storage-not-writable`, `storage-write-failed`, atau `storage-unavailable` (sistem berkas lokal atau layanan S3 tidak dapat dijangkau). `ENGINE_UNAVAILABLE` berarti dekoder, ffprobe, atau qpdf tidak dapat berjalan. Coba lagi setelah beberapa saat. Kesalahan penyimpanan hilang saat ruang dibebaskan atau layanan penyimpanan pulih; `ENGINE_UNAVAILABLE` hilang saat administrator memperbaiki atau memasang ulang mesin. |

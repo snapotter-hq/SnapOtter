@@ -1,8 +1,8 @@
 ---
 description: "مرجع REST API الكامل. نقاط نهاية الأدوات، والمعالجة الدفعية، وخطوط المعالجة، ومكتبة الملفات، والمصادقة، والفرق، وعمليات الإدارة."
-i18n_source_hash: aaf2dd713e34
+i18n_source_hash: afdb5f803e63
 i18n_provenance: human
-i18n_output_hash: 35ade082a388
+i18n_output_hash: 1703a0c5a535
 i18n_hash_version: 2
 ---
 
@@ -786,3 +786,4 @@ curl -X POST http://localhost:1349/api/v1/admin/features/import \
 | 429 | تم تحديد المعدل (راجع `RATE_LIMIT_PER_MIN`) |
 | 409 | حزمة ميزة الذكاء الاصطناعي المطلوبة غير مثبَّتة (`FEATURE_NOT_INSTALLED`) |
 | 500 | خطأ داخلي في الخادم |
+| 503 | لا يمكن للخادم تخزين الرفع أو النتيجة، أو تشغيل المحرك الذي يحتاجه. يحدد `code` أي الحالتين. عطل التخزين هو أحد الرموز `workspace-cap` (لا يتسع الرفع لمساحة العمل المتبقية)، أو `disk-free-floor` (القرص أقل من حد المساحة الحرة)، أو `storage-full`، أو `storage-not-writable`، أو `storage-write-failed`، أو `storage-unavailable` (تعذر الوصول إلى نظام الملفات المحلي أو خدمة S3). يعني `ENGINE_UNAVAILABLE` أن وحدة فك ترميز أو ffprobe أو qpdf لم تتمكن من العمل. أعد المحاولة بعد انتظار قصير. يزول عطل التخزين عند تحرير مساحة أو تعافي خدمة التخزين، ويزول `ENGINE_UNAVAILABLE` عندما يصلح المسؤول المحرك أو يعيد تثبيته. |

@@ -1,8 +1,8 @@
 ---
 description: "Referencia completa de la API REST. Endpoints de herramientas, procesamiento por lotes, pipelines, biblioteca de archivos, autenticación, equipos y operaciones de administración."
-i18n_source_hash: aaf2dd713e34
+i18n_source_hash: afdb5f803e63
 i18n_provenance: human
-i18n_output_hash: 85411dc10152
+i18n_output_hash: 6e0dee761c6f
 i18n_hash_version: 2
 ---
 
@@ -786,3 +786,4 @@ Todos los errores devuelven JSON:
 | 429 | Límite de tasa alcanzado (consulta `RATE_LIMIT_PER_MIN`) |
 | 409 | El paquete de funciones de IA requerido no está instalado (`FEATURE_NOT_INSTALLED`) |
 | 500 | Error interno del servidor |
+| 503 | El servidor no puede almacenar la subida o el resultado, o no puede ejecutar el motor que necesita. `code` indica cuál. Un fallo de almacenamiento es uno de `workspace-cap` (la subida no cabe en el espacio de trabajo restante), `disk-free-floor` (el disco está por debajo de su umbral de espacio libre), `storage-full`, `storage-not-writable`, `storage-write-failed` o `storage-unavailable` (no se puede acceder al sistema de archivos local ni al servicio S3). `ENGINE_UNAVAILABLE` significa que un decodificador, ffprobe o qpdf no pudo ejecutarse. Reinténtelo tras una breve espera. Un fallo de almacenamiento se resuelve cuando se libera espacio o se recupera el servicio de almacenamiento; `ENGINE_UNAVAILABLE` se resuelve cuando un administrador repara o reinstala el motor. |

@@ -1,8 +1,8 @@
 ---
 description: "Kompletna dokumentacja API REST. Punkty końcowe narzędzi, przetwarzanie wsadowe, potoki, biblioteka plików, uwierzytelnianie, zespoły i operacje administracyjne."
-i18n_source_hash: aaf2dd713e34
+i18n_source_hash: afdb5f803e63
 i18n_provenance: human
-i18n_output_hash: 0e63193867bf
+i18n_output_hash: f0023311037e
 i18n_hash_version: 2
 ---
 
@@ -786,3 +786,4 @@ Wszystkie błędy zwracają JSON:
 | 429 | Ograniczenie liczby żądań (zobacz `RATE_LIMIT_PER_MIN`) |
 | 409 | Wymagany pakiet funkcji AI nie jest zainstalowany (`FEATURE_NOT_INSTALLED`) |
 | 500 | Wewnętrzny błąd serwera |
+| 503 | Serwer nie może zapisać przesyłanego pliku ani wyniku albo nie może uruchomić potrzebnego silnika. `code` wskazuje, który przypadek. Błąd pamięci masowej to jeden z kodów `workspace-cap` (przesyłany plik nie mieści się w pozostałej przestrzeni obszaru roboczego), `disk-free-floor` (dysk ma mniej wolnego miejsca niż próg), `storage-full`, `storage-not-writable`, `storage-write-failed` lub `storage-unavailable` (lokalny system plików lub usługa S3 jest nieosiągalna). `ENGINE_UNAVAILABLE` oznacza, że dekoder, ffprobe lub qpdf nie mógł się uruchomić. Spróbuj ponownie po krótkiej chwili. Błąd pamięci masowej znika, gdy zwolni się miejsce lub usługa pamięci masowej wróci do działania; `ENGINE_UNAVAILABLE` znika, gdy administrator naprawi lub ponownie zainstaluje silnik. |
