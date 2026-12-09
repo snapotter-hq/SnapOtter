@@ -4,7 +4,7 @@
     "lint/style/noNonNullAssertion": 212,
     "lint/correctness/noUnusedVariables": 171,
     "lint/suspicious/noExplicitAny": 127,
-    "lint/suspicious/noUndeclaredEnvVars": 89,
+    "lint/suspicious/noUndeclaredEnvVars": 78,
     "lint/correctness/useHookAtTopLevel": 7,
     "lint/correctness/useExhaustiveDependencies": 6,
     "lint/correctness/noUnusedImports": 5,
