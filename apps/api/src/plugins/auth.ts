@@ -1062,7 +1062,10 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
           .from(schema.sessions)
           .where(eq(schema.sessions.id, sessionId));
 
-        if (session?.idToken && env.OIDC_ENABLED) {
+        // OIDC_RP_LOGOUT=false keeps the provider session alive on purpose, so
+        // the local session below is still destroyed without touching the IdP
+        // (#1057).
+        if (session?.idToken && env.OIDC_ENABLED && env.OIDC_RP_LOGOUT) {
           // A null endpoint means a local-only logout without a fault: the IdP
           // advertises no end_session_endpoint. A process that hasn't run
           // discovery yet runs it now instead of skipping the IdP (#1787). A
@@ -1108,7 +1111,12 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
                 });
               }
               url.searchParams.set("id_token_hint", session.idToken);
-              url.searchParams.set("post_logout_redirect_uri", `${env.EXTERNAL_URL}/login`);
+              // Empty OIDC_POST_LOGOUT_URL keeps the default: the app's login
+              // page under EXTERNAL_URL, as it has always been (#1057).
+              url.searchParams.set(
+                "post_logout_redirect_uri",
+                env.OIDC_POST_LOGOUT_URL || `${env.EXTERNAL_URL}/login`,
+              );
               logoutUrl = url.toString();
             }
           } catch (err) {

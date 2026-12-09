@@ -323,6 +323,19 @@ const envSchema = z
       .trim()
       .default("preferred_username")
       .transform((v) => v || "preferred_username"),
+    // RP-initiated logout at the provider. On by default so logging out of
+    // SnapOtter also ends the IdP session. Turning it off keeps that session
+    // alive, which suits a personal machine but not a shared one, where the
+    // next person would land in the previous user's account (#1057).
+    OIDC_RP_LOGOUT: z
+      .enum(["true", "false"])
+      .default("true")
+      .transform((v) => v === "true"),
+    // Where the provider sends the browser after ending its session. Empty
+    // means the app's login page under EXTERNAL_URL, the historical default.
+    // The value usually has to be pre-registered with the provider, so a bad
+    // one fails on the IdP's error page rather than here (#1057).
+    OIDC_POST_LOGOUT_URL: z.string().trim().default(""),
     SAML_ENABLED: z
       .enum(["true", "false"])
       .default("false")
@@ -437,6 +450,16 @@ const envSchema = z
           code: z.ZodIssueCode.custom,
           message: "EXTERNAL_URL is required when OIDC_ENABLED=true",
           path: ["EXTERNAL_URL"],
+        });
+      }
+      // The IdP compares this against its registered post-logout redirect
+      // URIs; a non-http(s) value can never be one, and a typo would only
+      // surface as an IdP error page after the local session is gone (#1057).
+      if (data.OIDC_POST_LOGOUT_URL && !isHttpOrHttpsUrl(data.OIDC_POST_LOGOUT_URL)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "OIDC_POST_LOGOUT_URL must be an http(s) URL such as https://example.com/login",
+          path: ["OIDC_POST_LOGOUT_URL"],
         });
       }
     }
