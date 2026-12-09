@@ -6230,6 +6230,8 @@ export const en = {
       NO_FACE_DETECTED: "No face was found. Upload a clear, front-facing photo with good lighting.",
       TARGET_SIZE_UNREACHABLE:
         "This file can't be made small enough for the target size. Try a larger target.",
+      MIN_SIZE_UNREACHABLE:
+        "This file can't be made large enough for the minimum size. Try a smaller minimum.",
       TOO_MANY_PAGES:
         "This PDF has too many pages to process at once. Choose fewer pages and try again.",
       METADATA_DAMAGED:

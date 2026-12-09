@@ -6224,6 +6224,8 @@ export const ko: TranslationKeys = {
         "얼굴을 찾지 못했습니다. 조명이 좋은 곳에서 정면으로 찍은 선명한 사진을 업로드하세요.",
       TARGET_SIZE_UNREACHABLE:
         "이 파일은 목표 크기만큼 줄일 수 없습니다. 더 큰 목표 크기를 시도하세요.",
+      MIN_SIZE_UNREACHABLE:
+        "이 파일을 최소 크기까지 키울 수 없습니다. 더 작은 최소 크기를 사용해 보세요.",
       TOO_MANY_PAGES:
         "이 PDF는 페이지가 너무 많아 한 번에 처리할 수 없습니다. 페이지를 줄이고 다시 시도하세요.",
       METADATA_DAMAGED:

@@ -6322,6 +6322,8 @@ export const tr: TranslationKeys = {
       NO_FACE_DETECTED: "Yüz bulunamadı. İyi ışıkta, önden çekilmiş net bir fotoğraf yükleyin.",
       TARGET_SIZE_UNREACHABLE:
         "Bu dosya hedef boyuta kadar küçültülemiyor. Daha büyük bir hedef deneyin.",
+      MIN_SIZE_UNREACHABLE:
+        "Bu dosya minimum boyuta ulaşacak kadar büyütülemiyor. Daha küçük bir minimum deneyin.",
       TOO_MANY_PAGES:
         "Bu PDF'de tek seferde işlenemeyecek kadar çok sayfa var. Daha az sayfa seçip tekrar deneyin.",
       METADATA_DAMAGED:

@@ -6314,6 +6314,8 @@ export const sv: TranslationKeys = {
         "Inget ansikte hittades. Ladda upp ett skarpt foto taget rakt framifrån i bra ljus.",
       TARGET_SIZE_UNREACHABLE:
         "Filen kan inte göras tillräckligt liten för målstorleken. Prova ett större mål.",
+      MIN_SIZE_UNREACHABLE:
+        "Filen kan inte göras tillräckligt stor för den minsta storleken. Prova en mindre minsta storlek.",
       TOO_MANY_PAGES:
         "Den här PDF-filen har för många sidor för att bearbetas på en gång. Välj färre sidor och försök igen.",
       METADATA_DAMAGED:

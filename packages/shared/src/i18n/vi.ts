@@ -6295,6 +6295,8 @@ export const vi: TranslationKeys = {
         "Không tìm thấy khuôn mặt. Hãy tải lên ảnh chụp chính diện, rõ nét và đủ sáng.",
       TARGET_SIZE_UNREACHABLE:
         "Không thể thu nhỏ tệp này đến kích thước mục tiêu. Hãy thử mục tiêu lớn hơn.",
+      MIN_SIZE_UNREACHABLE:
+        "Không thể phóng to tệp này đủ để đạt kích thước tối thiểu. Hãy thử mức tối thiểu nhỏ hơn.",
       TOO_MANY_PAGES:
         "Tệp PDF này có quá nhiều trang để xử lý cùng lúc. Hãy chọn ít trang hơn rồi thử lại.",
       METADATA_DAMAGED:

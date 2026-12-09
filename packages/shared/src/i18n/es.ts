@@ -6335,6 +6335,8 @@ export const es: TranslationKeys = {
         "No se encontró ninguna cara. Sube una foto nítida, de frente y con buena iluminación.",
       TARGET_SIZE_UNREACHABLE:
         "Este archivo no se puede reducir lo suficiente para el tamaño objetivo. Prueba con un objetivo mayor.",
+      MIN_SIZE_UNREACHABLE:
+        "Este archivo no se puede agrandar lo suficiente para el tamaño mínimo. Prueba con un mínimo más pequeño.",
       TOO_MANY_PAGES:
         "Este PDF tiene demasiadas páginas para procesarlas a la vez. Elige menos páginas y vuelve a intentarlo.",
       METADATA_DAMAGED:

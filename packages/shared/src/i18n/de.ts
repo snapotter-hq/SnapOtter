@@ -6383,6 +6383,8 @@ export const de: TranslationKeys = {
         "Es wurde kein Gesicht gefunden. Laden Sie ein klares Foto von vorne mit guter Beleuchtung hoch.",
       TARGET_SIZE_UNREACHABLE:
         "Diese Datei lässt sich nicht auf die Zielgröße verkleinern. Versuchen Sie es mit einer größeren Zielgröße.",
+      MIN_SIZE_UNREACHABLE:
+        "Diese Datei lässt sich nicht groß genug für die Mindestgröße machen. Versuchen Sie eine kleinere Mindestgröße.",
       TOO_MANY_PAGES:
         "Dieses PDF hat zu viele Seiten, um sie auf einmal zu verarbeiten. Wählen Sie weniger Seiten aus und versuchen Sie es erneut.",
       METADATA_DAMAGED:

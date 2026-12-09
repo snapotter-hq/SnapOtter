@@ -6336,6 +6336,8 @@ export const ptBR: TranslationKeys = {
         "Nenhum rosto foi encontrado. Envie uma foto nítida, de frente e com boa iluminação.",
       TARGET_SIZE_UNREACHABLE:
         "Não é possível reduzir este arquivo até o tamanho desejado. Tente um tamanho maior.",
+      MIN_SIZE_UNREACHABLE:
+        "Não é possível aumentar este arquivo o suficiente para o tamanho mínimo. Tente um mínimo menor.",
       TOO_MANY_PAGES:
         "Este PDF tem páginas demais para processar de uma vez. Escolha menos páginas e tente novamente.",
       METADATA_DAMAGED:

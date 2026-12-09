@@ -6378,6 +6378,8 @@ export const pl: TranslationKeys = {
         "Nie znaleziono twarzy. Prześlij wyraźne zdjęcie zrobione od przodu przy dobrym oświetleniu.",
       TARGET_SIZE_UNREACHABLE:
         "Tego pliku nie da się zmniejszyć do docelowego rozmiaru. Spróbuj większego celu.",
+      MIN_SIZE_UNREACHABLE:
+        "Nie można powiększyć tego pliku do minimalnego rozmiaru. Spróbuj mniejszego minimum.",
       TOO_MANY_PAGES:
         "Ten plik PDF ma zbyt wiele stron, aby przetworzyć je naraz. Wybierz mniej stron i spróbuj ponownie.",
       METADATA_DAMAGED:

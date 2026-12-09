@@ -6342,6 +6342,8 @@ export const it: TranslationKeys = {
       NO_FACE_DETECTED: "Nessun volto trovato. Carica una foto nitida, frontale e ben illuminata.",
       TARGET_SIZE_UNREACHABLE:
         "Questo file non può essere ridotto abbastanza per la dimensione obiettivo. Prova un obiettivo più grande.",
+      MIN_SIZE_UNREACHABLE:
+        "Questo file non può essere ingrandito abbastanza per la dimensione minima. Prova un minimo più piccolo.",
       TOO_MANY_PAGES:
         "Questo PDF ha troppe pagine da elaborare in una volta. Scegli meno pagine e riprova.",
       METADATA_DAMAGED:

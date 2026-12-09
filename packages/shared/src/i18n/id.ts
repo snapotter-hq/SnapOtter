@@ -6315,6 +6315,8 @@ export const id: TranslationKeys = {
         "Tidak ada wajah yang ditemukan. Unggah foto yang jelas, menghadap depan, dengan pencahayaan yang baik.",
       TARGET_SIZE_UNREACHABLE:
         "File ini tidak dapat diperkecil sampai ukuran target. Coba target yang lebih besar.",
+      MIN_SIZE_UNREACHABLE:
+        "File ini tidak dapat diperbesar cukup untuk ukuran minimum. Coba minimum yang lebih kecil.",
       TOO_MANY_PAGES:
         "PDF ini memiliki terlalu banyak halaman untuk diproses sekaligus. Pilih lebih sedikit halaman dan coba lagi.",
       METADATA_DAMAGED:

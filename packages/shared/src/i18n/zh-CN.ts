@@ -5900,6 +5900,7 @@ export const zhCN: TranslationKeys = {
         "图表制作器无法从此文件读取图表数据。请使用每行包含一个标签和一个大于或等于零的数字的 CSV 或 JSON，并在数据量过大时减少行数。",
       NO_FACE_DETECTED: "未检测到人脸。请上传一张光线充足、正面且清晰的照片。",
       TARGET_SIZE_UNREACHABLE: "此文件无法缩小到目标大小。请尝试更大的目标。",
+      MIN_SIZE_UNREACHABLE: "无法将此文件增大到最小大小。请尝试更小的最小值。",
       TOO_MANY_PAGES: "此 PDF 页数过多，无法一次处理。请选择更少的页面后重试。",
       METADATA_DAMAGED: "此图片现有的元数据已损坏，无法安全编辑。请先移除元数据，然后重试。",
       REMOTE_RESOURCES_DISABLED:

@@ -6276,6 +6276,8 @@ export const ja: TranslationKeys = {
         "顔が見つかりませんでした。明るい場所で正面から撮った鮮明な写真をアップロードしてください。",
       TARGET_SIZE_UNREACHABLE:
         "このファイルは目標サイズまで小さくできません。目標サイズを大きくしてお試しください。",
+      MIN_SIZE_UNREACHABLE:
+        "このファイルは最小サイズまで大きくできません。より小さい最小サイズを試してください。",
       TOO_MANY_PAGES:
         "このPDFはページ数が多すぎて一度に処理できません。ページを減らしてもう一度お試しください。",
       METADATA_DAMAGED:

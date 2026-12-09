@@ -6365,6 +6365,8 @@ export const fr: TranslationKeys = {
         "Aucun visage n'a été trouvé. Importez une photo nette, de face et bien éclairée.",
       TARGET_SIZE_UNREACHABLE:
         "Ce fichier ne peut pas être assez réduit pour atteindre la taille cible. Essayez une cible plus grande.",
+      MIN_SIZE_UNREACHABLE:
+        "Ce fichier ne peut pas être agrandi assez pour la taille minimale. Essayez un minimum plus petit.",
       TOO_MANY_PAGES:
         "Ce PDF a trop de pages pour être traité en une fois. Choisissez moins de pages et réessayez.",
       METADATA_DAMAGED:

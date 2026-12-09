@@ -5905,6 +5905,7 @@ export const zhTW: TranslationKeys = {
         "圖表製作工具無法從此檔案讀取圖表資料。請使用每列包含一個標籤和一個大於或等於零的數字的 CSV 或 JSON，並在資料量過大時減少列數。",
       NO_FACE_DETECTED: "未偵測到臉部。請上傳一張光線充足、正面且清晰的照片。",
       TARGET_SIZE_UNREACHABLE: "此檔案無法縮小到目標大小。請嘗試更大的目標。",
+      MIN_SIZE_UNREACHABLE: "無法將此檔案增大到最小大小。請嘗試更小的最小值。",
       TOO_MANY_PAGES: "此 PDF 頁數過多，無法一次處理。請選擇較少的頁面後再試一次。",
       METADATA_DAMAGED: "此圖片現有的中繼資料已損壞，無法安全編輯。請先移除中繼資料，然後重試。",
       REMOTE_RESOURCES_DISABLED:
