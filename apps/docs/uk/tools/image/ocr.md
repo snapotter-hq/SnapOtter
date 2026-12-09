@@ -1,8 +1,8 @@
 ---
 description: "Витягуйте текст із зображень локально за допомогою вбудованого Tesseract або додаткового високоточного середовища виконання RapidOCR."
-i18n_source_hash: 35634bba1ddf
+i18n_source_hash: 9a7175028ea2
 i18n_provenance: human
-i18n_output_hash: da9fa4ce2bb9
+i18n_output_hash: 424a15f59df4
 i18n_hash_version: 2
 ---
 
@@ -13,7 +13,7 @@ i18n_hash_version: 2
 
 <!-- korean-ocr-contract:start -->
 ::: info Сумісність OCR для корейської мови
-Швидкий OCR підтримує `auto`, `en`, `de`, `es`, `fr`, `zh` і `ja`, але не корейську (`ko`) та арабську (`ar`). Для корейської й арабської потрібен пакет точного OCR і рівень `balanced` або `best`. Пакет працює в офіційних контейнерах Linux amd64 і arm64, зокрема на вузлах NVIDIA, де OCR і далі виконується на CPU. Непідтримувані системи отримують для корейської й арабської явну помилку сумісності без прихованого переходу на `fast`. Корейська чи арабська з `fast` або застарілим псевдонімом `tesseract` відхиляється до постановки в чергу з `FEATURE_INCOMPATIBLE` і `fast-korean-unsupported`.
+Швидкий OCR підтримує `auto`, `en`, `de`, `es`, `fr`, `zh` і `ja`, але не корейську (`ko`) та арабську (`ar`). Для корейської й арабської потрібен пакет точного OCR і рівень `balanced` або `best`. Пакет працює в офіційних контейнерах Linux amd64 і arm64, зокрема на вузлах NVIDIA, де OCR і далі виконується на CPU. Непідтримувані системи отримують для корейської й арабської явну помилку сумісності без прихованого переходу на `fast`. Корейська чи арабська з `fast` або застарілим псевдонімом `tesseract` відхиляється до постановки в чергу з `FEATURE_INCOMPATIBLE` і `fast-korean-unsupported`/`fast-arabic-unsupported`.
 :::
 <!-- korean-ocr-contract:end -->
 ## Кінцева точка API {#api-endpoint}

@@ -1,8 +1,8 @@
 ---
 description: "Extrahera text från bilder lokalt med inbyggd Tesseract eller den valfria RapidOCR-körtiden med hög precision."
-i18n_source_hash: 35634bba1ddf
+i18n_source_hash: 9a7175028ea2
 i18n_provenance: human
-i18n_output_hash: 739c040de7d0
+i18n_output_hash: a9dbbec3a532
 i18n_hash_version: 2
 ---
 
@@ -13,7 +13,7 @@ Extrahera text från bilder utan att skicka bilden till en extern tjänst. Den i
 
 <!-- korean-ocr-contract:start -->
 ::: info Kompatibilitet för koreansk och arabisk OCR
-Snabb OCR stöder `auto`, `en`, `de`, `es`, `fr`, `zh` och `ja`, men inte koreanska (`ko`) eller arabiska (`ar`). Koreanska och arabiska kräver det exakta OCR-paketet och `balanced` eller `best`. Paketet fungerar i officiella Linux amd64- och arm64-containrar, även på NVIDIA-värdar där OCR fortsätter köras på CPU. System som inte stöds får ett uttryckligt kompatibilitetsfel och faller aldrig tyst tillbaka till `fast`. Koreanska eller arabiska med `fast` eller det äldre aliaset `tesseract` avvisas före köläggning med `FEATURE_INCOMPATIBLE` och `fast-korean-unsupported`.
+Snabb OCR stöder `auto`, `en`, `de`, `es`, `fr`, `zh` och `ja`, men inte koreanska (`ko`) eller arabiska (`ar`). Koreanska och arabiska kräver det exakta OCR-paketet och `balanced` eller `best`. Paketet fungerar i officiella Linux amd64- och arm64-containrar, även på NVIDIA-värdar där OCR fortsätter köras på CPU. System som inte stöds får ett uttryckligt kompatibilitetsfel och faller aldrig tyst tillbaka till `fast`. Koreanska eller arabiska med `fast` eller det äldre aliaset `tesseract` avvisas före köläggning med `FEATURE_INCOMPATIBLE` och `fast-korean-unsupported`/`fast-arabic-unsupported`.
 :::
 <!-- korean-ocr-contract:end -->
 ## API-slutpunkt {#api-endpoint}
