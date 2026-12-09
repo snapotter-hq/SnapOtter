@@ -29368,6 +29368,24 @@ paths:
               example: example
         '429':
           $ref: '#/components/responses/RateLimited'
+  /api/v1/openapi.json:
+    get:
+      operationId: getOpenApiJson
+      tags:
+        - System
+      summary: OpenAPI-JSON
+      description: Machineleesbare OpenAPI 3.1-specificatie als JSON, voor OpenAPI-toolservers zoals OpenWebUI.
+      security: []
+      responses:
+        '200':
+          description: OpenAPI-JSON-document
+          content:
+            application/json:
+              schema:
+                type: object
+              example: {}
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/tools/popular:
     get:
       operationId: getPopularTools
@@ -33079,6 +33097,14 @@ x-i18n:
       sourceHash: 10ceb656a256
       provenance: machine
       outputHash: bd031f24e207
+    paths./api/v1/openapi.json.get.summary:
+      sourceHash: 507196495e0f
+      provenance: machine
+      outputHash: f53f7e634e1c
+    paths./api/v1/openapi.json.get.description:
+      sourceHash: 1dac4a65fc6c
+      provenance: machine
+      outputHash: e9c0161cd170
     paths./api/v1/tools/popular.get.summary:
       sourceHash: de2139ffd4c3
       provenance: machine
@@ -43563,6 +43589,10 @@ x-i18n:
       sourceHash: 69a60bb67d51
       provenance: machine
       outputHash: fe4078d51b8e
+    ptr:/paths/~1api~1v1~1openapi.json/get/responses/200/description:
+      sourceHash: e6979241a33d
+      provenance: machine
+      outputHash: 691c5a3340d7
     ptr:/paths/~1api~1v1~1tools~1popular/get/responses/200/description:
       sourceHash: 5d74aaea310d
       provenance: machine

@@ -327,6 +327,28 @@ export async function docsRoutes(app: FastifyInstance): Promise<void> {
     },
   );
 
+  // OpenWebUI and other OpenAPI tool servers expect a JSON spec URL rather than
+  // YAML. Serve the same document pre-serialized at boot; `?lang` follows the
+  // YAML sibling so a localized deployment gets its localized spec back.
+  const specJson = JSON.stringify(spec);
+  app.get<{ Querystring: { lang?: string } }>(
+    "/api/v1/openapi.json",
+    {
+      exposeHeadRoute: false,
+      config: { rateLimit: localizedDocsRateLimit() },
+    },
+    async (request, reply) => {
+      const file = resolveSpecFile(specDir, request.query.lang);
+      const body =
+        file === specPath
+          ? specJson
+          : JSON.stringify(
+              yaml.load(withBasePath(readFileSync(file, "utf-8"), file)) as OpenAPISpec,
+            );
+      return reply.type("application/json; charset=utf-8").send(body);
+    },
+  );
+
   // Localized llms.txt for every supported non-English locale. Tag/section prose
   // comes from the localized spec (English fallback when absent); tool name and
   // description reuse the app's translated `tools` namespace. English keeps the

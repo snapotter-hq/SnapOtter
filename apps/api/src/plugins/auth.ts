@@ -2135,6 +2135,7 @@ export const PUBLIC_PATHS = [
   "/api/v1/jobs/",
   "/api/docs",
   "/api/v1/openapi.yaml",
+  "/api/v1/openapi.json",
   "/api/v1/meme-templates/",
   "/api/v1/scim/",
 ];

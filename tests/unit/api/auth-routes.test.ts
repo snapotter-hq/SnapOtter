@@ -632,6 +632,7 @@ describe("isPublicRoute", () => {
   it("treats docs as public", () => {
     expect(isPublicRoute("/api/docs")).toBe(true);
     expect(isPublicRoute("/api/v1/openapi.yaml")).toBe(true);
+    expect(isPublicRoute("/api/v1/openapi.json")).toBe(true);
   });
 
   it("treats tool endpoints as private", () => {
@@ -662,6 +663,7 @@ describe("isPublicRoute", () => {
       "/api/v1/jobs/",
       "/api/docs",
       "/api/v1/openapi.yaml",
+      "/api/v1/openapi.json",
       "/api/v1/meme-templates/",
       "/api/v1/scim/",
     ]);

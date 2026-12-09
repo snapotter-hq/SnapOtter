@@ -51,6 +51,19 @@ describe("API docs", () => {
     }
   });
 
+  it("serves the OpenAPI spec as JSON", async () => {
+    const res = await testApp.app.inject({
+      method: "GET",
+      url: "/api/v1/openapi.json",
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.headers["content-type"]).toContain("application/json");
+    const body = res.json();
+    expect(body.openapi).toBe("3.1.0");
+    expect(body.info.title).toBe("SnapOtter API");
+    expect(Object.keys(body.paths)).toContain("/api/v1/tools/image/resize");
+  });
+
   it("serves an ASCII-only spec (strict YAML parsers reject high-byte chars)", async () => {
     // Schemathesis (and other strict YAML parsers) mis-decode multi-byte UTF-8
     // sequences as C1 control characters and refuse to load the schema. Keep the
@@ -103,6 +116,7 @@ describe("API docs", () => {
       "/llms.txt",
       "/llms-full.txt",
       "/api/v1/openapi.yaml",
+      "/api/v1/openapi.json",
       "/api/v1/tools/popular",
     ];
     const missing = expectedPaths.filter((path) => !paths.has(path));
