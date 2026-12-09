@@ -5764,6 +5764,7 @@ export const ja: TranslationKeys = {
     mfaThrottledPlural: "試行回数が多すぎます。{minutes}分後にもう一度お試しください。",
     mfaThrottledUnknownWait: "試行回数が多すぎます。しばらくしてからもう一度お試しください。",
     methodSaml: "SAML",
+    methodSamlLocal: "ローカル + SAML",
     passwordManagedByProvider: "パスワードはIDプロバイダーで管理されています。",
     enterUsername: "ユーザー名を入力",
     enterPassword: "パスワードを入力",

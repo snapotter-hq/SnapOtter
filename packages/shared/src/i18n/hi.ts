@@ -5540,6 +5540,7 @@ export const hi: TranslationKeys = {
     mfaThrottledPlural: "बहुत सारे प्रयास। {minutes} मिनट बाद फिर से प्रयास करें।",
     mfaThrottledUnknownWait: "बहुत सारे प्रयास। कृपया फिर से प्रयास करने से पहले प्रतीक्षा करें।",
     methodSaml: "SAML",
+    methodSamlLocal: "लोकल + SAML",
     passwordManagedByProvider: "पासवर्ड बदलाव आपके आइडेंटिटी प्रोवाइडर द्वारा प्रबंधित किए जाते हैं।",
     enterUsername: "यूज़रनेम दर्ज करें",
     enterPassword: "अपना पासवर्ड दर्ज करें",

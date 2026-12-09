@@ -5850,6 +5850,7 @@ export const fr: TranslationKeys = {
     mfaThrottledPlural: "Trop de tentatives. Réessayez dans {minutes} minutes.",
     mfaThrottledUnknownWait: "Trop de tentatives. Veuillez patienter avant de réessayer.",
     methodSaml: "SAML",
+    methodSamlLocal: "Local + SAML",
     passwordManagedByProvider:
       "Les modifications de mot de passe sont gérées par votre fournisseur d'identité.",
     enterUsername: "Saisissez votre nom d'utilisateur",

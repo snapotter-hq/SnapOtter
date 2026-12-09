@@ -5797,6 +5797,7 @@ export const vi: TranslationKeys = {
     mfaThrottledPlural: "Quá nhiều lần thử. Vui lòng thử lại sau {minutes} phút.",
     mfaThrottledUnknownWait: "Quá nhiều lần thử. Vui lòng đợi trước khi thử lại.",
     methodSaml: "SAML",
+    methodSamlLocal: "Nội bộ + SAML",
     passwordManagedByProvider: "Việc đổi mật khẩu được quản lý bởi nhà cung cấp danh tính của bạn.",
     enterUsername: "Nhập tên đăng nhập",
     enterPassword: "Nhập mật khẩu của bạn",

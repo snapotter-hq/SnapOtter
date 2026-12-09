@@ -5714,6 +5714,7 @@ export const th: TranslationKeys = {
     mfaThrottledPlural: "มีการพยายามมากเกินไป ลองอีกครั้งใน {minutes} นาที",
     mfaThrottledUnknownWait: "มีการพยายามมากเกินไป กรุณารอก่อนลองอีกครั้ง",
     methodSaml: "SAML",
+    methodSamlLocal: "ภายใน + SAML",
     passwordManagedByProvider: "การเปลี่ยนรหัสผ่านจัดการโดยผู้ให้บริการยืนยันตัวตนของคุณ",
     enterUsername: "กรอกชื่อผู้ใช้",
     enterPassword: "กรอกรหัสผ่านของคุณ",

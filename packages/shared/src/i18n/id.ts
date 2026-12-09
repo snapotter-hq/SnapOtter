@@ -5813,6 +5813,7 @@ export const id: TranslationKeys = {
     mfaThrottledPlural: "Terlalu banyak percobaan. Coba lagi dalam {minutes} menit.",
     mfaThrottledUnknownWait: "Terlalu banyak percobaan. Silakan tunggu sebelum mencoba lagi.",
     methodSaml: "SAML",
+    methodSamlLocal: "Lokal + SAML",
     passwordManagedByProvider: "Perubahan kata sandi dikelola oleh penyedia identitas Anda.",
     enterUsername: "Masukkan nama pengguna",
     enterPassword: "Masukkan kata sandi Anda",

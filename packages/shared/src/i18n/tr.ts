@@ -5819,6 +5819,7 @@ export const tr: TranslationKeys = {
     mfaThrottledPlural: "Çok fazla deneme. {minutes} dakika sonra tekrar deneyin.",
     mfaThrottledUnknownWait: "Çok fazla deneme. Lütfen tekrar denemeden önce bekleyin.",
     methodSaml: "SAML",
+    methodSamlLocal: "Yerel + SAML",
     passwordManagedByProvider:
       "Parola değişiklikleri kimlik sağlayıcınız tarafından yönetilmektedir.",
     enterUsername: "Kullanıcı adını girin",

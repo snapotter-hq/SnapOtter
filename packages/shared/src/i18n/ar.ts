@@ -5760,6 +5760,7 @@ export const ar: TranslationKeys = {
     mfaThrottledPlural: "عدد كبير جدًا من المحاولات. حاول مرة أخرى بعد {minutes} دقائق.",
     mfaThrottledUnknownWait: "عدد كبير جدًا من المحاولات. يرجى الانتظار قبل المحاولة مرة أخرى.",
     methodSaml: "SAML",
+    methodSamlLocal: "محلي + SAML",
     passwordManagedByProvider: "يتم إدارة تغيير كلمة المرور بواسطة مزود الهوية الخاص بك.",
     enterUsername: "أدخل اسم المستخدم",
     enterPassword: "أدخل كلمة المرور",

@@ -5810,6 +5810,7 @@ export const sv: TranslationKeys = {
     mfaThrottledPlural: "För många försök. Försök igen om {minutes} minuter.",
     mfaThrottledUnknownWait: "För många försök. Vänta en stund innan du försöker igen.",
     methodSaml: "SAML",
+    methodSamlLocal: "Lokal + SAML",
     passwordManagedByProvider: "Lösenordsändringar hanteras av din identitetsleverantör.",
     enterUsername: "Ange användarnamn",
     enterPassword: "Ange ditt lösenord",

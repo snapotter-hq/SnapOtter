@@ -5827,6 +5827,7 @@ export const ptBR: TranslationKeys = {
     mfaThrottledPlural: "Muitas tentativas. Tente novamente em {minutes} minutos.",
     mfaThrottledUnknownWait: "Muitas tentativas. Aguarde antes de tentar novamente.",
     methodSaml: "SAML",
+    methodSamlLocal: "Local + SAML",
     passwordManagedByProvider:
       "Alterações de senha são gerenciadas pelo seu provedor de identidade.",
     enterUsername: "Digite seu nome de usuário",
