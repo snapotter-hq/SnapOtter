@@ -299,6 +299,7 @@ export const IMAGE_TOOLS: Tool[] = [
     id: "ocr-pdf",
     name: "PDF OCR",
     description: "Extract text from PDF documents using AI-powered OCR",
+    keywords: ["searchable", "text layer", "selectable text"],
     category: "doc-convert",
     icon: "ScanText",
     route: "/ocr-pdf",

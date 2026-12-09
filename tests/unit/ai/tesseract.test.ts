@@ -589,6 +589,7 @@ describe("runAdaptiveTesseract", () => {
 
     await expect(resultPromise).resolves.toEqual({
       text: "complete\nreceipt text",
+      layout: { languages: "jpn", pageSegmentationMode: 11 },
       engine: "tesseract",
       provider: "native",
       device: "cpu",

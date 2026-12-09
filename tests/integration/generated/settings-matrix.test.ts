@@ -1195,6 +1195,7 @@ const SETTINGS_VARIATIONS: Record<string, Variation[]> = {
     { label: "language en", settings: { language: "en" } },
     { label: "language auto", settings: { language: "auto" } },
     { label: "pages first", settings: { pages: "1" } },
+    { label: "output pdf", settings: { quality: "fast", outputFormat: "pdf" } },
   ],
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

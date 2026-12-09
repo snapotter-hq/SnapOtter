@@ -2293,6 +2293,13 @@ export const nl: TranslationKeys = {
       pages: "Pagina's",
       pagesPlaceholder: "alles, 1-3, 5",
       pagesHint: "Voer paginanummers of bereiken in (bijv. 1-3, 5, 8-10). Max 50 pagina's.",
+      outputFormat: "Uitvoer",
+      outputText: "Platte tekst (.txt)",
+      outputPdf: "Doorzoekbare pdf",
+      outputPdfHint:
+        "Een doorzoekbare pdf vereist de kwaliteit Snel. Schakel over naar Snel of kies platte tekst.",
+      submitPdf: "Doorzoekbare pdf maken",
+      submitBatchPdf: "Doorzoekbare pdf's maken ({count} bestanden)",
       submit: "Tekst extraheren",
       submitBatch: "Tekst extraheren ({count} bestanden)",
       progressLabel: "Tekst uit PDF extraheren",

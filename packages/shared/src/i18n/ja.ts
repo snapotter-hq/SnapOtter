@@ -2242,6 +2242,13 @@ export const ja: TranslationKeys = {
       pages: "ページ",
       pagesPlaceholder: "すべて, 1-3, 5",
       pagesHint: "ページ番号または範囲を入力（例: 1-3, 5, 8-10）。最大50ページ。",
+      outputFormat: "出力形式",
+      outputText: "プレーンテキスト（.txt）",
+      outputPdf: "検索可能なPDF",
+      outputPdfHint:
+        "検索可能なPDFには「高速」品質が必要です。「高速」に切り替えるか、プレーンテキストを選んでください。",
+      submitPdf: "検索可能なPDFを作成",
+      submitBatchPdf: "検索可能なPDFを作成（{count}ファイル）",
       submit: "テキスト抽出",
       submitBatch: "テキスト抽出（{count}ファイル）",
       progressLabel: "PDFからテキストを抽出中",

@@ -185,6 +185,77 @@ describe("ocr-pdf", () => {
     });
   });
 
+  // -- Searchable PDF output (#1044) --
+
+  it("enqueues the searchable-PDF format for built-in Fast OCR", async () => {
+    const { body, contentType } = createMultipartPayload([
+      {
+        name: "file",
+        filename: "test.pdf",
+        contentType: "application/pdf",
+        content: PDF,
+      },
+      {
+        name: "settings",
+        content: JSON.stringify({ quality: "fast", pages: "1", outputFormat: "pdf" }),
+      },
+    ]);
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/v1/tools/pdf/ocr-pdf",
+      headers: {
+        authorization: `Bearer ${adminToken}`,
+        "content-type": contentType,
+      },
+      body,
+    });
+
+    expect(res.statusCode).toBe(202);
+    expect(mocks.enqueueToolJob).toHaveBeenCalledWith(
+      expect.objectContaining({
+        settings: expect.objectContaining({ quality: "fast", outputFormat: "pdf" }),
+      }),
+    );
+  });
+
+  it("rejects searchable-PDF output on an accurate tier before queueing", async () => {
+    mocks.getOcrRuntimeCapability.mockReturnValue({
+      available: true,
+      qualities: ["balanced", "best"],
+      providers: ["CPUExecutionProvider"],
+    });
+    const { body, contentType } = createMultipartPayload([
+      {
+        name: "file",
+        filename: "test.pdf",
+        contentType: "application/pdf",
+        content: PDF,
+      },
+      {
+        name: "settings",
+        content: JSON.stringify({ quality: "best", pages: "1", outputFormat: "pdf" }),
+      },
+    ]);
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/v1/tools/pdf/ocr-pdf",
+      headers: {
+        authorization: `Bearer ${adminToken}`,
+        "content-type": contentType,
+      },
+      body,
+    });
+
+    expect(res.statusCode).toBe(400);
+    expect(JSON.parse(res.body)).toMatchObject({
+      code: "FEATURE_INCOMPATIBLE",
+      error: expect.stringContaining("Fast OCR"),
+    });
+    expect(mocks.enqueueToolJob).not.toHaveBeenCalled();
+  });
+
   // -- Auth gate --
 
   it("rejects unauthenticated requests (401)", async () => {

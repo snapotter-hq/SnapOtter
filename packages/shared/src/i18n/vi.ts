@@ -2280,6 +2280,13 @@ export const vi: TranslationKeys = {
       pages: "Trang",
       pagesPlaceholder: "tất cả, 1-3, 5",
       pagesHint: "Nhập số trang hoặc phạm vi (vd. 1-3, 5, 8-10). Tối đa 50 trang.",
+      outputFormat: "Đầu ra",
+      outputText: "Văn bản thuần (.txt)",
+      outputPdf: "PDF có thể tìm kiếm",
+      outputPdfHint:
+        "PDF có thể tìm kiếm cần chất lượng Nhanh. Chuyển sang Nhanh hoặc chọn văn bản thuần.",
+      submitPdf: "Tạo PDF có thể tìm kiếm",
+      submitBatchPdf: "Tạo PDF có thể tìm kiếm ({count} tệp)",
       submit: "Trích xuất văn bản",
       submitBatch: "Trích xuất văn bản ({count} tệp)",
       progressLabel: "Đang trích xuất văn bản từ PDF",

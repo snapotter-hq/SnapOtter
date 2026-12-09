@@ -2290,6 +2290,13 @@ export const tr: TranslationKeys = {
       pages: "Sayfalar",
       pagesPlaceholder: "tümü, 1-3, 5",
       pagesHint: "Sayfa numaraları veya aralıklar girin (örn. 1-3, 5, 8-10). Maks. 50 sayfa.",
+      outputFormat: "Çıktı",
+      outputText: "Düz metin (.txt)",
+      outputPdf: "Aranabilir PDF",
+      outputPdfHint:
+        "Aranabilir PDF, Hızlı kalitesini gerektirir. Hızlı'ya geçin veya düz metni seçin.",
+      submitPdf: "Aranabilir PDF oluştur",
+      submitBatchPdf: "Aranabilir PDF'ler oluştur ({count} dosya)",
       submit: "Metni çıkar",
       submitBatch: "Metni çıkar ({count} dosya)",
       progressLabel: "PDF'den metin çıkarılıyor",

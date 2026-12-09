@@ -2286,6 +2286,13 @@ export const ptBR: TranslationKeys = {
       pages: "Páginas",
       pagesPlaceholder: "todas, 1-3, 5",
       pagesHint: "Insira números de página ou intervalos (ex. 1-3, 5, 8-10). Max 50 páginas.",
+      outputFormat: "Saída",
+      outputText: "Texto simples (.txt)",
+      outputPdf: "PDF pesquisável",
+      outputPdfHint:
+        "O PDF pesquisável exige a qualidade Rápido. Mude para Rápido ou escolha texto simples.",
+      submitPdf: "Criar PDF pesquisável",
+      submitBatchPdf: "Criar PDFs pesquisáveis ({count} arquivos)",
       submit: "Extrair texto",
       submitBatch: "Extrair texto ({count} arquivos)",
       progressLabel: "Extraindo texto do PDF",

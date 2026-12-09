@@ -1,9 +1,11 @@
-import { statSync } from "node:fs";
+import { mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { FastifyBaseLogger } from "fastify";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
+  assembleSearchablePdf: vi.fn(),
   cancelSingleJobGuarded: vi.fn(),
   deleteObject: vi.fn(),
   enqueueToolJob: vi.fn(),
@@ -56,6 +58,10 @@ vi.mock("../../../apps/api/src/lib/ocr-ingress-validation.js", () => ({
   validateStagedOcrImage: mocks.validateStagedOcrImage,
 }));
 
+vi.mock("../../../apps/api/src/lib/ocr-searchable-pdf.js", () => ({
+  assembleSearchablePdf: mocks.assembleSearchablePdf,
+}));
+
 vi.mock("../../../apps/api/src/lib/upload-cleanup.js", async (importOriginal) => {
   const actual =
     await importOriginal<typeof import("../../../apps/api/src/lib/upload-cleanup.js")>();
@@ -91,6 +97,18 @@ import "../../../apps/api/src/routes/tools/ocr-pdf.js";
 
 const INPUT = Buffer.from("uploaded");
 const NORMALIZED = Buffer.from("normalized");
+
+const scratchDirs: string[] = [];
+
+function scratch(): string {
+  const dir = mkdtempSync(join(tmpdir(), "ocr-pdf-worker-"));
+  scratchDirs.push(dir);
+  return dir;
+}
+
+afterEach(() => {
+  for (const dir of scratchDirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
 
 function job(): ToolJobData {
   return {
@@ -1494,7 +1512,12 @@ describe("OCR PDF worker: the job deadline follows the runtime budget", () => {
     const originalCap = env.MAX_OCR_PDF_PAGES;
     env.MAX_OCR_PDF_PAGES = 7;
     try {
-      const data = { ...job(), toolId: "ocr-pdf", settings: { quality: "fast", language: "en" } };
+      const data = {
+        ...job(),
+        toolId: "ocr-pdf",
+        filename: "test-3page.pdf",
+        settings: { quality: "fast", language: "en" },
+      };
       const pdf = join(__dirname, "../../fixtures/document/valid/test-3page.pdf");
 
       await runAiPathToolJob(
@@ -1516,6 +1539,123 @@ describe("OCR PDF worker: the job deadline follows the runtime budget", () => {
     } finally {
       env.MAX_OCR_PDF_PAGES = originalCap;
     }
+  });
+});
+
+// The searchable-PDF mode reuses Fast OCR's per-page rasters and adds an
+// invisible text layer; the worker stitches those page PDFs into one artifact.
+describe("OCR PDF worker: searchable PDF output", () => {
+  const capCtx = (scratchDir: string) => ({
+    scratchDir,
+    signal: new AbortController().signal,
+    report: vi.fn(),
+    extendDeadline: vi.fn(),
+  });
+
+  it("stitches the per-page PDFs into one searchable artifact", async () => {
+    const scratchDir = scratch();
+    const pages = [
+      { page: 1, path: join(scratchDir, "ocr-page-1.pdf") },
+      { page: 2, path: join(scratchDir, "ocr-page-2.pdf") },
+    ];
+    mocks.extractPdfText.mockResolvedValueOnce({
+      text: "--- Page 1 ---\n\nok",
+      pages: 2,
+      pdfPages: pages,
+      engine: "tesseract",
+      requestedQuality: "fast",
+      actualQuality: "fast",
+      device: "cpu",
+      degraded: false,
+      warnings: [],
+    });
+    mocks.assembleSearchablePdf.mockImplementationOnce(async (_pages, outPath) => {
+      writeFileSync(outPath, "%PDF-1.4 searchable");
+    });
+    const data = {
+      ...job(),
+      toolId: "ocr-pdf",
+      filename: "test-3page.pdf",
+      settings: { quality: "fast", language: "en", outputFormat: "pdf" },
+    };
+    const pdf = join(__dirname, "../../fixtures/document/valid/test-3page.pdf");
+
+    const result = await runAiPathToolJob(
+      data,
+      { path: pdf, size: statSync(pdf).size },
+      capCtx(scratchDir),
+    );
+
+    expect(result).toMatchObject({
+      filename: "test-3page_ocr.pdf",
+      contentType: "application/pdf",
+      resultPayload: { outputFormat: "pdf", pages: 2 },
+    });
+    expect(result.buffer.toString()).toBe("%PDF-1.4 searchable");
+    expect(mocks.extractPdfText).toHaveBeenCalledWith(
+      pdf,
+      expect.objectContaining({ outputFormat: "pdf", pdfOutputDir: scratchDir, quality: "fast" }),
+      expect.any(Function),
+    );
+    expect(mocks.assembleSearchablePdf).toHaveBeenCalledWith(
+      pages,
+      join(scratchDir, "ocr-searchable.pdf"),
+      { signal: expect.anything() },
+    );
+  });
+
+  it("keeps the plain-text default and never assembles a PDF", async () => {
+    const scratchDir = scratch();
+    mocks.extractPdfText.mockResolvedValueOnce({
+      text: "--- Page 1 ---\n\nok",
+      pages: 1,
+      engine: "tesseract",
+      requestedQuality: "fast",
+      actualQuality: "fast",
+      device: "cpu",
+      degraded: false,
+      warnings: [],
+    });
+    const data = {
+      ...job(),
+      toolId: "ocr-pdf",
+      filename: "test-3page.pdf",
+      settings: { quality: "fast", language: "en" },
+    };
+    const pdf = join(__dirname, "../../fixtures/document/valid/test-3page.pdf");
+
+    const result = await runAiPathToolJob(
+      data,
+      { path: pdf, size: statSync(pdf).size },
+      capCtx(scratchDir),
+    );
+
+    expect(result).toMatchObject({
+      filename: "test-3page_ocr.txt",
+      contentType: "text/plain",
+      resultPayload: { outputFormat: "text" },
+    });
+    expect(mocks.extractPdfText).toHaveBeenCalledWith(
+      pdf,
+      expect.objectContaining({ outputFormat: "text", pdfOutputDir: undefined }),
+      expect.any(Function),
+    );
+    expect(mocks.assembleSearchablePdf).not.toHaveBeenCalled();
+  });
+
+  it("refuses searchable PDF output on an accurate tier before OCR starts", async () => {
+    const data = {
+      ...job(),
+      toolId: "ocr-pdf",
+      filename: "test-3page.pdf",
+      settings: { quality: "balanced", language: "en", outputFormat: "pdf" },
+    };
+    const pdf = join(__dirname, "../../fixtures/document/valid/test-3page.pdf");
+
+    await expect(
+      runAiPathToolJob(data, { path: pdf, size: statSync(pdf).size }, capCtx(scratch())),
+    ).rejects.toMatchObject({ statusCode: 400, code: "FEATURE_INCOMPATIBLE" });
+    expect(mocks.extractPdfText).not.toHaveBeenCalled();
   });
 });
 
