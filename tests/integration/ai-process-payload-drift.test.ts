@@ -166,7 +166,7 @@ describe("AI tools process fn and handler payload parity", () => {
       if (!hasAiJobHandler(toolId)) continue; // just in case
 
       const config = getToolConfig(toolId);
-      if (!config || !config.process) throw new Error(`Missing config for ${toolId}`);
+      if (!config?.process) throw new Error(`Missing config for ${toolId}`);
 
       data.toolId = toolId;
       if (toolId === "remove-gif-background") {

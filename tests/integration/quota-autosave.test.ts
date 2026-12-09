@@ -1,7 +1,6 @@
 import crypto from "node:crypto";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { env } from "../../apps/api/src/config.js";
 import { db } from "../../apps/api/src/db/index.js";
 import { userFiles, users } from "../../apps/api/src/db/schema.js";
 import { autoSaveToLibrary } from "../../apps/api/src/jobs/postprocess.js";

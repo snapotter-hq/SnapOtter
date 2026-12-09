@@ -197,7 +197,7 @@ export function markToolRequestEnqueued(request: FastifyRequest): void {
  */
 export function bindJobAuditMetadata(data: ToolJobData | undefined): void {
   const ctx = toolRequestStorage.getStore();
-  if (!ctx || !ctx.authorized) return;
+  if (!ctx?.authorized) return;
   ctx.enqueued = true;
   if (!data) return;
   data.username ??= ctx.username;
@@ -447,7 +447,7 @@ export async function emitInlineBatchAudit(
   stats: { totalFiles: number; completedFiles: number; failedFiles: number },
 ): Promise<void> {
   const ctx = requestContextMap.get(request) ?? toolRequestStorage.getStore();
-  if (!ctx || !ctx.authorized || ctx.audited) return;
+  if (!ctx?.authorized || ctx.audited) return;
 
   ctx.audited = true;
   try {

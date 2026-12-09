@@ -1687,7 +1687,8 @@ describe("invertSelection for bounds-based selections", () => {
     };
     act((s) => s.setSelection(sel));
     act((s) => s.invertSelection());
-    const mask = state().selection?.mask!;
+    const mask = state().selection?.mask;
+    if (!mask) throw new Error("invertSelection should leave a mask on the selection");
     expect(mask[2 * 10 + 2]).toBe(0);
     expect(mask[5 * 10 + 5]).toBe(0);
     expect(mask[0 * 10 + 0]).toBe(1);

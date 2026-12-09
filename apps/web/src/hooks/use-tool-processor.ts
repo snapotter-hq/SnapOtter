@@ -2107,11 +2107,11 @@ export function useToolProcessor(toolId: string) {
             }
             const entryId = captured.id;
             const processedName = fileResults[String(i)];
-            if (processedName && (skipExtraction || (extracted && extracted[processedName]))) {
+            if (processedName && (skipExtraction || extracted?.[processedName])) {
               let processedUrl = null;
               let processedSize = null;
 
-              if (extracted && extracted[processedName]) {
+              if (extracted?.[processedName]) {
                 const ext = processedName.split(".").pop()?.toLowerCase() ?? "";
                 const blobType = MIME_BY_EXT[ext];
                 const blob = new Blob(

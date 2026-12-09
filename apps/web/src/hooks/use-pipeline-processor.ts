@@ -1345,11 +1345,11 @@ export function usePipelineProcessor() {
             const entryId = capturedEntryIds[i];
             if (!useFileStore.getState().entries.some((entry) => entry.id === entryId)) continue;
             const processedName = fileResults[String(i)];
-            if (processedName && (skipExtraction || (extracted && extracted[processedName]))) {
+            if (processedName && (skipExtraction || extracted?.[processedName])) {
               let processedUrl = null;
               let processedSize = null;
 
-              if (extracted && extracted[processedName]) {
+              if (extracted?.[processedName]) {
                 const blob = new Blob([extracted[processedName] as BlobPart]);
                 processedUrl = URL.createObjectURL(blob);
                 processedSize = blob.size;

@@ -23,11 +23,8 @@ import {
   isClean,
   issuesSummary,
   magicMatches,
-  probeMedia,
   processTool,
-  runTool,
   uploadFiles,
-  waitForResult,
 } from "./qa-helpers";
 
 // ---------------------------------------------------------------------------
@@ -91,7 +88,7 @@ async function assertResultImageByAlt(page: Page, alt: string): Promise<void> {
 async function assertOutputPreviewForFormat(
   page: Page,
   format: string,
-  toolId: string,
+  _toolId: string,
 ): Promise<{ rendered: boolean; broken: boolean }> {
   // Give the UI time to settle after processing
   await page.waitForTimeout(2_000);

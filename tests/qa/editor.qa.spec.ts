@@ -5,7 +5,6 @@
 // crop, menu bar, rulers/guides, options bar.
 // Console-error instrumented via qa-helpers.ts.
 
-import path from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { instrument, isClean, issuesSummary, type PageIssues } from "./qa-helpers";
 
@@ -19,7 +18,7 @@ async function gotoEditor(page: Page): Promise<PageIssues> {
   return issues;
 }
 
-async function createNewDocument(page: Page, width = 1920, height = 1080): Promise<void> {
+async function createNewDocument(page: Page, _width = 1920, _height = 1080): Promise<void> {
   const newDocBtn = page.getByText("New Document");
   if (await newDocBtn.isVisible().catch(() => false)) {
     await newDocBtn.click();

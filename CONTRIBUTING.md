@@ -91,6 +91,32 @@ pnpm vitest run tests/integration/my-test.test.ts
 - ES modules everywhere (`import`/`export`, `.js` extensions on relative imports)
 - Conventional commits: `feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`
 
+### Lint Warnings
+
+`pnpm lint` reports warnings without failing, so a new one hides in the noise.
+`tests/unit/infra/lint-warning-ratchet.test.ts` pins the count per Biome rule
+over the exact file set the gate checks. A rule above its recorded count fails,
+and so does a stale count, so the list only shrinks.
+
+- See the live numbers with `pnpm lint:warnings`.
+- Fix the warning instead of editing `biome.json`.
+- When a PR fixes some of a rule's warnings, lower that rule in
+  `tests/unit/infra/lint-warning-baseline.json` in the same PR.
+
+Some counts are accepted and stay in the baseline:
+
+- `.vue` files in `apps/docs` report unused variables and imports that their
+  templates do use, because Biome does not read `<template>`.
+- `tests/baseline/*.json` exceeds Biome's 1 MiB limit, so the `lint` entry is a
+  file-size notice, not a rule finding.
+- The review panel builds its `noArrayIndexKey` key from index plus text because
+  the same warning text can repeat.
+
+The large remaining groups (`noNonNullAssertion`, `noUnusedVariables`,
+`noExplicitAny`, `noUndeclaredEnvVars`) live almost entirely in `tests/`. Each
+is tracked separately so they can land as bounded PRs rather than a bulk sweep.
+
+
 ### Architecture Quick Reference
 
 A tool lives in three places sharing a `toolId` string:

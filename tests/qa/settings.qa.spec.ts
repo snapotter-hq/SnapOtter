@@ -11,7 +11,6 @@
  */
 
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import {
@@ -22,11 +21,8 @@ import {
   imageLuma,
   imageSaturation,
   instrument,
-  isClean,
-  issuesSummary,
   magicMatches,
   mediaDuration,
-  type PageIssues,
   probeMedia,
   processTool,
   signalStats,
