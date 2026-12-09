@@ -1494,6 +1494,11 @@ export const vi: TranslationKeys = {
       cancelNotAllowed:
         "Không thể hủy: bạn đã đăng xuất hoặc không có quyền dừng quá trình này. Quá trình vẫn đang chạy.",
       cancelFailed: "Không thể hủy quá trình xử lý. Quá trình vẫn đang chạy, hãy thử lại.",
+      queuedWaiting: "Đang xếp hàng, chờ một chỗ trống",
+      queuedPosition: {
+        one: "Đang xếp hàng, vị trí 1",
+        other: "Đang xếp hàng, vị trí {count}",
+      },
     },
     mediaPlayer: {
       unsupported: "Trình duyệt của bạn không hỗ trợ định dạng media này.",

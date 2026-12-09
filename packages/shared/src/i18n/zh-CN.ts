@@ -1209,6 +1209,11 @@ export const zhCN: TranslationKeys = {
       cancelUnavailable: "此处理现在无法取消，仍在进行。",
       cancelNotAllowed: "无法取消：您已退出登录，或无权停止此处理。处理仍在进行。",
       cancelFailed: "无法取消处理。处理仍在进行，请重试。",
+      queuedWaiting: "排队中，等待空闲名额",
+      queuedPosition: {
+        one: "排队中，第 1 位",
+        other: "排队中，第 {count} 位",
+      },
     },
     mediaPlayer: {
       unsupported: "您的浏览器不支持此媒体格式。",

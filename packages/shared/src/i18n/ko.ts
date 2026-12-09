@@ -1439,6 +1439,11 @@ export const ko: TranslationKeys = {
       cancelNotAllowed:
         "취소할 수 없습니다. 로그아웃되었거나 이 처리를 중지할 권한이 없습니다. 처리는 계속 진행 중입니다.",
       cancelFailed: "처리를 취소하지 못했습니다. 처리는 계속 진행 중이니 다시 시도하세요.",
+      queuedWaiting: "대기열에서 빈 슬롯을 기다리는 중",
+      queuedPosition: {
+        one: "대기열에서 1번째입니다",
+        other: "대기열에서 {count}번째입니다",
+      },
     },
     mediaPlayer: {
       unsupported: "브라우저가 이 미디어 형식을 지원하지 않습니다.",

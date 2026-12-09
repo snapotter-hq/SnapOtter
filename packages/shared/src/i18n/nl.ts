@@ -1499,6 +1499,11 @@ export const nl: TranslationKeys = {
       cancelNotAllowed:
         "Annuleren lukt niet: je bent afgemeld of mag deze verwerking niet stoppen. Hij loopt nog.",
       cancelFailed: "Annuleren is mislukt. De verwerking loopt nog, probeer het opnieuw.",
+      queuedWaiting: "In de wachtrij, wacht op een vrije plek",
+      queuedPosition: {
+        one: "In de wachtrij, positie 1",
+        other: "In de wachtrij, positie {count}",
+      },
     },
     mediaPlayer: {
       unsupported: "Je browser ondersteunt dit mediaformaat niet.",

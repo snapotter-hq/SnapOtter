@@ -1210,6 +1210,11 @@ export const zhTW: TranslationKeys = {
       cancelUnavailable: "此處理現在無法取消，仍在進行。",
       cancelNotAllowed: "無法取消：您已登出，或無權停止此處理。處理仍在進行。",
       cancelFailed: "無法取消處理。處理仍在進行，請重試。",
+      queuedWaiting: "排隊中，等待空閒名額",
+      queuedPosition: {
+        one: "排隊中，第 1 位",
+        other: "排隊中，第 {count} 位",
+      },
     },
     mediaPlayer: {
       unsupported: "您的瀏覽器不支援此媒體格式。",

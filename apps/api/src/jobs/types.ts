@@ -10,6 +10,11 @@ import { LIBRARY_SAVE_MODES, type LibrarySaveMode } from "@snapotter/shared";
 export const POOLS = ["image", "media", "ai", "docs", "system"] as const;
 export type Pool = (typeof POOLS)[number];
 
+/** Whether a value names one of the processing pools. */
+export function isPool(value: unknown): value is Pool {
+  return typeof value === "string" && (POOLS as readonly string[]).includes(value);
+}
+
 /** Redis key prefix for all BullMQ data. */
 export function bullPrefix(): string {
   return process.env.BULLMQ_PREFIX ?? "snapotter";

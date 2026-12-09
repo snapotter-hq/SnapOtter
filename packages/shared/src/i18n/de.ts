@@ -1502,6 +1502,11 @@ export const de: TranslationKeys = {
         "Abbrechen nicht möglich: Sie sind abgemeldet oder dürfen diesen Vorgang nicht stoppen. Er läuft weiter.",
       cancelFailed:
         "Der Vorgang konnte nicht abgebrochen werden. Er läuft weiter, versuchen Sie es erneut.",
+      queuedWaiting: "In der Warteschlange, wartet auf einen freien Platz",
+      queuedPosition: {
+        one: "In der Warteschlange, Position 1",
+        other: "In der Warteschlange, Position {count}",
+      },
     },
     mediaPlayer: {
       unsupported: "Ihr Browser unterstützt dieses Medienformat nicht.",

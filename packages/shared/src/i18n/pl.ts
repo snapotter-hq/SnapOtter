@@ -1491,6 +1491,13 @@ export const pl: TranslationKeys = {
       cancelNotAllowed:
         "Nie można anulować: wylogowano cię lub nie masz uprawnień, by zatrzymać to przetwarzanie. Nadal trwa.",
       cancelFailed: "Nie udało się anulować przetwarzania. Nadal trwa, spróbuj ponownie.",
+      queuedWaiting: "W kolejce, czekam na wolne miejsce",
+      queuedPosition: {
+        one: "W kolejce, pozycja {count}",
+        few: "W kolejce, pozycja {count}",
+        many: "W kolejce, pozycja {count}",
+        other: "W kolejce, pozycja {count}",
+      },
     },
     mediaPlayer: {
       unsupported: "Twoja przeglądarka nie obsługuje tego formatu multimediów.",

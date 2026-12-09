@@ -1493,6 +1493,11 @@ export const sv: TranslationKeys = {
       cancelNotAllowed:
         "Det gick inte att avbryta: du är utloggad eller får inte stoppa den här bearbetningen. Den fortsätter.",
       cancelFailed: "Det gick inte att avbryta bearbetningen. Den fortsätter, försök igen.",
+      queuedWaiting: "I kön, väntar på en ledig plats",
+      queuedPosition: {
+        one: "I kön, plats 1",
+        other: "I kön, plats {count}",
+      },
     },
     mediaPlayer: {
       unsupported: "Din webbläsare stöder inte detta medieformat.",

@@ -1446,6 +1446,11 @@ export const en = {
       cancelNotAllowed:
         "Couldn't cancel: you're signed out or not allowed to stop this run. It's still going.",
       cancelFailed: "Couldn't cancel the run. It's still going, so try again.",
+      queuedWaiting: "Queued, waiting for a free slot",
+      queuedPosition: {
+        one: "Queued, position 1",
+        other: "Queued, position {count}",
+      },
     },
     mediaPlayer: {
       unsupported: "Your browser does not support this media format.",

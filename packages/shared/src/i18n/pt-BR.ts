@@ -1495,6 +1495,11 @@ export const ptBR: TranslationKeys = {
       cancelNotAllowed:
         "Não foi possível cancelar: você saiu da conta ou não tem permissão para parar este processamento. Ele continua.",
       cancelFailed: "Não foi possível cancelar o processamento. Ele continua, tente novamente.",
+      queuedWaiting: "Na fila, aguardando uma vaga livre",
+      queuedPosition: {
+        one: "Na fila, posição 1",
+        other: "Na fila, posição {count}",
+      },
     },
     mediaPlayer: {
       unsupported: "Seu navegador não suporta este formato de mídia.",

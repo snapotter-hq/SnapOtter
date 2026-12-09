@@ -1494,6 +1494,11 @@ export const id: TranslationKeys = {
       cancelNotAllowed:
         "Tidak bisa membatalkan: Anda sudah keluar atau tidak diizinkan menghentikan pemrosesan ini. Pemrosesan masih berjalan.",
       cancelFailed: "Gagal membatalkan pemrosesan. Pemrosesan masih berjalan, coba lagi.",
+      queuedWaiting: "Dalam antrean, menunggu slot kosong",
+      queuedPosition: {
+        one: "Dalam antrean, posisi 1",
+        other: "Dalam antrean, posisi {count}",
+      },
     },
     mediaPlayer: {
       unsupported: "Browser Anda tidak mendukung format media ini.",
