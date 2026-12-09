@@ -1016,8 +1016,7 @@ export const es: TranslationKeys = {
     },
     "chart-maker": {
       name: "Creador de gráficos",
-      description:
-        "Crea gráficos de barras, líneas o circulares a partir de datos CSV o JSON, hasta 100 filas",
+      description: "Crea gráficos de barras, líneas o circulares a partir de datos CSV o JSON",
     },
     "convert-video": {
       name: "Convertir vídeo",

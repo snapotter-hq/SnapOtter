@@ -7,7 +7,7 @@ export const FILE_TOOLS: Tool[] = [
   {
     id: "chart-maker",
     name: "Chart Maker",
-    description: "Create bar, line, or pie charts from CSV or JSON data, up to 100 rows",
+    description: "Create bar, line, or pie charts from CSV or JSON data",
     category: "data",
     icon: "BarChart3",
     route: "/chart-maker",

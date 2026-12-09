@@ -1032,8 +1032,7 @@ export const tr: TranslationKeys = {
     },
     "chart-maker": {
       name: "Grafik Oluşturucu",
-      description:
-        "CSV veya JSON verilerinden çubuk, çizgi veya pasta grafik oluştur, en fazla 100 satır",
+      description: "CSV veya JSON verilerinden çubuk, çizgi veya pasta grafik oluştur",
     },
     "convert-video": {
       name: "Video Dönüştür",

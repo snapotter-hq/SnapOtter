@@ -1024,7 +1024,7 @@ export const ar: TranslationKeys = {
     },
     "chart-maker": {
       name: "صانع المخططات",
-      description: "إنشاء مخططات أعمدة أو خطية أو دائرية من بيانات CSV أو JSON، حتى 100 صف",
+      description: "إنشاء مخططات أعمدة أو خطية أو دائرية من بيانات CSV أو JSON",
     },
     "convert-video": {
       name: "تحويل الفيديو",
