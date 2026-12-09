@@ -1,8 +1,8 @@
 ---
 description: "استخراج النص من الصور محليا مع المدمج في Tesseract أو الدقة العالية الاختيارية RapidOCR وقت التشغيل."
-i18n_source_hash: 35634bba1ddf
+i18n_source_hash: 9a7175028ea2
 i18n_provenance: human
-i18n_output_hash: b718ff09cf63
+i18n_output_hash: 9f562b3eece3
 i18n_hash_version: 2
 ---
 
@@ -13,7 +13,7 @@ i18n_hash_version: 2
 
 <!-- korean-ocr-contract:start -->
 ::: info توافق OCR الكوري
-يدعم Fast OCR اللغات `auto` و`en` و`de` و`es` و`fr` و`zh` و`ja`، لكنه لا يدعم الكورية (`ko`) ولا العربية (`ar`). تتطلب كلتاهما حزمة OCR الدقيقة ومستوى `balanced` أو `best`. تعمل الحزمة على حاويات Linux amd64 وarm64 الرسمية، بما في ذلك مضيفات NVIDIA حيث يبقى OCR على CPU. تُرجع الأنظمة غير المدعومة خطأ توافق صريحاً ولا تعود بصمت إلى `fast`. كما يُرفض طلب الكورية أو العربية مع `fast` أو الاسم القديم `tesseract` قبل وضعه في قائمة الانتظار، مع `FEATURE_INCOMPATIBLE` والسبب `fast-korean-unsupported`.
+يدعم Fast OCR اللغات `auto` و`en` و`de` و`es` و`fr` و`zh` و`ja`، لكنه لا يدعم الكورية (`ko`) ولا العربية (`ar`). تتطلب كلتاهما حزمة OCR الدقيقة ومستوى `balanced` أو `best`. تعمل الحزمة على حاويات Linux amd64 وarm64 الرسمية، بما في ذلك مضيفات NVIDIA حيث يبقى OCR على CPU. تُرجع الأنظمة غير المدعومة خطأ توافق صريحاً ولا تعود بصمت إلى `fast`. كما يُرفض طلب الكورية أو العربية مع `fast` أو الاسم القديم `tesseract` قبل وضعه في قائمة الانتظار، مع `FEATURE_INCOMPATIBLE` والسبب `fast-korean-unsupported`/`fast-arabic-unsupported`.
 :::
 <!-- korean-ocr-contract:end -->
 ## نقطة نهاية الـ API {#api-endpoint}
