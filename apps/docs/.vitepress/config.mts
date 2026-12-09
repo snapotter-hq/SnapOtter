@@ -91,6 +91,7 @@ const SIDEBAR_KEY: Record<string, string> = {
   "REST API": "home.card.restApi",
   "Image engine": "sidebar.page.imageEngine",
   "AI engine": "sidebar.page.aiEngine",
+  "OpenWebUI & OpenAPI": "sidebar.page.openwebui",
   Changelog: "nav.changelog",
   "Getting started": "sidebar.guide.gettingStarted",
   Architecture: "sidebar.guide.architecture",
@@ -666,6 +667,7 @@ function buildBaseTheme() {
         text: "API reference",
         items: [
           { text: "REST API", link: "/api/rest" },
+          { text: "OpenWebUI & OpenAPI", link: "/api/openwebui" },
           { text: "Error codes", link: "/api/errors" },
           { text: "Image engine", link: "/api/image-engine" },
           { text: "AI engine", link: "/api/ai" },

@@ -28968,6 +28968,23 @@ paths:
               example: example
         "429":
           $ref: "#/components/responses/RateLimited"
+  /api/v1/openapi.json:
+    get:
+      operationId: getOpenApiJson
+      tags: [System]
+      summary: OpenAPI JSON
+      description: Machine-readable OpenAPI 3.1 specification as JSON, for OpenAPI tool servers such as OpenWebUI.
+      security: []
+      responses:
+        "200":
+          description: OpenAPI JSON document
+          content:
+            application/json:
+              schema:
+                type: object
+              example: {}
+        "429":
+          $ref: "#/components/responses/RateLimited"
   /api/v1/tools/popular:
     get:
       operationId: getPopularTools
