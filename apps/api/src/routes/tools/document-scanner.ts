@@ -1,6 +1,7 @@
 import { type Point, scanDocument } from "@snapotter/image-engine";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { env } from "../../config.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
 import { inputOutputFormat, resolveOutputFormat } from "../../lib/output-format.js";
 import { createToolRoute } from "../tool-factory.js";
@@ -32,6 +33,7 @@ export function registerDocumentScanner(app: FastifyInstance) {
           scan = await scanDocument(inputBuffer, {
             mode: settings.mode,
             maxDimension: settings.maxDimension,
+            maxPixels: env.MAX_RESIZE_OUTPUT_PIXELS,
             corners: settings.corners
               ? (settings.corners.map((point) => ({
                   x: point.x / 100,

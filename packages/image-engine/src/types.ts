@@ -233,6 +233,11 @@ export interface DocumentScanOptions {
   mode?: DocumentScanMode;
   /** Longest side of the corrected scan, in pixels. */
   maxDimension?: number;
+  /**
+   * Ceiling on the output pixel count, mirroring the API's
+   * MAX_RESIZE_OUTPUT_PIXELS. 0 or omitted means unlimited.
+   */
+  maxPixels?: number;
   /** Fixed black-and-white cut (0..255). Otsu picks the cut when omitted. */
   threshold?: number;
 }

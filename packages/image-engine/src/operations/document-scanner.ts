@@ -516,6 +516,12 @@ export async function scanDocument(
   const scale = Math.min(1, maxDimension / Math.max(width, height));
   width = Math.max(MIN_OUTPUT_SIDE, Math.round(width * scale));
   height = Math.max(MIN_OUTPUT_SIDE, Math.round(height * scale));
+  if (options.maxPixels && options.maxPixels > 0 && width * height > options.maxPixels) {
+    throw new ToolInputError(
+      `A ${width} x ${height} scan is over the ${options.maxPixels.toLocaleString("en-US")} pixel output limit; set MAX_RESIZE_OUTPUT_PIXELS, 0 for unlimited`,
+      { code: "INVALID_SETTINGS" },
+    );
+  }
 
   const { data: source, info } = await sharp(input)
     .rotate()

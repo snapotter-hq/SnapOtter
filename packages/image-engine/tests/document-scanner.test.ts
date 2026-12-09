@@ -271,6 +271,16 @@ describe("document scanner", () => {
     expect([...values].every((value) => value === 0 || value === 255)).toBe(true);
   });
 
+  it("refuses a scan over the configured output pixel budget", async () => {
+    const page = await buildPage();
+    const flat = await sharp(page.data, {
+      raw: { width: page.width, height: page.height, channels: 3 },
+    })
+      .png()
+      .toBuffer();
+    await expect(scanDocument(flat, { maxPixels: 1000 })).rejects.toThrow(/pixel output limit/);
+  });
+
   it("refuses corners too close to enclose a page", async () => {
     const page = await buildPage();
     const flat = await sharp(page.data, {
