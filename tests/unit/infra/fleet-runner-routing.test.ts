@@ -14,7 +14,12 @@ const FLEET_LABEL = "snapotter-fleet";
 // A small runner of its own for the needs-only gate jobs, so they never queue
 // behind heavy jobs on the fleet runners.
 const GATE_LABEL = "snapotter-gate";
-const GATE_JOBS = ["ai-sidecar-rembg-result", "test-integration-result", "test-unit-result"];
+const GATE_JOBS = [
+  "ai-sidecar-python-result",
+  "ai-sidecar-rembg-result",
+  "test-integration-result",
+  "test-unit-result",
+];
 
 interface Step {
   name?: string;
