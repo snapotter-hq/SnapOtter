@@ -732,7 +732,8 @@ export const uk: TranslationKeys = {
     convert: { name: "Конвертація зображення", description: "Конвертація між форматами зображень" },
     compress: {
       name: "Стиснення зображення",
-      description: "Зменшення розміру файлу за якістю або цільовим розміром",
+      description:
+        "Зменшуйте розмір файлу за якістю або цільовим розміром або збільшуйте до мінімуму",
     },
     "compress-image-to-20kb": {
       name: "Стиснення зображення до 20 KB",
@@ -1623,6 +1624,12 @@ export const uk: TranslationKeys = {
       compressionMode: "Режим стиснення",
       targetSize: "Цільовий розмір",
       quality: "Якість",
+      minimumSize: "Мінімальний розмір",
+      submitMinSize: "Збільшити до {size} KB",
+      minSizeAlready: "Уже {size} KB, що не менше мінімуму {min} KB.",
+      minSizeRaised: "Збільшено до {size} KB, щоб досягти мінімуму {min} KB.",
+      minSizeUpscaled: "Збільшено до {width} × {height}, щоб досягти мінімуму {min} KB.",
+      minSizePadded: "Доповнено метаданими до {min} KB.",
       smallestFile: "Найменший файл",
       bestQuality: "Найкраща якість",
       submit: "Стиснути",

@@ -1,4 +1,4 @@
-import { compressDetailed } from "@snapotter/image-engine";
+import { compressDetailed, increaseToMinSize } from "@snapotter/image-engine";
 import { kbToBytes, ToolInputError } from "@snapotter/shared";
 import type { FastifyInstance } from "fastify";
 import sharp from "sharp";
@@ -19,19 +19,50 @@ import { createToolRoute } from "../tool-factory.js";
 
 const settingsSchema = z
   .object({
-    mode: z.enum(["quality", "targetSize"]).default("quality"),
+    mode: z.enum(["quality", "targetSize", "minSize"]).default("quality"),
     quality: z.number().int().min(1).max(100).optional(),
     targetSizeKb: z.number().positive().optional(),
+    minSizeKb: z.number().positive().optional(),
   })
   .refine((s) => s.mode !== "targetSize" || s.targetSizeKb !== undefined, {
     message: "targetSizeKb is required when mode is targetSize",
     path: ["targetSizeKb"],
+  })
+  .refine((s) => s.mode !== "minSize" || s.minSizeKb !== undefined, {
+    message: "minSizeKb is required when mode is minSize",
+    path: ["minSizeKb"],
   });
 
 type CompressSettings = z.infer<typeof settingsSchema>;
 
 async function runCompress(inputBuffer: Buffer, settings: CompressSettings, filename: string) {
   const outputFormat = await resolveOutputFormat(inputBuffer, filename);
+
+  if (settings.mode === "minSize") {
+    const animation = await readAnimationFor(inputBuffer, outputFormat.format);
+    let raised: Awaited<ReturnType<typeof increaseToMinSize>>;
+    try {
+      raised = await increaseToMinSize(inputBuffer, {
+        minSizeBytes: kbToBytes(settings.minSizeKb ?? 0),
+        format: outputFormat.format,
+        animated: animation.animated,
+      });
+    } catch (err) {
+      throw await asInputErrorIfUndecodable(inputBuffer, err);
+    }
+    return {
+      buffer: raised.buffer,
+      filename,
+      contentType: outputFormat.contentType,
+      resultPayload: {
+        minSizeKb: settings.minSizeKb,
+        ...(raised.alreadyAbove ? { minSizeAlreadyAbove: true } : {}),
+        ...(raised.upscaledTo ? { minSizeUpscaledTo: raised.upscaledTo } : {}),
+        ...(raised.padded ? { minSizePadded: true } : {}),
+      },
+    };
+  }
+
   const animation = await readAnimationFor(inputBuffer, outputFormat.format);
   const targetKb = settings.mode === "targetSize" ? settings.targetSizeKb : undefined;
 

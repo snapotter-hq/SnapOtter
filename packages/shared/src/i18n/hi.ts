@@ -517,7 +517,7 @@ export const hi: TranslationKeys = {
     },
     compress: {
       name: "इमेज कंप्रेस",
-      description: "क्वालिटी या टार्गेट साइज़ के अनुसार फाइल का आकार घटाएं",
+      description: "क्वालिटी या टार्गेट साइज़ के अनुसार फाइल का आकार घटाएं या न्यूनतम तक बढ़ाएं",
     },
     "compress-image-to-20kb": {
       name: "इमेज को 20 KB में कंप्रेस करें",
@@ -1391,6 +1391,12 @@ export const hi: TranslationKeys = {
       compressionMode: "कंप्रेशन मोड",
       targetSize: "टार्गेट साइज़",
       quality: "क्वालिटी",
+      minimumSize: "न्यूनतम आकार",
+      submitMinSize: "{size} KB तक बढ़ाएं",
+      minSizeAlready: "पहले से {size} KB है, जो {min} KB के न्यूनतम से अधिक है।",
+      minSizeRaised: "{min} KB के न्यूनतम तक पहुंचने के लिए {size} KB तक बढ़ाया गया।",
+      minSizeUpscaled: "{min} KB के न्यूनतम तक पहुंचने के लिए {width} × {height} तक बड़ा किया गया।",
+      minSizePadded: "{min} KB तक पहुंचने के लिए मेटाडेटा पैडिंग जोड़ी गई।",
       smallestFile: "सबसे छोटी फाइल",
       bestQuality: "सर्वोत्तम क्वालिटी",
       submit: "कंप्रेस करें",

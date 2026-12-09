@@ -737,7 +737,8 @@ export const vi: TranslationKeys = {
     },
     compress: {
       name: "Nén ảnh",
-      description: "Giảm dung lượng tệp theo chất lượng hoặc kích thước mục tiêu",
+      description:
+        "Giảm dung lượng tệp theo chất lượng hoặc kích thước mục tiêu, hoặc tăng lên mức tối thiểu",
     },
     "compress-image-to-20kb": {
       name: "Nén ảnh xuống 20 KB",
@@ -1622,6 +1623,12 @@ export const vi: TranslationKeys = {
       compressionMode: "Chế độ nén",
       targetSize: "Kích thước mục tiêu",
       quality: "Chất lượng",
+      minimumSize: "Kích thước tối thiểu",
+      submitMinSize: "Tăng lên {size} KB",
+      minSizeAlready: "Đã là {size} KB, đạt mức tối thiểu {min} KB.",
+      minSizeRaised: "Đã tăng lên {size} KB để đạt mức tối thiểu {min} KB.",
+      minSizeUpscaled: "Đã phóng to lên {width} × {height} để đạt mức tối thiểu {min} KB.",
+      minSizePadded: "Đã bổ sung phần đệm siêu dữ liệu để đạt {min} KB.",
       smallestFile: "Tệp nhỏ nhất",
       bestQuality: "Chất lượng tốt nhất",
       submit: "Nén",

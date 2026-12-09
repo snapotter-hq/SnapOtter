@@ -732,7 +732,7 @@ export const th: TranslationKeys = {
     },
     compress: {
       name: "บีบอัดภาพ",
-      description: "ลดขนาดไฟล์ตามคุณภาพหรือขนาดเป้าหมาย",
+      description: "ลดขนาดไฟล์ตามคุณภาพหรือขนาดเป้าหมาย หรือเพิ่มขึ้นถึงขนาดขั้นต่ำ",
     },
     "compress-image-to-20kb": {
       name: "บีบอัดภาพให้เหลือ 20 KB",
@@ -1601,6 +1601,12 @@ export const th: TranslationKeys = {
       compressionMode: "โหมดการบีบอัด",
       targetSize: "ขนาดเป้าหมาย",
       quality: "คุณภาพ",
+      minimumSize: "ขนาดขั้นต่ำ",
+      submitMinSize: "เพิ่มเป็น {size} KB",
+      minSizeAlready: "มีขนาด {size} KB อยู่แล้ว ซึ่งถึงขั้นต่ำ {min} KB",
+      minSizeRaised: "เพิ่มเป็น {size} KB เพื่อให้ถึงขั้นต่ำ {min} KB",
+      minSizeUpscaled: "ขยายเป็น {width} × {height} เพื่อให้ถึงขั้นต่ำ {min} KB",
+      minSizePadded: "เติมข้อมูลเมตาเพื่อให้ถึง {min} KB",
       smallestFile: "ไฟล์เล็กที่สุด",
       bestQuality: "คุณภาพดีที่สุด",
       submit: "บีบอัด",

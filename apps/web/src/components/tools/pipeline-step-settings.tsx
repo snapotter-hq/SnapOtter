@@ -15,7 +15,9 @@ const CONTROLS: Record<string, React.LazyExoticComponent<React.FC<ControlProps>>
   rotate: lazy(() => import("./rotate-settings").then((m) => ({ default: m.RotateControls }))),
   convert: lazy(() => import("./convert-settings").then((m) => ({ default: m.ConvertControls }))),
   compress: lazy(() =>
-    import("./compress-settings").then((m) => ({ default: m.CompressControls })),
+    import("./compress-settings").then((m) => ({
+      default: (props: ControlProps) => <m.CompressControls {...props} allowMinSize />,
+    })),
   ),
   "strip-metadata": lazy(() =>
     import("./strip-metadata-settings").then((m) => ({ default: m.StripMetadataControls })),

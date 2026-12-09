@@ -734,7 +734,8 @@ export const it: TranslationKeys = {
     convert: { name: "Converti Immagine", description: "Converti tra formati di immagine" },
     compress: {
       name: "Comprimi Immagine",
-      description: "Riduci la dimensione del file per qualità o dimensione obiettivo",
+      description:
+        "Riduci la dimensione del file per qualità o dimensione obiettivo, oppure aumentala fino a un minimo",
     },
     "compress-image-to-20kb": {
       name: "Comprimi Immagine a 20 KB",
@@ -1628,6 +1629,12 @@ export const it: TranslationKeys = {
       compressionMode: "Modalità di compressione",
       targetSize: "Dimensione obiettivo",
       quality: "Qualità",
+      minimumSize: "Dimensione minima",
+      submitMinSize: "Aumenta a {size} KB",
+      minSizeAlready: "Già {size} KB, sopra il minimo di {min} KB.",
+      minSizeRaised: "Aumentata a {size} KB per raggiungere il minimo di {min} KB.",
+      minSizeUpscaled: "Ingrandita a {width} × {height} per raggiungere il minimo di {min} KB.",
+      minSizePadded: "Completata con padding dei metadati per raggiungere {min} KB.",
       smallestFile: "File più piccolo",
       bestQuality: "Qualità migliore",
       submit: "Comprimi",

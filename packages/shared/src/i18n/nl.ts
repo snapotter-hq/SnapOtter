@@ -736,7 +736,8 @@ export const nl: TranslationKeys = {
     },
     compress: {
       name: "Afbeelding comprimeren",
-      description: "Bestandsgrootte verkleinen op kwaliteit of doelgrootte",
+      description:
+        "Verklein de bestandsgrootte op kwaliteit of doelgrootte, of verhoog tot een minimum",
     },
     "compress-image-to-20kb": {
       name: "Afbeelding comprimeren tot 20 KB",
@@ -1629,6 +1630,12 @@ export const nl: TranslationKeys = {
       compressionMode: "Compressiemodus",
       targetSize: "Doelgrootte",
       quality: "Kwaliteit",
+      minimumSize: "Minimale grootte",
+      submitMinSize: "Verhogen tot {size} KB",
+      minSizeAlready: "Al {size} KB, boven het minimum van {min} KB.",
+      minSizeRaised: "Verhoogd tot {size} KB om het minimum van {min} KB te halen.",
+      minSizeUpscaled: "Opgeschaald naar {width} × {height} om {min} KB te halen.",
+      minSizePadded: "Aangevuld met metadata-opvulling om {min} KB te halen.",
       smallestFile: "Kleinste bestand",
       bestQuality: "Beste kwaliteit",
       submit: "Comprimeren",

@@ -735,7 +735,8 @@ export const ru: TranslationKeys = {
     },
     compress: {
       name: "Сжатие изображения",
-      description: "Уменьшение размера файла по качеству или целевому размеру",
+      description:
+        "Уменьшайте размер файла по качеству или целевому размеру либо увеличивайте до минимума",
     },
     "compress-image-to-20kb": {
       name: "Сжатие изображения до 20 KB",
@@ -1625,6 +1626,12 @@ export const ru: TranslationKeys = {
       compressionMode: "Режим сжатия",
       targetSize: "Целевой размер",
       quality: "Качество",
+      minimumSize: "Минимальный размер",
+      submitMinSize: "Увеличить до {size} KB",
+      minSizeAlready: "Уже {size} KB, что не меньше минимума {min} KB.",
+      minSizeRaised: "Увеличено до {size} KB, чтобы достичь минимума {min} KB.",
+      minSizeUpscaled: "Увеличено до {width} × {height}, чтобы достичь минимума {min} KB.",
+      minSizePadded: "Дополнено метаданными до {min} KB.",
       smallestFile: "Минимальный файл",
       bestQuality: "Лучшее качество",
       submit: "Сжать",

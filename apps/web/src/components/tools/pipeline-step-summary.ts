@@ -10,6 +10,8 @@ export function getSettingsSummary(toolId: string, settings: Record<string, unkn
     case "compress": {
       if (settings.mode === "targetSize" && settings.targetSizeKb)
         return `Target ${settings.targetSizeKb} KB`;
+      if (settings.mode === "minSize" && settings.minSizeKb)
+        return `Minimum ${settings.minSizeKb} KB`;
       if (settings.quality != null) return `Quality ${settings.quality}`;
       return "";
     }

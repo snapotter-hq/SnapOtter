@@ -13,6 +13,11 @@ export { crop } from "./operations/crop.js";
 export { editMetadata } from "./operations/edit-metadata.js";
 export { flip } from "./operations/flip.js";
 export { grayscale } from "./operations/grayscale.js";
+export {
+  type IncreaseSizeOptions,
+  type IncreaseSizeResult,
+  increaseToMinSize,
+} from "./operations/increase-size.js";
 export { invert } from "./operations/invert.js";
 export { optimizeForWeb } from "./operations/optimize-for-web.js";
 export {

@@ -733,7 +733,7 @@ export const ar: TranslationKeys = {
     },
     compress: {
       name: "ضغط الصورة",
-      description: "تقليل حجم الملف حسب الجودة أو الحجم المستهدف",
+      description: "قلل حجم الملف حسب الجودة أو الحجم المستهدف، أو ارفعه إلى حد أدنى",
     },
     "compress-image-to-20kb": {
       name: "ضغط الصورة إلى 20 KB",
@@ -1610,6 +1610,12 @@ export const ar: TranslationKeys = {
       compressionMode: "وضع الضغط",
       targetSize: "الحجم المستهدف",
       quality: "الجودة",
+      minimumSize: "الحد الأدنى للحجم",
+      submitMinSize: "زيادة إلى {size} KB",
+      minSizeAlready: "الحجم {size} KB بالفعل، وهو عند الحد الأدنى {min} KB أو أعلى.",
+      minSizeRaised: "تمت الزيادة إلى {size} KB للوصول إلى الحد الأدنى {min} KB.",
+      minSizeUpscaled: "تم تكبير الأبعاد إلى {width} × {height} للوصول إلى الحد الأدنى {min} KB.",
+      minSizePadded: "تمت الترقية بحشوة بيانات وصفية للوصول إلى {min} KB.",
       smallestFile: "أصغر ملف",
       bestQuality: "أفضل جودة",
       submit: "ضغط",

@@ -736,7 +736,8 @@ export const sv: TranslationKeys = {
     },
     compress: {
       name: "Komprimera bild",
-      description: "Minska filstorleken via kvalitet eller målstorlek",
+      description:
+        "Minska filstorleken via kvalitet eller målstorlek, eller öka den till ett minimum",
     },
     "compress-image-to-20kb": {
       name: "Komprimera bild till 20 KB",
@@ -1622,6 +1623,12 @@ export const sv: TranslationKeys = {
       compressionMode: "Komprimeringsmetod",
       targetSize: "Målstorlek",
       quality: "Kvalitet",
+      minimumSize: "Minsta storlek",
+      submitMinSize: "Öka till {size} KB",
+      minSizeAlready: "Redan {size} KB, över minimigränsen {min} KB.",
+      minSizeRaised: "Ökad till {size} KB för att nå minimigränsen {min} KB.",
+      minSizeUpscaled: "Uppskalad till {width} × {height} för att nå {min} KB.",
+      minSizePadded: "Fylldes ut med metadatapadding för att nå {min} KB.",
       smallestFile: "Minsta fil",
       bestQuality: "Bästa kvalitet",
       submit: "Komprimera",

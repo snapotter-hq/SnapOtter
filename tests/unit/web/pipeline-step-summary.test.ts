@@ -32,6 +32,12 @@ describe("getSettingsSummary", () => {
     );
   });
 
+  it("returns the floor for compress minimum-size mode", () => {
+    expect(getSettingsSummary("compress", { mode: "minSize", minSizeKb: 20 })).toBe(
+      "Minimum 20 KB",
+    );
+  });
+
   it.each(["trim-video", "trim-audio"])("summarises %s range and ends cuts (#728)", (toolId) => {
     expect(getSettingsSummary(toolId, { startS: 2, endS: 9 })).toBe("2-9s");
     expect(getSettingsSummary(toolId, { mode: "range", startS: 2, endS: 9 })).toBe("2-9s");
