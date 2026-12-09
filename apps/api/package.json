@@ -69,6 +69,7 @@
     "pino": "^10.4.0",
     "pino-roll": "^4.0.0",
     "playwright": "^1.64.1",
+    "postal-mime": "^4.2.1",
     "posthog-node": "^5.57.1",
     "potrace": "^2.1.8",
     "prom-client": "^15.1.3",

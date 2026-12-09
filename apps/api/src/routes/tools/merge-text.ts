@@ -1,5 +1,7 @@
 import { extname, posix } from "node:path";
 import type { FastifyInstance } from "fastify";
+import type { Address, Mailbox } from "postal-mime";
+import PostalMime from "postal-mime";
 import { z } from "zod";
 import { InputValidationError } from "../../modality/contract.js";
 import { createToolRoute } from "../tool-factory.js";
@@ -45,19 +47,132 @@ function decodeText(input: TextInput): string {
   return text.trimEnd();
 }
 
+const HTML_ENTITIES: Record<string, string> = {
+  amp: "&",
+  apos: "'",
+  gt: ">",
+  hellip: "…",
+  laquo: "«",
+  ldquo: "“",
+  lsquo: "‘",
+  lt: "<",
+  mdash: "—",
+  nbsp: " ",
+  ndash: "–",
+  quot: '"',
+  raquo: "»",
+  rdquo: "”",
+  rsquo: "’",
+};
+
+function decodeHtmlEntities(text: string): string {
+  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, entity: string) => {
+    if (entity[0] === "#") {
+      const hex = entity[1].toLowerCase() === "x";
+      const codePoint = Number.parseInt(entity.slice(hex ? 2 : 1), hex ? 16 : 10);
+      return Number.isFinite(codePoint) && codePoint <= 0x10ffff
+        ? String.fromCodePoint(codePoint)
+        : match;
+    }
+    return HTML_ENTITIES[entity.toLowerCase()] ?? match;
+  });
+}
+
+/**
+ * Minimal HTML-to-text for messages that carry no text/plain part. postal-mime
+ * already decodes the MIME structure; this only turns the HTML alternative into
+ * something readable, so it deliberately handles block tags and entities rather
+ * than pretending to be a browser.
+ */
+function htmlToText(html: string): string {
+  return decodeHtmlEntities(
+    html
+      .replace(/<(script|style|head)\b[\s\S]*?<\/\1>/gi, " ")
+      .replace(/<br\b[^>]*>/gi, "\n")
+      .replace(/<\/(p|div|tr|li|h[1-6]|blockquote|table)\b[^>]*>/gi, "\n")
+      .replace(/<li\b[^>]*>/gi, "\n* ")
+      .replace(/<[^>]+>/g, " "),
+  )
+    .replace(/[ \t\f\v]+/g, " ")
+    .replace(/ *\n */g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+// A display name or attachment filename is sender-controlled and may carry
+// line breaks; keep one header on one line so it cannot forge another.
+function oneLine(value: string): string {
+  return value.replace(/\p{Cc}+/gu, " ").trim();
+}
+
+function formatMailbox(mailbox: Mailbox): string {
+  const name = oneLine(mailbox.name);
+  const address = oneLine(mailbox.address);
+  if (name && address) return `${name} <${address}>`;
+  return address || name;
+}
+
+function formatAddress(address: Address | undefined): string {
+  if (!address) return "";
+  if (address.group) {
+    const name = oneLine(address.name);
+    const members = address.group.map(formatMailbox).filter(Boolean).join(", ");
+    return name ? `${name}: ${members}` : members;
+  }
+  return formatMailbox(address);
+}
+
+/**
+ * Flatten an RFC 5322 message into the header block the tool shows before the
+ * body. postal-mime picks the text/plain representation and decodes transfer
+ * encodings and charsets; when the message only has an HTML part, htmlToText
+ * turns it into readable text. Headers appear only when the message carries
+ * them, so a bare message is just its body.
+ */
+async function decodeEmail(input: TextInput): Promise<string> {
+  let email: Awaited<ReturnType<typeof PostalMime.parse>>;
+  try {
+    email = await PostalMime.parse(input.buffer);
+  } catch {
+    throw new InputValidationError(`${input.filename} is not a valid .eml message`);
+  }
+  const header: string[] = [];
+  const from = formatAddress(email.from);
+  if (from) header.push(`From: ${from}`);
+  const to = (email.to ?? []).map(formatAddress).filter(Boolean).join(", ");
+  if (to) header.push(`To: ${to}`);
+  if (email.date) header.push(`Date: ${oneLine(email.date)}`);
+  if (email.subject) header.push(`Subject: ${oneLine(email.subject)}`);
+  const attachments = email.attachments
+    .map((attachment) => oneLine(attachment.filename || attachment.mimeType))
+    .filter(Boolean);
+  if (attachments.length > 0) header.push(`Attachments: ${attachments.join(", ")}`);
+  const body = (
+    email.text?.trim() ? email.text : email.html ? htmlToText(email.html) : ""
+  ).trimEnd();
+  return header.length > 0 ? `${header.join("\n")}\n\n${body}` : body;
+}
+
+async function decodeInput(input: TextInput): Promise<string> {
+  return extname(input.filename).toLowerCase() === ".eml" ? decodeEmail(input) : decodeText(input);
+}
+
 function outputType(inputs: TextInput[]) {
   const types = inputs.map((i) => OUTPUT_TYPES[extname(i.filename).toLowerCase()]);
   const first = types[0];
   return first && types.every((t) => t?.ext === first.ext) ? first : PLAIN_TEXT;
 }
 
-/** Concatenate text files in the order given, with `separator` between them. */
-export function mergeTexts(inputs: TextInput[], separator: MergeTextSeparator) {
+/**
+ * Concatenate text and email files in the order given, with `separator`
+ * between them. Email inputs are flattened to a header block plus body first.
+ */
+export async function mergeTexts(inputs: TextInput[], separator: MergeTextSeparator) {
   if (inputs.length < 2) {
     throw new InputValidationError("Merging needs at least two text files");
   }
   const type = outputType(inputs);
-  const bodies = inputs.map(decodeText);
+  const bodies = await Promise.all(inputs.map(decodeInput));
   // Keep Windows files Windows: when every file uses CRLF, so do the
   // separators, otherwise the output mixes line endings.
   const withLines = bodies.filter((b) => b.includes("\n"));
@@ -89,7 +204,7 @@ export function registerMergeText(app: FastifyInstance) {
     },
     processV2: async (ctx) => {
       const { separator } = settingsSchema.parse(ctx.settings);
-      const merged = mergeTexts(ctx.inputs, separator);
+      const merged = await mergeTexts(ctx.inputs, separator);
       return {
         buffer: Buffer.from(merged.text, "utf8"),
         filename: merged.filename,

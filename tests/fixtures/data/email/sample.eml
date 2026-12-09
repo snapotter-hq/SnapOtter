@@ -1,0 +1,33 @@
+From: =?UTF-8?Q?Alice_M=C3=BCller?= <alice@example.com>
+To: Bob <bob@example.com>
+Date: Wed, 09 Dec 2026 10:00:00 +0000
+Subject: =?UTF-8?Q?Hello_from_M=C3=BCnchen?=
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="outer"
+
+--outer
+Content-Type: multipart/alternative; boundary="inner"
+
+--inner
+Content-Type: text/plain; charset="iso-8859-1"
+Content-Transfer-Encoding: quoted-printable
+
+Hallo Bob,
+
+Das caf=E9 ist offen. This line is long and wraps with a soft break=
+ right here.
+
+--inner
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: base64
+
+PGh0bWw+PGJvZHk+PHA+SFRNTCB2ZXJzaW9uPC9wPjwvYm9keT48L2h0bWw+
+--inner--
+
+--outer
+Content-Type: text/plain; charset="utf-8"
+Content-Disposition: attachment; filename="notes.txt"
+Content-Transfer-Encoding: base64
+
+Tm90ZXMgYXR0YWNoZWQuCg==
+--outer--

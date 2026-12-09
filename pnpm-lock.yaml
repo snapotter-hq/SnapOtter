@@ -321,6 +321,9 @@ importers:
       playwright:
         specifier: ^1.64.1
         version: 1.64.1
+      postal-mime:
+        specifier: ^4.2.1
+        version: 4.2.1
       posthog-node:
         specifier: ^5.57.1
         version: 5.61.1(@opentelemetry/api@1.9.1)(rxjs@7.8.2)
@@ -7108,6 +7111,10 @@ packages:
   pngjs@5.0.0:
     resolution: {integrity: sha512-40QW5YalBNfQo5yRYmiw7Yz6TKKVr3h6970B2YE+3fQpsWcrbj1PzJgxeJ19DRQjhMbKPIuMY8rFaXc8moolVw==}
     engines: {node: '>=10.13.0'}
+
+  postal-mime@4.2.1:
+    resolution: {integrity: sha512-uFQnu6TPJe5IGzj3ZIjzAYCk7qnVYM3KFvo0JpRFftJKtxJcUSMgTaWsIXDakTKfN71fUULhjNNVbNonim5f0Q==}
+    engines: {node: '>=20'}
 
   postcss@8.5.32:
     resolution: {integrity: sha512-LJlKCCAUFKOuZxipUdYw1NzIITEsPcgyOG9LkvRJvuKj/bRzbuRY0ARXvL0pWGpsZvn8jku+LMep2eU0seHp8g==}
@@ -15611,6 +15618,8 @@ snapshots:
   pngjs@3.4.0: {}
 
   pngjs@5.0.0: {}
+
+  postal-mime@4.2.1: {}
 
   postcss@8.5.32:
     dependencies:

@@ -12657,7 +12657,7 @@
     "name": "Merge Text Files",
     "modality": "file",
     "section": "files",
-    "acceptedInputs": [".txt", ".md", ".markdown", ".csv", ".log"],
+    "acceptedInputs": [".txt", ".md", ".markdown", ".csv", ".log", ".eml"],
     "executionHint": "fast",
     "isAI": false,
     "registered": true,
