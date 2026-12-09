@@ -166,6 +166,8 @@ SnapOtter looks up each processing binary on `$PATH` inside the container, so th
 | `PDFCPU_PATH` | (empty) | Path to `pdfcpu`, used by some PDF tools. |
 | `GS_PATH` | (empty) | Path to Ghostscript's `gs`, used by the PDF tools and PDF OCR. |
 | `PANDOC_PATH` | (empty) | Path to `pandoc`, used by document conversions. |
+| `TESSERACT_PATH` | (empty) | Path to `tesseract`, used by the OCR tools and PDF OCR. |
+| `CAIRE_PATH` | (empty) | Path to `caire`, used by content-aware resize. |
 | `SNAPOTTER_FONT_FILE` | (empty) | Font file for text drawn onto video (burn subtitles, video watermark). Empty uses the first font the image finds. |
 | `SNAPOTTER_FONT_FAMILY` | (empty) | Family name of `SNAPOTTER_FONT_FILE`. Empty means `Sans`. |
 | `SNAPOTTER_HW_ACCEL` | (empty) | Hardware video encoder family, `nvenc` or `vaapi`. Empty encodes in software. |

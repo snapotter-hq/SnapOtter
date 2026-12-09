@@ -288,6 +288,42 @@ describe("runTesseract", () => {
     );
   });
 
+  it("falls back to the PATH name when TESSERACT_PATH is empty (#1311)", async () => {
+    vi.stubEnv("TESSERACT_PATH", "");
+    try {
+      const child = createMockChild();
+      mockSpawn.mockReturnValue(child);
+
+      const resultPromise = runTesseract("/tmp/input.png");
+      // A passed-through `${TESSERACT_PATH:-}` injects "", and spawning "" fails
+      // with ENOENT for every OCR job. The empty value has to mean "PATH".
+      expect(mockSpawn.mock.calls[0][0]).toBe("tesseract");
+
+      child.emit("error", Object.assign(new Error("spawn tesseract ENOENT"), { code: "ENOENT" }));
+      await expect(resultPromise).rejects.toThrow("Tesseract executable not found");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("falls back to the PATH name in the adaptive path when TESSERACT_PATH is empty (#1311)", async () => {
+    vi.stubEnv("TESSERACT_PATH", "");
+    try {
+      const child = createMockChild();
+      mockSpawn.mockReturnValue(child);
+
+      const resultPromise = runAdaptiveTesseract("/tmp/input.png");
+      resultPromise.catch(() => {});
+      await vi.waitFor(() => expect(mockSpawn).toHaveBeenCalled());
+      expect(mockSpawn.mock.calls[0][0]).toBe("tesseract");
+
+      child.emit("error", Object.assign(new Error("spawn tesseract ENOENT"), { code: "ENOENT" }));
+      await expect(resultPromise).rejects.toThrow("Tesseract executable not found");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("does not spawn when the request is already aborted", async () => {
     const controller = new AbortController();
     controller.abort();

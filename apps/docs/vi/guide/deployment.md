@@ -1,8 +1,8 @@
 ---
 description: "Triển khai SnapOtter lên môi trường production bằng Docker. Yêu cầu phần cứng, thiết lập GPU và cấu hình reverse proxy cho Nginx, Traefik và Cloudflare."
-i18n_source_hash: 6e6ff036c633
+i18n_source_hash: 2517689c7027
 i18n_provenance: machine
-i18n_output_hash: 84912841ef99
+i18n_output_hash: e1fddd79dedb
 i18n_hash_version: 2
 ---
 
@@ -60,6 +60,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build
@@ -166,6 +168,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build

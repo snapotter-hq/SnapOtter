@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-Umgebungsvariablen mit Standardwerten. Konfigurieren Sie Authentifizierung, Speicher, KI-Modelle, Analytics und mehr."
-i18n_source_hash: 0e2d19103f7b
+i18n_source_hash: 2c4f6137a5c0
 i18n_provenance: machine
-i18n_output_hash: bcb365db4bfd
+i18n_output_hash: fd1a6aed210e
 i18n_hash_version: 2
 ---
 
@@ -170,6 +170,8 @@ SnapOtter sucht jede Verarbeitungsbinärdatei im Container über `$PATH`, daher 
 | `PDFCPU_PATH` | (leer) | Pfad zu `pdfcpu`, das von einigen PDF-Tools verwendet wird. |
 | `GS_PATH` | (leer) | Pfad zu `gs` von Ghostscript, das von den PDF-Tools und von PDF-OCR verwendet wird. |
 | `PANDOC_PATH` | (leer) | Pfad zu `pandoc`, das für Dokumentkonvertierungen verwendet wird. |
+| `TESSERACT_PATH` | (leer) | Pfad zu `tesseract`, das von den OCR-Tools und von PDF-OCR verwendet wird. |
+| `CAIRE_PATH` | (leer) | Pfad zu `caire`, das für inhaltsbewusstes Skalieren verwendet wird. |
 | `SNAPOTTER_FONT_FILE` | (leer) | Schriftdatei für Text, der auf Video gezeichnet wird (Untertitel einbrennen, Video-Wasserzeichen). Leer verwendet die erste Schrift, die das Image findet. |
 | `SNAPOTTER_FONT_FAMILY` | (leer) | Familienname von `SNAPOTTER_FONT_FILE`. Leer bedeutet `Sans`. |
 | `SNAPOTTER_HW_ACCEL` | (leer) | Familie des Hardware-Videoencoders, `nvenc` oder `vaapi`. Leer kodiert in Software. |

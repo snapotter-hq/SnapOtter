@@ -321,7 +321,7 @@ export async function runAdaptiveTesseract(
   // second of overrun per candidate.
   const terminationGraceMs = Math.min(FORCE_KILL_DELAY_MS, Math.floor(timeoutMs / 4));
   const deadline = performance.now() + timeoutMs;
-  const executable = options.tesseractPath ?? process.env.TESSERACT_PATH ?? "tesseract";
+  const executable = options.tesseractPath ?? (process.env.TESSERACT_PATH || "tesseract");
   const installedLanguages = await getInstalledTesseractLanguages({
     executable,
     timeoutMs: remainingTimeout(deadline, timeoutMs, terminationGraceMs),
@@ -638,7 +638,7 @@ export function runTesseract(
     return Promise.reject(new Error("Tesseract output limit must be a positive integer"));
   }
 
-  const executable = options.tesseractPath ?? process.env.TESSERACT_PATH ?? "tesseract";
+  const executable = options.tesseractPath ?? (process.env.TESSERACT_PATH || "tesseract");
   const installedLanguages = getCachedTesseractLanguages(executable);
   if (!installedLanguages) {
     const preflightStarted = performance.now();

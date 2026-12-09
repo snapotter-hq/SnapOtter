@@ -1,8 +1,8 @@
 ---
 description: "Tất cả biến môi trường của SnapOtter cùng giá trị mặc định. Cấu hình xác thực, lưu trữ, mô hình AI, analytics và nhiều hơn nữa."
-i18n_source_hash: 0e2d19103f7b
+i18n_source_hash: 2c4f6137a5c0
 i18n_provenance: machine
-i18n_output_hash: d95a4aa7e463
+i18n_output_hash: a12ec5ff5c89
 i18n_hash_version: 2
 ---
 
@@ -170,6 +170,8 @@ SnapOtter tìm từng binary xử lý trên `$PATH` bên trong container, nên c
 | `PDFCPU_PATH` | (trống) | Đường dẫn đến `pdfcpu`, được một số công cụ PDF dùng. |
 | `GS_PATH` | (trống) | Đường dẫn đến `gs` của Ghostscript, được các công cụ PDF và PDF OCR dùng. |
 | `PANDOC_PATH` | (trống) | Đường dẫn đến `pandoc`, dùng cho chuyển đổi tài liệu. |
+| `TESSERACT_PATH` | (trống) | Đường dẫn đến `tesseract`, dùng cho các công cụ OCR và OCR PDF. |
+| `CAIRE_PATH` | (trống) | Đường dẫn đến `caire`, dùng cho thay đổi kích thước theo nội dung. |
 | `SNAPOTTER_FONT_FILE` | (trống) | Tệp phông chữ cho văn bản được vẽ lên video (ghi cứng phụ đề, watermark video). Để trống thì dùng phông chữ đầu tiên mà image tìm thấy. |
 | `SNAPOTTER_FONT_FAMILY` | (trống) | Tên họ phông chữ của `SNAPOTTER_FONT_FILE`. Để trống nghĩa là `Sans`. |
 | `SNAPOTTER_HW_ACCEL` | (trống) | Họ bộ mã hóa video phần cứng, `nvenc` hoặc `vaapi`. Để trống thì mã hóa bằng phần mềm. |

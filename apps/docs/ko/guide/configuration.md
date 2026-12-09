@@ -1,8 +1,8 @@
 ---
 description: "기본값과 함께 정리한 SnapOtter 환경 변수 전체 목록입니다. 인증, 스토리지, AI 모델, 분석 등을 설정합니다."
-i18n_source_hash: 0e2d19103f7b
+i18n_source_hash: 2c4f6137a5c0
 i18n_provenance: machine
-i18n_output_hash: 4c0b15a10e40
+i18n_output_hash: 256fecd375e2
 i18n_hash_version: 2
 ---
 
@@ -170,6 +170,8 @@ SnapOtter는 컨테이너 안의 `$PATH`에서 각 처리 바이너리를 찾으
 | `PDFCPU_PATH` | (비어 있음) | 일부 PDF 도구가 사용하는 `pdfcpu`의 경로입니다. |
 | `GS_PATH` | (비어 있음) | PDF 도구와 PDF OCR에 사용하는 Ghostscript의 `gs` 경로입니다. |
 | `PANDOC_PATH` | (비어 있음) | 문서 변환에 사용하는 `pandoc`의 경로입니다. |
+| `TESSERACT_PATH` | (비어 있음) | OCR 도구와 PDF OCR에 사용하는 `tesseract`의 경로입니다. |
+| `CAIRE_PATH` | (비어 있음) | 콘텐츠 인식 크기 조정에 사용하는 `caire`의 경로입니다. |
 | `SNAPOTTER_FONT_FILE` | (비어 있음) | 비디오에 그려지는 텍스트(자막 입히기, 비디오 워터마크)에 사용할 글꼴 파일입니다. 비워 두면 이미지가 처음 찾은 글꼴을 사용합니다. |
 | `SNAPOTTER_FONT_FAMILY` | (비어 있음) | `SNAPOTTER_FONT_FILE`의 글꼴 패밀리 이름입니다. 비어 있으면 `Sans`를 뜻합니다. |
 | `SNAPOTTER_HW_ACCEL` | (비어 있음) | 하드웨어 비디오 인코더 계열이며 `nvenc` 또는 `vaapi`입니다. 비워 두면 소프트웨어로 인코딩합니다. |

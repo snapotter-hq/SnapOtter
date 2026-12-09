@@ -1,8 +1,8 @@
 ---
 description: "Alla miljövariabler i SnapOtter med standardvärden. Konfigurera autentisering, lagring, AI-modeller, analys med mera."
-i18n_source_hash: 0e2d19103f7b
+i18n_source_hash: 2c4f6137a5c0
 i18n_provenance: machine
-i18n_output_hash: b88405297ae7
+i18n_output_hash: d1e94b32d2a0
 i18n_hash_version: 2
 ---
 
@@ -170,6 +170,8 @@ SnapOtter slår upp varje bearbetningsprogram på `$PATH` inuti containern, så 
 | `PDFCPU_PATH` | (tom) | Sökväg till `pdfcpu`, som används av vissa PDF-verktyg. |
 | `GS_PATH` | (tom) | Sökväg till Ghostscripts `gs`, som används av PDF-verktygen och PDF-OCR. |
 | `PANDOC_PATH` | (tom) | Sökväg till `pandoc`, som används vid dokumentkonverteringar. |
+| `TESSERACT_PATH` | (tom) | Sökväg till `tesseract`, som används av OCR-verktygen och PDF-OCR. |
+| `CAIRE_PATH` | (tom) | Sökväg till `caire`, som används vid innehållsmedveten storleksändring. |
 | `SNAPOTTER_FONT_FILE` | (tom) | Typsnittsfil för text som ritas på video (bränn in undertexter, vattenstämpla video). Tom använder det första typsnitt som avbilden hittar. |
 | `SNAPOTTER_FONT_FAMILY` | (tom) | Familjenamn för `SNAPOTTER_FONT_FILE`. Tom betyder `Sans`. |
 | `SNAPOTTER_HW_ACCEL` | (tom) | Familj för hårdvarukodare för video, `nvenc` eller `vaapi`. Tom kodar i mjukvara. |

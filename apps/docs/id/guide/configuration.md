@@ -1,8 +1,8 @@
 ---
 description: "Semua environment variable SnapOtter beserta nilai defaultnya. Atur auth, storage, model AI, analytics, dan lainnya."
-i18n_source_hash: 0e2d19103f7b
+i18n_source_hash: 2c4f6137a5c0
 i18n_provenance: machine
-i18n_output_hash: 8e6bb9d5a1b2
+i18n_output_hash: a83bf11c515b
 i18n_hash_version: 2
 ---
 
@@ -170,6 +170,8 @@ SnapOtter mencari setiap binary pemrosesan di `$PATH` di dalam container, jadi v
 | `PDFCPU_PATH` | (kosong) | Path ke `pdfcpu`, dipakai oleh beberapa tool PDF. |
 | `GS_PATH` | (kosong) | Path ke `gs` milik Ghostscript, dipakai oleh tool PDF dan OCR PDF. |
 | `PANDOC_PATH` | (kosong) | Path ke `pandoc`, dipakai oleh konversi dokumen. |
+| `TESSERACT_PATH` | (kosong) | Path ke `tesseract`, dipakai oleh alat OCR dan OCR PDF. |
+| `CAIRE_PATH` | (kosong) | Path ke `caire`, dipakai oleh pengubahan ukuran sadar konten. |
 | `SNAPOTTER_FONT_FILE` | (kosong) | File font untuk teks yang digambar ke video (burn subtitle, watermark video). Kosong memakai font pertama yang ditemukan image. |
 | `SNAPOTTER_FONT_FAMILY` | (kosong) | Nama family dari `SNAPOTTER_FONT_FILE`. Kosong berarti `Sans`. |
 | `SNAPOTTER_HW_ACCEL` | (kosong) | Keluarga encoder video hardware, `nvenc` atau `vaapi`. Kosong berarti encode dengan software. |

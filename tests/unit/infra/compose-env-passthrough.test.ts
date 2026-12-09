@@ -1,6 +1,6 @@
 // biome-ignore-all lint/suspicious/noTemplateCurlyInString: Contract assertions intentionally match Compose interpolation syntax.
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { readdirSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { load } from "js-yaml";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -70,6 +70,8 @@ const KNOWN_ENGINE_OVERRIDES = [
   "PDFCPU_PATH",
   "GS_PATH",
   "PANDOC_PATH",
+  "TESSERACT_PATH",
+  "CAIRE_PATH",
   "SNAPOTTER_FONT_FILE",
   "SNAPOTTER_FONT_FAMILY",
   "SNAPOTTER_HW_ACCEL",
@@ -89,6 +91,75 @@ describe("published Compose files pass documented engine overrides through", () 
       expect(missing, `${file} must carry NAME=\${NAME:-} for each of these`).toEqual([]);
     });
   }
+});
+
+/**
+ * The block above catches a documented override nobody forwards. It cannot see
+ * an override the code reads that nobody documented, which is how GS_PATH,
+ * PANDOC_PATH, TESSERACT_PATH and CAIRE_PATH went unnoticed (#1311). Scan the
+ * runtime sources for `*_PATH` env reads and require each one to be in the
+ * block or named here with a reason it is not a spawnable binary.
+ */
+const NON_BINARY_PATH_VARS: Record<string, string> = {
+  DOCS_PYTHON_VENV_PATH: "virtualenv directory for the docs build, not a binary",
+  FEATURE_MANIFEST_PATH: "path to docker/feature-manifest.json, not a binary",
+  FILES_STORAGE_PATH: "user-file storage directory, documented under File storage",
+  PYTHON_VENV_PATH: "AI sidecar virtualenv directory, not a binary",
+};
+
+function sourceFilesUnder(absoluteDir: string): string[] {
+  return readdirSync(absoluteDir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".ts"))
+    .map((entry) => join(entry.parentPath, entry.name));
+}
+
+function pathEnvNamesIn(absoluteFile: string): string[] {
+  const text = readFileSync(absoluteFile, "utf8");
+  const names = new Set<string>();
+  const patterns = [
+    /process\.env\.([A-Z][A-Z0-9_]*_PATH)\b/g,
+    /process\.env\[["']([A-Z][A-Z0-9_]*_PATH)["']\]/g,
+    /resolveBin\(\s*["']([A-Z][A-Z0-9_]*_PATH)["']/g,
+  ];
+  for (const pattern of patterns) {
+    for (const match of text.matchAll(pattern)) names.add(match[1]);
+  }
+  return [...names];
+}
+
+/** The `packages/<name>/src` trees plus `apps/api/src`, the runtime sources. */
+function runtimeSourceDirs(): string[] {
+  const packagesDir = resolve(root, "packages");
+  const packageDirs = readdirSync(packagesDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && entry.name !== "node_modules")
+    .map((entry) => resolve(packagesDir, entry.name, "src"));
+  return [...packageDirs, resolve(root, "apps/api/src")];
+}
+
+describe("every path env the runtime reads is documented or allowlisted", () => {
+  it("reports no undocumented *_PATH reads", () => {
+    const documented = new Set(
+      documentedEngineOverrides().filter((name) => name.endsWith("_PATH")),
+    );
+    const allowlisted = new Set(Object.keys(NON_BINARY_PATH_VARS));
+    const offenders: string[] = [];
+    for (const dir of runtimeSourceDirs()) {
+      let files: string[];
+      try {
+        files = sourceFilesUnder(dir);
+      } catch {
+        continue;
+      }
+      for (const file of files) {
+        for (const name of pathEnvNamesIn(file)) {
+          if (!documented.has(name) && !allowlisted.has(name)) {
+            offenders.push(`${name} (${file.slice(root.length + 1)})`);
+          }
+        }
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
 });
 
 /**
