@@ -1,4 +1,4 @@
-import { ANALYTICS_EVENTS, type TranslationKeys } from "@snapotter/shared";
+import { ANALYTICS_EVENTS, TOOL_SETTING_LIMITS, type TranslationKeys } from "@snapotter/shared";
 import {
   Contact,
   Download,
@@ -834,7 +834,7 @@ export function QrGenerateSettings() {
               id="qr-size"
               type="range"
               min={200}
-              max={2000}
+              max={TOOL_SETTING_LIMITS["qr-generate"].size}
               step={100}
               value={store.size}
               onChange={(e) => store.setSize(Number(e.target.value))}

@@ -30,5 +30,7 @@ export const TOOL_SETTING_LIMITS = {
   "watermark-text": { fontSize: MAX_RESIZE_OUTPUT_DIMENSION },
   "lqip-placeholder": { width: MAX_RESIZE_OUTPUT_DIMENSION },
   sharpening: { amount: 100_000_000 },
-  "qr-generate": { textLength: 7089 },
+  // The QR route has always accepted sizes up to 10,000; the panel stopped at
+  // 2,000. Both now read this entry (#5766).
+  "qr-generate": { textLength: 7089, size: 10_000 },
 } as const;

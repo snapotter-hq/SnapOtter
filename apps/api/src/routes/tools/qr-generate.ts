@@ -42,7 +42,7 @@ export const settingsSchema = z.object({
   // checks the lower byte capacity for the chosen error-correction level and
   // answers with a message naming it (#5380, #4406).
   text: z.string().min(1).max(TOOL_SETTING_LIMITS["qr-generate"].textLength),
-  size: z.number().min(100).max(10000).default(400),
+  size: z.number().min(100).max(TOOL_SETTING_LIMITS["qr-generate"].size).default(400),
   errorCorrection: z.enum(["L", "M", "Q", "H"]).default("M"),
   foreground: hexColor.default("#000000"),
   background: hexColor.default("#FFFFFF"),
