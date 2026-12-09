@@ -1,9 +1,9 @@
 ---
 title: "Hata kodları"
 description: "Hata gövdesinin yapısı, kararlı kodlar ve her biri için yapılması gerekenler."
-i18n_source_hash: abef7cb9a1df
+i18n_source_hash: fc63c2358d4c
 i18n_provenance: machine
-i18n_output_hash: 78f3661824ee
+i18n_output_hash: 8de175adca4b
 i18n_hash_version: 2
 ---
 
@@ -178,7 +178,7 @@ Yinelenen ekip veya rol adları genel `CONFLICT` döndürür, eksik bir ekip vey
 | `NESTING_TOO_DEEP` | 400 | JSON veya XML 100 seviyeden daha derin iç içe. | Belgeyi düzleştirin, ardından dönüştürün. |
 | `IMAGE_UNDECODABLE` | 400 | Görüntünün kodu çözülemiyor veya boyutları okunamıyor. Dosya hasarlı olabilir veya kod çözücünün desteklemediği bir kodlama kullanıyor olabilir. | Görüntüyü başka bir uygulamadan yeniden dışa aktarın veya önce PNG ya da JPEG'e dönüştürün. |
 | `INVALID_SETTINGS` | 400 | Bir ayar aralık dışında veya bu dosyaya uymuyor: görüntünün dışında bir kırpma, sıfır boyutlu bir yeniden boyutlandırma, animasyonda bulunmayan bir GIF karesi, var olmayan bir vesikalık fotoğraf şartnamesi. `error` metni ayarı belirtir. | `error` içinde belirtilen ayarı düzeltin, ardından yeniden deneyin. |
-| `CHART_DATA_INVALID` | 400 | Chart Maker dosyadan grafik verisini okuyamadı: CSV veya JSON ayrıştırılamıyor, sayısal sütun yok, 100'den fazla satır var veya negatif bir değer var. `error` metni hangisi olduğunu söyler. | En fazla 100 satırlık, her biri bir etiket ve sıfır veya daha büyük bir sayıdan oluşan CSV veya JSON gönderin. |
+| `CHART_DATA_INVALID` | 400 | Chart Maker dosyadan grafik verisini okuyamadı: CSV veya JSON ayrıştırılamıyor, sayısal sütun yok, sunucunun veri noktası üst sınırından fazla satır var veya negatif bir değer var. `error` metni hangisi olduğunu söyler. | Satırları üst sınır içinde kalan, her biri bir etiket ve sıfır veya daha büyük bir sayıdan oluşan CSV veya JSON gönderin. |
 | `NO_FACE_DETECTED` | 400 | Passport Photo görüntüde yüz bulamadı. | Net, önden çekilmiş, iyi aydınlatılmış bir fotoğraf gönderin. |
 | `TARGET_SIZE_UNREACHABLE` | 400 | Sıkıştırma veya vesikalık fotoğrafın boyut sınırı, ölçeği küçültülse bile dosyayı istenen boyutun altına indiremiyor. | Daha büyük bir hedef boyut isteyin veya önce görüntüyü kırpın. |
 | `TOO_MANY_PAGES` | 400 | OCR'den, bir işte işlediğinden daha fazla sayfa istendi. | Sayfa aralığıyla daha az sayfa seçin. |

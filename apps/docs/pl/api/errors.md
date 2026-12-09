@@ -1,9 +1,9 @@
 ---
 title: "Kody błędów"
 description: "Kształt treści błędu, stabilne kody i co zrobić w przypadku każdego z nich."
-i18n_source_hash: abef7cb9a1df
+i18n_source_hash: fc63c2358d4c
 i18n_provenance: machine
-i18n_output_hash: 7108950f9739
+i18n_output_hash: 7b7b11095939
 i18n_hash_version: 2
 ---
 
@@ -178,7 +178,7 @@ Narzędzia, uruchomienia wsadowe i potoki, które wymagają opcjonalnego pakietu
 | `NESTING_TOO_DEEP` | 400 | JSON lub XML jest zagnieżdżony na więcej niż 100 poziomów. | Spłaszczyć dokument, a następnie go przekonwertować. |
 | `IMAGE_UNDECODABLE` | 400 | Obrazu nie można zdekodować lub nie można odczytać jego wymiarów. Plik może być uszkodzony lub używać kodowania, którego dekoder nie obsługuje. | Wyeksportować obraz ponownie z innej aplikacji lub najpierw przekonwertować go do PNG lub JPEG. |
 | `INVALID_SETTINGS` | 400 | Ustawienie jest poza zakresem lub nie pasuje do tego pliku: kadrowanie poza obrazem, zmiana rozmiaru na zero, klatka GIF, której animacja nie ma, specyfikacja zdjęcia paszportowego, która nie istnieje. Tekst `error` wskazuje ustawienie. | Poprawić ustawienie wskazane w `error`, a następnie spróbować ponownie. |
-| `CHART_DATA_INVALID` | 400 | Chart Maker nie mógł odczytać danych wykresu z pliku: CSV lub JSON nie daje się sparsować, nie ma kolumny liczbowej, ma więcej niż 100 wierszy albo zawiera wartość ujemną. Tekst `error` podaje, który z tych przypadków zachodzi. | Wysłać CSV lub JSON z maksymalnie 100 wierszami, z których każdy to etykieta i liczba nie mniejsza od zera. |
+| `CHART_DATA_INVALID` | 400 | Chart Maker nie mógł odczytać danych wykresu z pliku: CSV lub JSON nie daje się sparsować, nie ma kolumny liczbowej, ma więcej wierszy niż limit punktów danych serwera albo zawiera wartość ujemną. Tekst `error` podaje, który z tych przypadków zachodzi. | Wysłać CSV lub JSON z liczbą wierszy w granicach limitu, z których każdy to etykieta i liczba nie mniejsza od zera. |
 | `NO_FACE_DETECTED` | 400 | Passport Photo nie znalazło twarzy na obrazie. | Wysłać wyraźne zdjęcie en face z dobrym oświetleniem. |
 | `TARGET_SIZE_UNREACHABLE` | 400 | Kompresja lub limit rozmiaru zdjęcia paszportowego nie może zmieścić pliku poniżej żądanego rozmiaru, nawet po jego zmniejszeniu. | Zażądać większego rozmiaru docelowego lub najpierw przyciąć obraz. |
 | `TOO_MANY_PAGES` | 400 | OCR otrzymało żądanie przetworzenia większej liczby stron, niż obsługuje w jednym zadaniu. | Wybrać mniej stron za pomocą zakresu stron. |

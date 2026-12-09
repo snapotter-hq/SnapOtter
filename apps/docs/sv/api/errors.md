@@ -1,9 +1,9 @@
 ---
 title: "Felkoder"
 description: "Felsvarets form, de stabila koderna och vad du ska göra åt var och en."
-i18n_source_hash: abef7cb9a1df
+i18n_source_hash: fc63c2358d4c
 i18n_provenance: machine
-i18n_output_hash: b2e07c0ec0fe
+i18n_output_hash: e8e1acdd6717
 i18n_hash_version: 2
 ---
 
@@ -178,7 +178,7 @@ Verktyg, batchkörningar och pipelines som behöver ett valfritt AI-paket använ
 | `NESTING_TOO_DEEP` | 400 | JSON- eller XML-data är nästlad mer än 100 nivåer djupt. | Platta ut dokumentet och konvertera det sedan. |
 | `IMAGE_UNDECODABLE` | 400 | Bilden kan inte avkodas, eller dess dimensioner kan inte läsas. Filen kan vara skadad eller använda en kodning som avkodaren inte stöder. | Exportera bilden på nytt från ett annat program, eller konvertera den till PNG eller JPEG först. |
 | `INVALID_SETTINGS` | 400 | En inställning ligger utanför intervallet eller passar inte den här filen: ett utsnitt utanför bilden, en storleksändring till noll, en GIF-bildruta som animeringen inte har, en passfotospecifikation som inte finns. Texten i `error` anger inställningen. | Rätta inställningen som anges i `error` och försök sedan igen. |
-| `CHART_DATA_INVALID` | 400 | Chart Maker kunde inte läsa diagramdata från filen: CSV- eller JSON-data kan inte tolkas, saknar numerisk kolumn, har fler än 100 rader eller har ett negativt värde. Texten i `error` anger vilket. | Skicka CSV eller JSON med upp till 100 rader, var och en med en etikett och ett tal som är noll eller större. |
+| `CHART_DATA_INVALID` | 400 | Chart Maker kunde inte läsa diagramdata från filen: CSV- eller JSON-data kan inte tolkas, saknar numerisk kolumn, har fler rader än serverns gräns för datapunkter eller har ett negativt värde. Texten i `error` anger vilket. | Skicka CSV eller JSON med rader inom gränsen, var och en med en etikett och ett tal som är noll eller större. |
 | `NO_FACE_DETECTED` | 400 | Passport Photo hittade inget ansikte i bilden. | Skicka ett tydligt foto framifrån med bra belysning. |
 | `TARGET_SIZE_UNREACHABLE` | 400 | Komprimering, eller ett passfotos storleksgräns, kan inte få filen under den begärda storleken, inte ens efter att ha skalat ned den. | Be om en större målstorlek eller beskär bilden först. |
 | `TOO_MANY_PAGES` | 400 | OCR ombads behandla fler sidor än den hanterar i ett jobb. | Välj färre sidor med sidintervallet. |

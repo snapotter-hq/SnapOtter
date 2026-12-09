@@ -1,9 +1,9 @@
 ---
 title: "錯誤碼"
 description: "錯誤回應的內容結構、穩定的錯誤碼，以及各項錯誤的處理方式。"
-i18n_source_hash: abef7cb9a1df
+i18n_source_hash: fc63c2358d4c
 i18n_provenance: machine
-i18n_output_hash: 4c881d950865
+i18n_output_hash: 1530be4d4c4e
 i18n_hash_version: 2
 ---
 
@@ -178,7 +178,7 @@ SCIM 路由傳回 RFC 7644 錯誤封套（`schemas`、`detail`、`status`，有�
 | `NESTING_TOO_DEEP` | 400 | JSON 或 XML 的巢狀層級超過 100 層。 | 請先將文件扁平化，然後再轉換。 |
 | `IMAGE_UNDECODABLE` | 400 | 無法解碼該圖片，或無法讀取其尺寸。檔案可能已損毀，或使用了解碼器不支援的編碼。 | 請從其他應用程式重新匯出圖片，或先轉換為 PNG 或 JPEG。 |
 | `INVALID_SETTINGS` | 400 | 某項設定超出範圍，或不適用於此檔案：裁切範圍在圖片之外、縮放為零、動畫中沒有指定的 GIF 影格、不存在的證件照規格。`error` 文字會指出是哪項設定。 | 請修正 `error` 中指出的設定，然後重試。 |
-| `CHART_DATA_INVALID` | 400 | 圖表製作工具無法從檔案讀取圖表資料：CSV 或 JSON 無法解析、沒有數值欄、超過 100 列，或含有負值。`error` 文字會說明是哪一種情況。 | 請傳送最多 100 列的 CSV 或 JSON，每列包含一個標籤與一個大於或等於零的數字。 |
+| `CHART_DATA_INVALID` | 400 | 圖表製作工具無法從檔案讀取圖表資料：CSV 或 JSON 無法解析、沒有數值欄、列數超過伺服器的資料點上限，或含有負值。`error` 文字會說明是哪一種情況。 | 請傳送列數在上限以內的 CSV 或 JSON，每列包含一個標籤與一個大於或等於零的數字。 |
 | `NO_FACE_DETECTED` | 400 | 證件照在圖片中找不到人臉。 | 請傳送光線良好、正面清晰的照片。 |
 | `TARGET_SIZE_UNREACHABLE` | 400 | 壓縮或證件照的大小限制，即使縮小後也無法讓檔案低於要求的大小。 | 請要求較大的目標大小，或先裁切圖片。 |
 | `TOO_MANY_PAGES` | 400 | OCR 被要求處理的頁數超過單一工作可處理的數量。 | 請以頁面範圍選擇較少的頁面。 |

@@ -1,9 +1,9 @@
 ---
 title: "Foutcodes"
 description: "De structuur van de foutbody, de stabiele codes en wat u bij elke code kunt doen."
-i18n_source_hash: abef7cb9a1df
+i18n_source_hash: fc63c2358d4c
 i18n_provenance: machine
-i18n_output_hash: 164f6496e9e9
+i18n_output_hash: e1a626cae64e
 i18n_hash_version: 2
 ---
 
@@ -178,7 +178,7 @@ Tools, batchruns en pipelines die een optionele AI-bundel nodig hebben, gebruike
 | `NESTING_TOO_DEEP` | 400 | De JSON of XML is meer dan 100 niveaus diep genest. | Maak het document vlak en converteer het daarna. |
 | `IMAGE_UNDECODABLE` | 400 | De afbeelding kan niet worden gedecodeerd, of de afmetingen kunnen niet worden gelezen. Het bestand kan beschadigd zijn of een codering gebruiken die de decoder niet ondersteunt. | Exporteer de afbeelding opnieuw vanuit een andere app, of converteer hem eerst naar PNG of JPEG. |
 | `INVALID_SETTINGS` | 400 | Een instelling valt buiten het bereik of past niet bij dit bestand: een uitsnede buiten de afbeelding, een formaatwijziging naar nul, een GIF-frame dat de animatie niet heeft, een pasfotospecificatie die niet bestaat. De tekst van `error` benoemt de instelling. | Corrigeer de instelling die in `error` wordt genoemd en probeer het opnieuw. |
-| `CHART_DATA_INVALID` | 400 | Chart Maker kon geen grafiekgegevens uit het bestand lezen: de CSV of JSON kan niet worden geparsed, heeft geen numerieke kolom, heeft meer dan 100 rijen, of heeft een negatieve waarde. De tekst van `error` zegt welke. | Stuur CSV of JSON met maximaal 100 rijen, elk met een label en een getal van nul of hoger. |
+| `CHART_DATA_INVALID` | 400 | Chart Maker kon geen grafiekgegevens uit het bestand lezen: de CSV of JSON kan niet worden geparsed, heeft geen numerieke kolom, heeft meer rijen dan de datapuntlimiet van de server, of heeft een negatieve waarde. De tekst van `error` zegt welke. | Stuur CSV of JSON met rijen binnen de limiet, elk met een label en een getal van nul of hoger. |
 | `NO_FACE_DETECTED` | 400 | Passport Photo vond geen gezicht in de afbeelding. | Stuur een duidelijke, frontale foto met goede belichting. |
 | `TARGET_SIZE_UNREACHABLE` | 400 | Compressie, of de groottelimiet van een pasfoto, kan het bestand niet onder de gevraagde grootte krijgen, zelfs niet na verkleining. | Vraag een grotere doelgrootte, of snijd de afbeelding eerst bij. |
 | `TOO_MANY_PAGES` | 400 | OCR kreeg het verzoek om meer pagina's te verwerken dan in één taak mogelijk is. | Selecteer minder pagina's met het paginabereik. |
