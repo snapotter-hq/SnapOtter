@@ -71,6 +71,7 @@ import { requestsInFlight, trackRequestsInFlight } from "./lib/requests-in-fligh
 import { ensureDefaultSettings } from "./lib/settings-helpers.js";
 import { assertStorageWritable } from "./lib/storage-writable.js";
 import { gatherSystemProperties } from "./lib/system-info.js";
+import { findOrphanedTeamMembers } from "./lib/team-orphans.js";
 import { parseTrustProxy } from "./lib/trust-proxy.js";
 import { waitForService } from "./lib/wait-for-service.js";
 import { requirePermission } from "./permissions.js";
@@ -730,6 +731,22 @@ if (await shouldRunStartupCleanup()) {
 
 // Start BullMQ worker pools (after route registration so the tool registry is full)
 startWorkers();
+
+// Warn when users.team points at a team that no longer exists. There is no
+// foreign key on the column (#1518), so an admin who set a quota or a legal hold
+// on "their" team has no way to learn that a member is no longer covered. The
+// Teams settings page shows the same data; the log is for installs nobody opens
+// that page on. Non-blocking: boot must not wait on a diagnostic.
+void findOrphanedTeamMembers()
+  .then(({ count, usernames }) => {
+    if (count > 0) {
+      app.log.warn(
+        { count, usernames },
+        "Users are assigned to a team that no longer exists; team quotas, retention, and legal holds skip them",
+      );
+    }
+  })
+  .catch((err) => app.log.warn({ err }, "Orphaned team-member check failed"));
 
 // Reconcile orphaned job rows. A jobs row created without a tool_id/pool (e.g. an
 // SSE-progress placeholder for a clientJobId whose client then disconnected) is

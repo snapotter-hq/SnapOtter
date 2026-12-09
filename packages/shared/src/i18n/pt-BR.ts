@@ -5529,6 +5529,9 @@ export const ptBR: TranslationKeys = {
       renameAction: "Renomear",
       deleteAction: "Excluir",
       totalMembers: "Total de membros",
+      orphanedMembersWarning:
+        "{count} usuário(s) estão atribuídos a uma equipe que não existe mais. As cotas, as regras de retenção e as retenções legais da equipe não os cobrem até que você os mova para uma equipe existente.",
+      orphanedMembersAffected: "Usuários afetados: {usernames}",
       nameRequired: "O nome da equipe é obrigatório",
       nameTooLong: "O nome da equipe deve ter 50 caracteres ou menos",
       duplicateName: "Já existe uma equipe com este nome",

@@ -5533,6 +5533,9 @@ export const pl: TranslationKeys = {
       renameAction: "Zmień nazwę",
       deleteAction: "Usuń",
       totalMembers: "Łączna liczba członków",
+      orphanedMembersWarning:
+        "{count} użytkowników jest przypisanych do zespołu, który już nie istnieje. Limity, zasady przechowywania i blokady prawne zespołu ich nie obejmują, dopóki nie przeniesiesz ich do istniejącego zespołu.",
+      orphanedMembersAffected: "Dotyczy użytkowników: {usernames}",
       nameRequired: "Nazwa zespołu jest wymagana",
       nameTooLong: "Nazwa zespołu nie może przekraczać 50 znaków",
       duplicateName: "Zespół o takiej nazwie już istnieje",

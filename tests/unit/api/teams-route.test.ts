@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   updatedValues: undefined as Record<string, unknown> | undefined,
   updateRowCount: 1,
   deleteWhere: vi.fn(() => Promise.resolve()),
+  execute: vi.fn(() => Promise.resolve({ rows: [] as Array<{ username: string }> })),
   requirePermission: vi.fn(() => () => Promise.resolve({ id: "admin-1", role: "admin" })),
 }));
 
@@ -71,6 +72,7 @@ vi.mock("../../../apps/api/src/db/index.js", () => {
     delete: () => ({
       where: mocks.deleteWhere,
     }),
+    execute: mocks.execute,
     transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(dbObj),
   };
   return {
@@ -111,6 +113,7 @@ describe("teams route logic", () => {
     mocks.selectQueue = [];
     mocks.selectFields = [];
     mocks.selectWhereCalls = [];
+    mocks.execute.mockResolvedValue({ rows: [] });
     mocks.insertedValues = undefined;
     mocks.insertRowCount = 1;
     mocks.updatedValues = undefined;
@@ -312,6 +315,28 @@ describe("teams route logic", () => {
       const selected = mocks.selectFields[0] as { memberCount: { sql: string } };
       expect(selected.memberCount.sql).toContain("users.team = teams.id");
       expect(selected.memberCount.sql).toContain("users.id <> 'anonymous'");
+    });
+
+    it("reports users whose team no longer exists (#1518)", async () => {
+      mocks.selectQueue = [
+        [
+          {
+            id: "default-team-00000000",
+            name: "Default",
+            storageQuota: null,
+            retentionHours: null,
+            memberCount: 1,
+            createdAt: new Date("2026-10-26T00:00:00.000Z"),
+          },
+        ],
+      ];
+      mocks.execute.mockResolvedValueOnce({ rows: [{ username: "ada" }, { username: "bob" }] });
+      const reply = makeReply();
+      await getHandler({}, reply);
+      expect(reply.statusCode).toBe(200);
+      expect(reply.payload).toMatchObject({
+        orphanedMembers: { count: 2, usernames: ["ada", "bob"] },
+      });
     });
 
     it("rejects duplicate team names on create and rename with 409", async () => {

@@ -877,6 +877,25 @@ describe("Teams", () => {
     expect(await openCreateForm()).toHaveAttribute("maxLength", "50");
   });
 
+  it("warns when members point at a team that no longer exists (#1518)", async () => {
+    apiGet.mockResolvedValueOnce({
+      teams: [team],
+      orphanedMembers: { count: 2, usernames: ["ada", "bob"] },
+    });
+    renderDe(<TeamsSection />);
+    const warning = await screen.findByRole("alert");
+    expect(warning).toHaveTextContent(format(s.teams.orphanedMembersWarning, { count: 2 }));
+    expect(warning).toHaveTextContent(
+      format(s.teams.orphanedMembersAffected, { usernames: "ada, bob" }),
+    );
+  });
+
+  it("shows no orphan warning when every member points at a real team", async () => {
+    renderDe(<TeamsSection />);
+    expect(await screen.findByRole("button", { name: s.teams.createButton })).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   async function openTeamMenu() {
     renderDe(<TeamsSection />);
     fireEvent.click(await screen.findByRole("button", { name: de.common.actions }));

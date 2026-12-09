@@ -5509,6 +5509,9 @@ export const vi: TranslationKeys = {
       renameAction: "Đổi tên",
       deleteAction: "Xóa",
       totalMembers: "Tổng thành viên",
+      orphanedMembersWarning:
+        "{count} người dùng được gán vào một nhóm không còn tồn tại. Hạn mức, quy tắc lưu trữ và lệnh giữ pháp lý của nhóm không áp dụng cho họ cho đến khi bạn chuyển họ sang một nhóm hiện có.",
+      orphanedMembersAffected: "Người dùng bị ảnh hưởng: {usernames}",
       nameRequired: "Tên nhóm là bắt buộc",
       nameTooLong: "Tên nhóm phải tối đa 50 ký tự",
       duplicateName: "Đã tồn tại nhóm có tên này",

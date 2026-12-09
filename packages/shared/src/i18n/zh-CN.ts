@@ -5166,6 +5166,9 @@ export const zhCN: TranslationKeys = {
       renameAction: "重命名",
       deleteAction: "删除",
       totalMembers: "总成员数",
+      orphanedMembersWarning:
+        "有 {count} 位用户被分配到了已不存在的团队。在将他们移到现有团队之前，团队配额、保留规则和法律保全不会覆盖他们。",
+      orphanedMembersAffected: "受影响的用户：{usernames}",
       nameRequired: "团队名称为必填项",
       nameTooLong: "团队名称不能超过 50 个字符",
       duplicateName: "该名称的团队已存在",

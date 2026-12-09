@@ -5541,6 +5541,9 @@ export const it: TranslationKeys = {
       renameAction: "Rinomina",
       deleteAction: "Elimina",
       totalMembers: "Totale membri",
+      orphanedMembersWarning:
+        "{count} utente/i sono assegnati a un team che non esiste più. Le quote, le regole di conservazione e i blocchi legali del team non li coprono finché non li sposti in un team esistente.",
+      orphanedMembersAffected: "Utenti interessati: {usernames}",
       nameRequired: "Il nome del team è obbligatorio",
       nameTooLong: "Il nome del team deve avere al massimo 50 caratteri",
       duplicateName: "Un team con questo nome esiste già",

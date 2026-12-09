@@ -5526,6 +5526,9 @@ export const uk: TranslationKeys = {
       renameAction: "Перейменувати",
       deleteAction: "Видалити",
       totalMembers: "Усього учасників",
+      orphanedMembersWarning:
+        "{count} користувачів призначено на команду, якої більше не існує. Квоти, правила зберігання та юридичні блокування команди на них не поширюються, доки ви не перемістите їх до наявної команди.",
+      orphanedMembersAffected: "Зачеплені користувачі: {usernames}",
       nameRequired: "Назва команди обов'язкова",
       nameTooLong: "Назва команди не може перевищувати 50 символів",
       duplicateName: "Команда з такою назвою вже існує",
