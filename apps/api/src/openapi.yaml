@@ -17163,7 +17163,7 @@ paths:
       operationId: mergeText
       tags: [Files]
       summary: Merge Text Files
-      description: Combine multiple text or Markdown files into one, in the order they are uploaded. Each file must be UTF-8 text. The output keeps the shared extension when every input has the same one, otherwise it is plain text. CSV inputs always come back as .txt, because each file brings its own header row.
+      description: Combine multiple text, Markdown or email files into one, in the order they are uploaded. Text files must be UTF-8; each .eml message is flattened to a short From, To, Date and Subject header block, an Attachments line with the attachment filenames, and the message body (its text/plain part, or the HTML converted to text). The output keeps the shared extension when every input has the same one, otherwise it is plain text. CSV inputs and any upload that includes an .eml come back as .txt, because each CSV file brings its own header row and an email is flattened to text.
       security:
         - bearerAuth: []
       requestBody:
@@ -17179,7 +17179,7 @@ paths:
                   items:
                     type: string
                     format: binary
-                  description: Two or more .txt, .md, .markdown, .csv or .log files to merge (2-50 files)
+                  description: Two or more .txt, .md, .markdown, .csv, .log or .eml files to merge (2-50 files)
                 settings:
                   type: string
                   description: |

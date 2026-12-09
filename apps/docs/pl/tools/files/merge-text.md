@@ -1,14 +1,14 @@
 ---
-description: "Połącz wiele plików tekstowych lub Markdown w jeden, w wybranej kolejności."
-i18n_source_hash: 9b3ddd1eba68
+description: "Połącz wiele plików tekstowych, Markdown lub e-mail w jeden, w wybranej kolejności."
+i18n_source_hash: 8d6dfe233283
 i18n_provenance: machine
-i18n_output_hash: 3501ff59e2a2
+i18n_output_hash: f5dea9e6b95c
 i18n_hash_version: 2
 ---
 
 # Scal pliki tekstowe {#merge-text}
 
-Połącz wiele plików tekstowych lub Markdown w jeden plik. Pliki są łączone w kolejności przesłania, więc jeśli kolejność ma znaczenie, zmień ją na liście plików przed uruchomieniem.
+Połącz wiele plików tekstowych, Markdown lub e-mail w jeden plik. Pliki są łączone w kolejności wysyłania, więc jeśli kolejność ma znaczenie, zmień ją na liście przed uruchomieniem.
 
 ## Punkt końcowy API {#api-endpoint}
 
@@ -45,10 +45,11 @@ curl -X POST http://localhost:1349/api/v1/tools/files/merge-text \
 
 ## Uwagi {#notes}
 
-- Akceptuje pliki `.txt`, `.md`, `.markdown`, `.csv` i `.log`, od 2 do 50 w jednym żądaniu.
-- Każdy plik musi być tekstem UTF-8. Plik binarny lub inny niż UTF-8 zostaje odrzucony, a jego nazwa pojawia się w komunikacie o błędzie.
-- Gdy wszystkie dane wejściowe mają to samo rozszerzenie, wynik je zachowuje (`merged.md`, `merged.log`). Mieszane dane wejściowe dają `merged.txt`.
+- Akceptuje pliki `.txt`, `.md`, `.markdown`, `.csv`, `.log` i `.eml`, od 2 do 50 w jednym żądaniu.
+- Każdy plik tekstowy musi być tekstem UTF-8. Plik binarny lub tekstowy inny niż UTF-8 zostaje odrzucony, a jego nazwa pojawia się w komunikacie o błędzie.
+- Każdy plik `.eml` jest spłaszczany przed połączeniem: krótki blok `From`, `To`, `Date` i `Subject` tylko z nagłówkami, które ma wiadomość, wiersz `Attachments` z nazwami załączników, jeśli są, a potem treść wiadomości. Zawartość załączników nie jest dołączana.
+- Część `text/plain` wiadomości ma pierwszeństwo; wiadomość zawierająca tylko HTML jest zamieniana na czytelny tekst. Plik `.eml`, którego nie można odczytać, zostaje odrzucony, a jego nazwa pojawia się w komunikacie o błędzie.
+- Gdy wszystkie dane wejściowe mają to samo rozszerzenie, wynik je zachowuje (`merged.md`, `merged.log`). Mieszane dane wejściowe oraz każde przesłanie zawierające plik `.eml` dają `merged.txt`.
 - Z `filename-heading` wynik Markdown używa nagłówków `# name.md`, a wynik w zwykłym tekście używa wierszy znaczników `==> name.txt <==`.
 - Puste wiersze na końcu każdego pliku są obcinane, aby separator znalazł się czysto między dokumentami. Początkowy znacznik kolejności bajtów jest pomijany.
 - Pliki CSV są łączone jako zwykły tekst. Użyj [Scal pliki CSV](./merge-csvs), aby połączyć tabele z jednym wierszem nagłówka.
-- Pliki e-mail `.eml` nie są jeszcze obsługiwane.

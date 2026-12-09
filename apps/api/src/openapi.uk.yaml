@@ -17408,7 +17408,7 @@ paths:
       tags:
         - Files
       summary: Об'єднання текстових файлів
-      description: Об'єднати кілька текстових або Markdown-файлів в один у порядку завантаження. Кожен файл має бути текстом у UTF-8. Якщо всі вхідні файли мають однакове розширення, результат зберігає його, інакше це звичайний текст. CSV-файли завжди повертаються як .txt, бо кожен файл має власний рядок заголовка.
+      description: Об'єднайте кілька текстових файлів, файлів Markdown або листів в один у порядку завантаження. Текстові файли мають бути в UTF-8; кожен лист .eml розгортається в короткий блок заголовків From, To, Date і Subject, рядок Attachments з назвами вкладень і тіло листа (його частину text/plain або HTML, перетворений на текст). Результат зберігає спільне розширення, якщо воно однакове в усіх вхідних файлів, інакше це простий текст. Вхідні файли CSV і будь-яке завантаження з файлом .eml повертаються як .txt, бо кожен файл CSV має власний рядок заголовка, а лист розгортається в текст.
       security:
         - bearerAuth: []
       requestBody:
@@ -17425,7 +17425,7 @@ paths:
                   items:
                     type: string
                     format: binary
-                  description: Два або більше файлів .txt, .md, .markdown, .csv або .log для об'єднання (2-50 файлів)
+                  description: Два або більше файлів .txt, .md, .markdown, .csv, .log або .eml для об'єднання (2-50 файлів)
                 settings:
                   type: string
                   description: |
@@ -32216,9 +32216,9 @@ x-i18n:
       provenance: machine
       outputHash: 34792b2d7d73
     paths./api/v1/tools/files/merge-text.post.description:
-      sourceHash: eb21d6096cf1
+      sourceHash: 8c8b25d3fe82
       provenance: machine
-      outputHash: 613964390e4b
+      outputHash: f840af3f09e4
     paths./api/v1/tools/files/yaml-json.post.summary:
       sourceHash: cd3e06c3d51d
       provenance: machine
@@ -39644,9 +39644,9 @@ x-i18n:
       provenance: machine
       outputHash: ab1752cdfc52
     ptr:/paths/~1api~1v1~1tools~1files~1merge-text/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: edb6ac1bcc24
+      sourceHash: aefa71238708
       provenance: machine
-      outputHash: 605f7823c88e
+      outputHash: 578f5f58bc75
     ptr:/paths/~1api~1v1~1tools~1files~1merge-text/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 26b420f88b74
       provenance: machine

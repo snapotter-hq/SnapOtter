@@ -13,10 +13,12 @@ describe("merge-text landing SEO copy (#5048)", () => {
     expect(seo.faqs.length).toBeGreaterThan(2);
   });
 
-  it("points CSV table merges at merge-csvs and says .eml is unsupported", () => {
-    const copy = [seo.longDescription, ...seo.faqs.map((f) => f.a)].join(" ");
+  it("points CSV table merges at merge-csvs and says .eml is flattened to text", () => {
+    const copy = [seo.longDescription, ...seo.features, ...seo.faqs.map((f) => f.a)].join(" ");
     expect(copy).toMatch(/Merge CSVs/);
     expect(copy).toMatch(/\.eml/);
+    expect(copy).toMatch(/flattened/i);
+    expect(copy).not.toMatch(/not yet|aren't accepted|unsupported/i);
   });
 
   it("keeps dashes out of the visible copy", () => {
