@@ -6230,7 +6230,7 @@ export const vi: TranslationKeys = {
       INVALID_SETTINGS:
         "Các cài đặt này không dùng được với tệp này. Hãy kiểm tra các giá trị rồi thử lại.",
       CHART_DATA_INVALID:
-        "Công cụ Tạo biểu đồ không đọc được dữ liệu biểu đồ từ tệp này. Hãy dùng CSV hoặc JSON có tối đa 100 hàng, mỗi hàng gồm một nhãn và một số từ 0 trở lên.",
+        "Công cụ Tạo biểu đồ không đọc được dữ liệu biểu đồ từ tệp này. Hãy dùng CSV hoặc JSON trong đó mỗi hàng gồm một nhãn và một số từ 0 trở lên, và dùng ít hàng hơn nếu tập dữ liệu quá lớn.",
       NO_FACE_DETECTED:
         "Không tìm thấy khuôn mặt. Hãy tải lên ảnh chụp chính diện, rõ nét và đủ sáng.",
       TARGET_SIZE_UNREACHABLE:

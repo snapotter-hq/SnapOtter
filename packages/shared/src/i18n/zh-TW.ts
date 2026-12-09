@@ -5843,7 +5843,7 @@ export const zhTW: TranslationKeys = {
       IMAGE_UNDECODABLE: "無法讀取此圖片。檔案可能已損壞，或使用了此工具不支援的編碼。",
       INVALID_SETTINGS: "這些設定不適用於此檔案。請檢查數值後再試一次。",
       CHART_DATA_INVALID:
-        "圖表製作工具無法從此檔案讀取圖表資料。請使用不超過 100 列的 CSV 或 JSON，每列包含一個標籤和一個大於或等於零的數字。",
+        "圖表製作工具無法從此檔案讀取圖表資料。請使用每列包含一個標籤和一個大於或等於零的數字的 CSV 或 JSON，並在資料量過大時減少列數。",
       NO_FACE_DETECTED: "未偵測到臉部。請上傳一張光線充足、正面且清晰的照片。",
       TARGET_SIZE_UNREACHABLE: "此檔案無法縮小到目標大小。請嘗試更大的目標。",
       TOO_MANY_PAGES: "此 PDF 頁數過多，無法一次處理。請選擇較少的頁面後再試一次。",

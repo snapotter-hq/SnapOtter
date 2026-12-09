@@ -6281,7 +6281,7 @@ export const nl: TranslationKeys = {
       INVALID_SETTINGS:
         "Deze instellingen werken niet met dit bestand. Controleer de waarden en probeer het opnieuw.",
       CHART_DATA_INVALID:
-        "Grafiekmaker kon geen grafiekgegevens uit dit bestand lezen. Gebruik CSV of JSON met maximaal 100 rijen, elk met een label en een getal van nul of meer.",
+        "Grafiekmaker kon geen grafiekgegevens uit dit bestand lezen. Gebruik CSV of JSON waarbij elke rij een label en een getal van nul of meer heeft, en gebruik minder rijen als de gegevensset erg groot is.",
       NO_FACE_DETECTED:
         "Er is geen gezicht gevonden. Upload een scherpe foto van voren met goede belichting.",
       TARGET_SIZE_UNREACHABLE:

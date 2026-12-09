@@ -6319,7 +6319,7 @@ export const de: TranslationKeys = {
       INVALID_SETTINGS:
         "Diese Einstellungen passen nicht zu dieser Datei. Prüfen Sie die Werte und versuchen Sie es erneut.",
       CHART_DATA_INVALID:
-        "Der Diagramm-Ersteller konnte aus dieser Datei keine Diagrammdaten lesen. Verwenden Sie CSV oder JSON mit höchstens 100 Zeilen, jeweils mit einer Beschriftung und einer Zahl von null oder mehr.",
+        "Der Diagramm-Ersteller konnte aus dieser Datei keine Diagrammdaten lesen. Verwenden Sie CSV oder JSON, bei denen jede Zeile eine Beschriftung und eine Zahl von null oder mehr enthält, und verwenden Sie bei einem sehr großen Datensatz weniger Zeilen.",
       NO_FACE_DETECTED:
         "Es wurde kein Gesicht gefunden. Laden Sie ein klares Foto von vorne mit guter Beleuchtung hoch.",
       TARGET_SIZE_UNREACHABLE:

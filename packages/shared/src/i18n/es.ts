@@ -6273,7 +6273,7 @@ export const es: TranslationKeys = {
       INVALID_SETTINGS:
         "Estos ajustes no funcionan con este archivo. Revisa los valores y vuelve a intentarlo.",
       CHART_DATA_INVALID:
-        "El Creador de gráficos no pudo leer datos de este archivo. Usa CSV o JSON con un máximo de 100 filas, cada una con una etiqueta y un número igual o mayor que cero.",
+        "El Creador de gráficos no pudo leer datos de este archivo. Usa CSV o JSON en el que cada fila tenga una etiqueta y un número igual o mayor que cero, y usa menos filas si el conjunto de datos es muy grande.",
       NO_FACE_DETECTED:
         "No se encontró ninguna cara. Sube una foto nítida, de frente y con buena iluminación.",
       TARGET_SIZE_UNREACHABLE:

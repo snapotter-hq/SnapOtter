@@ -6250,7 +6250,7 @@ export const sv: TranslationKeys = {
       INVALID_SETTINGS:
         "De här inställningarna fungerar inte med den här filen. Kontrollera värdena och försök igen.",
       CHART_DATA_INVALID:
-        "Diagramskaparen kunde inte läsa diagramdata från filen. Använd CSV eller JSON med högst 100 rader, var och en med en etikett och ett tal som är noll eller större.",
+        "Diagramskaparen kunde inte läsa diagramdata från filen. Använd CSV eller JSON där varje rad har en etikett och ett tal som är noll eller större, och använd färre rader om datamängden är mycket stor.",
       NO_FACE_DETECTED:
         "Inget ansikte hittades. Ladda upp ett skarpt foto taget rakt framifrån i bra ljus.",
       TARGET_SIZE_UNREACHABLE:

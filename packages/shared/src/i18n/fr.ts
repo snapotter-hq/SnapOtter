@@ -6299,7 +6299,7 @@ export const fr: TranslationKeys = {
       INVALID_SETTINGS:
         "Ces paramètres ne conviennent pas à ce fichier. Vérifiez les valeurs et réessayez.",
       CHART_DATA_INVALID:
-        "Le Créateur de graphiques n'a pas pu lire de données dans ce fichier. Utilisez un CSV ou un JSON de 100 lignes au maximum, chacune avec un libellé et un nombre supérieur ou égal à zéro.",
+        "Le Créateur de graphiques n'a pas pu lire de données dans ce fichier. Utilisez un CSV ou un JSON dont chaque ligne contient un libellé et un nombre supérieur ou égal à zéro, et moins de lignes si le jeu de données est très volumineux.",
       NO_FACE_DETECTED:
         "Aucun visage n'a été trouvé. Importez une photo nette, de face et bien éclairée.",
       TARGET_SIZE_UNREACHABLE:

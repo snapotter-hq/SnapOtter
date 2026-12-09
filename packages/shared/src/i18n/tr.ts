@@ -6259,7 +6259,7 @@ export const tr: TranslationKeys = {
         "Bu görüntü okunamıyor. Dosya bozuk olabilir veya bu aracın desteklemediği bir kodlama kullanıyor olabilir.",
       INVALID_SETTINGS: "Bu ayarlar bu dosyayla çalışmıyor. Değerleri kontrol edip tekrar deneyin.",
       CHART_DATA_INVALID:
-        "Grafik Oluşturucu bu dosyadan grafik verisi okuyamadı. Her satırında bir etiket ve sıfır ya da daha büyük bir sayı olan, en fazla 100 satırlık bir CSV veya JSON kullanın.",
+        "Grafik Oluşturucu bu dosyadan grafik verisi okuyamadı. Her satırında bir etiket ve sıfır ya da daha büyük bir sayı olan bir CSV veya JSON kullanın; veri kümesi çok büyükse daha az satır kullanın.",
       NO_FACE_DETECTED: "Yüz bulunamadı. İyi ışıkta, önden çekilmiş net bir fotoğraf yükleyin.",
       TARGET_SIZE_UNREACHABLE:
         "Bu dosya hedef boyuta kadar küçültülemiyor. Daha büyük bir hedef deneyin.",

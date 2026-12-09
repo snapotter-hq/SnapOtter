@@ -6251,7 +6251,7 @@ export const id: TranslationKeys = {
       INVALID_SETTINGS:
         "Pengaturan ini tidak cocok untuk file ini. Periksa nilainya dan coba lagi.",
       CHART_DATA_INVALID:
-        "Pembuat Grafik tidak dapat membaca data grafik dari file ini. Gunakan CSV atau JSON dengan paling banyak 100 baris, masing-masing berisi label dan angka nol atau lebih.",
+        "Pembuat Grafik tidak dapat membaca data grafik dari file ini. Gunakan CSV atau JSON dengan setiap baris berisi label dan angka nol atau lebih, dan gunakan lebih sedikit baris jika kumpulan data sangat besar.",
       NO_FACE_DETECTED:
         "Tidak ada wajah yang ditemukan. Unggah foto yang jelas, menghadap depan, dengan pencahayaan yang baik.",
       TARGET_SIZE_UNREACHABLE:
