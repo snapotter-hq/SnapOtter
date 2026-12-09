@@ -1030,8 +1030,7 @@ export const ru: TranslationKeys = {
     },
     "chart-maker": {
       name: "Создание диаграмм",
-      description:
-        "Создание столбчатых, линейных и круговых диаграмм из данных CSV или JSON, до 100 строк",
+      description: "Создание столбчатых, линейных и круговых диаграмм из данных CSV или JSON",
     },
     "convert-video": {
       name: "Конвертация видео",

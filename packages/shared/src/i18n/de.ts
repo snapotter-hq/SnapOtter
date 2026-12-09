@@ -1034,8 +1034,7 @@ export const de: TranslationKeys = {
     },
     "chart-maker": {
       name: "Diagramm-Ersteller",
-      description:
-        "Balken-, Linien- oder Kreisdiagramme aus CSV- oder JSON-Daten erstellen, bis zu 100 Zeilen",
+      description: "Balken-, Linien- oder Kreisdiagramme aus CSV- oder JSON-Daten erstellen",
     },
     "convert-video": {
       name: "Video konvertieren",

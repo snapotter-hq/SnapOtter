@@ -1032,8 +1032,7 @@ export const nl: TranslationKeys = {
     },
     "chart-maker": {
       name: "Grafiekmaker",
-      description:
-        "Maak staaf-, lijn- of cirkeldiagrammen van CSV- of JSON-gegevens, tot 100 rijen",
+      description: "Maak staaf-, lijn- of cirkeldiagrammen van CSV- of JSON-gegevens",
     },
     "convert-video": {
       name: "Video converteren",

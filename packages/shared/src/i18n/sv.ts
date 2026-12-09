@@ -1029,8 +1029,7 @@ export const sv: TranslationKeys = {
     },
     "chart-maker": {
       name: "Diagramskapare",
-      description:
-        "Skapa stapel-, linje- eller cirkeldiagram från CSV- eller JSON-data, upp till 100 rader",
+      description: "Skapa stapel-, linje- eller cirkeldiagram från CSV- eller JSON-data",
     },
     "convert-video": {
       name: "Konvertera video",

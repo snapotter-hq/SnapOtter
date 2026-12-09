@@ -1029,8 +1029,7 @@ export const uk: TranslationKeys = {
     },
     "chart-maker": {
       name: "Створення діаграм",
-      description:
-        "Створити стовпчикові, лінійні або кругові діаграми з даних CSV або JSON, до 100 рядків",
+      description: "Створити стовпчикові, лінійні або кругові діаграми з даних CSV або JSON",
     },
     "convert-video": {
       name: "Конвертація відео",
