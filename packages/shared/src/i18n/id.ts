@@ -775,6 +775,10 @@ export const id: TranslationKeys = {
       name: "Sunting Metadata Gambar",
       description: "Edit EXIF, IPTC, XMP, GPS, kata kunci, dan tanggal",
     },
+    "image-dpi": {
+      name: "Atur DPI Gambar",
+      description: "Atur atau ubah resolusi cetak (DPI) dan tampilkan DPI yang dimiliki berkas",
+    },
     "bulk-rename": {
       name: "Ganti Nama Massal",
       description: "Ganti nama banyak file dengan pola",
@@ -1855,6 +1859,27 @@ export const id: TranslationKeys = {
       progressLabel: "Menulis metadata",
       inspectFailed: "Gagal memeriksa file",
     },
+    "image-dpi": {
+      targetDpi: "DPI target",
+      mode: "Mode",
+      metadataOnly: "Ubah tag saja",
+      resample: "Sampel ulang piksel",
+      currentDpi: "DPI saat ini",
+      noDensity: "DPI tidak ditemukan",
+      noDensityHint:
+        "Gambar ini tidak memiliki DPI, jadi piksel tetap sama dan nilai baru hanya menentukan ukuran cetak.",
+      readingDpi: "Membaca DPI...",
+      dpiReadFailed: "DPI gambar ini tidak dapat dibaca. Anda tetap bisa menetapkannya.",
+      metadataOnlyOutcome:
+        "Piksel tetap {width} x {height}. Tercetak pada {widthIn} x {heightIn} inci.",
+      resampleOutcome:
+        "Tercetak pada {widthIn} x {heightIn} inci. Piksel menjadi {width} x {height}.",
+      unsupportedFormat:
+        "Format ini tidak dapat menyimpan resolusi cetak. Ubah dulu ke PNG, JPEG, atau TIFF.",
+      submit: "Atur DPI",
+      submitBatch: "Atur DPI ({count} berkas)",
+      progressLabel: "Mengatur DPI",
+    },
     "bulk-rename": {
       pattern: "Pola",
       patternHint: "Variabel: {{index}}, {{padded}}, {{original}}",
@@ -2875,6 +2900,9 @@ export const id: TranslationKeys = {
       channels: "Saluran",
       colorSpace: "Ruang Warna",
       density: "Kepadatan",
+      dpiValue: "{dpi} DPI",
+      printSize: "Ukuran cetak",
+      printSizeValue: "{widthIn} x {heightIn} inci ({widthCm} x {heightCm} cm)",
       bitDepth: "Kedalaman Bit",
       progressive: "Progresif",
       pages: "Halaman",
@@ -6322,6 +6350,8 @@ export const id: TranslationKeys = {
       IMAGE_TOO_LARGE: "Gambar ini terlalu besar untuk diproses. Kurangi dimensinya dan coba lagi.",
       RESULT_TOO_LARGE:
         "Hasil dari pengaturan ini akan terlalu besar. Gunakan gambar yang lebih kecil atau pengaturan yang menghasilkan hasil lebih kecil.",
+      DPI_UNSUPPORTED_FORMAT:
+        "Format berkas ini tidak dapat menyimpan resolusi cetak. Ubah ke PNG, JPEG, atau TIFF, lalu coba lagi.",
       NO_AUDIO_TRACK:
         "File ini tidak memiliki trek audio. Pilih file yang berisi audio dan coba lagi.",
       IMAGE_UNDECODABLE:

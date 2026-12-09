@@ -18567,6 +18567,67 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/image-dpi:
+    post:
+      operationId: imageDpi
+      tags:
+        - Image
+      summary: Atur DPI gambar
+      description: Tulis resolusi cetak (DPI) ke PNG, JPEG, atau TIFF dan laporkan DPI yang dibawa masukan. Mode tag saja mempertahankan kisi piksel dan mengubah ukuran cetak; sampel ulang mempertahankan ukuran cetak dan menskalakan piksel.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: File gambar yang akan diproses
+                settings:
+                  type: string
+                  description: |
+                    String JSON dengan opsi:
+                    - `dpi` (bilangan bulat 1-2400, default 300) - Resolusi cetak yang ditulis
+                    - `mode` (string, default "metadataOnly") - Salah satu: metadataOnly, resample
+            example:
+              file: photo.png
+              settings: '{"dpi":300,"mode":"metadataOnly"}'
+      responses:
+        '200':
+          description: Gambar yang telah diproses
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: Input tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Autentikasi diperlukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/image-pad:
     post:
       operationId: imagePad
@@ -32340,6 +32401,14 @@ x-i18n:
       sourceHash: f3d5b592526a
       provenance: machine
       outputHash: 62177d9bcc9d
+    paths./api/v1/tools/image/image-dpi.post.summary:
+      sourceHash: d8401e99a8d3
+      provenance: machine
+      outputHash: 3f92af3a6a7b
+    paths./api/v1/tools/image/image-dpi.post.description:
+      sourceHash: c429059c41c2
+      provenance: machine
+      outputHash: cb79c0a42566
     paths./api/v1/tools/image/image-pad.post.summary:
       sourceHash: 7cbc7ca5de5b
       provenance: machine
@@ -40033,6 +40102,26 @@ x-i18n:
       provenance: machine
       outputHash: db69d352a2cb
     ptr:/paths/~1api~1v1~1tools~1image~1duotone/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 9570566f65ab
+    ptr:/paths/~1api~1v1~1tools~1image~1image-dpi/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 98a38389e6c1
+      provenance: machine
+      outputHash: 85733563b36d
+    ptr:/paths/~1api~1v1~1tools~1image~1image-dpi/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 343fff413cee
+      provenance: machine
+      outputHash: 66cbf0327bd0
+    ptr:/paths/~1api~1v1~1tools~1image~1image-dpi/post/responses/200/description:
+      sourceHash: 82f006c19be1
+      provenance: machine
+      outputHash: 2cd5716f7e7e
+    ptr:/paths/~1api~1v1~1tools~1image~1image-dpi/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: db69d352a2cb
+    ptr:/paths/~1api~1v1~1tools~1image~1image-dpi/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 9570566f65ab

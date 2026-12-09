@@ -1,8 +1,8 @@
 ---
 description: "Kompletna dokumentacja API REST. Punkty końcowe narzędzi, przetwarzanie wsadowe, potoki, biblioteka plików, uwierzytelnianie, zespoły i operacje administracyjne."
-i18n_source_hash: 7b659794738c
+i18n_source_hash: 709e5f6e39a4
 i18n_provenance: human
-i18n_output_hash: 4ee23f3a091d
+i18n_output_hash: 5336bd989602
 i18n_hash_version: 2
 ---
 
@@ -182,6 +182,7 @@ Ustawienia wstępne kompresji działają tak samo. `compress-image-to-20kb`, `co
 | `optimize-svg` | Optymalizacja SVG | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | Usuwanie metadanych | - |
 | `edit-metadata` | Edycja metadanych | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
+| `image-dpi` | Ustaw DPI obrazu | `dpi` (1-2400, ustawienia 72/96/150/300/600), `mode` (metadataOnly/resample) |
 | `bulk-rename` | Zmiana nazw zbiorczo | `pattern` (obsługuje `{n}`, `{date}`, `{original}`), `startIndex`, `padding` |
 | `image-to-pdf` | Obraz do PDF | `pageSize` (A4/Letter/...), `orientation`, `margin`, `targetSize` ({value, unit}) |
 | `favicon` | Generator favicon | `padding`, `backgroundColor`, `borderRadius` - generuje wszystkie standardowe rozmiary |

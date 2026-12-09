@@ -18,6 +18,7 @@ const UNLINKED_TOOL_IDS = new Set<string>([
   ...COMPRESS_PRESETS.map((preset) => preset.id),
   "remove-gif-background",
   "rounded-crop",
+  "image-dpi",
 ]);
 
 /**

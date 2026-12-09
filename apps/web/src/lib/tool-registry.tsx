@@ -144,6 +144,11 @@ const EditMetadataSettings = lazy(() =>
     default: m.EditMetadataSettings,
   })),
 );
+const ImageDpiSettings = lazy(() =>
+  import("@/components/tools/image-dpi-settings").then((m) => ({
+    default: m.ImageDpiSettings,
+  })),
+);
 const ColorSettings = lazy(() =>
   import("@/components/tools/color-settings").then((m) => ({ default: m.ColorSettings })),
 );
@@ -1036,6 +1041,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["compress-image-to-500kb", { Settings: CompressPresetSettings }],
   ["strip-metadata", { Settings: StripMetadataSettings }],
   ["edit-metadata", { Settings: EditMetadataSettings }],
+  ["image-dpi", { Settings: ImageDpiSettings }],
 
   // Color adjustments (consolidated)
   [

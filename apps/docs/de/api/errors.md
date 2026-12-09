@@ -1,9 +1,9 @@
 ---
 description: "Das Format des Fehlerkörpers, die stabilen Codes und was bei jedem Code zu tun ist."
 title: "Fehlercodes"
-i18n_source_hash: 661c32f661f9
+i18n_source_hash: dcc32cca30d1
 i18n_provenance: machine
-i18n_output_hash: 51b107d01745
+i18n_output_hash: 5fa051eae598
 i18n_hash_version: 2
 ---
 
@@ -164,6 +164,7 @@ Tools, Batch-Läufe und Pipelines, die ein optionales KI-Bundle benötigen, verw
 | `IMAGE_TOO_LARGE` | 400 | Das Bild hat mehr Pixel, als der Decoder akzeptiert. | Senden Sie ein kleineres Bild. |
 | `SVG_TOO_COMPLEX` | 400 | Die SVG-Rasterisierung wurde nicht innerhalb von `JOB_TIMEOUT_FAST_S` abgeschlossen. Meist sind Filter auf Formen schuld, die `<use>` wiederholt, da jede Kopie den Filter neu zeichnet. | Vereinfachen Sie die Filter oder die wiederholten Formen, oder bitten Sie einen Administrator, das Limit zu erhöhen. |
 | `RESULT_TOO_LARGE` | 400 | Die Einstellungen würden ein Bild erzeugen, das größer ist, als das Encoder- oder Pixellimit erlaubt. | Verwenden Sie ein kleineres Bild oder Einstellungen, die ein kleineres Ergebnis liefern. |
+| `DPI_UNSUPPORTED_FORMAT` | 400 | Bild-DPI festlegen erhielt eine WebP-, GIF-, AVIF- oder JXL-Datei, und diese Container können keine Druckauflösung speichern. | Konvertieren Sie das Bild zuerst in PNG, JPEG oder TIFF und legen Sie dann die DPI fest. |
 | `PROCESSING_TIMEOUT` | 422 | Content-aware resize hat für dieses Bild das Zeitlimit der Engine überschritten. | Verwenden Sie ein kleineres Bild oder eine größere Zielgröße. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice oder pandoc konnte das Dokument nicht öffnen. Es ist möglicherweise beschädigt, passwortgeschützt oder nicht im Format, das seine Dateiendung angibt. | Prüfen Sie, ob sich die Datei in einer Office-App öffnen lässt, und senden Sie sie dann erneut. |
 | `PDF_DAMAGED` | 400 | Die PDF-Engine hat eine beschädigte Dokumentstruktur gefunden. | Lassen Sie die Datei durch Repair PDF laufen und versuchen Sie es dann erneut. |

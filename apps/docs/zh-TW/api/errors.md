@@ -1,9 +1,9 @@
 ---
 title: "錯誤碼"
 description: "錯誤回應的內容結構、穩定的錯誤碼，以及各項錯誤的處理方式。"
-i18n_source_hash: 661c32f661f9
+i18n_source_hash: dcc32cca30d1
 i18n_provenance: machine
-i18n_output_hash: 4c4c81b37dbe
+i18n_output_hash: ecb2753028de
 i18n_hash_version: 2
 ---
 
@@ -164,6 +164,7 @@ SCIM 路由傳回 RFC 7644 錯誤封套（`schemas`、`detail`、`status`，有�
 | `IMAGE_TOO_LARGE` | 400 | 圖片的像素數超過解碼器可接受的範圍。 | 請傳送較小的圖片。 |
 | `SVG_TOO_COMPLEX` | 400 | SVG 未能在 `JOB_TIMEOUT_FAST_S` 內完成點陣化。常見原因是 `<use>` 重複的圖形上套用了濾鏡，因為每一份複本都會重新繪製濾鏡。 | 請簡化濾鏡或重複的圖形，或請管理員調高上限。 |
 | `RESULT_TOO_LARGE` | 400 | 這些設定會產生超出編碼器或像素上限所允許大小的圖片。 | 請使用較小的圖片，或能產生較小結果的設定。 |
+| `DPI_UNSUPPORTED_FORMAT` | 400 | 設定圖片 DPI 收到 WebP、GIF、AVIF 或 JXL 檔案，而這些容器無法儲存列印解析度。 | 請先將圖片轉換為 PNG、JPEG 或 TIFF，再設定 DPI。 |
 | `PROCESSING_TIMEOUT` | 422 | Content-aware resize 處理此圖片時超過引擎的時間限制。 | 嘗試使用更小的圖片或更大的目標尺寸。 |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice 或 pandoc 無法開啟該文件。文件可能已損毀、受密碼保護，或實際格式與副檔名不符。 | 請確認檔案能在辦公室軟體中開啟，然後重新傳送。 |
 | `PDF_DAMAGED` | 400 | PDF 引擎發現文件結構損毀。 | 請先以修復 PDF 處理該檔案，然後重試。 |

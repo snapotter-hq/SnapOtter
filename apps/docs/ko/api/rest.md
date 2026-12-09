@@ -1,8 +1,8 @@
 ---
 description: "전체 REST API 레퍼런스. 도구 엔드포인트, 배치 처리, 파이프라인, 파일 라이브러리, 인증, 팀, 관리 작업."
-i18n_source_hash: 7b659794738c
+i18n_source_hash: 709e5f6e39a4
 i18n_provenance: human
-i18n_output_hash: 76a9665507d7
+i18n_output_hash: 34233a193d77
 i18n_hash_version: 2
 ---
 
@@ -182,6 +182,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `optimize-svg` | SVG 최적화 | `precision`(0-8), `multipass`(bool), `removeMetadata`(bool), `pretty`(bool) |
 | `strip-metadata` | 메타데이터 제거 | - |
 | `edit-metadata` | 메타데이터 편집 | `title`, `description`, `author`, `copyright`, `keywords`, `gps`(lat/lon), `dateTime` |
+| `image-dpi` | 이미지 DPI 설정 | `dpi`(1-2400, 프리셋 72/96/150/300/600), `mode`(metadataOnly/resample) |
 | `bulk-rename` | 일괄 이름 변경 | `pattern`(`{n}`, `{date}`, `{original}` 지원), `startIndex`, `padding` |
 | `image-to-pdf` | 이미지를 PDF로 | `pageSize`(A4/Letter/...), `orientation`, `margin`, `targetSize`({value, unit}) |
 | `favicon` | 파비콘 생성기 | `padding`, `backgroundColor`, `borderRadius` - 모든 표준 크기를 생성합니다 |

@@ -555,6 +555,10 @@ export const hi: TranslationKeys = {
       name: "इमेज मेटाडेटा संपादित करें",
       description: "EXIF, IPTC, XMP, GPS, कीवर्ड और तारीखें संपादित करें",
     },
+    "image-dpi": {
+      name: "इमेज DPI सेट करें",
+      description: "प्रिंट रिज़ॉल्यूशन (DPI) सेट या बदलें और फ़ाइल में मौजूद DPI दिखाएं",
+    },
     "bulk-rename": {
       name: "बल्क रीनेम",
       description: "पैटर्न का उपयोग करके कई फाइलों के नाम बदलें",
@@ -1620,6 +1624,24 @@ export const hi: TranslationKeys = {
       progressLabel: "मेटाडेटा लिखा जा रहा है",
       inspectFailed: "फाइल जांचने में विफल",
     },
+    "image-dpi": {
+      targetDpi: "लक्ष्य DPI",
+      mode: "मोड",
+      metadataOnly: "सिर्फ़ टैग बदलें",
+      resample: "पिक्सेल फिर से सैंपल करें",
+      currentDpi: "मौजूदा DPI",
+      noDensity: "कोई DPI नहीं मिला",
+      noDensityHint: "इस इमेज में DPI नहीं है, इसलिए पिक्सेल वैसे ही रहेंगे और नई वैल्यू सिर्फ़ प्रिंट साइज़ तय करेगी।",
+      readingDpi: "DPI पढ़ी जा रही है...",
+      dpiReadFailed: "इस इमेज की DPI नहीं पढ़ी जा सकी। आप फिर भी एक सेट कर सकते हैं।",
+      metadataOnlyOutcome:
+        "पिक्सेल {width} x {height} ही रहेंगे। {widthIn} x {heightIn} इंच पर प्रिंट होगा।",
+      resampleOutcome: "{widthIn} x {heightIn} इंच पर प्रिंट होगा। पिक्सेल {width} x {height} हो जाएंगे।",
+      unsupportedFormat: "यह फ़ॉर्मैट प्रिंट रिज़ॉल्यूशन नहीं रख सकता। पहले इसे PNG, JPEG या TIFF में बदलें।",
+      submit: "DPI सेट करें",
+      submitBatch: "DPI सेट करें ({count} फ़ाइलें)",
+      progressLabel: "DPI सेट हो रही है",
+    },
     "bulk-rename": {
       pattern: "पैटर्न",
       patternHint: "वेरिएबल: {{index}}, {{padded}}, {{original}}",
@@ -2628,6 +2650,9 @@ export const hi: TranslationKeys = {
       channels: "चैनल",
       colorSpace: "कलर स्पेस",
       density: "डेंसिटी",
+      dpiValue: "{dpi} DPI",
+      printSize: "प्रिंट साइज़",
+      printSizeValue: "{widthIn} x {heightIn} इंच ({widthCm} x {heightCm} सेमी)",
       bitDepth: "बिट डेप्थ",
       progressive: "प्रोग्रेसिव",
       pages: "पेज",
@@ -6038,6 +6063,8 @@ export const hi: TranslationKeys = {
       IMAGE_TOO_LARGE: "यह इमेज प्रोसेस करने के लिए बहुत बड़ी है। इसका आकार कम करें और दोबारा कोशिश करें।",
       RESULT_TOO_LARGE:
         "इन सेटिंग्स से बनने वाला नतीजा बहुत बड़ा होगा। छोटी इमेज या ऐसी सेटिंग्स इस्तेमाल करें जिनसे छोटा नतीजा बने।",
+      DPI_UNSUPPORTED_FORMAT:
+        "इस फ़ाइल का फ़ॉर्मैट प्रिंट रिज़ॉल्यूशन नहीं रख सकता। इसे PNG, JPEG या TIFF में बदलकर फिर से कोशिश करें।",
       NO_AUDIO_TRACK: "इस फ़ाइल में कोई ऑडियो ट्रैक नहीं है। ऑडियो वाली फ़ाइल चुनें और दोबारा कोशिश करें।",
       IMAGE_UNDECODABLE:
         "यह इमेज पढ़ी नहीं जा सकी। फ़ाइल खराब हो सकती है या ऐसी एन्कोडिंग में हो सकती है जिसे यह टूल सपोर्ट नहीं करता।",

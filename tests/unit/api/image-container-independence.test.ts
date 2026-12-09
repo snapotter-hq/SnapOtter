@@ -183,6 +183,8 @@ const NOT_SINGLE_IMAGE: Record<string, string> = {
 /** Registered, single image in and out, but not runnable in a unit test. */
 const NOT_RUNNABLE: Record<string, string> = {
   "content-aware-resize": "shells out to the caire binary, absent in CI",
+  "image-dpi":
+    "refuses GIF and WebP on purpose: only PNG, JPEG and TIFF can carry a print resolution",
   split: "registered, but answers with a ZIP of tiles rather than one image",
   histogram: "v2-only contract: no single-buffer process to call",
   "lqip-placeholder": "v2-only contract: no single-buffer process to call",

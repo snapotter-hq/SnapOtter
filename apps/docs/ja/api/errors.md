@@ -1,9 +1,9 @@
 ---
 title: "エラーコード"
 description: "エラーボディの形式、安定したコード、そして各コードへの対処方法です。"
-i18n_source_hash: 661c32f661f9
+i18n_source_hash: dcc32cca30d1
 i18n_provenance: machine
-i18n_output_hash: 053f83d1ac5e
+i18n_output_hash: 7dbc4f5b4adf
 i18n_hash_version: 2
 ---
 
@@ -164,6 +164,7 @@ SCIM ルートは RFC 7644 のエラーエンベロープ（`schemas`、`detail`
 | `IMAGE_TOO_LARGE` | 400 | 画像のピクセル数が、デコーダーが受け付ける数を超えています。 | より小さい画像を送信してください。 |
 | `SVG_TOO_COMPLEX` | 400 | SVG が `JOB_TIMEOUT_FAST_S` 以内にラスタライズを完了しませんでした。原因はたいてい、`<use>` が繰り返す図形に付けたフィルターで、コピーごとにフィルターが再描画されるためです。 | フィルターや繰り返される図形を簡素化するか、管理者に上限の引き上げを依頼してください。 |
 | `RESULT_TOO_LARGE` | 400 | この設定では、エンコーダーまたはピクセル数の上限を超える大きさの画像になります。 | より小さい画像を使うか、結果が小さくなる設定を使ってください。 |
+| `DPI_UNSUPPORTED_FORMAT` | 400 | 画像のDPIを設定が WebP、GIF、AVIF、JXL ファイルを受け取りましたが、これらのコンテナは印刷解像度を保存できません。 | 先に画像を PNG、JPEG、TIFF に変換してから DPI を設定してください。 |
 | `PROCESSING_TIMEOUT` | 422 | Content-aware resize がこの画像の処理でエンジンの制限時間を超えました。 | より小さい画像か、より大きな目標サイズを試してください。 |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice または pandoc がドキュメントを開けませんでした。破損しているか、パスワードで保護されているか、拡張子が示す形式ではない可能性があります。 | ファイルがオフィスアプリで開けることを確認してから、再度送信してください。 |
 | `PDF_DAMAGED` | 400 | PDF エンジンがドキュメント構造の破損を検出しました。 | ファイルを PDF 修復にかけてから再試行してください。 |

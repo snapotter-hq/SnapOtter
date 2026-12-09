@@ -22,6 +22,9 @@ const CONTROLS: Record<string, React.LazyExoticComponent<React.FC<ControlProps>>
   "strip-metadata": lazy(() =>
     import("./strip-metadata-settings").then((m) => ({ default: m.StripMetadataControls })),
   ),
+  "image-dpi": lazy(() =>
+    import("./image-dpi-settings").then((m) => ({ default: m.ImageDpiControls })),
+  ),
   border: lazy(() => import("./border-settings").then((m) => ({ default: m.BorderControls }))),
   "watermark-text": lazy(() =>
     import("./watermark-text-settings").then((m) => ({ default: m.WatermarkTextControls })),

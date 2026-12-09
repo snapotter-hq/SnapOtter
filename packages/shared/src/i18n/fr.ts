@@ -776,6 +776,11 @@ export const fr: TranslationKeys = {
       name: "Modifier les métadonnées d'une image",
       description: "Modifiez EXIF, IPTC, XMP, GPS, mots-clés et dates",
     },
+    "image-dpi": {
+      name: "Définir la résolution DPI",
+      description:
+        "Définissez ou modifiez la résolution d'impression (DPI) et affichez celle du fichier",
+    },
     "bulk-rename": {
       name: "Renommage par lot",
       description: "Renommez plusieurs fichiers avec des motifs",
@@ -1868,6 +1873,28 @@ export const fr: TranslationKeys = {
       progressLabel: "Écriture des métadonnées",
       inspectFailed: "Impossible d'analyser le fichier",
     },
+    "image-dpi": {
+      targetDpi: "DPI cible",
+      mode: "Mode",
+      metadataOnly: "Changer uniquement la balise",
+      resample: "Rééchantillonner les pixels",
+      currentDpi: "DPI actuel",
+      noDensity: "Aucune DPI trouvée",
+      noDensityHint:
+        "Cette image n'a pas de DPI : les pixels restent identiques et la nouvelle valeur ne définit que la taille d'impression.",
+      readingDpi: "Lecture de la DPI...",
+      dpiReadFailed:
+        "Impossible de lire la DPI de cette image. Vous pouvez tout de même en définir une.",
+      metadataOnlyOutcome:
+        "Les pixels restent {width} x {height}. Impression à {widthIn} x {heightIn} pouces.",
+      resampleOutcome:
+        "Impression à {widthIn} x {heightIn} pouces. Les pixels passent à {width} x {height}.",
+      unsupportedFormat:
+        "Ce format ne peut pas stocker de résolution d'impression. Convertissez-le d'abord en PNG, JPEG ou TIFF.",
+      submit: "Définir la DPI",
+      submitBatch: "Définir la DPI ({count} fichiers)",
+      progressLabel: "Définition de la DPI",
+    },
     "bulk-rename": {
       pattern: "Motif",
       patternHint: "Variables : {{index}}, {{padded}}, {{original}}",
@@ -2895,6 +2922,9 @@ export const fr: TranslationKeys = {
       channels: "Canaux",
       colorSpace: "Espace colorimétrique",
       density: "Densité",
+      dpiValue: "{dpi} DPI",
+      printSize: "Taille d'impression",
+      printSizeValue: "{widthIn} x {heightIn} po ({widthCm} x {heightCm} cm)",
       bitDepth: "Profondeur de bits",
       progressive: "Progressif",
       pages: "Pages",
@@ -6373,6 +6403,8 @@ export const fr: TranslationKeys = {
         "Cette image est trop grande pour être traitée. Réduisez ses dimensions et réessayez.",
       RESULT_TOO_LARGE:
         "Le résultat produit par ces réglages serait trop grand. Utilisez une image plus petite ou des réglages qui donnent un résultat plus petit.",
+      DPI_UNSUPPORTED_FORMAT:
+        "Le format de ce fichier ne peut pas stocker de résolution d'impression. Convertissez-le en PNG, JPEG ou TIFF, puis réessayez.",
       NO_AUDIO_TRACK:
         "Ce fichier n'a pas de piste audio. Choisissez un fichier avec de l'audio et réessayez.",
       IMAGE_UNDECODABLE:

@@ -764,6 +764,10 @@ export const ko: TranslationKeys = {
       name: "이미지 메타데이터 편집",
       description: "EXIF, IPTC, XMP, GPS, 키워드 및 날짜 편집",
     },
+    "image-dpi": {
+      name: "이미지 DPI 설정",
+      description: "인쇄 해상도(DPI)를 설정하거나 변경하고 파일에 있는 DPI를 표시합니다",
+    },
     "bulk-rename": { name: "일괄 이름 변경", description: "패턴으로 여러 파일 일괄 이름 변경" },
     "image-to-pdf": {
       name: "이미지를 PDF로",
@@ -1797,6 +1801,27 @@ export const ko: TranslationKeys = {
       progressLabel: "메타데이터 기록 중",
       inspectFailed: "파일을 검사하지 못했습니다",
     },
+    "image-dpi": {
+      targetDpi: "목표 DPI",
+      mode: "모드",
+      metadataOnly: "태그만 변경",
+      resample: "픽셀 다시 샘플링",
+      currentDpi: "현재 DPI",
+      noDensity: "DPI 없음",
+      noDensityHint:
+        "이 이미지에는 DPI가 없어 픽셀은 그대로 유지되고 새 값은 인쇄 크기만 정합니다.",
+      readingDpi: "DPI 읽는 중...",
+      dpiReadFailed: "이 이미지의 DPI를 읽지 못했습니다. 그래도 설정할 수 있습니다.",
+      metadataOnlyOutcome:
+        "픽셀은 {width} x {height}로 유지됩니다. {widthIn} x {heightIn}인치로 인쇄됩니다.",
+      resampleOutcome:
+        "{widthIn} x {heightIn}인치로 인쇄됩니다. 픽셀은 {width} x {height}가 됩니다.",
+      unsupportedFormat:
+        "이 형식은 인쇄 해상도를 저장할 수 없습니다. 먼저 PNG, JPEG 또는 TIFF로 변환하세요.",
+      submit: "DPI 설정",
+      submitBatch: "DPI 설정({count}개 파일)",
+      progressLabel: "DPI 설정 중",
+    },
     "bulk-rename": {
       pattern: "패턴",
       patternHint: "변수: {{index}}, {{padded}}, {{original}}",
@@ -2808,6 +2833,9 @@ export const ko: TranslationKeys = {
       channels: "채널",
       colorSpace: "색상 공간",
       density: "밀도",
+      dpiValue: "{dpi} DPI",
+      printSize: "인쇄 크기",
+      printSizeValue: "{widthIn} x {heightIn}인치({widthCm} x {heightCm} cm)",
       bitDepth: "비트 심도",
       progressive: "프로그레시브",
       pages: "페이지 수",
@@ -6232,6 +6260,8 @@ export const ko: TranslationKeys = {
       IMAGE_TOO_LARGE: "이 이미지는 너무 커서 처리할 수 없습니다. 크기를 줄이고 다시 시도하세요.",
       RESULT_TOO_LARGE:
         "이 설정으로 만들어질 결과가 너무 큽니다. 더 작은 이미지나 더 작은 결과를 만드는 설정을 사용하세요.",
+      DPI_UNSUPPORTED_FORMAT:
+        "이 파일 형식은 인쇄 해상도를 저장할 수 없습니다. PNG, JPEG 또는 TIFF로 변환한 후 다시 시도하세요.",
       NO_AUDIO_TRACK:
         "이 파일에는 오디오 트랙이 없습니다. 오디오가 있는 파일을 선택하고 다시 시도하세요.",
       IMAGE_UNDECODABLE:

@@ -777,6 +777,10 @@ export const nl: TranslationKeys = {
       name: "Afbeeldingsmetadata bewerken",
       description: "EXIF, IPTC, XMP, GPS, trefwoorden en datums bewerken",
     },
+    "image-dpi": {
+      name: "Afbeeldings-DPI instellen",
+      description: "Stel de afdrukresolutie (DPI) in of wijzig deze en toon de DPI van het bestand",
+    },
     "bulk-rename": {
       name: "Bulk hernoemen",
       description: "Meerdere bestanden hernoemen met patronen",
@@ -1864,6 +1868,28 @@ export const nl: TranslationKeys = {
       progressLabel: "Metadata schrijven",
       inspectFailed: "Bestand inspecteren mislukt",
     },
+    "image-dpi": {
+      targetDpi: "Doel-DPI",
+      mode: "Modus",
+      metadataOnly: "Alleen de tag wijzigen",
+      resample: "Pixels opnieuw bemonsteren",
+      currentDpi: "Huidige DPI",
+      noDensity: "Geen DPI gevonden",
+      noDensityHint:
+        "Deze afbeelding heeft geen DPI, dus de pixels blijven gelijk en de nieuwe waarde bepaalt alleen de afdrukgrootte.",
+      readingDpi: "DPI lezen...",
+      dpiReadFailed:
+        "De DPI van deze afbeelding kon niet worden gelezen. Je kunt er alsnog een instellen.",
+      metadataOnlyOutcome:
+        "De pixels blijven {width} x {height}. Afdruk op {widthIn} x {heightIn} inch.",
+      resampleOutcome:
+        "Afdruk op {widthIn} x {heightIn} inch. De pixels worden {width} x {height}.",
+      unsupportedFormat:
+        "Dit formaat kan geen afdrukresolutie opslaan. Converteer het eerst naar PNG, JPEG of TIFF.",
+      submit: "DPI instellen",
+      submitBatch: "DPI instellen ({count} bestanden)",
+      progressLabel: "DPI instellen",
+    },
     "bulk-rename": {
       pattern: "Patroon",
       patternHint: "Variabelen: {{index}}, {{padded}}, {{original}}",
@@ -2890,6 +2916,9 @@ export const nl: TranslationKeys = {
       channels: "Kanalen",
       colorSpace: "Kleurruimte",
       density: "Dichtheid",
+      dpiValue: "{dpi} DPI",
+      printSize: "Afdrukformaat",
+      printSizeValue: "{widthIn} x {heightIn} inch ({widthCm} x {heightCm} cm)",
       bitDepth: "Bitdiepte",
       progressive: "Progressief",
       pages: "Pagina's",
@@ -6353,6 +6382,8 @@ export const nl: TranslationKeys = {
         "Deze afbeelding is te groot om te verwerken. Verklein de afmetingen en probeer het opnieuw.",
       RESULT_TOO_LARGE:
         "Het resultaat van deze instellingen zou te groot worden. Gebruik een kleinere afbeelding of instellingen die een kleiner resultaat geven.",
+      DPI_UNSUPPORTED_FORMAT:
+        "Het formaat van dit bestand kan geen afdrukresolutie opslaan. Converteer het naar PNG, JPEG of TIFF en probeer het opnieuw.",
       NO_AUDIO_TRACK:
         "Dit bestand heeft geen audiospoor. Kies een bestand met audio en probeer het opnieuw.",
       IMAGE_UNDECODABLE:

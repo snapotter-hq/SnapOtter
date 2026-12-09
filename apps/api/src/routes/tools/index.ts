@@ -74,6 +74,7 @@ import { registerGrayscalePdf } from "./grayscale-pdf.js";
 import { registerHistogram } from "./histogram.js";
 import { registerHtmlToImage } from "./html-to-image.js";
 import { registerHtmlToPdf } from "./html-to-pdf.js";
+import { registerImageDpi } from "./image-dpi.js";
 import { registerImageEnhancement } from "./image-enhancement.js";
 import { registerImagePad } from "./image-pad.js";
 import { registerImageToBase64 } from "./image-to-base64.js";
@@ -247,6 +248,7 @@ export async function registerToolRoutes(app: FastifyInstance): Promise<void> {
     { id: "compress", register: registerCompress },
     { id: "strip-metadata", register: registerStripMetadata },
     { id: "edit-metadata", register: registerEditMetadata },
+    { id: "image-dpi", register: registerImageDpi },
     { id: "adjust-colors", register: registerColorAdjustments },
     { id: "sharpening", register: registerSharpening },
 

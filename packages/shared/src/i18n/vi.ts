@@ -777,6 +777,10 @@ export const vi: TranslationKeys = {
       name: "Chỉnh sửa siêu dữ liệu ảnh",
       description: "Chỉnh sửa EXIF, IPTC, XMP, GPS, từ khóa và ngày tháng",
     },
+    "image-dpi": {
+      name: "Đặt DPI cho ảnh",
+      description: "Đặt hoặc thay đổi độ phân giải in (DPI) và hiển thị DPI mà tệp đang có",
+    },
     "bulk-rename": {
       name: "Đổi tên hàng loạt",
       description: "Đổi tên nhiều tệp với các mẫu tên",
@@ -1854,6 +1858,26 @@ export const vi: TranslationKeys = {
       progressLabel: "Đang ghi siêu dữ liệu",
       inspectFailed: "Không thể kiểm tra tệp",
     },
+    "image-dpi": {
+      targetDpi: "DPI mục tiêu",
+      mode: "Chế độ",
+      metadataOnly: "Chỉ đổi thẻ",
+      resample: "Lấy mẫu lại điểm ảnh",
+      currentDpi: "DPI hiện tại",
+      noDensity: "Không tìm thấy DPI",
+      noDensityHint:
+        "Ảnh này không có DPI, nên các điểm ảnh giữ nguyên và giá trị mới chỉ quyết định kích thước in.",
+      readingDpi: "Đang đọc DPI...",
+      dpiReadFailed: "Không đọc được DPI của ảnh này. Bạn vẫn có thể đặt một giá trị.",
+      metadataOnlyOutcome:
+        "Điểm ảnh giữ nguyên {width} x {height}. In ở {widthIn} x {heightIn} inch.",
+      resampleOutcome: "In ở {widthIn} x {heightIn} inch. Điểm ảnh thành {width} x {height}.",
+      unsupportedFormat:
+        "Định dạng này không lưu được độ phân giải in. Hãy chuyển sang PNG, JPEG hoặc TIFF trước.",
+      submit: "Đặt DPI",
+      submitBatch: "Đặt DPI ({count} tệp)",
+      progressLabel: "Đang đặt DPI",
+    },
     "bulk-rename": {
       pattern: "Mẫu",
       patternHint: "Biến: {{index}}, {{padded}}, {{original}}",
@@ -2871,6 +2895,9 @@ export const vi: TranslationKeys = {
       channels: "Kênh",
       colorSpace: "Không gian màu",
       density: "Mật độ",
+      dpiValue: "{dpi} DPI",
+      printSize: "Kích thước in",
+      printSizeValue: "{widthIn} x {heightIn} inch ({widthCm} x {heightCm} cm)",
       bitDepth: "Độ sâu bit",
       progressive: "Luỹ tiến",
       pages: "Trang",
@@ -6303,6 +6330,8 @@ export const vi: TranslationKeys = {
       IMAGE_TOO_LARGE: "Hình ảnh này quá lớn để xử lý. Hãy giảm kích thước rồi thử lại.",
       RESULT_TOO_LARGE:
         "Kết quả từ các cài đặt này sẽ quá lớn. Hãy dùng hình ảnh nhỏ hơn hoặc cài đặt cho kết quả nhỏ hơn.",
+      DPI_UNSUPPORTED_FORMAT:
+        "Định dạng tệp này không lưu được độ phân giải in. Hãy chuyển sang PNG, JPEG hoặc TIFF rồi thử lại.",
       NO_AUDIO_TRACK: "Tệp này không có bản âm thanh. Hãy chọn tệp có âm thanh rồi thử lại.",
       IMAGE_UNDECODABLE:
         "Không thể đọc hình ảnh này. Tệp có thể bị hỏng hoặc dùng kiểu mã hóa mà công cụ này không hỗ trợ.",

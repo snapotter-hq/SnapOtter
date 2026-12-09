@@ -776,6 +776,11 @@ export const ru: TranslationKeys = {
       name: "Редактирование метаданных изображения",
       description: "Редактирование EXIF, IPTC, XMP, GPS, ключевых слов и дат",
     },
+    "image-dpi": {
+      name: "Задать DPI изображения",
+      description:
+        "Задайте или измените разрешение печати (DPI) и посмотрите, какое DPI уже есть в файле",
+    },
     "bulk-rename": {
       name: "Массовое переименование",
       description: "Переименование нескольких файлов по шаблону",
@@ -1862,6 +1867,26 @@ export const ru: TranslationKeys = {
       progressLabel: "Запись метаданных",
       inspectFailed: "Не удалось проанализировать файл",
     },
+    "image-dpi": {
+      targetDpi: "Целевое DPI",
+      mode: "Режим",
+      metadataOnly: "Изменить только тег",
+      resample: "Пересчитать пиксели",
+      currentDpi: "Текущее DPI",
+      noDensity: "DPI не найдено",
+      noDensityHint:
+        "В этом изображении нет DPI, поэтому пиксели останутся прежними, а новое значение задаст только размер печати.",
+      readingDpi: "Чтение DPI...",
+      dpiReadFailed: "Не удалось прочитать DPI этого изображения. Вы всё равно можете его задать.",
+      metadataOnlyOutcome:
+        "Пиксели остаются {width} x {height}. Печать {widthIn} x {heightIn} дюйма.",
+      resampleOutcome: "Печать {widthIn} x {heightIn} дюйма. Пиксели станут {width} x {height}.",
+      unsupportedFormat:
+        "Этот формат не хранит разрешение печати. Сначала преобразуйте файл в PNG, JPEG или TIFF.",
+      submit: "Задать DPI",
+      submitBatch: "Задать DPI ({count} файлов)",
+      progressLabel: "Задание DPI",
+    },
     "bulk-rename": {
       pattern: "Шаблон",
       patternHint: "Переменные: {{index}}, {{padded}}, {{original}}",
@@ -2899,6 +2924,9 @@ export const ru: TranslationKeys = {
       channels: "Каналы",
       colorSpace: "Цветовое пространство",
       density: "Плотность",
+      dpiValue: "{dpi} DPI",
+      printSize: "Размер печати",
+      printSizeValue: "{widthIn} x {heightIn} дюйма ({widthCm} x {heightCm} см)",
       bitDepth: "Глубина цвета",
       progressive: "Прогрессивный",
       pages: "Страницы",
@@ -6378,6 +6406,8 @@ export const ru: TranslationKeys = {
         "Это изображение слишком большое для обработки. Уменьшите его размеры и попробуйте снова.",
       RESULT_TOO_LARGE:
         "Результат с этими настройками получится слишком большим. Используйте изображение поменьше или настройки, которые дают результат меньшего размера.",
+      DPI_UNSUPPORTED_FORMAT:
+        "Формат этого файла не хранит разрешение печати. Преобразуйте его в PNG, JPEG или TIFF и повторите попытку.",
       NO_AUDIO_TRACK:
         "В этом файле нет звуковой дорожки. Выберите файл со звуком и попробуйте снова.",
       IMAGE_UNDECODABLE:

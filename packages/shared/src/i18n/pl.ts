@@ -772,6 +772,10 @@ export const pl: TranslationKeys = {
       name: "Edycja metadanych obrazu",
       description: "Edycja EXIF, IPTC, XMP, GPS, słów kluczowych i dat",
     },
+    "image-dpi": {
+      name: "Ustaw DPI obrazu",
+      description: "Ustaw lub zmień rozdzielczość wydruku (DPI) i pokaż DPI zapisane w pliku",
+    },
     "bulk-rename": {
       name: "Masowa zmiana nazw",
       description: "Zmiana nazw wielu plików według wzorca",
@@ -1856,6 +1860,27 @@ export const pl: TranslationKeys = {
       progressLabel: "Zapisywanie metadanych",
       inspectFailed: "Nie udało się sprawdzić pliku",
     },
+    "image-dpi": {
+      targetDpi: "Docelowe DPI",
+      mode: "Tryb",
+      metadataOnly: "Zmień tylko znacznik",
+      resample: "Przepróbkuj piksele",
+      currentDpi: "Bieżące DPI",
+      noDensity: "Nie znaleziono DPI",
+      noDensityHint:
+        "Ten obraz nie ma DPI, więc piksele pozostaną bez zmian, a nowa wartość określi tylko rozmiar wydruku.",
+      readingDpi: "Odczytywanie DPI...",
+      dpiReadFailed: "Nie udało się odczytać DPI tego obrazu. Nadal możesz je ustawić.",
+      metadataOnlyOutcome:
+        "Piksele pozostaną {width} x {height}. Wydruk {widthIn} x {heightIn} cala.",
+      resampleOutcome:
+        "Wydruk {widthIn} x {heightIn} cala. Piksele zmienią się na {width} x {height}.",
+      unsupportedFormat:
+        "Ten format nie może przechowywać rozdzielczości wydruku. Najpierw przekonwertuj go na PNG, JPEG lub TIFF.",
+      submit: "Ustaw DPI",
+      submitBatch: "Ustaw DPI ({count} plików)",
+      progressLabel: "Ustawianie DPI",
+    },
     "bulk-rename": {
       pattern: "Wzorzec",
       patternHint: "Zmienne: {{index}}, {{padded}}, {{original}}",
@@ -2897,6 +2922,9 @@ export const pl: TranslationKeys = {
       channels: "Kanały",
       colorSpace: "Przestrzeń kolorów",
       density: "Gęstość",
+      dpiValue: "{dpi} DPI",
+      printSize: "Rozmiar wydruku",
+      printSizeValue: "{widthIn} x {heightIn} cala ({widthCm} x {heightCm} cm)",
       bitDepth: "Głębia bitowa",
       progressive: "Progresywny",
       pages: "Strony",
@@ -6386,6 +6414,8 @@ export const pl: TranslationKeys = {
         "Ten obraz jest za duży do przetworzenia. Zmniejsz jego wymiary i spróbuj ponownie.",
       RESULT_TOO_LARGE:
         "Wynik tych ustawień byłby za duży. Użyj mniejszego obrazu lub ustawień, które dają mniejszy wynik.",
+      DPI_UNSUPPORTED_FORMAT:
+        "Format tego pliku nie przechowuje rozdzielczości wydruku. Przekonwertuj go na PNG, JPEG lub TIFF i spróbuj ponownie.",
       NO_AUDIO_TRACK: "Ten plik nie ma ścieżki audio. Wybierz plik z dźwiękiem i spróbuj ponownie.",
       IMAGE_UNDECODABLE:
         "Nie można odczytać tego obrazu. Plik może być uszkodzony lub używać kodowania, którego to narzędzie nie obsługuje.",
