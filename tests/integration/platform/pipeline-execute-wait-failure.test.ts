@@ -2,10 +2,9 @@
  * #2179: POST /api/v1/pipeline/execute answered 422 with the raw message of
  * any rejection of its wait on the finalize job (Redis down, a crashed
  * finalize). BullMQ's text can carry internal paths, and a server fault read
- * as the client's. The rejection now reaches the error handler, which masks
- * it, logs it and reports it. The test app keeps Fastify's default handler
- * (#1243), so what this pins is the status and the old reply shape; the
- * masking itself is plugins/error-handler.ts's.
+ * as the client's. The rejection now reaches the production error handler,
+ * which masks it, logs it and reports it (#1243), so the body here is the one
+ * production sends.
  */
 import { SafeError } from "@snapotter/shared";
 import { eq } from "drizzle-orm";
@@ -96,7 +95,10 @@ describe("pipeline execute when the wait on the finalize job rejects (#2179, #34
     const res = await execute();
 
     expect(res.statusCode, res.body).toBe(500);
-    // The route used to send `{ error: err.message }` itself.
+    // The route used to send `{ error: err.message }` itself; the handler
+    // masks the BullMQ text, so no path from it reaches the client.
+    expect(res.json()).toEqual({ error: "Internal server error" });
+    expect(res.body).not.toMatch(/ECONNREFUSED|node_modules|bullmq/);
     expect(res.json().completedSteps).toBeUndefined();
   });
 

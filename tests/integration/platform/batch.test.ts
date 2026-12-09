@@ -1424,10 +1424,9 @@ describe("Workspace storage cap during batch ingress", () => {
         body,
       });
 
-      // The cap's own status and message propagate out of the route. (The
-      // test app runs Fastify's default error handler; the production
-      // handler's rendering of a SafeError is pinned in
-      // tests/unit/api/error-handler.test.ts.)
+      // The cap's own status and message propagate out of the route through
+      // the production error handler, which shows a status-bearing SafeError's
+      // message.
       expect(res.statusCode).toBe(503);
       expect(res.body).toContain("Injected cap during ingress");
 

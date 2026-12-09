@@ -7,8 +7,8 @@
  * rows below depend on that: if histogram stops keeping unknown keys they no
  * longer reach the insert, and the unit tests are what pin key handling.
  *
- * Status only for the old failure: the test server skips the production error
- * handler (#1243), so a 500 body here is Fastify's default, SQL text included.
+ * The old failure answered 500 through the production error handler, which
+ * masks the Postgres text (#1243); the rows below cover the accepted input.
  */
 
 import { eq } from "drizzle-orm";

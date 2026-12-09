@@ -679,7 +679,9 @@ describe("feature bundle route contracts", () => {
       const res = await postInstall("transcription");
 
       expect(res.statusCode).toBe(500);
-      expect(JSON.parse(res.body).message).toMatch(/Unable to acquire the AI install lock/);
+      // A plain Error with no status is masked by the production handler
+      // (#1243); the cause is in the operator-facing row below.
+      expect(JSON.parse(res.body).error).toBe("Internal server error");
       expect(hoisted.spawnMock).not.toHaveBeenCalled();
 
       const row = await getBundleRow("transcription");
