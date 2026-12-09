@@ -43,7 +43,9 @@ import { closeQueueEvents, warmQueueEvents } from "../../apps/api/src/jobs/enque
 import { closeWorkers, startWorkers } from "../../apps/api/src/jobs/worker.js";
 import { routeAiLogsToPino } from "../../apps/api/src/lib/ai-log-sink.js";
 import { stripBasePath } from "../../apps/api/src/lib/base-path.js";
+import { mediaHealth } from "../../apps/api/src/lib/media-health.js";
 import { posthogProxyEnabled } from "../../apps/api/src/lib/posthog-proxy.js";
+import { requestsInFlight } from "../../apps/api/src/lib/requests-in-flight.js";
 import { parseTrustProxy } from "../../apps/api/src/lib/trust-proxy.js";
 import { requirePermission } from "../../apps/api/src/permissions.js";
 import {
@@ -338,8 +340,21 @@ export async function buildTestApp(): Promise<TestApp> {
       uptime: `${process.uptime().toFixed(0)}s`,
       storage: { mode: env.STORAGE_MODE, available: "N/A" },
       database: dbOk ? "ok" : "error",
-      queue: { active: 0, pending: 0 },
+      queue: { active: 0, pending: 0, delayed: 0 },
+      requestsInFlight: requestsInFlight(),
+      // Mirrors the per-pool shape from apps/api/src/jobs/queues.ts.
+      pools: {
+        image: { active: 0, waiting: 0, failed: 0, oldestWaitingMs: null },
+        media: { active: 0, waiting: 0, failed: 0, oldestWaitingMs: null },
+        ai: { active: 0, waiting: 0, failed: 0, oldestWaitingMs: null },
+        docs: { active: 0, waiting: 0, failed: 0, oldestWaitingMs: null },
+        system: { active: 0, waiting: 0, failed: 0, oldestWaitingMs: null },
+      },
+      libraryStorage: "0",
+      lastBackup: null,
       ai: { gpu: isGpuAvailable(), dispatcher: getDispatcherStatus() },
+      media: mediaHealth(),
+      enterprise: { active: false },
     };
   });
 
