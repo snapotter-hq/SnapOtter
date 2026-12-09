@@ -50,6 +50,7 @@ export {
   SCRIPT_GPU_FRAMEWORK,
   SCRIPT_TOOL_LABEL,
   sidecarMemoryRefusal,
+  TRANSCRIPTION_MODEL_CPU_FREE_MEMORY_BYTES,
 } from "./feature-gate.js";
 export { type InpaintQuality, inpaint } from "./inpainting.js";
 export { type AiLogger, setAiLogger } from "./log.js";

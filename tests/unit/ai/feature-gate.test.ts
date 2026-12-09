@@ -14,6 +14,7 @@ import {
   SCRIPT_GPU_FRAMEWORK,
   SCRIPT_TOOL_LABEL,
   sidecarMemoryRefusal,
+  TRANSCRIPTION_MODEL_CPU_FREE_MEMORY_BYTES,
 } from "../../../packages/ai/src/feature-gate.js";
 import { FEATURE_BUNDLES } from "../../../packages/shared/src/features.js";
 import { hasPython, pythonBin } from "../../helpers/python-gate.js";
@@ -665,4 +666,80 @@ print("PY_GPU_FRAMEWORKS_OK")
       expect(res.stdout).toContain("PY_GPU_FRAMEWORKS_OK");
     },
   );
+});
+
+describe("per-model transcription CPU memory floor (issue #5865)", () => {
+  it("sizes the transcription floor by the selected Whisper model", () => {
+    expect(TRANSCRIPTION_MODEL_CPU_FREE_MEMORY_BYTES).toEqual({
+      tiny: 1 * GIB,
+      base: 1.5 * GIB,
+      small: 2 * GIB,
+      medium: 3 * GIB,
+    });
+    // The bundled default keeps its existing floor, so hosts that pass today still pass.
+    expect(TRANSCRIPTION_MODEL_CPU_FREE_MEMORY_BYTES.small).toBe(
+      BUNDLE_CPU_FREE_MEMORY_BYTES.transcription,
+    );
+  });
+
+  it("refuses a model that does not fit while allowing a smaller one on the same host", () => {
+    const host = {
+      toolId: "transcribe-audio",
+      gpuAvailable: false,
+      availableMemoryBytes: 2.5 * GIB,
+    };
+
+    expect(sidecarMemoryRefusal("transcribe.py", { ...host, modelSize: "medium" })).toContain(
+      "transcribe-audio (medium model) needs about 3 GB free on CPU hosts, this host has 2.5 GB",
+    );
+
+    for (const modelSize of ["tiny", "base", "small"] as const) {
+      expect(sidecarMemoryRefusal("transcribe.py", { ...host, modelSize }), modelSize).toBeNull();
+    }
+  });
+
+  it("allows tiny on a host below the bundled default floor and refuses a too-large size clearly", () => {
+    const host = {
+      toolId: "transcribe-audio",
+      gpuAvailable: false,
+      availableMemoryBytes: 1.2 * GIB,
+    };
+
+    expect(sidecarMemoryRefusal("transcribe.py", { ...host, modelSize: "tiny" })).toBeNull();
+    expect(sidecarMemoryRefusal("transcribe.py", { ...host, modelSize: "base" })).toContain(
+      "transcribe-audio (base model) needs about 1.5 GB free on CPU hosts, this host has 1.2 GB",
+    );
+    expect(sidecarMemoryRefusal("transcribe.py", { ...host, modelSize: "small" })).toContain(
+      "transcribe-audio (small model) needs about 2 GB free on CPU hosts, this host has 1.2 GB",
+    );
+  });
+
+  it("keeps the 2 GB bundle floor when the caller does not name a model size", () => {
+    expect(
+      sidecarMemoryRefusal("transcribe.py", {
+        toolId: "transcribe-audio",
+        gpuAvailable: false,
+        availableMemoryBytes: 1.9 * GIB,
+      }),
+    ).toContain("transcribe-audio needs about 2 GB free on CPU hosts, this host has 1.9 GB");
+  });
+
+  it("skips the model floor on a GPU host and does not apply it to other scripts", () => {
+    expect(
+      sidecarMemoryRefusal("transcribe.py", {
+        toolId: "transcribe-audio",
+        modelSize: "medium",
+        gpuAvailable: true,
+        availableMemoryBytes: 0.5 * GIB,
+      }),
+    ).toBeNull();
+
+    expect(
+      sidecarMemoryRefusal("upscale.py", {
+        modelSize: "tiny",
+        gpuAvailable: false,
+        availableMemoryBytes: 1.5 * GIB,
+      }),
+    ).toContain("upscale needs about 2.5 GB free on CPU hosts");
+  });
 });
