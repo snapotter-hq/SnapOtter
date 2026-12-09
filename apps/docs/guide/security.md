@@ -259,5 +259,5 @@ trivy image snapotter/snapotter:2.4.0
 ```
 
 ::: info
-Image SBOMs and scans reflect the exact architecture-specific image published for that release. Archive SBOMs and scans describe the prebuilt archive separately. AI model bundles installed after deployment are not included in these SBOMs because they are downloaded at runtime.
+Image SBOMs and scans reflect the exact architecture-specific image published for that release. Archive SBOMs and scans describe the prebuilt archive separately. AI model bundles installed after deployment are not included in these SBOMs because they are downloaded at runtime. The embedded Redis is built from source, so it appears in the image SBOM but not in the Trivy report. The scheduled Embedded Redis Freshness workflow compares its pin with upstream as the drift alarm.
 :::
