@@ -1,9 +1,9 @@
 ---
 title: "Mã lỗi"
 description: "Cấu trúc nội dung lỗi, các mã ổn định và cách xử lý từng mã."
-i18n_source_hash: fc63c2358d4c
+i18n_source_hash: a39c9f874b28
 i18n_provenance: machine
-i18n_output_hash: 9a6acfec9f48
+i18n_output_hash: 6ca3eb08df4e
 i18n_hash_version: 2
 ---
 
@@ -192,6 +192,19 @@ Các công cụ, lần chạy hàng loạt và pipeline cần một gói AI tùy
 |--------|--------|---------|------------|
 | `STORAGE_QUOTA_EXCEEDED` | 413 | Lưu vào Files sẽ vượt quá hạn mức dung lượng của người dùng. | Xóa bớt tệp, hoặc nhờ quản trị viên cấp thêm dung lượng. |
 | `INVALID_STORED_NAME` | 400 | Máy chủ từ chối tên của một tệp đã lưu. | Tải tệp lên lại. |
+
+## Lưu trữ {#storage-codes}
+
+Một route của công cụ hoặc tải lên trả về 503 khi máy chủ không thể lưu tệp tải lên hoặc kết quả. `code` cho biết tình trạng lưu trữ. Phản hồi 503 cũng có thể mang `ENGINE_UNAVAILABLE`, được liệt kê trong [Tính năng và gói AI](#feature-codes).
+
+| `code` | Trạng thái | Ý nghĩa | Cần làm gì |
+|--------|--------|---------|------------|
+| `workspace-cap` | 503 | Các tệp tải lên và kết quả đã lưu đã đạt `MAX_WORKSPACE_SIZE_GB`. Chúng được tính vào hạn mức cho đến khi hết hạn sau `FILE_MAX_AGE_HOURS`, nên hoàn tất một job không trả lại dung lượng. | Xóa các tệp đã lưu, hoặc nhờ quản trị viên tăng `MAX_WORKSPACE_SIZE_GB`. Đặt thành `0` sẽ bỏ hạn mức. |
+| `disk-free-floor` | 503 | Đĩa của máy chủ có ít dung lượng trống hơn ngưỡng tối thiểu, nên nó từ chối các lần ghi mới trước khi thử. | Giải phóng dung lượng trên ổ lưu trữ của máy chủ, rồi thử lại. |
+| `storage-full` | 503 | Lần ghi cục bộ thất bại vì nơi lưu trữ báo đã đầy: `ENOSPC` hoặc `EDQUOT`. | Giải phóng dung lượng trên ổ lưu trữ của máy chủ, rồi thử lại. |
+| `storage-not-writable` | 503 | Lần ghi cục bộ thất bại vì nơi lưu trữ chỉ đọc hoặc máy chủ không được phép ghi ở đó: `EROFS`, `EACCES` hoặc `EPERM`. | Nhờ quản trị viên sửa điểm gắn kết hoặc quyền của ổ, rồi thử lại. |
+| `storage-write-failed` | 503 | Một lần ghi cục bộ khác thất bại, chẳng hạn do hết thời gian chờ hoặc lỗi không thuộc điều kiện nào ở trên. | Thử lại. Nếu vẫn thất bại, quản trị viên kiểm tra ổ lưu trữ. |
+| `storage-unavailable` | 503 | Không thể kết nối tới dịch vụ lưu trữ. Hệ thống tệp cục bộ trả về lỗi I/O, hoặc điểm cuối S3 không phản hồi. | Thử lại sau một lát. Nếu vẫn thất bại, quản trị viên kiểm tra điểm cuối và thông tin đăng nhập S3. |
 
 ## Pipeline và hàng loạt {#pipeline-codes}
 

@@ -1,9 +1,9 @@
 ---
 title: "错误码"
 description: "错误响应体的结构、稳定的错误码，以及每种错误的处理方式。"
-i18n_source_hash: fc63c2358d4c
+i18n_source_hash: a39c9f874b28
 i18n_provenance: machine
-i18n_output_hash: 9c35460a62ee
+i18n_output_hash: f9c8ad181fb5
 i18n_hash_version: 2
 ---
 
@@ -192,6 +192,19 @@ SCIM 路由返回 RFC 7644 错误信封（`schemas`、`detail`、`status`，有�
 |--------|--------|---------|------------|
 | `STORAGE_QUOTA_EXCEEDED` | 413 | 保存到文件会超出用户的存储配额。 | 删除文件，或请管理员提供更多空间。 |
 | `INVALID_STORED_NAME` | 400 | 服务器拒绝了已存储的文件名。 | 重新上传文件。 |
+
+## 存储 {#storage-codes}
+
+当服务器无法存储上传内容或结果时，工具或上传路由返回 503。`code` 指明存储状况。503 也可能带有 `ENGINE_UNAVAILABLE`，见[功能与 AI 功能包](#feature-codes)。
+
+| `code` | 状态码 | 含义 | 处理方式 |
+|--------|--------|---------|------------|
+| `workspace-cap` | 503 | 已存储的上传内容和结果已达到 `MAX_WORKSPACE_SIZE_GB`。它们会计入上限，直到在 `FILE_MAX_AGE_HOURS` 之后过期，因此完成作业不会归还空间。 | 删除已存储的文件，或请管理员提高 `MAX_WORKSPACE_SIZE_GB`。将其设为 `0` 可取消上限。 |
+| `disk-free-floor` | 503 | 服务器磁盘的可用空间低于下限，因此会在尝试写入之前拒绝新的写入。 | 在服务器的存储卷上释放空间，然后重试。 |
+| `storage-full` | 503 | 本地写入失败，因为存储报告空间已满：`ENOSPC` 或 `EDQUOT`。 | 在服务器的存储卷上释放空间，然后重试。 |
+| `storage-not-writable` | 503 | 本地写入失败，因为存储为只读，或服务器无权在其中写入：`EROFS`、`EACCES` 或 `EPERM`。 | 请管理员修复卷的挂载或权限，然后重试。 |
+| `storage-write-failed` | 503 | 另一次本地写入失败，例如超时或不属于上述任何状况的错误。 | 重试。如果持续失败，管理员会检查存储卷。 |
+| `storage-unavailable` | 503 | 无法访问存储服务。本地文件系统返回了 I/O 错误，或 S3 端点没有响应。 | 稍等片刻后重试。如果持续失败，管理员会检查 S3 端点和凭据。 |
 
 ## 流水线与批处理 {#pipeline-codes}
 

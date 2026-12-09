@@ -44,6 +44,70 @@ describe("API error code catalog", () => {
 });
 
 /**
+ * #5835: the storage fault codes are lowercase with dashes, so the uppercase
+ * literal scan above never saw them and the catalog could drop all six without
+ * a failure. The set lives in object-storage.ts; read it from there so a code
+ * added to the source, or removed from the page, fails here.
+ */
+describe("storage fault codes stay in the catalog (#5835)", () => {
+  const STORAGE_SOURCE = path.join(API_SRC, "lib/object-storage.ts");
+  const STORAGE_SET = /STORAGE_FAULT_CODES[^=]*=\s*new Set\(\[([\s\S]*?)\]\)/;
+
+  const storageFaultCodes = (): string[] => {
+    const match = readFileSync(STORAGE_SOURCE, "utf8").match(STORAGE_SET);
+    expect(match, "object-storage.ts no longer defines STORAGE_FAULT_CODES").not.toBeNull();
+    return [...(match?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((entry) => entry[1]);
+  };
+
+  /** The row's code, status, meaning, and fix cells, or undefined when absent. */
+  const row = (relative: string, code: string): string[] | undefined => {
+    const line = readFileSync(path.join(ROOT, relative), "utf8")
+      .split("\n")
+      .find((entry) => entry.startsWith(`| \`${code}\` |`));
+    if (line === undefined) return undefined;
+    return line
+      .split("|")
+      .slice(2, 6)
+      .map((cell) => cell.trim());
+  };
+
+  it("reads the six storage codes from the source of truth", () => {
+    expect(storageFaultCodes().sort()).toEqual([
+      "disk-free-floor",
+      "storage-full",
+      "storage-not-writable",
+      "storage-unavailable",
+      "storage-write-failed",
+      "workspace-cap",
+    ]);
+  });
+
+  it("gives every storage code a 503 row in the English catalog", () => {
+    for (const code of storageFaultCodes()) {
+      const cells = row("apps/docs/api/errors.md", code);
+      expect(cells, `English catalog has no row for ${code}`).toBeDefined();
+      expect(cells?.[0], `${code} row status`).toBe("503");
+      expect(cells?.[1]?.length, `${code} row meaning`).toBeGreaterThan(0);
+      expect(cells?.[2]?.length, `${code} row fix`).toBeGreaterThan(0);
+    }
+  });
+
+  it("gives every storage code a 503 row in all 20 locale copies", () => {
+    const codes = storageFaultCodes();
+    for (const locale of SUPPORTED_LOCALES.filter((entry) => entry.code !== "en")) {
+      for (const code of codes) {
+        const relative = `apps/docs/${locale.code}/api/errors.md`;
+        const cells = row(relative, code);
+        expect(cells, `${relative} has no row for ${code}`).toBeDefined();
+        expect(cells?.[0], `${relative} ${code} row status`).toBe("503");
+        expect(cells?.[1]?.length, `${relative} ${code} row meaning`).toBeGreaterThan(0);
+        expect(cells?.[2]?.length, `${relative} ${code} row fix`).toBeGreaterThan(0);
+      }
+    }
+  });
+});
+
+/**
  * #5764: MAX_CHART_DATA_POINTS is a runtime limit (#4383), so the API
  * reference row must not name a fixed row count. A server with a raised or
  * unlimited cap would otherwise contradict its own docs. The English row names

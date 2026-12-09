@@ -1,9 +1,9 @@
 ---
 description: "Das Format des Fehlerkörpers, die stabilen Codes und was bei jedem Code zu tun ist."
 title: "Fehlercodes"
-i18n_source_hash: fc63c2358d4c
+i18n_source_hash: a39c9f874b28
 i18n_provenance: machine
-i18n_output_hash: 3a4258430397
+i18n_output_hash: c93c4aded268
 i18n_hash_version: 2
 ---
 
@@ -192,6 +192,19 @@ Tools, Batch-Läufe und Pipelines, die ein optionales KI-Bundle benötigen, verw
 |--------|--------|---------|------------|
 | `STORAGE_QUOTA_EXCEEDED` | 413 | Das Speichern in Dateien würde das Speicherkontingent des Benutzers überschreiten. | Löschen Sie Dateien oder bitten Sie einen Administrator um mehr Speicherplatz. |
 | `INVALID_STORED_NAME` | 400 | Der Server hat einen gespeicherten Dateinamen abgelehnt. | Laden Sie die Datei erneut hoch. |
+
+## Storage {#storage-codes}
+
+Eine Tool- oder Upload-Route antwortet mit 503, wenn der Server den Upload oder das Ergebnis nicht speichern kann. `code` nennt die Speicherbedingung. Eine 503 kann auch `ENGINE_UNAVAILABLE` tragen, aufgeführt unter [Funktionen und KI-Bundles](#feature-codes).
+
+| `code` | Status | Bedeutung | Was zu tun ist |
+|--------|--------|---------|------------|
+| `workspace-cap` | 503 | Gespeicherte Uploads und Ergebnisse haben `MAX_WORKSPACE_SIZE_GB` erreicht. Sie zählen gegen das Limit, bis sie nach `FILE_MAX_AGE_HOURS` ablaufen, daher gibt das Beenden eines Jobs den Platz nicht zurück. | Löschen Sie gespeicherte Dateien oder bitten Sie einen Administrator, `MAX_WORKSPACE_SIZE_GB` zu erhöhen. Der Wert `0` hebt das Limit auf. |
+| `disk-free-floor` | 503 | Die Festplatte des Servers hat weniger freien Platz als ihre Mindestmenge, daher lehnt er neue Schreibvorgänge ab, bevor er sie versucht. | Geben Sie Platz auf dem Speichervolume des Servers frei, und versuchen Sie es dann erneut. |
+| `storage-full` | 503 | Der lokale Schreibvorgang schlug fehl, weil der Speicher gemeldet hat, dass er voll ist: `ENOSPC` oder `EDQUOT`. | Geben Sie Platz auf dem Speichervolume des Servers frei, und versuchen Sie es dann erneut. |
+| `storage-not-writable` | 503 | Der lokale Schreibvorgang schlug fehl, weil der Speicher schreibgeschützt ist oder der Server dort nicht schreiben darf: `EROFS`, `EACCES` oder `EPERM`. | Bitten Sie einen Administrator, den Mount oder die Berechtigungen des Volumes zu korrigieren, und versuchen Sie es dann erneut. |
+| `storage-write-failed` | 503 | Ein anderer lokaler Schreibvorgang schlug fehl, etwa durch eine Zeitüberschreitung oder einen Fehler, der keiner der obigen Bedingungen entspricht. | Versuchen Sie es erneut. Wenn es weiterhin fehlschlägt, prüft ein Administrator das Speichervolume. |
+| `storage-unavailable` | 503 | Der Speicherdienst ist nicht erreichbar. Das lokale Dateisystem hat einen E/A-Fehler zurückgegeben, oder der S3-Endpunkt hat nicht geantwortet. | Versuchen Sie es nach kurzer Wartezeit erneut. Wenn es weiterhin fehlschlägt, prüft ein Administrator den S3-Endpunkt und die Anmeldedaten. |
 
 ## Pipelines und Batch {#pipeline-codes}
 

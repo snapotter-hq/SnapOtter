@@ -1,9 +1,9 @@
 ---
 title: "Hata kodları"
 description: "Hata gövdesinin yapısı, kararlı kodlar ve her biri için yapılması gerekenler."
-i18n_source_hash: fc63c2358d4c
+i18n_source_hash: a39c9f874b28
 i18n_provenance: machine
-i18n_output_hash: 8de175adca4b
+i18n_output_hash: 79c7d7ccda85
 i18n_hash_version: 2
 ---
 
@@ -192,6 +192,19 @@ Yinelenen ekip veya rol adları genel `CONFLICT` döndürür, eksik bir ekip vey
 |--------|--------|---------|------------|
 | `STORAGE_QUOTA_EXCEEDED` | 413 | Files'a kaydetmek kullanıcının depolama kotasını aşacak. | Dosyaları silin veya bir yöneticiden daha fazla alan isteyin. |
 | `INVALID_STORED_NAME` | 400 | Sunucu, saklanan bir dosya adını reddetti. | Dosyayı yeniden yükleyin. |
+
+## Depolama {#storage-codes}
+
+Bir araç veya yükleme rotası, sunucu yüklemeyi veya sonucu saklayamadığında 503 yanıtı verir. `code` depolama durumunu belirtir. 503 ayrıca [Özellikler ve AI paketleri](#feature-codes) altında listelenen `ENGINE_UNAVAILABLE` kodunu taşıyabilir.
+
+| `code` | Durum | Anlamı | Yapılacak |
+|--------|--------|---------|------------|
+| `workspace-cap` | 503 | Saklanan yüklemeler ve sonuçlar `MAX_WORKSPACE_SIZE_GB` sınırına ulaştı. `FILE_MAX_AGE_HOURS` sonrasında süreleri dolana kadar sınıra sayılırlar, bu yüzden bir işi bitirmek alanı geri vermez. | Saklanan dosyaları silin veya bir yöneticiden `MAX_WORKSPACE_SIZE_GB` değerini yükseltmesini isteyin. `0` değeri sınırı kaldırır. |
+| `disk-free-floor` | 503 | Sunucunun diskinde eşiğinden daha az boş alan var, bu yüzden yeni yazmaları denemeden reddeder. | Sunucunun depolama biriminde alan açın ve yeniden deneyin. |
+| `storage-full` | 503 | Depolama dolduğunu bildirdiği için yerel yazma başarısız oldu: `ENOSPC` veya `EDQUOT`. | Sunucunun depolama biriminde alan açın ve yeniden deneyin. |
+| `storage-not-writable` | 503 | Depolama salt okunur olduğu veya sunucunun oraya yazma izni olmadığı için yerel yazma başarısız oldu: `EROFS`, `EACCES` veya `EPERM`. | Bir yöneticiden birimin bağlama noktasını veya izinlerini düzeltmesini isteyin ve yeniden deneyin. |
+| `storage-write-failed` | 503 | Başka bir yerel yazma başarısız oldu; örneğin bir zaman aşımı veya yukarıdaki koşullardan hiçbirine girmeyen bir hata. | Yeniden deneyin. Sürekli başarısız olursa bir yönetici depolama birimini kontrol eder. |
+| `storage-unavailable` | 503 | Depolama hizmetine ulaşılamıyor. Yerel dosya sistemi bir G/Ç hatası döndürdü veya S3 uç noktası yanıt vermedi. | Kısa bir süre sonra yeniden deneyin. Sürekli başarısız olursa bir yönetici S3 uç noktasını ve kimlik bilgilerini kontrol eder. |
 
 ## İşlem hatları ve toplu işlem {#pipeline-codes}
 
