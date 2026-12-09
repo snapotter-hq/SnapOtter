@@ -1,8 +1,8 @@
 ---
 description: "Docker로 SnapOtter를 프로덕션에 배포합니다. 하드웨어 요구 사항, GPU 설정, Nginx, Traefik, Cloudflare용 리버스 프록시 설정을 다룹니다."
-i18n_source_hash: 6e6ff036c633
+i18n_source_hash: 2517689c7027
 i18n_provenance: machine
-i18n_output_hash: f1c58f3e0e0a
+i18n_output_hash: d64ae756a23a
 i18n_hash_version: 2
 ---
 
@@ -60,6 +60,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build
@@ -166,6 +168,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build

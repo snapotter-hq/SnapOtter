@@ -1,8 +1,8 @@
 ---
 description: "使用 Docker 将 SnapOtter 部署到生产环境。包含硬件要求、GPU 设置，以及 Nginx、Traefik 和 Cloudflare 的反向代理配置。"
-i18n_source_hash: 6e6ff036c633
+i18n_source_hash: 2517689c7027
 i18n_provenance: machine
-i18n_output_hash: c82a2aaedd2c
+i18n_output_hash: 63dd2b2b97bd
 i18n_hash_version: 2
 ---
 
@@ -60,6 +60,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build
@@ -166,6 +168,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build

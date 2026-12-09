@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 所有環境變數及其預設值。可設定驗證、儲存空間、AI 模型、分析等項目。"
-i18n_source_hash: 0e2d19103f7b
+i18n_source_hash: 2c4f6137a5c0
 i18n_provenance: machine
-i18n_output_hash: b8aff13c59ca
+i18n_output_hash: c14e49de8a11
 i18n_hash_version: 2
 ---
 
@@ -170,6 +170,8 @@ SnapOtter 會在容器內的 `$PATH` 上尋找每個處理用的執行檔，因�
 | `PDFCPU_PATH` | （空） | `pdfcpu` 的路徑，部分 PDF 工具會使用。 |
 | `GS_PATH` | （空） | Ghostscript 的 `gs` 路徑，供 PDF 工具與 PDF OCR 使用。 |
 | `PANDOC_PATH` | （空） | `pandoc` 的路徑，用於文件轉換。 |
+| `TESSERACT_PATH` | （空） | `tesseract` 的路徑，供 OCR 工具與 PDF OCR 使用。 |
+| `CAIRE_PATH` | （空） | `caire` 的路徑，用於內容感知縮放。 |
 | `SNAPOTTER_FONT_FILE` | （空） | 繪製到影片上的文字所使用的字型檔（燒錄字幕、影片浮水印）。留空則使用映像檔找到的第一個字型。 |
 | `SNAPOTTER_FONT_FAMILY` | （空） | `SNAPOTTER_FONT_FILE` 的字型家族名稱。留空表示 `Sans`。 |
 | `SNAPOTTER_HW_ACCEL` | （空） | 硬體影片編碼器系列，`nvenc` 或 `vaapi`。留空則使用軟體編碼。 |

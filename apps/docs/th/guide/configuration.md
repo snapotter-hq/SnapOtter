@@ -1,8 +1,8 @@
 ---
 description: "ตัวแปรสภาพแวดล้อมทั้งหมดของ SnapOtter พร้อมค่าเริ่มต้น กำหนดค่าการยืนยันตัวตน พื้นที่จัดเก็บ โมเดล AI การวิเคราะห์ข้อมูล และอื่น ๆ"
-i18n_source_hash: 0e2d19103f7b
+i18n_source_hash: 2c4f6137a5c0
 i18n_provenance: machine
-i18n_output_hash: 0da86fb5993f
+i18n_output_hash: 1e483a1f9984
 i18n_hash_version: 2
 ---
 
@@ -170,6 +170,8 @@ SnapOtter ค้นหาไบนารีประมวลผลแต่ล�
 | `PDFCPU_PATH` | (ว่าง) | พาธไปยัง `pdfcpu` ที่เครื่องมือ PDF บางตัวใช้ |
 | `GS_PATH` | (ว่าง) | พาธไปยัง `gs` ของ Ghostscript ที่เครื่องมือ PDF และ PDF OCR ใช้ |
 | `PANDOC_PATH` | (ว่าง) | พาธไปยัง `pandoc` ที่ใช้สำหรับการแปลงเอกสาร |
+| `TESSERACT_PATH` | (ว่าง) | พาธไปยัง `tesseract` ที่เครื่องมือ OCR และ PDF OCR ใช้ |
+| `CAIRE_PATH` | (ว่าง) | พาธไปยัง `caire` ที่ใช้สำหรับการปรับขนาดตามเนื้อหา |
 | `SNAPOTTER_FONT_FILE` | (ว่าง) | ไฟล์ฟอนต์สำหรับข้อความที่วาดลงบนวิดีโอ (ฝังคำบรรยาย ลายน้ำวิดีโอ) หากว่างจะใช้ฟอนต์แรกที่อิมเมจพบ |
 | `SNAPOTTER_FONT_FAMILY` | (ว่าง) | ชื่อตระกูลฟอนต์ของ `SNAPOTTER_FONT_FILE` หากว่างหมายถึง `Sans` |
 | `SNAPOTTER_HW_ACCEL` | (ว่าง) | กลุ่มตัวเข้ารหัสวิดีโอด้วยฮาร์ดแวร์ `nvenc` หรือ `vaapi` หากว่างจะเข้ารหัสด้วยซอฟต์แวร์ |

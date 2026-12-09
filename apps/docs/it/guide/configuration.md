@@ -1,8 +1,8 @@
 ---
 description: "Tutte le variabili d'ambiente di SnapOtter con i valori predefiniti. Configuri autenticazione, storage, modelli AI, analytics e altro."
-i18n_source_hash: 0e2d19103f7b
+i18n_source_hash: 2c4f6137a5c0
 i18n_provenance: machine
-i18n_output_hash: a674a828c655
+i18n_output_hash: ef4cf351eb7c
 i18n_hash_version: 2
 ---
 
@@ -170,6 +170,8 @@ SnapOtter cerca ogni binario di elaborazione in `$PATH` all'interno del containe
 | `PDFCPU_PATH` | (vuoto) | Percorso di `pdfcpu`, usato da alcuni strumenti PDF. |
 | `GS_PATH` | (vuoto) | Percorso di `gs` di Ghostscript, usato dagli strumenti PDF e dall'OCR dei PDF. |
 | `PANDOC_PATH` | (vuoto) | Percorso di `pandoc`, usato dalle conversioni di documenti. |
+| `TESSERACT_PATH` | (vuoto) | Percorso di `tesseract`, usato dagli strumenti OCR e dall'OCR dei PDF. |
+| `CAIRE_PATH` | (vuoto) | Percorso di `caire`, usato dal ridimensionamento in base al contenuto. |
 | `SNAPOTTER_FONT_FILE` | (vuoto) | File di font per il testo disegnato sul video (sottotitoli impressi, filigrana video). Se vuoto, si usa il primo font trovato dall'immagine. |
 | `SNAPOTTER_FONT_FAMILY` | (vuoto) | Nome della famiglia di `SNAPOTTER_FONT_FILE`. Se vuoto, si usa `Sans`. |
 | `SNAPOTTER_HW_ACCEL` | (vuoto) | Famiglia di encoder video hardware, `nvenc` oppure `vaapi`. Se vuoto, la codifica avviene via software. |

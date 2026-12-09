@@ -1,8 +1,8 @@
 ---
 description: "Varsayılan değerleriyle tüm SnapOtter ortam değişkenleri. Kimlik doğrulamayı, depolamayı, AI modellerini, analitiği ve daha fazlasını yapılandırın."
-i18n_source_hash: 0e2d19103f7b
+i18n_source_hash: 2c4f6137a5c0
 i18n_provenance: machine
-i18n_output_hash: 7ab6e55340b4
+i18n_output_hash: 84c061f3bca8
 i18n_hash_version: 2
 ---
 
@@ -170,6 +170,8 @@ SnapOtter her işleme ikili dosyasını konteyner içinde `$PATH` üzerinde arar
 | `PDFCPU_PATH` | (boş) | Bazı PDF araçlarının kullandığı `pdfcpu` yolu. |
 | `GS_PATH` | (boş) | PDF araçları ve PDF OCR tarafından kullanılan Ghostscript'in `gs` yolu. |
 | `PANDOC_PATH` | (boş) | Belge dönüştürmelerinin kullandığı `pandoc` yolu. |
+| `TESSERACT_PATH` | (boş) | OCR araçlarının ve PDF OCR'ın kullandığı `tesseract` yolu. |
+| `CAIRE_PATH` | (boş) | İçerik duyarlı yeniden boyutlandırmanın kullandığı `caire` yolu. |
 | `SNAPOTTER_FONT_FILE` | (boş) | Videonun üzerine çizilen metin için yazı tipi dosyası (altyazı yakma, video filigranı). Boşsa imajın bulduğu ilk yazı tipi kullanılır. |
 | `SNAPOTTER_FONT_FAMILY` | (boş) | `SNAPOTTER_FONT_FILE` dosyasının yazı tipi ailesi adı. Boş, `Sans` anlamına gelir. |
 | `SNAPOTTER_HW_ACCEL` | (boş) | Donanım video kodlayıcı ailesi, `nvenc` veya `vaapi`. Boşsa yazılımla kodlar. |

@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-omgevingsvariabelen met standaardwaarden. Configureer authenticatie, opslag, AI-modellen, analytics en meer."
-i18n_source_hash: 0e2d19103f7b
+i18n_source_hash: 2c4f6137a5c0
 i18n_provenance: machine
-i18n_output_hash: ca2ede23e348
+i18n_output_hash: accc8ebad108
 i18n_hash_version: 2
 ---
 
@@ -170,6 +170,8 @@ SnapOtter zoekt elk verwerkingsprogramma op `$PATH` binnen de container, dus dez
 | `PDFCPU_PATH` | (leeg) | Pad naar `pdfcpu`, gebruikt door sommige PDF-tools. |
 | `GS_PATH` | (leeg) | Pad naar `gs` van Ghostscript, gebruikt door de PDF-tools en PDF-OCR. |
 | `PANDOC_PATH` | (leeg) | Pad naar `pandoc`, gebruikt door documentconversies. |
+| `TESSERACT_PATH` | (leeg) | Pad naar `tesseract`, gebruikt door de OCR-tools en PDF-OCR. |
+| `CAIRE_PATH` | (leeg) | Pad naar `caire`, gebruikt voor inhoudsbewust schalen. |
 | `SNAPOTTER_FONT_FILE` | (leeg) | Lettertypebestand voor tekst die op video wordt getekend (ondertitels inbranden, videowatermerk). Leeg gebruikt het eerste lettertype dat de image vindt. |
 | `SNAPOTTER_FONT_FAMILY` | (leeg) | Familienaam van `SNAPOTTER_FONT_FILE`. Leeg betekent `Sans`. |
 | `SNAPOTTER_HW_ACCEL` | (leeg) | Familie van hardwarematige video-encoders, `nvenc` of `vaapi`. Leeg codeert in software. |

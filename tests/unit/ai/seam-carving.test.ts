@@ -298,6 +298,20 @@ describe("seamCarve", () => {
     }
   });
 
+  it("falls back to the PATH lookup name when CAIRE_PATH is empty (#1311)", async () => {
+    vi.stubEnv("CAIRE_PATH", "");
+
+    try {
+      const { seamCarve } = await importFresh();
+      await seamCarve(FAKE_INPUT, FAKE_OUTPUT_DIR);
+
+      // A passed-through `${CAIRE_PATH:-}` injects "", which treats as unset.
+      expect(mockExecFileAsync.mock.calls[0][0]).toBe("caire");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("always passes -preview=false", async () => {
     const { seamCarve } = await importFresh();
     await seamCarve(FAKE_INPUT, FAKE_OUTPUT_DIR);

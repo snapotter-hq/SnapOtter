@@ -1,8 +1,8 @@
 ---
 description: "डिफ़ॉल्ट मानों के साथ SnapOtter के सभी environment variables। auth, स्टोरेज, AI मॉडल, analytics और बहुत कुछ कॉन्फ़िगर करें।"
-i18n_source_hash: 0e2d19103f7b
+i18n_source_hash: 2c4f6137a5c0
 i18n_provenance: machine
-i18n_output_hash: db6463d7e91f
+i18n_output_hash: d9553794bb04
 i18n_hash_version: 2
 ---
 
@@ -170,6 +170,8 @@ SnapOtter कंटेनर के अंदर `$PATH` पर हर प्र
 | `PDFCPU_PATH` | (खाली) | `pdfcpu` का पाथ, जो कुछ PDF टूल में उपयोग होता है। |
 | `GS_PATH` | (खाली) | Ghostscript के `gs` का पाथ, जो PDF टूल और PDF OCR में उपयोग होता है। |
 | `PANDOC_PATH` | (खाली) | `pandoc` का पाथ, जो दस्तावेज़ रूपांतरण के लिए उपयोग होता है। |
+| `TESSERACT_PATH` | (खाली) | `tesseract` का पाथ, जो OCR उपकरणों और PDF OCR के लिए उपयोग होता है। |
+| `CAIRE_PATH` | (खाली) | `caire` का पाथ, जो सामग्री-जागरूक रीसाइज़ के लिए उपयोग होता है। |
 | `SNAPOTTER_FONT_FILE` | (खाली) | वीडियो पर बनाए जाने वाले टेक्स्ट के लिए फ़ॉन्ट फ़ाइल (सबटाइटल burn करना, वीडियो वॉटरमार्क)। खाली होने पर इमेज को मिलने वाला पहला फ़ॉन्ट उपयोग होता है। |
 | `SNAPOTTER_FONT_FAMILY` | (खाली) | `SNAPOTTER_FONT_FILE` का फ़ैमिली नाम। खाली का अर्थ `Sans` है। |
 | `SNAPOTTER_HW_ACCEL` | (खाली) | हार्डवेयर वीडियो एन्कोडर परिवार, `nvenc` या `vaapi`। खाली होने पर सॉफ़्टवेयर से एन्कोड होता है। |
