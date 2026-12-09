@@ -249,7 +249,7 @@ export async function readStoredFile(
 export function isStorageServiceFault(error: unknown): boolean {
   if (!isS3Enabled()) return false;
   if (isSafeMessageError(error)) return false;
-  return !s3Mod || !s3Mod.isMissingObjectError(error);
+  return !s3Mod?.isMissingObjectError(error);
 }
 
 export async function streamStoredFile(storedName: string): Promise<Readable> {
