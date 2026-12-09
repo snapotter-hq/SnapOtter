@@ -4217,6 +4217,7 @@ export const ru: TranslationKeys = {
     },
     "nup-pdf": {
       perSheet: "Страниц на лист",
+      border: "Рамки страниц",
       submit: "Скомпоновать",
       submitBatch: "Скомпоновать ({count} файлов)",
       progressLabel: "Компоновка",

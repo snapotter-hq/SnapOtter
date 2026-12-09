@@ -15,12 +15,13 @@ export function NupPdfSettings() {
     useToolProcessor("nup-pdf");
 
   const [perSheet, setPerSheet] = useState<PerSheet>(2);
+  const [border, setBorder] = useState(true);
 
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
 
   const handleProcess = () => {
-    const settings = { perSheet };
+    const settings = { perSheet, border };
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {
@@ -48,6 +49,19 @@ export function NupPdfSettings() {
           <option value={12}>12</option>
           <option value={16}>16</option>
         </select>
+      </div>
+
+      <div className="flex items-center gap-2">
+        <input
+          id="nup-border"
+          type="checkbox"
+          checked={border}
+          onChange={(e) => setBorder(e.target.checked)}
+          className="rounded border-border"
+        />
+        <label htmlFor="nup-border" className="text-xs text-muted-foreground">
+          {s.border}
+        </label>
       </div>
 
       {error && <p className="text-xs text-destructive-ink">{error}</p>}
@@ -85,12 +99,14 @@ export function NupPdfControls({ settings: initial, onChange }: NupPdfControlsPr
   const { t } = useTranslation();
   const s = t.toolSettings["nup-pdf"];
   const [perSheet, setPerSheet] = useState<PerSheet>(2);
+  const [border, setBorder] = useState(true);
 
   const initializedRef = useRef(false);
   useEffect(() => {
     if (!initial || initializedRef.current) return;
     initializedRef.current = true;
     if (initial.perSheet != null) setPerSheet(Number(initial.perSheet) as PerSheet);
+    if (initial.border != null) setBorder(Boolean(initial.border));
   }, [initial]);
 
   const onChangeRef = useRef(onChange);
@@ -98,8 +114,8 @@ export function NupPdfControls({ settings: initial, onChange }: NupPdfControlsPr
     onChangeRef.current = onChange;
   });
   useEffect(() => {
-    onChangeRef.current?.({ perSheet });
-  }, [perSheet]);
+    onChangeRef.current?.({ perSheet, border });
+  }, [perSheet, border]);
 
   return (
     <div className="space-y-4">
@@ -121,6 +137,19 @@ export function NupPdfControls({ settings: initial, onChange }: NupPdfControlsPr
           <option value={12}>12</option>
           <option value={16}>16</option>
         </select>
+      </div>
+
+      <div className="flex items-center gap-2">
+        <input
+          id="nupc-border"
+          type="checkbox"
+          checked={border}
+          onChange={(e) => setBorder(e.target.checked)}
+          className="rounded border-border"
+        />
+        <label htmlFor="nupc-border" className="text-xs text-muted-foreground">
+          {s.border}
+        </label>
       </div>
     </div>
   );

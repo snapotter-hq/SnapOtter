@@ -360,23 +360,34 @@ export type NupValue = 2 | 3 | 4 | 8 | 9 | 12 | 16;
 
 const VALID_NUP = new Set<number>([2, 3, 4, 8, 9, 12, 16]);
 
+export interface PdfNupOptions extends PdfcpuOptions {
+  /**
+   * Draw a border around each imposed page. pdfcpu defaults to on when no
+   * description string is given, so leave this undefined to keep that shape.
+   */
+  border?: boolean;
+}
+
 /**
  * N-up imposition: arrange multiple pages per sheet.
  *
  * Verified CLI shape (pdfcpu v0.13.0):
- *   pdfcpu nup outFile n inFile
- * Note: outFile comes BEFORE n and inFile.
+ *   pdfcpu nup [description] outFile n inFile
+ * Note: outFile comes BEFORE n and inFile, and the optional description
+ * (e.g. "border:off") comes before outFile.
  */
 export async function pdfcpuNup(
   inputPath: string,
   n: NupValue,
   outPath: string,
-  opts?: PdfcpuOptions,
+  opts?: PdfNupOptions,
 ): Promise<void> {
   if (!VALID_NUP.has(n)) {
     throw new Error(`Invalid n-up value: ${n}. Must be one of: 2, 3, 4, 8, 9, 12, 16`);
   }
-  await runPdfcpu(["nup", outPath, String(n), inputPath], opts);
+  const { border, ...runOpts } = opts ?? {};
+  const description = border === undefined ? [] : [`border:${border ? "on" : "off"}`];
+  await runPdfcpu(["nup", ...description, outPath, String(n), inputPath], runOpts);
 }
 
 export interface PdfResizeOptions {

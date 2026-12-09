@@ -4216,6 +4216,7 @@ export const uk: TranslationKeys = {
     },
     "nup-pdf": {
       perSheet: "Сторінок на аркуш",
+      border: "Рамки сторінок",
       submit: "Розмістити",
       submitBatch: "Розмістити ({count} файлів)",
       progressLabel: "Розміщення",

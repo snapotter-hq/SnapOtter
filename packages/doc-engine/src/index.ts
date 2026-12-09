@@ -41,6 +41,7 @@ export {
   type NupValue,
   type PdfCropBox,
   type PdfcpuOptions,
+  type PdfNupOptions,
   type PdfPageSize,
   type PdfResizeOptions,
   pdfcpuBooklet,

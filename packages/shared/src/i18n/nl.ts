@@ -4228,6 +4228,7 @@ export const nl: TranslationKeys = {
     },
     "nup-pdf": {
       perSheet: "Pagina's per vel",
+      border: "Paginakaders",
       submit: "Rangschikken",
       submitBatch: "Rangschikken ({count} bestanden)",
       progressLabel: "Rangschikken",

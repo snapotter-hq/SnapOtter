@@ -4204,6 +4204,7 @@ export const vi: TranslationKeys = {
     },
     "nup-pdf": {
       perSheet: "Số trang mỗi tờ",
+      border: "Đường viền trang",
       submit: "Sắp xếp",
       submitBatch: "Sắp xếp ({count} tệp)",
       progressLabel: "Đang sắp xếp",

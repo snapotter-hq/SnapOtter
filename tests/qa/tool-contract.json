@@ -12035,6 +12035,10 @@
       {
         "key": "perSheet",
         "values": [2, 3, 4, 8, 9, 12, 16, null]
+      },
+      {
+        "key": "border",
+        "values": [true, false, null]
       }
     ],
     "invalidProbes": [
@@ -12056,6 +12060,11 @@
       {
         "key": "perSheet",
         "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "border",
+        "value": "yes-please",
         "why": "wrong type"
       }
     ]

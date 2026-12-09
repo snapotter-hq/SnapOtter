@@ -4163,6 +4163,7 @@ export const ja: TranslationKeys = {
     },
     "nup-pdf": {
       perSheet: "1枚あたりのページ数",
+      border: "ページの枠線",
       submit: "配置",
       submitBatch: "配置 ({count}ファイル)",
       progressLabel: "配置中",
