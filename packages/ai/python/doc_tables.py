@@ -36,7 +36,12 @@ def _rows(table):
 
 
 def _page_tables(page, warn):
-    """Rows for each table on the page; a finder failure on one page is not fatal."""
+    """Rows for each table on the page; a finder or extraction failure is not fatal.
+
+    One page whose table the finder chokes on, or one table whose cells it
+    cannot return, costs that table rather than the whole document. The
+    warning goes to stderr so the JSON channel stays clean.
+    """
     try:
         found = page.find_tables()
     except Exception as exc:  # noqa: BLE001
@@ -44,7 +49,11 @@ def _page_tables(page, warn):
         return []
     sheets = []
     for table in getattr(found, "tables", ()):
-        rows = _rows(table)
+        try:
+            rows = _rows(table)
+        except Exception as exc:  # noqa: BLE001
+            warn(f"[doc_tables] table skipped on page {page.number + 1}: {exc!r}")
+            continue
         if rows:
             sheets.append(rows)
     return sheets

@@ -1,6 +1,5 @@
 import { readFile } from "node:fs/promises";
 import { runDocsScript, runDocsScriptWithWarnings } from "@snapotter/ai";
-
 import {
   type FontFormat,
   isSafeMessageError,
