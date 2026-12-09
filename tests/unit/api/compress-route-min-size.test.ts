@@ -22,6 +22,7 @@ vi.mock("../../../apps/api/src/lib/logger.js", () => ({
 import { registerErrorHandler } from "../../../apps/api/src/plugins/error-handler.js";
 import { getToolConfig } from "../../../apps/api/src/routes/tool-factory.js";
 import { registerCompress } from "../../../apps/api/src/routes/tools/compress.js";
+import { fixtures, readFixture } from "../../fixtures/index.js";
 
 const app = { post: () => undefined } as unknown as FastifyInstance;
 registerCompress(app);
@@ -124,6 +125,39 @@ describe("compress route minimum-size mode (#1065)", () => {
         expect(parsed.error.issues[0]?.message).toMatch(/minSizeKb/i);
       }
     }
+    expect(increaseToMinSizeMock).not.toHaveBeenCalled();
+  });
+
+  it("passes an APNG already at the floor through untouched", async () => {
+    const apng = readFixture(fixtures.image.animated.apng);
+    const { processV2 } = requireCompressConfig();
+
+    const out = await processV2({
+      inputs: [{ buffer: apng, filename: "animated.apng", ref: "uploads/test/animated.apng" }],
+      settings: { mode: "minSize", minSizeKb: 0.001 },
+      scratchDir: "/tmp",
+      signal: new AbortController().signal,
+      report: () => undefined,
+    });
+
+    expect(out.buffer).toBe(apng);
+    expect(out.resultPayload).toEqual({ minSizeKb: 0.001, minSizeAlreadyAbove: true });
+    expect(increaseToMinSizeMock).not.toHaveBeenCalled();
+  });
+
+  it("refuses a below-floor APNG instead of flattening it", async () => {
+    const apng = readFixture(fixtures.image.animated.apng);
+    const { processV2 } = requireCompressConfig();
+
+    await expect(
+      processV2({
+        inputs: [{ buffer: apng, filename: "animated.apng", ref: "uploads/test/animated.apng" }],
+        settings: { mode: "minSize", minSizeKb: 50_000 },
+        scratchDir: "/tmp",
+        signal: new AbortController().signal,
+        report: () => undefined,
+      }),
+    ).rejects.toMatchObject({ code: "MIN_SIZE_UNREACHABLE" });
     expect(increaseToMinSizeMock).not.toHaveBeenCalled();
   });
 

@@ -381,6 +381,34 @@ describe("minimum size mode (#1065)", () => {
     expect(body.error).toMatch(/Couldn't raise this image to 50000 KB/);
   });
 
+  it("leaves an APNG that already clears the floor untouched", async () => {
+    const apng = readFixture(fixtures.image.animated.apng);
+    const res = await postTool(
+      { mode: "minSize", minSizeKb: 0.001 },
+      apng,
+      "animated.apng",
+      "image/png",
+    );
+    expect(res.statusCode, res.body.slice(0, 300)).toBe(200);
+    const result = JSON.parse(res.body);
+    expect(result.processedSize).toBe(result.originalSize);
+    expect(result.minSizeAlreadyAbove).toBe(true);
+  });
+
+  it("refuses a below-floor APNG instead of flattening its frames", async () => {
+    const apng = readFixture(fixtures.image.animated.apng);
+    const res = await postTool(
+      { mode: "minSize", minSizeKb: 50_000 },
+      apng,
+      "animated.apng",
+      "image/png",
+    );
+    expect(res.statusCode).toBe(400);
+    const body = JSON.parse(res.body);
+    expect(body.code).toBe("MIN_SIZE_UNREACHABLE");
+    expect(body.error).toMatch(/animated PNG can't be raised/);
+  });
+
   it("requires minSizeKb in minimum-size mode", async () => {
     for (const settings of [{ mode: "minSize" }, { mode: "minSize", minimumKb: 20 }]) {
       const res = await postTool(settings);

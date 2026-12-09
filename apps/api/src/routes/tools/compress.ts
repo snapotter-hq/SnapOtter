@@ -40,10 +40,28 @@ async function runCompress(inputBuffer: Buffer, settings: CompressSettings, file
 
   if (settings.mode === "minSize") {
     const animation = await readAnimationFor(inputBuffer, outputFormat.format);
+    const minSizeBytes = kbToBytes(settings.minSizeKb ?? 0);
+    if (needsPerFrame(animation)) {
+      // Sharp cannot stack APNG frames, so the engine would silently keep
+      // frame 1. An APNG already at the floor passes through untouched; one
+      // below it is refused rather than flattened (#1065, #1181).
+      if (inputBuffer.length >= minSizeBytes) {
+        return {
+          buffer: inputBuffer,
+          filename,
+          contentType: outputFormat.contentType,
+          resultPayload: { minSizeKb: settings.minSizeKb, minSizeAlreadyAbove: true },
+        };
+      }
+      throw new ToolInputError(
+        "This animated PNG can't be raised to a minimum size without losing its frames. Convert it to an animated GIF or WebP first.",
+        { code: "MIN_SIZE_UNREACHABLE" },
+      );
+    }
     let raised: Awaited<ReturnType<typeof increaseToMinSize>>;
     try {
       raised = await increaseToMinSize(inputBuffer, {
-        minSizeBytes: kbToBytes(settings.minSizeKb ?? 0),
+        minSizeBytes,
         format: outputFormat.format,
         animated: animation.animated,
       });
