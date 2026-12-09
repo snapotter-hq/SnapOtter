@@ -89,6 +89,17 @@ describe("ToolCard pin button", () => {
   });
 });
 
+describe("ToolCard icon", () => {
+  it("renders the Resize catalog card with its Maximize2 glyph", () => {
+    const { container } = renderCard(false);
+    const link = container.querySelector("[data-tool-id='resize']");
+    expect(link).not.toBeNull();
+    expect(link?.textContent).toContain("Resize Image");
+    // Pin the glyph, not a fallback: the Resize metadata is icon: "Maximize2".
+    expect(link?.querySelector("svg.lucide-maximize-2")).not.toBeNull();
+  });
+});
+
 describe("ToolCard AI bundle status", () => {
   it("treats multi-bundle tools as not installed when an extra bundle is missing", () => {
     useFeaturesStore.setState({

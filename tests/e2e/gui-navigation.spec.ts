@@ -1128,12 +1128,15 @@ test.describe("Home Catalog - AI Tool Visibility", () => {
   test("tool cards display an icon and name", async ({ loggedInPage: page }) => {
     await page.goto("/");
 
-    // A tool card should have visible text for its name
-    const resizeLink = page.getByRole("link", { name: /^Resize/ }).first();
-    await expect(resizeLink).toBeVisible();
+    // The Recent row above the catalog renders text-only shortcut links. Match
+    // the catalog card by tool id so this asserts the card, not the shortcut
+    // (#5816).
+    const resizeCard = page.locator("[data-tool-id='resize']").first();
+    await expect(resizeCard).toBeVisible();
+    await expect(resizeCard).toContainText("Resize Image");
 
     // And it should contain an SVG icon
-    await expect(resizeLink.locator("svg").first()).toBeVisible();
+    await expect(resizeCard.locator("svg").first()).toBeVisible();
   });
 });
 
