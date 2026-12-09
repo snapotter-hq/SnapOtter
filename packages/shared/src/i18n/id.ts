@@ -5721,9 +5721,13 @@ export const id: TranslationKeys = {
       resetTitle: "Reset Lingkungan AI",
       resetDescription:
         "Menghapus semua fitur AI yang terinstal dan model yang telah diunduh, lalu memulai dari awal. Gunakan ini jika alat AI berperilaku tidak semestinya setelah pembaruan dan menginstal ulang bundel tidak menyelesaikan masalah.",
+      resetDescriptionPartial:
+        "Menghapus semua fitur AI yang terinstal dan model yang telah diunduh, lalu memulai dari awal. Instalasi ini tidak memiliki basis Python bawaan, jadi lingkungan Python bersama dipertahankan dan paket usang di dalamnya tetap ada. Buat ulang lingkungan tersebut sendiri jika itu masalahnya.",
       resetButton: "Reset",
       resetConfirmMessage:
         "Ini akan menghapus semua fitur dan model AI yang terinstal. Anda perlu menginstalnya kembali dari Hugging Face. Tindakan ini tidak dapat dibatalkan.",
+      resetConfirmMessagePartial:
+        "Ini akan menghapus semua fitur dan model AI yang terinstal. Anda perlu menginstalnya kembali dari Hugging Face. Lingkungan Python bersama dipertahankan, jadi paket usang di dalamnya tetap ada. Tindakan ini tidak dapat dibatalkan.",
       resetFailed: "Reset gagal: {error}",
       resetVenvKept:
         "Lingkungan Python bersama dibiarkan apa adanya: instalasi ini tidak memiliki basis bawaan untuk membangunnya kembali. Model, cache unduhan, dan catatan instalasi sudah dihapus. Buat ulang lingkungan tersebut sendiri jika paket usang di dalamnya adalah penyebab masalahnya.",

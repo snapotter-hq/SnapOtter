@@ -5635,9 +5635,13 @@ export const ko: TranslationKeys = {
       resetTitle: "AI 환경 재설정",
       resetDescription:
         "설치된 모든 AI 기능과 다운로드한 모델을 삭제한 후 처음부터 다시 시작합니다. 업데이트 후 AI 도구가 예상치 못하게 동작하고 번들을 다시 설치해도 문제가 해결되지 않을 때 사용하세요.",
+      resetDescriptionPartial:
+        "설치된 모든 AI 기능과 다운로드한 모델을 삭제한 후 처음부터 다시 시작합니다. 이 설치본에는 기본 Python 패키지가 포함되어 있지 않으므로 공유 Python 환경이 유지되고 그 안의 오래된 패키지도 남습니다. 그것이 문제라면 해당 환경을 직접 다시 만드세요.",
       resetButton: "재설정",
       resetConfirmMessage:
         "설치된 모든 AI 기능과 모델이 삭제됩니다. Hugging Face에서 다시 설치해야 합니다. 이 작업은 되돌릴 수 없습니다.",
+      resetConfirmMessagePartial:
+        "설치된 모든 AI 기능과 모델이 삭제됩니다. Hugging Face에서 다시 설치해야 합니다. 공유 Python 환경이 유지되므로 그 안의 오래된 패키지도 남습니다. 이 작업은 되돌릴 수 없습니다.",
       resetFailed: "재설정 실패: {error}",
       resetVenvKept:
         "공유 Python 환경은 그대로 두었습니다. 이 설치본에는 환경을 다시 만들 기본 패키지가 포함되어 있지 않습니다. 모델, 다운로드 캐시, 설치 기록은 삭제되었습니다. 환경 안의 오래된 패키지가 문제라면 해당 환경을 직접 다시 만드세요.",

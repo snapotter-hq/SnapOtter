@@ -44,6 +44,7 @@ export function AiFeaturesSection({ onNavigate }: { onNavigate?: () => void } = 
     resetEnvironment,
     resetError,
     resetVenvKept,
+    canReseedVenv,
   } = useFeaturesStore();
   const [diskUsage, setDiskUsage] = useState<number | null>(null);
   const installableBundles = bundles.filter((bundle) => bundle.compatibility !== "incompatible");
@@ -135,6 +136,7 @@ export function AiFeaturesSection({ onNavigate }: { onNavigate?: () => void } = 
         onReset={resetEnvironment}
         error={resetError}
         venvKept={resetVenvKept}
+        canReseedVenv={canReseedVenv}
         onResetDone={loadDiskUsage}
       />
     </div>
@@ -145,11 +147,13 @@ function ResetEnvironmentSection({
   onReset,
   error,
   venvKept,
+  canReseedVenv,
   onResetDone,
 }: {
   onReset: () => Promise<void>;
   error: string | null;
   venvKept: boolean;
+  canReseedVenv: boolean;
   onResetDone: () => void;
 }) {
   const { t } = useTranslation();
@@ -176,7 +180,9 @@ function ResetEnvironmentSection({
             {t.settings.aiFeatures.resetTitle}
           </h4>
           <p className="text-xs text-muted-foreground mt-0.5">
-            {t.settings.aiFeatures.resetDescription}
+            {canReseedVenv
+              ? t.settings.aiFeatures.resetDescription
+              : t.settings.aiFeatures.resetDescriptionPartial}
           </p>
         </div>
       </div>
@@ -199,7 +205,11 @@ function ResetEnvironmentSection({
 
       {confirming && (
         <div className="space-y-2">
-          <p className="text-xs text-destructive">{t.settings.aiFeatures.resetConfirmMessage}</p>
+          <p className="text-xs text-destructive">
+            {canReseedVenv
+              ? t.settings.aiFeatures.resetConfirmMessage
+              : t.settings.aiFeatures.resetConfirmMessagePartial}
+          </p>
           <div className="flex items-center gap-2">
             <button
               type="button"

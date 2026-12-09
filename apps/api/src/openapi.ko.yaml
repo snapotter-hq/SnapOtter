@@ -9505,6 +9505,9 @@ paths:
                       - number
                       - 'null'
                     description: GPU 없이 이 호스트가 업스케일할 수 있는 입력의 최대 크기(메가픽셀)이며, 이를 넘으면 먼저 축소합니다(0은 제한 없음). GPU가 업스케일을 실행할 수 있으면 null입니다. AI 사이드카가 보고하기 전까지는 부팅 시점의 추정값이며, 업스케일 결과가 항상 기준입니다.
+                  canReseedVenv:
+                    type: boolean
+                    description: 이 설치본이 기본 패키지에서 공유 Python 환경을 다시 만들 수 있는지 여부를 나타냅니다. 다시 만들 수 있으면 재설정이 해당 환경도 삭제합니다. 네이티브 설치에서는 false이며, 재설정은 환경을 유지하고 모델, 다운로드 캐시, 설치 기록만 삭제합니다.
               example:
                 bundles:
                   - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
@@ -9531,6 +9534,7 @@ paths:
                       stage: example
                     error: example
                 upscaleCpuMaxMp: 4
+                canReseedVenv: true
         '401':
           description: 인증 필요
           content:
@@ -36337,6 +36341,10 @@ x-i18n:
       sourceHash: 1d8f94521fa4
       provenance: machine
       outputHash: d2d6b06e8554
+    ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/canReseedVenv/description:
+      sourceHash: cb2e4dbafd44
+      provenance: machine
+      outputHash: dd002f3e8d58
     ptr:/paths/~1api~1v1~1features/get/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine

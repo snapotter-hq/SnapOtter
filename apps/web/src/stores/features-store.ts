@@ -21,6 +21,8 @@ function requiredBundlesForTool(toolId: string): string[] {
 interface FeaturesResponse {
   bundles: FeatureBundleState[];
   upscaleCpuMaxMp?: number | null;
+  /** Whether Reset can rebuild the shared venv; false on a native install. */
+  canReseedVenv?: boolean;
 }
 
 interface ToolBundleInstallResult {
@@ -41,6 +43,12 @@ interface FeaturesState {
    * run upscales uncapped or the server is too old to say (#5036).
    */
   upscaleCpuMaxMp: number | null;
+  /**
+   * Whether Reset can rebuild the shared venv from a packaged base, which is
+   * what makes it a full wipe. True when the server is too old to say, so the
+   * copy never invents a limitation (#1137).
+   */
+  canReseedVenv: boolean;
   installing: Record<string, FeatureInstallProgress>;
   errors: Record<string, string>;
   queued: string[];
@@ -104,6 +112,7 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
       set({
         bundles: data.bundles,
         upscaleCpuMaxMp: data.upscaleCpuMaxMp ?? null,
+        canReseedVenv: data.canReseedVenv ?? true,
         loaded: true,
         bundlesStale: false,
       });
@@ -390,6 +399,7 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
     loadError: false,
     bundlesStale: false,
     upscaleCpuMaxMp: null,
+    canReseedVenv: true,
     installing: {},
     errors: {},
     queued: [],
@@ -415,6 +425,7 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
         set({
           bundles: data.bundles,
           upscaleCpuMaxMp: data.upscaleCpuMaxMp ?? null,
+          canReseedVenv: data.canReseedVenv ?? true,
           loaded: true,
           loadError: false,
           bundlesStale: false,

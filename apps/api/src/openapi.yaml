@@ -9353,6 +9353,13 @@ paths:
                       GPU before reducing it first (0 means no cap). Null when a
                       GPU may run the upscale. Boot-time guess until the AI
                       sidecar reports; the upscale result stays authoritative.
+                  canReseedVenv:
+                    type: boolean
+                    description: >-
+                      True when this install can rebuild the shared Python environment from a
+                      packaged base, so Reset also clears it. False on a native install, where
+                      Reset keeps the environment and clears only the models, the download cache
+                      and the install records.
               example:
                 bundles:
                   - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
@@ -9379,6 +9386,7 @@ paths:
                       stage: example
                     error: example
                 upscaleCpuMaxMp: 4
+                canReseedVenv: true
         "401":
           description: Authentication required
           content:

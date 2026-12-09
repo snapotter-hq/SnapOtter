@@ -5743,9 +5743,13 @@ export const nl: TranslationKeys = {
       resetTitle: "AI-omgeving resetten",
       resetDescription:
         "Verwijdert alle geïnstalleerde AI-functies en gedownloade modellen, en begint daarna helemaal opnieuw. Gebruik dit als AI-tools zich na een update onverwacht gedragen en het opnieuw installeren van een bundel het probleem niet oplost.",
+      resetDescriptionPartial:
+        "Verwijdert alle geïnstalleerde AI-functies en gedownloade modellen, en begint daarna helemaal opnieuw. Deze installatie heeft geen meegeleverde Python-basis, dus de gedeelde Python-omgeving blijft staan en een verouderd pakket erin overleeft. Bouw die omgeving zelf opnieuw op als dat het probleem is.",
       resetButton: "Resetten",
       resetConfirmMessage:
         "Hiermee worden alle geïnstalleerde AI-functies en modellen verwijderd. Je moet ze opnieuw installeren vanaf Hugging Face. Dit kan niet ongedaan worden gemaakt.",
+      resetConfirmMessagePartial:
+        "Hiermee worden alle geïnstalleerde AI-functies en modellen verwijderd. Je moet ze opnieuw installeren vanaf Hugging Face. De gedeelde Python-omgeving blijft staan, dus een verouderd pakket erin overleeft. Dit kan niet ongedaan worden gemaakt.",
       resetFailed: "Resetten mislukt: {error}",
       resetVenvKept:
         "De gedeelde Python-omgeving is blijven staan: deze installatie heeft geen meegeleverde basis om die opnieuw op te bouwen. Modellen, de downloadcache en de installatiegegevens zijn gewist. Maak die omgeving zelf opnieuw aan als een verouderd pakket erin het probleem is.",

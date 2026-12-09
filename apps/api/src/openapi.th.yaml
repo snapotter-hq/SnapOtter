@@ -9468,6 +9468,9 @@ paths:
                       - number
                       - 'null'
                     description: อินพุตที่ใหญ่ที่สุดเป็นเมกะพิกเซลที่โฮสต์นี้อัปสเกลได้โดยไม่ใช้ GPU ก่อนจะย่อภาพลงก่อน (0 หมายถึงไม่จำกัด) เป็น null เมื่อ GPU อาจรันการอัปสเกล เป็นค่าประมาณตอนบูตจนกว่า AI sidecar จะรายงาน ผลลัพธ์จริงของการอัปสเกลยังคงเป็นค่าที่เชื่อถือได้
+                  canReseedVenv:
+                    type: boolean
+                    description: ระบุว่าการติดตั้งนี้สามารถสร้างสภาพแวดล้อม Python ที่ใช้ร่วมกันขึ้นใหม่จากชุดพื้นฐานที่มาพร้อมกันได้หรือไม่ หากได้ การรีเซ็ตจะลบสภาพแวดล้อมนั้นด้วย บนการติดตั้งแบบเนทีฟค่าจะเป็น false โดยการรีเซ็ตจะเก็บสภาพแวดล้อมไว้และลบเฉพาะโมเดล แคชการดาวน์โหลด และบันทึกการติดตั้ง
               example:
                 bundles:
                   - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
@@ -9494,6 +9497,7 @@ paths:
                       stage: example
                     error: example
                 upscaleCpuMaxMp: 4
+                canReseedVenv: true
         '401':
           description: ต้องยืนยันตัวตน
           content:
@@ -36272,6 +36276,10 @@ x-i18n:
       sourceHash: 1d8f94521fa4
       provenance: machine
       outputHash: 4a8347d3ddfd
+    ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/canReseedVenv/description:
+      sourceHash: cb2e4dbafd44
+      provenance: machine
+      outputHash: 3f0f05efe5ef
     ptr:/paths/~1api~1v1~1features/get/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine

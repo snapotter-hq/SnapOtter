@@ -5743,9 +5743,13 @@ export const it: TranslationKeys = {
       resetTitle: "Ripristina ambiente IA",
       resetDescription:
         "Elimina tutte le funzionalità IA installate e i modelli scaricati, quindi riparte da zero. Usa questa opzione se gli strumenti IA si comportano in modo anomalo dopo un aggiornamento e la reinstallazione di un bundle non risolve il problema.",
+      resetDescriptionPartial:
+        "Elimina tutte le funzionalità IA installate e i modelli scaricati, quindi riparte da zero. Questa installazione non ha una base Python inclusa, quindi l'ambiente Python condiviso viene conservato e qualsiasi pacchetto obsoleto al suo interno sopravvive. Ricrea tu stesso quell'ambiente se è il problema.",
       resetButton: "Ripristina",
       resetConfirmMessage:
         "Questa operazione elimina tutte le funzionalità e i modelli IA installati. Dovrai reinstallarli da Hugging Face. L'operazione non può essere annullata.",
+      resetConfirmMessagePartial:
+        "Questa operazione elimina tutte le funzionalità e i modelli IA installati. Dovrai reinstallarli da Hugging Face. L'ambiente Python condiviso viene conservato, quindi un pacchetto obsoleto al suo interno sopravvive. L'operazione non può essere annullata.",
       resetFailed: "Ripristino non riuscito: {error}",
       resetVenvKept:
         "L'ambiente Python condiviso è stato lasciato invariato: questa installazione non ha una base inclusa da cui ricostruirlo. Modelli, cache dei download e registri di installazione sono stati cancellati. Ricrea tu stesso quell'ambiente se il problema è un pacchetto obsoleto al suo interno.",

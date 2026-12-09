@@ -5733,9 +5733,13 @@ export const ptBR: TranslationKeys = {
       resetTitle: "Redefinir ambiente de AI",
       resetDescription:
         "Exclui todos os recursos de AI instalados e os modelos baixados, e recomeça do zero. Use isso se as ferramentas de AI estiverem se comportando de forma inesperada após uma atualização e a reinstalação de um pacote não resolver o problema.",
+      resetDescriptionPartial:
+        "Exclui todos os recursos de AI instalados e os modelos baixados, e recomeça do zero. Esta instalação não tem uma base Python incluída, então o ambiente Python compartilhado é mantido e qualquer pacote desatualizado nele sobrevive. Recrie esse ambiente você mesmo se ele for o problema.",
       resetButton: "Redefinir",
       resetConfirmMessage:
         "Isso exclui todos os recursos e modelos de AI instalados. Você precisará reinstalá-los pelo Hugging Face. Essa ação não pode ser desfeita.",
+      resetConfirmMessagePartial:
+        "Isso exclui todos os recursos e modelos de AI instalados. Você precisará reinstalá-los pelo Hugging Face. O ambiente Python compartilhado é mantido, então um pacote desatualizado nele sobrevive. Essa ação não pode ser desfeita.",
       resetFailed: "Falha ao redefinir: {error}",
       resetVenvKept:
         "O ambiente Python compartilhado foi mantido: esta instalação não tem uma base incluída para reconstruí-lo. Os modelos, o cache de download e os registros de instalação foram apagados. Recrie esse ambiente você mesmo se o problema for um pacote desatualizado nele.",

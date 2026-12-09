@@ -2172,9 +2172,11 @@ def rollback_reconciliation(sp_dir: str, plan: list, quarantine_dir: str) -> Non
 def mark_venv_writing(marker_path: str, bundle_id: str) -> None:
     """Breadcrumb a destructive write to the shared venv.
 
-    If the process dies while the marker exists, recoverInterruptedInstalls
-    reseeds the venv from the image base on next boot. That is the blunt
-    fallback for a tear this installer could not undo itself.
+    If the process dies while the marker exists, the next boot repairs it: the
+    official image reseeds the venv from its baked base, and a native install
+    has no base to reseed from, so it drops the interrupted bundle from the
+    install ledger instead. That is the blunt fallback for a tear this
+    installer could not undo itself.
     """
     with open(marker_path, "w") as f:
         json.dump({"bundleId": bundle_id, "startedAt": datetime.now(timezone.utc).isoformat()}, f)
@@ -2192,8 +2194,9 @@ def abandon_merge(sp_dir, plan, quarantine_dir, marker_path, bundle_id) -> None:
     fails verification would keep the versions it displaced from the bundles
     that were already working, so one bad install would break tools that used
     to run. Runs under the crash breadcrumb, and deliberately leaves the
-    breadcrumb in place if the rollback itself fails, so a venv this installer
-    could not repair still gets reseeded on next boot.
+    breadcrumb in place if the rollback itself fails, so the next boot can
+    repair what this installer could not: a reseed on the official image, or
+    dropping the interrupted bundle on a native install.
     """
     if not sp_dir or (not plan and not (quarantine_dir and os.path.isdir(quarantine_dir))):
         return
@@ -2207,8 +2210,8 @@ def abandon_merge(sp_dir, plan, quarantine_dir, marker_path, bundle_id) -> None:
         sys.stderr.write("[install] rolled the venv back to its state before this bundle\n")
     except OSError as e:
         sys.stderr.write(
-            f"[install] could not roll the venv back ({e}); the AI environment will be "
-            f"reseeded on next restart\n"
+            f"[install] could not roll the venv back ({e}); the AI environment may need "
+            f"repairing on next restart\n"
         )
     sys.stderr.flush()
 
@@ -2310,7 +2313,7 @@ def apply_fixups(
             sync_failed[0] = True
             sys.stderr.write(
                 f"[install] could not inspect site-packages after fixup ({e}); "
-                f"the AI environment will be reseeded on next restart\n"
+                f"the AI environment may need repairing on next restart\n"
             )
             sys.stderr.flush()
             return
@@ -2390,7 +2393,7 @@ def apply_fixups(
                 sync_failed[0] = True
                 sys.stderr.write(
                     f"[install] could not inspect site-packages after fixup ({e}); "
-                    f"the AI environment will be reseeded on next restart\n"
+                    f"the AI environment may need repairing on next restart\n"
                 )
                 sys.stderr.flush()
                 return

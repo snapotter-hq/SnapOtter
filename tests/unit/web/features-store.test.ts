@@ -147,6 +147,24 @@ describe("useFeaturesStore", () => {
       expect(useFeaturesStore.getState().upscaleCpuMaxMp).toBeNull();
     });
 
+    it("keeps whether Reset can reseed the shared venv (#1137)", async () => {
+      useFeaturesStore.setState({ canReseedVenv: true });
+      apiGetMock.mockResolvedValueOnce({ bundles: [], canReseedVenv: false });
+      await useFeaturesStore.getState().fetch();
+      expect(useFeaturesStore.getState().canReseedVenv).toBe(false);
+
+      apiGetMock.mockResolvedValueOnce({ bundles: [], canReseedVenv: true });
+      await useFeaturesStore.getState().refresh();
+      expect(useFeaturesStore.getState().canReseedVenv).toBe(true);
+
+      // An older server omits the flag; assume a full wipe rather than
+      // inventing a limitation this build knows nothing about.
+      useFeaturesStore.setState({ canReseedVenv: false });
+      apiGetMock.mockResolvedValueOnce({ bundles: [] });
+      await useFeaturesStore.getState().refresh();
+      expect(useFeaturesStore.getState().canReseedVenv).toBe(true);
+    });
+
     it("sets loadError = true on failure", async () => {
       apiGetMock.mockRejectedValueOnce(new Error("Network error"));
 

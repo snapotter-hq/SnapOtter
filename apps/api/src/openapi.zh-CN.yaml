@@ -9468,6 +9468,9 @@ paths:
                       - number
                       - 'null'
                     description: 此主机在没有 GPU 时可直接放大的最大输入尺寸（百万像素），超过则先缩小（0 表示不设上限）。当 GPU 可以运行放大时为 null。在 AI 边车上报之前为启动时的估算值，放大结果始终以实际为准。
+                  canReseedVenv:
+                    type: boolean
+                    description: 表示此安装是否能从内置基础环境重建共享的 Python 环境；如果能，重置也会清除该环境。在原生安装中该值为 false，重置会保留该环境，只删除模型、下载缓存和安装记录。
               example:
                 bundles:
                   - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
@@ -9494,6 +9497,7 @@ paths:
                       stage: example
                     error: example
                 upscaleCpuMaxMp: 4
+                canReseedVenv: true
         '401':
           description: 需要身份验证
           content:
@@ -36268,6 +36272,10 @@ x-i18n:
       sourceHash: 1d8f94521fa4
       provenance: machine
       outputHash: 5fec79590cd4
+    ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/canReseedVenv/description:
+      sourceHash: cb2e4dbafd44
+      provenance: machine
+      outputHash: 20afe647b511
     ptr:/paths/~1api~1v1~1features/get/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine

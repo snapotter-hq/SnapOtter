@@ -9469,6 +9469,9 @@ paths:
                       - number
                       - 'null'
                     description: Grootste invoer in megapixels die deze host zonder GPU opschaalt voordat deze eerst wordt verkleind (0 betekent geen limiet). Null wanneer een GPU het opschalen kan uitvoeren. Een schatting bij het opstarten totdat de AI-sidecar zich meldt; het resultaat van het opschalen blijft leidend.
+                  canReseedVenv:
+                    type: boolean
+                    description: 'Geeft aan of deze installatie de gedeelde Python-omgeving kan opbouwen uit een meegeleverde basis, zodat resetten die ook wist. Op een native installatie is dit false: resetten behoudt de omgeving en wist alleen modellen, de downloadcache en de installatiegegevens.'
               example:
                 bundles:
                   - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
@@ -9495,6 +9498,7 @@ paths:
                       stage: example
                     error: example
                 upscaleCpuMaxMp: 4
+                canReseedVenv: true
         '401':
           description: Authenticatie vereist
           content:
@@ -36273,6 +36277,10 @@ x-i18n:
       sourceHash: 1d8f94521fa4
       provenance: machine
       outputHash: d6b77a240f62
+    ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/canReseedVenv/description:
+      sourceHash: cb2e4dbafd44
+      provenance: machine
+      outputHash: 5c043db746b5
     ptr:/paths/~1api~1v1~1features/get/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine

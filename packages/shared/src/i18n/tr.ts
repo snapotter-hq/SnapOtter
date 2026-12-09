@@ -5728,9 +5728,13 @@ export const tr: TranslationKeys = {
       resetTitle: "AI Ortamını Sıfırla",
       resetDescription:
         "Kurulu tüm AI özelliklerini ve indirilen modelleri siler, ardından sıfırdan başlar. Bir güncellemeden sonra AI araçları beklenmedik şekilde davranıyorsa ve paketi yeniden kurmak sorunu çözmüyorsa bunu kullanın.",
+      resetDescriptionPartial:
+        "Kurulu tüm AI özelliklerini ve indirilen modelleri siler, ardından sıfırdan başlar. Bu kurulumda paketlenmiş bir Python temeli yok, bu yüzden paylaşılan Python ortamı korunur ve içindeki eski bir paket varlığını sürdürür. Sorun o ortamdaysa kendiniz yeniden oluşturun.",
       resetButton: "Sıfırla",
       resetConfirmMessage:
         "Bu işlem, kurulu tüm AI özelliklerini ve modellerini siler. Bunları Hugging Face üzerinden yeniden kurmanız gerekir. Bu işlem geri alınamaz.",
+      resetConfirmMessagePartial:
+        "Bu işlem, kurulu tüm AI özelliklerini ve modellerini siler. Bunları Hugging Face üzerinden yeniden kurmanız gerekir. Paylaşılan Python ortamı korunur, bu yüzden içindeki eski bir paket varlığını sürdürür. Bu işlem geri alınamaz.",
       resetFailed: "Sıfırlama başarısız oldu: {error}",
       resetVenvKept:
         "Paylaşılan Python ortamı olduğu gibi bırakıldı: bu kurulumda ortamı yeniden oluşturacak paketlenmiş bir temel yok. Modeller, indirme önbelleği ve kurulum kayıtları temizlendi. Sorun ortamdaki eski bir paketse, o ortamı kendiniz yeniden oluşturun.",

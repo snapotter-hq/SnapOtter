@@ -9506,6 +9506,9 @@ paths:
                       - number
                       - 'null'
                     description: Största indata i megapixlar som den här värden skalar upp utan GPU innan den först förminskas (0 betyder ingen gräns). Null när en GPU kan köra uppskalningen. En uppskattning vid start tills AI-sidecaren rapporterar; uppskalningsresultatet är fortfarande det som gäller.
+                  canReseedVenv:
+                    type: boolean
+                    description: 'Anger om den här installationen kan bygga om den delade Python-miljön från en medföljande bas, så att återställningen även rensar den. På en nativ installation är värdet false: återställningen behåller miljön och rensar bara modeller, nedladdningscachen och installationsposterna.'
               example:
                 bundles:
                   - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
@@ -9532,6 +9535,7 @@ paths:
                       stage: example
                     error: example
                 upscaleCpuMaxMp: 4
+                canReseedVenv: true
         '401':
           description: Autentisering krävs
           content:
@@ -36338,6 +36342,10 @@ x-i18n:
       sourceHash: 1d8f94521fa4
       provenance: machine
       outputHash: c5675fe46cbc
+    ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/canReseedVenv/description:
+      sourceHash: cb2e4dbafd44
+      provenance: machine
+      outputHash: a6d04ebdf1c2
     ptr:/paths/~1api~1v1~1features/get/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
