@@ -586,7 +586,10 @@ function canonicalizeConversionPhrases(rawQuery: string): string {
 
 type SearchQuery = ReturnType<typeof buildQuery>;
 
-function buildQuery(query: string): {
+function buildQuery(
+  query: string,
+  locale = "en",
+): {
   normalized: string;
   phrases: string[];
   partialPhrases: string[];
@@ -602,7 +605,7 @@ function buildQuery(query: string): {
   // Split joined forms ("cr3tojpg") so the raw phrase doesn't demand a token
   // no tool contains (#1420).
   const raw = tokenize(plainNormalize(rawQuery)).map(expandCompactConversionToken).join(" ");
-  const normalized = normalizeSearchQuery(rawQuery);
+  const normalized = normalizeSearchQuery(rawQuery, locale);
   const normalizedOrRaw = normalized || raw;
   const basePhrases = unique([raw, normalized]).filter(
     (phrase) => contentTokens(phrase).length > 0,
@@ -991,8 +994,8 @@ function itemFieldsFor(item: ToolSearchItem): ItemFields {
   return itemFields;
 }
 
-export function scoreTool(rawQuery: string, item: ToolSearchItem): ToolSearchResult {
-  return scoreBuiltQuery(buildQuery(rawQuery), item);
+export function scoreTool(rawQuery: string, item: ToolSearchItem, locale = "en"): ToolSearchResult {
+  return scoreBuiltQuery(buildQuery(rawQuery, locale), item);
 }
 
 function scoreBuiltQuery(query: SearchQuery, item: ToolSearchItem): ToolSearchResult {
@@ -1183,8 +1186,12 @@ function scoreBuiltQuery(query: SearchQuery, item: ToolSearchItem): ToolSearchRe
  * keeps convert). Pass only scored candidates, since the filter drops typo
  * matches whenever any input matches exactly.
  */
-function relevantResults(rawQuery: string, candidates: ToolSearchResult[]): ToolSearchResult[] {
-  const query = buildQuery(rawQuery);
+function relevantResults(
+  rawQuery: string,
+  candidates: ToolSearchResult[],
+  locale: string,
+): ToolSearchResult[] {
+  const query = buildQuery(rawQuery, locale);
   if (query.hasConversionIntent && query.conversionTargetTokens.length > 0) return candidates;
   const byTool = new Map(
     candidates.map((result) => [
@@ -1199,6 +1206,7 @@ function relevantResults(rawQuery: string, candidates: ToolSearchResult[]): Tool
     canonicalizeConversionPhrases(rawQuery),
     [...byTool.keys()],
     TASK_ALIAS_GROUPS,
+    locale,
   ).flatMap((tool) => byTool.get(tool) ?? []);
 }
 
@@ -1210,15 +1218,19 @@ function relevantResults(rawQuery: string, candidates: ToolSearchResult[]): Tool
  * reshuffle searches that already work (#5028). Conversion queries skip this:
  * that alias group only signals intent, which scoreTool already reads.
  */
-function withAliasFallback(rawQuery: string, scored: ToolSearchResult[]): ToolSearchResult[] {
-  const query = buildQuery(rawQuery);
+function withAliasFallback(
+  rawQuery: string,
+  scored: ToolSearchResult[],
+  locale: string,
+): ToolSearchResult[] {
+  const query = buildQuery(rawQuery, locale);
   if (query.hasConversionIntent || query.hasConversionAlias || query.aliasQueries.length === 0) {
     return scored;
   }
   if (scored.some((result) => result.score >= CONFIDENT_SCORE_THRESHOLD)) return scored;
 
   // Built once here: this runs on every keystroke, for every tool.
-  const aliasQueries = query.aliasQueries.map(buildQuery);
+  const aliasQueries = query.aliasQueries.map((alias) => buildQuery(alias, locale));
   return scored.map((literal) =>
     aliasQueries
       .map((aliasQuery) => scoreBuiltQuery(aliasQuery, literal.item))
@@ -1232,15 +1244,18 @@ export function searchTools(
     query,
     modality,
     limit,
+    locale = "en",
   }: {
     query: string;
     modality: ModalityFilter;
     limit: number;
+    /** The page's locale, so a native task word canonicalizes like its English one (#5796). */
+    locale?: string;
   },
 ): ToolSearchResponse {
   const boundedLimit = Math.max(0, limit);
   const scored = items
-    .map((item) => scoreTool(query, item))
+    .map((item) => scoreTool(query, item, locale))
     .filter((result) => matchesModality(result.item, modality));
 
   if (!compactWhitespace(query)) {
@@ -1253,12 +1268,12 @@ export function searchTools(
     };
   }
 
-  const candidates = withAliasFallback(query, scored)
+  const candidates = withAliasFallback(query, scored, locale)
     .sort(compareResults)
     .filter((result) => result.score >= RELATED_SCORE_THRESHOLD);
   const sorted = preferGeneralToolsForBareModality(
     query,
-    relevantResults(query, candidates),
+    relevantResults(query, candidates, locale),
     (result) => result.item,
   );
   const resultMatches = sorted.filter((result) => result.score >= RESULT_SCORE_THRESHOLD);

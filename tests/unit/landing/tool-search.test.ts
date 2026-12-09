@@ -439,6 +439,50 @@ describe("landing searchTools with real catalog metadata", () => {
     },
   );
 
+  // #5796: a bare word in the page's own language never equals an English
+  // keyword either, so the bonus could not fire and the five image presets tied
+  // with the base tool. The per-locale verb tables canonicalize it first.
+  it.each([
+    ["en", "compress"],
+    ["de", "komprimieren"],
+    ["ja", "圧縮"],
+    ["fr", "compresser"],
+    ["es", "comprimir"],
+  ])(
+    'a native "compress" search leads with the base tool on the %s page',
+    async (locale, query) => {
+      const result = searchTools(await localizedRealTools(locale), {
+        query,
+        modality: "all",
+        limit: 8,
+        locale,
+      });
+      const [top, runnerUp] = result.results;
+      expect(top?.item.id).toBe("compress");
+      // The exact-keyword bonus, not the alphabetical tiebreak: the base tool has
+      // to clear the presets by more than the phrase scores can explain.
+      expect(top?.score).toBeGreaterThan((runnerUp?.score ?? 0) + 50);
+    },
+  );
+
+  it.each([
+    ["50 kb komprimieren", "de"],
+    ["50 kb 圧縮", "ja"],
+    ["50 kb compresser", "fr"],
+    ["50 kb comprimir", "es"],
+  ])(
+    "a sized native query %j still leads with its preset on the %s page",
+    async (query, locale) => {
+      const result = searchTools(await localizedRealTools(locale), {
+        query,
+        modality: "all",
+        limit: 8,
+        locale,
+      });
+      expect(result.results[0]?.item.id).toBe("compress-image-to-50kb");
+    },
+  );
+
   it.each([
     ["compress to 50kb", "compress-image-to-50kb"],
     ["compress image to 50kb", "compress-image-to-50kb"],
