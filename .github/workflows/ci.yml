@@ -806,6 +806,72 @@ jobs:
             *) exit 1 ;;
           esac
 
+  ai-sidecar-python:
+    # #1630: packages/ai/python/tests holds the dispatcher's security gate, the
+    # offline guard, the feature installer's resume/move/reconcile logic, the
+    # progress heartbeat and the tracing suite, and nothing ran any of it. The
+    # Unit Tests runners have python3 but no pytest, and the only modules CI
+    # reached were the few with their own Vitest wrapper naming them, so most
+    # of the directory ran nowhere. pytest also collects the unittest-style
+    # modules, so this lane covers the directory without a wrapper per module.
+    # The step runs the directory, not a list: a new module needs no workflow
+    # edit, and tests/unit/infra/python-sidecar-tests.test.ts pins that.
+    name: Python sidecar (pytest)
+    runs-on: ${{ needs.changes.outputs.fleet == 'true' && fromJSON('["self-hosted","snapotter-fleet"]') || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    needs: changes
+    if: needs.changes.outputs.aipython == 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install the Python test dependencies
+        # The optional modules the suites gate on go in at docker/Dockerfile's
+        # pins, so those suites run here instead of skipping. The extras on
+        # huggingface-hub are for the accelerated download path, which no test
+        # here imports, so the plain package is enough.
+        run: |
+          python -m pip install --disable-pip-version-check -r packages/ai/python/requirements-test.txt
+          python -m pip install --disable-pip-version-check \
+            Pillow==13.0.0 \
+            numpy==1.26.4 \
+            opencv-python-headless==4.10.0.84 \
+            huggingface-hub==0.36.2
+
+      - name: Run the Python sidecar suites
+        # REQUIRE_PYTHON_TEST_DEPS turns a skip for a missing module into a
+        # failure: the install above put every one of them in place, so a skip
+        # here means an install broke and a suite stopped running silently.
+        env:
+          REQUIRE_PYTHON_TEST_DEPS: "1"
+        run: python -m pytest packages/ai/python/tests -q -rs
+
+  ai-sidecar-python-result:
+    # One stable name for the main ruleset to require. The pytest job skips on
+    # the path filter, so it can't be required directly; this reports always
+    # and passes when the suite passed or the filter skipped it, the same shape
+    # as ai-sidecar-rembg-result (#1386).
+    name: Python sidecar
+    # Needs-only gate: on a fleet-routed run it goes to the small
+    # snapotter-gate runner, so it never queues behind heavy fleet jobs.
+    runs-on: ${{ needs.changes.outputs.fleet == 'true' && fromJSON('["self-hosted","snapotter-gate"]') || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    needs: [changes, ai-sidecar-python]
+    if: always()
+    steps:
+      - name: Check the sidecar suites
+        env:
+          RESULT: ${{ needs.ai-sidecar-python.result }}
+        run: |
+          echo "ai-sidecar-python: $RESULT"
+          case "$RESULT" in
+            success | skipped) exit 0 ;;
+            *) exit 1 ;;
+          esac
+
   build:
     name: Build
     runs-on: ${{ needs.changes.outputs.fleet == 'true' && fromJSON('["self-hosted","snapotter-fleet"]') || 'ubuntu-latest' }}
