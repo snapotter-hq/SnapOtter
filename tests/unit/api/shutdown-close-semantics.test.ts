@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import Fastify from "fastify";
+import Fastify, { type FastifyInstance } from "fastify";
 import { describe, expect, it } from "vitest";
 
 /**
@@ -39,7 +39,7 @@ async function listenWithInFlightResponse(forceCloseConnections: boolean | "idle
   return app;
 }
 
-function closeWithin(app: ReturnType<typeof Fastify>, ms: number): Promise<"closed" | "timeout"> {
+function closeWithin(app: FastifyInstance, ms: number): Promise<"closed" | "timeout"> {
   return Promise.race([
     app.close().then(() => "closed" as const),
     new Promise<"timeout">((r) => setTimeout(() => r("timeout"), ms)),

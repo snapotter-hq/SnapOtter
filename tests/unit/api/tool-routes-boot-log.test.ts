@@ -1,6 +1,6 @@
 import { apiToolPath, CONVERSION_PRESETS, TOOLS } from "@snapotter/shared";
 import { eq } from "drizzle-orm";
-import Fastify from "fastify";
+import Fastify, { type FastifyInstance } from "fastify";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { db, schema } from "../../../apps/api/src/db/index.js";
 import { logger } from "../../../apps/api/src/lib/logger.js";
@@ -156,7 +156,7 @@ describe("tool routes boot log", () => {
       return app;
     }
 
-    const hasRoute = (app: ReturnType<typeof Fastify>, id: string) =>
+    const hasRoute = (app: FastifyInstance, id: string) =>
       app.hasRoute({ method: "POST", url: apiToolPath(id) });
 
     it("registers every preset route when nothing is disabled", async () => {
