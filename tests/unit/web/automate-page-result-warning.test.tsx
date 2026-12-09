@@ -40,19 +40,19 @@ const localStorageMock = {
 };
 
 // The page resets the file store on arrival, so the run settles after mount.
-function completedSingleRun(resultNotes: ResultNotes | null) {
+function completedSingleRun(resultNotes: ResultNotes | null, processedSize: number | null = 900) {
   arrive();
   act(() => {
-    settle(resultNotes);
+    settle(resultNotes, processedSize);
   });
 }
 
-function settle(resultNotes: ResultNotes | null) {
+function settle(resultNotes: ResultNotes | null, processedSize: number | null = 900) {
   useFileStore.getState().setFiles([new File(["x"], "doc.pdf", { type: "application/pdf" })]);
   useFileStore.getState().updateEntry(0, {
     processedUrl: "blob:result",
     processedFilename: "doc_compressed.pdf",
-    processedSize: 900,
+    processedSize,
     status: "completed",
     resultNotes,
   });
@@ -121,5 +121,11 @@ describe("AutomatePage single-file result warning (#4542)", () => {
     completedSingleRun({ targetKb: 50, targetMet: true });
     expect(screen.queryByTestId("result-warning")).toBeNull();
     expect(screen.getAllByText(/→/).length).toBeGreaterThan(0);
+  });
+
+  it("omits the size line instead of claiming 0 KB when the result has no size", () => {
+    completedSingleRun(null, null);
+    expect(screen.queryByText(/· 0 KB/)).toBeNull();
+    expect(screen.getAllByText(/doc_compressed\.pdf/).length).toBeGreaterThan(0);
   });
 });
