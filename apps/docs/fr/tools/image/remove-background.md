@@ -2,7 +2,7 @@
 description: "Suppression de l'arrière-plan assistée par IA avec effets optionnels (flou, ombre, dégradé, arrière-plan personnalisé)."
 i18n_source_hash: 0814cd471fc1
 i18n_provenance: human
-i18n_output_hash: 421c7413ba36
+i18n_output_hash: 06cfc0dbfd18
 ---
 
 # Supprimer l'arrière-plan {#remove-background}
@@ -33,7 +33,7 @@ La phase 1 supprime l'arrière-plan et met en cache le masque PNG transparent ai
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/remove-background \
   -F "file=@photo.jpg" \
-  -F 'settings={"backgroundType":"transparent","edgeRefine":2,"outputFormat":"png"}'
+  -F 'settings={"model":"birefnet-portrait","edgeRefine":2,"decontaminate":true}'
 ```
 
 ## Réponse {#response}
