@@ -1,8 +1,8 @@
 ---
 description: "Повний довідник REST API. Кінцеві точки інструментів, пакетна обробка, конвеєри, бібліотека файлів, автентифікація, команди й адміністративні операції."
-i18n_source_hash: e81634f72a1f
+i18n_source_hash: 40cc9ac9468f
 i18n_provenance: human
-i18n_output_hash: 505fca14b0de
+i18n_output_hash: 6f257852726f
 i18n_hash_version: 2
 ---
 
@@ -170,6 +170,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 |---------|------|-------------|
 | `resize` | Зміна розміру | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, плюс 23 пресети для соцмереж |
 | `crop` | Обрізання | `left`, `top`, `width`, `height`, `unit` (px/percent) |
+| `document-scanner` | Сканувати документ | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Обертання і віддзеркалення | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; лише PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF залишаються чорними) |
 | `convert` | Конвертація | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | Стиснення | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |

@@ -1,8 +1,8 @@
 ---
 description: "مرجع REST API الكامل. نقاط نهاية الأدوات، والمعالجة الدفعية، وخطوط المعالجة، ومكتبة الملفات، والمصادقة، والفرق، وعمليات الإدارة."
-i18n_source_hash: e81634f72a1f
+i18n_source_hash: 40cc9ac9468f
 i18n_provenance: human
-i18n_output_hash: 89b6bb752ec5
+i18n_output_hash: dfa50c390852
 i18n_hash_version: 2
 ---
 
@@ -170,6 +170,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 |---------|------|-------------|
 | `resize` | تغيير الحجم | `width`، `height`، `fit` (cover/contain/fill/inside/outside)، `percentage`، `withoutEnlargement`، إضافةً إلى 23 إعدادًا جاهزًا لوسائل التواصل الاجتماعي |
 | `crop` | قص | `left`، `top`، `width`، `height`، `unit` (px/percent) |
+| `document-scanner` | مسح مستند | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | تدوير وقلب | `angle`، `horizontal` (منطقي)، `vertical` (منطقي)، `transparent` (منطقي؛ PNG/WebP/AVIF/TIFF/JXL فقط، وتبقى JPEG/GIF سوداء) |
 | `convert` | تحويل | `format` (jpg/png/webp/avif/tiff/gif/heic/heif)، `quality` |
 | `compress` | ضغط | `mode` (quality/targetSize)، `quality` (1–100)، `targetSizeKb` |

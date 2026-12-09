@@ -663,6 +663,67 @@ paths:
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
 
+  /api/v1/tools/image/document-scanner:
+    post:
+      operationId: scanDocument
+      tags: [Image]
+      summary: Scan Document
+      description: Detect the page edge in a phone photo, correct the perspective, and return a flat rectangular scan.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Image file to process
+                settings:
+                  type: string
+                  description: |
+                    JSON string with options:
+                    - `corners` (array, optional) - Four points as `{x, y}` percentages of the frame, in top-left, top-right, bottom-right, bottom-left order. Omit to detect the page edge automatically.
+                    - `mode` (string, optional) - One of: color, grayscale, black-white. Defaults to color.
+                    - `maxDimension` (integer, optional) - Longest side of the scan in pixels, 400-6000. Defaults to 2400.
+            example:
+              file: photo.png
+              settings: '{}'
+      responses:
+        "200":
+          description: Processed image
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ToolResponse"
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+
   /api/v1/tools/image/rotate:
     post:
       operationId: rotateImage

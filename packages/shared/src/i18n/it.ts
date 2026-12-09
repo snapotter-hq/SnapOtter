@@ -727,6 +727,11 @@ export const it: TranslationKeys = {
       name: "Ritaglia Immagine",
       description: "Ritaglio libero, rapporti d'aspetto preimpostati, ritaglio a forma",
     },
+    "document-scanner": {
+      name: "Scansiona documento",
+      description:
+        "Rileva il bordo della pagina, corregge la prospettiva e trasforma una foto da telefono in una scansione piatta",
+    },
     rotate: {
       name: "Ruota e capovolgi immagine",
       description: "Ruota, capovolgi e raddrizza le immagini",
@@ -1747,6 +1752,25 @@ export const it: TranslationKeys = {
       submitBatch: "Ritaglia ({count} file)",
       progressLabel: "Ritaglio in corso",
       free: "Libero",
+    },
+    "document-scanner": {
+      mode: "Uscita",
+      color: "Colore",
+      grayscale: "Scala di grigi",
+      blackWhite: "Bianco e nero",
+      autoDetect: "Rileva automaticamente i bordi della pagina",
+      autoDetectHint:
+        "Disattivalo e imposta i quattro angoli a mano quando la pagina non si distingue dallo sfondo.",
+      corners: "Angoli della pagina (% di larghezza e altezza)",
+      topLeft: "In alto a sinistra",
+      topRight: "In alto a destra",
+      bottomRight: "In basso a destra",
+      bottomLeft: "In basso a sinistra",
+      x: "X",
+      y: "Y",
+      scan: "Scansiona documento",
+      scanBatch: "Scansiona {count} documenti",
+      scanning: "Scansione del documento...",
     },
     rotate: {
       rotate90CounterClockwise: "Ruota 90° in senso antiorario",

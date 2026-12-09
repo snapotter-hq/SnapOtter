@@ -1,8 +1,8 @@
 ---
 description: "Referencia completa de la API REST. Endpoints de herramientas, procesamiento por lotes, pipelines, biblioteca de archivos, autenticación, equipos y operaciones de administración."
-i18n_source_hash: e81634f72a1f
+i18n_source_hash: 40cc9ac9468f
 i18n_provenance: human
-i18n_output_hash: 23b5a2a08cdc
+i18n_output_hash: 4c87f9bacc47
 i18n_hash_version: 2
 ---
 
@@ -170,6 +170,7 @@ Los ajustes preestablecidos de compresión funcionan igual. `compress-image-to-2
 |---------|------|-------------|
 | `resize` | Redimensionar | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, más 23 preajustes de redes sociales |
 | `crop` | Recortar | `left`, `top`, `width`, `height`, `unit` (px/percent) |
+| `document-scanner` | Escanear documento | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Girar y voltear | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; solo PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF siguen en negro) |
 | `convert` | Convertir | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | Comprimir | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |

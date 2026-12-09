@@ -666,6 +666,68 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/document-scanner:
+    post:
+      operationId: scanDocument
+      tags:
+        - Image
+      summary: Scansiona documento
+      description: Rileva il bordo della pagina in una foto da telefono, corregge la prospettiva e restituisce una scansione rettangolare piatta.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: File immagine da elaborare
+                settings:
+                  type: string
+                  description: |
+                    Stringa JSON con opzioni:
+                    - `corners` (array, facoltativo) - Quattro punti come percentuali `{x, y}` del riquadro, nell'ordine in alto a sinistra, in alto a destra, in basso a destra, in basso a sinistra. Omettilo per rilevare automaticamente il bordo della pagina.
+                    - `mode` (stringa, facoltativo) - Uno tra: color, grayscale, black-white. Predefinito: color.
+                    - `maxDimension` (intero, facoltativo) - Lato più lungo della scansione in pixel, 400-6000. Predefinito: 2400.
+            example:
+              file: photo.png
+              settings: '{}'
+      responses:
+        '200':
+          description: Immagine elaborata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: Input non valido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Autenticazione richiesta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/rotate:
     post:
       operationId: rotateImage
@@ -30494,6 +30556,14 @@ x-i18n:
       sourceHash: db6c5c89d359
       provenance: machine
       outputHash: 897f8b2f4fe7
+    paths./api/v1/tools/image/document-scanner.post.summary:
+      sourceHash: fb2fb5787dcd
+      provenance: machine
+      outputHash: df65c052f24d
+    paths./api/v1/tools/image/document-scanner.post.description:
+      sourceHash: 8951fcefc789
+      provenance: machine
+      outputHash: 0c2db7c78bdc
     paths./api/v1/tools/image/rotate.post.summary:
       sourceHash: 816edfdfe65e
       provenance: machine
@@ -34283,6 +34353,26 @@ x-i18n:
       provenance: machine
       outputHash: 8721a48584f1
     ptr:/paths/~1api~1v1~1tools~1image~1crop/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: bf85c972835b
+    ptr:/paths/~1api~1v1~1tools~1image~1document-scanner/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 98a38389e6c1
+      provenance: machine
+      outputHash: a2513322bdb8
+    ptr:/paths/~1api~1v1~1tools~1image~1document-scanner/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 3eb0b4fa9f3c
+      provenance: machine
+      outputHash: 4ba9bd5162e3
+    ptr:/paths/~1api~1v1~1tools~1image~1document-scanner/post/responses/200/description:
+      sourceHash: 82f006c19be1
+      provenance: machine
+      outputHash: 43a48a588123
+    ptr:/paths/~1api~1v1~1tools~1image~1document-scanner/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 8721a48584f1
+    ptr:/paths/~1api~1v1~1tools~1image~1document-scanner/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: bf85c972835b

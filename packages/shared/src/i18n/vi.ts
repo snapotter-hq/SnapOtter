@@ -727,6 +727,11 @@ export const vi: TranslationKeys = {
       name: "Cắt ảnh",
       description: "Cắt tự do, tỷ lệ khung hình có sẵn, cắt theo hình dạng",
     },
+    "document-scanner": {
+      name: "Quét tài liệu",
+      description:
+        "Phát hiện mép trang, sửa phối cảnh và biến ảnh chụp bằng điện thoại thành bản quét phẳng",
+    },
     rotate: {
       name: "Xoay & Lật ảnh",
       description: "Xoay, lật và chỉnh thẳng hình ảnh",
@@ -1737,6 +1742,25 @@ export const vi: TranslationKeys = {
       submitBatch: "Cắt ({count} tệp)",
       progressLabel: "Đang cắt",
       free: "Tự do",
+    },
+    "document-scanner": {
+      mode: "Đầu ra",
+      color: "Màu",
+      grayscale: "Thang xám",
+      blackWhite: "Đen trắng",
+      autoDetect: "Tự động phát hiện mép trang",
+      autoDetectHint:
+        "Tắt tùy chọn này và đặt bốn góc bằng tay khi trang không nổi bật so với nền.",
+      corners: "Các góc trang (% chiều rộng và chiều cao)",
+      topLeft: "Trên trái",
+      topRight: "Trên phải",
+      bottomRight: "Dưới phải",
+      bottomLeft: "Dưới trái",
+      x: "X",
+      y: "Y",
+      scan: "Quét tài liệu",
+      scanBatch: "Quét {count} tài liệu",
+      scanning: "Đang quét tài liệu...",
     },
     rotate: {
       rotate90CounterClockwise: "Xoay 90° ngược chiều kim đồng hồ",

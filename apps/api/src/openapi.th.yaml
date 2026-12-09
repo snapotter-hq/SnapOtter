@@ -666,6 +666,68 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/document-scanner:
+    post:
+      operationId: scanDocument
+      tags:
+        - Image
+      summary: สแกนเอกสาร
+      description: ตรวจจับขอบหน้าในภาพถ่ายจากมือถือ แก้ไขมุมมอง และคืนค่าสแกนสี่เหลี่ยมผืนผ้าแบบแบน
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: ไฟล์ภาพที่ต้องการประมวลผล
+                settings:
+                  type: string
+                  description: |
+                    สตริง JSON พร้อมตัวเลือก:
+                    - `corners` (array, ไม่บังคับ) - สี่จุดเป็นเปอร์เซ็นต์ `{x, y}` ของเฟรม ตามลำดับซ้ายบน ขวาบน ขวาล่าง ซ้ายล่าง ละไว้เพื่อตรวจจับขอบหน้าอัตโนมัติ
+                    - `mode` (string, ไม่บังคับ) - หนึ่งใน: color, grayscale, black-white ค่าเริ่มต้น: color
+                    - `maxDimension` (integer, ไม่บังคับ) - ด้านที่ยาวที่สุดของสแกนเป็นพิกเซล 400-6000 ค่าเริ่มต้น: 2400
+            example:
+              file: photo.png
+              settings: '{}'
+      responses:
+        '200':
+          description: ภาพที่ประมวลผลแล้ว
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: อินพุตไม่ถูกต้อง
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: ต้องยืนยันตัวตน
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/rotate:
     post:
       operationId: rotateImage
@@ -30423,6 +30485,14 @@ x-i18n:
       sourceHash: db6c5c89d359
       provenance: machine
       outputHash: b3538f3b6021
+    paths./api/v1/tools/image/document-scanner.post.summary:
+      sourceHash: fb2fb5787dcd
+      provenance: machine
+      outputHash: e31c60d6848a
+    paths./api/v1/tools/image/document-scanner.post.description:
+      sourceHash: 8951fcefc789
+      provenance: machine
+      outputHash: 2dec7783fb66
     paths./api/v1/tools/image/rotate.post.summary:
       sourceHash: 816edfdfe65e
       provenance: machine
@@ -34212,6 +34282,26 @@ x-i18n:
       provenance: machine
       outputHash: 5b68926d4897
     ptr:/paths/~1api~1v1~1tools~1image~1crop/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: bcf955e0b1c9
+    ptr:/paths/~1api~1v1~1tools~1image~1document-scanner/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 98a38389e6c1
+      provenance: machine
+      outputHash: 16c57a5cdff7
+    ptr:/paths/~1api~1v1~1tools~1image~1document-scanner/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 3eb0b4fa9f3c
+      provenance: machine
+      outputHash: 5792178b3d1d
+    ptr:/paths/~1api~1v1~1tools~1image~1document-scanner/post/responses/200/description:
+      sourceHash: 82f006c19be1
+      provenance: machine
+      outputHash: 13f1348f9424
+    ptr:/paths/~1api~1v1~1tools~1image~1document-scanner/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 5b68926d4897
+    ptr:/paths/~1api~1v1~1tools~1image~1document-scanner/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: bcf955e0b1c9

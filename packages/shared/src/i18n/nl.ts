@@ -727,6 +727,11 @@ export const nl: TranslationKeys = {
       name: "Afbeelding bijsnijden",
       description: "Vrij bijsnijden, beeldverhouding-presets, vormsnit",
     },
+    "document-scanner": {
+      name: "Document scannen",
+      description:
+        "Detecteer de paginarand, corrigeer de perspectief en maak van een telefoonfoto een platte scan",
+    },
     rotate: {
       name: "Afbeelding draaien & spiegelen",
       description: "Afbeeldingen draaien, spiegelen en rechtzetten",
@@ -1749,6 +1754,25 @@ export const nl: TranslationKeys = {
       submitBatch: "Bijsnijden ({count} bestanden)",
       progressLabel: "Bijsnijden",
       free: "Vrij",
+    },
+    "document-scanner": {
+      mode: "Uitvoer",
+      color: "Kleur",
+      grayscale: "Grijstinten",
+      blackWhite: "Zwart-wit",
+      autoDetect: "Paginaranden automatisch detecteren",
+      autoDetectHint:
+        "Zet dit uit en stel de vier hoeken handmatig in als de pagina niet afsteekt tegen de achtergrond.",
+      corners: "Paginahoeken (% van breedte en hoogte)",
+      topLeft: "Linksboven",
+      topRight: "Rechtsboven",
+      bottomRight: "Rechtsonder",
+      bottomLeft: "Linksonder",
+      x: "X",
+      y: "Y",
+      scan: "Document scannen",
+      scanBatch: "{count} documenten scannen",
+      scanning: "Document wordt gescand...",
     },
     rotate: {
       rotate90CounterClockwise: "90° linksom draaien",

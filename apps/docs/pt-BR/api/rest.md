@@ -1,8 +1,8 @@
 ---
 description: "Referência completa da API REST. Endpoints de ferramentas, processamento em lote, pipelines, biblioteca de arquivos, autenticação, times e operações administrativas."
-i18n_source_hash: e81634f72a1f
+i18n_source_hash: 40cc9ac9468f
 i18n_provenance: human
-i18n_output_hash: 49e82f1185b6
+i18n_output_hash: 40cfa04fb096
 i18n_hash_version: 2
 ---
 
@@ -170,6 +170,7 @@ Os presets de compressão funcionam da mesma forma. `compress-image-to-20kb`, `c
 |---------|------|-------------|
 | `resize` | Redimensionar | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, mais 23 presets de redes sociais |
 | `crop` | Recortar | `left`, `top`, `width`, `height`, `unit` (px/percent) |
+| `document-scanner` | Digitalizar documento | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Girar e Espelhar | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; somente PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF continuam pretos) |
 | `convert` | Converter | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | Comprimir | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |

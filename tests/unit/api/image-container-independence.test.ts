@@ -18,6 +18,7 @@ import { registerColorBlindness } from "../../../apps/api/src/routes/tools/color
 import { registerCompress } from "../../../apps/api/src/routes/tools/compress.js";
 import { registerConvert } from "../../../apps/api/src/routes/tools/convert.js";
 import { registerCrop } from "../../../apps/api/src/routes/tools/crop.js";
+import { registerDocumentScanner } from "../../../apps/api/src/routes/tools/document-scanner.js";
 import { registerDuotone } from "../../../apps/api/src/routes/tools/duotone.js";
 import { registerEditMetadata } from "../../../apps/api/src/routes/tools/edit-metadata.js";
 import { registerGifTools } from "../../../apps/api/src/routes/tools/gif-tools.js";
@@ -79,6 +80,7 @@ beforeAll(() => {
   registerCompress(app);
   registerConvert(app);
   registerCrop(app);
+  registerDocumentScanner(app);
   registerDuotone(app);
   registerEditMetadata(app);
   registerGifTools(app);
@@ -125,6 +127,7 @@ const SETTINGS: Record<string, Record<string, unknown>> = {
   compress: {},
   convert: { format: "png" },
   crop: { left: 0, top: 0, width: 90, height: 90 },
+  "document-scanner": {},
   duotone: { intensity: 100 },
   "edit-metadata": {},
   "gif-tools": { mode: "resize", percentage: 61 },

@@ -1,8 +1,8 @@
 ---
 description: "Kompletna dokumentacja API REST. Punkty końcowe narzędzi, przetwarzanie wsadowe, potoki, biblioteka plików, uwierzytelnianie, zespoły i operacje administracyjne."
-i18n_source_hash: e81634f72a1f
+i18n_source_hash: 40cc9ac9468f
 i18n_provenance: human
-i18n_output_hash: 0824570489d4
+i18n_output_hash: a5035028dca8
 i18n_hash_version: 2
 ---
 
@@ -170,6 +170,7 @@ Ustawienia wstępne kompresji działają tak samo. `compress-image-to-20kb`, `co
 |---------|------|-------------|
 | `resize` | Zmiana rozmiaru | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, plus 23 ustawienia wstępne mediów społecznościowych |
 | `crop` | Kadrowanie | `left`, `top`, `width`, `height`, `unit` (px/percent) |
+| `document-scanner` | Skanuj dokument | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Obrót i odbicie | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; tylko PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF pozostają czarne) |
 | `convert` | Konwersja | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | Kompresja | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |

@@ -725,6 +725,11 @@ export const pl: TranslationKeys = {
       name: "Kadruj obraz",
       description: "Kadrowanie dowolne, szablony proporcji, kadrowanie kształtowe",
     },
+    "document-scanner": {
+      name: "Skanuj dokument",
+      description:
+        "Wykryj krawędź strony, popraw perspektywę i zamień zdjęcie z telefonu w płaski skan",
+    },
     rotate: {
       name: "Obróć i odbij obraz",
       description: "Obracanie, odbijanie i prostowanie obrazów",
@@ -1737,6 +1742,25 @@ export const pl: TranslationKeys = {
       submitBatch: "Kadruj ({count} plików)",
       progressLabel: "Kadrowanie",
       free: "Dowolny",
+    },
+    "document-scanner": {
+      mode: "Wyjście",
+      color: "Kolor",
+      grayscale: "Odcienie szarości",
+      blackWhite: "Czarno-białe",
+      autoDetect: "Automatycznie wykrywaj krawędzie strony",
+      autoDetectHint:
+        "Wyłącz to i ustaw cztery narożniki ręcznie, gdy strona nie wyróżnia się na tle.",
+      corners: "Narożniki strony (% szerokości i wysokości)",
+      topLeft: "Lewy górny",
+      topRight: "Prawy górny",
+      bottomRight: "Prawy dolny",
+      bottomLeft: "Lewy dolny",
+      x: "X",
+      y: "Y",
+      scan: "Skanuj dokument",
+      scanBatch: "Skanuj dokumenty ({count})",
+      scanning: "Skanowanie dokumentu...",
     },
     rotate: {
       rotate90CounterClockwise: "Obróć o 90° w lewo",

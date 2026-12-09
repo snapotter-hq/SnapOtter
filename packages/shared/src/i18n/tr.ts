@@ -727,6 +727,11 @@ export const tr: TranslationKeys = {
       name: "Görüntü Kırp",
       description: "Serbest kırpma, en-boy oranı şablonları, şekil kırpma",
     },
+    "document-scanner": {
+      name: "Belge Tara",
+      description:
+        "Sayfa kenarını bulur, perspektifi düzeltir ve telefon fotoğrafını düz bir taramaya çevirir",
+    },
     rotate: {
       name: "Görüntü Döndür ve Çevir",
       description: "Görüntüleri döndürün, çevirin ve düzeltin",
@@ -1747,6 +1752,24 @@ export const tr: TranslationKeys = {
       submitBatch: "Kırp ({count} dosya)",
       progressLabel: "Kırpılıyor",
       free: "Serbest",
+    },
+    "document-scanner": {
+      mode: "Çıktı",
+      color: "Renk",
+      grayscale: "Gri tonlama",
+      blackWhite: "Siyah beyaz",
+      autoDetect: "Sayfa kenarlarını otomatik algıla",
+      autoDetectHint: "Sayfa arka plandan ayrılmıyorsa bunu kapatıp dört köşeyi elle ayarlayın.",
+      corners: "Sayfa köşeleri (genişlik ve yüksekliğin %'si)",
+      topLeft: "Sol üst",
+      topRight: "Sağ üst",
+      bottomRight: "Sağ alt",
+      bottomLeft: "Sol alt",
+      x: "X",
+      y: "Y",
+      scan: "Belgeyi tara",
+      scanBatch: "{count} belge tara",
+      scanning: "Belge taranıyor...",
     },
     rotate: {
       rotate90CounterClockwise: "Saat yönünün tersine 90° döndür",

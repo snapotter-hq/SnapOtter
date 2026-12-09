@@ -52,6 +52,7 @@ import { registerCropPdf } from "./crop-pdf.js";
 import { registerCropVideo } from "./crop-video.js";
 import { registerCsvExcel } from "./csv-excel.js";
 import { registerCsvJson } from "./csv-json.js";
+import { registerDocumentScanner } from "./document-scanner.js";
 import { registerDuotone } from "./duotone.js";
 import { registerEditMetadata } from "./edit-metadata.js";
 import { registerEmbedSubtitles } from "./embed-subtitles.js";
@@ -244,6 +245,7 @@ export async function registerToolRoutes(app: FastifyInstance): Promise<void> {
     // Essentials
     { id: "resize", register: registerResize },
     { id: "crop", register: registerCrop },
+    { id: "document-scanner", register: registerDocumentScanner },
     { id: "rotate", register: registerRotate },
     { id: "convert", register: registerConvert },
     { id: "compress", register: registerCompress },

@@ -723,6 +723,10 @@ export const en = {
       description: "Resize by pixels, percentage, or social media and exam photo presets",
     },
     crop: { name: "Crop Image", description: "Freeform crop, aspect ratio presets, shape crop" },
+    "document-scanner": {
+      name: "Scan Document",
+      description: "Detect the page edge, fix perspective, and turn a phone photo into a flat scan",
+    },
     rotate: { name: "Rotate & Flip Image", description: "Rotate, flip, and straighten images" },
     convert: { name: "Convert Image", description: "Convert between image formats" },
     compress: {
@@ -1689,6 +1693,25 @@ export const en = {
       submitBatch: "Crop ({count} files)",
       progressLabel: "Cropping",
       free: "Free",
+    },
+    "document-scanner": {
+      mode: "Output",
+      color: "Color",
+      grayscale: "Grayscale",
+      blackWhite: "Black & white",
+      autoDetect: "Detect page edges automatically",
+      autoDetectHint:
+        "Turn this off and set the four corners by hand when the page does not stand out from the background.",
+      corners: "Page corners (% of width and height)",
+      topLeft: "Top left",
+      topRight: "Top right",
+      bottomRight: "Bottom right",
+      bottomLeft: "Bottom left",
+      x: "X",
+      y: "Y",
+      scan: "Scan document",
+      scanBatch: "Scan {count} documents",
+      scanning: "Scanning document...",
     },
     rotate: {
       rotate90CounterClockwise: "Rotate 90° counter-clockwise",

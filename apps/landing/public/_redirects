@@ -3,6 +3,8 @@
 /tools/resize /tools/image/resize/ 301
 /tools/crop/ /tools/image/crop/ 301
 /tools/crop /tools/image/crop/ 301
+/tools/document-scanner/ /tools/image/document-scanner/ 301
+/tools/document-scanner /tools/image/document-scanner/ 301
 /tools/rotate/ /tools/image/rotate/ 301
 /tools/rotate /tools/image/rotate/ 301
 /tools/convert/ /tools/image/convert/ 301
