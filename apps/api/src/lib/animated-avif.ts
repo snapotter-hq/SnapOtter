@@ -67,6 +67,11 @@ export interface AnimatedAvifOptions {
   signal?: AbortSignal;
   /** The job's scratch dir; frames go to a temp dir when absent. */
   scratchDir?: string;
+  /**
+   * Full-canvas PNG frames, for an input Sharp cannot stack (APNG, #1181).
+   * When present they replace the single animated decode below.
+   */
+  frames?: Buffer[];
 }
 
 /** Encode an animation read by `readAnimation` as an animated AVIF. */
@@ -76,12 +81,40 @@ export async function encodeAnimatedAvif(
   options: AnimatedAvifOptions = {},
 ): Promise<Buffer> {
   const encoder = softwareEncoder("av1-alpha");
-  // One decode for every frame. Opening the buffer once per page re-decodes
-  // the animation from the start each time, which took most of a minute for a
-  // 500-frame GIF.
-  const { data, info: raw } = await sharp(buffer, { animated: true })
-    .raw()
-    .toBuffer({ resolveWithObject: true });
+  let data: Buffer;
+  let raw: { width: number; height: number; channels: 1 | 2 | 3 | 4 };
+  if (options.frames) {
+    const decoded = await Promise.all(
+      options.frames.map((frame) =>
+        sharp(frame).ensureAlpha().raw().toBuffer({ resolveWithObject: true }),
+      ),
+    );
+    const first = decoded[0];
+    if (!first) throw new Error("animated AVIF: no frames");
+    const frameHeight = first.info.height;
+    if (
+      decoded.some(
+        (frame) => frame.info.width !== first.info.width || frame.info.height !== frameHeight,
+      )
+    ) {
+      throw new Error("animated AVIF: frames must share one size");
+    }
+    data = Buffer.concat(decoded.map((frame) => frame.data));
+    raw = {
+      width: first.info.width,
+      height: frameHeight * decoded.length,
+      channels: first.info.channels,
+    };
+  } else {
+    // One decode for every frame. Opening the buffer once per page re-decodes
+    // the animation from the start each time, which took most of a minute for a
+    // 500-frame GIF.
+    const decoded = await sharp(buffer, { animated: true })
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    data = decoded.data;
+    raw = decoded.info;
+  }
   const frameBytes = raw.width * info.pageHeight * raw.channels;
   if (raw.height !== info.pageHeight * info.pages) {
     throw new Error(

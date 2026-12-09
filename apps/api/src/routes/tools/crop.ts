@@ -1,7 +1,13 @@
 import { crop } from "@snapotter/image-engine";
 import type { FastifyInstance } from "fastify";
+import sharp from "sharp";
 import { z } from "zod";
-import { openAnimated, readAnimationFor } from "../../lib/animated-image.js";
+import {
+  needsPerFrame,
+  openAnimated,
+  readAnimationFor,
+  runPerFrame,
+} from "../../lib/animated-image.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
 import { inputOutputFormat, resolveOutputFormat } from "../../lib/output-format.js";
 import { createToolRoute } from "../tool-factory.js";
@@ -24,10 +30,18 @@ export function registerCrop(app: FastifyInstance) {
       (s) => s?.unit ?? "px",
       async (inputBuffer, settings, filename) => {
         const outputFormat = await resolveOutputFormat(inputBuffer, filename);
-        const image = openAnimated(
-          inputBuffer,
-          await readAnimationFor(inputBuffer, outputFormat.format),
-        );
+        const frames = await readAnimationFor(inputBuffer, outputFormat.format);
+        // Sharp cannot stack APNG frames, so those crop one frame at a time and
+        // go back out through the APNG writer (#1181).
+        if (needsPerFrame(frames)) {
+          const perFrame = await runPerFrame(inputBuffer, outputFormat, async (frame) => {
+            const result = await crop(sharp(frame), settings);
+            return result.toFormat("png").toBuffer();
+          });
+          if (!perFrame) throw new Error("APNG frames must crop one at a time");
+          return { buffer: perFrame, filename, contentType: outputFormat.contentType };
+        }
+        const image = openAnimated(inputBuffer, frames);
         const result = await crop(image, settings);
         let buffer: Buffer;
         try {

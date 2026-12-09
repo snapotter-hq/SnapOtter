@@ -6,6 +6,12 @@ import {
   readAnimationFor,
   runPerFrame,
 } from "../../../apps/api/src/lib/animated-image.js";
+import {
+  apngFrameCount,
+  decodeApngFrames,
+  encodeApng,
+  readApng,
+} from "../../../apps/api/src/lib/apng.js";
 import { DecoderOutOfMemoryError } from "../../../apps/api/src/lib/format-decoders.js";
 import { logger } from "../../../apps/api/src/lib/logger.js";
 import { outputFormatFor } from "../../../apps/api/src/lib/output-format.js";
@@ -122,6 +128,15 @@ interface FrameShape {
 
 async function frameShape(buffer: Buffer): Promise<FrameShape> {
   const meta = await sharp(buffer, { animated: true }).metadata();
+  // Sharp reports no pages for an APNG, so the chunk table answers instead.
+  const apngFrames = apngFrameCount(buffer);
+  if (apngFrames !== null && apngFrames > 1) {
+    return {
+      pages: apngFrames,
+      width: meta.width ?? 0,
+      pageHeight: meta.height ?? 0,
+    };
+  }
   const pages = meta.pages ?? 1;
   return {
     pages,
@@ -133,14 +148,19 @@ async function frameShape(buffer: Buffer): Promise<FrameShape> {
 }
 
 async function frameTiming(buffer: Buffer): Promise<{ delay?: number[]; loop?: number }> {
+  const apng = readApng(buffer);
+  if (apng) return { delay: apng.frames.map((frame) => frame.delayMs), loop: apng.loop };
   const meta = await sharp(buffer, { animated: true }).metadata();
   return { delay: meta.delay, loop: meta.loop };
 }
 
 /** Collapse an animation to its first frame, keeping the container format. */
-async function firstFrameOnly(buffer: Buffer, format: "gif" | "webp"): Promise<Buffer> {
+async function firstFrameOnly(buffer: Buffer, format: "gif" | "webp" | "apng"): Promise<Buffer> {
   const still = sharp(buffer, { pages: 1 });
-  return format === "gif" ? await still.gif().toBuffer() : await still.webp().toBuffer();
+  if (format === "gif") return await still.gif().toBuffer();
+  if (format === "webp") return await still.webp().toBuffer();
+  // Sharp decodes APNG frame 1 already, so a PNG is the whole conversion.
+  return await still.png().toBuffer();
 }
 
 /** Timing deliberately unlike Sharp's defaults, so a dropped delay shows up. */
@@ -198,15 +218,53 @@ const gifSource = (() => {
   };
 })();
 
+/**
+ * The APNG fixture is 48x48, smaller than the default crop region the matrix
+ * runs with, so its frames are grown onto the same 80x80 canvas as
+ * `gifSource`. Delays and loop differ from Sharp's defaults so a dropped one
+ * shows up.
+ */
+const APNG_DELAYS = [80, 120, 200, 140];
+const APNG_LOOP = 5;
+
+const apngSource = (() => {
+  let cached: Promise<Buffer> | undefined;
+  const build = async (): Promise<Buffer> => {
+    const frames = await decodeApngFrames(readFixture(fixtures.image.animated.apng));
+    const resized = await Promise.all(
+      frames.map((frame) => sharp(frame).resize(FRAME_SIZE, FRAME_SIZE).png().toBuffer()),
+    );
+    return await encodeApng(resized, APNG_DELAYS, APNG_LOOP);
+  };
+  return (): Promise<Buffer> => {
+    cached ??= build();
+    return cached;
+  };
+})();
+
 describe.each([
-  { label: "a 3-frame GIF", load: gifSource, filename: "frames.gif", format: "gif" as const },
+  {
+    label: "a 3-frame GIF",
+    load: gifSource,
+    filename: "frames.gif",
+    format: "gif" as const,
+    pages: 3,
+  },
   {
     label: "animated.webp",
     load: async () => readFixture(fixtures.image.animated.webp),
     filename: "animated.webp",
     format: "webp" as const,
+    pages: 3,
   },
-])("$label round-trips through image tools (#1083)", ({ load, filename, format }) => {
+  {
+    label: "animated.apng",
+    load: apngSource,
+    filename: "animated.apng",
+    format: "apng" as const,
+    pages: 4,
+  },
+])("$label round-trips through image tools (#1083)", ({ load, filename, format, pages }) => {
   it.each(ROUND_TRIP_TOOLS)("%s keeps every frame, at frame size", async (toolId) => {
     const source = await load();
     const stillIn = await firstFrameOnly(source, format);
@@ -219,7 +277,7 @@ describe.each([
     const still = await frameShape(await runTool(toolId, stillIn, filename));
 
     expect(animated).toEqual({
-      pages: 3,
+      pages,
       width: still.width,
       pageHeight: still.pageHeight,
     });
@@ -238,7 +296,7 @@ describe.each([
     const still = await frameShape(stillOut);
 
     expect(animated).toEqual({
-      pages: 3,
+      pages,
       width: still.width,
       pageHeight: still.pageHeight,
     });
@@ -247,9 +305,26 @@ describe.each([
       .ensureAlpha()
       .raw()
       .toBuffer({ resolveWithObject: true });
-    expect(data[3]).toBe(255);
-    expect(info.height).toBe(still.pageHeight * 3);
+    // The fixture's corner is transparent, so the alpha check reads the middle
+    // of frame 1, which every format's first frame renders opaque.
+    const centre = (Math.floor(info.height / 2) * info.width + Math.floor(info.width / 2)) * 4;
+    expect(data[centre + 3]).toBe(255);
+    // Sharp only stacks GIF and WebP frames; the APNG frame count is asserted
+    // above and its first frame decodes on its own.
+    if (format !== "apng") expect(info.height).toBe(still.pageHeight * pages);
   });
+});
+
+describe("APNG round-trip keeps timing (#1181)", () => {
+  // A rebuild that drops the delay array still keeps every frame, so the frame
+  // count alone would not catch it.
+  it.each(["compress", "pixelate", "rotate"])(
+    "%s keeps frame delays and loop count",
+    async (toolId) => {
+      const out = await runTool(toolId, await apngSource(), "animated.apng");
+      expect(await frameTiming(out)).toEqual({ delay: APNG_DELAYS, loop: APNG_LOOP });
+    },
+  );
 });
 
 describe("adjust-colors invert preserves animated.gif frames and inverted RGB (#3132)", () => {
@@ -880,6 +955,22 @@ describe("animation detection inspects buffer format, not filename extension or 
       format: "gif" as const,
       expectedContentType: "image/gif",
       expectedFilename: "animation.gif",
+    },
+    {
+      label: "animated APNG -> webp keeps every frame (#1181)",
+      load: async () => readFixture(fixtures.image.animated.apng),
+      filename: "animated.apng",
+      format: "webp" as const,
+      expectedContentType: "image/webp",
+      expectedFilename: "animated.webp",
+    },
+    {
+      label: "animated APNG -> png keeps every frame (#1181)",
+      load: async () => readFixture(fixtures.image.animated.apng),
+      filename: "animated.apng",
+      format: "png" as const,
+      expectedContentType: "image/png",
+      expectedFilename: "animated.png",
     },
   ])(
     "convert preserves animation frames for $label",

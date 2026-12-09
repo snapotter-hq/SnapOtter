@@ -3,7 +3,7 @@ import { ToolInputError } from "@snapotter/shared";
 import type { FastifyInstance } from "fastify";
 import sharp, { type Metadata } from "sharp";
 import { z } from "zod";
-import { isAnimated, isMultiPageTiff, runPerFrame } from "../../lib/animated-image.js";
+import { isMultiPageTiff, readAnimation, runPerFrame } from "../../lib/animated-image.js";
 import { hexColor } from "../../lib/hex-color.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
 import {
@@ -110,15 +110,19 @@ export function registerImagePad(app: FastifyInstance) {
         // A transparent background forces a container with alpha. PNG is that
         // container for a still, but it cannot hold frames, so an animation goes
         // to WebP instead of being flattened (#1083), and a multi-page TIFF stays
-        // TIFF, which holds alpha too (#4877). No quality for the forced PNG:
-        // Sharp reads it as palette quantisation, which dithers the padded image
-        // (#710).
+        // TIFF, which holds alpha too (#4877). An APNG is the exception: PNG
+        // already carries its frames and alpha, so it keeps its container
+        // (#1181). No quality for the forced PNG: Sharp reads it as palette
+        // quantisation, which dithers the padded image (#710).
         const resolved = await resolveOutputFormat(inputBuffer, filename);
+        const animation = await readAnimation(inputBuffer);
+        const keepsPng = animation.animated && animation.container === "apng";
         const outputFormat =
           settings.background !== "transparent" ||
+          keepsPng ||
           (await isMultiPageTiff(inputBuffer, resolved.format))
             ? resolved
-            : (await isAnimated(inputBuffer))
+            : animation.animated
               ? outputFormatFor("webp", 95)
               : outputFormatFor("png");
 

@@ -205,6 +205,16 @@ describe("AI tools refuse multi-frame input rather than keeping frame 1 (#5104)"
     ).rejects.toMatchObject({ code: "MULTI_FRAME_UNSUPPORTED", message: /frames/ });
   });
 
+  it("refuses an animated APNG going back out as PNG (#1181)", async () => {
+    await expect(
+      runAiToolJob(
+        aiJob("colorize", "animated.png"),
+        readFixture(fixtures.image.animated.apng),
+        ctx,
+      ),
+    ).rejects.toMatchObject({ code: "MULTI_FRAME_UNSUPPORTED", message: /4 frames/ });
+  });
+
   it.each(AI_JOB_TOOLS)("%s worker job refuses a multi-page TIFF", async (toolId) => {
     await expect(
       runAiToolJob(
