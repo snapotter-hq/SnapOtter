@@ -29,13 +29,19 @@ const SIGNATURE_PNG = path.join(
 // persistent <input type="file">, so upload through the chooser event (matches
 // pdf-to-image.spec.ts / document-mode.spec.ts).
 async function uploadPdf(page: Page): Promise<void> {
-  const fileChooserPromise = page.waitForEvent("filechooser");
+  // The tool page mounts its dropzone when the lazy route chunk resolves, which
+  // on a cold server can lag the goto by several seconds. Playwright's
+  // isVisible() does not wait (its timeout option is ignored), so probing for
+  // the button raced that mount and fell through to the dropzone <section>,
+  // which has no click handler: no chooser ever opened and the first upload
+  // timed out (#5961). Wait on the button itself, the element that owns the
+  // picker trigger, before arming the chooser wait and clicking it.
   const uploadButton = page.getByRole("button", { name: /upload from computer/i }).first();
-  if (await uploadButton.isVisible({ timeout: 2000 }).catch(() => false)) {
-    await uploadButton.click();
-  } else {
-    await page.locator("[class*='border-dashed']").first().click();
-  }
+  await expect(uploadButton, "the sign-pdf dropzone never rendered its upload button").toBeVisible({
+    timeout: 15_000,
+  });
+  const fileChooserPromise = page.waitForEvent("filechooser");
+  await uploadButton.click();
   const fileChooser = await fileChooserPromise;
   await fileChooser.setFiles(PDF_FIXTURE);
 }
