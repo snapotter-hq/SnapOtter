@@ -1,9 +1,9 @@
 ---
 title: "오류 코드"
 description: "오류 본문의 형식, 안정적인 코드, 그리고 각 코드에 대한 대응 방법입니다."
-i18n_source_hash: 661c32f661f9
+i18n_source_hash: dcc32cca30d1
 i18n_provenance: machine
-i18n_output_hash: aff3a0614857
+i18n_output_hash: 87a53fe93445
 i18n_hash_version: 2
 ---
 
@@ -164,6 +164,7 @@ SCIM 경로는 RFC 7644 오류 봉투(`schemas`, `detail`, `status`, 때로는 `
 | `IMAGE_TOO_LARGE` | 400 | 이미지의 픽셀 수가 디코더가 허용하는 수를 초과합니다. | 더 작은 이미지를 보내세요. |
 | `SVG_TOO_COMPLEX` | 400 | SVG가 `JOB_TIMEOUT_FAST_S` 안에 래스터화를 마치지 못했습니다. `<use>`가 반복하는 도형에 적용된 필터가 주된 원인인데, 각 복사본이 필터를 다시 그리기 때문입니다. | 필터나 반복되는 도형을 단순화하거나, 관리자에게 한도를 늘려 달라고 요청하세요. |
 | `RESULT_TOO_LARGE` | 400 | 이 설정으로는 인코더 또는 픽셀 한도가 허용하는 것보다 큰 이미지가 만들어집니다. | 더 작은 이미지를 사용하거나 결과가 더 작아지는 설정을 사용하세요. |
+| `DPI_UNSUPPORTED_FORMAT` | 400 | 이미지 DPI 설정이 WebP, GIF, AVIF 또는 JXL 파일을 받았지만 이 컨테이너는 인쇄 해상도를 저장할 수 없습니다. | 먼저 이미지를 PNG, JPEG 또는 TIFF로 변환한 다음 DPI를 설정하세요. |
 | `PROCESSING_TIMEOUT` | 422 | Content-aware resize가 이 이미지를 처리하다가 엔진의 시간 제한을 초과했습니다. | 더 작은 이미지나 더 큰 목표 크기를 사용해 보세요. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice 또는 pandoc이 문서를 열 수 없었습니다. 문서가 손상되었거나, 암호로 보호되어 있거나, 확장자와 다른 형식일 수 있습니다. | 오피스 앱에서 파일이 열리는지 확인한 후 다시 보내세요. |
 | `PDF_DAMAGED` | 400 | PDF 엔진이 손상된 문서 구조를 발견했습니다. | 파일을 PDF 복구로 처리한 후 다시 시도하세요. |

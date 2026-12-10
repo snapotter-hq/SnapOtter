@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 参考。工具端点、批处理、流水线、文件库、身份验证、团队以及管理操作。"
-i18n_source_hash: 7b659794738c
+i18n_source_hash: 709e5f6e39a4
 i18n_provenance: human
-i18n_output_hash: 40b29daaeae8
+i18n_output_hash: 0b8624223ca4
 i18n_hash_version: 2
 ---
 
@@ -182,6 +182,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `optimize-svg` | SVG 优化 | `precision`（0-8）、`multipass`（bool）、`removeMetadata`（bool）、`pretty`（bool） |
 | `strip-metadata` | 去除元数据 | - |
 | `edit-metadata` | 编辑元数据 | `title`、`description`、`author`、`copyright`、`keywords`、`gps`（lat/lon）、`dateTime` |
+| `image-dpi` | 设置图片 DPI | `dpi`（1-2400，预设 72/96/150/300/600）、`mode`（metadataOnly/resample） |
 | `bulk-rename` | 批量重命名 | `pattern`（支持 `{n}`、`{date}`、`{original}`）、`startIndex`、`padding` |
 | `image-to-pdf` | 图片转 PDF | `pageSize`（A4/Letter/...）、`orientation`、`margin`、`targetSize`（{value, unit}） |
 | `favicon` | 网站图标生成器 | `padding`、`backgroundColor`、`borderRadius` - 生成所有标准尺寸 |

@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_source_hash: 7b659794738c
+i18n_source_hash: 709e5f6e39a4
 i18n_provenance: human
-i18n_output_hash: 4d504856d783
+i18n_output_hash: 990009e3f379
 i18n_hash_version: 2
 ---
 
@@ -182,6 +182,7 @@ Các preset nén hoạt động theo cách tương tự. `compress-image-to-20kb
 | `optimize-svg` | Tối ưu SVG | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | Xóa Metadata | - |
 | `edit-metadata` | Sửa Metadata | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
+| `image-dpi` | Đặt DPI cho ảnh | `dpi` (1-2400, cài sẵn 72/96/150/300/600), `mode` (metadataOnly/resample) |
 | `bulk-rename` | Đổi tên hàng loạt | `pattern` (hỗ trợ `{n}`, `{date}`, `{original}`), `startIndex`, `padding` |
 | `image-to-pdf` | Ảnh sang PDF | `pageSize` (A4/Letter/...), `orientation`, `margin`, `targetSize` ({value, unit}) |
 | `favicon` | Trình tạo Favicon | `padding`, `backgroundColor`, `borderRadius` - tạo mọi kích thước tiêu chuẩn |

@@ -17,6 +17,8 @@
 /tools/strip-metadata /tools/image/strip-metadata/ 301
 /tools/edit-metadata/ /tools/image/edit-metadata/ 301
 /tools/edit-metadata /tools/image/edit-metadata/ 301
+/tools/image-dpi/ /tools/image/image-dpi/ 301
+/tools/image-dpi /tools/image/image-dpi/ 301
 /tools/bulk-rename/ /tools/image/bulk-rename/ 301
 /tools/bulk-rename /tools/image/bulk-rename/ 301
 /tools/image-to-pdf/ /tools/image/image-to-pdf/ 301

@@ -14,6 +14,12 @@ export { editMetadata } from "./operations/edit-metadata.js";
 export { flip } from "./operations/flip.js";
 export { grayscale } from "./operations/grayscale.js";
 export {
+  type ImageDpiMode,
+  type ImageDpiOptions,
+  type ImageDpiResult,
+  setImageDpi,
+} from "./operations/image-dpi.js";
+export {
   type IncreaseSizeOptions,
   type IncreaseSizeResult,
   increaseToMinSize,

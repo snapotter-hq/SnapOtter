@@ -1,8 +1,8 @@
 ---
 description: "เอกสารอ้างอิง REST API ฉบับสมบูรณ์ เอนด์พอยต์ของเครื่องมือ การประมวลผลแบบแบตช์ ไปป์ไลน์ คลังไฟล์ การยืนยันตัวตน ทีม และการดำเนินงานของผู้ดูแลระบบ"
-i18n_source_hash: 7b659794738c
+i18n_source_hash: 709e5f6e39a4
 i18n_provenance: human
-i18n_output_hash: 7a35cd04d67d
+i18n_output_hash: adfe447933cb
 i18n_hash_version: 2
 ---
 
@@ -182,6 +182,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `optimize-svg` | เพิ่มประสิทธิภาพ SVG | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | ลบเมทาดาทา | - |
 | `edit-metadata` | แก้ไขเมทาดาทา | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
+| `image-dpi` | ตั้งค่า DPI ของรูปภาพ | `dpi` (1-2400, ค่าตั้งต้น 72/96/150/300/600), `mode` (metadataOnly/resample) |
 | `bulk-rename` | เปลี่ยนชื่อแบบกลุ่ม | `pattern` (รองรับ `{n}`, `{date}`, `{original}`), `startIndex`, `padding` |
 | `image-to-pdf` | รูปภาพเป็น PDF | `pageSize` (A4/Letter/...), `orientation`, `margin`, `targetSize` ({value, unit}) |
 | `favicon` | ตัวสร้าง Favicon | `padding`, `backgroundColor`, `borderRadius` - สร้างขนาดมาตรฐานทั้งหมด |

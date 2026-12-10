@@ -1,9 +1,9 @@
 ---
 title: "Foutcodes"
 description: "De structuur van de foutbody, de stabiele codes en wat u bij elke code kunt doen."
-i18n_source_hash: 661c32f661f9
+i18n_source_hash: dcc32cca30d1
 i18n_provenance: machine
-i18n_output_hash: b1c5f87823ae
+i18n_output_hash: 94ff8acdd3bd
 i18n_hash_version: 2
 ---
 
@@ -164,6 +164,7 @@ Tools, batchruns en pipelines die een optionele AI-bundel nodig hebben, gebruike
 | `IMAGE_TOO_LARGE` | 400 | De afbeelding heeft meer pixels dan de decoder accepteert. | Stuur een kleinere afbeelding. |
 | `SVG_TOO_COMPLEX` | 400 | De SVG is niet binnen `JOB_TIMEOUT_FAST_S` klaar met rasteriseren. Filters op vormen die `<use>` herhaalt zijn de gebruikelijke oorzaak, omdat elke kopie het filter opnieuw tekent. | Vereenvoudig de filters of herhaalde vormen, of vraag een beheerder de limiet te verhogen. |
 | `RESULT_TOO_LARGE` | 400 | De instellingen zouden een afbeelding opleveren die groter is dan de encoder- of pixellimiet toestaat. | Gebruik een kleinere afbeelding of instellingen die een kleiner resultaat geven. |
+| `DPI_UNSUPPORTED_FORMAT` | 400 | Afbeeldings-DPI instellen ontving een WebP-, GIF-, AVIF- of JXL-bestand, en die containers kunnen geen afdrukresolutie opslaan. | Converteer de afbeelding eerst naar PNG, JPEG of TIFF en stel daarna de DPI in. |
 | `PROCESSING_TIMEOUT` | 422 | Content-aware resize overschreed de tijdslimiet van de engine voor deze afbeelding. | Probeer een kleinere afbeelding of een groter doelformaat. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice of pandoc kon het document niet openen. Het kan beschadigd zijn, met een wachtwoord beveiligd zijn, of niet het formaat hebben dat de extensie aangeeft. | Controleer of het bestand in een office-app opent en stuur het daarna opnieuw. |
 | `PDF_DAMAGED` | 400 | De pdf-engine vond een kapotte documentstructuur. | Haal het bestand door Repair PDF en probeer het opnieuw. |

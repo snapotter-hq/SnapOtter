@@ -777,6 +777,11 @@ export const tr: TranslationKeys = {
       name: "Görüntü Meta Verisi Düzenle",
       description: "EXIF, IPTC, XMP, GPS, anahtar kelimeler ve tarihleri düzenleyin",
     },
+    "image-dpi": {
+      name: "Görüntü DPI ayarla",
+      description:
+        "Baskı çözünürlüğünü (DPI) ayarlayın veya değiştirin ve dosyadaki DPI değerini gösterin",
+    },
     "bulk-rename": {
       name: "Toplu Yeniden Adlandır",
       description: "Birden fazla dosyayı kalıplarla yeniden adlandırın",
@@ -1862,6 +1867,27 @@ export const tr: TranslationKeys = {
       progressLabel: "Meta veriler yazılıyor",
       inspectFailed: "Dosya incelenemedi",
     },
+    "image-dpi": {
+      targetDpi: "Hedef DPI",
+      mode: "Mod",
+      metadataOnly: "Yalnızca etiketi değiştir",
+      resample: "Pikselleri yeniden örnekle",
+      currentDpi: "Geçerli DPI",
+      noDensity: "DPI bulunamadı",
+      noDensityHint:
+        "Bu görüntüde DPI yok, bu yüzden pikseller aynı kalır ve yeni değer yalnızca baskı boyutunu belirler.",
+      readingDpi: "DPI okunuyor...",
+      dpiReadFailed: "Bu görüntünün DPI değeri okunamadı. Yine de bir değer ayarlayabilirsiniz.",
+      metadataOnlyOutcome:
+        "Pikseller {width} x {height} olarak kalır. {widthIn} x {heightIn} inç olarak basılır.",
+      resampleOutcome:
+        "{widthIn} x {heightIn} inç olarak basılır. Pikseller {width} x {height} olur.",
+      unsupportedFormat:
+        "Bu biçim baskı çözünürlüğü saklayamaz. Önce PNG, JPEG veya TIFF biçimine dönüştürün.",
+      submit: "DPI ayarla",
+      submitBatch: "DPI ayarla ({count} dosya)",
+      progressLabel: "DPI ayarlanıyor",
+    },
     "bulk-rename": {
       pattern: "Kalıp",
       patternHint: "Değişkenler: {{index}}, {{padded}}, {{original}}",
@@ -2881,6 +2907,9 @@ export const tr: TranslationKeys = {
       channels: "Kanallar",
       colorSpace: "Renk Alanı",
       density: "Yoğunluk",
+      dpiValue: "{dpi} DPI",
+      printSize: "Baskı boyutu",
+      printSizeValue: "{widthIn} x {heightIn} inç ({widthCm} x {heightCm} cm)",
       bitDepth: "Bit Derinliği",
       progressive: "Progresif",
       pages: "Sayfalar",
@@ -6333,6 +6362,8 @@ export const tr: TranslationKeys = {
       IMAGE_TOO_LARGE: "Bu görüntü işlenemeyecek kadar büyük. Boyutlarını küçültüp tekrar deneyin.",
       RESULT_TOO_LARGE:
         "Bu ayarların üreteceği sonuç çok büyük. Daha küçük bir görüntü veya daha küçük sonuç veren ayarlar kullanın.",
+      DPI_UNSUPPORTED_FORMAT:
+        "Bu dosyanın biçimi baskı çözünürlüğü saklayamaz. PNG, JPEG veya TIFF biçimine dönüştürüp yeniden deneyin.",
       NO_AUDIO_TRACK: "Bu dosyada ses parçası yok. Ses içeren bir dosya seçip tekrar deneyin.",
       IMAGE_UNDECODABLE:
         "Bu görüntü okunamıyor. Dosya bozuk olabilir veya bu aracın desteklemediği bir kodlama kullanıyor olabilir.",

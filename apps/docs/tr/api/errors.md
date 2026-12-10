@@ -1,9 +1,9 @@
 ---
 title: "Hata kodları"
 description: "Hata gövdesinin yapısı, kararlı kodlar ve her biri için yapılması gerekenler."
-i18n_source_hash: 661c32f661f9
+i18n_source_hash: dcc32cca30d1
 i18n_provenance: machine
-i18n_output_hash: 5cf73ec23cf2
+i18n_output_hash: f476def95a53
 i18n_hash_version: 2
 ---
 
@@ -164,6 +164,7 @@ Yinelenen ekip veya rol adları genel `CONFLICT` döndürür, eksik bir ekip vey
 | `IMAGE_TOO_LARGE` | 400 | Görüntü, kod çözücünün kabul ettiğinden daha fazla piksele sahip. | Daha küçük bir görüntü gönderin. |
 | `SVG_TOO_COMPLEX` | 400 | SVG, `JOB_TIMEOUT_FAST_S` içinde rasterleştirmeyi bitiremedi. Nedeni genellikle `<use>` ile tekrarlanan şekillerdeki filtrelerdir, çünkü her kopya filtreyi yeniden boyar. | Filtreleri veya tekrarlanan şekilleri basitleştirin ya da bir yöneticiden sınırı yükseltmesini isteyin. |
 | `RESULT_TOO_LARGE` | 400 | Ayarlar, kodlayıcının veya piksel sınırının izin verdiğinden daha büyük bir görüntü üretecek. | Daha küçük bir görüntü veya daha küçük sonuç veren ayarlar kullanın. |
+| `DPI_UNSUPPORTED_FORMAT` | 400 | Görüntü DPI ayarla bir WebP, GIF, AVIF veya JXL dosyası aldı ve bu kapsayıcılar baskı çözünürlüğü saklayamaz. | Önce görüntüyü PNG, JPEG veya TIFF biçimine dönüştürün, sonra DPI ayarlayın. |
 | `PROCESSING_TIMEOUT` | 422 | Content-aware resize bu görsel için motorun zaman sınırını aştı. | Daha küçük bir görsel veya daha büyük bir hedef boyut deneyin. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice veya pandoc belgeyi açamadı. Belge hasarlı, parola korumalı ya da uzantısının belirttiği biçimde olmayabilir. | Dosyanın bir ofis uygulamasında açıldığını kontrol edin, ardından yeniden gönderin. |
 | `PDF_DAMAGED` | 400 | PDF motoru bozuk belge yapısı buldu. | Dosyayı Repair PDF'den geçirin, ardından yeniden deneyin. |

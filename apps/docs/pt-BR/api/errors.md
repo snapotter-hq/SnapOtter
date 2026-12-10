@@ -1,9 +1,9 @@
 ---
 title: "Códigos de erro"
 description: "O formato do corpo de erro, os códigos estáveis e o que fazer em cada caso."
-i18n_source_hash: 661c32f661f9
+i18n_source_hash: dcc32cca30d1
 i18n_provenance: machine
-i18n_output_hash: 91f66813484c
+i18n_output_hash: f135ee4060bb
 i18n_hash_version: 2
 ---
 
@@ -164,6 +164,7 @@ Ferramentas, execuções em lote e pipelines que precisam de um pacote de IA opc
 | `IMAGE_TOO_LARGE` | 400 | A imagem tem mais pixels do que o decodificador aceita. | Envie uma imagem menor. |
 | `SVG_TOO_COMPLEX` | 400 | O SVG não terminou de ser rasterizado dentro de `JOB_TIMEOUT_FAST_S`. Filtros em formas que `<use>` repete são a causa mais comum, já que cada cópia repinta o filtro. | Simplifique os filtros ou as formas repetidas, ou peça a um administrador que aumente o limite. |
 | `RESULT_TOO_LARGE` | 400 | As configurações produziriam uma imagem maior do que o codificador ou o limite de pixels permite. | Use uma imagem menor ou configurações que gerem um resultado menor. |
+| `DPI_UNSUPPORTED_FORMAT` | 400 | Definir DPI da imagem recebeu um arquivo WebP, GIF, AVIF ou JXL, e esses contêineres não armazenam resolução de impressão. | Converta a imagem para PNG, JPEG ou TIFF primeiro e depois defina a DPI. |
 | `PROCESSING_TIMEOUT` | 422 | O Content-aware resize ultrapassou o limite de tempo do motor para esta imagem. | Tente uma imagem menor ou um tamanho de destino maior. |
 | `DOCUMENT_UNREADABLE` | 400 | O LibreOffice ou o pandoc não conseguiu abrir o documento. Ele pode estar danificado, protegido por senha ou não estar no formato indicado pela extensão. | Verifique se o arquivo abre em um aplicativo de escritório e envie novamente. |
 | `PDF_DAMAGED` | 400 | O mecanismo de PDF encontrou uma estrutura de documento corrompida. | Passe o arquivo pelo Repair PDF e tente novamente. |

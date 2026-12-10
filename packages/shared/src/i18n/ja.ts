@@ -769,6 +769,10 @@ export const ja: TranslationKeys = {
       name: "画像メタデータ編集",
       description: "EXIF、IPTC、XMP、GPS、キーワード、日付を編集",
     },
+    "image-dpi": {
+      name: "画像のDPIを設定",
+      description: "印刷解像度（DPI）を設定・変更し、ファイルの現在のDPIを表示します",
+    },
     "bulk-rename": { name: "一括リネーム", description: "パターンで複数ファイルを一括リネーム" },
     "image-to-pdf": {
       name: "画像からPDF",
@@ -1817,6 +1821,27 @@ export const ja: TranslationKeys = {
       progressLabel: "メタデータを書き込み中",
       inspectFailed: "ファイルの確認に失敗しました",
     },
+    "image-dpi": {
+      targetDpi: "目標DPI",
+      mode: "モード",
+      metadataOnly: "タグのみ変更",
+      resample: "ピクセルを再サンプリング",
+      currentDpi: "現在のDPI",
+      noDensity: "DPIが見つかりません",
+      noDensityHint:
+        "この画像にはDPIがないため、ピクセルはそのまま残り、新しい値は印刷サイズだけを決めます。",
+      readingDpi: "DPIを読み込み中...",
+      dpiReadFailed: "この画像のDPIを読み取れませんでした。それでも設定はできます。",
+      metadataOnlyOutcome:
+        "ピクセルは {width} x {height} のままです。{widthIn} x {heightIn} インチで印刷されます。",
+      resampleOutcome:
+        "{widthIn} x {heightIn} インチで印刷されます。ピクセルは {width} x {height} になります。",
+      unsupportedFormat:
+        "この形式は印刷解像度を保存できません。先にPNG、JPEG、TIFFのいずれかに変換してください。",
+      submit: "DPIを設定",
+      submitBatch: "DPIを設定（{count}ファイル）",
+      progressLabel: "DPIを設定中",
+    },
     "bulk-rename": {
       pattern: "パターン",
       patternHint: "変数：{{index}}、{{padded}}、{{original}}",
@@ -2833,6 +2858,9 @@ export const ja: TranslationKeys = {
       channels: "チャンネル",
       colorSpace: "色空間",
       density: "密度",
+      dpiValue: "{dpi} DPI",
+      printSize: "印刷サイズ",
+      printSizeValue: "{widthIn} x {heightIn} インチ（{widthCm} x {heightCm} cm）",
       bitDepth: "ビット深度",
       progressive: "プログレッシブ",
       pages: "ページ数",
@@ -6283,6 +6311,8 @@ export const ja: TranslationKeys = {
         "この画像は大きすぎて処理できません。サイズを小さくしてもう一度お試しください。",
       RESULT_TOO_LARGE:
         "この設定で生成される結果は大きすぎます。より小さい画像か、結果が小さくなる設定を使用してください。",
+      DPI_UNSUPPORTED_FORMAT:
+        "このファイルの形式は印刷解像度を保存できません。PNG、JPEG、TIFF のいずれかに変換してから、もう一度お試しください。",
       NO_AUDIO_TRACK:
         "このファイルには音声トラックがありません。音声を含むファイルを選んでもう一度お試しください。",
       IMAGE_UNDECODABLE:

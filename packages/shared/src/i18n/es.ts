@@ -770,6 +770,11 @@ export const es: TranslationKeys = {
       name: "Editar metadatos de imagen",
       description: "Edita EXIF, IPTC, XMP, GPS, palabras clave y fechas",
     },
+    "image-dpi": {
+      name: "Definir DPI de la imagen",
+      description:
+        "Define o cambia la resolución de impresión (DPI) y muestra la DPI que tiene el archivo",
+    },
     "bulk-rename": {
       name: "Renombrado masivo",
       description: "Renombra múltiples archivos con patrones",
@@ -1845,6 +1850,27 @@ export const es: TranslationKeys = {
       progressLabel: "Escribiendo metadatos",
       inspectFailed: "No se pudo inspeccionar el archivo",
     },
+    "image-dpi": {
+      targetDpi: "DPI objetivo",
+      mode: "Modo",
+      metadataOnly: "Cambiar solo la etiqueta",
+      resample: "Remuestrear píxeles",
+      currentDpi: "DPI actual",
+      noDensity: "No se encontró DPI",
+      noDensityHint:
+        "Esta imagen no tiene DPI, así que los píxeles se quedan igual y el nuevo valor solo define el tamaño de impresión.",
+      readingDpi: "Leyendo DPI...",
+      dpiReadFailed: "No se pudo leer la DPI de esta imagen. Aun así puedes definir una.",
+      metadataOnlyOutcome:
+        "Los píxeles se quedan en {width} x {height}. Se imprime a {widthIn} x {heightIn} pulgadas.",
+      resampleOutcome:
+        "Se imprime a {widthIn} x {heightIn} pulgadas. Los píxeles pasan a {width} x {height}.",
+      unsupportedFormat:
+        "Este formato no puede guardar una resolución de impresión. Conviértelo primero a PNG, JPEG o TIFF.",
+      submit: "Definir DPI",
+      submitBatch: "Definir DPI ({count} archivos)",
+      progressLabel: "Definiendo DPI",
+    },
     "bulk-rename": {
       pattern: "Patrón",
       patternHint: "Variables: {{index}}, {{padded}}, {{original}}",
@@ -2869,6 +2895,9 @@ export const es: TranslationKeys = {
       channels: "Canales",
       colorSpace: "Espacio de color",
       density: "Densidad",
+      dpiValue: "{dpi} DPI",
+      printSize: "Tamaño de impresión",
+      printSizeValue: "{widthIn} x {heightIn} pulgadas ({widthCm} x {heightCm} cm)",
       bitDepth: "Profundidad de bits",
       progressive: "Progresivo",
       pages: "Páginas",
@@ -6343,6 +6372,8 @@ export const es: TranslationKeys = {
         "Esta imagen es demasiado grande para procesarla. Reduce sus dimensiones y vuelve a intentarlo.",
       RESULT_TOO_LARGE:
         "El resultado que producirían estos ajustes es demasiado grande. Usa una imagen más pequeña o ajustes que den un resultado más pequeño.",
+      DPI_UNSUPPORTED_FORMAT:
+        "El formato de este archivo no puede guardar una resolución de impresión. Conviértelo a PNG, JPEG o TIFF y vuelve a intentarlo.",
       NO_AUDIO_TRACK:
         "Este archivo no tiene pista de audio. Elige un archivo con audio y vuelve a intentarlo.",
       IMAGE_UNDECODABLE:

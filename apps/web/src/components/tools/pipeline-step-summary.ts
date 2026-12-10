@@ -51,6 +51,10 @@ export function getSettingsSummary(toolId: string, settings: Record<string, unkn
       return "Remove BG";
     case "strip-metadata":
       return "Strip EXIF";
+    case "image-dpi": {
+      if (settings.dpi) return `${settings.dpi} DPI`;
+      return "";
+    }
     case "upscale": {
       if (settings.scale) return `${settings.scale}x`;
       return "";

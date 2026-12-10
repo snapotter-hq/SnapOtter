@@ -32,6 +32,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   compress: "before-after",
   "strip-metadata": "no-comparison",
   "edit-metadata": "no-comparison",
+  "image-dpi": "no-comparison",
 
   // Color adjustments
   "adjust-colors": "live-preview",

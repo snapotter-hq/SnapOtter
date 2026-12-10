@@ -44,6 +44,23 @@ export const MAX_RESIZE_OUTPUT_PIXELS = 67_108_864;
 export const MAX_RESIZE_PERCENTAGE = 1000;
 
 /**
+ * Highest print resolution the image-dpi tool accepts, in pixels per inch. Both
+ * the API schema and the web panel read it from here so they cannot disagree.
+ */
+export const MAX_IMAGE_DPI = 2400;
+
+/** Print resolutions the image-dpi panel offers as one-click presets. */
+export const IMAGE_DPI_PRESETS = [72, 96, 150, 300, 600] as const;
+
+/**
+ * Image containers whose headers carry a print resolution that Sharp writes.
+ * WebP, GIF, AVIF and JXL silently drop the value, so the image-dpi tool refuses
+ * them instead of returning a file the user believes is stamped.
+ */
+export const IMAGE_DPI_FORMATS = ["jpeg", "png", "tiff"] as const;
+export type ImageDpiFormat = (typeof IMAGE_DPI_FORMATS)[number];
+
+/**
  * Default largest width x height product the content-aware resize route accepts,
  * in pixels (25 MP). Seam carving is far more expensive than a plain resize, so
  * it cannot use the full MAX_RESIZE_OUTPUT_PIXELS budget. The API reads

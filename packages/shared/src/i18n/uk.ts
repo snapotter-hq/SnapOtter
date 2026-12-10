@@ -773,6 +773,11 @@ export const uk: TranslationKeys = {
       name: "Редагування метаданих зображення",
       description: "Редагування EXIF, IPTC, XMP, GPS, ключових слів і дат",
     },
+    "image-dpi": {
+      name: "Задати DPI зображення",
+      description:
+        "Задайте або змініть роздільну здатність друку (DPI) і подивіться, яке DPI вже має файл",
+    },
     "bulk-rename": {
       name: "Масове перейменування",
       description: "Перейменування кількох файлів за шаблоном",
@@ -1858,6 +1863,26 @@ export const uk: TranslationKeys = {
       progressLabel: "Запис метаданих",
       inspectFailed: "Не вдалося проаналізувати файл",
     },
+    "image-dpi": {
+      targetDpi: "Цільове DPI",
+      mode: "Режим",
+      metadataOnly: "Змінити лише тег",
+      resample: "Пересемплувати пікселі",
+      currentDpi: "Поточне DPI",
+      noDensity: "DPI не знайдено",
+      noDensityHint:
+        "У цьому зображенні немає DPI, тому пікселі залишаться як є, а нове значення задасть лише розмір друку.",
+      readingDpi: "Читання DPI...",
+      dpiReadFailed: "Не вдалося прочитати DPI цього зображення. Ви все одно можете його задати.",
+      metadataOnlyOutcome:
+        "Пікселі залишаються {width} x {height}. Друк {widthIn} x {heightIn} дюйма.",
+      resampleOutcome: "Друк {widthIn} x {heightIn} дюйма. Пікселі стануть {width} x {height}.",
+      unsupportedFormat:
+        "Цей формат не зберігає роздільну здатність друку. Спершу перетворіть файл на PNG, JPEG або TIFF.",
+      submit: "Задати DPI",
+      submitBatch: "Задати DPI ({count} файлів)",
+      progressLabel: "Задання DPI",
+    },
     "bulk-rename": {
       pattern: "Шаблон",
       patternHint: "Змінні: {{index}}, {{padded}}, {{original}}",
@@ -2899,6 +2924,9 @@ export const uk: TranslationKeys = {
       channels: "Канали",
       colorSpace: "Колірний простір",
       density: "Щільність",
+      dpiValue: "{dpi} DPI",
+      printSize: "Розмір друку",
+      printSizeValue: "{widthIn} x {heightIn} дюйма ({widthCm} x {heightCm} см)",
       bitDepth: "Глибина кольору",
       progressive: "Прогресивний",
       pages: "Сторінки",
@@ -6374,6 +6402,8 @@ export const uk: TranslationKeys = {
         "Це зображення завелике для обробки. Зменште його розміри й спробуйте ще раз.",
       RESULT_TOO_LARGE:
         "Результат із цими налаштуваннями вийде завеликим. Використайте менше зображення або налаштування, що дають менший результат.",
+      DPI_UNSUPPORTED_FORMAT:
+        "Формат цього файлу не зберігає роздільну здатність друку. Перетворіть його на PNG, JPEG або TIFF і спробуйте ще раз.",
       NO_AUDIO_TRACK:
         "У цьому файлі немає звукової доріжки. Виберіть файл зі звуком і спробуйте ще раз.",
       IMAGE_UNDECODABLE:

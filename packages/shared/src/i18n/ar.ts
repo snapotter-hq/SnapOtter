@@ -771,6 +771,10 @@ export const ar: TranslationKeys = {
       name: "تعديل البيانات الوصفية للصورة",
       description: "تعديل بيانات EXIF و IPTC و XMP و GPS والكلمات المفتاحية والتواريخ",
     },
+    "image-dpi": {
+      name: "تعيين DPI للصورة",
+      description: "تعيين دقة الطباعة (DPI) أو تغييرها وعرض الدقة التي تحملها الصورة",
+    },
     "bulk-rename": {
       name: "إعادة تسمية جماعية",
       description: "إعادة تسمية ملفات متعددة باستخدام أنماط",
@@ -1844,6 +1848,26 @@ export const ar: TranslationKeys = {
       progressLabel: "جاري كتابة البيانات الوصفية",
       inspectFailed: "فشل فحص الملف",
     },
+    "image-dpi": {
+      targetDpi: "الدقة المستهدفة (DPI)",
+      mode: "الوضع",
+      metadataOnly: "تغيير الوسم فقط",
+      resample: "إعادة أخذ العينات",
+      currentDpi: "الدقة الحالية",
+      noDensity: "لا توجد دقة محددة",
+      noDensityHint:
+        "لا تحمل هذه الصورة دقة، لذا تبقى البكسلات كما هي ويحدد القيمة الجديدة حجم الطباعة فقط.",
+      readingDpi: "جارٍ قراءة الدقة...",
+      dpiReadFailed: "تعذّرت قراءة الدقة لهذه الصورة. لا يزال بإمكانك تعيينها.",
+      metadataOnlyOutcome:
+        "تبقى البكسلات {width} x {height}. تُطبع بمقاس {widthIn} x {heightIn} بوصة.",
+      resampleOutcome: "تُطبع بمقاس {widthIn} x {heightIn} بوصة. تصبح البكسلات {width} x {height}.",
+      unsupportedFormat:
+        "لا يمكن لهذا التنسيق تخزين دقة الطباعة. حوّله إلى PNG أو JPEG أو TIFF أولاً.",
+      submit: "تعيين الدقة",
+      submitBatch: "تعيين الدقة ({count} ملفات)",
+      progressLabel: "جارٍ تعيين الدقة",
+    },
     "bulk-rename": {
       pattern: "النمط",
       patternHint: "المتغيرات: {{index}}، {{padded}}، {{original}}",
@@ -2885,6 +2909,9 @@ export const ar: TranslationKeys = {
       channels: "القنوات",
       colorSpace: "فضاء الألوان",
       density: "الكثافة",
+      dpiValue: "{dpi} DPI",
+      printSize: "مقاس الطباعة",
+      printSizeValue: "{widthIn} x {heightIn} بوصة ({widthCm} x {heightCm} سم)",
       bitDepth: "عمق البت",
       progressive: "تدريجي",
       pages: "الصفحات",
@@ -6338,6 +6365,8 @@ export const ar: TranslationKeys = {
       IMAGE_TOO_LARGE: "هذه الصورة كبيرة جدًا بحيث لا يمكن معالجتها. قلّل أبعادها وحاول مرة أخرى.",
       RESULT_TOO_LARGE:
         "النتيجة التي ستنتجها هذه الإعدادات كبيرة جدًا. استخدم صورة أصغر أو إعدادات تنتج نتيجة أصغر.",
+      DPI_UNSUPPORTED_FORMAT:
+        "لا يستطيع تنسيق هذا الملف تخزين دقة طباعة. حوّله إلى PNG أو JPEG أو TIFF ثم أعد المحاولة.",
       NO_AUDIO_TRACK: "لا يحتوي هذا الملف على مسار صوتي. اختر ملفًا يحتوي على صوت وحاول مرة أخرى.",
       IMAGE_UNDECODABLE:
         "تعذّرت قراءة هذه الصورة. قد يكون الملف تالفًا أو يستخدم ترميزًا لا تدعمه هذه الأداة.",

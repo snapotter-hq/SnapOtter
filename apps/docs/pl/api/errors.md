@@ -1,9 +1,9 @@
 ---
 title: "Kody błędów"
 description: "Kształt treści błędu, stabilne kody i co zrobić w przypadku każdego z nich."
-i18n_source_hash: 661c32f661f9
+i18n_source_hash: dcc32cca30d1
 i18n_provenance: machine
-i18n_output_hash: 3c4539299333
+i18n_output_hash: bea227e0e383
 i18n_hash_version: 2
 ---
 
@@ -164,6 +164,7 @@ Narzędzia, uruchomienia wsadowe i potoki, które wymagają opcjonalnego pakietu
 | `IMAGE_TOO_LARGE` | 400 | Obraz ma więcej pikseli, niż akceptuje dekoder. | Wysłać mniejszy obraz. |
 | `SVG_TOO_COMPLEX` | 400 | Rasteryzacja SVG nie zakończyła się w ciągu `JOB_TIMEOUT_FAST_S`. Zwykle przyczyną są filtry na kształtach, które powtarza `<use>`, ponieważ każda kopia ponownie rysuje filtr. | Uprościć filtry lub powtarzane kształty albo poprosić administratora o podniesienie limitu. |
 | `RESULT_TOO_LARGE` | 400 | Ustawienia dałyby obraz większy, niż dopuszcza enkoder lub limit pikseli. | Użyć mniejszego obrazu lub ustawień dających mniejszy wynik. |
+| `DPI_UNSUPPORTED_FORMAT` | 400 | Ustaw DPI obrazu otrzymało plik WebP, GIF, AVIF lub JXL, a te kontenery nie przechowują rozdzielczości wydruku. | Najpierw przekonwertuj obraz na PNG, JPEG lub TIFF, a potem ustaw DPI. |
 | `PROCESSING_TIMEOUT` | 422 | Content-aware resize przekroczył limit czasu silnika dla tego obrazu. | Spróbuj mniejszego obrazu lub większego docelowego rozmiaru. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice lub pandoc nie mogły otworzyć dokumentu. Może być uszkodzony, chroniony hasłem lub w innym formacie, niż wskazuje rozszerzenie. | Sprawdzić, czy plik otwiera się w aplikacji biurowej, a następnie wysłać go ponownie. |
 | `PDF_DAMAGED` | 400 | Silnik PDF wykrył uszkodzoną strukturę dokumentu. | Przepuścić plik przez Repair PDF, a następnie spróbować ponownie. |

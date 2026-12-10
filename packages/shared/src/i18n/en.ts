@@ -766,6 +766,10 @@ export const en = {
       name: "Edit Image Metadata",
       description: "Edit EXIF, IPTC, XMP, GPS, keywords, and dates",
     },
+    "image-dpi": {
+      name: "Set Image DPI",
+      description: "Set or change the print resolution (DPI) and report the DPI a file carries",
+    },
     "bulk-rename": { name: "Bulk Rename", description: "Rename multiple files with patterns" },
     "image-to-pdf": {
       name: "Image to PDF",
@@ -1805,6 +1809,25 @@ export const en = {
       progressLabel: "Writing metadata",
       inspectFailed: "Failed to inspect file",
     },
+    "image-dpi": {
+      targetDpi: "Target DPI",
+      mode: "Mode",
+      metadataOnly: "Change the tag only",
+      resample: "Resample pixels",
+      currentDpi: "Current DPI",
+      noDensity: "No DPI found",
+      noDensityHint:
+        "This image carries no DPI, so the pixels stay as they are and the new value only sets the print size.",
+      readingDpi: "Reading DPI...",
+      dpiReadFailed: "Could not read this image's DPI. You can still set one.",
+      metadataOnlyOutcome: "Pixels stay {width} x {height}. Prints at {widthIn} x {heightIn} in.",
+      resampleOutcome: "Prints at {widthIn} x {heightIn} in. Pixels become {width} x {height}.",
+      unsupportedFormat:
+        "This format cannot store a print resolution. Convert it to PNG, JPEG, or TIFF first.",
+      submit: "Set DPI",
+      submitBatch: "Set DPI ({count} files)",
+      progressLabel: "Setting DPI",
+    },
     "bulk-rename": {
       pattern: "Pattern",
       patternHint: "Variables: {{index}}, {{padded}}, {{original}}",
@@ -2819,6 +2842,9 @@ export const en = {
       channels: "Channels",
       colorSpace: "Color Space",
       density: "Density",
+      dpiValue: "{dpi} DPI",
+      printSize: "Print size",
+      printSizeValue: "{widthIn} x {heightIn} in ({widthCm} x {heightCm} cm)",
       bitDepth: "Bit Depth",
       progressive: "Progressive",
       pages: "Pages",
@@ -6239,6 +6265,8 @@ export const en = {
       IMAGE_TOO_LARGE: "This image is too large to process. Reduce its dimensions and try again.",
       RESULT_TOO_LARGE:
         "The result these settings would produce is too large. Use a smaller image or settings that make a smaller result.",
+      DPI_UNSUPPORTED_FORMAT:
+        "This file's format can't store a print resolution. Convert it to PNG, JPEG or TIFF, then try again.",
       NO_AUDIO_TRACK: "This file has no audio track. Choose a file with audio and try again.",
       IMAGE_UNDECODABLE:
         "This image can't be read. The file may be damaged or use an encoding this tool doesn't support.",

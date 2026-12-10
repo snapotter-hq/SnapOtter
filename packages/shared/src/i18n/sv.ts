@@ -777,6 +777,10 @@ export const sv: TranslationKeys = {
       name: "Redigera bildmetadata",
       description: "Redigera EXIF, IPTC, XMP, GPS, nyckelord och datum",
     },
+    "image-dpi": {
+      name: "Ange bild-DPI",
+      description: "Ange eller ändra utskriftsupplösningen (DPI) och visa vilken DPI filen har",
+    },
     "bulk-rename": {
       name: "Massomdöpning",
       description: "Byt namn på flera filer med mönster",
@@ -1855,6 +1859,26 @@ export const sv: TranslationKeys = {
       progressLabel: "Skriver metadata",
       inspectFailed: "Kunde inte granska filen",
     },
+    "image-dpi": {
+      targetDpi: "Mål-DPI",
+      mode: "Läge",
+      metadataOnly: "Ändra bara taggen",
+      resample: "Omsampla pixlar",
+      currentDpi: "Aktuell DPI",
+      noDensity: "Ingen DPI hittades",
+      noDensityHint:
+        "Bilden saknar DPI, så pixlarna ligger kvar och det nya värdet styr bara utskriftsstorleken.",
+      readingDpi: "Läser DPI...",
+      dpiReadFailed: "Det gick inte att läsa bildens DPI. Du kan ändå ange en.",
+      metadataOnlyOutcome:
+        "Pixlarna ligger kvar på {width} x {height}. Skrivs ut i {widthIn} x {heightIn} tum.",
+      resampleOutcome: "Skrivs ut i {widthIn} x {heightIn} tum. Pixlarna blir {width} x {height}.",
+      unsupportedFormat:
+        "Det här formatet kan inte lagra utskriftsupplösning. Konvertera först till PNG, JPEG eller TIFF.",
+      submit: "Ange DPI",
+      submitBatch: "Ange DPI ({count} filer)",
+      progressLabel: "Anger DPI",
+    },
     "bulk-rename": {
       pattern: "Mönster",
       patternHint: "Variabler: {{index}}, {{padded}}, {{original}}",
@@ -2871,6 +2895,9 @@ export const sv: TranslationKeys = {
       channels: "Kanaler",
       colorSpace: "Färgrymd",
       density: "Täthet",
+      dpiValue: "{dpi} DPI",
+      printSize: "Utskriftsstorlek",
+      printSizeValue: "{widthIn} x {heightIn} tum ({widthCm} x {heightCm} cm)",
       bitDepth: "Bitdjup",
       progressive: "Progressiv",
       pages: "Sidor",
@@ -6322,6 +6349,8 @@ export const sv: TranslationKeys = {
         "Bilden är för stor för att bearbetas. Minska dess dimensioner och försök igen.",
       RESULT_TOO_LARGE:
         "Resultatet av de här inställningarna skulle bli för stort. Använd en mindre bild eller inställningar som ger ett mindre resultat.",
+      DPI_UNSUPPORTED_FORMAT:
+        "Det här filformatet kan inte lagra utskriftsupplösning. Konvertera filen till PNG, JPEG eller TIFF och försök igen.",
       NO_AUDIO_TRACK: "Den här filen har inget ljudspår. Välj en fil med ljud och försök igen.",
       IMAGE_UNDECODABLE:
         "Bilden kan inte läsas. Filen kan vara skadad eller använda en kodning som det här verktyget inte stöder.",
