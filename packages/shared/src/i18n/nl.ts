@@ -1382,6 +1382,10 @@ export const nl: TranslationKeys = {
       name: "PDF naar Word",
       description: "Ideaal voor tekst-PDF's; gescande pagina's vereisen OCR",
     },
+    "extract-pdf-images": {
+      name: "Afbeeldingen uit PDF halen",
+      description: "Haalt de ingesloten afbeeldingen uit een PDF op hun oorspronkelijke resolutie",
+    },
     "pdf-metadata": {
       name: "PDF-metadata",
       description: "Lees en schrijf PDF-documentmetadata",
@@ -2045,6 +2049,35 @@ export const nl: TranslationKeys = {
         other: "{count} pagina's converteren",
       },
       downloadAllZip: "Alles downloaden (ZIP)",
+    },
+    "extract-pdf-images": {
+      pages: "Pagina's",
+      allPages: "Alle pagina's",
+      pagesHint: "bijv. 1-3, 5, 8-10. Laat leeg om elke pagina te lezen.",
+      minSize: "Minimale grootte (px)",
+      minSizeHint:
+        "Slaat afbeeldingen over die smaller of lager zijn dan dit. 0 behoudt elke grootte.",
+      outputFormat: "Uitvoerformaat",
+      formatOriginal: "Origineel behouden",
+      formatPng: "PNG",
+      formatJpg: "JPEG",
+      formatHint:
+        "Origineel behouden gebruikt de bytes die in de PDF zijn opgeslagen. CMYK- en gemaskeerde afbeeldingen worden naar PNG geconverteerd zodat ze goed openen.",
+      submit: "Afbeeldingen extraheren",
+      submitBatch: "Afbeeldingen uit {count} PDF's halen",
+      progressLabel: "Afbeeldingen worden geëxtraheerd",
+      resultCount: {
+        one: "{count} afbeelding geëxtraheerd",
+        other: "{count} afbeeldingen geëxtraheerd",
+      },
+      skippedSmall: {
+        one: "{count} kleinere afbeelding overgeslagen",
+        other: "{count} kleinere afbeeldingen overgeslagen",
+      },
+      skippedLarge: {
+        one: "{count} afbeelding was te groot om te extraheren",
+        other: "{count} afbeeldingen waren te groot om te extraheren",
+      },
     },
     favicon: {
       preview: "Voorbeeld",

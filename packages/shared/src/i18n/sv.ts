@@ -1378,6 +1378,10 @@ export const sv: TranslationKeys = {
       name: "PDF till Word",
       description: "Bäst för textbaserade PDF-filer; skannade sidor kräver OCR",
     },
+    "extract-pdf-images": {
+      name: "Extrahera bilder från PDF",
+      description: "Plockar ut de inbäddade bilderna ur en PDF i deras ursprungliga upplösning",
+    },
     "pdf-metadata": {
       name: "PDF-metadata",
       description: "Läs och skriv PDF-dokumentmetadata",
@@ -2033,6 +2037,35 @@ export const sv: TranslationKeys = {
         other: "Konvertera {count} sidor",
       },
       downloadAllZip: "Ladda ner alla (ZIP)",
+    },
+    "extract-pdf-images": {
+      pages: "Sidor",
+      allPages: "Alla sidor",
+      pagesHint: "t.ex. 1-3, 5, 8-10. Lämna tomt för att läsa varje sida.",
+      minSize: "Minsta storlek (px)",
+      minSizeHint:
+        "Hoppar över bilder som är smalare eller lägre än detta. 0 behåller alla storlekar.",
+      outputFormat: "Utdataformat",
+      formatOriginal: "Behåll original",
+      formatPng: "PNG",
+      formatJpg: "JPEG",
+      formatHint:
+        "Behåll original använder byte som sparats i PDF:en. CMYK- och maskerade bilder konverteras till PNG så att de öppnas korrekt.",
+      submit: "Extrahera bilder",
+      submitBatch: "Extrahera bilder från {count} PDF:er",
+      progressLabel: "Extraherar bilder",
+      resultCount: {
+        one: "{count} bild extraherad",
+        other: "{count} bilder extraherade",
+      },
+      skippedSmall: {
+        one: "{count} mindre bild överhoppad",
+        other: "{count} mindre bilder överhoppade",
+      },
+      skippedLarge: {
+        one: "{count} bild var för stor för att extrahera",
+        other: "{count} bilder var för stora för att extrahera",
+      },
     },
     favicon: {
       preview: "Förhandsvisning",

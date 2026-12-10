@@ -1,8 +1,8 @@
 ---
 description: "Referencia completa de la API REST. Endpoints de herramientas, procesamiento por lotes, pipelines, biblioteca de archivos, autenticación, equipos y operaciones de administración."
-i18n_source_hash: 96e0b4b21ba3
+i18n_source_hash: c5a73fca84eb
 i18n_provenance: human
-i18n_output_hash: b8d1bb9feecf
+i18n_output_hash: 4341d3ca6652
 i18n_hash_version: 2
 ---
 
@@ -365,6 +365,7 @@ Todas las herramientas de IA se ejecutan en tu hardware: CPU por defecto, o NVID
 | `pdf-to-text` | PDF a texto | - |
 | `pdf-to-excel` | PDF a Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF a Word | - |
+| `extract-pdf-images` | Extraer imágenes de PDF | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF a Markdown | - (genera un archivo `.md`) |
 | `pdf-metadata` | Metadatos de PDF | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | Convertir documento | `format` (docx/odt/rtf/txt) |

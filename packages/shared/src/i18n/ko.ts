@@ -1328,6 +1328,10 @@ export const ko: TranslationKeys = {
       name: "PDF를 Word로",
       description: "텍스트 기반 PDF에 최적; 스캔된 페이지는 OCR 필요",
     },
+    "extract-pdf-images": {
+      name: "PDF에서 이미지 추출",
+      description: "PDF에 포함된 이미지를 원래 해상도로 꺼냅니다",
+    },
     "pdf-metadata": {
       name: "PDF 메타데이터",
       description: "PDF 문서 메타데이터 읽기 및 쓰기",
@@ -1974,6 +1978,34 @@ export const ko: TranslationKeys = {
         other: "{count}페이지 변환",
       },
       downloadAllZip: "전체 다운로드 (ZIP)",
+    },
+    "extract-pdf-images": {
+      pages: "페이지",
+      allPages: "모든 페이지",
+      pagesHint: "예: 1-3, 5, 8-10. 비워 두면 모든 페이지를 읽습니다.",
+      minSize: "최소 크기(px)",
+      minSizeHint: "이보다 좁거나 낮은 이미지는 건너뜁니다. 0은 모든 크기를 유지합니다.",
+      outputFormat: "출력 형식",
+      formatOriginal: "원본 유지",
+      formatPng: "PNG",
+      formatJpg: "JPEG",
+      formatHint:
+        "원본 유지는 PDF에 저장된 바이트를 사용합니다. CMYK 이미지와 마스크 이미지는 올바르게 열리도록 PNG로 변환됩니다.",
+      submit: "이미지 추출",
+      submitBatch: "PDF {count}개에서 이미지 추출",
+      progressLabel: "이미지 추출 중",
+      resultCount: {
+        one: "이미지 {count}개 추출됨",
+        other: "이미지 {count}개 추출됨",
+      },
+      skippedSmall: {
+        one: "더 작은 이미지 {count}개 건너뜀",
+        other: "더 작은 이미지 {count}개 건너뜀",
+      },
+      skippedLarge: {
+        one: "이미지 {count}개가 너무 커서 추출하지 못했습니다",
+        other: "이미지 {count}개가 너무 커서 추출하지 못했습니다",
+      },
     },
     favicon: {
       preview: "미리보기",

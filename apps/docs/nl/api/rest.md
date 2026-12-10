@@ -1,8 +1,8 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_source_hash: 96e0b4b21ba3
+i18n_source_hash: c5a73fca84eb
 i18n_provenance: human
-i18n_output_hash: 6db092413f2b
+i18n_output_hash: c83c0b4e7a4f
 i18n_hash_version: 2
 ---
 
@@ -365,6 +365,7 @@ Alle AI-tools draaien op je eigen hardware: standaard op CPU, of op NVIDIA CUDA 
 | `pdf-to-text` | PDF naar tekst | - |
 | `pdf-to-excel` | PDF naar Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF naar Word | - |
+| `extract-pdf-images` | Afbeeldingen uit PDF halen | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF naar Markdown | - (levert een `.md`-bestand) |
 | `pdf-metadata` | PDF-metadata | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | Document converteren | `format` (docx/odt/rtf/txt) |

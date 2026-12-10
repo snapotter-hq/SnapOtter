@@ -1,8 +1,8 @@
 ---
 description: "使用 Docker 一条命令安装 SnapOtter，登录并打开你的第一个工具。涵盖 GPU 加速、小型机器、Docker Compose 以及从源码构建。"
-i18n_source_hash: f4673759f073
+i18n_source_hash: ce0d16afe7af
 i18n_provenance: machine
-i18n_output_hash: 2972cfd808fc
+i18n_output_hash: a90dadcd03e4
 i18n_hash_version: 2
 ---
 
@@ -146,7 +146,7 @@ pnpm dev
 | **图像** | 117 | 缩放、裁剪、压缩、转换、移除背景、放大、OCR、水印、拼贴、上色、GIF 工具、格式预设 |
 | **视频** | 63 | 剪切、裁剪、压缩、转换、合并、提取音频、自动字幕、视频转 GIF、缩放、防抖、格式预设 |
 | **音频** | 57 | 剪切、合并、转换、标准化、降噪、转录、变调、淡入淡出、铃声制作、格式预设 |
-| **PDF / 文档** | 38 | 合并、拆分、压缩、OCR、水印、涂黑、Word 转 PDF、Excel 转 PDF、旋转、保护、修复 |
+| **PDF / 文档** | 39 | 合并、拆分、压缩、OCR、水印、涂黑、Word 转 PDF、Excel 转 PDF、旋转、保护、修复 |
 | **文件** | 33 | CSV 转 JSON、JSON 转 XML、合并 CSV、拆分 CSV、创建 ZIP、提取 ZIP、图表制作、YAML/JSON、转换字体、比例计算器、Base64、格式预设 |
 
 ### 流水线 {#pipelines}

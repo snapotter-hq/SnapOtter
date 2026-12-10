@@ -1,8 +1,8 @@
 ---
 description: "Повний довідник REST API. Кінцеві точки інструментів, пакетна обробка, конвеєри, бібліотека файлів, автентифікація, команди й адміністративні операції."
-i18n_source_hash: 96e0b4b21ba3
+i18n_source_hash: c5a73fca84eb
 i18n_provenance: human
-i18n_output_hash: af548a65abf2
+i18n_output_hash: bb78272c0d05
 i18n_hash_version: 2
 ---
 
@@ -365,6 +365,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `pdf-to-text` | PDF у текст | - |
 | `pdf-to-excel` | PDF в Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF у Word | - |
+| `extract-pdf-images` | Витягти зображення з PDF | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF у Markdown | - (повертає файл `.md`) |
 | `pdf-metadata` | Метадані PDF | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | Конвертація документа | `format` (docx/odt/rtf/txt) |

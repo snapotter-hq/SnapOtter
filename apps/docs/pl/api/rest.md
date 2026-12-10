@@ -1,8 +1,8 @@
 ---
 description: "Kompletna dokumentacja API REST. Punkty końcowe narzędzi, przetwarzanie wsadowe, potoki, biblioteka plików, uwierzytelnianie, zespoły i operacje administracyjne."
-i18n_source_hash: 96e0b4b21ba3
+i18n_source_hash: c5a73fca84eb
 i18n_provenance: human
-i18n_output_hash: 9b19defbfbe6
+i18n_output_hash: 5e57e0980908
 i18n_hash_version: 2
 ---
 
@@ -365,6 +365,7 @@ Wszystkie narzędzia AI działają na Twoim sprzęcie: domyślnie na CPU lub na 
 | `pdf-to-text` | PDF do tekstu | - |
 | `pdf-to-excel` | PDF na Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF do Word | - |
+| `extract-pdf-images` | Wyodrębnij obrazy z PDF | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF na Markdown | - (zwraca plik `.md`) |
 | `pdf-metadata` | Metadane PDF | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | Konwersja dokumentu | `format` (docx/odt/rtf/txt) |

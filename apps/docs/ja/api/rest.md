@@ -1,8 +1,8 @@
 ---
 description: "完全な REST API リファレンス。ツールエンドポイント、バッチ処理、パイプライン、ファイルライブラリ、認証、チーム、管理者操作。"
-i18n_source_hash: 96e0b4b21ba3
+i18n_source_hash: c5a73fca84eb
 i18n_provenance: human
-i18n_output_hash: a8448b4595d3
+i18n_output_hash: a71c5587b8ab
 i18n_hash_version: 2
 ---
 
@@ -365,6 +365,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `pdf-to-text` | PDF からテキスト | - |
 | `pdf-to-excel` | PDF から Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF から Word | - |
+| `extract-pdf-images` | PDFから画像を抽出 | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF から Markdown | -（`.md` ファイルを出力） |
 | `pdf-metadata` | PDF メタデータ | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | ドキュメントの変換 | `format`（docx/odt/rtf/txt） |

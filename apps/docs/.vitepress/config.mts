@@ -599,6 +599,10 @@ function buildBaseTheme() {
             text: "PDF",
             items: [
               { text: "PDF to Image", link: "/tools/pdf/pdf-to-image" },
+              {
+                text: "Extract Images from PDF",
+                link: "/tools/pdf/extract-pdf-images",
+              },
               { text: "Merge PDFs", link: "/tools/pdf/merge-pdf" },
               { text: "Split PDF", link: "/tools/pdf/split-pdf" },
               { text: "Compress PDF", link: "/tools/pdf/compress-pdf" },

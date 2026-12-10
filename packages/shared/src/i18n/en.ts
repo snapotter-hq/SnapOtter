@@ -1335,6 +1335,10 @@ export const en = {
       name: "PDF to Word",
       description: "Best for text-based PDFs; scanned pages need OCR",
     },
+    "extract-pdf-images": {
+      name: "Extract Images from PDF",
+      description: "Pull the embedded pictures out of a PDF at their native resolution",
+    },
     "pdf-metadata": {
       name: "PDF Metadata",
       description: "Read and write PDF document metadata",
@@ -1980,6 +1984,34 @@ export const en = {
         other: "Convert {count} pages",
       },
       downloadAllZip: "Download All (ZIP)",
+    },
+    "extract-pdf-images": {
+      pages: "Pages",
+      allPages: "All pages",
+      pagesHint: "e.g. 1-3, 5, 8-10. Leave empty to read every page.",
+      minSize: "Minimum size (px)",
+      minSizeHint: "Skip pictures narrower or shorter than this. 0 keeps every size.",
+      outputFormat: "Output format",
+      formatOriginal: "Keep original",
+      formatPng: "PNG",
+      formatJpg: "JPEG",
+      formatHint:
+        "Keep original uses the bytes stored in the PDF. CMYK and masked pictures are converted to PNG so they open correctly.",
+      submit: "Extract images",
+      submitBatch: "Extract images from {count} PDFs",
+      progressLabel: "Extracting images",
+      resultCount: {
+        one: "{count} image extracted",
+        other: "{count} images extracted",
+      },
+      skippedSmall: {
+        one: "{count} smaller image skipped",
+        other: "{count} smaller images skipped",
+      },
+      skippedLarge: {
+        one: "{count} image was too large to extract",
+        other: "{count} images were too large to extract",
+      },
     },
     favicon: {
       preview: "Preview",

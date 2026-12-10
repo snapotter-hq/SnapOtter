@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 参考。工具端点、批处理、流水线、文件库、身份验证、团队以及管理操作。"
-i18n_source_hash: 96e0b4b21ba3
+i18n_source_hash: c5a73fca84eb
 i18n_provenance: human
-i18n_output_hash: 4b4e9a1e2776
+i18n_output_hash: c754b2442a64
 i18n_hash_version: 2
 ---
 
@@ -365,6 +365,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `pdf-to-text` | PDF 转文本 | - |
 | `pdf-to-excel` | PDF 转 Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF 转 Word | - |
+| `extract-pdf-images` | 从 PDF 提取图片 | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF 转 Markdown | -（输出 `.md` 文件） |
 | `pdf-metadata` | PDF 元数据 | `title`、`author`、`subject`、`keywords`、`stripAll` |
 | `convert-document` | 转换文档 | `format`（docx/odt/rtf/txt） |

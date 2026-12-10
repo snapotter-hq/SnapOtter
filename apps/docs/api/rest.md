@@ -361,6 +361,7 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 | `pdf-to-text` | PDF to Text | - |
 | `pdf-to-excel` | PDF to Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF to Word | - |
+| `extract-pdf-images` | Extract Images from PDF | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF to Markdown | - (returns a `.md` file) |
 | `pdf-metadata` | PDF Metadata | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | Convert Document | `format` (docx/odt/rtf/txt) |

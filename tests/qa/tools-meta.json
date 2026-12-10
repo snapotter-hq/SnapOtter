@@ -5804,6 +5804,15 @@
     "isAI": false
   },
   {
+    "id": "extract-pdf-images",
+    "name": "Extract Images from PDF",
+    "modality": "document",
+    "route": "/pdf/extract-pdf-images",
+    "acceptedInputs": [".pdf"],
+    "executionHint": "fast",
+    "isAI": false
+  },
+  {
     "id": "pdf-metadata",
     "name": "PDF Metadata",
     "modality": "document",

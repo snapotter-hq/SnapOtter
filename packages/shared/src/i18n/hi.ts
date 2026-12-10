@@ -1149,6 +1149,10 @@ export const hi: TranslationKeys = {
       name: "PDF से Word",
       description: "टेक्स्ट-आधारित PDF के लिए सर्वोत्तम; स्कैन किए पेज के लिए OCR ज़रूरी है",
     },
+    "extract-pdf-images": {
+      name: "PDF से इमेज निकालें",
+      description: "PDF में सन्निहित इमेज को उनके मूल रिज़ॉल्यूशन पर निकालता है",
+    },
     "pdf-metadata": {
       name: "PDF मेटाडेटा",
       description: "PDF डॉक्यूमेंट मेटाडेटा पढ़ें और लिखें",
@@ -1792,6 +1796,34 @@ export const hi: TranslationKeys = {
         other: "{count} पेज कन्वर्ट करें",
       },
       downloadAllZip: "सभी डाउनलोड करें (ZIP)",
+    },
+    "extract-pdf-images": {
+      pages: "पेज",
+      allPages: "सभी पेज",
+      pagesHint: "जैसे 1-3, 5, 8-10। हर पेज पढ़ने के लिए खाली छोड़ें।",
+      minSize: "न्यूनतम आकार (px)",
+      minSizeHint: "इससे पतली या छोटी इमेज छोड़ देता है। 0 हर आकार रखता है।",
+      outputFormat: "आउटपुट फ़ॉर्मैट",
+      formatOriginal: "मूल रखें",
+      formatPng: "PNG",
+      formatJpg: "JPEG",
+      formatHint:
+        "मूल रखें PDF में संग्रहीत बाइट का उपयोग करता है। CMYK और मास्क वाली इमेज ठीक से खुलने के लिए PNG में बदली जाती हैं।",
+      submit: "इमेज निकालें",
+      submitBatch: "{count} PDF से इमेज निकालें",
+      progressLabel: "इमेज निकाली जा रही हैं",
+      resultCount: {
+        one: "{count} इमेज निकाली गई",
+        other: "{count} इमेज निकाली गईं",
+      },
+      skippedSmall: {
+        one: "{count} छोटी इमेज छोड़ी गई",
+        other: "{count} छोटी इमेजें छोड़ी गईं",
+      },
+      skippedLarge: {
+        one: "{count} इमेज निकालने के लिए बहुत बड़ी थी",
+        other: "{count} इमेजें निकालने के लिए बहुत बड़ी थीं",
+      },
     },
     favicon: {
       preview: "प्रीव्यू",

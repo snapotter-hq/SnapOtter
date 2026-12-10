@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_source_hash: 96e0b4b21ba3
+i18n_source_hash: c5a73fca84eb
 i18n_provenance: human
-i18n_output_hash: abe736c5a878
+i18n_output_hash: 7f83998e84aa
 i18n_hash_version: 2
 ---
 
@@ -365,6 +365,7 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `pdf-to-text` | PDF sang Text | - |
 | `pdf-to-excel` | PDF sang Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF sang Word | - |
+| `extract-pdf-images` | Trích xuất ảnh từ PDF | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF sang Markdown | - (trả về tệp `.md`) |
 | `pdf-metadata` | Metadata PDF | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | Chuyển đổi tài liệu | `format` (docx/odt/rtf/txt) |

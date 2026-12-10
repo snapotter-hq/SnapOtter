@@ -1380,6 +1380,10 @@ export const vi: TranslationKeys = {
       name: "PDF sang Word",
       description: "Phù hợp nhất cho PDF dạng văn bản; trang quét cần OCR",
     },
+    "extract-pdf-images": {
+      name: "Trích xuất ảnh từ PDF",
+      description: "Lấy các hình ảnh nhúng trong PDF ở độ phân giải gốc",
+    },
     "pdf-metadata": {
       name: "Siêu dữ liệu PDF",
       description: "Đọc và ghi siêu dữ liệu tài liệu PDF",
@@ -2030,6 +2034,34 @@ export const vi: TranslationKeys = {
         other: "Chuyển đổi {count} trang",
       },
       downloadAllZip: "Tải tất cả (ZIP)",
+    },
+    "extract-pdf-images": {
+      pages: "Trang",
+      allPages: "Tất cả các trang",
+      pagesHint: "ví dụ 1-3, 5, 8-10. Để trống để đọc mọi trang.",
+      minSize: "Kích thước tối thiểu (px)",
+      minSizeHint: "Bỏ qua ảnh hẹp hơn hoặc thấp hơn giá trị này. 0 giữ mọi kích thước.",
+      outputFormat: "Định dạng đầu ra",
+      formatOriginal: "Giữ nguyên bản gốc",
+      formatPng: "PNG",
+      formatJpg: "JPEG",
+      formatHint:
+        "Giữ nguyên bản gốc dùng các byte lưu trong PDF. Ảnh CMYK và ảnh có mặt nạ được chuyển sang PNG để mở đúng.",
+      submit: "Trích xuất ảnh",
+      submitBatch: "Trích xuất ảnh từ {count} tệp PDF",
+      progressLabel: "Đang trích xuất ảnh",
+      resultCount: {
+        one: "Đã trích xuất {count} ảnh",
+        other: "Đã trích xuất {count} ảnh",
+      },
+      skippedSmall: {
+        one: "Đã bỏ qua {count} ảnh nhỏ hơn",
+        other: "Đã bỏ qua {count} ảnh nhỏ hơn",
+      },
+      skippedLarge: {
+        one: "{count} ảnh quá lớn để trích xuất",
+        other: "{count} ảnh quá lớn để trích xuất",
+      },
     },
     favicon: {
       preview: "Xem trước",
