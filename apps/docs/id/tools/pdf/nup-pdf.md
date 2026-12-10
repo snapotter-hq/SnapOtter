@@ -1,8 +1,9 @@
 ---
 description: "Susun beberapa halaman PDF per lembar (2-up, 4-up, dll.)."
-i18n_source_hash: 972bf997c95c
+i18n_source_hash: 2ddbaac339de
 i18n_provenance: human
-i18n_output_hash: f41409f0d574
+i18n_output_hash: 3567289f8809
+i18n_hash_version: 2
 ---
 
 # Halaman Per Lembar (N-up) {#n-up-pdf}
@@ -20,6 +21,7 @@ Menerima data form multipart berisi file PDF dan sebuah field JSON `settings`.
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | perSheet | integer | No | `2` | Halaman per lembar: `2`, `3`, `4`, `8`, `9`, `12`, atau `16` |
+| border | boolean | No | `true` | Menggambar batas di sekeliling setiap halaman. Atur ke `false` untuk mencetak tanpa garis di antara halaman |
 
 ## Example Request {#example-request}
 
@@ -46,3 +48,4 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
 - Halaman disusun dalam urutan baca (kiri ke kanan, atas ke bawah).
 - Ukuran halaman output sama dengan aslinya; masing-masing halaman diperkecil agar pas dengan grid.
 - Dokumen 20 halaman dengan `perSheet: 4` menghasilkan output 5 halaman.
+- Atur `"border": false` untuk menghilangkan bingkai di sekitar setiap halaman yang disusun.

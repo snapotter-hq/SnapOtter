@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 参考。工具端点、批处理、流水线、文件库、身份验证、团队以及管理操作。"
-i18n_source_hash: afdb5f803e63
+i18n_source_hash: 7b659794738c
 i18n_provenance: human
-i18n_output_hash: 22577349b58f
+i18n_output_hash: 40b29daaeae8
 i18n_hash_version: 2
 ---
 
@@ -352,7 +352,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `pdfa-convert` | PDF/A 转换 | -（归档级 PDF/A-2） |
 | `crop-pdf` | 裁剪 PDF | `mode`（uniform/sides/region）, `margin`（0-2000 点）, `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | 调整 PDF 页面尺寸 | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet`（2/3/4/8/9/12/16） |
+| `nup-pdf` | N-up PDF | `perSheet`（2/3/4/8/9/12/16）, `border`（默认: true） |
 | `booklet-pdf` | 小册子 PDF | `perSheet`（2/4/6/8） |
 | `watermark-pdf` | PDF 加水印 | `text`、`position`、`fontSize`、`opacity`、`rotation` |
 | `pdf-page-numbers` | PDF 页码 | `position`（bl/bc/br/tl/tc/tr）、`fontSize` |

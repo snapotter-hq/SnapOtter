@@ -1,8 +1,8 @@
 ---
 description: "完全な REST API リファレンス。ツールエンドポイント、バッチ処理、パイプライン、ファイルライブラリ、認証、チーム、管理者操作。"
-i18n_source_hash: afdb5f803e63
+i18n_source_hash: 7b659794738c
 i18n_provenance: human
-i18n_output_hash: c05ddbe3f68a
+i18n_output_hash: 87e3e6025e74
 i18n_hash_version: 2
 ---
 
@@ -352,7 +352,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `pdfa-convert` | PDF/A 変換 | -（アーカイブ用 PDF/A-2） |
 | `crop-pdf` | PDF のクロップ | `mode`（uniform/sides/region）, `margin`（0-2000 ポイント）, `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | PDF ページサイズ変更 | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet`（2/3/4/8/9/12/16） |
+| `nup-pdf` | N-up PDF | `perSheet`（2/3/4/8/9/12/16）, `border`（デフォルト: true） |
 | `booklet-pdf` | ブックレット PDF | `perSheet`（2/4/6/8） |
 | `watermark-pdf` | PDF のウォーターマーク | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | PDF ページ番号 | `position`（bl/bc/br/tl/tc/tr）, `fontSize` |

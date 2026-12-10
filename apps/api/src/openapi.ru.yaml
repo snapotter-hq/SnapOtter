@@ -15358,6 +15358,7 @@ paths:
                   description: |
                     Строка JSON с параметрами:
                     - `perSheet` (целое число, по умолчанию 2) - Одно из: 2, 3, 4, 8, 9, 12, 16
+                    - `border` (логическое значение, по умолчанию true) - Рисует рамку вокруг каждой страницы; установите false, чтобы оставить страницы без рамки
             example:
               file: photo.png
               settings: '{}'
@@ -38938,9 +38939,9 @@ x-i18n:
       provenance: machine
       outputHash: 0915e370481e
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 1ad8d1cc5e4a
+      sourceHash: 62ddae23cede
       provenance: machine
-      outputHash: ec8a5f687887
+      outputHash: 21051783fca8
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine

@@ -15356,6 +15356,7 @@ paths:
                   description: |
                     Seçenekleri içeren JSON dizgesi:
                     - `perSheet` (tam sayı, varsayılan 2) - Şunlardan biri: 2, 3, 4, 8, 9, 12, 16
+                    - `border` (boolean, varsayılan true) - Her sayfanın çevresine kenarlık çizer; sayfaları çerçevesiz bırakmak için false olarak ayarlayın
             example:
               file: photo.png
               settings: '{}'
@@ -38935,9 +38936,9 @@ x-i18n:
       provenance: machine
       outputHash: c52640d27c25
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 1ad8d1cc5e4a
+      sourceHash: 62ddae23cede
       provenance: machine
-      outputHash: b764a98de40a
+      outputHash: e5d8770eeadf
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine

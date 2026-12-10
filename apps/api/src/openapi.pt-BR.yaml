@@ -15356,6 +15356,7 @@ paths:
                   description: |
                     String JSON com as opções:
                     - `perSheet` (inteiro, padrão 2) - Um de: 2, 3, 4, 8, 9, 12, 16
+                    - `border` (booleano, padrão true) - Desenha uma borda ao redor de cada página; defina como false para deixar as páginas sem moldura
             example:
               file: photo.png
               settings: '{}'
@@ -38936,9 +38937,9 @@ x-i18n:
       provenance: machine
       outputHash: 185686053b11
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 1ad8d1cc5e4a
+      sourceHash: 62ddae23cede
       provenance: machine
-      outputHash: 4c465b31f2b2
+      outputHash: 875205e5de9c
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine

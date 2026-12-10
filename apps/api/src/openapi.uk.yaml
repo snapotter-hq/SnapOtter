@@ -15356,6 +15356,7 @@ paths:
                   description: |
                     JSON-рядок з параметрами:
                     - `perSheet` (ціле число, за замовчуванням 2) - Одне з: 2, 3, 4, 8, 9, 12, 16
+                    - `border` (логічне значення, за замовчуванням true) - Малює рамку навколо кожної сторінки; установіть false, щоб залишити сторінки без рамки
             example:
               file: photo.png
               settings: '{}'
@@ -38936,9 +38937,9 @@ x-i18n:
       provenance: machine
       outputHash: 60bc4afe075f
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 1ad8d1cc5e4a
+      sourceHash: 62ddae23cede
       provenance: machine
-      outputHash: 0211fed104d2
+      outputHash: bcc5ca8264b7
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine

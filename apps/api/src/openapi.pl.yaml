@@ -15356,6 +15356,7 @@ paths:
                   description: |
                     Ciąg JSON z opcjami:
                     - `perSheet` (liczba całkowita, domyślnie 2) - Jedna z wartości: 2, 3, 4, 8, 9, 12, 16
+                    - `border` (wartość logiczna, domyślnie true) - Rysuje obramowanie wokół każdej strony; ustaw false, aby zostawić strony bez ramki
             example:
               file: photo.png
               settings: '{}'
@@ -38936,9 +38937,9 @@ x-i18n:
       provenance: machine
       outputHash: bc0778e76fab
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 1ad8d1cc5e4a
+      sourceHash: 62ddae23cede
       provenance: machine
-      outputHash: 6f9ba5e7ee9a
+      outputHash: 630f03d1882d
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine

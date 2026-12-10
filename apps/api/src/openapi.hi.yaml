@@ -15355,6 +15355,7 @@ paths:
                   description: |
                     विकल्पों वाली JSON स्ट्रिंग:
                     - `perSheet` (integer, default 2) - इनमें से एक: 2, 3, 4, 8, 9, 12, 16
+                    - `border` (boolean, default true) - हर पृष्ठ के चारों ओर बॉर्डर बनाएं; पृष्ठों को बिना फ़्रेम छोड़ने के लिए इसे false पर सेट करें
             example:
               file: photo.png
               settings: '{}'
@@ -38932,9 +38933,9 @@ x-i18n:
       provenance: machine
       outputHash: 70f60bbf7625
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 1ad8d1cc5e4a
+      sourceHash: 62ddae23cede
       provenance: machine
-      outputHash: f1fdcae1096b
+      outputHash: b376a2ec0e9a
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine

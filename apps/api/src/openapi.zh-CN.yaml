@@ -15298,6 +15298,7 @@ paths:
                   description: |
                     JSON 字符串，包含以下选项：
                     - `perSheet`（整数，默认 2）- 可选值：2、3、4、8、9、12、16
+                    - `border`（布尔值，默认 true）- 在每一页周围绘制边框；设置为 false 可让页面不带边框
             example:
               file: photo.png
               settings: '{}'
@@ -38861,9 +38862,9 @@ x-i18n:
       provenance: machine
       outputHash: 3e192dbe2d77
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 1ad8d1cc5e4a
+      sourceHash: 62ddae23cede
       provenance: machine
-      outputHash: 3872f097b052
+      outputHash: 4bf56adf5c21
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine

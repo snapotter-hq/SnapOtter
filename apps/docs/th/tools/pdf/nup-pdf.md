@@ -1,8 +1,9 @@
 ---
 description: "จัดหน้า PDF หลายหน้าต่อแผ่น (2-up, 4-up และอื่น ๆ)"
-i18n_source_hash: 972bf997c95c
+i18n_source_hash: 2ddbaac339de
 i18n_provenance: human
-i18n_output_hash: 42ffd479de9c
+i18n_output_hash: 91a89030b785
+i18n_hash_version: 2
 ---
 
 # หน้าต่อแผ่น (N-up) {#n-up-pdf}
@@ -20,6 +21,7 @@ i18n_output_hash: 42ffd479de9c
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | perSheet | integer | No | `2` | หน้าต่อแผ่น: `2`, `3`, `4`, `8`, `9`, `12` หรือ `16` |
+| border | boolean | No | `true` | วาดเส้นขอบรอบแต่ละหน้า ตั้งค่าเป็น `false` เพื่อพิมพ์โดยไม่มีเส้นระหว่างหน้า |
 
 ## Example Request {#example-request}
 
@@ -46,3 +48,4 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
 - หน้าจะถูกจัดเรียงตามลำดับการอ่าน (ซ้ายไปขวา บนลงล่าง)
 - ขนาดหน้าผลลัพธ์จะตรงกับต้นฉบับ แต่ละหน้าจะถูกย่อลงเพื่อให้พอดีกับกริด
 - เอกสาร 20 หน้าที่ใช้ `perSheet: 4` จะให้ผลลัพธ์ 5 หน้า
+- ตั้งค่า `"border": false` เพื่อไม่ให้มีเส้นขอบรอบแต่ละหน้าที่จัดเรียง

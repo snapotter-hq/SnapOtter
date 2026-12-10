@@ -1,8 +1,9 @@
 ---
 description: "1 枚のシートに複数の PDF ページを配置します（2-up、4-up など）。"
-i18n_source_hash: 972bf997c95c
+i18n_source_hash: 2ddbaac339de
 i18n_provenance: human
-i18n_output_hash: ae5be144f5e9
+i18n_output_hash: b39af7fe126d
+i18n_hash_version: 2
 ---
 
 # 1枚あたりのページ数 (N-up) {#n-up-pdf}
@@ -20,6 +21,7 @@ PDF ファイルと JSON の `settings` フィールドを含む multipart フ�
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | perSheet | integer | No | `2` | 1 シートあたりのページ数: `2`、`3`、`4`、`8`、`9`、`12`、または `16` |
+| border | boolean | No | `true` | 各ページの周囲に枠線を描画します。ページ間の線なしで印刷するには `false` に設定します |
 
 ## Example Request {#example-request}
 
@@ -46,3 +48,4 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
 - ページは読み順（左から右、上から下）に配置されます。
 - 出力ページのサイズは元と同じです。各ページはグリッドに収まるよう縮小されます。
 - 20 ページのドキュメントに `perSheet: 4` を適用すると、5 ページの出力になります。
+- `"border": false` を設定すると、配置された各ページの枠線が省略されます。

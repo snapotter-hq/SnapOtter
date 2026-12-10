@@ -1,8 +1,9 @@
 ---
 description: "在每张纸上排布多个 PDF 页面（2 合 1、4 合 1 等）。"
-i18n_source_hash: 972bf997c95c
+i18n_source_hash: 2ddbaac339de
 i18n_provenance: human
-i18n_output_hash: f7c9899d22b1
+i18n_output_hash: 8b8382cdcfe8
+i18n_hash_version: 2
 ---
 
 # 每张纸多页 (N-up) {#n-up-pdf}
@@ -20,6 +21,7 @@ i18n_output_hash: f7c9899d22b1
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | perSheet | integer | No | `2` | 每张纸的页数：`2`、`3`、`4`、`8`、`9`、`12` 或 `16` |
+| border | boolean | No | `true` | 在每一页周围绘制边框。设置为 `false` 可打印时不显示页面之间的线条 |
 
 ## Example Request {#example-request}
 
@@ -46,3 +48,4 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
 - 页面按阅读顺序排布（从左到右，从上到下）。
 - 输出页面大小与原始页面一致；各个页面会被缩小以适应网格。
 - 一个 20 页的文档使用 `perSheet: 4` 会生成一个 5 页的输出。
+- 设置 `"border": false` 可去掉每个已排版页面周围的边框。
