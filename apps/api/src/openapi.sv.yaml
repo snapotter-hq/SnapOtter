@@ -11766,7 +11766,7 @@ paths:
       tags:
         - Video
       summary: Bildformatsutfyllnad
-      description: Lägg till enfärgade fait för att passa ett målbildformat.
+      description: Anpassa en video till ett socialt bildförhållande med kanter, suddig fyllning eller beskärning.
       security:
         - bearerAuth: []
       requestBody:
@@ -11786,8 +11786,12 @@ paths:
                   type: string
                   description: |
                     JSON-sträng med alternativ:
-                    - `target` (string, standard "9:16") - Ett av: 16:9, 9:16, 1:1, 4:3, 3:4
-                    - `color` (string, standard "#000000") - Hex-färg för utfyllnadsstaplarna (t.ex. "#000000")
+                    - `target` (sträng, standard "9:16") - En av: 16:9, 9:16, 1:1, 4:5, 4:3, 3:4, custom
+                    - `ratioW` (heltal 1-100, standard 1) - Bredd för eget förhållande, används när target är "custom"
+                    - `ratioH` (heltal 1-100, standard 1) - Höjd för eget förhållande, används när target är "custom"
+                    - `fill` (sträng, standard "pad") - En av: pad, blur, crop
+                    - `color` (sträng, standard "#000000") - Hexfärg för utfyllnadskanterna när fill är "pad" (t.ex. "#000000")
+                    - `blur` (tal 2-50, standard 20) - Gaussisk oskärpesigma för bakgrunden när fill är "blur"
             example:
               file: photo.png
               settings: '{}'
@@ -32110,9 +32114,9 @@ x-i18n:
       provenance: machine
       outputHash: af25a1b29bdf
     paths./api/v1/tools/video/aspect-pad.post.description:
-      sourceHash: 288b33cc62de
+      sourceHash: 9718d1646732
       provenance: machine
-      outputHash: c30692ccc6ad
+      outputHash: 7efc8152ec49
     paths./api/v1/tools/video/blur-pad.post.summary:
       sourceHash: 84af9c217d52
       provenance: machine
@@ -38386,9 +38390,9 @@ x-i18n:
       provenance: machine
       outputHash: 7030d6dd00b8
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 064a86637c24
+      sourceHash: f0c79d9245f1
       provenance: machine
-      outputHash: d0e57be1c17b
+      outputHash: 8cff62443e28
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/responses/200/description:
       sourceHash: fb43034e42ed
       provenance: machine

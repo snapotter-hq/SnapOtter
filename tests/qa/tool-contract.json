@@ -9845,7 +9845,23 @@
     "axes": [
       {
         "key": "target",
-        "values": ["16:9", "9:16", "1:1", "4:3", "3:4", null]
+        "values": ["16:9", "9:16", "1:1", "4:5", "4:3", "3:4", "custom", null]
+      },
+      {
+        "key": "ratioW",
+        "values": [1, 51, 100, null]
+      },
+      {
+        "key": "ratioH",
+        "values": [1, 51, 100, null]
+      },
+      {
+        "key": "fill",
+        "values": ["pad", "blur", "crop", null]
+      },
+      {
+        "key": "blur",
+        "values": [2, 26, 50, null]
       }
     ],
     "invalidProbes": [
@@ -9857,6 +9873,61 @@
       {
         "key": "target",
         "value": 12345,
+        "why": "wrong type"
+      },
+      {
+        "key": "ratioW",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "ratioW",
+        "value": 101,
+        "why": "above declared max"
+      },
+      {
+        "key": "ratioW",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "ratioH",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "ratioH",
+        "value": 101,
+        "why": "above declared max"
+      },
+      {
+        "key": "ratioH",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "fill",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "fill",
+        "value": 12345,
+        "why": "wrong type"
+      },
+      {
+        "key": "blur",
+        "value": 1,
+        "why": "below declared min"
+      },
+      {
+        "key": "blur",
+        "value": 51,
+        "why": "above declared max"
+      },
+      {
+        "key": "blur",
+        "value": "not-a-number",
         "why": "wrong type"
       }
     ]

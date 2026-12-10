@@ -1,8 +1,8 @@
 ---
 description: "Kompletna dokumentacja API REST. Punkty końcowe narzędzi, przetwarzanie wsadowe, potoki, biblioteka plików, uwierzytelnianie, zespoły i operacje administracyjne."
 i18n_hash_version: 2
-i18n_output_hash: faf4dbb5a4c4
-i18n_source_hash: 357de500c044
+i18n_output_hash: 3173a594dfe7
+i18n_source_hash: 5b7df0eec66f
 i18n_provenance: human
 ---
 
@@ -294,7 +294,7 @@ Wszystkie narzędzia AI działają na Twoim sprzęcie: domyślnie na CPU lub na 
 | `video-speed` | Prędkość wideo | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Odwracanie wideo | - (domyślnie maks. 5 minut; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | Normalizacja dźwięku | - (EBU R128) |
-| `aspect-pad` | Dopełnianie proporcji | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
+| `aspect-pad` | Dopełnianie proporcji | `target` (16:9/9:16/1:1/4:5/4:3/3:4/custom), `ratioW`, `ratioH`, `fill` (pad/blur/crop), `color` (hex), `blur` (2-50) |
 | `blur-pad` | Dopełnianie rozmyciem | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |
 | `watermark-video` | Znak wodny na wideo | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | Stabilizacja wideo | `smoothing` (5-60, w klatkach) |

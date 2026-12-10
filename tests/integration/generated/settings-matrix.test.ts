@@ -825,9 +825,13 @@ const SETTINGS_VARIATIONS: Record<string, Variation[]> = {
     { label: "target 16:9", settings: { target: "16:9" } },
     { label: "target 9:16", settings: { target: "9:16" } },
     { label: "target 1:1", settings: { target: "1:1" } },
+    { label: "target 4:5", settings: { target: "4:5" } },
     { label: "target 4:3", settings: { target: "4:3" } },
     { label: "target 3:4", settings: { target: "3:4" } },
     { label: "custom color", settings: { target: "1:1", color: "#ff0000" } },
+    { label: "custom ratio", settings: { target: "custom", ratioW: 21, ratioH: 9 } },
+    { label: "blur fill", settings: { target: "9:16", fill: "blur", blur: 24 } },
+    { label: "crop fill", settings: { target: "9:16", fill: "crop" } },
   ],
 
   "blur-pad": [

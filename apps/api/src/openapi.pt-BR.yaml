@@ -11767,7 +11767,7 @@ paths:
       tags:
         - Video
       summary: Preenchimento de Proporção
-      description: Adiciona barras de cor sólida para se ajustar a uma proporção-alvo.
+      description: Ajuste um vídeo a uma proporção social com barras, preenchimento desfocado ou corte.
       security:
         - bearerAuth: []
       requestBody:
@@ -11786,9 +11786,13 @@ paths:
                 settings:
                   type: string
                   description: |
-                    String JSON com as opções:
-                    - `target` (string, padrão "9:16") - Um de: 16:9, 9:16, 1:1, 4:3, 3:4
-                    - `color` (string, padrão "#000000") - Cor hexadecimal das faixas de preenchimento (por exemplo, "#000000")
+                    String JSON com opções:
+                    - `target` (string, padrão "9:16") - Um de: 16:9, 9:16, 1:1, 4:5, 4:3, 3:4, custom
+                    - `ratioW` (inteiro 1-100, padrão 1) - Largura da proporção personalizada, usada quando target é "custom"
+                    - `ratioH` (inteiro 1-100, padrão 1) - Altura da proporção personalizada, usada quando target é "custom"
+                    - `fill` (string, padrão "pad") - Um de: pad, blur, crop
+                    - `color` (string, padrão "#000000") - Cor hex das barras quando fill é "pad" (ex. "#000000")
+                    - `blur` (número 2-50, padrão 20) - Sigma do desfoque gaussiano do fundo quando fill é "blur"
             example:
               file: photo.png
               settings: '{}'
@@ -32115,9 +32119,9 @@ x-i18n:
       provenance: machine
       outputHash: 987c5d4fdee2
     paths./api/v1/tools/video/aspect-pad.post.description:
-      sourceHash: 288b33cc62de
+      sourceHash: 9718d1646732
       provenance: machine
-      outputHash: 75a81c219744
+      outputHash: 4b68f67518e6
     paths./api/v1/tools/video/blur-pad.post.summary:
       sourceHash: 84af9c217d52
       provenance: machine
@@ -38391,9 +38395,9 @@ x-i18n:
       provenance: machine
       outputHash: a54c5b12f15a
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 064a86637c24
+      sourceHash: f0c79d9245f1
       provenance: machine
-      outputHash: 3fb4477a493c
+      outputHash: 5555a4834aa1
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/responses/200/description:
       sourceHash: fb43034e42ed
       provenance: machine

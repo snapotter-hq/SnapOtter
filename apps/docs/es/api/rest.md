@@ -1,8 +1,8 @@
 ---
 description: "Referencia completa de la API REST. Endpoints de herramientas, procesamiento por lotes, pipelines, biblioteca de archivos, autenticación, equipos y operaciones de administración."
 i18n_hash_version: 2
-i18n_output_hash: b1f21d643922
-i18n_source_hash: 357de500c044
+i18n_output_hash: 8a8495d0ee90
+i18n_source_hash: 5b7df0eec66f
 i18n_provenance: human
 ---
 
@@ -294,7 +294,7 @@ Todas las herramientas de IA se ejecutan en tu hardware: CPU por defecto, o NVID
 | `video-speed` | Velocidad de vídeo | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Invertir vídeo | - (máx. 5 minutos por defecto; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | Normalizar audio | - (EBU R128) |
-| `aspect-pad` | Relleno de proporción | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
+| `aspect-pad` | Relleno de proporción | `target` (16:9/9:16/1:1/4:5/4:3/3:4/custom), `ratioW`, `ratioH`, `fill` (pad/blur/crop), `color` (hex), `blur` (2-50) |
 | `blur-pad` | Relleno difuminado | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |
 | `watermark-video` | Marca de agua en vídeo | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | Estabilizar vídeo | `smoothing` (5-60, en fotogramas) |

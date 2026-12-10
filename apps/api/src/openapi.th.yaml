@@ -11724,7 +11724,7 @@ paths:
       tags:
         - Video
       summary: เติมขอบตามอัตราส่วน
-      description: เพิ่มแถบสีทึบเพื่อให้พอดีกับอัตราส่วนภาพเป้าหมาย
+      description: ปรับวิดีโอให้เข้ากับอัตราส่วนโซเชียลด้วยแถบ การเติมพื้นหลังเบลอ หรือการครอป
       security:
         - bearerAuth: []
       requestBody:
@@ -11744,8 +11744,12 @@ paths:
                   type: string
                   description: |
                     สตริง JSON พร้อมตัวเลือก:
-                    - `target` (สตริง, ค่าเริ่มต้น "9:16") - หนึ่งใน: 16:9, 9:16, 1:1, 4:3, 3:4
-                    - `color` (สตริง, ค่าเริ่มต้น "#000000") - สีเลขฐานสิบหกของแถบขอบ (เช่น "#000000")
+                    - `target` (สตริง ค่าเริ่มต้น "9:16") - หนึ่งใน: 16:9, 9:16, 1:1, 4:5, 4:3, 3:4, custom
+                    - `ratioW` (จำนวนเต็ม 1-100 ค่าเริ่มต้น 1) - ความกว้างของอัตราส่วนกำหนดเอง ใช้เมื่อ target เป็น "custom"
+                    - `ratioH` (จำนวนเต็ม 1-100 ค่าเริ่มต้น 1) - ความสูงของอัตราส่วนกำหนดเอง ใช้เมื่อ target เป็น "custom"
+                    - `fill` (สตริง ค่าเริ่มต้น "pad") - หนึ่งใน: pad, blur, crop
+                    - `color` (สตริง ค่าเริ่มต้น "#000000") - สี HEX ของแถบเมื่อ fill เป็น "pad" (เช่น "#000000")
+                    - `blur` (ตัวเลข 2-50 ค่าเริ่มต้น 20) - ซิกมาของการเบลอแบบเกาส์เซียนสำหรับพื้นหลังเมื่อ fill เป็น "blur"
             example:
               file: photo.png
               settings: '{}'
@@ -32044,9 +32048,9 @@ x-i18n:
       provenance: machine
       outputHash: cec06917521e
     paths./api/v1/tools/video/aspect-pad.post.description:
-      sourceHash: 288b33cc62de
+      sourceHash: 9718d1646732
       provenance: machine
-      outputHash: 6cd30d71145e
+      outputHash: ffa6f6d17564
     paths./api/v1/tools/video/blur-pad.post.summary:
       sourceHash: 84af9c217d52
       provenance: machine
@@ -38320,9 +38324,9 @@ x-i18n:
       provenance: machine
       outputHash: 1ebf6c25faf0
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 064a86637c24
+      sourceHash: f0c79d9245f1
       provenance: machine
-      outputHash: fa5a2142722d
+      outputHash: 396a86eeaeb2
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/responses/200/description:
       sourceHash: fb43034e42ed
       provenance: machine

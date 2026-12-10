@@ -1102,7 +1102,8 @@ export const uk: TranslationKeys = {
     },
     "aspect-pad": {
       name: "Відступи за пропорціями",
-      description: "Додати суцільні смуги для цільового співвідношення сторін",
+      description:
+        "Підгоньте відео під соціальне співвідношення сторін смугами, розмиттям або обрізанням",
     },
     "blur-pad": {
       name: "Розмиті відступи",
@@ -3953,11 +3954,23 @@ export const uk: TranslationKeys = {
     },
     "aspect-pad": {
       target: "Цільове співвідношення",
+      presetReels: "9:16 - Reels, TikTok, Shorts (вертикально)",
+      presetFeed: "4:5 - Стрічка Instagram",
+      presetSquare: "1:1 - Квадрат Instagram",
+      presetYoutube: "16:9 - YouTube",
+      custom: "Власне співвідношення",
+      fill: "Заповнення",
+      fillPad: "Заповнити кольором",
+      fillBlur: "Розмитий фон",
+      fillCrop: "Обрізати до заповнення",
+      ratioW: "Співвідношення ширини",
+      ratioH: "Співвідношення висоти",
+      blur: "Сила розмиття",
       color: "Колір фону",
       colorHint: "HEX-колір, напр. #000000",
-      submit: "Додати поля",
-      submitBatch: "Додати поля ({count} файлів)",
-      progressLabel: "Додавання полів",
+      submit: "Форматувати",
+      submitBatch: "Форматувати ({count} файлів)",
+      progressLabel: "Форматування",
     },
     "blur-pad": {
       target: "Цільове співвідношення",

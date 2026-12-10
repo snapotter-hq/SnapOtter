@@ -11761,7 +11761,7 @@ paths:
       tags:
         - Video
       summary: 종횡비 패딩
-      description: 목표 종횡비에 맞게 단색 바를 추가합니다.
+      description: 막대, 흐린 채우기 또는 자르기로 동영상을 소셜 화면 비율에 맞춥니다.
       security:
         - bearerAuth: []
       requestBody:
@@ -11780,9 +11780,13 @@ paths:
                 settings:
                   type: string
                   description: |
-                    옵션이 담긴 JSON 문자열:
-                    - `target` (문자열, 기본값 "9:16") - 다음 중 하나: 16:9, 9:16, 1:1, 4:3, 3:4
-                    - `color` (문자열, 기본값 "#000000") - 패딩 바의 16진수 색상(예: "#000000")
+                    옵션이 포함된 JSON 문자열:
+                    - `target` (문자열, 기본값 "9:16") - 다음 중 하나: 16:9, 9:16, 1:1, 4:5, 4:3, 3:4, custom
+                    - `ratioW` (정수 1-100, 기본값 1) - 사용자 지정 비율의 너비, target이 "custom"일 때 사용
+                    - `ratioH` (정수 1-100, 기본값 1) - 사용자 지정 비율의 높이, target이 "custom"일 때 사용
+                    - `fill` (문자열, 기본값 "pad") - 다음 중 하나: pad, blur, crop
+                    - `color` (문자열, 기본값 "#000000") - fill이 "pad"일 때 채움 막대의 HEX 색상 (예: "#000000")
+                    - `blur` (숫자 2-50, 기본값 20) - fill이 "blur"일 때 배경의 가우시안 흐림 시그마
             example:
               file: photo.png
               settings: '{}'
@@ -32109,9 +32113,9 @@ x-i18n:
       provenance: machine
       outputHash: 6d391c7e739d
     paths./api/v1/tools/video/aspect-pad.post.description:
-      sourceHash: 288b33cc62de
+      sourceHash: 9718d1646732
       provenance: machine
-      outputHash: 48d7c40ca73e
+      outputHash: 90d3512c12b5
     paths./api/v1/tools/video/blur-pad.post.summary:
       sourceHash: 84af9c217d52
       provenance: machine
@@ -38385,9 +38389,9 @@ x-i18n:
       provenance: machine
       outputHash: 17fd224bba8f
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 064a86637c24
+      sourceHash: f0c79d9245f1
       provenance: machine
-      outputHash: 85cf501e5399
+      outputHash: b7b74988857d
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/responses/200/description:
       sourceHash: fb43034e42ed
       provenance: machine

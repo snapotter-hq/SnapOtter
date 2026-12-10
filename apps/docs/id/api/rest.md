@@ -1,8 +1,8 @@
 ---
 description: "Referensi REST API lengkap. Endpoint tool, pemrosesan batch, pipeline, pustaka file, autentikasi, tim, dan operasi admin."
 i18n_hash_version: 2
-i18n_output_hash: 9f0183737170
-i18n_source_hash: 357de500c044
+i18n_output_hash: 5d681a687d6c
+i18n_source_hash: 5b7df0eec66f
 i18n_provenance: human
 ---
 
@@ -294,7 +294,7 @@ Semua tool AI berjalan di perangkat keras Anda: CPU secara default, atau NVIDIA 
 | `video-speed` | Video Speed | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Reverse Video | - (maks 5 menit secara default; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | Normalize Audio | - (EBU R128) |
-| `aspect-pad` | Aspect Pad | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
+| `aspect-pad` | Aspect Pad | `target` (16:9/9:16/1:1/4:5/4:3/3:4/custom), `ratioW`, `ratioH`, `fill` (pad/blur/crop), `color` (hex), `blur` (2-50) |
 | `blur-pad` | Blur Pad | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |
 | `watermark-video` | Watermark Video | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | Stabilize Video | `smoothing` (5-60, dalam frame) |

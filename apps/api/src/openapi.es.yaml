@@ -11769,7 +11769,7 @@ paths:
       tags:
         - Video
       summary: Relleno de proporción
-      description: Añade barras de color sólido para ajustar a una relación de aspecto objetivo.
+      description: Ajusta un video a una relación de aspecto social con barras, relleno desenfocado o recorte.
       security:
         - bearerAuth: []
       requestBody:
@@ -11789,8 +11789,12 @@ paths:
                   type: string
                   description: |
                     Cadena JSON con opciones:
-                    - `target` (cadena, por defecto "9:16") - Uno de: 16:9, 9:16, 1:1, 4:3, 3:4
-                    - `color` (cadena, por defecto "#000000") - Color hexadecimal de las bandas de relleno (p. ej. "#000000")
+                    - `target` (cadena, predeterminado "9:16") - Uno de: 16:9, 9:16, 1:1, 4:5, 4:3, 3:4, custom
+                    - `ratioW` (entero 1-100, predeterminado 1) - Ancho de la relación personalizada, se usa cuando target es "custom"
+                    - `ratioH` (entero 1-100, predeterminado 1) - Alto de la relación personalizada, se usa cuando target es "custom"
+                    - `fill` (cadena, predeterminado "pad") - Uno de: pad, blur, crop
+                    - `color` (cadena, predeterminado "#000000") - Color hex para las barras de relleno cuando fill es "pad" (p. ej. "#000000")
+                    - `blur` (número 2-50, predeterminado 20) - Sigma de desenfoque gaussiano para el fondo cuando fill es "blur"
             example:
               file: photo.png
               settings: '{}'
@@ -32117,9 +32121,9 @@ x-i18n:
       provenance: machine
       outputHash: c1f4c4966fa0
     paths./api/v1/tools/video/aspect-pad.post.description:
-      sourceHash: 288b33cc62de
+      sourceHash: 9718d1646732
       provenance: machine
-      outputHash: 0844a654aa51
+      outputHash: 21d417197dff
     paths./api/v1/tools/video/blur-pad.post.summary:
       sourceHash: 84af9c217d52
       provenance: machine
@@ -38393,9 +38397,9 @@ x-i18n:
       provenance: machine
       outputHash: 31a165a93c6f
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 064a86637c24
+      sourceHash: f0c79d9245f1
       provenance: machine
-      outputHash: 0c5a8f3b07db
+      outputHash: 6685fa947254
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/responses/200/description:
       sourceHash: fb43034e42ed
       provenance: machine

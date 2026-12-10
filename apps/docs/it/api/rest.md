@@ -1,8 +1,8 @@
 ---
 description: "Riferimento completo dell'API REST. Endpoint degli strumenti, elaborazione batch, pipeline, libreria file, autenticazione, team e operazioni di amministrazione."
 i18n_hash_version: 2
-i18n_output_hash: 69672b94962e
-i18n_source_hash: 357de500c044
+i18n_output_hash: 211881e6ff33
+i18n_source_hash: 5b7df0eec66f
 i18n_provenance: human
 ---
 
@@ -294,7 +294,7 @@ Tutti gli strumenti AI vengono eseguiti sul tuo hardware: CPU per impostazione p
 | `video-speed` | Velocità video | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Inverti video | - (max 5 minuti per impostazione predefinita; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | Normalizza audio | - (EBU R128) |
-| `aspect-pad` | Spaziatura proporzioni | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
+| `aspect-pad` | Spaziatura proporzioni | `target` (16:9/9:16/1:1/4:5/4:3/3:4/custom), `ratioW`, `ratioH`, `fill` (pad/blur/crop), `color` (hex), `blur` (2-50) |
 | `blur-pad` | Spaziatura sfocata | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |
 | `watermark-video` | Filigrana video | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | Stabilizza video | `smoothing` (5-60, in frame) |

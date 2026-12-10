@@ -11725,7 +11725,7 @@ paths:
       tags:
         - Video
       summary: Aspectverhouding opvullen
-      description: Voeg effen gekleurde balken toe om in een doel-aspectverhouding te passen.
+      description: Pas een video met balken, een vervaagde vulling of bijsnijden aan op een social beeldverhouding.
       security:
         - bearerAuth: []
       requestBody:
@@ -11744,9 +11744,13 @@ paths:
                 settings:
                   type: string
                   description: |
-                    JSON-string met opties:
-                    - `target` (string, standaard "9:16") - Een van: 16:9, 9:16, 1:1, 4:3, 3:4
-                    - `color` (string, standaard "#000000") - Hexkleur voor de opvulbalken (bijv. "#000000")
+                    JSON-tekenreeks met opties:
+                    - `target` (tekenreeks, standaard "9:16") - Een van: 16:9, 9:16, 1:1, 4:5, 4:3, 3:4, custom
+                    - `ratioW` (geheel getal 1-100, standaard 1) - Breedte van de aangepaste verhouding, gebruikt wanneer target "custom" is
+                    - `ratioH` (geheel getal 1-100, standaard 1) - Hoogte van de aangepaste verhouding, gebruikt wanneer target "custom" is
+                    - `fill` (tekenreeks, standaard "pad") - Een van: pad, blur, crop
+                    - `color` (tekenreeks, standaard "#000000") - Hexkleur voor de vulbalken wanneer fill "pad" is (bijv. "#000000")
+                    - `blur` (getal 2-50, standaard 20) - Gaussische vervagingssigma voor de achtergrond wanneer fill "blur" is
             example:
               file: photo.png
               settings: '{}'
@@ -32045,9 +32049,9 @@ x-i18n:
       provenance: machine
       outputHash: c98c6b5db22d
     paths./api/v1/tools/video/aspect-pad.post.description:
-      sourceHash: 288b33cc62de
+      sourceHash: 9718d1646732
       provenance: machine
-      outputHash: 90a088a94670
+      outputHash: 59805d4c13e1
     paths./api/v1/tools/video/blur-pad.post.summary:
       sourceHash: 84af9c217d52
       provenance: machine
@@ -38321,9 +38325,9 @@ x-i18n:
       provenance: machine
       outputHash: 2abf8651618a
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 064a86637c24
+      sourceHash: f0c79d9245f1
       provenance: machine
-      outputHash: f3b0c849ad56
+      outputHash: d0803cba898b
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/responses/200/description:
       sourceHash: fb43034e42ed
       provenance: machine

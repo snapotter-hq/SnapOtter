@@ -11722,7 +11722,7 @@ paths:
       tags:
         - Video
       summary: 宽高比填充
-      description: 添加纯色条以适配目标宽高比。
+      description: 用色条、模糊填充或裁剪将视频适配社交媒体比例。
       security:
         - bearerAuth: []
       requestBody:
@@ -11742,8 +11742,12 @@ paths:
                   type: string
                   description: |
                     JSON 字符串，包含以下选项：
-                    - `target`（字符串，默认 "9:16"）- 可选值：16:9、9:16、1:1、4:3、3:4
-                    - `color`（字符串，默认 "#000000"）- 填充条的十六进制颜色（例如 "#000000"）
+                    - `target`（字符串，默认 "9:16"）- 可选值：16:9、9:16、1:1、4:5、4:3、3:4、custom
+                    - `ratioW`（整数 1-100，默认 1）- 自定义比例的宽度，当 target 为 "custom" 时使用
+                    - `ratioH`（整数 1-100，默认 1）- 自定义比例的高度，当 target 为 "custom" 时使用
+                    - `fill`（字符串，默认 "pad"）- 可选值：pad、blur、crop
+                    - `color`（字符串，默认 "#000000"）- fill 为 "pad" 时填充边框的 HEX 颜色（例如 "#000000"）
+                    - `blur`（数字 2-50，默认 20）- fill 为 "blur" 时背景的高斯模糊 sigma
             example:
               file: photo.png
               settings: '{}'
@@ -32040,9 +32044,9 @@ x-i18n:
       provenance: machine
       outputHash: a61f61841de4
     paths./api/v1/tools/video/aspect-pad.post.description:
-      sourceHash: 288b33cc62de
+      sourceHash: 9718d1646732
       provenance: machine
-      outputHash: de3fa5d8df56
+      outputHash: 8238a13dc031
     paths./api/v1/tools/video/blur-pad.post.summary:
       sourceHash: 84af9c217d52
       provenance: machine
@@ -38316,9 +38320,9 @@ x-i18n:
       provenance: machine
       outputHash: f7a280773c4b
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 064a86637c24
+      sourceHash: f0c79d9245f1
       provenance: machine
-      outputHash: 12bf668c4e15
+      outputHash: 0780711fdf20
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/responses/200/description:
       sourceHash: fb43034e42ed
       provenance: machine

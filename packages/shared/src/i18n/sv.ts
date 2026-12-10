@@ -1101,7 +1101,8 @@ export const sv: TranslationKeys = {
     },
     "aspect-pad": {
       name: "Bildförhållandefyllnad",
-      description: "Lägg till enfärgade kanter för att passa ett bildförhållande",
+      description:
+        "Anpassa en video till ett socialt bildförhållande med kanter, oskärpa eller beskärning",
     },
     "blur-pad": {
       name: "Suddig fyllnad",
@@ -3908,11 +3909,23 @@ export const sv: TranslationKeys = {
     },
     "aspect-pad": {
       target: "Målförhållande",
+      presetReels: "9:16 - Reels, TikTok, Shorts (stående)",
+      presetFeed: "4:5 - Instagram-flöde",
+      presetSquare: "1:1 - Instagram-kvadrat",
+      presetYoutube: "16:9 - YouTube",
+      custom: "Eget förhållande",
+      fill: "Fyllning",
+      fillPad: "Fyll med färg",
+      fillBlur: "Suddig bakgrund",
+      fillCrop: "Beskär för att fylla",
+      ratioW: "Breddförhållande",
+      ratioH: "Höjdförhållande",
+      blur: "Oskärpestyrka",
       color: "Bakgrundsfärg",
       colorHint: "Hexfärg, t.ex. #000000",
-      submit: "Fyll ut",
-      submitBatch: "Fyll ut ({count} filer)",
-      progressLabel: "Fyller ut",
+      submit: "Formatera",
+      submitBatch: "Formatera ({count} filer)",
+      progressLabel: "Formaterar",
     },
     "blur-pad": {
       target: "Målförhållande",

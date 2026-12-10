@@ -1104,7 +1104,8 @@ export const nl: TranslationKeys = {
     },
     "aspect-pad": {
       name: "Beeldverhouding opvullen",
-      description: "Voeg effen kleurbalken toe voor een gewenste beeldverhouding",
+      description:
+        "Pas een video aan op een social beeldverhouding met balken, vervaging of bijsnijden",
     },
     "blur-pad": {
       name: "Wazige opvulling",
@@ -3934,11 +3935,23 @@ export const nl: TranslationKeys = {
     },
     "aspect-pad": {
       target: "Doelverhouding",
+      presetReels: "9:16 - Reels, TikTok, Shorts (staand)",
+      presetFeed: "4:5 - Instagram-feed",
+      presetSquare: "1:1 - Instagram-vierkant",
+      presetYoutube: "16:9 - YouTube",
+      custom: "Aangepaste verhouding",
+      fill: "Vulling",
+      fillPad: "Vullen met kleur",
+      fillBlur: "Vervagde achtergrond",
+      fillCrop: "Bijsnijden om te vullen",
+      ratioW: "Breedteverhouding",
+      ratioH: "Hoogteverhouding",
+      blur: "Vervagingssterkte",
       color: "Achtergrondkleur",
       colorHint: "HEX-kleur, bijv. #000000",
-      submit: "Opvullen",
-      submitBatch: "Opvullen ({count} bestanden)",
-      progressLabel: "Opvullen",
+      submit: "Formatteren",
+      submitBatch: "Formatteren ({count} bestanden)",
+      progressLabel: "Formatteren",
     },
     "blur-pad": {
       target: "Doelverhouding",

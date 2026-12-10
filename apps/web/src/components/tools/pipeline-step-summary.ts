@@ -116,8 +116,13 @@ export function getSettingsSummary(toolId: string, settings: Record<string, unkn
       return "";
     }
     case "aspect-pad": {
-      if (settings.target) return String(settings.target);
-      return "";
+      const target =
+        settings.target === "custom" && settings.ratioW && settings.ratioH
+          ? `${settings.ratioW}:${settings.ratioH}`
+          : settings.target;
+      if (!target) return "";
+      const fill = settings.fill && settings.fill !== "pad" ? String(settings.fill) : "";
+      return fill ? `${target} (${fill})` : String(target);
     }
     case "blur-pad": {
       if (settings.target) return String(settings.target);

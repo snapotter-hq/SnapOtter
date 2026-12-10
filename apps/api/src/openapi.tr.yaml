@@ -11767,7 +11767,7 @@ paths:
       tags:
         - Video
       summary: En Boy Doldurma
-      description: Hedef en boy oranına uydurmak için düz renkli çubuklar ekleyin.
+      description: Bir videoyu çubuklar, bulanık dolgu veya kırpmayla sosyal en boy oranına sığdırın.
       security:
         - bearerAuth: []
       requestBody:
@@ -11786,9 +11786,13 @@ paths:
                 settings:
                   type: string
                   description: |
-                    Seçenekleri içeren JSON dizgesi:
-                    - `target` (dizgi, varsayılan "9:16") - Şunlardan biri: 16:9, 9:16, 1:1, 4:3, 3:4
-                    - `color` (dizgi, varsayılan "#000000") - Dolgu çubukları için onaltılık renk (ör. "#000000")
+                    Seçenekler içeren JSON dizesi:
+                    - `target` (dize, varsayılan "9:16") - Şunlardan biri: 16:9, 9:16, 1:1, 4:5, 4:3, 3:4, custom
+                    - `ratioW` (tam sayı 1-100, varsayılan 1) - Özel oranın genişliği, target "custom" olduğunda kullanılır
+                    - `ratioH` (tam sayı 1-100, varsayılan 1) - Özel oranın yüksekliği, target "custom" olduğunda kullanılır
+                    - `fill` (dize, varsayılan "pad") - Şunlardan biri: pad, blur, crop
+                    - `color` (dize, varsayılan "#000000") - fill "pad" olduğunda dolgu çubuklarının HEX rengi (ör. "#000000")
+                    - `blur` (sayı 2-50, varsayılan 20) - fill "blur" olduğunda arka plan için Gauss bulanıklık sigması
             example:
               file: photo.png
               settings: '{}'
@@ -32114,9 +32118,9 @@ x-i18n:
       provenance: machine
       outputHash: dd7c6fc8209c
     paths./api/v1/tools/video/aspect-pad.post.description:
-      sourceHash: 288b33cc62de
+      sourceHash: 9718d1646732
       provenance: machine
-      outputHash: 4f88a3016dfb
+      outputHash: bee49c435051
     paths./api/v1/tools/video/blur-pad.post.summary:
       sourceHash: 84af9c217d52
       provenance: machine
@@ -38390,9 +38394,9 @@ x-i18n:
       provenance: machine
       outputHash: 068e57a87830
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 064a86637c24
+      sourceHash: f0c79d9245f1
       provenance: machine
-      outputHash: 4ded7793d5de
+      outputHash: 7484cc263bb2
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/responses/200/description:
       sourceHash: fb43034e42ed
       provenance: machine

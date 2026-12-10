@@ -1106,8 +1106,7 @@ export const it: TranslationKeys = {
     },
     "aspect-pad": {
       name: "Padding Proporzioni",
-      description:
-        "Aggiunge barre a tinta unita per adattare un video a un rapporto d'aspetto specifico",
+      description: "Adatta un video a un formato social con barre, sfocatura o ritaglio",
     },
     "blur-pad": {
       name: "Padding Sfocato",
@@ -3927,11 +3926,23 @@ export const it: TranslationKeys = {
     },
     "aspect-pad": {
       target: "Rapporto target",
+      presetReels: "9:16 - Reels, TikTok, Shorts (verticale)",
+      presetFeed: "4:5 - Feed Instagram",
+      presetSquare: "1:1 - Quadrato Instagram",
+      presetYoutube: "16:9 - YouTube",
+      custom: "Rapporto personalizzato",
+      fill: "Riempimento",
+      fillPad: "Riempi con un colore",
+      fillBlur: "Sfondo sfocato",
+      fillCrop: "Ritaglia per riempire",
+      ratioW: "Rapporto larghezza",
+      ratioH: "Rapporto altezza",
+      blur: "Intensità sfocatura",
       color: "Colore sfondo",
       colorHint: "Colore hex, es. #000000",
-      submit: "Applica padding",
-      submitBatch: "Applica padding ({count} file)",
-      progressLabel: "Applicazione padding",
+      submit: "Formatta",
+      submitBatch: "Formatta ({count} file)",
+      progressLabel: "Formattazione",
     },
     "blur-pad": {
       target: "Rapporto target",

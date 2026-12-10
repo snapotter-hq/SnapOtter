@@ -11743,7 +11743,7 @@ paths:
       tags:
         - Video
       summary: Marges de format
-      description: Ajoute des barres de couleur unie pour atteindre un rapport d'aspect cible.
+      description: Adaptez une vidéo à un format social avec des bandes, un remplissage flou ou un recadrage.
       security:
         - bearerAuth: []
       requestBody:
@@ -11762,9 +11762,13 @@ paths:
                 settings:
                   type: string
                   description: |
-                    Chaîne JSON avec les options :
-                    - `target` (chaîne, par défaut "9:16") - Une valeur parmi : 16:9, 9:16, 1:1, 4:3, 3:4
-                    - `color` (chaîne, par défaut "#000000") - Couleur hexadécimale des bandes de remplissage (par exemple "#000000")
+                    Chaîne JSON avec options :
+                    - `target` (chaîne, par défaut "9:16") - Parmi : 16:9, 9:16, 1:1, 4:5, 4:3, 3:4, custom
+                    - `ratioW` (entier 1-100, par défaut 1) - Largeur du rapport personnalisé, utilisée quand target vaut "custom"
+                    - `ratioH` (entier 1-100, par défaut 1) - Hauteur du rapport personnalisé, utilisée quand target vaut "custom"
+                    - `fill` (chaîne, par défaut "pad") - Parmi : pad, blur, crop
+                    - `color` (chaîne, par défaut "#000000") - Couleur hexadécimale des bandes quand fill vaut "pad" (par ex. "#000000")
+                    - `blur` (nombre 2-50, par défaut 20) - Sigma du flou gaussien de l'arrière-plan quand fill vaut "blur"
             example:
               file: photo.png
               settings: '{}'
@@ -32089,9 +32093,9 @@ x-i18n:
       provenance: machine
       outputHash: 331edd31e4a6
     paths./api/v1/tools/video/aspect-pad.post.description:
-      sourceHash: 288b33cc62de
+      sourceHash: 9718d1646732
       provenance: machine
-      outputHash: b7c494a93e9b
+      outputHash: 60b24e07a921
     paths./api/v1/tools/video/blur-pad.post.summary:
       sourceHash: 84af9c217d52
       provenance: machine
@@ -38365,9 +38369,9 @@ x-i18n:
       provenance: machine
       outputHash: 33138663ea0f
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 064a86637c24
+      sourceHash: f0c79d9245f1
       provenance: machine
-      outputHash: 0774acfa9160
+      outputHash: e6e6a4fc6284
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/responses/200/description:
       sourceHash: fb43034e42ed
       provenance: machine

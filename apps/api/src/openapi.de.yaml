@@ -11763,7 +11763,7 @@ paths:
       tags:
         - Video
       summary: Seitenverhältnis füllen
-      description: Einfarbige Balken hinzufügen, um ein Ziel-Seitenverhältnis zu erreichen.
+      description: Ein Video mit Balken, unscharfer Füllung oder Zuschnitt auf ein Social-Media-Seitenverhältnis anpassen.
       security:
         - bearerAuth: []
       requestBody:
@@ -11783,8 +11783,12 @@ paths:
                   type: string
                   description: |
                     JSON-Zeichenkette mit Optionen:
-                    - `target` (Zeichenkette, Standard "9:16") - Eines von: 16:9, 9:16, 1:1, 4:3, 3:4
-                    - `color` (Zeichenkette, Standard "#000000") - Hex-Farbe für die Auffüllbalken (z. B. "#000000")
+                    - `target` (Zeichenkette, Standard "9:16") - Eines von: 16:9, 9:16, 1:1, 4:5, 4:3, 3:4, custom
+                    - `ratioW` (Ganzzahl 1-100, Standard 1) - Breite des eigenen Verhältnisses, verwendet wenn target "custom" ist
+                    - `ratioH` (Ganzzahl 1-100, Standard 1) - Höhe des eigenen Verhältnisses, verwendet wenn target "custom" ist
+                    - `fill` (Zeichenkette, Standard "pad") - Eines von: pad, blur, crop
+                    - `color` (Zeichenkette, Standard "#000000") - Hex-Farbe für die Auffüllbalken, wenn fill "pad" ist (z. B. "#000000")
+                    - `blur` (Zahl 2-50, Standard 20) - Gaußscher Unschärfe-Sigma für den Hintergrund, wenn fill "blur" ist
             example:
               file: photo.png
               settings: '{}'
@@ -32111,9 +32115,9 @@ x-i18n:
       provenance: machine
       outputHash: dbaec4387ba2
     paths./api/v1/tools/video/aspect-pad.post.description:
-      sourceHash: 288b33cc62de
+      sourceHash: 9718d1646732
       provenance: machine
-      outputHash: f12bcc3ef513
+      outputHash: 438fcd7a386f
     paths./api/v1/tools/video/blur-pad.post.summary:
       sourceHash: 84af9c217d52
       provenance: machine
@@ -38387,9 +38391,9 @@ x-i18n:
       provenance: machine
       outputHash: f34754a4ee38
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 064a86637c24
+      sourceHash: f0c79d9245f1
       provenance: machine
-      outputHash: bce03f477b89
+      outputHash: 46f9eb3b011c
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/responses/200/description:
       sourceHash: fb43034e42ed
       provenance: machine

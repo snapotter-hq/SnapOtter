@@ -11767,7 +11767,7 @@ paths:
       tags:
         - Video
       summary: Padding proporzioni
-      description: Aggiungi barre a tinta unita per adattarsi a un rapporto d'aspetto target.
+      description: Adatta un video a un formato social con barre, riempimento sfocato o ritaglio.
       security:
         - bearerAuth: []
       requestBody:
@@ -11786,9 +11786,13 @@ paths:
                 settings:
                   type: string
                   description: |
-                    Stringa JSON con le opzioni:
-                    - `target` (stringa, predefinito "9:16") - Uno tra: 16:9, 9:16, 1:1, 4:3, 3:4
-                    - `color` (stringa, predefinito "#000000") - Colore esadecimale delle bande di riempimento (ad es. "#000000")
+                    Stringa JSON con opzioni:
+                    - `target` (stringa, predefinito "9:16") - Uno tra: 16:9, 9:16, 1:1, 4:5, 4:3, 3:4, custom
+                    - `ratioW` (intero 1-100, predefinito 1) - Larghezza del rapporto personalizzato, usata quando target è "custom"
+                    - `ratioH` (intero 1-100, predefinito 1) - Altezza del rapporto personalizzato, usata quando target è "custom"
+                    - `fill` (stringa, predefinito "pad") - Uno tra: pad, blur, crop
+                    - `color` (stringa, predefinito "#000000") - Colore hex per le barre quando fill è "pad" (es. "#000000")
+                    - `blur` (numero 2-50, predefinito 20) - Sigma della sfocatura gaussiana per lo sfondo quando fill è "blur"
             example:
               file: photo.png
               settings: '{}'
@@ -32115,9 +32119,9 @@ x-i18n:
       provenance: machine
       outputHash: 015e19242924
     paths./api/v1/tools/video/aspect-pad.post.description:
-      sourceHash: 288b33cc62de
+      sourceHash: 9718d1646732
       provenance: machine
-      outputHash: a9a3c618bcc1
+      outputHash: 6e4ede6c5e34
     paths./api/v1/tools/video/blur-pad.post.summary:
       sourceHash: 84af9c217d52
       provenance: machine
@@ -38391,9 +38395,9 @@ x-i18n:
       provenance: machine
       outputHash: 6e1b67e918af
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 064a86637c24
+      sourceHash: f0c79d9245f1
       provenance: machine
-      outputHash: 2cff04c1f3f9
+      outputHash: 9db051d4e734
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/responses/200/description:
       sourceHash: fb43034e42ed
       provenance: machine
