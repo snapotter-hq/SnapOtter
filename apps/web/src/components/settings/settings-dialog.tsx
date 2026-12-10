@@ -1986,7 +1986,7 @@ export function AdminSecuritySettings({ onDirtyChange, saveHandlerRef }: DraftSe
 /* ────────────────────── People ────────────────────── */
 
 export function PeopleSection() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const later = useTimeouts();
   const isMobile = useMobile();
   const [users, setUsers] = useState<UserEntry[]>([]);
@@ -2335,12 +2335,10 @@ export function PeopleSection() {
       {!loadFailed && (
         <p className="text-sm text-muted-foreground">
           {maxUsers > 0
-            ? `${users.length} / ${maxUsers} ${plural(maxUsers, format(t.settings.people.userCount, { count: "" }), format(t.settings.people.userCountPlural, { count: "" })).trim()}`
-            : plural(
-                users.length,
-                format(t.settings.people.userCount, { count: users.length }),
-                format(t.settings.people.userCountPlural, { count: users.length }),
-              )}
+            ? `${users.length} / ${maxUsers} ${format(plural(maxUsers, t.settings.people.userCount, locale), { count: "" }).trim()}`
+            : format(plural(users.length, t.settings.people.userCount, locale), {
+                count: users.length,
+              })}
         </p>
       )}
 
@@ -3266,7 +3264,7 @@ export function ApiKeysSection() {
 /* ────────────────────── Teams ────────────────────── */
 
 export function TeamsSection() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { hasPermission } = useAuth();
   const canManageTeams = hasPermission("teams:manage");
   const later = useTimeouts();
@@ -3665,14 +3663,9 @@ export function TeamsSection() {
                       </span>
                       {isMobile && (
                         <span className="text-xs text-muted-foreground">
-                          {format(
-                            plural(
-                              tm.memberCount,
-                              t.settings.people.memberCount,
-                              t.settings.people.memberCountPlural,
-                            ),
-                            { count: tm.memberCount },
-                          )}
+                          {format(plural(tm.memberCount, t.settings.people.memberCount, locale), {
+                            count: tm.memberCount,
+                          })}
                         </span>
                       )}
                     </div>
@@ -3849,7 +3842,7 @@ const PERMISSION_GROUPS = [
 ] as const;
 
 export function RolesSection() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { hasPermission } = useAuth();
   const canManageRoles = hasPermission("security:manage");
   const later = useTimeouts();
@@ -4253,11 +4246,9 @@ export function RolesSection() {
                     </span>
                   )}
                   <span className="inline-block px-2 py-0.5 rounded-full bg-primary/10 text-xs font-medium text-primary-ink">
-                    {plural(
-                      role.userCount,
-                      format(t.settings.people.userCount, { count: role.userCount }),
-                      format(t.settings.people.userCountPlural, { count: role.userCount }),
-                    )}
+                    {format(plural(role.userCount, t.settings.people.userCount, locale), {
+                      count: role.userCount,
+                    })}
                   </span>
                 </div>
                 {!role.isBuiltin && canManageRoles && (
@@ -4593,7 +4584,7 @@ function sameToolSelection(a: readonly string[], b: readonly string[]): boolean 
 }
 
 export function ToolsSection({ onDirtyChange, saveHandlerRef }: DraftSectionProps = {}) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const [disabledTools, setDisabledTools] = useState<string[]>([]);
   // The last selection the server confirmed, so re-enabling a tool is clean.
   const originalDisabledToolsRef = useRef<string[] | null>(null);
@@ -4809,11 +4800,9 @@ export function ToolsSection({ onDirtyChange, saveHandlerRef }: DraftSectionProp
           {t.settings.tools.saveButton}
         </button>
         <span className="text-xs text-muted-foreground">
-          {plural(
-            disabledTools.length,
-            format(t.settings.tools.disabledCountOne, { count: disabledTools.length }),
-            format(t.settings.tools.disabledCountOther, { count: disabledTools.length }),
-          )}
+          {format(plural(disabledTools.length, t.settings.tools.disabledCount, locale), {
+            count: disabledTools.length,
+          })}
         </span>
       </div>
     </div>

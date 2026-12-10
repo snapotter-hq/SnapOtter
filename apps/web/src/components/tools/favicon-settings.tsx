@@ -27,7 +27,7 @@ const ALL_SIZES = SIZE_OPTIONS.map((s) => s.size);
 const PREVIEW_BOXES = [64, 48, 32];
 
 export function FaviconSettings() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { files, error, setProcessing, setError } = useFileStore();
   const entry = useFileStore((s) => s.entries[s.selectedIndex]);
   const blobUrl = entry?.blobUrl;
@@ -544,14 +544,9 @@ export function FaviconSettings() {
           stage={
             progress.phase === "uploading"
               ? t.toolSettings.favicon.uploadingImages
-              : format(
-                  plural(
-                    files.length,
-                    t.toolSettings.favicon.processingImagesOne,
-                    t.toolSettings.favicon.processingImagesOther,
-                  ),
-                  { count: files.length },
-                )
+              : format(plural(files.length, t.toolSettings.favicon.processingImages, locale), {
+                  count: files.length,
+                })
           }
           percent={progress.percent}
           elapsed={progress.elapsed}
@@ -564,9 +559,9 @@ export function FaviconSettings() {
           disabled={!hasFiles || busy}
           className="w-full py-2.5 rounded-lg bg-primary text-primary-foreground font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
-          {files.length !== 1
-            ? format(t.toolSettings.favicon.submitPlural, { count: files.length })
-            : format(t.toolSettings.favicon.submit, { count: files.length })}
+          {format(plural(files.length, t.toolSettings.favicon.submit, locale), {
+            count: files.length,
+          })}
         </button>
       )}
 

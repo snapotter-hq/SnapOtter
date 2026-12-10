@@ -311,7 +311,7 @@ useFileStore.subscribe((state, prev) => {
 });
 
 export function BarcodeReadSettings() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { files, processing, error, setProcessing, setError } = useFileStore();
 
   const [tryHarder, setTryHarder] = useState(false);
@@ -727,12 +727,9 @@ export function BarcodeReadSettings() {
             <span className="text-xs font-medium text-muted-foreground">
               {totalBarcodes === 0
                 ? t.toolSettings["barcode-read"].noBarcodesFound
-                : plural(
-                    totalBarcodes,
-                    format(t.toolSettings["barcode-read"].foundBarcode, { count: totalBarcodes }),
-                    format(t.toolSettings["barcode-read"].foundBarcodePlural, {
-                      count: totalBarcodes,
-                    }),
+                : format(
+                    plural(totalBarcodes, t.toolSettings["barcode-read"].foundBarcode, locale),
+                    { count: totalBarcodes },
                   )}
             </span>
             {totalBarcodes > 0 && (

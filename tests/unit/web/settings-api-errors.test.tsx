@@ -1491,7 +1491,7 @@ describe("Tools: save disabled tools (#2713)", () => {
       renderDe(<ToolsSection />);
       expect(await screen.findByRole("button", { name: s.tools.saveButton })).toBeEnabled();
       expect(
-        screen.getByText(format(s.tools.disabledCountOther, { count: 0 })),
+        screen.getByText(format(s.tools.disabledCount.other, { count: 0 })),
       ).toBeInTheDocument();
       expect(screen.queryByText(s.tools.loadFailedError)).toBeNull();
     },

@@ -1713,8 +1713,10 @@ export const en = {
       viewOnMap: "View on map",
       locationWarning:
         "This image contains your precise location. Consider removing GPS data before sharing.",
-      metadataSections: "{count} metadata section found",
-      metadataSectionsPlural: "{count} metadata sections found",
+      metadataSections: {
+        one: "{count} metadata section found",
+        other: "{count} metadata sections found",
+      },
       metadataRemoved: "Metadata removed: {size} KB",
       submit: "Remove Metadata",
       progressLabel: "Removing metadata",
@@ -1797,8 +1799,10 @@ export const en = {
     "image-to-pdf": {
       preview: "Preview",
       targetMetWithQuality: "Target met (JPEG quality: {quality}%)",
-      imageCount: "{count} image will be converted to {mode}",
-      imageCountPlural: "{count} images will be converted to {mode}",
+      imageCount: {
+        one: "{count} image will be converted to {mode}",
+        other: "{count} images will be converted to {mode}",
+      },
       singlePdfMode: "a single PDF, one image per page",
       separatePdfMode: "separate PDFs, one per image",
       combineAllImages: "Combine all images into one PDF",
@@ -1830,12 +1834,18 @@ export const en = {
     },
     "pdf-to-image": {
       pageAlt: "Page {page}",
-      selectedOfPagesPlural: "{selected} of {total} pages selected",
-      selectedOfPages: "{selected} of {total} page selected",
-      pagesConvertedPlural: "{count} pages converted",
-      pagesConverted: "{count} page converted",
-      convertingSelectedPlural: "Converting {count} pages...",
-      convertingSelected: "Converting {count} page...",
+      selectedOfPages: {
+        one: "{selected} of {total} page selected",
+        other: "{selected} of {total} pages selected",
+      },
+      pagesConverted: {
+        one: "{count} page converted",
+        other: "{count} pages converted",
+      },
+      convertingSelected: {
+        one: "Converting {count} page...",
+        other: "Converting {count} pages...",
+      },
       uploadAPdfToGet: "Upload a PDF to get started",
       generatingPagePreviews: "Generating page previews...",
       selectAll: "Select All",
@@ -1843,8 +1853,10 @@ export const en = {
       custom: "Custom",
       dropPdf: "Drop a PDF here or click to select",
       readingPdf: "Reading PDF...",
-      pageCount: "{count} page",
-      pageCountPlural: "{count} pages",
+      pageCount: {
+        one: "{count} page",
+        other: "{count} pages",
+      },
       outputFormat: "Output Format",
       quality: "Quality",
       resolutionDpi: "Resolution (DPI)",
@@ -1860,8 +1872,10 @@ export const en = {
       allPages: "All pages",
       pagesHint: "e.g. 1-3, 5, 8-10 (document has {count} pages)",
       converting: "Converting...",
-      submit: "Convert {count} page",
-      submitPlural: "Convert {count} pages",
+      submit: {
+        one: "Convert {count} page",
+        other: "Convert {count} pages",
+      },
       downloadAllZip: "Download All (ZIP)",
     },
     favicon: {
@@ -1881,16 +1895,20 @@ export const en = {
       multipleHint: "Each of the {count} images gets its own folder in the ZIP.",
       generatedSizes: "Generated Sizes (per image)",
       plusManifest: "+ manifest.json + HTML snippet",
-      submit: "Generate Favicons ({count} image)",
-      submitPlural: "Generate Favicons ({count} images)",
+      submit: {
+        one: "Generate Favicons ({count} image)",
+        other: "Generate Favicons ({count} images)",
+      },
       downloadZip: "Download Favicons ZIP",
       progressLabel: "Generating Favicons",
       generationFailed: "We couldn't generate the favicons. Try another image.",
       networkError: "Network error during favicon generation",
       timeout: "Request timed out - the server may be overloaded",
       uploadingImages: "Uploading images...",
-      processingImagesOne: "Processing {count} image...",
-      processingImagesOther: "Processing {count} images...",
+      processingImages: {
+        one: "Processing {count} image...",
+        other: "Processing {count} images...",
+      },
     },
     "adjust-colors": {
       light: "Light",
@@ -2803,8 +2821,10 @@ export const en = {
     "find-duplicates": {
       scanImages: "Scan {count} Images",
       uploadingPercent: "Uploading... {percent}%",
-      skippedFileOther: "{count} files could not be analyzed",
-      skippedFileOne: "{count} file could not be analyzed",
+      skippedFile: {
+        one: "{count} file could not be analyzed",
+        other: "{count} files could not be analyzed",
+      },
       detectionMode: "Detection Mode",
       sensitivity: "Sensitivity",
       strictMatch: "Strict match",
@@ -2951,8 +2971,10 @@ export const en = {
       },
     },
     "barcode-read": {
-      foundBarcodePlural: "Found {count} barcodes",
-      foundBarcode: "Found {count} barcode",
+      foundBarcode: {
+        one: "Found {count} barcode",
+        other: "Found {count} barcodes",
+      },
       scanBarcodesBatch: "Scan Barcodes ({count} files)",
       scanImagesForQrCodes:
         "Scan images for QR codes, barcodes (Code 128, EAN, UPC, etc.), and 2D codes (DataMatrix, PDF417, Aztec).",
@@ -3001,8 +3023,10 @@ export const en = {
       collageKb: "Collage: {size} KB",
       inputTotalKb: "Input total: {size} KB",
       bestForImages: "Best for {count} images",
-      imagesLoadedOther: "{count} images loaded",
-      imagesLoadedOne: "{count} image loaded",
+      imagesLoaded: {
+        one: "{count} image loaded",
+        other: "{count} images loaded",
+      },
       sizeKbOut: "{size} KB out",
       sizeKbIn: "{size} KB in",
       snapotter: "SnapOtter",
@@ -5364,8 +5388,10 @@ export const en = {
     people: {
       heading: "People",
       description: "Manage workspace members and their permissions",
-      userCount: "{count} user",
-      userCountPlural: "{count} users",
+      userCount: {
+        one: "{count} user",
+        other: "{count} users",
+      },
       searchPlaceholder: "Search members...",
       addMembersButton: "Add Members",
       newMemberHeading: "New Member",
@@ -5416,8 +5442,10 @@ export const en = {
       passwordCopied: "Copied!",
       copyPasswordWarning:
         "Copy this password now. You won't be able to see it after creating the user.",
-      memberCount: "{count} member",
-      memberCountPlural: "{count} members",
+      memberCount: {
+        one: "{count} member",
+        other: "{count} members",
+      },
       usernameTaken: "That username is already taken",
       lastAdmin: "There must always be at least one admin",
       cannotDeleteSelf: "Cannot delete your own account",
@@ -5595,9 +5623,10 @@ export const en = {
       noSearchResults: "No tools match your search.",
       loadFailedError: "Failed to load tool settings. Saving is disabled to prevent data loss.",
       saveButton: "Save Tool Settings",
-      disabledCount: "{count} tool(s) disabled",
-      disabledCountOne: "{count} tool disabled",
-      disabledCountOther: "{count} tools disabled",
+      disabledCount: {
+        one: "{count} tool disabled",
+        other: "{count} tools disabled",
+      },
       offWithBase: "Off because {base} is disabled.",
     },
     experimental: {
@@ -5735,11 +5764,15 @@ export const en = {
     mfaPolicyUnavailable: "The MFA policy could not be checked. Please try again in a moment.",
     accountDisabled: "This account is disabled. Contact an administrator.",
     ipNotAllowed: "Your IP address is not allowed. Contact an administrator.",
-    loginThrottled: "Too many login attempts. Try again in {minutes} minute.",
-    loginThrottledPlural: "Too many login attempts. Try again in {minutes} minutes.",
+    loginThrottled: {
+      one: "Too many login attempts. Try again in {minutes} minute.",
+      other: "Too many login attempts. Try again in {minutes} minutes.",
+    },
     loginThrottledUnknownWait: "Too many login attempts. Please wait before trying again.",
-    mfaThrottled: "Too many attempts. Try again in {minutes} minute.",
-    mfaThrottledPlural: "Too many attempts. Try again in {minutes} minutes.",
+    mfaThrottled: {
+      one: "Too many attempts. Try again in {minutes} minute.",
+      other: "Too many attempts. Try again in {minutes} minutes.",
+    },
     mfaThrottledUnknownWait: "Too many attempts. Please wait before trying again.",
     methodSaml: "SAML",
     methodSamlLocal: "Local + SAML",
@@ -5819,8 +5852,10 @@ export const en = {
       "Pipeline saved, but the saved list didn't refresh. Reload the page to see it.",
     deleteListRefreshFailed:
       "Pipeline deleted, but the saved list didn't refresh. Reload the page to see the change.",
-    fileCount: "{count} file",
-    fileCountPlural: "{count} files",
+    fileCount: {
+      one: "{count} file",
+      other: "{count} files",
+    },
     importFromLibrary: "Import from Library",
     addButton: "+ Add",
     libraryButton: "Library",
@@ -5839,15 +5874,19 @@ export const en = {
     importButton: "Import",
     noSavedPipelines: "No saved pipelines",
     browseTemplates: "Browse templates",
-    stepCount: "({count} step)",
-    stepCountPlural: "({count} steps)",
+    stepCount: {
+      one: "({count} step)",
+      other: "({count} steps)",
+    },
     exportPipeline: "Export pipeline",
     deletePipeline: "Delete pipeline",
     moreCount: "+{count} more",
     pipelineBuilder: "Pipeline Builder",
     addToolsPrompt: "Add tools from the palette to get started",
-    stepsConfigured: "{count} step configured",
-    stepsConfiguredPlural: "{count} steps configured",
+    stepsConfigured: {
+      one: "{count} step configured",
+      other: "{count} steps configured",
+    },
     noFilesLoaded: "No files loaded",
     downloadZip: "Download ZIP",
     saveButton: "Save",
@@ -6247,8 +6286,10 @@ export const en = {
     batchFailedWithStatus:
       "We couldn't finish processing these files. Try running the batch again.",
     allFilesFailed: "All files failed processing",
-    filesFailedSuffix_one: " (1 file failed)",
-    filesFailedSuffix_other: " ({count} files failed)",
+    filesFailedSuffix: {
+      one: " (1 file failed)",
+      other: " ({count} files failed)",
+    },
     uploadTimeout: "The upload timed out. Check your connection or try a smaller file.",
     processingInterrupted: "Processing was interrupted. Retry when reconnected.",
     processingInterruptedUnconfirmed:
@@ -6523,12 +6564,33 @@ export const en = {
   },
 } as const;
 
+/**
+ * One pluralized string's forms, keyed by CLDR plural category. `other` is the
+ * required fallback; en fills `one` and `other`, and locales with more forms
+ * (ru, uk, pl, ar) add the categories they use (#1146).
+ */
+export type PluralForms = {
+  readonly zero?: string;
+  readonly one: string;
+  readonly two?: string;
+  readonly few?: string;
+  readonly many?: string;
+  readonly other: string;
+};
+
+// A plural object always carries `one` and `other` in en, where every plural
+// group is declared, so the pair distinguishes it from ordinary nested
+// namespaces (which never declare both).
+type PluralFormsShape = { readonly one: string; readonly other: string };
+
 type DeepStringRecord<T> = {
   readonly [K in keyof T]: T[K] extends string
     ? string
     : T[K] extends readonly string[]
       ? readonly string[]
-      : DeepStringRecord<T[K]>;
+      : T[K] extends PluralFormsShape
+        ? PluralForms
+        : DeepStringRecord<T[K]>;
 };
 
 export type TranslationKeys = DeepStringRecord<typeof en>;
