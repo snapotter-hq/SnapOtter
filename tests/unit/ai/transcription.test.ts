@@ -74,7 +74,7 @@ describe("transcribeAudio", () => {
         toolId: "transcribe-audio",
       });
 
-      const options = vi.mocked(runPythonWithProgress).mock.calls[0][2]!;
+      const options = vi.mocked(runPythonWithProgress).mock.calls[0]?.[2];
       expect(options).toEqual(
         expect.objectContaining({
           toolId: "transcribe-audio",
@@ -86,8 +86,8 @@ describe("transcribeAudio", () => {
     it("passes the bundled small model to the memory gate by default", async () => {
       await transcribeAudio(FAKE_AUDIO, { language: "auto" });
 
-      const options = vi.mocked(runPythonWithProgress).mock.calls[0][2]!;
-      expect(options.memoryOptions).toEqual({ modelSize: "small" });
+      const options = vi.mocked(runPythonWithProgress).mock.calls[0]?.[2];
+      expect(options?.memoryOptions).toEqual({ modelSize: "small" });
     });
 
     it("always includes task: transcribe", async () => {
