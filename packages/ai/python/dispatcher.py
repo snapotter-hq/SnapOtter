@@ -93,6 +93,7 @@ DOCS_SCRIPTS = {
     "doc_pagecount",
     "doc_health",
     "doc_flatten",
+    "doc_form",
     "doc_redact",
     "doc_text",
     "doc_markdown",

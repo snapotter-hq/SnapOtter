@@ -16638,6 +16638,67 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/pdf/fill-pdf-form:
+    post:
+      operationId: fillPdfForm
+      tags:
+        - PDF
+      summary: PDF 양식 작성
+      description: PDF의 AcroForm 필드에 값을 입력하고 페이지에 병합하므로, 내려받은 파일은 더 이상 편집 가능한 양식이 아닙니다.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 양식 필드가 있는 PDF 파일(.pdf)
+                settings:
+                  type: string
+                  description: |-
+                    옵션이 담긴 JSON 문자열:
+                    - `fields` (객체, 선택 사항) - 필드 이름에서 값으로. 텍스트 및 선택 필드에는 문자열, 체크박스에는 불리언, 다중 선택 목록에는 문자열 배열.
+                    - `flatten` (불리언, 기본값 true) - 입력한 위젯을 페이지 콘텐츠에 병합합니다.
+            example:
+              file: form.pdf
+              settings: '{"fields":{"full_name":"Jane Doe","subscribed":true},"flatten":true}'
+      responses:
+        '200':
+          description: 처리된 PDF
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.pdf
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: 잘못된 입력
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증 필요
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/pdf/redact-pdf:
     post:
       operationId: redactPdf
@@ -32504,6 +32565,14 @@ x-i18n:
       sourceHash: cb0b0bdeaaa5
       provenance: machine
       outputHash: 17f5d14f9eb4
+    paths./api/v1/tools/pdf/fill-pdf-form.post.summary:
+      sourceHash: 5333347370f4
+      provenance: human
+      outputHash: 41d94d5b625a
+    paths./api/v1/tools/pdf/fill-pdf-form.post.description:
+      sourceHash: 2b56aaf1ae07
+      provenance: human
+      outputHash: 6be6e8a8858a
     paths./api/v1/tools/pdf/redact-pdf.post.summary:
       sourceHash: 1437d196213c
       provenance: machine
@@ -39767,6 +39836,26 @@ x-i18n:
     ptr:/paths/~1api~1v1~1tools~1pdf~1flatten-pdf/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
+      outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1tools~1pdf~1fill-pdf-form/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 93d61a6c9184
+      provenance: human
+      outputHash: 5e74293bcc18
+    ptr:/paths/~1api~1v1~1tools~1pdf~1fill-pdf-form/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 5ff3c8ff9c83
+      provenance: human
+      outputHash: 86b5dd4cab3d
+    ptr:/paths/~1api~1v1~1tools~1pdf~1fill-pdf-form/post/responses/200/description:
+      sourceHash: 0b75e25d209a
+      provenance: human
+      outputHash: 65471a519654
+    ptr:/paths/~1api~1v1~1tools~1pdf~1fill-pdf-form/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: human
+      outputHash: a65096e342c8
+    ptr:/paths/~1api~1v1~1tools~1pdf~1fill-pdf-form/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: human
       outputHash: 3f38a45f6f11
     ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: b1a16c108fff

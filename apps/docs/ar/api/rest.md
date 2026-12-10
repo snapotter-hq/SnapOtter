@@ -1,9 +1,9 @@
 ---
 description: "مرجع REST API الكامل. نقاط نهاية الأدوات، والمعالجة الدفعية، وخطوط المعالجة، ومكتبة الملفات، والمصادقة، والفرق، وعمليات الإدارة."
-i18n_source_hash: 96e0b4b21ba3
+i18n_source_hash: 24c19565a3fc
 i18n_provenance: human
-i18n_output_hash: 0e94f81b2e3a
 i18n_hash_version: 2
+i18n_output_hash: 155a8bde5767
 ---
 
 # مرجع REST API {#rest-api-reference}
@@ -360,6 +360,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `watermark-pdf` | علامة مائية على PDF | `text`، `position`، `fontSize`، `opacity`، `rotation` |
 | `pdf-page-numbers` | أرقام صفحات PDF | `position` (bl/bc/br/tl/tc/tr)، `fontSize` |
 | `flatten-pdf` | تسطيح PDF | - (يدمج النماذج والتعليقات التوضيحية) |
+| `fill-pdf-form` | تعبئة نموذج PDF | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | تنقيح PDF | `terms` (string[])، `caseSensitive` (منطقي) |
 | `sign-pdf` | توقيع PDF | مسار multipart مخصص مع PDF `file`، وملفات التوقيع `sig0`، و`sig1`، ومصفوفة JSON `placements` |
 | `pdf-to-text` | PDF إلى نص | - |

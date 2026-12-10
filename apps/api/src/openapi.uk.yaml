@@ -16644,6 +16644,67 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/pdf/fill-pdf-form:
+    post:
+      operationId: fillPdfForm
+      tags:
+        - PDF
+      summary: Заповнити PDF-форму
+      description: Введіть значення в поля AcroForm PDF-файлу та впечатайте їх у сторінку, щоб завантажений файл більше не був редагованою формою.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: PDF-файл із полями форми (.pdf)
+                settings:
+                  type: string
+                  description: |-
+                    JSON-рядок з параметрами:
+                    - `fields` (об'єкт, необов'язково) - Назва поля та значення. Рядок для текстових полів і полів вибору, логічне значення для прапорців і масив рядків для списку з множинним вибором.
+                    - `flatten` (логічне значення, за замовчуванням true) - Впечатати заповнені поля в уміст сторінки.
+            example:
+              file: form.pdf
+              settings: '{"fields":{"full_name":"Jane Doe","subscribed":true},"flatten":true}'
+      responses:
+        '200':
+          description: Оброблений PDF
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.pdf
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: Некоректні вхідні дані
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Потрібна автентифікація
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/pdf/redact-pdf:
     post:
       operationId: redactPdf
@@ -32510,6 +32571,14 @@ x-i18n:
       sourceHash: cb0b0bdeaaa5
       provenance: machine
       outputHash: d325e9ba969a
+    paths./api/v1/tools/pdf/fill-pdf-form.post.summary:
+      sourceHash: 5333347370f4
+      provenance: human
+      outputHash: cf9c3b85e44f
+    paths./api/v1/tools/pdf/fill-pdf-form.post.description:
+      sourceHash: 2b56aaf1ae07
+      provenance: human
+      outputHash: 754694d4bf96
     paths./api/v1/tools/pdf/redact-pdf.post.summary:
       sourceHash: 1437d196213c
       provenance: machine
@@ -39773,6 +39842,26 @@ x-i18n:
     ptr:/paths/~1api~1v1~1tools~1pdf~1flatten-pdf/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
+      outputHash: ab1752cdfc52
+    ptr:/paths/~1api~1v1~1tools~1pdf~1fill-pdf-form/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 93d61a6c9184
+      provenance: human
+      outputHash: 58abd2888485
+    ptr:/paths/~1api~1v1~1tools~1pdf~1fill-pdf-form/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 5ff3c8ff9c83
+      provenance: human
+      outputHash: 0af36f75303a
+    ptr:/paths/~1api~1v1~1tools~1pdf~1fill-pdf-form/post/responses/200/description:
+      sourceHash: 0b75e25d209a
+      provenance: human
+      outputHash: 5791ed8a697f
+    ptr:/paths/~1api~1v1~1tools~1pdf~1fill-pdf-form/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: human
+      outputHash: db39c4b68487
+    ptr:/paths/~1api~1v1~1tools~1pdf~1fill-pdf-form/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: human
       outputHash: ab1752cdfc52
     ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: b1a16c108fff

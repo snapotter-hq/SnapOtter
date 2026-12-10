@@ -1323,6 +1323,10 @@ export const ja: TranslationKeys = {
       name: "PDF フラット化",
       description: "フォームと注釈をページコンテンツに固定",
     },
+    "fill-pdf-form": {
+      name: "PDFフォームに入力",
+      description: "PDFのフォーム欄に入力し、結果を結合します",
+    },
     "redact-pdf": {
       name: "PDF 墨消し",
       description: "テキストを完全に削除 (検証済みの墨消し)",
@@ -4362,6 +4366,19 @@ export const ja: TranslationKeys = {
       submitBatch: "フラット化 ({count}ファイル)",
       progressLabel: "フラット化中",
     },
+    "fill-pdf-form": {
+      loading: "フォーム欄を読み込んでいます…",
+      noFields: "このPDFには入力できるフォーム欄が見つかりませんでした。",
+      noFieldsHint: "スキャンしたPDFとXFAフォームはここでは入力できません。",
+      signature:
+        "このPDFには署名欄しかありません。署名を追加するには「PDFに署名」を使用してください。",
+      readOnly: "読み取り専用",
+      readError: "このPDFを読み込めませんでした。",
+      flatten: "入力後にフォームを結合する",
+      flattenHint: "結合した値は後から編集できません。",
+      submit: "PDFに入力",
+      progressLabel: "フォームに入力中",
+    },
     "sign-pdf": {
       savedSignature: "保存済みの署名",
       deleteSignature: "署名を削除",
@@ -6414,6 +6431,10 @@ export const ja: TranslationKeys = {
         "このPDFは破損しています。PDF 修復ツールで修復してから、もう一度お試しください。",
       PDF_PASSWORD_PROTECTED:
         "このPDFはパスワードで保護されています。PDF ロック解除ツールでロックを解除してから、もう一度お試しください。",
+      NO_FORM_FIELDS:
+        "この PDF には入力可能なフォームフィールドがありません。スキャンした文書と XFA フォームはここでは入力できません。",
+      XFA_FORM_UNSUPPORTED:
+        "この PDF は XFA フォームを使用しており、このツールでは入力できません。先に標準の AcroForm PDF にエクスポートしてください。",
       SVG_TOO_COMPLEX:
         "このSVGはレンダリングに時間がかかりすぎます。フィルターや繰り返し図形を簡略化して、もう一度お試しください。",
       IMAGE_TOO_LARGE:

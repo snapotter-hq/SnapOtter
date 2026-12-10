@@ -1,9 +1,9 @@
 ---
 description: "Riferimento completo dell'API REST. Endpoint degli strumenti, elaborazione batch, pipeline, libreria file, autenticazione, team e operazioni di amministrazione."
-i18n_source_hash: 96e0b4b21ba3
+i18n_source_hash: 24c19565a3fc
 i18n_provenance: human
-i18n_output_hash: 9f5781e92e7c
 i18n_hash_version: 2
+i18n_output_hash: f87aee0e9329
 ---
 
 # Riferimento dell'API REST {#rest-api-reference}
@@ -360,6 +360,7 @@ Tutti gli strumenti AI vengono eseguiti sul tuo hardware: CPU per impostazione p
 | `watermark-pdf` | Filigrana PDF | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | Numeri di pagina PDF | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Appiattisci PDF | - (integra moduli e annotazioni) |
+| `fill-pdf-form` | Compila modulo PDF | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Oscura PDF | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | Firma PDF | Route multipart personalizzata con PDF `file`, file di firma `sig0`, `sig1` e array JSON `placements` |
 | `pdf-to-text` | PDF in testo | - |

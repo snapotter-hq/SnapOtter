@@ -63,6 +63,7 @@ with tempfile.TemporaryDirectory() as scratch:
 
     PAYLOADS = {
         "doc_flatten.py": {"path": dummy_in, "out": dummy_out},
+        "doc_form.py": {"path": dummy_in, "out": dummy_out},
         "doc_markdown.py": {"path": dummy_in, "out": dummy_out},
         "doc_redact.py": {"path": dummy_in, "out": dummy_out, "terms": ["x"], "caseSensitive": False},
         "doc_scrub_meta.py": {"path": dummy_in, "out": dummy_out},
@@ -148,6 +149,7 @@ with tempfile.TemporaryDirectory() as scratch:
 
     PAYLOADS = {
         "doc_flatten.py": {"path": dummy_in, "out": dummy_out},
+        "doc_form.py": {"path": dummy_in, "out": dummy_out},
         "doc_markdown.py": {"path": dummy_in, "out": dummy_out},
         "doc_redact.py": {"path": dummy_in, "out": dummy_out, "terms": ["x"], "caseSensitive": False},
         "doc_scrub_meta.py": {"path": dummy_in, "out": dummy_out},

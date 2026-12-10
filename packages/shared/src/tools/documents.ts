@@ -357,6 +357,18 @@ export const DOCUMENT_TOOLS: Tool[] = [
     ],
   },
   {
+    id: "fill-pdf-form",
+    name: "Fill PDF Form",
+    description: "Type into a PDF's form fields and flatten the result",
+    category: "pdf-edit",
+    icon: "FilePen",
+    route: "/fill-pdf-form",
+    modality: "document",
+    acceptedInputs: [".pdf"],
+    executionHint: "fast",
+    keywords: ["fill pdf", "fillable form", "acroform"],
+  },
+  {
     id: "pdf-to-text",
     name: "PDF to Text",
     description: "Extract plain text from a PDF",

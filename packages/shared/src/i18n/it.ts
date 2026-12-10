@@ -1365,6 +1365,10 @@ export const it: TranslationKeys = {
       name: "Appiattisci PDF",
       description: "Incorpora moduli e annotazioni nel contenuto delle pagine",
     },
+    "fill-pdf-form": {
+      name: "Compila modulo PDF",
+      description: "Scrivi nei campi di un modulo PDF e appiattisci il risultato",
+    },
     "redact-pdf": {
       name: "Oscura PDF",
       description: "Rimuove permanentemente le occorrenze di testo (redazione verificata)",
@@ -4423,6 +4427,18 @@ export const it: TranslationKeys = {
       submitBatch: "Appiattisci ({count} file)",
       progressLabel: "Appiattimento",
     },
+    "fill-pdf-form": {
+      loading: "Lettura dei campi del modulo…",
+      noFields: "Nessun campo compilabile trovato in questo PDF.",
+      noFieldsHint: "Le scansioni e i moduli XFA non possono essere compilati qui.",
+      signature: "Questo PDF contiene solo campi firma. Usa Firma PDF per aggiungere una firma.",
+      readOnly: "sola lettura",
+      readError: "Impossibile leggere questo PDF.",
+      flatten: "Appiattisci il modulo dopo la compilazione",
+      flattenHint: "I valori appiattiti non potranno più essere modificati.",
+      submit: "Compila PDF",
+      progressLabel: "Compilazione del modulo",
+    },
     "sign-pdf": {
       savedSignature: "firma salvata",
       deleteSignature: "elimina firma",
@@ -6487,6 +6503,10 @@ export const it: TranslationKeys = {
       PDF_DAMAGED: "Questo PDF è danneggiato. Passalo nello strumento Ripara PDF, poi riprova.",
       PDF_PASSWORD_PROTECTED:
         "Questo PDF è protetto da password. Sbloccalo con lo strumento Sblocca PDF, poi riprova.",
+      NO_FORM_FIELDS:
+        "Questo PDF non ha campi modulo compilabili. Scansioni e moduli XFA non possono essere compilati qui.",
+      XFA_FORM_UNSUPPORTED:
+        "Questo PDF usa un modulo XFA, che questo strumento non può compilare. Esportalo prima come PDF AcroForm standard.",
       SVG_TOO_COMPLEX:
         "Il rendering di questo SVG richiede troppo tempo. Semplifica i suoi filtri o le forme ripetute e riprova.",
       IMAGE_TOO_LARGE:

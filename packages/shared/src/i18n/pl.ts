@@ -1356,6 +1356,10 @@ export const pl: TranslationKeys = {
       name: "Spłaszcz PDF",
       description: "Scal formularze i adnotacje z treścią strony",
     },
+    "fill-pdf-form": {
+      name: "Wypełnij formularz PDF",
+      description: "Wpisz dane w pola formularza PDF i spłaszcz wynik",
+    },
     "redact-pdf": {
       name: "Zaciemnij PDF",
       description: "Trwale usuń wystąpienia tekstu (zweryfikowana prawdziwa redakcja)",
@@ -4440,6 +4444,18 @@ export const pl: TranslationKeys = {
       submitBatch: "Spłaszcz ({count} plików)",
       progressLabel: "Spłaszczanie",
     },
+    "fill-pdf-form": {
+      loading: "Odczytywanie pól formularza…",
+      noFields: "Nie znaleziono pól formularza, które można wypełnić w tym PDF.",
+      noFieldsHint: "Skanów i formularzy XFA nie można tu wypełnić.",
+      signature: "Ten PDF ma tylko pola podpisu. Użyj Podpisz PDF, aby dodać podpis.",
+      readOnly: "tylko do odczytu",
+      readError: "Nie udało się odczytać tego PDF.",
+      flatten: "Spłaszcz formularz po wypełnieniu",
+      flattenHint: "Spłaszczonych wartości nie można później edytować.",
+      submit: "Wypełnij PDF",
+      progressLabel: "Wypełnianie formularza",
+    },
     "sign-pdf": {
       savedSignature: "zapisany podpis",
       deleteSignature: "usuń podpis",
@@ -6520,6 +6536,10 @@ export const pl: TranslationKeys = {
         "Ten plik PDF jest uszkodzony. Przepuść go przez narzędzie Napraw PDF i spróbuj ponownie.",
       PDF_PASSWORD_PROTECTED:
         "Ten plik PDF jest chroniony hasłem. Odblokuj go narzędziem Odblokuj PDF i spróbuj ponownie.",
+      NO_FORM_FIELDS:
+        "Ten PDF nie ma pól formularza do wypełnienia. Skanów i formularzy XFA nie można tu wypełnić.",
+      XFA_FORM_UNSUPPORTED:
+        "Ten PDF używa formularza XFA, którego to narzędzie nie może wypełnić. Najpierw wyeksportuj go do standardowego PDF AcroForm.",
       SVG_TOO_COMPLEX:
         "Renderowanie tego pliku SVG trwa zbyt długo. Uprość jego filtry lub powtarzane kształty i spróbuj ponownie.",
       IMAGE_TOO_LARGE:

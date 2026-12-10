@@ -1,9 +1,9 @@
 ---
 description: "संपूर्ण REST API संदर्भ। टूल एंडपॉइंट, बैच प्रोसेसिंग, पाइपलाइन, फ़ाइल लाइब्रेरी, प्रमाणीकरण, टीमें और एडमिन संचालन।"
-i18n_source_hash: 96e0b4b21ba3
+i18n_source_hash: 24c19565a3fc
 i18n_provenance: human
-i18n_output_hash: 86d2a56a681a
 i18n_hash_version: 2
+i18n_output_hash: 28a6e4de9ace
 ---
 
 # REST API संदर्भ {#rest-api-reference}
@@ -360,6 +360,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `watermark-pdf` | PDF वॉटरमार्क करें | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | PDF पेज नंबर | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | PDF फ़्लैटन करें | - (फ़ॉर्म और एनोटेशन बेक करता है) |
+| `fill-pdf-form` | PDF फ़ॉर्म भरें | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | PDF रीडैक्ट करें | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | PDF साइन करें | PDF `file`, सिग्नेचर फ़ाइलें `sig0`, `sig1`, और `placements` JSON ऐरे के साथ कस्टम मल्टीपार्ट रूट |
 | `pdf-to-text` | PDF से टेक्स्ट | - |

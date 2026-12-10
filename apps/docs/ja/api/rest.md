@@ -1,9 +1,9 @@
 ---
 description: "完全な REST API リファレンス。ツールエンドポイント、バッチ処理、パイプライン、ファイルライブラリ、認証、チーム、管理者操作。"
-i18n_source_hash: 96e0b4b21ba3
+i18n_source_hash: 24c19565a3fc
 i18n_provenance: human
-i18n_output_hash: a8448b4595d3
 i18n_hash_version: 2
+i18n_output_hash: 6d45eb5667c9
 ---
 
 # REST API リファレンス {#rest-api-reference}
@@ -360,6 +360,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `watermark-pdf` | PDF のウォーターマーク | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | PDF ページ番号 | `position`（bl/bc/br/tl/tc/tr）, `fontSize` |
 | `flatten-pdf` | PDF のフラット化 | -（フォームと注釈を焼き込む） |
+| `fill-pdf-form` | PDFフォームに入力 | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | PDF の墨消し | `terms`（string[]）, `caseSensitive`（bool） |
 | `sign-pdf` | PDF の署名 | PDF `file`、署名ファイル `sig0`、`sig1`、`placements` JSON 配列を含むカスタムマルチパートルート |
 | `pdf-to-text` | PDF からテキスト | - |

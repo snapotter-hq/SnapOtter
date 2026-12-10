@@ -1,9 +1,9 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_source_hash: 96e0b4b21ba3
+i18n_source_hash: 24c19565a3fc
 i18n_provenance: human
-i18n_output_hash: abe736c5a878
 i18n_hash_version: 2
+i18n_output_hash: fc7dbc4b3a97
 ---
 
 # Tài liệu tham khảo REST API {#rest-api-reference}
@@ -360,6 +360,7 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `watermark-pdf` | Đóng dấu PDF | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | Đánh số trang PDF | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Làm phẳng PDF | - (nướng biểu mẫu và chú thích) |
+| `fill-pdf-form` | Điền biểu mẫu PDF | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Che thông tin PDF | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | Ký PDF | Route multipart tùy chỉnh với PDF `file`, tệp chữ ký `sig0`, `sig1`, và mảng JSON `placements` |
 | `pdf-to-text` | PDF sang Text | - |

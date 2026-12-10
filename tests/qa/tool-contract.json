@@ -12739,6 +12739,29 @@
     "invalidProbes": []
   },
   {
+    "id": "fill-pdf-form",
+    "name": "Fill PDF Form",
+    "modality": "document",
+    "section": "pdf",
+    "acceptedInputs": [".pdf"],
+    "executionHint": "fast",
+    "isAI": false,
+    "registered": true,
+    "axes": [
+      {
+        "key": "flatten",
+        "values": [true, false, null]
+      }
+    ],
+    "invalidProbes": [
+      {
+        "key": "flatten",
+        "value": "yes-please",
+        "why": "wrong type"
+      }
+    ]
+  },
+  {
     "id": "pdf-to-text",
     "name": "PDF to Text",
     "modality": "document",

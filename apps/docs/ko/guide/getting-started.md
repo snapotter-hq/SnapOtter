@@ -1,8 +1,8 @@
 ---
 description: "Docker로 명령 한 줄에 SnapOtter를 설치하고, 로그인한 뒤 첫 번째 도구를 열어 봅니다. GPU 가속, 저사양 장비, Docker Compose, 소스 빌드도 다룹니다."
-i18n_source_hash: f4673759f073
+i18n_source_hash: 6c064ffc005f
 i18n_provenance: machine
-i18n_output_hash: 37224df8d414
+i18n_output_hash: 869bfb31a33c
 i18n_hash_version: 2
 ---
 
@@ -146,7 +146,7 @@ pnpm dev
 | **이미지** | 117 | 크기 조정, 자르기, 압축, 변환, 배경 제거, 업스케일, OCR, 워터마크, 콜라주, 컬러화, GIF 도구, 형식 프리셋 |
 | **비디오** | 63 | 자르기, 크롭, 압축, 변환, 병합, 오디오 추출, 자동 자막, 비디오를 GIF로, 크기 조정, 흔들림 보정, 형식 프리셋 |
 | **오디오** | 57 | 자르기, 병합, 변환, 노멀라이즈, 노이즈 감소, 받아쓰기, 피치 변경, 페이드, 벨소리 만들기, 형식 프리셋 |
-| **PDF / 문서** | 38 | 병합, 분할, 압축, OCR, 워터마크, 가림 처리, Word를 PDF로, Excel을 PDF로, 회전, 보호, 복구 |
+| **PDF / 문서** | 39 | 병합, 분할, 압축, OCR, 워터마크, 가림 처리, Word를 PDF로, Excel을 PDF로, 회전, 보호, 복구 |
 | **파일** | 33 | CSV를 JSON으로, JSON을 XML로, CSV 병합, CSV 분할, ZIP 만들기, ZIP 풀기, 차트 만들기, YAML/JSON, 글꼴 변환, 비율 계산기, Base64, CSV / Excel에서 SQL로, 형식 프리셋 |
 
 ### 파이프라인 {#pipelines}

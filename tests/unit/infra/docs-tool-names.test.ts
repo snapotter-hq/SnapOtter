@@ -27,6 +27,7 @@ const UNDOCUMENTED = new Set([
   "image-dpi",
   "signature-for-forms",
   "document-scanner",
+  "fill-pdf-form",
 ]);
 
 interface Leaf {

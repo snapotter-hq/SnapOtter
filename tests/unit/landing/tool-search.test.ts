@@ -569,8 +569,11 @@ describe("landing searchTools with real catalog metadata", () => {
     const pdf = searchTools(realTools, { query: "pdf", modality: "all", limit: 12 });
     expect(pdf.results.map((r) => r.reason)).not.toContain("keyword exact match");
     expect(pdf.results).toHaveLength(12);
+    // The new base PDF tools score high enough to take the slot that used to
+    // go to rotate-pdf; the guard still holds: real PDF tools fill the grid,
+    // not just the compress presets.
     expect(pdf.results.map((r) => r.item.id)).toEqual(
-      expect.arrayContaining(["compress-pdf", "rotate-pdf"]),
+      expect.arrayContaining(["compress-pdf", "fill-pdf-form"]),
     );
     const wider = searchTools(realTools, { query: "pdf", modality: "all", limit: 20 });
     expect(wider.results.map((r) => r.reason)).not.toContain("keyword exact match");

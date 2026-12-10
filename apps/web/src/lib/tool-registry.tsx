@@ -802,6 +802,11 @@ const FlattenPdfSettings = lazy(() =>
     default: m.FlattenPdfSettings,
   })),
 );
+const FillPdfFormSettings = lazy(() =>
+  import("@/components/tools/fill-pdf-form-settings").then((m) => ({
+    default: m.FillPdfFormSettings,
+  })),
+);
 const RedactPdfSettings = lazy(() =>
   import("@/components/tools/redact-pdf-settings").then((m) => ({
     default: m.RedactPdfSettings,
@@ -1273,6 +1278,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["grayscale-pdf", { accept: ".pdf", Settings: GrayscalePdfSettings }],
   ["pdfa-convert", { accept: ".pdf", Settings: PdfaConvertSettings }],
   ["flatten-pdf", { accept: ".pdf", Settings: FlattenPdfSettings }],
+  ["fill-pdf-form", { accept: ".pdf", Settings: FillPdfFormSettings }],
   ["redact-pdf", { accept: ".pdf", Settings: RedactPdfSettings }],
   ["sign-pdf", { accept: ".pdf", Settings: SignPdfSettings }],
   ["pdf-to-excel", { accept: ".pdf", Settings: PdfToExcelSettings }],

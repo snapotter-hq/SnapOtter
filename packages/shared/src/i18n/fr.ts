@@ -1367,6 +1367,10 @@ export const fr: TranslationKeys = {
       name: "Aplatir un PDF",
       description: "Intégrez les formulaires et annotations dans le contenu des pages",
     },
+    "fill-pdf-form": {
+      name: "Remplir un formulaire PDF",
+      description: "Saisissez les champs d'un formulaire PDF et aplatissez le résultat",
+    },
     "redact-pdf": {
       name: "Caviarder un PDF",
       description: "Supprimez définitivement des occurrences de texte (caviardage vérifié)",
@@ -4437,6 +4441,19 @@ export const fr: TranslationKeys = {
       submitBatch: "Aplatir ({count} fichiers)",
       progressLabel: "Aplatissement",
     },
+    "fill-pdf-form": {
+      loading: "Lecture des champs du formulaire…",
+      noFields: "Aucun champ de formulaire remplissable n'a été trouvé dans ce PDF.",
+      noFieldsHint: "Les scans et les formulaires XFA ne peuvent pas être remplis ici.",
+      signature:
+        "Ce PDF ne contient que des champs de signature. Utilisez Signer un PDF pour ajouter une signature.",
+      readOnly: "lecture seule",
+      readError: "Impossible de lire ce PDF.",
+      flatten: "Aplatir le formulaire après remplissage",
+      flattenHint: "Les valeurs aplaties ne pourront plus être modifiées.",
+      submit: "Remplir le PDF",
+      progressLabel: "Remplissage du formulaire",
+    },
     "sign-pdf": {
       savedSignature: "signature enregistrée",
       deleteSignature: "supprimer la signature",
@@ -6511,6 +6528,10 @@ export const fr: TranslationKeys = {
       PDF_DAMAGED: "Ce PDF est endommagé. Passez-le dans l'outil Réparer un PDF, puis réessayez.",
       PDF_PASSWORD_PROTECTED:
         "Ce PDF est protégé par mot de passe. Déverrouillez-le avec l'outil Déverrouiller un PDF, puis réessayez.",
+      NO_FORM_FIELDS:
+        "Ce PDF ne contient aucun champ de formulaire à remplir. Les scans et les formulaires XFA ne peuvent pas être remplis ici.",
+      XFA_FORM_UNSUPPORTED:
+        "Ce PDF utilise un formulaire XFA, que cet outil ne peut pas remplir. Exportez-le d'abord au format PDF AcroForm standard.",
       SVG_TOO_COMPLEX:
         "Le rendu de ce SVG prend trop de temps. Simplifiez ses filtres ou ses formes répétées et réessayez.",
       IMAGE_TOO_LARGE:

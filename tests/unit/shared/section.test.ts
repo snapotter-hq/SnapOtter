@@ -22,7 +22,7 @@ describe("toolSection", () => {
     expect(TOOLS.filter((t) => toolSection(t) === "image")).toHaveLength(117);
     expect(TOOLS.filter((t) => toolSection(t) === "video")).toHaveLength(63);
     expect(TOOLS.filter((t) => toolSection(t) === "audio")).toHaveLength(57);
-    expect(bySection("pdf")).toHaveLength(38);
+    expect(bySection("pdf")).toHaveLength(39);
     expect(bySection("files")).toHaveLength(33);
     expect(bySection("pdf")).toContain("sign-pdf");
     expect(bySection("pdf")).toContain("merge-pdf");

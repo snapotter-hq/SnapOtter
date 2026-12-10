@@ -1315,6 +1315,10 @@ export const en = {
       name: "Flatten PDF",
       description: "Bake forms and annotations into page content",
     },
+    "fill-pdf-form": {
+      name: "Fill PDF Form",
+      description: "Type into a PDF's form fields and flatten the result",
+    },
     "redact-pdf": {
       name: "Redact PDF",
       description: "Permanently remove text occurrences (verified true redaction)",
@@ -4342,6 +4346,18 @@ export const en = {
       submitBatch: "Flatten ({count} files)",
       progressLabel: "Flattening",
     },
+    "fill-pdf-form": {
+      loading: "Reading form fields…",
+      noFields: "No fillable form fields found in this PDF.",
+      noFieldsHint: "Scans and XFA forms cannot be filled here.",
+      signature: "This PDF only has signature fields. Use Sign PDF to add a signature.",
+      readOnly: "read-only",
+      readError: "Could not read this PDF.",
+      flatten: "Flatten the form after filling",
+      flattenHint: "Baked values cannot be edited afterwards.",
+      submit: "Fill PDF",
+      progressLabel: "Filling form",
+    },
     "sign-pdf": {
       deleteSignature: "delete signature",
       savedSignature: "saved signature",
@@ -6370,6 +6386,10 @@ export const en = {
       PDF_DAMAGED: "This PDF is damaged. Run it through the Repair PDF tool, then try again.",
       PDF_PASSWORD_PROTECTED:
         "This PDF is password-protected. Unlock it with the Unlock PDF tool, then try again.",
+      NO_FORM_FIELDS:
+        "This PDF has no fillable form fields. Scans and XFA forms can't be filled here.",
+      XFA_FORM_UNSUPPORTED:
+        "This PDF uses an XFA form, which this tool can't fill. Export it to a standard AcroForm PDF first.",
       SVG_TOO_COMPLEX:
         "This SVG takes too long to render. Simplify its filters or repeated shapes and try again.",
       IMAGE_TOO_LARGE: "This image is too large to process. Reduce its dimensions and try again.",

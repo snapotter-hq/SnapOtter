@@ -5768,6 +5768,15 @@
     "isAI": false
   },
   {
+    "id": "fill-pdf-form",
+    "name": "Fill PDF Form",
+    "modality": "document",
+    "route": "/pdf/fill-pdf-form",
+    "acceptedInputs": [".pdf"],
+    "executionHint": "fast",
+    "isAI": false
+  },
+  {
     "id": "pdf-to-text",
     "name": "PDF to Text",
     "modality": "document",
