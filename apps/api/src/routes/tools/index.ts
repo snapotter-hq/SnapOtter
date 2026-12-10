@@ -52,6 +52,7 @@ import { registerCropPdf } from "./crop-pdf.js";
 import { registerCropVideo } from "./crop-video.js";
 import { registerCsvExcel } from "./csv-excel.js";
 import { registerCsvJson } from "./csv-json.js";
+import { registerCsvToSql } from "./csv-to-sql.js";
 import { registerDocumentScanner } from "./document-scanner.js";
 import { registerDuotone } from "./duotone.js";
 import { registerEditMetadata } from "./edit-metadata.js";
@@ -405,6 +406,7 @@ export async function registerToolRoutes(app: FastifyInstance): Promise<void> {
     { id: "create-zip", register: registerCreateZip },
     { id: "csv-excel", register: registerCsvExcel },
     { id: "csv-json", register: registerCsvJson },
+    { id: "csv-to-sql", register: registerCsvToSql },
     { id: "extract-zip", register: registerExtractZip },
     { id: "json-xml", register: registerJsonXml },
     { id: "merge-csvs", register: registerMergeCsvs },

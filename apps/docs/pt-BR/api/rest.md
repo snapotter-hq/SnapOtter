@@ -1,8 +1,8 @@
 ---
 description: "Referência completa da API REST. Endpoints de ferramentas, processamento em lote, pipelines, biblioteca de arquivos, autenticação, times e operações administrativas."
-i18n_source_hash: 40cc9ac9468f
+i18n_source_hash: eebb0ca5dbf2
 i18n_provenance: human
-i18n_output_hash: 40cfa04fb096
+i18n_output_hash: 8097e138b3e3
 i18n_hash_version: 2
 ---
 
@@ -391,6 +391,7 @@ Todas as ferramentas de IA rodam no seu hardware: CPU por padrão ou NVIDIA CUDA
 | `chart-maker` | Criador de Gráficos | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV para Excel | `sheet` (número da planilha para entrada XLSX) - bidirecional |
 | `csv-json` | CSV para JSON | `pretty` (bool) - bidirecional |
+| `csv-to-sql` | CSV / Excel para SQL | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (planilha XLSX) |
 | `json-xml` | JSON para XML | `pretty` (bool) - bidirecional |
 | `split-csv` | Dividir CSV | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | Mesclar CSVs | - (múltiplos arquivos, colunas correspondentes) |

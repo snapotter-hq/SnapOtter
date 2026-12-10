@@ -1416,6 +1416,10 @@ export const id: TranslationKeys = {
       name: "CSV ke JSON",
       description: "Konversi antara CSV dan JSON, dua arah",
     },
+    "csv-to-sql": {
+      name: "CSV / Excel ke SQL",
+      description: "Ubah data CSV, TSV, atau Excel menjadi pernyataan SQL CREATE TABLE dan INSERT",
+    },
     "json-xml": {
       name: "JSON ke XML",
       description: "Konversi antara JSON dan XML, dua arah",
@@ -4527,6 +4531,19 @@ export const id: TranslationKeys = {
       submit: "Konversi",
       submitBatch: "Konversi ({count} file)",
       progressLabel: "Mengonversi",
+    },
+    "csv-to-sql": {
+      tableName: "Nama tabel",
+      dialect: "Dialek SQL",
+      dialectPostgres: "PostgreSQL",
+      dialectMysql: "MySQL",
+      dialectSqlite: "SQLite",
+      createTable: "Sertakan CREATE TABLE",
+      rowsPerInsert: "Baris per INSERT",
+      sheet: "Nomor lembar kerja",
+      submit: "Ubah ke SQL",
+      submitBatch: "Ubah ke SQL ({count} file)",
+      progressLabel: "Mengubah",
     },
     "json-xml": {
       pretty: "Cetak rapi",

@@ -1,8 +1,8 @@
 ---
 description: "Instalacja SnapOtter z Docker jednym poleceniem, logowanie i otwarcie pierwszego narzędzia. Obejmuje akcelerację GPU, małe maszyny, Docker Compose i budowanie ze źródeł."
-i18n_source_hash: d29576a06394
-i18n_provenance: machine
-i18n_output_hash: f98e5b9b5b60
+i18n_source_hash: efc5d6d322fa
+i18n_provenance: human
+i18n_output_hash: 0a69306b7de5
 i18n_hash_version: 2
 ---
 
@@ -147,7 +147,7 @@ pnpm dev
 | **Wideo** | 63 | Przycinanie, Kadrowanie, Kompresja, Konwersja, Łączenie, Wyodrębnianie dźwięku, Automatyczne napisy, Wideo do GIF, Zmiana rozmiaru, Stabilizacja, presety formatów |
 | **Audio** | 57 | Przycinanie, Łączenie, Konwersja, Normalizacja, Redukcja szumów, Transkrypcja, Zmiana wysokości dźwięku, Wyciszanie, Kreator dzwonków, presety formatów |
 | **PDF / Dokument** | 37 | Łączenie, Dzielenie, Kompresja, OCR, Znak wodny, Redakcja, Word do PDF, Excel do PDF, Obracanie, Zabezpieczanie, Naprawa |
-| **Pliki** | 32 | CSV do JSON, JSON do XML, Łączenie CSV, Dzielenie CSV, Tworzenie ZIP, Wyodrębnianie ZIP, Kreator wykresów, YAML/JSON, Konwersja czcionek, Kalkulator proporcji, Base64, presety formatów |
+| **Pliki** | 33 | CSV do JSON, JSON do XML, Łączenie CSV, Dzielenie CSV, Tworzenie ZIP, Wyodrębnianie ZIP, Kreator wykresów, YAML/JSON, Konwersja czcionek, Kalkulator proporcji, Base64, CSV / Excel do SQL, presety formatów |
 
 ### Potoki {#pipelines}
 

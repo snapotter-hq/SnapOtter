@@ -95,7 +95,21 @@ const JOINABLE_FORMATS = [
     // Subtitles.
     ...["ass", "srt", "vtt"],
     // Documents and data.
-    ...["csv", "epub", "htm", "html", "json", "odp", "ods", "odt", "pdf", "rtf", "text", "tsv"],
+    ...[
+      "csv",
+      "epub",
+      "htm",
+      "html",
+      "json",
+      "odp",
+      "ods",
+      "odt",
+      "pdf",
+      "rtf",
+      "sql",
+      "text",
+      "tsv",
+    ],
     ...["txt", "xml", "yaml", "yml", "zip", "log", "eml"],
     // Fonts.
     ...["otf", "ttf", "woff", "woff2"],

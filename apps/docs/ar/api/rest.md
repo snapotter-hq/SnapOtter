@@ -1,8 +1,8 @@
 ---
 description: "مرجع REST API الكامل. نقاط نهاية الأدوات، والمعالجة الدفعية، وخطوط المعالجة، ومكتبة الملفات، والمصادقة، والفرق، وعمليات الإدارة."
-i18n_source_hash: 40cc9ac9468f
+i18n_source_hash: eebb0ca5dbf2
 i18n_provenance: human
-i18n_output_hash: dfa50c390852
+i18n_output_hash: 16126d9e5d07
 i18n_hash_version: 2
 ---
 
@@ -391,6 +391,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `chart-maker` | صانع المخططات | `kind` (bar/line/pie)، `title`، `width`، `height` |
 | `csv-excel` | CSV إلى Excel | `sheet` (رقم ورقة العمل لإدخال XLSX) - ثنائي الاتجاه |
 | `csv-json` | CSV إلى JSON | `pretty` (منطقي) - ثنائي الاتجاه |
+| `csv-to-sql` | CSV / Excel إلى SQL | `tableName`، `dialect` (postgres/mysql/sqlite)، `createTable` (منطقي)، `rowsPerInsert` (1-1000)، `sheet` (ورقة عمل XLSX) |
 | `json-xml` | JSON إلى XML | `pretty` (منطقي) - ثنائي الاتجاه |
 | `split-csv` | تقسيم CSV | `rowsPerFile` (1-1000000)، `keepHeader` (منطقي) |
 | `merge-csvs` | دمج ملفات CSV | - (متعدد الملفات، أعمدة متطابقة) |

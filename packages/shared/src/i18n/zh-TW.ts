@@ -1140,6 +1140,10 @@ export const zhTW: TranslationKeys = {
       name: "CSV 轉 JSON",
       description: "在 CSV 與 JSON 之間雙向轉換",
     },
+    "csv-to-sql": {
+      name: "CSV / Excel 轉 SQL",
+      description: "將 CSV、TSV 或 Excel 資料轉換為 SQL 的 CREATE TABLE 與 INSERT 語句",
+    },
     "json-xml": {
       name: "JSON 轉 XML",
       description: "在 JSON 與 XML 之間雙向轉換",
@@ -4184,6 +4188,19 @@ export const zhTW: TranslationKeys = {
       submit: "轉換",
       submitBatch: "轉換（{count} 個檔案）",
       progressLabel: "正在轉換",
+    },
+    "csv-to-sql": {
+      tableName: "資料表名稱",
+      dialect: "SQL 方言",
+      dialectPostgres: "PostgreSQL",
+      dialectMysql: "MySQL",
+      dialectSqlite: "SQLite",
+      createTable: "包含 CREATE TABLE",
+      rowsPerInsert: "每個 INSERT 的列數",
+      sheet: "工作表編號",
+      submit: "轉換為 SQL",
+      submitBatch: "轉換為 SQL（{count} 個檔案）",
+      progressLabel: "轉換中",
     },
     "json-xml": {
       pretty: "美化輸出",

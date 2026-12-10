@@ -1367,6 +1367,10 @@ export const ko: TranslationKeys = {
       name: "CSV와 JSON 변환",
       description: "CSV와 JSON 간 양방향 변환",
     },
+    "csv-to-sql": {
+      name: "CSV / Excel에서 SQL로",
+      description: "CSV, TSV 또는 Excel 데이터를 SQL CREATE TABLE 및 INSERT 문으로 변환합니다",
+    },
     "json-xml": {
       name: "JSON과 XML 변환",
       description: "JSON과 XML 간 양방향 변환",
@@ -4453,6 +4457,19 @@ export const ko: TranslationKeys = {
         "숫자와 true/false를 JSON 숫자와 불리언으로, 빈 셀은 null로 출력합니다. 앞자리 0과 JavaScript가 감당하기에 너무 큰 숫자는 문자열로 남습니다.",
       submit: "변환",
       submitBatch: "변환 ({count}개 파일)",
+      progressLabel: "변환 중",
+    },
+    "csv-to-sql": {
+      tableName: "테이블 이름",
+      dialect: "SQL 방언",
+      dialectPostgres: "PostgreSQL",
+      dialectMysql: "MySQL",
+      dialectSqlite: "SQLite",
+      createTable: "CREATE TABLE 포함",
+      rowsPerInsert: "INSERT당 행 수",
+      sheet: "워크시트 번호",
+      submit: "SQL로 변환",
+      submitBatch: "SQL로 변환 ({count}개 파일)",
       progressLabel: "변환 중",
     },
     "json-xml": {

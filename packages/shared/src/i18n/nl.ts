@@ -1422,6 +1422,10 @@ export const nl: TranslationKeys = {
       name: "CSV naar JSON",
       description: "Converteer tussen CSV en JSON, beide richtingen",
     },
+    "csv-to-sql": {
+      name: "CSV / Excel naar SQL",
+      description: "Zet CSV-, TSV- of Excel-gegevens om in SQL CREATE TABLE- en INSERT-opdrachten",
+    },
     "json-xml": {
       name: "JSON naar XML",
       description: "Converteer tussen JSON en XML, beide richtingen",
@@ -4546,6 +4550,19 @@ export const nl: TranslationKeys = {
       submit: "Converteren",
       submitBatch: "Converteren ({count} bestanden)",
       progressLabel: "Converteren",
+    },
+    "csv-to-sql": {
+      tableName: "Tabelnaam",
+      dialect: "SQL-dialect",
+      dialectPostgres: "PostgreSQL",
+      dialectMysql: "MySQL",
+      dialectSqlite: "SQLite",
+      createTable: "CREATE TABLE opnemen",
+      rowsPerInsert: "Rijen per INSERT",
+      sheet: "Werkbladnummer",
+      submit: "Naar SQL omzetten",
+      submitBatch: "Naar SQL omzetten ({count} bestanden)",
+      progressLabel: "Omzetten",
     },
     "json-xml": {
       pretty: "Opgemaakte uitvoer",

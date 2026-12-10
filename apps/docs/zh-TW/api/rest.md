@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 參考。工具端點、批次處理、管線、檔案庫、驗證、團隊與管理操作。"
-i18n_source_hash: 40cc9ac9468f
+i18n_source_hash: eebb0ca5dbf2
 i18n_provenance: human
-i18n_output_hash: 053d3b7447c6
+i18n_output_hash: 9a3219abb915
 i18n_hash_version: 2
 ---
 
@@ -391,6 +391,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `chart-maker` | 圖表製作 | `kind`（bar/line/pie）、`title`、`width`、`height` |
 | `csv-excel` | CSV 轉 Excel | `sheet`（XLSX 輸入的工作表編號） - 雙向 |
 | `csv-json` | CSV 轉 JSON | `pretty`（bool） - 雙向 |
+| `csv-to-sql` | CSV / Excel 轉 SQL | `tableName`、`dialect` (postgres/mysql/sqlite)、`createTable` (bool)、`rowsPerInsert` (1-1000)、`sheet` (XLSX 工作表) |
 | `json-xml` | JSON 轉 XML | `pretty`（bool） - 雙向 |
 | `split-csv` | 分割 CSV | `rowsPerFile`（1-1000000）、`keepHeader`（bool） |
 | `merge-csvs` | 合併 CSV | - （多檔案，欄位需相符） |

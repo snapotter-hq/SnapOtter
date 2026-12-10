@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_source_hash: 40cc9ac9468f
+i18n_source_hash: eebb0ca5dbf2
 i18n_provenance: human
-i18n_output_hash: de60a7527f32
+i18n_output_hash: 7f46211bf4cf
 i18n_hash_version: 2
 ---
 
@@ -391,6 +391,7 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `chart-maker` | Trình tạo biểu đồ | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV sang Excel | `sheet` (số trang tính cho đầu vào XLSX) - hai chiều |
 | `csv-json` | CSV sang JSON | `pretty` (bool) - hai chiều |
+| `csv-to-sql` | CSV / Excel sang SQL | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (trang tính XLSX) |
 | `json-xml` | JSON sang XML | `pretty` (bool) - hai chiều |
 | `split-csv` | Chia CSV | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | Ghép CSV | - (đa tệp, cột khớp nhau) |

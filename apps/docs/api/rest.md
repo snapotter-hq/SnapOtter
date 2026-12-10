@@ -387,6 +387,7 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 | `chart-maker` | Chart Maker | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV to Excel | `sheet` (worksheet number for XLSX input) - bidirectional |
 | `csv-json` | CSV to JSON | `pretty` (bool) - bidirectional |
+| `csv-to-sql` | CSV / Excel to SQL | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (XLSX worksheet) |
 | `json-xml` | JSON to XML | `pretty` (bool) - bidirectional |
 | `split-csv` | Split CSV | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | Merge CSVs | - (multi-file, matching columns) |

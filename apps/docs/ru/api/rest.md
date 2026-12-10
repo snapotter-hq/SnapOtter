@@ -1,8 +1,8 @@
 ---
 description: "Полный справочник REST API. Эндпоинты инструментов, пакетная обработка, конвейеры, файловая библиотека, аутентификация, команды и административные операции."
-i18n_source_hash: 40cc9ac9468f
+i18n_source_hash: eebb0ca5dbf2
 i18n_provenance: human
-i18n_output_hash: 365bb475d418
+i18n_output_hash: 3fb15f237eae
 i18n_hash_version: 2
 ---
 
@@ -391,6 +391,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `chart-maker` | Конструктор диаграмм | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV в Excel | `sheet` (номер листа для входа XLSX) - двунаправленный |
 | `csv-json` | CSV в JSON | `pretty` (bool) - двунаправленный |
+| `csv-to-sql` | CSV / Excel в SQL | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (лист XLSX) |
 | `json-xml` | JSON в XML | `pretty` (bool) - двунаправленный |
 | `split-csv` | Разделение CSV | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | Объединение CSV | - (несколько файлов, совпадающие столбцы) |

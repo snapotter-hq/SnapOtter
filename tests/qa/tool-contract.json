@@ -13008,6 +13008,76 @@
     ]
   },
   {
+    "id": "csv-to-sql",
+    "name": "CSV / Excel to SQL",
+    "modality": "file",
+    "section": "files",
+    "acceptedInputs": [".csv", ".tsv", ".xlsx"],
+    "executionHint": "fast",
+    "isAI": false,
+    "registered": true,
+    "axes": [
+      {
+        "key": "dialect",
+        "values": ["postgres", "mysql", "sqlite", null]
+      },
+      {
+        "key": "createTable",
+        "values": [true, false, null]
+      },
+      {
+        "key": "rowsPerInsert",
+        "values": [1, 501, 1000, null]
+      },
+      {
+        "key": "sheet",
+        "values": [1, 51, 101, null]
+      }
+    ],
+    "invalidProbes": [
+      {
+        "key": "dialect",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "dialect",
+        "value": 12345,
+        "why": "wrong type"
+      },
+      {
+        "key": "createTable",
+        "value": "yes-please",
+        "why": "wrong type"
+      },
+      {
+        "key": "rowsPerInsert",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "rowsPerInsert",
+        "value": 1001,
+        "why": "above declared max"
+      },
+      {
+        "key": "rowsPerInsert",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "sheet",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "sheet",
+        "value": "not-a-number",
+        "why": "wrong type"
+      }
+    ]
+  },
+  {
     "id": "json-xml",
     "name": "JSON to XML",
     "modality": "file",

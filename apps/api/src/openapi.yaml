@@ -17120,6 +17120,69 @@ paths:
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
 
+  /api/v1/tools/files/csv-to-sql:
+    post:
+      operationId: csvToSql
+      tags: [Files]
+      summary: CSV / Excel to SQL
+      description: Convert a CSV, TSV, or Excel worksheet into SQL CREATE TABLE and INSERT statements. Identifiers and values are quoted for the selected dialect, so the output can be run as-is.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: CSV, TSV, or XLSX file to convert
+                settings:
+                  type: string
+                  description: |
+                    JSON string with options:
+                    - `tableName` (string, default "data") - Name of the generated table
+                    - `dialect` (`postgres`, `mysql`, or `sqlite`, default `postgres`) - SQL dialect for identifier and string quoting
+                    - `createTable` (boolean, default true) - Emit a CREATE TABLE statement
+                    - `rowsPerInsert` (integer 1-1000, default 100) - Rows in each INSERT statement
+                    - `sheet` (integer, default 1) - Worksheet number for XLSX input
+            example:
+              file: people.csv
+              settings: '{"tableName":"people","dialect":"postgres"}'
+      responses:
+        "200":
+          description: SQL file
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ToolResponse"
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.sql
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+
   /api/v1/tools/files/json-xml:
     post:
       operationId: jsonXml

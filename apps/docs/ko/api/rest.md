@@ -1,8 +1,8 @@
 ---
 description: "전체 REST API 레퍼런스. 도구 엔드포인트, 배치 처리, 파이프라인, 파일 라이브러리, 인증, 팀, 관리 작업."
-i18n_source_hash: 40cc9ac9468f
+i18n_source_hash: eebb0ca5dbf2
 i18n_provenance: human
-i18n_output_hash: e83f85d51e8f
+i18n_output_hash: afc84e30c7e1
 i18n_hash_version: 2
 ---
 
@@ -391,6 +391,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `chart-maker` | 차트 제작기 | `kind`(bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV를 Excel로 | `sheet`(XLSX 입력용 워크시트 번호) - 양방향 |
 | `csv-json` | CSV를 JSON으로 | `pretty`(bool) - 양방향 |
+| `csv-to-sql` | CSV / Excel에서 SQL로 | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (XLSX 워크시트) |
 | `json-xml` | JSON을 XML로 | `pretty`(bool) - 양방향 |
 | `split-csv` | CSV 분할 | `rowsPerFile`(1-1000000), `keepHeader`(bool) |
 | `merge-csvs` | CSV 병합 | - (다중 파일, 일치하는 열) |

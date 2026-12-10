@@ -1419,6 +1419,10 @@ export const ru: TranslationKeys = {
       name: "CSV в JSON",
       description: "Конвертация между CSV и JSON в обе стороны",
     },
+    "csv-to-sql": {
+      name: "CSV / Excel в SQL",
+      description: "Преобразуйте данные CSV, TSV или Excel в SQL-инструкции CREATE TABLE и INSERT",
+    },
     "json-xml": {
       name: "JSON в XML",
       description: "Конвертация между JSON и XML в обе стороны",
@@ -4558,6 +4562,19 @@ export const ru: TranslationKeys = {
       submit: "Конвертировать",
       submitBatch: "Конвертировать ({count} файлов)",
       progressLabel: "Конвертация",
+    },
+    "csv-to-sql": {
+      tableName: "Имя таблицы",
+      dialect: "Диалект SQL",
+      dialectPostgres: "PostgreSQL",
+      dialectMysql: "MySQL",
+      dialectSqlite: "SQLite",
+      createTable: "Добавить CREATE TABLE",
+      rowsPerInsert: "Строк на INSERT",
+      sheet: "Номер листа",
+      submit: "Преобразовать в SQL",
+      submitBatch: "Преобразовать в SQL ({count} файлов)",
+      progressLabel: "Преобразование",
     },
     "json-xml": {
       pretty: "Форматированный вывод",

@@ -1,8 +1,8 @@
 ---
 description: "Docker で 1 つのコマンドから SnapOtter をインストールし、サインインして最初のツールを開きます。GPU アクセラレーション、小規模なマシン、Docker Compose、ソースからのビルドも扱います。"
-i18n_source_hash: d29576a06394
-i18n_provenance: machine
-i18n_output_hash: 262a42d90187
+i18n_source_hash: efc5d6d322fa
+i18n_provenance: human
+i18n_output_hash: 7c3611050131
 i18n_hash_version: 2
 ---
 
@@ -147,7 +147,7 @@ pnpm dev
 | **動画** | 63 | トリミング、切り抜き、圧縮、変換、結合、音声抽出、自動字幕、動画から GIF へ、リサイズ、手ぶれ補正、フォーマットプリセット |
 | **音声** | 57 | トリミング、結合、変換、正規化、ノイズ低減、文字起こし、ピッチシフト、フェード、着信音メーカー、フォーマットプリセット |
 | **PDF / ドキュメント** | 37 | 結合、分割、圧縮、OCR、透かし、墨消し、Word から PDF へ、Excel から PDF へ、回転、保護、修復 |
-| **ファイル** | 32 | CSV から JSON へ、JSON から XML へ、CSV の結合、CSV の分割、ZIP の作成、ZIP の展開、グラフメーカー、YAML/JSON、フォント変換、比率計算、Base64、フォーマットプリセット |
+| **ファイル** | 33 | CSV から JSON へ、JSON から XML へ、CSV の結合、CSV の分割、ZIP の作成、ZIP の展開、グラフメーカー、YAML/JSON、フォント変換、比率計算、Base64、フォーマットプリセット |
 
 ### パイプライン {#pipelines}
 

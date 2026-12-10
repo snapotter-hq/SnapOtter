@@ -1,8 +1,8 @@
 ---
 description: "Riferimento completo dell'API REST. Endpoint degli strumenti, elaborazione batch, pipeline, libreria file, autenticazione, team e operazioni di amministrazione."
-i18n_source_hash: 40cc9ac9468f
+i18n_source_hash: eebb0ca5dbf2
 i18n_provenance: human
-i18n_output_hash: f0c13a554275
+i18n_output_hash: debf12caf114
 i18n_hash_version: 2
 ---
 
@@ -391,6 +391,7 @@ Tutti gli strumenti AI vengono eseguiti sul tuo hardware: CPU per impostazione p
 | `chart-maker` | Creatore di grafici | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV in Excel | `sheet` (numero del foglio di lavoro per l'input XLSX) - bidirezionale |
 | `csv-json` | CSV in JSON | `pretty` (bool) - bidirezionale |
+| `csv-to-sql` | CSV / Excel in SQL | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (foglio XLSX) |
 | `json-xml` | JSON in XML | `pretty` (bool) - bidirezionale |
 | `split-csv` | Dividi CSV | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | Unisci CSV | - (multi-file, colonne corrispondenti) |

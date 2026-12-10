@@ -1399,6 +1399,10 @@ export const th: TranslationKeys = {
       name: "CSV เป็น JSON",
       description: "แปลงระหว่าง CSV และ JSON ทั้งสองทิศทาง",
     },
+    "csv-to-sql": {
+      name: "CSV / Excel เป็น SQL",
+      description: "แปลงข้อมูล CSV, TSV หรือ Excel เป็นคำสั่ง SQL CREATE TABLE และ INSERT",
+    },
     "json-xml": {
       name: "JSON เป็น XML",
       description: "แปลงระหว่าง JSON และ XML ทั้งสองทิศทาง",
@@ -4451,6 +4455,19 @@ export const th: TranslationKeys = {
         "เขียนตัวเลขและ true/false เป็นตัวเลขและบูลีนของ JSON และเซลล์ว่างเป็น null เลขศูนย์นำหน้าและตัวเลขที่ใหญ่เกินกว่าที่ JavaScript รับได้จะยังเป็นข้อความ",
       submit: "แปลง",
       submitBatch: "แปลง ({count} ไฟล์)",
+      progressLabel: "กำลังแปลง",
+    },
+    "csv-to-sql": {
+      tableName: "ชื่อตาราง",
+      dialect: "ไดอาเล็กต์ SQL",
+      dialectPostgres: "PostgreSQL",
+      dialectMysql: "MySQL",
+      dialectSqlite: "SQLite",
+      createTable: "รวม CREATE TABLE",
+      rowsPerInsert: "จำนวนแถวต่อ INSERT",
+      sheet: "หมายเลขเวิร์กชีต",
+      submit: "แปลงเป็น SQL",
+      submitBatch: "แปลงเป็น SQL ({count} ไฟล์)",
       progressLabel: "กำลังแปลง",
     },
     "json-xml": {

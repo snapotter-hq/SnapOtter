@@ -1187,6 +1187,10 @@ export const hi: TranslationKeys = {
       name: "CSV से JSON",
       description: "CSV और JSON के बीच दोनों दिशाओं में कन्वर्ट करें",
     },
+    "csv-to-sql": {
+      name: "CSV / Excel से SQL",
+      description: "CSV, TSV या Excel डेटा को SQL CREATE TABLE और INSERT कथनों में बदलें।",
+    },
     "json-xml": {
       name: "JSON से XML",
       description: "JSON और XML के बीच दोनों दिशाओं में कन्वर्ट करें",
@@ -4263,6 +4267,19 @@ export const hi: TranslationKeys = {
       submit: "रूपांतरित करें",
       submitBatch: "रूपांतरित करें ({count} फ़ाइलें)",
       progressLabel: "रूपांतरित हो रहा है",
+    },
+    "csv-to-sql": {
+      tableName: "तालिका का नाम",
+      dialect: "SQL डायलेक्ट",
+      dialectPostgres: "PostgreSQL",
+      dialectMysql: "MySQL",
+      dialectSqlite: "SQLite",
+      createTable: "CREATE TABLE शामिल करें",
+      rowsPerInsert: "प्रति INSERT पंक्तियाँ",
+      sheet: "वर्कशीट नंबर",
+      submit: "SQL में बदलें",
+      submitBatch: "SQL में बदलें ({count} फ़ाइलें)",
+      progressLabel: "बदला जा रहा है",
     },
     "json-xml": {
       pretty: "सुव्यवस्थित प्रिंट",
