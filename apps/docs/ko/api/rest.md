@@ -1,8 +1,8 @@
 ---
 description: "전체 REST API 레퍼런스. 도구 엔드포인트, 배치 처리, 파이프라인, 파일 라이브러리, 인증, 팀, 관리 작업."
-i18n_source_hash: eebb0ca5dbf2
+i18n_source_hash: 96e0b4b21ba3
 i18n_provenance: human
-i18n_output_hash: afc84e30c7e1
+i18n_output_hash: be23dce37dc1
 i18n_hash_version: 2
 ---
 
@@ -363,6 +363,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `redact-pdf` | PDF 검정 처리 | `terms`(string[]), `caseSensitive`(bool) |
 | `sign-pdf` | PDF 서명 | PDF `file`, 서명 파일 `sig0`, `sig1`, `placements` JSON 배열을 사용하는 커스텀 멀티파트 경로 |
 | `pdf-to-text` | PDF를 텍스트로 | - |
+| `pdf-to-excel` | PDF를 Excel로 | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF를 Word로 | - |
 | `pdf-to-markdown` | PDF를 Markdown으로 | - (`.md` 파일 출력) |
 | `pdf-metadata` | PDF 메타데이터 | `title`, `author`, `subject`, `keywords`, `stripAll` |

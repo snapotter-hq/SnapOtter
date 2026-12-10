@@ -1368,6 +1368,10 @@ export const vi: TranslationKeys = {
       name: "PDF sang văn bản",
       description: "Trích xuất văn bản thuần từ PDF",
     },
+    "pdf-to-excel": {
+      name: "PDF sang Excel",
+      description: "Trích xuất bảng trong PDF sang bảng tính, mỗi bảng một trang tính",
+    },
     "pdf-to-markdown": {
       name: "PDF sang Markdown",
       description: "Giữ tiêu đề, danh sách và bảng khi PDF có sẵn",
@@ -4438,6 +4442,29 @@ export const vi: TranslationKeys = {
         "{count} trên {total} trang không có lớp văn bản đọc được, nên phần đó trong tệp .txt có thể bị lỗi ký tự. OCR có thể đọc các trang đó.",
       partlyUnreadablePages:
         "Trên {count} trong {total} trang, một phần văn bản dùng phông chữ không khớp với ký tự đọc được, nên các dòng đó trong tệp .txt có thể bị lỗi ký tự. OCR có thể đọc được chúng.",
+    },
+    "pdf-to-excel": {
+      mode: "Trích xuất",
+      modeTables: "Chỉ bảng",
+      modeTablesHint:
+        "Mỗi bảng phát hiện được một trang tính. Tìm các bảng được vẽ bằng đường kẻ; bảng chỉ phân cách bằng khoảng trắng có thể bị gộp hoặc tách ô.",
+      modeText: "Toàn bộ văn bản",
+      modeTextHint:
+        "Mỗi trang một trang tính, mỗi dòng văn bản một hàng. Dùng khi bảng không có đường kẻ và chế độ chỉ bảng không tìm thấy gì.",
+      output: "Kết quả",
+      outputXlsx: "Sổ làm việc Excel (.xlsx)",
+      outputCsv: "Tệp CSV (.zip)",
+      pages: "Trang",
+      pagesPlaceholder: "Tất cả các trang",
+      pagesHint: "ví dụ 1-3, 5, 8-10",
+      submit: "Trích xuất sang Excel",
+      submitBatch: "Trích xuất sang Excel ({count} tệp)",
+      progressLabel: "Đang trích xuất bảng",
+      scannedHint:
+        "PDF này không có văn bản đọc được để trích xuất. OCR có thể đọc được, nhưng mất nhiều thời gian hơn và cần cài gói AI cho OCR.",
+      runOcr: "Chạy OCR cho PDF này",
+      scannedPages:
+        "{count} trong {total} trang không có văn bản và đã bị bỏ qua. Hãy chạy OCR trên các trang đó trước nếu chúng có bảng.",
     },
     "pdf-to-markdown": {
       submit: "Chuyển sang Markdown",

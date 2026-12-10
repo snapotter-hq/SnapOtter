@@ -1351,6 +1351,10 @@ export const th: TranslationKeys = {
       name: "PDF เป็นข้อความ",
       description: "แยกข้อความธรรมดาจาก PDF",
     },
+    "pdf-to-excel": {
+      name: "PDF เป็น Excel",
+      description: "แยกตารางจาก PDF ลงสเปรดชีต หนึ่งชีตต่อหนึ่งตาราง",
+    },
     "pdf-to-markdown": {
       name: "PDF เป็น Markdown",
       description: "คงหัวข้อ รายการ และตารางไว้เมื่อ PDF มีสิ่งเหล่านี้",
@@ -4374,6 +4378,27 @@ export const th: TranslationKeys = {
         "{count} จาก {total} หน้าไม่มีเลเยอร์ข้อความที่อ่านได้ ส่วนของหน้าเหล่านั้นในไฟล์ .txt จึงอาจอ่านไม่ออก OCR อ่านหน้าเหล่านั้นได้",
       partlyUnreadablePages:
         "ใน {count} จาก {total} หน้า ข้อความบางส่วนใช้ฟอนต์ที่จับคู่กับอักขระที่อ่านได้ไม่ได้ บรรทัดเหล่านั้นในไฟล์ .txt จึงอาจอ่านไม่ออก OCR อ่านบรรทัดเหล่านั้นได้",
+    },
+    "pdf-to-excel": {
+      mode: "การแยก",
+      modeTables: "เฉพาะตาราง",
+      modeTablesHint:
+        "หนึ่งชีตต่อหนึ่งตารางที่ตรวจพบ ตรวจจับตารางที่วาดด้วยเส้น ถ้าตารางคั่นด้วยช่องว่างอย่างเดียว เซลล์อาจรวมหรือแยกกัน",
+      modeText: "ข้อความทั้งหมด",
+      modeTextHint: "หนึ่งชีตต่อหนึ่งหน้า หนึ่งแถวต่อหนึ่งบรรทัด ใช้เมื่อตารางไม่มีเส้นและโหมดเฉพาะตารางหาไม่พบ",
+      output: "ผลลัพธ์",
+      outputXlsx: "เวิร์กบุ๊ก Excel (.xlsx)",
+      outputCsv: "ไฟล์ CSV (.zip)",
+      pages: "หน้า",
+      pagesPlaceholder: "ทุกหน้า",
+      pagesHint: "เช่น 1-3, 5, 8-10",
+      submit: "แยกเป็น Excel",
+      submitBatch: "แยกเป็น Excel ({count} ไฟล์)",
+      progressLabel: "กำลังแยกตาราง",
+      scannedHint:
+        "PDF นี้ไม่มีข้อความที่อ่านได้ให้แยก OCR อ่านได้ แต่ใช้เวลานานกว่าและต้องติดตั้งชุด AI สำหรับ OCR ก่อน",
+      runOcr: "เรียกใช้ OCR กับ PDF นี้",
+      scannedPages: "{count} จาก {total} หน้าไม่มีข้อความจึงถูกข้ามไป ถ้าหน้ามีตาราง ให้รัน OCR บนหน้าเหล่านั้นก่อน",
     },
     "pdf-to-markdown": {
       submit: "แปลงเป็น Markdown",

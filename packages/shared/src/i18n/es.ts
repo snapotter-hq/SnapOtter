@@ -1354,6 +1354,10 @@ export const es: TranslationKeys = {
       name: "PDF a texto",
       description: "Extrae texto plano de un PDF",
     },
+    "pdf-to-excel": {
+      name: "PDF a Excel",
+      description: "Extrae las tablas de un PDF a una hoja de cálculo, una hoja por tabla",
+    },
     "pdf-to-markdown": {
       name: "PDF a Markdown",
       description: "Conserva títulos, listas y tablas cuando el PDF los tiene",
@@ -4446,6 +4450,29 @@ export const es: TranslationKeys = {
         "{count} de {total} páginas no tienen una capa de texto legible, así que su parte del .txt puede salir ilegible. El OCR puede leer esas páginas.",
       partlyUnreadablePages:
         "En {count} de {total} páginas, parte del texto usa una fuente que no se corresponde con caracteres legibles, así que esas líneas pueden salir ilegibles en el .txt. El OCR puede leerlas.",
+    },
+    "pdf-to-excel": {
+      mode: "Extracción",
+      modeTables: "Solo tablas",
+      modeTablesHint:
+        "Una hoja por tabla detectada. Encuentra tablas dibujadas con líneas; una tabla separada solo por espacios puede unir o dividir celdas.",
+      modeText: "Todo el texto",
+      modeTextHint:
+        "Una hoja por página, una fila por línea. Úsalo cuando las tablas no tengan líneas y el modo de solo tablas no encuentre nada.",
+      output: "Salida",
+      outputXlsx: "Libro de Excel (.xlsx)",
+      outputCsv: "Archivos CSV (.zip)",
+      pages: "Páginas",
+      pagesPlaceholder: "Todas las páginas",
+      pagesHint: "p. ej., 1-3, 5, 8-10",
+      submit: "Extraer a Excel",
+      submitBatch: "Extraer a Excel ({count} archivos)",
+      progressLabel: "Extrayendo tablas",
+      scannedHint:
+        "Este PDF no tiene texto legible que extraer. El OCR puede leerlo, pero tarda más y requiere tener instalado el paquete de IA de OCR.",
+      runOcr: "Ejecutar OCR en este PDF",
+      scannedPages:
+        "{count} de {total} páginas no tenían texto y se omitieron. Ejecuta OCR en esas páginas primero si contienen tablas.",
     },
     "pdf-to-markdown": {
       submit: "Convertir a Markdown",

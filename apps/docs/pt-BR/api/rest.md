@@ -1,8 +1,8 @@
 ---
 description: "Referência completa da API REST. Endpoints de ferramentas, processamento em lote, pipelines, biblioteca de arquivos, autenticação, times e operações administrativas."
-i18n_source_hash: eebb0ca5dbf2
+i18n_source_hash: 96e0b4b21ba3
 i18n_provenance: human
-i18n_output_hash: 8097e138b3e3
+i18n_output_hash: 747cd7be63a1
 i18n_hash_version: 2
 ---
 
@@ -363,6 +363,7 @@ Todas as ferramentas de IA rodam no seu hardware: CPU por padrão ou NVIDIA CUDA
 | `redact-pdf` | Editar/Ocultar PDF | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | Assinar PDF | Rota multipart personalizada com o PDF `file`, arquivos de assinatura `sig0`, `sig1` e o array JSON `placements` |
 | `pdf-to-text` | PDF para Texto | - |
+| `pdf-to-excel` | PDF para Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF para Word | - |
 | `pdf-to-markdown` | PDF para Markdown | - (gera um arquivo `.md`) |
 | `pdf-metadata` | Metadados de PDF | `title`, `author`, `subject`, `keywords`, `stripAll` |

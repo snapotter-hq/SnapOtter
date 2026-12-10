@@ -1,8 +1,8 @@
 ---
 description: "Installera SnapOtter med Docker med ett enda kommando, logga in och öppna ditt första verktyg. Omfattar GPU-acceleration, små maskiner, Docker Compose och bygge från källkod."
-i18n_source_hash: efc5d6d322fa
-i18n_provenance: human
-i18n_output_hash: 12d2ab1dd6a3
+i18n_source_hash: f4673759f073
+i18n_provenance: machine
+i18n_output_hash: ab2ab1ae99d6
 i18n_hash_version: 2
 ---
 
@@ -146,7 +146,7 @@ pnpm dev
 | **Bild** | 117 | Ändra storlek, Beskär, Komprimera, Konvertera, Ta bort bakgrund, Skala upp, OCR, Vattenstämpel, Collage, Färglägg, GIF-verktyg, formatförinställningar |
 | **Video** | 63 | Klipp, Beskär, Komprimera, Konvertera, Slå ihop, Extrahera ljud, Automatiska undertexter, Video till GIF, Ändra storlek, Stabilisera, formatförinställningar |
 | **Ljud** | 57 | Klipp, Slå ihop, Konvertera, Normalisera, Brusreducering, Transkribera, Tonhöjdsförskjutning, Tona, Ringsignalsskapare, formatförinställningar |
-| **PDF / Dokument** | 37 | Slå ihop, Dela, Komprimera, OCR, Vattenstämpel, Maskera, Word till PDF, Excel till PDF, Rotera, Skydda, Reparera |
+| **PDF / Dokument** | 38 | Slå ihop, Dela, Komprimera, OCR, Vattenstämpel, Maskera, Word till PDF, Excel till PDF, Rotera, Skydda, Reparera |
 | **Filer** | 33 | CSV till JSON, JSON till XML, Slå ihop CSV, Dela CSV, Skapa ZIP, Extrahera ZIP, Diagramskapare, YAML/JSON, Konvertera typsnitt, Proportionskalkylator, Base64, CSV / Excel till SQL, formatförinställningar |
 
 ### Pipelines {#pipelines}

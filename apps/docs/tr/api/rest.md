@@ -1,8 +1,8 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_source_hash: eebb0ca5dbf2
+i18n_source_hash: 96e0b4b21ba3
 i18n_provenance: human
-i18n_output_hash: 89298e71f2a9
+i18n_output_hash: 592dc9652bce
 i18n_hash_version: 2
 ---
 
@@ -363,6 +363,7 @@ Tüm yapay zeka araçları kendi donanımınızda çalışır: varsayılan olara
 | `redact-pdf` | PDF'yi Redakte Et | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | PDF İmzala | PDF `file`, imza dosyaları `sig0`, `sig1` ve `placements` JSON dizisi içeren özel multipart yol |
 | `pdf-to-text` | PDF'den Metne | - |
+| `pdf-to-excel` | PDF'den Excel'e | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF'den Word'e | - |
 | `pdf-to-markdown` | PDF'den Markdown'a | - (`.md` dosyası döndürür) |
 | `pdf-metadata` | PDF Meta Verileri | `title`, `author`, `subject`, `keywords`, `stripAll` |

@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 參考。工具端點、批次處理、管線、檔案庫、驗證、團隊與管理操作。"
-i18n_source_hash: eebb0ca5dbf2
+i18n_source_hash: 96e0b4b21ba3
 i18n_provenance: human
-i18n_output_hash: 9a3219abb915
+i18n_output_hash: b590fc0e1836
 i18n_hash_version: 2
 ---
 
@@ -363,6 +363,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `redact-pdf` | 遮蔽 PDF | `terms`（string[]）、`caseSensitive`（bool） |
 | `sign-pdf` | 簽署 PDF | 自訂 multipart 路由，含 PDF `file`、簽名檔案 `sig0`、`sig1` 與 `placements` JSON 陣列 |
 | `pdf-to-text` | PDF 轉文字 | - |
+| `pdf-to-excel` | PDF 轉 Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF 轉 Word | - |
 | `pdf-to-markdown` | PDF 轉 Markdown | - （輸出 `.md` 檔案） |
 | `pdf-metadata` | PDF 中繼資料 | `title`、`author`、`subject`、`keywords`、`stripAll` |

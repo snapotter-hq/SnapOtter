@@ -1367,6 +1367,10 @@ export const ptBR: TranslationKeys = {
       name: "PDF para Texto",
       description: "Extraia texto simples de um PDF",
     },
+    "pdf-to-excel": {
+      name: "PDF para Excel",
+      description: "Extraia as tabelas de um PDF para uma planilha, uma aba por tabela",
+    },
     "pdf-to-markdown": {
       name: "PDF para Markdown",
       description: "Mantém títulos, listas e tabelas quando o PDF os tem",
@@ -4455,6 +4459,29 @@ export const ptBR: TranslationKeys = {
         "{count} de {total} páginas não têm uma camada de texto legível, então a parte delas no .txt pode sair ilegível. O OCR consegue ler essas páginas.",
       partlyUnreadablePages:
         "Em {count} de {total} páginas, parte do texto usa uma fonte que não corresponde a caracteres legíveis, então essas linhas podem sair ilegíveis no .txt. O OCR consegue lê-las.",
+    },
+    "pdf-to-excel": {
+      mode: "Extração",
+      modeTables: "Somente tabelas",
+      modeTablesHint:
+        "Uma aba por tabela detectada. Encontra tabelas desenhadas com linhas; uma tabela separada apenas por espaços pode unir ou dividir células.",
+      modeText: "Todo o texto",
+      modeTextHint:
+        "Uma aba por página, uma linha por linha de texto. Use quando as tabelas não tiverem linhas e o modo somente tabelas não encontrar nada.",
+      output: "Saída",
+      outputXlsx: "Pasta de trabalho do Excel (.xlsx)",
+      outputCsv: "Arquivos CSV (.zip)",
+      pages: "Páginas",
+      pagesPlaceholder: "Todas as páginas",
+      pagesHint: "ex.: 1-3, 5, 8-10",
+      submit: "Extrair para Excel",
+      submitBatch: "Extrair para Excel ({count} arquivos)",
+      progressLabel: "Extraindo tabelas",
+      scannedHint:
+        "Este PDF não tem texto legível para extrair. O OCR consegue lê-lo, mas leva mais tempo e exige o pacote de IA de OCR instalado.",
+      runOcr: "Executar OCR neste PDF",
+      scannedPages:
+        "{count} de {total} páginas não tinham texto e foram ignoradas. Execute o OCR nessas páginas primeiro se elas tiverem tabelas.",
     },
     "pdf-to-markdown": {
       submit: "Converter para Markdown",

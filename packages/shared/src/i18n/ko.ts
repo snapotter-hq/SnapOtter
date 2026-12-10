@@ -1316,6 +1316,10 @@ export const ko: TranslationKeys = {
       name: "PDF를 텍스트로",
       description: "PDF에서 일반 텍스트 추출",
     },
+    "pdf-to-excel": {
+      name: "PDF를 Excel로",
+      description: "PDF의 표를 스프레드시트로 추출합니다. 표마다 시트 하나",
+    },
     "pdf-to-markdown": {
       name: "PDF를 Markdown으로",
       description: "PDF에 있는 제목, 목록, 표를 유지합니다",
@@ -4376,6 +4380,29 @@ export const ko: TranslationKeys = {
         "{total}페이지 중 {count}페이지에 읽을 수 있는 텍스트 레이어가 없어 .txt의 해당 부분이 깨져 보일 수 있습니다. OCR로 이 페이지들을 읽을 수 있습니다.",
       partlyUnreadablePages:
         "{total}페이지 중 {count}페이지에서 일부 텍스트가 읽을 수 있는 문자로 매핑되지 않는 글꼴로 되어 있어 .txt에서 해당 줄이 깨져 보일 수 있습니다. OCR로 읽을 수 있습니다.",
+    },
+    "pdf-to-excel": {
+      mode: "추출",
+      modeTables: "표만",
+      modeTablesHint:
+        "감지된 표마다 시트 하나. 선으로 그려진 표를 찾습니다. 공백으로만 나뉜 표는 셀이 합쳐지거나 나뉠 수 있습니다.",
+      modeText: "전체 텍스트",
+      modeTextHint:
+        "페이지마다 시트 하나, 텍스트 줄마다 행 하나. 표에 선이 없어 표 모드에서 아무것도 찾지 못할 때 사용하세요.",
+      output: "출력",
+      outputXlsx: "Excel 통합 문서 (.xlsx)",
+      outputCsv: "CSV 파일 (.zip)",
+      pages: "페이지",
+      pagesPlaceholder: "모든 페이지",
+      pagesHint: "예: 1-3, 5, 8-10",
+      submit: "Excel로 추출",
+      submitBatch: "Excel로 추출 ({count}개 파일)",
+      progressLabel: "표 추출 중",
+      scannedHint:
+        "이 PDF에는 추출할 수 있는 판독 가능한 텍스트가 없습니다. OCR로 읽을 수 있지만 시간이 더 걸리고 OCR AI 번들이 설치되어 있어야 합니다.",
+      runOcr: "이 PDF에 OCR 실행",
+      scannedPages:
+        "{total}페이지 중 {count}페이지에 텍스트가 없어 건너뛰었습니다. 해당 페이지에 표가 있다면 먼저 OCR을 실행하세요.",
     },
     "pdf-to-markdown": {
       submit: "Markdown으로 변환",

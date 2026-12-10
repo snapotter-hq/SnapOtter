@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { runDocsScript, runDocsScriptWithWarnings } from "@snapotter/ai";
 import {
   type FontFormat,
@@ -282,6 +283,58 @@ export async function pdfToMarkdownPy(
     throw new Error(`doc_markdown failed: ${stdout.slice(0, 200)}`);
   }
   return { chars: parsed.chars };
+}
+
+/**
+ * A table or page block doc_tables found, in reading order. Rows are ragged
+ * only in the sense that a cell can be blank (an empty string), never short.
+ */
+export interface PdfSheetRows {
+  /** 1-based page number the rows came from. */
+  page: number;
+  rows: string[][];
+}
+
+/** What doc_tables reports for the selected pages. */
+export interface PdfTablesResult {
+  pages: number;
+  sheets: number;
+  tables: number;
+  textPages: number;
+  scannedPages: number;
+  chars: number;
+}
+
+/**
+ * Extract each detected table's rows, or each page's text lines, for the
+ * selected 1-based pages (PyMuPDF find_tables). Table detection keys off ruling
+ * lines, so a table drawn with whitespace alone may come back merged or split.
+ * Long-running: 5 min timeout.
+ */
+export async function pdfTablesPy(
+  inPath: string,
+  outJsonPath: string,
+  mode: "tables" | "text",
+  pages: number[],
+  opts?: DocsScriptOptions,
+): Promise<{ sheets: PdfSheetRows[]; stats: PdfTablesResult }> {
+  const stdout = await runDocsScript(
+    "doc_tables",
+    { path: inPath, out: outJsonPath, mode, pages },
+    buildDocsRunOpts(opts, 300_000),
+  ).catch(withDamageClassification);
+  const parsed = parseDocsJson<PdfTablesResult & { error?: string }>("doc_tables", stdout);
+  if ("error" in parsed) {
+    throw new Error(`doc_tables failed: ${formatDocsError(parsed.error, stdout)}`);
+  }
+  if (typeof parsed.sheets !== "number" || typeof parsed.pages !== "number") {
+    throw new Error(`doc_tables failed: ${stdout.slice(0, 200)}`);
+  }
+  const payload = JSON.parse(await readFile(outJsonPath, "utf8")) as { sheets?: unknown };
+  if (!Array.isArray(payload.sheets)) {
+    throw new Error(`doc_tables wrote no sheets array to ${outJsonPath}`);
+  }
+  return { sheets: payload.sheets as PdfSheetRows[], stats: parsed };
 }
 
 /** PDF to DOCX conversion (pdf2docx). Long-running: 5 min timeout. */

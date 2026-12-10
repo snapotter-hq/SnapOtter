@@ -1375,6 +1375,10 @@ export const fr: TranslationKeys = {
       name: "PDF vers texte",
       description: "Extrayez le texte brut d’un PDF",
     },
+    "pdf-to-excel": {
+      name: "PDF vers Excel",
+      description: "Extraire les tableaux d’un PDF vers un classeur, une feuille par tableau",
+    },
     "pdf-to-markdown": {
       name: "PDF vers Markdown",
       description: "Conserve les titres, listes et tableaux quand le PDF en contient",
@@ -4475,6 +4479,29 @@ export const fr: TranslationKeys = {
         "{count} pages sur {total} n'ont pas de couche de texte lisible, leur partie du .txt risque donc d'être illisible. L'OCR peut lire ces pages.",
       partlyUnreadablePages:
         "Sur {count} pages sur {total}, une partie du texte utilise une police qui ne correspond à aucun caractère lisible, ces lignes risquent donc d'être illisibles dans le .txt. L'OCR peut les lire.",
+    },
+    "pdf-to-excel": {
+      mode: "Extraction",
+      modeTables: "Tableaux uniquement",
+      modeTablesHint:
+        "Une feuille par tableau détecté. Détecte les tableaux tracés avec des lignes ; un tableau séparé uniquement par des espaces peut fusionner ou scinder des cellules.",
+      modeText: "Tout le texte",
+      modeTextHint:
+        "Une feuille par page, une ligne par ligne de texte. À utiliser quand les tableaux n’ont pas de lignes et que le mode tableaux ne trouve rien.",
+      output: "Sortie",
+      outputXlsx: "Classeur Excel (.xlsx)",
+      outputCsv: "Fichiers CSV (.zip)",
+      pages: "Pages",
+      pagesPlaceholder: "Toutes les pages",
+      pagesHint: "ex. 1-3, 5, 8-10",
+      submit: "Extraire vers Excel",
+      submitBatch: "Extraire vers Excel ({count} fichiers)",
+      progressLabel: "Extraction des tableaux",
+      scannedHint:
+        "Ce PDF ne contient pas de texte lisible à extraire. L'OCR peut le lire, mais c'est plus long et cela demande que le pack d'IA OCR soit installé.",
+      runOcr: "Lancer l'OCR sur ce PDF",
+      scannedPages:
+        "{count} pages sur {total} ne contenaient pas de texte et ont été ignorées. Lancez d’abord l’OCR sur ces pages si elles contiennent des tableaux.",
     },
     "pdf-to-markdown": {
       submit: "Convertir en Markdown",

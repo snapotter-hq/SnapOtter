@@ -76,6 +76,8 @@ export interface ResultNotes {
   unreadablePages?: { count: number; total: number };
   /** PDF to Text pages that read, but also hold text in a font that didn't (#4947). */
   partlyUnreadablePages?: { count: number; total: number };
+  /** PDF to Excel pages with no text at all, skipped rather than sheeted blank (#1067). */
+  scannedPages?: { count: number; total: number };
   /**
    * Non-fatal notices the tool attached to this result, one line each (#5699).
    * A document conversion that refused to fetch remote images reports them

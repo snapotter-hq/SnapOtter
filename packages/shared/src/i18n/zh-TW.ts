@@ -1092,6 +1092,10 @@ export const zhTW: TranslationKeys = {
       name: "PDF 轉文字",
       description: "從 PDF 提取純文字",
     },
+    "pdf-to-excel": {
+      name: "PDF 轉 Excel",
+      description: "將 PDF 中的表格擷取到試算表，每個表格一個工作表",
+    },
     "pdf-to-markdown": {
       name: "PDF 轉 Markdown",
       description: "保留 PDF 中原有的標題、清單和表格",
@@ -4106,6 +4110,28 @@ export const zhTW: TranslationKeys = {
         "{total} 頁中有 {count} 頁沒有可讀的文字層，因此 .txt 中對應的部分可能是亂碼。OCR 可以辨識這些頁面。",
       partlyUnreadablePages:
         "{total} 頁中有 {count} 頁的部分文字使用了無法對應到可讀字元的字型，因此 .txt 中的這些行可能是亂碼。OCR 可以辨識它們。",
+    },
+    "pdf-to-excel": {
+      mode: "擷取",
+      modeTables: "僅表格",
+      modeTablesHint:
+        "每個偵測到的表格一個工作表。可辨識以線條繪製的表格；僅以間距分隔的表格可能合併或分割儲存格。",
+      modeText: "全部文字",
+      modeTextHint: "每頁一個工作表，每行文字一列。當表格沒有線條且僅表格模式找不到內容時使用。",
+      output: "輸出",
+      outputXlsx: "Excel 活頁簿 (.xlsx)",
+      outputCsv: "CSV 檔案 (.zip)",
+      pages: "頁面",
+      pagesPlaceholder: "所有頁面",
+      pagesHint: "例如 1-3, 5, 8-10",
+      submit: "擷取到 Excel",
+      submitBatch: "擷取到 Excel（{count} 個檔案）",
+      progressLabel: "正在擷取表格",
+      scannedHint:
+        "此 PDF 沒有可讀的文字可擷取。OCR 可以辨識它，但耗時較長，且需要已安裝 OCR AI 功能包。",
+      runOcr: "對此 PDF 執行 OCR",
+      scannedPages:
+        "{total} 頁中有 {count} 頁沒有文字，已略過。如果這些頁面含有表格，請先對其執行 OCR。",
     },
     "pdf-to-markdown": {
       submit: "轉換為 Markdown",

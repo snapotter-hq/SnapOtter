@@ -12724,6 +12724,49 @@
     "invalidProbes": []
   },
   {
+    "id": "pdf-to-excel",
+    "name": "PDF to Excel",
+    "modality": "document",
+    "section": "pdf",
+    "acceptedInputs": [".pdf"],
+    "executionHint": "long",
+    "outputModality": "file",
+    "isAI": false,
+    "registered": true,
+    "axes": [
+      {
+        "key": "mode",
+        "values": ["tables", "text", null]
+      },
+      {
+        "key": "output",
+        "values": ["xlsx", "csv", null]
+      }
+    ],
+    "invalidProbes": [
+      {
+        "key": "mode",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "mode",
+        "value": 12345,
+        "why": "wrong type"
+      },
+      {
+        "key": "output",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "output",
+        "value": 12345,
+        "why": "wrong type"
+      }
+    ]
+  },
+  {
     "id": "pdf-to-markdown",
     "name": "PDF to Markdown",
     "modality": "document",

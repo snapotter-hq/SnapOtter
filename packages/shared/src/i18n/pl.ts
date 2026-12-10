@@ -1364,6 +1364,10 @@ export const pl: TranslationKeys = {
       name: "PDF na tekst",
       description: "Wyodrębnij tekst z pliku PDF",
     },
+    "pdf-to-excel": {
+      name: "PDF na Excel",
+      description: "Wyodrębnij tabele z PDF-a do arkusza, jeden arkusz na tabelę",
+    },
     "pdf-to-markdown": {
       name: "PDF na Markdown",
       description: "Zachowuje nagłówki, listy i tabele, jeśli PDF je zawiera",
@@ -4478,6 +4482,29 @@ export const pl: TranslationKeys = {
         "{count} z {total} stron nie ma czytelnej warstwy tekstu, więc ich część pliku .txt może być nieczytelna. OCR może odczytać te strony.",
       partlyUnreadablePages:
         "Na {count} z {total} stron część tekstu jest zapisana czcionką, której nie da się przełożyć na czytelne znaki, więc te wiersze mogą być nieczytelne w pliku .txt. OCR może je odczytać.",
+    },
+    "pdf-to-excel": {
+      mode: "Wyodrębnianie",
+      modeTables: "Tylko tabele",
+      modeTablesHint:
+        "Jeden arkusz na wykrytą tabelę. Znajduje tabele narysowane liniami; tabela rozdzielona tylko odstępami może scalić lub rozdzielić komórki.",
+      modeText: "Cały tekst",
+      modeTextHint:
+        "Jeden arkusz na stronę, jeden wiersz na linię tekstu. Użyj, gdy tabele nie mają linii, a tryb tylko tabele niczego nie znajduje.",
+      output: "Dane wyjściowe",
+      outputXlsx: "Skoroszyt Excel (.xlsx)",
+      outputCsv: "Pliki CSV (.zip)",
+      pages: "Strony",
+      pagesPlaceholder: "Wszystkie strony",
+      pagesHint: "np. 1-3, 5, 8-10",
+      submit: "Wyodrębnij do Excel",
+      submitBatch: "Wyodrębnij do Excel ({count} plików)",
+      progressLabel: "Wyodrębnianie tabel",
+      scannedHint:
+        "Ten PDF nie zawiera czytelnego tekstu do wyodrębnienia. OCR może go odczytać, ale trwa to dłużej i wymaga zainstalowanego pakietu AI dla OCR.",
+      runOcr: "Uruchom OCR dla tego PDF-a",
+      scannedPages:
+        "{count} z {total} stron nie zawierało tekstu i zostało pominiętych. Uruchom najpierw OCR na tych stronach, jeśli zawierają tabele.",
     },
     "pdf-to-markdown": {
       submit: "Konwertuj do Markdown",

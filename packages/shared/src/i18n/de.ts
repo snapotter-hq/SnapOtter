@@ -1372,6 +1372,10 @@ export const de: TranslationKeys = {
       name: "PDF zu Text",
       description: "Nur-Text aus einem PDF extrahieren",
     },
+    "pdf-to-excel": {
+      name: "PDF zu Excel",
+      description: "Tabellen aus einem PDF in eine Arbeitsmappe exportieren, ein Blatt pro Tabelle",
+    },
     "pdf-to-markdown": {
       name: "PDF zu Markdown",
       description: "Behält Überschriften, Listen und Tabellen bei, wo das PDF sie hat",
@@ -4478,6 +4482,29 @@ export const de: TranslationKeys = {
         "{count} von {total} Seiten haben keine lesbare Textebene, daher kann ihr Teil der .txt-Datei unleserlich sein. OCR kann diese Seiten lesen.",
       partlyUnreadablePages:
         "Auf {count} von {total} Seiten steht ein Teil des Textes in einer Schrift, die sich keinen lesbaren Zeichen zuordnen lässt, daher können diese Zeilen in der .txt-Datei unleserlich sein. OCR kann sie lesen.",
+    },
+    "pdf-to-excel": {
+      mode: "Extrahieren",
+      modeTables: "Nur Tabellen",
+      modeTablesHint:
+        "Ein Blatt pro erkannter Tabelle. Findet Tabellen mit gezeichneten Linien; eine Tabelle, die nur durch Abstände gegliedert ist, kann Zellen zusammenführen oder trennen.",
+      modeText: "Gesamter Text",
+      modeTextHint:
+        "Ein Blatt pro Seite, eine Zeile pro Textzeile. Nützlich, wenn die Tabellen keine Linien haben und der Tabellenmodus nichts findet.",
+      output: "Ausgabe",
+      outputXlsx: "Excel-Arbeitsmappe (.xlsx)",
+      outputCsv: "CSV-Dateien (.zip)",
+      pages: "Seiten",
+      pagesPlaceholder: "Alle Seiten",
+      pagesHint: "z. B. 1-3, 5, 8-10",
+      submit: "Nach Excel exportieren",
+      submitBatch: "Nach Excel exportieren ({count} Dateien)",
+      progressLabel: "Tabellen werden extrahiert",
+      scannedHint:
+        "Dieses PDF enthält keinen lesbaren Text zum Extrahieren. OCR kann es lesen, braucht aber länger und setzt das installierte OCR-KI-Paket voraus.",
+      runOcr: "OCR auf dieses PDF anwenden",
+      scannedPages:
+        "{count} von {total} Seiten enthielten keinen Text und wurden übersprungen. Führen Sie zuerst OCR für diese Seiten aus, wenn sie Tabellen enthalten.",
     },
     "pdf-to-markdown": {
       submit: "In Markdown konvertieren",
