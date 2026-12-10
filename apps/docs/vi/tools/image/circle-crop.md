@@ -1,8 +1,9 @@
 ---
 description: "Cắt một hình ảnh thành một hình tròn được căn giữa với các góc trong suốt."
-i18n_source_hash: c84f6759837b
+i18n_source_hash: 790a646f9af2
 i18n_provenance: human
-i18n_output_hash: c9705aadd685
+i18n_output_hash: 2206035fab15
+i18n_hash_version: 2
 ---
 
 # Circle Crop {#circle-crop}
@@ -41,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 ```json
 {
   "jobId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo.png",
+  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo_circle.png",
   "originalSize": 2450000,
   "processedSize": 185000
 }
@@ -49,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 
 ## Notes {#notes}
 
-- Đầu ra luôn là PNG để giữ các góc trong suốt (trừ khi `background` được đặt thành một màu đơn sắc).
+- Đầu ra là PNG (`_circle.png`) cho ảnh tĩnh và WebP động (`_circle.webp`) cho đầu vào nhiều khung hình: cả hai đều giữ nguyên kênh alpha 8-bit cho các góc trong suốt, trong khi WebP cũng giữ lại toàn bộ khung hình động (phần mở rộng tệp phụ thuộc vào số khung hình của đầu vào).
 - Hình tròn được nội tiếp trong chiều ngắn hơn của hình ảnh. Dùng `zoom` để cắt sát hơn và `offsetX`/`offsetY` để dịch chuyển vùng hiển thị.
 - Khi `outputSize` được cung cấp, kết quả được đổi kích thước thành kích thước vuông đó sau khi cắt.
 - Các đầu vào HEIC, RAW, PSD và SVG được tự động giải mã trước khi xử lý.

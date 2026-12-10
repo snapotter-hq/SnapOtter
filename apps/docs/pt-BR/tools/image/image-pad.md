@@ -1,8 +1,9 @@
 ---
 description: "Preencha uma imagem até uma proporção alvo com um fundo de cor sólida, transparente ou desfocado."
-i18n_source_hash: 796122da3dae
+i18n_source_hash: ccb29920462f
 i18n_provenance: human
-i18n_output_hash: 74b1a079453c
+i18n_output_hash: f3e4cf1a566d
+i18n_hash_version: 2
 ---
 
 # Preencher Imagem {#image-pad}
@@ -49,6 +50,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-pad \
 ## Observações {#notes}
 
 - O modo de fundo `blur` cria uma cópia desfocada da imagem original como preenchimento, produzindo um resultado visualmente coeso.
-- Ao usar o fundo `transparent`, a saída é convertida para PNG para preservar o canal alfa.
+- Ao usar o fundo `transparent`, imagens estáticas são convertidas para PNG e entradas animadas (como GIF ou WebP animado) são convertidas para WebP animado para preservar tanto o alfa de 8 bits quanto os quadros da animação (APNG e TIFF multipágina mantêm seu formato original).
 - O formato de saída corresponde ao formato de entrada, a menos que haja transparência envolvida. Entradas HEIC, RAW, PSD e SVG são decodificadas automaticamente antes do processamento.
 - Defina `target` como `custom` e forneça `ratioW` e `ratioH` para proporções arbitrárias (por exemplo, `ratioW: 3, ratioH: 2` para 3:2).

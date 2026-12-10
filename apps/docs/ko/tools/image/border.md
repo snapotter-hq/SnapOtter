@@ -1,8 +1,9 @@
 ---
 description: "예측 가능하고 제어 가능한 순서로 이미지에 테두리, 여백, 둥근 모서리, 드롭 섀도를 추가합니다."
-i18n_source_hash: 4ab0ed2853bd
+i18n_source_hash: 31062a6764c3
 i18n_provenance: human
-i18n_output_hash: 66fd89f80522
+i18n_output_hash: e84091911abe
+i18n_hash_version: 2
 ---
 
 # Border & Frame {#border-frame}
@@ -53,6 +54,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/border \
 - 표준 `createToolRoute` 팩토리를 사용합니다. multipart 업로드를 통해 단일 이미지 파일을 받습니다.
 - HEIC, RAW, PSD, SVG 입력 형식을 지원합니다(자동 디코딩).
 - 처리 순서: 먼저 여백이 추가되고, 그다음 테두리가 감싸고, 그다음 모서리 반경이 적용되며, 마지막으로 그림자가 합성됩니다.
-- `cornerRadius` 또는 `shadow`이(가) 활성화되면, 투명도를 유지하기 위해 출력이 (입력 형식에 관계없이) PNG로 강제됩니다. 알파를 지원하는 형식(PNG, WebP, AVIF)은 원래 형식을 유지합니다.
+- 완전한 알파 채널이 없는 형식에서 `cornerRadius` 또는 `shadow`를 활성화하면, 8비트 알파와 애니메이션 프레임을 모두 보존하기 위해 정지 이미지는 PNG로, 애니메이션 입력은 애니메이션 WebP로 변환됩니다. 이미 알파를 지원하는 형식(PNG, WebP, AVIF 및 다중 페이지 TIFF)은 원래 형식을 유지합니다.
 - 그림자는 형태를 인식합니다. 직사각형 그림자를 만드는 대신 둥근 모서리를 따라갑니다.
 - `borderWidth`을(를) 0으로 설정하고 `cornerRadius` + `shadow`만 사용하면 프레임 없는 둥근 그림자 효과가 생성됩니다.

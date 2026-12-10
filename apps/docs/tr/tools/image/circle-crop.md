@@ -1,8 +1,9 @@
 ---
 description: "Bir görseli, köşeleri saydam olacak şekilde ortalanmış bir daireye kırpın."
-i18n_source_hash: c84f6759837b
+i18n_source_hash: 790a646f9af2
 i18n_provenance: human
-i18n_output_hash: c9ea430aab8c
+i18n_output_hash: ccad5dcb88b3
+i18n_hash_version: 2
 ---
 
 # Daire Kırpma {#circle-crop}
@@ -41,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 ```json
 {
   "jobId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo.png",
+  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo_circle.png",
   "originalSize": 2450000,
   "processedSize": 185000
 }
@@ -49,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 
 ## Notlar {#notes}
 
-- Saydam köşeleri korumak için çıktı her zaman PNG'dir (`background` düz bir renge ayarlanmadıkça).
+- Çıktı, durağan görüntüler için PNG (`_circle.png`) ve çok kareli girdiler için animasyonlu WebP (`_circle.webp`) biçimindedir: her ikisi de saydam köşeler için 8 bit alfayı korurken WebP tüm animasyon karelerini de saklar (dosya uzantısı girdinin kare sayısına göre belirlenir).
 - Daire, görselin kısa kenarına yazılır. Daha sıkı kırpmak için `zoom`, görünür alanı kaydırmak için `offsetX`/`offsetY` kullanın.
 - `outputSize` sağlandığında, sonuç kırpmanın ardından bu kare boyutuna yeniden boyutlandırılır.
 - HEIC, RAW, PSD ve SVG girişleri işlenmeden önce otomatik olarak çözülür.

@@ -1,8 +1,9 @@
 ---
 description: "以可預期、可控制的順序為影像加上邊框、內距、圓角及投影。"
-i18n_source_hash: 4ab0ed2853bd
+i18n_source_hash: 31062a6764c3
 i18n_provenance: human
-i18n_output_hash: a8a3bf91467b
+i18n_output_hash: 9f6e1e01bb79
+i18n_hash_version: 2
 ---
 
 # Border & Frame {#border-frame}
@@ -53,6 +54,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/border \
 - 使用標準的 `createToolRoute` 工廠。透過 multipart 上傳接受單一影像檔案。
 - 支援 HEIC、RAW、PSD 及 SVG 輸入格式（自動解碼）。
 - 處理順序：先加上內距，接著邊框環繞四周，然後套用圓角，最後合成陰影。
-- 當啟用 `cornerRadius` 或 `shadow` 時，輸出會強制為 PNG（不論輸入格式為何）以保留透明度。支援 alpha 的格式（PNG、WebP、AVIF）會保留其原始格式。
+- 在不支援完整 alpha 通道的格式上啟用 `cornerRadius` 或 `shadow` 時，靜態影像會轉換為 PNG，動態輸入會轉換為動態 WebP，以同時保留 8 位元 alpha 通道與動畫影格。本身已支援 alpha 的格式（PNG、WebP、AVIF 以及多頁 TIFF）會維持原始格式。
 - 陰影會依形狀變化：它會沿著圓角，而非產生矩形陰影。
 - 將 `borderWidth` 設為 0 並僅使用 `cornerRadius` + `shadow`，可製作出無邊框的圓角陰影效果。

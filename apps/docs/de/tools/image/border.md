@@ -1,8 +1,9 @@
 ---
 description: "Bildern in einer vorhersehbaren, steuerbaren Reihenfolge Rahmen, Abstände, abgerundete Ecken und Schlagschatten hinzufügen."
-i18n_source_hash: 4ab0ed2853bd
+i18n_source_hash: 31062a6764c3
 i18n_provenance: human
-i18n_output_hash: d78cfae90fa8
+i18n_output_hash: 677f33450591
+i18n_hash_version: 2
 ---
 
 # Rahmen & Einfassung {#border-frame}
@@ -53,6 +54,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/border \
 - Verwendet die Standard-Factory `createToolRoute`. Nimmt eine einzelne Bilddatei über einen Multipart-Upload entgegen.
 - Unterstützt die Eingabeformate HEIC, RAW, PSD und SVG (automatisch dekodiert).
 - Verarbeitungsreihenfolge: Zuerst wird der Abstand hinzugefügt, dann legt sich der Rahmen darum, dann wird der Eckenradius angewendet, dann wird der Schatten eingesetzt.
-- Wenn `cornerRadius` oder `shadow` aktiviert ist, wird die Ausgabe (unabhängig vom Eingabeformat) auf PNG erzwungen, um die Transparenz zu erhalten. Formate, die Alpha unterstützen (PNG, WebP, AVIF), behalten ihr ursprüngliches Format.
+- Wenn `cornerRadius` oder `shadow` bei einem Format ohne vollwertigen Alphakanal aktiviert ist, werden Standbilder in PNG und animierte Eingaben in animiertes WebP umgewandelt, damit sowohl 8-Bit-Alpha als auch alle Animationsframes erhalten bleiben. Formate, die bereits Alpha unterstützen (PNG, WebP, AVIF und mehrseitiges TIFF), behalten ihr ursprüngliches Format.
 - Der Schatten ist formbewusst: Er folgt den abgerundeten Ecken, statt einen rechteckigen Schatten zu erzeugen.
 - Setzt man `borderWidth` auf 0 und verwendet nur `cornerRadius` + `shadow`, entsteht ein rahmenloser abgerundeter Schatteneffekt.

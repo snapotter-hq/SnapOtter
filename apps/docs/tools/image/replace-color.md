@@ -54,6 +54,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/replace-color \
 
 - Color matching uses Euclidean distance in RGB space, scaled by `tolerance * sqrt(3)`.
 - Replacement blending is proportional to color distance: pixels closer to the source color receive more of the target color, creating smooth transitions.
-- When `makeTransparent` is `true`, the output is forced to PNG (or WebP/AVIF) if the input format does not support alpha channels (e.g., JPEG).
+- When `makeTransparent` is `true` and the input format does not support full alpha (e.g., JPEG or GIF), still images are converted to PNG and animated inputs are converted to animated WebP so both 8-bit alpha and animation frames are preserved. Formats that already support alpha (PNG, WebP, AVIF, and multi-page TIFF) keep their original format.
 - A tolerance of 0 matches only the exact source color. Higher values (50+) will match a broader range of similar hues.
 - Output format matches the input format unless transparency is needed and the input format lacks alpha support.

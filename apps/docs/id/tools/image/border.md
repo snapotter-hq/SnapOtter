@@ -1,8 +1,9 @@
 ---
 description: "Tambahkan bingkai, padding, sudut membulat, dan bayangan jatuh ke gambar dalam urutan yang dapat diprediksi dan dikendalikan."
-i18n_source_hash: 4ab0ed2853bd
+i18n_source_hash: 31062a6764c3
 i18n_provenance: human
-i18n_output_hash: 5945278283d8
+i18n_output_hash: 8aebae9f866b
+i18n_hash_version: 2
 ---
 
 # Bingkai & Frame {#border-frame}
@@ -53,6 +54,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/border \
 - Menggunakan factory `createToolRoute` standar. Menerima satu berkas gambar melalui unggahan multipart.
 - Mendukung format input HEIC, RAW, PSD, dan SVG (didekode secara otomatis).
 - Urutan pemrosesan: padding ditambahkan terlebih dahulu, lalu bingkai membungkus di sekelilingnya, lalu radius sudut diterapkan, lalu bayangan digabungkan.
-- Ketika `cornerRadius` atau `shadow` diaktifkan, keluaran dipaksa menjadi PNG (terlepas dari format input) untuk mempertahankan transparansi. Format yang mendukung alfa (PNG, WebP, AVIF) mempertahankan format aslinya.
+- Saat `cornerRadius` atau `shadow` diaktifkan pada format tanpa alfa penuh, gambar diam dikonversi ke PNG dan input animasi dikonversi ke WebP animasi agar alfa 8-bit maupun frame animasi tetap terjaga. Format yang sudah mendukung alfa (PNG, WebP, AVIF, dan TIFF multi-halaman) tetap menggunakan format aslinya.
 - Bayangan sadar bentuk: bayangan mengikuti sudut membulat alih-alih membuat bayangan persegi panjang.
 - Menetapkan `borderWidth` ke 0 dan hanya menggunakan `cornerRadius` + `shadow` menciptakan efek bayangan membulat tanpa bingkai.

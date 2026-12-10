@@ -1,8 +1,9 @@
 ---
 description: "Dodaj obramowania, odstępy, zaokrąglone narożniki i cienie do obrazów w przewidywalnej, kontrolowanej kolejności."
-i18n_source_hash: 4ab0ed2853bd
+i18n_source_hash: 31062a6764c3
 i18n_provenance: human
-i18n_output_hash: 019f3c59df2f
+i18n_output_hash: bff9ca55432a
+i18n_hash_version: 2
 ---
 
 # Obramowanie i ramka {#border-frame}
@@ -53,6 +54,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/border \
 - Używa standardowej fabryki `createToolRoute`. Przyjmuje pojedynczy plik obrazu przez przesyłanie multipart.
 - Obsługuje formaty wejściowe HEIC, RAW, PSD i SVG (automatycznie dekodowane).
 - Kolejność przetwarzania: najpierw dodawany jest odstęp, następnie obramowanie owija obraz, potem stosowane jest zaokrąglenie narożników, a na końcu komponowany jest cień.
-- Gdy włączone jest `cornerRadius` lub `shadow`, wynik jest wymuszany na PNG (niezależnie od formatu wejściowego), aby zachować przezroczystość. Formaty obsługujące kanał alfa (PNG, WebP, AVIF) zachowują swój oryginalny format.
+- Gdy `cornerRadius` lub `shadow` jest włączone dla formatu bez pełnego kanału alfa, obrazy statyczne są konwertowane do PNG, a pliki animowane do animowanego WebP, aby zachować zarówno 8-bitowy kanał alfa, jak i klatki animacji. Formaty już obsługujące alfa (PNG, WebP, AVIF i wielostronicowy TIFF) zachowują swój oryginalny format.
 - Cień uwzględnia kształt: podąża za zaokrąglonymi narożnikami, zamiast tworzyć prostokątny cień.
 - Ustawienie `borderWidth` na 0 i użycie tylko `cornerRadius` + `shadow` tworzy efekt zaokrąglonego cienia bez ramki.

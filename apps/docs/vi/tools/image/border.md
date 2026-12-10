@@ -1,8 +1,9 @@
 ---
 description: "Thêm viền, khoảng đệm, góc bo tròn và bóng đổ vào hình ảnh theo một thứ tự có thể dự đoán và kiểm soát được."
-i18n_source_hash: 4ab0ed2853bd
+i18n_source_hash: 31062a6764c3
 i18n_provenance: human
-i18n_output_hash: 61e787776e5d
+i18n_output_hash: d7f1733e7439
+i18n_hash_version: 2
 ---
 
 # Border & Frame {#border-frame}
@@ -53,6 +54,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/border \
 - Sử dụng factory `createToolRoute` tiêu chuẩn. Chấp nhận một tệp hình ảnh duy nhất qua tải lên multipart.
 - Hỗ trợ các định dạng đầu vào HEIC, RAW, PSD và SVG (được giải mã tự động).
 - Thứ tự xử lý: khoảng đệm được thêm trước, rồi viền bọc quanh, rồi bán kính bo góc được áp dụng, rồi bóng đổ được ghép vào.
-- Khi `cornerRadius` hoặc `shadow` được bật, đầu ra buộc phải là PNG (bất kể định dạng đầu vào) để giữ độ trong suốt. Các định dạng hỗ trợ kênh alpha (PNG, WebP, AVIF) giữ nguyên định dạng gốc.
+- Khi bật `cornerRadius` hoặc `shadow` trên định dạng không hỗ trợ alpha đầy đủ, ảnh tĩnh sẽ được chuyển sang PNG và đầu vào động sẽ được chuyển sang WebP động để giữ nguyên cả kênh alpha 8-bit lẫn các khung hình động. Các định dạng vốn đã hỗ trợ alpha (PNG, WebP, AVIF và TIFF nhiều trang) giữ nguyên định dạng gốc.
 - Bóng đổ nhận biết hình dạng: nó bám theo các góc bo tròn thay vì tạo một bóng đổ hình chữ nhật.
 - Đặt `borderWidth` bằng 0 và chỉ dùng `cornerRadius` + `shadow` tạo hiệu ứng bóng đổ bo tròn không khung.
