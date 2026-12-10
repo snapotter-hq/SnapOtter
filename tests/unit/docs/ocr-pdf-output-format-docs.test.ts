@@ -1,7 +1,6 @@
 // tests/unit/docs/ocr-pdf-output-format-docs.test.ts
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import yaml from "js-yaml";
 import { describe, expect, it } from "vitest";
 import { adapter as apiAdapter } from "../../../scripts/i18n/adapters/api-spec.mjs";
 import { adapter as docsAdapter } from "../../../scripts/i18n/adapters/docs-md.mjs";
@@ -25,19 +24,13 @@ function readPage(locale: string): string[] {
   return readFileSync(join(ROOT, "apps/docs", rel), "utf8").split("\n");
 }
 
-function settingsBullet(locale: string): string {
-  const file = locale === "en" ? "openapi.yaml" : `openapi.${locale}.yaml`;
-  const spec = yaml.load(readFileSync(join(ROOT, "apps/api/src", file), "utf8")) as {
-    paths: Record<string, { post: { requestBody: { content: Record<string, unknown> } } }>;
-  };
-  const form = spec.paths["/api/v1/tools/pdf/ocr-pdf"].post.requestBody.content[
-    "multipart/form-data"
-  ] as { schema: { properties: { settings: { description: string } } } };
-  const bullets = form.schema.properties.settings.description
-    .split("\n")
-    .filter((line: string) => line.startsWith("- `outputFormat`"));
-  expect(bullets, `${locale}: outputFormat bullets`).toHaveLength(1);
-  return bullets[0] as string;
+// Each spec is about 40k lines of YAML, so parse every locale once.
+const apiSource = apiAdapter.extract().then((units) => units.find((u) => u.id === SETTINGS_ID));
+const apiEntries = new Map(LOCALES.map((locale) => [locale, apiAdapter.load(locale)]));
+
+async function settingsDescription(locale: string): Promise<string> {
+  if (locale === "en") return (await apiSource)?.sourceText ?? "";
+  return (await apiEntries.get(locale))?.get(SETTINGS_ID)?.text ?? "";
 }
 
 describe("ocr-pdf documents the outputFormat setting (#5890)", () => {
@@ -62,10 +55,13 @@ describe("ocr-pdf documents the outputFormat setting (#5890)", () => {
     }
   });
 
-  it.each(ALL)("has the outputFormat bullet in the %s OpenAPI spec", (locale: string) => {
-    const bullet = settingsBullet(locale);
-    for (const token of ['"text"', "text", "pdf", "fast", "400 FEATURE_INCOMPATIBLE"]) {
-      expect(bullet, `${locale}: bullet ${token}`).toContain(token);
+  it.each(ALL)("has the outputFormat bullet in the %s OpenAPI spec", async (locale: string) => {
+    const bullets = (await settingsDescription(locale))
+      .split("\n")
+      .filter((line: string) => line.startsWith("- `outputFormat`"));
+    expect(bullets, `${locale}: outputFormat bullets`).toHaveLength(1);
+    for (const token of ['"text"', "pdf", "fast", "400 FEATURE_INCOMPATIBLE"]) {
+      expect(bullets[0], `${locale}: bullet ${token}`).toContain(token);
     }
   });
 });
@@ -83,10 +79,10 @@ describe("translated ocr-pdf docs are stamped from the current English (#5890)",
   });
 
   it("stamps every locale OpenAPI settings description with the current hashes", async () => {
-    const source = (await apiAdapter.extract()).find((u) => u.id === SETTINGS_ID);
+    const source = await apiSource;
     expect(source).toBeDefined();
     for (const locale of LOCALES) {
-      const entry = (await apiAdapter.load(locale)).get(SETTINGS_ID);
+      const entry = (await apiEntries.get(locale))?.get(SETTINGS_ID);
       expect(entry?.sourceHash, `${locale} sourceHash`).toBe(hash(source?.sourceText ?? ""));
       expect(entry?.outputHash, `${locale} outputHash`).toBe(hash(entry?.text ?? ""));
     }
