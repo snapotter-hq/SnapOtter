@@ -59,13 +59,16 @@ export async function signatureForForms(
   }
 
   // Flatten before thresholding: a transparent scan's empty pixels would
-  // otherwise decode as black and register as ink.
+  // otherwise decode as black and register as ink. The intermediate is forced
+  // to PNG: an unnamed toBuffer() keeps the input's container, so a JPEG scan
+  // would threshold, trim, and resize through lossy generations (#1190).
   const binary = await image
     .clone()
     .flatten({ background: "#ffffff" })
     .grayscale()
     .threshold(threshold)
     .toColourspace("b-w")
+    .png()
     .toBuffer();
 
   const stats = await sharp(binary).stats();
@@ -80,6 +83,7 @@ export async function signatureForForms(
   // box even when the source paper was off-white or gray.
   const trimmed = await sharp(binary)
     .trim({ background: "#ffffff", threshold: 10 })
+    .png()
     .toBuffer({ resolveWithObject: true });
   const trimmedTo = { width: trimmed.info.width, height: trimmed.info.height };
 
@@ -87,7 +91,7 @@ export async function signatureForForms(
     // The thresholded ink is black on white. Invert it into an alpha mask,
     // then append that mask to a black canvas: ink stays black and opaque,
     // paper becomes fully transparent.
-    const mask = await sharp(trimmed.data).negate().toColourspace("b-w").toBuffer();
+    const mask = await sharp(trimmed.data).negate().toColourspace("b-w").png().toBuffer();
     const black = await sharp({
       create: {
         width: trimmedTo.width,

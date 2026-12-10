@@ -1,8 +1,8 @@
 ---
 description: "Installez SnapOtter avec Docker en une seule commande, connectez-vous et ouvrez votre premier outil. Couvre l'accélération GPU, les petites machines, Docker Compose et la compilation depuis les sources."
-i18n_source_hash: de3a96eb5bc5
+i18n_source_hash: e473af01be7a
 i18n_provenance: machine
-i18n_output_hash: 2313d7ef6805
+i18n_output_hash: 27ab7f5b93d3
 i18n_hash_version: 2
 ---
 
