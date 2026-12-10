@@ -1,8 +1,8 @@
 ---
 description: "Chuyển giọng nói thành văn bản bằng phiên âm hỗ trợ AI."
-i18n_source_hash: ae8c6162f871
+i18n_source_hash: 359eab312bad
 i18n_provenance: human
-i18n_output_hash: 200217499b66
+i18n_output_hash: b7fa3cd80df8
 i18n_hash_version: 2
 ---
 
@@ -21,6 +21,7 @@ Nhận dữ liệu multipart form với một tệp âm thanh và một trườn
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | language | string | No | `"auto"` | Ngôn ngữ: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| model | string | No | `"small"` | Kích thước mô hình Whisper: `tiny`, `base`, `small`, `medium`. Chỉ `small` có trong gói chuyển âm; các kích thước khác cần thư mục tại `<MODELS_PATH>/faster-whisper-<size>` hoặc `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`, và chậm hơn trên CPU |
 | outputFormat | string | No | `"txt"` | Định dạng đầu ra: `txt`, `srt`, `vtt` |
 
 ## Example Request {#example-request}

@@ -1,8 +1,8 @@
 ---
 description: "Перетворення мовлення на текст за допомогою транскрипції на основі ШІ."
-i18n_source_hash: ae8c6162f871
+i18n_source_hash: 359eab312bad
 i18n_provenance: human
-i18n_output_hash: fd8f93a5e46d
+i18n_output_hash: 3cd774db600b
 i18n_hash_version: 2
 ---
 
@@ -21,6 +21,7 @@ i18n_hash_version: 2
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | language | string | No | `"auto"` | Мова: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| model | string | No | `"small"` | Розмір моделі Whisper: `tiny`, `base`, `small`, `medium`. У пакеті транскрипції постачається лише `small`; іншим розмірам потрібен каталог у `<MODELS_PATH>/faster-whisper-<size>` або `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`, і вони повільніші на CPU |
 | outputFormat | string | No | `"txt"` | Формат виводу: `txt`, `srt`, `vtt` |
 
 ## Example Request {#example-request}

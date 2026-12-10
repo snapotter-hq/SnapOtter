@@ -1,8 +1,8 @@
 ---
 description: "เอกสารอ้างอิงเอนจิน AI พร้อมเครื่องมือ ML ในเครื่องทั้งหมด การลบพื้นหลัง การขยายภาพ OCR การตรวจจับใบหน้า การกู้คืนภาพถ่าย และอื่น ๆ"
-i18n_source_hash: 70bea3e0d4e9
+i18n_source_hash: 899cea891885
 i18n_provenance: machine
-i18n_output_hash: 4bc55b2d97c7
+i18n_output_hash: 1456ae6a370f
 i18n_hash_version: 2
 ---
 
@@ -406,6 +406,7 @@ Generate ทำงานเป็นงานที่เข้าคิว: `20
 | พารามิเตอร์ | ประเภท | ค่าเริ่มต้น | คำอธิบาย |
 |-----------|------|---------|-------------|
 | `language` | string | `"auto"` | ภาษา: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| `model` | `"tiny"` \| `"base"` \| `"small"` \| `"medium"` | `"small"` | ขนาดโมเดล Whisper: `tiny`, `base`, `small`, `medium` มีเพียง `small` ที่มาพร้อมชุดการถอดเสียง ขนาดอื่นต้องมีไดเรกทอรีที่ `<MODELS_PATH>/faster-whisper-<size>` หรือ `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1` และทำงานช้ากว่าเมื่อใช้ CPU |
 | `outputFormat` | `"txt"` \| `"srt"` \| `"vtt"` | `"txt"` | รูปแบบเอาต์พุต |
 
 ## คำบรรยายอัตโนมัติ {#auto-subtitles}

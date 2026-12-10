@@ -1,8 +1,8 @@
 ---
 description: "Omvandla tal till text med AI-driven transkribering."
-i18n_source_hash: ae8c6162f871
+i18n_source_hash: 359eab312bad
 i18n_provenance: human
-i18n_output_hash: 5790204c5e7c
+i18n_output_hash: 6a6c7c99e12b
 i18n_hash_version: 2
 ---
 
@@ -21,6 +21,7 @@ Tar emot multipart-formulärdata med en ljudfil och ett JSON-fält `settings`.
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | language | string | No | `"auto"` | Språk: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| model | string | No | `"small"` | Whisper-modellstorlek: `tiny`, `base`, `small`, `medium`. Endast `small` ingår i transkriptionspaketet; övriga storlekar kräver en katalog på `<MODELS_PATH>/faster-whisper-<size>` eller `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1` och är långsammare på en CPU |
 | outputFormat | string | No | `"txt"` | Utdataformat: `txt`, `srt`, `vtt` |
 
 ## Example Request {#example-request}

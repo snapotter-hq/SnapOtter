@@ -1,8 +1,8 @@
 ---
 description: "AI-engine-referentie met alle lokale ML-tools. Achtergrondverwijdering, upscaling, OCR, gezichtsdetectie, fotorestauratie en meer."
-i18n_source_hash: 70bea3e0d4e9
+i18n_source_hash: 899cea891885
 i18n_provenance: machine
-i18n_output_hash: 9e88181bd520
+i18n_output_hash: 200b04a9afb5
 i18n_hash_version: 2
 ---
 
@@ -406,6 +406,7 @@ Zet spraak om naar tekst. Ondersteunt platte tekst, SRT en VTT als uitvoerformat
 | Parameter | Type | Standaard | Beschrijving |
 |-----------|------|---------|-------------|
 | `language` | string | `"auto"` | Taal: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| `model` | `"tiny"` \| `"base"` \| `"small"` \| `"medium"` | `"small"` | Whisper-modelgrootte: `tiny`, `base`, `small`, `medium`. Alleen `small` zit in de transcriptiebundel; de andere formaten hebben een map op `<MODELS_PATH>/faster-whisper-<size>` of `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1` nodig en zijn langzamer op een CPU |
 | `outputFormat` | `"txt"` \| `"srt"` \| `"vtt"` | `"txt"` | Uitvoerformaat |
 
 ## Automatische ondertiteling {#auto-subtitles}

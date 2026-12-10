@@ -1,8 +1,8 @@
 ---
 description: "Wandelt Sprache mit KI-gestützter Transkription in Text um."
-i18n_source_hash: ae8c6162f871
+i18n_source_hash: 359eab312bad
 i18n_provenance: human
-i18n_output_hash: 6736b0581a03
+i18n_output_hash: d751b3185abd
 i18n_hash_version: 2
 ---
 
@@ -21,6 +21,7 @@ Akzeptiert Multipart-Formulardaten mit einer Audiodatei und einem JSON-Feld `set
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
 | language | string | Nein | `"auto"` | Sprache: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| model | string | Nein | `"small"` | Whisper-Modellgröße: `tiny`, `base`, `small`, `medium`. Nur `small` wird im Transkriptions-Bundle mitgeliefert; die anderen Größen benötigen ein Verzeichnis unter `<MODELS_PATH>/faster-whisper-<size>` oder `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1` und sind auf einer CPU langsamer |
 | outputFormat | string | Nein | `"txt"` | Ausgabeformat: `txt`, `srt`, `vtt` |
 
 ## Example Request {#example-request}
