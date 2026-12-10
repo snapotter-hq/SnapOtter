@@ -212,8 +212,10 @@ improve an app locale: by editing the generated file and opening a PR.
    - a docs page: `apps/docs/<locale>/**.md`
    - the API reference: `apps/api/src/openapi.<locale>.yaml`
 2. Edit the text. Keep code, links, `{placeholders}`, and any `⸤I18N…⸥` markers
-   exactly as they are; the pipeline's validator rejects a translation that drops
-   or reorders them.
+   verbatim, and keep each marker next to the span it labels; the pipeline's
+   validator rejects a marker that is dropped, duplicated, invented, or carried
+   over from an older batch file, and restores a reordered marker to the literal
+   it carries.
 3. Open a PR. Editing a unit flips its provenance from `machine` to `human`, so
    the pipeline will **never overwrite it** on a later run. If the English source
    changes afterwards, your unit is flagged `stale` for review rather than
