@@ -2,9 +2,9 @@ import type { ResultNotes } from "@/stores/file-store";
 
 /**
  * The per-file notes a result carries beyond the file itself (#1292): compress's
- * resizedTo and dropped APNG frames (#5930), the target-size verdict from compress and compress-pdf, Image
- * Enhancement's skipped Deep Enhance (#1303), and the tool's own non-fatal
- * warnings (#5699). Takes a single run's result or one entry of a batch's
+ * resizedTo and dropped APNG frames (#5930), the target-size verdict from
+ * compress and compress-pdf, Image Enhancement's skipped Deep Enhance (#1303),
+ * and the tool's own non-fatal warnings (#5699). Takes a single run's result or one entry of a batch's
  * fileNotes map; anything else in the object is ignored, and malformed fields
  * are dropped rather than trusted.
  */

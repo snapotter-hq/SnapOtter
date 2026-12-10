@@ -65,11 +65,11 @@ const DEEP_ENHANCE_SKIP_REASONS: ReadonlySet<string> = new Set([
 /**
  * The note for one child's stored result, or undefined when there is nothing
  * to warn about. Only a scaled-down image, an animation that lost frames, a
- * missed target, a skipped Deep
- * Enhance, a chart that left rows out, a PDF with wholly or partly unreadable
- * pages, or a tool's own warning (#5704) gets one: every target-size result
- * carries targetKb, and sending that for every file would grow X-File-Notes
- * with the batch until a proxy's header buffer overflowed. A skipped Deep
+ * missed target, a skipped Deep Enhance, a chart that left rows out, a PDF
+ * with wholly or partly unreadable pages, or a tool's own warning (#5704)
+ * gets one: every target-size result carries targetKb, and sending that for
+ * every file would grow X-File-Notes with the batch until a proxy's header
+ * buffer overflowed. A skipped Deep
  * Enhance often does apply to every file (the bundle isn't installed), which
  * compactFileNotes handles.
  */
