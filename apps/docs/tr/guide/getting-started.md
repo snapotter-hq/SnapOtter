@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter'ı Docker ile tek komutta kurun, giriş yapın ve ilk aracınızı açın. GPU hızlandırmayı, küçük makineleri, Docker Compose kurulumunu ve kaynak koddan derlemeyi kapsar."
-i18n_source_hash: becf18b4a70e
+i18n_source_hash: e473af01be7a
 i18n_provenance: machine
-i18n_output_hash: e87fc7d62924
+i18n_output_hash: 0c5df6c1a3b1
 i18n_hash_version: 2
 ---
 
@@ -143,7 +143,7 @@ pnpm dev
 
 | Kategori | Sayı | Örnek Araçlar |
 |----------|-------|---------------|
-| **Görsel** | 115 | Yeniden Boyutlandır, Kırp, Sıkıştır, Dönüştür, Arka Planı Kaldır, Büyüt, OCR, Filigran, Kolaj, Renklendir, GIF Araçları, biçim ön ayarları |
+| **Görsel** | 116 | Yeniden Boyutlandır, Kırp, Sıkıştır, Dönüştür, Arka Planı Kaldır, Büyüt, OCR, Filigran, Kolaj, Renklendir, GIF Araçları, biçim ön ayarları |
 | **Video** | 63 | Kırp, Kes, Sıkıştır, Dönüştür, Birleştir, Ses Çıkar, Otomatik Altyazı, Videodan GIF'e, Yeniden Boyutlandır, Stabilize Et, biçim ön ayarları |
 | **Ses** | 57 | Kırp, Birleştir, Dönüştür, Normalleştir, Gürültü Azaltma, Yazıya Dök, Perde Değiştir, Solma, Zil Sesi Oluşturucu, biçim ön ayarları |
 | **PDF / Belge** | 37 | Birleştir, Böl, Sıkıştır, OCR, Filigran, Karartma, Word'den PDF'e, Excel'den PDF'e, Döndür, Koru, Onar |

@@ -36,6 +36,12 @@ export { rotate } from "./operations/rotate.js";
 export { saturation } from "./operations/saturation.js";
 export { sepia } from "./operations/sepia.js";
 export { sharpen, sharpenAdvanced } from "./operations/sharpen.js";
+export {
+  type SignatureBackground,
+  type SignatureForFormsOptions,
+  type SignatureForFormsResult,
+  signatureForForms,
+} from "./operations/signature-for-forms.js";
 export { stripMetadata } from "./operations/strip-metadata.js";
 export * from "./types.js";
 export * from "./utils/metadata.js";

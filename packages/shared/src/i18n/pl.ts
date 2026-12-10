@@ -755,6 +755,11 @@ export const pl: TranslationKeys = {
       name: "Kompresuj obraz do 500 KB",
       description: "Zmniejszenie rozmiaru pliku obrazu poniżej 500 KB",
     },
+    "signature-for-forms": {
+      name: "Podpis do formularzy",
+      description:
+        "Przytnij podpis do tuszu, ustaw dokładny rozmiar w pikselach i utrzymaj go pod limitem KB",
+    },
     "optimize-for-web": {
       name: "Optymalizacja dla sieci",
       description:
@@ -1642,6 +1647,31 @@ export const pl: TranslationKeys = {
       original: "Oryginał: {size} KB",
       processed: "Przetworzono: {size} KB",
       saved: "Zaoszczędzono: {percent}%",
+    },
+    "signature-for-forms": {
+      description:
+        "Wybiel papier, przytnij do tuszu i dopasuj dokładny rozmiar w pikselach wymagany przez formularz. Uruchomienie jest odrzucane, jeśli wynik nie mieści się pod limitem rozmiaru.",
+      preset: "Rozmiar portalu",
+      presetCustom: "Rozmiar niestandardowy",
+      width: "Szerokość (px)",
+      height: "Wysokość (px)",
+      background: "Tło",
+      white: "Białe",
+      transparent: "Przezroczyste",
+      format: "Format",
+      transparentNeedsPng: "Przezroczyste tło wymaga PNG, więc plik zostanie zapisany jako PNG.",
+      maxSizeKb: "Maksymalny rozmiar (KB)",
+      capHint:
+        "Jeśli podpis nie mieści się pod tym limitem przy dokładnym rozmiarze w pikselach, uruchomienie kończy się błędem z liczbami zamiast zwracać za duży plik.",
+      threshold: "Próg tuszu",
+      thresholdHint:
+        "Niższy zachowuje tylko ciemne kreski; podnieś go, aby zachować blade linie pióra.",
+      enterSize: "Najpierw podaj dokładny rozmiar w pikselach i limit rozmiaru.",
+      submit: "Przygotuj podpis",
+      submitBatch: "Przygotuj {count} podpisów",
+      progressLabel: "Przygotowywanie podpisu",
+      progressLabelBatch: "Przygotowywanie {count} podpisów",
+      resultSize: "{size} KB przy {width} x {height} px",
     },
     resize: {
       auto: "Auto",
@@ -6343,6 +6373,8 @@ export const pl: TranslationKeys = {
         "Ten plik nie jest animowanym GIF-em. Wybierz animowany GIF i spróbuj ponownie.",
       NO_PENDING_ENROLLMENT:
         "Konfiguracja logowania dwuskładnikowego nie jest w toku. Zacznij ją od nowa.",
+      NO_SIGNATURE_INK:
+        "Przy tym progu nie znaleziono tuszu podpisu. Podnieś próg lub prześlij ciemniejszy skan.",
       OIDC_DISCOVERY_FAILED: "Nie udało się połączyć z dostawcą logowania jednokrotnego.",
       OIDC_DISCOVERY_TIMEOUT: "Dostawca logowania jednokrotnego nie odpowiedział na czas.",
       OIDC_END_SESSION_INVALID: "Adres wylogowania logowania jednokrotnego jest nieprawidłowy.",

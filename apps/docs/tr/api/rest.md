@@ -1,8 +1,8 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_source_hash: 709e5f6e39a4
+i18n_source_hash: e81634f72a1f
 i18n_provenance: human
-i18n_output_hash: 2ba751685b3e
+i18n_output_hash: d3f056b7b767
 i18n_hash_version: 2
 ---
 
@@ -173,6 +173,7 @@ Sıkıştırma ön ayarları da aynı şekilde çalışır. `compress-image-to-2
 | `rotate` | Döndür ve Çevir | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; yalnızca PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF siyah kalır) |
 | `convert` | Dönüştür | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | Sıkıştır | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |
+| `signature-for-forms` | Formlar için İmza | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### İyileştirme {#optimization}
 

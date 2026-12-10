@@ -643,6 +643,179 @@
     ]
   },
   {
+    "id": "signature-for-forms",
+    "name": "Signature for Forms",
+    "modality": "image",
+    "section": "image",
+    "acceptedInputs": [
+      ".jpg",
+      ".jpeg",
+      ".png",
+      ".webp",
+      ".gif",
+      ".bmp",
+      ".tiff",
+      ".tif",
+      ".avif",
+      ".heic",
+      ".heif",
+      ".hif",
+      ".svg",
+      ".svgz",
+      ".ico",
+      ".jxl",
+      ".jp2",
+      ".psd",
+      ".tga",
+      ".exr",
+      ".hdr",
+      ".dng",
+      ".cr2",
+      ".cr3",
+      ".nef",
+      ".nrw",
+      ".arw",
+      ".orf",
+      ".rw2",
+      ".raf",
+      ".pef",
+      ".3fr",
+      ".iiq",
+      ".srw",
+      ".x3f",
+      ".rwl",
+      ".gpr",
+      ".fff",
+      ".mrw",
+      ".mef",
+      ".kdc",
+      ".dcr",
+      ".erf",
+      ".ptx",
+      ".ppm",
+      ".pgm",
+      ".pbm",
+      ".qoi",
+      ".dds",
+      ".fits",
+      ".dpx",
+      ".apng",
+      ".cur",
+      ".eps"
+    ],
+    "executionHint": "fast",
+    "isAI": false,
+    "registered": true,
+    "axes": [
+      {
+        "key": "width",
+        "values": [1, 8192, 16383, null]
+      },
+      {
+        "key": "height",
+        "values": [1, 8192, 16383, null]
+      },
+      {
+        "key": "background",
+        "values": ["white", "transparent", null]
+      },
+      {
+        "key": "format",
+        "values": ["png", "jpeg", null]
+      },
+      {
+        "key": "maxSizeKb",
+        "values": [1, 5120.5, 10240, null]
+      },
+      {
+        "key": "threshold",
+        "values": [1, 128, 254, null]
+      }
+    ],
+    "invalidProbes": [
+      {
+        "key": "width",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "width",
+        "value": 16384,
+        "why": "above declared max"
+      },
+      {
+        "key": "width",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "height",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "height",
+        "value": 16384,
+        "why": "above declared max"
+      },
+      {
+        "key": "height",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "background",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "background",
+        "value": 12345,
+        "why": "wrong type"
+      },
+      {
+        "key": "format",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "format",
+        "value": 12345,
+        "why": "wrong type"
+      },
+      {
+        "key": "maxSizeKb",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "maxSizeKb",
+        "value": 10241,
+        "why": "above declared max"
+      },
+      {
+        "key": "maxSizeKb",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "threshold",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "threshold",
+        "value": 255,
+        "why": "above declared max"
+      },
+      {
+        "key": "threshold",
+        "value": "not-a-number",
+        "why": "wrong type"
+      }
+    ]
+  },
+  {
     "id": "optimize-for-web",
     "name": "Optimize for Web",
     "modality": "image",

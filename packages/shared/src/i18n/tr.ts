@@ -760,6 +760,11 @@ export const tr: TranslationKeys = {
       name: "Görüntüyü 500 KB'a Sıkıştır",
       description: "Görüntü dosya boyutunu 500 KB'ın altına küçültün",
     },
+    "signature-for-forms": {
+      name: "Formlar için İmza",
+      description:
+        "İmzayı mürekkebe kadar kırpın, tam piksel boyutunu ayarlayın ve KB sınırının altında tutun",
+    },
     "optimize-for-web": {
       name: "Web İçin Optimize Et",
       description:
@@ -1651,6 +1656,32 @@ export const tr: TranslationKeys = {
       original: "Orijinal: {size} KB",
       processed: "İşlenmiş: {size} KB",
       saved: "Tasarruf: {percent}%",
+    },
+    "signature-for-forms": {
+      description:
+        "Kağıdı beyazlatın, mürekkebe kadar kırpın ve formun istediği tam piksel boyutuna sığdırın. Sonuç boyut sınırının altına inmezse işlem büyük bir dosya döndürmek yerine reddedilir.",
+      preset: "Portal boyutu",
+      presetCustom: "Özel boyut",
+      width: "Genişlik (px)",
+      height: "Yükseklik (px)",
+      background: "Arka plan",
+      white: "Beyaz",
+      transparent: "Saydam",
+      format: "Biçim",
+      transparentNeedsPng:
+        "Saydam arka plan PNG gerektirir, bu yüzden dosya PNG olarak kaydedilir.",
+      maxSizeKb: "En büyük boyut (KB)",
+      capHint:
+        "İmza tam piksel boyutunda bu sınırın altına inmezse işlem, fazla büyük bir dosya döndürmek yerine sayılarla birlikte başarısız olur.",
+      threshold: "Mürekkep eşiği",
+      thresholdHint:
+        "Düşük değer yalnızca koyu çizgileri tutar; soluk kalem çizgilerini tutmak için yükseltin.",
+      enterSize: "Önce tam piksel boyutunu ve boyut sınırını girin.",
+      submit: "İmzayı hazırla",
+      submitBatch: "{count} imza hazırla",
+      progressLabel: "İmza hazırlanıyor",
+      progressLabelBatch: "{count} imza hazırlanıyor",
+      resultSize: "{width} x {height} px boyutunda {size} KB",
     },
     resize: {
       auto: "Otomatik",
@@ -6294,6 +6325,8 @@ export const tr: TranslationKeys = {
       NOT_ANIMATED:
         "Bu dosya animasyonlu bir GIF değil. Animasyonlu bir GIF seçin ve tekrar deneyin.",
       NO_PENDING_ENROLLMENT: "Devam eden bir iki adımlı giriş kurulumu yok. Yeniden başlatın.",
+      NO_SIGNATURE_INK:
+        "Bu eşikte imza mürekkebi bulunamadı. Eşiği yükseltin veya daha koyu bir tarama yükleyin.",
       OIDC_DISCOVERY_FAILED: "Çoklu oturum açma sağlayıcısına ulaşılamadı.",
       OIDC_DISCOVERY_TIMEOUT: "Çoklu oturum açma sağlayıcısı zamanında yanıt vermedi.",
       OIDC_END_SESSION_INVALID: "Çoklu oturum açma çıkış adresi geçerli değil.",

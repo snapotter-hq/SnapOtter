@@ -1,8 +1,8 @@
 ---
 description: "Полный справочник REST API. Эндпоинты инструментов, пакетная обработка, конвейеры, файловая библиотека, аутентификация, команды и административные операции."
-i18n_source_hash: 709e5f6e39a4
+i18n_source_hash: e81634f72a1f
 i18n_provenance: human
-i18n_output_hash: 154b9c69f0c9
+i18n_output_hash: 16a3d900871e
 i18n_hash_version: 2
 ---
 
@@ -173,6 +173,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `rotate` | Поворот и отражение | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; только PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF остаются чёрными) |
 | `convert` | Конвертация | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | Сжатие | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |
+| `signature-for-forms` | Подпись для форм | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### Оптимизация {#optimization}
 

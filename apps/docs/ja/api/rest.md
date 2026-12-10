@@ -1,8 +1,8 @@
 ---
 description: "完全な REST API リファレンス。ツールエンドポイント、バッチ処理、パイプライン、ファイルライブラリ、認証、チーム、管理者操作。"
-i18n_source_hash: 709e5f6e39a4
+i18n_source_hash: e81634f72a1f
 i18n_provenance: human
-i18n_output_hash: 472adc734b42
+i18n_output_hash: 2b6bdf3c3ac4
 i18n_hash_version: 2
 ---
 
@@ -173,6 +173,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `rotate` | 回転と反転 | `angle`, `horizontal`（bool）, `vertical`（bool）, `transparent`（bool、PNG/WebP/AVIF/TIFF/JXL のみ、JPEG/GIF は黒のまま） |
 | `convert` | 変換 | `format`（jpg/png/webp/avif/tiff/gif/heic/heif）, `quality` |
 | `compress` | 圧縮 | `mode`（quality/targetSize）, `quality`（1–100）, `targetSizeKb` |
+| `signature-for-forms` | フォーム用署名 | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### 最適化 {#optimization}
 

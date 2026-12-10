@@ -49,6 +49,7 @@ const FACTORY_SINGLE_IMAGE_TOOLS = [
   "strip-metadata",
   "vectorize",
   "image-dpi",
+  "signature-for-forms",
 ] as const;
 
 // Non-preset image tools in TOOLS that are NOT in FACTORY_SINGLE_IMAGE_TOOLS:

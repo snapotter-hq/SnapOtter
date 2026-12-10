@@ -748,6 +748,10 @@ export const ko: TranslationKeys = {
       name: "이미지를 500 KB로 압축",
       description: "이미지 파일 크기를 500 KB 미만으로 축소",
     },
+    "signature-for-forms": {
+      name: "양식용 서명",
+      description: "서명을 잉크까지 자르고 정확한 픽셀 크기로 맞춰 KB 한도 아래로 유지",
+    },
     "optimize-for-web": {
       name: "웹 최적화",
       description: "포맷 변환, 품질 조절, 실시간 미리보기로 웹용 이미지 최적화",
@@ -1588,6 +1592,30 @@ export const ko: TranslationKeys = {
       original: "원본: {size} KB",
       processed: "처리 후: {size} KB",
       saved: "절감: {percent}%",
+    },
+    "signature-for-forms": {
+      description:
+        "종이를 흰색으로 정리하고 잉크까지 잘라 낸 뒤 양식이 요구하는 정확한 픽셀 크기에 맞춥니다. 결과가 크기 한도 아래로 들어가지 않으면 큰 파일을 돌려주지 않고 실행을 거부합니다.",
+      preset: "포털 크기",
+      presetCustom: "사용자 지정 크기",
+      width: "너비 (px)",
+      height: "높이 (px)",
+      background: "배경",
+      white: "흰색",
+      transparent: "투명",
+      format: "형식",
+      transparentNeedsPng: "투명 배경에는 PNG가 필요하므로 파일을 PNG로 저장합니다.",
+      maxSizeKb: "최대 크기 (KB)",
+      capHint:
+        "정확한 픽셀 크기에서 이 한도 아래로 들어가지 않으면 너무 큰 파일을 반환하는 대신 숫자를 보여 주며 실패합니다.",
+      threshold: "잉크 임계값",
+      thresholdHint: "낮추면 진한 획만 남고, 올리면 흐린 펜 획도 남습니다.",
+      enterSize: "먼저 정확한 픽셀 크기와 크기 한도를 입력하세요.",
+      submit: "서명 준비",
+      submitBatch: "서명 {count}개 준비",
+      progressLabel: "서명 준비 중",
+      progressLabelBatch: "서명 {count}개 준비 중",
+      resultSize: "{width} x {height} px에서 {size} KB",
     },
     resize: {
       auto: "자동",
@@ -6193,6 +6221,8 @@ export const ko: TranslationKeys = {
       NOT_ANIMATED:
         "이 파일은 애니메이션 GIF가 아닙니다. 애니메이션 GIF를 선택한 후 다시 시도하세요.",
       NO_PENDING_ENROLLMENT: "진행 중인 2단계 인증 설정이 없습니다. 처음부터 다시 시작하세요.",
+      NO_SIGNATURE_INK:
+        "이 임계값에서 서명 잉크를 찾지 못했습니다. 임계값을 높이거나 더 진한 스캔을 업로드하세요.",
       OIDC_DISCOVERY_FAILED: "싱글 사인온 제공자에 연결할 수 없습니다.",
       OIDC_DISCOVERY_TIMEOUT: "싱글 사인온 제공자가 시간 내에 응답하지 않았습니다.",
       OIDC_END_SESSION_INVALID: "싱글 사인온 로그아웃 주소가 올바르지 않습니다.",

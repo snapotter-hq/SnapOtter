@@ -1,8 +1,8 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_source_hash: 709e5f6e39a4
+i18n_source_hash: e81634f72a1f
 i18n_provenance: human
-i18n_output_hash: 4f494f58f838
+i18n_output_hash: 4e8ca90145f9
 i18n_hash_version: 2
 ---
 
@@ -173,6 +173,7 @@ Compressiepresets werken op dezelfde manier. `compress-image-to-20kb`, `compress
 | `rotate` | Roteren & spiegelen | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; alleen PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF blijven zwart) |
 | `convert` | Converteren | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | Comprimeren | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |
+| `signature-for-forms` | Handtekening voor formulieren | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### Optimalisatie {#optimization}
 

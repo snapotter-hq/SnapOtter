@@ -119,6 +119,11 @@ const ConvertSettings = lazy(() =>
 const CompressSettings = lazy(() =>
   import("@/components/tools/compress-settings").then((m) => ({ default: m.CompressSettings })),
 );
+const SignatureForFormsSettings = lazy(() =>
+  import("@/components/tools/signature-for-forms-settings").then((m) => ({
+    default: m.SignatureForFormsSettings,
+  })),
+);
 const CompressPresetSettings = lazy(() =>
   import("@/components/tools/compress-preset-settings").then((m) => ({
     default: m.CompressPresetSettings,
@@ -1034,6 +1039,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["rotate", { livePreview: true, Settings: RotateSettings as never }],
   ["convert", { Settings: ConvertSettings }],
   ["compress", { Settings: CompressSettings }],
+  ["signature-for-forms", { Settings: SignatureForFormsSettings }],
   ["compress-image-to-20kb", { Settings: CompressPresetSettings }],
   ["compress-image-to-50kb", { Settings: CompressPresetSettings }],
   ["compress-image-to-100kb", { Settings: CompressPresetSettings }],

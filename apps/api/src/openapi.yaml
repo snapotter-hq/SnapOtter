@@ -848,6 +848,75 @@ paths:
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
 
+  /api/v1/tools/image/signature-for-forms:
+    post:
+      operationId: signatureForForms
+      tags: [Image]
+      summary: Signature for Forms
+      description: |
+        Crop a signature to its ink, fit it into an exact pixel box, and keep the file under a size cap. A blank or inkless scan is refused with NO_SIGNATURE_INK.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Signature photo or scan to process
+                settings:
+                  type: string
+                  description: |
+                    JSON string with options:
+                    - `width` (integer, default 140) and `height` (integer, default 60) - Exact output box in pixels
+                    - `background` (string, default "white") - One of: white, transparent
+                    - `format` (string, default "png") - One of: png, jpeg. Transparent output is always PNG
+                    - `maxSizeKb` (number, default 10) - Byte cap in KB, where 1 KB = 1000 bytes
+                    - `threshold` (integer 1-254, default 180) - Grayscale ink cutoff
+                    A cap that only fits by shrinking the box fails with TARGET_SIZE_UNREACHABLE.
+            example:
+              file: signature.png
+              settings: '{}'
+      responses:
+        "200":
+          description: Processed signature
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ToolResponse"
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/signature_signature.png
+                originalSize: 1
+                processedSize: 1
+                width: 140
+                height: 60
+                background: white
+                format: png
+                maxSizeKb: 10
+                byteSize: 1
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+
   /api/v1/tools/image/compress-image-to-20kb:
     post:
       operationId: compressImageTo20KbTool

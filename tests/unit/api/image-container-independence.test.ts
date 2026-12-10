@@ -32,6 +32,7 @@ import { registerResize } from "../../../apps/api/src/routes/tools/resize.js";
 import { registerRotate } from "../../../apps/api/src/routes/tools/rotate.js";
 import { registerRoundedCrop } from "../../../apps/api/src/routes/tools/rounded-crop.js";
 import { registerSharpening } from "../../../apps/api/src/routes/tools/sharpening.js";
+import { registerSignatureForForms } from "../../../apps/api/src/routes/tools/signature-for-forms.js";
 import { registerSmartCrop } from "../../../apps/api/src/routes/tools/smart-crop.js";
 import { registerSplit } from "../../../apps/api/src/routes/tools/split.js";
 import { registerStripMetadata } from "../../../apps/api/src/routes/tools/strip-metadata.js";
@@ -91,6 +92,7 @@ beforeAll(() => {
   registerRotate(app);
   registerRoundedCrop(app);
   registerSharpening(app);
+  registerSignatureForForms(app);
   registerSmartCrop(app);
   registerSplit(app);
   registerStripMetadata(app);
@@ -140,6 +142,7 @@ const SETTINGS: Record<string, Record<string, unknown>> = {
   rotate: { angle: 33 },
   "rounded-crop": { borderWidth: 6, borderColor: "#008000" },
   sharpening: { method: "unsharp-mask", amount: 400, radius: 2 },
+  "signature-for-forms": {},
   // In PYTHON_SIDECAR_TOOLS, but the trim strategy never reaches the sidecar
   // and owns seven of the intermediates this issue fixed, so it is driven
   // here rather than waved through with the model-backed tools.

@@ -757,6 +757,11 @@ export const it: TranslationKeys = {
       name: "Comprimi Immagine a 500 KB",
       description: "Riduci la dimensione del file immagine sotto i 500 KB",
     },
+    "signature-for-forms": {
+      name: "Firma per moduli",
+      description:
+        "Ritaglia la firma sull'inchiostro, imposta la dimensione esatta in pixel e resta sotto il limite KB",
+    },
     "optimize-for-web": {
       name: "Ottimizza per il web",
       description:
@@ -1651,6 +1656,32 @@ export const it: TranslationKeys = {
       original: "Originale: {size} KB",
       processed: "Elaborato: {size} KB",
       saved: "Risparmiato: {percent}%",
+    },
+    "signature-for-forms": {
+      description:
+        "Schiarisci la carta, ritaglia fino all'inchiostro e adatta la dimensione esatta in pixel richiesta dal modulo. L'elaborazione viene rifiutata se il risultato non sta sotto il limite di dimensione.",
+      preset: "Dimensione portale",
+      presetCustom: "Dimensione personalizzata",
+      width: "Larghezza (px)",
+      height: "Altezza (px)",
+      background: "Sfondo",
+      white: "Bianco",
+      transparent: "Trasparente",
+      format: "Formato",
+      transparentNeedsPng:
+        "Uno sfondo trasparente richiede PNG, quindi il file viene salvato come PNG.",
+      maxSizeKb: "Dimensione massima (KB)",
+      capHint:
+        "Se la firma non sta sotto questo limite alla dimensione esatta in pixel, l'elaborazione fallisce con i numeri invece di restituire un file troppo grande.",
+      threshold: "Soglia inchiostro",
+      thresholdHint:
+        "Un valore basso tiene solo i tratti scuri; alzalo per tenere i tratti di penna sbiaditi.",
+      enterSize: "Inserisci prima la dimensione esatta in pixel e un limite di dimensione.",
+      submit: "Prepara firma",
+      submitBatch: "Prepara {count} firme",
+      progressLabel: "Preparazione firma",
+      progressLabelBatch: "Preparazione di {count} firme",
+      resultSize: "{size} KB a {width} x {height} px",
     },
     resize: {
       auto: "Automatico",
@@ -6307,6 +6338,8 @@ export const it: TranslationKeys = {
       MUST_CHANGE_PASSWORD: "Devi cambiare la password prima di continuare.",
       NOT_ANIMATED: "Questo file non è una GIF animata. Scegli una GIF animata e riprova.",
       NO_PENDING_ENROLLMENT: "Nessuna configurazione a due fattori in corso. Ricominciala.",
+      NO_SIGNATURE_INK:
+        "Nessun inchiostro di firma trovato con questa soglia. Alza la soglia o carica una scansione più scura.",
       OIDC_DISCOVERY_FAILED: "Impossibile raggiungere il provider di accesso singolo.",
       OIDC_DISCOVERY_TIMEOUT: "Il provider di accesso singolo non ha risposto in tempo.",
       OIDC_END_SESSION_INVALID: "L'indirizzo di disconnessione dell'accesso singolo non è valido.",

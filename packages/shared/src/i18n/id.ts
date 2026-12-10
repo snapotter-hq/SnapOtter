@@ -758,6 +758,11 @@ export const id: TranslationKeys = {
       name: "Kompres Gambar ke 500 KB",
       description: "Kurangi ukuran file gambar hingga di bawah 500 KB",
     },
+    "signature-for-forms": {
+      name: "Tanda Tangan untuk Formulir",
+      description:
+        "Potong tanda tangan sampai tinta, atur ukuran piksel persis, dan jaga di bawah batas KB",
+    },
     "optimize-for-web": {
       name: "Optimasi untuk Web",
       description:
@@ -1644,6 +1649,31 @@ export const id: TranslationKeys = {
       original: "Asli: {size} KB",
       processed: "Diproses: {size} KB",
       saved: "Hemat: {percent}%",
+    },
+    "signature-for-forms": {
+      description:
+        "Putihkan kertas, potong sampai tinta, dan pas ke ukuran piksel persis yang diminta formulir. Proses ditolak jika hasilnya tidak muat di bawah batas ukuran.",
+      preset: "Ukuran portal",
+      presetCustom: "Ukuran kustom",
+      width: "Lebar (px)",
+      height: "Tinggi (px)",
+      background: "Latar",
+      white: "Putih",
+      transparent: "Transparan",
+      format: "Format",
+      transparentNeedsPng: "Latar transparan membutuhkan PNG, jadi file disimpan sebagai PNG.",
+      maxSizeKb: "Ukuran maksimum (KB)",
+      capHint:
+        "Jika tanda tangan tidak muat di bawah batas ini pada ukuran piksel persis, proses gagal dengan angkanya, bukan mengembalikan file yang kebesaran.",
+      threshold: "Ambang tinta",
+      thresholdHint:
+        "Nilai rendah hanya menyimpan goresan gelap; naikkan untuk menyimpan goresan pena yang pudar.",
+      enterSize: "Masukkan ukuran piksel persis dan batas ukuran lebih dulu.",
+      submit: "Siapkan tanda tangan",
+      submitBatch: "Siapkan {count} tanda tangan",
+      progressLabel: "Menyiapkan tanda tangan",
+      progressLabelBatch: "Menyiapkan {count} tanda tangan",
+      resultSize: "{size} KB pada {width} x {height} px",
     },
     resize: {
       auto: "Otomatis",
@@ -6284,6 +6314,8 @@ export const id: TranslationKeys = {
       MUST_CHANGE_PASSWORD: "Anda harus mengubah kata sandi sebelum melanjutkan.",
       NOT_ANIMATED: "File ini bukan GIF animasi. Pilih GIF animasi, lalu coba lagi.",
       NO_PENDING_ENROLLMENT: "Tidak ada penyiapan dua faktor yang sedang berlangsung. Mulai lagi.",
+      NO_SIGNATURE_INK:
+        "Tinta tanda tangan tidak ditemukan pada ambang ini. Naikkan ambang atau unggah pindaian yang lebih gelap.",
       OIDC_DISCOVERY_FAILED: "Penyedia single sign-on tidak dapat dihubungi.",
       OIDC_DISCOVERY_TIMEOUT: "Penyedia single sign-on tidak merespons tepat waktu.",
       OIDC_END_SESSION_INVALID: "Alamat keluar single sign-on tidak valid.",

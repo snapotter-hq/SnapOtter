@@ -97,6 +97,26 @@ export const IMAGE_TOOLS: Tool[] = [
       "photo too small",
     ],
   },
+  {
+    id: "signature-for-forms",
+    name: "Signature for Forms",
+    description: "Crop a signature to its ink, set the exact pixel box, and keep it under a KB cap",
+    category: "essentials",
+    icon: "PenTool",
+    route: "/signature-for-forms",
+    modality: "image",
+    acceptedInputs: IMAGE_INPUTS,
+    executionHint: "fast",
+    keywords: [
+      "signature",
+      "signature for forms",
+      "signature size",
+      "signature under 10kb",
+      "passport signature",
+      "exam form signature",
+      "scan signature",
+    ],
+  },
   // Optimization
   {
     id: "optimize-for-web",

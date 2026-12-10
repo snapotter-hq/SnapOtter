@@ -760,6 +760,11 @@ export const sv: TranslationKeys = {
       name: "Komprimera bild till 500 KB",
       description: "Minska bildens filstorlek till under 500 KB",
     },
+    "signature-for-forms": {
+      name: "Signatur för formulär",
+      description:
+        "Beskär signaturen till bläcket, ställ in exakt pixelstorlek och håll den under KB-gränsen",
+    },
     "optimize-for-web": {
       name: "Optimera för webb",
       description:
@@ -1645,6 +1650,30 @@ export const sv: TranslationKeys = {
       original: "Original: {size} KB",
       processed: "Bearbetat: {size} KB",
       saved: "Besparat: {percent}%",
+    },
+    "signature-for-forms": {
+      description:
+        "Gör papperet vitt, beskär till bläcket och passa in i den exakta pixelstorlek formuläret kräver. Körningen avvisas om resultatet inte ryms under storleksgränsen.",
+      preset: "Portalsstorlek",
+      presetCustom: "Anpassad storlek",
+      width: "Bredd (px)",
+      height: "Höjd (px)",
+      background: "Bakgrund",
+      white: "Vit",
+      transparent: "Transparent",
+      format: "Format",
+      transparentNeedsPng: "En transparent bakgrund kräver PNG, så filen sparas som PNG.",
+      maxSizeKb: "Maximal storlek (KB)",
+      capHint:
+        "Om signaturen inte ryms under gränsen vid exakt pixelstorlek misslyckas körningen med siffrorna i stället för att lämna en för stor fil.",
+      threshold: "Bläcktröskel",
+      thresholdHint: "Lägre behåller bara mörka streck; höj för att behålla bleka pennstreck.",
+      enterSize: "Ange först den exakta pixelstorleken och en storleksgräns.",
+      submit: "Förbered signatur",
+      submitBatch: "Förbered {count} signaturer",
+      progressLabel: "Förbereder signatur",
+      progressLabelBatch: "Förbereder {count} signaturer",
+      resultSize: "{size} KB vid {width} x {height} px",
     },
     resize: {
       auto: "Automatisk",
@@ -6278,6 +6307,8 @@ export const sv: TranslationKeys = {
       MUST_CHANGE_PASSWORD: "Du måste byta lösenord innan du fortsätter.",
       NOT_ANIMATED: "Den här filen är inte en animerad GIF. Välj en animerad GIF och försök igen.",
       NO_PENDING_ENROLLMENT: "Ingen konfiguration av tvåfaktorsinloggning pågår. Starta den igen.",
+      NO_SIGNATURE_INK:
+        "Inget signaturbläck hittades vid denna tröskel. Höj tröskeln eller ladda upp en mörkare skanning.",
       OIDC_DISCOVERY_FAILED: "Det gick inte att nå leverantören för enkel inloggning.",
       OIDC_DISCOVERY_TIMEOUT: "Leverantören för enkel inloggning svarade inte i tid.",
       OIDC_END_SESSION_INVALID: "Utloggningsadressen för enkel inloggning är inte giltig.",
