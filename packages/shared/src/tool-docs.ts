@@ -20,7 +20,6 @@ const UNLINKED_TOOL_IDS = new Set<string>([
   "rounded-crop",
   "image-dpi",
   "signature-for-forms",
-  "document-scanner",
   "fill-pdf-form",
 ]);
 

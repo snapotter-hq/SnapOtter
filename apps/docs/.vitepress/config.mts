@@ -434,6 +434,7 @@ function buildBaseTheme() {
                 items: [
                   { text: "Resize Image", link: "/tools/image/resize" },
                   { text: "Crop Image", link: "/tools/image/crop" },
+                  { text: "Scan Document", link: "/tools/image/document-scanner" },
                   { text: "Rotate & Flip Image", link: "/tools/image/rotate" },
                   { text: "Convert Image", link: "/tools/image/convert" },
                   { text: "Compress Image", link: "/tools/image/compress" },
