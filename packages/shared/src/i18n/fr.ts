@@ -722,7 +722,8 @@ export const fr: TranslationKeys = {
     // END conversion-presets
     resize: {
       name: "Redimensionner une image",
-      description: "Redimensionnez par pixels, pourcentage ou presets pour réseaux sociaux",
+      description:
+        "Redimensionnez par pixels, pourcentage ou presets pour réseaux sociaux et photos d'examen",
     },
     crop: {
       name: "Recadrer une image",
@@ -1681,6 +1682,17 @@ export const fr: TranslationKeys = {
       progressLabel: "Redimensionnement en cours",
       maxDimensionExceeded: "Utilisez une taille comprise entre 1 et {max} px.",
       maxPercentageExceeded: "Utilisez une échelle de 1 à {max} %.",
+    },
+    examPresets: {
+      title: "Photo d'examen et d'identité",
+      note: "Tailles officielles de photo et de signature pour les candidatures, les admissions et les visas. Compressez à la limite en Ko avant l'envoi.",
+      photo: "Photo",
+      signature: "Signature",
+      noPixels: "Pas de taille en pixels",
+      kbRange: "{min}-{max} Ko",
+      kbMax: "Jusqu'à {max} Ko",
+      source: "Source :",
+      checked: "vérifié le {date}",
     },
     crop: {
       width: "Largeur",

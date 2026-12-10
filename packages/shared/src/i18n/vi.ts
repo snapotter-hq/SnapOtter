@@ -721,7 +721,7 @@ export const vi: TranslationKeys = {
     // END conversion-presets
     resize: {
       name: "Thay đổi kích thước ảnh",
-      description: "Thay đổi kích thước theo pixel, phần trăm hoặc mẫu mạng xã hội",
+      description: "Đổi kích thước theo pixel, phần trăm hoặc mẫu mạng xã hội và ảnh dự thi",
     },
     crop: {
       name: "Cắt ảnh",
@@ -1670,6 +1670,17 @@ export const vi: TranslationKeys = {
       progressLabel: "Đang thay đổi kích thước",
       maxDimensionExceeded: "Dùng kích thước từ 1 đến {max} px.",
       maxPercentageExceeded: "Dùng tỉ lệ từ 1 đến {max}%.",
+    },
+    examPresets: {
+      title: "Ảnh thi và giấy tờ",
+      note: "Kích thước ảnh và chữ ký chính thức cho đơn xin việc, tuyển sinh và visa. Nén về giới hạn KB trước khi tải lên.",
+      photo: "Ảnh",
+      signature: "Chữ ký",
+      noPixels: "Không có kích thước pixel",
+      kbRange: "{min}-{max} KB",
+      kbMax: "Tối đa {max} KB",
+      source: "Nguồn:",
+      checked: "kiểm tra ngày {date}",
     },
     crop: {
       width: "Chiều rộng",

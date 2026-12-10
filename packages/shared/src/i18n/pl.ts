@@ -719,7 +719,7 @@ export const pl: TranslationKeys = {
     resize: {
       name: "Zmień rozmiar obrazu",
       description:
-        "Zmiana rozmiaru w pikselach, procentach lub według szablonów mediów społecznościowych",
+        "Zmiana rozmiaru w pikselach, procentach lub według szablonów mediów społecznościowych i zdjęć egzaminacyjnych",
     },
     crop: {
       name: "Kadruj obraz",
@@ -1668,6 +1668,17 @@ export const pl: TranslationKeys = {
       progressLabel: "Zmiana rozmiaru",
       maxDimensionExceeded: "Użyj rozmiaru od 1 do {max} px.",
       maxPercentageExceeded: "Użyj skali od 1 do {max}%.",
+    },
+    examPresets: {
+      title: "Zdjęcie egzaminacyjne i dowodowe",
+      note: "Oficjalne wymiary zdjęcia i podpisu do aplikacji o pracę, rekrutacji i wiz. Przed wysłaniem skompresuj do limitu KB.",
+      photo: "Zdjęcie",
+      signature: "Podpis",
+      noPixels: "Brak wymiaru w pikselach",
+      kbRange: "{min}-{max} KB",
+      kbMax: "Do {max} KB",
+      source: "Źródło:",
+      checked: "sprawdzono {date}",
     },
     crop: {
       width: "Szerokość",

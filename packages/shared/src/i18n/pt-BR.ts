@@ -720,7 +720,8 @@ export const ptBR: TranslationKeys = {
     // END conversion-presets
     resize: {
       name: "Redimensionar Imagem",
-      description: "Redimensione por pixels, porcentagem ou presets de redes sociais",
+      description:
+        "Redimensione por pixels, porcentagem ou predefinições de redes sociais e fotos de exame",
     },
     crop: {
       name: "Recortar Imagem",
@@ -1672,6 +1673,17 @@ export const ptBR: TranslationKeys = {
       progressLabel: "Redimensionando",
       maxDimensionExceeded: "Use um tamanho de 1 a {max} px.",
       maxPercentageExceeded: "Use uma escala de 1 a {max}%.",
+    },
+    examPresets: {
+      title: "Foto de exame e identidade",
+      note: "Tamanhos oficiais de foto e assinatura para candidaturas, admissões e vistos. Comprima até o limite em KB antes de enviar.",
+      photo: "Foto",
+      signature: "Assinatura",
+      noPixels: "Sem tamanho em pixels",
+      kbRange: "{min}-{max} KB",
+      kbMax: "Até {max} KB",
+      source: "Fonte:",
+      checked: "verificado em {date}",
     },
     crop: {
       width: "Largura",

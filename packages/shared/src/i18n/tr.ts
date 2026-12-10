@@ -720,7 +720,8 @@ export const tr: TranslationKeys = {
     // END conversion-presets
     resize: {
       name: "Görüntü Boyutlandır",
-      description: "Piksel, yüzde veya sosyal medya şablonlarıyla boyutlandırın",
+      description:
+        "Piksel, yüzde veya sosyal medya ve sınav fotoğrafı ön ayarlarıyla yeniden boyutlandırın",
     },
     crop: {
       name: "Görüntü Kırp",
@@ -1675,6 +1676,17 @@ export const tr: TranslationKeys = {
       progressLabel: "Boyutlandırılıyor",
       maxDimensionExceeded: "1 ile {max} px arasında bir boyut kullanın.",
       maxPercentageExceeded: "%1 ile %{max} arasında bir ölçek kullanın.",
+    },
+    examPresets: {
+      title: "Sınav ve kimlik fotoğrafı",
+      note: "İş başvuruları, kabuller ve vizeler için resmi fotoğraf ve imza boyutları. Yüklemeden önce KB sınırına sıkıştırın.",
+      photo: "Fotoğraf",
+      signature: "İmza",
+      noPixels: "Piksel boyutu yok",
+      kbRange: "{min}-{max} KB",
+      kbMax: "En fazla {max} KB",
+      source: "Kaynak:",
+      checked: "{date} tarihinde doğrulandı",
     },
     crop: {
       width: "Genişlik",

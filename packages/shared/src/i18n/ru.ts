@@ -719,7 +719,8 @@ export const ru: TranslationKeys = {
     // END conversion-presets
     resize: {
       name: "Изменение размера изображения",
-      description: "Изменение размера в пикселях, процентах или по шаблонам соцсетей",
+      description:
+        "Изменяйте размер в пикселях, процентах или по профилям для соцсетей и экзаменационных фото",
     },
     crop: {
       name: "Обрезка изображения",
@@ -1673,6 +1674,17 @@ export const ru: TranslationKeys = {
       progressLabel: "Изменение размера",
       maxDimensionExceeded: "Используйте размер от 1 до {max} px.",
       maxPercentageExceeded: "Используйте масштаб от 1 до {max}%.",
+    },
+    examPresets: {
+      title: "Фото для экзамена и документов",
+      note: "Официальные размеры фото и подписи для заявок, поступления и виз. Перед загрузкой сожмите до предела в КБ.",
+      photo: "Фото",
+      signature: "Подпись",
+      noPixels: "Размер в пикселях не задан",
+      kbRange: "{min}-{max} КБ",
+      kbMax: "До {max} КБ",
+      source: "Источник:",
+      checked: "проверено {date}",
     },
     crop: {
       width: "Ширина",
