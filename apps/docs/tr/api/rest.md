@@ -1,8 +1,8 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
 i18n_hash_version: 2
-i18n_output_hash: 343ca977ea46
-i18n_source_hash: 357de500c044
+i18n_output_hash: 3ec5ef7289da
+i18n_source_hash: 5b7df0eec66f
 i18n_provenance: human
 ---
 

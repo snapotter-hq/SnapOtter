@@ -1,8 +1,8 @@
 ---
 description: "完全な REST API リファレンス。ツールエンドポイント、バッチ処理、パイプライン、ファイルライブラリ、認証、チーム、管理者操作。"
 i18n_hash_version: 2
-i18n_output_hash: ba1f81f8d7c4
-i18n_source_hash: 357de500c044
+i18n_output_hash: c0406adee4f2
+i18n_source_hash: 5b7df0eec66f
 i18n_provenance: human
 ---
 

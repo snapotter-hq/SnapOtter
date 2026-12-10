@@ -1,8 +1,8 @@
 ---
 description: "संपूर्ण REST API संदर्भ। टूल एंडपॉइंट, बैच प्रोसेसिंग, पाइपलाइन, फ़ाइल लाइब्रेरी, प्रमाणीकरण, टीमें और एडमिन संचालन।"
 i18n_hash_version: 2
-i18n_output_hash: e9a4b4ab747d
-i18n_source_hash: 357de500c044
+i18n_output_hash: 8612d526e883
+i18n_source_hash: 5b7df0eec66f
 i18n_provenance: human
 ---
 
