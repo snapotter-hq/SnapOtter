@@ -119,3 +119,56 @@ export async function perPoolHealth(): Promise<
     { active: number; waiting: number; failed: number; oldestWaitingMs: number | null }
   >;
 }
+
+/**
+ * How many waiting jobs a position lookup scans. A deeper backlog only needs
+ * the fact that the job is queued, not an exact spot in it.
+ */
+const QUEUE_POSITION_SCAN_LIMIT = 1000;
+
+/** 1-based place in a waiting list, or null when the job isn't in this page. */
+export function positionInWaiting(
+  waitingIds: ReadonlyArray<string | undefined>,
+  jobId: string,
+): number | null {
+  const index = waitingIds.indexOf(jobId);
+  return index === -1 ? null : index + 1;
+}
+
+/**
+ * Our queue connections retry forever (maxRetriesPerRequest: null), so a
+ * progress replay must not wait on Redis indefinitely just to place a job.
+ */
+const QUEUE_POSITION_TIMEOUT_MS = 2_000;
+
+/**
+ * Position of a still-waiting job in its pool's queue, 1 meaning next. Null
+ * when the job isn't waiting (it is active, finished, or past the scan limit)
+ * or the lookup failed or timed out; the caller still knows it is queued from
+ * its row.
+ */
+export async function queuePositionFor(pool: Pool, jobId: string): Promise<number | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), QUEUE_POSITION_TIMEOUT_MS);
+    timer.unref?.();
+  });
+  try {
+    return await Promise.race([
+      getQueue(pool)
+        .getWaiting(0, QUEUE_POSITION_SCAN_LIMIT - 1)
+        .then((waiting) =>
+          positionInWaiting(
+            waiting.map((job) => job.id),
+            jobId,
+          ),
+        ),
+      timeout,
+    ]);
+  } catch (err) {
+    logger.warn({ err, pool, jobId }, "[queue] position lookup failed");
+    return null;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}

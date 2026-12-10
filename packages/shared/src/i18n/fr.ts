@@ -1505,6 +1505,11 @@ export const fr: TranslationKeys = {
       cancelNotAllowed:
         "Annulation impossible : vous êtes déconnecté ou n'êtes pas autorisé à arrêter ce traitement. Il continue.",
       cancelFailed: "Impossible d'annuler le traitement. Il continue, réessayez.",
+      queuedWaiting: "En file d'attente, en attente d'un créneau libre",
+      queuedPosition: {
+        one: "En file d'attente, position 1",
+        other: "En file d'attente, position {count}",
+      },
     },
     mediaPlayer: {
       unsupported: "Votre navigateur ne prend pas en charge ce format multimédia.",

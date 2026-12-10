@@ -1481,6 +1481,11 @@ export const es: TranslationKeys = {
       cancelNotAllowed:
         "No se pudo cancelar: has cerrado sesión o no tienes permiso para detener este proceso. Sigue en curso.",
       cancelFailed: "No se pudo cancelar el proceso. Sigue en curso, inténtalo de nuevo.",
+      queuedWaiting: "En cola, esperando un turno libre",
+      queuedPosition: {
+        one: "En cola, posición 1",
+        other: "En cola, posición {count}",
+      },
     },
     mediaPlayer: {
       unsupported: "Tu navegador no admite este formato de medios.",

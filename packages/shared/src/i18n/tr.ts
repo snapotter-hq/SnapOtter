@@ -1500,6 +1500,11 @@ export const tr: TranslationKeys = {
       cancelNotAllowed:
         "İptal edilemedi: oturumunuz kapalı ya da bu işlemi durdurma izniniz yok. İşlem sürüyor.",
       cancelFailed: "İşlem iptal edilemedi. Hâlâ sürüyor, tekrar deneyin.",
+      queuedWaiting: "Kuyrukta, boş bir yer bekleniyor",
+      queuedPosition: {
+        one: "Kuyrukta, sıra 1",
+        other: "Kuyrukta, sıra {count}",
+      },
     },
     mediaPlayer: {
       unsupported: "Tarayıcınız bu medya formatını desteklemiyor.",

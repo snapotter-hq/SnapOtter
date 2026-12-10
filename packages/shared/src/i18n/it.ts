@@ -1499,6 +1499,11 @@ export const it: TranslationKeys = {
       cancelNotAllowed:
         "Impossibile annullare: sei disconnesso o non hai il permesso di fermare questa elaborazione. È ancora in corso.",
       cancelFailed: "Impossibile annullare l'elaborazione. È ancora in corso, riprova.",
+      queuedWaiting: "In coda, in attesa di uno slot libero",
+      queuedPosition: {
+        one: "In coda, posizione 1",
+        other: "In coda, posizione {count}",
+      },
     },
     mediaPlayer: {
       unsupported: "Il tuo browser non supporta questo formato multimediale.",

@@ -1454,6 +1454,11 @@ export const ja: TranslationKeys = {
       cancelNotAllowed:
         "キャンセルできません。サインアウトしているか、この処理を停止する権限がありません。処理は続行中です。",
       cancelFailed: "処理をキャンセルできませんでした。処理は続行中です。もう一度お試しください。",
+      queuedWaiting: "キュー待ちです。空き枠を待っています",
+      queuedPosition: {
+        one: "キュー待ちです。位置は1番目です",
+        other: "キュー待ちです。位置は{count}番目です",
+      },
     },
     mediaPlayer: {
       unsupported: "お使いのブラウザはこのメディア形式に対応していません。",
