@@ -3414,6 +3414,18 @@ export const zhCN: TranslationKeys = {
       progressLabel: "正在转换",
     },
     "compress-video": {
+      mode: "模式",
+      modeQuality: "质量",
+      modeTargetSize: "目标大小",
+      preset: "大小预设",
+      presetDiscord: "Discord",
+      presetWhatsApp: "WhatsApp",
+      presetEmail: "电子邮件",
+      presetCustom: "自定义",
+      presetOption: "{name} ({size} MB)",
+      targetSizeHint:
+        "通过选择码率把画面装入你的目标大小。小到放不下可观看画面的目标会直接失败，而不会返回幻灯片般的视频。",
+      targetReached: "已达到 {target} 的目标（结果：{size}）。",
       quality: "压缩程度",
       light: "轻度",
       balanced: "均衡",

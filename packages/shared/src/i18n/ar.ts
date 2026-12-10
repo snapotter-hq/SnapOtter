@@ -3763,6 +3763,18 @@ export const ar: TranslationKeys = {
       progressLabel: "جارٍ التحويل",
     },
     "compress-video": {
+      mode: "الوضع",
+      modeQuality: "الجودة",
+      modeTargetSize: "الحجم المستهدف",
+      preset: "حجم جاهز",
+      presetDiscord: "Discord",
+      presetWhatsApp: "WhatsApp",
+      presetEmail: "البريد الإلكتروني",
+      presetCustom: "مخصص",
+      presetOption: "{name} ({size} MB)",
+      targetSizeHint:
+        "يضبط الصورة على حجمك المستهدف باختيار معدل بت مناسب. الأهداف الأصغر من أن تحمل صورة قابلة للمشاهدة تفشل بدل أن تعيد عرض شرائح.",
+      targetReached: "تم الوصول إلى هدف {target} (النتيجة: {size}).",
       quality: "الضغط",
       light: "خفيف",
       balanced: "متوازن",

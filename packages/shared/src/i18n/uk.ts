@@ -3780,6 +3780,18 @@ export const uk: TranslationKeys = {
       progressLabel: "Конвертація",
     },
     "compress-video": {
+      mode: "Режим",
+      modeQuality: "Якість",
+      modeTargetSize: "Цільовий розмір",
+      preset: "Передустановлений розмір",
+      presetDiscord: "Discord",
+      presetWhatsApp: "WhatsApp",
+      presetEmail: "Ел. пошта",
+      presetCustom: "Власний",
+      presetOption: "{name} ({size} MB)",
+      targetSizeHint:
+        "Підганяє зображення під вашу ціль, добираючи бітрейт. Занадто малі цілі, за яких картинка стає неглядабельною, завершуються помилкою замість слайд-шоу.",
+      targetReached: "Ціль {target} досягнуто (результат: {size}).",
       quality: "Стиснення",
       light: "Легке",
       balanced: "Збалансоване",

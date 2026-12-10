@@ -9038,15 +9038,33 @@
     "registered": true,
     "axes": [
       {
+        "key": "mode",
+        "values": ["quality", "targetSize", null]
+      },
+      {
         "key": "quality",
         "values": ["light", "balanced", "strong", null]
       },
       {
         "key": "resolution",
         "values": ["original", "1080p", "720p", "480p", null]
+      },
+      {
+        "key": "targetSizeKb",
+        "values": [1, 51, 101, null]
       }
     ],
     "invalidProbes": [
+      {
+        "key": "mode",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "mode",
+        "value": 12345,
+        "why": "wrong type"
+      },
       {
         "key": "quality",
         "value": "__snapotter_qa_not_a_member__",
@@ -9065,6 +9083,16 @@
       {
         "key": "resolution",
         "value": 12345,
+        "why": "wrong type"
+      },
+      {
+        "key": "targetSizeKb",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "targetSizeKb",
+        "value": "not-a-number",
         "why": "wrong type"
       }
     ]

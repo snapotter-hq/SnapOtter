@@ -3768,6 +3768,18 @@ export const nl: TranslationKeys = {
       progressLabel: "Converteren",
     },
     "compress-video": {
+      mode: "Modus",
+      modeQuality: "Kwaliteit",
+      modeTargetSize: "Doelgrootte",
+      preset: "Groottevoorinstelling",
+      presetDiscord: "Discord",
+      presetWhatsApp: "WhatsApp",
+      presetEmail: "E-mail",
+      presetCustom: "Aangepast",
+      presetOption: "{name} ({size} MB)",
+      targetSizeHint:
+        "Past het beeld in je doel door een bitrate te kiezen. Doelen die te klein zijn voor een kijkbaar beeld mislukken in plaats van een diashow op te leveren.",
+      targetReached: "Doel van {target} gehaald (resultaat: {size}).",
       quality: "Compressie",
       light: "Licht",
       balanced: "Gebalanceerd",

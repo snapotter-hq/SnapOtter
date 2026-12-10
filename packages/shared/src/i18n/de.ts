@@ -3777,6 +3777,18 @@ export const de: TranslationKeys = {
       progressLabel: "Wird konvertiert",
     },
     "compress-video": {
+      mode: "Modus",
+      modeQuality: "Qualität",
+      modeTargetSize: "Zielgröße",
+      preset: "Größenvorgabe",
+      presetDiscord: "Discord",
+      presetWhatsApp: "WhatsApp",
+      presetEmail: "E-Mail",
+      presetCustom: "Benutzerdefiniert",
+      presetOption: "{name} ({size} MB)",
+      targetSizeHint:
+        "Passt das Bild über eine passende Bitrate in Ihre Zielgröße. Ziele, die zu klein für ein ansehbares Bild sind, schlagen fehl, statt eine Diashow zu liefern.",
+      targetReached: "Ziel von {target} erreicht (Ergebnis: {size}).",
       quality: "Komprimierung",
       light: "Leicht",
       balanced: "Ausgewogen",
