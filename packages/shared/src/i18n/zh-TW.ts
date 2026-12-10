@@ -3736,6 +3736,12 @@ export const zhTW: TranslationKeys = {
     },
     "convert-audio": {
       format: "輸出格式",
+      mode: "模式",
+      modeBitrate: "位元率",
+      modeTargetSize: "目標大小",
+      targetSize: "目標檔案大小",
+      targetSizeHint: "MP3 和 M4A 會選擇不超過此大小的位元率。",
+      targetReached: "已達到目標：{size} / {target}",
       bitrate: "位元率 (kbps)",
       sampleRate: "取樣率 (Hz)",
       sampleRatePreserve: "保留原始",
@@ -6032,6 +6038,11 @@ export const zhTW: TranslationKeys = {
     cancelInstallFailed: "無法取消安裝",
     resetFailed: "重設失敗。請再試一次；如果一直失敗，請聯絡伺服器管理員檢查日誌。",
     codes: {
+      AUDIO_DURATION_UNKNOWN: "無法讀取音訊長度，因此無法計算目標大小。請改用位元率模式。",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "目標大小僅適用於 MP3 和 M4A 輸出。請選擇其中一種，或切換到位元率模式。",
+      AUDIO_TARGET_UNREACHABLE:
+        "即使使用支援的最低位元率，目標對這段音訊長度來說也太小。請選擇更大的目標或更短的片段。",
       MFA_ENROLLMENT_REQUIRED: "管理員要求啟用雙重驗證。請先設定以繼續。",
       ANALYSIS_EXPIRED: "此分析已過期。請重新開始。",
       BACKGROUND_REMOVAL_EXPIRED: "此去背結果已過期。請重新開始。",

@@ -4003,6 +4003,12 @@ export const th: TranslationKeys = {
     },
     "convert-audio": {
       format: "รูปแบบเอาต์พุต",
+      mode: "โหมด",
+      modeBitrate: "บิตเรต",
+      modeTargetSize: "ขนาดเป้าหมาย",
+      targetSize: "ขนาดไฟล์เป้าหมาย",
+      targetSizeHint: "MP3 และ M4A จะเลือกบิตเรตที่อยู่ภายในขนาดนี้หรือต่ำกว่า",
+      targetReached: "ถึงเป้าหมายแล้ว: {size} จาก {target}",
       bitrate: "บิตเรต (kbps)",
       sampleRate: "อัตราสุ่มตัวอย่าง (Hz)",
       sampleRatePreserve: "คงค่าเดิม",
@@ -6301,6 +6307,11 @@ export const th: TranslationKeys = {
     cancelInstallFailed: "ยกเลิกการติดตั้งไม่สำเร็จ",
     resetFailed: "รีเซ็ตไม่สำเร็จ ลองอีกครั้ง และหากยังล้มเหลว ให้ขอให้ผู้ดูแลเซิร์ฟเวอร์ตรวจสอบบันทึก",
     codes: {
+      AUDIO_DURATION_UNKNOWN: "อ่านความยาวของเสียงไม่ได้ จึงคำนวณขนาดเป้าหมายไม่ได้ ใช้โหมดบิตเรตแทน",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "ขนาดเป้าหมายใช้ได้กับเอาต์พุต MP3 และ M4A เลือกหนึ่งในสองหรือสลับไปโหมดบิตเรต",
+      AUDIO_TARGET_UNREACHABLE:
+        "เป้าหมายเล็กเกินไปสำหรับความยาวของเสียง แม้จะใช้บิตเรตต่ำสุดที่รองรับ เลือกเป้าหมายที่ใหญ่ขึ้นหรือคลิปที่สั้นลง",
       MFA_ENROLLMENT_REQUIRED: "ผู้ดูแลระบบของคุณกำหนดให้ใช้การเข้าสู่ระบบแบบสองขั้นตอน ตั้งค่าเพื่อดำเนินการต่อ",
       ANALYSIS_EXPIRED: "การวิเคราะห์นี้หมดอายุแล้ว เริ่มใหม่อีกครั้ง",
       BACKGROUND_REMOVAL_EXPIRED: "การลบพื้นหลังนี้หมดอายุแล้ว เริ่มใหม่อีกครั้ง",

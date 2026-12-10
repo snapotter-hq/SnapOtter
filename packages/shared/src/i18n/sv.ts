@@ -4068,6 +4068,13 @@ export const sv: TranslationKeys = {
     },
     "convert-audio": {
       format: "Utdataformat",
+      mode: "Läge",
+      modeBitrate: "Bithastighet",
+      modeTargetSize: "Målstorlek",
+      targetSize: "Målfilstorlek",
+      targetSizeHint:
+        "MP3 och M4A väljer den bithastighet som håller sig på eller under den här storleken.",
+      targetReached: "Målet uppnått: {size} av {target}",
       bitrate: "Bithastighet (kbps)",
       sampleRate: "Samplingsfrekvens (Hz)",
       sampleRatePreserve: "Behåll original",
@@ -6421,6 +6428,12 @@ export const sv: TranslationKeys = {
     resetFailed:
       "Det gick inte att återställa. Försök igen och be serveradministratören kontrollera loggarna om det fortsätter att misslyckas.",
     codes: {
+      AUDIO_DURATION_UNKNOWN:
+        "Ljudets längd kunde inte läsas, så en målstorlek kan inte beräknas. Använd bithastighetsläget.",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "Målstorlek fungerar med MP3- och M4A-utdata. Välj någon av dem eller byt till bithastighetsläget.",
+      AUDIO_TARGET_UNREACHABLE:
+        "Målet är för litet för ljudets längd, även vid den lägsta bithastighet som stöds. Välj ett större mål eller ett kortare klipp.",
       MFA_ENROLLMENT_REQUIRED:
         "Din administratör kräver tvåfaktorsinloggning. Konfigurera den för att fortsätta.",
       ANALYSIS_EXPIRED: "Den här analysen har gått ut. Börja om.",

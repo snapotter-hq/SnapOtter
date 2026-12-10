@@ -4095,6 +4095,12 @@ export const nl: TranslationKeys = {
     },
     "convert-audio": {
       format: "Uitvoerformaat",
+      mode: "Modus",
+      modeBitrate: "Bitrate",
+      modeTargetSize: "Doelgrootte",
+      targetSize: "Doelbestandsgrootte",
+      targetSizeHint: "MP3 en M4A kiezen de bitrate die op of onder deze grootte blijft.",
+      targetReached: "Doel gehaald: {size} van {target}",
       bitrate: "Bitrate (kbps)",
       sampleRate: "Samplefrequentie (Hz)",
       sampleRatePreserve: "Origineel behouden",
@@ -6455,6 +6461,12 @@ export const nl: TranslationKeys = {
     resetFailed:
       "Resetten is niet gelukt. Probeer het opnieuw en vraag je serverbeheerder de logs te controleren als het blijft mislukken.",
     codes: {
+      AUDIO_DURATION_UNKNOWN:
+        "De lengte van de audio kon niet worden gelezen, dus een doelgrootte kan niet worden berekend. Gebruik de bitratemodus.",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "Doelgrootte werkt met MP3- en M4A-uitvoer. Kies een van deze of schakel over naar de bitratemodus.",
+      AUDIO_TARGET_UNREACHABLE:
+        "Het doel is te klein voor de lengte van de audio, zelfs bij de laagste ondersteunde bitrate. Kies een groter doel of een korter fragment.",
       MFA_ENROLLMENT_REQUIRED:
         "Uw beheerder vereist tweefactorauthenticatie. Stel dit in om door te gaan.",
       ANALYSIS_EXPIRED: "Deze analyse is verlopen. Begin opnieuw.",

@@ -4008,6 +4008,12 @@ export const en = {
     },
     "convert-audio": {
       format: "Output format",
+      mode: "Mode",
+      modeBitrate: "Bitrate",
+      modeTargetSize: "Target size",
+      targetSize: "Target file size",
+      targetSizeHint: "MP3 and M4A pick the bitrate that stays at or under this size.",
+      targetReached: "Target met: {size} of {target}",
       bitrate: "Bitrate (kbps)",
       sampleRate: "Sample rate (Hz)",
       sampleRatePreserve: "Preserve original",
@@ -6341,6 +6347,12 @@ export const en = {
       "Couldn't reset. Try again, and ask your server admin to check the logs if it keeps failing.",
     codes: {
       ANALYSIS_EXPIRED: "This analysis has expired. Start again.",
+      AUDIO_DURATION_UNKNOWN:
+        "The audio's length couldn't be read, so a target size can't be computed. Use bitrate mode instead.",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "Target size works with MP3 and M4A output. Choose one of those, or switch to bitrate mode.",
+      AUDIO_TARGET_UNREACHABLE:
+        "The target is too small for the audio's length, even at the lowest supported bitrate. Choose a larger target or a shorter clip.",
       BACKGROUND_REMOVAL_EXPIRED: "This background removal has expired. Start again.",
       BROWSER_CRASHED: "The browser crashed while rendering. Try again.",
       BROWSER_NOT_AVAILABLE:

@@ -4080,6 +4080,12 @@ export const ptBR: TranslationKeys = {
     },
     "convert-audio": {
       format: "Formato de saída",
+      mode: "Modo",
+      modeBitrate: "Taxa de bits",
+      modeTargetSize: "Tamanho alvo",
+      targetSize: "Tamanho do arquivo alvo",
+      targetSizeHint: "MP3 e M4A escolhem a taxa de bits que fica neste tamanho ou abaixo.",
+      targetReached: "Meta atingida: {size} de {target}",
       bitrate: "Taxa de bits (kbps)",
       sampleRate: "Taxa de amostragem (Hz)",
       sampleRatePreserve: "Manter original",
@@ -6443,6 +6449,12 @@ export const ptBR: TranslationKeys = {
     resetFailed:
       "Não foi possível redefinir. Tente novamente e peça ao administrador do servidor para verificar os logs se continuar falhando.",
     codes: {
+      AUDIO_DURATION_UNKNOWN:
+        "Não foi possível ler a duração do áudio, então um tamanho alvo não pode ser calculado. Use o modo de taxa de bits.",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "O tamanho alvo funciona com saída MP3 e M4A. Escolha uma delas ou mude para o modo de taxa de bits.",
+      AUDIO_TARGET_UNREACHABLE:
+        "A meta é pequena demais para a duração do áudio, mesmo na menor taxa de bits suportada. Escolha uma meta maior ou um trecho mais curto.",
       MFA_ENROLLMENT_REQUIRED:
         "Seu administrador exige login em duas etapas. Configure-o para continuar.",
       ANALYSIS_EXPIRED: "Esta análise expirou. Comece novamente.",

@@ -4002,6 +4002,12 @@ export const ko: TranslationKeys = {
     },
     "convert-audio": {
       format: "출력 형식",
+      mode: "모드",
+      modeBitrate: "비트레이트",
+      modeTargetSize: "목표 크기",
+      targetSize: "목표 파일 크기",
+      targetSizeHint: "MP3와 M4A는 이 크기 이하로 유지되는 비트레이트를 선택합니다.",
+      targetReached: "목표 달성: {size} / {target}",
       bitrate: "비트레이트 (kbps)",
       sampleRate: "샘플 레이트 (Hz)",
       sampleRatePreserve: "원본 유지",
@@ -6333,6 +6339,12 @@ export const ko: TranslationKeys = {
     resetFailed:
       "초기화하지 못했습니다. 다시 시도하고, 계속 실패하면 서버 관리자에게 로그 확인을 요청하세요.",
     codes: {
+      AUDIO_DURATION_UNKNOWN:
+        "오디오 길이를 읽을 수 없어 목표 크기를 계산할 수 없습니다. 비트레이트 모드를 사용하세요.",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "목표 크기는 MP3 및 M4A 출력에서 작동합니다. 둘 중 하나를 선택하거나 비트레이트 모드로 전환하세요.",
+      AUDIO_TARGET_UNREACHABLE:
+        "지원되는 가장 낮은 비트레이트에서도 오디오 길이에 비해 목표가 너무 작습니다. 더 큰 목표나 더 짧은 클립을 선택하세요.",
       MFA_ENROLLMENT_REQUIRED: "관리자가 2단계 로그인을 요구합니다. 계속하려면 설정하세요.",
       ANALYSIS_EXPIRED: "이 분석이 만료되었습니다. 처음부터 다시 시작하세요.",
       BACKGROUND_REMOVAL_EXPIRED: "이 배경 제거 작업이 만료되었습니다. 처음부터 다시 시작하세요.",

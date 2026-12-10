@@ -4065,6 +4065,12 @@ export const vi: TranslationKeys = {
     },
     "convert-audio": {
       format: "Định dạng đầu ra",
+      mode: "Chế độ",
+      modeBitrate: "Tốc độ bit",
+      modeTargetSize: "Kích thước mục tiêu",
+      targetSize: "Kích thước tệp mục tiêu",
+      targetSizeHint: "MP3 và M4A chọn tốc độ bit để tệp bằng hoặc dưới kích thước này.",
+      targetReached: "Đã đạt mục tiêu: {size} trên {target}",
       bitrate: "Tốc độ bit (kbps)",
       sampleRate: "Tần số lấy mẫu (Hz)",
       sampleRatePreserve: "Giữ nguyên gốc",
@@ -6403,6 +6409,12 @@ export const vi: TranslationKeys = {
     resetFailed:
       "Không thể đặt lại. Hãy thử lại, và nếu vẫn thất bại, hãy nhờ quản trị viên máy chủ kiểm tra nhật ký.",
     codes: {
+      AUDIO_DURATION_UNKNOWN:
+        "Không đọc được độ dài âm thanh nên không thể tính kích thước mục tiêu. Hãy dùng chế độ tốc độ bit.",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "Kích thước mục tiêu hoạt động với đầu ra MP3 và M4A. Hãy chọn một trong hai hoặc chuyển sang chế độ tốc độ bit.",
+      AUDIO_TARGET_UNREACHABLE:
+        "Mục tiêu quá nhỏ so với độ dài âm thanh, ngay cả ở tốc độ bit hỗ trợ thấp nhất. Hãy chọn mục tiêu lớn hơn hoặc đoạn ngắn hơn.",
       MFA_ENROLLMENT_REQUIRED: "Quản trị viên yêu cầu đăng nhập hai bước. Thiết lập để tiếp tục.",
       ANALYSIS_EXPIRED: "Bản phân tích này đã hết hạn. Hãy bắt đầu lại.",
       BACKGROUND_REMOVAL_EXPIRED: "Kết quả xóa nền này đã hết hạn. Hãy bắt đầu lại.",

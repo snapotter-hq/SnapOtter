@@ -4103,6 +4103,13 @@ export const de: TranslationKeys = {
     },
     "convert-audio": {
       format: "Ausgabeformat",
+      mode: "Modus",
+      modeBitrate: "Bitrate",
+      modeTargetSize: "Zielgröße",
+      targetSize: "Zieldateigröße",
+      targetSizeHint:
+        "MP3 und M4A wählen die Bitrate, die diese Größe einhält oder unterschreitet.",
+      targetReached: "Ziel erreicht: {size} von {target}",
       bitrate: "Bitrate (kbps)",
       sampleRate: "Abtastrate (Hz)",
       sampleRatePreserve: "Original beibehalten",
@@ -6483,6 +6490,12 @@ export const de: TranslationKeys = {
     resetFailed:
       "Das Zurücksetzen ist fehlgeschlagen. Versuchen Sie es erneut und bitten Sie Ihren Server-Administrator, die Logs zu prüfen, falls es weiterhin fehlschlägt.",
     codes: {
+      AUDIO_DURATION_UNKNOWN:
+        "Die Länge des Audios konnte nicht gelesen werden, daher lässt sich keine Zielgröße berechnen. Verwenden Sie stattdessen den Bitraten-Modus.",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "Die Zielgröße funktioniert mit MP3- und M4A-Ausgabe. Wählen Sie eines davon oder wechseln Sie in den Bitraten-Modus.",
+      AUDIO_TARGET_UNREACHABLE:
+        "Die Zielgröße ist für die Länge des Audios zu klein, selbst bei der niedrigsten unterstützten Bitrate. Wählen Sie eine größere Zielgröße oder einen kürzeren Abschnitt.",
       MFA_ENROLLMENT_REQUIRED:
         "Ihr Administrator verlangt eine Zwei-Faktor-Anmeldung. Richten Sie sie ein, um fortzufahren.",
       ANALYSIS_EXPIRED: "Diese Analyse ist abgelaufen. Beginnen Sie von vorn.",

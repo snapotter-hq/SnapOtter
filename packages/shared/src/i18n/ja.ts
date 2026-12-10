@@ -4026,6 +4026,12 @@ export const ja: TranslationKeys = {
     },
     "convert-audio": {
       format: "出力形式",
+      mode: "モード",
+      modeBitrate: "ビットレート",
+      modeTargetSize: "目標サイズ",
+      targetSize: "目標ファイルサイズ",
+      targetSizeHint: "MP3 と M4A は、このサイズ以下に収まるビットレートを選びます。",
+      targetReached: "目標を達成: {size} / {target}",
       bitrate: "ビットレート (kbps)",
       sampleRate: "サンプルレート (Hz)",
       sampleRatePreserve: "元のまま維持",
@@ -6375,6 +6381,12 @@ export const ja: TranslationKeys = {
     resetFailed:
       "リセットできませんでした。もう一度お試しください。それでも失敗する場合は、サーバー管理者にログの確認を依頼してください。",
     codes: {
+      AUDIO_DURATION_UNKNOWN:
+        "音声の長さを読み取れないため、目標サイズを計算できません。ビットレートモードを使用してください。",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "目標サイズは MP3 と M4A の出力で使用できます。いずれかを選ぶか、ビットレートモードに切り替えてください。",
+      AUDIO_TARGET_UNREACHABLE:
+        "対応する最小ビットレートでも、音声の長さに対して目標が小さすぎます。より大きい目標か短いクリップを選んでください。",
       MFA_ENROLLMENT_REQUIRED: "管理者により二要素認証が必要です。続けるには設定してください。",
       ANALYSIS_EXPIRED: "この分析は期限切れです。最初からやり直してください。",
       BACKGROUND_REMOVAL_EXPIRED: "この背景除去は期限切れです。最初からやり直してください。",

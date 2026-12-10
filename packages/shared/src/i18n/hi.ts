@@ -3815,6 +3815,12 @@ export const hi: TranslationKeys = {
     },
     "convert-audio": {
       format: "आउटपुट फ़ॉर्मैट",
+      mode: "मोड",
+      modeBitrate: "बिटरेट",
+      modeTargetSize: "लक्ष्य आकार",
+      targetSize: "लक्ष्य फ़ाइल आकार",
+      targetSizeHint: "MP3 और M4A वह बिटरेट चुनते हैं जो इस आकार पर या उससे कम रहता है।",
+      targetReached: "लक्ष्य पूरा हुआ: {size} में से {target}",
       bitrate: "बिटरेट (kbps)",
       sampleRate: "सैंपल रेट (Hz)",
       sampleRatePreserve: "मूल बनाए रखें",
@@ -6138,6 +6144,12 @@ export const hi: TranslationKeys = {
     resetFailed:
       "रीसेट नहीं हो सका। फिर से प्रयास करें, और अगर विफलता बनी रहे तो अपने सर्वर व्यवस्थापक से लॉग जांचने के लिए कहें।",
     codes: {
+      AUDIO_DURATION_UNKNOWN:
+        "ऑडियो की लंबाई पढ़ी नहीं जा सकी, इसलिए लक्ष्य आकार की गणना नहीं हो सकती। बिटरेट मोड का उपयोग करें।",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "लक्ष्य आकार MP3 और M4A आउटपुट के साथ काम करता है। इनमें से एक चुनें या बिटरेट मोड पर जाएँ।",
+      AUDIO_TARGET_UNREACHABLE:
+        "समर्थित सबसे कम बिटरेट पर भी ऑडियो की लंबाई के हिसाब से लक्ष्य बहुत छोटा है। बड़ा लक्ष्य या छोटा क्लिप चुनें।",
       MFA_ENROLLMENT_REQUIRED:
         "आपके व्यवस्थापक को दो-चरणीय साइन-इन की आवश्यकता है। जारी रखने के लिए इसे सेट करें।",
       ANALYSIS_EXPIRED: "यह विश्लेषण समाप्त हो गया है। फिर से शुरू करें।",
