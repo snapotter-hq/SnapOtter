@@ -63,6 +63,11 @@ export interface ResultNotes {
   resizedTo?: { width: number; height: number };
   targetKb?: number;
   targetMet?: boolean;
+  /** Compress's minimum-size mode: the floor it aimed for, and what it did (#1065). */
+  minSizeKb?: number;
+  minSizeAlreadyAbove?: boolean;
+  minSizeUpscaledTo?: { width: number; height: number };
+  minSizePadded?: boolean;
   /** Image Enhancement's requested Deep Enhance pass didn't run, and why (#1303). */
   deepEnhanceSkipped?: "failed" | "unavailable" | "animated";
   /** Chart Maker left rows out because their value wasn't a number (#2060). */

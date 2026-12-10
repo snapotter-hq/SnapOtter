@@ -736,7 +736,8 @@ export const tr: TranslationKeys = {
     },
     compress: {
       name: "Görüntü Sıkıştır",
-      description: "Kalite veya hedef boyuta göre dosya boyutunu küçültün",
+      description:
+        "Dosya boyutunu kaliteye veya hedef boyuta göre küçültün ya da bir minimuma yükseltin",
     },
     "compress-image-to-20kb": {
       name: "Görüntüyü 20 KB'a Sıkıştır",
@@ -1627,6 +1628,12 @@ export const tr: TranslationKeys = {
       compressionMode: "Sıkıştırma Modu",
       targetSize: "Hedef Boyut",
       quality: "Kalite",
+      minimumSize: "Minimum Boyut",
+      submitMinSize: "{size} KB'a yükselt",
+      minSizeAlready: "Zaten {size} KB, {min} KB minimumunun üzerinde.",
+      minSizeRaised: "{min} KB minimumuna ulaşmak için {size} KB'a yükseltildi.",
+      minSizeUpscaled: "{min} KB minimumuna ulaşmak için {width} × {height} boyutuna büyütüldü.",
+      minSizePadded: "{min} KB'a ulaşmak için üst veri dolgusuyla tamamlandı.",
       smallestFile: "En küçük dosya",
       bestQuality: "En iyi kalite",
       submit: "Sıkıştır",
@@ -6315,6 +6322,8 @@ export const tr: TranslationKeys = {
       NO_FACE_DETECTED: "Yüz bulunamadı. İyi ışıkta, önden çekilmiş net bir fotoğraf yükleyin.",
       TARGET_SIZE_UNREACHABLE:
         "Bu dosya hedef boyuta kadar küçültülemiyor. Daha büyük bir hedef deneyin.",
+      MIN_SIZE_UNREACHABLE:
+        "Bu dosya minimum boyuta ulaşacak kadar büyütülemiyor. Daha küçük bir minimum deneyin.",
       TOO_MANY_PAGES:
         "Bu PDF'de tek seferde işlenemeyecek kadar çok sayfa var. Daha az sayfa seçip tekrar deneyin.",
       METADATA_DAMAGED:

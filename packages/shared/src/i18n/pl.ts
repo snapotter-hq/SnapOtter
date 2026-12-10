@@ -732,7 +732,8 @@ export const pl: TranslationKeys = {
     convert: { name: "Konwertuj obraz", description: "Konwersja między formatami obrazów" },
     compress: {
       name: "Kompresuj obraz",
-      description: "Zmniejszenie rozmiaru pliku przez jakość lub docelowy rozmiar",
+      description:
+        "Zmniejsz rozmiar pliku przez jakość lub docelowy rozmiar albo zwiększ go do minimum",
     },
     "compress-image-to-20kb": {
       name: "Kompresuj obraz do 20 KB",
@@ -1620,6 +1621,12 @@ export const pl: TranslationKeys = {
       compressionMode: "Tryb kompresji",
       targetSize: "Docelowy rozmiar",
       quality: "Jakość",
+      minimumSize: "Minimalny rozmiar",
+      submitMinSize: "Zwiększ do {size} KB",
+      minSizeAlready: "Już {size} KB, powyżej minimum {min} KB.",
+      minSizeRaised: "Zwiększono do {size} KB, aby osiągnąć minimum {min} KB.",
+      minSizeUpscaled: "Powiększono do {width} × {height}, aby osiągnąć minimum {min} KB.",
+      minSizePadded: "Uzupełniono dopełnieniem metadanych, aby osiągnąć {min} KB.",
       smallestFile: "Najmniejszy plik",
       bestQuality: "Najlepsza jakość",
       submit: "Kompresuj",
@@ -6371,6 +6378,8 @@ export const pl: TranslationKeys = {
         "Nie znaleziono twarzy. Prześlij wyraźne zdjęcie zrobione od przodu przy dobrym oświetleniu.",
       TARGET_SIZE_UNREACHABLE:
         "Tego pliku nie da się zmniejszyć do docelowego rozmiaru. Spróbuj większego celu.",
+      MIN_SIZE_UNREACHABLE:
+        "Nie można powiększyć tego pliku do minimalnego rozmiaru. Spróbuj mniejszego minimum.",
       TOO_MANY_PAGES:
         "Ten plik PDF ma zbyt wiele stron, aby przetworzyć je naraz. Wybierz mniej stron i spróbuj ponownie.",
       METADATA_DAMAGED:

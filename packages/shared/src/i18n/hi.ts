@@ -517,7 +517,7 @@ export const hi: TranslationKeys = {
     },
     compress: {
       name: "इमेज कंप्रेस",
-      description: "क्वालिटी या टार्गेट साइज़ के अनुसार फाइल का आकार घटाएं",
+      description: "क्वालिटी या टार्गेट साइज़ के अनुसार फाइल का आकार घटाएं या न्यूनतम तक बढ़ाएं",
     },
     "compress-image-to-20kb": {
       name: "इमेज को 20 KB में कंप्रेस करें",
@@ -1391,6 +1391,12 @@ export const hi: TranslationKeys = {
       compressionMode: "कंप्रेशन मोड",
       targetSize: "टार्गेट साइज़",
       quality: "क्वालिटी",
+      minimumSize: "न्यूनतम आकार",
+      submitMinSize: "{size} KB तक बढ़ाएं",
+      minSizeAlready: "पहले से {size} KB है, जो {min} KB के न्यूनतम से अधिक है।",
+      minSizeRaised: "{min} KB के न्यूनतम तक पहुंचने के लिए {size} KB तक बढ़ाया गया।",
+      minSizeUpscaled: "{min} KB के न्यूनतम तक पहुंचने के लिए {width} × {height} तक बड़ा किया गया।",
+      minSizePadded: "{min} KB तक पहुंचने के लिए मेटाडेटा पैडिंग जोड़ी गई।",
       smallestFile: "सबसे छोटी फाइल",
       bestQuality: "सर्वोत्तम क्वालिटी",
       submit: "कंप्रेस करें",
@@ -6022,6 +6028,7 @@ export const hi: TranslationKeys = {
         "चार्ट मेकर इस फ़ाइल से चार्ट डेटा नहीं पढ़ सका। ऐसी CSV या JSON इस्तेमाल करें जिसमें हर पंक्ति में एक लेबल और शून्य या उससे बड़ी संख्या हो, और डेटा बहुत बड़ा होने पर कम पंक्तियाँ रखें।",
       NO_FACE_DETECTED: "कोई चेहरा नहीं मिला। अच्छी रोशनी में सामने से ली गई साफ़ फ़ोटो अपलोड करें।",
       TARGET_SIZE_UNREACHABLE: "यह फ़ाइल टारगेट साइज़ जितनी छोटी नहीं की जा सकती। बड़ा टारगेट आज़माएँ।",
+      MIN_SIZE_UNREACHABLE: "इस फ़ाइल को न्यूनतम आकार तक बड़ा नहीं किया जा सकता। छोटा न्यूनतम आज़माएँ।",
       TOO_MANY_PAGES:
         "इस PDF में एक साथ प्रोसेस करने के लिए बहुत ज़्यादा पेज हैं। कम पेज चुनें और दोबारा कोशिश करें।",
       METADATA_DAMAGED:

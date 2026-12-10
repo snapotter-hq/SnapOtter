@@ -18,6 +18,13 @@ export function pickResultNotes(source: unknown): ResultNotes | null {
   }
   if (typeof raw.targetKb === "number") notes.targetKb = raw.targetKb;
   if (typeof raw.targetMet === "boolean") notes.targetMet = raw.targetMet;
+  if (typeof raw.minSizeKb === "number") notes.minSizeKb = raw.minSizeKb;
+  if (raw.minSizeAlreadyAbove === true) notes.minSizeAlreadyAbove = true;
+  if (raw.minSizePadded === true) notes.minSizePadded = true;
+  const upscaled = raw.minSizeUpscaledTo as { width?: unknown; height?: unknown } | undefined;
+  if (upscaled && typeof upscaled.width === "number" && typeof upscaled.height === "number") {
+    notes.minSizeUpscaledTo = { width: upscaled.width, height: upscaled.height };
+  }
   const skipped = raw.deepEnhanceSkipped;
   if (skipped === "failed" || skipped === "unavailable" || skipped === "animated") {
     notes.deepEnhanceSkipped = skipped;

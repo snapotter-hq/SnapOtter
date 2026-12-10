@@ -309,6 +309,117 @@ async function noisyPng(width: number, height: number): Promise<Buffer> {
     .toBuffer();
 }
 
+describe("minimum size mode (#1065)", () => {
+  async function noisyJpeg(width: number, height: number, quality: number): Promise<Buffer> {
+    const raw = Buffer.alloc(width * height * 3);
+    let seed = 9876543;
+    for (let i = 0; i < raw.length; i++) {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      raw[i] = seed & 0xff;
+    }
+    return await sharp(raw, { raw: { width, height, channels: 3 } })
+      .jpeg({ quality })
+      .toBuffer();
+  }
+
+  it("raises a below-floor JPEG to at least the floor without a big overshoot", async () => {
+    const input = await noisyJpeg(200, 150, 40);
+    expect(input.length).toBeLessThan(20_000);
+
+    const res = await postTool({ mode: "minSize", minSizeKb: 20 }, input, "tiny.jpg", "image/jpeg");
+
+    expect(res.statusCode, res.body.slice(0, 300)).toBe(200);
+    const result = JSON.parse(res.body);
+    expect(result.processedSize).toBeGreaterThanOrEqual(20_000);
+    expect(result.processedSize).toBeLessThanOrEqual(24_000);
+    expect(result.minSizeKb).toBe(20);
+    expect(result.minSizeAlreadyAbove).toBeUndefined();
+
+    const dlRes = await app.inject({
+      method: "GET",
+      url: result.downloadUrl,
+      headers: { authorization: `Bearer ${adminToken}` },
+    });
+    const meta = await sharp(dlRes.rawPayload).metadata();
+    expect(meta.format).toBe("jpeg");
+  });
+
+  it("leaves a file that already clears the floor unchanged", async () => {
+    const input = await noisyJpeg(400, 300, 90);
+    expect(input.length).toBeGreaterThan(10_000);
+
+    const res = await postTool(
+      { mode: "minSize", minSizeKb: 10 },
+      input,
+      "large.jpg",
+      "image/jpeg",
+    );
+
+    expect(res.statusCode, res.body.slice(0, 300)).toBe(200);
+    const result = JSON.parse(res.body);
+    expect(result.processedSize).toBe(result.originalSize);
+    expect(result.minSizeAlreadyAbove).toBe(true);
+  });
+
+  it("refuses a floor no lever can reach, with the stable code", async () => {
+    const input = await sharp({
+      create: { width: 200, height: 150, channels: 3, background: "#336699" },
+    })
+      .png()
+      .toBuffer();
+
+    const res = await postTool(
+      { mode: "minSize", minSizeKb: 50_000 },
+      input,
+      "flat.png",
+      "image/png",
+    );
+
+    expect(res.statusCode).toBe(400);
+    const body = JSON.parse(res.body);
+    expect(body.code).toBe("MIN_SIZE_UNREACHABLE");
+    expect(body.error).toMatch(/Couldn't raise this image to 50000 KB/);
+  });
+
+  it("leaves an APNG that already clears the floor untouched", async () => {
+    const apng = readFixture(fixtures.image.animated.apng);
+    const res = await postTool(
+      { mode: "minSize", minSizeKb: 0.001 },
+      apng,
+      "animated.apng",
+      "image/png",
+    );
+    expect(res.statusCode, res.body.slice(0, 300)).toBe(200);
+    const result = JSON.parse(res.body);
+    expect(result.processedSize).toBe(result.originalSize);
+    expect(result.minSizeAlreadyAbove).toBe(true);
+  });
+
+  it("refuses a below-floor APNG instead of flattening its frames", async () => {
+    const apng = readFixture(fixtures.image.animated.apng);
+    const res = await postTool(
+      { mode: "minSize", minSizeKb: 50_000 },
+      apng,
+      "animated.apng",
+      "image/png",
+    );
+    expect(res.statusCode).toBe(400);
+    const body = JSON.parse(res.body);
+    expect(body.code).toBe("MULTI_FRAME_UNSUPPORTED");
+    expect(body.error).toMatch(/animated PNG can't be raised/);
+  });
+
+  it("requires minSizeKb in minimum-size mode", async () => {
+    for (const settings of [{ mode: "minSize" }, { mode: "minSize", minimumKb: 20 }]) {
+      const res = await postTool(settings);
+      expect(res.statusCode).toBe(400);
+      const body = JSON.parse(res.body);
+      expect(body.error).toBe("Invalid settings");
+      expect(body.details).toMatch(/minSizeKb/);
+    }
+  });
+});
+
 describe("target size semantics and reporting (#1272)", () => {
   it("treats KB as 1000 bytes, the way upload forms count it", async () => {
     // With 1024-byte KB this portrait came back at 10,179 bytes for a 10 KB

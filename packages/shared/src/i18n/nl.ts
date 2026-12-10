@@ -736,7 +736,8 @@ export const nl: TranslationKeys = {
     },
     compress: {
       name: "Afbeelding comprimeren",
-      description: "Bestandsgrootte verkleinen op kwaliteit of doelgrootte",
+      description:
+        "Verklein de bestandsgrootte op kwaliteit of doelgrootte, of verhoog tot een minimum",
     },
     "compress-image-to-20kb": {
       name: "Afbeelding comprimeren tot 20 KB",
@@ -1629,6 +1630,12 @@ export const nl: TranslationKeys = {
       compressionMode: "Compressiemodus",
       targetSize: "Doelgrootte",
       quality: "Kwaliteit",
+      minimumSize: "Minimale grootte",
+      submitMinSize: "Verhogen tot {size} KB",
+      minSizeAlready: "Al {size} KB, boven het minimum van {min} KB.",
+      minSizeRaised: "Verhoogd tot {size} KB om het minimum van {min} KB te halen.",
+      minSizeUpscaled: "Opgeschaald naar {width} × {height} om {min} KB te halen.",
+      minSizePadded: "Aangevuld met metadata-opvulling om {min} KB te halen.",
       smallestFile: "Kleinste bestand",
       bestQuality: "Beste kwaliteit",
       submit: "Comprimeren",
@@ -6338,6 +6345,8 @@ export const nl: TranslationKeys = {
         "Er is geen gezicht gevonden. Upload een scherpe foto van voren met goede belichting.",
       TARGET_SIZE_UNREACHABLE:
         "Dit bestand kan niet klein genoeg worden gemaakt voor de doelgrootte. Probeer een groter doel.",
+      MIN_SIZE_UNREACHABLE:
+        "Dit bestand kan niet groot genoeg worden gemaakt voor de minimale grootte. Probeer een kleinere minimale grootte.",
       TOO_MANY_PAGES:
         "Deze pdf heeft te veel pagina's om in één keer te verwerken. Kies minder pagina's en probeer het opnieuw.",
       METADATA_DAMAGED:

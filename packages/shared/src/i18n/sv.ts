@@ -736,7 +736,8 @@ export const sv: TranslationKeys = {
     },
     compress: {
       name: "Komprimera bild",
-      description: "Minska filstorleken via kvalitet eller målstorlek",
+      description:
+        "Minska filstorleken via kvalitet eller målstorlek, eller öka den till ett minimum",
     },
     "compress-image-to-20kb": {
       name: "Komprimera bild till 20 KB",
@@ -1622,6 +1623,12 @@ export const sv: TranslationKeys = {
       compressionMode: "Komprimeringsmetod",
       targetSize: "Målstorlek",
       quality: "Kvalitet",
+      minimumSize: "Minsta storlek",
+      submitMinSize: "Öka till {size} KB",
+      minSizeAlready: "Redan {size} KB, över minimigränsen {min} KB.",
+      minSizeRaised: "Ökad till {size} KB för att nå minimigränsen {min} KB.",
+      minSizeUpscaled: "Uppskalad till {width} × {height} för att nå {min} KB.",
+      minSizePadded: "Fylldes ut med metadatapadding för att nå {min} KB.",
       smallestFile: "Minsta fil",
       bestQuality: "Bästa kvalitet",
       submit: "Komprimera",
@@ -6307,6 +6314,8 @@ export const sv: TranslationKeys = {
         "Inget ansikte hittades. Ladda upp ett skarpt foto taget rakt framifrån i bra ljus.",
       TARGET_SIZE_UNREACHABLE:
         "Filen kan inte göras tillräckligt liten för målstorleken. Prova ett större mål.",
+      MIN_SIZE_UNREACHABLE:
+        "Filen kan inte göras tillräckligt stor för den minsta storleken. Prova en mindre minsta storlek.",
       TOO_MANY_PAGES:
         "Den här PDF-filen har för många sidor för att bearbetas på en gång. Välj färre sidor och försök igen.",
       METADATA_DAMAGED:

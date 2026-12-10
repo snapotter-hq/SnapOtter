@@ -724,7 +724,10 @@ export const ko: TranslationKeys = {
     crop: { name: "이미지 크롭", description: "자유 크롭, 비율 프리셋, 도형 크롭" },
     rotate: { name: "이미지 회전 및 뒤집기", description: "이미지 회전, 뒤집기 및 기울기 보정" },
     convert: { name: "이미지 변환", description: "이미지 포맷 간 변환" },
-    compress: { name: "이미지 압축", description: "품질 또는 목표 크기로 파일 크기 축소" },
+    compress: {
+      name: "이미지 압축",
+      description: "품질 또는 목표 크기로 파일 크기를 줄이거나 최소 크기까지 늘립니다",
+    },
     "compress-image-to-20kb": {
       name: "이미지를 20 KB로 압축",
       description: "이미지 파일 크기를 20 KB 미만으로 축소",
@@ -1564,6 +1567,12 @@ export const ko: TranslationKeys = {
       compressionMode: "압축 모드",
       targetSize: "목표 크기",
       quality: "품질",
+      minimumSize: "최소 크기",
+      submitMinSize: "{size} KB로 늘리기",
+      minSizeAlready: "이미 {size} KB로 최소 {min} KB 이상입니다",
+      minSizeRaised: "최소 {min} KB를 맞추기 위해 {size} KB로 늘렸습니다",
+      minSizeUpscaled: "최소 {min} KB에 도달하기 위해 {width} × {height}로 확대했습니다",
+      minSizePadded: "메타데이터 패딩으로 {min} KB까지 채웠습니다",
       smallestFile: "최소 파일",
       bestQuality: "최고 품질",
       submit: "압축",
@@ -6215,6 +6224,8 @@ export const ko: TranslationKeys = {
         "얼굴을 찾지 못했습니다. 조명이 좋은 곳에서 정면으로 찍은 선명한 사진을 업로드하세요.",
       TARGET_SIZE_UNREACHABLE:
         "이 파일은 목표 크기만큼 줄일 수 없습니다. 더 큰 목표 크기를 시도하세요.",
+      MIN_SIZE_UNREACHABLE:
+        "이 파일을 최소 크기까지 키울 수 없습니다. 더 작은 최소 크기를 사용해 보세요.",
       TOO_MANY_PAGES:
         "이 PDF는 페이지가 너무 많아 한 번에 처리할 수 없습니다. 페이지를 줄이고 다시 시도하세요.",
       METADATA_DAMAGED:

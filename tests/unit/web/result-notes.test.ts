@@ -109,6 +109,32 @@ describe("pickResultNotes", () => {
   it("drops a Deep Enhance reason it doesn't know", () => {
     expect(pickResultNotes({ deepEnhanceSkipped: "sideways" })).toBeNull();
   });
+
+  // #1065: minimum-size mode says which lever reached the floor.
+  it("keeps minimum-size notes and what the tool did", () => {
+    expect(
+      pickResultNotes({
+        jobId: "x",
+        minSizeKb: 20,
+        minSizeUpscaledTo: { width: 1600, height: 1200 },
+        minSizePadded: true,
+      }),
+    ).toEqual({
+      minSizeKb: 20,
+      minSizeUpscaledTo: { width: 1600, height: 1200 },
+      minSizePadded: true,
+    });
+    expect(pickResultNotes({ minSizeKb: 20, minSizeAlreadyAbove: true })).toEqual({
+      minSizeKb: 20,
+      minSizeAlreadyAbove: true,
+    });
+  });
+
+  it("drops a malformed minimum-size upscale", () => {
+    expect(pickResultNotes({ minSizeKb: 20, minSizeUpscaledTo: { width: 1 } })).toEqual({
+      minSizeKb: 20,
+    });
+  });
 });
 
 describe("hasResultWarning", () => {

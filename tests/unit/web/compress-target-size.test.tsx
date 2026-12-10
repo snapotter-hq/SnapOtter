@@ -34,6 +34,7 @@ vi.mock("@/hooks/use-tool-processor", () => ({
 
 import {
   CompressControls,
+  CompressMinSizeNote,
   CompressResizeNote,
   CompressSettings,
 } from "@/components/tools/compress-settings";
@@ -51,6 +52,23 @@ describe("CompressControls target size units (#1272)", () => {
     fireEvent.change(screen.getByRole("combobox"), { target: { value: "MB" } });
 
     expect(onChange).toHaveBeenLastCalledWith({ mode: "targetSize", targetSizeKb: 2000 });
+  });
+});
+
+describe("CompressControls minimum size mode (#1065)", () => {
+  it("only offers the minimum-size mode where it is supported", () => {
+    render(<CompressControls onChange={vi.fn()} />);
+    expect(screen.queryByRole("button", { name: "Minimum Size" })).toBeNull();
+  });
+
+  it("sends the floor in KB", () => {
+    const onChange = vi.fn();
+    render(<CompressControls onChange={onChange} allowMinSize />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Minimum Size" }));
+    fireEvent.change(screen.getByLabelText("Minimum Size (KB)"), { target: { value: "20" } });
+
+    expect(onChange).toHaveBeenLastCalledWith({ mode: "minSize", minSizeKb: 20 });
   });
 });
 
@@ -192,5 +210,60 @@ describe("CompressResizeNote (#1272, #1292)", () => {
 
     expect(screen.getByText("1 of 2 images were scaled down to fit 20 KB.")).toBeTruthy();
     expect(screen.queryByText(/Resized to/)).toBeNull();
+  });
+});
+
+describe("CompressMinSizeNote (#1065)", () => {
+  function stageResult(notes: ResultNotes | null, processedSize: number) {
+    useFileStore
+      .getState()
+      .setFiles([new File([new ArrayBuffer(8)], "a.jpg", { type: "image/jpeg" })]);
+    useFileStore.getState().updateEntry(0, {
+      status: "completed",
+      processedUrl: "blob:result",
+      processedSize,
+      resultNotes: notes,
+    });
+    useFileStore.getState().setSelectedIndex(0);
+  }
+
+  beforeEach(() => {
+    useFileStore.getState().reset();
+  });
+
+  it("says the file was already above the floor", () => {
+    stageResult({ minSizeKb: 20, minSizeAlreadyAbove: true }, 30_000);
+    render(<CompressMinSizeNote />);
+
+    expect(screen.getByText("Already 30 KB, at or above the 20 KB minimum.")).toBeTruthy();
+  });
+
+  it("says how far it was raised", () => {
+    stageResult({ minSizeKb: 20 }, 21_500);
+    render(<CompressMinSizeNote />);
+
+    expect(screen.getByText("Raised to 21.5 KB to meet the 20 KB minimum.")).toBeTruthy();
+  });
+
+  it("names an upscale and metadata padding when they were used", () => {
+    stageResult(
+      {
+        minSizeKb: 20,
+        minSizeUpscaledTo: { width: 1600, height: 1200 },
+        minSizePadded: true,
+      },
+      20_000,
+    );
+    render(<CompressMinSizeNote />);
+
+    expect(screen.getByText("Upscaled to 1600 × 1200 to reach the 20 KB minimum.")).toBeTruthy();
+    expect(screen.getByText("Topped up with metadata padding to reach 20 KB.")).toBeTruthy();
+  });
+
+  it("stays silent outside minimum-size mode", () => {
+    stageResult({ targetKb: 20 }, 10_000);
+    const { container } = render(<CompressMinSizeNote />);
+
+    expect(container.textContent).toBe("");
   });
 });

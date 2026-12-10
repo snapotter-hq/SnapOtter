@@ -266,7 +266,7 @@ describe("compress route target-size buffer reuse and size guard (#1379)", () =>
     expect(compressDetailedMock).not.toHaveBeenCalled();
   });
 
-  it("keeps both quality and targetSize modes reachable in pairwise sampling (#2615)", () => {
+  it("keeps every mode reachable in pairwise sampling (#2615)", () => {
     const { config } = requireCompressConfig();
     const axes = deriveAxes(config.settingsSchema);
     const base = pairwiseSettingsFor("compress");
@@ -276,6 +276,6 @@ describe("compress route target-size buffer reuse and size guard (#1379)", () =>
       .filter((parsed): parsed is { success: true; data: { mode: string } } => parsed.success);
 
     const modes = new Set(cases.map((c) => c.data.mode));
-    expect(modes).toEqual(new Set(["quality", "targetSize"]));
+    expect(modes).toEqual(new Set(["quality", "targetSize", "minSize"]));
   });
 });

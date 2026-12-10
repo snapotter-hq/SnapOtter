@@ -735,7 +735,8 @@ export const ru: TranslationKeys = {
     },
     compress: {
       name: "Сжатие изображения",
-      description: "Уменьшение размера файла по качеству или целевому размеру",
+      description:
+        "Уменьшайте размер файла по качеству или целевому размеру либо увеличивайте до минимума",
     },
     "compress-image-to-20kb": {
       name: "Сжатие изображения до 20 KB",
@@ -1625,6 +1626,12 @@ export const ru: TranslationKeys = {
       compressionMode: "Режим сжатия",
       targetSize: "Целевой размер",
       quality: "Качество",
+      minimumSize: "Минимальный размер",
+      submitMinSize: "Увеличить до {size} KB",
+      minSizeAlready: "Уже {size} KB, что не меньше минимума {min} KB.",
+      minSizeRaised: "Увеличено до {size} KB, чтобы достичь минимума {min} KB.",
+      minSizeUpscaled: "Увеличено до {width} × {height}, чтобы достичь минимума {min} KB.",
+      minSizePadded: "Дополнено метаданными до {min} KB.",
       smallestFile: "Минимальный файл",
       bestQuality: "Лучшее качество",
       submit: "Сжать",
@@ -6362,6 +6369,8 @@ export const ru: TranslationKeys = {
       NO_FACE_DETECTED: "Лицо не найдено. Загрузите чёткое фото анфас при хорошем освещении.",
       TARGET_SIZE_UNREACHABLE:
         "Этот файл нельзя уменьшить до целевого размера. Попробуйте задать больший размер.",
+      MIN_SIZE_UNREACHABLE:
+        "Этот файл нельзя увеличить до минимального размера. Попробуйте меньший минимум.",
       TOO_MANY_PAGES:
         "В этом PDF слишком много страниц, чтобы обработать их за один раз. Выберите меньше страниц и попробуйте снова.",
       METADATA_DAMAGED:

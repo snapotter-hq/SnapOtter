@@ -579,7 +579,7 @@
     "axes": [
       {
         "key": "mode",
-        "values": ["quality", "targetSize", null]
+        "values": ["quality", "targetSize", "minSize", null]
       },
       {
         "key": "quality",
@@ -587,6 +587,10 @@
       },
       {
         "key": "targetSizeKb",
+        "values": [1, 51, 101, null]
+      },
+      {
+        "key": "minSizeKb",
         "values": [1, 51, 101, null]
       }
     ],
@@ -623,6 +627,16 @@
       },
       {
         "key": "targetSizeKb",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "minSizeKb",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "minSizeKb",
         "value": "not-a-number",
         "why": "wrong type"
       }

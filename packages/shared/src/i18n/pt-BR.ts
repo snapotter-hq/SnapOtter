@@ -733,7 +733,8 @@ export const ptBR: TranslationKeys = {
     convert: { name: "Converter Imagem", description: "Converta entre formatos de imagem" },
     compress: {
       name: "Comprimir Imagem",
-      description: "Reduza o tamanho do arquivo por qualidade ou tamanho alvo",
+      description:
+        "Reduza o tamanho do arquivo por qualidade ou tamanho alvo, ou aumente até um mínimo",
     },
     "compress-image-to-20kb": {
       name: "Comprimir Imagem para 20 KB",
@@ -1624,6 +1625,12 @@ export const ptBR: TranslationKeys = {
       compressionMode: "Modo de compressão",
       targetSize: "Tamanho alvo",
       quality: "Qualidade",
+      minimumSize: "Tamanho mínimo",
+      submitMinSize: "Aumentar para {size} KB",
+      minSizeAlready: "Já tem {size} KB, acima do mínimo de {min} KB.",
+      minSizeRaised: "Aumentado para {size} KB para atingir o mínimo de {min} KB.",
+      minSizeUpscaled: "Ampliado para {width} × {height} para atingir o mínimo de {min} KB.",
+      minSizePadded: "Completado com preenchimento de metadados para atingir {min} KB.",
       smallestFile: "Menor arquivo",
       bestQuality: "Melhor qualidade",
       submit: "Comprimir",
@@ -6329,6 +6336,8 @@ export const ptBR: TranslationKeys = {
         "Nenhum rosto foi encontrado. Envie uma foto nítida, de frente e com boa iluminação.",
       TARGET_SIZE_UNREACHABLE:
         "Não é possível reduzir este arquivo até o tamanho desejado. Tente um tamanho maior.",
+      MIN_SIZE_UNREACHABLE:
+        "Não é possível aumentar este arquivo o suficiente para o tamanho mínimo. Tente um mínimo menor.",
       TOO_MANY_PAGES:
         "Este PDF tem páginas demais para processar de uma vez. Escolha menos páginas e tente novamente.",
       METADATA_DAMAGED:

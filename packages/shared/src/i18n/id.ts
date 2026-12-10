@@ -735,7 +735,8 @@ export const id: TranslationKeys = {
     },
     compress: {
       name: "Kompres Gambar",
-      description: "Kurangi ukuran file berdasarkan kualitas atau ukuran target",
+      description:
+        "Kurangi ukuran file berdasarkan kualitas atau ukuran target, atau naikkan ke minimum",
     },
     "compress-image-to-20kb": {
       name: "Kompres Gambar ke 20 KB",
@@ -1622,6 +1623,12 @@ export const id: TranslationKeys = {
       compressionMode: "Mode Kompresi",
       targetSize: "Ukuran Target",
       quality: "Kualitas",
+      minimumSize: "Ukuran Minimum",
+      submitMinSize: "Tingkatkan ke {size} KB",
+      minSizeAlready: "Sudah {size} KB, di atas minimum {min} KB.",
+      minSizeRaised: "Dinaikkan ke {size} KB untuk memenuhi minimum {min} KB.",
+      minSizeUpscaled: "Diperbesar ke {width} × {height} untuk mencapai minimum {min} KB.",
+      minSizePadded: "Ditambah dengan padding metadata untuk mencapai {min} KB.",
       smallestFile: "File terkecil",
       bestQuality: "Kualitas terbaik",
       submit: "Kompres",
@@ -6308,6 +6315,8 @@ export const id: TranslationKeys = {
         "Tidak ada wajah yang ditemukan. Unggah foto yang jelas, menghadap depan, dengan pencahayaan yang baik.",
       TARGET_SIZE_UNREACHABLE:
         "File ini tidak dapat diperkecil sampai ukuran target. Coba target yang lebih besar.",
+      MIN_SIZE_UNREACHABLE:
+        "File ini tidak dapat diperbesar cukup untuk ukuran minimum. Coba minimum yang lebih kecil.",
       TOO_MANY_PAGES:
         "PDF ini memiliki terlalu banyak halaman untuk diproses sekaligus. Pilih lebih sedikit halaman dan coba lagi.",
       METADATA_DAMAGED:

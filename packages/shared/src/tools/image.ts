@@ -62,7 +62,7 @@ export const IMAGE_TOOLS: Tool[] = [
   {
     id: "compress",
     name: "Compress Image",
-    description: "Reduce file size by quality or target size",
+    description: "Reduce file size by quality or target size, or raise it to a minimum",
     category: "essentials",
     icon: "Minimize2",
     route: "/compress",
@@ -77,6 +77,10 @@ export const IMAGE_TOOLS: Tool[] = [
       "reduce file size",
       "shrink image",
       "make image smaller",
+      "increase image size",
+      "image too small",
+      "minimum kb",
+      "photo too small",
     ],
   },
   // Optimization
