@@ -5716,7 +5716,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/FeatureNotInstalledError'
         '503':
-          description: OCR kon niet in de wachtrij worden geplaatst
+          description: De server kon de OCR-taak niet in de wachtrij plaatsen (`OCR_QUEUE_FAILED`). Probeer het zo opnieuw; blijft het misgaan, controleer dan of Redis draait en bereikbaar is.
           content:
             application/json:
               schema:
@@ -16981,7 +16981,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/FeatureNotInstalledError'
         '503':
-          description: PDF-OCR kon niet in de wachtrij worden geplaatst
+          description: De server kon de PDF-OCR-taak niet in de wachtrij plaatsen (`OCR_QUEUE_FAILED`). Probeer het zo opnieuw; blijft het misgaan, controleer dan of Redis draait en bereikbaar is.
           content:
             application/json:
               schema:
@@ -35802,9 +35802,9 @@ x-i18n:
       provenance: machine
       outputHash: 5682f9c68b15
     ptr:/paths/~1api~1v1~1tools~1image~1ocr/post/responses/503/description:
-      sourceHash: 8577793223fe
+      sourceHash: b49382a17f77
       provenance: machine
-      outputHash: 02decf907179
+      outputHash: 23e53188a480
     ptr:/paths/~1api~1v1~1tools~1image~1info/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 9c9522ae2cb1
       provenance: machine
@@ -39454,9 +39454,9 @@ x-i18n:
       provenance: machine
       outputHash: 5682f9c68b15
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/responses/503/description:
-      sourceHash: 88465ae2500b
+      sourceHash: e0cd30e33d15
       provenance: machine
-      outputHash: 677c622e03d4
+      outputHash: 81f67687ff60
     ptr:/paths/~1api~1v1~1tools~1files~1chart-maker/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 3ed997a967f0
       provenance: machine

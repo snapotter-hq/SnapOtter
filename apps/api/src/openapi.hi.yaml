@@ -5746,7 +5746,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/FeatureNotInstalledError'
         '503':
-          description: OCR कतार में नहीं डाला जा सका
+          description: सर्वर OCR कार्य को उसकी कतार में नहीं जोड़ सका (`OCR_QUEUE_FAILED`)। थोड़ी देर बाद पुनः प्रयास करें; यदि समस्या बनी रहे, तो जाँचें कि Redis चल रहा है और उस तक पहुँचा जा सकता है।
           content:
             application/json:
               schema:
@@ -17035,7 +17035,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/FeatureNotInstalledError'
         '503':
-          description: PDF OCR कतार में नहीं डाला जा सका
+          description: सर्वर PDF OCR कार्य को उसकी कतार में नहीं जोड़ सका (`OCR_QUEUE_FAILED`)। थोड़ी देर बाद पुनः प्रयास करें; यदि समस्या बनी रहे, तो जाँचें कि Redis चल रहा है और उस तक पहुँचा जा सकता है।
           content:
             application/json:
               schema:
@@ -35868,9 +35868,9 @@ x-i18n:
       provenance: machine
       outputHash: fbf86b8c8a01
     ptr:/paths/~1api~1v1~1tools~1image~1ocr/post/responses/503/description:
-      sourceHash: 8577793223fe
+      sourceHash: b49382a17f77
       provenance: machine
-      outputHash: 19b9eb4a87e2
+      outputHash: 260c4e8bbbf1
     ptr:/paths/~1api~1v1~1tools~1image~1info/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 9c9522ae2cb1
       provenance: machine
@@ -39520,9 +39520,9 @@ x-i18n:
       provenance: machine
       outputHash: fbf86b8c8a01
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/responses/503/description:
-      sourceHash: 88465ae2500b
+      sourceHash: e0cd30e33d15
       provenance: machine
-      outputHash: 295bfdb1f536
+      outputHash: ca4ce868c82b
     ptr:/paths/~1api~1v1~1tools~1files~1chart-maker/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 3ed997a967f0
       provenance: machine

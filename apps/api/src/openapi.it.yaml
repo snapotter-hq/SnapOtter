@@ -5747,7 +5747,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/FeatureNotInstalledError'
         '503':
-          description: Impossibile accodare l'OCR
+          description: Il server non è riuscito ad aggiungere il lavoro OCR alla sua coda (`OCR_QUEUE_FAILED`). Riprova tra poco; se il problema persiste, verifica che Redis sia in esecuzione e raggiungibile.
           content:
             application/json:
               schema:
@@ -17036,7 +17036,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/FeatureNotInstalledError'
         '503':
-          description: Impossibile accodare l'OCR del PDF
+          description: Il server non è riuscito ad aggiungere il lavoro OCR del PDF alla sua coda (`OCR_QUEUE_FAILED`). Riprova tra poco; se il problema persiste, verifica che Redis sia in esecuzione e raggiungibile.
           content:
             application/json:
               schema:
@@ -35872,9 +35872,9 @@ x-i18n:
       provenance: machine
       outputHash: 407f6492e74d
     ptr:/paths/~1api~1v1~1tools~1image~1ocr/post/responses/503/description:
-      sourceHash: 8577793223fe
+      sourceHash: b49382a17f77
       provenance: machine
-      outputHash: f358db67c49c
+      outputHash: c3a234873a58
     ptr:/paths/~1api~1v1~1tools~1image~1info/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 9c9522ae2cb1
       provenance: machine
@@ -39524,9 +39524,9 @@ x-i18n:
       provenance: machine
       outputHash: 407f6492e74d
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/responses/503/description:
-      sourceHash: 88465ae2500b
+      sourceHash: e0cd30e33d15
       provenance: machine
-      outputHash: 874ef4370534
+      outputHash: 29d58fb09c35
     ptr:/paths/~1api~1v1~1tools~1files~1chart-maker/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 3ed997a967f0
       provenance: machine

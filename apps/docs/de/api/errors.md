@@ -1,9 +1,9 @@
 ---
 description: "Das Format des Fehlerkörpers, die stabilen Codes und was bei jedem Code zu tun ist."
 title: "Fehlercodes"
-i18n_source_hash: a39c9f874b28
+i18n_source_hash: 661c32f661f9
 i18n_provenance: machine
-i18n_output_hash: c93c4aded268
+i18n_output_hash: 51b107d01745
 i18n_hash_version: 2
 ---
 
@@ -183,6 +183,7 @@ Tools, Batch-Läufe und Pipelines, die ein optionales KI-Bundle benötigen, verw
 | `TARGET_SIZE_UNREACHABLE` | 400 | Die Komprimierung oder das Größenlimit eines Passfotos kann die Datei selbst nach dem Verkleinern nicht unter die angeforderte Größe bringen. | Fordern Sie eine größere Zielgröße an oder schneiden Sie das Bild zuerst zu. |
 | `TOO_MANY_PAGES` | 400 | Für OCR wurden mehr Seiten angefordert, als es in einem Job verarbeitet. | Wählen Sie mit dem Seitenbereich weniger Seiten aus. |
 | `OCR_OUTPUT_TOO_LARGE` | 500 | OCR auf einem mehrseitigen TIFF hat über alle Seiten mehr als 1.000.000 Byte Text gelesen, mehr, als ein Ergebnis speichern kann. | Teilen Sie das TIFF in kleinere Dateien auf und führen Sie OCR für jede einzeln aus. |
+| `OCR_QUEUE_FAILED` | 503 | Der Server konnte den OCR-Auftrag nicht in die Warteschlange stellen, meist weil Redis oder der Queuedienst nicht erreichbar ist. | Versuchen Sie es in Kürze erneut. Bleibt es dabei, prüfen Sie, ob Redis läuft und erreichbar ist. |
 | `METADATA_DAMAGED` | 400 | Edit Metadata hat die vorhandenen EXIF-Daten des Bildes als beschädigt erkannt, daher kann es sie nicht sicher neu schreiben. | Entfernen Sie die Metadaten zuerst mit Remove Image Metadata und bearbeiten Sie sie dann. |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML oder Markdown zu PDF hat einen Verweis auf ein Bild, ein Stylesheet oder eine Schriftart im Netzwerk gefunden, die der Server nicht abruft. | Betten Sie die Ressource in die Datei ein (zum Beispiel als `data:`-URI) und versuchen Sie es dann erneut. |
 

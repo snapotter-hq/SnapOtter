@@ -5747,7 +5747,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/FeatureNotInstalledError'
         '503':
-          description: Não foi possível enfileirar o OCR
+          description: O servidor não conseguiu adicionar a tarefa de OCR à fila (`OCR_QUEUE_FAILED`). Tente novamente em instantes; se persistir, verifique se o Redis está em execução e acessível.
           content:
             application/json:
               schema:
@@ -17036,7 +17036,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/FeatureNotInstalledError'
         '503':
-          description: Não foi possível enfileirar o OCR do PDF
+          description: O servidor não conseguiu adicionar a tarefa de OCR do PDF à fila (`OCR_QUEUE_FAILED`). Tente novamente em instantes; se persistir, verifique se o Redis está em execução e acessível.
           content:
             application/json:
               schema:
@@ -35872,9 +35872,9 @@ x-i18n:
       provenance: machine
       outputHash: 51160524a1c1
     ptr:/paths/~1api~1v1~1tools~1image~1ocr/post/responses/503/description:
-      sourceHash: 8577793223fe
+      sourceHash: b49382a17f77
       provenance: machine
-      outputHash: a0fbb4f2bb66
+      outputHash: 326e90c9edcd
     ptr:/paths/~1api~1v1~1tools~1image~1info/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 9c9522ae2cb1
       provenance: machine
@@ -39524,9 +39524,9 @@ x-i18n:
       provenance: machine
       outputHash: 51160524a1c1
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/responses/503/description:
-      sourceHash: 88465ae2500b
+      sourceHash: e0cd30e33d15
       provenance: machine
-      outputHash: 35aad64ddee6
+      outputHash: da48e69394cf
     ptr:/paths/~1api~1v1~1tools~1files~1chart-maker/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 3ed997a967f0
       provenance: machine

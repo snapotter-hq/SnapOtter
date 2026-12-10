@@ -1,9 +1,9 @@
 ---
 title: "Foutcodes"
 description: "De structuur van de foutbody, de stabiele codes en wat u bij elke code kunt doen."
-i18n_source_hash: a39c9f874b28
+i18n_source_hash: 661c32f661f9
 i18n_provenance: machine
-i18n_output_hash: ff4d27881a28
+i18n_output_hash: b1c5f87823ae
 i18n_hash_version: 2
 ---
 
@@ -183,6 +183,7 @@ Tools, batchruns en pipelines die een optionele AI-bundel nodig hebben, gebruike
 | `TARGET_SIZE_UNREACHABLE` | 400 | Compressie, of de groottelimiet van een pasfoto, kan het bestand niet onder de gevraagde grootte krijgen, zelfs niet na verkleining. | Vraag een grotere doelgrootte, of snijd de afbeelding eerst bij. |
 | `TOO_MANY_PAGES` | 400 | OCR kreeg het verzoek om meer pagina's te verwerken dan in één taak mogelijk is. | Selecteer minder pagina's met het paginabereik. |
 | `OCR_OUTPUT_TOO_LARGE` | 500 | OCR op een TIFF met meerdere pagina's las meer dan 1.000.000 bytes tekst over de pagina's heen, wat meer is dan één resultaat kan opslaan. | Splits de TIFF in kleinere bestanden en voer OCR op elk uit. |
+| `OCR_QUEUE_FAILED` | 503 | De server kon de OCR-taak niet in de wachtrij plaatsen, meestal omdat Redis of de wachtrijdienst onbereikbaar is. | Probeer het zo opnieuw. Blijft het misgaan, controleer dan of Redis draait en bereikbaar is. |
 | `METADATA_DAMAGED` | 400 | Edit Metadata vond de bestaande EXIF-gegevens van de afbeelding beschadigd, dus ze kunnen niet veilig worden herschreven. | Verwijder de metadata eerst met Remove Image Metadata en bewerk daarna. |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML of Markdown naar pdf vond een verwijzing naar een afbeelding, stylesheet of lettertype op het netwerk, die de server niet ophaalt. | Sluit de bron in het bestand in (bijvoorbeeld als `data:`-URI) en probeer het opnieuw. |
 

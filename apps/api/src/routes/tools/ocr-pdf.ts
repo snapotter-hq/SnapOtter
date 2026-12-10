@@ -34,6 +34,7 @@ import {
   resolveOcrEncodedInputLimit,
 } from "../../lib/ocr-limits.js";
 import { assertOcrPdfPageSelection } from "../../lib/ocr-pdf-ingress.js";
+import { ocrQueueUnavailable } from "../../lib/ocr-queue.js";
 import { withRouteScratch } from "../../lib/route-scratch.js";
 import { hasPersistedJobRow, settleUnenqueuedAlias } from "../../lib/upload-cleanup.js";
 import { receiveUpload } from "../../lib/upload-stream.js";
@@ -364,10 +365,7 @@ export function registerOcrPdf(app: FastifyInstance) {
           throw err;
         }
         request.log.error({ err, toolId, jobId }, "Failed to enqueue PDF OCR");
-        return reply.status(503).send({
-          error: "Failed to queue PDF OCR",
-          details: stripInternalPaths(err instanceof Error ? err.message : String(err)),
-        });
+        throw ocrQueueUnavailable("PDF OCR", err);
       }
 
       if (await disconnect.armCancelAfterEnqueue(jobId, request.log)) {

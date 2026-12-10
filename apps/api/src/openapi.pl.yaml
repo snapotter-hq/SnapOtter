@@ -5747,7 +5747,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/FeatureNotInstalledError'
         '503':
-          description: Nie udało się dodać OCR do kolejki
+          description: Serwer nie mógł dodać zadania OCR do kolejki (`OCR_QUEUE_FAILED`). Spróbuj ponownie za chwilę; jeśli problem się powtarza, sprawdź, czy Redis działa i jest osiągalny.
           content:
             application/json:
               schema:
@@ -17036,7 +17036,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/FeatureNotInstalledError'
         '503':
-          description: Nie udało się dodać OCR dla PDF do kolejki
+          description: Serwer nie mógł dodać zadania OCR dla PDF do kolejki (`OCR_QUEUE_FAILED`). Spróbuj ponownie za chwilę; jeśli problem się powtarza, sprawdź, czy Redis działa i jest osiągalny.
           content:
             application/json:
               schema:
@@ -35872,9 +35872,9 @@ x-i18n:
       provenance: machine
       outputHash: bea1659521ef
     ptr:/paths/~1api~1v1~1tools~1image~1ocr/post/responses/503/description:
-      sourceHash: 8577793223fe
+      sourceHash: b49382a17f77
       provenance: machine
-      outputHash: 9372d877224b
+      outputHash: 33d960a97de2
     ptr:/paths/~1api~1v1~1tools~1image~1info/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 9c9522ae2cb1
       provenance: machine
@@ -39524,9 +39524,9 @@ x-i18n:
       provenance: machine
       outputHash: bea1659521ef
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/responses/503/description:
-      sourceHash: 88465ae2500b
+      sourceHash: e0cd30e33d15
       provenance: machine
-      outputHash: b82d5d52fdeb
+      outputHash: 9ee2ab17fa61
     ptr:/paths/~1api~1v1~1tools~1files~1chart-maker/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 3ed997a967f0
       provenance: machine

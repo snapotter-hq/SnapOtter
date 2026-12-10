@@ -1,9 +1,9 @@
 ---
 title: "錯誤碼"
 description: "錯誤回應的內容結構、穩定的錯誤碼，以及各項錯誤的處理方式。"
-i18n_source_hash: a39c9f874b28
+i18n_source_hash: 661c32f661f9
 i18n_provenance: machine
-i18n_output_hash: 1067ec7a4ebb
+i18n_output_hash: 4c4c81b37dbe
 i18n_hash_version: 2
 ---
 
@@ -183,6 +183,7 @@ SCIM 路由傳回 RFC 7644 錯誤封套（`schemas`、`detail`、`status`，有�
 | `TARGET_SIZE_UNREACHABLE` | 400 | 壓縮或證件照的大小限制，即使縮小後也無法讓檔案低於要求的大小。 | 請要求較大的目標大小，或先裁切圖片。 |
 | `TOO_MANY_PAGES` | 400 | OCR 被要求處理的頁數超過單一工作可處理的數量。 | 請以頁面範圍選擇較少的頁面。 |
 | `OCR_OUTPUT_TOO_LARGE` | 500 | 對多頁 TIFF 執行 OCR 時，各頁讀出的文字超過 1,000,000 位元組，超出單一結果可儲存的大小。 | 請將 TIFF 拆分為較小的檔案，並對每個檔案分別執行 OCR。 |
+| `OCR_QUEUE_FAILED` | 503 | 伺服器無法將 OCR 任務加入佇列，通常是因為無法連線到 Redis 或佇列服務。 | 請稍後再試。若問題持續，請檢查 Redis 是否正在執行且可連線。 |
 | `METADATA_DAMAGED` | 400 | 編輯中繼資料發現圖片現有的 EXIF 資料已損毀，因此無法安全地改寫。 | 請先以移除圖片中繼資料清除中繼資料，然後再編輯。 |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML 或 Markdown 轉 PDF 發現對網路上圖片、樣式表或字型的參照，而伺服器不會擷取這些資源。 | 請將資源嵌入檔案中（例如使用 `data:` URI），然後重試。 |
 

@@ -198,3 +198,25 @@ describe("OCR submit-time pixel limit (#4425)", () => {
     expect(mocks.enqueueToolJob).toHaveBeenCalledTimes(1);
   });
 });
+
+/**
+ * #5836: the enqueue failure answered `{ error, details }` and only picked up
+ * the generic SERVICE_UNAVAILABLE fallback, so a client branching on `code`
+ * could not tell a queue outage from any other 503.
+ */
+describe("OCR queue failure carries its code (#5836)", () => {
+  it("throws a retryable 503 named OCR_QUEUE_FAILED when enqueueing rejects", async () => {
+    const fault = new Error("connect ECONNREFUSED 127.0.0.1:6379");
+    mocks.enqueueToolJob.mockRejectedValueOnce(fault);
+
+    const err = await submit(atLimitPng).catch((e: unknown) => e);
+
+    expect(err).toMatchObject({
+      statusCode: 503,
+      code: "OCR_QUEUE_FAILED",
+      isSafeMessage: true,
+      cause: fault,
+    });
+    expect(mocks.deleteObject).toHaveBeenCalledWith("uploads/ocr-job/scan.png");
+  });
+});

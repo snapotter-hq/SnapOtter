@@ -5747,7 +5747,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/FeatureNotInstalledError'
         '503':
-          description: OCR kuyruğa alınamadı
+          description: Sunucu OCR işini kuyruğa ekleyemedi (`OCR_QUEUE_FAILED`). Kısa süre sonra tekrar deneyin; sorun sürerse Redis'in çalıştığını ve erişilebilir olduğunu kontrol edin.
           content:
             application/json:
               schema:
@@ -17036,7 +17036,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/FeatureNotInstalledError'
         '503':
-          description: PDF OCR kuyruğa alınamadı
+          description: Sunucu PDF OCR işini kuyruğa ekleyemedi (`OCR_QUEUE_FAILED`). Kısa süre sonra tekrar deneyin; sorun sürerse Redis'in çalıştığını ve erişilebilir olduğunu kontrol edin.
           content:
             application/json:
               schema:
@@ -35871,9 +35871,9 @@ x-i18n:
       provenance: machine
       outputHash: 8dd57747e40e
     ptr:/paths/~1api~1v1~1tools~1image~1ocr/post/responses/503/description:
-      sourceHash: 8577793223fe
+      sourceHash: b49382a17f77
       provenance: machine
-      outputHash: a3f03fef0b58
+      outputHash: d05eb040fd9e
     ptr:/paths/~1api~1v1~1tools~1image~1info/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 9c9522ae2cb1
       provenance: machine
@@ -39523,9 +39523,9 @@ x-i18n:
       provenance: machine
       outputHash: 8dd57747e40e
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/responses/503/description:
-      sourceHash: 88465ae2500b
+      sourceHash: e0cd30e33d15
       provenance: machine
-      outputHash: 2572044f166d
+      outputHash: 93942339123c
     ptr:/paths/~1api~1v1~1tools~1files~1chart-maker/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 3ed997a967f0
       provenance: machine

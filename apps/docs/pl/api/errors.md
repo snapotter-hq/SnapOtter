@@ -1,9 +1,9 @@
 ---
 title: "Kody błędów"
 description: "Kształt treści błędu, stabilne kody i co zrobić w przypadku każdego z nich."
-i18n_source_hash: a39c9f874b28
+i18n_source_hash: 661c32f661f9
 i18n_provenance: machine
-i18n_output_hash: 0937fc815c99
+i18n_output_hash: 3c4539299333
 i18n_hash_version: 2
 ---
 
@@ -183,6 +183,7 @@ Narzędzia, uruchomienia wsadowe i potoki, które wymagają opcjonalnego pakietu
 | `TARGET_SIZE_UNREACHABLE` | 400 | Kompresja lub limit rozmiaru zdjęcia paszportowego nie może zmieścić pliku poniżej żądanego rozmiaru, nawet po jego zmniejszeniu. | Zażądać większego rozmiaru docelowego lub najpierw przyciąć obraz. |
 | `TOO_MANY_PAGES` | 400 | OCR otrzymało żądanie przetworzenia większej liczby stron, niż obsługuje w jednym zadaniu. | Wybrać mniej stron za pomocą zakresu stron. |
 | `OCR_OUTPUT_TOO_LARGE` | 500 | OCR wielostronicowego TIFF odczytał na jego stronach więcej niż 1 000 000 bajtów tekstu, co przekracza pojemność jednego wyniku. | Podzielić TIFF na mniejsze pliki i uruchomić OCR dla każdego z nich. |
+| `OCR_QUEUE_FAILED` | 503 | Serwer nie mógł dodać zadania OCR do kolejki, zwykle dlatego że Redis lub usługa kolejki jest nieosiągalna. | Spróbuj ponownie za chwilę. Jeśli problem się powtarza, sprawdź, czy Redis działa i jest osiągalny. |
 | `METADATA_DAMAGED` | 400 | Edit Metadata stwierdziło, że istniejące dane EXIF obrazu są uszkodzone, więc nie może ich bezpiecznie przepisać. | Najpierw usunąć metadane za pomocą Remove Image Metadata, a następnie edytować. |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML lub Markdown na PDF znalazło odwołanie do obrazu, arkusza stylów lub czcionki w sieci, których serwer nie pobiera. | Osadzić zasób w pliku (na przykład jako URI `data:`), a następnie spróbować ponownie. |
 

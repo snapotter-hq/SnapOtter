@@ -1,9 +1,9 @@
 ---
 title: "Codes d'erreur"
 description: "La forme du corps d'erreur, les codes stables et la marche à suivre pour chacun."
-i18n_source_hash: a39c9f874b28
+i18n_source_hash: 661c32f661f9
 i18n_provenance: machine
-i18n_output_hash: 82c0c247c6f6
+i18n_output_hash: 46dfd4a8696d
 i18n_hash_version: 2
 ---
 
@@ -183,6 +183,7 @@ Les outils, les exécutions par lot et les pipelines qui nécessitent un bundle 
 | `TARGET_SIZE_UNREACHABLE` | 400 | La compression, ou la limite de taille d'une photo d'identité, ne peut pas amener le fichier sous la taille demandée, même après réduction. | Demandez une taille cible plus grande, ou recadrez d'abord l'image. |
 | `TOO_MANY_PAGES` | 400 | L'OCR a reçu la demande de traiter plus de pages qu'il n'en traite en une tâche. | Sélectionnez moins de pages avec la plage de pages. |
 | `OCR_OUTPUT_TOO_LARGE` | 500 | L'OCR d'un TIFF multipage a lu plus de 1 000 000 d'octets de texte sur l'ensemble de ses pages, ce qui dépasse ce qu'un résultat peut stocker. | Découpez le TIFF en fichiers plus petits et lancez l'OCR sur chacun. |
+| `OCR_QUEUE_FAILED` | 503 | Le serveur n'a pas pu ajouter la tâche OCR à sa file d'attente, généralement parce que Redis ou le service de file d'attente est inaccessible. | Réessayez sous peu. Si le problème persiste, vérifiez que Redis est en cours d'exécution et accessible. |
 | `METADATA_DAMAGED` | 400 | Edit Metadata a constaté que les données EXIF existantes de l'image sont endommagées, donc il ne peut pas les réécrire en toute sécurité. | Supprimez d'abord les métadonnées avec Remove Image Metadata, puis modifiez. |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML ou Markdown vers PDF a trouvé une référence à une image, une feuille de style ou une police sur le réseau, que le serveur ne récupère pas. | Intégrez la ressource dans le fichier (par exemple sous forme d'URI `data:`), puis réessayez. |
 

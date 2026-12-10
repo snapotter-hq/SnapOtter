@@ -5747,7 +5747,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/FeatureNotInstalledError'
         '503':
-          description: Не вдалося поставити OCR у чергу
+          description: Сервер не зміг додати завдання OCR до черги (`OCR_QUEUE_FAILED`). Повторіть спробу трохи згодом; якщо це не допомагає, перевірте, що Redis запущено й доступно.
           content:
             application/json:
               schema:
@@ -17036,7 +17036,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/FeatureNotInstalledError'
         '503':
-          description: Не вдалося поставити OCR PDF у чергу
+          description: Сервер не зміг додати завдання OCR PDF до черги (`OCR_QUEUE_FAILED`). Повторіть спробу трохи згодом; якщо це не допомагає, перевірте, що Redis запущено й доступно.
           content:
             application/json:
               schema:
@@ -35872,9 +35872,9 @@ x-i18n:
       provenance: machine
       outputHash: 4cebc8ada6f9
     ptr:/paths/~1api~1v1~1tools~1image~1ocr/post/responses/503/description:
-      sourceHash: 8577793223fe
+      sourceHash: b49382a17f77
       provenance: machine
-      outputHash: 5cb47841908a
+      outputHash: 264ddf4b7e9d
     ptr:/paths/~1api~1v1~1tools~1image~1info/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 9c9522ae2cb1
       provenance: machine
@@ -39524,9 +39524,9 @@ x-i18n:
       provenance: machine
       outputHash: 4cebc8ada6f9
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/responses/503/description:
-      sourceHash: 88465ae2500b
+      sourceHash: e0cd30e33d15
       provenance: machine
-      outputHash: d7dcc851d147
+      outputHash: d5dd7a5275ac
     ptr:/paths/~1api~1v1~1tools~1files~1chart-maker/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 3ed997a967f0
       provenance: machine

@@ -1,9 +1,9 @@
 ---
 title: "Kode error"
 description: "Bentuk isi error, kode-kode yang stabil, dan apa yang perlu dilakukan untuk masing-masing kode."
-i18n_source_hash: a39c9f874b28
+i18n_source_hash: 661c32f661f9
 i18n_provenance: machine
-i18n_output_hash: ac4daf683c2d
+i18n_output_hash: 86b37ea1245d
 i18n_hash_version: 2
 ---
 
@@ -183,6 +183,7 @@ Alat, proses batch, dan pipeline yang memerlukan bundel AI opsional menggunakan 
 | `TARGET_SIZE_UNREACHABLE` | 400 | Kompresi, atau batas ukuran foto paspor, tidak dapat membuat file lebih kecil dari ukuran yang diminta, bahkan setelah diperkecil. | Minta ukuran target yang lebih besar, atau potong gambar terlebih dahulu. |
 | `TOO_MANY_PAGES` | 400 | OCR diminta memproses lebih banyak halaman daripada yang diproses dalam satu job. | Pilih lebih sedikit halaman dengan rentang halaman. |
 | `OCR_OUTPUT_TOO_LARGE` | 500 | OCR pada TIFF multi-halaman membaca lebih dari 1.000.000 byte teks di seluruh halamannya, melebihi yang dapat disimpan satu hasil. | Pisahkan TIFF menjadi file-file yang lebih kecil dan jalankan OCR pada masing-masing. |
+| `OCR_QUEUE_FAILED` | 503 | Server tidak dapat menambahkan tugas OCR ke antreannya, biasanya karena Redis atau layanan antrean tidak dapat dijangkau. | Coba lagi sebentar lagi. Jika tetap terjadi, periksa apakah Redis berjalan dan dapat dijangkau. |
 | `METADATA_DAMAGED` | 400 | Edit Metadata menemukan data EXIF gambar yang ada rusak, sehingga tidak dapat menulis ulang dengan aman. | Hapus metadata dengan Remove Image Metadata terlebih dahulu, lalu edit. |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML atau Markdown ke PDF menemukan referensi ke gambar, stylesheet, atau font di jaringan, yang tidak diambil oleh server. | Sematkan sumber daya tersebut di dalam file (misalnya sebagai URI `data:`), lalu coba lagi. |
 

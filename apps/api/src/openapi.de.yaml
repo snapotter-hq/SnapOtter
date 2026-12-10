@@ -5743,7 +5743,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/FeatureNotInstalledError'
         '503':
-          description: OCR konnte nicht eingereiht werden
+          description: Der Server konnte den OCR-Auftrag nicht in die Warteschlange stellen (`OCR_QUEUE_FAILED`). Versuchen Sie es in Kürze erneut; bleibt es dabei, prüfen Sie, ob Redis läuft und erreichbar ist.
           content:
             application/json:
               schema:
@@ -17032,7 +17032,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/FeatureNotInstalledError'
         '503':
-          description: PDF-OCR konnte nicht eingereiht werden
+          description: Der Server konnte den PDF-OCR-Auftrag nicht in die Warteschlange stellen (`OCR_QUEUE_FAILED`). Versuchen Sie es in Kürze erneut; bleibt es dabei, prüfen Sie, ob Redis läuft und erreichbar ist.
           content:
             application/json:
               schema:
@@ -35868,9 +35868,9 @@ x-i18n:
       provenance: machine
       outputHash: c0e8a4e68759
     ptr:/paths/~1api~1v1~1tools~1image~1ocr/post/responses/503/description:
-      sourceHash: 8577793223fe
+      sourceHash: b49382a17f77
       provenance: machine
-      outputHash: d2c8d2cf97f2
+      outputHash: ab5e1408a2ae
     ptr:/paths/~1api~1v1~1tools~1image~1info/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 9c9522ae2cb1
       provenance: machine
@@ -39520,9 +39520,9 @@ x-i18n:
       provenance: machine
       outputHash: c0e8a4e68759
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/responses/503/description:
-      sourceHash: 88465ae2500b
+      sourceHash: e0cd30e33d15
       provenance: machine
-      outputHash: b00543603e74
+      outputHash: 5ea547fb74b5
     ptr:/paths/~1api~1v1~1tools~1files~1chart-maker/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 3ed997a967f0
       provenance: machine
