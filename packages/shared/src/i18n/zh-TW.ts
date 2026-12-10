@@ -3414,6 +3414,17 @@ export const zhTW: TranslationKeys = {
       progressLabel: "正在轉換",
     },
     "compress-video": {
+      mode: "模式",
+      modeQuality: "品質",
+      modeTargetSize: "目標大小",
+      preset: "大小預設",
+      presetDiscord: "Discord",
+      presetWhatsApp: "WhatsApp",
+      presetEmail: "電子郵件",
+      presetCustom: "自訂",
+      targetSizeHint:
+        "透過選擇位元率把畫面裝進你的目標大小。小到放不下可觀看畫面的目標會直接失敗，而不會回傳投影片般的影片。",
+      targetReached: "已達到 {target} 的目標（結果：{size}）。",
       quality: "壓縮程度",
       light: "輕度",
       balanced: "平衡",

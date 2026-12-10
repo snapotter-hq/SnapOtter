@@ -3682,6 +3682,17 @@ export const th: TranslationKeys = {
       progressLabel: "กำลังแปลง",
     },
     "compress-video": {
+      mode: "โหมด",
+      modeQuality: "คุณภาพ",
+      modeTargetSize: "ขนาดเป้าหมาย",
+      preset: "ขนาดสำเร็จรูป",
+      presetDiscord: "Discord",
+      presetWhatsApp: "WhatsApp",
+      presetEmail: "อีเมล",
+      presetCustom: "กำหนดเอง",
+      targetSizeHint:
+        "ปรับภาพให้พอดีกับเป้าหมายโดยเลือกบิตเรต เป้าหมายที่เล็กเกินกว่าจะเก็บภาพให้ดูได้จะล้มเหลวแทนที่จะส่งไฟล์สไลด์โชว์กลับมา",
+      targetReached: "ได้ตามเป้าหมาย {target} แล้ว (ผลลัพธ์: {size})",
       quality: "การบีบอัด",
       light: "เบา",
       balanced: "สมดุล",

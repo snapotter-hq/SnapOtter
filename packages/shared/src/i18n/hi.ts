@@ -3492,6 +3492,17 @@ export const hi: TranslationKeys = {
       progressLabel: "कन्वर्ट हो रहा है",
     },
     "compress-video": {
+      mode: "मोड",
+      modeQuality: "गुणवत्ता",
+      modeTargetSize: "लक्ष्य आकार",
+      preset: "आकार प्रीसेट",
+      presetDiscord: "Discord",
+      presetWhatsApp: "WhatsApp",
+      presetEmail: "ईमेल",
+      presetCustom: "कस्टम",
+      targetSizeHint:
+        "बिटरेट चुनकर तस्वीर को आपके लक्ष्य आकार में फ़िट करता है। देखने लायक तस्वीर के लिए बहुत छोटे लक्ष्य स्लाइडशो देने के बजाय विफल होते हैं।",
+      targetReached: "{target} का लक्ष्य पूरा हुआ (परिणाम: {size})।",
       quality: "कंप्रेशन",
       light: "हल्का",
       balanced: "संतुलित",

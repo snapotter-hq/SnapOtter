@@ -3758,6 +3758,17 @@ export const tr: TranslationKeys = {
       progressLabel: "Dönüştürülüyor",
     },
     "compress-video": {
+      mode: "Mod",
+      modeQuality: "Kalite",
+      modeTargetSize: "Hedef boyut",
+      preset: "Boyut ön ayarı",
+      presetDiscord: "Discord",
+      presetWhatsApp: "WhatsApp",
+      presetEmail: "E-posta",
+      presetCustom: "Özel",
+      targetSizeHint:
+        "Görüntüyü bir bit hızı seçerek hedefinize sığdırır. İzlenebilir bir görüntü için fazla küçük hedefler, slayt gösterisi döndürmek yerine başarısız olur.",
+      targetReached: "{target} hedefine ulaşıldı (sonuç: {size}).",
       quality: "Sıkıştırma",
       light: "Hafif",
       balanced: "Dengeli",

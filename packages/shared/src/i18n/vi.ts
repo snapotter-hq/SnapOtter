@@ -3741,6 +3741,17 @@ export const vi: TranslationKeys = {
       progressLabel: "Đang chuyển đổi",
     },
     "compress-video": {
+      mode: "Chế độ",
+      modeQuality: "Chất lượng",
+      modeTargetSize: "Kích thước mục tiêu",
+      preset: "Kích thước đặt sẵn",
+      presetDiscord: "Discord",
+      presetWhatsApp: "WhatsApp",
+      presetEmail: "Email",
+      presetCustom: "Tùy chỉnh",
+      targetSizeHint:
+        "Đưa hình ảnh vào mục tiêu của bạn bằng cách chọn bitrate. Mục tiêu quá nhỏ để giữ hình ảnh xem được sẽ báo lỗi thay vì trả về trình chiếu ảnh.",
+      targetReached: "Đã đạt mục tiêu {target} (kết quả: {size}).",
       quality: "Mức nén",
       light: "Nhẹ",
       balanced: "Cân bằng",

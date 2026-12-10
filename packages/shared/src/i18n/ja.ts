@@ -3702,6 +3702,17 @@ export const ja: TranslationKeys = {
       progressLabel: "変換中",
     },
     "compress-video": {
+      mode: "モード",
+      modeQuality: "画質",
+      modeTargetSize: "目標サイズ",
+      preset: "サイズプリセット",
+      presetDiscord: "Discord",
+      presetWhatsApp: "WhatsApp",
+      presetEmail: "メール",
+      presetCustom: "カスタム",
+      targetSizeHint:
+        "ビットレートを選んで目標サイズに収めます。視聴に耐える画質を保てない小さすぎる目標は、スライドショーを返さずに失敗します。",
+      targetReached: "目標の {target} に収まりました（結果: {size}）。",
       quality: "圧縮レベル",
       light: "軽め",
       balanced: "バランス",

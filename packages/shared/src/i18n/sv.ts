@@ -3742,6 +3742,17 @@ export const sv: TranslationKeys = {
       progressLabel: "Konverterar",
     },
     "compress-video": {
+      mode: "Läge",
+      modeQuality: "Kvalitet",
+      modeTargetSize: "Målstorlek",
+      preset: "Storleksförval",
+      presetDiscord: "Discord",
+      presetWhatsApp: "WhatsApp",
+      presetEmail: "E-post",
+      presetCustom: "Anpassad",
+      targetSizeHint:
+        "Anpassar bilden till din målstorlek genom att välja en bitrate. Mål som är för små för en tittbar bild misslyckas i stället för att ge ett bildspel.",
+      targetReached: "Målet {target} uppnått (resultat: {size}).",
       quality: "Komprimering",
       light: "Lätt",
       balanced: "Balanserad",

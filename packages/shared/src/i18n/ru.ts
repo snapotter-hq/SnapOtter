@@ -3781,6 +3781,17 @@ export const ru: TranslationKeys = {
       progressLabel: "Конвертация",
     },
     "compress-video": {
+      mode: "Режим",
+      modeQuality: "Качество",
+      modeTargetSize: "Целевой размер",
+      preset: "Предустановленный размер",
+      presetDiscord: "Discord",
+      presetWhatsApp: "WhatsApp",
+      presetEmail: "Эл. почта",
+      presetCustom: "Свой",
+      targetSizeHint:
+        "Подгоняет изображение под цель, подбирая битрейт. Слишком маленькие цели, при которых картинка перестаёт быть смотрибельной, завершаются ошибкой вместо слайд-шоу.",
+      targetReached: "Цель {target} достигнута (результат: {size}).",
       quality: "Сжатие",
       light: "Лёгкое",
       balanced: "Сбалансированное",

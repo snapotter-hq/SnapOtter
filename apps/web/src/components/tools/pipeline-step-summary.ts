@@ -72,6 +72,9 @@ export function getSettingsSummary(toolId: string, settings: Record<string, unkn
       return "";
     }
     case "compress-video": {
+      if (settings.mode === "targetSize" && settings.targetSizeKb) {
+        return `${settings.targetSizeKb} KB`;
+      }
       if (settings.quality) return String(settings.quality);
       return "";
     }
