@@ -53,7 +53,7 @@ export const uk: TranslationKeys = {
     pageNotFoundDescription: "Сторінка, яку ви шукаєте, не існує або була переміщена.",
   },
   toolSubmit: {
-    enterWidthOrHeight: "Укажіть ширину або висоту",
+    enterWidthOrHeight: "Укажіть ширину, висоту або пресет",
     enterPercentage: "Укажіть відсоток масштабування",
     percentageTooLarge: "Відсоток масштабування перевищує максимум",
     enterTargetSize: "Укажіть цільовий розмір",

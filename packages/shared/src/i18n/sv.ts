@@ -52,7 +52,7 @@ export const sv: TranslationKeys = {
     pageNotFoundDescription: "Sidan du letar efter finns inte eller har flyttats.",
   },
   toolSubmit: {
-    enterWidthOrHeight: "Ange en bredd eller höjd",
+    enterWidthOrHeight: "Ange en bredd, höjd eller förinställning",
     enterPercentage: "Ange en skalningsprocent",
     percentageTooLarge: "Skalningsprocenten överstiger maxvärdet",
     enterTargetSize: "Ange en målstorlek",

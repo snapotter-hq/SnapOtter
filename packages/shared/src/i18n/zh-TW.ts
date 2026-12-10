@@ -52,7 +52,7 @@ export const zhTW: TranslationKeys = {
     pageNotFoundDescription: "您要找的頁面不存在或已被移動。",
   },
   toolSubmit: {
-    enterWidthOrHeight: "請輸入寬度或高度",
+    enterWidthOrHeight: "請輸入寬度、高度或預設",
     enterPercentage: "請輸入縮放百分比",
     percentageTooLarge: "縮放百分比超過上限",
     enterTargetSize: "請輸入目標大小",

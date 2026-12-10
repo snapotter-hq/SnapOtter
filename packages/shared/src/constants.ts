@@ -158,31 +158,97 @@ export function apiToolPath(
   return `/api/v1/tools/${toolSection(tool)}/${tool.id}`;
 }
 
+// Platform canvases drift. Keep every pixel number in this table so a refresh
+// is a data edit, not a hunt through the route and the web panel. Checked
+// against each platform's help centre on 2026-12-10 (#1071).
 export const SOCIAL_MEDIA_PRESETS: SocialMediaPreset[] = [
-  { platform: "Instagram", name: "Post (Square)", width: 1080, height: 1080 },
-  { platform: "Instagram", name: "Story / Reel", width: 1080, height: 1920 },
-  { platform: "Instagram", name: "Profile Picture", width: 320, height: 320 },
-  { platform: "Instagram", name: "Landscape Post", width: 1080, height: 566 },
-  { platform: "Instagram", name: "Portrait Post", width: 1080, height: 1350 },
-  { platform: "Twitter/X", name: "Post Image", width: 1200, height: 675 },
-  { platform: "Twitter/X", name: "Header", width: 1500, height: 500 },
-  { platform: "Twitter/X", name: "Profile Picture", width: 400, height: 400 },
-  { platform: "Facebook", name: "Post Image", width: 1200, height: 630 },
-  { platform: "Facebook", name: "Cover Photo", width: 820, height: 312 },
-  { platform: "Facebook", name: "Profile Picture", width: 170, height: 170 },
-  { platform: "Facebook", name: "Event Cover", width: 1920, height: 1005 },
-  { platform: "YouTube", name: "Thumbnail", width: 1280, height: 720 },
-  { platform: "YouTube", name: "Channel Banner", width: 2560, height: 1440 },
-  { platform: "YouTube", name: "Profile Picture", width: 800, height: 800 },
-  { platform: "LinkedIn", name: "Post Image", width: 1200, height: 627 },
-  { platform: "LinkedIn", name: "Banner", width: 1584, height: 396 },
-  { platform: "LinkedIn", name: "Profile Picture", width: 400, height: 400 },
-  { platform: "TikTok", name: "Video Cover", width: 1080, height: 1920 },
-  { platform: "TikTok", name: "Profile Picture", width: 200, height: 200 },
-  { platform: "WhatsApp", name: "Profile Picture", width: 500, height: 500 },
-  { platform: "Pinterest", name: "Pin", width: 1000, height: 1500 },
-  { platform: "Threads", name: "Post Image", width: 1080, height: 1080 },
+  {
+    id: "instagram-post-square",
+    platform: "Instagram",
+    name: "Post (Square)",
+    width: 1080,
+    height: 1080,
+  },
+  { id: "instagram-story", platform: "Instagram", name: "Story / Reel", width: 1080, height: 1920 },
+  {
+    id: "instagram-profile",
+    platform: "Instagram",
+    name: "Profile Picture",
+    width: 320,
+    height: 320,
+  },
+  {
+    id: "instagram-landscape-post",
+    platform: "Instagram",
+    name: "Landscape Post",
+    width: 1080,
+    height: 566,
+  },
+  {
+    id: "instagram-portrait-post",
+    platform: "Instagram",
+    name: "Portrait Post",
+    width: 1080,
+    height: 1350,
+  },
+  { id: "x-post-image", platform: "Twitter/X", name: "Post Image", width: 1200, height: 675 },
+  { id: "x-header", platform: "Twitter/X", name: "Header", width: 1500, height: 500 },
+  { id: "x-profile", platform: "Twitter/X", name: "Profile Picture", width: 400, height: 400 },
+  { id: "facebook-post-image", platform: "Facebook", name: "Post Image", width: 1200, height: 630 },
+  { id: "facebook-cover", platform: "Facebook", name: "Cover Photo", width: 820, height: 312 },
+  {
+    id: "facebook-profile",
+    platform: "Facebook",
+    name: "Profile Picture",
+    width: 170,
+    height: 170,
+  },
+  {
+    id: "facebook-event-cover",
+    platform: "Facebook",
+    name: "Event Cover",
+    width: 1920,
+    height: 1005,
+  },
+  { id: "youtube-thumbnail", platform: "YouTube", name: "Thumbnail", width: 1280, height: 720 },
+  {
+    id: "youtube-channel-banner",
+    platform: "YouTube",
+    name: "Channel Banner",
+    width: 2560,
+    height: 1440,
+  },
+  { id: "youtube-profile", platform: "YouTube", name: "Profile Picture", width: 800, height: 800 },
+  { id: "linkedin-post-image", platform: "LinkedIn", name: "Post Image", width: 1200, height: 627 },
+  { id: "linkedin-banner", platform: "LinkedIn", name: "Banner", width: 1584, height: 396 },
+  {
+    id: "linkedin-profile",
+    platform: "LinkedIn",
+    name: "Profile Picture",
+    width: 400,
+    height: 400,
+  },
+  { id: "tiktok-video-cover", platform: "TikTok", name: "Video Cover", width: 1080, height: 1920 },
+  { id: "tiktok-profile", platform: "TikTok", name: "Profile Picture", width: 200, height: 200 },
+  {
+    id: "whatsapp-profile",
+    platform: "WhatsApp",
+    name: "Profile Picture",
+    width: 500,
+    height: 500,
+  },
+  { id: "pinterest-pin", platform: "Pinterest", name: "Pin", width: 1000, height: 1500 },
+  { id: "threads-post-image", platform: "Threads", name: "Post Image", width: 1080, height: 1080 },
 ];
+
+export const SOCIAL_MEDIA_PRESET_BY_ID: Record<string, SocialMediaPreset> = Object.fromEntries(
+  SOCIAL_MEDIA_PRESETS.map((preset) => [preset.id, preset]),
+);
+
+/** True for a preset id the resize route accepts, such as "instagram-story". */
+export function isSocialMediaPresetId(id: string): boolean {
+  return Object.hasOwn(SOCIAL_MEDIA_PRESET_BY_ID, id);
+}
 
 export interface SmartCropFacePreset {
   id: string;

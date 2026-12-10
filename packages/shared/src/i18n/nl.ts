@@ -53,7 +53,7 @@ export const nl: TranslationKeys = {
     pageNotFoundDescription: "De pagina die je zoekt bestaat niet of is verplaatst.",
   },
   toolSubmit: {
-    enterWidthOrHeight: "Voer een breedte of hoogte in",
+    enterWidthOrHeight: "Voer een breedte, hoogte of voorinstelling in",
     enterPercentage: "Voer een schaalpercentage in",
     percentageTooLarge: "Het schaalpercentage is hoger dan het maximum",
     enterTargetSize: "Voer een doelgrootte in",

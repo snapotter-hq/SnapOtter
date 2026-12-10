@@ -50,7 +50,7 @@ export const en = {
     pageNotFoundDescription: "The page you are looking for does not exist or has been moved.",
   },
   toolSubmit: {
-    enterWidthOrHeight: "Enter a width or height",
+    enterWidthOrHeight: "Enter a width, height, or preset",
     enterPercentage: "Enter a scale percentage",
     percentageTooLarge: "The scale percentage is above the maximum",
     enterTargetSize: "Enter a target size",

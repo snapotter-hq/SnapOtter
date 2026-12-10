@@ -52,7 +52,7 @@ export const hi: TranslationKeys = {
     pageNotFoundDescription: "आप जो पेज ढूँढ रहे हैं वह मौजूद नहीं है या स्थानांतरित कर दिया गया है।",
   },
   toolSubmit: {
-    enterWidthOrHeight: "चौड़ाई या ऊँचाई दर्ज करें",
+    enterWidthOrHeight: "चौड़ाई, ऊँचाई या प्रीसेट दर्ज करें",
     enterPercentage: "स्केल प्रतिशत दर्ज करें",
     percentageTooLarge: "स्केल प्रतिशत अधिकतम से अधिक है",
     enterTargetSize: "लक्ष्य आकार दर्ज करें",

@@ -52,7 +52,7 @@ export const ar: TranslationKeys = {
     pageNotFoundDescription: "الصفحة التي تبحث عنها غير موجودة أو تم نقلها.",
   },
   toolSubmit: {
-    enterWidthOrHeight: "أدخل العرض أو الارتفاع",
+    enterWidthOrHeight: "أدخل العرض أو الارتفاع أو إعدادًا مسبقًا",
     enterPercentage: "أدخل نسبة التحجيم",
     percentageTooLarge: "نسبة التحجيم تتجاوز الحد الأقصى",
     enterTargetSize: "أدخل الحجم المطلوب",

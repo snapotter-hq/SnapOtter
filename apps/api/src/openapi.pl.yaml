@@ -478,9 +478,11 @@ paths:
                     Ciąg JSON z opcjami:
                     - `width` (liczba, opcjonalna) - Docelowa szerokość w pikselach
                     - `height` (liczba, opcjonalna) - Docelowa wysokość w pikselach
-                    - `fit` (ciąg, domyślnie "contain") - Jedna z wartości: contain, cover, fill, inside, outside
+                    - `fit` (ciąg, domyślnie "contain" lub "cover" z ustawieniem wstępnym) - Jedna z wartości: contain, cover, fill, inside, outside
                     - `withoutEnlargement` (wartość logiczna, domyślnie false) - Zablokuj powiększanie
                     - `percentage` (liczba, opcjonalna) - Skalowanie procentowe zamiast stałych wymiarów
+                    - `preset` (ciąg, opcjonalny) - Kanwa platformy, jedna z: instagram-post-square, instagram-story, instagram-portrait-post, instagram-landscape-post, instagram-profile, x-post-image, x-header, x-profile, facebook-post-image, facebook-cover, facebook-profile, facebook-event-cover, youtube-thumbnail, youtube-channel-banner, youtube-profile, linkedin-post-image, linkedin-banner, linkedin-profile, tiktok-video-cover, tiktok-profile, whatsapp-profile, pinterest-pin, threads-post-image. Ustawia szerokość i wysokość; domyślny fit to cover
+                    - `background` (ciąg, opcjonalny) - Sześciocyfrowy kolor wypełnienia w formacie hex dla `fit: "contain"`, np. #ffffff
             example:
               file: photo.png
               settings: '{}'
@@ -34493,9 +34495,9 @@ x-i18n:
       provenance: machine
       outputHash: e638d58ef1e4
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b1d409050286
+      sourceHash: c14d29f40add
       provenance: machine
-      outputHash: de2f0e86bf30
+      outputHash: f777ae8e1c31
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

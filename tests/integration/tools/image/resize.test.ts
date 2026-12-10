@@ -7,6 +7,7 @@
  */
 
 import { crc32, deflateSync } from "node:zlib";
+import { SOCIAL_MEDIA_PRESETS } from "@snapotter/shared";
 import sharp from "sharp";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { env } from "../../../../apps/api/src/config.js";
@@ -90,6 +91,20 @@ async function postResize(settings: Record<string, unknown>, file = PNG) {
     },
     body,
   });
+}
+
+/** Helper: POST settings to resize and return the downloaded buffer plus metadata. */
+async function resizeWithResult(settings: Record<string, unknown>, file = PNG) {
+  const res = await postResize(settings, file);
+  expect(res.statusCode).toBe(200);
+  const result = JSON.parse(res.body);
+  const dlRes = await app.inject({
+    method: "GET",
+    url: result.downloadUrl,
+    headers: { authorization: `Bearer ${adminToken}` },
+  });
+  expect(dlRes.statusCode).toBe(200);
+  return { meta: await sharp(dlRes.rawPayload).metadata(), buffer: dlRes.rawPayload };
 }
 
 const originalResizePixelCap = env.MAX_RESIZE_OUTPUT_PIXELS;
@@ -433,5 +448,43 @@ describe("Resize", () => {
 
     env.MAX_RESIZE_OUTPUT_PIXELS = 50_000;
     expect((await postResize({ width: 200, height: 200, fit: "fill" })).statusCode).toBe(200);
+  });
+});
+
+describe("Resize social media presets (#1071)", () => {
+  it.each(SOCIAL_MEDIA_PRESETS)("$id covers to its platform canvas", async (preset) => {
+    const meta = await resizeAndMeta({ preset: preset.id });
+    expect(meta.width).toBe(preset.width);
+    expect(meta.height).toBe(preset.height);
+  });
+
+  it("pads a contain preset with the requested background colour", async () => {
+    const { meta, buffer } = await resizeWithResult({
+      preset: "instagram-post-square",
+      fit: "contain",
+      background: "#ff0000",
+    });
+
+    expect(meta.width).toBe(1080);
+    expect(meta.height).toBe(1080);
+
+    const { data, info } = await sharp(buffer).raw().toBuffer({ resolveWithObject: true });
+    // 200x150 source in a square canvas leaves a band top and bottom, so the
+    // first pixel is padding, not source.
+    expect([...data.subarray(0, info.channels)]).toEqual(
+      info.channels === 4 ? [255, 0, 0, 255] : [255, 0, 0],
+    );
+  });
+
+  it("rejects a preset mixed with explicit dimensions", async () => {
+    const res = await postResize({ preset: "instagram-story", width: 100 });
+    expect(res.statusCode).toBe(400);
+    expect(JSON.parse(res.body).details).toMatch(/preset sets the size/i);
+  });
+
+  it("rejects an unknown preset", async () => {
+    const res = await postResize({ preset: "myspace-top-eight" });
+    expect(res.statusCode).toBe(400);
+    expect(JSON.parse(res.body).details).toMatch(/Unknown preset/i);
   });
 });

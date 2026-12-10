@@ -478,9 +478,11 @@ paths:
                     JSON-рядок з параметрами:
                     - `width` (число, необов'язково) - Цільова ширина в пікселях
                     - `height` (число, необов'язково) - Цільова висота в пікселях
-                    - `fit` (рядок, за замовчуванням "contain") - Одне з: contain, cover, fill, inside, outside
+                    - `fit` (рядок, за замовчуванням "contain", або "cover" з пресетом) - Одне з: contain, cover, fill, inside, outside
                     - `withoutEnlargement` (логічне значення, за замовчуванням false) - Заборонити збільшення розміру
                     - `percentage` (число, необов'язково) - Масштабування у відсотках замість фіксованих розмірів
+                    - `preset` (рядок, необов'язково) - Полотно платформи, одне з: instagram-post-square, instagram-story, instagram-portrait-post, instagram-landscape-post, instagram-profile, x-post-image, x-header, x-profile, facebook-post-image, facebook-cover, facebook-profile, facebook-event-cover, youtube-thumbnail, youtube-channel-banner, youtube-profile, linkedin-post-image, linkedin-banner, linkedin-profile, tiktok-video-cover, tiktok-profile, whatsapp-profile, pinterest-pin, threads-post-image. Задає ширину й висоту; fit за замовчуванням: cover
+                    - `background` (рядок, необов'язково) - Шестизначний hex-колір заливки для `fit: "contain"`, наприклад #ffffff
             example:
               file: photo.png
               settings: '{}'
@@ -34493,9 +34495,9 @@ x-i18n:
       provenance: machine
       outputHash: e380942ff92e
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b1d409050286
+      sourceHash: c14d29f40add
       provenance: machine
-      outputHash: f07149bcb062
+      outputHash: cd3370ff7a60
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

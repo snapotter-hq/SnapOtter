@@ -89,6 +89,9 @@ describe("resize exam presets", () => {
       height: 531,
       fit: "cover",
     });
+    // Exam rows have no server-side canvas, so the payload must not carry a
+    // platform preset id the resize route would reject (#1071).
+    expect(processFiles.mock.calls[0][1]).not.toHaveProperty("preset");
 
     openCustomSizeTab();
     expect(screen.getByLabelText(copy.resize.widthPx)).toHaveValue(413);

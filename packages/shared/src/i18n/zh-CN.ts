@@ -51,7 +51,7 @@ export const zhCN: TranslationKeys = {
     pageNotFoundDescription: "您查找的页面不存在或已被移动。",
   },
   toolSubmit: {
-    enterWidthOrHeight: "请输入宽度或高度",
+    enterWidthOrHeight: "请输入宽度、高度或预设",
     enterPercentage: "请输入缩放百分比",
     percentageTooLarge: "缩放百分比超过上限",
     enterTargetSize: "请输入目标大小",

@@ -53,7 +53,7 @@ export const ja: TranslationKeys = {
     pageNotFoundDescription: "お探しのページは存在しないか、移動された可能性があります。",
   },
   toolSubmit: {
-    enterWidthOrHeight: "幅または高さを入力してください",
+    enterWidthOrHeight: "幅、高さ、またはプリセットを入力してください",
     enterPercentage: "拡大率を入力してください",
     percentageTooLarge: "拡大率が上限を超えています",
     enterTargetSize: "目標サイズを入力してください",
