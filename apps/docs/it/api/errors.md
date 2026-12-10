@@ -1,9 +1,9 @@
 ---
 title: "Codici di errore"
 description: "La struttura del corpo dell'errore, i codici stabili e cosa fare per ciascuno."
-i18n_source_hash: dcc32cca30d1
+i18n_source_hash: ff5f0f462e09
 i18n_provenance: machine
-i18n_output_hash: ae09f3ade326
+i18n_output_hash: 389ed6e89e99
 i18n_hash_version: 2
 ---
 
@@ -145,6 +145,7 @@ Gli strumenti, le esecuzioni batch e le pipeline che richiedono un bundle AI opz
 | `FEATURE_NOT_INSTALLED` | 409, oppure 400 dalla modalità volto di Smart Crop | Lo strumento, o un passaggio di una pipeline o di un batch, richiede un bundle che non è installato. Il corpo include `feature` (l'ID del bundle) e `featureName`. | Installi il bundle in Impostazioni, quindi riprovi. |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | Un'installazione o un'importazione offline è stata rifiutata perché le librerie x86-64 del bundle richiedono AVX e la CPU di questo server non le supporta. Non è stato scaricato né installato nulla. Il corpo include `feature` (l'ID del bundle) e `reason` (`cpu-no-avx`). `GET /api/v1/features` riporta lo stesso bundle con `compatibility: "incompatible"` e `compatibilityReason: "cpu-no-avx"`. | Esegua SnapOtter su una CPU con AVX, oppure su arm64. Gli altri bundle si installano comunque. |
 | `FEATURE_INSTALL_BUSY` | 409 | Un annullamento è stato rifiutato perché il programma di installazione sta scrivendo nell'ambiente AI condiviso, e interromperlo in quel punto comprometterebbe ogni strumento AI installato. | Attenda il termine dell'installazione, quindi disinstalli il bundle se non lo desidera. |
+| `install-lock-perms` | 503 | Il file di lock dell'installazione IA sul volume dati appartiene a un altro utente ed è accessibile a tutti, quindi l'installer non acquisisce il lock. | Un amministratore corregge la proprietà del volume dati in modo che `PUID` e `PGID` corrispondano all'utente dell'app, oppure elimina `<data>/ai/install.flock`, poi riprova. |
 | `FEATURE_INCOMPATIBLE` | 501, oppure 400 quando Fast OCR riceve una lingua che non può leggere | La funzionalità installata non supporta la qualità o la lingua richiesta. | Modifichi l'impostazione, oppure installi un bundle che la supporti. |
 | `ENGINE_UNAVAILABLE` | 503 | Un motore necessario non è riuscito ad avviarsi, oppure un runtime OCR è stato rimosso dopo la validazione della richiesta. | Riprovi dopo che un amministratore ha riparato o reinstallato la funzionalità. |
 | `BROWSER_NOT_AVAILABLE` | 503 | Chromium non è installato, quindi HTML to image non può essere eseguito. | Chieda a un amministratore di installare il browser. |
@@ -211,6 +212,12 @@ Una route di uno strumento o di caricamento risponde 503 quando il server non ri
 ## Pipeline e batch {#pipeline-codes}
 
 Le richieste di pipeline e batch restituiscono i codici delle funzionalità indicati sopra per ogni passaggio che richiede un bundle. Un ID di job già in uso restituisce `CONFLICT` con stato 409. Invii un nuovo ID di job.
+
+Un batch che termina ma non trova uno dei suoi file elaborati al momento della creazione dell'archivio fa fallire il job di finalizzazione e non viene prodotto alcun ZIP.
+
+| `code` | Stato | Significato | Cosa fare |
+|--------|--------|---------|------------|
+| `batch-output-missing` | 500 | Un file elaborato è scomparso prima che il batch fosse confezionato, di solito perché è stato eliminato mentre il batch era ancora in esecuzione. | Esegui di nuovo il batch. |
 
 ## Impostazioni {#settings-codes}
 

@@ -1,9 +1,9 @@
 ---
 title: "Foutcodes"
 description: "De structuur van de foutbody, de stabiele codes en wat u bij elke code kunt doen."
-i18n_source_hash: dcc32cca30d1
+i18n_source_hash: ff5f0f462e09
 i18n_provenance: machine
-i18n_output_hash: 94ff8acdd3bd
+i18n_output_hash: f29ee2baf256
 i18n_hash_version: 2
 ---
 
@@ -145,6 +145,7 @@ Tools, batchruns en pipelines die een optionele AI-bundel nodig hebben, gebruike
 | `FEATURE_NOT_INSTALLED` | 409, of 400 vanuit de gezichtsmodus van Smart Crop | De tool, of een stap van een pipeline of batch, heeft een bundel nodig die niet is geïnstalleerd. De body bevat `feature` (de bundel-ID) en `featureName`. | Installeer de bundel in Instellingen en probeer het opnieuw. |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | Een installatie of offline import is geweigerd omdat de x86-64-bibliotheken van de bundel AVX nodig hebben en de CPU van deze server dat niet heeft. Er is niets gedownload of geïnstalleerd. De body bevat `feature` (de bundel-ID) en `reason` (`cpu-no-avx`). `GET /api/v1/features` meldt dezelfde bundel met `compatibility: "incompatible"` en `compatibilityReason: "cpu-no-avx"`. | Draai SnapOtter op een CPU met AVX, of op arm64. Andere bundels worden nog steeds geïnstalleerd. |
 | `FEATURE_INSTALL_BUSY` | 409 | Een annulering is geweigerd omdat het installatieprogramma de gedeelde AI-omgeving beschrijft en stoppen op dat moment elke geïnstalleerde AI-tool zou breken. | Wacht tot de installatie klaar is en verwijder de bundel daarna als je hem niet wilt. |
+| `install-lock-perms` | 503 | Het vergrendelingsbestand van de AI-installatie op het datavolume is eigendom van een andere gebruiker en is voor iedereen toegankelijk, dus de installer neemt de vergrendeling niet over. | Een beheerder corrigeert het eigendom van het datavolume zodat `PUID` en `PGID` overeenkomen met de app-gebruiker, of verwijdert `<data>/ai/install.flock`, en probeert het daarna opnieuw. |
 | `FEATURE_INCOMPATIBLE` | 501, of 400 wanneer Fast OCR een taal krijgt die hij niet kan lezen | De geïnstalleerde functie kan de gevraagde kwaliteit of taal niet aan. | Wijzig de instelling, of installeer een bundel die dit ondersteunt. |
 | `ENGINE_UNAVAILABLE` | 503 | Een vereiste engine kon niet starten, of een OCR-runtime is verwijderd nadat het verzoek was gevalideerd. | Probeer het opnieuw nadat een beheerder de functie heeft hersteld of opnieuw geïnstalleerd. |
 | `BROWSER_NOT_AVAILABLE` | 503 | Chromium is niet geïnstalleerd, dus HTML naar afbeelding kan niet draaien. | Vraag een beheerder de browser te installeren. |
@@ -211,6 +212,12 @@ Een tool- of uploadroute antwoordt 503 wanneer de server de upload of het result
 ## Pipelines en batch {#pipeline-codes}
 
 Pipeline- en batchverzoeken geven de bovenstaande functiecodes terug voor elke stap die een bundel nodig heeft. Een taak-ID die al in gebruik is, geeft `CONFLICT` terug met status 409. Stuur een nieuwe taak-ID.
+
+Een batch die klaar is maar bij het verpakken een van zijn verwerkte bestanden niet vindt, laat de finalize-taak mislukken, en er wordt geen ZIP gemaakt.
+
+| `code` | Status | Betekenis | Wat te doen |
+|--------|--------|---------|------------|
+| `batch-output-missing` | 500 | Een verwerkt bestand was verdwenen voordat de batch werd verpakt, meestal omdat het is verwijderd terwijl de batch nog liep. | Voer de batch opnieuw uit. |
 
 ## Instellingen {#settings-codes}
 

@@ -1,9 +1,9 @@
 ---
 description: "Das Format des Fehlerkörpers, die stabilen Codes und was bei jedem Code zu tun ist."
 title: "Fehlercodes"
-i18n_source_hash: dcc32cca30d1
+i18n_source_hash: ff5f0f462e09
 i18n_provenance: machine
-i18n_output_hash: 5fa051eae598
+i18n_output_hash: 5a8b9b904591
 i18n_hash_version: 2
 ---
 
@@ -145,6 +145,7 @@ Tools, Batch-Läufe und Pipelines, die ein optionales KI-Bundle benötigen, verw
 | `FEATURE_NOT_INSTALLED` | 409 oder 400 im Gesichtsmodus von Smart Crop | Das Tool oder ein Schritt einer Pipeline oder eines Batches benötigt ein Bundle, das nicht installiert ist. Der Körper enthält `feature` (die Bundle-ID) und `featureName`. | Installieren Sie das Bundle in den Einstellungen und versuchen Sie es erneut. |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | Eine Installation oder ein Offline-Import wurde abgelehnt, weil die x86-64-Bibliotheken des Bundles AVX benötigen und die CPU dieses Servers es nicht hat. Es wurde nichts heruntergeladen oder installiert. Der Körper enthält `feature` (die Bundle-ID) und `reason` (`cpu-no-avx`). `GET /api/v1/features` meldet dasselbe Bundle mit `compatibility: "incompatible"` und `compatibilityReason: "cpu-no-avx"`. | Betreiben Sie SnapOtter auf einer CPU mit AVX oder auf arm64. Andere Bundles lassen sich weiterhin installieren. |
 | `FEATURE_INSTALL_BUSY` | 409 | Ein Abbruch wurde abgelehnt, weil das Installationsprogramm gerade die gemeinsame KI-Umgebung beschreibt und ein Stopp an dieser Stelle jedes installierte KI-Werkzeug beschädigen würde. | Warten Sie, bis die Installation abgeschlossen ist, und deinstallieren Sie das Bundle dann, falls Sie es nicht möchten. |
+| `install-lock-perms` | 503 | Die Sperrdatei der KI-Installation auf dem Datenvolume gehört einem anderen Benutzer und ist für alle zugänglich, daher übernimmt der Installer die Sperre nicht. | Ein Administrator korrigiert den Besitz des Datenvolumes, sodass `PUID` und `PGID` zum App-Benutzer passen, oder löscht `<data>/ai/install.flock`, und versucht es dann erneut. |
 | `FEATURE_INCOMPATIBLE` | 501 oder 400, wenn Fast OCR eine Sprache erhält, die es nicht lesen kann | Die installierte Funktion kann die angeforderte Qualität oder Sprache nicht verarbeiten. | Ändern Sie die Einstellung oder installieren Sie ein Bundle, das sie unterstützt. |
 | `ENGINE_UNAVAILABLE` | 503 | Eine erforderliche Engine konnte nicht gestartet werden, oder eine OCR-Laufzeit wurde entfernt, nachdem die Anfrage validiert wurde. | Versuchen Sie es erneut, nachdem ein Administrator die Funktion repariert oder neu installiert hat. |
 | `BROWSER_NOT_AVAILABLE` | 503 | Chromium ist nicht installiert, daher kann HTML zu Bild nicht ausgeführt werden. | Bitten Sie einen Administrator, den Browser zu installieren. |
@@ -211,6 +212,12 @@ Eine Tool- oder Upload-Route antwortet mit 503, wenn der Server den Upload oder 
 ## Pipelines und Batch {#pipeline-codes}
 
 Pipeline- und Batch-Anfragen geben für jeden Schritt, der ein Bundle benötigt, die oben genannten Funktionscodes zurück. Eine bereits verwendete Job-ID gibt `CONFLICT` mit Status 409 zurück. Senden Sie eine neue Job-ID.
+
+Ein Batch, der fertig wird, aber beim Packen eine seiner verarbeiteten Dateien nicht findet, lässt den Finalize-Job fehlschlagen, und es entsteht keine ZIP.
+
+| `code` | Status | Bedeutung | Was zu tun ist |
+|--------|--------|---------|------------|
+| `batch-output-missing` | 500 | Eine verarbeitete Datei war vor dem Packen des Batches verschwunden, meist weil sie gelöscht wurde, während der Batch noch lief. | Führen Sie den Batch erneut aus. |
 
 ## Einstellungen {#settings-codes}
 

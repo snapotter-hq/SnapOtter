@@ -141,6 +141,7 @@ Tools, batch runs, and pipelines that need an optional AI bundle use these codes
 | `FEATURE_NOT_INSTALLED` | 409, or 400 from Smart Crop's face mode | The tool, or one step of a pipeline or batch, needs a bundle that is not installed. The body includes `feature` (the bundle ID) and `featureName`. | Install the bundle in Settings, then retry. |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | An install or offline import was refused because the bundle's x86-64 libraries need AVX and this server's CPU doesn't have it. Nothing was downloaded or installed. The body includes `feature` (the bundle ID) and `reason` (`cpu-no-avx`). `GET /api/v1/features` reports the same bundle with `compatibility: "incompatible"` and `compatibilityReason: "cpu-no-avx"`. | Run SnapOtter on a CPU with AVX, or on arm64. Other bundles still install. |
 | `FEATURE_INSTALL_BUSY` | 409 | A cancel was refused because the installer is writing the shared AI environment, and stopping it there would break every installed AI tool. | Wait for the install to finish, then uninstall the bundle if you don't want it. |
+| `install-lock-perms` | 503 | The AI install lock file on the data volume is owned by another user and is world-accessible, so the installer will not take the lock. | An administrator fixes the data volume ownership so `PUID` and `PGID` match the app user, or deletes `<data>/ai/install.flock`, then retries. |
 | `FEATURE_INCOMPATIBLE` | 501, or 400 when Fast OCR gets a language it can't read | The installed feature cannot do the requested quality or language. | Change the setting, or install a bundle that supports it. |
 | `ENGINE_UNAVAILABLE` | 503 | A required engine could not start, or an OCR runtime was removed after the request was validated. | Retry after an administrator repairs or reinstalls the feature. |
 | `BROWSER_NOT_AVAILABLE` | 503 | Chromium is not installed, so HTML to image cannot run. | Ask an administrator to install the browser. |
@@ -208,6 +209,12 @@ A tool or upload route answers 503 when the server cannot store the upload or th
 ## Pipelines and batch {#pipeline-codes}
 
 Pipeline and batch requests return the feature codes above for each step that needs a bundle. A job ID that is already in use returns `CONFLICT` with status 409. Send a new job ID.
+
+A batch that finishes but cannot find one of its processed files at packaging time fails the finalize job, and no ZIP is produced.
+
+| `code` | Status | Meaning | What to do |
+|--------|--------|---------|------------|
+| `batch-output-missing` | 500 | A processed file went missing before the batch could be packaged, usually because it was deleted while the batch was still running. | Run the batch again. |
 
 ## Settings {#settings-codes}
 

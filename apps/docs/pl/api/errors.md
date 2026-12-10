@@ -1,9 +1,9 @@
 ---
 title: "Kody błędów"
 description: "Kształt treści błędu, stabilne kody i co zrobić w przypadku każdego z nich."
-i18n_source_hash: dcc32cca30d1
+i18n_source_hash: ff5f0f462e09
 i18n_provenance: machine
-i18n_output_hash: bea227e0e383
+i18n_output_hash: d3ef721fcf07
 i18n_hash_version: 2
 ---
 
@@ -145,6 +145,7 @@ Narzędzia, uruchomienia wsadowe i potoki, które wymagają opcjonalnego pakietu
 | `FEATURE_NOT_INSTALLED` | 409 lub 400 z trybu twarzy Smart Crop | Narzędzie lub jeden krok potoku albo przebiegu wsadowego wymaga pakietu, który nie jest zainstalowany. Treść zawiera `feature` (identyfikator pakietu) i `featureName`. | Zainstalować pakiet w Ustawieniach, a następnie spróbować ponownie. |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | Instalację lub import offline odrzucono, ponieważ biblioteki x86-64 pakietu wymagają AVX, a procesor tego serwera go nie ma. Nic nie zostało pobrane ani zainstalowane. Treść zawiera `feature` (identyfikator pakietu) i `reason` (`cpu-no-avx`). `GET /api/v1/features` zgłasza ten sam pakiet z `compatibility: "incompatible"` i `compatibilityReason: "cpu-no-avx"`. | Uruchomić SnapOtter na procesorze z AVX lub na arm64. Pozostałe pakiety nadal się instalują. |
 | `FEATURE_INSTALL_BUSY` | 409 | Anulowanie odrzucono, ponieważ instalator zapisuje we współdzielonym środowisku AI, a jego zatrzymanie w tym momencie zepsułoby każde zainstalowane narzędzie AI. | Poczekać na zakończenie instalacji, a następnie odinstalować pakiet, jeśli nie jest potrzebny. |
+| `install-lock-perms` | 503 | Plik blokady instalacji AI na woluminie danych należy do innego użytkownika i jest dostępny dla wszystkich, więc instalator nie przejmuje blokady. | Administrator poprawia własność woluminu danych, aby `PUID` i `PGID` odpowiadały użytkownikowi aplikacji, albo usuwa `<data>/ai/install.flock`, i ponawia próbę. |
 | `FEATURE_INCOMPATIBLE` | 501 lub 400, gdy Fast OCR dostaje język, którego nie potrafi odczytać | Zainstalowana funkcja nie obsługuje żądanej jakości ani języka. | Zmienić ustawienie lub zainstalować pakiet, który to obsługuje. |
 | `ENGINE_UNAVAILABLE` | 503 | Wymagany silnik nie mógł się uruchomić albo środowisko uruchomieniowe OCR zostało usunięte po walidacji żądania. | Ponowić próbę po naprawie lub ponownej instalacji funkcji przez administratora. |
 | `BROWSER_NOT_AVAILABLE` | 503 | Chromium nie jest zainstalowany, więc HTML na obraz nie może działać. | Poprosić administratora o instalację przeglądarki. |
@@ -211,6 +212,12 @@ Trasa narzędzia lub przesyłania odpowiada 503, gdy serwer nie może zapisać p
 ## Potoki i przetwarzanie wsadowe {#pipeline-codes}
 
 Żądania potoków i przetwarzania wsadowego zwracają powyższe kody funkcji dla każdego kroku, który wymaga pakietu. Identyfikator zadania, który jest już używany, zwraca `CONFLICT` ze statusem 409. Należy wysłać nowy identyfikator zadania.
+
+Partia, która kończy się, ale przy pakowaniu nie znajduje jednego z przetworzonych plików, powoduje błąd zadania finalizacji i nie powstaje żaden ZIP.
+
+| `code` | Status | Znaczenie | Co zrobić |
+|--------|--------|---------|------------|
+| `batch-output-missing` | 500 | Przetworzony plik zniknął przed spakowaniem partii, zwykle dlatego, że został usunięty, gdy partia jeszcze trwała. | Uruchom partię ponownie. |
 
 ## Ustawienia {#settings-codes}
 

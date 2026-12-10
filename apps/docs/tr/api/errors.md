@@ -1,9 +1,9 @@
 ---
 title: "Hata kodları"
 description: "Hata gövdesinin yapısı, kararlı kodlar ve her biri için yapılması gerekenler."
-i18n_source_hash: dcc32cca30d1
+i18n_source_hash: ff5f0f462e09
 i18n_provenance: machine
-i18n_output_hash: f476def95a53
+i18n_output_hash: aec813ac1a86
 i18n_hash_version: 2
 ---
 
@@ -145,6 +145,7 @@ Yinelenen ekip veya rol adları genel `CONFLICT` döndürür, eksik bir ekip vey
 | `FEATURE_NOT_INSTALLED` | 409, veya Smart Crop'un yüz modunda 400 | Araç ya da bir işlem hattı veya toplu çalıştırmanın bir adımı, yüklü olmayan bir paket gerektiriyor. Gövde `feature` (paket kimliği) ve `featureName` içerir. | Paketi Settings bölümünden yükleyin, ardından yeniden deneyin. |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | Paketin x86-64 kitaplıkları AVX gerektirdiği ve bu sunucunun CPU'sunda AVX bulunmadığı için bir kurulum veya çevrimdışı içe aktarma reddedildi. Hiçbir şey indirilmedi veya kurulmadı. Gövde `feature` (paket kimliği) ve `reason` (`cpu-no-avx`) içerir. `GET /api/v1/features` aynı paketi `compatibility: "incompatible"` ve `compatibilityReason: "cpu-no-avx"` ile bildirir. | SnapOtter'ı AVX'li bir CPU'da veya arm64 üzerinde çalıştırın. Diğer paketler yine de kurulur. |
 | `FEATURE_INSTALL_BUSY` | 409 | Yükleyici paylaşılan AI ortamına yazdığı ve orada durdurmak yüklü her AI aracını bozacağı için bir iptal isteği reddedildi. | Kurulumun bitmesini bekleyin, ardından paketi istemiyorsanız kaldırın. |
+| `install-lock-perms` | 503 | Veri birimindeki AI kurulum kilit dosyası başka bir kullanıcıya ait ve herkesin erişimine açık, bu yüzden yükleyici kilidi almaz. | Bir yönetici, `PUID` ve `PGID` uygulama kullanıcısıyla eşleşecek şekilde veri biriminin sahipliğini düzeltir veya `<data>/ai/install.flock` dosyasını siler, sonra yeniden dener. |
 | `FEATURE_INCOMPATIBLE` | 501, veya Fast OCR okuyamadığı bir dil aldığında 400 | Yüklü özellik, istenen kaliteyi veya dili yapamıyor. | Ayarı değiştirin veya bunu destekleyen bir paket yükleyin. |
 | `ENGINE_UNAVAILABLE` | 503 | Gerekli bir motor başlatılamadı veya istek doğrulandıktan sonra bir OCR çalışma zamanı kaldırıldı. | Bir yönetici özelliği onardıktan veya yeniden kurduktan sonra yeniden deneyin. |
 | `BROWSER_NOT_AVAILABLE` | 503 | Chromium yüklü değil, bu yüzden HTML'den görüntüye aracı çalışamaz. | Bir yöneticiden tarayıcıyı kurmasını isteyin. |
@@ -211,6 +212,12 @@ Bir araç veya yükleme rotası, sunucu yüklemeyi veya sonucu saklayamadığın
 ## İşlem hatları ve toplu işlem {#pipeline-codes}
 
 İşlem hattı ve toplu işlem istekleri, paket gerektiren her adım için yukarıdaki özellik kodlarını döndürür. Zaten kullanımda olan bir iş kimliği, 409 durumuyla `CONFLICT` döndürür. Yeni bir iş kimliği gönderin.
+
+Bitmiş bir toplu iş, paketleme sırasında işlenmiş dosyalarından birini bulamazsa sonlandırma işi başarısız olur ve ZIP üretilmez.
+
+| `code` | Durum | Anlamı | Yapılacak |
+|--------|--------|---------|------------|
+| `batch-output-missing` | 500 | İşlenmiş bir dosya toplu iş paketlenmeden önce kayboldu, genellikle toplu iş hâlâ çalışırken silindiği için. | Toplu işi yeniden çalıştırın. |
 
 ## Ayarlar {#settings-codes}
 

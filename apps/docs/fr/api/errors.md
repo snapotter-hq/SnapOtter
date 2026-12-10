@@ -1,9 +1,9 @@
 ---
 title: "Codes d'erreur"
 description: "La forme du corps d'erreur, les codes stables et la marche à suivre pour chacun."
-i18n_source_hash: dcc32cca30d1
+i18n_source_hash: ff5f0f462e09
 i18n_provenance: machine
-i18n_output_hash: 5f6607bed127
+i18n_output_hash: 567b9df32dbf
 i18n_hash_version: 2
 ---
 
@@ -145,6 +145,7 @@ Les outils, les exécutions par lot et les pipelines qui nécessitent un bundle 
 | `FEATURE_NOT_INSTALLED` | 409, ou 400 depuis le mode visage de Smart Crop | L'outil, ou une étape d'un pipeline ou d'un lot, nécessite un bundle qui n'est pas installé. Le corps inclut `feature` (l'ID du bundle) et `featureName`. | Installez le bundle dans les Paramètres, puis réessayez. |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | Une installation ou un import hors ligne a été refusé car les bibliothèques x86-64 du bundle nécessitent AVX et le CPU de ce serveur ne l'a pas. Rien n'a été téléchargé ni installé. Le corps inclut `feature` (l'ID du bundle) et `reason` (`cpu-no-avx`). `GET /api/v1/features` signale le même bundle avec `compatibility: "incompatible"` et `compatibilityReason: "cpu-no-avx"`. | Exécutez SnapOtter sur un CPU avec AVX, ou sur arm64. Les autres bundles s'installent normalement. |
 | `FEATURE_INSTALL_BUSY` | 409 | Une annulation a été refusée parce que l'installateur écrit dans l'environnement IA partagé, et l'arrêter à ce moment-là casserait tous les outils IA installés. | Attendez la fin de l'installation, puis désinstallez le bundle si vous n'en voulez pas. |
+| `install-lock-perms` | 503 | Le fichier de verrouillage de l'installation IA sur le volume de données appartient à un autre utilisateur et est accessible à tous, donc l'installateur ne prend pas le verrou. | Un administrateur corrige la propriété du volume de données pour que `PUID` et `PGID` correspondent à l'utilisateur de l'application, ou supprime `<data>/ai/install.flock`, puis réessaie. |
 | `FEATURE_INCOMPATIBLE` | 501, ou 400 quand Fast OCR reçoit une langue qu'il ne sait pas lire | La fonctionnalité installée ne peut pas fournir la qualité ou la langue demandée. | Modifiez le paramètre, ou installez un bundle qui le prend en charge. |
 | `ENGINE_UNAVAILABLE` | 503 | Un moteur requis n'a pas pu démarrer, ou un runtime OCR a été supprimé après la validation de la requête. | Réessayez après la réparation ou la réinstallation de la fonctionnalité par un administrateur. |
 | `BROWSER_NOT_AVAILABLE` | 503 | Chromium n'est pas installé, donc HTML vers image ne peut pas s'exécuter. | Demandez à un administrateur d'installer le navigateur. |
@@ -211,6 +212,12 @@ Une route d'outil ou de téléversement répond 503 lorsque le serveur ne peut p
 ## Pipelines et lots {#pipeline-codes}
 
 Les requêtes de pipeline et de lot renvoient les codes de fonctionnalité ci-dessus pour chaque étape qui nécessite un bundle. Un ID de tâche déjà utilisé renvoie `CONFLICT` avec le statut 409. Envoyez un nouvel ID de tâche.
+
+Un lot qui se termine sans retrouver l'un de ses fichiers traités au moment de l'empaquetage fait échouer la tâche de finalisation, et aucun ZIP n'est produit.
+
+| `code` | Statut | Signification | Que faire |
+|--------|--------|---------|------------|
+| `batch-output-missing` | 500 | Un fichier traité a disparu avant l'empaquetage du lot, souvent parce qu'il a été supprimé pendant que le lot tournait encore. | Relancez le lot. |
 
 ## Paramètres {#settings-codes}
 

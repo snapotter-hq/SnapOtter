@@ -1,9 +1,9 @@
 ---
 title: "Mã lỗi"
 description: "Cấu trúc nội dung lỗi, các mã ổn định và cách xử lý từng mã."
-i18n_source_hash: dcc32cca30d1
+i18n_source_hash: ff5f0f462e09
 i18n_provenance: machine
-i18n_output_hash: 55213da7850a
+i18n_output_hash: 37b1d6b3a309
 i18n_hash_version: 2
 ---
 
@@ -145,6 +145,7 @@ Các công cụ, lần chạy hàng loạt và pipeline cần một gói AI tùy
 | `FEATURE_NOT_INSTALLED` | 409, hoặc 400 từ chế độ khuôn mặt của Smart Crop | Công cụ, hoặc một bước của pipeline hay lần chạy hàng loạt, cần một gói chưa được cài đặt. Nội dung phản hồi gồm `feature` (ID của gói) và `featureName`. | Cài đặt gói trong Cài đặt, rồi thử lại. |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | Việc cài đặt hoặc nhập ngoại tuyến bị từ chối vì các thư viện x86-64 của gói cần AVX mà CPU của máy chủ này không có. Chưa có gì được tải xuống hay cài đặt. Nội dung phản hồi gồm `feature` (ID của gói) và `reason` (`cpu-no-avx`). `GET /api/v1/features` báo cáo cùng gói đó với `compatibility: "incompatible"` và `compatibilityReason: "cpu-no-avx"`. | Chạy SnapOtter trên CPU có AVX, hoặc trên arm64. Các gói khác vẫn cài đặt được. |
 | `FEATURE_INSTALL_BUSY` | 409 | Yêu cầu hủy bị từ chối vì trình cài đặt đang ghi vào môi trường AI dùng chung, và việc dừng nó ở đó sẽ làm hỏng mọi công cụ AI đã cài đặt. | Chờ việc cài đặt hoàn tất, rồi gỡ cài đặt gói nếu bạn không muốn dùng nó. |
+| `install-lock-perms` | 503 | Tệp khóa cài đặt AI trên ổ dữ liệu thuộc về người dùng khác và mọi người đều truy cập được, nên trình cài đặt không lấy khóa. | Quản trị viên sửa quyền sở hữu ổ dữ liệu để `PUID` và `PGID` khớp với người dùng ứng dụng, hoặc xóa `<data>/ai/install.flock`, rồi thử lại. |
 | `FEATURE_INCOMPATIBLE` | 501, hoặc 400 khi Fast OCR nhận một ngôn ngữ mà nó không đọc được | Tính năng đã cài đặt không thể thực hiện chất lượng hoặc ngôn ngữ được yêu cầu. | Đổi thiết lập, hoặc cài đặt một gói hỗ trợ nó. |
 | `ENGINE_UNAVAILABLE` | 503 | Một engine cần thiết không thể khởi động, hoặc runtime OCR đã bị gỡ sau khi yêu cầu được xác thực. | Thử lại sau khi quản trị viên sửa chữa hoặc cài đặt lại tính năng. |
 | `BROWSER_NOT_AVAILABLE` | 503 | Chromium chưa được cài đặt, nên HTML sang ảnh không thể chạy. | Nhờ quản trị viên cài đặt trình duyệt. |
@@ -211,6 +212,12 @@ Một route của công cụ hoặc tải lên trả về 503 khi máy chủ kh�
 ## Pipeline và hàng loạt {#pipeline-codes}
 
 Yêu cầu pipeline và hàng loạt trả về các mã tính năng ở trên cho từng bước cần một gói. Một ID tác vụ đã được dùng sẽ trả về `CONFLICT` với trạng thái 409. Hãy gửi ID tác vụ mới.
+
+Một lô chạy xong nhưng không tìm thấy một trong các tệp đã xử lý khi đóng gói sẽ làm tác vụ hoàn tất thất bại, và không có tệp ZIP nào được tạo.
+
+| `code` | Trạng thái | Ý nghĩa | Cần làm gì |
+|--------|--------|---------|------------|
+| `batch-output-missing` | 500 | Một tệp đã xử lý biến mất trước khi lô được đóng gói, thường là do bị xóa khi lô vẫn đang chạy. | Chạy lại lô. |
 
 ## Thiết lập {#settings-codes}
 
