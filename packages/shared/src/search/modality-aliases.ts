@@ -27,6 +27,11 @@ export const MODALITY_ALIASES: ModalityAliasTable = {
  * Swedish and Dutch, whose "till" and "naar" the same issue names. Extend it a
  * locale at a time; `tests/unit/shared/search-modality-aliases.test.ts` checks
  * every entry against that locale's own tool names.
+ *
+ * Each word is the spelling the native tool text already uses, so a bare query
+ * moves the compress presets behind the general tools the same way "image"
+ * does (#5907). Plurals and case forms are listed where the catalog spells
+ * them differently.
  */
 export const LOCALIZED_MODALITY_ALIASES: Readonly<Record<string, ModalityAliasTable>> = {
   de: {
@@ -58,6 +63,75 @@ export const LOCALIZED_MODALITY_ALIASES: Readonly<Record<string, ModalityAliasTa
     video: ["動画"],
     audio: ["音声"],
     document: ["文書"],
+  },
+  tr: {
+    image: ["görüntü", "görüntüler"],
+    document: ["belge", "belgeler"],
+  },
+  "pt-BR": {
+    image: ["imagem", "imagens"],
+    video: ["vídeo", "vídeos"],
+    document: ["documento", "documentos"],
+  },
+  it: {
+    image: ["immagine", "immagini"],
+    video: ["video"],
+    document: ["documento", "documenti"],
+  },
+  pl: {
+    image: ["obraz", "obrazy", "obrazów"],
+    video: ["wideo"],
+    document: ["dokument", "dokumenty"],
+  },
+  ru: {
+    image: ["изображение", "изображения", "изображений"],
+    video: ["видео"],
+    document: ["документ", "документы"],
+  },
+  uk: {
+    image: ["зображення"],
+    video: ["відео"],
+    document: ["документ", "документи"],
+  },
+  ar: {
+    image: ["صورة", "الصورة", "صور"],
+    video: ["فيديو", "الفيديو"],
+    document: ["مستند", "مستندات", "المستند"],
+  },
+  hi: {
+    image: ["इमेज"],
+    video: ["वीडियो"],
+    document: ["दस्तावेज़", "दस्तावेज"],
+  },
+  vi: {
+    image: ["ảnh"],
+    video: ["video"],
+    document: ["tài liệu"],
+  },
+  id: {
+    image: ["gambar"],
+    video: ["video"],
+    document: ["dokumen"],
+  },
+  th: {
+    image: ["ภาพ"],
+    video: ["วิดีโอ"],
+    document: ["เอกสาร"],
+  },
+  "zh-CN": {
+    image: ["图片", "图像"],
+    video: ["视频"],
+    document: ["文档", "文件"],
+  },
+  "zh-TW": {
+    image: ["影像", "圖片"],
+    video: ["影片"],
+    document: ["文件", "檔案"],
+  },
+  ko: {
+    image: ["이미지"],
+    video: ["동영상", "비디오"],
+    document: ["문서"],
   },
 };
 

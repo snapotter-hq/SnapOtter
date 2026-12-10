@@ -140,15 +140,31 @@ const JOINED_CONVERSION_DIGIT = new RegExp(
   `(^|[^a-z0-9])${JOINED_FORMAT}2${JOINED_FORMAT}(?![a-z0-9])`,
   "g",
 );
+// Spanish "a" is also the English article, so it only reads as a direction
+// between two formats ("jpg a png") and never in "compress a pdf" (#5907).
+const SPANISH_CONVERSION = new RegExp(
+  `(^|[^a-z0-9])${JOINED_FORMAT}\\s+a\\s+${JOINED_FORMAT}(?![a-z0-9])`,
+  "g",
+);
 
 /**
  * The "to" of an "x to y" query as the other Latin-script locales write it:
- * German "nach", Swedish "till", Dutch "naar", French "vers", Indonesian
- * "menjadi", Spanish and Portuguese "para". Not keyed by locale: a query in one
- * language arrives in every UI language (the English catalog answers "jpg naar
- * png" too), and none of these words means anything but a direction.
+ * German "nach" and "zu", Swedish "till", Dutch "naar" and "tot", French
+ * "vers", Indonesian "menjadi", Spanish and Portuguese "para". Not keyed by
+ * locale: a query in one language arrives in every UI language (the English
+ * catalog answers "jpg naar png" too), and none of these words means anything
+ * but a direction.
  */
-const DIRECTION_CONNECTIVES = new Set(["nach", "till", "naar", "vers", "menjadi", "para"]);
+const DIRECTION_CONNECTIVES = new Set([
+  "nach",
+  "zu",
+  "till",
+  "naar",
+  "tot",
+  "vers",
+  "menjadi",
+  "para",
+]);
 
 /**
  * Whether the query normalizes to one, so "photo" and "picture" count too. The
@@ -187,6 +203,8 @@ export function normalizeSearchQuery(raw: string, locale = "en"): string {
   s = s.replace(JOINED_CONVERSION_DIGIT, "$1$2 to $3");
   // "jpgtopng" -> "jpg to png", only between known formats.
   s = s.replace(JOINED_CONVERSION, "$1$2 to $3");
+  // Spanish "jpg a png" -> "jpg to png", only between known formats (#5907).
+  s = s.replace(SPANISH_CONVERSION, "$1$2 to $3");
   // Collapse separators to spaces.
   s = s.replace(/[-_.]+/g, " ");
   const tokens = s.split(/\s+/).filter(Boolean);

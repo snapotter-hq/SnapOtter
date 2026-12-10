@@ -44,14 +44,24 @@ describe("normalizeSearchQuery", () => {
   // has to reach "to" before that regex sees it.
   it.each([
     ["jpg nach png", "jpg to png"],
+    ["jpg zu png", "jpg to png"],
     ["jpg till png", "jpg to png"],
     ["jpg naar png", "jpg to png"],
+    ["jpg tot png", "jpg to png"],
     ["jpg vers png", "jpg to png"],
     ["jpg menjadi png", "jpg to png"],
     ["jpg para png", "jpg to png"],
+    ["jpg a png", "jpg to png"],
     ["JPG NACH PNG", "jpg to png"],
   ])("reads the connective in %j as to", (query, expected) => {
     expect(normalizeSearchQuery(query)).toBe(expected);
+  });
+
+  // #5907: Spanish "a" is also the English article. It only becomes a
+  // direction between two formats, so the article is still dropped as filler.
+  it("keeps the English article alone", () => {
+    expect(normalizeSearchQuery("compress a pdf")).toBe("compress pdf");
+    expect(normalizeSearchQuery("a")).toBe("");
   });
 
   it("reads a native connective alongside a native task word", () => {
