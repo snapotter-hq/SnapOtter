@@ -18,6 +18,9 @@ const { findCredential, secretContentVerdict } = require(
   path.join(HOOKS, "secret-content-guard.cjs"),
 );
 const { commandVerdict, hasCommitBypass } = require(path.join(HOOKS, "guard-command.cjs"));
+const { parseStashInvocation, stashBranch, worktreeStashVerdict } = require(
+  path.join(HOOKS, "worktree-stash-guard.cjs"),
+);
 
 const GUARD = path.join(HOOKS, "guard-command.cjs");
 // The primary checkout, even when the tests run from a linked worktree.
@@ -440,5 +443,148 @@ describe("guard-command end to end", () => {
   it("fails open on malformed input", () => {
     const result = spawnSync(process.execPath, [GUARD], { input: "not json", encoding: "utf8" });
     expect(result.status).toBe(0);
+  });
+});
+
+describe("worktree stash guard (#5869)", () => {
+  let wtA;
+  let wtB;
+
+  beforeAll(() => {
+    wtA = path.join(scratch, "wt-1630");
+    wtB = path.join(scratch, "wt-2346");
+    git(repo, ["worktree", "add", "-q", "-b", "fix/1630", wtA]);
+    git(repo, ["worktree", "add", "-q", "-b", "fix/2346-limit-message", wtB]);
+
+    // Bottom entry (stash@{2}): created on fix/1630.
+    fs.writeFileSync(path.join(wtA, "seed.txt"), "from 1630\n");
+    git(wtA, ["stash", "push", "-q", "-m", "work on 1630"]);
+
+    // Middle entry (stash@{1}): created on fix/2346-limit-message.
+    fs.writeFileSync(path.join(wtB, "seed.txt"), "from 2346\n");
+    git(wtB, ["stash", "push", "-q"]);
+
+    // Top entry (stash@{0}): created via git stash store (like lint-staged backup).
+    fs.writeFileSync(path.join(wtB, "seed.txt"), "from lint-staged\n");
+    const sha = git(wtB, ["stash", "create"]).trim();
+    git(wtB, ["stash", "store", "-q", "-m", "lint-staged automatic backup", sha]);
+    git(wtB, ["checkout", "-q", "--", "seed.txt"]);
+  });
+
+  afterAll(() => {
+    git(repo, ["stash", "clear"]);
+    git(repo, ["worktree", "remove", "--force", wtA]);
+    git(repo, ["worktree", "remove", "--force", wtB]);
+  });
+
+  it("extracts branch names from stash reflog subjects", () => {
+    expect(stashBranch("WIP on fix/1630: 1234567 seed")).toBe("fix/1630");
+    expect(stashBranch("On fix/2346-limit-message: custom note")).toBe("fix/2346-limit-message");
+    expect(stashBranch("WIP on (no branch): 1234567 seed")).toBeNull();
+    expect(stashBranch("lint-staged automatic backup")).toBeNull();
+  });
+
+  it("parses stash pop, apply, drop, and clear invocations and ignores push/list/non-git", () => {
+    expect(parseStashInvocation(tokenize("git stash pop"), wtA, {})).toEqual({
+      action: "pop",
+      ref: "stash@{0}",
+      dir: wtA,
+    });
+    expect(parseStashInvocation(tokenize("git stash apply --index stash@{2}"), wtA, {})).toEqual({
+      action: "apply",
+      ref: "stash@{2}",
+      dir: wtA,
+    });
+    expect(parseStashInvocation(tokenize("git stash drop -q 1"), wtA, {})).toEqual({
+      action: "drop",
+      ref: "stash@{1}",
+      dir: wtA,
+    });
+    expect(parseStashInvocation(tokenize("git stash clear"), wtA, {})).toEqual({
+      action: "clear",
+      ref: null,
+      dir: wtA,
+    });
+    expect(parseStashInvocation(tokenize("git stash push -m x"), wtA, {})).toBeNull();
+    expect(parseStashInvocation(tokenize("git stash list"), wtA, {})).toBeNull();
+    expect(parseStashInvocation(tokenize("echo git stash pop"), wtA, {})).toBeNull();
+  });
+
+  it("asks on pop, apply, and drop when the targeted entry does not match the worktree branch", () => {
+    // stash@{0} is a lint-staged backup with no branch prefix.
+    for (const cmd of ["git stash pop", "git stash apply --index", "git stash drop -q"]) {
+      const v = worktreeStashVerdict(cmd, wtA);
+      expect(v?.level, cmd).toBe("ask");
+      expect(v?.reason, cmd).toContain("lint-staged automatic backup");
+    }
+
+    // stash@{1} belongs to fix/2346-limit-message, not fix/1630.
+    const v = worktreeStashVerdict("git stash pop stash@{1}", wtA);
+    expect(v?.level).toBe("ask");
+    expect(v?.reason).toContain("fix/2346-limit-message");
+    expect(v?.reason).toContain("fix/1630");
+  });
+
+  it("allows an explicit stash@{n} or numeric index created on the current worktree branch", () => {
+    expect(worktreeStashVerdict("git stash pop stash@{2}", wtA)).toBeNull();
+    expect(worktreeStashVerdict("git stash apply --index 2", wtA)).toBeNull();
+    expect(worktreeStashVerdict("git stash drop stash@{1}", wtB)).toBeNull();
+  });
+
+  it("allows git stash push, bare git stash, list, and show in a worktree", () => {
+    for (const cmd of [
+      "git stash",
+      "git stash push -m wip",
+      "git stash list",
+      "git stash show stash@{0}",
+    ]) {
+      expect(worktreeStashVerdict(cmd, wtA), cmd).toBeNull();
+    }
+  });
+
+  it("asks on git stash clear when another branch owns an entry on the shared stack", () => {
+    const v = worktreeStashVerdict("git stash clear", wtA);
+    expect(v?.level).toBe("ask");
+    expect(v?.reason).toContain("git stash clear");
+  });
+
+  it("checks worktrees targeted via -C or cd from outside the worktree", () => {
+    expect(worktreeStashVerdict(`git -C ${wtA} stash pop`, repo)?.level).toBe("ask");
+    expect(worktreeStashVerdict(`cd ${wtA} && git stash apply`, scratch)?.level).toBe("ask");
+    expect(worktreeStashVerdict(`git -C ${wtA} stash pop stash@{2}`, repo)).toBeNull();
+  });
+
+  it("leaves the primary checkout alone so main-checkout-guard owns it", () => {
+    expect(worktreeStashVerdict("git stash pop", repo)).toBeNull();
+  });
+
+  it("allows bare pop when the top entry belongs to the current branch, and asks on detached HEAD", () => {
+    const wtC = path.join(scratch, "wt-detached");
+    git(repo, ["worktree", "add", "-q", "--detach", wtC]);
+    try {
+      // Top entry is lint-staged backup; push a stash on wtA so stash@{0} belongs to fix/1630.
+      fs.writeFileSync(path.join(wtA, "seed.txt"), "top on 1630\n");
+      git(wtA, ["stash", "push", "-q"]);
+      try {
+        expect(worktreeStashVerdict("git stash pop", wtA)).toBeNull();
+        expect(worktreeStashVerdict("git stash pop", wtC)?.level).toBe("ask");
+      } finally {
+        git(wtA, ["stash", "drop", "-q", "stash@{0}"]);
+      }
+    } finally {
+      git(repo, ["worktree", "remove", "--force", wtC]);
+    }
+  });
+
+  it("blocks another worktree's stash end to end through guard-command", () => {
+    const blocked = runGuard("git stash pop", wtA);
+    expect(blocked.status).toBe(0);
+    const decision = JSON.parse(blocked.stdout).hookSpecificOutput;
+    expect(decision.permissionDecision).toBe("ask");
+    expect(decision.permissionDecisionReason).toContain("stash@{0}");
+
+    const allowed = runGuard("git stash pop stash@{2}", wtA);
+    expect(allowed.status).toBe(0);
+    expect(allowed.stdout).toBe("");
   });
 });
