@@ -27,11 +27,12 @@ const read = (locale: string, unit: string) =>
 // The Transcribe Audio section of the AI reference. Anchors are stable across
 // locales, and the file has other `model` rows in neighbouring tools.
 function transcribeSection(locale: string): string[] {
-  const body = splitFrontmatter(read(locale, API_UNIT)).body.split("\n");
-  const start = body.findIndex((line) => line.includes("{#transcribe-audio}"));
+  const { body } = splitFrontmatter(read(locale, API_UNIT)) as { body: string };
+  const lines = body.split("\n");
+  const start = lines.findIndex((line) => line.includes("{#transcribe-audio}"));
   if (start === -1) throw new Error(`${locale}: no transcribe-audio section`);
-  const end = body.findIndex((line, i) => i > start && line.startsWith("## "));
-  return body.slice(start, end === -1 ? undefined : end);
+  const end = lines.findIndex((line, i) => i > start && line.startsWith("## "));
+  return lines.slice(start, end === -1 ? undefined : end);
 }
 
 function singleRow(rows: string[], prefix: string, where: string): string {
