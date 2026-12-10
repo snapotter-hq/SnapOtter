@@ -2514,10 +2514,19 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
             });
             // pipe() only unpipes when the destination dies; the source stays
             // open and leaks its descriptor on every mid-download disconnect.
-            reply.raw.on("close", () => {
+            const closeSource = () => {
               stream.destroy();
-            });
+            };
+            reply.raw.on("close", closeSource);
+            reply.raw.on("error", closeSource);
             stream.pipe(reply.raw);
+            // A client that gave up while the pipeline batch was still
+            // finalizing closed the response before this branch ran. Its
+            // 'close' fired with no listener, and pipe() to an
+            // already-destroyed response leaves the source open until garbage
+            // collection, which Node 25 treats as fatal. Destroy it here so
+            // the descriptor is released now.
+            if (reply.raw.destroyed) closeSource();
           } catch (err) {
             request.log.error({ err, jobId: parentId }, "Failed to open stored pipeline batch ZIP");
             reply.raw.destroy(err instanceof Error ? err : new Error(String(err)));
