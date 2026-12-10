@@ -1,9 +1,9 @@
 ---
 description: "Vollständige REST-API-Referenz. Tool-Endpunkte, Stapelverarbeitung, Pipelines, Dateibibliothek, Authentifizierung, Teams und Admin-Operationen."
-i18n_source_hash: c5a73fca84eb
-i18n_provenance: human
-i18n_output_hash: ba81d7b86a2e
 i18n_hash_version: 2
+i18n_output_hash: 1994efa40736
+i18n_source_hash: b7598f96ba96
+i18n_provenance: human
 ---
 
 # REST-API-Referenz {#rest-api-reference}
@@ -360,6 +360,7 @@ Alle KI-Tools laufen auf Ihrer Hardware: standardmäßig auf der CPU oder auf NV
 | `watermark-pdf` | PDF mit Wasserzeichen | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | PDF-Seitenzahlen | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | PDF reduzieren (Flatten) | - (fixiert Formulare und Anmerkungen) |
+| `fill-pdf-form` | PDF-Formular ausfüllen | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | PDF schwärzen (Redact) | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | PDF signieren | Benutzerdefinierte multipart-Route mit PDF `file`, Signaturdateien `sig0`, `sig1` und `placements` JSON-Array |
 | `pdf-to-text` | PDF zu Text | - |

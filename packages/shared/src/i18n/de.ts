@@ -1364,6 +1364,10 @@ export const de: TranslationKeys = {
       name: "PDF reduzieren",
       description: "Formulare und Anmerkungen in den Seiteninhalt einbetten",
     },
+    "fill-pdf-form": {
+      name: "PDF-Formular ausfüllen",
+      description: "Felder eines PDF-Formulars ausfüllen und das Ergebnis reduzieren",
+    },
     "redact-pdf": {
       name: "PDF schwärzen",
       description: "Textvorkommen dauerhaft entfernen (verifizierte Schwärzung)",
@@ -4473,6 +4477,19 @@ export const de: TranslationKeys = {
       submitBatch: "Reduzieren ({count} Dateien)",
       progressLabel: "Wird reduziert",
     },
+    "fill-pdf-form": {
+      loading: "Formularfelder werden gelesen…",
+      noFields: "In diesem PDF wurden keine ausfüllbaren Formularfelder gefunden.",
+      noFieldsHint: "Scans und XFA-Formulare lassen sich hier nicht ausfüllen.",
+      signature:
+        "Dieses PDF enthält nur Signaturfelder. Verwenden Sie das Tool „PDF signieren“, um eine Unterschrift hinzuzufügen.",
+      readOnly: "schreibgeschützt",
+      readError: "Dieses PDF konnte nicht gelesen werden.",
+      flatten: "Formular nach dem Ausfüllen reduzieren",
+      flattenHint: "Eingebrannte Werte lassen sich danach nicht mehr bearbeiten.",
+      submit: "PDF ausfüllen",
+      progressLabel: "Formular wird ausgefüllt",
+    },
     "sign-pdf": {
       savedSignature: "gespeicherte Unterschrift",
       deleteSignature: "Unterschrift löschen",
@@ -6561,6 +6578,10 @@ export const de: TranslationKeys = {
         "Dieses PDF ist beschädigt. Lassen Sie es durch das Tool „PDF reparieren“ laufen und versuchen Sie es dann erneut.",
       PDF_PASSWORD_PROTECTED:
         "Dieses PDF ist passwortgeschützt. Entsperren Sie es mit dem Tool „PDF entsperren“ und versuchen Sie es dann erneut.",
+      NO_FORM_FIELDS:
+        "Diese PDF hat keine ausfüllbaren Formularfelder. Scans und XFA-Formulare lassen sich hier nicht ausfüllen.",
+      XFA_FORM_UNSUPPORTED:
+        "Diese PDF verwendet ein XFA-Formular, das dieses Tool nicht ausfüllen kann. Exportieren Sie es zuerst als Standard-AcroForm-PDF.",
       SVG_TOO_COMPLEX:
         "Dieses SVG braucht zu lange zum Rendern. Vereinfachen Sie seine Filter oder wiederholten Formen und versuchen Sie es erneut.",
       IMAGE_TOO_LARGE:

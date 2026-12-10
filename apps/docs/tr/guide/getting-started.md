@@ -1,9 +1,9 @@
 ---
 description: "SnapOtter'ı Docker ile tek komutta kurun, giriş yapın ve ilk aracınızı açın. GPU hızlandırmayı, küçük makineleri, Docker Compose kurulumunu ve kaynak koddan derlemeyi kapsar."
-i18n_source_hash: ce0d16afe7af
 i18n_provenance: machine
-i18n_output_hash: 4eb512990a95
+i18n_output_hash: 8ab91ba848a5
 i18n_hash_version: 2
+i18n_source_hash: c9ac54d86b4e
 ---
 
 # Başlangıç {#getting-started}
@@ -146,7 +146,7 @@ pnpm dev
 | **Görsel** | 117 | Yeniden Boyutlandır, Kırp, Sıkıştır, Dönüştür, Arka Planı Kaldır, Büyüt, OCR, Filigran, Kolaj, Renklendir, GIF Araçları, biçim ön ayarları |
 | **Video** | 63 | Kırp, Kes, Sıkıştır, Dönüştür, Birleştir, Ses Çıkar, Otomatik Altyazı, Videodan GIF'e, Yeniden Boyutlandır, Stabilize Et, biçim ön ayarları |
 | **Ses** | 57 | Kırp, Birleştir, Dönüştür, Normalleştir, Gürültü Azaltma, Yazıya Dök, Perde Değiştir, Solma, Zil Sesi Oluşturucu, biçim ön ayarları |
-| **PDF / Belge** | 39 | Birleştir, Böl, Sıkıştır, OCR, Filigran, Karartma, Word'den PDF'e, Excel'den PDF'e, Döndür, Koru, Onar |
+| **PDF / Belge** | 40 | Birleştir, Böl, Sıkıştır, OCR, Filigran, Karartma, Word'den PDF'e, Excel'den PDF'e, Döndür, Koru, Onar |
 | **Dosyalar** | 33 | CSV'den JSON'a, JSON'dan XML'e, CSV Birleştir, CSV Böl, ZIP Oluştur, ZIP Çıkar, Grafik Oluşturucu, YAML/JSON, Yazı Tipi Dönüştür, Oran Hesaplayıcı, Base64, CSV / Excel'den SQL'e, biçim ön ayarları |
 
 ### İş Hatları {#pipelines}

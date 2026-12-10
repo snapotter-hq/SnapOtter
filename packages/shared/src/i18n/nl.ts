@@ -1362,6 +1362,10 @@ export const nl: TranslationKeys = {
       name: "PDF afvlakken",
       description: "Verwerk formulieren en annotaties in de pagina-inhoud",
     },
+    "fill-pdf-form": {
+      name: "PDF-formulier invullen",
+      description: "Typ in de velden van een PDF-formulier en flatten het resultaat",
+    },
     "redact-pdf": {
       name: "PDF zwartlakken",
       description: "Verwijder tekst permanent (geverifieerde echte redactie)",
@@ -4466,6 +4470,19 @@ export const nl: TranslationKeys = {
       submitBatch: "Afvlakken ({count} bestanden)",
       progressLabel: "Afvlakken",
     },
+    "fill-pdf-form": {
+      loading: "Formuliervelden lezen…",
+      noFields: "Geen invulbare formuliervelden gevonden in deze PDF.",
+      noFieldsHint: "Scans en XFA-formulieren kunnen hier niet worden ingevuld.",
+      signature:
+        "Deze PDF heeft alleen handtekeningvelden. Gebruik PDF ondertekenen om een handtekening toe te voegen.",
+      readOnly: "alleen-lezen",
+      readError: "Deze PDF kon niet worden gelezen.",
+      flatten: "Formulier flatten na invullen",
+      flattenHint: "Geflatten waarden kunnen daarna niet meer worden bewerkt.",
+      submit: "PDF invullen",
+      progressLabel: "Formulier invullen",
+    },
     "sign-pdf": {
       savedSignature: "opgeslagen handtekening",
       deleteSignature: "handtekening verwijderen",
@@ -6524,6 +6541,10 @@ export const nl: TranslationKeys = {
         "Deze PDF is beschadigd. Haal hem door de tool PDF repareren en probeer het opnieuw.",
       PDF_PASSWORD_PROTECTED:
         "Deze PDF is met een wachtwoord beveiligd. Ontgrendel hem met de tool PDF ontgrendelen en probeer het opnieuw.",
+      NO_FORM_FIELDS:
+        "Deze PDF heeft geen invulbare formuliervelden. Scans en XFA-formulieren kunnen hier niet worden ingevuld.",
+      XFA_FORM_UNSUPPORTED:
+        "Deze PDF gebruikt een XFA-formulier, dat deze tool niet kan invullen. Exporteer het eerst naar een standaard AcroForm-PDF.",
       SVG_TOO_COMPLEX:
         "Deze SVG doet te lang over het renderen. Vereenvoudig de filters of herhaalde vormen en probeer het opnieuw.",
       IMAGE_TOO_LARGE:

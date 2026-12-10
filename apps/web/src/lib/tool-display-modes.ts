@@ -195,6 +195,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   "grayscale-pdf": "document",
   "pdfa-convert": "no-comparison",
   "flatten-pdf": "document",
+  "fill-pdf-form": "document",
   "redact-pdf": "document",
   "sign-pdf": "interactive-sign",
   "pdf-to-excel": "no-comparison",

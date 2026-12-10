@@ -1308,6 +1308,10 @@ export const ko: TranslationKeys = {
       name: "PDF 평탄화",
       description: "양식과 주석을 페이지 콘텐츠에 고정",
     },
+    "fill-pdf-form": {
+      name: "PDF 양식 작성",
+      description: "PDF 양식 필드에 입력하고 결과를 평탄화합니다",
+    },
     "redact-pdf": {
       name: "PDF 교정",
       description: "텍스트를 영구적으로 삭제 (검증된 완전 삭제)",
@@ -4375,6 +4379,18 @@ export const ko: TranslationKeys = {
       submitBatch: "평면화 ({count}개 파일)",
       progressLabel: "평면화 중",
     },
+    "fill-pdf-form": {
+      loading: "양식 필드를 읽는 중…",
+      noFields: "이 PDF에서 작성할 수 있는 양식 필드를 찾지 못했습니다.",
+      noFieldsHint: "스캔본과 XFA 양식은 여기에서 작성할 수 없습니다.",
+      signature: "이 PDF에는 서명 필드만 있습니다. 서명을 추가하려면 PDF 서명을 사용하세요.",
+      readOnly: "읽기 전용",
+      readError: "이 PDF를 읽을 수 없습니다.",
+      flatten: "작성 후 양식 평탄화",
+      flattenHint: "평탄화된 값은 나중에 편집할 수 없습니다.",
+      submit: "PDF 작성",
+      progressLabel: "양식 작성 중",
+    },
     "sign-pdf": {
       savedSignature: "저장된 서명",
       deleteSignature: "서명 삭제",
@@ -6400,6 +6416,10 @@ export const ko: TranslationKeys = {
       PDF_DAMAGED: "이 PDF가 손상되었습니다. PDF 복구 도구로 복구한 다음 다시 시도하세요.",
       PDF_PASSWORD_PROTECTED:
         "이 PDF는 비밀번호로 보호되어 있습니다. PDF 잠금 해제 도구로 잠금을 해제한 다음 다시 시도하세요.",
+      NO_FORM_FIELDS:
+        "이 PDF에는 작성할 수 있는 양식 필드가 없습니다. 스캔본과 XFA 양식은 여기에서 작성할 수 없습니다.",
+      XFA_FORM_UNSUPPORTED:
+        "이 PDF는 이 도구로 작성할 수 없는 XFA 양식을 사용합니다. 먼저 표준 AcroForm PDF로 내보내세요.",
       SVG_TOO_COMPLEX:
         "이 SVG는 렌더링하는 데 시간이 너무 오래 걸립니다. 필터나 반복되는 도형을 단순하게 만든 뒤 다시 시도하세요.",
       IMAGE_TOO_LARGE: "이 이미지는 너무 커서 처리할 수 없습니다. 크기를 줄이고 다시 시도하세요.",

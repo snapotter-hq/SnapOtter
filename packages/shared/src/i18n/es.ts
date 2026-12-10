@@ -1346,6 +1346,10 @@ export const es: TranslationKeys = {
       name: "Aplanar PDF",
       description: "Fija formularios y anotaciones en el contenido de la página",
     },
+    "fill-pdf-form": {
+      name: "Rellenar formulario PDF",
+      description: "Escribe en los campos de un formulario PDF y aplana el resultado",
+    },
     "redact-pdf": {
       name: "Censurar PDF",
       description: "Elimina permanentemente apariciones de texto (censura verificada)",
@@ -4444,6 +4448,18 @@ export const es: TranslationKeys = {
       submitBatch: "Aplanar ({count} archivos)",
       progressLabel: "Aplanando",
     },
+    "fill-pdf-form": {
+      loading: "Leyendo los campos del formulario…",
+      noFields: "No se encontraron campos de formulario rellenables en este PDF.",
+      noFieldsHint: "Los escaneos y los formularios XFA no se pueden rellenar aquí.",
+      signature: "Este PDF solo tiene campos de firma. Usa Firmar PDF para añadir una firma.",
+      readOnly: "solo lectura",
+      readError: "No se pudo leer este PDF.",
+      flatten: "Aplanar el formulario después de rellenarlo",
+      flattenHint: "Los valores aplanados ya no se podrán editar.",
+      submit: "Rellenar PDF",
+      progressLabel: "Rellenando formulario",
+    },
     "sign-pdf": {
       savedSignature: "firma guardada",
       deleteSignature: "eliminar firma",
@@ -6515,6 +6531,10 @@ export const es: TranslationKeys = {
         "Este PDF está dañado. Pásalo por la herramienta Reparar PDF y vuelve a intentarlo.",
       PDF_PASSWORD_PROTECTED:
         "Este PDF está protegido con contraseña. Desbloquéalo con la herramienta Desbloquear PDF y vuelve a intentarlo.",
+      NO_FORM_FIELDS:
+        "Este PDF no tiene campos de formulario rellenables. Los escaneos y los formularios XFA no se pueden rellenar aquí.",
+      XFA_FORM_UNSUPPORTED:
+        "Este PDF usa un formulario XFA, que esta herramienta no puede rellenar. Expórtalo primero a un PDF AcroForm estándar.",
       SVG_TOO_COMPLEX:
         "Este SVG tarda demasiado en renderizarse. Simplifica sus filtros o formas repetidas y vuelve a intentarlo.",
       IMAGE_TOO_LARGE:

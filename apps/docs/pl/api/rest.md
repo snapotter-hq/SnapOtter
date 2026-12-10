@@ -1,9 +1,9 @@
 ---
 description: "Kompletna dokumentacja API REST. Punkty końcowe narzędzi, przetwarzanie wsadowe, potoki, biblioteka plików, uwierzytelnianie, zespoły i operacje administracyjne."
-i18n_source_hash: c5a73fca84eb
-i18n_provenance: human
-i18n_output_hash: 5e57e0980908
 i18n_hash_version: 2
+i18n_output_hash: 8f6e6d473c68
+i18n_source_hash: b7598f96ba96
+i18n_provenance: human
 ---
 
 # Dokumentacja API REST {#rest-api-reference}
@@ -360,6 +360,7 @@ Wszystkie narzędzia AI działają na Twoim sprzęcie: domyślnie na CPU lub na 
 | `watermark-pdf` | Znak wodny PDF | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | Numery stron PDF | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Spłaszczanie PDF | - (utrwala formularze i adnotacje) |
+| `fill-pdf-form` | Wypełnij formularz PDF | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Redakcja PDF | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | Podpisywanie PDF | Niestandardowa trasa multipart z plikiem PDF `file`, plikami podpisu `sig0`, `sig1` oraz tablicą JSON `placements` |
 | `pdf-to-text` | PDF do tekstu | - |

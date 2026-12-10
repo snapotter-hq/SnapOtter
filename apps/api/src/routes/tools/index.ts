@@ -68,6 +68,7 @@ import { registerExtractSubtitles } from "./extract-subtitles.js";
 import { registerExtractZip } from "./extract-zip.js";
 import { registerFadeAudio } from "./fade-audio.js";
 import { registerFavicon } from "./favicon.js";
+import { registerFillPdfForm } from "./fill-pdf-form.js";
 import { registerFindDuplicates } from "./find-duplicates.js";
 import { registerFlattenPdf } from "./flatten-pdf.js";
 import { registerGifToVideo } from "./gif-to-video.js";
@@ -390,6 +391,7 @@ export async function registerToolRoutes(app: FastifyInstance): Promise<void> {
     { id: "watermark-pdf", register: registerWatermarkPdf },
     { id: "pdf-page-numbers", register: registerPdfPageNumbers },
     { id: "flatten-pdf", register: registerFlattenPdf },
+    { id: "fill-pdf-form", register: registerFillPdfForm },
     { id: "redact-pdf", register: registerRedactPdf },
     { id: "pdf-to-excel", register: registerPdfToExcel },
     { id: "pdf-to-text", register: registerPdfToText },

@@ -1358,6 +1358,10 @@ export const sv: TranslationKeys = {
       name: "Platta ut PDF",
       description: "Baka in formulär och anteckningar i sidinnehållet",
     },
+    "fill-pdf-form": {
+      name: "Fyll i PDF-formulär",
+      description: "Skriv i fälten i ett PDF-formulär och platta till resultatet",
+    },
     "redact-pdf": {
       name: "Maskera PDF",
       description: "Ta bort textförekomster permanent (verifierad äkta maskering)",
@@ -4440,6 +4444,19 @@ export const sv: TranslationKeys = {
       submitBatch: "Platta till ({count} filer)",
       progressLabel: "Plattar till",
     },
+    "fill-pdf-form": {
+      loading: "Läser formulärfält…",
+      noFields: "Inga ifyllbara formulärfält hittades i den här PDF-filen.",
+      noFieldsHint: "Skanningar och XFA-formulär kan inte fyllas i här.",
+      signature:
+        "Den här PDF-filen har bara signaturfält. Använd Signera PDF för att lägga till en signatur.",
+      readOnly: "skrivskyddad",
+      readError: "Det gick inte att läsa den här PDF-filen.",
+      flatten: "Platta till formuläret efter ifyllning",
+      flattenHint: "Tillplattade värden kan inte redigeras efteråt.",
+      submit: "Fyll i PDF",
+      progressLabel: "Fyller i formulär",
+    },
     "sign-pdf": {
       savedSignature: "sparad signatur",
       deleteSignature: "radera signatur",
@@ -6490,6 +6507,10 @@ export const sv: TranslationKeys = {
         "Den här PDF-filen är skadad. Kör den genom verktyget Reparera PDF och försök sedan igen.",
       PDF_PASSWORD_PROTECTED:
         "Den här PDF-filen är lösenordsskyddad. Lås upp den med verktyget Lås upp PDF och försök sedan igen.",
+      NO_FORM_FIELDS:
+        "Den här PDF:en har inga ifyllningsbara formulärfält. Skannade dokument och XFA-formulär kan inte fyllas i här.",
+      XFA_FORM_UNSUPPORTED:
+        "Den här PDF:en använder ett XFA-formulär som det här verktyget inte kan fylla i. Exportera det till en vanlig AcroForm-PDF först.",
       SVG_TOO_COMPLEX:
         "Den här SVG-filen tar för lång tid att rendera. Förenkla dess filter eller upprepade former och försök igen.",
       IMAGE_TOO_LARGE:
