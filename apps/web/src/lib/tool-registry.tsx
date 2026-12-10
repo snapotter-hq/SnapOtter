@@ -110,6 +110,11 @@ const AiCanvasExpandSettings = lazy(() =>
 const CropSettings = lazy(() =>
   import("@/components/tools/crop-settings").then((m) => ({ default: m.CropSettings })),
 );
+const DocumentScannerSettings = lazy(() =>
+  import("@/components/tools/document-scanner-settings").then((m) => ({
+    default: m.DocumentScannerSettings,
+  })),
+);
 const RotateSettings = lazy(() =>
   import("@/components/tools/rotate-settings").then((m) => ({ default: m.RotateSettings })),
 );
@@ -1036,6 +1041,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   // Essentials
   ["resize", { Settings: ResizeSettings }],
   ["crop", { Settings: CropSettingsWrapper as never }],
+  ["document-scanner", { Settings: DocumentScannerSettings }],
   ["rotate", { livePreview: true, Settings: RotateSettings as never }],
   ["convert", { Settings: ConvertSettings }],
   ["compress", { Settings: CompressSettings }],

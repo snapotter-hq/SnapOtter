@@ -727,6 +727,11 @@ export const ptBR: TranslationKeys = {
       name: "Recortar Imagem",
       description: "Corte livre, proporções predefinidas, corte por forma",
     },
+    "document-scanner": {
+      name: "Digitalizar documento",
+      description:
+        "Detecta a borda da página, corrige a perspectiva e transforma uma foto de celular em uma digitalização plana",
+    },
     rotate: {
       name: "Girar e Espelhar Imagem",
       description: "Gire, espelhe e endireite imagens",
@@ -1743,6 +1748,25 @@ export const ptBR: TranslationKeys = {
       submitBatch: "Cortar ({count} arquivos)",
       progressLabel: "Cortando",
       free: "Livre",
+    },
+    "document-scanner": {
+      mode: "Saída",
+      color: "Cor",
+      grayscale: "Escala de cinza",
+      blackWhite: "Preto e branco",
+      autoDetect: "Detectar as bordas da página automaticamente",
+      autoDetectHint:
+        "Desative e defina os quatro cantos manualmente quando a página não se destacar do fundo.",
+      corners: "Cantos da página (% da largura e da altura)",
+      topLeft: "Superior esquerdo",
+      topRight: "Superior direito",
+      bottomRight: "Inferior direito",
+      bottomLeft: "Inferior esquerdo",
+      x: "X",
+      y: "Y",
+      scan: "Digitalizar documento",
+      scanBatch: "Digitalizar {count} documentos",
+      scanning: "Digitalizando documento...",
     },
     rotate: {
       rotate90CounterClockwise: "Girar 90° anti-horário",

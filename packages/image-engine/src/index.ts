@@ -10,6 +10,11 @@ export { type CompressResult, compress, compressDetailed } from "./operations/co
 export { contrast } from "./operations/contrast.js";
 export { convert } from "./operations/convert.js";
 export { crop } from "./operations/crop.js";
+export {
+  type DocumentDetection,
+  detectDocumentCorners,
+  scanDocument,
+} from "./operations/document-scanner.js";
 export { editMetadata } from "./operations/edit-metadata.js";
 export { flip } from "./operations/flip.js";
 export { grayscale } from "./operations/grayscale.js";

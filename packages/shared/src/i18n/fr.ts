@@ -729,6 +729,11 @@ export const fr: TranslationKeys = {
       name: "Recadrer une image",
       description: "Recadrage libre, presets de ratio, recadrage par forme",
     },
+    "document-scanner": {
+      name: "Scanner un document",
+      description:
+        "Détecter le bord de la page, corriger la perspective et transformer une photo de téléphone en scan à plat",
+    },
     rotate: {
       name: "Rotation et miroir d'image",
       description: "Rotation, miroir et redressement d'images",
@@ -1753,6 +1758,25 @@ export const fr: TranslationKeys = {
       submitBatch: "Recadrer ({count} fichiers)",
       progressLabel: "Recadrage en cours",
       free: "Libre",
+    },
+    "document-scanner": {
+      mode: "Sortie",
+      color: "Couleur",
+      grayscale: "Niveaux de gris",
+      blackWhite: "Noir et blanc",
+      autoDetect: "Détecter automatiquement les bords de la page",
+      autoDetectHint:
+        "Désactivez cette option et placez les quatre coins à la main lorsque la page ne se détache pas du fond.",
+      corners: "Coins de la page (% de la largeur et de la hauteur)",
+      topLeft: "En haut à gauche",
+      topRight: "En haut à droite",
+      bottomRight: "En bas à droite",
+      bottomLeft: "En bas à gauche",
+      x: "X",
+      y: "Y",
+      scan: "Scanner le document",
+      scanBatch: "Scanner {count} documents",
+      scanning: "Scan du document...",
     },
     rotate: {
       rotate90CounterClockwise: "Rotation de 90° dans le sens antihoraire",

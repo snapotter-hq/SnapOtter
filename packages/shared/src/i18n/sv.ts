@@ -727,6 +727,11 @@ export const sv: TranslationKeys = {
       name: "Beskär bild",
       description: "Fri beskäring, bildförhållandemallar, formbeskäring",
     },
+    "document-scanner": {
+      name: "Skanna dokument",
+      description:
+        "Hitta sidkanten, rätta perspektivet och gör om ett mobilfoto till en platt skanning",
+    },
     rotate: {
       name: "Rotera & Vänd bild",
       description: "Rotera, vänd och räta upp bilder",
@@ -1739,6 +1744,25 @@ export const sv: TranslationKeys = {
       submitBatch: "Beskära ({count} filer)",
       progressLabel: "Beskärar",
       free: "Fri",
+    },
+    "document-scanner": {
+      mode: "Utdata",
+      color: "Färg",
+      grayscale: "Gråskala",
+      blackWhite: "Svartvitt",
+      autoDetect: "Hitta sidkanter automatiskt",
+      autoDetectHint:
+        "Stäng av det och sätt de fyra hörnen för hand när sidan inte sticker ut från bakgrunden.",
+      corners: "Sidans hörn (% av bredd och höjd)",
+      topLeft: "Övre vänstra",
+      topRight: "Övre högra",
+      bottomRight: "Nedre högra",
+      bottomLeft: "Nedre vänstra",
+      x: "X",
+      y: "Y",
+      scan: "Skanna dokument",
+      scanBatch: "Skanna {count} dokument",
+      scanning: "Skannar dokument...",
     },
     rotate: {
       rotate90CounterClockwise: "Rotera 90° moturs",

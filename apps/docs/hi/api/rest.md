@@ -1,8 +1,8 @@
 ---
 description: "संपूर्ण REST API संदर्भ। टूल एंडपॉइंट, बैच प्रोसेसिंग, पाइपलाइन, फ़ाइल लाइब्रेरी, प्रमाणीकरण, टीमें और एडमिन संचालन।"
-i18n_source_hash: e81634f72a1f
+i18n_source_hash: 40cc9ac9468f
 i18n_provenance: human
-i18n_output_hash: ba9dbb7a5b5c
+i18n_output_hash: d27018bbe0a9
 i18n_hash_version: 2
 ---
 
@@ -170,6 +170,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 |---------|------|-------------|
 | `resize` | रीसाइज़ | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, साथ ही 23 सोशल मीडिया प्रीसेट |
 | `crop` | क्रॉप | `left`, `top`, `width`, `height`, `unit` (px/percent) |
+| `document-scanner` | दस्तावेज़ स्कैन करें | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | रोटेट और फ़्लिप | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; केवल PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF काले रहते हैं) |
 | `convert` | कन्वर्ट | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | कम्प्रेस | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |

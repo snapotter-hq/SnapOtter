@@ -729,6 +729,11 @@ export const de: TranslationKeys = {
       name: "Bild zuschneiden",
       description: "Freies Zuschneiden, Seitenverhältnis-Vorlagen, Formzuschnitt",
     },
+    "document-scanner": {
+      name: "Dokument scannen",
+      description:
+        "Seitenkante erkennen, Perspektive korrigieren und ein Handyfoto in einen flachen Scan verwandeln",
+    },
     rotate: {
       name: "Bild drehen & spiegeln",
       description: "Bilder drehen, spiegeln und begradigen",
@@ -1750,6 +1755,25 @@ export const de: TranslationKeys = {
       submitBatch: "Zuschneiden ({count} Dateien)",
       progressLabel: "Wird zugeschnitten",
       free: "Frei",
+    },
+    "document-scanner": {
+      mode: "Ausgabe",
+      color: "Farbe",
+      grayscale: "Graustufen",
+      blackWhite: "Schwarzweiß",
+      autoDetect: "Seitenkanten automatisch erkennen",
+      autoDetectHint:
+        "Schalten Sie das aus und setzen Sie die vier Ecken von Hand, wenn sich die Seite nicht vom Hintergrund abhebt.",
+      corners: "Seitenecken (% von Breite und Höhe)",
+      topLeft: "Oben links",
+      topRight: "Oben rechts",
+      bottomRight: "Unten rechts",
+      bottomLeft: "Unten links",
+      x: "X",
+      y: "Y",
+      scan: "Dokument scannen",
+      scanBatch: "Dokumente scannen ({count})",
+      scanning: "Dokument wird gescannt...",
     },
     rotate: {
       rotate90CounterClockwise: "90° gegen den Uhrzeigersinn drehen",

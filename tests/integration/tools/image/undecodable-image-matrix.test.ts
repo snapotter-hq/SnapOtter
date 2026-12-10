@@ -26,6 +26,7 @@ const FACTORY_SINGLE_IMAGE_TOOLS = [
   "resize",
   "compress",
   "crop",
+  "document-scanner",
   "rotate",
   "adjust-colors",
   "sharpening",

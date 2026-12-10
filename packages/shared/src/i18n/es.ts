@@ -726,6 +726,11 @@ export const es: TranslationKeys = {
       name: "Recortar imagen",
       description: "Recorte libre, relaciones de aspecto, recorte con forma",
     },
+    "document-scanner": {
+      name: "Escanear documento",
+      description:
+        "Detecta el borde de la página, corrige la perspectiva y convierte una foto de móvil en un escaneo plano",
+    },
     rotate: { name: "Rotar y voltear imagen", description: "Rota, voltea y endereza imágenes" },
     convert: { name: "Convertir imagen", description: "Convierte entre formatos de imagen" },
     compress: {
@@ -1730,6 +1735,25 @@ export const es: TranslationKeys = {
       submitBatch: "Recortar ({count} archivos)",
       progressLabel: "Recortando",
       free: "Libre",
+    },
+    "document-scanner": {
+      mode: "Salida",
+      color: "Color",
+      grayscale: "Escala de grises",
+      blackWhite: "Blanco y negro",
+      autoDetect: "Detectar los bordes de la página automáticamente",
+      autoDetectHint:
+        "Desactívalo y coloca las cuatro esquinas a mano cuando la página no destaque sobre el fondo.",
+      corners: "Esquinas de la página (% de ancho y alto)",
+      topLeft: "Arriba a la izquierda",
+      topRight: "Arriba a la derecha",
+      bottomRight: "Abajo a la derecha",
+      bottomLeft: "Abajo a la izquierda",
+      x: "X",
+      y: "Y",
+      scan: "Escanear documento",
+      scanBatch: "Escanear {count} documentos",
+      scanning: "Escaneando documento...",
     },
     rotate: {
       rotate90CounterClockwise: "Rotar 90° en sentido antihorario",

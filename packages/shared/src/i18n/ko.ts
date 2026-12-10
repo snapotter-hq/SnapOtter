@@ -722,6 +722,11 @@ export const ko: TranslationKeys = {
       description: "픽셀, 퍼센트, 소셜 미디어 및 시험 사진 프리셋으로 크기 조정",
     },
     crop: { name: "이미지 크롭", description: "자유 크롭, 비율 프리셋, 도형 크롭" },
+    "document-scanner": {
+      name: "문서 스캔",
+      description:
+        "페이지 가장자리를 감지하고 원근을 보정해 휴대폰 사진을 평평한 스캔으로 바꿉니다",
+    },
     rotate: { name: "이미지 회전 및 뒤집기", description: "이미지 회전, 뒤집기 및 기울기 보정" },
     convert: { name: "이미지 변환", description: "이미지 포맷 간 변환" },
     compress: {
@@ -1680,6 +1685,25 @@ export const ko: TranslationKeys = {
       submitBatch: "크롭 ({count}개 파일)",
       progressLabel: "크롭 중",
       free: "자유",
+    },
+    "document-scanner": {
+      mode: "출력",
+      color: "컬러",
+      grayscale: "회색조",
+      blackWhite: "흑백",
+      autoDetect: "페이지 가장자리 자동 감지",
+      autoDetectHint:
+        "페이지가 배경과 잘 구분되지 않으면 이 옵션을 끄고 네 모서리를 직접 지정하세요.",
+      corners: "페이지 모서리 (너비와 높이의 %)",
+      topLeft: "왼쪽 위",
+      topRight: "오른쪽 위",
+      bottomRight: "오른쪽 아래",
+      bottomLeft: "왼쪽 아래",
+      x: "X",
+      y: "Y",
+      scan: "문서 스캔",
+      scanBatch: "문서 {count}개 스캔",
+      scanning: "문서 스캔 중...",
     },
     rotate: {
       rotate90CounterClockwise: "반시계 방향 90° 회전",

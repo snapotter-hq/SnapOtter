@@ -725,6 +725,11 @@ export const id: TranslationKeys = {
       name: "Potong Gambar",
       description: "Potong bebas, preset rasio aspek, potong bentuk",
     },
+    "document-scanner": {
+      name: "Pindai Dokumen",
+      description:
+        "Deteksi tepi halaman, perbaiki perspektif, dan ubah foto ponsel menjadi pindaian datar",
+    },
     rotate: {
       name: "Putar & Balik Gambar",
       description: "Putar, balik, dan luruskan gambar",
@@ -1739,6 +1744,25 @@ export const id: TranslationKeys = {
       submitBatch: "Potong ({count} file)",
       progressLabel: "Memotong",
       free: "Bebas",
+    },
+    "document-scanner": {
+      mode: "Keluaran",
+      color: "Warna",
+      grayscale: "Skala abu-abu",
+      blackWhite: "Hitam putih",
+      autoDetect: "Deteksi tepi halaman secara otomatis",
+      autoDetectHint:
+        "Matikan ini dan atur keempat sudut secara manual jika halaman tidak menonjol dari latar belakang.",
+      corners: "Sudut halaman (% lebar dan tinggi)",
+      topLeft: "Kiri atas",
+      topRight: "Kanan atas",
+      bottomRight: "Kanan bawah",
+      bottomLeft: "Kiri bawah",
+      x: "X",
+      y: "Y",
+      scan: "Pindai dokumen",
+      scanBatch: "Pindai {count} dokumen",
+      scanning: "Memindai dokumen...",
     },
     rotate: {
       rotate90CounterClockwise: "Putar 90° berlawanan jarum jam",

@@ -27,6 +27,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   // Essentials
   resize: "side-by-side",
   crop: "interactive-crop",
+  "document-scanner": "side-by-side",
   rotate: "side-by-side",
   convert: "no-comparison",
   compress: "before-after",

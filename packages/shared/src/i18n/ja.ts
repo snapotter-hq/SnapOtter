@@ -727,6 +727,10 @@ export const ja: TranslationKeys = {
       name: "画像クロップ",
       description: "自由クロップ、アスペクト比プリセット、シェイプクロップ",
     },
+    "document-scanner": {
+      name: "書類をスキャン",
+      description: "ページの端を検出し、遠近を補正して、スマホの写真を平らなスキャンに変換します",
+    },
     rotate: { name: "画像回転と反転", description: "画像の回転、反転、傾き補正" },
     convert: { name: "画像変換", description: "画像フォーマット間の変換" },
     compress: {
@@ -1700,6 +1704,25 @@ export const ja: TranslationKeys = {
       submitBatch: "クロップ（{count}ファイル）",
       progressLabel: "クロップ中",
       free: "自由",
+    },
+    "document-scanner": {
+      mode: "出力",
+      color: "カラー",
+      grayscale: "グレースケール",
+      blackWhite: "白黒",
+      autoDetect: "ページの端を自動検出",
+      autoDetectHint:
+        "ページが背景から目立たない場合は、これをオフにして四隅を手動で設定してください。",
+      corners: "ページの四隅（幅と高さの %）",
+      topLeft: "左上",
+      topRight: "右上",
+      bottomRight: "右下",
+      bottomLeft: "左下",
+      x: "X",
+      y: "Y",
+      scan: "書類をスキャン",
+      scanBatch: "{count} 件の書類をスキャン",
+      scanning: "書類をスキャン中...",
     },
     rotate: {
       rotate90CounterClockwise: "反時計回りに90°回転",
