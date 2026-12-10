@@ -881,10 +881,11 @@ paths:
                 settings:
                   type: string
                   description: |
-                    Строка JSON с параметрами:
-                    - `mode` (строка, по умолчанию "quality") - Одно из: quality, targetSize
-                    - `quality` (число 1-100, необязательно) - Уровень качества сжатия
-                    - `targetSizeKb` (число, необязательно) - Целевой размер файла в KB, где 1 KB = 1000 байт. Ответ тогда добавляет `targetKb`, а также `resizedTo` ({width, height}), если изображение пришлось уменьшить, чтобы уложиться в размер
+                    JSON-строка с параметрами:
+                    - `mode` (string, по умолчанию "quality") - Одно из: quality, targetSize, minSize
+                    - `quality` (number 1-100, необязательно) - Уровень качества сжатия
+                    - `targetSizeKb` (number, необязательно) - Целевой размер файла в КБ, где 1 КБ = 1000 байт. Тогда в ответ добавляется `targetKb`, а также `resizedTo` ({width, height}), если изображение пришлось уменьшить, чтобы оно уместилось
+                    - `minSizeKb` (number, обязательно в режиме "minSize") - Минимальный размер файла в КБ, где 1 КБ = 1000 байт. Инструмент оставляет файл, который уже не меньше минимума, затем повышает качество, затем увеличивает изображение в пределах ограничений на размеры и наконец дополняет JPEG сегментом комментария. В ответ добавляется `minSizeAlreadyAbove`, `minSizeUpscaledTo` или `minSizePadded`, если это применимо
             example:
               file: photo.png
               settings: '{}'
@@ -15489,9 +15490,10 @@ paths:
                 settings:
                   type: string
                   description: |
-                    Строка JSON с параметрами:
-                    - `perSheet` (целое число, по умолчанию 2) - Одно из: 2, 3, 4, 8, 9, 12, 16
-                    - `border` (логическое значение, по умолчанию true) - Рисует рамку вокруг каждой страницы; установите false, чтобы оставить страницы без рамки
+                    JSON-строка с параметрами:
+                    - `perSheet` (integer, по умолчанию 2) - Одно из: 2, 3, 4, 8, 9, 12, 16
+                    - `border` (boolean, по умолчанию true) - Рисует рамку вокруг каждой страницы; установите false, чтобы оставить страницы без рамки
+                    - `margin` (number, по умолчанию 0) - Отступ вокруг каждой размещённой страницы в пунктах, от 0 до 72
             example:
               file: photo.png
               settings: '{}'
@@ -34823,9 +34825,9 @@ x-i18n:
       provenance: machine
       outputHash: 00bec0d2fe8c
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 73df9dc51433
+      sourceHash: 72588c0c365a
       provenance: machine
-      outputHash: 64fec1ff75c2
+      outputHash: 38b8ddd0a0ea
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -39595,9 +39597,9 @@ x-i18n:
       provenance: machine
       outputHash: 0915e370481e
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 62ddae23cede
+      sourceHash: c25566e04a28
       provenance: machine
-      outputHash: 21051783fca8
+      outputHash: 6d59165064da
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine

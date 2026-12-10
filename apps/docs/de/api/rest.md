@@ -1,8 +1,8 @@
 ---
 description: "Vollständige REST-API-Referenz. Tool-Endpunkte, Stapelverarbeitung, Pipelines, Dateibibliothek, Authentifizierung, Teams und Admin-Operationen."
 i18n_hash_version: 2
-i18n_output_hash: 1994efa40736
-i18n_source_hash: b7598f96ba96
+i18n_output_hash: 1e83aa5c07c4
+i18n_source_hash: 357de500c044
 i18n_provenance: human
 ---
 
@@ -168,7 +168,7 @@ Kompressions-Presets funktionieren genauso. `compress-image-to-20kb`, `compress-
 
 | Tool-ID | Name | Wichtige Einstellungen |
 |---------|------|-------------|
-| `resize` | Größe ändern | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, plus 23 Social-Media-Presets |
+| `resize` | Größe ändern | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 Social-Media-Zeichenflächen-IDs), `background` (Hex-Farbe für den Rand bei contain) |
 | `crop` | Zuschneiden | `left`, `top`, `width`, `height`, `unit` (px/Prozent) |
 | `document-scanner` | Dokument scannen | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Drehen & Spiegeln | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; nur PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF bleiben schwarz) |
@@ -355,7 +355,7 @@ Alle KI-Tools laufen auf Ihrer Hardware: standardmäßig auf der CPU oder auf NV
 | `pdfa-convert` | PDF/A konvertieren | - (Archiv-PDF/A-2) |
 | `crop-pdf` | PDF zuschneiden | `mode` (uniform/sides/region), `margin` (0-2000 Punkte), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | PDF-Seitengröße ändern | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16), `border` (Standard: true) |
+| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16), `border` (Standard: true), `margin` (Punkt, 0-72, Standard 0) |
 | `booklet-pdf` | Broschüren-PDF | `perSheet` (2/4/6/8) |
 | `watermark-pdf` | PDF mit Wasserzeichen | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | PDF-Seitenzahlen | `position` (bl/bc/br/tl/tc/tr), `fontSize` |

@@ -85,6 +85,7 @@ describe("nup-pdf border setting is documented everywhere (#5831)", () => {
     const description = openapiSettingsDescription("openapi.yaml");
     expect(description).toContain("- `border` (boolean, default true)");
     expect(description).toMatch(/set to false/i);
+    expect(description).toContain("- `margin` (number, default 0)");
   });
 
   it("documents border in the English tool page and REST guide", () => {
@@ -97,12 +98,14 @@ describe("nup-pdf border setting is documented everywhere (#5831)", () => {
     expect(cells[4]).toBe("`true`");
     expect(cells[5]).toMatch(/border/i);
     expect(borderRow).toContain("false");
+    expect(docTableRow(toolDoc, "margin"), "margin row").toBeDefined();
 
     const restDoc = readFileSync(path.join(DOCS_ROOT, "api/rest.md"), "utf8");
     const settingsCell = (restRow(restDoc) ?? "").split("|")[3] ?? "";
     expect([...settingsCell.matchAll(/`([a-zA-Z]\w*)`/g)].map((m) => m[1])).toEqual([
       "perSheet",
       "border",
+      "margin",
     ]);
   });
 

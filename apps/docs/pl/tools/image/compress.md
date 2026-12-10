@@ -1,8 +1,9 @@
 ---
 description: "Zmniejsz rozmiar pliku obrazu według poziomu jakości lub do docelowego rozmiaru pliku."
-i18n_source_hash: e1cc52597983
+i18n_source_hash: 83bbc6cba054
 i18n_provenance: human
-i18n_output_hash: ad5235390f3f
+i18n_output_hash: ceb3190a42b2
+i18n_hash_version: 2
 ---
 
 # Kompresuj obraz {#compress}
@@ -10,6 +11,8 @@ i18n_output_hash: ad5235390f3f
 Zmniejsz rozmiar pliku obrazu, określając poziom jakości lub docelowy rozmiar pliku w kilobajtach. Narzędzie wykorzystuje iteracyjne wyszukiwanie binarne, aby dokładnie trafić w docelowy rozmiar.
 
 Docelowe rozmiary liczą 1 KB jako 1000 bajtów, tak jak robią to formularze wysyłania, więc cel 20 KB nigdy nie zwraca więcej niż 20 000 bajtów. Narzędzie najpierw obniża jakość. Jeśli to nie wystarczy, zmniejsza obraz krok po kroku, a odpowiedź zawiera wtedy `resizedTo` z końcową szerokością i wysokością. Jeśli nawet najmniejszy krok nie pozwoli osiągnąć celu, żądanie kończy się niepowodzeniem z komunikatem, który to wyjaśnia.
+
+Tryb minimalnego rozmiaru działa w drugą stronę. Niektóre formularze wysyłania odrzucają zbyt mały plik. Ustaw `mode` na `minSize`, a `minSizeKb` na dolną granicę: narzędzie zachowuje plik, który już ją przekracza, następnie podnosi jakość, potem powiększa obraz w granicach limitów wymiarów, a na końcu dopełnia JPEG segmentem komentarza. Odpowiedź zawiera `minSizeAlreadyAbove`, gdy wejście było już wystarczająco duże, `minSizeUpscaledTo`, gdy obraz powiększono, oraz `minSizePadded`, gdy plik dopełniono.
 
 ## Punkt końcowy API {#api-endpoint}
 
@@ -21,9 +24,10 @@ Przyjmuje dane formularza multipart z plikiem obrazu oraz polem JSON `settings`.
 
 | Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
-| mode | string | Nie | `"quality"` | Tryb kompresji: `quality` lub `targetSize` |
+| mode | string | Nie | `"quality"` | Tryb kompresji: `quality`, `targetSize` lub `minSize` |
 | quality | number | Nie | `80` | Poziom jakości (1-100). Używany, gdy tryb to `quality`. |
 | targetSizeKb | number | Nie | - | Docelowy rozmiar pliku w kilobajtach. Używany, gdy tryb to `targetSize`. |
+| minSizeKb | number | Nie | - | Minimalny rozmiar pliku w KB (1 KB = 1000 bajtów). Wymagany, gdy tryb to `minSize`. |
 
 ## Przykładowe żądanie {#example-request}
 
@@ -60,5 +64,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compress \
 
 - W trybie `quality` niższe wartości dają mniejsze pliki z większą liczbą artefaktów kompresji. Wartość 80 to dobra wartość domyślna do zastosowań webowych.
 - W trybie `targetSize` silnik wykonuje iteracyjną kompresję, aby zbliżyć się do celu jak najbardziej bez jego przekroczenia.
+- W trybie `minSize` narzędzie podnosi rozmiar pliku do co najmniej `minSizeKb`. Plik, który już osiąga minimum lub je przekracza, jest zwracany bez zmian. Jeśli żadne ustawienie nie pozwala osiągnąć minimum, żądanie kończy się błędem `MIN_SIZE_UNREACHABLE`.
 - Format wyjściowy odpowiada formatowi wejściowemu. Kompresja dotyczy natywnego kodowania danego formatu (np. jakość JPEG dla plików JPEG, jakość WebP dla plików WebP).
 - Jeśli domyślna jakość (80) jest akceptowalna, możesz całkowicie pominąć parametr `quality`.

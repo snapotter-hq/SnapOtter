@@ -1,8 +1,9 @@
 ---
 description: "Görüntü dosyası boyutunu kalite düzeyine göre veya hedef dosya boyutuna göre azaltın."
-i18n_source_hash: e1cc52597983
+i18n_source_hash: 83bbc6cba054
 i18n_provenance: human
-i18n_output_hash: abf4d9eb2451
+i18n_output_hash: a0643e11ae8c
+i18n_hash_version: 2
 ---
 
 # Görüntü Sıkıştır {#compress}
@@ -10,6 +11,8 @@ i18n_output_hash: abf4d9eb2451
 Bir kalite düzeyi veya kilobayt cinsinden hedef bir dosya boyutu belirterek görüntü dosyası boyutunu azaltın. Araç, boyut hedeflerine doğru bir şekilde ulaşmak için yinelemeli ikili arama kullanır.
 
 Hedef boyutlar, yükleme formlarının yaptığı gibi 1 KB'ı 1000 bayt olarak sayar; bu yüzden 20 KB'lık bir hedef hiçbir zaman 20.000 bayttan fazlasını döndürmez. Araç önce kaliteyi düşürür. Bu yetmezse görüntüyü adım adım küçültür ve yanıt bu durumda nihai genişlik ve yükseklikle birlikte `resizedTo` içerir. En küçük adım bile hedefe ulaşamazsa istek bunu belirten bir mesajla başarısız olur.
+
+Asgari boyut modu bunun tersi yönde çalışır. Bazı yükleme formları çok küçük bir dosyayı reddeder. `mode` değerini `minSize`, `minSizeKb` değerini de alt sınıra ayarlayın: araç, sınırı zaten aşan bir dosyayı korur; sonra kaliteyi yükseltir, ardından boyut sınırları içinde büyütür, en son da bir JPEG'i yorum bölümüyle doldurur. Girdi zaten yeterince büyükse yanıt `minSizeAlreadyAbove`, büyütme yapıldıysa `minSizeUpscaledTo`, dolgu yapıldıysa `minSizePadded` bildirir.
 
 ## API Uç Noktası {#api-endpoint}
 
@@ -21,9 +24,10 @@ Bir görüntü dosyası ve bir JSON `settings` alanı ile çok parçalı form ve
 
 | Parametre | Tür | Zorunlu | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
-| mode | string | Hayır | `"quality"` | Sıkıştırma modu: `quality` veya `targetSize` |
+| mode | string | Hayır | `"quality"` | Sıkıştırma modu: `quality`, `targetSize` veya `minSize` |
 | quality | number | Hayır | `80` | Kalite düzeyi (1-100). Mod `quality` olduğunda kullanılır. |
 | targetSizeKb | number | Hayır | - | Kilobayt cinsinden hedef dosya boyutu. Mod `targetSize` olduğunda kullanılır. |
+| minSizeKb | number | Hayır | - | Kilobayt cinsinden alt dosya boyutu sınırı (1 KB = 1000 bayt). Mod `minSize` olduğunda zorunludur. |
 
 ## Örnek İstek {#example-request}
 
@@ -60,5 +64,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compress \
 
 - `quality` modunda, daha düşük değerler daha fazla sıkıştırma bozulmasıyla daha küçük dosyalar üretir. 80 değeri, web kullanımı için iyi bir varsayılandır.
 - `targetSize` modunda, motor hedefi aşmadan mümkün olduğunca yaklaşmak için yinelemeli sıkıştırma gerçekleştirir.
+- `minSize` modunda araç, dosyayı en az `minSizeKb` değerine yükseltir. Alt sınırda veya üzerinde olan bir dosya değiştirilmeden döndürülür. Hiçbir ayar alt sınıra ulaşamazsa istek `MIN_SIZE_UNREACHABLE` ile başarısız olur.
 - Çıktı biçimi giriş biçimiyle eşleşir. Sıkıştırma, biçimin yerel kodlamasına uygulanır (örn. JPEG dosyaları için JPEG kalitesi, WebP dosyaları için WebP kalitesi).
 - Varsayılan kalite (80) kabul edilebilirse, `quality` parametresini tamamen atlayabilirsiniz.

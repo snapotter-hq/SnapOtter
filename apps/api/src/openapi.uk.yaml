@@ -881,10 +881,11 @@ paths:
                 settings:
                   type: string
                   description: |
-                    JSON-рядок з параметрами:
-                    - `mode` (рядок, за замовчуванням "quality") - Одне з: quality, targetSize
-                    - `quality` (число 1-100, необов'язково) - Рівень якості стиснення
-                    - `targetSizeKb` (число, необов'язково) - Цільовий розмір файлу в КБ, де 1 КБ = 1000 байтів. Відповідь тоді додає `targetKb`, а також `resizedTo` ({width, height}), якщо зображення довелося зменшити, щоб умістити в ціль
+                    Рядок JSON з параметрами:
+                    - `mode` (string, за замовчуванням "quality") - Одне з: quality, targetSize, minSize
+                    - `quality` (number 1-100, необов'язково) - Рівень якості стиснення
+                    - `targetSizeKb` (number, необов'язково) - Цільовий розмір файлу в КБ, де 1 КБ = 1000 байтів. Тоді у відповідь додається `targetKb`, а також `resizedTo` ({width, height}), якщо зображення довелося зменшити, щоб воно вмістилося
+                    - `minSizeKb` (number, обов'язково в режимі "minSize") - Мінімальний розмір файлу в КБ, де 1 КБ = 1000 байтів. Інструмент лишає файл, який уже не менший за мінімум, потім підвищує якість, потім збільшує зображення в межах обмежень на розміри й нарешті доповнює JPEG сегментом коментаря. У відповідь додається `minSizeAlreadyAbove`, `minSizeUpscaledTo` або `minSizePadded`, якщо це застосовно
             example:
               file: photo.png
               settings: '{}'
@@ -15487,9 +15488,10 @@ paths:
                 settings:
                   type: string
                   description: |
-                    JSON-рядок з параметрами:
-                    - `perSheet` (ціле число, за замовчуванням 2) - Одне з: 2, 3, 4, 8, 9, 12, 16
-                    - `border` (логічне значення, за замовчуванням true) - Малює рамку навколо кожної сторінки; установіть false, щоб залишити сторінки без рамки
+                    Рядок JSON з параметрами:
+                    - `perSheet` (integer, за замовчуванням 2) - Одне з: 2, 3, 4, 8, 9, 12, 16
+                    - `border` (boolean, за замовчуванням true) - Малює рамку навколо кожної сторінки; установіть false, щоб лишити сторінки без рамки
+                    - `margin` (number, за замовчуванням 0) - Відступ навколо кожної розміщеної сторінки в пунктах, від 0 до 72
             example:
               file: photo.png
               settings: '{}'
@@ -34821,9 +34823,9 @@ x-i18n:
       provenance: machine
       outputHash: e380942ff92e
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 73df9dc51433
+      sourceHash: 72588c0c365a
       provenance: machine
-      outputHash: 76e8dc602877
+      outputHash: 1e03aa59034d
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -39593,9 +39595,9 @@ x-i18n:
       provenance: machine
       outputHash: 60bc4afe075f
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 62ddae23cede
+      sourceHash: c25566e04a28
       provenance: machine
-      outputHash: bcc5ca8264b7
+      outputHash: f13e9195bd24
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine

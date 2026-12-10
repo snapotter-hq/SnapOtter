@@ -882,9 +882,10 @@ paths:
                   type: string
                   description: |
                     JSON-string met opties:
-                    - `mode` (string, standaard "quality") - Een van: quality, targetSize
-                    - `quality` (number 1-100, optioneel) - Compressieniveau
-                    - `targetSizeKb` (number, optioneel) - Doelbestandsgrootte in KB, waarbij 1 KB = 1000 bytes. Het antwoord voegt dan `targetKb` toe, plus `resizedTo` ({width, height}) wanneer de afbeelding moest worden verkleind om te passen
+                    - `mode` (string, standaard "quality") - Een van: quality, targetSize, minSize
+                    - `quality` (number 1-100, optioneel) - Compressiekwaliteitsniveau
+                    - `targetSizeKb` (number, optioneel) - Doelbestandsgrootte in KB, waarbij 1 KB = 1000 bytes. De respons bevat dan `targetKb`, plus `resizedTo` ({width, height}) wanneer de afbeelding moest worden verkleind om te passen
+                    - `minSizeKb` (number, vereist bij mode "minSize") - Minimale bestandsgrootte in KB, waarbij 1 KB = 1000 bytes. De tool behoudt een bestand dat de ondergrens al haalt, verhoogt daarna de kwaliteit, schaalt vervolgens op binnen de afmetingslimieten en vult ten slotte een JPEG aan met een commentaarsegment. De respons bevat `minSizeAlreadyAbove`, `minSizeUpscaledTo` of `minSizePadded` wanneer die van toepassing zijn
             example:
               file: photo.png
               settings: '{}'
@@ -15435,6 +15436,7 @@ paths:
                     JSON-string met opties:
                     - `perSheet` (integer, standaard 2) - Een van: 2, 3, 4, 8, 9, 12, 16
                     - `border` (boolean, standaard true) - Tekent een kader rond elke pagina; zet op false om de pagina's zonder kader te laten
+                    - `margin` (number, standaard 0) - Ruimte rond elke gerangschikte pagina in punten, van 0 tot 72
             example:
               file: photo.png
               settings: '{}'
@@ -34751,9 +34753,9 @@ x-i18n:
       provenance: machine
       outputHash: 3203ead50b37
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 73df9dc51433
+      sourceHash: 72588c0c365a
       provenance: machine
-      outputHash: 8304881e3a64
+      outputHash: e54b2b08647b
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -39523,9 +39525,9 @@ x-i18n:
       provenance: machine
       outputHash: b3585c4bff8a
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 62ddae23cede
+      sourceHash: c25566e04a28
       provenance: machine
-      outputHash: f44af43b3d7f
+      outputHash: de4735941738
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine

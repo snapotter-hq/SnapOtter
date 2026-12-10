@@ -882,9 +882,10 @@ paths:
                   type: string
                   description: |
                     Stringa JSON con le opzioni:
-                    - `mode` (stringa, predefinito "quality") - Uno tra: quality, targetSize
-                    - `quality` (numero 1-100, facoltativo) - Livello di qualità della compressione
-                    - `targetSizeKb` (numero, facoltativo) - Dimensione file di destinazione in KB, dove 1 KB = 1000 byte. La risposta aggiunge quindi `targetKb`, più `resizedTo` ({width, height}) quando l'immagine è stata ridotta per rientrare
+                    - `mode` (string, predefinito "quality") - Uno tra: quality, targetSize, minSize
+                    - `quality` (number 1-100, facoltativo) - Livello di qualità della compressione
+                    - `targetSizeKb` (number, facoltativo) - Dimensione di destinazione del file in KB, dove 1 KB = 1000 byte. La risposta aggiunge allora `targetKb`, più `resizedTo` ({width, height}) quando l'immagine ha dovuto essere ridotta per rientrare
+                    - `minSizeKb` (number, obbligatorio con mode "minSize") - Dimensione minima del file in KB, dove 1 KB = 1000 byte. Lo strumento mantiene un file che supera già la soglia, poi aumenta la qualità, quindi ingrandisce entro i limiti delle dimensioni e infine riempie un JPEG con un segmento di commento. La risposta aggiunge `minSizeAlreadyAbove`, `minSizeUpscaledTo` o `minSizePadded` quando si applicano
             example:
               file: photo.png
               settings: '{}'
@@ -15488,8 +15489,9 @@ paths:
                   type: string
                   description: |
                     Stringa JSON con le opzioni:
-                    - `perSheet` (intero, predefinito 2) - Uno tra: 2, 3, 4, 8, 9, 12, 16
-                    - `border` (booleano, predefinito true) - Disegna un bordo attorno a ogni pagina; imposta su false per lasciare le pagine senza cornice
+                    - `perSheet` (integer, predefinito 2) - Uno tra: 2, 3, 4, 8, 9, 12, 16
+                    - `border` (boolean, predefinito true) - Disegna un bordo attorno a ogni pagina; impostalo su false per lasciare le pagine senza cornice
+                    - `margin` (number, predefinito 0) - Spazio attorno a ogni pagina disposta, in punti, da 0 a 72
             example:
               file: photo.png
               settings: '{}'
@@ -34821,9 +34823,9 @@ x-i18n:
       provenance: machine
       outputHash: a2513322bdb8
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 73df9dc51433
+      sourceHash: 72588c0c365a
       provenance: machine
-      outputHash: 26ec4f83e3f2
+      outputHash: 141266a3dd8d
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -39593,9 +39595,9 @@ x-i18n:
       provenance: machine
       outputHash: 30ff4f88efe6
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 62ddae23cede
+      sourceHash: c25566e04a28
       provenance: machine
-      outputHash: cd42357bbebe
+      outputHash: 111425d90afe
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine

@@ -882,9 +882,10 @@ paths:
                   type: string
                   description: |
                     옵션이 담긴 JSON 문자열:
-                    - `mode` (문자열, 기본값 "quality") - 다음 중 하나: quality, targetSize
-                    - `quality` (숫자 1-100, 선택) - 압축 품질 수준
-                    - `targetSizeKb` (숫자, 선택) - 목표 파일 크기(KB, 1 KB = 1000바이트). 응답에는 `targetKb`가 추가로 포함되며, 이미지를 맞추기 위해 축소해야 했다면 `resizedTo`({width, height})도 포함됩니다
+                    - `mode` (string, 기본값 "quality") - quality, targetSize, minSize 중 하나
+                    - `quality` (number 1-100, 선택) - 압축 품질 수준
+                    - `targetSizeKb` (number, 선택) - KB 단위의 목표 파일 크기(1 KB = 1000바이트). 이 경우 응답에 `targetKb`이 추가되고, 맞추기 위해 이미지를 축소한 경우에는 `resizedTo` ({width, height})도 추가됩니다
+                    - `minSizeKb` (number, mode가 "minSize"이면 필수) - KB 단위의 최소 파일 크기(1 KB = 1000바이트). 도구는 이미 최소 크기를 넘는 파일은 그대로 두고, 그다음 품질을 높이고, 그다음 크기 제한 안에서 확대하며, 마지막으로 JPEG에 주석 세그먼트를 덧붙여 채웁니다. 해당하는 경우 응답에 `minSizeAlreadyAbove`, `minSizeUpscaledTo` 또는 `minSizePadded`가 추가됩니다
             example:
               file: photo.png
               settings: '{}'
@@ -15482,8 +15483,9 @@ paths:
                   type: string
                   description: |
                     옵션이 담긴 JSON 문자열:
-                    - `perSheet` (정수, 기본값 2) - 다음 중 하나: 2, 3, 4, 8, 9, 12, 16
-                    - `border` (불리언, 기본값 true) - 각 페이지 주위에 테두리를 그립니다. 페이지를 테두리 없이 두려면 false로 설정하세요
+                    - `perSheet` (integer, 기본값 2) - 2, 3, 4, 8, 9, 12, 16 중 하나
+                    - `border` (boolean, 기본값 true) - 각 페이지 주위에 테두리를 그립니다. false로 설정하면 테두리 없이 둡니다
+                    - `margin` (number, 기본값 0) - 배치된 각 페이지 주위의 여백(포인트 단위, 0에서 72)
             example:
               file: photo.png
               settings: '{}'
@@ -34815,9 +34817,9 @@ x-i18n:
       provenance: machine
       outputHash: fd3e9709774e
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 73df9dc51433
+      sourceHash: 72588c0c365a
       provenance: machine
-      outputHash: 1da5a9bb34e7
+      outputHash: a3550e9ba07e
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -39587,9 +39589,9 @@ x-i18n:
       provenance: machine
       outputHash: c9249d8d549f
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 62ddae23cede
+      sourceHash: c25566e04a28
       provenance: machine
-      outputHash: d2b1700cc1a0
+      outputHash: 1aa309581528
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine

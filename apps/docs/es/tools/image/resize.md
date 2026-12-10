@@ -1,8 +1,9 @@
 ---
 description: "Redimensiona imágenes por píxeles, porcentaje o con modos de ajuste."
-i18n_source_hash: 53866e8266b8
+i18n_source_hash: 156bd44896ea
 i18n_provenance: human
-i18n_output_hash: 3b1491e69697
+i18n_output_hash: 309dfa995f17
+i18n_hash_version: 2
 ---
 
 # Redimensionar imagen {#resize}
@@ -24,8 +25,10 @@ Acepta datos de formulario multipart con un archivo de imagen y un campo JSON `s
 | fit | string | No | `"contain"` | Cómo se ajusta la imagen a las dimensiones: `contain`, `cover`, `fill`, `inside`, `outside` |
 | withoutEnlargement | boolean | No | `false` | Evitar el escalado hacia arriba si la imagen es más pequeña que el destino |
 | percentage | number | No | - | Escalar por porcentaje (por ejemplo, 50 para la mitad del tamaño) |
+| preset | string | No | - | ID de lienzo de redes sociales de la lista de abajo. Fija el ancho y el alto, y establece `fit` en `cover` por defecto |
+| background | string | No | - | Color de relleno hexadecimal de seis dígitos para `fit: "contain"` (p. ej. `"#ffffff"`). Sin él, los formatos con alfa siguen siendo transparentes y JPEG se rellena con negro |
 
-Debe proporcionarse al menos uno de `width`, `height` o `percentage`.
+Debe proporcionarse al menos uno de `width`, `height`, `percentage` o `preset`. Un preajuste fija el tamaño, así que no lo envíes junto con `width`, `height` ni `percentage`.
 
 ### Modos de ajuste {#fit-modes}
 
@@ -34,6 +37,20 @@ Debe proporcionarse al menos uno de `width`, `height` o `percentage`.
 - **fill** - Estira para coincidir exactamente con las dimensiones (ignora la relación de aspecto)
 - **inside** - Como `contain`, pero solo reduce, nunca amplía
 - **outside** - Como `cover`, pero solo reduce, nunca amplía
+
+### Preajustes de redes sociales {#social-media-presets}
+
+Un `preset` nombra un lienzo de plataforma y aporta su ancho y alto exactos, así que no tienes que calcular los píxeles. Un preajuste solo rellena el lienzo recortando (`fit: "cover"`). Establece `fit: "contain"` para añadir bandas en su lugar, y establece `background` para elegir el color de relleno. La API rechaza un ID de preajuste desconocido.
+
+- Instagram: `instagram-post-square`, `instagram-story`, `instagram-profile`, `instagram-landscape-post`, `instagram-portrait-post`
+- Twitter/X: `x-post-image`, `x-header`, `x-profile`
+- Facebook: `facebook-post-image`, `facebook-cover`, `facebook-profile`, `facebook-event-cover`
+- YouTube: `youtube-thumbnail`, `youtube-channel-banner`, `youtube-profile`
+- LinkedIn: `linkedin-post-image`, `linkedin-banner`, `linkedin-profile`
+- TikTok: `tiktok-video-cover`, `tiktok-profile`
+- WhatsApp: `whatsapp-profile`
+- Pinterest: `pinterest-pin`
+- Threads: `threads-post-image`
 
 ## Ejemplo de solicitud {#example-request}
 

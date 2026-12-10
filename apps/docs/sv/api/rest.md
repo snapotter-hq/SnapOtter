@@ -1,8 +1,8 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
 i18n_hash_version: 2
-i18n_output_hash: 68d8109585aa
-i18n_source_hash: b7598f96ba96
+i18n_output_hash: a8835887adf3
+i18n_source_hash: 357de500c044
 i18n_provenance: human
 ---
 
@@ -168,7 +168,7 @@ Komprimeringsförinställningar fungerar på samma sätt. `compress-image-to-20k
 
 | Verktygs-ID | Namn | Nyckelinställningar |
 |---------|------|-------------|
-| `resize` | Ändra storlek | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, plus 23 förinställningar för sociala medier |
+| `resize` | Ändra storlek | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 canvas-ID:n för sociala medier), `background` (hexfärg för utfyllnad vid contain) |
 | `crop` | Beskär | `left`, `top`, `width`, `height`, `unit` (px/procent) |
 | `document-scanner` | Skanna dokument | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Rotera och vänd | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; endast PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF förblir svarta) |
@@ -355,7 +355,7 @@ Alla AI-verktyg körs på din hårdvara: CPU som standard, eller NVIDIA CUDA nä
 | `pdfa-convert` | Konvertera till PDF/A | - (arkiverings-PDF/A-2) |
 | `crop-pdf` | Beskär PDF | `mode` (uniform/sides/region), `margin` (0-2000 punkter), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | Ändra storlek på PDF-sidor | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16), `border` (standard: true) |
+| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16), `border` (standard: true), `margin` (punkter, 0-72, standard 0) |
 | `booklet-pdf` | Häftes-PDF | `perSheet` (2/4/6/8) |
 | `watermark-pdf` | Vattenstämpla PDF | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | PDF-sidnummer | `position` (bl/bc/br/tl/tc/tr), `fontSize` |

@@ -1,8 +1,8 @@
 ---
 description: "เอกสารอ้างอิง REST API ฉบับสมบูรณ์ เอนด์พอยต์ของเครื่องมือ การประมวลผลแบบแบตช์ ไปป์ไลน์ คลังไฟล์ การยืนยันตัวตน ทีม และการดำเนินงานของผู้ดูแลระบบ"
 i18n_hash_version: 2
-i18n_output_hash: 54094a71ccc5
-i18n_source_hash: b7598f96ba96
+i18n_output_hash: 43960dcc2881
+i18n_source_hash: 357de500c044
 i18n_provenance: human
 ---
 
@@ -168,7 +168,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | Tool ID | ชื่อ | การตั้งค่าหลัก |
 |---------|------|-------------|
-| `resize` | ปรับขนาด | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement` พร้อมพรีเซ็ตโซเชียลมีเดีย 23 รายการ |
+| `resize` | ปรับขนาด | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (ID แคนวาสโซเชียลมีเดีย 23 รายการ), `background` (สีเติมขอบแบบ hex สำหรับ contain) |
 | `crop` | ครอป | `left`, `top`, `width`, `height`, `unit` (px/percent) |
 | `document-scanner` | สแกนเอกสาร | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | หมุนและพลิก | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; เฉพาะ PNG/WebP/AVIF/TIFF/JXL ส่วน JPEG/GIF ยังเป็นสีดำ) |
@@ -355,7 +355,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `pdfa-convert` | แปลงเป็น PDF/A | - (PDF/A-2 สำหรับการเก็บถาวร) |
 | `crop-pdf` | ครอป PDF | `mode` (uniform/sides/region), `margin` (0-2000 จุด), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | ปรับขนาดหน้า PDF | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16), `border` (ค่าเริ่มต้น: true) |
+| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16), `border` (ค่าเริ่มต้น: true), `margin` (พอยต์, 0-72, ค่าเริ่มต้น 0) |
 | `booklet-pdf` | สมุดพับ PDF | `perSheet` (2/4/6/8) |
 | `watermark-pdf` | ลายน้ำ PDF | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | เลขหน้า PDF | `position` (bl/bc/br/tl/tc/tr), `fontSize` |

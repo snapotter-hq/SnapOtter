@@ -1,8 +1,9 @@
 ---
 description: "Redimensionnez les images en pixels, en pourcentage ou avec des modes d'ajustement."
-i18n_source_hash: 53866e8266b8
+i18n_source_hash: 156bd44896ea
 i18n_provenance: human
-i18n_output_hash: 8e0697d78a16
+i18n_output_hash: a0cd3e07c146
+i18n_hash_version: 2
 ---
 
 # Redimensionner une image {#resize}
@@ -24,8 +25,10 @@ Accepte des données de formulaire multipart avec un fichier image et un champ J
 | fit | string | Non | `"contain"` | Comment l'image s'ajuste aux dimensions : `contain`, `cover`, `fill`, `inside`, `outside` |
 | withoutEnlargement | boolean | Non | `false` | Empêcher l'agrandissement si l'image est plus petite que la cible |
 | percentage | number | Non | - | Mettre à l'échelle par pourcentage (par exemple 50 pour la moitié de la taille) |
+| preset | string | Non | - | Identifiant de canevas de réseau social tiré de la liste ci-dessous. Définit la largeur et la hauteur, et place `fit` sur `cover` par défaut |
+| background | string | Non | - | Couleur de remplissage hexadécimale à six chiffres pour `fit: "contain"` (par ex. `"#ffffff"`). Sans elle, les formats avec alpha restent transparents et le JPEG est rempli de noir |
 
-Au moins l'un de `width`, `height` ou `percentage` doit être fourni.
+Au moins l'un de `width`, `height`, `percentage` ou `preset` doit être fourni. Un préréglage définit la taille, donc ne l'envoyez pas avec `width`, `height` ni `percentage`.
 
 ### Modes d'ajustement {#fit-modes}
 
@@ -34,6 +37,20 @@ Au moins l'un de `width`, `height` ou `percentage` doit être fourni.
 - **fill** - Étirer pour correspondre exactement aux dimensions (ignore le rapport d'aspect)
 - **inside** - Comme `contain`, mais réduit uniquement, n'agrandit jamais
 - **outside** - Comme `cover`, mais réduit uniquement, n'agrandit jamais
+
+### Préréglages pour les réseaux sociaux {#social-media-presets}
+
+Un `preset` désigne un canevas de plateforme et fournit sa largeur et sa hauteur exactes, ce qui vous évite de calculer les pixels. Un préréglage seul remplit le canevas par recadrage (`fit: "cover"`). Définissez `fit: "contain"` pour obtenir des bandes à la place, et `background` pour choisir la couleur de remplissage. L'API rejette un identifiant de préréglage inconnu.
+
+- Instagram: `instagram-post-square`, `instagram-story`, `instagram-profile`, `instagram-landscape-post`, `instagram-portrait-post`
+- Twitter/X: `x-post-image`, `x-header`, `x-profile`
+- Facebook: `facebook-post-image`, `facebook-cover`, `facebook-profile`, `facebook-event-cover`
+- YouTube: `youtube-thumbnail`, `youtube-channel-banner`, `youtube-profile`
+- LinkedIn: `linkedin-post-image`, `linkedin-banner`, `linkedin-profile`
+- TikTok: `tiktok-video-cover`, `tiktok-profile`
+- WhatsApp: `whatsapp-profile`
+- Pinterest: `pinterest-pin`
+- Threads: `threads-post-image`
 
 ## Exemple de requête {#example-request}
 

@@ -881,10 +881,11 @@ paths:
                 settings:
                   type: string
                   description: |
-                    String JSON com as opções:
-                    - `mode` (string, padrão "quality") - Um de: quality, targetSize
-                    - `quality` (número de 1 a 100, opcional) - Nível de qualidade da compressão
-                    - `targetSizeKb` (número, opcional) - Tamanho de arquivo alvo em KB, em que 1 KB = 1000 bytes. A resposta então inclui `targetKb`, além de `resizedTo` ({width, height}) quando a imagem precisou ser reduzida para caber
+                    String JSON com opções:
+                    - `mode` (string, padrão "quality") - Um de: quality, targetSize, minSize
+                    - `quality` (number 1-100, opcional) - Nível de qualidade da compressão
+                    - `targetSizeKb` (number, opcional) - Tamanho de arquivo alvo em KB, em que 1 KB = 1000 bytes. A resposta então adiciona `targetKb`, além de `resizedTo` ({width, height}) quando a imagem precisou ser reduzida para caber
+                    - `minSizeKb` (number, obrigatório com mode "minSize") - Tamanho mínimo de arquivo em KB, em que 1 KB = 1000 bytes. A ferramenta mantém um arquivo que já alcança o piso, depois aumenta a qualidade, em seguida amplia dentro dos limites de dimensão e, por fim, preenche um JPEG com um segmento de comentário. A resposta adiciona `minSizeAlreadyAbove`, `minSizeUpscaledTo` ou `minSizePadded` quando se aplicam
             example:
               file: photo.png
               settings: '{}'
@@ -15487,9 +15488,10 @@ paths:
                 settings:
                   type: string
                   description: |
-                    String JSON com as opções:
-                    - `perSheet` (inteiro, padrão 2) - Um de: 2, 3, 4, 8, 9, 12, 16
-                    - `border` (booleano, padrão true) - Desenha uma borda ao redor de cada página; defina como false para deixar as páginas sem moldura
+                    String JSON com opções:
+                    - `perSheet` (integer, padrão 2) - Um de: 2, 3, 4, 8, 9, 12, 16
+                    - `border` (boolean, padrão true) - Desenha uma borda ao redor de cada página; defina como false para deixar as páginas sem moldura
+                    - `margin` (number, padrão 0) - Espaço ao redor de cada página organizada, em pontos, de 0 a 72
             example:
               file: photo.png
               settings: '{}'
@@ -34821,9 +34823,9 @@ x-i18n:
       provenance: machine
       outputHash: 1aee1a832f6f
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 73df9dc51433
+      sourceHash: 72588c0c365a
       provenance: machine
-      outputHash: ab37e33d5afb
+      outputHash: b3ddc4575161
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -39593,9 +39595,9 @@ x-i18n:
       provenance: machine
       outputHash: 185686053b11
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 62ddae23cede
+      sourceHash: c25566e04a28
       provenance: machine
-      outputHash: 875205e5de9c
+      outputHash: 2463e0ac2830
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine

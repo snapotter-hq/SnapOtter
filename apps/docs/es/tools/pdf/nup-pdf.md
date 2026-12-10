@@ -1,8 +1,8 @@
 ---
 description: "Organiza varias páginas de PDF por hoja (2 por hoja, 4 por hoja, etc.)."
-i18n_source_hash: 2ddbaac339de
+i18n_source_hash: 1035309b73d7
 i18n_provenance: human
-i18n_output_hash: 7a347928b178
+i18n_output_hash: 5995a2535a9c
 i18n_hash_version: 2
 ---
 
@@ -22,6 +22,7 @@ Acepta datos de formulario multipart con un archivo PDF y un campo JSON `setting
 |-----------|------|----------|---------|-------------|
 | perSheet | integer | No | `2` | Páginas por hoja: `2`, `3`, `4`, `8`, `9`, `12` o `16` |
 | border | boolean | No | `true` | Dibuja un borde alrededor de cada página. Establécelo en `false` para imprimir sin las líneas entre páginas |
+| margin | number | No | `0` | Espacio alrededor de cada página organizada, en puntos (0-72). `0` mantiene el diseño predeterminado |
 
 ## Example Request {#example-request}
 
@@ -49,3 +50,4 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
 - El tamaño de la página de salida coincide con el original; las páginas individuales se reducen para ajustarse a la cuadrícula.
 - Un documento de 20 páginas con `perSheet: 4` produce una salida de 5 páginas.
 - Establece `"border": false` para omitir el marco alrededor de cada página organizada.
+- `margin` añade espacio alrededor de cada página en la hoja, en puntos. Un punto equivale a 1/72 de pulgada, así que `18` deja un hueco de un cuarto de pulgada. El valor está limitado a 72 puntos.

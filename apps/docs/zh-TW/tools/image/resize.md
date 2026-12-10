@@ -1,8 +1,9 @@
 ---
 description: "依像素、百分比或使用符合模式來調整圖片大小。"
-i18n_source_hash: 53866e8266b8
+i18n_source_hash: 156bd44896ea
 i18n_provenance: human
-i18n_output_hash: 49ee24967697
+i18n_output_hash: 85eb0d702519
+i18n_hash_version: 2
 ---
 
 # 調整影像大小 {#resize}
@@ -24,8 +25,10 @@ i18n_output_hash: 49ee24967697
 | fit | string | 否 | `"contain"` | 圖片如何符合尺寸：`contain`、`cover`、`fill`、`inside`、`outside` |
 | withoutEnlargement | boolean | 否 | `false` | 若圖片小於目標則避免放大 |
 | percentage | number | 否 | - | 依百分比縮放（例如 50 表示縮至一半大小） |
+| preset | string | 否 | - | 下方清單中的社群媒體畫布 ID。會設定寬度與高度，並把 `fit` 預設為 `cover`。 |
+| background | string | 否 | - | `fit: "contain"` 時用於填充的六位數十六進位顏色（例如 `"#ffffff"`）。未設定時，支援 alpha 的格式保持透明，JPEG 以黑色填充。 |
 
-必須至少提供 `width`、`height` 或 `percentage` 其中之一。
+必須至少提供 `width`、`height`、`percentage` 或 `preset` 其中之一。預設集已決定尺寸，因此不能與 `width`、`height` 或 `percentage` 一起傳送。
 
 ### 符合模式 {#fit-modes}
 
@@ -34,6 +37,20 @@ i18n_output_hash: 49ee24967697
 - **fill** - 拉伸至完全符合尺寸（忽略長寬比）
 - **inside** - 類似 `contain`，但只縮小，絕不放大
 - **outside** - 類似 `cover`，但只縮小，絕不放大
+
+### 社群媒體預設 {#social-media-presets}
+
+`preset` 指定一個平台畫布，並提供其精確的寬度與高度，因此你不必自己計算像素。只給預設時，會透過裁切來填滿畫布（`fit: "cover"`）。設定 `fit: "contain"` 則改為留邊（letterbox），並用 `background` 選擇填充顏色。API 會拒絕未知的預設 ID。
+
+- Instagram: `instagram-post-square`, `instagram-story`, `instagram-profile`, `instagram-landscape-post`, `instagram-portrait-post`
+- Twitter/X: `x-post-image`, `x-header`, `x-profile`
+- Facebook: `facebook-post-image`, `facebook-cover`, `facebook-profile`, `facebook-event-cover`
+- YouTube: `youtube-thumbnail`, `youtube-channel-banner`, `youtube-profile`
+- LinkedIn: `linkedin-post-image`, `linkedin-banner`, `linkedin-profile`
+- TikTok: `tiktok-video-cover`, `tiktok-profile`
+- WhatsApp: `whatsapp-profile`
+- Pinterest: `pinterest-pin`
+- Threads: `threads-post-image`
 
 ## 範例請求 {#example-request}
 

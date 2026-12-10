@@ -882,9 +882,10 @@ paths:
                   type: string
                   description: |
                     Chuỗi JSON với các tùy chọn:
-                    - `mode` (chuỗi, mặc định "quality") - Một trong: quality, targetSize
-                    - `quality` (số 1-100, tùy chọn) - Mức chất lượng nén
-                    - `targetSizeKb` (số, tùy chọn) - Dung lượng tệp đích tính bằng KB, trong đó 1 KB = 1000 byte. Phản hồi khi đó sẽ thêm `targetKb`, cùng `resizedTo` ({width, height}) khi ảnh phải thu nhỏ để vừa dung lượng
+                    - `mode` (string, mặc định "quality") - Một trong: quality, targetSize, minSize
+                    - `quality` (number 1-100, tùy chọn) - Mức chất lượng nén
+                    - `targetSizeKb` (number, tùy chọn) - Kích thước tệp mục tiêu tính bằng KB, trong đó 1 KB = 1000 byte. Khi đó phản hồi thêm `targetKb`, cùng `resizedTo` ({width, height}) khi ảnh phải được thu nhỏ để vừa
+                    - `minSizeKb` (number, bắt buộc với mode "minSize") - Kích thước tệp tối thiểu tính bằng KB, trong đó 1 KB = 1000 byte. Công cụ giữ nguyên tệp đã đạt mức tối thiểu, rồi tăng chất lượng, rồi phóng to trong giới hạn kích thước, cuối cùng chèn thêm một đoạn chú thích vào JPEG để bù dung lượng. Phản hồi thêm `minSizeAlreadyAbove`, `minSizeUpscaledTo` hoặc `minSizePadded` khi áp dụng
             example:
               file: photo.png
               settings: '{}'
@@ -15487,8 +15488,9 @@ paths:
                   type: string
                   description: |
                     Chuỗi JSON với các tùy chọn:
-                    - `perSheet` (số nguyên, mặc định 2) - Một trong: 2, 3, 4, 8, 9, 12, 16
-                    - `border` (boolean, mặc định true) - Vẽ đường viền quanh mỗi trang; đặt thành false để giữ các trang không có khung
+                    - `perSheet` (integer, mặc định 2) - Một trong: 2, 3, 4, 8, 9, 12, 16
+                    - `border` (boolean, mặc định true) - Vẽ đường viền quanh mỗi trang; đặt thành false để không có khung
+                    - `margin` (number, mặc định 0) - Khoảng trống quanh mỗi trang đã sắp xếp, tính bằng point, từ 0 đến 72
             example:
               file: photo.png
               settings: '{}'
@@ -34819,9 +34821,9 @@ x-i18n:
       provenance: machine
       outputHash: 739e46e1c697
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 73df9dc51433
+      sourceHash: 72588c0c365a
       provenance: machine
-      outputHash: fb10842569fa
+      outputHash: a7687d5508dd
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -39591,9 +39593,9 @@ x-i18n:
       provenance: machine
       outputHash: 8f5a67e02b3a
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 62ddae23cede
+      sourceHash: c25566e04a28
       provenance: machine
-      outputHash: a2e1b1ee90f7
+      outputHash: 0eedff2cdc40
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine

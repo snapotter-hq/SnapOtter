@@ -881,10 +881,11 @@ paths:
                 settings:
                   type: string
                   description: |
-                    オプションを含む JSON 文字列:
-                    - `mode` (string, デフォルト "quality") - 次のいずれか: quality, targetSize
-                    - `quality` (number 1-100, 省略可) - 圧縮品質
-                    - `targetSizeKb` (number, 省略可) - 目標ファイルサイズ（KB、1 KB = 1000 バイト）。レスポンスには `targetKb` が追加され、画像を縮小して収める必要があった場合は `resizedTo`（{width, height}）も追加されます
+                    オプションを指定する JSON 文字列:
+                    - `mode` (string、デフォルト "quality") - quality、targetSize、minSize のいずれか
+                    - `quality` (number 1-100、任意) - 圧縮品質レベル
+                    - `targetSizeKb` (number、任意) - 目標ファイルサイズ（KB、1 KB = 1000 バイト）。このときレスポンスには `targetKb` が加わり、収めるために画像を縮小した場合は `resizedTo` ({width, height}) も加わります
+                    - `minSizeKb` (number、mode が "minSize" の場合は必須) - 下限ファイルサイズ（KB、1 KB = 1000 バイト）。ツールは、すでに下限を満たすファイルはそのまま保持し、次に品質を上げ、次にサイズ制限の範囲内でアップスケールし、最後に JPEG にコメントセグメントを付加して埋めます。該当する場合、レスポンスには `minSizeAlreadyAbove`、`minSizeUpscaledTo`、または `minSizePadded` が加わります
             example:
               file: photo.png
               settings: '{}'
@@ -15433,9 +15434,10 @@ paths:
                 settings:
                   type: string
                   description: |
-                    オプションを含む JSON 文字列:
-                    - `perSheet` (integer, デフォルト 2) - 次のいずれか: 2, 3, 4, 8, 9, 12, 16
-                    - `border` (boolean, デフォルト true) - 各ページの周囲に枠線を描画します。ページを枠線なしにするには false に設定します
+                    オプションを指定する JSON 文字列:
+                    - `perSheet` (integer、デフォルト 2) - 2、3、4、8、9、12、16 のいずれか
+                    - `border` (boolean、デフォルト true) - 各ページの周囲に枠線を描画します。false に設定すると枠線なしになります
+                    - `margin` (number、デフォルト 0) - 配置された各ページの周囲の余白（ポイント単位、0 から 72）
             example:
               file: photo.png
               settings: '{}'
@@ -34752,9 +34754,9 @@ x-i18n:
       provenance: machine
       outputHash: dd6fb5b4a9b3
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 73df9dc51433
+      sourceHash: 72588c0c365a
       provenance: machine
-      outputHash: 1078d56bbea3
+      outputHash: 62ba50b96839
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -39524,9 +39526,9 @@ x-i18n:
       provenance: machine
       outputHash: aa082abdacd1
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 62ddae23cede
+      sourceHash: c25566e04a28
       provenance: machine
-      outputHash: eb93b5f4661b
+      outputHash: c5a8b875e6a1
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine

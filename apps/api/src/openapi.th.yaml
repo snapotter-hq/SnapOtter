@@ -882,9 +882,10 @@ paths:
                   type: string
                   description: |
                     สตริง JSON พร้อมตัวเลือก:
-                    - `mode` (สตริง, ค่าเริ่มต้น "quality") - หนึ่งใน: quality, targetSize
+                    - `mode` (string, ค่าเริ่มต้น "quality") - ค่าใดค่าหนึ่งจาก: quality, targetSize, minSize
                     - `quality` (ตัวเลข 1-100, ไม่บังคับ) - ระดับคุณภาพการบีบอัด
-                    - `targetSizeKb` (ตัวเลข, ไม่บังคับ) - ขนาดไฟล์เป้าหมายเป็น KB โดย 1 KB เท่ากับ 1000 ไบต์ การตอบกลับจะเพิ่ม `targetKb` และ `resizedTo` ({width, height}) เมื่อภาพต้องถูกย่อขนาดเพื่อให้พอดี
+                    - `targetSizeKb` (ตัวเลข, ไม่บังคับ) - ขนาดไฟล์เป้าหมายเป็น KB โดย 1 KB = 1000 ไบต์ จากนั้นคำตอบจะเพิ่ม `targetKb` และเพิ่ม `resizedTo` ({width, height}) เมื่อต้องย่อภาพลงเพื่อให้พอดี
+                    - `minSizeKb` (ตัวเลข, จำเป็นเมื่อใช้ mode "minSize") - ขนาดไฟล์ขั้นต่ำเป็น KB โดย 1 KB = 1000 ไบต์ เครื่องมือจะคงไฟล์ที่ผ่านขั้นต่ำอยู่แล้ว จากนั้นเพิ่มคุณภาพ แล้วขยายภาพภายในขีดจำกัดของมิติ แล้วจึงเติม JPEG ด้วยเซกเมนต์คอมเมนต์ คำตอบจะเพิ่ม `minSizeAlreadyAbove`, `minSizeUpscaledTo` หรือ `minSizePadded` เมื่อเข้าเงื่อนไข
             example:
               file: photo.png
               settings: '{}'
@@ -15432,8 +15433,9 @@ paths:
                   type: string
                   description: |
                     สตริง JSON พร้อมตัวเลือก:
-                    - `perSheet` (จำนวนเต็ม, ค่าเริ่มต้น 2) - หนึ่งใน: 2, 3, 4, 8, 9, 12, 16
-                    - `border` (boolean, ค่าเริ่มต้น true) - วาดเส้นขอบรอบแต่ละหน้า ตั้งค่าเป็น false เพื่อให้หน้าไม่มีเส้นขอบ
+                    - `perSheet` (integer, ค่าเริ่มต้น 2) - ค่าใดค่าหนึ่งจาก: 2, 3, 4, 8, 9, 12, 16
+                    - `border` (boolean, ค่าเริ่มต้น true) - วาดเส้นขอบรอบแต่ละหน้า ตั้งเป็น false เพื่อให้หน้าไม่มีกรอบ
+                    - `margin` (number, ค่าเริ่มต้น 0) - ระยะห่างรอบแต่ละหน้าที่จัดเรียงเป็นพอยต์ ตั้งแต่ 0 ถึง 72
             example:
               file: photo.png
               settings: '{}'
@@ -34750,9 +34752,9 @@ x-i18n:
       provenance: machine
       outputHash: 16c57a5cdff7
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 73df9dc51433
+      sourceHash: 72588c0c365a
       provenance: machine
-      outputHash: 6dd727f0eaa4
+      outputHash: 6e484d10e79b
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -39522,9 +39524,9 @@ x-i18n:
       provenance: machine
       outputHash: 98b5d003ba6a
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 62ddae23cede
+      sourceHash: c25566e04a28
       provenance: machine
-      outputHash: c976f3c7cf13
+      outputHash: 0963b752b886
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine

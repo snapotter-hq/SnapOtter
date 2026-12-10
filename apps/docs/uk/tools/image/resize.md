@@ -1,8 +1,9 @@
 ---
 description: "Змінюйте розмір зображень за пікселями, відсотками або з режимами вписування."
-i18n_source_hash: 53866e8266b8
+i18n_source_hash: 156bd44896ea
 i18n_provenance: human
-i18n_output_hash: bd42371632d5
+i18n_output_hash: c71a4c6af1b5
+i18n_hash_version: 2
 ---
 
 # Зміна розміру зображення {#resize}
@@ -24,8 +25,10 @@ i18n_output_hash: bd42371632d5
 | fit | string | Ні | `"contain"` | Як зображення вписується в розміри: `contain`, `cover`, `fill`, `inside`, `outside` |
 | withoutEnlargement | boolean | Ні | `false` | Запобігти збільшенню, якщо зображення менше за ціль |
 | percentage | number | Ні | - | Масштабувати за відсотком (наприклад, 50 для половинного розміру) |
+| preset | string | Ні | - | ID полотна для соцмереж зі списку нижче. Задає ширину та висоту, а `fit` за замовчуванням установлює в `cover` |
+| background | string | Ні | - | Шестизначний hex-колір заливки для `fit: "contain"` (наприклад, `"#ffffff"`). Без нього формати з альфа-каналом лишаються прозорими, а JPEG доповнюється чорним |
 
-Потрібно вказати принаймні один з `width`, `height` або `percentage`.
+Потрібно вказати принаймні один з `width`, `height`, `percentage` або `preset`. Пресет задає розмір, тому не надсилайте його разом із `width`, `height` або `percentage`.
 
 ### Режими вписування {#fit-modes}
 
@@ -34,6 +37,20 @@ i18n_output_hash: bd42371632d5
 - **fill** - Розтягнути точно до розмірів (ігнорує співвідношення сторін)
 - **inside** - Як `contain`, але тільки зменшує, ніколи не збільшує
 - **outside** - Як `cover`, але тільки зменшує, ніколи не збільшує
+
+### Пресети для соцмереж {#social-media-presets}
+
+`preset` називає полотно платформи й задає його точні ширину та висоту, тож рахувати пікселі самостійно не потрібно. Сам пресет заповнює полотно з обрізанням (`fit: "cover"`). Установіть `fit: "contain"`, щоб натомість додати поля, а `background`, щоб вибрати колір заливки. API відхиляє невідомий ID пресета.
+
+- Instagram: `instagram-post-square`, `instagram-story`, `instagram-profile`, `instagram-landscape-post`, `instagram-portrait-post`
+- Twitter/X: `x-post-image`, `x-header`, `x-profile`
+- Facebook: `facebook-post-image`, `facebook-cover`, `facebook-profile`, `facebook-event-cover`
+- YouTube: `youtube-thumbnail`, `youtube-channel-banner`, `youtube-profile`
+- LinkedIn: `linkedin-post-image`, `linkedin-banner`, `linkedin-profile`
+- TikTok: `tiktok-video-cover`, `tiktok-profile`
+- WhatsApp: `whatsapp-profile`
+- Pinterest: `pinterest-pin`
+- Threads: `threads-post-image`
 
 ## Приклад запиту {#example-request}
 

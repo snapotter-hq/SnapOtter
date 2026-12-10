@@ -1,8 +1,8 @@
 ---
 description: "전체 REST API 레퍼런스. 도구 엔드포인트, 배치 처리, 파이프라인, 파일 라이브러리, 인증, 팀, 관리 작업."
 i18n_hash_version: 2
-i18n_output_hash: caaaf4f3c7ce
-i18n_source_hash: b7598f96ba96
+i18n_output_hash: 13e48ec7bf53
+i18n_source_hash: 357de500c044
 i18n_provenance: human
 ---
 
@@ -168,7 +168,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | 도구 ID | 이름 | 주요 설정 |
 |---------|------|-------------|
-| `resize` | 크기 조정 | `width`, `height`, `fit`(cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, 그리고 23개의 소셜 미디어 프리셋 |
+| `resize` | 크기 조정 | `width`, `height`, `fit`(cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset`(소셜 미디어 캔버스 ID 23개), `background`(contain용 16진수 여백 색상) |
 | `crop` | 자르기 | `left`, `top`, `width`, `height`, `unit`(px/percent) |
 | `document-scanner` | 문서 스캔 | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | 회전 및 뒤집기 | `angle`, `horizontal`(bool), `vertical`(bool), `transparent`(bool; PNG/WebP/AVIF/TIFF/JXL만, JPEG/GIF는 검정 유지) |
@@ -355,7 +355,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `pdfa-convert` | PDF/A 변환 | - (보존용 PDF/A-2) |
 | `crop-pdf` | PDF 자르기 | `mode`(uniform/sides/region), `margin`(0-2000 포인트), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | PDF 페이지 크기 조정 | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet`(2/3/4/8/9/12/16), `border`(기본값: true) |
+| `nup-pdf` | N-up PDF | `perSheet`(2/3/4/8/9/12/16), `border`(기본값: true), `margin`(포인트, 0-72, 기본값 0) |
 | `booklet-pdf` | 소책자 PDF | `perSheet`(2/4/6/8) |
 | `watermark-pdf` | PDF 워터마크 | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | PDF 페이지 번호 | `position`(bl/bc/br/tl/tc/tr), `fontSize` |

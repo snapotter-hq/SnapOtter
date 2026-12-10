@@ -881,10 +881,11 @@ paths:
                 settings:
                   type: string
                   description: |
-                    विकल्पों वाली JSON स्ट्रिंग:
-                    - `mode` (string, default "quality") - इनमें से एक: quality, targetSize
-                    - `quality` (number 1-100, optional) - संपीड़न गुणवत्ता स्तर
-                    - `targetSizeKb` (number, optional) - लक्ष्य फ़ाइल आकार KB में, जहां 1 KB = 1000 बाइट। इसके बाद प्रतिक्रिया में `targetKb` जुड़ता है, और जब इमेज को फिट करने के लिए छोटा करना पड़े तो `resizedTo` ({width, height}) भी जुड़ता है
+                    विकल्पों के साथ JSON स्ट्रिंग:
+                    - `mode` (string, डिफ़ॉल्ट "quality") - इनमें से एक: quality, targetSize, minSize
+                    - `quality` (संख्या 1-100, वैकल्पिक) - संपीड़न गुणवत्ता स्तर
+                    - `targetSizeKb` (संख्या, वैकल्पिक) - KB में लक्षित फ़ाइल आकार, जहाँ 1 KB = 1000 बाइट। तब प्रतिक्रिया में `targetKb` जुड़ता है, और अगर इमेज को फ़िट करने के लिए छोटा करना पड़ा हो तो `resizedTo` ({width, height}) भी जुड़ता है
+                    - `minSizeKb` (संख्या, mode "minSize" के साथ आवश्यक) - KB में न्यूनतम फ़ाइल आकार, जहाँ 1 KB = 1000 बाइट। जो फ़ाइल पहले से इस न्यूनतम सीमा को पार करती है, टूल उसे वैसे ही रखता है; इसके बाद गुणवत्ता बढ़ाता है, फिर आयाम सीमा के भीतर अपस्केल करता है, और अंत में JPEG में कमेंट सेगमेंट जोड़कर पैडिंग करता है। लागू होने पर प्रतिक्रिया में `minSizeAlreadyAbove`, `minSizeUpscaledTo`, या `minSizePadded` जुड़ता है
             example:
               file: photo.png
               settings: '{}'
@@ -15486,9 +15487,10 @@ paths:
                 settings:
                   type: string
                   description: |
-                    विकल्पों वाली JSON स्ट्रिंग:
-                    - `perSheet` (integer, default 2) - इनमें से एक: 2, 3, 4, 8, 9, 12, 16
-                    - `border` (boolean, default true) - हर पृष्ठ के चारों ओर बॉर्डर बनाएं; पृष्ठों को बिना फ़्रेम छोड़ने के लिए इसे false पर सेट करें
+                    विकल्पों के साथ JSON स्ट्रिंग:
+                    - `perSheet` (integer, डिफ़ॉल्ट 2) - इनमें से एक: 2, 3, 4, 8, 9, 12, 16
+                    - `border` (boolean, डिफ़ॉल्ट true) - हर पृष्ठ के चारों ओर बॉर्डर बनाएँ; पृष्ठों को बिना फ़्रेम के रखने के लिए false सेट करें
+                    - `margin` (number, डिफ़ॉल्ट 0) - पॉइंट्स में हर व्यवस्थित पृष्ठ के चारों ओर की जगह, 0 से 72 तक
             example:
               file: photo.png
               settings: '{}'
@@ -34817,9 +34819,9 @@ x-i18n:
       provenance: machine
       outputHash: 0ccdbf3a2dac
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 73df9dc51433
+      sourceHash: 72588c0c365a
       provenance: machine
-      outputHash: aebfacf78c20
+      outputHash: '766566499703'
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -39589,9 +39591,9 @@ x-i18n:
       provenance: machine
       outputHash: 70f60bbf7625
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 62ddae23cede
+      sourceHash: c25566e04a28
       provenance: machine
-      outputHash: b376a2ec0e9a
+      outputHash: a15825d7ccfb
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine
