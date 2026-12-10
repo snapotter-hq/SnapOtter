@@ -374,9 +374,10 @@ describe("passport-photo/generate", () => {
 
     const res = await generateFor(jobId);
 
-    // Status only: the test server skips the production error handler
-    // (#1243), so the body is Fastify's default. The unit suite pins ours.
+    // EISDIR is not an operational write errno, so the production handler
+    // masks it behind the generic sentence (#1243).
     expect(res.statusCode).toBe(500);
+    expect(res.json()).toEqual({ error: "Internal server error" });
   });
 });
 

@@ -12,6 +12,7 @@ import { chmodSync, mkdirSync, statSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { STORAGE_NOT_WRITABLE_MESSAGE } from "../../../../apps/api/src/lib/object-storage.js";
 import { initZXingReader } from "../../../../apps/api/src/routes/tools/barcode-read.js";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
 import {
@@ -1265,11 +1266,14 @@ describe("Barcode Read server-side failures", () => {
       chmodSync(outputs, 0o500);
       try {
         // The error now propagates instead of being caught as a 422. putObject
-        // names a read-only volume as a 503 "storage not writable" (#2120). The
-        // test app keeps Fastify's default handler (#1243); in production
-        // apps/api/src/plugins/error-handler.ts masks it and reports it.
+        // names a read-only volume as a 503 "storage not writable" (#2120), and
+        // the production handler shows that SafeError's own message and code.
         const res = await readQr();
         expect(res.statusCode).toBe(503);
+        expect(JSON.parse(res.body)).toEqual({
+          error: STORAGE_NOT_WRITABLE_MESSAGE,
+          code: "storage-not-writable",
+        });
       } finally {
         chmodSync(outputs, mode);
       }

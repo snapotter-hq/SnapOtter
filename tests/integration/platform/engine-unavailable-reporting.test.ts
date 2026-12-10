@@ -347,11 +347,10 @@ describe("engine-unavailable 503s are reported, not just returned (#1403)", () =
           content: JSON.stringify([{ sig: 0, page: 0, x: 0, y: 0, w: 0.25, h: 0.1 }]),
         },
       ]);
-      // The test app has no error handler of its own, so Fastify's default
-      // answers; what matters is that the crash reached it rather than the
-      // route's own 400.
+      // The crash reaches the production handler, which shows the SafeError's
+      // own message and code rather than the route's 400.
       expect(res.statusCode).toBe(500);
-      expect(res.json()).toMatchObject({ code: "ENGINE_CRASHED", message: crash.message });
+      expect(res.json()).toMatchObject({ code: "ENGINE_CRASHED", error: crash.message });
     } finally {
       docSpy.mockRestore();
     }

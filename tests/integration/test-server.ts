@@ -55,6 +55,7 @@ import {
   ensureDefaultAdmin,
   ensureDefaultTeam,
 } from "../../apps/api/src/plugins/auth.js";
+import { renderRequestError } from "../../apps/api/src/plugins/error-handler.js";
 import { registerIpAllowlist } from "../../apps/api/src/plugins/ip-allowlist.js";
 import { registerMfa } from "../../apps/api/src/plugins/mfa.js";
 import { oidcRoutes } from "../../apps/api/src/plugins/oidc.js";
@@ -196,6 +197,12 @@ export async function buildTestApp(): Promise<TestApp> {
     // sweep when app.close() lands a tick before the last response finishes.
     forceCloseConnections: true,
   });
+
+  // Mirrors index.ts's error rendering, so a thrown error's body is the one
+  // production sends instead of Fastify's default (#1243). The production
+  // entry point also installs the response envelope, which would rewrite every
+  // route-sent error body in the suite; that gap is tracked in #5828.
+  app.setErrorHandler(renderRequestError);
 
   // Plugins
   await app.register(cors, { origin: true });

@@ -374,7 +374,11 @@ describe("a staged blob that can't be discarded", () => {
       expect(await dbState()).toEqual(before);
       expect(hooks.savedNames).toHaveLength(1);
       expect(await survivingBlobs()).toEqual([hooks.savedNames[0]]);
-      expect(hooks.reportError).toHaveBeenCalledTimes(1);
+      // The failed discard reports its own fault, and the commit error that
+      // caused it reaches the production handler, which reports that too
+      // (#1243). The specific STAGED_DISCARD_FAILED call is the one this
+      // regression is about.
+      expect(hooks.reportError).toHaveBeenCalledTimes(2);
       expect(hooks.reportError).toHaveBeenCalledWith(
         expect.objectContaining({
           code: "STAGED_DISCARD_FAILED",
