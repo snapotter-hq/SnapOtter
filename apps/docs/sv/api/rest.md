@@ -1,9 +1,9 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
-i18n_source_hash: c5a73fca84eb
-i18n_provenance: human
-i18n_output_hash: 62d2b243b08e
 i18n_hash_version: 2
+i18n_output_hash: 68d8109585aa
+i18n_source_hash: b7598f96ba96
+i18n_provenance: human
 ---
 
 # REST API-referens {#rest-api-reference}
@@ -360,6 +360,7 @@ Alla AI-verktyg körs på din hårdvara: CPU som standard, eller NVIDIA CUDA nä
 | `watermark-pdf` | Vattenstämpla PDF | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | PDF-sidnummer | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Platta ut PDF | - (fixerar formulär och kommentarer) |
+| `fill-pdf-form` | Fyll i PDF-formulär | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Redigera bort i PDF | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | Signera PDF | Anpassad multipart-rutt med PDF `file`, signaturfiler `sig0`, `sig1` och `placements` JSON-array |
 | `pdf-to-text` | PDF till text | - |

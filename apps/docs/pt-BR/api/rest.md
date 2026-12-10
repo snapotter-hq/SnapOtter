@@ -1,9 +1,9 @@
 ---
 description: "Referência completa da API REST. Endpoints de ferramentas, processamento em lote, pipelines, biblioteca de arquivos, autenticação, times e operações administrativas."
-i18n_source_hash: c5a73fca84eb
-i18n_provenance: human
-i18n_output_hash: d2bf8e34e3a1
 i18n_hash_version: 2
+i18n_output_hash: f1c20ef3978e
+i18n_source_hash: b7598f96ba96
+i18n_provenance: human
 ---
 
 # Referência da API REST {#rest-api-reference}
@@ -360,6 +360,7 @@ Todas as ferramentas de IA rodam no seu hardware: CPU por padrão ou NVIDIA CUDA
 | `watermark-pdf` | Marca-d'água em PDF | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | Números de Página de PDF | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Achatar PDF | - (incorpora formulários e anotações) |
+| `fill-pdf-form` | Preencher formulário PDF | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Editar/Ocultar PDF | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | Assinar PDF | Rota multipart personalizada com o PDF `file`, arquivos de assinatura `sig0`, `sig1` e o array JSON `placements` |
 | `pdf-to-text` | PDF para Texto | - |

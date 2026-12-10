@@ -1,9 +1,9 @@
 ---
 description: "Referensi REST API lengkap. Endpoint tool, pemrosesan batch, pipeline, pustaka file, autentikasi, tim, dan operasi admin."
-i18n_source_hash: c5a73fca84eb
-i18n_provenance: human
-i18n_output_hash: c70fbd5e0139
 i18n_hash_version: 2
+i18n_output_hash: e21279704e91
+i18n_source_hash: b7598f96ba96
+i18n_provenance: human
 ---
 
 # Referensi REST API {#rest-api-reference}
@@ -360,6 +360,7 @@ Semua tool AI berjalan di perangkat keras Anda: CPU secara default, atau NVIDIA 
 | `watermark-pdf` | Watermark PDF | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | PDF Page Numbers | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Flatten PDF | - (memanggang formulir dan anotasi) |
+| `fill-pdf-form` | Isi Formulir PDF | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Redact PDF | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | Sign PDF | Rute multipart kustom dengan PDF `file`, file tanda tangan `sig0`, `sig1`, dan array JSON `placements` |
 | `pdf-to-text` | PDF to Text | - |

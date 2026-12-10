@@ -1347,6 +1347,10 @@ export const ar: TranslationKeys = {
       name: "تسطيح PDF",
       description: "دمج النماذج والتعليقات في محتوى الصفحة",
     },
+    "fill-pdf-form": {
+      name: "تعبئة نموذج PDF",
+      description: "اكتب في حقول نموذج PDF وسوِّ النتيجة",
+    },
     "redact-pdf": {
       name: "تنقيح PDF",
       description: "إزالة النصوص بشكل دائم (تنقيح حقيقي مُتحقّق منه)",
@@ -4468,6 +4472,18 @@ export const ar: TranslationKeys = {
       submitBatch: "تسطيح ({count} ملفات)",
       progressLabel: "جارٍ التسطيح",
     },
+    "fill-pdf-form": {
+      loading: "جارٍ قراءة حقول النموذج…",
+      noFields: "لم يتم العثور على حقول نموذج قابلة للتعبئة في ملف PDF هذا.",
+      noFieldsHint: "لا يمكن تعبئة الممسوحات ونماذج XFA هنا.",
+      signature: "يحتوي ملف PDF هذا على حقول توقيع فقط. استخدم أداة توقيع PDF لإضافة توقيع.",
+      readOnly: "للقراءة فقط",
+      readError: "تعذرت قراءة ملف PDF هذا.",
+      flatten: "تسوية النموذج بعد التعبئة",
+      flattenHint: "لا يمكن تعديل القيم المدمجة بعد ذلك.",
+      submit: "تعبئة PDF",
+      progressLabel: "جارٍ تعبئة النموذج",
+    },
     "sign-pdf": {
       savedSignature: "توقيع محفوظ",
       deleteSignature: "حذف التوقيع",
@@ -6513,6 +6529,10 @@ export const ar: TranslationKeys = {
       PDF_DAMAGED: "ملف PDF هذا تالف. مرّره عبر أداة إصلاح PDF، ثم حاول مرة أخرى.",
       PDF_PASSWORD_PROTECTED:
         "ملف PDF هذا محمي بكلمة مرور. افتح قفله باستخدام أداة فتح قفل PDF، ثم حاول مرة أخرى.",
+      NO_FORM_FIELDS:
+        "لا يحتوي ملف PDF هذا على حقول نموذج قابلة للتعبئة. لا يمكن تعبئة المستندات الممسوحة ضوئيًا ونماذج XFA هنا.",
+      XFA_FORM_UNSUPPORTED:
+        "يستخدم ملف PDF هذا نموذج XFA لا تستطيع هذه الأداة تعبئته. صدّره أولًا إلى ملف PDF قياسي من نوع AcroForm.",
       SVG_TOO_COMPLEX:
         "يستغرق عرض ملف SVG هذا وقتًا طويلاً جدًا. بسّط مرشحاته أو أشكاله المكررة وحاول مرة أخرى.",
       IMAGE_TOO_LARGE: "هذه الصورة كبيرة جدًا بحيث لا يمكن معالجتها. قلّل أبعادها وحاول مرة أخرى.",

@@ -1,9 +1,9 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_source_hash: c5a73fca84eb
-i18n_provenance: human
-i18n_output_hash: c83c0b4e7a4f
 i18n_hash_version: 2
+i18n_output_hash: 6ce0dbbf406b
+i18n_source_hash: b7598f96ba96
+i18n_provenance: human
 ---
 
 # REST API-referentie {#rest-api-reference}
@@ -360,6 +360,7 @@ Alle AI-tools draaien op je eigen hardware: standaard op CPU, of op NVIDIA CUDA 
 | `watermark-pdf` | PDF van watermerk voorzien | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | PDF-paginanummers | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | PDF plat maken | - (bakt formulieren en annotaties in) |
+| `fill-pdf-form` | PDF-formulier invullen | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | PDF redigeren | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | PDF ondertekenen | Aangepaste multipart-route met PDF `file`, handtekeningbestanden `sig0`, `sig1` en `placements` JSON-array |
 | `pdf-to-text` | PDF naar tekst | - |

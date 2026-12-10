@@ -16414,6 +16414,66 @@ paths:
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
 
+  /api/v1/tools/pdf/fill-pdf-form:
+    post:
+      operationId: fillPdfForm
+      tags: [PDF]
+      summary: Fill PDF Form
+      description: Type into a PDF's AcroForm fields and bake the values into the page, so the download is no longer an editable form.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: PDF file with form fields (.pdf)
+                settings:
+                  type: string
+                  description: |
+                    JSON string with options:
+                    - `fields` (object, optional) - Field name to value. A string for text and choice fields, a boolean for checkboxes, and an array of strings for a multi-select list box.
+                    - `flatten` (boolean, optional) - Bake the filled widgets into the page content. Defaults to true.
+            example:
+              file: form.pdf
+              settings: '{"fields":{"full_name":"Jane Doe","subscribed":true},"flatten":true}'
+      responses:
+        "200":
+          description: Processed PDF
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ToolResponse"
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.pdf
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+
   /api/v1/tools/pdf/redact-pdf:
     post:
       operationId: redactPdf

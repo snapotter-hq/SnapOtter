@@ -1,9 +1,9 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_source_hash: c5a73fca84eb
-i18n_provenance: human
-i18n_output_hash: de4f3bfc241b
 i18n_hash_version: 2
+i18n_output_hash: 76f6db8eef14
+i18n_source_hash: b7598f96ba96
+i18n_provenance: human
 ---
 
 # REST API Başvurusu {#rest-api-reference}
@@ -360,6 +360,7 @@ Tüm yapay zeka araçları kendi donanımınızda çalışır: varsayılan olara
 | `watermark-pdf` | PDF'ye Filigran Ekle | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | PDF Sayfa Numaraları | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | PDF'yi Düzleştir | - (formları ve ek açıklamaları sabitler) |
+| `fill-pdf-form` | PDF Formu Doldur | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | PDF'yi Redakte Et | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | PDF İmzala | PDF `file`, imza dosyaları `sig0`, `sig1` ve `placements` JSON dizisi içeren özel multipart yol |
 | `pdf-to-text` | PDF'den Metne | - |

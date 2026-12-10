@@ -1084,6 +1084,10 @@ export const zhTW: TranslationKeys = {
       name: "扁平化 PDF",
       description: "將表單與標註固定至頁面內容",
     },
+    "fill-pdf-form": {
+      name: "填寫 PDF 表單",
+      description: "在 PDF 表單欄位中輸入內容並壓平結果",
+    },
     "redact-pdf": {
       name: "PDF 塗黑",
       description: "永久移除指定文字（已驗證的真實塗黑）",
@@ -4104,6 +4108,18 @@ export const zhTW: TranslationKeys = {
       submitBatch: "扁平化（{count} 個檔案）",
       progressLabel: "正在扁平化",
     },
+    "fill-pdf-form": {
+      loading: "正在讀取表單欄位…",
+      noFields: "未在此 PDF 中找到可填寫的表單欄位。",
+      noFieldsHint: "掃描檔和 XFA 表單無法在此填寫。",
+      signature: "此 PDF 只有簽名欄位。請使用簽署 PDF 新增簽名。",
+      readOnly: "唯讀",
+      readError: "無法讀取此 PDF。",
+      flatten: "填寫後壓平表單",
+      flattenHint: "壓平後的值將無法再編輯。",
+      submit: "填寫 PDF",
+      progressLabel: "正在填寫表單",
+    },
     "sign-pdf": {
       savedSignature: "已儲存的簽名",
       deleteSignature: "刪除簽名",
@@ -6076,6 +6092,9 @@ export const zhTW: TranslationKeys = {
       DOCUMENT_UNREADABLE: "無法開啟此文件。它可能已損壞、受密碼保護，或不是其副檔名所表示的格式。",
       PDF_DAMAGED: "此 PDF 已損壞。請先用修復 PDF 工具處理，然後再試一次。",
       PDF_PASSWORD_PROTECTED: "此 PDF 受密碼保護。請先用解鎖 PDF 工具解鎖，然後再試一次。",
+      NO_FORM_FIELDS: "此 PDF 沒有可填寫的表單欄位。掃描檔和 XFA 表單無法在此填寫。",
+      XFA_FORM_UNSUPPORTED:
+        "此 PDF 使用 XFA 表單，本工具無法填寫。請先將其匯出為標準 AcroForm PDF。",
       SVG_TOO_COMPLEX: "此 SVG 算繪時間過長。請簡化其濾鏡或重複的圖形後再試一次。",
       IMAGE_TOO_LARGE: "此圖片太大，無法處理。請縮小尺寸後再試一次。",
       RESULT_TOO_LARGE: "這些設定產生的結果太大。請使用較小的圖片，或使用能產生較小結果的設定。",

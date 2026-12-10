@@ -1360,6 +1360,10 @@ export const vi: TranslationKeys = {
       name: "Làm phẳng PDF",
       description: "Nhúng biểu mẫu và chú thích vào nội dung trang",
     },
+    "fill-pdf-form": {
+      name: "Điền biểu mẫu PDF",
+      description: "Nhập vào các trường của biểu mẫu PDF và làm phẳng kết quả",
+    },
     "redact-pdf": {
       name: "Biên tập PDF",
       description: "Xóa vĩnh viễn các đoạn văn bản (biên tập xác minh thực sự)",
@@ -4435,6 +4439,18 @@ export const vi: TranslationKeys = {
       submitBatch: "Làm phẳng ({count} tệp)",
       progressLabel: "Đang làm phẳng",
     },
+    "fill-pdf-form": {
+      loading: "Đang đọc các trường biểu mẫu…",
+      noFields: "Không tìm thấy trường biểu mẫu nào có thể điền trong PDF này.",
+      noFieldsHint: "Bản quét và biểu mẫu XFA không thể điền ở đây.",
+      signature: "PDF này chỉ có trường chữ ký. Dùng Ký PDF để thêm chữ ký.",
+      readOnly: "chỉ đọc",
+      readError: "Không thể đọc PDF này.",
+      flatten: "Làm phẳng biểu mẫu sau khi điền",
+      flattenHint: "Giá trị đã làm phẳng không thể chỉnh sửa sau đó.",
+      submit: "Điền PDF",
+      progressLabel: "Đang điền biểu mẫu",
+    },
     "sign-pdf": {
       savedSignature: "chữ ký đã lưu",
       deleteSignature: "xóa chữ ký",
@@ -6469,6 +6485,10 @@ export const vi: TranslationKeys = {
       PDF_DAMAGED: "PDF này bị hỏng. Hãy xử lý nó bằng công cụ Sửa chữa PDF rồi thử lại.",
       PDF_PASSWORD_PROTECTED:
         "PDF này được bảo vệ bằng mật khẩu. Hãy mở khóa bằng công cụ Mở khóa PDF rồi thử lại.",
+      NO_FORM_FIELDS:
+        "PDF này không có trường biểu mẫu nào có thể điền. Bản quét và biểu mẫu XFA không thể điền tại đây.",
+      XFA_FORM_UNSUPPORTED:
+        "PDF này dùng biểu mẫu XFA mà công cụ này không thể điền. Hãy xuất sang PDF AcroForm chuẩn trước.",
       SVG_TOO_COMPLEX:
         "SVG này mất quá nhiều thời gian để kết xuất. Hãy đơn giản hóa bộ lọc hoặc các hình lặp lại rồi thử lại.",
       IMAGE_TOO_LARGE: "Hình ảnh này quá lớn để xử lý. Hãy giảm kích thước rồi thử lại.",

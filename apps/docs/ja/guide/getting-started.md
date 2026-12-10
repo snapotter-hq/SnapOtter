@@ -1,9 +1,9 @@
 ---
 description: "Docker で 1 つのコマンドから SnapOtter をインストールし、サインインして最初のツールを開きます。GPU アクセラレーション、小規模なマシン、Docker Compose、ソースからのビルドも扱います。"
-i18n_source_hash: ce0d16afe7af
 i18n_provenance: machine
-i18n_output_hash: 590b88e49814
+i18n_output_hash: 87519e7a36b5
 i18n_hash_version: 2
+i18n_source_hash: c9ac54d86b4e
 ---
 
 # はじめに {#getting-started}
@@ -146,7 +146,7 @@ pnpm dev
 | **画像** | 117 | リサイズ、切り抜き、圧縮、変換、背景除去、アップスケール、OCR、透かし、コラージュ、カラー化、GIF ツール、フォーマットプリセット |
 | **動画** | 63 | トリミング、切り抜き、圧縮、変換、結合、音声抽出、自動字幕、動画から GIF へ、リサイズ、手ぶれ補正、フォーマットプリセット |
 | **音声** | 57 | トリミング、結合、変換、正規化、ノイズ低減、文字起こし、ピッチシフト、フェード、着信音メーカー、フォーマットプリセット |
-| **PDF / ドキュメント** | 39 | 結合、分割、圧縮、OCR、透かし、墨消し、Word から PDF へ、Excel から PDF へ、回転、保護、修復 |
+| **PDF / ドキュメント** | 40 | 結合、分割、圧縮、OCR、透かし、墨消し、Word から PDF へ、Excel から PDF へ、回転、保護、修復 |
 | **ファイル** | 33 | CSV から JSON へ、JSON から XML へ、CSV の結合、CSV の分割、ZIP の作成、ZIP の展開、グラフメーカー、YAML/JSON、フォント変換、比率計算、Base64、フォーマットプリセット |
 
 ### パイプライン {#pipelines}

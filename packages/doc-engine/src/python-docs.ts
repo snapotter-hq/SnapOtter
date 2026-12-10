@@ -145,6 +145,94 @@ export async function pdfFlattenPy(
   }
 }
 
+/** The values set for one AcroForm widget. */
+export type PdfFormValue = string | boolean | string[];
+
+export interface PdfFormFillResult {
+  filled: number;
+  /** Requested names the document has no widget for. */
+  unmatched: string[];
+  /** Requested names that are read-only, so the fill left them alone. */
+  readOnly: string[];
+}
+
+/**
+ * Why a form cannot be filled. XFA is a different format that PyMuPDF reports
+ * but cannot set, a PDF with no widgets is not a form, and a page with no text
+ * layer and no widgets is a scan: each one reads differently to the person who
+ * uploaded it, so the caller can say which.
+ */
+const FORM_UNSUPPORTED: Record<string, { message: string; code: string }> = {
+  xfa: {
+    message:
+      "This PDF uses an XFA form, so it cannot be filled here. XFA is a different format from the AcroForm fields this tool sets. Open it in an app that supports XFA, or export it to a standard AcroForm PDF first.",
+    code: "XFA_FORM_UNSUPPORTED",
+  },
+  no_form: {
+    message: "This PDF has no fillable form fields.",
+    code: "NO_FORM_FIELDS",
+  },
+  scan: {
+    message:
+      "This PDF looks like a scan, not a fillable form. It has no form fields, so there is nothing to type into. Run it through OCR first, or use a PDF that was created with form fields.",
+    code: "NO_FORM_FIELDS",
+  },
+};
+
+interface DocFormEnvelope {
+  ok?: boolean;
+  kind?: string;
+  error?: string;
+  filled?: unknown;
+  unmatched?: unknown;
+  readOnly?: unknown;
+}
+
+function formUnsupported(envelope: DocFormEnvelope, raw: string): never {
+  if (envelope.kind === "unavailable" || envelope.error === "PyMuPDF not installed") {
+    throw new SafeError("PDF form processing is unavailable because PyMuPDF is not installed", {
+      kind: "operational",
+      code: "ENGINE_UNAVAILABLE",
+      statusCode: 503,
+    });
+  }
+  const known = envelope.kind ? FORM_UNSUPPORTED[envelope.kind] : undefined;
+  if (known) {
+    throw new ToolInputError(known.message, { code: known.code });
+  }
+  throw new Error(`doc_form failed: ${formatDocsError(envelope.error, raw)}`);
+}
+
+/**
+ * Fill AcroForm fields and optionally bake them into the page content. The
+ * values are applied to every widget whose name matches, so a radio group is
+ * set by the on-state its chosen option names.
+ */
+export async function pdfFillFormPy(
+  inPath: string,
+  outPath: string,
+  fields: Record<string, PdfFormValue>,
+  flatten: boolean,
+  opts?: DocsScriptOptions,
+): Promise<PdfFormFillResult> {
+  const runOpts = buildDocsRunOpts(opts);
+  const stdout = await runDocsScript(
+    "doc_form",
+    { mode: "fill", path: inPath, out: outPath, fields, flatten },
+    ...(runOpts ? [runOpts] : []),
+  ).catch(withDamageClassification);
+  const parsed = parseDocsJson<DocFormEnvelope>("doc_form", stdout);
+  if (parsed.ok !== true) formUnsupported(parsed, stdout);
+  if (typeof parsed.filled !== "number") {
+    throw new Error(`doc_form fill failed: ${stdout.slice(0, 200)}`);
+  }
+  return {
+    filled: parsed.filled,
+    unmatched: Array.isArray(parsed.unmatched) ? parsed.unmatched.map(String) : [],
+    readOnly: Array.isArray(parsed.readOnly) ? parsed.readOnly.map(String) : [],
+  };
+}
+
 /**
  * Stamp SnapOtter as Producer/Creator on a GENERATED PDF (PyMuPDF), replacing
  * the conversion engine's self-promotion (LibreOffice, Ghostscript, pdfcpu,

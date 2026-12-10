@@ -1357,6 +1357,10 @@ export const id: TranslationKeys = {
       name: "Ratakan PDF",
       description: "Gabungkan formulir dan anotasi ke dalam konten halaman",
     },
+    "fill-pdf-form": {
+      name: "Isi Formulir PDF",
+      description: "Ketik ke dalam kolom formulir PDF dan ratakan hasilnya",
+    },
     "redact-pdf": {
       name: "Redaksi PDF",
       description: "Hapus kemunculan teks secara permanen (redaksi terverifikasi)",
@@ -4447,6 +4451,19 @@ export const id: TranslationKeys = {
       submitBatch: "Ratakan ({count} file)",
       progressLabel: "Meratakan",
     },
+    "fill-pdf-form": {
+      loading: "Membaca kolom formulir…",
+      noFields: "Tidak ada kolom formulir yang dapat diisi di PDF ini.",
+      noFieldsHint: "Hasil pindai dan formulir XFA tidak dapat diisi di sini.",
+      signature:
+        "PDF ini hanya memiliki kolom tanda tangan. Gunakan Tandatangani PDF untuk menambahkan tanda tangan.",
+      readOnly: "hanya baca",
+      readError: "Tidak dapat membaca PDF ini.",
+      flatten: "Ratakan formulir setelah diisi",
+      flattenHint: "Nilai yang sudah diratakan tidak dapat diedit lagi.",
+      submit: "Isi PDF",
+      progressLabel: "Mengisi formulir",
+    },
     "sign-pdf": {
       savedSignature: "tanda tangan tersimpan",
       deleteSignature: "hapus tanda tangan",
@@ -6493,6 +6510,10 @@ export const id: TranslationKeys = {
       PDF_DAMAGED: "PDF ini rusak. Proses dengan alat Perbaiki PDF, lalu coba lagi.",
       PDF_PASSWORD_PROTECTED:
         "PDF ini dilindungi kata sandi. Buka kuncinya dengan alat Buka Kunci PDF, lalu coba lagi.",
+      NO_FORM_FIELDS:
+        "PDF ini tidak memiliki kolom formulir yang dapat diisi. Hasil pindai dan formulir XFA tidak dapat diisi di sini.",
+      XFA_FORM_UNSUPPORTED:
+        "PDF ini memakai formulir XFA, yang tidak dapat diisi oleh alat ini. Ekspor dulu ke PDF AcroForm standar.",
       SVG_TOO_COMPLEX:
         "SVG ini terlalu lama dirender. Sederhanakan filter atau bentuk berulangnya, lalu coba lagi.",
       IMAGE_TOO_LARGE: "Gambar ini terlalu besar untuk diproses. Kurangi dimensinya dan coba lagi.",

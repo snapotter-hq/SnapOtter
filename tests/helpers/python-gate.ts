@@ -93,6 +93,7 @@ const GENERATED_TOOL_MODULES: Readonly<
 > = {
   "convert-font": ["fontTools"],
   "extract-pdf-images": ["fitz"],
+  "fill-pdf-form": ["fitz"],
   "flatten-pdf": ["fitz"],
   "html-to-pdf": ["weasyprint"],
   "markdown-to-pdf": ["weasyprint", "markdown"],

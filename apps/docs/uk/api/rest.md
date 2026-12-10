@@ -1,9 +1,9 @@
 ---
 description: "Повний довідник REST API. Кінцеві точки інструментів, пакетна обробка, конвеєри, бібліотека файлів, автентифікація, команди й адміністративні операції."
-i18n_source_hash: c5a73fca84eb
-i18n_provenance: human
-i18n_output_hash: bb78272c0d05
 i18n_hash_version: 2
+i18n_output_hash: 30482a13944a
+i18n_source_hash: b7598f96ba96
+i18n_provenance: human
 ---
 
 # Довідник REST API {#rest-api-reference}
@@ -360,6 +360,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `watermark-pdf` | Водяний знак PDF | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | Номери сторінок PDF | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Зведення PDF | - (запікає форми й анотації) |
+| `fill-pdf-form` | Заповнити PDF-форму | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Редагування PDF | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | Підпис PDF | Власний multipart-маршрут з PDF `file`, файлами підписів `sig0`, `sig1` і JSON-масивом `placements` |
 | `pdf-to-text` | PDF у текст | - |

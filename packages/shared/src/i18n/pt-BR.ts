@@ -1359,6 +1359,10 @@ export const ptBR: TranslationKeys = {
       name: "Achatar PDF",
       description: "Incorpore formulários e anotações ao conteúdo da página",
     },
+    "fill-pdf-form": {
+      name: "Preencher formulário PDF",
+      description: "Digite nos campos de um formulário PDF e achate o resultado",
+    },
     "redact-pdf": {
       name: "Tarjar PDF",
       description: "Remova permanentemente ocorrências de texto (redação verificada)",
@@ -4453,6 +4457,19 @@ export const ptBR: TranslationKeys = {
       submitBatch: "Achatar ({count} arquivos)",
       progressLabel: "Achatando",
     },
+    "fill-pdf-form": {
+      loading: "Lendo os campos do formulário…",
+      noFields: "Nenhum campo de formulário preenchível foi encontrado neste PDF.",
+      noFieldsHint: "Digitalizações e formulários XFA não podem ser preenchidos aqui.",
+      signature:
+        "Este PDF tem apenas campos de assinatura. Use Assinar PDF para adicionar uma assinatura.",
+      readOnly: "somente leitura",
+      readError: "Não foi possível ler este PDF.",
+      flatten: "Achatar o formulário após preencher",
+      flattenHint: "Os valores achatados não podem mais ser editados.",
+      submit: "Preencher PDF",
+      progressLabel: "Preenchendo formulário",
+    },
     "sign-pdf": {
       savedSignature: "assinatura salva",
       deleteSignature: "excluir assinatura",
@@ -6514,6 +6531,10 @@ export const ptBR: TranslationKeys = {
         "Este PDF está danificado. Passe-o pela ferramenta Reparar PDF e tente novamente.",
       PDF_PASSWORD_PROTECTED:
         "Este PDF está protegido por senha. Desbloqueie-o com a ferramenta Desbloquear PDF e tente novamente.",
+      NO_FORM_FIELDS:
+        "Este PDF não tem campos de formulário preenchíveis. Digitalizações e formulários XFA não podem ser preenchidos aqui.",
+      XFA_FORM_UNSUPPORTED:
+        "Este PDF usa um formulário XFA, que esta ferramenta não consegue preencher. Exporte-o primeiro para um PDF AcroForm padrão.",
       SVG_TOO_COMPLEX:
         "Este SVG demora demais para ser renderizado. Simplifique os filtros ou as formas repetidas e tente novamente.",
       IMAGE_TOO_LARGE:
