@@ -1,8 +1,8 @@
 ---
 description: "Wyodrębnij lokalnie tekst ze zeskanowanych plików PDF za pomocą wbudowanego Tesseract lub opcjonalnego, bardzo dokładnego środowiska wykonawczego RapidOCR."
-i18n_source_hash: 0859ea97cd11
+i18n_source_hash: ef546d42a1af
 i18n_provenance: human
-i18n_output_hash: 23fa6fe58adf
+i18n_output_hash: 507fe861920a
 i18n_hash_version: 2
 ---
 
@@ -25,6 +25,7 @@ Przyjmuje dane formularza multipart z plikiem PDF oraz opcjonalnym polem JSON `s
 | language | string | No | `"auto"` | Język dokumentu: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `ar`. Fast nie obsługuje `ko` ani `ar`. |
 | pages | string | No | `"all"` | Wybór stron, np. `"all"`, `"1-3"`, `"1,3,5"` |
 | enhance | boolean | NIE | Zależne od poziomu | Popraw lokalny kontrast przed rozpoznaniem. Fast stosuje go bezpośrednio; Zrównoważony i Najlepszy zachowują wariant tylko wtedy, gdy skalibrowana punktacja poprawia wynik. Domyślnie `true` dla `best` i `false` dla `fast`/`balanced` |
+| outputFormat | string | Nie | `"text"` | Format wyjściowy: `text` zwraca transkrypcję jako zwykły tekst (`.txt`). `pdf` zwraca wybrane strony jako przeszukiwalny PDF z niewidoczną warstwą tekstu (`.pdf`). `pdf` działa tylko z poziomem `fast` |
 | engine | string | NIE | - | Przestarzały alias zgodności. Zamiast tego użyj `quality`. `tesseract` mapuje do `fast`; starsza wartość `paddleocr` jest odwzorowywana na `balanced`, ale nie ładuje PaddlePaddle |
 
 Gdy pominięto `quality` i `engine`, SnapOtter wybiera najlepszy dostępny poziom w kolejności `best`, `balanced`, `fast`. Dla języka koreańskiego i arabskiego nigdy nie wybiera `fast`; używa `best`, następnie `balanced`, albo zwraca błąd instalacji lub zgodności dokładnego środowiska.
@@ -36,6 +37,15 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
   -H "Authorization: Bearer si_your-api-key" \
   -F "file=@scanned.pdf" \
   -F 'settings={"quality": "best", "language": "en", "pages": "1-5", "enhance": true}'
+```
+
+Aby otrzymać przeszukiwalny PDF zamiast tekstu, ustaw `outputFormat` na `pdf`, a `quality` na `fast`:
+
+```bash
+curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@scanned.pdf" \
+  -F 'settings={"quality": "fast", "language": "en", "outputFormat": "pdf"}'
 ```
 
 ## Example Response {#example-response}
@@ -56,6 +66,7 @@ Zwraca `202 Accepted`. Śledź postęp przez SSE pod `/api/v1/jobs/{jobId}/progr
 - Szybki OCR obsługuje `auto`, `en`, `de`, `es`, `fr`, `zh` i `ja`, ale nie język koreański (`ko`) ani arabski (`ar`). Koreański i arabski wymagają dokładnego pakietu OCR i `balanced` lub `best`.
 - Dokładny pakiet obsługuje Linux amd64 i arm64 i używa ONNX Runtime na CPU, w tym na hostach NVIDIA. Nieobsługiwany system otrzymuje jawny błąd zgodności i nigdy po cichu nie przechodzi na fast.
 - Wyraźnie żądany poziom nigdy nie jest dyskretnie obniżany. Jeśli `balanced` lub `best` jest niedostępne, API zwraca `409` (`FEATURE_NOT_INSTALLED`) / `501` (`FEATURE_INCOMPATIBLE`). Koreański lub arabski z fast lub starszym aliasem `tesseract` jest odrzucany przed zakolejkowaniem z `FEATURE_INCOMPATIBLE` i `fast-korean-unsupported`/`fast-arabic-unsupported`.
+- `outputFormat: "pdf"` działa tylko z `fast`. Przy `balanced` lub `best` API zwraca `400` (`FEATURE_INCOMPATIBLE`) przed umieszczeniem zadania w kolejce. Jeśli pominiesz `quality`, a dokładny pakiet jest zainstalowany, SnapOtter może wybrać dokładny poziom, więc ustaw `quality` na `fast`. Przeszukiwalny PDF zawiera tylko wybrane strony, a jego łączny rozmiar jest ograniczony do 64 MiB.
 - Strony PDF są rasteryzowane w wysokiej rozdzielczości przed OCR. `best` obsługuje modele średniej wielkości PP-OCRv6 o wyższej dokładności i ocenia warianty orientacji i ulepszeń, poprawiając rozpoznawanie kosztem szybkości.
 - Ustawienie języka `auto` umożliwia rozpoznawanie w obrębie obsługiwanego zestawu skryptów; wyraźna wskazówka może poprawić wyniki w przypadku znanego języka dokumentu.
 - Możesz wskazać konkretne strony za pomocą zakresów (`"1-3"`), list rozdzielonych przecinkami (`"1,3,5"`) lub `"all"` dla każdej strony.

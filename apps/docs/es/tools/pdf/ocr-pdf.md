@@ -1,8 +1,8 @@
 ---
 description: "Extraiga texto de archivos PDF escaneados localmente con Tesseract integrado o el tiempo de ejecución opcional de alta precisión RapidOCR."
-i18n_source_hash: 0859ea97cd11
+i18n_source_hash: ef546d42a1af
 i18n_provenance: human
-i18n_output_hash: 294338fdec02
+i18n_output_hash: fd46fdf9f6a0
 i18n_hash_version: 2
 ---
 
@@ -25,6 +25,7 @@ Acepta datos de formulario multipart con un archivo PDF y un campo JSON `setting
 | language | string | No | `"auto"` | Idioma del documento: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `ar`. Fast no admite `ko` ni `ar`. |
 | pages | string | No | `"all"` | Selección de páginas, p. ej. `"all"`, `"1-3"`, `"1,3,5"` |
 | enhance | boolean | No | Dependiente del nivel | Mejorar el contraste local antes del reconocimiento. Fast lo aplica directamente; Equilibrado y Mejor conservan la variante solo cuando la puntuación calibrada mejora el resultado. El valor predeterminado es `true` para `best` y `false` para `fast`/`balanced`. |
+| outputFormat | string | No | `"text"` | Formato de salida: `text` devuelve una transcripción en texto plano (`.txt`). `pdf` devuelve las páginas seleccionadas como un PDF con búsqueda que tiene una capa de texto invisible (`.pdf`). `pdf` solo funciona con el nivel `fast` |
 | engine | string | No | - | Alias ​​de compatibilidad obsoleto. Utilice `quality` en su lugar. `tesseract` se asigna a `fast`; el valor `paddleocr` heredado se asigna a `balanced` pero no carga PaddlePaddle |
 
 Si se omiten `quality` y `engine`, SnapOtter elige el mejor nivel disponible en este orden: `best`, `balanced`, `fast`. Para coreano y árabe nunca elige `fast`: usa `best`, luego `balanced`, o devuelve el error de instalación o compatibilidad del entorno preciso.
@@ -36,6 +37,15 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
   -H "Authorization: Bearer si_your-api-key" \
   -F "file=@scanned.pdf" \
   -F 'settings={"quality": "best", "language": "en", "pages": "1-5", "enhance": true}'
+```
+
+Para obtener un PDF con búsqueda en lugar de texto, establezca `outputFormat` en `pdf` y `quality` en `fast`:
+
+```bash
+curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@scanned.pdf" \
+  -F 'settings={"quality": "fast", "language": "en", "outputFormat": "pdf"}'
 ```
 
 ## Example Response {#example-response}
@@ -56,6 +66,7 @@ Devuelve `202 Accepted`. Sigue el progreso mediante SSE en `/api/v1/jobs/{jobId}
 - OCR rápido admite `auto`, `en`, `de`, `es`, `fr`, `zh` y `ja`, pero no coreano (`ko`) ni árabe (`ar`). Ambos requieren el paquete OCR preciso y `balanced` o `best`.
 - El paquete preciso admite Linux amd64 y arm64 y utiliza ONNX Runtime en CPU, incluidos los hosts NVIDIA. Los sistemas no compatibles reciben un error explícito y nunca vuelven silenciosamente a fast.
 - Un nivel solicitado explícitamente nunca se degrada silenciosamente. Si `balanced` o `best` no está disponible, API devuelve `409` (`FEATURE_NOT_INSTALLED`) / `501` (`FEATURE_INCOMPATIBLE`). Coreano o árabe con fast o el alias heredado `tesseract` se rechaza antes de encolarse con `FEATURE_INCOMPATIBLE` y `fast-korean-unsupported`/`fast-arabic-unsupported`.
+- `outputFormat: "pdf"` solo funciona con `fast`. Con `balanced` o `best`, la API devuelve `400` (`FEATURE_INCOMPATIBLE`) antes de poner el trabajo en cola. Si omite `quality` y el paquete preciso está instalado, SnapOtter puede seleccionar un nivel preciso, así que establezca `quality` en `fast`. El PDF con búsqueda contiene solo las páginas seleccionadas y su tamaño total está limitado a 64 MiB.
 - Las páginas PDF se rasterizan en alta resolución antes de OCR. `best` ejecuta los modelos PP-OCRv6 medios de mayor precisión y puntúa variantes de orientación y mejora, mejorando el reconocimiento a costa de la velocidad.
 - La configuración de idioma `auto` permite el reconocimiento en todo el conjunto de scripts admitidos; una sugerencia explícita puede mejorar los resultados de un lenguaje de documento conocido.
 - Puedes seleccionar páginas concretas mediante rangos (`"1-3"`), listas separadas por comas (`"1,3,5"`) o `"all"` para todas las páginas.

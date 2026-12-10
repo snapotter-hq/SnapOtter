@@ -17328,6 +17328,7 @@ paths:
                     - `language`（字符串，默认 "auto"）- 可选值：auto、en、de、fr、es、zh、ja、ko、ar。fast 和旧版 tesseract 别名不支持韩语和阿拉伯语
                     - `pages`（字符串，默认 "all"）- 页面选择，例如 "all"、"1-3"、"1,3,5"
                     - `enhance`（布尔值，可选）- 改善局部对比度。fast 直接应用；精确档位仅在校准评分表明结果有所改善时保留该变体。best 默认为 true，fast 和 balanced 默认为 false
+                    - `outputFormat`（字符串，默认 "text"）- 可选值：text、pdf。text 返回纯文本转录；pdf 将所选页面作为带有不可见文本层的可搜索 PDF 返回。pdf 仅适用于 quality fast；balanced 和 best 返回 400 FEATURE_INCOMPATIBLE。请将 quality 设置为 fast，因为省略 quality 时可能会选择精确档位
                     - `engine`（字符串，已弃用）- 兼容别名：tesseract 映射为 fast；旧版 paddleocr 值映射为 balanced，但不会加载 PaddlePaddle
                 clientJobId:
                   type: string
@@ -40213,9 +40214,9 @@ x-i18n:
       provenance: machine
       outputHash: 7062afb9380c
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 05930896f904
+      sourceHash: 7306bbe22b2d
       provenance: machine
-      outputHash: 3adf26181895
+      outputHash: 7513a068a78e
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine
