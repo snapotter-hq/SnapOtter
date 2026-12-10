@@ -449,7 +449,9 @@ jobs:
 
   test-e2e-smoke:
     name: E2E Smoke (Chromium)
-    runs-on: ${{ needs.changes.outputs.fleet == 'true' && fromJSON('["self-hosted","snapotter-fleet"]') || 'ubuntu-latest' }}
+    # Pinned: ubuntu-latest is 26.04, where playwright install-deps cannot find
+    # its font packages (#5958).
+    runs-on: ${{ needs.changes.outputs.fleet == 'true' && fromJSON('["self-hosted","snapotter-fleet"]') || 'ubuntu-24.04' }}
     env:
       PLAYWRIGHT_RUN_ID: e2e-smoke
     # Headroom for a degraded-apt-mirror day (#876): bounded install-deps
@@ -516,7 +518,9 @@ jobs:
 
   test-e2e-mobile-smoke:
     name: E2E Mobile Smoke (Chromium)
-    runs-on: ${{ needs.changes.outputs.fleet == 'true' && fromJSON('["self-hosted","snapotter-fleet"]') || 'ubuntu-latest' }}
+    # Pinned: ubuntu-latest is 26.04, where playwright install-deps cannot find
+    # its font packages (#5958).
+    runs-on: ${{ needs.changes.outputs.fleet == 'true' && fromJSON('["self-hosted","snapotter-fleet"]') || 'ubuntu-24.04' }}
     env:
       PLAYWRIGHT_RUN_ID: e2e-mobile-smoke
     # Headroom for a degraded-apt-mirror day (#876): bounded install-deps
@@ -579,7 +583,9 @@ jobs:
 
   test-e2e-landing:
     name: E2E Landing (Chromium)
-    runs-on: ${{ needs.changes.outputs.fleet == 'true' && fromJSON('["self-hosted","snapotter-fleet"]') || 'ubuntu-latest' }}
+    # Pinned: ubuntu-latest is 26.04, where playwright install-deps cannot find
+    # its font packages (#5958).
+    runs-on: ${{ needs.changes.outputs.fleet == 'true' && fromJSON('["self-hosted","snapotter-fleet"]') || 'ubuntu-24.04' }}
     env:
       PLAYWRIGHT_RUN_ID: e2e-landing
       # Site builds need more heap than a memory-capped fleet runner's
@@ -622,7 +628,9 @@ jobs:
 
   test-e2e-docs:
     name: E2E Docs (Chromium)
-    runs-on: ${{ needs.changes.outputs.fleet == 'true' && fromJSON('["self-hosted","snapotter-fleet"]') || 'ubuntu-latest' }}
+    # Pinned: ubuntu-latest is 26.04, where playwright install-deps cannot find
+    # its font packages (#5958).
+    runs-on: ${{ needs.changes.outputs.fleet == 'true' && fromJSON('["self-hosted","snapotter-fleet"]') || 'ubuntu-24.04' }}
     env:
       PLAYWRIGHT_RUN_ID: e2e-docs
       # The docs build outgrew 4 GB (#5261): about 3,950 pages across 21
