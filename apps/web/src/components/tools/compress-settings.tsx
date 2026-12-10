@@ -208,10 +208,6 @@ export function CompressControls({
 }
 
 /**
- * Tells the user when a target size could only be met by shrinking the image
- * (#1272). The server sets resizedTo only on that path.
- */
-/**
  * Says when compress had to scale an image down to fit its target (#1272), or
  * keep fewer frames of an animated PNG (#5930), from the selected file's own
  * result. After a batch it also sums up how many files were scaled down or
