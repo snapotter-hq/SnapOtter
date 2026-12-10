@@ -3782,6 +3782,7 @@ export const fr: TranslationKeys = {
       presetWhatsApp: "WhatsApp",
       presetEmail: "E-mail",
       presetCustom: "Personnalisée",
+      presetOption: "{name} ({size} MB)",
       targetSizeHint:
         "Ajuste l'image à votre cible en choisissant un débit adapté. Les cibles trop petites pour une image regardable échouent au lieu de rendre un diaporama.",
       targetReached: "Cible de {target} atteinte (résultat : {size}).",

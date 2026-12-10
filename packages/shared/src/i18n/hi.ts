@@ -3500,6 +3500,7 @@ export const hi: TranslationKeys = {
       presetWhatsApp: "WhatsApp",
       presetEmail: "ईमेल",
       presetCustom: "कस्टम",
+      presetOption: "{name} ({size} MB)",
       targetSizeHint:
         "बिटरेट चुनकर तस्वीर को आपके लक्ष्य आकार में फ़िट करता है। देखने लायक तस्वीर के लिए बहुत छोटे लक्ष्य स्लाइडशो देने के बजाय विफल होते हैं।",
       targetReached: "{target} का लक्ष्य पूरा हुआ (परिणाम: {size})।",

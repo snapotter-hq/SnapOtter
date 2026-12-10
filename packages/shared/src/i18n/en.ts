@@ -3699,6 +3699,7 @@ export const en = {
       presetWhatsApp: "WhatsApp",
       presetEmail: "Email",
       presetCustom: "Custom",
+      presetOption: "{name} ({size} MB)",
       targetSizeHint:
         "Fits the picture into your target by choosing a bitrate for it. Targets too small to hold a watchable picture fail instead of returning a slideshow.",
       targetReached: "Reached your {target} target (result: {size}).",

@@ -3686,6 +3686,7 @@ export const ko: TranslationKeys = {
       presetWhatsApp: "WhatsApp",
       presetEmail: "이메일",
       presetCustom: "사용자 지정",
+      presetOption: "{name} ({size} MB)",
       targetSizeHint:
         "비트레이트를 선택해 목표 크기에 맞춥니다. 볼만한 화질을 담기엔 너무 작은 목표는 슬라이드쇼를 돌려주지 않고 실패합니다.",
       targetReached: "{target} 목표에 도달했습니다(결과: {size}).",

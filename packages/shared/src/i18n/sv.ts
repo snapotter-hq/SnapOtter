@@ -3750,6 +3750,7 @@ export const sv: TranslationKeys = {
       presetWhatsApp: "WhatsApp",
       presetEmail: "E-post",
       presetCustom: "Anpassad",
+      presetOption: "{name} ({size} MB)",
       targetSizeHint:
         "Anpassar bilden till din målstorlek genom att välja en bitrate. Mål som är för små för en tittbar bild misslyckas i stället för att ge ett bildspel.",
       targetReached: "Målet {target} uppnått (resultat: {size}).",

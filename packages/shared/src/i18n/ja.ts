@@ -3710,6 +3710,7 @@ export const ja: TranslationKeys = {
       presetWhatsApp: "WhatsApp",
       presetEmail: "メール",
       presetCustom: "カスタム",
+      presetOption: "{name} ({size} MB)",
       targetSizeHint:
         "ビットレートを選んで目標サイズに収めます。視聴に耐える画質を保てない小さすぎる目標は、スライドショーを返さずに失敗します。",
       targetReached: "目標の {target} に収まりました（結果: {size}）。",

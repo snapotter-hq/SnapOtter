@@ -3757,6 +3757,7 @@ export const id: TranslationKeys = {
       presetWhatsApp: "WhatsApp",
       presetEmail: "Email",
       presetCustom: "Kustom",
+      presetOption: "{name} ({size} MB)",
       targetSizeHint:
         "Menyesuaikan gambar ke target Anda dengan memilih bitrate. Target yang terlalu kecil untuk gambar yang layak ditonton akan gagal, bukan menghasilkan slideshow.",
       targetReached: "Target {target} tercapai (hasil: {size}).",

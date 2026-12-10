@@ -3785,6 +3785,7 @@ export const pl: TranslationKeys = {
       presetWhatsApp: "WhatsApp",
       presetEmail: "E-mail",
       presetCustom: "Własny",
+      presetOption: "{name} ({size} MB)",
       targetSizeHint:
         "Dopasowuje obraz do celu, dobierając bitrate. Cele zbyt małe na oglądalny obraz kończą się błędem zamiast pokazu slajdów.",
       targetReached: "Osiągnięto cel {target} (wynik: {size}).",

@@ -3763,6 +3763,7 @@ export const ptBR: TranslationKeys = {
       presetWhatsApp: "WhatsApp",
       presetEmail: "E-mail",
       presetCustom: "Personalizado",
+      presetOption: "{name} ({size} MB)",
       targetSizeHint:
         "Ajusta a imagem ao seu alvo escolhendo uma taxa de bits. Alvos pequenos demais para uma imagem assistível falham em vez de devolver um slideshow.",
       targetReached: "Alvo de {target} atingido (resultado: {size}).",

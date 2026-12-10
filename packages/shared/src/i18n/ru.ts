@@ -3789,6 +3789,7 @@ export const ru: TranslationKeys = {
       presetWhatsApp: "WhatsApp",
       presetEmail: "Эл. почта",
       presetCustom: "Свой",
+      presetOption: "{name} ({size} MB)",
       targetSizeHint:
         "Подгоняет изображение под цель, подбирая битрейт. Слишком маленькие цели, при которых картинка перестаёт быть смотрибельной, завершаются ошибкой вместо слайд-шоу.",
       targetReached: "Цель {target} достигнута (результат: {size}).",

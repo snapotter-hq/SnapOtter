@@ -148,7 +148,10 @@ export function CompressVideoControls({ settings: initial, onChange }: CompressV
                 onClick={() => choosePreset(preset.sizeKb)}
                 className={`text-xs py-1.5 px-2 rounded ${activePreset === preset.id ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}
               >
-                {`${s[preset.labelKey]} (${preset.sizeKb / 1000} MB)`}
+                {format(s.presetOption, {
+                  name: s[preset.labelKey],
+                  size: preset.sizeKb / 1000,
+                })}
               </button>
             ))}
             <button

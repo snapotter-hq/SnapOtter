@@ -3749,6 +3749,7 @@ export const vi: TranslationKeys = {
       presetWhatsApp: "WhatsApp",
       presetEmail: "Email",
       presetCustom: "Tùy chỉnh",
+      presetOption: "{name} ({size} MB)",
       targetSizeHint:
         "Đưa hình ảnh vào mục tiêu của bạn bằng cách chọn bitrate. Mục tiêu quá nhỏ để giữ hình ảnh xem được sẽ báo lỗi thay vì trả về trình chiếu ảnh.",
       targetReached: "Đã đạt mục tiêu {target} (kết quả: {size}).",

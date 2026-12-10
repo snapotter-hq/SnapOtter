@@ -13,6 +13,8 @@ type MediaInfo = { durationS: number | null; hasAudio: boolean; audioSampleRate:
 
 const registered: RouteConfig[] = [];
 let builtArgs: string[] = [];
+let builtArgCalls: string[][] = [];
+let outSizes: number[] = [];
 let mediaInfo: MediaInfo = { durationS: 60, hasAudio: true, audioSampleRate: 48_000 };
 
 vi.mock("../../../apps/api/src/routes/tool-factory.js", () => ({
@@ -41,8 +43,10 @@ vi.mock("../../../apps/api/src/lib/media-tool.js", async (importOriginal) => {
         // list.
         const { writeFileSync } = await import("node:fs");
         const outPath = join(dir, `out-${seq++}.mp4`);
-        writeFileSync(outPath, Buffer.alloc(1000));
+        // A test can queue the size of each pass; the default always fits.
+        writeFileSync(outPath, Buffer.alloc(outSizes.shift() ?? 1000));
         builtArgs = argsFor("in.mp4", outPath, mediaInfo);
+        builtArgCalls.push(builtArgs);
         return { outPath, durationS: mediaInfo.durationS };
       },
     ),
@@ -56,6 +60,7 @@ const { registerCompressVideo, videoBitrateForTarget } = await import(
 async function runRoute(settings: Record<string, unknown>): Promise<unknown> {
   registered.length = 0;
   builtArgs = [];
+  builtArgCalls = [];
   registerCompressVideo({} as never);
   const route = registered.find((r) => r.toolId === "compress-video");
   if (!route) throw new Error("compress-video did not register");
@@ -73,6 +78,7 @@ function valueAfter(args: string[], flag: string): string | undefined {
 beforeEach(() => {
   delete process.env.SNAPOTTER_HW_ACCEL;
   mediaInfo = { durationS: 60, hasAudio: true, audioSampleRate: 48_000 };
+  outSizes = [];
 });
 
 afterEach(() => {
@@ -130,6 +136,38 @@ describe("compress-video target-size mode", () => {
     await runRoute({ mode: "targetSize", targetSizeKb: 10_000, resolution: "480p" });
 
     expect(valueAfter(builtArgs, "-vf")).toBe("scale=-2:'min(ih,480)'");
+  });
+
+  it("re-encodes once at the measured overshoot and lands under target", async () => {
+    mediaInfo = { durationS: 2, hasAudio: true, audioSampleRate: 48_000 };
+    outSizes = [120_000, 95_000];
+
+    const result = (await runRoute({ mode: "targetSize", targetSizeKb: 100 })) as {
+      resultPayload?: Record<string, unknown>;
+    };
+
+    expect(builtArgCalls).toHaveLength(2);
+    const first = valueAfter(builtArgCalls[0], "-b:v");
+    const second = valueAfter(builtArgCalls[1], "-b:v");
+    // 100,000 over 120,000 measured, with the 3% margin the route applies.
+    const factor = (100_000 / 120_000) * 0.97;
+    const expected = String(
+      Math.round(videoBitrateForTarget(100_000, 2, true, factor) / 1000) * 1000,
+    );
+    expect(second).toBe(expected);
+    expect(Number(second)).toBeLessThan(Number(first));
+    expect(result.resultPayload).toEqual({ targetKb: 100, targetMet: true });
+  });
+
+  it("fails when the second pass is still over target", async () => {
+    mediaInfo = { durationS: 2, hasAudio: true, audioSampleRate: 48_000 };
+    outSizes = [120_000, 110_000];
+
+    await expect(runRoute({ mode: "targetSize", targetSizeKb: 100 })).rejects.toMatchObject({
+      isToolInputError: true,
+      code: "TARGET_SIZE_EXCEEDED",
+    });
+    expect(builtArgCalls).toHaveLength(2);
   });
 });
 

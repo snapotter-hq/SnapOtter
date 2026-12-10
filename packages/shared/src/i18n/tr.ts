@@ -3766,6 +3766,7 @@ export const tr: TranslationKeys = {
       presetWhatsApp: "WhatsApp",
       presetEmail: "E-posta",
       presetCustom: "Özel",
+      presetOption: "{name} ({size} MB)",
       targetSizeHint:
         "Görüntüyü bir bit hızı seçerek hedefinize sığdırır. İzlenebilir bir görüntü için fazla küçük hedefler, slayt gösterisi döndürmek yerine başarısız olur.",
       targetReached: "{target} hedefine ulaşıldı (sonuç: {size}).",

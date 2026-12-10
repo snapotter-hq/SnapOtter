@@ -3690,6 +3690,7 @@ export const th: TranslationKeys = {
       presetWhatsApp: "WhatsApp",
       presetEmail: "อีเมล",
       presetCustom: "กำหนดเอง",
+      presetOption: "{name} ({size} MB)",
       targetSizeHint:
         "ปรับภาพให้พอดีกับเป้าหมายโดยเลือกบิตเรต เป้าหมายที่เล็กเกินกว่าจะเก็บภาพให้ดูได้จะล้มเหลวแทนที่จะส่งไฟล์สไลด์โชว์กลับมา",
       targetReached: "ได้ตามเป้าหมาย {target} แล้ว (ผลลัพธ์: {size})",

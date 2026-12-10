@@ -3422,6 +3422,7 @@ export const zhTW: TranslationKeys = {
       presetWhatsApp: "WhatsApp",
       presetEmail: "電子郵件",
       presetCustom: "自訂",
+      presetOption: "{name} ({size} MB)",
       targetSizeHint:
         "透過選擇位元率把畫面裝進你的目標大小。小到放不下可觀看畫面的目標會直接失敗，而不會回傳投影片般的影片。",
       targetReached: "已達到 {target} 的目標（結果：{size}）。",
