@@ -1667,6 +1667,9 @@ export const ru: TranslationKeys = {
       submitTarget: "Сжать до {size} KB",
       resizedToFit: "Уменьшено до {width} × {height}, чтобы уложиться в {size} KB",
       batchResized: "Уменьшено изображений: {count} из {total}, чтобы уложиться в {size} KB.",
+      framesDroppedToFit: "Оставлено кадров: {kept} из {original}, чтобы уложиться в {size} KB",
+      batchFramesDropped:
+        "Удалены кадры у изображений: {count} из {total}, чтобы уложиться в {size} KB.",
       progressLabel: "Сжатие",
       original: "Оригинал: {size} KB",
       processed: "Обработано: {size} KB",
@@ -6726,6 +6729,7 @@ export const ru: TranslationKeys = {
     zoomControls: "Управление масштабом",
     dragToReorder: "Перетащите для изменения порядка",
     resultResizedToFit: "Уменьшено, чтобы уложиться в целевой размер",
+    resultFramesDropped: "Удалены кадры, чтобы уложиться в целевой размер",
     resultMissedTarget: "Целевой размер не достигнут",
     reverseOrder: "Обратить порядок",
     removeFile: "Удалить {name}",

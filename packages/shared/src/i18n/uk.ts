@@ -1665,6 +1665,9 @@ export const uk: TranslationKeys = {
       submitTarget: "Стиснути до {size} KB",
       resizedToFit: "Зменшено до {width} × {height}, щоб вміститися в {size} KB",
       batchResized: "Зменшено зображень: {count} з {total}, щоб уміститися в {size} KB.",
+      framesDroppedToFit: "Залишено кадрів: {kept} з {original}, щоб уміститися в {size} KB",
+      batchFramesDropped:
+        "Вилучено кадри із зображень: {count} з {total}, щоб уміститися в {size} KB.",
       progressLabel: "Стиснення",
       original: "Оригінал: {size} KB",
       processed: "Оброблено: {size} KB",
@@ -6722,6 +6725,7 @@ export const uk: TranslationKeys = {
     zoomControls: "Керування масштабом",
     dragToReorder: "Перетягніть для зміни порядку",
     resultResizedToFit: "Зменшено, щоб уміститися в цільовий розмір",
+    resultFramesDropped: "Вилучено кадри, щоб уміститися в цільовий розмір",
     resultMissedTarget: "Цільовий розмір не досягнуто",
     reverseOrder: "Змінити порядок на зворотний",
     removeFile: "Вилучити {name}",

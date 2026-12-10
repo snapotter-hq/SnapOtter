@@ -5,6 +5,7 @@ import {
   parseFileNotesHeader,
   pickPipelineResultNotes,
   pickResultNotes,
+  resultWarningKey,
 } from "@/lib/result-notes";
 
 afterEach(() => {
@@ -134,6 +135,33 @@ describe("pickResultNotes", () => {
     expect(pickResultNotes({ minSizeKb: 20, minSizeUpscaledTo: { width: 1 } })).toEqual({
       minSizeKb: 20,
     });
+  });
+});
+
+// #5930: compress kept fewer frames of an animated PNG to reach its target.
+describe("pickResultNotes: dropped APNG frames", () => {
+  it("keeps the counts and nothing malformed", () => {
+    expect(pickResultNotes({ targetKb: 1, frames: { kept: 3, original: 4 } })).toEqual({
+      targetKb: 1,
+      frames: { kept: 3, original: 4 },
+    });
+    expect(pickResultNotes({ frames: { kept: 3 } })).toBeNull();
+    expect(pickResultNotes({ frames: { kept: "3", original: 4 } })).toBeNull();
+  });
+
+  it("flags the result and names the dropped frames", () => {
+    const notes = { targetKb: 1, frames: { kept: 3, original: 4 } };
+    expect(hasResultWarning(notes)).toBe(true);
+    expect(resultWarningKey(notes)).toBe("resultFramesDropped");
+  });
+
+  it("names the resize when the animation also had to shrink", () => {
+    expect(
+      resultWarningKey({ resizedTo: { width: 27, height: 27 }, frames: { kept: 2, original: 4 } }),
+    ).toBe("resultResizedToFit");
+    expect(resultWarningKey({ targetMet: false, frames: { kept: 2, original: 4 } })).toBe(
+      "resultMissedTarget",
+    );
   });
 });
 

@@ -1670,6 +1670,10 @@ export const tr: TranslationKeys = {
       submitTarget: "{size} KB'a sıkıştır",
       resizedToFit: "{size} KB sınırına sığması için {width} × {height} boyutuna küçültüldü",
       batchResized: "{total} görüntüden {count} tanesi {size} KB sınırına sığması için küçültüldü.",
+      framesDroppedToFit:
+        "{size} KB sınırına sığması için {original} kareden {kept} tanesi tutuldu",
+      batchFramesDropped:
+        "{total} görüntüden {count} tanesinde {size} KB sınırına sığması için kare atıldı.",
       progressLabel: "Sıkıştırılıyor",
       original: "Orijinal: {size} KB",
       processed: "İşlenmiş: {size} KB",
@@ -6672,6 +6676,7 @@ export const tr: TranslationKeys = {
     zoomControls: "Yakınlaştırma kontrolleri",
     dragToReorder: "Sıralamak için sürükleyin",
     resultResizedToFit: "Hedef boyuta sığması için küçültüldü",
+    resultFramesDropped: "Hedef boyuta sığması için kare atıldı",
     resultMissedTarget: "Hedef boyuta ulaşılamadı",
     reverseOrder: "Sırayı tersine çevir",
     removeFile: "{name} dosyasını kaldır",

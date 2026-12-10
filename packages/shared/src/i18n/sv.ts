@@ -1663,6 +1663,9 @@ export const sv: TranslationKeys = {
       submitTarget: "Komprimera till {size} KB",
       resizedToFit: "Förminskad till {width} × {height} för att rymmas inom {size} KB",
       batchResized: "{count} av {total} bilder förminskades för att rymmas inom {size} KB.",
+      framesDroppedToFit: "Behöll {kept} av {original} bildrutor för att rymmas inom {size} KB",
+      batchFramesDropped:
+        "Bildrutor togs bort från {count} av {total} bilder för att rymmas inom {size} KB.",
       progressLabel: "Komprimerar",
       original: "Original: {size} KB",
       processed: "Bearbetat: {size} KB",
@@ -6660,6 +6663,7 @@ export const sv: TranslationKeys = {
     zoomControls: "Zoomkontroller",
     dragToReorder: "Dra för att ändra ordning",
     resultResizedToFit: "Förminskad för att rymmas inom målstorleken",
+    resultFramesDropped: "Bildrutor togs bort för att rymmas inom målstorleken",
     resultMissedTarget: "Nådde inte målstorleken",
     reverseOrder: "Omvänd ordning",
     removeFile: "Ta bort {name}",

@@ -1676,6 +1676,9 @@ export const fr: TranslationKeys = {
       submitTarget: "Compresser à {size} KB",
       resizedToFit: "Redimensionnée en {width} × {height} pour tenir dans {size} KB",
       batchResized: "{count} images sur {total} ont été réduites pour tenir dans {size} KB.",
+      framesDroppedToFit: "{kept} trames sur {original} conservées pour tenir dans {size} KB",
+      batchFramesDropped:
+        "Des trames ont été retirées de {count} images sur {total} pour tenir dans {size} KB.",
       progressLabel: "Compression en cours",
       original: "Original : {size} KB",
       processed: "Traité : {size} KB",
@@ -6721,6 +6724,7 @@ export const fr: TranslationKeys = {
     zoomControls: "Contrôles de zoom",
     dragToReorder: "Glisser pour réorganiser",
     resultResizedToFit: "Réduite pour tenir dans la taille cible",
+    resultFramesDropped: "Trames retirées pour tenir dans la taille cible",
     resultMissedTarget: "Taille cible non atteinte",
     reverseOrder: "Inverser l'ordre",
     removeFile: "Retirer {name}",
