@@ -73,6 +73,7 @@ export function videoBitrateForTarget(
   if (durationS === null || !Number.isFinite(durationS) || durationS <= 0) {
     throw new ToolInputError(
       "This video has no readable duration, so a target file size cannot be planned.",
+      { code: "MEDIA_UNDECODABLE" },
     );
   }
   const audioBps = hasAudio ? AUDIO_BITRATE_BPS : 0;
