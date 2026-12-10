@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 参考。工具端点、批处理、流水线、文件库、身份验证、团队以及管理操作。"
 i18n_hash_version: 2
-i18n_output_hash: dafc53816cbe
-i18n_source_hash: b7598f96ba96
+i18n_output_hash: 181a7e726eb8
+i18n_source_hash: 357de500c044
 i18n_provenance: human
 ---
 
@@ -168,7 +168,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | 工具 ID | 名称 | 主要设置 |
 |---------|------|-------------|
-| `resize` | 调整尺寸 | `width`、`height`、`fit`（cover/contain/fill/inside/outside）、`percentage`、`withoutEnlargement`，另加 23 个社交媒体预设 |
+| `resize` | 调整尺寸 | `width`、`height`、`fit`（cover/contain/fill/inside/outside）、`percentage`、`withoutEnlargement`、`preset`（23 个社交媒体画布 ID）、`background`（contain 用的十六进制填充颜色） |
 | `crop` | 裁剪 | `left`、`top`、`width`、`height`、`unit`（px/percent） |
 | `document-scanner` | 扫描文档 | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | 旋转与翻转 | `angle`、`horizontal`（bool）、`vertical`（bool）、`transparent`（bool；仅 PNG/WebP/AVIF/TIFF/JXL，JPEG/GIF 保持黑色） |
@@ -355,7 +355,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `pdfa-convert` | PDF/A 转换 | -（归档级 PDF/A-2） |
 | `crop-pdf` | 裁剪 PDF | `mode`（uniform/sides/region）, `margin`（0-2000 点）, `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | 调整 PDF 页面尺寸 | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet`（2/3/4/8/9/12/16）, `border`（默认: true） |
+| `nup-pdf` | N-up PDF | `perSheet`（2/3/4/8/9/12/16）, `border`（默认: true）, `margin`（点，0-72，默认 0） |
 | `booklet-pdf` | 小册子 PDF | `perSheet`（2/4/6/8） |
 | `watermark-pdf` | PDF 加水印 | `text`、`position`、`fontSize`、`opacity`、`rotation` |
 | `pdf-page-numbers` | PDF 页码 | `position`（bl/bc/br/tl/tc/tr）、`fontSize` |

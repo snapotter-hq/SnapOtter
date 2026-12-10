@@ -1,8 +1,8 @@
 ---
 description: "Riferimento completo dell'API REST. Endpoint degli strumenti, elaborazione batch, pipeline, libreria file, autenticazione, team e operazioni di amministrazione."
 i18n_hash_version: 2
-i18n_output_hash: d493068f3b07
-i18n_source_hash: b7598f96ba96
+i18n_output_hash: 69672b94962e
+i18n_source_hash: 357de500c044
 i18n_provenance: human
 ---
 
@@ -168,7 +168,7 @@ I preset di compressione funzionano allo stesso modo. `compress-image-to-20kb`, 
 
 | ID strumento | Nome | Impostazioni principali |
 |---------|------|-------------|
-| `resize` | Ridimensiona | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, più 23 preset per i social media |
+| `resize` | Ridimensiona | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 ID di canvas per i social media), `background` (colore esadecimale del riempimento per contain) |
 | `crop` | Ritaglia | `left`, `top`, `width`, `height`, `unit` (px/percent) |
 | `document-scanner` | Scansiona documento | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Ruota e capovolgi | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; solo PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF restano neri) |
@@ -355,7 +355,7 @@ Tutti gli strumenti AI vengono eseguiti sul tuo hardware: CPU per impostazione p
 | `pdfa-convert` | Converti in PDF/A | - (PDF/A-2 di archiviazione) |
 | `crop-pdf` | Ritaglia PDF | `mode` (uniform/sides/region), `margin` (0-2000 punti), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | Ridimensiona pagine PDF | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | PDF N-up | `perSheet` (2/3/4/8/9/12/16), `border` (predefinito: true) |
+| `nup-pdf` | PDF N-up | `perSheet` (2/3/4/8/9/12/16), `border` (predefinito: true), `margin` (punti, 0-72, predefinito 0) |
 | `booklet-pdf` | PDF opuscolo | `perSheet` (2/4/6/8) |
 | `watermark-pdf` | Filigrana PDF | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | Numeri di pagina PDF | `position` (bl/bc/br/tl/tc/tr), `fontSize` |

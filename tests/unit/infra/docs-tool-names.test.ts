@@ -24,8 +24,6 @@ const NAME_BY_ID = new Map(TOOLS.map((t) => [t.id, t.name]));
 const UNDOCUMENTED = new Set([
   "remove-gif-background",
   "rounded-crop",
-  "image-dpi",
-  "signature-for-forms",
   "fill-pdf-form",
 ]);
 

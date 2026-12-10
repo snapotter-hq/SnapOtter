@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
 i18n_hash_version: 2
-i18n_output_hash: 6d60e4c6b622
-i18n_source_hash: b7598f96ba96
+i18n_output_hash: 91b87b42e1a0
+i18n_source_hash: 357de500c044
 i18n_provenance: human
 ---
 
@@ -168,7 +168,7 @@ Các preset nén hoạt động theo cách tương tự. `compress-image-to-20kb
 
 | ID công cụ | Tên | Cài đặt chính |
 |---------|------|-------------|
-| `resize` | Đổi kích thước | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, cùng 23 cấu hình mạng xã hội sẵn |
+| `resize` | Đổi kích thước | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 ID canvas mạng xã hội), `background` (màu đệm hex cho contain) |
 | `crop` | Cắt | `left`, `top`, `width`, `height`, `unit` (px/percent) |
 | `document-scanner` | Quét tài liệu | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Xoay & Lật | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; chỉ PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF vẫn đen) |
@@ -355,7 +355,7 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `pdfa-convert` | Chuyển đổi PDF/A | - (PDF/A-2 lưu trữ) |
 | `crop-pdf` | Cắt PDF | `mode` (uniform/sides/region), `margin` (0-2000 điểm), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | Đổi kích thước trang PDF | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16), `border` (mặc định: true) |
+| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16), `border` (mặc định: true), `margin` (point, 0-72, mặc định 0) |
 | `booklet-pdf` | Booklet PDF | `perSheet` (2/4/6/8) |
 | `watermark-pdf` | Đóng dấu PDF | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | Đánh số trang PDF | `position` (bl/bc/br/tl/tc/tr), `fontSize` |

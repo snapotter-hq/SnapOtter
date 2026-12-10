@@ -881,10 +881,11 @@ paths:
                 settings:
                   type: string
                   description: |
-                    JSON-Zeichenkette mit Optionen:
-                    - `mode` (Zeichenkette, Standard "quality") - Eines von: quality, targetSize
-                    - `quality` (Zahl 1-100, optional) - Komprimierungsstufe
-                    - `targetSizeKb` (Zahl, optional) - Zieldateigröße in KB, wobei 1 KB = 1000 Bytes. Die Antwort enthält dann `targetKb` sowie `resizedTo` ({width, height}), wenn das Bild verkleinert werden musste, um zu passen
+                    JSON-String mit Optionen:
+                    - `mode` (string, Standard "quality") - Einer von: quality, targetSize, minSize
+                    - `quality` (number 1-100, optional) - Qualitätsstufe der Komprimierung
+                    - `targetSizeKb` (number, optional) - Zieldateigröße in KB, wobei 1 KB = 1000 Byte. Die Antwort enthält dann `targetKb`, dazu `resizedTo` ({width, height}), wenn das Bild zum Einpassen verkleinert werden musste
+                    - `minSizeKb` (number, erforderlich mit mode "minSize") - Mindestdateigröße in KB, wobei 1 KB = 1000 Byte. Das Werkzeug behält eine Datei, die die Untergrenze bereits erreicht, erhöht dann die Qualität, skaliert danach innerhalb der Abmessungsgrenzen hoch und füllt zuletzt ein JPEG mit einem Kommentarsegment auf. Die Antwort enthält `minSizeAlreadyAbove`, `minSizeUpscaledTo` oder `minSizePadded`, wenn sie zutreffen
             example:
               file: photo.png
               settings: '{}'
@@ -15483,9 +15484,10 @@ paths:
                 settings:
                   type: string
                   description: |
-                    JSON-Zeichenkette mit Optionen:
-                    - `perSheet` (Ganzzahl, Standard 2) - Eines von: 2, 3, 4, 8, 9, 12, 16
+                    JSON-String mit Optionen:
+                    - `perSheet` (integer, Standard 2) - Einer von: 2, 3, 4, 8, 9, 12, 16
                     - `border` (boolean, Standard true) - Zeichnet einen Rahmen um jede Seite; auf false setzen, um die Seiten ohne Rahmen zu lassen
+                    - `margin` (number, Standard 0) - Abstand um jede angeordnete Seite in Punkt, von 0 bis 72
             example:
               file: photo.png
               settings: '{}'
@@ -34817,9 +34819,9 @@ x-i18n:
       provenance: machine
       outputHash: 095ab6e288a0
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 73df9dc51433
+      sourceHash: 72588c0c365a
       provenance: machine
-      outputHash: ad450b17023b
+      outputHash: 5e99dd4802bc
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -39589,9 +39591,9 @@ x-i18n:
       provenance: machine
       outputHash: 2d670c951e52
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 62ddae23cede
+      sourceHash: c25566e04a28
       provenance: machine
-      outputHash: ae85f2baf0a1
+      outputHash: 6dd4f00afcfc
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine

@@ -882,9 +882,10 @@ paths:
                   type: string
                   description: |
                     String JSON dengan opsi:
-                    - `mode` (string, default "quality") - Salah satu dari: quality, targetSize
-                    - `quality` (angka 1-100, opsional) - Tingkat kualitas kompresi
-                    - `targetSizeKb` (angka, opsional) - Ukuran file target dalam KB, dengan 1 KB = 1000 byte. Respons kemudian menambahkan `targetKb`, serta `resizedTo` ({width, height}) jika gambar harus diperkecil agar muat
+                    - `mode` (string, default "quality") - Salah satu dari: quality, targetSize, minSize
+                    - `quality` (angka 1-100, opsional) - Level kualitas kompresi
+                    - `targetSizeKb` (angka, opsional) - Ukuran file target dalam KB, di mana 1 KB = 1000 byte. Respons kemudian menambahkan `targetKb`, ditambah `resizedTo` ({width, height}) ketika gambar harus diperkecil agar muat
+                    - `minSizeKb` (angka, wajib dengan mode "minSize") - Ukuran file minimum dalam KB, di mana 1 KB = 1000 byte. Alat ini mempertahankan file yang sudah melewati batas bawah, lalu menaikkan kualitas, kemudian memperbesar gambar dalam batas dimensi, lalu menambahkan padding pada JPEG dengan segmen komentar. Respons menambahkan `minSizeAlreadyAbove`, `minSizeUpscaledTo`, atau `minSizePadded` bila berlaku
             example:
               file: photo.png
               settings: '{}'
@@ -15488,8 +15489,9 @@ paths:
                   type: string
                   description: |
                     String JSON dengan opsi:
-                    - `perSheet` (bilangan bulat, default 2) - Salah satu dari: 2, 3, 4, 8, 9, 12, 16
-                    - `border` (boolean, default true) - Menggambar batas di sekeliling setiap halaman; atur ke false untuk membiarkan halaman tanpa bingkai
+                    - `perSheet` (integer, default 2) - Salah satu dari: 2, 3, 4, 8, 9, 12, 16
+                    - `border` (boolean, default true) - Menggambar batas di sekeliling setiap halaman; atur ke false agar halaman tanpa bingkai
+                    - `margin` (number, default 0) - Jarak di sekeliling setiap halaman yang disusun dalam poin, dari 0 hingga 72
             example:
               file: photo.png
               settings: '{}'
@@ -34821,9 +34823,9 @@ x-i18n:
       provenance: machine
       outputHash: 85733563b36d
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 73df9dc51433
+      sourceHash: 72588c0c365a
       provenance: machine
-      outputHash: 288553d3b8ad
+      outputHash: 6e1db6e0c327
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -39593,9 +39595,9 @@ x-i18n:
       provenance: machine
       outputHash: d02aa00a28be
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 62ddae23cede
+      sourceHash: c25566e04a28
       provenance: machine
-      outputHash: a053cf42596d
+      outputHash: 38255d8bfd63
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine

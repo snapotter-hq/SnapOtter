@@ -881,10 +881,11 @@ paths:
                 settings:
                   type: string
                   description: |
-                    選項的 JSON 字串：
-                    - `mode`（string，預設 "quality"）- 可為：quality、targetSize
-                    - `quality`（number 1-100，選填）- 壓縮品質等級
-                    - `targetSizeKb`（number，選填）- 目標檔案大小（KB，1 KB = 1000 位元組）。回應會再加上 `targetKb`；若影像需要縮小才能符合目標，另會加上 `resizedTo`（{width, height}）
+                    包含選項的 JSON 字串：
+                    - `mode` (string，預設 "quality") - 可選值：quality、targetSize、minSize
+                    - `quality` (number 1-100，選填) - 壓縮品質層級
+                    - `targetSizeKb` (number，選填) - 目標檔案大小，單位為 KB，其中 1 KB = 1000 位元組。此時回應會增加 `targetKb`；如果影像為了達標而被縮小，還會增加 `resizedTo` ({width, height})
+                    - `minSizeKb` (number，mode 為 "minSize" 時必填) - 下限檔案大小，單位為 KB，其中 1 KB = 1000 位元組。工具會保留已達到下限的檔案，其次提高品質，再在尺寸限制內放大，最後替 JPEG 附加註解區段來補足大小。適用時，回應會增加 `minSizeAlreadyAbove`、`minSizeUpscaledTo` 或 `minSizePadded`
             example:
               file: photo.png
               settings: '{}'
@@ -15416,9 +15417,10 @@ paths:
                 settings:
                   type: string
                   description: |
-                    選項的 JSON 字串：
-                    - `perSheet`（integer，預設 2）- 可為：2、3、4、8、9、12、16
-                    - `border`（boolean，預設 true）- 在每一頁周圍繪製邊框；設為 false 可讓頁面不帶邊框
+                    包含選項的 JSON 字串：
+                    - `perSheet` (integer，預設 2) - 可選值：2、3、4、8、9、12、16
+                    - `border` (boolean，預設 true) - 在每一頁周圍繪製邊框；設為 false 則不加邊框
+                    - `margin` (number，預設 0) - 每個已排版頁面周圍的間距，單位為點，範圍 0 到 72
             example:
               file: photo.png
               settings: '{}'
@@ -34733,9 +34735,9 @@ x-i18n:
       provenance: machine
       outputHash: 1107e6bbb0c1
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 73df9dc51433
+      sourceHash: 72588c0c365a
       provenance: machine
-      outputHash: 711c720e758d
+      outputHash: 5158599432c5
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -39505,9 +39507,9 @@ x-i18n:
       provenance: machine
       outputHash: 5fae38f3195c
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 62ddae23cede
+      sourceHash: c25566e04a28
       provenance: machine
-      outputHash: 53ca7405e6b0
+      outputHash: 4f5d6b9a14ac
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine

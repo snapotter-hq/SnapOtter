@@ -882,9 +882,10 @@ paths:
                   type: string
                   description: |
                     Cadena JSON con opciones:
-                    - `mode` (cadena, por defecto "quality") - Uno de: quality, targetSize
-                    - `quality` (número de 1 a 100, opcional) - Nivel de calidad de compresión
-                    - `targetSizeKb` (número, opcional) - Tamaño de archivo objetivo en KB, donde 1 KB = 1000 bytes. La respuesta incluye entonces `targetKb`, y también `resizedTo` ({width, height}) cuando la imagen tuvo que reducirse para ajustarse
+                    - `mode` (string, predeterminado "quality") - Uno de: quality, targetSize, minSize
+                    - `quality` (number 1-100, opcional) - Nivel de calidad de compresión
+                    - `targetSizeKb` (number, opcional) - Tamaño de archivo objetivo en KB, donde 1 KB = 1000 bytes. La respuesta añade entonces `targetKb`, y además `resizedTo` ({width, height}) cuando hubo que reducir la imagen para que encajara
+                    - `minSizeKb` (number, obligatorio con el modo "minSize") - Tamaño de archivo mínimo en KB, donde 1 KB = 1000 bytes. La herramienta conserva un archivo que ya supera el mínimo, luego sube la calidad, después amplía dentro de los límites de dimensiones y por último rellena un JPEG con un segmento de comentario. La respuesta añade `minSizeAlreadyAbove`, `minSizeUpscaledTo` o `minSizePadded` cuando corresponde
             example:
               file: photo.png
               settings: '{}'
@@ -15490,8 +15491,9 @@ paths:
                   type: string
                   description: |
                     Cadena JSON con opciones:
-                    - `perSheet` (entero, por defecto 2) - Uno de: 2, 3, 4, 8, 9, 12, 16
-                    - `border` (booleano, por defecto true) - Dibuja un borde alrededor de cada página; establécelo en false para dejar las páginas sin marco
+                    - `perSheet` (integer, predeterminado 2) - Uno de: 2, 3, 4, 8, 9, 12, 16
+                    - `border` (boolean, predeterminado true) - Dibuja un borde alrededor de cada página; establécelo en false para dejar las páginas sin marco
+                    - `margin` (number, predeterminado 0) - Espacio alrededor de cada página organizada, en puntos, de 0 a 72
             example:
               file: photo.png
               settings: '{}'
@@ -34823,9 +34825,9 @@ x-i18n:
       provenance: machine
       outputHash: 377a7877a79c
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 73df9dc51433
+      sourceHash: 72588c0c365a
       provenance: machine
-      outputHash: aa108fdf356c
+      outputHash: 8f9b913bdc69
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -39595,9 +39597,9 @@ x-i18n:
       provenance: machine
       outputHash: 1efd8a57bfed
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 62ddae23cede
+      sourceHash: c25566e04a28
       provenance: machine
-      outputHash: 0748c8e30ed0
+      outputHash: 7dbeba875e38
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine

@@ -874,9 +874,10 @@ paths:
                   type: string
                   description: |
                     JSON string with options:
-                    - `mode` (string, default "quality") - One of: quality, targetSize
+                    - `mode` (string, default "quality") - One of: quality, targetSize, minSize
                     - `quality` (number 1-100, optional) - Compression quality level
                     - `targetSizeKb` (number, optional) - Target file size in KB, where 1 KB = 1000 bytes. The response then adds `targetKb`, plus `resizedTo` ({width, height}) when the image had to be scaled down to fit
+                    - `minSizeKb` (number, required with mode "minSize") - Floor file size in KB, where 1 KB = 1000 bytes. The tool keeps a file that already clears the floor, then raises quality, then upscales within the dimension limits, then pads a JPEG with a comment segment. The response adds `minSizeAlreadyAbove`, `minSizeUpscaledTo`, or `minSizePadded` when they apply
             example:
               file: photo.png
               settings: '{}'
@@ -15276,6 +15277,7 @@ paths:
                     JSON string with options:
                     - `perSheet` (integer, default 2) - One of: 2, 3, 4, 8, 9, 12, 16
                     - `border` (boolean, default true) - Draw a border around each page; set to false to leave the pages unframed
+                    - `margin` (number, default 0) - Space around each imposed page in points, from 0 to 72
             example:
               file: photo.png
               settings: '{}'

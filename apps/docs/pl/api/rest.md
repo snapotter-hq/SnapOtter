@@ -1,8 +1,8 @@
 ---
 description: "Kompletna dokumentacja API REST. Punkty końcowe narzędzi, przetwarzanie wsadowe, potoki, biblioteka plików, uwierzytelnianie, zespoły i operacje administracyjne."
 i18n_hash_version: 2
-i18n_output_hash: 8f6e6d473c68
-i18n_source_hash: b7598f96ba96
+i18n_output_hash: faf4dbb5a4c4
+i18n_source_hash: 357de500c044
 i18n_provenance: human
 ---
 
@@ -168,7 +168,7 @@ Ustawienia wstępne kompresji działają tak samo. `compress-image-to-20kb`, `co
 
 | ID narzędzia | Nazwa | Kluczowe ustawienia |
 |---------|------|-------------|
-| `resize` | Zmiana rozmiaru | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, plus 23 ustawienia wstępne mediów społecznościowych |
+| `resize` | Zmiana rozmiaru | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 identyfikatory płócien mediów społecznościowych), `background` (kolor wypełnienia hex dla contain) |
 | `crop` | Kadrowanie | `left`, `top`, `width`, `height`, `unit` (px/percent) |
 | `document-scanner` | Skanuj dokument | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Obrót i odbicie | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; tylko PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF pozostają czarne) |
@@ -355,7 +355,7 @@ Wszystkie narzędzia AI działają na Twoim sprzęcie: domyślnie na CPU lub na 
 | `pdfa-convert` | Konwersja do PDF/A | - (archiwalny PDF/A-2) |
 | `crop-pdf` | Kadrowanie PDF | `mode` (uniform/sides/region), `margin` (0-2000 punktów), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | Zmień rozmiar stron PDF | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16), `border` (domyślnie: true) |
+| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16), `border` (domyślnie: true), `margin` (punkty, 0-72, domyślnie: 0) |
 | `booklet-pdf` | Broszura PDF | `perSheet` (2/4/6/8) |
 | `watermark-pdf` | Znak wodny PDF | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | Numery stron PDF | `position` (bl/bc/br/tl/tc/tr), `fontSize` |

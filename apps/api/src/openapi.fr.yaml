@@ -881,10 +881,11 @@ paths:
                 settings:
                   type: string
                   description: |
-                    Chaîne JSON avec les options :
-                    - `mode` (chaîne, par défaut "quality") - Une valeur parmi : quality, targetSize
-                    - `quality` (nombre de 1 à 100, facultatif) - Niveau de qualité de compression
-                    - `targetSizeKb` (nombre, facultatif) - Taille de fichier cible en Ko, où 1 Ko = 1000 octets. La réponse ajoute ensuite `targetKb`, ainsi que `resizedTo` ({width, height}) lorsque l'image a dû être réduite pour respecter la cible
+                    Chaîne JSON avec des options :
+                    - `mode` (string, par défaut "quality") - L'une des valeurs : quality, targetSize, minSize
+                    - `quality` (number 1-100, facultatif) - Niveau de qualité de compression
+                    - `targetSizeKb` (number, facultatif) - Taille de fichier cible en Ko, où 1 Ko = 1000 octets. La réponse ajoute alors `targetKb`, ainsi que `resizedTo` ({width, height}) lorsque l'image a dû être réduite pour tenir
+                    - `minSizeKb` (number, requis avec le mode "minSize") - Taille de fichier plancher en Ko, où 1 Ko = 1000 octets. L'outil conserve un fichier qui dépasse déjà le plancher, puis augmente la qualité, puis agrandit dans les limites de dimensions, puis complète un JPEG avec un segment de commentaire. La réponse ajoute `minSizeAlreadyAbove`, `minSizeUpscaledTo` ou `minSizePadded` lorsqu'ils s'appliquent
             example:
               file: photo.png
               settings: '{}'
@@ -15463,9 +15464,10 @@ paths:
                 settings:
                   type: string
                   description: |
-                    Chaîne JSON avec les options :
-                    - `perSheet` (entier, par défaut 2) - Une valeur parmi : 2, 3, 4, 8, 9, 12, 16
-                    - `border` (booléen, par défaut true) - Dessine une bordure autour de chaque page ; définissez-la sur false pour laisser les pages sans cadre
+                    Chaîne JSON avec des options :
+                    - `perSheet` (integer, par défaut 2) - L'une des valeurs : 2, 3, 4, 8, 9, 12, 16
+                    - `border` (boolean, par défaut true) - Dessine une bordure autour de chaque page ; définissez false pour laisser les pages sans cadre
+                    - `margin` (number, par défaut 0) - Espace autour de chaque page disposée, en points, de 0 à 72
             example:
               file: photo.png
               settings: '{}'
@@ -34795,9 +34797,9 @@ x-i18n:
       provenance: machine
       outputHash: 72f551330212
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 73df9dc51433
+      sourceHash: 72588c0c365a
       provenance: machine
-      outputHash: c2a3468f0f80
+      outputHash: a23dbe2ac8bb
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -39567,9 +39569,9 @@ x-i18n:
       provenance: machine
       outputHash: af749f5b9ac7
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 62ddae23cede
+      sourceHash: c25566e04a28
       provenance: machine
-      outputHash: c212ca135e63
+      outputHash: a984866b6773
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine

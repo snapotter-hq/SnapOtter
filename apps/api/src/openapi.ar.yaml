@@ -881,10 +881,11 @@ paths:
                 settings:
                   type: string
                   description: |
-                    سلسلة JSON تحتوي على الخيارات:
-                    - `mode` (نص، الافتراضي "quality") - واحد من: quality، targetSize
-                    - `quality` (رقم من 1 إلى 100، اختياري) - مستوى جودة الضغط
-                    - `targetSizeKb` (رقم، اختياري) - حجم الملف المستهدف بالكيلوبايت، حيث 1 KB = 1000 بايت. تضيف الاستجابة بعد ذلك `targetKb`، وكذلك `resizedTo` ({width, height}) عندما احتاجت الصورة إلى تصغير لتناسب الحجم
+                    سلسلة JSON بالخيارات:
+                    - `mode` (string، الافتراضي "quality") - إحدى القيم: quality أو targetSize أو minSize
+                    - `quality` (رقم 1-100، اختياري) - مستوى جودة الضغط
+                    - `targetSizeKb` (رقم، اختياري) - حجم الملف المستهدف بالكيلوبايت، حيث 1 KB = 1000 بايت. تضيف الاستجابة حينئذٍ `targetKb`، إضافةً إلى `resizedTo` ({width, height}) عندما اضطُرت الصورة إلى التصغير لتلائم الهدف
+                    - `minSizeKb` (رقم، مطلوب مع الوضع "minSize") - الحد الأدنى لحجم الملف بالكيلوبايت، حيث 1 KB = 1000 بايت. تُبقي الأداة الملف الذي يتجاوز الحد الأدنى أصلًا، ثم ترفع الجودة، ثم تكبّر الصورة ضمن حدود الأبعاد، ثم تحشو ملف JPEG بمقطع تعليق. تضيف الاستجابة `minSizeAlreadyAbove` أو `minSizeUpscaledTo` أو `minSizePadded` عند انطباقها
             example:
               file: photo.png
               settings: '{}'
@@ -15489,9 +15490,10 @@ paths:
                 settings:
                   type: string
                   description: |
-                    سلسلة JSON تحتوي على الخيارات:
-                    - `perSheet` (عدد صحيح، الافتراضي 2) - واحد من: 2، 3، 4، 8، 9، 12، 16
-                    - `border` (منطقي، الافتراضي true) - رسم حد حول كل صفحة؛ اضبطه على false لترك الصفحات بلا إطار
+                    سلسلة JSON بالخيارات:
+                    - `perSheet` (integer، الافتراضي 2) - إحدى القيم: 2 أو 3 أو 4 أو 8 أو 9 أو 12 أو 16
+                    - `border` (boolean، الافتراضي true) - رسم حد حول كل صفحة؛ اضبطه على false لترك الصفحات بلا إطار
+                    - `margin` (number، الافتراضي 0) - المسافة حول كل صفحة مرتّبة بالنقاط، من 0 إلى 72
             example:
               file: photo.png
               settings: '{}'
@@ -34823,9 +34825,9 @@ x-i18n:
       provenance: machine
       outputHash: abaabab8c67f
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 73df9dc51433
+      sourceHash: 72588c0c365a
       provenance: machine
-      outputHash: 19553bfedeb8
+      outputHash: 0eef3df99a1c
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -39595,9 +39597,9 @@ x-i18n:
       provenance: machine
       outputHash: 6c1fd8647025
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 62ddae23cede
+      sourceHash: c25566e04a28
       provenance: machine
-      outputHash: 7840d4c901df
+      outputHash: ddbaf36b324e
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine

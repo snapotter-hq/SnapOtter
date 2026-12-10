@@ -882,9 +882,10 @@ paths:
                   type: string
                   description: |
                     Ciąg JSON z opcjami:
-                    - `mode` (ciąg, domyślnie "quality") - Jedna z wartości: quality, targetSize
-                    - `quality` (liczba 1-100, opcjonalna) - Poziom kompresji
-                    - `targetSizeKb` (liczba, opcjonalna) - Docelowy rozmiar pliku w KB, gdzie 1 KB = 1000 bajtów. Odpowiedź dodaje wtedy `targetKb`, a także `resizedTo` ({width, height}), gdy obraz trzeba było zmniejszyć, aby zmieścić się w limicie
+                    - `mode` (string, domyślnie "quality") - Jedna z wartości: quality, targetSize, minSize
+                    - `quality` (number 1-100, opcjonalne) - Poziom jakości kompresji
+                    - `targetSizeKb` (number, opcjonalne) - Docelowy rozmiar pliku w KB, gdzie 1 KB = 1000 bajtów. Odpowiedź zawiera wtedy dodatkowo `targetKb`, a także `resizedTo` ({width, height}), gdy obraz trzeba było zmniejszyć, aby się zmieścił
+                    - `minSizeKb` (number, wymagane w trybie "minSize") - Minimalny rozmiar pliku w KB, gdzie 1 KB = 1000 bajtów. Narzędzie zachowuje plik, który już przekracza minimum, następnie podnosi jakość, potem powiększa obraz w granicach limitów wymiarów, a na końcu dopełnia JPEG segmentem komentarza. Odpowiedź zawiera `minSizeAlreadyAbove`, `minSizeUpscaledTo` lub `minSizePadded`, gdy mają zastosowanie
             example:
               file: photo.png
               settings: '{}'
@@ -15488,8 +15489,9 @@ paths:
                   type: string
                   description: |
                     Ciąg JSON z opcjami:
-                    - `perSheet` (liczba całkowita, domyślnie 2) - Jedna z wartości: 2, 3, 4, 8, 9, 12, 16
-                    - `border` (wartość logiczna, domyślnie true) - Rysuje obramowanie wokół każdej strony; ustaw false, aby zostawić strony bez ramki
+                    - `perSheet` (integer, domyślnie 2) - Jedna z wartości: 2, 3, 4, 8, 9, 12, 16
+                    - `border` (boolean, domyślnie true) - Rysuje obramowanie wokół każdej strony; ustaw false, aby zostawić strony bez ramki
+                    - `margin` (number, domyślnie 0) - Odstęp wokół każdej rozmieszczonej strony w punktach, od 0 do 72
             example:
               file: photo.png
               settings: '{}'
@@ -34821,9 +34823,9 @@ x-i18n:
       provenance: machine
       outputHash: e638d58ef1e4
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 73df9dc51433
+      sourceHash: 72588c0c365a
       provenance: machine
-      outputHash: 2a787e33ad81
+      outputHash: e354d7027d3c
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -39593,9 +39595,9 @@ x-i18n:
       provenance: machine
       outputHash: bc0778e76fab
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 62ddae23cede
+      sourceHash: c25566e04a28
       provenance: machine
-      outputHash: 630f03d1882d
+      outputHash: 263c643a5fb2
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine

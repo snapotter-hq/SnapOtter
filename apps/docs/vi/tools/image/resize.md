@@ -1,8 +1,9 @@
 ---
 description: "Thay đổi kích thước ảnh theo pixel, phần trăm hoặc với các chế độ vừa khít."
-i18n_source_hash: 53866e8266b8
+i18n_source_hash: 156bd44896ea
 i18n_provenance: human
-i18n_output_hash: bcce4cd579a4
+i18n_output_hash: e16783a3511f
+i18n_hash_version: 2
 ---
 
 # Thay đổi kích thước ảnh {#resize}
@@ -24,8 +25,10 @@ Chấp nhận multipart form data với một tệp ảnh và một trường JS
 | fit | string | No | `"contain"` | Cách ảnh vừa với kích thước: `contain`, `cover`, `fill`, `inside`, `outside` |
 | withoutEnlargement | boolean | No | `false` | Ngăn phóng to nếu ảnh nhỏ hơn đích |
 | percentage | number | No | - | Tỷ lệ theo phần trăm (ví dụ 50 để bằng nửa kích thước) |
+| preset | string | No | - | ID canvas mạng xã hội trong danh sách bên dưới. Đặt chiều rộng và chiều cao, và đặt `fit` mặc định là `cover`. |
+| background | string | No | - | Màu đệm hex sáu chữ số cho `fit: "contain"` (ví dụ `"#ffffff"`). Nếu không có, các định dạng có alpha vẫn trong suốt còn JPEG được đệm màu đen. |
 
-Phải cung cấp ít nhất một trong `width`, `height`, hoặc `percentage`.
+Phải cung cấp ít nhất một trong `width`, `height`, `percentage`, hoặc `preset`. Preset đã quyết định kích thước, nên không thể gửi cùng `width`, `height` hoặc `percentage`.
 
 ### Fit Modes {#fit-modes}
 
@@ -34,6 +37,20 @@ Phải cung cấp ít nhất một trong `width`, `height`, hoặc `percentage`.
 - **fill** - Kéo giãn để khớp chính xác kích thước (bỏ qua tỷ lệ khung hình)
 - **inside** - Giống `contain`, nhưng chỉ thu nhỏ, không bao giờ phóng to
 - **outside** - Giống `cover`, nhưng chỉ thu nhỏ, không bao giờ phóng to
+
+### Preset mạng xã hội {#social-media-presets}
+
+`preset` đặt tên một canvas của nền tảng và cung cấp chính xác chiều rộng và chiều cao, nên bạn không cần tự tính pixel. Chỉ dùng preset thì ảnh lấp đầy canvas bằng cách cắt (`fit: "cover"`). Đặt `fit: "contain"` để chừa viền thay vào đó, và đặt `background` để chọn màu đệm. API từ chối ID preset không xác định.
+
+- Instagram: `instagram-post-square`, `instagram-story`, `instagram-profile`, `instagram-landscape-post`, `instagram-portrait-post`
+- Twitter/X: `x-post-image`, `x-header`, `x-profile`
+- Facebook: `facebook-post-image`, `facebook-cover`, `facebook-profile`, `facebook-event-cover`
+- YouTube: `youtube-thumbnail`, `youtube-channel-banner`, `youtube-profile`
+- LinkedIn: `linkedin-post-image`, `linkedin-banner`, `linkedin-profile`
+- TikTok: `tiktok-video-cover`, `tiktok-profile`
+- WhatsApp: `whatsapp-profile`
+- Pinterest: `pinterest-pin`
+- Threads: `threads-post-image`
 
 ## Example Request {#example-request}
 

@@ -1,8 +1,8 @@
 ---
 description: "Mehrere PDF-Seiten pro Blatt anordnen (2-fach, 4-fach usw.)."
-i18n_source_hash: 2ddbaac339de
+i18n_source_hash: 1035309b73d7
 i18n_provenance: human
-i18n_output_hash: dd40c20334f0
+i18n_output_hash: fb45b164d03a
 i18n_hash_version: 2
 ---
 
@@ -22,6 +22,7 @@ Akzeptiert Multipart-Formulardaten mit einer PDF-Datei und einem JSON-Feld `sett
 |-----------|------|----------|---------|-------------|
 | perSheet | integer | Nein | `2` | Seiten pro Blatt: `2`, `3`, `4`, `8`, `9`, `12` oder `16` |
 | border | boolean | Nein | `true` | Zeichnet einen Rahmen um jede Seite. Auf `false` setzen, um ohne Linien zwischen den Seiten zu drucken |
+| margin | number | Nein | `0` | Abstand um jede angeordnete Seite in Punkt (0-72). `0` behält das Standardlayout bei |
 
 ## Example Request {#example-request}
 
@@ -49,3 +50,4 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
 - Die Ausgabeseitengröße entspricht dem Original; einzelne Seiten werden verkleinert, um in das Raster zu passen.
 - Ein 20-seitiges Dokument mit `perSheet: 4` erzeugt eine 5-seitige Ausgabe.
 - Setzen Sie `"border": false`, um den Rahmen um jede angeordnete Seite wegzulassen.
+- `margin` fügt um jede Seite auf dem Blatt Abstand hinzu, in Punkt. Ein Punkt entspricht 1/72 Zoll, daher lässt `18` eine Lücke von einem Viertelzoll. Der Wert ist auf 72 Punkt begrenzt.

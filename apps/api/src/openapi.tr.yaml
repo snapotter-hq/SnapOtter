@@ -881,10 +881,11 @@ paths:
                 settings:
                   type: string
                   description: |
-                    Seçenekleri içeren JSON dizgesi:
-                    - `mode` (dizgi, varsayılan "quality") - Şunlardan biri: quality, targetSize
+                    Seçeneklerle JSON dizesi:
+                    - `mode` (string, varsayılan "quality") - Şunlardan biri: quality, targetSize, minSize
                     - `quality` (sayı 1-100, isteğe bağlı) - Sıkıştırma kalite düzeyi
-                    - `targetSizeKb` (sayı, isteğe bağlı) - KB cinsinden hedef dosya boyutu (1 KB = 1000 bayt). Yanıt bunlara ek olarak `targetKb` alanını ekler; görüntünün küçültülmesi gerektiğinde `resizedTo` ({width, height}) alanını da ekler
+                    - `targetSizeKb` (sayı, isteğe bağlı) - KB cinsinden hedef dosya boyutu, 1 KB = 1000 bayt. Yanıt bu durumda `targetKb` ekler; görüntünün sığması için küçültülmesi gerekmişse ayrıca `resizedTo` ({width, height}) ekler
+                    - `minSizeKb` (sayı, "minSize" modunda zorunlu) - KB cinsinden alt dosya boyutu sınırı, 1 KB = 1000 bayt. Araç, alt sınırı zaten aşan bir dosyayı korur; sonra kaliteyi yükseltir, ardından boyut sınırları içinde büyütür, en son da bir JPEG'i yorum bölümüyle doldurur. Yanıt, uygulandığında `minSizeAlreadyAbove`, `minSizeUpscaledTo` veya `minSizePadded` ekler
             example:
               file: photo.png
               settings: '{}'
@@ -15487,9 +15488,10 @@ paths:
                 settings:
                   type: string
                   description: |
-                    Seçenekleri içeren JSON dizgesi:
-                    - `perSheet` (tam sayı, varsayılan 2) - Şunlardan biri: 2, 3, 4, 8, 9, 12, 16
-                    - `border` (boolean, varsayılan true) - Her sayfanın çevresine kenarlık çizer; sayfaları çerçevesiz bırakmak için false olarak ayarlayın
+                    Seçeneklerle JSON dizesi:
+                    - `perSheet` (integer, varsayılan 2) - Şunlardan biri: 2, 3, 4, 8, 9, 12, 16
+                    - `border` (boolean, varsayılan true) - Her sayfanın çevresine kenarlık çizer; sayfaları çerçevesiz bırakmak için false yapın
+                    - `margin` (number, varsayılan 0) - Yerleştirilen her sayfanın çevresindeki boşluk, punto cinsinden, 0 ile 72 arasında
             example:
               file: photo.png
               settings: '{}'
@@ -34820,9 +34822,9 @@ x-i18n:
       provenance: machine
       outputHash: 64e84aeca3c3
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 73df9dc51433
+      sourceHash: 72588c0c365a
       provenance: machine
-      outputHash: bf9bdb282b52
+      outputHash: 8955998750aa
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -39592,9 +39594,9 @@ x-i18n:
       provenance: machine
       outputHash: c52640d27c25
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 62ddae23cede
+      sourceHash: c25566e04a28
       provenance: machine
-      outputHash: e5d8770eeadf
+      outputHash: ff81852ca408
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine

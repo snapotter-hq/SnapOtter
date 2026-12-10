@@ -882,9 +882,10 @@ paths:
                   type: string
                   description: |
                     JSON-sträng med alternativ:
-                    - `mode` (string, standard "quality") - Ett av: quality, targetSize
-                    - `quality` (number 1-100, valfri) - Komprimeringsnivå
-                    - `targetSizeKb` (number, valfri) - Målstorlek för filen i KB, där 1 KB = 1000 byte. Svaret innehåller sedan `targetKb` och `resizedTo` ({width, height}) om bilden behövde skalas ned för att få plats
+                    - `mode` (string, standard "quality") - Ett av: quality, targetSize, minSize
+                    - `quality` (number 1-100, valfri) - Komprimeringens kvalitetsnivå
+                    - `targetSizeKb` (number, valfri) - Målfilstorlek i KB, där 1 KB = 1000 byte. Svaret lägger då till `targetKb`, plus `resizedTo` ({width, height}) när bilden behövde skalas ned för att passa
+                    - `minSizeKb` (number, obligatorisk med mode "minSize") - Lägsta filstorlek i KB, där 1 KB = 1000 byte. Verktyget behåller en fil som redan klarar golvet, höjer sedan kvaliteten, skalar upp inom dimensionsgränserna och fyller slutligen ut en JPEG med ett kommentarssegment. Svaret lägger till `minSizeAlreadyAbove`, `minSizeUpscaledTo` eller `minSizePadded` när de gäller
             example:
               file: photo.png
               settings: '{}'
@@ -15484,8 +15485,9 @@ paths:
                   type: string
                   description: |
                     JSON-sträng med alternativ:
-                    - `perSheet` (heltal, standard 2) - Ett av: 2, 3, 4, 8, 9, 12, 16
-                    - `border` (boolean, standard true) - Ritar en ram runt varje sida; ställ in på false för att lämna sidorna utan ram
+                    - `perSheet` (integer, standard 2) - Ett av: 2, 3, 4, 8, 9, 12, 16
+                    - `border` (boolean, standard true) - Rita en ram runt varje sida; ställ in på false för att lämna sidorna utan ram
+                    - `margin` (number, standard 0) - Utrymme runt varje placerad sida i punkter, från 0 till 72
             example:
               file: photo.png
               settings: '{}'
@@ -34816,9 +34818,9 @@ x-i18n:
       provenance: machine
       outputHash: 00d9d9cb4b97
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 73df9dc51433
+      sourceHash: 72588c0c365a
       provenance: machine
-      outputHash: e1e5586d48f2
+      outputHash: 0fa6348900d7
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -39588,9 +39590,9 @@ x-i18n:
       provenance: machine
       outputHash: 88a30a8a2a49
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 62ddae23cede
+      sourceHash: c25566e04a28
       provenance: machine
-      outputHash: b66cd1e8c12b
+      outputHash: cec968535ff4
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine

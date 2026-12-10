@@ -438,6 +438,7 @@ function buildBaseTheme() {
                   { text: "Rotate & Flip Image", link: "/tools/image/rotate" },
                   { text: "Convert Image", link: "/tools/image/convert" },
                   { text: "Compress Image", link: "/tools/image/compress" },
+                  { text: "Signature for Forms", link: "/tools/image/signature-for-forms" },
                 ],
               },
               {
@@ -447,6 +448,7 @@ function buildBaseTheme() {
                   { text: "Optimize SVG", link: "/tools/image/optimize-svg" },
                   { text: "Remove Image Metadata", link: "/tools/image/strip-metadata" },
                   { text: "Edit Image Metadata", link: "/tools/image/edit-metadata" },
+                  { text: "Set Image DPI", link: "/tools/image/image-dpi" },
                   { text: "Bulk Rename", link: "/tools/image/bulk-rename" },
                   { text: "Image to PDF", link: "/tools/image/image-to-pdf" },
                   { text: "Favicon Generator", link: "/tools/image/favicon" },
