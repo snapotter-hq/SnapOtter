@@ -21,11 +21,7 @@ const NAME_BY_ID = new Map(TOOLS.map((t) => [t.id, t.name]));
  * Shipped tools with no docs page. Adding a page means deleting the id here.
  * Adding a tool without a page means this list grows, which is the point.
  */
-const UNDOCUMENTED = new Set([
-  "remove-gif-background",
-  "rounded-crop",
-  "fill-pdf-form",
-]);
+const UNDOCUMENTED = new Set(["remove-gif-background", "rounded-crop", "fill-pdf-form"]);
 
 interface Leaf {
   label: string;
