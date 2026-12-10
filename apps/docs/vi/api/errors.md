@@ -1,8 +1,8 @@
 ---
 title: "Mã lỗi"
 description: "Cấu trúc nội dung lỗi, các mã ổn định và cách xử lý từng mã."
-i18n_source_hash: ff5f0f462e09
-i18n_provenance: machine
+i18n_source_hash: b572a1bb2bda
+i18n_provenance: human
 i18n_output_hash: 37b1d6b3a309
 i18n_hash_version: 2
 ---
@@ -172,6 +172,9 @@ Các công cụ, lần chạy hàng loạt và pipeline cần một gói AI tùy
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF bị mã hóa và công cụ này không mở được. | Hãy mở khóa bằng Unlock PDF trước. |
 | `NO_AUDIO_TRACK` | 400 | Tệp không có luồng âm thanh để công cụ âm thanh sử dụng. | Gửi tệp có âm thanh. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg không đọc được âm thanh hoặc video: không tìm thấy gói dữ liệu, không có tham số codec, không có atom `moov`, hoặc dữ liệu không phân tích được. | Kiểm tra tệp phát được trong trình phát media, hoặc xuất lại, rồi thử lại. |
+| `AUDIO_DURATION_UNKNOWN` | 400 | Không đọc được độ dài âm thanh, nên không thể lên kế hoạch kích thước tệp mục tiêu. | Hãy dùng chế độ bitrate thay thế, hoặc xuất lại tệp rồi thử lại. |
+| `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Kích thước mục tiêu được yêu cầu cho định dạng đầu ra có kích thước tệp không theo bitrate: Vorbis là VBR ở đây, còn FLAC và WAV là không mất dữ liệu. | Chọn đầu ra MP3 hoặc M4A, hoặc chuyển sang chế độ bitrate. |
+| `AUDIO_TARGET_UNREACHABLE` | 400 | Mục tiêu nhỏ hơn mức âm thanh có thể đạt ở bitrate thấp nhất được hỗ trợ. | Chọn mục tiêu lớn hơn, hoặc cắt đoạn trước. |
 | `ENCODED_TEXT_INVALID` | 400 | Base64 Encode / Decode nhận đầu vào không phải Base64. Khoảng trắng bị bỏ qua và chấp nhận cả bảng chữ cái chuẩn lẫn an toàn cho URL. | Kiểm tra văn bản xem có ký tự lạ hoặc phần cuối bị cắt không. |
 | `DECODED_DATA_NOT_TEXT` | 400 | Base64 hợp lệ nhưng giải mã ra dữ liệu nhị phân, không phải văn bản UTF-8. | Giải mã bằng công cụ lưu thành tệp thay vì hiển thị văn bản. |
 | `PAGE_OUT_OF_RANGE` | 400 | Phạm vi trang nêu một trang mà PDF không có. | Kiểm tra số trang và gửi phạm vi nằm trong đó. |

@@ -1,8 +1,8 @@
 ---
 title: "Kody błędów"
 description: "Kształt treści błędu, stabilne kody i co zrobić w przypadku każdego z nich."
-i18n_source_hash: ff5f0f462e09
-i18n_provenance: machine
+i18n_source_hash: b572a1bb2bda
+i18n_provenance: human
 i18n_output_hash: d3ef721fcf07
 i18n_hash_version: 2
 ---
@@ -172,6 +172,9 @@ Narzędzia, uruchomienia wsadowe i potoki, które wymagają opcjonalnego pakietu
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF jest zaszyfrowany i to narzędzie nie może go otworzyć. | Najpierw odblokować go za pomocą Unlock PDF. |
 | `NO_AUDIO_TRACK` | 400 | Plik nie ma strumienia audio, którego mogłoby użyć narzędzie audio. | Wysłać plik z dźwiękiem. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg nie mógł odczytać audio ani wideo: nie znalazł pakietów, parametrów kodeka, atomu `moov` ani danych, które potrafi sparsować. | Sprawdzić, czy plik odtwarza się w odtwarzaczu multimediów, lub wyeksportować go ponownie, a następnie spróbować ponownie. |
+| `AUDIO_DURATION_UNKNOWN` | 400 | Nie udało się odczytać długości dźwięku, więc nie można zaplanować docelowego rozmiaru pliku. | Użyj zamiast tego trybu bitrate albo wyeksportuj plik ponownie i spróbuj jeszcze raz. |
+| `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Zażądano docelowego rozmiaru dla formatu wyjściowego, którego rozmiar pliku nie zależy od bitrate: Vorbis jest tutaj VBR, a FLAC i WAV są bezstratne. | Wybierz wyjście MP3 lub M4A albo przełącz na tryb bitrate. |
+| `AUDIO_TARGET_UNREACHABLE` | 400 | Cel jest mniejszy niż to, co dźwięk może osiągnąć przy najniższym obsługiwanym bitrate. | Wybierz większy cel albo najpierw przytnij klip. |
 | `ENCODED_TEXT_INVALID` | 400 | Base64 Encode / Decode otrzymało dane wejściowe, które nie są Base64. Białe znaki są ignorowane, a akceptowane są zarówno alfabet standardowy, jak i bezpieczny dla URL. | Sprawdzić tekst pod kątem zbłąkanych znaków lub ucięcia na końcu. |
 | `DECODED_DATA_NOT_TEXT` | 400 | Base64 jest prawidłowe, ale dekoduje się do danych binarnych, a nie tekstu UTF-8. | Zdekodować je narzędziem, które zapisuje plik zamiast pokazywać tekst. |
 | `PAGE_OUT_OF_RANGE` | 400 | Zakres stron wskazuje stronę, której PDF nie ma. | Sprawdzić liczbę stron i wysłać zakres mieszczący się w niej. |

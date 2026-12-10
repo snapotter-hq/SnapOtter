@@ -3736,6 +3736,12 @@ export const zhCN: TranslationKeys = {
     },
     "convert-audio": {
       format: "输出格式",
+      mode: "模式",
+      modeBitrate: "比特率",
+      modeTargetSize: "目标大小",
+      targetSize: "目标文件大小",
+      targetSizeHint: "MP3 和 M4A 会选择不超过此大小的比特率。",
+      targetReached: "已达到目标：{size} / {target}",
       bitrate: "比特率 (kbps)",
       sampleRate: "采样率 (Hz)",
       sampleRatePreserve: "保留原始",
@@ -6029,6 +6035,11 @@ export const zhCN: TranslationKeys = {
     cancelInstallFailed: "无法取消安装",
     resetFailed: "重置失败。请重试；如果一直失败，请联系服务器管理员检查日志。",
     codes: {
+      AUDIO_DURATION_UNKNOWN: "无法读取音频时长，因此无法计算目标大小。请改用比特率模式。",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "目标大小仅适用于 MP3 和 M4A 输出。请选择其中一种，或切换到比特率模式。",
+      AUDIO_TARGET_UNREACHABLE:
+        "即使使用支持的最低比特率，目标对这段音频时长来说也太小。请选择更大的目标或更短的片段。",
       MFA_ENROLLMENT_REQUIRED: "管理员要求启用双重验证。请先设置以继续。",
       ANALYSIS_EXPIRED: "此分析已过期。请重新开始。",
       BACKGROUND_REMOVAL_EXPIRED: "此背景移除结果已过期。请重新开始。",

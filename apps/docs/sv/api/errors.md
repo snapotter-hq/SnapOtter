@@ -1,8 +1,8 @@
 ---
 title: "Felkoder"
 description: "Felsvarets form, de stabila koderna och vad du ska göra åt var och en."
-i18n_source_hash: ff5f0f462e09
-i18n_provenance: machine
+i18n_source_hash: b572a1bb2bda
+i18n_provenance: human
 i18n_output_hash: b354cf3e55d3
 i18n_hash_version: 2
 ---
@@ -172,6 +172,9 @@ Verktyg, batchkörningar och pipelines som behöver ett valfritt AI-paket använ
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF-filen är krypterad och det här verktyget kan inte öppna den. | Lås upp den med Unlock PDF först. |
 | `NO_AUDIO_TRACK` | 400 | Filen har ingen ljudström som ett ljudverktyg kan använda. | Skicka en fil som har ljud. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg kunde inte läsa ljudet eller videon: den hittade inga paket, inga kodekparametrar, ingen `moov`-atom eller data som den inte kan tolka. | Kontrollera att filen spelas upp i en mediespelare, eller exportera den på nytt, och försök sedan igen. |
+| `AUDIO_DURATION_UNKNOWN` | 400 | Ljudets längd kunde inte läsas, så en målfilstorlek kan inte planeras. | Använd bitrateläget i stället, eller exportera om filen och försök igen. |
+| `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | En målstorlek begärdes för ett utformat vars filstorlek inte följer bitraten: Vorbis är VBR här, och FLAC och WAV är förlustfria. | Välj MP3- eller M4A-utdata, eller byt till bitrateläget. |
+| `AUDIO_TARGET_UNREACHABLE` | 400 | Målet är mindre än vad ljudet kan nå vid den lägsta bitraten som stöds. | Välj ett större mål, eller klipp först. |
 | `ENCODED_TEXT_INVALID` | 400 | Base64 Encode / Decode fick indata som inte är Base64. Blanksteg ignoreras och både standardalfabetet och det URL-säkra alfabetet accepteras. | Kontrollera texten efter överflödiga tecken eller ett avklippt slut. |
 | `DECODED_DATA_NOT_TEXT` | 400 | Base64-datan är giltig men avkodas till binärdata, inte UTF-8-text. | Avkoda den med ett verktyg som sparar en fil i stället för att visa text. |
 | `PAGE_OUT_OF_RANGE` | 400 | Sidintervallet anger en sida som PDF-filen inte har. | Kontrollera sidantalet och skicka ett intervall inom det. |

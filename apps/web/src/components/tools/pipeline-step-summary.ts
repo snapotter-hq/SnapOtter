@@ -64,6 +64,10 @@ export function getSettingsSummary(toolId: string, settings: Record<string, unkn
       return `${pct}% intensity`;
     }
     case "convert-audio": {
+      if (settings.mode === "targetSize" && settings.targetSizeKb) {
+        const format = settings.format ? `${String(settings.format).toUpperCase()} · ` : "";
+        return `${format}Target ${settings.targetSizeKb} KB`;
+      }
       if (settings.format) return String(settings.format).toUpperCase();
       return "";
     }

@@ -1,8 +1,8 @@
 ---
 title: "错误码"
 description: "错误响应体的结构、稳定的错误码，以及每种错误的处理方式。"
-i18n_source_hash: ff5f0f462e09
-i18n_provenance: machine
+i18n_source_hash: b572a1bb2bda
+i18n_provenance: human
 i18n_output_hash: fe54ed1cf5ff
 i18n_hash_version: 2
 ---
@@ -172,6 +172,9 @@ SCIM 路由返回 RFC 7644 错误信封（`schemas`、`detail`、`status`，有�
 | `PDF_PASSWORD_PROTECTED` | 400 | 该 PDF 已加密，此工具无法打开。 | 先用解锁 PDF 将其解锁。 |
 | `NO_AUDIO_TRACK` | 400 | 该文件没有可供音频工具使用的音频流。 | 发送包含音频的文件。 |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg 无法读取该音频或视频：找不到数据包、找不到编解码器参数、没有 `moov` atom，或遇到无法解析的数据。 | 确认该文件能在媒体播放器中播放，或重新导出，然后重试。 |
+| `AUDIO_DURATION_UNKNOWN` | 400 | 无法读取音频时长，因此无法规划目标文件大小。 | 请改用比特率模式，或重新导出文件后重试。 |
+| `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | 为文件大小不随比特率变化的输出格式请求了目标大小：此处 Vorbis 为 VBR，FLAC 和 WAV 为无损。 | 请选择 MP3 或 M4A 输出，或切换到比特率模式。 |
+| `AUDIO_TARGET_UNREACHABLE` | 400 | 目标小于音频在支持的最低比特率下能达到的大小。 | 请选择更大的目标，或先裁剪片段。 |
 | `ENCODED_TEXT_INVALID` | 400 | Base64 编码 / 解码收到了不是 Base64 的输入。空白字符会被忽略，标准字母表和 URL 安全字母表都可接受。 | 检查文本中是否有多余字符或结尾被截断。 |
 | `DECODED_DATA_NOT_TEXT` | 400 | 该 Base64 有效，但解码出的是二进制数据，而不是 UTF-8 文本。 | 请改用能保存为文件而不是显示文本的工具来解码。 |
 | `PAGE_OUT_OF_RANGE` | 400 | 页码范围包含 PDF 中不存在的页。 | 检查页数，并发送位于其范围内的页码范围。 |

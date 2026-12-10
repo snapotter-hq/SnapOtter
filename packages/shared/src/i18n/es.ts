@@ -4073,6 +4073,13 @@ export const es: TranslationKeys = {
     },
     "convert-audio": {
       format: "Formato de salida",
+      mode: "Modo",
+      modeBitrate: "Tasa de bits",
+      modeTargetSize: "Tamaño objetivo",
+      targetSize: "Tamaño de archivo objetivo",
+      targetSizeHint:
+        "MP3 y M4A eligen la tasa de bits que se mantiene en este tamaño o por debajo.",
+      targetReached: "Objetivo logrado: {size} de {target}",
       bitrate: "Tasa de bits (kbps)",
       sampleRate: "Frecuencia de muestreo (Hz)",
       sampleRatePreserve: "Mantener original",
@@ -6440,6 +6447,12 @@ export const es: TranslationKeys = {
     resetFailed:
       "No se pudo restablecer. Inténtalo de nuevo y pide a tu administrador del servidor que revise los registros si sigue fallando.",
     codes: {
+      AUDIO_DURATION_UNKNOWN:
+        "No se pudo leer la duración del audio, así que no se puede calcular un tamaño objetivo. Usa el modo de tasa de bits.",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "El tamaño objetivo funciona con salida MP3 y M4A. Elige uno de ellos o cambia al modo de tasa de bits.",
+      AUDIO_TARGET_UNREACHABLE:
+        "El objetivo es demasiado pequeño para la duración del audio, incluso con la tasa de bits más baja compatible. Elige un objetivo mayor o un clip más corto.",
       MFA_ENROLLMENT_REQUIRED:
         "Su administrador exige la verificación en dos pasos. Configúrela para continuar.",
       ANALYSIS_EXPIRED: "Este análisis ha caducado. Empieza de nuevo.",

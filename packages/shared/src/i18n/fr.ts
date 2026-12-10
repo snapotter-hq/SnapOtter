@@ -4100,6 +4100,12 @@ export const fr: TranslationKeys = {
     },
     "convert-audio": {
       format: "Format de sortie",
+      mode: "Mode",
+      modeBitrate: "Débit",
+      modeTargetSize: "Taille cible",
+      targetSize: "Taille de fichier cible",
+      targetSizeHint: "MP3 et M4A choisissent le débit qui reste à cette taille ou en dessous.",
+      targetReached: "Objectif atteint : {size} sur {target}",
       bitrate: "Débit (kbps)",
       sampleRate: "Fréquence d'échantillonnage (Hz)",
       sampleRatePreserve: "Conserver l'originale",
@@ -6472,6 +6478,12 @@ export const fr: TranslationKeys = {
     resetFailed:
       "Impossible de réinitialiser. Réessayez et demandez à votre administrateur du serveur de consulter les journaux si le problème persiste.",
     codes: {
+      AUDIO_DURATION_UNKNOWN:
+        "La durée de l’audio n’a pas pu être lue, donc une taille cible ne peut pas être calculée. Utilisez le mode débit.",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "La taille cible fonctionne avec une sortie MP3 ou M4A. Choisissez l’une d’elles ou passez en mode débit.",
+      AUDIO_TARGET_UNREACHABLE:
+        "La cible est trop petite pour la durée de l’audio, même au débit compatible le plus bas. Choisissez une cible plus grande ou un extrait plus court.",
       MFA_ENROLLMENT_REQUIRED:
         "Votre administrateur exige la double authentification. Configurez-la pour continuer.",
       ANALYSIS_EXPIRED: "Cette analyse a expiré. Recommencez.",

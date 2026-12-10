@@ -4084,6 +4084,12 @@ export const tr: TranslationKeys = {
     },
     "convert-audio": {
       format: "Çıktı formatı",
+      mode: "Mod",
+      modeBitrate: "Bit hızı",
+      modeTargetSize: "Hedef boyut",
+      targetSize: "Hedef dosya boyutu",
+      targetSizeHint: "MP3 ve M4A, bu boyutta veya altında kalan bit hızını seçer.",
+      targetReached: "Hedefe ulaşıldı: {size} / {target}",
       bitrate: "Bit hızı (kbps)",
       sampleRate: "Örnekleme hızı (Hz)",
       sampleRatePreserve: "Orijinali koru",
@@ -6438,6 +6444,12 @@ export const tr: TranslationKeys = {
     resetFailed:
       "Sıfırlanamadı. Tekrar deneyin; sorun sürerse sunucu yöneticinizden günlükleri kontrol etmesini isteyin.",
     codes: {
+      AUDIO_DURATION_UNKNOWN:
+        "Sesin süresi okunamadı, bu yüzden hedef boyut hesaplanamıyor. Bit hızı modunu kullanın.",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "Hedef boyut MP3 ve M4A çıktısıyla çalışır. Bunlardan birini seçin veya bit hızı moduna geçin.",
+      AUDIO_TARGET_UNREACHABLE:
+        "Hedef, desteklenen en düşük bit hızında bile sesin süresine göre çok küçük. Daha büyük bir hedef veya daha kısa bir klip seçin.",
       MFA_ENROLLMENT_REQUIRED:
         "Yöneticiniz iki adımlı girişi gerektiriyor. Devam etmek için kurun.",
       ANALYSIS_EXPIRED: "Bu analizin süresi doldu. Baştan başlayın.",

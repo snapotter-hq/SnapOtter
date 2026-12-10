@@ -4111,6 +4111,13 @@ export const pl: TranslationKeys = {
     },
     "convert-audio": {
       format: "Format wyjściowy",
+      mode: "Tryb",
+      modeBitrate: "Przepływność",
+      modeTargetSize: "Rozmiar docelowy",
+      targetSize: "Docelowy rozmiar pliku",
+      targetSizeHint:
+        "MP3 i M4A wybierają przepływność, która mieści się w tym rozmiarze lub poniżej.",
+      targetReached: "Cel osiągnięty: {size} z {target}",
       bitrate: "Przepływność (kbps)",
       sampleRate: "Częstotliwość próbkowania (Hz)",
       sampleRatePreserve: "Zachowaj oryginalną",
@@ -6491,6 +6498,12 @@ export const pl: TranslationKeys = {
     resetFailed:
       "Nie udało się zresetować. Spróbuj ponownie, a jeśli nadal się nie udaje, poproś administratora serwera o sprawdzenie logów.",
     codes: {
+      AUDIO_DURATION_UNKNOWN:
+        "Nie udało się odczytać długości audio, więc nie można obliczyć rozmiaru docelowego. Użyj trybu przepływności.",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "Rozmiar docelowy działa z wyjściem MP3 i M4A. Wybierz jeden z nich lub przełącz na tryb przepływności.",
+      AUDIO_TARGET_UNREACHABLE:
+        "Cel jest za mały jak na długość audio, nawet przy najniższej obsługiwanej przepływności. Wybierz większy cel lub krótszy fragment.",
       MFA_ENROLLMENT_REQUIRED:
         "Administrator wymaga logowania dwuskładnikowego. Skonfiguruj je, aby kontynuować.",
       ANALYSIS_EXPIRED: "Ta analiza wygasła. Zacznij od nowa.",

@@ -4086,6 +4086,12 @@ export const it: TranslationKeys = {
     },
     "convert-audio": {
       format: "Formato di output",
+      mode: "Modalità",
+      modeBitrate: "Bitrate",
+      modeTargetSize: "Dimensione target",
+      targetSize: "Dimensione file target",
+      targetSizeHint: "MP3 e M4A scelgono il bitrate che resta a questa dimensione o sotto.",
+      targetReached: "Obiettivo raggiunto: {size} su {target}",
       bitrate: "Bitrate (kbps)",
       sampleRate: "Frequenza di campionamento (Hz)",
       sampleRatePreserve: "Mantieni originale",
@@ -6450,6 +6456,12 @@ export const it: TranslationKeys = {
     resetFailed:
       "Impossibile reimpostare. Riprova e chiedi al tuo amministratore del server di controllare i log se il problema persiste.",
     codes: {
+      AUDIO_DURATION_UNKNOWN:
+        "Non è stato possibile leggere la durata dell'audio, quindi non si può calcolare una dimensione target. Usa la modalità bitrate.",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "La dimensione target funziona con output MP3 e M4A. Scegli uno dei due o passa alla modalità bitrate.",
+      AUDIO_TARGET_UNREACHABLE:
+        "L'obiettivo è troppo piccolo per la durata dell'audio, anche al bitrate supportato più basso. Scegli un obiettivo più grande o un estratto più corto.",
       MFA_ENROLLMENT_REQUIRED:
         "L’amministratore richiede l’accesso a due fattori. Configuralo per continuare.",
       ANALYSIS_EXPIRED: "Questa analisi è scaduta. Ricomincia.",

@@ -4102,6 +4102,12 @@ export const ar: TranslationKeys = {
     },
     "convert-audio": {
       format: "تنسيق الإخراج",
+      mode: "الوضع",
+      modeBitrate: "معدل البت",
+      modeTargetSize: "الحجم المستهدف",
+      targetSize: "حجم الملف المستهدف",
+      targetSizeHint: "يختار MP3 وM4A معدل البت الذي يبقى عند هذا الحجم أو أقل",
+      targetReached: "تم بلوغ الهدف: {size} من {target}",
       bitrate: "معدل البت (kbps)",
       sampleRate: "معدل أخذ العينات (Hz)",
       sampleRatePreserve: "الاحتفاظ بالأصلي",
@@ -6454,6 +6460,12 @@ export const ar: TranslationKeys = {
     resetFailed:
       "تعذّرت إعادة التعيين. حاول مرة أخرى، واطلب من مسؤول الخادم التحقق من السجلات إذا استمر الفشل.",
     codes: {
+      AUDIO_DURATION_UNKNOWN:
+        "تعذّرت قراءة مدة الصوت، لذا لا يمكن حساب الحجم المستهدف. استخدم وضع معدل البت بدلًا من ذلك.",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "يعمل الحجم المستهدف مع إخراج MP3 وM4A. اختر أحد هذين أو انتقل إلى وضع معدل البت.",
+      AUDIO_TARGET_UNREACHABLE:
+        "الحجم المستهدف صغير جدًا بالنسبة لمدة الصوت، حتى عند أدنى معدل بت مدعوم. اختر حجمًا أكبر أو مقطعًا أقصر.",
       MFA_ENROLLMENT_REQUIRED: "يتطلب مسؤولك تسجيل الدخول بالتحقق بخطوتين. أعدّه للمتابعة.",
       ANALYSIS_EXPIRED: "انتهت صلاحية هذا التحليل. ابدأ من جديد.",
       BACKGROUND_REMOVAL_EXPIRED: "انتهت صلاحية إزالة الخلفية هذه. ابدأ من جديد.",

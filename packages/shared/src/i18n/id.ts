@@ -4074,6 +4074,12 @@ export const id: TranslationKeys = {
     },
     "convert-audio": {
       format: "Format keluaran",
+      mode: "Mode",
+      modeBitrate: "Bitrate",
+      modeTargetSize: "Ukuran target",
+      targetSize: "Ukuran file target",
+      targetSizeHint: "MP3 dan M4A memilih bitrate yang tetap pada atau di bawah ukuran ini.",
+      targetReached: "Target tercapai: {size} dari {target}",
       bitrate: "Bitrate (kbps)",
       sampleRate: "Laju sampel (Hz)",
       sampleRatePreserve: "Pertahankan asli",
@@ -6428,6 +6434,12 @@ export const id: TranslationKeys = {
     resetFailed:
       "Tidak dapat mengatur ulang. Coba lagi, dan minta admin server memeriksa log jika terus gagal.",
     codes: {
+      AUDIO_DURATION_UNKNOWN:
+        "Durasi audio tidak dapat dibaca, jadi ukuran target tidak bisa dihitung. Gunakan mode bitrate.",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "Ukuran target berfungsi dengan keluaran MP3 dan M4A. Pilih salah satunya atau beralih ke mode bitrate.",
+      AUDIO_TARGET_UNREACHABLE:
+        "Target terlalu kecil untuk durasi audio, bahkan pada bitrate terendah yang didukung. Pilih target yang lebih besar atau klip yang lebih pendek.",
       MFA_ENROLLMENT_REQUIRED:
         "Administrator Anda mewajibkan masuk dua faktor. Atur untuk melanjutkan.",
       ANALYSIS_EXPIRED: "Analisis ini telah kedaluwarsa. Mulai lagi.",

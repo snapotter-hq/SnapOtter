@@ -1,8 +1,8 @@
 ---
 description: "Das Format des Fehlerkörpers, die stabilen Codes und was bei jedem Code zu tun ist."
 title: "Fehlercodes"
-i18n_source_hash: ff5f0f462e09
-i18n_provenance: machine
+i18n_source_hash: b572a1bb2bda
+i18n_provenance: human
 i18n_output_hash: 5a8b9b904591
 i18n_hash_version: 2
 ---
@@ -172,6 +172,9 @@ Tools, Batch-Läufe und Pipelines, die ein optionales KI-Bundle benötigen, verw
 | `PDF_PASSWORD_PROTECTED` | 400 | Die PDF ist verschlüsselt, und dieses Tool kann sie nicht öffnen. | Entsperren Sie sie zuerst mit Unlock PDF. |
 | `NO_AUDIO_TRACK` | 400 | Die Datei hat keinen Audiostream, den ein Audio-Tool verwenden könnte. | Senden Sie eine Datei mit Audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg konnte das Audio oder Video nicht lesen: Es hat keine Pakete, keine Codec-Parameter, kein `moov`-Atom oder Daten gefunden, die es nicht parsen kann. | Prüfen Sie, ob die Datei in einem Mediaplayer abgespielt wird, oder exportieren Sie sie neu und versuchen Sie es dann erneut. |
+| `AUDIO_DURATION_UNKNOWN` | 400 | Die Länge des Audios konnte nicht gelesen werden, daher lässt sich keine Zieldateigröße planen. | Verwenden Sie stattdessen den Bitraten-Modus, oder exportieren Sie die Datei neu und versuchen Sie es erneut. |
+| `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Die Zielgröße wurde für ein Ausgabeformat angefordert, dessen Dateigröße nicht seiner Bitrate folgt: Vorbis ist hier VBR, FLAC und WAV sind verlustfrei. | Wählen Sie die Ausgabe MP3 oder M4A, oder wechseln Sie in den Bitraten-Modus. |
+| `AUDIO_TARGET_UNREACHABLE` | 400 | Das Ziel ist kleiner, als das Audio bei der niedrigsten unterstützten Bitrate erreichen kann. | Wählen Sie ein größeres Ziel, oder kürzen Sie den Abschnitt zuerst. |
 | `ENCODED_TEXT_INVALID` | 400 | Base64 Encode / Decode hat eine Eingabe erhalten, die kein Base64 ist. Leerraum wird ignoriert, und sowohl das Standard- als auch das URL-sichere Alphabet werden akzeptiert. | Prüfen Sie den Text auf überzählige Zeichen oder ein abgeschnittenes Ende. |
 | `DECODED_DATA_NOT_TEXT` | 400 | Das Base64 ist gültig, wird aber zu Binärdaten dekodiert, nicht zu UTF-8-Text. | Dekodieren Sie es mit einem Werkzeug, das eine Datei speichert, statt Text anzuzeigen. |
 | `PAGE_OUT_OF_RANGE` | 400 | Der Seitenbereich nennt eine Seite, die die PDF nicht hat. | Prüfen Sie die Seitenzahl und senden Sie einen Bereich innerhalb davon. |
