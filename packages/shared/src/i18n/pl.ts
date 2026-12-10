@@ -2303,6 +2303,13 @@ export const pl: TranslationKeys = {
       pages: "Strony",
       pagesPlaceholder: "wszystkie, 1-3, 5",
       pagesHint: "Wprowadź numery stron lub zakresy (np. 1-3, 5, 8-10). Maks. 50 stron.",
+      outputFormat: "Dane wyjściowe",
+      outputText: "Zwykły tekst (.txt)",
+      outputPdf: "PDF z wyszukiwaniem tekstu",
+      outputPdfHint:
+        "PDF z wyszukiwaniem tekstu wymaga jakości Szybko. Przełącz na Szybko lub wybierz zwykły tekst.",
+      submitPdf: "Utwórz PDF z wyszukiwaniem tekstu",
+      submitBatchPdf: "Utwórz pliki PDF z wyszukiwaniem tekstu ({count} plików)",
       submit: "Wyodrębnij tekst",
       submitBatch: "Wyodrębnij tekst ({count} plików)",
       progressLabel: "Wyodrębnianie tekstu z PDF",

@@ -2275,6 +2275,13 @@ export const es: TranslationKeys = {
       pages: "Páginas",
       pagesPlaceholder: "todo, 1-3, 5",
       pagesHint: "Ingrese números de página o rangos (ej. 1-3, 5, 8-10). Máximo 50 páginas.",
+      outputFormat: "Salida",
+      outputText: "Texto plano (.txt)",
+      outputPdf: "PDF con texto buscable",
+      outputPdfHint:
+        "El PDF con texto buscable necesita la calidad Rápida. Cambia a Rápida o elige texto plano.",
+      submitPdf: "Crear PDF con texto buscable",
+      submitBatchPdf: "Crear PDF con texto buscable ({count} archivos)",
       submit: "Extraer texto",
       submitBatch: "Extraer texto ({count} archivos)",
       progressLabel: "Extrayendo texto del PDF",

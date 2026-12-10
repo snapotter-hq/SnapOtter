@@ -2299,6 +2299,13 @@ export const de: TranslationKeys = {
       pages: "Seiten",
       pagesPlaceholder: "alle, 1-3, 5",
       pagesHint: "Seitennummern oder Bereiche eingeben (z.B. 1-3, 5, 8-10). Max. 50 Seiten.",
+      outputFormat: "Ausgabe",
+      outputText: "Reiner Text (.txt)",
+      outputPdf: "Durchsuchbares PDF",
+      outputPdfHint:
+        "Durchsuchbare PDFs brauchen die Qualität Schnell. Wechseln Sie zu Schnell oder wählen Sie reinen Text.",
+      submitPdf: "Durchsuchbares PDF erstellen",
+      submitBatchPdf: "Durchsuchbare PDFs erstellen ({count} Dateien)",
       submit: "Text extrahieren",
       submitBatch: "Text extrahieren ({count} Dateien)",
       progressLabel: "Text wird aus PDF extrahiert",

@@ -2298,6 +2298,13 @@ export const fr: TranslationKeys = {
       pages: "Pages",
       pagesPlaceholder: "tout, 1-3, 5",
       pagesHint: "Entrez des numéros de pages ou des plages (ex. 1-3, 5, 8-10). Max 50 pages.",
+      outputFormat: "Sortie",
+      outputText: "Texte brut (.txt)",
+      outputPdf: "PDF indexable",
+      outputPdfHint:
+        "Le PDF indexable nécessite la qualité Rapide. Passez en Rapide ou choisissez le texte brut.",
+      submitPdf: "Créer un PDF indexable",
+      submitBatchPdf: "Créer des PDF indexables ({count} fichiers)",
       submit: "Extraire le texte",
       submitBatch: "Extraire le texte ({count} fichiers)",
       progressLabel: "Extraction du texte du PDF",

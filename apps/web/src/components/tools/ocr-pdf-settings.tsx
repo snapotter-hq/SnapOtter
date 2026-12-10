@@ -20,17 +20,27 @@ export function OcrPdfSettings() {
   const [pages, setPages] = useState("all");
   const [enhance, setEnhance] = useState(quality === "best");
   const [enhanceManuallySet, setEnhanceManuallySet] = useState(false);
+  // Searchable PDF is rendered by the bundled Fast tier, so a later quality
+  // change falls back to the transcript instead of a request the API rejects.
+  const [outputFormat, setOutputFormat] = useState<"text" | "pdf">("text");
+
+  const searchablePdfAvailable = quality === "fast";
 
   useEffect(() => {
     if (!enhanceManuallySet) setEnhance(quality === "best");
   }, [enhanceManuallySet, quality]);
 
+  useEffect(() => {
+    if (!searchablePdfAvailable) setOutputFormat("text");
+  }, [searchablePdfAvailable]);
+
   const ts = t.toolSettings["ocr-pdf"];
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
+  const wantsPdf = outputFormat === "pdf";
 
   const handleProcess = () => {
-    const settings = { quality, language, pages, enhance };
+    const settings = { quality, language, pages, enhance, outputFormat };
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {
@@ -105,6 +115,27 @@ export function OcrPdfSettings() {
         <p className="mt-1 text-xs text-muted-foreground">{ts.pagesHint}</p>
       </div>
 
+      {/* Output format */}
+      <div>
+        <label htmlFor="ocrpdf-output" className="mb-1.5 block text-sm font-medium">
+          {ts.outputFormat}
+        </label>
+        <select
+          id="ocrpdf-output"
+          value={outputFormat}
+          onChange={(e) => setOutputFormat(e.target.value as "text" | "pdf")}
+          className="border-border bg-background w-full rounded-md border px-3 py-2 text-sm"
+        >
+          <option value="text">{ts.outputText}</option>
+          <option value="pdf" disabled={!searchablePdfAvailable}>
+            {ts.outputPdf}
+          </option>
+        </select>
+        {!searchablePdfAvailable && (
+          <p className="mt-1 text-xs text-muted-foreground">{ts.outputPdfHint}</p>
+        )}
+      </div>
+
       {/* Progress / Submit */}
       {processing && progress ? (
         <ProgressCard
@@ -121,7 +152,11 @@ export function OcrPdfSettings() {
           disabled={!hasFile || processing || !canRun}
           className="bg-primary text-primary-foreground hover:bg-primary/90 disabled:bg-muted w-full rounded-md px-4 py-2 text-sm font-medium disabled:cursor-not-allowed"
         >
-          {hasMultiple ? format(ts.submitBatch, { count: files.length }) : ts.submit}
+          {hasMultiple
+            ? format(wantsPdf ? ts.submitBatchPdf : ts.submitBatch, { count: files.length })
+            : wantsPdf
+              ? ts.submitPdf
+              : ts.submit}
         </button>
       )}
 

@@ -71,6 +71,7 @@ export {
   MAX_OCR_INPUT_DIMENSION,
   MAX_OCR_INPUT_PIXELS,
   MAX_OCR_OUTPUT_BYTES,
+  SEARCHABLE_PDF_FAST_ONLY,
 } from "./ocr.js";
 export type {
   OcrRuntimeRunOptions,
@@ -149,10 +150,12 @@ export type {
   PreparedPdfOcrPage,
   PreparedPdfOcrPages,
   RunTesseractPdfOptions,
+  TesseractPdfPdfPage,
   TesseractPdfResult,
 } from "./tesseract-pdf.js";
 export {
   MAX_PDF_OCR_PAGES,
+  MAX_SEARCHABLE_PDF_BYTES,
   parsePdfPageSpec,
   preparePdfOcrPages,
   runTesseractPdf,

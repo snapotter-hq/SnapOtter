@@ -2307,6 +2307,13 @@ export const uk: TranslationKeys = {
       pages: "Сторiнки",
       pagesPlaceholder: "всі, 1-3, 5",
       pagesHint: "Введiть номери сторiнок або дiапазони (напр. 1-3, 5, 8-10). Макс. 50 сторiнок.",
+      outputFormat: "Результат",
+      outputText: "Звичайний текст (.txt)",
+      outputPdf: "PDF із пошуком за текстом",
+      outputPdfHint:
+        "Для PDF із пошуком потрібна швидкість Швидко. Перемкніться на Швидко або виберіть звичайний текст.",
+      submitPdf: "Створити PDF із пошуком за текстом",
+      submitBatchPdf: "Створити PDF із пошуком за текстом ({count} файлів)",
       submit: "Витягнути текст",
       submitBatch: "Витягнути текст ({count} файлiв)",
       progressLabel: "Витягування тексту з PDF",

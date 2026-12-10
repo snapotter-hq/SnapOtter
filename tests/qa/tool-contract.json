@@ -2671,6 +2671,10 @@
         "values": [true, false, null]
       },
       {
+        "key": "outputFormat",
+        "values": ["text", "pdf", null]
+      },
+      {
         "key": "engine",
         "values": ["tesseract", "paddleocr", null]
       }
@@ -2699,6 +2703,16 @@
       {
         "key": "enhance",
         "value": "yes-please",
+        "why": "wrong type"
+      },
+      {
+        "key": "outputFormat",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "outputFormat",
+        "value": 12345,
         "why": "wrong type"
       },
       {

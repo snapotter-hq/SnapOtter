@@ -36,6 +36,12 @@ export interface TesseractRuntimeMetadata {
 
 export interface TesseractResult extends TesseractRuntimeMetadata {
   text: string;
+  /**
+   * What the adaptive runner settled on for this page. A searchable-PDF render
+   * of the same raster reuses it so the text layer matches the transcript
+   * (#1044).
+   */
+  layout?: { pageSegmentationMode: 6 | 11; languages: string };
 }
 
 export interface RunTesseractOptions {
@@ -54,7 +60,12 @@ export interface RunTesseractOptions {
   /** Internal page segmentation override used by the bounded adaptive runner. */
   pageSegmentationMode?: 6 | 11;
   /** Internal renderer override used to obtain confidence-bearing TSV output. */
-  outputFormat?: "text" | "tsv";
+  outputFormat?: "text" | "tsv" | "pdf";
+  /**
+   * Where the PDF renderer writes its page. Required with outputFormat "pdf";
+   * Tesseract appends `.pdf`, so the base is what is passed on argv.
+   */
+  pdfOutputPath?: string;
   /** Internal, whitelisted language family used by adaptive auto detection. */
   tesseractLanguages?: string;
   /** Internal process-ownership grace reserved by the aggregate adaptive deadline. */
@@ -576,6 +587,10 @@ export async function runAdaptiveTesseract(
   options.onProgress?.(100, "Tesseract OCR complete");
   return {
     text: selected.text,
+    layout: {
+      pageSegmentationMode: selected.pageSegmentationMode,
+      languages: selectedLanguages,
+    },
     ...getTesseractRuntimeMetadata(),
   };
 }
@@ -637,6 +652,13 @@ export function runTesseract(
   ) {
     return Promise.reject(new Error("Tesseract output limit must be a positive integer"));
   }
+  const pdfOutputPath = options.outputFormat === "pdf" ? options.pdfOutputPath?.trim() : undefined;
+  if (options.outputFormat === "pdf" && !pdfOutputPath) {
+    return Promise.reject(new Error("Tesseract PDF output needs an output path"));
+  }
+  if (options.outputFormat !== "pdf" && options.pdfOutputPath !== undefined) {
+    return Promise.reject(new Error("Tesseract PDF output path is only valid for PDF output"));
+  }
 
   const executable = options.tesseractPath ?? (process.env.TESSERACT_PATH || "tesseract");
   const installedLanguages = getCachedTesseractLanguages(executable);
@@ -680,11 +702,15 @@ export function runTesseract(
   options.onProgress?.(0, "Starting Tesseract OCR");
 
   return new Promise((resolve, reject) => {
-    const args = [inputPath, "stdout", "-l", language];
+    // Tesseract appends the renderer's extension to the output base, so a
+    // caller-supplied ".pdf" would land as page.pdf.pdf.
+    const outputBase = pdfOutputPath ? pdfOutputPath.replace(/\.pdf$/iu, "") : "stdout";
+    const args = [inputPath, outputBase, "-l", language];
     if (options.pageSegmentationMode !== undefined) {
       args.push("--psm", String(options.pageSegmentationMode));
     }
     if (options.outputFormat === "tsv") args.push("tsv");
+    else if (pdfOutputPath) args.push("pdf");
     const child = spawn(executable, args, {
       shell: false,
       stdio: ["ignore", "pipe", "pipe"],

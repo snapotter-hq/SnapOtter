@@ -2306,6 +2306,13 @@ export const ru: TranslationKeys = {
       pages: "Страницы",
       pagesPlaceholder: "все, 1-3, 5",
       pagesHint: "Введите номера страниц или диапазоны (напр. 1-3, 5, 8-10). Макс. 50 страниц.",
+      outputFormat: "Результат",
+      outputText: "Обычный текст (.txt)",
+      outputPdf: "PDF с поиском по тексту",
+      outputPdfHint:
+        "Для PDF с поиском нужна скорость Быстро. Переключитесь на Быстро или выберите обычный текст.",
+      submitPdf: "Создать PDF с поиском по тексту",
+      submitBatchPdf: "Создать PDF с поиском по тексту ({count} файлов)",
       submit: "Извлечь текст",
       submitBatch: "Извлечь текст ({count} файлов)",
       progressLabel: "Извлечение текста из PDF",

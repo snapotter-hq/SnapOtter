@@ -2281,6 +2281,13 @@ export const id: TranslationKeys = {
       pages: "Halaman",
       pagesPlaceholder: "semua, 1-3, 5",
       pagesHint: "Masukkan nomor halaman atau rentang (mis. 1-3, 5, 8-10). Maks 50 halaman.",
+      outputFormat: "Keluaran",
+      outputText: "Teks biasa (.txt)",
+      outputPdf: "PDF yang dapat dicari",
+      outputPdfHint:
+        "PDF yang dapat dicari memerlukan kualitas Cepat. Beralih ke Cepat atau pilih teks biasa.",
+      submitPdf: "Buat PDF yang dapat dicari",
+      submitBatchPdf: "Buat PDF yang dapat dicari ({count} file)",
       submit: "Ekstrak Teks",
       submitBatch: "Ekstrak Teks ({count} file)",
       progressLabel: "Mengekstrak teks dari PDF",
