@@ -219,9 +219,12 @@ def test_idle_eviction_never_runs_during_a_request(monkeypatch):
     entry.last_used = started - 1_000
     session_cache.request_finished()
     assert entry.last_used > started - 1_000
-    assert session_cache.evict_idle(entry.last_used + 59) == 0
+    # A real monotonic value just below a power of two rounds on + 60, so
+    # test the boundary from an exact clock value.
+    entry.last_used = 1000.0
+    assert session_cache.evict_idle(1059.0) == 0
     assert session_cache._entries
-    assert session_cache.evict_idle(entry.last_used + 60) == 1
+    assert session_cache.evict_idle(1060.0) == 1
 
 
 def test_failed_create_leaves_no_entry():
