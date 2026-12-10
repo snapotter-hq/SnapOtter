@@ -152,6 +152,32 @@ describe("Target size mode", () => {
     expect(result.processedSize).toBeLessThanOrEqual(targetKb * 1024);
     expect(result.processedSize).toBeGreaterThan(0);
   });
+
+  it("reaches a target on an animated PNG by dropping frames (#5894)", async () => {
+    const apng = readFixture(fixtures.image.animated.apng);
+    const res = await postTool(
+      { mode: "targetSize", targetSizeKb: 1 },
+      apng,
+      "animated.apng",
+      "image/png",
+    );
+    expect(res.statusCode).toBe(200);
+    const result = JSON.parse(res.body);
+    expect(result.processedSize).toBeGreaterThan(0);
+    expect(result.processedSize).toBeLessThanOrEqual(1000);
+  });
+
+  it("refuses an unreachable animated PNG target with a clear code (#5894)", async () => {
+    const apng = readFixture(fixtures.image.animated.apng);
+    const res = await postTool(
+      { mode: "targetSize", targetSizeKb: 0.2 },
+      apng,
+      "animated.apng",
+      "image/png",
+    );
+    expect(res.statusCode).toBe(400);
+    expect(JSON.parse(res.body).code).toBe("TARGET_SIZE_UNREACHABLE");
+  });
 });
 
 // ── Format preservation ───────────────────────────────────────────
