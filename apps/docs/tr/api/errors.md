@@ -1,8 +1,8 @@
 ---
 title: "Hata kodları"
 description: "Hata gövdesinin yapısı, kararlı kodlar ve her biri için yapılması gerekenler."
-i18n_source_hash: ff5f0f462e09
-i18n_provenance: machine
+i18n_source_hash: b572a1bb2bda
+i18n_provenance: human
 i18n_output_hash: aec813ac1a86
 i18n_hash_version: 2
 ---
@@ -172,6 +172,9 @@ Yinelenen ekip veya rol adları genel `CONFLICT` döndürür, eksik bir ekip vey
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF şifreli ve bu araç onu açamıyor. | Önce Unlock PDF ile kilidini açın. |
 | `NO_AUDIO_TRACK` | 400 | Dosyada, bir ses aracının kullanabileceği ses akışı yok. | Sesli bir dosya gönderin. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg sesi veya videoyu okuyamadı: paket, codec parametresi, `moov` atomu veya ayrıştırabildiği veri bulamadı. | Dosyanın bir medya oynatıcıda çalıştığını kontrol edin veya yeniden dışa aktarın, ardından yeniden deneyin. |
+| `AUDIO_DURATION_UNKNOWN` | 400 | Sesin süresi okunamadı, bu yüzden hedef dosya boyutu planlanamıyor. | Bunun yerine bit hızı modunu kullanın veya dosyayı yeniden dışa aktarıp tekrar deneyin. |
+| `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Dosya boyutu bit hızını izlemeyen bir çıktı biçimi için hedef boyut istendi: Vorbis burada VBR, FLAC ve WAV ise kayıpsız. | MP3 veya M4A çıktısı seçin ya da bit hızı moduna geçin. |
+| `AUDIO_TARGET_UNREACHABLE` | 400 | Hedef, sesin desteklenen en düşük bit hızında ulaşabileceğinden küçük. | Daha büyük bir hedef seçin veya önce klibi kırpın. |
 | `ENCODED_TEXT_INVALID` | 400 | Base64 Encode / Decode, Base64 olmayan bir girdi aldı. Boşluklar yok sayılır ve hem standart hem de URL-safe alfabeler kabul edilir. | Metinde başıboş karakter veya kesilmiş bir son olup olmadığını kontrol edin. |
 | `DECODED_DATA_NOT_TEXT` | 400 | Base64 geçerli ancak UTF-8 metni değil, ikili veriye çözülüyor. | Metin göstermek yerine dosya kaydeden bir araçla çözün. |
 | `PAGE_OUT_OF_RANGE` | 400 | Sayfa aralığı, PDF'de bulunmayan bir sayfayı belirtiyor. | Sayfa sayısını kontrol edin ve bunun içinde kalan bir aralık gönderin. |

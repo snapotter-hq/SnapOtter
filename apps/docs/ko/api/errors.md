@@ -1,8 +1,8 @@
 ---
 title: "오류 코드"
 description: "오류 본문의 형식, 안정적인 코드, 그리고 각 코드에 대한 대응 방법입니다."
-i18n_source_hash: ff5f0f462e09
-i18n_provenance: machine
+i18n_source_hash: b572a1bb2bda
+i18n_provenance: human
 i18n_output_hash: d4cc6f9c9138
 i18n_hash_version: 2
 ---
@@ -172,6 +172,9 @@ SCIM 경로는 RFC 7644 오류 봉투(`schemas`, `detail`, `status`, 때로는 `
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF가 암호화되어 있어 이 도구로 열 수 없습니다. | 먼저 PDF 잠금 해제로 잠금을 해제하세요. |
 | `NO_AUDIO_TRACK` | 400 | 오디오 도구가 사용할 오디오 스트림이 파일에 없습니다. | 오디오가 있는 파일을 보내세요. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg가 오디오 또는 비디오를 읽을 수 없었습니다. 패킷, 코덱 매개변수, `moov` 아톰을 찾지 못했거나 파싱할 수 없는 데이터가 있습니다. | 미디어 플레이어에서 파일이 재생되는지 확인하거나 다시 내보낸 후 다시 시도하세요. |
+| `AUDIO_DURATION_UNKNOWN` | 400 | 오디오 길이를 읽을 수 없어 대상 파일 크기를 계획할 수 없습니다. | 대신 비트레이트 모드를 사용하거나 파일을 다시 내보낸 후 다시 시도하세요. |
+| `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | 파일 크기가 비트레이트를 따르지 않는 출력 형식에 대상 크기가 요청되었습니다. 여기서 Vorbis는 VBR이고 FLAC과 WAV는 무손실입니다. | MP3 또는 M4A 출력을 선택하거나 비트레이트 모드로 전환하세요. |
+| `AUDIO_TARGET_UNREACHABLE` | 400 | 대상 크기가 지원되는 가장 낮은 비트레이트에서 오디오가 도달할 수 있는 크기보다 작습니다. | 더 큰 대상을 선택하거나 먼저 클립을 자르세요. |
 | `ENCODED_TEXT_INVALID` | 400 | Base64 인코딩/디코딩이 Base64가 아닌 입력을 받았습니다. 공백은 무시되며 표준 알파벳과 URL 안전 알파벳을 모두 허용합니다. | 텍스트에 불필요한 문자가 있거나 끝이 잘리지 않았는지 확인하세요. |
 | `DECODED_DATA_NOT_TEXT` | 400 | Base64는 유효하지만 UTF-8 텍스트가 아니라 바이너리 데이터로 디코딩됩니다. | 텍스트를 표시하는 대신 파일로 저장하는 도구로 디코딩하세요. |
 | `PAGE_OUT_OF_RANGE` | 400 | 페이지 범위가 PDF에 없는 페이지를 지정합니다. | 페이지 수를 확인하고 그 안의 범위를 보내세요. |

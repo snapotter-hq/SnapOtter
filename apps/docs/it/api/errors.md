@@ -1,8 +1,8 @@
 ---
 title: "Codici di errore"
 description: "La struttura del corpo dell'errore, i codici stabili e cosa fare per ciascuno."
-i18n_source_hash: ff5f0f462e09
-i18n_provenance: machine
+i18n_source_hash: b572a1bb2bda
+i18n_provenance: human
 i18n_output_hash: 389ed6e89e99
 i18n_hash_version: 2
 ---
@@ -172,6 +172,9 @@ Gli strumenti, le esecuzioni batch e le pipeline che richiedono un bundle AI opz
 | `PDF_PASSWORD_PROTECTED` | 400 | Il PDF è cifrato e questo strumento non può aprirlo. | Lo sblocchi prima con Unlock PDF. |
 | `NO_AUDIO_TRACK` | 400 | Il file non ha un flusso audio che uno strumento audio possa usare. | Invii un file che contenga audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg non è riuscito a leggere l'audio o il video: non ha trovato pacchetti, parametri del codec, l'atom `moov`, oppure ha trovato dati che non riesce ad analizzare. | Verifichi che il file venga riprodotto in un lettore multimediale, oppure lo riesporti, quindi riprovi. |
+| `AUDIO_DURATION_UNKNOWN` | 400 | Non è stato possibile leggere la durata dell'audio, quindi non si può pianificare una dimensione file obiettivo. | Usa invece la modalità bitrate, oppure riesporta il file e riprova. |
+| `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | È stata richiesta una dimensione obiettivo per un formato di output la cui dimensione file non segue il bitrate: qui Vorbis è VBR, mentre FLAC e WAV sono lossless. | Scegli un output MP3 o M4A, oppure passa alla modalità bitrate. |
+| `AUDIO_TARGET_UNREACHABLE` | 400 | L'obiettivo è più piccolo di quanto l'audio possa raggiungere al bitrate più basso supportato. | Scegli un obiettivo più grande, oppure ritaglia prima la clip. |
 | `ENCODED_TEXT_INVALID` | 400 | Base64 Encode / Decode ha ricevuto un input che non è Base64. Gli spazi vengono ignorati e sono accettati sia l'alfabeto standard sia quello URL-safe. | Controlli che nel testo non ci siano caratteri estranei o una fine troncata. |
 | `DECODED_DATA_NOT_TEXT` | 400 | Il Base64 è valido ma si decodifica in dati binari, non in testo UTF-8. | Lo decodifichi con uno strumento che salva un file invece di mostrare il testo. |
 | `PAGE_OUT_OF_RANGE` | 400 | L'intervallo di pagine indica una pagina che il PDF non ha. | Controlli il numero di pagine e invii un intervallo al suo interno. |

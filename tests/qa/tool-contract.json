@@ -10950,8 +10950,16 @@
         "values": ["mp3", "wav", "ogg", "flac", "m4a", null]
       },
       {
+        "key": "mode",
+        "values": ["bitrate", "targetSize", null]
+      },
+      {
         "key": "bitrateKbps",
         "values": [32, 176, 320, null]
+      },
+      {
+        "key": "targetSizeKb",
+        "values": [1, 51, 101, null]
       },
       {
         "key": "sampleRate",
@@ -10970,6 +10978,16 @@
         "why": "wrong type"
       },
       {
+        "key": "mode",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "mode",
+        "value": 12345,
+        "why": "wrong type"
+      },
+      {
         "key": "bitrateKbps",
         "value": 31,
         "why": "below declared min"
@@ -10981,6 +10999,16 @@
       },
       {
         "key": "bitrateKbps",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "targetSizeKb",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "targetSizeKb",
         "value": "not-a-number",
         "why": "wrong type"
       },

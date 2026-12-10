@@ -1,8 +1,8 @@
 ---
 title: "Codes d'erreur"
 description: "La forme du corps d'erreur, les codes stables et la marche à suivre pour chacun."
-i18n_source_hash: ff5f0f462e09
-i18n_provenance: machine
+i18n_source_hash: b572a1bb2bda
+i18n_provenance: human
 i18n_output_hash: 567b9df32dbf
 i18n_hash_version: 2
 ---
@@ -172,6 +172,9 @@ Les outils, les exécutions par lot et les pipelines qui nécessitent un bundle 
 | `PDF_PASSWORD_PROTECTED` | 400 | Le PDF est chiffré et cet outil ne peut pas l'ouvrir. | Déverrouillez-le d'abord avec Unlock PDF. |
 | `NO_AUDIO_TRACK` | 400 | Le fichier n'a pas de flux audio utilisable par un outil audio. | Envoyez un fichier qui contient de l'audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg n'a pas pu lire l'audio ou la vidéo : il n'a trouvé aucun paquet, aucun paramètre de codec, aucun atome `moov`, ou des données qu'il ne sait pas analyser. | Vérifiez que le fichier se lit dans un lecteur multimédia, ou réexportez-le, puis réessayez. |
+| `AUDIO_DURATION_UNKNOWN` | 400 | La durée de l'audio n'a pas pu être lue, donc une taille de fichier cible ne peut pas être planifiée. | Utilisez plutôt le mode débit, ou réexportez le fichier puis réessayez. |
+| `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Une taille cible a été demandée pour un format de sortie dont la taille de fichier ne suit pas son débit : Vorbis est en VBR ici, et FLAC et WAV sont sans perte. | Choisissez une sortie MP3 ou M4A, ou passez en mode débit. |
+| `AUDIO_TARGET_UNREACHABLE` | 400 | La cible est plus petite que ce que l'audio peut atteindre au débit le plus bas pris en charge. | Choisissez une cible plus grande, ou coupez d'abord le clip. |
 | `ENCODED_TEXT_INVALID` | 400 | Base64 Encode / Decode a reçu une entrée qui n'est pas du Base64. Les espaces sont ignorés et l'alphabet standard comme l'alphabet compatible URL sont acceptés. | Vérifiez que le texte ne contient pas de caractères parasites ou une fin tronquée. |
 | `DECODED_DATA_NOT_TEXT` | 400 | Le Base64 est valide mais se décode en données binaires, pas en texte UTF-8. | Décodez-le avec un outil qui enregistre un fichier au lieu d'afficher du texte. |
 | `PAGE_OUT_OF_RANGE` | 400 | La plage de pages désigne une page que le PDF n'a pas. | Vérifiez le nombre de pages et envoyez une plage qui y est contenue. |

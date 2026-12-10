@@ -1,8 +1,8 @@
 ---
 title: "Códigos de erro"
 description: "O formato do corpo de erro, os códigos estáveis e o que fazer em cada caso."
-i18n_source_hash: ff5f0f462e09
-i18n_provenance: machine
+i18n_source_hash: b572a1bb2bda
+i18n_provenance: human
 i18n_output_hash: 618cc38a88e1
 i18n_hash_version: 2
 ---
@@ -172,6 +172,9 @@ Ferramentas, execuções em lote e pipelines que precisam de um pacote de IA opc
 | `PDF_PASSWORD_PROTECTED` | 400 | O PDF está criptografado e esta ferramenta não consegue abri-lo. | Desbloqueie-o primeiro com o Unlock PDF. |
 | `NO_AUDIO_TRACK` | 400 | O arquivo não tem fluxo de áudio para uma ferramenta de áudio usar. | Envie um arquivo que tenha áudio. |
 | `MEDIA_UNDECODABLE` | 400 | O ffmpeg não conseguiu ler o áudio ou o vídeo: não encontrou pacotes, nem parâmetros de codec, nem o átomo `moov`, ou encontrou dados que não consegue interpretar. | Verifique se o arquivo toca em um reprodutor de mídia ou exporte-o novamente, e tente de novo. |
+| `AUDIO_DURATION_UNKNOWN` | 400 | Não foi possível ler a duração do áudio, então um tamanho de arquivo alvo não pode ser planejado. | Use o modo de taxa de bits, ou exporte o arquivo novamente e tente outra vez. |
+| `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Um tamanho alvo foi pedido para um formato de saída cujo tamanho de arquivo não segue a taxa de bits: o Vorbis é VBR aqui, e FLAC e WAV são sem perdas. | Escolha saída MP3 ou M4A, ou mude para o modo de taxa de bits. |
+| `AUDIO_TARGET_UNREACHABLE` | 400 | O alvo é menor do que o áudio consegue atingir na menor taxa de bits suportada. | Escolha um alvo maior, ou corte o clipe primeiro. |
 | `ENCODED_TEXT_INVALID` | 400 | O Base64 Encode / Decode recebeu uma entrada que não é Base64. Espaços em branco são ignorados e são aceitos tanto o alfabeto padrão quanto o seguro para URL. | Verifique se o texto tem caracteres soltos ou o final cortado. |
 | `DECODED_DATA_NOT_TEXT` | 400 | O Base64 é válido, mas é decodificado para dados binários, não para texto UTF-8. | Decodifique-o com uma ferramenta que salve um arquivo em vez de mostrar texto. |
 | `PAGE_OUT_OF_RANGE` | 400 | O intervalo de páginas cita uma página que o PDF não tem. | Verifique o número de páginas e envie um intervalo dentro dele. |
