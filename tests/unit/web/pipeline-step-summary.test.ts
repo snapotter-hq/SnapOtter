@@ -71,6 +71,17 @@ describe("getSettingsSummary", () => {
     expect(getSettingsSummary("crop", { width: 800, height: 600 })).toBe("800 x 600");
   });
 
+  it("summarizes the aspect-pad preset and fill", () => {
+    expect(getSettingsSummary("aspect-pad", { target: "4:5" })).toBe("4:5");
+    expect(getSettingsSummary("aspect-pad", { target: "4:5", fill: "pad" })).toBe("4:5");
+    expect(getSettingsSummary("aspect-pad", { target: "4:5", fill: "crop" })).toBe("4:5 (crop)");
+    expect(getSettingsSummary("aspect-pad", { target: "9:16", fill: "blur" })).toBe("9:16 (blur)");
+    expect(getSettingsSummary("aspect-pad", { target: "custom", ratioW: 21, ratioH: 9 })).toBe(
+      "21:9",
+    );
+    expect(getSettingsSummary("aspect-pad", {})).toBe("");
+  });
+
   it("returns the preset for resize-pdf-pages", () => {
     expect(getSettingsSummary("resize-pdf-pages", { pageSize: "4x6in" })).toBe("4x6in");
   });
