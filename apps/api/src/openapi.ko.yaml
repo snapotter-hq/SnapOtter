@@ -17380,6 +17380,7 @@ paths:
                     - `language` (문자열, 기본값 "auto") - 다음 중 하나: auto, en, de, fr, es, zh, ja, ko, ar. 한국어와 아랍어는 fast 및 레거시 tesseract 별칭에서 지원되지 않습니다
                     - `pages` (문자열, 기본값 "all") - 페이지 선택, 예: "all", "1-3", "1,3,5"
                     - `enhance` (불리언, 선택) - 로컬 대비 개선. fast는 바로 적용하고, 정확도 등급은 보정된 점수가 좋아질 때만 변형을 유지합니다. Best는 기본값 true, Fast/Balanced는 기본값 false
+                    - `outputFormat` (문자열, 기본값 "text") - 다음 중 하나: text, pdf. text는 일반 텍스트 전사본을 반환하고, pdf는 선택한 페이지를 보이지 않는 텍스트 레이어가 있는 검색 가능한 PDF로 반환합니다. pdf는 quality fast에서만 작동하며, balanced와 best는 400 FEATURE_INCOMPATIBLE을 반환합니다. quality를 생략하면 고정밀 등급이 선택될 수 있으므로 quality를 fast로 설정하세요
                     - `engine` (문자열, 지원 중단) - 호환성 별칭: tesseract는 fast로, 레거시 paddleocr 값은 balanced로 매핑되지만 PaddlePaddle은 로드하지 않습니다
                 clientJobId:
                   type: string
@@ -40282,9 +40283,9 @@ x-i18n:
       provenance: machine
       outputHash: 612434be3282
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 05930896f904
+      sourceHash: 7306bbe22b2d
       provenance: machine
-      outputHash: e86f326ac00d
+      outputHash: f5447ec1785f
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine

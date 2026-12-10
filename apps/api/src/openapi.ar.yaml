@@ -17388,6 +17388,7 @@ paths:
                     - `language` (نص، الافتراضي "auto") - واحد من: auto، en، de، fr، es، zh، ja، ko، ar. الكورية والعربية غير مدعومتين في fast ولا في الاسم القديم tesseract
                     - `pages` (نص، الافتراضي "all") - تحديد الصفحات، مثل "all" أو "1-3" أو "1,3,5"
                     - `enhance` (منطقي، اختياري) - تحسين التباين المحلي. يُطبَّق fast هذا التحسين مباشرة، أما المستويات الدقيقة فتحتفظ بالمتغير فقط عندما يحسّن التقييم المعاير النتيجة. الافتراضي true لمستوى Best وfalse لمستويي Fast وBalanced
+                    - `outputFormat` (نص، الافتراضي "text") - واحد من: text، pdf. يعيد text نصًا مكتوبًا عاديًا؛ ويعيد pdf الصفحات المحددة كملف PDF قابل للبحث مع طبقة نص غير مرئية. يعمل pdf فقط مع quality fast؛ ويعيد balanced وbest الرمز 400 FEATURE_INCOMPATIBLE. اضبط quality على fast، لأن حذف quality قد يختار مستوى دقيقًا
                     - `engine` (نص، مهمل) - اسم بديل للتوافق: tesseract يقابل fast؛ وقيمة paddleocr القديمة تقابل balanced لكنها لا تحمّل PaddlePaddle
                 clientJobId:
                   type: string
@@ -40290,9 +40291,9 @@ x-i18n:
       provenance: machine
       outputHash: 21219199b49c
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 05930896f904
+      sourceHash: 7306bbe22b2d
       provenance: machine
-      outputHash: a103dac23f60
+      outputHash: 769be2684d32
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine

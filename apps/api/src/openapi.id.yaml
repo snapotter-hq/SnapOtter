@@ -17386,6 +17386,7 @@ paths:
                     - `language` (string, default "auto") - Salah satu dari: auto, en, de, fr, es, zh, ja, ko, ar. Bahasa Korea dan Arab tidak didukung oleh fast maupun alias tesseract lama
                     - `pages` (string, default "all") - Pilihan halaman, misalnya "all", "1-3", "1,3,5"
                     - `enhance` (boolean, opsional) - Tingkatkan kontras lokal. Fast menerapkannya langsung; tingkat akurat hanya mempertahankan varian ini jika skor terkalibrasi memperbaiki hasil. Default true untuk Best dan false untuk Fast/Balanced
+                    - `outputFormat` (string, default "text") - Salah satu dari: text, pdf. text mengembalikan transkrip teks biasa; pdf mengembalikan halaman yang dipilih sebagai PDF yang dapat dicari dengan lapisan teks tak terlihat. pdf hanya berfungsi dengan quality fast; balanced dan best mengembalikan 400 FEATURE_INCOMPATIBLE. Atur quality ke fast, karena tanpa quality tingkat akurat dapat terpilih
                     - `engine` (string, deprecated) - Alias kompatibilitas: tesseract dipetakan ke fast; nilai paddleocr lama dipetakan ke balanced tetapi tidak memuat PaddlePaddle
                 clientJobId:
                   type: string
@@ -40288,9 +40289,9 @@ x-i18n:
       provenance: machine
       outputHash: 7077f030cecb
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 05930896f904
+      sourceHash: 7306bbe22b2d
       provenance: machine
-      outputHash: 4e32c951f221
+      outputHash: 416d7f7aca93
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine

@@ -17385,6 +17385,7 @@ paths:
                     - `language` (string, default "auto") - इनमें से एक: auto, en, de, fr, es, zh, ja, ko, ar। कोरियाई और अरबी fast और पुराने tesseract alias द्वारा समर्थित नहीं हैं
                     - `pages` (string, default "all") - पेज चयन, जैसे "all", "1-3", "1,3,5"
                     - `enhance` (boolean, optional) - स्थानीय कंट्रास्ट सुधारें। Fast इसे सीधे लागू करता है; accurate टियर वैरिएंट तभी रखते हैं जब कैलिब्रेटेड स्कोरिंग परिणाम बेहतर करे। Best के लिए डिफ़ॉल्ट true और Fast/Balanced के लिए false
+                    - `outputFormat` (string, default "text") - इनमें से एक: text, pdf। text सादे टेक्स्ट में ट्रांसक्रिप्ट लौटाता है; pdf चुने गए पृष्ठों को अदृश्य टेक्स्ट लेयर वाले खोजने योग्य PDF के रूप में लौटाता है। pdf केवल quality fast के साथ काम करता है; balanced और best 400 FEATURE_INCOMPATIBLE लौटाते हैं। quality को fast पर सेट करें, क्योंकि quality छोड़ने पर एक सटीक स्तर चुना जा सकता है
                     - `engine` (string, deprecated) - संगतता alias: tesseract, fast में मैप होता है; पुराना paddleocr मान balanced में मैप होता है लेकिन PaddlePaddle लोड नहीं करता
                 clientJobId:
                   type: string
@@ -40284,9 +40285,9 @@ x-i18n:
       provenance: machine
       outputHash: 048c486cbf3c
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 05930896f904
+      sourceHash: 7306bbe22b2d
       provenance: machine
-      outputHash: c3f838f70f1d
+      outputHash: 31caed15234d
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine

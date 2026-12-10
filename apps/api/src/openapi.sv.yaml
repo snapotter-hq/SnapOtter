@@ -17382,6 +17382,7 @@ paths:
                     - `language` (string, standard "auto") - Ett av: auto, en, de, fr, es, zh, ja, ko, ar. Koreanska och arabiska stöds inte av fast eller det äldre tesseract-aliaset
                     - `pages` (string, standard "all") - Sidval, t.ex. "all", "1-3", "1,3,5"
                     - `enhance` (boolean, valfri) - Förbättra lokal kontrast. Fast tillämpar den direkt; de noggrannare nivåerna behåller varianten endast när den kalibrerade poängsättningen visar att resultatet blir bättre. Standard är true för Best och false för Fast/Balanced
+                    - `outputFormat` (string, standard "text") - En av: text, pdf. text returnerar en transkription som oformaterad text; pdf returnerar de valda sidorna som en sökbar PDF med ett osynligt textlager. pdf fungerar bara med quality fast; balanced och best returnerar 400 FEATURE_INCOMPATIBLE. Sätt quality till fast, eftersom en noggrann nivå kan väljas utan quality
                     - `engine` (string, föråldrad) - Kompatibilitetsalias: tesseract mappas till fast; det äldre värdet paddleocr mappas till balanced men läser inte in PaddlePaddle
                 clientJobId:
                   type: string
@@ -40283,9 +40284,9 @@ x-i18n:
       provenance: machine
       outputHash: 80333efce12b
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 05930896f904
+      sourceHash: 7306bbe22b2d
       provenance: machine
-      outputHash: 0a5c7a9b1bfe
+      outputHash: f334bc811035
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine

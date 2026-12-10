@@ -17386,6 +17386,7 @@ paths:
                     - `language` (dizgi, varsayılan "auto") - Şunlardan biri: auto, en, de, fr, es, zh, ja, ko, ar. Korece ve Arapça, fast ve eski tesseract takma adı tarafından desteklenmez
                     - `pages` (dizgi, varsayılan "all") - Sayfa seçimi, ör. "all", "1-3", "1,3,5"
                     - `enhance` (boolean, isteğe bağlı) - Yerel kontrastı iyileştir. Fast bunu doğrudan uygular; accurate seviyeler varyantı yalnızca kalibre edilmiş puanlama sonucu iyileştirirse korur. Best için varsayılan true, Fast/Balanced için false
+                    - `outputFormat` (dizgi, varsayılan "text") - Şunlardan biri: text, pdf. text düz metin bir döküm döndürür; pdf seçilen sayfaları görünmez bir metin katmanına sahip aranabilir bir PDF olarak döndürür. pdf yalnızca quality fast ile çalışır; balanced ve best 400 FEATURE_INCOMPATIBLE döndürür. quality değerini fast olarak ayarlayın, çünkü quality belirtilmezse hassas bir katman seçilebilir
                     - `engine` (dizgi, kullanımdan kaldırıldı) - Uyumluluk takma adı: tesseract, fast'e eşlenir; eski paddleocr değeri balanced'a eşlenir ancak PaddlePaddle yüklemez
                 clientJobId:
                   type: string
@@ -40287,9 +40288,9 @@ x-i18n:
       provenance: machine
       outputHash: 3790c9de06ca
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 05930896f904
+      sourceHash: 7306bbe22b2d
       provenance: machine
-      outputHash: 1f7d078fbdbb
+      outputHash: 5fbe797be65a
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine

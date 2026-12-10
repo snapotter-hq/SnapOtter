@@ -17388,6 +17388,7 @@ paths:
                     - `language` (cadena, por defecto "auto") - Uno de: auto, en, de, fr, es, zh, ja, ko, ar. El coreano y el árabe no son compatibles con fast ni con el alias heredado tesseract
                     - `pages` (cadena, por defecto "all") - Selección de páginas, p. ej. "all", "1-3", "1,3,5"
                     - `enhance` (booleano, opcional) - Mejorar el contraste local. Fast lo aplica directamente; los niveles accurate conservan la variante solo cuando la puntuación calibrada mejora el resultado. Por defecto true en Best y false en Fast/Balanced
+                    - `outputFormat` (cadena, por defecto "text") - Uno de: text, pdf. text devuelve una transcripción en texto plano; pdf devuelve las páginas seleccionadas como un PDF con búsqueda que tiene una capa de texto invisible. pdf solo funciona con quality fast; balanced y best devuelven 400 FEATURE_INCOMPATIBLE. Establezca quality en fast, porque sin quality se puede seleccionar un nivel preciso
                     - `engine` (cadena, obsoleto) - Alias de compatibilidad: tesseract se asigna a fast; el valor heredado paddleocr se asigna a balanced, pero no carga PaddlePaddle
                 clientJobId:
                   type: string
@@ -40290,9 +40291,9 @@ x-i18n:
       provenance: machine
       outputHash: 914008626afd
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 05930896f904
+      sourceHash: 7306bbe22b2d
       provenance: machine
-      outputHash: 6b731b75da38
+      outputHash: d42e74d23f13
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine

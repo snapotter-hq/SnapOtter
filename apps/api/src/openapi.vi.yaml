@@ -17385,6 +17385,7 @@ paths:
                     - `language` (chuỗi, mặc định "auto") - Một trong: auto, en, de, fr, es, zh, ja, ko, ar. Tiếng Hàn và tiếng Ả Rập không được fast và bí danh tesseract cũ hỗ trợ
                     - `pages` (chuỗi, mặc định "all") - Chọn trang, ví dụ "all", "1-3", "1,3,5"
                     - `enhance` (boolean, tùy chọn) - Cải thiện độ tương phản cục bộ. Fast áp dụng trực tiếp; các mức chính xác chỉ giữ biến thể khi điểm đã hiệu chỉnh cho thấy kết quả tốt hơn. Mặc định là true với Best và false với Fast/Balanced
+                    - `outputFormat` (chuỗi, mặc định "text") - Một trong: text, pdf. text trả về bản chép lời dạng văn bản thuần; pdf trả về các trang đã chọn dưới dạng PDF có thể tìm kiếm với một lớp văn bản ẩn. pdf chỉ hoạt động với quality fast; balanced và best trả về 400 FEATURE_INCOMPATIBLE. Hãy đặt quality thành fast, vì khi bỏ qua quality, hệ thống có thể chọn một cấp chính xác
                     - `engine` (chuỗi, không khuyến khích) - Bí danh tương thích: tesseract ánh xạ sang fast; giá trị paddleocr cũ ánh xạ sang balanced nhưng không tải PaddlePaddle
                 clientJobId:
                   type: string
@@ -40286,9 +40287,9 @@ x-i18n:
       provenance: machine
       outputHash: aa7a4781780d
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 05930896f904
+      sourceHash: 7306bbe22b2d
       provenance: machine
-      outputHash: d20cc7b37c96
+      outputHash: 2ec6bb47e5c9
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine

@@ -17388,6 +17388,7 @@ paths:
                     - `language` (строка, по умолчанию "auto") - Одно из: auto, en, de, fr, es, zh, ja, ko, ar. Корейский и арабский не поддерживаются fast и устаревшим псевдонимом tesseract
                     - `pages` (строка, по умолчанию "all") - Выбор страниц, например "all", "1-3", "1,3,5"
                     - `enhance` (логическое значение, необязательно) - Улучшить локальный контраст. Fast применяет его напрямую; точные уровни сохраняют вариант, только если калиброванная оценка улучшает результат. По умолчанию true для Best и false для Fast/Balanced
+                    - `outputFormat` (строка, по умолчанию "text") - Одно из: text, pdf. text возвращает расшифровку в виде обычного текста; pdf возвращает выбранные страницы как PDF с поиском и невидимым текстовым слоем. pdf работает только с quality fast; balanced и best возвращают 400 FEATURE_INCOMPATIBLE. Задайте для quality значение fast, потому что без quality может быть выбран точный уровень
                     - `engine` (строка, устарело) - Псевдоним совместимости: tesseract соответствует fast; устаревшее значение paddleocr соответствует balanced, но не загружает PaddlePaddle
                 clientJobId:
                   type: string
@@ -40290,9 +40291,9 @@ x-i18n:
       provenance: machine
       outputHash: 40c8c1478d26
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 05930896f904
+      sourceHash: 7306bbe22b2d
       provenance: machine
-      outputHash: 495551d8bf5c
+      outputHash: 5f8298d4c266
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine
