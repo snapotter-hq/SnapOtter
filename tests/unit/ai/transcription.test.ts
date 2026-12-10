@@ -67,6 +67,29 @@ describe("transcribeAudio", () => {
       expect(JSON.parse(args[1]).model).toBe("medium");
     });
 
+    it("passes the selected model to the sidecar memory gate", async () => {
+      await transcribeAudio(FAKE_AUDIO, {
+        language: "auto",
+        model: "medium",
+        toolId: "transcribe-audio",
+      });
+
+      const options = vi.mocked(runPythonWithProgress).mock.calls[0]?.[2];
+      expect(options).toEqual(
+        expect.objectContaining({
+          toolId: "transcribe-audio",
+          memoryOptions: { modelSize: "medium" },
+        }),
+      );
+    });
+
+    it("passes the bundled small model to the memory gate by default", async () => {
+      await transcribeAudio(FAKE_AUDIO, { language: "auto" });
+
+      const options = vi.mocked(runPythonWithProgress).mock.calls[0]?.[2];
+      expect(options?.memoryOptions).toEqual({ modelSize: "small" });
+    });
+
     it("always includes task: transcribe", async () => {
       await transcribeAudio(FAKE_AUDIO, { language: "ja" });
 
