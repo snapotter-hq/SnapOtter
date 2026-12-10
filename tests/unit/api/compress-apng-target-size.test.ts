@@ -23,6 +23,21 @@ async function compressToTarget(source: Buffer, targetSizeKb: number) {
   );
 }
 
+// processV2 is the path that carries resultPayload to the client.
+async function compressToTargetV2(source: Buffer, targetSizeKb: number) {
+  const processV2 = compressConfig().processV2;
+  if (!processV2) throw new Error("compress processV2 must be registered");
+  const out = await processV2({
+    inputs: [{ buffer: source, filename: "animated.apng", ref: "uploads/test/animated.apng" }],
+    settings: { mode: "targetSize", targetSizeKb },
+    scratchDir: "/tmp",
+    signal: new AbortController().signal,
+    report: () => undefined,
+  });
+  if (!out.buffer) throw new Error("compress must return a buffer");
+  return { buffer: out.buffer, resultPayload: out.resultPayload };
+}
+
 // The APNG fixture is 1,307 bytes with four 48x48 frames at 200 ms each, and a
 // lossless re-encode of all four is 1,265 bytes.
 describe("compress target size on an animated PNG (#5894)", () => {
@@ -36,6 +51,18 @@ describe("compress target size on an animated PNG (#5894)", () => {
     const frames = apngFrameCount(out.buffer);
     expect(frames).toBeGreaterThanOrEqual(2);
     expect(frames).toBeLessThan(4);
+  });
+
+  // #5930: the result says how many frames it kept, so the UI can tell the user.
+  it("reports the frames it kept out of the original", async () => {
+    const source = readFixture(fixtures.image.animated.apng);
+
+    const out = await compressToTargetV2(source, 1);
+
+    expect(out.resultPayload).toMatchObject({
+      targetKb: 1,
+      frames: { kept: apngFrameCount(out.buffer), original: 4 },
+    });
   });
 
   it("keeps the animation's total duration when it drops frames", async () => {
@@ -52,9 +79,10 @@ describe("compress target size on an animated PNG (#5894)", () => {
   it("keeps every frame when the target already fits", async () => {
     const source = readFixture(fixtures.image.animated.apng);
 
-    const out = await compressToTarget(source, Math.ceil(source.length / 1000));
+    const out = await compressToTargetV2(source, Math.ceil(source.length / 1000));
 
     expect(apngFrameCount(out.buffer)).toBe(4);
+    expect(out.resultPayload?.frames).toBeUndefined();
   });
 
   it("refuses clearly when even two frames and the smallest size miss the target", async () => {

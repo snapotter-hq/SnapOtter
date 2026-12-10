@@ -212,21 +212,26 @@ export function CompressControls({
  * (#1272). The server sets resizedTo only on that path.
  */
 /**
- * Says when compress had to scale an image down to fit its target (#1272),
- * from the selected file's own result. After a batch it also sums up how many
- * files were scaled down, since a batch otherwise settles every file as done
- * whatever happened to it (#1292).
+ * Says when compress had to scale an image down to fit its target (#1272), or
+ * keep fewer frames of an animated PNG (#5930), from the selected file's own
+ * result. After a batch it also sums up how many files were scaled down or
+ * lost frames, since a batch otherwise settles every file as done whatever
+ * happened to it (#1292).
  */
 export function CompressResizeNote() {
   const { t } = useTranslation();
   const { entries, currentEntry } = useFileStore();
   const done = entries.filter((entry) => entry.status === "completed");
   const resized = done.filter((entry) => entry.resultNotes?.resizedTo);
+  const reduced = done.filter((entry) => entry.resultNotes?.frames);
   const notes = currentEntry?.status === "completed" ? currentEntry.resultNotes : null;
   const summaryKb = resized[0]?.resultNotes?.targetKb;
+  const framesSummaryKb = reduced[0]?.resultNotes?.targetKb;
   const showSummary = entries.length > 1 && resized.length > 0 && summaryKb != null;
+  const showFramesSummary = entries.length > 1 && reduced.length > 0 && framesSummaryKb != null;
   const showFileLine = notes?.resizedTo != null && notes.targetKb != null;
-  if (!showSummary && !showFileLine) return null;
+  const showFramesLine = notes?.frames != null && notes.targetKb != null;
+  if (!showSummary && !showFramesSummary && !showFileLine && !showFramesLine) return null;
   return (
     <>
       {showSummary && (
@@ -238,11 +243,29 @@ export function CompressResizeNote() {
           })}
         </p>
       )}
+      {showFramesSummary && (
+        <p className="text-xs font-medium text-foreground" data-testid="compress-frames-summary">
+          {format(t.toolSettings.compress.batchFramesDropped, {
+            count: reduced.length,
+            total: entries.length,
+            size: framesSummaryKb,
+          })}
+        </p>
+      )}
       {showFileLine && notes?.resizedTo && (
         <p className="text-xs text-foreground" data-testid="compress-resized-note">
           {format(t.toolSettings.compress.resizedToFit, {
             width: notes.resizedTo.width,
             height: notes.resizedTo.height,
+            size: notes.targetKb ?? "",
+          })}
+        </p>
+      )}
+      {showFramesLine && notes?.frames && (
+        <p className="text-xs text-foreground" data-testid="compress-frames-note">
+          {format(t.toolSettings.compress.framesDroppedToFit, {
+            kept: notes.frames.kept,
+            original: notes.frames.original,
             size: notes.targetKb ?? "",
           })}
         </p>

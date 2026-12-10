@@ -1605,6 +1605,9 @@ export const ko: TranslationKeys = {
       submitTarget: "{size} KB로 압축",
       resizedToFit: "{size} KB에 맞추기 위해 {width} × {height} 크기로 축소했습니다",
       batchResized: "이미지 {total}개 중 {count}개를 {size} KB에 맞추기 위해 축소했습니다.",
+      framesDroppedToFit: "{size} KB에 맞추기 위해 프레임 {original}개 중 {kept}개를 유지했습니다",
+      batchFramesDropped:
+        "이미지 {total}개 중 {count}개의 프레임을 {size} KB에 맞추기 위해 줄였습니다.",
       progressLabel: "압축 중",
       original: "원본: {size} KB",
       processed: "처리 후: {size} KB",
@@ -6568,6 +6571,7 @@ export const ko: TranslationKeys = {
     zoomControls: "확대/축소 컨트롤",
     dragToReorder: "드래그하여 순서 변경",
     resultResizedToFit: "목표 크기에 맞추기 위해 축소함",
+    resultFramesDropped: "목표 크기에 맞추기 위해 프레임을 줄임",
     resultMissedTarget: "목표 크기에 도달하지 못함",
     reverseOrder: "순서 뒤집기",
     removeFile: "{name} 제거",

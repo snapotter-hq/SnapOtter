@@ -35,7 +35,7 @@ import { useTranslation } from "@/contexts/i18n-context";
 import { quietImport } from "@/lib/chunk-reload";
 import { format } from "@/lib/format";
 import { pdfDocumentOptions } from "@/lib/pdfjs-options";
-import { hasResultWarning } from "@/lib/result-notes";
+import { hasResultWarning, resultWarningKey } from "@/lib/result-notes";
 import type { FileEntry, PreviewKind } from "@/stores/file-store";
 
 const BROWSER_IMG_EXTS = new Set(["jpg", "jpeg", "png", "gif", "webp", "svg", "bmp", "avif"]);
@@ -311,8 +311,7 @@ function ThumbTile({
   // target, gets a warning mark instead of the check (#1292). The mark is
   // aria-hidden so the tile's accessible name stays the filename.
   const warning = entry.status === "completed" && hasResultWarning(entry.resultNotes);
-  const warningLabel =
-    entry.resultNotes?.targetMet === false ? t.a11y.resultMissedTarget : t.a11y.resultResizedToFit;
+  const warningLabel = t.a11y[resultWarningKey(entry.resultNotes)];
   return (
     <>
       <button

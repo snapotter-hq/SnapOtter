@@ -50,6 +50,13 @@ interface ApngSource {
   loop: number;
 }
 
+interface ApngTargetResult {
+  buffer: Buffer;
+  resizedTo?: { width: number; height: number };
+  /** Set only when frames were dropped, so the result can say so (#5930). */
+  frames?: { kept: number; original: number };
+}
+
 /**
  * Squeeze an APNG under a byte target (#5894).
  *
@@ -65,8 +72,10 @@ async function compressApngToTarget(
   inputBuffer: Buffer,
   info: ApngSource,
   targetBytes: number,
-): Promise<{ buffer: Buffer; resizedTo?: { width: number; height: number } }> {
+): Promise<ApngTargetResult> {
   const frames = await decodeApngFrames(inputBuffer);
+  const framesKept = (kept: number) =>
+    kept < frames.length ? { frames: { kept, original: frames.length } } : {};
 
   const full = await encodeApng(frames, info.delays, info.loop);
   if (full.length <= targetBytes) return { buffer: full };
@@ -76,19 +85,19 @@ async function compressApngToTarget(
   if (frames.length > MIN_APNG_FRAMES) {
     let low = MIN_APNG_FRAMES;
     let high = frames.length - 1;
-    let best: Buffer | null = null;
+    let best: { buffer: Buffer; kept: number } | null = null;
     while (low <= high) {
       const keep = Math.floor((low + high) / 2);
       const sample = sampleApngFrames(frames, info.delays, keep);
       const candidate = await encodeApng(sample.frames, sample.delays, info.loop);
       if (candidate.length <= targetBytes) {
-        best = candidate;
+        best = { buffer: candidate, kept: keep };
         low = keep + 1;
       } else {
         high = keep - 1;
       }
     }
-    if (best) return { buffer: best };
+    if (best) return { buffer: best.buffer, ...framesKept(best.kept) };
   }
 
   const floorSample = sampleApngFrames(frames, info.delays, MIN_APNG_FRAMES);
@@ -107,7 +116,11 @@ async function compressApngToTarget(
     );
     const candidate = await encodeApng(resized, floorSample.delays, info.loop);
     if (candidate.length <= targetBytes) {
-      return { buffer: candidate, resizedTo: { width, height } };
+      return {
+        buffer: candidate,
+        resizedTo: { width, height },
+        ...framesKept(floorSample.frames.length),
+      };
     }
   }
 
@@ -171,7 +184,8 @@ async function runCompress(inputBuffer: Buffer, settings: CompressSettings, file
   // first and then size, the levers the container actually has (#1181, #5894).
   if (needsPerFrame(animation)) {
     let buffer: Buffer;
-    let resizedTo: { width: number; height: number } | undefined;
+    let resizedTo: ApngTargetResult["resizedTo"];
+    let frames: ApngTargetResult["frames"];
     try {
       if (targetKb !== undefined) {
         const result = await compressApngToTarget(
@@ -186,6 +200,7 @@ async function runCompress(inputBuffer: Buffer, settings: CompressSettings, file
         );
         buffer = result.buffer;
         resizedTo = result.resizedTo;
+        frames = result.frames;
       } else {
         const perFrame = await runPerFrame(inputBuffer, outputFormatFor("png"), async (frame) =>
           sharp(frame).png({ compressionLevel: 9, adaptiveFiltering: true }).toBuffer(),
@@ -200,7 +215,7 @@ async function runCompress(inputBuffer: Buffer, settings: CompressSettings, file
       buffer,
       filename,
       contentType: outputFormat.contentType,
-      resultPayload: targetKb ? { targetKb, resizedTo } : undefined,
+      resultPayload: targetKb ? { targetKb, resizedTo, frames } : undefined,
     };
   }
 

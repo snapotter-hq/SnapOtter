@@ -1671,6 +1671,9 @@ export const nl: TranslationKeys = {
       resizedToFit: "Verkleind tot {width} × {height} om binnen {size} KB te passen",
       batchResized:
         "{count} van {total} afbeeldingen zijn verkleind om binnen {size} KB te passen.",
+      framesDroppedToFit: "{kept} van {original} frames behouden om binnen {size} KB te passen",
+      batchFramesDropped:
+        "Bij {count} van {total} afbeeldingen zijn frames weggelaten om binnen {size} KB te passen.",
       progressLabel: "Comprimeren",
       original: "Origineel: {size} KB",
       processed: "Verwerkt: {size} KB",
@@ -6699,6 +6702,7 @@ export const nl: TranslationKeys = {
     zoomControls: "Zoombediening",
     dragToReorder: "Sleep om te herordenen",
     resultResizedToFit: "Verkleind om binnen de doelgrootte te passen",
+    resultFramesDropped: "Frames weggelaten om binnen de doelgrootte te passen",
     resultMissedTarget: "Doelgrootte niet gehaald",
     reverseOrder: "Volgorde omkeren",
     removeFile: "{name} verwijderen",

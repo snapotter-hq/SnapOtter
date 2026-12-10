@@ -1662,6 +1662,9 @@ export const id: TranslationKeys = {
       submitTarget: "Kompres ke {size} KB",
       resizedToFit: "Diubah ukurannya menjadi {width} × {height} agar muat dalam {size} KB",
       batchResized: "{count} dari {total} gambar diperkecil agar muat dalam {size} KB.",
+      framesDroppedToFit: "Mempertahankan {kept} dari {original} frame agar muat dalam {size} KB",
+      batchFramesDropped:
+        "Frame dikurangi pada {count} dari {total} gambar agar muat dalam {size} KB.",
       progressLabel: "Mengompresi",
       original: "Asli: {size} KB",
       processed: "Diproses: {size} KB",
@@ -6664,6 +6667,7 @@ export const id: TranslationKeys = {
     zoomControls: "Kontrol zoom",
     dragToReorder: "Seret untuk mengurutkan ulang",
     resultResizedToFit: "Diperkecil agar muat dalam ukuran target",
+    resultFramesDropped: "Frame dikurangi agar muat dalam ukuran target",
     resultMissedTarget: "Tidak mencapai ukuran target",
     reverseOrder: "Balik urutan",
     removeFile: "Hapus {name}",

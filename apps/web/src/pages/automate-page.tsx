@@ -51,7 +51,7 @@ import { downloadBlob, formatFileSize, triggerDownload } from "@/lib/download";
 import { format, plural } from "@/lib/format";
 import { withAnalytics } from "@/lib/lazy-analytics";
 import { openFileInput } from "@/lib/open-file-input";
-import { hasResultWarning } from "@/lib/result-notes";
+import { hasResultWarning, resultWarningKey } from "@/lib/result-notes";
 import { reportRunEndFailure } from "@/lib/run-end-report";
 import { runEndWrites } from "@/lib/run-teardown";
 import { cn } from "@/lib/utils";
@@ -136,7 +136,7 @@ function ResultWarning({ notes }: { notes: ResultNotes | null | undefined }) {
       className="flex shrink-0 items-center gap-1 whitespace-nowrap text-xs text-amber-700 dark:text-amber-400"
     >
       <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      {notes?.targetMet === false ? t.a11y.resultMissedTarget : t.a11y.resultResizedToFit}
+      {t.a11y[resultWarningKey(notes)]}
     </span>
   );
 }

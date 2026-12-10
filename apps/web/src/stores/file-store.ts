@@ -61,6 +61,8 @@ export function displayStoredError(
  */
 export interface ResultNotes {
   resizedTo?: { width: number; height: number };
+  /** Compress kept fewer frames of an animated PNG to fit its target (#5930). */
+  frames?: { kept: number; original: number };
   targetKb?: number;
   targetMet?: boolean;
   /** Compress's minimum-size mode: the floor it aimed for, and what it did (#1065). */

@@ -1624,6 +1624,9 @@ export const ja: TranslationKeys = {
       submitTarget: "{size} KBに圧縮",
       resizedToFit: "{size} KBに収めるため{width} × {height}に縮小しました",
       batchResized: "{total}枚中{count}枚の画像を{size} KBに収めるため縮小しました。",
+      framesDroppedToFit: "{size} KBに収めるため{original}フレーム中{kept}フレームを残しました",
+      batchFramesDropped:
+        "{total}枚中{count}枚の画像で、{size} KBに収めるためフレームを減らしました。",
       progressLabel: "圧縮中",
       original: "元：{size} KB",
       processed: "処理後：{size} KB",
@@ -6622,6 +6625,7 @@ export const ja: TranslationKeys = {
     zoomControls: "ズームコントロール",
     dragToReorder: "ドラッグして並べ替え",
     resultResizedToFit: "目標サイズに収めるため縮小しました",
+    resultFramesDropped: "目標サイズに収めるためフレームを減らしました",
     resultMissedTarget: "目標サイズに届きませんでした",
     reverseOrder: "順序を逆にする",
     removeFile: "{name} を削除",

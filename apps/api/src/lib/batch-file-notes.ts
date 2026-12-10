@@ -9,6 +9,8 @@ import { FILE_NOTES_ALL_FILES } from "@snapotter/shared";
  */
 export interface BatchFileNotes {
   resizedTo?: { width: number; height: number };
+  /** Compress kept fewer frames of an animated PNG to fit (#5930). */
+  frames?: { kept: number; original: number };
   targetKb?: number;
   targetMet?: boolean;
   deepEnhanceSkipped?: DeepEnhanceSkipReason;
@@ -62,7 +64,8 @@ const DEEP_ENHANCE_SKIP_REASONS: ReadonlySet<string> = new Set([
 
 /**
  * The note for one child's stored result, or undefined when there is nothing
- * to warn about. Only a scaled-down image, a missed target, a skipped Deep
+ * to warn about. Only a scaled-down image, an animation that lost frames, a
+ * missed target, a skipped Deep
  * Enhance, a chart that left rows out, a PDF with wholly or partly unreadable
  * pages, or a tool's own warning (#5704) gets one: every target-size result
  * carries targetKb, and sending that for every file would grow X-File-Notes
@@ -78,6 +81,10 @@ export function pickBatchFileNotes(
   const resized = result.resizedTo as { width?: unknown; height?: unknown } | undefined;
   if (resized && typeof resized.width === "number" && typeof resized.height === "number") {
     notes.resizedTo = { width: resized.width, height: resized.height };
+  }
+  const frames = result.frames as { kept?: unknown; original?: unknown } | undefined;
+  if (frames && typeof frames.kept === "number" && typeof frames.original === "number") {
+    notes.frames = { kept: frames.kept, original: frames.original };
   }
   if (result.targetMet === false) notes.targetMet = false;
   const skipped = result.deepEnhanceSkipped;
