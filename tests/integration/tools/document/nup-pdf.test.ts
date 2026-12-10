@@ -86,6 +86,33 @@ describe.skipIf(!pdfcpuAvailable())("nup-pdf (requires pdfcpu)", () => {
     expect(borderOn.length).toBe(defaultPayload.length);
     expect(borderOff.length).toBeLessThan(borderOn.length);
   }, 60_000);
+
+  it("applies the chosen page margin without changing the sheet count", async () => {
+    const download = async (settings: Record<string, unknown>) => {
+      const res = await runTool(settings);
+      expect(res.statusCode).toBe(200);
+      const envelope = JSON.parse(res.body);
+      const dl = await testApp.app.inject({ method: "GET", url: envelope.downloadUrl });
+      expect(dl.statusCode).toBe(200);
+      return dl.rawPayload;
+    };
+
+    const withDefault = await download({ perSheet: 2 });
+    const withMargin = await download({ perSheet: 2, margin: 24 });
+
+    // A different scale per cell changes the content stream, so identical
+    // bytes would mean the route dropped the setting.
+    expect(withMargin.equals(withDefault)).toBe(false);
+
+    const dir = mkdtempSync(join(tmpdir(), "nup-pdf-margin-"));
+    try {
+      const outPath = join(dir, "nup-margin.pdf");
+      writeFileSync(outPath, withMargin);
+      expect(await qpdfPageCount(outPath)).toBe(2);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 60_000);
 });
 
 describe("nup-pdf validation (ungated)", () => {

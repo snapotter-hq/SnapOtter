@@ -1,7 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { NupValue } from "@snapotter/doc-engine";
-import { pdfcpuNup } from "@snapotter/doc-engine";
+import { MAX_NUP_MARGIN_POINTS, type NupValue, pdfcpuNup } from "@snapotter/doc-engine";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { createToolRoute } from "../tool-factory.js";
@@ -20,6 +19,9 @@ const settingsSchema = z.object({
     .default(2),
   // Stays on to match pdfcpu's default so saved pipelines render unchanged.
   border: z.boolean().default(true),
+  // Points around each imposed page. 0 keeps pdfcpu's default so saved
+  // pipelines render unchanged.
+  margin: z.number().min(0).max(MAX_NUP_MARGIN_POINTS).default(0),
 });
 
 export function registerNupPdf(app: FastifyInstance) {
@@ -41,6 +43,7 @@ export function registerNupPdf(app: FastifyInstance) {
       await pdfcpuNup(inPath, settings.perSheet as NupValue, outPath, {
         signal: ctx.signal,
         border: settings.border,
+        margin: settings.margin,
       });
       ctx.report(90, "Done");
 

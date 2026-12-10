@@ -41,6 +41,7 @@ vi.mock("../../../apps/api/src/lib/object-storage.js", async (importOriginal) =>
 }));
 
 vi.mock("@snapotter/doc-engine", () => ({
+  MAX_NUP_MARGIN_POINTS: 72,
   assertCropFits: vi.fn(),
   convertDocument: vi.fn(),
   gsCompressPdfTuned: vi.fn(),
@@ -1897,7 +1898,19 @@ describe("ghostscript, libreoffice, pdfcpu, and qpdf route signal forwarding (#3
         join(scratchDir, "in-doc.pdf"),
         4,
         join(scratchDir, "doc_nup.pdf"),
-        { signal: nupCtx.signal, border: true },
+        { signal: nupCtx.signal, border: true, margin: 0 },
+      );
+
+      const nupMarginCtx = {
+        ...createCtx(scratchDir, "doc.pdf"),
+        settings: { perSheet: 4, border: false, margin: 12 },
+      };
+      await getToolConfig("nup-pdf")?.processV2?.(nupMarginCtx);
+      expect(pdfcpuNup).toHaveBeenLastCalledWith(
+        join(scratchDir, "in-doc.pdf"),
+        4,
+        join(scratchDir, "doc_nup.pdf"),
+        { signal: nupMarginCtx.signal, border: false, margin: 12 },
       );
 
       const bookletCtx = { ...createCtx(scratchDir, "doc.pdf"), settings: { perSheet: 2 } };

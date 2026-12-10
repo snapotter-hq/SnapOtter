@@ -4280,6 +4280,7 @@ export const de: TranslationKeys = {
     "nup-pdf": {
       perSheet: "Seiten pro Blatt",
       border: "Seitenrahmen",
+      margin: "Rand (Punkte)",
       submit: "Anordnen",
       submitBatch: "Anordnen ({count} Dateien)",
       progressLabel: "Wird angeordnet",

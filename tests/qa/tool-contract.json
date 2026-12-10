@@ -12053,6 +12053,10 @@
       {
         "key": "border",
         "values": [true, false, null]
+      },
+      {
+        "key": "margin",
+        "values": [0, 36, 72, null]
       }
     ],
     "invalidProbes": [
@@ -12079,6 +12083,21 @@
       {
         "key": "border",
         "value": "yes-please",
+        "why": "wrong type"
+      },
+      {
+        "key": "margin",
+        "value": -1,
+        "why": "below declared min"
+      },
+      {
+        "key": "margin",
+        "value": 73,
+        "why": "above declared max"
+      },
+      {
+        "key": "margin",
+        "value": "not-a-number",
         "why": "wrong type"
       }
     ]

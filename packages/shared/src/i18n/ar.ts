@@ -4271,6 +4271,7 @@ export const ar: TranslationKeys = {
     "nup-pdf": {
       perSheet: "صفحات لكل ورقة",
       border: "حدود الصفحات",
+      margin: "الهامش (نقاط)",
       submit: "ترتيب",
       submitBatch: "ترتيب ({count} ملفات)",
       progressLabel: "جارٍ الترتيب",

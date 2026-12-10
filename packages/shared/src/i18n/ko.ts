@@ -4185,6 +4185,7 @@ export const ko: TranslationKeys = {
     "nup-pdf": {
       perSheet: "시트당 페이지 수",
       border: "페이지 테두리",
+      margin: "여백(포인트)",
       submit: "배열",
       submitBatch: "배열 ({count}개 파일)",
       progressLabel: "배열 중",

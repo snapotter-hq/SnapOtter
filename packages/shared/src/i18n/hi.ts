@@ -4000,6 +4000,7 @@ export const hi: TranslationKeys = {
     "nup-pdf": {
       perSheet: "प्रति शीट पृष्ठ",
       border: "पृष्ठ बॉर्डर",
+      margin: "मार्जिन (पॉइंट)",
       submit: "व्यवस्थित करें",
       submitBatch: "व्यवस्थित करें ({count} फ़ाइलें)",
       progressLabel: "व्यवस्थित हो रहा है",
