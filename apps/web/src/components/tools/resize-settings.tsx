@@ -157,7 +157,9 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
       } else {
         if (width) settings.width = Number(width);
         if (height) settings.height = Number(height);
-        settings.fit = fit;
+        // Exam rows keep the presets tab's cover fit, as they did before the
+        // platform presets took their own fit control.
+        settings.fit = "cover";
       }
       settings.withoutEnlargement = withoutEnlargement;
     } else {
