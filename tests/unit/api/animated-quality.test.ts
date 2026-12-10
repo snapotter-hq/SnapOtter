@@ -8,10 +8,15 @@
  * animated did not.
  */
 
+import type { FastifyInstance } from "fastify";
 import sharp from "sharp";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { runPerFrame } from "../../../apps/api/src/lib/animated-image.js";
+import { decodeApngFrames, encodeApng, readApng } from "../../../apps/api/src/lib/apng.js";
 import { outputFormatFor } from "../../../apps/api/src/lib/output-format.js";
+import { getToolConfig } from "../../../apps/api/src/routes/tool-factory.js";
+import { registerCompress } from "../../../apps/api/src/routes/tools/compress.js";
+import { fixtures, readFixture } from "../../fixtures/index.js";
 
 const SIZE = 64;
 const DELAY = [100, 120, 140];
@@ -66,5 +71,88 @@ describe("runPerFrame encoder options (#5103)", () => {
     const meta = await sharp(out as Buffer).metadata();
     expect(meta.pages).toBe(DELAY.length);
     expect(meta.delay).toEqual(DELAY);
+  });
+});
+
+describe("APNG compression options reach encodeApng once per frame (#5932)", () => {
+  beforeAll(() => {
+    registerCompress({ post: () => undefined } as unknown as FastifyInstance);
+  });
+
+  it("forwards PNG options through runPerFrame without a second re-encode", async () => {
+    const input = readFixture(fixtures.image.animated.apng);
+    const info = readApng(input);
+    if (!info) throw new Error("fixture must be an APNG");
+    const delays = info.frames.map((frame) => frame.delayMs);
+    const maxOpts = { compressionLevel: 9, adaptiveFiltering: true };
+
+    const pngSpy = vi.spyOn(sharp.prototype, "png");
+    let out: Buffer | undefined;
+    let level9Count = 0;
+    let totalCalls = 0;
+    try {
+      out = await runPerFrame(
+        input,
+        { ...outputFormatFor("png"), encoderOptions: maxOpts },
+        identity,
+      );
+      level9Count = pngSpy.mock.calls.filter(
+        ([opts]) => opts?.compressionLevel === 9 && opts?.adaptiveFiltering === true,
+      ).length;
+      totalCalls = pngSpy.mock.calls.length;
+    } finally {
+      pngSpy.mockRestore();
+    }
+    expect(level9Count).toBe(info.frames.length);
+    // At most one decode PNG plus one final level-9 encode per frame; no
+    // intermediate mapFrames re-encode.
+    expect(totalCalls).toBeLessThanOrEqual(info.frames.length * 2);
+
+    const expected = await encodeApng(await decodeApngFrames(input), delays, info.loop, maxOpts);
+    const fast = await runPerFrame(
+      input,
+      {
+        ...outputFormatFor("png"),
+        encoderOptions: { compressionLevel: 0, adaptiveFiltering: false },
+      },
+      identity,
+    );
+
+    expect(out).toBeDefined();
+    expect(fast).toBeDefined();
+    expect(out?.equals(expected)).toBe(true);
+    expect((out as Buffer).length).toBeLessThan((fast as Buffer).length);
+  });
+
+  it("compress writes level-9 APNG output without discarding the frame encode", async () => {
+    const input = readFixture(fixtures.image.animated.apng);
+    const info = readApng(input);
+    if (!info) throw new Error("fixture must be an APNG");
+    const delays = info.frames.map((frame) => frame.delayMs);
+    const compress = getToolConfig("compress");
+    if (!compress) throw new Error("compress must be registered");
+
+    const pngSpy = vi.spyOn(sharp.prototype, "png");
+    let buffer: Buffer;
+    let level9Count = 0;
+    let totalCalls = 0;
+    try {
+      const result = await compress.process(input, { mode: "quality", quality: 80 }, "anim.apng");
+      buffer = result.buffer;
+      level9Count = pngSpy.mock.calls.filter(
+        ([opts]) => opts?.compressionLevel === 9 && opts?.adaptiveFiltering === true,
+      ).length;
+      totalCalls = pngSpy.mock.calls.length;
+    } finally {
+      pngSpy.mockRestore();
+    }
+    expect(level9Count).toBe(info.frames.length);
+    expect(totalCalls).toBeLessThanOrEqual(info.frames.length * 2);
+
+    const expected = await encodeApng(await decodeApngFrames(input), delays, info.loop, {
+      compressionLevel: 9,
+      adaptiveFiltering: true,
+    });
+    expect(buffer.equals(expected)).toBe(true);
   });
 });
