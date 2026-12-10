@@ -17330,6 +17330,7 @@ paths:
                     - `language` (สตริง, ค่าเริ่มต้น "auto") - หนึ่งใน: auto, en, de, fr, es, zh, ja, ko, ar ภาษาเกาหลีและอาหรับไม่รองรับใน fast และ alias tesseract รุ่นเก่า
                     - `pages` (สตริง, ค่าเริ่มต้น "all") - การเลือกหน้า เช่น "all", "1-3", "1,3,5"
                     - `enhance` (boolean, ไม่บังคับ) - ปรับปรุงคอนทราสต์เฉพาะที่ Fast ใช้โดยตรง ส่วนระดับ accurate จะคงการปรับไว้เฉพาะเมื่อการให้คะแนนที่ปรับเทียบแล้วทำให้ผลลัพธ์ดีขึ้น ค่าเริ่มต้นเป็น true สำหรับ Best และ false สำหรับ Fast/Balanced
+                    - `outputFormat` (สตริง, ค่าเริ่มต้น "text") - ค่าใดค่าหนึ่งต่อไปนี้: text, pdf โดย text ส่งคืนข้อความถอดความแบบข้อความธรรมดา และ pdf ส่งคืนหน้าที่เลือกเป็น PDF ที่ค้นหาได้พร้อมชั้นข้อความที่มองไม่เห็น pdf ใช้ได้กับ quality fast เท่านั้น ส่วน balanced และ best จะส่งคืน 400 FEATURE_INCOMPATIBLE ให้ตั้งค่า quality เป็น fast เพราะหากไม่ระบุ quality ระบบอาจเลือกระดับความแม่นยำสูง
                     - `engine` (สตริง, เลิกใช้งานแล้ว) - alias เพื่อความเข้ากันได้: tesseract จับคู่กับ fast ค่า paddleocr รุ่นเก่าจับคู่กับ balanced แต่จะไม่โหลด PaddlePaddle
                 clientJobId:
                   type: string
@@ -40217,9 +40218,9 @@ x-i18n:
       provenance: machine
       outputHash: 687043d35737
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 05930896f904
+      sourceHash: 7306bbe22b2d
       provenance: machine
-      outputHash: bd3287ca55a1
+      outputHash: 0e5aa9323ff9
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine

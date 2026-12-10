@@ -17382,6 +17382,7 @@ paths:
                     - `language` (Zeichenkette, Standard "auto") - Eines von: auto, en, de, fr, es, zh, ja, ko, ar. Koreanisch und Arabisch werden von fast und vom älteren Tesseract-Alias nicht unterstützt
                     - `pages` (Zeichenkette, Standard "all") - Seitenauswahl, z. B. "all", "1-3", "1,3,5"
                     - `enhance` (boolean, optional) - Lokalen Kontrast verbessern. fast wendet dies direkt an; die accurate-Stufen behalten die Variante nur, wenn die kalibrierte Bewertung das Ergebnis verbessert. Standard ist true für Best und false für Fast/Balanced
+                    - `outputFormat` (Zeichenkette, Standard "text") - Eines von: text, pdf. text gibt ein Transkript als reinen Text zurück; pdf gibt die ausgewählten Seiten als durchsuchbares PDF mit einer unsichtbaren Textebene zurück. pdf funktioniert nur mit quality fast; balanced und best geben 400 FEATURE_INCOMPATIBLE zurück. Setzen Sie quality auf fast, weil ohne quality eine accurate-Stufe gewählt werden kann
                     - `engine` (Zeichenkette, veraltet) - Kompatibilitätsalias: tesseract entspricht fast; der ältere Wert paddleocr entspricht balanced, lädt aber kein PaddlePaddle
                 clientJobId:
                   type: string
@@ -40284,9 +40285,9 @@ x-i18n:
       provenance: machine
       outputHash: f7e6419ea81f
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 05930896f904
+      sourceHash: 7306bbe22b2d
       provenance: machine
-      outputHash: d803262b7df2
+      outputHash: 87f0a047d227
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine
