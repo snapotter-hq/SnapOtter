@@ -168,9 +168,9 @@ export interface TestAppOptions {
   /**
    * Install the production response envelope (`addResponseEnvelope`): a JSON
    * error body at 400+ gets a stable `code` and `requestId`, and a 202 with a
-   * `statusUrl` gets a `Location` header. Off by default because the exact-body
-   * assertions in the wider suite pin the un-enveloped shape (#5828); a file
-   * that opts in must widen those assertions.
+   * `statusUrl` gets a `Location` header. On by default, matching
+   * `registerErrorHandler` in `apps/api/src/index.ts`; pass `false` only for a
+   * spec that must pin the un-enveloped shape (#5986).
    */
   envelope?: boolean;
 }
@@ -216,10 +216,11 @@ export async function buildTestApp(options: TestAppOptions = {}): Promise<TestAp
   // production sends instead of Fastify's default (#1243).
   app.setErrorHandler(renderRequestError);
   // The production entry point also installs the response envelope. It rewrites
-  // every route-sent error body, so it stays opt-in per file (#5828); a file
-  // that opts in widens its exact-body assertions. Registered here, before any
-  // route, because Fastify copies the route context at registration time.
-  if (options.envelope) addResponseEnvelope(app);
+  // every route-sent error body and adds a 202 Location header, so it is on by
+  // default; a spec opts out with `envelope: false` when it must pin the bare
+  // body (#5986). Registered here, before any route, because Fastify copies the
+  // route context at registration time.
+  if (options.envelope !== false) addResponseEnvelope(app);
 
   // Plugins
   await app.register(cors, { origin: true });

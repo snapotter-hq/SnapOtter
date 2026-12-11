@@ -53,7 +53,7 @@ describe("SAML routes when saml_sso is not licensed", () => {
   it("answers the metadata route with the license gate", async () => {
     const res = await testApp.app.inject({ method: "GET", url: "/api/auth/saml/metadata" });
     expect(res.statusCode).toBe(403);
-    expect(res.json()).toEqual({
+    expect(res.json()).toMatchObject({
       error: "SAML SSO requires an enterprise license with the saml_sso feature",
     });
   });
@@ -61,7 +61,7 @@ describe("SAML routes when saml_sso is not licensed", () => {
   it("answers the login route with the license gate", async () => {
     const res = await testApp.app.inject({ method: "GET", url: "/api/auth/saml/login" });
     expect(res.statusCode).toBe(403);
-    expect(res.json()).toEqual({
+    expect(res.json()).toMatchObject({
       error: "SAML SSO requires an enterprise license with the saml_sso feature",
     });
   });

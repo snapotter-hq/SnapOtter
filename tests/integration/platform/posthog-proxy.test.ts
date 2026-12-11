@@ -254,7 +254,7 @@ describe("PostHog proxy upstream failure observability (#788)", () => {
       body: JSON.stringify({ api_key: "phc_test", event: "$pageview" }),
     });
     expect(res.status).toBeGreaterThanOrEqual(500);
-    expect(await res.json()).toEqual({ error: "posthog_upstream_unreachable" });
+    expect(await res.json()).toMatchObject({ error: "posthog_upstream_unreachable" });
     expect(await readCount()).toBeGreaterThan(before);
   });
 });

@@ -60,7 +60,7 @@ describe("tool routes answer 413 for an over-limit upload", () => {
     const res = await post(url, [OVER_LIMIT]);
 
     expect(res.statusCode).toBe(413);
-    expect(JSON.parse(res.body)).toEqual({
+    expect(JSON.parse(res.body)).toMatchObject({
       error: "File exceeds the 10 MB upload limit",
       details: { maxUploadSizeMb: 10 },
     });
@@ -76,7 +76,7 @@ describe("tool routes answer 413 for an over-limit upload", () => {
     );
 
     expect(res.statusCode).toBe(413);
-    expect(JSON.parse(res.body)).toEqual({
+    expect(JSON.parse(res.body)).toMatchObject({
       error: "File exceeds the 10 MB upload limit",
       details: { maxUploadSizeMb: 10 },
     });
@@ -86,7 +86,7 @@ describe("tool routes answer 413 for an over-limit upload", () => {
     const res = await post("/api/v1/tools/image/stitch", [SMALL, OVER_LIMIT]);
 
     expect(res.statusCode).toBe(413);
-    expect(JSON.parse(res.body)).toEqual({
+    expect(JSON.parse(res.body)).toMatchObject({
       error: "File exceeds the 10 MB upload limit",
       details: { maxUploadSizeMb: 10 },
     });

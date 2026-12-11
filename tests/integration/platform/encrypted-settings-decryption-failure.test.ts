@@ -440,7 +440,7 @@ describe("Encrypted-setting decrypt callers (#2031)", () => {
       });
 
       expect(res.statusCode).toBe(500);
-      expect(JSON.parse(res.body)).toEqual({
+      expect(JSON.parse(res.body)).toMatchObject({
         error: "Failed to decrypt setting",
         code: "DECRYPTION_FAILED",
       });

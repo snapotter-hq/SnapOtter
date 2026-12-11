@@ -149,7 +149,7 @@ describe.skipIf(!minioAvailable)("S3-mode download fault classification", () => 
     });
 
     expect(thumbRes.statusCode).toBe(422);
-    expect(JSON.parse(thumbRes.body)).toEqual({ error: "Could not generate thumbnail" });
+    expect(JSON.parse(thumbRes.body)).toMatchObject({ error: "Could not generate thumbnail" });
   });
 
   // #937, #2808: an S3 service fault (rotated credentials, bucket-policy

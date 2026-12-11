@@ -53,7 +53,7 @@ describe("POST /api/v1/preview/generate upload limit", () => {
     expect(res.statusCode).toBe(413);
     // The production handler answers an over-limit file the way the tool routes
     // do: the multipart failure body naming the cap that fired (#2225, #1243).
-    expect(JSON.parse(res.body)).toEqual({
+    expect(JSON.parse(res.body)).toMatchObject({
       error: "File exceeds the 10 MB upload limit",
       details: { maxUploadSizeMb: 10 },
     });

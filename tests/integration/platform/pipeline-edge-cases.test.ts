@@ -882,7 +882,7 @@ describe("Pipeline batch execution", () => {
 
     const foreign = await post(await loginAsUser(app));
     expect(foreign.statusCode, foreign.body.slice(0, 300)).toBe(409);
-    expect(foreign.json()).toEqual({ error: "Job ID already in use", code: "CONFLICT" });
+    expect(foreign.json()).toMatchObject({ error: "Job ID already in use", code: "CONFLICT" });
 
     const [after] = await db.select().from(schema.jobs).where(eq(schema.jobs.id, clientJobId));
     expect(after).toEqual(before);

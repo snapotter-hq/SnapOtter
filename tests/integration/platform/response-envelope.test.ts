@@ -9,9 +9,9 @@ import { buildTestApp, preReadyHooks, type TestApp } from "../test-server.js";
  * The harness used to install only the renderer, so nothing exercised that
  * hook and the suite pinned the un-enveloped shape (#5828).
  *
- * The envelope stays opt-in because it rewrites every exact error body in the
- * wider suite; a file that opts in widens its own assertions. This spec proves
- * the hook works and pins the default, so a regression fails here.
+ * The envelope is on by default since #5986, matching production. This spec
+ * proves the default, and keeps the `{ envelope: false }` escape hatch working
+ * for a spec that must pin the bare body.
  */
 function registerProbeRoutes(app: FastifyInstance): void {
   app.get("/__envelope/route-error", async (_request, reply) =>
@@ -36,9 +36,9 @@ let plainApp: TestApp;
 
 beforeAll(async () => {
   preReadyHooks.push(registerProbeRoutes);
-  envelopeApp = await buildTestApp({ envelope: true });
+  envelopeApp = await buildTestApp();
   preReadyHooks.push(registerProbeRoutes);
-  plainApp = await buildTestApp();
+  plainApp = await buildTestApp({ envelope: false });
 });
 
 afterAll(async () => {
@@ -86,7 +86,7 @@ describe("response envelope", () => {
     expect(ok.json()).toEqual({ ok: true });
   });
 
-  it("stays off by default so untouched specs keep their exact bodies", async () => {
+  it("can be turned off so a spec pins the bare body", async () => {
     const res = await plainApp.app.inject({ method: "GET", url: "/__envelope/route-error" });
     expect(res.statusCode).toBe(404);
     expect(res.json()).toEqual({ error: "Nope" });

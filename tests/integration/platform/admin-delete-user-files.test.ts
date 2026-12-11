@@ -150,14 +150,14 @@ async function makeUndeletable(storedName: string): Promise<void> {
  */
 function expectStorageDeleteFailure(res: { statusCode: number; body: string }): void {
   if (res.statusCode === 503) {
-    expect(JSON.parse(res.body)).toEqual({
+    expect(JSON.parse(res.body)).toMatchObject({
       error: STORAGE_NOT_WRITABLE_MESSAGE,
       code: "storage-not-writable",
     });
     return;
   }
   expect(res.statusCode, res.body).toBe(500);
-  expect(JSON.parse(res.body)).toEqual({ error: "Internal server error" });
+  expect(JSON.parse(res.body)).toMatchObject({ error: "Internal server error" });
 }
 
 describe("a storage delete that fails stops the delete (#1455)", () => {
