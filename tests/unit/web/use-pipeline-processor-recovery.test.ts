@@ -4189,7 +4189,7 @@ describe("usePipelineProcessor entry-identity settle (#944)", () => {
         fail();
       });
 
-      await new Promise((r) => setTimeout(r, 20));
+      await vi.waitFor(() => expect(result.current.progress.phase).toBe("idle"));
       const state = useFileStore.getState();
       expect(state.error).toBeNull();
       expect(state.processing).toBe(false);
@@ -4215,7 +4215,7 @@ describe("usePipelineProcessor entry-identity settle (#944)", () => {
       useFileStore.getState().setFiles([pngFile("fresh.png")]);
     });
 
-    await new Promise((r) => setTimeout(r, 20));
+    await vi.waitFor(() => expect(result.current.progress.phase).toBe("idle"));
     expect(useFileStore.getState().batchZipBlob).toBeNull();
     expect(useFileStore.getState().error).toBeNull();
     expect(useFileStore.getState().entries[0]).toMatchObject({ status: "pending", error: null });
