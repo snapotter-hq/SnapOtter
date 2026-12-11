@@ -1,5 +1,6 @@
-import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { load } from "js-yaml";
 import { describe, expect, it } from "vitest";
@@ -152,5 +153,46 @@ describe("lint gate coverage", () => {
       (file) => !file.includes("/") && ROOT_SCRATCH_FILE.test(file),
     );
     expect(scratch).toEqual([]);
+  });
+
+  // The turborepo domain switches itself on from the nearest package.json,
+  // and no workspace package depends on turbo, so the env-var rule never ran
+  // under apps/ or packages/ while the root read it fine (#5689). Enabling the
+  // domain explicitly forces the rule on for nested packages, and the test
+  // below proves it actually fires there rather than only pinning the key.
+  it("enables the turborepo env-var rule for nested workspaces (#5689)", () => {
+    const config = JSON.parse(readFileSync(path.join(root, "biome.json"), "utf8")) as {
+      linter?: { domains?: Record<string, string> };
+    };
+    expect(config.linter?.domains?.turborepo).toBe("all");
+  });
+
+  it("reports an undeclared env var in a nested package (#5689)", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "snapotter-env-lint-"));
+    try {
+      copyFileSync(path.join(root, "biome.json"), path.join(dir, "biome.json"));
+      copyFileSync(path.join(root, "turbo.json"), path.join(dir, "turbo.json"));
+      writeFileSync(
+        path.join(dir, "package.json"),
+        JSON.stringify({ name: "root", private: true }),
+      );
+      mkdirSync(path.join(dir, "packages/ai"), { recursive: true });
+      writeFileSync(path.join(dir, "packages/ai/package.json"), JSON.stringify({ name: "nested" }));
+      writeFileSync(
+        path.join(dir, "packages/ai/probe.ts"),
+        "export const x = process.env.NOT_DECLARED_ANYWHERE;\n",
+      );
+
+      const result = spawnSync(
+        path.join(root, "node_modules/.bin/biome"),
+        ["check", "packages/ai/probe.ts"],
+        { cwd: dir, encoding: "utf8" },
+      );
+      const output = `${result.stdout ?? ""}${result.stderr ?? ""}`;
+      expect(output).toContain("noUndeclaredEnvVars");
+      expect(output).toContain("NOT_DECLARED_ANYWHERE");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
