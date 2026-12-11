@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noTemplateCurlyInString: Contract assertions intentionally match GitHub expression syntax.
 // The embedded lifecycle suite is the only automated proof that the all-in-one
 // container boots, restarts without re-running initdb, shuts down cleanly and
 // rejects a bad launch. It used to run only when someone pressed the button, so
@@ -25,6 +26,10 @@ interface Workflow {
       "runs-on"?: string;
       "timeout-minutes"?: number;
       steps?: WorkflowStep[];
+      strategy?: {
+        "fail-fast"?: boolean;
+        matrix?: { include?: Array<{ arch?: string; runner?: string }> };
+      };
     }
   >;
 }
@@ -62,12 +67,24 @@ describe("embedded image lifecycle schedule (#1132)", () => {
 
   it("stays the heavy hosted job that frees disk and boots the image", () => {
     const job = embedded.jobs?.["embedded-image"];
-    expect(job?.["runs-on"]).toBe("ubuntu-latest");
     expect(job?.["timeout-minutes"]).toBe(90);
+    expect(job?.["runs-on"]).toBe("${{ matrix.runner }}");
 
     const runs = (job?.steps ?? []).map((step) => step.run ?? "").join("\n");
     expect(runs).toContain("docker image prune");
     expect(runs).toContain("docker build -f docker/Dockerfile");
     expect(runs).toContain("tests/e2e-docker/embedded-mode.mjs");
+  });
+
+  it("boots both shipped architectures before release (#963)", () => {
+    // amd64 takes jemalloc's 12-page branch and arm64 the 16-page branch, and
+    // the arm64 base is node:22-bookworm, so a green amd64 leg proves nothing
+    // about it. release.yml already uses these two runner labels.
+    const job = embedded.jobs?.["embedded-image"];
+    expect(job?.strategy?.["fail-fast"]).toBe(false);
+    expect(job?.strategy?.matrix?.include).toEqual([
+      { arch: "amd64", runner: "ubuntu-latest" },
+      { arch: "arm64", runner: "ubuntu-24.04-arm" },
+    ]);
   });
 });
