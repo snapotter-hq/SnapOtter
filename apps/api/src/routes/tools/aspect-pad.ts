@@ -5,6 +5,7 @@ import { z } from "zod";
 import { hexColor } from "../../lib/hex-color.js";
 import {
   aspectFillFilter,
+  assertAspectCanvasFits,
   canvasFor,
   coverCanvasFor,
   runFfmpegWithProgress,
@@ -29,10 +30,29 @@ export const aspectPadSettingsSchema = z.object({
   blur: z.number().min(2).max(50).default(20),
 });
 
+type AspectPadSettings = z.infer<typeof aspectPadSettingsSchema>;
+
+function resolveRatio(settings: Pick<AspectPadSettings, "target" | "ratioW" | "ratioH">) {
+  return settings.target === "custom"
+    ? ([settings.ratioW, settings.ratioH] as const)
+    : TARGETS[settings.target as TargetKey];
+}
+
 export function registerAspectPad(app: FastifyInstance) {
   createToolRoute(app, {
     toolId: "aspect-pad",
     settingsSchema: aspectPadSettingsSchema,
+    // Reject oversized pad/blur canvases before enqueue using the intake probe.
+    // Crop uses coverCanvasFor, which stays bounded by the source dimensions.
+    preValidate: ({ inputs, settings }) => {
+      if (settings.fill === "crop") return;
+      const srcW = inputs[0]?.width ?? 0;
+      const srcH = inputs[0]?.height ?? 0;
+      if (srcW <= 0 || srcH <= 0) return;
+      const [rw, rh] = resolveRatio(settings);
+      const { cw, ch } = canvasFor(srcW, srcH, rw, rh);
+      assertAspectCanvasFits(cw, ch);
+    },
     process: async () => {
       throw new Error("aspect-pad is v2-only");
     },
@@ -49,16 +69,17 @@ export function registerAspectPad(app: FastifyInstance) {
       const srcW = v?.width ?? 0;
       const srcH = v?.height ?? 0;
 
-      const [rw, rh] =
-        settings.target === "custom"
-          ? [settings.ratioW, settings.ratioH]
-          : TARGETS[settings.target as TargetKey];
+      const [rw, rh] = resolveRatio(settings);
       // Padding keeps the native frame and grows the canvas around it; cropping
       // fits the largest canvas inside the source so it never upscales.
       const { cw, ch } =
         settings.fill === "crop"
           ? coverCanvasFor(srcW, srcH, rw, rh)
           : canvasFor(srcW, srcH, rw, rh);
+      // Batch and pipeline runs skip preValidate, so check again before FFmpeg.
+      if (settings.fill !== "crop") {
+        assertAspectCanvasFits(cw, ch);
+      }
 
       const { filter, complex } = aspectFillFilter(
         cw,

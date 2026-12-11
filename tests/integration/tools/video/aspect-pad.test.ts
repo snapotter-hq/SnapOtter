@@ -13,6 +13,7 @@ import {
 } from "../../test-server.js";
 
 const MP4 = readFixture(fixtures.video.tiny("mp4"));
+const HERO_MP4 = readFixture(fixtures.video.hero.mp4);
 
 let testApp: TestApp;
 let adminToken: string;
@@ -36,9 +37,12 @@ afterAll(async () => {
   await testApp.cleanup();
 });
 
-async function runTool(settings: Record<string, unknown>) {
+async function runTool(
+  settings: Record<string, unknown>,
+  file: { filename: string; content: Buffer } = { filename: "tiny.mp4", content: MP4 },
+) {
   const { body, contentType } = createMultipartPayload([
-    { name: "file", filename: "tiny.mp4", contentType: "video/mp4", content: MP4 },
+    { name: "file", filename: file.filename, contentType: "video/mp4", content: file.content },
     { name: "settings", content: JSON.stringify(settings) },
   ]);
   return testApp.app.inject({
@@ -130,5 +134,17 @@ describe.skipIf(!ffmpegAvailable())("aspect-pad (requires ffmpeg)", () => {
   it("rejects an unknown fill mode with 400", async () => {
     const res = await runTool({ fill: "stretch" });
     expect(res.statusCode).toBe(400);
+  });
+
+  it("rejects an extreme custom ratio canvas with 400 RESULT_TOO_LARGE before FFmpeg runs (#5971)", async () => {
+    // media-30s.mp4 is 480x270, so 1:100 would request a 480x48000 canvas.
+    const res = await runTool(
+      { target: "custom", ratioW: 1, ratioH: 100, fill: "pad" },
+      { filename: "hero.mp4", content: HERO_MP4 },
+    );
+    expect(res.statusCode).toBe(400);
+    const body = JSON.parse(res.body);
+    expect(body.code).toBe("RESULT_TOO_LARGE");
+    expect(body.error).toContain("480 x 48000");
   });
 });

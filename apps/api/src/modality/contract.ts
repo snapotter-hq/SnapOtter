@@ -34,6 +34,13 @@ export interface PreparedInput {
    * start offset past the end before enqueue without a second ffprobe.
    */
   durationS?: number | null;
+  /**
+   * Video stream dimensions read by the media handler's intake ffprobe (null
+   * when no video stream reports them). Lets video tools like aspect-pad
+   * validate derived output canvases in preValidate without a second ffprobe.
+   */
+  width?: number | null;
+  height?: number | null;
 }
 
 /**

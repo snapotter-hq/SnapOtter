@@ -210,8 +210,13 @@ export class MediaInputHandler implements InputHandler {
         );
       }
       opts.signal?.throwIfAborted();
-      const hasVideo = info.streams.some((s) => s.type === "video");
+      const videoStream =
+        info.streams.find((s) => s.type === "video" && !s.attachedPic) ??
+        info.streams.find((s) => s.type === "video");
+      const hasVideo = videoStream !== undefined;
       const hasAudio = info.streams.some((s) => s.type === "audio");
+      const width = videoStream?.width ?? null;
+      const height = videoStream?.height ?? null;
 
       // ffprobe reports still images as single-frame video streams in
       // *_pipe/image2 containers with no duration.
@@ -227,7 +232,7 @@ export class MediaInputHandler implements InputHandler {
         if (!isStillImage) {
           throw new InputValidationError("File is not a still image");
         }
-        return { buffer: raw, filename, durationS: info.durationS };
+        return { buffer: raw, filename, durationS: info.durationS, width, height };
       }
 
       if (this.kind === "video" && !hasVideo) {
@@ -275,7 +280,7 @@ export class MediaInputHandler implements InputHandler {
           `Bitrate ${info.bitrateKbps}kbps exceeds the maximum of ${env.MAX_VIDEO_BITRATE_KBPS}kbps`,
         );
       }
-      return { buffer: raw, filename, durationS: info.durationS };
+      return { buffer: raw, filename, durationS: info.durationS, width, height };
     } catch (err) {
       opts.signal?.throwIfAborted();
       throw err;
