@@ -1,8 +1,8 @@
 ---
 description: "ローカル開発環境のセットアップ、コマンド、コード規約、そして SnapOtter に新しいツールを追加する方法。"
-i18n_source_hash: a6c463237c05
+i18n_source_hash: ebe019ca9339
 i18n_provenance: machine
-i18n_output_hash: dfaf90c8a109
+i18n_output_hash: d60008c539a8
 i18n_hash_version: 2
 ---
 
@@ -210,7 +210,7 @@ e2e テストが確実に対象にできるよう、アクションボタンに 
 
 スクリーンショットテストは変化したピクセルを 1 つも許容しません。新しいツールを追加すると描画内容が変わります。ホームページとカタログのツール数、グリッドの新しいカード、そしてベースラインができるまで `tests/e2e/gui-visual-tools.spec.ts` が "snapshot doesn't exist" で失敗するツール自身のページです。夜間のビジュアル比較をグリーンに保つため、ベースラインはツールと同じ PR で更新してください。
 
-CI は `linux`（`ubuntu-latest`）と `darwin`（`macos-latest`）の両方のベースラインを生成します。ブランチをプッシュし、そのブランチで更新を実行します：
+CI は `linux`（`ubuntu-24.04`）と `darwin`（`macos-latest`）の両方のベースラインを生成します。ブランチをプッシュし、そのブランチで更新を実行します：
 
 ```bash
 gh workflow run update-visual-baselines.yml --ref <your-branch> -f update_snapshots=changed

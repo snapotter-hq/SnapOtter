@@ -1,8 +1,8 @@
 ---
 description: "Thiết lập môi trường phát triển cục bộ, lệnh, quy ước mã, và cách thêm một công cụ mới vào SnapOtter."
-i18n_source_hash: a6c463237c05
+i18n_source_hash: ebe019ca9339
 i18n_provenance: machine
-i18n_output_hash: ef4dc77725a5
+i18n_output_hash: 7de3e12d3c44
 i18n_hash_version: 2
 ---
 
@@ -210,7 +210,7 @@ Thêm một thuộc tính `data-testid` vào nút hành động của bạn (nh�
 
 Các kiểm thử ảnh chụp màn hình không cho phép thay đổi dù chỉ một điểm ảnh, và một công cụ mới sẽ thay đổi những gì chúng hiển thị: số lượng công cụ trên trang chủ và trong danh mục, một thẻ mới trong lưới, và trang riêng của công cụ, nơi `tests/e2e/gui-visual-tools.spec.ts` thất bại với "snapshot doesn't exist" cho đến khi trang có ảnh chuẩn. Hãy cập nhật ảnh chuẩn trong cùng PR với công cụ để phép so sánh trực quan hằng đêm vẫn xanh.
 
-CI tạo cả ảnh chuẩn `linux` (`ubuntu-latest`) lẫn `darwin` (`macos-latest`). Hãy push nhánh của bạn, rồi chạy cập nhật trên nhánh đó:
+CI tạo cả ảnh chuẩn `linux` (`ubuntu-24.04`) lẫn `darwin` (`macos-latest`). Hãy push nhánh của bạn, rồi chạy cập nhật trên nhánh đó:
 
 ```bash
 gh workflow run update-visual-baselines.yml --ref <your-branch> -f update_snapshots=changed

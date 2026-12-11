@@ -206,7 +206,7 @@ Add a `data-testid` attribute to your action button (as shown above) so e2e test
 
 The screenshot tests allow zero changed pixels, and a new tool changes what they render: the tool counts on the home page and catalog, a new card in the grid, and a page of its own that `tests/e2e/gui-visual-tools.spec.ts` fails on with "snapshot doesn't exist" until it has a baseline. Refresh the baselines in the same PR as the tool, so the nightly visual comparison stays green.
 
-CI generates both the `linux` (`ubuntu-latest`) and `darwin` (`macos-latest`) baselines. Push your branch, then dispatch the refresh on it:
+CI generates both the `linux` (`ubuntu-24.04`) and `darwin` (`macos-latest`) baselines. Push your branch, then dispatch the refresh on it:
 
 ```bash
 gh workflow run update-visual-baselines.yml --ref <your-branch> -f update_snapshots=changed
