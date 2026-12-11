@@ -285,7 +285,6 @@ describe("engine resolvers treat an empty override as unset", () => {
  * named here with the reason it cannot be.
  */
 const NOT_FORWARDED: Record<string, string> = {
-  APP_NAME: "nothing in the app reads it; it is not a supported runtime knob",
   HOST: "the image binds every interface, and narrowing it breaks the published port mapping",
   LOG_DIR: "the image fixes /data/logs inside the /data volume",
   FILES_STORAGE_PATH: "the image fixes /data/files inside the /data volume",
