@@ -144,6 +144,27 @@ export async function uploadTestImage(page: Page): Promise<void> {
 }
 
 // ---------------------------------------------------------------------------
+// uploadViaDropzone(): upload one or more files through the tool dropzone
+// ---------------------------------------------------------------------------
+export async function uploadViaDropzone(page: Page, filePath: string | string[]): Promise<void> {
+  // The tool page mounts its dropzone when the lazy route chunk resolves,
+  // which on a cold server can lag goto. Wait on the button explicitly instead
+  // of probing with isVisible() (whose timeout option is ignored) or falling
+  // back to clicking the drag-only dropzone section (#5961, #5967).
+  const uploadButton = page.getByRole("button", { name: /upload from computer/i }).first();
+  await expect(uploadButton, "the tool dropzone never rendered its upload button").toBeVisible({
+    timeout: 15_000,
+  });
+  // Compact/clipped dropzones (e.g. /automate) and Firefox/WebKit need the
+  // button scrolled into view before clicking.
+  await uploadButton.scrollIntoViewIfNeeded();
+  const fileChooserPromise = page.waitForEvent("filechooser");
+  await uploadButton.click();
+  const fileChooser = await fileChooserPromise;
+  await fileChooser.setFiles(filePath);
+}
+
+// ---------------------------------------------------------------------------
 // mockAiFeaturesInstalled(): make AI-tool bundles report as installed.
 //
 // AI tools (erase-object, upscale, ...) render a FeatureInstallPrompt instead of

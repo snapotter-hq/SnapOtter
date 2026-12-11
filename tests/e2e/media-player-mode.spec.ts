@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expect, test, waitForProcessing } from "./helpers";
+import { expect, test, uploadViaDropzone, waitForProcessing } from "./helpers";
 
 const MP4_FIXTURE = path.join(process.cwd(), "tests", "fixtures", "video", "formats", "tiny.mp4");
 
@@ -9,17 +9,8 @@ test.describe("Media-player display mode (mute-video)", () => {
   }) => {
     await page.goto("/video/mute-video");
 
-    // Upload tiny.mp4 via the file chooser (dropzone click)
-    const fileChooserPromise = page.waitForEvent("filechooser");
-    const uploadButton = page.getByRole("button", { name: /upload from computer/i }).first();
-    if (await uploadButton.isVisible({ timeout: 2000 }).catch(() => false)) {
-      await uploadButton.click();
-    } else {
-      await page.locator("[class*='border-dashed']").first().click();
-    }
-    const fileChooser = await fileChooserPromise;
-    await fileChooser.setFiles(MP4_FIXTURE);
-    await page.waitForTimeout(500);
+    // Upload tiny.mp4 via the file chooser
+    await uploadViaDropzone(page, MP4_FIXTURE);
 
     // The media-player view should show the source video immediately
     const videoEl = page.locator("[data-testid='media-player-video']");
@@ -45,16 +36,7 @@ test.describe("Media-player display mode (mute-video)", () => {
     await page.goto("/video/mute-video");
 
     // Upload tiny.mp4
-    const fileChooserPromise = page.waitForEvent("filechooser");
-    const uploadButton = page.getByRole("button", { name: /upload from computer/i }).first();
-    if (await uploadButton.isVisible({ timeout: 2000 }).catch(() => false)) {
-      await uploadButton.click();
-    } else {
-      await page.locator("[class*='border-dashed']").first().click();
-    }
-    const fileChooser = await fileChooserPromise;
-    await fileChooser.setFiles(MP4_FIXTURE);
-    await page.waitForTimeout(500);
+    await uploadViaDropzone(page, MP4_FIXTURE);
 
     const videoEl = page.locator("[data-testid='media-player-video']");
     await expect(videoEl).toBeVisible({ timeout: 15_000 });

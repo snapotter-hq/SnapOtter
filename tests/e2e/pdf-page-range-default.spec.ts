@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expect, test, waitForProcessing } from "./helpers";
+import { expect, test, uploadViaDropzone, waitForProcessing } from "./helpers";
 
 // Regression guard: the page-range box in remove/extract/split PDF tools used
 // to ship a hardcoded default (remove-pages "2,4-6") that is out of range for
@@ -15,25 +15,12 @@ const PDF_FIXTURE = path.join(
   "test-3page.pdf",
 );
 
-async function uploadPdf(page: import("@playwright/test").Page) {
-  const fileChooserPromise = page.waitForEvent("filechooser");
-  const uploadButton = page.getByRole("button", { name: /upload from computer/i }).first();
-  if (await uploadButton.isVisible({ timeout: 2000 }).catch(() => false)) {
-    await uploadButton.click();
-  } else {
-    await page.locator("[class*='border-dashed']").first().click();
-  }
-  const fileChooser = await fileChooserPromise;
-  await fileChooser.setFiles(PDF_FIXTURE);
-  await page.waitForTimeout(500);
-}
-
 test.describe("PDF page-range default (out-of-range footgun fix)", () => {
   test("remove-pages: box starts empty, submit disabled until a range is typed, then deletes", async ({
     loggedInPage: page,
   }) => {
     await page.goto("/pdf/remove-pages");
-    await uploadPdf(page);
+    await uploadViaDropzone(page, PDF_FIXTURE);
 
     const pagesInput = page.locator("#rp-pages");
     await expect(pagesInput).toHaveValue("");
@@ -55,7 +42,7 @@ test.describe("PDF page-range default (out-of-range footgun fix)", () => {
     loggedInPage: page,
   }) => {
     await page.goto("/pdf/extract-pages");
-    await uploadPdf(page);
+    await uploadViaDropzone(page, PDF_FIXTURE);
 
     const rangeInput = page.locator("#ep-range");
     await expect(rangeInput).toHaveValue("");
@@ -71,7 +58,7 @@ test.describe("PDF page-range default (out-of-range footgun fix)", () => {
     loggedInPage: page,
   }) => {
     await page.goto("/pdf/split-pdf");
-    await uploadPdf(page);
+    await uploadViaDropzone(page, PDF_FIXTURE);
 
     const rangeInput = page.locator("#sp-range");
     await expect(rangeInput).toHaveValue("");
