@@ -13004,6 +13004,7 @@ paths:
                     - `mode` (string, デフォルト "bitrate") - 次のいずれか: bitrate, targetSize
                     - `bitrateKbps` (integer 32-320, デフォルト 192) - 出力のビットレート（kbps）。モードが "bitrate" のときに使用
                     - `targetSizeKb` (number, モード "targetSize" で必須) - KB 単位の目標ファイルサイズ（1 KB = 1000 バイト）。ターゲットモードには mp3 または m4a の出力が必要で、検出した再生時間から固定ビットレートを算出します（32 kbps を下回りません）。その場合レスポンスに `targetKb`、`targetMet`、選択された `bitrateKbps` が追加されます。他の形式は AUDIO_TARGET_FORMAT_UNSUPPORTED で、下限を下回る目標は AUDIO_TARGET_UNREACHABLE で拒否されます
+                    - `sampleRate` (integer, 8000, 16000, 22050, 32000, 44100, 48000, 96000 のいずれか; デフォルトは元のレート) - 出力サンプルレート（Hz）。省略すると元のレートが維持されます
             example:
               file: photo.png
               settings: '{}'
@@ -38746,9 +38747,9 @@ x-i18n:
       provenance: machine
       outputHash: 36fbc584f5b9
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: a20b7851479b
+      sourceHash: c5daac4a81fa
       provenance: machine
-      outputHash: e373a9cf4bee
+      outputHash: ac02c425e345
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

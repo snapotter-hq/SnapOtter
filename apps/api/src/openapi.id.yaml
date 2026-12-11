@@ -13048,6 +13048,7 @@ paths:
                     - `mode` (string, default "bitrate") - Salah satu dari: bitrate, targetSize
                     - `bitrateKbps` (bilangan bulat 32-320, default 192) - Bitrate keluaran dalam kbps. Dipakai saat mode "bitrate"
                     - `targetSizeKb` (angka, wajib dengan mode "targetSize") - Ukuran file target dalam KB, di mana 1 KB = 1000 byte. Mode target memerlukan keluaran mp3 atau m4a dan menurunkan bitrate konstan dari durasi yang dipindai, tidak pernah di bawah 32 kbps; respons lalu menambahkan `targetKb`, `targetMet`, dan `bitrateKbps` yang dipilih. Format lain ditolak dengan AUDIO_TARGET_FORMAT_UNSUPPORTED, dan target di bawah batas minimum dengan AUDIO_TARGET_UNREACHABLE
+                    - `sampleRate` (bilangan bulat, salah satu dari 8000, 16000, 22050, 32000, 44100, 48000, 96000; default laju sumber) - Laju sampel output dalam Hz. Kosongkan untuk mempertahankan laju sumber
             example:
               file: photo.png
               settings: '{}'
@@ -38815,9 +38816,9 @@ x-i18n:
       provenance: machine
       outputHash: 0f30155cc839
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: a20b7851479b
+      sourceHash: c5daac4a81fa
       provenance: machine
-      outputHash: 8d802ec30160
+      outputHash: b2abccb107cb
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

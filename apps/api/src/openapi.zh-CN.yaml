@@ -13000,6 +13000,7 @@ paths:
                     - `mode`（字符串，默认 "bitrate"）- 可选值：bitrate、targetSize
                     - `bitrateKbps`（整数 32-320，默认 192）- 输出码率（kbps）。当模式为 "bitrate" 时使用
                     - `targetSizeKb`（数字，模式为 "targetSize" 时必填）- 目标文件大小，单位 KB（1 KB = 1000 字节）。目标模式需要 mp3 或 m4a 输出，根据探测到的时长计算固定码率，且不低于 32 kbps；此时响应会追加 `targetKb`、`targetMet` 以及选定的 `bitrateKbps`。其他格式会以 AUDIO_TARGET_FORMAT_UNSUPPORTED 拒绝，低于下限的目标会以 AUDIO_TARGET_UNREACHABLE 拒绝
+                    - `sampleRate`（整数，可选值 8000、16000、22050、32000、44100、48000、96000；默认源采样率）- 输出采样率，单位 Hz。省略则保留源采样率
             example:
               file: photo.png
               settings: '{}'
@@ -38740,9 +38741,9 @@ x-i18n:
       provenance: machine
       outputHash: 9b6c80501fa3
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: a20b7851479b
+      sourceHash: c5daac4a81fa
       provenance: machine
-      outputHash: a165f7fe0960
+      outputHash: f7240e214f00
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

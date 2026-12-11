@@ -13047,6 +13047,7 @@ paths:
                     - `mode` (string, default "bitrate") - इनमें से एक: bitrate, targetSize
                     - `bitrateKbps` (integer 32-320, default 192) - kbps में आउटपुट बिटरेट। mode "bitrate" होने पर उपयोग होता है
                     - `targetSizeKb` (संख्या, mode "targetSize" के साथ आवश्यक) - KB में लक्ष्य फ़ाइल आकार, जहाँ 1 KB = 1000 बाइट। लक्ष्य mode के लिए mp3 या m4a आउटपुट आवश्यक है और यह पहचानी गई अवधि से स्थिर बिटरेट निकालता है, जो 32 kbps से नीचे कभी नहीं जाता; तब प्रतिक्रिया में `targetKb`, `targetMet` और चुना गया `bitrateKbps` जुड़ते हैं। अन्य फ़ॉर्मेट AUDIO_TARGET_FORMAT_UNSUPPORTED के साथ अस्वीकार होते हैं, और न्यूनतम सीमा से कम लक्ष्य AUDIO_TARGET_UNREACHABLE के साथ।
+                    - `sampleRate` (integer, 8000, 16000, 22050, 32000, 44100, 48000, 96000 में से एक; default मूल रेट) - Hz में आउटपुट सैंपल रेट। मूल रेट बनाए रखने के लिए छोड़ दें।
             example:
               file: photo.png
               settings: '{}'
@@ -38811,9 +38812,9 @@ x-i18n:
       provenance: machine
       outputHash: b25e25c891e7
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: a20b7851479b
+      sourceHash: c5daac4a81fa
       provenance: machine
-      outputHash: 47a93288f494
+      outputHash: a79f8b164946
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

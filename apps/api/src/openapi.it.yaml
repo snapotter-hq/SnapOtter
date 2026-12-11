@@ -13048,6 +13048,7 @@ paths:
                     - `mode` (stringa, predefinito "bitrate") - Uno tra: bitrate, targetSize
                     - `bitrateKbps` (intero 32-320, predefinito 192) - Bitrate di output in kbps. Usato quando la modalità è "bitrate"
                     - `targetSizeKb` (numero, obbligatorio con la modalità "targetSize") - Dimensione file target in KB, dove 1 KB = 1000 byte. La modalità target richiede output mp3 o m4a e ricava un bitrate costante dalla durata rilevata, mai sotto 32 kbps; la risposta aggiunge quindi `targetKb`, `targetMet` e il `bitrateKbps` scelto. Gli altri formati vengono rifiutati con AUDIO_TARGET_FORMAT_UNSUPPORTED, e un target sotto la soglia minima con AUDIO_TARGET_UNREACHABLE
+                    - `sampleRate` (intero, uno tra 8000, 16000, 22050, 32000, 44100, 48000, 96000; predefinito dalla frequenza originale) - Frequenza di campionamento di output in Hz. Ometti per mantenere la frequenza originale
             example:
               file: photo.png
               settings: '{}'
@@ -38815,9 +38816,9 @@ x-i18n:
       provenance: machine
       outputHash: 9a6b9ad01646
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: a20b7851479b
+      sourceHash: c5daac4a81fa
       provenance: machine
-      outputHash: 0a2001d0d2d3
+      outputHash: 8e77268fa57c
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine
