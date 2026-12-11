@@ -63,7 +63,7 @@ describe("target-size mode is documented for convert-audio and compress-video (#
         const unit = units.find((u: { id: string }) => u.id === API_UNITS[tool]);
         if (!unit) throw new Error(`missing English api unit for ${tool}`);
         const entry = stored.get(unit.id);
-        expect(entry, `${locale}: ${tool}`).toBeDefined();
+        if (!entry) throw new Error(`${locale}: missing ${tool} settings description`);
         expect(entry.sourceHash, `${locale}: ${tool} sourceHash`).toBe(hash(unit.sourceText));
         expect(entry.text, `${locale}: ${tool} mode`).toContain("targetSizeKb");
         expect(entry.text, `${locale}: ${tool} stays translated`).not.toBe(unit.sourceText);
@@ -96,7 +96,7 @@ describe("target-size mode is documented for convert-audio and compress-video (#
       const unit = units.find((u: { id: string }) => u.id === page);
       if (!unit) throw new Error(`missing English docs page ${page}`);
       const entry = stored.get(page);
-      expect(entry, `${locale}: ${page}`).toBeDefined();
+      if (!entry) throw new Error(`${locale}: missing ${page}`);
       expect(entry.sourceHash, `${locale}: ${page}`).toBe(hash(unit.sourceText));
       expect(entry.text, `${locale}: ${page} translated`).not.toBe(unit.sourceText);
     }
