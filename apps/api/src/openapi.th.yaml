@@ -13002,6 +13002,7 @@ paths:
                     - `mode` (สตริง, ค่าเริ่มต้น "bitrate") - หนึ่งใน: bitrate, targetSize
                     - `bitrateKbps` (จำนวนเต็ม 32-320, ค่าเริ่มต้น 192) - บิตเรตของผลลัพธ์เป็น kbps ใช้เมื่อโหมดเป็น "bitrate"
                     - `targetSizeKb` (ตัวเลข, จำเป็นเมื่อโหมดเป็น "targetSize") - ขนาดไฟล์เป้าหมายเป็น KB โดย 1 KB = 1000 ไบต์ โหมดเป้าหมายต้องใช้เอาต์พุต mp3 หรือ m4a และคำนวณบิตเรตคงที่จากความยาวที่ตรวจพบ โดยไม่ต่ำกว่า 32 kbps จากนั้นผลลัพธ์จะเพิ่ม `targetKb`, `targetMet` และ `bitrateKbps` ที่เลือก รูปแบบอื่นจะถูกปฏิเสธด้วย AUDIO_TARGET_FORMAT_UNSUPPORTED และเป้าหมายที่ต่ำกว่าขีดจำกัดจะถูกปฏิเสธด้วย AUDIO_TARGET_UNREACHABLE
+                    - `sampleRate` (จำนวนเต็ม, หนึ่งใน 8000, 16000, 22050, 32000, 44100, 48000, 96000; ค่าเริ่มต้นคืออัตราเดิม) - อัตราสุ่มตัวอย่างเอาต์พุตเป็น Hz ละไว้เพื่อคงอัตราเดิม
             example:
               file: photo.png
               settings: '{}'
@@ -38744,9 +38745,9 @@ x-i18n:
       provenance: machine
       outputHash: b5bd5f8949e8
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: a20b7851479b
+      sourceHash: c5daac4a81fa
       provenance: machine
-      outputHash: 46da28e869d1
+      outputHash: d2d55b1e9471
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

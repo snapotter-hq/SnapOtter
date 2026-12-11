@@ -13048,6 +13048,7 @@ paths:
                     - `mode` (dizgi, varsayılan "bitrate") - Şunlardan biri: bitrate, targetSize
                     - `bitrateKbps` (tam sayı 32-320, varsayılan 192) - kbps cinsinden çıktı bit hızı. Mod "bitrate" olduğunda kullanılır
                     - `targetSizeKb` (sayı, "targetSize" modunda gerekli) - KB cinsinden hedef dosya boyutu; burada 1 KB = 1000 bayt. Hedef mod mp3 veya m4a çıktısı gerektirir ve algılanan süreden sabit bir bit hızı hesaplar, asla 32 kbps'nin altına inmez; yanıt ardından `targetKb`, `targetMet` ve seçilen `bitrateKbps` ekler. Diğer biçimler AUDIO_TARGET_FORMAT_UNSUPPORTED ile, alt sınırın altındaki hedefler AUDIO_TARGET_UNREACHABLE ile reddedilir
+                    - `sampleRate` (tam sayı, 8000, 16000, 22050, 32000, 44100, 48000, 96000 değerlerinden biri; varsayılan kaynak hızı) - Hz cinsinden çıktı örnekleme hızı. Kaynak hızını korumak için atlayın
             example:
               file: photo.png
               settings: '{}'
@@ -38814,9 +38815,9 @@ x-i18n:
       provenance: machine
       outputHash: 57271af033ed
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: a20b7851479b
+      sourceHash: c5daac4a81fa
       provenance: machine
-      outputHash: a191ca81feca
+      outputHash: 4dff78bb4ba2
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

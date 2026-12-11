@@ -13050,6 +13050,7 @@ paths:
                     - `mode` (строка, по умолчанию "bitrate") - Одно из: bitrate, targetSize
                     - `bitrateKbps` (целое число 32-320, по умолчанию 192) - Битрейт на выходе в kbps. Используется, когда режим "bitrate"
                     - `targetSizeKb` (число, обязательно в режиме "targetSize") - Целевой размер файла в КБ, где 1 КБ = 1000 байт. Целевому режиму нужен выход mp3 или m4a: он вычисляет постоянный битрейт из определённой длительности, но не ниже 32 kbps; ответ добавляет `targetKb`, `targetMet` и выбранный `bitrateKbps`. Другие форматы отклоняются с AUDIO_TARGET_FORMAT_UNSUPPORTED, а цель ниже порога с AUDIO_TARGET_UNREACHABLE
+                    - `sampleRate` (целое число, одно из 8000, 16000, 22050, 32000, 44100, 48000, 96000; по умолчанию исходная частота) - Выходная частота дискретизации в Гц. Не указывайте, чтобы сохранить исходную частоту
             example:
               file: photo.png
               settings: '{}'
@@ -38817,9 +38818,9 @@ x-i18n:
       provenance: machine
       outputHash: b4ebcc7067fc
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: a20b7851479b
+      sourceHash: c5daac4a81fa
       provenance: machine
-      outputHash: 5e50ead9ee5e
+      outputHash: d0acaafc6df3
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

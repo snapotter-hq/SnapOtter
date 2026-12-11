@@ -13048,6 +13048,7 @@ paths:
                     - `mode` (рядок, за замовчуванням "bitrate") - Одне з: bitrate, targetSize
                     - `bitrateKbps` (ціле число 32-320, за замовчуванням 192) - Бітрейт результату в kbps. Використовується, коли режим "bitrate"
                     - `targetSizeKb` (число, обов'язкове в режимі "targetSize") - Цільовий розмір файлу в КБ, де 1 КБ = 1000 байтів. Цільовому режиму потрібен вихід mp3 або m4a: він обчислює сталий бітрейт із визначеної тривалості, але не нижче 32 kbps; відповідь додає `targetKb`, `targetMet` і вибраний `bitrateKbps`. Інші формати відхиляються з AUDIO_TARGET_FORMAT_UNSUPPORTED, а ціль нижче порогу з AUDIO_TARGET_UNREACHABLE
+                    - `sampleRate` (ціле число, одне з: 8000, 16000, 22050, 32000, 44100, 48000, 96000; за замовчуванням частота джерела) - Вихідна частота дискретизації в Hz. Пропустіть, щоб зберегти частоту джерела
             example:
               file: photo.png
               settings: '{}'
@@ -38815,9 +38816,9 @@ x-i18n:
       provenance: machine
       outputHash: fa8685767680
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: a20b7851479b
+      sourceHash: c5daac4a81fa
       provenance: machine
-      outputHash: c845a05d87fe
+      outputHash: be29c0a208fd
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine
