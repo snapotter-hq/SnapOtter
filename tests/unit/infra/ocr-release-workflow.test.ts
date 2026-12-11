@@ -711,7 +711,8 @@ describe("OCR v3 bundle release workflow", () => {
     expect(publishJob).toContain("persist-credentials: false");
     expect(publishJob).toContain("actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0");
     expect(publishJob).toContain('python-version: "3.11.14"');
-    expect(publishJob).toContain("/tmp/hf-release-venv/bin/python -m pip install");
+    expect(publishJob).toContain("python -m pip --python /tmp/hf-release-venv/bin/python install");
+    expect(publishJob).toContain("python -m venv --without-pip /tmp/hf-release-venv");
     expect(publishJob).toContain("--disable-pip-version-check --require-hashes --no-deps");
     expect(publishJob).toContain("--only-binary=:all:");
     expect(publishJob).toContain("docker/hf-release-requirements.txt");
@@ -812,14 +813,18 @@ describe("OCR v3 bundle release workflow", () => {
     expect(install, "publish install step is missing").toBeGreaterThanOrEqual(0);
     expect(publishJob.steps[install].run).toBe(
       [
-        "python -m venv /tmp/hf-release-venv",
-        "/tmp/hf-release-venv/bin/python -m pip install \\",
+        "python -m venv --without-pip /tmp/hf-release-venv",
+        "python -m pip --python /tmp/hf-release-venv/bin/python install \\",
         "  --disable-pip-version-check --require-hashes --no-deps --only-binary=:all: \\",
         "  --requirement docker/hf-release-requirements.txt",
         'echo "/tmp/hf-release-venv/bin" >> "$GITHUB_PATH"',
         "",
       ].join("\n"),
     );
+    // The venv's bundled pip was never audited (#1947). Creating the venv
+    // without pip and installing through the outer interpreter's pip removes
+    // it from the token-bearing job entirely.
+    expect(publishJob.steps[install].run).not.toContain("/tmp/hf-release-venv/bin/python -m pip");
     const firstSecretStep = publishJob.steps.findIndex((step) =>
       JSON.stringify(step).includes("secrets."),
     );
