@@ -3,6 +3,9 @@
   "assist": { "actions": { "source": { "organizeImports": "on" } } },
   "linter": {
     "enabled": true,
+    "domains": {
+      "turborepo": "all"
+    },
     "rules": {
       "recommended": true,
       "correctness": {
