@@ -105,7 +105,7 @@ let app: TestApp["app"];
 let adminToken: string;
 
 beforeAll(async () => {
-  testApp = await buildTestApp();
+  testApp = await buildTestApp({ envelope: true });
   app = testApp.app;
   adminToken = await loginAsAdmin(app);
 });
@@ -493,7 +493,7 @@ describe("File download", () => {
       headers: { authorization: `Bearer ${adminToken}` },
     });
     expect(res.statusCode).toBe(404);
-    expect(JSON.parse(res.body)).toEqual({ error: "File not found in storage" });
+    expect(JSON.parse(res.body)).toMatchObject({ error: "File not found in storage" });
     expect(hooks.reportError).not.toHaveBeenCalled();
   });
 
@@ -587,7 +587,7 @@ describe("Bulk download", () => {
     const real = await uploadAs(adminToken, "bulk-real.png", PNG);
     const res = await bulkDownload(adminToken, [real, "00000000-0000-0000-0000-000000000000"]);
     expect(res.statusCode).toBe(404);
-    expect(JSON.parse(res.body)).toEqual({ error: "File not found" });
+    expect(JSON.parse(res.body)).toMatchObject({ error: "File not found" });
   });
 
   it("answers 404 for another user's file, like the single-file route, unless the caller has files:all", async () => {
@@ -604,7 +604,7 @@ describe("Bulk download", () => {
 
     const refused = await bulkDownload(userToken, [own, foreign]);
     expect(refused.statusCode).toBe(404);
-    expect(JSON.parse(refused.body)).toEqual({ error: "File not found" });
+    expect(JSON.parse(refused.body)).toMatchObject({ error: "File not found" });
 
     const ownOnly = await bulkDownload(userToken, [own]);
     expect(ownOnly.statusCode).toBe(200);
@@ -645,7 +645,7 @@ describe("Bulk download", () => {
     hooks.reportError.mockClear();
     const res = await bulkDownload(adminToken, [gone, kept]);
     expect(res.statusCode).toBe(404);
-    expect(JSON.parse(res.body)).toEqual({ error: "File not found in storage" });
+    expect(JSON.parse(res.body)).toMatchObject({ error: "File not found in storage" });
     expect(hooks.reportError).not.toHaveBeenCalled();
   });
 
@@ -1692,7 +1692,7 @@ describe("Save result", () => {
       });
 
       expect(saveRes.statusCode).toBe(404);
-      expect(JSON.parse(saveRes.body)).toEqual({ error: "Parent file not found" });
+      expect(JSON.parse(saveRes.body)).toMatchObject({ error: "Parent file not found" });
       expect(stagedStoredName).toBeTruthy();
       await expect(stat(getStoredFilePath(stagedStoredName ?? ""))).rejects.toMatchObject({
         code: "ENOENT",

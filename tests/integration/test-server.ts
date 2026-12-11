@@ -55,7 +55,10 @@ import {
   ensureDefaultAdmin,
   ensureDefaultTeam,
 } from "../../apps/api/src/plugins/auth.js";
-import { renderRequestError } from "../../apps/api/src/plugins/error-handler.js";
+import {
+  addResponseEnvelope,
+  renderRequestError,
+} from "../../apps/api/src/plugins/error-handler.js";
 import { registerIpAllowlist } from "../../apps/api/src/plugins/ip-allowlist.js";
 import { registerMfa } from "../../apps/api/src/plugins/mfa.js";
 import { oidcRoutes } from "../../apps/api/src/plugins/oidc.js";
@@ -161,7 +164,18 @@ export interface TestApp {
   cleanup: () => Promise<void>;
 }
 
-export async function buildTestApp(): Promise<TestApp> {
+export interface TestAppOptions {
+  /**
+   * Install the production response envelope (`addResponseEnvelope`): a JSON
+   * error body at 400+ gets a stable `code` and `requestId`, and a 202 with a
+   * `statusUrl` gets a `Location` header. Off by default because the exact-body
+   * assertions in the wider suite pin the un-enveloped shape (#5828); a file
+   * that opts in must widen those assertions.
+   */
+  envelope?: boolean;
+}
+
+export async function buildTestApp(options: TestAppOptions = {}): Promise<TestApp> {
   // Start the BullMQ job spine (idempotent, once per fork)
   await ensureSpine();
 
@@ -199,10 +213,13 @@ export async function buildTestApp(): Promise<TestApp> {
   });
 
   // Mirrors index.ts's error rendering, so a thrown error's body is the one
-  // production sends instead of Fastify's default (#1243). The production
-  // entry point also installs the response envelope, which would rewrite every
-  // route-sent error body in the suite; that gap is tracked in #5828.
+  // production sends instead of Fastify's default (#1243).
   app.setErrorHandler(renderRequestError);
+  // The production entry point also installs the response envelope. It rewrites
+  // every route-sent error body, so it stays opt-in per file (#5828); a file
+  // that opts in widens its exact-body assertions. Registered here, before any
+  // route, because Fastify copies the route context at registration time.
+  if (options.envelope) addResponseEnvelope(app);
 
   // Plugins
   await app.register(cors, { origin: true });
