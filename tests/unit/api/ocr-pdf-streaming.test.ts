@@ -191,6 +191,8 @@ describe("OCR PDF path-backed processing", () => {
       filename: "scan_ocr.txt",
       contentType: "text/plain",
     });
+    expect(result.resultPayload).toMatchObject({ warnings: [] });
+    expect(result.resultPayload).not.toHaveProperty("warning");
   });
 
   // #4705: a valid PDF with no text layer still succeeds with an empty
@@ -223,7 +225,10 @@ describe("OCR PDF path-backed processing", () => {
       filename: "scan_ocr.txt",
       contentType: "text/plain",
     });
-    expect(result.resultPayload).toMatchObject({ warning: NO_TEXT_DETECTED_PDF_WARNING });
+    expect(result.resultPayload).toMatchObject({
+      warning: NO_TEXT_DETECTED_PDF_WARNING,
+      warnings: [NO_TEXT_DETECTED_PDF_WARNING],
+    });
   });
 
   it("streams route validation to scratch with a hard cap and removes its scratch directory", async () => {

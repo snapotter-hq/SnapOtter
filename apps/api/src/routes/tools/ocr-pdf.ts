@@ -115,6 +115,12 @@ registerAiPathJobHandler("ocr-pdf", async (input, data, ctx) => {
   );
 
   const base = data.filename.replace(/\.[^.]+$/, "");
+  // A PDF with no text layer is valid input for OCR; say so instead of
+  // returning an empty transcript that looks like a failure (#4705). The
+  // singular field is what the integration harness reads, and the array is
+  // what the result panel renders (#5979).
+  const noText = result.text.trim() === "";
+  const warnings = noText ? [...result.warnings, NO_TEXT_DETECTED_PDF_WARNING] : result.warnings;
   const resultPayload = {
     pages: result.pages,
     engine: result.engine,
@@ -123,13 +129,11 @@ registerAiPathJobHandler("ocr-pdf", async (input, data, ctx) => {
     device: result.device,
     provider: result.provider,
     degraded: result.degraded,
-    warnings: result.warnings,
+    warnings,
     runtimeVersion: result.runtimeVersion,
     modelVersion: result.modelVersion,
     outputFormat: settings.outputFormat,
-    // A PDF with no text layer is valid input for OCR; say so instead of
-    // returning an empty transcript that looks like a failure (#4705).
-    ...(result.text.trim() === "" && { warning: NO_TEXT_DETECTED_PDF_WARNING }),
+    ...(noText && { warning: NO_TEXT_DETECTED_PDF_WARNING }),
   };
 
   if (!wantsPdf) {
