@@ -20,6 +20,7 @@ import {
   parseSaveModeField,
   type ToolJobData,
 } from "../../jobs/types.js";
+import { NO_TEXT_DETECTED_PDF_WARNING } from "../../lib/empty-result-warnings.js";
 import { reportEngineUnavailable } from "../../lib/engine-unavailable.js";
 import { formatZodErrors, stripInternalPaths } from "../../lib/errors.js";
 import { trackClientDisconnect } from "../../lib/ingress-disconnect.js";
@@ -126,6 +127,9 @@ registerAiPathJobHandler("ocr-pdf", async (input, data, ctx) => {
     runtimeVersion: result.runtimeVersion,
     modelVersion: result.modelVersion,
     outputFormat: settings.outputFormat,
+    // A PDF with no text layer is valid input for OCR; say so instead of
+    // returning an empty transcript that looks like a failure (#4705).
+    ...(result.text.trim() === "" && { warning: NO_TEXT_DETECTED_PDF_WARNING }),
   };
 
   if (!wantsPdf) {
