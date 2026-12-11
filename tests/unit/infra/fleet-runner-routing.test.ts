@@ -360,6 +360,27 @@ describe("self-hosted fleet runner routing (#4965)", () => {
     },
   );
 
+  // `playwright install-deps` reads Playwright's per-OS package list, which
+  // does not resolve on the Ubuntu 26.04 image `ubuntu-latest` now hands out
+  // (#5958): several font packages are gone and the step exits 100 before a
+  // spec runs. Pin the hosted fallback to 24.04 so the required e2e checks
+  // stay meaningful until Playwright ships a 26.04 list.
+  const PLAYWRIGHT_JOBS = [
+    "test-e2e-smoke",
+    "test-e2e-mobile-smoke",
+    "test-e2e-landing",
+    "test-e2e-docs",
+  ];
+
+  it.each(PLAYWRIGHT_JOBS)(
+    "%s pins the hosted runner image to ubuntu-24.04, not ubuntu-latest",
+    (id) => {
+      const job = ci.jobs[id];
+      expect(job).toBeDefined();
+      expect(resolveRunsOn(job, false)).toBe("ubuntu-24.04");
+    },
+  );
+
   it.each(routedJobs(ci))("%s skips every sudo step on a self-hosted runner", (_id, job) => {
     // The fleet runner user has no passwordless sudo; the host carries CI's
     // packages instead.
